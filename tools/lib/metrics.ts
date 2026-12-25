@@ -8,7 +8,7 @@
  * The reducer is pure: the same events give the same summary, so worker threads can return compact
  * summaries instead of event logs. Units follow B3: damage in centi-HP, positions in milli-lu.
  */
-import type { AgeId, CardId, CompiledContent, FormatId, KillerKind, MatchOutcome, Side, SimEvent } from '../../src/contracts';
+import type { AgeId, CardId, CompiledContent, FormatId, FormationKind, KillerKind, MatchOutcome, Side, SimEvent } from '../../src/contracts';
 
 export type KillKind = KillerKind | 'other';
 
@@ -74,6 +74,16 @@ export interface SideStats {
   maxUnitsAlive: number;
   /** A2.9.12 power metrics (absent in summaries from older tool builds). */
   power?: PowerStats;
+  /**
+   * Spotting shots this side's troops fired (`projectileFired.spotted`: a marked enemy beyond the shooter's own range,
+   * signatures drop 2, A18.17.17); absent until the first one, so content without Spotting summarises as before.
+   */
+  spottedShots?: number;
+  /**
+   * Formations this side formed, by kind (`formed` events; G6's note on a swap-out row whose formation never formed,
+   * PLAN-2 8.1 item 10); absent until the first, so content without formations summarises as before.
+   */
+  formed?: Partial<Record<FormationKind, number>>;
 }
 
 export interface MatchSummary {
@@ -95,6 +105,78 @@ export interface MatchSummary {
    * turret covers (p 480 to L − 480).
    */
   contact: { samples: number; middle: number };
+  /**
+   * Once-a-second samples for the skill board (item 58; jobs with `timeline`): per second four numbers, side 0's and
+   * side 1's base HP (bp), then side 0's and side 1's army value (card value of trained units alive, whole gold).
+   */
+  timeline?: number[];
+  /**
+   * Item 58 change 3's trace (bot seats with the `trace` AI rule): per side, the threatened-gate decisions by the first
+   * reason the Home power did not go out (`src/ai/rules.ts` HomeTraceEntry), and sums for the gold and ROI causes.
+   */
+  homeTrace?: [HomeTraceSummary | null, HomeTraceSummary | null];
+}
+
+/** A match's Home-power trace for one bot (see `MatchSummary.homeTrace`). */
+export interface HomeTraceSummary {
+  causes: Record<string, number>;
+  /** `gold` entries: the gold held and the power's cost summed (whole gold). */
+  goldHeld: number;
+  goldCost: number;
+  /** `roiBar` entries: the cast's ROI and the bar summed (bp). */
+  roiSum: number;
+  barSum: number;
+  /**
+   * Eligible moments: runs of decisions in which the Home power was loaded, affordable and had a target (no other cause
+   * between them, at most 5 s apart), and how many of those runs ended in a cast.
+   */
+  episodes: number;
+  episodesCast: number;
+}
+
+/** The causes under which the Home power was loaded, affordable and had a target (`src/ai/rules.ts`). */
+export const HOME_ELIGIBLE: ReadonlySet<string> = new Set(['roiBar', 'discipline', 'outscored', 'mistake', 'opening', 'cast']);
+const EPISODE_GAP_TICKS = 100;
+
+/** Folds a bot's `homeTrace` entries (any controller that exposes them) into a summary; null without a trace. */
+export function summarizeHomeTrace(ctrl: unknown): HomeTraceSummary | null {
+  const entries = (ctrl as { homeTrace?: readonly { tick: number; cause: string; gold: number; cost: number; roiBp: number; barBp: number }[] }).homeTrace;
+  // Every utility bot exposes the list; it stays empty without the rule (or with no threatened moment), and then the
+  // summary carries nothing.
+  if (!Array.isArray(entries) || entries.length === 0) return null;
+  const out: HomeTraceSummary = { causes: {}, goldHeld: 0, goldCost: 0, roiSum: 0, barSum: 0, episodes: 0, episodesCast: 0 };
+  let open = false;
+  let cast = false;
+  let last = -1_000_000;
+  const close = (): void => {
+    if (open) {
+      out.episodes += 1;
+      if (cast) out.episodesCast += 1;
+    }
+    open = false;
+    cast = false;
+  };
+  for (const e of entries) {
+    if (HOME_ELIGIBLE.has(e.cause)) {
+      if (open && e.tick - last > EPISODE_GAP_TICKS) close();
+      open = true;
+      if (e.cause === 'cast') {
+        cast = true;
+        close();
+      }
+    } else close();
+    last = e.tick;
+    out.causes[e.cause] = (out.causes[e.cause] ?? 0) + 1;
+    if (e.cause === 'gold') {
+      out.goldHeld += e.gold;
+      out.goldCost += e.cost;
+    } else if (e.cause === 'roiBar') {
+      out.roiSum += e.roiBp;
+      out.barSum += e.barBp;
+    }
+  }
+  close();
+  return out;
 }
 
 /** A ground unit as the contact sampler needs it (a subset of the sim's `UnitState`). */
@@ -160,6 +242,7 @@ export class MatchTally {
   private readonly refundBp: number;
   private firstClash: number | null = null;
   private readonly contact = { samples: 0, middle: 0 };
+  private timeline: number[] | null = null;
 
   constructor(private readonly content: CompiledContent) {
     this.refundBp = content.economy.sellRefundBp;
@@ -194,6 +277,17 @@ export class MatchTally {
         const l = (s.leads ??= { starts: 0, strikes: 0 });
         if (e.e === 'leadStarted') l.starts += 1;
         else l.strikes += 1;
+        break;
+      }
+      case 'formed': {
+        const f = (this.sides[e.side].formed ??= {});
+        f[e.kind] = (f[e.kind] ?? 0) + 1;
+        break;
+      }
+      case 'projectileFired': {
+        // a turret's shot has no unit side and is never a Spotting shot
+        const side = e.spotted === true ? this.unitSide.get(e.from) : undefined;
+        if (side !== undefined) this.sides[side].spottedShots = (this.sides[side].spottedShots ?? 0) + 1;
         break;
       }
       case 'unitSpawned': {
@@ -387,6 +481,11 @@ export class MatchTally {
     if (c >= coverMlu && c <= laneMlu - coverMlu) this.contact.middle += 1;
   }
 
+  /** One timeline sample (call once a second; the skill board): both bases (bp) and both armies' value (whole gold). */
+  sampleTimeline(base0Bp: number, base1Bp: number): void {
+    (this.timeline ??= []).push(base0Bp, base1Bp, this.armyValue[0], this.armyValue[1]);
+  }
+
   /** The summary; `outcome` null means the match hit the tick limit. */
   summary(o: { seed: number; format: FormatId; outcome: MatchOutcome | null; ticks: number; hash: number }): MatchSummary {
     for (const c of this.castInfo.values()) {
@@ -408,6 +507,7 @@ export class MatchTally {
       sides: this.sides,
       firstClashTick: this.firstClash,
       contact: { ...this.contact },
+      ...(this.timeline ? { timeline: this.timeline } : {}),
     };
   }
 }

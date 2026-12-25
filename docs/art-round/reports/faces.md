@@ -289,9 +289,9 @@ human face shows (unchanged).
 |---|---|---|---|---|---|---|---|---|---|
 | Footman | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | bushy moustache, stubble beard, crop hair |  | tan | half / dark | stocky |
 | Longbowman | lean | long, long jaw | round almond (lid 0.42, pupils x0.8, looks ahead) | thin brow, grim | goatee beard, crop hair |  | porcelain | heavy / light | lean |
-| Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | umber | shut / dark | standard |
+| Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | ebony | shut / dark | standard |
 | Pikeman | elder | hook x1.1, square jaw | round (lid 0.46 tilt -1.3, pupils x0.75, looks down) | bushy brow, frown | short beard, receding hair, grey | crow, fold, bags | fair | heavy / light | stocky |
-| Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair, flax | freckles | brown | open / dark | lean |
+| Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair, flax | freckles | umber | open / dark | lean |
 | Flailman | round | bulb, jowl jaw | round (lid 0.36 tilt +0.8, smiling, pupils x0.9) | angry brow, grin | bushy moustache, full beard, crop hair, black |  | olive | heavy / dark | stocky |
 | Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.28 tilt +0.5, pupils x0.85, looks back) | arched brow, none | (its own) |  | olive | half / dark | lean |
 | Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard |  | brown | heavy / dark | stocky |
@@ -310,10 +310,10 @@ human face shows (unchanged).
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (5) | Mangonel Cart (rosy) | Kennel Master (warm) | Squire Pair (brown), Alchemist (deep), Siege Belfry (archer0) (olive) | yes |
+| open (5) | Mangonel Cart (rosy) | Kennel Master (warm) | Squire Pair (umber), Alchemist (deep), Siege Belfry (archer0) (olive) | yes |
 | half (6) | Battering Ram (rosy), Siege Belfry (archer1) (fair) | Warhammer Sergeant (warm) | Footman (tan), Brigand (olive), Greatsword Knight (mahogany) | yes |
 | heavy (6) | Longbowman (porcelain), Pikeman (fair), Herald (rosy) | - | Flailman (olive), Crossbowman (brown), Yeoman Archer (tan) | yes |
-| shut (1) | - | - | Friar (umber) | n/a (one face) |
+| shut (1) | - | - | Friar (ebony) | n/a (one face) |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 0, mid 1 (Kennel Master), dark 3 (Squire Pair, Alchemist, Siege Belfry (archer0)).
 
@@ -1503,3 +1503,86 @@ regenerate unchanged; typecheck and lint pass; the integrity and visuals tests p
 the brim at 1x it read as a dark band whose only light features were the eye white and, on the attack, the pink
 mouth, the white-eyes-and-mouth caricature read, which must not ship. Its sheets, still and tone are back to the
 shipped brown (7dd9f03) while the follow-up (the Friar takes ebony, the Squire Pair umber) is made.
+
+## 11. REVIEW round 2: the Friar takes ebony, the Squire Pair umber (2026-12-25)
+
+REVIEW's preferred fix for the Squire Pair (review 09389a0): two re-renders, so Medieval keeps one card per tone.
+- **The Friar takes ebony.** His open, bald, round face shows ebony's warm planes fully (`look.DEEP_SKIN`): the key
+  plane on the crown, the cheeks and the bulb nose, the cooler shade under the jaw, the rose-brown smile line. His
+  shut, happy eyes are dark arcs on the lit lids.
+- **The Squire Pair takes umber** (it was brown as shipped, and ebony in round 1). Umber has no structure pass; under
+  the brim it keeps the readable face the brown one had, a step deeper.
+- **The eye whites (REVIEW's optional note).** On the open deep faces the near-white sclera was the strongest contrast
+  at 1x, most on the SMG Squad. `heads.EYE_WARM` (#D6CBBC, a warm off-white 14% darker than the kit's #FAF6EE) is
+  the eye white on umber, mahogany and ebony for a card that opts in (`eye_warm=True`). For REVIEW to see it, three
+  cards take it now: the Friar, the Squire Pair and the SMG Squad. The other fifteen keep the kit's white until
+  REVIEW and the orchestrator decide (a re-render of about 1.5-2 hours).
+- Hair stays as approved on all four light- and red-haired cards (REVIEW agrees).
+
+The faces branch first merged main-ipy06f e05d1e4 (d5d44be): SIG-ART's 8bb7331 had moved the drop-only pose frames
+of the installed extras into `<slug>.sig<N>.x` sheets, and three of the re-rendered cards (the Spear Hunter, the
+Hoplite and the Marble Hoplite) were refiled with `art/blender/split_pose_sheets.py`: their `.x` and `.sig1.x` JSON
+are byte-identical to 8bb7331's and the PNGs carry the new complexion; every other card was filed already
+(`split_pose_sheets.py --check`). The portrait previews were re-packed (`pack_portrait_previews.py`).
+
+**Checks.** The three cards pass the look pass (HD pixels 1.0 x the shipped sheets; colour rule on the RGBA frames
+1.07% (Friar), 1.06% (Squire Pair), 3.3% (SMG Squad); team fill at least 24.7%); the clip-contract parity against
+d5d44be is OK on all three (only PNGs and WebPs changed); `split_pose_sheets.py --check` finds them filed. The
+portrait previews are re-packed. Tests on the commit's export: the sheet pixels and manifests regenerate unchanged;
+typecheck and lint pass; integrity and visuals (75 files, 4,141 tests) pass.
+
+**Boards** (before: round 1, faces d5d44be; after: round 2): `S/faces/boards/cx2_medieval.png` (the Friar, the Squire
+Pair, and the Greatsword Knight unchanged beside them) and `cx2_modern.png` (the SMG Squad's warm eye white, the
+Commando unchanged beside it): the phone battle at 1:1 from the same seed and spawns on both trees, every card at game
+scale in both teams, the faces at 2x and the phone's 1x crop beside the hood's or helmet's shadow (and at 3x), and the
+stills. `cx2_vs_shipped.png` sets the three against the shipped cards (main-ipy06f 7dd9f03).
+
+## 12. The warm eye white is the kit default on deep faces (2026-12-25)
+
+REVIEW asked that `heads.EYE_WARM` (#D6CBBC, a warm off-white about 15% darker than the kit's #FAF6EE) be the eye
+white of every umber, mahogany and ebony face and of no lighter one (cream looks dingy on a light face), so two deep
+faces side by side never show two different whites. `heads.eye_col(skin)` now gives EYE_WARM by tone
+(`heads.deep_warm`: HSV saturation over 0.38 and value under 0.45, the three deep complexions and their shaded
+copies) and EYE on every other complexion; the per-card `eye_warm` opt-in is gone. Light faces render as before; the
+Friar, the Squire Pair and the SMG Squad already have it.
+
+**Every card and skin with a deep face** (from the unit scripts: each head spec's tone, every unit's own skin colour,
+and every cosmetic skin's palette; no other unit or skin has a face in these tones, and no skin turns a light face
+deep):
+
+| Age | Card | Complexion | Rarity | Eye white on its installed sheets | Re-rendered by |
+|---|---|---|---|---|---|
+| Stone | Spear Hunter | ebony | Rare, starter | kit white | MOTION-LIB batch 1 (Stone already pushed: again) |
+| Stone | Bolas Thrower | umber | Common | kit white | MOTION-LIB batch 1 (Stone already pushed: again) |
+| Stone | Elk Chieftain, and its Aurora Elk skin | mahogany | Legendary | kit white | FACES |
+| Bronze | Hoplite (its Marble Hoplite skin is marble: no change) | ebony | Common, starter | kit white | MOTION-LIB batch 1 |
+| Bronze | Cretan Archer | mahogany | Rare | kit white | FACES |
+| Bronze | Standard Bearer | umber | Rare | kit white | FACES |
+| Medieval | Friar | ebony | Rare | warm (round 2) | none needed |
+| Medieval | Greatsword Knight | mahogany | Common | kit white | MOTION-LIB batch 1 |
+| Medieval | Squire Pair | umber | Common | warm (round 2) | none needed |
+| Gunpowder | Highlander | ebony | Common | kit white | MOTION-LIB batch 1 |
+| Gunpowder | Grand Marshal | mahogany | Legendary | kit white | FACES |
+| Gunpowder | Hussar | umber | Epic | kit white | FACES |
+| Industrial | Spark Scientist | ebony | Epic | kit white | FACES |
+| Industrial | Harpoon Gunner | mahogany | Rare, starter | kit white | MOTION-LIB batch 1 |
+| Industrial | Bomb Bowler | umber | Common | kit white | MOTION-LIB batch 1 |
+| Modern | SMG Squad | ebony | Common | warm (round 2) | none needed |
+| Modern | Commando | mahogany | Common | kit white | MOTION-LIB batch 1 |
+| Modern | Behemoth Tank (its commander) | umber | Legendary | kit white | FACES |
+
+Future and Cosmic faces are visors. MOTION-LIB batch 1 is every age's starters and Commons
+(`docs/reports/cloud-motion-lib.md` on `motion-lib`); FACES re-renders the seven cards and one skin outside it.
+
+**FACES' re-renders (2026-12-25).** The seven deep cards outside MOTION-LIB batch 1 and the Aurora Elk skin are
+rendered with the warm eye white: the Elk Chieftain (and Aurora Elk), the Cretan Archer, the Standard Bearer, the
+Grand Marshal, the Hussar, the Spark Scientist and the Behemoth Tank. Every sheet passes the look pass against
+main-ipy06f 3ff732a (HD pixels 1.0 x, the Aurora Elk 0.99 x its unit's sheet; colour rule on the RGBA frames at most
+2.1%; team fill at least 18.1%); the clip-contract parity against 3ff732a is OK on all eight (only PNGs and WebPs
+changed); the portrait previews are re-packed (`pack_portrait_previews.py --check` passes). Tests on the commit's
+export: the sheet pixels and manifests regenerate unchanged; typecheck and lint pass; integrity and visuals (76
+files, 4,146 tests) pass. Boards (before: main-ipy06f 3ff732a; after: faces-eyes), each card at game scale in both
+teams, the faces at 2x and the phone's 1x crop (and at 3x), the stills: `S/faces/boards/cx3_stone.png`,
+`cx3_bronze.png`, `cx3_gunpowder.png`, `cx3_industrial.png`, `cx3_modern.png`; and `cx3_side_by_side.png`, deep faces of
+the three tones together (the Friar, the Spark Scientist and the SMG Squad in ebony, the Squire Pair and the Hussar in
+umber, the Cretan Archer in mahogany), one eye white.

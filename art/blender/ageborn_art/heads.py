@@ -253,6 +253,16 @@ def ebony(skin):
     return bool(skin) and deep_warm(skin) and s_ >= 0.54 and v_ < 0.33
 
 
+EYE_WARM = "#D6CBBC"   # a warm off-white about 15% darker than EYE (REVIEW 09389a0, then the kit default by tone: on a
+                       # deep face the near-white sclera was the strongest contrast at 1x; on a light face it looks dingy)
+
+
+def eye_col(skin, s=None):
+    """The eye whites: EYE_WARM on umber, mahogany and ebony (heads.deep_warm, and their shaded copies), so every deep
+    face has the same white; the kit's EYE on every lighter complexion."""
+    return EYE_WARM if skin and deep_warm(skin) else EYE
+
+
 def lip_col(skin):
     """A closed resting mouth's line: the mouth's dark red, but on the deepest complexion a warm rose-brown a little
     lighter than the skin (a darker line vanished into it, REVIEW of the Squire Pair, 2026-12-24); kept in the
@@ -843,7 +853,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if lids is not None:
         trees.append(lids)
     face = F.Face(rig, joint, trees)
-    rig.part(joint, eyes, EYE, highlight=False)
+    rig.part(joint, eyes, eye_col(skin, s), highlight=False)
     if not lite:
         rig.joint("pupils", joint, (px, 0, pz))
     if s["lid"] < 0.95:                       # shut eyes keep the joint (the clips move it) but show no pupil

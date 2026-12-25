@@ -102,6 +102,12 @@ export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }
   { id: 'star_recruit', age: 'cosmic', infantry: 'star_legionnaire' },
 ];
 
+/**
+ * The levies' manifest keys. P3 level marks: a levy wears none (a free 0.4x troop nobody levels; an L7 crest would say
+ * it knows its trick), though it draws with its Common's sheet.
+ */
+export const LEVY_KEYS: ReadonlySet<string> = new Set(LEVY_VISUALS.map((l) => `unit.${l.id}`));
+
 /** Levies are drawn at this fraction of their Infantry Common (A16.14.8). */
 export const LEVY_SCALE = 0.85;
 

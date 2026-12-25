@@ -40,7 +40,7 @@ check, so batches from several machines can be copied into one folder before `np
 | Batch | Gate | Plays | Smoke n | Release n |
 |---|---|---|---|---|
 | `g1.<age>` (release: `g1.<age>.<card>`) | G1 | each changed card's test plan against the baseline in its one-age window, tier V Balanced, L7, and the same row on the live content (`--live-rows`); a new card (the Legion) has no live row and is held to 0 | 400 matches a row (200 seeds, both sides) and 400 for its live row; 95% CI within ±6 | 2,000 and 2,000; ±3 |
-| `g1p.<card>` | G1P | the probes of A18.17.14's G1 note: an unchanged card in a changed baseline card's slot, drop row against live row (today's Shield Bearer through `--variant revert.shield_bearer`) | as G1 | as G1 |
+| `g1p.<card>` | G1P | the probes of A18.17.14's G1 note: an unchanged card in a changed baseline card's slot, drop row against live row (today's Shield Bearer through `--variant revert.shield_bearer`); a self probe (drop 2's Carbineer, `card:age:self` in `lists.ts probes`) plays today's card in its own slot against the drop's baseline (`balance --today-self`, no live row) and is judged against 0 | as G1 | as G1 |
 | `g5.<format>` | G5 | the drop's exploit proxies (and their controls) against tier VII | 100 a proxy, Short and Standard | 400 a proxy, Short, Standard and Full |
 | `g5.liverules.<format>` | G5 | the cover ball's reference: the same cards on the live rules (`--variant live`) | as G5 | as G5 |
 | `live.g5.<format>` | G5 | the Legion screen's reference: the same proxy on the live content | as G5 | as G5 |
@@ -160,6 +160,149 @@ content (`signatures` 1), and the eight copied ones keep 8c9145f's dates.
 stopped it (`bench worker (live) played content 7261ed9b, not 8222bb3c`). Shard 5's bench fails there and goes into
 its failure note. 52e95fe fixes the worker. Drop 2's bench is measured on 8783233 (sim code identical to 8e45d24),
 under `quiet.sh`, with 3 runs and 3 rounds, and kept at `reports/d2-bench/bench`. The merge copies it in.
+
+### Drop 2, F2 cloud round 1: three machines
+
+The first confirmation round of fix round F2 (PLAN-2 8.2 F2b). It measures SIG-LEAD's round-1 candidate merged with
+`f2-gates` (the AI-off book's `sig2Active`, the Carbineer's self probe). The candidate is `f2-lead` db310fb: 72c7088's
+round-1 numbers on their own matrix (sig2-1ae4952b), with the raid guard e5b19be and the Spotting rule 6c6e8cf, plus
+SIG-CONTENT's texts, which change only strings and tests (content hashes: live 7261ed9b, drop 1 d20a3fe7, drop 2
+f3b63269). The go file is `tools/gates/f2-round-1.json`, committed on top of the measured commit as in the release
+runs.
+
+The batch list is the lead's: the whole drop-2 release list at release size, Legion held back as before, without the
+bench (it passed on 8783233, and the code since is AI and targeting only). That is 59 batches:
+- G1's 16 rows with their drop-1 rows, and the six probes. The Carbineer's probe is `g1p.carbineer`, played with
+  `--today-self` and judged against 0. The Bomb Bowler's row is information.
+- G6 with the forced rows: the Wedge in threes, and Steam Drillers behind Iron Mantlets.
+- G5 in Short, Standard, Full and `short.medieval`, with their four live-rules batches.
+- G7's paired mirrors, the B12, A18 and power rows, the lane at 400 a row, and the camps.
+- The duels, `kinds` and `sigrows`.
+- **All nine reference batches** (`live.g7.*`). Unlike run 1, this round plays them. Drop 1's content moved after drop 1's
+  run 2 (d20a3fe7 here, 8222bb3c there; F1e's numbers and the de-phase), and the lane's reference now plays 400 a row.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|live\.g7\.exploits\.\|sigrows$)` | G7's B12, A18 and power rows and their drop-1 references (8), `sigrows` | about 95 |
+| 2 | `^(g1\.\|g1p\.\|g6\.)` | G1 (16), the probes (6), G6 (8) | about 97 |
+| 3 | `^(duels$\|kinds$\|g5\.\|(live\.)?g7\.(mirror\.\|lane$\|forts\.))` | G5 (4) and its live rules (4), the mirrors, lane and camps with their references (10), the duels, `kinds` | about 100 |
+
+With five machines (`shards_5` in the go file), each runs about an hour:
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|g7\.lane$\|sigrows$\|duels$)` | G7's B12, A18 and power rows (4), the lane, `sigrows`, the duels | about 58 |
+| 2 | `^(live\.g7\.exploits\.\|live\.g7\.lane$\|kinds$)` | their drop-1 references (5), `kinds` | about 56 |
+| 3 | `^(g1\.\|g1p\.(blunderbuss\|dragoon\|coal_miners)$)` | G1 (16), three probes | about 58 |
+| 4 | `^(g1p\.(carbineer\|bomb_bowler\|steam_tractor)$\|g6\.\|g5\.liverules\.\|(live\.)?g7\.forts\.)` | three probes, G6 (8), G5's live rules (4), the camps and their reference | about 57 |
+| 5 | `^(g5\.(short\|standard\|full\|short\.medieval)$\|(live\.)?g7\.mirror\.)` | G5 (4), the mirrors and their references (6) | about 64 |
+
+The minutes come from drop 2 run 1's cloud report times, and drop 1 run 2's for the references. The lane is scaled to
+400 a row and the forced G6 rows by their row counts. Each layout covers the 59 batches exactly once, checked against
+`run.sh list` with the go file's environment. The shard commands are run 1's, with the shard's expression and no
+append (`run.sh` now names `g5.liverules.short.medieval` itself). Results go to `gates-f2r1-<N>`. The tiny check of
+all 59 on the measured commit (here, 2 workers): every batch exits 0, no match crashes, all nine reference folders
+written, and the self probe's row reads as G1P's `today − drop`.
+
+**The merge** (on a checkout of the measured commit):
+
+```sh
+M=reports/f2r1
+N="1 2 3"                                  # or "1 2 3 4 5"
+rm -rf "$M" && mkdir -p "$M"
+for n in $N; do git fetch origin "gates-f2r1-$n" && git archive FETCH_HEAD reports | tar -x -C "$M"; done
+export GATES_DROP=2 GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig2-release-live/${2#live.}" ;; *) echo "$1/reports/sig2-release/$2" ;; esac; }
+# every batch but the bench has its report (prints nothing when complete)
+tools/gates/run.sh list | grep -v '^bench$' | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
+```
+
+The table is `reports/f2r1/reports/sig2-release/gates.md`. G9 reads pending in it; drop 2's bench result is run 1's
+(+7.2% per unit-tick, 756/658 ms, 8783233).
+
+### Drop 2, F2 cloud round 2: five machines
+
+The second confirmation round (PLAN-2 8.5). It measures SIG-LEAD's round-2 candidate, `f2-lead` 6efc1d5c, merged
+with `f2-gates`, which is built on `main-ipy06f`. The candidate holds round 2's numbers on their own matrix
+(sig2-08564c53) and SIG-CONTENT's texts. Its changes since round 1:
+- drop 2's chargers at +25% charge pace;
+- the Highlander at HP 330;
+- the Voltigeurs at damage 18;
+- the War Cry every 8 s;
+- the Iron Mantlet's Cover at 1,500.
+
+Content hashes: live 7261ed9b, drop 1 d20a3fe7 (as in round 1), drop 2 05253a87. The go file is
+`tools/gates/f2-round-2.json`, committed on top of the measured commit.
+
+The batch list is the lead's: 54 of the 60 listed batches. It leaves out `g7.exploits.short.*` with their references,
+`sigrows` and the bench. It plays:
+- every G1 row and probe, and G6;
+- G5 in all four formats with their live rules;
+- the lane, the Standard B12, A18 and power rows, the mirrors and the camps;
+- the duels and `kinds`;
+- all their drop-1 references.
+
+Shard 2 also plays `tools/gates/holdback.sh`: **the raider hold-back measured beside the drop**. The owner decides
+drop 2's two late raiders on these rows. In the `holdback.powder_monkey+dispatch_rider` variant, the Powder Monkey and
+the Dispatch Rider keep today's rules (no raid, today's HP and text) under their Raider chip, as the content's
+`HELD_BACK` builds them. The matrix stays the drop's, which is not regenerated for the hold-back. Three batches go into
+`reports/sig2-holdback`:
+- the two raiders' G1 rows with their drop-1 rows;
+- the raider rush in `short.medieval` at 400 matches. It spams the same two cards in both options, through
+  `isRaiderCard`.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(duels$\|kinds$\|(live\.)?g7\.exploits\.standard\.)` | the Standard B12, A18 and power rows and their references (4), the duels, `kinds` | about 42 |
+| 2 | `^(g1\.(stone\|bronze\|medieval\|gunpowder)\.\|g5\.(liverules\.)?short(\.medieval)?$)`, then `holdback.sh` | G1's showpieces and Gunpowder (10), G5 in Short and `short.medieval` with their live rules (4), the hold-back (3) | about 47 |
+| 3 | `^(g1\.industrial\.\|g6\.industrial\.)` | G1 Industrial (6), G6 Industrial (5) | about 43 |
+| 4 | `^(g1p\.\|g6\.gunpowder\.\|(live\.)?g7\.forts\.)` | the probes (6), G6 Gunpowder (3), the camps and their reference | about 41 |
+| 5 | `^(g5\.(liverules\.)?(standard\|full)$\|(live\.)?g7\.(mirror\.\|lane$))` | G5 in Standard and Full with their live rules (4), the mirrors and the lane with their references (8) | about 45 |
+
+The minutes are round 1's cloud report times. The five expressions cover the 54 batches exactly once and match none
+of the six left out. The shard commands are run 1's, with the shard's expression. Before its `git add`, shard 2 plays
+the hold-back at tiny size, then at release size, and adds its folder:
+
+```sh
+tools/gates/holdback.sh tiny       # the plumbing check, into reports/sig2-holdback-tiny
+tools/gates/holdback.sh release    # into reports/sig2-holdback
+mkdir -p reports/sig2-holdback && git add -f reports/sig2-holdback
+```
+
+Results go to `gates-f2r2-<N>`.
+
+The tiny check on the measured commit (here, 2 workers) ran all 54 batches and the three hold-back batches: every one
+exits 0. `main-ipy06f`'s own changes since round 1 do not move drop 1 or drop 2 play. These are item 58's tools, the
+drop-3 M0 sim code and the UI. The checks:
+- The 47 drop batches came out field for field identical with the same tiny run on round 1's tree (3eabfd9) merged
+  with 6efc1d5c, which has no `main-ipy06f`.
+- The seven reference batches came out identical with round 1's own tiny run.
+
+**The merge** (on a checkout of the measured commit):
+
+```sh
+M=reports/f2r2
+rm -rf "$M" && mkdir -p "$M"
+for n in 1 2 3 4 5; do
+  git fetch origin "gates-f2r2-$n"
+  for d in sig2-release sig2-release-live sig2-holdback; do
+    git archive FETCH_HEAD "reports/$d" 2> /dev/null | tar -x -C "$M" 2> /dev/null
+  done
+done
+export GATES_DROP=2 GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig2-release-live/${2#live.}" ;; *) echo "$1/reports/sig2-release/$2" ;; esac; }
+# the 54 batches and the three hold-back batches have their reports (prints nothing when complete)
+tools/gates/run.sh list | grep -Ev '^((live\.)?g7\.exploits\.short\.|sigrows$|bench$)' |
+  while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+for b in g1.gunpowder.powder_monkey g1.industrial.dispatch_rider g5.short.medieval.raider_rush; do
+  ls "$M/reports/sig2-holdback/$b"/*.json > /dev/null 2>&1 || echo "missing holdback $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
+```
+
+The table is `reports/f2r2/reports/sig2-release/gates.md`. G9 and the six left-out batches' rows read pending. The
+hold-back's rows are read beside the drop's own Powder Monkey, Dispatch Rider and `raider_rush` rows in
+`short.medieval`.
 
 ## The release-size plan for drop 1
 
@@ -320,7 +463,8 @@ The de-phase and the new matrix move the bots' counter picks for every card, so 
 all of G1 and the five probes, G5 and its live rules, G6, the G7 mirrors, B12 rows, lane and camps, the duels and
 `sigrows`. It also plays the bench, because the second pass adds a little per-tick work on drop content. The live
 game plays as before, so run 3 plays no `live.*` batch. The merge carries run 2's paired live mirrors and the line
-ball's live rows over, and run 1's other six live baselines (TINYLIVE).
+ball's live rows over, and run 1's other six live baselines (the tiny check on 4b84628 matched its 11 live batches
+field for field with the earlier tiny runs).
 
 Shard 4 also plays the Full War length ablation: paired Full mirrors at 400 matches each, in the G7 mirror form
 (`--cards bonker`, no scenarios). It plays one row without a variant and one each with `links.off`, `cover.off`,

@@ -120,6 +120,11 @@ export function spawnUnit(
     graceForm: undefined,
     graceUntil: undefined,
     testudo: undefined,
+    // Signatures drop 3 (A18.17.18) and the First Cut: set below on their troops only, hashed only then.
+    coverOffUntil: undefined,
+    diveReadyTick: undefined,
+    diveAt: undefined,
+    draw: undefined,
   };
   if (momentum) {
     u.runUp = 0;
@@ -129,6 +134,12 @@ export function spawnUnit(
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   // Rampage (A18.17.17): the kill count, on its troops only.
   if (r.rampage) u.kills = 0;
+  // Signatures drop 3 (A18.17.18, M0 slots): the EMP switch's end on hardlight Cover troops (only where some EMP
+  // switches hardlight off; on from the start), a diver's cooldown (ready at spawn; `diveAt` waits for a lock), and the
+  // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). Inert until SIM-A3, SIM-B3 and SIM-C3 read them.
+  if (r.hardlight?.cover === true && ctx.rules.sig3.hardlightOff) u.coverOffUntil = 0;
+  if (r.dive) u.diveReadyTick = ctx.tick;
+  if (r.draw) u.draw = { phase: 'ready', tick: ctx.tick };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   // A squad member uses its share of the card's pop (X0 M1: pop ÷ count).
@@ -231,6 +242,10 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
     graceForm: undefined,
     graceUntil: undefined,
     testudo: undefined,
+    coverOffUntil: undefined,
+    diveReadyTick: undefined,
+    diveAt: undefined,
+    draw: undefined,
   };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);

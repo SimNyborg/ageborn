@@ -50,7 +50,8 @@ import { CAMERA, Camera, type CameraHold } from './camera';
 import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type HitTier } from './combatFeel';
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
-import { depthZ, easeToward } from './depth';
+import { depthZ } from './depth';
+import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
 import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
@@ -169,6 +170,16 @@ interface UnitEntry {
   drawX: number;
   /** In melee contact this frame (an attacker with a stand-off, or its victim): drawn in front of idle units. */
   engaged: boolean;
+  /** Item 57 C6: the contact state last sent to the view (`setEngaged`). */
+  engagedSent: boolean;
+  /** Item 57 R1: the drawn offset that keeps it off a same-side unit at its x (lu, eased; `crowdSpread.ts`). */
+  spread: number;
+  crowded: boolean;
+  /** Item 57 R5: its speed across the depth rows (lu/s), so a row change eases in and out instead of gliding at a constant pace. */
+  rowV: number;
+  /** Item 57 R5: the row change under way (lu, from and to), for the little step a standing unit takes across it. */
+  rowFrom: number;
+  rowTo: number;
   /**
    * How its staging offset eases (review A, S1): `engaged` into a stand-off, `approach` while it walks up to a foe (fast,
    * the target is already smooth), `release` once a stand-off ended (held while the unit stands, then at most its own
@@ -193,7 +204,9 @@ interface UnitEntry {
    * A4: the slide of a falling body along the killing blow (lu, signed world x) and its time; it also settles `dy` lu
    * back in depth from the row `y0` it fell in (review A, N7: the winner walking on passes in front of the body).
    */
-  slide: { t: number; ms: number; lu: number; y0: number; dy: number } | null;
+  slide: { t: number; ms: number; lu: number; y0: number; dy: number; fall?: true } | null;
+  /** Item 57 C11: a dead flyer has hit the ground (its wreck sorts among the ground units from then on). */
+  crashed?: true;
   /** A4: the view runs the death itself (`dieWith`: fall, landing, lying, fade); the entry ends when it is finished. */
   dieWith: boolean;
   /** A1: its staging input, updated in place every frame. */
@@ -440,6 +453,12 @@ function auraRadius(view: UnitView): number {
   return Math.max(24, Math.round(h * 0.55));
 }
 
+/** P3: how far a view lifts its over-head stack to clear its level crest (duck-typed; 0 for views without marks). */
+function overheadLift(view: UnitView): number {
+  const v = (view as UnitView & { overheadLiftLu?: number }).overheadLiftLu;
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
 function levelTrim(level: number): UnitPose['levelTrim'] {
   if (level >= 10) return 'gold';
   if (level >= 7) return 'silver';
@@ -569,6 +588,8 @@ export class BattleView {
   private hudAnchors: { gold: Pt | null; xp: Pt | null } = { gold: null, xp: null };
   /** A1: the depth rows of the last staged frame (rows are sticky) and the sim units by id this frame. */
   private stageRows = new Map<number, number>();
+  private readonly rowScratch: OffsetState = { x: 0, v: 0 };
+  private readonly crowdList: CrowdUnit[] = [];
   /** The staging's input, rebuilt in place every frame. */
   private readonly stageBuf: StageUnit[] = [];
   private readonly simById = new Map<number, Readonly<UnitState>>();
@@ -723,8 +744,11 @@ export class BattleView {
   private askDamage(age: AgeId | undefined): Promise<void> | null {
     if (!age || this.damageAsked.has(age)) return null;
     this.damageAsked.add(age);
-    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null };
-    return typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null; levelMarksReady?: (age: AgeId) => Promise<void> | null };
+    const dmg = typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    // P3: the age's level marks with it (null while the marks are off), so the opening's troops wear them from frame one
+    const marks = typeof art.levelMarksReady === 'function' ? art.levelMarksReady(age) : null;
+    return dmg && marks ? Promise.all([dmg, marks]).then(() => undefined) : (dmg ?? marks);
   }
 
   /**
@@ -2259,10 +2283,10 @@ export class BattleView {
    * The staging of every unit this frame (dev pages and the contact check, queue item 38): the interpolated
    * sim x, the drawn x, the depth row, contact state and the reach the staging used. Cheap; reads only.
    */
-  stagingDebug(): { id: number; side: Side; card: CardId; simX: number; drawX: number; y: number; engaged: boolean; dying: boolean; comp: number; reach: Reach | null; body: StageBody | null; facing: 1 | -1 }[] {
+  stagingDebug(): { id: number; side: Side; card: CardId; simX: number; drawX: number; y: number; engaged: boolean; dying: boolean; comp: number; reach: Reach | null; body: StageBody | null; facing: 1 | -1; stageX: number; spread: number; sizeLu: number }[] {
     const out: ReturnType<BattleView['stagingDebug']> = [];
     for (const e of this.units.values()) {
-      out.push({ id: e.id, side: e.side, card: e.card, simX: e.x, drawX: e.drawX, y: e.y, engaged: e.engaged, dying: e.dying, comp: e.compSent, reach: e.reach, body: e.body ?? null, facing: facingOf(e.side) });
+      out.push({ id: e.id, side: e.side, card: e.card, simX: e.x, drawX: e.drawX, y: e.y, engaged: e.engaged, dying: e.dying, comp: e.compSent, reach: e.reach, body: e.body ?? null, facing: facingOf(e.side), stageX: e.stage.x, spread: e.spread, sizeLu: e.sizeLu });
     }
     return out;
   }
@@ -2618,9 +2642,19 @@ export class BattleView {
           const lu = (d.slideLu[tier] ?? d.slideLu.medium) * (heavy ? d.heavySlideShare : 1);
           e.dieWith = true;
           e.dieLeftMs = d.lingerMs;
-          e.slide = { t: 0, ms: d.slideMs, lu: lu * a.dir, y0: e.y, dy: e.air ? 0 : -LYING_BACK_LU };
           cv.setGroundMarks?.(false);
           const size = a.size ?? bodySizeOf(e.def);
+          if (e.air) {
+            // item 57 C11: a dead flyer falls out of the sky and crashes onto the road (a row a little off the middle
+            // per unit, so two wrecks do not stack); the view times the fall and says how far it has dropped
+            // (`fallShare`), and it drifts on along the blow for as long as it falls
+            const ground = crashRowOf(e.id);
+            e.slide = { t: 0, ms: d.slideMs * CRASH_SLIDE_SHARE, lu: lu * CRASH_SLIDE_SHARE * a.dir, y0: e.y, dy: ground - e.y, fall: true };
+            const dir = a.dir;
+            cv.dieWith({ dir, tier, heavy, lieMs: d.lieMs, fadeMs: d.fadeMs, fallLu: ground - e.y, onLand: () => this.crashLanded(e.id, size, dir) });
+            return;
+          }
+          e.slide = { t: 0, ms: d.slideMs, lu: lu * a.dir, y0: e.y, dy: -LYING_BACK_LU };
           cv.dieWith({ dir: a.dir, tier, heavy, lieMs: d.lieMs, fadeMs: d.fadeMs, onLand: () => this.bodyLanded(e.id, size, a.dir ?? 1) });
           return;
         }
@@ -2955,7 +2989,7 @@ export class BattleView {
       teamColor: (side) => teamColor(this.settings.teamPreset, side),
       tick: () => this.sim.state.tick,
       alpha: () => this.frameAlpha,
-      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      barTop: (u) => u.y + u.view.anchors.head.y - 12 - overheadLift(u.view),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const e = this.units.get(unitId);
@@ -2998,6 +3032,21 @@ export class BattleView {
     if (!e || this.gone) return;
     const out: ViewAction[] = [];
     this.mapper.rule(`death.land.${size}`, { at: { k: 'unit', id, part: 'feet' }, dir: { x: dir, y: 0.35 }, x: e.drawX, opts: { dir, size: SIZE_CODE[size] } }, out);
+    this.execOwn(out, e.side);
+  }
+
+  /**
+   * Item 57 C11: a dead flyer hit the ground: it now lies among the ground units, and the crash beat of its size plays at
+   * its drawn feet (`death.crash.s` / `.m` / `.l`: dust and debris, a thud or a bang, a shake for the big craft).
+   */
+  private crashLanded(id: number, size: BodySize, dir: 1 | -1): void {
+    const e = this.units.get(id);
+    if (!e || this.gone) return;
+    e.crashed = true;
+    const sl = e.slide;
+    if (sl?.fall) e.y = sl.y0 + sl.dy;
+    const out: ViewAction[] = [];
+    this.mapper.rule(`death.crash.${size}`, { at: { k: 'unit', id, part: 'feet' }, dir: { x: dir, y: 0.6 }, x: e.drawX, opts: { dir, size: Math.min(SIZE_CODE.l, SIZE_CODE[size] + 1) } }, out);
     this.execOwn(out, e.side);
   }
 
@@ -3193,6 +3242,12 @@ export class BattleView {
       stage: { x: 0, v: 0 },
       drawX: x,
       engaged: false,
+      engagedSent: false,
+      spread: 0,
+      rowV: 0,
+      rowFrom: 0,
+      rowTo: 0,
+      crowded: false,
       stageMode: 'free',
       // A1: only a melee attack 0 (it stops the unit, A2.7) is staged against its target
       melee: !fort && !!def?.attacks[0] && def.attacks[0].projectile === undefined,
@@ -3231,7 +3286,7 @@ export class BattleView {
     if (fort) e.y = FORT_ROW_LU;
     else {
       const input = this.stageInput(false);
-      input.push({ id, side, x, air, fort: false, sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined });
+      input.push({ id, side, x, air, fort: false, sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined, guardDown: false });
       e.y = stage(input, this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS).row.get(id) ?? 0;
       this.stageRows.set(id, e.y);
     }
@@ -3325,7 +3380,7 @@ export class BattleView {
       stepBar(e.bar, hpBp, e.shieldBp, gameDt, this.feel.tuning.ghostHoldMs, this.feel.tuning.ghostDrainMs);
     }
     const rows = this.stageUnits(gameDt);
-    const rowStep = (this.feel.tuning.rowEaseLuPerSec * gameDt) / 1000;
+    const rowSpeed = this.feel.tuning.rowEaseLuPerSec;
     for (const e of [...this.units.values()]) {
       if (!e.dying && !this.simById.has(e.id)) {
         // Removed without a death event (for example a replay seek): drop it quietly.
@@ -3344,7 +3399,19 @@ export class BattleView {
         }
       } else {
         const target = rows.get(e.id);
-        if (target !== undefined) e.y = easeToward(e.y, target, rowStep);
+        if (target !== undefined) {
+          // item 57 R5: a row change eases in and out (a spring at most as fast as the old constant slide)
+          if (Math.abs(target - e.rowTo) > 0.5) {
+            e.rowFrom = e.y;
+            e.rowTo = target;
+          }
+          const st = this.rowScratch;
+          st.x = e.y;
+          st.v = e.rowV;
+          springOffset(st, target, ROW_HALF_LIFE_MS, gameDt, rowSpeed);
+          e.y = st.x;
+          e.rowV = st.v;
+        }
         this.updateLoopClip(e, gameDt);
       }
       if (e.jitterLeftMs > 0) e.jitterLeftMs -= gameDt;
@@ -3389,6 +3456,12 @@ export class BattleView {
       // a falling body stays where it was drawn (its slide along the blow is A4's)
       if (e.dying) continue;
       e.engaged = r.engaged.has(e.id);
+      // item 57 C6: a melee unit in contact stands in its ready loop between swings (views with one)
+      const inContact = e.engaged && e.melee;
+      if (inContact !== e.engagedSent) {
+        e.engagedSent = inContact;
+        (e.view as CombatView).setEngaged?.(inContact);
+      }
       const target = r.offset.get(e.id) ?? 0;
       e.stageMode = stageModeOf(e.stageMode, e.engaged, r.approach.has(e.id), e.stage.x, target);
       if (e.stageMode === 'engaged') springOffset(e.stage, target, STAGE_ENGAGE_HALF_LIFE_MS, gameDt, STAGE_MAX_SPEED);
@@ -3406,7 +3479,32 @@ export class BattleView {
         (e.view as CombatView).setLungeComp?.(comp);
       }
     }
+    this.spreadCrowd(gameDt);
     return r.row;
+  }
+
+  /** Item 57 R1: same-side units at one x are fanned out in the order the staging draws them (presentation only, `crowdSpread.ts`). */
+  private spreadCrowd(gameDt: number): void {
+    const list = this.crowdList;
+    list.length = 0;
+    for (const e of this.units.values()) {
+      if (e.dying || e.fort) continue;
+      const b = e.body;
+      // who is crowded goes by the torso; how far apart they are drawn goes by the drawn body (REVIEW step 2 round 2),
+      // its idle frame capped near its size so a held-out pike or lance does not fling the crowd wide
+      const width = b && b.torsoFront !== undefined && b.torsoBack !== undefined ? b.torsoFront + b.torsoBack : e.sizeLu;
+      const frame = b ? b.front + b.back : e.sizeLu;
+      const widthLu = Math.max(e.sizeLu * 0.6, width);
+      const spreadLu = Math.max(widthLu, e.sizeLu, Math.min(frame, e.sizeLu * CROWD_FRAME_CAP));
+      list.push({ id: e.id, side: e.side, x: e.x, stagedX: e.x + e.stage.x, air: e.air, widthLu, spreadLu, free: e.stageMode === 'free', crowded: e.crowded });
+    }
+    const targets = crowdTargets(list);
+    for (const e of this.units.values()) {
+      if (e.dying) continue;
+      const t = targets.get(e.id);
+      e.crowded = t !== undefined;
+      e.spread = stepSpread(e.spread, t ?? 0, gameDt);
+    }
   }
 
   /**
@@ -3427,10 +3525,14 @@ export class BattleView {
       sl.t = Math.min(sl.ms, sl.t + gameDt);
       const k = easeOut3(sl.t / sl.ms);
       off += sl.lu * k;
-      if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
+      if (sl.fall) {
+        // C11: the fall follows the view's own clock (gravity, the impact beat); a view without one drops on an ease-in
+        const share = (e.view as FallView).fallShare?.() ?? (sl.t / sl.ms) ** 2;
+        e.y = sl.y0 + sl.dy * Math.max(0, Math.min(1, e.crashed ? 1 : share));
+      } else if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
-    e.drawX = e.x + off + this.sigOverlay.gatherOf(e.id);
+    e.drawX = e.x + off + e.spread + this.sigOverlay.gatherOf(e.id);
   }
 
   /**
@@ -3459,12 +3561,14 @@ export class BattleView {
       if (it > 0) e.impactTick = it;
       // every field present from the start and never deleted (an object that loses a field turns slow in V8, and the
       // staging reads these objects many times a frame)
-      const su = (e.su ??= { id: e.id, side: e.side, x: e.x, air: e.air, fort: !!e.fort, sizeLu: e.sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined });
+      const su = (e.su ??= { id: e.id, side: e.side, x: e.x, air: e.air, fort: !!e.fort, sizeLu: e.sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined, guardDown: false });
       su.x = e.x;
       su.air = e.air;
       su.target = target;
       su.reach = e.reach;
       su.body = e.body ?? null;
+      // C6: a view with a ready loop lowers its guard between swings (no guard room in the staging)
+      su.guardDown = e.melee && (e.view as CombatView).hasReadyLoop?.() === true;
       // S1: a melee unit walking up to a foe stages on its approach (the sim parks it at its range from the foe), for
       // the swing its view will show next (the attack variants reach differently), so the duel starts on that stand-off
       const range = e.melee && !e.air ? e.def?.attacks[0]?.range : undefined;
@@ -3550,7 +3654,7 @@ export class BattleView {
       p.x = e.drawX + jitter;
     }
     const w = e.weave;
-    p.y = e.y + (w ? w.dy : 0);
+    p.y = e.y + (w ? w.dy : 0) - rowStepLift(e);
     if (w || e.view.root.scale.y !== 1) e.view.root.scale.set(w ? 1 + 0.05 * w.duck : 1, w ? 1 - 0.09 * w.duck : 1);
     p.hpBp = e.bar.hpBp;
     p.shieldBp = e.shieldBp;
@@ -3567,7 +3671,8 @@ export class BattleView {
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so
     // the winner walking on passes in front of it instead of standing in it (review A, N7)
     const zBias = e.dying ? -LYING_Z_LU : e.engaged ? ENGAGED_Z_LU : 0;
-    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air, e.id);
+    // a crashed flyer's wreck sorts among the ground units (C11); a falling one stays in front of them
+    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air && !e.crashed, e.id);
   }
 
   /** `setGait`'s argument, reused (`syncUnits`). */
@@ -3619,7 +3724,7 @@ export class BattleView {
       if (e.dying || !e.bar.shown || !e.view.root.visible) continue;
       const recent = e.bar.holdMs > 0 || e.bar.ghostBp > e.bar.hpBp || e.shieldBp > 0;
       if (crowd && !recent && !front.has(e.id)) continue;
-      put(e.drawX, e.y + e.view.anchors.head.y - 12, barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
+      put(e.drawX, e.y + e.view.anchors.head.y - 12 - overheadLift(e.view), barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
     }
     // the first-contact warm-up: one bar a speck wide, nearly transparent, below the ground line, for one frame, so the
     // bars' Graphics sets up its GPU data before the first hit instead of on it
@@ -3654,10 +3759,18 @@ export class BattleView {
     if (!g.visible) return;
     for (const e of this.units.values()) {
       // a body lying after `dieWith` keeps the view's own contact shadow; its ring went at death (A4)
-      if (!e.view.root.visible || e.fort || (e.dying && e.dieWith)) continue;
-      const a = e.dying ? 0.2 * Math.min(1, e.dieLeftMs / 300) : 0.24;
+      const falling = e.dying && e.air && e.slide?.fall === true && !e.crashed;
+      if (!e.view.root.visible || e.fort || (e.dying && e.dieWith && !falling)) continue;
+      const a = e.dying && !falling ? 0.2 * Math.min(1, e.dieLeftMs / 300) : 0.24;
       const w = e.sizeLu * 0.62 + 6;
       const x = e.drawX;
+      if (falling && e.slide) {
+        // C11: the shadow of a falling craft grows and darkens on the road where it will hit
+        const s = e.slide.dy !== 0 ? Math.max(0, Math.min(1, (e.y - e.slide.y0) / e.slide.dy)) : 1;
+        const ground = e.slide.y0 + e.slide.dy;
+        g.ellipse(x, ground + 2, w * (0.7 + 0.35 * s), 4 + 2 * s).fill({ color: 0x000000, alpha: a * (0.5 + 0.9 * s) });
+        continue;
+      }
       if (e.air) {
         g.ellipse(x, 4, w * 0.7, 4).fill({ color: 0x000000, alpha: a * 0.5 });
         continue;
@@ -4210,6 +4323,11 @@ export class BattleView {
  * Optional unit view hooks (WP4 atlas views, ANIM_SPEC R1-R8; duck-typed, so the art contract stays
  * unchanged and views without them keep working).
  */
+/** Item 57 C11 (atlas unit views): how far a crashing flyer has fallen (0 in the air, 1 on the ground). */
+interface FallView {
+  fallShare?(): number;
+}
+
 interface GaitView {
   setGait?(o: { speedLuPerS: number }): void;
   setIdentity?(o: { id: number; seed: number }): void;
@@ -4263,6 +4381,10 @@ export type { HitTier } from './combatFeel';
  * goes through `?.`.
  */
 export interface CombatView {
+  /** Item 57 C6: the unit is in melee contact (its view plays its `ready` loop between swings, when it has one). */
+  setEngaged?(on: boolean): void;
+  /** Item 57 C6: does the view have a `ready` loop (a lowered guard: the staging gives it no guard room)? */
+  hasReadyLoop?(): boolean;
   /** A1: an attack clip's reach at its impact frame, facing +x, lu from the feet; null until the sheet is in. */
   reach?(clip?: string): Reach | null;
   /** A1: a world-x offset added after the R2 frame lock (stand-off, spread, knockback smoothing, a dying slide). */
@@ -4282,7 +4404,7 @@ export interface CombatView {
    */
   stagger?(dir: 1 | -1, spoiled: boolean): void;
   /** A4: a death with weight: the fall along `dir`, a landing beat, then the body lies `lieMs` and fades over `fadeMs`. */
-  dieWith?(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }): void;
+  dieWith?(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }): void;
 }
 
 /** Older duck-typed atlas hooks the staging falls back on while `reach()` is missing (the card showcase uses them). */
@@ -4340,9 +4462,36 @@ const LYING_Z_LU = 8;
  * passes in front of the body instead of standing in it (review A, N7).
  */
 const LYING_BACK_LU = 8;
+/** Item 57 C11: a falling flyer drifts along the killing blow this much longer and further than a falling body. */
+const CRASH_SLIDE_SHARE = 1.6;
+/** The road rows a crashed flyer lands on (lu, + toward the viewer), picked by its id. */
+const CRASH_ROWS_LU = [-6, 4, -2, 8, 0, -8, 6] as const;
+function crashRowOf(id: number): number {
+  return CRASH_ROWS_LU[Math.abs(id) % CRASH_ROWS_LU.length] ?? 0;
+}
 /** Spring half-lives of the drawn offset (ms of game time): easing into contact, and out of it (A1). */
 const STAGE_ENGAGE_HALF_LIFE_MS = 90;
 const STAGE_RELEASE_HALF_LIFE_MS = 75;
+/** Item 57 R5: a row change shorter than this (lu) is a drift, not a step. */
+const ROW_STEP_MIN_LU = 2;
+
+/**
+ * Item 57 R5: a standing ground unit crossing to another depth row takes a little step (a lift over the move, light
+ * bodies more than heavy ones) instead of gliding sideways. A walking unit already steps; a flyer has no feet; a unit
+ * in melee contact shuffles rows mid-swing, where a hop would fight the attack. The lift is drawn only (the depth sort
+ * and the row stay on the unit's own y).
+ */
+export function rowStepLift(e: { y: number; rowFrom: number; rowTo: number; sizeLu: number; air: boolean; dying: boolean; engaged?: boolean; gait: { walking: boolean } }): number {
+  const span = e.rowTo - e.rowFrom;
+  if (e.air || e.dying || e.engaged || e.gait.walking || Math.abs(span) < ROW_STEP_MIN_LU) return 0;
+  const u = (e.y - e.rowFrom) / span;
+  if (!(u > 0 && u < 1)) return 0;
+  const amp = e.sizeLu < 40 ? 1.6 : e.sizeLu < 80 ? 1 : 0.5;
+  return Math.sin(Math.PI * u) * amp;
+}
+
+/** Item 57 R5: the half-life of a row change's spring (ms); its speed is capped at the tuning's `rowEaseLuPerSec`. */
+export const ROW_HALF_LIFE_MS = 70;
 /** S1: the approach's target is already smooth (it follows the closing), so its spring only filters it (ms). */
 const STAGE_APPROACH_HALF_LIFE_MS = 12;
 /** The drawn offset never moves faster than this (lu/s): a target swap eases instead of snapping. */

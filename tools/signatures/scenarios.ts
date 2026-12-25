@@ -337,6 +337,16 @@ export interface ScenarioResult {
   seeds: number;
   /** Drop 2's scenarios: whether the kind's own event fired at all (a hop, a surfacing, a trample, a Focus step, a Firing Line). */
   fired?: boolean;
+  /** Drop 2's on-and-off scenarios: the counter's score (bp) over the same set-ups with the kind switched off. */
+  offValue?: number;
+}
+
+/** PLAN-2 8.1 item 11: a kind may take at most this much (bp) from an answer whose rows are judged on against off. */
+export const KIND_TAKE_MAX_BP = 200;
+
+/** The points (signed) the kind takes from the counter: its score with the kind off minus with it on. */
+export function kindTake(sc: Pick<ScenarioResult, 'value' | 'offValue'>): number | null {
+  return sc.offValue === undefined || !Number.isFinite(sc.offValue) || !Number.isFinite(sc.value) ? null : sc.offValue - sc.value;
 }
 
 /** The scenario that can show `counter` beating `threat` where a duel cannot, from the threat's fields (null: none). */
@@ -381,6 +391,26 @@ function ageCommon(content: CompiledContent, age: AgeId, group: UnitDef['group']
 /** The number of `card` closest to `gold` (at least 1). */
 function countFor(card: UnitDef, gold: number): number {
   return Math.max(1, Math.round(gold / Math.max(1, card.cost)));
+}
+
+/**
+ * Equal-gold counts for a scenario with a formation of line troops (PLAN-2 8.1 item 12: the sides must cost the same,
+ * so a row that fails with the family on and off alike is the named counter losing, not a short side): at least
+ * `minLine` of the line card, the other side the count nearest the same gold, the smallest relative gap first, then the
+ * fewest units. The line side never goes above 12.
+ */
+export function lineCounts(lineCost: number, otherCost: number, minLine = 3): { line: number; other: number; gold: [number, number] } {
+  let best = { line: minLine, other: Math.max(1, Math.round((minLine * lineCost) / Math.max(1, otherCost))) };
+  let bestGap = Number.POSITIVE_INFINITY;
+  for (let n = minLine; n <= 12; n += 1) {
+    const o = Math.max(1, Math.round((n * lineCost) / Math.max(1, otherCost)));
+    const gap = Math.abs(n * lineCost - o * otherCost) / Math.max(n * lineCost, o * otherCost);
+    if (gap < bestGap - 1e-9) {
+      best = { line: n, other: o };
+      bestGap = gap;
+    }
+  }
+  return { ...best, gold: [best.line * lineCost, best.other * otherCost] };
 }
 
 const mean = (xs: readonly number[]): number => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : Number.NaN);
@@ -509,9 +539,10 @@ function testudo(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number
 function square(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
   const on = contentVariant(content, `line.${c.id}`);
   const off = contentVariant(on, 'links.off.square');
-  const nx = countFor(x, 3 * c.cost);
+  const counts = lineCounts(c.cost, x.cost);
+  const nx = counts.other;
   const setup = (seed: number): LaneSetup => ({
-    groups: [[{ card: x.id, count: nx, p: 250 }], [{ card: c.id, count: 3, p: 450 }]],
+    groups: [[{ card: x.id, count: nx, p: 250 }], [{ card: c.id, count: counts.line, p: 450 }]],
     hold: [null, 450],
     seconds: 45,
     seed,
@@ -520,7 +551,7 @@ function square(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number)
   const without = seeded(off, seeds, setup);
   const squares = withSquare.reduce((a, r) => a + (r.formed[1].square ?? 0), 0);
   const score = counterScore(withSquare, 1);
-  const note = `3 × ${c.id} (line) holding vs ${nx} × ${x.id} charging from p 250; ${squares} Squares formed; without the Square the line scores ${pctOf(counterScore(without, 1))}`;
+  const note = `${counts.line} × ${c.id} (line) holding vs ${nx} × ${x.id} charging from p 250 (${counts.gold[0]} against ${counts.gold[1]} gold); ${squares} Squares formed; without the Square the line scores ${pctOf(counterScore(without, 1))}`;
   if (squares === 0) return { ...judged('square', x, c, score, seeds, note), pass: null, note: `${note}; not judged: the sim formed no Square (the rule lands with SIM M2)` };
   return judged('square', x, c, score, seeds, note);
 }
@@ -569,7 +600,7 @@ function focusScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: 
   const runs = seeded(content, seeds, setup);
   const top = Math.max(0, ...runs.map((r) => r.focusMax));
   const off = offScore(content, `focus.off.${x.id}`, seeds, setup, 0);
-  return { ...judged('focus', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} attacking ${nx} × ${x.id} holding at 450; largest Focus step ${top}; with Focus off the counter scores ${pctOf(off)}`), fired: top > 1 };
+  return { ...judged('focus', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} attacking ${nx} × ${x.id} holding at 450; largest Focus step ${top}; with Focus off the counter scores ${pctOf(off)}`), fired: top > 1, offValue: off };
 }
 
 function backstepScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
@@ -639,16 +670,30 @@ function overrunScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds
   const runs = seeded(content, seeds, setup);
   const tramples = runs.reduce((a, r) => a + r.trampled, 0);
   const off = offScore(content, `overrun.off.${x.id}`, seeds, setup, 1);
-  return { ...judged('overrun', x, c, counterScore(runs, 1), seeds, `${nc} × ${c.id} holding at 450 vs ${nx} × ${x.id} charging from p 250; ${tramples} tramples over ${seeds} runs; with Overrun off the counter scores ${pctOf(off)}`), fired: tramples > 0 };
+  // PLAN-2 8.1 item 11: the answers are braced and large troops, which Overrun cannot pass, so no trample is the
+  // answer working. The row reads what Overrun takes from the answer (its score with Overrun off minus on), at most
+  // 2 points; the Matriarch's plain strength is G2's matrix row (static.ts)
+  const on = counterScore(runs, 1);
+  const take = off - on;
+  return {
+    ...judged('overrun', x, c, on, seeds, `${nc} × ${c.id} holding at 450 vs ${nx} × ${x.id} charging from p 250; ${tramples} tramples over ${seeds} runs; with Overrun off the counter scores ${pctOf(off)}`),
+    pass: Number.isFinite(take) ? take <= KIND_TAKE_MAX_BP : null,
+    shown: `${pctOf(on)} with Overrun, ${pctOf(off)} without (Overrun takes ${(take / 100).toFixed(1)} points)`,
+    target: `Overrun takes ≤ ${KIND_TAKE_MAX_BP / 100} points from the answer (on against off)`,
+    offValue: off,
+    // reported only: no trample is the answer working, so the kinds rows and G2 judge this row either way
+    fired: tramples > 0,
+  };
 }
 
 function lineScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
   const screen = ageCommon(content, x.age, 'infantry');
-  const nc = countFor(c, 3 * x.cost);
+  const counts = lineCounts(x.cost, c.cost);
+  const nc = counts.other;
   const setup = (seed: number): LaneSetup => ({
     groups: [
       [{ card: c.id, count: nc, p: 400 }, { card: screen.id, count: 2, p: 480 }],
-      [{ card: x.id, count: 3, p: 450 }, { card: screen.id, count: 2, p: 500 }],
+      [{ card: x.id, count: counts.line, p: 450 }, { card: screen.id, count: 2, p: 500 }],
     ],
     hold: [null, 450],
     counted: [[0], [0]],
@@ -658,7 +703,7 @@ function lineScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: n
   const runs = seeded(content, seeds, setup);
   const lines = runs.reduce((a, r) => a + (r.formed[1].firingLine ?? 0), 0);
   const off = offScore(content, 'links.off.firingLine', seeds, setup, 0);
-  return { ...judged('line', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs 3 × ${x.id} (line) holding at 450, both behind 2 × ${screen.id}; ${lines} Firing Lines formed; with the Firing Line off the counter scores ${pctOf(off)}`), fired: lines > 0 };
+  return { ...judged('line', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs ${counts.line} × ${x.id} (line) holding at 450, both behind 2 × ${screen.id} (${counts.gold[1]} against ${counts.gold[0]} gold); ${lines} Firing Lines formed; with the Firing Line off the counter scores ${pctOf(off)}`), fired: lines > 0 };
 }
 
 /** Runs the scenario of `kind` for `counter` against `threat` (see the module doc). */

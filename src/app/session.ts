@@ -152,6 +152,11 @@ export interface BattleSessionOptions {
    */
   live?: boolean;
   /**
+   * With `live`: the player sets the tempo alone (a Daily leaderboard run, queue item 41 design 4.1: there is no
+   * opponent to ask). The match still never pauses and still catches up missed time.
+   */
+  freeTempo?: boolean;
+  /**
    * The wall clock for a live match's away time (a suspended app may stop the frame clock). Default: the
    * visibility source's clock (`Date.now` in the browser), else the frame clock.
    */
@@ -302,6 +307,8 @@ export class BattleSessionImpl implements BattleSession {
   }
   /** A live match (queue item 34): no pause, tempo only by agreement, missed time caught up. */
   readonly live: boolean;
+  /** A live match whose tempo the player sets alone (a leaderboard run). */
+  readonly freeTempo: boolean;
   private readonly wallClock: (() => number) | null;
   private readonly pauseAsksSig = signal(0);
   private readonly catchUpSig = signal<CatchUpState | null>(null);
@@ -338,9 +345,10 @@ export class BattleSessionImpl implements BattleSession {
     this.foils = o.foils ?? {};
     this.ownsView = o.ownsView ?? true;
     this.live = o.live === true;
+    this.freeTempo = o.freeTempo === true;
     this.wallClock = o.wallClock ?? null;
     // a live match starts at the normal speed: any other needs both players (queue item 34)
-    this.speed = this.live ? 1 : (o.speed ?? 1);
+    this.speed = this.live && !this.freeTempo ? 1 : (o.speed ?? 1);
     this.hudBuilder = o.hud ?? new HudModelBuilder(this.sim, this.mySide);
     this.loop = new MatchLoop(this.sim, o.bots ?? []);
     this.stats = createStatsTracker({ format: this.sim.config.format, content: this.sim.config.content }, this.mySide);
@@ -445,7 +453,7 @@ export class BattleSessionImpl implements BattleSession {
 
   /** The player's speed button and the default speed. A live match ignores it: its tempo needs both players. */
   setSpeed(s: BattleSpeed): void {
-    if (this.live) return;
+    if (this.live && !this.freeTempo) return;
     this.setAgreedSpeed(s);
   }
 

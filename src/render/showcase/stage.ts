@@ -54,6 +54,7 @@ import { barWidthLu } from '../healthbars';
 import { easeToward } from '../depth';
 import { signatureTuning } from '../feelConfig';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from '../signatureFeel';
+import { keepEventsClean } from '../pixiEvents';
 import { teamColor } from '../teamColors';
 import type { Anchor, ViewAction } from '../types';
 import { PARTNER, SIG_ALLY, SIG_FOE } from './signature';
@@ -135,6 +136,11 @@ export interface ShowcaseDeps {
 export const SHOWCASE_MAX_SCALE = 3.2;
 /** Smallest drawing scale (a Legendary on a short phone stage). */
 const MIN_SCALE = 0.35;
+/** P3: a mark moment's cheer waits for the brace and the pop (design 4.4: anticipation, action, then the cheer). */
+const MOMENT_CHEER_MS = 300;
+/** The level trims' ladder (the marks' tiers ride on it: bronze L4, silver L7, gold L10). */
+const TRIM_RANK: Readonly<Record<UnitPose['levelTrim'], number>> = { none: 0, bronze: 1, silver: 2, gold: 3 };
+
 /** Showcase sounds sit a little under the battle's (a menu preview, not a fight). */
 const SHOWCASE_VOLUME_DB = -4;
 /** One-shot clip holds (ms), as the battle view's `ONE_SHOT_MS`. */
@@ -276,6 +282,9 @@ export class ShowcaseStage implements ShowcaseHandle {
   private flying: Flying[] = [];
   private followers: { handles: ParticleHandle[]; id: number; part: 'feet' | 'hit' | 'head' }[] = [];
   private sounds: Pending[] = [];
+  /** P3: when the last mark moment started (clock ms) and when its deferred cheer is due. */
+  private momentAt: number | null = null;
+  private cheerAt: number | null = null;
   private readonly lastSound = new Map<string, number>();
 
   // show
@@ -381,11 +390,36 @@ export class ShowcaseStage implements ShowcaseHandle {
       void this.refreshHero(patch.teamPreset !== undefined && patch.teamPreset !== prev.teamPreset);
       return;
     }
+    // P3 (design 4.4): a rise onto a mark's tier (L4, L7, L10) is a moment: the hero braces, the mark pops on, then the cheer
+    if (patch.level !== undefined && TRIM_RANK[levelTrim(patch.level)] > TRIM_RANK[levelTrim(prev.level)]) {
+      // (a view without level marks, and every view while they are off, plays none: the cheer keeps its time)
+      let moment = false;
+      let cue: { id: string; delayMs: number } | null = null;
+      for (const a of this.actors.values()) {
+        const v = a.view as (UnitView & { levelMoment?: () => boolean; levelMomentSound?: () => { id: string; delayMs: number } | null }) | null;
+        if (!this.isHero(a) || v?.levelMoment?.() !== true) continue;
+        moment = true;
+        cue ??= v.levelMomentSound?.() ?? null;
+      }
+      if (moment) this.momentAt = this.clockMs;
+      // the mark's own sound on its pop (once for a whole troop; the upgrade was a tap, so it sounds in an auto loop too)
+      if (cue) this.sound(cue.id, cue.delayMs, 0, undefined, undefined, true);
+    }
     if (patch.silhouette !== undefined || patch.level !== undefined) for (const a of this.actors.values()) this.dressHero(a);
   }
 
   celebrate(): void {
     if (!this.live || !this.plan) return;
+    // P3: during a mark's moment the cheer follows the pop (anticipation, action, impact, then follow-through)
+    if (this.momentAt !== null && this.clockMs - this.momentAt < MOMENT_CHEER_MS) {
+      this.cheerAt = this.momentAt + MOMENT_CHEER_MS;
+      return;
+    }
+    this.cheer();
+  }
+
+  private cheer(): void {
+    if (!this.plan) return;
     if (this.plan.kind === 'troop') {
       for (const id of memberIds(this.plan)) {
         const a = this.actors.get(id);
@@ -467,6 +501,10 @@ export class ShowcaseStage implements ShowcaseHandle {
     this.zones.update(gameDt, this.scale);
     this.shake.update(dt);
     this.playSounds();
+    if (this.cheerAt !== null && this.clockMs >= this.cheerAt) {
+      this.cheerAt = null;
+      this.cheer();
+    }
     this.drawGround();
     this.place();
     this.app?.render();
@@ -858,10 +896,14 @@ export class ShowcaseStage implements ShowcaseHandle {
     if (a.fort) (a.fort.fort as FortView & MotionView).setMotion?.(m);
   }
 
+  private isHero(a: Actor): boolean {
+    const p = this.plan;
+    return p?.kind === 'troop' ? a.side === 0 && a.card === p.card : false;
+  }
+
   /** The hero's level trim and the album's silhouette for an unowned card. */
   private dressHero(a: Actor): void {
-    const p = this.plan;
-    const hero = p?.kind === 'troop' ? a.side === 0 && a.card === p.card : false;
+    const hero = this.isHero(a);
     a.pose.levelTrim = hero ? levelTrim(this.req.level) : 'none';
     if (a.view) {
       const sil = hero && this.req.silhouette;
@@ -1720,9 +1762,9 @@ export class ShowcaseStage implements ShowcaseHandle {
 
   // ---- sound ----------------------------------------------------------------------------------
 
-  private sound(id: string, delayMs: number, gapMs: number, pitchBp?: number, volumeDb?: number): void {
+  private sound(id: string, delayMs: number, gapMs: number, pitchBp?: number, volumeDb?: number, tapped = false): void {
     if (!this.req.sound) return;
-    if (!this.manual && this.loudLoops <= 0) return;
+    if (!tapped && !this.manual && this.loudLoops <= 0) return;
     const at = this.clockMs + Math.max(0, delayMs);
     const gap = Math.max(gapMs, 40);
     const last = this.lastSound.get(id);
@@ -1941,7 +1983,7 @@ export class ShowcaseStage implements ShowcaseHandle {
       alpha: () => (this.clockMs % 50) / 50,
       // a mark over a troop (a formation's glyph, a state pip) stays clear of the controls row: on a short stage a
       // keyword beat's troops reach the top, where the glyph would sit under the caption (F1)
-      barTop: (u) => Math.max(u.y + u.view.anchors.head.y - 12, (MARKS_TOP_PX - this.world.position.y) / Math.max(0.0001, this.scale)),
+      barTop: (u) => Math.max(u.y + u.view.anchors.head.y - 12 - ((u.view as { overheadLiftLu?: number }).overheadLiftLu ?? 0), (MARKS_TOP_PX - this.world.position.y) / Math.max(0.0001, this.scale)),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const a = this.actors.get(unitId);
@@ -2001,6 +2043,8 @@ export async function createPixiApp(host: HTMLElement, size: { width: number; he
     return null;
   }
   app.ticker?.stop();
+  // its event system sees every pointer move on the page too: no detached screen may stay behind in it (pixiEvents.ts)
+  keepEventsClean(app.renderer);
   const canvas = app.canvas;
   canvas.setAttribute('data-testid', 'showcase-canvas');
   canvas.setAttribute('aria-hidden', 'true');

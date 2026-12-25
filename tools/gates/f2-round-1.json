@@ -1,0 +1,22 @@
+{
+  "run": "Signatures drop 2, fix round F2, cloud round 1 at release size, measured against drop 1 (PLAN-2 8.2 F2b; tools/gates/README.md 'Drop 2, F2 cloud round 1: three machines')",
+  "commit": "3eabfd933c5648f7b7d9c68b1e2fc090200f071b",
+  "note": "Read this file with `git show FETCH_HEAD:tools/gates/f2-round-1.json`: the measured commit is this file's parent, so the file is not in its checkout. The measured commit is f2-lead db310fb (round 1's numbers, matrix sig2-1ae4952b, SIG-CONTENT's texts) merged with f2-gates. Follow drop 2 run 1's shard commands in the README exactly ('Drop 2 release run 1: five machines'), with the env below exported (GATES_DROP=2 is part of it) for the list, the tiny check and the run, and your shard's expression as RX. There is no append and no bench: the expressions match neither. Every batch runs, the nine live.g7.* reference batches (drop 1's content) included. Reports go to reports/sig2-release and reports/sig2-release-live. Use `shards` with three machines and `shards_5` with five.",
+  "env": { "GATES_DROP": "2", "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
+  "workers": 4,
+  "shards": {
+    "1": "^(g7\\.exploits\\.|live\\.g7\\.exploits\\.|sigrows$)",
+    "2": "^(g1\\.|g1p\\.|g6\\.)",
+    "3": "^(duels$|kinds$|g5\\.|(live\\.)?g7\\.(mirror\\.|lane$|forts\\.))"
+  },
+  "minutes": { "1": "about 95", "2": "about 97", "3": "about 100" },
+  "shards_5": {
+    "1": "^(g7\\.exploits\\.|g7\\.lane$|sigrows$|duels$)",
+    "2": "^(live\\.g7\\.exploits\\.|live\\.g7\\.lane$|kinds$)",
+    "3": "^(g1\\.|g1p\\.(blunderbuss|dragoon|coal_miners)$)",
+    "4": "^(g1p\\.(carbineer|bomb_bowler|steam_tractor)$|g6\\.|g5\\.liverules\\.|(live\\.)?g7\\.forts\\.)",
+    "5": "^(g5\\.(short|standard|full|short\\.medieval)$|(live\\.)?g7\\.mirror\\.)"
+  },
+  "minutes_5": { "1": "about 58", "2": "about 56", "3": "about 58", "4": "about 57", "5": "about 64" },
+  "results": "push reports/sig2-release and reports/sig2-release-live (git add -f; mkdir -p both first) to your own branch gates-f2r1-<N>"
+}

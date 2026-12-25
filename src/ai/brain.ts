@@ -67,6 +67,7 @@ import {
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
+  counterScore,
   counterTargets,
   fCounter,
   PREDICT_FROM_XP_BP,
@@ -120,6 +121,7 @@ import {
   squareAhead,
   squareTrainBonus,
   guardCard,
+  raidGuardWanted,
   tunnelGuardWanted,
   tunnelThreat,
   tunnelTrainBonus,
@@ -139,6 +141,7 @@ import {
   type PowerContext,
   type PowerOption,
 } from './scoring';
+import type { HomeTraceEntry, RuleKit } from './rules';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
 
@@ -210,7 +213,70 @@ export interface BrainConfig {
   /** Extra mistake rate from the profile, bp (added to the tier's rate). */
   mistakeBonusBp: number;
   openings: readonly string[];
+  /** Item 58 experiment rules (`rules.ts`); absent in the game, where none of the rule blocks below runs. */
+  kit?: RuleKit;
 }
+
+/** `floor-counter`'s chance in bp for the largest group's share s: (m − 1) × 50%, m = 1 + 2.5 × max(0, s − 0.4) capped at 2. */
+export function floorCounterChanceBp(shareBp: number): number {
+  return Math.trunc(Math.min(BP, Math.trunc((Math.max(0, shareBp - FLOOR_SHARE_FROM_BP) * FLOOR_SLOPE_X10) / 10)) / 2);
+}
+
+/**
+ * `floor-counter`'s plan: the largest enemy role group by visible troop value, its share, the chance to answer it, and the
+ * train among `trains` that counters it best (null without enemy troops or trains).
+ */
+export function floorCounterPlan(
+  book: CardBook,
+  foes: View['foes'],
+  trains: readonly BotAction[],
+): { group: RoleGroup; shareBp: number; chanceBp: number; action: BotAction } | null {
+  const troops = foes.filter((u) => !u.summoned && !u.levy && u.def !== undefined);
+  const total = troops.reduce((a, u) => a + u.value, 0);
+  if (total <= 0) return null;
+  const byGroup = new Map<RoleGroup, number>();
+  for (const u of troops) byGroup.set((u.def as UnitCard).group, (byGroup.get((u.def as UnitCard).group) ?? 0) + u.value);
+  let group: RoleGroup | null = null;
+  let top = 0;
+  for (const [g, val] of byGroup) if (val > top) [group, top] = [g, val];
+  if (group === null) return null;
+  const sample = sampleOfUnits(troops.filter((u) => (u.def as UnitCard).group === group));
+  let best: BotAction | null = null;
+  let bestScore = -1;
+  for (const a of trains) {
+    if (a.kind !== 'train') continue;
+    const sc = counterScore(book, a.card, sample);
+    if (sc > bestScore) [best, bestScore] = [a, sc];
+  }
+  if (best === null) return null;
+  const shareBp = Math.trunc((top * BP) / total);
+  return { group, shareBp, chanceBp: floorCounterChanceBp(shareBp), action: best };
+}
+
+/** Item 58 change 3 (`rules.ts`): the gate counts as threatened with 2+ enemy troops within 450 lu or a hit in the last 2 s. */
+const GATE_WATCH = 450 * MILLI;
+const GATE_WATCH_TROOPS = 2;
+const GATE_HIT_TICKS = 2 * TICKS_PER_SECOND;
+/** `floor-home`: tiers 0-VI. */
+const FLOOR_HOME_TO_TIER = 6;
+/** `floor-counter`: m = 1 + 2.5 × max(0, s − 0.4), capped at 2; the counter goes with chance (m − 1) × 50%. */
+const FLOOR_SHARE_FROM_BP = 4000;
+const FLOOR_SLOPE_X10 = 25;
+/** `floor-turrets`: the turret count a lone troop never walks into (tiers 0-II may take on one turret). */
+const LONE_TURRETS_LOW = 2;
+const LONE_TURRETS_HIGH = 1;
+const LONE_LOW_TO_TIER = 2;
+/** `last-stand` (III+): more than 6 own troops in the horn's band; hold at most 15 s; charge at a 15% enemy base. */
+const LS_PLAY_FROM_TIER = 3;
+const LS_BAND_TROOPS = 6;
+const LS_HOLD_TICKS = 15 * TICKS_PER_SECOND;
+const LS_FINISH_BP = 1500;
+/** The farthest Hold flag the sim allows (commands.ts: clamped to 320-800 lu). */
+const LS_FLAG_LU = 800;
+/** `age-window` (change 1's AI term, V+): the press after an age lead lasts 20 s at 0.75 of the push gate. */
+const AGE_WINDOW_FROM_TIER = 5;
+const AGE_PRESS_TICKS = 20 * TICKS_PER_SECOND;
+const AGE_PRESS_GATE_BP = 7500;
 
 /** "within 500 lu of their gate" (push gate). */
 const GATE_ZONE = 500 * MILLI;
@@ -582,6 +648,14 @@ export class Brain {
   private sig2Read: NonNullable<DecisionTrace['sig2']> | null = null;
   private readonly opening: OpeningPlan;
   private openingIndex = 0;
+  /** Item 58 `trace` rule: the threatened-gate decisions (empty without the rule). */
+  readonly homeTrace: HomeTraceEntry[] = [];
+  /** Item 58 `last-stand` rule: when the current hold around the enemy horn began, and when the next may start. */
+  private lsHoldSince: number | null = null;
+  private lsNextHold = 0;
+  /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
+  private ageSeen = 0;
+  private ageUpTick = -1000000;
 
   constructor(
     private readonly cfg: BrainConfig,
@@ -679,6 +753,14 @@ export class Brain {
     // Queue item 42 (mint.ts, V+): a standing enemy Mint with payouts left is worth raiding: the gate drops 10% (Rook 15%),
     // from VII only while the army is worth at least D. Without Mints the gate is unchanged.
     if (!hot) gateBp = mintRaidGate(gateBp, { raid: t.mintRaid, parity: t.mintRaidParity, answer: P.fortAnswer, foeForts: v.foeForts, myArmy: v.myArmy, defence, floorBp: TIMED_GATE_MIN_BP });
+    // Item 58 `age-window` (change 1's AI term; experiment rule, never on in the game): press an age lead, hold out a
+    // deficit until the own Ascension.
+    const ageRule = this.cfg.kit?.rules.ageWindow === true && t.tier >= AGE_WINDOW_FROM_TIER;
+    if (v.ageIndex > this.ageSeen) this.ageUpTick = v.now;
+    this.ageSeen = v.ageIndex;
+    const agePress = ageRule && !hot && v.ageIndex > obs.foe.ageIndex && v.now - this.ageUpTick <= AGE_PRESS_TICKS;
+    const ageBehind = ageRule && !hot && obs.foe.ageIndex > v.ageIndex;
+    if (agePress) gateBp = mulBp(gateBp, AGE_PRESS_GATE_BP);
     // A new wave goes at LR_BALL_WAVE_BP of a long-range ball's value and at SHIELD_BALL_WAVE_BP of a shield ball's (the
     // wave margin included): a shield front needs parity, where 0.6 breaks a thin one (SIG-AI job 3).
     if (lrHeld && !hot) gateBp = Math.trunc((LR_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
@@ -857,6 +939,12 @@ export class Brain {
     // reloaded and an enemy army worth 300+ is on the lane.
     const home = v.powerSlots.find((x) => x.slot === 'home');
     const reserve = t.homeReserve && home && home.info.harmful && home.ppm >= RESERVE_PPM && v.foeArmy >= RESERVE_FOE_ARMY ? home.cost : 0;
+    // Item 58 change 3 (experiment rules, `rules.ts`; never on in the game). The trace found the Home power short of gold at
+    // a threatened gate (the bot spent every coin on troops), so under `floor-home` its cost is kept back from the trains
+    // while the gate is threatened and the slot is 75% or more reloaded (tiers 0-VI).
+    const kit = this.cfg.kit;
+    const watch = kit ? this.gateWatch(v, mem) : null;
+    const floorSave = kit?.rules.floorHome === true && watch?.threatened === true && t.tier <= FLOOR_HOME_TO_TIER && home !== undefined && home.info.harmful && home.ppm >= RESERVE_PPM ? home.cost : 0;
     const floatTarget = Math.trunc((t.goldFloat * MILLI * BP) / mono) + reserve;
     if (v.gold >= Math.max(floatTarget, this.goal?.amount ?? 0) || wave) this.spending = true;
     else if (v.gold < cheapest) this.spending = false;
@@ -864,7 +952,7 @@ export class Brain {
     // alone spawns into the campers and dies; `urgent` would otherwise spend the goal away).
     const campBank = campTurret !== null && v.gold < campTurret.cost;
     const mayTrain = !banking && !baiting && !baitHold && !campBank && v.now >= this.idleUntil && (this.spending || urgent || allIn);
-    const guardTrain = !baiting && t.sig2Plans && book.sigActive && tunnelGuardWanted(v, book);
+    const guardTrain = !baiting && t.sig2Plans && book.sigActive && (tunnelGuardWanted(v, book) || raidGuardWanted(v, book));
 
     const cand: Scored[] = [];
     const add = (action: BotAction, score: number): void => {
@@ -886,9 +974,16 @@ export class Brain {
       this.spending = false;
       trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, lineMix: lineBall });
     }
-    if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
-    else if (guardTrain) {
-      // Drop 2 (V+): the gate guard against an enemy tunneler trains through a bank or a float, one melee troop only.
+    // Item 58 `floor-turrets`: no lone troop into the enemy turrets (a train goes only when two of the card are paid for).
+    const lone =
+      this.cfg.kit?.rules.floorTurrets === true && !urgent && !allIn && !siege && !foeOnMyHalf && v.mine.every((u) => u.summoned || u.levy) && v.queue.length === 0 && foeTurrets >= (t.tier <= LONE_LOW_TO_TIER ? LONE_TURRETS_LOW : LONE_TURRETS_HIGH);
+    if (mayTrain) {
+      for (const s of trains.scored) {
+        if (s.action.kind !== 'train' || ((!lone || v.gold >= 2 * s.action.cost) && v.gold - s.action.cost >= floorSave)) add(s.action, s.score);
+      }
+    } else if (guardTrain) {
+      // Drop 2 (V+): the gate guard against an enemy tunneler or an unblocked raider (F2) trains through a bank or a
+      // float, one melee troop only.
       for (const s of trains.scored) if (s.action.kind === 'train' && guardCard(book.units[s.action.card])) add(s.action, s.score);
     }
     if (this.bait && !v.ageUncertain) {
@@ -961,18 +1056,32 @@ export class Brain {
     const pw = this.powerChoice(v, mem, rng, hurt);
     if (pw.cast) add(pw.cast, SCORE.power);
     if (pw.onFew) opts.powerOnFew = pw.onFew;
+    // Item 58 change 3 (experiment rules, `rules.ts`; never on in the game): the threatened-gate trace and the Home floor.
+    if (kit && watch) {
+      if (kit.rules.trace && watch.threatened) this.traceHome(v, mem, watch, hurt);
+      const homeCast = pw.cast !== null && pw.cast.kind === 'power' && (pw.cast.slot ?? 'home') === 'home';
+      if (kit.rules.floorHome && watch.threatened && !homeCast && t.tier <= FLOOR_HOME_TO_TIER) {
+        const sv = v.powerSlots.find((x) => x.slot === 'home');
+        if (sv && sv.reloaded && sv.affordable && sv.info.harmful) add({ kind: 'power', slot: 'home', p: null, cost: sv.cost }, SCORE.power);
+      }
+    }
 
     // Stance (A18.4.2). A7.3 allows Hold from tier V; Mama Moss's signature Hold (A7.4) applies at her
     // tiers too. Fall back from tier V when badly outnumbered with the enemy past mid-lane; the Hold flag
     // moves from tier III (tiers 0-II keep it at the default).
-    const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance;
+    // Item 58 `last-stand` (III+): wait out the enemy's armed horn instead of walking the army into it.
+    const lsHold = this.cfg.kit?.rules.lastStand === true && t.tier >= LS_PLAY_FROM_TIER && this.lastStandHold(v);
+    if (lsHold && v.stanceReady && (v.stance !== 'hold' || v.holdP !== LS_FLAG_LU * MILLI)) add({ kind: 'stance', stance: 'hold', holdP: LS_FLAG_LU }, SCORE.stance);
+    // A tier without Hold of its own charges again once the horn is past.
+    if (!lsHold && this.lsHoldSince === null && this.cfg.kit?.rules.lastStand === true && !t.hold && !P.holdAnyTier && v.stance === 'hold' && v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
+    const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
     if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL)) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
-      const wantHold = !siege && !allIn && (weak || ballCharging || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
+      const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
       const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
@@ -983,7 +1092,7 @@ export class Brain {
         formUp = v.now - this.formUpSince < FORM_UP_TICKS;
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
-        const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
+        const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now)) : null;
         add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
@@ -994,7 +1103,7 @@ export class Brain {
     }
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege) {
-      const spot = this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now));
+      const spot = this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now));
       if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
     }
 
@@ -1099,11 +1208,16 @@ export class Brain {
     // the same bar as the best action, so a saving goal still pauses the trains f_save holds back.
     if (action.kind === 'train' && t.counterDepth === 0) {
       const ts = cand.filter((c) => c.action.kind === 'train' && c.score >= bar);
-      const i = pickWeighted(
-        rng,
-        ts.map((c) => c.score),
-      );
-      if (i >= 0) action = (ts[i] as Scored).action;
+      // Item 58 `floor-counter`: the counter to the largest enemy group, with a chance that grows with its share.
+      const floor = this.cfg.kit?.rules.floorCounter === true ? this.counterFloor(v, ts, this.cfg.kit.rng) : null;
+      if (floor) action = floor;
+      else {
+        const i = pickWeighted(
+          rng,
+          ts.map((c) => c.score),
+        );
+        if (i >= 0) action = (ts[i] as Scored).action;
+      }
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
     const flagTo = action.kind === 'flag' || action.kind === 'stance' ? action.holdP : undefined;
@@ -1533,7 +1647,8 @@ export class Brain {
   /**
    * The drop-2 train bonuses (PLAN-2 6.6, `signatures2.ts`), each on drop-2 facts only (0 on live and drop-1 content):
    * - III+ (`sig2Answers`): Burn cards while the enemy fields a healer;
-   * - V+ (`sig2Plans`): melee cards while an enemy tunneler nears an unguarded gate; tunnelers on Charge against a
+   * - V+ (`sig2Plans`): melee cards while an enemy tunneler nears an unguarded gate, or an enemy raider nothing stops
+   *   runs for it (F2); tunnelers on Charge against a
    *   turtle or a fort, and never off Charge; a marker while own Spotting guns have none; the own card of a Firing
    *   Line card trained in a banked wave; guns up and chargers and leapers down against an enemy Square.
    */
@@ -1543,7 +1658,7 @@ export class Brain {
     const read: NonNullable<DecisionTrace['sig2']> = {};
     const burn = t.sig2Answers && foeHeals(v, book);
     const plans = t.sig2Plans;
-    const guard = plans && tunnelGuardWanted(v, book);
+    const guard = plans && (tunnelGuardWanted(v, book) || raidGuardWanted(v, book));
     const marker = plans && markerWanted(v, book);
     const square = plans && foeSquare(v, book);
     const line = plans && this.lineOpen !== null && v.now < this.lineOpen.until ? this.lineOpen.card : null;
@@ -1739,6 +1854,90 @@ export class Brain {
    * best value − cost. `onFew` is the A7.2 mistake: a Home cast on 1-2 covered targets below the bar.
    */
   /** The shared inputs of `powerOption` (A2.9.9). */
+  // ---------------------------------------------------------------------------------------------
+  // Item 58 change 3 experiment rules (`rules.ts`). Nothing below runs without `cfg.kit`.
+
+  /** The threatened gate: enemy troops within 450 lu of the own gate, and a base hit in the last 2 s. */
+  private gateWatch(v: View, mem: BotMemory): { near: number; hit: boolean; threatened: boolean } {
+    const near = v.foes.filter((u) => u.p <= GATE_WATCH && !u.summoned && !u.levy).length;
+    const hit = v.obs.tick - mem.baseDamagedTick <= GATE_HIT_TICKS;
+    return { near, hit, threatened: near >= GATE_WATCH_TROOPS || hit };
+  }
+
+  /** `trace`: what the Home power needed at this decision (the cause is settled by `closeHomeTrace`). Reads no RNG. */
+  private traceHome(v: View, mem: BotMemory, watch: { near: number; hit: boolean }, hurt: boolean): void {
+    const sv = v.powerSlots.find((x) => x.slot === 'home');
+    const e: HomeTraceEntry = { tick: v.now, tier: this.cfg.tier.tier, near: watch.near, hit: watch.hit, gold: Math.trunc(v.gold / MILLI), cost: 0, value: 0, roiBp: 0, barBp: 0, cause: 'noPower', did: null };
+    if (sv) {
+      const t = this.cfg.tier;
+      const opt = powerOption(v, 'home', sv.info, this.powerCtx(null));
+      let bar = this.powerBar();
+      if (this.goal && v.gold - sv.cost < this.goal.amount && !hurt) bar += GOAL_BAR_BP;
+      if (t.counterTiming && v.foeArmy < FOE_BANKING_ARMY && mem.estimator.gold >= FOE_BANKING_ARMY * MILLI) bar += COUNTER_TIMING_BP;
+      const roi = Math.trunc((opt.value * BP) / Math.max(1, sv.cost));
+      const override = (hurt && opt.value >= POWER_MIN_VALUE) || (t.powerAnyWhenLowBase && v.baseHpBp < LOW_BASE_BP);
+      const discipline = t.baitDiscipline && sv.info.harmful && opt.covered < BAIT_DISCIPLINE_VALUE && !hurt;
+      e.cost = Math.trunc(sv.cost / MILLI);
+      e.value = Math.trunc(opt.value / MILLI);
+      e.roiBp = roi;
+      e.barBp = bar;
+      e.cause = !sv.reloaded ? 'reload' : !sv.affordable ? 'gold' : opt.value <= 0 ? 'noTarget' : discipline ? 'discipline' : roi < bar && !override ? 'roiBar' : 'pending';
+    }
+    this.homeTrace.push(e);
+  }
+
+  /** `trace`: settles the cause of this decision's entry from what the bot did. */
+  closeHomeTrace(d: DecisionTrace): void {
+    const e = this.homeTrace[this.homeTrace.length - 1];
+    if (!e || e.tick !== d.tick) return;
+    const a = d.action;
+    e.did = a ? (a.kind === 'power' ? `power:${a.slot ?? 'home'}` : a.kind) : null;
+    if (a?.kind === 'power' && (a.slot ?? 'home') === 'home') e.cause = 'cast';
+    else if (e.cause === 'pending') e.cause = d.reason === 'opening' ? 'opening' : d.mistake ? 'mistake' : 'outscored';
+  }
+
+  /** `trace`: a threatened-gate moment the action cap kept the bot from deciding at all. */
+  traceCapped(v: View, mem: BotMemory): void {
+    const watch = this.gateWatch(v, mem);
+    if (!watch.threatened) return;
+    const sv = v.powerSlots.find((x) => x.slot === 'home');
+    this.homeTrace.push({ tick: v.now, tier: this.cfg.tier.tier, near: watch.near, hit: watch.hit, gold: Math.trunc(v.gold / MILLI), cost: sv ? Math.trunc(sv.cost / MILLI) : 0, value: 0, roiBp: 0, barBp: 0, cause: 'actionCap', did: null });
+  }
+
+  /**
+   * `floor-counter`: the largest enemy role group by value and its share s; with chance (m − 1) × 50% (m = 1 + 2.5 ×
+   * max(0, s − 0.4), capped at 2) the train among `ts` that counters that group best.
+   */
+  private counterFloor(v: View, ts: readonly Scored[], rng: Sfc32State): BotAction | null {
+    const plan = floorCounterPlan(this.cfg.book, v.foes, ts.map((c) => c.action));
+    if (plan === null || !chanceBp(rng, plan.chanceBp)) return null;
+    return plan.action;
+  }
+
+  /** `last-stand`: true while the bot should hold off the enemy's armed or charging horn. */
+  private lastStandHold(v: View): boolean {
+    const e = this.cfg.book.econ;
+    const foe = v.obs.foe;
+    const horn = foe.lastStand === 'armed' || foe.lastStand === 'charging';
+    const inBand = v.mine.filter((u) => !u.summoned && !u.levy && u.p >= LANE_MLU - e.lastStandRadius).length;
+    // Starting needs the troops in the band; once holding (they walk back out of it), the hold lasts while the horn does.
+    const band = this.cfg.kit?.rules.lastStandWide === true ? LAST_STAND_FOES - 1 : LS_BAND_TROOPS;
+    const start = this.lsHoldSince !== null || (inBand > band && v.now >= this.lsNextHold);
+    const want = horn && start && foe.baseHpBp > LS_FINISH_BP;
+    if (!want) {
+      if (this.lsHoldSince !== null) this.lsNextHold = v.now + LS_HOLD_TICKS;
+      this.lsHoldSince = null;
+      return false;
+    }
+    if (this.lsHoldSince === null) this.lsHoldSince = v.now;
+    if (v.now - this.lsHoldSince >= LS_HOLD_TICKS) {
+      this.lsHoldSince = null;
+      this.lsNextHold = v.now + LS_HOLD_TICKS;
+      return false;
+    }
+    return true;
+  }
+
   private powerCtx(rng: Sfc32State | null): PowerContext {
     const { book, tier: t } = this.cfg;
     const e = book.econ;

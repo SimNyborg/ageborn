@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveDoc } from '@/contracts';
 import { preMigrationBackupKey, SLOT_KEYS } from '../defaults';
-import { migrate, SAVE_VERSION } from '../migrations';
+import { migrate, SAVE_VERSION, SAVE_VERSIONS } from '../migrations';
 import { v17 } from '../migrations/v17';
 import { validateSaveDoc } from '../schema';
 import { decodeSlot, encodeEnvelope } from '../slots';
@@ -30,10 +30,11 @@ describe('save v17: the service ranks count', () => {
   });
 
   it('migrates the v16 fixture through the real chain and validates; the frozen v17 fixture is that result', () => {
-    const m = migrate(v16());
-    expect(m).toMatchObject({ ok: true, from: 16, to: SAVE_VERSION });
+    // the chain up to v17 (later versions add their own steps and fixtures)
+    const m = migrate(v16(), { versions: SAVE_VERSIONS.slice(0, 17) });
+    expect(m).toMatchObject({ ok: true, from: 16, to: 17 });
     if (!m.ok) return;
-    const r = validateSaveDoc(m.doc);
+    const r = validateSaveDoc(m.doc, 17);
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
     expect(m.doc).toEqual(SAVE_FIXTURES[17]);
     expect(currentFixture().v).toBe(SAVE_VERSION);

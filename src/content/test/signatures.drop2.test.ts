@@ -62,7 +62,7 @@ const FAMILIES: Record<string, string> = {
 
 /** The cards whose row or text drop 2 changes (a new `card.<id>.sig.desc`); every other drop-2 card keeps its text. */
 const CHANGED = [
-  'corsair', 'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'powder_monkey', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
+  'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'powder_monkey', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
   'riveter', 'carbineer', 'steam_golem', 'flare_spotter', 'sapper', 'iron_mantlet', 'dispatch_rider', 'steam_tractor', 'steam_driller', 'armoured_car',
   ...SHOWPIECES,
 ];
@@ -105,15 +105,16 @@ describe('drop 2 holds the roster (A18.17.17, item51 7.4-7.5)', () => {
   });
 
   it('keeps every number the drop does not change (patches name only what changes)', () => {
-    const allowed = new Set(['attacks', 'abilities', 'formation', 'signature', 'descKey', 'strongVs', 'weakVs']);
+    const allowed = new Set(['attacks', 'abilities', 'formation', 'signature', 'descKey', 'strongVs', 'weakVs', 'hp']);
     for (const [id, patch] of Object.entries(drop2.units)) {
       const was = before(id) as unknown as Record<string, unknown>;
       const now = unit(id) as unknown as Record<string, unknown>;
       for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) {
         if (!allowed.has(k) && !(k in patch)) expect(now[k], `${id}.${k}`).toEqual(was[k]);
       }
-      // No drop-2 patch tunes a stat outside attacks and abilities
+      // No drop-2 patch tunes a stat outside attacks, abilities and HP (F2's G1 tuning, as drop 1's raiders and beasts)
       expect(Object.keys(patch).filter((k) => !allowed.has(k) && k !== 'attackPatches'), id).toEqual([]);
+      if (patch.hp !== undefined) expect(patch.hp, `${id}.hp`).not.toBe(before(id).hp);
       if (!patch.attackPatches) expect(now.attacks, id).toEqual(was.attacks);
       if (!patch.abilities) expect(now.abilities, id).toEqual(was.abilities);
       // An attack patch keeps every other field of the attack
@@ -152,7 +153,8 @@ describe('the formations (A18.17.5, A18.17.17)', () => {
     expect(c.economy.formation?.links).toEqual({
       ...d1.economy.formation?.links,
       firingLine: { min: 2, damageBp: 2000, kneelBp: 2000 },
-      square: { min: 2, triggerLu: 160, holdMs: 2000, vsChargeBp: 5000, fireRateBp: 5000, speedBp: 5000 },
+      // F2 (PLAN-2 8.1 item 6): trigger 200, +100% against the attacker, no fire-rate penalty
+      square: { min: 2, triggerLu: 200, holdMs: 2000, vsChargeBp: 10000, fireRateBp: 10000, speedBp: 5000 },
     });
     expect({ ...c.economy.formation, links: null }).toEqual({ ...d1.economy.formation, links: null });
     expect(formationsIn(c)).toEqual(['testudo', 'square', 'shieldWall', 'phalanx', 'firingLine', 'wedge', 'pack']);
@@ -179,9 +181,9 @@ describe('the formations (A18.17.5, A18.17.17)', () => {
 });
 
 describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
-  it('builds the seven new kinds with the design\'s starting numbers', () => {
-    expect(a0('lindworm')?.onHit).toEqual([{ kind: 'burn', magnitudeBp: 1500, durationMs: 3000 }]);
-    expect(a0('steam_driller')?.focus).toEqual({ stepBp: 3000, maxBp: 25000, resetMs: 2000 });
+  it('builds the seven new kinds with their numbers (the design\'s start; Burn and Focus at F2\'s G1 tuning)', () => {
+    expect(a0('lindworm')?.onHit).toEqual([{ kind: 'burn', magnitudeBp: 400, durationMs: 3000 }]);
+    expect(a0('steam_driller')?.focus).toEqual({ stepBp: 2000, maxBp: 20000, resetMs: 2000 });
     expect(unit('voltigeurs').abilities).toEqual([{ kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }]);
     expect(unit('sapper').abilities).toEqual([...before('sapper').abilities, { kind: 'tunnel', digMs: 1000, surfaceLu: 40, telegraphMs: 1500, powerBp: 5000 }]);
     expect(unit('mammoth_matriarch').abilities).toEqual([...before('mammoth_matriarch').abilities, { kind: 'overrun', maxSize: 'medium', trampleBp: 5000, everyMs: 2000 }]);
@@ -201,11 +203,12 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
 
   it('builds the drop-1 families on drop-2 cards', () => {
     for (const id of ['cuirassier', 'steam_golem']) {
-      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }]);
+      // F2 round 2: drop 2's chargers charge at +25% pace (drop 1's keep +50%)
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 2500 }]);
       const was = before(id).abilities[0];
       expect(was?.kind === 'firstHitBonus' && [was.multBp, was.knockback], id).toEqual([20000, 30]);
     }
-    expect(ability('dragoon', 'hardened').perHit).toBe(9);
+    expect(ability('dragoon', 'hardened').perHit).toBe(3);
     expect(ability('armoured_car', 'hardened').perHit).toBe(12);
     expect([a0('wall_gunner')?.windupPct, a0('wall_gunner')?.aim]).toEqual([70, true]);
     expect(a0('wall_gunner')?.mods).toEqual(before('wall_gunner').attacks[0]?.mods);
@@ -215,24 +218,26 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
     expect(unit('dispatch_rider').abilities).toEqual([{ kind: 'raider' }]);
     expect(kinds('grand_marshal')).toEqual(['periodicShieldAura', 'callStrike']);
     expect(ability('grand_marshal', 'periodicShieldAura')).toEqual({
-      kind: 'periodicShieldAura', everyMs: 10000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
+      kind: 'periodicShieldAura', everyMs: 8000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
       statuses: [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }],
     });
     expect(a0('grand_marshal')).toEqual(before('grand_marshal').attacks[0]);
     expect(a0('riveter')?.shatter).toBe(true);
     expect(unit('riveter').abilities).toEqual([]);
-    expect(unit('iron_mantlet').abilities).toEqual([{ kind: 'cover', behindLu: 60, bp: 2500, stops: ['bullet', 'pierce'] }]);
-    // Shove staggers only; the Plough drops its cleave and keeps its damage (A18.17.17)
+    expect(unit('iron_mantlet').abilities).toEqual([{ kind: 'cover', behindLu: 60, bp: 1500, stops: ['bullet', 'pierce'] }]);
+    // Shove staggers only; the Plough drops its cleave and hits harder for it (A18.17.17; F2's G1 tuning: 78, today's 65)
     expect(a0('steam_tractor')?.shove).toEqual({ every: 3, knockback: 0 });
     expect(a0('steam_tractor')?.cleave).toBeUndefined();
-    expect(a0('steam_tractor')?.damage).toBe(before('steam_tractor').attacks[0]?.damage);
+    expect([before('steam_tractor').attacks[0]?.damage, a0('steam_tractor')?.damage]).toEqual([65, 78]);
     // Siege range (A18.17.3): 560-600, minimum 150, 5-6 s, splash 50-60, a quarter to bases, ground only
     const cannon = a0('bronze_cannon');
     expect(cannon).toMatchObject({ range: 600, minRange: 150, splashRadius: 50, damage: before('bronze_cannon').attacks[0]?.damage, hitsAir: false });
     expect(cannon?.intervalMs).toBeGreaterThanOrEqual(5000);
     expect(cannon?.intervalMs).toBeLessThanOrEqual(6000);
     expect(cannon?.vsBaseDamage).toBe(Math.trunc((cannon?.damage ?? 0) / 4));
-    expect(ability('corsair', 'firstHitBonus')).toEqual({ kind: 'firstHitBonus', multBp: 10000, knockback: -40, idleResetMs: 2000 });
+    // F2: the Corsair keeps today's hook (20 lu) and text; its patch is its signature only
+    expect(unit('corsair').abilities).toEqual(before('corsair').abilities);
+    expect(unit('corsair').descKey).toBe(before('corsair').descKey);
     expect(unit('highlander').abilities).toEqual([{ kind: 'frenzy', belowHpBp: 5000, damageBp: 3000, attackSpeedBp: 2000 }]);
   });
 
@@ -361,7 +366,9 @@ describe('the drop-2 strings (A18.17.9)', () => {
     // Spotting and the Flare Spotter
     const mark = a0('flare_spotter')?.onHit?.find((x) => x.kind === 'mark');
     expect(d('flare_spotter')).toContain(`${pct(mark?.magnitudeBp ?? 0)} more damage`);
-    expect(d('flare_spotter')).toContain(`from ${c.economy.spotting?.extraLu} further away`);
+    expect(d('flare_spotter')).toContain(`fire at them first, even from ${c.economy.spotting?.extraLu} further away`);
+    // F2 (PLAN-2 8.1 item 9): a mark draws a spotter's fire
+    expect(s('kw.spotting.rule')).toContain('fire at what it marks first');
     // The Firing Line and the Square
     for (const id of ['fusilier', 'carbineer']) {
       expect(d(id), id).toContain(`${WORDS[fl?.min ?? 0]} side by side form a Firing Line`);
@@ -371,10 +378,12 @@ describe('the drop-2 strings (A18.17.9)', () => {
     expect(s('formation.firingLine.rule')).toContain(`both hit ${pct(fl?.damageBp ?? 0)} harder`);
     expect(s('kw.firingLine.rule')).toContain(`${Word(fl?.min ?? 0)} or more`);
     expect(s('formation.square.rule')).toContain(`${pct(sq?.vsChargeBp ?? 0)} harder against the attacker`);
-    expect([sq?.fireRateBp, sq?.speedBp]).toEqual([5000, 5000]);
-    expect(s('formation.square.rule')).toContain('fire and move at half speed');
+    expect(sq?.speedBp).toBe(5000);
+    expect(s('formation.square.rule')).toContain('move at half speed');
+    // F2: the Square fires at its full rate, so its rule names no slower fire
+    expect(sq?.fireRateBp).toBe(10000);
+    expect(s('formation.square.rule')).not.toMatch(/\bfire/i);
     // The drop-1 families on drop-2 cards
-    expect(d('corsair')).toContain(`${-ability('corsair', 'firstHitBonus').knockback} into your line`);
     for (const id of ['cuirassier', 'steam_golem']) expect(d(id), id).toContain('deals double');
     expect(d('bronze_cannon')).toContain(`closer than ${a0('bronze_cannon')?.minRange}`);
     expect(d('bronze_cannon')).toContain('Quarter damage to bases');
@@ -392,8 +401,10 @@ describe('the drop-2 strings (A18.17.9)', () => {
     expect(d('grand_marshal')).toContain(`move ${pct(pace?.magnitudeBp ?? 0)} faster and hit ${pct(hit?.magnitudeBp ?? 0)} harder for ${secs(pace?.durationMs ?? 0)}`);
     expect(d('grand_marshal')).toContain(`sweeps ${WORDS[a0('grand_marshal')?.cleave?.count ?? 0]}`);
     const strike = ability('grand_marshal', 'callStrike');
-    expect(d('grand_marshal')).toContain(`within ${strike.searchRange} just as often`);
-    expect(strike.everyMs).toBe(cry.everyMs);
+    // F2 round 2: the cry (8 s) and the call-in (10 s) keep their own periods, so the text names both
+    expect(d('grand_marshal')).toContain(`every ${secs(strike.everyMs)} he calls a cannonball onto the nearest enemy within ${strike.searchRange}`);
+    // Momentum's rule is shared with drop 1, whose chargers keep +50%: it names no pace
+    expect(s('kw.momentum.rule')).not.toMatch(/\d+%/);
     expect(unit('iron_mantlet').abilities[0]).toMatchObject({ stops: ['bullet', 'pierce'] });
     expect(d('iron_mantlet')).toContain('from bullets and harpoons');
     expect(a0('harpoon_gunner')?.dmgType).toBe('pierce');
@@ -417,11 +428,11 @@ describe('drop 2 moves neither the live content nor drop 1 (A18.17.13, PLAN-2 ru
     expect(applySignatures(raw, baseMetaTables, 1).raw.ages.map((a) => a.units)).toEqual(t.raw.ages.map((a) => a.units));
   });
 
-  it('compiles drop 2 as drop 1 plus drop 2, validated, with drop 1\'s matrix until its own (X2)', () => {
+  it('compiles drop 2 as drop 1 plus drop 2, validated, with its own matrix (X2, PLAN-2 8.1 item 1)', () => {
     expect(validateContent(c)).toEqual([]);
     expect(c.hash).not.toBe(d1.hash);
-    expect(counterFileFor(2)).toEqual(counterFileFor(1));
-    expect(counterFileFor(2).inputHash).toBe(counterFileFor(1).inputHash);
+    expect(counterFileFor(2).inputHash).toMatch(/^sig2-/);
+    expect(counterFileFor(2).inputHash).not.toBe(counterFileFor(1).inputHash);
   });
 
   it('never mutates the raw tables or drop 1\'s overlay', () => {

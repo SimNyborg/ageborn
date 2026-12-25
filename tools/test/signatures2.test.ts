@@ -3,11 +3,12 @@
  * CONTENT-2's overlay lands, and the guarantee that drop 1's runs measure what they did.
  */
 import { describe, expect, it } from 'vitest';
-import type { CardId, Loadout, UnitDef } from '../../src/contracts';
+import type { CardId, FormatId, Loadout, UnitDef } from '../../src/contracts';
 import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { DROP_FORMATS, exploitDefaults, proxyChecks, withControls } from '../exploits';
-import { baselinePlan } from '../lib/plans';
+import { balanceDefaults, balanceJobs, todaySelfTest } from '../balance';
+import { DROP_FORMATS, exploitDefaults, heldControlCheck, proxyChecks, withControls } from '../exploits';
+import { baselinePlan, cardTest } from '../lib/plans';
 import { dropOfContent, referenceContent, referenceDrop } from '../lib/signatures';
 import { proportion } from '../lib/stats';
 import { SIGNATURE_PROXIES, signatureProxies, STRATEGIES, inMonoGroup } from '../proxies';
@@ -107,13 +108,22 @@ describe("drop 2's proxies (A18.17.17 G5)", () => {
     expect(exploitDefaults('smoke', 2).proxies).toEqual(expect.arrayContaining(['tunnel_rush', 'line_ball', 'focus_wall']));
   });
 
-  it('gates the line ball by the turtle band and rides formation_ball along as its control', () => {
+  it('gates the line ball as a held ball: ≤ 45%, no floor, and within + 5 points of formation_ball (PLAN-2 8.1 item 8)', () => {
     expect(withControls(['line_ball'])).toEqual(['line_ball', 'formation_ball']);
     const p = { proxy: 'line_ball' as const, title: 'Line ball', format: 'short.medieval' as const, matches: 100, winRate: proportion(40, 100), bellPct: 10, futureMedianSec: Number.NaN, futureReached: 0, futureReachedPct: 0, botFutureMedianSec: Number.NaN, medianLengthSec: 0, rejectedPerMatch: 0, stancePerMatch: 0 };
     const checks = proxyChecks(p as Parameters<typeof proxyChecks>[0]);
     expect(checks.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('pass');
     const high = proxyChecks({ ...p, winRate: proportion(60, 100) } as Parameters<typeof proxyChecks>[0]);
     expect(high.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('fail');
+    // a weak line ball passes: no floor
+    const weak = proxyChecks({ ...p, winRate: proportion(2, 100) } as Parameters<typeof proxyChecks>[0]);
+    expect(weak.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('pass');
+    const ctl = { ...p, proxy: 'formation_ball' as const, title: 'Formation ball', winRate: proportion(65, 1000) };
+    const at = (w: number) => heldControlCheck({ ...p, matches: 1000, winRate: proportion(w, 1000) } as Parameters<typeof proxyChecks>[0], { ...ctl, matches: 1000 } as Parameters<typeof proxyChecks>[0], 5, 'short.medieval');
+    // run 1's short.medieval: 14.8% against 6.5% + 5 fails; 11.5% passes
+    expect(at(148).verdict).toBe('fail');
+    expect(at(115).verdict).toBe('pass');
+    expect(at(148).id).toBe('exploit.line_ball.short.medieval.vsControl');
     const tunnel = proxyChecks({ ...p, proxy: 'tunnel_rush', winRate: proportion(30, 100) } as Parameters<typeof proxyChecks>[0]);
     expect(tunnel.find((c) => c.id === 'exploit.tunnel_rush.short.medieval.winRate')?.verdict).toBe('fail');
   });
@@ -181,7 +191,8 @@ describe("drop 2's G2 scenarios", () => {
   it('writes a kinds report whose rows are G2 checks', () => {
     const r = runKinds({ ages: ['industrial'], seeds: 1 }, d2);
     expect(r.data.rows.map((x) => x.family)).toEqual(expect.arrayContaining(['focus', 'tunnel', 'firingLine', 'square', 'spotting']));
-    expect(r.checks.every((c) => c.id.startsWith('kind.'))).toBe(true);
+    // every row a G2 check, beside the info rows reported with it (Spotting's own share)
+    expect(r.checks.every((c) => c.id.startsWith('kind.') || (c.id.startsWith('info.kind.') && c.verdict === 'info'))).toBe(true);
     expect(runKinds({ ages: null, seeds: 1 }, d1).data.rows).toEqual([]);
   });
 });
@@ -214,9 +225,175 @@ describe("G1's baseline probes", () => {
     expect(by['cuirassier']).toBe('dragoon');
     expect(by['steam_golem']).toBeNull(); // the Steam Tractor changed too: no unchanged Heavy in Industrial
     for (const p of probes) if (p.probe) expect(changed.some((c) => c.card === p.probe)).toBe(false);
-    // G1P reads the tool's picks when a drop has no hand list (drop 1 keeps the lead's)
-    expect(g1Probes(2, probes).map((p) => p.probe)).toContain('blunderbuss');
-    expect(g1Probes(2, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+    // G1P reads the lead's hand list for drops 1 and 2 (PLAN-2 8.1 item 3); a drop without one gets the tool's picks
+    expect(g1Probes(2, probes)).toBe(G1_PROBES[2]);
     expect(g1Probes(1, probes)).toBe(G1_PROBES[1]);
+    expect(g1Probes(3, probes).map((p) => p.probe)).toContain('blunderbuss');
+    expect(g1Probes(3, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+  });
+});
+
+describe('the line variant keeps the content\'s own Firing Line and Square (PLAN-2 8.1 item 6)', () => {
+  it('passes a patched Square to the G2 Square scenario and keeps the starting values for drop 1', async () => {
+    const { mergePatch } = await import('../lib/patch');
+    const real2 = contentFor({ signatures: 2 });
+    const own = real2.economy.formation?.links?.square;
+    expect(own).toBeDefined();
+    const patched = mergePatch(real2, { economy: { formation: { links: { square: { fireRateBp: 9000, vsChargeBp: 10000 } } } } });
+    const sq = contentVariant(patched, 'line.fusilier').economy.formation?.links?.square;
+    expect(sq?.fireRateBp).toBe(9000);
+    expect(sq?.vsChargeBp).toBe(10000);
+    expect(sq?.triggerLu).toBe(own?.triggerLu);
+    expect(contentVariant(patched, 'line.fusilier').economy.formation?.links?.firingLine).toEqual(patched.economy.formation?.links?.firingLine);
+    // drop 1 has neither: the A18.17.5 starting values switch them on
+    const { LINE_LINKS } = await import('../signatures/variants');
+    expect(contentVariant(d1, 'line.footman').economy.formation?.links?.square).toEqual(LINE_LINKS.square);
+  });
+});
+
+describe('the unjudged G2 rows get rules (PLAN-2 8.1 item 11)', () => {
+  const real2 = contentFor({ signatures: 2 });
+
+  it("judges Overrun's answers by what Overrun takes from them, tramples or none", () => {
+    for (const answer of ['spear_hunter', 'tuskback']) {
+      const sc = runScenario(real2, 'overrun', 'mammoth_matriarch', answer, 1);
+      expect(sc.pass, answer).not.toBeNull();
+      expect(sc.target).toMatch(/Overrun takes ≤ 2 points/);
+      expect(sc.offValue).toBeDefined();
+      // the rule itself: at most 2 points taken
+      expect(sc.pass).toBe((sc.offValue ?? 0) - sc.value <= 200);
+    }
+  });
+
+  it('judges Focus against a summoner by what Focus adds against the summons, and keeps the chaff row', () => {
+    const r = runKinds({ ages: ['industrial'], seeds: 1 }, real2);
+    const summoner = r.data.rows.find((x) => x.family === 'focus' && x.what === 'a summoner');
+    expect(summoner?.pass).not.toBeNull();
+    expect(summoner?.target).toMatch(/Focus adds ≤ 2 points against the summons/);
+    const chaff = r.data.rows.find((x) => x.family === 'focus' && x.what === 'chaff');
+    expect(chaff?.target).toMatch(/counter scores ≥ 60/);
+  });
+
+  it('lists the hand-picked probes for drop 2: two today\'s cards, the Carbineer on itself, the Bomb Bowler as information (PLAN-2 8.1 item 3)', () => {
+    expect(g1Probes(2, [])).toEqual([
+      { baseline: 'fusilier', probe: 'blunderbuss' },
+      { baseline: 'riveter', probe: 'coal_miners' },
+      { baseline: 'carbineer', probe: 'carbineer', self: true },
+      { baseline: 'carbineer', probe: 'bomb_bowler', info: true },
+      { baseline: 'cuirassier', probe: 'dragoon', today: true },
+      { baseline: 'steam_golem', probe: 'steam_tractor', today: true },
+    ]);
+    expect(G1_PROBES[1]).toHaveLength(5);
+  });
+});
+
+describe("G1's self probe: a baseline card as today's card in its own slot (the lead's ruling of 2026-12-25)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const ref = referenceContent(2);
+
+  it("adds today's card as a twin: the reference content's rules under its own id, the drop's counter rows", () => {
+    expect(isVariantId('today.carbineer')).toBe(true);
+    const v = contentVariant(real2, 'today.carbineer');
+    expect(v.units['carbineer_today']).toEqual({ ...ref.units['carbineer'], id: 'carbineer_today' });
+    // the drop's own card is untouched, so the opponent's baseline plays the drop's Carbineer
+    expect(v.units['carbineer']).toBe(real2.units['carbineer']);
+    expect(v.units['carbineer']).not.toEqual({ ...ref.units['carbineer'] });
+    expect(v.counters['carbineer_today']).toEqual(real2.counters['carbineer']);
+    const rows = Object.entries(real2.counters).filter(([, row]) => row['carbineer'] !== undefined);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const [a, row] of rows) expect(v.counters[a]?.['carbineer_today']).toBe(row['carbineer']);
+    expect(() => contentVariant(real2, 'today.no_such_card')).toThrow(/not a unit/);
+  });
+
+  it("plays the baseline with the twin in the card's slot against the drop's baseline, every job on the twin's variant, no live row", () => {
+    const t = todaySelfTest(real2, cardTest(real2, 'carbineer'));
+    const base = baselinePlan(real2);
+    expect(t.inBaseline).toBe(false);
+    expect(t.replaces).toBe('carbineer');
+    expect(t.plan['industrial']?.units).toEqual(base['industrial']?.units.map((c) => (c === 'carbineer' ? 'carbineer_today' : c)));
+    expect(t.plan['industrial']?.units).not.toContain('carbineer');
+    const o = { ...balanceDefaults('smoke'), pairsPerCard: 2, mirror: false, cardFormat: 'w1.industrial' as FormatId, workers: 0, liveRows: true, todaySelf: true };
+    const jobs = balanceJobs(real2, o, [t]);
+    expect(jobs).toHaveLength(4);
+    expect(jobs.every((j) => j.tag === 'card.carbineer' && j.variant === 'today.carbineer')).toBe(true);
+    // the twin sits in the subject's plan only
+    for (const j of jobs) {
+      const subject = j.plans[j.subject as 0 | 1];
+      const other = j.plans[1 - (j.subject as number)];
+      expect(subject?.['industrial']?.units).toContain('carbineer_today');
+      expect(other?.['industrial']?.units).toContain('carbineer');
+    }
+    // a card outside the baseline is no self probe
+    expect(() => todaySelfTest(real2, cardTest(real2, 'bomb_bowler'))).toThrow(/not a baseline unit card/);
+  });
+});
+
+describe('the G2 line scenarios play equal gold (PLAN-2 8.1 item 12)', () => {
+  it('match the sides within a few percent, with at least three line troops', async () => {
+    const { lineCounts } = await import('../signatures/scenarios');
+    const c = lineCounts(75, 100);
+    expect(c.line).toBeGreaterThanOrEqual(3);
+    expect(Math.abs(c.gold[0] - c.gold[1]) / Math.max(...c.gold)).toBeLessThanOrEqual(0.05);
+    expect(lineCounts(100, 100)).toEqual({ line: 3, other: 3, gold: [300, 300] });
+  });
+});
+
+describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9, 2026-12-25)", () => {
+  it('passes when the marker adds at least 2 points and only reports the Spotting shots', async () => {
+    const { SPOT_MARKER_MIN_POINTS } = await import('../signatures/kinds');
+    expect(SPOT_MARKER_MIN_POINTS).toBe(2);
+    const row = spottingRow(contentFor({ signatures: 2 }), 'industrial', 2);
+    expect(row?.target).toMatch(/the marker adds ≥ 2 points/);
+    expect(row?.pass).not.toBeNull();
+    expect(row?.shown).toMatch(/Spotting shots \(reported\)/);
+    const gain = Number(/the marker ([+-]\d+\.\d) points/.exec(row?.shown ?? '')?.[1]);
+    expect(row?.pass).toBe(gain >= 2);
+    // Spotting's own share is reported beside it, not gated
+    expect(row?.infos?.[0]?.key).toBe('share');
+    expect(row?.infos?.[0]?.value).toMatch(/^[+-]\d+\.\d points \(\d+ Spotting shots\)$/);
+    const r = runKinds({ ages: ['industrial'], seeds: 1 }, contentFor({ signatures: 2 }));
+    const info = r.checks.find((c) => c.id === 'info.kind.spotting.trench_mortar.flare_spotter.share');
+    expect(info?.verdict).toBe('info');
+    expect(gateOf('kinds', info?.id ?? '', new Set(), 2, null)?.gate).toBe('G2');
+  });
+});
+
+describe("the raider hold-back measured beside the drop (F2 cloud round 2, the lead's 2026-12-25 batch list)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const ref = referenceContent(2);
+  const id = 'holdback.powder_monkey+dispatch_rider';
+
+  it('keeps both raiders on the reference rules under the Raider chip, as the content builds a held-back raider', () => {
+    expect(isVariantId(id)).toBe(true);
+    expect(isVariantId('holdback.powder_monkey')).toBe(true);
+    expect(isVariantId('holdback.')).toBe(false);
+    const v = contentVariant(real2, id);
+    for (const card of ['powder_monkey', 'dispatch_rider']) {
+      const now = real2.units[card] as UnitDef;
+      const held = v.units[card] as UnitDef;
+      expect(now.abilities.some((a) => a.kind === 'raider')).toBe(true);
+      expect(held).toEqual({ ...ref.units[card], signature: now.signature });
+      expect(held.abilities.some((a) => a.kind === 'raider')).toBe(false);
+      expect(held.hp).toBe(ref.units[card]?.hp);
+      expect(held.signature?.family).toBe('raider');
+    }
+    // nothing else moves: the other units and the drop's matrix
+    for (const [c, u] of Object.entries(real2.units)) if (c !== 'powder_monkey' && c !== 'dispatch_rider') expect(v.units[c]).toBe(u);
+    expect(v.counters).toBe(real2.counters);
+    expect(() => contentVariant(real2, 'holdback.fusilier')).toThrow(/not one of the drop's raiders/);
+    expect(() => contentVariant(real2, 'holdback.no_such_card')).toThrow(/not a unit/);
+  });
+
+  it('lets the raider rush spam the same cards in both options', () => {
+    const v = contentVariant(real2, id);
+    const rush = STRATEGIES.raider_rush;
+    for (const c of [real2, v]) {
+      const plan = rush.plan?.(c);
+      expect(plan?.['gunpowder']?.units).toContain('powder_monkey');
+      expect(plan?.['industrial']?.units).toContain('dispatch_rider');
+      expect(inMonoGroup(c.units['powder_monkey'] as UnitDef, 'raider')).toBe(true);
+    }
+    // a card that is no raider in either option stays out
+    expect(inMonoGroup(v.units['fusilier'] as UnitDef, 'raider')).toBe(false);
   });
 });

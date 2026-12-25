@@ -243,13 +243,16 @@ async function start(root: HTMLElement): Promise<void> {
        * governor's plan (`plan`: unit sheets planned HD and 1x, planned bytes, the budget; `sheetBudget.ts`),
        * the decoded bytes by kind (`kinds`: unit sheets HD and 1x, baked parts, world sheets, backdrops) and the
        * provider's portrait cache (`portraits`: its data URLs' bytes within its bound; `visuals/portraitCache.ts`).
+       * `audio`: the decoded audio the audio service holds once a tap has unlocked it (effect sheets, music, the ZzFX
+       * fallback; `audio/service.ts` `decodedStats`), outside `total`, which counts images only (MEM follow-up).
        */
       memory(o: { detail?: number } = {}): unknown {
         const sheets = (art as { atlas?: { sheetStats?: () => unknown } }).atlas?.sheetStats?.() ?? null;
         const fallbacks = (art as { fallbacks?: { units: number; last: string } }).fallbacks ?? null;
         const plan = (art as { sheetPlan?: () => unknown }).sheetPlan?.() ?? null;
         const portraits = (art as { portraitStats?: () => unknown }).portraitStats?.() ?? null;
-        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits };
+        const audio = (services.audio as { decodedStats?: () => unknown }).decodedStats?.() ?? null;
+        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits, audio };
       },
       /** Client (page) point of your turret mount `i` on the battle on screen, for e2e taps. */
       mountPoint(i: number): { x: number; y: number } | null {

@@ -1380,6 +1380,18 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
+      // Signatures drop 3 (A18.17.18, docs/signatures/PLAN-3.md 6.1 item 3): no-op cases until VIEW-3 gives them tells.
+      // Only drop-3 content emits these.
+      case 'fuse':
+      case 'dive':
+      case 'hardlight':
+      case 'primed':
+        return;
+      // The Samurai Age's First Cut (item15-samurai-age.md 4.2): no-op cases until its view track gives them tells.
+      case 'drawCaught':
+      case 'drawSheathe':
+      case 'drawReady':
+        return;
       // Lead a troop (queue item 28 prototype): the battle view draws the plume, the ring and the strike itself.
       case 'leadStarted':
       case 'leadEnded':

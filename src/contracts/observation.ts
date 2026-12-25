@@ -202,6 +202,18 @@ export interface Observation {
      * underground or surfaces (its trail and the crack at the gate show it); absent otherwise.
      */
     burrowed?: boolean;
+    /**
+     * Signatures drop 3 (DESIGN A18.17.18), public like the tells on the lane. `fuse`: the earliest pending blast stuck
+     * on this unit (its tick) and its planter. `diving`: on a diver, its locked point (p relative to the observer,
+     * milli-lu, like the unit's own `p`), half width in lu and landing tick. `coverOff`: a hardlight Cover troop the
+     * EMP has switched off. `primed`: a primed card whose cycle is ready (the glint). Absent otherwise.
+     */
+    fuse?: { tick: number; by: number };
+    diving?: { p: number; halfLu: number; impactTick: number };
+    coverOff?: true;
+    primed?: true;
+    /** The First Cut (the Samurai Age, item 15), public like the pose: a Draw troop that is ready (sheathed). Absent otherwise. */
+    ready?: true;
   }[];
   /** Traps of both sides (always visible, A16.14.3). */
   traps?: ObservedTrap[];
