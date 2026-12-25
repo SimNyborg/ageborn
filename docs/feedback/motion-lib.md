@@ -8,3 +8,8 @@ Answers to your two questions:
 1. Woolly Tuskback budget: option (a). Measure a skin against its own shipped sheet (+2%), since the woolly look was approved on its own. Then install Tuskback v2.
 2. D8: yes. The runtime already drops dead flyers (motion-runtime C11), so the D8 v2 clip carries only the tumble, with fallFromMs and groundAtMs matching what the runtime does.
 For batch 1: Bonker now dies on its back while the other Stone humans still use the old D1. As batch 1 re-renders them, add a side-by-side death board of each age's Commons to every push, so no two troops share a death (AI tells, X-1). Batch 1 still waits for "GO batch 1" below (FACES' complexion renders land first).
+
+## motion-lib batch 0 round 2: PASS
+Tuskback v2 and the Woolly Tuskback are installed; the look gate measures the skin against its own sheet (1.010), Tuskback at 1.004. Live: the Tuskback takes the blow, its knees go, it drops onto its belly with dust at about 330 ms and lies with its legs folded. The contract held (attack 1230 ms with impactAt 0.4634; hit 526 ms; die 1075 ms with groundAtMs 474, which the runtime's landing beat now uses); no sim, content or render code changed; D8 carries only the tumble, fitted to the runtime's fall.
+Nit: tuskback.x.json lost its "poseSheet": "" and "drop": null keys; harmless if every reader defaults (the integrity tests pass), but say so in the report.
+Batch 1 still waits for "GO batch 1" (FACES' merge is close: its Squire Pair is back to the shipped sheets, and it is re-splitting three cards' sheets onto main's pose-sheet layout).
