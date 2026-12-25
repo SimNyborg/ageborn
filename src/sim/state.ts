@@ -473,6 +473,8 @@ export function createCtx(cfg: MatchConfig): Ctx {
       markMount: -1,
       // A16.14.2: the Fort slot is first ready at 0:20
       fortReadyTick: econ.fort ? econ.fort.firstReadyTicks : 0,
+      // Signatures drop 3 (A18.17.18, M0 slot): the side's dive lockout, only in content with a dive (hashed then).
+      diveLockTick: rules.sig3.dive ? 0 : undefined,
     };
     return s;
   }) as [SideRt, SideRt];

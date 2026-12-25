@@ -1,6 +1,6 @@
 # Signatures drop 3: the lead's report (M0 and I15)
 
-**Status:** phase 1 (the contracts) done; phases 2-4 in progress. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
+**Status:** phases 1 (the contracts) and 2 (the shared slots) done; phases 3-4 in progress. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
 
 Brief: PLAN-3 section 6.1 items 1-4 (M0 and the I15 proposal). SIM-A3, SIM-B3, CONTENT-3, GATES-3, AI-3, VIEW-3 and
 UI-3 start from the merged M0.
@@ -23,6 +23,35 @@ DESIGN B15.5 lists them; A18.17.18 "Contracts" and `item15-samurai-age.md` B15.5
 No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version is needed** (the save is unchanged).
 `SIM_VERSION` stays.
 
+## Phase 2: the shared slots, hash tags, compile stubs and the dispatch hook
+
+- **Slots** (`units.ts`, `state.ts`), set only where the content needs them: `coverOffUntil` 0 on hardlight Cover
+  troops when some EMP in the content has `hardlightOffMs` (on from the start); `diveReadyTick` = the spawn tick on
+  divers (ready at spawn) and `diveAt` absent until a lock; the Samurai's `draw` `{ phase: 'ready', tick: spawn }` on
+  Draw troops; `SideState.diveLockTick` 0 on both sides when some unit dives. Both unit literals list the four slots as
+  `undefined`, so every unit keeps one object shape (the G9 note in `units.ts`).
+- **Hash** (`hashState.ts`): −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt` (x, tick), −84 `diveLockTick`
+  (side), −91 `draw` (phase, tick), each only when present.
+- **Compile stubs** (`rules.ts`, read and unused): `AttackRules.fuse` (`FuseRules`: delay ticks, now and blast bp,
+  radius mlu, needsPlanter), `AttackRules.volleyStep` (mlu, only with a volley of 2 or more; 0 = none);
+  `UnitRules.dive` (`DiveRules`, the ability slot, ticks and mlu; `escort` −1 = no escort rule), `hardlight`
+  (`HardlightRules { cover, offTicks }`, null when neither), `healTags` (tag bits, 0 = every ally), `pulseStatuses`
+  (empty = the stun as before), `primed` (from `SignatureDef.primed`), and the Samurai's `draw` (`DrawRules`);
+  `SimRules.sig3 { dive, hardlightOff }`. `sigActive` is untouched: the SIM tracks decide when their kinds switch the
+  signature passes on.
+- **The dispatch hook:** `projectileSystem` (step 10) ends with `stepDelayed(ctx)`, an empty step in a new
+  `systems/delayedImpact.ts` that SIM-A3 owns and replaces. The stub lives in SIM-A3's own file, so SIM-A3 never needs to
+  edit `projectiles.ts` unless its arrivals must interleave with the shots by pid (tie-break 1); then it moves the call
+  into the arrival loop.
+- **Tests:** `src/sim/test/hashTags.test.ts` (no tag twice, with a check that the scan catches a repeat; the assigned
+  drop-3 and Samurai tags present; no stray tag in −81 to −99 outside the two blocks); `src/sim/test/signatures3.m0.test.ts`
+  (every stub empty and `sig3` false on live, drop-1, drop-2 and both fixtures; a 4,000-tick scripted war on live, drop 1
+  and drop 2 with no slot on any unit or side on any tick; on a fixture copy with every field: the stubs' runtime values,
+  the slots at spawn on their troops only, each slot moving the hash, no switch slot without an EMP switch, a whole war
+  with the slots inert). The name avoids SIM-A3's and SIM-B3's `signatures3a*` and `signatures3b*` globs.
+- **Merge content:** item 15's `merge15` overlay does not exist yet (no code), so the "merge content" row of the
+  inertness test cannot run; the test's header says so. It needs one line in the `contents` list when M15 lands.
+
 ## Decisions (also in `docs/decisions.md`, "Signatures drop 3 (LEAD, M0)")
 
 - `WINDOW_XP_8` is a content value, not a type: it lands with the Samurai's content work in
@@ -41,7 +70,10 @@ No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version
 ## Measured
 
 - `tsc` on both configs clean; `src/contracts` and `src/render` tests green (946).
+- Phase 2: `src/sim`, `src/ai` and `src/content/test/signatures.test.ts` green (86 files, 964 tests), goldens 01-18
+  byte-identical (no golden file touched), the live content hash unchanged, eslint clean on `src/sim` and
+  `src/contracts`.
 
 ## Not done yet
 
-Phases 2-4.
+Phases 3-4.
