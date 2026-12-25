@@ -26,3 +26,8 @@ Branch `polish-fix`, from `origin/main-ipy06f` at `f40ed382`. Five fixes from th
 - **Fix 1** also copies `victory`. Nothing in the app sets it today, but the same literal would drop it the day something does.
 - **Fix 3** adds an e2e spec rather than a unit test, because the fake DOM in the UI tests has no layout or `content-visibility`.
 - Running the e2e locally needed `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, because the pinned headless shell build is not installed here.
+
+## Round 2 (review nits)
+
+- N1: the reset dialog line is now "Backup copies made during updates are kept." It fits at 844x390.
+- N2: the Card Album's measuring pass runs only on the first jump, and again when the filters (Have/Missing, rarity, class, keyword) or the owned count change what the sections hold. I checked that the re-measure is needed: with the measure limited to the first jump, the next jump after switching to Missing missed by 204-366 px. `tests/e2e/album.spec.ts` now covers two jumps after that switch, at both sizes. All checks pass: UI and i18n vitest, tsc and eslint.
