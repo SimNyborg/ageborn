@@ -125,3 +125,82 @@ Duel card). design-8 and P1 are still to come.
    may prefer to let `script` ride on the save step it registers for this package.
 3. `HomeScreen.tsx:554` still says Friend Duel's "coming later" card lives in the panel. Not a P6 path; one line for
    whoever next touches Home.
+
+## fix55-campaign round 3: FIX
+
+Scope: push 3 (design-8, Conquest folds into the War Path, `CONQUEST_FOLD_LIVE` on, save step prepared) and push 4
+(round 2's FIX and nit 1), reviewed together at `fcd9d6aa`. P1 is still to come.
+
+### How I checked
+
+- Commit `fcd9d6aa`, trial-merged onto current `origin/main-ipy06f` (`b02b03f6`): fast-forward, no conflict. 68 files.
+- `npm run typecheck` 0, `npm run lint` 0. Whole vitest suite on the merge: 536 files passed, 1 skipped; 10,818
+  tests passed, 3 skipped (goldens and `tests/integrity` included).
+- Switch off: with `CONQUEST_FOLD_LIVE = false` in the scratch tree, `vitest src/meta src/save src/content
+  src/ui/screens src/app` fails only the 11 cases of the two fold suites that assert the switch is on; every other
+  case (the board's, Gate 3's `conquestUnlock`, Mode select's card) passes as on `origin/main-ipy06f`.
+- Simulation: `src/sim` untouched, `SIM_VERSION` `10.0.0`; the 36 seeded matches (live, drops 1 and 2) give identical
+  hashes on the merge and on `origin/main-ipy06f`.
+- Saves: `src/save/migrations` untouched, so every v18 save loads exactly as before with the switch on or off;
+  `warPath.carried` is optional in contract and schema. The prepared step's tests run the frozen v18 fixture, every
+  frozen fixture v1-v18 through the chain plus the step, idempotence, and the frozen General-to-level table against
+  `conquerorLevels(content)` with and without merge15. The step derives what `carriedStars` already derives, so
+  registering it changes nothing on screen.
+- Capsules: `drops --mode smoke` on the merge is now identical to `origin/main-ipy06f`'s report line for line.
+- Captures 844x390 and 1280x720 (dev pages, fixture `mid`: Pip 3, Kettle 2 and Moss 1 Conquest stars, no milestone
+  claimed): the War Path map, the Bronze boss and Bronze L5 sheets, Mode select, Profile with More stats, the Trophy
+  Road, and the old Conquest route.
+
+### What holds
+
+- Round 2's FIX 1 is fixed as asked: the Starter Capsule is granted only while `scriptFor` has a step, else the old
+  Supply grant with the bank restored; the new test covers capsules 3-5 earned before capsule 2 is opened, and the
+  `drops` report no longer moves. Nit 1 is fixed with a test.
+- design-8 does what the brief asks: no Conquest card in Mode select (`r3-modeselect-1280.jpg`), the Modes panel or
+  Home's nav; the old route lands on the War Path; a Conquest result pays nothing; the 9/18/27 chests and the
+  Conqueror title move to the nine Conqueror levels and never pay twice (`milestonesClaimed` stays the record);
+  Gate 3's "Conquest opens" becomes "Bigger capsules: more cards and Amber", which is true (`allAges.fromArena` 3 is
+  that gate's arena); the board data stays in `generals.ts`.
+- Keeping carried stars apart from `warPath.stars` is the better reading of the brief, and the report says why: a
+  carried star that counted as a clear would skip levels and cost a veteran the boss's first-clear capsule, Epic and
+  Amber.
+- The milestone capsule moves from kind `conquest` to `warPath`; both count for pity and have no climb, so odds and
+  pity are unchanged.
+- New strings ("Conqueror", "9/27 stars · next chest at 18", "2 stars carried over. The first-clear reward still
+  waits.", "Conqueror stars", "All 27 stars · every chest claimed", "Bigger capsules: more cards and Amber") pass the
+  copy guide and the AI-tells pass. The sheet's two new rows sit in the existing row style and do not clip at 844x390.
+
+### FIX items
+
+1. **S2. A Conqueror chest that is already earned when the fold ships is not paid, and the sheet says it was.**
+   `applyConquerorMilestones` runs only from `applyWarPath` when a *new* star lands on a Conqueror level
+   (`src/meta/warPath.ts:275-278`). A save whose track already stands at or past a milestone on the day the switch
+   goes on (own stars on bosses the player has beaten, plus carried Conquest stars, `max` per level) never had that
+   chest paid: Conquest only counted Conquest stars. It stays unpaid until the player earns a new star on one of the
+   nine levels, which for a player who has 3-starred every boss so far means the next region's boss. Meanwhile the
+   sheet reads "Conqueror · 9/27 stars · next chest at 18" (`track.next` skips reached milestones, `LevelSheet.tsx`
+   conqueror row), so the 9 chest looks paid. The dev fixture `mid` shows exactly this
+   (`docs/reviews/fix55-campaign/r3-boss-sheet-9of27-1280.jpg`: 9/27, `milestonesClaimed: []`). Reproduced in meta:
+   every Stone, Bronze and Medieval level at 3 stars, no Conquest: track 12, milestone 9 reached and unclaimed; a win
+   on Gunpowder L1 pays nothing.
+   **Fix:** settle reached, unclaimed milestones without waiting for a new star: run the payout on a path every save
+   takes once the switch is on (the meta pass that runs at load or on the next War Path result of any level, with
+   the steps shown where capsules from that pass are shown), and keep the guard that a Conquest-paid milestone never
+   pays twice. Add a test for "track already at 9 when the fold ships, nothing claimed". If a chest can be reached
+   and unpaid for a moment, the sheet must not call the next milestone "next".
+
+### Nits (not blocking)
+
+1. At game scale the carried stars on a locked node read as earned stars: the duller gold (`#c9a24a`,
+   `warPath.css:759`) is hard to tell from the beaten nodes' gold next to it, and the node also wears its lock
+   (`r3-map-carried-844.jpg`, the Bronze boss). A mark of its own (outlined stars, or Conquest's crest beside them)
+   would say "carried, not cleared" without the sheet.
+2. The sheet's new Conqueror row uses `CastleIcon`, the same icon as the Objective row two lines above. A crown or
+   banner would keep the rows apart.
+3. `conquestFoldStep.up` assigns `doc['warPath']` on its input. `migrate` clones before stepping
+   (`migrations/index.ts:84`), so it is safe, but the sibling steps all build a new object; worth matching before the
+   step is frozen.
+4. `ResultScreen.tsx` is on 5.0's busy-file list; this push changes four lines in it. A note for the orchestrator's
+   merge order, not a change.
+5. Once the step has run, `warPath.carried` is frozen. If the switch is ever turned off and on again, Conquest stars
+   won during the off period are not carried. Fine while the fold is one-way; say so in the switch-on note.
