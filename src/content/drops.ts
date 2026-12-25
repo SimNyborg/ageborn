@@ -9,6 +9,7 @@
  * app's signatures preview (`src/app/sigPreview.ts`). The live game plays `content` from `@/content`, built from
  * `LIVE_OVERLAYS` (`raw/signatures/index.ts`).
  */
+import type { SignatureFamily } from '@/contracts/content';
 import type { AgeId, CardId } from '@/contracts/ids';
 import { ALBUM, ALBUM_NO } from './album';
 import { ageFlavourKey } from './ages';
@@ -21,13 +22,19 @@ import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
+import { drop3Modern } from './raw/signatures/drop3';
 import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
 import type { Content, CounterFile, MetaTables } from './types';
 
-/** Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1. */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2];
+/**
+ * Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1.
+ *
+ * Drop 3 (CONTENT-3, A18.17.18): its Modern half alone. `drop3Future` joins once item 15's `merge15` overlay exists
+ * (C3b, PLAN-3 7a); until then `contentFor({ signatures: 3 })` leaves the Future and Cosmic as live, unsigned.
+ */
+export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3Modern];
 
 /** The highest drop defined so far (`contentFor` accepts 0 to this). */
 export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
@@ -53,7 +60,9 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
  * The counter matrices of drops above the live one, by drop: `generated/counters.sig<drop>.json`, written by
  * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the file of the
  * highest drop below it that has one, else the live one. Drop 2 has its own since X2 (F2, docs/signatures/PLAN-2.md
- * 8.1 item 1: generated on drop 1's F1e numbers and regenerated with every tuning commit).
+ * 8.1 item 1: generated on drop 1's F1e numbers and regenerated with every tuning commit). Drop 3 compiles with drop
+ * 2's file until X3 writes `generated/counters.sig3.json` (PLAN-3 section 4: fine for building and smoke runs, not for
+ * tuning).
  */
 const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
 
@@ -71,7 +80,8 @@ const byDrop = new Map<number, Content>([[LIVE_SIGNATURE_DROP, content]]);
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
  * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
- * (Gunpowder and Industrial, and three Legendaries' showpieces), and so on. The live drop
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern; the merged
+ * Future joins with C3b), and so on. The live drop
  * (`LIVE_SIGNATURE_DROP`) returns `content` itself; any other drop is compiled once, on its first call, and frozen.
  * Tools, tests and dev pages use it (the tools' `--signatures`, the app's `?dev=1&sig=1`); the game itself plays
  * `content`. Throws on a drop that is not defined.
@@ -118,6 +128,16 @@ export function dropFlavourKeys(drop: number): string[] {
   return keys;
 }
 
+/** A signature variant's chip name (`kw.<family>.<variant>.name`, drop 3, A18.17.18). */
+export function kwVariantNameKey(family: SignatureFamily, variant: string): string {
+  return `kw.${family}.${variant}.name`;
+}
+
+/** A signature variant's one-line rule (`kw.<family>.<variant>.rule`, drop 3, A18.17.18). */
+export function kwVariantRuleKey(family: SignatureFamily, variant: string): string {
+  return `kw.${family}.${variant}.rule`;
+}
+
 /**
  * Every string key a signature drop's content references beyond the live content's own kinds of key: each signature
  * card's name, card text, "Strong:" and "Weak:" lines, the keyword of every family in use, the formations switched
@@ -129,6 +149,8 @@ export function signatureStringKeys(c: Pick<Content, 'economy' | 'units'>, drop:
     const s = u.signature;
     if (!s) continue;
     keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(kwNameKey(s.family)).add(kwRuleKey(s.family));
+    // Drop 3 (A18.17.18): a variant's own chip and rule; Flying's variants keep the Flying chip (the field feeds the count)
+    if (s.variant !== undefined && s.family !== 'flying') keys.add(kwVariantNameKey(s.family, s.variant)).add(kwVariantRuleKey(s.family, s.variant));
   }
   for (const k of formationsIn(c)) keys.add(formationNameKey(k)).add(formationRuleKey(k));
   for (const k of dropFlavourKeys(drop)) keys.add(k);

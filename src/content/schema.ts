@@ -132,6 +132,9 @@ export const AttackSchema = v.strictObject({
   coverPass: v.optional(v.boolean()),
   // Signatures drop 2 (A18.17.17): Focus
   focus: v.optional(v.strictObject({ stepBp: pos, maxBp: pos, resetMs: pos })),
+  // Signatures drop 3 (A18.17.18): Fuse and the volley row (their rules in checkSignatures)
+  fuse: v.optional(v.strictObject({ delayMs: pos, nowBp: bp, blastBp: pos, radius: pos, needsPlanter: v.boolean() })),
+  volleyStepLu: v.optional(pos),
 });
 
 /** Damage types a shield stops (the coverage rule, A18.17.4): at least one. */
@@ -144,7 +147,8 @@ export const AbilitySchema = v.variant('kind', [
     runUpLu: v.optional(pos), chargeSpeedBp: v.optional(bp),
   }),
   v.strictObject({ kind: v.literal('aura'), radius: pos, status: StatusApplyS, foe: v.optional(v.boolean()) }),
-  v.strictObject({ kind: v.literal('heal'), hpPerSec: pos, radius: pos, targets: pos, pulseMs: pos }),
+  // Heal tags (drop 3, A18.17.18): the healer picks only allies with one of these tags
+  v.strictObject({ kind: v.literal('heal'), hpPerSec: pos, radius: pos, targets: pos, pulseMs: pos, tags: v.optional(v.pipe(v.array(TAG), v.minLength(1))) }),
   v.strictObject({ kind: v.literal('pounce'), searchRange: pos, cooldownMs: pos, leapMs: pos, firstBiteBp: bp }),
   v.strictObject({ kind: v.literal('riders'), count: pos, attack: AttackSchema, onDeathSpawn: id }),
   v.strictObject({ kind: v.literal('onDeathExplode'), damage: pos, radius: pos }),
@@ -156,8 +160,13 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({
     kind: v.literal('callStrike'), everyMs: pos, searchRange: pos, delayMs: pos, damage: pos, radius: pos, sideLockoutMs: nonNeg,
   }),
-  v.strictObject({ kind: v.literal('emp'), everyMs: pos, triggerRadius: pos, radius: pos, stunMs: pos }),
-  v.strictObject({ kind: v.literal('timeStop'), everyMs: pos, radius: pos, freezeMs: pos, legendaryFreezeMs: pos, frozen: v.optional(v.boolean()) }),
+  // The EMP switch (drop 3, A18.17.18): each pulse also switches enemy hardlight Cover off this long
+  v.strictObject({ kind: v.literal('emp'), everyMs: pos, triggerRadius: pos, radius: pos, stunMs: pos, hardlightOffMs: v.optional(pos) }),
+  v.strictObject({
+    // The pulse status (drop 3, A18.17.18): with statuses both freezes are 0 (checkSignatures); without, both stun
+    kind: v.literal('timeStop'), everyMs: pos, radius: pos, freezeMs: nonNeg, legendaryFreezeMs: nonNeg, frozen: v.optional(v.boolean()),
+    statuses: v.optional(v.pipe(v.array(StatusApplyS), v.minLength(1))),
+  }),
   // X0 M2 Frenzy and M3 Summoner
   v.strictObject({ kind: v.literal('frenzy'), belowHpBp: bp, damageBp: bp, attackSpeedBp: bp }),
   v.strictObject({ kind: v.literal('summon'), card: id, firstMs: pos, everyMs: pos, maxAlive: pos }),
@@ -168,7 +177,7 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('bomber'), dropWindow: pos }),
   v.strictObject({ kind: v.literal('followSupport'), behindFront: nonNeg, soloMaxP: pos }),
   // Signatures drop 1 (A18.17.3, A18.17.6): Cover, Hardened, Raider and the Legion's testudo
-  v.strictObject({ kind: v.literal('cover'), behindLu: nonNeg, bp, stops: STOPS }),
+  v.strictObject({ kind: v.literal('cover'), behindLu: nonNeg, bp, stops: STOPS, hardlight: v.optional(v.literal(true)) }),
   v.strictObject({ kind: v.literal('hardened'), perHit: pos }),
   v.strictObject({ kind: v.literal('raider'), plunderGold: v.optional(pos) }),
   v.strictObject({
@@ -180,6 +189,11 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('tunnel'), digMs: pos, surfaceLu: nonNeg, telegraphMs: pos, powerBp: bp }),
   v.strictObject({ kind: v.literal('overrun'), maxSize: v.picklist(['small', 'medium', 'large']), trampleBp: bp, everyMs: pos }),
   v.strictObject({ kind: v.literal('rampage'), perKillBp: bp, maxStacks: pos, targetsPerStack: pos }),
+  // Signatures drop 3 (A18.17.18): Dive (its rules in checkSignatures)
+  v.strictObject({
+    kind: v.literal('dive'), everyMs: pos, searchLu: pos, minTargets: pos, telegraphMs: pos, shape: v.picklist(['bomb', 'strafe']),
+    halfLu: pos, damage: pos, dmgType: DMG, maxTargets: pos, sideLockoutMs: nonNeg, escortLu: v.optional(pos),
+  }),
 ]);
 
 const FORMATION_ROLE = v.picklist(['cover', 'shove', 'reach', 'charger', 'beast', 'line']);
@@ -191,7 +205,12 @@ const SIGNATURE_FAMILY = v.picklist([
 ]);
 
 /** A card's signature (A18.17.1): presentation and gates only. */
-const SignatureSchema = v.strictObject({ family: SIGNATURE_FAMILY, strongKey: key, weakKey: key, counters: v.array(id) });
+const SignatureSchema = v.strictObject({
+  family: SIGNATURE_FAMILY, strongKey: key, weakKey: key, counters: v.array(id),
+  // Drop 3 (A18.17.18): a variant is a key segment (`kw.<family>.<variant>.name`); primed is true or absent
+  variant: v.optional(v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z]*$/, 'a variant is one camelCase word'))),
+  primed: v.optional(v.literal(true)),
+});
 
 export const UnitSchema = v.strictObject({
   id,
@@ -2008,6 +2027,9 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   rampage: { has: 'a rampage', ok: (u) => hasAbility(u, 'rampage') },
   // The marker's side of Spotting: its marks are the ones `economy.spotting` reads (checked in checkSignatures)
   spotting: { has: 'an on-hit mark', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) },
+  // Signatures drop 3 (A18.17.18)
+  fuse: { has: 'a fuse attack', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
+  dive: { has: 'a dive', ok: (u) => hasAbility(u, 'dive') },
 };
 
 /** The drop-1 and drop-2 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
@@ -2028,7 +2050,13 @@ const SIGNATURE_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) 
   { family: 'tunnel', ok: (u) => hasAbility(u, 'tunnel') },
   { family: 'overrun', ok: (u) => hasAbility(u, 'overrun') },
   { family: 'rampage', ok: (u) => hasAbility(u, 'rampage') },
+  // Drop 3 (A18.17.18)
+  { family: 'fuse', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
+  { family: 'dive', ok: (u) => hasAbility(u, 'dive') },
 ];
+
+/** The cycles a primed signature's glint reads (A18.17.18 "Primed": the next-use tick of its dive, EMP or Time Stop). */
+const PRIMED_KINDS: readonly AbilityDef['kind'][] = ['dive', 'emp', 'timeStop'];
 
 /** Each formation role and what a member needs (A18.17.5). */
 const ROLE_MECHANIC: Record<FormationRole, { has: string; ok: (u: UnitDef) => boolean }> = {
@@ -2049,7 +2077,8 @@ const ROLE_MECHANIC: Record<FormationRole, { has: string; ok: (u: UnitDef) => bo
  */
 function checkSignatures(issues: Issues, c: Content): void {
   const caps = c.economy.statCaps;
-  const families = new Map<string, string>();
+  const families = new Map<string, { id: string; variant: string | undefined }>();
+  const variants = new Map<string, Set<string | undefined>>();
   for (const u of Object.values(c.units)) {
     const p = `units.${u.id}`;
     u.attacks.forEach((a, i) => {
@@ -2063,6 +2092,16 @@ function checkSignatures(issues: Issues, c: Content): void {
       }
       for (const st of a.onHit ?? []) {
         if (st.kind === 'burn') issues.check(st.magnitudeBp > 0 && st.durationMs >= 1000, q, 'a burn deals a share of the hit each second for at least one second (A18.17.17)');
+      }
+      // Drop 3 (A18.17.18): Fuse and the volley row
+      if (a.fuse) {
+        const f = a.fuse;
+        issues.check(a.projectile === undefined, q, 'a fuse rides a swing: a melee attack sticks the charge (A18.17.18)');
+        issues.check(f.delayMs >= TICK_MS && f.nowBp <= BP, q, 'a charge blows at least a tick later, and the hit at once is at most the whole hit (A18.17.18)');
+      }
+      if (a.volleyStepLu !== undefined) {
+        issues.check((a.volley ?? 0) >= 2, q, 'a volley row needs a volley of two or more shells (A18.17.18)');
+        issues.check(a.scatter === undefined, q, 'a volley row lands in a row, never scattered: no scatter beside volleyStepLu (A18.17.18)');
       }
     });
     for (const ab of u.abilities) {
@@ -2095,6 +2134,25 @@ function checkSignatures(issues: Issues, c: Content): void {
         issues.check(anyAttack(u, (a) => a.cleave !== undefined), p, 'Rampage adds cleave targets: the troop needs a cleave (A18.17.17)');
         issues.check(ab.perKillBp * ab.maxStacks <= caps.damageBp, p, 'Rampage stays inside the damage cap (A18.17.17)');
       }
+      // Drop 3 (A18.17.18): the EMP switch, hardlight Cover, heal tags, the pulse status and Dive
+      if (ab.kind === 'cover' && ab.hardlight) issues.check(ab.stops.includes('laser'), p, 'hardlight Cover stops lasers (A18.17.3)');
+      if (ab.kind === 'emp' && ab.hardlightOffMs !== undefined) issues.check(ab.hardlightOffMs >= TICK_MS, p, 'the EMP switch keeps hardlight off at least a tick (A18.17.18)');
+      if (ab.kind === 'heal' && ab.tags) issues.check(new Set(ab.tags).size === ab.tags.length, p, 'heal tags name each tag once (A18.17.18)');
+      if (ab.kind === 'timeStop') {
+        const statuses = ab.statuses;
+        if (statuses) {
+          issues.check(ab.freezeMs === 0 && ab.legendaryFreezeMs === 0, p, 'a pulse with statuses stuns nobody: freezeMs and legendaryFreezeMs 0 (A18.17.18)');
+          issues.check(statuses.every((x) => x.magnitudeBp > 0 && x.durationMs >= TICK_MS), p, 'pulse statuses are timed and do something (A18.17.18)');
+        } else {
+          issues.check(ab.freezeMs > 0 && ab.legendaryFreezeMs > 0, p, 'a time stop without statuses stuns (freezeMs and legendaryFreezeMs above 0)');
+        }
+      }
+      if (ab.kind === 'dive') {
+        issues.check(u.tags.includes('air'), p, 'a diver flies: it dives from the air (A18.17.18)');
+        issues.check(ab.telegraphMs >= TICK_MS && ab.everyMs > ab.telegraphMs, p, 'a dive telegraphs at least a tick and lands before the next may lock (A18.17.18)');
+        issues.check(ab.minTargets <= ab.maxTargets, p, 'a dive can hit as many troops as it needs to start (A18.17.18)');
+        issues.check(ab.escortLu === undefined || hasAbility(u, 'bomber'), p, 'only a bomber escorts its front: escortLu needs the bomber ability (A18.17.18)');
+      }
       if (ab.kind === 'testudo') {
         issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');
         issues.check(ab.linkLu < ab.openLu, p, 'the testudo links closer than it opens (linkLu < openLu, A18.17.6)');
@@ -2126,11 +2184,20 @@ function checkSignatures(issues: Issues, c: Content): void {
       const cu = c.units[x];
       issues.check(cu !== undefined && cu.age === u.age && cu.hidden !== true && x !== u.id, `${p}.signature`, `counter "${x}" is not another collectable card of its age (A18.17.7)`);
     }
+    if (s.primed) issues.check(u.abilities.some((a) => PRIMED_KINDS.includes(a.kind)), `${p}.signature`, 'a primed signature has a cycle to read: a dive, an EMP or a time stop (A18.17.18)');
+    // A family repeats in an age only when every card of it carries its own variant (A18.17.1 as amended by drop 3);
+    // Flying keeps its old exception
     if (s.family !== 'flying') {
       const k = `${u.age}.${s.family}`;
       const first = families.get(k);
-      issues.check(first === undefined, `${p}.signature`, `shares the ${s.family} family with "${first}" in its age (A18.17.1)`);
-      if (first === undefined) families.set(k, u.id);
+      if (first === undefined) families.set(k, { id: u.id, variant: s.variant });
+      else {
+        const vs = variants.get(k) ?? new Set<string | undefined>([first.variant]);
+        variants.set(k, vs);
+        const ok = first.variant !== undefined && s.variant !== undefined && !vs.has(s.variant);
+        issues.check(ok, `${p}.signature`, `shares the ${s.family} family with "${first.id}" in its age (A18.17.1: only with a distinct variant on each)`);
+        vs.add(s.variant);
+      }
     }
   }
   const burn = c.economy.burn;
