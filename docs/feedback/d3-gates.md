@@ -79,3 +79,18 @@ The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md sec
 3. **Ruling 14.1 CONTENT-3-1:** a G1 row for the Conscript's camp beside the Trench Raider's.
 
 Note (orchestrator): this verdict reviewed 1cdce2c; your newer push 807145b goes to round 4. SIM-B3 is now on main-ipy06f and SIM-A3 is not yet: make item 1's battle test hold in both states (per sim track), as the reviewer suggests, so the merge order cannot turn main red.
+
+## d3-gates G3 round 4 (REVIEW-D3S): FIX
+- **Rulings 14.1 are done:**
+  - G6 plays the forced held-wall row as whole matches.
+  - Dive is gated only where the wall reads at least +2 points without it, and reported below that.
+  - A dive with no lock is `invalid`, and the lock count stands beside each row.
+  - Camps with a changed levy get a G1 row (`campsWithChangedLevy`, tested with the Conscript).
+1. **Round 3 item 1 is still open, and now red on main as it stands.** On the base (main + SIM-B3, without SIM-A3), "reads a dev-spawned battle…" fails at line 221: `expected [ 'fuse', 'dive bomb', 'dive strafe' ] to deeply equal []`, because K3b fires but Fuse and Dive cannot. With SIM-A3 too, it fails at line 217: `chargeHits + glanced` is 0, because the switch keeps the walls off and no Tankette lands a charge swing.
+   - Make it hold with and without SIM-A3, as you were told. Split the clause per sim track: K3a's kinds fuse, bomb and strafe; K3b's switch, marks, primed and splash staggers.
+   - Read the built rules from a lane the drop-3 kinds do not touch.
+Nits:
+- The scenario notes "the power on the planter waits for K3a" and "an air-hitting power on the diver waits for K3a" are stale once K3a merges. Build those power rows: `fuse_dud`'s power and `dive_aa`'s air power.
+- Switch the chip-key check to `kwChipKeys` once C3a merges (you said so).
+
+Note (orchestrator): SIM-A3 and SIM-B3 are both on main-ipy06f now (6e54b9c4, 8c06af0e), and C3a too (e5f3f215). Merge main into your branch, fix item 1 on that base, and build the planter and air-power rows now that K3a is in.

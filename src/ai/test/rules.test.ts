@@ -47,6 +47,16 @@ describe('item 58 AI experiment rules (rules.ts)', () => {
     expect(tierWithSwitchesOff(tierParams(8), ['ab-no-turret2']).baseTurrets).toBe(1);
   });
 
+  it('step-4a drops only tier VIII\'s second base turret, behind its switch (the lead\'s decision 4)', () => {
+    expect(parseRules(['step-4a']).tierOff).toEqual(['step-4a']);
+    expect(tierParams(8).baseTurrets).toBe(2);
+    expect(tierWithSwitchesOff(tierParams(8), ['step-4a']).baseTurrets).toBe(1);
+    expect(tierWithSwitchesOff(tierParams(8.5), ['step-4a']).baseTurrets).toBe(1);
+    for (const t of [6, 7, 9, 10]) expect(tierWithSwitchesOff(tierParams(t), ['step-4a'])).toEqual(tierParams(t));
+    const off = tierWithSwitchesOff(tierParams(8), ['step-4a']);
+    expect({ ...off, baseTurrets: 2 }).toEqual(tierParams(8));
+  });
+
   it('is the live bot without rules, and with only the trace (live-neutral)', () => {
     const live = play(plain(41), [2, 6], 41);
     expect(play(ruled(41, []), [2, 6], 41).hash).toBe(live.hash);
@@ -65,7 +75,7 @@ describe('item 58 AI experiment rules (rules.ts)', () => {
     }
   });
 
-  it.each([['floor'], ['last-stand'], ['age-window'], ['ab-counter'], ['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2']])('plays legal, deterministic matches with %s', (...rules) => {
+  it.each([['floor'], ['last-stand'], ['age-window'], ['ab-counter'], ['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2'], ['step-4a']])('plays legal, deterministic matches with %s', (...rules) => {
     for (const tiers of [
       [0, 2],
       [4, 6],
