@@ -25,3 +25,14 @@ Nits:
 - N4. Outside VIEW-3's paths: `src/render/test/designIds.ts` (VIEW-2 did the same) and the lead's M0 test `eventMapperDrop3NoOp.test.ts`. The lead should accept both.
 
 Note (orchestrator): this verdict reviewed d239e35 and b028e4f; your newer push 84821e7 goes to round 2. On item 4 (the EMP switch's off state): do the view-side off look now (dim and static on the screen anchor, the emitter sputtering) so it does not wait on ART-3; if ART-3 later draws an off frame, the view look can step back. Judge every tell on Modern's and the Future's own backdrops (N3).
+
+## d3-view phase 1 round 2 (REVIEW-D3V): FIX
+
+Head 84821e7, reviewed by REVIEW-D3V on 2026-12-25. New since round 1: a merge of main-ipy06f (6096ae8) and 84821e7, which re-records the switch hashes. No tell changed: `signatureRecipes.ts`, `signatureFeel.ts` and `eventMapper.ts` are the same as at b028e4f, and the EMP switch's off look has not landed yet. Alone on main-ipy06f def64b6, d3-view merges with no conflict. Typecheck and lint are clean, and 5,222 tests pass in `src/render`, `src/visuals` and `src/dev/sigfx`, `signatures3.hash.test.ts` included. `skinSheetGen` first timed out under the parallel load and passed alone. In the integration tree above, the Info preview beats show VIEW-3's tells on the real Modern rows: the shadow is still a faint ring at 1280x720 (`show/dive-desk-04.png`), and the charge on the Tankette's hull is still a dot at 844x390 (`show/sheet-fuse-phone.png`, frame 04).
+
+Closed: item 6. The pins now hold on def64b6.
+
+1-5. **Still open, unchanged from round 1:** the Dive shadow, the strafe strip and stitch, the primed glint, the EMP switch's off look (now ordered as a view-side dim and static on the screen's anchor, with the emitter sputtering), and the Fuse charge and its fuse. Judge each on Modern's and the Future's own backdrops.
+
+Nits:
+- N1. The switch hashes are raw numbers, so they break whenever main changes how a live or drop-2 match looks, as happened in round 1. Consider a test that needs no pins: play the same match twice through the battle view, once as built and once with the drop-3 cases switched off by a test-only flag, and compare the two digests.

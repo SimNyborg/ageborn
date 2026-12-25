@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { AiBadge, Pill } from '../../components/Chips';
-import { formatClock, formatInt, tierNumeral } from '../../components/format';
+import { formatClock, formatInt, tierLabel } from '../../components/format';
 import { AmberIcon, CapsuleIcon, CheckIcon, DustIcon, LockIcon, StarIcon, SwordsIcon } from '../../components/icons';
 import { tierCrests } from '../../components/capsuleLook';
 import { ScreenFrame } from '../../components/Layout';
@@ -84,7 +84,7 @@ function GeneralModal(p: { e: ConquestEntry; onClose: () => void; onFight: () =>
           <q class="cq-detail__line">{t(g.lineKey)}</q>
           <span class="ui-muted">{t(g.signatureKey)}</span>
           <span class="cq-detail__pills">
-            <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(p.e.tier) })}</Pill>
+            <Pill tone="neutral">{tierLabel(p.e.tier, t)}</Pill>
             <Pill tone="blue">{t('ui.vs.aiLevel', { n: p.e.level })}</Pill>
             <Pill tone="gold">{t(formatNameKey(rules.format))}</Pill>
           </span>
@@ -198,7 +198,7 @@ export function ConquestScreen(_p: { route: RouteOf<'conquest'> }) {
                     <span class="cq-gen__text">
                       <span class="cq-gen__name">{t(e.general.nameKey)}</span>
                       <span class="cq-gen__meta">
-                        <AiBadge size="sm" /> {t('ui.vs.tier', { tier: tierNumeral(e.tier) })}
+                        <AiBadge size="sm" /> {tierLabel(e.tier, t)}
                       </span>
                     </span>
                     <Stars earned={e.stars} size={22} label={t('ui.conquest.starsOf', { n: e.stars.filter(Boolean).length, max: 3 })} />

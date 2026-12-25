@@ -167,13 +167,14 @@ export function projectileSystem(ctx: Ctx): void {
       w += 1;
       continue;
     }
+    // Signatures drop 3 (A18.17.18, tie-break 1): delayed impacts due this tick with a lower pid arrive first.
+    stepDelayed(ctx, p.pid);
     p.x = p.toX;
     if (!p.miss) collectProjectileImpact(ctx, p);
   }
   list.length = w;
-  // Signatures drop 3 (A18.17.18): the dispatch hook of the delayed impact (Fuse's charges, Dive's landings). An empty
-  // step until SIM-A3 builds it in `delayedImpact.ts`; SIM-A3 may move the call into the arrival loop above if its
-  // arrivals must interleave with the shots by pid (A18.17.18 tie-break 1).
+  // Signatures drop 3 (A18.17.18): the dispatch hook of the delayed impact (Fuse's charges, Dive's landings): the rest
+  // of this tick's arrive after the last shot, then each carried charge follows its carrier. Inert without them.
   stepDelayed(ctx);
 }
 

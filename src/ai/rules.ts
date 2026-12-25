@@ -28,6 +28,8 @@
  *   IV: 1 or 3, VI: 3 or all), instead of taking the lower row (step 3's A/B).
  * - `ab-no-forts`, `ab-no-punish`, `ab-no-craft`, `ab-no-turret2`: each even-tier switch off alone (II forts, IV
  *   punishThin, VI econPlan, waveCommit, readsHeldLine and the first base turret, VIII the second base turret).
+ * - `step-4a`: step 4a's tier changes ahead of their release (`step4aTier` in `tiers.ts`): tier VIII builds one base
+ *   turret (the lead's decision 4).
  *
  * Every random draw a rule makes comes from its own stream (`bot:<seed>:<side>:rules`), so turning one rule on does not
  * reshuffle the brain's other draws.
@@ -37,9 +39,9 @@ import { BP, type Sfc32State } from '@/core';
 import { UtilityController, botSeed, type AiBotController } from './controller';
 import { createBot } from './createBot';
 import { personalityFor } from './personalities';
-import { COUNTER_DEPTH_ALL, tierParams, type TierParams } from './tiers';
+import { COUNTER_DEPTH_ALL, step4aTier, tierParams, type TierParams } from './tiers';
 
-export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2'] as const;
+export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a'] as const;
 export type AiRuleId = (typeof AI_RULES)[number];
 
 /** The parsed switches the brain and controller read. */
@@ -75,7 +77,7 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
       ageWindow: has('age-window'),
       abCounter: has('ab-counter'),
     },
-    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2'] as const).filter(has),
+    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a'] as const).filter(has),
   };
 }
 
@@ -91,7 +93,7 @@ export function tierWithSwitchesOff(base: TierParams, off: readonly AiRuleId[]):
     if (t.tier < 8) t.baseTurrets = 0;
   }
   if (off.includes('ab-no-turret2')) t.baseTurrets = Math.min(t.baseTurrets, 1);
-  return t;
+  return off.includes('step-4a') ? step4aTier(t) : t;
 }
 
 /**

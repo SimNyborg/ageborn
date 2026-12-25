@@ -57,6 +57,11 @@ describe('punish cells and reducers', () => {
     expect(ablate).toContain('floor.home.bait_switch.0');
     expect(ablate).toContain('floor.turrets.cheap_spam.2');
     expect(ablate.some((t) => t.startsWith('floor.counter.bait_wave'))).toBe(false);
+    const s4 = punishCells({ ...o, parts: ['step4a'] });
+    expect(s4.map((c) => c.tag)).toEqual(['step4a.8', 'step4a.live.8v7', 'step4a.on.8v7']);
+    expect(s4[2]?.a).toMatchObject({ kind: 'bot', tier: 8, rules: ['step-4a'] });
+    expect(s4[2]?.b).toMatchObject({ kind: 'bot', tier: 7, rules: ['step-4a'] });
+    expect(s4[1]?.a.kind === 'bot' && s4[1].a.rules).toBeFalsy();
   });
 
   it('compares two scripts on the same seeds', () => {

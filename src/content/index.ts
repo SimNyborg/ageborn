@@ -56,6 +56,7 @@ export {
   formationRuleKey,
   formationsIn,
   formationsOfRole,
+  kwChipKeys,
   kwNameKey,
   kwRuleKey,
 } from './raw/signatures/keys';
