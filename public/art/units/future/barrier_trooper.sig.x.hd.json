@@ -241,8 +241,6 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "biped",
    "extrasOf": "barrier_trooper",
-   "poseSheet": "sig",
-   "drop": null,
    "clips": {
     "shield_lock": {
      "frames": 4,
@@ -286,7 +284,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "sig",
+   "drop": null
   }
  }
 }
