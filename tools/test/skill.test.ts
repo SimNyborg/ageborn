@@ -5,8 +5,9 @@ import { HeadlessMatch } from '../lib/driver';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary } from '../lib/metrics';
 import { planIssues, sideConfig } from '../lib/plans';
+import { observation, unit } from '../../src/ai/test/helpers';
 import { SKILL_PROXIES, STRATEGIES, createProxy, isProxyId, type ProxyId } from '../proxies';
-import { h2h, judge, leadHolders, LEVERS, ROBIN, SKILL_ROWS, skillCells, skillDefaults, skillJobs, TIMELINE_RULES, winnerEvolvedFirst } from '../skill';
+import { floorRules, h2h, judge, leadHolders, LEVERS, proportionGap, ROBIN, SKILL_ROWS, skillCells, skillDefaults, skillJobs, TIMELINE_RULES, winnerEvolvedFirst } from '../skill';
 
 const opts = (mode: 'smoke' | 'full', extra: Partial<ReturnType<typeof skillDefaults>> = {}) => ({ ...skillDefaults(mode), workers: 1, ...extra });
 
@@ -46,14 +47,38 @@ describe('skill board rows and cells (item 58 design 3.1 and section 4)', () => 
     expect(tags).toContain('mirror7.short');
   });
 
-  it('passes AI rule switches to every bot seat and none to the proxies', () => {
-    const cells = skillCells(opts('smoke', { rows: ['SK8', 'SK9'], botRules: ['floor'] }));
+  it('passes AI rule switches to every bot seat and none to the proxies; the floor rows add their arena floor', () => {
+    const cells = skillCells(opts('smoke', { rows: ['SK8', 'SK9'], botRules: ['trace'] }));
+    const want = (tag: string): string[] => (tag.startsWith('sk9.a2') ? ['trace', 'floor-home', 'floor-counter'] : tag.startsWith('sk9') ? ['trace', 'floor-home'] : ['trace']);
     for (const c of cells) {
       for (const s of [c.a, c.b]) {
-        if (s.kind === 'bot') expect(s.rules).toEqual(['floor']);
+        if (s.kind === 'bot') expect(s.rules, c.tag).toEqual(want(c.tag));
         else expect('rules' in s).toBe(false);
       }
     }
+  });
+
+  it('phases the floor in (the lead\'s decision 1): Home defence in Arena 1, the counter floor from Arena 2', () => {
+    expect(floorRules('phase-in', 1)).toEqual(['floor-home']);
+    expect(floorRules('phase-in', 2)).toEqual(['floor-home', 'floor-counter']);
+    expect(floorRules('whole', 1)).toEqual(['floor']);
+    expect(floorRules('live', 2)).toEqual([]);
+    const cells = skillCells(opts('full', { rows: ['SK9'] }));
+    expect(cells.map((c) => c.tag).sort()).toEqual(['sk9.a1.0', 'sk9.a1.2', 'sk9.a2.0', 'sk9.a2.2', 'sk9b.0', 'sk9b.1', 'sk9b.2']);
+    // The arena levels follow the content (Arena 1 and 2's bot levels).
+    const arenas = (content as unknown as { arenas: { list: { botLevel: number }[] } }).arenas.list;
+    expect(skillDefaults('full').floorLevel).toBe(arenas[0]?.botLevel);
+    expect(skillDefaults('full').floorLevel2).toBe(arenas[1]?.botLevel);
+    for (const c of cells) expect(c.level, c.tag).toBe(c.tag.startsWith('sk9.a2') ? 2 : 1);
+    for (const c of skillCells(opts('full', { rows: ['SK9'], floor: 'live' }))) for (const s of [c.a, c.b]) if (s.kind === 'bot') expect('rules' in s).toBe(false);
+  });
+
+  it('measures the gap between two rates with an interval', () => {
+    const g = proportionGap({ value: 65, lo: 0, hi: 0, n: 400 }, { value: 58, lo: 0, hi: 0, n: 400 });
+    expect(g.value).toBeCloseTo(7, 6);
+    expect(g.lo).toBeLessThan(7);
+    expect(g.hi - 7).toBeCloseTo(7 - g.lo, 6);
+    expect(Number.isNaN(proportionGap({ value: 1, lo: 0, hi: 0, n: 0 }, { value: 1, lo: 0, hi: 0, n: 1 }).value)).toBe(true);
   });
 
   it('plays two games per seed with the seats, plans and levels swapped, and A as the subject', () => {
@@ -160,8 +185,42 @@ describe('skill proxies (item 58 change 0)', () => {
     expect(play('steady_ctrbank', 'ctrbank_age_window', 9, 120).sim.hash()).toBe(play('steady_ctrbank', 'ctrbank_age_window', 9, 120).sim.hash());
   });
 
+  it('the frequency-neutral reference keeps its pick while the largest enemy group stays, and spends at most its bank', () => {
+    const tray = STRATEGIES.ctrbank_hyst.plan(content).stone?.units ?? [];
+    const byGroup = (g: string): string => tray.find((c) => c !== null && content.units[c]?.group === g) as string;
+    const inf = byGroup('infantry');
+    const heavy = byGroup('heavy');
+    const anti = byGroup('antiArmor');
+    const turrets = [{ card: 'rock_tosser', age: 'stone' as const }, null, null, null];
+    // A and B: Heavies are the largest group by value in both; only the eight nearest (the counter pick's view) differ.
+    const fieldA = [...Array.from({ length: 8 }, (_, i) => unit(0, inf, 700 + i * 10)), unit(0, heavy, 1500), unit(0, heavy, 1550), unit(0, heavy, 1600)];
+    const fieldB = [unit(0, heavy, 700), unit(0, heavy, 720), unit(0, heavy, 740), ...Array.from({ length: 8 }, (_, i) => unit(0, inf, 1400 + i * 10))];
+    const fieldC = Array.from({ length: 6 }, (_, i) => unit(0, anti, 900 + i * 10));
+    const picks = (id: ProxyId, fields: ReturnType<typeof unit>[][]) => {
+      const p = createProxy(id, content, 1, 5, 'short');
+      return fields.map((units, k) => {
+        const cmds = p.onTick(observation({ side: 1, tick: 2400 + 10 * k, gold: 3000 * 1000, tray, mountsOwned: 1, turrets, units }));
+        return cmds.flatMap((c) => (c.t === 'train' ? [tray[c.slot] as string] : []));
+      });
+    };
+    const ref = picks('steady_ctrbank', [fieldA, fieldB]);
+    const hyst = picks('ctrbank_hyst', [fieldA, fieldB, fieldC, fieldB]);
+    // The reference re-picks when the nearest change; the frequency-neutral one keeps its pick...
+    expect(ref[0]?.[0]).not.toBe(ref[1]?.[0]);
+    expect(hyst[1]?.[0]).toBe(hyst[0]?.[0]);
+    // ...until the largest group changes, and then answers what it sees (B's nearest are Heavies).
+    expect(hyst[3]?.[0]).toBe(ref[1]?.[0]);
+    // Each released bank spends at most 400 gold (the reference spends what it has, four trains a look).
+    const cost = (cards: string[] | undefined) => (cards ?? []).reduce((a, c) => a + (content.units[c]?.cost ?? 0), 0);
+    for (const t of hyst) {
+      expect(cost(t)).toBeLessThanOrEqual(400);
+      expect(cost(t)).toBeGreaterThan(0);
+    }
+    expect(cost(ref[0])).toBeGreaterThan(400);
+  });
+
   it('the slow twin decides only every 3 s, the reference every 0.5 s', () => {
-    const { commands } = play('ctrbank_slow', 'steady_ctrbank', 4, 240);
+    const { commands } = play('ctrbank_hyst_slow', 'ctrbank_hyst', 4, 240);
     // The first decision runs while the delay ring fills (tick 1); after it every command sits on the clock's grid.
     const grid = (side: 0 | 1, every: number) => new Set(commands.filter((c) => c.side === side && c.tick > 20).map((c) => c.tick % every));
     expect(commands.some((c) => c.side === 0)).toBe(true);

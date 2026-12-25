@@ -410,7 +410,7 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "tankette.sig.x.png",
+  "image": "tankette.sig3.x.png",
   "format": "RGBA8888",
   "size": {
    "w": 512,
@@ -512,8 +512,8 @@
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
    },
-   "poseSheet": "sig",
-   "drop": null
+   "poseSheet": "sig3",
+   "drop": 3
   }
  }
 }

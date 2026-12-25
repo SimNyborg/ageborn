@@ -21,6 +21,7 @@ import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { applyBurn } from './burn';
+import { sig3aImpact } from './delayedImpact';
 import { breakFocus } from './focus';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit, rangeOf } from './targeting';
@@ -64,6 +65,8 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
     if (standing && imp.atk !== null && imp.sourceKind === 'unit') plunder(ctx, imp);
     return;
   }
+  // Signatures drop 3 (A18.17.18): a Fuse swing sticks its charge; a delayed impact (a blast, a dive) resolves there.
+  if ((imp.delayed !== undefined || (imp.atk !== null && imp.atk.fuse !== null)) && sig3aImpact(ctx, imp, (e) => hittable(ctx, imp, e), (t, primary) => hitUnit(ctx, imp, t, primary, false))) return;
   const a = imp.atk;
   switch (imp.area) {
     case 'single': {
