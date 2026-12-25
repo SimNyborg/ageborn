@@ -28,7 +28,7 @@ import { onlineMock, type OnlineMock } from '@/ui/screens/home/online';
 import { rankedPreview } from '@/ui/screens/home/ranked';
 import { momentPreview, VICTORY_MOVES, type VictoryMoveDef } from '@/ui/screens/result/victory/moves';
 import { shellTabs, TAB_ROOTS } from '@/ui/screens/warPath/shell';
-import type { SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
+import type { OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
 import { setFortSlotPreview } from '@/ui/screens/model/plan';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { providerDropPortrait } from '@/ui/components/kit';
@@ -141,7 +141,7 @@ function online(id: string, label: string, o: Partial<OnlineMock>): Variant {
  * The ranked Ladder's simulated matchmaking (owner decision 2026-10-07), held in one phase for
  * screenshots: the radar search (the time frozen) or the found player (the beat never moves on to VS).
  */
-function ranked(id: string, label: string, preview: { phase: 'searching' | 'found'; elapsedMs?: number }): Variant {
+function ranked(id: string, label: string, preview: { phase: 'searching' | 'found'; elapsedMs?: number; opponent?: OpponentSpec }): Variant {
   return {
     id,
     label: `Home ranked: ${label}`,
@@ -154,7 +154,9 @@ function ranked(id: string, label: string, preview: { phase: 'searching' | 'foun
 
 const HOME_MODES: Variant[] = [
   ranked('home-search', 'searching for an opponent (0:04)', { phase: 'searching', elapsedMs: 4000 }),
-  ranked('home-found', 'opponent found', { phase: 'found' }),
+  // The found player is the online fixture (Kenji_77: Lochagos, the Crest frame), so with `&ranks=1` the card's badge and
+  // frame always show.
+  ranked('home-found', 'opponent found', { phase: 'found', opponent: fixtureOpponent(content, 'player') }),
   { id: 'home-a1', label: 'Home: Ladder at Arena 1 (every length open)', route: () => [{ id: 'home' }], save: homeAt(80) },
   { id: 'home-a2', label: 'Home: Ladder at Arena 2 (every length open)', route: () => [{ id: 'home' }], save: homeAt(220) },
   { id: 'home-last', label: 'Home: Last Base Standing picked (first time)', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-ladderFormat.last': true }) },
@@ -194,6 +196,8 @@ const result = (r: ResultFixture): Variant => ({
 const promoted = (rankId: string, label: string): Variant => ({
   id: `result-rank-${rankId}`,
   label: `Result: promoted to ${label}`,
+  // the save has just reached the rank, so the portrait's badge is the new one
+  save: (s) => ({ ...s, stats: { ...s.stats, countingWins: content.ranks.list.find((x) => x.id === rankId)!.wins } }),
   route: () => {
     const info = fixtureResult(content, 'player');
     const r = content.ranks.list.find((x) => x.id === rankId)!;

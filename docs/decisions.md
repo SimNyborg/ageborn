@@ -4752,3 +4752,6 @@ off.
 - **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
   frame on, from the worn frame when the player taps Wear it.
 - **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
+- **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
+  `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
+  keeps the switch off until all three are in the manifest and the recorded sheet.

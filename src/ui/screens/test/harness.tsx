@@ -79,6 +79,8 @@ export function mount(
     content?: Content;
     /** The art provider's portraits (base pictures, card art); none by default (the stylised fallbacks show). */
     portrait?: PortraitFn;
+    /** The UI sound hook (none by default), e.g. a spy that records which sounds play. */
+    sound?: (id: string, o?: { pitchBp?: number }) => void;
   } = {},
 ): Mounted {
   const content = o.content ?? realContent;
@@ -89,7 +91,7 @@ export function mount(
   for (const r of routes.slice(1)) router.go(r);
   const log: PreviewLog = { calls: [] };
   const services: UiServices = { ...createPreviewServices({ save, content, router, log }), ...o.patch };
-  const env = { save, content, t: o.t ?? EN, locale: 'en', now: o.now ?? (() => FIXTURE_NOW), router, services, portrait: o.portrait ?? null };
+  const env = { save, content, t: o.t ?? EN, locale: 'en', now: o.now ?? (() => FIXTURE_NOW), router, services, portrait: o.portrait ?? null, ...(o.sound ? { sound: o.sound } : {}) };
   const slots = { battle: (): ComponentChildren => <div data-testid="battle-slot" /> };
   act(() => {
     render(o.shell ? <ShellHost env={env} slots={slots} /> : <ScreenHost env={env} slots={slots} />, container as unknown as HTMLElement);

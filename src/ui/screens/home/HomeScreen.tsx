@@ -350,7 +350,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
     const preview = rankedPreview.peek();
     if (preview) {
       const req: MatchRequest = { mode: 'ladder', format, online: true };
-      setRanked({ phase: preview.phase, req, opponent: services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
+      setRanked({ phase: preview.phase, req, opponent: preview.opponent ?? services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
       return;
     }
     if (again) startSearch();
