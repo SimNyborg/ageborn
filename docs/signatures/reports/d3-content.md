@@ -110,3 +110,23 @@ rule.
 - **Carried to C3b:** `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. Before
   `drop3Future`, fix the order to drops 1 and 2, merge15, then drop 3 (PLAN-3 7a), with a test that pins it, together
   with item 15's track. Not done now: Modern is untouched by merge15, and C3b waits for I15 and item 15.
+
+## After the merge: the overlay order (orchestrator, 2026-12-25 18:56)
+
+- Merged origin/main-ipy06f e08ca62a. `buildTables` now applies drops 1 and 2, then item 15's merge, then drop 3
+  (PLAN-3 7a), through the newly exported `applyOverlay` in `src/content/raw/signatures/index.ts` (one export, the
+  function `applyOverlays` already chained). New test `src/content/test/signatures.drop3.order.test.ts` (6 tests): the
+  merge receives drops 1 and 2 exactly, with no drop-3 patch; drop 3 lands on the merge's output; unmerged builds and
+  item 15's measuring builds are as before; an unknown drop throws before anything runs. Checked against the old order:
+  the test fails on it. All content hashes unchanged.
+- Checks: typecheck and lint clean; full suite 10,728 passed, 0 failed, 3 skipped; `npm run build` passes.
+- **C3b not started.** Item 15's answer (`docs/requests/sig3-item15-interface-answer.md`) agrees "with the changes
+  below" (four changes), but the proposal's "Agreed by" still has item 15's line open and D3-LEAD has not confirmed the
+  four changes, so I15 is not confirmed by both leads (PLAN-3 milestone table). My brief says C3b waits for I15.
+
+## Questions for the lead (round 2)
+
+5. May C3b start? I15 needs D3-LEAD's acceptance of item 15's four changes (the levy row read-only, the fields drop 3
+   sets on purpose and their patch-only exemption, the display names, the counter matrices). Once confirmed, I start
+   `drop3Future` on `mergedFutureRows`, make `isMerged` imply the merge for `signatures >= 3`, and add the "drop 3's
+   Future patches need merged rows" refusal.

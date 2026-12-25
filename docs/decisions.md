@@ -4811,6 +4811,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
   `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
   variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The order of overlays is drops 1 and 2, the merge, then drop 3** (PLAN-3 7a; item 15's answer 1): `buildTables`
+  applies drops 1 to `min(drop, 2)` (`DROPS_BEFORE_MERGE15`), `applyMerge15` when asked, then every later overlay one by
+  one through `applyOverlay` (the single-overlay step of `raw/signatures`, now exported). Modern's rows are not touched
+  by the merge, so no hash moves; `signatures.drop3.order.test.ts` wraps `applyMerge15` and pins what reaches it.
 - **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
   drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
   `signatures.drop1.test.ts` drop 3 changes.
