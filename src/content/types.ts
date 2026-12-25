@@ -431,6 +431,11 @@ export interface GeneralDef {
   signatureCards: CardId[];
   /** Two portraits on one bot (Ada & Ivo; A7.4). */
   portraits: number;
+  /**
+   * Item 55 design-4: the weights of whoever is in charge in each age (Ada & Ivo: Ada builds and holds, Ivo pushes).
+   * The bot swaps to an age's set when it reaches that age; an age without one keeps `weights`. Absent elsewhere.
+   */
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
   /** What the VS screen must disclose (A7.1, A7.4), as i18n keys. */
   disclosureKeys: string[];
   nameKey: string;

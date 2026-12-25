@@ -57,6 +57,7 @@ interface GeneralInput {
   signatureCards?: CardId[];
   portraits?: number;
   disclosures?: boolean;
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
 }
 
 function general(g: GeneralInput): GeneralDef {
@@ -74,6 +75,7 @@ function general(g: GeneralInput): GeneralDef {
     neverEvolves: g.neverEvolves ?? false,
     signatureCards: g.signatureCards ?? [],
     portraits: g.portraits ?? 1,
+    ...(g.ageWeights ? { ageWeights: g.ageWeights } : {}),
     disclosureKeys: g.disclosures ? [`general.${g.id}.disclosure`] : [],
     nameKey: `general.${g.id}.name`,
     personalityKey: `general.${g.id}.personality`,
@@ -198,6 +200,16 @@ const WARDEN: Plan = {
   cosmic: lo(['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'mothership', 'warp_stalker', 'star_fighter'], ['ion_turret', 'tachyon_lance'], 'warp_strike'),
 };
 
+/**
+ * Ada's and Ivo's weights (item 55 design-4): Ada builds and holds (turrets, patience, the Hold stance), Ivo pushes
+ * (aggression, little patience). The bot plays the set of the twin in charge of its age and swaps at every evolve, the
+ * habit a player can read and punish: strike in an Ada age before her turrets are up, hold through an Ivo age. Mild on
+ * purpose: a stronger contrast (Ada 35/85/60/55/75/50/80, Ivo 85/25/40/60/30/50/10) moved the Twins' Cosmic War Path
+ * levels by 18-24 points.
+ */
+const ADA: GeneralWeights = w(45, 75, 55, 60, 70, 50, 65);
+const IVO: GeneralWeights = w(75, 35, 45, 60, 45, 50, 25);
+
 /** Old Grogg only fights in the Stone Age: Training Dummies, then a Tuskback (A8). */
 const GROGG: Partial<Plan> = {
   stone: lo(['training_dummy', 'tuskback', null, null, null], [null, null], 'stampede'),
@@ -217,7 +229,10 @@ const LIST: GeneralDef[] = [
     id: 'boomsworth', personality: 'artillery', tiers: [4, 7], weights: w(50, 70, 50, 50, 50, 40, 50), warPlan: BOOMSWORTH,
     signatureCards: ['trebuchet', 'bronze_cannon', 'howitzer', 'grenadier', 'scorpion', 'boiler_mortar', 'starfall_battery'],
   }),
-  general({ id: 'twins', personality: 'counters', tiers: [5, 8], weights: w(60, 50, 50, 60, 60, 50, 40), warPlan: TWINS, portraits: 2 }),
+  general({
+    id: 'twins', personality: 'counters', tiers: [5, 8], weights: w(60, 50, 50, 60, 60, 50, 40), warPlan: TWINS, portraits: 2,
+    ageWeights: { stone: ADA, bronze: IVO, medieval: ADA, gunpowder: IVO, industrial: ADA, modern: IVO, future: ADA, cosmic: IVO },
+  }),
   general({
     id: 'rook', personality: 'counterPicker', tiers: [6, 9], weights: w(60, 50, 50, 60, 50, 50, 30), warPlan: ROOK,
     counterWeightBp: 15000,

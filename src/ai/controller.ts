@@ -7,16 +7,16 @@
  * controller's clock is `obs.tick + snapshotDelayTicks`, and a command returned now runs one tick later
  * (the session stamps `sim.tick + 1`).
  */
-import type { BotController, BotProfile, Command, CompiledContent, EmoteId, Observation, Side } from '@/contracts';
+import type { AgeId, BotController, BotProfile, Command, CompiledContent, EmoteId, Observation, Side } from '@/contracts';
 import { BP, chanceBp, seedSfc32, type Sfc32State } from '@/core';
 import { describeAction, toCommand, type BotAction } from './actions';
 import { cardBook, type CardBook } from './book';
-import { Brain, type DecisionTrace } from './brain';
+import { Brain, type BrainConfig, type DecisionTrace } from './brain';
 import { EmotePolicy } from './emotes';
 import { LeadDriver } from './lead';
 import { Ledger } from './ledger';
 import { BotMemory } from './memory';
-import { personalityFor, weightsBp, type Personality } from './personalities';
+import { personalityFor, readGeneral, weightsBp, type Personality, type Weights } from './personalities';
 import { counterDepthSpan, tierWithSwitchesOff, type AiRuleId, type HomeTraceEntry, type RuleKit } from './rules';
 import { tierParams, type TierParams } from './tiers';
 import { buildView, type View } from './view';
@@ -68,6 +68,12 @@ export class UtilityController implements AiBotController {
   private readonly kit: RuleKit | null;
   /** `ab-counter`: the counter depth's two rows and the upper row's chance, drawn per decision. */
   private readonly depthSpan: { lo: number; hi: number; hiBp: number } | null;
+  /** The brain's config, kept so an evolve can swap the weights (item 55 design-4, Ada & Ivo). */
+  private readonly brainCfg: BrainConfig;
+  /** The General's weights by age (Ada & Ivo); empty for every other General, whose weights never change. */
+  private readonly ageWeights: Partial<Record<AgeId, Weights>>;
+  /** The age whose weights the brain plays (−1 before the first observation). */
+  private weightsAge = -1;
 
   constructor(
     readonly profile: BotProfile,
@@ -91,18 +97,17 @@ export class UtilityController implements AiBotController {
     this.emotes = new EmotePolicy(botSeed(seed, streams, 'emote'));
     this.leadSeed = botSeed(seed, streams, 'lead');
     const openings = profile.openings.length > 0 ? profile.openings : this.personality.opening;
-    this.brain = new Brain(
-      {
-        book: this.book,
-        tier: this.tier,
-        persona: this.personality,
-        weights: weightsBp(profile.weights),
-        mistakeBonusBp: Math.max(0, Math.trunc(profile.mistakeBonusBp)),
-        openings,
-        ...(this.kit ? { kit: this.kit } : {}),
-      },
-      this.rng,
-    );
+    this.ageWeights = readGeneral(content, profile.generalId)?.ageWeights ?? {};
+    this.brainCfg = {
+      book: this.book,
+      tier: this.tier,
+      persona: this.personality,
+      weights: weightsBp(profile.weights),
+      mistakeBonusBp: Math.max(0, Math.trunc(profile.mistakeBonusBp)),
+      openings,
+      ...(this.kit ? { kit: this.kit } : {}),
+    };
+    this.brain = new Brain(this.brainCfg, this.rng);
   }
 
   /** `trace` rule: the threatened-gate decisions so far (empty without the rule). */
@@ -120,6 +125,7 @@ export class UtilityController implements AiBotController {
 
   onTick(obs: Observation): Command[] {
     if (obs.side !== this.side || obs.phase === 'ended') return [];
+    if (obs.me.ageIndex !== this.weightsAge) this.swapWeights(obs);
     this.memory.observe(obs);
     this.ledger.sync(obs);
     const heard = (obs.foe as { lastEmote?: ObservedEmote | null }).lastEmote;
@@ -152,6 +158,18 @@ export class UtilityController implements AiBotController {
       cmds.push(...this.lead.step(obs, now, decision));
     }
     return cmds;
+  }
+
+  /**
+   * Item 55 design-4: a General with weights per age (Ada & Ivo) plays the set of the age it has reached, so the
+   * twin in charge changes at every evolve; an age without a set keeps the profile's weights.
+   */
+  private swapWeights(obs: Observation): void {
+    this.weightsAge = obs.me.ageIndex;
+    if (Object.keys(this.ageWeights).length === 0) return;
+    const age = obs.ages[obs.me.ageIndex];
+    const w = age ? this.ageWeights[age] : undefined;
+    this.brainCfg.weights = weightsBp(w ?? this.profile.weights);
   }
 
   /** The action cap (A7.3 "Max actions / 10 s") leaves room for `extra` + 1 more commands. */
