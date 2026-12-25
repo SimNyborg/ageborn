@@ -34,6 +34,16 @@ export function spotExtra(ctx: Ctx, r: UnitRules, a: AttackRules, e: UnitRt): nu
   return reach > 0 && isSpotted(ctx, e) ? reach : 0;
 }
 
+/**
+ * The target class a spotter's attack gives enemy `e` (F2, PLAN-2 8.1 item 9): a mark draws the guns' fire, so a
+ * marked enemy ranks ahead of every unmarked one of the same priority class (`cls × 2`, plus 1 when unmarked). An
+ * attack that cannot spot keeps `cls` as it is, so nothing changes without `economy.spotting`.
+ */
+export function spotClass(ctx: Ctx, r: UnitRules, a: AttackRules, e: UnitRt, cls: number): number {
+  if (spotReach(ctx, r, a) === 0) return cls;
+  return cls * 2 + (isSpotted(ctx, e) ? 0 : 1);
+}
+
 /** Is a shot of troop `u` at `t` a spotted one: a marked enemy beyond its own range (`projectileFired.spotted`)? */
 export function spottedShot(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, t: UnitRt): boolean {
   if (spotExtra(ctx, r, a, t) === 0) return false;

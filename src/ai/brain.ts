@@ -119,6 +119,7 @@ import {
   squareAhead,
   squareTrainBonus,
   guardCard,
+  raidGuardWanted,
   tunnelGuardWanted,
   tunnelThreat,
   tunnelTrainBonus,
@@ -859,7 +860,7 @@ export class Brain {
     // alone spawns into the campers and dies; `urgent` would otherwise spend the goal away).
     const campBank = campTurret !== null && v.gold < campTurret.cost;
     const mayTrain = !banking && !baiting && !baitHold && !campBank && v.now >= this.idleUntil && (this.spending || urgent || allIn);
-    const guardTrain = !baiting && t.sig2Plans && book.sigActive && tunnelGuardWanted(v, book);
+    const guardTrain = !baiting && t.sig2Plans && book.sigActive && (tunnelGuardWanted(v, book) || raidGuardWanted(v, book));
 
     const cand: Scored[] = [];
     const add = (action: BotAction, score: number): void => {
@@ -883,7 +884,8 @@ export class Brain {
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
     else if (guardTrain) {
-      // Drop 2 (V+): the gate guard against an enemy tunneler trains through a bank or a float, one melee troop only.
+      // Drop 2 (V+): the gate guard against an enemy tunneler or an unblocked raider (F2) trains through a bank or a
+      // float, one melee troop only.
       for (const s of trains.scored) if (s.action.kind === 'train' && guardCard(book.units[s.action.card])) add(s.action, s.score);
     }
     if (this.bait && !v.ageUncertain) {
@@ -1527,7 +1529,8 @@ export class Brain {
   /**
    * The drop-2 train bonuses (PLAN-2 6.6, `signatures2.ts`), each on drop-2 facts only (0 on live and drop-1 content):
    * - III+ (`sig2Answers`): Burn cards while the enemy fields a healer;
-   * - V+ (`sig2Plans`): melee cards while an enemy tunneler nears an unguarded gate; tunnelers on Charge against a
+   * - V+ (`sig2Plans`): melee cards while an enemy tunneler nears an unguarded gate, or an enemy raider nothing stops
+   *   runs for it (F2); tunnelers on Charge against a
    *   turtle or a fort, and never off Charge; a marker while own Spotting guns have none; the own card of a Firing
    *   Line card trained in a banked wave; guns up and chargers and leapers down against an enemy Square.
    */
@@ -1537,7 +1540,7 @@ export class Brain {
     const read: NonNullable<DecisionTrace['sig2']> = {};
     const burn = t.sig2Answers && foeHeals(v, book);
     const plans = t.sig2Plans;
-    const guard = plans && tunnelGuardWanted(v, book);
+    const guard = plans && (tunnelGuardWanted(v, book) || raidGuardWanted(v, book));
     const marker = plans && markerWanted(v, book);
     const square = plans && foeSquare(v, book);
     const line = plans && this.lineOpen !== null && v.now < this.lineOpen.until ? this.lineOpen.card : null;

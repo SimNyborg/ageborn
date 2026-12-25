@@ -13,7 +13,7 @@ import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
-import { activeFormations, breakerCut, breakerPasses, breakerScenario, exercised, forcedJobs, FORCED_GROUP, formationJobs, formationsDefaults, formationValue, memberOf, memberTests, offVariant, type BreakerResult } from '../signatures/formations';
+import { activeFormations, breakerCut, breakerPasses, breakerScenario, exercised, forcedJobs, FORCED_FRONT, FORCED_GROUP, forceKindsFor, formationJobs, formationsDefaults, formationValue, formedPer, memberOf, memberTests, offVariant, type BreakerResult } from '../signatures/formations';
 import { contentVariant, LINK_FORMATIONS } from '../signatures/variants';
 
 const drop1 = contentFor({ signatures: 1 });
@@ -181,6 +181,50 @@ describe('the forced rows', () => {
     expect(exercised([res(1, 0, true), res(1, 1, false), res(2, 0, true)], [res(1, 0, true), res(1, 1, false), res(2, 0, true)])).toBe(false);
     expect(exercised([res(1, 0, true), res(1, 1, false)], [res(1, 0, true), res(1, 1, true)])).toBe(true);
   });
+});
+
+describe("drop 2's forced rows (PLAN-2 8.1 item 10)", () => {
+  const drop2 = contentFor({ signatures: 2 });
+
+  it('always force the Wedge from drop 2 on, and keep drop 1 as it was', () => {
+    expect(forceKindsFor(1)).toEqual([]);
+    expect(forceKindsFor(2)).toEqual(['wedge']);
+  });
+
+  it('train the Steam Drillers behind Iron Mantlets, the subject plan fielding them', () => {
+    const [t] = memberTests(drop2, 'phalanx', ['industrial']).filter((x) => x.card === 'steam_driller');
+    expect(t?.lead).toEqual({ card: 'iron_mantlet', n: FORCED_FRONT });
+    const subject = t?.forcedPlans?.[0].industrial as Loadout;
+    expect(subject.units).toContain('iron_mantlet');
+    expect(subject.units).toContain('steam_driller');
+    // the bots' row keeps the card's own test plan
+    expect((t?.plans[0].industrial as Loadout).units).not.toContain('iron_mantlet');
+    const jobs = forcedJobs({ ...formationsDefaults('smoke'), pairsPerCard: 1, workers: 0 }, t ? [t] : []);
+    expect(jobs[0]?.seats[0]).toEqual({ kind: 'proxy', proxy: 'balanced', group: { card: 'steam_driller', n: FORCED_GROUP, lead: { card: 'iron_mantlet', n: FORCED_FRONT } } });
+    expect((jobs[0]?.plans[0].industrial as Loadout).units).toContain('iron_mantlet');
+  });
+
+  it('count the formations the subject formed a match', () => {
+    const r = (subject: 0 | 1, f0: number, f1: number): JobResult => ({ subject, summary: { sides: [{ formed: { wedge: f0 } }, { formed: { wedge: f1 } }] } }) as unknown as JobResult;
+    expect(formedPer([r(0, 2, 0), r(1, 5, 4)], 'wedge')).toBe(3);
+    expect(formedPer([], 'wedge')).toBe(0);
+  });
+
+  it('play a forced Wedge row that forms in threes', async () => {
+    const before = process.env[SIGNATURES_ENV];
+    setSignatureDrop(2);
+    try {
+      const [t] = memberTests(drop2, 'wedge', ['gunpowder']).filter((x) => x.card === 'cuirassier');
+      const jobs = forcedJobs({ ...formationsDefaults('smoke'), pairsPerCard: 2, workers: 0 }, t ? [t] : []);
+      const run = await runJobs(jobs, { workers: 0 });
+      const on = run.results.filter((x) => x.tag.endsWith('.on'));
+      expect(on).toHaveLength(4);
+      expect(formedPer(on, 'wedge')).toBeGreaterThan(0);
+    } finally {
+      if (before === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = before;
+    }
+  }, 180_000);
 });
 
 describe('the breaker line', () => {
