@@ -1,0 +1,39 @@
+# VIEW-3 report (signatures drop 3, the view track)
+
+Branch `d3-view`, from origin/main-ipy06f at 6159b8bb. Brief: docs/signatures/PLAN-3.md 6.6, only the parts that can run now behind the switch.
+
+## Phase 1: the drop-3 tells, scripted
+
+Commit: see `git log d3-view` (first push, "VIEW-3 phase 1").
+
+What is built:
+
+- **Art** (`src/visuals/effects/signatureRecipes.ts`, drop-3 block): 17 effect ids in the manifest through `signatureFxRecipes3` (`fx.fuse_charge`, `fuse_blast`, `fuse_dud`, `fuse_hand`, `dive_shadow`, `strafe_line`, `dive_bomb`, `strafe_stitch`, `dive_spoiled`, `hardlight_glance`, `sand_glance`, `hardlight_panel`, `hardlight_off`, `hardlight_dead`, `hardlight_on`, `emp_switch`, `primed`) and four parts (`fx.sig.p.charge`, `panel`, `zap`, `dash`). Every variant passes the A11 colour rule (hardlight is the Barrier's mint, the EMP pale violet, fire stays within the 10% warm share). Lite draws fewer pieces; Reduce motion steps the fuse cord in quarters, stills the glint and the marching dashes, and shortens every throw.
+- **Event mapper** (`src/render/eventMapper.ts`): the four drop-3 no-op cases are replaced. `fuse` keeps the charges in the state and plays the blast (fireball at the hull, radius ring on the ground) or the fizzle; `dive` keeps the locked mark and plays the bomb, the stitch or the spoil at the point; `hardlight` keeps the switched-off walls; `primed` keeps the glint state. A hardlight wall and a Sandbag get glances of their own (`glanceMatOf`), only where the card carries the drop-3 Cover. The Samurai cases stay no-ops.
+- **Overlay** (`src/render/signatureFeel.ts`): charges ride the hull with their burning cord (at most three a hull), the planter's hand sparks (or its `detonate` clip); the dive's shadow or strip sits at the point for the telegraph while a diver without a `dive` clip pitches nose-down and is drawn over its point (view only), then levels out; a hardlight Cover troop shows its wall while up, flickers out with the EMP arc from the Saboteur, sputters while off and boots back up; the primed glint sits over the five primed cards at a constant screen size.
+- **Feel config**: seven particle-only rules (`sig.fuse.blast`, `sig.fuse.dud`, `sig.dive.bomb`, `sig.dive.strafe`, `sig.dive.spoiled`, `sig.glance.hardlight`, `sig.glance.sand`), no sounds (S3). Tuning lives in `SIGNATURE_DEFAULTS.drop3` in code (`hardlightPanel`, `primedPx` 11, `diveTiltDeg` 26, `diveDrawShare` 0.6, `diveReturnMs` 420, `sandCovers`), kept out of the JSON because `tuning.signatures` is a shallow merge.
+- **Dev page** (`?dev=1#sigfx/<scene>`): scenes `fuse`, `dive`, `hardlight`, `sandbag`, `primed` and the G9 `stress3` (`src/dev/sigfx/scenes3.ts`), on a dev-only drop-3 preview content (`src/dev/sigfx/drop3Preview.ts`: the drop-3 fields on the cards at A18.17.18's starting numbers, until C3a/C3b land). The page now preloads modern, future and cosmic.
+- **Tests**: `src/render/test/signatures3.test.ts` (41: manifest, colour rule, one-shots ending in budget, Lite and Reduce, each event's tells, the release switch, the overlay on a fake host, the glints agreeing with the observation's primed flag tick by tick, the formation glyph holding 0.5 s after a switched-off member leaves) and `signatures3.hash.test.ts`: a whole live match and a whole drop-2 match on the real sim through the battle view, with the sim hash and a digest of every effect, unit, sound and drawn pose pinned to values recorded on 6159b8bb before my changes. Both are identical.
+
+Decisions:
+
+- The fuse blast is one effect played as two recipes: the fireball `lift` lu up the hull (where the charge rode, 0.55 of the body height) and the radius ring at the feet.
+- The hardlight flicker, boot-up and EMP arc are placed by the overlay (it knows where the wall stands); the mapper carries the state and the future sound keys (`sig.hardlight.off/on`, `sig.emp.switch`, `sig.fuse.stick`, `sig.dive.telegraph(.threat)`), absent until AUDIO-3 maps them.
+- The Sandbag's sand glance comes from `drop3.sandCovers` and needs the Cover ability on the card, so the live Sandbag Carrier (which has `resist`, no Cover) maps exactly as before. An earlier try put it in `shieldMats`, which would have changed its live shatter material; reverted.
+- Primed anchors are a hand-placed table (`PRIMED_ANCHORS`) until ART-3 draws anchors.
+
+Outside my paths: `src/render/test/designIds.ts` got the 17 drop-3 ids appended to `A14_EFFECT_IDS` (as VIEW-2 did for drop 2), and `src/render/test/eventMapperDrop3NoOp.test.ts` now keeps only the Samurai expectations, plus a check that drop-3 tells leave the built events' actions unchanged.
+
+Screenshots (1280x720, cropped at 2x, every few ticks): `d3-view-shots/fuse-1280.jpg`, `d3-view-shots/dive-1280.jpg`.
+
+## What waits, and for what
+
+- Modern on the real sim (`r.fuse`, `r.dive`, `r.sandbag`): K3a, K3b and C3a.
+- The Future's real-sim scenes (hardlight, EMP switch, Clock Titan glint): C3b and item 15's ArtAge work.
+- The sounds and the fizz runtime in `feel.config.json`: AUDIO-3's sounds (S3).
+- Phase 2 (geode burst, pulse ring, ring pull, stagger splash, Board Bandit, Drone Carrier deck, Star Mortar row, palette reuses, G9 measurements): next.
+
+## Questions for the lead
+
+1. The hardlight wall is drawn by the view because the Barrier Trooper's art has no wall (`tuning.drop3.hardlightPanel`). Should ART-3 draw it in the sheet instead? Then the flag goes off.
+2. I added no new effect ids beyond the list, but `fx.fuse_hand`, `fx.hardlight_panel` and `fx.hardlight_dead` are the view's own (not in A18.17.18's list). Fine?

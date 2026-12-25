@@ -5,7 +5,8 @@
  * The real art and battle view on the newest drop's content, in two kinds of scene:
  * - scripted (`wall`, `charge`, ..., the G9 pair `stress` and `stressLive`): a hand-written stream of the drop-1 events,
  *   so every tell can be judged frame by frame, also those the sim does not emit yet; the drop-2 scenes (`burn`, `focus`,
- *   `backstep`, `tunnel`, ..., the G9 `stress2`) are in `scenes2.ts`;
+ *   `backstep`, `tunnel`, ..., the G9 `stress2`) are in `scenes2.ts`, the drop-3 ones (`fuse`, `dive`, `hardlight`,
+ *   `sandbag`, `primed`, the G9 `stress3`) in `scenes3.ts`, on the drop-3 preview content (`drop3Preview.ts`);
  * - real (`r.wall`, `r.charge`, ...; `real.ts`): the real sim with troops placed by its debug spawn, so a tell is seen
  *   as the sim really plays it.
  *
@@ -28,10 +29,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { REAL_SCENES, RealRun, sigLogEntry } from './real';
 import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
 import { SCENES_2, ScriptSim2 } from './scenes2';
+import { withDrop3Preview } from './drop3Preview';
+import { SCENES_3, stressScene3 } from './scenes3';
 
-const SCENES: Record<string, Scene> = { ...SCENES_1, ...SCENES_2 };
+/** Drop 3 (track VIEW-3): its scenes play on the drop-3 preview content until CONTENT's drop-3 overlay lands. */
+const DROP3_SCENES: Record<string, Scene> = { ...SCENES_3, stress3: stressScene3() };
+const SCENES: Record<string, Scene> = { ...SCENES_1, ...SCENES_2, ...DROP3_SCENES };
 
-export const title = 'Signature tells (drops 1 and 2)';
+export const title = 'Signature tells (drops 1 to 3)';
 
 interface SigFxApi {
   ready: boolean;
@@ -113,6 +118,8 @@ function SigFxPage() {
     let manual = false;
     let manualAt = 0;
     const content = sigContent();
+    let drop3: MatchConfig['content'] | null = null;
+    const drop3Content = (): MatchConfig['content'] => (drop3 ??= withDrop3Preview(content));
 
     void (async () => {
       await app.init({ resizeTo: el, background: 0x1b1a2e, antialias: true, preference: 'webgl', resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
@@ -124,7 +131,7 @@ function SigFxPage() {
         const mod = load ? await load() : undefined;
         if (mod?.createArtProvider) {
           art = mod.createArtProvider(sigfxArtOptions({ lite, dpr: Math.min(2, window.devicePixelRatio || 1), teamPreset }));
-          await art.preload(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial']);
+          await art.preload(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
         }
       }
       const build = (name: string): void => {
@@ -147,7 +154,7 @@ function SigFxPage() {
         } else {
           const s = SCENES[name] ?? (SCENES['wall'] as Scene);
           scene = SCENES[name] ? name : 'wall';
-          const config: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : content };
+          const config: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : DROP3_SCENES[scene] ? drop3Content() : content };
           const script = new ScriptSim2({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
           sim = script;
           title = s.title;

@@ -17,9 +17,16 @@
  * spotted shot's flare) and state the overlay draws (the flames on a burning troop, a tunneler's mound, trail and the
  * surfacing cracks, a trampled troop tumbling aside, a raging troop's growth and pips, a spotted shot's dotted arc).
  *
- * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals).
+ * Drop 3 (A18.17.18, `docs/signatures/PLAN-3.md` 6.6, track VIEW-3) again adds one-shots (a fuse's blast or dud, the
+ * bomber's hand, a dive's bomb, stitch or spoil, a hardlight wall's flicker-out and boot-up, the EMP's arc, the hardlight
+ * and sand glances) and state (the charges stuck on a hull and their burning cords, a dive's shadow or strip and the
+ * plane wheeling down to its point, each hardlight wall up or switched off, the primed glints).
+ *
+ * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals). Drop 3's
+ * `sand` and `hardlight` codes are the glance's only (`fx.sand_glance`, `fx.hardlight_glance`); they never reach the
+ * drop-1 recipes that read `mat`.
  */
-import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
+import type { ArtProvider, DiveShape, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
 import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
 import { facingOf, gateX } from './layout';
@@ -28,7 +35,7 @@ import { facingOf, gateX } from './layout';
 // Option codes (mirrored from src/visuals/effects/signatureRecipes.ts)
 
 /** `mat` of the glance, clink and shatter effects. */
-export const SIG_MAT_CODE = { hide: 0, wood: 1, bronze: 2, metal: 3, stone: 4 } as const;
+export const SIG_MAT_CODE = { hide: 0, wood: 1, bronze: 2, metal: 3, stone: 4, sand: 5, hardlight: 6 } as const;
 export type SigMat = keyof typeof SIG_MAT_CODE;
 /** `shot` of a glance: what flips off the shield. */
 export const SIG_SHOT_CODE = { arrow: 0, javelin: 1, stone: 2, other: 3 } as const;
@@ -111,6 +118,15 @@ export interface SignatureTuning {
    * spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
    */
   drop2: { tumbleMs: number; tumbleLu: number; tumbleTiltDeg: number; rampageGrowBp: number; rampagePopBp: number; rampagePopMs: number; tunnelTrailEveryMs: number; spotFadeMs: number };
+  /**
+   * Drop 3 (A18.17.18): `hardlightPanel` draws a hardlight Cover troop's wall while it is up (the art draws only its
+   * emitter; off if ART-3 draws the wall in the sheet); `primedPx` is the primed glint's size on screen (CSS px, at
+   * least about 6 px at 844 x 390); a diver with no `dive` clip pitches down to `diveTiltDeg` and its drawn x eases
+   * over its point across the last `diveDrawShare` of the telegraph, back over `diveReturnMs` after the strike (view
+   * only: the sim x, the minimap and the camera keep the plane where the sim has it). `sandCovers`: the Cover cards
+   * whose glance is sand (it needs the drop-3 Cover on the card, so the live Sandbag Carrier glances as before).
+   */
+  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[] };
 }
 
 export const SIGNATURE_DEFAULTS: SignatureTuning = {
@@ -139,6 +155,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   clinkSound: 'armour_clink',
   clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
+  drop3: { hardlightPanel: true, primedPx: 11, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -175,7 +192,19 @@ export function warCryVariant(statuses: readonly StatusApply[] | undefined): num
 /** A card's shield material (the table, else its age's: hide in Stone, bronze in Bronze, wood in Medieval, metal later). */
 export function shieldMatOf(def: UnitDef | undefined, t: SignatureTuning): number {
   const m = def ? (t.shieldMats[def.id] ?? AGE_SHIELD[def.age] ?? 'metal') : 'wood';
-  return SIG_MAT_CODE[m];
+  // drop 3's glance-only materials read as their nearest drop-1 one where a shatter or a clink asks (`glanceMatOf`)
+  return m === 'sand' ? SIG_MAT_CODE.hide : m === 'hardlight' ? SIG_MAT_CODE.metal : SIG_MAT_CODE[m];
+}
+
+/**
+ * Drop 3: what a glance hits. A hardlight Cover (its data's `cover.hardlight`) is light whatever its age, a Sandbag
+ * (a Cover troop named in `drop3.sandCovers`, or `shieldMats`: sand) is sand; every other shield is `shieldMatOf`'s.
+ * Both need the drop-3 data (a Cover ability on the card), so live and drops 1 and 2 glance as before.
+ */
+export function glanceMatOf(def: UnitDef | undefined, t: SignatureTuning): number {
+  if (abilityOf(def, 'cover')?.hardlight === true) return SIG_MAT_CODE.hardlight;
+  if (def && abilityOf(def, 'cover') && (t.shieldMats[def.id] === 'sand' || t.drop3.sandCovers.includes(def.id))) return SIG_MAT_CODE.sand;
+  return shieldMatOf(def, t);
 }
 
 /** What flips off a shield: an arrow or bolt, a javelin, a stone, or another shot. */
@@ -229,6 +258,25 @@ export interface SigSpot {
   travelTicks: number;
 }
 
+/** Drop 3, Fuse: a charge stuck on a carrier by planter `by`, blowing at `blastTick` (the tick it stuck: `tick`). */
+export interface SigFuse {
+  by: number;
+  blastTick: number;
+  tick: number;
+  /** The blast's radius (lu, the planter's `fuse.radius`), read when it stuck: the planter may be gone by the blast. */
+  radius: number;
+}
+
+/** Drop 3, Dive: a diver's locked point (`x` lu), its shape and half width, the lock and landing ticks, its side. */
+export interface SigDive {
+  x: number;
+  shape: DiveShape;
+  halfLu: number;
+  tick: number;
+  impactTick: number;
+  side: Side;
+}
+
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
 /**
@@ -279,6 +327,53 @@ export class SignatureState {
   readonly spots: SigSpot[] = [];
   /** Troops that backstepped since the view last looked (a `hop_back` clip when the view has one). */
   readonly hops = new Set<number>();
+
+  // Drop 3 (A18.17.18): only drop-3 events fill these
+
+  /** Fuse charges stuck on each carrier (several planters can stick one each), earliest blast first. */
+  readonly fuses = new Map<number, SigFuse[]>();
+  /** Planters whose hand lights or sets off a charge this batch (the `detonate` clip, or a spark on the hand). */
+  readonly hands = new Set<number>();
+  /** Divers in their telegraph, by diver. */
+  readonly dives = new Map<number, SigDive>();
+  /** Hardlight Cover troops the EMP switched off: until when, by whom, since when. */
+  readonly coverOff = new Map<number, { untilTick: number; by: number; tick: number }>();
+  /** Primed cards whose cycle is ready now (the glint). */
+  readonly primed = new Set<number>();
+
+  /** A charge sticks on `id` (a repeat of the same charge is ignored). */
+  fuseStuck(id: number, f: SigFuse): void {
+    const list = this.fuses.get(id) ?? [];
+    if (list.some((g) => g.by === f.by && g.blastTick === f.blastTick)) return;
+    list.push(f);
+    list.sort((a, b) => a.blastTick - b.blastTick || a.by - b.by);
+    this.fuses.set(id, list);
+  }
+
+  /** A charge on `id` blew or fizzled: it leaves (the one of that planter and blast tick, else the earliest). */
+  fuseEnded(id: number, by: number, blastTick: number): SigFuse | undefined {
+    const list = this.fuses.get(id);
+    if (!list) return undefined;
+    let i = list.findIndex((f) => f.by === by && f.blastTick === blastTick);
+    if (i < 0) i = 0;
+    const [gone] = list.splice(i, 1);
+    if (list.length === 0) this.fuses.delete(id);
+    return gone;
+  }
+
+  dive(id: number, d: SigDive): void {
+    this.dives.set(id, d);
+  }
+
+  hardlight(id: number, on: boolean, by: number, untilTick: number, tick: number): void {
+    if (on) this.coverOff.delete(id);
+    else this.coverOff.set(id, { untilTick, by, tick });
+  }
+
+  setPrimed(id: number, on: boolean): void {
+    if (on) this.primed.add(id);
+    else this.primed.delete(id);
+  }
 
   /** A burn lands or is renewed until `untilTick`. */
   burn(id: number, untilTick: number): void {
@@ -441,6 +536,12 @@ export class SignatureState {
     this.tumbles.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
+    // drop 3: a carrier that falls takes its charges with it; a fallen diver's mark goes with the sim's `spoiled`
+    this.fuses.delete(id);
+    this.hands.delete(id);
+    this.dives.delete(id);
+    this.coverOff.delete(id);
+    this.primed.delete(id);
     for (let i = this.spots.length - 1; i >= 0; i--) if (this.spots[i]?.from === id) this.spots.splice(i, 1);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
@@ -609,6 +710,21 @@ export class SignatureOverlay {
   /** Units whose root the drop-2 tells transform (a sink, a rise, a growth, a tilt): put back once they end. */
   private readonly posed = new Set<number>();
   private readonly tilted = new Set<number>();
+  // Drop 3 (A18.17.18)
+  /** The charges drawn on hulls, by `carrier:planter:blastTick`. */
+  private readonly charges = new Map<string, { fx: EffectView; carrier: number }>();
+  /** Each dive's shadow or strip on the ground, by diver. */
+  private readonly marks = new Map<number, EffectView>();
+  /** Each diver's pitch (degrees) and drawn shift over its point (lu), eased; the clip beat it last played. */
+  private readonly pitch = new Map<number, { deg: number; shift: number; toward: number }>();
+  private readonly diveBeat = new Map<number, number>();
+  /** Each hardlight Cover troop's wall while it is up, and its dead emitter while it is switched off. */
+  private readonly walls = new Map<number, EffectView>();
+  private readonly dead = new Map<number, EffectView>();
+  /** The switch-off each hardlight troop last showed (its tick), so the flicker-out and the arc play once per switch. */
+  private readonly offShown = new Map<number, number>();
+  /** The primed glints, by unit. */
+  private readonly glints = new Map<number, EffectView>();
 
   constructor(
     private readonly host: SignatureHost,
@@ -646,6 +762,11 @@ export class SignatureOverlay {
     this.updateRampage();
     this.updateHops();
     this.drawSpots();
+    // drop 3
+    this.updateFuses(gameDt);
+    this.updateDives(gameDt);
+    this.updateHardlight(gameDt);
+    this.updatePrimed(gameDt);
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const fx = this.leaving[i] as EffectView;
       fx.update(gameDt);
@@ -773,6 +894,9 @@ export class SignatureOverlay {
 
   /** The gather of a legionary into its shell this frame (lu, on the drawn x only; 0 for everyone else). */
   gatherOf(id: number): number {
+    // drop 3: a diver's drawn shift over its point (no unit is both a legionary and a diver)
+    const p = this.pitch.size > 0 ? this.pitch.get(id) : undefined;
+    if (p) return p.shift;
     const g = this.gathers.get(id);
     if (!g) return 0;
     return g.lu * g.k * g.k * (3 - 2 * g.k);
@@ -794,6 +918,15 @@ export class SignatureOverlay {
     this.mounds.clear();
     this.cracks.clear();
     this.furrows.length = 0;
+    for (const c of this.charges.values()) c.fx.destroy();
+    for (const m of [this.marks, this.walls, this.dead, this.glints]) {
+      for (const fx of m.values()) fx.destroy();
+      m.clear();
+    }
+    this.charges.clear();
+    this.pitch.clear();
+    this.diveBeat.clear();
+    this.offShown.clear();
     for (const p of this.pips.values()) p.fx.destroy();
     for (const s of this.shown.values()) {
       s.band.destroy();
@@ -841,7 +974,8 @@ export class SignatureOverlay {
       const role: FormationRole | undefined = u.def?.formation;
       // the sim names the members (`formed`): the formation is read for every unit (an index, not a scan)
       const f = this.state.formations.size > 0 ? this.state.formationOf(u.id) : null;
-      if (abilityOf(u.def, 'cover')) stand = t.coverPose;
+      // drop 3: a hardlight wall the EMP switched off holds nothing up
+      if (abilityOf(u.def, 'cover') && !this.state.coverOff.has(u.id)) stand = t.coverPose;
       if (f && role === 'reach' && f.kind === 'phalanx') stand = t.setPose[u.def?.id ?? ''] ?? 'spear_set';
       if (f && (role === 'cover' || role === 'shove') && (f.kind === 'phalanx' || f.kind === 'shieldWall')) stand = t.coverPose;
       // the Firing Line's front member kneels to fire; the Square levels its bayonets (A18.17.5; on in drop 2)
@@ -1171,7 +1305,7 @@ export class SignatureOverlay {
       if (u.dying || u.air) continue;
       if ((u.def?.attacks[0]?.range ?? 0) >= RANKS_LINE_LU) shooters.push(u);
       const cover = abilityOf(u.def, 'cover');
-      if (!cover || inWall.has(u.id)) continue;
+      if (!cover || inWall.has(u.id) || this.state.coverOff.has(u.id)) continue;
       const dir = facingOf(u.side);
       fronts.set(u.id, { front: u, side: u.side, lo: u.x * dir - cover.behindLu, hi: u.x * dir, reach: cover.behindLu });
     }
@@ -1593,6 +1727,261 @@ export class SignatureOverlay {
       }
     }
   }
+
+  // -- drop 3 (A18.17.18): the charges on the hulls, the dives' marks and the plane wheeling down, the hardlight walls,
+  //    the primed glints. Only drop-3 events fill the state they read; a hardlight wall needs drop-3 content.
+
+  /** Fuse: each charge sits on its carrier's hull, its cord burning down to the sim's blast tick. */
+  private updateFuses(gameDt: number): void {
+    if (this.state.hands.size > 0) {
+      for (const id of this.state.hands) {
+        const u = this.host.unit(id);
+        if (!u || u.dying) continue;
+        const v = u.view as UnitView & PoseView;
+        if (v.hasPose?.('detonate') === true) u.view.play('detonate');
+        else if (this.host.near(u.drawX)) this.leaving.push(this.make('fx.fuse_hand', this.host.layers.vfx, { dir: facingOf(u.side) }, this.muzzle(u)));
+      }
+      this.state.hands.clear();
+    }
+    if (this.state.fuses.size === 0 && this.charges.size === 0) return;
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const seen = new Set<string>();
+    for (const [carrier, list] of this.state.fuses) {
+      const u = this.host.unit(carrier);
+      if (!u || u.dying) continue;
+      const dir = facingOf(u.side);
+      const hc = u.view.anchors.hitCenter;
+      // up to three charges show on one hull (a fourth waits for one of them to go)
+      for (let i = 0; i < Math.min(3, list.length); i++) {
+        const f = list[i] as SigFuse;
+        const key = `${carrier}:${f.by}:${f.blastTick}`;
+        seen.add(key);
+        let c = this.charges.get(key);
+        const [ox, oy] = CHARGE_SLOTS[i] ?? [0, 0];
+        const at = { x: u.drawX + (hc.x + ox) * dir, y: u.y + hc.y + oy };
+        if (!c) {
+          const left = Math.max(50, (f.blastTick - tick - alpha) * 50);
+          const fuse = this.fuseOf(f.by);
+          const total = Math.max(left, fuse?.delayMs ?? left);
+          c = { fx: this.make('fx.fuse_charge', this.host.layers.vfx, { durationMs: left, totalMs: total, dir, size: sizeCodeOf(u.def) }, at), carrier };
+          this.charges.set(key, c);
+        }
+        c.fx.root.position.set(at.x, at.y);
+        c.fx.root.visible = u.view.root.visible && this.host.near(u.drawX);
+        c.fx.update(gameDt);
+      }
+    }
+    // a charge that blew or fizzled goes at once (the mapper's blast or dud plays in its place)
+    for (const [key, c] of this.charges) {
+      if (seen.has(key)) continue;
+      c.fx.destroy();
+      this.charges.delete(key);
+    }
+  }
+
+  /** The planter's fuse (its attack with `fuse`), for the cord's full length. */
+  private fuseOf(by: number): { delayMs: number } | undefined {
+    const p = this.host.unit(by)?.def;
+    for (const a of p?.attacks ?? []) if (a.fuse) return a.fuse;
+    return undefined;
+  }
+
+  /**
+   * Dive: the shadow (bomb) or the dotted strip (strafe) on the ground at the locked point for the telegraph, and the
+   * plane wheeling down to it: its `dive` clip, or (the fallback) its drawn x easing over the point while it pitches
+   * nose down, so plane, shadow and bomb meet at one point. It levels out and slides back after.
+   */
+  private updateDives(gameDt: number): void {
+    if (this.state.dives.size === 0 && this.marks.size === 0 && this.pitch.size === 0) return;
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const d3 = this.tuning.drop3;
+    const reduce = this.host.motion().reduce;
+    for (const [id, d] of this.state.dives) {
+      const u = this.host.unit(id);
+      const left = Math.max(0, (d.impactTick - tick - alpha) * 50);
+      let m = this.marks.get(id);
+      if (!m) {
+        const ab = abilityOf(u?.def, 'dive');
+        const total = Math.max(left, ab?.telegraphMs ?? (d.impactTick - d.tick) * 50);
+        m = this.make(d.shape === 'strafe' ? 'fx.strafe_line' : 'fx.dive_shadow', this.host.layers.ground, { durationMs: Math.max(50, left), totalMs: total, halfLu: d.halfLu, dir: facingOf(d.side) }, { x: d.x, y: 0 });
+        this.marks.set(id, m);
+      }
+      m.root.visible = this.host.near(d.x);
+      m.update(gameDt);
+      if (!u || u.dying) continue;
+      const v = u.view as UnitView & PoseView;
+      if (this.diveBeat.get(id) !== d.tick) {
+        this.diveBeat.set(id, d.tick);
+        if (v.hasPose?.('dive') === true && !reduce) u.view.play('dive');
+      }
+      const span = Math.max(1, (d.impactTick - d.tick) * 50);
+      // 0 until the last `diveDrawShare` of the telegraph, then eases to 1 at the drop
+      const q = Math.max(0, Math.min(1, 1 - left / (span * d3.diveDrawShare)));
+      const k = q * q * (3 - 2 * q);
+      const p = this.pitch.get(id) ?? { deg: 0, shift: 0, toward: 0 };
+      // the shift is measured from where the sim has the plane now (it keeps flying its own path)
+      p.toward = d.x - u.x;
+      p.shift = p.toward * k;
+      p.deg = v.hasPose?.('dive') === true ? 0 : d3.diveTiltDeg * (reduce ? 0.45 : 1) * k;
+      this.pitch.set(id, p);
+      u.view.root.rotation = (facingOf(u.side) * p.deg * Math.PI) / 180;
+    }
+    for (const [id, m] of this.marks) {
+      if (this.state.dives.has(id)) continue;
+      // the strike or the spoil plays from the mapper in its place
+      m.destroy();
+      this.marks.delete(id);
+    }
+    // a diver out of its dive levels out and slides back to where the sim has it
+    for (const [id, p] of this.pitch) {
+      if (this.state.dives.has(id)) continue;
+      const u = this.host.unit(id);
+      const step = gameDt / Math.max(1, d3.diveReturnMs);
+      p.deg = Math.max(0, p.deg - d3.diveTiltDeg * step);
+      p.shift = Math.abs(p.shift) <= Math.abs(p.toward) * step + 0.01 ? 0 : p.shift - Math.sign(p.shift) * Math.abs(p.toward) * step;
+      if (u) u.view.root.rotation = (facingOf(u.side) * p.deg * Math.PI) / 180;
+      if (!u || (p.deg === 0 && p.shift === 0)) {
+        this.pitch.delete(id);
+        this.diveBeat.delete(id);
+      }
+    }
+  }
+
+  /**
+   * The hardlight Cover (A18.17.18): its wall stands in front of it while it is up (drawn by the view: the art has only
+   * the emitter). The EMP's switch: a violet arc from the Saboteur strikes it, the wall flickers out, and while it is
+   * off its dead emitter sputters; when it comes back on it boots up and builds again. The view places these (it
+   * knows where the wall stands); the mapper plays their sounds.
+   */
+  private updateHardlight(gameDt: number): void {
+    const on = this.tuning.drop3.hardlightPanel;
+    const seen = new Set<number>();
+    for (const u of this.host.units()) {
+      if (u.dying || abilityOf(u.def, 'cover')?.hardlight !== true) continue;
+      seen.add(u.id);
+      const offAt = this.state.coverOff.get(u.id);
+      const off = offAt !== undefined;
+      const dir = facingOf(u.side);
+      const at = { x: u.drawX + dir * (u.sizeLu * 0.5 + 3), y: u.y };
+      const visible = u.view.root.visible && this.host.near(u.drawX);
+      const h = bodyHeightLu(u);
+      const shown = this.offShown.get(u.id);
+      if (offAt && shown !== offAt.tick) {
+        this.offShown.set(u.id, offAt.tick);
+        if (visible) {
+          this.leaving.push(this.make('fx.hardlight_off', this.host.layers.vfx, { heightLu: h, dir }, at));
+          const emp = this.host.unit(offAt.by);
+          if (emp && !emp.dying) {
+            const from = { x: emp.drawX + emp.view.anchors.hitCenter.x * facingOf(emp.side), y: emp.y + emp.view.anchors.hitCenter.y };
+            this.leaving.push(this.make('fx.emp_switch', this.host.layers.vfx, { dx: at.x - from.x, dy: at.y - h * 0.45 - from.y }, from));
+          }
+        }
+      } else if (!off && shown !== undefined) {
+        this.offShown.delete(u.id);
+        if (visible) this.leaving.push(this.make('fx.hardlight_on', this.host.layers.vfx, { heightLu: h, dir }, at));
+      }
+      const wall = this.walls.get(u.id);
+      if (on && !off) {
+        const fx = wall ?? this.make('fx.hardlight_panel', this.host.layers.vfx, { heightLu: h, dir }, at);
+        if (!wall) this.walls.set(u.id, fx);
+        fx.root.position.set(at.x, at.y);
+        fx.root.visible = visible;
+        fx.update(gameDt);
+      } else if (wall) {
+        // switched off: the wall goes at once (the mapper's flicker-out stands in for it)
+        wall.destroy();
+        this.walls.delete(u.id);
+      }
+      const dd = this.dead.get(u.id);
+      if (off) {
+        const fx = dd ?? this.make('fx.hardlight_dead', this.host.layers.vfx, { heightLu: h, dir }, at);
+        if (!dd) this.dead.set(u.id, fx);
+        fx.root.position.set(at.x, at.y);
+        fx.root.visible = visible;
+        fx.update(gameDt);
+      } else if (dd) {
+        this.dead.delete(u.id);
+        this.retire(dd);
+      }
+    }
+    for (const [id, fx] of this.walls) {
+      if (seen.has(id)) continue;
+      this.walls.delete(id);
+      this.retire(fx, this.host.unit(id) === undefined);
+    }
+    for (const [id, fx] of this.dead) {
+      if (seen.has(id)) continue;
+      this.dead.delete(id);
+      fx.destroy();
+    }
+    for (const id of this.offShown.keys()) if (!seen.has(id)) this.offShown.delete(id);
+  }
+
+  /**
+   * Primed (A18.17.18): one shared glint at the card's anchor while its cycle is ready, kept at `primedPx` on screen.
+   * The anchors are the view's own table until ART-3's (`PRIMED_ANCHORS`).
+   */
+  private updatePrimed(gameDt: number): void {
+    if (this.state.primed.size === 0 && this.glints.size === 0) return;
+    const scale = Math.max(0.0001, this.host.scale());
+    const k = this.tuning.drop3.primedPx / 24 / scale;
+    for (const id of this.state.primed) {
+      const u = this.host.unit(id);
+      if (!u || u.dying) continue;
+      const at = primedAnchor(u);
+      let fx = this.glints.get(id);
+      if (!fx) {
+        fx = this.make('fx.primed', this.host.layers.bars, { seed: id % 97 }, at);
+        this.glints.set(id, fx);
+      }
+      fx.root.position.set(at.x, at.y);
+      fx.root.scale.set(k, k);
+      fx.root.visible = u.view.root.visible && this.host.near(u.drawX);
+      fx.update(gameDt);
+    }
+    for (const [id, fx] of this.glints) {
+      if (this.state.primed.has(id)) continue;
+      this.glints.delete(id);
+      const u = this.host.unit(id);
+      this.retire(fx, !u || u.dying);
+    }
+  }
+
+  /** The glints the overlay shows now (tests: they agree with the observation's `primed`). */
+  primedShown(): number[] {
+    return [...this.glints.keys()].sort((a, b) => a - b);
+  }
+}
+
+/** Where a second and third charge sit on a hull beside the first (lu, facing +x; the first sits at the hit centre). */
+const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [-9, -5],
+  [8, 5],
+];
+
+/**
+ * The primed glint's anchor per card (A18.17.18: one anchor per primed card), until ART-3's anchors exist: from the
+ * view's hit centre, as shares of the body height (x along its facing, y up). The bomb under the Dive Bomber's belly,
+ * the Strafer's nose guns, the EMP Saboteur's backpack coil, the Clock Titan's chest dial, the Sky Hermit's staff tip
+ * (and the Grandfather Clock skin's dial, the Clock Titan's own row).
+ */
+export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = {
+  dive_bomber: [0.04, -0.2],
+  star_fighter: [0.34, -0.02],
+  emp_saboteur: [-0.24, 0.26],
+  chrono_titan: [0.08, 0.12],
+  gravity_sage: [0.36, 0.56],
+};
+
+function primedAnchor(u: SigUnit): { x: number; y: number } {
+  const dir = facingOf(u.side);
+  const hc = u.view.anchors.hitCenter;
+  const h = bodyHeightLu(u);
+  const [ax, ay] = PRIMED_ANCHORS[u.def?.id ?? ''] ?? [0, 0.6];
+  return { x: u.drawX + (hc.x + ax * h) * dir, y: u.y + hc.y - ay * h };
 }
 
 /** A body class code for the effects (small, medium, large), as the charge trail picks it. */

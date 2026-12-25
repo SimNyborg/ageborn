@@ -2155,6 +2155,1138 @@ function signatureFxRecipes2(k: FxKit, cached: (key: string, make: () => FxRecip
   ];
 }
 
+// =============================================================================================
+// Drop 3 (DESIGN A18.17.18, docs/signatures/PLAN-3.md 6.6, track VIEW-3): Fuse, Dive (bomb and strafe), the hardlight
+// Cover and the EMP switch, the Sandbag's glance and the primed glint. Same rules as drops 1 and 2: the sim owns every
+// timing (a fuse's spark, a shadow's tightening and a strip's march run off the `durationMs` the view reads from the
+// event's `blastTick` or `impactTick`); options are numbers; `lite` keeps each tell as sprites, `reduce` drops sputter,
+// pulses and travel. A fuse's spark, a blast and the hardlight glow because they are the signal (ai-tells ART-8);
+// Modern's charge is canvas, cord and brass (the 1940s: no beeper, no LED), the hardlight is the Hardlight Barrier's
+// mint (`fx.p.hexDome`), and the EMP's arc a pale violet that no team colour uses.
+
+/** The hardlight's mint: the Hardlight Barrier's (pale), its bright rim and a saturated green accent (out of the bands). */
+const HARDLIGHT = 0xc9f7e4;
+const HARDLIGHT_RIM = 0xeefff8;
+const HARDLIGHT_EDGE = 0x6fe6b8;
+/** The EMP's arc: a pale violet-white and its deeper core (hue 260+, out of the team bands). */
+const EMP_ARC = 0xeee8ff;
+const EMP_CORE = 0xc4b0ff;
+/** A fuse's spark (pale signal yellow, its hot accent) and the smoke of a cord. */
+const FUSE_SPARK = 0xfff2c0;
+const CORD_SMOKE = 0xc8c0b6;
+/** Sandbag sand (Modern's burlap and its fill). */
+const SAND = 0xd9c9a4;
+const SAND_DARK = 0xa89878;
+/** The primed glint: a warm signal white (distinct from Spotting's flare yellow by its shape and steadiness). */
+const PRIMED = 0xfff6dc;
+/** A laser strafe's hit: a pale mint-white core and its scorch. */
+const LASER_HIT = 0xf2fff8;
+
+/**
+ * Modern's limpet charge (about 10 x 8 lu): an olive canvas satchel with a lighter top, a dark strap and the brass cap
+ * the cord comes out of (at 0, -4).
+ */
+part('fx.sig.p.charge', [
+  { d: rrect(-5, -3.6, 10, 7.6, 1.8), zone: '#55543C', line: 0.9, shade: false, light: false },
+  { d: rrect(-4.2, -3, 8.4, 3.2, 1.2), zone: '#7E7B58', line: 0, shade: false, light: false },
+  { d: rect(-1.1, -3.6, 2.2, 7.6), zone: '#403F2E', line: 0, shade: false, light: false },
+  { d: rrect(-1.6, -5.4, 3.2, 2.2, 0.8), zone: '#B8A27C', line: 0.7, shade: false, light: false },
+]);
+
+/**
+ * A hardlight wall seen from the side: an arc of light (about 6 lu thick and 56 tall, its middle at the origin) that
+ * bows toward +x, with a brighter rim and a row of cells.
+ */
+part('fx.sig.p.panel', [
+  { d: arcBand(-34, 0, 30, 36, -56, 56), zone: '#C9F7E4', line: 0, alpha: 0.42, shade: false, light: false },
+  { d: join(arcBand(-34, 0, 34.6, 36, -56, 56), arcBand(-34, 0, 30, 31, -50, 50)), zone: '#EEFFF8', line: 0, alpha: 0.9, shade: false, light: false },
+  {
+    d: join(
+      ...Array.from({ length: 6 }, (_, i) => {
+        const a = ((-42 + i * 16.8) * Math.PI) / 180;
+        const r = 33;
+        return ellipse(-34 + Math.cos(a) * r, Math.sin(a) * r, 1.3, 2.6);
+      }),
+    ),
+    zone: '#9FEFD0',
+    line: 0,
+    alpha: 0.7,
+    shade: false,
+    light: false,
+  },
+]);
+
+/** One link of a zig-zag arc (10 lu along +x, tapered), white, tinted per use. */
+part('fx.sig.p.zap', [{ d: poly([0, -0.9, 10, -0.4, 10, 0.4, 0, 0.9]), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** A dash of a strafe's dotted strip on the ground (6 x 1.6 lu), white, tinted per use. */
+part('fx.sig.p.dash', [{ d: rrect(-3, -0.8, 6, 1.6, 0.8), zone: 'white', line: 0, shade: false, light: false }]);
+
+export const SIGNATURE_PARTS_3: readonly string[] = ['fx.sig.p.charge', 'fx.sig.p.panel', 'fx.sig.p.zap', 'fx.sig.p.dash'];
+
+// ---------------------------------------------------------------------------------------------
+// fx.fuse_charge (custom: the charge on the hull, its cord burning down to the blast, the spark sputtering)
+
+/** The cord's beads from the cap (u 0) to its free end (u 1), at scale 1 and facing +x (the cord curls back). */
+const CORD_BEADS = 8;
+function cordPoint(u: number): [number, number] {
+  return [-(1.6 + 6.4 * u) + Math.sin(u * 5.2) * 1.4, -5.4 - 8.6 * u + Math.sin(u * 3.1) * 0.6];
+}
+
+class FuseChargeFx implements CustomFx {
+  private t = 0;
+  private outT = -1;
+  private sputAcc = 0;
+  private smokeAcc = 0;
+  private readonly charge: Sprite;
+  private readonly beads: Sprite[] = [];
+  private readonly glow: Sprite;
+  private readonly spark: Sprite;
+  private readonly motes: Motes;
+  private readonly dur: number;
+  /** The share of the cord already burnt when it was drawn (the view joins a charge late, or a renewed one). */
+  private readonly burnt0: number;
+  private readonly dir: 1 | -1;
+  private readonly k: number;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(50, o['durationMs'] ?? 2000);
+    const total = Math.max(this.dur, o['totalMs'] ?? this.dur);
+    this.burnt0 = 1 - this.dur / total;
+    this.dir = dirOf(o);
+    this.k = SIZE_K[code(o, 'size', SIG_SIZES.length)] ?? 1;
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.motes = new Motes(ctx);
+    // plain pieces first, the spark's additive glow last (G9: one blend switch per charge)
+    this.charge = ctx.sprite('fx.sig.p.charge');
+    ctx.layer.addChild(this.charge);
+    for (let i = 0; i < CORD_BEADS; i++) {
+      const b = ctx.sprite('fx.p.disc');
+      b.tint = i % 2 === 0 ? 0x5a4c3c : 0x6e5e4a;
+      ctx.layer.addChild(b);
+      this.beads.push(b);
+    }
+    this.spark = ctx.sprite('fx.p.glint');
+    this.spark.tint = FUSE_SPARK;
+    ctx.layer.addChild(this.spark);
+    this.glow = ctx.sprite('fx.p.glow');
+    this.glow.tint = FUSE_SPARK;
+    this.glow.blendMode = 'add';
+    ctx.layer.addChild(this.glow);
+    if (flag(o, 'out')) this.outT = 0;
+    this.update(0);
+  }
+
+  /** The cord left (1 full, 0 burnt to the cap); Reduce motion steps it down in quarters. */
+  private left(): number {
+    const u = Math.min(1, this.t / this.dur);
+    const l = (1 - this.burnt0) * (1 - u);
+    return this.reduce ? Math.ceil(l * 4 - 1e-6) / 4 : l;
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 150);
+    } else if (this.t > this.dur + 400) {
+      // the view ends a charge at its blast or dud; one it never hears about goes by itself
+      this.outT = 0;
+    }
+    const k = this.k;
+    const d = this.dir;
+    // the slap-on: the charge lands squashed and springs to its shape (Reduce motion: it is simply there)
+    const slap = this.reduce ? 1 : Math.min(1, this.t / 160);
+    const sk = this.reduce ? 1 : slap < 1 ? 0.7 + 0.3 * easeOutBack(slap) : 1;
+    this.charge.scale.set(k * d * (2 - sk), k * sk);
+    this.charge.alpha = fade;
+    const left = this.left();
+    for (let i = 0; i < CORD_BEADS; i++) {
+      const u = (i + 0.5) / CORD_BEADS;
+      const b = this.beads[i] as Sprite;
+      const [x, y] = cordPoint(u);
+      b.position.set(x * k * d, y * k);
+      b.scale.set(0.13 * k);
+      b.visible = u <= left;
+      b.alpha = fade;
+    }
+    // the spark rides the burning end; it sputters faster as the blast nears (the sim's `blastTick`)
+    const [sx, sy] = cordPoint(left);
+    const urgency = Math.min(1, this.t / this.dur);
+    const still = this.lite || this.reduce;
+    const flick = still ? 1 : 0.75 + 0.25 * Math.sin(this.t / (26 - 12 * urgency)) + 0.12 * Math.sin(this.t / 7.3);
+    this.spark.position.set(sx * k * d, sy * k);
+    this.spark.scale.set((0.3 + 0.12 * urgency) * k * flick);
+    this.spark.rotation = still ? 0.4 : this.t / 90;
+    this.spark.alpha = fade;
+    this.glow.position.copyFrom(this.spark.position);
+    this.glow.scale.set((0.42 + 0.22 * urgency) * k * flick);
+    this.glow.alpha = (0.55 + 0.3 * urgency) * fade;
+    if (!still && this.outT < 0 && this.t < this.dur) {
+      const r = this.ctx.rng;
+      const every = 70 - 42 * urgency;
+      this.sputAcc += dtMs;
+      while (this.sputAcc >= every) {
+        this.sputAcc -= every;
+        const a = -Math.PI / 2 + (r.next() - 0.5) * 2.4;
+        const v = 40 + r.next() * 50;
+        this.motes.add('fx.p.spark', { x: sx * k * d, y: sy * k, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, life: 110 + r.next() * 90, s0: 0.5 * k, s1: 0.2 * k, a0: 1, a1: 0, rot: a }, FUSE_SPARK, true);
+      }
+      this.smokeAcc += dtMs;
+      while (this.smokeAcc >= 190) {
+        this.smokeAcc -= 190;
+        this.motes.add('fx.p.smoke', { x: sx * k * d, y: sy * k - 1, vx: (r.next() - 0.5) * 6, vy: -(14 + r.next() * 8), life: 520, s0: 0.12 * k, s1: 0.32 * k, a0: 0.35, a1: 0, world: true, inShare: 0.2 }, CORD_SMOKE);
+      }
+    }
+    this.motes.update(dtMs);
+    if (fade <= 0 && this.motes.empty) {
+      this.charge.visible = false;
+      for (const b of this.beads) b.visible = false;
+      this.spark.visible = false;
+      this.glow.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.charge.destroy();
+    for (const b of this.beads) b.destroy();
+    this.spark.destroy();
+    this.glow.destroy();
+    this.motes.destroy();
+  }
+}
+
+/** The bomber's hand as it lights or sets off a charge (a fallback until ART's `detonate`): a small spark and a puff. */
+export function fuseHandRecipe(lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.glint', life: 200, keys: [{ t: 0, sx: 0.15, sy: 0.15, a: 1, r: 0 }, { t: 0.3, sx: 0.42, sy: 0.42, a: 1, r: reduce ? 0 : 30 }, { t: 1, sx: 0.2, sy: 0.2, a: 0, r: reduce ? 0 : 60 }], tint: FUSE_SPARK },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ sprite: 'fx.p.spark', count: reduce ? 2 : 4, life: [90, 170], speed: reduce ? [30, 50] : [50, 110], angle: [-160, -20], gravity: 300, scale: [0.5, 0.2], alpha: [1, 0], tint: FUSE_SPARK, blendAdd: true });
+  return { id: `fx.fuse_hand${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 220, sprites, particles };
+}
+
+/** A blast radius as the recipes cache it (10 lu steps). */
+function radiusStep(r: number | undefined, lo: number, hi: number, fallback: number): number {
+  return Math.max(lo, Math.min(hi, Math.round((r ?? fallback) / RADIUS_STEP) * RADIUS_STEP));
+}
+
+/**
+ * `fx.fuse_blast` `{ radius, size, lift }` at the carrier's feet: the satchel goes off where it rode (`lift` lu up the
+ * hull), a cluster of fire lobes that rolls up into dark smoke, with a two-frame flash and a spray of debris; and on the
+ * ground under it the blast's radius, a ring that snaps open to the edge and holds a beat so the area reads.
+ */
+export function fuseFireRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = (SIZE_K[size] ?? 1) * 1.3;
+  const v = reduce ? 0.5 : 1;
+  const n = lite ? 3 : 5;
+  const sprites: SpriteSpec[] = [];
+  // smoke first (under the fire): each lobe rolls on into a dark puff that rises and spreads
+  for (let i = n - 1; i >= 0; i--) {
+    const a = (i / n) * Math.PI * 2 + 0.9;
+    const d = (i === 0 ? 0 : 7.5) * s;
+    const x = Math.cos(a) * d;
+    const y = Math.sin(a) * d * 0.7;
+    const kk = (i === 0 ? 1.15 : 0.78 + ((i * 37) % 5) * 0.07) * s;
+    const fireLife = 230 + i * 40;
+    sprites.push({
+      sprite: 'fx.p.smokeLobe',
+      life: 560 + i * 50,
+      delay: fireLife - 110,
+      keys: [
+        { t: 0, x, y, sx: 0.9 * kk, sy: 0.9 * kk, a: 0.85 },
+        { t: 0.45, x: x * 1.15, y: y - 8 * s * v, sx: 1.25 * kk, sy: 1.15 * kk, a: 0.7 },
+        { t: 1, x: x * 1.3, y: y - 18 * s * v, sx: 1.5 * kk, sy: 1.35 * kk, a: 0 },
+      ],
+      tint: i % 2 ? 0x8f877f : 0x7a736c,
+    });
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    const a = (i / n) * Math.PI * 2 + 0.9;
+    const d = (i === 0 ? 0 : 7.5) * s;
+    const x = Math.cos(a) * d;
+    const y = Math.sin(a) * d * 0.7;
+    const kk = (i === 0 ? 1.15 : 0.78 + ((i * 37) % 5) * 0.07) * s;
+    const life = 230 + i * 40;
+    sprites.push({
+      sprite: 'fx.p.fireLobe',
+      life,
+      delay: i * 14,
+      jitter: reduce ? undefined : { x: 1.5 * s, y: 1.5 * s, s: [0.9, 1.15], r: 30 },
+      keys: [
+        { t: 0, x, y, sx: 0.5 * kk, sy: 0.5 * kk, a: 1 },
+        { t: 55 / life, x, y, sx: 1.15 * kk, sy: 1.1 * kk, a: 1 },
+        { t: 0.7, x, y: y - 4 * s * v, sx: 1.05 * kk, sy: 1.02 * kk, a: 1 },
+        { t: 1, x, y: y - 7 * s * v, sx: 1.1 * kk, sy: 1.05 * kk, a: 0 },
+      ],
+    });
+  }
+  // the satchel's cap and strap thrown clear
+  sprites.push({
+    sprite: 'fx.sig.p.charge',
+    life: 520,
+    keys: [
+      { t: 0, sx: 0.9, sy: 0.9, a: 1, r: 0 },
+      { t: 0.45, x: 10 * v, y: -16 * v, sx: 0.8, sy: 0.8, a: 1, r: reduce ? 0 : 220 },
+      { t: 1, x: 20 * v, y: 6, sx: 0.7, sy: 0.7, a: 0, r: reduce ? 0 : 420 },
+    ],
+    tint: 0x5a5448,
+  });
+  // the flash: two frames of white at the fireball's size, then the additive bloom (G9: additive last)
+  sprites.push({ sprite: 'fx.p.flash', life: 40, keys: [{ t: 0, sx: 2.2 * s, sy: 2.2 * s, a: 1 }, { t: 1, sx: 2.4 * s, sy: 2.4 * s, a: 1 }], tint: 0xfffaf0 });
+  if (!lite) sprites.push(k.bloom(2 * s, 260, 0xffe6c4, 0.5));
+  const particles: ParticleSpec[] = [{ ...k.chunks(lite ? 2 : 5, 'fx.p.chunk'), speed: [110 * v, 230 * v], angle: [-160, -20], gravity: 820, life: [420, 680], spin: reduce ? [0, 0] : [-600, 600] }];
+  if (!lite) {
+    particles.push({ ...k.sparks(7, [140 * v, 280 * v], 'fx.p.sparkHot', [-175, -5]), gravity: 420, life: [180, 340] });
+    if (!reduce) particles.push({ sprite: 'fx.p.ember', count: 6, life: [420, 800], speed: [40, 140], angle: [-160, -20], gravity: 90, drag: 1, scale: [1, 0.4], alpha: [1, 0], spread: 5 * s, blendAdd: true });
+  }
+  return { id: `fx.fuse_blast/fire/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 1000, sprites, particles };
+}
+
+/** The ground half of `fx.fuse_blast`: the scorch, and the radius as a ring that snaps open and holds a beat. */
+export function fuseGroundRecipe(k: FxKit, radius: number, lite: boolean, reduce: boolean): FxRecipe {
+  const ring = radius / 50;
+  const v = reduce ? 0.55 : 1;
+  const sprites: SpriteSpec[] = [
+    k.scorch(ring * 0.75, 1000),
+    { sprite: 'fx.p.groundDisc', life: 240, keys: [{ t: 0, sx: ring * 0.5, sy: ring * 0.5 * 0.3, a: 0.55 }, { t: 1, sx: ring, sy: ring * 0.3, a: 0 }], tint: 0xfff0d6 },
+    { sprite: 'fx.p.groundRing', life: 480, keys: [{ t: 0, sx: ring * 0.3, sy: ring * 0.3 * 0.3, a: 1 }, { t: 0.28, sx: ring, sy: ring * 0.3, a: 0.95 }, { t: 0.7, sx: ring * 1.02, sy: ring * 1.02 * 0.3, a: 0.6 }, { t: 1, sx: ring * 1.05, sy: ring * 1.05 * 0.3, a: 0 }], tint: CREAM },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ ...k.dust(6, 0.9), angle: [-25, 25], speed: [80 * v, 150 * v], box: [4, 2], drag: 3, life: [320, 520] });
+    particles.push({ ...k.dust(6, 0.9), angle: [155, 205], speed: [80 * v, 150 * v], box: [4, 2], drag: 3, life: [320, 520] });
+  }
+  return { id: `fx.fuse_blast/ground/${radius}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 1000, sprites, particles };
+}
+
+/**
+ * `fx.fuse_dud` `{ dir }` on the carrier: the charge fizzles. The spark chokes in a grey puff and the dead satchel drops
+ * off the hull, tumbling: it reads at a glance as "it failed" (no flash, no ring).
+ */
+export function fuseDudRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.smoke', life: 620, keys: [{ t: 0, x: -3, y: -12, sx: 0.25, sy: 0.25, a: 0.7 }, { t: 0.4, x: -5, y: -18, sx: 0.55, sy: 0.5, a: 0.5 }, { t: 1, x: -7, y: reduce ? -22 : -28, sx: 0.8, sy: 0.7, a: 0 }], tint: 0xb0aaa2 },
+    { sprite: 'fx.p.glint', life: 140, keys: [{ t: 0, x: -3, y: -12, sx: 0.32, sy: 0.32, a: 0.9 }, { t: 1, x: -3, y: -12, sx: 0.05, sy: 0.05, a: 0 }], tint: 0xd8d0c0 },
+    // the dead charge slips off and falls to the ground beside the hull
+    { sprite: 'fx.sig.p.charge', life: 520, keys: [{ t: 0, sx: 1, sy: 1, a: 1, r: 0 }, { t: 0.25, x: 2, y: -2, sx: 1, sy: 1, a: 1, r: reduce ? 0 : 25 }, { t: 0.75, x: 6, y: reduce ? 10 : 22, sx: 1, sy: 1, a: 1, r: reduce ? 0 : 160 }, { t: 1, x: 7, y: reduce ? 10 : 24, sx: 1, sy: 0.9, a: 0, r: reduce ? 0 : 180 }] },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ sprite: 'fx.p.spark', count: 3, life: [160, 260], speed: [20, 40], angle: [60, 120], gravity: 200, box: [2, 1], scale: [0.45, 0.2], alpha: [0.8, 0], tint: 0xe6dccb });
+  if (!lite && !reduce) particles.push({ ...k.smoke(2, 0.35, [500, 700]), tint: 0xb8b2aa });
+  return { id: `fx.fuse_dud${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 700, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dive: the bomb's shadow, the strafe's strip, the bomb, the stitch and a spoiled dive
+
+/** `fx.dive_shadow` `{ durationMs, totalMs, halfLu }` on the ground at the locked point: darker and tighter to the drop. */
+class DiveShadowFx implements CustomFx {
+  private t = 0;
+  private outT = -1;
+  private readonly shadow: Sprite;
+  private readonly core: Sprite;
+  private readonly ring: Sprite;
+  private readonly dur: number;
+  private readonly done0: number;
+  private readonly half: number;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(50, o['durationMs'] ?? 2000);
+    const total = Math.max(this.dur, o['totalMs'] ?? this.dur);
+    this.done0 = 1 - this.dur / total;
+    this.half = Math.max(10, Math.min(200, o['halfLu'] ?? 50));
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.shadow = ctx.sprite('fx.p.shadow');
+    this.shadow.tint = 0x1c1a20;
+    this.core = ctx.sprite('fx.p.shadow');
+    this.core.tint = 0x121016;
+    this.ring = ctx.sprite('fx.p.groundRing');
+    this.ring.tint = CREAM;
+    ctx.layer.addChild(this.shadow, this.core, this.ring);
+    if (flag(o, 'out')) this.outT = 0;
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 160);
+    } else if (this.t > this.dur + 300) this.outT = 0;
+    // 0 when the point was locked, 1 at the drop
+    const u = Math.min(1, this.done0 + (1 - this.done0) * Math.min(1, this.t / this.dur));
+    const appear = this.reduce ? Math.min(1, this.t / 120) : easeOut(Math.min(1, this.t / 180));
+    // the shadow tightens from a loose blur to the hit zone and darkens: the plane is coming down
+    const w = (this.half * (2.3 - 1.25 * u * u)) / 100;
+    this.shadow.scale.set(w, w * 2.1);
+    this.shadow.alpha = (0.16 + 0.34 * u) * appear * fade;
+    const cw = (this.half * (0.7 + 0.4 * u)) / 100;
+    this.core.scale.set(cw, cw * 2.1);
+    this.core.alpha = 0.3 * u * u * appear * fade;
+    // the ring marks the hit zone itself (`halfLu`), pulsing faster toward the drop (Lite, Reduce motion: steady)
+    const steady = this.lite || this.reduce;
+    const pulse = steady ? 0 : 0.5 + 0.5 * Math.sin((this.t / 1000) * Math.PI * 2 * (1.5 + 4 * u));
+    const rk = this.half / 50;
+    this.ring.scale.set(rk, rk * 0.3);
+    this.ring.alpha = (0.32 + 0.3 * u + 0.18 * pulse) * appear * fade;
+    if (fade <= 0) {
+      this.shadow.visible = false;
+      this.core.visible = false;
+      this.ring.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.shadow.destroy();
+    this.core.destroy();
+    this.ring.destroy();
+  }
+}
+
+/** Dashes per lu of a strafe's strip (one every 9 lu). */
+const DASH_LU = 9;
+
+/**
+ * `fx.strafe_line` `{ durationMs, totalMs, halfLu, dir }` on the ground at the locked point: a dotted strip `halfLu`
+ * each way that draws itself in along the run (`dir`), then its dashes march along it, brighter toward the run.
+ */
+class StrafeLineFx implements CustomFx {
+  private t = 0;
+  private outT = -1;
+  private readonly dashes: { s: Sprite; under: Sprite; x: number }[] = [];
+  private readonly ends: Sprite[] = [];
+  private readonly dur: number;
+  private readonly done0: number;
+  private readonly half: number;
+  private readonly dir: 1 | -1;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(50, o['durationMs'] ?? 2000);
+    const total = Math.max(this.dur, o['totalMs'] ?? this.dur);
+    this.done0 = 1 - this.dur / total;
+    this.half = Math.max(10, Math.min(200, o['halfLu'] ?? 60));
+    this.dir = dirOf(o);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    const n = Math.max(3, Math.round((this.half * 2) / DASH_LU) + 1);
+    const under: Sprite[] = [];
+    const over: Sprite[] = [];
+    for (let i = 0; i < n; i++) {
+      const x = -this.half + (i * this.half * 2) / (n - 1);
+      const u = ctx.sprite('fx.sig.p.dash');
+      u.tint = 0x1c1a20;
+      const s = ctx.sprite('fx.sig.p.dash');
+      s.tint = CREAM;
+      under.push(u);
+      over.push(s);
+      this.dashes.push({ s, under: u, x });
+    }
+    // ticks across the strip's two ends (they stand in depth: the strip's width on the ground)
+    for (let i = 0; i < 2; i++) {
+      const e = ctx.sprite('fx.sig.p.dash');
+      e.tint = CREAM;
+      e.rotation = Math.PI / 2;
+      this.ends.push(e);
+    }
+    // every dark dash first, then the pale ones (one batch each)
+    ctx.layer.addChild(...under, ...over, ...this.ends);
+    if (flag(o, 'out')) this.outT = 0;
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 160);
+    } else if (this.t > this.dur + 300) this.outT = 0;
+    const u = Math.min(1, this.done0 + (1 - this.done0) * Math.min(1, this.t / this.dur));
+    // drawn in along the run over 260 ms (Reduce motion: all at once, fading in)
+    const draw = this.reduce ? 1 : easeOut(Math.min(1, this.t / 260));
+    const a0 = this.reduce ? Math.min(1, this.t / 150) : 1;
+    const march = this.lite || this.reduce ? 0 : ((this.t / 1000) * (1.2 + 3 * u)) % 1;
+    const n = this.dashes.length;
+    const sp = (this.half * 2) / Math.max(1, n - 1);
+    const span = this.half * 2 + sp;
+    for (let i = 0; i < n; i++) {
+      const d = this.dashes[i] as { s: Sprite; under: Sprite; x: number };
+      // the share of the strip from the run's start (the run goes along `dir`)
+      const q = (this.dir === 1 ? i : n - 1 - i) / Math.max(1, n - 1);
+      const shown = q <= draw;
+      // the dashes march along the run and wrap round (the one between the ends hides)
+      const x = ((((d.x + march * sp * this.dir + this.half) % span) + span) % span) - this.half;
+      const edge = x > this.half + 0.01 ? 0 : 1;
+      const a = (0.5 + 0.45 * u) * a0 * fade * edge;
+      d.s.visible = shown;
+      d.under.visible = shown;
+      d.s.position.set(x, 0);
+      d.under.position.set(x, 0.6);
+      d.s.scale.set(0.9, 0.9);
+      d.under.scale.set(1.15, 1.6);
+      d.s.alpha = a;
+      d.under.alpha = a * 0.55;
+    }
+    for (let i = 0; i < 2; i++) {
+      const e = this.ends[i] as Sprite;
+      e.position.set((i === 0 ? -1 : 1) * (this.half + 3), 0);
+      e.scale.set(1.3, 1.1);
+      e.alpha = (0.6 + 0.35 * u) * a0 * fade * (draw >= 1 || i === (this.dir === 1 ? 0 : 1) ? 1 : 0);
+    }
+    if (fade <= 0) {
+      for (const d of this.dashes) {
+        d.s.visible = false;
+        d.under.visible = false;
+      }
+      for (const e of this.ends) e.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    for (const d of this.dashes) {
+      d.s.destroy();
+      d.under.destroy();
+    }
+    for (const e of this.ends) e.destroy();
+  }
+}
+
+/**
+ * `fx.dive_bomb` `{ halfLu }` at the locked point: the bomb whistles down out of the sky into the shadow, a big flash
+ * and fireball, a ring opening to the hit zone, a smoke column, clods and a scorch.
+ */
+export function diveBombRecipe(k: FxKit, half: number, lite: boolean, reduce: boolean): FxRecipe {
+  const ring = half / 50;
+  const v = reduce ? 0.55 : 1;
+  const sprites: SpriteSpec[] = [
+    k.scorch(ring * 0.9, 1100),
+    { sprite: 'fx.p.streak', life: 90, keys: [{ t: 0, y: -70, sx: 0.5, sy: 0.6, a: 0.9 }, { t: 1, y: 0, sx: 0.5, sy: 0.25, a: 0.4 }], tint: 0xf4ecdc },
+    { sprite: 'fx.p.groundRing', life: 480, delay: 60, keys: [{ t: 0, sx: ring * 0.3, sy: ring * 0.3 * 0.3, a: 1 }, { t: 0.3, sx: ring, sy: ring * 0.3, a: 0.9 }, { t: 0.7, sx: ring * 1.02, sy: ring * 1.02 * 0.3, a: 0.5 }, { t: 1, sx: ring * 1.06, sy: ring * 1.06 * 0.3, a: 0 }], tint: CREAM },
+    { sprite: 'fx.p.smokeLobe', life: 760, delay: 60, keys: [{ t: 0, y: -14, sx: 0.7 * ring, sy: 0.7 * ring, a: 0.9 }, { t: 0.35, y: -30, sx: 1.3 * ring, sy: 1.4 * ring, a: 0.8 }, { t: 1, y: reduce ? -40 : -60, sx: 1.7 * ring, sy: 1.8 * ring, a: 0 }], tint: 0x8e8780 },
+    { sprite: 'fx.p.fireLobe', life: 300, delay: 60, keys: [{ t: 0, y: -10, sx: 0.5 * ring, sy: 0.5 * ring, a: 1 }, { t: 0.35, y: -18, sx: 1.25 * ring, sy: 1.25 * ring, a: 1 }, { t: 1, y: -28, sx: 1.45 * ring, sy: 1.3 * ring, a: 0 }] },
+    { ...k.flash(1.9 * ring, 0xfff4dc, 140), delay: 60, keys: [{ t: 0, y: -12, sx: 0.7 * ring, sy: 0.7 * ring, a: 1 }, { t: 0.3, y: -12, sx: 2 * ring, sy: 1.8 * ring, a: 1 }, { t: 1, y: -12, sx: 2.2 * ring, sy: 2 * ring, a: 0 }] },
+  ];
+  if (!lite) sprites.push({ ...k.bloom(2.2 * ring, 240, 0xfff0d6, 0.55), delay: 60 });
+  const particles: ParticleSpec[] = [{ sprite: 'fx.p.clod', count: lite ? 3 : 7, life: [420, 700], speed: [130 * v, 260 * v], angle: [-150, -30], box: [half * 0.35, 2], gravity: 900, scale: [0.9, 0.7], alpha: [1, 0.4], spin: reduce ? [0, 0] : [-600, 600], delay: [60, 80] }];
+  if (!lite) {
+    particles.push({ ...k.smoke(6, 1.1 * ring, [700, 1000]), box: [half * 0.6, 4], delay: [80, 140] });
+    particles.push({ ...k.dust(8, 1), angle: [-12, 12], speed: [110 * v, 200 * v], box: [6, 2], drag: 3, life: [360, 560], delay: [60, 70] });
+    particles.push({ ...k.sparks(8, [160 * v, 300 * v], 'fx.p.sparkHot', [-160, -20]), gravity: 420, life: [180, 340], delay: [60, 70] });
+  }
+  return { id: `fx.dive_bomb/${half}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 1200, sprites, particles };
+}
+
+/**
+ * `fx.strafe_stitch` `{ halfLu, dir }` at the locked point: a stitch of hits runs down the strip along the run, each a
+ * pale flash, a spurt of dust and a scorch dot left behind.
+ */
+class StrafeStitchFx implements CustomFx {
+  private t = 0;
+  private next = 0;
+  private readonly motes: Motes;
+  private readonly hits: number[] = [];
+  private readonly dir: 1 | -1;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  /** The run takes this long from one end of the strip to the other. */
+  private readonly runMs = 300;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    const half = Math.max(10, Math.min(200, o['halfLu'] ?? 60));
+    this.dir = dirOf(o);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    const step = this.lite ? 24 : 12;
+    for (let x = -half; x <= half + 0.01; x += step) this.hits.push(x * this.dir);
+    this.motes = new Motes(ctx);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const n = this.hits.length;
+    while (this.next < n && this.t >= (this.next / Math.max(1, n - 1)) * this.runMs) {
+      this.hit(this.hits[this.next] as number);
+      this.next++;
+    }
+    this.motes.update(dtMs);
+    if (this.next >= n && this.motes.empty) this.done = true;
+  }
+
+  private hit(x: number): void {
+    const r = this.ctx.rng;
+    const m = this.motes;
+    m.add('fx.p.scorch', { x, y: 0.5, life: 700, s0: 0.55, s1: 0.55, sy: 0.45, a0: 0.75, a1: 0 });
+    m.add('fx.p.flash', { x, y: -3, life: 110, s0: 0.35, s1: 0.75, a0: 1, a1: 0 }, LASER_HIT, true);
+    if (!this.lite) {
+      for (let i = 0; i < (this.reduce ? 1 : 2); i++) {
+        const a = -Math.PI / 2 + (r.next() - 0.5) * 1.3;
+        const v = (this.reduce ? 40 : 70) + r.next() * 50;
+        m.add('fx.p.dust', { x, y: -1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, drag: 2, life: 300 + r.next() * 160, s0: 0.35, s1: 0.6, a0: 0.7, a1: 0 }, DUST);
+      }
+    }
+  }
+
+  destroy(): void {
+    this.motes.destroy();
+  }
+}
+
+/**
+ * `fx.dive_spoiled` `{ halfLu }` at the locked point: the mark comes apart: the ring breaks outward and fades with a
+ * soft grey puff. Nothing falls: the dive was lost.
+ */
+export function diveSpoiledRecipe(k: FxKit, half: number, lite: boolean, reduce: boolean): FxRecipe {
+  const ring = half / 50;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.groundRing', life: 340, keys: [{ t: 0, sx: ring, sy: ring * 0.3, a: 0.7 }, { t: 1, sx: ring * (reduce ? 1.1 : 1.35), sy: ring * (reduce ? 1.1 : 1.35) * 0.3, a: 0 }], tint: 0xd8d2c8 },
+    { sprite: 'fx.p.shadow', life: 260, keys: [{ t: 0, sx: ring * 0.55, sy: ring * 0.55 * 2.1, a: 0.4 }, { t: 1, sx: ring * 0.7, sy: ring * 0.7 * 2.1, a: 0 }], tint: 0x1c1a20 },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ ...k.dust(5, 0.7), tint: 0xd6d0c6, angle: [-30, 30], speed: reduce ? [30, 50] : [50, 100], box: [half * 0.5, 2], drag: 3, life: [280, 420] });
+  return { id: `fx.dive_spoiled/${half}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The hardlight Cover and the EMP switch; the Sandbag's glance
+
+/**
+ * `fx.hardlight_panel` `{ heightLu, dir, out }` (loop) in front of a hardlight Cover troop while its wall is up (the
+ * art draws only the emitter): the wall boots up from the ground, then hums: a scanline climbs it and its light
+ * breathes. `out: 1` folds it away. The view places it at the troop's front and ends it when the EMP switches it off.
+ */
+class HardlightPanelFx implements CustomFx {
+  private t = 0;
+  private readonly panel: Sprite;
+  private readonly scan: Sprite;
+  private readonly h: number;
+  private readonly dir: 1 | -1;
+  private out: boolean;
+  /** A loop ends by itself after `durationMs` when the caller passes one (the overlay retires it with `out`). */
+  private readonly life: number;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.h = Math.max(30, Math.min(160, o['heightLu'] ?? 70));
+    this.dir = dirOf(o);
+    this.out = flag(o, 'out');
+    this.life = o['durationMs'] ?? 0;
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.panel = ctx.sprite('fx.sig.p.panel');
+    this.scan = ctx.sprite('fx.sig.p.dash');
+    this.scan.tint = HARDLIGHT_RIM;
+    this.scan.blendMode = 'add';
+    ctx.layer.addChild(this.panel, this.scan);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    if (!this.out && this.life > 0 && this.t >= this.life) {
+      this.out = true;
+      this.t = 0;
+    }
+    this.t += dtMs;
+    const k = (this.h * 0.82) / 56;
+    let grow: number;
+    let a: number;
+    if (this.out) {
+      const u = Math.min(1, this.t / 140);
+      grow = 1 - u;
+      a = 1 - u;
+      if (u >= 1) this.done = true;
+    } else {
+      // it builds up from the emitter at the ground (Reduce motion: it fades in where it stands)
+      const u = Math.min(1, this.t / 220);
+      grow = this.reduce ? 1 : easeOut(u);
+      a = this.reduce ? u : Math.min(1, this.t / 80);
+    }
+    const breathe = this.lite || this.reduce ? 0 : 0.06 * Math.sin(this.t / 260);
+    // the wall's foot stays on the ground as it grows: the part's middle sits half a wall up
+    const hh = this.h * 0.82 * grow;
+    this.panel.position.set(0, -hh / 2 - this.h * 0.04);
+    this.panel.scale.set(k * 0.8 * this.dir, k * Math.max(0.02, grow));
+    this.panel.alpha = (0.85 + breathe) * a;
+    // the scanline climbs the wall every 1.4 s (none in Lite or with Reduce motion)
+    const sweep = this.lite || this.reduce ? -1 : (this.t % 1400) / 1400;
+    this.scan.visible = sweep >= 0 && sweep < 0.75 && !this.out;
+    if (this.scan.visible) {
+      const q = sweep / 0.75;
+      this.scan.position.set(1.4 * this.dir, -this.h * 0.04 - hh * q);
+      this.scan.rotation = Math.PI / 2;
+      this.scan.scale.set(0.55, 0.9);
+      this.scan.alpha = 0.55 * Math.sin(q * Math.PI) * a;
+    }
+  }
+
+  destroy(): void {
+    this.panel.destroy();
+    this.scan.destroy();
+  }
+}
+
+/**
+ * `fx.hardlight_off` `{ heightLu, dir }` where a hardlight wall stood: the flicker-out. The wall stutters (three
+ * blinks), collapses to a line at its emitter and spits a few sparks: switched off.
+ */
+export function hardlightOffRecipe(h: number, lite: boolean, reduce: boolean): FxRecipe {
+  const k = (h * 0.82) / 56;
+  const y = -h * 0.45;
+  const blink = reduce
+    ? [{ t: 0, y, sx: k * 0.8, sy: k, a: 0.8 }, { t: 1, y, sx: k * 0.8, sy: k, a: 0 }]
+    : [
+        { t: 0, y, sx: k * 0.8, sy: k, a: 1 },
+        { t: 0.1, y, sx: k * 0.82, sy: k, a: 0.15 },
+        { t: 0.2, y, sx: k * 0.8, sy: k, a: 0.9 },
+        { t: 0.3, y, sx: k * 0.8, sy: k * 0.96, a: 0.1 },
+        { t: 0.38, y, sx: k * 0.8, sy: k * 0.9, a: 0.75 },
+        { t: 0.62, y: -h * 0.06, sx: k * 0.8, sy: k * 0.04, a: 0.8 },
+        { t: 1, y: -h * 0.06, sx: k * 0.5, sy: k * 0.02, a: 0 },
+      ];
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.panel', life: 420, keys: blink },
+    { sprite: 'fx.p.beam', life: 260, delay: 160, keys: [{ t: 0, x: 0, y: -h * 0.06, sx: 0.4, sy: 0.5, r: 90, a: 0 }, { t: 0.2, y: -h * 0.06, sx: 0.4, sy: 0.6, r: 90, a: 0.9 }, { t: 1, y: -h * 0.06, sx: 0.1, sy: 0.3, r: 90, a: 0 }], tint: HARDLIGHT_RIM },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ sprite: 'fx.p.spark', count: reduce ? 2 : 5, life: [140, 280], speed: reduce ? [30, 60] : [60, 140], angle: [-160, -20], gravity: 420, box: [2, h * 0.3], scale: [0.6, 0.25], alpha: [1, 0], tint: HARDLIGHT_EDGE, blendAdd: true, delay: [120, 220] });
+  return { id: `fx.hardlight_off/${Math.round(h / 10) * 10}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+}
+
+/**
+ * `fx.hardlight_on` `{ heightLu, dir }` as a switched-off wall comes back: the boot-up flash at the emitter and a ring
+ * of light up the wall (the panel loop builds the wall itself).
+ */
+export function hardlightOnRecipe(k: FxKit, h: number, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.flash', life: 160, keys: [{ t: 0, y: -h * 0.06, sx: 0.3, sy: 0.3, a: 1 }, { t: 0.35, y: -h * 0.06, sx: 0.9, sy: 0.6, a: 1 }, { t: 1, y: -h * 0.06, sx: 1, sy: 0.7, a: 0 }], tint: HARDLIGHT_RIM },
+    { sprite: 'fx.p.ring', life: 260, keys: [{ t: 0, y: -h * 0.06, sx: 0.4, sy: 0.15, a: 0.9 }, { t: 1, y: -h * (reduce ? 0.1 : 0.8), sx: 1.0, sy: 0.32, a: 0 }], tint: HARDLIGHT },
+  ];
+  if (!lite) sprites.push(k.bloom(1.2, 200, HARDLIGHT, 0.4));
+  const particles: ParticleSpec[] = [];
+  if (!lite && !reduce) particles.push({ sprite: 'fx.p.spark', count: 4, life: [120, 220], speed: [70, 130], angle: [-120, -60], gravity: -60, box: [3, 2], scale: [0.5, 0.2], alpha: [1, 0], tint: HARDLIGHT_EDGE, blendAdd: true });
+  return { id: `fx.hardlight_on/${Math.round(h / 10) * 10}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 300, sprites, particles };
+}
+
+/**
+ * `fx.hardlight_glance` `{ dir }` on a hardlight wall that stopped a shot: a mint ripple across the face, a white
+ * tick and a few green sparks fanned back at the shooter (a bolt or a bullet spends itself on the light: nothing flips).
+ */
+export function hardlightGlanceRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.panel', life: 240, keys: [{ t: 0, x: 2, sx: 0.26, sy: 0.26, a: 0.95 }, { t: 0.4, x: 2.5, sx: 0.36, sy: 0.36, a: 0.75 }, { t: 1, x: 3, sx: 0.46, sy: 0.46, a: 0 }] },
+    { sprite: 'fx.p.flash', life: 90, keys: [{ t: 0, sx: 0.4, sy: 0.4, a: 1 }, { t: 0.35, sx: 0.95, sy: 0.95, a: 1 }, { t: 1, sx: 1.05, sy: 1.05, a: 0 }], tint: HARDLIGHT_RIM },
+    k.ring(0.95, 180, HARDLIGHT, 0.9),
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ ...k.sparks(4, [130 * v, 230 * v], 'fx.p.spark', [-80, 10]), tint: HARDLIGHT_EDGE, blendAdd: true, gravity: 120, life: [120, 220] });
+  return { id: `fx.hardlight_glance${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 260, sprites, particles };
+}
+
+/**
+ * `fx.sand_glance` `{ dir }` on a Sandbag that stopped a shot: the round buries itself in the bag with a dull puff of
+ * sand toward the shooter and a little grit dribbling down (no spark, no flip: sand eats it).
+ */
+export function sandGlanceRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.dust', life: 320, keys: [{ t: 0, x: 1, sx: 0.35, sy: 0.35, a: 0.95 }, { t: 0.35, x: 4, sx: 0.8, sy: 0.7, a: 0.8 }, { t: 1, x: 7, y: reduce ? 0 : -3, sx: 1.05, sy: 0.9, a: 0 }], tint: SAND },
+    { sprite: 'fx.p.disc', life: 380, keys: [{ t: 0, sx: 0.14, sy: 0.14, a: 0.9 }, { t: 0.7, sx: 0.14, sy: 0.14, a: 0.8 }, { t: 1, sx: 0.14, sy: 0.14, a: 0 }], tint: 0x4e4436 },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ ...k.dust(3, 0.45), tint: SAND, angle: [-60, 10], speed: [50 * v, 100 * v], drag: 3, life: [240, 380] });
+    particles.push({ ...k.chunks(3, 'fx.p.chunk'), tint: SAND_DARK, speed: [20 * v, 50 * v], angle: [40, 110], gravity: 500, scale: [0.35, 0.3], life: [260, 380], spin: [0, 0] });
+  }
+  return { id: `fx.sand_glance${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 400, sprites, particles };
+}
+
+/**
+ * `fx.emp_switch` `{ dx, dy }` from the EMP troop (at the origin) to a hardlight wall it switches off (at dx, dy, lu): a
+ * jagged violet arc that strikes the wall, flickers twice and goes, with a small ring where it lands.
+ */
+class EmpSwitchFx implements CustomFx {
+  private t = 0;
+  private readonly links: Sprite[] = [];
+  private readonly end: Sprite;
+  private readonly dx: number;
+  private readonly dy: number;
+  private readonly n: number;
+  private readonly reduce: boolean;
+  private seed = 0;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dx = o['dx'] ?? 60;
+    this.dy = o['dy'] ?? 0;
+    this.reduce = flag(o, 'reduce');
+    const len = Math.hypot(this.dx, this.dy);
+    this.n = Math.max(3, Math.min(14, Math.round(len / 14)));
+    for (let i = 0; i < this.n; i++) {
+      const s = ctx.sprite('fx.sig.p.zap');
+      s.tint = i % 2 === 0 ? EMP_ARC : EMP_CORE;
+      this.links.push(s);
+    }
+    this.end = ctx.sprite('fx.p.ring');
+    this.end.tint = EMP_CORE;
+    ctx.layer.addChild(...this.links, this.end);
+    this.lay();
+    this.update(0);
+  }
+
+  /** A new zig-zag through the same two ends (Reduce motion keeps one). */
+  private lay(): void {
+    const r = this.ctx.rng;
+    const len = Math.hypot(this.dx, this.dy) || 1;
+    const nx = -this.dy / len;
+    const ny = this.dx / len;
+    const pts: [number, number][] = [[0, 0]];
+    for (let i = 1; i < this.n; i++) {
+      const q = i / this.n;
+      const off = (r.next() - 0.5) * Math.min(18, len * 0.22) * Math.sin(q * Math.PI);
+      pts.push([this.dx * q + nx * off, this.dy * q + ny * off - Math.sin(q * Math.PI) * len * 0.12]);
+    }
+    pts.push([this.dx, this.dy]);
+    for (let i = 0; i < this.n; i++) {
+      const [x0, y0] = pts[i] as [number, number];
+      const [x1, y1] = pts[i + 1] as [number, number];
+      const s = this.links[i] as Sprite;
+      s.position.set(x0, y0);
+      s.rotation = Math.atan2(y1 - y0, x1 - x0);
+      s.scale.set(Math.hypot(x1 - x0, y1 - y0) / 10, 1.1);
+    }
+    this.seed++;
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    // strike (0-60 ms), two flickers with a fresh path, gone by 300 ms
+    const t = this.t;
+    if (!this.reduce && ((t >= 110 && this.seed === 1) || (t >= 190 && this.seed === 2))) this.lay();
+    const on = t < 70 || (t >= 110 && t < 160) || (t >= 190 && t < 240);
+    const a = this.reduce ? Math.max(0, 1 - t / 300) : on ? 1 - t / 400 : 0;
+    const head = Math.min(1, t / 60);
+    for (let i = 0; i < this.n; i++) {
+      const s = this.links[i] as Sprite;
+      s.visible = i / this.n <= head;
+      s.alpha = a;
+    }
+    const e = Math.min(1, Math.max(0, (t - 50) / 220));
+    this.end.position.set(this.dx, this.dy);
+    this.end.scale.set(0.3 + 0.9 * e, (0.3 + 0.9 * e) * 0.9);
+    this.end.alpha = t < 50 ? 0 : (1 - e) * 0.9;
+    if (t >= 300) {
+      for (const s of this.links) s.visible = false;
+      this.end.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    for (const s of this.links) s.destroy();
+    this.end.destroy();
+  }
+}
+
+/**
+ * `fx.hardlight_dead` `{ heightLu }` (loop) at a switched-off wall's emitter: now and then a weak spark and a stutter of
+ * light where the wall should be (it is off, not gone). Lite: one dim static glow; Reduce motion: no stutter.
+ */
+class HardlightDeadFx implements CustomFx {
+  private t = 0;
+  private acc = 0;
+  private outT = -1;
+  /** Ends by itself after `durationMs` when the caller passes one. */
+  private readonly life: number;
+  private readonly glow: Sprite;
+  private readonly ghost: Sprite;
+  private readonly motes: Motes;
+  private readonly h: number;
+  private readonly dir: 1 | -1;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.h = Math.max(30, Math.min(160, o['heightLu'] ?? 70));
+    this.dir = dirOf(o);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.ghost = ctx.sprite('fx.sig.p.panel');
+    this.glow = ctx.sprite('fx.p.glow');
+    this.glow.tint = HARDLIGHT;
+    ctx.layer.addChild(this.ghost, this.glow);
+    this.motes = new Motes(ctx);
+    if (flag(o, 'out')) this.outT = 0;
+    this.life = o['durationMs'] ?? 0;
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    if (this.outT < 0 && this.life > 0 && this.t >= this.life) this.outT = 0;
+    this.t += dtMs;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 120);
+    }
+    const k = (this.h * 0.82) / 56;
+    // the ghost of the wall stutters in for a frame or two every 900 ms (not with Reduce motion or in Lite)
+    const ph = this.t % 900;
+    const stutter = !this.lite && !this.reduce && this.t > 500 && ph < 90 ? (ph < 40 ? 0.35 : ph > 60 ? 0.2 : 0) : 0;
+    this.ghost.position.set(0, -this.h * 0.45);
+    this.ghost.scale.set(k * 0.8 * this.dir, k);
+    this.ghost.alpha = stutter * fade;
+    this.glow.position.set(0, -this.h * 0.05);
+    this.glow.scale.set(0.45, 0.3);
+    this.glow.alpha = (0.28 + (this.lite || this.reduce ? 0 : 0.1 * Math.sin(this.t / 90))) * fade;
+    if (!this.lite && !this.reduce && this.outT < 0) {
+      this.acc += dtMs;
+      const r = this.ctx.rng;
+      while (this.acc >= 450) {
+        this.acc -= 450;
+        const a = -Math.PI / 2 + (r.next() - 0.5) * 1.6;
+        const v = 40 + r.next() * 40;
+        this.motes.add('fx.p.spark', { y: -this.h * 0.05, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 300, life: 140 + r.next() * 80, s0: 0.45, s1: 0.2, a0: 1, a1: 0, rot: a }, HARDLIGHT_EDGE, true);
+      }
+    }
+    this.motes.update(dtMs);
+    if (fade <= 0 && this.motes.empty) {
+      this.ghost.visible = false;
+      this.glow.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.ghost.destroy();
+    this.glow.destroy();
+    this.motes.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.primed (custom: one shared glint at a primed card's anchor while its cycle is ready; the view keeps it at a
+// constant screen size)
+
+class PrimedFx implements CustomFx {
+  private t = 0;
+  private readonly star: Sprite;
+  private readonly core: Sprite;
+  private out: boolean;
+  /** A loop ends by itself after `durationMs` when the caller passes one (the overlay retires it with `out`). */
+  private readonly life: number;
+  private readonly still: boolean;
+  private readonly reduce: boolean;
+  private readonly phase: number;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.out = flag(o, 'out');
+    this.life = o['durationMs'] ?? 0;
+    this.reduce = flag(o, 'reduce');
+    // Lite: a static sprite; Reduce motion: a static glint (A18.17.18)
+    this.still = flag(o, 'lite') || this.reduce;
+    // each card twinkles on its own beat (the view passes the unit id), so a row of them never blinks in step
+    this.phase = ((o['seed'] ?? 0) * 397) % 1600;
+    this.star = ctx.sprite('fx.p.glint');
+    this.star.tint = PRIMED;
+    this.core = ctx.sprite('fx.p.glow');
+    this.core.tint = PRIMED;
+    this.core.blendMode = 'add';
+    ctx.layer.addChild(this.star, this.core);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    if (!this.out && this.life > 0 && this.t >= this.life) {
+      this.out = true;
+      this.t = 0;
+    }
+    this.t += dtMs;
+    let k: number;
+    let a: number;
+    if (this.out) {
+      const u = Math.min(1, this.t / 160);
+      k = 1 - 0.6 * u;
+      a = 1 - u;
+      if (u >= 1) this.done = true;
+    } else {
+      const u = Math.min(1, this.t / 200);
+      k = this.reduce ? 1 : u < 0.6 ? 1.3 * easeOut(u / 0.6) : 1.3 - 0.3 * easeOut((u - 0.6) / 0.4);
+      a = Math.min(1, this.t / (this.reduce ? 150 : 60));
+    }
+    // a twinkle every 1.6 s: the star flares and turns an eighth, then settles (none when still)
+    let tw = 0;
+    if (!this.still && !this.out && this.t > 200) {
+      const p = ((this.t + this.phase) % 1600) / 1600;
+      tw = p < 0.18 ? Math.sin((p / 0.18) * Math.PI) : 0;
+    }
+    this.star.scale.set(k * (1 + 0.45 * tw));
+    this.star.rotation = this.still ? 0 : tw * (Math.PI / 8);
+    this.star.alpha = a;
+    this.core.scale.set(k * (0.32 + 0.2 * tw));
+    this.core.alpha = a * (0.55 + 0.35 * tw);
+  }
+
+  destroy(): void {
+    this.star.destroy();
+    this.core.destroy();
+  }
+}
+
+/** Every concrete drop-3 variant recipe (the colour-rule test runs over them). */
+export function signatureVariantRecipes3(k: FxKit): FxRecipe[] {
+  const out: FxRecipe[] = [];
+  for (const lite of [false, true]) {
+    for (const reduce of [false, true]) {
+      out.push(fuseHandRecipe(lite, reduce), fuseDudRecipe(k, lite, reduce), hardlightGlanceRecipe(k, lite, reduce), sandGlanceRecipe(k, lite, reduce));
+      for (let size = 0; size < SIG_SIZES.length; size++) out.push(fuseFireRecipe(k, size, lite, reduce));
+      for (const r of [30, 40, 60]) out.push(fuseGroundRecipe(k, r, lite, reduce));
+      for (const half of [50, 60]) out.push(diveBombRecipe(k, half, lite, reduce), diveSpoiledRecipe(k, half, lite, reduce));
+      for (const h of [70, 110]) out.push(hardlightOffRecipe(h, lite, reduce), hardlightOnRecipe(k, h, lite, reduce));
+    }
+  }
+  return out;
+}
+
+/** The drop-3 effect ids (A18.17.18, PLAN-3 6.6) and the view's own loops (the wall, the dead emitter, the hand). */
+export const SIGNATURE_FX_IDS_3 = [
+  'fx.fuse_charge',
+  'fx.fuse_blast',
+  'fx.fuse_dud',
+  'fx.fuse_hand',
+  'fx.dive_shadow',
+  'fx.strafe_line',
+  'fx.dive_bomb',
+  'fx.strafe_stitch',
+  'fx.dive_spoiled',
+  'fx.hardlight_glance',
+  'fx.sand_glance',
+  'fx.hardlight_panel',
+  'fx.hardlight_off',
+  'fx.hardlight_dead',
+  'fx.hardlight_on',
+  'fx.emp_switch',
+  'fx.primed',
+] as const;
+
+function signatureFxRecipes3(k: FxKit, cached: (key: string, make: () => FxRecipe) => FxRecipe): FxRecipe[] {
+  const motion = (o: Opts): [boolean, boolean] => [flag(o, 'lite'), flag(o, 'reduce')];
+  const heightOf = (o: Opts): number => Math.round(Math.max(30, Math.min(160, o['heightLu'] ?? 70)) / 10) * 10;
+  const one = (id: string, durationMs: number, key: (o: Opts, lite: boolean, reduce: boolean) => [string, () => FxRecipe], at?: (o: Opts) => [number, number]): FxRecipe => ({
+    id,
+    durationMs,
+    maxInstances: 1,
+    custom: (ctx) => {
+      const [lite, reduce] = motion(ctx.o);
+      const [ck, make] = key(ctx.o, lite, reduce);
+      const [x, y] = at ? at(ctx.o) : [0, 0];
+      ctx.play(cached(ck, make), x, y);
+      return NOTHING;
+    },
+  });
+  return [
+    { id: 'fx.fuse_charge', durationMs: 2000, maxInstances: 1, loops: true, custom: (ctx) => new FuseChargeFx(ctx) },
+    one('fx.fuse_hand', 220, (_o, lite, reduce) => [`fuseHand|${lite}|${reduce}`, () => fuseHandRecipe(lite, reduce)]),
+    {
+      id: 'fx.fuse_blast',
+      durationMs: 1000,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const r = radiusStep(ctx.o['radius'], 20, 120, 40);
+        const size = code(ctx.o, 'size', SIG_SIZES.length);
+        const lift = Math.max(0, Math.min(140, ctx.o['lift'] ?? (SIZE_H[size] ?? 96) * 0.55));
+        ctx.play(cached(`fuseGround|${r}|${lite}|${reduce}`, () => fuseGroundRecipe(k, r, lite, reduce)), 0, 0);
+        ctx.play(cached(`fuseFire|${size}|${lite}|${reduce}`, () => fuseFireRecipe(k, size, lite, reduce)), 0, -lift);
+        return NOTHING;
+      },
+    },
+    one('fx.fuse_dud', 700, (_o, lite, reduce) => [`fuseDud|${lite}|${reduce}`, () => fuseDudRecipe(k, lite, reduce)]),
+    { id: 'fx.dive_shadow', durationMs: 2000, maxInstances: 1, loops: true, custom: (ctx) => new DiveShadowFx(ctx) },
+    { id: 'fx.strafe_line', durationMs: 2000, maxInstances: 1, loops: true, custom: (ctx) => new StrafeLineFx(ctx) },
+    one('fx.dive_bomb', 1200, (o, lite, reduce) => {
+      const h = radiusStep(o['halfLu'], 20, 150, 50);
+      return [`diveBomb|${h}|${lite}|${reduce}`, () => diveBombRecipe(k, h, lite, reduce)];
+    }),
+    { id: 'fx.strafe_stitch', durationMs: 1000, maxInstances: 1, custom: (ctx) => new StrafeStitchFx(ctx) },
+    one('fx.dive_spoiled', 420, (o, lite, reduce) => {
+      const h = radiusStep(o['halfLu'], 20, 150, 50);
+      return [`diveSpoiled|${h}|${lite}|${reduce}`, () => diveSpoiledRecipe(k, h, lite, reduce)];
+    }),
+    {
+      id: 'fx.hardlight_glance',
+      durationMs: 260,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        // the ripple faces the shooter: the recipe faces +x, so it plays against the shot (as `fx.cover_glance`)
+        ctx.play(cached(`hlGlance|${lite}|${reduce}`, () => hardlightGlanceRecipe(k, lite, reduce)), 0, 0, { dir: -dirOf(ctx.o) });
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.sand_glance',
+      durationMs: 400,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`sandGlance|${lite}|${reduce}`, () => sandGlanceRecipe(k, lite, reduce)), 0, 0, { dir: -dirOf(ctx.o) });
+        return NOTHING;
+      },
+    },
+    { id: 'fx.hardlight_panel', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new HardlightPanelFx(ctx) },
+    one('fx.hardlight_off', 480, (o, lite, reduce) => {
+      const h = heightOf(o);
+      return [`hlOff|${h}|${lite}|${reduce}`, () => hardlightOffRecipe(h, lite, reduce)];
+    }),
+    { id: 'fx.hardlight_dead', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new HardlightDeadFx(ctx) },
+    one('fx.hardlight_on', 300, (o, lite, reduce) => {
+      const h = heightOf(o);
+      return [`hlOn|${h}|${lite}|${reduce}`, () => hardlightOnRecipe(k, h, lite, reduce)];
+    }),
+    { id: 'fx.emp_switch', durationMs: 300, maxInstances: 1, custom: (ctx) => new EmpSwitchFx(ctx) },
+    { id: 'fx.primed', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new PrimedFx(ctx) },
+  ];
+}
+
 // ---------------------------------------------------------------------------------------------
 // The recipes
 
@@ -2178,6 +3310,7 @@ export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
     }
   }
   out.push(...signatureVariantRecipes2(k));
+  out.push(...signatureVariantRecipes3(k));
   return out;
 }
 
@@ -2366,5 +3499,6 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
       },
     },
     ...signatureFxRecipes2(k, cached),
+    ...signatureFxRecipes3(k, cached),
   ];
 }
