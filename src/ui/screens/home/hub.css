@@ -563,18 +563,29 @@
   flex: 1;
   min-width: 0;
 }
+/* Item 59: a number is never cut. Where "Next at 1,100" does not fit beside the count (a notched phone's safe width)
+   it wraps onto a second line, far below the clip, and drops out whole; the Trophy Road and the bar's label for screen
+   readers still say it. */
 .hub-road__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--ui-s2);
+  column-gap: var(--ui-s2);
+  row-gap: 100px;
+  height: calc(var(--ui-lh-caption) + 3px);
+  overflow: clip;
+  overflow-clip-margin: 4px;
   white-space: nowrap;
+}
+.hub-road__now {
+  flex: none;
 }
 .hub-road__now {
   color: var(--ui-primary-light);
   font: 800 var(--ui-fs-title-s) / 1 var(--ui-font-display);
 }
 .hub-road__label {
-  overflow: hidden;
+  flex: none;
   color: var(--ui-text-2);
   font: 600 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
 }
