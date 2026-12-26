@@ -6008,3 +6008,10 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
   every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
   preview services to hold the VS stage; left out (optional).
+
+- **Correction to the Hoplite Helm bullet above** (D9 review nit, POLISH-ART): the Profile and Customize rings still
+  touch the crest's top next to its holder, as on main. Clearing it fully would sit the crest on the bowl and lose its
+  upright stance, so the trade-off stays. The Crest Helm's fan is kept low (outer height 31.4) for the same rings.
+- **Era sheets are encoded CELT-only** (A3 fix, POLISH-ART): `install_rec.py --opus-application lowdelay`. With the
+  default `audio` application libopus coded dark beds in SILK/CELT hybrid mode, which dulled their mids and coded a
+  loop's two margins differently. Re-encode the Ancient sheet the same way if it is ever rebuilt.
