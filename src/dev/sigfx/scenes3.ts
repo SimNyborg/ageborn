@@ -116,22 +116,27 @@ export const SCENES_3: Record<string, Scene> = {
     events: [
       spawn(1, 1, 'barrier_trooper', 700),
       spawn(2, 1, 'ion_ranger', 740),
+      spawn(7, 1, 'barrier_trooper', 805),
       spawn(3, 0, 'pulse_trooper', 540),
       spawn(4, 0, 'emp_saboteur', 640),
       spawn(5, 0, 'pulse_trooper', 515),
       ...shoot(6, { from: 3, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 6, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
       ...shoot(22, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
-      ...emp(44, { id: 4, x: 640, walls: [1], until: 104 }),
+      // the EMP switches off both walls for 3 s and stuns the near one for 1.5 s (A18.17.18)
+      ...emp(44, { id: 4, x: 640, walls: [1, 7], until: 104 }),
       ev(44, { e: 'statusApplied', id: 1, kind: 'stun', ms: 1500, frozen: false }),
-      // with the wall off the shot goes through, full; the trooper still fights with its screen dead
+      // with the wall off the shot goes through, full
       ...shoot(56, { from: 3, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 6, visual: 'proj.plasma', dmg: 4800, type: 'laser' }),
-      ev(78, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 6, attackIndex: 0 }),
-      hit(84, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
+      // out of the stun the trooper fights at its own cadence with its screen dead: a swing every 20 ticks, 8 of wind-up
+      ev(74, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 8, attackIndex: 0 }),
+      hit(82, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
+      ev(94, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 8, attackIndex: 0 }),
+      hit(102, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
       ...shoot(112, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
     ],
-    // it steps up a little while its screen is dead (the dead glass rides the walk)
-    moves: { 1: [[88, 100, -1]] },
-    beats: { up: 10, glance: 19, switch: 46, off: 60, through: 68, boot: 106, again: 125 },
+    // the far wall walks up with its screen dead (the dead glass rides the walk)
+    moves: { 7: [[60, 100, -1.4]] },
+    beats: { up: 10, glance: 19, switch: 46, off: 60, through: 68, windup: 79, strike: 83, walk: 90, bash: 101, boot: 106, again: 125 },
     age: 'future',
   },
   sandbag: {

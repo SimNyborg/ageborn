@@ -27,6 +27,7 @@ import { fakeMatchConfig } from '@/contracts/fakes/sim';
 import { BattleView, cloneFeelConfig, DEFAULT_VIEW_SETTINGS, defaultFeelConfig, FixedStepClock } from '@/render';
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { screenFrameOf } from '@/render/signatureFeel';
 import { REAL_SCENES, RealRun, sigLogEntry } from './real';
 import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
 import { SCENES_2, ScriptSim2 } from './scenes2';
@@ -55,6 +56,11 @@ interface SigFxApi {
   screenOf(id: number): { x: number; y: number } | null;
   /** Each unit's base clip changes so far (its guard, walk or pose: a stance's lock replays show here). */
   anims(): { tick: number; id: number; card: string; from: string; to: string }[];
+  /**
+   * A switched-off held screen (REVIEW-D3V 4): the atlas view's frame on screen (its drawn extent), the measured frame
+   * that extent matches (null when none does) and the frame the dead glass shows; null when the unit has no dead screen.
+   */
+  held(id: number): { ext: { front: number; back: number; top: number } | null; match: string | null; shown: string | null; glass: { x: number; y: number; visible: boolean; alpha: number | null } | null } | null;
   /** G9: runs `frames` 60 fps frames and reports the view's CPU time a frame and the draw calls. */
   measure(frames: number): { frames: number; viewMsAvg: number; viewMsP95: number; viewMsMax: number; drawsAvg: number; drawsMax: number; particlesMax: number; particleCap: number; dropped: number; units: number };
 }
@@ -258,6 +264,17 @@ function SigFxPage() {
           const v = view as unknown as { units?: Map<number, { view: { root: { x: number; y: number } } }> } | null;
           const e = v?.units?.get(id);
           return e && view ? view.camera.worldToScreen(e.view.root.x, e.view.root.y) : null;
+        },
+        held: (id) => {
+          // dev only: the overlay's dead screen and the unit's own view
+          const v = view as unknown as { units?: Map<number, { card: string; view: { extentLu?: () => { front: number; back: number; top: number } | null } }>; sigOverlay?: { screens?: Map<number, { frame: { f: string } | null }> } } | null;
+          const e = v?.units?.get(id);
+          const d = v?.sigOverlay?.screens?.get(id);
+          if (!e || !d) return null;
+          const ext = e.view.extentLu?.() ?? null;
+          const g = (d as unknown as { glass?: { root: { x: number; y: number; visible: boolean; children: { children?: { alpha: number }[] }[] } } }).glass;
+          const alpha = g?.root.children[0]?.children?.[0]?.alpha ?? null;
+          return { ext, match: screenFrameOf(e.card, ext)?.f ?? null, shown: d.frame?.f ?? null, glass: g ? { x: g.root.x, y: g.root.y, visible: g.root.visible, alpha } : null };
         },
         measure: (frames) => {
           manualOn();

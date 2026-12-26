@@ -137,7 +137,7 @@ function digest(c: CompiledContent, seed: number, trace?: Drop3Trace): { ticks: 
     view.render(clock.alpha, 50);
     if (trace) {
       const sig = (view as unknown as { mapper: { sig: SignatureState } }).mapper.sig;
-      trace.state = Math.max(trace.state, sig.fuses.size + sig.hands.size + sig.dives.size + sig.coverOff.size + sig.primed.size + sig.offSwings.size);
+      trace.state = Math.max(trace.state, sig.fuses.size + sig.hands.size + sig.dives.size + sig.coverOff.size + sig.primed.size);
     }
     if (frame % 10 === 0) {
       for (const v of art.unitViews) {

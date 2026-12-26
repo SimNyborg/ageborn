@@ -100,6 +100,11 @@ motion. Two things changed what the review asked for: Modern's lane is now dark 
    without a held wall) everything plays on the view's own wall as before. At 844 x 390 the off trooper now holds a dark
    screen against the mint one when it is on (`r3-emp-switch-off-844.jpg`, frame by frame in `-3x.jpg`). If ART-3 draws
    an off frame, the dead glass can step back to the static and the sparks.
+   (Correction, REVIEW-D3V round 3 N3: "the whole window" was wrong for a trooper that fights. The step-back took the
+   glass, the static and the sparks to nothing for 21 ticks after each swing began, longer than the Barrier Trooper's
+   20-tick swing interval, so a switched-off trooper in melee showed its fully lit screen with no off cue from the end
+   of the stun to the boot-up, and the idle-sheet table left part of the screen lit in the stunned and walking poses.
+   Round 4 below replaces both.)
 5. **The Fuse charge and its fuse.** The satchel is drawn at 1.12 x its body scale inside a pale canvas rim (about 12 px
    on the smallest hull at 844 x 390), so it stands off grey, olive and dark hulls; three still fit on one hull (the
    slots moved apart to match). The cord is five twine beads on an ink edge, one about every 3 lu: each one the fire eats
@@ -160,3 +165,102 @@ Questions for the lead:
    enough?
 2. ART-3: an anchor for the Barrier Trooper's screen (or an "off" frame) would replace `HARDLIGHT_SCREENS` and let the
    dead glass follow the swing.
+
+## Round 4 (REVIEW-D3V round 3 FIX)
+
+Status: item 4 is fixed and the plainly correct nits are done (N1, N2, N3). The off look now holds on every frame from
+the switch-off to the boot-up, whatever the switched-off Barrier Trooper does: stands, flinches stunned, walks, swings
+any of its three attacks. Nothing steps back any more: the mapper's `offSwing` hook and `offSwings` are gone.
+
+**4. The EMP switch's off look, on the screen as drawn on every frame.** The view now knows which frame of the art is on
+screen and lays the dead glass on that frame's face:
+
+- `src/render/hardlightScreens.ts` holds the Barrier Trooper's screen measured on every frame its sheets can show while
+  it is off (47 unique frames of `idle`, `walk`, `attack`, `attack_b`, `attack_c`, `hit` and the lock), generated from the
+  sheets by `docs/signatures/reports/d3-view-tools/hardlight_screens.py` (run it again when ART-3 re-renders the card).
+  Per frame: its drawn extent from the feet, the lit face as polygons (one part, or two or three where the blade or the
+  arm crosses in front of the screen), and the face's rect and lean, read from the screen's own scan lines. Each polygon
+  covers its part by 0.2-1.2 lu and stops at whatever is drawn in front of it, so the blade and the arm stay in front
+  of the dead glass. On the idle's and the lock's two pulse frames the bezel's lit rim is covered too.
+- The frame on screen comes from the atlas view's own `extentLu()` (its trimmed frame now, the hook the card showcase
+  uses), matched to the table within 0.6 lu; the 1x sheet's trims round to 0.41 lu and two different drawings of the
+  screen are at least 0.81 lu apart, which `test/hardlightScreens.test.ts` checks against the sheets at both densities.
+  Keyed by the frame itself rather than by the time since `attackStarted`, the match also follows the hit-stop, the
+  per-unit attack variant cycle, the recovery jitter and the flinch the stun loops, none of which a clock can know.
+- The glass rides the body, not only the root: the atlas view reports the muzzle as drawn through the body (`aimNow`,
+  the frame lock, the lunge, the reaction push and the lean); less the manifest muzzle (the card's sheets have none of
+  their own, which the test checks) that gives the body's place and turn. Round 3's glass missed half the screen after
+  a walk step for this reason.
+- The look stays in the effect: `fx.hardlight_dead` `part: 1` (a new `HardlightGlassFx`) draws the face's polygons as
+  dead charcoal glass, with the static cut to the face along its lean, and the view plays it again on each new frame
+  with the time since the switch-off, so it goes on where it was. `part: 2` is the emitter (glow and sparks on the
+  screen's foot, scaled to the face). The flicker-out and the boot-up ride the screen too (the boot-up used to stay
+  where a swing had carried the screen). Both sit just above the trooper in its depth row, so a troop in front covers
+  them.
+- The failed boot no longer lightens the glass (at the bash's impact frame it read as lit): a line of mint climbs from
+  the emitter a third of the way up the dark glass and dies, every 1.1 s, each wall on its own beat (two walls switched
+  off by one pulse no longer stutter in step).
+- What a fighting switched-off trooper shows now (N3): its screen dark charcoal with static on every frame of its swing,
+  the blade and the arm drawn in front of it, the screen carried forward and turned by the shield bash and back, and the
+  emitter spitting sparks from the screen's foot; out of the stun it fights at its own cadence with the screen dead
+  until the boot-up flashes it back on.
+- The `hardlight` scene plays the real cadence: the EMP at tick 44 switches two walls off until 104 and stuns the near
+  one for 1.5 s; out of the stun it swings at 74 and 94 with `windupTicks: 8` (an `attack_b` and then the shield bash,
+  the cycle the art plays for unit 1), while the far wall walks up with its screen dead.
+- Tests: `test/hardlightScreens.test.ts` (the table against the sheets at both densities, the separation of the
+  drawings, the polygons on their frames, no muzzle in the sheets); in `signatures3.test.ts` the old step-back test is
+  replaced by one that drives that cadence (switch-off at 10, the stun to 40, swings at 40 and 60 with an 8-tick
+  wind-up, boot-up at 70) on a fake that plays the trooper's clips as the atlas view does (the variant cycle, the held
+  wind-up, the flinch looped stunned, the frame lock and lean through `aimNow`): on each of the 180 frames the dead
+  screen exists, is visible at full alpha, shows the frame the view shows with that frame's polygons, sits on the body's
+  feet through its lock and lean, and has its emitter on the face's foot; plus a recipe test (the glass darkens, its
+  static stays on the face, a replay at `t0` is dark at once, Lite has one line).
+- At game scale in the browser: a dev hook (`__sigfx.held(id)`) reports the view's extent, the frame it matches and the
+  frame the glass shows. Over the `hardlight` scene, frame by frame from the switch-off to the boot-up, both walls (179
+  frames each) matched a measured frame on every frame and the glass showed it, at 844 x 390, 1280 x 720 and in Lite
+  (25 frames of the fighting wall, 13 of the walking one). Judged at 844 x 390 frame by frame
+  (`r4-emp-off-844-3x.jpg`, stunned t054-t070, the first swing t078-t086, the walk t090-t099, the bash t099-t103, the
+  boot-up t106; `r4-emp-off-844.jpg` at scale 1), at 1280 x 720 (`r4-emp-off-1280-2x.jpg`), in Lite and Reduce
+  (`r4-emp-lite-reduce-844-2x.jpg`), and the face on each of the 47 frames from the table
+  (`r4-emp-glass-every-frame.jpg`).
+
+Nits:
+- N1: the Dive shadow starts darker: umbra 32% (was 24%) rising to 56%, its dark middle at 10% from the lock, its rim at
+  32%. It reads under the clump on Modern's asphalt from the first frames of the telegraph
+  (`r4-dive-shadow-start-844-2x.jpg`, t010-t024).
+- N2: each strafe scorch keeps a hot ember glowing in it for half a second, so the stitched line reads on the dark
+  asphalt as a row of embers behind the run (`r4-stitch-embers-844-2x.jpg`).
+- N3: round 3's item 4 now names the gap (above), and this section states what a fighting trooper shows.
+- Round 1 N4 and the two questions stay the lead's.
+
+Decisions:
+- The dead glass follows the frame on screen, matched by the atlas view's drawn extent, not the time since a swing:
+  only the frame itself knows the variant, the hit-stop and the stun's flinch.
+- The face is measured, not hand-placed: a generator reads the sheets and a test checks the extents against them, so a
+  re-render that moves the screen fails a test instead of drifting silently.
+- No stencil mask: a masked container per wall cost about 9 draws on average on `stress3` (Lite up to 45, over the 40
+  budget); polygons drawn by the effect batch with the troops.
+
+G9 (`__sigfx.measure(600)` at 844 x 390, headless Chromium, the machine under heavy shared load, so measured A/B against
+round 3's head on a second dev server, alternating, three runs each): `stress3` High 2.04 ms a frame on average against
+2.51 for round 3, 24.6 draws (max 56) against 22.0 (max 56); Lite 2.04 ms against 2.27, 14.1 draws (max 35) against
+12.4 (max 35); 27 particles at most, nothing dropped. No measurable cost; the draw maxima are unchanged and inside the
+budgets (80 High, 40 Lite).
+
+AI-tells pass (Part 8, item 4 and the nits): 1 specific: yes (the trooper's own screen, dead on its own drawing, a
+failed boot climbing from its own emitter; a laser scorch that glows); 2 seen in its set: yes (at both sizes, Lite and
+Reduce, beside the Saboteur and a second wall, on the Future's paving; the shadow and embers on Modern's asphalt); 3 no
+residue: yes (the table is generated and tested, its source named); 4-6 one look, purpose, things work: yes (the off
+look holds on every frame, the blade stays in front, nothing floats or steps back; the two walls no longer flicker in
+step); 7-12 not applicable (no UI, copy or sound changed).
+
+Checks: both tsc configs and eslint (the touched files, `src/dev/sigfx`) are clean; vitest over `src/render`,
+`src/visuals`, `src/dev` (the live hash included): 127 files, 5,539 tests passed; `golden.test.ts` and `tests/integrity`
+(determinism and the import graph included): 21 files, 192 passed, 1 skipped. The switch tests are unchanged (pinned
+and pin-free pairs); the mapper no longer touches anything on `attackStarted` for drop 3.
+
+Screenshots (`d3-view-shots/r4-*.jpg`): `emp-off-844-3x`, `emp-off-844`, `emp-off-1280-2x`, `emp-lite-reduce-844-2x`,
+`emp-glass-every-frame`, `dive-shadow-start-844-2x`, `stitch-embers-844-2x`.
+
+Question for the lead (replaces round 3's question 2): a per-frame screen anchor or an "off" frame from ART-3 would make
+the generated table unnecessary; until then the generator and its test keep the table true to the sheets.

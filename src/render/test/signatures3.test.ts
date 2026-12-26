@@ -19,13 +19,14 @@ import { SIGNATURE_FX_IDS_3, SIGNATURE_PARTS_3, STRIP_Y_LU } from '@/visuals/eff
 import { MANIFEST } from '@/visuals/manifest';
 import { getPart } from '@/visuals/parts/registry';
 import { createArtProvider } from '@/visuals/provider';
-import { Container, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BattleView } from '../battleView';
 import { EventMapper, type UnitInfo } from '../eventMapper';
 import { cloneFeelConfig, defaultFeelConfig, signatureTuning } from '../feelConfig';
 import type { LabelFactory } from '../feel/numbers';
-import { glanceMatOf, HARDLIGHT_SCREENS, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
+import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from '../hardlightScreens';
+import { glanceMatOf, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
 import type { ViewAction } from '../types';
 import { A14_EFFECT_IDS } from './designIds';
 
@@ -256,6 +257,37 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     for (const h of hits) expect(Math.abs(h.y - STRIP_Y_LU)).toBeLessThan(12);
   });
 
+  it('the dead glass is the face as drawn: it goes dark, its static stays on the face, and a new frame goes on where it was', () => {
+    const f = HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.find((r) => r.f === 'attack_c_06') as ScreenFrame;
+    // two parts either side of the blade in front of the screen
+    expect(f.p.length).toBe(2);
+    const o: Record<string, number> = { part: 1, pn: f.p.length, rx: f.r[0], ry: f.r[1], rw: f.r[2], rh: f.r[3], rl: f.r[4], t0: 0, phase: 0 };
+    let k = 0;
+    f.p.forEach((p, i) => {
+      o[`pc${i}`] = p.length / 2;
+      for (const v of p) o[`p${k++}`] = v;
+    });
+    const graphics = (e: EffectView): Graphics[] => e.root.children.flatMap((c) => (c as Container).children).filter((c): c is Graphics => c instanceof Graphics);
+    const e = play('fx.hardlight_dead', o);
+    const [glass, lines] = graphics(e);
+    expect(glass?.alpha).toBe(0);
+    e.update(700);
+    expect(glass?.alpha).toBeCloseTo(0.86, 2);
+    // the static lies on the face (inside its rect: x along the facing, y down on the layer)
+    const b = lines?.getLocalBounds();
+    expect(b?.width).toBeGreaterThan(4);
+    expect(b?.minX).toBeGreaterThan(f.r[0] - f.r[2] / 2 - 1);
+    expect(b?.maxX).toBeLessThan(f.r[0] + f.r[2] / 2 + 1);
+    expect(b?.minY).toBeGreaterThan(-f.r[1] - f.r[3] / 2 - 1);
+    // played again for the next frame 700 ms in, it is dark at once
+    const again = play('fx.hardlight_dead', { ...o, t0: 700 });
+    expect(graphics(again)[0]?.alpha).toBeCloseTo(0.86, 2);
+    // Lite: one line of static
+    const lite = play('fx.hardlight_dead', { ...o, t0: 700, lite: 1 });
+    lite.update(16);
+    expect(graphics(lite)[1]?.getLocalBounds().height).toBeLessThan(3);
+  });
+
   it('the primed glint is the signal star on an ink rim, its solid body at least 6 px on screen', () => {
     const part = getPart('fx.sig.p.primed');
     expect(part?.layers[1]?.zone).toBe('#E04C9A');
@@ -406,18 +438,32 @@ type FakeUnit = ReturnType<FakeArtProvider['createUnit']>;
 /** Fake art that records the effects made and answers `hasPose` (the clips named in `clips`). */
 class SpyArt extends FakeArtProvider {
   readonly views = new Map<string, FakeUnit>();
-  constructor(private readonly clips: readonly string[] = []) {
+  constructor(
+    private readonly clips: readonly string[] = [],
+    private readonly trooper = false,
+  ) {
     super();
   }
   override createUnit(o: Parameters<FakeArtProvider['createUnit']>[0]): FakeUnit {
     const v = super.createUnit(o) as FakeUnit & Record<string, unknown>;
     v['hasPose'] = (name: string) => this.clips.includes(name);
     v['setPoses'] = (p: { stand: string | null }) => (v['stand'] = p.stand);
+    if (this.trooper && o.visualId === 'unit.barrier_trooper') v['trooper'] = new TrooperView(v);
     this.views.set(o.visualId, v);
     return v;
   }
   effects(id: string): Record<string, number>[] {
     return this.calls.filter((c) => c.method === 'createEffect' && c.args[0] === id).map((c) => (c.args[1] ?? {}) as Record<string, number>);
+  }
+  /** Each effect keeps the options of its last play (as the effect views merge them over the creation's). */
+  override createEffect(id: Parameters<FakeArtProvider['createEffect']>[0], o?: Record<string, number>): EffectView {
+    const fx = super.createEffect(id, o) as EffectView & { played?: Record<string, number> };
+    const play = fx.playAt.bind(fx);
+    fx.playAt = (at, p) => {
+      fx.played = { ...(o ?? {}), ...(p ?? {}) };
+      play(at, p);
+    };
+    return fx;
   }
 }
 
@@ -428,12 +474,109 @@ const labels: LabelFactory = () => {
 
 const spawn = (id: number, side: 0 | 1, card: string, x: number): SimEvent => ({ tick: 1, e: 'unitSpawned', id, side, card, x: x * 1000, summoned: false, level: 1 });
 
-function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; panel?: boolean } = {}) {
+const EXTENT = new Map((HARDLIGHT_SCREEN_FRAMES['barrier_trooper'] ?? []).map((f) => [f.f, f.e]));
+/** Its steps as the sheets play them (the impact at step 6, the wind-up held on step 3) and its attack variant cycle. */
+const ATTACK_MS = [30, 45, 50, 110, 35, 20, 120, 60, 50, 70, 90];
+const ATTACK_FRAMES: Record<string, string[]> = {
+  attack: ['attack_00', 'attack_01', 'attack_02', 'attack_03', 'attack_04', 'attack_05', 'attack_06', 'attack_07', 'attack_08', 'attack_09', 'attack_00'],
+  attack_b: ['attack_00', 'attack_b_01', 'attack_b_02', 'attack_b_03', 'attack_b_04', 'attack_b_05', 'attack_b_06', 'attack_b_07', 'attack_b_08', 'attack_09', 'attack_00'],
+  attack_c: ['attack_00', 'attack_c_01', 'attack_c_02', 'attack_c_03', 'attack_c_04', 'attack_c_05', 'attack_c_06', 'attack_c_07', 'attack_c_08', 'attack_09', 'attack_00'],
+};
+const CYCLE = ['attack', 'attack_b', 'attack', 'attack_c'];
+
+/**
+ * The Barrier Trooper's view as the atlas view plays it, on a fake: its idle, its flinch looped while stunned and its
+ * swings (the variant cycle, the wind-up held to the sim's impact), the frame on screen by its measured extent
+ * (`extentLu`), and a body its frame lock carries and its lean turns (`aimNow`, the manifest muzzle through the body).
+ */
+class TrooperView {
+  frame = 'idle_00';
+  action: { frames: string[]; ms: number[]; t: number } | null = null;
+  private loop: { frames: string[]; ms: number[] } = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
+  private loopT = 0;
+  private stunLeft = 0;
+  private plays = 0;
+  private clock = 0;
+  constructor(private readonly v: FakeUnit & Record<string, unknown>) {
+    const root = v.root;
+    v['setPose'] = (p: { x: number; y: number; alpha: number }) => {
+      // the atlas view turns its body, not its root
+      root.position.set(p.x, p.y);
+      root.alpha = p.alpha;
+    };
+    v['play'] = (clip: string, o?: { impactAtMs?: number }) => {
+      if (clip === 'stun') this.stunLeft = 1500;
+      if (clip !== 'attack') return;
+      const anim = CYCLE[(5 + this.plays++) % CYCLE.length] as string;
+      const ms = [...ATTACK_MS];
+      ms[3] = (ms[3] ?? 0) + Math.max(0, (o?.impactAtMs ?? 290) - 290);
+      this.action = { frames: ATTACK_FRAMES[anim] as string[], ms, t: 0 };
+    };
+    v['update'] = (dt: number) => this.update(dt);
+    v['extentLu'] = () => {
+      const e = EXTENT.get(this.frame);
+      return e ? { front: e[0], back: e[1], top: e[2] } : null;
+    };
+    v['muzzleNow'] = () => null;
+    v['aimNow'] = () => {
+      const b = this.body();
+      const m = v.anchors.muzzle;
+      const c = Math.cos(b.r);
+      const s = Math.sin(b.r);
+      return { x: b.x + (-m.x * c - m.y * s), y: b.y + (-m.x * s + m.y * c), deg: (b.r * 180) / Math.PI, drawnDeg: 0, leanDeg: 0, omni: false };
+    };
+  }
+  /** The body's offset in its root (lu, y down) and turn (radians): a frame lock that slides and a little lean. */
+  body(): { x: number; y: number; r: number } {
+    return { x: 6 * Math.sin(this.clock / 170), y: -1.5 * Math.sin(this.clock / 90), r: 0.06 * Math.sin(this.clock / 230) };
+  }
+  /** Where the body's feet and the face of a frame are on the lane for this body (side 1 faces -x). */
+  faceAt(f: ScreenFrame): { x: number; y: number; r: number; ox: number; oy: number; rot: number } {
+    const b = this.body();
+    const root = this.v.root;
+    const ox = root.x + b.x;
+    const oy = root.y + b.y;
+    const c = Math.cos(b.r);
+    const s = Math.sin(b.r);
+    const lx = -f.r[0];
+    const ly = -f.r[1];
+    return { x: ox + lx * c - ly * s, y: oy + lx * s + ly * c, r: b.r - (f.r[4] * Math.PI) / 180, ox, oy, rot: b.r };
+  }
+  private update(dt: number): void {
+    this.clock += dt;
+    this.stunLeft = Math.max(0, this.stunLeft - dt);
+    const hit = { frames: ['hit_00', 'hit_01', 'hit_02', 'hit_03', 'hit_04'], ms: [45, 75, 60, 60, 70] };
+    const idle = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
+    const want = this.stunLeft > 0 ? hit : idle;
+    if (want.frames[0] !== this.loop.frames[0]) {
+      this.loop = want;
+      this.loopT = 0;
+    }
+    this.loopT += dt;
+    if (this.action) {
+      this.action.t += dt;
+      const total = this.action.ms.reduce((a, b) => a + b, 0);
+      if (this.action.t >= total) this.action = null;
+    }
+    const tr = this.action ?? { ...this.loop, t: this.loopT % this.loop.ms.reduce((a, b) => a + b, 0) };
+    let acc = 0;
+    for (let i = 0; i < tr.ms.length; i++) {
+      acc += tr.ms[i] ?? 0;
+      if (tr.t < acc) {
+        this.frame = tr.frames[i] as string;
+        return;
+      }
+    }
+    this.frame = tr.frames[tr.frames.length - 1] as string;
+  }
+}
+
+function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; panel?: boolean; trooper?: boolean } = {}) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: DROP3 };
   const feel = cloneFeelConfig(defaultFeelConfig);
   if (o.panel) feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), drop3: { ...signatureTuning(defaultFeelConfig).drop3, hardlightPanel: true } };
   const sim = new FakeSim({ events: [...events, { tick: 400, e: 'queueChanged', side: 0 } as SimEvent], config });
-  const spy = new SpyArt(o.clips ?? []);
+  const spy = new SpyArt(o.clips ?? [], o.trooper === true);
   const view = new BattleView({ sim, art: spy, audio: new FakeAudio(), labelFactory: labels, feel, settings: { graphics: 'high', ...(o.reduce ? { reduceMotion: true } : {}) } });
   view.resize(1280, 720);
   return { sim, art: spy, view };
@@ -454,6 +597,14 @@ function runTo(s: ReturnType<typeof setup>, tick: number, each?: (tick: number) 
 }
 
 const overlayOf = (view: BattleView): SignatureOverlay => (view as unknown as { sigOverlay: SignatureOverlay }).sigOverlay;
+
+interface DeadScreenView {
+  glass: EffectView & { played?: Record<string, number> };
+  emit: EffectView;
+  frame: ScreenFrame | null;
+  drawn: ScreenFrame | null;
+}
+const screensOf = (view: BattleView): Map<number, DeadScreenView> => (overlayOf(view) as unknown as { screens: Map<number, DeadScreenView> }).screens;
 
 describe('drop 3 in the battle view: the overlay', () => {
   it('a charge rides the hull with its cord for the rest of its fuse and goes at the blast', () => {
@@ -521,44 +672,90 @@ describe('drop 3 in the battle view: the overlay', () => {
     runTo(s, 20);
     expect(s.art.effects('fx.hardlight_off')).toHaveLength(1);
     expect(s.art.effects('fx.emp_switch')).toHaveLength(1);
-    expect(s.art.effects('fx.hardlight_dead')).toHaveLength(1);
-    // the art holds the wall as a screen: the flicker-out and the dead glass sit on its glass (REVIEW-D3V 4)
-    const glass = HARDLIGHT_SCREENS['barrier_trooper'];
-    for (const id of ['fx.hardlight_off', 'fx.hardlight_dead']) {
-      const o = s.art.effects(id)[0] ?? {};
-      expect(o['screenW'], id).toBeGreaterThan(0);
-      expect(o['screenH'], id).toBeGreaterThan(o['screenW'] ?? 0);
-      expect(o['heightLu'], id).toBeUndefined();
+    // the art holds the wall as a screen (REVIEW-D3V 4): the flicker-out sits on its face, the dead screen is its glass
+    // (the face's polygons: static, stutter) and its emitter (glow, sparks)
+    expect(HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.length).toBeGreaterThan(40);
+    const dead = s.art.effects('fx.hardlight_dead');
+    expect(dead.map((o) => o['part']).sort()).toEqual([1, 2]);
+    const glass = dead.find((o) => o['part'] === 1) ?? {};
+    expect(glass['pn']).toBeGreaterThanOrEqual(1);
+    expect(glass['pc0']).toBeGreaterThanOrEqual(3);
+    for (const o of [s.art.effects('fx.hardlight_off')[0] ?? {}, dead.find((d) => d['part'] === 2) ?? {}]) {
+      expect(o['screenW']).toBeGreaterThan(0);
+      expect(o['screenH']).toBeGreaterThan(o['screenW'] ?? 0);
+      expect(o['heightLu']).toBeUndefined();
     }
-    expect(glass).toBeDefined();
     // switched off, it holds nothing up
     expect(v.stand).toBeNull();
     runTo(s, 80);
     expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
-    expect(s.art.effects('fx.hardlight_dead')).toHaveLength(1);
+    expect(s.art.effects('fx.hardlight_dead')).toHaveLength(2);
+    expect(screensOf(s.view).size).toBe(0);
     expect(v.stand).toBe('shield_lock');
     s.view.destroy();
   });
 
-  it('the dead glass steps back while a switched-off trooper swings (its clip carries the screen away) and returns', () => {
+  it('the off look holds on every frame of the switch-off while the trooper is stunned, then fights at its real cadence', () => {
+    // the Barrier Trooper's own cadence after the EMP's 1.5 s stun: a swing every 20 ticks, 8 of them its wind-up
     const s = setup([
       spawn(5, 1, 'barrier_trooper', 700),
       spawn(6, 0, 'emp_saboteur', 640),
-      ev('hardlight', { id: 5, on: false, by: 6, untilTick: 90 }, 10),
-      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 6, attackIndex: 0 }, 30),
-    ]);
-    const dead = (): EffectView | undefined => (overlayOf(s.view) as unknown as { dead: Map<number, EffectView> }).dead.get(5);
-    runTo(s, 28);
-    expect(dead()?.root.alpha).toBe(1);
-    runTo(s, 34);
-    expect(dead()?.root.alpha).toBe(0);
-    runTo(s, 60);
-    expect(dead()?.root.alpha).toBe(1);
-    // a swing while the wall is up changes nothing (live play has no switched-off wall)
-    const m = mapper();
-    run(m, [ev('attackStarted', { id: 5, targetId: 6, windupTicks: 6, attackIndex: 0 })]);
-    expect(m.sig.offSwings.size).toBe(0);
+      ev('hardlight', { id: 5, on: false, by: 6, untilTick: 70 }, 10),
+      ev('statusApplied', { id: 5, kind: 'stun', ms: 1500, frozen: false }, 10),
+      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 40),
+      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 60),
+      ev('hardlight', { id: 5, on: true }, 70),
+    ], { trooper: true });
+    runTo(s, 10);
+    const v = (s.art.views.get('unit.barrier_trooper') as unknown as { trooper: TrooperView }).trooper;
+    const seen = new Set<string>();
+    let frames = 0;
+    let fighting = 0;
+    runTo(s, 70, (tick) => {
+      if (tick <= 10 || tick >= 70) return;
+      const d = screensOf(s.view).get(5);
+      expect(d, `tick ${tick}`).toBeDefined();
+      if (!d) return;
+      frames++;
+      if (v.action) fighting++;
+      seen.add(v.frame);
+      // the dead screen shows the frame the view shows, on every frame: it never steps back
+      const f = d.frame as ScreenFrame;
+      expect(f.f, `tick ${tick}`).toBe(v.frame);
+      expect(d.drawn, `tick ${tick}`).toBe(f);
+      expect(d.glass.root.visible && d.emit.root.visible, `tick ${tick}`).toBe(true);
+      expect(d.glass.root.alpha, `tick ${tick}`).toBe(1);
+      // the glass is that frame's face: its polygons, on the body's feet through its frame lock and lean (aimNow), facing
+      const played = d.glass.played ?? {};
+      expect(played['part'], `tick ${tick}`).toBe(1);
+      expect(played['pn'], `tick ${tick}`).toBe(f.p.length);
+      expect(played['pc0'], `tick ${tick}`).toBe((f.p[0]?.length ?? 0) / 2);
+      expect(played['p1'], `tick ${tick}`).toBe(f.p[0]?.[1]);
+      expect(played['rl'], `tick ${tick}`).toBe(f.r[4]);
+      const want = v.faceAt(f);
+      expect(d.glass.root.x, `tick ${tick}`).toBeCloseTo(want.ox, 6);
+      expect(d.glass.root.y, `tick ${tick}`).toBeCloseTo(want.oy, 6);
+      expect(d.glass.root.rotation, `tick ${tick}`).toBeCloseTo(want.rot, 6);
+      expect(d.glass.root.scale.x).toBe(-1);
+      // its emitter on the face's foot, turned with the face
+      expect(d.emit.root.x, `tick ${tick}`).toBeCloseTo(want.x, 6);
+      expect(d.emit.root.y, `tick ${tick}`).toBeCloseTo(want.y, 6);
+      expect(d.emit.root.rotation, `tick ${tick}`).toBeCloseTo(want.r, 6);
+    });
+    // 60 ticks at 60 fps; stunned in its flinch, then two swings of each kind the cycle starts with
+    expect(frames).toBeGreaterThan(170);
+    expect(fighting).toBeGreaterThan(60);
+    for (const f of ['hit_00', 'hit_01', 'attack_b_06', 'attack_b_07', 'attack_05', 'attack_06']) expect([...seen]).toContain(f);
+    runTo(s, 74);
+    expect(screensOf(s.view).size).toBe(0);
+    expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
     s.view.destroy();
+  });
+
+  it('a swing while the wall is up leaves the drop-3 state alone (live play has no switched-off wall)', () => {
+    const m = mapper();
+    run(m, [ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 })]);
+    expect(m.sig.coverOff.size).toBe(0);
   });
 
   it('with `hardlightPanel` on (for art without a held wall) the view draws the wall while up, and again after the boot-up', () => {

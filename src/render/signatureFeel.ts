@@ -29,6 +29,7 @@
 import type { ArtProvider, DiveShape, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
 import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
+import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from './hardlightScreens';
 import { facingOf, gateX } from './layout';
 
 // ---------------------------------------------------------------------------------------------
@@ -340,8 +341,6 @@ export class SignatureState {
   readonly coverOff = new Map<number, { untilTick: number; by: number; tick: number }>();
   /** Primed cards whose cycle is ready now (the glint). */
   readonly primed = new Set<number>();
-  /** Switched-off hardlight troops swinging their weapon until this tick (their screen moves: the dead glass steps back). */
-  readonly offSwings = new Map<number, number>();
 
   /** A charge sticks on `id` (a repeat of the same charge is ignored). */
   fuseStuck(id: number, f: SigFuse): void {
@@ -368,15 +367,8 @@ export class SignatureState {
   }
 
   hardlight(id: number, on: boolean, by: number, untilTick: number, tick: number): void {
-    if (on) {
-      this.coverOff.delete(id);
-      this.offSwings.delete(id);
-    } else this.coverOff.set(id, { untilTick, by, tick });
-  }
-
-  /** A switched-off hardlight troop starts a swing that lasts until `untilTick` (its clip carries its screen away). */
-  offSwing(id: number, untilTick: number): void {
-    if (this.coverOff.has(id)) this.offSwings.set(id, untilTick);
+    if (on) this.coverOff.delete(id);
+    else this.coverOff.set(id, { untilTick, by, tick });
   }
 
   setPrimed(id: number, on: boolean): void {
@@ -551,7 +543,6 @@ export class SignatureState {
     this.dives.delete(id);
     this.coverOff.delete(id);
     this.primed.delete(id);
-    this.offSwings.delete(id);
     for (let i = this.spots.length - 1; i >= 0; i--) if (this.spots[i]?.from === id) this.spots.splice(i, 1);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
@@ -742,8 +733,10 @@ export class SignatureOverlay {
   private readonly offShown = new Map<number, number>();
   /** The primed glints, by unit. */
   private readonly glints = new Map<number, EffectView>();
-  /** Each switched-off screen's last sim x, its walk blend (0 standing, 1 walking) and its dead glass's shown share. */
-  private readonly glassPose = new Map<number, { x: number; walk: number; shown: number }>();
+  /** Each switched-off held screen: its dead glass on the face as drawn, its emitter and the frame it shows. */
+  private readonly screens = new Map<number, DeadScreen>();
+  /** Each held screen's boot-up while it plays (it rides the screen). */
+  private readonly boots = new Map<number, EffectView>();
 
   constructor(
     private readonly host: SignatureHost,
@@ -950,7 +943,10 @@ export class SignatureOverlay {
       m.clear();
     }
     this.charges.clear();
-    this.glassPose.clear();
+    for (const d of this.screens.values()) dropScreen(d);
+    this.screens.clear();
+    for (const fx of this.boots.values()) fx.destroy();
+    this.boots.clear();
     this.pitch.clear();
     this.diveBeat.clear();
     this.offShown.clear();
@@ -1881,6 +1877,12 @@ export class SignatureOverlay {
    * the emitter). The EMP's switch: a violet arc from the Saboteur strikes it, the wall flickers out, and while it is
    * off its dead emitter sputters; when it comes back on it boots up and builds again. The view places these (it
    * knows where the wall stands); the mapper plays their sounds.
+   *
+   * Where the art holds the wall as a screen (`HARDLIGHT_SCREEN_FRAMES`), the off look sits on the screen as drawn on
+   * every frame from the switch-off to the boot-up, whatever the troop does (REVIEW-D3V 4): the atlas view's frame on
+   * screen (its `extentLu`) picks the measured frame, the dead glass is drawn as that frame's face (a blade or an arm
+   * in front stays in front) and rides the body through its frame lock, lunge and lean, and the emitter's sparks spit
+   * from the screen's foot. It is drawn just above the troop in its depth row, so a troop in front covers it.
    */
   private updateHardlight(gameDt: number): void {
     const on = this.tuning.drop3.hardlightPanel;
@@ -1893,26 +1895,53 @@ export class SignatureOverlay {
       const dir = facingOf(u.side);
       const visible = u.view.root.visible && this.host.near(u.drawX);
       const h = bodyHeightLu(u);
-      // where the troop holds its wall in the art (a screen), its switch-off and dead glass sit on the glass; where the
-      // view draws the wall (or the card has no screen in the table), on the wall's foot in front of it
-      const glass = on ? undefined : heldScreen(u, this.glassBlend(u, off, gameDt));
-      const at = glass ? { x: glass.x, y: glass.y } : { x: u.drawX + dir * (u.sizeLu * 0.5 + 3), y: u.y };
-      const shape: Record<string, number> = glass ? { screenW: glass.w, screenH: glass.h, dir } : { heightLu: h, dir };
+      // where the troop holds its wall in the art (a screen), its switch-off and dead glass sit on the screen as drawn;
+      // where the view draws the wall (or the card has no measured screen), on the wall's foot in front of it
+      const held = on ? undefined : heldScreen(u, this.screens.get(u.id)?.frame);
+      const at = held ? { x: held.x, y: held.y } : { x: u.drawX + dir * (u.sizeLu * 0.5 + 3), y: u.y };
+      const shape: Record<string, number> = held ? { screenW: Math.round(held.w), screenH: Math.round(held.h), dir } : { heightLu: h, dir };
       const shown = this.offShown.get(u.id);
       if (offAt && shown !== offAt.tick) {
         this.offShown.set(u.id, offAt.tick);
         if (visible) {
-          this.leaving.push(this.make('fx.hardlight_off', this.host.layers.vfx, shape, at));
+          const flick = this.make('fx.hardlight_off', this.host.layers.vfx, shape, at);
+          if (held) {
+            // on a held screen the flicker-out rides the screen, like the dead glass after it
+            const d = this.screenOf(u, held);
+            d.flick?.destroy();
+            (u.view.root.parent ?? this.host.layers.vfx).addChild(flick.root);
+            flick.root.rotation = held.r;
+            d.flick = flick;
+          } else this.leaving.push(flick);
           const emp = this.host.unit(offAt.by);
           if (emp && !emp.dying) {
             const from = { x: emp.drawX + emp.view.anchors.hitCenter.x * facingOf(emp.side), y: emp.y + emp.view.anchors.hitCenter.y };
-            const to = glass ? at : { x: at.x, y: at.y - h * 0.45 };
+            const to = held ? at : { x: at.x, y: at.y - h * 0.45 };
             this.leaving.push(this.make('fx.emp_switch', this.host.layers.vfx, { dx: to.x - from.x, dy: to.y - from.y }, from));
           }
         }
       } else if (!off && shown !== undefined) {
         this.offShown.delete(u.id);
-        if (visible) this.leaving.push(this.make('fx.hardlight_on', this.host.layers.vfx, shape, at));
+        if (visible) {
+          const boot = this.make('fx.hardlight_on', this.host.layers.vfx, shape, at);
+          if (held) {
+            // on a held screen the boot-up rides the screen back from its swing
+            boot.root.rotation = held.r;
+            this.boots.get(u.id)?.destroy();
+            this.boots.set(u.id, boot);
+          } else this.leaving.push(boot);
+        }
+      }
+      const boot = this.boots.get(u.id);
+      if (boot && held) {
+        boot.root.position.set(held.x, held.y);
+        boot.root.rotation = held.r;
+        boot.root.visible = visible;
+        boot.update(gameDt);
+        if (boot.done) {
+          boot.destroy();
+          this.boots.delete(u.id);
+        }
       }
       const wall = this.walls.get(u.id);
       if (on && !off) {
@@ -1926,15 +1955,34 @@ export class SignatureOverlay {
         wall.destroy();
         this.walls.delete(u.id);
       }
+      if (off && held) {
+        // the dead screen follows the face through the whole switch-off (the troop still moves, flinches and fights)
+        const d = this.screenOf(u, held);
+        d.t += gameDt;
+        placeScreen(d, held, u, visible);
+        d.glass.update(gameDt);
+        d.emit.update(gameDt);
+        if (d.flick) {
+          d.flick.update(gameDt);
+          if (d.flick.done) {
+            d.flick.destroy();
+            d.flick = null;
+          }
+        }
+      } else {
+        const d = this.screens.get(u.id);
+        if (d) {
+          // back on: the boot-up's flash takes over the glass at once; the emitter's last sparks die down
+          this.screens.delete(u.id);
+          this.retire(d.emit);
+          dropScreen(d, false);
+        }
+      }
       const dd = this.dead.get(u.id);
-      if (off) {
-        // the dead glass follows the screen through the whole switch-off (the troop still moves, flinches and fights)
+      if (off && !held) {
         const fx = dd ?? this.make('fx.hardlight_dead', this.host.layers.vfx, shape, at);
         if (!dd) this.dead.set(u.id, fx);
         fx.root.position.set(at.x, at.y);
-        fx.root.rotation = glass ? glass.r : 0;
-        // while it swings, its clip carries the screen away: the dead glass steps back for the swing and returns
-        fx.root.alpha = glass ? (this.glassPose.get(u.id)?.shown ?? 1) : 1;
         fx.root.visible = visible;
         fx.update(gameDt);
       } else if (dd) {
@@ -1952,26 +2000,33 @@ export class SignatureOverlay {
       this.dead.delete(id);
       fx.destroy();
     }
+    for (const [id, d] of this.screens) {
+      if (seen.has(id)) continue;
+      this.screens.delete(id);
+      dropScreen(d);
+    }
+    for (const [id, fx] of this.boots) {
+      if (seen.has(id)) continue;
+      this.boots.delete(id);
+      fx.destroy();
+    }
     for (const id of this.offShown.keys()) if (!seen.has(id)) this.offShown.delete(id);
-    for (const id of this.glassPose.keys()) if (!seen.has(id) || !this.state.coverOff.has(id)) this.glassPose.delete(id);
   }
 
-  /**
-   * A switched-off screen's pose: how far it is into its walk (the walk clip holds the screen nearer the body), eased
-   * over about 120 ms from the sim x moving, and how much of its dead glass shows (none while it swings).
-   */
-  private glassBlend(u: SigUnit, off: boolean, gameDt: number): number {
-    // back on: the boot-up plays where the dead glass last was (the entry goes at the end of the frame)
-    if (!off) return this.glassPose.get(u.id)?.walk ?? 0;
-    const p = this.glassPose.get(u.id) ?? { x: u.x, walk: 0, shown: 1 };
-    const moving = Math.abs(u.x - p.x) > 0.02 && gameDt > 0;
-    const step = gameDt / 120;
-    p.walk = moving ? Math.min(1, p.walk + step) : gameDt > 0 ? Math.max(0, p.walk - step) : p.walk;
-    p.x = u.x;
-    const swing = (this.state.offSwings.get(u.id) ?? -1) >= this.host.tick();
-    p.shown = swing ? Math.max(0, p.shown - gameDt / 60) : Math.min(1, p.shown + gameDt / 150);
-    this.glassPose.set(u.id, p);
-    return p.walk;
+  /** The switched-off screen of a troop: made on its first frame off, in the troop's depth row (a troop in front covers it). */
+  private screenOf(u: SigUnit, held: HeldScreen): DeadScreen {
+    const had = this.screens.get(u.id);
+    if (had) return had;
+    const row = u.view.root.parent ?? this.host.layers.vfx;
+    // each wall fails to boot on its own beat
+    const phase = (u.id * 389) % 1100;
+    // the glass is the face of this frame (`placeScreen` plays it again on each new frame); the emitter is made at the
+    // glass's nominal size and scaled to each frame's face
+    const glass = this.make('fx.hardlight_dead', row, { part: 1, ...screenOpts(held.frame, 0, phase) }, { x: held.ox, y: held.oy });
+    const emit = this.make('fx.hardlight_dead', row, { screenW: SCREEN_NOMINAL_W, screenH: SCREEN_NOMINAL_H, dir: held.dir, part: 2 }, { x: held.x, y: held.y });
+    const d: DeadScreen = { glass, emit, flick: null, frame: null, drawn: held.frame, t: 0, phase };
+    this.screens.set(u.id, d);
+    return d;
   }
 
   /**
@@ -2031,32 +2086,161 @@ export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: num
   gravity_sage: [0.36, 0.56],
 };
 
+/** The dead screen's emitter is made at this size (lu) and scaled to each frame's face. */
+const SCREEN_NOMINAL_W = 20;
+const SCREEN_NOMINAL_H = 32;
 /**
- * Where a hardlight Cover card holds its wall in the art (a screen), until ART-3 draws an anchor or an "off" frame:
- * the glass's centre from the feet (x along its facing, y up), its width and height and its lean (degrees, toward the
- * facing), all as shares of the body height, measured on its idle sheet at game scale (the troop drops its guard to
- * idle while switched off). The dead glass is drawn there for the whole switch-off (REVIEW-D3V 4).
+ * How far (lu) the frame on screen may draw from a measured frame and still be that frame: the 1x sheet's trims round to
+ * 0.41 lu and the nearest other drawing of the screen is 0.81 lu away (`test/hardlightScreens.test.ts`).
  */
-export const HARDLIGHT_SCREENS: Readonly<Record<string, { x: number; y: number; w: number; h: number; lean: number; walkX: number; walkY: number }>> = {
-  barrier_trooper: { x: 0.3, y: 0.47, w: 0.19, h: 0.44, lean: 0, walkX: 0.21, walkY: 0.42 },
-};
+export const SCREEN_MATCH_LU = 0.6;
+
+/** A switched-off held screen: its glass (the face of the frame on screen), its emitter, its flicker-out. */
+interface DeadScreen {
+  glass: EffectView;
+  emit: EffectView;
+  flick: EffectView | null;
+  /** The measured frame it last showed (kept while the view shows a frame it cannot match, as in a cross-dissolve). */
+  frame: ScreenFrame | null;
+  /** The frame whose face the glass draws now. */
+  drawn: ScreenFrame;
+  /** Game ms since the switch-off (a glass played again for a new frame goes on from here) and its failed boot's beat. */
+  t: number;
+  phase: number;
+}
+
+/** The held screen on the lane now. */
+interface HeldScreen {
+  frame: ScreenFrame;
+  dir: 1 | -1;
+  /** The body's origin on the lane (world lu) and its turn (radians): the frame's own space. */
+  ox: number;
+  oy: number;
+  rot: number;
+  /** The face's centre (world lu), its turn (radians) and its size (lu). */
+  x: number;
+  y: number;
+  r: number;
+  w: number;
+  h: number;
+}
+
+/** The atlas view's hooks the held screen reads (duck-typed: absent on stand-ins and the procedural views). */
+interface ScreenView {
+  extentLu?(): { front: number; back: number; top: number } | null;
+  aimNow?(attackIndex?: number): { x: number; y: number; deg: number; drawnDeg: number } | null;
+  muzzleNow?(attackIndex?: number): { x: number; y: number } | null;
+}
 
 /**
- * The held screen's glass on the lane now (world lu, its centre), its size (lu) and its turn (radians), or none; `walk`
- * blends its standing place toward its walking one.
+ * The measured frame whose drawn extent (front, back, top; lu) matches the view's frame on screen: the nearest within
+ * `SCREEN_MATCH_LU`, else none.
  */
-function heldScreen(u: SigUnit, walk = 0): { x: number; y: number; w: number; h: number; r: number } | undefined {
-  const s = HARDLIGHT_SCREENS[u.def?.id ?? ''];
-  if (!s) return undefined;
+export function screenFrameOf(card: string, ext: { front: number; back: number; top: number } | null | undefined): ScreenFrame | undefined {
+  const frames = HARDLIGHT_SCREEN_FRAMES[card];
+  if (!frames || !ext) return undefined;
+  let best: ScreenFrame | undefined;
+  let bestD = Infinity;
+  for (const f of frames) {
+    const d = Math.max(Math.abs(f.e[0] - ext.front), Math.abs(f.e[1] - ext.back), Math.abs(f.e[2] - ext.top));
+    if (d < bestD) {
+      bestD = d;
+      best = f;
+    }
+  }
+  return bestD <= SCREEN_MATCH_LU ? best : undefined;
+}
+
+/**
+ * Where the atlas view draws the body in its root (lu, y down) and how far it is turned (radians): its frame lock, lunge
+ * compensation, reaction push and lean. The view reports the muzzle as drawn through the body (`aimNow`); less the
+ * muzzle's own place (the manifest's: a hardlight Cover's sheets carry no muzzle of their own, which
+ * `test/hardlightScreens.test.ts` checks) that leaves the body's offset. None on views without the hook.
+ */
+function bodyNow(u: SigUnit, dir: 1 | -1): { x: number; y: number; r: number } {
+  const v = u.view as UnitView & ScreenView;
+  const a = v.aimNow?.(0);
+  if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y)) return { x: 0, y: 0, r: 0 };
+  const m = v.muzzleNow?.(0) ?? u.view.anchors.muzzle;
+  const r = (dir * (a.drawnDeg - a.deg) * Math.PI) / 180;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
+  const mx = m.x * dir;
+  return { x: a.x - (mx * c - m.y * s), y: a.y - (mx * s + m.y * c), r };
+}
+
+/**
+ * The held screen on the lane now, or none for a card without a measured screen: the frame on screen (the last one
+ * matched, or the first, while the view shows none it can match), the body's place and turn, and the face's.
+ */
+function heldScreen(u: SigUnit, last: ScreenFrame | null | undefined): HeldScreen | undefined {
+  const frames = HARDLIGHT_SCREEN_FRAMES[u.def?.id ?? ''];
+  if (!frames || frames.length === 0) return undefined;
+  const frame = screenFrameOf(u.def?.id ?? '', (u.view as UnitView & ScreenView).extentLu?.()) ?? last ?? (frames[0] as ScreenFrame);
   const dir = facingOf(u.side);
-  const h = bodyHeightLu(u);
-  // the unit's own root carries its lunges and contact offsets: the glass rides them
   const root = u.view.root;
-  const ox = root.x - u.drawX;
-  const oy = root.y - u.y;
-  const sx = s.x + (s.walkX - s.x) * walk;
-  const sy = s.y + (s.walkY - s.y) * walk;
-  return { x: u.drawX + ox + sx * h * dir, y: u.y + oy - sy * h, w: Math.round(s.w * h), h: Math.round(s.h * h), r: (s.lean * dir * Math.PI) / 180 + root.rotation };
+  const b = bodyNow(u, dir);
+  const rc = Math.cos(root.rotation);
+  const rs = Math.sin(root.rotation);
+  const bx = b.x * root.scale.x;
+  const by = b.y * root.scale.y;
+  const ox = root.x + bx * rc - by * rs;
+  const oy = root.y + bx * rs + by * rc;
+  const rot = root.rotation + b.r;
+  const [fx, fy, w, h, lean] = frame.r;
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  const lx = dir * fx;
+  const ly = -fy;
+  return { frame, dir, ox, oy, rot, x: ox + lx * c - ly * s, y: oy + lx * s + ly * c, r: rot + (dir * lean * Math.PI) / 180, w, h };
+}
+
+/**
+ * The options of a dead glass on a frame's face (`fx.hardlight_dead` `part: 1`): its polygons as numbered points (the
+ * effect options are numbers), the face's rect and lean, the time since the switch-off and the failed boot's beat.
+ */
+function screenOpts(f: ScreenFrame, t0: number, phase: number): Record<string, number> {
+  const o: Record<string, number> = { pn: f.p.length, rx: f.r[0], ry: f.r[1], rw: f.r[2], rh: f.r[3], rl: f.r[4], t0, phase };
+  let k = 0;
+  f.p.forEach((p, i) => {
+    o[`pc${i}`] = p.length / 2;
+    for (const v of p) o[`p${k++}`] = v;
+  });
+  return o;
+}
+
+/** Puts a dead screen on its face this frame: the glass (played again on a new frame's face) and its emitter. */
+function placeScreen(d: DeadScreen, held: HeldScreen, u: SigUnit, visible: boolean): void {
+  d.frame = held.frame;
+  if (d.drawn !== held.frame) {
+    d.drawn = held.frame;
+    d.glass.playAt({ x: held.ox, y: held.oy }, screenOpts(held.frame, d.t, d.phase));
+  }
+  // the face's polygons are x along the facing and y up from the feet: on the body's feet, turned and facing with it
+  d.glass.root.position.set(held.ox, held.oy);
+  d.glass.root.rotation = held.rot;
+  d.glass.root.scale.set(held.dir, 1);
+  // the emitter's glow and its spit sit on the face's foot, as wide as the face; the flicker-out rides the face
+  // (it was made at the face's own size)
+  for (const fx of [d.emit, d.flick]) {
+    if (!fx) continue;
+    fx.root.position.set(held.x, held.y);
+    fx.root.rotation = held.r;
+  }
+  d.emit.root.scale.set(held.w / SCREEN_NOMINAL_W, held.h / SCREEN_NOMINAL_H);
+  for (const fx of [d.glass, d.emit, d.flick]) {
+    if (!fx) continue;
+    fx.root.visible = visible;
+    // just above the troop in its depth row (`depthZ` steps are whole numbers)
+    fx.root.zIndex = u.view.root.zIndex + (fx === d.glass ? 0.5 : 0.6);
+  }
+}
+
+/** Drops a dead screen at once (its unit is gone, or its boot-up flash covers the glass and `emit` is retiring). */
+function dropScreen(d: DeadScreen, emit = true): void {
+  d.flick?.destroy();
+  d.glass.destroy();
+  if (emit) d.emit.destroy();
 }
 
 function primedAnchor(u: SigUnit): { x: number; y: number } {

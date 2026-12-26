@@ -51,7 +51,7 @@
  * `Math.random`. Colours follow A11: pale warm whites and dusts, the ages' muted materials, the team colour only on
  * team-tinted pieces; nothing glows unless it is the event itself (ai-tells ART-8).
  */
-import type { Sprite } from 'pixi.js';
+import { Graphics, type Sprite } from 'pixi.js';
 import { arcBand, blob, circle, ellipse, join, limb, poly, rect, reversePath, rrect, star, transformPath, matCompose } from '../svg';
 import { part } from '../parts/registry';
 import type { PuppetDef } from '../types';
@@ -2683,11 +2683,11 @@ class DiveShadowFx implements CustomFx {
     const a = appear * fade;
     // the parts are 100 lu wide: a zone of 2 x half is `half / 50`
     const zone = this.half / 50;
-    // the umbra: crisp, from 1.3 to 1 x the zone, ink from 24% to 54% (it must read on the Modern road's dark asphalt
-    // as well as on the Future's pale paving)
+    // the umbra: crisp, from 1.3 to 1 x the zone, ink from 32% to 56% (it must read on the Modern road's dark asphalt
+    // from the lock on, REVIEW-D3V round 3 N1, as well as on the Future's pale paving)
     const w = zone * (1.3 - 0.3 * e);
     this.shade.scale.set(w);
-    this.shade.alpha = (0.24 + 0.3 * e) * a;
+    this.shade.alpha = (0.32 + 0.24 * e) * a;
     // the penumbra: broad and soft while the plane is high, gone into the crisp edge at the drop
     const sw = zone * (1.75 - 0.6 * e);
     this.soft.scale.set(sw);
@@ -2695,12 +2695,12 @@ class DiveShadowFx implements CustomFx {
     // the darkest middle gathers as it falls
     const cw = zone * (0.25 + 0.3 * e);
     this.core.scale.set(cw);
-    this.core.alpha = 0.36 * e * a;
+    this.core.alpha = (0.1 + 0.28 * e) * a;
     // the crisp dark rim on the umbra's edge, beating faster toward the drop
     const steady = this.lite || this.reduce;
     const beat = steady ? 0 : Math.max(0, Math.sin((this.t / 1000) * Math.PI * 2 * (1.2 + 3.6 * u)));
     this.rim.scale.set(w, w * SHADE_DEPTH);
-    this.rim.alpha = (0.2 + 0.45 * e + 0.15 * beat * e) * a;
+    this.rim.alpha = (0.32 + 0.36 * e + 0.15 * beat * e) * a;
     if (fade <= 0) {
       this.soft.visible = false;
       this.shade.visible = false;
@@ -2905,6 +2905,9 @@ class StrafeStitchFx implements CustomFx {
     const m = this.motes;
     const y = STRIP_Y_LU;
     m.add('fx.p.scorch', { x, y: y + 0.5, life: 1100, s0: 0.7, s1: 0.7, sy: 0.45, a0: 0.85, a1: 0, inShare: 0 });
+    // the burn still glows a beat in its scorch (it reads on Modern's dark asphalt, where the dark dot alone does not:
+    // REVIEW-D3V round 3 N2)
+    m.add('fx.p.ember', { x, y: y + 0.5, life: 520, s0: 1.5, s1: 0.8, sy: 0.5, a0: 0.95, a1: 0 }, EMBER_HOT, true);
     if (!this.reduce) m.add('fx.p.streak', { x, y, life: 70, s0: 0.4, s1: 0.4, sy: 0.32, a0: 0.9, a1: 0.3, rot: -this.dir * 0.55 }, LASER_HIT, true);
     m.add('fx.p.flash', { x, y: y - 2, life: 120, s0: 0.5, s1: 1.05, a0: 1, a1: 0 }, LASER_HIT, true);
     if (!this.lite) {
@@ -3253,7 +3256,9 @@ class EmpSwitchFx implements CustomFx {
  * - `{ screenW, screenH }` (the troop holds its wall as a screen in the art; placed on the glass's centre, lu): the glass
  *   goes dead dark over the flicker-out and stays dark: charcoal with a crawl of static across it, now and then a
  *   stutter of mint as it fails to boot, and its foot (the emitter) spitting a weak spark. Lite: the dark glass and one
- *   still line of static; Reduce motion: the dark glass and still static, no stutter or sparks.
+ *   still line of static; Reduce motion: the dark glass and still static, no stutter or sparks. `part: 2` draws only the
+ *   emitter's glow and sparks, for a screen whose glass is `HardlightGlassFx` (`part: 1`: the face as drawn on each
+ *   frame of the art, REVIEW-D3V 4).
  * - `{ heightLu }` (the view draws the wall, `tuning.drop3.hardlightPanel`; placed at the wall's foot): a weak glow and
  *   sparks at the emitter, and the wall's ghost stuttering in now and then (it is off, not gone).
  */
@@ -3272,6 +3277,10 @@ class HardlightDeadFx implements CustomFx {
   private readonly h: number;
   private readonly w: number;
   private readonly screen: boolean;
+  /** Whether it draws a screen's glass (static, stutter) besides its emitter (glow, sparks); a view-drawn wall has both. */
+  private readonly glassPart: boolean;
+  /** Where in its 1.1 s beat the glass's failed boot falls (ms). */
+  private readonly phase: number;
   private readonly dir: 1 | -1;
   private readonly lite: boolean;
   private readonly reduce: boolean;
@@ -3285,21 +3294,27 @@ class HardlightDeadFx implements CustomFx {
     this.dir = dirOf(o);
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
+    this.glassPart = !this.screen || (o['part'] ?? 0) !== 2;
     this.ghost = ctx.sprite(this.screen ? 'fx.sig.p.glass' : 'fx.sig.p.panel');
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = HARDLIGHT;
     if (this.screen) {
-      this.glass = ctx.sprite('fx.sig.p.glass');
-      this.glass.tint = GLASS_DEAD;
       this.ghost.tint = HARDLIGHT;
-      for (let i = 0; i < (this.lite ? 1 : 3); i++) {
-        const l = ctx.sprite('fx.sig.p.dash');
-        l.tint = i === 1 ? HARDLIGHT_EDGE : 0xb8c4c8;
-        this.lines.push(l);
-      }
-      ctx.layer.addChild(this.glass, ...this.lines, this.ghost, this.glow);
+      this.ghost.visible = this.glassPart;
+      if (this.glassPart) {
+        this.glass = ctx.sprite('fx.sig.p.glass');
+        this.glass.tint = GLASS_DEAD;
+        for (let i = 0; i < (this.lite ? 1 : 3); i++) {
+          const l = ctx.sprite('fx.sig.p.dash');
+          l.tint = i === 1 ? HARDLIGHT_EDGE : 0xb8c4c8;
+          this.lines.push(l);
+        }
+        ctx.layer.addChild(this.glass, ...this.lines, this.ghost, this.glow);
+      } else ctx.layer.addChild(this.ghost, this.glow);
     } else ctx.layer.addChild(this.ghost, this.glow);
     this.motes = new Motes(ctx);
+    // two walls switched off by one pulse fail to boot each on its own beat, never in step
+    this.phase = Math.floor(ctx.rng.next() * 1100);
     if (flag(o, 'out')) this.outT = 0;
     this.life = o['durationMs'] ?? 0;
     this.update(0);
@@ -3341,19 +3356,24 @@ class HardlightDeadFx implements CustomFx {
 
   /** The art's screen: the glass goes dark over the flicker-out (300-650 ms) and holds, with static and stutters. */
   private updateScreen(dtMs: number, fade: number): void {
-    const glass = this.glass as Sprite;
     const sx = this.w / 10;
     const sy = this.h / 10;
     const dark = this.reduce ? Math.min(1, this.t / 300) : Math.max(0, Math.min(1, (this.t - 300) / 350));
+    const still = this.lite || this.reduce;
+    // the dead emitter at the glass's foot: a weak glow (Lite, Reduce motion: steady)
+    this.glow.position.set(0, this.h * 0.5);
+    this.glow.scale.set((this.w / 20) * 0.9, 0.28);
+    this.glow.alpha = (0.3 + (still ? 0 : 0.12 * Math.sin(this.t / 90))) * dark * fade;
+    const glass = this.glass;
+    if (!glass) return;
     // a stutter every 1.1 s: the glass flicks back to a weak mint for two frames (it tries to boot and fails)
-    const ph = this.t % 1100;
+    const ph = (this.t + this.phase) % 1100;
     const stutter = !this.lite && !this.reduce && this.t > 900 && ph < 70 ? (ph < 35 ? 1 : 0.5) : 0;
     glass.scale.set(sx, sy);
     glass.alpha = 0.86 * dark * (1 - 0.55 * stutter) * fade;
     this.ghost.scale.set(sx, sy);
     this.ghost.alpha = 0.4 * stutter * fade;
     // the static: thin lines across the glass that jump to a new height every 80 ms (still with Reduce motion or Lite)
-    const still = this.lite || this.reduce;
     this.staticAcc += dtMs;
     const jump = !still && this.staticAcc >= 80;
     if (jump) this.staticAcc = 0;
@@ -3366,10 +3386,6 @@ class HardlightDeadFx implements CustomFx {
       l.scale.set((this.w * 0.82) / 6, i === 1 ? 0.9 : 0.6);
       l.alpha = (0.32 + (still ? 0 : 0.18 * Math.sin(this.t / 40 + i * 2))) * dark * fade;
     }
-    // the dead emitter at the glass's foot: a weak glow (Lite, Reduce motion: steady)
-    this.glow.position.set(0, this.h * 0.5);
-    this.glow.scale.set((this.w / 20) * 0.9, 0.28);
-    this.glow.alpha = (0.3 + (still ? 0 : 0.12 * Math.sin(this.t / 90))) * dark * fade;
   }
 
   /** The view-drawn wall: its ghost stutters in for a frame or two every 900 ms (not with Reduce motion or in Lite). */
@@ -3391,6 +3407,156 @@ class HardlightDeadFx implements CustomFx {
     this.glass?.destroy();
     for (const l of this.lines) l.destroy();
     this.motes.destroy();
+  }
+}
+
+/** A dead glass's failed boot lasts this long (ms). */
+const BOOT_TRY_MS = 140;
+
+/**
+ * `fx.hardlight_dead` `{ part: 1, pn, pc0.., p0.., rx, ry, rw, rh, rl, t0, phase }`: a held screen's dead glass on the
+ * face as the art draws it on one frame (REVIEW-D3V 4). The face is `pn` polygons of `pc<i>` points (`p<k>`: x along the
+ * facing, y up from the feet, lu): the view puts the root on the body's feet, turned and facing with the body, and plays
+ * it again whenever the frame on screen changes, with `t0` the time since the switch-off, so the glass goes on where it
+ * was. Charcoal glass that goes dead over the flicker-out (300-650 ms) and holds; static across it, along the face's
+ * lean (`rl`, degrees) inside its rect (`rx`, `ry`, `rw`, `rh`), cut to the face; a failed boot every 1.1 s on its own
+ * beat (`phase`): a line of mint that climbs from the emitter and dies, while the glass stays dark. It stops at
+ * whatever the art draws in front of the face (a blade, an arm), since the face's polygons do. Lite: one still line of
+ * static; Reduce motion: still static, no failed boot.
+ */
+class HardlightGlassFx implements CustomFx {
+  private t: number;
+  private outT = -1;
+  private staticAcc = 0;
+  private readonly polys: number[][] = [];
+  private readonly glass = new Graphics();
+  private readonly ghost = new Graphics();
+  private readonly lines = new Graphics();
+  private readonly levels: number[] = [];
+  private readonly rect: { x: number; y: number; w: number; h: number; c: number; s: number };
+  private readonly phase: number;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.t = Math.max(0, o['t0'] ?? 0);
+    this.phase = o['phase'] ?? 0;
+    let k = 0;
+    for (let i = 0; i < Math.min(4, o['pn'] ?? 0); i++) {
+      const n = Math.min(64, o[`pc${i}`] ?? 0);
+      const poly: number[] = [];
+      // (y up in the table, down on the layer)
+      for (let j = 0; j < n; j++, k++) poly.push(o[`p${2 * k}`] ?? 0, -(o[`p${2 * k + 1}`] ?? 0));
+      if (poly.length >= 6) this.polys.push(poly);
+    }
+    const lean = ((o['rl'] ?? 0) * Math.PI) / 180;
+    this.rect = { x: o['rx'] ?? 0, y: -(o['ry'] ?? 0), w: o['rw'] ?? 16, h: o['rh'] ?? 28, c: Math.cos(lean), s: Math.sin(lean) };
+    for (const p of this.polys) {
+      this.glass.poly(p).fill(0xffffff);
+      this.ghost.poly(p).fill(0xffffff);
+    }
+    this.glass.tint = GLASS_DEAD;
+    this.ghost.tint = HARDLIGHT;
+    const n = this.lite ? 1 : 3;
+    for (let i = 0; i < n; i++) this.levels.push((i + 1) / (n + 1));
+    ctx.layer.addChild(this.glass, this.lines, this.ghost);
+    if (flag(o, 'out')) this.outT = 0;
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 120);
+    }
+    const still = this.lite || this.reduce;
+    const dark = this.reduce ? Math.min(1, this.t / 300) : Math.max(0, Math.min(1, (this.t - 300) / 350));
+    // the failed boot: a line of mint climbs from the emitter a third of the way up and dies (the dark holds: the screen
+    // never reads as on again before its boot-up)
+    const ph = (this.t + this.phase) % 1100;
+    const boot = !still && this.t > 900 && ph < BOOT_TRY_MS ? ph / BOOT_TRY_MS : -1;
+    this.glass.alpha = 0.86 * dark * fade;
+    this.ghost.alpha = boot >= 0 ? 0.12 * (1 - boot) * fade : 0;
+    // the static: thin lines across the face, along its lean, that jump to a new height every 80 ms
+    this.staticAcc += dtMs;
+    if (!still && (this.staticAcc >= 80 || dtMs === 0)) {
+      this.staticAcc = 0;
+      for (let i = 0; i < this.levels.length; i++) this.levels[i] = this.ctx.rng.next();
+    }
+    const r = this.rect;
+    this.lines.clear();
+    const n = this.levels.length;
+    for (let i = 0; i < n + (boot >= 0 ? 1 : 0); i++) {
+      const tried = i === n;
+      const v = tried ? r.h * (0.46 - 0.34 * boot) : ((this.levels[i] ?? 0.5) - 0.5) * r.h * 0.86;
+      const a = tried ? 0.85 * (1 - boot * boot) * fade : (0.32 + (still ? 0 : 0.18 * Math.sin(this.t / 40 + i * 2))) * dark * fade;
+      if (a <= 0.01) continue;
+      const thick = tried ? 1.6 : i === 1 ? 1.4 : 0.95;
+      const color = tried ? HARDLIGHT_RIM : i === 1 ? HARDLIGHT_EDGE : 0xb8c4c8;
+      for (const [s0, s1] of this.cut(v, r.w * (tried ? 0.5 : 0.41))) {
+        const ax = r.x - v * r.s;
+        const ay = r.y + v * r.c;
+        const nx = (-r.s * thick) / 2;
+        const ny = (r.c * thick) / 2;
+        const x0 = ax + s0 * r.c;
+        const y0 = ay + s0 * r.s;
+        const x1 = ax + s1 * r.c;
+        const y1 = ay + s1 * r.s;
+        this.lines.poly([x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny, x0 + nx, y0 + ny]).fill({ color, alpha: a });
+      }
+    }
+    if (fade <= 0) {
+      this.glass.visible = false;
+      this.ghost.visible = false;
+      this.lines.visible = false;
+      this.done = true;
+    }
+  }
+
+  /**
+   * The spans (along the face's lean, from the rect's centre, within `half`) where a line `v` across the face lies on
+   * the face: its crossings with every polygon's edges, paired inside to outside.
+   */
+  private cut(v: number, half: number): [number, number][] {
+    const r = this.rect;
+    const ax = r.x - v * r.s;
+    const ay = r.y + v * r.c;
+    const out: [number, number][] = [];
+    for (const p of this.polys) {
+      const hits: number[] = [];
+      for (let i = 0; i < p.length; i += 2) {
+        const x0 = (p[i] as number) - ax;
+        const y0 = (p[i + 1] as number) - ay;
+        const x1 = (p[(i + 2) % p.length] as number) - ax;
+        const y1 = (p[(i + 3) % p.length] as number) - ay;
+        // the edge in the line's frame: d along the normal; where it changes sign, the line crosses
+        const d0 = -x0 * r.s + y0 * r.c;
+        const d1 = -x1 * r.s + y1 * r.c;
+        if (d0 > 0 === d1 > 0) continue;
+        const k = d0 / (d0 - d1);
+        hits.push((x0 + (x1 - x0) * k) * r.c + (y0 + (y1 - y0) * k) * r.s);
+      }
+      hits.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < hits.length; i += 2) {
+        const s0 = Math.max(-half, hits[i] as number);
+        const s1 = Math.min(half, hits[i + 1] as number);
+        if (s1 - s0 > 0.6) out.push([s0, s1]);
+      }
+    }
+    return out;
+  }
+
+  destroy(): void {
+    this.glass.destroy();
+    this.ghost.destroy();
+    this.lines.destroy();
   }
 }
 
@@ -3590,7 +3756,7 @@ function signatureFxRecipes3(k: FxKit, cached: (key: string, make: () => FxRecip
       const h = heightOf(o);
       return [`hlOff|${h}|${lite}|${reduce}`, () => hardlightOffRecipe(h, lite, reduce)];
     }),
-    { id: 'fx.hardlight_dead', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new HardlightDeadFx(ctx) },
+    { id: 'fx.hardlight_dead', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => (ctx.o['part'] === 1 ? new HardlightGlassFx(ctx) : new HardlightDeadFx(ctx)) },
     one('fx.hardlight_on', 300, (o, lite, reduce) => {
       if ((o['screenW'] ?? 0) > 0) {
         const [w, h] = [glassStep(o['screenW'], 16), glassStep(o['screenH'], 40)];
