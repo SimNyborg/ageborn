@@ -230,7 +230,8 @@ export function botProfileFor(opponent: OpponentSpec, content: CompiledContent, 
     // Item 58 phase B's floor phase-in, Ladder only (read by the AI only once DEPTH_B_LIVE is on; War Path, Skirmish,
     // the Daily and Conquest keep today's bot): no save is a first launch.
     ...(mode === 'ladder' ? { arena: (save?.arenaIndex ?? 0) + 1, matchesPlayed: save?.matchesPlayed ?? 0 } : {}),
-    ...(commander ? { personalityOf: commander.personalityOf } : {}),
+    // A Commander says so in its profile, with or without a favourite card (release review D5)
+    ...(commander ? { personalityOf: commander.personalityOf, commander: true } : {}),
     ...(commander?.favoriteCard ? { favoriteCard: commander.favoriteCard } : {}),
   });
 }
