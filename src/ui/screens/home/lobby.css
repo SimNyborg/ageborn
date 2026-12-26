@@ -340,12 +340,15 @@
   color: #8fe3b0;
   letter-spacing: 0.02em;
 }
+/* the dot is a drawn green gem, as in the battle's live menu (item 59): the ink line and a top light, no halo */
 .hub-conn i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #3fc27a;
-  box-shadow: 0 0 0 2px rgba(63, 194, 122, 0.3);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1.5px var(--ui-ink);
 }
 .ui-player {
   display: inline-flex;

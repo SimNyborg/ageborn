@@ -1943,9 +1943,10 @@ button.cos-qwheel__slot:active .cos-qb__body {
   min-height: 40px;
   animation: ui-fade 200ms var(--ui-ease-out) both;
 }
+/* rows are parted by an opaque dark seam in the panel's tone (item 59), not a see-through white line */
 .cos-stinfo__row + .cos-stinfo__row {
   padding-top: 6px;
-  border-top: 2px solid rgb(255 255 255 / 0.08);
+  border-top: 2px solid color-mix(in srgb, var(--ui-ink) 55%, #2c3443);
 }
 .cos-stinfo__gem {
   display: grid;

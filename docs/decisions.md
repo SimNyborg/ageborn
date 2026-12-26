@@ -5480,6 +5480,26 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **Overlap allow-list entries name where they show** (`seen` in `overlap.spec.ts`); the test there fails once an entry
   no longer matches, so a fixed overlap leaves the list. The unused Home Battle button (and its string) is gone.
 
+### Review round 3 follow-up (FIX59-M, 2026-12-26)
+
+- **A faint 2 px line is a hairline too.** The rims gate also refuses a light see-through frame of exactly 2 px whose
+  colour shows at about 30 % or less (`2px solid rgba(255, 255, 255, 0.18)`): at that strength a 2 px line draws as the
+  same hairline. A `color-mix()` with `transparent` counts by its weighted alpha.
+- **The emote wheel's Mute is a HUD option** like the quick-chat pills above it (the HUD face, the ink line, the top
+  light, the lip). Muted, its face turns an opaque deep red with an opaque red rim inside the ink line. The wheel's rows
+  are parted by an ink seam.
+- **Dividers inside a dark panel are an opaque dark seam** (the wheel's rows, the cosmetic stage info's rows), not a
+  see-through white line.
+- **The connected dot is a drawn green gem**: the ink line round it and a light on its top (Home's ranked "Online",
+  the dev-only online hub's "Connected", the live menu's header), not a see-through green halo.
+- **The Result's stopping cards take the ink rim**, each kind's colour laid inside it as an opaque band (the tone the
+  old see-through ring showed over the panel); the Feats cards' see-through inner ring is a top light; the Mode select
+  medal's inner ring, hidden under its portrait, is gone.
+- **The Conquest fold notice's Generals tray and reward rows take the ink rim**, the padding giving back the pixel.
+- **Left as they are:** the council's ready halo and done toast (2 px gold at 55 and 60 % with a glow: an event's
+  signal like the claimable quest, above the gate's strength) and the Collection's "?" disc on unknown dex tiles (a
+  marker on art, 35 %).
+
 ## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
 
 - **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home

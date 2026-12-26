@@ -214,7 +214,8 @@
   border: 3px solid var(--ui-ink);
   border-radius: 16px;
   background: linear-gradient(180deg, var(--ui-surface-2), var(--ui-surface-1));
-  box-shadow: 0 4px 0 var(--ui-ink), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+  /* the ink rim's lip and a top light (item 59), as on the other ink cards; no see-through inner ring */
+  box-shadow: 0 4px 0 var(--ui-ink), inset 0 3px 0 rgba(255, 255, 255, 0.08);
   animation: ui-enter 280ms var(--ui-ease-out) both;
 }
 .col-feat.is-found {

@@ -79,14 +79,6 @@ interface Allow {
   seen: string | null;
 }
 const ALLOW: Allow[] = [
-  {
-    variant: /^home/,
-    size: /n$/,
-    check: 'overlap',
-    match: /home-modes|hub-switch.*ui-tabbar__tab--customize|ui-tabbar__tab--customize.*home-modes/,
-    reason: "the RANKED/ONLINE chip under the Customize tab on a notched phone: the item 55 UI package's (docs/feedback/fix55-ui.md)",
-    seen: 'home 844x390n',
-  },
   { variant: /^army$/, check: 'overlap', match: /army-slot__tag.*ui-card__gem/, reason: "a power card's Home/Field tag sits on its rarity gem on purpose (overlap audit: not a finding)", seen: 'army 844x390' },
   { variant: /^army$/, check: 'overlap', match: /ui-card__level.*ui-card__gem/, reason: "the card's Lv line box reaches its gem; the glyphs are clear (overlap audit: not a finding)", seen: 'army 667x375' },
   { check: 'overlap', match: /ui-tabbar__lv.*ui-tabbar__glyph/, reason: "a locked tab's opening level is a badge on its glyph", seen: 'home-campaign 844x390' },

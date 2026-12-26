@@ -6,8 +6,9 @@
  *   any custom property that holds it, used as a solid border, outline or ring; the dashed empty slot keeps its
  *   `--ui-edge` line, which is an affordance, not a frame;
  * - a thin translucent frame: a border, outline or ring under 2 px wide (0.5, 1 or 1.5 px, or `thin`) in a see-through
- *   colour that is not ink-dark (a light or tinted hairline such as `1.5px solid rgba(244, 236, 216, 0.28)`). The
- *   colour may sit in the same value, in a `border-color` or `outline-color` beside the width (in the same rule or in
+ *   colour that is not ink-dark (a light or tinted hairline such as `1.5px solid rgba(244, 236, 216, 0.28)`), or one of
+ *   exactly 2 px whose colour shows at about 30 % or less (`2px solid rgba(255, 255, 255, 0.18)`), which draws as the
+ *   same hairline. The colour may sit in the same value, in a `border-color` or `outline-color` beside the width (in the same rule or in
  *   a state rule over the base rule that sets the width), or in a custom property, which is resolved across every
  *   sheet. A frame is the ink rim, and a coloured rim that marks a state is opaque;
  * - a gradient border (`border-image`), the rainbow foil rim;
@@ -194,6 +195,38 @@ function channels(colour: string): [number, number, number, number] | null {
   return [f(0) * 255, f(8) * 255, f(4) * 255, alpha];
 }
 
+/**
+ * A colour's alpha (0..1): a plain colour's own, or for a `color-mix()` the weighted alphas of its two parts (a missing
+ * percentage is what the other leaves, or half). Null when it cannot be read (an unresolved `var()`).
+ */
+function alphaOf(colour: string): number | null {
+  const ch = channels(colour);
+  if (ch) return ch[3];
+  const mix = /^color-mix\(\s*in\s+[\w-]+\s*,\s*(.*)\)$/i.exec(colour.trim());
+  if (!mix) return null;
+  const parts = topLevel(mix[1]!).map((part) => {
+    const m = /^(.*?)\s+(\d+(?:\.\d+)?)%$/.exec(part.trim());
+    return m ? { c: m[1]!.trim(), pct: parseFloat(m[2]!) / 100 } : { c: part.trim(), pct: null };
+  });
+  if (parts.length !== 2) return null;
+  const [a, b] = parts as [{ c: string; pct: number | null }, { c: string; pct: number | null }];
+  const pa = a.pct ?? (b.pct !== null ? 1 - b.pct : 0.5);
+  const pb = b.pct ?? 1 - pa;
+  const aa = alphaOf(a.c);
+  const ab = alphaOf(b.c);
+  if (aa === null || ab === null || pa + pb <= 0) return null;
+  return (pa * aa + pb * ab) / (pa + pb);
+}
+
+/** The alpha at or under which a 2 px line draws as a hairline: about 30 % (`#ffffff4d` is 30.2 %). */
+const FAINT_ALPHA = 0.31;
+/** A colour that shows at about 30 % or less (but is drawn). */
+function faint(colour: string | null): boolean {
+  if (!colour) return false;
+  const a = alphaOf(colour);
+  return a !== null && a > 0 && a <= FAINT_ALPHA;
+}
+
 /** True when a colour is see-through but still drawn: an alpha between 0 and 1, or `transparent` in a `color-mix()`. */
 function translucent(colour: string): boolean {
   if (/^color-mix\(/i.test(colour)) return /\btransparent\b/i.test(colour);
@@ -228,21 +261,26 @@ function px(token: string): number | null {
   const m = /^(\d*\.?\d+)px$/.exec(token);
   return m ? parseFloat(m[1]!) : null;
 }
-/** Drawn but under 2 px: 0.5, 1 or 1.5 px. */
-const isThin = (n: number | null): boolean => n !== null && n > 0 && n < 2;
+/**
+ * A hairline's width: drawn but under 2 px (0.5, 1 or 1.5 px), or exactly 2 px in a colour that shows at about 30 % or
+ * less (`colour` is the line's colour, when known).
+ */
+const isThin = (n: number | null, colour: string | null = null): boolean => n !== null && n > 0 && (n < 2 || (n === 2 && faint(colour)));
 
-/** A border or outline value (colour taken out) whose width is thin, and not dashed or dotted. */
+/** A border or outline value whose width is a hairline's (judged with its own colour), and not dashed or dotted. */
 function thinLine(value: string): boolean {
   if (DASHED.test(value)) return false;
+  const colour = colourOf(value);
   const rest = value.replace(COLOUR, ' ');
-  return rest.split(/\s+/).some((t) => isThin(px(t)));
+  return rest.split(/\s+/).some((t) => isThin(px(t), colour));
 }
 
-/** A box-shadow part that is a ring: no offset, no blur, and a spread under 2 px (`0 0 0 1.5px`, inset or not). */
+/** A box-shadow part that is a ring: no offset, no blur, and a hairline's spread (`0 0 0 1.5px`, inset or not). */
 function thinRing(part: string): boolean {
+  const colour = colourOf(part);
   const lengths = part.replace(COLOUR, ' ').replace(/\binset\b/, ' ').trim().split(/\s+/).map(px);
   if (lengths.length !== 4 || lengths.some((n) => n === null)) return false;
-  return lengths[0] === 0 && lengths[1] === 0 && lengths[2] === 0 && isThin(lengths[3]!);
+  return lengths[0] === 0 && lengths[1] === 0 && lengths[2] === 0 && isThin(lengths[3]!, colour);
 }
 
 /** A light or tinted colour that shows through: some resolution of it is translucent and not ink-dark. */
@@ -259,13 +297,16 @@ const BORDER_LINE = new RegExp(`^border${SIDES}$`);
 const BORDER_WIDTH = new RegExp(`^border${SIDES}-width$`);
 const BORDER_COLOUR = new RegExp(`^border${SIDES}-color$`);
 
-/** Whether a rule gives a border (or the outline) a thin width, in the shorthand or on its own. */
-function thinWidth(body: string, kind: 'border' | 'outline', defs: Defs): boolean {
+/**
+ * Whether a rule gives a border (or the outline) a hairline's width, in the shorthand or on its own, for a line drawn in
+ * `colour` (the `border-color` or `outline-color` that restyles it, resolved).
+ */
+function thinWidth(body: string, kind: 'border' | 'outline', defs: Defs, colour: string | null): boolean {
   return decls(body).some((d) => {
     const line = kind === 'border' ? BORDER_LINE.test(d.prop) : d.prop === 'outline';
     const width = kind === 'border' ? BORDER_WIDTH.test(d.prop) : d.prop === 'outline-width';
     if (!line && !width) return false;
-    return expand(d.value, defs).some((v) => (line ? thinLine(v) : v.split(/\s+/).some((t) => isThin(px(t)))));
+    return expand(d.value, defs).some((v) => !(line && DASHED.test(v)) && v.replace(COLOUR, ' ').split(/\s+/).some((t) => isThin(px(t), colour)));
   });
 }
 
@@ -277,7 +318,8 @@ function baseClass(sel: string): string | null {
 }
 
 /**
- * Thin frames in a translucent colour that is not ink-dark: a border or outline under 2 px, or a ring of under 2 px.
+ * Thin frames in a translucent colour that is not ink-dark: a border, outline or ring under 2 px, or of exactly 2 px in
+ * a colour at about 30 % alpha or less.
  * `siblings` are the other rules of the same sheet: a `border-color` in a state rule is judged against the width its
  * base rule sets.
  */
@@ -303,14 +345,16 @@ function thinTranslucent(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[
       continue;
     }
     const kind = BORDER_COLOUR.test(d.prop) ? 'border' : d.prop === 'outline-color' ? 'outline' : null;
-    if (!kind || !lightHairline(d.value, defs)) continue;
+    const hit = kind ? lightHairline(d.value, defs) : null;
+    if (!kind || !hit) continue;
+    const colour = colourOf(hit);
     if (all.some((o) => DASHED.test(o.value) && (kind === 'border' ? /^border/.test(o.prop) : /^outline/.test(o.prop)))) continue;
     // the width beside it, or (when this rule sets none) the width of the base rule it restyles
     const setsWidth = all.some((o) => (kind === 'border' ? BORDER_LINE.test(o.prop) || BORDER_WIDTH.test(o.prop) : o.prop === 'outline' || o.prop === 'outline-width'));
     const base = baseClass(rule.sel);
     const thin = setsWidth
-      ? thinWidth(rule.body, kind, defs)
-      : !!base && siblings.some((s) => s !== rule && baseClass(s.sel) === base && thinWidth(s.body, kind, defs));
+      ? thinWidth(rule.body, kind, defs, colour)
+      : !!base && siblings.some((s) => s !== rule && baseClass(s.sel) === base && thinWidth(s.body, kind, defs, colour));
     if (thin) bad.push(`${d.prop}: ${d.value}`);
   }
   return bad;
@@ -324,8 +368,6 @@ function thinTranslucent(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[
  *   on the card frame's metal; it is part of the material, inside the gold, not an outline.
  * - A disc's bevel: the bone light inside the ink rim of a keyword badge, the class badge's twin; it is the shine on
  *   the charcoal disc's edge, inside the 2 px ink border, not a frame.
- * - The band under the usable pads: a strip of the player's own colour lying on the ground, whose edge is the same
- *   colour a shade stronger; it marks where pads can go, like the pads' own coloured rings, and is not a panel frame.
  */
 const THIN_ALLOWED = new Set([
   'src/ui/hud/paths.css .council-pip',
@@ -385,6 +427,19 @@ describe('one drawn edge (item 59)', () => {
     expect(bad).toEqual([]);
   });
 
+  it('reads an alpha', () => {
+    expect(alphaOf('rgba(255, 255, 255, 0.18)')).toBeCloseTo(0.18);
+    expect(alphaOf('#ffffff4d')).toBeCloseTo(0.302, 3);
+    expect(alphaOf('color-mix(in srgb, white 25%, transparent)')).toBeCloseTo(0.25);
+    expect(alphaOf('color-mix(in srgb, rgba(255, 255, 255, 0.5) 50%, transparent)')).toBeCloseTo(0.25);
+    expect(alphaOf('color-mix(in srgb, white, transparent 70%)')).toBeCloseTo(0.3);
+    expect(alphaOf('color-mix(in srgb, #1d1405 55%, #2c3443)')).toBe(1);
+    expect(alphaOf('var(--x)')).toBeNull();
+    expect(faint('rgba(255, 255, 255, 0.31)')).toBe(true);
+    expect(faint('rgba(255, 255, 255, 0.35)')).toBe(false);
+    expect(faint('transparent')).toBe(false);
+  });
+
   it('reads a colour', () => {
     expect(translucent('#ffffff8f')).toBe(true);
     expect(translucent('#fff8')).toBe(true);
@@ -430,19 +485,35 @@ describe('one drawn edge (item 59)', () => {
     expect(r('border-width: 1.5px; border-style: solid; border-top-color: rgb(255 255 255 / 0.3)')).toHaveLength(1);
     expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 1px solid #000'])).toHaveLength(1);
     expect(r('outline-color: rgba(255, 255, 255, 0.3)', ['outline: 1px solid #000'])).toHaveLength(1);
+    // exactly 2 px at about 30 % or less draws as the same hairline
+    expect(r('border: 2px solid rgba(255, 255, 255, 0.18)')).toHaveLength(1);
+    expect(r('border-top: 2px solid rgb(255 255 255 / 0.08)')).toHaveLength(1);
+    expect(r('border: 2px solid #ffffff4d')).toHaveLength(1);
+    expect(r('box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.06)')).toHaveLength(1);
+    expect(r('box-shadow: 0 0 0 2px rgba(63, 194, 122, 0.3)')).toHaveLength(1);
+    expect(r('border: 2px solid color-mix(in srgb, white 25%, transparent)')).toHaveLength(1);
+    expect(r('border: 2px solid color-mix(in srgb, var(--ring) 80%, transparent)')).toHaveLength(1);
+    expect(r('border-width: 2px; border-color: rgba(255, 255, 255, 0.3)')).toHaveLength(1);
+    expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 2px solid #000'])).toHaveLength(1);
+    expect(r('outline-color: rgb(255 255 255 / 20%)', ['outline: 2px solid #000'])).toHaveLength(1);
     // not a thin light frame
     expect(r('border: 1px solid rgba(0, 0, 0, 0.6)')).toEqual([]);
     expect(r('border: 1px solid #1d140580')).toEqual([]);
     expect(r('box-shadow: 0 0 0 1px rgba(8, 10, 14, 0.9)')).toEqual([]);
     expect(r('box-shadow: inset 0 0 0 1px var(--ink-ring)')).toEqual([]);
     expect(r('border: 2px solid rgba(242, 193, 78, 0.35)')).toEqual([]);
+    expect(r('box-shadow: inset 0 0 0 2px rgba(255, 229, 138, 0.55)')).toEqual([]);
+    expect(r('border: 2px solid color-mix(in srgb, white 40%, transparent)')).toEqual([]);
+    expect(r('border: 3px solid rgba(255, 255, 255, 0.12)')).toEqual([]);
+    expect(r('border-top: 2px solid rgba(0, 0, 0, 0.2)')).toEqual([]);
+    expect(r('box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.08)')).toEqual([]);
     expect(r('border: var(--ui-rim-w) solid var(--ui-rim)')).toEqual([]);
     expect(r('border: 1px solid transparent')).toEqual([]);
     expect(r('box-shadow: 0 2px 0 1px rgba(255, 255, 255, 0.3)')).toEqual([]);
     expect(r('box-shadow: 0 0 2px 1px rgba(255, 255, 255, 0.3)')).toEqual([]);
     expect(r('border: 1px dashed rgba(255, 255, 255, 0.3)')).toEqual([]);
-    expect(r('border-width: 2px; border-color: rgba(255, 255, 255, 0.3)')).toEqual([]);
-    expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 2px solid #000'])).toEqual([]);
+    expect(r('border-width: 2px; border-color: rgba(255, 255, 255, 0.4)')).toEqual([]);
+    expect(r('border-color: rgba(255, 255, 255, 0.4)', ['border: 2px solid #000'])).toEqual([]);
     expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 1px dashed #000; border-style: dashed'])).toEqual([]);
   });
 
