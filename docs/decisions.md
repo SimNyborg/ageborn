@@ -6040,3 +6040,22 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
   `background-clip` list, the border colour read in the rule or its base rule).
 - **Whole-match tests carry their own budgets** (the upright battle e2e 300 s with 240 s to start; three sim tests
   120 s), as release review D2 set for the others; no golden file moved.
+
+### Round 2 (the R5-FIX review's FIX item and nits)
+
+- **The rims gate works out each background layer's clip as the browser does**: the layer's own box keyword in the
+  `background` shorthand (the second of two), else the matching entry of a later `background-clip` (or
+  `-webkit-background-clip`; one before the shorthand is reset by it), else border-box. It refuses a gradient layer
+  clipped to the border box under a drawn layer clipped to the padding or content box, or a gradient clipped to
+  `border-area`, under a see-through border; a state rule is read over its plain base rule (paint, clip and border may
+  sit in either). Rings cut by a mask (fort.css's scaffold progress ring) are outside this gate.
+- **A tray card's number key is a narrow cap on the card's left edge under the cost pill**, half in the gap to the next
+  card, at every size. It sits beside the card button in the slot (outside the card's clipped box), is aria-hidden (the
+  card's label names the card) and carries `data-badge`, so the overlap collector reads it as a corner badge (F3).
+  Hanging it under the card was tried and dropped: a tray leaves 4-9 px below its cards, and the cap ran 2-3 px off the
+  screen at 932x430 and 1280x720.
+- **darkMode.spec holds the online VS** (its 2.6 s start timer never fires in that page) and checks the VS is still up
+  when it is shot, so both runs compare the VS and not the Result.
+- **The deck switch's re-measure is tested in the component** (the lit deck changing, and the plate's ResizeObserver),
+  with the fake DOM given a layout; the dead `column-gap` rule in keyStats.css's container query is gone (a container
+  query never styles the container itself).
