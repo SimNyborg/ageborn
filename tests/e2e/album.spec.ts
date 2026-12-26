@@ -150,3 +150,79 @@ test('a long age-chip jump glides in: several positions on the way, no instant s
   else test.info().annotations.push({ type: 'glide', description: `${drawn} frames in 300 ms: positions ${[...between].join(' ')} not checked` });
   expect(problems.errors).toEqual([]);
 });
+
+// album-hang (probe run on 00a05d6e: a chip click on CI's WebKit waited out the 90 s budget): the chip strip centred
+// the lit chip on every change of the lit age, so each album scroll that crossed a section slid every chip sideways. A
+// long jump moved the strip three times (to the target, back towards the age its instant pre-jump lands in, to the
+// target again); after Industrial the next chip, Bronze, sat outside the strip under the Filters button; and each of
+// Playwright's retry scrolls (`scrollIntoView` with `block: end | center | start`, which on a chip in the sticky bar
+// scroll the album by -290, -139 and +12 px) lit another age and slid the chip it was trying to press. Now a jump keeps
+// the tapped chip lit and the strip moves only to bring the lit chip into view.
+test('the chip strip holds still under a tap: a jump lights only the tapped age, and an age lit in view moves no chip', async ({ page }) => {
+  requireFlow('boot');
+  const problems = watchPage(page);
+  // from the last tap on a chip: `lit`, each age the lit chip changes to; `xs`, the strip's scroll positions. A record
+  // starts at the tap, so Playwright's own scrolls to reach the chip do not count.
+  type Strip = { lit: string[]; xs: number[]; last: string | undefined };
+  await page.addInitScript(() => {
+    const w = window as unknown as { __strip: Strip };
+    const fresh = (): Strip => ({ lit: [], xs: [], last: document.querySelector<HTMLElement>('.dex-chip.is-on')?.dataset['dexChip'] });
+    w.__strip = { lit: [], xs: [], last: undefined };
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (e.target instanceof Element && e.target.closest('.dex-chip')) w.__strip = fresh();
+      },
+      true,
+    );
+    document.addEventListener(
+      'scroll',
+      (e) => {
+        const t = e.target;
+        if (t instanceof HTMLElement && t.classList.contains('dex-chips')) w.__strip.xs.push(Math.round(t.scrollLeft));
+      },
+      { capture: true, passive: true },
+    );
+    new MutationObserver(() => {
+      const on = document.querySelector<HTMLElement>('.dex-chip.is-on')?.dataset['dexChip'];
+      if (on && on !== w.__strip.last) w.__strip.lit.push(on);
+      w.__strip.last = on;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  const record = () => page.evaluate(() => (window as unknown as { __strip: Strip }).__strip);
+  const chipBox = (age: string) =>
+    page.evaluate((a) => {
+      const r = document.querySelector(`[data-dex-chip="${a}"]`)!.getBoundingClientRect();
+      return [Math.round(r.left), Math.round(r.top)];
+    }, age);
+  /** The strip never turns back: its scroll positions run one way (a slide there and back is the old wobble). */
+  const oneWay = (xs: number[]) => xs.every((x, i) => i < 2 || Math.sign(x - xs[i - 1]!) * Math.sign(xs[i - 1]! - xs[i - 2]!) >= 0);
+  await openAlbum(page, { width: 844, height: 390 });
+
+  // Industrial shows in the strip at the top: the jump lights it and no age on the way, and the strip does not slide
+  await page.getByTestId('dex-chip-industrial').click();
+  await expectAt(page, 'industrial');
+  await page.waitForTimeout(500);
+  const jump = await record();
+  expect(jump.lit, 'lit during the jump to Industrial').toEqual(['industrial']);
+  expect(jump.xs, 'strip scrolls during the jump to Industrial').toEqual([]);
+
+  // a wheel over the album (a hand: it also ends a jump still checking its landing) lights Gunpowder, which shows in
+  // the strip: Bronze, the next chip to tap, stays where it is
+  const bronze = await chipBox('bronze');
+  await page.mouse.move(422, 300);
+  await page.mouse.wheel(0, -300);
+  await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', 'gunpowder');
+  await page.waitForTimeout(500);
+  expect(await chipBox('bronze'), 'Bronze after Gunpowder lit').toEqual(bronze);
+
+  // a long jump to an age outside the strip (Playwright brings its chip in first): only the tapped age lights on the
+  // way, and the strip at most finishes bringing the chip in, one way
+  await page.getByTestId('dex-chip-cosmic').click();
+  await expectAt(page, 'cosmic');
+  await page.waitForTimeout(500);
+  const far = await record();
+  expect(far.lit, 'lit during the jump to Cosmic').toEqual(['cosmic']);
+  expect(oneWay(far.xs), `strip during the jump to Cosmic: ${far.xs.join(' ')}`).toBe(true);
+  expect(problems.errors).toEqual([]);
+});

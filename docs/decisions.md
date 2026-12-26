@@ -5821,3 +5821,22 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
   the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
   layer of its own; likeness is measured as the correlation of third-octave dB levels.
+
+## The Card Album's chip strip holds still under a tap (album-hang; WP9 screens; 2026-12-26)
+
+The e2e probe on 00a05d6e had one WebKit repeat of `album-jump-engines` (`no-scrollend`) wait out its 90 s budget on an
+age-chip click. It did not reproduce in Chromium (CPU 4x and 6x, the engine modes, 20 repeats each, and with a forced
+first-attempt miss), but the motion such a click waits on is real and is gone:
+
+- **A chip jump keeps the tapped chip lit until it ends.** The scroll-spy lit every age the jump crossed: the instant
+  pre-jump lands in the age before the target and the glide crosses into it, so a jump to Industrial lit Industrial,
+  Gunpowder, Industrial, and the strip slid there and back under the finger (measured at 844 x 390: 131, 53, 131 px).
+  A wheel or touch ends the jump as before, and the scroll-spy follows the hand again.
+- **The strip scrolls only when the lit chip is out of view** (inside the 14 px edge fades counts as out), and then
+  centres it as before (`chipStrip.ts`, the rule the Tabs strip already follows). Centring on every change slid every
+  chip whenever the album crossed a section, so a tap, or each of Playwright's retry scrolls (`scrollIntoView` with
+  `block: end | center | start` on a chip in the sticky bar scrolls the album by -290, -139 and +12 px), could meet a
+  chip that had just moved. A fling now moves the strip once or twice, not at every section.
+- **Guards:** `chipStrip.test.ts` (the rule at the phone strip's real sizes) and `album.spec.ts` "the chip strip holds
+  still under a tap" (a jump lights only the tapped age, the strip does not scroll for a chip in view, and a wheel
+  that lights an age in view leaves the next chip where it is); each of its checks fails on the old strip.
