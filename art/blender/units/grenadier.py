@@ -9,7 +9,7 @@ bomb with a brass fuse cap in the near hand and a smouldering match cord in the 
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
   idle    moves.idle_v3 (item 57 C4): blows on the match cord on the second breath (it glows, a wisp of smoke)
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1) with a waddle (side sway): the bomb
+  walk    C8 march (G2, no flight) with a waddle (side sway): the bomb
           tucked against his belly, the match arm pumping, planted feet, the coat tails late
   attack_b  UNDERHAND BOWL: lights the fuse as in A, then crouches low with the bomb swung back
           behind his hip (the held extreme, a low silhouette against A's high pitcher wind-up),
@@ -370,7 +370,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 68 x 1.25 = 85 lu/s), 8 x 82 ms ----------------
 SPEED = 85.0
 LEGS = K.legs_ik()
-GAIT = K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36)
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36))   # C8: stride and contacts kept
 # walk carry: the bomb tucked against his belly like a ball (not the chest-high guard)
 CARRY = merge(bomb_arm(-96, -22, 96), {"torso": {"r": -2}})
 
@@ -381,8 +381,8 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return {"fore_r": {"r": 4 * lag}, "arm_r": {"r": 3 * lag}, "tails": {"r": 5 * lag},
                 "spark": {"s": [1.0, 0.7, 1.15, 0.85][ctx["f"] % 4], "r": 25 * ctx["f"]}}
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-7.0, twist=5.0, nod=3.0, sway=8.0,
-                     arms={"l": K.ArmChain("l")}, arm=34.0, extra=extra, report=report)
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-4.0, sway=6.0,
+                      arms={"l": K.ArmChain("l")}, arm=24.0, extra=extra, report=report)
 
 
 # attack: 749 ms, the release (impact) at 375 ms (impactAt 0.5007, as shipped); 11 unique frames
