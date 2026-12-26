@@ -1004,7 +1004,7 @@ hit against a braced front. So the lead's order is drop 2's switch-on first, the
 drop 1's list and the levers of drop 2's reported rows, all on one regenerated matrix. If the orchestrator schedules
 drop 1's window first, steps 6-8 wait for that cloud round.
 
-### 8.10 Job 3 and the static re-read: F2 is closed (2026-12-26)
+### 8.10 Job 3 and the static re-read: F2 closes once the lead confirms two readings (2026-12-26)
 
 SIG-CONTENT ran job 3 (F2d) on X2's final matrix (sig2-745cfbe2), then GATES' static re-read over F2e's own batch
 outputs, with no batch played. The report is `docs/signatures/reports/d2-job3-reread.md`, and the table is
@@ -1018,17 +1018,17 @@ outputs, with no batch played. The report is `docs/signatures/reports/d2-job3-re
   - The Corsair, the Armored Car and the Land Dreadnought keep the names that win (two, two and one).
   - The two line cards drop their lob.
   - The Grand Marshal names the Coehorn Crew and the Rocket Cart. Both win G2's front scenario (70.9% and 77.5%); no
-    Gunpowder card beats him in a duel.
+    Gunpowder card beats him in a duel (they score 0.0 and 20.2 there).
   - The held-back raiders name the heavies that beat them in X2: the Cuirassier and the Dragoon, the Steam Golem and the
     Steam Tractor.
-- **The Hussar's three stay** (see the readings below).
+- **The Hussar's three stay**, pending the lead's ruling on reading 1 below.
 - Every renamed card's Weak line names its counters with a reason. Nine Strong lines that named a card that beats them
-  are rewritten.
+  are rewritten, and each names only cards it beats on X2 (a test checks it).
 - No Cover or stagger card's `counters` changed.
 
 **The re-read.**
 - **G2:** 255 of 260 named counters pass, 1 not judged (F2e: 240 of 267). The five that fail are the Matriarch's two
-  (debt, 8.9) and the Hussar's three (reported).
+  (debt, 8.9) and the Hussar's three (reading 1).
 - **G3 and G4:** F2e's rows exactly. Both read the matrix only.
 - **The six family scenarios and the Sunder row:** as F2e read them (2.0-31.5%, and +0.0). `kinds.ts` picks their
   answers by field, not by named counter. They stay on the owner's list as 8.9 sorted them.
@@ -1041,32 +1041,45 @@ outputs, with no batch played. The report is `docs/signatures/reports/d2-job3-re
 - The first 50 seeds of three rows replay identically on the renamed and unrenamed trees: the Iron Mantlet's G1 row,
   the Grand Marshal's, and the Carbineer's self probe.
 
-**Two rows read differently from 8.9's sorting.** Neither needs a batch.
+**Two rows read differently from 8.9's sorting.** Neither needs a batch. By 8.9 step 1 both go back to the lead, and
+the rulings are the lead's.
 1. **G3, the Hussar.**
    - It is live-shared, as 8.9 says, but it is not a cheap card answered by dearer ones. No Gunpowder card scores 55
      against it, on X2 or on drop 1's current matrix, and it beats 16 of the age's 19 other cards.
    - The only G2 scenario it loses is to the Rocket Cart, which it beats in the duel (83.7) and names as its own counter.
-   - So its three named counters stay as the tuning target, as drop 1 kept the Matriarch's. It joins the owner's list
-     as live debt.
+   - SIG-CONTENT's suggestion: keep its three named counters as the tuning target, as drop 1 kept the Matriarch's, and
+     put it on the owner's list as live debt.
 2. **G4, the Iron Mantlet and the Riveter.**
    - The pair reads 0.940 on X2 and 0.918 on drop 1's current matrix (sig1-b0c59377). Run 1's 0.927 was read on the
-     stale sig1-f8f8393c. So by item 13, drop 2 causes it, by 0.022.
+     stale sig1-f8f8393c. So by item 13, drop 2 causes it, by 0.022, and item 13 says such a row is renamed or retuned.
    - No rename moves G4, and a number would regenerate X2.
    - SIG-CONTENT's suggestion: report it with the other look-alike pairs (two 50 g melee infantry Commons), for after
      the switch-on with design and ART.
 
-**Whether F2 is closed: yes, on 8.9's exit.**
-- G1 and G9 pass.
-- G2 passes on X2's final matrix after the renames, except the Matriarch's two and the pairs job 3 could not rename (the
-  Hussar's three), which are reported.
-- Every other red row is reported or debt.
-- The one open question is the lead's: whether to confirm the Iron Mantlet–Riveter pair as reported, which keeps F2
-  closed. A number instead would be a new item for the first balance window, on a regenerated matrix (8.1 item 1).
+A smaller choice, also the lead's: the Land Dreadnought now names only the Trench Mortar, the one card that scores 60.
+8.9 traces the Harpoon Gunner's 15-point fall in the first balance window, so the lead could keep the Harpoon Gunner as
+the tuning target instead, as the Hussar's names are kept. G2 would then fail one more row, reported with it.
 
-**For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator):
-7. 22 of the 25 "strong against" names on the cards that did not hold up are fixed: each card now names cards that beat
-   it in the game's own duels. The Hussar keeps its three, because no Gunpowder card beats the Hussar, in today's game
-   too. It goes on the later list with the Mammoth.
+**Whether F2 is closed: not yet. F2 closes once the lead confirms the Iron Mantlet–Riveter pair and the Hussar's G3
+reading as reported.**
+- Both are the lead's to rule. 8.2's exit needs the lead's reading on every red row, and reporting a row the drop
+  causes is a deviation from item 13 that only the lead makes, as 8.9 did for the Land Dreadnought.
+- Everything else meets 8.9's exit. G1 and G9 pass. G2 passes on X2's final matrix after the renames, except the
+  Matriarch's two (debt) and the Hussar's three. Every other red row is reported or debt by 8.9's table.
+- If the lead confirms both, F2 closes with no batch. If the lead wants a number for the Mantlet–Riveter pair instead,
+  SIG-CONTENT suggests making it an item for the first balance window, on a regenerated matrix (8.1 item 1), rather
+  than a round now. That route is the lead's to choose too.
+- **The lead's ruling:** pending. The lead records it here, with its date.
 
-**Next steps:** 8.9's steps 1 and 2 are done. Step 3 (the owner's list) follows with item 7 above, and steps 4a-4c can
-start: REVIEW's UI pass reads the new Strong and Weak lines.
+**For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator). It goes out only after
+the lead's ruling. The two bracketed sentences go in if the lead confirms that reading; otherwise the lead rewords them.
+7. About 25 of the "strong against" names on the cards did not hold up, and 22 of them are now changed: each card names
+   cards that beat it in the game's own fights (the Grand Marshal's two from behind a front line). [The Hussar keeps
+   its three, because no Gunpowder card beats the Hussar, in today's game too. It goes on the later list with the
+   Mammoth.] A few cards have only expensive answers or play like another card, mostly as in today's game. The Land
+   Dreadnought has only one good answer left, a cheap one (the Trench Mortar). [The Iron Mantlet and the Riveter, the
+   two cheap Industrial foot soldiers, now play a little more alike than in today's game.]
+
+**Next steps:** 8.9's steps 1 and 2 are done. Step 3 (the owner's list) waits for the lead's ruling on the two
+readings, then goes out with item 7 above. Steps 4a-4c do not wait for it: REVIEW's UI pass reads the new Strong and
+Weak lines (and the lines in the report's "For the lead", item 3).

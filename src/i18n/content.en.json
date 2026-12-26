@@ -349,7 +349,7 @@
       "name": "Voltigeurs",
       "desc": "Squad ×3: one card trains three skirmishers who kneel and fire in a ripple. Each is weak alone; splash and sweeps hit them all. Hits ground and air.",
       "sig": { "desc": "Squad ×3: three skirmishers who fire and fall back. When melee comes close, each hops back 60, every 5 s at most. Hits ground and air." },
-      "strong": "Short guns such as the Blunderbuss and the Grenadier: they outrange them.",
+      "strong": "Short-range troops such as the Blunderbuss and the Grenadier: they outrange them.",
       "weak": "The Coehorn Crew's shells, which hit all three, and fast melee that catches them: the Powder Monkey and the Hussar."
     },
     "blunderbuss": {
@@ -363,7 +363,7 @@
       "desc": "Armored heavy on horseback: halts and fires a carbine at range 90, splashing a small area.",
       "sig": { "desc": "Breastplate and helmet: every hit it takes is 3 weaker. It halts to fire its carbine at range 90." },
       "strong": "Small hitters: Voltigeurs, Corsairs and musket fire.",
-      "weak": "Big hits: the Grenadier's grenades, the Coehorn Crew's shells and the Hussar's quick sabre."
+      "weak": "Big hits: the Grenadier's grenades, the Coehorn Crew's shells and the Hussar's heavy sabre."
     },
     "coehorn_crew": {
       "name": "Coehorn Crew",
@@ -790,7 +790,7 @@
       "name": "Carbineer",
       "desc": "Quick carbine fire at long range. Hits ground and air.",
       "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder, and against a charge they square up. Quick carbine fire at ground and air." },
-      "strong": "The Bomb Bowler, the Harpoon Gunner and supports, from behind an Iron Mantlet.",
+      "strong": "The Bomb Bowler, the Harpoon Gunner, the Flare Spotter and the Bandmaster, from behind an Iron Mantlet.",
       "weak": "The Trench Mortar's shells, the Alpine Climber's leap and a Steam Golem charge."
     },
     "steam_golem": {

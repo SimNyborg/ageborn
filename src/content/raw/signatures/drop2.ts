@@ -92,14 +92,16 @@ const BURN: StatusApply = { kind: 'burn', magnitudeBp: 400, durationMs: 3000 };
  * (Torch Runner, Thracian Raider, Brigand; `drop1.ts`): 4. `powder_monkey`, 5. `dispatch_rider`. Its patch then loses
  * the `raider` ability and its new card text, so it keeps today's behaviour and text (fast, double damage to bases,
  * fights what it meets) under its Raider chip; its `card.<id>.sig.desc` string goes unused (the content strings test
- * names it for deletion).
+ * names it for deletion). The round that ships a raid re-reads every card that names the raider as its counter: the
+ * Voltigeurs name the Powder Monkey as fast melee that catches them (F2 job 3), and a raider runs past shooters.
  */
 const HELD_BACK: ReadonlySet<CardId> = new Set<CardId>(['powder_monkey', 'dispatch_rider']);
 
 /**
  * A raider's patch (A18.17.3), or a held-back raider's (see {@link HELD_BACK}): today's other abilities stay (the
- * Powder Monkey's cask). Its named counters are melee troops that stop it: a raider runs past shooters and supports,
- * so only the raider scenario judges them.
+ * Powder Monkey's cask). A raider with its raid runs past shooters and supports, so its named counters are melee troops
+ * that stop it, and only the raider scenario judges them. A held-back raider fights what it meets, so X2 judges its
+ * named counters (F2 job 3): both name heavies within melee reach, which also stop it if its raid ships.
  */
 function raider(id: CardId, counters: CardId[], hp?: number): UnitPatch {
   const signature = sig(id, 'raider', counters);

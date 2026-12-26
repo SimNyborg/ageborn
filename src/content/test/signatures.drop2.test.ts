@@ -362,6 +362,26 @@ describe('the drop-2 strings (A18.17.9)', () => {
     }
   });
 
+  it('names in the Strong lines job 3 rewrote only cards each one beats on X2 (F2 job 3, sig2-745cfbe2)', () => {
+    // Each card a rewritten line names scores ≥ 60 against it in X2, but a partner it fights beside (the Carbineer's
+    // Iron Mantlet). A line that says "supports" loses to none of its age's supports: the Carbineer names two it beats
+    // instead, as it scores 27.2 against the Clockwork Tinker. The Bagpiper's line names a partner, in the slows' form
+    const file = counterFileFor(2);
+    const partners: Record<string, string[]> = {
+      fusilier: [], carbineer: ['iron_mantlet'], grenadier: [], blunderbuss: [], wall_gunner: [], voltigeurs: [], riveter: [], bomb_bowler: [],
+    };
+    for (const [id, beside] of Object.entries(partners)) {
+      const line = s(unit(id).signature?.strongKey ?? '');
+      const age = Object.values(c.units).filter((u) => u.age === unit(id).age && u.id !== id);
+      const named = age.filter((u) => line.includes(name(u.id).replace(/^the /i, '')) && !beside.includes(u.id));
+      expect(named.length, `${id} names a card`).toBeGreaterThan(0);
+      for (const u of named) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(6000);
+      if (!/\bsupports\b/i.test(line)) continue;
+      for (const u of age.filter((x) => x.role === 'support')) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(5000);
+    }
+    expect(s('card.carbineer.strong')).not.toMatch(/\bsupports\b/i);
+  });
+
   it('tells where and when a tunneler is stopped: standing at the gate as it comes up (item 8 section 3.4, F2)', () => {
     // A melee wall held 80 lu out lets the Sapper come up behind it (measured), so the line says "at your gate" and when
     const weak = s(unit('sapper').signature?.weakKey ?? '');
