@@ -12,7 +12,8 @@
  * page and size where it shows; that test fails when the entry no longer matches there, so a fixed finding leaves the
  * list.
  *
- * Item 60: the splash is centred and fits an upright phone, and a battle turned upright shows one cover and pauses.
+ * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
+ * fits (R5 review R1), and a battle turned upright shows one cover and pauses.
  */
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
@@ -202,7 +203,8 @@ test.describe('the game held upright (item 60)', () => {
         const sp = box('#splash .sp');
         const word = box('#splash .sp-word');
         const turn = box('#splash .sp-turn');
-        return { left: sp.left, right: sp.right, centre: (word.left + word.right) / 2, wl: word.left, wr: word.right, turnW: turn.width, vw: innerWidth };
+        const turnDisplay = getComputedStyle(document.querySelector('#splash .sp-turn')!).display;
+        return { left: sp.left, right: sp.right, centre: (word.left + word.right) / 2, wl: word.left, wr: word.right, turnW: turn.width, turnDisplay, vw: innerWidth };
       });
       await ctx.close();
       expect(Math.abs(r.centre - r.vw / 2), 'the wordmark is centred').toBeLessThanOrEqual(2);
@@ -210,8 +212,46 @@ test.describe('the game held upright (item 60)', () => {
       expect(r.wr, 'the wordmark ends on screen').toBeLessThanOrEqual(r.vw);
       expect(r.left, 'the lockup is not pushed off to one side').toBeGreaterThanOrEqual(-1);
       expect(r.right).toBeLessThanOrEqual(r.vw + 1);
+      expect(r.turnDisplay, 'the turn-your-phone glyph shows upright').toBe('block');
       expect(r.turnW, 'the turn-your-phone glyph shows').toBeGreaterThan(40);
     });
+  }
+
+  // R5 review R1: `#splash svg` outranked the rule that hides the glyph, so every sideways load showed a giant upright
+  // phone and pushed the emblem off the top. Sideways, the splash is the lockup and the march only.
+  for (const [w, h, phone] of [
+    [844, 390, true],
+    [1280, 720, false],
+  ] as const) {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      test(`sideways at ${w}x${h} (${reducedMotion}) the splash has no turn-your-phone glyph and fits`, async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, reducedMotion });
+        const page = await ctx.newPage();
+        await page.route('**/*.js', (r) => r.abort());
+        await page.route('**/*.tsx', (r) => r.abort());
+        await page.goto('./', { waitUntil: 'load' });
+        const r = await page.evaluate(() => {
+          const el = (sel: string) => document.querySelector(sel)!;
+          const box = (sel: string) => el(sel).getBoundingClientRect();
+          const sp = box('#splash .sp');
+          const emblem = box('#splash .sp-emblem');
+          return {
+            turn: getComputedStyle(el('#splash .sp-turn')).display,
+            line: getComputedStyle(el('#splash .sp-line')).display,
+            spTop: sp.top,
+            spBottom: sp.bottom,
+            emblemTop: emblem.top,
+            vh: innerHeight,
+          };
+        });
+        await ctx.close();
+        expect(r.turn, 'the turn-your-phone glyph is hidden sideways').toBe('none');
+        expect(r.line, 'the turn line is hidden sideways').toBe('none');
+        expect(r.emblemTop, 'the emblem starts on screen').toBeGreaterThanOrEqual(0);
+        expect(r.spTop, 'the lockup starts on screen').toBeGreaterThanOrEqual(0);
+        expect(r.spBottom, 'the lockup ends on screen').toBeLessThanOrEqual(r.vh);
+      });
+    }
   }
 
   test('a battle turned upright shows one cover and pauses; sideways again the pause menu waits and Resume runs it', async ({ browser }) => {
