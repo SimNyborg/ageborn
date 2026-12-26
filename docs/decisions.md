@@ -6008,3 +6008,35 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
   every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
   preview services to hold the VS stage; left out (optional).
+
+## R5 release review fixes (R5-FIX; 2026-12-26)
+
+R1/R8, R2-R7, R10-R14 and R16 of the R5 review; details in each commit's message. R15 (the overlap gate never sees
+the battle flow) and R17 (drop 3's view code in the eager bundle) are left to other work.
+
+- **Splash rules that hide or show a part of the lockup name `#splash`**, so they outrank `#splash svg`; the turn
+  glyph and its line show only in the upright query, and overlap.spec checks the sideways splash at 844x390 and
+  1280x720 with and without reduced motion.
+- **One New label everywhere** (docs/requests/fix55-ui-new-markers.md applied): paper `--ui-new`, ink text, the ink
+  rim, sentence case, on card tiles, Customize and General tiles, the tab dot and Home's "Unlocked". The Capsule
+  show's stamps stay in capitals.
+- **A switch's off track is a mid slate fill (#66708a) inside the ink rim**, about 3.4:1 on the panels (WCAG 1.4.11):
+  a fill, not an edge, so the frame stays the one ink rim.
+- **A narrow key-stat tile keeps its icon beside the label** (content box up to 134 px: the 844x390 phones), so the
+  figure has the whole width and is never cut; only the 667 px phones' tiles (about 86 px) drop the icon. The
+  container query reads the content box, so its thresholds are content widths.
+- **The odds sheet says the retired tiers in one note**, the names joined by the locale's list format through the
+  one `campaign.odds.bagRetired` string ("Jade and Platinum slots ... open as Silver and Aeon").
+- **The upright cover's line is an alert written each time the screen turns upright** (src/app/coverLine.ts), 180 ms
+  after the cover shows and emptied while sideways, so readers that skip a hidden-to-shown flip still announce it; it
+  follows `i18n.onChange`.
+- **The plate's deck switch measures in the names layout without painting it** (`deckNamesCut`), on names, lit deck,
+  variant and plate size (ResizeObserver) and once the faces are ready.
+- **A tray card's number key sits under its cost**, and **the Council's narrow layout starts under 760 px of safe
+  width** (was 740), so 844x390 with a notch (750 px) keeps the close button inside the safe area.
+- **The VS trophies rows wear the epithet's ink outline** (F7's treatment), through a `vs__row--stat` class, so the
+  AI foe's chips row keeps its plates as they are.
+- **The rims gate also catches the padding-box/border-box gradient rim** under a see-through border (shorthand or
+  `background-clip` list, the border colour read in the rule or its base rule).
+- **Whole-match tests carry their own budgets** (the upright battle e2e 300 s with 240 s to start; three sim tests
+  120 s), as release review D2 set for the others; no golden file moved.
