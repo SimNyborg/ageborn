@@ -189,6 +189,64 @@ if (SHOTS) {
   await shot('preview-battle');
 }
 
+// 9. A browser that pins Web Storage: the preview must not start at all (fails closed) and must write nothing.
+{
+  const pinnedContext = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
+  await pinnedContext.addInitScript(() => {
+    const real = window.localStorage;
+    const set = Storage.prototype.setItem;
+    const remove = Storage.prototype.removeItem;
+    window.__rawWrites = [];
+    Storage.prototype.setItem = function (k, v) {
+      window.__rawWrites.push(String(k));
+      return set.call(this, k, v);
+    };
+    Storage.prototype.removeItem = function (k) {
+      window.__rawWrites.push(`-${String(k)}`);
+      return remove.call(this, k);
+    };
+    Object.defineProperty(window, 'localStorage', { configurable: false, enumerable: true, value: real });
+  });
+  const p = await pinnedContext.newPage();
+  const pinnedErrors = [];
+  p.on('pageerror', (e) => pinnedErrors.push(String(e)));
+  await p.goto(LIVE, { waitUntil: 'load' });
+  await p.waitForFunction(() => document.getElementById('splash')?.classList.contains('is-gone') === true, null, { timeout: 60_000 }).catch(() => undefined);
+  await p.waitForTimeout(2500);
+  const snap = () =>
+    p.evaluate(() => {
+      const out = {};
+      for (let i = 0; i < localStorage.length; i += 1) out[localStorage.key(i)] = localStorage.getItem(localStorage.key(i));
+      return out;
+    });
+  const liveBefore = await snap();
+  check(Object.keys(liveBefore).length > 0, `pinned storage: the live game saved as usual (${Object.keys(liveBefore).length} keys)`);
+  await p.goto(`${PREVIEW}?dev=1&game=1`, { waitUntil: 'load' });
+  await p.waitForTimeout(5000);
+  const state = await p.evaluate(() => ({
+    notice: document.querySelector('[data-preview-refused]')?.textContent ?? null,
+    role: document.querySelector('[data-preview-refused]')?.getAttribute('role') ?? null,
+    rootChildren: document.getElementById('app')?.childElementCount ?? -1,
+    tag: document.querySelector('[data-preview-tag]') !== null,
+    game: window.__agebornDev !== undefined,
+    writes: window.__rawWrites,
+  }));
+  check(state.notice !== null && /did not start/.test(state.notice) && state.role === 'alert', `pinned storage: the preview shows its notice (${state.notice})`);
+  check(state.rootChildren === 0 && !state.tag && !state.game, 'pinned storage: the game did not start (empty root, no tag, no controller)');
+  check(state.writes.length === 0, `pinned storage: the preview wrote nothing (${state.writes.join(', ') || 'none'})`);
+  check(pinnedErrors.some((e) => /PreviewStorageRefused|could not keep/.test(e)), 'pinned storage: the refusal stopped the entry graph');
+  if (SHOTS) {
+    await p.screenshot({ path: path.join(SHOTS, 'preview-refused-844x390.jpg'), type: 'jpeg', quality: 80 });
+    await p.setViewportSize({ width: 1280, height: 720 });
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(SHOTS, 'preview-refused-1280x720.jpg'), type: 'jpeg', quality: 80 });
+  }
+  await p.goto(`${LIVE}favicon.svg`);
+  const liveAfter = await snap();
+  check(same(liveAfter, liveBefore), `pinned storage: every key byte for byte unchanged ${diffKeys(liveAfter, liveBefore).join(', ')}`);
+  await pinnedContext.close();
+}
+
 await browser.close();
 console.log(failures === 0 ? 'ALL CHECKS PASSED' : `${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

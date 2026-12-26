@@ -1,10 +1,11 @@
 {
   "preview": {
     "tag": "Preview",
+    "refused": "This browser would not give the preview its own save, so the preview did not start. Your live game is untouched.",
     "tagLabel": "Preview build. It keeps its own save; the live game is not touched.",
     "links": {
       "title": "Preview",
-      "intro": "Each link opens the game with one unreleased feature switched on. The preview keeps its own save, so nothing you do here reaches the live game.",
+      "intro": "Each link opens the game, or a dev page, with unreleased features switched on. The preview keeps its own save, so nothing you do here reaches the live game.",
       "plain": "The preview",
       "plainLine": "The next release as players will get it, with no switch on.",
       "live": "The live game",

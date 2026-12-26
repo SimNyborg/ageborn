@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { i18n } from '@/i18n';
 import previewStrings from '@/i18n/preview.en.json';
 import { SAVE_KEYS } from '@/save/defaults';
+import { FOUNDER_KEEPSAKE_KEY } from '@/save/founder';
 import { browserStorage, createBrowserSaveStore } from '@/save/browser';
 import { MemoryStorage } from '@/save/storage';
 import { currentFixture, settle } from '@/save/test/helpers';
@@ -25,6 +26,11 @@ import {
   seedFromLive,
   type IdbFactoryLike,
   type PreviewWindow,
+  bootPreviewStorage,
+  type NoticeDocument,
+  type NoticeElement,
+  showRefusalNotice,
+  PreviewStorageRefused,
 } from '../ownerPreviewStorage';
 import { addPreviewStrings } from '../ownerPreviewStrings';
 import { pathsFromUrl } from '../pathsSwitch';
@@ -172,8 +178,19 @@ describe('the first open copies the live save', () => {
     expect(liveKeys(base)).toEqual(before);
   });
 
-  it('copies the save system’s own slot keys', () => {
-    expect(SEED_KEYS).toEqual([SAVE_KEYS.slotA, SAVE_KEYS.slotB]);
+  it('copies the save system’s own slot keys and the founder keepsake', () => {
+    expect(SEED_KEYS).toEqual([SAVE_KEYS.slotA, SAVE_KEYS.slotB, FOUNDER_KEEPSAKE_KEY]);
+  });
+
+  it('copies the founder keepsake, read-only, so a fresh preview save keeps Founder status', () => {
+    const base = liveOrigin();
+    base.setItem(FOUNDER_KEEPSAKE_KEY, '{"founder":1}');
+    const before = liveKeys(base);
+    const from = base.writes.length;
+    expect(seedFromLive(base)).toBe(7);
+    expect(namespacedStorage(base).getItem(FOUNDER_KEEPSAKE_KEY)).toBe('{"founder":1}');
+    onlyPreviewWrites(base, from);
+    expect(liveKeys(base)).toEqual(before);
   });
 });
 
@@ -245,6 +262,133 @@ describe('installing the preview storage on a page', () => {
       },
     });
     expect(installPreviewStorage(win)).toEqual({ localStorage: false, sessionStorage: false, indexedDB: false, seeded: 0 });
+  });
+});
+
+describe('a page that will not take the views (fails closed)', () => {
+  /** A page whose `name` storage is pinned: the same storage, as a non-configurable property. */
+  function pinned(local: MemoryStorage, session: MemoryStorage, pin: 'localStorage' | 'sessionStorage'): PreviewWindow {
+    const win: PreviewWindow = {};
+    for (const [name, store] of [['localStorage', local], ['sessionStorage', session]] as const) {
+      Object.defineProperty(win, name, name === pin ? { configurable: false, enumerable: true, value: store } : { configurable: true, enumerable: true, get: () => store });
+    }
+    return win;
+  }
+
+  function fakeDocument(): NoticeDocument & { shown: { text: string | null; attrs: Record<string, string> }[] } {
+    const shown: { text: string | null; attrs: Record<string, string> }[] = [];
+    return {
+      shown,
+      body: { appendChild: (n: unknown) => shown.push(n as { text: string | null; attrs: Record<string, string> }) },
+      createElement: () => {
+        const el = {
+          attrs: {} as Record<string, string>,
+          style: { cssText: '' },
+          setAttribute(name: string, value: string) {
+            el.attrs[name] = value;
+          },
+          get text() {
+            return el.textContent;
+          },
+          textContent: null as string | null,
+        };
+        return el;
+      },
+    };
+  }
+
+  it('refuses a pinned localStorage and writes nothing, not even the preview’s own keys', () => {
+    const local = liveOrigin();
+    const before = liveKeys(local);
+    const from = local.writes.length;
+    const win = pinned(local, new MemoryStorage(), 'localStorage');
+    expect(() => installPreviewStorage(win)).toThrow(PreviewStorageRefused);
+    expect(local.writes.length).toBe(from);
+    expect(liveKeys(local)).toEqual(before);
+    expect(win.localStorage).toBe(local);
+  });
+
+  it('refuses a pinned sessionStorage before it seeds', () => {
+    const local = liveOrigin();
+    const from = local.writes.length;
+    const session = new MemoryStorage();
+    let refused: unknown = null;
+    try {
+      installPreviewStorage(pinned(local, session, 'sessionStorage'));
+    } catch (err) {
+      refused = err;
+    }
+    expect(refused).toBeInstanceOf(PreviewStorageRefused);
+    expect((refused as PreviewStorageRefused).part).toBe('sessionStorage');
+    expect(local.writes.length).toBe(from);
+    expect(session.writes.length).toBe(0);
+  });
+
+  it('refuses an IndexedDB that will not take the renamed methods', () => {
+    const local = liveOrigin();
+    const from = local.writes.length;
+    const idb = Object.freeze({ open: () => null, deleteDatabase: () => null });
+    const win: PreviewWindow = {};
+    Object.defineProperty(win, 'localStorage', { configurable: true, get: () => local });
+    win.indexedDB = idb;
+    expect(() => installPreviewStorage(win)).toThrow(PreviewStorageRefused);
+    expect(local.writes.length).toBe(from);
+  });
+
+  it('the page start shows the notice through the preview’s strings and stops (throws)', () => {
+    const local = liveOrigin();
+    const before = liveKeys(local);
+    const doc = fakeDocument();
+    expect(() => bootPreviewStorage(pinned(local, new MemoryStorage(), 'localStorage'), doc)).toThrow(PreviewStorageRefused);
+    expect(doc.shown).toHaveLength(1);
+    expect(doc.shown[0]?.text).toBe(previewStrings.preview.refused);
+    expect(doc.shown[0]?.attrs.role).toBe('alert');
+    expect(liveKeys(local)).toEqual(before);
+  });
+
+  it('in the boot splash, the notice takes the hourglass’s place and the splash opens to screen readers', () => {
+    const made = (): NoticeElement & { attrs: Record<string, string>; kids: unknown[] } => {
+      const el = {
+        attrs: {} as Record<string, string>,
+        kids: [] as unknown[],
+        textContent: null as string | null,
+        style: { cssText: '', display: '' },
+        setAttribute(name: string, value: string) {
+          el.attrs[name] = value;
+        },
+        removeAttribute(name: string) {
+          delete el.attrs[name];
+        },
+        appendChild(node: unknown) {
+          el.kids.push(node);
+          return node;
+        },
+      };
+      return el;
+    };
+    const splash = made();
+    splash.setAttribute('aria-hidden', 'true');
+    const column = made();
+    const hourglass = made();
+    const line = made();
+    const parts: Record<string, NoticeElement> = { '#splash': splash, '#splash .sp': column, '#splash .sp-turn': hourglass, '#splash .sp-line': line };
+    const bodyKids: unknown[] = [];
+    showRefusalNotice({ body: { appendChild: (n) => bodyKids.push(n) }, createElement: () => made(), querySelector: (sel) => parts[sel] ?? null });
+    expect(bodyKids).toHaveLength(0);
+    expect(column.kids).toHaveLength(1);
+    expect((column.kids[0] as NoticeElement).textContent).toBe(previewStrings.preview.refused);
+    expect(hourglass.style.display).toBe('none');
+    expect(line.style.display).toBe('none');
+    expect(splash.attrs['aria-hidden']).toBeUndefined();
+  });
+
+  it('the page start shows nothing when the views take', () => {
+    const doc = fakeDocument();
+    const local = liveOrigin();
+    const win: PreviewWindow = {};
+    Object.defineProperty(win, 'localStorage', { configurable: true, get: () => local });
+    expect(bootPreviewStorage(win, doc).localStorage).toBe(true);
+    expect(doc.shown).toHaveLength(0);
   });
 });
 

@@ -2,9 +2,10 @@
  * The service loaders of a signatures preview (`?dev=1&sig=<drop>`, `sigSwitch.ts`): the drop's content, the meta
  * rules bound to it, and a save of the preview's own, started as a copy of the player's.
  *
- * Dev builds only: `buildServices` loads this module behind `import.meta.env.DEV`, so a production build never
- * reaches it. The drops' data (their overlays and counter matrices) comes from `@/content/drops`, an entry of its own
- * that the content chunk never imports, so a build that loads this module lazily keeps that data in a lazy chunk.
+ * Dev builds and the owner preview only: `buildServices` loads this module behind
+ * `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`, so the live build never reaches it. The drops' data (their
+ * overlays and counter matrices) comes from `@/content/drops`, an entry of its own that the content chunk never
+ * imports, so a build that loads this module lazily keeps that data in a lazy chunk.
  */
 import type { CompiledContent, Loadout, SaveDoc, SaveStore } from '@/contracts';
 import { content } from '@/content';

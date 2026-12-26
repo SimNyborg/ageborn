@@ -5782,3 +5782,33 @@ live game, so the owner can try finished features on a phone before they ship. R
 - **The workflow keeps the live steps as they were and adds the preview in steps that cannot fail the job**
   (`continue-on-error`), skipped when `main-ipy06f` has no preview mode yet or the preview is over 450 MB. Source
   maps are off in the preview build (about 23 MB the owner never uses).
+
+### Owner preview, review follow-ups (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (review of 7633e683).
+
+- **The storage install fails closed (FIX 1).** If a real `localStorage`, `sessionStorage` or `indexedDB` exists but
+  its view does not take (a browser or an extension that pins Web Storage), `installPreviewStorage` throws
+  `PreviewStorageRefused` before it writes anything: the views go in first and the seed runs only once all of them are
+  in place. `bootPreviewStorage` then puts a one-line notice (`preview.refused`) on the page and throws again. As this
+  module loads first in the entry graph, the throw stops every other module, so the game never runs on the live
+  storage. The notice takes the boot splash's hourglass's place (the splash is opened to screen readers) and reads from
+  `preview.en.json` directly, since the i18n module never runs. The module's one import is that JSON file; the live
+  build stays byte for byte the same (checked). Unit tests cover a pinned `localStorage`, a pinned `sessionStorage`,
+  a frozen `IDBFactory` and the notice; the Playwright verifier pins `localStorage` in a real browser and checks the
+  notice, an empty `#app`, zero raw writes and unchanged live keys.
+- **A preview step that hangs cannot fail the job (FIX 2).** Each preview step has `timeout-minutes` (checkout 5,
+  build 15, add to site 5). A timed-out step counts as failed, `continue-on-error` applies and the live game deploys.
+- **The size guard is a whole-site budget.** `SITE_BUDGET_MB: 950` (replacing `PREVIEW_MAX_MB: 450`) compares live
+  plus preview, so live growth alone can never push a deploy with the preview past the 1 GB Pages limit. 0 turns the
+  preview off (the checkout step is skipped).
+- **No partial preview in a deploy.** The preview moves into `dist/preview` with one `mv` within the workspace's file
+  system (a single rename). If `dist/preview` exists or the two folders are on different file systems, the step stops
+  without touching `dist/`.
+- **The seed copies the founder keepsake** (`ageborn.founder`, read-only, with the slots), so a fresh preview save
+  keeps Founder status when the preview's code cannot read its copy of the live save.
+- **Correction.** The earlier entry says the views cover "the sprite cache". They cover `ageborn.strips.recent` (Web
+  Storage) but not the Cache API store `ageborn-strips-v1`, which the two builds share. Its keys carry the base path,
+  so no art crosses between them; they only share its 40-strip cap. Left as it is.
+- Cheap copy fixes: the link page's intro no longer says "one" feature per link, and the three loaders' headers name
+  the owner preview gate.

@@ -45,6 +45,26 @@ Linksiden åbner du med **https://simnyborg.github.io/ageborn/preview/?dev=1**. 
 automatisk, hver gang `main` får en ny udgave; vil du have det allernyeste fra `main-ipy06f` med det samme, kan man køre
 "Deploy to GitHub Pages" manuelt under Actions på GitHub (knappen "Run workflow").
 
+## Review follow-ups (feedback on 7633e683)
+
+Both FIX items and the five nits the orchestrator picked are done (`docs/decisions.md`, "Owner preview, review
+follow-ups"):
+
+- **FIX 1, fail closed.** If the page has a storage the preview cannot replace, the install throws before it writes
+  anything, the page shows "This browser would not give the preview its own save, so the preview did not start. Your
+  live game is untouched." in place of the splash's hourglass, and the throw stops the entry graph, so no other module
+  runs. Unit tests: pinned `localStorage`, pinned `sessionStorage`, frozen `IDBFactory`, the notice in and outside the
+  splash. In a real browser (the verifier's new step 9, `localStorage` pinned with `configurable: false`): the notice
+  shows, `#app` stays empty, no tag, no controller, zero raw Storage writes, and every key is byte for byte unchanged.
+  The reviewer's own case (two opens with a pinned storage, which wrote 21 unprefixed keys before) now writes none.
+- **FIX 2, hangs.** `timeout-minutes` on the three preview steps: 5, 15 and 5.
+- **Nits taken:** a site budget over live plus preview (`SITE_BUDGET_MB: 950`, replacing `PREVIEW_MAX_MB`); the preview
+  enters `dist/` by one same-file-system `mv`, so a failed or timed-out step never leaves a partial `dist/preview`
+  (tried on dummy trees: fits, already there, over budget); the founder keepsake is in the seed; the three loaders'
+  stale headers; the link page's intro ("Each link opens the game, or a dev page, with unreleased features switched
+  on."). The decisions log also corrects its "sprite cache" wording (nit 2): the Cache API store stays shared.
+- **Not taken:** nit 5 (show the preview's storage use, or smaller rings). The orchestrator left it out.
+
 ## What was built, per phase
 
 ### 1. A preview build mode
@@ -104,14 +124,15 @@ automatisk, hver gang `main` får en ny udgave; vil du have det allernyeste fra 
 `dist`), and so are the triggers (push to `main` and `claude/**`, `workflow_dispatch`), the concurrency group and the
 30-minute deploy timeout. After the live build, three steps with `continue-on-error: true` check out `main-ipy06f` into
 `preview-src/`, run `npm ci` and `npx vite build --mode preview` there (skipped with a warning if that head has no
-preview mode yet), and copy `dist-preview` to `dist/preview/` unless it is over 450 MB. A manual run refreshes the
+preview mode yet), and move `dist-preview` to `dist/preview/` unless live plus preview is over the 950 MB site budget. Each preview step
+has a timeout (5, 15 and 5 minutes). A manual run refreshes the
 preview from `main-ipy06f`'s current head. actionlint 1.7.7 (release binary from github.com) reports nothing.
 
 ### 5. Local verification
 
 Both builds served as Pages serves them (`dist` at `/ageborn/`, `dist-preview` at `/ageborn/preview/`, one origin) and
 checked with Playwright by `tools/preview/verifyOwnerPreview.mjs` (committed, so the reviewer can run it; how-to at its
-top). All 70 checks pass:
+top). All 76 checks pass (70 before the review follow-ups, plus the pinned-storage case):
 
 - the live build: no tag, no robots meta; with `?dev=1&sig=1|3`, `mint=1`, `sig=1&paths=1`, `merge=1` (and
   `game=1`) it loads none of the preview chunks and writes no switch keys; its `?dev=1` page has no preview links;
@@ -143,7 +164,8 @@ Only the live source maps differ (they list the new, empty modules).
 - `npm run typecheck`, `npm run lint`: clean.
 - `npx vitest run src/app tests/integrity src/i18n src/dev`: green (after fixing two integrity findings in my own CSS:
   a focus ring outside keyboard navigation and a raw `cubic-bezier`).
-- Full suite (`npx vitest run`): 578 files passed, 1 skipped; 11,433 tests passed, 3 skipped. `npm run build`: green, and its
+- Full suite (`npx vitest run`): 578 files passed, 1 skipped; 11,433 tests passed, 3 skipped (after the review
+  follow-ups: 11,440 passed, 3 skipped; the live build is still byte for byte the baseline's, 0 of 3,714 files differ). `npm run build`: green, and its
   output is the baseline's byte for byte (above).
 
 ## Not done, risks and questions
@@ -152,8 +174,8 @@ Only the live source maps differ (they list the new, empty modules).
   (the preview is built from there and the build step checks that the head has the preview mode). Until both, the
   live deploy runs as before and the preview steps skip with a warning.
 - **Deploy time.** The site goes from about 3,800 to about 7,600 files. The workflow note records 222 MB/3,200-file
-  deploys that took over 10 minutes to sync; the 30-minute timeout stays. If a deploy times out, lower
-  `PREVIEW_MAX_MB` to 0 in the workflow to leave the preview out until Pages is quicker. For the reviewer: worth
+  deploys that took over 10 minutes to sync; the 30-minute timeout stays. If a deploy times out, set
+  `SITE_BUDGET_MB` to 0 in the workflow to leave the preview out until Pages is quicker. For the reviewer: worth
   watching the first deploy's time.
 - **Storage quota.** The preview shares the origin's localStorage quota (about 5 MB in most browsers) with the live game
   and every other Pages project of the account. The seed copies only the save slots and flags (tens of KB), but the

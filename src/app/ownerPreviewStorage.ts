@@ -11,9 +11,16 @@
  * shared with `ownerPreviewLinks.tsx`, and the entry imports that chunk first; `tools/preview/verifyOwnerPreview.mjs`
  * checks the result).
  * In the live build that branch tests the build-time literal `false` (`vite.config.ts`), the module has no effect and
- * the bundler drops it: the live game's storage and the live build's bytes are untouched. The module imports nothing,
- * so it never moves another module between the live build's chunks.
+ * the bundler drops it: the live game's storage and the live build's bytes are untouched. Its one import is the
+ * preview's string table (plain data, used only in that branch), so it never moves another module between the live
+ * build's chunks.
+ *
+ * The install fails closed. When the page has a real storage the preview could not replace (a browser or an extension
+ * that pins Web Storage), it writes nothing, puts a one-line notice on the page and throws, which stops the whole
+ * entry graph before any other module runs: the preview never reaches the live save, not even once.
  */
+import previewStrings from '@/i18n/preview.en.json';
+
 
 /** The prefix in front of every key and database name the preview writes. */
 export const PREVIEW_PREFIX = 'ageborn.preview/';
@@ -26,9 +33,10 @@ export const SEEDED_KEY = '.seeded';
  * the small "seen it" flags, so the preview does not repeat hints the owner has dismissed. The replays, the event log,
  * the backups, caches and an open match record stay behind: they are large or only make sense in the live game.
  */
-// The save's slot keys (`SAVE_KEYS.slotA`, `slotB` in `src/save/defaults.ts`; a test holds them equal), written out:
-// importing the save's module here would move it into the live build's entry chunk.
-export const SEED_KEYS: readonly string[] = ['ageborn.save.A', 'ageborn.save.B'];
+// The save's slot keys (`SAVE_KEYS.slotA`, `slotB` in `src/save/defaults.ts`) and the founder keepsake
+// (`FOUNDER_KEEPSAKE_KEY` in `src/save/founder.ts`), which outlives a save the preview's code cannot read; a test holds
+// them equal. Written out: importing the save's modules here would move them into the live build's entry chunk.
+export const SEED_KEYS: readonly string[] = ['ageborn.save.A', 'ageborn.save.B', 'ageborn.founder'];
 export const SEED_KEY_PREFIXES: readonly string[] = ['ageborn.hud.', 'ageborn.home.', 'ageborn.capsuleShow', 'ageborn.stakes.'];
 
 /** The part of Web Storage the views use and give (the `Storage` interface, without named properties). */
@@ -121,8 +129,11 @@ export interface IdbFactoryLike {
   databases?(): Promise<{ name?: string; version?: number }[]>;
 }
 
-/** Keeps every IndexedDB database the page opens or deletes behind `prefix` (the game uses none today). */
-export function namespaceIndexedDb(idb: IdbFactoryLike, prefix: string = PREVIEW_PREFIX): void {
+/**
+ * Keeps every IndexedDB database the page opens or deletes behind `prefix` (the game uses none today). Returns false
+ * when the factory would not take the renamed methods.
+ */
+export function namespaceIndexedDb(idb: IdbFactoryLike, prefix: string = PREVIEW_PREFIX): boolean {
   const open = idb.open.bind(idb);
   const del = idb.deleteDatabase.bind(idb);
   const list = idb.databases?.bind(idb);
@@ -131,6 +142,7 @@ export function namespaceIndexedDb(idb: IdbFactoryLike, prefix: string = PREVIEW
   if (list) {
     idb.databases = async () => (await list()).filter((d) => d.name?.startsWith(prefix) === true).map((d) => ({ ...d, name: (d.name as string).slice(prefix.length) }));
   }
+  return idb.open !== open && idb.deleteDatabase !== del;
 }
 
 /** The page globals the preview replaces. */
@@ -147,6 +159,19 @@ export interface PreviewStorageReport {
   indexedDB: boolean;
   /** Live keys copied on this open (0 after the first). */
   seeded: number;
+}
+
+/**
+ * Thrown by {@link installPreviewStorage} when the page has a storage the preview could not keep apart. `part` names
+ * it. Nothing was written when it is thrown.
+ */
+export class PreviewStorageRefused extends Error {
+  readonly part: 'localStorage' | 'sessionStorage' | 'indexedDB';
+  constructor(part: 'localStorage' | 'sessionStorage' | 'indexedDB') {
+    super(`The owner preview could not keep ${part} apart from the live game's, so it did not start.`);
+    this.name = 'PreviewStorageRefused';
+    this.part = part;
+  }
 }
 
 /** Reads a storage global, which throws in some blocked modes (then it is left alone: there is nothing to share). */
@@ -175,34 +200,119 @@ export function reseedInstalled(): number {
   return installedBase ? reseedFromLive(installedBase.storage, installedBase.prefix) : 0;
 }
 
+/** Reads `indexedDB`, which throws in some blocked modes (then there is nothing to keep apart). */
+function readIndexedDb(win: PreviewWindow): IdbFactoryLike | null {
+  try {
+    return win.indexedDB ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Puts the preview's views in place of `localStorage` and `sessionStorage` on `win` (the page's window), renames its
  * IndexedDB databases, and copies the live save on the first open. Run it before any module that stores anything.
+ *
+ * Fails closed: when a storage exists but its view did not take, it throws {@link PreviewStorageRefused} before it
+ * writes anything (the seed runs only once both views are in place), so the caller can stop the page.
  */
 export function installPreviewStorage(win: PreviewWindow, prefix: string = PREVIEW_PREFIX): PreviewStorageReport {
   const report: PreviewStorageReport = { localStorage: false, sessionStorage: false, indexedDB: false, seeded: 0 };
   const local = readGlobal(win, 'localStorage');
   if (local) {
-    report.seeded = seedFromLive(local, prefix);
-    report.localStorage = replace(win, 'localStorage', namespacedStorage(local, prefix));
-    installedBase = { storage: local, prefix };
+    if (!replace(win, 'localStorage', namespacedStorage(local, prefix))) throw new PreviewStorageRefused('localStorage');
+    report.localStorage = true;
   }
   const session = readGlobal(win, 'sessionStorage');
-  if (session) report.sessionStorage = replace(win, 'sessionStorage', namespacedStorage(session, prefix));
-  try {
-    if (win.indexedDB) {
-      namespaceIndexedDb(win.indexedDB, prefix);
-      report.indexedDB = true;
+  if (session) {
+    if (!replace(win, 'sessionStorage', namespacedStorage(session, prefix))) throw new PreviewStorageRefused('sessionStorage');
+    report.sessionStorage = true;
+  }
+  const idb = readIndexedDb(win);
+  if (idb) {
+    let renamed: boolean;
+    try {
+      renamed = namespaceIndexedDb(idb, prefix);
+    } catch {
+      renamed = false;
     }
-  } catch {
-    // no IndexedDB in this browser mode: nothing to keep apart
+    if (!renamed) throw new PreviewStorageRefused('indexedDB');
+    report.indexedDB = true;
+  }
+  if (local) {
+    report.seeded = seedFromLive(local, prefix);
+    installedBase = { storage: local, prefix };
   }
   return report;
+}
+
+/** The parts of a page element the refusal notice uses. */
+export interface NoticeElement {
+  textContent: string | null;
+  setAttribute(name: string, value: string): void;
+  removeAttribute?(name: string): void;
+  appendChild?(node: unknown): unknown;
+  style: { cssText: string; display?: string };
+}
+
+/** The part of `Document` the refusal notice needs. */
+export interface NoticeDocument {
+  readonly body: { appendChild(node: unknown): unknown } | null;
+  createElement(tag: 'p'): NoticeElement;
+  querySelector?(selector: string): NoticeElement | null;
+}
+
+const NOTICE_LOOK =
+  'max-width:min(34em,calc(100vw - 48px));padding:14px 20px;border-radius:14px;' +
+  'background:var(--ui-text,#f4efe4);color:var(--ui-ink,#1d1405);border:2px solid var(--ui-ink,#1d1405);' +
+  'box-shadow:0 4px 0 rgba(6,8,12,0.45);font:600 16px/1.45 var(--ui-font-text,system-ui,sans-serif);text-align:center';
+
+/**
+ * Puts the one-line notice of a refused install on the page. The game never starts, so the boot splash stays: the
+ * notice takes the place of its turning hourglass (which would say "still loading"), and the splash, decorative until
+ * now, is opened to screen readers. Without the splash it stands alone in the middle of the page. The text comes from
+ * the preview's string table, as the i18n module has not run.
+ */
+export function showRefusalNotice(doc: NoticeDocument): void {
+  const p = doc.createElement('p');
+  p.setAttribute('role', 'alert');
+  p.setAttribute('data-preview-refused', '');
+  p.textContent = previewStrings.preview.refused;
+  const splash = doc.querySelector?.('#splash') ?? null;
+  const column = doc.querySelector?.('#splash .sp') ?? null;
+  if (splash && column?.appendChild) {
+    for (const sel of ['#splash .sp-turn', '#splash .sp-line']) {
+      const el = doc.querySelector?.(sel);
+      if (el) el.style.display = 'none';
+    }
+    splash.removeAttribute?.('aria-hidden');
+    p.style.cssText = `margin:calc(var(--e,48px) * 0.3) 0 0;${NOTICE_LOOK}`;
+    column.appendChild(p);
+    return;
+  }
+  if (!doc.body) return;
+  p.style.cssText = `position:fixed;inset:0;margin:auto;height:max-content;z-index:2147483000;${NOTICE_LOOK}`;
+  doc.body.appendChild(p);
+}
+
+/**
+ * The preview page's start: {@link installPreviewStorage}, or, when it refuses, the notice and the error again. Run
+ * as this module loads, the throw is what fails closed: a module that throws while it loads stops every module that
+ * imports it, and `main.tsx` (the entry) imports this one first, so no other module of the game runs on the live
+ * storage.
+ */
+export function bootPreviewStorage(win: PreviewWindow, doc: NoticeDocument): PreviewStorageReport {
+  try {
+    return installPreviewStorage(win);
+  } catch (err) {
+    showRefusalNotice(doc);
+    throw err;
+  }
 }
 
 /** What the install did on this page (null outside the preview build, and in tests). */
 export let previewStorageReport: PreviewStorageReport | null = null;
 
 if (__AGEBORN_OWNER_PREVIEW__ && typeof window !== 'undefined') {
-  previewStorageReport = installPreviewStorage(window as unknown as PreviewWindow);
+  previewStorageReport = bootPreviewStorage(window as unknown as PreviewWindow, document as unknown as NoticeDocument);
 }
