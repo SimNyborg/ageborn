@@ -6,12 +6,18 @@
  * smooth scroll is in flight, a target read before the measuring pass applied, or a scroll handed to the wrong
  * ancestor all end in a stale spot. This module owns the jump instead:
  *
- * 1. Wait a frame when a measuring pass was just applied, then read the target from the laid-out section.
- * 2. Scroll the album's own scroller (never the window or another ancestor) to that target.
+ * 1. When a measuring pass was just applied, wait a frame and hand over to `measured` (the album records each
+ *    section's real size and lets the pass go), so the scroll runs over lazy sections whose sizes are already right.
+ * 2. Read the target from the laid-out section and scroll the album's own scroller (never the window or another
+ *    ancestor) to it: a long way goes instantly to within {@link GLIDE_SCREENS} of it, then glides in.
  * 3. Wait until the scroll settles: `scrollend` where the engine has it, else the scroll stays still for a few
  *    frames, with a timer cap for a hidden tab.
- * 4. Let the measuring pass go, then follow the target for a few frames and correct with an instant scroll
- *    whenever it is off by more than a few px, until it has stayed put (lazy sections may still draw in).
+ * 4. Follow the target for a few frames and correct with an instant scroll whenever it is off by more than a few
+ *    px, until it has stayed put (lazy sections may still draw in).
+ *
+ * The pass is never held while the scroll runs (round 3): with every section laid out, each layout the frame needs
+ * (the tiles sharpening their portraits read their boxes) lays out the whole album, which made a jump cost two to four
+ * times a plain scroll and starved CI's WebKit and slower iPads.
  *
  * A wheel or touch by the player cancels the pending correction, so the jump never fights a hand on the scroll.
  * DOM-free apart from the small `JumpScroller` shape, so the steps run in unit tests with a fake scroller.
@@ -23,10 +29,22 @@ export const LAND_TOLERANCE = 4;
 export const QUIET_FRAMES = 6;
 /** Whatever happens, the jump settles after this long (rAF pauses in a hidden tab). */
 export const SETTLE_CAP_MS = 1600;
-/** After the release, the check ends once the target has stayed put for this many frames... */
-export const CHECK_STABLE_FRAMES = 3;
-/** ...or after this long. */
-export const CHECK_CAP_MS = 500;
+/**
+ * A smooth jump glides at most this many screens (of the scroller's height): a longer one first goes instantly to
+ * that distance before the target, then glides in (round 3). A glide over thousands of px drew every section and
+ * sharpened every tile it passed on a slow engine (the portraits' fling guard reads a 120 ms gap between scroll
+ * events as rest), which cost a jump two to three times a plain scroll and starved CI's WebKit.
+ */
+export const GLIDE_SCREENS = 0.75;
+/** After the scroll settles, the check ends once the target has stayed put for this many frames... */
+export const CHECK_STABLE_FRAMES = 4;
+/**
+ * ...or after this many frames. Counted in frames, not ms (round 3): on a slow engine a frame takes 200 ms or more, and
+ * a 500 ms cap ended the check after two frames, before the sections near the landing had drawn in.
+ */
+export const CHECK_MAX_FRAMES = 40;
+/** A timer ends the check only where frames stop (a hidden tab). */
+export const CHECK_CAP_MS = 4000;
 
 /** The parts of the scroll container the jump uses. */
 export interface JumpScroller {
@@ -59,12 +77,14 @@ export interface JumpOptions {
   readonly target: () => number;
   /** Smooth scroll (false under Reduce motion and for the open-at-an-age jump). */
   readonly smooth: boolean;
-  /** A measuring pass was just applied: wait a frame before reading the target. */
+  /** A measuring pass was just applied: wait a frame, run `measured`, then read the target. */
   readonly wait: boolean;
+  /** Runs in the frame after a measuring pass was applied, before the target is read: record sizes, let the pass go. */
+  readonly measured?: () => void;
   /** The engine fires `scrollend` on the scroller. */
   readonly hasScrollEnd: boolean;
   readonly env: JumpEnv;
-  /** Runs once when the scroll has settled (or the jump ends early), before the final check: lets the measuring pass go. */
+  /** Runs once when the jump ends, however it ends (a pass still on, as when it is cancelled first, goes). */
   readonly release?: () => void;
   readonly onEnd?: (r: JumpResult) => void;
   /** A wheel or touch this returns true for does not cancel the jump (the chip strip's own sideways drag). */
@@ -86,11 +106,19 @@ export function needsCorrection(current: number, target: number, tolerance = LAN
   return Math.abs(current - target) > tolerance;
 }
 
+/** Where a smooth jump from `current` to `target` starts its glide: no farther than {@link GLIDE_SCREENS} away. */
+export function glideFrom(current: number, target: number, screen: number): number {
+  const most = Math.round(Math.max(0, screen) * GLIDE_SCREENS);
+  if (Math.abs(target - current) <= most) return current;
+  return target > current ? target - most : target + most;
+}
+
 /** Runs one jump; returns a function that cancels it (safe to call more than once). */
 export function startJump(o: JumpOptions): () => void {
   const { scroller: s, env } = o;
   let live = true;
   let released = false;
+  let settled = false;
   let frame = 0;
   let cap = 0;
   let last = Number.NaN;
@@ -122,18 +150,19 @@ export function startJump(o: JumpOptions): () => void {
     o.onEnd?.(r);
   };
 
-  // the scroll has settled: let the measuring pass go, then follow the target a few frames and correct whenever it
-  // is off, until it has stayed put for CHECK_STABLE_FRAMES (lazy sections near the landing may still draw in, and
-  // without scroll anchoring their growth moves the target; review FIX 1)
+  // the scroll has settled: follow the target a few frames and correct whenever it is off, until it has stayed put
+  // for CHECK_STABLE_FRAMES (lazy sections near the landing may still draw in, and without scroll anchoring their
+  // growth moves the target; review FIX 1)
   function onSettled(): void {
-    if (!live || released) return;
+    if (!live || settled) return;
+    settled = true;
     stop();
-    release();
     s.addEventListener('wheel', onHand, { passive: true });
     s.addEventListener('touchstart', onHand, { passive: true });
     cap = env.setTimeout(() => end({ corrected, cancelled: false }), CHECK_CAP_MS);
     let prev = Number.NaN;
     let stable = 0;
+    let checks = 0;
     const check = () => {
       frame = env.raf(() => {
         frame = 0;
@@ -145,7 +174,7 @@ export function startJump(o: JumpOptions): () => void {
         }
         stable = Math.abs(want - prev) <= LAND_TOLERANCE ? stable + 1 : 0;
         prev = want;
-        if (stable >= CHECK_STABLE_FRAMES) end({ corrected, cancelled: false });
+        if (stable >= CHECK_STABLE_FRAMES || ++checks >= CHECK_MAX_FRAMES) end({ corrected, cancelled: false });
         else check();
       });
     };
@@ -155,7 +184,7 @@ export function startJump(o: JumpOptions): () => void {
   function watch(): void {
     frame = env.raf(() => {
       frame = 0;
-      if (!live || released) return;
+      if (!live || settled) return;
       const now = s.scrollTop;
       quiet = now === last ? quiet + 1 : 0;
       last = now;
@@ -172,7 +201,13 @@ export function startJump(o: JumpOptions): () => void {
   const begin = (already = Number.NaN) => {
     if (!live) return;
     const top = clampTop(s, o.target());
-    if (top !== already) s.scrollTo({ top, behavior: o.smooth ? 'smooth' : 'auto' });
+    if (top !== already) {
+      if (o.smooth) {
+        const from = glideFrom(s.scrollTop, top, s.clientHeight);
+        if (from !== s.scrollTop) s.scrollTo({ top: from, behavior: 'auto' });
+      }
+      s.scrollTo({ top, behavior: o.smooth ? 'smooth' : 'auto' });
+    }
     if (o.hasScrollEnd) s.addEventListener('scrollend', onSettled);
     s.addEventListener('wheel', onHand, { passive: true });
     s.addEventListener('touchstart', onHand, { passive: true });
@@ -187,6 +222,7 @@ export function startJump(o: JumpOptions): () => void {
     if (!o.smooth) s.scrollTo({ top: first, behavior: 'auto' });
     frame = env.raf(() => {
       frame = 0;
+      o.measured?.();
       begin(first);
     });
   } else begin();
