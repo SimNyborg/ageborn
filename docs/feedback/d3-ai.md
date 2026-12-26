@@ -100,3 +100,53 @@ Nits:
 
 ### Orchestrator (2026-12-26)
 Do item 1 (the dive answers must not help the diver): the real-sim A/B against mono_dive with each dive rule alone, the cause, a tune inside the design; if the design's own rule is what costs, write the numbers to D3-LEAD in docs/requests/ and keep the rule off behind its tier until the lead rules. Take the nits (a direction pinned in signatures3.real.test.ts once you have a measure; a wider sample in "What moves").
+
+## d3-ai A3 round 5 (bbb13ba0) (REVIEW-D3S, orchestrator's local review, 2026-12-26): FIX
+
+Checked origin/d3-ai 2b55d24f (bbb13ba0 plus the report) as a trial merge on main-ipy06f b0f1a96c. Only `docs/decisions.md` conflicts: two appends, keep both. The trial merge carries exactly the branch's `src`, `tools` and `tests` delta. Round 5 changes `sig3Cell` (the cap is gone), `splitWanted` (a diver splits the wave only within its search reach of the own front), the book's dive fact (`search`), two tests, a decisions entry, two requests and the report. My scripts and outputs are in `rev7/d3s-r5/` (`probe-r5.mts` is round 4's `probe-split.mts` with each rule alone, the trains, base damage and per-match lines; `analyze.py` and `agg.py` do the paired sums).
+
+What holds:
+- **Live, drop 1 and drop 2 do not move.** 54 seeded bot-vs-bot matches on each tree: signatures 0, 1 and 2; Short, Standard, w1.medieval, w1.gunpowder, w1.industrial and w1.modern; 3 seeds; Generals on their War Plans, tiers III to IX. Final hash, command count and command hash match on all 54. The trial merge also plays w1.modern exactly like the branch (12 of 12 probe cells identical), so main's newer content does not touch Modern.
+- **Checks.** `tsc` is clean on both configs, and `eslint .` is clean. Tests: 58 files, 751 tests pass (all of src/ai, the goldens, the content signature tests, tools/test `signatures3*` and `exploits`, and integrity `determinism`, `layers`, `signatures`, `ids`, `lint-rules`). My checkout was sparse (no art), so I added the three non-code files `tsc` reads; no error was in code.
+- **Determinism and layering.** The new code is integer math on milli-lu (`Math.trunc`, `dist`), with no `Math.random`, `Date` or floats. Only `src/ai` files change, and the layers test passes. real3's replay check found no nondeterminism.
+- **The cause the builder names holds.** I rebuilt the pre-fix state: the branch's tree with 8a626224's `sig3.ts` and `book.ts`. There the round 4 failure comes back:
+  - Warden, baseline plan, seeds 8100 and up (n 48): dive damage +29%, +19% and +14% at V, VII and IX. The proxy goes from 2.8% to 9.0%, with 9 paired matches better for the proxy and 0 worse. At V the bot trains 5.0 Bazookas a match against 7.4 off, and 8.4 Riflemen against 5.4.
+  - The capped cell alone: dive damage +17%, +9% and +7%, with 5.7 Bazookas and 8.0 Riflemen a match at V.
+  - Boomsworth on his War Plan: dive damage +15%, +14% and +10%, with 8.5 Bazookas a match at V against 11.4 off.
+  - With the fix, the trains match the off arm (Warden V: 7.3 against 7.4 Bazookas, 5.3 against 5.4 Riflemen). The cell alone now lowers dive damage (-2.8% over 1,728 paired matches).
+  - The uncapped value only feeds the train score and the counter goal, which multiply or compare it, so nothing misreads a value above 1. A18.17.18 says "×1.25" with no cap.
+- **Dive damage no longer rises.** Pooled over 2,880 paired matches it is -1.3% with the drop-3 AI on: Warden, Boomsworth and Echo, baseline plans and War Plans, tiers V, VII and IX, six seed sets, the proxy on alternating sides. Base damage taken is -2.9%. On round 4's own seed sets, Warden on the baseline plan, the proxy now goes from 3.8% to 4.5% with the AI on (round 4: 3.5% to 11.1%).
+- **Each rule alone** (24 cells, 1,152 paired matches), dive damage against all rules off: the estimate +0.2%, the anti-air cell -2.4%, the split (with no-form-up) +0.3%, the hold break +0.1%.
+- **General play and the Fuse rule.** Round 4's `real3.mts` (120 General matches, 40 replays, 240 A/B matches) gives output byte for byte identical to round 4's run, so the fix does not move General play. Planter trains with no front on the lane or in the queue: 27 of 297 with the rule on, 45 of 310 with it off. Round 4's decision-time check of the Fuse rule stands.
+- **The hold break** fires (47 taps in the on arms at VII and IX). Alone it changes no outcome and costs nothing.
+- **Nothing else gets exploitable.**
+  - `exploits --signatures 3 --formats w1.modern --mode smoke --matches 8` (75 rows, 1,040 matches): no crash, and every row is identical to the pre-fix tree.
+  - GATES-3's drop-3 proxies at smoke size (`tools/signatures/drop3.ts proxies --signatures 3 --matches 16 --formats w1.modern`): the win shares are identical to the pre-fix tree. Dive strikes fall from 148 to 117, and spoiled dives rise from 26 to 35.
+  - `mono_air` wins 87.5% there and `heal_ball` fails, on both trees. Against `mono_air` with the drop-3 AI off, the proxy wins 78.5%, and 77.7% with it on (432 pairs). That is content, for GATES-3 and CONTENT-3, not this track.
+- **Round 4's nits.** The epics request is filed (`sig3-ai-epic-plans.md`). A direction is pinned: with the cap put back on line 121 alone, the new test fails ("expected 41 to be greater than or equal to 46"), and so do the two rules tests. "What moves" names its sample and is wider. The `sig3OffContent` duplicate is noted under "Not done yet".
+
+1. **The narrowed split still helps the diver: the proxy wins more with the drop-3 AI on.**
+   - Where: `src/ai/sig3.ts` `splitWanted` (the diver trigger, V+). Also the report's "Round 4 FIX" (its table and "The proxy never wins more with the rules on") and `docs/requests/sig3-ai-split-wave.md` ("it costs about nothing").
+   - Problem: dive damage is fixed, but the proxy's wins are not, and the split causes it. The rule stays on, but round 4 allowed only two outcomes: a rule that no longer costs, or a rule that is off and filed with the lead. The builder's probe seats the proxy on side 0 only and looks at dive damage, so it misses this.
+   - Evidence: GATES-3's `mono_dive` against the bot, w1.modern, signatures 3, paired seeds, the proxy on alternating sides:
+     - All rules on against off: the proxy goes from 2.64% to 3.23% over 2,880 paired matches. 25 matches turn the proxy's way and 8 the bot's (sign test p = 0.005).
+     - The split alone (V+ plans with the answers and timing off): 2.64% to 3.09%, 18 matches against 5 (p = 0.01). Dive damage +0.5%, base damage +1.2%.
+     - Every rule but the split: 2.78% to 2.86%, 6 against 4 (p = 0.75). Dive damage -2.1%, base damage -3.4%.
+     - The anti-air cell alone: 7 against 2 (p = 0.18), with dive damage -2.8% and base damage -4.2%. No clear cost.
+     - The split's cost repeats on every new seed set: 3 against 1 in the first batch (24 cells); 8 against 2 on new seeds in the four cells where the first batch rose (576 pairs); 7 against 2 on a set fixed in advance (seeds 10100 and up, n 96 a cell, 12 cells). In that last set the split alone also raises dive damage by 1.4%, and Boomsworth on his War Plan at VII by 13% ± 6.
+   - Fix:
+     - Switch the diver trigger off now. `splitWanted` keeps the Clock Titan and Moon Whale triggers. The request already recommends this.
+     - Update the rules test: a ready diver no longer splits.
+     - Keep the request open for the lead, with these win numbers: narrowed or not, the split costs wins. Ask for it back only with a measured gain.
+     - In the report, add the proxy's score on alternating sides to the table, and correct "the proxy never wins more" and "costs about nothing".
+
+Nits:
+- The report says "No form-up never fires here". It does: with V+ plans on, it reads in every cell (631 reads in the on arms), early in a match before the first anti-air is out. It costs nothing measurable (the arm with every rule but the split includes it), so only the line needs correcting.
+- The direction test's margin is one Bazooka (47 against 46 over 8 seeds), so an unrelated content or brain change can break it. Give it a tolerance that still catches the cap, for example `on.bazooka >= off.bazooka - 2` (the cap gives 41 against 46), or compare seed by seed.
+- The report's probe always seats the proxy on side 0, and the side changes which matches flip. Alternate the sides, as GATES-3's tools and round 4's probe do.
+
+### Verification (orchestrator, adversarial verifier on fresh seeds 13100+, 2,400 paired matches per arm)
+CONFIRMED. On fresh seeds the split still leans the proxy's way (AI on against off 18 against 8; on against diver trigger off 12 against 5); pooled with the reviewer's seeds, on against off is 43 against 16 (p=0.0006) and the split's own cost 22 against 7 (p=0.008). With the diver trigger off there is no cost (12 against 7, p=0.36). The split fires in 912 of 2,400 matches, so it is not rare. Note: the review's "split alone" arm also includes no-form-up; the trigger-off arm isolates the split and backs the finding. With the fix, signatures3.rules.test.ts ("reads a cycle as ready from its glint, and a split threat") must change. Scripts: S/rev7/v5ai-out/.
+
+### Orchestrator (2026-12-26)
+FIX 1 as written: switch the diver trigger in splitWanted off (keep Clock Titan and Moon Whale), update the rules test, refile the win numbers with the lead in docs/requests/sig3-ai-split-wave.md, and correct the report's "the proxy never wins more" and "costs about nothing". Take the nits (no form-up does fire; widen the direction test's margin; seat the proxy on alternating sides in the report's probe). Push and write READY in your report.
