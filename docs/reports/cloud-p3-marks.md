@@ -775,10 +775,11 @@ medal spot (`arm_r -2.5, 36`). Its medal sits on the body in every frame (0.3 lu
 - Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
 - Also the Future round (the same), and the Carbineer's medal nudge from review 4's second round.
 - Also the Cosmic round (the same), so every age now has its marks, and the FIX for its review (the Crab Mech's
-  vane, the Star Legionnaire's spire).
+  vane, the Star Legionnaire's spire), and round 4 (main merged, Future and Cosmic re-measured on main's sheets,
+  every marks entry tied to its sheet by a hash and a test).
 - What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and a check of Modern's,
   Future's and Cosmic's spots if drop 3 changes those bodies.
 
-READY FOR REVIEW: f66f34d4
+READY FOR REVIEW: 23144065
 
-Last pushed commit: f66f34d4 (the FIX for the Future and Cosmic review), plus this line.
+Last pushed commit: 23144065 (round 4: main merged, Future and Cosmic re-measured on main's sheets, the sheet hash), plus this line.
