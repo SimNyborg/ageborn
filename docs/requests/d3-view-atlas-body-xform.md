@@ -4,6 +4,11 @@ From: VIEW-3 (branch `d3-view-l`), 2026-12-26, for REVIEW-D3V round 4 item 4. Fo
 `src/visuals/adapters/atlas.ts` (DESIGN Part C WP4: `src/visuals/**`); the lead rules, since no drop-3 track owns the file
 (PLAN-3 section 5).
 
+Status: **done** (2026-12-26, approved by the orchestrator for VIEW-3 round 6). The patch below is applied as is, in its
+own commit ("Apply d3-view-atlas-body-xform (orchestrator)") on `d3-view-l`; the test on the real `AtlasUnitView`
+(REVIEW-D3V round 5 N1: `bodyXformNow().sx` changes sign after a retreat longer than `RETREAT_TURN_MS` and keeps it
+when not turned) is in `src/visuals/test/atlasMotion.test.ts`. Drop 3's switch-on no longer waits on it.
+
 ## Why
 
 The EMP switch turns a Barrier Trooper's hardlight screen off for 3 s, and the overlay (`src/render/signatureFeel.ts`)
