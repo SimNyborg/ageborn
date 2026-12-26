@@ -17,7 +17,12 @@ import { bootRoute } from './onboarding';
 import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
-import { signatureDropFromUrl } from './sigSwitch';
+import { freshSave } from './founder';
+import { pathsFromUrl } from './pathsSwitch';
+import { mintFromUrl } from './mintSwitch';
+import { merge15FromUrl, signatureDropFromUrl } from './sigSwitch';
+import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
+import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
 /** Baked at boot (A17.13): Stone, and Bronze, the second age of every format. */
 export const BOOT_AGES: readonly AgeId[] = ['stone', 'bronze'];
@@ -103,12 +108,13 @@ export async function boot(o: BootOptions): Promise<Booted> {
   const steps: BootStep[] = [];
   const services =
     o.services ??
-    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
+    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), merge15: merge15FromUrl(o.search), mint: mintFromUrl(o.search), paths: pathsFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();
   if (!save && services.meta) {
-    save = services.meta.newSave(services.content, services.clock, o.newSaveSeed ?? services.clock.now() >>> 0);
+    // Queue item 35: a device that held a Founder (a cleared or unreadable save) keeps the mark (`founder.ts`)
+    save = freshSave(services.meta, services.content, services.clock, services.saveStore, o.newSaveSeed ?? services.clock.now() >>> 0);
     await services.saveStore.save(save, { immediate: true });
   } else if (save && services.meta) {
     // Charges, the Supply and Daily banks, quest arrivals and the Daily day move on while away (A6.3).
@@ -123,6 +129,9 @@ export async function boot(o: BootOptions): Promise<Booted> {
     save = await settleAbandoned(services, save);
   }
   steps.push('save');
+
+  // P3: the level marks' switch, for the UI's "Before paying" line (the views read it themselves)
+  levelMarksUi.value = levelMarksEnabled(o.search);
 
   // 2. Apply settings.
   applySettings(services, save?.settings);

@@ -31,9 +31,12 @@ export function fieldSlotOpen(save: SaveDoc, inBattle: boolean = FIELD_SLOT_IN_B
   return inBattle && save.flags[FIELD_SLOT_FLAG] === true;
 }
 
-/** Why the Field slot is locked: the unlock line, or "coming soon" once earned but not yet in battles. */
-export function fieldSlotLockKeys(save: SaveDoc, inBattle: boolean = FIELD_SLOT_IN_BATTLE): { line: string; short: string } {
-  return !inBattle && save.flags[FIELD_SLOT_FLAG] === true ? { line: 'ui.power.fieldSoon', short: 'ui.power.fieldSoonShort' } : { line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' };
+/**
+ * Why the Field slot is locked: its unlock line. Battles play the slot (`FIELD_SLOT_IN_BATTLE`), so a slot the save
+ * earned is open, and there is no "coming soon" state left (item 55 ui-12).
+ */
+export function fieldSlotLockKeys(_save?: SaveDoc): { line: string; short: string } {
+  return { line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' };
 }
 
 /**

@@ -4646,3 +4646,860 @@ PLAN-2 8.4 holds the readings. The decisions:
 - `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
   leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
   other stale number.
+
+## Signatures drop 3 (SIG-LEAD): the lead's design from three drafts, revised after three critics (2026-12-25)
+
+DESIGN A18.17.18 and `docs/signatures/PLAN-3.md` (planned; nothing built). Three drafters wrote the kinds, the Modern
+roster and the merged Future roster in parallel; three critics (balance and sim, players and copy, the plan) then read
+the integrated design against the sources and `src/`. These are the lead's calls, as they stand after the revision.
+- **Scope.** Modern (20) and the merged Future (40), after the owner's merge of Future and Cosmic (item 15). The
+  Samurai Age is separate, but the owner picked it, so item 15 6.4 applies: its contract list (B15.5 of
+  `item15-samurai-age.md`) joins drop 3's M0 (WP0 bumps once) and its own sim track builds the Draw inert beside drop 3.
+- **Fuse: the thrower rule is on, judged at the cast.** A charge fizzles if its planter is dead, stunned or inside the
+  zone of an enemy power whose telegraph is running on the blast tick (item 58 change 8's rule: a phone player's
+  1.0 s telegraph and drag fit). The delay is 2 s (1.5 s left about 0.5 s to notice and drag). The hit splits 30% now
+  and 70% at the blast; radius 40. The blast is no swing: never covered, and it skips the leap filter (a stuck charge
+  rides its carrier anywhere). A carrier dead before the blast, or killed by an earlier impact of the blast's step 13:
+  a point splash at its last x, every target at the secondary share. "Keep hulls apart" is gone: a single file gives no
+  spacing control. Levers `nowBp`, then `needsPlanter` off; the delay never below 2 s.
+- **Dive marks standing troops only.** The search counts troops that did not move in the last movement step
+  (fighting, holding, blocked, firing), because a marching group clears a 50 lu circle by itself in the telegraph and
+  engaged troops cannot be moved by any stance (A2, A18.4; `movement.ts` returns before the stance logic). So Dive is a
+  tax on standing density (held balls, blocked queues, the brawl), never a waste on a moving wave, and the only "move
+  out" left is a held ball breaking its hold with Charge. Telegraphs are 2 s for both shapes (no shortening lever). The
+  strafe cannot be walked off: its answers are a spread front, bait, anti-air and a stun. The point counts itself,
+  distances are centre to centre, searches run where `tick % 5 === 0`. The spoil is judged at the cast too.
+- **The diver flies to its point; the Dive Bomber escorts its front.** During the telegraph the diver flies to the
+  locked x, so plane, shadow and bomb meet (at 1x the shadow was up to 270 px from the plane). Outside a dive the bomber
+  stays within `escortLu` 60 of its own front (bombers never stop and used to park at the enemy gate). `onlyDives` is
+  dropped: it made base bombing unblockable; the drop keeps today's targets at 66 → 44 to pay. `air_base_share` joins
+  G5. The bomb deals 170, cap 6; the strafe starts at half-width 60, cap 4, and the Strafer's lasers 36 → 30.
+- **The EMP switch** keeps the kinds draft's names (`emp.hardlightOffMs`, the `hardlight` event); 3 s. It zeroes the
+  trooper's cover in step 7, so shots of the same tick pass; other stuns keep the built next-tick rule. The cards name
+  the EMP Saboteur, since the EMP Blackout power (turrets only, unchanged) does not switch walls.
+- **The slow-proof run-up is dropped.** It fixed a problem drop 3 created (the Long Shot's new slow in every Future
+  starter deck), added an exception inside the starter deck, broke `kw.momentum`, `kw.snag` and the Rifleman's line,
+  and took the Hush Monk's job. Slows end both chargers' runs, as the Rifleman's already do in Modern: screen the
+  charger behind infantry or kill the slowers first. Charges per match are read at smoke size; lever `runUpLu`.
+- **No `charger` role for the two ranged chargers.** The Wedge's second hit is melee only and `combat.ts` adds its
+  +10 lu to any charge, 0 included, so a ranged Wedge would add only the push lesson 5 removed. Both keep knockback 0.
+- **The splash stagger** (no new field): `collectProjectileImpact` drops a plain shove on a splash shot, so the Assault
+  Gun's HE shell would have done nothing; SIM-B3 copies the shove onto the impact's primary, as the Lead's struck
+  splash does. Inert before drop 3 (every existing shover is melee).
+- **The Star Mortar's volley lands in a fixed row** (`volleyStepLu`), not the built `scatter`: A18.17.1 allows no
+  randomness in a signature. Heal tags and the volley row are identity fields, not counted as decisions.
+- **Primed: five cards, one shared glint, a sim event.** Only cycles that wait for enemies (Dive Bomber, Strafer, EMP
+  Saboteur, Clock Titan, Sky Hermit; the Queue Jumper only if a read shows it matters): the call-ins and the Beacon
+  Keeper fire as soon as they can, so their lights showed nothing to bait. One signal-colour glint at least about 6 px
+  at 844 × 390 instead of nine different parts. The view reads a `primed { id, on }` event and the bots the same flag,
+  both from one helper, so they cannot disagree.
+- **Tags follow the art.** The Asteroid Golem becomes `bio` (Moon rock), the Stand-In loses `mech` (a hologram the
+  drone would "repair"). The Android Pair stays `bio`: a mech tag would take ×3 from every Anti-heavy (the type mod
+  reads `mech` before `light`), and it is the age's chaff and vanguard; it is not a mech by its line, and every mech's
+  line in both ages says "mech". New rule keys `kw.heal.repair.rule` and `kw.heal.mend.rule`.
+- **The Future's one idea** is stated: the City's machines and the Fleet's craft against the Moon's living things, the
+  line the EMP, Repair and Mend split along. Design labels come from each card's object or joke ("Ring Pull", "Disc
+  Bash", "Geode", "Heavy Sigh", "Deck Drones"); no label is a player string. The Deckhand's line is written to its rig
+  (a deflector-disc bash, sound `stagger_bash`), the Crystal Guard's to its slab (it cracks, then bursts). Captions lead
+  with the chip's word; the pulse gets an urgent caption; the fuse is a 1940s sputtering fuse, not an electronic beep.
+- **Duel-visible changes for the strongest twins** (G4 hard, no live-property exemption in the Future): the Walker
+  Mech hits 187 every 2.0 s instead of 140 every 1.5 s (heavier blows, against the Crab Mech's Hardened), the Barrier
+  Trooper takes a wall's shape (HP 650 → 780, damage 47 → 36, against the White Knight), the Board Bandit slows to 90
+  (against the Hover Biker), the Drone Carrier's untargetable riders deal 6 (the drones they replace dealt 8 and could
+  be shot down). The watch list carries item 51 2.2's strongest pairs; a smoke G4 runs on the first C3a and C3b
+  matrices.
+- **Kept from the drafts:** the Sky Fortress stays Flying with `variant: 'carpet'` (the Riders chip was process residue
+  for the family count; variants fix the count); the Rifleman keeps today's slow, text only; the Commando and the
+  Hover Biker deal double to bases (84 → 96, 100 → 132); starter payments as starting values (Assault Gun 84 → 79,
+  Trench Raider 49 → 48, Deckhand 67 → 60); no `shove` role for the Assault Gun, no `reach` role for the Lance Corporal;
+  the Board Bandit overruns small troops only; variants are a field, `SignatureDef.variant`; marks raise power damage;
+  the EMP Blackout power is unchanged; Modern's vanguard becomes the Trench Raider; `plainLevy` strips the Trench
+  Raider's cleave and levies inherit an `onHit` slow.
+- **AI:** the overrunner base-threat read from tier III (drop 2 left Overrun to the matrix, and duels cannot see base
+  damage); the VII+ dodge becomes "break the hold", one Charge tap of 3 s or more for held, unengaged troops only, when
+  its tier's lag leaves time; "a power inside a Crush" became "a power on enemies its own pulse marked". "AI off"
+  stripping moves to GATES-3, which owns `tools/lib/jobs.ts`.
+- **Gates added:** SK1, SK2 and the two-rule-script row in `w2.modern` and `w1.future` (if SK2 does not move, the
+  decision claims come back to the lead); human-latency rows for the timing levers; a WP row for the Modern and Future
+  regions; `decoy_bait`, `splash_stagger` and both chargers' `charge` rows; G1 reports for unchanged air-hitting
+  Commons; item 57's motion check in G10 and REVIEW.
+- **The plan:** M0 holds types, slots, hash tags (drop 3 −81 to −89, the Samurai −91 to −93, with a uniqueness test)
+  and no-op stubs only; SIM-A3 owns the delayed impact in its own module. ART-3 waits for MOTION-LIB's batch per shared
+  card. An interface with item 15 (I15) before C3a: `contentFor({ signatures, merge15 })`, the order drop 1, drop 2,
+  merge, drop 3, Future patches as deltas over item 15's exported merged rows, and a re-sync (C3c) after the merge
+  ships. `drop3.ts` has two parts so one age can ship alone if a kind fails late, with pre-designed fallbacks. F3 is
+  budgeted; tuning reads candidates at 1,000 matches and confirms at release size in cloud rounds.
+- **Declined from the critics:** retagging the Android Pair `mech` (the ×3 above); a per-card target cap on the
+  Crystal Guard's burst (the built Death Blast is uncapped in every age; a chain test, a mirror scenario and damage and
+  radius levers instead); dropping a plain stun's shield in step 7 (it would change drop 1's live-tested timing); a
+  `warPath` patch in the overlay contract (the two nodes land in the switch-on commit, tested with a dev patch).
+- **Effort about 43-57 agent-days** (was 29-36): TUNE-3 12-16 with 3-4 release-size runs, F3 4-6, the rest as drops 1
+  and 2 actually cost; about 18-22 can start now behind the switch. Expected: the merge's release early to mid
+  February 2027, drop 3 early to mid March.
+- **The owner gets two questions** (PLAN-3 section 13): start the inert half now (recommended), and accept about four
+  weeks (three to five) of look-alike Future cards between the merge's release and drop 3's, while other releases may
+  ship (recommended: yes).
+
+## Service ranks: the art swap (queue item 9, RANKS-CODE P3; WP7, WP8, WP9; 2026-12-25)
+
+RANKS-ART's final badges and service frames (`ranks-art` 770695d) replace RANKS-CODE's placeholders. The switch stays
+off.
+- **One API for rank art:** `src/ui/components/ranks/RankBadge.tsx` (`RankBadge`, `RankSeat`, `FrameSwap`) with
+  `badgeForRank(index)`; `components/RankBadge.tsx` and `avatar/rankArt.ts` are deleted, and with them the
+  placeholder gate of P2 (`RANK_ART_PLACEHOLDER`), since no rank art is a placeholder now.
+- **A screen that resizes its portrait in CSS resizes the seat too** (VS's phone queries, the Result's clamp), with the
+  badge at 28% of the portrait, 16 px at least. `RankSeat` keeps its px size; the screen's stylesheet overrides it.
+- **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
+  frame on, from the worn frame when the player taps Wear it.
+- **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
+- **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
+  `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
+  keeps the switch off until all three are in the manifest and the recorded sheet.
+
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+- **I15 round 1** (REVIEW-3): the levy `star_recruit` is in `mergedFutureRows` but never written by drop 3; the
+  existing fields drop 3 changes are one table (ratio over the merged base, or set), drop 3's from C3b on, which the
+  patch-only test reads to exempt set rows and check ratios; display names in drop-3 lines are checked by a names test
+  against ids listed beside each line, and item 15 reports renames as it reports id changes.
+
+## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
+
+- **G3a, the variant rule read literally:** a family outside Flying repeats in an age only when each of its cards
+  carries a `variant` and the variants differ; a plain card beside a variant card fails. The count (at least 20 per
+  age) counts signatures, a family plus its variant. Flying keeps its exception with or without the field.
+- **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
+  overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
+  content error; widening the sim's skip is the lead's call if a roster ever needs it.
+- **The variant chip string is checked in the integrity test** (REVIEW-3's G3a nit): every card with a `variant`
+  needs `kw.<family>.<variant>.name`, except Flying's variants (the Sky Fortress's `carpet` keeps the Flying chip).
+- **Drop 3's tools live beside F2's, not in them:** `tools/signatures/drop3*.ts` while F2-GATES owns the shared tools;
+  `docs/requests/sig3-gates-hooks.md` lists the five places that should call them after F2. Every hook is a no-op on
+  content without drop 3's fields.
+- **Lesson 19 is strict in every drop-3 row:** a scenario, breaker or SK lever row whose kind fired 0 times fails,
+  report-only rows included. A charge row counts its charge swings (a prefilled run-up emits no `charged` event).
+- **Scenario set-ups found by the dry run:** threats come only from drop 3's ages; `heal_tags` plays the healer
+  beside one troop kind at a time (with both, the Hold line bunches them and the foe hits only the nearest);
+  `overrun` plays both sides on Charge with the overrunners meeting the screen first; `volley_row` holds the target
+  350 lu from the mortars, inside their range and outside their minimum.
+- **Mono proxies through a driver:** `MonoDriver` rewrites a train outside the group to the cheapest affordable group
+  card, waits while saving for one, and lets the train through when the tray has none (A16.5). The shared
+  `inMonoGroup` gets the groups after F2 (the request).
+- **The SK3 levers are drivers over the reference script** (`steady_ctrbank`), each one habit; `dive_hold` compares a
+  ball held at 800 that breaks its hold under a shadow with one that stays. The human pace decides every 24-50 ticks
+  (1.2-2.5 s) and drags a cast 10-20 ticks (0.5-1.0 s), on its own seed stream.
+- **G4 over the merged Future:** until item 15's overlay exists the merged age is the Future and Cosmic together; a
+  pair across them is a same-age pair. A Modern pair of two cards drop 3 leaves unchanged is reported, not failed.
+- **G6's breaker rows** (rewritten after the lead's ruling, PLAN-3 14.1 REVIEW-D3S 1) play G6's forced row as whole
+  matches: the wall's Cover card trained in threes as a held ball (`flagBall`; on plain Hold every match was a draw)
+  against the straight Ranged Common trained in threes on Charge, both seats the Balanced player, both seat orders,
+  links on minus `links.off.shieldWall`; the breaker row trains one breaker before each three shooters. A Dive row is
+  gated only where the formation reads ≥ +2 without it (reported below), is invalid without a lock, and shows its
+  lock count. Pass: the value with the breaker ≤ 0, or ≥ 5 points below. A base margin is reported beside the win
+  share, which nearly saturates for the held ball.
+- **A camp whose levy changed gets its own G1 row** (`g1.<group>.<camp>`, the lead's ruling on the Conscript): levies
+  are derived at compile time, so the camp is found by comparing its levy with the reference's.
+- **The shard table** puts the fixed families first (G7's drop rows, the duels and `sigrows` on 1; Modern's G1 on 2;
+  the Future's G1 split by load on 3 and 4; G5's drop rows, G6, G2 and the kinds on 5) and then the movable batches
+  (live rows, G5's live rules, SK rows), heaviest first, on the lightest of shards 2-5; the bench last on 5. The
+  per-format costs are rough and get tuned on the first cloud round.
+- **"The `primed` event from AI stats":** the bots read only the observation, never the event stream, and no AI stat
+  counts `primed` today, so stripping `units[].primed` is the whole switch. The AI-off test (REVIEW-D3S round 1) plays a
+  bot with AI off against a twin on the same content with every drop-3 kind removed, in Modern, and compares commands.
+- **The event tally credits a cycle's statuses only inside its own event run** (after its `abilityUsed`, until the
+  first event other than `hardlight`, `statusApplied` or `testudo`), and a splash stagger only when the knockback
+  moves nobody; the pinned live and drop-2 hashes were dropped (the goldens prove the sim; REVIEW-D3S round 1).
+- **`splash_stagger` "into an aim"** lets three staggerers walk into the held aimer's range (a short splash gun held
+  600 lu away never reached a 360-range sniper; REVIEW-D3S round 2).
+- **The dev-spawned battle test reads per sim track.** The built rules come from a Tankette-against-Barrier lane no
+  drop-3 kind touches (its charge swings land in both drop-3 states); the ten-card battle asserts shots, deaths and
+  EMP pulses, and the all-or-none clause holds per track (K3a: fuse, dive bomb and strafe; K3b: switch, pulse, primed,
+  splash stagger), so main stays green whichever of SIM-A3 and SIM-B3 merges first (REVIEW-D3S round 3).
+- **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
+  command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
+  up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
+  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
+  true read rather than a failed row (REVIEW-D3S round 4).
+- **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
+  from the helper, not from a list of our own.
+
+## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
+
+- **The Tankette's Momentum keeps `idleResetMs` 2,000**, not the design's 0: the schema's `pos` refuses 0 and the field
+  is unused by a charger that only charges after a clear run; every drop-1 and drop-2 charger carries 2,000.
+- **No Modern plan swap.** Every General's Modern plan keeps the cards drop 3 reshapes (Kettle's Commando and Tankette,
+  Moss's Sandbag Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber); each is still a collectable card, so the
+  drop's `meta` stays empty. A test holds it.
+- **The Conscript follows the Trench Raider's 49 → 48** (17 → 16): a camp's levy is built from the age's Infantry
+  Common at compile time (A16.14.3), so the shovel's change reaches it; `plainLevy` strips the cleave and every other
+  field of both Modern levies stays as drop 2 plays it. The Rifle Levy keeps its slow.
+- **A Flying variant has no chip key of its own** (D3-LEAD ruling 14.1, CONTENT-3 3, replacing round 0's
+  `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
+  `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
+  variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The order of overlays is drops 1 and 2, the merge, then drop 3** (PLAN-3 7a; item 15's answer 1): `buildTables`
+  applies drops 1 to `min(drop, 2)` (`DROPS_BEFORE_MERGE15`), `applyMerge15` when asked, then every later overlay one by
+  one through `applyOverlay` (the single-overlay step of `raw/signatures`, now exported). Modern's rows are not touched
+  by the merge, so no hash moves; `signatures.drop3.order.test.ts` wraps `applyMerge15` and pins what reaches it.
+- **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
+  drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
+  `signatures.drop1.test.ts` drop 3 changes.
+- **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
+  and every later card each carry a variant and the variants differ.
+
+## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
+
+CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
+in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`__agebornDev.memory()`). The diagnosis
+(MEM diagnoser, local Chromium runs R1-R6 and llvmpipe replays) and the fixes (memfix2):
+- **Where CI's number comes from.** About 75-80% is the WPE web process's own memory: a large per-page base plus a
+  warm-up that levels off and is not handed back (a page that shows only Home already holds about 2 GB; W0 found 2.2 to
+  4.4 GB on 2026-11-01, unchanged by every game change since). What is inside it could not be measured without a WebKit
+  build; candidates are glibc arenas across WebKit's many threads, Skia's per-thread caches on llvmpipe and the JSC
+  heap. About 10% is software GL: the antialiased drawing buffer at 1280 x 720 x DPR 2 (4x MSAA colour and
+  depth-stencil, the resolve texture and two display buffers: 155 MB), Mesa and LLVM start-up (22 MB), and texture
+  storage that llvmpipe and glibc keep after a free (0.02-0.14 GB over a war). The rest is real game memory: the
+  counted images (0.35 GB), the JS and DOM the game drives (0.10-0.23 GB in Chromium), and, once a tap unlocks audio,
+  decoded audio (0.10-0.16 GB). Not a leak: in both engines growth levels off and the late war is flat or falling.
+- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize (an
+  estimate made before these fixes; what they save there is not measured), against a reported soft limit of about
+  1.5 GB for an iPhone's WebContent process. CI's 7% of lost WebKit wars happen at ordinary sizes and are not
+  memory-size kills.
+- **How GL storage was measured.** R1's texture allocate and free trace (Chromium with WebKit's plan forced, the same
+  932 MB uploaded as CI's WebKit) replayed through llvmpipe on the Mesa 25.2.8 and glibc 2.39 that CI installs: the
+  whole GL stack is about 0.35 GB at the start and 0.5 GB at the peak. Pixi's batch shader variants on llvmpipe cost
+  about 0.07 MB each (300 new variants: +20 MB), so they are not a cause either.
+- **Three screens the game kept alive** (heap snapshot at a war's start after Customize: shortest paths from 1,000
+  sampled detached nodes). (1) Pixi's event pool, 407 of the paths: every Pixi app listens to `pointermove` on the
+  whole document, copies the DOM event's `srcElement` onto its pooled events and keeps it after the dispatch, so the
+  last element under the pointer kept its screen. The entry of 2026-12-24 named `nativeEvent`; clearing that and the
+  target alone freed nothing (R3), `srcElement` is the field that holds it. `render/pixiEvents.ts`
+  (`keepEventsClean`) wraps each renderer's event boundary: a freed event drops its DOM event, element and display
+  objects, and the root pointer and wheel events drop theirs after each dispatch. The game canvas, the menus' shared
+  app (Home's island, the Customize diorama) and the card showcase call it. The game takes no input through Pixi's
+  events and Pixi sets each field again when it hands an event out, so nothing behaves differently. (2) `menuStages`'
+  dev handle `lastHome`, 348 paths: it kept the last Home island and through its host the Home screen; it is null once
+  that island is destroyed (`HomeStageDeps.onDestroy`). (3) Customize's slot glyphs, 210 paths: `SLOT_GLYPH` held JSX
+  built at module scope, and Preact writes the DOM it renders into the vnode, so the first General panel stayed alive;
+  the glyphs are functions now (the same SVG, checked against the old markup). A test scans every .tsx under src for
+  JSX at module scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element
+  (42 paths) is a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's
+  taps stay.
+- **Measured** (Chromium, production builds of f98577d before and after, DPR 2, 1280 x 720, Customize's Bases and
+  Backdrops through every age with trusted mouse taps, then a Standard War to tick 3,200, a forced collection before
+  each sample; one run of each build, then two more of each, alternating). What repeats in every run: at the war's
+  start detached DOM nodes 7,716-7,773 to 124-126, documents 19 to 2, listeners 505-506 to 221-222 and the JS heap
+  53-54 to 50 MB (61 to 57-58 at the war's end); back on the Battle tab after Customize, detached nodes 5,702-5,768 to
+  289-299 and documents 19 to 3. The renderer's private (anonymous) memory is lower in every run as well, by about
+  15-20 MB (393-403 to 376-385 MB at the start, 497-503 to 479-487 at the peak). Resident memory moved within
+  run-to-run noise: the renderer at the start (957-985 MB before, 956-966 after), at the peak (1,130-1,148 and
+  1,121-1,134) and the renderer and GPU processes together at the peak (1,675-1,687 and 1,662-1,676) all overlap, and
+  the renderer's shared memory alone moves by about 20 MB between runs. So the effect on a Safari tab is not measured
+  yet: no WebKit build runs here, and CI's next memory.spec runs (below) and a device check are where it would show.
+  The counted images and the GL work are the same in both builds.
+- **Audio is counted, not changed.** The audio service reports what it holds decoded (`decodedStats`: effect sheets,
+  music and other files, the ZzFX fallback; each buffer once), and the dev memory hook carries it as `audio`, outside
+  `total`, which stays images only, so the 600 MB budget means what it did. Holding less (an age's sheets sooner, mono
+  decodes) can be heard, so it stays with WP6 and the owner (docs/requests/wp6-decoded-audio-memory.md, item 2).
+- **memory.spec shows the content process on every war.** Each [war] probe adds the decoded audio and a breakdown of
+  the content process from /proc/<pid>/smaps (malloc heap, 64 MB-aligned anonymous mappings such as glibc arenas,
+  anonymous mappings of 8 MB and up, other anonymous, shared, file-backed, threads), and each [memory] note gives the
+  content process at the start, at most (with that breakdown) and at the end, and the decoded audio. CI's next runs
+  show where WPE's unattributed 1-2 GB lives.
+- **Not changed, on purpose.** WebKit's unit-sheet budget and the governor's copy changes (R1 uploaded the same volume
+  with either plan; at most 0.14 GB of storage is kept), and antialias and resolution (a pixel change for about 0.1-0.15
+  GB, and only in software GL). Open: a CI-only experiment on a `claude/*` branch with `MALLOC_ARENA_MAX=2`,
+  `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` (and separately `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`) in the
+  webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
+  check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
+
+## Signatures drop 3 (UI-3): chips, glyphs, captions (2026-12-25)
+
+- A signature variant's chip (`kw.<family>.<variant>.name`) has a glyph of its own (`KEYWORD_VARIANT_GLYPHS`, keyed
+  `<family>.<variant>`): the chip exists to tell two cards of one age apart. Flying's `carpet` keeps the Flying chip
+  and glyph (`PLAIN_CHIP_FAMILIES`).
+- `CardKeywords.variant` is absent on a plain chip (not null), so every drop-1 and drop-2 card's chips stay the same
+  object.
+- The Collection's keyword filter is keyed by a string (`heal.repair` for a variant chip, the family otherwise), so
+  the variants list apart from the plain Heal and Summon.
+- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; the Dive Bomber
+  head-on in its dive over its shadow), replacing a generic bomb stick and a down arrow. After review (REVIEW-D3V round
+  1): Dive is head-on with gull wings in one V, because a plane from above reads as an X beside Frenzy and the close
+  button; Repair is a spanner on a hex bolt, never a gear (the gear is Settings and the Industrial Age); Mend is a vine
+  growing inside the heart, never a closed curl (it read as "97"); Decoys' Stand-In is a hollow gold outline in a beam;
+  Brood is one big cracking egg and one small one.
+- Drop 3's urgent captions (Fuse, Dive, the Sunder pulse) wait until the moment they warn of is over (the blast, the
+  landing, the mark's end) instead of the Sapper's fixed 1.5 s; Fuse warns only of a charge on the player's troop, Dive
+  only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe
+  has no bomb and cannot be walked off. The glint's "bait" is one or two of the player's troops at 75 gold or less (or
+  summoned) inside the spent cycle's reach.
+- The Info preview's drop-3 beats (A18.17.18) are scripted streams in `render/showcase/signature.ts`: Fuse (two charges
+  on the age's tank, the second a dud under a stun), Dive (a three-dummy clump; the bomb lands on all three at once,
+  the strafe hits them left to right), the hardlight wall (the Cover beat, then the age's EMP troop switches it off,
+  shots pass to the covered dummy, it comes back on), the Heal variants (two hurt allies, the healer passes the one its
+  tags skip) and the primed bait (for a primed card whose family has no beat: the Sky Hermit, the EMP Saboteur, the
+  Chrono Titan). A primed diver glints in its own dive beat and goes dark at the lock; it gets no separate bait scene.
+- A flyer gets a beat only for Dive or a drone's Heal variant (`AIR_BEAT_FAMILIES`), never a formation. A plain Heal
+  and the Summon variants get none.
+- A scripted event's due tick (`blastTick`, `impactTick`, `untilTick`) is written in ms from its beat; the stage's
+  batch turns it into its own tick, so the script stays clock-free. Extra training dummies now take the row (`y`) their
+  spawn beat gives (no drop-1 or drop-2 beat passes one).
+- The shown times are compressed like the stage's ranges where the real one would stall the beat (the wall's 3 s off
+  shows as 1.8 s); the fuse keeps its real 2 s, since the caption teaches it.
+
+## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
+
+PLAN-3 14.1 holds the full text. In short:
+- "Judged at the cast" means membership at the cast's start (or at the record's first tick for a cast already
+  running); a source that enters a running zone later does not count.
+- The dead-carrier and underground rules stand as written (no promoted primary); the escort's line with no ground troop
+  out is the own gate plus `escortLu`; a stunned diver hangs, and the landing is always on the locked x.
+- The M0 test's last case no longer checks the dive slots; SIM-B3 and SIM-C3 drop their slot checks when they build.
+- Levies stay derived (the Conscript 17 → 16); Momentum's unused `idleResetMs` is 2,000 in A18.17.18 too.
+- Flying variants use the plain Flying chip and rule; one helper picks the chip keys for content and UI.
+- ART-3 re-files the Modern pose sheets; it merges with C3a in one step.
+- Dive's G6 cut is gated only where the formation reads at least +2 without it, and a run with no lock is invalid.
+- No troop counts as standing in the tick after any displacement.
+- Shared keyword rewordings show in the drop-1 and drop-2 previews by design; live (drop 0) shows none.
+
+## Item 15: the Future and Cosmic merge, phase 1 behind its switch (MERGE15; WP3 content, WP2 sim compile, WP8 meta, WP10 save; 2026-12-25)
+
+- **The save step's number lives in one constant.** `MERGE15_SAVE_VERSION` (19 for now) in `src/save/merge15/step.ts`;
+  v18 (the leaderboard client) is live and the founder reward also plans a step, so the orchestrator assigns the real
+  number at registration. The frozen input is a v18 save (`pre-merge.v18.json`, with a joined board); the result
+  fixture's own `v` is ignored by its test, so renumbering is a one-line change.
+- **The Shuttle Pad's gunner is the Lens Ranger's clone, with its own id.** The variant's levy is cloned from the Fleet's
+  Ranged Common (`levyFrom.card`, a new optional field in `core/forts.ts`) instead of the age's Ranged Common (the
+  City's Long Shot): it fires the Lens Ranger's ion bolt and draws from its sheet (`LEVY_VISUALS`), so a melee
+  cadet never fires plasma from 260 lu. Its id is `ride_along` in the merged build ("Ride-Along": "Space Cadet" is the
+  Long Shot's skin too); live keeps `star_recruit`. Numbers stay the Slinger Camp's rule (35% HP and damage).
+- **The Bolt Buoy keeps the ion bolt.** A tower variant may borrow the look of another card's attack
+  (`towerMods.lookFrom`: projectile and shot sound only), so the merged tower fires `proj.ion` / `shot_ion` while its
+  numbers come from the age's Ranged Common, as every tower's do.
+- **No cut of the Moon plans** (orchestrator's decision on REVIEW-M15 round 1, item 5). Each General has a
+  Fleet-and-Moon Future loadout for the Moon chapter's levels (`MERGE15_MOON_PLANS`, nine plans that start as the
+  Generals' live Cosmic plans), fielded through a new optional `GeneralDef.chapterPlans` (chapter, then age), which the
+  schema checks with every War Plan rule and the War Path opponent reads by the level's chapter.
+- **Cosmic's art plan as data** (3.7): `Cosmetics.freeLooks` lists the free looks an age has beyond its own classic
+  (Basalt Moon and the Star Ark for the merged Future, drawn from the `cosmic` art family), and a War Path chapter may
+  name the free scene its levels show (`WarPathChapter.scene`: Basalt Moon on the Moon). Customize and the battle
+  scene read them at the switch-on.
+- **Moon wearables count the chapter.** A War Path boss or star source may name its chapter
+  (`{ kind: 'warPathBoss', age: 'future', chapter: 'cosmic' }`), so the Astro Helm and the Star Cloak read "Beat the
+  Moon boss on Normal" and "All 3 stars in the Moon chapter" in the merged build.
+- **The merged counter matrix exists for drop 2.** `generated/counters.m15.sig2.json` (12,880 pairs, 5 minutes), written
+  by the new `tools/counters.ts --merge15`; a merged build of a drop without one reads its drop's matrix and the
+  tools' reports say so (the AI reads the matrix, so those bots overrate the ex-Cosmic cards).
+- **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
+  C3b's patch-only test imports it.
+
+
+## Signatures drop 3 (SIM-B3, K3b): the EMP switch and the small kinds (2026-12-25)
+
+PLAN-3 section 6.3, DESIGN A18.17.18. Choices where the design left one (each easy to change; the report lists them
+as questions for the lead):
+- **The switch's events.** `hardlight { on: false, by, untilTick }` each time a pulse moves a trooper's end later (a
+  first switch or an extension); a pulse that would not move it (a second Saboteur in the same tick, a shorter switch
+  inside a longer one) is no switch and emits nothing. `hardlight { on: true }` in the formation pass (step 6) of the
+  first tick ≥ the end, never for a dead trooper.
+- **Off is "not a member"** in the formation pass, exactly as a stunned troop: no shield, no link, no role, no grace
+  (one helper, `shieldDown`, replaces `isStunned` in the pass's three checks).
+- **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
+- **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
+  `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
+  ends, confirmed on K3a's merge: `dive.ts` sets it to the lock tick plus the lockout). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
+  last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
+  card that dies leaves the list without an event.
+- **The volley row runs along the shooter's side's forward direction** (not shooter-to-aim), is kept on the lane, and
+  a shot at the base lands on the base (no offset).
+- **The splash stagger copies the shot's own knockback** (0 for the Assault Gun) through the built `shovePush`, so a
+  future splash shover with knockback would push its primary no further than the shooter's reach.
+- **A pulse with statuses stuns nobody** whatever its freeze values (the schema requires both 0: CONTENT-3).
+- **Heal tags match any one tag** of the list.
+- **The splash stagger is for splash shots only** (review round 1): `projectiles.ts` shares one case among `splash`,
+  `line` and `gateZone` shots, and A18.17.18 names a splash shot, so `splashStagger` checks the impact's area itself
+  (no second hook).
+- **The inert test pins live digests only** (review round 1): drop-1 and drop-2 content changes often (F2 round 2
+  changed `drop2.ts` after 6159b8b), so those runs keep the structural checks (no K3b event, field, slot or
+  `ctx.primedOn`) and leave byte identity to the goldens and the reviewers' bot-vs-bot comparison. The live digests are
+  re-recorded on the merge base, without K3b, whenever a live number change lands.
+
+## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
+
+- **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
+  drop-3 fact (`fuse`, `dive`, `cover.hardlight`, `emp.hardlightOffMs`, `heal.tags`, a `timeStop` mark, `primed`).
+  `deathBlast`, `timeStop` and `overrunSize` are annotations that never switch a card on, since live and drop-2 content
+  already burst, stop time and overrun. Live, drop-1 and drop-2 play is hash-identical to `main-ipy06f` 9c12174.
+- **Tier columns**: `sig3Answers` III+, `sig3Plans` V+, `sig3Timing` VII+. The diver estimate (×1.5 under its point)
+  applies at every tier, like drop 1's charging estimate.
+- **Taps.** The EMP window (V+) and the hold break (VII+) are one Charge tap from Hold that goes back to Hold at its
+  flag once over and the stance gap allows. A tap outranks every other action (it costs no gold and its window is a
+  second or two); if the plain stance read stops wanting Hold, the tap ends and the Charge stays.
+- **The split** (V+) is a gold split: half the gold as a wave, 3 s without trains, the rest within 10 s, once per
+  spending spree.
+- **Pulse marks** are inferred from the own Sky Hermit's glint going out (no mark field in the observation), counted
+  for the mark's time minus one decision interval.
+- **The sweeper read** (the Moon Whale) is limited to Legendary cones in ages with drop-3 facts, so the Lindworm keeps
+  drop 2's play.
+- **The planter and mark weights** act through a power's value only; the strike ranking is unchanged (a question for
+  the lead in `docs/signatures/reports/d3-ai.md`).
+- **AI off** must strip `units[].fuse`, `diving`, `coverOff` and `primed` from the observation and set
+  `sig3Active = false`; `sig = null` already clears the card facts.
+
+## Signatures drop 3 (AI-3): round 1 fixes (2026-12-25)
+
+- **Last Stand above a tap.** While a drop-3 Charge tap is offered or its return is due, Last Stand scores one above it
+  (REVIEW-D3S: Last Stand saves a base, a missed tap costs one window).
+- **A tap always returns.** A running tap goes back to Hold at its flag once over; the plain stance logic decides
+  again after its dwell (this replaced the rule that kept the Charge when the plain read no longer wanted Hold, so the
+  stance block in `brain.ts` keeps its old shape).
+- **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
+  `sig3PowerWeight`); `brain.ts` has one call per hook.
+## Signatures drop 3 (SIM-A3): the delayed impact, Fuse and Dive (2026-12-25)
+
+PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (the questions for the lead are in
+`docs/signatures/reports/d3-sim-a.md`):
+- **One record for both kinds** (`DelayedRt` in `sig3aRules.ts`): plain values only, a pid from the shared id counter,
+  kept in pid order in `SimStateRt.delayed` (absent until the first record), hashed under tag −85 only while one is
+  pending. The arrival is a step-10 event among the shots by pid (tie-break 1): `projectiles.ts` calls `stepDelayed`
+  with each arriving shot's pid, then once after the last, which also moves each charge with its carrier.
+- **The source check reads one tick, the arrival tick:** dead, stunned (a stagger is no stun), or under an enemy
+  harmful power whose telegraph runs on that tick (started on it or earlier, not yet landed) and whose effect can hit
+  the source (air for a diver). The zone is the cast's own: a strike's locked unit, a stampede's run (body overlap),
+  any other power's reach area within its zone (the whole area for a lane-reach power). The source's position is read
+  on the arrival tick (question 1 in the report).
+- **A charge sticks when the swing resolves on a primary that is alive and hittable before the now share lands**, so a
+  now share that kills still leaves its charge, which then blows at the last x with every target secondary.
+- **The blast is a derived attack** (`blastAttack`): the planting attack's damage type and type mods as a non-melee
+  point splash of the fuse's radius, `coverPass` set, no on-hit statuses, drag, pull, shove, focus or second fuse; cap
+  `areaMaxTargets` at the swing. An underground carrier is not hit and everything around it is secondary.
+- **A dive "fires nothing"** by dropping the diver's windups at the lock and holding every attack's next swing until
+  the landing tick; no `combat.ts` hook is needed. No `abilityUsed` event for a dive (its `dive` events tell it).
+- **Standing** is `moved === 0` after a movement step and not the spawn mode (`walk` with `moved` 0 only before a
+  troop's first movement step), alive, ground, no fort, not underground, not leaping, and not landed from a Pounce
+  leap or a Backstep hop in the last movement step (FIX round 1: `stepLeap` sets `moved` 0 on the landing tick).
+- **The escort line** is the side's front-most ground mover's p (forts, air, leaping and burrowed troops are no
+  movers) plus `escortLu`; with none out, the side's gate (p 0) plus `escortLu`. Past the line the escort flies back
+  at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
+- **The dive's impact** is a called strike (`sourceKind 'ability'`, `forts` true, no attack, so no shield stops it),
+  range = its search distance, damage `damage` × 100 × level with the damage buff fixed at the lock.
+
+- **Judged at the cast** (the lead's ruling PLAN-3 14.1.1, replacing the arrival-tick zone test): a delayed record
+  carries `caught`, set when an enemy cast that can hit its source starts (step 1) with the living source in its zone
+  while the record is pending, or when the record is made inside a cast already running with the source in its zone.
+  The trailing `stepDelayed` call marks the casts started that tick; an arriving record checks its own tick's casts
+  first. The arrival reads the mark, and death and stun as before. `caught` is hashed with the record.
+- **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
+  from standing at the next search if it stood still through the movement step after it; only displacements inside
+  the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+- **Drop 2 F2 round 3** (SIG-LEAD, 2026-12-25; PLAN-2 8.7):
+  - The Powder Monkey and the Dispatch Rider are held back (owner, option b). They keep today's card under the Raider chip.
+  - The Steam Golem's Momentum charges at today's pace: a `chargeSpeedBp` per card, 0 for the Golem, +25% for the Cuirassier.
+  - The Iron Mantlet's HP is 380, the Grand Marshal's War Cry fires every 7 s, and the Armoured Car's Hardened is 11.
+  - These are drop-2 numbers only. The live game, drop 1, the goldens and SIM_VERSION 10.0.0 do not move.
+
+## Service ranks: the switched-on pass (queue item 9, RANKS-CODE; WP7, WP8, WP9, tests of WP1; 2026-12-25)
+
+- **The Promoted step's Dust sits on its title line** (`RewardRow` `valueOnTitle`), so the frame row gets the row's
+  whole width; "New frame", the frame's name and "Wearing it" never wrap (an ellipsis is the last guard, needed only
+  below the notched phones: at 740 px wide with 47 px insets).
+- **VS names the rank under each name** (6.1, 6.11), the rank card's gold in the display face; under 340 px of height
+  the found player's arena label drops first (6.11's fallback).
+- **Customize's preview wears the badge** in the frame's seat, as Profile does (REVIEW-3's nit; 6.1's 44 px rule).
+- **The switch-on is one data change.** Tests about the off state build their own switched-off copy (switch off, the
+  nine frames `released: false`) instead of reading the live data, the frames test in `content/test/meta.test.ts`
+  checks that the frames are released exactly when the switch is on, and the feat and Conquest Dust tests add the Dust
+  of a promotion the same win brings. With the switch flipped locally the whole suite passes (the three rank sounds have
+  shipped with UI-SOUNDS).
+
+## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
+
+- **ui-7, tier 0 is "Rookie".** `tierLabel(tier, t, key?)` in `src/ui/components/format.ts` renders tier 0 (after
+  `tierNumeral`'s rounding, and anything below) as `ui.vs.tierRookie` and every other tier through `key`
+  (default `ui.vs.tier`, "Tier {tier}"; the title screen passes `app.vsTier`). `tierWord` gives "Rookie" or the bare
+  numeral for strings that frame the tier themselves (`warPath.ui.tierLine`, "AI strength {tier}", and Profile's
+  highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
+  disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
+  same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+- **design-7, the scripted third capsule's own kind.** `PendingCapsule.kind` gains `script` (contracts, both schema
+  picklists, `capsules.kinds.script`: climbs from Bronze, counts for pity, named "Starter Capsule" like every other
+  scripted capsule in the tray and the show). `openCapsule` grants it right after capsule 2 instead of a `daily`; the
+  roll is the same (the script branch of `grantCapsuleAt`, the same random stream), and it no longer takes and gives
+  back an allowance. `daily` stays for the legacy allowance. A save that already holds the old `daily` third
+  capsule keeps it: the tray and the show already call any scripted capsule "Starter Capsule" (`scriptIndex`), so no
+  save step is needed for it. The name key `capsuleKind.script.name` lives in `campaign.en.json`; the content strings
+  test accepts content keys from that file until the copy track folds them in.
+- **design-7, the Odds sheet's Supply section.** `OddsModel.supplyShown` is true while allowance is left (Home's
+  test, `supplyView`) or an unopened Supply Capsule waits in the tray; the brief named only the first, but a player
+  who holds a Supply Capsule must still see its odds (A15.3). Without either, the sheet drops the Supply odds and its
+  reveal note reads "Sundial Capsules show their tier when you open them." (`campaign.odds.revealNote`).
+- **design-5's code, the level tag.** `puzzle` leaves `SHOWN_ROLES`; `constraintTagKey(level)` tags a level whose
+  ★★ goal constrains how it is played ("No Economy research", `campaign.level.tag.noEconomy`; today only the
+  `noEconomy` goal, which every puzzle level has). The tag shows only once the goals are shown, so it never discloses
+  a hidden goal (every puzzle level is past `goalsFromLevel` anyway). The names that promise more than the level
+  holds ("Phalanx Puzzle", "Gear Puzzle") are P4's copy; the authored levels come after this package.
+- **design-8, Conquest folds into the War Path (owner decision D5, moved to now).** One switch,
+  `CONQUEST_FOLD_LIVE` in `src/content/conquestFold.ts`, on by default as the orchestrator asked. On: the board never
+  opens and a Conquest result pays nothing (`conquestUnlocked`/`applyConquest` take a `folded` argument, so the
+  board's own tests still run it with the switch off); Mode select, the Modes panel and Home's nav lose the Conquest
+  entry; the Conquest route lands on the War Path; Arena 3's gate names "Bigger capsules: more cards and Amber" (the
+  all-ages tables that start there) instead of "Conquest opens".
+- **design-8, the nine Conqueror levels and carried stars.** Each Conquest General has one War Path node: the region
+  boss they are, or, for Baroness Ledger (no boss), her first Lieutenant node (Bronze L5). Her stars on the Conquest
+  board are carried to that node as `warPath.carried` (1-3), kept apart from `warPath.stars` on purpose: carried stars
+  are no clear, so the node stays locked or current and its first-clear rewards (a boss's capsule, Epic and Amber,
+  the Cosmic boss's Aeon among them) still wait. Otherwise a Conquest veteran would lose rewards they never had, and
+  the path would skip levels they never played. The node and the Conqueror track show the larger of own and carried
+  stars; region totals and star forts count own stars only, because they pay for War Path play.
+- **design-8, the Conqueror track.** The milestones (9, 18, 27: Jade, Jade, Aeon and the title Conqueror) pay from
+  the stars on the nine levels, own or carried, as War Path Capsules of the milestone's tier, checked when a new own
+  star lands on a Conqueror level. `conquest.milestonesClaimed` stays the record, so a chest Conquest already paid
+  never pays twice and nothing earned is lost (A15.1). The title rule counts the track too. The sheet of a Conqueror
+  level shows the track ("11/27 stars · next chest at 18") and, while the node is unbeaten, the carried note; Profile's
+  "Conquest stars" becomes "Conqueror stars" and the result's progress bar follows the track.
+- **design-8, the save step (prepared, not registered).** `src/save/conquestFold/step.ts`, version in one constant
+  (`CONQUEST_FOLD_SAVE_VERSION = 19`, the same planned number as merge15's: the orchestrator renumbers at the merge).
+  It writes `warPath.carried` from `conquest.stars` through a frozen General-to-level table (a test holds it equal to
+  the content, with and without merge15) and leaves Conquest as it is; idempotent. Until it is registered,
+  `carriedStars` reads the same numbers from `conquest.stars`, so the switch works on today's v18 saves and the step
+  changes nothing a player sees (a test checks both give the same track).
+- **design-8, round 3 FIX 1: chests already reached.** `settleConquerorMilestones` pays every Conqueror milestone
+  the track has reached and nobody has paid, on the first timer tick (boot ticks every loaded save, so a veteran's
+  chest is in the tray before any screen shows the track) and on every War Path result (its steps then show on the
+  result). The level sheet's "next chest" is the first chest not paid, so it never skips one the player has not had.
+  The tester profiles count the chests their stars reached as claimed, as a player at that point would have them.
+- **design-8, the fold is one-way (round 3 nit 5).** Once the prepared step has run, `warPath.carried` is frozen: if
+  the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
+  is meant to be final.
+- **design-8, a note for the switch-on (round 4 nit 1).** A veteran whose 9 or 18-star chest is paid at boot just
+  finds a Silver War Path Capsule in the tray, with nothing naming it as a Conqueror chest. The switch-on note
+  should say so; a one-time toast for a backlog the fold pays would need new copy and is left to the orchestrator.
+
+- **P1, five capsule tiers (owner yes, 2026-12-25; audit 2 T-D1).** The ladder is Clay, Bronze, Silver, Gold and Aeon.
+  Jade and Platinum are retired: their tables stay in `capsules.tiers` (so a capsule rolled before keeps its
+  definition), outside `tierOrder`, the bag and the Supply odds, and `capsules.retired` names, for each, the live tier
+  a held capsule opens as (`holds`: Jade as Silver, Platinum as Gold) and the one a fixed reward or bag slot pays
+  (`grants`: Jade as Silver, Platinum as Aeon). The schema checks that the held tier's guarantees and stacks are met by
+  the old contents (no player loses a card) and that the granted tier is at least the held one and makes the old
+  tier's guarantees.
+- **P1, why Jade's rewards pay Silver, not Gold.** The first build paid Gold for every fixed Jade reward (eight road
+  nodes, Gates 3-6, the 9 and 18 Conqueror chests) so that no reward shrank. The economy sim showed the cost: about
+  14 more sure Legendaries over the road, and a Legendary's median time to max fell from 102 to 70 days (target
+  112 ± 20%), an Epic's from 59 to 53. Silver now makes Jade's promise (2 Rare and 2 Epic), so those rewards keep
+  what they promised with fewer copies and less Amber. Platinum's only fixed reward, Gate 8, pays Aeon.
+- **P1, the numbers.** Bag 60/80/52/7/1 (was 60/80/40/13/4/2/1); Silver 5 stacks, 12/6/2/1 copies, Rare, Rare, Epic,
+  Epic guaranteed, 25 Dust, 570 Amber; Gold's skin chance 45% (was 30%, it carries Platinum's sure skins); Supply odds
+  Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Per 200 bag capsules: copies -0.4% Common, -3.5% Rare, +2.1% Epic,
+  -0.5% Legendary; Dust -3.8%; skins -1.2%; guaranteed Legendaries 10 (was 11), which pity and the 1% stack roll
+  make up. 15.9 copies and 330.0 Amber per bag capsule (was 16.1 and 330.3). The economy sim's results are in the
+  report.
+- **P1, one info line that moved (round 5 nit 4).** In the economy sim the War-Plan-only player's "blocked days
+  0-6" (days ending with a copy-ready upgrade the Amber cannot pay) goes from 0% to 14%; days 11-120 move only from
+  85% to 86%, and the line is reported, not gated. Silver's extra copies arrive a little before the Amber to spend
+  them in the first week; no number was changed for it.
+- **P1, no save step.** The bag's save codes are frozen as `capsules.bagCodes` (the seven-tier order), so a bag in
+  progress reads the same; a Jade slot draws as Silver and a Platinum slot as Aeon (`bagSlotTier`), and the RNG use is
+  unchanged. `retireTiers` (`src/meta/capsules/retire.ts`) runs once on the first tick (flag `capsule.tiers5`, set on
+  new saves): it relabels held Jade and Platinum capsules and, under the Conquest fold, held Conquest Capsules as War
+  Path Capsules, and opens the ladder card (`notice.capsuleLadder`) only when it changed something for this save.
+  `openCapsule` applies the same relabel (`heldCapsule`), so a capsule that arrives later from an old backup still
+  opens on today's ladder. Pity counters are untouched.
+- **P1, fixed rewards in other packages' tables.** The Trophy Road, the Conquest milestones (P5's `generals.ts`) and
+  the arena gates name Jade or Platinum. Arenas' Gates 3-6 and 8 are edited in place (`arenas.ts`); the rest is
+  mapped once where the meta tables are put together (`withLiveRewardTiers` in `retiredTiers.ts`), so no other
+  package's file changes and the shipped tables name only live tiers (a test checks every road capsule).
+- **P1, the show.** `TIER_ORDER` has five tiers, so a climb from Clay to Gold is 3 strikes and Aeon has one summit
+  strike. The effects keep their seven-step staging rank (`STAGING_RANK` in `src/capsule/tiers.ts`), so Gold and Aeon
+  look and sound exactly as before; the drum icon has four rings and one summit gem. `src/capsule` and `icons.tsx`
+  belong to the capsule show and the UI kit; this package changed only the tier lists they read, no effect.
+- **P1, fewer kinds.** The kinds a player sees go from nine to seven: Conquest Capsules are War Path Capsules under the
+  fold, and the Supply Capsule shows only while an old allowance or one held capsule is left (design-7). Codex, Age
+  and Age Unlock stay: each is named by where it comes from, which is what T-D1 asked for, and folding them would
+  hide that.
+- **P1, the odds sheet stays honest.** It lists the five tiers and their bag counts, Supply odds and extras; a bag
+  from before says it finishes with its old mix and what a Jade or Platinum slot opens as (`campaign.odds.bagLegacy`);
+  the summit rule names only Aeon (`campaign.odds.summitRule`). The ladder card (`campaign.notice.tiers.*`) says what
+  changed in one line. The four `ui.*` strings these replace are listed for P4 in
+  `docs/requests/p4-campaign-retired-keys.md`.
+
+## Item 55, P5 OPPONENTS (FIX55-OPPONENTS; WP8 meta, WP11 UI, content data; 2026-12-25)
+
+- **design-2, the online flag.** The contract's option bag gets one optional field, `online`, rather than a second
+  meta method: one pick function serves every request, and only Home's Ranked request sets it. The Warden roll is
+  still drawn for an online request and then skipped, so the rest of the pick reads the same stream.
+- **design-1, recruits.** A found player keeps the labelled pick's seeded brain, tier and name, and draws its own
+  plan: a favourite card that always plays, one card per core group, then a weighted fill from what that arena's
+  player could own (`src/content/recruits.ts`). The starter weight stays at 9: 20 cut Arena 8 Standard's excess from
+  +19 to +14 points but made Arenas 4 and 6 9-15 points weaker. Per-card levels are the bot level ±1 (25/50/25), and
+  VS shows their true mean with one decimal; item 58's level step replaces the base, not the spread.
+- **design-1, Arena 8's late ages (review round 2).** From Gunpowder on, Arena 8's recruits drew Rares and Epics that
+  made them 15-19 points stronger than the labelled bots in Standard and Full War, while Short (Stone to Medieval) was
+  level, so a global table could not fix it. `recruits.byArena` overrides the ownership weights for one arena from an
+  age on; Arena 8 fields Commons there (12/1/1). Measured within 7 points in Short, Standard, Full and Last Base.
+  Item 58 phase B refits the anchors on found players and can drop it.
+- **design-1, what this changes in DESIGN A6.8 and A7.1.** Through the search no named General appears any more: a
+  found player is a recruit (a Commander's brain, tier and level roll with a plan and per-card levels of its own,
+  each card at the recruit's level −1, 0 or +1). A6.8's level rule holds on the mean; A7.1's "a General's War Plan
+  under a gamer tag" no longer describes Ranked. The labelled modes keep A6.8 and A7.1 as written.
+- **design-1, temperament.** The persona's temperament is drawn with weights by the brain (Kettle cocky, Moss quiet,
+  Pip friendly, Rook sporting); Rook and the Twins also react more often to your evolve. Never mean.
+- **design-4, scope.** Only the Twins' plan changes in this package. Every General's trimmed plan was written and
+  measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
+  item 58's change 10, which brings several plans per General and its own gates
+  (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and a healer in Ada's ages, runners in Ivo's), because
+  the bigger plans made their levels up to 30 points harder. Review round 3: Modern and the Future keep their old
+  troops (the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22 points harder, a Repair Drone the Future
+  levels 7); there the twin in charge shows by turrets and weights. Every Twins level is within 6.5 points of live on
+  160 fresh seeds. Two AI-identity pins
+  in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
+  own rule (a live content change).
+- **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in
+  the schema), read in `readGeneral` and swapped by the controller when the observed age changes; the brain reads
+  `cfg.weights` at every decision, so nothing else moves. This needed `controller.ts`, `schema.ts` and `types.ts`
+  beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
+  Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
+
+## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
+
+- **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
+  that Miracle stands up again has not died: `deaths.ts` returns before the death's payouts, so the killer gets no
+  bounty and no XP, and the owner gets no loss XP (`ownLossXpBp`) either. The owner loses nothing to make up for, and
+  paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
+- **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
+  Hospital and Nanite Surge scale their buff pools by the same +12%.
+
+## Item 12 prototype, phase 4: no number tuned (UPGRADES-12, 2026-12-25)
+
+The measured upgrade share is 19-20% against a target of about 25%. Cheaper turret ranks, a dearer rank III, a higher
+bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard mirrors, because the tier V bot ranks
+turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
+numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
+
+## Item 12 prototype, phase 4 review: rank III one age later (UPGRADES-12, 2026-12-25)
+
+- **Rank III opens one age later in Standard and Full War** on the `upgradePaths` overlay (`councilThree.unlockAt`:
+  5-age windows at position 4, 7-age windows at position 5; turret rank III follows the same table). In 800 tier V
+  mirrors per format it brought the Standard median from 11:01 to 10:48 and the Full median from 15:05 to 14:56 (both
+  now within ±30 s of today), and the Final Bell from 9.2% to 8.6% and from 5.8% to 4.5%. The share, the buys, first
+  mover, `no_upgrades` and the turtle rows did not get worse. It was the next lever the addendum named for gate 3, and
+  every gate 3 number moved the right way, so it stays. Short War is unchanged: its rank III is already in its last age.
+- **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
+  1-5%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
+  the owner's next call, reported in the addendum's A.7.
+
+## Item 12 prototype, phase 4 second session: the gate 2 options are AI numbers in the overlay (UPGRADES-12, 2026-12-25)
+
+- **Where the options live:** in an optional `turretPaths.bot` block of the overlay (`TurretPathBotOptions`), read only
+  by the AI. A content field keeps the AI pure and deterministic (no module flag), reaches every worker thread through
+  the same overlay, and gives each option its own content hash, so a replay recorded with one never plays with
+  another. The default overlay carries neither option and keeps its hash (`ede96c0d`); live content has no
+  `turretPaths`, so live play cannot see them.
+- **(a) does not wait for the saving goal:** the first build scored a calm rank on the gold left after the bot's goal
+  and never ranked, because the bots nearly always save for something. It now asks only for spare gold over the
+  rank's price (f_spare), like Modernise.
+- **(b) is 55% of the tier's gap:** the value nearest the owner's "about 1 coin in 4" in a 300-mirror sweep
+  (70% / 60% / 55% / 40%: 23.3% / 24.7% / 25.9% / 27.8%).
+- **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
+  was measured as a patch file only.
+
+## Item 12 prototype, phase 4 third session: gate 5's pair rule (UPGRADES-12, 2026-12-25)
+
+- **The fix is in the research choice, not in numbers.** The bots chose a pair's side by hint, style and their own
+  army; both sides cost the same and no effect size is read, so no lever could move a pair. `pairDraw`
+  (`src/ai/paths.ts`) draws between a pair's two sides once the choice lands on one: 65% for the chosen side when
+  only it matches the moment, else 60%. Every side then gets at least 35% of the draws, and the bot still leans to the
+  answer. Gate 5 passes at tier V (every judged side 32% or more on the overlay).
+- **Overlay only, tiers V+ only.** Without `turretPaths` the draw is skipped, so live bots keep their RNG stream.
+  Drawing for tiers II-IV made tier IV lose A18.12's "a few soldiers, then evolve" row (19% / 15% against 8.5% / 10%);
+  those tiers take the side the moment asks for, as before. Gate 5 is a tier V gate.
+- **65%, not 70%:** at 70% Guildhall sat on the gate (25-26%); 65% leaves a margin.
+- **Guildhall through the research choice:** the other side's filter is the choice's own without the income rule,
+  so an income pick is reached only as a pair's other side; the Treasury still buys the income line as before.
+- **The constants live in the AI** (`PAIR_LEAN_BP`, `PAIR_MATCH_LEAN_BP`), like the other research scoring constants,
+  and not in content: the overlay's content hash is unchanged (`ede96c0d`).
+
+## Item 12 prototype, phase 4 fourth session: the overlay ships with no gate 2 option (UPGRADES-12, 2026-12-25)
+
+- **Owner decision (via the orchestrator):** the option that makes the bots research about twice as often (the
+  report's (b), `researchGapBp`) is dropped because it slows every battle against the AI, and the overlay is kept
+  without it; the calm ranking option ((a), `calmRankBp`) is not used either. `withUpgradePaths(content)` without a
+  `bot` argument is the overlay; `turretPaths.bot` and `--upgrades-bot` remain measurement knobs for the tools. The
+  upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
+- **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
+  age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.
+- **Drop 1 R2F, the fix round after R2's reviews** (SIG-LEAD, 2026-12-25; PLAN 10.9):
+  - The early War Path is judged on both the stand-in and the starter deck. A level more than 10 points harder is retuned through its own bot card level, as a drop-1 meta patch (`MetaPatch.warPathLevels`), or reported.
+  - The War Path teaching node (A18.17.9) is built: a drop-1 tip on Stone L2, not cut.
+  - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
+  - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
+
+
+## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
+
+- **The War Path map draws one band per chapter.** `mapBands` splits a region with `chapters` into bands (the merged
+  Future: the City, then the Moon), each with its own landscape (`art` = the chapter id, so the Moon band reuses the
+  Cosmic theme and far layer) and its own name (`warPath.chapter.<id>`, with the region's short name above it).
+  `mapRegions` stays per region for Home and Progress. A chapter's first level has a banner (a swallowtail cloth in
+  the region's accent that unfurls when the chapter opens) instead of a region gate, since the road does not leave
+  the region; the region ceremony says "New chapter".
+- **The Album's crews are data.** `rosterShape.<age>.albumGroups` lists each crew's cards; the schema checks that the
+  groups hold exactly the age's collectable cards, each once. The merged Future has three: the City (the Future's
+  troops plus its turrets, powers and forts), the Fleet (the Cosmic's troops plus its turrets, powers and forts) and
+  the Moon. Turrets, powers and forts go with the crew whose age brought them, so the player finds a card where they
+  used to.
+- **Free looks keep the item key shapes.** Basalt Moon equips as `scene.basalt_moon`, the Star Ark as
+  `baseSkin.star_ark`, so the save, the battle and the provider need no new slot. They are not items (no counts, no
+  pools): `freeLookOf` finds them, meta and the screens treat them as owned by everyone, and the schema forbids a key
+  shared with an item. Customize lists them as plain tiles beside the classic scene and the standard base.
+- **Their art is an alias, not a copy.** `SCENE_ALIASES` (Basalt Moon is the Cosmic classic scene; the Cosmic's scene
+  items keep their folders) and `BASE_ALIASES` (`base.future@star_ark` is `base.cosmic`; the Cosmic's base skins
+  follow their items) point at the existing art, so nothing under `public/art` moves (the item 55 world package owns
+  it) and replacing the Cosmic art later replaces both.
+- **A chapter's scene dresses the AI's half.** On a level of a chapter with `scene`, `warPathOpponent` gives the
+  General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
+  live War Path keep the plain bot look the app adds.
+
+## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
+
+Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
+`docs/reports/cloud-depth-b.md`.
+- **One switch, `DEPTH_B_LIVE` in `src/core/depthB.ts`, off.** `ai` and `content` may import only `core`, so the switch
+  lives there. Off: `createBot` is today's controller, `economy.levelStepBp` is 500 and nothing reads the level-step
+  table, so every seeded match, golden and the content hash stay as they are. Switching on is one data change.
+- **Step 4a is the AI rule `depth-b`** (`ai/tiers.ts` `depthBTier`, `STEP_4A_COUNTER`): tier VIII's one base turret
+  and a counter depth per whole tier, where a span with `hiBp` draws its depth per decision from the kit's own rng
+  stream. No tier's depth falls below today's. `depth-b` and `ab-counter` cannot both be on (they set the same field).
+- **The floor phase-in reads two optional `BotProfile` fields** (the approved contract change): `arena` (1-based,
+  `ArenaDef.index`) and `matchesPlayed`. Home defence (`floor-home`) from the player's match 3 (`matchesPlayed` ≥ 2
+  before it), the counter floor (`floor-counter`) from Arena 2. An absent field means a player past both, so tools,
+  tests and Skirmish setups that do not fill it get the whole floor. `app/matchSetup.ts` fills both from the save; the
+  fields are in no hash and no replay (a replay rebuilds its bots from the setup).
+- **Change 5 is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`** in `content/raw/economy.ts` (hashed content, so on with the
+  switch only). The tools measure it with `tools/patches/item58-change5.json`; a test keeps the two equal.
+- **The level step's table is content outside the compiled content** (`content/levelStep.ts` `LEVEL_STEP_LADDER`,
+  like `LEAD_TUNING`): the anchors, the level edge per arena level, ±2, the aim of 70 and a lift cost. The base
+  functions are `meta/levelStep.ts`; the call sites in `meta/matchmaking.ts` and `meta/rewards.ts`, the VS chip and
+  the About line are a request (`docs/requests/depth-b-level-step.md`), because P5 owns matchmaking and VS.
+- **A lift cost of 30 points a level** (not in the design): with equal-points ties going to the lower tier, the bare
+  nearest choice picks a weak tier two levels up over a matching tier at the arena's level (tier 0 + 2 levels lands
+  within a few points of tier III). Each level of step counts 30 points against a pick, so the bot plays at the
+  arena's level unless a step brings it clearly nearer. `tools/rating.ts` `tierAndLevel` takes the same cost and a
+  tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
+- **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
+  card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.
+- **Arena 1 keeps today's counter depth on tiers 0-II** (`depth-b-a1`, added by `depthBRules` when the profile's
+  arena is 1): the lead's decision 1 gives Arena 1 Home defence only, and with step 4a's deeper tier II there SK9b fell
+  to 59.8% (target 60-70%). From Arena 2 tiers 0-II read step 4a's rows. `depth-b-a1` without `depth-b` is refused.
+- **The skill tier reads the same anchors** (item 58 change 3 step 5, review S2-2): `skillTierFromAnchors` in
+  `meta/levelStep.ts`, the nearest anchor to MMR − 70 (ties to the lower tier). On A6.8's even anchors it equals
+  today's `round((MMR − 870) / 100)`. The switched call sites in `meta/warChest.ts` and the UI's `progress.ts` are in
+  the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
+- **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
+  its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
+
+- **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home
+  notice on the first Home after the update ("Conquest is part of the War Path now", each General's carried stars as
+  the map draws them, "Go to War Path"). Stars, not "stars or milestones": a Conquest-paid milestone needs 9 stars, and
+  `milestonesClaimed` alone is also written by the War Path's Conqueror track after the fold, so it would tell a new
+  player about a Conquest they never saw. A lost-only Conquest record (no star) gets no notice: nothing moved.
+- **The record is an optional field, `SaveDoc.foldNotice`** (save stays v18; the schema drops a damaged one rather than
+  the save). Meta's timer step (`settleFoldAtTick`) writes it; closing keeps it with `due: false`, so the explanation
+  never returns. A flag pair in `flags` would have worked for the explanation but cannot carry the chest's capsule id.
+- **A chest the first tick pays is named on the same notice** with the capsule in the tray ("Conqueror chest for 9
+  stars / Silver Capsule in your tray"), also for a save that never played Conquest (F3's own stars case). The tick no
+  longer sweeps unrelated titles (`settleConquerorMilestones(..., sweep = false)`): they arrive on the next result's
+  "new titles" line as before; the milestone's own title (Conqueror) is named on the notice. A chest a War Path result
+  pays still shows on that result.
+- **Home's other moments wait for the notice** (U8): the unlock pointer is held while it is due, and Battle is not the
+  primary under it (it counts as a blocking overlay).
+- **The tester's made-up profiles count the notice as read** (`tester.ts` `finish`), as they already count reached
+  Conqueror chests as claimed: the notice is for saves from before the fold.
+- **The VS epithet** (F7) wears the name's ink outline and hard drop (no glow) and sits in the foe's chips row: its own
+  line under the chips at 1280x720 (same position as before), beside them on short screens, so it shows at 844x390
+  without making the card taller.
+- **No rookie disclosure on a found player** (F2): `matchSetupFor` skips it when `opponent.side.online`.
+- **Gate 8 says "The Warden joins the Ladder vs AI"** (F1), the words the online notices use.
+- **"Pause Button" is now "Stop Motion"** (F8): Future Age film talk (its Projectionist), no control or common game term,
+  fits the tray. Checked and rejected: Cryo Nap (Cryo Pod is a Future turret), Cold Storage and Cold Feet (Hearthstone
+  freeze spells), Snow Globe (a freezing item in The Bazaar).
+- **"Clay Capsule" stays one name** (F9): the Clay meter always makes a Clay-tier capsule, so no string changes; the
+  glossary records it and a meta test pins it. The glossary gains Starter Capsule, Trophy battle and the Conqueror
+  terms; the Conqueror title's unlock line reads "Earn 27 Conqueror stars".
+- **The four paid menu takes move to `tools/audio/eleven/takes/`** (F13, F17) instead of being deleted: they leave
+  `public/` and the manifest (no deploy weight), stay in the repository for a menu pool, and `install.py --menu-take`
+  writes there. A test now fails on any file in `public/audio/eleven` the manifest does not list.
+
+- **Phase B is for the Ladder only for now** (orchestrator, depth-b round 4, O2): `botProfileFor` sets `arena` and
+  `matchesPlayed` for Ladder matches only, and with the switch on `liveBot` plays phase B's bot only for a profile with
+  `arena` (`isDepthBMatch`). The War Path (drop 1's R2F tuning), Skirmish, the Daily and Conquest keep today's bot, and
+  the skill tier keeps A6.8's mapping (the request's section 6 is on hold). A test plays each of those modes with the
+  switch on and off and gets one hash. The level step per card level (`economy.levelStepBp`) is game-wide hashed
+  content, so it is the one phase B number that reaches every mode once the switch is on.
+- **Change 5 is +3%, not +3.5%** (orchestrator's O1 rule, depth-b round 4): SK10 at L5 +1 read 71.9% Short and 77.6%
+  Standard at +3.5%, and 65.1% Short and 71.4% Standard at +3%; the worse format is 4.9 points from 70% at +3%
+  against 7.6 at +3.5%. `levelStepBp` is `DEPTH_B_LIVE ? 300 : 500`; `LEVEL_STEP_LADDER`'s anchors and level edge are
+  refitted for it, and criterion 3 passes 12 of 12 (59.8-60.7%).
+
+## Item 35 phase 2 (FOUNDER-35): the founder reward behind the switch (WP9 screens, WP3 content, WP8 meta, WP12 save; 2026-12-26)
+
+Design in `docs/design-history/item35-founder-reward.md`; reviews in `docs/feedback/founder35.md`; numbers and
+screenshots in `docs/reports/cloud-founder35.md`.
+- **One switch, `content.founder.phase` (`'off' | 'open' | 'closed'`), off.** Off, no founder function changes a save,
+  a reward list or a new save; a meta test pins a 40-match season byte for byte to the base with no founder code.
+- **The save step is written but not registered** (`FOUNDER_SAVE_VERSION = 19`, live `SAVE_VERSION` stays 18). The
+  registration notes in `src/save/migrations/founder.ts` list the four steps, including raising `SAVE_VERSION` in
+  `src/meta/rules.ts`.
+- **The close date is the end of the named day in UTC-12** (`FOUNDER_PREVIEW_CLOSES_AT = 1_803_988_799_000`), the last
+  zone to finish a day, so nobody anywhere loses part of it. The copy says "on or before {date}", and the UI formats the
+  date in `Etc/GMT+12` with no-break spaces so it reads as the same day everywhere and never splits across lines.
+- **The Result step uses a smaller wall** (`FounderWall` size `'step'`: 168 px, 100 px on screens up to 480 px high)
+  with the Amber on the title line and the gift beside the wall, so the whole row fits a notched 844x340 phone.
+- **The step scrolls itself into view** when it lands and again once the gift has popped (60 ms and 1,650 ms, 200 ms
+  with reduced motion). Only the rewards list scrolls, never the window.
+- **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
+  name where the pick button was.
+- **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).
+
+## Item 55 P3: UI, icons, clipping and the last stubs (FIX55-UI; WP9 screens, WP4 visuals; 2026-12-26)
+
+- **Settings loses the whole Language row**, not just its disabled "Dansk" choice: a control with one choice says
+  nothing. It returns with the Danish strings in v1.1. Its strings, the Field's "coming soon" pair and the bare
+  `warPath` cosmetic source went with their code, since `strings.test` refuses unused keys.
+- **The New tag is green with ink text** (`.ui-tag--new`): red is the destructive colour. The live markers
+  (`.ui-card__new`, `.cos-tile__new`) belong to other files and are still red.
+- **Powder Bay's far ship became a lighthouse on a headland**, left of the battle panel; the ship itself moved into a
+  lagoon on the island's top. The lantern's glow is allowed because the lantern is a light source.
+- **The two redrawn hats keep their ids** (`hat_horned_helm`, `hat_tin_crown`); the ids are historical, and the names
+  ("Hoplite Helm", "General's Crown") are a request to the copy owner (`docs/requests/fix55-ui-hat-names.md`).
+- **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
+  floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
+- **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.

@@ -19,7 +19,7 @@
  * URL options: `left=<age>&right=<age>` (each side's age at the start), `format=` (a game format;
  * default `capture.all`, all eight ages and no clock), `seed=`, `bots=0|1|2|left` (AI Generals on no
  * seat, side 1, both, or side 0), `level=1-10`, `deck0=` / `deck1=` (comma-separated cards), `scenes=best|game`,
- * `scene=` / `foeScene=` (a scene id per side), `sky=` (a sky id), `arena=` (a ground), `fps=`, `hud=`,
+ * `scene=` / `foeScene=` (a scene id per side), `sky=` (a sky id), `arena=` (an arena: its weather and verge strip; the ground follows each half's age), `fps=`, `hud=`,
  * `bars=`, `numbers=`, `coins=`, `shake=0..1`, `bg=` (canvas colour, hex), `maxAbove=` (most world height
  * above the ground a framing may show; default the backdrop's sky, about 760 lu), `edge=` (lu the camera
  * may show past each end of the world, default 0). The canvas fills the
@@ -30,7 +30,6 @@
 import type { AgeId, ArtProvider, CardId, Command, PowerSlot, Side, Sim, TimedCommand } from '@/contracts';
 import { BattleView, DEFAULT_VIEW_SETTINGS, FixedStepClock, type ViewSettings } from '@/render';
 import { baseCenterX } from '@/render/layout';
-import { DIORAMA_GROUND } from '@/render/showcase/diorama';
 import { createSim } from '@/sim';
 import { devClearLane, devPlaceFort, devPlaceTurret, devSetBaseBp, devSetGold, devSetPower, devSetXp, devSpawn } from '@/sim/debug';
 import { createArtProvider } from '@/visuals';
@@ -78,6 +77,8 @@ export interface CaptureUnit {
   sx: number;
   sy: number;
   mode: string;
+  /** Screen x of the drawn feet (CSS px): the sim x plus the view's staging, crowd spread and knockback offsets. */
+  dx?: number;
 }
 
 interface Opts extends CaptureOptions {
@@ -382,6 +383,8 @@ export interface CaptureApi {
   camera(shot: Shot): void;
   state(): CaptureState;
   units(filter?: { side?: Side; cards?: CardId[]; ids?: number[] }): CaptureUnit[];
+  /** The view's per-unit staging read-out (drawn x, staging offset, crowd spread), for measuring presentation. */
+  staging(): ReturnType<BattleView['stagingDebug']>;
   drainEvents(): EventCall[];
   drainSounds(): SoundCall[];
   /** Holds unit sheets ahead of a spawn (a spawn holds its card too); resolves when loaded. */
@@ -450,7 +453,7 @@ export default function CapturePage() {
         audio,
         settings,
         spectator: true,
-        arena: opts.arena ?? DIORAMA_GROUND[opts.ages[0]] ?? 'tar_pits',
+        arena: opts.arena ?? 'tar_pits',
         seed: opts.seed,
       });
       view.resize(width, height);
@@ -574,13 +577,16 @@ export default function CapturePage() {
         state: () => stateOf(w),
         units: (filter = {}) => {
           const xf = w.lastXform;
+          // the drawn x (staging, the crowd spread, knockback) beside the sim's, for measuring presentation offsets
+          const drawn = new Map(w.view.stagingDebug().map((d) => [d.id, d.drawX] as const));
           return w.sim.state.units
             .filter((u) => (filter.side === undefined || u.side === filter.side) && (!filter.cards || filter.cards.includes(u.card)) && (!filter.ids || filter.ids.includes(u.id)))
             .map((u) => {
               const x = (u.prevX + (u.x - u.prevX) * w.clock.alpha) / 1000;
-              return { id: u.id, side: u.side, card: u.card, x, hpBp: u.maxHp > 0 ? Math.round((u.hp * 10_000) / u.maxHp) : 0, sx: xf.x + x * xf.scale, sy: xf.y, mode: u.mode };
+              return { id: u.id, side: u.side, card: u.card, x, hpBp: u.maxHp > 0 ? Math.round((u.hp * 10_000) / u.maxHp) : 0, sx: xf.x + x * xf.scale, sy: xf.y, mode: u.mode, ...(drawn.has(u.id) ? { dx: xf.x + (drawn.get(u.id) as number) * xf.scale } : {}) };
             });
         },
+        staging: () => w.view.stagingDebug(),
         drainEvents: () => w.events.drain(),
         drainSounds: () => w.audio.drain(),
         hold: (cards) => holdCards(w, cards),

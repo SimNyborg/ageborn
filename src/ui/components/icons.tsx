@@ -308,97 +308,184 @@ export function AmberIcon(p: CurrencyIconProps) {
   );
 }
 
-/** Dust's heap: three soft bumps of violet star dust on a flat base. */
-export const DUST_HEAP = 'M4.6 41.6C5 35.8 9.6 31.6 15 30.8C18 27 23.4 25.6 28 27.4C31.4 25.8 36 27.6 37.4 31.4C41.8 32.8 44.2 37 43.6 41.6Z';
-const DUST_INK = '#2a1766';
-const STAR_INK = '#35208a';
-
-/** A four-pointed sparkle with concave sides about (cx, cy); `k` sets how fat its arms are. */
-export function sparklePath(cx: number, cy: number, rx: number, ry: number, k = 0.2): string {
+/**
+ * Dust's heap (queue item 55, ui-1): a pile of fine grit ground from broken cards. A rounded peak left of
+ * centre, near-straight flanks and a flared foot, as dry grit settles, with a grainy edge: the silhouette runs
+ * through points about 2.6 units apart and bulges a little between them. Point up, so it never reads as Amber's
+ * point-down chunk. Computed once, rounded to hundredths.
+ */
+export const DUST_HEAP: string = (() => {
   const f = (n: number) => Math.round(n * 100) / 100;
-  const ax = rx * k;
-  const ay = ry * k;
-  return `M${f(cx)} ${f(cy - ry)}Q${f(cx + ax)} ${f(cy - ay)} ${f(cx + rx)} ${f(cy)}Q${f(cx + ax)} ${f(cy + ay)} ${f(cx)} ${f(cy + ry)}Q${f(cx - ax)} ${f(cy + ay)} ${f(cx - rx)} ${f(cy)}Q${f(cx - ax)} ${f(cy - ay)} ${f(cx)} ${f(cy - ry)}Z`;
+  const base = 43.4;
+  const peakX = 22.4;
+  const peakY = 10.4;
+  const left = 2.4;
+  const right = 45.8;
+  const e = 0.75;
+  const norm = Math.sqrt(1 + e * e) - e;
+  const yAt = (x: number): number => {
+    const t = x < peakX ? (peakX - x) / (peakX - left) : (x - peakX) / (right - peakX);
+    const k = 1 - (Math.sqrt(t * t + e * e) - e) / norm;
+    return base - (base - peakY) * Math.pow(Math.max(0, k), 1.12);
+  };
+  const pts: [number, number][] = [];
+  for (let x = left; x < right; x += 2.6) pts.push([x, yAt(x)]);
+  pts.push([right, base]);
+  let d = `M${f(left)} ${base}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1]!;
+    const [x1, y1] = pts[i]!;
+    // the bulge: the mid point pushed out along the segment's normal (out of the heap)
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const bump = 0.8;
+    d += `Q${f((x0 + x1) / 2 + (dy / len) * bump)} ${f((y0 + y1) / 2 - (dx / len) * bump)} ${f(x1)} ${f(y1)}`;
+  }
+  return `${d}Q24 45 ${f(left)} ${base}Z`;
+})();
+
+/** The grit's moonstone tones: pale silver with a cool blue sheen where the light falls. */
+const DUST_TOP = '#eef2f7';
+const DUST_MID = '#b4bfcd';
+const DUST_LOW = '#7d8a9d';
+
+/** The four rarity flecks mixed into the grit (A10: Rare, Epic, Legendary, and jade for the green). */
+const FLECK = { gold: RARITY_COLOR.legendary, blue: RARITY_COLOR.rare, amethyst: RARITY_COLOR.epic, green: TIER_COLOR.jade } as const;
+
+/** A chipped fleck about (cx, cy): an uneven four-sided shard `s` across, turned `rot` degrees. */
+export function fleckPath(cx: number, cy: number, s: number, rot: number): string {
+  const r = (rot * Math.PI) / 180;
+  const c = Math.cos(r);
+  const sn = Math.sin(r);
+  const f = (n: number) => Math.round(n * 100) / 100;
+  const pts = [
+    [-1, -0.45],
+    [0.3, -0.95],
+    [1, 0.3],
+    [-0.2, 0.9],
+  ].map(([x, y]) => [cx + ((x! * c - y! * sn) * s) / 2, cy + ((x! * sn + y! * c) * s) / 2]);
+  return `M${pts.map(([x, y]) => `${f(x!)} ${f(y!)}`).join('L')}Z`;
 }
 
+/** The lit facet of a fleck: the half toward the light (upper left). */
+function fleckFacet(cx: number, cy: number, s: number, rot: number): string {
+  const r = (rot * Math.PI) / 180;
+  const c = Math.cos(r);
+  const sn = Math.sin(r);
+  const f = (n: number) => Math.round(n * 100) / 100;
+  const pts = [
+    [-1, -0.45],
+    [0.3, -0.95],
+    [0.1, 0.05],
+  ].map(([x, y]) => [cx + ((x! * c - y! * sn) * s) / 2, cy + ((x! * sn + y! * c) * s) / 2]);
+  return `M${pts.map(([x, y]) => `${f(x!)} ${f(y!)}`).join('L')}Z`;
+}
+
+interface Fleck {
+  color: keyof typeof FLECK;
+  x: number;
+  y: number;
+  s: number;
+  rot: number;
+}
+
+/** The flecks per detail level: two big ones at the smallest size, four from 19 px. Gold sits near the peak, where it catches the light. */
+const FLECKS: Record<0 | 1 | 2, Fleck[]> = {
+  0: [
+    { color: 'gold', x: 25.6, y: 22.8, s: 11, rot: -12 },
+    { color: 'blue', x: 14.4, y: 35.4, s: 9.6, rot: 18 },
+  ],
+  1: [
+    { color: 'gold', x: 25.4, y: 21.8, s: 8.6, rot: -12 },
+    { color: 'blue', x: 13.6, y: 35.4, s: 7.6, rot: 18 },
+    { color: 'amethyst', x: 34.6, y: 34.6, s: 7.6, rot: 64 },
+    { color: 'green', x: 24.2, y: 38.4, s: 6.4, rot: -40 },
+  ],
+  2: [
+    { color: 'gold', x: 25.4, y: 21.8, s: 6, rot: -12 },
+    { color: 'blue', x: 14, y: 35.6, s: 5.2, rot: 18 },
+    { color: 'amethyst', x: 34.4, y: 34.4, s: 5.2, rot: 64 },
+    { color: 'green', x: 24, y: 38.8, s: 4.6, rot: -40 },
+  ],
+};
+
+/** Grains in the grit (from 31 px): dark ones in the shade, light ones on the lit flank. */
+const GRAINS: [number, number, number, boolean][] = [
+  [12, 37.6, 0.7, false],
+  [18.6, 30.6, 0.6, true],
+  [20.8, 21.4, 0.55, true],
+  [29.4, 28.8, 0.6, false],
+  [31.4, 39.2, 0.7, false],
+  [38.6, 37.2, 0.65, false],
+  [16.8, 39.8, 0.6, false],
+  [27.6, 33.2, 0.55, true],
+  [9.2, 40.2, 0.55, true],
+  [35.6, 30.8, 0.5, false],
+  [24.2, 18.4, 0.5, true],
+  [19.8, 34.6, 0.5, false],
+];
+
 /**
- * Dust (A18.9, queue item 48): glittering violet star dust: a heap of fine violet dust that glitters
- * (white, pink and cyan specks), with a bright star rising out of it and two small ones beside it.
+ * Dust (A18.9; redrawn for queue item 55, ui-1): a small heap of moonstone grit, what is left of a card you broke
+ * down, with flecks of the rarity colours mixed in. No star and no halo. The gold fleck near the peak is the one
+ * that catches the light: on reward displays (`shine`) it glints every few seconds, and the collect moment makes it
+ * glint on the counter's ticks (`collect.ts`, the `.ui-cur__glint` group).
  */
 export function DustIcon(p: CurrencyIconProps) {
   const size = p.size ?? 24;
   const lod = currencyLod(size);
   const id = useUid('dst');
   const sw = outlineUnits(size);
-  const fat = lod === 0 ? 0.3 : lod === 1 ? 0.24 : 0.2;
-  const big = sparklePath(25, 14.6, lod === 0 ? 12 : 11.2, 13.2, fat);
+  const flecks = FLECKS[lod];
+  const gold = flecks[0]!;
   return (
     <CurrencySvg {...p} kind="dust">
       <defs>
-        <linearGradient id={`${id}g`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#c3a2ff" />
-          <stop offset="0.5" stop-color="#8d5ff6" />
-          <stop offset="1" stop-color="#5a33cc" />
+        <linearGradient id={`${id}g`} x1="0.2" x2="0.55" y1="0.2" y2="1">
+          <stop offset="0" stop-color={DUST_TOP} />
+          <stop offset="0.5" stop-color={DUST_MID} />
+          <stop offset="1" stop-color={DUST_LOW} />
         </linearGradient>
-        <radialGradient id={`${id}s`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#fff" />
-          <stop offset="0.55" stop-color="#f6f0ff" />
-          <stop offset="1" stop-color="#d2bcff" />
+        <radialGradient id={`${id}m`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#dbe9ff" stop-opacity="1" />
+          <stop offset="1" stop-color="#cfe0ff" stop-opacity="0" />
         </radialGradient>
-        <radialGradient id={`${id}h`}>
-          <stop offset="0" stop-color="#d8c2ff" stop-opacity={lod === 0 ? 0.5 : 0.75} />
-          <stop offset="1" stop-color="#b48cff" stop-opacity="0" />
+        <radialGradient id={`${id}l`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.95" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
         </radialGradient>
         <clipPath id={`${id}c`}>
           <path d={DUST_HEAP} />
         </clipPath>
       </defs>
-      {/* the star's own light */}
-      <circle class="ui-cur__halo" cx="25" cy="14.6" r={lod === 2 ? 15 : 12} fill={`url(#${id}h)`} />
       <path d={DUST_HEAP} fill={`url(#${id}g)`} />
       <g clip-path={`url(#${id}c)`}>
-        <path d="M-40 37.4Q24 39 88 37.4V120H-40Z" fill="#4527a8" fill-opacity="0.85" />
-        <path d="M8.2 35.4C9.8 32.8 13 31.4 15.6 31.6C17.2 29 20.6 27.6 23.8 27.8C20.8 28.8 18.8 30.4 17.2 32.8C14.4 32.6 11 33.6 8.2 35.4Z" fill="#e6dbff" fill-opacity="0.9" />
-        {lod >= 1 ? (
-          <g>
-            <circle cx="12.6" cy="37.4" r="1.25" fill="#fff" />
-            <circle cx="19.6" cy="33.6" r="1" fill="#ffc6f2" />
-            <circle cx="26.4" cy="37.8" r="1.15" fill="#b8f4ff" />
-            <circle cx="31.8" cy="31.8" r="0.95" fill="#fff" />
-            <circle cx="37" cy="36.6" r="1.2" fill="#fff" />
-            <circle cx="22.8" cy="30.6" r="0.8" fill="#fff" fill-opacity="0.9" />
-          </g>
-        ) : (
-          <g>
-            <circle cx="14" cy="36.4" r="1.6" fill="#fff" />
-            <circle cx="33.4" cy="35.4" r="1.5" fill="#fff" />
-          </g>
-        )}
-        {lod === 2 ? (
-          <g fill="#fff">
-            <path d={sparklePath(17.2, 38.6, 1.8, 1.8, 0.25)} />
-            <path d={sparklePath(33.6, 39.2, 1.6, 1.6, 0.25)} fill="#ffd8f6" />
-            <path d={sparklePath(29.4, 34.6, 1.2, 1.2, 0.25)} fill="#c9f6ff" />
-          </g>
-        ) : null}
+        {/* the moonstone sheen on the lit flank, the shade on the far flank and the foot */}
+        <ellipse cx="16" cy="24" rx="10" ry="12.5" fill={`url(#${id}m)`} />
+        <path d="M24.2 5C26.6 18 31.6 30 28.8 50H60V0Z" fill={shade(DUST_MID)} fill-opacity="0.85" />
+        <path d="M-40 40.4Q24 42.6 88 40.4V120H-40Z" fill={shade(DUST_LOW)} fill-opacity="0.45" />
+        {/* the rim light along the lit flank */}
+        <path d="M6.6 38.6C8.8 30.4 13.2 21.4 19.2 13.4C17.4 20.6 14 29.4 10.2 37.6C9.2 39.6 6.2 40.6 6.6 38.6Z" fill="#fff" fill-opacity="0.85" />
+        {lod === 2
+          ? GRAINS.map(([x, y, r, lit]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={lit ? '#fff' : ink(DUST_MID)} fill-opacity={lit ? 0.9 : 0.55} />)
+          : null}
+        {flecks.map((k) => {
+          const fill = FLECK[k.color];
+          return (
+            <g key={k.color}>
+              <path d={fleckPath(k.x, k.y, k.s, k.rot)} fill={fill} stroke={ink(fill)} stroke-width={sw * (lod === 0 ? 0.62 : 0.52)} stroke-linejoin="round" />
+              <path d={fleckFacet(k.x, k.y, k.s, k.rot)} fill={light(fill, 'gloss')} />
+            </g>
+          );
+        })}
       </g>
-      <path d={DUST_HEAP} fill="none" stroke={DUST_INK} stroke-width={sw} stroke-linejoin="round" />
-      {/* the stars: one rising from the heap, two small ones beside it (they twinkle with `shine`) */}
-      <path d={big} fill={`url(#${id}s)`} stroke={STAR_INK} stroke-width={sw * 0.9} stroke-linejoin="round" />
-      {lod >= 1 ? <path d={sparklePath(25, 14.6, 3.4, 4, 0.3)} fill="#fff" /> : null}
-      <g class="ui-cur__twinkle ui-cur__twinkle--a">
-        <path d={sparklePath(39.6, 8.2, lod === 0 ? 5.4 : 4.4, lod === 0 ? 6.4 : 5.4, 0.26)} fill="#fff" stroke={STAR_INK} stroke-width={sw * 0.7} stroke-linejoin="round" />
+      <path d={DUST_HEAP} fill="none" stroke={ink(DUST_MID)} stroke-width={sw} stroke-linejoin="round" />
+      {/* the glint: the gold fleck's facet flashes white in a small soft light (hidden until it plays) */}
+      <g class="ui-cur__glint" style={{ opacity: 0 }}>
+        <circle cx={gold.x - 0.6} cy={gold.y - 0.8} r={gold.s * 0.95} fill={`url(#${id}l)`} />
+        <path d={fleckFacet(gold.x, gold.y, gold.s, gold.rot)} fill="#fff" />
       </g>
-      <g class="ui-cur__twinkle ui-cur__twinkle--b">
-        <path d={sparklePath(9.6, 17.6, lod === 0 ? 4.2 : 3.4, lod === 0 ? 5 : 4.2, 0.26)} fill="#e4d6ff" stroke={STAR_INK} stroke-width={sw * 0.65} stroke-linejoin="round" />
-      </g>
-      {lod >= 1 ? (
-        <g>
-          <circle cx="35.2" cy="21.4" r="1.05" fill="#ffe0f8" />
-          <circle cx="15.6" cy="8.6" r="0.95" fill="#c4f5ff" />
-          {lod === 2 ? <circle cx="31.8" cy="3.8" r="0.8" fill="#fff" /> : null}
-        </g>
-      ) : null}
     </CurrencySvg>
   );
 }
@@ -1216,13 +1303,13 @@ export function AgeGlyph(p: IconProps & { age: AgeId }) {
  * The ladder the drum icon draws, lowest first. It mirrors `content.capsules.tierOrder` (the UI draws
  * without the content tables; a test keeps the two equal, as `src/capsule/tiers.ts` does).
  */
-export const TIER_LADDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon'];
+export const TIER_LADDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'gold', 'aeon'];
 /**
- * The drum carves 5 rings (A10): tiers up to `capsules.summitAbove` light rings 1 to index + 1, and
+ * The drum carves 4 rings (A10; 5 until item 55 P1 retired Jade): tiers up to `capsules.summitAbove` light rings 1 to index + 1, and
  * each tier above it adds one summit gem in the cap band. A test keeps `DRUM_RINGS - 1` equal to the
  * index of `summitAbove`.
  */
-export const DRUM_RINGS = 5;
+export const DRUM_RINGS = 4;
 
 /** Tier material ramps (highlight, key, mid-tone, shadow); DESIGN A10 and the 2026-09-29 ladder spec. */
 const TIER_RAMP: Record<CapsuleTier, readonly [string, string, string, string]> = {
@@ -1270,7 +1357,7 @@ function crystalRim(ink: number) {
 const band = (y1: number, y2: number) => `M7 ${y1}V${y2}A${RX} ${RY} 0 0 0 33 ${y2}V${y1}A${RX} ${RY} 0 0 1 7 ${y1}Z`;
 /** The front arc's drop below the band line at x (0 at the rim, RY at the centre). */
 const arcDrop = (x: number) => RY * Math.sqrt(Math.max(0, 1 - ((x - 20) / RX) ** 2));
-const RING_Y = [30.6, 27.3, 24, 20.7, 17.4];
+const RING_Y = [30.6, 26.2, 21.8, 17.4];
 const star = (cx: number, cy: number, r: number) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;

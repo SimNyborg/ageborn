@@ -137,6 +137,16 @@ def build(rig):
     H.pin_head(rig, (3.21, 45.74))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the back of the team
+    pelt (its front sat under the boulder he hugs), the crescent tied over the rag band on his bald head, a tassel from its back
+    horn."""
+    rig.mark_spot_at("token", "torso", -9.0, 25.5, 7.5, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (2.0, 0.0, 61.5), 15.0, 7, "crescent", layer="behind")
+    rig.mark_spot("motion", "head", (-5.0, 0.0, 63.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):
@@ -283,3 +293,8 @@ def clips():
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): turned 7 degrees further than the other cards, since at 25 its far eye
+# sat at the edge of the card tile's 3:4 window (the rig lint's card window)
+PORTRAIT_YAW_DEG = 32.0

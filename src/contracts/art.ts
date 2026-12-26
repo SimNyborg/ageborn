@@ -155,6 +155,10 @@ export interface FortPose {
   silenced: boolean;
   /** Ms until a tower's next shot (the renderer plays the 200 ms `windup` pose from it; the sim keeps 0% windup). */
   nextAttackInMs?: number;
+  /** A Mint (queue item 42): payouts left of `purseMax`, and ms until the next one (the crew's stroke lands on it). */
+  purseLeft?: number;
+  purseMax?: number;
+  nextPayoutInMs?: number;
 }
 
 /** A fort view (walls, towers, camps, traps): a static rig with `scaffold`, `build`, `idle`, `hit`, `crumble1-3`, `collapse`, ... clips. */
@@ -168,6 +172,20 @@ export interface FortView {
   destroy(): void;
 }
 
+/**
+ * War Council III marks (queue item 12 prototype, behind `upgradePaths`; item 12 addendum A.6): a troop's Council
+ * pips at its feet, or a turret's path (plate pips and the rank III part). The battle view adds `root` to the troop's
+ * or turret's own root, so it moves, mirrors and depth-sorts with it.
+ */
+export interface CouncilMarksView {
+  readonly root: import('pixi.js').Container;
+  /** Ranks 0-3 and rank III's branch (0 Heavy Shot, 1 Tar Shot); `animate` plays the rank-up stamp. */
+  set(o: { ranks: number; branch?: number; animate?: boolean }): void;
+  update(dtMs: number): void;
+  setMotion?(m: { reduce: boolean; lite: boolean }): void;
+  destroy(): void;
+}
+
 /** The injected art provider (DESIGN B5). */
 export interface ArtProvider {
   /** Bakes the given ages (Stone/Medieval at boot, the rest lazily; DESIGN B5). */
@@ -178,7 +196,7 @@ export interface ArtProvider {
    * A fort (`fort.<slug>`, A16.14.8). Optional until F3 draws the rigs: without it the battle view shows a
    * fort through `createUnit` (its twin's visual id falls back to a placeholder).
    */
-  createFort?(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: 'wall' | 'tower' | 'camp' | 'trap' }): FortView;
+  createFort?(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: 'wall' | 'tower' | 'camp' | 'trap' | 'mint' }): FortView;
   /**
    * A side's base. `skins` (save v14, PLAN 2c): the base skin per age as art skin ids (`frost_cave`,
    * `crystal_spire`), resolved as `base.<age>@<skin>`; each age shows its own and the view morphs
@@ -209,6 +227,8 @@ export interface ArtProvider {
   createBaseDressing?(o: { age: AgeId; side: Side; look: SideLook; teamPreset: TeamPreset; base?: BaseView }): BaseDressingView;
   /** Data URL, cached by (card, skin, size) (DESIGN B5 Portraits). */
   portrait(o: { card: CardId; skin?: SkinId; foil?: Foil; size: number; side?: Side }): Promise<string>;
+  /** War Council III marks (queue item 12 prototype); optional: without it the battle shows none. */
+  createCouncilMarks?(o: { kind: 'unit' | 'turret'; side: Side; teamPreset: TeamPreset }): CouncilMarksView;
 }
 
 // ---------------------------------------------------------------------------------------------

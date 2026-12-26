@@ -21,6 +21,7 @@ import { SKIN_PUPPETS } from './skins';
 import { CLIP_TIMING, WORLD } from './style';
 import { WORLD_OVERRIDES } from './manifest.world';
 import { UNIT_OVERRIDES } from './manifest.units';
+import { MARKS_OVERRIDES } from './manifest.marks';
 import type { PuppetDef } from './types';
 
 export type VisualManifest = Readonly<Record<string, VisualDef>>;
@@ -93,6 +94,29 @@ function spriteDef(source: string, heightLu: number, team: TeamSpec = { kind: 'z
  */
 export const OVERRIDES: VisualManifest = {};
 
+/**
+ * Bases an age draws from another age's art (queue item 15, behind its switch): the merged Future's free Star Ark is
+ * the Cosmic base, with its crumble stages, collapse kit and evolve morph, and the Cosmic's base skins move with their
+ * items (`base.<age>@<id>` → the entry it copies).
+ */
+export const BASE_ALIASES: Readonly<Record<string, string>> = {
+  'base.future@star_ark': 'base.cosmic',
+  // the Cosmic's base skins, the Future's in the merged build (3.7)
+  'base.future@nebula_ark': 'base.cosmic@nebula_ark',
+  'base.future@asteroid_citadel': 'base.cosmic@asteroid_citadel',
+  'base.future@solar_sail_ark': 'base.cosmic@solar_sail_ark',
+};
+
+function withBaseAliases(m: Record<string, VisualDef>): Record<string, VisualDef> {
+  for (const [to, from] of Object.entries(BASE_ALIASES)) {
+    const d = m[from];
+    const own = m[to.slice(0, to.indexOf('@'))];
+    // the art of the base it copies, at its own base's size and anchors (a skin keeps the base's clarity, A5.8)
+    if (d && own) m[to] = { ...d, anchors: own.anchors, heightLu: own.heightLu, team: own.team };
+  }
+  return m;
+}
+
 /** The generated procedural entries alone (the fallback while a sheet loads, and `?art=procedural`). */
 export function buildProceduralManifest(): Record<string, VisualDef> {
   const m: Record<string, VisualDef> = {};
@@ -117,12 +141,12 @@ export function buildProceduralManifest(): Record<string, VisualDef> {
   // burrowed and raging), icon.raid (the keyword glyphs
   // icon.kw.<family> are SVG data for the UI's chips, in core/keywordGlyphs.ts)
   for (const p of SIGNATURE_ICON_PUPPETS) m[p.id] = spriteDef(p.id, p.heightLu, teamSpec(p));
-  return m;
+  return withBaseAliases(m);
 }
 
 export function buildManifest(): Record<string, VisualDef> {
   // A16.14.8: fort sheets, and levies drawn from their Infantry Common's sheet
-  return { ...PROCEDURAL_MANIFEST, ...WORLD_OVERRIDES, ...UNIT_OVERRIDES, ...buildLevyOverrides(UNIT_OVERRIDES), ...buildFortOverrides(), ...OVERRIDES };
+  return withBaseAliases({ ...PROCEDURAL_MANIFEST, ...WORLD_OVERRIDES, ...UNIT_OVERRIDES, ...buildLevyOverrides(UNIT_OVERRIDES), ...buildFortOverrides(), ...MARKS_OVERRIDES, ...OVERRIDES });
 }
 
 /** Procedural entries only (see `buildProceduralManifest`). */

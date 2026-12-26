@@ -80,7 +80,8 @@ export const FORT_VISUALS: readonly { id: string; age: AgeId; kind: 'wall' | 'to
 ];
 
 /**
- * Every levy (A16.14.3): id, age and the Common it is drawn from (`infantry`: the age's Infantry Common,
+ * Every levy (A16.14.3): id, art family (the content age, except a merged-build levy drawn in another family) and the
+ * Common it is drawn from (`infantry`: the age's Infantry Common,
  * or the ranged or brute Common of an X0 camp variant with `levyFrom`).
  */
 export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }[] = [
@@ -100,7 +101,16 @@ export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }
   // Future wave: the Mech Bay's levy, drawn from the Future heavy Common (CONTENT_PLAN 5.7)
   { id: 'mini_mech', age: 'future', infantry: 'walker_mech' },
   { id: 'star_recruit', age: 'cosmic', infantry: 'star_legionnaire' },
+  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7).
+  // Listed under its art family (the Lens Ranger's), as these lists are keyed (artAge.ts); its content age is Future.
+  { id: 'ride_along', age: 'cosmic', infantry: 'ion_ranger' },
 ];
+
+/**
+ * The levies' manifest keys. P3 level marks: a levy wears none (a free 0.4x troop nobody levels; an L7 crest would say
+ * it knows its trick), though it draws with its Common's sheet.
+ */
+export const LEVY_KEYS: ReadonlySet<string> = new Set(LEVY_VISUALS.map((l) => `unit.${l.id}`));
 
 /** Levies are drawn at this fraction of their Infantry Common (A16.14.8). */
 export const LEVY_SCALE = 0.85;
@@ -117,7 +127,66 @@ export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   cosmic: ['void_rampart', 'ion_spire', 'warp_barracks', 'void_mine', 'star_bulwark', 'stardust_snare'],
 };
 
-export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap';
+export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
+
+/**
+ * The Mints (queue item 42, behind the content switch `LIVE_MINT`): one per age, drawn in code by
+ * `fortViews/mintFortView.ts` (`mintArt.ts`) in the battle and on their card. `placeholder: true` marks code art the
+ * Blender rigs replace before the Mint ships (it blocks a release while it stands, `ai-tells.md` R-residue).
+ * `src/visuals/test/mint.test.ts` checks the list against the Mint content.
+ */
+export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boolean }[] = [
+  { id: 'gold_sluice', age: 'stone', placeholder: true },
+  { id: 'coin_press', age: 'bronze', placeholder: true },
+  { id: 'penny_forge', age: 'medieval', placeholder: true },
+  { id: 'assay_house', age: 'gunpowder', placeholder: true },
+  { id: 'stamp_mill', age: 'industrial', placeholder: true },
+  { id: 'bank_vault', age: 'modern', placeholder: true },
+  { id: 'gold_printer', age: 'future', placeholder: true },
+  { id: 'ore_crane', age: 'cosmic', placeholder: true },
+];
+
+/**
+ * The Mint's sounds (queue item 42; UI-SOUNDS, 2026-12-25). Its payout, its close and its fall are its own
+ * (`mint_payout`, `mint_close`, `mint_collapse`: the recorded `mint` sheet, addendum A7); placing, the scaffold,
+ * completion and the hits by material are every fort's (`src/render/fortFeel.ts` `FORT_SOUNDS`, `fortHitSound`), the
+ * family's own sounds rather than stand-ins (a Mint is a fort, A16.14.8). Each entry names the moment it covers;
+ * `placeholder: true` would block a release while it stands, like `MINT_VISUALS` (`src/visuals/test/mintRelease.test.ts`).
+ */
+export const MINT_SOUNDS: readonly { id: string; use: string; placeholder: boolean }[] = [
+  { id: 'fort_place', use: 'placed on a pad (every fort)', placeholder: false },
+  { id: 'fort_build', use: 'scaffold (wood, stone, metal; every fort)', placeholder: false },
+  { id: 'fort_build_energy', use: 'scaffold (energy; every fort)', placeholder: false },
+  { id: 'fort_complete', use: 'scaffold done (every fort)', placeholder: false },
+  { id: 'mint_payout', use: 'a payout', placeholder: false },
+  { id: 'fort_hit_wood', use: 'hit (wood; every fort)', placeholder: false },
+  { id: 'fort_hit_stone', use: 'hit (stone; every fort)', placeholder: false },
+  { id: 'fort_hit_metal', use: 'hit (metal; every fort)', placeholder: false },
+  { id: 'fort_hit_energy', use: 'hit (energy; every fort)', placeholder: false },
+  { id: 'mint_collapse', use: 'broken', placeholder: false },
+  { id: 'mint_close', use: 'closes after its last payout', placeholder: false },
+];
+
+/** The manifest source of a code-drawn Mint (`mint:<age>`), or null. */
+export function mintSource(source: string): AgeId | null {
+  if (!source.startsWith('mint:')) return null;
+  const age = source.slice(5);
+  return MINT_VISUALS.some((m) => m.age === age) ? (age as AgeId) : null;
+}
+
+/** A Mint's manifest entry: procedural, drawn by its fort view and the card renderer (`mintPortrait.ts`). */
+function mintDef(m: { age: AgeId }): VisualDef {
+  const k = KIND_SHAPE.mint;
+  return {
+    kind: 'procedural',
+    source: `mint:${m.age}`,
+    anchors: { feet: { x: 0, y: 0 }, head: { x: 0, y: -k.height }, muzzle: { x: 0, y: -k.height * 0.6 }, hitCenter: { x: 0, y: -k.hit } },
+    heightLu: k.height,
+    team: { kind: 'zones', zones: ['team'] },
+    clips: {},
+    events: { attack: { impactAt: 0.5 } },
+  };
+}
 
 /** The sheet source of a fort (`art/forts/<age>/<slug>.json`). */
 export function fortSheetSource(age: AgeId, slug: string): string {
@@ -136,6 +205,7 @@ const KIND_SHAPE: Record<FortKindId, { height: number; hit: number }> = {
   tower: { height: 100, hit: 30 },
   camp: { height: 86, hit: 26 },
   trap: { height: 24, hit: 6 },
+  mint: { height: 88, hit: 36 },
 };
 
 function fortDef(f: { id: string; age: AgeId; kind: FortKindId }): VisualDef {
@@ -155,6 +225,7 @@ function fortDef(f: { id: string; age: AgeId; kind: FortKindId }): VisualDef {
 export function buildFortOverrides(): Record<string, VisualDef> {
   const out: Record<string, VisualDef> = {};
   for (const f of FORT_VISUALS) if (FORT_SHEETS[f.age].includes(f.id)) out[`fort.${f.id}`] = fortDef(f);
+  for (const m of MINT_VISUALS) out[`fort.${m.id}`] = mintDef(m);
   return out;
 }
 

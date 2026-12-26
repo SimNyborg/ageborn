@@ -784,3 +784,163 @@ Their levers must also be read on a regenerated matrix where they touch card num
 - The G7 mirrors and their live rows.
 - G5 and G7's held balls and exploits.
 - WP.
+
+### 10.8 Release run 3: the lead's reading (2026-12-25)
+
+Release run 3 measured 4b84628 (F1e merged). The table is `reports/rel3/reports/sig1-release/gates.md`, on f2-gates
+79afd5a. Every G1 live row is identical to run 2's, so the live game has not moved.
+
+**What F1e fixed.**
+- The Hunting Wolves read −9.4 against their live row's −11.0, and the Brigand −2.4.
+- The Full War first-mover reads 49.8%.
+- Kettle's Bronze level 2 reads +2.5 (run 2: −11.9).
+
+**The Full War length: no lever.**
+- The 2,000-match mirror reads a median of 14:13. The band is 15:00 ± 45 s, so it starts at 14:15; live is 14:23.
+- The ablation (400 paired matches each, against 13:14 without a variant):
+  - links off: −0:19;
+  - Cover off: +0:05;
+  - Tuskback reverted: −0:27;
+  - Destrier Knight reverted: +0:05;
+  - Bonker reverted: +1:28;
+  - Hoplite reverted: −0:22.
+- Lengths are bimodal (49.5% between 12:00 and 17:00), so shifts under about 30 s are noise. The 400-match row reads a minute below the 2,000-match mirror on the same tree.
+- Only today's Bonker moves the length beyond the spread, and that would undo the Bonker's signature (its stagger) to
+  win 2 s on a band edge. The drop ends Full Wars about 10 s sooner than live: reported, not tuned.
+
+**G1: five cards drift past ±3, and the lead leaves them.**
+- The five, none of which F1e touched:
+  - Kennel Master: +6.0 [3.9, 8.1] (run 2: +1.7).
+  - Boulder Hurler: +4.0.
+  - Torch Runner: −3.9.
+  - Crossbowman: −3.6.
+  - Thracian Raider: −3.3.
+- Between runs 2 and 3 they moved by 1.5-5.4 points, through the fair coin and the regenerated matrix alone. Every
+  lever needs its own matrix, and each regeneration moves the bots' counter picks for other cards by a similar amount
+  (F1e's lesson, and F2's flip-flopping rows on drop 2). So chasing four rows that miss ±3 by 0.3-1.0 would move
+  others.
+- They go to the owner as "within 4 points of even". Kennel Master (+6.0) is the one clear case: a candidate for the
+  first balance window after the switch-on, its summon timer as the lever.
+
+**G1P.**
+- The Squire Pair, Yeoman Archer and Greatsword Knight pass.
+- The Pelt Rager's +7.7 (for the Bonker) and today's Shield Bearer at +4.4 (for the Hoplite) say the starter shovers
+  are a little stronger than today's. That is item 1 of the owner list in 10.7: evening them out unbalances the cards
+  that share their slot.
+
+**G6's Wedge breakers stop cutting in Stone and Bronze.**
+- The cuts (run 2 in brackets):
+  - Spear Hunter's brace: −1.4 (+9.2).
+  - Phalangite's brace: −0.9 (+9.3).
+  - Bolas Thrower's slow: 4.0 (14.9).
+- The Wedge's own value is unchanged (5.3-5.7).
+- The likely reason is F1e's fair coin. Before it, the lower id always won the first clash, and the breakers took
+  their value from that.
+- On the fair coin, a braced front still cancels the charge's multiplier and knockback (`damage.ts`). But the Wedge's
+  second hit on the troop behind ignores Brace by rule (`impacts.ts`), so the Wedge keeps its value against a braced
+  line.
+- Lever, for the first window after the switch-on, with golden 18 re-recorded once: the Wedge's second hit does not
+  pass a braced front, as A18.17.5's counter column (braced troops) means.
+- Until then the Wedge ships as it is. The formations are already on the owner list ("they matter when a player forms
+  them on purpose").
+
+**Unchanged from run 2, and reported:**
+- `line_ball` Short reads 26.3% against 17.8% live (+8.5): a held ball, on the owner's list with the others.
+- `siege_turtle` reads 0% in every format, as on live content.
+- `cover_ball` reads under its live row in every format.
+- The three A2.14 duels read 85.8-87.0%.
+- Short War casts per stay: median 1.0.
+- G2 160/162, G3 48/61, G4 30 pairs.
+- G8 and G9 pass (+5.9% per unit-tick).
+
+**For the owner** (plain words, through the orchestrator):
+1. Full Wars end about 10 seconds sooner than today. Nothing else about their length changes.
+2. A few cards came out up to 4 points stronger or weaker than today, and one (the Kennel Master) 6 points stronger.
+   They get a look in the first balance pass after the switch-on.
+3. The starter shovers (Bonker, Hoplite) stay a little stronger than today's.
+4. Two War Path levels got harder for a new player: Ledger's Medieval level 2 by about 12 points, and Moss's Bronze
+   level 3 by about 8. Kettle's level is fixed.
+   - The lead's reading, from SIG-CONTENT's traces (`docs/signatures/reports/f1-wp.md`): Ledger's level comes mostly
+     from the Kennel Master's hounds (+6.5), the card in item 2, so its fix in the first pass should ease that level
+     too. Easing the bot's tier failed both ways there.
+   - Moss's level was −24 before SIG-AI's gate on Moss's own style. What is left (−8) was accepted in F1e; its cause is
+     not traced.
+5. Braced spears no longer break a charging wedge as well as they did. A fix (the wedge's second hit stops at a braced
+   front) is planned for the first pass after the switch-on.
+6. Held balls of shooters behind a line of footmen win a little more often in Short War than today.
+
+### 10.9 R2's three reviews and drop 1's fix round R2F (2026-12-25)
+
+The reviews: `docs/reviews/d1r2-art.md`, `d1r2-ui.md` and `d1r2-play.md`. None has an S1. R2's exit is "no S1 or S2
+open", so R2F closes or reports the seven S2s. The S3s are fixed now only where they are cheap, are in the owner's video, or teach a new player.
+
+**What R2F does not touch.** No unit, economy or battle number changes. So:
+- the drop-1 matrix's inputs, golden 18 and run 3's G1 table all stand;
+- no release-size rerun is needed.
+
+The new War Path data is a meta patch. It moves the drop-1 content hash and, through it, the drop-2 hash. The
+orchestrator re-pins both in `merge15.test.ts` and `signatures.drop3.test.ts`.
+
+**The War Path line** (R4's "a level that moves more than 10 points"). It is judged on two decks:
+- GATES' stand-in (`newPlayerPlan`);
+- the deck a new player really owns (`starterLoadout`).
+
+Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
+- **Harder by more than 10 on either deck:** retuned through the level's own numbers, or reported with a reading and
+  a lever.
+- **Easier by more than 10:** reported.
+- **The lever** is the bot's card level for that one level (A5.1: 5% per level). It is a drop-1 meta patch, so it
+  moves no G1 row.
+  - A whole tier is too coarse: one tier lower took Bronze L3 30 points past live (`f1-wp.md`).
+  - A level ships at bot level −1 when both decks land within ±10 of live.
+  - If one deck would end more than 10 points easier, the level takes the setting with the smaller worst gap,
+    preferring the easier one for a new player, and the rest is reported.
+
+| Finding | Owner | What |
+|---|---|---|
+| PLAY S2-1: Bronze L5 (Ledger), 10-16 harder; the War Elephant | GATES reads, then the lead | Bot level 2 → 1 for that level. If that fails, report it with War Elephant Hardened 6 → 5 as the card lever. Its G1 row has room (drop −1.1, live −1.6), but the change needs the drop-1 matrix regenerated and G1 run again, so it waits for the first round after the switch-on unless the owner asks for it now. |
+| PLAY S2-2: Bronze L3 (Moss) −17.2, Medieval L1 (Kettle) −10.5 on the starter deck | GATES reads, then the lead | Medieval L1: trace `revert.destrier_knight` first. Then both levels try bot level −1, by the same rule. The Hoplite is not the lever: in the mirror it is already a little stronger than today's (G1P +4.4). |
+| PLAY S3-3: Medieval L2 (Ledger) −12.5 on the stand-in | GATES reads, then the lead | Same lever and rule. The lead's 10.8 reading is corrected: the cause is spread over cards (the Footman's Cover, the formations), not the Kennel Master. |
+| PLAY S3-4: Stone L4 (Kettle) +11 to +17 easier | lead | Reported (the wolves' F1e nerf). |
+| UI S2-1: the Stagger caption | SIG-CONTENT | "Heavies outlast it" (the sim staggers every target) |
+| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%) |
+| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite; "Weak vs Infantry" comes back |
+| UI S2-5: the War Path teaching node | SIG-CONTENT | Built, not cut: a drop-1 tip on Stone L2 through a new `MetaPatch.warPathLevels` (per level: `teaches`, `botLevel`), teaching "Hold at the flag, then Charge: the run-up builds only on Charge". The same field carries the bot levels. |
+| UI S2-4: the tray tip contradicts the card detail | SIG-UI | `CardInfo` in `Tray.tsx` and the Album tip build their rows with `detailCounterClasses` |
+| ART S2-1: the video's seed table drifted | at R3 | Re-scan on the tree that ships; shot 3 staged with the player's Hold (`video-1.md`) |
+
+**The S3s:**
+- **Fixed in R2F:**
+  - The Raider caption says "your base" even when the player's own raider runs (art cross-reference). SIG-CONTENT words it for either side.
+  - UI S3-2, a no-break space between a number and its unit, and UI S3-3, the Scorpion's "three": SIG-CONTENT, in the drop-1 strings.
+  - UI S3-6 and the play cross-reference: a caption counts an event only while its unit is in view, and a carried caption waits until its family is on screen. SIG-UI.
+- **Already fixed:** UI S3-1. `kw.warCry.rule` holds no number since F2.
+- **Closed:**
+  - PLAY S3-5. Pip fields no Anti-heavy by design: he is the onboarding General (A8, `generals.ts`), and the counter web's lesson holds against every other General.
+  - UI S3-7. The Thracian Raider's ×1.86 at the base reads as double, and a number change would move G1.
+- **In the release notes:** UI S3-4. The Mammoth answers are not stated as fact.
+- **Recommended before R3, not an R2 condition:** VIEW and ART's art S3-6 (the War Cry ring on the ground layer), S3-1 (a thicker charge trail) and S3-2 (the Destrier's `charge_hit` pose). The owner's video lands on all three.
+- **After the switch-on:**
+  - PLAY S3-1 (a ladder row against the tier IV bots).
+  - PLAY S3-2 (Kettle's raids in Short War; changing them now would move his War Path levels, Medieval L1 among them).
+  - PLAY S3-6 (the loss tips).
+  - UI S3-5, S3-8 and S3-9.
+  - ART S3-3, S3-4, S3-5, S3-7 and S3-8.
+
+**Order:**
+1. SIG-CONTENT, SIG-UI and GATES start at once.
+   - GATES' level variant sets a level's bot level on compiled content, so its reads do not wait for CONTENT's field.
+2. The lead sets the bot levels in `drop1.ts` once GATES' reads and CONTENT's field are in.
+3. GATES runs the War Path table on the merged tree: levels 1-5 in three regions, both decks, drop against live,
+   about 24,000 matches. It runs on one cloud shard, or locally if the cloud is busy. The table also serves as R4's War Path check.
+4. REVIEW spot-checks the S2 fixes at 844 × 390 and 1280 × 720, and reads the table. Any reported level goes to the owner before R3.
+
+**For the owner, corrected** (replaces 10.8 item 4):
+- **Starter-deck figures.** The early War Path is measured with the deck a new player really owns. In R2's reading:
+  - Moss's Bronze level 3 was about 17 points harder.
+  - Ledger's Bronze level 5 was about 10-16 points harder.
+  - Kettle's Medieval level 1 was about 10 points harder.
+  - Ledger's Medieval level 2 was about 7 points harder (12 on the stand-in), spread over several cards.
+
+  R2F retunes these through each level's opponent card level. The final figures come from GATES' table.
+- **Kettle's first Stone level** got about 11-17 points easier (the wolves' fix).

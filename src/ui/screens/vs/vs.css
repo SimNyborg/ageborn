@@ -222,11 +222,25 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* The foe's chips row also holds the epithet: on its own line under the chips (the card's 6 px gap), or beside them
+   on short screens (release review F7). */
+.vs__card--foe .vs__row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+/* Cream on the sky read at 1.4:1 (release review F7): it wears the name's ink outline and hard ink drop, as the
+   screen's other text over art does (no glow), so it reads on any backdrop. */
 .vs__personality {
+  flex-basis: 100%;
   font-weight: 800;
   color: #fff3dc;
   letter-spacing: 0.01em;
   font-size: 13px;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
 }
 .vs__line {
   position: relative;
@@ -467,7 +481,8 @@
     margin-top: 4px;
   }
   .vs__personality {
-    display: none;
+    flex-basis: auto;
+    font-size: 12px;
   }
   .vs__level {
     font-size: 14px;
@@ -625,8 +640,58 @@
   }
 }
 
-/* Queue item 9 (behind the ranks switch): the rank badge sits on the frame's seat, inside the portrait's box, so the
-   name and the Player chip below keep their place. */
-.vs__bust .rank-av__badge {
-  transform: translate(-50%, 6%);
+/* Queue item 9 (behind the ranks switch): the rank seat follows the portrait when the queries above shrink it, and
+   its badge stays at 28% of the portrait's width (16 px at least), as design 6.3 sets it. */
+.vs__seat .rk-seat__badge,
+.vs__seat .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}
+@container ui-root (max-height: 480px) {
+  .vs__seat {
+    width: 96px !important;
+    height: 96px !important;
+    --rk-badge: 27px !important;
+  }
+}
+@container ui-root (max-height: 339px) {
+  .vs__seat {
+    width: 68px !important;
+    height: 68px !important;
+    --rk-badge: 19px !important;
+  }
+}
+@container ui-root (max-height: 299px) {
+  .vs__seat {
+    width: 56px !important;
+    height: 56px !important;
+    --rk-badge: 16px !important;
+  }
+}
+
+/* Queue item 9: the rank name under each name on a ranked VS (design 6.1 and 6.11), in the rank card's gold. */
+.vs__rank {
+  margin-top: -3px;
+  color: var(--ui-gold-hi);
+  font: 400 18px / 1 var(--ui-font-display);
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
+@container ui-root (max-height: 480px) {
+  .vs__rank {
+    font-size: 15px;
+  }
+}
+@container ui-root (max-height: 339px) {
+  .vs__rank {
+    margin-top: -2px;
+    font-size: 13px;
+    -webkit-text-stroke-width: 3px;
+  }
+  /* 6.11's fallback: on the smallest phones the found player's arena label gives its line to the rank name. */
+  .vs__arena--ranked {
+    display: none;
+  }
 }

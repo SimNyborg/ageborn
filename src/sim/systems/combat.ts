@@ -24,12 +24,14 @@ import { chargeBonus, emptyRunUp, isCharging, squareVsBp } from '../signatures';
 import { FORM_SQUARE, FORM_WEDGE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
+import { unitShotPath } from '../paths';
 import { fireProjectile } from './projectiles';
 import { repickForImpact, targetInRange, targetValidForImpact, updateTarget } from './targeting';
 import { focusLand, focusStart } from './focus';
 import { rampageTargets } from './rampage';
 import { spottedShot } from './spotting';
 import { shellShut } from './testudo';
+import { volleyRowX } from '../sig3bRules';
 
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
@@ -340,6 +342,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     if (u.fx) {
       imp.vsTags = u.fx.vsTags;
       imp.vsBp = u.fx.vsBp;
+      // War Council III (queue item 12 prototype): Tank Killers, Breaker.
+      const path = u.fx.path ? unitShotPath(u, a) : undefined;
+      if (path) imp.path = path;
     }
     imp.hitsGround = a.hitsGround;
     imp.hitsAir = a.hitsAir;
@@ -368,6 +373,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const toX = st.targetId === BASE_TARGET ? xOf(0, other(u.side)) : (tu?.x ?? u.x);
   // Spotting (A18.17.17): a shot at a marked enemy beyond the troop's own range.
   const spotted = tu !== undefined && ctx.econ.spotting !== null && spottedShot(ctx, u, r, a, tu);
+  // War Council III (queue item 12 prototype): Tank Killers, Fire Arrows, Pierce, Breaker.
+  const path = u.fx?.path ? unitShotPath(u, a) : undefined;
   for (let v = 0; v < a.volley; v += 1) {
     // A unit volley with scatter (SIM_VERSION 7.2.0, Gunpowder wave: the Rocket Cart) lands each projectile
     // within ±scatter of the aim point, like the Congreve turret (sim RNG; no draw when scatter is 0).
@@ -383,7 +390,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       attackIndex: ai,
       targetId: st.targetId,
       fromX: u.x,
-      toX: toX + jitter,
+      // The volley row (signatures drop 3, A18.17.18): shell v lands v × step behind the aim point, no RNG.
+      toX: toX + jitter + volleyRowX(u.side, a, v, st.targetId, toX),
       dmg,
       vsBase,
       dmgBuffBp: buff,
@@ -400,6 +408,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       ...(focusBp !== undefined && focusBp > BP && v === 0 ? { focusBp } : {}),
       ...(extra > 0 ? { extraTargets: extra } : {}),
       ...(spotted ? { spotted: true } : {}),
+      ...(path ? { path } : {}),
     });
   }
 }

@@ -25,7 +25,8 @@
  * AI bot matchmaking picked; only its presentation is the found player.
  *
  * While the onboarding runs (A8), Battle starts its matches (the training match vs Old Grogg, then
- * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40).
+ * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40), after the Conquest
+ * fold's one-time notice on the first Home after that update (`foldNotice.tsx`, release review F5).
  *
  * Real online play (Friend Duel at M2, Online Battle at M4) has its plate states, search, room and VS
  * in `online.tsx`; they render only in the dev mock (`onlineMock`) until they work (spec 1.8).
@@ -58,12 +59,15 @@ import { DeckSwitch, deckHintDue } from '../shared/Decks';
 import { ModesSheet } from '../warPath/ModesSheet';
 import { TAB_ROOTS } from '../warPath/shell';
 import { ArenaScene } from './ArenaScene';
+import { FoldNotice, foldNoticeDue } from './foldNotice';
 import { Diorama, type DioramaLive, type FoeLook } from './Diorama';
 import { ArenaTitle, CampaignCard, CapsuleSlots, HubProfile, HubTopRight, pendingCurrencyCaption, TrophyBar, UnlockPointer } from './hub';
 import { JoinPanel, onlineLengths, onlineMock, OnlinePlate, OnlineVs, RoomPanel, useElapsed, type OnlineState } from './online';
 import { LAST_SEEN, MatchPlate } from './plate';
 import { FOUND_HOLD_MS, FOUND_IMPACT_MS, RankedPlate, rankedPreview, searchDelayMs, takeRankedSearch, type RankedPhase } from './ranked';
 import { ModeSwitcher, type SwitcherMode } from './switcher';
+import { founderWelcomeDue } from '../model/founder';
+import { FounderWelcome } from '../founder/FounderWelcome';
 
 /** The ranked Ladder's search (owner decision 2026-10-07): the prepared match it reveals, and its phase. */
 type Ranked = { phase: 'idle' } | { phase: Exclude<RankedPhase, 'idle'>; req: MatchRequest; opponent: OpponentSpec; frozen?: boolean; elapsedMs?: number };
@@ -95,6 +99,13 @@ function dioramaAge(ages: readonly AgeId[], reached: readonly AgeId[]): AgeId | 
 }
 
 /** A loadout's first two troops (the ones that walk out first). */
+/** P3: your cards' levels by card (the island's troops wear their level marks). */
+function levelsOf(collection: Readonly<Record<string, { level: number }>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [card, e] of Object.entries(collection)) out[card] = e.level;
+  return out;
+}
+
 function frontline(l: Loadout | undefined): CardId[] {
   return (l?.units ?? []).filter((c): c is CardId => !!c).slice(0, 2);
 }
@@ -225,9 +236,12 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
 
   // ---- MR-40: a feature that just opened (never for a legacy save) ------------------------------
   const covered = blockingOverlays.value > 0;
-  // An app overlay on top, or the onboarding's forced first upgrade still to come, holds the unlock
-  // moment until it has closed, so the moment is never used up underneath it (U8, U13).
-  const held = covered || firstUpgradePending(s);
+  // Release review F5: the Conquest fold's one-time notice (and a Conqueror chest the first tick paid) comes
+  // first on the first Home after the update; Home's other moments wait for it (one new thing at a time, U8).
+  const foldDue = foldNoticeDue(s) && !firstUpgradePending(s);
+  // An app overlay on top, the fold notice, or the onboarding's forced first upgrade still to come, holds the
+  // unlock moment until it has closed, so the moment is never used up underneath it (U8, U13).
+  const held = covered || firstUpgradePending(s) || foldDue;
   const [unlock, setUnlock] = useState<HomeUnlock | null>(null);
   /** A second feature that opened at the same time and shares the moment (the Ladder with the War Path). */
   const [unlockAlso, setUnlockAlso] = useState<HomeUnlock | null>(null);
@@ -343,7 +357,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
     const preview = rankedPreview.peek();
     if (preview) {
       const req: MatchRequest = { mode: 'ladder', format, online: true };
-      setRanked({ phase: preview.phase, req, opponent: services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
+      setRanked({ phase: preview.phase, req, opponent: preview.opponent ?? services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
       return;
     }
     if (again) startSearch();
@@ -384,7 +398,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   // Keyboard (2.2): Space starts a battle on Home.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs) return;
+      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs || foldDue) return;
       const tag = (e.target as HTMLElement | null)?.tagName ?? '';
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(tag)) return;
       e.preventDefault();
@@ -433,6 +447,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
     hold: rankedBusy || searching || launching,
     teamPreset: s.settings.teamPreset,
     skins: s.skins.equipped,
+    levels: levelsOf(s.collection),
     foeFlags: found ? { baseFlag: found.side.look?.baseFlag ?? null, nationalFlag: found.side.look?.nationalFlag ?? null } : null,
     // the search's opponent is fixed when it starts: their troops load and stand by meanwhile and drop in on
     // the found beat
@@ -560,6 +575,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
             primary={!overlay && !covered && !cancel}
             testid="play"
             autofocus
+            loading={starter.pending}
             disabled={unavailable}
             reason={unavailable ? t('ui.online.battleBlocked', { reason: t(unavailableKey) }) : undefined}
             icon={cancel ? null : <SwordsIcon size={36} hero />}
@@ -590,6 +606,16 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
 
+      {foldDue && !unlock ? (
+        <FoldNotice
+          onOpen={() => {
+            kit.sound?.('ui_whoosh');
+            services.closeFoldNotice();
+            router.go({ id: 'warPath' });
+          }}
+          onClose={() => services.closeFoldNotice()}
+        />
+      ) : null}
       {modes ? <ModesSheet selected={mode} online={!!mock} onSelect={select} onClose={() => setModes(false)} /> : null}
       {room === 'host' && mock ? <RoomPanel mock={mock} format={onlineFormat} onFormat={setOnlineFormat} onClose={() => setRoom(null)} /> : null}
       {room === 'join' ? <JoinPanel onClose={() => setRoom(null)} /> : null}
@@ -607,6 +633,10 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
       {starter.dialog}
+      {/* Queue item 35: the founder welcome, once, after Customize has unlocked and while nothing else is on show */}
+      {founderWelcomeDue(s, content, featureOpen(s, content, 'customize')) && !unlock && !overlay && !searching && !rankedBusy && !launching ? (
+        <FounderWelcome onClose={() => services.closeFounderWelcome()} />
+      ) : null}
     </section>
   );
 }

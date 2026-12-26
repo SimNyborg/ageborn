@@ -296,6 +296,16 @@ def build(rig):
         _leg_ik(name, x, y)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (Legendary) an
+    olive garland on the team saddle cloth, the palm standing on the saddle behind the necks (green on the team
+    cloth and the sky, off the green scales), the ribbons tied to the saddle's front."""
+    rig.mark_spot_at("token", "trunk", -4.0, 56.0, 14.0, 4, "wreath_long", team=True)
+    rig.mark_spot("crest", "trunk", (-10.0, 0.0, 58.0), 26.0, 7, "palm", turn=25)
+    rig.mark_spot("motion", "trunk", (6.0, -14.0, 56.0), 22.0, 10, "ribbons")
 
 
 def _damage_spots(rig):

@@ -24,7 +24,8 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
-import { RankedAvatar } from '../../components/RankBadge';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
 import { onlineFrame, onlineRank, rankLabel, ranksOn } from '../model/ranks';
 import { CosmeticImage } from '../../components/cosmeticArt';
@@ -73,7 +74,7 @@ export function takeRankedSearch(): boolean {
 }
 
 /** Set only by the dev screens page (`?dev=1#screens/home-search`): Home holds that phase, frozen. */
-export const rankedPreview = signal<{ phase: 'searching' | 'found'; elapsedMs?: number } | null>(null);
+export const rankedPreview = signal<{ phase: 'searching' | 'found'; elapsedMs?: number; opponent?: OpponentSpec } | null>(null);
 
 let radarIds = 0;
 
@@ -215,9 +216,9 @@ export function RankedPlate(p: {
           <i class="hub-slam__burst" aria-hidden="true" />
           {who && ranksOn(content) ? (
             // Queue item 9 (behind the ranks switch): the found player wears their frame and rank badge.
-            <RankedAvatar size={44} rank={whoRank} top={content.ranks.list.length} label={whoRank ? rankLabel(t, content, whoRank) : ''} testid="ranked-found-rank">
+            <RankSeat size={44} badge={whoRank ? badgeForRank(whoRank.index) : null} {...(whoRank ? { label: rankLabel(t, content, whoRank) } : {})} testid="ranked-found-rank">
               <Avatar spec={who.avatar} size={44} label={name} ring={whoFrame} frameColor={FRAME_COLORS[whoFrame] ?? FRAME_COLORS.none!} />
-            </RankedAvatar>
+            </RankSeat>
           ) : who ? (
             <Avatar spec={who.avatar} size={44} label={name} />
           ) : null}

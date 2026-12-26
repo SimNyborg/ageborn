@@ -7,14 +7,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { FixedClock } from '@/contracts/fakes/clock';
 import type { SaveDoc } from '@/contracts';
 import { createRouter, type MatchRequest } from '@/ui/screens';
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
+import { content } from '@/content';
+import { BoardClient } from '../board/client';
+import { BoardService } from '../board/service';
 import { AppController } from '../controller';
 import { createMetaUi, dailyDateKey, dailyDifficultyOf, pauseInfo, warmMatchArt } from '../metaUi';
 import type { MatchSetup } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE, type Services } from '../services';
 import { createUiServices, isMetaRules, opponentOptions, type UiFlow } from '../uiServices';
 import { settle, slowArt } from './helpers';
-import type { MetaRules } from '@/meta';
+import { commanderInfo, type MetaRules } from '@/meta';
 
 const CHOICE = { ...DEFAULT_CHOICE, save: 'memory', audio: 'fake', art: 'fake' } as const;
 
@@ -29,7 +32,7 @@ async function setup(patch: (s: SaveDoc) => SaveDoc = (s) => s) {
   return { services, meta, save, clock };
 }
 
-function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc) {
+function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc, board?: (sig: Signal<SaveDoc>) => BoardService) {
   const sig = signal(save);
   const writes: { doc: SaveDoc; immediate: boolean }[] = [];
   const flows: string[] = [];
@@ -50,6 +53,7 @@ function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc) {
     save: sig,
     router,
     flow,
+    ...(board ? { board: board(sig) } : {}),
     commit: (doc, o) => {
       sig.value = doc;
       writes.push({ doc, immediate: o?.immediate === true });
@@ -121,19 +125,18 @@ describe('createUiServices over the real meta rules', () => {
     }
   });
 
-  it("Home's ranked request shows the same bot as the online player the search finds (owner decision 2026-10-07)", async () => {
+  it("Home's ranked request shows the online player the search finds, a recruit at the same tier and seed (owner decision 2026-10-07, item 55 P5)", async () => {
     const { services, meta, save } = await setup();
     const s = servicesOnly(services, meta, { ...save, flags: { ...save.flags, 'meta.ladderPlayed': true } });
     for (const format of ['short', 'standard'] as const) {
       const ai = s.ui.prepareMatch({ mode: 'ladder', format });
       const shown = s.ui.prepareMatch({ mode: 'ladder', format, online: true });
-      // The bot that plays is unchanged: General or Commander, tier, level, plan, levels and seed.
-      expect(shown.generalId).toBe(ai.generalId);
+      // The same match (tier and seed); the bot that plays is a recruit with a plan of its own (item 55 design-1),
+      // never The Warden and never a disclosure (design-2).
       expect(shown.tier).toBe(ai.tier);
-      expect(shown.level).toBe(ai.level);
       expect(shown.seed).toBe(ai.seed);
-      expect(shown.side.loadouts).toEqual(ai.side.loadouts);
-      expect(shown.side.levels).toEqual(ai.side.levels);
+      expect(commanderInfo(shown.generalId)).not.toBeNull();
+      expect(shown.disclosures).toEqual([]);
       expect(shown.isAI).toBe(true);
       expect(shown.side.isBot).toBe(true);
       // Only the presentation: the found player's name everywhere, avatar, trophies, flag.
@@ -169,6 +172,50 @@ describe('createUiServices over the real meta rules', () => {
     const s = servicesOnly(services, meta, save);
     s.ui.resetSave();
     expect(s.sig.value.tutorial.step).toBe(0);
+    expect(s.sig.value.matchesPlayed).toBe(0);
+    expect(s.flows).toContain('restart');
+  });
+
+  it('a joined reset leaves the leaderboard first, and offline keeps the save (design 5.7)', async () => {
+    const { services, meta, save } = await setup();
+    const calls: string[] = [];
+    let offline = true;
+    const joinedSave: SaveDoc = {
+      ...save,
+      flags: { ...save.flags, 'board.age13': true },
+      board: { secret: 'K'.repeat(25), publicId: 'p', sign: { a: 'oak', b: 'lantern', n: 7 }, joinedAt: 1, runs: [], outbox: [], seasons: [] },
+    };
+    const s = servicesOnly(services, meta, joinedSave, (sig) =>
+      new BoardService({
+        client: new BoardClient({
+          base: 'http://127.0.0.1:5063',
+          fetch: async (url) => {
+            calls.push(new URL(url).pathname);
+            if (offline) throw new TypeError('Failed to fetch');
+            return { status: 200, json: async () => ({ ok: true, deleted: true }) };
+          },
+        }),
+        content,
+        version: 'v.1',
+        save: sig as Signal<SaveDoc | null>,
+        commit: (next) => (sig.value = next),
+        dateKey: () => '2026-10-03',
+        now: () => 1_000_000,
+        storage: null,
+        random: (n) => new Uint8Array(n),
+        setTimer: () => undefined,
+        clearTimer: () => undefined,
+      }),
+    );
+    expect(await s.ui.resetSave({ leaveBoard: true })).toEqual({ ok: false, reason: 'offline' });
+    expect(calls).toEqual(['/v1/leave']);
+    expect(s.sig.value.board?.secret).toBe('K'.repeat(25));
+    expect(s.sig.value.matchesPlayed).toBe(3);
+    expect(s.flows).not.toContain('restart');
+    offline = false;
+    expect(await s.ui.resetSave({ leaveBoard: true })).toEqual({ ok: true });
+    expect(calls).toEqual(['/v1/leave', '/v1/leave']);
+    expect(s.sig.value.board).toBeUndefined();
     expect(s.sig.value.matchesPlayed).toBe(0);
     expect(s.flows).toContain('restart');
   });

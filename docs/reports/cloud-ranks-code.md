@@ -1,5 +1,9 @@
 # Cloud builder RANKS-CODE: items 9 and 1 (ranks and rating), phases P0-P2
 
+**DONE** (2026-12-25). The switched-on pass round 2 passed (REVIEW-3) and 3cac3b4 is merged into main-ipy06f. The last
+commit fixes the carried copy nit ("New frame · Helm Frame" said frame twice; the label is now "Earned"). The ranks stay
+behind the switch; the switch-on waits for the orchestrator, with item 58's P0 criterion 3 for the rating.
+
 Branch `ranks-code`, from `origin/main-ipy06f` at `03d0b5f6`. Design: `docs/design-history/item9-item1-ranks-and-rating.md`.
 Owner answers of 2026-12-24: the design's recommendation on all five questions.
 
@@ -264,8 +268,8 @@ for `ranksPreview(content)`.
 **Art.** `src/ui/components/avatar/rankArt.ts` holds stand-ins only: the nine frames as the Codex frames' ring in the
 army's material colour with a plain crest and seat, and the badges as the army's shape with 1-5 countable marks (the
 top rank an anchor with five stars). `RANK_ART_PLACEHOLDER` is true, every badge carries `data-placeholder="rank-art"`,
-and a test fails if the switch goes on or a service frame is released while it is true. RANKS-ART replaces this file in
-P3; the ids are design 6.8's.
+and a test fails if the switch goes on or a service frame is released while it is true. RANKS-ART replaced this file in
+P3 (below); the ids are design 6.8's.
 
 **Copy.** Every new string checked against `docs/copy-guide.md`: sentence case, buttons are verbs ("See all ranks",
 "Wear it"), no em dash, no exclamation mark (a promotion is not on the copy lint's list of peaks, so "Promoted" has
@@ -288,11 +292,191 @@ quick chat), and in `profileArt.test.ts` the tone test now covers the nine servi
 **Checks before the P2 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (443 files,
 9,801 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean.
 
-## What remains
+## P3: the art swap (pushed after RANKS-ART's 770695d)
 
-- **P3 (RANKS-ART, branch `ranks-art`):** the final nine frames and the badges in place of `avatar/rankArt.ts`, then
-  `RANK_ART_PLACEHOLDER = false`; design 6.9's copy pass on the rank names and lines.
-- **Turning the ranks on** is one data change once the art is final: `content.ranks.enabled = true` and `released`
-  removed from the nine service frames (the placeholder test then allows it). Players who reach a rank before that get
-  its frame on their next load; their count has run since save v17.
-- **The rating** waits for queue item 58 (Addendum A.2); `tools/rating.ts` is the measure.
+The orchestrator's GO of 2026-12-25. `origin/main-ipy06f` merged in (P0-P2 were already on it), then `ranks-art`
+770695d. One conflict, `avatar/ProfileArt.tsx`: ranks-art's side kept, so one frame table holds the Codex frames and
+`avatar/serviceFrames.ts`.
+
+- **Deleted:** `src/ui/components/RankBadge.tsx` (`RankBadge`, `RankedAvatar`), `src/ui/components/avatar/rankArt.ts`
+  and its `rank.css`. `RANK_ART_PLACEHOLDER` and `data-placeholder="rank-art"` are gone with them: all rank art is now
+  final (badges, nine frames), so no placeholder flag is left anywhere.
+- **The screens use ranks-art's API:** `RankBadge` with `badgeForRank(index)` on the Rank card, the All ranks list and
+  the Result step; `RankSeat` on Profile (104), the Result's portrait, VS (150) and Home's found card (44). The Result
+  step's stamp is `rank`, or `grand` for rank 40 (Large). The call-up now plays `FrameSwap` (design 6.10): when the
+  promotion put the frame on, from the army before's service frame; when the player taps **Wear it**, from what they
+  wore.
+- **Fluid portraits:** `RankSeat` takes a size in px, but VS's phone queries shrink the portrait to 96, 68 or 56 px and
+  the Result's portrait is `clamp(76px, 20vh, 132px)` (70 px on a phone). `vs.css` and `result.css` size the seat and
+  its badge to match (28% of the portrait, 16 px at least), so the badge stays on the portrait. Seen at 844x390: VS
+  seat 96 px with a 27 px badge, Result 70 px with 20 px, Home's found card 44 px with 16 px.
+- **Tests:** `ranks.test.tsx`'s placeholder gate is replaced by "the final art matches the rank table" (one drawn
+  frame per service frame in content; `badgeForRank` gives every rank's army, grade and top) and "no placeholder tag
+  on screen"; the Result test checks that Wear it plays the swap. In `profileArt.test.ts` the Codex tone test goes back
+  to the Codex frames (its limit is 0.385); the service frames keep ranks-art's own tone test (`serviceFrames.test.ts`,
+  limit 0.42, which Planet's comet outline #18695a needs), and the "every frame is drawn" test still covers all
+  seventeen. My placeholder badge tests went with the placeholder; ranks-art's `rankBadge.test.tsx` covers the badges.
+- **The switch stays off** (`content.ranks.enabled = false`, the nine service frames unreleased).
+
+**Screenshots** with `&ranks=1` at 844x390 and 1280x720: Profile, All ranks, Result with the Man-at-Arms call-up
+(before and after Wear it), VS against the found player, Home's found card, Customize › Frame. Fixed after looking:
+the Result's badge sat beside the shrunken portrait and VS's beside the 96 px one (both fixed by the fluid seat
+above).
+
+**Checks before the P3 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (459 files,
+9,973 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17, unchanged.
+
+## P3 round 2: the rank sounds, the gallery nits, and what remains
+
+REVIEW-3 passed P3 (merged as b8385ca into main-ipy06f) and asked for the sounds' status, a release block for them, and
+the list of what remains.
+
+### The rank moments' sounds: none is made yet
+
+Design 6.10 names `rank_up` and `frame_on`; rank 40's Large moment gets its own `rank_top`. None is in the sound
+manifest (`src/audio/sounds.ts`) or a recorded sheet (`assets.gen.ts`). The screens call them now (`RANK_SOUNDS` in
+`ui/screens/model/ranks.ts`); the audio service drops an id it does not know (`stats.dropped.unknown`), so the moments
+play silent until the audio track adds them, with no change to the screens.
+
+| Id | Moment | When it is called | Length | The feel |
+|---|---|---|---|---|
+| `rank_up` | A promotion's stamp on the Result (Medium, at most 2 s) | When the rank step appears; the badge lifts and glows for 120 ms and stamps down 365 ms after the call | 0.8-1.2 s | A short snare roll (about 300 ms, rising) into one firm stamp, wood on parchment with a low thump, then a small bright ring as the glint shows. Proud, not a fanfare: it is rarer than a capsule but smaller than a victory. UI bus, `maxVoices: 1` |
+| `rank_top` | Rank 40, Lord High Admiral (Large, about 4 s) | When the step appears; the stamp lands 620 ms in, the five stars tick from 900 ms, one every ~420 ms, gold rays turn until about 4.5 s | 3.5-4.5 s | A longer roll into a heavier stamp, five rising ticks for the stars (or a caller-pitched tick), and a short brass close. The one rank moment allowed to be grand. UI bus, once per player |
+| `frame_on` | The call-up's frame swap (the first rank of an army with a frame, or Wear it) | 760 ms after the swap starts, when the new frame starts to slam on (at once under Reduce motion); the impact is 290 ms after the call | 0.4-0.6 s | A quick whoosh in and a solid clack, like a metal rim seating on a plate, in the army's material if variants are made (bone, bronze, steel...). UI bus, `maxVoices: 1` |
+
+The old frame's drop is silent; the rating's count ticks reuse the existing ticks (design 6.10), and the rating waits for
+item 58 anyway.
+
+**Release block:** `ranks.test.tsx` fails if `content.ranks.enabled` is true while any of the three ids is missing from
+the manifest or the recorded sheet, the same rule 3 as the art had. If the audio track ships a final ZzFX design
+without a recorded sheet, it relaxes that one line. A second test checks that the Result calls `rank_up`, `rank_top`
+for rank 40, and `frame_on` when the frame lands after Wear it.
+
+### The two nits
+
+- **N1:** the screens page's "Home ranked: opponent found" now uses the online fixture (Kenji_77, Lochagos, the Crest
+  frame) instead of whatever the preview services return (`rankedPreview` takes an optional opponent), so the found
+  card always shows badge and frame with `&ranks=1`.
+- **N2:** the "Result: promoted to" variants set the save's counting wins to the new rank's, so the portrait wears the
+  new badge beside the promotion.
+
+**Checks before this push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (465 files,
+10,090 tests, 2 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17. Seen at
+844x390 and 1280x720: Home's found card and the promoted Result.
+
+## The switched-on pass through the real game (orchestrator's GO, 2026-12-25)
+
+The switch was flipped in the working tree only (`ranks.enabled = true`, the nine service frames released), never
+committed: `git checkout` restored both files before the tests and the commit. The game ran from `npm run dev`
+(`?dev=1&game=1`), not the screens gallery, at 844x390 and 1280x720.
+
+**A Ranked win that promotes.** A save past onboarding with 169 counting wins (rank 10, Strategos), wearing the Crest
+frame, pressed Battle: the search found a player, VS, and the match was played to its end by the dev autopilot (the
+real AI at tier V on your side) against the real Ranked opponent, with the dev fast-forward. Four real wins in four
+tries, each time:
+- the Result's **Promoted** step: Man-at-Arms, "Called up: Medieval army", +220 Dust, the Helm frame;
+- with a service frame worn (Crest) the Helm frame went on by itself and the step read "Wearing it" after the swap;
+  with a Codex frame worn (Bark) it stayed on until **Wear it**, which swapped the frame in;
+- the save afterwards: 170 counting wins, the Helm frame owned and marked NEW, worn; Home, Profile (Man-at-Arms, 11 of
+  40, "46 wins to Knight Bachelor", three frames earned), All ranks and Customize › Frame (the Helm tile marked New,
+  cleared after the visit) all agreed.
+
+**VS and Home's found card** with the online opponent the search found: both cards wear badge and frame; the found
+card's 44 px avatar now carries its badge in the corner (below).
+
+**The first load of an existing save** (the v16 and v17 fixtures written to localStorage, then a real boot):
+
+| Save | After the load |
+|---|---|
+| v16 fixture (16 wins, wears Bark) | migrated to v17, 16 counting wins (rank 4, Leader of Fifty); the Tusk frame (rank 2) owned and NEW; Bark kept |
+| v17 fixture (16 counting wins, wears Bark) | the same: Tusk owned and NEW, Bark kept |
+| v16 fixture wearing no frame | the same, and Tusk worn (a profile with no frame gets the highest one once) |
+
+No page errors in any run.
+
+**Fixed after looking:**
+- **REVIEW-3's nit: the found card's badge covered the mouth.** On an avatar where the 16 px badge is more than 30% of
+  the width (the found card's 44 px), `RankSeat` now puts it on the frame's bottom right corner
+  (`badgeInCorner`, class `rk-seat--corner`); 56 px and up keep it at the bottom centre. Its API is unchanged; a test in
+  `rankBadge.test.tsx` covers it.
+- **The frame preview after the swap** had a lighter rim than before it (the swap draws the avatar with its colour rim
+  under the frame). Once the swap has played (1.4 s, or the 450 ms fade under Reduce motion) the plain framed avatar
+  returns; the Result test checks it.
+
+Nothing else needed a fix. The switch-on is one data change, and the release block holds: with the switch flipped
+locally, `ranks.test.tsx` failed on the three missing sounds, as it should.
+
+**Checks before this push:** `npm run typecheck` and `npm run lint` clean with the switch back off, the whole vitest
+suite green (465 files, 10,091 tests, 2 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. Save
+version: v17.
+
+Screenshots: `docs/reports/img/ranks-code-real-phone.jpg` (844x390: found card, VS, the Result's promotion, Profile,
+All ranks, Customize › Frame, Profile and Customize after loading the v17 and v16 fixtures),
+`docs/reports/img/ranks-code-real-desktop.jpg` (1280x720: found card, VS, the promotion before and after Wear it,
+Profile, Customize after loading the v16 fixture) and `docs/reports/img/ranks-code-found-corner.png` (the corner badge).
+
+## The switched-on pass, round 2 (REVIEW-3's FIX, 2026-12-25)
+
+Checked again with the switch flipped in the working tree only (never committed), in the real game, on a notched phone
+(Chromium's safe-area override: 47 px left and right, 21 px bottom, as on the owner's iPhone) and at 1280x720.
+
+**1. The Promoted step on a notched phone.** The Dust amount now sits on the "Promoted" title line, so the frame row
+runs the card's full width under the text; "New frame", the frame's name and "Wearing it" keep to one line each
+(`white-space: nowrap`, with an ellipsis only as the last guard), and **Wear it** / "Wearing it" sit at the row's right
+end. Seen at 844x390 with the insets before and after Wear it for Helm (rank 11) and for the longest name, Admiralty
+Frame (rank 40, Lord High Admiral, whose line takes two lines), at 812x375 with 50 px insets (the smallest notched
+iPhone in landscape) and at 1280x720: everything on one line. Only at 740x330 with 47 px insets, narrower than any
+notched iPhone, does "Helm Frame" end in an ellipsis.
+
+**2. VS names the rank.** Each ranked VS card shows the rank's name under the player's name (6.1, 6.11), in the rank
+card's gold display face: "Strategos" and "Leader of Five" at 844x390 with the insets, "Admiral of the Fleet" and
+"Leader of a Hundred" at 1280x720. Under 340 px of height the found player's arena label drops (6.11's fallback; seen
+at 740x330). Addendum A.3 now says so.
+
+**3. The release is one data change.** The tests about the off state no longer read the live data:
+- `ui/screens/test/ranks.test.tsx`: "never shows a found player an unreleased frame" and "with the ranks switch off"
+  use their own switched-off copy (switch off, `released: false` on the nine frames); a new test, "the release is one
+  data change", applies the release to a copy (switch on, `released` removed) and checks every rank surface and rule on
+  it, and that no rank sound is missing.
+- `content/test/meta.test.ts`: the frames test checks that the nine service frames are released exactly when the
+  switch is on, which holds before and after the release.
+- Running the whole suite with the switch flipped found eight more such tests, which I fixed the same way: six in my
+  `meta/test/ranks.test.ts` (an explicit off copy, and a switch-on copy with the frames still unreleased), and two Dust
+  checks in `meta/test/feats.test.ts` and `meta/test/conquest.test.ts` (outside my files: a feat win or a Conquest star
+  win also counts toward the ranks, so they now add the Dust of a promotion the same win brings; none while the switch
+  is off).
+- With the switch flipped locally (`enabled: true`, `released` removed from the nine frames, nothing else), the whole
+  suite passes: 522 files, 10,715 tests, 3 skipped. With it off, the same.
+
+**Nits.** Customize › General: the preview now wears the player's badge in the frame's seat, as Profile does (seen at
+844x390 with the insets and at 1280x720; a test covers it, and none shows with the switch off). The copy nit ("frame"
+twice) is for 6.9's copy pass and is listed under "What remains".
+
+**Checks before this push:** with the switch back off, `npm run typecheck` and `npm run lint` clean, the whole vitest
+suite green (522 files, 10,715 tests, 3 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. No sim,
+AI or content data change. Save version: v17 (main has since moved to v18; my rank fields are unchanged).
+
+Screenshots: `docs/reports/img/ranks-code-notch-phone.jpg` (notched phone: the Promoted step for Helm before and after
+Wear it, the same for Admiralty, VS at 844x390 and 740x330, the Promoted step at 812x375 with 50 px insets, Customize's
+preview) and `docs/reports/img/ranks-code-notch-desktop.jpg` (1280x720: the Promoted step for Admiralty, VS, Customize).
+
+## What remains before the switch goes on (design 7.1)
+
+Design 7.1's P3 ends with "the frames are released and the switch goes on in one release". The ranks (item 9) need:
+
+1. ~~The three sounds~~: done. UI-SOUNDS shipped `rank_up`, `rank_top` and `frame_on` (merged into main as e5f0529b);
+   the release block passes with the switch on.
+2. **Design 6.9's copy pass** on the forty rank names and lines, still the design's drafts (the lead's or the
+   owner's call; "Lieutenant" also names War Path's mini-boss role and stays allow-listed until then). REVIEW-3's copy
+   nit is fixed: the Promoted step's label `ui.rank.newFrame` now reads "Earned", so the row says "Earned · Helm Frame".
+3. **The release itself, as one data change:** `content.ranks.enabled = true` in `src/content/ranks.ts` and `released`
+   removed from the nine service frames in `src/content/cosmetics.ts`. Nothing else: the whole suite passes with exactly
+   that change (checked in the switched-on round 2 above). Players' counts have run since save v17; on their first load
+   after the release each gets the frames of the ranks they reached, and a player with no frame wears the highest. No
+   migration is needed.
+4. **The owner's check** (7.1's last row): the owner plays Ranked for a few days and reads the ladder, for names and
+   pacing.
+
+The art (P3) is done and passed. Not part of the ranks' release: the rating, its glyph on screen and level-fair
+matchmaking wait for queue item 58 (Addendum A.2), with `tools/rating.ts` as the measure. I stop here: the switch-on and
+the owner's Ranked check are the orchestrator's and the owner's call.

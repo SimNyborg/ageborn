@@ -5,28 +5,55 @@
  * - with it on (`ranksPreview`): Profile's Rank card and its All ranks list, the Promoted step on Result with
  *   Wear it, the found player's badge and frame on VS, and Customize's Service frames row;
  * - the screens' rank model agrees with meta's (the UI may not import meta, so it derives the rank itself);
- * - the placeholder art can never ship: the switch and the frames' release wait for the art track.
+ * - the screens draw the art track's final badges and frames (no placeholder is left), matching the rank table.
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { content, ranksPreview } from '@/content';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { content, isCosmeticReleased, ranksPreview } from '@/content';
+import type { Content } from '@/content/types';
 import type { SaveDoc } from '@/contracts';
-import { isCosmeticReleased } from '@/content/release';
 import * as meta from '@/meta';
-import { PLACEHOLDER_FRAMES, RANK_ART_PLACEHOLDER } from '../../components/avatar/rankArt';
+import { SERVICE_FRAME_IDS } from '../../components/avatar/serviceFrames';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { fixtureOpponent, fixtureRequest, fixtureResult } from '../fixtures/matches';
 import * as model from '../model/ranks';
 import quickchat from '@/i18n/quickchat.en.json';
 import contentStrings from '@/i18n/content.en.json';
+import { sounds as SOUNDS } from '@/audio/sounds';
+import { sfxFiles } from '@/audio';
 import { text } from './dom';
-import { mount, saveFor, type Mounted } from './harness';
+import { flush, mount, saveFor, type Mounted } from './harness';
 
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  vi.useRealTimers();
 });
 
 const preview = ranksPreview(content);
+/** The live game before the release: the switch off and the nine service frames unreleased, whatever the data says. */
+const off: Content = {
+  ...content,
+  ranks: { ...content.ranks, enabled: false },
+  cosmetics: { ...content.cosmetics, frames: content.cosmetics.frames.map((f) => (f.rank !== undefined ? { ...f, released: false } : f)) },
+};
+/** The release as its commit makes it: the switch on and `released` taken off the nine service frames. */
+const released: Content = {
+  ...content,
+  ranks: { ...content.ranks, enabled: true },
+  cosmetics: {
+    ...content.cosmetics,
+    frames: content.cosmetics.frames.map((f) => {
+      if (f.rank === undefined) return f;
+      const { released: _gate, ...rest } = f;
+      return rest;
+    }),
+  },
+};
+/** A rank's English name, as the badge's label gives it. */
+const rankName = (id: string): string => (contentStrings.rank as unknown as Record<string, { name: string }>)[id]!.name;
+/** The rank moments' sounds still to make (a sound is made when the manifest has it and a shipped sheet carries it). */
+const missingSounds = (): string[] => Object.values(model.RANK_SOUNDS).filter((id) => !SOUNDS[id] || !sfxFiles.entries[id]);
 const withWins = (s: SaveDoc, n: number): SaveDoc => ({ ...s, stats: { ...s.stats, countingWins: n } });
 
 describe('the screens rank model agrees with meta', () => {
@@ -44,8 +71,8 @@ describe('the screens rank model agrees with meta', () => {
   });
 
   it('never shows a found player an unreleased frame or an unknown rank', () => {
-    expect(model.onlineFrame(content, { frame: 'helm' })).toBe('none');
-    expect(model.onlineRank(content, { rank: 'lochagos' })).toBeNull();
+    expect(model.onlineFrame(off, { frame: 'helm' })).toBe('none');
+    expect(model.onlineRank(off, { rank: 'lochagos' })).toBeNull();
     expect(model.onlineFrame(preview, { frame: 'helm' })).toBe('helm');
     expect(model.onlineFrame(preview, { frame: 'nope' })).toBe('none');
     expect(model.onlineRank(preview, { rank: 'nope' })).toBeNull();
@@ -72,40 +99,75 @@ describe('the found player never talks about ranks', () => {
   });
 });
 
-describe('placeholder art cannot ship (ai-tells rule 3)', () => {
-  it('keeps the switch off and every service frame unreleased while the rank art is a placeholder', () => {
+describe('the final rank art (RANKS-ART) matches the rank table', () => {
+  it('draws a frame for every service frame in content, and a badge whose army, grade and top match every rank', () => {
     const service = content.cosmetics.frames.filter((f) => f.rank !== undefined);
-    expect(service.map((f) => f.id).sort()).toEqual([...PLACEHOLDER_FRAMES].sort());
-    if (RANK_ART_PLACEHOLDER) {
-      expect(content.ranks.enabled).toBe(false);
-      for (const f of service) expect(isCosmeticReleased(f), f.id).toBe(false);
+    expect(service.map((f) => f.id).sort()).toEqual([...SERVICE_FRAME_IDS].sort());
+    for (const r of content.ranks.list) {
+      const b = badgeForRank(r.index);
+      expect([b.army, b.grade, b.top === true], r.id).toEqual([r.army, r.grade, r.index === content.ranks.list.length]);
     }
   });
 
-  it('tags every badge on screen as placeholder art', () => {
+  it('keeps the switch off until the rank moments have their sounds (rank_up, rank_top, frame_on)', () => {
+    // A sound is made when the manifest has it and a shipped sheet carries it (the rendered sheets or the recorded ones,
+    // `sfxFiles` merges both; the rank moments are recorded, UI-SOUNDS). Until then the audio service drops the id, the
+    // moments play silent, and the live game must not show them (ai-tells rule 3, as for the art).
+    const missing = missingSounds();
+    if (missing.length > 0) expect(content.ranks.enabled, `sounds still to make: ${missing.join(', ')}`).toBe(false);
+  });
+
+  it('leaves no placeholder tag on screen', () => {
     m = mount({ state: 'mid', content: preview, routes: [{ id: 'home' }, { id: 'profile' }] });
-    const badges = m.qa('.rank-badge');
-    expect(badges.length).toBeGreaterThan(0);
-    for (const b of badges) expect(b.getAttribute('data-placeholder')).toBe(RANK_ART_PLACEHOLDER ? 'rank-art' : null);
+    expect(m.qa('.rk-badge').length).toBeGreaterThan(0);
+    expect(m.q('[data-placeholder]')).toBeNull();
   });
 });
 
-describe('with the ranks switch off (the live game)', () => {
+describe('with the ranks switch off (the live game before the release)', () => {
   it('shows no rank on Profile, VS, Result or the Frame tab', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'profile' }] });
+    m = mount({ state: 'mid', content: off, routes: [{ id: 'home' }, { id: 'profile' }] });
     expect(m.q('[data-testid="profile-rank"]')).toBeNull();
-    expect(m.q('.rank-badge')).toBeNull();
+    expect(m.q('.rk-badge')).toBeNull();
     m.unmount();
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('player'), opponent: fixtureOpponent(content, 'player') }] });
-    expect(m.q('.rank-badge')).toBeNull();
+    m = mount({ state: 'mid', content: off, routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('player'), opponent: fixtureOpponent(off, 'player') }] });
+    expect(m.q('.rk-badge')).toBeNull();
+    expect(m.q('.vs__rank')).toBeNull();
     m.unmount();
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'result', info: fixtureResult(content, 'player') }] });
-    expect(m.q('.rank-badge')).toBeNull();
+    m = mount({ state: 'mid', content: off, routes: [{ id: 'home' }, { id: 'result', info: fixtureResult(off, 'player') }] });
+    expect(m.q('.rk-badge')).toBeNull();
     m.unmount();
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: 'general' }] });
+    m = mount({ state: 'mid', content: off, routes: [{ id: 'home' }, { id: 'customize', tab: 'general' }] });
+    expect(m.q('[data-testid="gen-preview-rank"]')).toBeNull();
     m.click('[data-testid="gen-tab-frame"]');
     expect(m.q('[data-testid="gen-frames-service"]')).toBeNull();
     expect(m.q('[data-testid="frame-helm"]')).toBeNull();
+  });
+});
+
+describe('the release is one data change', () => {
+  it('turns every rank check green on a copy with the switch on and the frames released, but for the sounds', () => {
+    // the frames go out with the switch: a found player wears them, and the rank model agrees with meta
+    for (const f of released.cosmetics.frames.filter((x) => x.rank !== undefined)) expect(isCosmeticReleased(f), f.id).toBe(true);
+    expect(model.onlineFrame(released, { frame: 'helm' })).toBe('helm');
+    expect(model.onlineRank(released, { rank: 'lochagos' })?.id).toBe('lochagos');
+    expect(model.serviceFrames(released).map((f) => f.id)).toEqual(meta.serviceFrames(released).map((f) => f.id));
+    expect(model.rankProgress(withWins(saveFor('mid'), 170), released).rank.id).toBe('man_at_arms');
+    // every surface shows its rank
+    m = mount({ state: 'mid', content: released, routes: [{ id: 'home' }, { id: 'profile' }] });
+    expect(m.q('[data-testid="profile-rank"]')).not.toBeNull();
+    m.unmount();
+    m = mount({ state: 'mid', content: released, routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('player'), opponent: fixtureOpponent(released, 'player') }] });
+    expect(m.qa('.rk-badge').length).toBe(2);
+    expect(m.q('[data-testid="vs-rank-name-me"]')).not.toBeNull();
+    m.unmount();
+    m = mount({ state: 'mid', content: released, routes: [{ id: 'home' }, { id: 'customize', tab: 'general' }] });
+    m.click('[data-testid="gen-tab-frame"]');
+    expect(m.q('[data-testid="gen-frames-service"]')).not.toBeNull();
+    expect(m.q('[data-placeholder]')).toBeNull();
+    // The one rank check that reads the live switch is the sounds block above; rank_up, rank_top and frame_on have
+    // shipped (UI-SOUNDS), so it passes on the switch-on too.
+    expect(missingSounds()).toEqual([]);
   });
 });
 
@@ -161,18 +223,63 @@ describe('with the ranks switch on (preview)', () => {
     m.click('[data-testid="reward-rank-wear"]');
     expect(m.save.value.profile.frame).toBe('helm');
     expect(m.q('[data-testid="reward-rank-worn"]')).not.toBeNull();
+    // the call-up swap plays: the old frame drops away, the new one slams on
+    expect(m.q('[data-testid="reward-rank-swap"] .rk-swap__frame--new')).not.toBeNull();
+  });
+
+  it('Result: the stamp plays rank_up, rank 40 plays rank_top, and Wear it plays frame_on when the frame lands', () => {
+    vi.useFakeTimers();
+    const heard: string[] = [];
+    const promote = (id: string) => {
+      const info = fixtureResult(preview, 'player');
+      const r = preview.ranks.list.find((x) => x.id === id)!;
+      return { ...info, rewards: [...info.rewards, { kind: 'rank' as const, rank: r.id, frame: r.frame ?? null, dust: r.dust }] };
+    };
+    m = mount({ state: 'mid', content: preview, sound: (id) => heard.push(id), routes: [{ id: 'home' }, { id: 'result', info: promote('man_at_arms') }] });
+    for (let i = 0; i < 40 && !heard.includes('rank_up'); i += 1) flush(() => vi.advanceTimersByTime(250));
+    expect(heard).toContain('rank_up');
+    m.click('[data-testid="result-skip"]');
+    m.click('[data-testid="reward-rank-wear"]');
+    expect(heard).not.toContain('frame_on');
+    flush(() => vi.advanceTimersByTime(model.FRAME_ON_DELAY_MS + 10));
+    expect(heard).toContain('frame_on');
+    // once the swap has played, the plain framed avatar is back
+    flush(() => vi.advanceTimersByTime(model.FRAME_SWAP_MS));
+    expect(m.q('[data-testid="reward-rank-swap"]')).toBeNull();
+    expect(m.q('[data-testid="reward-rank-frame"] .ui-avatar')).not.toBeNull();
+    m.unmount();
+    heard.length = 0;
+    const top = preview.ranks.list[preview.ranks.list.length - 1]!;
+    m = mount({ state: 'mid', content: preview, sound: (id) => heard.push(id), routes: [{ id: 'home' }, { id: 'result', info: promote(top.id) }] });
+    for (let i = 0; i < 40 && !heard.includes('rank_top'); i += 1) flush(() => vi.advanceTimersByTime(250));
+    expect(heard).toContain('rank_top');
+    expect(heard).not.toContain('rank_up');
   });
 
   it('Result: the portrait wears the rank badge, during the victory moment too', () => {
     m = mount({ state: 'mid', content: preview, routes: [{ id: 'home' }, { id: 'result', info: fixtureResult(preview, 'loss') }] });
-    expect(m.q('.result__hero .rank-badge')!.getAttribute('aria-label')).toBe('Enomotarch, 7 of 40');
+    expect(m.q('.result__hero .rk-badge')!.getAttribute('aria-label')).toBe('Enomotarch, 7 of 40');
   });
 
-  it('VS: both cards wear their badge, and the found player their frame', () => {
+  it('VS: both cards wear their badge, and the found player their frame; the rank name sits under each name', () => {
     m = mount({ state: 'mid', content: preview, routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('player'), opponent: fixtureOpponent(preview, 'player') }] });
-    expect(m.q('[data-testid="vs-rank-me"] .rank-badge')).not.toBeNull();
-    const foe = m.q('[data-testid="vs-rank-foe"] .rank-badge')!;
+    expect(m.q('[data-testid="vs-rank-me"] .rk-badge')).not.toBeNull();
+    const foe = m.q('[data-testid="vs-rank-foe"] .rk-badge')!;
     expect(foe.getAttribute('aria-label')).toBe('Lochagos, 8 of 40');
+    // design 6.1 and 6.11: the rank name under each name, the same name the badge's label gives
+    const me = model.rankProgress(m.save.value, preview).rank;
+    expect(text(m.q('[data-testid="vs-rank-name-me"]')!)).toBe(rankName(me.id));
+    expect(text(m.q('[data-testid="vs-rank-name-foe"]')!)).toBe('Lochagos');
+    // the found player's arena label is the one that drops on the smallest phones (6.11's fallback)
+    expect(m.q('.vs__arena--ranked')).not.toBeNull();
+  });
+
+  it('Customize: the preview wears the rank badge in its frame, as Profile does', () => {
+    m = mount({ state: 'mid', content: preview, routes: [{ id: 'home' }, { id: 'customize', tab: 'general' }] });
+    const me = model.rankProgress(m.save.value, preview).rank;
+    const name = rankName(me.id);
+    expect(m.q('[data-testid="gen-preview-rank"] .rk-badge')!.getAttribute('aria-label')).toBe(`${name}, ${me.index} of 40`);
+    expect(m.q('[data-testid="gen-preview-rank"] [data-testid="gen-preview"]')).not.toBeNull();
   });
 
   it('Customize: the Service frames row comes first; a locked tile names its rank; a NEW frame is marked seen', () => {

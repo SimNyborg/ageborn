@@ -13,6 +13,7 @@ import { SIG_CAPTION, SignatureCaptions, type WaitingCaption } from '@/tutorial/
 import { createFallbackBot } from './fallbackBot';
 import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
+import { DefeatCauseTracker } from './defeatCause';
 import { HeavyGapDetector } from './heavyGap';
 import { LeadHints, pageLeadOn, withLead } from './leadSwitch';
 import { isLiveMatch, LiveMatch, withoutEmotes } from './live/match';
@@ -48,6 +49,8 @@ export interface BattleHandle {
   readonly trickle: TrickleDetector;
   /** A9.2: the enemy fielded Heavies while the player's age had no Anti-heavy card (a loss tip names it). */
   readonly heavyGap: HeavyGapDetector;
+  /** Queue item 58 change 2: the facts behind a defeat's real cause (the Siege rope, their Last Stand). */
+  readonly cause: DefeatCauseTracker;
   /** An online match's live layer (queue item 34: tempo proposals, the opponent's talk), or null offline. */
   readonly live: LiveMatch | null;
   /**
@@ -64,6 +67,12 @@ export interface BattleHandle {
    * "Drag onto the battlefield") is on screen; a caption waits for it, and one on screen gives way.
    */
   setTeachingProbe(probe: (() => boolean) | null): void;
+  /**
+   * The HUD's big moment banners (REVIEW-D3V): the battle screen tells whether one is up (`.hud-moment`); a new caption
+   * waits for it (an urgent one only while its moment lasts), and one on screen gives way to it (back in the queue if
+   * it was hardly read).
+   */
+  setMomentProbe(probe: (() => boolean) | null): void;
   dispose(): void;
 }
 
@@ -137,6 +146,9 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const sim = services.sim.createSim(setup.config);
   // An online opponent (queue item 34): no pause, tempo by agreement; its person talks, not the AI's emotes.
   const live = isLiveMatch(setup.config);
+  // A Daily leaderboard run (item 41) plays live too, but against the labelled AI: its bot keeps its own emotes,
+  // exactly as the board server re-simulates it, and there is no person layer.
+  const boardRun = !!setup.board;
   const foe = opponentController(services, setup, content);
   const bots: SessionBot[] = [{ side: 1, controller: live ? withoutEmotes(foe) : foe }];
   if (o.autopilot) bots.push({ side: 0, controller: autopilotController(setup, content, services) });
@@ -156,6 +168,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {}, quiet: captionsQuiet(setup), carried: o.captionCarry ?? [] });
   let lastTeachTick = -SIG_CAPTION.quietTicks;
   let teachingProbe: (() => boolean) | null = null;
+  let momentProbe: (() => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
   const leadHints = setup.config.lead ? new LeadHints(0, o.save?.tutorial.hintsShown ?? {}) : null;
   const showCaption = (tick: number): void => {
@@ -177,11 +190,13 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     speed: o.speed ?? o.save?.settings.defaultSpeed ?? 1,
     simVersion: services.sim.simVersion,
     foils,
-    live,
+    live: live || boardRun,
+    freeTempo: boardRun && !live,
   });
   const liveMatch = live ? new LiveMatch({ session, config: setup.config, muted: o.save?.settings.mutedEmotes === true }) : null;
   const trickle = new TrickleDetector(content, 0);
   const heavyGap = new HeavyGapDetector(setup.config, 0);
+  const cause = new DefeatCauseTracker(0);
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
     // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)
@@ -193,6 +208,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
       {
         otherOnScreen: director.prompt !== null || hud || (leadHints?.prompt() ?? null) !== null,
         calm: tick - lastTeachTick >= SIG_CAPTION.quietTicks && !director.dueWithin(tick, SIG_CAPTION.quietTicks),
+        moment: captions.active && momentProbe !== null && momentProbe(),
       },
     );
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
@@ -203,6 +219,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
       if (lh.changed) showCaption(s.state.tick);
     }
     heavyGap.update(s.state);
+    cause.update(events);
     if (trickle.update(events, s.state)) {
       log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
       // A16.6: onboarding matches show "Save gold, then send them together." (adaptive hints only).
@@ -225,6 +242,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     countdown: signal(-1),
     trickle,
     heavyGap,
+    cause,
     live: liveMatch,
     captions,
     leadHints,
@@ -238,6 +256,9 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     },
     setTeachingProbe(probe) {
       teachingProbe = probe;
+    },
+    setMomentProbe(probe) {
+      momentProbe = probe;
     },
     dispose() {
       liveMatch?.dispose();

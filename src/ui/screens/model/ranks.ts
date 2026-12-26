@@ -102,3 +102,17 @@ export function onlineFrame(content: Content, o: Pick<OnlinePlayer, 'frame'> | u
   const f = content.cosmetics.frames.find((x) => x.id === o.frame);
   return f && isCosmeticReleased(f) ? f.id : 'none';
 }
+
+/**
+ * The rank moments' sounds (design 6.10), on the UI bus. They are not made yet: the audio service drops an id it does not
+ * know, so the screens can call them now, and `ranks.test.tsx` keeps the switch off until all three exist.
+ * - `rank_up`: a promotion's stamp (Medium): a short drum roll into a stamp, impact 365 ms after the call.
+ * - `rank_top`: rank 40's stamp (Large): a longer roll, the stamp 620 ms in, five star ticks, a brass close (about 4 s).
+ * - `frame_on`: the call-up's frame slam, impact 290 ms after the call (the new frame starts 760 ms into the swap).
+ */
+export const RANK_SOUNDS = { up: 'rank_up', top: 'rank_top', frameOn: 'frame_on' } as const;
+/** When the call-up's new frame starts to slam on, after the swap begins (ranks.css `rk-frame-on`'s delay). */
+export const FRAME_ON_DELAY_MS = 760;
+/** The whole call-up swap: the new frame's 640 ms slam after its delay (`rk-frame-on`); under Reduce motion a 450 ms fade. */
+export const FRAME_SWAP_MS = FRAME_ON_DELAY_MS + 640;
+export const FRAME_SWAP_REDUCED_MS = 450;

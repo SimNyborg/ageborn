@@ -36,7 +36,7 @@ describe('summary (DESIGN A10 step 8)', () => {
 
   it('lists the rarest first, new before owned, and totals Amber and Dust', () => {
     const r = reveal({
-      tier: 'jade',
+      tier: 'silver',
       amber: 800,
       dust: 100,
       stacks: [

@@ -3,9 +3,9 @@ import { MUSIC_FILES, SFX_FILES, SFX_SHEETS } from '../assets.gen';
 import { altSource, assetUrl, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
 import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } from '../music';
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
-import { PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
+import { ERA_BED, ERA_EVENTS, PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
-import { SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
+import { ERA_SOUND_IDS, MINT_SOUND_IDS, REWARD_SOUND_IDS, SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds, type EraGroup } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -138,6 +138,59 @@ describe('generated audio assets', () => {
     expect(sheet.bytes).toBeLessThan(260 * 1024);
   });
 
+  it('records the four era beds as seamless loops with their far one-shots, one sheet per era (P7)', () => {
+    const eras = Object.keys(ERA_BED) as EraGroup[];
+    expect(ERA_SOUND_IDS).toHaveLength(16);
+    for (const era of eras) {
+      const bed = sfxFiles.entries[ERA_BED[era]]!;
+      expect(bed.sheet).toBe(era);
+      // the bed's loop window: 30 s inside its clip, margins on both sides from its own wrap
+      const [start, len] = bed.loop!;
+      expect(len).toBeGreaterThanOrEqual(25);
+      expect(start).toBeGreaterThan(0);
+      expect(start + len).toBeLessThanOrEqual(bed.variants[0]![1] + 1e-6);
+      for (const id of ERA_EVENTS[era]) {
+        const e = sfxFiles.entries[id]!;
+        expect(e.sheet, id).toBe(era);
+        // two takes each, short enough to stay far one-shots
+        expect(e.variants.length, id).toBeGreaterThanOrEqual(2);
+        for (const [, d] of e.variants) expect(d, id).toBeLessThanOrEqual(2.61);
+        expect(sounds[id]!.group, id).toBe(era);
+      }
+    }
+    // the eras are recorded groups: nothing in the in-house sheets
+    for (const id of ERA_SOUND_IDS) expect(SFX_FILES[id], id).toBeUndefined();
+  });
+
+  it('records the menus\' reward moments and the Mint in their own sheets, timed to their screens (UI-SOUNDS)', () => {
+    // rank 40 plays once per player, so one take; the frequent payout three
+    const want: Record<string, { sheet: string; variants: number; longest: number }> = {
+      rank_up: { sheet: 'rewards', variants: 2, longest: 1.2 },
+      rank_top: { sheet: 'rewards', variants: 1, longest: 4.5 },
+      frame_on: { sheet: 'rewards', variants: 2, longest: 0.6 },
+      mark_arrive: { sheet: 'rewards', variants: 3, longest: 0.6 },
+      mint_payout: { sheet: 'mint', variants: 3, longest: 0.6 },
+      mint_close: { sheet: 'mint', variants: 2, longest: 0.95 },
+      mint_collapse: { sheet: 'mint', variants: 2, longest: 1.5 },
+    };
+    expect([...REWARD_SOUND_IDS, ...MINT_SOUND_IDS].sort()).toEqual(Object.keys(want).sort());
+    for (const [id, w] of Object.entries(want)) {
+      const e = RECORDED_SFX_FILES[id]!;
+      expect([e.sheet, sounds[id]!.group], id).toEqual([w.sheet, w.sheet]);
+      expect(e.variants, id).toHaveLength(w.variants);
+      expect(Math.max(...e.variants.map(([, d]) => d)), id).toBeLessThanOrEqual(w.longest + 1e-6);
+    }
+    // the rank cues hold the screens' timing inside them (the stamp 365 ms in; rank 40's stars until 2.6 s and its close)
+    for (const [, d] of RECORDED_SFX_FILES.rank_up!.variants) expect(d).toBeGreaterThanOrEqual(0.8);
+    expect(RECORDED_SFX_FILES.rank_top!.variants[0]![1]).toBeGreaterThanOrEqual(3.5);
+    for (const g of ['rewards', 'mint']) {
+      const sheet = RECORDED_SFX_SHEETS[g]!;
+      expect(sheet.src, g).toMatch(new RegExp(`^audio/sfx-rec/${g}\\.[0-9a-f]{8}\\.ogg$`));
+      expect(sheet.alt, g).toMatch(new RegExp(`^audio/sfx-rec/${g}\\.[0-9a-f]{8}\\.m4a$`));
+      expect(sheet.bytes, g).toBeLessThan(64 * 1024);
+    }
+  });
+
   it('keeps timed sounds at their designed length (evolve riser 2.5 s, telegraph 1.0 s)', () => {
     expect(SFX_FILES.evolve_riser!.variants[0]![1]).toBeCloseTo(2.5, 2);
     expect(SFX_FILES.power_telegraph!.variants[0]![1]).toBeCloseTo(1.0, 2);
@@ -155,7 +208,9 @@ describe('generated audio assets', () => {
     // (`prefetch`), so what matters per match is one battle loop and its stem; the total grew with the
     // three A17 arrangements (eight ages).
     const musicBytes = Object.values(MUSIC_FILES).reduce((a, f) => a + f.bytes, 0);
-    const sfxBytes = Object.values(sfxFiles.sheets).reduce((a, f) => a + f.bytes, 0);
+    // the era ambience sheets (P7) load one at a time, with their era's music: counted on their own below
+    const eraSheets = Object.entries(sfxFiles.sheets).filter(([g]) => g.startsWith('era_'));
+    const sfxBytes = Object.entries(sfxFiles.sheets).filter(([g]) => !g.startsWith('era_')).reduce((a, [, f]) => a + f.bytes, 0);
     expect(musicBytes).toBeLessThan(7 * 1024 * 1024);
     for (const c of AGE_CUES) {
       const age = c.slice('music.'.length);
@@ -168,8 +223,13 @@ describe('generated audio assets', () => {
     // The combat sound pass (queue item 38, A7) added about 131 KB: 96 KB to the battle sheet (the ambience
     // loop, the kill accent, material layers, falls, the clash, the landing) and 34 KB to the match sheet
     // (the huge bodies' deaths and fall): 3.75 MiB. Signatures drop 1 (F1-AUDIO) adds its recorded sheet, about 210 KB,
-    // and drop 2 (AUDIO-2) its own, about 215 KB; each loads only on its drop's first cue: 4.25 MiB.
+    // and drop 2 (AUDIO-2) its own, about 215 KB; each loads only on its drop's first cue: 4.25 MiB. The reward moments
+    // (47 KB) and the Mint's (32 KB, UI-SOUNDS) load only when warmed or first played.
     expect(sfxBytes).toBeLessThan(4.25 * 1024 * 1024);
+    // The four era ambience sheets (item 55 audit 2, P7: a 30 s bed and six far one-shots each, about 230 KB): only
+    // the battle's era loads, so each counts on its own.
+    expect(eraSheets.map(([g]) => g).sort()).toEqual(['era_ancient', 'era_future', 'era_machine', 'era_powder']);
+    for (const [g, f] of eraSheets) expect(f.bytes, g).toBeLessThan(256 * 1024);
     // The battle sheet loads at every unlock: keep it small (B16, A7's +150 KB budget).
     expect(SFX_SHEETS.battle!.bytes).toBeLessThan(330 * 1024);
   });
@@ -411,6 +471,29 @@ describe('decoded audio memory (2026-10-18)', () => {
     expect(svc.sheetStates().gunpowder).toBe('ready');
   });
 
+  it('reports the decoded audio it holds, each buffer once, and stops counting a sheet it let go of (MEM follow-up)', async () => {
+    let now = 0;
+    const files: SfxFiles = { sheets: { ...FILES.sheets, gunpowder: { src: 'audio/sfx/gp.ogg', bytes: 1, seconds: 2 } }, entries: { ...FILES.entries, hit_slash: { sheet: 'gunpowder', variants: [[0.05, 0.1]] } } };
+    const { svc } = fileService({ sfxFiles: files, now: () => now });
+    expect(svc.decodedStats()).toMatchObject({ bytes: 0, buffers: 0 });
+    await svc.unlock();
+    svc.play('hit_slash');
+    for (let k = 0; k < 4; k++) await tick();
+    // each fake sheet decodes to 2 s of mono at 48 kHz: 96,000 float samples, 384,000 bytes
+    const sheet = 48000 * 2 * 4;
+    const held = svc.decodedStats();
+    expect(held.sheets).toEqual({ count: 3, bytes: 3 * sheet });
+    // a sheet's file load holds the same buffer as the sheet: counted once
+    expect(held.files).toEqual({ count: 0, bytes: 0 });
+    expect(held.bytes).toBe(3 * sheet + held.fallback.bytes);
+    expect(held.bySource).toMatchObject({ ui: 0.4, battle: 0.4, gunpowder: 0.4 });
+    now += 2 * SFX_SHEET_IDLE_MS;
+    svc.tick();
+    expect(svc.sheetStates().gunpowder).toBe('idle');
+    expect(svc.decodedStats().sheets).toEqual({ count: 2, bytes: 2 * sheet });
+    expect(svc.decodedStats().bySource).not.toHaveProperty('gunpowder');
+  });
+
   it('boots the live game without a signature sheet; a drop\'s sheet loads on its first cue and then stays (R2 review)', async () => {
     let now = 0;
     // the shipped manifest: the rendered sheets and the recorded signature sheets
@@ -478,6 +561,32 @@ describe('decoded audio memory (2026-10-18)', () => {
       for (let k = 0; k < 10; k++) await tick();
       for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe('ready');
     }
+  });
+
+  it('warms the sheets a screen or a battle names, before or after unlock, once each, and keeps them (UI-SOUNDS)', async () => {
+    let now = 0;
+    const { svc, fetched } = fileService({ sfxFiles, now: () => now });
+    const fetches = (g: string): number => fetched.filter((f) => f.endsWith(RECORDED_SFX_SHEETS[g]!.src) || f.endsWith(RECORDED_SFX_SHEETS[g]!.alt ?? '\0')).length;
+    // the Result of a battle with ranks on asks before the first tap: the rewards sheet follows the boot sheets
+    svc.warmSheets(['rewards', 'no_such_sheet']);
+    await svc.unlock();
+    for (let k = 0; k < 20; k++) await tick();
+    expect(svc.sheetStates()).toMatchObject({ ui: 'ready', rewards: 'ready', mint: 'idle' });
+    // a battle with the Mint asks after unlock: at once; asked again, nothing loads twice
+    svc.warmSheets(['mint']);
+    svc.warmSheets(['mint', 'rewards']);
+    for (let k = 0; k < 5; k++) await tick();
+    expect(svc.sheetStates()).toMatchObject({ rewards: 'ready', mint: 'ready' });
+    expect([fetches('rewards'), fetches('mint')]).toEqual([1, 1]);
+    // warmed sheets stay through the idle minute (a promotion can come with any Result, a payout any 10 s)
+    now += 2 * SFX_SHEET_IDLE_MS;
+    svc.tick();
+    expect(svc.sheetStates()).toMatchObject({ rewards: 'ready', mint: 'ready' });
+    // without a warm-up the rewards sheet is no boot sheet: the live game loads it only on a first cue
+    const cold = fileService({ sfxFiles });
+    await cold.svc.unlock();
+    for (let k = 0; k < 20; k++) await tick();
+    expect(cold.svc.sheetStates()).toMatchObject({ rewards: 'idle', mint: 'idle' });
   });
 });
 

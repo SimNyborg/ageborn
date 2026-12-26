@@ -14,6 +14,20 @@ export type Side = 0 | 1;
  */
 export type AgeId = 'stone' | 'bronze' | 'medieval' | 'gunpowder' | 'industrial' | 'modern' | 'future' | 'cosmic';
 
+/**
+ * An age designed and built behind its switch but not yet live (the Samurai Age, `item15-samurai-age.md` 4.9): its
+ * overlay, tools and dev pages name it here, and the per-age tables they read are keyed by `AgeId | PendingAgeId`. It
+ * folds into {@link AgeId} in the age's switch-on commit (with the live `ageScale` row, the windows and the save's
+ * `AGE_IDS`); nothing live reads it before then.
+ */
+export type PendingAgeId = 'shogun';
+
+/**
+ * A General designed behind its age's switch but not yet live (the Samurai Age's Lady Angler, `item15-samurai-age.md`
+ * 7.1). It folds into the content's `GeneralId` in the same switch-on commit as {@link PendingAgeId}.
+ */
+export type PendingGeneralId = 'angler';
+
 /** Card rarity (DESIGN A5.1, A6.4). */
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 

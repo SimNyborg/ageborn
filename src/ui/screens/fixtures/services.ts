@@ -3,6 +3,7 @@
  * simplest plausible way, so the screens can be clicked through without meta (WP7), save (WP8) or
  * the app (WP11). Not game logic: the real rules live in `src/meta`; this only makes previews move.
  */
+import type { BoardUi } from '../board/types';
 import type { Content } from '@/content/types';
 import { FLAG_REGIONS } from '@/content/raw/nationalFlags';
 import type { AgeId, PlanIssue, SaveDoc } from '@/contracts';
@@ -52,6 +53,8 @@ export function createPreviewServices(o: {
   opponent?: OpponentFixture;
   replays?: number;
   log?: PreviewLog;
+  /** The leaderboard switched on, with a fixture board (queue item 41). */
+  board?: BoardUi;
 }): UiServices {
   const { save, content, router } = o;
   const store = new InMemorySaveStore();
@@ -60,6 +63,7 @@ export function createPreviewServices(o: {
     save.value = fn(save.value);
   };
   return {
+    ...(o.board ? { board: o.board } : {}),
     previewOpponent(format) {
       log('previewOpponent', format);
       if (save.value.matchesPlayed < 2) return null;
@@ -175,6 +179,10 @@ export function createPreviewServices(o: {
         return { ...s, flags };
       });
     },
+    closeFoldNotice() {
+      log('closeFoldNotice');
+      set((s) => (s.foldNotice?.due ? { ...s, foldNotice: { due: false, explain: false, chests: [], titles: [] } } : s));
+    },
     claimDailyCapsule() {
       const s = save.value;
       if (s.capsules.dailyBank <= 0) return fail('none');
@@ -279,6 +287,24 @@ export function createPreviewServices(o: {
           else delete flags[k];
         }
         return { ...s, flags };
+      });
+    },
+    pickFounderSkin(skin) {
+      log('pickFounderSkin', skin);
+      const f = save.value.founder;
+      if (!f || f.skin !== 'pending') return fail('notPending');
+      set((x) => {
+        if (skin === null) return { ...x, currencies: { ...x.currencies, dust: x.currencies.dust + content.founder.allOwnedDust }, founder: { ...f, skin: 'dust' } };
+        const target = content.skins[skin]?.target ?? skin;
+        return { ...x, skins: { owned: [...x.skins.owned, skin], equipped: { ...x.skins.equipped, [target]: skin } }, founder: { ...f, skin } };
+      });
+      return ok;
+    },
+    closeFounderWelcome() {
+      log('closeFounderWelcome');
+      set((x) => {
+        const { ['notice.founder']: _closed, ...flags } = x.flags;
+        return { ...x, flags };
       });
     },
     setWarPathDifficulty(dif) {
@@ -448,9 +474,14 @@ export function createPreviewServices(o: {
       save.value = r.value;
       return ok;
     },
-    resetSave() {
-      save.value = newPlayerSave(content);
-      router.reset({ id: 'home' });
+    resetSave(opts) {
+      const wipe = () => {
+        save.value = newPlayerSave(content);
+        router.reset({ id: 'home' });
+        return ok;
+      };
+      if (opts?.leaveBoard && o.board?.state.peek().joined) return o.board.leave().then((r) => (r.ok ? wipe() : r));
+      return Promise.resolve(wipe());
     },
     exportEventLog() {
       log('exportEventLog');

@@ -9,6 +9,7 @@
 import type { AgeId, AvatarSlot, AvatarTint, CardId, FormatId, OpponentSpec, PlanIssue, ReplayDoc, SaveDoc, Settings, SkinId, WarPathDifficulty } from '@/contracts';
 import type { DailyDifficulty, MatchRequest } from '../router';
 import type { FlagAtlasInfo } from './flagAtlas/types';
+import type { BoardUi } from './board/types';
 
 export type WarPlan = SaveDoc['warPlans'][number];
 
@@ -44,6 +45,11 @@ export type CosmeticEquipPatch =
 export type { FlagAtlasInfo, FlagRegionInfo } from './flagAtlas/types';
 
 export interface UiServices {
+  /**
+   * The Daily leaderboard (queue item 41): present only while the leaderboard is switched on (the build names the
+   * board server and the platform allows it). Absent, the game shows nothing of the leaderboard.
+   */
+  board?: BoardUi;
   // ---- queries -------------------------------------------------------------------------------
   /**
    * The next ladder opponent for the Home preview (A9 #2) in `format` (the same General in every
@@ -98,6 +104,8 @@ export interface UiServices {
   legacySkillAeons(): number;
   /** Closes a one-time notice card for good (clears `flags['notice.<id>']`; B8 step 4). */
   dismissNotice(id: 'capsuleLadder' | 'sundial'): void;
+  /** Closes Home's Conquest fold notice for good (`save.foldNotice`, release review F5; `meta.closeFoldNotice`). */
+  closeFoldNotice(): void;
 
   // ---- cards and plans -----------------------------------------------------------------------
   /** Upgrade (A6.6; `meta.upgrade`). */
@@ -147,6 +155,15 @@ export interface UiServices {
    */
   searchFlags(query: string): string[];
 
+  // ---- the founder reward (queue item 35; only while its switch is on) -------------------------
+  /**
+   * The Founders' Wall's third hand: owns the Rare skin and wears it on its troop (`meta.pickFounderSkin`); null takes
+   * the Dust when every skin of the pool is owned. Reasons: off, notPending, notOffered.
+   */
+  pickFounderSkin(skin: SkinId | null): ActionResult;
+  /** The founder welcome card was closed: it never comes back (`meta.closeFounderWelcome`). */
+  closeFounderWelcome(): void;
+
   // ---- War Path --------------------------------------------------------------------------------
   /** Remembers the War Path difficulty (A18.7, default Normal; `meta.setWarPathDifficulty`). */
   setWarPathDifficulty(d: WarPathDifficulty): void;
@@ -168,8 +185,12 @@ export interface UiServices {
   downloadSave(): void;
   /** Validates and migrates (B8). On success the app replaces the save. */
   importCode(code: string): ActionResult;
-  /** Starts a fresh profile (after the UI's double confirmation). */
-  resetSave(): void;
+  /**
+   * Starts a fresh profile (after the UI's double confirmation). `leaveBoard` leaves the leaderboard first and
+   * wipes only once the server has answered: offline the save is kept (the board code would be lost with it) and
+   * the result says why. Without `leaveBoard` the wipe is immediate.
+   */
+  resetSave(o?: { leaveBoard?: boolean }): Promise<ActionResult>;
   /** A8 instrumentation: downloads the local event log. */
   exportEventLog(): void;
 }

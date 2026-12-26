@@ -760,11 +760,16 @@ spacing. `tools/rating.ts` stays as it is: it is the measure that fix is judged 
 - The screens may not import meta (B2), so `ui/screens/model/ranks.ts` derives the rank from the content the same way;
   `ui/screens/test/ranks.test.tsx` checks the two agree for every count.
 - Where the badge and frame show, with the switch on: Profile (the 104 px avatar with its badge, the rank's name under
-  the title, the Rank card), VS on a ranked match (both cards: badge and frame), the Result's portrait (badge), the
-  found card on Home (badge and frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
+  the title, the Rank card), VS on a ranked match (both cards: badge, frame and the rank's name under the name, as 6.1
+  and 6.11 say; on the smallest phones the found player's arena label gives way first), the Result's portrait (badge),
+  the found card on Home (badge and frame, the badge on the frame's corner at 44 px), Customize's preview (badge and
+  frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
   released service frame of a reached rank reads as earned, since the load fill grants it.
 - The Result stages a promotion as its own step before the progress bar (it is rarer than any bar), with the Dust, a
   "Called up" line on the first rank of an army and, for a frame rank, the frame with **Wear it** (or "Wearing it").
 - The badge is sized as 28% of the avatar's rendered width (16 px at least), so it follows an avatar a screen's CSS
-  resizes. All rank art is a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`) until P3, and a
-  test fails if the switch goes on or a service frame is released before the art is final.
+  resizes. Until P3 all rank art was a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`).
+- P3 (2026-12-25): RANKS-ART's final art replaced the placeholder. The screens draw `ranks/RankBadge.tsx`
+  (`RankBadge`, `RankSeat`, `FrameSwap`, `badgeForRank`) and one frame table in `ProfileArt.tsx` (Codex plus
+  `serviceFrames.ts`); no placeholder flag is left. The call-up on the Result plays the frame swap of 6.10. The switch
+  stays off until the owner turns it on.

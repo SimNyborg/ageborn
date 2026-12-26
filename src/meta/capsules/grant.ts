@@ -22,7 +22,7 @@
  * item plus `exclusiveCompleteDust` (the cosmetic stream, `cosmetics.ts`).
  */
 import type { AgeId, CapsuleContents, CapsuleStack, CapsuleTier, CardId, PendingCapsule, SaveDoc, SkinId } from '@/contracts';
-import { ageCapsuleStacksFor, capsuleTierFor, type CapsuleTierDef, type Content } from '@/content';
+import { ageCapsuleStacksFor, capsuleTierFor, grantedTier, type CapsuleTierDef, type Content } from '@/content';
 import { chanceBp, cloneSfc32, pickWeighted, rngId, type Sfc32State } from '@/core';
 import { AGE_UNLOCK_TIER } from '../rules';
 import { ageCards, arenaOf, cardRarity, isOwned, poolOf, tierIndex, tierOrder } from '../tables';
@@ -128,10 +128,14 @@ function spec(tier: CapsuleTierDef, randomLegendaries: boolean): RollSpec {
   };
 }
 
-/** Age Unlock contents: the age's Support Rare and its 3 common units (A6.3, A3). */
+/**
+ * Age Unlock contents: the age's Support Rare and its 3 common units (A6.3, A3). Item 15 (merged build, 3.6): an age
+ * listed in `ageUnlock.rares` gives each of those Rares (the merged Future: both halves' Support Rares).
+ */
 function ageUnlockStacks(t: Content, age: AgeId, owned: ReadonlySet<CardId>): CapsuleStack[] {
   const { units } = ageCards(t, age);
-  const rare = units.find((id) => t.units[id]?.group === 'support' && t.units[id]?.rarity === 'rare');
+  const first = units.find((id) => t.units[id]?.group === 'support' && t.units[id]?.rarity === 'rare');
+  const rares = t.capsules.ageUnlock.rares?.[age] ?? (first ? [first] : []);
   // The age's starter Commons (X0: wave Commons are capsule cards, not part of the unlock).
   const commons = units.filter((id) => t.units[id]?.rarity === 'common' && t.units[id]?.starter === true);
   const au = t.capsules.ageUnlock;
@@ -143,7 +147,7 @@ function ageUnlockStacks(t: Content, age: AgeId, owned: ReadonlySet<CardId>): Ca
     foil: 'none',
     dust: 0,
   });
-  return [...commons.map((c) => stack(c, au.commonCopies)), ...(rare ? [stack(rare, au.rareCopies)] : [])];
+  return [...commons.map((c) => stack(c, au.commonCopies)), ...rares.map((r) => stack(r, au.rareCopies))];
 }
 
 /** Grants one capsule at time `now`, rolled immediately. */
@@ -170,7 +174,7 @@ export function grantCapsuleAt(
 
   if (kind === 'ageUnlock') {
     age = o.age ?? arena.dropAges[arena.dropAges.length - 1] ?? 'stone';
-    tier = o.tier ?? AGE_UNLOCK_TIER;
+    tier = grantedTier(caps, o.tier ?? AGE_UNLOCK_TIER);
     contents = { stacks: ageUnlockStacks(t, age, owned), amber: 0, dust: 0, skin: null };
   } else if (script) {
     tier = script.tier;
@@ -198,13 +202,15 @@ export function grantCapsuleAt(
     );
     contents = { stacks, amber: copiesTier.amber, dust: 0, skin: null };
   } else {
-    if (o.tier) tier = o.tier;
+    // Item 55 P1: a fixed reward of a retired tier (Jade, Platinum) rolls as the live tier above it.
+    if (o.tier) tier = grantedTier(caps, o.tier);
     else if (kind === 'win') {
       const d = drawFromBag(bag, caps, rng, bagSize);
       tier = d.tier;
       bag = d.bag;
       bagSize = d.bagSize;
     } else if (kind === 'daily') tier = dailyTier(t, rng);
+    else if (kind === 'script') tier = kindDef.climbFrom ?? 'bronze';
     else if (kind === 'meter') tier = 'clay';
     else if (kind === 'codex') tier = caps.codexCapsuleTier;
     else tier = 'silver';

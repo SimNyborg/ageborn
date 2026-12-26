@@ -1,6 +1,6 @@
 /**
  * The living backdrop behind Home: the player's arena (A6.3) as layered, slowly drifting
- * silhouettes with a landmark, clouds crossing the sky, a flock of birds now and then and ambient motes.
+ * silhouettes with a landmark (Powder Bay's is a lighthouse), clouds crossing the sky, a flock of birds now and then and ambient motes.
  * No glow behind the diorama and no rays round the sun: light only where the fiction has a source
  * (queue item 55, T-R5). Code-drawn
  * SVG in the A11 palette logic (desaturated, low-contrast backdrops) so it never competes with the
@@ -132,11 +132,18 @@ function Landmark(p: { arena: ArenaId; color: string; glow: string }) {
         </g>
       );
     case 'powder_bay':
+      // the harbour's lighthouse on its headland (the tall ship now moors in the island's lagoon), on the
+      // left where the battle panel never covers it
       return (
-        <g fill={c}>
-          <path d="M1000 690h300l-30 40h-240z" />
-          <path d="M1090 690V420M1180 690V450" stroke={c} stroke-width="8" />
-          <path d="M1095 430h70l-10 90h-60zM1185 460h60l-10 80h-50z" opacity=".9" />
+        <g fill={c} transform="translate(-860 -20)">
+          <path d="M990 700c30-46 70-62 120-66 40-4 70-30 120-28 40 2 70 30 90 94z" />
+          <path d="M1128 640l8-150h40l8 150z" />
+          <path d="M1131 600h50M1134 550h44" stroke={p.glow} stroke-width="9" opacity=".18" />
+          <path d="M1124 492h64v-10h-64z" />
+          <path d="M1138 482v-36h36v36z" fill={p.glow} opacity=".55" />
+          <path d="M1138 482v-36h36v36z" fill="none" stroke={c} stroke-width="4" />
+          <path d="M1132 448l24-24 24 24z" />
+          <circle cx="1156" cy="464" r="34" fill={p.glow} opacity=".14" />
         </g>
       );
     case 'iron_front':

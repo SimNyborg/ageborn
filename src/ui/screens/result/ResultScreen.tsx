@@ -6,20 +6,23 @@
  * primary bottom-right, in the same spot as Home's Play, chosen by {@link resultActions}: Continue,
  * Try again, Next battle, Open capsule or Home; the next battle is always at most one tap away.
  */
+import { ordinal } from '../board/model';
+import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
-import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
+import { ageNameKey, arenaNameKey, frameNameKey, questNameKey, skinNameKey, titleNameKey } from '@/content/keys';
 import type { Content, QuestDef } from '@/content/types';
-import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep } from '@/contracts';
+import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep, SkinId } from '@/contracts';
 import { fnv1a32, TICK_MS } from '@/core';
 import { goalMet, goalText, levelNameKey } from '../model/warPath';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { ActionBar, type ActionBarProps } from '../../components/Layout';
-import { CardTile } from '../../components/CardTile';
+import { CardArt, CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
+import { StakesCause, stakesCauseKind } from './StakesCause';
 import {
   AmberIcon,
   CapsuleIcon,
@@ -45,7 +48,7 @@ import { useCollect } from '../../components/collect';
 import { ClayMeter, ProgressBar } from '../../components/Meters';
 import type { ResultCard, RouteOf } from '../../router';
 import { useUi } from '../context';
-import { cardTile } from '../model/cards';
+import { cardDef, cardGlyph, cardTile } from '../model/cards';
 import { onlineOf, opponentName } from '../model/opponent';
 import { PlayerChip } from '../home/online';
 import { requestRankedSearch } from '../home/ranked';
@@ -64,9 +67,12 @@ import {
 } from '../model/result';
 import { useMatchStarter } from '../shared/MatchStarter';
 import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
-import { RankBadge } from '../../components/RankBadge';
-import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
+import { BannerArt, FRAME_COLORS, TitleRibbon } from '../../components/avatar/ProfileArt';
+import { FounderWall } from '../founder/FounderWall';
+import { FounderSkinPick } from '../founder/FounderSkinPick';
+import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -95,6 +101,10 @@ export function resultCurrency(rewards: readonly RewardStep[], content: Content)
     else if (r.kind === 'dust') dust += Math.max(0, r.amount);
     else if (r.kind === 'feat') dust += Math.max(0, content.feats.list[r.featId]?.dust ?? 0);
     else if (r.kind === 'rank') dust += Math.max(0, r.dust);
+    else if (r.kind === 'founder') {
+      amber += Math.max(0, r.amber);
+      dust += Math.max(0, r.dust);
+    }
   }
   return { amber, dust };
 }
@@ -213,17 +223,27 @@ function RewardRow(p: {
   testid: string;
   /** Amber or Dust: the row's icon is where the collect moment's pieces burst from (queue item 48). */
   currency?: 'amber' | 'dust';
+  /** The value sits on the title line, so the lines under it get the row's whole width (the Promoted step). */
+  valueOnTitle?: boolean;
 }) {
+  const value = p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null;
   return (
     <li class={`result-reward result-reward--${p.tone ?? 'gold'}`} data-testid={p.testid}>
       <span class="result-reward__icon" data-currency={p.currency}>
         {p.icon}
       </span>
       <span class="result-reward__main">
-        <span class="result-reward__label">{p.label}</span>
+        {p.valueOnTitle ? (
+          <span class="result-reward__head">
+            <span class="result-reward__label">{p.label}</span>
+            {value}
+          </span>
+        ) : (
+          <span class="result-reward__label">{p.label}</span>
+        )}
         {p.children}
       </span>
-      {p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null}
+      {p.valueOnTitle ? null : value}
     </li>
   );
 }
@@ -429,7 +449,9 @@ function ProgressStage(p: { progress: ResultProgress }) {
         ? g.done
           ? t('ui.result.progress.warChestDone')
           : t('ui.result.progress.warChest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
-        : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
+        : g.kind === 'conqueror'
+          ? t('campaign.result.conqueror', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
+          : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
   const icon = g.kind === 'road' ? <RoadIcon size={32} /> : g.kind === 'warChest' ? <CrateIcon size={34} /> : <StarIcon size={32} />;
   if (g.kind === 'warPath') {
     const wl = t('warPath.ui.progressStars', { region: t(`warPath.region.${g.region ?? 'stone'}`), n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
@@ -474,14 +496,36 @@ function FeatStage(p: { featId: string }) {
 function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: boolean }) {
   const { t, content, locale, save, services } = useUi();
   const r = rankById(content, p.step.rank);
-  if (!r) return null;
   const s = save.value;
   const frame = p.step.frame ? content.cosmetics.frames.find((f) => f.id === p.step.frame) : undefined;
   const worn = frame !== undefined && s.profile.frame === frame.id;
+  // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
+  // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
+  const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  const kit = useKit();
+  const top = r !== undefined && r.index === content.ranks.list.length;
+  // The stamp's sound plays with the stamp (design 6.10); its impact is timed inside the sound.
+  useEffect(() => {
+    if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
+  }, []);
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in); once the swap
+  // has played, the plain framed avatar takes its place again (the swap draws the avatar with a coloured rim under it).
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    setSettled(false);
+    const sound = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    const settle = setTimeout(() => setSettled(true), kit.reduceMotion ? FRAME_SWAP_REDUCED_MS : FRAME_SWAP_MS);
+    return () => {
+      clearTimeout(sound);
+      clearTimeout(settle);
+    };
+  }, [wornAt]);
+  if (!r) return null;
   return (
     <RewardRow
       testid={`reward-rank-${r.id}`}
-      icon={<RankBadge rank={r} top={content.ranks.list.length} size={46} label={rankLabel(t, content, r)} stamp={p.animate} />}
+      icon={<RankBadge {...badgeForRank(r.index)} size={46} label={rankLabel(t, content, r)} {...(p.animate ? { stamp: top ? 'grand' : 'rank' } : {})} />}
       label={t('ui.rank.promoted')}
       value={
         p.step.dust > 0 ? (
@@ -491,12 +535,19 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
         ) : undefined
       }
       tone="good"
+      valueOnTitle
     >
       <span class="result-rank__name">{t(r.nameKey)}</span>
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          {wornAt !== null && !settled ? (
+            <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
+              <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+            </FrameSwap>
+          ) : (
+            <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          )}
           <span class="result-rank__frame-text">
             <small>{t('ui.rank.newFrame')}</small>
             <b>{t(frame.nameKey)}</b>
@@ -512,6 +563,7 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
               testid="reward-rank-wear"
               onClick={(e: Event) => {
                 e.stopPropagation();
+                setWornAt(s.profile.frame);
                 services.setProfile({ frame: frame.id });
               }}
             >
@@ -522,6 +574,147 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       ) : null}
     </RewardRow>
   );
+}
+
+/**
+ * A hand of the Founders' Wall (queue item 35, design item35 6.4.2): the hand presses onto its place on the wall, then
+ * the gift shows: the banner unfurls with the Founder title (hand 1), the frame (hand 2), or the skin pick opens
+ * (hand 3). Hands 1 and 2 offer Wear it; the Amber joins the summary like any Amber.
+ */
+function FounderStage(p: { step: Extract<RewardStep, { kind: 'founder' }>; animate: boolean }) {
+  const { t, content, locale, save, services } = useUi();
+  const kit = useKit();
+  const s = save.value;
+  const st = p.step;
+  const total = content.founder.hands.length;
+  const [pick, setPick] = useState(false);
+  const [wornAt, setWornAt] = useState<string | null>(null);
+  // The press lands about 600 ms in: a soft puff then; the frame's slam when it goes on
+  useEffect(() => {
+    if (!p.animate) return undefined;
+    const id = setTimeout(() => kit.sound?.('ui_stamp'), kit.reduceMotion ? 0 : 600);
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
+  const wearing = (st.banner === null || s.profile.banner === st.banner) && (st.title === null || s.profile.title === st.title) && (st.frame === null || s.profile.frame === st.frame);
+  const wear = (e: Event) => {
+    e.stopPropagation();
+    if (st.frame) setWornAt(s.profile.frame);
+    services.setProfile({ ...(st.banner ? { banner: st.banner } : {}), ...(st.title ? { title: st.title } : {}), ...(st.frame ? { frame: st.frame } : {}) });
+  };
+  const pending = s.founder?.skin === 'pending';
+  const chosen = st.skinPick && s.founder && s.founder.skin !== 'pending' && s.founder.skin !== 'dust' && s.founder.skin !== null ? s.founder.skin : null;
+  // The step's one action must be seen: bring the whole row into the panel when it lands (on a notched phone the
+  // Rewards panel is short, and the step comes in below the rows before it), and again once its gift has popped in.
+  const stepRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const show = () => stepRef.current?.closest('li')?.scrollIntoView?.({ block: 'nearest', behavior: kit.reduceMotion ? 'auto' : 'smooth' });
+    const a = setTimeout(show, 60);
+    const b = setTimeout(show, kit.reduceMotion ? 200 : 1650);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
+  return (
+    <RewardRow
+      testid={`reward-founder-${st.hand}`}
+      icon={<FounderWall hands={1} total={1} size="mini" press={p.animate ? 0 : null} />}
+      label={t('founder.result.hand', { n: st.hand, total })}
+      value={
+        st.amber > 0 ? (
+          <span class="result-reward__amber" data-currency="amber">
+            <AmberIcon size={20} /> {formatSigned(st.amber, locale)}
+          </span>
+        ) : st.dust > 0 ? (
+          <span class="result-reward__dust" data-currency="dust">
+            <DustIcon size={20} /> {formatSigned(st.dust, locale)}
+          </span>
+        ) : undefined
+      }
+      tone="gold"
+      valueOnTitle
+    >
+      <span class="fd-step" ref={stepRef}>
+        <FounderWall hands={st.hand} total={total} size="step" press={p.animate ? st.hand - 1 : null} label={t('founder.profile.wallLabel', { n: st.hand, total })} testid="reward-founder-wall" />
+        <span class="fd-step__gift" data-testid="reward-founder-gift">
+          {st.banner || st.frame || chosen ? (
+            <span class="fd-step__looks">
+              {st.banner ? <BannerArt id={st.banner} width={26} class="fd-step__banner" /> : null}
+              {st.title ? <TitleRibbon text={t(titleNameKey(st.title))} tier="ochre" /> : null}
+              {st.frame ? (
+                wornAt !== null ? (
+                  <FrameSwap from={wornAt} to={st.frame} size={34} testid="reward-founder-swap">
+                    <Avatar spec={s.profile.avatar} size={34} crop="head" frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                  </FrameSwap>
+                ) : (
+                  <Avatar spec={s.profile.avatar} size={34} crop="head" ring={st.frame} frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                )
+              ) : null}
+              {st.frame ? <b class="fd-step__name">{t(frameNameKey(st.frame))}</b> : null}
+              {chosen ? <FounderChosenSkin id={chosen} /> : null}
+            </span>
+          ) : null}
+          {st.banner || st.frame ? (
+            wearing ? (
+              <span class="result-rank__worn" data-testid="reward-founder-worn">
+                <CheckIcon size={16} /> {t('founder.result.worn')}
+              </span>
+            ) : (
+              <Button kind="secondary" size="s" testid="reward-founder-wear" onClick={wear}>
+                {t('founder.result.wear')}
+              </Button>
+            )
+          ) : null}
+          {st.skinPick && pending ? (
+            <Button
+              kind="secondary"
+              size="s"
+              testid="reward-founder-pick"
+              onClick={(e: Event) => {
+                e.stopPropagation();
+                setPick(true);
+              }}
+            >
+              {t('founder.profile.pick')}
+            </Button>
+          ) : null}
+          {chosen ? (
+            <span class="result-rank__worn" data-testid="reward-founder-worn">
+              <CheckIcon size={16} /> {t('founder.result.worn')}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      {pick ? <FounderSkinPick onClose={() => setPick(false)} /> : null}
+    </RewardRow>
+  );
+}
+
+/** The hand-3 skin once picked: its card art in the skin and its name, where the pick button was. */
+function FounderChosenSkin(p: { id: SkinId }) {
+  const { t, content } = useUi();
+  const skin = content.skins[p.id];
+  if (!skin) return null;
+  const target = cardDef(content, skin.target);
+  const baseAge = skin.target.startsWith('base.') ? (skin.target.slice(5) as AgeId) : null;
+  return (
+    <span class="fd-step__skin" data-testid="reward-founder-chosen">
+      <CardArt card={skin.target} age={target?.age ?? baseAge ?? 'stone'} glyph={target ? cardGlyph(target) : 'heavy'} size={34} skin={p.id} />
+      <b class="fd-step__name">{t(skinNameKey(p.id))}</b>
+    </span>
+  );
+}
+
+/** The service frame of the last rank before `index` that has one ('none' for the first army). */
+function previousServiceFrame(content: Content, index: number): string {
+  let id = 'none';
+  for (const r of content.ranks.list) if (r.index < index && r.frame) id = r.frame;
+  return id;
 }
 
 function Stage(p: { stage: ResultStage; animate: boolean }) {
@@ -536,6 +729,8 @@ function Stage(p: { stage: ResultStage; animate: boolean }) {
       return <FeatStage featId={st.featId} />;
     case 'rank':
       return <RankStage step={st.step} animate={p.animate} />;
+    case 'founder':
+      return <FounderStage step={st.step} animate={p.animate} />;
   }
 }
 
@@ -627,11 +822,14 @@ function SummaryChip(p: { r: RewardStep }) {
  * collapsed "Also earned" row nobody saw it). The Anti-heavy tip names a card and an age and offers
  * that age's Army tab, where the card can be added; the wave tip has no variables and no button.
  */
-function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string }) {
+function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string; tipAtMs?: number }) {
   const { t, content, router } = useUi();
   const cardKey = p.tipCard ? content.units[p.tipCard]?.nameKey : undefined;
   const age = p.tipAge as AgeId | undefined;
-  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '' };
+  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '', time: p.tipAtMs !== undefined ? formatClock(p.tipAtMs) : '' };
+  // queue item 58 change 2: the defeat's real cause takes the tip's place, with its own look
+  const cause = stakesCauseKind(p.tipKey);
+  if (cause) return <StakesCause kind={cause} text={t(p.tipKey, tipVars)} />;
   return (
     <div class="result-tip" data-testid="result-tip" onClick={(e) => e.stopPropagation()}>
       <span class="result-tip__icon" aria-hidden="true">
@@ -966,7 +1164,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
   const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
-  const heroRank = heroRankDef ? { rank: heroRankDef, top: content.ranks.list.length, label: rankLabel(t, content, heroRankDef) } : null;
+  const heroRank = heroRankDef ? { index: heroRankDef.index, label: rankLabel(t, content, heroRankDef) } : null;
 
   // Leaving for the next step: draw nothing for the frame before the effect runs.
   if (after) return <section class="ui-screen result" data-screen="result" aria-hidden="true" />;
@@ -1014,6 +1212,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
               {lastReason}
             </span>
           ) : null}
+          {info.board && services.board ? <BoardResultLine board={services.board} attempt={info.board.attempt} /> : null}
         </>
       }
       recap={
@@ -1051,7 +1250,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           onClick={skipOne}
           ref={rewardsRef}
         >
-          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} /> : null}
+          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} tipAtMs={info.tipAtMs} /> : null}
           <h2 class="result__h" id="result-rewards-title">
             {t('ui.result.rewards')}
           </h2>
@@ -1087,6 +1286,42 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     >
       {starter.dialog}
     </ResultLayout>
+  );
+}
+
+/**
+ * A leaderboard run's verdict inside step 1 (queue item 41, design 6.2): "Checking your run" until the server has
+ * replayed it, then the place (which opens the board at your row) or "Not listed". No staged step of its own.
+ */
+function BoardResultLine(p: { board: BoardUi; attempt: string }) {
+  const { t, locale, router } = useUi();
+  const run = p.board.runs.value.find((r) => r.attempt === p.attempt);
+  if (!run) return null;
+  const diff = t(`ui.mode.daily.${run.difficulty}`);
+  if (run.status === 'listed' && run.place)
+    return (
+      <button type="button" class="result__board is-listed" data-testid="result-board" onClick={() => router.go({ id: 'leaderboard', difficulty: run.difficulty })}>
+        <CrownIcon size={16} />
+        {t('ui.board.placed', { place: ordinal(run.place, t, locale), difficulty: diff })}
+      </button>
+    );
+  if (run.status === 'held' || run.status === 'unchecked')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.held')}
+      </span>
+    );
+  if (run.status === 'practice')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.practiceResult')}
+      </span>
+    );
+  return (
+    <span class="result__board is-checking" data-testid="result-board" role="status">
+      <span class="result__boardSpin" aria-hidden="true" />
+      {t('ui.board.checking')}
+    </span>
   );
 }
 

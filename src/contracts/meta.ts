@@ -105,7 +105,12 @@ export type RewardStep =
    * A promotion to a service rank (queue item 9): the rank id, the service frame it grants (null when it grants none
    * or the frame is not released yet) and the Dust it paid. Staged only while the ranks switch is on.
    */
-  | { kind: 'rank'; rank: string; frame: string | null; dust: number };
+  | { kind: 'rank'; rank: string; frame: string | null; dust: number }
+  /**
+   * A hand of the Founders' Wall filled (queue item 35): which hand (1-3), the looks it granted (banner, title, frame
+   * ids; `skinPick` when the skin choice opens) and the Amber or Dust it paid. Staged only with the founder switch on.
+   */
+  | { kind: 'founder'; hand: number; banner: string | null; title: string | null; frame: string | null; skinPick: boolean; amber: number; dust: number };
 
 /** A War Plan validation finding (DESIGN A3). */
 export interface PlanIssue {
@@ -165,6 +170,11 @@ export interface Meta {
       daily?: { difficulty: 'recruit' | 'veteran' | 'warlord' };
       /** The War Path level and difficulty (A18.7). */
       warPath?: WarPathMatch;
+      /**
+       * A Ladder request from Home's Battle, shown as a found online player (owner decision 2026-10-07): the pick
+       * is a recruit with a collection of its own and never The Warden or any disclosure (item 55 P5).
+       */
+      online?: boolean;
     },
   ): OpponentSpec;
   /** Charges, Supply allowance, quests and the Daily bank at 04:00; never resets the War Chest (A15.5). */

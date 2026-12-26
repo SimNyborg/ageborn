@@ -8,13 +8,17 @@
  * so a report never passes for the unpatched game.
  *
  * The base is the signature drop the tools play (`--signatures <n>`, `AGEBORN_SIGNATURES`, `signatures.ts`):
- * drop n's content, or the live content when no drop is set (then everything here is as before the drops).
+ * drop n's content, or the live content when no drop is set (then everything here is as before the drops); with
+ * `--mint` (`AGEBORN_MINT`, `mint.ts`) the Mint content on top of it.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { fnv1a32 } from '../../src/core';
-import { dropContent, signatureDrop } from './signatures';
+import { mintContentFor } from '../../src/content/mint';
+import { isMintRun } from './mint';
+import { dropContent, merge15Run, signatureDrop } from './signatures';
+import { upgradesBot, upgradesOn, withUpgrades } from './upgrades';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -45,10 +49,16 @@ let cached: { key: string; content: CompiledContent } | null = null;
  */
 export function patchedGameContent(): CompiledContent {
   const drop = signatureDrop();
-  const base = dropContent(drop);
+  const merged = merge15Run();
+  // `--mint` (queue item 42): the Mint content on top of the drop (not with item 15's merge); then `--upgrades 1`
+  // (queue item 12 prototype) plays War Council III and the turret paths on top of that (not with the merge either).
+  const mint = isMintRun() && !merged;
+  const paths = upgradesOn() && !merged;
+  const bot = upgradesBot();
+  const base = withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop, merged), paths, bot);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${file}`;
+  const key = `${drop}|${merged ? 'm15' : ''}|${mint ? 'mint' : ''}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

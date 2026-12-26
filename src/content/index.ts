@@ -21,12 +21,14 @@ import { generals } from './generals';
 import { names } from './names';
 import { quests } from './quests';
 import { ranks } from './ranks';
+import { founder } from './founder';
 import { rarities } from './rarities';
 import { rosterShape } from './rosterShape';
 import { raw } from './raw';
 import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from './raw/signatures';
 import { skinList } from './skins';
 import { trophyRoad } from './trophyRoad';
+import { withLiveRewardTiers } from './retiredTiers';
 import { warPath } from './raw/warPath';
 import type { Content, MetaTables } from './types';
 
@@ -37,11 +39,16 @@ export { formatKind, ladderWinFor, rewardFormat } from './ladder';
 export { commanderName, playerName } from './names';
 export { roadAmber } from './trophyRoad';
 export { ranksPreview } from './ranks';
+export { founderPreview, FOUNDER_PREVIEW_CLOSES_AT } from './founder';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
-export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
+export { ageCapsuleStacksFor, bagSlotTier, capsuleTierFor, grantedTier, heldTier, usesAllAgesTable } from './capsuleTiers';
+export { BOARD_CONTACT, CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from './callSigns';
 export * from './keys';
+export { cardChapter, cardWarPathPlace, chapterLevelId, chapterLevels, chapterSideId, levelChapter, levelNumber, sideParentId } from './warPathChapters';
 export { LEAD_TUNING } from './lead';
+export { LEVEL_STEP_LADDER, type LevelStepTable } from './levelStep';
+export { freeLookKey, freeLookOf, freeLooksOf, type FreeLookRef } from './freeLooks';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a
 // separate entry, `@/content/drops`, which this module neither imports nor re-exports: the content chunk the game
@@ -54,12 +61,16 @@ export {
   formationRuleKey,
   formationsIn,
   formationsOfRole,
+  kwChipKeys,
   kwNameKey,
   kwRuleKey,
 } from './raw/signatures/keys';
 
-/** The meta tables without signature drops (`@/content/drops` patches them per drop). */
-export const baseMetaTables: MetaTables = {
+/**
+ * The meta tables without signature drops (`@/content/drops` patches them per drop). Item 55 P1: every fixed
+ * capsule reward on a live tier (`retiredTiers.ts`).
+ */
+export const baseMetaTables: MetaTables = withLiveRewardTiers({
   rarities,
   capsules,
   arenas,
@@ -71,10 +82,11 @@ export const baseMetaTables: MetaTables = {
   cosmetics,
   feats,
   ranks,
+  founder,
   warPath,
   rosterShape,
   cardArena,
-};
+});
 
 /**
  * The live raw and meta tables: the raw tables with the live signature drops applied ({@link LIVE_OVERLAYS}: none

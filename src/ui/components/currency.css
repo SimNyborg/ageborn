@@ -1,6 +1,6 @@
 /*
  * Amber and Dust icons (queue item 48, `icons.tsx`): the slow idle shine of reward displays. Amber gets a
- * light sweep across the polished resin every 5.6 s; Dust's two small stars twinkle in turn. Only icons drawn
+ * light sweep across the polished resin every 5.6 s; Dust's gold fleck catches the light every 4.2 s. Only icons drawn
  * with `shine` animate (reward rows, the capsule summary's totals, the collect moment), never chips or menus
  * (U15), and nothing moves under reduce motion (5.6).
  */
@@ -22,29 +22,16 @@
   }
 }
 
-.ui-cur__twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
+.ui-cur--shine .ui-cur__glint {
+  animation: ui-cur-glint 4200ms ease-out 700ms infinite;
 }
-.ui-cur--shine .ui-cur__twinkle {
-  animation: ui-cur-twinkle 3200ms ease-in-out infinite;
-}
-.ui-cur--shine .ui-cur__twinkle--b {
-  animation-delay: 1600ms;
-}
-@keyframes ui-cur-twinkle {
+@keyframes ui-cur-glint {
   0%,
-  70%,
+  78%,
   100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
+    opacity: 0;
   }
-  80% {
-    transform: scale(0.5) rotate(25deg);
-    opacity: 0.55;
-  }
-  90% {
-    transform: scale(1.18) rotate(45deg);
+  84% {
     opacity: 1;
   }
 }
@@ -53,15 +40,15 @@
 .ab-root[data-reduce-motion] .ui-cur__sweep {
   display: none;
 }
-.ui-root[data-reduce-motion='true'] .ui-cur__twinkle,
-.ab-root[data-reduce-motion] .ui-cur__twinkle {
+.ui-root[data-reduce-motion='true'] .ui-cur__glint,
+.ab-root[data-reduce-motion] .ui-cur__glint {
   animation-name: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-cur__sweep {
     display: none;
   }
-  .ui-cur__twinkle {
+  .ui-cur__glint {
     animation-name: none !important;
   }
 }

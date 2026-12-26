@@ -53,7 +53,9 @@ want; when in doubt, read theirs.
 
 ## Card text and flavour
 
-- A card's description says what is its own. No two cards of different ages share one description.
+- A card's description says what is its own. No two cards of different ages share one description, and none are
+  near-copies (a word overlap of 0.9 or more; the copy lint keeps a shrinking allowlist of today's pairs). Where cards
+  share a rule, the rule's template is followed by one detail of the card's own: "Prays loudly and bandages quietly."
 - A flavour line holds one concrete detail, a voice or a joke, or it is cut. Delete test: if the card loses nothing
   without the line, the line goes.
 
@@ -76,13 +78,14 @@ the card's own.
 | Brace | "Brace: immune to knockback and charge bonuses." |
 | Anti-heavy | "deals triple damage to armored and mech targets and goes for them first" |
 | Guard | "takes 25% less damage from attacks with range 100 or more (not powers)" |
-| Heal | "Heals the two most hurt allies nearby." (a machine "repairs") |
-| Support | "Support. ... Stays behind the front line." |
+| Heal | "Heals the two most hurt allies nearby for N HP per second in all." (a machine "repairs"), plus one detail of its own |
+| Support | "Support. <rule sentence>. <one detail of its own>. Stays behind the front line." |
 | Summoner | "Summoner: <verb> a <summon> every N s at no gold cost (up to N at a time). <Summons> use no population, pay no bounty and always march." |
 | Squad | "Squad ×N: one card trains N <troops>. Each is weak alone; splash and sweeps hit them all." |
 | Long range | "Long range: <lobs> ... from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." |
 | Raider | "Raider on a <mount>: ... Anything that blocks it wins." |
 | A stun on Legendaries | "... (Legendaries half as long)" |
+| Mint | "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." (after the card's one-line flavour, word for word) |
 | A signature hint in battle | "<Keyword>: <what it does>. <its answer>." ("Tortoise: arrows glance off; melee breaks it.") |
 
 ## Glossary (one term per concept)
@@ -93,14 +96,21 @@ Use these terms, and never invent a second name for an existing thing.
 |---|---|
 | A player's set of loadouts, one per age | War Plan |
 | The reward containers | Time Capsules (capsules); a tier before "Capsule": Clay, Bronze, Silver, Jade, Gold, Platinum, Aeon |
-| Where a capsule came from | Sundial Capsule, Supply Capsule, Trophy Road Capsule, Age Capsule, Codex Capsule, Conquest Capsule, War Path Capsule |
+| Where a capsule came from | Sundial Capsule, Supply Capsule, Starter Capsule (the onboarding's set capsules), Trophy Road Capsule, Age Capsule, Codex Capsule, Conquest Capsule, War Path Capsule; the tray's source line says it in full ("From the Sundial", "From the Clay meter") |
+| The Clay meter's capsule | Clay Capsule: the meter always makes a Clay-tier capsule, so the tier's name is its name (never "Clay Meter Capsule"); its source line says "From the Clay meter". If the meter ever pays another tier, it needs its own name |
 | The single-player map of battles | War Path |
 | Ranked play against players | Ranked |
-| The trophy ladder against an AI | Ladder |
+| The trophy ladder against an AI | Ladder ("the Ladder vs AI" where Ranked could be meant) |
+| A battle that moves trophies (Ranked and the Ladder) | Trophy battle |
 | A short war against a General of your chosen difficulty | Quick Battle |
 | A war you set up yourself | Skirmish |
-| The Generals' board | Conquest |
+| The Generals' board | Conquest: folded into the War Path in R4 (no card of its own); say where it went, never offer it |
+| The nine Generals' levels on the War Path and what they pay | Conqueror levels; their stars, own or carried from Conquest, are Conqueror stars on the Conqueror track; its milestones are Conqueror chests (the title Conqueror comes with the last) |
 | The day's shared war | Daily Challenge |
+| The board of Daily results (real players who joined) | Leaderboard |
+| The Daily run that counts for it | leaderboard run (any other Daily run is practice) |
+| A player's public name there: two preset words and a number | call sign |
+| The code that moves a call sign to another device | board code |
 | An AI opponent | General (always labelled AI) |
 | The road of trophy rewards | Trophy Road |
 | The collection's level from upgrades | Codex Level |

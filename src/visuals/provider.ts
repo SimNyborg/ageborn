@@ -5,7 +5,7 @@
  *
  * `?art=placeholder|procedural|atlas` forces a tier for comparison (`artOverrideFromUrl`).
  */
-import type { ArtProvider, BackdropView, BaseDressingView, BaseView, EffectView, FortView, TurretView, UnitView, VisualDef } from '@/contracts/art';
+import type { ArtProvider, BackdropView, BaseDressingView, BaseView, CouncilMarksView, EffectView, FortView, TurretView, UnitView, VisualDef } from '@/contracts/art';
 import type { AgeId, CardId, CosmeticKey, EffectId, Foil, Side, SideLook, SkinId, TeamPreset, VisualId } from '@/contracts/ids';
 import { parseSkinnedVisualId, skinnedVisualId } from '@/core/ids';
 import { AtlasAdapter, wantsHdSheets, type AtlasData, type SheetLease } from './adapters/atlas';
@@ -13,15 +13,20 @@ import type { GpuHooks } from './gpuUpload';
 import { isBaseSkinSource, isWorldSource, LoadGate, WorldAtlas, worldSourceAge } from './adapters/worldAtlas';
 import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait';
 import { BASE_SKINS } from './cosmetics/baseSkins';
+import { CouncilMarks } from './councilMarks';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
 import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
 import { forgetPortraitCanvases } from './portraitCanvas';
 import { forgetPreviewSheets } from './adapters/portraitPreview';
 import { AtlasFortView } from './fortViews/atlasFortView';
+import { MintFortView } from './fortViews/mintFortView';
+import { renderMintPortrait } from './fortViews/mintPortrait';
 import { damageBundles } from './damage/bundle';
+import { levelMarks } from './levelMarks/store';
+import { levelMarksEnabled } from './levelMarks/switch';
 import { bakeDamageKit } from './damage/unitDamage';
 import { damageFxVariants } from './effects/recipes';
-import { fortSource, type FortKindId } from './forts';
+import { fortSource, mintSource, type FortKindId } from './forts';
 import type { BakeStats } from './bake';
 import { PlaceholderAdapter } from './adapters/placeholder';
 import { ProceduralAdapter } from './adapters/procedural';
@@ -34,7 +39,8 @@ import { teamColor } from './palette';
 import { arenaId } from './backdrops/ground';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from './backdrops/sceneFiles';
 import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes';
-import { groundImageUrl } from './adapters/procedural/backdropView';
+import { groundImageUrl, vergeImageUrl } from './adapters/procedural/backdropView';
+import { groundOf, type GroundId } from './ageGround';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
 import { poseSheetsFor } from './manifest.units';
@@ -271,6 +277,12 @@ export class VisualsArtProvider implements ArtProvider {
     this.atlas.world.onHdChange = () => this.scheduleRecheck(this.clock());
     this.adapters = { placeholder: this.placeholder, procedural: this.procedural, atlas: this.atlas, spine: new SpineAdapter() };
     this.fortHd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    // P3: the level marks' kit page at the unit sheets' density, its source from the manifest (`marks.<age>`)
+    levelMarks.hd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    levelMarks.sourceOf = (age) => {
+      const d = this.manifest[`marks.${age}`];
+      return d && d.kind === 'atlas' ? d.source : null;
+    };
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
     this.forts = new WorldAtlas((s) => (/^(https?:|data:|\/)/.test(s) ? s : `${base}${s}`));
     this.forts.gate = this.loadGate;
@@ -408,6 +420,12 @@ export class VisualsArtProvider implements ArtProvider {
    */
   createFort(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: FortKindId }): FortView {
     const r = this.resolve(o.visualId);
+    // a Mint (queue item 42): its age's code-drawn building (`fortViews/mintFortView.ts`)
+    const mintAge = r?.def ? mintSource(r.def.source) : null;
+    if (o.kind === 'mint' || mintAge) {
+      const def = r?.def ?? { ...this.missing(o.visualId), heightLu: 70 };
+      return new MintFortView({ def, side: o.side, age: mintAge ?? 'stone', teamColor: teamColor(o.side, o.teamPreset), decor: this.procedural.baker, seed: this.nextSeed++ });
+    }
     const def: VisualDef = r?.def ?? { ...this.missing(o.visualId), heightLu: o.kind === 'trap' ? 24 : o.kind === 'tower' ? 100 : 90 };
     const src = def.kind === 'atlas' && fortSource(def.source) ? def.source : null;
     const age = src ? (fortSource(src)?.age ?? null) : null;
@@ -1136,6 +1154,16 @@ export class VisualsArtProvider implements ArtProvider {
   private damageFxSprites: string[] | null = null;
 
   /**
+   * P3 (duck-typed for VS and the battle view): an age's level marks (its marks bundle and kit page), loaded once per
+   * page; null while the marks are off (`levelMarksEnabled`) or once they are in, else a promise that settles once they
+   * have loaded or failed. A troop drawn before they arrive wears its marks from a later frame.
+   */
+  levelMarksReady(age: AgeId): Promise<void> | null {
+    if (!levelMarksEnabled() || levelMarks.loaded(age)) return null;
+    return this.loadGate.after(() => levelMarks.request(age));
+  }
+
+  /**
    * Holds the big GPU uploads of newly loaded unit sheets for `ms` (the battle view at your evolve, whose camera
    * push and new base show a long frame most; review S1). Duck-typed; small uploads go on, and a sheet a view
    * draws meanwhile is uploaded by Pixi on that frame anyway.
@@ -1174,7 +1202,7 @@ export class VisualsArtProvider implements ArtProvider {
       const key = side.scenes?.[o.age];
       scenes.push({ age: o.age, scene: key?.startsWith('scene.') ? key.slice('scene.'.length) : 'classic' });
     }
-    // the menus' leftovers go first (the battle's own `beginMatch` names the arena; VS keeps every ground)
+    // the menus' leftovers go first (the battle's own `beginMatch` names the arena; VS keeps every verge strip)
     this.beginMatch({ sides: o.sides.map((s) => ({ age: o.age, scene: s.scenes?.[o.age] ?? null, skin: s.skins?.[o.age] ?? null })), arena: null });
     // the HUD's cards next, ahead of the decks' sheets (asked for below, after them through the same gate): on a slow
     // link the War Path's cards showed their role glyphs until about 27 s, their stills queued behind the decks
@@ -1196,6 +1224,9 @@ export class VisualsArtProvider implements ArtProvider {
     // after VS waited 1.0-1.5 s for it at CPU 4x)
     const bundle = this.damageBundleReady(o.age);
     if (bundle) waits.push(bundle);
+    // P3: the opening age's level marks (while the marks are on), so the first frame's troops wear them
+    const marks = this.levelMarksReady(o.age);
+    if (marks) waits.push(marks);
     if (o.units && o.units.length > 0) {
       // the battle's own hold takes the same sheets over when it starts; this one lets go a while later
       const hold = this.holdArt();
@@ -1226,8 +1257,8 @@ export class VisualsArtProvider implements ArtProvider {
    * A match starts (review 2, Safari memory): lets go of the art the menus left decoded that the match does
    * not open with. Customize browsing every age left about 140 MB of scene strips and grounds and 40 MB of
    * base and skin model sheets for the rest of the session, and a battle right after went over the iPhone
-   * budget. Kept: each half's scene of its opening age, the arena's ground (every ground for `arena:
-   * null`), the painted stand-ins of the opening ages and the opening age's base skin models; everything
+   * budget. Kept: each half's scene of its opening age and that scene's ground (art-1: the age owns
+   * the ground), the arena's verge strip (every verge strip for `arena: null`), the painted stand-ins of the opening ages and the opening age's base skin models; everything
    * else loads again when something asks for it (an evolve's prefetch, Customize after the match). Called
    * by the battle view before it builds its backdrop and by the VS warm-up (`prefetchMatch`); duck-typed
    * (no contract change), idempotent. A world sheet that failed to load before (a dropped fetch on mobile
@@ -1250,11 +1281,16 @@ export class VisualsArtProvider implements ArtProvider {
       const def = s.skin ? this.manifest[skinnedVisualId(`base.${s.age}`, s.skin)] : undefined;
       if (def && this.isLazySkin(def)) skins.add(def.source);
     }
+    // the grounds of the opening looks (art-1: the age owns the ground; an evolve's prefetch loads the next age's with
+    // its scene, and a wipe's end lets go of the grounds both sides have left, `BackdropTextures.release`), and the
+    // arena's verge strip (VS's warm-up, `arena: null`, keeps every verge strip it finds)
+    const grounds = new Set<string>([...scenes].map((k) => groundOf(k.slice(0, k.indexOf('.')) as AgeId, k.slice(k.indexOf('.') + 1))));
     const arena = o.arena === null ? null : arenaId(o.arena);
-    const ground = arena === null ? null : this.assetUrl(groundImageUrl(arena));
-    this.procedural.backdrops.forget({ scenes, ages, grounds: arena === null ? null : new Set([arena]) });
+    const keepUrls = new Set<string>([...grounds].map((g) => this.assetUrl(groundImageUrl(g as GroundId))));
+    if (arena !== null) keepUrls.add(this.assetUrl(vergeImageUrl(arena)));
+    this.procedural.backdrops.forget({ scenes, ages, grounds, verges: arena === null ? null : new Set([arena]) });
     // the stills' files too (Customize's tiles and preview), which the lane's textures never asked for
-    forgetSceneImages((url) => dirs.some((d) => inSceneDir(url, d)) || (ground === null ? url.includes('/art/ground/') : url === ground));
+    forgetSceneImages((url) => dirs.some((d) => inSceneDir(url, d)) || keepUrls.has(url) || (arena === null && url.includes('/art/ground/verge/')));
     this.atlas.world.forgetSkins((source) => skins.has(source));
     // decoration props stay (round 3: a few KB each, all 24 under 2 MB decoded; VS warmed this match's), so
     // their decoded copies stay counted by the menus' loader too
@@ -1357,6 +1393,26 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
+   * A Legendary walkout's stage (item 55 audit 2, art-11; the capsule's `walkout.ts`, duck-typed like
+   * `dioramaLease`): the age's scene files and the ground under it, so the hero walks out onto its own age's
+   * scene. Unlike the diorama's lease it holds no base or turret sheet. Resolves true once the files are in
+   * (false when this provider draws no pre-rendered scenes, so the walkout keeps its painted strip). The files stay
+   * in the shared caches like the Customize stills' until the next match lets go of them (`beginMatch`).
+   */
+  sceneLease(o: { age: AgeId; scene?: CosmeticKey | null }): { ready: Promise<boolean>; release(): void } {
+    if (this.force !== null && this.force !== 'procedural' && this.force !== 'atlas') return { ready: Promise.resolve(false), release: () => {} };
+    const scene = drawnScene(o.age, sceneIdOf(o.scene));
+    const ground = groundOf(o.age, scene);
+    this.procedural.backdrops.prefetch([o.age], [ground], [{ age: o.age, scene }]);
+    const waits = [this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(ground)))];
+    return {
+      // one more turn, so the backdrop textures (awaiting the same files) hold them before the walkout builds
+      ready: Promise.allSettled(waits).then(() => new Promise<boolean>((r) => setTimeout(() => r(true), 0))),
+      release: () => {},
+    };
+  }
+
+  /**
    * What the Customize diorama draws (PLAN 2c; render's `showcase/diorama.ts`, duck-typed like
    * `showcaseLease`): the age's base (its skin model when it wears one) and two turrets, and the half's
    * scene files (its `layers.json`, strips and props atlas) with the ground, so the live stage starts on
@@ -1370,9 +1426,10 @@ export class VisualsArtProvider implements ArtProvider {
     const waits: Promise<unknown>[] = [lease.ready, this.prefetchDecorations(o.decorations ?? [])];
     if (this.force === null || this.force === 'procedural' || this.force === 'atlas') {
       const scene = drawnScene(o.age, sceneIdOf(o.scene));
-      const arena = arenaId(o.arena);
-      this.procedural.backdrops.prefetch([o.age], [arena], [{ age: o.age, scene }]);
-      waits.push(this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(arena))));
+      // the ground the age's scene stands on (art-1); a stage has no arena, so no verge strip
+      const ground = groundOf(o.age, scene);
+      this.procedural.backdrops.prefetch([o.age], [ground], [{ age: o.age, scene }]);
+      waits.push(this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(ground))));
     }
     return {
       ready: Promise.allSettled(waits).then(
@@ -1451,6 +1508,11 @@ export class VisualsArtProvider implements ArtProvider {
     return this.adapterFor(visualId, r?.def, 'projectile').createProjectile({ key: visualId, def, side, options: {}, seed: this.nextSeed++, teamPreset: this.preset });
   }
 
+  /** War Council III marks (queue item 12 prototype, `councilMarks.ts`): drawn in code, tagged placeholders. */
+  createCouncilMarks(o: { kind: 'unit' | 'turret'; side: Side; teamPreset: TeamPreset }): CouncilMarksView {
+    return new CouncilMarks(o.kind, o.side, o.teamPreset);
+  }
+
   createEffect(effectId: EffectId, o?: Record<string, number>): EffectView {
     const r = this.resolve(effectId);
     const def = r?.def ?? this.missing(effectId);
@@ -1491,6 +1553,14 @@ export class VisualsArtProvider implements ArtProvider {
         this.portraits.set(cacheKey, p);
         return p;
       }
+    }
+    // a Mint's card (queue item 42): the lane's building on its plate (`fortViews/mintPortrait.ts`)
+    const mint = this.resolve(visualId)?.def;
+    const mintAge = mint ? mintSource(mint.source) : null;
+    if (mintAge) {
+      const p = Promise.resolve(renderMintPortrait({ age: mintAge, size: o.size, foil: o.foil ?? 'none', teamColor: teamColor(o.side ?? 0, this.preset), plate: o.plate !== false }));
+      this.portraits.set(cacheKey, p);
+      return p;
     }
     const r = this.forcedPuppet(this.resolve(visualId, tint !== null ? undefined : o.skin));
     const def = r?.def ?? this.missing(visualId);

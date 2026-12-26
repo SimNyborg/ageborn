@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#0f1218" />
+    <!-- Item 59: the game is dark by design. "only dark" tells phone browsers not to run their own dark mode over it
+         (Chrome on Android's auto dark, Samsung Internet's forced dark), which turned the ink on gold buttons white and
+         recoloured the art. It also gives native controls and scrollbars their dark look. -->
+    <meta name="color-scheme" content="only dark" />
     <meta name="description" content="Ageborn: a one-lane battler across eight ages. No purchases, no ads." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- No font preload: Chrome holds the first paint while a preloaded font is in flight, and the splash below is art
          and paths, no text. The game's two faces (theme.css @font-face, src/core/fonts.ts) load with the boot code
          (src/render/canvasFonts.ts), well before the first screen draws. -->
     <title>Ageborn</title>
     <style>
+      /* Item 59: before the first paint, like the meta tag. The plain "dark" is the fallback for an engine that does not parse "only". */
+      :root { color-scheme: dark; color-scheme: only dark; }
       html, body { margin: 0; height: 100%; background: #0f1218; color: #f4efe4; overflow: hidden; -webkit-touch-callout: none; }
       body { font-family: 'Ageborn Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; touch-action: none; }
       #app { position: fixed; inset: 0; }

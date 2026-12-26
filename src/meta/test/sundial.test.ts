@@ -247,6 +247,22 @@ describe('the Clay meter and the retired Supply Capsule (A6.3, A15.4)', () => {
     let f = fresh(6, c);
     f = grantOpen(f, 'win', c).save;
     f = grantOpen(f, 'win', c).save;
-    expect(f.capsules.pending.filter((p) => p.kind === 'daily')).toHaveLength(1);
+    expect(f.capsules.pending.filter((p) => p.kind === 'script')).toHaveLength(1);
+  });
+});
+
+describe('the Clay meter’s capsule has one name (copy guide glossary; release review F9)', () => {
+  it('is always Clay tier, so its kind name is the Clay tier’s name', async () => {
+    const en = (await import('@/i18n/content.en.json')).default as { capsuleKind: Record<string, { name: string }>; capsuleTier: Record<string, { name: string }> };
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const g = M.grantCapsule(scripted(seed), 'meter', C, clock());
+      const cap = g.capsules.pending.at(-1)!;
+      expect(cap.kind).toBe('meter');
+      expect(cap.tier).toBe('clay');
+      expect(cap.startTier).toBe('clay');
+    }
+    expect(C.capsules.kinds.meter.climbFrom).toBe('clay');
+    // If the meter ever pays another tier, "Clay Capsule" stops being true and the kind needs its own name.
+    expect(en.capsuleKind.meter!.name).toBe(en.capsuleTier.clay!.name);
   });
 });

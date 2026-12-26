@@ -22,6 +22,16 @@ export interface BotProfile {
    * swapped, so the first-mover row reads the side and not the streams' luck (signatures drop 1, F1d, 2026-12-24).
    */
   seedSide?: Side;
+  /**
+   * Item 58 phase B, the floor's phase-in (docs/decisions.md, depth-b): the player's arena (`ArenaDef.index`, 1-based)
+   * and the matches the player had played before this one (`SaveDoc.matchesPlayed`). The game sets them for Ladder
+   * matches only (orchestrator, depth-b round 4): with `DEPTH_B_LIVE` on, a profile with `arena` plays phase B's bot
+   * (Home defence from the player's third match, the counter floor from Arena 2), and one without it (War Path,
+   * Skirmish, the Daily, Conquest) plays today's bot. The tools' rule lists read an absent field as a player past both.
+   * Not part of any hash.
+   */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**

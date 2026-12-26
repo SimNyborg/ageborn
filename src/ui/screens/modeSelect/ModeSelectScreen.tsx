@@ -26,6 +26,7 @@ import type {
   Difficulty,
   GeneralId,
 } from "@/content/types";
+import { CONQUEST_FOLD_LIVE } from "@/content/conquestFold";
 import type { AgeId, FormatId } from "@/contracts";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
@@ -34,7 +35,7 @@ import { GeneralPortrait } from "../../components/Avatar";
 import { Button } from "../../components/Button";
 import { AiBadge, Pill } from "../../components/Chips";
 import { Segmented, Toggle } from "../../components/Controls";
-import { formatInt, formatSigned, tierNumeral } from "../../components/format";
+import { formatInt, formatSigned, tierLabel } from "../../components/format";
 import {
   AmberIcon,
   CapsuleIcon,
@@ -117,7 +118,7 @@ export function DifficultyPicker(p: {
         options={table.order.map((d) => ({
           value: d,
           label: t(DIFFICULTY_NAME_KEYS[d]),
-          hint: t("ui.vs.tier", { tier: tierNumeral(table.tiers[d]) }),
+          hint: tierLabel(table.tiers[d], t),
         }))}
         testid={p.testid}
         size="sm"
@@ -277,7 +278,7 @@ function SkirmishSetup(p: {
           </div>
           <p class="skirmish__note" data-testid="skirmish-tier">
             <AiBadge size="sm" />{" "}
-            {t("ui.vs.tier", { tier: tierNumeral(tier) })}
+            {tierLabel(tier, t)}
           </p>
           <div class="skirmish__row">
             <span class="skirmish__label">{t("ui.mode.format")}</span>
@@ -506,7 +507,7 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
           <p class="mode-card__meta" data-testid="quick-opponent">
             <AiBadge size="sm" />
             <b>{t(content.generals.list[quickGen].nameKey)}</b>
-            <span>{t("ui.vs.tier", { tier: tierNumeral(quickTier) })}</span>
+            <span>{tierLabel(quickTier, t)}</span>
           </p>
           <p class="mode-card__help">
             {t("ui.mode.quick.help", {
@@ -543,9 +544,7 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
               options={DAILY_DIFFICULTIES.map((d) => ({
                 value: d,
                 label: t(DIFFICULTY_KEYS[d]),
-                hint: t("ui.vs.tier", {
-                  tier: tierNumeral(challenge.difficulties[d]),
-                }),
+                hint: tierLabel(challenge.difficulties[d], t),
               }))}
               testid="daily-difficulty"
               size="sm"
@@ -607,37 +606,40 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
           <p class="mode-card__help">{t("ui.mode.skirmish.help")}</p>
         </ModeCard>
 
-        <ModeCard
-          id="conquest"
-          art={nextConquest ? <ConquestArt general={nextConquest.general.id} age="medieval" /> : null}
-          title={t("ui.mode.conquest.title")}
-          selected={sel === "conquest"}
-          onSelect={select}
-          locked={
-            u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
-          }
-          action={
-            <Button
-              kind={kindOf("conquest")}
-              size="lg"
-              wide
-              autofocus={sel === "conquest"}
-              testid="conquest-open"
-              onClick={() => router.go({ id: "conquest" })}
-            >
-              {t("ui.mode.conquest.open")}
-            </Button>
-          }
-        >
-          <p class="mode-card__meta">
-            <StarIcon size={20} />
-            {t("ui.conquest.starsOf", {
-              n: conquest.totalStars,
-              max: conquest.maxStars,
-            })}
-          </p>
-          <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
-        </ModeCard>
+        {/* Item 55 design-8: Conquest folds into the War Path (A18.7.10); its card leaves with the switch on. */}
+        {CONQUEST_FOLD_LIVE ? null : (
+          <ModeCard
+            id="conquest"
+            art={nextConquest ? <ConquestArt general={nextConquest.general.id} age="medieval" /> : null}
+            title={t("ui.mode.conquest.title")}
+            selected={sel === "conquest"}
+            onSelect={select}
+            locked={
+              u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
+            }
+            action={
+              <Button
+                kind={kindOf("conquest")}
+                size="lg"
+                wide
+                autofocus={sel === "conquest"}
+                testid="conquest-open"
+                onClick={() => router.go({ id: "conquest" })}
+              >
+                {t("ui.mode.conquest.open")}
+              </Button>
+            }
+          >
+            <p class="mode-card__meta">
+              <StarIcon size={20} />
+              {t("ui.conquest.starsOf", {
+                n: conquest.totalStars,
+                max: conquest.maxStars,
+              })}
+            </p>
+            <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
+          </ModeCard>
+        )}
       </div>
       {skirmish ? (
         <SkirmishSetup

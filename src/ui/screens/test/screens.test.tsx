@@ -5,7 +5,7 @@
  */
 import { content } from '@/content';
 import { i18n } from '@/i18n';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Route } from '../../router';
 import {
   FIXTURE_PLAYER,
@@ -106,17 +106,33 @@ export const CASES: Case[] = [
   { name: 'customize-quotes', screen: 'customize', routes: () => [{ id: 'home' }, { id: 'customize', tab: 'quotes' }] },
   // PLAN 2d: the Flag Atlas (a lazy chunk: its frame shows at once)
   { name: 'flagAtlas', screen: 'flagAtlas', routes: () => [{ id: 'home' }, { id: 'flagAtlas' }] },
+  // queue item 41: with the switch off there is no board service, and the screen is an empty frame
+  { name: 'leaderboard', screen: 'leaderboard', routes: () => [{ id: 'progress' }, { id: 'leaderboard' }] },
 ];
 
+
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The Conquest board still renders here
+// with the switch off, for its own cases only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
 
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  fold.live = true;
 });
 
 describe('every WP9 screen renders in every fixture state', () => {
-  it('covers all 17 WP9 screens', () => {
+  it('covers all 18 WP9 screens', () => {
     const covered = new Set(CASES.map((c) => c.screen));
     expect([...covered].sort()).toEqual(Object.keys(SCREEN_COMPONENTS).sort());
   });
@@ -124,6 +140,7 @@ describe('every WP9 screen renders in every fixture state', () => {
   for (const state of STATES) {
     for (const c of CASES) {
       it(`${c.name} (${state})`, () => {
+        if (c.screen === 'conquest') fold.live = false;
         m = mount({ state, routes: c.routes() });
         const root = m.q('[data-testid="ui-root"]');
         expect(root).not.toBeNull();

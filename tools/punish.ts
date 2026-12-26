@@ -3,17 +3,21 @@
  * behind the AI experiment rules of `src/ai/rules.ts`. The rules are off in the game; every bot seat here asks for them
  * by name (`SeatSpec.rules`), so the same run measures the live AI and the rule beside it.
  *
- * Parts (`--parts trace,floor,stand,ab`):
+ * Parts (`--parts trace,floor,stand,ab,step4a`):
  *
  * - `trace` (step 1): Arena 1 (L1, Short War), tiers 0-II against the new player (the starter plan, `new_player`) and
  *   cheapest-unit spam. Every decision with the bot's gate threatened (2+ enemy troops within 450 lu, or a hit in the
  *   last 2 s) is logged with the first reason its Home power did not go out. With `--ai-rules floor` the same cells run
  *   with the floor on, for the "≥ 80% of eligible moments" row.
  * - `floor` (step 1's guards): `bait_wave` minus `plain_wave` against tier VII (today +0.8 / +2.4 points; the floor
- *   must not raise it), and `bait_switch` minus `cheap_spam` against tiers 0-II (no more than 5 points), each live and
- *   with the rules. SK7, SK9 and SK9b with the floor run on the board: `sim-cli skill --rows SK7,SK9,SK9b --ai-rules floor`.
+ *   must not raise it), and `bait_switch` against the floor bots minus against the live bots, tiers 0-II, same seeds
+ *   (no more than 5 points; the lead's decision 2). SK7, SK9 and SK9b run on the board (`sim-cli skill`), which plays the
+ *   phase-in floor by default.
  * - `stand` (step 2): tiers III, V and VII with `last-stand` against the same tier without it: the win rate and the
- *   troops each side lost to the other's Last Stand (target: −40%).
+ *   troops each side lost to the other's Last Stand. Reported only: the −40% target is dropped until a verb can keep
+ *   troops out of the band (the lead's decision 3), and the rule stays off.
+ * - `step4a` (phase B's step 4a, the lead's decision 4): tier VIII with `step-4a` (one base turret) against tier VIII
+ *   live, and the 8v7 pair with `step-4a` on both seats against the live 8v7 on the same seeds.
  * - `ab` (step 3): which lever pairs the tiers. Each even tier with the interpolated counter depth against itself live;
  *   the adjacent pairs II-I to VII-VI with the interpolation on both seats; each even-tier switch alone (the tier live
  *   against the tier with that switch off).
@@ -29,7 +33,7 @@ import { STRATEGIES, type ProxyId } from './proxies';
 import { crashCheck, fmtNum, markdownTable, startReport, type Check, type Report } from './report';
 import { h2h, type H2H } from './skill';
 
-export const PUNISH_PARTS = ['trace', 'floor', 'stand', 'ab'] as const;
+export const PUNISH_PARTS = ['trace', 'floor', 'stand', 'ab', 'step4a'] as const;
 export type PunishPart = (typeof PUNISH_PARTS)[number];
 
 export interface PunishOptions {
@@ -37,6 +41,8 @@ export interface PunishOptions {
   parts: readonly PunishPart[];
   /** Matches per trace cell (two per seed). */
   traceMatches: number;
+  /** The tiers the trace runs on (default 0-II, where the floor's Home defence is new). */
+  traceTiers?: readonly number[];
   /** Matches per guard and Last Stand cell. */
   guardMatches: number;
   /** Matches per A/B cell (the design's 800 detects 3-5 points). */
@@ -92,7 +98,7 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
   const want = new Set(o.parts);
   const withTrace = (r: readonly string[]): string[] => [...new Set([...r, 'trace'])];
   if (want.has('trace')) {
-    for (const t of [0, 1, 2]) {
+    for (const t of o.traceTiers ?? [0, 1, 2]) {
       for (const p of ['new_player', 'cheap_spam'] as const) {
         cells.push({ tag: `trace.live.${p}.${t}`, a: proxy(p), b: bot(t, ['trace']), matches: o.traceMatches, level: o.floorLevel });
         if (o.rules.length > 0) cells.push({ tag: `trace.rules.${p}.${t}`, a: proxy(p), b: bot(t, withTrace(o.rules)), matches: o.traceMatches, level: o.floorLevel });
@@ -103,7 +109,12 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
     const arms: [string, readonly string[]][] = [['live', []], ['rules', o.rules], ...(o.floorAblation ? ([['home', ['floor-home']], ['counter', ['floor-counter']], ['turrets', ['floor-turrets']]] as [string, string[]][]) : [])];
     for (const [arm, r] of arms) {
       if (arm === 'rules' && r.length === 0) continue;
-      if (arm === 'live' || arm === 'rules') for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
+      // Tier VII as the design names it; tiers 0-II in Arena 1 as well, since Home defence reaches tiers 0-VI only and
+      // both scripts lose (nearly) every match against tiers V and VII today.
+      if (arm === 'live' || arm === 'rules') {
+        for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
+        for (const t of [0, 1, 2]) for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.${t}`, a: proxy(p), b: bot(t, r), matches: o.guardMatches, level: o.floorLevel });
+      }
       for (const t of [0, 1, 2]) for (const p of ['bait_switch', 'cheap_spam'] as const) cells.push({ tag: `floor.${arm}.${p}.${t}`, a: proxy(p), b: bot(t, r), matches: o.guardMatches, level: o.floorLevel });
     }
   }
@@ -115,6 +126,11 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
     for (const t of [2, 4, 6]) cells.push({ tag: `ab.interp.${t}`, a: bot(t, ['ab-counter']), b: bot(t), matches: o.abMatches, level: o.level });
     for (let t = 2; t <= 7; t += 1) cells.push({ tag: `ab.pair.${t}v${t - 1}`, a: bot(t, ['ab-counter']), b: bot(t - 1, ['ab-counter']), matches: o.abMatches, level: o.level });
     for (const s of AB_SWITCHES) cells.push({ tag: `ab.switch.${s.tier}`, a: bot(s.tier), b: bot(s.tier, [s.rule]), matches: o.abMatches, level: o.level });
+  }
+  if (want.has('step4a')) {
+    cells.push({ tag: 'step4a.8', a: bot(8, ['step-4a']), b: bot(8), matches: o.abMatches, level: o.level });
+    cells.push({ tag: 'step4a.live.8v7', a: bot(8), b: bot(7), matches: o.abMatches, level: o.level });
+    cells.push({ tag: 'step4a.on.8v7', a: bot(8, ['step-4a']), b: bot(7, ['step-4a']), matches: o.abMatches, level: o.level });
   }
   return cells;
 }
@@ -308,11 +324,26 @@ export async function runPunish(o: PunishOptions, content: CompiledContent = gam
     if (by.has(`floor.${arm}.bait_wave.7`)) {
       const bw = gap(arm, 'bait_wave', 'plain_wave', [7]);
       guards.push({ id: 'bait_wave', arm, gap: bw });
-      checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4)', value: pts(bw), verdict: 'info' });
+      const wins = `bait ${rate(H[`floor.${arm}.bait_wave.7`])}, plain ${rate(H[`floor.${arm}.plain_wave.7`])}`;
+      checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4); the floor does not reach tier VII', value: `${pts(bw)} (${wins})`, verdict: 'info' });
+    }
+    if (by.has(`floor.${arm}.bait_wave.0`)) {
+      const bw = gap(arm, 'bait_wave', 'plain_wave', [0, 1, 2]);
+      guards.push({ id: 'bait_wave.low', arm, gap: bw });
+      checks.push({ id: `floor.${arm}.bait_wave.low`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tiers 0-II (L${o.floorLevel}), points`, target: 'the rules arm no better than the live arm', value: pts(bw), verdict: 'info' });
+    }
+    // The lead's decision 2: the guard is the switch against the floor bots minus the switch against live bots.
+    if (arm !== 'live' && by.has('floor.live.bait_switch.0')) {
+      const sw = pairedGap(
+        [0, 1, 2].flatMap((t) => by.get(`floor.${arm}.bait_switch.${t}`) ?? []),
+        [0, 1, 2].flatMap((t) => by.get(`floor.live.bait_switch.${t}`) ?? []),
+      );
+      guards.push({ id: 'bait_switch', arm, gap: sw });
+      checks.push({ id: `floor.${arm}.bait_switch`, metric: `Guard (${arm}): bait_switch against the floor bots minus against live bots, tiers 0-II (L${o.floorLevel}), points`, target: '≤ +5', verdict: Number.isFinite(sw.value) ? (sw.value <= 5 ? 'pass' : 'fail') : 'info', value: pts(sw) });
     }
     const bs = gap(arm, 'bait_switch', 'cheap_spam', [0, 1, 2]);
-    guards.push({ id: 'bait_switch', arm, gap: bs });
-    checks.push({ id: `floor.${arm}.bait_switch`, metric: `Guard (${arm}): bait_switch minus cheap_spam vs tiers 0-II (L${o.floorLevel}), points`, target: '≤ +5', value: pts(bs), verdict: 'info' });
+    guards.push({ id: 'switch_minus_spam', arm, gap: bs });
+    checks.push({ id: `floor.${arm}.switch_minus_spam`, metric: `Reported (${arm}): bait_switch minus cheap_spam vs tiers 0-II (L${o.floorLevel}), points`, target: "reported (the first guard; plain spam is SK9's row)", value: pts(bs), verdict: 'info' });
   }
   const stand: PunishData['stand'] = [];
   for (const [key, what] of [['stand', 'more than 6 troops in the band'], ['stand4', '4 or more troops in the band (variant)']] as const) {
@@ -322,13 +353,24 @@ export async function runPunish(o: PunishOptions, content: CompiledContent = gam
       const losses = standLosses(rs);
       stand.push({ tier: t, variant: key, rate: h2h(rs), losses });
       const cut = losses.without > 0 ? ((losses.withRule - losses.without) * 100) / losses.without : Number.NaN;
-      checks.push({ id: `${key}.${t}`, metric: `Last Stand play (${what}), tier ${t}: the rule vs the same tier without it; troops lost to the enemy horn`, target: 'troops lost −40%; win rate reported', value: `${rate(H[`${key}.${t}`])}; lost ${losses.withRule} vs ${losses.without} (${fmtNum(cut, 0)}%)`, verdict: 'info' });
+      checks.push({ id: `${key}.${t}`, metric: `Last Stand play (${what}), tier ${t}: the rule vs the same tier without it; troops lost to the enemy horn`, target: 'reported (the −40% target is dropped until a verb exists; the rule stays off)', value: `${rate(H[`${key}.${t}`])}; lost ${losses.withRule} vs ${losses.without} (${fmtNum(cut, 0)}%)`, verdict: 'info' });
     }
   }
   for (const t of [2, 4, 6]) if (H[`ab.interp.${t}`]) checks.push({ id: `ab.interp.${t}`, metric: `A/B: tier ${t} with the interpolated counter depth vs itself live`, target: 'reported (a lever if > 50% with the interval above 50)', value: rate(H[`ab.interp.${t}`]), verdict: 'info' });
   const pairs = Object.keys(H).filter((t) => t.startsWith('ab.pair.'));
   if (pairs.length > 0) checks.push({ id: 'ab.pairs', metric: 'A/B: adjacent pairs with the interpolation on both seats (higher tier)', target: '55-65% each after retune 4a', value: pairs.map((t) => `${t.slice(8)} ${fmtNum(H[t]?.rate.value ?? Number.NaN, 1)}%`).join(', '), verdict: 'info' });
   for (const s of AB_SWITCHES) if (H[`ab.switch.${s.tier}`]) checks.push({ id: `ab.switch.${s.tier}`, metric: `A/B: tier ${s.tier} live vs the same tier without ${s.what}`, target: 'reported (a lever if > 50% with the interval above 50)', value: rate(H[`ab.switch.${s.tier}`]), verdict: 'info' });
+  if (H['step4a.8']) checks.push({ id: 'step4a.8', metric: 'Step 4a: tier VIII with one base turret vs tier VIII live', target: 'reported (the first A/B: 56.6% for the one-turret side)', value: rate(H['step4a.8']), verdict: 'info' });
+  if (by.has('step4a.on.8v7') && by.has('step4a.live.8v7')) {
+    const lift = pairedGap(by.get('step4a.on.8v7') ?? [], by.get('step4a.live.8v7') ?? []);
+    checks.push({
+      id: 'step4a.8v7',
+      metric: 'Step 4a: 8v7 with step 4a minus 8v7 live, same seeds (points for tier VIII)',
+      target: 'about +6.6 (the lead: 8v7 should rise by about what the second turret cost)',
+      value: `${pts(lift)}; 8v7 ${rate(H['step4a.on.8v7'])} with step 4a, ${rate(H['step4a.live.8v7'])} live`,
+      verdict: 'info',
+    });
+  }
   return rep.finish(checks, { trace, h2h: H, guards, stand, matches: run.results.length });
 }
 

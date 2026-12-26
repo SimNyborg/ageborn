@@ -59,6 +59,23 @@ export interface MatchSetup {
   script: MatchScript | null;
   /** The War Path level of a `warPath` match (A18.7); the result carries it to meta. */
   warPath?: WarPathMatch;
+  /**
+   * A Daily leaderboard run (queue item 41, design 4.1): the server's ticket. The match plays live (no pause, the tempo
+   * the player's own), and its end goes to the board. The opponent stays a labelled AI.
+   */
+  board?: BoardTicket;
+}
+
+/** What the board server dealt at a run's start (`POST /v1/run/start`), as the match needs it. */
+export interface BoardTicket {
+  attempt: string;
+  token: string;
+  nonce: number;
+  seed: number;
+  date: string;
+  difficulty: 'recruit' | 'veteran' | 'warlord';
+  /** The server's last moment for the end (epoch ms). */
+  deadline: number;
 }
 
 /** Names the setup puts on the sides (from the caller's i18n; the setup itself has no strings). */
@@ -210,6 +227,9 @@ export function botProfileFor(opponent: OpponentSpec, content: CompiledContent, 
     generalId: opponent.generalId,
     tier: opponent.tier,
     mistakeBonusBp,
+    // Item 58 phase B's floor phase-in, Ladder only (read by the AI only once DEPTH_B_LIVE is on; War Path, Skirmish,
+    // the Daily and Conquest keep today's bot): no save is a first launch.
+    ...(mode === 'ladder' ? { arena: (save?.arenaIndex ?? 0) + 1, matchesPlayed: save?.matchesPlayed ?? 0 } : {}),
     ...(commander ? { personalityOf: commander.personalityOf } : {}),
     ...(commander?.favoriteCard ? { favoriteCard: commander.favoriteCard } : {}),
   });
@@ -282,9 +302,11 @@ export function matchSetupFor(save: SaveDoc | null, opponent: OpponentSpec, mode
   // Fort slot" apply (none until F2 turns it on).
   config.sides = applyFortMatchRule({ ...ruled, sides: [ruled.sides[0], withBotForts(ruled.sides[1], content, opponent.generalId, opponent.tier)] }, save, mode).sides;
   // A15.3: whenever the bot gets A6.8's new-player mistakes, the opponent says so (meta adds this
-  // for the opponents it picks; Quick Battle and onboarding match 2 are built here).
+  // for the opponents it picks; Quick Battle and onboarding match 2 are built here). A found player's
+  // spec carries no disclosures at all (design-2, `pickOpponentAt`), so none is added back for one
+  // (release review F2); the bot's handicap itself is unchanged.
   const disclosed =
-    newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
+    !opponent.side.online && newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
       ? { ...opponent, disclosures: [...opponent.disclosures, ROOKIE_DISCLOSURE_KEY] }
       : opponent;
   return {

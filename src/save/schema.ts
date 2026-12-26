@@ -15,7 +15,8 @@
  * A change here needs a new save version and migration (see `migrations/index.ts`).
  */
 import * as v from 'valibot';
-import type { SaveDoc } from '@/contracts';
+import type { Command, FounderSave, SaveDoc } from '@/contracts';
+import { repairFounder } from './founder';
 import { DEFAULT_SETTINGS, defaultSettings } from './defaults';
 import { SAVE_VERSION } from './migrations';
 
@@ -40,7 +41,7 @@ const RARITY = v.picklist(['common', 'rare', 'epic', 'legendary']);
 const SKIN_RARITY = v.picklist(['rare', 'epic', 'legendary']);
 const TIER = v.picklist(['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
 const FOIL = v.picklist(['none', 'bronze', 'silver', 'holo']);
-const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath']);
+const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script']);
 const CRATE_SOURCE = v.picklist(['codex', 'weekly', 'road', 'aeon', 'welcome']);
 
 // ---------------------------------------------------------------------------------------------
@@ -187,6 +188,65 @@ const flag3 = v.tuple([v.boolean(), v.boolean(), v.boolean()]);
 // The document
 // ---------------------------------------------------------------------------------------------
 
+/** The founder field repaired field by field (`founder.ts`): a broken value never erases a Founder. */
+function withFounder<T extends { createdAt: number; founder?: unknown }>(d: T): Omit<T, 'founder'> & { founder?: FounderSave } {
+  const { founder, ...rest } = d;
+  const f = repairFounder(founder, d.createdAt);
+  return f ? { ...rest, founder: f } : rest;
+}
+
+// Queue item 41 (save v18): the Daily leaderboard place. The secret is the board code's alphabet (31 characters).
+const BOARD_DIFFICULTY = v.picklist(['recruit', 'veteran', 'warlord']);
+const BOARD_DATE = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/));
+const BoardSchema = v.object({
+  secret: v.pipe(v.string(), v.regex(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{25}$/)),
+  publicId: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+  sign: v.object({ a: v.string(), b: v.string(), n: v.pipe(v.number(), v.integer(), v.minValue(10), v.maxValue(99)) }),
+  joinedAt: v.number(),
+  runs: v.fallback(
+    v.array(
+      v.object({
+        date: BOARD_DATE,
+        difficulty: BOARD_DIFFICULTY,
+        attempt: v.string(),
+        status: v.picklist(['started', 'sent', 'checking', 'listed', 'unchecked', 'held', 'practice']),
+        points: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+        place: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
+      }),
+    ),
+    [],
+  ),
+  outbox: v.fallback(
+    v.pipe(
+      v.array(
+        v.object({
+          attempt: v.string(),
+          token: v.string(),
+          date: BOARD_DATE,
+          difficulty: BOARD_DIFFICULTY,
+          deadline: v.number(),
+          commands: v.array(v.tuple([v.pipe(v.number(), v.integer(), v.minValue(0)), v.custom<Command>((x) => typeof x === 'object' && x !== null && typeof (x as { t?: unknown }).t === 'string')])),
+          claim: v.object({
+            hash: v.number(),
+            outcome: v.object({
+              winner: v.nullable(v.picklist([0, 1])),
+              reason: v.picklist(['baseDestroyed', 'bothDestroyed', 'finalBell', 'retreat', 'objective']),
+              tick: v.number(),
+              baseHpBp: v.tuple([v.number(), v.number()]),
+            }),
+          }),
+        }),
+      ),
+      v.maxLength(3),
+    ),
+    [],
+  ),
+  seasons: v.fallback(
+    v.array(v.object({ key: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}$/)), place: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1))), points: v.number() })),
+    [],
+  ),
+});
+
 export const SaveDocSchema = v.pipe(
   v.object({
     // The exact version is checked by `validateSaveDoc` (migrations run first).
@@ -266,6 +326,8 @@ export const SaveDocSchema = v.pipe(
       difficulty: v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']),
       lossStreak: count,
       legacy: v.boolean(),
+      // Item 55, design-8: Conquest stars carried onto the War Path (written by the fold's save step)
+      carried: v.optional(v.record(v.string(), v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(3)))),
     }),
     stats: v.object({
       matches: count,
@@ -284,11 +346,28 @@ export const SaveDocSchema = v.pipe(
     tutorial: v.object({ step: count, hintsShown: v.record(v.string(), count) }),
     lastExportAt: v.nullable(time),
     flags: v.record(v.string(), v.boolean()),
+    // Queue item 41 (save v18): absent until the player joins the Daily leaderboard
+    board: v.fallback(v.optional(BoardSchema), undefined),
+    // Release review F5 (still save v18): the Conquest fold's one-time Home notice; a damaged one is dropped
+    foldNotice: v.fallback(
+      v.optional(
+        v.object({
+          due: v.boolean(),
+          explain: v.boolean(),
+          chests: v.array(v.object({ stars: count, capsuleId: v.string() })),
+          titles: v.array(v.string()),
+        }),
+      ),
+      undefined,
+    ),
+    // Queue item 35 (save version prepared as v19): repaired below, never dropped while it is an object
+    founder: v.optional(v.unknown()),
   }),
   v.forward(
     v.check((d) => d.activePlan < d.warPlans.length, 'activePlan must point into warPlans'),
     ['activePlan'],
   ),
+  v.transform(withFounder),
 );
 
 // ---------------------------------------------------------------------------------------------

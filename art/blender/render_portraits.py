@@ -86,6 +86,8 @@ LEG_WORDS = ("thigh", "shin", "leg", "foot", "knee", "boot", "hip")
 
 # -- recording what the build makes (patched in before any unit module is imported) ----------------------------------
 KIT = []      # (joint, centre, radii) of each head-kit head of the rig being built
+FACE_AT = {}  # head-kit joint -> its face centre (between the eyes, at eye height), character space at rest
+EYES_AT = {}  # head-kit joint -> (cx, cz, eye_dy, eye_r): the eyeballs' extents, for the card window
 HULLS = {}    # hull mesh name -> (source mesh, thickness in lu)
 
 
@@ -108,9 +110,23 @@ def _patch():
         face = head(rig, s, **kw)
         for f in frames[n:]:
             KIT.append((kw.get("joint", "head"), tuple(f.c), tuple(f.r)))
+            ey = sum(f.eye_dy) / len(f.eye_dy) if f.eye_dy else 0.0
+            FACE_AT.setdefault(kw.get("joint", "head"), (f.cx, ey, f.cz))
+            EYES_AT.setdefault(kw.get("joint", "head"), (f.cx, f.cz, tuple(f.eye_dy), tuple(f.eye_r)))
         return face
 
     H.head = rec_head
+    from ageborn_art import rigs_bronze as RB
+    face_kit = RB.face_kit
+
+    def rec_face_kit(rig, cx=12.0, cz=50.0, *a, **kw):
+        # the Bronze face kit (B.face_kit, its own head ball): its eye line is the lint's face too
+        dy = kw.get("eye_dy", (-4.6, 4.4))
+        FACE_AT.setdefault(kw.get("head", "head"), (cx, sum(dy) / len(dy), cz))
+        EYES_AT.setdefault(kw.get("head", "head"), (cx, cz, tuple(dy), tuple(kw.get("eye_r", (3.4, 3.2, 4.2)))))
+        return face_kit(rig, cx, cz, *a, **kw)
+
+    RB.face_kit = rec_face_kit
     hull = R.hull_mesh
 
     def rec_hull(src, thickness, name):
@@ -119,6 +135,10 @@ def _patch():
         return me
 
     R.hull_mesh = rec_hull
+    # damage spots and level-mark spots are empties that render no pixel, and the side-view ray that places one was
+    # cast for the battle yaw: a still turned to the camera skips them (the Friar's sleeve spot missed its arm)
+    R.Rig.damage_spot_at = lambda self, *a, **k: None
+    R.Rig.mark_spot_at = lambda self, *a, **k: None
     # a still needs the first idle frame only: no aimed attack variants (each solves its aim pose by pose)
     from ageborn_art import aimed
     aimed.variants = lambda *a, **k: []
@@ -347,32 +367,173 @@ def frame_card(rig, slug):
     return (f"{joint}+{mount}" if mount else joint), ("mount" if mount else "card"), left, top, F
 
 
-# -- one card ---------------------------------------------------------------------------------------------------------
-def render_card(slug, out_dir, hull_fn, log=print):
-    import numpy as np
+# -- the still's pose: the face to the camera (item 55 audit 2, art-2, 2026-12) ---------------------------------------
+# The stills reused the battle sheets' pose: the biped yaw of -10 degrees (closer to profile, so facing reads at 56 px)
+# and idle frame 0, which showed the Friar's crown as he read his book, the Tragic Chorus's bun and the Rifleman and
+# Boulder Hurler in hard profile with the face at the frame's edge. A card face exists to show a character, so a
+# person's or a rider's still now turns toward the camera and lifts its head; a whole unit (a machine, a crew at its
+# gun, a beast) keeps its battle yaw, where its silhouette reads.
+PORTRAIT_YAW_DEG = 25.0   # a person turned this much further toward the camera than its battle yaw (a module may set
+                          # its own PORTRAIT_YAW_DEG)
+HEAD_TURN_DEG = 12.0      # the head turned this much more toward the camera on top of the body
+HEAD_LIFT_DEG = 3.0       # and lifted this much over level: a head bowed in the idle comes up to look out
+# A unit module may also give:
+#   PORTRAIT_HEAD = {...}        overrides of its HEAD_TYPE for the still (the Friar's shut happy eyes open)
+#   still_pose(pose, head) -> pose   its own still pose on top of the above (the prop raised near the face)
+# The rig lint (`lint_card`): a still fails when its head's forward vector is more than LINT_DEG from the vector to the
+# camera, or its face centre falls outside the middle LINT_MID of the frame, either way. Whole units have no face to
+# show and are not linted.
+LINT_DEG = 55.0
+LINT_MID = 0.60
+# The card tile shows the still through a 3:4 frame (cardTile.css, object-fit cover at 50% 32%): the middle 75% of its
+# width. Both eyes, to their outer edges, must fall inside that window by CARD_EYE_MARGIN.
+CARD_WINDOW = 0.75
+CARD_EYE_MARGIN = 0.04
 
+
+def _build_posed(mod, yaw):
+    """Build `mod` at `yaw` and apply its first idle frame: (rig, pose)."""
     from ageborn_art import config as C
-    from ageborn_art import look, pipeline, render, retime, scene, sheet, skins
+    from ageborn_art import look, render, retime, scene
     from ageborn_art.rig import Rig
-
-    t0 = time.time()
-    mod = skins.load(slug)
     look.begin(mod)
-    C.SAMPLES = SAMPLES
-    C.FILTER_WIDTH = 1.0
     C.OUTLINE_LU = 1.2
     scene.reset()
     KIT.clear()
+    FACE_AT.clear()
+    EYES_AT.clear()
     HULLS.clear()
-    rig = Rig(mod.SLUG, yaw=getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3))
+    rig = Rig(mod.SLUG, yaw=yaw)
     mod.build(rig)
     look.after_build(rig)
     clips = {c.name: c for c in retime.retime(mod, [c for c in mod.clips() if c.name == "idle"])}
     pose = render.clip_poses(rig, clips["idle"])[0]
     rig.apply(pose)
     render._update()
+    return rig, pose
+
+
+def pose_card(slug, battle=False):
+    """(module, rig, pose, "still" | "battle") of the card's still, posed: a person or a rider turned to the camera
+    (PORTRAIT_YAW_DEG, the head turned and lifted, the module's PORTRAIT_HEAD and still_pose); a whole unit, or any card
+    with `battle`, in the battle sheets' pose (the stills as they were made before)."""
+    from ageborn_art import config as C
+    from ageborn_art import render, skins
+    mod = skins.load(slug)
+    base = slug.split("@")[0]
+    unit = sys.modules[f"units.{base}"]
+    yaw = getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3)
+    rig, pose = _build_posed(mod, yaw)
+    if battle or frame_card(rig, slug)[1] == "whole":
+        return mod, rig, pose, "battle"
+    over = getattr(unit, "PORTRAIT_HEAD", None)
+    keep = getattr(unit, "HEAD_TYPE", None)
+    if over and keep is not None:
+        unit.HEAD_TYPE = dict(keep, **over)
+    try:
+        rig, pose = _build_posed(mod, yaw - getattr(unit, "PORTRAIT_YAW_DEG", PORTRAIT_YAW_DEG))
+    finally:
+        if over and keep is not None:
+            unit.HEAD_TYPE = keep
+    head = pick_head(rig, slug)[0]
+    pose = {k: dict(v) for k, v in pose.items()}
+    ch = pose.setdefault(head, {})
+    ch["r"] = max(ch.get("r", 0.0), 0.0) + HEAD_LIFT_DEG
+    ch["rz"] = ch.get("rz", 0.0) - HEAD_TURN_DEG
+    hook = getattr(unit, "still_pose", None)
+    if hook is not None:
+        pose = hook(pose, head)
+    rig.apply(pose)
+    render._update()
+    return mod, rig, pose, "still"
+
+
+def lint_card(rig, slug, frame):
+    """The rig lint on a posed still: {ok, angle (degrees from the camera), face [x, y] (shares of the frame from its
+    left and top edges), eyes [x, x] (the same shares, checked against the card window), hidden (the part in front
+    of the face, if any)}; {ok: True, skip: "whole"} for a whole unit."""
+    from mathutils import Vector
+
+    from ageborn_art import config as C
+    label, kind, left, top, F = frame
+    if kind == "whole":
+        return {"ok": True, "skip": "whole"}
+    joint = label.split("+")[0]
+    M = rig.joints[joint].matrix_world
+    fwd = (M.to_3x3() @ Vector((1.0, 0.0, 0.0))).normalized()
+    e = math.radians(C.CAMERA_ELEVATION_DEG)
+    cam = Vector((0.0, -math.cos(e), math.sin(e)))
+    angle = math.degrees(math.acos(max(-1.0, min(1.0, fwd.dot(cam)))))
+    eyes = None
+    if joint in FACE_AT:
+        sx, sy = _screen([tuple(M @ (Vector(FACE_AT[joint]) - rig.rest[joint]))])[0]
+        ex, ez, edy, (erx, ery, _erz) = EYES_AT[joint]
+        pts = [(ex + dx, y + sy, ez) for y in edy for dx, sy in ((0, -ery), (0, ery), (erx, 0), (-erx, 0))]
+        xs = [(p[0] - left) / F for p in _screen([tuple(M @ (Vector(q) - rig.rest[joint])) for q in pts])]
+        eyes = [min(xs), max(xs)]
+    else:
+        sk = pick_head(rig, slug)[1]
+        sx, sy = (sk[0] + sk[2]) / 2, (sk[1] + sk[3]) / 2
+    fx, fy = (sx - left) / F, (top - sy) / F
+    lo, hi = (1 - LINT_MID) / 2, (1 + LINT_MID) / 2
+    hidden = _face_hidden(rig, joint, cam)
+    wlo, whi = (1 - CARD_WINDOW) / 2 + CARD_EYE_MARGIN, (1 + CARD_WINDOW) / 2 - CARD_EYE_MARGIN
+    in_window = eyes is None or all(wlo <= x <= whi for x in eyes)
+    ok = angle <= LINT_DEG and lo <= fx <= hi and lo <= fy <= hi and hidden is None and in_window
+    row = {"ok": ok, "angle": round(angle, 1), "face": [round(fx, 3), round(fy, 3)]}
+    if eyes is not None:
+        row["eyes"] = [round(min(eyes), 3), round(max(eyes), 3)]
+    if hidden:
+        row["hidden"] = hidden
+    return row
+
+
+def _face_hidden(rig, joint, cam):
+    """The joint of the first part that stands between the camera and the face (both eyes and the point between them
+    are tried; the face is hidden when two of the three are), or None. A head without the head kit is not tried."""
+    import bpy
+    from mathutils import Vector
+    if joint not in FACE_AT:
+        return None
+    head = set(_subtree(rig, joint))
+    owner = {}
+    for p in rig.parts:
+        for o in (p["obj"], p["hull"]):
+            if o is not None:
+                owner[o.name] = (p["joint"], o is p["hull"])
+    M = rig.joints[joint].matrix_world
+    cx, ey, cz = FACE_AT[joint]
+    dg = bpy.context.evaluated_depsgraph_get()
+    scn = bpy.context.scene
+    blocked = []
+    for dy in (-4.0, 0.0, 4.0):
+        o = M @ (Vector((cx, ey + dy, cz)) - rig.rest[joint])
+        for _ in range(40):
+            hit, loc, _n, _i, obj, _m = scn.ray_cast(dg, o, cam, distance=400.0)
+            if not hit:
+                break
+            j, is_hull = owner.get(obj.name, (None, False))
+            if j is not None and not is_hull and not obj.hide_render and j not in head:
+                blocked.append(j)
+                break
+            o = loc + cam * 0.05
+    return blocked[0] if len(blocked) >= 2 else None
+
+
+# -- one card ---------------------------------------------------------------------------------------------------------
+def render_card(slug, out_dir, hull_fn, log=print, battle=False):
+    import numpy as np
+
+    from ageborn_art import config as C
+    from ageborn_art import look, pipeline, render, scene
+
+    t0 = time.time()
+    C.SAMPLES = SAMPLES
+    C.FILTER_WIDTH = 1.0
+    mod, rig, pose, posed = pose_card(slug, battle)
     t1 = time.time()
     joint, kind, left, top, F = frame_card(rig, slug)
+    lint = lint_card(rig, slug, (joint, kind, left, top, F))
     p = SIZE / F                          # px per lu at SIZE
     # interior lines for this size: every hull rebuilt thinner (HULL_PX at SIZE for the default 1.2 lu hull), never
     # thicker than the sheet's own: a whole machine at under 2.5 px/lu (the Armoured Train at 0.85) got hulls of 3.5 lu
@@ -416,7 +577,7 @@ def render_card(slug, out_dir, hull_fn, log=print):
     a = base[..., 3] > 0.5
     ta = team[..., 3] > 0.5
     row = {"slug": slug, "head": joint, "kind": kind, "pxPerLu": round(p, 2), "frameLu": round(F, 1),
-           "bytes": nb, "teamBytes": nt, "fill": round(float(a.mean()), 3),
+           "pose": posed, "lint": lint, "bytes": nb, "teamBytes": nt, "fill": round(float(a.mean()), 3),
            "teamShare": round(float((ta & a).sum()) / max(1, int(a.sum())), 3),
            "seconds": round(time.time() - t0, 1), "buildSeconds": round(t1 - t0, 1),
            "hullSeconds": round(t2 - t1, 1), "renderSeconds": round(t3 - t2, 1)}
@@ -469,21 +630,7 @@ def probe_card(slug):
     """The card's portrait head at idle frame 0, without rendering: {slug, head, kind, centre, skull, box} in screen lu
     from the feet (the zoom and deck boards centre a rider or a crew member on it, not on the damage bundle's head
     point, which is the mount's)."""
-    from ageborn_art import config as C
-    from ageborn_art import look, render, retime, scene, skins
-    from ageborn_art.rig import Rig
-    mod = skins.load(slug)
-    look.begin(mod)
-    C.OUTLINE_LU = 1.2
-    scene.reset()
-    KIT.clear()
-    HULLS.clear()
-    rig = Rig(mod.SLUG, yaw=getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3))
-    mod.build(rig)
-    look.after_build(rig)
-    clips = {c.name: c for c in retime.retime(mod, [c for c in mod.clips() if c.name == "idle"])}
-    rig.apply(render.clip_poses(rig, clips["idle"])[0])
-    render._update()
+    mod, rig, pose, posed = pose_card(slug)
     joint, skull, box, _ = pick_head(rig, slug)
     label, kind, left, top, F = frame_card(rig, slug)
     r1 = lambda v: round(float(v), 1)   # noqa: E731
@@ -500,6 +647,9 @@ def main():
     ap.add_argument("--probe", default=None, help="write each card's portrait head (no render) to this JSON file")
     ap.add_argument("--out", default=None, help="write here instead of public/art/portraits (a trial)")
     ap.add_argument("--report", default=None, help="append one JSON row per card to this file")
+    ap.add_argument("--lint", default=None, help="run the rig lint on each card (no render), JSON lines to this file")
+    ap.add_argument("--battle-pose", action="store_true",
+                    help="pose every card as the battle sheets do (the stills made before the still pose)")
     ap.add_argument("--quality", type=int, default=None)
     ap.add_argument("--team-quality", type=int, default=None)
     args = ap.parse_args()
@@ -519,11 +669,28 @@ def main():
         with open(args.probe, "w") as fh:
             json.dump(got, fh, indent=1)
         return
+    if args.lint:
+        bad = []
+        with open(args.lint, "w") as fh:
+            for slug in cards(args.cards):
+                try:
+                    mod, rig, pose, posed = pose_card(slug, args.battle_pose)
+                    frame = frame_card(rig, slug)
+                    row = dict(slug=slug, kind=frame[1], pose=posed, **lint_card(rig, slug, frame))
+                except Exception as e:   # noqa: BLE001
+                    row = {"slug": slug, "ok": False, "error": str(e)}
+                fh.write(json.dumps(row) + "\n")
+                fh.flush()
+                print(json.dumps(row), flush=True)
+                if not row["ok"]:
+                    bad.append(slug)
+        print(f"lint: {len(bad)} failing: {' '.join(bad)}", flush=True)
+        return
     out = os.path.abspath(args.out or DST)
     rows, failed = [], []
     for slug in cards(args.cards):
         try:
-            rows.append(render_card(slug, out, hull_fn))
+            rows.append(render_card(slug, out, hull_fn, battle=args.battle_pose))
         except Exception as e:   # one card's failure must not stop the batch
             import traceback
             traceback.print_exc()

@@ -8,9 +8,10 @@
  *   (an allow-list with a reason per entry);
  * - primary count: more than one visible `[data-primary]`, or none where 2.4 names a primary;
  * - pulse count: more than one visible `[data-pulse]`, sampled every 250 ms;
- * - clipping: a `[data-clip-check]` whose content overflows it, or that is a whole pixel or more shorter
- *   than one line of its text (G1: WebKit squeezed the tab bar labels to 14 px of 16 where Chromium
- *   squeezed the icons);
+ * - clipping: a `[data-clip-check]` (or one of {@link CLIP_SELECTORS}) whose content overflows it, or that
+ *   is a whole pixel or more shorter than one line of its text (G1: WebKit squeezed the tab bar labels to
+ *   14 px of 16 where Chromium squeezed the icons); and a part that sticks out of the box that should hold it
+ *   ({@link CONTAINED}: a recap row cut by its panel, the selected tab scrolled out of its strip);
  * - page scroll: the UI root scrolls sideways;
  * - badges: more than 2 visible ready badges on Home.
  *
@@ -46,6 +47,9 @@ const PAGES: PageSpec[] = [
   { name: 'result-win', hash: 'screens/result-win/mid/{vp}', strict: true, primary: true },
   { name: 'result-loss', hash: 'screens/result-loss/mid/{vp}', strict: true, primary: true },
   { name: 'result-noCapsule', hash: 'screens/result-noCapsule/mid/{vp}', strict: true, primary: true },
+  // Item 55 audit 2, ui-6: a defeat with the longest tip, and a retreat; the recap may not cut a row or scroll.
+  { name: 'result-heavyGap', hash: 'screens/result-heavyGap/mid/{vp}', strict: true, primary: true },
+  { name: 'result-retreat', hash: 'screens/result-retreat/mid/{vp}', strict: true, primary: true },
   { name: 'card-pikeman', hash: 'screens/card-pikeman/mid/{vp}', strict: true, primary: true },
   { name: 'card-bonker', hash: 'screens/card-bonker/mid/{vp}', strict: true, primary: false },
   { name: 'pause-late', hash: 'screens/pause-late/mid/{vp}', strict: true, primary: true },
@@ -108,21 +112,20 @@ const PAGES: PageSpec[] = [
   { name: 'vs-player', hash: 'screens/vs-player/mid/{vp}', strict: true, primary: false },
   { name: 'result-player', hash: 'screens/result-player/mid/{vp}', strict: true, primary: true },
   { name: 'capsules', hash: 'screens/capsules/mid/{vp}', strict: true, primary: false },
+  { name: 'capsules-sundial', hash: 'screens/capsules-sundial/mid/{vp}', strict: true, primary: false },
   { name: 'progress', hash: 'screens/progress/mid/{vp}', strict: true, primary: false },
   { name: 'result-warPath', hash: 'screens/result-warPath/mid/{vp}', strict: true, primary: true },
   // Last Base Standing's Result: the reason line and the trophy row (A2.10.1; ranked since 2026-10-03).
   { name: 'result-lastWin', hash: 'screens/result-lastWin/mid/{vp}', strict: true, primary: true },
   {
-    // Home's one mode button (queue item 50) opens the Modes panel with Friend Duel's "coming later" card in view.
-    // The card is aria-disabled until online play exists, so it is scrolled into view, not clicked (Playwright
-    // waits for a disabled element to become enabled before a click).
-    name: 'modes-friend',
+    // Home's one mode button (queue item 50) opens the Modes panel. Friend Duel's locked "coming later" card left
+    // it on 2026-12-25 (item 55, ui-12), so the panel is checked as it opens.
+    name: 'modes-panel',
     hash: 'screens/home/mid/{vp}',
     strict: true,
     primary: false,
     prepare: async (page) => {
       await page.click('[data-testid="home-modes"]');
-      await page.locator('[data-testid="mode-friend"]').scrollIntoViewIfNeeded();
     },
   },
   // Backlog (UI-3, UI-4): reported, not failed.
@@ -163,6 +166,8 @@ const PAGES: PageSpec[] = [
   { name: 'collection', hash: 'screens/collection/mid/{vp}', strict: true, primary: false, timeout: 90_000 },
   { name: 'collection-new', hash: 'screens/collection/new/{vp}', strict: true, primary: false, timeout: 90_000 },
   { name: 'customize-backdrops', hash: 'screens/customize-backdrops/mid/{vp}', strict: true, primary: false },
+  // Item 55 audit 2, ui-6: the selected tab at the far end of the strip scrolls into view ("Quot" was cut).
+  { name: 'customize-quotes', hash: 'screens/customize-quotes/mid/{vp}', strict: true, primary: false },
   { name: 'customize', hash: 'screens/customize-troops/mid/{vp}', strict: false, primary: false },
   { name: 'settings', hash: 'screens/settings/mid/{vp}', strict: false, primary: false },
 ];
@@ -174,6 +179,23 @@ const PAGES: PageSpec[] = [
 const TARGET_ALLOW: { match: RegExp; reason: string }[] = [
   { match: /\bui-sr\b/, reason: 'visually hidden skip button for screen readers (0 x 0 on purpose)' },
   { match: /\bui-toast__text\b/, reason: 'the toast text is a secondary dismiss; the toast itself is 44 tall' },
+];
+
+/**
+ * Text that is checked for clipping without a `data-clip-check` of its own (item 55 audit 2, ui-6): the Result's
+ * recap rows and its tip, which a phone cut off at 844 x 390.
+ */
+const CLIP_SELECTORS = ['.result__stats li', '.result-tip__text'];
+
+/**
+ * Parts that must lie wholly inside the nearest box matching the second selector (item 55 audit 2, ui-6): a recap
+ * row inside its panel (no row cut mid-line, nothing scrolled away), the tip text inside the tip, and the selected
+ * tab inside its strip (a strip wider than the screen scrolls it into view; "Quot" was cut).
+ */
+const CONTAINED: [string, string][] = [
+  ['.result__stats li', '.result__recap'],
+  ['.result-tip__text', '.result-tip'],
+  ['[role=tab][aria-selected=true]', '[role=tablist]'],
 ];
 
 export interface Violation {
@@ -229,7 +251,7 @@ async function settle(page: Page): Promise<void> {
 /** Runs the DOM checks of 1.3 inside the UI root. */
 async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
   const out = await page.evaluate(
-    ({ home, allow }) => {
+    ({ home, allow, clipSel, contained }) => {
       const root = document.querySelector<HTMLElement>('[data-testid="ui-root"]')!;
       const v: { check: string; detail: string }[] = [];
       const rootRect = root.getBoundingClientRect();
@@ -281,7 +303,7 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
       if (primaries.length > 1) v.push({ check: 'primary', detail: `${primaries.length} primaries: ${primaries.map(path).join(' | ')}` });
       // Clipping: the content overflows, or the box is shorter than one line of its text (a flex parent
       // that squeezes it clips the text in one engine and not in another; G1)
-      for (const el of root.querySelectorAll<HTMLElement>('[data-clip-check]')) {
+      for (const el of root.querySelectorAll<HTMLElement>(['[data-clip-check]', ...clipSel].join(', '))) {
         if (!visible(el)) continue;
         const label = `"${(el.textContent ?? '').trim().slice(0, 24)}"`;
         if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) v.push({ check: 'clip', detail: `${label} ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight} at ${path(el)}` });
@@ -294,6 +316,19 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
         const lh = parseFloat(cs.lineHeight);
         if (lh > 0 && el.clientHeight + 0.5 < Math.floor(lh)) v.push({ check: 'clip', detail: `${label} ${el.clientHeight} px tall, one line is ${lh} px, at ${path(el)}` });
       }
+      // Containment: the part lies wholly inside its box (half a pixel of slack for subpixel layout)
+      for (const [partSel, boxSel] of contained) {
+        for (const el of root.querySelectorAll<HTMLElement>(partSel)) {
+          if (!visible(el)) continue;
+          const box = el.parentElement?.closest(boxSel);
+          if (!box) continue;
+          const a = el.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          if (a.left < b.left - 0.5 || a.right > b.right + 0.5 || a.top < b.top - 0.5 || a.bottom > b.bottom + 0.5) {
+            v.push({ check: 'clip', detail: `"${(el.textContent ?? '').trim().slice(0, 24)}" sticks out of ${boxSel} at ${path(el)}` });
+          }
+        }
+      }
       // Page scroll
       if (root.scrollWidth > root.clientWidth + 1) v.push({ check: 'scroll', detail: `root scrolls sideways: ${root.scrollWidth} > ${root.clientWidth}` });
       // Badges on Home
@@ -303,7 +338,7 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
       }
       return { v, primaries: primaries.length };
     },
-    { home: !!spec.home, allow: TARGET_ALLOW.map((a) => a.match.source) },
+    { home: !!spec.home, allow: TARGET_ALLOW.map((a) => a.match.source), clipSel: CLIP_SELECTORS, contained: CONTAINED },
   );
   const v = out.v as Violation[];
   if (spec.primary && out.primaries === 0) v.push({ check: 'primary', detail: 'no visible primary' });
@@ -417,6 +452,124 @@ test.describe("item 43: Home's match plate stays under the top bar on short phon
         });
         expect(r.drumTop, 'the capsule starts inside the stage').toBeGreaterThanOrEqual(0);
         expect(r.sourceBottom, `the source line (${r.sourceBottom}) ends above the stage's buttons (${r.buttonsTop})`).toBeLessThanOrEqual(r.buttonsTop);
+      });
+    }
+  }
+});
+
+/**
+ * Item 55 P3 (REVIEW-3's notch chip): on a notched iPhone in landscape the safe area widens the bottom row's margins,
+ * and the tab bar ran under the mode button (at 844 x 390 with 47 px a side the "R" of Ranked was cut). On Home the
+ * tabs now take what the row leaves them; each tab and its label stay whole and clear of the mode button. Chromium
+ * sets the insets, as in hud.spec.
+ */
+test.describe("item 55: Home's tabs stay clear of the mode button on notched phones", () => {
+  for (const [vp, inset] of [
+    ['812x375', 44],
+    ['844x390', 47],
+    ['852x393', 59],
+    ['932x430', 59],
+  ] as const) {
+    for (const variant of ['home-last', 'home-search', 'home-found'] as const) {
+      test(`${variant} ${vp} (safe area ${inset} px a side)`, async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+        const cdp = await page.context().newCDPSession(page);
+        try {
+          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+        } catch {
+          test.skip(true, 'this Chromium cannot set safe-area insets');
+        }
+        await open(page, `screens/${variant}/mid/{vp}`, vp);
+        const r = await page.evaluate(() => {
+          const tabs = document.querySelector('.ui-tabbar')!.getBoundingClientRect();
+          const mode = document.querySelector('.hub-switch')!.getBoundingClientRect();
+          const cut = [...document.querySelectorAll<HTMLElement>('.ui-tabbar__label')]
+            .filter((l) => l.scrollWidth > l.clientWidth + 0.5)
+            .map((l) => l.textContent ?? '');
+          const tab = document.querySelector('.ui-tabbar__tab')!.getBoundingClientRect().width;
+          return { gap: Math.round(mode.left - tabs.right), cut, tab: Math.round(tab) };
+        });
+        expect(r.gap, `the tab bar ends ${r.gap} px before the mode button`).toBeGreaterThanOrEqual(8);
+        expect(r.cut, 'tab labels cut short').toEqual([]);
+        expect(r.tab, 'a tab stays a full touch target').toBeGreaterThanOrEqual(64);
+      });
+    }
+  }
+});
+
+/**
+ * Item 55 P3, REVIEW round 1 FIX 1: the selected tab scrolls fully into its strip, clear of the 40 px edge fade, also
+ * where the strip sits deep inside its parent (Customize > Backdrops' age strip, 293 px in) and with a notch. The
+ * scroll target used to be off by the strip's own offset, so Cosmic Age stayed 19 px (79 px with the notch) past the end.
+ */
+test.describe('item 55: the selected tab scrolls clear of the strip edges', () => {
+  const CASES = [
+    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End'] },
+    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End', 'ArrowLeft'] },
+    { screen: 'customize-emotes', strip: '.ui-tabs--folder', keys: [] },
+  ] as const;
+  for (const inset of [0, 47]) {
+    for (const c of CASES) {
+      test(`${c.screen} ${c.keys.join('+') || 'opened'} 844x390${inset ? ' (notch)' : ''}`, async ({ page, browserName }) => {
+        if (inset) {
+          test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+          const cdp = await page.context().newCDPSession(page);
+          try {
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+          } catch {
+            test.skip(true, 'this Chromium cannot set safe-area insets');
+          }
+        }
+        await open(page, `screens/${c.screen}/mid/{vp}`, '844x390');
+        if (c.keys.length > 0) {
+          await page.locator(`${c.strip} [aria-selected="true"]`).focus();
+          for (const k of c.keys) await page.keyboard.press(k);
+          await settle(page);
+          // the smooth scroll has no Web Animation for settle() to wait on
+          await page.waitForTimeout(800);
+        }
+        const r = await page.evaluate((sel) => {
+          const box = document.querySelector<HTMLElement>(sel)!;
+          const on = box.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          const max = box.scrollWidth - box.clientWidth;
+          return {
+            name: box.querySelector('[aria-selected="true"]')!.textContent?.trim() ?? '',
+            start: Math.round(on.left - b.left),
+            end: Math.round(b.right - on.right),
+            fadeStart: max > 1 && box.scrollLeft > 1,
+            fadeEnd: max > 1 && box.scrollLeft < max - 1,
+          };
+        }, c.strip);
+        expect(r.start, `${r.name} starts inside the strip`).toBeGreaterThanOrEqual(r.fadeStart ? 40 : 0);
+        expect(r.end, `${r.name} ends inside the strip`).toBeGreaterThanOrEqual(r.fadeEnd ? 40 : 0);
+      });
+    }
+  }
+});
+
+/**
+ * Queue item 41's review (item 5): the Leaderboard's side panel keeps every line in view on short phones. The held
+ * state's "Not listed" line was cut at 844 x 390; every side-panel state must now fit inside the panel, unscrolled.
+ */
+test.describe("item 41: the Leaderboard's side panel fits on phones", () => {
+  const STATES = ['joined', 'new', 'notListed', 'under13', 'full', 'checking', 'held', 'offline', 'empty', 'season'] as const;
+  for (const vp of ['844x390', '844x340', '800x360'] as const) {
+    for (const state of STATES) {
+      test(`${state} ${vp}`, async ({ page }) => {
+        await open(page, `screens/leaderboard-${state}/mid/{vp}`, vp);
+        const cut = await page.evaluate(() => {
+          const side = document.querySelector('.lb-side')!;
+          side.scrollTop = 0;
+          const box = side.getBoundingClientRect();
+          return [...side.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => {
+              const b = e.getBoundingClientRect();
+              return b.width > 0 && b.height > 0 && b.bottom > box.bottom - 1;
+            })
+            .map((e) => `${e.className || e.tagName}: ${e.textContent?.slice(0, 40) ?? ''}`);
+        });
+        expect(cut, 'side-panel lines below the panel').toEqual([]);
       });
     }
   }

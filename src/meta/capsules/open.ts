@@ -31,6 +31,8 @@ import { duplicateDustOf, firstOfTierFlag, grantOpened } from '../cosmetics';
 import { unlockTitles } from '../titles';
 import { betterFoil } from './foil';
 import { advancePity } from './pity';
+import { heldCapsule } from './retire';
+import { scriptFor } from './script';
 import { fillEmptySlot } from '../warplan';
 import { copiesStillNeeded } from '../economy';
 
@@ -58,8 +60,11 @@ export function strikeCounts(t: Pick<Content, 'capsules'>, start: CapsuleTier, t
 }
 
 export function openCapsuleWith(s: SaveDoc, id: string, t: Content): { save: SaveDoc; reveal: CapsuleReveal } {
-  const cap = s.capsules.pending.find((p) => p.id === id);
-  if (!cap) throw new Error(`meta: no pending capsule "${id}"`);
+  const found = s.capsules.pending.find((p) => p.id === id);
+  if (!found) throw new Error(`meta: no pending capsule "${id}"`);
+  // Item 55 P1: a capsule of a retired tier opens as the live tier it holds (the tick relabels the tray
+  // once; this covers a save opened before that tick).
+  const cap = heldCapsule(t, found);
   const maxLevel = t.economy.maxLevel;
   const pool = poolOf(t, arenaOf(s, t).dropAges, s.arenaIndex);
   // As in the roll: a card already inside an unopened capsule is on its way, so it needs no
@@ -142,10 +147,18 @@ export function openCapsuleWith(s: SaveDoc, id: string, t: Content): { save: Sav
   // New cards fill an empty slot of their age in the active plan (never replacing one; FTUE audit #7).
   for (const st of stacks) if (st.isNew) save = fillEmptySlot(save, st.card, t);
   if (unlockSupply) {
-    // The first Supply Capsule, granted right after capsule 2 (A15.4). It never uses an allowance.
-    const bank = save.capsules.dailyBank;
-    save = grantCapsuleAt(save, 'daily', t, Math.max(cap.createdAt, lastKnownTime(save))).save;
-    save = { ...save, capsules: { ...save.capsules, dailyBank: bank } };
+    // The scripted third capsule, granted right after capsule 2 (A6.5). Its own kind since item 55 (design-7):
+    // it was the first Supply Capsule (`daily`, A15.4), a system retired on 2026-09-30. It uses no allowance.
+    // The script advances on grants, not opens: a player who earned capsules 3-5 before opening capsule 2 is
+    // past it here, and the capsule is the old first Supply Capsule (rolled on the Supply odds, the allowance left
+    // as it was), so its name and the odds the sheet lists stay true.
+    const at = Math.max(cap.createdAt, lastKnownTime(save));
+    if (scriptFor(save, t) !== null) save = grantCapsuleAt(save, 'script', t, at).save;
+    else {
+      const bank = save.capsules.dailyBank;
+      save = grantCapsuleAt(save, 'daily', t, at).save;
+      save = { ...save, capsules: { ...save.capsules, dailyBank: bank } };
+    }
   }
   const strikes = strikeCounts(t, cap.startTier, cap.tier);
   return {

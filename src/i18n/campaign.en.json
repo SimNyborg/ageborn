@@ -1,0 +1,46 @@
+{
+  "capsuleKind": {
+    "script": {
+      "name": "Starter Capsule"
+    }
+  },
+  "campaign": {
+    "odds": {
+      "revealNote": "Sundial Capsules show their tier when you open them.",
+      "bagLegacy": "Your current bag was filled before the five tiers. Its Jade slots open as Silver and its Platinum slots as Aeon; the counts above include them.",
+      "summitRule": "Aeon gets a summit strike after the four strikes. It appears only when the capsule really is Aeon."
+    },
+    "level": {
+      "tag": {
+        "noEconomy": "No Economy research"
+      },
+      "conqueror": {
+        "label": "Conqueror",
+        "track": "{n}/{max} stars · next chest at {next}",
+        "done": "All {max} stars · every chest claimed"
+      },
+      "carried": {
+        "label": "From Conquest",
+        "one": "1 star carried over. The first-clear reward still waits.",
+        "many": "{n} stars carried over. The first-clear reward still waits."
+      }
+    },
+    "road": {
+      "gate": {
+        "biggerCapsules": "Bigger capsules: more cards and Amber"
+      }
+    },
+    "result": {
+      "conqueror": "Conqueror stars {n}/{max}"
+    },
+    "profile": {
+      "conquerorStars": "Conqueror stars"
+    },
+    "notice": {
+      "tiers": {
+        "title": "Five capsule tiers",
+        "body": "Jade and Platinum are retired. Unopened ones open as Silver and Gold with every card. Silver now promises what Jade did, and Platinum rewards are now Aeon."
+      }
+    }
+  }
+}

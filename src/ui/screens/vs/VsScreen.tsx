@@ -15,16 +15,17 @@
  */
 import './vs.css';
 import { modifierDescKey, modifierNameKey } from '@/content/keys';
-import type { AgeId } from '@/contracts';
+import type { AgeId, CardId, OpponentSpec } from '@/contracts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
-import { RankedAvatar } from '../../components/RankBadge';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { onlineFrame, onlineRank, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
-import { formatDec, formatInt, tierNumeral } from '../../components/format';
-import { SignalIcon, TrophyIcon } from '../../components/icons';
+import { formatDec, formatInt, tierLabel } from '../../components/format';
+import { CrownIcon, SignalIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { hudTeamColors } from '../../hud/model';
@@ -99,6 +100,17 @@ function ropeRow(steps: readonly { atMs: number }[], t: (k: string, p?: Record<s
   return t('ui.vs.ropeRow', { from: `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}` });
 }
 
+/**
+ * The true mean card level of an opponent's plan over the war's ages (item 55 design-1): the levels it plays,
+ * the same way the player's own card counts its cards (troops and turrets). A found player's cards spread around
+ * its level, so the mean is rarely whole; with no cards, the spec's level.
+ */
+export function opponentPlanLevel(o: OpponentSpec, ages: readonly AgeId[]): number {
+  const cards = ages.flatMap((a) => [...(o.side.loadouts[a]?.units ?? []), ...(o.side.loadouts[a]?.turrets ?? [])]).filter((c): c is CardId => c !== null);
+  if (cards.length === 0) return o.level;
+  return cards.reduce((n, c) => n + (o.side.levels[c] ?? o.level), 0) / cards.length;
+}
+
 /** Mode chips; the Tutorial format already reads "Training", so it has none. */
 const MODE_KEYS = {
   ladder: 'ui.vs.mode.ladder',
@@ -120,7 +132,6 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
   const myRank = ranked ? rankProgress(s, content).rank : null;
   const foeRank = ranked ? onlineRank(content, online) : null;
   const foeFrame = ranked ? onlineFrame(content, online) : 'none';
-  const rankTop = content.ranks.list.length;
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -227,14 +238,19 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           <span class="vs__bust">
             <BannerArt id={s.profile.banner} width={186} class="vs__banner" />
             {myRank ? (
-              <RankedAvatar size={150} rank={myRank} top={rankTop} label={rankLabel(t, content, myRank)} testid="vs-rank-me">
+              <RankSeat size={150} badge={badgeForRank(myRank.index)} label={rankLabel(t, content, myRank)} class="vs__seat" testid="vs-rank-me">
                 <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={s.profile.frame} frameColor="var(--ui-team-me)" />
-              </RankedAvatar>
+              </RankSeat>
             ) : (
               <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-me)" />
             )}
           </span>
           <span class="vs__name">{s.profile.name}</span>
+          {myRank ? (
+            <span class="vs__rank" data-testid="vs-rank-name-me">
+              {t(myRank.nameKey)}
+            </span>
+          ) : null}
           {/* 2.6: trophies only once the Ladder is open; no plan level in the scripted first matches. */}
           {featureOpen(s, content, 'ladder') ? (
             <span class="vs__row">
@@ -269,25 +285,31 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <span class="vs__bust">
               <BannerArt id={online.banner} width={186} class="vs__banner" />
               {ranked ? (
-                <RankedAvatar size={150} rank={foeRank} top={rankTop} label={foeRank ? rankLabel(t, content, foeRank) : ''} testid="vs-rank-foe">
+                <RankSeat size={150} badge={foeRank ? badgeForRank(foeRank.index) : null} {...(foeRank ? { label: rankLabel(t, content, foeRank) } : {})} class="vs__seat" testid="vs-rank-foe">
                   <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={foeFrame} frameColor="var(--ui-team-foe)" label={name} />
-                </RankedAvatar>
+                </RankSeat>
               ) : (
                 <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-foe)" label={name} />
               )}
             </span>
             <PlayerChip />
             <span class="vs__name">{name}</span>
+            {foeRank ? (
+              <span class="vs__rank" data-testid="vs-rank-name-foe">
+                {t(foeRank.nameKey)}
+              </span>
+            ) : null}
             <span class="vs__row">
               <TrophyIcon size={20} />
               {formatInt(online.trophies, locale)}
-              <span class="vs__arena">{t('ui.home.arenaN', { n: online.arena })}</span>
+              <span class={`vs__arena${foeRank ? ' vs__arena--ranked' : ''}`}>{t('ui.home.arenaN', { n: online.arena })}</span>
               <span class="vs__bars" title={t('ui.online.vs.connection', { n: online.bars })} data-testid="vs-bars-foe">
                 <SignalIcon size={18} bars={online.bars} />
               </span>
             </span>
             <span class="vs__level" data-testid="vs-foe-level">
-              {t('ui.vs.planLevel', { n: formatInt(o.level, locale) })}
+              {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours. */}
+              {t('ui.vs.planLevel', { n: formatDec(opponentPlanLevel(o, formatAges(content, o.format)), 1, locale) })}
             </span>
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>
@@ -299,14 +321,20 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <AiBadge general />
             <span class="vs__name">{name}</span>
             <span class="vs__row">
-              {general?.scripted ? null : <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</Pill>}
+              {general?.scripted ? null : <Pill tone="neutral">{tierLabel(o.tier, t)}</Pill>}
               {tutorial ? null : (
                 <span class="vs__level" data-testid="vs-ai-level">
                   {t('ui.vs.aiLevel', { n: o.level })}
                 </span>
               )}
+              {/* Release review F7: the epithet wraps to its own line under the chips, or sits beside them where
+                  the screen is short (phones), so it shows at every size without making the card taller. */}
+              {persona ? (
+                <span class="vs__personality" data-testid="vs-personality">
+                  {t(persona.personalityKey)}
+                </span>
+              ) : null}
             </span>
-            {persona ? <span class="vs__personality">{t(persona.personalityKey)}</span> : null}
             {general ? (
               <q class="vs__line" data-testid="vs-line">
                 {t(general.lineKey)}
@@ -323,6 +351,11 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           {request.mode === 'tutorial' ? null : (
             <Pill tone="blue">{t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode])}</Pill>
           )}
+          {request.mode === 'daily' && request.board ? (
+            <Pill tone="green" icon={<CrownIcon size={14} />} testid="vs-board">
+              {t('ui.board.chip')}
+            </Pill>
+          ) : null}
           {request.mode === 'warPath' && content.warPath.levels[request.level] ? (
             <Pill tone="gold" testid="vs-level">
               {t('ui.vs.level', { n: content.warPath.levels[request.level]!.index, name: t(levelNameKey(request.level)) })}
@@ -357,7 +390,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
           ))}
         </div>
-        {o.disclosures.length > 0 ? (
+        {/* Item 55 design-2: disclosures name a labelled AI's rule, so a found player shows none. */}
+        {!online && o.disclosures.length > 0 ? (
           <ul class="vs__disclosures" data-testid="vs-disclosures">
             {o.disclosures.map((d) => (
               <li key={d}>{t(d)}</li>

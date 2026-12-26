@@ -626,3 +626,159 @@ These amend 8.1 where they differ.
 - **The Carbineer's probe is the Carbineer itself, played as today's card.** Both unchanged Industrial ranged cards
   (the Bomb Bowler and the Trench Mortar) are its named counters, lobs that punish its lines and Squares. The Bomb
   Bowler row (+10.3 against drop 1's −2.5) stays as info.
+
+### 8.5 Cloud round 1's reading and round 2 (2026-12-25)
+
+Cloud round 1 measured db310fb (f2-gates cd239d0, table `reports/f2r1/reports/sig2-release/gates.md`). Against run 1:
+G1 9 of 16 (was 6), G1P 3 of 5, G5 47 of 52 (40), G8 22 of 22 (20), G2 240 of 267 on drop 2's own matrix.
+
+**What round 1 settled:**
+- The Steam Driller, Dragoon, Lindworm and Steam Tractor rows; the Carbineer's self probe; Cuirassier against Corsair
+  (70.6%).
+- `raider_rush` in `short.medieval` at 23.3% [19.4, 27.6].
+
+**Round 2** (f2-lead 5b68f969, matrix sig2-08564c53; local rows at 1,000 matches on each round's own matrix):
+- **Drop 2's chargers charge at +25% pace.** The Gunpowder lane row (mono Anti-heavy against mono Heavy, 22.1%; drop 1
+  84.8%) is Grenadiers against Cuirassiers, script against script. Reverting the Cuirassier gives 83%. By charge pace:
+  +0% gives 83%, +25% gives 80%, and a run-up of 160 lu gives 22%. With +25%:
+  - the lane reads 75.5%;
+  - the Cuirassier probe reads −2.3;
+  - the Steam Golem probe moves from −6.4 to −2.6.
+- **Other numbers:**
+
+  | Card | Change | Local row | Drop 1 |
+  |---|---|---|---|
+  | Highlander | HP 330 | +1.0 | +1.0 |
+  | Grand Marshal | War Cry every 8 s | −3.6 | −1.0 |
+  | Voltigeurs | damage 18 | −1.8 | −1.3 |
+  | Iron Mantlet | Cover 1,500 | about +7 | +3.0 |
+
+  The Iron Mantlet reads about +7 at every Cover from 1,500 to 1,800, so its Cover is no longer the lever; the cloud
+  re-reads it. The Coal Miners probe reads −1.0 with the Riveter unchanged.
+- **The shield ball is not the drop's.** At 400 matches the Corsair's pull moves nothing (45.9% at 25 lu, 43.0% at 40,
+  43.0% at 20). The ablation at 200 an entry:
+  - drop 2 reads 47.5% and the live rules 49.0%;
+  - no single drop-2 change moves it beyond ±4.5.
+
+  Drop 1 lowered the ball in Standard (24.9%), and drop 2's late ages bring it back to the live game's level, under
+  the 45% ceiling at 400 (43.0%). It is reported, not tuned.
+- **The Bronze Cannon** reads −10 to −12 against drop 1's −15.5 whatever its interval: a weak card made less weak, on
+  the owner's list.
+- **Noise, reported:** the Full War casts-per-stay median reads 1.0, but its mean is 2.04 against live's 2.10 (a median
+  flip). No research reads 30.9% against a 30% ceiling, with live at 29.5%.
+
+**The raiders: the owner's call** (8.1 item 5).
+- On a fixed matrix their rows move smoothly with HP. Powder Monkey: 340 → −13.7, 370 → −9.7, 400 → −0.7. Dispatch
+  Rider: 410 → −4.8, 440 → +5.9.
+- Each regeneration moves the raiders' own counter rows, so the rows flip between about −15 and +4 at nearby HPs.
+- The HP that lands both rows (370 / 420) lifts `raider_rush` in `short.medieval` to 38.8%. Base damage at ×1.5 or
+  ×1.25 (today ×2) still reads 33.8% and 36.8%.
+- So no pair of numbers holds both. Round 2 keeps round 1's HPs (340 / 385), where the rush passes. Cloud round 2
+  measures the hold-back beside it (both raiders on today's rules: their G1 rows and the rush), so the owner chooses on
+  release-size numbers:
+  - **(a)** keep the raids and accept rows a few points off;
+  - **(b)** hold back raiders 4 and 5, out of the approved order (A18.17.12 takes the early ages first).
+
+  The lead recommends (b) for drop 2. The raid works in late, shooter-heavy ages as a rush the bots cannot answer.
+
+### 8.6 Cloud round 2's reading (2026-12-25)
+
+Cloud round 2 measured 3665de6 (f2-lead 6efc1d5c on main-ipy06f; table `reports/f2r2/reports/sig2-release/gates.md`
+on f2-gates d9980c5).
+- **G1:** 11 of 16 (round 1: 9). The Voltigeurs, the Highlander and the Bronze Cannon now pass.
+- **Still out** (drop 2 − drop 1):
+
+  | Card | Gap |
+  |---|---|
+  | Powder Monkey | +5.7 |
+  | Dispatch Rider | +5.6 |
+  | Iron Mantlet | +4.3 |
+  | Grand Marshal | −3.8 |
+  | Armoured Car | +3.1 |
+
+- **G1P:** 4 of 5. Only the Steam Golem probe (today's Steam Tractor) fails, at −4.8.
+- **The Gunpowder lane:** 75.0% with the chargers at +25% pace.
+- **G8:** 22 of 22.
+- **The shield ball:** 43.3%, under the ceiling; it is the live game's level (8.5).
+
+**The raiders, both options measured** (8.5):
+- **(a) Keep the raids:** card rows +5.7 and +5.6; `raider_rush` 24.5% [20.5, 28.9].
+- **(b) Hold back raiders 4 and 5,** on the hold-back's own regenerated matrix (sig2-acbf0930), locally: card rows +1.0 and −2.2 (1,000 matches); the rush, still spamming today's two cards, 15.0% [11.8, 18.8] (400).
+- The cloud's hold-back column (72.5%, +7, +14) played (a)'s matrix. There the bots read the two cards as raiders that only melee stops, and the raid guard, which keys on the raid ability, never fired.
+- The lead recommends (b). The owner decides, because it holds back the two latest raiders before the early ones.
+
+**The Industrial camp's Final Bell row** reads −13.0 (drop 1 −4.7) and first failed in round 1. These all read −10.5 to
+−12.8:
+- Spotting off;
+- the hold-back;
+- the Square at its design numbers;
+- drop 1's matrix in place of X2.
+
+The row plays Industrial's baseline deck, which holds no raider and no gun that spots. GATES bisects it per baseline
+card, with links off and with the de-phase off.
+
+**Item 8's Sapper fixes are in:**
+- the Weak line and the tunnel caption (f2-content af7b44c9);
+- the tunnel scenario's guard at the gate and the age's own base, the stack reported, and G3 reading the scenario (f2-gates 4af66c7).
+
+Both named counters now pass (G2 243/267, G3 36/40). Three Sappers still get about half their raid past one guard of
+Commons, so `tunnel_stack` is built for drop 2's release run 2.
+
+**Round 3 waits for the owner's raider answer,** because holding the raiders back regenerates the matrix:
+- the Iron Mantlet's HP (its Cover no longer moves it);
+- the Grand Marshal and the Armoured Car (both just over);
+- the Steam Golem's run-up;
+- the camp lever from GATES' bisection.
+
+**The Industrial camp row, found** (GATES' bisection at the gate's 1,000 seeds, f2-gates 632cbaa):
+- The Steam Golem's Momentum is most of the gap: reverting it moves the row from −13.0 to −7.6. The Riveter's Shatter
+  adds the rest: reverting both reads −3.4, a pass.
+- The Carbineer, the links and the de-phase play no part.
+- The lead's earlier 400-match reads were set against a 1,000-match reference; on the same 400 seeds drop 1 itself
+  reads −13.3.
+
+Read on the camp row and the Steam Golem probe:
+
+| Golem's charge pace | Camp row | Probe (drop row; drop 1 +1.7) |
+|---|---|---|
+| +25% (as in round 2) | −13.0 | −3.1 |
+| +10% | −11.4 | −2.1 |
+| a 160 lu run-up | −9.5 | — |
+| +0% | −6.5 | +1.9 |
+
+So round 3 takes the Steam Golem at +0% charge pace: a run-up-gated ×2 charge hit with knockback, no faster run. That
+lands its probe. It leaves the camp row 1.5 points over ±5, and the rest of that gap is the Riveter's Shatter, which
+no number may touch (the levy). That remainder goes to the owner. SIG-CONTENT words the Momentum keyword so it does
+not promise every charger a faster run.
+
+### 8.7 Round 3 (2026-12-25)
+
+**The owner's answer** (`docs/owner-queue.md`, main-ipy06f 6e08463a): option (b). Drop 2's two late raiders, the Powder
+Monkey and the Dispatch Rider, are held back. Each keeps today's card under its Raider chip, and its raid waits for a
+later round. Drop 1's balance list is fixed in the first round after drop 1's switch-on.
+
+**Round 3's numbers** (`drop2.ts`; content `8fd22de2`, X2 regenerated as `sig2-902857be`):
+
+| Card | Round 2 | Round 3 | Why |
+|---|---|---|---|
+| Powder Monkey, Dispatch Rider | raid, HP 340 and 385 | held back (`HELD_BACK`) | the owner's answer |
+| Steam Golem | Momentum at +25% pace | Momentum at today's pace | the camp row and its probe (8.6) |
+| Iron Mantlet | HP 420 (today's) | HP 380 | its row read +4.3 |
+| Grand Marshal | War Cry every 8 s | every 7 s | its row read −3.8 |
+| Armoured Car | Hardened 12 | Hardened 11 | its row read +3.1 |
+
+- The levers are sized from round 2's gaps and are not read locally: cloud round 3 measures them, all at once on the
+  hold-back's matrix.
+- Item 15's merged matrix `counters.m15.sig2.json` moves with drop 2's content, so it is regenerated in the same
+  commit.
+- The drop-2 hash pins in `merge15.test.ts` and `signatures.drop3.test.ts` move from `05253a87` to `8fd22de2`. Those
+  files are re-pinned by the orchestrator at the merge.
+- **SIG-CONTENT's texts** (f2-content):
+  - delete the two held-back raiders' `card.<id>.sig.desc` strings;
+  - word the Momentum keyword so that it no longer promises a faster run;
+  - the Grand Marshal's 7 s, and `kw.warCry.rule` if a range in it no longer holds;
+  - the Armoured Car's 11;
+  - the drop-2 test's pins: the changed-card list without the two raiders, and the Golem's charge pace.
+- **Cloud round 3** (GATES' go file `tools/gates/f2-round-3.json`) reads the same table as round 2.
+  - If every changed card lands, the matrix is final. SIG-CONTENT then renames the named counters on it (job 3, with the two held-back raiders' counters), and GATES runs drop 2's release run 2 (F2e).
+  - The Industrial camp row's 1.5-point remainder (the Riveter's Shatter) goes on the owner list as reported, unless round 3 closes it.

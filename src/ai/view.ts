@@ -22,6 +22,7 @@ import { BP, MILLI, PPM, TICKS_PER_SECOND, frontP } from '@/core';
 import type { CardBook, FortCard, PowerInfo, UnitCard } from './book';
 import type { Ledger } from './ledger';
 import { evolveVisible } from './memory';
+import { queueMaxWith, trainCostWith } from './paths';
 
 export interface SeenUnit {
   id: number;
@@ -55,6 +56,15 @@ export interface SeenUnit {
    * surfaces. Reported by the sim only for tunnelers; absent (false) on every other unit.
    */
   burrowed?: boolean;
+  /**
+   * Drop 3 (A18.17.18), public like the tells on the lane and absent on every unit of earlier content: the earliest
+   * charge stuck on this unit (its blast tick and planter id), a diver's locked point (own-frame p, milli-lu; half width
+   * in milli-lu; landing tick), a hardlight wall the EMP switched off, a primed cycle that is ready (the glint).
+   */
+  fuse?: { tick: number; by: number };
+  diving?: { p: number; half: number; impactTick: number };
+  coverOff?: true;
+  primed?: true;
 }
 
 /**
@@ -73,6 +83,8 @@ export interface SeenFort {
   maxHp: number;
   /** Still a scaffold: it does not block, fire or spawn yet. */
   scaffold: boolean;
+  /** A Mint's payouts left (queue item 42; public, the purse pips), absent for other forts. */
+  mintLeft?: number;
 }
 
 /** A trap (always visible to both sides, A16.14.3), `p` in the bot's frame (milli-lu). */
@@ -143,8 +155,10 @@ export interface View {
   /** The War Council as seen (A18.5.1), with a pending research counted as in progress. */
   research: ResearchView;
   mountsOwned: number;
-  /** Turret per mount after pending builds: card and age index. */
-  turrets: ({ card: CardId; ageIndex: number } | null)[];
+  /** Turret per mount after pending builds: card and age index (and its path rank, queue item 12 prototype). */
+  turrets: ({ card: CardId; ageIndex: number; rank?: number } | null)[];
+  /** The training queue size (the table's, Guildhall −1; queue item 12 prototype). */
+  queueMax: number;
   turretsBuilt: number;
   /** Mount is building or modernising. */
   mountBusy: boolean[];
@@ -214,12 +228,16 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     formation: u.formation ?? null,
     testudo: u.testudo ?? null,
     ...(u.burrowed === true ? { burrowed: true } : {}),
+    ...(u.fuse ? { fuse: { tick: u.fuse.tick, by: u.fuse.by } } : {}),
+    ...(u.diving ? { diving: { p: u.diving.p, half: u.diving.halfLu * MILLI, impactTick: u.diving.impactTick } } : {}),
+    ...(u.coverOff === true ? { coverOff: true as const } : {}),
+    ...(u.primed === true ? { primed: true as const } : {}),
   };
 }
 
 function seenFort(book: CardBook, u: Observation['units'][number], kind: Exclude<FortKind, 'trap'>): SeenFort {
   const def = book.forts[u.card];
-  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true };
+  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true, ...(u.mintLeft !== undefined ? { mintLeft: u.mintLeft } : {}) };
 }
 
 /** A unit a player would call a "trained" soldier: not summoned, not a fort (A16.14.7 camp rule). */
@@ -304,7 +322,9 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
   const pendingSlots = new Set<PowerSlot>();
   let stance = me.stance;
   let holdP = me.holdP * MILLI;
-  const turrets = me.turrets.map((t) => (t ? { card: t.card, ageIndex: book.turrets[t.card]?.ageIndex ?? 0 } : null));
+  const turrets: View['turrets'] = me.turrets.map((t) =>
+    t ? { card: t.card, ageIndex: book.turrets[t.card]?.ageIndex ?? 0, ...(t.rank ? { rank: t.rank } : {}) } : null,
+  );
   for (const p of pending) {
     const a = p.action;
     if (a.kind === 'research') {
@@ -317,7 +337,15 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
       stance = a.stance;
       if (a.holdP !== undefined) holdP = a.holdP * MILLI;
     } else if (a.kind === 'flag') holdP = a.holdP * MILLI;
-    else if (a.kind === 'build' || a.kind === 'modernise') turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0 };
+    else if (a.kind === 'build') turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0 };
+    else if (a.kind === 'modernise') {
+      // The path carries over a Modernise (queue item 12 prototype).
+      const r = turrets[a.mount]?.rank;
+      turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0, ...(r ? { rank: r } : {}) };
+    } else if (a.kind === 'turretRank') {
+      const x = turrets[a.mount];
+      if (x) turrets[a.mount] = { ...x, rank: a.rank };
+    }
   }
   while (turrets.length < book.econ.mountCount) turrets.push(null);
 
@@ -359,7 +387,10 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
   const tray: TraySlot[] = [];
   me.tray.forEach((c, slot) => {
     const card = c ? book.units[c] : undefined;
-    if (card) tray.push({ slot, card });
+    if (!card) return;
+    // Levy (queue item 12 prototype): the bot plans with the price it pays; the same card object on live content.
+    const cost = trainCostWith(book.content, me.research.owned, card.id, card.cost);
+    tray.push({ slot, card: cost === card.cost ? card : { ...card, cost } });
   });
   const age = obs.ages?.[me.ageIndex] ?? book.ageOrder[me.ageIndex] ?? null;
   const ageIndex = age ? Math.max(0, book.ageOrder.indexOf(age)) : me.ageIndex;
@@ -416,7 +447,8 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
     mountsOwned,
     turrets,
     turretsBuilt: turrets.filter((t) => t !== null).length,
-    mountBusy: ledger.mountBusyUntil.map((t) => now < t),
+    mountBusy: ledger.mountBusyUntil.map((t, m) => now < t || me.turrets[m]?.refitting === true),
+    queueMax: queueMaxWith(book.content, book.econ.queueMax, me.research),
     powerReady: powerSlot !== null,
     powerSlot,
     power: powerSlot ? book.powers[me.powers[powerSlot]?.card ?? ''] : undefined,

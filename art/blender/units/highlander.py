@@ -272,6 +272,17 @@ def build(rig):
     H.pin_head(rig, (2.88, 46.56))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at his collar on the near side, where it shows over the shoulder (his chin and his weapon hide the throat
+    itself), the white hackle on the side of the feather bonnet, where a Highland regiment wore it, and the crimson
+    sash at the back of the hip, clear of the sporran."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 38.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "hat", (-6.0, -2.0, 66.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", team=True, turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -529,3 +540,12 @@ def clips():
                sequence=[0, 1, 2, 2, 3, 4, 5, 5, 6, 6], extra=M.die_meta(HEIGHT_LU)),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera, and the rig lint found the face
+# behind his weapon there: the broadsword comes down from across his face to his waist
+STILL_ARMS = {"arm_r": {"r": -30}, "fore_r": {"r": -25}}
+
+
+def still_pose(pose, head):
+    return merge(pose, STILL_ARMS)

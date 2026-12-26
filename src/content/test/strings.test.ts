@@ -6,8 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contracts/ids';
 import { flattenStrings, i18n } from '@/i18n';
+import campaignStrings from '@/i18n/campaign.en.json';
 import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
+import { mintContentFor } from '../mint';
+import { MERGE15_AGE_KEYS } from '../raw/merge15';
 import { ranks } from '../raw/ranks';
 import {
   THEMED_AGES,
@@ -60,7 +63,8 @@ function referencedKeys(): string[] {
   for (const r of ROLES) keys.push(roleNameKey(r));
   for (const g of GROUPS) keys.push(groupNameKey(g));
   for (const t of TAGS) keys.push(tagNameKey(t));
-  for (const t of c.capsules.tierOrder as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
+  // Item 55 P1: the retired tiers (Jade, Platinum) keep their names for the capsules saves still hold.
+  for (const t of Object.keys(c.capsules.tiers) as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
   for (const k of Object.values(c.capsules.kinds)) keys.push(k.nameKey, capsuleKindNameKey(k.kind));
   for (const a of c.arenas.list) keys.push(a.nameKey);
   for (const id of c.generals.order) {
@@ -85,6 +89,12 @@ function referencedKeys(): string[] {
   keys.push(...Object.values(content.ranks.armyKeys));
   // A18.17.9: the signature drops behind the release switch (their cards, keywords, formations and lore lines)
   for (const drop of SIGNATURE_DROP_IDS) keys.push(...signatureStringKeys(contentFor({ signatures: drop }), drop));
+  // Queue item 15: the Future and Cosmic merge behind its switch (the variants' and the levy's texts, the age lines)
+  const merged = contentFor({ signatures: 0, merge15: true });
+  for (const d of [...Object.values(merged.units), ...Object.values(merged.turrets), ...Object.values(merged.forts)]) keys.push(d.nameKey, d.descKey);
+  keys.push(...Object.values(MERGE15_AGE_KEYS));
+  // Queue item 42: the Mints behind the LIVE_MINT switch
+  for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();
 }
 
@@ -92,7 +102,10 @@ const table = flattenStrings(strings);
 
 describe('content.en.json', () => {
   it('has every key the content references', () => {
-    const missing = referencedKeys().filter((k) => table[k] === undefined);
+    // Item 55 (audit 2, 5.0): a package's new content keys live in its own namespace file until the copy track
+    // folds them in; P6's `capsuleKind.script.name` is in `campaign.en.json`.
+    const own = flattenStrings(campaignStrings);
+    const missing = referencedKeys().filter((k) => table[k] === undefined && own[k] === undefined);
     expect(missing).toEqual([]);
   });
 
@@ -170,7 +183,7 @@ describe('strings that spell out table numbers', () => {
   it('quests (A6.7)', () => {
     const fast = quest('fast_final_age').beforeMsByFormat ?? {};
     for (const f of ['short', 'standard', 'full'] as const) expect(s('quest.fast_final_age.name')).toContain(mmss(fast[f] ?? 0));
-    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits}+`);
+    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits} enemies`);
     expect(s('quest.fast_base_kill.name')).toContain(mmss(quest('fast_base_kill').beforeMs ?? 0));
   });
 

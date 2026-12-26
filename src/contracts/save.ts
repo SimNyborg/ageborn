@@ -9,6 +9,8 @@ import type { Bus } from './audio';
 import type { Locale } from './i18n';
 import type { AgeId, CapsuleTier, CardId, CosmeticKey, Foil, Rarity, Result, SkinId, SkinRarity, TeamPreset } from './ids';
 import type { Loadout, ReplayDoc } from './sim';
+import type { Command } from './commands';
+import type { MatchOutcome } from './events';
 
 /** The slots of the avatar creator's look (owner request 2026-10-07, "Make your General"). */
 export type AvatarSlot = 'face' | 'eyes' | 'brows' | 'nose' | 'mouth' | 'hair' | 'facialHair' | 'headwear' | 'top' | 'accessory' | 'background';
@@ -120,7 +122,7 @@ export interface CapsuleContents {
 /** An unopened Time Capsule, rolled at grant time (DESIGN A6.4, B8). */
 export interface PendingCapsule {
   id: string;
-  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath';
+  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath' | 'script';
   tier: CapsuleTier;
   /** The tier shown before the climb animation (DESIGN A10). */
   startTier: CapsuleTier;
@@ -222,9 +224,86 @@ export interface WarPathProgress {
   lossStreak: number;
   /** A save from before the War Path: every Home feature stays open (A15.1, nothing is taken back). */
   legacy: boolean;
+  /**
+   * Conquest stars carried onto the War Path (A18.7.10, owner decision D5; item 55 design-8): per level id of a
+   * Conquest General's node, the number of Conquest stars (1-3) earned against that General. They count on the
+   * Conqueror levels (the milestone chests and the Conqueror title) but are not a clear: the level's first-clear
+   * rewards still wait. Absent until the fold's save step writes it; the rules derive it from `conquest` meanwhile.
+   */
+  carried?: Record<string, number>;
 }
 
 /** The whole persisted profile (DESIGN B8, A6). No real-money fields, ever (CLAUDE.md, A6.2). */
+/** A Daily difficulty (A9.1): Recruit (tier II), Veteran (V) or Warlord (VIII). */
+export type BoardDifficulty = 'recruit' | 'veteran' | 'warlord';
+
+/**
+ * What became of a leaderboard run (queue item 41, design 6.4). `started`: dealt, not ended yet; `sent`: its end is
+ * on the way (the outbox); `listed`, `unchecked`: on the board (`unchecked` before a sliced check); `checking`: the
+ * server is still checking it; `held`: it could not be checked; `practice`: it did not count.
+ */
+export type BoardRunStatus = 'started' | 'sent' | 'checking' | 'listed' | 'unchecked' | 'held' | 'practice';
+
+/** One leaderboard run on this device (this season and the last). */
+export interface BoardRunRecord {
+  date: string;
+  difficulty: BoardDifficulty;
+  attempt: string;
+  status: BoardRunStatus;
+  points?: number;
+  place?: number;
+}
+
+/** A finished run whose end has not reached the server yet; retried while its deadline lasts (design 5.10). */
+export interface BoardOutboxEntry {
+  attempt: string;
+  token: string;
+  date: string;
+  difficulty: BoardDifficulty;
+  /** The server's last moment for this end (epoch ms). */
+  deadline: number;
+  /** The player's own commands, each with the tick it was applied at. */
+  commands: [number, Command][];
+  claim: { hash: number; outcome: MatchOutcome };
+}
+
+/**
+ * The player's place on the Daily leaderboard (queue item 41, design 5.7 and 6.4; save v18). Absent until the player
+ * joins: nothing about a player who never joined is ever sent. `secret` is the board code (25 characters): the
+ * server keeps only its hash, and anyone holding it holds the place, so it is never shown unless asked for.
+ */
+export interface BoardSave {
+  secret: string;
+  publicId: string;
+  /** The call sign: two word ids and the number the server gave. */
+  sign: { a: string; b: string; n: number };
+  joinedAt: number;
+  runs: BoardRunRecord[];
+  /** At most 3. */
+  outbox: BoardOutboxEntry[];
+  /** Past seasons' places, the last 12. */
+  seasons: { key: string; place: number | null; points: number }[];
+}
+
+/**
+ * A Founder's state (queue item 35, design item35 7.2; save version prepared as v19, registered by the orchestrator).
+ * Absent on a save that is not a Founder. Never removed once present: a reset restores it from the device keepsake.
+ */
+export interface FounderSave {
+  /** The save's `createdAt` when it became a Founder (or the keepsake's, after a reset). */
+  since: number;
+  /** When it became a Founder (epoch ms). */
+  grantedAt: number;
+  /** Counting wins since then. */
+  wins: number;
+  /** Hands of the Founders' Wall filled, 0-3. */
+  hands: number;
+  /** The hand-3 choice: null before that hand, `'pending'` until picked, a skin id, or `'dust'` when none was left. */
+  skin: SkinId | 'pending' | 'dust' | null;
+  /** Amber the wall has paid (never paid twice, a reset included). */
+  amberPaid: number;
+}
+
 export interface SaveDoc {
   v: number;
   createdAt: number;
@@ -311,8 +390,31 @@ export interface SaveDoc {
    * Aeons are granted) and `notice.capsuleLadder` (the one-time Capsules tab card; cleared when closed).
    * `notice.sundial` (save v10, A6.3): the one-time "The Sundial" Capsules tab card; cleared when closed.
    * `fort.slot` (save v11, A16.14.6): the Fort slot is unlocked (War Path Bronze L4 first clear or 400 trophies).
+   * `board.age13` / `board.under13` (queue item 41): the age answer at Join allows listing, or does not (the answer
+   * itself never leaves the device and is not kept).
    */
   flags: Record<string, boolean>;
+  /** The Daily leaderboard (queue item 41; save v18): absent until the player joins. */
+  board?: BoardSave;
+  /**
+   * The Conquest fold's one-time Home notice (A18.7.10; release review F5). Optional, so the save stays v18: absent
+   * until a timer tick after the fold has something to say. Kept once closed, so the explanation never comes back.
+   */
+  foldNotice?: ConquestFoldNotice;
+  /** The founder reward (queue item 35): absent unless the save is a Founder. */
+  founder?: FounderSave;
+}
+
+/** What Home tells a returning player about the Conquest fold (`foldNotice`, written by meta's timer step). */
+export interface ConquestFoldNotice {
+  /** Home shows the notice until it is closed. */
+  due: boolean;
+  /** The save held Conquest stars: the notice says where Conquest and its stars went. */
+  explain: boolean;
+  /** Conqueror chests a timer tick paid (not a result): the milestone's star count and the capsule it put in the tray. */
+  chests: { stars: number; capsuleId: string }[];
+  /** Titles those chests gave. */
+  titles: string[];
 }
 
 /**

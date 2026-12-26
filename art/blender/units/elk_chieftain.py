@@ -392,6 +392,7 @@ def build(rig):
     rig.rest_scale["root"] = MODEL_SCALE
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _star_pelt(rig):
@@ -494,6 +495,19 @@ def _star_pelt(rig):
             dots.sphere(p, 0.7, cuts=2)
         rig.part(leg, g, glow=STARWHITE, outline=0)
         rig.part(leg, dots, glow=STARWHITE, outline=0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket, the
+    ivory crescent hung from the front of the breast collar, below the jaw, horns up, standing clear of the chest
+    against the dark coat (behind the chief's back it hid behind his body and his pennant pole), a tassel hanging
+    from the palm. Design
+    2.5's rule: the elk's pale palmate antlers already are the crescent's form, so the crest keeps clear of them
+    (review round 1: caps on the tines vanished into them; round 2: a crescent on the brow sat under them)."""
+    k = MODEL_SCALE
+    rig.mark_spot_at("token", "trunk", 8.0 * k, 62.0 * k, 9.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "trunk", (30.0, -9.0, 51.0), 22.0, 7, "crescent", turn=0, surface=False)
+    rig.mark_spot("motion", "head", (50.0, -13.6, 94.0), 24.0, 10, "tassel")
 
 
 def _damage_spots(rig):

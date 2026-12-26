@@ -2,6 +2,7 @@
  * Arenas, ladder results and matchmaking constants (DESIGN A6.3, A6.8, A14.1 ground ids).
  * Tiers are 0-10 (0 = tier 0, 10 = tier X; A7.3).
  */
+import { CONQUEST_FOLD_LIVE } from './conquestFold';
 import type { ArenaTables } from './types';
 
 export const arenas: ArenaTables = {
@@ -35,8 +36,11 @@ export const arenas: ArenaTables = {
         // A17.13: Gate 3 brings the Future and Cosmic Anti-armor Rares
         { kind: 'ageUnlock', ages: ['future', 'cosmic'] },
         { kind: 'banner', banner: 'moat' },
-        { kind: 'capsule', tier: 'jade' },
-        { kind: 'conquestUnlock' },
+        // Item 55 P1: Gates 3-6 gave a Jade Capsule until Jade retired; now Silver, which makes Jade's guarantees
+        { kind: 'capsule', tier: 'silver' },
+        // Item 55 design-8: with Conquest folded into the War Path, the gate names what really changes here: from
+        // Arena 3 every capsule rolls the all-ages table (`capsules.allAges.fromArena`), with more cards and Amber.
+        CONQUEST_FOLD_LIVE ? { kind: 'biggerCapsules' } : { kind: 'conquestUnlock' },
       ],
       groundVisualId: 'ground.kingsmoat', nameKey: 'arena.kingsmoat.name',
     },
@@ -44,21 +48,21 @@ export const arenas: ArenaTables = {
       index: 4, id: 'powder_bay', trophies: 800, ladderFormats: ['short', 'standard', 'full', 'last'],
       dropAges: ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'], randomLegendaries: true,
       botTiers: [3, 5], botLevel: 4, botMaxRarity: 'epic', wardenChanceBp: 0,
-      gateRewards: [{ kind: 'banner', banner: 'harbor' }, { kind: 'capsule', tier: 'jade' }],
+      gateRewards: [{ kind: 'banner', banner: 'harbor' }, { kind: 'capsule', tier: 'silver' }],
       groundVisualId: 'ground.powder_bay', nameKey: 'arena.powder_bay.name',
     },
     {
       index: 5, id: 'iron_front', trophies: 1300, ladderFormats: ['short', 'standard', 'full', 'last'],
       dropAges: ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'], randomLegendaries: true,
       botTiers: [4, 6], botLevel: 5, botMaxRarity: 'epic', wardenChanceBp: 0,
-      gateRewards: [{ kind: 'banner', banner: 'barbed' }, { kind: 'capsule', tier: 'jade' }],
+      gateRewards: [{ kind: 'banner', banner: 'barbed' }, { kind: 'capsule', tier: 'silver' }],
       groundVisualId: 'ground.iron_front', nameKey: 'arena.iron_front.name',
     },
     {
       index: 6, id: 'neon_harbor', trophies: 1900, ladderFormats: ['short', 'standard', 'full', 'last'],
       dropAges: ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'], randomLegendaries: true,
       botTiers: [5, 7], botLevel: 6, botMaxRarity: 'epic', wardenChanceBp: 0,
-      gateRewards: [{ kind: 'banner', banner: 'neon' }, { kind: 'capsule', tier: 'jade' }],
+      gateRewards: [{ kind: 'banner', banner: 'neon' }, { kind: 'capsule', tier: 'silver' }],
       groundVisualId: 'ground.neon_harbor', nameKey: 'arena.neon_harbor.name',
     },
     {
@@ -76,8 +80,8 @@ export const arenas: ArenaTables = {
       botTiers: [8, 10], botLevel: 8, botMaxRarity: 'epic', wardenChanceBp: 2000,
       gateRewards: [
         { kind: 'banner', banner: 'rift' },
-        // A6.4 ladder 2026-09-29: Gate 8 gives a Platinum Capsule
-        { kind: 'capsule', tier: 'platinum' },
+        // A6.4 ladder 2026-09-29: Gate 8 gave a Platinum Capsule; item 55 P1 retired Platinum, so an Aeon
+        { kind: 'capsule', tier: 'aeon' },
         { kind: 'skin', skin: 'crystal_spire' },
         { kind: 'wardenJoins' },
       ],

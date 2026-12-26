@@ -5,6 +5,7 @@
 import type { DamageMod, EconomyRules, FormatDef } from '@/contracts/content';
 import type { AgeId, FormatId, FormatKind } from '@/contracts/ids';
 import type { RawAgeScale, RawBattleRules, RawDamageMods } from './types';
+import { DEPTH_B_LIVE } from '@/core/depthB';
 
 /**
  * DESIGN A17.8 power scale (P; Bronze and Industrial are half steps of ×1.16, the rest ×1.35) and XP to
@@ -187,21 +188,30 @@ const AGE_LIST: readonly AgeId[] = (Object.values(ageScale) as RawAgeScale[]).so
  * windows of 1, 2 and 4 ages use their own clocks. The tutorial alone skips ages and keeps its
  * five-age run and retimed thresholds (onboarding match 1 is unchanged).
  */
-export const formats: Record<FormatId, FormatDef> = {
-  tutorial: {
-    id: 'tutorial',
-    kind: 'tutorial',
-    ages: ['stone', 'medieval', 'gunpowder', 'modern', 'future'],
-    overdriveMs: null,
-    siegeMs: null,
-    finalBellMs: null,
-    retreatAfterMs: null,
-    // A8 beat times kept under the A18.3.2 XP sources (retimed 2026-09-29; A17 values 680 / 690 / 520 / 700)
-    xpToNextOverride: [610, 580, 390, 900],
-  },
-  ...windowFormats(AGE_LIST),
-  ...untimedFormats(AGE_LIST),
-};
+export const formats: Record<FormatId, FormatDef> = formatsFor(AGE_LIST);
+
+/**
+ * Every format over an age list (the live one is {@link formats}): the tutorial's scripted run, every window of every
+ * length in {@link WINDOW_CLOCKS} and the Last Base Standing windows. Item 15's merged content (`raw/merge15`) builds
+ * its formats from its own seven-age list with it, so a window that reached the Cosmic Age is simply not generated.
+ */
+export function formatsFor(ageList: readonly AgeId[]): Record<FormatId, FormatDef> {
+  return {
+    tutorial: {
+      id: 'tutorial',
+      kind: 'tutorial',
+      ages: ['stone', 'medieval', 'gunpowder', 'modern', 'future'],
+      overdriveMs: null,
+      siegeMs: null,
+      finalBellMs: null,
+      retreatAfterMs: null,
+      // A8 beat times kept under the A18.3.2 XP sources (retimed 2026-09-29; A17 values 680 / 690 / 520 / 700)
+      xpToNextOverride: [610, 580, 390, 900],
+    },
+    ...windowFormats(ageList),
+    ...untimedFormats(ageList),
+  };
+}
 
 /**
  * DESIGN A2.6 role-default damage mods, in order. Multipliers in bp (10,000 = ×1.0).
@@ -418,8 +428,10 @@ export const economy: EconomyRules = {
   emoteCooldownMs: 3000,
   // A2.10 Final Bell: a gap ≤ 0.5% is a draw
   drawGapBp: 50,
-  // A5.1 +5% per level, max level 10
-  levelStepBp: 500,
+  // A5.1 +5% per level, max level 10. Item 58 change 5 (owner yes, 2026-12-25): a smaller step once DEPTH_B_LIVE is on
+  // (`src/core/depthB.ts`): +3% (depth-b round 4; +3.5% missed SK10's 70% by 7.6 points in Standard, +3% by 4.9 in
+  // Short); the tools measure it with tools/patches/item58-change5.json (+3.5%: item58-change5-350.json).
+  levelStepBp: DEPTH_B_LIVE ? 300 : 500,
   maxLevel: 10,
 };
 

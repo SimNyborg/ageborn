@@ -39,6 +39,8 @@ import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { arenaOf } from '../model/progress';
 import { isTesterProfile } from '../model/tester';
+import { BoardSettings } from '../board/BoardSettings';
+import { founderCloseDate, founderOf, founderShown } from '../model/founder';
 import { SettingsLiveContext, type SettingsLiveMatch } from './liveMatch';
 
 const BUSES: { bus: Bus; key: string }[] = [
@@ -88,7 +90,7 @@ function LiveBar(p: { live: SettingsLiveMatch; t: (key: string, params?: Record<
 }
 
 export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
-  const { save, content, t, router, services, toasts, now } = useUi();
+  const { save, content, t, locale, router, services, toasts, now } = useUi();
   const s = save.value;
   const st = s.settings;
   // a live match runs under this screen: the bar, and no Import or Reset until it is over
@@ -97,6 +99,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [code, setCode] = useState('');
   const [importText, setImportText] = useState('');
+  const [resetting, setResetting] = useState(false);
   const set = (patch: Partial<Settings>) => services.updateSettings(patch);
   const narrator = st.narrator !== false;
   const volumeSlider = (b: { bus: Bus; key: string }) => (
@@ -226,6 +229,9 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               <li data-testid="about-ai">{t('ui.ai.allAi')}</li>
               <li>{t('ui.ai.adapts')}</li>
               <li>{t('ui.settings.offline')}</li>
+              {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
+              {/* Queue item 35: the founder rule, for everyone, only while the switch is on (design 4.4) */}
+              {founderShown(content) ? <li data-testid="about-founder">{t('founder.about', { date: founderCloseDate(content, locale) })}</li> : null}
             </ul>
             <div class="set-buttons">
               {/* Settings has no primary action (bug hunt 2026-10-01 #27): For parents is a secondary like its neighbours. */}
@@ -290,21 +296,9 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               onChange={(mutedEmotes) => set({ mutedEmotes })}
               testid="set-mute-emotes"
             />
-            <div class="set-row">
-              <span>{t('ui.settings.language')}</span>
-              <Segmented
-                label={t('ui.settings.language')}
-                value={st.locale}
-                onChange={(l) => set({ locale: l })}
-                size="sm"
-                testid="set-language"
-                options={[
-                  { value: 'en', label: t('ui.settings.langEn') },
-                  { value: 'da', label: t('ui.settings.langDa'), disabled: true, hint: t('ui.settings.langSoon') },
-                ]}
-              />
-            </div>
           </Panel>
+
+          {services.board ? <BoardSettings board={services.board} /> : null}
 
           <Panel title={t('ui.settings.save')} icon={<DownloadIcon size={24} />} testid="set-save" labelledBy="set-save-t">
             {isTesterProfile(s) ? (
@@ -362,6 +356,12 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           }
         >
           <p class="set-note">{t('ui.settings.exportHelp')}</p>
+          {/* the save carries the board's secret (design 5.7) */}
+          {services.board?.state.value.joined ? (
+            <p class="set-note" data-testid="export-board">
+              {t('ui.board.exportNote')}
+            </p>
+          ) : null}
           <textarea class="ui-textarea" readOnly value={code} data-testid="export-text" aria-label={t('ui.settings.exportCode')} />
         </Modal>
       ) : null}
@@ -439,9 +439,15 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               <Button
                 kind="destructive"
                 testid="reset-yes"
+                loading={resetting}
                 onClick={() => {
-                  setDialog(null);
-                  services.resetSave();
+                  // joined: the leaderboard forgets the place first, and the save is wiped only once it has
+                  setResetting(true);
+                  void services.resetSave({ leaveBoard: !!services.board?.state.peek().joined }).then((r) => {
+                    setResetting(false);
+                    if (r.ok) setDialog(null);
+                    else toasts.show(t(r.reason === 'offline' ? 'ui.board.leave.offline' : 'ui.board.joinError'), { tone: 'bad' });
+                  });
                 }}
               >
                 {t('ui.settings.resetYes')}
@@ -450,6 +456,8 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           }
         >
           <p>{t('ui.settings.resetBody2')}</p>
+          {founderOf(save.value, content) ? <p data-testid="reset-founder">{t('founder.reset.kept')}</p> : null}
+          {services.board?.state.value.joined ? <p data-testid="reset-board">{t('ui.board.resetLeave')}</p> : null}
         </Modal>
       ) : null}
       {dialog === 'odds' ? (
@@ -460,7 +468,8 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
       {dialog === 'parents' ? (
         <Modal title={t('ui.settings.parents')} size="md" onClose={() => setDialog(null)} testid="parents-modal" icon={<ProfileIcon size={28} />}>
           <ul class="set-parents">
-            {PARENT_LINES.map((k) => (
+            {/* with the leaderboard on, "No data leaves this device" is no longer true: its own line replaces it */}
+            {(services.board ? PARENT_LINES.map((k) => (k === 'ui.parents.noData' ? 'ui.parents.board' : k)) : PARENT_LINES).map((k) => (
               <li key={k}>
                 <CheckIcon size={20} />
                 <span>{t(k)}</span>

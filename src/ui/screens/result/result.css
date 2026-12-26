@@ -208,7 +208,6 @@
   display: flex;
   gap: 16px;
   min-height: 0;
-  overflow: auto;
 }
 .result__mvp {
   display: flex;
@@ -657,6 +656,17 @@
     display: none;
   }
 }
+/*
+ * Phones (item 55 audit 2, ui-6): the recap shows the four stats that tell the story (time, units trained,
+ * units defeated, base damage); turret kills and evolves step aside, so no row is cut and nothing scrolls inside
+ * the box (4.9). The full six show from 421 px of height.
+ */
+@container ui-root (max-height: 420px) {
+  .result__recap [data-testid='recap-turretKills'],
+  .result__recap [data-testid='recap-evolves'] {
+    display: none;
+  }
+}
 @container ui-root (max-height: 380px) {
   .result__stats {
     gap: 3px;
@@ -714,6 +724,15 @@
 }
 @container ui-root (max-height: 380px) {
   /* The badge, then the four stats that tell the story; turret kills and evolves step aside. */
+  /* Two compact rows of two stats fit the box without running into its padding (ui-6 clip check at 844 x 340). */
+  .result__left:has(.result-level) .result__recap {
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .result__left:has(.result-level) .result__stats li {
+    padding: 0 5px;
+    line-height: 17px;
+  }
   .result__left:has(.result-level) [data-testid='recap-turretKills'],
   .result__left:has(.result-level) [data-testid='recap-evolves'] {
     display: none;
@@ -954,11 +973,34 @@
   margin-top: 4px;
   animation: ui-enter 320ms var(--ui-ease-out) 420ms both;
 }
+.result-reward__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.result-reward__head .result-reward__value {
+  font-size: 20px;
+  line-height: 1;
+}
 .result-rank__frame-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.1;
+}
+/* "New frame", the frame's name and "Wearing it" each keep to one line (the longest name, Admiralty Frame, fits on
+   a notched phone); an ellipsis is only the last guard. */
+.result-rank__frame-text > *,
+.result-rank__worn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result-rank__frame > button,
+.result-rank__worn {
+  flex: none;
+  margin-left: auto;
 }
 .result-rank__frame-text small {
   color: var(--ui-text-2);
@@ -981,4 +1023,61 @@
   .result-rank__frame {
     animation: none;
   }
+}
+
+/* Queue item 9: the rank seat follows the hero portrait's fluid size (above), and its badge stays at 28% of the
+   portrait's width, 16 px at least (design 6.3). */
+.result__hero {
+  --result-hero: clamp(76px, 20vh, 132px);
+}
+@container ui-root (max-height: 480px) {
+  .result__hero {
+    --result-hero: 70px;
+  }
+}
+.result__hero .rk-seat {
+  width: var(--result-hero) !important;
+  height: var(--result-hero) !important;
+  --rk-badge: max(16px, calc(var(--result-hero) * 0.28)) !important;
+}
+.result__hero .rk-seat__badge,
+.result__hero .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}
+/* Queue item 41: a leaderboard run's verdict in the header line. */
+.result__board {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: var(--ui-s2);
+  padding: 2px 10px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-well);
+  color: var(--ui-text-2);
+  font: 800 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+  vertical-align: middle;
+  animation: ui-fade var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+.result__board.is-listed {
+  min-height: 32px;
+  border-color: var(--ui-gold);
+  color: var(--ui-gold-hi);
+  cursor: pointer;
+  animation: ui-pop var(--ui-dur-medium) var(--ui-ease-back) both;
+}
+.result__board.is-listed:active {
+  transform: scale(var(--ui-press-scale));
+}
+.result__boardSpin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ui-text-2);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite;
+}
+.ui-root[data-reduce-motion='true'] .result__boardSpin {
+  animation-duration: 2.4s;
 }

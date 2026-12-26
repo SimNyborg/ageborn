@@ -10,12 +10,14 @@
 import type { ReadonlySignal } from '@preact/signals';
 import type { AgeId, CardId, I18n, OpponentSpec, ReplayDoc, Result, SaveDoc } from '@/contracts';
 import { i18n as appI18n } from '@/i18n';
-import { legacySkillAeonCount, type MetaRules } from '@/meta';
+import { closeFoldNotice, legacySkillAeonCount, type MetaRules } from '@/meta';
 import { IMPORT_MESSAGE_KEYS, markExported, saveFileFor, type SaveFile } from '@/save';
 import type { ActionResult, MatchRequest, Router, UiServices, WarPlan } from '@/ui/screens';
 import { flagServices } from './cosmetics';
+import { freshSave } from './founder';
 import { opponentLook } from './matchSetup';
 import type { Services } from './services';
+import type { BoardService } from './board/service';
 
 /** What the app does for the flows the screens start. */
 export interface UiFlow {
@@ -51,6 +53,8 @@ export interface UiServicesDeps {
   newSeed?(): number;
   /** The names the Flag Atlas search reads (default: the app's i18n). */
   i18n?: Pick<I18n, 't' | 'has'>;
+  /** The Daily leaderboard (queue item 41), only while it is switched on. */
+  board?: BoardService | null;
 }
 
 /** True when the meta passed in has WP7's helpers (the real rules do). */
@@ -64,7 +68,7 @@ const OK: ActionResult = { ok: true };
 export function opponentOptions(req: MatchRequest): Parameters<MetaRules['pickOpponent']>[4] {
   switch (req.mode) {
     case 'ladder':
-      return { format: req.format };
+      return { format: req.format, ...(req.online ? { online: true } : {}) };
     case 'conquest':
       return { conquestGeneral: req.general };
     case 'skirmish':
@@ -203,6 +207,11 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       delete flags[key];
       d.commit({ ...s, flags });
     },
+    closeFoldNotice() {
+      const s = d.save.peek();
+      const next = closeFoldNotice(s);
+      if (next !== s) d.commit(next, { immediate: true });
+    },
 
     // ---- cards and plans ---------------------------------------------------------------------
     upgrade(card: CardId) {
@@ -284,6 +293,16 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       return apply(meta.rerollQuest(ticked(), slot, content), true);
     },
 
+    // ---- the founder reward (queue item 35) --------------------------------------------------
+    pickFounderSkin(skin) {
+      return apply(meta.pickFounderSkin(d.save.peek(), skin, content), true);
+    },
+    closeFounderWelcome() {
+      const s = d.save.peek();
+      const next = meta.closeFounderWelcome(s);
+      if (next !== s) d.commit(next);
+    },
+
     // ---- profile and settings ----------------------------------------------------------------
     setProfile(patch) {
       const s = d.save.peek();
@@ -317,16 +336,25 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       router.reset({ id: 'home' });
       return OK;
     },
-    resetSave() {
-      const withReset = store as typeof store & { reset?: () => void };
-      withReset.reset?.();
-      const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
-      d.commit(fresh, { immediate: true });
-      router.reset({ id: 'home' });
-      flow.restart();
+    resetSave(o) {
+      const wipe = (): ActionResult => {
+        const withReset = store as typeof store & { reset?: () => void };
+        withReset.reset?.();
+        // Queue item 35: the device keepsake survives the reset, so a Founder stays one (no Amber twice)
+        const fresh = freshSave(meta, content, clock, store, (d.newSeed?.() ?? clock.now()) >>> 0);
+        d.commit(fresh, { immediate: true });
+        router.reset({ id: 'home' });
+        flow.restart();
+        return OK;
+      };
+      // "Also leave the leaderboard" (design 5.7): the server forgets the place before the device does. Wiping
+      // first would lose the secret while the rows stay listed, so a failed leave keeps the save.
+      if (o?.leaveBoard && d.board?.state.peek().joined) return d.board.leave().then((r) => (r.ok ? wipe() : r));
+      return Promise.resolve(wipe());
     },
     exportEventLog() {
       d.download?.({ name: 'ageborn-eventlog.json', mime: 'application/json', text: d.services.eventLog.export() });
     },
+    ...(d.board ? { board: d.board } : {}),
   };
 }
