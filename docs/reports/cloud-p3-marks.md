@@ -737,8 +737,11 @@ Merged main-ipy06f (bebb6b7e) into p3-marks first; the merge was clean.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
 - Also the Future round (the same), and the Carbineer's medal nudge from review 4's second round.
-- Also the Cosmic round (the same), so every age now has its marks.
+- Also the Cosmic round (the same), so every age now has its marks, and the FIX for its review (the Crab Mech's
+  vane, the Star Legionnaire's spire).
 - What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and a check of Modern's,
   Future's and Cosmic's spots if drop 3 changes those bodies.
 
-Last pushed commit: 5d5680b7 (the Cosmic round), plus this line.
+READY FOR REVIEW: f66f34d4
+
+Last pushed commit: f66f34d4 (the FIX for the Future and Cosmic review), plus this line.
