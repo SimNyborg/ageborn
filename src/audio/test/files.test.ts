@@ -625,10 +625,11 @@ describe('compacted era sheets (POLISH-PERF D12)', () => {
     const make = (ch: number, len: number, rate: number) => new FakeBuffer(ch, len, rate) as unknown as AudioBuffer;
     const big = bigEraBuffer() as unknown as AudioBuffer;
     let pauses = 0;
-    // with no time budget it yields after every chunk of 8,192 samples: the bed's 81,600 at 24 kHz make 9 pauses
+    // with no time budget it yields after every chunk: measuring the bed's brightness takes its 163,200 samples at 48 kHz
+    // in chunks of 16,384 (9 pauses), and filtering its 81,600 at 24 kHz in chunks of 8,192 (9 more)
     const done0 = await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => void pauses++, budgetMs: 0 });
     expect(done0).not.toBeNull();
-    expect(pauses).toBe(9);
+    expect(pauses).toBe(18);
     pauses = 0;
     expect(await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => void pauses++, budgetMs: 0 }, () => pauses >= 2)).toBeNull();
     expect(pauses).toBe(2);
@@ -637,6 +638,42 @@ describe('compacted era sheets (POLISH-PERF D12)', () => {
     expect(await compactSheet('era_ancient', late, big, 0, { makeBuffer: make, pause: async () => undefined })).toBeNull();
     const done = await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => undefined });
     expect(done && [done.head.length, [...done.beds.keys()]]).toEqual([Math.round(6.21 * RATE), ['ambience_ancient']]);
+  });
+
+  it('leaves a sheet whole when its bed is bright (energy above 4 kHz over -30 dB), and at a context under 44.1 kHz', async () => {
+    const make = (ch: number, len: number, rate: number) => new FakeBuffer(ch, len, rate) as unknown as AudioBuffer;
+    const c = { makeBuffer: make, pause: async () => undefined };
+    // the dark bed with a crackle layer: an 8 kHz tone 20 dB under its 300 Hz body (energy above 4 kHz: -20 dB)
+    const withLayer = (level: number): AudioBuffer => {
+      const b = bigEraBuffer();
+      const d = b.getChannelData(0);
+      for (let i = Math.round(6.51 * RATE); i < Math.round(9.91 * RATE); i++) d[i] = (d[i] as number) + level * 0.4 * Math.sin((2 * Math.PI * 8000 * i) / RATE);
+      return b as unknown as AudioBuffer;
+    };
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.1), 0, c)).toBeNull();
+    // the same layer 40 dB under the body (-40 dB) is dark enough: halved
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.01), 0, c)).not.toBeNull();
+    // a 32 kHz context: the half-rate bed would stop at 8 kHz, so the sheet stays whole
+    const low = new FakeBuffer(1, 32000 * 10, 32000);
+    low.getChannelData(0).set(bigEraBuffer().getChannelData(0).subarray(0, 32000 * 10));
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, low as unknown as AudioBuffer, 0, c)).toBeNull();
+  });
+
+  it('keeps a bright bed whole in the service: the era sheet stays decoded as it is', async () => {
+    const made = fileService({ sfxFiles: BIG_ERA, fetchFile: (src) => Promise.resolve(new ArrayBuffer(src.includes('era_') ? 16 : 8)) });
+    const big = bigEraBuffer();
+    const d = big.getChannelData(0);
+    for (let i = Math.round(6.51 * RATE); i < Math.round(9.91 * RATE); i++) d[i] = (d[i] as number) + 0.1 * Math.sin((2 * Math.PI * 9000 * i) / RATE);
+    made.ctx.decodeAudioData = (b: ArrayBuffer) => Promise.resolve(b.byteLength === 16 ? big : new FakeBuffer(1, RATE, RATE));
+    const { svc } = made;
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    for (let k = 0; k < 40; k++) await tick();
+    expect(svc.sheetStates().era_ancient).toBe('ready');
+    const held = svc.files!.decodedSheets().filter((s) => s.sheet === 'era_ancient').map((s) => s.buffer);
+    expect(held).toEqual([big]);
+    expect(svc.files!.clips('ambience_ancient')![0]!.buffer).toBe(big);
+    svc.dispose();
   });
 });
 

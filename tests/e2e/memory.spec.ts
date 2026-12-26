@@ -40,10 +40,11 @@ const BUDGET_MB = 600;
  */
 const AUDIO_BUDGET_MB = 240;
 /**
- * The era sheets (ambience beds and their one-shots) held at once, at most (MB at 48 kHz): two compacted sheets (6.0 MB
- * each) while the old era's bed fades. Two whole sheets (8.9 MB each, before D12) do not fit.
+ * The era sheets (ambience beds and their one-shots) held at once, at most (MB at 48 kHz) while the old era's bed fades:
+ * a compacted sheet (6.0 MB) beside a whole one (8.9 MB), since a bright bed keeps its whole sheet (POLISH-ART's
+ * Gunpowder and Future beds, D12 review). Two whole sheets (17.8 MB, as before D12) do not fit.
  */
-const ERA_BUDGET_MB = 13;
+const ERA_BUDGET_MB = 15.5;
 /** Decoded audio MB at a 48 kHz context (sizes scale with the context's rate). */
 const at48 = (mbAtRate: number, rate: number | null | undefined): number => (rate ? (mbAtRate * 48_000) / rate : mbAtRate);
 

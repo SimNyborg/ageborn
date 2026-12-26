@@ -1,7 +1,9 @@
 /**
  * Halving a decoded sound's sample rate (POLISH-PERF D12): the era ambience beds hold almost all their energy under
- * 2 kHz (more than 99%; under 4 kHz everything is at least 36 dB down), so they are kept at half the context's rate,
- * which halves their decoded memory, and the context resamples them back as they play (`files.ts`, `compactSheet`).
+ * 2 kHz (more than 99%; above 4 kHz -32 to -51 dB of the bed), so they are kept at half the context's rate, which
+ * halves their decoded memory, and the context resamples them back as they play (`files.ts`, `compactSheet`). A bed
+ * is halved only when it measures that dark (`highShareDb` under `BRIGHT_LIMIT_DB`): a bed with a bright layer stays
+ * whole.
  *
  * The filter is a half-band low-pass (a Blackman-windowed sinc cut at the new Nyquist): every second tap but the
  * middle one is zero, so each output sample costs `HALF_BAND_PAIRS` multiply-adds. `halveRate` yields to the page
@@ -116,4 +118,140 @@ export async function halveRate(
 
 function defaultNow(): number {
   return typeof performance !== 'undefined' ? performance.now() : 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Which beds may be halved (review of D12, FIX 1): only a dark one. Played at half the rate, a bed loses up to 1-1.6 dB
+// at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the browser's linear
+// interpolation of the half-rate buffer, not this filter). That is inaudible while those bands sit far under the bed,
+// and audible on a bed with a bright layer, so each bed's energy above `BRIGHT_CUT_HZ` is measured first.
+
+/** Where a bed's "bright" energy starts (Hz). */
+export const BRIGHT_CUT_HZ = 4000;
+/**
+ * The most energy above `BRIGHT_CUT_HZ` (dB, of the bed's whole energy, as `highShareDb` measures it) a bed may hold
+ * and still be halved. Measured in Chromium at 48 and 44.1 kHz on the shipped beds: -32.2 dB (Ancient, AAC) to
+ * -50.9 dB; on POLISH-ART's re-masters (polish-art 0b9cebe9 and 89dc0b67) the Machine bed -35 dB, the Gunpowder bed
+ * with its high-passed crackle grains -27.5 to -28.9 dB and the Future bed with its bright crackle layer -17.1 to
+ * -17.4 dB. -30 dB halves every dark bed and keeps the two with a bright layer whole.
+ */
+export const BRIGHT_LIMIT_DB = -30;
+
+/** One biquad section's coefficients (normalised: a0 = 1). */
+interface Biquad {
+  b0: number;
+  b1: number;
+  b2: number;
+  a1: number;
+  a2: number;
+}
+
+/**
+ * An 8th-order Butterworth high-pass at `cutHz` for `rate` as four biquads (bilinear transform). 48 dB per octave: a
+ * 2 kHz component counts 48 dB down and a 1 kHz one 96 dB, so a bed whose energy sits under 2 kHz reads dark however
+ * loud it is.
+ */
+function highPass8(cutHz: number, rate: number): Biquad[] {
+  const w = (2 * Math.PI * cutHz) / rate;
+  const cos = Math.cos(w);
+  const sin = Math.sin(w);
+  const out: Biquad[] = [];
+  for (let k = 1; k <= 4; k++) {
+    const q = 1 / (2 * Math.cos(((2 * k - 1) * Math.PI) / 16));
+    const alpha = sin / (2 * q);
+    const a0 = 1 + alpha;
+    out.push({ b0: (1 + cos) / 2 / a0, b1: -(1 + cos) / a0, b2: (1 + cos) / 2 / a0, a1: (-2 * cos) / a0, a2: (1 - alpha) / a0 });
+  }
+  return out;
+}
+
+/** Running state of the high-pass and the two energy sums, so the measure can be split into slices. */
+interface ShareRun {
+  f: Biquad[];
+  z: Float64Array;
+  all: number;
+  high: number;
+  /** Samples still to run through the filter before counting: its start-up ring (a cut mid-sound reads as a click). */
+  settle: number;
+}
+
+/** The high-pass's start-up (s): its ring after a cut has died away by then. */
+const SETTLE_S = 0.01;
+
+function shareRun(cutHz: number, rate: number): ShareRun {
+  return { f: highPass8(cutHz, rate), z: new Float64Array(8), all: 0, high: 0, settle: Math.round(rate * SETTLE_S) };
+}
+
+function shareStep(r: ShareRun, src: Float32Array, from: number, to: number): void {
+  // the four sections unrolled with their coefficients and states in locals (the hot loop: a bed is 1.4 M samples)
+  const [q0, q1, q2, q3] = r.f as [Biquad, Biquad, Biquad, Biquad];
+  const z = r.z;
+  let [z0, z1, z2, z3, z4, z5, z6, z7] = z as unknown as [number, number, number, number, number, number, number, number];
+  let all = r.all;
+  let high = r.high;
+  let settle = r.settle;
+  for (let i = from; i < to; i++) {
+    const x0 = src[i] as number;
+    // transposed direct form II, section by section
+    const y0 = q0.b0 * x0 + z0;
+    z0 = q0.b1 * x0 - q0.a1 * y0 + z1;
+    z1 = q0.b2 * x0 - q0.a2 * y0;
+    const y1 = q1.b0 * y0 + z2;
+    z2 = q1.b1 * y0 - q1.a1 * y1 + z3;
+    z3 = q1.b2 * y0 - q1.a2 * y1;
+    const y2 = q2.b0 * y1 + z4;
+    z4 = q2.b1 * y1 - q2.a1 * y2 + z5;
+    z5 = q2.b2 * y1 - q2.a2 * y2;
+    const y3 = q3.b0 * y2 + z6;
+    z6 = q3.b1 * y2 - q3.a1 * y3 + z7;
+    z7 = q3.b2 * y2 - q3.a2 * y3;
+    if (settle > 0) {
+      settle--;
+      continue;
+    }
+    all += x0 * x0;
+    high += y3 * y3;
+  }
+  z.set([z0, z1, z2, z3, z4, z5, z6, z7]);
+  r.all = all;
+  r.high = high;
+  r.settle = settle;
+}
+
+function shareDb(r: ShareRun): number {
+  return r.all > 0 && r.high > 0 ? 10 * Math.log10(r.high / r.all) : -Infinity;
+}
+
+/** The share of `src`'s energy above `cutHz` (dB; -Infinity for silence), all at once (tests). */
+export function highShareDbSync(src: Float32Array, rate: number, cutHz: number = BRIGHT_CUT_HZ): number {
+  const r = shareRun(cutHz, rate);
+  shareStep(r, src, 0, src.length);
+  return shareDb(r);
+}
+
+/**
+ * The share of `src`'s energy above `cutHz` (dB), measured in chunks that yield like `halveRate`'s; null as soon as
+ * `cancelled()` says so after a pause.
+ */
+export async function highShareDb(
+  src: Float32Array,
+  rate: number,
+  pause: () => Promise<void>,
+  cancelled: () => boolean = () => false,
+  budgetMs: number = HALVE_BUDGET_MS,
+  now: () => number = defaultNow,
+  cutHz: number = BRIGHT_CUT_HZ,
+): Promise<number | null> {
+  const r = shareRun(cutHz, rate);
+  const chunk = 2 * HALVE_CHUNK;
+  let since = now();
+  for (let from = 0; from < src.length; from += chunk) {
+    if (from > 0 && now() - since >= budgetMs) {
+      await pause();
+      if (cancelled()) return null;
+      since = now();
+    }
+    shareStep(r, src, from, Math.min(src.length, from + chunk));
+  }
+  return shareDb(r);
 }

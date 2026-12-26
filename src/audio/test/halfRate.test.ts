@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HALF_BAND_PAIRS, HALF_BAND_TAPS, HALVE_CHUNK, halveRate, halveRateSync } from '../halfRate';
+import { BRIGHT_CUT_HZ, BRIGHT_LIMIT_DB, HALF_BAND_PAIRS, HALF_BAND_TAPS, HALVE_CHUNK, halveRate, halveRateSync, highShareDb, highShareDbSync } from '../halfRate';
 
 const sine = (n: number, cyclesPerSample: number, amp = 1): Float32Array => Float32Array.from({ length: n }, (_, i) => amp * Math.sin(2 * Math.PI * cyclesPerSample * i));
 const rms = (a: Float32Array, from = 0, to = a.length): number => {
@@ -68,5 +68,26 @@ describe('halving a sample rate (POLISH-PERF D12)', () => {
     const cut = new Float32Array(whole.length);
     expect(await halveRate(src, cut, async () => void left--, () => left <= 0, 0)).toBe(false);
     expect(cut[cut.length - 1]).toBe(0);
+  });
+
+  it('measures the share of energy above 4 kHz: dark under 2 kHz however loud, bright with a layer above 4 kHz', async () => {
+    const tone = (hz: number, amp: number, rate = 48000, n = 48000): Float32Array => Float32Array.from({ length: n }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / rate));
+    const mix = (...a: Float32Array[]): Float32Array => a[0]!.map((_, i) => a.reduce((s, x) => s + x[i]!, 0));
+    // a full-scale 1 kHz or 2 kHz body reads far under the limit; 8 kHz reads as all of the energy
+    expect(highShareDbSync(tone(1000, 0.9), 48000)).toBeLessThan(-70);
+    expect(highShareDbSync(tone(2000, 0.9), 48000)).toBeLessThan(-40);
+    expect(highShareDbSync(tone(8000, 0.2), 48000)).toBeGreaterThan(-0.5);
+    // a layer 20 dB under the body reads about -20 dB, one 40 dB under about -40 dB; at 44.1 kHz too
+    expect(highShareDbSync(mix(tone(300, 0.5), tone(8000, 0.05)), 48000)).toBeCloseTo(-20, 0);
+    expect(highShareDbSync(mix(tone(300, 0.5, 44100, 44100), tone(6000, 0.005, 44100, 44100)), 44100)).toBeCloseTo(-40, 0);
+    expect(highShareDbSync(new Float32Array(100), 48000)).toBe(-Infinity);
+    expect(BRIGHT_CUT_HZ).toBe(4000);
+    expect(BRIGHT_LIMIT_DB).toBe(-30);
+    // the sliced measure gives the same number, yields with no budget, and stops when cancelled
+    const x = mix(tone(300, 0.5, 48000, 100_000), tone(9000, 0.02, 48000, 100_000));
+    let pauses = 0;
+    expect(await highShareDb(x, 48000, async () => void pauses++, () => false, 0)).toBeCloseTo(highShareDbSync(x, 48000), 9);
+    expect(pauses).toBe(6);
+    expect(await highShareDb(x, 48000, async () => undefined, () => true, 0)).toBeNull();
   });
 });

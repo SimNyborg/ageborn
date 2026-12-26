@@ -5798,6 +5798,14 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
   took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
   so that would only cost more.
+- **Only a dark bed is halved, and only at 44.1 kHz or more** (D12 review, FIX 1): played at half the rate, a bed loses
+  about 1-1.6 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the
+  browser's linear interpolation, not the filter). So `compactSheet` first measures each bed's energy above 4 kHz (an
+  8th-order high-pass in the same 4 ms slices) and keeps the whole sheet when that share is over -30 dB
+  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the shipped beds measure -32.2 (Ancient AAC) to -50.9 dB and are
+  halved; POLISH-ART's Gunpowder bed with its crackle grains (-27.5 to -28.9 dB) and Future bed with its bright
+  crackle layer (-17.1 to -17.4 dB) stay whole. The era limit in `memory.spec.ts` is now 15.5 MB at 48 kHz: one
+  compacted sheet beside a whole one fits, two whole ones (17.8 MB) still do not.
 - **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
   the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
   (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`

@@ -20,11 +20,13 @@
  *   audio release pass A1).
  * - A sheet with a looped bed (an era's ambience; an entry with a `loop` window) is compacted once decoded
  *   (POLISH-PERF D12): its one-shots are copied out at the decoded rate and each bed at half that rate, and the
- *   decoded sheet is let go of. The beds are low-passed (more than 99% of their energy under 2 kHz), so this sounds
- *   the same and takes an era sheet from 8.9 MB to 6.0 MB at 48 kHz (`compactSheet`).
+ *   decoded sheet is let go of. Only a dark bed is halved (its energy above 4 kHz under -30 dB of the whole; today's
+ *   beds -32 to -51 dB), and only at 44.1 kHz or more: played at half the rate it loses about 1 dB at 4-8 kHz, 3-4 dB
+ *   at 8-10 kHz, 5-8 dB at 10-12 kHz and what lies above 12 kHz, all far under such a bed. That takes an era sheet
+ *   from 8.9 MB to 6.0 MB at 48 kHz (`compactSheet`); a bright bed keeps its whole sheet.
  */
 import type { SoundId } from '@/contracts';
-import { halveRate } from './halfRate';
+import { BRIGHT_LIMIT_DB, halveRate, highShareDb } from './halfRate';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS, type MusicFile, type SfxFileEntry, type SfxSheetFile } from './assets.gen';
 import { ELEVEN_MUSIC_FILES, ELEVEN_SFX_SHEETS } from './eleven.gen';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from './recorded.gen';
@@ -149,6 +151,11 @@ export interface CompactSheet {
 
 /** Below this many decoded bytes a bed is not worth compacting (a test's tiny buffer, a short loop). */
 const MIN_COMPACT_BYTES = 256 * 1024;
+/**
+ * The lowest decoded rate a sheet is compacted at: half of it (22.05 kHz) still carries every band a bed holds above
+ * its noise. A 16 or 32 kHz context (a phone's headset in call mode) would cut the half-rate bed at 8 kHz or lower.
+ */
+const MIN_COMPACT_RATE = 44_100;
 
 function macrotask(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -158,7 +165,9 @@ function macrotask(): Promise<void> {
  * The compacted copy of a decoded sheet whose entries include looped beds (an era sheet: three one-shots, two variants
  * each, then the bed): the one-shots' span copied at the decoded rate, from 0 s so their offsets stay the manifest's,
  * and each bed's variant at half the rate (`halveRate`), so its loop window (seconds) is unchanged. Null when there is
- * nothing to gain (no bed, a bed too short, a buffer that cannot be read) or `cancelled()` says so midway.
+ * nothing to gain (no bed, a bed too short, a buffer that cannot be read), when a bed is bright (more energy above 4 kHz
+ * than `BRIGHT_LIMIT_DB`: halving would dull it), when the context runs under 44.1 kHz, or when `cancelled()` says so
+ * midway.
  */
 export async function compactSheet(
   sheet: string,
@@ -170,6 +179,7 @@ export async function compactSheet(
 ): Promise<CompactSheet | null> {
   if (typeof buffer.getChannelData !== 'function' || buffer.numberOfChannels < 1) return null;
   const rate = buffer.sampleRate;
+  if (rate < MIN_COMPACT_RATE) return null;
   const mine = Object.entries(entries).filter(([, e]) => e.sheet === sheet);
   const beds = mine.filter(([, e]) => e.loop !== undefined && e.variants.length === 1);
   if (beds.length === 0) return null;
@@ -187,6 +197,13 @@ export async function compactSheet(
   const kept = headEnd + spans.reduce((a, s) => a + Math.ceil((s.to - s.from) / 2), 0);
   if ((buffer.length - kept) * buffer.numberOfChannels * 4 < MIN_COMPACT_BYTES) return null;
   const pause = c.pause ?? macrotask;
+  // only dark beds are halved: a bed with energy above 4 kHz keeps the whole sheet (`BRIGHT_LIMIT_DB`)
+  for (const s of spans) {
+    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+      const db = cancelled() ? null : await highShareDb(buffer.getChannelData(ch).subarray(s.from, s.to), rate, pause, cancelled, c.budgetMs);
+      if (db === null || db > BRIGHT_LIMIT_DB) return null;
+    }
+  }
   const head = c.makeBuffer(buffer.numberOfChannels, Math.max(1, headEnd), rate);
   const out = new Map<SoundId, AudioBuffer>();
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) head.copyToChannel(buffer.getChannelData(ch).subarray(0, headEnd), ch);
