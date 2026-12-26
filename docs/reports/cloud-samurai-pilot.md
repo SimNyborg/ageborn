@@ -4,7 +4,12 @@ Branch `samurai-pilot` (from `main-ipy06f`). Scope: docs/design-history/item15-s
 gate. Nothing else is modelled until the owner's look check passes. No content rows, no sim or gameplay change, no
 manifest entry: the pilot units are rendered only by `art/blender/tools/samurai_pilot_sheet.py`.
 
-## What to look at
+**Read round 3 first** (the last section, with its boards in `docs/reports/samurai-pilot/r3/`). The round 1 sections
+below ("What to look at" through "Decisions and open points", and "Summary (round 1)" with its "Til ejeren") describe
+the first pass and are superseded: the horned helmet, the war curtain and the round 1 PNG sheets are gone. Round 2 is
+kept as the history of the answers to review round 1.
+
+## What to look at (round 1, superseded)
 
 All sheets are in `docs/reports/samurai-pilot/`:
 
@@ -17,7 +22,7 @@ All sheets are in `docs/reports/samurai-pilot/`:
 | `strip_stirrup_spear.png` | The same for the mounted spear. |
 | `tenshu_62px.png` | The Tenshu blockout beside the Medieval Keep at game scale, a Foot Samurai and a Footman at the gates for scale, then 2x. |
 
-## What was built
+## What was built (round 1, superseded)
 
 - **Body kit** `art/blender/ageborn_art/kit_samurai.py`: the palette (lacquer, cedar, hemp, plaster, iron, indigo,
   muted reds, old gold), the shogun face row in the shared heads kit (bare faces, round eyes, the normal tone range,
@@ -45,7 +50,7 @@ All sheets are in `docs/reports/samurai-pilot/`:
 - **Review tool** `tools/samurai_pilot_sheet.py`: renders the pilot units (and neighbours) straight from their
   modules, as preview.py does, and composes the sheets above plus per-frame checks.
 
-## Checks
+## Checks (round 1, superseded)
 
 Every unique frame of the three troops was rendered and measured (render scale 2, v3 outline):
 
@@ -79,7 +84,7 @@ Every unique frame of the three troops was rendered and measured (render scale 2
   own fixed shapes, no generic "samurai" props (no sun discs, no crescent crests, no hand shields, no cone hats), and
   every piece was checked at game scale next to its neighbours.
 
-## Decisions and open points for the owner
+## Decisions and open points for the owner (round 1, superseded)
 
 1. **Crest per team needs a runtime overlay.** Unit sheets are shared by both teams and tinted at runtime, so a
    per-side mark (ring for the player, diamond for the enemy) cannot live in one sheet. The pilot renders each side
@@ -120,6 +125,8 @@ python3 tools/samurai_pilot_sheet.py compose $D <out dir>
 
 - Round 1: FIX (six S1, ten S2, five nits). Answered in round 2 below, on branch `samurai-pilot2` (from
   `samurai-pilot` d5ceaed5 with `main-ipy06f` merged in).
+- Round 2 (REVIEW at bf9fd784): FIX (two S2: F1 the war hat's half-buried mark, F2 the missing evolve capture; ten
+  nits). Answered in round 3 at the end of this report.
 
 ## Round 2: answers to review round 1
 
@@ -136,7 +143,8 @@ content, the strings or the sim.
   0.4634; the First Cut stays 310 ms and the sheathe 400 ms.
 - The pilot and its six neighbours composited into REVIEW's own captures of a real empty Medieval/Gunpowder lane (the
   game's capture page, the same `sam_empty` backgrounds and the same placements as round 1's `lane_*` boards), at
-  844 x 390 and at 1280 x 720 (DPR 2), at game scale (Footman = 62 px on the phone). I looked at each board and at x3
+  844 x 390 at game scale (Footman = 62 px) and at 1280 x 720 (DPR 2) as a close-up (that capture's camera shows
+  420 lu, about 3.3 times game scale; round 3 adds true-scale desktop boards). I looked at each board and at x3
   crops, and changed what read wrong at 62 px (the crest twice, the impact trail twice, the horse four times).
 - Team share at or above 18% on every frame, colour rule at most 1.3%, nothing clipped (table below).
 
@@ -169,7 +177,8 @@ content, the strings or the sim.
 - **11, the sheathe:** 60, 70, 90, 110, 70 ms (the slide slows, the guard meets the mouth on the 110 ms frame, the spot
   for `fx.ready_glint`), and the settle squashes the shoulders to 0.95.
 - **13, the war hat:** rim 18.6 lu, 1.7x the head's radius (was 15.4), a wider team band, and the side's mark a 3.2 lu
-  ring with a 1 lu stroke (was 2.2 lu), so it stays a ring at 62 px.
+  ring with a 1 lu stroke (was 2.2 lu). (Review round 2, F1: the claim that it stayed a ring was wrong, the slope and
+  the band buried half of it; round 3 seats it on the band.)
 - **Nit 18:** the loose shows one thin arc on the string side. **Nit 20:** the archer is the row's fair youth again.
 - **Open:** 12 (the archer's death waits for motion-lib's `die_d1v2`, which is not on `main-ipy06f` yet; the horse's
   knees in the D5 death), 14 (the Tenshu's batter, eaves, lattice windows and height: for the real model), 15 (the
@@ -206,7 +215,7 @@ content, the strings or the sim.
 | `before_after_x3.webp` | Round 1 above round 2, the same lane spots at 844 x 390 enlarged 3x: the idle line, the horses, the cut and the bow. Start here. |
 | `lane_idle_ph.webp`, `lane_act_ph.webp` | The pilot among its six neighbours in the real empty lane at 844 x 390, idle and in action (blue ring against orange diamond). |
 | `lane_ph_x3.webp` | The same two boards' halves enlarged 3x. |
-| `lane_idle_dk.webp`, `lane_act_dk.webp` | The same at 1280 x 720 (DPR 2). |
+| `lane_idle_dk.webp`, `lane_act_dk.webp` | The same lane spots in a 1280 x 720 (DPR 2) capture, but a close-up: that capture's camera shows 420 lu, about 3.3 times game scale. The true desktop view shows 1400 lu (Footman 62 CSS px); round 3's `r3/lane_*_dk.webp` are at true scale. |
 | `contact_62px.webp`, `silhouettes.webp`, `strip_*.webp`, `tenshu_62px.webp` | The round 1 sheets, regenerated. |
 
 The round 1 PNG sheets in `docs/reports/samurai-pilot/` are left as they were, for comparison.
@@ -222,7 +231,7 @@ The round 1 PNG sheets in `docs/reports/samurai-pilot/` are left as they were, f
 6. Things work: yes for the bow (tall, gripped low, a D at full draw), the horse (neck up, head clear of the chest),
    the cut (contact at the body, no scythe) and the faces (eyes clear).
 
-### Til ejeren (runde 2)
+### Til ejeren (runde 2, se runde 3 nederst)
 
 De seks vigtigste rettelser fra anmeldelsen er lavet: hesten ligner nu en hest (længere krop, hovedet løftet),
 buen er en høj, mørk og buet bue, hjelmen har én bambus-pynt i stedet for "katteører", øjnene ses under hjelmen,
@@ -230,16 +239,150 @@ det hvide "W" i angrebet er væk, og borgen har ikke længere et forhæng. Se f�
 `docs/reports/samurai-pilot/r2/before_after_x3.webp`: runde 1 øverst, runde 2 nederst, i telefonstørrelse forstørret
 tre gange.
 
-## Summary
+## Summary (round 1, superseded)
 
 The pilot gate's pieces are done: the body kit, the three Common starters with all their clips, the Tenshu
 blockout and the review sheets. All frames meet the team share and colour rules and the timing contracts; nothing
 is in the manifest or the sim. The evolve capture is left for after the look check (point 3).
 
-### Til ejeren
+### Til ejeren (runde 1, erstattet af runde 3 nederst)
 
 Samurai-pilotens figurer er klar til dit blik. Åbn billederne i `docs/reports/samurai-pilot/`: kontaktarket viser de
 tre soldater i den størrelse, de har på en telefon, blå mod orange. Silhuetterne viser dem i sort ved siden af de
 gamle enheder, og strimlerne viser hver bevægelse billede for billede. Tenshu-borgen er en første skitse ved siden
 af den middelalderlige borg. Fortæl mig, om udseendet holder, og hvad der skal rettes. Jeg modellerer ikke mere,
 før du har sagt god for det.
+
+## Round 3: answers to review round 2
+
+Branch `samurai-pilot2`. REVIEW's round 2 verdict was FIX with two S2 items (F1, F2) and ten nits. Still art only:
+`kit_samurai.py`, `units/stirrup_spear.py` and `units/whistle_archer.py` change; nothing in the manifest, the content,
+the strings or the sim. Boards in `docs/reports/samurai-pilot/r3/` (WebP).
+
+### F1: the war hat's mark is a whole ring (or a whole diamond)
+
+Round 2 stood the mark on a plane that cut into the hat's slope (its normal tipped up only 17 degrees), and it ignored
+the hat's 5 degree forward tip, so the slope and the band buried its upper half: an open arc for the player, a caret
+for the enemy. Round 2's claim that it "stays a ring at 62 px" was wrong.
+
+The mark is now laid on the band's real surface by a new kit helper, `seat_mark`. The fixed asset (`crest_geo`, the
+same ring and diamond as the banners) is projected along the sprite camera's line of sight onto the band's tangent plane
+and lifted 0.3 lu off it along the local normal (the slab's 0.3 lu depth runs along the normal too). The surface point
+and its normal come from the band's own lathe profile and the hat's tip. The hat is convex, so the tangent plane lies
+above the surface everywhere and no part of the mark can sink in. Seen in the sheet the mark is exactly the fixed
+outline: a true ring and a true diamond, never redrawn. It is centred between the band's upper and lower edges as the
+camera sees them (a bisection on the screen distance to each edge; about 3.8 lu of band each side), 2.7 lu with a 1 lu
+stroke, so the diamond's points keep a sliver of team band round them; the rivets that would sit under it are left out.
+A mark that does not fit its band stops the build (`ValueError`), so a later hat cannot bury it again.
+
+Checked as REVIEW asked: `samurai_pilot_sheet.py render whistle_archer ... --scale 6 --frames idle:0,attack:3` in both
+crests shows the whole ring and the whole diamond (`r3/hat_mark.webp`: round 2 on top, round 3 below, then the same
+four frames at phone scale enlarged 3x, where the ring and the diamond are about 6 px across with a 1 px stroke). In the
+true-scale lanes they read as a small white ring on the blue band and a small white diamond on the orange band.
+
+### F2: the Medieval-to-Samurai evolve capture
+
+Made as the orchestrator asked: installed locally, captured, and only the capture is committed
+(`r3/evolve_ph.webp`, 268 KB).
+
+- **How.** `shogun` is not an AgeId, so the capture borrows the Gunpowder slot in a throwaway worktree (removed after
+  the capture; nothing of it is on the branch). The pilot was rendered through the real unit and world pipeline
+  (`pipeline.run_unit`, v3 sheets, the player's ring crest) and installed over Gunpowder's files: the Tenshu as
+  `base.gunpowder`, the Foot Samurai, Whistle Archer and Stirrup Spear over the Corsair, Fusilier and Cuirassier (their
+  extras, pose and skin sheets removed, `gen_unit_manifest.mjs` rerun). The sheet-pixel budget check, which compares
+  against the Gunpowder units' shipped sheets, was skipped for this local install only.
+- **What it shows.** The game's capture page (`#capture`, the real sim and battle view, frame-exact) at 844 x 390,
+  DPR 1, the camera at game scale (923 lu, Footman 62 px), framed on the player's base: a Medieval line marches out of
+  the Keep, then a real sim Evolve plays the shipped evolve sequence (the build-up, the Keep bursting into shards, the
+  new body assembling band by band, the flourish). The Tenshu stands in the Keep's place, the age-up's Vanguard pair (A2.4; the
+  borrowed slot's vanguard card is the Corsair, drawn here as the Foot Samurai) steps out at the beat, then an archer and a rider follow and meet the Medieval
+  troops at a hold line, so old and new stand side by side at game scale. Six key frames, 0.7 s to 8.9 s, at 1:1.
+- **What is borrowed and not the shipping age.** The left half keeps its Medieval scene (the Samurai scenes, 6.9, are
+  not built; the capture's local patch skipped the backdrop wipe), the bar reads "Samurai Age" through a local patch of
+  the capture page's label, and the troops move at the borrowed cards' speeds. The capture page draws no tray, so the
+  card swap in the HUD is not shown. A full 133-frame animation (15 fps) was made too but not committed (2 MB).
+- **What I saw.** The evolve reads: the Keep's shards and the Tenshu's bands carry the same beat as every other age,
+  and the Tenshu's white plaster, black boards and grey roofs read at once as another age's keep. At game scale the
+  samurai sit at the Medieval troops' size, and the blue banners and lacing carry the team as well as the Medieval
+  tabards. Weak spots for the real model, as item 14 says: the roofs are still blockout lids and the plinth's stones
+  are uniform.
+
+### The nits
+
+| Nit | Round 3 |
+|---|---|
+| The horse's ears hidden by the mane's end and the forelock | The roached mane now ends behind the poll, below the ears (it ran to the ears' base), and is a little thicker at the withers with three locks on the near side, so it reads heavy again rather than as a flat strip. The ears are taller (8.4 lu before the head's 1.15x), pricked a little forward, the far one a step ahead of the near one so both tips show; the forelock starts low between them. At game scale two ear points stand above the head in idle, walk and the held raise (`r3/nits.webp`, top two rows). |
+| The culm rounds into a lobe at 62 px | Taller and slimmer (16.5 lu long, 1.4 lu radius, was 14.5 and 1.75), leaning 10 degrees, its two nodes standing out of its line (1.45x) and a thinner interior line (0.35 lu). At 62 px it is a slim upright stem with two bands (`r3/nits.webp`, bottom row). |
+| The Tenshu's roof fish read as two curled points | Left for the real model, as the review says (item 14). |
+| The loose's arc sits on the face and the hat's brim | The one thin arc now runs along the string's lower half, a little behind it, under the arrow and clear of the face, the hat and the body; the few release lines in front of the hand stay. At phone scale it reads as the string's snap, and the face keeps only its own eye white (`r3/nits.webp`, bottom row). |
+| The rider's crown ring has a pale centre under the fan crest | The crown ring's opening is plugged with dark lacquer with no gloss (the bowl's highlight showed through it). It is shared by both helmets. |
+| Stale docstrings | `kabuto` names the culm with no leaf; `katana` names the pale silk wrap. |
+| The report's round 1 sections are stale | Marked superseded at the top of the report and in their headings; round 2's wrong claims (the hat's ring, the "1280 x 720 at game scale" boards) are corrected where they stand. |
+| item15 6.1's palette table | Lacquer #312C2A (lit edge #6A615B), and the two other colours round 2 lifted for the same reason: iron grey #666B72 and faded indigo-grey #5A5F6B, in the table and in the draft A11 row (decisions.md, round 3). The DESIGN A11 row waits for the age to land. |
+| The "1280 x 720" boards are close-ups | Labelled as such in round 2's table (a 420 lu camera, about 3.3x game scale). Round 3's desktop boards are at true scale: REVIEW's own 1280 x 720 DPR 2 capture of the empty lane (1400 lu, Footman 62 CSS px), with REVIEW's placements. |
+| Still open from round 1 | Not before the look check, as the review says: item 7 (dark share on the idle frame, my measure: Foot Samurai 30.9%, Whistle Archer 34.6%, Stirrup Spear 31.8%, unchanged within a point; neighbours 18-27%), items 9 and 10 (partial), item 12 (the deaths wait for motion-lib), item 14 (the Tenshu, for the real model), item 15 (the reference board, before the other 17 troops are modelled). |
+
+### Checks (round 3)
+
+Every unique frame of the three troops re-rendered at render scale 2 (and the diamond key frames); every clip builds
+through `moves.check_contract` and `check_variants`, timing unchanged (attack 680, 799 and 1230 ms with impactAt
+0.4265, 0.5419 and 0.4634; First Cut 310 ms, sheathe 400 ms).
+
+| unit | clip | frames | ms | team share min (frame) | colour rule max | clipped |
+|---|---|---|---|---|---|---|
+| foot_samurai | idle | 6 | 920 | 25.4% (2) | 0.9% | none |
+| foot_samurai | walk | 8 | 616 | 24.7% (5) | 1.0% | none |
+| foot_samurai | attack | 11 | 680 | 24.4% (0) | 1.2% | none |
+| foot_samurai | hit | 5 | 310 | 25.5% (2) | 1.0% | none |
+| foot_samurai | die | 9 | 695 | 21.4% (4) | 1.0% | none |
+| foot_samurai | first_cut | 7 | 310 | 24.1% (1) | 1.4% | none |
+| foot_samurai | sheathe | 5 | 400 | 24.4% (2) | 0.9% | none |
+| foot_samurai | idle_spent | 6 | 920 | 23.8% (1) | 0.9% | none |
+| whistle_archer | idle | 6 | 920 | 22.9% (4) | 0.0% | none |
+| whistle_archer | walk | 8 | 616 | 22.6% (3) | 0.1% | none |
+| whistle_archer | attack | 9 | 799 | 21.6% (0) | 0.3% | none |
+| whistle_archer | hit | 5 | 310 | 20.7% (1) | 0.1% | none |
+| whistle_archer | die | 8 | 695 | 18.0% (6) | 0.3% | none |
+| stirrup_spear | idle | 6 | 900 | 19.9% (5) | 0.6% | none |
+| stirrup_spear | walk | 8 | 740 | 19.0% (7) | 0.6% | none |
+| stirrup_spear | attack | 10 | 1230 | 18.6% (3) | 0.8% | none |
+| stirrup_spear | hit | 5 | 310 | 19.8% (4) | 0.6% | none |
+| stirrup_spear | die | 8 | 990 | 18.4% (2) | 0.7% | none |
+
+The archer's die frame 6 is the closest call (18.03%, round 2 18.2%: the plaster mark now shows whole on the band).
+
+### What to look at (round 3, in `docs/reports/samurai-pilot/r3/`)
+
+| Board | What it shows |
+|---|---|
+| `evolve_ph.webp` | F2: the Medieval-to-Samurai evolve, six key frames of a real 844 x 390 capture at game scale. Start here. |
+| `hat_mark.webp` | F1: the war hat's mark at scale 6, round 2 above round 3, both crests, then at phone scale x3. |
+| `nits.webp` | The horse's ears (round 2 above round 3), the culm and the loose's arc (round 2 beside round 3), at phone scale x3. |
+| `lane_idle_ph.webp`, `lane_act_ph.webp` | The pilot among its six neighbours in REVIEW's true-scale 844 x 390 capture of the empty lane (923 lu, Footman 62 px), idle and in action. |
+| `lane_idle_dk.webp`, `lane_act_dk.webp` | The same in REVIEW's true-scale 1280 x 720 DPR 2 capture (1400 lu, Footman 62 CSS px). |
+| `contact_62px.webp`, `silhouettes.webp`, `strip_*.webp` | The pilot sheets, regenerated from round 3's renders. |
+
+The `r2/` boards stay for comparison.
+
+### AI tells pass (round 3, `ai-tells.md` Part 8, the art rules)
+
+1. Specific, not average: yes. The war hat carries the age's own fixed crest, whole, on its team band; the culm is a
+   cut bamboo stem, not a generic plume.
+2. Seen in its set: yes, in REVIEW's true-scale lanes at both sizes beside the six neighbours, and in a real evolve
+   from the Medieval Keep.
+3. No residue: yes. The evolve install lived only in a throwaway worktree; nothing in the manifest, content or
+   strings, and the committed files are the art modules, the docs and the boards.
+4. One measured look: unchanged from round 2 (outline and light match; the value range is still darker, item 7).
+5. Materials read: the lacquer, cedar and gilt as in round 2; the tehen no longer shows a pale disc.
+6. Things work: the horse has its ears, the crest is a whole ring or diamond on both sides, the string's snap sits on
+   the string.
+
+### Til ejeren (runde 3)
+
+Den manglende optagelse er lavet: `docs/reports/samurai-pilot/r3/evolve_ph.webp` viser, i telefonstørrelse, hvordan
+den middelalderlige borg sprænges og samurai-borgen (Tenshu) bygges op i stedet, og hvordan de første samuraier går
+ud og stiller sig ved siden af ridderne. Baggrunden er stadig den middelalderlige, fordi samurai-landskabet ikke er
+lavet endnu. Desuden: mærket på bueskyttens hat er nu en hel ring (og en hel diamant for modstanderen), hesten har
+fået sine ører tilbage, og bambus-pynten på hjelmen er slankere. Se først evolve-billedet, derefter
+`r3/hat_mark.webp` og `r3/nits.webp`. Fortæl mig, om udseendet holder; jeg modellerer ikke flere samurai-enheder, før
+du har sagt god for det.

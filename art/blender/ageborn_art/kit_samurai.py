@@ -173,8 +173,8 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", l
     """The samurai helmet on `joint`: a lacquered bowl (its rim at c's z) with iron ridges and a gold crown ring, a
     short peak lifted clear of the eyes, a medium flared neck guard of `guard_lames` laced lames (team-dark lacing,
     lacquer edges) open at the face from the ear forward, two small turned-back flaps at its front edges behind the
-    cheek, and the crest (`culm`: a single front crest, a gilt bamboo culm with one leaf; `fan`: a plain half-open
-    fan turned to the camera; None).
+    cheek, and the crest (`culm`: a single front crest, a gilt bamboo culm, two nodes and a flat-cut top, no leaf;
+    `fan`: a plain half-open fan turned to the camera; None).
 
     Review round 1 (docs/feedback/samurai-pilot.md items 3 and 4): the two side horns read as cat ears, and the peak
     and the flaps covered the near eye. The face must keep its eye white and pupil at 62 px, as under every Medieval
@@ -188,6 +188,10 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", l
     rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0)
     g = Geo().lathe([(2.4, 0), (2.8, 0.5), (2.6, 1.3), (1.6, 1.8)], (cx - 0.8, cy, cz + rz * 0.95), segs=16)
     rig.part(joint, g, GOLD, finish="metal", outline=0.5)              # the crown ring (tehen)
+    # its opening is dark lacquer, no gloss: the bowl's highlight showed through as a pale centre under the fan crest
+    # (review round 2 nit), and nothing on a helmet may read as a disc
+    g = Geo().blob((cx - 0.8, cy, cz + rz * 0.95 + 1.35), (1.95, 1.95, 0.42), p=2.0)
+    rig.part(joint, g, LACQUER, outline=0, highlight=False)
     # the brow band and the short peak (mabizashi): a thin lit lip standing out level from the band, its front tipped
     # up a little, so it shades the brow but never the eye
     g = Geo().lathe([(rx * 1.0, 0), (rx * 1.04, 0.4), (rx * 1.04, 1.9), (rx * 1.0, 2.3)], (cx, cy, cz - 0.4), segs=28,
@@ -231,18 +235,20 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", l
         bx, bz = cx + rx * 0.86, cz + 1.4
         g = Geo().blob((bx - 0.6, cy - 0.4, bz + 0.4), (2.4, 2.6, 1.9), p=2.6)
         rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0.5)            # the brow plate
-        lean = math.radians(12.0)
-        L, rr = 14.5, 1.75
+        # review round 2 nit: at 1.75 lu the culm's outer outline rounded it into a lobe; taller and slimmer, with
+        # nodes that stand out of its line, it keeps the read of a cut bamboo stem at 62 px
+        lean = math.radians(10.0)
+        L, rr = 16.5, 1.4
         d = (math.sin(lean), math.cos(lean))
         p0 = (bx, cy - 1.2, bz + 0.6)
 
         def along(t, off=0.0):
             return (p0[0] + d[0] * L * t + d[1] * off, p0[1], p0[2] + d[1] * L * t - d[0] * off)
         g = Geo().capsule(along(0.0), along(1.0), rr, rr * 0.92, segs=10, rings=2)
-        rig.part(joint, g, OLDGOLD, finish="metal", outline=0.6)
+        rig.part(joint, g, OLDGOLD, finish="metal", outline=0.35)
         g = Geo()
-        for t in (0.38, 0.72):                                                   # the nodes, a lit gold ring each
-            g.lathe([(rr * 0.98, -0.45), (rr * 1.28, 0.0), (rr * 0.98, 0.45)], along(t), along(t + 0.1), segs=10)
+        for t in (0.36, 0.70):                                                   # the nodes, a lit gold ring each
+            g.lathe([(rr * 0.98, -0.5), (rr * 1.45, 0.0), (rr * 0.98, 0.5)], along(t), along(t + 0.1), segs=10)
         tip = along(1.0)
         g.lathe([(rr * 0.95, -0.3), (rr * 1.12, 0.0), (rr * 0.6, 0.35)], tip, along(1.05), segs=10)
         rig.part(joint, g, GOLD, finish="metal", outline=0)
@@ -266,10 +272,57 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", l
         rig.part(joint, g, CEDAR_DK, outline=0, highlight=False)
 
 
-def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=-38.0):
+def _prof_z(prof, r):
+    """Height and slope (dz/dr) of a lathe profile [(radius, height)] at radius r (linear between its points, as the
+    lathe builds it)."""
+    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+        if min(r0, r1) <= r <= max(r0, r1) and r0 != r1:
+            k = (z1 - z0) / (r1 - r0)
+            return z0 + k * (r - r0), k
+    raise ValueError(f"radius {r:.2f} is off the profile")
+
+
+def _view_axes(rig):
+    """The sprite camera's right, up and forward directions in character space (the root carries the view yaw)."""
+    from mathutils import Matrix, Vector
+    from . import config as C
+    e = math.radians(C.CAMERA_ELEVATION_DEG)
+    m = Matrix.Rotation(-getattr(rig, "yaw", 0.0), 3, "Z")
+    return (m @ Vector((1.0, 0.0, 0.0)), m @ Vector((0.0, math.sin(e), math.cos(e))),
+            m @ Vector((0.0, math.cos(e), -math.sin(e))))
+
+
+def seat_mark(rig, geo, at, normal, lift=0.3, depth=0.3):
+    """Lay a mark built facing the camera at the origin (crest_geo: the XZ plane, its face toward -Y) onto a surface:
+    each point moves along the camera's line of sight onto the tangent plane at `at` (normal `normal`, outward),
+    `lift` above it, and the slab's depth runs along the normal. Seen from the sprite camera the mark keeps the fixed
+    asset's exact outline (a true ring, a true diamond), whatever the slope; on a convex surface the tangent plane lies
+    above the surface everywhere, so no part of the mark sinks into it."""
+    import bmesh
+    from mathutils import Matrix, Vector
+    rt, up, fw = _view_axes(rig)
+    n = Vector(normal).normalized()
+    fn = fw.dot(n)
+    if fn > -0.2:
+        raise ValueError("the mark's surface faces away from the camera")
+    ax = rt - fw * (rt.dot(n) / fn)
+    az = up - fw * (up.dot(n) / fn)
+    o = Vector(at) + n * (lift + depth / 2)
+    m = Matrix(((ax.x, -n.x, az.x, o.x), (ax.y, -n.y, az.y, o.y), (ax.z, -n.z, az.z, o.z), (0.0, 0.0, 0.0, 1.0)))
+    bmesh.ops.transform(geo.bm, matrix=m, verts=geo.bm.verts)
+    return geo
+
+
+def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=-38.0, mark_r=2.7):
     """The foot soldier's war hat on `joint`: low, wide and shallow (rim radius R, crown h above the rim at c),
-    lacquered, with rivet lines, a team band and the side's mark on the front-near face, and a hemp chin cord."""
+    lacquered, with rivet lines, a team band and the side's mark on the band's front-near face, and a hemp chin cord.
+
+    Review round 2 (F1): the mark stood on a plane cutting into the slope, so the hat and the band buried half of it
+    (an open arc, a caret). It is now laid on the band's real surface (`seat_mark`): centred on the band as the camera
+    sees it, lifted off it along the local normal, the whole ring or diamond in view, and no rivet under it."""
+    from mathutils import Euler, Vector
     cx, cy, cz = c
+    tilt = Euler((0.0, math.radians(-5.0), 0.0), "XYZ").to_matrix()    # the hat's forward tip (lathe rot below)
     # lathe profiles run from the bottom up: build the hat as an outer shell and an underside
     outer = [(R * 0.98, -0.7), (R, 0.0), (R * 0.95, h * 0.10), (R * 0.72, h * 0.42), (R * 0.42, h * 0.78),
              (R * 0.16, h + 0.2), (0.0, h + 0.35)]
@@ -280,34 +333,58 @@ def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=
     rig.part(joint, under, LACQUER_HI, outline=0)
     # the team band round the hat's slope, wide (bright team: the hat's share of the team zone, a body cue that
     # survives a crowd)
-    band = Geo().lathe([(R * 0.95 + 0.25, h * 0.08), (R * 0.72 + 0.25, h * 0.42), (R * 0.40 + 0.25, h * 0.80)],
-                       (cx, cy, cz), segs=36, rot=(0, -5, 0))
+    band_prof = [(R * 0.95 + 0.25, h * 0.08), (R * 0.72 + 0.25, h * 0.42), (R * 0.40 + 0.25, h * 0.80)]
+    band = Geo().lathe(band_prof, (cx, cy, cz), segs=36, rot=(0, -5, 0))
     rig.part(joint, band, team=True, outline=0)
-    # rivet lines: radial rows of small iron heads on the camera half
+
+    def on_band(r, az):
+        """A point of the band's surface at radius r, azimuth az (radians), and its outward normal."""
+        z, k = _prof_z(band_prof, r)
+        p = Vector((cx, cy, cz)) + tilt @ Vector((r * math.cos(az), r * math.sin(az), z))
+        return p, tilt @ Vector((-k * math.cos(az), -k * math.sin(az), 1.0)).normalized()
+
+    # the side's mark: centred between the band's upper and lower edges as the camera sees them (the band is about
+    # 7.5 lu tall on screen there), so the fixed ring or diamond sits whole on the band
+    rt, up, fw = _view_axes(rig)
+    a = math.radians(yaw_mark)
+    lo, hi = band_prof[-1][0] + 0.05, band_prof[0][0] - 0.05
+
+    def scr(p):
+        return Vector((p.dot(rt), p.dot(up)))
+
+    def gap(r):
+        s = scr(on_band(r, a)[0])
+        d_in = min((scr(on_band(lo, a + math.radians(b))[0]) - s).length for b in range(-40, 41, 2))
+        d_out = min((scr(on_band(hi, a + math.radians(b))[0]) - s).length for b in range(-40, 41, 2))
+        return d_in, d_out
+    r_lo, r_hi = lo, hi
+    for _ in range(24):                                   # bisect: the radius where both edges are equally far
+        r_mid = (r_lo + r_hi) / 2
+        d_in, d_out = gap(r_mid)
+        r_lo, r_hi = (r_mid, r_hi) if d_in < d_out else (r_lo, r_mid)
+    room = min(gap(r_mid))
+    kind = crest or crest_kind(rig)
+    w = 1.0
+    reach = mark_r * (1.12 if kind == "diamond" else 1.0) + w / 2
+    if reach > room - 0.3:
+        raise ValueError(f"the war hat's mark ({reach:.1f} lu) does not fit on the band ({room:.1f} lu)")
+    mp, mn = on_band(r_mid, a)
+    # rivet lines: radial rows of small iron heads on the camera half, none under the mark
     g = Geo()
     for az in (-160, -128, -96, -64, -32, 0):
-        a = math.radians(az)
+        b = math.radians(az)
         for t in (0.26, 0.44, 0.86):
             rr = R * (0.16 + (0.95 - 0.16) * t)
             zz = h + 0.2 - (h + 0.1) * (t ** 1.15) + 0.35
-            g.sphere((cx + rr * math.cos(a), cy + rr * math.sin(a), cz + zz), 0.55, cuts=2)
+            p = Vector((cx + rr * math.cos(b), cy + rr * math.sin(b), cz + zz))
+            if (scr(p) - scr(mp)).length < reach + 1.0:
+                continue
+            g.sphere(tuple(p), 0.55, cuts=2)
     rig.part(joint, g, IRON_HI, finish="metal", outline=0)
     g = Geo().lathe([(1.9, 0.0), (1.6, 0.9), (0.0, 1.3)], (cx, cy, cz + h + 0.1), segs=12)
     rig.part(joint, g, IRON_HI, finish="metal", outline=0.4)              # the crown boss
-    # the side's mark on the front-near slope, laid flat on the hat (a fixed outline, plaster white)
-    a = math.radians(yaw_mark)
-    t = 0.58
-    rr = R * (0.16 + (0.95 - 0.16) * t)
-    mx, my, mz = cx + rr * math.cos(a), cy + rr * math.sin(a), cz + h * 0.42 + 0.4
-    kind = crest or crest_kind(rig)
-    mg = crest_geo((0.0, 0.0, 0.0), 3.2, kind, w=1.0, y=0.0, depth=0.3, n=18)   # a ring at 62 px, never a dot
-    # orient: the mark's plane faces out of the slope (its normal tipped up by the hat's slope)
-    import bmesh
-    from mathutils import Matrix, Vector
-    slope = math.atan2(h * 0.6, R * 0.6)
-    m = (Matrix.Translation(Vector((mx, my, mz))) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
-         @ Matrix.Rotation(-slope, 4, "X"))
-    bmesh.ops.transform(mg.bm, matrix=m, verts=mg.bm.verts)
+    mg = crest_geo((0.0, 0.0, 0.0), mark_r, kind, w=w, y=0.0, depth=0.3, n=24)   # the fixed asset, never a dot
+    seat_mark(rig, mg, mp, mn, lift=0.3, depth=0.3)
     rig.part(joint, mg, PLASTER, outline=0, highlight=False)
 
 
@@ -436,7 +513,7 @@ def sode(rig, joint, at, size=(9.0, 10.0), lames=4, laced=True, tilt=8.0):
 # -- the sword ---------------------------------------------------------------------------------------------------
 def katana(rig, joint, base, blade=34.0, sori=2.4, grip=(-9.6, 4.0)):
     """A two-hand sword in the hand on `joint`, modelled pointing up (+Z) from the hand joint `base`: a long grip in
-    a dark cord wrap over ray skin, a squared guard (never a disc), a gold collar and a curved bright blade (edge
+    a pale silk cord wrap over ray skin, a squared guard (never a disc), a gold collar and a curved bright blade (edge
     forward, +X) with a hamon line along the edge. Returns the tip point (rest)."""
     hx, hy, hz = base
     g0, g1 = grip
@@ -445,7 +522,7 @@ def katana(rig, joint, base, blade=34.0, sori=2.4, grip=(-9.6, 4.0)):
     rig.part(joint, g, SAME)
     g = Geo()
     n = 6
-    for k in range(n):                                       # the cord wrap's diamonds read as dark bands
+    for k in range(n):                                       # the cord wrap's bands (pale silk: a light hilt line)
         z = g0 + 0.8 + (g1 - g0 - 1.6) * (k + 0.5) / n
         g.lathe([(2.08, -0.65), (2.28, 0.0), (2.08, 0.65)], (hx, hy, hz + z), segs=12, squash=(1.0, 0.8))
     rig.part(joint, g, WRAP, outline=0)

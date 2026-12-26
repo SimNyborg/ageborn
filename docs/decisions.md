@@ -5438,3 +5438,18 @@ Answers to REVIEW's round 1 FIX (`docs/feedback/samurai-pilot.md`); details and 
   the Curtain Camp skin).
 - **The yumi is 1.35x the archer's height, gripped a third of the way up, one dark limb line and a thin light string
   with no outline**, and changes shape with the draw (a D at full draw).
+
+## Samurai Age art pilot, round 3 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 2 FIX (F1, F2 and the nits); details in `docs/reports/cloud-samurai-pilot.md` (round 3).
+
+- **A crest on a curved surface is laid on it from the camera** (`kit_samurai.seat_mark`): the fixed ring or diamond
+  is projected along the sprite camera's line of sight onto the surface's tangent plane, lifted off it along the
+  normal. Seen in the sheet it is exactly the fixed asset's outline, so no slope can open the ring or cut the diamond;
+  the war hat's mark sits centred on the band (2.7 lu, a 1 lu stroke) and no rivet lies under it. A crest that does
+  not fit its band stops the build.
+- **item15 6.1's palette table now carries the pilot's lifted colours**: lacquer #312C2A (round 2), iron grey #666B72
+  and faded indigo-grey #5A5F6B, the same lift for the same reason (the value range against the neighbours at 62 px).
+- **The evolve capture borrows the Gunpowder slot locally**: `shogun` is not an AgeId, so for the 844 x 390 capture the
+  pilot sheets were installed over the Gunpowder base and three Gunpowder troops in a throwaway worktree, and only the
+  capture is committed. The shipping age gets its own AgeId, sheets, scene and evolve.

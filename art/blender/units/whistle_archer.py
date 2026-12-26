@@ -344,11 +344,12 @@ def _attack_pose(f):
 
 
 def _attack_clip():
-    # the loose: one thin arc on the string side (two arcs beside the head read as brackets, review nit 18) and a
-    # few lines where the arrow leaves
+    # the loose: one thin arc along the string's lower half, a little behind it (the string's snap; review round 2
+    # nit: above the arrow it sat on the face and the hat's brim and read as a big white eye), and a few lines where
+    # the arrow leaves
     ov = {
-        4: [{"kind": "rings", "joint": "hand_r", "point": (HL[0] - 4.0, HL[1], HL[2] + 20.0),
-             "radii_lu": (7.0,), "a0": 110.0, "a1": 200.0, "color": "#FFF4D6"},
+        4: [{"kind": "rings", "joint": "hand_r", "point": (HL[0] + 4.9, HL[1], HL[2] - 14.0),
+             "radii_lu": (12.0,), "a0": 156.0, "a1": 204.0, "color": "#FFF4D6"},
             {"kind": "burst", "joint": "hand_r", "point": (HL[0] + 6.0, HL[1], HL[2] + 4.0),
              "r0_lu": 5.0, "r1_lu": 10.0, "n": 4, "a0": -40.0, "arc": 80.0}],
     }

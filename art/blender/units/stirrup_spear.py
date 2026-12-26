@@ -157,21 +157,24 @@ def build(rig):
     g = Geo().capsule((19.5, -1.2, 46.0), q(27.6, -1.0, 63.0), 6.6, 4.4)
     g.clip((0, -7.2, 0), (0, -1, 0))
     rig.part("neck", g, COAT_LT, outline=0)
-    # the heavy mane as one roached crest along the top of the neck (not a row of lumps), the forelock on the head
-    g = Geo().capsule((13.0, 0, 50.0), (36.0, 0, 69.5), 5.0, 3.2)
-    g.capsule((13.0, 0, 50.0), (7.0, 0, 46.6), 5.0, 3.4)
+    # the heavy mane as one roached crest along the top of the neck (not a row of lumps), thick at the withers and
+    # ending behind the poll, below the ears (review round 2 nit: its end and the forelock hid the ears, the horse
+    # tell of the Destrier and the Cuirassier); the forelock on the head
+    g = Geo().capsule((13.0, 0, 50.0), (33.0, 0, 65.6), 5.8, 3.0)
+    g.capsule((13.0, 0, 50.0), (7.0, 0, 46.6), 5.8, 3.6)
     rig.part("neck", g, MANE, finish="hair")
     g = Geo()
-    for t in (0.2, 0.55):                                    # two heavy locks falling over the near side
-        a = (14.0 + 22.0 * t, -3.6, 50.0 + 19.5 * t)
-        g.capsule(a, (a[0] + 2.4, -4.6, a[2] - 5.6), 2.0, 1.0)
+    for t in (0.12, 0.38, 0.64):                             # three heavy locks falling over the near side
+        a = (14.0 + 19.0 * t, -4.0, 50.0 + 15.6 * t)
+        g.capsule(a, (a[0] + 2.6, -5.0, a[2] - 6.2), 2.2, 1.0)
     rig.part("neck", g, MANE, finish="hair", outline=0)
     head = Geo().blob(q(38, 0, 63), (12.0, 6.8, 7.6), p=2.4, rot=(0, 40, 0))
     head.blob(q(45.4, 0, 55.6), (6.8, 6.4, 6.2), p=2.2)
     head.blob(q(33.0, 0, 62.0), (6.8, 7.0, 6.6), p=2.2)
     ears = Geo()
-    for y in (-3.4, 3.4):
-        ears.lathe([(2.3, 0), (1.7, 2.6), (0, 5.6)], q(30.5, y, 70), q(29.4, y * 1.3, 76.0), segs=10)
+    for y, dx in ((-3.4, 0.0), (3.4, 2.2)):                  # pricked and tall, the far one a step ahead, so both
+        ears.lathe([(2.5, 0), (2.0, 3.6), (0, 8.4)], q(30.2 + dx, y, 69.2),  # tips show clear of mane and forelock
+                   q(31.4 + dx, y * 1.2, 77.5), segs=10)
     eye = Geo().blob(q(34.6, -5.6, 66.2), (2.4, 1.5, 2.7))
     hf = F.Face(rig, "hhead", [head, eye])
     rig.part("hhead", head, COAT)
@@ -194,9 +197,9 @@ def build(rig):
     rig.part("hhead", g, S.IRON_HI, finish="metal", outline=0.7)
     hf.mouths(K.scr(hf, q(48.0, -6.0, 50.8)), 5.0)
     # (no tassel under the jaw: it filled the throat, the gap that makes the head read as a horse's at 62 px)
-    rig.secondary("forelock", "hhead", q(31.0, 0, 71.0), q(37.5, 0, 62.5), max_deg=16, gain=1.2)
-    g = Geo().capsule(q(31.0, -1.0, 71.0), q(35.0, -1.8, 67.0), 3.2, 2.6)
-    g.capsule(q(35.0, -1.8, 67.0), q(37.8, -2.2, 62.6), 2.6, 1.1)
+    rig.secondary("forelock", "hhead", q(32.4, 0, 69.0), q(38.0, 0, 61.6), max_deg=16, gain=1.2)
+    g = Geo().capsule(q(32.4, -1.4, 69.0), q(35.6, -2.0, 66.0), 2.6, 2.3)    # from between the ears, low
+    g.capsule(q(35.6, -2.0, 66.0), q(38.0, -2.4, 61.8), 2.3, 1.0)
     rig.part("forelock", g, MANE, finish="hair")
     rig.secondary("tail", "horse", (-27.5, 0, 42), (-32.5, 0, 24), max_deg=16, gain=1.1)
     g = Geo().capsule((-27.5, 0, 42), (-32.5, 0, 35), 3.4, 4.2).capsule((-32.5, 0, 35), (-33.5, 0, 24), 4.2, 2.0)
