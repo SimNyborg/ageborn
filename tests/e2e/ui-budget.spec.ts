@@ -525,9 +525,26 @@ test.describe('item 55: the selected tab scrolls clear of the strip edges', () =
           await page.locator(`${c.strip} [aria-selected="true"]`).focus();
           for (const k of c.keys) await page.keyboard.press(k);
           await settle(page);
-          // the smooth scroll has no Web Animation for settle() to wait on
-          await page.waitForTimeout(800);
         }
+        // The smooth scroll has no Web Animation for settle() to wait on: wait until scrollLeft holds still for ten
+        // frames in a row (a fixed pause could be too short on a slow CI runner).
+        await page.waitForFunction(
+          (sel) =>
+            new Promise<boolean>((done) => {
+              const box = document.querySelector<HTMLElement>(sel)!;
+              let last = box.scrollLeft;
+              let still = 0;
+              const tick = () => {
+                still = box.scrollLeft === last ? still + 1 : 0;
+                last = box.scrollLeft;
+                if (still >= 10) done(true);
+                else requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }),
+          c.strip,
+          { timeout: 5000 },
+        );
         const r = await page.evaluate((sel) => {
           const box = document.querySelector<HTMLElement>(sel)!;
           const on = box.querySelector('[aria-selected="true"]')!.getBoundingClientRect();

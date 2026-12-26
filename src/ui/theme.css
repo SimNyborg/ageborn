@@ -120,6 +120,9 @@
   --ui-tier-platinum: #c4f2ea;
   /* Electric indigo since the 2026-09-29 ladder (the old violet #8b5cf6 was ΔE 5 from Epic). */
   --ui-tier-aeon: #5d3dff;
+  /* "New" markers (item 55 ui-11): a paper label with ink text and an ink rim. Green, gold and red already mean
+     in use, equipped and danger, and the rarity frames own cyan, amethyst and gold, so New takes none of them. */
+  --ui-new: var(--ui-text);
 
   /* ---- Light (3.7): one key light from the top-left ---------------------------------------- */
   --ui-light-angle: 160deg;
@@ -1420,8 +1423,9 @@ button.ui-chip {
 }
 /* New is good news, never the destructive red (item 55 ui-11): the unlock kicker's green. */
 .ui-tag--new {
-  background: var(--ui-good);
+  background: var(--ui-new);
   color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ui-ink);
 }
 .ui-tag--gold {
   background: var(--ui-primary);
