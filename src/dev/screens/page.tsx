@@ -22,6 +22,7 @@ import {
 } from '@/ui/screens/fixtures/matches';
 import { FIXTURE_NOW, FIXTURE_STATES, fixtureSave, type FixtureState } from '@/ui/screens/fixtures/saves';
 import { createPreviewServices } from '@/ui/screens/fixtures/services';
+import { fixtureBoard, BOARD_FIXTURES, type BoardFixture } from '@/ui/screens/fixtures/board';
 import { ScreenHost } from '@/ui/screens/ScreenHost';
 import { primeWarPathSeen } from '@/ui/screens/warPath/WarPathScreen';
 import { onlineMock, type OnlineMock } from '@/ui/screens/home/online';
@@ -49,7 +50,14 @@ export const title = 'Meta UI screens (WP9)';
  * (`ranksPreview`), the way they ship once their art passes. The live game never builds this content.
  */
 const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
-const content = RANKS_PREVIEW ? ranksPreview(liveContent) : liveContent;
+/**
+ * Queue item 15: `&merge=1` (dev builds only) previews every screen on the Future and Cosmic merge
+ * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
+ */
+const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+// loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
+const base = MERGE15_PREVIEW ? (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true }) : liveContent;
+const content = RANKS_PREVIEW ? ranksPreview(base) : base;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -67,6 +75,8 @@ interface Variant {
   tab?: TabId;
   /** Shows the Fort slot before battles play it (A16.14.7 preview, `setFortSlotPreview`). */
   forts?: boolean;
+  /** The leaderboard switched on with this fixture board (queue item 41). */
+  board?: BoardFixture;
 }
 
 /**
@@ -101,6 +111,12 @@ function firstLaunch(s: SaveDoc): SaveDoc {
     warPath: { ...s.warPath, stars: {}, crowns: {}, legacy: false },
     flags: {},
   };
+}
+
+/** Two stars on every main-path level up to this one (map order). */
+function starsThrough(level: string): Record<string, number> {
+  const order = content.warPath.order;
+  return Object.fromEntries(order.slice(0, order.indexOf(level) + 1).map((id) => [id, 2]));
 }
 
 /** The level just beaten is shown as not yet celebrated, so Home plays MR-41 (and MR-42 for a boss). */
@@ -253,6 +269,19 @@ const cardAt = (id: string, level: number): Variant => ({
 /** A Fort card's detail with the Fort slot open (A16.14.7). */
 const fortCard = (id: string): Variant => ({ ...card(id), forts: true, save: (s) => withForts(s) });
 
+/** Queue item 41: the leaderboard in every state (`#screens/leaderboard-joined/mid/844x390`). */
+const BOARD_VARIANTS: Variant[] = [
+  ...BOARD_FIXTURES.map((f): Variant => ({ id: `leaderboard-${f}`, label: `Leaderboard: ${f}`, board: f, route: () => [{ id: 'progress' }, { id: 'leaderboard' }] })),
+  { id: 'leaderboard-season', label: 'Leaderboard: season', board: 'joined', route: () => [{ id: 'progress' }, { id: 'leaderboard', tab: 'season' }] },
+  { id: 'progress-board', label: 'Progress tab: leaderboard joined', board: 'joined', route: () => [{ id: 'progress' }] },
+  { id: 'progress-board-new', label: 'Progress tab: leaderboard to join', board: 'new', route: () => [{ id: 'progress' }] },
+  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true }) },
+  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'settings-board', label: 'Settings: leaderboard joined', board: 'joined', route: () => [{ id: 'home' }, { id: 'settings' }] },
+  { id: 'settings-board-new', label: 'Settings: leaderboard not joined', board: 'new', route: () => [{ id: 'home' }, { id: 'settings' }] },
+];
+
 const VARIANTS: Variant[] = [
   { id: 'home', label: 'Home', route: () => [{ id: 'home' }] },
   { id: 'home-first', label: 'Home: first launch', route: () => [{ id: 'home' }], save: firstLaunch },
@@ -287,6 +316,20 @@ const VARIANTS: Variant[] = [
     route: () => [{ id: 'home' }, { id: 'warPath' }],
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
+  },
+  // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
+  {
+    id: 'warPath-moon',
+    label: 'War Path: the Moon chapter (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.cosmic.l02') } }),
+  },
+  {
+    id: 'warPath-chapter',
+    label: 'War Path: the City boss opens the Moon (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
+    prime: ceremony('wp.future.l10', 0),
   },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
@@ -371,6 +414,7 @@ const VARIANTS: Variant[] = [
   { id: 'warPlan', label: 'War Plan', route: () => [{ id: 'home' }, { id: 'warPlan' }] },
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },
   { id: 'army-bronze', label: 'Army tab: Bronze', tab: 'army', route: () => [{ id: 'warPlan', age: 'bronze' }] },
+  { id: 'army-future', label: 'Army tab: Future (with &merge=1: the merged age)', tab: 'army', route: () => [{ id: 'warPlan', age: 'future' }] },
   {
     id: 'army-warn',
     label: 'Army tab: advice and a gap',
@@ -429,6 +473,7 @@ const VARIANTS: Variant[] = [
   { id: 'profile', label: 'Profile', route: () => [{ id: 'home' }, { id: 'profile' }] },
   { id: 'settings', label: 'Settings', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'conquest', label: 'Conquest', route: () => [{ id: 'home' }, { id: 'conquest' }] },
+  ...BOARD_VARIANTS,
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
@@ -506,7 +551,7 @@ export default function ScreensPage() {
     v.prime?.(initial);
     const save = signal(initial);
     const router = createRouter({ id: 'home' });
-    const services = createPreviewServices({ save, content, router, opponent: v.opponent });
+    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}) });
     applyRoutes(router, v.route(), v.tab);
     return {
       save,

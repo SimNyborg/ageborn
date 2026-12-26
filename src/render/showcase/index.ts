@@ -25,7 +25,8 @@ export type HomeIslandMount = ((host: HTMLElement, req: HomeStageRequest) => Hom
 
 /**
  * The Customize diorama and Home's live island on one shared Pixi app. `shared` and `lastHome` (the newest
- * island stage) are for the dev hooks: the second context's textures and the island's frame cost.
+ * island stage, null once it is destroyed) are for the dev hooks: the second context's textures and the island's
+ * frame cost.
  */
 export interface MenuStages {
   diorama: DioramaMount | null;
@@ -111,7 +112,11 @@ export function menuStages(art: ArtProvider, o: Omit<DioramaDeps, 'content'> & {
       new LazyIsland(
         req,
         (mod ??= import('./home')).then((m) => (r: HomeStageRequest) => {
-          const s = new m.HomeStage(host, r, { art, shared, content, keepLease, ...(o.frames ? { frames: o.frames } : {}) });
+          // a destroyed island is let go of (it kept its host, the left Home screen, in memory: MEM follow-up)
+          const onDestroy = (gone: HomeStage): void => {
+            if (out.lastHome === gone) out.lastHome = null;
+          };
+          const s = new m.HomeStage(host, r, { art, shared, content, keepLease, onDestroy, ...(o.frames ? { frames: o.frames } : {}) });
           out.lastHome = s;
           return s;
         }),

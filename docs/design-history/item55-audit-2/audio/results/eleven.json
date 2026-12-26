@@ -1,0 +1,112 @@
+{
+ "base_hit": {
+  "centroid": 399,
+  "lufs200_file": -23.9,
+  "bands": {
+   "sub<120": 0.23,
+   "low120-500": 0.52,
+   "mid500-2k": 0.234,
+   "pres2-6k": 0.015,
+   "air>6k": 0.001
+  }
+ },
+ "coin_gain": {
+  "centroid": 10472,
+  "lufs200_file": -26.0,
+  "bands": {
+   "sub<120": 0.0,
+   "low120-500": 0.001,
+   "mid500-2k": 0.002,
+   "pres2-6k": 0.039,
+   "air>6k": 0.958
+  }
+ },
+ "die_bio": {
+  "centroid": 467,
+  "lufs200_file": -24.0,
+  "bands": {
+   "sub<120": 0.0,
+   "low120-500": 0.878,
+   "mid500-2k": 0.101,
+   "pres2-6k": 0.012,
+   "air>6k": 0.009
+  }
+ },
+ "hit_blunt": {
+  "centroid": 621,
+  "lufs200_file": -23.6,
+  "bands": {
+   "sub<120": 0.08,
+   "low120-500": 0.48,
+   "mid500-2k": 0.423,
+   "pres2-6k": 0.015,
+   "air>6k": 0.002
+  }
+ },
+ "hit_heavy": {
+  "centroid": 940,
+  "lufs200_file": -19.5,
+  "bands": {
+   "sub<120": 0.464,
+   "low120-500": 0.198,
+   "mid500-2k": 0.167,
+   "pres2-6k": 0.152,
+   "air>6k": 0.02
+  }
+ },
+ "hit_pierce": {
+  "centroid": 2275,
+  "lufs200_file": -23.5,
+  "bands": {
+   "sub<120": 0.097,
+   "low120-500": 0.516,
+   "mid500-2k": 0.152,
+   "pres2-6k": 0.089,
+   "air>6k": 0.146
+  }
+ },
+ "hit_slash": {
+  "centroid": 3257,
+  "lufs200_file": -22.7,
+  "bands": {
+   "sub<120": 0.051,
+   "low120-500": 0.423,
+   "mid500-2k": 0.041,
+   "pres2-6k": 0.264,
+   "air>6k": 0.22
+  }
+ },
+ "spawn_pop": {
+  "centroid": 1211,
+  "lufs200_file": -26.0,
+  "bands": {
+   "sub<120": 0.026,
+   "low120-500": 0.643,
+   "mid500-2k": 0.208,
+   "pres2-6k": 0.049,
+   "air>6k": 0.074
+  }
+ },
+ "swing_whoosh": {
+  "centroid": 391,
+  "lufs200_file": -32.0,
+  "bands": {
+   "sub<120": 0.003,
+   "low120-500": 0.896,
+   "mid500-2k": 0.083,
+   "pres2-6k": 0.015,
+   "air>6k": 0.003
+  }
+ },
+ "ui_click": {
+  "centroid": 1859,
+  "lufs200_file": -26.8,
+  "bands": {
+   "sub<120": 0.0,
+   "low120-500": 0.012,
+   "mid500-2k": 0.62,
+   "pres2-6k": 0.358,
+   "air>6k": 0.01
+  }
+ }
+}

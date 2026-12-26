@@ -1,5 +1,5 @@
 """Building blocks for the sound effects: transients, bodies, tails, bells, plucks, whooshes, debris,
-and General MIDI layers from FluidSynth.
+General MIDI layers from FluidSynth, and recorded bodies (`take`, the curated takes in `tools/audio/sources/`).
 
 Every effect is built as layers: a short transient (the click that makes it read at low volume), a
 body (the pitch and weight), and a tail (air, room, debris). Functions return mono float arrays at
@@ -253,6 +253,39 @@ def sample(program: int, midi: int, vel: int = 110, dur: float = 0.25, tail: flo
     """A recorded GM instrument note (woodblock 115, melodic tom 117, reverse cymbal 119, gunshot 127,
     pizzicato 45, ...), attack-aligned, optionally re-pitched and cut like `perc`."""
     x = _unit(repitch(lead_in(gm.one_shot(program, midi, dur, vel, tail=tail, bank=bank)), pitch))
+    if length is not None and len(x) > n_of(length):
+        x = fade(x[: n_of(length)], 0, min(0.04, length / 3))
+    return x
+
+
+SOURCES = Path(__file__).resolve().parents[1] / "sources"
+_TAKES: dict[str, np.ndarray] = {}
+
+
+def takes_of(family: str, set_: str = "p7") -> int:
+    """How many curated takes a family has (`tools/audio/sources/<set>/<family>.<k>.flac`)."""
+    return len(list((SOURCES / set_).glob(f"{family}.*.flac")))
+
+
+def take(family: str, k: int, pitch: float = 1.0, length: float | None = None, set_: str = "p7") -> np.ndarray:
+    """A recorded body (item 55 audit 2, P7): take `k` (wrapping) of a family of curated ElevenLabs takes, cut by
+    `eleven/curate_sources.py` (attack at 3 ms, tail cut, mono 48 kHz), at peak 1.0 like `sample`, optionally
+    re-pitched and cut to `length` seconds with a short fade. The recipes set its level and colour."""
+    n = takes_of(family, set_)
+    if n == 0:
+        raise FileNotFoundError(f"no sources for {set_}/{family}")
+    path = SOURCES / set_ / f"{family}.{k % n}.flac"
+    key = str(path)
+    if key not in _TAKES:
+        import soundfile as sf
+
+        x, sr = sf.read(path, dtype="float64", always_2d=False)
+        if x.ndim > 1:
+            x = x.mean(axis=1)
+        if sr != SR:
+            x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
+        _TAKES[key] = x
+    x = _unit(repitch(_TAKES[key], pitch))
     if length is not None and len(x) > n_of(length):
         x = fade(x[: n_of(length)], 0, min(0.04, length / 3))
     return x

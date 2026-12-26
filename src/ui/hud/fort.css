@@ -865,6 +865,12 @@
   color: var(--ui-ink, #1d1405);
 }
 
+/* Queue item 42: a Mint's ghost says what it pays in all ("Pays 250 over 1:40"). */
+.hud-fort-token-mint {
+  color: #8a5a00;
+  font-variant-numeric: tabular-nums;
+}
+
 .hud-fort-token-cost {
   display: inline-flex;
   align-items: center;

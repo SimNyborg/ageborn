@@ -13,7 +13,7 @@
  */
 import type { AgeId } from '@/contracts/ids';
 import { backdropPreviewUrl } from '../cosmetics/backdropPreview';
-import { SCENE_ART, sceneFormat, sceneThumbPath } from './scenes';
+import { SCENE_ALIASES, SCENE_ART, sceneFormat, sceneThumbPath } from './scenes';
 
 /** Whether a scene shows its age in space (the Customize weather preview turns snow into ice motes there). */
 export { isSpaceScene } from './scenes';
@@ -36,7 +36,7 @@ export function sceneIdOf(key: string | null): string | null {
 
 /** True when the visuals can draw `scene.<id>` in some age (`classic` is every age's classic scene). */
 export function hasSceneArt(id: string): boolean {
-  return Object.values(SCENE_ART).some((m) => m[id] !== undefined);
+  return Object.values(SCENE_ART).some((m) => m[id] !== undefined) || Object.values(SCENE_ALIASES).some((m) => m?.[id] !== undefined);
 }
 
 function appBaseUrl(): string {

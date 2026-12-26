@@ -1,8 +1,9 @@
 """Antimatter Rifler: Cosmic Age rare ranged Anti-heavy (CONTENT_PLAN 5.8). A heavy antimatter cannon, ~70 lu.
 
 Look (A11, Cosmic palette): a legion heavy trooper in the void undersuit and violet armour, the legion dome
-helmet (team brow band and crest, a dark visor with light violet eyes that act), a team chest plate with the pale
-star, team shoulder pads and team greaves. He shoulders a long antimatter cannon: a violet barrel inside a
+helmet (team brow band and crest, a dark visor with light violet eyes that act) with a targeting eyepiece swung
+down over the near eye (item 55 audit 2, art-7: the four legion troopers wore one dome), a team chest plate with the
+pale star, team shoulder pads and team greaves. He shoulders a long antimatter cannon: a violet barrel inside a
 star-white shroud with a team band, a glowing mint antimatter cell in a cage over the breech, a flared star-white
 muzzle. Spare cells ride in a star-white rack on his back.
 
@@ -53,19 +54,22 @@ MATERIAL_KINDS = FW.kinds_cosmic()
 G0 = (4.0, -15.0, 27.0)        # tube grip at rest (character space), the tube along +X above it
 TUBE_Z = 4.5                   # the tube axis sits this far above the grip
 FORE = 16.0
-MUZZLE = (G0[0] + 32.0, G0[1], G0[2] + TUBE_Z)
+BARREL = 30.0          # the barrel past the grip (art-7 tried 38: the sheet grew 6%, over the +2% budget)
+MUZZLE = (G0[0] + BARREL + 2.0, G0[1], G0[2] + TUBE_Z)
 
 
 def _tube(rig, j):
     gx, gy, gz = G0
     tz = gz + TUBE_Z
-    g = Geo().lathe([(0, 0), (2.6, 0.2), (2.6, 30.0), (0, 30.2)], (gx - 2.0, gy, tz), (gx + 30.0, gy, tz), segs=16)
+    g = Geo().lathe([(0, 0), (2.6, 0.2), (2.6, BARREL), (0, BARREL + 0.2)], (gx - 2.0, gy, tz), (gx + BARREL, gy, tz),
+                    segs=16)
     rig.part(j, g, F.VIOLET, finish="gloss", outline_hex=F.VIOLET_DK)            # barrel
     g = Geo().blob((gx + 8.0, gy, tz + 0.4), (12.0, 4.2, 4.0), p=3.2)            # team shroud
     rig.part(j, g, team=True)
     g = Geo().lathe([(0, -1.4), (4.8, -1.3), (4.8, 1.3), (0, 1.4)], (gx + 14.0, gy, tz + 0.4), (gx + 16.6, gy, tz + 0.4), segs=18)
     rig.part(j, g, F.STAR, finish="gloss", outline=0.6, outline_hex=F.STAR_TRIM)   # star-white band
-    g = Geo().lathe([(2.2, 0), (4.8, 0.2), (5.0, 3.2), (2.4, 3.4)], (gx + 28.0, gy, tz), (gx + 31.4, gy, tz), segs=18)
+    g = Geo().lathe([(2.2, 0), (4.8, 0.2), (5.0, 3.2), (2.4, 3.4)], (gx + BARREL - 2.0, gy, tz),
+                    (gx + BARREL + 1.4, gy, tz), segs=18)
     rig.part(j, g, F.STAR, finish="gloss", outline_hex=F.STAR_TRIM)              # flared muzzle
     g = Geo().sphere((gx + 2.0, gy - 1.0, tz + 6.0), 3.2, cuts=3)                # the antimatter cell
     rig.part(j, g, glow=W.MINT, outline=1.0, outline_hex="#1C8A6A")
@@ -126,6 +130,7 @@ def build(rig):
     rig.track("muzzle", "tube", MUZZLE)
     KI.loose(rig, "tube_loose", G0, lambda j: _tube(rig, j))
     FW.cosmic_helmet(rig, "dome")
+    W.scope_visor(rig)
     FW.cosmic_body(rig)
     rf = FC.Face(rig, "torso", [Geo().blob((-13.5, 0, 31.0), (2.6, 8.6, 10.0), p=3.4)])
     FW.panel_lines(rig, "torso", rf, [[FW.sc(rf, -13.6, z, -8.4), FW.sc(rf, -15.6, z, -7.4)] for z in (28.0, 34.0)],

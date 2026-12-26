@@ -304,6 +304,49 @@ The table is `reports/f2r2/reports/sig2-release/gates.md`. G9 and the six left-o
 hold-back's rows are read beside the drop's own Powder Monkey, Dispatch Rider and `raider_rush` rows in
 `short.medieval`.
 
+### Drop 2, F2 cloud round 3: five machines
+
+The third confirmation round (PLAN-2 8.7). It measures SIG-LEAD's round-3 candidate merged with `f2-gates` on
+`main-ipy06f`. The candidate (`f2-lead` dd86bede: 87e4ea3b and SIG-CONTENT's texts) makes these changes:
+- the Powder Monkey and the Dispatch Rider are held back (the owner's option b): today's cards under the Raider chip;
+- the Steam Golem's Momentum charges at today's pace;
+- the Iron Mantlet has HP 380;
+- the Grand Marshal's War Cry fires every 7 s;
+- the Armoured Car has Hardened 11.
+
+Drop 2's content is 8fd22de2, with the matrix sig2-902857be. Drop 1 (d20a3fe7) and the live game (7261ed9b) are as in
+round 2. The go file is `tools/gates/f2-round-3.json`, committed on top of the measured commit.
+
+The batch list is round 2's, less what this content makes moot. It plays 52 batches:
+- The held-back raiders are unchanged cards now, so `run.sh list` drops their two G1 rows by itself
+  (`g1.gunpowder.powder_monkey`, `g1.industrial.dispatch_rider`).
+- The hold-back column (`holdback.sh`) is gone: the content holds them back. The raider rush fields them by their
+  Raider chip, as round 2's hold-back did.
+- The probes' own variants stay: today's Dragoon and today's Steam Tractor.
+- `tunnel_stack` and the tunnelers' Bell rows ride in the G5 batches since 5346936.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(duels$\|kinds$\|(live\.)?g7\.exploits\.standard\.)` | the Standard B12, A18 and power rows and their references (4), the duels, `kinds` | about 42 |
+| 2 | `^(g1\.(stone\|bronze\|medieval\|gunpowder)\.\|g5\.(liverules\.)?short(\.medieval)?$)` | G1's showpieces and Gunpowder (9), G5 in Short and `short.medieval` with their live rules (4) | about 39 |
+| 3 | `^(g1\.industrial\.\|g6\.industrial\.)` | G1 Industrial (5), G6 Industrial (5) | about 40 |
+| 4 | `^(g1p\.\|g6\.gunpowder\.\|(live\.)?g7\.forts\.)` | the probes (6), G6 Gunpowder (3), the camps and their reference | about 41 |
+| 5 | `^(g5\.(liverules\.)?(standard\|full)$\|(live\.)?g7\.(mirror\.\|lane$))` | G5 in Standard and Full with their live rules (4), the mirrors and the lane with their references (8) | about 47 |
+
+The minutes are round 2's cloud times, with G5's batches longer by `tunnel_stack`. The five expressions cover the 52
+batches exactly once and match none of the six left out: `g7.exploits.short.*` and their references, `sigrows` and
+the bench. The shard commands are run 1's, with the shard's expression and no append. Results go to `gates-f2r3-<N>`.
+
+The measured commit is f2-lead dd86bede merged with `f2-gates` (a89f0b8): 87e4ea3b with SIG-CONTENT's texts, and item
+15's merged matrix, which only its merged builds read. The content hashes are those of 87e4ea3b. The tiny check, run on
+87e4ea3b merged with `main-ipy06f` (61e76bc, the same play): all 52 batches exit 0. `main-ipy06f`'s own changes since
+the lead's tree move neither drop: the 45 drop batches and the 7 reference batches came out field for field identical
+with the same tiny run on 87e4ea3b alone.
+
+**The merge** is round 2's with `f2r3` for `f2r2` and no hold-back folder: `M=reports/f2r3`, `git fetch origin
+"gates-f2r3-$n"`, the same completeness check (without its hold-back line) and `gates`. The table is
+`reports/f2r3/reports/sig2-release/gates.md`.
+
 ## The release-size plan for drop 1
 
 DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release; PLAN 10.2 lists what

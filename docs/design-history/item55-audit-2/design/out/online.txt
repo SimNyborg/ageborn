@@ -1,0 +1,41 @@
+## 1. 5000 tags
+  TwoWords (SwiftOtter)    38.5%
+  word+digits              33.9%
+  lower_words              9.4%
+  TwoWords+digits          8.0%
+  one word / other         4.4%
+  TheTwoWords              3.0%
+  xXWordXx                 2.9%
+  built from two dictionary words with capitals: 49.5%
+  commonest words: The 149, Xx 143, Sir 88, Lady 76, Moose 62, Ulv 61, Ferret 61, Fox 56, Baker 55, Pilot 55, Hawk 54, Blaze 53
+  pool: 64 adjectives, 81 nouns
+
+## 2. Ranked opponents by arena (400 seeds each)
+Arena 1: 1 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   pip 13%, C:ledger 10%, moss 10%, kettle 9%, C:tempest 9%, C:rook 9%, C:moss 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, C:pip 7%
+Arena 2: 7 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   kettle 13%, C:ledger 10%, ledger 10%, moss 9%, C:tempest 9%, C:rook 9%, C:moss 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, C:pip 7%
+Arena 3: 8 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   C:ledger 10%, C:tempest 9%, C:rook 9%, C:moss 9%, kettle 9%, ledger 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, boomsworth 8%, C:pip 7%, moss 7%
+Arena 4: 8 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   C:ledger 10%, C:tempest 9%, C:rook 9%, C:moss 9%, kettle 9%, boomsworth 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, twins 8%, C:pip 7%, ledger 7%
+Arena 5: 8 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   C:ledger 10%, C:tempest 9%, C:rook 9%, C:moss 9%, ledger 9%, twins 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, rook 8%, C:pip 7%, boomsworth 7%
+Arena 6: 8 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   C:ledger 10%, C:tempest 9%, C:rook 9%, C:moss 9%, boomsworth 9%, rook 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, tempest 8%, C:pip 7%, twins 7%
+Arena 7: 8 troop lists; with an AI disclosure on VS: 0/400; with 3+ Legendaries: 0/400
+   twins 13%, C:ledger 10%, tempest 10%, rook 9%, C:tempest 9%, C:rook 9%, C:moss 9%, C:twins 8%, C:boomsworth 8%, C:kettle 8%, C:pip 7%
+Arena 8: 9 troop lists; with an AI disclosure on VS: 82/400; with 3+ Legendaries: 82/400
+   warden 21%, rook 11%, tempest 11%, C:moss 8%, C:twins 8%, C:tempest 8%, C:boomsworth 7%, C:rook 7%, C:kettle 7%, C:pip 7%, C:ledger 7%
+   e.g. Dimitra_12: general.warden.disclosure | SilverSquirrel: general.warden.disclosure
+
+## 3. The troop lists behind Arena 1 and Arena 4 found players (per age of the format)
+Arena 1:
+  125× short: stone[bonker pebbler tuskback spear_hunter drum_shaman] bronze[hoplite javelineer war_chariot phalangite standard_bearer] medieval[footman longbowman destrier_knight pikeman friar]
+  39× short: stone[pebbler bonker tuskback spear_hunter drum_shaman] bronze[javelineer hoplite war_chariot phalangite standard_bearer] medieval[longbowman footman destrier_knight pikeman friar]
+  36× short: stone[drum_shaman pebbler tuskback spear_hunter bonker] bronze[hoplite javelineer war_chariot phalangite standard_bearer] medieval[friar longbowman destrier_knight pikeman footman]
+Arena 4:
+  40× short: stone[hunting_wolves pebbler tuskback spear_hunter sabertooth torch_runner bonker] bronze[hoplite rhodian_slingers war_chariot phalangite amazon_rider thracian_raider shield_bearer] medieval[squire_pair longbowman destrier_knight pikeman battering_ram brigand footman]
+  38× short: stone[bonker pebbler tuskback spear_hunter drum_shaman beast_caller woolly_rhino] bronze[hoplite javelineer war_chariot phalangite aulos_piper wooden_horse war_elephant] medieval[footman longbowman destrier_knight pikeman kennel_master siege_belfry greatsword_knight]
+  36× short: stone[bonker pebbler tuskback spear_hunter drum_shaman atlatl_thrower bolas_thrower] bronze[hoplite javelineer war_chariot phalangite scorpion cretan_archer rhodian_slingers] medieval[footman longbowman destrier_knight pikeman mangonel_cart yeoman_archer crossbowman]
+  31× short: stone[bonker pebbler tuskback spear_hunter sabertooth boulder_hurler bolas_thrower] bronze[hoplite javelineer war_chariot phalangite tragic_chorus belly_bowman rhodian_slingers] medieval[footman longbowman destrier_knight pikeman friar warhammer_sergeant crossbowman]

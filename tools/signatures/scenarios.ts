@@ -16,7 +16,8 @@
  *
  * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
  *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
- *   lane (the counter stops at least three quarters of it).
+ *   lane (the counter stops at least three quarters of it). It plays the raider's own age (`w1.<age>`), so the open
+ *   raid hits that age's base, not the Stone one (2026-12-25, as the `tunnel` scenario).
  * - `cover` (cover against arcs): the threat is a wall with shooters behind it (3 of the card, 3 of the age's
  *   straight Ranged Common) behind a screen of 3 Infantry Commons; the counter attacks with the wall's gold behind
  *   the same screen; both sides on Charge (a held wall's shooters stand out of range behind the flag, so any shooter
@@ -45,16 +46,19 @@
  * - `focus`: the counter (chaff or a summoner) attacks from p 400; the Focus troop holds at 450. Pass ≥ 60.
  * - `backstep`: the counter (fast melee or a leaper) runs in from p 300; the Backstep troop holds at 450. Pass ≥ 60;
  *   the hops are reported.
- * - `tunnel`: the tunneler starts on Charge at p 80 (it digs in at its spawn); the counter holds at its gate (80).
- *   Pass: the defended run keeps at most 25% of the open run's base damage (as the raid). The same run against the
- *   age's two baseline turrets alone (no counter) is reported: "gate turrets".
+ * - `tunnel` (item 8 3.4, 2026-12-25): one tunneler starts on Charge at p 80 (it digs in at its spawn) against one
+ *   counter standing at its gate, at p 20: between the surfacing point (40 lu out) and the gate, since a guard held
+ *   further out is no guard. It plays in the tunneler's own age (`w1.<age>`), so the open run hits that age's base.
+ *   Pass: the defended run keeps at most 25% of the open run's base damage (as the raid). Reported beside it: the same
+ *   run against the age's two baseline turrets alone ("gate turrets"), and the stack (item 8 section 5): three
+ *   tunnelers at once against one, two and three guards.
  * - `overrun`: the Overrun troop charges from p 250; the counter (braced or large) holds at 450. Pass ≥ 60; the
  *   tramples are reported.
  * - `line`: three of the `line` card hold at 450 behind two Infantry Commons (a Firing Line forms); the counter
  *   (artillery or a lob) attacks behind the same screen with the line's gold. Pass ≥ 60; the Firing Lines formed
  *   and the score with the Firing Line off are reported.
  */
-import type { AgeId, CardId, CompiledContent, FormationKind, Side, UnitDef } from '../../src/contracts';
+import type { AgeId, CardId, CompiledContent, FormatId, FormationKind, Side, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { BP, LANE_MLU, MILLI } from '../../src/core';
 import { createSim } from '../../src/sim';
@@ -97,6 +101,9 @@ export interface LaneSetup {
   until?: 'wiped' | 'side0';
   /** Turrets per side, on mounts 0, 1, ... (the `tunnel` scenario's gate turrets); none by default. */
   turrets?: [readonly CardId[], readonly CardId[]];
+  /** The match format (default `full`, which starts in the Stone age with its base); the `tunnel` scenario plays the
+   *  tunneler's one-age window, so its base is its own age's. */
+  format?: FormatId;
 }
 
 export interface LaneRun {
@@ -146,7 +153,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const plan = baselinePlan(content);
   const sim = createSim({
     seed: s.seed,
-    format: 'full',
+    format: s.format ?? 'full',
     content,
     sides: [sideConfig(content, plan, { level, label: 'Scenario A', isBot: false }), sideConfig(content, plan, { level, label: 'Scenario B', isBot: false })],
     training: { noClock: true },
@@ -339,6 +346,8 @@ export interface ScenarioResult {
   fired?: boolean;
   /** Drop 2's on-and-off scenarios: the counter's score (bp) over the same set-ups with the kind switched off. */
   offValue?: number;
+  /** The `tunnel` scenario's stack (reported, item 8 section 5): the share of the open stack's raid kept per guard count. */
+  stack?: { tunnelers: number; guards: number; kept: number }[];
 }
 
 /** PLAN-2 8.1 item 11: a kind may take at most this much (bp) from an answer whose rows are judged on against off. */
@@ -442,19 +451,23 @@ function judged(kind: ScenarioKind, threat: UnitDef, counter: UnitDef, scoreBp: 
 
 function raider(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
   const [nx, nc] = duelCounts(x.cost, c.cost);
+  // the raider's own one-age window and base (the lead's 2026-12-25 call, as the tunnel scenario's): "kept" must read
+  // a live base, and the Stone base is not the one a late raider meets
+  const format = ageFormat(content, x.age);
   const raid = (defended: boolean) => (seed: number): LaneSetup => ({
     groups: [[{ card: x.id, count: nx, p: 700 }], defended ? [{ card: c.id, count: nc, p: 380 }] : []],
     hold: [null, 380],
     seconds: 40,
     seed,
     until: 'side0',
+    format,
   });
   const held = seeded(content, seeds, raid(true));
   const open = seeded(content, seeds, raid(false));
   const kept = held.reduce((a, r) => a + r.baseDamage[1], 0);
   const full = open.reduce((a, r) => a + r.baseDamage[1], 0);
   const keptPct = full > 0 ? (kept * 100) / full : Number.NaN;
-  const note = `${nx} × ${x.id} vs ${nc} × ${c.id} holding its gate; raid ${Math.round(kept / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run; counter scores ${pctOf(counterScore(held, 1))}; ${held.reduce((a, r) => a + r.raidPast, 0)} run-pasts`;
+  const note = `${nx} × ${x.id} vs ${nc} × ${c.id} holding its gate, ${format}; raid ${Math.round(kept / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run (the ${x.age} base has ${content.ages[x.age]?.baseHp ?? 0}); counter scores ${pctOf(counterScore(held, 1))}; ${held.reduce((a, r) => a + r.raidPast, 0)} run-pasts`;
   return {
     kind: 'raider',
     threat: x.id,
@@ -622,29 +635,75 @@ function turretsOf(content: CompiledContent, age: AgeId): CardId[] {
   return (baselinePlan(content)[age]?.turrets ?? []).filter((t): t is CardId => t !== null);
 }
 
-/** The gate an army holds when it defends its base (own-side p, whole lu): the `tunnel` scenario's defenders. */
+/** Where the `tunnel` scenario's tunnelers start (own-side p, whole lu): near their own gate, where they dig in. */
 export const GATE_HOLD = 80;
 
-function tunnelScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
-  const [nx, nc] = duelCounts(x.cost, c.cost);
-  const turrets = turretsOf(content, x.age);
-  const run = (defenders: readonly LaneGroup[], guns: readonly CardId[]) => (seed: number): LaneSetup => ({
-    groups: [[{ card: x.id, count: nx, p: GATE_HOLD }], defenders],
-    hold: [null, GATE_HOLD],
+/**
+ * Where the `tunnel` scenario's guard stands (own-side p, whole lu): between the surfacing point, 40 lu before its
+ * gate, and the gate (item 8 3.4: a guard held further out lets the tunneler come up behind it).
+ */
+export const GATE_GUARD = 20;
+
+/** The stack the `tunnel` scenario reports beside the single tunneler (item 8 section 5), against 1 to this many guards. */
+export const TUNNEL_STACK = 3;
+
+/** The one-age window of an age (`w1.<age>`), so a scenario fights in front of that age's base; `full` if none. */
+function ageFormat(content: CompiledContent, age: AgeId): FormatId {
+  const f = `w1.${age}` as FormatId;
+  return content.formats[f] ? f : ('full' as FormatId);
+}
+
+/** `seeds` runs of `n` tunnelers `x` against `guards` × `guard` standing at the gate, or the gate turrets `guns` alone. */
+function tunnelRun(content: CompiledContent, x: UnitDef, n: number, guard: CardId | null, guards: number, guns: readonly CardId[], seeds: number): LaneRun[] {
+  const format = ageFormat(content, x.age);
+  return seeded(content, seeds, (seed) => ({
+    groups: [[{ card: x.id, count: n, p: GATE_HOLD }], guard !== null && guards > 0 ? [{ card: guard, count: guards, p: GATE_GUARD }] : []],
+    hold: [null, GATE_GUARD],
     seconds: 60,
     seed,
     until: 'side0',
     turrets: [[], guns],
-  });
-  const held = seeded(content, seeds, run([{ card: c.id, count: nc, p: GATE_HOLD }], []));
-  const open = seeded(content, seeds, run([], []));
-  const gunned = seeded(content, seeds, run([], turrets));
-  const sum = (rs: readonly LaneRun[]): number => rs.reduce((a, r) => a + r.baseDamage[1], 0);
-  const full = sum(open);
-  const share = (rs: readonly LaneRun[]): number => (full > 0 ? (sum(rs) * 100) / full : Number.NaN);
-  const kept = share(held);
-  const surfaced = open.reduce((a, r) => a + r.surfaced, 0);
-  const note = `${nx} × ${x.id} on Charge from p ${GATE_HOLD} vs ${nc} × ${c.id} holding its gate; raid ${Math.round(sum(held) / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run; ${surfaced} surfaced on the open lane over ${seeds} runs; against the gate turrets alone (${turrets.join(', ') || 'none'}) it keeps ${Number.isFinite(share(gunned)) ? `${share(gunned).toFixed(0)}%` : '-'}`;
+    format,
+  }));
+}
+
+const raidSum = (rs: readonly LaneRun[]): number => rs.reduce((a, r) => a + r.baseDamage[1], 0);
+const keptShare = (rs: readonly LaneRun[], open: number): number => (open > 0 ? (raidSum(rs) * 100) / open : Number.NaN);
+const pctText = (v: number): string => (Number.isFinite(v) ? `${v.toFixed(0)}%` : '-');
+
+/** The base damage (centi-HP, summed over `seeds` runs) one tunneler `x` deals on an open lane: `tunnelKept`'s base. */
+export function tunnelOpen(content: CompiledContent, x: UnitDef, seeds: number = SCENARIO_SEEDS): number {
+  return raidSum(tunnelRun(content, x, 1, null, 0, [], seeds));
+}
+
+/**
+ * The raid one tunneler `x` keeps against one `guard` at its gate, percent of the open run (the `tunnel` scenario's
+ * gated number; G3 reads it for a tunneler's answers). `open` (`tunnelOpen`, same seeds) saves replaying the open run.
+ */
+export function tunnelKept(content: CompiledContent, x: UnitDef, guard: CardId, seeds: number = SCENARIO_SEEDS, open?: number): number {
+  return keptShare(tunnelRun(content, x, 1, guard, 1, [], seeds), open ?? tunnelOpen(content, x, seeds));
+}
+
+function tunnelScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const turrets = turretsOf(content, x.age);
+  const openRuns = tunnelRun(content, x, 1, null, 0, [], seeds);
+  const full = raidSum(openRuns);
+  const held = tunnelRun(content, x, 1, c.id, 1, [], seeds);
+  const kept = keptShare(held, full);
+  const gunned = keptShare(tunnelRun(content, x, 1, null, 0, turrets, seeds), full);
+  const surfaced = openRuns.reduce((a, r) => a + r.surfaced, 0);
+  // the stack (reported): three tunnelers at once against one, two and three guards
+  const fullStack = raidSum(tunnelRun(content, x, TUNNEL_STACK, null, 0, [], seeds));
+  const stack = Array.from({ length: TUNNEL_STACK }, (_, i) => ({ tunnelers: TUNNEL_STACK, guards: i + 1, kept: keptShare(tunnelRun(content, x, TUNNEL_STACK, c.id, i + 1, [], seeds), fullStack) }));
+  const baseHp = content.ages[x.age]?.baseHp ?? 0;
+  const perRun = (v: number): number => Math.round(v / 100 / seeds);
+  const note = [
+    `1 × ${x.id} on Charge from p ${GATE_HOLD} vs 1 × ${c.id} standing at its gate (p ${GATE_GUARD}), ${ageFormat(content, x.age)}`,
+    `raid ${perRun(raidSum(held))} of ${perRun(full)} base HP per run (the ${x.age} base has ${baseHp})`,
+    `${surfaced} surfaced on the open lane over ${seeds} runs`,
+    `against the gate turrets alone (${turrets.join(', ') || 'none'}) it keeps ${pctText(gunned)}`,
+    `the stack (reported): ${TUNNEL_STACK} × ${x.id} keep ${stack.map((r) => `${pctText(r.kept)} against ${r.guards}`).join(', ')} × ${c.id} (open: ${perRun(fullStack)} base HP per run)`,
+  ].join('; ');
   return {
     kind: 'tunnel',
     threat: x.id,
@@ -656,6 +715,7 @@ function tunnelScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds:
     note,
     seeds,
     fired: surfaced > 0,
+    stack,
   };
 }
 

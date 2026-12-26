@@ -12,7 +12,7 @@ import { content } from '@/content';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import type { AgeId, BaseDressingView, BaseView, CosmeticKey, DioramaRequest, SideLook, SkinId, TeamPreset, VisualId } from '@/contracts';
 import { DRESSING_ANCHORS } from '@/visuals/cosmetics/dressing';
-import { DIORAMA_GROUND, DIORAMA_POLE_LU, DIORAMA_SPOTS_LU, DioramaStage, dioramaAnchors, dioramaFraming, dioramaGateX, dioramaMount, dioramaTurrets, resolveDiorama, SharedApp, type DioramaApp } from '../showcase/diorama';
+import { DIORAMA_ARENA, DIORAMA_POLE_LU, DIORAMA_SPOTS_LU, DioramaStage, dioramaAnchors, dioramaFraming, dioramaGateX, dioramaMount, dioramaTurrets, resolveDiorama, SharedApp, type DioramaApp } from '../showcase/diorama';
 import { WORLD_LEFT_LU } from '../layout';
 
 interface Lease {
@@ -177,7 +177,7 @@ describe('lazy start', () => {
     await flush();
     expect(t.art.leases).toHaveLength(1);
     const l = t.art.leases[0]!;
-    expect(l.o).toMatchObject({ age: 'medieval', skin: 'rose_keep', scene: null, arena: DIORAMA_GROUND.medieval });
+    expect(l.o).toMatchObject({ age: 'medieval', skin: 'rose_keep', scene: null, arena: DIORAMA_ARENA });
     expect(l.o.turrets).toEqual(dioramaTurrets(content, 'medieval'));
     // nothing is built while the files load: the UI keeps its still
     expect(t.art.calls.filter((c) => c.method === 'createBase')).toHaveLength(0);
@@ -185,7 +185,7 @@ describe('lazy start', () => {
     l.resolve();
     expect(await stage.ready).toBe(true);
     const calls = (m: string) => t.art.calls.filter((c) => c.method === m).map((c) => c.args[0] as Record<string, unknown>);
-    expect(calls('createBackdrop')).toEqual([{ left: 'medieval', right: 'medieval', arena: 'kingsmoat', skins: { left: 'backdrop.golden_dusk', right: 'backdrop.golden_dusk' }, scenes: { left: {}, right: {} } }]);
+    expect(calls('createBackdrop')).toEqual([{ left: 'medieval', right: 'medieval', arena: DIORAMA_ARENA, skins: { left: 'backdrop.golden_dusk', right: 'backdrop.golden_dusk' }, scenes: { left: {}, right: {} } }]);
     expect(calls('createBase')[0]).toMatchObject({ age: 'medieval', skins: { medieval: 'rose_keep' }, side: 0 });
     expect(calls('createTurret').map((o) => o['visualId'])).toEqual(dioramaTurrets(content, 'medieval'));
     expect(t.art.dressings).toHaveLength(1);

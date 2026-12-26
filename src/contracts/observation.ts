@@ -131,7 +131,7 @@ export interface Observation {
     /** Economy level (owned Economy research picks, A18.5.4). */
     treasury: number;
     mountsOwned: number;
-    turrets: ({ card: CardId; age: AgeId } | null)[];
+    turrets: (ObservedTurret | null)[];
     /** My Home and Field slots of the current loadout; null = empty (A2.9.1). */
     powers: Record<PowerSlot, ObservedPower | null>;
     /** The shared lockout (`economy.power.lockMs` lever): no cast before this tick; 0 when none. */
@@ -155,7 +155,7 @@ export interface Observation {
     xpBp: number;
     /** Their two reload rings (public) and cards once scouted; null = an empty slot. */
     powers: Record<PowerSlot, ObservedFoePower | null>;
-    turrets: ({ card: CardId; age: AgeId } | null)[];
+    turrets: (ObservedTurret | null)[];
     baseHpBp: number;
     stance: StanceMode;
     /** Their Hold flag, in their own-side p, lu. */
@@ -188,6 +188,9 @@ export interface Observation {
     fort?: Exclude<FortKind, 'trap'>;
     /** A fort still under scaffold (it does not block, fire or spawn yet). */
     scaffold?: boolean;
+    /** A Mint (queue item 42), public like its purse on the lane: payouts left, and ticks to the next one (0 while a scaffold). */
+    mintLeft?: number;
+    mintInTicks?: number;
     /** Signatures (DESIGN A18.17), public like HP: a Momentum troop that charges now (its next hit is the charge). */
     charging?: boolean;
     /** The formation it belongs to now (A18.17.5); absent when none. */
@@ -214,4 +217,16 @@ export interface Observation {
   }[];
   /** Traps of both sides (always visible, A16.14.3). */
   traps?: ObservedTrap[];
+}
+
+/**
+ * A turret on a mount as both sides see it. `rank` and `branch` (queue item 12 prototype, public like the turret
+ * itself) are present only on a ranked turret; `refitting` while its refit runs.
+ */
+export interface ObservedTurret {
+  card: CardId;
+  age: AgeId;
+  rank?: number;
+  branch?: number;
+  refitting?: boolean;
 }

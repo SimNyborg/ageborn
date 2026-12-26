@@ -7,12 +7,16 @@
 import { Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
+const liveContent = content;
 import type { FortView } from '@/contracts/art';
 import { portraitStillBase } from '../adapters/atlasPortrait';
 import type { AtlasData } from '../adapters/atlas';
 import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
 import { AtlasFortView, fortCrumbleStage } from '../fortViews/atlasFortView';
+import { contentFor } from '@/content/drops';
+import { artAgeOf } from '../artAge';
 import { FORT_SHEETS, FORT_VISUALS, fortSheetSource, fortSource, LEVY_SCALE, LEVY_VISUALS } from '../forts';
+import { AGE_PUPPETS } from '../puppets';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
@@ -35,17 +39,25 @@ describe('fort visuals match the content (A16.14.4)', () => {
     for (const f of Object.values(content.forts)) expect(f.visualId).toBe(`fort.${f.id}`);
   });
 
-  it('lists every levy with its age and the Common it is drawn from', () => {
-    const levies = Object.values(content.units).filter((u) => u.levy);
-    expect(LEVY_VISUALS.map((l) => l.id).sort()).toEqual(levies.map((u) => u.id).sort());
+  it('lists every levy with its age and the Common it is drawn from (live, and item 15\'s merged build)', () => {
+    const merged = contentFor({ signatures: 0, merge15: true });
+    const levies = [...Object.values(content.units), ...Object.values(merged.units)].filter((u) => u.levy);
+    expect(LEVY_VISUALS.map((l) => l.id).sort()).toEqual([...new Set(levies.map((u) => u.id))].sort());
     for (const l of LEVY_VISUALS) {
-      const inf = content.units[l.infantry];
+      const c = l.id in liveContent.units ? liveContent : merged;
+      const inf = c.units[l.infantry];
       // the Infantry Common, or the ranged or brute Common of a camp variant's `levyFrom` (X0, CONTENT_PLAN 5.2)
       expect(['infantry', 'ranged', 'heavy'], l.id).toContain(inf?.group);
-      if (inf?.group !== 'infantry') expect(content.units[l.id]?.attacks[0]?.projectile !== undefined, l.id).toBe(inf?.group === 'ranged');
+      if (inf?.group !== 'infantry') expect(c.units[l.id]?.attacks[0]?.projectile !== undefined, l.id).toBe(inf?.group === 'ranged');
+      if (inf?.group !== 'infantry') expect(c.units[l.id]?.attacks[0]?.projectile, l.id).toEqual(inf?.attacks[0]?.projectile);
       expect(inf?.rarity, l.id).toBe('common');
-      expect(inf?.age, l.id).toBe(l.age);
-      expect(content.units[l.id]?.age).toBe(l.age);
+      // listed under its art family, which is its Common's (the content age, except in the merged build)
+      if (inf) expect(artAgeOf(inf), l.id).toBe(l.age);
+      const levy = c.units[l.id];
+      if (levy) expect(artAgeOf(levy), l.id).toBe(l.age);
+      if (c === liveContent) expect(levy?.age, l.id).toBe(l.age);
+      // its placeholder body is its Common's own puppet, never the age's Infantry fallback
+      expect(AGE_PUPPETS[l.age].units.some((p) => p.id === `unit.${l.infantry}`), l.id).toBe(true);
     }
   });
 });

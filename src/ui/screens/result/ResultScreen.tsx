@@ -6,6 +6,8 @@
  * primary bottom-right, in the same spot as Home's Play, chosen by {@link resultActions}: Continue,
  * Try again, Next battle, Open capsule or Home; the next battle is always at most one tap away.
  */
+import { ordinal } from '../board/model';
+import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
 import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
@@ -20,6 +22,7 @@ import { ActionBar, type ActionBarProps } from '../../components/Layout';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
+import { StakesCause, stakesCauseKind } from './StakesCause';
 import {
   AmberIcon,
   CapsuleIcon,
@@ -67,7 +70,7 @@ import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
 import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -214,17 +217,27 @@ function RewardRow(p: {
   testid: string;
   /** Amber or Dust: the row's icon is where the collect moment's pieces burst from (queue item 48). */
   currency?: 'amber' | 'dust';
+  /** The value sits on the title line, so the lines under it get the row's whole width (the Promoted step). */
+  valueOnTitle?: boolean;
 }) {
+  const value = p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null;
   return (
     <li class={`result-reward result-reward--${p.tone ?? 'gold'}`} data-testid={p.testid}>
       <span class="result-reward__icon" data-currency={p.currency}>
         {p.icon}
       </span>
       <span class="result-reward__main">
-        <span class="result-reward__label">{p.label}</span>
+        {p.valueOnTitle ? (
+          <span class="result-reward__head">
+            <span class="result-reward__label">{p.label}</span>
+            {value}
+          </span>
+        ) : (
+          <span class="result-reward__label">{p.label}</span>
+        )}
         {p.children}
       </span>
-      {p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null}
+      {p.valueOnTitle ? null : value}
     </li>
   );
 }
@@ -430,7 +443,9 @@ function ProgressStage(p: { progress: ResultProgress }) {
         ? g.done
           ? t('ui.result.progress.warChestDone')
           : t('ui.result.progress.warChest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
-        : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
+        : g.kind === 'conqueror'
+          ? t('campaign.result.conqueror', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
+          : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
   const icon = g.kind === 'road' ? <RoadIcon size={32} /> : g.kind === 'warChest' ? <CrateIcon size={34} /> : <StarIcon size={32} />;
   if (g.kind === 'warPath') {
     const wl = t('warPath.ui.progressStars', { region: t(`warPath.region.${g.region ?? 'stone'}`), n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
@@ -487,11 +502,18 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   useEffect(() => {
     if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
   }, []);
-  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in); once the swap
+  // has played, the plain framed avatar takes its place again (the swap draws the avatar with a coloured rim under it).
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (wornAt === null) return undefined;
-    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
-    return () => clearTimeout(id);
+    setSettled(false);
+    const sound = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    const settle = setTimeout(() => setSettled(true), kit.reduceMotion ? FRAME_SWAP_REDUCED_MS : FRAME_SWAP_MS);
+    return () => {
+      clearTimeout(sound);
+      clearTimeout(settle);
+    };
   }, [wornAt]);
   if (!r) return null;
   return (
@@ -507,12 +529,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
         ) : undefined
       }
       tone="good"
+      valueOnTitle
     >
       <span class="result-rank__name">{t(r.nameKey)}</span>
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          {wornAt !== null ? (
+          {wornAt !== null && !settled ? (
             <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
               <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
             </FrameSwap>
@@ -657,11 +680,14 @@ function SummaryChip(p: { r: RewardStep }) {
  * collapsed "Also earned" row nobody saw it). The Anti-heavy tip names a card and an age and offers
  * that age's Army tab, where the card can be added; the wave tip has no variables and no button.
  */
-function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string }) {
+function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string; tipAtMs?: number }) {
   const { t, content, router } = useUi();
   const cardKey = p.tipCard ? content.units[p.tipCard]?.nameKey : undefined;
   const age = p.tipAge as AgeId | undefined;
-  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '' };
+  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '', time: p.tipAtMs !== undefined ? formatClock(p.tipAtMs) : '' };
+  // queue item 58 change 2: the defeat's real cause takes the tip's place, with its own look
+  const cause = stakesCauseKind(p.tipKey);
+  if (cause) return <StakesCause kind={cause} text={t(p.tipKey, tipVars)} />;
   return (
     <div class="result-tip" data-testid="result-tip" onClick={(e) => e.stopPropagation()}>
       <span class="result-tip__icon" aria-hidden="true">
@@ -1044,6 +1070,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
               {lastReason}
             </span>
           ) : null}
+          {info.board && services.board ? <BoardResultLine board={services.board} attempt={info.board.attempt} /> : null}
         </>
       }
       recap={
@@ -1081,7 +1108,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           onClick={skipOne}
           ref={rewardsRef}
         >
-          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} /> : null}
+          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} tipAtMs={info.tipAtMs} /> : null}
           <h2 class="result__h" id="result-rewards-title">
             {t('ui.result.rewards')}
           </h2>
@@ -1117,6 +1144,42 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     >
       {starter.dialog}
     </ResultLayout>
+  );
+}
+
+/**
+ * A leaderboard run's verdict inside step 1 (queue item 41, design 6.2): "Checking your run" until the server has
+ * replayed it, then the place (which opens the board at your row) or "Not listed". No staged step of its own.
+ */
+function BoardResultLine(p: { board: BoardUi; attempt: string }) {
+  const { t, locale, router } = useUi();
+  const run = p.board.runs.value.find((r) => r.attempt === p.attempt);
+  if (!run) return null;
+  const diff = t(`ui.mode.daily.${run.difficulty}`);
+  if (run.status === 'listed' && run.place)
+    return (
+      <button type="button" class="result__board is-listed" data-testid="result-board" onClick={() => router.go({ id: 'leaderboard', difficulty: run.difficulty })}>
+        <CrownIcon size={16} />
+        {t('ui.board.placed', { place: ordinal(run.place, t, locale), difficulty: diff })}
+      </button>
+    );
+  if (run.status === 'held' || run.status === 'unchecked')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.held')}
+      </span>
+    );
+  if (run.status === 'practice')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.practiceResult')}
+      </span>
+    );
+  return (
+    <span class="result__board is-checking" data-testid="result-board" role="status">
+      <span class="result__boardSpin" aria-hidden="true" />
+      {t('ui.board.checking')}
+    </span>
   );
 }
 

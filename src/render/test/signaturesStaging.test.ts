@@ -205,6 +205,53 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('a closed shell holds still: each member keeps one row target, and its drawn y, for the whole closed phase', () => {
+    // the motion review (polish-fix 5): the group's row was read anew from the sticky staging rows each frame, which
+    // fed the shell's own half-row move back in, so the targets cycled through five rows and the shell bobbed
+    const ids = [11, 12, 13, 14];
+    const xs = [500_000, 482_000, 464_000, 446_000];
+    const events: SimEvent[] = [
+      ...ids.map((id, i) => spawn(id, 0, 'hoplite', xs[i] as number)),
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      { tick: 3, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      ...ids.map((id): SimEvent => ({ tick: 150, e: 'testudo', id, phase: 'opening' })),
+      { tick: 150, e: 'unformed', side: 0, kind: 'testudo', ids },
+    ];
+    const s = setup(events);
+    const stageRows = (): Map<number, number> => (s.view as unknown as { stageRows: Map<number, number> }).stageRows;
+    // past the lock's gather and the rows' easing
+    runTo(s, 40);
+    const v = ids.map((_, i) => s.art.views.get(i + 1)!);
+    const rowsSeen = ids.map(() => new Set<number>());
+    const ysSeen = ids.map(() => new Set<string>());
+    let acc = 0;
+    for (let f = 0; f < 300 && s.sim.state.tick < 140; f++) {
+      acc += 1000 / 60;
+      while (acc >= 50 && s.sim.state.tick < 140) {
+        acc -= 50;
+        s.view.onEvents(s.sim.step([]));
+      }
+      s.view.render(acc / 50, 1000 / 60);
+      ids.forEach((id, i) => {
+        rowsSeen[i]!.add(stageRows().get(id)!);
+        ysSeen[i]!.add(v[i]!.lastPose!.y.toFixed(3));
+      });
+    }
+    expect(s.sim.state.tick).toBe(140);
+    expect(rowsSeen.map((r) => r.size)).toEqual([1, 1, 1, 1]);
+    expect(ysSeen.map((r) => r.size)).toEqual([1, 1, 1, 1]);
+    // still the shell's two rows, 12 lu apart, inside the ground
+    const rows = ids.map((id) => stageRows().get(id)!);
+    expect((rows[0] as number) - (rows[1] as number)).toBeCloseTo(2 * SHELL_ROW_HALF_LU, 6);
+    expect(rows[0]).toBe(rows[2]);
+    for (const r of rows) {
+      expect(r).toBeGreaterThanOrEqual(GROUND_ROW_MIN_LU);
+      expect(r).toBeLessThanOrEqual(GROUND_ROW_MAX_LU);
+    }
+    s.view.destroy();
+  });
+
   it('with the sim naming a shell only while it is shut (SIM M3), the shell locks and shows at once and still breaks', () => {
     const ids = [11, 12, 13, 14];
     const xs = [500_000, 482_000, 464_000, 446_000];

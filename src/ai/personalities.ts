@@ -7,7 +7,7 @@
  * not import `src/content` (DESIGN B2), so it reads the General table through the contract's untyped
  * `CompiledContent.generals` slot with a runtime shape check, and falls back to the Balanced brain.
  */
-import type { BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
+import type { AgeId, BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
 import { BP } from '@/core';
 import type { SigStyle } from './signatures';
 
@@ -80,6 +80,12 @@ export interface Personality {
    * signature facts; it applies only on content with a signature drop in play (`signatures.ts` `sigStyleBonus`).
    */
   sigStyle: SigStyle;
+  /**
+   * Turret paths (queue item 12 prototype, `paths.ts`): bp added to the turret weight of a turret-rank candidate
+   * (Moss ranks eagerly), and Generals who never rank a turret (Kettle spends on troops).
+   */
+  turretRankBiasBp: number;
+  neverRanksTurrets: boolean;
 }
 
 /** A7.2: "The bot Charges past mid-lane only when myArmy ≥ 1.3 × D". */
@@ -109,6 +115,8 @@ const BASE: Personality = {
   fortEager: false,
   fortAnswer: false,
   sigStyle: {},
+  turretRankBiasBp: 0,
+  neverRanksTurrets: false,
 };
 
 /** Personality rules by id. Content supplies the weights, counter weight and signature cards. */
@@ -131,6 +139,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortPrefer: ['camp'],
     // A18.17.11: raids and charges.
     sigStyle: { raider: 1500, momentum: 2000 },
+    // Queue item 12 prototype: the gold goes to troops, never to turret ranks.
+    neverRanksTurrets: true,
   },
   // Mama Moss: "Early turrets, Hold, pushes in Overdrive".
   // A16.14.7: walls and traps first, 2 alive whenever legal.
@@ -145,6 +155,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortEager: true,
     // A18.17.11: walls and shooters.
     sigStyle: { cover: 2500, shooter: 1000 },
+    // Queue item 12 prototype: ranks her turrets early (and her defences bias takes the walls).
+    turretRankBiasBp: 8000,
   },
   // Baroness Ledger: "Treasury 3 by 2:30, evolves first, weak before 1:00".
   greedy: {
@@ -157,7 +169,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     // A18.5.8: Economy first (Guildhall is Economy III, v1.1: joins the bias with its pick)
     researchBiasBp: { economy: 8000 },
     opening: ['train:infantry', 'treasury', 'train:ranged', 'treasury|train:infantry'],
-    // A16.14.7: never towers (price).
+    // A16.14.7: never towers (price). Queue item 42: the Mint first (live content has none: her wall as before).
+    fortPrefer: ['mint'],
     fortNever: ['tower'],
     // A18.17.11: Hardened heavies.
     sigStyle: { hardened: 2500 },
@@ -223,6 +236,8 @@ export interface GeneralInfo {
   signatureCards: CardId[];
   neverEvolves: boolean;
   scripted: boolean;
+  /** Item 55 design-4: the weights of the age's twin (Ada & Ivo), by age id; empty for every other General. */
+  ageWeights: Partial<Record<AgeId, Weights>>;
 }
 
 const WEIGHT_KEYS: readonly (keyof Weights)[] = ['aggr', 'turret', 'economy', 'greed', 'patience', 'legendary', 'hold'];
@@ -238,6 +253,17 @@ function readWeights(v: unknown): Weights | null {
     const w = o[k];
     if (typeof w !== 'number' || !Number.isFinite(w)) return null;
     out[k] = w;
+  }
+  return out;
+}
+
+/** A General's per-age weights (item 55 design-4), skipping any age whose set is not seven numbers. */
+function readAgeWeights(v: unknown): Partial<Record<AgeId, Weights>> {
+  if (!v || typeof v !== 'object') return {};
+  const out: Partial<Record<AgeId, Weights>> = {};
+  for (const [age, w] of Object.entries(v as Record<string, unknown>)) {
+    const read = readWeights(w);
+    if (read) out[age as AgeId] = read;
   }
   return out;
 }
@@ -262,6 +288,7 @@ export function readGeneral(content: CompiledContent, id: string): GeneralInfo |
     signatureCards: cards,
     neverEvolves: g.neverEvolves === true,
     scripted: g.scripted === true,
+    ageWeights: readAgeWeights(g.ageWeights),
   };
 }
 
@@ -326,6 +353,9 @@ export interface BotProfileOptions {
   stanceLocked?: boolean;
   /** Last Stand is automatic-only for this side (`training.manualLastStand`), so the bot never fires it. */
   autoLastStand?: boolean;
+  /** Item 58 phase B's floor phase-in (`BotProfile.arena`, `matchesPlayed`): the player's arena and matches played. */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**
@@ -347,5 +377,7 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
     mistakeBonusBp: Math.max(0, Math.trunc(o.mistakeBonusBp ?? 0)),
     weights: g ? { ...g.weights } : { ...BALANCED_WEIGHTS },
     openings,
+    ...(o.arena !== undefined ? { arena: Math.max(1, Math.trunc(o.arena)) } : {}),
+    ...(o.matchesPlayed !== undefined ? { matchesPlayed: Math.max(0, Math.trunc(o.matchesPlayed)) } : {}),
   };
 }

@@ -1,0 +1,198 @@
+[
+ {
+  "a": "music.bronze",
+  "b": "music.cosmic",
+  "bar_loudness_corr": 0.893,
+  "bar_chroma_sim": 0.884,
+  "bar_timbre_sim": 0.516
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.future",
+  "bar_loudness_corr": 0.89,
+  "bar_chroma_sim": 0.874,
+  "bar_timbre_sim": 0.24
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.gunpowder",
+  "bar_loudness_corr": 0.917,
+  "bar_chroma_sim": 0.926,
+  "bar_timbre_sim": 0.587
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.industrial",
+  "bar_loudness_corr": 0.895,
+  "bar_chroma_sim": 0.905,
+  "bar_timbre_sim": 0.569
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.medieval",
+  "bar_loudness_corr": 0.898,
+  "bar_chroma_sim": 0.921,
+  "bar_timbre_sim": 0.654
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.935,
+  "bar_chroma_sim": 0.907,
+  "bar_timbre_sim": 0.505
+ },
+ {
+  "a": "music.bronze",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.912,
+  "bar_chroma_sim": 0.947,
+  "bar_timbre_sim": 0.579
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.future",
+  "bar_loudness_corr": 0.978,
+  "bar_chroma_sim": 0.871,
+  "bar_timbre_sim": 0.606
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.gunpowder",
+  "bar_loudness_corr": 0.905,
+  "bar_chroma_sim": 0.916,
+  "bar_timbre_sim": 0.504
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.industrial",
+  "bar_loudness_corr": 0.76,
+  "bar_chroma_sim": 0.869,
+  "bar_timbre_sim": 0.534
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.medieval",
+  "bar_loudness_corr": 0.775,
+  "bar_chroma_sim": 0.889,
+  "bar_timbre_sim": 0.46
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.959,
+  "bar_chroma_sim": 0.888,
+  "bar_timbre_sim": 0.615
+ },
+ {
+  "a": "music.cosmic",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.871,
+  "bar_chroma_sim": 0.881,
+  "bar_timbre_sim": 0.671
+ },
+ {
+  "a": "music.future",
+  "b": "music.gunpowder",
+  "bar_loudness_corr": 0.875,
+  "bar_chroma_sim": 0.871,
+  "bar_timbre_sim": 0.48
+ },
+ {
+  "a": "music.future",
+  "b": "music.industrial",
+  "bar_loudness_corr": 0.723,
+  "bar_chroma_sim": 0.805,
+  "bar_timbre_sim": 0.535
+ },
+ {
+  "a": "music.future",
+  "b": "music.medieval",
+  "bar_loudness_corr": 0.752,
+  "bar_chroma_sim": 0.91,
+  "bar_timbre_sim": 0.329
+ },
+ {
+  "a": "music.future",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.952,
+  "bar_chroma_sim": 0.942,
+  "bar_timbre_sim": 0.698
+ },
+ {
+  "a": "music.future",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.833,
+  "bar_chroma_sim": 0.885,
+  "bar_timbre_sim": 0.364
+ },
+ {
+  "a": "music.gunpowder",
+  "b": "music.industrial",
+  "bar_loudness_corr": 0.909,
+  "bar_chroma_sim": 0.895,
+  "bar_timbre_sim": 0.856
+ },
+ {
+  "a": "music.gunpowder",
+  "b": "music.medieval",
+  "bar_loudness_corr": 0.91,
+  "bar_chroma_sim": 0.935,
+  "bar_timbre_sim": 0.843
+ },
+ {
+  "a": "music.gunpowder",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.917,
+  "bar_chroma_sim": 0.898,
+  "bar_timbre_sim": 0.722
+ },
+ {
+  "a": "music.gunpowder",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.93,
+  "bar_chroma_sim": 0.915,
+  "bar_timbre_sim": 0.413
+ },
+ {
+  "a": "music.industrial",
+  "b": "music.medieval",
+  "bar_loudness_corr": 0.962,
+  "bar_chroma_sim": 0.887,
+  "bar_timbre_sim": 0.807
+ },
+ {
+  "a": "music.industrial",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.859,
+  "bar_chroma_sim": 0.849,
+  "bar_timbre_sim": 0.693
+ },
+ {
+  "a": "music.industrial",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.919,
+  "bar_chroma_sim": 0.891,
+  "bar_timbre_sim": 0.457
+ },
+ {
+  "a": "music.medieval",
+  "b": "music.modern",
+  "bar_loudness_corr": 0.88,
+  "bar_chroma_sim": 0.914,
+  "bar_timbre_sim": 0.576
+ },
+ {
+  "a": "music.medieval",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.928,
+  "bar_chroma_sim": 0.921,
+  "bar_timbre_sim": 0.409
+ },
+ {
+  "a": "music.modern",
+  "b": "music.stone",
+  "bar_loudness_corr": 0.912,
+  "bar_chroma_sim": 0.906,
+  "bar_timbre_sim": 0.462
+ }
+]

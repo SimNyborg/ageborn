@@ -451,6 +451,10 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
 }
+/* A chip jump lays every section out for real while it picks its target (CardDex `measureSections`). */
+.dex.is-measuring .dex-age {
+  content-visibility: visible;
+}
 .dex-age__head {
   position: sticky;
   top: calc(var(--dex-head-top) - 1px);
@@ -533,6 +537,32 @@
 }
 .dex-age.is-done .dex-meter > span {
   background: linear-gradient(180deg, #ffe58a, #e9a92c);
+}
+/* Item 15: a headed group inside an age (the merged Future's crews: the City, the Fleet, the Moon). */
+.dex-crew + .dex-crew {
+  margin-top: 6px;
+}
+.dex-crew__name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 2px 10px;
+  color: var(--age, var(--ui-text));
+  font: 700 var(--ui-fs-body) / var(--ui-lh-body) var(--ui-font-display);
+  letter-spacing: 0.01em;
+}
+.dex-crew__name::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--age, var(--ui-text)) 35%, transparent);
+}
+.dex-crew__name small {
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / 1 var(--ui-font-text);
+  font-variant-numeric: tabular-nums;
 }
 .dex-grid {
   display: grid;

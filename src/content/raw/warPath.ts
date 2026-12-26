@@ -13,11 +13,8 @@
  * not carry a victory rule yet), fixed loadouts, lane features, relics.
  */
 import type { AgeId, CapsuleTier, CardId, FormatId } from '@/contracts/ids';
-import type { Difficulty, GeneralId, ModifierId, StarGoal, WarPathLevel, WarPathRegion, WarPathRole, WarPathTables } from '../types';
+import type { Difficulty, GeneralId, ModifierId, StarGoal, WarPathChapter, WarPathLevel, WarPathRegion, WarPathRole, WarPathTables } from '../types';
 import { WINDOW_CLOCKS, windowFormatId } from './economy';
-
-/** Ages in map order (the 8-age map). */
-const AGES: readonly AgeId[] = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
 
 /** A18.7.2: role, tier offset and window length of levels 1-10. */
 const SAWTOOTH: readonly { role: WarPathRole; tierOffset: number; window: number }[] = [
@@ -33,8 +30,15 @@ const SAWTOOTH: readonly { role: WarPathRole; tierOffset: number; window: number
   { role: 'boss', tierOffset: 2, window: 4 },
 ];
 
-interface RegionRow {
+export interface RegionRow {
   age: AgeId;
+  /**
+   * Item 15 (the merge, `raw/merge15`): a row that is the second chapter of the region of `chapterOf` instead of a
+   * region of its own. Its levels keep their own ids (`wp.<age>.l01`, stable forever, A18.7.1), join that region's
+   * level list after its own, number on from 11 and play that region's windows; their tier offsets carry the gap
+   * between the two rows' base tiers, so each half keeps its own tier. Absent on every live row.
+   */
+  chapterOf?: AgeId;
   /** A18.6.2 Normal base tier. */
   baseTier: number;
   /** The opponent's card level in this region (the boss plays one higher). */
@@ -58,7 +62,7 @@ interface RegionRow {
   sides?: { s1: GeneralId; s2: GeneralId };
 }
 
-const REGIONS: readonly RegionRow[] = [
+export const REGIONS: readonly RegionRow[] = [
   {
     age: 'stone',
     baseTier: 0,
@@ -233,29 +237,42 @@ function levelId(age: AgeId, index: number): string {
   return `wp.${age}.l${String(index).padStart(2, '0')}`;
 }
 
-function buildLevels(): { regions: WarPathRegion[]; levels: Record<string, WarPathLevel>; order: string[] } {
+/**
+ * The regions, levels and map order of a region table (`REGIONS` live; item 15's merged table in `raw/merge15`). A row
+ * with `chapterOf` joins the region of that age as its next chapter (see {@link RegionRow}); every other row is a region
+ * of its own, at its place in `rows` (its window position).
+ */
+export function buildLevels(rows: readonly RegionRow[] = REGIONS): { regions: WarPathRegion[]; levels: Record<string, WarPathLevel>; order: string[] } {
   const regions: WarPathRegion[] = [];
   const levels: Record<string, WarPathLevel> = {};
   const order: string[] = [];
-  REGIONS.forEach((r, ri) => {
+  const ages = rows.filter((r) => r.chapterOf === undefined).map((r) => r.age);
+  rows.forEach((r) => {
+    const host = r.chapterOf === undefined ? null : regions.find((x) => x.age === r.chapterOf);
+    if (r.chapterOf !== undefined && !host) throw new Error(`War Path: chapter ${r.age} names no region before it (${r.chapterOf})`);
+    const region = r.chapterOf ?? r.age;
+    const ri = ages.indexOf(region);
+    const hostRow = host ? rows.find((x) => x.age === host.age && x.chapterOf === undefined) : undefined;
+    const tierShift = hostRow ? r.baseTier - hostRow.baseTier : 0;
+    const first = host ? host.levels.length + 1 : 1;
     const ids: string[] = [];
     SAWTOOTH.forEach((s, li) => {
       const index = li + 1;
       const id = levelId(r.age, index);
       const length = Math.min(s.window, ri + 1);
-      const start = AGES[ri - length + 1] as AgeId;
+      const start = ages[ri - length + 1] as AgeId;
       const format: FormatId = windowFormatId(length, start);
       const onboarding = r.age === 'stone' && index <= 2 ? (index as 1 | 2) : null;
       const hard = s.role === 'lieutenant' || s.role === 'spike' || s.role === 'boss';
       const modifiers: ModifierId[] = s.role === 'relief' ? [r.relief] : s.role === 'ramp' && r.ramp ? [r.ramp] : [];
       levels[id] = {
         id,
-        region: r.age,
-        index,
+        region,
+        index: first + li,
         role: s.role,
         format,
         general: r.generals[li] as GeneralId,
-        tierOffset: s.tierOffset,
+        tierOffset: s.tierOffset + tierShift,
         botLevel: s.role === 'boss' ? r.botLevel + 1 : r.botLevel,
         modifiers,
         goal2: goalFor(s.role, length),
@@ -277,15 +294,15 @@ function buildLevels(): { regions: WarPathRegion[]; levels: Record<string, WarPa
       for (const n of [1, 2] as const) {
         const id = `wp.${r.age}.s${n}`;
         const length = Math.min(2, ri + 1);
-        const start = AGES[ri - length + 1] as AgeId;
+        const start = ages[ri - length + 1] as AgeId;
         levels[id] = {
           id,
-          region: r.age,
-          index: 10 + n,
+          region,
+          index: host ? 20 + (host.sides?.length ?? 0) + n : 10 + n,
           role: 'side',
           format: windowFormatId(length, start),
           general: n === 1 ? r.sides.s1 : r.sides.s2,
-          tierOffset: n === 1 ? 0 : 1,
+          tierOffset: (n === 1 ? 0 : 1) + tierShift,
           botLevel: r.botLevel,
           modifiers: [],
           goal2: goalFor('side', length),
@@ -293,12 +310,25 @@ function buildLevels(): { regions: WarPathRegion[]; levels: Record<string, WarPa
           reward: { amber: n === 1 ? AMBER : AMBER_HARD, capsule: null, card: null },
           boss: null,
           onboarding: null,
-          side: { n, after: SIDE_AFTER[n] },
+          side: { n, after: first - 1 + SIDE_AFTER[n] },
         };
         sides.push(id);
       }
     }
-    regions.push({ age: r.age, baseTier: r.baseTier, levels: ids, ...(sides.length > 0 ? { sides } : {}) });
+    if (host) {
+      // In a region of chapters the side nodes number after every main level (21 on), so no index is used twice.
+      (host.sides ?? []).forEach((id, i) => {
+        const l = levels[id];
+        if (l) l.index = 21 + i;
+      });
+      const own: WarPathChapter = { id: host.age, levels: [...host.levels], ...(host.sides ? { sides: [...host.sides] } : {}) };
+      const chapter: WarPathChapter = { id: r.age, levels: ids, ...(sides.length > 0 ? { sides } : {}) };
+      host.chapters = [...(host.chapters ?? [own]), chapter];
+      host.levels = [...host.levels, ...ids];
+      if (sides.length > 0) host.sides = [...(host.sides ?? []), ...sides];
+    } else {
+      regions.push({ age: r.age, baseTier: r.baseTier, levels: ids, ...(sides.length > 0 ? { sides } : {}) });
+    }
   });
   return { regions, levels, order };
 }

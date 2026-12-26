@@ -16,7 +16,8 @@ export type MistakeKind =
   | 'floatGold'
   | 'forgetAntiAir'
   | 'fortInFrontOfHeavies'
-  | 'arrowTurretVsLegion';
+  | 'arrowTurretVsLegion'
+  | 'mintIntoWave';
 
 /**
  * The mistakes in pick order. A new kind goes last: a situation that does not allow it keeps the same options in
@@ -31,6 +32,7 @@ export const MISTAKE_KINDS: readonly MistakeKind[] = [
   'forgetAntiAir',
   'fortInFrontOfHeavies',
   'arrowTurretVsLegion',
+  'mintIntoWave',
 ];
 
 /** The alternative action each mistake would take in this decision, or undefined when it cannot happen. */
@@ -52,6 +54,8 @@ export interface MistakeOptions {
    * (A18.17.11 "Tiers", item45 4.1 "Mistakes"): scaled by the tier's mistake rate like every other.
    */
   arrowTurretVsLegion?: BotAction;
+  /** Build a Mint with an enemy wave coming (queue item 42, `mint.ts`): the Mint feeds it a bounty. */
+  mintIntoWave?: BotAction;
 }
 
 export interface Mistake {

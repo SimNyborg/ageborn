@@ -2,9 +2,10 @@
 ~68 lu.
 
 Look (A11, Cosmic palette): a lean legion scout in the void undersuit with violet armour, the legion dome helmet
-(team brow band, no crest, a dark visor with light violet eyes that act), a team chest plate with the pale star,
-team shoulder pads and a long team scarf that streams behind. He rides standing on a hover board: a flat violet
-deck with a team stripe and star-white nose and tail caps, two mint pads glowing under it. In the near hand a
+(team brow band, a dark visor with light violet eyes that act) with a swept tail fin off its back (team root, violet blade) and a lower
+crouch on the board (item 55 audit 2, art-7: the four legion troopers wore one dome), a team chest plate with the
+pale star, team shoulder pads and a long team scarf that streams behind. He rides standing on a hover board: a flat
+violet deck with a team stripe and star-white nose and tail caps, two mint pads glowing under it. In the near hand a
 short curved void knife (a violet glow blade with a white core).
 
 "A viewer expects a hoverboard raider: he carves in low and fast, flips the board under his feet for a kick,
@@ -120,6 +121,7 @@ def build(rig):
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0, 0, 0))
     FW.cosmic_helmet(rig, "dome")
+    CW.fin_crest(rig)
     FW.cosmic_body(rig, bulk=0.96, pad_r=(7.6 * 0.96, 6.6, 6.2))
     _detail(rig)
     if getattr(rig, "skin", None) is None:
@@ -170,11 +172,16 @@ def cones(k=1.0, k2=None):
 
 
 STANCE = merge(STAND, arms((7.0, 24.0), 40.0), {"torso": {"r": -6.0}})
+# (art-7) the idle rides lower: the hips 5 lu down, both knees deeper and the feet still flat on the deck at the same
+# heel x (the near leg thigh 52 / shin -100 / foot 48, the far leg 14 / -92 / 78: each foot's drop under the hips 5 lu
+# shorter; thigh 8 lu, shin 7.5 lu), the chest further over the nose
+CROUCH = {"hips": {"z": -5.0}, "thigh_r": {"r": 34}, "shin_r": {"r": -70}, "foot_r": {"r": 36},
+          "thigh_l": {"r": 26}, "shin_l": {"r": -74}, "foot_l": {"r": 48}, "torso": {"r": -7.0}}
 
 
 def _idle(f):
     c = math.cos(2 * math.pi * f / 6)
-    pose = merge(STANCE, cones(1.0 + 0.15 * c, 1.0 - 0.15 * c), {
+    pose = merge(STANCE, CROUCH, cones(1.0 + 0.15 * c, 1.0 - 0.15 * c), {
         "board": {"z": 0.8 * c, "r": 1.5 * math.sin(2 * math.pi * f / 6)}, "hips": {"z": BOARD_Z - 0.5 + 0.8 * c - 0.6},
         "torso": {"r": -6.0 + 1.2 * c}, "head": {"r": [0, 2, 3, 2, 0, -1][f]},
         "arm_l": {"r": 4 * math.sin(2 * math.pi * f / 6)}})

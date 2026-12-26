@@ -1,0 +1,1083 @@
+{
+ "by_gm": {
+  "accordion": [
+   "evolve_fanfare_industrial"
+  ],
+  "brass": [
+   "evolve_fanfare_cosmic",
+   "evolve_fanfare_future",
+   "evolve_fanfare_gunpowder",
+   "evolve_fanfare_modern",
+   "level_up",
+   "moment_tada",
+   "rarity_burst_legendary",
+   "region_open",
+   "research_done",
+   "stance_charge",
+   "victory_jingle"
+  ],
+  "celesta": [
+   "cap_burst",
+   "cap_burst_platinum",
+   "cap_strike_perfect",
+   "cap_summit_rise",
+   "evolve_fanfare_cosmic",
+   "evolve_ready",
+   "moment_twinkle",
+   "pw_aegis",
+   "rarity_burst_epic",
+   "rarity_burst_rare",
+   "rarity_epic",
+   "rarity_rare",
+   "ui_confirm",
+   "ui_unlock"
+  ],
+  "choir": [
+   "cap_burst_aeon",
+   "cap_climb_1",
+   "cap_climb_2",
+   "cap_climb_3",
+   "cap_climb_4",
+   "cap_climb_5",
+   "cap_climb_6",
+   "evolve_fanfare_cosmic",
+   "pw_aegis",
+   "pw_apollo",
+   "pw_decree",
+   "pw_flare",
+   "rarity_burst_legendary",
+   "rarity_legendary",
+   "spawn_legendary"
+  ],
+  "glock": [
+   "cap_climb_1",
+   "cap_climb_2",
+   "cap_climb_3",
+   "cap_climb_4",
+   "cap_climb_5",
+   "cap_climb_6",
+   "cap_riser",
+   "coin_gain",
+   "fort_complete",
+   "level_up",
+   "moment_dizzy",
+   "moment_tada",
+   "moment_twinkle",
+   "rarity_burst_legendary",
+   "rarity_legendary",
+   "rarity_riser",
+   "research_done",
+   "spawn_legendary",
+   "ui_unlock",
+   "victory_jingle"
+  ],
+  "gunshot": [
+   "base_break_iron",
+   "base_destroyed",
+   "car_mg",
+   "die_mech",
+   "die_mech_l",
+   "explosion_l",
+   "explosion_m",
+   "explosion_s",
+   "last_stand_fire",
+   "moment_boom",
+   "pw_bolts",
+   "pw_bomber",
+   "pw_broadside",
+   "pw_gunline",
+   "pw_horse_art",
+   "pw_ion",
+   "pw_lance",
+   "pw_meteor",
+   "pw_railgun",
+   "pw_salute",
+   "pw_sharpshooter",
+   "pw_sniper",
+   "pw_starfall",
+   "pw_strafe",
+   "pw_tanks",
+   "pw_undermine",
+   "pw_volley",
+   "pw_zeppelin",
+   "rarity_burst_epic",
+   "rarity_burst_legendary",
+   "shot_assault_gun",
+   "shot_at_gun",
+   "shot_blunderbuss",
+   "shot_cannon",
+   "shot_carbine",
+   "shot_carronade",
+   "shot_dragoon",
+   "shot_gatling",
+   "shot_ghillie",
+   "shot_grapeshot",
+   "shot_mg",
+   "shot_musket",
+   "shot_pistol",
+   "shot_rifle",
+   "shot_smg",
+   "shot_wallgun",
+   "train_gun",
+   "trap_blast"
+  ],
+  "harp": [
+   "cap_climb_1",
+   "cap_climb_2",
+   "cap_climb_3",
+   "cap_climb_4",
+   "cap_climb_5",
+   "defeat_jingle",
+   "evolve_fanfare_bronze",
+   "pw_apollo",
+   "pw_hospital",
+   "rarity_common",
+   "rarity_rare"
+  ],
+  "horn": [
+   "camp_horn",
+   "council_pick",
+   "defeat_jingle",
+   "escalate_horn",
+   "evolve_fanfare_bronze",
+   "evolve_fanfare_industrial",
+   "evolve_fanfare_medieval",
+   "evolve_fanfare_stone",
+   "last_stand_armed",
+   "overdrive_horn",
+   "pw_aegis",
+   "pw_knights",
+   "rarity_burst_legendary",
+   "rarity_legendary",
+   "region_open"
+  ],
+  "marimba": [
+   "moment_shrug"
+  ],
+  "oboe": [
+   "evolve_fanfare_bronze"
+  ],
+  "oohs": [
+   "evolve_fanfare_stone"
+  ],
+  "orch_hit": [
+   "last_stand_fire"
+  ],
+  "panflute": [
+   "evolve_fanfare_stone"
+  ],
+  "piccolo": [
+   "evolve_fanfare_gunpowder"
+  ],
+  "pizz": [
+   "spawn_pop"
+  ],
+  "reverse_cymbal": [
+   "evolve_riser",
+   "rarity_riser"
+  ],
+  "saw": [
+   "evolve_fanfare_future"
+  ],
+  "space_voice": [
+   "cap_burst_aeon",
+   "cap_climb_6",
+   "evolve_fanfare_cosmic",
+   "pw_flare"
+  ],
+  "strings": [
+   "cap_burst",
+   "cap_burst_platinum",
+   "cap_climb_1",
+   "cap_climb_2",
+   "cap_climb_3",
+   "cap_climb_4",
+   "cap_climb_5",
+   "defeat_jingle",
+   "evolve_fanfare_bronze",
+   "evolve_fanfare_cosmic",
+   "evolve_fanfare_modern",
+   "evolve_fanfare_stone",
+   "pw_hospital",
+   "rarity_burst_epic",
+   "rarity_epic"
+  ],
+  "synth_bass": [
+   "evolve_fanfare_modern"
+  ],
+  "synth_brass": [
+   "evolve_fanfare_cosmic"
+  ],
+  "taiko": [
+   "escalate_horn",
+   "evolve_fanfare_bronze",
+   "evolve_fanfare_stone",
+   "last_stand_charge",
+   "overdrive_horn",
+   "pw_huntcry",
+   "pw_volley"
+  ],
+  "timpani": [
+   "evolve_enemy",
+   "evolve_fanfare_cosmic",
+   "evolve_fanfare_medieval",
+   "evolve_fanfare_modern",
+   "last_stand_armed",
+   "moment_boom",
+   "pw_broadside",
+   "pw_horse_art",
+   "pw_salute",
+   "pw_tanks",
+   "rarity_burst_epic",
+   "rarity_burst_legendary",
+   "shot_cannon",
+   "spawn_legendary",
+   "walkout_bass"
+  ],
+  "trombone": [
+   "alert_heavy",
+   "escalate_horn",
+   "evolve_enemy",
+   "evolve_fanfare_industrial",
+   "evolve_fanfare_medieval",
+   "last_stand_armed",
+   "moment_wahwah",
+   "overdrive_horn"
+  ],
+  "trumpet": [
+   "cornet_blast",
+   "evolve_fanfare_gunpowder",
+   "evolve_fanfare_industrial",
+   "evolve_fanfare_medieval",
+   "evolve_fanfare_modern",
+   "level_up",
+   "moment_tada",
+   "pw_decree",
+   "pw_horse_art",
+   "rarity_burst_legendary",
+   "rarity_legendary",
+   "region_open",
+   "stance_fallback",
+   "trumpet_toot",
+   "victory_jingle"
+  ],
+  "tuba": [
+   "evolve_fanfare_gunpowder",
+   "evolve_fanfare_industrial"
+  ],
+  "tubular": [
+   "alert_base",
+   "cap_burst_aeon",
+   "pw_bell",
+   "pw_decree",
+   "siege_bell"
+  ],
+  "vibes": [
+   "cap_burst_platinum",
+   "rarity_epic"
+  ],
+  "warm_pad": [
+   "evolve_fanfare_future",
+   "sundial_claim"
+  ],
+  "woodblock": [
+   "cap_strike_tick",
+   "emote_pop",
+   "fort_hit_wood",
+   "hit_pierce",
+   "moment_bonk",
+   "node_drop",
+   "pw_apollo",
+   "pw_arrows",
+   "spawn_pop",
+   "trap_snap",
+   "ui_click",
+   "ui_confirm",
+   "ui_pop"
+  ]
+ },
+ "per_id": {
+  "alert_base": [
+   "tubular"
+  ],
+  "alert_heavy": [
+   "trombone"
+  ],
+  "amber_chime": [],
+  "amber_pickup": [],
+  "amber_spend": [],
+  "amber_tick": [],
+  "ambience_battle": [],
+  "antler_sweep": [],
+  "aulos_note": [],
+  "base_break_concrete": [],
+  "base_break_energy": [],
+  "base_break_iron": [
+   "gunshot"
+  ],
+  "base_break_stone": [],
+  "base_crumble": [],
+  "base_debris_concrete": [],
+  "base_debris_energy": [],
+  "base_debris_iron": [],
+  "base_debris_stone": [],
+  "base_destroyed": [
+   "gunshot"
+  ],
+  "base_doom_rumble": [],
+  "base_hit": [],
+  "base_settle_thud": [],
+  "baton_spin": [],
+  "bear_swipe": [],
+  "bee_buzz": [],
+  "bike_skid": [],
+  "blink_warp": [],
+  "board_kick": [],
+  "body_fall_l": [],
+  "body_fall_m": [],
+  "body_fall_s": [],
+  "bomb_stick": [],
+  "bomb_whistle": [],
+  "boxing_jab": [],
+  "brace_clank": [],
+  "butt_stroke": [],
+  "camp_horn": [
+   "horn"
+  ],
+  "camp_warp": [],
+  "cap_burst": [
+   "celesta",
+   "strings"
+  ],
+  "cap_burst_aeon": [
+   "choir",
+   "space_voice",
+   "tubular"
+  ],
+  "cap_burst_platinum": [
+   "celesta",
+   "strings",
+   "vibes"
+  ],
+  "cap_climb_1": [
+   "choir",
+   "glock",
+   "harp",
+   "strings"
+  ],
+  "cap_climb_2": [
+   "choir",
+   "glock",
+   "harp",
+   "strings"
+  ],
+  "cap_climb_3": [
+   "choir",
+   "glock",
+   "harp",
+   "strings"
+  ],
+  "cap_climb_4": [
+   "choir",
+   "glock",
+   "harp",
+   "strings"
+  ],
+  "cap_climb_5": [
+   "choir",
+   "glock",
+   "harp",
+   "strings"
+  ],
+  "cap_climb_6": [
+   "choir",
+   "glock",
+   "space_voice"
+  ],
+  "cap_clunk": [],
+  "cap_riser": [
+   "glock"
+  ],
+  "cap_strike_good": [],
+  "cap_strike_perfect": [
+   "celesta"
+  ],
+  "cap_strike_tick": [
+   "woodblock"
+  ],
+  "cap_summit_rise": [
+   "celesta"
+  ],
+  "cap_thud": [],
+  "car_mg": [
+   "gunshot"
+  ],
+  "card_flip": [],
+  "card_lift": [],
+  "card_place": [],
+  "cauldron_pour": [],
+  "chorus_wail": [],
+  "clash_crash": [],
+  "claymore_chop": [],
+  "coil_zap": [],
+  "coin_gain": [
+   "glock"
+  ],
+  "copy_tick": [],
+  "cornet_blast": [
+   "trumpet"
+  ],
+  "council_open": [],
+  "council_pick": [
+   "horn"
+  ],
+  "crane_hook": [],
+  "crumble_pulse": [],
+  "crystal_slam": [],
+  "dagger_stab": [],
+  "defeat_jingle": [
+   "harp",
+   "horn",
+   "strings"
+  ],
+  "die_bio": [],
+  "die_bio_l": [],
+  "die_mech": [
+   "gunshot"
+  ],
+  "die_mech_l": [
+   "gunshot"
+  ],
+  "dive_whistle": [],
+  "dmg_clank": [],
+  "dmg_crunch": [],
+  "dmg_ignite": [],
+  "dmg_rip": [],
+  "dmg_splinter": [],
+  "dmg_zap": [],
+  "dozer_shove": [],
+  "drawbridge_slam": [],
+  "drill_spin": [],
+  "drone_launch": [],
+  "drum_roll": [],
+  "dust_chime": [],
+  "dust_pickup": [],
+  "dust_spend": [],
+  "dust_tick": [],
+  "emote_pop": [
+   "woodblock"
+  ],
+  "emp_pulse": [],
+  "escalate_horn": [
+   "horn",
+   "taiko",
+   "trombone"
+  ],
+  "evolve_enemy": [
+   "timpani",
+   "trombone"
+  ],
+  "evolve_fanfare_bronze": [
+   "harp",
+   "horn",
+   "oboe",
+   "strings",
+   "taiko"
+  ],
+  "evolve_fanfare_cosmic": [
+   "brass",
+   "celesta",
+   "choir",
+   "space_voice",
+   "strings",
+   "synth_brass",
+   "timpani"
+  ],
+  "evolve_fanfare_future": [
+   "brass",
+   "saw",
+   "warm_pad"
+  ],
+  "evolve_fanfare_gunpowder": [
+   "brass",
+   "piccolo",
+   "trumpet",
+   "tuba"
+  ],
+  "evolve_fanfare_industrial": [
+   "accordion",
+   "horn",
+   "trombone",
+   "trumpet",
+   "tuba"
+  ],
+  "evolve_fanfare_medieval": [
+   "horn",
+   "timpani",
+   "trombone",
+   "trumpet"
+  ],
+  "evolve_fanfare_modern": [
+   "brass",
+   "strings",
+   "synth_bass",
+   "timpani",
+   "trumpet"
+  ],
+  "evolve_fanfare_stone": [
+   "horn",
+   "oohs",
+   "panflute",
+   "strings",
+   "taiko"
+  ],
+  "evolve_ready": [
+   "celesta"
+  ],
+  "evolve_riser": [
+   "reverse_cymbal"
+  ],
+  "explosion_l": [
+   "gunshot"
+  ],
+  "explosion_m": [
+   "gunshot"
+  ],
+  "explosion_s": [
+   "gunshot"
+  ],
+  "flail_smash": [],
+  "flare_pop": [],
+  "foil_shine": [],
+  "fort_build": [],
+  "fort_build_energy": [],
+  "fort_collapse": [],
+  "fort_complete": [
+   "glock"
+  ],
+  "fort_crumble": [],
+  "fort_decay": [],
+  "fort_denied": [],
+  "fort_hit_energy": [],
+  "fort_hit_metal": [],
+  "fort_hit_stone": [],
+  "fort_hit_wood": [
+   "woodblock"
+  ],
+  "fort_place": [],
+  "fuse_hiss": [],
+  "glyph_light": [],
+  "golem_uppercut": [],
+  "goose_honk": [],
+  "gorgon_gaze": [],
+  "gravity_hum": [],
+  "greatsword_sweep": [],
+  "hammer_clang": [],
+  "hammer_slam": [],
+  "heal_tick": [],
+  "herb_puff": [],
+  "hit_armor_crack": [],
+  "hit_blunt": [],
+  "hit_bullet": [],
+  "hit_effective": [],
+  "hit_heavy": [],
+  "hit_laser": [],
+  "hit_pierce": [
+   "woodblock"
+  ],
+  "hit_slash": [],
+  "holo_flicker": [],
+  "horizon_pulse": [],
+  "horn_hook": [],
+  "horse_ram": [],
+  "hound_bite": [],
+  "hydra_bite": [],
+  "ice_axe_chop": [],
+  "key_whack": [],
+  "kill_accent": [],
+  "kopis_hack": [],
+  "labrys_chop": [],
+  "lance_crackle": [],
+  "lance_swipe": [],
+  "last_stand_armed": [
+   "horn",
+   "timpani",
+   "trombone"
+  ],
+  "last_stand_charge": [
+   "taiko"
+  ],
+  "last_stand_fire": [
+   "gunshot",
+   "orch_hit"
+  ],
+  "leap_land": [],
+  "level_up": [
+   "brass",
+   "glock",
+   "trumpet"
+  ],
+  "leviathan_song": [],
+  "levy_spawn": [],
+  "levy_warp": [],
+  "log_roll": [],
+  "mantlet_jab": [],
+  "marshal_sweep": [],
+  "mat_armour": [],
+  "mat_wood": [],
+  "matron_spit": [],
+  "mesmer_chime": [],
+  "meter_pip": [],
+  "mirror_beam": [],
+  "moment_bonk": [
+   "woodblock"
+  ],
+  "moment_boom": [
+   "gunshot",
+   "timpani"
+  ],
+  "moment_clank": [],
+  "moment_cluck": [],
+  "moment_dizzy": [
+   "glock"
+  ],
+  "moment_fuse": [],
+  "moment_poof": [],
+  "moment_scuffle": [],
+  "moment_shrug": [
+   "marimba"
+  ],
+  "moment_splat": [],
+  "moment_swish": [],
+  "moment_tada": [
+   "brass",
+   "glock",
+   "trumpet"
+  ],
+  "moment_tar": [],
+  "moment_twinkle": [
+   "celesta",
+   "glock"
+  ],
+  "moment_wahwah": [
+   "trombone"
+  ],
+  "moment_whistle": [],
+  "moment_wind": [],
+  "moon_spit": [],
+  "multitool_zap": [],
+  "net_cast": [],
+  "node_drop": [
+   "woodblock"
+  ],
+  "nova_lob": [],
+  "overdrive_horn": [
+   "horn",
+   "taiko",
+   "trombone"
+  ],
+  "path_draw": [],
+  "pickaxe_clink": [],
+  "pincer_snap": [],
+  "pipe_drone": [],
+  "plough_scoop": [],
+  "power_cast": [],
+  "power_lock": [],
+  "power_ready": [],
+  "power_telegraph": [],
+  "prop_drop": [],
+  "pw_aegis": [
+   "celesta",
+   "choir",
+   "horn"
+  ],
+  "pw_apollo": [
+   "choir",
+   "harp",
+   "woodblock"
+  ],
+  "pw_arrows": [
+   "woodblock"
+  ],
+  "pw_barrage": [],
+  "pw_bell": [
+   "tubular"
+  ],
+  "pw_bolts": [
+   "gunshot"
+  ],
+  "pw_bomber": [
+   "gunshot"
+  ],
+  "pw_broadside": [
+   "gunshot",
+   "timpani"
+  ],
+  "pw_caltrops": [],
+  "pw_chariots": [],
+  "pw_comet": [],
+  "pw_concussion": [],
+  "pw_decree": [
+   "choir",
+   "trumpet",
+   "tubular"
+  ],
+  "pw_drizzle": [],
+  "pw_drones": [],
+  "pw_emp": [],
+  "pw_flak": [],
+  "pw_flare": [
+   "choir",
+   "space_voice"
+  ],
+  "pw_gaze": [],
+  "pw_gunline": [
+   "gunshot"
+  ],
+  "pw_hail": [],
+  "pw_horse_art": [
+   "gunshot",
+   "timpani",
+   "trumpet"
+  ],
+  "pw_hospital": [
+   "harp",
+   "strings"
+  ],
+  "pw_huntcry": [
+   "taiko"
+  ],
+  "pw_ion": [
+   "gunshot"
+  ],
+  "pw_iron_horse": [],
+  "pw_knights": [
+   "horn"
+  ],
+  "pw_lance": [
+   "gunshot"
+  ],
+  "pw_longbow": [],
+  "pw_magnet": [],
+  "pw_meteor": [
+   "gunshot"
+  ],
+  "pw_nanite": [],
+  "pw_nanomesh": [],
+  "pw_nets": [],
+  "pw_oil": [],
+  "pw_painter": [],
+  "pw_paratroop": [],
+  "pw_pdg": [],
+  "pw_pulsar": [],
+  "pw_railgun": [
+   "gunshot"
+  ],
+  "pw_rockets": [],
+  "pw_rockslide": [],
+  "pw_salute": [
+   "gunshot",
+   "timpani"
+  ],
+  "pw_sandstorm": [],
+  "pw_sharpshooter": [
+   "gunshot"
+  ],
+  "pw_shrapnel": [],
+  "pw_singularity": [],
+  "pw_smoke": [],
+  "pw_sniper": [
+   "gunshot"
+  ],
+  "pw_spear": [],
+  "pw_stampede": [],
+  "pw_starfall": [
+   "gunshot"
+  ],
+  "pw_stasis": [],
+  "pw_strafe": [
+   "gunshot"
+  ],
+  "pw_tanks": [
+   "gunshot",
+   "timpani"
+  ],
+  "pw_tar": [],
+  "pw_undermine": [
+   "gunshot"
+  ],
+  "pw_vines": [],
+  "pw_volley": [
+   "gunshot",
+   "taiko"
+  ],
+  "pw_warp": [],
+  "pw_wave": [],
+  "pw_whirlpool": [],
+  "pw_wire": [],
+  "pw_zeppelin": [
+   "gunshot"
+  ],
+  "quill_fan": [],
+  "radio_call": [],
+  "rarity_burst_epic": [
+   "celesta",
+   "gunshot",
+   "strings",
+   "timpani"
+  ],
+  "rarity_burst_legendary": [
+   "brass",
+   "choir",
+   "glock",
+   "gunshot",
+   "horn",
+   "timpani",
+   "trumpet"
+  ],
+  "rarity_burst_rare": [
+   "celesta"
+  ],
+  "rarity_common": [
+   "harp"
+  ],
+  "rarity_epic": [
+   "celesta",
+   "strings",
+   "vibes"
+  ],
+  "rarity_legendary": [
+   "choir",
+   "glock",
+   "horn",
+   "trumpet"
+  ],
+  "rarity_rare": [
+   "celesta",
+   "harp"
+  ],
+  "rarity_riser": [
+   "glock",
+   "reverse_cymbal"
+  ],
+  "reel_tick": [],
+  "region_open": [
+   "brass",
+   "horn",
+   "trumpet"
+  ],
+  "research_done": [
+   "brass",
+   "glock"
+  ],
+  "reward_fly": [],
+  "rhomphaia_cut": [],
+  "robot_punch": [],
+  "rocket_ripple": [],
+  "sabre_slash": [],
+  "sagaris_sweep": [],
+  "sage_orb": [],
+  "sandbag_slam": [],
+  "scoop_swing": [],
+  "shield_bash": [],
+  "shield_pulse": [],
+  "shield_up": [],
+  "shot_antimatter": [],
+  "shot_arc": [],
+  "shot_assault_gun": [
+   "gunshot"
+  ],
+  "shot_at_gun": [
+   "gunshot"
+  ],
+  "shot_atlatl": [],
+  "shot_belly_bow": [],
+  "shot_blunderbuss": [
+   "gunshot"
+  ],
+  "shot_bolas": [],
+  "shot_bow": [],
+  "shot_bowl": [],
+  "shot_cannon": [
+   "gunshot",
+   "timpani"
+  ],
+  "shot_carbine": [
+   "gunshot"
+  ],
+  "shot_carronade": [
+   "gunshot"
+  ],
+  "shot_catapult": [],
+  "shot_coehorn": [],
+  "shot_crossbow": [],
+  "shot_cryo": [],
+  "shot_discus": [],
+  "shot_dragoon": [
+   "gunshot"
+  ],
+  "shot_drone": [],
+  "shot_flak": [],
+  "shot_gatling": [
+   "gunshot"
+  ],
+  "shot_ghillie": [
+   "gunshot"
+  ],
+  "shot_grapeshot": [
+   "gunshot"
+  ],
+  "shot_harpoon": [],
+  "shot_heave": [],
+  "shot_holo": [],
+  "shot_ion": [],
+  "shot_javelin": [],
+  "shot_jet_beam": [],
+  "shot_laser": [],
+  "shot_lob": [],
+  "shot_lobber": [],
+  "shot_longbow": [],
+  "shot_mangonel": [],
+  "shot_mg": [
+   "gunshot"
+  ],
+  "shot_mortar_team": [],
+  "shot_musket": [
+   "gunshot"
+  ],
+  "shot_needle": [],
+  "shot_particle": [],
+  "shot_pd_laser": [],
+  "shot_pistol": [
+   "gunshot"
+  ],
+  "shot_plasma": [],
+  "shot_polybolos": [],
+  "shot_rail": [],
+  "shot_rifle": [
+   "gunshot"
+  ],
+  "shot_rifle_grenade": [],
+  "shot_rivet": [],
+  "shot_rocket": [],
+  "shot_sapling": [],
+  "shot_scorpion": [],
+  "shot_sea_mortar": [],
+  "shot_shard": [],
+  "shot_sling": [],
+  "shot_smg": [
+   "gunshot"
+  ],
+  "shot_springald": [],
+  "shot_star_mortar": [],
+  "shot_starburst": [],
+  "shot_tachyon": [],
+  "shot_trench_mortar": [],
+  "shot_twin_laser": [],
+  "shot_void": [],
+  "shot_wallgun": [
+   "gunshot"
+  ],
+  "shot_windlass": [],
+  "siege_bell": [
+   "tubular"
+  ],
+  "slot_buy": [],
+  "spawn_heavy": [],
+  "spawn_legendary": [
+   "choir",
+   "glock",
+   "timpani"
+  ],
+  "spawn_pop": [
+   "pizz",
+   "woodblock"
+  ],
+  "squire_jab": [],
+  "stance_charge": [
+   "brass"
+  ],
+  "stance_fallback": [
+   "trumpet"
+  ],
+  "stance_hold": [],
+  "star_stamp": [],
+  "step_heavy": [],
+  "step_mech": [],
+  "sticky_thunk": [],
+  "stomp_colossus": [],
+  "sundial_claim": [
+   "warm_pad"
+  ],
+  "swarm_bite": [],
+  "swing_whoosh": [],
+  "tendril_flick": [],
+  "tesla_zap": [],
+  "thunder": [],
+  "time_stop": [],
+  "toad_tongue": [],
+  "torch_jab": [],
+  "toy_bayonet": [],
+  "tractor_hum": [],
+  "train_gun": [
+   "gunshot"
+  ],
+  "trap_arm": [],
+  "trap_blast": [
+   "gunshot"
+  ],
+  "trap_blast_energy": [],
+  "trap_snap": [
+   "woodblock"
+  ],
+  "treasury_up": [],
+  "trumpet_toot": [
+   "trumpet"
+  ],
+  "trunk_lash": [],
+  "turret_build": [],
+  "turret_jammed": [],
+  "turret_sell": [],
+  "turret_upgrade": [],
+  "ui_click": [
+   "woodblock"
+  ],
+  "ui_confirm": [
+   "celesta",
+   "woodblock"
+  ],
+  "ui_deny": [],
+  "ui_hover": [],
+  "ui_pop": [
+   "woodblock"
+  ],
+  "ui_sheet": [],
+  "ui_stamp": [],
+  "ui_tab": [],
+  "ui_toggle": [],
+  "ui_unlock": [
+   "celesta",
+   "glock"
+  ],
+  "ui_whoosh": [],
+  "upgrade_ready": [],
+  "upgrade_slam": [],
+  "vial_toss": [],
+  "victory_jingle": [
+   "brass",
+   "glock",
+   "trumpet"
+  ],
+  "void_whisper": [],
+  "vs_slam": [],
+  "walkout_bass": [
+   "timpani"
+  ],
+  "whip_crack": [],
+  "wolf_bite": [],
+  "wyrm_breath": [],
+  "xp_tick": []
+ },
+ "ids_total": 419,
+ "ids_with_gm": 126
+}

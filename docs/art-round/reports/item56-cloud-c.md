@@ -399,3 +399,37 @@ Sizes 79.6 KB; the two vitest files 51 passed; proofs redone.
 - The rain tree's umbrella mixes masses of four sizes, more jagged and of their own heights, and nine small torn tufts
   break its top edge.
 Sizes 103.3 KB; the two vitest files 51 passed; proofs redone.
+
+## Close
+
+All five scenes passed review (`DONE c`): City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard.
+Open optional nits, not done: Desert Airbase's fluting joints and notch shelf; the saw-teeth on the Ringed Giant's
+rings' lower inner edge at desktop 2x; the request to raise `HUD_CLEAR_LU` stays with the runtime's owner.
+
+## cosmic.ringed_giant round 3 (orchestrator: the giant again, after the R3 look review)
+
+- The giant is a giant again: radius 136 (round 2: 64; the classic's planet: 100), centre z 38, so it rises behind
+  the moonlet's far ridge and the horizon crops it to a great cap, its top about 8 lu under the war bar at phone L,
+  M and R. The rings roll 24 degrees and open 20 degrees toward the camera, so their far arc sweeps up off the
+  ball's right shoulder in one wide bright band (the near arc and the left tip set behind the land).
+- The back strip's hazed ridge is back to 60 lu, so the back frame's straight cut under the ball never shows.
+- Boards next to R2's version and today's: `docs/art-round/reports/item56-c-rg/board_844x390.webp`,
+  `board_1280x720.webp`.
+Sizes 65.4 KB; the two vitest files 51 passed; proofs redone.
+
+## cosmic.ringed_giant round 5 (REVIEW-2 nits, orchestrator)
+
+- The saucer-topped control tower in the far strip moved from x 640 to 726, past the ring's lower-right end: at phone
+  M and R and in the opening view its white disc stands on the dark sky and the hills, apart from the ring.
+- The giant's and the rings' edges: the paint now fades in over a pixel at the masks' edges, and the ringlets are
+  broad bands with a wider dark line and no fine ripple, so they read as continuous lines at desktop 2x. A few short
+  dark dashes remain where bits of the rings' near arc show between the back ridge's lumps at the ball's foot.
+- The dark band of sky between the back ridge and the far hills on desktop is closed by a paler, smoother swell
+  behind the far strip's hazed ridge, plus a low hazed swell in the back strip right of the ball; the horizon reads
+  as one line.
+Sizes 65.9 KB; the two vitest files 51 passed; proofs redone.
+
+## cosmic.ringed_giant: the last nit (after DONE)
+
+The control tower moved 14 lu further right (x 740): at phone R its disc clears the ring's outer ringlet with sky
+between them. Sizes 65.8 KB; the two vitest files 51 passed; proofs redone. All five scenes are done (`DONE c`).

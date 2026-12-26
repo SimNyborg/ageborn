@@ -16,14 +16,14 @@
       "s2": "Thorny Ridge"
       },
       "bronze": {
-        "l01": "Bronze Dawn",
+        "l01": "Pip's New Shield",
         "l02": "Shields of Hellas",
         "l03": "Olive Grove Clash",
         "l04": "The Harbour Road",
         "l05": "Ledger's Tribute",
         "l06": "Games at Olympia",
         "l07": "Temple Steps",
-        "l08": "Phalanx Puzzle",
+        "l08": "Ledger at the Agora",
         "l09": "Storm over the Isles",
         "l10": "Kettle's Rush"
       },
@@ -56,14 +56,14 @@
         "s2": "The Picket Line"
       },
       "industrial": {
-        "l01": "Smokestack Dawn",
+        "l01": "Boomsworth Clocks In",
         "l02": "Rail Yard",
         "l03": "Steam and Steel",
         "l04": "Foundry Front",
         "l05": "Rook's Opening",
         "l06": "Fair of Wonders",
         "l07": "Iron Bridge",
-        "l08": "Gear Puzzle",
+        "l08": "Rook at the Mill",
         "l09": "The Black Canal",
         "l10": "Ada and Ivo's Works",
         "s1": "Magnet Works",
@@ -73,26 +73,26 @@
         "l01": "Radio Silence",
         "l02": "Trench Lines",
         "l03": "Rooftop War",
-        "l04": "Armor Column",
-        "l05": "Tempest Rising",
+        "l04": "Mama Moss's Sandbags",
+        "l05": "Tempest Holds Fire",
         "l06": "Holiday Truce",
-        "l07": "Airfield",
+        "l07": "Tank Sale",
         "l08": "Counter Battery",
-        "l09": "Night Offensive",
+        "l09": "Boomsworth's Barrage",
         "l10": "Rook's Endgame",
         "s1": "Shell Shock",
         "s2": "The Rifle Depot"
       },
       "future": {
-        "l01": "Neon Frontier",
-        "l02": "Drone Swarm",
+        "l01": "Rook Reads the Manual",
+        "l02": "The Twins' Test Drive",
         "l03": "Mag-Rail Run",
         "l04": "Dome City",
         "l05": "Rook's Lattice",
         "l06": "Zero-G Games",
-        "l07": "Plasma Storm",
-        "l08": "Signal Jam",
-        "l09": "The Overclock",
+        "l07": "Ahead of Schedule",
+        "l08": "Rook Changes the Channel",
+        "l09": "Boomsworth Works Overtime",
         "l10": "Madame Tempest's Tower"
       },
       "cosmic": {
@@ -130,6 +130,14 @@
       "future": "Future",
       "cosmic": "Cosmic"
     },
+    "chapter": {
+      "future": "The City",
+      "cosmic": "The Moon"
+    },
+    "chapterShort": {
+      "future": "City",
+      "cosmic": "Moon"
+    },
     "role": {
       "intro": "Intro",
       "practice": "Practice",
@@ -138,7 +146,7 @@
       "lieutenant": "Lieutenant",
       "relief": "Fun rules",
       "ramp": "Ramp",
-      "puzzle": "Puzzle",
+      "puzzle": "Trial",
       "spike": "Spike",
       "boss": "Boss",
       "side": "Side path"
@@ -214,6 +222,7 @@
       "mapLabel": "War Path map",
       "regionDone": "{region} cleared!",
       "regionOpen": "New region",
+      "chapterOpen": "New chapter",
       "levelComplete": "Level complete",
       "modes": "Modes",
       "modesTitle": "Modes",

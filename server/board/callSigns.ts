@@ -3,81 +3,21 @@
  * trade; and a number 10-99 the server picks from the pair's free numbers. Only ids travel and are stored, so each
  * viewer reads a call sign in their own language (item 6).
  *
- * PROTOTYPE NOTE: the design puts the word lists in `content/raw/callSigns.ts` (phase L2, with the copy pass and the
- * native-reader vetting). These are the design's starting lists; once content has them, this module imports them.
- * The ids are the English words in lower case.
+ * The word lists live in the game's content (`src/content/callSigns.ts`, phase L2), so the game and the server share
+ * one copy. The ids are the English words in lower case.
  */
 
-/** First words by age (five each); the age gives the row's emblem. */
-export const FIRST_WORDS: Readonly<Record<string, string>> = Object.fromEntries(
-  (
-    [
-      ['stone', ['flint', 'ochre', 'antler', 'tusk', 'hearth']],
-      ['bronze', ['olive', 'amphora', 'laurel', 'trireme', 'copper']],
-      ['medieval', ['anvil', 'quill', 'drawbridge', 'gauntlet', 'candle']],
-      ['gunpowder', ['musket', 'tricorn', 'fuse', 'galleon', 'cannonball']],
-      ['industrial', ['piston', 'rivet', 'cog', 'boiler', 'gaslamp']],
-      ['modern', ['radar', 'jeep', 'morse', 'periscope', 'sonar']],
-      ['future', ['rover', 'circuit', 'magnet', 'monorail', 'jetpack']],
-      ['cosmic', ['comet', 'crater', 'orbit', 'satellite', 'telescope']],
-    ] as const
-  ).flatMap(([age, words]) => words.map((w) => [w, age])),
-);
+import { CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from '@/content/callSigns';
 
-export const SECOND_WORDS: readonly string[] = [
-  'bison',
-  'hare',
-  'marmot',
-  'mole',
-  'newt',
-  'magpie',
-  'pelican',
-  'wombat',
-  'ibex',
-  'tapir',
-  'stork',
-  'lark',
-  'kestrel',
-  'osprey',
-  'plover',
-  'dormouse',
-  'pika',
-  'okapi',
-  'gazelle',
-  'hoopoe',
-  'quail',
-  'curlew',
-  'ermine',
-  'miller',
-  'potter',
-  'cobbler',
-  'weaver',
-  'mapmaker',
-  'lamplighter',
-  'beekeeper',
-  'bugler',
-  'farrier',
-  'cooper',
-  'gardener',
-  'saddler',
-  'clockmaker',
-  'bookbinder',
-  'locksmith',
-  'tailor',
-  'juggler',
-  'shepherd',
-  'thatcher',
-  'wheelwright',
-  'tinsmith',
-  'signaller',
-  'boatwright',
-  'stonemason',
-];
+/** First words with their age (the age gives the row's emblem). */
+export const FIRST_WORDS: Readonly<Record<string, string>> = CALL_SIGN_FIRST;
+
+export const SECOND_WORDS: readonly string[] = CALL_SIGN_SECOND;
 const SECOND = new Set(SECOND_WORDS);
 
-/** Numbers used as hate or sexual codes are never assigned (the copy pass completes the list). */
-export const BLOCKED_NUMBERS: ReadonlySet<number> = new Set([14, 18, 28, 69, 88]);
-export const NUMBERS: readonly number[] = Array.from({ length: 90 }, (_, i) => i + 10).filter((n) => !BLOCKED_NUMBERS.has(n));
+/** Numbers used as hate or sexual codes are never assigned. */
+export const BLOCKED_NUMBERS: ReadonlySet<number> = new Set(CALL_SIGN_BLOCKED_NUMBERS);
+export const NUMBERS: readonly number[] = CALL_SIGN_NUMBERS;
 
 export interface CallSign {
   a: string;

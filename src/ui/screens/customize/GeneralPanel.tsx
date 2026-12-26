@@ -26,7 +26,9 @@ import { cardTile, isOwned } from '../model/cards';
 import { findItem, sourceText } from '../model/cosmetics';
 import { SlotIcon } from './icons';
 import { isCosmeticReleased } from '@/content/release';
-import { rankProgress, ranksOn, serviceFrames } from '../model/ranks';
+import { rankLabel, rankProgress, ranksOn, serviceFrames } from '../model/ranks';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 
 export type GeneralTab = AvatarSlot | 'frame' | 'banner' | 'title' | 'portrait';
 
@@ -123,6 +125,20 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
   };
 
   const frame = s.profile.frame;
+  const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
+  const avatar = (
+    <AvatarLookView
+      look={preview}
+      size={220}
+      crop="bust"
+      pop={pop}
+      ring={frame}
+      frameColor={FRAME_COLORS[frame] ?? FRAME_COLORS.none}
+      class="gen-stage__avatar"
+      testid="gen-preview"
+      label={s.profile.name}
+    />
+  );
   const tryItem = tryPart ? findItem(content, `avatar.${tryPart.id}`) : undefined;
   return (
     <div class="gen" data-testid="cust-general">
@@ -130,17 +146,14 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
         <div class="gen-stage__hero">
           <BannerArt id={s.profile.banner} backer class="gen-stage__banner" />
           <div class="gen-stage__plate">
-            <AvatarLookView
-              look={preview}
-              size={220}
-              crop="bust"
-              pop={pop}
-              ring={frame}
-              frameColor={FRAME_COLORS[frame] ?? FRAME_COLORS.none}
-              class="gen-stage__avatar"
-              testid="gen-preview"
-              label={s.profile.name}
-            />
+            {rank ? (
+              // Queue item 9: the badge sits in the frame's seat here too, as on every avatar of 44 px or more (6.1).
+              <RankSeat size={220} badge={badgeForRank(rank.index)} label={rankLabel(t, content, rank)} class="gen-stage__seat" testid="gen-preview-rank">
+                {avatar}
+              </RankSeat>
+            ) : (
+              avatar
+            )}
             {tryPart ? (
               <span class="gen-stage__trying" style={{ '--rar': RARITY_COLOR[tryPart.rarity as 'common'] }} data-testid="gen-trying">
                 {t('avatar.ui.tryingOn')}

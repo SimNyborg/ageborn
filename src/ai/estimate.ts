@@ -13,9 +13,13 @@
  *   mount falls) cost nothing and pay no bounty, on either side (A2.3 "Summoned units");
  * - spending: research at list price, turrets (modernising gets 50% of the old price back), the mounts a
  *   turret implies, units that appear on the lane; a sold turret refunds 50%;
+ * - turret paths (queue item 12 prototype): each rank a foe turret shows was paid at list price, a sold turret
+ *   refunds half of its ranks too, and a foe that owns Levy pays its Commons' lower price;
  * - forts (A16.14): a fort or trap that appears was paid at its price; levies are free and pay nothing
  *   when they fall; a bot's own fort that falls with enemies at it pays the foe 50% of its price (a
- *   fort that crumbles alone pays nothing, and the owner never gets loss gold).
+ *   fort that crumbles alone pays nothing, and the owner never gets loss gold);
+ * - the Mint (queue item 42): every payout seen on a foe Mint (its public purse falls by one) earns its gold, and a
+ *   Mint that closes after its last payout pays that payout and no bounty; its price stays spent.
  *
  * The estimate over-counts gold sitting in the foe's (invisible) training queue; that is the honest
  * price of not seeing it. Daily modifiers are not observable and are not modelled.
@@ -23,6 +27,7 @@
 import type { CardId, Observation, RoleGroup } from '@/contracts';
 import { BP, MILLI, TICKS_PER_SECOND, incomeMilliPerSec, researchCost, researchPick } from '@/core';
 import { stopsShot, type CardBook, type UnitCard } from './book';
+import { RankTally, trainCostWith } from './paths';
 import type { SeenUnit, View } from './view';
 
 /** Seconds after an ageUp during which new Infantry of that side is assumed to be the free Vanguard. */
@@ -39,6 +44,15 @@ const LAST_STAND_WINDOW_TICKS = 2 * TICKS_PER_SECOND;
 const FORT_CONTEST_MLU = 150 * MILLI;
 /** A destroyed fort pays 50% of its price (A16.14.2 `bountyGoldBp`, the content default). */
 const FORT_BOUNTY_BP = 5000;
+
+/** A unit or fort seen alive last step. `mintLeft`/`mintDue`: a Mint's purse and the tick of its next payout (queue item 42). */
+interface Alive {
+  card: CardId;
+  mine: boolean;
+  contested: boolean;
+  mintLeft?: number;
+  mintDue?: number;
+}
 
 /** Units a side will get for free soon: a card, or any card of a role group. */
 interface Expected {
@@ -76,7 +90,7 @@ export class FoeGoldEstimator {
   private readonly seen = new Set<number>();
   /** Own summoned units: they pay the foe no bounty. */
   private readonly mySummons = new Set<number>();
-  private alive = new Map<number, { card: CardId; mine: boolean; contested: boolean }>();
+  private alive = new Map<number, Alive>();
   /** Foe traps already paid for. */
   private readonly foeTraps = new Set<number>();
   private readonly summons: [SummonWatch, SummonWatch] = [new SummonWatch(), new SummonWatch()];
@@ -84,6 +98,8 @@ export class FoeGoldEstimator {
   /** Foe research items seen starting (research is public, A18.5.1). */
   private readonly foeResearch = new Set<string>();
   private foeTurrets: (CardId | null)[] = [];
+  /** Turret paths (queue item 12 prototype): each foe mount's rank seen and the list price its ranks cost (milli). */
+  private readonly foeRanks = new RankTally();
   /** Mounts the foe must own, implied by the highest mount holding a turret (mount 0 is free). */
   private foeMounts = 1;
   private ages: [number, number] = [0, 0];
@@ -148,14 +164,19 @@ export class FoeGoldEstimator {
     obs.foe.turrets.forEach((t, m) => {
       const prev = this.foeTurrets[m] ?? null;
       const card = t?.card ?? null;
-      if (card === prev) return;
+      if (card === prev) {
+        this.spend(this.foeRanks.seen(b.content, m, t?.rank ?? 0));
+        return;
+      }
       this.foeTurrets[m] = card;
       const prevCost = prev ? (b.turrets[prev]?.cost ?? 0) : 0;
       const credit = Math.trunc((prevCost * b.econ.sellRefundBp) / BP);
       if (!card) {
-        this.earn(credit);
+        this.earn(credit + this.foeRanks.sold(b.content, m));
         return;
       }
+      // A Modernise keeps the path; a new turret starts unranked (or shows the ranks it was bought with since).
+      this.spend(this.foeRanks.seen(b.content, m, t?.rank ?? 0));
       this.spend(Math.max(0, (b.turrets[card]?.cost ?? 0) - credit));
       while (this.foeMounts <= m) {
         this.spend(b.econ.mountCosts[this.foeMounts] ?? 0);
@@ -171,16 +192,29 @@ export class FoeGoldEstimator {
     }
 
     // Losses first, so riders that fall off a dead mount this step are expected before they appear.
-    const nowAlive = new Map<number, { card: CardId; mine: boolean; contested: boolean }>();
+    const nowAlive = new Map<number, Alive>();
     for (const u of obs.units) {
       if (u.hp <= 0) continue;
       const mine = u.side === me;
       // An own fort with an enemy ground unit at it is under attack; one crumbling alone pays nothing.
       const contested = mine && u.fort !== undefined && obs.units.some((e) => e.side !== me && e.hp > 0 && !e.air && e.fort === undefined && Math.abs(e.p - u.p) <= FORT_CONTEST_MLU);
-      nowAlive.set(u.id, { card: u.card, mine, contested });
+      const a: Alive = { card: u.card, mine, contested };
+      if (u.mintLeft !== undefined) {
+        a.mintLeft = u.mintLeft;
+        a.mintDue = obs.tick + (u.mintInTicks ?? 0);
+        // The foe's Mint paid out since the last look: its purse is public.
+        const prev = this.alive.get(u.id)?.mintLeft;
+        if (!mine && prev !== undefined && u.mintLeft < prev) this.earn((prev - u.mintLeft) * this.mintPayout(u.card));
+      }
+      nowAlive.set(u.id, a);
     }
     for (const [id, u] of this.alive) {
       if (nowAlive.has(id)) continue;
+      // A Mint gone on its last payout's tick closed: that payout went to its owner, and nobody got a bounty.
+      if (u.mintLeft === 1 && u.mintDue !== undefined && obs.tick >= u.mintDue) {
+        if (!u.mine) this.earn(this.mintPayout(u.card));
+        continue;
+      }
       const card = b.units[u.card];
       if (!card) continue;
       if (card.riders) {
@@ -206,8 +240,8 @@ export class FoeGoldEstimator {
       if (u.side === me) {
         if (free) this.mySummons.add(u.id);
       } else if (!free) {
-        // A squad member is its share of the card's price (X0 M1).
-        this.spend(card.memberCost);
+        // A squad member is its share of the card's price (X0 M1); Levy lowers a Common's (queue item 12 prototype).
+        this.spend(trainCostWith(b.content, obs.foe.research?.owned ?? [], card.id, card.memberCost));
       }
     }
   }
@@ -226,6 +260,11 @@ export class FoeGoldEstimator {
     const foeAgeIndex = foeAge ? this.book.ageOrder.indexOf(foeAge) : obs.foe.ageIndex;
     if (card.ageIndex > foeAgeIndex && obs.foe.xpBp < BP) gold = Math.trunc((gold * (BP + e.underdogBp)) / BP);
     return gold;
+  }
+
+  /** One payout of a Mint card, milli-gold (0 for any other card). */
+  private mintPayout(card: CardId): number {
+    return (this.book.content.forts[card]?.mint?.goldPerPayout ?? 0) * MILLI;
   }
 
   private earn(milli: number): void {

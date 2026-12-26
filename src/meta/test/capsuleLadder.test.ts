@@ -148,18 +148,19 @@ describe('strikes and the first of a tier (A10)', () => {
         expect(main + summit).toBe(Math.min(b - a, STRIKES + summit));
       }
     }
-    expect(strikeCounts(C, 'clay', 'aeon')).toEqual({ main: 4, summit: 2 });
-    expect(strikeCounts(C, 'bronze', 'platinum')).toEqual({ main: 3, summit: 1 });
-    expect(strikeCounts(C, 'bronze', 'gold')).toEqual({ main: 3, summit: 0 });
-    expect(strikeCounts(C, 'platinum', 'platinum')).toEqual({ main: 0, summit: 0 });
+    // Five tiers since item 55 P1: Clay to Gold is 3 main climbs, Aeon 1 summit strike.
+    expect(strikeCounts(C, 'clay', 'aeon')).toEqual({ main: 3, summit: 1 });
+    expect(strikeCounts(C, 'bronze', 'aeon')).toEqual({ main: 2, summit: 1 });
+    expect(strikeCounts(C, 'bronze', 'gold')).toEqual({ main: 2, summit: 0 });
+    expect(strikeCounts(C, 'aeon', 'aeon')).toEqual({ main: 0, summit: 0 });
   });
 
   it('the reveal carries 4 back-loaded main strikes plus the summit climbs', () => {
     const s = scripted(70, 7);
     const g = grantCapsuleAt(s, 'win', C, T0, { tier: topTier });
     const o = openCapsuleWith(g.save, g.capsule.id, C);
-    expect(o.reveal.strikeClimbs).toEqual([true, true, true, true]);
-    expect(o.reveal.climbs).toBe(6);
+    expect(o.reveal.strikeClimbs).toEqual([false, true, true, true]);
+    expect(o.reveal.climbs).toBe(4);
   });
 
   it('firstOfTier is true once per Legendary tier and sets capsule.first.<tier>', () => {
@@ -185,7 +186,8 @@ describe('the 200-slot bag (A6.4)', () => {
     expect(g.capsules.bag).toHaveLength(199);
     expect(g.capsules.bagSize).toBe(200);
     expect(bagTotal({ bag: [0, 6], bagSize: 100 }, C.capsules)).toBe(100);
-    expect(bagLeft([0, 6], C.capsules)).toEqual({ clay: 1, bronze: 0, silver: 0, jade: 0, gold: 0, platinum: 0, aeon: 1 });
+    // The save codes are the frozen seven-tier order (`bagCodes`): 0 Clay, 6 Aeon; the ladder has five tiers.
+    expect(bagLeft([0, 6], C.capsules)).toEqual({ clay: 1, bronze: 0, silver: 0, gold: 0, aeon: 1 });
   });
 
   it('an old 100 bag finishes with its old mix, then a 200 bag starts', () => {

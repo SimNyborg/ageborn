@@ -16,3 +16,9 @@ Asks:
 2. A look at whether the working set can be smaller without an audible loss: for example releasing an age's sheets
    once both sides have left that age, or decoding the effect sheets in mono or at a lower rate where they already
    are mono or band-limited. The owner decides any change that can be heard.
+
+Status (memfix2, 2026-12-25): ask 1 is done. `WebAudioService.decodedStats()` reports the decoded buffers and bytes
+(effect sheets, music and other files, the ZzFX fallback; by sheet and file), the dev memory hook carries it as `audio`
+(outside `total`), and memory.spec's notes print it. Ask 2 stays open: anything that holds less can be heard, so it is
+WP6's and the owner's call. The diagnoser saw 159 MB alive at tick 2,090 of the Customize war (17 buffers, 175 MB
+decoded in all).

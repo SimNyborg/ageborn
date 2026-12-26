@@ -216,11 +216,9 @@ function buildCases(): BenchCase[] {
     single('fixed-meter', 'Fixed tier', 'Clay meter (climb from Clay, no climbs)', { tier: 'clay', kind: 'meter' }),
     // Fixed Legendary tiers start at the burst with their staging and crests (A10 step 4).
     single('fixed-gold', 'Fixed tier', 'Gate 7 Gold (burst, 1 crest)', { tier: 'gold', kind: 'road' }),
-    single('fixed-platinum', 'Fixed tier', 'Gate 8 Platinum (burst, 2 crests)', { tier: 'platinum', kind: 'road' }),
     single('fixed-aeon', 'Fixed tier', 'Trophy Road 4,000 Aeon (burst, 3 crests)', { tier: 'aeon', kind: 'road' }),
     // The first capsule of each Legendary tier (A10 step 4b): the banner after the pop.
     single('first-gold', 'First of a tier', 'First Gold Capsule (Win, from Clay)', { tier: 'gold', firstOfTier: true }),
-    single('first-platinum', 'First of a tier', 'First Platinum Capsule (Win, from Clay)', { tier: 'platinum', firstOfTier: true }),
     single('first-aeon', 'First of a tier', 'First Aeon Capsule (Win, from Clay)', { tier: 'aeon', firstOfTier: true }),
     single('legendary-first', 'Legendary', 'First-time Legendary (full walkout, unskippable)', {
       tier: 'gold',
@@ -242,8 +240,8 @@ function buildCases(): BenchCase[] {
         { rarity: 'legendary', card: 'mammoth_matriarch', isNew: true }, { rarity: 'legendary', card: 'behemoth_tank', isNew: true }, { rarity: 'legendary', card: 'balloon_admiral', isNew: true },
       ],
     }),
-    single('legendary-jade', 'Legendary', 'Jade with a rolled Legendary stack (1% stack roll)', {
-      tier: 'jade',
+    single('legendary-silver', 'Legendary', 'Silver with a rolled Legendary stack (1% stack roll)', {
+      tier: 'silver',
       stacks: [{ rarity: 'common' }, { rarity: 'rare' }, { rarity: 'epic', card: 'battering_ram' }, { rarity: 'epic' }, { rarity: 'legendary', card: 'balloon_admiral' }],
       firstLegendary: ['balloon_admiral'],
     }),
@@ -259,23 +257,23 @@ function buildCases(): BenchCase[] {
     single('foil-silver', 'Foil', 'Silver foil', { tier: 'bronze', stacks: [{ rarity: 'common' }, { rarity: 'rare', foil: 'silver' }, { rarity: 'common' }] }),
     single('foil-holo', 'Foil', 'Holo (1 s sweep)', { tier: 'silver', stacks: [{ rarity: 'common' }, { rarity: 'rare' }, { rarity: 'rare' }, { rarity: 'epic', foil: 'holo', card: 'battering_ram', isNew: false }] }),
     single('dust-max', 'Other', 'Max-level copies become Dust', {
-      tier: 'jade',
+      tier: 'silver',
       stacks: [{ rarity: 'common', card: 'bonker', dust: 14 * C.rarities.cards.common.dustPerExtraCopy, copies: 14 }, { rarity: 'rare' }, { rarity: 'rare' }, { rarity: 'epic' }, { rarity: 'epic', card: 'battering_ram', isNew: false }],
     }),
     // A6.6 surplus rule (owner decision 2026-10-07): 4 of the 14 copies fill the card up to L10, 10 are spare.
     single('dust-spare', 'Other', 'Spare copies become Dust (some kept)', {
-      tier: 'jade',
+      tier: 'silver',
       stacks: [{ rarity: 'common', card: 'bonker', dust: 10 * C.rarities.cards.common.dustPerExtraCopy, copies: 14, isNew: false }, { rarity: 'rare' }, { rarity: 'rare' }, { rarity: 'epic' }, { rarity: 'epic', card: 'battering_ram', isNew: false }],
     }),
     // The all-ages table (A6.4, Arena 3 and up): one more stack and bigger copies on every tier.
     single('allages-clay', 'All-ages table', 'Clay from Arena 3 (3 stacks)', { tier: 'clay', allAges: true }),
-    single('allages-jade', 'All-ages table', 'Jade from Arena 3 (6 stacks)', { tier: 'jade', allAges: true }),
+    single('allages-silver', 'All-ages table', 'Silver from Arena 3 (6 stacks)', { tier: 'silver', allAges: true }),
     single('allages-aeon', 'All-ages table', 'Aeon from Arena 3 (9 stacks, 3 Legendaries)', { tier: 'aeon', allAges: true, skin: 'ghost_corsair' }),
-    single('aeon-skin', 'Other', 'Platinum with its sure skin (owned Legendaries)', {
-      tier: 'platinum',
+    single('gold-skin', 'Other', 'Gold with a skin and a rolled second Legendary (owned Legendaries)', {
+      tier: 'gold',
       skin: 'ghost_corsair',
       stacks: [
-        { rarity: 'common' }, { rarity: 'common' }, { rarity: 'rare' }, { rarity: 'epic', card: 'battering_ram', isNew: false }, { rarity: 'epic' },
+        { rarity: 'common' }, { rarity: 'rare' }, { rarity: 'epic', card: 'battering_ram', isNew: false }, { rarity: 'epic' },
         { rarity: 'legendary', card: 'ursa_paladin', isNew: false }, { rarity: 'legendary', card: 'chrono_titan', isNew: false },
       ],
     }),
@@ -302,7 +300,7 @@ function buildCases(): BenchCase[] {
     );
   });
   // Open all: 10 capsules.
-  const tiers: CapsuleTier[] = ['clay', 'bronze', 'bronze', 'clay', 'silver', 'bronze', 'jade', 'bronze', 'clay', 'aeon'];
+  const tiers: CapsuleTier[] = ['clay', 'bronze', 'bronze', 'clay', 'silver', 'bronze', 'silver', 'bronze', 'clay', 'aeon'];
   let pity = PITY;
   const all = tiers.map((tier, i) => {
     const r = makeReveal({
@@ -316,10 +314,10 @@ function buildCases(): BenchCase[] {
     return r;
   });
   cases.push({ id: 'open-all-10', group: 'Open all', title: '10 capsules (Epic+ reveals, one summary)', reveals: all, progress: benchProgress(all) });
-  // Open all with a Platinum (its stinger and flare end the volley), a first Aeon (one combined
-  // banner) and two NEW Legendaries in different capsules (one full walkout per batch).
+  // Open all with a Gold, a first Aeon (its stinger and flare end the volley, one combined banner) and two
+  // NEW Legendaries in different capsules (one full walkout per batch).
   {
-    const mix: CapsuleTier[] = ['bronze', 'platinum', 'clay', 'silver', 'aeon'];
+    const mix: CapsuleTier[] = ['bronze', 'gold', 'clay', 'silver', 'aeon'];
     let p2 = PITY;
     const batch = mix.map((tier, i) => {
       const r = makeReveal({
@@ -328,13 +326,13 @@ function buildCases(): BenchCase[] {
         pity: p2,
         seed: 3000 + i,
         firstOfTier: tier === 'aeon',
-        ...(tier === 'platinum' ? { stacks: [...tierStacks('platinum').filter((st) => st.rarity !== 'legendary'), { rarity: 'legendary' as Rarity, card: 'mammoth_matriarch', isNew: true }, { rarity: 'legendary' as Rarity, card: 'ursa_paladin', isNew: false }] } : {}),
+        ...(tier === 'gold' ? { stacks: [...tierStacks('gold').filter((st) => st.rarity !== 'legendary'), { rarity: 'legendary' as Rarity, card: 'mammoth_matriarch', isNew: true }] } : {}),
         ...(tier === 'aeon' ? { stacks: [...tierStacks('aeon').filter((st) => st.rarity !== 'legendary'), { rarity: 'legendary' as Rarity, card: 'behemoth_tank', isNew: true }, { rarity: 'legendary' as Rarity, card: 'ursa_paladin', isNew: false }, { rarity: 'legendary' as Rarity, card: 'chrono_titan', isNew: false }] } : {}),
       });
       p2 = r.pityAfter;
       return r;
     });
-    cases.push({ id: 'open-all-peak', group: 'Open all', title: '5 capsules with a Platinum and a first Aeon (flare, banner, one full walkout)', reveals: batch, progress: benchProgress(batch) });
+    cases.push({ id: 'open-all-peak', group: 'Open all', title: '5 capsules with a Gold and a first Aeon (flare, banner, one full walkout)', reveals: batch, progress: benchProgress(batch) });
   }
   cases.push({
     id: 'open-all-3',
@@ -346,8 +344,8 @@ function buildCases(): BenchCase[] {
   });
   // Quick reveal (A15.6): every capsule opens at the burst.
   {
-    const quick = makeReveal({ id: 'quick-jade', tier: 'jade', startTier: 'clay', seed: 77, pity: PITY });
-    cases.push({ id: 'quick-jade', group: 'Quick reveal', title: 'Quick reveal: a Jade Win Capsule opens at the burst', reveals: [quick], progress: benchProgress([quick]), quickReveal: true });
+    const quick = makeReveal({ id: 'quick-silver', tier: 'silver', startTier: 'clay', seed: 77, pity: PITY });
+    cases.push({ id: 'quick-silver', group: 'Quick reveal', title: 'Quick reveal: a Silver Sundial Capsule opens at the burst', reveals: [quick], progress: benchProgress([quick]), quickReveal: true });
     const quickAeon = makeReveal({ id: 'quick-aeon', tier: 'aeon', startTier: 'clay', seed: 78, pity: PITY, firstOfTier: true });
     cases.push({ id: 'quick-aeon', group: 'Quick reveal', title: 'Quick reveal: a first Aeon (no summit strikes; crests, stinger and banner stay)', reveals: [quickAeon], progress: benchProgress([quickAeon]), quickReveal: true });
   }

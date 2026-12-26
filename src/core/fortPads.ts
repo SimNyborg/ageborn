@@ -257,7 +257,7 @@ export interface FortDenyInput {
   siege: boolean;
   /** Ticks until the slot is recharged (≤ 0 = ready). */
   readyTicks: number;
-  kind: 'wall' | 'tower' | 'camp' | 'trap';
+  kind: 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
   aliveForts: number;
   aliveTowers: number;
   campAlive: boolean;

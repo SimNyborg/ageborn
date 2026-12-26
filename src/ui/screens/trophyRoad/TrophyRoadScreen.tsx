@@ -59,6 +59,12 @@ function GateLines(p: { arena: ArenaDef; prev: ArenaDef | null }) {
             <CastleIcon size={18} /> {t('ui.road.gate.conquest')}
           </li>
         );
+      case 'biggerCapsules':
+        return (
+          <li key={i}>
+            <CapsuleIcon tier="silver" crests={tierCrests(content.capsules, 'silver')} size={20} /> {t('campaign.road.gate.biggerCapsules')}
+          </li>
+        );
       case 'skin':
         return (
           <li key={i}>

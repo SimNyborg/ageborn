@@ -220,6 +220,7 @@ export { codexLevelFor, codexPointsToNext } from './codex';
 export { bagCapsuleAverages, copiesToMax, expectedCopiesX10k } from './economy';
 export { planAverageLevelCenti, planHasLegendary, starterPlan } from './warplan';
 export { DAILY_DIFFICULTIES, dailyDrawAt, dailyDrawOn, dailyInfoAt, dailyModifierOn, dailyRecord, defaultDailyDifficulty, type DailyDraw, type DailyInfo } from './daily';
+export { BOARD_DIFFICULTIES, BOARD_POINTS, SEASON_BEST_DAYS, boardBotSeed, boardDay, boardDayIndex, boardRunSetup, dayResult, placeFor, runSeed, seasonOf, seasonTotal, todaysArmy, type BoardBots, type BoardRunSetup, type DayResult } from './board';
 export { createFeatTracker, featFlag, featHintFlag, featList, grantFeats, showFeatHint, type FeatTracker, type FeatTrackerConfig } from './feats';
 export { activeQuests } from './quests';
 export { ladderWinFor } from './trophies';

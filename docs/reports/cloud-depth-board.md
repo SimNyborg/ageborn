@@ -3,9 +3,11 @@
 Branch `depth-board`, from `origin/main-ipy06f` at `eded276a`. Design: `docs/design-history/item58-strategic-depth.md`
 (3.1 the skill board, section 4 the rows and targets, change 3 "Opponents that punish", change 1 the XP split).
 
-Status: all three phases done and measured at full size. Phase 1: the skill board (smoke and full). Phase 2: change 3
-steps 1-3 (trace, floor, Last Stand, tier A/B) as AI rules that are off in the game. Phase 3: change 1 as a patch with its
-age-window AI term in three formats; by the design's merge rule it waits (SK8 worsens 8-9 points in Standard and Full).
+Status: all three phases done and measured at full size, REVIEW-3 round 2 PASS (merged as 24f4cf6). Phase 1: the skill
+board (smoke and full). Phase 2: change 3 steps 1-3 (trace, floor, Last Stand, tier A/B) as AI rules that are off in the
+game. Phase 3: change 1 as a patch with its age-window AI term in three formats; by the design's merge rule it waits
+(SK8 worsens 8-9 points in Standard and Full). Phase 4: the lead's six decisions built into the board and re-measured;
+the go/no-go table says **go for phase B** (see "Phase 4" below).
 
 Headline findings:
 
@@ -24,6 +26,119 @@ Live-neutral throughout: no change to the goldens, `SIM_VERSION`, saves or `src/
 `src/ai/rules.ts` and small blocks in `src/ai/brain.ts` and `src/ai/controller.ts` that run only when a tool asks for a
 rule through `createBotWithRules`; `createBot` (the game's path) never sets one. A test plays the same match with the live
 bot, with `createBotWithRules` and no rules, and with only the trace rule: commands and final hash are identical.
+
+## Phase 4: the lead's decisions on the six findings, and the phase B go/no-go
+
+Source: `docs/design-history/item58-board-decisions.md` (SIG-LEAD) and the orchestrator's list in the feedback file.
+REVIEW-3 round 2 on 548b30b came back PASS and is merged into `main-ipy06f` (24f4cf6); this branch merged
+`origin/main-ipy06f` (ee8cd338) before this push. Tools and tests only: live play is unchanged, no golden, `SIM_VERSION`,
+save or content change. Every number below was re-run after the merge where the merge touched the code it measures:
+the board rows are line-for-line identical before and after.
+
+### What changed (commit 94281ffd and this push)
+
+1. **The floor phases in** (finding 1). The board's floor rows play `--floor phase-in` by default: Arena 1 bots get
+   `floor-home` (Home defence, tiers 0-VI), Arena 2 bots get `floor-home` and `floor-counter` (the counter floor
+   applies at counter depth 0, tiers 0-II). `--floor whole` and `--floor live` keep the old arms. The levels come from
+   the arenas' content (Arena 1 L1, Arena 2 L2; a test pins this).
+2. **SK9 is relative in Arena 1** (cheap spam ≥ 5 points under the new player against tiers 0 and II, a two-rate gap
+   with its interval) and absolute in Arena 2 (≤ 40% against tier 0 and against tier II). **SK9b** is gated in Arena 1
+   with Home defence on (60-70%). The 25% target is gone.
+3. **The bait guard** (finding 2) is now the switch against floor bots minus the switch against live bots, same
+   seeds, ≤ +5. The old switch-minus-spam number stays as a reported line. The `bait_wave` guard against tier VII turned
+   out empty (both scripts lose every match against tier VII, and the floor does not reach tier VII at all), so the
+   same comparison now also runs against tiers 0-II in Arena 1, where Home defence is on and the scripts win.
+4. **SK13** (finding 5) plays `ctrbank_hyst` and `ctrbank_hyst_slow`: the counter pick changes only when the largest
+   visible enemy group (by value) changes; a released bank spends at most its 400 gold, then banks again, however often
+   the script looks. The gate is two-sided, |fast − slow| ≤ 10. Tests pin both properties against the old reference.
+5. **Last Stand and SK3** (findings 3 and 6): the −40% target is dropped (the `stand` part is reported only) and the
+   `last-stand` rule stays off. `horn_aware` leaves SK3's lever list until a verb exists. The fall-back script adds its
+   own turrets' value to its side before it compares. SK3's rows say "a phase C target" and are reported, not gated.
+6. **Step 4a** (finding 4): a `step-4a` rule (`step4aTier` in `src/ai/tiers.ts`, applied through `tierWithSwitchesOff`)
+   gives tier VIII one base turret. Off in the game; tiers IX and X keep two. Turret prices stay. The punish tool's
+   `step4a` part plays its A/B at 800 a cell.
+
+### Results (full size)
+
+| Row | Result | Target | Verdict |
+|---|---|---|---|
+| SK9b, Arena 1 (L1, Home defence), new player vs tiers 0-II | 65.8% [61.9, 69.5] (0: 69.5, I: 67.0, II: 61.0; n 600) | 60-70% | Pass |
+| SK9, Arena 1: new player minus spam, tiers 0 and II | +9.2 points [2.5, 16.0] (new player 65.3%, spam 56.0%: 59.5 / 52.5) | ≥ +5 | Pass (point estimate; the interval reaches below 5) |
+| SK9, Arena 2 (L2, Home defence + counter floor): spam vs 0 / II | 33.0% [26.6, 39.8] / 34.0% [27.8, 40.8] (n 200 each) | ≤ 40% each | Pass (upper ends at 40) |
+| The same three rows at 400 a cell | SK9b 65.1% [62.3, 67.8]; Arena 1 +7.4 [2.6, 12.2]; Arena 2 35.0% [30.4, 39.8] / 33.0% [28.5, 37.8] | as above | Pass; Arena 2 settled below 40 |
+| Bait guard: switch vs floor bots minus vs live bots, tiers 0-II | whole floor −2.0 [−7.6, 3.6]; Home only +2.7 [−3.1, 8.5]; counter only −3.3; turrets 0.0 | ≤ +5 | Pass |
+| Bait guard: `bait_wave` minus `plain_wave`, tiers 0-II (L1) | live −0.4 [−6.0, 5.1]; whole floor −4.3 [−10.1, 1.4] | floor arm no better than live | Pass |
+| Bait guard: `bait_wave` minus `plain_wave`, tier VII | 0.0 (both 0% in both arms; tier V: 0.5-1.0%) | no better than today | Empty: the scripts lose every match |
+| SK13: frequency-neutral reference, 3 s vs 0.5 s | −5.2 points (slow twin 55.2% [51.8, 58.7], n 800) | \|fast − slow\| ≤ 10 | Pass |
+| SK3 `fall_back` (counts own turrets), Short / Standard | −0.1 [−3.5, 3.5] / −3.6 [−7.1, −0.1] (was −2.4 / −9.8) | phase C target | Reported |
+| Step 4a: tier VIII one turret vs tier VIII live | 56.6% [53.2, 60.0] (n 800) | reported | As in phase 2 (43.4% from the other seat) |
+| Step 4a: 8v7 with the rule minus 8v7 live, same seeds | +10.8 points [6.5, 15.1]; 8v7 44.8% → 55.6% [52.1, 59.0] | about +6.6 | Confirmed (6.6 is inside the interval); 8v7 lands in SK7's 55-65% band |
+
+Notes:
+- Arena 2's spam rows read 33.0 / 34.0, the same as the whole floor at L1 in phase 2. A control run at L1 gives the
+  same counts with other intervals (26.0-40.0 against 26.6-39.8), so the matches differ and the level reaches the
+  match (a probe confirmed other hashes at L1, L2 and L5); the equal counts are a coincidence of 200-match cells.
+- SK13 passes, but the slow twin still wins (−5.2). With the pick and the bank made frequency-neutral, looking more
+  often still does not pay: the lead's reading ("today's game has no verb that pays for attention") stands.
+- The fall-back fix halves its Standard loss but does not make it a lever; it is change 7's to judge with item 12.
+
+### Go/no-go for phase B
+
+| Phase A item | Result | Verdict |
+|---|---|---|
+| Home casts at eligible moments, tiers 0-VI (floor on) | 88-98% (phase 2) | Go |
+| SK9b, Arena 1 with Home defence | 65.8% | Go |
+| SK9, Arena 1 relative | +9.2 points | Go |
+| SK9, Arena 2 with the counter floor | 33.0% / 34.0% | Go |
+| Bait guards (switch and wave) | −2.0 / +2.7; −4.3 | Go |
+| SK13, two-sided | −5.2 | Go |
+| SK1, SK4, SK6, SK12 | as in phase 1 (99 / 80.5 / 86; 95; 4 lead changes; 36.5 / 35) | Go |
+| Step 4a's turret change | +10.8 points for 8v7 | Ready for step 4a |
+| Last Stand −40%, horn lever | dropped until a verb exists | Not a phase A item |
+| SK3 levers | reported | Phase C target |
+| Open for phases B and C | SK2 (one line dominates, 91%), SK5's mirror gap, change 1's merge on SK8, SK8 vs tier X, SK7's flat top | Not blocking |
+
+**Verdict: go for phase B** on the lead's terms. I re-ran SK9 and SK9b at 400 a cell: Arena 2's spam rows are now
+clearly under 40%, and SK9b sits at 65.1%. One soft spot remains: SK9 in Arena 1 passes on its point estimate (+9.2 at
+200, +7.4 at 400) but its interval reaches down to about +2.5 at both sizes. The new player does beat spam (the interval
+excludes 0); whether by 5 points is not proven. The board judges on the point estimate, as for every gate row.
+
+### Review nits (round 2)
+
+- **N1, SK8's worsening with change 1:** paired, Short +4.2 [−1.0, +9.4] and Standard +7.6 [+2.6, +12.7]; see below.
+- **N2:** the SK5 row now says that "first evolver wins" counts only decided matches where one side evolved first:
+  draws, same-tick evolves and matches without an evolve are left out (the n shown, e.g. 132 of 200).
+
+### Change 1: SK8's paired interval (nit N1)
+
+The two-rule script against tier VII, live and with `tools/patches/item58-change1.json` (no AI term), on the same 400
+seeds a format, both seats (800 matches an arm), scored per seed:
+
+| Format | Live | Change 1 | Change 1 minus live, paired |
+|---|---|---|---|
+| Short | 45.1% | 49.3% | +4.2 points [−1.0, +9.4] |
+| Standard | 44.4% | 52.1% | +7.6 points [+2.6, +12.7] |
+
+The arms match phase 3's no-AI-term run exactly (49.3% and 52.1%). Short's interval includes both 0 and 5, so "within
+the rule" holds for the point estimate only. Standard's rise is real (the interval excludes 0), but at this size it is
+not proven above 5 either. The verdict stands on the point estimates as the merge rule reads (Standard +7.6, Full +9.4:
+it waits). A 1,600-seed paired rerun of Standard would settle the 5-point line if the merge is reconsidered. (The
+scratch script for this run is not committed; it reuses `skillJobs` and the patch environment.)
+
+### Commands run (phase 4)
+
+```
+npx tsx tools/sim-cli.ts skill --mode full --rows SK9,SK9b,SK13,SK3 --levers fall_back --no-gate
+npx tsx tools/sim-cli.ts skill --mode full --rows SK9 --floor-level2 1 --no-gate        # the level control
+npx tsx tools/sim-cli.ts punish --mode full --parts step4a --no-gate
+npx tsx tools/sim-cli.ts punish --mode full --parts floor --floor-ablation --no-gate
+npx tsx tools/sim-cli.ts punish --mode full --parts floor --no-gate                    # wave guard at tiers 0-II
+npx tsx tools/sim-cli.ts skill --mode full --rows SK9,SK9b --matches 400 --no-gate     # the 400-a-cell rerun
+```
+
+After the merge of `main-ipy06f` the board rows, step 4a and the floor guards (with the ablation arms) were re-run on
+the merged code: identical line for line. Reports: `docs/reports/skill-board/phase4-board.md`, `phase4-sk9-400.md`,
+`phase4-step4a.md`, `phase4-floor-guards.md` (every floor arm, the wave guards at tiers 0-II and VII).
 
 ## Feedback round 1 (REVIEW-3): answers
 
@@ -457,19 +572,15 @@ None. Every rule is off in the game: `createBot` never sets a rule, and the rule
 - Change 3: a `floor-turrets` cell against a two-turret camper.
 - Change 1: `WINDOW_XP[0]` 580 (the design's lever when the first evolve passes 75 s; it reached 75.3 s).
 - Change 1: the rank-II timing gap, A18.12's per-age rows and Long War: outside the board's rows.
-- Changes 3 steps 4a-6 and every other change: not part of this job.
+- Changes 3 steps 4a-6 and every other change: not part of this job (step 4a's turret change is built behind
+  `step-4a` and measured, nothing else of step 4a).
 
 ## Questions for the owner or reviewer
 
-- **SK13 runs backwards** at full size too (−5.7 points: the 3 s twin wins 55.7%). Either the game rewards attention
-  less than the design assumes, or the reference script over-reacts at 0.5 s. A finding for changes 2 and 7; the tool
-  measures what the design asked.
-- **The floor cannot pass SK9 and SK9b together in one arena.** With the counter floor, spam drops to 33-34% (tier 0
-  passes) but the new player drops to 47%. Without it, the new player stays near 64% but spam wins 60-67%. The design's
-  fallback (Home defence from match 3, the counter floor from Arena 2) keeps the new player at 65.8% and leaves Arena 1's
-  spam at 52-60%; choosing it is a meta decision for SIG-LEAD.
-- **`bait_switch` beats the counter floor by 21-25 points.** Is that the skill the item asks for (reading the bot's
-  answer and switching), or a hole? The design says hole (≤ +5). A fix I would try next: the counter floor answers the
-  switch only after the foe's new group has been on the lane for a few seconds, so the switch pays for its own army
-  before it is answered. I did not build it: it is a tuning decision with the lead.
-- **Tier VIII's second base turret costs 6.6 points.** A candidate for step 4a.
+The six design findings of phases 1-3 (SK13 backwards, SK9 against SK9b, `bait_switch`, Last Stand, tier VIII's second
+turret, SK3) are decided in `docs/design-history/item58-board-decisions.md` and built in phase 4. Open:
+
+- SK9 in Arena 1 passes on its point estimate (+9.2 at 200 a cell, +7.4 at 400) with an interval down to about +2.5.
+  Is the point estimate enough for the relative row, or should it need its lower end above 0 (it has that) or above 5?
+- The `bait_wave` guard against tier VII cannot fail today (both scripts lose every match). Keep it as a reported line
+  and judge the floor on the tiers 0-II version, as phase 4 does?

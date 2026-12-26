@@ -26,6 +26,7 @@ import { ConquestScreen } from './conquest/ConquestScreen';
 import { CustomizeScreen } from './customize/CustomizeScreen';
 import { UiEnvContext, useUi, type UiEnv } from './context';
 import { HomeScreen } from './home/HomeScreen';
+import { LeaderboardScreen } from './board/LeaderboardScreen';
 import { ModeSelectScreen } from './modeSelect/ModeSelectScreen';
 import { PauseScreen } from './pause/PauseScreen';
 import { ProgressScreen } from './progress/ProgressScreen';
@@ -105,6 +106,7 @@ export const SCREEN_COMPONENTS: { [K in ScreenId]?: ScreenComponent<K> } = {
   progress: ProgressScreen,
   warPath: WarPathScreen,
   flagAtlas: FlagAtlasLazy,
+  leaderboard: LeaderboardScreen,
 };
 
 export type ScreenSlots = { [K in ScreenId]?: (route: RouteOf<K>) => ComponentChildren };

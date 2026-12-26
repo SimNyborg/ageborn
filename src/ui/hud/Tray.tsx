@@ -77,6 +77,7 @@ import { rimLabelAvail, useFitLabel } from './fit';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
+import { CardPips } from './TurretPath';
 import { usePortrait } from './usePortrait';
 
 /**
@@ -172,7 +173,7 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
           {m.me.gold}
         </span>
       </span>
-      <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
+      <span class={cls('hud-gold-rate', (m.me.mintGoldPerSec ?? 0) > 0 && 'is-mint')}>{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       {p.floats
         .filter((f) => f.slot === -1)
         .map((f) => (
@@ -386,7 +387,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   };
   const train = (el: HTMLElement): void => {
     const now = latest.current;
-    const i = trainIntent(now.m, card.slot, now.side, now.config.content.economy.queueMax);
+    const i = trainIntent(now.m, card.slot, now.side, now.m.me.queueMax ?? now.config.content.economy.queueMax);
     now.act(i);
     if (i.k === 'command') {
       if (!quiet) setQuiet(true);
@@ -481,6 +482,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         <span class="hud-card-art" ref={artEl}>
           {url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}
         </span>
+        <CardPips c={c} card={card} cls={t(CLASS_NAME_KEY[klass])} />
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
         <span

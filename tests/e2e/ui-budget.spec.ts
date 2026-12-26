@@ -113,16 +113,14 @@ const PAGES: PageSpec[] = [
   // Last Base Standing's Result: the reason line and the trophy row (A2.10.1; ranked since 2026-10-03).
   { name: 'result-lastWin', hash: 'screens/result-lastWin/mid/{vp}', strict: true, primary: true },
   {
-    // Home's one mode button (queue item 50) opens the Modes panel with Friend Duel's "coming later" card in view.
-    // The card is aria-disabled until online play exists, so it is scrolled into view, not clicked (Playwright
-    // waits for a disabled element to become enabled before a click).
-    name: 'modes-friend',
+    // Home's one mode button (queue item 50) opens the Modes panel. Friend Duel's locked "coming later" card left
+    // it on 2026-12-25 (item 55, ui-12), so the panel is checked as it opens.
+    name: 'modes-panel',
     hash: 'screens/home/mid/{vp}',
     strict: true,
     primary: false,
     prepare: async (page) => {
       await page.click('[data-testid="home-modes"]');
-      await page.locator('[data-testid="mode-friend"]').scrollIntoViewIfNeeded();
     },
   },
   // Backlog (UI-3, UI-4): reported, not failed.
@@ -417,6 +415,33 @@ test.describe("item 43: Home's match plate stays under the top bar on short phon
         });
         expect(r.drumTop, 'the capsule starts inside the stage').toBeGreaterThanOrEqual(0);
         expect(r.sourceBottom, `the source line (${r.sourceBottom}) ends above the stage's buttons (${r.buttonsTop})`).toBeLessThanOrEqual(r.buttonsTop);
+      });
+    }
+  }
+});
+
+/**
+ * Queue item 41's review (item 5): the Leaderboard's side panel keeps every line in view on short phones. The held
+ * state's "Not listed" line was cut at 844 x 390; every side-panel state must now fit inside the panel, unscrolled.
+ */
+test.describe("item 41: the Leaderboard's side panel fits on phones", () => {
+  const STATES = ['joined', 'new', 'notListed', 'under13', 'full', 'checking', 'held', 'offline', 'empty', 'season'] as const;
+  for (const vp of ['844x390', '844x340', '800x360'] as const) {
+    for (const state of STATES) {
+      test(`${state} ${vp}`, async ({ page }) => {
+        await open(page, `screens/leaderboard-${state}/mid/{vp}`, vp);
+        const cut = await page.evaluate(() => {
+          const side = document.querySelector('.lb-side')!;
+          side.scrollTop = 0;
+          const box = side.getBoundingClientRect();
+          return [...side.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => {
+              const b = e.getBoundingClientRect();
+              return b.width > 0 && b.height > 0 && b.bottom > box.bottom - 1;
+            })
+            .map((e) => `${e.className || e.tagName}: ${e.textContent?.slice(0, 40) ?? ''}`);
+        });
+        expect(cut, 'side-panel lines below the panel').toEqual([]);
       });
     }
   }

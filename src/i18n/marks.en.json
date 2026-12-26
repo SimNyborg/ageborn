@@ -4,6 +4,31 @@
       "lv4": "white clay war paint",
       "lv7": "an ivory crescent",
       "lv10": "a hide tassel with an amber bead"
+    },
+    "bronze": {
+      "lv4": "an olive wreath",
+      "lv7": "a victor's palm",
+      "lv10": "victor's ribbons with a gold clasp"
+    },
+    "medieval": {
+      "lv4": "a favour tied to the arm",
+      "lv7": "a tournament crest on the helm",
+      "lv10": "heraldic mantling from the helm"
+    },
+    "gunpowder": {
+      "lv4": "a gilt gorget at the throat",
+      "lv7": "a white hackle on the hat",
+      "lv10": "an officer's sash with gold tassels"
+    },
+    "industrial": {
+      "lv4": "a long-service medal",
+      "lv7": "brass-rimmed goggles on the cap",
+      "lv10": "an ace's silk scarf"
+    },
+    "modern": {
+      "lv4": "a unit patch",
+      "lv7": "helmet scrim with sprigs",
+      "lv10": "a camouflage cape"
     }
   }
 }

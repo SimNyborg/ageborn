@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
+import tutorial from '@/i18n/tutorial.en.json';
 import { compileContent } from '../compile';
 import { albumFor, ageFlavourKeyFor, applySignatures, contentFor, counterFileFor, dropFlavourKeys, signatureStringKeys } from '../drops';
 import { baseMetaTables, content, counterFile, formationsIn, formationsOfRole, metaTables, type SignatureOverlay } from '../index';
@@ -62,8 +63,8 @@ const FAMILIES: Record<string, string> = {
 
 /** The cards whose row or text drop 2 changes (a new `card.<id>.sig.desc`); every other drop-2 card keeps its text. */
 const CHANGED = [
-  'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'powder_monkey', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
-  'riveter', 'carbineer', 'steam_golem', 'flare_spotter', 'sapper', 'iron_mantlet', 'dispatch_rider', 'steam_tractor', 'steam_driller', 'armoured_car',
+  'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
+  'riveter', 'carbineer', 'steam_golem', 'flare_spotter', 'sapper', 'iron_mantlet', 'steam_tractor', 'steam_driller', 'armoured_car',
   ...SHOWPIECES,
 ];
 
@@ -202,23 +203,25 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
   });
 
   it('builds the drop-1 families on drop-2 cards', () => {
-    for (const id of ['cuirassier', 'steam_golem']) {
-      // F2 round 2: drop 2's chargers charge at +25% pace (drop 1's keep +50%)
-      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 2500 }]);
+    // F2 rounds 2-3: the Cuirassier charges at +25% pace, the Steam Golem at today's (drop 1's chargers keep +50%)
+    for (const [id, pace] of [['cuirassier', 2500], ['steam_golem', 0]] as const) {
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: pace }]);
       const was = before(id).abilities[0];
       expect(was?.kind === 'firstHitBonus' && [was.multBp, was.knockback], id).toEqual([20000, 30]);
     }
     expect(ability('dragoon', 'hardened').perHit).toBe(3);
-    expect(ability('armoured_car', 'hardened').perHit).toBe(12);
+    expect(ability('armoured_car', 'hardened').perHit).toBe(11);
     expect([a0('wall_gunner')?.windupPct, a0('wall_gunner')?.aim]).toEqual([70, true]);
     expect(a0('wall_gunner')?.mods).toEqual(before('wall_gunner').attacks[0]?.mods);
-    expect(ability('powder_monkey', 'raider')).toEqual({ kind: 'raider' });
-    expect(kinds('powder_monkey')).toEqual(['raider', 'onDeathExplode']);
-    expect(ability('powder_monkey', 'onDeathExplode')).toEqual(before('powder_monkey').abilities[0]);
-    expect(unit('dispatch_rider').abilities).toEqual([{ kind: 'raider' }]);
+    // F2 round 3 (the owner's option b): drop 2's two raiders are held back, today's row and text under the Raider chip
+    for (const id of ['powder_monkey', 'dispatch_rider']) {
+      expect(stripPresentation(unit(id)), id).toEqual(stripPresentation(before(id)));
+      expect(unit(id).descKey, id).toBe(before(id).descKey);
+      expect(unit(id).signature?.family, id).toBe('raider');
+    }
     expect(kinds('grand_marshal')).toEqual(['periodicShieldAura', 'callStrike']);
     expect(ability('grand_marshal', 'periodicShieldAura')).toEqual({
-      kind: 'periodicShieldAura', everyMs: 8000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
+      kind: 'periodicShieldAura', everyMs: 7000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
       statuses: [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }],
     });
     expect(a0('grand_marshal')).toEqual(before('grand_marshal').attacks[0]);
@@ -327,6 +330,21 @@ describe('the drop-2 strings (A18.17.9)', () => {
     }
   });
 
+  it('tells where and when a tunneler is stopped: standing at the gate as it comes up (item 8 section 3.4, F2)', () => {
+    // A melee wall held 80 lu out lets the Sapper come up behind it (measured), so the line says "at your gate" and when
+    const weak = s(unit('sapper').signature?.weakKey ?? '');
+    expect(weak).toContain('standing at your gate as it comes up');
+    expect(weak).toContain('when the ground cracks');
+    expect(weak).not.toMatch(/kept at/);
+    // The first-seen caption is card-neutral (every tunneler shows it) and names the moment and the answer
+    const caption = flattenStrings(tutorial)['hint.sig.tunnel'] ?? '';
+    expect(caption.startsWith(`${s('kw.tunnel.name')}:`)).toBe(true);
+    expect(caption).toContain('at your gate');
+    expect(caption).toContain('Train a melee troop now');
+    const names = Object.values(c.units).map((u) => table[u.nameKey] ?? '').filter((n) => n.length > 0);
+    expect(names.filter((n) => caption.includes(n))).toEqual([]);
+  });
+
   it('spells out the numbers the data holds', () => {
     const links = c.economy.formation?.links;
     const fl = links?.firingLine;
@@ -403,8 +421,16 @@ describe('the drop-2 strings (A18.17.9)', () => {
     const strike = ability('grand_marshal', 'callStrike');
     // F2 round 2: the cry (8 s) and the call-in (10 s) keep their own periods, so the text names both
     expect(d('grand_marshal')).toContain(`every ${secs(strike.everyMs)} he calls a cannonball onto the nearest enemy within ${strike.searchRange}`);
-    // Momentum's rule is shared with drop 1, whose chargers keep +50%: it names no pace
-    expect(s('kw.momentum.rule')).not.toMatch(/\d+%/);
+    // Momentum's rule is shared with drop 1's chargers (+50%), the Cuirassier (+25%) and the Steam Golem (today's pace),
+    // so it names no pace; each card's own line says "faster" exactly when it charges faster
+    expect(s('kw.momentum.rule')).not.toMatch(/\d+%|faster/);
+    for (const x of [d1, c, contentFor({ signatures: 3 })]) {
+      for (const u of Object.values(x.units).filter((v) => v.signature?.family === 'momentum')) {
+        const m = u.abilities.find((a) => a.kind === 'firstHitBonus');
+        const pace = m?.kind === 'firstHitBonus' ? (m.chargeSpeedBp ?? 0) : 0;
+        expect(/\bfaster\b/.test(s(u.descKey)), `${u.id}: ${s(u.descKey)}`).toBe(pace > 0);
+      }
+    }
     expect(unit('iron_mantlet').abilities[0]).toMatchObject({ stops: ['bullet', 'pierce'] });
     expect(d('iron_mantlet')).toContain('from bullets and harpoons');
     expect(a0('harpoon_gunner')?.dmgType).toBe('pierce');

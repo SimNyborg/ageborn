@@ -35,6 +35,34 @@ export interface UnitFx {
   firstHitHoldBp: number;
   aura: { radius: number; stat: 'attackSpeed' | 'guard'; bp: number; behindOnly: boolean } | null;
   horns: { chargeSpeedBp: number; holdDamageBp: number; flagMaxP: number; near: number } | null;
+  /** War Council III (queue item 12 prototype, `paths.ts`); every field 0 / false / null unless a pick sets it. */
+  path: UnitPathFx | null;
+}
+
+/** War Council III unit effects (queue item 12 prototype, addendum A.4). */
+export interface UnitPathFx {
+  /** Tank Killers: a second tag bonus, kept apart from `vsTags`. */
+  vs2Tags: number;
+  vs2Bp: number;
+  /** Veterans: bp per kill and the stack cap. */
+  veteranBp: number;
+  veteranMax: number;
+  /** Phalanx: Brace. Juggernaut: knockback never moves the unit. */
+  brace: boolean;
+  kbImmune: boolean;
+  /** Fire Arrows: burn bp of the hit per second and its duration in ticks (ranged attacks). */
+  burnBp: number;
+  burnTicks: number;
+  /** Pierce: the follow-on hit's radius (mlu) and share (bp) (ranged attacks). */
+  pierceRadius: number;
+  pierceBp: number;
+  /** Breaker: damage to bases and forts +bp. */
+  structBp: number;
+  /** Miracle: carriers revive the first own unit to fall within `radius` (mlu) at `hpBp`, once per age per side. */
+  reviveRadius: number;
+  reviveHpBp: number;
+  /** Banners: research aura radius +bp. */
+  auraRadiusBp: number;
 }
 
 /** What one pick does to its side at once (turrets, income, bounty, powers). */
@@ -54,7 +82,69 @@ export interface SideFx {
   powerCostBp: number;
   /** Fort scaffold time in ticks (Engineers, A16.14.5); 0 = the economy's scaffold time. */
   fortScaffoldTicks: number;
+  /** War Council III (queue item 12 prototype, `paths.ts`): null unless a pick sets one of its fields. */
+  path: SidePathFx | null;
 }
+
+/** War Council III side effects (queue item 12 prototype, addendum A.4). */
+export interface SidePathFx {
+  /** Thick and Keep Walls: base max HP +bp. */
+  baseHpBp: number;
+  /** Sally Port: spawn further forward (mlu) and the Hold flag's near end (mlu, 0 = the economy's). */
+  spawnForward: number;
+  holdMin: number;
+  /** Bastion: base HP at or below `bastionBelowBp` gives trained units +`bastionDamageBp`. */
+  bastionBelowBp: number;
+  bastionDamageBp: number;
+  /** Guildhall: queue size change. */
+  queueDelta: number;
+  /** Levy: unit price −bp by rarity index (common, rare, epic, legendary). */
+  unitCostBp: [number, number, number, number];
+  /** Standing Orders and Master Gunners. */
+  powerControlBp: number;
+  powerDamageBp: number;
+  /** Last Stand Drill: arms at this base HP (bp, 0 = the economy's) and hits +bp. */
+  lastStandThresholdBp: number;
+  lastStandDamageBp: number;
+}
+
+export function emptySidePathFx(): SidePathFx {
+  return {
+    baseHpBp: 0,
+    spawnForward: 0,
+    holdMin: 0,
+    bastionBelowBp: 0,
+    bastionDamageBp: 0,
+    queueDelta: 0,
+    unitCostBp: [0, 0, 0, 0],
+    powerControlBp: 0,
+    powerDamageBp: 0,
+    lastStandThresholdBp: 0,
+    lastStandDamageBp: 0,
+  };
+}
+
+export function emptyUnitPathFx(): UnitPathFx {
+  return {
+    vs2Tags: 0,
+    vs2Bp: 0,
+    veteranBp: 0,
+    veteranMax: 0,
+    brace: false,
+    kbImmune: false,
+    burnBp: 0,
+    burnTicks: 0,
+    pierceRadius: 0,
+    pierceBp: 0,
+    structBp: 0,
+    reviveRadius: 0,
+    reviveHpBp: 0,
+    auraRadiusBp: 0,
+  };
+}
+
+/** Rarity index of {@link SidePathFx.unitCostBp}. */
+export const RARITY_INDEX: Readonly<Record<string, number>> = { common: 0, rare: 1, epic: 2, legendary: 3 };
 
 export interface PickRules {
   idx: number;
@@ -120,6 +210,7 @@ export function emptyUnitFx(): UnitFx {
     firstHitHoldBp: 0,
     aura: null,
     horns: null,
+    path: null,
   };
 }
 
@@ -136,6 +227,7 @@ export function emptySideFx(): SideFx {
     powerReloadBp: 0,
     powerCostBp: 0,
     fortScaffoldTicks: 0,
+    path: null,
   };
 }
 
@@ -146,6 +238,8 @@ function compilePick(def: ResearchPickDef, idx: number, clsIndex: (c: ResearchCl
   let side: SideFx | null = null;
   const u = (): UnitFx => (unit ??= emptyUnitFx());
   const sd = (): SideFx => (side ??= emptySideFx());
+  const up = (): UnitPathFx => (u().path ??= emptyUnitPathFx());
+  const sp = (): SidePathFx => (sd().path ??= emptySidePathFx());
   for (const fx of def.effects) {
     switch (fx.kind) {
       case 'unitStat':
@@ -208,6 +302,72 @@ function compilePick(def: ResearchPickDef, idx: number, clsIndex: (c: ResearchCl
         break;
       case 'fortScaffold':
         sd().fortScaffoldTicks = msToTicks(fx.ms);
+        break;
+      // War Council III (queue item 12 prototype)
+      case 'damageVs2':
+        for (const t of fx.tags) up().vs2Tags |= TAG_BITS[t];
+        up().vs2Bp += fx.bp;
+        break;
+      case 'veteran':
+        up().veteranBp += fx.perKillBp;
+        up().veteranMax = fx.maxStacks;
+        break;
+      case 'brace':
+        up().brace = true;
+        break;
+      case 'kbImmune':
+        up().kbImmune = true;
+        break;
+      case 'burn':
+        up().burnBp = fx.magnitudeBp;
+        up().burnTicks = msToTicks(fx.durationMs);
+        break;
+      case 'pierce':
+        up().pierceRadius = mlu(fx.radius);
+        up().pierceBp = fx.bp;
+        break;
+      case 'vsStructures':
+        up().structBp += fx.bp;
+        break;
+      case 'revive':
+        up().reviveRadius = mlu(fx.radius);
+        up().reviveHpBp = fx.hpBp;
+        break;
+      case 'auraRadius':
+        up().auraRadiusBp += fx.bp;
+        break;
+      case 'baseHp':
+        sp().baseHpBp += fx.bp;
+        break;
+      case 'sallyPort':
+        sp().spawnForward += mlu(fx.spawnLu);
+        sp().holdMin = mlu(fx.holdMinLu);
+        break;
+      case 'spawnBuffBelow':
+        sp().bastionBelowBp = fx.belowBp;
+        sp().bastionDamageBp += fx.damageBp;
+        break;
+      case 'queue':
+        sp().queueDelta += fx.delta;
+        break;
+      case 'unitCost': {
+        const i = RARITY_INDEX[fx.rarity] ?? 0;
+        const costs = sp().unitCostBp;
+        costs[i] = (costs[i] ?? 0) + fx.bp;
+        break;
+      }
+      case 'upkeep':
+        sd().incomePerTick += Math.trunc(fx.milliGoldPerSec / TICKS_PER_SECOND);
+        break;
+      case 'powerControl':
+        sp().powerControlBp += fx.bp;
+        break;
+      case 'powerDamage':
+        sp().powerDamageBp += fx.bp;
+        break;
+      case 'lastStandDrill':
+        sp().lastStandThresholdBp = fx.thresholdBp;
+        sp().lastStandDamageBp += fx.damageBp;
         break;
     }
   }
@@ -338,6 +498,42 @@ export function addUnitFx(into: UnitFx, fx: UnitFx): void {
   into.firstHitHoldBp += fx.firstHitHoldBp;
   if (fx.aura) into.aura = fx.aura;
   if (fx.horns) into.horns = fx.horns;
+  if (fx.path) addUnitPathFx((into.path ??= emptyUnitPathFx()), fx.path);
+}
+
+function addUnitPathFx(into: UnitPathFx, fx: UnitPathFx): void {
+  into.vs2Tags |= fx.vs2Tags;
+  into.vs2Bp += fx.vs2Bp;
+  into.veteranBp += fx.veteranBp;
+  if (fx.veteranMax > into.veteranMax) into.veteranMax = fx.veteranMax;
+  into.brace = into.brace || fx.brace;
+  into.kbImmune = into.kbImmune || fx.kbImmune;
+  if (fx.burnBp > into.burnBp) into.burnBp = fx.burnBp;
+  if (fx.burnTicks > into.burnTicks) into.burnTicks = fx.burnTicks;
+  if (fx.pierceBp > 0) {
+    into.pierceRadius = fx.pierceRadius;
+    into.pierceBp = fx.pierceBp;
+  }
+  into.structBp += fx.structBp;
+  if (fx.reviveHpBp > 0) {
+    into.reviveRadius = fx.reviveRadius;
+    into.reviveHpBp = fx.reviveHpBp;
+  }
+  into.auraRadiusBp += fx.auraRadiusBp;
+}
+
+function addSidePathFx(into: SidePathFx, fx: SidePathFx): void {
+  into.baseHpBp += fx.baseHpBp;
+  into.spawnForward += fx.spawnForward;
+  if (fx.holdMin > into.holdMin) into.holdMin = fx.holdMin;
+  if (fx.bastionBelowBp > into.bastionBelowBp) into.bastionBelowBp = fx.bastionBelowBp;
+  into.bastionDamageBp += fx.bastionDamageBp;
+  into.queueDelta += fx.queueDelta;
+  for (let i = 0; i < 4; i += 1) into.unitCostBp[i] = (into.unitCostBp[i] ?? 0) + (fx.unitCostBp[i] ?? 0);
+  into.powerControlBp += fx.powerControlBp;
+  into.powerDamageBp += fx.powerDamageBp;
+  if (fx.lastStandThresholdBp > into.lastStandThresholdBp) into.lastStandThresholdBp = fx.lastStandThresholdBp;
+  into.lastStandDamageBp += fx.lastStandDamageBp;
 }
 
 /** Sums side effects. */
@@ -353,4 +549,5 @@ export function addSideFx(into: SideFx, fx: SideFx): void {
   into.powerReloadBp += fx.powerReloadBp;
   into.powerCostBp += fx.powerCostBp;
   if (fx.fortScaffoldTicks > 0 && (into.fortScaffoldTicks === 0 || fx.fortScaffoldTicks < into.fortScaffoldTicks)) into.fortScaffoldTicks = fx.fortScaffoldTicks;
+  if (fx.path) addSidePathFx((into.path ??= emptySidePathFx()), fx.path);
 }

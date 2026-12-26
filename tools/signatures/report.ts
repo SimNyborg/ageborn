@@ -377,11 +377,17 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   for (const r of g2.filter((x) => x.verdict !== 'pass')) {
     add({ gate: 'G2', row: `${r.counter} vs ${r.card} (${r.family})`, target: `≥ ${pct(G2_MIN_BP)}`, value: g2Value(r), verdict: r.verdict, note: r.note });
   }
-  const g3 = g3Rows(o.content, ages);
+  const g3 = g3Rows(o.content, ages, { scenarios: o.scenarios, ...(o.seeds !== undefined ? { seeds: o.seeds } : {}) });
   const fail3 = g3.filter((r) => r.verdict === 'fail');
-  add({ gate: 'G3', row: 'Two answers (all cards)', target: `2 same-age answers ≥ ${pct(G3_MIN_BP)}, one costing no more`, value: `${g3.length - fail3.length} of ${g3.length} pass${stale}`, verdict: fail3.length === 0 ? 'pass' : 'fail', summary: true });
-  for (const r of fail3) {
-    add({ gate: 'G3', row: `${r.card} (${r.age}, ${r.cost} g)`, target: '2 answers, one ≤ its cost', value: r.answers.length === 0 ? 'no answer ≥ 55' : r.answers.map((a) => `${a.card} ${pct(a.scoreBp)} (${a.cost} g)`).join(', '), verdict: 'fail' });
+  const pass3 = g3.filter((r) => r.verdict === 'pass');
+  const skip3 = g3.length - fail3.length - pass3.length;
+  add({ gate: 'G3', row: 'Two answers (all cards)', target: `2 same-age answers ≥ ${pct(G3_MIN_BP)}, one costing no more (a tunneler: its tunnel scenario)`, value: `${pass3.length} of ${g3.length - skip3} pass${skip3 > 0 ? `, ${skip3} not judged` : ''}${stale}`, verdict: fail3.length === 0 ? 'pass' : 'fail', summary: true });
+  // a tunneler's G3 row is shown whatever its verdict (item 8 3.4: its answers come from the scenario)
+  for (const r of g3.filter((x) => x.verdict === 'fail' || x.basis === 'tunnel')) {
+    const value = r.basis === 'tunnel'
+      ? r.answers.length === 0 ? 'no guard keeps the raid ≤ 25%' : r.answers.map((a) => `${a.card} kept ${(a.kept ?? Number.NaN).toFixed(0)}% (${a.cost} g)`).join(', ')
+      : r.answers.length === 0 ? 'no answer ≥ 55' : r.answers.map((a) => `${a.card} ${pct(a.scoreBp)} (${a.cost} g)`).join(', ');
+    add({ gate: 'G3', row: `${r.card} (${r.age}, ${r.cost} g)`, target: r.basis === 'tunnel' ? '2 guards keeping the raid ≤ 25%, one ≤ its cost (tunnel scenario)' : '2 answers, one ≤ its cost', value, verdict: r.verdict, ...(r.note ? { note: r.note } : {}) });
   }
   const g4 = g4Failures(o.content, ages);
   const fighters = profilePairs(o.content, ages, { fighters: true }).length;
@@ -618,7 +624,7 @@ export function gatesSections(r: Report<GatesData>): string[] {
     '',
     markdownTable(
       ['Card', 'Age', 'Cost', 'Answers ≥ 55', 'Verdict'],
-      d.g3.map((x) => [x.card, x.age, x.cost, x.answers.map((a) => `${a.card} ${pct(a.scoreBp)}`).join(', ') || '-', x.verdict.toUpperCase()]),
+      d.g3.map((x) => [x.card, x.age, x.cost, x.answers.map((a) => (a.kept !== undefined ? `${a.card} kept ${a.kept.toFixed(0)}%` : `${a.card} ${pct(a.scoreBp)}`)).join(', ') || '-', x.verdict.toUpperCase()]),
     ),
     '',
     `Matrix: ${d.matrix.file}${d.matrix.stale ? ` (stale; current inputs ${d.matrix.expected})` : ' (fresh)'}. Reports read: ${d.reports.length}.`,

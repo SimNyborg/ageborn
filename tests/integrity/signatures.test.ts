@@ -11,12 +11,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, CompiledContent, UnitDef } from '../../src/contracts';
+import { kwChipKeys } from '../../src/content';
 import { contentFor, SIGNATURE_DROP_IDS } from '../../src/content/drops';
+import { stringTables } from '../../src/i18n';
 import { rulesFor } from '../../src/sim/rules';
 import {
   familyBreaches,
   familyCount,
   MIN_SIGNATURES,
+  missingVariantKeys,
   signatureCount,
   type SigRow,
   vanguardBreach,
@@ -88,6 +91,36 @@ describe('the family rule on hand-made rows (A18.17.1 as amended by drop 3)', ()
     expect(familyBreaches(future)).toEqual([]);
     expect(familyCount(future)).toBe(38);
     expect(signatureCount(future)).toBe(40);
+  });
+});
+
+describe('the variant chip strings (A18.17.18: kwChipKeys, kw.<family>.<variant>.name and .rule)', () => {
+  it('names every variant row whose chip string is missing, and passes plain rows', () => {
+    const table = { 'kw.heal.mend.name': 'Mend', 'kw.heal.mend.rule': 'x', 'kw.heal.repair.rule': 'x' };
+    expect(missingVariantKeys([row('a', 'heal', 'mend'), row('b', 'heal', 'repair'), row('c', 'cleave')], table)).toEqual(['b: kw.heal.repair.name']);
+    expect(missingVariantKeys([row('a', 'heal', 'mend')], { 'kw.heal.mend.name': 'Mend' })).toEqual(['a: kw.heal.mend.rule']);
+    // Flying keeps its own chip: the carpet variant needs no string of its own
+    expect(missingVariantKeys([row('sky_fortress', 'flying', 'carpet')], {})).toEqual([]);
+  });
+
+  it.each(drops)('drop %i: every card with a variant has its chip string', (drop) => {
+    const rows = Object.values(contentFor({ signatures: drop }).units)
+      .filter((u) => u.signature !== undefined)
+      .map((u) => row(u.id, u.signature?.family as SigRow['family'], u.signature?.variant));
+    expect(missingVariantKeys(rows, stringTables.en ?? {})).toEqual([]);
+  });
+
+  // PLAN-3 14.1 REVIEW-D3S 3: the reworded shared rules show on drops 1 and 2 from C3a's merge, so every card's chip
+  // in every drop's preview reads a real name and rule (the copy lint, copyLint.test.ts, checks the words themselves)
+  it.each(drops)('drop %i: every card\'s chip name and rule (kwChipKeys) is a real string', (drop) => {
+    const en = stringTables.en ?? {};
+    const bad = Object.values(contentFor({ signatures: drop }).units)
+      .filter((u) => u.signature !== undefined)
+      .flatMap((u) => {
+        const keys = kwChipKeys(u.signature as NonNullable<UnitDef['signature']>);
+        return [keys.name, keys.rule].filter((k) => typeof en[k] !== 'string' || (en[k] as string).trim() === '' || (en[k] as string).includes('kw.')).map((k) => `${u.id}: ${k}`);
+      });
+    expect(bad).toEqual([]);
   });
 });
 

@@ -11,6 +11,7 @@ import { SimImpl } from './createSim';
 import { xOf } from './geometry';
 import { refreshSideFx } from './research';
 import { NEVER, NO_TARGET, cardLevel, type Ctx, type UnitRt } from './state';
+import { MINT_NO_DECAY } from './systems/forts';
 import { spawnFort, spawnUnit } from './units';
 
 function impl(sim: Sim): SimImpl {
@@ -92,8 +93,9 @@ export function devPlaceFort(sim: Sim, side: Side, card: CardId, o: { pad?: numb
   if (o.done && u.fort) {
     u.fort.done = true;
     u.hp = u.maxHp;
-    u.fort.decayFromTick = tick + f.decayStartTicks;
+    u.fort.decayFromTick = fr.mint ? MINT_NO_DECAY : tick + f.decayStartTicks;
     if (fr.camp) u.fort.campNextTick = tick + fr.camp.firstTicks;
+    if (fr.mint) u.fort.mintNextTick = tick + fr.mint.everyTicks;
   }
   return u.id;
 }

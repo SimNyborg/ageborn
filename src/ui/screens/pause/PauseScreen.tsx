@@ -34,9 +34,10 @@ export function PauseScreen(p: { route: RouteOf<'pause'> }) {
       <div class="pause__panel">
         <header class="pause__head">
           <h1 id="pause-title" class="pause__title">
-            {t('ui.pause.title')}
+            {info.running ? t('ui.board.running') : t('ui.pause.title')}
           </h1>
-          <span class="pause__clock">{t('ui.pause.clock', { time: formatClock(info.clockMs) })}</span>
+          {/* a leaderboard run keeps running under the menu (queue item 41): its clock would be stale */}
+          {info.running ? null : <span class="pause__clock">{t('ui.pause.clock', { time: formatClock(info.clockMs) })}</span>}
         </header>
         <div class="pause__body" data-scroll="">
           <div class="pause__scouted" data-testid="pause-scouted">
@@ -77,7 +78,7 @@ export function PauseScreen(p: { route: RouteOf<'pause'> }) {
           }
           primary={
             <Button kind="primary" size="l" autofocus testid="pause-resume" icon={<PlayIcon size={26} />} onClick={resume}>
-              {t('ui.pause.resume')}
+              {info.running ? t('ui.board.back') : t('ui.pause.resume')}
             </Button>
           }
         />

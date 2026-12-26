@@ -24,9 +24,7 @@ import {
   preMigrationBackupKey,
   REPLAY_RING_SIZE,
   SAVE_DEBOUNCE_MS,
-  SAVE_KEYS,
   SLOT_KEYS,
-  UNREADABLE_BACKUP_KEY,
   type SlotId,
 } from './defaults';
 import { EventLogStore } from './eventLog';
@@ -37,7 +35,7 @@ import { saveNotice, type SaveNotice, type SaveProblemKind } from './notices';
 import { createReplayRing } from './replays';
 import { validateSaveDoc } from './schema';
 import { encodeEnvelope, newestFirst, otherSlot, readSlots, type SlotDefect, type SlotRead } from './slots';
-import { classifyStorageError, storageKeys, type KeyValueStorage, type StorageFailure } from './storage';
+import { classifyStorageError, type KeyValueStorage, type StorageFailure } from './storage';
 import { keepUnreadableCopies } from './unreadable';
 
 /** Timer functions (injected so tests control time). */
@@ -385,18 +383,21 @@ export class LocalSaveStore implements SaveStore {
   // -------------------------------------------------------------------------------------------
 
   /**
-   * Deletes the profile from this device (Settings > Reset progress): both slots, every backup and
-   * the replays, and cancels any pending write. The event log is playtest instrumentation, not
-   * progress, and is kept unless `eventLog` is true.
+   * Deletes the profile from this device (Settings > Reset progress): both slots and the replays, and
+   * cancels any pending write. The event log is playtest instrumentation, not progress, and is kept
+   * unless `eventLog` is true.
+   *
+   * Downgrade safety: the backups (`ageborn.backup.*`, never loaded by the game) stay, and a slot holding
+   * a newer build's save, which this build cannot read, is set aside with them before it goes. So a
+   * player on an older cached build who resets never deletes the progress the newer build made; support or
+   * a newer build's tools can still bring it back. The reset itself still starts over.
    */
   reset(o: { eventLog?: boolean } = {}): void {
     if (this.timer !== null) this.timers.clear(this.timer);
     this.timer = null;
     this.pendingPayload = null;
-    const keys = new Set<string>([SLOT_KEYS.A, SLOT_KEYS.B, UNREADABLE_BACKUP_KEY]);
-    for (const ver of this.versions) keys.add(preMigrationBackupKey(ver.v));
-    for (const k of storageKeys(this.storage)) if (k.startsWith(SAVE_KEYS.backupPrefix)) keys.add(k);
-    for (const k of keys) {
+    const newer = newestFirst(readSlots(this.storage)).filter((r) => (versionOf(r.doc).version ?? 0) > this.version);
+    for (const k of [SLOT_KEYS.A, SLOT_KEYS.B]) {
       try {
         this.storage.removeItem(k);
       } catch {
@@ -404,6 +405,12 @@ export class LocalSaveStore implements SaveStore {
       }
     }
     this.replays.clear();
+    // set aside after the slots and replays are gone, so the copy has the most room (best effort, never throws)
+    if (newer.length > 0) {
+      const now = this.clock.now();
+      const aside = newer.map((r) => ({ at: now, source: `${r.slot}: tooNew (v${versionOf(r.doc).version} > v${this.version}), kept at reset`, raw: r.raw }));
+      keepUnreadableCopies(this.storage, aside);
+    }
     if (o.eventLog) this.eventLog.clear();
     this.nextSlot = 'A';
     this.lastWrittenAt = Number.NEGATIVE_INFINITY;

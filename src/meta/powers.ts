@@ -14,7 +14,7 @@
  *   bots may use their own region's War Path powers. Anything else becomes the age's starter of that slot.
  */
 import type { AgeId, CardId, Loadout, LoadoutPowers, MatchConfig, PowerSlot, RewardStep, SaveDoc, SideConfig } from '@/contracts';
-import { isReleased, type Content } from '@/content';
+import { cardChapter, chapterLevelId, chapterSideId, isReleased, type Content } from '@/content';
 import { FIELD_SLOT_IN_BATTLE, META_FLAGS, POWER_OWNED_AMBER } from './rules';
 import { starterPower } from './tables';
 
@@ -35,11 +35,6 @@ export function fieldSlotLive(s: SaveDoc | null, mode: string, inBattle: boolean
   return fieldSlotUnlocked(s);
 }
 
-/** The War Path level id of a region's level (`wp.stone.l05`). */
-function levelId(age: AgeId, level: number): string {
-  return `wp.${age}.l${level < 10 ? `0${level}` : `${level}`}`;
-}
-
 /**
  * Could a player with this save own `id` by either source right now (A2.9.8)? Used for bot plans.
  * `warPathRegions`: regions whose War Path powers are allowed anyway (a War Path level bot's own region).
@@ -54,12 +49,13 @@ export function botMayUsePower(t: Content, s: SaveDoc | null, id: CardId, warPat
   if (p.source === 'warPath') {
     if (warPathRegions.includes(p.age)) return true;
     // X0: a side node's power once the player has cleared it and owns it.
-    if (s && p.warPathSide !== undefined) return (s.warPath.stars[`wp.${p.age}.s${p.warPathSide}`] ?? 0) > 0 && s.powersOwned.includes(id);
+    const chapter = cardChapter(t, id, p.age);
+    if (s && p.warPathSide !== undefined) return (s.warPath.stars[chapterSideId(chapter, p.warPathSide)] ?? 0) > 0 && s.powersOwned.includes(id);
     const lvl = p.warPathLevel;
     // The first clear grants it (`grantWarPathPower`); until that grant is wired into the War Path result
     // (docs/requests/powers-warpath-grants.md) a cleared level alone does not put the power in the
     // player's hands, so a bot needs the player to own it too.
-    if (s && lvl !== undefined && (s.warPath.stars[levelId(p.age, lvl)] ?? 0) > 0 && s.powersOwned.includes(id)) return true;
+    if (s && lvl !== undefined && (s.warPath.stars[chapterLevelId(chapter, lvl)] ?? 0) > 0 && s.powersOwned.includes(id)) return true;
   }
   return false;
 }
@@ -71,10 +67,10 @@ export const FIELD_UNLOCK_LEVEL = 'wp.stone.l05';
  * The power a region's War Path level grants on its first clear (A2.9.8), or null. `side`: the region's
  * side node instead of a level (X0: s1 grants the new Home control).
  */
-export function warPathPowerOf(t: Content, region: AgeId, level: number, side?: 1 | 2): CardId | null {
+export function warPathPowerOf(t: Content, chapter: AgeId, level: number, side?: 1 | 2): CardId | null {
   for (const id of Object.keys(t.powers).sort()) {
     const p = t.powers[id];
-    if (!p || p.source !== 'warPath' || p.age !== region || !isReleased(t, id)) continue;
+    if (!p || p.source !== 'warPath' || cardChapter(t, id, p.age) !== chapter || !isReleased(t, id)) continue;
     if (side !== undefined ? p.warPathSide === side : p.warPathLevel === level && p.warPathSide === undefined) return id;
   }
   return null;
@@ -86,10 +82,10 @@ export function warPathPowerOf(t: Content, region: AgeId, level: number, side?: 
  * opens the Field power slot (A2.9.1, the same flag 150 trophies set). The War Path result calls this
  * next to its card grant; a power reads as a `card` step with no copies (a new card).
  */
-export function grantWarPathPower(s: SaveDoc, t: Content, region: AgeId, level: number, side?: 1 | 2): { save: SaveDoc; steps: RewardStep[] } {
+export function grantWarPathPower(s: SaveDoc, t: Content, chapter: AgeId, level: number, side?: 1 | 2): { save: SaveDoc; steps: RewardStep[] } {
   const steps: RewardStep[] = [];
   let save = s;
-  const id = warPathPowerOf(t, region, level, side);
+  const id = warPathPowerOf(t, chapter, level, side);
   if (id) {
     if (save.powersOwned.includes(id)) {
       save = { ...save, currencies: { ...save.currencies, amber: save.currencies.amber + POWER_OWNED_AMBER } };
@@ -99,7 +95,7 @@ export function grantWarPathPower(s: SaveDoc, t: Content, region: AgeId, level: 
       steps.push({ kind: 'card', card: id, copies: 0 });
     }
   }
-  if (side === undefined && levelId(region, level) === FIELD_UNLOCK_LEVEL && save.flags[META_FLAGS.powerField] !== true) save = { ...save, flags: { ...save.flags, [META_FLAGS.powerField]: true } };
+  if (side === undefined && chapterLevelId(chapter, level) === FIELD_UNLOCK_LEVEL && save.flags[META_FLAGS.powerField] !== true) save = { ...save, flags: { ...save.flags, [META_FLAGS.powerField]: true } };
   return { save, steps };
 }
 

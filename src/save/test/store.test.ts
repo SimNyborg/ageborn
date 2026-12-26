@@ -281,6 +281,34 @@ describe('LocalSaveStore: corruption fallback (DESIGN B8 Load order)', () => {
     await store.save(currentFixture(), { immediate: true });
     expect(store.writeCount).toBe(1);
     expect(store.problem).toBeNull();
+    // ...but the newer build's progress stays set aside (downgrade safety, polish-fix 4)
+    expect(keptTexts(storage)).toEqual([newerText]);
+  });
+
+  it('a reset on an older build keeps the backups and sets a newer build’s slots aside, and still starts over (downgrade safety)', async () => {
+    const storage = new MemoryStorage();
+    const newerA = encodeEnvelope(JSON.stringify({ ...docWith(500), v: SAVE_VERSION + 1 }), SAVE_VERSION + 1, 2000);
+    const newerB = encodeEnvelope(JSON.stringify({ ...docWith(600), v: SAVE_VERSION + 1 }), SAVE_VERSION + 1, 3000);
+    storage.setItem(SLOT_KEYS.A, newerA);
+    storage.setItem(SLOT_KEYS.B, newerB);
+    storage.setItem('ageborn.backup.pre-v9', 'an older copy');
+    // the Reset runs before any load, so nothing has set the newer slots aside yet
+    const { store } = makeStore({ storage });
+    store.reset();
+    expect(storage.getItem(SLOT_KEYS.A)).toBeNull();
+    expect(storage.getItem(SLOT_KEYS.B)).toBeNull();
+    expect(storage.getItem('ageborn.backup.pre-v9')).toBe('an older copy');
+    expect(keptTexts(storage).sort()).toEqual([newerA, newerB].sort());
+    expect(readUnreadableCopies(storage).map((c) => c.source).sort()).toEqual([
+      `A: tooNew (v${SAVE_VERSION + 1} > v${SAVE_VERSION}), kept at reset`,
+      `B: tooNew (v${SAVE_VERSION + 1} > v${SAVE_VERSION}), kept at reset`,
+    ]);
+    // the reset still resets: nothing loads, and the fresh save writes
+    expect(await store.load()).toBeNull();
+    expect(store.loadReport?.status).toBe('empty');
+    await store.save(docWith(1), { immediate: true });
+    expect(store.writeCount).toBe(1);
+    expect((await makeStore({ storage }).store.load())?.currencies.amber).toBe(1);
   });
 
   it('with a newer-build slot next to an older good one, loads the older one but writes nothing', async () => {
@@ -479,7 +507,7 @@ describe('LocalSaveStore: replays, event log and reset', () => {
     expect(JSON.parse(storage.getItem('ageborn.eventlog')!)).toEqual([{ at: 1, kind: 'boot', id: 'app' }]);
   });
 
-  it('reset removes the profile, backups and replays but keeps the event log unless asked', async () => {
+  it('reset removes the profile and replays, keeps the backups, and keeps the event log unless asked', async () => {
     const { store, storage } = makeStore();
     await store.save(docWith(1), { immediate: true });
     await store.save(docWith(2), { immediate: true });
@@ -492,13 +520,14 @@ describe('LocalSaveStore: replays, event log and reset', () => {
     void store.save(docWith(3)); // pending: cancelled by reset
 
     store.reset();
-    expect(Object.keys(storage.snapshot())).toEqual(['ageborn.eventlog', 'ageborn.feel']);
+    // the backups are never loaded; a reset keeps them (downgrade safety, polish-fix 4)
+    expect(Object.keys(storage.snapshot()).sort()).toEqual(['ageborn.backup.pre-v2', 'ageborn.backup.pre-v9', UNREADABLE_BACKUP_KEY, 'ageborn.eventlog', 'ageborn.feel'].sort());
     expect(store.hasPendingWrite).toBe(false);
     expect(store.loadReplays()).toEqual([]);
     expect(await store.load()).toBeNull();
     expect(store.loadReport?.status).toBe('empty');
 
     store.reset({ eventLog: true });
-    expect(Object.keys(storage.snapshot())).toEqual(['ageborn.feel']);
+    expect(Object.keys(storage.snapshot()).sort()).toEqual(['ageborn.backup.pre-v2', 'ageborn.backup.pre-v9', UNREADABLE_BACKUP_KEY, 'ageborn.feel'].sort());
   });
 });

@@ -1,0 +1,26 @@
+{
+ "units": {
+  "powder_monkey": {
+   "signature": {
+    "family": "raider",
+    "strongKey": "card.powder_monkey.sig.strong",
+    "weakKey": "card.powder_monkey.sig.weak",
+    "counters": [
+     "corsair",
+     "highlander"
+    ]
+   }
+  },
+  "dispatch_rider": {
+   "signature": {
+    "family": "raider",
+    "strongKey": "card.dispatch_rider.sig.strong",
+    "weakKey": "card.dispatch_rider.sig.weak",
+    "counters": [
+     "riveter",
+     "coal_miners"
+    ]
+   }
+  }
+ }
+}

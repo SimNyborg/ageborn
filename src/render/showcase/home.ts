@@ -146,6 +146,8 @@ export interface HomeStageDeps {
    * starts) lets go of whatever it keeps.
    */
   keepLease?: (lease: { release(): void } | null, o: { now: boolean }) => void;
+  /** Told once, when the stage has let everything go (`menuStages` stops pointing at it). */
+  onDestroy?: (stage: HomeStage) => void;
 }
 
 /** Optional art-provider extras (duck-typed, `visuals` provides them). */
@@ -400,6 +402,7 @@ export class HomeStage implements HomeStageHandle, SharedAppUser {
     this.preloadLease?.release();
     this.preloadLease = null;
     this.resolveReady(false);
+    this.deps.onDestroy?.(this);
   }
 
   // ---- the shared app ---------------------------------------------------------------------------

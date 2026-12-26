@@ -41,7 +41,7 @@ sys.dont_write_bytecode = True
 
 from world import scenes  # noqa: E402
 from world.scenes.common import render_scene  # noqa: E402
-from world.scenes.grounds import ARENAS, render_ground  # noqa: E402
+from world.scenes.grounds import AGE_GROUNDS, ARENAS, render_ground, render_verge  # noqa: E402
 
 
 def wanted(only, age, sid):
@@ -66,10 +66,14 @@ def main():
             r = render_scene(sc, out, install=not args.no_install)
             r["seconds"] = round(time.time() - t0, 1)
             report.append(r)
-    for arena in ARENAS:
+    for arena in AGE_GROUNDS:
         if only and arena not in only:
             continue
         report.append({"ground": arena, "size": render_ground(arena, out, install=not args.no_install)})
+    for arena in ARENAS:
+        if only and f"verge.{arena}" not in only and "verge" not in only:
+            continue
+        report.append({"verge": arena, "size": render_verge(arena, out, install=not args.no_install)})
     print(json.dumps(report))
 
 

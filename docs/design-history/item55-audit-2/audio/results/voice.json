@@ -1,0 +1,442 @@
+[
+ {
+  "line": "tutorial.m1.sendBonker",
+  "text": "Tap to send a Bonker",
+  "seconds": 1.76,
+  "lufs_i": -16.27,
+  "f0_median": 95.8,
+  "f0_range_p10_p90_st": 9.3
+ },
+ {
+  "line": "tutorial.m1.killsEarnGold",
+  "text": "Kills earn gold",
+  "seconds": 1.61,
+  "lufs_i": -16.03,
+  "f0_median": 110.1,
+  "f0_range_p10_p90_st": 10.6
+ },
+ {
+  "line": "tutorial.m1.pebbler",
+  "text": "Tap to send a Pebbler",
+  "seconds": 1.766,
+  "lufs_i": -16.31,
+  "f0_median": 96.6,
+  "f0_range_p10_p90_st": 8.0
+ },
+ {
+  "line": "tutorial.m1.buildTurret",
+  "text": "Build a Rock Thrower",
+  "seconds": 1.73,
+  "lufs_i": -15.88,
+  "f0_median": 106.6,
+  "f0_range_p10_p90_st": 8.6
+ },
+ {
+  "line": "tutorial.m1.spearHunter",
+  "text": "Spear Hunters beat Heavies",
+  "seconds": 2.206,
+  "lufs_i": -16.2,
+  "f0_median": 109.1,
+  "f0_range_p10_p90_st": 8.8
+ },
+ {
+  "line": "tutorial.m1.evolve",
+  "text": "Evolve!",
+  "seconds": 1.088,
+  "lufs_i": -16.36,
+  "f0_median": 101.1,
+  "f0_range_p10_p90_st": 3.9
+ },
+ {
+  "line": "tutorial.m1.arrowStorm",
+  "text": "Drag arrows onto them. Powers cost gold.",
+  "seconds": 3.471,
+  "lufs_i": -16.54,
+  "f0_median": 95.4,
+  "f0_range_p10_p90_st": 9.8
+ },
+ {
+  "line": "tutorial.m1.stance",
+  "text": "Charge attacks. Hold guards your base.",
+  "seconds": 3.053,
+  "lufs_i": -16.3,
+  "f0_median": 97.4,
+  "f0_range_p10_p90_st": 9.4
+ },
+ {
+  "line": "tutorial.m1.charge",
+  "text": "Tap Charge to attack their base.",
+  "seconds": 2.274,
+  "lufs_i": -16.7,
+  "f0_median": 93.0,
+  "f0_range_p10_p90_st": 10.5
+ },
+ {
+  "line": "tutorial.m1.future",
+  "text": "From clubs to lasers!",
+  "seconds": 2.062,
+  "lufs_i": -16.11,
+  "f0_median": 105.5,
+  "f0_range_p10_p90_st": 10.9
+ },
+ {
+  "line": "tutorial.m2.scroll",
+  "text": "Drag the field or tap the map",
+  "seconds": 2.034,
+  "lufs_i": -16.76,
+  "f0_median": 98.9,
+  "f0_range_p10_p90_st": 8.3
+ },
+ {
+  "line": "tutorial.m2.treasury",
+  "text": "Open the Council: research more gold",
+  "seconds": 3.071,
+  "lufs_i": -16.09,
+  "f0_median": 91.8,
+  "f0_range_p10_p90_st": 5.6
+ },
+ {
+  "line": "tutorial.m2.secondMount",
+  "text": "Buy a second turret mount",
+  "seconds": 2.114,
+  "lufs_i": -16.42,
+  "f0_median": 103.7,
+  "f0_range_p10_p90_st": 9.8
+ },
+ {
+  "line": "tutorial.m2.lastStand",
+  "text": "Low base? Tap Last Stand.",
+  "seconds": 2.201,
+  "lufs_i": -16.51,
+  "f0_median": 109.1,
+  "f0_range_p10_p90_st": 8.8
+ },
+ {
+  "line": "tutorial.hint.crumbling",
+  "text": "Your base crumbles. Push past the middle.",
+  "seconds": 3.052,
+  "lufs_i": -16.57,
+  "f0_median": 106.7,
+  "f0_range_p10_p90_st": 9.3
+ },
+ {
+  "line": "tutorial.hint.turretShredsMelee",
+  "text": "Their turret shreds melee. Try Pebblers.",
+  "seconds": 2.994,
+  "lufs_i": -16.27,
+  "f0_median": 98.5,
+  "f0_range_p10_p90_st": 9.6
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.spear_hunter.name}",
+  "text": "Heavies! Send Spear Hunter.",
+  "seconds": 2.027,
+  "lufs_i": -16.57,
+  "f0_median": 84.5,
+  "f0_range_p10_p90_st": 7.5
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.boulder_hurler.name}",
+  "text": "Heavies! Send Boulder Hurler.",
+  "seconds": 2.109,
+  "lufs_i": -16.62,
+  "f0_median": 89.6,
+  "f0_range_p10_p90_st": 8.8
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.phalangite.name}",
+  "text": "Heavies! Send Phalangite.",
+  "seconds": 1.929,
+  "lufs_i": -16.72,
+  "f0_median": 109.3,
+  "f0_range_p10_p90_st": 8.9
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.belly_bowman.name}",
+  "text": "Heavies! Send Belly Bowman.",
+  "seconds": 2.072,
+  "lufs_i": -16.65,
+  "f0_median": 109.8,
+  "f0_range_p10_p90_st": 10.9
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.pikeman.name}",
+  "text": "Heavies! Send Pikeman.",
+  "seconds": 1.814,
+  "lufs_i": -16.73,
+  "f0_median": 111.6,
+  "f0_range_p10_p90_st": 8.4
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.warhammer_sergeant.name}",
+  "text": "Heavies! Send Warhammer Sergeant.",
+  "seconds": 2.406,
+  "lufs_i": -16.55,
+  "f0_median": 99.2,
+  "f0_range_p10_p90_st": 8.7
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.grenadier.name}",
+  "text": "Heavies! Send Grenadier.",
+  "seconds": 1.954,
+  "lufs_i": -16.3,
+  "f0_median": 83.3,
+  "f0_range_p10_p90_st": 9.0
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.wall_gunner.name}",
+  "text": "Heavies! Send Wall Gunner.",
+  "seconds": 1.99,
+  "lufs_i": -15.98,
+  "f0_median": 91.0,
+  "f0_range_p10_p90_st": 10.5
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.harpoon_gunner.name}",
+  "text": "Heavies! Send Harpoon Gunner.",
+  "seconds": 2.049,
+  "lufs_i": -16.34,
+  "f0_median": 90.4,
+  "f0_range_p10_p90_st": 9.2
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.steam_driller.name}",
+  "text": "Heavies! Send Steam Driller.",
+  "seconds": 2.026,
+  "lufs_i": -16.17,
+  "f0_median": 90.4,
+  "f0_range_p10_p90_st": 8.1
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.bazooka_trooper.name}",
+  "text": "Heavies! Send Bazooka Trooper.",
+  "seconds": 2.397,
+  "lufs_i": -16.87,
+  "f0_median": 90.7,
+  "f0_range_p10_p90_st": 6.7
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.sticky_bomber.name}",
+  "text": "Heavies! Send Sticky Bomber.",
+  "seconds": 2.057,
+  "lufs_i": -16.66,
+  "f0_median": 96.6,
+  "f0_range_p10_p90_st": 9.1
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.rail_gunner.name}",
+  "text": "Heavies! Send Rail Gunner.",
+  "seconds": 2.0,
+  "lufs_i": -16.05,
+  "f0_median": 107.1,
+  "f0_range_p10_p90_st": 10.3
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.plasma_lancer.name}",
+  "text": "Heavies! Send Lance Corporal.",
+  "seconds": 2.059,
+  "lufs_i": -16.44,
+  "f0_median": 110.6,
+  "f0_range_p10_p90_st": 7.7
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.graviton_halberdier.name}",
+  "text": "Heavies! Send Can Opener.",
+  "seconds": 2.108,
+  "lufs_i": -16.43,
+  "f0_median": 107.6,
+  "f0_range_p10_p90_st": 10.0
+ },
+ {
+  "line": "tutorial.hint.heaviesStopInfantry{card=card.antimatter_rifler.name}",
+  "text": "Heavies! Send Tank Popper.",
+  "seconds": 1.918,
+  "lufs_i": -16.86,
+  "f0_median": 111.4,
+  "f0_range_p10_p90_st": 7.7
+ },
+ {
+  "line": "tutorial.hint.powerReady",
+  "text": "Your power is ready.",
+  "seconds": 1.779,
+  "lufs_i": -16.38,
+  "f0_median": 86.6,
+  "f0_range_p10_p90_st": 10.6
+ },
+ {
+  "line": "tutorial.hint.evolveFirst",
+  "text": "Evolve before they do.",
+  "seconds": 1.989,
+  "lufs_i": -16.47,
+  "f0_median": 90.4,
+  "f0_range_p10_p90_st": 9.4
+ },
+ {
+  "line": "tutorial.hint.buyMount",
+  "text": "Buy another turret mount.",
+  "seconds": 1.961,
+  "lufs_i": -16.01,
+  "f0_median": 105.0,
+  "f0_range_p10_p90_st": 9.5
+ },
+ {
+  "line": "tutorial.hint.hold",
+  "text": "Hold: gather at the line, then push.",
+  "seconds": 2.585,
+  "lufs_i": -16.64,
+  "f0_median": 100.0,
+  "f0_range_p10_p90_st": 9.7
+ },
+ {
+  "line": "tutorial.hint.modernise",
+  "text": "Old turret? Tap it to modernise.",
+  "seconds": 2.634,
+  "lufs_i": -16.81,
+  "f0_median": 111.9,
+  "f0_range_p10_p90_st": 8.9
+ },
+ {
+  "line": "tutorial.hint.trickle",
+  "text": "Save gold, then send them together.",
+  "seconds": 2.482,
+  "lufs_i": -16.08,
+  "f0_median": 90.2,
+  "f0_range_p10_p90_st": 9.9
+ },
+ {
+  "line": "capsule.tapStarter",
+  "text": "Tap to crack it open",
+  "seconds": 1.87,
+  "lufs_i": -16.85,
+  "f0_median": 117.1,
+  "f0_range_p10_p90_st": 9.7
+ },
+ {
+  "line": "avatar.ui.make",
+  "text": "Make your General",
+  "seconds": 1.679,
+  "lufs_i": -16.27,
+  "f0_median": 98.4,
+  "f0_range_p10_p90_st": 9.4
+ },
+ {
+  "line": "tutorial.upgrade.title",
+  "text": "Level up your Bonker",
+  "seconds": 1.947,
+  "lufs_i": -16.53,
+  "f0_median": 89.2,
+  "f0_range_p10_p90_st": 9.6
+ },
+ {
+  "line": "tutorial.upgrade.gain",
+  "text": "+5% HP and damage",
+  "seconds": 2.82,
+  "lufs_i": -16.3,
+  "f0_median": 102.8,
+  "f0_range_p10_p90_st": 9.0
+ },
+ {
+  "line": "tutorial.upgrade.done",
+  "text": "Bonker reached level 2!",
+  "seconds": 2.144,
+  "lufs_i": -16.3,
+  "f0_median": 103.9,
+  "f0_range_p10_p90_st": 10.7
+ },
+ {
+  "line": "warPath.ui.unlock.army",
+  "text": "Army: pick your troops",
+  "seconds": 1.816,
+  "lufs_i": -16.85,
+  "f0_median": 110.6,
+  "f0_range_p10_p90_st": 8.1
+ },
+ {
+  "line": "warPath.ui.unlock.ladder",
+  "text": "Ranked: win trophies, climb arenas",
+  "seconds": 2.83,
+  "lufs_i": -16.39,
+  "f0_median": 95.0,
+  "f0_range_p10_p90_st": 8.6
+ },
+ {
+  "line": "warPath.ui.unlock.ladderCampaign",
+  "text": "Ranked and War Path: climb arenas or play solo",
+  "seconds": 3.822,
+  "lufs_i": -16.04,
+  "f0_median": 95.0,
+  "f0_range_p10_p90_st": 7.5
+ },
+ {
+  "line": "warPath.ui.unlock.campaign",
+  "text": "War Path: solo battles, earn cards",
+  "seconds": 2.936,
+  "lufs_i": -16.72,
+  "f0_median": 94.6,
+  "f0_range_p10_p90_st": 10.3
+ },
+ {
+  "line": "warPath.ui.unlock.capsules",
+  "text": "Capsules: open your rewards",
+  "seconds": 2.37,
+  "lufs_i": -15.78,
+  "f0_median": 81.1,
+  "f0_range_p10_p90_st": 6.8
+ },
+ {
+  "line": "warPath.ui.unlock.modes",
+  "text": "Modes: more ways to play",
+  "seconds": 1.953,
+  "lufs_i": -16.19,
+  "f0_median": 95.2,
+  "f0_range_p10_p90_st": 8.1
+ },
+ {
+  "line": "warPath.ui.unlock.customize",
+  "text": "Customize: make it yours",
+  "seconds": 2.022,
+  "lufs_i": -15.92,
+  "f0_median": 92.0,
+  "f0_range_p10_p90_st": 9.8
+ },
+ {
+  "line": "warPath.ui.unlock.progress",
+  "text": "Progress: goals and rewards",
+  "seconds": 2.246,
+  "lufs_i": -16.38,
+  "f0_median": 83.0,
+  "f0_range_p10_p90_st": 7.8
+ },
+ {
+  "line": "warPath.ui.unlock.daily",
+  "text": "Daily Challenge: new every day",
+  "seconds": 2.44,
+  "lufs_i": -16.17,
+  "f0_median": 111.2,
+  "f0_range_p10_p90_st": 9.2
+ },
+ {
+  "line": "narrator.firstEvolve",
+  "text": "New age! The old spears go to the museum.",
+  "seconds": 3.105,
+  "lufs_i": -16.44,
+  "f0_median": 103.4,
+  "f0_range_p10_p90_st": 10.3
+ },
+ {
+  "line": "narrator.firstVictory",
+  "text": "Victory! Somebody tell their General.",
+  "seconds": 2.61,
+  "lufs_i": -16.23,
+  "f0_median": 90.1,
+  "f0_range_p10_p90_st": 9.7
+ },
+ {
+  "line": "narrator.firstLegendary",
+  "text": "A Legendary! Try not to look too smug.",
+  "seconds": 2.838,
+  "lufs_i": -16.26,
+  "f0_median": 97.2,
+  "f0_range_p10_p90_st": 8.7
+ }
+]

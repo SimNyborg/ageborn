@@ -28,7 +28,7 @@
  * Pure and deterministic (B2).
  */
 import type { AgeId, AvatarSlot, AvatarTint, BaseEmoteId, CapsuleTier, CosmeticLoadout, PendingCapsule, Rarity, Result, SaveDoc, SideLook } from '@/contracts';
-import { isCosmeticReleased, type Content, type CosmeticCollection, type CosmeticItemDef, type FlagRegion } from '@/content';
+import { chapterLevels, freeLookOf, isCosmeticReleased, type Content, type CosmeticCollection, type CosmeticItemDef, type FlagRegion } from '@/content';
 import { cloneSfc32, pickWeighted, randInt, seedSfc32, type Sfc32State } from '@/core';
 import { setAvatarLook } from './avatar';
 
@@ -67,6 +67,8 @@ function isBaseEmote(t: Content, id: string): id is BaseEmoteId {
 /** True when the save owns the item (starters are owned by everyone, as are the six starter emotes). */
 export function ownsCosmetic(s: SaveDoc, t: Content, key: string): boolean {
   if (isBaseEmote(t, key)) return true;
+  // item 15's free looks (Basalt Moon, the Star Ark) belong to everyone, like a classic scene
+  if (freeLookOf(t, key)) return true;
   const x = cosmeticItem(t, key);
   if (!x) return false;
   return x.source.kind === 'start' || s.cosmetics.owned.includes(key);
@@ -119,6 +121,11 @@ export type CosmeticEquip =
 
 const fail = (reason: string): Result<SaveDoc> => ({ ok: false, reason });
 
+/** The age a base skin or scene belongs to: the item's, or a free look's (item 15). */
+function lookAge(t: Content, key: string): AgeId | undefined {
+  return cosmeticItem(t, key)?.age ?? freeLookOf(t, key)?.age;
+}
+
 /**
  * Equips owned, released items (A18.9.4). Reasons: `notOwned`, `wrongCollection` (also an unknown
  * key), `unreleased`, `wrongAge`, `badAnchor`, `wheelFull`, `duplicate`.
@@ -129,6 +136,8 @@ export function equipCosmetic(s: SaveDoc, t: Content, e: CosmeticEquip): Result<
   const cur = equippedOf(s, t);
   const check = (key: string | null, collection: CosmeticCollection): string | null => {
     if (key === null) return null;
+    const free = freeLookOf(t, key);
+    if (free) return free.slot === collection ? null : 'wrongCollection';
     const x = cosmeticItem(t, key);
     if (!x || x.collection !== collection) return 'wrongCollection';
     if (!isCosmeticReleased(x)) return 'unreleased';
@@ -149,7 +158,7 @@ export function equipCosmetic(s: SaveDoc, t: Content, e: CosmeticEquip): Result<
     case 'baseSkin': {
       const bad = check(e.key, 'baseSkin');
       if (bad) return fail(bad);
-      if (e.key !== null && cosmeticItem(t, e.key)?.age !== e.age) return fail('wrongAge');
+      if (e.key !== null && lookAge(t, e.key) !== e.age) return fail('wrongAge');
       const baseSkins = { ...cur.baseSkins };
       if (e.key === null) delete baseSkins[e.age];
       else baseSkins[e.age] = e.key;
@@ -167,7 +176,7 @@ export function equipCosmetic(s: SaveDoc, t: Content, e: CosmeticEquip): Result<
     case 'scene': {
       const bad = check(e.key, 'scene');
       if (bad) return fail(bad);
-      if (e.key !== null && cosmeticItem(t, e.key)?.age !== e.age) return fail('wrongAge');
+      if (e.key !== null && lookAge(t, e.key) !== e.age) return fail('wrongAge');
       const scenes = { ...cur.scenes };
       if (e.key === null) delete scenes[e.age];
       else scenes[e.age] = e.key;
@@ -225,7 +234,7 @@ export function sideLook(s: SaveDoc, t: Content): SideLook {
     const out: Partial<Record<AgeId, string>> = {};
     for (const age of t.order.ages) {
       const k = m[age];
-      if (k !== undefined && own(k) && cosmeticItem(t, k)?.age === age) out[age] = k;
+      if (k !== undefined && own(k) && lookAge(t, k) === age) out[age] = k;
     }
     return out;
   };
@@ -364,13 +373,13 @@ function earned(x: CosmeticItemDef, s: SaveDoc, t: Content): boolean {
     case 'flagsOwned':
       return ownedNationalFlags(s, t) >= src.count;
     case 'warPathBoss': {
-      const region = t.warPath.regions.find((r) => r.age === src.age);
-      const bossId = region?.levels.find((id) => t.warPath.levels[id]?.role === 'boss');
+      // Item 15: a chapter's boss (in live content, the region's).
+      const bossId = chapterLevels(t, src.chapter ?? src.age).levels.find((id) => t.warPath.levels[id]?.role === 'boss');
       return bossId !== undefined && (s.warPath?.crowns?.[bossId] ?? 0) >= NORMAL_CROWN;
     }
     case 'warPathStars': {
-      const region = t.warPath.regions.find((r) => r.age === src.age);
-      return region !== undefined && region.levels.length > 0 && region.levels.every((id) => (s.warPath?.stars?.[id] ?? 0) >= 3);
+      const levels = chapterLevels(t, src.chapter ?? src.age).levels;
+      return levels.length > 0 && levels.every((id) => (s.warPath?.stars?.[id] ?? 0) >= 3);
     }
     case 'title':
       return s.cosmetics.owned.includes(src.title);

@@ -14,7 +14,12 @@ the loop brought to `--lufs` (music sits under the effects: about -21 LUFS, queu
 at `--ceiling` dBTP checked on the 4x oversampled peak. The seam is measured as analyze.py does: the audio one loop
 apart, inside the margin, must match.
 
+`--whole` masters a take to play through once instead (no loop window, P7: the menu pool's takes, `music.ts`): the
+same high pass, EQ, loudness (integrated over the whole take) and limiter, the trailing silence cut and the last
+`--fade-out` seconds faded, so the take's own ending stays.
+
 Usage: python master_music.py take.mp3 --a 12.34 --b 70.12 --out cue.wav [--xfade 0.3] [--lufs -21] [--eq "..."]
+       python master_music.py take.mp3 --whole --out take.wav [--fade-out 1.5] [--lufs -21] [--eq "..."]
 """
 from __future__ import annotations
 
@@ -65,11 +70,45 @@ def seam_error_db(y: np.ndarray, a: int, length: int, margin: int) -> float:
     return float(20 * np.log10((np.sqrt(np.mean((p[:n] - q[:n]) ** 2)) + 1e-12) / (np.sqrt(np.mean(p[:n] ** 2)) + 1e-12)))
 
 
+def master_whole(args: argparse.Namespace, x: np.ndarray, chain: str) -> int:
+    """A take that plays through once: trailing silence (under -60 dBFS) cut, the end faded, the loudness over the
+    whole take brought to --lufs, the limiter at --ceiling."""
+    m = np.abs(A.mono(x))
+    loud = np.where(m > 10 ** (-60 / 20))[0]
+    end = int(loud[-1]) + int(0.05 * A.SR) if len(loud) else len(x)
+    y = x[: min(end, len(x))].copy()
+    if args.fade_in > 0:
+        n = int(args.fade_in * A.SR)
+        y[:n] *= np.linspace(0, 1, n)[:, None]
+    n = min(int(args.fade_out * A.SR), len(y))
+    if n > 0:
+        y[-n:] *= (np.cos(np.linspace(0, np.pi / 2, n)) ** 2)[:, None]
+    for _ in range(3):
+        y = y * 10 ** ((args.lufs - A.integrated_lufs(y)) / 20)
+        y = A.limit(y, args.ceiling - 0.5, lookahead_s=0.003, release_s=0.15)
+    info = {
+        "take": args.take.name,
+        "seconds": round(len(y) / A.SR, 6),
+        "whole": True,
+        "integrated_file": round(A.integrated_lufs(y), 2),
+        "lra": round(A.loudness_range(y), 1),
+        "true_peak": round(A.true_peak(y), 2),
+        "bands": {k: round(v, 1) for k, v in A.band_energy(y).items()},
+        "eq": chain,
+    }
+    A.encode_wav(args.out, y)
+    args.out.with_suffix(".json").write_text(json.dumps(info, indent=1))
+    print(json.dumps(info))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("take", type=Path)
-    ap.add_argument("--a", type=float, required=True, help="loop start, seconds")
-    ap.add_argument("--b", type=float, required=True, help="loop end, seconds")
+    ap.add_argument("--a", type=float, help="loop start, seconds")
+    ap.add_argument("--b", type=float, help="loop end, seconds")
+    ap.add_argument("--whole", action="store_true", help="no loop: master the take to play through once")
+    ap.add_argument("--fade-out", type=float, default=1.5, help="with --whole: fade the last seconds (after the trailing silence is cut)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--xfade", type=float, default=0.3)
     ap.add_argument("--margin", type=float, default=0.3)
@@ -82,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     x = A.decode(args.take, channels=2)
     chain = "highpass=f=30:poles=2" + (f",{args.eq}" if args.eq else "")
     x = A.filt(x, chain)
+    if args.whole:
+        return master_whole(args, x, chain)
+    if args.a is None or args.b is None:
+        raise SystemExit("--a and --b are required without --whole")
     a, b = int(round(args.a * A.SR)), int(round(args.b * A.SR))
     xf, margin = int(args.xfade * A.SR), int(args.margin * A.SR)
     if b + margin > len(x):

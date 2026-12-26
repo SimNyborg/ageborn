@@ -1,0 +1,6 @@
+exploits: 1/400 (0%) 2 s, eta 606 s   exploits: 20/400 (5%) 4 s, eta 73 s   exploits: 40/400 (10%) 6 s, eta 51 s   exploits: 60/400 (15%) 7 s, eta 41 s   exploits: 80/400 (20%) 8 s, eta 34 s   exploits: 100/400 (25%) 10 s, eta 29 s   exploits: 120/400 (30%) 11 s, eta 26 s   exploits: 140/400 (35%) 13 s, eta 23 s   exploits: 160/400 (40%) 14 s, eta 21 s   exploits: 180/400 (45%) 15 s, eta 19 s   exploits: 200/400 (50%) 16 s, eta 16 s   exploits: 220/400 (55%) 18 s, eta 14 s   exploits: 240/400 (60%) 19 s, eta 12 s   exploits: 260/400 (65%) 20 s, eta 11 s   exploits: 280/400 (70%) 21 s, eta 9 s   exploits: 300/400 (75%) 22 s, eta 7 s   exploits: 320/400 (80%) 23 s, eta 6 s   exploits: 340/400 (85%) 24 s, eta 4 s   exploits: 360/400 (90%) 26 s, eta 3 s   exploits: 380/400 (95%) 27 s, eta 1 s   exploits: 400/400 (100%) 28 s, eta 0 s   
+  PASS Matches that crashed: 0 of 400 (target 0)
+  FAIL Raider rush (only raiders, Charge) vs tier VII (short.medieval): 72.5% [67.9, 76.6] (target wins ≤ 25%)
+  info Raider rush (only raiders, Charge): reaches the final age (median): 2:02 (100% of matches) (target reported, not gated)
+exploits: 1 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig2-holdback/g5.short.medieval.raider_rush/exploits.md

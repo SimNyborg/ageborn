@@ -43,7 +43,7 @@ test('join is idempotent per secret; the server keeps only the hash; numbers are
   const dump = JSON.stringify([...w.obj('accounts').store.data.entries()]);
   assert.equal(dump.includes(secret), false, 'the secret is never stored');
   assert.ok(dump.includes(await sha256Hex(secret)));
-  // fill one pair: 85 numbers, then taken
+  // fill one pair: 84 numbers, then taken
   const ac = w.core<AccountsCore>('accounts');
   const seen = new Set<number>([(a.body.sign as { n: number }).n]);
   for (let i = 0; i < NUMBERS.length - 1; i += 1) {
@@ -57,7 +57,7 @@ test('join is idempotent per secret; the server keeps only the hash; numbers are
     if (r.ok) seen.add(r.sign.n);
   }
   assert.equal(seen.size, NUMBERS.length);
-  for (const n of [14, 18, 28, 69, 88]) assert.equal(seen.has(n), false);
+  for (const n of [14, 18, 28, 69, 83, 88]) assert.equal(seen.has(n), false);
   const full = await ac.join({
     hash: 'hx',
     a: 'flint',

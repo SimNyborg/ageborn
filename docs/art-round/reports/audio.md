@@ -27,6 +27,10 @@ rules: `docs/art-round/COMMON.md`. `S` = `/tmp/claude-0/s/448263306536/scratchpa
 - 2026-12-24: AUDIO-3 on branch `audio-3` (from `main-ipy06f` `c42faf0`). The fatigue tool is committed, the
   signature sheets' warm-up is in place, and the live crowd-fatigue caps are set; see the AUDIO-3 section at the end.
   No ElevenLabs call was made.
+- 2026-12-25: UI-SOUNDS on branch `ui-sounds` (from `main-ipy06f` `62b4e92`): the ranks', the frame's, the level
+  mark's and the Mint's own sounds. One run, 80 credits (December 6,392 of 60,000). Listening page:
+  https://claude.ai/artifact/Gd6WHxVLRc2fBEvhmuyyvu. The Mint's wiring waits in `docs/requests/mint-42-sounds.*`
+  for `mint-42`; the warm-up calls wait for the switch-on jobs. See the UI-SOUNDS section at the end.
 - Next: the owner's answers (menu take, voice A or B, the effects). The full plan waits for them and for item 55's P4
   (own music per age: plan evolve transitions as a stinger or a downbeat cross-fade). Adaptive layers: keep the siege
   heartbeat, drop intensity and overdrive for the new cues (orchestrator, 2026-12-15; into decisions.md with the full
@@ -294,3 +298,391 @@ Checks on the merged tree:
   - `src/render/test/signatures`, `signatures2`, `signaturesReal`, `eventMapper`, `battleView` and `feel`;
   - `tests/integrity/ids.test.ts`;
   - `src/content/test/signatures`, `signatures.drop2` and `cards`.
+
+## UI-SOUNDS (2026-12-25): the reward moments and the Mint
+
+Three switched-off features waited for their own sounds: the ranks (items 9+1), the level marks (P3) and the Mint
+(item 42). Each one's release is blocked by a test until its real sounds exist.
+
+- Branch `ui-sounds`, from `main-ipy06f` `62b4e92`. Commits:
+  - `b22ae9e`: the sounds, the manifest, the warm-up and the tests;
+  - the commit with this section, which adds the Mint request (`docs/requests/mint-42-sounds.md` and `.patch`).
+- Owner's listening page: https://claude.ai/artifact/Gd6WHxVLRc2fBEvhmuyyvu (file
+  `S/audio/listen_ui3/belonningslyde.html`, 755 KB). Every clip is cut from the shipped sheets. Built by
+  `S/audio/bin/ui3_listen.py` and checked in Chromium at 400 and 1280 px: plays, no console errors, no sideways scroll.
+
+### Money
+
+One estimate, then one run: 15 sound-effect nodes (Sound Effects v3) with 4 takes each, which is 60 takes, with
+`generations_count` left at its default.
+
+| When (UTC) | What | Estimate | Spent |
+|---|---|---:|---:|
+| 12-25 12:22 | 15 nodes: rank roll, stamp, ring, star tick, brass and seal; frame swish and clack; mark tap, bits and click; mint press, shutter, collapse and coin spill | 264 | 80 |
+
+December so far: test batch 6,096, F1-AUDIO 112, AUDIO-2 104, UI-SOUNDS 80. That is **6,392 of the 60,000 cap**.
+
+### The seven cues
+
+Levels are the loudest 200 ms (LUFS), the measure the other sheets use. Timings are measured on the shipped files.
+
+| Id | Moment | Timing | Length, variants | Level | Made of |
+|---|---|---|---|---:|---|
+| `rank_up` | The Result's rank step | stamp at 365 ms | 1.125 s, 2 | -20 | a snare roll swelling from 120 ms, a wood stamp on parchment with a low thump, a small ring on the glint (G7 or C7) |
+| `rank_top` | Rank 40, once per player | stamp at 620 ms; star ticks at 0.90, 1.32, 1.74, 2.16 and 2.58 s on C6, D6, E6, G6 and C7; brass from 2.78 s | 4.4 s, 1 | -17 | a longer roll, a heavier stamp with a seal, a glockenspiel tick per star, one low brass chord in C major |
+| `frame_on` | A new frame slams on | clack at 290 ms | 0.6 s, 2 | -23 | a heavy ring's swish (down 4 semitones) into a metal rim's clack |
+| `mark_arrive` | A level mark pops on at L4, L7 or L10 | starts on the pop | 0.375-0.525 s, 3 | -22 | an ivory click (2 variants) or a clay tap, with the mark's small bits settling |
+| `mint_payout` | A payout lands | on the event | 0.58 s, 3 | -25 | a coin press's chunk (down 3-4 semitones) under a coin's clink |
+| `mint_close` | The Mint runs dry and shuts | on the event | 0.69 s, 2 | -28 | a shutter latched, one faint coin glint |
+| `mint_collapse` | The Mint falls | on the event | 1.4 s, 2 | -20 | timbers falling, then coins spilling |
+
+**Next to the existing sounds:**
+
+- The ranks sit between the upgrade and the victory:
+  - `rank_up` (-20) is between `upgrade_slam` (-19) and `rarity_burst_rare` (-21), and well under `victory_jingle`
+    (-16). The brief asked for something rarer than a capsule but smaller than a victory.
+  - `rank_top` (-17) is level with `level_up` (-17.9) and just under the victory.
+  - Its notes and its brass are in C major, the key of the capsule and upgrade sounds.
+- `mark_arrive` is played 4 dB down by the showcase. It lands between `level_up` (170 ms before) and `upgrade_slam`
+  (160 ms after) and sits under both; the listening page plays that sequence.
+- The Mint's cues match the levels of the sounds they replace:
+  - `mint_payout` -25 against `coin_gain` -26;
+  - `mint_close` -28 against `fort_decay` -27;
+  - `mint_collapse` -20 against `fort_collapse` -20.
+
+**AI-tells pass:**
+
+- No stock fanfare and no generic whoosh. The only "fanfare" is `rank_top`'s: one glockenspiel note per star, laid on
+  the stars' own timing, and a single brass chord.
+- The only swish is `frame_on`'s short ring swish under its clack.
+- Each cue is layered from separate takes on its screen's timing. The materials come from the briefs: wood on
+  parchment, ivory and clay, a coin press.
+- Distinctness check (`S/audio/bin/distinct.py` over the F1, AUDIO-2 and UI-SOUNDS masters): the only new pair in
+  the 14 closest is `mint_close` with `shield_shatter` (0.18). They play in different places: a building shutting,
+  and a shield breaking in a fight.
+
+### In the code
+
+- **Groups and buses** (`src/audio/sounds.ts`):
+  - `rewards` (`REWARD_SOUND_IDS`) plays on the UI bus and is untrimmed in battle. The exception is `mark_arrive`,
+    which plays on the effects bus with its showcase neighbours.
+  - `mint` (`MINT_SOUND_IDS`) plays on the effects bus, with the battle trim.
+  - Every cue has a ZzFX fallback with 3 variants.
+- **Sheets** (`recorded.gen.ts`, `public/audio/sfx-rec/`). Each is an Opus `.ogg` with an AAC `.m4a` alternative:
+  - `rewards`: 47.8 KB, 9.7 s;
+  - `mint`: 32.3 KB, 6.4 s.
+  - The recorded total is now 4.198 MiB, under the 4.25 MiB budget.
+- **Loading.**
+  - Neither sheet boots. `rewards` is a kept sheet, never released while idle.
+  - New `WebAudioService.warmSheets(names)` preloads named sheets: right after the boot sheets before unlock, at once
+    after it, and each sheet only once. `warmSignatures` now uses it.
+  - It is duck-typed, because the `AudioService` contract is frozen.
+- **Release blocks:**
+  - `src/ui/screens/test/ranks.test.tsx` now reads the merged `sfxFiles` from `@/audio`, so the recorded sheets count.
+    Before, it read only `SFX_FILES` from `assets.gen`, which never holds recordings.
+  - The level mark's entry in `src/visuals/levelMarks/sounds.ts` is no longer a placeholder.
+    `src/visuals/test/levelMarksRelease.test.ts` checks the real sound and its file, and still checks that a
+    placeholder would play its stand-in.
+  - These are the smallest edits to UI's and visuals' files that let the blocks pass.
+- **Tests:**
+  - `files.test.ts` checks the two sheets (variants, lengths, timing floors, sizes) and the warm-up, before and after
+    unlock.
+  - `sounds.test.ts` adds the A13 groups (466 ids). It lets `rank_top` run to 4.5 s, and lets the rewards use the UI
+    bus.
+  - `designIds.ts` lists the seven ids.
+  - The soundboard titles the two groups.
+- **`master_sfx.py`** gains three options:
+  - `ramp_db`: a gain ramp across a layer, which turns a decaying roll into a swell;
+  - `norm_db`: normalises a layer before its gain;
+  - `keep_start`: the final trim keeps leading silence, so a cue's impact stays at its screen's time.
+  - The recipe with notes is `tools/audio/eleven/ui3_batch.json`.
+
+**Local switch-on check** (switches put back afterwards):
+
+- With `content.ranks.enabled = true` (`src/content/ranks.ts`) and `LEVEL_MARKS_LIVE = true`, the ranks release block
+  and the level-mark gate tests pass (4 tests).
+- With `LIVE_MINT = true`, in a throwaway worktree of `mint-42` with this branch's audio and the patch, the Mint's
+  gate fails only on its 8 visuals (the Blender rigs). No sound entry is left.
+
+### The Mint (delivered here, merged with `mint-42`)
+
+`docs/requests/mint-42-sounds.md` and `docs/requests/mint-42-sounds.patch` (against `mint-42` `87e52e98`, five
+files). To apply it: merge `ui-sounds`, then `git apply docs/requests/mint-42-sounds.patch`. It does this:
+
+- the payout, the close and the fall play the Mint's own sounds;
+- the Mint's `sfx.die` is `mint_collapse`;
+- `MINT_SOUNDS` lists them as real.
+
+The eight fort-template sounds stay as the fort family's own. In a mint-42 tree with the patch: eslint passes, and
+vitest passes (17 files, 291 tests).
+
+### For the switch-on jobs: the warm-up calls (not made here)
+
+Both calls go in `src/app/main.tsx`, which is not AUDIO's file:
+
+1. **Rewards.** After the services are built, when the ranks or the level marks are live:
+
+   ```ts
+   // the rank and level-mark moments play their recordings from the first one (UI-SOUNDS)
+   if (services.content.ranks.enabled || levelMarksEnabled())
+     (services.audio as { warmSheets?(sheets: readonly string[]): void }).warmSheets?.(['rewards']);
+   ```
+
+   `levelMarksEnabled` comes from `@/visuals/levelMarks/switch`, as `src/app/boot.ts` already imports it.
+
+   This one matters. Without it, the first `rank_up` of a session plays the ZzFX fallback, and so does `rank_top`,
+   which a player hears only once.
+2. **The Mint.** In `createView`, before `new BattleView({`, next to AUDIO-3's `warmSignatures` call, when the
+   battle's content carries a Mint: `warmSheets(['mint'])`. After the first call it does nothing.
+
+### For the lead: the DESIGN A13 row
+
+Only the sound ids are in backticks, so `tests/integrity/ids.test.ts` reads exactly them:
+
+```
+| Reward moments and the Mint (UI-SOUNDS, 2026-12-25, recorded: public/audio/sfx-rec) | Ranks: `rank_up` (the Result's rank step: a snare roll into a wood stamp 365 ms after the call, a small ring on the glint), `rank_top` (rank 40, once per player: the stamp at 620 ms, a rising note per star from 900 ms, a brass close in C). `frame_on` (a new frame slams on: a ring's swish into a rim's clack at 290 ms). Level marks: `mark_arrive` (a mark pops on at L4, L7 or L10: an ivory click or a clay tap and its bits; the showcase plays it 4 dB down). The Mint: `mint_payout` (a payout lands: a press's chunk under a coin's clink), `mint_close` (it runs dry: a shutter latched), `mint_collapse` (it falls: timbers, then spilling coins) |
+```
+
+### Checks (on `b22ae9e`)
+
+- `npx tsc -p tsconfig.json` and `-p tsconfig.node.json`: pass.
+- eslint on `src/audio`, the soundboard page, `designIds.ts`, `ranks.test.tsx`, `src/visuals/levelMarks` and
+  `levelMarksRelease.test.ts`: pass.
+- vitest, 80 files and 4,442 tests, all pass:
+  - `src/audio`;
+  - `ranks.test.tsx` and `levelMarksRelease`;
+  - `src/visuals/test`;
+  - the render tests `eventMapper`, `signatures`, `signatures2`, `realSim` and `showcase`;
+  - `tests/integrity/ids.test.ts`.
+
+## P7 (item 55 audit 2, 2026-12-25): music and sounds of our own
+
+The brief: `docs/design-history/item55-audit-2.md` section 5.7 (rules in 5.0) and the audio audit
+`docs/design-history/item55-audit-2-audio.md`. Branch `p7-audio`, from `main-ipy06f` `f2ba3e4e`.
+
+### Money
+
+| When (UTC) | What | Estimate | Spent |
+|---|---|---:|---:|
+| 12-25 19:22 | Run A, 20 effect nodes: flintlock, heavy wall gun, blunderbuss, rifle crack, bolt clack, pistol, MG, SMG, Gatling and armoured-car bursts, three blast bodies, the lance, ion and starfall impacts, laser hit, scorch tick, bullet hit, servo swing. 62 of 80 takes; the queue limit refused 18, which were not retried | 475 | 111 |
+| 12-25 19:42 | Run B1, 8 nodes: the four 30 s era beds (loop on), energy swing, wooden token tap, soft token, brass latch. 32 of 32 takes | 3,487 for B1 and B2 | 816 |
+| 12-25 19:47 | Run B2, 12 nodes: the ambience one-shots, three per era. 48 of 48 takes | (above) | 244 |
+| 12-25 20:23 | E1 follow-up: the menu revision (Music v2.5, 80 s, two from the prompt alone and two with take 1 as the audio reference) and voice B's Defeat, Victory and Legendary, three takes each | 4,563 | 2,562 |
+| 12-25 23:04 | The `music.shogun` gate: Music v2.5, 120 s, instrumental, 4 takes (the estimate shows the undiscounted music price, as the menu revision's did; each take was charged 900) | 6,600 | 3,600 |
+| | **P7 so far** | 15,125 | **7,333** |
+
+December so far: 13,725 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, and
+`S/audio/takes_p7c/`, the music and voice takes, each with `index.json`); the plan, node map and run statuses are in
+`S/audio/p7/`.
+
+### Step 1: the tools and the takes (`9316cd33`)
+
+- `tools/audio/audit/analyse.py` and `gm_sources.py`: the maintained copies of the audit's scripts, with the spectrum
+  method fixed. The frames now cover the whole clip, with centred padding. The audit's frames started at the first
+  sample, where the Hann window is zero, so they weighted the attack to almost nothing and dropped the tail.
+  - On R3 the hits now measure blunt 484, slash 2,113, pierce 824, bullet 1,237 and laser 703 Hz. The audit had 336
+    to 951.
+  - `--whole` (one periodogram per clip) gives 489, 2,134, 843, 1,256 and 707, exactly the review's whole-clip numbers.
+- The four paid menu takes are in the repo, mastered whole (`master_music.py --whole`: -21 LUFS, -1.5 dBTP, the
+  ending kept): `ELEVEN_MENU_TAKES`, `public/audio/eleven/music.menu.take1..4`, about 480 KB each as Opus.
+
+### Step 2: the owner's picks switched on
+
+The owner's answers (E1, relayed by the orchestrator): menu take 1; all ten new battle sounds are "much better";
+voice B for the announcer, with "Defeat" re-rendered sad rather than seductive.
+
+- `LIVE_PICKS` in `src/audio/soundSet.ts` is the one line that decides what of the test batch every player hears.
+  `tools/audio/eleven/switch_on.py` writes it and refuses ids the batch does not have. The dev switch still plays
+  the whole batch.
+- Live now:
+  - all ten effects (`base_hit`, `coin_gain`, `die_bio`, `hit_blunt`, `hit_heavy`, `hit_pierce`, `hit_slash`,
+    `spawn_pop`, `swing_whoosh`, `ui_click`);
+  - `music.menu` from take 1. It is looped (`master_music.py` on the take's best bar window, 21.57 s + 43.14 s, -21
+    LUFS loop, true peak -7.9 dBTP, the seam at -219 dB) and installed in place of take 3.
+- What changes at boot: the batch's sheet (69 KB, 13.9 s, about 2.7 MB decoded) loads with the boot sheets, as it
+  did behind the dev switch.
+- The other three takes are mastered as loops in scratch (`S/audio/masters/menu_loops/`), so another pick is one
+  `install.py` run away.
+- The announcer has no place in the game yet: no countdown, result or reveal code plays a voice. It comes as its own
+  step with the re-rendered "Defeat" (below).
+
+### The menu revision (the owner's pick, 2026-12-25)
+
+- The owner asked for take 1 with a softer flute and a clearer, singable hook. One batch: four 80-s takes of Music
+  v2.5, two from the revised prompt alone and two with take 1 wired in as the audio reference (2,400 credits), plus
+  voice B's Defeat, Victory and Legendary, three takes each (162 credits). December: 10,125 of 60,000.
+- The reference worked. "Ny A" (`mYHxhYfst0KphvoPjB7H`) is in D major like take 1, with a 0.955 pitch-profile match to
+  it and softer attacks (attack measure 1.99 against take 1's 2.69). The owner picked it on the page
+  (https://claude.ai/artifact/BtR9iaK54g95Pu5usqpXif).
+- `music.menu` is now Ny A, looped on a 28-bar window (6.66 s + 67.12 s, -21 LUFS, true peak -9.1 dBTP, the seam at
+  -212 dB). The four paid takes stay in the repo whole (`ELEVEN_MENU_TAKES`).
+
+### Step 3a: the weapon, impact, hit, swing and UI families
+
+The takes are curated into recipe sources, `tools/audio/sources/p7/`: 70 takes, 2 MB, mono 16-bit FLAC, cut by
+`eleven/curate_sources.py` from `eleven/p7_sources.json`. Takes that were near-silent or missed the brief were
+dropped: one blunderbuss, two bullet hits, one pistol. `kit.take()` loads them, so `build.py` re-renders the sheets
+from the recipes as before.
+
+- **Toolchain.** fluidsynth and fluid-soundfont-gm came from apt, with a venv in scratch. A local render of three
+  shipped ids matched the shipped files at a waveform correlation of 0.98-0.99.
+- **The recipes:**
+  - `_powder()` and `shot_musket` use a recorded flintlock report: the wall gun its heavy take, the blunderbuss its
+    own.
+  - `explosion()` uses one of three sized blast bodies, and the cannons, the train gun, the big guns, five powers and
+    both capsule bursts swap their GM blast for a blast body.
+  - `pw_lance`, `pw_ion` and the starfall's shards have their own impacts.
+  - The rifle, carbine, ghillie and pistol use a recorded crack, and the rifle family a recorded bolt or lever clack.
+  - `shot_mg`, `shot_smg`, `shot_gatling` and `car_mg` play recorded 3-5 round bursts. The train gun is a turret
+    cannon with splash, so it takes the mid blast body instead of a burst.
+  - `hit_laser`: the sizzle is 5 dB up, plus a recorded strike per variant and a scorch tick. `hit_bullet` gets a
+    recorded smack.
+  - `ui_confirm` is a wooden token and a brass latch: 280 ms, 3 variants, where it was 1.02 s and 2 variants.
+    `ui_pop` is the soft token.
+  - `ui_click` and `coin_gain` stay the test-batch takes the owner picked. The coin from the `mint_payout` clink is
+    superseded by that pick.
+  - New ids `swing_servo` and `swing_energy` go in the battle sheet, lazily rendered as ZzFX until it decodes. The
+    seven content rows are remapped through `docs/requests/p7-swing-families.md`.
+- **No recipe reaches the GM gunshot any more** (`gm_sources.py`: 48 ids in R3, none now).
+- **Rebuilt sheets:** battle, capsule, cosmic, future, gunpowder, industrial, match, medieval, modern, stone and ui.
+  - To keep the battle sheet under its 330 KB budget (336,819 of 337,920 bytes), `explosion_s/m`, `hit_bullet`,
+    `hit_laser` and the swings got `max_s` caps.
+  - Total effects: 3,836 KB, where it was 3,803 KB.
+- **The analysis on the rebuilt sheets** (`tools/audio/audit/analyse.py`, centroid and the 2-6 kHz share):
+
+  | Id | Centroid before (Hz) | Centroid after (Hz) | 2-6 kHz before | 2-6 kHz after |
+  |---|---:|---:|---:|---:|
+  | `hit_laser` | 703 | 2,597 | 2.3% | 9.8% |
+  | `hit_bullet` | 1,237 | 1,488 | 16.6% | 18.9% |
+  | `shot_musket` | 442 | 751 | | |
+  | `shot_blunderbuss` | 447 | 1,162 | | |
+  | `pw_starfall` | 300 | 4,324 | | |
+
+  - Near-duplicate pairs fell from 508 to 364. `explosion_m`/`explosion_l` and `base_destroyed`/`explosion_l` are no
+    longer pairs.
+  - The flintlocks are less alike (musket and blunderbuss: spectral cosine 0.995 to 0.949) but still within the
+    audit's pair threshold, as two black-powder reports will be. Check E4 (one gun or many) decides by ear.
+  - The cannon and the mid explosion now share a blast body (0.98). A muzzle-loading cannon family (a rolling tail,
+    the carriage creak) is the next batch's.
+- **Checks:**
+  - tsc passes (both configs); eslint passes on `src/audio` and `designIds.ts`.
+  - vitest on `src/audio` passes: 14 files, 218 tests. The boot pre-render budget test passed again once the two
+    swings render lazily (31 lazy ids). The A13 count is 468.
+  - `tests/integrity/ids.test.ts`, `eventMapper` and `feel` pass.
+
+### Step 3b: the era ambience (AA-6)
+
+- **Four era beds** replace the one 10.5 s battle ambience that played under every age:
+  - ancient: Stone, Bronze;
+  - black powder: Medieval, Gunpowder (and the Samurai Age's cue, when it exists);
+  - machine: Industrial, Modern;
+  - far future: the Future, and Cosmic until the merge.
+- **The beds** were generated as 30 s seamless loops and mastered by `eleven/master_eras.py` from `eleven/eras.json`.
+  - Each is levelled to the old bed's loop (-38.4 LUFS integrated).
+  - Their distant events are squeezed by a slow 3:1 compressor above the median level + 4 dB. The powder bed's
+    loudness range fell from 15.4 to 7.0 LU, the machine bed's from 10.7 to 6.1; the ancient and future beds are 2.3
+    and 2.0.
+  - Each gets 0.25 s margins from its own wrap, so the loop window is [0.25 s, 30 s].
+- **The one-shots:** three far events per era, two takes each, cut to 2.6 s, their loudest 200 ms 5 LU over the bed.
+  The officer's whistle and the far zaps are low-passed for distance.
+- **The sheets:** `public/audio/sfx-rec/era_*.ogg`, about 230 KB and 46 s each, installed with `install_rec.py`, which
+  now writes loop windows.
+  - Each era's sheet loads with its age's music (`SHEETS_FOR_CUE`), only the current era. That is about 8.9 MB
+    decoded while it plays; the old era's sheet is released like an age's.
+- **The service** (`service.ts`):
+  - `eraOfCue` maps the battle cue to its era. `setBattleAmbience` loops that era's bed once its sheet has decoded,
+    and plays `ambience_battle` until then.
+  - When the battle evolves into the next era, the new bed cross-fades in and the old one fades out and stops.
+  - While the ambience plays, a far one-shot comes every 3 to 9 s, random gap and order, never the same twice running,
+    panned at random, as loud as the ambience. With files it waits for its era's sheet, never a ZzFX stand-in.
+  - The battle view's 250 ms level updates drive all of it, so no call site changes.
+- **Tests:**
+  - `service.test.ts`: the era's bed, the cross-fade on an era change, the one-shot cadence and order.
+  - `files.test.ts`: the four sheets, the loop windows, two takes per one-shot. Each era sheet counts on its own
+    against the download budget, since one loads at a time.
+  - `sounds.test.ts`: the A13 ids, 484 of them.
+
+**A13 row** (for the lead; only the ids in backticks):
+
+```
+| Era ambience (P7, 2026-12-25, recorded: public/audio/sfx-rec) | Beds, 30 s seamless loops in place of `ambience_battle` while the battle's music is in their era: `ambience_ancient` (Stone, Bronze: a far crowd, hide drums and horns in the wind), `ambience_powder` (Medieval, Gunpowder: far volleys and cannon softened by distance, fifes), `ambience_machine` (Industrial, Modern: an artillery rumble, engines, whistles), `ambience_future` (Future: hums, a deep drone, far zaps). Far one-shots, one every 3 to 9 s in random order: `amb_ancient_horn`, `amb_ancient_cry`, `amb_ancient_drums`, `amb_powder_volley`, `amb_powder_cannon`, `amb_powder_fife`, `amb_machine_shell`, `amb_machine_whistle`, `amb_machine_engine`, `amb_future_zap`, `amb_future_flyby`, `amb_future_pulse` |
+```
+
+Checks: tsc passes (both configs); eslint passes on `src/audio`, the soundboard page and `designIds.ts`; vitest passes
+on `src/audio`, `tests/integrity/ids.test.ts`, `battleView`, `eventMapper` and `feel` (18 files, 356 tests).
+
+### The announcer, voice B (E1)
+
+- **The lines** are in voice B, the owner's pick: `three`, `two`, `one` and `fight` (the words of the countdown take
+  the owner heard, cut on the 700 ms grid), `victory`, `legendary`, and the new `defeat`.
+- **The new Defeat** is take `CM33enVknnHM3WbyYTku`: a short sigh, then a voiced "Defeat" falling from 256 to 174 Hz,
+  with the gap after the sigh cut to 150 ms. The old take was nearly whispered (6-10% voiced frames, 70-90% of its
+  energy above 2 kHz), which is what read as seductive. The owner has not answered on it yet; it stays on the page.
+- **Mastering:** -16 LUFS as the narrator's lines, under -1.5 dBTP; mono Opus 64 kbps with an AAC copy, about 70 KB in
+  all. `install.py --announcer` writes `ELEVEN_ANNOUNCER` in `eleven.gen.ts`, each line with its text and language
+  (`en`).
+- **The service:**
+  - `warmAnnouncer()` loads the lines: before unlock it remembers to.
+  - `announce(line)` says a line on the voice bus with the music ducked 6 dB, as under the narrator. It returns false
+    and loads the line when it is not decoded yet.
+  - Both are duck-typed.
+- **The hooks** (the countdown in `src/app/controller.ts`, the stinger beat in `src/render/eventMapper.ts`, the
+  Legendary walkout in `src/capsule/`) are other packages' files: `docs/requests/p7-announcer-hooks.md` says where
+  and how. They announce only while the game speaks English.
+- **Checks:** tsc passes; eslint passes on `src/audio`; vitest passes on `src/audio` (14 files, 222 tests, two new
+  announcer tests).
+
+### Step 5: the voice lines to re-render (after P4 COPY)
+
+`origin/fix55-copy` (`d4632d31`) changes none of the 40 narrator lines' strings yet, so nothing needs re-rendering
+for it today. When P4's rewrites land:
+
+| Line | What happens |
+|---|---|
+| `tutorial.m1.evolve` ("Evolve!") | Unvoiced; the subtitle stays (AA-9: the flattest line, 3.9 semitones) |
+| `tutorial.hint.heaviesStopInfantry` ("Heavies! Send {card}.", 16 renders) | Unvoiced. If P4 and the tutorial owner make it one voiced "Heavies!" with the card's name on screen, that one line is rendered |
+| `tutorial.upgrade.gain` ("+5% HP and damage") | Re-rendered once P4 rewrites it without the stat (never read a stat aloud) |
+| The narrator's A/B | Six lines rendered in voice B, the owner's announcer pick (5.7 said voice A; E1 came after it): `narrator.firstEvolve`, `narrator.firstVictory`, `narrator.firstLegendary`, `tutorial.m1.sendBonker`, `tutorial.m1.killsEarnGold`, `tutorial.m1.arrowStorm`. About 300-400 credits at 2 takes, on a page beside Kokoro's |
+
+### Music: the `music.shogun` gate (2026-12-25)
+
+The owner's P4 decision: every age gets its own music, `music.shogun` first as the gate. The prompt is the Samurai
+brief's (`item15-samurai-age.md` section 8) in physical words only. It names no culture or genre and none of the
+banned words, and asks for no voices. It describes jo, ha and kyu, the held breath, and the flute and lute in
+heterophony with no chords or pads (node `pwsmTD9EDXEbyyadB7JH` on the flow). There are four takes of 120 s; they are
+in `S/audio/takes_p7c/music/shogun/`, and the masters (whole, -21 LUFS, a low shelf at 140 Hz) are in
+`S/audio/masters/shogun/`.
+
+The takes, measured (`S/audio/bin/p7_shogun.py`). Loudness, range, peak and the phone gap are on the masters.
+Tempo, key and stops are on the raw takes.
+
+| Take | Tempo, key | Shape (loudness per 8 s) | Held breaths (stops of 0.12-0.7 s) | Low shelf | LRA | Phone gap | Centroid |
+|---|---|---|---|---:|---:|---:|---:|
+| 1 `Xfk9` | 108, C# minor | about 50 s of spaced single strokes with rests (-28), then the band (-19.5) to the end: the clearest jo to ha | none found | -7 dB | 6.7 | -3.7 | 451 Hz |
+| 2 `CTkf` | 109, Bb minor | full band, a quieter middle (50-90 s), full again | 20, 38, 95, 100 s | -3 dB | 10.9 | -0.1 | 782 Hz |
+| 3 `VHeZ` | 108, A major | even, a slight build | 22, 29 s (short) | -4 dB | 2.4 | -1.8 | 460 Hz |
+| 4 `l8ku` | 108, F minor (weak) | full, a quieter middle (48-80 s), strongest at the end | 27, 34, 47 s | -3 dB | 5.9 | -0.3 | 740 Hz |
+
+- **Against the neighbours.** The shipped Medieval and Gunpowder cues sound alike to the measurement: a timbre
+  likeness of 0.90 between the two (cosine of the mean-removed 24-band profiles). Every Samurai take sits apart
+  from both (-0.04 to -0.86), so on the measurement each is its own colour. The ear decides the rest.
+- **What the measurement cannot answer.** The by-ear checks of the brief's curation sheet:
+  - a bamboo flute, not a shakuhachi, piccolo or fife;
+  - a buzzing lute, not a guitar, oud or pipa tremolo;
+  - no gong, tails included;
+  - no voice of any kind.
+  These are on the owner's page as "listen for" points.
+- **Not in any take: the Ageborn motif.** The prompt carried no reference, so no take quotes the Dawn March. After
+  the owner's pick, the brief's route applies: first the picked take as the audio reference with the motif, and if
+  that does not carry it, the bed with the motif played over it by our own instrument.
+- **Key.** No take landed in F, the key the evolve chain gives the age (Medieval E, Samurai F, Gunpowder F#). It is
+  fixed after the pick: a shift of a semitone or two, or the fanfare bridge carries the change (the brief lets the
+  cues not share a form).
+- **Loop.** `music_loop.py` finds 60-88 s windows in the second half of every take. The brief's "then back to jo"
+  is a loop from the end of kyu back to the take's start, cut on a whole bar after the pick.
+- **The gate page** (Danish, for the owner): https://claude.ai/artifact/H1JeuYi963iaMspahQd49C
+  (`S/audio/listen_shogun/samuraimusik.html`, built by `S/audio/bin/p7_listen_shogun.py`). It has each take whole and
+  back to back with 15 s of Medieval and 15 s of Gunpowder around its densest 30 s, all at -21 LUFS, each take's
+  loudness silhouette, and a measured lean: take 1 fits the slow-to-sudden plan best; 2 and 4 have the held breaths.
+- **Next, after the owner's pick:** Stone, Bronze and Medieval in one batch at 4 takes each (about 10,800 credits;
+  December would end near 24,500 of 60,000), then the motif, key and loop work on the picked Samurai take.
