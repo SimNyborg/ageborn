@@ -13,6 +13,11 @@
  *   (about 21-46 ms) cannot cut off the attacks.
  * - Until a sheet is decoded, and on browsers that cannot decode it, the service plays the ZzFX
  *   definitions from `sounds.ts` instead (the fallback), so the game is never silent.
+ * - A sheet that fails to load switches every sound to that fallback (`failed`) only when it is a sheet the
+ *   game cannot do without (the boot sheets) or the format does not decode here. An optional sheet that fails
+ *   once the format is known to work (an era's ambience or an age's sheet in mid-battle, a dropped connection)
+ *   fails on its own: its sounds play their fallback, and it loads again on the next cue (`retryFailed`;
+ *   audio release pass A1).
  */
 import type { SoundId } from '@/contracts';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS, type MusicFile, type SfxFileEntry, type SfxSheetFile } from './assets.gen';
@@ -126,14 +131,22 @@ export class SfxFileBank {
   private readonly shift = new Map<string, number>();
   /** Per decoded sheet: when a sound last played from it, or it loaded (`releaseIdle`). */
   private readonly lastUsed = new Map<string, number>();
-  /** Set when a sheet could not be fetched or decoded (the format is not supported, or offline). */
+  /**
+   * Set when a sheet the game cannot do without could not be fetched or decoded (the format is not supported, or
+   * offline at boot): every sound plays the synthesized fallback from then on. An optional sheet's failure is its own.
+   */
   failed = false;
+  /** A sheet has decoded in this session: the format works here, so a later failure is the file's or the network's. */
+  private decodedOnce = false;
 
   constructor(
     readonly files: SfxFiles,
     private readonly load: (src: string) => Promise<AudioBuffer>,
-    private readonly onError: (msg: string) => void = () => undefined,
+    /** A sheet failed: `global` when every sound now plays the fallback, false when only that sheet's do. */
+    private readonly onError: (msg: string, global: boolean) => void = () => undefined,
     private readonly now: () => number = () => (typeof performance !== 'undefined' ? performance.now() : 0),
+    /** Sheets whose failure stays their own (the service: every sheet but the boot sheets). None by default. */
+    private readonly optional: (sheet: string) => boolean = () => false,
   ) {}
 
   /** The sheet (sound group) a sound id lives in, if it has a file. */
@@ -164,12 +177,22 @@ export class SfxFileBank {
         this.shift.set(sheet, syncShift(file, buffer));
         this.state.set(sheet, 'ready');
         this.lastUsed.set(sheet, this.now());
+        this.decodedOnce = true;
         return true;
       },
       (err: unknown) => {
+        const why = err instanceof Error ? err.message : String(err);
+        // An optional sheet fails on its own unless the format itself may be the cause (nothing decoded yet and the
+        // decoder refused it): its sounds play the fallback, and the next cue loads it again (`retryFailed`).
+        if (this.optional(sheet) && (this.decodedOnce || !isDecodeError(err))) {
+          if (this.loads.get(sheet) === p) this.loads.delete(sheet);
+          this.state.set(sheet, 'failed');
+          this.onError(`Could not load sound sheet "${file.src}" (${why}); its sounds use the synthesized fallback until it loads`, false);
+          return false;
+        }
         this.failed = true;
         this.state.set(sheet, 'failed');
-        this.onError(`Could not load sound sheet "${file.src}" (${err instanceof Error ? err.message : String(err)}); using the synthesized fallback`);
+        this.onError(`Could not load sound sheet "${file.src}" (${why}); using the synthesized fallback`, true);
         return false;
       },
     );
@@ -196,6 +219,22 @@ export class SfxFileBank {
       gone.push(sheet);
     }
     return gone;
+  }
+
+  /**
+   * Makes every optional sheet that failed on its own loadable again (`idle`): the service calls it on each music cue,
+   * which then loads its sheets, and a sound of another such sheet loads it on its next use. A sheet failure that
+   * switched everything to the fallback (`failed`) stays. Returns the sheets made idle.
+   */
+  retryFailed(): string[] {
+    if (this.failed) return [];
+    const again: string[] = [];
+    for (const [sheet, st] of this.state) {
+      if (st !== 'failed') continue;
+      this.state.set(sheet, 'idle');
+      again.push(sheet);
+    }
+    return again;
   }
 
   /** Loads the sheet of a sound id in the background (no-op when loaded, loading or failed). */
@@ -239,6 +278,11 @@ export class SfxFileBank {
   decodedSheets(): { sheet: string; buffer: AudioBuffer }[] {
     return [...this.decoded].map(([sheet, buffer]) => ({ sheet, buffer }));
   }
+}
+
+/** The decoder refused the bytes (`decodeAudioData` rejects with an EncodingError), as opposed to a fetch that failed. */
+function isDecodeError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'EncodingError';
 }
 
 /** The bytes an AudioBuffer holds: 32-bit float samples per channel. */

@@ -285,13 +285,39 @@ def _ready(f):
     return M.ready_v1(f, stance, bob=1.2, rock=1.2, extra=extra)
 
 
-# -- shield_lock (items 51/52, extras sheet): the pose of Cover and the Shield Wall --------------------------------
-# braced low behind the hardlight, the shoulder into it and the blade held back low; the pane hums (a pulse on 1, 3)
+# -- shield_lock (items 51/52; drop 3's hardlight Cover, A18.17.18; a pose sheet): the pose of Cover and the Shield Wall
+# Braced low behind the hardlight, the shoulder into it and the blade held back low; the pane hums (a pulse on 1, 3).
+# Drop 3 (ART-3): he locks before he holds, as drops 1 and 2's walls do. From the guard he DIPS (the pane drawn in to
+# his chest, the knees giving), SLAMS it out and drops in behind it (a squash onto the planted feet, the pane's rim
+# flaring, three lines off its top edge, dust at his feet), rebounds, and holds the shipped loop (its four frames are
+# as before, unique frames 0-3, so the measured screens of VIEW-3's EMP switch keep their names; the lock's are 4-6).
+# `loopFrom` 3: the lock plays once (260 ms), the held loop of 4 (800 ms) repeats.
 LOCK_Z = [-5.0, -5.4, -5.0, -4.6]
 
 
 def _lock_pose(f):
     return _pose((-3.0, 18.0), -150.0, (12.0, 25.0), -14.0, 0.0, 1.5, LOCK_Z[f], -0.06, 3, pulse=f in (1, 3))
+
+
+LOCK_IN_MS = [80, 90, 90]
+#           blade hand, blade deg, shield hand, torso, x, z, q, glyph key, pulse
+LOCK_IN = [((1.0, 21.0), -100.0, (5.0, 30.0), -5.0, -1.0, -2.0, 0.05, 1, False),     # dip: the pane drawn in
+           ((-4.0, 17.0), -155.0, (14.5, 24.0), -17.0, 2.2, -7.0, -0.10, 6, True),   # SLAM: out, down behind it
+           ((-3.5, 17.5), -152.0, (12.6, 24.6), -15.0, 1.8, -5.6, 0.03, 3, False)]   # rebound
+
+
+def _lock_in_pose(f):
+    bh, bw, sh, t, x, z, q, k, pulse = LOCK_IN[f]
+    return _pose(bh, bw, sh, t, 0.0, x, z, q, k, pulse=pulse)
+
+
+def _shield_lock():
+    ov = {5: [{"kind": "dust", "ground": (4.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 134, "spread": 1.0},
+              {"kind": "burst", "joint": "shield", "point": (PANE[0], PANE[1], PANE[2] + 17.0), "r0_lu": 10.0,
+               "r1_lu": 15.0, "n": 3, "a0": 50.0, "arc": 70.0, "color": "#E6FFF6"}]}
+    poses = [_lock_pose(f) for f in range(4)] + [_lock_in_pose(f) for f in range(3)]
+    return M.clip("shield_lock", poses, LOCK_IN_MS + [220, 180, 220, 180], loop=True, sequence=[4, 5, 6, 0, 1, 2, 3],
+                  overlays=ov, extra={"loopFrom": 3})
 
 
 def clips():
@@ -308,6 +334,6 @@ def clips():
         M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
         _die_clip(),
         M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
-        M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract_v2(cl))

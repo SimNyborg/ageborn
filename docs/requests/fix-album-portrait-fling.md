@@ -30,3 +30,17 @@ that sharpens tiles a scroll only passes over.
 
 The album no longer holds its measuring pass during the scroll and glides at most 0.75 screens (fix-album round 3), so
 its own share is smaller now; the numbers above are after that change.
+
+## Resolution (2026-12-26, PORTRAITS)
+
+1. **Done.** A list rests only after two animation frames without a scroll event and 120 ms, however long the frames
+   (`PORTRAIT_REST_FRAMES`, `PORTRAIT_REST_MS`); the first scroll event after a rest counts its move over at most 120 ms.
+   Over the album's chip sequence (Chromium, 1280x720, CPU 4x and 6x) the full sizes started in the middle of a glide
+   fell from 6-14 a run to none in 8 runs of 10 and 2 in the other two (where the page drew two frames between the
+   pre-jump and the glide's first scroll event; three frames would catch those too). On a quiet machine the full sizes started fell by about 20-25 %, the long tasks by about 10-25 %
+   and the landings came 0.3-0.5 s sooner; on a loaded machine the totals stayed inside the noise. Most of the cost left
+   is the full sizes each landing really needs.
+2. Not taken: suggestion 1 covers the album's jump without a new export.
+3. **Not in this round**: a blob URL keeps the PNG encode, decodes slower and needs reference-counted revokes across two
+   byte-bounded caches; drawing the canvas changes the provider's contract. Numbers and reasons: `docs/decisions.md`,
+   "Lazy list portraits on slow engines".

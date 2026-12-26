@@ -2733,19 +2733,17 @@ button.ui-chip {
   height: 100%;
   object-fit: cover;
 }
-/* A list tile's sharper portrait cross-fades in over the picture it replaces (CardTile's useSharpen, SHARPEN_FADE_MS). */
-.ui-art__img.is-sharpen-wait {
-  opacity: 0;
+/* A list tile's sharper portrait cross-fades in: the picture it replaces stays over it, in the img after the tile's own,
+   and fades out once the new one has loaded (CardTile's useSharpen, SHARPEN_FADE_MS). */
+.ui-art__prev.is-leaving {
+  animation: ui-art-leave 120ms var(--ui-ease-out) both;
 }
-.ui-art__img.is-sharpen {
-  animation: ui-art-sharpen 120ms var(--ui-ease-out) both;
-}
-@keyframes ui-art-sharpen {
+@keyframes ui-art-leave {
   from {
-    opacity: 0;
+    opacity: 1;
   }
   to {
-    opacity: 1;
+    opacity: 0;
   }
 }
 .ui-art__fallback {

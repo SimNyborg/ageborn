@@ -37,6 +37,7 @@ import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cos
 import { providerDropPortrait } from '@/ui/components/kit';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { showcaseMount } from '@/render/showcase';
+import { loadLazyPacks } from '@/app/lazyPacks';
 import { createArtProvider } from '@/visuals';
 import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics/art';
 import { signal } from '@preact/signals';
@@ -63,18 +64,32 @@ const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && 
  */
 const SHOGUN_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
 // loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
-const base = SHOGUN_PREVIEW
-  ? (await import('@/content/drops')).contentFor({ signatures: 2, merge15: true, shogun: true })
-  : MERGE15_PREVIEW
-    ? (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true })
-    : liveContent;
+let base: typeof liveContent = liveContent;
 /**
  * Queue item 35: `&founder=1` previews every screen with the founder switch on (`founderPreview`: the open window and
  * a preview close date); the `founder-*` variants make the fixture save a Founder. The live game never builds this.
  */
 const FOUNDER_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('founder') === '1';
-const withRanks = RANKS_PREVIEW ? ranksPreview(base) : base;
-const content = FOUNDER_PREVIEW ? founderPreview(withRanks) : withRanks;
+const previewOf = (b: typeof liveContent): typeof liveContent => {
+  const withRanks = RANKS_PREVIEW ? ranksPreview(b) : b;
+  return FOUNDER_PREVIEW ? founderPreview(withRanks) : withRanks;
+};
+let content = previewOf(base);
+/**
+ * Resolves once the merged content (with `merge=1`, or the Samurai build with `shogun=1`) and the packs the content needs are in: the founder screens and
+ * drop 3's beats load for the content shown, as the app loads them (R4 follow-up D14). The page renders after it. No
+ * top-level await here: a module with one anywhere in the build turns off Rolldown's chunk merging for every chunk.
+ */
+const ready: Promise<void> = (async () => {
+  if (SHOGUN_PREVIEW) {
+    base = (await import('@/content/drops')).contentFor({ signatures: 2, merge15: true, shogun: true });
+    content = previewOf(base);
+  } else if (MERGE15_PREVIEW) {
+    base = (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true });
+    content = previewOf(base);
+  }
+  await loadLazyPacks(content);
+})();
 
 /**
  * The fixture save as a player's would read after the Samurai Age's switch-on: the planned save step
@@ -611,9 +626,8 @@ levelMarksUi.value = levelMarksEnabled();
  * Card detail's live showcase (owner request 2026-10-07), as the app injects it. Live stages are listed
  * in `window.__showcaseStages` so screenshots can pause one (`setVisible(false)`) and step it.
  */
-const mountShowcase = showcaseMount(art, { content });
 const showcase: ShowcaseMount = (host, req) => {
-  const h = mountShowcase(host, req);
+  const h = showcaseMount(art, { content })(host, req);
   const w = window as Window & { __showcaseStages?: ShowcaseHandle[] };
   (w.__showcaseStages ??= []).push(h);
   return h;
@@ -643,6 +657,14 @@ const bar: Record<string, string | number> = {
 };
 
 export default function ScreensPage() {
+  const [isReady, setReady] = useState(false);
+  useEffect(() => {
+    void ready.then(() => setReady(true));
+  }, []);
+  return isReady ? <ScreensPageReady /> : null;
+}
+
+function ScreensPageReady() {
   const initial = parseHash();
   const [variant, setVariant] = useState(initial.variant);
   const [state, setState] = useState<FixtureState>(initial.state);

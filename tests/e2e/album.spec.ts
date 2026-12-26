@@ -24,6 +24,19 @@ async function expectAt(page: Page, age: string): Promise<void> {
   await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
 }
 
+/** Sections whose lazy height differs from their laid-out height by more than 2 px, as `age: lazy/real`. */
+function lazyVsReal(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>('[data-testid="dex"]')!;
+    const secs = Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'));
+    const lazy = secs.map((s) => s.offsetHeight);
+    box.classList.add('is-measuring');
+    const real = secs.map((s) => s.offsetHeight);
+    box.classList.remove('is-measuring');
+    return secs.flatMap((s, i) => (Math.abs(lazy[i]! - real[i]!) > 2 ? [`${s.dataset['dexAge']}: ${lazy[i]}/${real[i]}`] : []));
+  });
+}
+
 async function openAlbum(page: Page, viewport: { width: number; height: number }): Promise<void> {
   await page.setViewportSize(viewport);
   await pastOnboarding(page);
@@ -69,6 +82,9 @@ for (const viewport of [
     for (const age of ['cosmic', 'medieval']) {
       await page.getByTestId(`dex-chip-${age}`).click();
       await expectAt(page, age);
+      // every lazy section stands at its real height for the shown cards (round 6: a section drawn under All kept
+      // that remembered size after Missing, a tile row too tall, and drawing in moved WebKit's landing 217 px)
+      expect(await lazyVsReal(page)).toEqual([]);
     }
     await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
     expect(problems.errors).toEqual([]);

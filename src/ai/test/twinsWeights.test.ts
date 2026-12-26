@@ -42,10 +42,25 @@ describe('Ada & Ivo swap weights at every evolve (item 55 design-4)', () => {
 
   it('keeps one set for a Commander that copies the Twins (a found player is not Ada and Ivo)', () => {
     const p = botProfile(content, { generalId: 'commander:twins:hoplite', personalityOf: 'twins', favoriteCard: 'hoplite', tier: 6 });
+    expect(p.commander).toBe(true);
     const bot = createBot(p, 1, 7, content);
     for (const ageIndex of [0, 1, 2]) {
       bot.onTick({ ...observation({ side: 1, ageIndex }), ages: ['stone', 'bronze', 'medieval'] });
       expect(cfgOf(bot).weights).toEqual(weightsBp(p.weights));
     }
+  });
+
+  it('keeps one set for a Twins Commander with no favourite card: the flag tells it apart (release review D5)', () => {
+    // commanderId('twins', null) when no troop passed the filter: no `favorite:` opening, still not Ada and Ivo
+    const p = botProfile(content, { generalId: 'commander:twins:', personalityOf: 'twins', tier: 6 });
+    expect(p.openings.some((o) => o.startsWith('favorite:'))).toBe(false);
+    expect(p.commander).toBe(true);
+    const bot = createBot(p, 1, 7, content);
+    for (const ageIndex of [0, 1, 2]) {
+      bot.onTick({ ...observation({ side: 1, ageIndex }), ages: ['stone', 'bronze', 'medieval'] });
+      expect(cfgOf(bot).weights).toEqual(weightsBp(p.weights));
+    }
+    // The named Twins carry no flag and do swap
+    expect(botProfile(content, { generalId: 'twins', tier: 6 }).commander).toBeUndefined();
   });
 });

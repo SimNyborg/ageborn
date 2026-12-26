@@ -95,7 +95,7 @@ Use these terms, and never invent a second name for an existing thing.
 | Concept | Term |
 |---|---|
 | A player's set of loadouts, one per age | War Plan |
-| The reward containers | Time Capsules (capsules); a tier before "Capsule": Clay, Bronze, Silver, Jade, Gold, Platinum, Aeon |
+| The reward containers | Time Capsules (capsules); a tier before "Capsule": Clay, Bronze, Silver, Gold, Aeon. Jade and Platinum retired in R4: only the five-tiers card and the odds sheet's line for a bag that still holds their slots name them |
 | Where a capsule came from | Sundial Capsule, Supply Capsule, Starter Capsule (the onboarding's set capsules), Trophy Road Capsule, Age Capsule, Codex Capsule, Conquest Capsule, War Path Capsule; the tray's source line says it in full ("From the Sundial", "From the Clay meter") |
 | The Clay meter's capsule | Clay Capsule: the meter always makes a Clay-tier capsule, so the tier's name is its name (never "Clay Meter Capsule"); its source line says "From the Clay meter". If the meter ever pays another tier, it needs its own name |
 | The single-player map of battles | War Path |

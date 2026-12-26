@@ -9,7 +9,19 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardId } from '@/contracts';
 import { clearPortraitCache, defaultKit, portraitCacheStats, providerDropPortrait, UiKitContext, UrlCache, usePortrait, type PortraitRequest } from '../kit';
-import { listSpeed, noteListScroll, portraitPx, PORTRAIT_FLING_PX_S, PORTRAIT_FRAME_BUDGET, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
+import {
+  listSpeed,
+  noteListFrame,
+  noteListScroll,
+  portraitPx,
+  PORTRAIT_FLING_PX_S,
+  PORTRAIT_FRAME_BUDGET,
+  PORTRAIT_PX_MAX,
+  PORTRAIT_REST_FRAMES,
+  PORTRAIT_REST_MS,
+  PORTRAIT_SETTLE_MS,
+  watchPortraitBox,
+} from '../portraitPx';
 import { installDom, type FakeElement } from '../../screens/test/dom';
 
 describe('portraitPx: the size to ask for', () => {
@@ -111,7 +123,10 @@ describe('watchPortraitBox: following the box', () => {
   function listView(): {
     ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[];
     flush: () => void;
-    tile: (seen: number[], top?: number) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object };
+    tile: (
+      seen: number[],
+      top?: number,
+    ) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object; scroll: (y: number) => void };
     clock: { now: number };
   } {
     const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
@@ -143,12 +158,20 @@ describe('watchPortraitBox: following the box', () => {
         view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
         view['performance'] = { now: () => clock.now };
         view['scrollY'] = 0;
+        // the list's scroll listener (on the view: these tiles have no scroller of their own), to scroll by hand
+        const scrolls: (() => void)[] = [];
+        const add = view['addEventListener'] as (type: string, f: () => void) => void;
+        view['addEventListener'] = (type: string, f: () => void) => (type === 'scroll' ? scrolls.push(f) : add(type, f));
         watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
         // the list's shared observers report entries by target
         const io = (o: { cb: (e: { isIntersecting: boolean }[]) => void }): { cb: (e: { isIntersecting: boolean }[]) => void } => ({
           cb: (e) => o.cb(e.map((x) => ({ ...x, target: box.el }))),
         });
-        return { far: io(ios[ios.length - 2]!), show: io(ios[ios.length - 1]!), view };
+        const scroll = (y: number): void => {
+          view['scrollY'] = y;
+          for (const f of scrolls) f();
+        };
+        return { far: io(ios[ios.length - 2]!), show: io(ios[ios.length - 1]!), view, scroll };
       },
     };
   }
@@ -227,21 +250,106 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen.every((s) => s.length === 1 && s[0] === 48)).toBe(true);
   });
 
-  it('starts no full size while the list is flung faster than 2000 px/s, and at once when it rests', () => {
+  it('starts no full size while the list is flung, and once it rests: two frames without scrolling and 120 ms', () => {
     const l = listView();
     const seen: number[] = [];
     const t = l.tile(seen);
-    noteListScroll(t.view, 0, 1000);
-    noteListScroll(t.view, 300, 1100);
+    l.clock.now = 1100;
+    t.scroll(300);
     l.clock.now = 1150;
     expect(listSpeed(t.view, l.clock.now)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
     t.show.cb([{ isIntersecting: true }]);
+    // the frame of the scroll: the preview, and the full size waits
     l.flush();
     expect(seen).toEqual([48]);
+    // 120 ms on, but only one frame without scrolling: still moving
     l.clock.now = 1300;
+    l.flush();
+    expect(seen).toEqual([48]);
+    // the second frame without scrolling: at rest, and the full size starts on its turn
+    l.flush();
+    l.flush();
     expect(listSpeed(t.view, l.clock.now)).toBe(0);
+    expect(seen).toEqual([48, 144]);
+  });
+
+  it('on a slow engine (frames of 300 ms, one scroll event each) the full size waits for the scroll to stop, then starts two frames later', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    // a glide of 200 px a frame (about 670 px/s): each frame takes 300 ms, so 120 ms always pass between two scroll
+    // events, which the time alone read as resting; the full size never starts while the list moves
+    l.clock.now += 300;
+    t.scroll(200);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    for (let i = 2; i <= 6; i++) {
+      l.clock.now += 300;
+      t.scroll(i * 200);
+      l.flush();
+      expect(seen, `frame ${i}`).toEqual([48]);
+      // late in the frame, long after its scroll event, the list still reads as moving
+      expect(listSpeed(t.view, l.clock.now + 290)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    }
+    // it stops: one 300 ms frame without a scroll event is not enough
+    l.clock.now += 300;
+    l.flush();
+    expect(seen).toEqual([48]);
+    // the second one is
+    l.clock.now += 300;
+    l.flush();
     l.flush();
     expect(seen).toEqual([48, 144]);
+  });
+
+  it('an instant jump after a long rest reads as fast, not as its distance over the rest', () => {
+    const list = {};
+    noteListScroll(list, 0, 0);
+    // 500 px at once, 10 s after the list came to rest (the album's pre-jump, a filter's clamp): over 10 s it read as
+    // 50 px/s, slower than a fling, and the full sizes started before the glide that follows
+    noteListScroll(list, 500, 10_000);
+    expect(listSpeed(list, 10_000)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    // a nudge of a few px (a scroll anchoring's) still reads as slow
+    noteListFrame(list);
+    noteListFrame(list);
+    noteListFrame(list);
+    noteListScroll(list, 506, 20_000);
+    expect(listSpeed(list, 20_000)).toBeLessThan(PORTRAIT_FLING_PX_S);
+  });
+
+  it('a list rests only after two frames without a scroll event and 120 ms, however long the frames', () => {
+    const list = {};
+    // the first note only says where the list is: no motion, nothing to watch
+    expect(noteListScroll(list, 0, 0)).toBe(false);
+    expect(listSpeed(list, 0)).toBe(0);
+    expect(noteListFrame(list)).toBe(false);
+    // a fast engine: 16 ms frames; two still frames come before 120 ms do
+    expect(noteListScroll(list, 40, 16)).toBe(true);
+    expect(noteListFrame(list)).toBe(true); // the frame of the scroll event does not count
+    expect(noteListFrame(list)).toBe(true);
+    expect(noteListFrame(list)).toBe(false); // two still frames: its frame watch can stop
+    expect(PORTRAIT_REST_FRAMES).toBe(2);
+    expect(listSpeed(list, 16 + 48)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    expect(listSpeed(list, 16 + PORTRAIT_REST_MS + 1)).toBe(0);
+    // a slow engine: 500 ms frames; the time comes long before the frames do
+    noteListScroll(list, 400, 1000);
+    expect(listSpeed(list, 1000 + 499)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    noteListFrame(list);
+    noteListFrame(list);
+    expect(listSpeed(list, 2000)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    noteListFrame(list);
+    expect(listSpeed(list, 2500)).toBe(0);
+    // a scroll event between two frames starts the count again
+    noteListScroll(list, 900, 3000);
+    noteListFrame(list);
+    noteListFrame(list);
+    noteListScroll(list, 1200, 3500);
+    noteListFrame(list);
+    noteListFrame(list);
+    expect(listSpeed(list, 4500)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    noteListFrame(list);
+    expect(listSpeed(list, 4500)).toBe(0);
   });
 
   it('goes back to its preview two screens away, and asks for its size again once it is about to show', () => {

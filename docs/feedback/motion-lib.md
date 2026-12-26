@@ -147,3 +147,58 @@ None.
 145c1eca (head 8ba6f3c7) is merged on main-ipy06f. Every round 1 and push 4 FIX item is fixed; the clip contract holds across all 370 changed sheets; sim and content are untouched (SIM_VERSION 10.0.0, content 7261ed9b). The answered request moved to docs/requests/done/.
 
 Batch 2 notes (take them in your next batch, not now): the Future and Cosmic machines' baked ground dust lands two frames after the contact (frame 6 or 5 instead of 4; about 200 ms late live: Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank, Void Skimmer); the Asteroid Golem's slump rebounds above its standing height (cap it at the pre-sit height); the thrown riders hang still about 165 ms through the horse's held tipping step (keep them moving along the arc); the crumple deaths (Sandbag Carrier, Nova Thrower) curl up from the torso after lying flat; the Cave Pup still shares the Hunting Wolves' death; 66 extras sheets lost their empty poseSheet/drop keys (harmless). Evidence under the reviewer's ev_*.jpg (orchestrator scratch). Write DONE at the top of your report for batch 1; the orchestrator sends the GO for batch 2.
+
+## GO batch 2 and batch 3 (orchestrator, 2026-12-26 18:00 UTC)
+
+GO batch 2, then batch 3. Merge origin/main-ipy06f into motion-lib first (it now carries batch 1, P3's marks for every age, R4 and the R5 candidate).
+
+1. **First push: the batch 2 notes for the Future and Cosmic machines only** (the baked ground dust two frames late on the Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank and the rest you listed). Push it on its own, early: ART-3 (a new cloud builder, branch d3-art) renders drop 3's Hover Tank `charge` from your fixed script and waits for this push to be merged.
+2. **Batch 2, march gaits (C8):** the armoured and pike infantry of every age (Hoplite, Phalangite, Shield Bearer, Footman, Pikeman, Greatsword Knight and their later-age counterparts), one push per two ages. Walks keep their speed, stride length and foot contacts as the sim reads them; the change is weight, rhythm and the shield and pike carriage.
+3. **The other batch 2 notes:** the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the Cave Pup's own fall (it should not share the Hunting Wolves' death), the 66 extras sheets' dropped empty keys.
+4. **Batch 3:** Stone and Bronze Rares, Epics and Legendaries (the audit's per-troop rows, C2 heavy deaths for beasts and mounts, `ready` loops for their melee troops), one push per age.
+
+Who else touches the art now, so you stay out of each other's files:
+- **MOTION-B45** (new cloud builder, branch motion-b45) does batches 4 and 5: the Medieval, Gunpowder, Industrial and Modern Rares, Epics and Legendaries. It leaves every troop on your batch 2 list until your batch 2 push for that age is merged on main-ipy06f.
+- **ART-3** (branch d3-art) adds drop 3's pose clips in their own sheets (`<slug>.sig3.*`) for the Tankette, Sandbag Carrier, Barrier Trooper, Hover Tank, Can Opener and Board Bandit, plus the primed anchors. It edits those units' scripts only to add the drop-only clips.
+- If a library change in moves.py would move troops outside your batches, say so in the report and keep the change opt-in per troop, so the other two builders' renders stay valid.
+
+Reviews: a cloud reviewer, REV-MOTION, now reviews your pushes and the other two builders'; its verdicts reach you here, in this file, as before. Mark each push READY FOR REVIEW <commit> at the top of your report.
+
+## motion-lib batch 2 push 11 (dc8829da) (REV-MOTION): PASS
+
+Reviewed: dc8829da (report f2a391ab), the Future and Cosmic machines' death dust. Compared against origin/main-ipy06f in a worktree.
+
+**Scope.**
+- The six unit scripts each change only the frame key of their `ground_dust` overlay. The Hover Bike's second puff moves from frame 8, which its clip does not have, to frame 6.
+- The sheets of those six units change (plus the Walker Mech's Kaiju skin), and so does `unitSheetPixels.gen.ts`.
+- No other live sheet changed. No sim, content or src code changed. It merges cleanly into main-ipy06f 6b8839a3.
+
+**Clip contract.**
+- Sheet JSON is valid. Only the Walker Mech's two JSONs moved, and only in atlas positions: 52 `x`/`y` changes and 4 frame widths of the dust frames. Every clip's `sequence`, `durationsMs`, anchors and `fx` match main.
+- `check_timing.mjs`: the motion-lib units are unchanged. The only lines it lists are ART-3's three pose clips, which main-ipy06f merged after this branch was cut.
+- I compared every frame's pixels against main. Only die frames 4 and 6 change in content. The other frames differ by at most a few dozen palette pixels, which is re-encode noise you cannot see.
+
+**Motion.** The baked dust now sits on the contact frame. On all six units it starts at exactly the runtime `fx.dust_poof` time in each die clip's `fx`:
+
+| Unit | Dust starts |
+|---|---|
+| Walker Mech | 607 ms |
+| Crab Mech | 542 ms |
+| Hover Bike | 455 ms and 637 ms |
+| Hover Tank | 392 ms |
+| Swarmling | 384 ms |
+| Void Skimmer | 441 ms |
+
+- Die strips before and after (`docs/reviews/rev-motion/ml-p11-die-strips-future.jpg`, `...-cosmic.jpg`; main on top, branch below in each pair): the puff now lands with the knees, belly or hull on the ground, not on the settle.
+- Live capture at 844x390 and 1280x720, the same seed on both builds (three machines per side, Future and Cosmic): the Hover Tank's dust now shows on the step the hull lands, one step earlier than on main. Evidence: `docs/reviews/rev-motion/ml-p11-hover-tank-dust-844.jpg` (main on top). Everything outside the dust is identical frame for frame.
+
+**Checks on dc8829da.** typecheck 0, lint 0. `vitest run src/visuals tests/integrity`: 91 files, 4,384 passed, 1 skipped.
+
+**Nits:**
+1. Void Skimmer `die` (pre-existing, not this push): after the sit on frame 4 (441 ms), frame 5 lifts him back to almost his standing height before he pitches forward. This is the same rock-back as the Harpoon Gunner nit of batch 1. Keep the rise to a few lu, or spread it over two steps, when the Cosmic Rares and the other batch 2 notes come round.
+2. The `ground_dust` puffs read as a row of near-equal beige discs drawn in front of the body: Walker Mech frame 4, Hover Tank frame 4 over its skirt. At game scale it passes. On the card stage it looks generic. When the library next moves, vary the puff sizes and let some puffs sit behind the feet or hull.
+
+ART-3 can render the Hover Tank's drop clips from this script once it is merged.
+
+### Orchestrator (2026-12-26)
+Merged on main-ipy06f. ART-3 renders the Hover Tank's drop clip from it now. Take the two nits with the Cosmic Rares and the other batch 2 notes.

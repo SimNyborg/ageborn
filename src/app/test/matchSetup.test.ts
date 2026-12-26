@@ -109,6 +109,14 @@ describe('matchSetupFor (B11)', () => {
     expect(p.weights).toEqual(content.generals.list.moss.weights);
     expect(p.openings).toContain('favorite:pebbler');
     expect(p.tier).toBe(2);
+    expect(p.commander).toBe(true);
+    // Release review D5: a Commander with no favourite card (no troop passed the filter) is still marked one, so a
+    // Twins Commander never plays Ada and Ivo's weight swap; a named General is not marked
+    const plain = botProfileFor({ ...opponent, generalId: commanderId('twins', null) }, content, null);
+    expect(plain.generalId).toBe('twins');
+    expect(plain.openings.some((o) => o.startsWith('favorite:'))).toBe(false);
+    expect(plain.commander).toBe(true);
+    expect(botProfileFor(opponent, content, null).commander).toBeUndefined();
   });
 
   it('puts the resolved opponent name on the nameplate and the player name from the save', () => {

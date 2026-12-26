@@ -5892,3 +5892,58 @@ PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list 
 - **Left for the art round and the tools:** the terraces notched into a slope and fed from a stream (6.8, 6.12); the
   War Path tool's re-read of every region after Samurai (the sawtooth shift past Gunpowder); the shared victory
   scene's rayed sun when a Samurai General stands in it (6.10 names victory art).
+
+## R4 follow-up (release review minor findings; 2026-12-26)
+
+The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; details in each commit's message.
+
+- **An overlay decides once where it mounts** (`usePortalHost`, WP9): under a ScreenHost whose root has not committed
+  yet it renders nothing for one layout pass and then mounts straight into the root, before the frame is painted.
+  Modal, Sheet and the founder welcome use it, so an overlay in the app's first render (Home's fold notice) mounts
+  once and keeps its focus. The ScreenHost's first focus of a route leaves an open dialog's focus alone.
+- **A Commander says so in its bot profile** (`BotProfile.commander`, optional, only ever `true`, in no hash): a
+  General's own touches (Ada and Ivo's weight swap) never apply to a profile that only copies that General's brain,
+  with or without a favourite card.
+- **A recorded sheet's failure is global only when the game cannot go on without it**: a boot sheet, or a decode
+  error before any sheet has decoded (the format). Every other sheet fails on its own and is tried again on the next
+  music cue; a failed era sheet leaves `ambience_battle` as the bed and its far one-shots silent.
+- **Era ambience sheets are let go of as soon as their bed has stopped in another era**, not after the idle minute,
+  and every bed starts at a random place in its loop window.
+- **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
+  with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
+
+## Lazy list portraits on slow engines (PORTRAITS; WP9 components; 2026-12-26)
+
+- **A list rests only after two animation frames without a scroll event, and 120 ms** (`PORTRAIT_REST_FRAMES`,
+  `PORTRAIT_REST_MS` in `portraitPx.ts`), however long the frames. The time alone read a moving list as resting on a
+  slow engine, where the album's pre-jump and its glide reach the page a second apart (CPU 6x), so full sizes started
+  between the two (`docs/requests/fix-album-portrait-fling.md`, suggestion 1). A per-list frame watch counts the frames
+  and runs only while the list moves. Over the album's chip sequence on a quiet machine (CPU 4x and 6x) it starts about
+  20-25 % fewer full sizes, with about 10-25 % less long-task time.
+- **The first scroll event after a rest counts its move over at most 120 ms**, not over the whole rest: in the album at
+  CPU 6x a 220 px move 4.9 s after the last scroll read as 45 px/s, under the fling guard, and full sizes started.
+- **A sharpen keeps the tile's picture in its own img.** The new size takes the tile's img at once and the replaced
+  picture comes in a second img after it, over it, and fades out (`.ui-art__prev.is-leaving`). It used to be a picture
+  under, inserted before the tile's img and removed after the fade, so a tile's first img could be the one about to go
+  (tester.spec.ts on CI's WebKit, 0 wide). For opaque portraits the old fading out over the new is the same blend.
+- **No blob URL or drawn canvas for the full sizes yet** (suggestion 3). Measured in Chromium: a 224 px full size costs
+  about 3 ms to compose and 8 ms to encode at CPU 4x, and the encodes are about 11 % of the album's long tasks over the
+  chip sequence. A blob URL keeps the PNG encode: `toBlob` is the same encoder, which Chromium runs in idle time that a
+  busy page does not have (20 portraits came back after 1.0-2.2 s, against 14-410 ms for `toDataURL`), and a blob URL
+  decoded slower than a data URL (1.4-2.7 ms against 0.2-0.4 ms each at CPU 1x). Revoking them would need reference
+  counts across the provider's and the UI's byte-bounded caches, which count a URL's length as its bytes. Only drawing
+  the canvas itself saves the encode, and that changes `ArtProvider.portrait` and every portrait's img.
+
+## POLISH-PERF (R4 follow-ups D12-D14; 2026-12-26)
+
+- **Switched-off code ships in a chunk of its own and loads before the first screen when its switch is on**
+  (D14): drop 3's showcase beats (`render/showcase/signatureDrop3.ts`, needed when the content has a drop-3 card) and
+  the founder screens with their model and looks (`ui/screens/founder/pack.ts`, needed when `content.founder.phase`
+  is not `'off'`). `app/lazyPacks.ts` loads them in `boot` beside the save. Code that runs synchronously in a pure
+  layer stays in the boot bundle: meta's founder rules, the save's founder repair and keepsake, and the content table
+  (about 5 kB; each returns at once with the switch off). The unit tests load both packs up front
+  (`tests/setup/lazyPacks.ts`), so they meet the code as the app does with the switch on; the packs' own tests use a
+  fresh module graph to check the lazy path.
+- **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
+  chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
+  (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.

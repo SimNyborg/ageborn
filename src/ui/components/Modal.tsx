@@ -11,11 +11,11 @@
  */
 import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { MOTION_DUR } from '@/core/motion';
 import { CloseIcon } from './icons';
 import { focusables, trapTab } from './keys';
-import { PortalContext, useKit } from './kit';
+import { usePortalHost, useKit } from './kit';
 import { useId } from './Controls';
 import { ActionBar, type ActionBarProps } from './Layout';
 import { reducedMotion } from './motion';
@@ -32,23 +32,39 @@ export function Modal(p: {
   icon?: ComponentChildren;
 }) {
   const { t } = useKit();
-  const portal = useContext(PortalContext);
+  const host = usePortalHost();
+  const ready = host !== undefined;
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId('modal-title');
   const onClose = useRef(p.onClose);
   onClose.current = p.onClose;
 
+  // Focus goes in once the panel is on the page (after the portal wait, when there is one) and comes back on close.
   useEffect(() => {
+    if (!ready) return undefined;
     const before = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
-    const root = panel.current;
-    if (root) {
+    const focusIn = () => {
+      const root = panel.current;
+      if (!root) return;
       const auto = root.querySelector<HTMLElement>('[data-autofocus]');
       (auto ?? focusables(root)[0] ?? root).focus();
-    }
+    };
+    focusIn();
+    // A screen's own autofocus in the same commit (the route's first focus) must not take it back out: on the next
+    // frame, focus that has left the panel, or fallen to <body>, goes back in (release review D7).
+    const raf =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => {
+            const root = panel.current;
+            const now = document.activeElement;
+            if (root && (!now || now === document.body || !root.contains(now))) focusIn();
+          })
+        : 0;
     return () => {
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
       if (before && typeof before.focus === 'function') before.focus();
     };
-  }, []);
+  }, [ready]);
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
@@ -85,7 +101,8 @@ export function Modal(p: {
       </div>
     </div>
   );
-  return portal.current ? createPortal(modal, portal.current) : modal;
+  if (!ready) return null;
+  return host ? createPortal(modal, host) : modal;
 }
 
 /**
@@ -105,7 +122,8 @@ export function Sheet(p: {
   closeRef?: { current: (() => void) | null };
 }) {
   const kit = useKit();
-  const portal = useContext(PortalContext);
+  const host = usePortalHost();
+  const ready = host !== undefined;
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId('sheet-title');
@@ -131,6 +149,7 @@ export function Sheet(p: {
   useEffect(() => pushBackHandler(() => close()), []);
 
   useEffect(() => {
+    if (!ready) return undefined;
     kit.sound?.('ui_sheet');
     const before = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
     const el = panel.current;
@@ -141,7 +160,7 @@ export function Sheet(p: {
     return () => {
       if (before && typeof before.focus === 'function') before.focus();
     };
-  }, []);
+  }, [ready]);
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
@@ -222,5 +241,6 @@ export function Sheet(p: {
       </div>
     </div>
   );
-  return portal.current ? createPortal(sheet, portal.current) : sheet;
+  if (!ready) return null;
+  return host ? createPortal(sheet, host) : sheet;
 }
