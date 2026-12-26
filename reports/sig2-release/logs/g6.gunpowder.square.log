@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 2 s, eta 6170 s   formations: 200/4000 (5%) 13 s, eta 242 s   formations: 400/4000 (10%) 21 s, eta 192 s   formations: 600/4000 (15%) 29 s, eta 164 s   formations: 800/4000 (20%) 37 s, eta 148 s   formations: 1000/4000 (25%) 45 s, eta 134 s   formations: 1200/4000 (30%) 53 s, eta 124 s   formations: 1400/4000 (35%) 61 s, eta 113 s   formations: 1600/4000 (40%) 69 s, eta 103 s   formations: 1800/4000 (45%) 76 s, eta 93 s   formations: 2000/4000 (50%) 84 s, eta 84 s   formations: 2200/4000 (55%) 92 s, eta 75 s   formations: 2400/4000 (60%) 100 s, eta 67 s   formations: 2600/4000 (65%) 108 s, eta 58 s   formations: 2800/4000 (70%) 116 s, eta 50 s   formations: 3000/4000 (75%) 124 s, eta 41 s   formations: 3200/4000 (80%) 131 s, eta 33 s   formations: 3400/4000 (85%) 140 s, eta 25 s   formations: 3600/4000 (90%) 147 s, eta 16 s   formations: 3800/4000 (95%) 155 s, eta 8 s   formations: 4000/4000 (100%) 163 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL square: its value to fusilier (gunpowder, swap-out row vs voltigeurs): 0.6 pts [-0.2, 1.4] (target +2 to +8 points)
+  info square: mean value over its 1 cards: 0.6 points (target reported, not gated)
+  info square (gunpowder): its value against corsair (neutral): 0.0 points (on 25.5%, off 25.5%) (target reported, not gated)
+  PASS square (gunpowder): bronze_cannon (artillery) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (gunpowder): grenadier (a lob) breaks it: value 12.7, cut -12.7 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (gunpowder): dragoon (splash) breaks it: value -1.0, cut 1.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (gunpowder): voltigeurs (a shooter) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 4 pass, 2 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.gunpowder.square/formations.md
