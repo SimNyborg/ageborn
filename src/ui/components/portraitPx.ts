@@ -80,6 +80,20 @@ export const PORTRAIT_PREVIEW_COST = 0.25;
  * tiles at 3 fps with 2000 px/s here, and none at 13 fps with 100 (SIG-ART's measurement with the preview sheets).
  */
 export const PORTRAIT_FLING_PX_S = 100;
+/**
+ * A list rests (its speed reads 0, {@link listSpeed}) only once it has gone {@link PORTRAIT_REST_FRAMES} animation
+ * frames without a scroll event and {@link PORTRAIT_REST_MS} without one, however long those frames are. The time
+ * alone misread a moving list on a slow engine (docs/requests/fix-album-portrait-fling.md): with frames of 150-500 ms
+ * (CI's software-painted WebKit, a CPU throttled 6x) 120 ms is less than one frame, and at 6x the album's instant
+ * pre-jump and the end of its glide (run off the main thread) reached the page about a second apart, so the full sizes
+ * the fling guard holds started in between, where the list was about to leave. Counting frames as well holds them
+ * through a frame the scroll skipped: over the album's chip sequence (CPU 4x and 6x) the full sizes started mid-glide
+ * went from 6-14 a run to 0-2. (Two skipped frames still get through now and then; three would cost every real stop
+ * one more frame.)
+ */
+export const PORTRAIT_REST_FRAMES = 2;
+/** See {@link PORTRAIT_REST_FRAMES}: the time part of a list's rest (ms). */
+export const PORTRAIT_REST_MS = 120;
 
 type JobResult = 'done' | 'skip' | 'defer';
 interface Job {
@@ -149,31 +163,68 @@ function queueJob(view: Window, q: Job[], job: Job): void {
   schedule(view);
 }
 
-/** A list scroller's speed, smoothed over its scroll events (CSS px a second); 0 once it has rested 120 ms. */
-const speeds = new WeakMap<object, { top: number; t: number; v: number; n: number }>();
+/**
+ * A list scroller's motion: its speed smoothed over its scroll events (CSS px a second), when it last scrolled, and how
+ * many animation frames have gone by since without a scroll event (`moved`: one came since the last frame).
+ */
+interface ListMotion {
+  top: number;
+  t: number;
+  v: number;
+  n: number;
+  moved: boolean;
+  still: number;
+}
+const motions = new WeakMap<object, ListMotion>();
 const tracked = new WeakSet<object>();
 
-/** Notes a list's scroll position at time `t` (ms), for {@link listSpeed}. The list's scroll listener calls it. */
-export function noteListScroll(target: object, top: number, t: number): void {
-  const s = speeds.get(target);
+/**
+ * Notes a list's scroll position at time `t` (ms), for {@link listSpeed}. The list's scroll listener calls it; the first
+ * call (when the list is first watched) only notes where it is. True when it counts as the list moving: its frames
+ * want watching ({@link noteListFrame}) until it rests.
+ */
+export function noteListScroll(target: object, top: number, t: number): boolean {
+  const s = motions.get(target);
   if (!s) {
-    speeds.set(target, { top, t, v: 0, n: 0 });
-    return;
+    motions.set(target, { top, t, v: 0, n: 0, moved: false, still: PORTRAIT_REST_FRAMES });
+    return false;
   }
   const dt = t - s.t;
   if (dt > 0) {
-    const v = (Math.abs(top - s.top) / dt) * 1000;
-    s.v = s.n === 0 || t - s.t > 120 ? v : s.v * 0.4 + v * 0.6;
+    // A list at rest moved within its last frame, not over its whole rest: an instant jump after seconds at rest (the
+    // album's pre-jump, a filter's clamp; 500 px after 10 s read as 50 px/s) counts over at most the rest's time.
+    const span = s.still >= PORTRAIT_REST_FRAMES ? Math.min(dt, PORTRAIT_REST_MS) : dt;
+    const v = (Math.abs(top - s.top) / span) * 1000;
+    s.v = s.n === 0 || dt > PORTRAIT_REST_MS ? v : s.v * 0.4 + v * 0.6;
     s.n += 1;
     s.t = t;
   }
   s.top = top;
+  s.moved = true;
+  s.still = 0;
+  return true;
 }
 
-/** How fast a list moves at `now` (CSS px a second): 0 once it has not scrolled for 120 ms. */
+/**
+ * One animation frame went by for a list (its frame watch calls it once a frame while it moves): a frame without a
+ * scroll event counts towards its rest ({@link PORTRAIT_REST_FRAMES}). The frame a scroll event came in (they come
+ * before the frame's callbacks) does not count. True while the list has not rested yet.
+ */
+export function noteListFrame(target: object): boolean {
+  const s = motions.get(target);
+  if (!s) return false;
+  if (s.moved) s.moved = false;
+  else if (s.still < PORTRAIT_REST_FRAMES) s.still += 1;
+  return s.still < PORTRAIT_REST_FRAMES;
+}
+
+/**
+ * How fast a list moves at `now` (CSS px a second): its last speed until it rests, that is until it has gone
+ * {@link PORTRAIT_REST_FRAMES} frames and {@link PORTRAIT_REST_MS} without scrolling, then 0.
+ */
 export function listSpeed(target: object, now: number): number {
-  const s = speeds.get(target);
-  return !s || now - s.t > 120 ? 0 : s.v;
+  const s = motions.get(target);
+  return !s || (now - s.t > PORTRAIT_REST_MS && s.still >= PORTRAIT_REST_FRAMES) ? 0 : s.v;
 }
 
 function nowOf(view: Window): number {
@@ -181,12 +232,25 @@ function nowOf(view: Window): number {
   return p && typeof p.now === 'function' ? p.now() : Date.now();
 }
 
-/** Starts watching a list's scroller (once per scroller) and returns what its speed is kept under. */
+/**
+ * Starts watching a list's scroller (once per scroller) and returns what its speed is kept under: its scroll events,
+ * and while it moves its animation frames, until it rests ({@link PORTRAIT_REST_FRAMES}).
+ */
 function trackList(view: Window, root: HTMLElement | null): object {
   const target: object = root ?? view;
   if (!tracked.has(target)) {
     tracked.add(target);
-    const read = (): void => noteListScroll(target, root ? root.scrollTop : view.scrollY, nowOf(view));
+    let watching = false;
+    const frame = (): void => {
+      if (noteListFrame(target)) nextFrame(view, frame);
+      else watching = false;
+    };
+    const read = (): void => {
+      if (noteListScroll(target, root ? root.scrollTop : view.scrollY, nowOf(view)) && !watching) {
+        watching = true;
+        nextFrame(view, frame);
+      }
+    };
     read();
     (target as EventTarget).addEventListener?.('scroll', read, { passive: true });
   }

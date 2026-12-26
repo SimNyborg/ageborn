@@ -1,5 +1,7 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
+**READY FOR REVIEW: dc8829da** (push 11, batch 2's first push: the Future and Cosmic machines' death dust). See "Push 11".
+
 **DONE: batch 1.** REVIEW passed batch 1 round 2 and merged 145c1eca (head 8ba6f3c7) on main-ipy06f. The batch 2
 notes from that section are noted for the next batch: the Future and Cosmic machines' ground dust (two frames late),
 the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the
@@ -11,6 +13,27 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 11: Future and Cosmic machines' death dust (batch 2, first push)
+
+GO batch 2 and batch 3 received. main-ipy06f f95ca19b merged into motion-lib first (7225a32e, clean).
+
+The baked ground dust of six machine deaths sat one or two unique frames after the contact (frame 5 or 6, while
+every one of these deaths lands on frame 4), so it puffed about 200 ms late live. It is keyed to the contact frame
+now: Walker Mech, Crab Mech, Swarmling (6 to 4), Hover Tank and Void Skimmer (5 to 4). The Hover Bike had two
+puffs, the belly slam on 6 and the rider landing on 8, a frame its clip does not have (unique frames 0-7), so that
+second puff was never drawn. They are on 4 and 6 now. I checked every other Future and Cosmic Common: their death
+dust already sits on the contact (the timber deaths contact on 5), and the other keyed dust is in attack clips.
+
+Only the overlays change: poses, steps, durations, impact frames, anchors, damage bundles and level marks are all
+the same (`anchors_only --marks` 6 of 6 pass with no change). Re-rendered and installed at gate 1.000-1.004
+(Walker Mech's Kaiju skin 0.998). Death boards checked: the dust appears with the hull or body on the ground.
+
+Checks on dc8829da: typecheck 0, lint 0, vitest 576 files with 11,415 passed and 3 skipped, build 0. `check_timing` against
+main-ipy06f: timing unchanged (168 units). No signature sheet diff against main-ipy06f. ART-3 can render the
+Hover Tank's drop clips from this script once it is merged.
+
+Next: batch 2's march gaits (two ages a push), then the other batch 2 notes, then batch 3.
 
 ## Round 2: main-ipy06f merged again (F1), READY FOR REVIEW
 

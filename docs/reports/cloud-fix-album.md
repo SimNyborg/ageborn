@@ -1,5 +1,66 @@
 # Cloud builder FIX-ALBUM: report
 
+
+## Round 6 (WebKit landing miss after a filter)
+
+READY FOR REVIEW: 1f25121d78bdfc7f36cf030859f7cb258e192c15 round 6 (docs/feedback/fix-album.md "Round 6"): kept section sizes are plain px, so a section's remembered size from before a filter cannot move WebKit's landing; the filter test checks every lazy section's height; E2E probe green twice in a row: runs 51984165976 (0afbcf96) and 51986649954 (1f25121d)
+
+### Root cause
+
+Probe run 51980150670 failed the jump after Missing at 1280x720 by 217 px. The cause shows in Chromium too, where
+scroll anchoring hides it:
+
+- `keepSizes` gave each section `contain-intrinsic-size: auto <h>px`. With `auto`, a section the engine has drawn
+  keeps its last remembered size, and that beats the px fallback. Stone and Bronze are drawn when the album opens
+  (All), so after Missing they stayed at their All heights while lazy: 928 and 924 px instead of 708 and 706 at
+  1280x720, one tile row (about 220 px) too tall each. The measuring pass read the right heights (708/706), but the
+  sections used the stale remembered ones as soon as the pass let go.
+- The jump read its target from that layout and landed on it. Jumping to Medieval, Bronze sits right above it and
+  comes within the engine's drawing margin, draws in at its real height, and the content below moves up 218-220 px.
+  Chromium's scroll anchoring keeps the view on Medieval. WebKit has no scroll anchoring, so Medieval ended about
+  217 px off; when that happened after the follow-up check had ended, nothing corrected it. That matches the probe.
+- Not the glide (it is cut by nothing here) and not a late layout after the filter: the heights were wrong, not late.
+
+Chromium trace before the fix (my diagnostic spec, 1280x720, after Missing): the jump to Cosmic ends with section
+heights `928,924,746,731,744,719,719,719`; the jump to Medieval then sees Bronze and Stone drop to 706 and 708 while it
+runs and has to correct (`auto:1516`). After the fix: `708,706,746,731,744,719,719,719` from the start, and the
+Medieval jump is `auto:2014 smooth:1516` with no correction.
+
+### Fix
+
+`keepSizes` (CardDex.tsx) now sets `contain-intrinsic-size: <h>px`, without `auto`. The pass's measure is the truth
+for the shown cards and the width (both in the measure key), and a drawn section shows its real height regardless.
+The stylesheet keeps `auto 420px` for the album before any jump. Trade-off: after a filter or resize without a jump,
+lazy sections keep the last measured sizes until the next jump measures again; with `auto` they kept equally stale
+remembered sizes, so nothing gets worse.
+
+### Guard (tests as strict as before, one check added)
+
+The filter test (`album.spec.ts`, both sizes) now also checks, after each post-filter jump, that every section's lazy
+height equals its laid-out height (within 2 px). On the old code it fails in Chromium with `stone: 928/708` and
+`bronze: 924/706`; it passes on the fix.
+
+### The WebKit loop
+
+| Probe run | Head | What | Result |
+|---|---|---|---|
+| 51983229283 | 3f0b1031 | merged main, no fix (baseline) | cancelled by the next push |
+| 51984165976 | 0afbcf96 | fix + a temporary diagnostic spec (6 x the filtered jump at 1280x720, logging heights, scroll calls and `scrollend`) | 54/54 passed; diagnostics 36/36 jumps landed, every Medieval jump `auto` then `smooth` with no correction, heights `699,696,734,...` (WebKit's own) |
+| 51986649954 | 1f25121d | fix, diagnostics removed, merged main | 36/36 passed (10.0 min) |
+| 51988221915 | 26266216 | this report only | every album test passed; 1 failure: `tester.spec.ts:63` (troop portrait img 0 wide, line 90), the portrait issue the orchestrator gave to its separate portraits pass (round 5 note); not album code |
+
+WebKit detail from the diagnostics: the pre-jump's own `scrollend` arrives mid-glide (for example `scrollend@1848` on
+the way from 1995 to 1497), and round 4's rule (settle only at the target) ignores it as intended.
+
+### Checks (merged tree 1f25121d)
+
+| Check | Result |
+|---|---|
+| typecheck, lint | clean |
+| vitest `src/ui` | 84 files, 1183 tests |
+| album.spec + album-jump-engines.spec + tester.spec.ts:63, Chromium, `--repeat-each=5`, no retries | 60/60 |
+| captures, Missing then Cosmic then Medieval, 844x390 and 1280x720 | Medieval Age right under the bar, its chip lit |
+
 ## Round 4 (review round 3 FIX)
 
 READY FOR REVIEW: adb58766e053307b0eda6a161eef68e5023cf7e4 round 4 (docs/reviews/fix-album.md "round 3: FIX"): FIX 1, the glide is back (a `scrollend` counts only at the target), with a unit guard and an e2e guard; both nits; merged with origin/main-ipy06f

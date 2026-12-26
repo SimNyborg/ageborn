@@ -664,7 +664,7 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {6: [M.ground_dust(14.0, size_lu=18.0, seed=191, puffs=6, spread=2.2)]}
+    ov = {4: [M.ground_dust(14.0, size_lu=18.0, seed=191, puffs=6, spread=2.2)]}
     path = [dict(r=D_HULL[k]) for k in range(8)]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=6.0, path=path, overlays=ov)
 

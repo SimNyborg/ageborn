@@ -2,18 +2,18 @@
  "frames": {
   "sandbag_carrier_shield_lock_00": {
    "frame": {
-    "x": 130,
+    "x": 146,
     "y": 2,
-    "w": 59,
-    "h": 90
+    "w": 74,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 129,
-    "w": 59,
-    "h": 90
+    "x": 114,
+    "y": 133,
+    "w": 74,
+    "h": 86
    },
    "sourceSize": {
     "w": 274,
@@ -26,18 +26,18 @@
   },
   "sandbag_carrier_shield_lock_00_team": {
    "frame": {
-    "x": 193,
-    "y": 80,
+    "x": 338,
+    "y": 91,
     "w": 51,
-    "h": 75
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 136,
+    "y": 141,
     "w": 51,
-    "h": 75
+    "h": 76
    },
    "sourceSize": {
     "w": 274,
@@ -50,18 +50,18 @@
   },
   "sandbag_carrier_shield_lock_01": {
    "frame": {
-    "x": 2,
-    "y": 94,
-    "w": 60,
-    "h": 89
+    "x": 304,
+    "y": 2,
+    "w": 74,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 130,
-    "w": 60,
-    "h": 89
+    "x": 114,
+    "y": 134,
+    "w": 74,
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -74,18 +74,18 @@
   },
   "sandbag_carrier_shield_lock_01_team": {
    "frame": {
-    "x": 69,
-    "y": 2,
-    "w": 53,
-    "h": 74
+    "x": 393,
+    "y": 91,
+    "w": 51,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 137,
-    "w": 53,
-    "h": 74
+    "y": 141,
+    "w": 51,
+    "h": 76
    },
    "sourceSize": {
     "w": 274,
@@ -98,18 +98,18 @@
   },
   "sandbag_carrier_shield_lock_02": {
    "frame": {
-    "x": 2,
+    "x": 224,
     "y": 2,
-    "w": 63,
-    "h": 88
+    "w": 76,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 131,
-    "w": 63,
-    "h": 88
+    "x": 113,
+    "y": 134,
+    "w": 76,
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -122,18 +122,18 @@
   },
   "sandbag_carrier_shield_lock_02_team": {
    "frame": {
-    "x": 130,
-    "y": 96,
-    "w": 49,
-    "h": 73
+    "x": 281,
+    "y": 91,
+    "w": 53,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 123,
-    "y": 138,
-    "w": 49,
-    "h": 73
+    "x": 117,
+    "y": 141,
+    "w": 53,
+    "h": 76
    },
    "sourceSize": {
     "w": 274,
@@ -146,18 +146,18 @@
   },
   "sandbag_carrier_shield_lock_03": {
    "frame": {
-    "x": 66,
-    "y": 94,
-    "w": 60,
-    "h": 89
+    "x": 382,
+    "y": 2,
+    "w": 74,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 130,
-    "w": 60,
-    "h": 89
+    "x": 114,
+    "y": 134,
+    "w": 74,
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -170,18 +170,162 @@
   },
   "sandbag_carrier_shield_lock_03_team": {
    "frame": {
-    "x": 193,
-    "y": 2,
-    "w": 53,
-    "h": 74
+    "x": 448,
+    "y": 91,
+    "w": 51,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
+    "y": 141,
+    "w": 51,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_04": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 66,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 114,
+    "y": 119,
+    "w": 66,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_04_team": {
+   "frame": {
+    "x": 230,
+    "y": 91,
+    "w": 47,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 127,
+    "w": 47,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_05": {
+   "frame": {
+    "x": 146,
+    "y": 92,
+    "w": 80,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 143,
+    "w": 80,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_05_team": {
+   "frame": {
+    "x": 72,
+    "y": 96,
+    "w": 56,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 118,
+    "y": 148,
+    "w": 56,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_06": {
+   "frame": {
+    "x": 72,
+    "y": 2,
+    "w": 70,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 116,
+    "y": 129,
+    "w": 70,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_06_team": {
+   "frame": {
+    "x": 460,
+    "y": 2,
+    "w": 48,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 120,
     "y": 137,
-    "w": 53,
-    "h": 74
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
     "w": 274,
@@ -195,12 +339,18 @@
  },
  "animations": {
   "shield_lock": [
+   "sandbag_carrier_shield_lock_04",
+   "sandbag_carrier_shield_lock_05",
+   "sandbag_carrier_shield_lock_06",
    "sandbag_carrier_shield_lock_00",
    "sandbag_carrier_shield_lock_01",
    "sandbag_carrier_shield_lock_02",
    "sandbag_carrier_shield_lock_03"
   ],
   "shield_lock_team": [
+   "sandbag_carrier_shield_lock_04_team",
+   "sandbag_carrier_shield_lock_05_team",
+   "sandbag_carrier_shield_lock_06_team",
    "sandbag_carrier_shield_lock_00_team",
    "sandbag_carrier_shield_lock_01_team",
    "sandbag_carrier_shield_lock_02_team",
@@ -213,8 +363,8 @@
   "image": "sandbag_carrier.sig3.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 256,
-   "h": 188
+   "w": 512,
+   "h": 172
   },
   "scale": "1.5",
   "ageborn": {
@@ -241,40 +391,61 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "biped",
    "extrasOf": "sandbag_carrier",
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "shield_lock": {
-     "frames": 4,
+     "frames": 7,
      "loop": true,
      "sequence": [
+      4,
+      5,
+      6,
       0,
       1,
       2,
       3
      ],
      "durationsMs": [
+      80,
+      90,
+      90,
       220,
       180,
       220,
       180
      ],
-     "durationMs": 800,
+     "durationMs": 1060,
+     "loopFrom": 3,
      "anchorsLu": {
       "clubHead": [
        [
-        22.4,
-        33.7
+        27.8,
+        20.9
        ],
        [
-        23.7,
-        32.7
+        28.0,
+        20.8
        ],
        [
-        25.0,
-        31.7
+        28.1,
+        20.7
        ],
        [
-        23.7,
-        32.7
+        28.0,
+        20.8
+       ],
+       [
+        24.5,
+        39.0
+       ],
+       [
+        31.7,
+        17.5
+       ],
+       [
+        26.6,
+        21.7
        ]
       ]
      }
@@ -284,9 +455,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "sig3",
-   "drop": 3
+   }
   }
  }
 }

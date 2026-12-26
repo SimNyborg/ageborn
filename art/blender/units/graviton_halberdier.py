@@ -528,20 +528,42 @@ def _ready(f):
     return pose
 
 
-# -- items 51/52 pose: spear_set (Brace: the halberd set against a charge) -------------------------------------------
-# Down on the far knee with the near foot planted forward, the grip low by the near hip and the butt grounded behind,
-# the crescent and the orb levelled up at a horse's chest (about 28 degrees on screen). A held loop that breathes (the
-# torso, the arms and the orb only: the feet stay planted). It goes to the extras sheet (pipeline POSE_CLIPS).
-SET_DEG = 30.0
+# -- items 51/52 pose: spear_set (drop 3: the Can Opener's Reach in a Phalanx, A18.17.18; a pose sheet) -------------
+# Drop 3 (ART-3) makes the Can Opener a reach troop of the Future's Phalanx: the pose is no longer the kneel against
+# a charge (the Brace set of the art round) but the halberd lowered over the shield troop in front, as drop 1's
+# Phalangite and Pikeman. From the guard he lifts it to the port (the anticipation: the crescent swings up, he rocks
+# back on the far foot), lowers it in one stroke past level as he sets onto the planted near foot (a squash, the orb
+# flaring, a streak behind the head, dust at the near foot), and settles: braced wide, the halberd level at shoulder
+# height so it rides over the rim in front, the crescent's hook a little down at the foe (the hook that pulls, the
+# card's tell). Steps 0-2 are the 260 ms set, played once (the third is the first held frame); steps 3-6 the 800 ms
+# held loop (`loopFrom` 3): the hook dips as he leans in and settles, the orb pulsing once.
+SET_MS = [80, 90, 90, 220, 180, 220, 180]
+#           grip x, z, WORLD deg, torso r, torso rz, bx, bz, bq, thr, shr, thl, shl, orb, eyes
+SET_COCK = (2.0, 31.0, 72.0, 6, 4, -1.5, -0.6, 0.03, 6, -6, -6, -4, 1.0, "g_angry")
+SET_DROP = (9.0, 35.0, -19.0, -15, -6, 3.6, -4.2, -0.08, 26, -30, -18, -16, 1.3, "g_angry")
+SET_HOLD = (7.5, 37.0, -10.0, -10, -4, 2.8, -3.2, 0.0, 22, -26, -16, -14, 1.0, "g_angry")
 
 
 def _set_pose(f):
-    br = [0.0, 0.5, 1.0, 0.5][f]
-    pose = merge(hold(3.0, 21.0 + 0.6 * br, SET_DEG + 0.8 * br), {
-        "torso": {"r": -8.0 + 0.6 * br}, "head": {"r": 6.0 - 0.4 * br},
-        "orb": {"s": 1.0 + 0.06 * br}, "orb_hot": {"show": f == 2, "s": 0.8},
-    })
-    return KI.kneel(RIG, merge(pose, KF.glyph("g_angry" if f != 3 else "g_squint")), LEGS, drop=14.0, front=14.0)
+    if f == 0:
+        gx, gz, deg, tr, tz, bx, bz, bq, thr, shr, thl, shl, orb, eyes = SET_COCK
+    elif f == 1:
+        gx, gz, deg, tr, tz, bx, bz, bq, thr, shr, thl, shl, orb, eyes = SET_DROP
+    else:
+        br = [0.0, 0.5, 1.0][f - 2]
+        gx, gz, deg, tr, tz, bx, bz, bq, thr, shr, thl, shl, orb, eyes = SET_HOLD
+        gx, deg, tr, bx, bz, orb = gx + 0.5 * br, deg - 1.6 * br, tr - 1.5 * br, bx + 0.4 * br, bz - 0.4 * br, orb + 0.08 * br
+        eyes = "g_squint" if f == 4 else eyes
+    pose = _v_pose(gx, gz, deg, tr, tz, bx, bz, bq, thr, shr, thl, shl, orb, eyes)
+    if f in (1, 3):
+        pose["orb_hot"] = {"show": True, "s": 0.95 if f == 1 else 0.8}
+    return pose
+
+
+def _spear_set():
+    ov = {1: [{"kind": "dust", "ground": (14.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 66, "spread": 0.8}]}
+    return M.clip("spear_set", [_set_pose(f) for f in range(5)], SET_MS, loop=True,
+                  sequence=[0, 1, 2, 2, 3, 4, 3], overlays=ov, extra={"loopFrom": 3})
 
 
 def clips():
@@ -554,6 +576,6 @@ def clips():
         M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
         _die_clip(),
         M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
-        M.clip("spear_set", [_set_pose(f) for f in range(4)], [200, 180, 200, 180], loop=True),
+        _spear_set(),
     ]
     return M.check_variants(M.check_contract_v2(cl))

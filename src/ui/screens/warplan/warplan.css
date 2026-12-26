@@ -458,7 +458,9 @@
   flex: none;
 }
 .army-bandgroup + .army-bandgroup {
-  padding-left: calc(var(--slot-gap) * 2);
+  /* the ink rim is wider than the old 1px hairline: take the difference from the padding, so the band keeps its old
+     width and still fits one row with the Fort group at 1280 x 720 (forts.spec.ts) */
+  padding-left: calc(var(--slot-gap) * 2 - var(--ui-rim-w) + 1px);
   border-left: var(--ui-rim-w) solid var(--ui-rim);
 }
 .army-bandgroup__label {
