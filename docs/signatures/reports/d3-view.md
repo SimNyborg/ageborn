@@ -383,3 +383,115 @@ Question for the lead: please rule on `docs/requests/d3-view-atlas-body-xform.md
 atlas view (WP4's file, and no drop-3 track owns it), and it is needed before drop 3's switch-on. To verify:
 `git apply docs/requests/d3-view-atlas-body-xform.patch`, then step `?dev=1#sigfx/hardlight` and read
 `__sigfx.held(7)`.
+
+## Round 6 (REVIEW-D3V round 5 FIX)
+
+Status: item 7 is fixed on the tree merged with today's main. The orchestrator approved the hook, and it is in its own
+commit. N1 is done. N2 needs no line in PLAN-3, because the hook has landed. N3 stays the lead's.
+
+**Merge.** `origin/main-ipy06f` (12182245) merged into `d3-view-l` with no conflict. Git merged `docs/decisions.md`
+by itself, and both sides are kept.
+
+**7. The screen table on main's re-rendered trooper.** The motion library's batch 1 redrew every frame of the Barrier
+Trooper's core and extras sheets. Only the lock's four frames are unchanged. It also added `ready`, the melee guard loop
+(three drawings in four steps: 0, 1, 2, 1). The idle is now `idle_v3`: six drawings in nine steps (0, 1, 2, 1, 0, 3, 4,
+5, 3), with the pane's rim pulsing on keys 2 and 5 instead of 1 and 4.
+- First I ran the tool on the old sheets, and it reproduced the committed table byte for byte. So every difference
+  below comes from the art.
+- `hardlight_screens.py`: `ready` is in its clips, and the pulse frames are now `idle_02` and `idle_05`. I checked
+  every frame of main's art by eye with the polygons drawn on it, and two rules changed:
+  - Smear arcs. The stab's crescent by the blade tip (`attack_b_06`) and the rising cut's arc (`attack_c_06`) passed
+    as face parts, so the dead glass covered the blade's light. Both were in the round 4 and 5 table too, since the old
+    art drew them as well. Now a part beside the face that is more than 4 times as long as it is wide is dropped. The
+    two smears measure 4.9 and 8.5. The longest real part measures 2.9: `attack_c_08`'s strip under the blade. The
+    per-frame exception for `attack_c_02` is gone, because the rules alone give that frame one part.
+  - Parts per frame. On the new art `attack_06` came to 9 parts, over the cap of 8. Lit-edge pieces within 2 px of
+    each other are now one part, since the trace's 1 px growth joins them. `attack_06` now has 6 parts.
+- The table has 50 rows, up from 47. `ready_00`, `ready_01` and `ready_02` are new, each one part that leaves the cocked
+  blade in front. Every row has at most 7 parts (`shield_lock_01`) and 32 points. Both caps are unchanged:
+  `GLASS_MAX_PARTS` 8 and `GLASS_MAX_POINTS` 64. Before and after: `r6-table-smear-ready.jpg`.
+- `hardlightScreens.test.ts`: `ready` is in `CLIPS`.
+  - Main's art broke the old extent guard. `idle_05` (a pulse frame, with its lit rim) and `hit_03` have different
+    faces but lie 0.5 lu apart in extent. The guard asked for 0.8 lu between any two rows, as a stand-in for the 1x
+    sheet's rounding.
+  - I replaced it with the exact check, run on the extents both sheets report. Every frame must land within
+    `SCREEN_MATCH_LU` of a row with its own face, and at least 0.3 lu nearer to it than to any row with another face.
+    Today's tightest case is 0.39 lu at 1x (`idle_05`/`hit_03`, and `shield_lock_00`/`_02` against `_03`).
+  - The first test, that every frame at both densities picks its own face, is unchanged and passes.
+- The cadence test's fake (`signatures3.test.ts`) now reads its clips from the sheets, so it follows the next
+  re-render:
+  - Each clip's steps, with a repeated drawing mapped to the table row that has its extent.
+  - Each clip's step times, its `impactStep` and `holdStep` (the wind-up retimed to the sim's impact), and the walk's
+    natural speed.
+  - While the battle view says the trooper is in contact (`setEngaged`, `hasReadyLoop`), it plays `ready` in place of
+    the idle, as `atlas.ts` C6 does.
+  - It reports a reach, and the test's sim keeps a swinging unit's target on attack 0, as the sim does. So the battle
+    view's staging really puts the trooper in contact.
+  - The cadence test now also checks that the trooper is engaged and shows all three `ready` frames, with more than 30
+    guard frames per run. The glass is on the face on every one of them.
+  - The dead glass test used `attack_c_06` as its frame with two parts either side of the blade. With the smear gone,
+    that frame has one part, so the test now uses `attack_b_05`.
+- Dev page: in the `hardlight` scene, the near trooper now keeps its target between swings (`MELEE_HOLDS` and
+  `ScriptSim3` in `scenes3.ts`; `page.tsx` uses them for the drop-3 scenes only). So at game scale it stands in contact
+  with the Saboteur and plays `ready` between swings, as it would in a battle. The other scenes stage as before.
+
+**The hook.** It is applied as is in its own commit, "Apply d3-view-atlas-body-xform (orchestrator)", and the request
+is marked done.
+- N1: a new test in `atlasMotion.test.ts` runs on the real `AtlasUnitView`, for both sides. In order:
+  - A short retreat and a stop leave the sign of `bodyXformNow().sx` unchanged on every frame.
+  - A retreat longer than `RETREAT_TURN_MS` flips it, and the turn narrows it below 0.75 of the full width.
+  - On every frame it has the body's own sign and x-to-y ratio, and every call returns the same object.
+  - After a stop it turns back, and once the view is destroyed it is null.
+- N2: I did not add a line to PLAN-3's switch-on checklist, because the hook has landed. Drop 3's switch-on no longer
+  waits on it.
+
+**At game scale.** I stepped the `hardlight` scene at 60 fps from t40 to t112 on the dev server, with the hook in the
+tree, and read `held()` for both walls on every frame.
+- At 844 x 390, each wall had 180 switched-off frames. On none of them was the glass against the drawn facing, a match
+  missing, the overlay's frame different from the match, or the glass invisible.
+  - The near wall showed 22 `ready` frames (`ready_00`, `_01`, `_02`) and 128 swing frames (61 `attack`, 39
+    `attack_b`, 28 `attack_c`). It also showed 29 idle frames before the first swing and the lock's frame at the
+    switch-off.
+  - The far wall showed 108 walk frames and 71 idle frames. It was turned for home on 62 frames and narrowed on 14.
+- At 1280 x 720 the counts are the same: 180 switched-off frames per wall, no misses and 22 `ready` frames. The far
+  wall was turned on 61 frames and narrowed on 14.
+- What I saw:
+  - On the near wall's `ready` frames at 844 x 390 (`r6-emp-ready-844-5x.jpg`), the glass is dark with its static,
+    and the cocked blade stays lit in front of it. The thin mint line that climbs from the emitter on some frames is the
+    failed boot (every 1.1 s), not lit face.
+  - The far wall's fall-back at 844 x 390 (`r6-emp-fallback-844-4x.jpg`): the turn at t071-t073, home until t091, and
+    the turn back at t092, with a dark screen on the side it faces.
+  - Both walls at 1280 x 720 (`r6-emp-1280-3x.jpg`), the bash frames included: their lit rim is covered.
+
+G9 (`__sigfx.measure(600)` at 844 x 390, headless Chromium):
+- `stress3` High: 24.7 draws (max 56). Lite: 14.0 draws (max 35). Both: 27 particles at most, nothing dropped.
+- That matches round 5, so the new faces cost no draws.
+- The frame times (12.7-12.9 ms on average) cannot be compared with earlier rounds: the shared machine's load average
+  was 34-36 during the run, against 7-9 in round 5.
+
+AI-tells pass (Part 8):
+- 1, specific: yes. It is the trooper's own screen, dead in its new guard stance too.
+- 2, seen in its set: yes. Both walls at both sizes, the near one in contact with the Saboteur, on the Future's paving.
+- 3, no residue: yes. The table is generated and its tests guard the match and the caps. The cadence fake reads the
+  sheets, and the per-frame exception is gone.
+- 4, glow only as a signal: yes, on the emitter, the failed boot and the boot-up only.
+- 5, timing owned by the sim: yes. The window comes from the `hardlight` events, and the guard loop and the turn are
+  the atlas view's.
+- 6, things work: yes, on the merged tree and with the hook in it.
+- 7-12: not applicable. No UI, copy or sound changed.
+
+Checks, on the committed tree (merged with main, the hook in it):
+- Both tsc configs are clean, and eslint is clean on `src/render`, `src/visuals`, `src/dev/sigfx` and
+  `tests/integrity`.
+- vitest over `src/render`, `src/visuals`, `src/dev/sigfx` and `tests/integrity`: 145 files, 5,526 passed and 1
+  skipped.
+  - Six files timed out in the full run, at load average 35: `realSim`, `stakes`, `skinSheetGen`, `damageBundles`,
+    `hard-rules` and `lint-rules`. None of them touches this change. Run again on their own with a longer timeout,
+    all six pass (64 tests).
+- Both pairs in `signatures3.hash.test.ts` pass, the pinned one and the pin-free one. So do `golden.test.ts`,
+  `hashTags.test.ts` and `sigSwitch.test.ts`. Live play and live hashes are unchanged.
+- No `sim`, `ai`, `meta`, `core` or `content` file changed, and no clock or `Math.random` was added. The one change
+  outside VIEW-3's paths is the approved hook, in its own commit.
+
+Screenshots (`d3-view-shots/r6-*.jpg`): `table-smear-ready`, `emp-ready-844-5x`, `emp-fallback-844-4x`,
+`emp-1280-3x`.

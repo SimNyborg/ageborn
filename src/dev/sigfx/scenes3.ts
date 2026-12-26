@@ -5,9 +5,10 @@
  * preview content (`withDrop3Preview`, until CONTENT's drop-3 overlay lands); the drop-3 events carry everything the
  * view needs, so the scenes read the same before and after it does. Dev only.
  */
-import type { Side, SimEvent } from '@/contracts';
+import type { MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
 import type { RealScene } from './real';
-import { ev, type Scene } from './scenes';
+import { ev, type Moves, type Scene } from './scenes';
+import { ScriptSim2 } from './scenes2';
 
 const spawn = (id: number, side: Side, card: string, x: number, t = 1): SimEvent => ev(t, { e: 'unitSpawned', id, side, card, x: x * 1000, summoned: false, level: 3 });
 
@@ -174,6 +175,34 @@ export const SCENES_3: Record<string, Scene> = {
     age: 'future',
   },
 };
+
+/**
+ * The units of each drop-3 scene that hold their melee target between swings (attack 0's `targetId`, as the sim keeps
+ * it), so the battle view stages them in contact and the atlas view stands them in their guard loop (`ready`) between
+ * swings: the hardlight scene's near trooper on the Saboteur (REVIEW-D3V round 5 item 7). Every other scripted swing
+ * stays a one-off, so the other scenes stage as before.
+ */
+export const MELEE_HOLDS: Readonly<Record<string, readonly number[]>> = { hardlight: [1] };
+
+/** The scripted sim for the drop-3 scenes: drop 2's, and the swings of `holds` keep their target on attack 0. */
+export class ScriptSim3 extends ScriptSim2 {
+  constructor(
+    o: { events: readonly SimEvent[]; config: MatchConfig },
+    moves: Moves,
+    private readonly holds: readonly number[],
+  ) {
+    super(o, moves);
+  }
+  override step(cmds: readonly TimedCommand[]): readonly SimEvent[] {
+    const out = super.step(cmds);
+    for (const e of out) {
+      if (e.e !== 'attackStarted' || !this.holds.includes(e.id)) continue;
+      const u = this.state.units.find((x) => x.id === e.id);
+      if (u) u.attacks[0] = { targetId: e.targetId, impactTick: e.tick + e.windupTicks, nextAttackTick: 0, lastAttackTick: e.tick };
+    }
+    return out;
+  }
+}
 
 /** G9: every drop-3 tell at once on a crowded lane (two waves of charges, dives both ways, three walls switched off). */
 export function stressScene3(): Scene {

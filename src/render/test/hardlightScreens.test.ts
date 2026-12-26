@@ -1,8 +1,9 @@
 /**
  * The measured held screen of a hardlight Cover card (`hardlightScreens.ts`, REVIEW-D3V 4) against the card's sheets:
  * every frame the switched-off troop can show is in the table, the atlas view's drawn extent of each (at both densities)
- * picks a frame with that face, the polygons lie on the frame, and the sheets carry no muzzle of their own (so the
- * overlay can read the body's place from `aimNow` less the manifest's muzzle).
+ * picks a frame with that face and no other face comes near it, the polygons lie on the frame within the dead glass's
+ * caps, and the sheets carry no muzzle of their own (so the overlay can read the body's place from `aimNow` less the
+ * manifest's muzzle).
  */
 import { describe, expect, it } from 'vitest';
 import { GLASS_MAX_PARTS, GLASS_MAX_POINTS } from '@/visuals/effects/signatureRecipes';
@@ -11,8 +12,11 @@ import { SCREEN_MATCH_LU, screenFrameOf } from '../signatureFeel';
 
 const SHEETS = import.meta.glob<string>('/public/art/units/future/barrier_trooper{,.x,.sig.x}{,.hd}.json', { query: '?raw', import: 'default', eager: true });
 const CARD = 'barrier_trooper';
-/** The clips a switched-off Barrier Trooper can show: it stands, walks, swings, flinches (and loops its flinch stunned), locks. */
-const CLIPS = ['idle', 'walk', 'attack', 'attack_b', 'attack_c', 'hit', 'shield_lock'];
+/**
+ * The clips a switched-off Barrier Trooper can show: it stands, walks, stands in its guard loop in melee contact (`ready`,
+ * the atlas view's `READY_CLIP` in place of the idle), swings, flinches (and loops its flinch stunned), locks.
+ */
+const CLIPS = ['idle', 'walk', 'ready', 'attack', 'attack_b', 'attack_c', 'hit', 'shield_lock'];
 
 interface SheetJson {
   frames: Record<string, { spriteSourceSize: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; anchor: { x: number; y: number } }>;
@@ -79,18 +83,25 @@ describe('the hardlight Cover held screen (REVIEW-D3V 4)', () => {
     }
   });
 
-  it('keeps two drawings of the screen far enough apart in extent for the match', () => {
-    for (let i = 0; i < table.length; i++) {
-      for (let j = i + 1; j < table.length; j++) {
-        const a = table[i] as ScreenFrame;
-        const b = table[j] as ScreenFrame;
-        if (rectGap(a, b) <= 1) continue;
-        const d = Math.max(...[0, 1, 2].map((k) => Math.abs((a.e[k] ?? 0) - (b.e[k] ?? 0))));
-        // the 1x sheet's trims round to 0.41 lu: a frame never lands nearer to another drawing than to its own
-        expect(d, `${a.f} / ${b.f}`).toBeGreaterThanOrEqual(0.8);
+  it('keeps every frame nearer to its own face than to any other drawing, by a clear margin, at both densities', () => {
+    // the view's trims at 1x round to 0.41 lu, so two drawings may lie closer than that in extent (main's idle_v3 put
+    // idle_05 0.5 lu from hit_03); what the match needs is that the extent each sheet really reports lands within
+    // `SCREEN_MATCH_LU` of a row with its face and well clear of every row with another face
+    for (const hd of [true, false]) {
+      for (const { name, sheet } of clipFrames(sheets(hd))) {
+        const ext = extentOf(sheet, name);
+        const own = named(name) ?? (screenFrameOf(CARD, extentOf(sheets(true).find((l) => l.frames[name]) as SheetJson, name)) as ScreenFrame);
+        let near = Infinity;
+        let other = Infinity;
+        for (const f of table) {
+          const d = Math.max(Math.abs(f.e[0] - ext.front), Math.abs(f.e[1] - ext.back), Math.abs(f.e[2] - ext.top));
+          if (rectGap(f, own) <= 1) near = Math.min(near, d);
+          else other = Math.min(other, d);
+        }
+        expect(near, `${name} (${hd ? 'hd' : '1x'})`).toBeLessThanOrEqual(SCREEN_MATCH_LU);
+        expect(other - near, `${name} (${hd ? 'hd' : '1x'})`).toBeGreaterThanOrEqual(0.3);
       }
     }
-    expect(SCREEN_MATCH_LU).toBeLessThan(0.8);
   });
 
   it('draws each face as polygons on its frame, with a rect around them', () => {

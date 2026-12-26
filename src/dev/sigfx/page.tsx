@@ -32,7 +32,7 @@ import { REAL_SCENES, RealRun, sigLogEntry } from './real';
 import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
 import { SCENES_2, ScriptSim2 } from './scenes2';
 import { withDrop3Preview } from './drop3Preview';
-import { REAL_SCENES_3, SCENES_3, sig3LogEntry, stressScene3 } from './scenes3';
+import { MELEE_HOLDS, REAL_SCENES_3, SCENES_3, ScriptSim3, sig3LogEntry, stressScene3 } from './scenes3';
 
 /** Drop 3 (track VIEW-3): its scenes play on the drop-3 preview content until CONTENT's drop-3 overlay lands. */
 const DROP3_SCENES: Record<string, Scene> = { ...SCENES_3, stress3: stressScene3() };
@@ -171,7 +171,8 @@ function SigFxPage() {
           const age = (q.get('age') ?? s.age ?? '') as AgeId;
           const format = age ? Object.entries(base.content.formats).find(([, f]) => f.ages.includes(age))?.[0] : undefined;
           const config: MatchConfig = format ? { ...base, format } : base;
-          const script = new ScriptSim2({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
+          const stream = { events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config };
+          const script = DROP3_SCENES[scene] ? new ScriptSim3(stream, s.moves ?? {}, MELEE_HOLDS[scene] ?? []) : new ScriptSim2(stream, s.moves ?? {});
           const ageIndex = format ? (config.content.formats[format]?.ages.indexOf(age) ?? -1) : -1;
           if (ageIndex >= 0) for (const side of script.state.sides) side.ageIndex = ageIndex;
           sim = script;

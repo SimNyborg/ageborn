@@ -5,13 +5,16 @@ Measures a hardlight Cover card's held screen on every frame its sheets can show
 `extentLu()`, which the view matches to know the frame on screen), the lit face's rect and the face as polygons.
 
 How: the face is the screen's pale mint (and its pale highlights where they touch the mint); a vertical close joins its
-scan lines; components that are thin, ragged or small (the blade's highlight, a smear arc) are dropped; each kept part
-is grown 3 px (hd) and traced, then simplified by 2.5 px, so the polygon always covers the drawn face (by 0.2-1.2 lu)
-and stops at a blade or an arm in front of it. On the idle's and the lock's pulse frames the bezel's lit rim is added
-(it is the hardlight too); on every frame, the face's light joined to it past the traced parts (a pale highlight by
-the fist, the bezel's lit rim on the bash frames) is added as thin parts, never the blade's saturated mint (REVIEW-D3V
-round 4 N1, N2). Run it again whenever ART-3 re-renders the card, then `npx vitest run
-src/render/test/hardlightScreens.test.ts` (it checks the extents against the sheets of both densities).
+scan lines; components that are thin, ragged, small or long (the blade's highlight, a smear arc) are dropped; each kept
+part is grown 3 px (hd) and traced, then simplified by 2.5 px, so the polygon always covers the drawn face (by 0.2-1.2
+lu) and stops at a blade or an arm in front of it. On the idle's and the lock's pulse frames the bezel's lit rim is
+added (it is the hardlight too); on every frame, the face's light joined to it past the traced parts (a pale highlight
+by the fist, the bezel's lit rim on the bash frames) is added as thin parts, pieces within 2 px of each other as one,
+never the blade's saturated mint (REVIEW-D3V round 4 N1, N2). The clips are every one a switched-off trooper can show,
+the melee guard loop (`ready`, which the atlas view plays in place of the idle in contact) among them. Run it again
+whenever the card is re-rendered (ART-3, the motion library), then `npx vitest run
+src/render/test/hardlightScreens.test.ts` (it checks the extents against the sheets of both densities, and the parts
+and points against the dead glass's caps).
 
 Usage (Python 3 with Pillow and numpy; from the repository root):
   python3 docs/signatures/reports/d3-view-tools/hardlight_screens.py > src/render/hardlightScreens.ts
@@ -23,11 +26,11 @@ from PIL import Image, ImageDraw
 CARD = 'barrier_trooper'
 BASE = 'public/art/units/future/'
 SHEETS = [CARD, CARD + '.x', CARD + '.sig.x']
-CLIPS = ['idle', 'walk', 'attack', 'attack_b', 'attack_c', 'hit', 'shield_lock']
-# frames whose second component is the blade's light, not the face
-ONLY_FIRST = {CARD + '_attack_c_02'}
-# the idle's and the lock's pulse frames: the bezel's rim lights up with the face
-PULSE = {CARD + '_idle_01', CARD + '_idle_04', CARD + '_shield_lock_01', CARD + '_shield_lock_03'}
+CLIPS = ['idle', 'walk', 'ready', 'attack', 'attack_b', 'attack_c', 'hit', 'shield_lock']
+# a part beside the face longer than this many times its width is a smear arc (REVIEW-D3V round 5 item 7)
+SMEAR_ASPECT = 4.0
+# the idle's and the lock's pulse frames: the bezel's rim lights up with the face (main's idle_v3: keys 2 and 5)
+PULSE = {CARD + '_idle_02', CARD + '_idle_05', CARD + '_shield_lock_01', CARD + '_shield_lock_03'}
 
 
 def load():
@@ -296,8 +299,10 @@ def lit_edge(f, polys):
     lit = (al > 140) & (g >= 190) & (b >= 160) & (g - r >= 10)
     cov = poly_mask(lit.shape, polys)
     reach = flood(cov & lit, lit & (r >= 128) & dilate(cov, 6))
-    lab, cs = comps(reach & ~cov)
-    parts = [traced(lab == n, 1, 1.0) for n, pts in cs if len(pts) >= 4]
+    edge = reach & ~cov
+    # pieces within 2 px of each other are one part (the 1 px growth of the trace joins them)
+    lab, cs = comps(dilate(edge, 1))
+    parts = [traced((lab == n) & edge, 1, 1.0) for n, pts in cs if ((lab == n) & edge).sum() >= 4]
     # (a speck under 4 lu square does not show at game scale)
     return [p for p in parts if abs(area(p)) >= 25]
 
@@ -315,13 +320,14 @@ def measure(sheets, name):
         if len(pts) < 60:
             continue
         _, _, w, h, _ = rect_of(pts)
-        info.append((n, pts, len(pts) / max(1, w * h), min(w, h)))
+        info.append((n, pts, len(pts) / max(1, w * h), min(w, h), max(w, h) / max(1, min(w, h))))
     info.sort(key=lambda c: -len(c[1]))
     big = len(info[0][1]) if info else 0
     keep = [c for c in info if len(c[1]) >= max(100, 0.12 * big) and c[2] >= 0.42 and c[3] >= 5]
-    if name in ONLY_FIRST:
-        keep = keep[:1]
-    polys = [traced(lab == n, 3, 2.5) for n, _, _, _ in keep]
+    # a part beside the face more than 4 times as long as it is wide is a swing's smear arc, the blade's light (the
+    # stab's crescent by the tip on attack_b_06, the rising cut's arc on attack_c_06), never a piece of the screen
+    keep = keep[:1] + [c for c in keep[1:] if c[4] <= SMEAR_ASPECT]
+    polys = [traced(lab == n, 3, 2.5) for n, _, _, _, _ in keep]
     deg = lean_of(f, poly_mask(m.shape, polys))
     if name in PULSE:
         a = np.asarray(f).astype(int)

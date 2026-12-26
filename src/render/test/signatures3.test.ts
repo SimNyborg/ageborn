@@ -259,8 +259,8 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
   });
 
   it('the dead glass is the face as drawn: it goes dark, its static stays on the face, and a new frame goes on where it was', () => {
-    const f = HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.find((r) => r.f === 'attack_c_06') as ScreenFrame;
-    // two parts either side of the blade in front of the screen
+    const f = HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.find((r) => r.f === 'attack_b_05') as ScreenFrame;
+    // two parts either side of the blade in front of the screen (the stab's wind-through)
     expect(f.p.length).toBe(2);
     const o: Record<string, number> = { part: 1, pn: f.p.length, rx: f.r[0], ry: f.r[1], rw: f.r[2], rh: f.r[3], rl: f.r[4], t0: 0, phase: 0 };
     let k = 0;
@@ -482,34 +482,65 @@ const labels: LabelFactory = () => {
 const spawn = (id: number, side: 0 | 1, card: string, x: number): SimEvent => ({ tick: 1, e: 'unitSpawned', id, side, card, x: x * 1000, summoned: false, level: 1 });
 
 const EXTENT = new Map((HARDLIGHT_SCREEN_FRAMES['barrier_trooper'] ?? []).map((f) => [f.f, f.e]));
-/** Its steps as the sheets play them (the impact at step 6, the wind-up held on step 3) and its attack variant cycle. */
-const ATTACK_MS = [30, 45, 50, 110, 35, 20, 120, 60, 50, 70, 90];
-const ATTACK_FRAMES: Record<string, string[]> = {
-  attack: ['attack_00', 'attack_01', 'attack_02', 'attack_03', 'attack_04', 'attack_05', 'attack_06', 'attack_07', 'attack_08', 'attack_09', 'attack_00'],
-  attack_b: ['attack_00', 'attack_b_01', 'attack_b_02', 'attack_b_03', 'attack_b_04', 'attack_b_05', 'attack_b_06', 'attack_b_07', 'attack_b_08', 'attack_09', 'attack_00'],
-  attack_c: ['attack_00', 'attack_c_01', 'attack_c_02', 'attack_c_03', 'attack_c_04', 'attack_c_05', 'attack_c_06', 'attack_c_07', 'attack_c_08', 'attack_09', 'attack_00'],
-};
+
+/** The Barrier Trooper's sheets (hd): the fake plays its clips as they are drawn and timed, so it follows a re-render. */
+const TROOPER_SHEETS = import.meta.glob<string>('/public/art/units/future/barrier_trooper{,.x}.hd.json', { query: '?raw', import: 'default', eager: true });
+interface TrooperSheet {
+  frames: Record<string, { spriteSourceSize: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; anchor: { x: number; y: number } }>;
+  animations: Record<string, string[]>;
+  meta: { ageborn: { pxPerLu: number; clips: Record<string, { durationsMs: number[]; impactStep?: number; holdStep?: number; naturalSpeedLuPerS?: number }> } };
+}
+const TROOPER = Object.values(TROOPER_SHEETS).map((raw) => JSON.parse(raw) as TrooperSheet);
+/** A frame's table row: its own, or the row of the same drawing the table keeps once (a walk's two contacts), by extent. */
+function rowOf(name: string): string {
+  const own = name.replace(/^barrier_trooper_/, '');
+  if (EXTENT.has(own)) return own;
+  const sh = TROOPER.find((s) => s.frames[name]) as TrooperSheet;
+  const f = sh.frames[name] as TrooperSheet['frames'][string];
+  const k = 1 / sh.meta.ageborn.pxPerLu;
+  const ax = f.anchor.x * f.sourceSize.w;
+  const ay = f.anchor.y * f.sourceSize.h;
+  const s = f.spriteSourceSize;
+  const e = [(s.x + s.w - ax) * k, (ax - s.x) * k, (ay - s.y) * k];
+  const row = [...EXTENT].find(([, x]) => x.every((v, i) => Math.abs(v - (e[i] as number)) < 0.06));
+  if (!row) throw new Error(`${name}: no row of the screen table has its extent`);
+  return row[0];
+}
+/** A clip as its sheet plays it: the table row of each step and the step's time. */
+function clipOf(clip: string): { frames: string[]; ms: number[]; impactStep: number; holdStep: number } {
+  const sh = TROOPER.find((s) => (s.animations[clip]?.length ?? 0) > 0 && s.meta.ageborn.clips[clip]) as TrooperSheet;
+  const meta = sh.meta.ageborn.clips[clip] as TrooperSheet['meta']['ageborn']['clips'][string];
+  return { frames: (sh.animations[clip] as string[]).map(rowOf), ms: [...meta.durationsMs], impactStep: meta.impactStep ?? 0, holdStep: meta.holdStep ?? 0 };
+}
+/** Its swings as the sheets play them (the wind-up held on `holdStep` until the sim's impact) and its variant cycle. */
+const ATTACKS: Record<string, ReturnType<typeof clipOf>> = { attack: clipOf('attack'), attack_b: clipOf('attack_b'), attack_c: clipOf('attack_c') };
 const CYCLE = ['attack', 'attack_b', 'attack', 'attack_c'];
 
-const IDLE_LOOP = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
-/** Its walk as the sheet plays it (step 4 draws the same as step 0, which the table keeps once). */
-const WALK_LOOP = { frames: ['walk_00', 'walk_01', 'walk_02', 'walk_03', 'walk_00', 'walk_05', 'walk_06', 'walk_07'], ms: [77, 77, 77, 77, 77, 77, 77, 77] };
+/** Its idle (main's idle_v3: two breaths, 9 steps over 6 drawings), walk, and melee guard loop (`ready`, in contact). */
+const IDLE_LOOP = clipOf('idle');
+const WALK_LOOP = clipOf('walk');
+const READY_LOOP = clipOf('ready');
 /** The walk's natural speed in its sheet (lu/s): a retreat faster than `MOVING_SHARE` of it counts (`atlas.ts`). */
-const WALK_NATURAL = 86.7;
+const WALK_NATURAL = TROOPER.find((s) => s.meta.ageborn.clips['walk'])?.meta.ageborn.clips['walk']?.naturalSpeedLuPerS ?? NaN;
 const MOVING_SHARE = 0.3;
 const TURN_SPREAD_MS = 180;
 
 /**
- * The Barrier Trooper's view as the atlas view plays it, on a fake: its idle, its walk and its swings (the variant
- * cycle, the wind-up held to the sim's impact), the frame on screen by its measured extent (`extentLu`), and its body as
- * placed (`bodyXformNow`): a frame lock that slides, a little lean, a breath of squash, and the facing it is drawn with.
- * A retreat longer than `RETREAT_TURN_MS` (plus up to 180 ms by id) turns it for home through the 140 ms turn (it narrows
- * to half its width and flips at the middle, a little hop); 150 ms without retreating turns it back; a swing turns it
- * back at once; Reduce motion flips at once. `hook: false` takes `bodyXformNow` away (a view that has only `aimNow`).
+ * The Barrier Trooper's view as the atlas view plays it, on a fake: its idle, its walk, its swings (the variant cycle,
+ * the wind-up held to the sim's impact) and, while the battle view has it in melee contact (`setEngaged`), its `ready`
+ * guard loop in place of the idle between swings; the frame on screen by its measured extent (`extentLu`), and its body
+ * as placed (`bodyXformNow`): a frame lock that slides, a little lean, a breath of squash, and the facing it is drawn
+ * with. A retreat longer than `RETREAT_TURN_MS` (plus up to 180 ms by id) turns it for home through the 140 ms turn (it
+ * narrows to half its width and flips at the middle, a little hop); 150 ms without retreating turns it back; a swing
+ * turns it back at once; Reduce motion flips at once. `hook: false` takes `bodyXformNow` away (a view that has only
+ * `aimNow`).
  */
 class TrooperView {
   frame = 'idle_00';
   action: { frames: string[]; ms: number[]; t: number } | null = null;
+  /** In melee contact, as the battle view last said (`setEngaged`). */
+  engaged = false;
+  private base: 'idle' | 'walk' = 'idle';
   private loop: { frames: string[]; ms: number[] } = IDLE_LOOP;
   private loopT = 0;
   private plays = 0;
@@ -540,20 +571,28 @@ class TrooperView {
     };
     v['play'] = (clip: string, o?: { impactAtMs?: number }) => {
       if (clip === 'walk' || clip === 'idle') {
-        const want = clip === 'walk' ? WALK_LOOP : IDLE_LOOP;
-        if (want !== this.loop) {
-          this.loop = want;
-          this.loopT = 0;
-        }
+        this.base = clip;
+        this.setLoop();
       }
       if (clip !== 'attack') return;
       // an attack faces the enemy at once
       this.setTurned(false, true);
-      const anim = CYCLE[(5 + this.plays++) % CYCLE.length] as string;
-      const ms = [...ATTACK_MS];
-      ms[3] = (ms[3] ?? 0) + Math.max(0, (o?.impactAtMs ?? 290) - 290);
-      this.action = { frames: ATTACK_FRAMES[anim] as string[], ms, t: 0 };
+      const a = ATTACKS[CYCLE[(5 + this.plays++) % CYCLE.length] as string] as ReturnType<typeof clipOf>;
+      const ms = [...a.ms];
+      // the wind-up holds until the sim's impact (the atlas view retimes the held step)
+      const natural = ms.slice(0, a.impactStep).reduce((x, y) => x + y, 0);
+      ms[a.holdStep] = (ms[a.holdStep] ?? 0) + Math.max(0, (o?.impactAtMs ?? natural) - natural);
+      this.action = { frames: a.frames, ms, t: 0 };
     };
+    // `atlas.ts` C6: in contact, the idle gives way to the sheet's guard loop between swings
+    v['setEngaged'] = (on: boolean) => {
+      this.engaged = on;
+      this.setLoop();
+    };
+    v['hasReadyLoop'] = () => true;
+    // its melee reach as the atlas view reports it (the tip tracker's, measured on the bash's impact frame), so the
+    // battle view's staging stands it in contact with the foe it swings at
+    v['reach'] = () => ({ tipLu: 63, lungeLu: 24, frontLu: 31.7, backLu: 22.8 });
     v['update'] = (dt: number) => this.update(dt);
     v['extentLu'] = () => {
       const e = EXTENT.get(this.frame);
@@ -607,6 +646,13 @@ class TrooperView {
   get isTurned(): boolean {
     return this.turned;
   }
+  /** The base loop (a different clip starts from its top, the same keeps its phase): the walk, the guard, the idle. */
+  private setLoop(): void {
+    const want = this.base === 'walk' ? WALK_LOOP : this.engaged ? READY_LOOP : IDLE_LOOP;
+    if (want === this.loop) return;
+    this.loop = want;
+    this.loopT = 0;
+  }
   private setTurned(on: boolean, instant = false): void {
     if (this.turned === on) return;
     this.turned = on;
@@ -656,7 +702,10 @@ class TrooperView {
   }
 }
 
-/** A fake sim that also walks units by script (lu per tick from tick `from` to `to`), as the dev page's `ScriptSim`. */
+/**
+ * A fake sim that also walks units by script (lu per tick from tick `from` to `to`), as the dev page's `ScriptSim`, and
+ * keeps a swinging unit's target on its attack 0 (as the sim does), so the battle view stages the pair in contact.
+ */
 class MovingSim extends FakeSim {
   constructor(
     o: { events: readonly SimEvent[]; config: MatchConfig },
@@ -667,6 +716,11 @@ class MovingSim extends FakeSim {
   override step(cmds: Parameters<FakeSim['step']>[0]): ReturnType<FakeSim['step']> {
     const out = super.step(cmds);
     const t = this.state.tick;
+    for (const e of out) {
+      if (e.e !== 'attackStarted') continue;
+      const u = this.state.units.find((x) => x.id === e.id);
+      if (u) u.attacks[0] = { targetId: e.targetId, impactTick: e.tick + e.windupTicks, nextAttackTick: 0, lastAttackTick: e.tick };
+    }
     for (const u of this.state.units) {
       const list = this.moves[u.id];
       if (!list) continue;
@@ -682,7 +736,7 @@ function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; pane
   const feel = cloneFeelConfig(defaultFeelConfig);
   if (o.panel) feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), drop3: { ...signatureTuning(defaultFeelConfig).drop3, hardlightPanel: true } };
   const all = { events: [...events, { tick: 400, e: 'queueChanged', side: 0 } as SimEvent], config };
-  const sim = o.moves ? new MovingSim(all, o.moves) : new FakeSim(all);
+  const sim = new MovingSim(all, o.moves ?? {});
   const spy = new SpyArt(o.clips ?? [], o.trooper ?? false);
   const view = new BattleView({ sim, art: spy, audio: new FakeAudio(), labelFactory: labels, feel, settings: { graphics: 'high', ...(o.reduce ? { reduceMotion: true } : {}) } });
   view.resize(1280, 720);
@@ -804,7 +858,8 @@ describe('drop 3 in the battle view: the overlay', () => {
 
   it('the off look holds on every frame of the switch-off while the trooper fights at its real cadence', () => {
     // the EMP stuns mechs only (A18.17.18): the light-bio trooper fights on through the window, a swing every 20 ticks,
-    // 8 of them its wind-up; on a view without `bodyXformNow` the overlay reads the body from `aimNow` (the side's facing)
+    // 8 of them its wind-up, standing in its guard loop (`ready`) in contact between swings; on a view without
+    // `bodyXformNow` the overlay reads the body from `aimNow` (the side's facing)
     for (const trooper of ['hook', 'aim'] as const) {
       const s = setup([
         spawn(5, 1, 'barrier_trooper', 700),
@@ -820,6 +875,7 @@ describe('drop 3 in the battle view: the overlay', () => {
       const seen = new Set<string>();
       let frames = 0;
       let fighting = 0;
+      let guard = 0;
       runTo(s, 70, (tick) => {
         if (tick <= 10 || tick >= 70) return;
         const d = screensOf(s.view).get(5);
@@ -827,6 +883,7 @@ describe('drop 3 in the battle view: the overlay', () => {
         if (!d) return;
         frames++;
         if (v.action) fighting++;
+        if (v.frame.startsWith('ready')) guard++;
         seen.add(v.frame);
         // the dead screen shows the frame the view shows, on every frame: it never steps back
         const f = d.frame as ScreenFrame;
@@ -855,10 +912,12 @@ describe('drop 3 in the battle view: the overlay', () => {
         expect(d.emit.root.rotation, `${trooper} tick ${tick}`).toBeCloseTo(want.r, 6);
         expect(d.emit.root.scale.y, `${trooper} tick ${tick}`).toBeCloseTo((f.r[3] / 32) * want.sy, 6);
       });
-      // 60 ticks at 60 fps: three swings, two of the kinds the cycle starts with
+      // 60 ticks at 60 fps: three swings, two of the kinds the cycle starts with, and the guard loop between them
       expect(frames).toBeGreaterThan(170);
       expect(fighting).toBeGreaterThan(90);
-      for (const f of ['attack_b_06', 'attack_b_07', 'attack_05', 'attack_06', 'attack_c_06']) expect([...seen], trooper).toContain(f);
+      expect(v.engaged, trooper).toBe(true);
+      expect(guard, trooper).toBeGreaterThan(30);
+      for (const f of ['attack_b_06', 'attack_b_07', 'attack_05', 'attack_06', 'attack_c_06', 'ready_00', 'ready_01', 'ready_02']) expect([...seen], trooper).toContain(f);
       runTo(s, 74);
       expect(screensOf(s.view).size).toBe(0);
       expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
