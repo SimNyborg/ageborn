@@ -6084,3 +6084,19 @@ This replaces three statements of "Item 15 phase 4a-4b" above; the rest of that 
   baseline, both held balls drop in `standard` (32 → 29%, 47 → 26%), and `spot_ball` rises in `short.bronze`
   (62 → 71%): the Samurai Age's spotted ball is stronger than push 19 read, and the age's windows stay 4e's tuning
   input once the cut fires.
+
+## Item 15 phase 4f, corrected (push 20 FIX; MERGE15; WP3; 2026-12-26)
+
+This replaces the "A ready Draw troop weighs ×1.5" line of "Item 15 phase 4f" above; the rest of that entry stands.
+
+- **A ready Draw troop counts ×1.5 as strong against a big hitter**, read as a discount on the big hitter's counter
+  cell, not as a sample weight: `counterScore` divides a big hitter's cell against a ready Draw troop by 1.5
+  (`drawCell`, `READY_DRAW_WEIGHT_BP` 15,000), and the sample keeps the troop's threat value. f_counter is a weighted
+  mean, so the push 20 weight only pulled a big hitter toward its own cell against the Foot Samurai, which is high for
+  most of them (a Heavy beats Infantry), and raised its score: the opposite of 4.8. Now, with three ready Foot Samurai
+  and a Pike Pair in front, the Stirrup Spear falls from 6,538 to 4,631, the Banner Taker from 6,733 to 4,846, the Gate
+  Mallet from 5,920 to 4,214 and the Lineage Reciter from 6,073 to 4,277, while the Pike Pair, the named answer, stays
+  at 7,195. A test holds the direction.
+- **Big hitters are ground melee troops** (4.8's "Heavy, charger, leaper or Legendary"): a melee Heavy, a charger, a
+  leaper, or a melee Epic or Legendary. Ranged, siege and air troops never step into a samurai's reach, so the Province
+  Breaker, the War Kite and the Mothership do not count (`melee` already leaves out air and support followers).
