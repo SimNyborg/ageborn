@@ -1,5 +1,61 @@
 # Cloud builder FIX-ALBUM: report
 
+## Round 4 (review round 3 FIX)
+
+READY FOR REVIEW: adb58766e053307b0eda6a161eef68e5023cf7e4 round 4 (docs/reviews/fix-album.md "round 3: FIX"): FIX 1, the glide is back (a `scrollend` counts only at the target), with a unit guard and an e2e guard; both nits; merged with origin/main-ipy06f
+
+### FIX 1: every long jump teleported
+
+Confirmed, and the reviewer's diagnosis holds: the instant pre-jump to the glide start fires its own `scrollend`
+after `begin` has started listening, `onSettled` took it, and the check "corrected" the glide with an instant scroll.
+My round 3 capture claim ("short and smooth") came from stills and was wrong.
+
+- **Fix** (`albumJump.ts`): `scrollend` goes to `onScrollEnd`, which settles only when the scroller is at the target
+  (within `LAND_TOLERANCE`). Every other stop, a cut-short glide or a stale target, is left to the quiet-frames watch,
+  which already catches it and then corrects.
+- **Unit guard** (`albumJump.test.ts`, 24 tests): the fake scroller now fires its own `scrollend` a frame after an
+  instant scroll, as browsers do. A new test checks that the pre-jump's `scrollend` does not replace the glide (calls
+  stay `auto` then `smooth`, no instant scroll after), that the glide passes at least three positions, and that
+  listeners are gone at the end. A second new test checks that a `scrollend` away from the target (a cut-short glide)
+  is caught by the quiet frames and corrected. On the round 3 code, the new test and the old glide test both fail.
+- **e2e guard** (`album.spec.ts`, one new test at 844x390): logs the album scroller's `scrollTo` calls and its scroll
+  positions for a long jump (Cosmic). It fails when any scroll call follows the `smooth` one, and it requires at least
+  three positions from the glide start to the target. On the round 3 code it fails with
+  `auto:7061 smooth:7321 auto:7322`, the reviewer's trace.
+  The page only sees the scroll on the frames it draws, while the smooth scroll runs off the main thread. With the
+  CPU 4x throttled, the album draws a frame every 200-430 ms right after a jump, and the 250 ms glide then showed only
+  its two ends in 3 of 6 runs, with no wrong call. So the position check runs when the page drew at least four frames
+  in the glide's first 300 ms (that puts at least two inside a 250 ms glide), and otherwise records an annotation; the
+  call order, which is what the bug broke, is checked on every run.
+- **scrollTop traces** (Chromium, unthrottled, the new code), as the reviewer asked instead of stills:
+  - 844x390, Cosmic: `auto:7061 smooth:7321`, positions `7061 7165 7269 7284 7309 7314 7321`.
+  - 1280x720, Cosmic: `auto:6282 smooth:6780`, positions `6282 6430 6630 6724 6756 6763 6778 6780`.
+
+  No instant scroll follows the smooth one at either size.
+- **Cost:** I did not repeat the reviewer's long-task probe; the reviewer measured this exact patch at 12.0-12.8 s of
+  long tasks, longest 477-528 ms (round 3 without it: 12.6-13.5 s, 451-555 ms), so the glide costs nothing measurable.
+
+### Nits
+
+- `CHECK_CAP_MS`: the comment now says that where frames stop (a hidden tab), a jump that looks done keeps its wheel
+  and touch listeners until the 4 s timer, and that this is harmless because they can only end the jump.
+- Capture claims: this round's motion claims come from the scrollTop traces above, not stills.
+
+### Checks (merged tree)
+
+| Check | Result |
+|---|---|
+| typecheck, lint | clean |
+| vitest `src/ui` | 81 files, 1151 tests pass (albumJump 24/24) |
+| album.spec + album-jump-engines.spec + tester.spec.ts:63, Chromium, `--repeat-each=10`, no retries | 120/120 (6.5 min) |
+| new glide test, unthrottled, `--repeat-each=10` | 10/10, position check ran in all 10 |
+| new glide test on the round 3 code | 3/3 fail (as it should) |
+| album.spec + album-jump-engines.spec, CPU 4x, 1 worker, `--repeat-each=3` | 33/33 (9.2 min; the glide test ran its call check every time, its position check was skipped as described) |
+| after merging main-ipy06f again (112 files, incl. GeneralPanel, HomeScreen): typecheck, lint, vitest `src/ui` | clean; 83 files, 1171 tests |
+| same merged tree: album.spec + engines + tester.spec.ts:63, `--repeat-each=3` | 36/36 |
+| captures after a Cosmic jump, 844x390 and 1280x720 | Cosmic Age right under the bar, its chip lit, at both sizes |
+| WebKit | not run: no WebKit in this session |
+
 ## Round 3, addendum
 
 READY FOR REVIEW: b8e7306aeeb2815f3063b6e5b2c06ce8a3180b13 round 3 addendum (docs/feedback/fix-album.md "Round 3, addendum"): round 3 checked against CI run 51919095274, merged with origin/main-ipy06f bebb6b7e; no code change, findings on tester.spec.ts:63 below
