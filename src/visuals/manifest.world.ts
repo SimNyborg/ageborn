@@ -12,11 +12,14 @@
  * `WorldAtlas`; `?art=procedural` shows the old tier for comparison.
  */
 import type { VisualDef } from '@/contracts/art';
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { BASE_PUPPETS, TURRET_PUPPETS } from './library';
 
-/** Turret slugs per age that have a sheet (keep in sync with art/blender/world/turrets_<age>.py). */
-export const WORLD_TURRET_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
+/**
+ * Turret slugs per age that have a sheet (keep in sync with art/blender/world/turrets_<age>.py). Every live age needs a
+ * row (a type error otherwise); a pending age (the Samurai Age) gets one when its sheets are installed.
+ */
+export const WORLD_TURRET_SHEETS: Readonly<Record<AgeId, readonly string[]> & Partial<Record<PendingAgeId, readonly string[]>>> = {
   stone: ['rock_tosser', 'angry_beehive', 'log_roller', 'grumpy_toad', 'quill_porcupine', 'sapling_sling'],
   medieval: ['crossbow_nest', 'pitch_cauldron', 'trebuchet', 'honk_ballista', 'springald', 'grapple_crane'],
   gunpowder: ['swivel_gun', 'grapeshot_gun', 'congreve_rack', 'chainshot_cannon', 'carronade', 'sea_mortar'],
@@ -26,6 +29,8 @@ export const WORLD_TURRET_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   bronze: ['archer_tower', 'sun_mirror', 'onager', 'gorgon_bust', 'net_caster', 'polybolos'],
   industrial: ['gatling_gun', 'mortar_pit', 'boiler_mortar', 'tesla_tower', 'rivet_spitter', 'steam_hammer'],
   cosmic: ['ion_turret', 'starburst_gun', 'starfall_battery', 'tachyon_lance', 'shard_spitter', 'event_horizon'],
+  // Samurai: no row (and no folder) until its world art (item15-samurai-age.md 9.1 step 4); readers treat a missing row as
+  // no sheets, and the procedural stand-ins draw its turrets
 };
 
 /** Ages whose base has a sheet (art/blender/world/base_<age>.py). */
@@ -265,7 +270,7 @@ export function buildWorldOverrides(): Record<string, VisualDef> {
   for (const p of TURRET_PUPPETS) {
     const age = p.age;
     const slug = p.id.replace(/^turret\./, '');
-    if (age && WORLD_TURRET_SHEETS[age].includes(slug)) {
+    if (age && WORLD_TURRET_SHEETS[age]?.includes(slug)) {
       const k = turretArtScale(p.heightLu);
       out[p.id] = entry(turretSheetSource(age, slug), scaleAnchors(p.anchors, k), Math.round(p.heightLu * k));
     }

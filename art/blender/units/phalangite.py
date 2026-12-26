@@ -11,7 +11,7 @@ a bronze joint sleeve, a team pennon and a bronze butt spike. He stands braced, 
 Animation (cartoon kit v2; a viewer expects a pike to be thrust straight and hard):
   idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he resets his grip on the sarissa
   ready   (C6) braced wide, the sarissa level at chest height, the point dipping at the foe
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the sarissa carried at the port,
+  walk    C8 march (G2, no flight): the sarissa carried at the port,
           sloped up and forward in both hands, bobbing a frame late; planted feet
   attack_b  OVERHEAD DRIVE: both hands raise the sarissa over his head (an overhand grip), then
           drive it down and forward
@@ -256,7 +256,7 @@ def _idle(f):
 RIG = None
 SPEED = 87.5
 LEGS = B.walk_legs_v3()
-GAIT = B.jog_gait(SPEED, LEGS)
+GAIT = M.march_gait(B.jog_gait(SPEED, LEGS))   # C8: the jog's stride and contacts, no flight
 
 
 def _walk(f, report=None):
@@ -264,10 +264,9 @@ def _walk(f, report=None):
     # on it, bobbing a frame late; the pennon trails
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
-        w = 40 + 3.0 * lag
-        return _pennon(merge(sarissa(-70 + 3 * lag, -12, w), {"helm": {"z": 0.3 * lag}}), w)
-    return M.walk_v3(RIG, f, {}, GAIT, legs=LEGS, lean=-10.0, twist=5.0, nod=3.0, extra=extra,
-                     report=report)
+        w = 40 + 2.0 * lag                   # the sarissa dips on the plant and steadies
+        return _pennon(merge(sarissa(-70 + 2 * lag, -12, w), {"helm": {"z": 0.3 * lag}}), w)
+    return M.march_v1(RIG, f, {}, GAIT, legs=LEGS, lean=-5.0, twist=2.5, extra=extra, report=report)
 
 
 def _feet(pose, fr, fl, lr=0.0, ll=0.0, ar=0.0, al=0.0):

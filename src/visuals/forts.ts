@@ -14,7 +14,7 @@
  * `src/visuals/test/forts.test.ts` checks them against the content.
  */
 import type { VisualDef } from '@/contracts/art';
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { AGE_PUPPETS } from './puppets';
 import type { TurretPuppet } from './rigs/turret';
 import type { PuppetDef } from './types';
@@ -116,7 +116,7 @@ export const LEVY_KEYS: ReadonlySet<string> = new Set(LEVY_VISUALS.map((l) => `u
 export const LEVY_SCALE = 0.85;
 
 /** Fort sheets installed in `public/art/forts/<age>/` (keep in sync with art/blender/styles/realistic/forts/<age>.py). */
-export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
+export const FORT_SHEETS: Readonly<Record<AgeId | PendingAgeId, readonly string[]>> = {
   stone: ['palisade', 'sling_perch', 'war_camp', 'spike_pit', 'thorn_hedge', 'bone_watchtower'],
   bronze: ['cyclopean_wall', 'pyrgos_tower', 'muster_tents', 'hidden_stakes', 'hoplon_line', 'slinger_camp'],
   medieval: ['shield_barricade', 'longbow_tower', 'levy_camp', 'wolf_pits', 'bear_snares', 'crossbow_keep'],
@@ -125,6 +125,8 @@ export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   modern: ['sandbag_bunker', 'pillbox', 'forward_base', 'minefield', 'rifle_depot', 'wire_snare'],
   future: ['hardlight_barrier', 'sentry_pylon', 'clone_bay', 'grav_mire', 'skyguard_pylon', 'mech_bay'],
   cosmic: ['void_rampart', 'ion_spire', 'warp_barracks', 'void_mine', 'star_bulwark', 'stardust_snare'],
+  // Samurai: no sheets until the world art (9.1 step 4); code stand-ins draw its forts
+  shogun: [],
 };
 
 export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';

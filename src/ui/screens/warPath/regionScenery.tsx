@@ -10,6 +10,7 @@
  * reduce motion. Deterministic per region; decorative (`aria-hidden` through the parent SVG).
  */
 import type { AgeId } from '@/contracts';
+import type { PendingAgeId } from '@/contracts/ids';
 import type { ComponentChildren } from 'preact';
 import { ink, shade } from '../../components/tone';
 import { SvgPennant } from '../../components/SvgPennant';
@@ -46,7 +47,7 @@ export function Hills(p: { w: number; hz: number; t: RegionTheme; rng: Rng }) {
 // Water
 // ---------------------------------------------------------------------------------------------
 
-const WATER: Readonly<Record<AgeId, { deep: string; light: string; kind: 'lake' | 'shore' | 'river' }>> = {
+const WATER: Readonly<Record<AgeId | PendingAgeId, { deep: string; light: string; kind: 'lake' | 'shore' | 'river' }>> = {
   stone: { deep: '#2f5b6e', light: '#7fb6c8', kind: 'lake' },
   bronze: { deep: '#1f5f86', light: '#8fd0f0', kind: 'shore' },
   medieval: { deep: '#2c5f7a', light: '#9ccbe0', kind: 'river' },
@@ -55,6 +56,8 @@ const WATER: Readonly<Record<AgeId, { deep: string; light: string; kind: 'lake' 
   modern: { deep: '#2c4a5e', light: '#8fb2c6', kind: 'lake' },
   future: { deep: '#123a5a', light: '#5ff2ff', kind: 'river' },
   cosmic: { deep: '#1a1238', light: '#c9b8ff', kind: 'lake' },
+  // Samurai: the river that flows down toward the harbour (6.12)
+  shogun: { deep: '#2e5866', light: '#9cc6cf', kind: 'river' },
 };
 
 function Shimmer(p: { x: number; y: number; w: number; color: string; n?: number }) {
@@ -336,6 +339,75 @@ const tourney: Piece = (t) => (
   </g>
 );
 
+/**
+ * Samurai (item15-samurai-age.md 6.12, L1-L3): terraced paddies stepping down a hill, water held in each terrace,
+ * with a heron at the edge. Each terrace drawn once, of its own width (no cloned clusters).
+ */
+const terraces: Piece = (t) => {
+  const bank = '#6e8f52';
+  const water = '#8fb8c4';
+  const rows: readonly [number, number, number][] = [
+    [-60, 62, 0],
+    [-50, 46, -14],
+    [-38, 34, -27],
+    [-22, 20, -39],
+  ];
+  return (
+    <g>
+      <Contact rx={66} o={0.18} />
+      {rows.map(([x0, x1, y], i) => (
+        <g key={i}>
+          <Cel d={`M${x0} ${y} Q${(x0 + x1) / 2} ${y + 3} ${x1} ${y} L${x1 - 4} ${y - 9} Q${(x0 + x1) / 2} ${y - 7} ${x0 + 5} ${y - 9}Z`} fill={bank} band={y - 4} sw={1.5} />
+          <path d={`M${x0 + 8} ${y - 7.4} Q${(x0 + x1) / 2} ${y - 5.8} ${x1 - 9} ${y - 7.4}`} stroke={water} stroke-width="3" fill="none" stroke-linecap="round" />
+          <path class="wp-shimmerline" d={`M${x0 + 14 + i * 3} ${y - 7.4} h${8 + i * 2}`} stroke="#e8f7ff" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+      ))}
+      {[-42, -30, -6, 10, 26, 40].map((x, i) => (
+        <path key={x} d={`M${x} ${-2 - (i % 3)} v-4 M${x + 2} ${-2 - (i % 3)} v-3`} stroke={t.lit} stroke-width="1.2" stroke-linecap="round" />
+      ))}
+      <g transform="translate(48 -16)">
+        <path d="M0 0 V-8 M2 0 V-8" stroke="#4a4038" stroke-width="1" />
+        <Cel d="M-4 -8 Q-2 -16 4 -16 Q8 -14 6 -9 Q2 -6 -4 -8Z" fill="#e9e6de" band={-10} sw={1.1} />
+        <path d="M4 -16 Q5 -22 8 -23 L13 -22" stroke={ink('#e9e6de')} stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path d="M4 -16 Q5 -22 8 -23 L13 -22" stroke="#e9e6de" stroke-width="1" fill="none" stroke-linecap="round" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * Samurai (6.12, L8 and s2): on the plain, long pikes stand upright behind a horse fence of crossed stakes; one plain
+ * banner on an L-shaped pole carries only a ring outline (no characters, no disc: 6.10).
+ */
+const pikeFence: Piece = (t) => {
+  const stake = '#6e5644';
+  return (
+    <g>
+      <Contact rx={60} o={0.2} />
+      {[-46, -38, -30, -14, -6, 2, 18, 26, 34].map((x, i) => (
+        <path key={x} d={`M${x} -10 L${x + 1} ${-64 - (i % 3) * 3}`} stroke={ink('#8a7458')} stroke-width="2.4" stroke-linecap="round" />
+      ))}
+      {[-46, -38, -30, -14, -6, 2, 18, 26, 34].map((x, i) => (
+        <path key={`b${x}`} d={`M${x + 1} ${-64 - (i % 3) * 3} l-1.6 5 h3.2Z`} fill="#c8ccd0" stroke={ink('#c8ccd0')} stroke-width=".8" />
+      ))}
+      {[-54, -36, -18, 0, 18, 36].map((x) => (
+        <g key={`f${x}`}>
+          <path d={`M${x} 0 L${x + 18} -20 M${x + 18} 0 L${x} -20`} stroke={ink(stake)} stroke-width="3.6" stroke-linecap="round" />
+          <path d={`M${x} 0 L${x + 18} -20 M${x + 18} 0 L${x} -20`} stroke={stake} stroke-width="1.8" stroke-linecap="round" />
+        </g>
+      ))}
+      <path d="M-58 -12 H58" stroke={ink(stake)} stroke-width="3.2" stroke-linecap="round" />
+      <path d="M-58 -12 H58" stroke={stake} stroke-width="1.6" stroke-linecap="round" />
+      <g transform="translate(46 0)">
+        <path d="M0 0 V-62 M0 -60 H11" stroke={ink(WOOD)} stroke-width="3" stroke-linecap="round" />
+        <path d="M0 0 V-62 M0 -60 H11" stroke={WOOD} stroke-width="1.4" stroke-linecap="round" />
+        <Cel d="M1 -59 H11 V-30 H1Z" fill={t.accent} band="M7 -62H14V-26H7Z" sw={1.2} />
+        <circle cx="6" cy="-46" r="3.4" fill="none" stroke="#ece7db" stroke-width="1.3" />
+      </g>
+    </g>
+  );
+};
+
 /** Gunpowder: a star fort with its cannon puff. */
 const starFort: Piece = (t) => (
   <g>
@@ -539,7 +611,7 @@ const floatRocks: Piece = (t) => (
   </g>
 );
 
-const PIECES: Readonly<Record<AgeId, readonly [Piece, Piece]>> = {
+const PIECES: Readonly<Record<AgeId | PendingAgeId, readonly [Piece, Piece]>> = {
   stone: [caveCamp, mammoth],
   bronze: [temple, statue],
   medieval: [keep, tourney],
@@ -548,6 +620,7 @@ const PIECES: Readonly<Record<AgeId, readonly [Piece, Piece]>> = {
   modern: [radar, helipad],
   future: [platform, beacon],
   cosmic: [portal, floatRocks],
+  shogun: [terraces, pikeFence],
 };
 
 /** Where a region's two set pieces stand (fractions of its width), and their rough half-size. */
@@ -585,11 +658,13 @@ export function SetPieces(p: { age: AgeId; w: number; h: number; hz: number; roa
 // ---------------------------------------------------------------------------------------------
 
 /** Ages that farm: striped crop fields (the others get scrub or plating patches instead). */
-const FIELDS: Readonly<Partial<Record<AgeId, readonly [string, string]>>> = {
+const FIELDS: Readonly<Partial<Record<AgeId | PendingAgeId, readonly [string, string]>>> = {
   bronze: ['#c9ad5a', '#9c8a3e'],
   medieval: ['#c8b45a', '#7e8f3a'],
   gunpowder: ['#d0b060', '#8a9a44'],
   industrial: ['#a89a5a', '#6f7a3e'],
+  // Samurai: rice in late summer (6.1)
+  shogun: ['#8fae62', '#6e8f52'],
 };
 
 /** A crop field in perspective: a skewed plot with furrow rows and a darker rim. */

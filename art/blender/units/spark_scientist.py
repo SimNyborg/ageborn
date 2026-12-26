@@ -10,15 +10,16 @@ and a forked emitter that crackles with small mint-white sparks (A11 colour rule
 shuffle along hurriedly in his lab coat."
 
 Animation (ANIM_SPEC G1, appendix B for a gun: aimed shot, kneeling shot):
-  idle      taps a bulb, sparks crackle at the emitter, his hair twitches, blink
+  idle      moves.idle_v3 (item 57 C4): a stray spark makes his hair twitch, then he taps the bulb
   walk      walk v3 bounce jog at ground speed (card 60 x 1.25 = 75 lu/s), the coil gun at port
             arms, the coat tails flapping
   attack    CHARGED ZAP: snaps the gun up and squints (the held extreme, the coils charge in a hold
             loop), ZAP (a flash and sparks at the emitter; the arc is the shared effect), the gun
             kicks up and vents, back to port arms
   attack_b  KNEELING ZAP: drops to one knee, aims, zaps, rides the kick, rises
-  hit       light: the head snaps back, the hair stands up
-  die       D1 fling and spin: the goggles pop off, X eyes and tongue, his hair frizzed
+  hit       biped_v2 light (C3): knocked back, the carbine kicks up, the hair stands up
+  die       D1 v2 "back" (C1, C10): blown back by his own spark onto his back, hair frizzed, the goggles fly
+            off behind him (C7)
 
 Detail standard (art round W3, Track INDUSTRIAL): the lab coat's cog whole on its skirt (conforming), team-dark
 yoke and back seams, a breast pocket with a pencil and a team-dark pleat down the skirt; scorch marks on the coat's
@@ -30,6 +31,7 @@ near sleeve, the trousers, a strip from the coat's hem.
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -225,21 +227,22 @@ STANCE = merge(hold(*PORT), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    # tips his hat: the far hand leaves the fore-end (1), touches the brim and dips it (2-3), back (4-5)
-    tip = [0.0, 0.5, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): the carbine at port arms, the coils humming; on the first breath a stray spark
+    # crackles off the emitter and makes his hair twitch up (keys 1-2), on the second he taps the bulb with a fingertip
+    # to settle it (keys 4-5), the far hand leaving the fore-end
+    zap = [0.0, 1.0, 0.4, 0.0, 0.0, 0.0][f]
+    tap = [0.0, 0.0, 0.0, 0.3, 1.0, 0.4][f]
 
     def extra(ctx):
-        return {}
-    pose = M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=3)
-    if tip > 0:
-        a, fo = I.ik2(I.SH, (9.0, 55.0))
+        return {"hair": {"r": -3.0 * ctx["c"] + 18 * zap}, "coattail": {"r": 4 * ctx["c"]},
+                "brow": {"z": 0.8 * zap}}
+    pose = M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=5)
+    if tap > 0:
+        a, fo = I.ik2(I.SH, (PORT[0] + 13.0, PORT[1] + 10.0))
         la, lf = pose["arm_l"]["r"] - 90.0, pose["fore_l"]["r"] + pose["arm_l"]["r"] - 90.0
-        na, nf = la + (a - la) * tip, lf + (fo - lf) * tip
-        pose.update(I.arm("l", na, nf))
-        pose["hat"] = {"r": -9 * tip, "z": -0.8 * tip, "x": 0.8 * tip}
-        pose["head"] = dict(pose.get("head", {}), r=pose.get("head", {}).get("r", 0.0) - 4 * tip)
-        if f in (2, 3):
-            pose = merge(pose, F.expr("blink" if f == 3 else "grit"))
+        pose.update(I.arm("l", la + (a - la) * tap, lf + (fo - lf) * tap))
+    if zap > 0.5:
+        pose = merge(pose, F.expr("squeeze", "o"))
     return pose
 
 
@@ -394,40 +397,47 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back, the carbine kicks up in his hands, his hair stands on end
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hair": {"r": 20 * max(a, 0)}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a), {"hair": {"r": 20 * max(a, 0)},
+                                                                 "brow": {"z": 1.6 * max(a, 0)}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l",
+                                                        "gun")}
+    return K2.hit_v2(k, base, extra=recoil, arms=False, face_hurt=F.expr("squeeze", "grit"))
 
 
-HAT_PATH = KI.hat_pop(land=55.0, back=60.0)
+# die D1 v2 "back" (C1, C10; the audit: blown back by his own spark): the coils overload, a spark bursts from the
+# emitter and throws him back off his feet in an arc onto his back, the carbine across him, his white hair frizzed
+# straight up; the goggles fly off backward over his head and land behind him (C7)
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+DIE_DIST = 0.7     # a short throw: the long one ran him off the left of his canvas
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-4.0, 2.0), v0=(-70.0, 100.0), floor_z=-HAT_C[2] + 2.0,
+                       r0=30.0, spin_dps=420.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(hold(PORT[0], PORT[1], PORT[2] + 30 * flail), M.die_d1(k, center_z=28.0, lie_z=11.0,
-                                                                         height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_l": {"r": 60 * flail}, "fore_l": {"r": 30 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = HAT_PATH[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    r = M.D1_V2["back"]["poses"][k]["r"]
+    p = min(1.0, max(0.0, r / 90.0))
+
+    def extra(kk, ctx):
+        out = merge(hold(PORT[0], PORT[1], PORT[2] * (1 - p) + (176.0 - r) * p),
+                    {"hair": {"r": 30 * ctx["flail"] + 16}})
+        if HAT_FALL[kk] is not None:
+            x, z, rr = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": rr}})
+        return out
+    return K2.die_d1v2(k, "back", {"torso": {"r": -1}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       dist=DIE_DIST, skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {0: [{"kind": "burst", "joint": "gun", "point": (G0[0] + LENGTH, G0[1], G0[2]), "r0_lu": 5.0, "r1_lu": 15.0, "n": 8, "a0": 0.0,
+               "arc": 360.0, "color": "#BFE8FF"}],
+          5: [M.ground_dust(land, size_lu=10.0, seed=163, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -440,12 +450,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl, attack_ms=765, attack_impact_at=0.3804))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=765, attack_impact_at=0.3804))

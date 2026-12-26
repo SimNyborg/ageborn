@@ -10,7 +10,8 @@ the rack with a smoking linstock.
 rocks, and to push the cart along."
 
 Animation (ANIM_SPEC G6 wheeled, appendix B for artillery: aimed shot, quick shot):
-  idle      the gunner blows on the linstock, the pennant sways
+  idle      idle_v3 keys (item 57 C4): the rack creaks a beat behind the gunner's breath; he checks a fuse
+            at the rack's foot, then wipes his brow; the pennant sways
   walk      walk v3 (G6): the wheels roll exactly with the ground (as the Mangonel, 56.2 lu/s, card 45
             x 1.25), the hull bumps once per cycle, the gunner's legs drive behind, dust, the pennant whips
   attack    AIMED SALVO: the gunner reaches the linstock to the rack fuse and leans away (the held
@@ -19,7 +20,7 @@ Animation (ANIM_SPEC G6 wheeled, appendix B for artillery: aimed shot, quick sho
             he slots in four new rockets
   attack_b  QUICK SALVO: he touches off the fuse and dives aside, hands over his ears; the blast rears
             the cart up on its back wheels
-  hit       vehicle: a suspension bounce, the gunner ducks
+  hit       vehicle, heavy (C3): a bounce a step late, the rack quivers, the gunner ducks
   die       wreck: the rack tips and a rocket fizzes off, a wheel pops off, the gunner is knocked flat
 """
 import math
@@ -276,15 +277,20 @@ def _crew(step=None, pull=0.0, duck=0.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    wipe = [0, 0, 1, 1, 0, 0][f]
-    pose = merge(arm(TILT, quiver=0.8 * lag), _crew(pull=0.1), {
-        "hull": dict(squash(0.012 * c), z=0.4 * c), "pennant": {"r": 4 * lag},
-        "crew_arm": {"r": 70 * wipe}, "crew_head": {"r": -4 * wipe}})
-    if f == 5:
+    # item 57 C4 (the idle_v3 keys on the idle.small table; the audit's nit: it was almost still): the rack creaks on
+    # its frame a beat behind the gunner's breath; on the first breath he leans in and checks a fuse at the rack's
+    # foot (keys 1-2, the rack quivers as he taps it), on the second he steps back and wipes his brow (keys 4-5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    check = [0.0, 0.7, 1.0, 0.3, 0.0, 0.0][f]
+    wipe = [0.0, 0.0, 0.0, 0.0, 1.0, 0.6][f]
+    pose = merge(arm(TILT, quiver=-1.0 * c + 2.4 * check * (1 if f == 2 else 0)), _crew(pull=0.1), {
+        "hull": dict(squash(-0.014 * c), z=-0.6 * c, r=0.6 * sh), "pennant": {"r": [0, 4, 7, -3, 3, -1][f]},
+        "crew": {"r": 16 * check - 2 * c, "x": 3.0 * check - 1.0 * wipe, "z": -0.8 * c},
+        "crew_arm": {"r": -50 * check + 70 * wipe}, "crew_head": {"r": 8 * check - 4 * wipe}})
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
+    if f == 4:
+        pose = merge(pose, F.expr("squeeze"))
     return pose
 
 
@@ -365,12 +371,15 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (a vehicle): the cart takes the blow a step late and rocks on its springs, the rack quivers,
+    # the gunner ducks
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_wheels(-8 * a), _crew(duck=0.5 * max(a, 0)), arm(TILT, quiver=6 * a), {
-        "body": dict(squash([-0.08, 0.05, 0.02, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
-        "hull": {"r": 4 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]}, "pennant": {"r": 8 * a},
+        "body": dict(squash(h["q"][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
+        "hull": {"r": 4 * a, "z": 1.5 * a}, "pennant": {"r": 8 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
@@ -406,13 +415,12 @@ def _die(k):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], R.WALK_DUR, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
                extra=M.die_meta(HEIGHT_LU, heavy=True)),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

@@ -9,15 +9,17 @@ flutters), and a rolled parchment proclamation in the far hand.
 "A viewer expects her to raise a trumpet and blast a fanfare, and to march proudly."
 
 Animation (ANIM_SPEC G1 march, appendix B for a horn: level blast, raised fanfare):
-  idle      unrolls the proclamation and clears her throat, the banner sways, blink
+  idle      moves.idle_v3 (item 57 C4): reads down the proclamation on the first breath; on the second she draws
+            herself up and clears her throat (the trumpet lifts to her chest), then lets it settle
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), a proud high-knee
             march: the trumpet held upright at her chest, the banner swinging a frame late
   attack    LEVEL BLAST: lifts the trumpet to her lips, leans back and fills her cheeks (the held
             extreme; a hold loop with a cheek wobble while the sim wind-up lasts), then leans in and
             blasts a note straight ahead (rings at the bell; the note leaves `muzzle`)
   attack_b  RAISED FANFARE: tips the trumpet high toward the sky on her toes and blasts a fanfare
-  hit       light: the head snaps back, the plume flops
-  die       D3 dizzy sit: the trumpet in her lap, spiral eyes
+  hit       moves.hit_v2 light (C3): knocked back, the plume flops, the trumpet jolts
+  die       deaths_v3 "d1.reel" (C1, C10): the blow spins her round to face the viewer, the trumpet swinging wide and
+            the banner wrapping after it, her knees go, a sway, then she topples over sideways onto her side
 
 Detail standard (art round W2, Track MEDIEVAL): the tabard's lower back quarter and the skirt's back half team-dark
 (the quartering in two tones), pleats down the skirt, the ruff's puffs in two parchments, the banner's fringe
@@ -29,6 +31,8 @@ the skirt.
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
@@ -230,13 +234,21 @@ STANCE = merge(tpt(*LOW), B.arm("l", -70, 0), {"torso": {"r": -1}})
 
 
 def _idle(f):
-    rd = [0.2, 0.7, 1.0, 1.0, 0.6, 0.2][f]
+    # item 57 C4 (moves.idle_v3): reads down the proclamation through the first breath (the scroll lifts, the head
+    # dips to it); on the second she draws herself up and clears her throat (key 4: the trumpet lifts to her chest,
+    # the chin up), then lets it sink (key 5)
+    rd = [0.3, 0.8, 1.0, 0.5, 0.2, 0.3][f]
+    ahem = [0.0, 0.0, 0.0, 0.2, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(tpt(LOW[0] + 0.3 * ctx["lag"], LOW[1] + 0.5 * ctx["lag"], LOW[2] + 2 * ctx["lag"]),
+        return merge(tpt(LOW[0] + 2.0 * ahem, LOW[1] + 6.0 * ahem + 0.5 * ctx["c"], LOW[2] - 8 * ahem),
                      B.arm("l", -70 + 40 * rd, 0 + 50 * rd),
-                     {"head": {"r": -5 * rd}, "banner": {"r": 4 * ctx["lag"]}, "plume": {"r": 3 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -1}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                     {"head": {"r": -5 * rd + 6 * ahem}, "torso": {"r": 3 * ahem},
+                      "banner": {"r": 4 * ctx["c"] - 6 * ahem}, "plume": {"r": 3 * ctx["c"] + 4 * ahem}})
+    pose = M.idle_v3(f, {"torso": {"r": -1}}, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f == 4:
+        pose = merge(pose, F.expr("o"))
+    return pose
 
 
 SPEED = 81.25
@@ -336,27 +348,38 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the plume flops, the trumpet jolts in her hand
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "trumpet": {"r": 14 * a}, "arm_l": {"r": 20 * a},
-                "plume": {"r": -12 * a}, "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+        return merge(tpt(LOW[0] - 1.0 * a, LOW[1] - 1.5 * a, LOW[2] + 12 * a),
+                     {"plume": {"r": -12 * a}, "banner": {"r": 8 * a}, "hem": {"r": -5 * a}})
+    base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "trumpet")}
+    return K2.hit_v2(k, base, extra=recoil, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C1, C10): deaths_v3 "d1.reel": the blow spins her round to face the viewer, the trumpet swinging out wide and
+# the banner wrapping after it, her knees go, a sway, and she topples over sideways onto her side, the trumpet laid
+# down beside her
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 26.0, 9.0
+#        struck spun  turn  face  sway  over  CONTACT lie
+D_TPT = [(6, 22, 80), (9, 28, 40), (10, 30, 45), (8, 26, 35), (6, 22, 10), (8, 24, -40), (10, 20, -84),
+         (10, 20, -86)]
+D_BAN = [6, 30, 40, 20, 10, -10, -20, -20]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=24.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "trumpet": {"r": -40 * flail}, "arm_l": {"r": 60 * flail}, "hem": {"sz": 0.9},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        return merge(tpt(*D_TPT[kk]), {"banner": {"r": D_BAN[kk]}, "plume": {"r": 14 * ctx["flail"]},
+                                       "hem": {"r": -6 * ctx["knees"]}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "trumpet")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r"))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=93, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -370,12 +393,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

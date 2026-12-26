@@ -187,6 +187,43 @@ export const cottage: KitProp = () => (
   </g>
 );
 
+/**
+ * A farmhouse of the Samurai Age's villages (item15-samurai-age.md 6.12): a steep thatched hip roof with a small
+ * smoke gable, plaster walls framed in dark cedar, a raised wooden floor edge. No shrine, no banner.
+ */
+export const minka: KitProp = () => {
+  const thatch = '#a88e5e';
+  const plaster = '#ece7db';
+  return (
+    <g>
+      <Contact rx={22} />
+      <Cel d="M-17 -15 H17 V0 H-17Z" fill={plaster} band="M7 -19H30V4H7Z" />
+      <path d="M-17 -15 H17 M-17 -2 H17 M-8 -15 V-2 M3 -15 V-2 M12 -15 V-2" stroke="#4a3a2e" stroke-width="1.5" />
+      <Cel d="M-6 -2 V-11 H1 V-2Z" fill="#3a2e26" sw={1.1} />
+      <Cel d="M-23 -13 L-11 -33 H11 L23 -13 Q0 -10 -23 -13Z" fill={thatch} band="M2 -38 L32 -12 V0 H2Z" hi="M-17 -15 L-8 -30 H-4 L-12 -15Z" />
+      <Cel d="M-5 -33 L0 -40 L5 -33Z" fill="#6e5644" sw={1.2} />
+      <path d="M-16 -18 Q-6 -16 4 -19 M-10 -25 Q0 -23 9 -26" stroke={shade(thatch)} stroke-width="1.1" fill="none" stroke-linecap="round" />
+    </g>
+  );
+};
+
+/** A rice drying rack (Samurai): two posts and a rail hung with sheaves, beside the paddies (6.12). */
+export const dryingRack: KitProp = (_t, v) => {
+  const straw = '#c9b06a';
+  const n = 4 + Math.floor(v * 2);
+  return (
+    <g>
+      <Contact rx={18} o={0.2} />
+      <path d="M-15 0 V-22 M15 0 V-22 M-18 -20 H18" stroke={ink(WOOD)} stroke-width="3.4" stroke-linecap="round" />
+      <path d="M-15 0 V-22 M15 0 V-22 M-18 -20 H18" stroke={WOOD} stroke-width="1.7" stroke-linecap="round" />
+      {Array.from({ length: n }, (_, i) => {
+        const x = -12 + (i * 24) / (n - 1);
+        return <Cel key={i} d={`M${x - 2.6} -20 L${x - 3.4} -8 Q${x} -6 ${x + 3.4} -8 L${x + 2.6} -20Z`} fill={straw} band={-11} sw={1.1} />;
+      })}
+    </g>
+  );
+};
+
 /** A haystack. */
 export const hay: KitProp = () => (
   <g>

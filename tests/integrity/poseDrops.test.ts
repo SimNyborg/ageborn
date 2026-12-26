@@ -26,7 +26,7 @@ const UNITS = path.join(ROOT, 'public/art/units');
 
 /** The pipeline's POSE_CLIPS (`tests/integrity/poseClips.test.ts` keeps the lists equal). */
 const POSE_CLIPS = [
-  'kneel_fire', 'kneel_shot', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
+  'kneel_fire', 'kneel_shot', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk', 'board_hop', 'dive',
   'lock_front', 'lock_side', 'lock_roof', 'walk_front', 'walk_side', 'walk_roof', 'hold_front', 'hold_side', 'hold_roof',
   'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
 ];

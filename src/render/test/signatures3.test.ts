@@ -809,10 +809,12 @@ describe('drop 3 in the battle view: the overlay', () => {
     const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['dive'] });
     runTo(s, 3);
     const played: string[] = [];
+    const impacts: (number | undefined)[] = [];
     const view = s.art.views.get('unit.star_fighter') as FakeUnit;
     const orig = view.play.bind(view);
-    view.play = (c) => {
+    view.play = (c, o?: { impactAtMs?: number }) => {
       played.push(String(c));
+      if (c === 'dive') impacts.push(o?.impactAtMs);
       orig(c);
     };
     runTo(s, 40);
@@ -820,6 +822,10 @@ describe('drop 3 in the battle view: the overlay', () => {
     const v = s.art.views.get('unit.star_fighter') as FakeUnit;
     expect(v.root.rotation).toBe(0);
     expect(played).toContain('dive');
+    // played once, its drop timed to the sim's strike (impact tick 45 from the telegraph at tick 5: 40 ticks, 2 s)
+    expect(impacts).toHaveLength(1);
+    expect(impacts[0]).toBeGreaterThan(1900);
+    expect(impacts[0]).toBeLessThanOrEqual(2000);
     s.view.destroy();
   });
 

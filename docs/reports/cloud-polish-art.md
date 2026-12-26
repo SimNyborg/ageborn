@@ -1,5 +1,6 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 2a0e0f01 (Crest Helm optional nits: varied tufts, tapered ends, lower fan, cheek bead)
 READY FOR REVIEW 01619d2e (A3 FIX 1, and the A2 sheets rebuilt CELT-only)
 READY FOR REVIEW f067a771 (D8 nits)
 READY FOR REVIEW 3994bcb2 (Crest Helm, the orchestrator's addition)
@@ -292,7 +293,8 @@ READY FOR REVIEW 5be8a8b8
 
 - Nit 1: the comment above `hat_horned_helm` no longer mentions a neck guard.
 - Nit 2: the crest's top comes down from y 6.6 to 9.4 (the bristle lines with it). On the Profile plate (104 px) and
-  the Customize stage the bark ring now cuts only the verdigris holder, as on main; on VS and Result the crest still
+  the Customize stage the bark ring still touches the crest's top next to the verdigris holder, as on main (corrected
+  after review); on VS and Result the crest still
   stands upright, and at 32 px it is still a red tuft over the gold dome.
 - Nit 3: `docs/decisions.md`, R4 follow-up section (appended): the Attic-not-Corinthian choice and the dropped neck
   guard; also the Crest Helm and the era-bed remaster decisions.
@@ -362,3 +364,13 @@ read it as a timeout of a slow test while the machine was loaded (a dev server a
 | Crest Helm | 3994bcb2 | READY FOR REVIEW |
 | A3 fix | 01619d2e | READY FOR REVIEW |
 | D8 nits | f067a771 | READY FOR REVIEW |
+
+## Crest Helm optional nits (after DONE POLISH-ART)
+
+The orchestrator's last note offered these as optional. `fanCrest` now takes fixed lists of tuft widths and heights
+(13 tufts, widths 0.82-1.2, heights 1.05-1.11 of the outer radius; no randomness), its strands bend slightly, and its
+two ends taper to rounded tips beside the bowl instead of a flat cut at ear height. The fan's outer height drops from
+34 to 31.4 so the ringed Profile plate and Customize stage hide less of it; VS still shows a proud crest. A darker
+aged-bronze bead (`CORIN_DK`, `lo`) runs inside each cheek piece's edge, so the metal is no longer one flat sheet at 72
+px and up and stays clean below 48 px. Nit 5 (the angry blush on a covered face) belongs to the emote layer and is
+left. The decisions file gets a correcting line for the Hoplite ring wording and one for the CELT-only rule.
