@@ -202,3 +202,36 @@ round 1's S1-1, S2-1, S2-2 and the nits, and merges `main-ipy06f`.
 - No Playwright review: no UI ships (the VS chip, the About line and the UI skill tier are requests).
 - I did not re-run the full rating refit, SK7, SK9/SK9b or SK10 this round (round 1 reproduced them on the same code,
   which round 2 does not change), nor the Home-cast trace on IV and VI.
+
+## depth-b round 3: PASS (merge-ready aa38e774cbd649113b0d06bdef328fabe60da1d4)
+
+Reviewed `aa38e774` (round 3's READY line; the tip `cadf88f5` only edits the report). It answers round 2's four nits
+and merges `main-ipy06f` `e698c8bf`, so this round has no merge conflicts left.
+
+### How I checked
+
+- Trial merge onto the current `origin/main-ipy06f` `e698c8bf`: already contained, so the merge is `aa38e774` itself.
+  The builder resolved the two conflicts from round 2 by keeping both sides. Its `docs/decisions.md` holds the same
+  lines as my resolution (sorted diff: one blank line), and there are no conflict markers left.
+- `tsc --noEmit`: pass. `eslint src tools tests`: clean.
+- `vitest run src/meta src/ai src/content src/core src/contracts tests/integrity tools/test`: 173 files, 2,623 tests
+  passed, 2 skipped (goldens and the layer test included).
+- Switch off: the same 36 seeded matches as rounds 1 and 2 hash the same as on main `e698c8bf`.
+- Code since round 2 (`fdb001f4..0351e25e`): a doc comment in `src/meta/levelStep.ts` and its test; no rule, tool
+  or number changes, so round 2's reproductions still hold.
+
+### What holds
+
+1. Tie rule: the comment, the request and the report say "except at exact half steps", and the test now compares with
+   `roundDiv` at every MMR from 0 to 2,500 and counts the 10 ties. This matches my round 2 probe exactly.
+2. O2 tells the owner what the switched skill tier changes, with my numbers (800 → II, 1,000 → III, 1,200 → IV, from
+   1,500 VIII) and what that means for counting wins and the Daily.
+3. The lift direction reads "mostly down", with the L8 exception.
+4. R2 points to its answer.
+
+No FIX items and no new nits.
+
+### Not checked
+
+- As in round 2: no Playwright review (no UI ships), and no rerun of the heavy measurements, since no code they depend
+  on changed.
