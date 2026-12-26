@@ -7,7 +7,7 @@ the row says otherwise, with its 95% interval.
 
 ## Round 3 (2026-12-26)
 
-READY FOR REVIEW: COMMIT_ID round 2's four nits (REV-DEPTH-B round 2 PASS at fdb001f4); main-ipy06f merged in.
+READY FOR REVIEW: aa38e774cbd649113b0d06bdef328fabe60da1d4 round 2's four nits (REV-DEPTH-B round 2 PASS at fdb001f4); main-ipy06f merged in.
 
 1. The skill tier's tie rule: the doc comment, the request and the report now say it equals A6.8's formula except at
    exact half steps (MMR 920, ..., 1,820), where it takes the lower tier; the test compares with `roundDiv` at every
@@ -16,7 +16,7 @@ READY FOR REVIEW: COMMIT_ID round 2's four nits (REV-DEPTH-B round 2 PASS at fdb
 3. The lift direction at card edge −1 reads "mostly down" (L8: 13 of the 23% go up).
 4. R2 points to its answer (S2-2 and (d)).
 
-Code changes: `src/meta/levelStep.ts` (comment only) and `src/meta/test/levelStep.test.ts`. Checks: CHECKS.
+Code changes: `src/meta/levelStep.ts` (comment only) and `src/meta/test/levelStep.test.ts`. Checks after merging main-ipy06f (`docs/decisions.md` and `src/content/index.ts` conflicts, both sides kept): typecheck, eslint, the touched suites with neighbours, goldens and `tests/integrity` (182 files, 2,561 tests).
 
 ## Round 2 (2026-12-25)
 
