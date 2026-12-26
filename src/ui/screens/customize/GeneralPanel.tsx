@@ -17,7 +17,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { accessoryCrop, AvatarLookView, loadWearableArt, randomStarterLook, resolveLook, type AvatarCrop, type ResolvedLook } from '../../components/Avatar';
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
-import { founderSpecial, isFounderTitle } from '../model/founder';
+import { founderSpecial, isFounderTitle } from '../founder/lazy';
 import { TINTS } from '../../components/avatar/palette';
 import { IconButton } from '../../components/Button';
 import { CardArt } from '../../components/CardTile';
