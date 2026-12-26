@@ -5493,3 +5493,18 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   wins against 13 for the Balanced rules on her plan and weights); without them, with all three rules, 12 of 40, and on
   `w4.stone` against Kettle 11 of 30 against 12 for Balanced. Her tuning against the region's targets comes with the
   age's balance pass; she stays off the Ladder until then.
+
+## Item 15 phase 3e: the Samurai save step, planned and not registered (MERGE15; WP8 save; 2026-12-26)
+
+- **`src/save/shogun/step.ts`, planned as the merge's version + 1** (`SHOGUN_SAVE_VERSION`, the one place the number
+  lives, as `MERGE15_SAVE_VERSION`). It joins `migrations/index.ts` in the age's switch-on commit, after the merge's
+  step, with `AGE_IDS` gaining `shogun`; until then it is tested on the merge's frozen v18 fixture brought through the
+  live chain and the merge's step.
+- **What it does is B8's text**: the starter kit at L1 (cards at level 1 with no copies and no NEW mark, save v2's
+  pattern), the starter loadout in every preset that has no Samurai loadout (the Fort slot holding the Earthen Wall
+  where the slot is open, save v11's pattern), and the Road catch-up in save v7's pattern for the eight new items on
+  nodes 300 to 3,600 (the 2,400 forts only with the slot open). An item the save owned before the step pays 60 Amber.
+- **Idempotent by its version**: a doc already at the step's version passes through unchanged, so the Amber is paid
+  once even if the step ran twice. A test also checks that the catch-up list is exactly the Samurai items on nodes
+  below 4,350 in the content, so a Road change that adds one fails the test instead of stranding the item.
+- **No War Path map**: the region's levels are new ids and the neighbour's shift moves windows, not ids.
