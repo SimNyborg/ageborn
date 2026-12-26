@@ -151,16 +151,31 @@ def sashimono(rig, parent, foot, top_z, flag=(13.0, 24.0), crest_r=3.6, name="ba
 
 
 # -- helmets -------------------------------------------------------------------------------------------------------
-def _ridges(g, c, radii, n=7, r=0.45, a0=-150.0, a1=-30.0, top=0.94):
+def _ridges(g, c, radii, n=7, r=0.45, a0=-150.0, a1=-30.0, top=0.94, stop=None):
     """Raised ridges down a helmet bowl (the plates' riveted seams): meridians on the ellipsoid at azimuths a0..a1
-    (the camera's half), from near the crown to the rim."""
+    (the camera's half), from near the crown to the rim. `stop` = (dx, dy, radius): each ridge ends where it reaches
+    that horizontal distance from the vertical axis at c + (dx, dy) (a crown ring it runs up to)."""
     cx, cy, cz = c
     rx, ry, rz = radii
     for k in range(n):
         az = math.radians(a0 + (a1 - a0) * k / max(1, n - 1))
+        el_top = 90 * top
+        if stop is not None:
+            sx, sy, sr = stop
+
+            def gap(el_deg):
+                e = math.radians(el_deg)
+                return math.hypot(1.02 * rx * math.cos(e) * math.cos(az) - sx,
+                                  1.02 * ry * math.cos(e) * math.sin(az) - sy) - sr
+            if gap(el_top) < 0:
+                lo, hi = 8.0, el_top
+                for _ in range(32):
+                    mid = 0.5 * (lo + hi)
+                    lo, hi = (mid, hi) if gap(mid) >= 0 else (lo, mid)
+                el_top = lo
         pts = []
         for j in range(7):
-            el = math.radians(8 + (90 * top - 8) * j / 6)
+            el = math.radians(8 + (el_top - 8) * j / 6)
             pts.append((cx + 1.02 * rx * math.cos(el) * math.cos(az), cy + 1.02 * ry * math.cos(el) * math.sin(az),
                         cz + 1.02 * rz * math.sin(el)))
         for p, q in zip(pts, pts[1:]):
@@ -170,11 +185,11 @@ def _ridges(g, c, radii, n=7, r=0.45, a0=-150.0, a1=-30.0, top=0.94):
 
 def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", laced=True, flaps=True,
            guard_lames=3):
-    """The samurai helmet on `joint`: a lacquered bowl (its rim at c's z) with iron ridges and a gold crown ring, a
-    short peak lifted clear of the eyes, a medium flared neck guard of `guard_lames` laced lames (team-dark lacing,
-    lacquer edges) open at the face from the ear forward, two small turned-back flaps at its front edges behind the
-    cheek, and the crest (`culm`: a single front crest, a gilt bamboo culm, two nodes and a flat-cut top, no leaf;
-    `fan`: a plain half-open fan turned to the camera; None).
+    """The samurai helmet on `joint`: a lacquered bowl (its rim at c's z) with ridges running up to a low gold crown
+    ring (tehen) round a dark opening, a short peak lifted clear of the eyes, a medium flared neck guard of
+    `guard_lames` laced lames (team-dark lacing, lacquer edges) open at the face from the ear forward, two small
+    turned-back flaps at its front edges behind the cheek, and the crest (`culm`: a single front crest, a gilt bamboo
+    culm, two nodes and a flat-cut top, no leaf; `fan`: a plain half-open fan turned to the camera; None).
 
     Review round 1 (docs/feedback/samurai-pilot.md items 3 and 4): the two side horns read as cat ears, and the peak
     and the flaps covered the near eye. The face must keep its eye white and pupil at 62 px, as under every Medieval
@@ -184,13 +199,28 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", l
     g = Geo().blob((cx, cy, cz), (rx, ry, rz), p=2.15)
     g.clip((0, 0, cz - 0.2), (0, 0, -1))
     rig.part(joint, g, LACQUER)
-    g = _ridges(Geo(), (cx, cy, cz), (rx, ry, rz), n=5, r=0.32, a0=-150, a1=-30)
+    # the crown ring (tehen): a low, thin gold rim round a dark opening, set almost flush in the crown as the ring
+    # fitting round a real helmet's crown hole is. Review round 3 (F1) found a pale disc in it; two things made it:
+    # - Geo.lathe closes a profile's last ring with a flat face, so a flat gold metal cap covered the opening, and any
+    #   face turned up on a metal part takes the white highlight (+Z is 27 deg from HIGHLIGHT_DIR, inside the metal
+    #   threshold). Now the ring is open: the metal band shows only its near-upright outer wall (no highlight), the
+    #   rolled lip over it is plain lit gold (no highlight, no grazing rim), the opening is a flat dark lacquer plug
+    #   0.2 lu under the lip, and the band's and the lip's closing faces lie under the plug.
+    # - The detail standard's 2D top rim (look2d.top_rim, L3) repaints the top 1.35 lu of the silhouette with a lifted
+    #   copy of the colour beneath (here the bowl's grey and its white ridges). Standing 1.3 lu proud of the crown,
+    #   the ring was the silhouette's top, so the rim turned its whole top into a pale cap on a gold band. Now the lip
+    #   stands 0.3 lu proud of the crown point (the plug 0.1, so the bowl never shows through it): the rim runs over
+    #   the crown as on every helmet, with no bump to make a cap, and the ring keeps its gold rim and dark centre.
+    # The ridges end at the ring (stop), so none pokes through the plug.
+    tx, tr = cx - 0.8, 2.80                              # the ring's axis (a little behind the crest) and outer radius
+    g = _ridges(Geo(), (cx, cy, cz), (rx, ry, rz), n=5, r=0.32, a0=-150, a1=-30, stop=(tx - cx, 0.0, tr + 0.16))
     rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0)
-    g = Geo().lathe([(2.4, 0), (2.8, 0.5), (2.6, 1.3), (1.6, 1.8)], (cx - 0.8, cy, cz + rz * 0.95), segs=16)
-    rig.part(joint, g, GOLD, finish="metal", outline=0.5)              # the crown ring (tehen)
-    # its opening is dark lacquer, no gloss: the bowl's highlight showed through as a pale centre under the fan crest
-    # (review round 2 nit), and nothing on a helmet may read as a disc
-    g = Geo().blob((cx - 0.8, cy, cz + rz * 0.95 + 1.35), (1.95, 1.95, 0.42), p=2.0)
+    t0 = (tx, cy, cz + rz - 1.0)                         # the lathe origin, 1 lu under the crown: the band's foot
+    g = Geo().lathe([(2.35, 0.0), (2.75, 0.45), (2.72, 1.05), (1.90, 1.05)], t0, segs=18)
+    rig.part(joint, g, GOLD, finish="metal", outline=0.5)
+    g = Geo().lathe([(2.72, 1.0), (tr, 1.12), (2.64, 1.24), (2.30, 1.30), (2.00, 1.22), (1.90, 0.9)], t0, segs=18)
+    rig.part(joint, g, GOLD, outline=0.3, highlight=False)
+    g = Geo().lathe([(0.0, 0.4), (2.0, 0.4), (2.0, 1.10), (0.0, 1.10)], t0, segs=18)
     rig.part(joint, g, LACQUER, outline=0, highlight=False)
     # the brow band and the short peak (mabizashi): a thin lit lip standing out level from the band, its front tipped
     # up a little, so it shades the brow but never the eye

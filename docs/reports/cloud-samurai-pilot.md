@@ -4,7 +4,8 @@ Branch `samurai-pilot` (from `main-ipy06f`). Scope: docs/design-history/item15-s
 gate. Nothing else is modelled until the owner's look check passes. No content rows, no sim or gameplay change, no
 manifest entry: the pilot units are rendered only by `art/blender/tools/samurai_pilot_sheet.py`.
 
-**Read round 3 first** (the last section, with its boards in `docs/reports/samurai-pilot/r3/`). The round 1 sections
+**Read round 4 first** (the last section: the helmet's crown ring, board `docs/reports/samurai-pilot/r4/tehen.webp`),
+then round 3 (its boards in `docs/reports/samurai-pilot/r3/`, regenerated in round 4). The round 1 sections
 below ("What to look at" through "Decisions and open points", and "Summary (round 1)" with its "Til ejeren") describe
 the first pass and are superseded: the horned helmet, the war curtain and the round 1 PNG sheets are gone. Round 2 is
 kept as the history of the answers to review round 1.
@@ -126,7 +127,9 @@ python3 tools/samurai_pilot_sheet.py compose $D <out dir>
 - Round 1: FIX (six S1, ten S2, five nits). Answered in round 2 below, on branch `samurai-pilot2` (from
   `samurai-pilot` d5ceaed5 with `main-ipy06f` merged in).
 - Round 2 (REVIEW at bf9fd784): FIX (two S2: F1 the war hat's half-buried mark, F2 the missing evolve capture; ten
-  nits). Answered in round 3 at the end of this report.
+  nits). Answered in round 3.
+- Round 3 (REVIEW at 31d77171): FIX (one S3: the crown ring still showed a pale disc, though round 3 said it was
+  fixed; five nits). Answered in round 4 at the end of this report.
 
 ## Round 2: answers to review round 1
 
@@ -315,7 +318,7 @@ Made as the orchestrator asked: installed locally, captured, and only the captur
 | The culm rounds into a lobe at 62 px | Taller and slimmer (16.5 lu long, 1.4 lu radius, was 14.5 and 1.75), leaning 10 degrees, its two nodes standing out of its line (1.45x) and a thinner interior line (0.35 lu). At 62 px it is a slim upright stem with two bands (`r3/nits.webp`, bottom row). |
 | The Tenshu's roof fish read as two curled points | Left for the real model, as the review says (item 14). |
 | The loose's arc sits on the face and the hat's brim | The one thin arc now runs along the string's lower half, a little behind it, under the arrow and clear of the face, the hat and the body; the few release lines in front of the hand stay. At phone scale it reads as the string's snap, and the face keeps only its own eye white (`r3/nits.webp`, bottom row). |
-| The rider's crown ring has a pale centre under the fan crest | The crown ring's opening is plugged with dark lacquer with no gloss (the bowl's highlight showed through it). It is shared by both helmets. |
+| The rider's crown ring has a pale centre under the fan crest | **Wrong, corrected in round 4.** This round said the opening was plugged with dark lacquer because the bowl's highlight showed through it. Neither was true: the lathe closed the ring with a flat gold metal cap at 1.8 lu, the plug's top (1.77 lu) sat under it unseen, and the pale disc was the cap's own metal highlight, made paler still by the 2D top rim. The disc was unchanged. |
 | Stale docstrings | `kabuto` names the culm with no leaf; `katana` names the pale silk wrap. |
 | The report's round 1 sections are stale | Marked superseded at the top of the report and in their headings; round 2's wrong claims (the hat's ring, the "1280 x 720 at game scale" boards) are corrected where they stand. |
 | item15 6.1's palette table | Lacquer #312C2A (lit edge #6A615B), and the two other colours round 2 lifted for the same reason: iron grey #666B72 and faded indigo-grey #5A5F6B, in the table and in the draft A11 row (decisions.md, round 3). The DESIGN A11 row waits for the age to land. |
@@ -362,7 +365,9 @@ The archer's die frame 6 is the closest call (18.03%, round 2 18.2%: the plaster
 | `lane_idle_dk.webp`, `lane_act_dk.webp` | The same in REVIEW's true-scale 1280 x 720 DPR 2 capture (1400 lu, Footman 62 CSS px). |
 | `contact_62px.webp`, `silhouettes.webp`, `strip_*.webp` | The pilot sheets, regenerated from round 3's renders. |
 
-The `r2/` boards stay for comparison.
+The `r2/` boards stay for comparison. Round 4 regenerated the lane boards, `nits.webp` and the sheets from its own
+renders (the crown ring changed on the Foot Samurai and the Stirrup Spear); `evolve_ph.webp` and `hat_mark.webp` are
+round 3's.
 
 ### AI tells pass (round 3, `ai-tells.md` Part 8, the art rules)
 
@@ -373,7 +378,8 @@ The `r2/` boards stay for comparison.
 3. No residue: yes. The evolve install lived only in a throwaway worktree; nothing in the manifest, content or
    strings, and the committed files are the art modules, the docs and the boards.
 4. One measured look: unchanged from round 2 (outline and light match; the value range is still darker, item 7).
-5. Materials read: the lacquer, cedar and gilt as in round 2; the tehen no longer shows a pale disc.
+5. Materials read: the lacquer, cedar and gilt as in round 2. (Wrong in round 3, corrected in round 4: this point said
+   the tehen no longer showed a pale disc; round 3's own renders show the disc unchanged.)
 6. Things work: the horse has its ears, the crest is a whole ring or diamond on both sides, the string's snap sits on
    the string.
 
@@ -386,3 +392,105 @@ lavet endnu. Desuden: mærket på bueskyttens hat er nu en hel ring (og en hel d
 fået sine ører tilbage, og bambus-pynten på hjelmen er slankere. Se først evolve-billedet, derefter
 `r3/hat_mark.webp` og `r3/nits.webp`. Fortæl mig, om udseendet holder; jeg modellerer ikke flere samurai-enheder, før
 du har sagt god for det.
+
+## Round 4: answers to review round 3
+
+Branch `samurai-pilot2`. REVIEW's round 3 verdict was FIX with one S3 item: the crown ring (tehen) still showed a pale
+disc, though round 3 said it was fixed. Art and docs only: `kit_samurai.py` changes (the kabuto's crown ring and its
+ridges); nothing in the manifest, the content, the strings or the sim. New board:
+`docs/reports/samurai-pilot/r4/tehen.webp`; round 3's lane boards, nits board and sheets regenerated from round 4's
+renders.
+
+### F1: the crown ring is a thin gold rim round a dark centre
+
+Round 3's claim was wrong (corrected where it stands: its nit row and its AI tells point 5), and its cause was wrong
+too. Two things made the pale disc:
+
+1. **The lathe's cap**, as REVIEW found. `Geo.lathe` closes a profile's last ring with a flat face, so a flat gold metal
+   cap covered the opening at 1.8 lu and round 3's dark plug (top 1.77 lu) sat under it, never seen. On a metal part any
+   face turned up takes the white highlight here: +Z lies 27 degrees from `HIGHLIGHT_DIR`, inside metal's threshold
+   (0.86, about 31 degrees). The cap's own highlight was the disc; the bowl never showed through.
+2. **The 2D top rim** (`look2d.top_rim`, the detail standard's L3), which REVIEW's scratch test also ran into (the lip
+   still near-white over a dark slit). On the finished frame it repaints the top 1.35 lu of the silhouette (1.4 lu on
+   the rider: 0.35 cover, 0.6 to 0.65 full, 0.4 fade) with a copy of the colour beneath, carried up from deeper inside
+   and raised about half way to white: here the bowl's grey and its white ridges. The ring stood 1.3 to 1.4 lu proud of
+   the crown and was the silhouette's top wherever nothing rose behind it, so the rim turned its whole top, opening and
+   all, into a pale cap on a gold band. An open ring alone does not survive this: with the cap gone and the plug in
+   view, the Cycles frame shows a clean gold rim round a dark centre and the finished frame still a pale top over a dark
+   slit (`r4/tehen.webp`, third row, left pair).
+
+What changed, in `kit_samurai.kabuto`, so on every samurai helmet in the age:
+
+- **The ring is open.** A metal band whose outer wall stands near upright, so no face of it turns up into the
+  highlight; a rolled lip over it in plain lit gold (no highlight, no grazing rim); the opening a flat dark lacquer
+  plug 0.2 lu under the lip. The band's and the lip's closing faces lie under the plug.
+- **The ring sits low**, as the fitting round a real helmet's crown hole does: the lip stands 0.3 lu proud of the crown
+  point (was 1.3 to 1.4), the plug 0.1 lu, so the bowl cannot show through it. The L3 rim now runs over the crown as on
+  every helmet in the game, with no bump for it to turn into a cap, and the ring reads just under it.
+- **The five ridges end at the ring** (a `stop` on `_ridges`, solved per ridge), so none pokes through the plug; they
+  used to run on under the solid ring.
+
+Checked as REVIEW asked: `samurai_pilot_sheet.py render foot_samurai|stirrup_spear ... --scale 6 --frames
+idle:0,attack:3`. In all four frames the ring is a thin gold rim round the plug's dark lacquer (about #302B29 in the
+finished frame), at the fan's base on the rider. Its brightest pixel is lit gold, #DEC58A to #EFD193, where round 3's
+was #FBF6E8 on the Foot Samurai and #FDF9F1 on the rider (`r4/tehen.webp`, top two rows). At 62 px there is no bright
+dot at the crown or at the fan's base: the brightest pixel in an 8 lu box round the ring falls from #E6DDCD and #EBE5DB
+to #B1A99C and #B9B2A8, which is a ridge of the bowl, not the ring (last two rows, and the regenerated lanes).
+
+### The nits
+
+| Nit | Round 4 |
+|---|---|
+| The shared evolve's spark burst at the keep (3.6 s) | It is the shipped evolve, white, with no disc, so not the pilot's. Noted for the age's own evolve: check that frame against 6.10's "no rays behind any keep". |
+| The 133-frame evolve shows the motion better than six stills | Kept out of the repo (2 MB WebP, 15 fps, the same round 3 capture). It can be shown to the owner on request. |
+| The horse's mane locks read as a small saw-tooth at 62 px | Left as the review says (it reads as mane). |
+| The archer's death frame 6 at 18.03% team share | Unchanged (the archer does not change this round); to watch if the hat or the banner shrink. |
+| Still open from round 1 (S2) | Unchanged, before the other 17 troops and not before the look check: 7 value (dark share), 9 the raise reaches only the brim, 10 the spear cocked at the shoulder, 12 the deaths wait for motion-lib, 14 the Tenshu, 15 the reference board. |
+
+### Checks (round 4)
+
+Every unique frame of the Foot Samurai and the Stirrup Spear re-rendered at render scale 2 (and their diamond key
+frames; the archer, the neighbours and the bases are unchanged since round 3). No clip changed, so the contracts and
+timing stand (attack 680 and 1230 ms, impactAt 0.4265 and 0.4634). Team share and the colour rule moved by at most
+0.2 points:
+
+| unit | clip | frames | ms | team share min (frame) | colour rule max | clipped |
+|---|---|---|---|---|---|---|
+| foot_samurai | idle | 6 | 920 | 25.4% (2) | 1.1% | none |
+| foot_samurai | walk | 8 | 616 | 24.7% (5) | 1.1% | none |
+| foot_samurai | attack | 11 | 680 | 24.4% (0) | 1.3% | none |
+| foot_samurai | hit | 5 | 310 | 25.5% (2) | 1.1% | none |
+| foot_samurai | die | 9 | 695 | 21.6% (4) | 1.0% | none |
+| foot_samurai | first_cut | 7 | 310 | 24.2% (1) | 1.4% | none |
+| foot_samurai | sheathe | 5 | 400 | 24.4% (2) | 1.1% | none |
+| foot_samurai | idle_spent | 6 | 920 | 23.8% (1) | 1.1% | none |
+| stirrup_spear | idle | 6 | 900 | 19.9% (5) | 0.6% | none |
+| stirrup_spear | walk | 8 | 740 | 19.1% (7) | 0.6% | none |
+| stirrup_spear | attack | 10 | 1230 | 18.6% (3) | 0.8% | none |
+| stirrup_spear | hit | 5 | 310 | 19.8% (4) | 0.6% | none |
+| stirrup_spear | die | 8 | 990 | 18.4% (2) | 0.6% | none |
+
+### What to look at (round 4)
+
+| Board | What it shows |
+|---|---|
+| `r4/tehen.webp` | The crown ring at scale 6 (x2): round 3 (Foot Samurai idle, Stirrup Spear idle and attack 3), round 4 (the same plus the Foot Samurai's attack 3); why it took two changes (the open ring at round 3's height, Cycles frame and finished frame; round 4's low ring, the same pair); then round 3 and round 4 at phone scale (x4). Start here. |
+| `r3/lane_*_ph.webp`, `r3/lane_*_dk.webp`, `r3/nits.webp`, `r3/contact_62px.webp`, `r3/silhouettes.webp`, `r3/strip_*.webp` | Round 3's boards, regenerated from round 4's renders. |
+
+### AI tells pass (round 4, `ai-tells.md` Part 8, the art rules)
+
+1. Specific, not average: yes. The tehen is the fitting round a kabuto's crown hole, low and open, with the ridges
+   running up to it; nothing on the helmet reads as a disc, and no sun disc, rays or emblem anywhere.
+2. Seen in its set: yes, at scale 6 in four frames and at both true scales in the lanes beside the six neighbours.
+3. No residue: yes. Only the kit module, the docs and the boards change.
+4. One measured look: unchanged; the ring now takes the same top rim as every other helmet.
+5. Materials read: the gold rim is lit gold with a dark centre, on the finished frame and not only in Cycles.
+6. Things work: the ridges meet the ring; none shows through its opening.
+
+### Til ejeren (runde 4)
+
+Den lille guldring øverst på samuraihjelmen viste stadig en hvid plet, selv om jeg skrev, at den var rettet. Det var
+forkert, og det beklager jeg. Nu er ringen åben og sidder lavt i hjelmen: en tynd guldkant om et mørkt hul, også i
+telefonstørrelse, hvor der ikke længere er en lys prik. Se `docs/reports/samurai-pilot/r4/tehen.webp` (øverst før,
+derunder nu). Den fulde evolve-animation fra runde 3 kan jeg vise dig, hvis du vil se den. Fortæl mig, om udseendet
+holder; jeg modellerer ikke flere samurai-enheder, før du har sagt god for det.

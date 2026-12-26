@@ -5453,3 +5453,16 @@ Answers to REVIEW's round 2 FIX (F1, F2 and the nits); details in `docs/reports/
 - **The evolve capture borrows the Gunpowder slot locally**: `shogun` is not an AgeId, so for the 844 x 390 capture the
   pilot sheets were installed over the Gunpowder base and three Gunpowder troops in a throwaway worktree, and only the
   capture is committed. The shipping age gets its own AgeId, sheets, scene and evolve.
+
+## Samurai Age art pilot, round 4 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 3 FIX (the crown ring's pale disc); details in `docs/reports/cloud-samurai-pilot.md`
+(round 4).
+
+- **The kabuto's crown ring (tehen) is low and open**: a metal band with a near-upright wall, a plain lit gold lip
+  (no highlight) 0.3 lu proud of the crown point, and a dark lacquer plug 0.2 lu under the lip; the bowl's ridges end
+  at the ring. It is shared by every samurai helmet in the age.
+- **Small or dark details at the top of a silhouette are judged on the finished frame**: the detail standard's 2D top
+  rim (L3) repaints the top 1.35 to 1.4 lu of the silhouette with a lifted copy of the colour beneath, so anything that
+  stands proud there (a knob, a ring, a dark opening) becomes a pale cap. Such details sit flush or below that band,
+  and no lathe is closed over an opening with a metal finish (its flat cap always takes the white highlight).
