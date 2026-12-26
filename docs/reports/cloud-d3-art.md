@@ -1,6 +1,23 @@
-READY FOR REVIEW 854ba452
+READY FOR REVIEW 8d265da5
 
 # Cloud builder ART-3: report
+
+## Push 3 (8d265da5): the Board Bandit and the Hover Tank
+
+Merged `origin/main-ipy06f` at `17476237` first (MOTION-LIB push 11, the machines' death dust on the contact frame).
+With this push every required item of the brief is done.
+
+| Item | What I did |
+|---|---|
+| Board Bandit (`void_skimmer`) `board_hop` | Rendered from MOTION-LIB's fixed script and installed: `cosmic/void_skimmer.sig.x` (no drop owns it yet; C3b), 123,927 bytes = 121.0 KB, under ART-2's 150.1 KB. 7 frames, [50, 70, 80, 90, 90, 100, 110] ms = 590 ms, one-shot, `impactAt` 0.339 (frame 3, the kick). Crouch, the board pops about 22 lu, the back foot kicks out at the top with a streak and a burst, a squash and dust on landing, ride-out. No clipped frames. Core and `.x` sheets byte-identical after the re-render; the damage file gains only the `board_hop` rows (checked by parsing both sides); `rider` family kept. A trample is instant in the sim, so the length is the view's own, as with `hop_back`. Evidence: `docs/reports/d3-art/board-bandit-board-hop-preview.png` (full and game scale, both teams, silhouettes). |
+| The board hop's view wiring (answer 4) | `SignatureState.trampled` queues the trampler (`kicks`); `updateKicks` plays `board_hop` on it when its view has the pose, once per pass: a trample within `KICK_GAP_MS` (600 ms, the clip's length) of its last kick is the same pass. `board_hop` joins the atlas `CUT_IN_POSES`. Test in `signatures2.test.ts`: two tramples in one pass are one kick and a third a second later is another (fails with the gap at 0); a view without the clip only tramples. The Board Bandit is not in drop 3's content yet, so no scene plays it in a battle. |
+| Hover Tank `charge` | Re-rendered from the fixed script. Core, `.x` and the charge sheet come out the same as installed (the charge PNG differs in 497 of 1,560,576 px, PNG encode noise), so I installed nothing and the live files stay byte-identical. Judged frame by frame: the hull noses down 11 degrees, the rear jets flare in a pulse, a pale dust trail under the rear pads; it reads clearly apart from the walk at game scale. Its speed is the Momentum default (1.5x its walk) because drop 3's content has no Hover Tank timing yet (C3b); when C3b sets one, the clip follows it. The sheet is 268 KB, over ART-2's average, like the Tankette's: per answer 2 I leave it until a size budget fails. A cut to 4 unique frames is possible (the hull bob, the jet pulse and the dust repeat every 4 frames), but the odometer that measures its ground speed runs over 8, so I would not do it without a request. Evidence: `docs/reports/d3-art/hover-tank-charge-preview.png`. |
+| Nit 1 of push 2 (the relock dust beside two or three carriers) | I staged three Sandbag Carriers with a Mortar Team against three rifle troops in a temporary local copy of `r.sandbag` (not committed) at 844x390. In the brawl the hit puffs and the mortar's ring and cloud are far bigger than the carriers' slam dust, which reads as part of each relock, not as noise. I kept the relock dust. |
+
+**Checks:** typecheck and lint clean; the whole suite 581 files, 11438 passed, 3 skipped; `npm run build` clean.
+
+**Not done (optional, only after this set is reviewed):** Dive Bomber `dive`, Ghillie Sniper `aim`, Sticky Bomber
+`detonate`, Strafer `strafe`, Dish Crawler `aim`, Moonlings `hop_back`, the Drone Carrier `deck` anchor.
 
 ## Push 2 (854ba452): the answers and nits on push 1
 

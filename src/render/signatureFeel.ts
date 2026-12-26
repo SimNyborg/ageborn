@@ -335,6 +335,8 @@ export class SignatureState {
   readonly spots: SigSpot[] = [];
   /** Troops that backstepped since the view last looked (a `hop_back` clip when the view has one). */
   readonly hops = new Set<number>();
+  /** Overrun troops that ran over a troop since the view last looked (a `board_hop` clip when the view has one). */
+  readonly kicks = new Set<number>();
 
   // Drop 3 (A18.17.18): only drop-3 events fill these
 
@@ -395,6 +397,7 @@ export class SignatureState {
 
   trampled(id: number, by: number, tick: number): void {
     this.tumbles.set(id, { tick, by });
+    this.kicks.add(by);
   }
 
   rampaged(id: number, stacks: number, tick: number): void {
@@ -544,6 +547,7 @@ export class SignatureState {
     this.tumbles.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
+    this.kicks.delete(id);
     // drop 3: a carrier that falls takes its charges with it; a fallen diver's mark goes with the sim's `spoiled`
     this.fuses.delete(id);
     this.hands.delete(id);
@@ -709,6 +713,8 @@ export class SignatureOverlay {
   /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
   private clockMs = 0;
+  /** When each Overrun troop last kicked (`clockMs`): one `board_hop` per pass. */
+  private readonly kickedAt = new Map<number, number>();
   private marchPx = 0;
   // Drop 2 (A18.17.17)
   private readonly spotG = new Graphics();
@@ -780,6 +786,7 @@ export class SignatureOverlay {
     this.updateTunnels(gameDt);
     this.updateRampage();
     this.updateHops();
+    this.updateKicks();
     this.drawSpots();
     // drop 3
     this.updateFuses(gameDt);
@@ -1695,6 +1702,25 @@ export class SignatureOverlay {
     }
   }
 
+  /**
+   * Overrun: a view with a `board_hop` clip (the Board Bandit's hop and kick, ART-3) plays it on the trampler, once per
+   * pass: a pass over a packed group tramples several troops within a few ticks, and a restart on each would stutter
+   * the board, so a kick within `KICK_GAP_MS` of the last one is skipped.
+   */
+  private updateKicks(): void {
+    if (this.state.kicks.size === 0) return;
+    for (const [id, at] of this.kickedAt) if (this.clockMs - at >= KICK_GAP_MS) this.kickedAt.delete(id);
+    for (const id of this.state.kicks) {
+      const u = this.host.unit(id);
+      const v = u?.view as (UnitView & PoseView) | undefined;
+      const last = this.kickedAt.get(id);
+      if (!u || u.dying || v?.hasPose?.('board_hop') !== true || (last !== undefined && this.clockMs - last < KICK_GAP_MS)) continue;
+      u.view.play('board_hop');
+      this.kickedAt.set(id, this.clockMs);
+    }
+    this.state.kicks.clear();
+  }
+
   /** Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). */
   private updateHops(): void {
     if (this.state.hops.size === 0) return;
@@ -2075,6 +2101,9 @@ export class SignatureOverlay {
     return [...this.glints.keys()].sort((a, b) => a - b);
   }
 }
+
+/** The Board Bandit's `board_hop` is 590 ms (ART-3): a trample within this long of its last kick is the same pass. */
+const KICK_GAP_MS = 600;
 
 /** Where a second and third charge sit on a hull beside the first (lu, facing +x; the first sits at the hit centre). */
 const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
