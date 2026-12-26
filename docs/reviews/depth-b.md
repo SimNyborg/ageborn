@@ -235,3 +235,76 @@ No FIX items and no new nits.
 
 - As in round 2: no Playwright review (no UI ships), and no rerun of the heavy measurements, since no code they depend
   on changed.
+
+## depth-b round 4: PASS (merge-ready 8c725699f0ce0b0ed14287ea183035494cc27ae7)
+
+Reviewed `8c725699` (round 4's READY line; the tip `1b7b704b` only edits the report). This round carries out the
+orchestrator's answers in `docs/feedback/depth-b.md`: O1 (measure +3% against +3.5%, keep the closer) and O2 (phase B's
+bots and the measured skill tier on the Ladder only, with a test that War Path, Skirmish and Daily profiles are today's).
+
+### How I checked
+
+- Trial merge onto the current `origin/main-ipy06f` `d410a4a9`: already contained, so the merge is `8c725699`.
+- `tsc --noEmit`: pass. `eslint src tools tests`: clean.
+- `vitest run src/ai src/meta src/contracts src/content src/core src/app src/sim tests/integrity tools/test`: 3,862
+  passed, 3 skipped, 3 timed out while my rating run shared the CPU (`matchSetup` round 4 test, `foundPlayer`, `sim/paths`).
+  Rerun alone: all 63 tests of those three files pass (see nit 2).
+- Switch off: the same 36 seeded matches hash the same on the merge as on main `d410a4a9` (and main's hashes are
+  unchanged since `e698c8bf`).
+- Re-ran, same seeds: SK10 at +3% (`skill --mode full --rows SK10 --formats short,standard --ai-rules
+  depth-b,floor-home,floor-counter --floor phase-in --seed 58001 --patch tools/patches/item58-change5.json`, 6,400
+  matches); the rating refit (`rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch
+  tools/patches/item58-change5.json`, 7,600 matches); criterion 3 and the lift shares through `ratingModel` on the
+  stored table.
+- Read the code: `botProfileFor` is the only place the game builds a General's profile (`matchSetupFor` and the dev
+  replay page), and `battle.ts` passes that profile to `createBot`; the autopilot and tutorial paths build their own
+  profiles without `arena`.
+
+### What holds
+
+- **O1.** All eight SK10 cells reproduce to the decimal (L5 +1 65.1% Short, 71.4% Standard; L5 +2 80.6% / 82.6%; the
+  pooled edge 132 [125, 140]), with 0 of 6,400 crashed. The choice follows the orchestrator's rule: +3% misses 70% by 4.9
+  points in its worse format (Short), +3.5% by 7.6 (Standard). The report says openly that Short at L5 +1 sits just
+  under 66%. `levelStepBp: DEPTH_B_LIVE ? 300 : 500`, the patch holds 300, a test keeps them equal, and +3.5% stays
+  measurable as `item58-change5-350.json`.
+- **The refit.** Anchors (594 … 1,442), all ten pair rows with their intervals and the three level-edge intervals
+  reproduce exactly; 0 of 7,600 crashed. The stored `levelPoints` (L1-L4 170, L5-L6 140, L7-L10 150) follow from the
+  fits by the table's nearest-level rule.
+- **Criterion 3.** On the stored table: 12 of 12, win rates 59.8-60.7%, finals 1,297-1,309; the bot's level moves in
+  43.4% of battles, by two in 1.1%, up in 29.5% (without the cost 75.8%, 27.1%, 44.4%). The rating tool's own phase B
+  rows agree (12 of 12, worst 1,309 and 60.7%). The 2b row (9 of 12) also matches.
+- **O2.** `botProfileFor` sets `arena` and `matchesPlayed` for `mode === 'ladder'` only, and `liveBot` plays phase B
+  only for a profile with `arena`, so a profile from any other mode is today's bot whatever the switch says. The new
+  `matchSetup` test builds each mode from one save and plays the opponent with the switch on and off: War Path,
+  Skirmish, the Daily and Conquest give one hash, the Ladder two; their profiles carry neither field. The AI test adds
+  the same check at the `liveBot` level. This is the test the orchestrator asked for, and it is meaningful (the Ladder
+  case proves the switch does something).
+- The skill tier keeps A6.8's mapping (it serves only War Path, Conquest and the Daily); the request's section 6 is on
+  hold and says so; `skillTierFromAnchors` stays with its test (now tier X at the top, since VIII-X no longer pool).
+- The report is honest about what O2 cannot cover: `levelStepBp` is battle content, so with the switch on a card level
+  is worth +3% in every mode (question R5).
+
+### Nits (no fix needed before merge)
+
+1. **Two level edges are rounded up by one.** The fits are L3 165.46, L5 139.48, L8 154.85 (`reports/rating.json`),
+   which the tool prints as 165, 139 and 155. The report's refit table and the comment in `src/content/levelStep.ts`
+   say 166 and 140. Nothing derived changes (170, 140 and 150 are right), but write 165 and 139.
+2. **The new `matchSetup` test is slow for the default 5 s timeout.** It plays ten 6,000-tick matches: 3.5 s alone, and
+   it timed out at 10.5 s in my loaded run. Main had the same problem with whole-match AI tests and gave them 60 s
+   (`2ff566bb`). Give this test an explicit timeout so it cannot flake in CI.
+
+### For the orchestrator (R5, not a FIX)
+
+The builder's advice is to keep one level step for all modes. Its reason ("R2F tuned the War Path with both sides at
+the level's bot level, where the step cancels out") holds only for a player whose cards match the level's bot level.
+A player one level above it wins a tier V mirror about 65-71% at +3% instead of about 76-80% at +5% (SK10), and one
+level below gains the same. So with the switch on, the War Path does move for players whose card levels differ from
+the level's, which is what O2 wanted to avoid. Whether that matters depends on how far real War Path players sit from
+the bot level, which nobody has measured. Either accept it (one rule for levels is easier to explain), or put the step
+in `MatchConfig` before the switch goes on. That choice is yours; the code here is correct for the brief as written.
+
+### Not checked
+
+- No Playwright review: no UI ships (the VS chip and About line are still a request).
+- SK7, SK9/SK9b, the Home-cast trace and the bait guards: not rerun; both sides play at one level there, so the step
+  does not enter, and the AI code they measure is unchanged since round 3.
