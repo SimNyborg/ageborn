@@ -127,7 +127,8 @@ export function randomStarterLook(seed: number): ResolvedLook {
  * Stand-in looks for Generals whose portrait is not drawn yet, tagged `placeholder` (CLAUDE.md "no AI tells": tagged and
  * blocked from a release; `test/placeholderLooks.test.ts`). Lady Angler (item 15, 7.1) gets a plain, frank face of
  * starter parts until the art round draws her, so she never borrows a random Commander's face. The look follows her
- * brief's guards: a straight mouth, no headwear, no accessory, a slate field (no sun background).
+ * brief's guards (7.1): long hair worn straight (no bun, no topknot, no hairpins), a straight mouth, no headwear, no
+ * accessory, a slate field (no sun background). No starter cloth tint is 7.1's plum; charcoal stands in.
  */
 export const PLACEHOLDER_GENERAL_LOOKS: Readonly<Record<string, { look: ResolvedLook; placeholder: true }>> = {
   angler: {
@@ -139,7 +140,7 @@ export const PLACEHOLDER_GENERAL_LOOKS: Readonly<Record<string, { look: Resolved
         brows: 'brows_raised',
         nose: 'nose_small',
         mouth: 'mouth_flat',
-        hair: 'hair_bun',
+        hair: 'hair_long',
         facialHair: 'beard_none',
         headwear: 'hat_none',
         top: 'top_robe',

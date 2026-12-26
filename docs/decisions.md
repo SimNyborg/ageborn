@@ -5947,3 +5947,22 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
 - **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
   chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
   (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+
+## Item 15 phase 3 round 3: Lady Angler's hair, the VS quote, the victory sun gate, the boss tag (MERGE15, 2026-12-26)
+
+- **Her stand-in has long hair** (FIX 1): `hair_long`, as 7.1 asks ("long, worn straight or tied low at the back: no
+  bun"); `placeholderLooks.test.ts` refuses `hair_bun` and `hair_topknot` for her. No starter cloth tint is 7.1's
+  plum (the purple is far brighter), so charcoal stays until her portrait.
+- **The VS quote** takes the personality line's ink stroke and drop (release review F7) and is quieter by size and
+  weight, not opacity.
+- **The victory sun gate:** the shared victory stage knows only looks, not ages, so the glow-only sun waits for the
+  art round; `result/victory/test/samuraiSun.test.ts` fails while `SHOGUN_LIVE` is on and the sun still has rays.
+- **The current boss node's tag** (pre-existing on main, approved): `.wp-node--current .wp-node__tag` (top -30px)
+  beat `.wp-node__tag--boss` (top auto), so the tag stretched from above the lair to below it (43 × 138 px at 1280)
+  and covered the General. `.wp-node--current .wp-node__tag--boss { top: auto; }` restores the 18 px tag under the
+  lair in every region.
+- **Lists:** the Samurai battle backdrop has no far or mid layer (`paintFar`/`paintMid` have no `shogun` case), so
+  the classic backdrop is sky and a hill line: on "What remains" and the art round's list (the keep, pines and
+  terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
+  every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
+  preview services to hold the VS stage; left out (optional).

@@ -23,6 +23,12 @@ describe('stand-in General looks', () => {
     expect(a).not.toEqual(randomStarterLook(1));
   });
 
+  it('keeps Lady Angler to 7.1\'s hair guard: long hair, no bun and no topknot (Edo looks, the geisha cliché)', () => {
+    const hair = PLACEHOLDER_GENERAL_LOOKS['angler']!.look.parts.hair;
+    expect(['hair_bun', 'hair_topknot']).not.toContain(hair);
+    expect(hair).toBe('hair_long');
+  });
+
   it('draws each stand-in from starter parts that exist, with tints in range, and no sun field', () => {
     const parts = new Map(avatar.parts.map((p) => [p.id, p]));
     for (const [id, v] of Object.entries(PLACEHOLDER_GENERAL_LOOKS)) {

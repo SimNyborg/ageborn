@@ -765,6 +765,11 @@
   background: linear-gradient(180deg, #ffd466, #c7861c);
   color: var(--ui-ink);
 }
+/* the current node lifts its tag (top: -30px, two classes); a boss's tag sits below its lair, so it must not take that
+   top too, or it stretches from above the node to below it and covers the General's portrait (review of item 15) */
+.wp-node--current .wp-node__tag--boss {
+  top: auto;
+}
 .wp-node__crown {
   position: absolute;
   right: -8px;
