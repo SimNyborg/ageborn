@@ -765,7 +765,9 @@ interface DeadScreenView {
   frame: ScreenFrame | null;
   drawn: ScreenFrame | null;
 }
-const screensOf = (view: BattleView): Map<number, DeadScreenView> => (overlayOf(view) as unknown as { screens: Map<number, DeadScreenView> }).screens;
+/** Drop 3's tells of the view's overlay (`signatureFeel3.ts`'s `Drop3Overlay`, which the overlay makes once drop 3's view is loaded). */
+const drop3Of = (view: BattleView): unknown => (overlayOf(view) as unknown as { d3: unknown }).d3;
+const screensOf = (view: BattleView): Map<number, DeadScreenView> => (drop3Of(view) as { screens: Map<number, DeadScreenView> }).screens;
 
 describe('drop 3 in the battle view: the overlay', () => {
   it('a charge rides the hull with its cord for the rest of its fuse and goes at the blast', () => {
@@ -929,7 +931,7 @@ describe('drop 3 in the battle view: the overlay', () => {
     // pulled back out of the Saboteur's reach (Fall back, or a Hold flag behind it): after 0.7 s (and up to 180 ms by
     // id) the atlas view turns it for home through its 140 ms turn, and back 150 ms after it stops; it walks home either
     // until it stops while still off (and boots up facing the enemy), or through the boot-up
-    const boots = (view: BattleView): Map<number, EffectView> => (overlayOf(view) as unknown as { boots: Map<number, EffectView> }).boots;
+    const boots = (view: BattleView): Map<number, EffectView> => (drop3Of(view) as { boots: Map<number, EffectView> }).boots;
     const frameOf = (name: string): ScreenFrame | undefined => HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.find((f) => f.f === name);
     for (const [stop, reduce] of [[54, false], [54, true], [84, false], [84, true]] as const) {
       const label = `stop ${stop}${reduce ? ' reduce' : ''}`;
@@ -1013,7 +1015,7 @@ describe('drop 3 in the battle view: the overlay', () => {
       ev('fuse', { id: 2, by: 1, phase: 'stuck', x: 760_000, blastTick: 92 }, 5),
     ]);
     runTo(s, 8);
-    const ov = overlayOf(s.view) as unknown as { glints: Map<number, EffectView>; charges: Map<string, { fx: EffectView }> };
+    const ov = drop3Of(s.view) as { glints: Map<number, EffectView>; charges: Map<string, { fx: EffectView }> };
     const sab = s.art.views.get('unit.emp_saboteur') as FakeUnit & Record<string, unknown>;
     const mech = s.art.views.get('unit.walker_mech') as FakeUnit & Record<string, unknown>;
     const glintX = (): number => (ov.glints.get(6)?.root.x ?? NaN) - sab.root.x;

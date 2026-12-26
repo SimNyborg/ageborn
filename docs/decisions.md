@@ -5798,3 +5798,12 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
   took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
   so that would only cost more.
+- **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
+  the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
+  (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`
+  whenever `needsDrop3View(content)` (a drop-3 family or field, or a sandbag Cover). The recipes' ids, durations and
+  loops, the parts and the constants stay in `signatureRecipes.ts`, so `FX_RECIPES` and the manifest are the same
+  with or without the drop, and a recipe's `custom` plays the loaded player (nothing before the load, which only
+  drop-3 content could ask for). The overlay hands its drop-3 tells to a `Drop3Overlay` it makes when the view is
+  loaded, in the same place in its frame. Drop 3's AI (`ai/sig3.ts`) and sim code stay where they are: they are not
+  view code, and moving them could move the hashes.
