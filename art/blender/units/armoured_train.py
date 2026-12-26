@@ -14,7 +14,7 @@ white aura is added in game.
 chatters, and to chug along on a short stretch of track that scrolls under it."
 
 Animation (ANIM_SPEC G6 wheeled/rail):
-  idle        the hull breathes on its springs, the stack puffs, the gunner looks round
+  idle        idle_v3 keys, large (item 57 C4): slow breath and chuff, the gunner looks back, the driver leans out
   walk        the sleepers scroll exactly 2 spacings per cycle at the ground speed (40 x 1.25 =
               50 lu/s; an 816 ms cycle), the 4-spoke wheels turn 2 spoke spacings per cycle with the connecting rod
               going round, the hull chugs (a jolt per half cycle), the stack puffs on 0 and 4
@@ -25,7 +25,7 @@ Animation (ANIM_SPEC G6 wheeled/rail):
               the hull hop on the rails
   attack_alt  the roof machine gun's own attack (ANIM_SPEC R3): the body idles, the gunner squints and
               the gun chatters; the bullets leave `mgMuzzle`
-  hit         vehicle: a suspension bounce, the driver ducks
+  hit         heavy (C3): rocks on its springs a step late, the gunner and the driver duck
   die         wreck: a fire flash, the train jumps the rails and tips nose-down, the turret knocked
               askew, a wheel rolls off, black smoke
 
@@ -450,6 +450,22 @@ def _wheels(deg):
 
 
 def _idle(f):
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the big engine breathes slowly on its springs, the stack
+    # chuffs on the breath (a puff that rises as it goes); on the first breath the roof gunner looks back down the
+    # train (keys 1-3), on the second the driver leans out of the cab to look ahead (keys 4-5)
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    look = [0.0, 0.6, 1.0, 0.5, 0.0, 0.0][f]
+    lean = [0.0, 0.0, 0.0, 0.0, 1.0, 0.5][f]
+    return merge(_wheels(0), {
+        "hull": dict(squash(-0.010 * c), z=-0.5 * c, r=0.3 * sh),
+        "puff": {"show": f in (0, 1, 3, 4), "s": [0.8, 1.15, 1.0, 0.8, 1.2, 1.0][f], "z": [0, 4, 0, 0, 5, 0][f]},
+        "g0": {"r": -18 * look + 3 * acc}, "driver": {"x": 0.4 * c + 2.0 * lean, "z": 0.8 * lean},
+    })
+
+
+# The attack's own base pose: the old idle's poses, unchanged. Item 57 moved the idle onto the v3 keys, and the
+# attack frames built on its first pose (and their anchors) must not move (REV-MOTION, motion-b45 push 1 F1).
+def _idle_v1(f):
     c = math.cos(2 * math.pi * f / 6)
     lag = math.cos(2 * math.pi * (f - 1) / 6)
     pose = merge(_wheels(0), {
@@ -532,7 +548,7 @@ AIM_TARGETS = {"down": -30.0}
 
 
 def _alt_pose(f, turn=0.0):
-    return merge(_idle(0), {
+    return merge(_idle_v1(0), {
         "g0": {"r": [-4, -8, -9, 6, 8, 2][f] + 0.15 * turn, "x": [1.0, 2.0, 2.0, -1.0, -1.5, 0.0][f]},
         "mg0": {"r": [2.0, 5.0, 5.0, 3.0, -4.0, 0.0][f] + turn},
         "g0_eyes": {"sz": 0.35 if f in (1, 2, 3) else 1.0},
@@ -548,13 +564,16 @@ def _attack_alt():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    duck = [0.8, 1.0, 0.6, 0.1, 0.0][k]
+    # item 57 C3 heavy (a vehicle): the armour takes the blow a step late and the hull rocks on its springs, the roof
+    # gunner ducks with his eyes squeezed shut, the driver ducks in the cab
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
+    duck = max(a, 0) / max(h["amt"])
     return merge(_wheels(-6 * a), {
-        "body": dict(squash([-0.06, 0.04, 0.02, -0.02, 0.0][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
-        "hull": {"r": 2.0 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]},
+        "body": dict(squash(h["q"][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
+        "hull": {"r": 2.0 * a, "z": 1.2 * a},
         "g0": {"z": -6.0 * duck, "r": 8 * a}, "driver": {"z": -3.0 * duck},
-        "g0_eyes": {"sz": 0.35 if k < 2 else 1.0}, "turret": {"r": 3 * a},
+        "g0_eyes": {"sz": 0.35 if duck > 0.5 else 1.0}, "turret": {"r": 3 * a},
     })
 
 
@@ -593,13 +612,13 @@ def clips():
     for v in aimed_alt:
         AIMED.check_timing(alt, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], [WALK_MS] * 8, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
         alt,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
                extra=M.die_meta(HEIGHT_LU, heavy=True)),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True)) + aimed_alt
+    return M.check_variants(M.check_contract_v2(cl, heavy=True)) + aimed_alt

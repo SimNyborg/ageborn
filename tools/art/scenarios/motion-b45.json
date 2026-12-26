@@ -298,5 +298,143 @@
     12
    ]
   ]
+ },
+ "b45_industrial_phone": {
+  "query": "left=industrial&right=industrial&seed=47",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "sapper",
+    780,
+    0
+   ],
+   [
+    0,
+    "clockwork_tinker",
+    770,
+    4
+   ],
+   [
+    0,
+    "alpine_climber",
+    790,
+    8
+   ],
+   [
+    0,
+    "armoured_car",
+    740,
+    12
+   ],
+   [
+    0,
+    "land_dreadnought",
+    800,
+    16
+   ],
+   [
+    1,
+    "spark_scientist",
+    780,
+    0
+   ],
+   [
+    1,
+    "trench_mortar",
+    760,
+    4
+   ],
+   [
+    1,
+    "armoured_train",
+    745,
+    8
+   ],
+   [
+    1,
+    "alpine_climber",
+    815,
+    12
+   ]
+  ]
+ },
+ "b45_industrial_desktop": {
+  "query": "left=industrial&right=industrial&seed=47",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "sapper",
+    780,
+    0
+   ],
+   [
+    0,
+    "clockwork_tinker",
+    770,
+    4
+   ],
+   [
+    0,
+    "alpine_climber",
+    790,
+    8
+   ],
+   [
+    0,
+    "armoured_car",
+    740,
+    12
+   ],
+   [
+    0,
+    "land_dreadnought",
+    800,
+    16
+   ],
+   [
+    1,
+    "spark_scientist",
+    780,
+    0
+   ],
+   [
+    1,
+    "trench_mortar",
+    760,
+    4
+   ],
+   [
+    1,
+    "armoured_train",
+    745,
+    8
+   ],
+   [
+    1,
+    "alpine_climber",
+    815,
+    12
+   ]
+  ]
  }
 }

@@ -6,6 +6,65 @@ Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial 
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
 
+## Push 3: Industrial (batch 5a)
+
+Feedback file on main-ipy06f before this push: push 1 FIX (answered in push 2) and push 2 PASS with three nits; nit 1 (merge main-ipy06f, re-measure marks and the pixel table) and nit 2 (the Grand Marshal's charger) are done, see below.
+
+| Troop | Idle / hit | Death (C10: no two alike) | Ready (C6) | Look gate |
+|---|---|---|---|---|
+| Sapper | idle.small: juggles the charge, then blows on the fuse; hit light | `d1.blast`: his own charge goes off, he pops up splayed and sooty, lands on his seat and keels over | yes | 0.986 |
+| Spark Scientist | idle.small: a stray spark twitches his hair, then he taps the bulb; hit light | `back`: blown back by his own spark, hair frizzed, the goggles fly off behind him | no (ranged) | 0.993 |
+| Trench Mortar | idle.medium: the gunner shades his eyes down the range, the mate blows on the match; hit light | `d1.heap` timing, two men: the gunner slumps over the tube, the mate sits hard and keels over | no (ranged) | 0.976 |
+| Clockwork Tinker | idle.small: winds the key and listens, the spring boings; hit light | `d3.sag`: runs down like a toy, sits and folds over his knees, the key drops | yes | 0.953 |
+| Alpine Climber | idle.small: knocks the snow off his boot, then shades his eyes up at a peak; hit light, his own arms | `d1.fell`: loses his footing, topples back rigid reaching for a hold, slaps down; the ice axe drops at his boots | yes | 0.986 |
+| Armoured Car | idle.small: the commander scans the road, the turret follows, the engine coughs; hit heavy | kept (already on the heavy die table, the audit's C12 list does not name it) | - | 0.998 |
+| Armoured Train (and Circus Train) | idle.large: slow chuff, the gunner looks back, the driver leans out; hit heavy | kept, as the Armoured Car | - | 1.003 |
+| Land Dreadnought | idle.large: the hull breathes on its springs, the sponson gunner pops up to look round, the barbette gunner scans; hit heavy | kept ("crew bails out"), as the Armoured Car | - | 1.004 |
+
+The Industrial Commons die by trip, slump, timber, kneel, wobble, crumple and stagger, so no Industrial biped shares a
+death family; the Steam Golem keeps `heavy.l`. Deferred to MOTION-LIB's batch 2: Flare Spotter, Steam Driller,
+Bandmaster.
+
+**The +2% gate.** The Alpine Climber failed the first render (1.025): his death frames had grown to 357 px wide with
+the axe thrown far ahead. The axe now drops at his boots and the hit keeps his own arms in (0.986).
+
+**Attack anchors.** The Armoured Train's and the Land Dreadnought's aimed gunner built on `_idle(0)`, the same slip
+as the Belfry's F1; both build on `_idle_v1(0)` now, and their `attack*` clips were compared against main-ipy06f
+frame by frame: no sequence, frame meta or clip meta differs, and the pixels differ by render noise only (at most 84 pixels a frame off by more than 8 of 255).
+
+**Clockwork Tinker, C5.** The attack's raise-tap-raise flicker on 30-35 ms steps read as a twitch, so the sequence is
+now one dip into the tap, held a step (`A_SEQ` 0 1 2 2 3 ...); `durationMs`, `impactAt` and the impact step are
+unchanged (`check_timing`). Its attack frames re-render slightly differently because the follow-through spring reads
+the new sequence.
+
+**Dive Bomber.** ART-3's `dive` clip (drop 3, merged on main-ipy06f) is kept in the merged script; the Dive Bomber was
+re-rendered on the merged library and its `dive_bomber.sig3.*` files restored from HEAD. It ships in push 4.
+
+### Push 2 nits
+
+- **Nit 1:** main-ipy06f is merged (a6e2af05). The conflicts were generated one-line entries; I took main's files,
+  re-ran `anchors_only.py --marks --bundles` for the 19 batch 4 troops only and regenerated the pixel table and the
+  manifests. The Fusilier's, Grenadier's, Footman's and Pikeman's marks and damage entries are motion-lib's
+  (compared key by key with main-ipy06f).
+- **Nit 2:** the Grand Marshal's charger now goes down onto its chest with all four legs folded under it, head and
+  neck sinking forward last, as the Ursa Paladin's bear does; the Marshal still slides off backward and lies behind
+  it. Next to the Hussar's horse on its side the two read apart. Gate 1.015.
+- **Nit 3:** the dust discs are MOTION-LIB's shared tool; left alone.
+
+**Batch 2 deferrals.** MOTION-LIB's batch 2 for Gunpowder and Industrial is merged (pushes 12-13), so the deferred
+Field Surgeon, Coehorn Crew, Wall Gunner, Flare Spotter, Steam Driller and Bandmaster are now mine, last, as the
+brief says; they follow in a later push. The Modern pair (Radio Operator, Combat Medic) still waits for MOTION-LIB's
+Modern march.
+
+**Checks:** `anchors_only` 8 of 8 (check and `--marks --bundles`), `check_timing` ("timing unchanged against HEAD
+(168 units) ... 1066 clips follow the v2 timing tables"), `pack_portrait_previews.py --check`, typecheck 0, lint 0,
+vitest `src/visuals tests/integrity` 94 files, 4403 pass, 1 skipped. Sapper's `sig2` sheets were restored from HEAD
+after the install touched them. Playwright battle at 844x390 and 1280x720 (`b45_industrial_*`, seed 47); no card
+stage (no Industrial Rare, Epic or Legendary in the dev card list). AI tells pass: no new strings; each death comes
+from the troop's own trade (the charge, the spark, the key, the rope and axe).
+
+Evidence: `industrial_death_board.jpg`, `industrial_battle_phone.jpg`.
+
 ## Answers to REV-MOTION on push 1 (e293ab23)
 
 **F1, Siege Belfry `attack_alt` (and `_up45`, `_up70`): fixed.** `_alt_pose` now builds on its own `_alt_rest()`,

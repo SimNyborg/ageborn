@@ -623,12 +623,13 @@ def _hit(k):
 # die (item 57 C2 on the slow heavy.l table, C10): the Legendary's own fall, the slowest of the Gunpowder horses. The
 # charger's hind legs give first and it sinks back onto its haunches like a sitting dog, the forelegs still propping it
 # (held), while the Marshal, upright in the saddle, raises the sabre in a last salute; then the forelegs fold and it
-# rolls over onto its side (the contact step, dust), the head coming down last. The Marshal slides off backward as it
-# rolls, lands on his seat behind it and lies back, the bicorne still on his head.
-# (The Cuirassier is thrown, the Dragoon settles on the belly, the Hussar is pitched over the neck.)
+# goes down onto its chest with all four legs folded under it (the contact step, dust), the head and neck sinking
+# forward last. The Marshal slides off backward as it goes down, lands on his seat behind it and lies back, the bicorne
+# still on his head. (The Cuirassier is thrown, the Dragoon settles on the belly, the Hussar's horse rolls onto its
+# side with him pitched over the neck; REV-MOTION push 2 nit 2: two white horses flat on their sides looked alike.)
 DIE_NAME = "heavy.l"
 DIE_CENTER = (-1.0, 0.0, 42.0)
-DIE_LIE_Z = 24.0
+DIE_LIE_Z = 29.5          # the barrel's pivot once the chest and the folded legs rest on the ground
 RIDER_J = (-2.0, 0.0, 57.0)
 #        struck buckle HAUNCH roll  CONTACT rebound head  lies
 D_HR = [3.0, 10.0, 22.0, 10.0, 1.0, 1.5, 0.5, 0.5]         # pitch about the hind hooves (+ = nose up)
@@ -636,12 +637,12 @@ D_RX = [0.0, 0.0, 0.0, -18.0, -42.0, -38.0, -42.0, -42.0]  # the roll onto the s
 D_X = [-2.0, -3.0, -4.0, -2.0, 0.0, 0.0, 0.0, 0.0]
 D_Z = [0.0, -6.0, -15.0, -19.0, -24.0, -22.0, -24.5, -24.5]
 D_Q = [-0.06, -0.03, -0.05, 0.0, -0.10, 0.03, -0.04, -0.02]
-D_BH = [0.0, 0.5, 1.0, 1.0, 0.6, 0.6, 0.6, 0.6]            # the hinds folded under the haunch
-D_BF = [0.0, 0.0, 0.0, 0.6, 0.0, 0.0, 0.0, 0.0]            # the forelegs folding as it rolls
+D_BH = [0.0, 0.5, 1.0, 1.45, 1.1, 1.0, 1.0, 1.0]           # the hinds folded under the haunch
+D_BF = [0.0, 0.0, 0.0, 0.6, 1.0, 0.9, 1.0, 1.0]            # the forelegs fold under the chest as it goes down
 D_HEAD = [0.0, 0.0, 0.1, 0.3, 0.5, 0.6, 1.0, 1.0]
 # the Marshal: in the saddle (horse space) for poses 0-2, then in world space (d from rest, turn) as he slides off
 D_RLOCAL = [-2.0, -6.0, -14.0]
-D_RD = [None, None, None, (-46.0, -40.0), (-92.0, -76.0), (-94.0, -74.0), (-96.0, -77.0), (-96.0, -77.0)]
+D_RD = [None, None, None, (-46.0, -38.0), (-92.0, -71.0), (-94.0, -69.0), (-96.0, -72.0), (-96.0, -72.0)]
 D_RR = [None, None, None, 28.0, 66.0, 60.0, 84.0, 86.0]
 D_SABRE = [IDLE_SABRE + 6, IDLE_SABRE + 30, 150, 150, 200, 196, 200, 200]
 D_KAR = [10, -40, -90, -40, 30, 26, 30, 30]
@@ -670,11 +671,11 @@ def _die(k):
     hr = D_HR[k]
     bh, bf, head = D_BH[k], D_BF[k], D_HEAD[k]
     struck = 1.0 if k == 0 else 0.0
-    side = 1.0 if k >= 4 else 0.0
+    side = 0.0                  # it no longer rolls onto its side (the legs fold under the chest instead)
     if k < 3:
         body = M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=hr, rx=D_RX[k], q=D_Q[k])
-    else:   # the roll onto the side about the belly (moves.die_heavy "side" from its pose 3 on)
-        body = M.die_heavy(k, DIE_CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end="side", scale=MS)
+    else:   # down onto the chest (moves.die_heavy "head" from its pose 3 on), as the Ursa Paladin's bear
+        body = M.die_heavy(k, DIE_CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end="head", scale=MS)
     pose = merge(STANCE, body, {
         # the forelegs prop straight while it sits (they take back the pitch), fold as it rolls, lie out on the side
         # the forelegs prop straight while it sits (they take back the pitch) and fold as it rolls; on its side the
