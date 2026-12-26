@@ -1,0 +1,30 @@
+exploits: 1/4400 (0%) 1 s, eta 6577 s   exploits: 220/4400 (5%) 19 s, eta 357 s   exploits: 440/4400 (10%) 42 s, eta 380 s   exploits: 660/4400 (15%) 103 s, eta 583 s   exploits: 880/4400 (20%) 155 s, eta 620 s   exploits: 1100/4400 (25%) 199 s, eta 596 s   exploits: 1320/4400 (30%) 225 s, eta 526 s   exploits: 1540/4400 (35%) 238 s, eta 441 s   exploits: 1760/4400 (40%) 249 s, eta 374 s   exploits: 1980/4400 (45%) 259 s, eta 317 s   exploits: 2200/4400 (50%) 317 s, eta 317 s   exploits: 2420/4400 (55%) 377 s, eta 308 s   exploits: 2640/4400 (60%) 394 s, eta 263 s   exploits: 2860/4400 (65%) 421 s, eta 227 s   exploits: 3080/4400 (70%) 479 s, eta 205 s   exploits: 3300/4400 (75%) 530 s, eta 177 s   exploits: 3520/4400 (80%) 577 s, eta 144 s   exploits: 3740/4400 (85%) 614 s, eta 108 s   exploits: 3960/4400 (90%) 648 s, eta 72 s   exploits: 4180/4400 (95%) 680 s, eta 36 s   exploits: 4400/4400 (100%) 711 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4400 (target 0)
+  PASS Raider rush (only raiders, Charge) vs tier VII (full): 6.5% [4.5, 9.4] (target wins ≤ 25%)
+  info Raider rush (only raiders, Charge): reaches the final age (median): 8:56 (1% of matches) (target reported, not gated)
+  PASS Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (full): 38.3% [33.6, 43.1] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 12:44 (95% of matches) (target reported, not gated)
+  PASS Formation ball (hold to form walls and phalanxes, then Charge) vs tier VII (full): 6.5% [4.5, 9.4] (target wins ≤ 50%)
+  info Formation ball (hold to form walls and phalanxes, then Charge): reaches the final age (median): 13:12 (85% of matches) (target reported, not gated)
+  PASS Mono Momentum (chargers only) vs tier VII (full): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  info Mono Momentum (chargers only): reaches the final age (median): 11:47 (1% of matches) (target reported, not gated)
+  PASS Mono Hardened vs tier VII (full): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  info Mono Hardened: reaches the final age (median): 11:39 (1% of matches) (target reported, not gated)
+  FAIL Siege turtle (siege range, Cover, Hold at home) vs tier VII (full): 0.0% [0.0, 1.0] (target wins 35-45%)
+  PASS Siege turtle (siege range, Cover, Hold at home) vs tier VII (full): matches at the Final Bell: 0% (target ≤ 50%)
+  info Siege turtle (siege range, Cover, Hold at home): reaches the final age (median): 15:09 (100% of matches) (target reported, not gated)
+  PASS Tunnel rush (only tunnelers, Charge) vs tier VII (full): 9.0% [6.6, 12.2] (target wins ≤ 25%)
+  info Tunnel rush (only tunnelers, Charge): reaches the final age (median): never reached (target reported, not gated)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (full): 13.0% [10.1, 16.7] (target wins ≤ 45%)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (full): matches at the Final Bell: 1% (target ≤ 50%)
+  info Line ball (Hold at 800: line infantry in pairs, the Square against charges): reaches the final age (median): 12:58 (98% of matches) (target reported, not gated)
+  PASS Focus wall (Focus troops behind Cover, hold to form up, then Charge) vs tier VII (full): 8.3% [5.9, 11.4] (target wins ≤ 50%)
+  info Focus wall (Focus troops behind Cover, hold to form up, then Charge): reaches the final age (median): 12:59 (70% of matches) (target reported, not gated)
+  PASS Tunnel stack (Balanced, three tunnelers at once, Charge) vs tier VII (full): 4.3% [2.7, 6.7] (target wins ≤ 25%)
+  info Tunnel stack (Balanced, three tunnelers at once, Charge): reaches the final age (median): 13:03 (95% of matches) (target reported, not gated)
+  FAIL Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs Formation ball (hold to form walls and phalanxes, then Charge) (full): 13.0% [10.1, 16.7] (target ≤ 6.5% + 5 points (formation_ball, PLAN-2 8.1 item 8))
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (full): 0% (target ≤ 0% + 2 points (A18.17.14 G5))
+  PASS Tunnel rush (only tunnelers, Charge): matches at the Final Bell vs the Balanced script (full): 0% (target ≤ 0% + 2 points (item 8: the finisher))
+  PASS Tunnel stack (Balanced, three tunnelers at once, Charge): matches at the Final Bell vs the Balanced script (full): 0% (target ≤ 0% + 2 points (item 8: the finisher))
+exploits: 15 pass, 2 fail, 0 skipped, 10 info
+report: reports/sig2-release/g5.full/exploits.md
