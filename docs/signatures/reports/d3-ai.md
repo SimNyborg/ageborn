@@ -5,13 +5,13 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
 
 ## Status (newest first)
 
-- 2026-12-26 ~23:35 UTC, **round 5 FIX answered** (REVIEW-D3S at bbb13ba0, `docs/feedback/d3-ai.md`): merged
+- 2026-12-26 ~23:30 UTC, **round 5 FIX answered** (REVIEW-D3S at bbb13ba0, `docs/feedback/d3-ai.md`): merged
   `main-ipy06f` f9026fc (only `docs/decisions.md` conflicted, both sides kept). The split's diver trigger is off:
   `splitWanted` keeps the Moon Whale and the ready Clock Titan. The win numbers are refiled with the lead
   (`docs/requests/sig3-ai-split-wave.md`), the report's round 4 claims are corrected, and the A/B table now has the
   proxy's score on alternating sides (below, "Round 5 FIX"). The nits are taken. Checks: see "Round 5 FIX".
 
-  **READY FOR REVIEW {COMMIT}**
+  **READY FOR REVIEW 03581092**
 
 - 2026-12-26 ~20:55 UTC, **round 4 FIX answered** (REVIEW-D3S at 46cd8611, `docs/feedback/d3-ai.md`): merged
   `main-ipy06f` 1c96c62 (only `docs/decisions.md` conflicted, both sides kept). The dive answers no longer help the
@@ -375,7 +375,7 @@ acts only against observed formations, which `stripSignatures` already removes.
 Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
 (round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
 `overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, a direction pinned);
-review round 5 fixed (the split's diver trigger off). Last pushed commit: {COMMIT} (READY FOR REVIEW), plus this
+review round 5 fixed (the split's diver trigger off). Last pushed commit: 03581092 (READY FOR REVIEW), plus this
 report line. Behind
 the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live game, drops 1 and
 2 are hash-identical). Remaining: the Future's rules on the real sim and the Board Bandit's read, after C3b; the
