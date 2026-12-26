@@ -5,12 +5,15 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
 
 ## Status (newest first)
 
-- 2026-12-26 ~22:00 UTC, **round 4 FIX answered** (REVIEW-D3S at 46cd8611, `docs/feedback/d3-ai.md`): merged
+- 2026-12-26 ~21:45 UTC, **round 4 FIX answered** (REVIEW-D3S at 46cd8611, `docs/feedback/d3-ai.md`): merged
   `main-ipy06f` 1c96c62 (only `docs/decisions.md` conflicted, both sides kept). The dive answers no longer help the
   diver: the real-sim A/B against `mono_dive` with each dive rule alone is below ("Round 4 FIX"), the cause was the
   cap on the anti-air cell (fixed), and the split's diver trigger is narrowed to the diver's reach, with the numbers
-  to the lead (`docs/requests/sig3-ai-split-wave.md`). The nits are taken. READY FOR REVIEW: see the line above this
-  one once pushed.
+  to the lead (`docs/requests/sig3-ai-split-wave.md`). The nits are taken. Checks: tsc on both configs, lint, src/ai,
+  the goldens, the content signature test and tools/test (79 files, 1,008 tests), the full vitest (581 files passed,
+  1 skipped; 11,441 tests passed, 3 skipped) and `npm run build`.
+
+  **READY FOR REVIEW bbb13ba0**
 
 - 2026-12-25 ~20:45 UTC, merged `main-ipy06f` bd123bd (SIM-B3's real-dive follow-ups, GATES-3's chip names and
   `drop3Fixture`, CONTENT-3's buildTables order fix). Only `docs/decisions.md` conflicted (both sides kept). No AI
@@ -305,7 +308,7 @@ acts only against observed formations, which `stripSignatures` already removes.
 Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
 (round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
 `overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, the split
-narrowed to the diver's reach, a direction pinned). Last pushed commit: the READY FOR REVIEW line in "Status". Behind
+narrowed to the diver's reach, a direction pinned). Last pushed commit: bbb13ba0 (READY FOR REVIEW), plus this report line. Behind
 the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live game, drops 1 and
 2 are hash-identical). Remaining: the Future's rules on the real sim and the Board Bandit's read, after C3b; the
 lead's rulings on the split (question 5) and the epics in General plans (`sig3-ai-epic-plans.md`).
