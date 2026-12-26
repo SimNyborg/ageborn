@@ -6,6 +6,51 @@ Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial 
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
 
+## Push 2: Gunpowder (batch 4b)
+
+Feedback file `docs/feedback/motion-b45.md` on main-ipy06f: not there yet when this push was made (checked before
+it), so there was no FIX to answer.
+
+| Troop | Idle / hit | Death (C10: no two alike) | Look gate |
+|---|---|---|---|
+| Drummer Boy | idle.small; hit light | `d3.rock`: totters back under the drum, rolls onto his shoulders with his knees tucked behind it, settles on his elbows | 1.015 |
+| Bagpiper | idle.small; hit light | `d3.sag`: the bag wheezes out and he slides onto his seat, folds forward as it empties in his lap | 0.984 |
+| Mesmerist | idle.small; hit medium (arms kept in) | `d1.heap`: spiral eyes on his own whirling watch, sinks onto his heels and slumps into a heap, the top hat knocked over his eyes | 1.018 |
+| Hussar | idle.large; hit heavy | `heavy.m` "side": the horse kneels and rolls onto its side, the hussar pitched over its neck | 1.017 |
+| Grand Marshal | idle.large; hit heavy | `heavy.l`: the charger sits back on its haunches while he salutes, then goes down | 1.019 |
+| Bronze Cannon | idle on the v3 keys; hit heavy | `vehicle`: hops on a blast, a wheel flies off, drops nose down; the gunner is blown onto his back | 0.956 |
+| Rocket Cart | idle on the v3 keys; hit heavy | kept (audit: fine) | 0.998 |
+| Balloon Admiral (and Pufferfish) | idle.large; hit heavy | `fall.d8` (C11): the envelope tears and sags while the runtime drops it, the basket lands in dust | see below |
+
+The Gunpowder Commons use slump, stagger, timber, crumple, kneel, trip and back, so no Gunpowder biped shares a death
+family. No Gunpowder Rare or Epic is a melee troop on foot, so this push has no `ready` loop (the mounted Hussar and
+Grand Marshal are riders, skipped as in batch 1). Deferred to MOTION-LIB's batch 2 (march gaits) as the brief says:
+Field Surgeon, Coehorn Crew, Wall Gunner.
+
+**The +2% gate again.** Drummer Boy (1.024), Mesmerist (1.100), Hussar (1.022) and the Pufferfish skin (1.035)
+failed the first render. Fixes in motion:
+
+- Drummer Boy: tucks his knees in the roll, as the Friar.
+- Mesmerist: the reel's full-length fall with the hat flung far out made the death frames up to 317 px wide, so he
+  now dies in a heap (`d1.heap`, unused by the Gunpowder Commons); his watch swings a little narrower in the idle and
+  the hit keeps his arms in.
+- Hussar: a shorter throw, so he lands just past the horse's head.
+- Balloon Admiral: the envelope sags while it falls instead of streaming up (the Pufferfish envelope is taller).
+  Gates after the fix: the unit 1.005, the Pufferfish 1.017.
+
+**Checks:** one unit per process, with `--skins` for the Balloon Admiral; every attack keeps its `durationMs` and
+`impactAt`; `check_timing.mjs`: "timing unchanged against HEAD (168 units) ... 1014 clips follow the v2 timing
+tables"; `anchors_only.py --check-only` 8 of 8 and `--marks` (`public/art/marks/gunpowder.json`,
+`public/art/damage/gunpowder.json`); `gen_unit_manifest.mjs`; `unitSheetPixels.gen.ts` regenerated;
+`pack_portrait_previews.py --check`; typecheck, lint and the `src/visuals` tests. No signature sheet touched.
+
+**Review:** Playwright at 844x390 and 1280x720 in a Gunpowder battle (`b45_gunpowder_phone`, `b45_gunpowder_desktop`,
+seed 46, all eight troops; the desktop run was looked at, not committed). No card stage: the dev card list has no
+Gunpowder Rare, Epic or Legendary. AI tells pass: no new strings; each death comes from the troop's own thing (the
+drum, the bag, the watch, the envelope).
+
+Evidence: `gunpowder_death_board.jpg`, `gunpowder_battle_phone.jpg`.
+
 ## Push 1: Medieval (batch 4a)
 
 | Troop | Idle / hit | Death (C10: no two alike) | Ready | Look gate |

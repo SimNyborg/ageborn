@@ -160,5 +160,143 @@
     16
    ]
   ]
+ },
+ "b45_gunpowder_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=46",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "drummer_boy",
+    780,
+    0
+   ],
+   [
+    0,
+    "mesmerist",
+    770,
+    4
+   ],
+   [
+    0,
+    "hussar",
+    820,
+    0
+   ],
+   [
+    0,
+    "bronze_cannon",
+    740,
+    10
+   ],
+   [
+    0,
+    "balloon_admiral",
+    790,
+    16
+   ],
+   [
+    1,
+    "bagpiper",
+    780,
+    0
+   ],
+   [
+    1,
+    "grand_marshal",
+    825,
+    4
+   ],
+   [
+    1,
+    "rocket_cart",
+    745,
+    8
+   ],
+   [
+    1,
+    "hussar",
+    815,
+    12
+   ]
+  ]
+ },
+ "b45_gunpowder_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=46",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "drummer_boy",
+    780,
+    0
+   ],
+   [
+    0,
+    "mesmerist",
+    770,
+    4
+   ],
+   [
+    0,
+    "hussar",
+    820,
+    0
+   ],
+   [
+    0,
+    "bronze_cannon",
+    740,
+    10
+   ],
+   [
+    0,
+    "balloon_admiral",
+    790,
+    16
+   ],
+   [
+    1,
+    "bagpiper",
+    780,
+    0
+   ],
+   [
+    1,
+    "grand_marshal",
+    825,
+    4
+   ],
+   [
+    1,
+    "rocket_cart",
+    745,
+    8
+   ],
+   [
+    1,
+    "hussar",
+    815,
+    12
+   ]
+  ]
  }
 }

@@ -2,18 +2,18 @@
  "frames": {
   "balloon_admiral@pufferfish_balloon_idle_00": {
    "frame": {
-    "x": 434,
-    "y": 839,
-    "w": 211,
-    "h": 396
+    "x": 653,
+    "y": 2,
+    "w": 216,
+    "h": 391
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 126,
-    "w": 211,
-    "h": 396
+    "x": 156,
+    "y": 138,
+    "w": 216,
+    "h": 391
    },
    "sourceSize": {
     "w": 456,
@@ -26,18 +26,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_00_team": {
    "frame": {
-    "x": 2622,
+    "x": 1938,
     "y": 2,
-    "w": 206,
-    "h": 350
+    "w": 198,
+    "h": 344
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 132,
-    "w": 206,
-    "h": 350
+    "x": 172,
+    "y": 146,
+    "w": 198,
+    "h": 344
    },
    "sourceSize": {
     "w": 456,
@@ -50,18 +50,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_01": {
    "frame": {
-    "x": 223,
-    "y": 437,
-    "w": 209,
-    "h": 398
+    "x": 873,
+    "y": 2,
+    "w": 218,
+    "h": 389
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 126,
-    "w": 209,
-    "h": 398
+    "x": 156,
+    "y": 137,
+    "w": 218,
+    "h": 389
    },
    "sourceSize": {
     "w": 456,
@@ -74,18 +74,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_01_team": {
    "frame": {
-    "x": 2585,
-    "y": 360,
-    "w": 186,
-    "h": 351
+    "x": 1899,
+    "y": 1445,
+    "w": 200,
+    "h": 343
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 134,
-    "w": 186,
-    "h": 351
+    "x": 172,
+    "y": 145,
+    "w": 200,
+    "h": 343
    },
    "sourceSize": {
     "w": 456,
@@ -98,18 +98,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_02": {
    "frame": {
-    "x": 436,
-    "y": 403,
-    "w": 210,
-    "h": 396
+    "x": 221,
+    "y": 1303,
+    "w": 214,
+    "h": 394
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 132,
-    "w": 210,
-    "h": 396
+    "x": 158,
+    "y": 130,
+    "w": 214,
+    "h": 394
    },
    "sourceSize": {
     "w": 456,
@@ -122,18 +122,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_02_team": {
    "frame": {
-    "x": 2594,
-    "y": 715,
-    "w": 205,
-    "h": 349
+    "x": 1513,
+    "y": 1114,
+    "w": 191,
+    "h": 348
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 141,
-    "w": 205,
-    "h": 349
+    "x": 174,
+    "y": 138,
+    "w": 191,
+    "h": 348
    },
    "sourceSize": {
     "w": 456,
@@ -146,18 +146,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_03": {
    "frame": {
-    "x": 1302,
-    "y": 398,
-    "w": 216,
-    "h": 391
+    "x": 215,
+    "y": 901,
+    "w": 209,
+    "h": 398
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 139,
-    "w": 216,
-    "h": 391
+    "x": 159,
+    "y": 128,
+    "w": 209,
+    "h": 398
    },
    "sourceSize": {
     "w": 456,
@@ -170,18 +170,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_03_team": {
    "frame": {
-    "x": 3421,
-    "y": 2,
-    "w": 192,
-    "h": 343
+    "x": 1310,
+    "y": 1567,
+    "w": 186,
+    "h": 351
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
-    "y": 148,
-    "w": 192,
-    "h": 343
+    "x": 174,
+    "y": 136,
+    "w": 186,
+    "h": 351
    },
    "sourceSize": {
     "w": 456,
@@ -194,18 +194,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_04": {
    "frame": {
-    "x": 1535,
-    "y": 2,
-    "w": 218,
-    "h": 389
+    "x": 645,
+    "y": 799,
+    "w": 213,
+    "h": 393
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 139,
-    "w": 218,
-    "h": 389
+    "x": 157,
+    "y": 130,
+    "w": 213,
+    "h": 393
    },
    "sourceSize": {
     "w": 456,
@@ -218,18 +218,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_04_team": {
    "frame": {
-    "x": 3197,
-    "y": 701,
-    "w": 201,
-    "h": 343
+    "x": 1542,
+    "y": 2,
+    "w": 197,
+    "h": 348
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
-    "y": 147,
-    "w": 201,
-    "h": 343
+    "x": 171,
+    "y": 136,
+    "w": 197,
+    "h": 348
    },
    "sourceSize": {
     "w": 456,
@@ -242,18 +242,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_05": {
    "frame": {
-    "x": 1315,
-    "y": 2,
-    "w": 216,
-    "h": 391
+    "x": 223,
+    "y": 437,
+    "w": 209,
+    "h": 398
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 133,
-    "w": 216,
-    "h": 391
+    "x": 159,
+    "y": 129,
+    "w": 209,
+    "h": 398
    },
    "sourceSize": {
     "w": 456,
@@ -266,18 +266,18 @@
   },
   "balloon_admiral@pufferfish_balloon_idle_05_team": {
    "frame": {
-    "x": 2803,
-    "y": 1061,
-    "w": 192,
-    "h": 346
+    "x": 1523,
+    "y": 391,
+    "w": 186,
+    "h": 349
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
+    "x": 174,
     "y": 139,
-    "w": 192,
-    "h": 346
+    "w": 186,
+    "h": 349
    },
    "sourceSize": {
     "w": 456,
@@ -290,8 +290,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_00": {
    "frame": {
-    "x": 1532,
-    "y": 790,
+    "x": 1095,
+    "y": 2,
     "w": 221,
     "h": 388
    },
@@ -314,8 +314,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_00_team": {
    "frame": {
-    "x": 2775,
-    "y": 356,
+    "x": 1505,
+    "y": 761,
     "w": 191,
     "h": 349
    },
@@ -338,8 +338,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_01": {
    "frame": {
-    "x": 1093,
-    "y": 2,
+    "x": 445,
+    "y": 1634,
     "w": 218,
     "h": 392
    },
@@ -362,8 +362,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_01_team": {
    "frame": {
-    "x": 3165,
-    "y": 352,
+    "x": 1708,
+    "y": 1096,
     "w": 196,
     "h": 345
    },
@@ -386,8 +386,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_02": {
    "frame": {
-    "x": 649,
-    "y": 803,
+    "x": 2,
+    "y": 1716,
     "w": 216,
     "h": 395
    },
@@ -410,8 +410,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_02_team": {
    "frame": {
-    "x": 2832,
-    "y": 2,
+    "x": 1500,
+    "y": 1519,
     "w": 194,
     "h": 348
    },
@@ -434,7 +434,7 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_03": {
    "frame": {
-    "x": 649,
+    "x": 432,
     "y": 2,
     "w": 217,
     "h": 395
@@ -458,8 +458,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_03_team": {
    "frame": {
-    "x": 2388,
-    "y": 365,
+    "x": 1111,
+    "y": 1930,
     "w": 193,
     "h": 359
    },
@@ -482,8 +482,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_04": {
    "frame": {
-    "x": 870,
-    "y": 2,
+    "x": 222,
+    "y": 1701,
     "w": 219,
     "h": 393
    },
@@ -506,8 +506,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_04_team": {
    "frame": {
-    "x": 2211,
-    "y": 2,
+    "x": 1111,
+    "y": 1567,
     "w": 195,
     "h": 359
    },
@@ -530,8 +530,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_05": {
    "frame": {
-    "x": 1306,
-    "y": 793,
+    "x": 862,
+    "y": 792,
     "w": 222,
     "h": 390
    },
@@ -554,8 +554,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_05_team": {
    "frame": {
-    "x": 2996,
-    "y": 704,
+    "x": 1698,
+    "y": 1466,
     "w": 197,
     "h": 345
    },
@@ -578,8 +578,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_06": {
    "frame": {
-    "x": 1757,
-    "y": 2,
+    "x": 1088,
+    "y": 790,
     "w": 224,
     "h": 387
    },
@@ -602,8 +602,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_06_team": {
    "frame": {
-    "x": 3387,
-    "y": 1048,
+    "x": 2140,
+    "y": 2,
     "w": 199,
     "h": 341
    },
@@ -626,8 +626,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_07": {
    "frame": {
-    "x": 1757,
-    "y": 787,
+    "x": 1099,
+    "y": 394,
     "w": 224,
     "h": 387
    },
@@ -650,8 +650,8 @@
   },
   "balloon_admiral@pufferfish_balloon_walk_07_team": {
    "frame": {
-    "x": 3223,
-    "y": 2,
+    "x": 1893,
+    "y": 704,
     "w": 194,
     "h": 345
    },
@@ -674,8 +674,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_00": {
    "frame": {
-    "x": 650,
-    "y": 401,
+    "x": 428,
+    "y": 839,
     "w": 213,
     "h": 394
    },
@@ -698,8 +698,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_00_team": {
    "frame": {
-    "x": 3030,
-    "y": 2,
+    "x": 1541,
+    "y": 1871,
     "w": 189,
     "h": 346
    },
@@ -722,8 +722,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_01": {
    "frame": {
-    "x": 869,
-    "y": 799,
+    "x": 439,
+    "y": 1237,
     "w": 214,
     "h": 393
    },
@@ -746,8 +746,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_01_team": {
    "frame": {
-    "x": 2803,
-    "y": 709,
+    "x": 1700,
+    "y": 744,
     "w": 189,
     "h": 348
    },
@@ -770,8 +770,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_02": {
    "frame": {
-    "x": 215,
-    "y": 901,
+    "x": 2,
+    "y": 1313,
     "w": 215,
     "h": 399
    },
@@ -794,7 +794,7 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_02_team": {
    "frame": {
-    "x": 2970,
+    "x": 1713,
     "y": 354,
     "w": 191,
     "h": 346
@@ -842,8 +842,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_03_team": {
    "frame": {
-    "x": 2594,
-    "y": 1068,
+    "x": 2101,
+    "y": 350,
     "w": 193,
     "h": 342
    },
@@ -890,8 +890,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_04_team": {
    "frame": {
-    "x": 3590,
-    "y": 1043,
+    "x": 2343,
+    "y": 346,
     "w": 196,
     "h": 335
    },
@@ -938,8 +938,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_05_team": {
    "frame": {
-    "x": 1985,
-    "y": 782,
+    "x": 1316,
+    "y": 785,
     "w": 185,
     "h": 376
    },
@@ -962,7 +962,7 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_06": {
    "frame": {
-    "x": 1522,
+    "x": 871,
     "y": 397,
     "w": 224,
     "h": 389
@@ -986,8 +986,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_06_team": {
    "frame": {
-    "x": 3365,
-    "y": 351,
+    "x": 1908,
+    "y": 1053,
     "w": 199,
     "h": 343
    },
@@ -1034,8 +1034,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_07_team": {
    "frame": {
-    "x": 2192,
-    "y": 388,
+    "x": 1327,
+    "y": 391,
     "w": 192,
     "h": 366
    },
@@ -1058,8 +1058,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_08": {
    "frame": {
-    "x": 1087,
-    "y": 796,
+    "x": 657,
+    "y": 1196,
     "w": 215,
     "h": 392
    },
@@ -1082,8 +1082,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_08_team": {
    "frame": {
-    "x": 3192,
-    "y": 1053,
+    "x": 1734,
+    "y": 1815,
     "w": 191,
     "h": 344
    },
@@ -1106,7 +1106,7 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_09": {
    "frame": {
-    "x": 867,
+    "x": 436,
     "y": 401,
     "w": 213,
     "h": 394
@@ -1130,8 +1130,8 @@
   },
   "balloon_admiral@pufferfish_balloon_attack_09_team": {
    "frame": {
-    "x": 2999,
-    "y": 1053,
+    "x": 1908,
+    "y": 352,
     "w": 189,
     "h": 345
    },
@@ -1154,8 +1154,56 @@
   },
   "balloon_admiral@pufferfish_balloon_hit_00": {
    "frame": {
-    "x": 1970,
-    "y": 393,
+    "x": 653,
+    "y": 397,
+    "w": 214,
+    "h": 391
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 155,
+    "y": 137,
+    "w": 214,
+    "h": 391
+   },
+   "sourceSize": {
+    "w": 456,
+    "h": 616
+   },
+   "anchor": {
+    "x": 0.58333,
+    "y": 0.86364
+   }
+  },
+  "balloon_admiral@pufferfish_balloon_hit_00_team": {
+   "frame": {
+    "x": 1743,
+    "y": 2,
+    "w": 191,
+    "h": 346
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 168,
+    "y": 142,
+    "w": 191,
+    "h": 346
+   },
+   "sourceSize": {
+    "w": 456,
+    "h": 616
+   },
+   "anchor": {
+    "x": 0.58333,
+    "y": 0.86364
+   }
+  },
+  "balloon_admiral@pufferfish_balloon_hit_01": {
+   "frame": {
+    "x": 1320,
+    "y": 2,
     "w": 218,
     "h": 385
    },
@@ -1176,20 +1224,20 @@
     "y": 0.86364
    }
   },
-  "balloon_admiral@pufferfish_balloon_hit_00_team": {
+  "balloon_admiral@pufferfish_balloon_hit_01_team": {
    "frame": {
-    "x": 3568,
-    "y": 349,
+    "x": 2343,
+    "y": 2,
     "w": 201,
-    "h": 339
+    "h": 340
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 158,
-    "y": 156,
+    "y": 155,
     "w": 201,
-    "h": 339
+    "h": 340
    },
    "sourceSize": {
     "w": 456,
@@ -1200,10 +1248,10 @@
     "y": 0.86364
    }
   },
-  "balloon_admiral@pufferfish_balloon_hit_01": {
+  "balloon_admiral@pufferfish_balloon_hit_02": {
    "frame": {
-    "x": 1985,
-    "y": 2,
+    "x": 885,
+    "y": 1578,
     "w": 222,
     "h": 382
    },
@@ -1224,10 +1272,10 @@
     "y": 0.86364
    }
   },
-  "balloon_admiral@pufferfish_balloon_hit_01_team": {
+  "balloon_admiral@pufferfish_balloon_hit_02_team": {
    "frame": {
-    "x": 3617,
-    "y": 2,
+    "x": 885,
+    "y": 1964,
     "w": 199,
     "h": 336
    },
@@ -1248,10 +1296,10 @@
     "y": 0.86364
    }
   },
-  "balloon_admiral@pufferfish_balloon_hit_02": {
+  "balloon_admiral@pufferfish_balloon_hit_03": {
    "frame": {
-    "x": 1750,
-    "y": 395,
+    "x": 876,
+    "y": 1186,
     "w": 216,
     "h": 388
    },
@@ -1272,68 +1320,20 @@
     "y": 0.86364
    }
   },
-  "balloon_admiral@pufferfish_balloon_hit_02_team": {
+  "balloon_admiral@pufferfish_balloon_hit_03_team": {
    "frame": {
-    "x": 3402,
-    "y": 698,
-    "w": 193,
-    "h": 341
+    "x": 2091,
+    "y": 701,
+    "w": 194,
+    "h": 342
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 164,
-    "y": 150,
-    "w": 193,
-    "h": 341
-   },
-   "sourceSize": {
-    "w": 456,
-    "h": 616
-   },
-   "anchor": {
-    "x": 0.58333,
-    "y": 0.86364
-   }
-  },
-  "balloon_admiral@pufferfish_balloon_hit_03": {
-   "frame": {
-    "x": 432,
-    "y": 2,
-    "w": 213,
-    "h": 397
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 160,
-    "y": 130,
-    "w": 213,
-    "h": 397
-   },
-   "sourceSize": {
-    "w": 456,
-    "h": 616
-   },
-   "anchor": {
-    "x": 0.58333,
-    "y": 0.86364
-   }
-  },
-  "balloon_admiral@pufferfish_balloon_hit_03_team": {
-   "frame": {
-    "x": 2401,
-    "y": 728,
-    "w": 189,
-    "h": 354
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 135,
-    "w": 189,
-    "h": 354
+    "y": 149,
+    "w": 194,
+    "h": 342
    },
    "sourceSize": {
     "w": 456,
@@ -1346,18 +1346,18 @@
   },
   "balloon_admiral@pufferfish_balloon_hit_04": {
    "frame": {
-    "x": 1084,
-    "y": 399,
+    "x": 667,
+    "y": 1592,
     "w": 214,
-    "h": 393
+    "h": 392
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 157,
-    "y": 133,
+    "y": 134,
     "w": 214,
-    "h": 393
+    "h": 392
    },
    "sourceSize": {
     "w": 456,
@@ -1370,18 +1370,18 @@
   },
   "balloon_admiral@pufferfish_balloon_hit_04_team": {
    "frame": {
-    "x": 2410,
-    "y": 2,
-    "w": 208,
-    "h": 354
+    "x": 1319,
+    "y": 1165,
+    "w": 190,
+    "h": 350
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
-    "y": 133,
-    "w": 208,
-    "h": 354
+    "x": 171,
+    "y": 137,
+    "w": 190,
+    "h": 350
    },
    "sourceSize": {
     "w": 456,
@@ -1394,18 +1394,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_00": {
    "frame": {
-    "x": 2174,
-    "y": 782,
-    "w": 223,
-    "h": 371
+    "x": 1096,
+    "y": 1181,
+    "w": 219,
+    "h": 382
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 162,
-    "w": 223,
-    "h": 371
+    "x": 142,
+    "y": 156,
+    "w": 219,
+    "h": 382
    },
    "sourceSize": {
     "w": 456,
@@ -1418,18 +1418,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_00_team": {
    "frame": {
-    "x": 3773,
-    "y": 342,
-    "w": 201,
-    "h": 318
+    "x": 2298,
+    "y": 685,
+    "w": 198,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 170,
-    "w": 201,
-    "h": 318
+    "x": 154,
+    "y": 165,
+    "w": 198,
+    "h": 327
    },
    "sourceSize": {
     "w": 456,
@@ -1442,18 +1442,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_01": {
    "frame": {
-    "x": 3599,
-    "y": 692,
-    "w": 237,
-    "h": 332
+    "x": 1308,
+    "y": 1930,
+    "w": 229,
+    "h": 355
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 205,
-    "w": 237,
-    "h": 332
+    "x": 133,
+    "y": 183,
+    "w": 229,
+    "h": 355
    },
    "sourceSize": {
     "w": 456,
@@ -1466,18 +1466,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_01_team": {
    "frame": {
-    "x": 3840,
-    "y": 948,
-    "w": 211,
-    "h": 273
+    "x": 667,
+    "y": 1988,
+    "w": 210,
+    "h": 299
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 213,
-    "w": 211,
-    "h": 273
+    "x": 148,
+    "y": 192,
+    "w": 210,
+    "h": 299
    },
    "sourceSize": {
     "w": 456,
@@ -1490,18 +1490,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_02": {
    "frame": {
-    "x": 3840,
-    "y": 664,
+    "x": 2289,
+    "y": 1016,
     "w": 230,
-    "h": 280
+    "h": 294
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 266,
+    "x": 130,
+    "y": 242,
     "w": 230,
-    "h": 280
+    "h": 294
    },
    "sourceSize": {
     "w": 456,
@@ -1514,18 +1514,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_02_team": {
    "frame": {
-    "x": 1757,
-    "y": 1178,
-    "w": 223,
-    "h": 221
+    "x": 2341,
+    "y": 1314,
+    "w": 205,
+    "h": 241
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 275,
-    "w": 223,
-    "h": 221
+    "x": 140,
+    "y": 251,
+    "w": 205,
+    "h": 241
    },
    "sourceSize": {
     "w": 456,
@@ -1538,18 +1538,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_03": {
    "frame": {
-    "x": 1985,
-    "y": 1162,
-    "w": 259,
-    "h": 235
+    "x": 2111,
+    "y": 1314,
+    "w": 226,
+    "h": 275
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 321,
-    "w": 259,
-    "h": 235
+    "x": 149,
+    "y": 257,
+    "w": 226,
+    "h": 275
    },
    "sourceSize": {
     "w": 456,
@@ -1562,18 +1562,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_03_team": {
    "frame": {
-    "x": 3790,
-    "y": 1225,
-    "w": 240,
-    "h": 176
+    "x": 2341,
+    "y": 1559,
+    "w": 191,
+    "h": 227
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 328,
-    "w": 240,
-    "h": 176
+    "x": 162,
+    "y": 262,
+    "w": 191,
+    "h": 227
    },
    "sourceSize": {
     "w": 456,
@@ -1586,18 +1586,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_04": {
    "frame": {
-    "x": 649,
-    "y": 1202,
-    "w": 257,
-    "h": 202
+    "x": 2103,
+    "y": 1593,
+    "w": 231,
+    "h": 268
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 370,
-    "w": 257,
-    "h": 202
+    "x": 161,
+    "y": 260,
+    "w": 231,
+    "h": 268
    },
    "sourceSize": {
     "w": 456,
@@ -1610,18 +1610,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_04_team": {
    "frame": {
-    "x": 3820,
-    "y": 2,
-    "w": 239,
-    "h": 163
+    "x": 445,
+    "y": 2030,
+    "w": 190,
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 382,
-    "w": 239,
-    "h": 163
+    "x": 171,
+    "y": 265,
+    "w": 190,
+    "h": 221
    },
    "sourceSize": {
     "w": 456,
@@ -1634,18 +1634,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_05": {
    "frame": {
-    "x": 2248,
-    "y": 1157,
-    "w": 229,
-    "h": 232
+    "x": 1929,
+    "y": 1865,
+    "w": 252,
+    "h": 249
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 332,
-    "w": 229,
-    "h": 232
+    "x": 132,
+    "y": 296,
+    "w": 252,
+    "h": 249
    },
    "sourceSize": {
     "w": 456,
@@ -1658,18 +1658,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_05_team": {
    "frame": {
-    "x": 434,
-    "y": 1239,
-    "w": 202,
-    "h": 170
+    "x": 222,
+    "y": 2098,
+    "w": 215,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 341,
-    "w": 202,
-    "h": 170
+    "x": 146,
+    "y": 307,
+    "w": 215,
+    "h": 179
    },
    "sourceSize": {
     "w": 456,
@@ -1682,18 +1682,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_06": {
    "frame": {
-    "x": 910,
-    "y": 1196,
-    "w": 245,
-    "h": 198
+    "x": 2185,
+    "y": 1865,
+    "w": 248,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 368,
-    "w": 245,
-    "h": 198
+    "x": 120,
+    "y": 321,
+    "w": 248,
+    "h": 216
    },
    "sourceSize": {
     "w": 456,
@@ -1706,18 +1706,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_06_team": {
    "frame": {
-    "x": 1532,
-    "y": 1182,
-    "w": 217,
-    "h": 156
+    "x": 1929,
+    "y": 2118,
+    "w": 218,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 379,
-    "w": 217,
-    "h": 156
+    "x": 135,
+    "y": 333,
+    "w": 218,
+    "h": 153
    },
    "sourceSize": {
     "w": 456,
@@ -1730,18 +1730,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_07": {
    "frame": {
-    "x": 1159,
-    "y": 1192,
-    "w": 236,
-    "h": 183
+    "x": 2185,
+    "y": 2085,
+    "w": 244,
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 372,
-    "w": 236,
-    "h": 183
+    "x": 126,
+    "y": 327,
+    "w": 244,
+    "h": 210
    },
    "sourceSize": {
     "w": 456,
@@ -1754,18 +1754,18 @@
   },
   "balloon_admiral@pufferfish_balloon_die_07_team": {
    "frame": {
-    "x": 3820,
-    "y": 169,
-    "w": 223,
-    "h": 150
+    "x": 2,
+    "y": 2115,
+    "w": 215,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 383,
-    "w": 223,
-    "h": 150
+    "x": 141,
+    "y": 339,
+    "w": 215,
+    "h": 160
    },
    "sourceSize": {
     "w": 456,
@@ -1782,17 +1782,23 @@
    "balloon_admiral@pufferfish_balloon_idle_00",
    "balloon_admiral@pufferfish_balloon_idle_01",
    "balloon_admiral@pufferfish_balloon_idle_02",
+   "balloon_admiral@pufferfish_balloon_idle_01",
+   "balloon_admiral@pufferfish_balloon_idle_00",
    "balloon_admiral@pufferfish_balloon_idle_03",
    "balloon_admiral@pufferfish_balloon_idle_04",
-   "balloon_admiral@pufferfish_balloon_idle_05"
+   "balloon_admiral@pufferfish_balloon_idle_05",
+   "balloon_admiral@pufferfish_balloon_idle_03"
   ],
   "idle_team": [
    "balloon_admiral@pufferfish_balloon_idle_00_team",
    "balloon_admiral@pufferfish_balloon_idle_01_team",
    "balloon_admiral@pufferfish_balloon_idle_02_team",
+   "balloon_admiral@pufferfish_balloon_idle_01_team",
+   "balloon_admiral@pufferfish_balloon_idle_00_team",
    "balloon_admiral@pufferfish_balloon_idle_03_team",
    "balloon_admiral@pufferfish_balloon_idle_04_team",
-   "balloon_admiral@pufferfish_balloon_idle_05_team"
+   "balloon_admiral@pufferfish_balloon_idle_05_team",
+   "balloon_admiral@pufferfish_balloon_idle_03_team"
   ],
   "walk": [
    "balloon_admiral@pufferfish_balloon_walk_00",
@@ -1855,29 +1861,29 @@
   "die": [
    "balloon_admiral@pufferfish_balloon_die_00",
    "balloon_admiral@pufferfish_balloon_die_01",
-   "balloon_admiral@pufferfish_balloon_die_01",
    "balloon_admiral@pufferfish_balloon_die_02",
    "balloon_admiral@pufferfish_balloon_die_03",
    "balloon_admiral@pufferfish_balloon_die_04",
    "balloon_admiral@pufferfish_balloon_die_04",
    "balloon_admiral@pufferfish_balloon_die_05",
-   "balloon_admiral@pufferfish_balloon_die_05",
    "balloon_admiral@pufferfish_balloon_die_06",
-   "balloon_admiral@pufferfish_balloon_die_06",
+   "balloon_admiral@pufferfish_balloon_die_07",
+   "balloon_admiral@pufferfish_balloon_die_07",
+   "balloon_admiral@pufferfish_balloon_die_07",
    "balloon_admiral@pufferfish_balloon_die_07"
   ],
   "die_team": [
    "balloon_admiral@pufferfish_balloon_die_00_team",
-   "balloon_admiral@pufferfish_balloon_die_01_team",
    "balloon_admiral@pufferfish_balloon_die_01_team",
    "balloon_admiral@pufferfish_balloon_die_02_team",
    "balloon_admiral@pufferfish_balloon_die_03_team",
    "balloon_admiral@pufferfish_balloon_die_04_team",
    "balloon_admiral@pufferfish_balloon_die_04_team",
    "balloon_admiral@pufferfish_balloon_die_05_team",
-   "balloon_admiral@pufferfish_balloon_die_05_team",
    "balloon_admiral@pufferfish_balloon_die_06_team",
-   "balloon_admiral@pufferfish_balloon_die_06_team",
+   "balloon_admiral@pufferfish_balloon_die_07_team",
+   "balloon_admiral@pufferfish_balloon_die_07_team",
+   "balloon_admiral@pufferfish_balloon_die_07_team",
    "balloon_admiral@pufferfish_balloon_die_07_team"
   ]
  },
@@ -1887,15 +1893,15 @@
   "image": "balloon_admiral@pufferfish_balloon.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 1412
+   "w": 2560,
+   "h": 2304
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.balloon_admiral@pufferfish_balloon",
    "name": "Balloon Admiral",
    "heightLu": 200,
-   "widthLu": 96.6,
+   "widthLu": 98.5,
    "pxPerLu": 2.05,
    "feetPx": [
     266,
@@ -1928,44 +1934,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      524,
+      355,
+      645,
+      449,
+      505,
+      355,
+      589,
+      337,
+      468
      ],
-     "durationMs": 900,
+     "durationMs": 4227,
+     "timing": "idle.large",
+     "tempo": 0.935,
      "anchorsLu": {
       "muzzle": [
        [
-        2.3,
-        -3.0
-       ],
-       [
-        2.1,
-        -3.9
-       ],
-       [
-        1.8,
-        -5.9
+        2.0,
+        -6.2
        ],
        [
         1.7,
-        -6.8
+        -4.9
        ],
        [
-        1.8,
-        -5.9
+        1.7,
+        -3.6
        ],
        [
-        2.1,
-        -3.9
+        2.2,
+        -4.9
+       ],
+       [
+        2.3,
+        -3.5
+       ],
+       [
+        2.2,
+        -5.7
        ]
       ]
      }
@@ -2136,15 +2150,21 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      53,
+      96,
+      106,
+      106,
+      120
      ],
-     "durationMs": 310,
+     "durationMs": 481,
+     "timing": "hit.heavy",
+     "tempo": 0.961,
      "anchorsLu": {
       "muzzle": [
+       [
+        4.8,
+        -5.8
+       ],
        [
         10.3,
         -7.2
@@ -2154,16 +2174,12 @@
         -7.8
        ],
        [
-        7.0,
+        6.7,
         -6.4
        ],
        [
-        -0.5,
-        -4.8
-       ],
-       [
-        2.4,
-        -5.1
+        2.9,
+        -5.2
        ]
       ]
      }
@@ -2174,87 +2190,94 @@
      "sequence": [
       0,
       1,
-      1,
       2,
       3,
       4,
       4,
       5,
-      5,
       6,
-      6,
+      7,
+      7,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
+      64,
+      86,
+      244,
+      266,
+      222,
+      178,
+      50,
       90,
-      90,
-      100,
-      100,
-      110
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 990,
+     "durationMs": 1760,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 18,
+     "groundAtMs": 1060,
+     "fallFromStep": 2,
+     "fallFromMs": 150,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 1060,
        "offsetLu": [
-        0,
-        72.0
+        0.0,
+        28.0
        ],
-       "scale": 1.208
+       "scale": 1.231
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 1240,
        "offsetLu": [
-        0,
-        110.0
+        0.0,
+        40.0
        ],
        "loops": 2,
-       "scale": 1.099
+       "scale": 1.11
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 1760,
      "anchorsLu": {
       "muzzle": [
        [
-        22.0,
-        -1.0
+        18.2,
+        -3.5
        ],
        [
-        -21.4,
-        -4.4
+        -14.4,
+        -3.7
        ],
        [
-        25.2,
-        -8.6
+        23.9,
+        -2.1
        ],
        [
-        -22.5,
-        -13.7
+        34.3,
+        0.3
        ],
        [
-        7.3,
-        -20.9
+        42.2,
+        2.4
        ],
        [
-        -0.1,
-        -18.0
+        10.3,
+        -4.8
        ],
        [
         2.7,
-        -18.1
+        -4.8
        ],
        [
-        2.1,
-        -12.5
+        5.9,
+        -4.8
        ]
       ]
      }
