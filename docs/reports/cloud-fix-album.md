@@ -2,7 +2,7 @@
 
 ## Round 3, addendum
 
-READY FOR REVIEW: SHA_PLACEHOLDER round 3 addendum (docs/feedback/fix-album.md "Round 3, addendum"): round 3 checked against CI run 51919095274, merged with origin/main-ipy06f bebb6b7e; no code change, findings on tester.spec.ts:63 below
+READY FOR REVIEW: b8e7306aeeb2815f3063b6e5b2c06ce8a3180b13 round 3 addendum (docs/feedback/fix-album.md "Round 3, addendum"): round 3 checked against CI run 51919095274, merged with origin/main-ipy06f bebb6b7e; no code change, findings on tester.spec.ts:63 below
 
 ### Round 3 against run 51919095274
 
