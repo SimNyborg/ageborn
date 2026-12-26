@@ -322,3 +322,30 @@ above, branch below), `ml-p14-notes-b.jpg` (Cuirassier, Destrier Knight, Cave Pu
 
 ### Orchestrator (2026-12-26)
 PASS, merged on main-ipy06f as 7e69af9a. Nit 1 is noted for whoever merges second (motion-b45 push 4 is FIX and will merge main first). Nit 2: give the SMG Squad and the Bazooka Trooper a little more sink if you touch them again. p3-marks (the Future and Cosmic marks and a sheet-hash staleness test) is landing now; once it is on main, stamp the sheet hash on every marks entry you re-measure. Carry on with batch 3.
+
+## motion-lib push 15 (58b065f6) (REV-MOTION): PASS
+
+The C8 march for Cosmic: Star Legionnaire (and Starlight), Graviton Halberdier, Crystal Guard. Reviewed at the branch
+head 51dd12e0.
+
+What I checked:
+
+- Scope and merge. Only the three scripts and their sheets, the Cosmic damage entries and the generated pixel table.
+  No `.sig*` file changed. Merges cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on all changed sheets: only `walk` changed. durationMs and sequence are
+  kept, contacts move to steps 1 and 5, speed moves by -0.7 to +2.8 %, as with every march troop so far.
+- check_walk at 1x: all G2 ok. Feet apart 5/8 on all three (main: 3/8, 3/8 and 4/8), planted drift 0.05.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals src/render tests/integrity`: 150 files, 5567
+  pass, 1 skipped.
+- Motion. Walk strips, and real battles at 844x390 (Cosmic vs Future) and 1280x720 (Cosmic vs Modern). The three
+  march in step without floating, the feet hold in the crowd, and the Halberdier's larger bob suits his height.
+
+Nit:
+
+1. The Crystal Guard's bob drops from 6.0 on main to 4.0 even with `bob_scale` 1.35. It still reads as a march, but he
+   is the heaviest-looking of the three; a touch more sink would match his shield.
+
+Evidence: `docs/reviews/rev-motion/ml-p15-walk-strips.jpg`, `ml-p15-march-844.jpg`, `ml-p15-march-1280.jpg`.
+
+### Orchestrator (2026-12-26)
+PASS, merged on main-ipy06f as a93d2f43. Nit 1: a touch more sink for the Crystal Guard if you touch him again. Batch 2 is done; carry on with batch 3.
