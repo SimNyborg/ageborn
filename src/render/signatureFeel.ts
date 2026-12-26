@@ -784,6 +784,22 @@ export class SignatureOverlay {
       : null;
   }
 
+  /** Whether the dev warning below has been given (once per overlay). */
+  private warned3 = false;
+
+  /**
+   * Dev builds only: drop-3 events reached an overlay made before drop 3's view was loaded, so its tells draw nothing;
+   * say so once (whoever shows drop-3 content must call `loadDrop3Feel` or the app's `loadDrop3View` first; R5 review,
+   * nit 3).
+   */
+  private warnUnloaded3(): void {
+    if (this.warned3 || (import.meta as { env?: { DEV?: boolean } }).env?.DEV !== true) return;
+    const s = this.state;
+    if (s.fuses.size === 0 && s.hands.size === 0 && s.dives.size === 0 && s.coverOff.size === 0 && s.primed.size === 0) return;
+    this.warned3 = true;
+    console.warn("[signatures] drop-3 events reached an overlay made before drop 3's view was loaded (loadDrop3Feel): its tells draw nothing");
+  }
+
   setTuning(t: SignatureTuning): void {
     this.tuning = t;
   }
@@ -809,7 +825,8 @@ export class SignatureOverlay {
     this.updateKicks();
     this.drawSpots();
     // drop 3
-    this.d3?.update(gameDt);
+    if (this.d3) this.d3.update(gameDt);
+    else this.warnUnloaded3();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const fx = this.leaving[i] as EffectView;
       fx.update(gameDt);

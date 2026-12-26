@@ -1,8 +1,9 @@
 /**
  * Switched-off code that ships in chunks of its own: the founder screens (`founder/lazy.ts`, behind
  * `content.founder.phase`; R4 follow-up D14) and drop 3's view, with the content's signature drop: its showcase beats
- * (`showcase/signature.ts`, D14), its tells on the lane (`signatureFeel.ts`) and its effect players
- * (`signatureRecipes.ts`; the R5 review's follow-up). The app loads the ones its content needs before the first
+ * (`showcase/signatureDrop3.ts`, loaded by `showcase/signature.ts`; D14), its tells on the lane (`signatureFeel3.ts`,
+ * loaded by `signatureFeel.ts`) and its effect players (`signatureRecipes3.ts`, loaded by `signatureRecipes.ts`; the
+ * R5 review's follow-up). The app loads the ones its content needs before the first
  * screen, so with both switches off none is downloaded, and with a switch on everything behaves as it did when the
  * code was in the boot bundle.
  */

@@ -24,6 +24,19 @@ describe("drop 3's tells load with their drop", () => {
     expect((before as unknown as { d3: unknown }).d3).toBeNull();
     expect(before.primedShown()).toEqual([]);
     expect(before.gatherOf(1)).toBe(0);
+    // no drop-3 event, no word; a drop-3 event before the load: a dev build warns once (R5 review, nit 3)
+    // (`update` calls it each frame when the overlay has no drop-3 view; this stand-in host draws nothing else)
+    const check = (): void => (before as unknown as { warnUnloaded3(): void }).warnUnloaded3();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    check();
+    expect(warn).not.toHaveBeenCalled();
+    state.primed.add(7);
+    check();
+    check();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('loadDrop3Feel');
+    warn.mockRestore();
+    state.primed.clear();
     before.destroy();
 
     await feel.loadDrop3Feel();

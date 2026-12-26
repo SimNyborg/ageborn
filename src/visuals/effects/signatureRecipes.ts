@@ -2373,12 +2373,28 @@ export async function loadDrop3Fx(): Promise<void> {
   installDrop3Fx(m.DROP3_FX);
 }
 
+/** The drop-3 effects already warned about (dev builds: once per id). */
+const warned3 = new Set<string>();
+
+/**
+ * Dev builds only: a drop-3 effect asked for before its players are loaded plays nothing, so say so once per id
+ * (whoever builds drop-3 content must call `loadDrop3Fx` or the app's `loadDrop3View` first; R5 review, nit 3).
+ */
+function warnUnloaded(id: string): void {
+  if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV !== true || warned3.has(id)) return;
+  warned3.add(id);
+  console.warn(`[signatures] ${id} played before drop 3's effects were loaded (loadDrop3Fx): it draws nothing`);
+}
+
 function signatureFxRecipes3(k: FxKit, cached: (key: string, make: () => FxRecipe) => FxRecipe): FxRecipe[] {
   let customs: Readonly<Record<string, (ctx: CustomFxContext) => CustomFx>> | null = null;
   const play =
     (id: string) =>
     (ctx: CustomFxContext): CustomFx => {
-      if (!drop3Fx) return NOTHING;
+      if (!drop3Fx) {
+        warnUnloaded(id);
+        return NOTHING;
+      }
       customs ??= drop3Fx.signatureFxCustoms3(k, cached);
       const make = customs[id];
       return make ? make(ctx) : NOTHING;

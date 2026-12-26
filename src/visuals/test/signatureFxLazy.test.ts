@@ -51,8 +51,14 @@ describe("drop 3's effect players load with their drop", () => {
     const blast = recipes.FX_RECIPE_BY_ID.get('fx.fuse_blast')!;
     const played: string[] = [];
     const c = { ...ctx, play: (r: FxRecipe) => played.push(r.id) } as unknown as CustomFxContext;
+    // a dev build says once per id that the effect drew nothing (R5 review, nit 3)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const none = blast.custom!(c);
+    blast.custom!(c);
     expect([none.done, played]).toEqual([true, []]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('fx.fuse_blast');
+    warn.mockRestore();
     await sig.loadDrop3Fx();
     const fx = blast.custom!(c);
     // the blast plays its ground ring and its fire as plain recipes, then is done
