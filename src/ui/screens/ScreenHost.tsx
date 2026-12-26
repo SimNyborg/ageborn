@@ -271,6 +271,10 @@ export function ScreenHost(p: ScreenHostProps) {
   useEffect(() => {
     const host = root.current;
     if (!host) return;
+    // A dialog already open keeps its focus (a notice in the screen's first render, such as Home's fold notice;
+    // release review D7): the screen's own first focus waits under it.
+    const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    if (active && host.contains(active) && active.closest?.('[aria-modal="true"]')) return;
     const layers = host.querySelectorAll<HTMLElement>('[data-layer]');
     const layer = layers[layers.length - 1];
     if (!layer) return;

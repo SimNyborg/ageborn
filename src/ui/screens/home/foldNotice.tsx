@@ -3,7 +3,8 @@
  * stars finds the Conquest card gone; this says where it went: each General's stars, as the outlined gold stars the
  * War Path map shows for carried stars, now on that General's level. A Conqueror chest the first timer tick paid
  * (and the title it gave) is named here too, with the capsule it put in the tray, so nothing turns up without a
- * reason. "Go to War Path" is the one primary; the close button, the scrim and Escape close it. Either way it is
+ * reason; when the chest is for more stars than the carried ones, the explanation says the stars already won on
+ * those levels count too (release review D10). "Go to War Path" is the one primary; the close button, the scrim and Escape close it. Either way it is
  * closed for good (`services.closeFoldNotice`); meta never shows the explanation twice (`save.foldNotice`).
  */
 import './foldNotice.css';
@@ -52,6 +53,10 @@ export function FoldNotice(p: { onOpen(): void; onClose(): void }) {
   const list = content.generals.list as Record<string, { nameKey: string } | undefined>;
   // Up to all nine Generals stay on one row, down to phone width (smaller faces past five).
   const many = generals.length > 5;
+  // A chest for more stars than the faces show counts the stars the player had already won on those levels too:
+  // the explanation says so, so "for 9 stars" never reads wrong under six carried ones (release review D10).
+  const carried = generals.reduce((sum, g) => sum + g.stars, 0);
+  const withWins = n.explain && n.chests.some((c) => c.stars > carried);
   return (
     <Modal
       title={t(n.explain ? 'ui.notice.conquestFold.title' : 'ui.notice.conquestFold.chestTitle')}
@@ -87,7 +92,15 @@ export function FoldNotice(p: { onOpen(): void; onClose(): void }) {
         </ul>
       ) : null}
       <p class="fold-notice__body" data-testid="fold-notice-body">
-        {t(n.explain ? 'ui.notice.conquestFold.body' : n.chests.length > 1 ? 'ui.notice.conquestFold.chestBodyMany' : 'ui.notice.conquestFold.chestBody')}
+        {t(
+          n.explain
+            ? withWins
+              ? 'ui.notice.conquestFold.bodyWithWins'
+              : 'ui.notice.conquestFold.body'
+            : n.chests.length > 1
+              ? 'ui.notice.conquestFold.chestBodyMany'
+              : 'ui.notice.conquestFold.chestBody',
+        )}
       </p>
       {n.chests.length > 0 || n.titles.length > 0 ? (
         <ul class="fold-notice__rewards" data-testid="fold-notice-rewards">
