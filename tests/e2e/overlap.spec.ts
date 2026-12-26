@@ -8,7 +8,9 @@
  * box or a clipping parent, an atom off the screen's edge, and text or a control in a notch's side band; its
  * filtering rules (nested, contained, badges, floating layers, the open sheet's scrim, stroke copies, faint
  * watermarks, backdrop art, icon over icon, thresholds, surfaces, pan maps, scroll affordances, pinned rows) are
- * documented in the collector. A finding that is accepted for now is listed in {@link ALLOW} with its reason.
+ * documented in the collector. A finding that is accepted for now is listed in {@link ALLOW} with its reason and one
+ * page and size where it shows; that test fails when the entry no longer matches there, so a fixed finding leaves the
+ * list.
  *
  * Item 60: the splash is centred and fits an upright phone, and a battle turned upright shows one cover and pauses.
  */
@@ -63,25 +65,38 @@ interface Finding {
 
 /**
  * Accepted findings: the page (variant), the sizes, the check and a pattern over the finding's parts, with the reason.
- * Keep it short: every entry is a known overlap that a named package or a later round owns.
+ * Keep it short: every entry is a known overlap that a named package or a later round owns. `seen` is one page and size
+ * (`<variant> <size>`, both in the lists above) where the entry matches today: the test there fails once it does not,
+ * so a stale entry is found and removed. It is null only for a finding that a timer shows and hides (the War Path unlock
+ * line's six seconds), which a page may or may not still show when it is checked.
  */
-const ALLOW: { variant?: RegExp; size?: RegExp; check: string; match: RegExp; reason: string }[] = [
+interface Allow {
+  variant?: RegExp;
+  size?: RegExp;
+  check: string;
+  match: RegExp;
+  reason: string;
+  seen: string | null;
+}
+const ALLOW: Allow[] = [
   {
     variant: /^home/,
     size: /n$/,
     check: 'overlap',
     match: /home-modes|hub-switch.*ui-tabbar__tab--customize|ui-tabbar__tab--customize.*home-modes/,
     reason: "the RANKED/ONLINE chip under the Customize tab on a notched phone: the item 55 UI package's (docs/feedback/fix55-ui.md)",
+    seen: 'home 844x390n',
   },
-  { variant: /^army$/, check: 'overlap', match: /army-slot__tag.*ui-card__gem/, reason: "a power card's Home/Field tag sits on its rarity gem on purpose (overlap audit: not a finding)" },
-  { variant: /^army$/, check: 'overlap', match: /ui-card__level.*ui-card__gem/, reason: "the card's Lv line box reaches its gem; the glyphs are clear (overlap audit: not a finding)" },
-  { check: 'overlap', match: /ui-tabbar__lv.*ui-tabbar__glyph/, reason: "a locked tab's opening level is a badge on its glyph" },
-  { variant: /^home/, check: 'overlap', match: /wp-unlock__.*hd__|hd__.*wp-unlock__/, reason: "the unlock moment's line floats over Home's island art for its six seconds" },
+  { variant: /^army$/, check: 'overlap', match: /army-slot__tag.*ui-card__gem/, reason: "a power card's Home/Field tag sits on its rarity gem on purpose (overlap audit: not a finding)", seen: 'army 844x390' },
+  { variant: /^army$/, check: 'overlap', match: /ui-card__level.*ui-card__gem/, reason: "the card's Lv line box reaches its gem; the glyphs are clear (overlap audit: not a finding)", seen: 'army 667x375' },
+  { check: 'overlap', match: /ui-tabbar__lv.*ui-tabbar__glyph/, reason: "a locked tab's opening level is a badge on its glyph", seen: 'home-campaign 844x390' },
+  { variant: /^home/, check: 'overlap', match: /wp-unlock__.*hd__|hd__.*wp-unlock__/, reason: "the unlock moment's line floats over Home's island art for its six seconds", seen: null },
   {
     variant: /^pause/,
     check: 'overlap',
     match: /battle \(WP5\/WP11\)/,
     reason: "the screens gallery's battle placeholder under the Pause overlay (the game draws the battle canvas there)",
+    seen: 'pause-late 844x390',
   },
   {
     variant: /^profile$/,
@@ -89,10 +104,15 @@ const ALLOW: { variant?: RegExp; size?: RegExp; check: string; match: RegExp; re
     check: 'ellipsis',
     match: /prof-match__name/,
     reason: "at 667 px a last match's long opponent name takes an ellipsis so its AI chip stays (overlap finding 8)",
+    seen: 'profile 667x375',
   },
 ];
 
 const describe = (f: Finding): string => `${f.check}: ${[f.a, f.b].filter(Boolean).map((x) => `${x!.path}${x!.text ? ` "${x!.text.slice(0, 24)}"` : ''}`).join(' x ')}${f.detail ? ` (${f.detail})` : ''}`;
+
+/** Whether an accepted entry covers a finding on this page at this size. */
+const allows = (a: Allow, f: Finding, variant: string, size: string): boolean =>
+  a.check === f.check && (!a.variant || a.variant.test(variant)) && (!a.size || a.size.test(size)) && a.match.test(describe(f));
 
 /** Finite animations run to their end, then three quiet checks in a row (the audit's settle). */
 async function settle(page: Page): Promise<void> {
@@ -124,6 +144,16 @@ test.describe('overlaps and cut text on key screens (item 59)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'the notch is a DevTools override (Chromium only)');
   test.describe.configure({ mode: 'parallel' });
 
+  test('every accepted finding names a page and size it is checked on', () => {
+    const places = new Set(SIZES.flatMap((z) => PAGES.map((p) => `${p.variant} ${z.name}`)));
+    const bad = ALLOW.filter((a) => {
+      if (a.seen === null) return false;
+      const [variant = '', size = ''] = a.seen.split(' ');
+      return !places.has(a.seen) || (a.variant && !a.variant.test(variant)) || (a.size && !a.size.test(size));
+    });
+    expect(bad.map((a) => `${a.seen}: ${a.reason}`)).toEqual([]);
+  });
+
   for (const size of SIZES) {
     for (const spec of PAGES) {
       test(`${spec.variant} ${size.name}`, async ({ browser }) => {
@@ -149,11 +179,12 @@ test.describe('overlaps and cut text on key screens (item 59)', () => {
         await settle(page);
         const res = await page.evaluate((inset) => (window as unknown as { __a59collect(o: object): { findings: Finding[] } }).__a59collect({ inset, root: '[data-testid="ui-root"]' }), size.notch ?? null);
         const real = res.findings.filter((f) => f.sev !== 'low');
-        const open = real.filter(
-          (f) => !ALLOW.some((a) => a.check === f.check && (!a.variant || a.variant.test(spec.variant)) && (!a.size || a.size.test(size.name)) && a.match.test(describe(f))),
-        );
+        const open = real.filter((f) => !ALLOW.some((a) => allows(a, f, spec.variant, size.name)));
+        // an entry seen here must still match here, or it is stale
+        const stale = ALLOW.filter((a) => a.seen === `${spec.variant} ${size.name}` && !real.some((f) => allows(a, f, spec.variant, size.name)));
         await ctx.close();
         expect(open.map(describe), `findings on ${spec.variant} at ${size.name}`).toEqual([]);
+        expect(stale.map((a) => a.reason), `accepted findings no longer seen on ${spec.variant} at ${size.name}: remove them from ALLOW`).toEqual([]);
       });
     }
   }
@@ -191,7 +222,7 @@ test.describe('the game held upright (item 60)', () => {
     });
   }
 
-  test('a battle turned upright shows one cover and pauses; sideways again it waits on the pause menu', async ({ browser }) => {
+  test('a battle turned upright shows one cover and pauses; sideways again the pause menu waits and Resume runs it', async ({ browser }) => {
     test.setTimeout(120_000);
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
@@ -218,7 +249,13 @@ test.describe('the game held upright (item 60)', () => {
     expect(await dev('return r.battle.session.sim.state.tick;'), 'the battle does not run under the cover').toBe(tick);
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(covers).toBe(0);
-    expect(await dev('return r.battle.session.status.peek();'), 'sideways again, the pause menu waits for Resume').toBe('paused');
+    expect(await dev('return r.battle.session.status.peek();'), 'sideways again, the battle stays paused').toBe('paused');
+    await expect(page.getByTestId('pause'), 'the pause menu waits for Resume').toBeVisible({ timeout: 15_000 });
+    const held = await dev('return r.battle.session.sim.state.tick;');
+    await page.getByTestId('resume').click();
+    await expect(page.getByTestId('pause')).toHaveCount(0);
+    await expect.poll(() => dev('return r.battle.session.status.peek();'), { message: 'Resume runs the battle again' }).toBe('running');
+    await expect.poll(() => dev('return r.battle.session.sim.state.tick;')).toBeGreaterThan(held as number);
     await ctx.close();
   });
 });

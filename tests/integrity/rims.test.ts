@@ -5,13 +5,16 @@
  * - the slate hairline: `#6b7890` (as a literal, `rgba(107, 120, 144, ...)` or inside a `color-mix()`), `--ui-edge` or
  *   any custom property that holds it, used as a solid border, outline or ring; the dashed empty slot keeps its
  *   `--ui-edge` line, which is an affordance, not a frame;
- * - a thin translucent frame: a 1 px border, outline or ring in a see-through colour that is not ink-dark (a light or
- *   tinted hairline such as `1px solid rgba(195, 188, 174, 0.35)`); a frame is the ink rim, and a coloured rim that
- *   marks a state is opaque;
+ * - a thin translucent frame: a border, outline or ring under 2 px wide (0.5, 1 or 1.5 px, or `thin`) in a see-through
+ *   colour that is not ink-dark (a light or tinted hairline such as `1.5px solid rgba(244, 236, 216, 0.28)`). The
+ *   colour may sit in the same value, in a `border-color` or `outline-color` beside the width (in the same rule or in
+ *   a state rule over the base rule that sets the width), or in a custom property, which is resolved across every
+ *   sheet. A frame is the ink rim, and a coloured rim that marks a state is opaque;
  * - a gradient border (`border-image`), the rainbow foil rim;
  * - a hue-cycling filter on a foil (`hue-rotate` in an animation);
  * - a focus ring that shows without keyboard navigation: every `:focus` or `:focus-visible` rule that draws one (a
- *   `box-shadow` or an `outline` that is not `none`; each is judged on its own) is scoped to `:root[data-kbd]`
+ *   `box-shadow`, an `outline` that is not `none`, a border colour, or a custom property such as `--ui-focus-frame`
+ *   that a ring is built from; each is judged on its own) is scoped to `:root[data-kbd]`
  *   (components/keyboardFocus.ts), apart from the text fields, which show focus as browsers do.
  */
 import { readFileSync } from 'node:fs';
@@ -27,7 +30,7 @@ interface Rule {
   line: number;
 }
 
-/** The rules of a stylesheet, flat (selector, body, line), nested at-rules opened. */
+/** The rules of a stylesheet, flat (selector, body, the line the selector starts on), nested at-rules opened. */
 function rules(text: string): Rule[] {
   const out: Rule[] = [];
   const re = /([^{}]+)\{([^{}]*)\}/g;
@@ -35,7 +38,8 @@ function rules(text: string): Rule[] {
   for (const m of clean.matchAll(re)) {
     const sel = m[1]!.trim();
     if (sel.startsWith('@')) continue;
-    out.push({ sel, body: m[2]!, line: clean.slice(0, m.index).split('\n').length });
+    const start = m.index + (m[1]!.length - m[1]!.trimStart().length);
+    out.push({ sel, body: m[2]!, line: clean.slice(0, start).split('\n').length });
   }
   return out;
 }
@@ -66,6 +70,61 @@ function topLevel(list: string): string[] {
   }
   out.push(cur.trim());
   return out;
+}
+
+/** Every custom property's values, across the given sheets (a property set in several rules has several values). */
+type Defs = ReadonlyMap<string, readonly string[]>;
+function customProps(texts: Iterable<string>): Defs {
+  const defs = new Map<string, string[]>();
+  for (const t of texts) {
+    for (const r of rules(t)) {
+      for (const d of decls(r.body)) {
+        if (!d.prop.startsWith('--')) continue;
+        const list = defs.get(d.prop) ?? [];
+        if (!list.includes(d.value)) list.push(d.value);
+        defs.set(d.prop, list);
+      }
+    }
+  }
+  return defs;
+}
+const DEFS = customProps(css.values());
+
+/** The innermost-first `var(--name)` or `var(--name, fallback)` in a value, with its span. */
+function firstVar(value: string): { start: number; end: number; name: string; fallback: string | null } | null {
+  const at = value.search(/var\(\s*--/);
+  if (at < 0) return null;
+  let depth = 0;
+  for (let i = at + 3; i < value.length; i += 1) {
+    if (value[i] === '(') depth += 1;
+    else if (value[i] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        const inner = value.slice(at + 4, i);
+        const comma = topLevel(inner);
+        return { start: at, end: i + 1, name: comma[0]!.trim(), fallback: comma.length > 1 ? comma.slice(1).join(', ').trim() : null };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * A value with its custom properties replaced by what they hold, one result per combination (a property set in several
+ * rules gives several results). A property no sheet defines takes its fallback, or stays as it is when it has none.
+ */
+function expand(value: string, defs: Defs, depth = 0): string[] {
+  const v = firstVar(value);
+  if (!v || depth > 8) return [value];
+  const held = defs.get(v.name) ?? (v.fallback !== null ? [v.fallback] : null);
+  if (!held) {
+    // unresolvable: keep it as a marker and go on with the rest of the value
+    const rest = expand(value.slice(v.end), defs, depth + 1);
+    return rest.map((r) => value.slice(0, v.end) + r).slice(0, 24);
+  }
+  const out: string[] = [];
+  for (const h of held) for (const r of expand(value.slice(0, v.start) + h + value.slice(v.end), defs, depth + 1)) if (!out.includes(r)) out.push(r);
+  return out.slice(0, 24);
 }
 
 const SLATE = /#6b7890\b|rgba?\(\s*107\s*,\s*120\s*,\s*144\b/i;
@@ -105,46 +164,154 @@ function slateEdges(rule: Rule, vars: ReadonlySet<string>): string[] {
   return bad;
 }
 
-/** True when a colour is see-through: an `rgba()`/`hsla()` alpha under 1, `transparent` in a `color-mix()`, or a 4/8-digit hex alpha. */
-function translucent(colour: string): boolean {
-  const a = /^(?:rgba|hsla|rgb|hsl)\(([^)]*)\)/i.exec(colour);
-  if (a) {
-    const parts = a[1]!.split(/[\s,/]+/).filter(Boolean);
-    if (parts.length < 4) return false;
-    const alpha = parts[3]!.endsWith('%') ? parseFloat(parts[3]!) / 100 : parseFloat(parts[3]!);
-    return alpha < 1;
+/** The channels of a plain colour, `[r, g, b, alpha]` (0..255 and 0..1), or null for anything else. */
+function channels(colour: string): [number, number, number, number] | null {
+  const c = colour.trim().toLowerCase();
+  if (c === 'transparent') return [0, 0, 0, 0];
+  if (c === 'black') return [0, 0, 0, 1];
+  if (c === 'white') return [255, 255, 255, 1];
+  const hex = /^#([0-9a-f]{3,8})$/.exec(c);
+  if (hex) {
+    let h = hex[1]!;
+    if (h.length === 3 || h.length === 4) h = [...h].map((x) => x + x).join('');
+    if (h.length !== 6 && h.length !== 8) return null;
+    const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
+    return [n(0), n(2), n(4), h.length === 8 ? n(6) / 255 : 1];
   }
+  const fn = /^(rgba?|hsla?)\(([^()]*)\)$/.exec(c);
+  if (!fn) return null;
+  const parts = fn[2]!.split(/[\s,/]+/).filter(Boolean);
+  if (parts.length < 3) return null;
+  const num = (p: string, scale: number) => (p.endsWith('%') ? (parseFloat(p) / 100) * scale : parseFloat(p));
+  const alpha = parts.length > 3 ? num(parts[3]!, 1) : 1;
+  if (fn[1]!.startsWith('rgb')) return [num(parts[0]!, 255), num(parts[1]!, 255), num(parts[2]!, 255), alpha];
+  // hsl: hue in degrees, saturation and lightness in percent
+  const hue = parseFloat(parts[0]!);
+  const s = parseFloat(parts[1]!) / 100;
+  const l = parseFloat(parts[2]!) / 100;
+  const k = (n: number) => (n + hue / 30) % 12;
+  const f = (n: number) => l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0) * 255, f(8) * 255, f(4) * 255, alpha];
+}
+
+/** True when a colour is see-through but still drawn: an alpha between 0 and 1, or `transparent` in a `color-mix()`. */
+function translucent(colour: string): boolean {
   if (/^color-mix\(/i.test(colour)) return /\btransparent\b/i.test(colour);
-  const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.exec(colour);
-  return !!hex && !/f$|ff$/i.test(hex[1]!);
+  const ch = channels(colour);
+  return !!ch && ch[3] > 0 && ch[3] < 1;
 }
 
-/** Ink-dark: every channel of an `rgb()`/`rgba()` at most 56 (the inks `#1d1405` and `#1b1330`, black, the near-black scrims). */
+/** Ink-dark: every channel at most 56 (the inks `#1d1405` and `#1b1330`, black, the near-black scrims). */
 function inkDark(colour: string): boolean {
-  const a = /^rgba?\(([^)]*)\)/i.exec(colour);
-  if (!a) return /var\(\s*--(ui-ink|ui-rim|hud-ink)\b/.test(colour) || /\bblack\b|#000\b/i.test(colour);
-  const [r, g, b] = a[1]!.split(/[\s,/]+/).filter(Boolean).map(Number);
-  return r! <= 56 && g! <= 56 && b! <= 56;
+  const ch = channels(colour);
+  if (ch) return ch[0] <= 56 && ch[1] <= 56 && ch[2] <= 56;
+  // a mix with transparent is as dark as what it mixes
+  const mix = /^color-mix\(\s*in\s+[\w-]+\s*,\s*(.*)\)$/i.exec(colour);
+  if (mix) return topLevel(mix[1]!).every((part) => {
+    const p = part.replace(/\s+\d+(\.\d+)?%$/, '').trim();
+    return /^transparent$/i.test(p) || inkDark(p);
+  });
+  return /var\(\s*--(ui-ink|ui-rim|hud-ink)\b/.test(colour);
 }
 
-/** The colour of one border or shadow value: the `rgb()`, `hsl()`, `color-mix()`, hex or `var()` part. */
+const COLOUR = /(rgba?\([^()]*\)|hsla?\([^()]*\)|color-mix\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|\b(?:transparent|black|white)\b|var\((?:[^()]|\([^()]*\))*\))/i;
+/** The colour of one border or shadow value: the `rgb()`, `hsl()`, `color-mix()`, hex, keyword or unresolved `var()` part. */
 function colourOf(value: string): string | null {
-  const m = /(rgba?\([^)]*\)|hsla?\([^)]*\)|color-mix\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|var\([^)]*\))/i.exec(value);
+  const m = COLOUR.exec(value);
   return m ? m[1]! : null;
 }
 
-/** 1 px frames in a translucent colour that is not ink-dark: a `1px solid` border or outline, or a `0 0 0 1px` ring. */
-function thinTranslucent(rule: Rule): string[] {
+/** A length in px (`0`, `1px`, `.5px`, `thin`), or null when the token is not one. */
+function px(token: string): number | null {
+  if (token === 'thin') return 1;
+  if (token === '0') return 0;
+  const m = /^(\d*\.?\d+)px$/.exec(token);
+  return m ? parseFloat(m[1]!) : null;
+}
+/** Drawn but under 2 px: 0.5, 1 or 1.5 px. */
+const isThin = (n: number | null): boolean => n !== null && n > 0 && n < 2;
+
+/** A border or outline value (colour taken out) whose width is thin, and not dashed or dotted. */
+function thinLine(value: string): boolean {
+  if (DASHED.test(value)) return false;
+  const rest = value.replace(COLOUR, ' ');
+  return rest.split(/\s+/).some((t) => isThin(px(t)));
+}
+
+/** A box-shadow part that is a ring: no offset, no blur, and a spread under 2 px (`0 0 0 1.5px`, inset or not). */
+function thinRing(part: string): boolean {
+  const lengths = part.replace(COLOUR, ' ').replace(/\binset\b/, ' ').trim().split(/\s+/).map(px);
+  if (lengths.length !== 4 || lengths.some((n) => n === null)) return false;
+  return lengths[0] === 0 && lengths[1] === 0 && lengths[2] === 0 && isThin(lengths[3]!);
+}
+
+/** A light or tinted colour that shows through: some resolution of it is translucent and not ink-dark. */
+function lightHairline(value: string, defs: Defs): string | null {
+  for (const v of expand(value, defs)) {
+    const c = colourOf(v);
+    if (c && !/^var\(/i.test(c) && translucent(c) && !inkDark(c)) return v;
+  }
+  return null;
+}
+
+const SIDES = '(?:-(?:top|right|bottom|left|block|inline|block-start|block-end|inline-start|inline-end))?';
+const BORDER_LINE = new RegExp(`^border${SIDES}$`);
+const BORDER_WIDTH = new RegExp(`^border${SIDES}-width$`);
+const BORDER_COLOUR = new RegExp(`^border${SIDES}-color$`);
+
+/** Whether a rule gives a border (or the outline) a thin width, in the shorthand or on its own. */
+function thinWidth(body: string, kind: 'border' | 'outline', defs: Defs): boolean {
+  return decls(body).some((d) => {
+    const line = kind === 'border' ? BORDER_LINE.test(d.prop) : d.prop === 'outline';
+    const width = kind === 'border' ? BORDER_WIDTH.test(d.prop) : d.prop === 'outline-width';
+    if (!line && !width) return false;
+    return expand(d.value, defs).some((v) => (line ? thinLine(v) : v.split(/\s+/).some((t) => isThin(px(t)))));
+  });
+}
+
+/** The class a compound selector is built on: `.hud-tempo-opt` for `.hud-tempo-opt.is-now:hover`. */
+function baseClass(sel: string): string | null {
+  const last = sel.trim().split(/\s+|>|\+|~/).filter(Boolean).pop() ?? '';
+  const m = /^\.([\w-]+)/.exec(last.replace(/::?[\w-]+(\([^)]*\))?/g, ''));
+  return m ? m[1]! : null;
+}
+
+/**
+ * Thin frames in a translucent colour that is not ink-dark: a border or outline under 2 px, or a ring of under 2 px.
+ * `siblings` are the other rules of the same sheet: a `border-color` in a state rule is judged against the width its
+ * base rule sets.
+ */
+function thinTranslucent(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[] = []): string[] {
   const bad: string[] = [];
-  for (const d of decls(rule.body)) {
-    if (!EDGE.test(d.prop)) continue;
-    const parts = d.prop === 'box-shadow' ? topLevel(d.value) : [d.value];
-    for (const p of parts) {
-      const thin = d.prop === 'box-shadow' ? /^(inset\s+)?0(px)?\s+0(px)?\s+0(px)?\s+1px\b/.test(p) || /\b0(px)?\s+0(px)?\s+0(px)?\s+1px\s+.*\binset$/.test(p) : /(^|\s)1px\b/.test(p) && !DASHED.test(p);
-      if (!thin) continue;
-      const c = colourOf(p);
-      if (c && translucent(c) && !inkDark(c)) bad.push(`${d.prop}: ${p}`);
+  const all = decls(rule.body);
+  for (const d of all) {
+    if (d.prop === 'box-shadow') {
+      for (const p of topLevel(d.value)) {
+        for (const v of expand(p, defs)) {
+          if (!thinRing(v)) continue;
+          const hit = lightHairline(v, defs);
+          if (hit) {
+            bad.push(`${d.prop}: ${p}`);
+            break;
+          }
+        }
+      }
+      continue;
     }
+    if (BORDER_LINE.test(d.prop) || d.prop === 'outline') {
+      if (expand(d.value, defs).some((v) => thinLine(v) && lightHairline(v, defs))) bad.push(`${d.prop}: ${d.value}`);
+      continue;
+    }
+    const kind = BORDER_COLOUR.test(d.prop) ? 'border' : d.prop === 'outline-color' ? 'outline' : null;
+    if (!kind || !lightHairline(d.value, defs)) continue;
+    if (all.some((o) => DASHED.test(o.value) && (kind === 'border' ? /^border/.test(o.prop) : /^outline/.test(o.prop)))) continue;
+    // the width beside it, or (when this rule sets none) the width of the base rule it restyles
+    const setsWidth = all.some((o) => (kind === 'border' ? BORDER_LINE.test(o.prop) || BORDER_WIDTH.test(o.prop) : o.prop === 'outline' || o.prop === 'outline-width'));
+    const base = baseClass(rule.sel);
+    const thin = setsWidth
+      ? thinWidth(rule.body, kind, defs)
+      : !!base && siblings.some((s) => s !== rule && baseClass(s.sel) === base && thinWidth(s.body, kind, defs));
+    if (thin) bad.push(`${d.prop}: ${d.value}`);
   }
   return bad;
 }
@@ -155,16 +322,29 @@ function thinTranslucent(rule: Rule): string[] {
  *   shows a slot waiting to light up, not a frame round a panel.
  * - A metal bezel's bevel: the light catching the inner edge of the gold medallion ring round an Age Power reward, as
  *   on the card frame's metal; it is part of the material, inside the gold, not an outline.
+ * - A disc's bevel: the bone light inside the ink rim of a keyword badge, the class badge's twin; it is the shine on
+ *   the charcoal disc's edge, inside the 2 px ink border, not a frame.
+ * - The band under the usable pads: a strip of the player's own colour lying on the ground, whose edge is the same
+ *   colour a shade stronger; it marks where pads can go, like the pads' own coloured rings, and is not a panel frame.
  */
-const THIN_ALLOWED = new Set(['src/ui/hud/paths.css .council-pip', 'src/ui/hud/hud.css .hud-esc-pip', 'src/ui/screens/shared/shared.css .road-rw__medal']);
+const THIN_ALLOWED = new Set([
+  'src/ui/hud/paths.css .council-pip',
+  'src/ui/hud/hud.css .hud-esc-pip',
+  'src/ui/screens/shared/shared.css .road-rw__medal',
+  'src/ui/components/keywordChip.css .ui-kw-badge',
+]);
 
-/** Whether a `:focus` or `:focus-visible` rule draws a ring: a box-shadow or an outline that is not none, each on its own. */
+/** Whether a `:focus` or `:focus-visible` rule draws a ring: a box-shadow, an outline that is not none, a border colour, or a ring's custom property, each on its own. */
 function drawsFocus(body: string): boolean {
   return decls(body).some((d) => {
     const v = d.value.replace(/!important/, '').trim();
     if (d.prop === 'box-shadow') return v !== 'none';
     if (d.prop === 'outline') return !/^(none|0(px)?)(\s|$)/.test(v) && !/\bnone\b/.test(v);
     if (d.prop === 'outline-style') return v !== 'none';
+    if (d.prop === 'outline-color') return true;
+    if (BORDER_COLOUR.test(d.prop)) return !/^(transparent|inherit|initial|unset|currentcolor)$/i.test(v);
+    if (BORDER_LINE.test(d.prop)) return !/^(none|0(px)?)$/.test(v);
+    if (d.prop.startsWith('--') && /focus|ring/.test(d.prop)) return !/^(none|0 0 0 0 transparent|transparent)$/.test(v);
     return false;
   });
 }
@@ -172,6 +352,14 @@ function drawsFocus(body: string): boolean {
 describe('one drawn edge (item 59)', () => {
   it('finds the stylesheets', () => {
     expect(sheets.length).toBeGreaterThan(30);
+  });
+
+  it('reports the line a rule starts on', () => {
+    const r = rules('.a {\n  color: red;\n}\n\n/* note */\n.b,\n.c {\n  color: blue;\n}\n');
+    expect(r.map((x) => [x.sel.replace(/\s+/g, ' '), x.line])).toEqual([
+      ['.a', 1],
+      ['.b, .c', 6],
+    ]);
   });
 
   it('knows the slate edge by every name', () => {
@@ -197,26 +385,74 @@ describe('one drawn edge (item 59)', () => {
     expect(bad).toEqual([]);
   });
 
+  it('reads a colour', () => {
+    expect(translucent('#ffffff8f')).toBe(true);
+    expect(translucent('#fff8')).toBe(true);
+    expect(translucent('#ffff')).toBe(false);
+    expect(translucent('#ffffffff')).toBe(false);
+    expect(translucent('#1d1405')).toBe(false);
+    expect(translucent('rgb(255 255 255 / 30%)')).toBe(true);
+    expect(translucent('hsla(40, 50%, 90%, 0.3)')).toBe(true);
+    expect(translucent('transparent')).toBe(false);
+    expect(inkDark('#1d140580')).toBe(true);
+    expect(inkDark('hsl(260 40% 10% / 0.5)')).toBe(true);
+    expect(inkDark('color-mix(in srgb, #1b1330 60%, transparent)')).toBe(true);
+    expect(inkDark('color-mix(in srgb, #f2c14e 60%, transparent)')).toBe(false);
+  });
+
+  it('resolves a custom property', () => {
+    const defs = customProps([':root { --a: rgba(255, 255, 255, 0.3); --b: var(--a); --w: 1px; } .on { --a: #000; }']);
+    expect(expand('0 0 0 1px var(--b)', defs).sort()).toEqual(['0 0 0 1px #000', '0 0 0 1px rgba(255, 255, 255, 0.3)']);
+    expect(expand('var(--none, #fff)', defs)).toEqual(['#fff']);
+    expect(expand('var(--none)', defs)).toEqual(['var(--none)']);
+    expect(expand('var(--w) solid var(--none)', defs)).toEqual(['1px solid var(--none)']);
+  });
+
   it('knows a thin translucent frame', () => {
-    const r = (body: string) => thinTranslucent({ sel: '.x', body, line: 1 });
+    const defs = customProps([':root { --ring: rgba(255, 248, 232, 0.3); --ink-ring: rgba(0, 0, 0, 0.5); --thin: 1.5px; }']);
+    const r = (body: string, siblings: string[] = []) => {
+      const rule = { sel: '.x.is-on', body, line: 1 };
+      return thinTranslucent(rule, defs, [rule, ...siblings.map((b) => ({ sel: '.x', body: b, line: 1 }))]);
+    };
     expect(r('border: 1px solid rgba(195, 188, 174, 0.35)')).toHaveLength(1);
+    expect(r('border: 1.5px solid rgba(244, 236, 216, 0.28)')).toHaveLength(1);
+    expect(r('border-top: .5px solid rgba(255, 255, 255, 0.3)')).toHaveLength(1);
+    expect(r('outline: thin solid rgba(255, 255, 255, 0.3)')).toHaveLength(1);
+    expect(r('border: 1px solid #ffffff8f')).toHaveLength(1);
     expect(r('box-shadow: inset 0 0 0 1px rgba(170, 178, 194, 0.55)')).toHaveLength(1);
+    expect(r('box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.4)')).toHaveLength(1);
+    expect(r('box-shadow: 0 0 0 1.5px rgba(255, 212, 102, 0.55)')).toHaveLength(1);
     expect(r('box-shadow: 0 2px 4px #000, 0 0 0 1px rgba(95, 208, 138, 0.7)')).toHaveLength(1);
     expect(r('border: 1px solid color-mix(in srgb, var(--ui-gold) 40%, transparent)')).toHaveLength(1);
+    expect(r('box-shadow: inset 0 0 0 1px var(--ring)')).toHaveLength(1);
+    expect(r('box-shadow: 0 0 0 var(--thin) rgba(255, 255, 255, 0.3)')).toHaveLength(1);
+    expect(r('border: 1px solid; border-color: rgba(255, 255, 255, 0.3)')).toHaveLength(1);
+    expect(r('border-width: 1.5px; border-style: solid; border-top-color: rgb(255 255 255 / 0.3)')).toHaveLength(1);
+    expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 1px solid #000'])).toHaveLength(1);
+    expect(r('outline-color: rgba(255, 255, 255, 0.3)', ['outline: 1px solid #000'])).toHaveLength(1);
+    // not a thin light frame
     expect(r('border: 1px solid rgba(0, 0, 0, 0.6)')).toEqual([]);
+    expect(r('border: 1px solid #1d140580')).toEqual([]);
     expect(r('box-shadow: 0 0 0 1px rgba(8, 10, 14, 0.9)')).toEqual([]);
+    expect(r('box-shadow: inset 0 0 0 1px var(--ink-ring)')).toEqual([]);
     expect(r('border: 2px solid rgba(242, 193, 78, 0.35)')).toEqual([]);
     expect(r('border: var(--ui-rim-w) solid var(--ui-rim)')).toEqual([]);
+    expect(r('border: 1px solid transparent')).toEqual([]);
     expect(r('box-shadow: 0 2px 0 1px rgba(255, 255, 255, 0.3)')).toEqual([]);
+    expect(r('box-shadow: 0 0 2px 1px rgba(255, 255, 255, 0.3)')).toEqual([]);
     expect(r('border: 1px dashed rgba(255, 255, 255, 0.3)')).toEqual([]);
+    expect(r('border-width: 2px; border-color: rgba(255, 255, 255, 0.3)')).toEqual([]);
+    expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 2px solid #000'])).toEqual([]);
+    expect(r('border-color: rgba(255, 255, 255, 0.3)', ['border: 1px dashed #000; border-style: dashed'])).toEqual([]);
   });
 
   it('no thin translucent frame (a frame is the ink rim; a state rim is opaque)', () => {
     const bad: string[] = [];
     const used = new Set<string>();
     for (const [f, text] of css) {
-      for (const r of rules(text)) {
-        const found = thinTranslucent(r);
+      const all = rules(text);
+      for (const r of all) {
+        const found = thinTranslucent(r, DEFS, all);
         if (!found.length) continue;
         const key = `${rel(f)} ${r.sel}`;
         if (THIN_ALLOWED.has(key)) {
@@ -248,14 +484,18 @@ describe('one drawn edge (item 59)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('judges a focus rule by its box-shadow and its outline, each on its own', () => {
+  it('judges a focus rule by each thing that can draw a ring', () => {
     expect(drawsFocus('outline: none; box-shadow: 0 0 0 3px #fff')).toBe(true);
     expect(drawsFocus('outline: 3px solid gold; box-shadow: none')).toBe(true);
     expect(drawsFocus('outline-style: solid')).toBe(true);
+    expect(drawsFocus('--ui-focus-frame: 0 0 0 9px var(--ui-ink)')).toBe(true);
+    expect(drawsFocus('border-color: var(--ui-primary-light)')).toBe(true);
+    expect(drawsFocus('border: 2px solid #fff')).toBe(true);
     expect(drawsFocus('outline: none; box-shadow: none')).toBe(false);
     expect(drawsFocus('outline: 0')).toBe(false);
     expect(drawsFocus('outline: none !important')).toBe(false);
     expect(drawsFocus('outline-offset: 3px; color: red')).toBe(false);
+    expect(drawsFocus('border-color: transparent; --ui-focus-frame: none')).toBe(false);
   });
 
   it('a focus ring shows only during keyboard navigation', () => {

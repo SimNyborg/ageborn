@@ -942,7 +942,8 @@ button.cos-mock__deco.is-picked {
   min-height: 22px;
   margin-top: auto;
   padding: 2px 4px 3px;
-  border-top: 1.5px solid color-mix(in srgb, var(--plate-line) 50%, transparent);
+  /* the plate's line at half strength over the foot's colour, opaque (item 59): the same seam, no see-through line */
+  border-top: 1.5px solid color-mix(in srgb, var(--plate-line) 50%, var(--plate-sh));
   border-radius: 0 0 10.5px 10.5px;
   background: var(--plate-sh);
 }

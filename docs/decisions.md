@@ -5459,3 +5459,23 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   ink-dark). Allowed with a reason: an empty pip's socket light (council and escalation pips) and the bevel of the gold
   medallion round an Age Power reward. A focus rule draws when its box-shadow or its outline draws, each on its own.
 - **No seat colour before an opponent is known**: the Home plate's silhouette tile has the ink rim, not a slate ring.
+
+### Review round 2 follow-up (FIX59-M, 2026-12-26)
+
+- **A thin frame is anything under 2 px.** The rims gate reads a border, outline or ring of 0.5, 1 or 1.5 px (or
+  `thin`) as a hairline, whether its colour sits in the same value, in a `border-color` beside the width (or in a state
+  rule over the base rule that sets it), or in a custom property (resolved across every sheet). An 8-digit hex alpha
+  counts as see-through unless it is `ff`. A focus rule also draws when it sets a border colour or a ring's custom
+  property such as `--ui-focus-frame`. Allowed with a reason, as well as the two kept before: the bone bevel inside a
+  keyword badge's ink rim (a disc's shine, the class badge's twin).
+- **The capsule ladder notice takes the ink rim** of the capsule stage and tiles beside it, on the Capsules tab and in
+  the odds sheet; its padding gives the width back, so its text keeps its line breaks.
+- **The "★n" crest badge is the drum's crest in small**: dark enamel with the opaque parchment contour every capsule
+  drum has, not a see-through bone line.
+- **State rims in the HUD are opaque**: the current speed in Ask for speed (a dimmed gold ring inside the face, the ink
+  line kept), the Catching up coin, and the band under the usable Fort pads (your colour a shade darker, no glow: the
+  pads carry the glow). The Result's cause coin is an ink coin with the ink rim and a top light.
+- **The one-time deck hint's pointer belongs to its edge**: on Home a tail of the note (its face inside the ink rim), on
+  Army the opaque gold of the band it grows from.
+- **Overlap allow-list entries name where they show** (`seen` in `overlap.spec.ts`); the test there fails once an entry
+  no longer matches, so a fixed overlap leaves the list. The unused Home Battle button (and its string) is gone.

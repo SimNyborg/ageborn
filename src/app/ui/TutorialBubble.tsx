@@ -114,8 +114,9 @@ function overlaps(a: Rect, b: Rect): boolean {
 /**
  * Places a `bw` × `bh` bubble next to `t` inside a `W` × `H` screen without covering `t`: above,
  * below, right, then left; the first side with room wins. `top` keeps the HUD top bar free. A side
- * whose bubble would cover one of the `avoid` rects (the minimap strip and its jump buttons) is
- * skipped while another side fits; if none does, the first side with room is used anyway.
+ * whose bubble would cover one of the `avoid` rects (the caller passes the minimap strip with its jump
+ * buttons and the gold counter, each unless it is the target) is skipped while another side fits; if
+ * none does, the first side with room is used anyway.
  */
 export function placeBubble(t: Rect | null, bw: number, bh: number, W: number, H: number, topLimit = 0, avoid: readonly Rect[] = []): BubblePos {
   if (!t) return { placement: 'center', left: (W - bw) / 2, top: H * 0.38 - bh / 2, arrow: 0 };

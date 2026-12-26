@@ -310,12 +310,14 @@
   text-wrap: balance;
   animation: deck-hint-in var(--ui-dur-medium) var(--ui-ease-back) both;
 }
-.deck-hint::before {
+.deck-hint::before,
+.deck-hint::after {
   content: '';
   position: absolute;
   border: 6px solid transparent;
 }
-/* Home: over the plate's length line, its pointer down at the deck switch. */
+/* Home: over the plate's length line, its pointer down at the deck switch: a tail of the note itself, its face with
+   the ink rim round it, opening into the ink bottom edge (item 59: one drawn edge, no see-through gold). */
 .deck-hint--plate {
   left: 0;
   right: 0;
@@ -324,12 +326,19 @@
   padding-block: 3px;
 }
 .deck-hint--plate::before {
-  right: 24px;
-  bottom: -6px;
-  border-bottom: 0;
-  border-top-color: rgba(255, 207, 92, 0.55);
+  right: 22px;
+  bottom: -8px;
+  border-width: 8px 8px 0;
+  border-top-color: var(--ui-rim);
 }
-/* Army: over the In battle band's label row, its pointer up at the deck switch (`--caret`, measured). */
+.deck-hint--plate::after {
+  right: 25px;
+  bottom: -5px;
+  border-width: 5px 5px 0;
+  border-top-color: var(--ui-surface-1);
+}
+/* Army: over the In battle band's label row, its pointer up at the deck switch (`--caret`, measured), in the opaque
+   gold of the top band it grows from. */
 .deck-hint--band {
   left: 0;
   top: 1px;
@@ -340,7 +349,10 @@
   left: var(--caret, 24px);
   top: -6px;
   border-top: 0;
-  border-bottom-color: rgba(255, 207, 92, 0.55);
+  border-bottom-color: var(--ui-primary);
+}
+.deck-hint--band::after {
+  display: none;
 }
 @container ui-root (max-height: 480px) {
   .deck-hint--band {

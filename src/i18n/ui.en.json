@@ -191,7 +191,6 @@
     "home": {
       "gameName": "Ageborn",
       "title": "Home",
-      "suggested": "Next: {name}",
       "openProfile": "Open your profile",
       "battle": "Battle",
       "nextOpponent": "Next opponent",
