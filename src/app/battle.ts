@@ -73,6 +73,11 @@ export interface BattleHandle {
    * it was hardly read).
    */
   setMomentProbe(probe: (() => boolean) | null): void;
+  /**
+   * The camera (R2F, UI S3-6): the battle screen tells whether a troop is on screen; a first-seen caption counts an
+   * event only while a troop it is about is in view, and starts only while one of its family is. Null: every troop is.
+   */
+  setViewProbe(probe: ((id: number) => boolean) | null): void;
   dispose(): void;
 }
 
@@ -169,6 +174,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   let lastTeachTick = -SIG_CAPTION.quietTicks;
   let teachingProbe: (() => boolean) | null = null;
   let momentProbe: (() => boolean) | null = null;
+  let viewProbe: ((id: number) => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
   const leadHints = setup.config.lead ? new LeadHints(0, o.save?.tutorial.hintsShown ?? {}) : null;
   const showCaption = (tick: number): void => {
@@ -209,6 +215,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
         otherOnScreen: director.prompt !== null || hud || (leadHints?.prompt() ?? null) !== null,
         calm: tick - lastTeachTick >= SIG_CAPTION.quietTicks && !director.dueWithin(tick, SIG_CAPTION.quietTicks),
         moment: captions.active && momentProbe !== null && momentProbe(),
+        ...(viewProbe ? { inView: viewProbe } : {}),
       },
     );
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
@@ -259,6 +266,9 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     },
     setMomentProbe(probe) {
       momentProbe = probe;
+    },
+    setViewProbe(probe) {
+      viewProbe = probe;
     },
     dispose() {
       liveMatch?.dispose();
