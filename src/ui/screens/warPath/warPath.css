@@ -705,7 +705,7 @@
   height: 24px;
   border-radius: 50%;
   background: #1a1f29;
-  box-shadow: 0 0 0 2px #6b7890;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #c3bcae;
 }
 .wp-node.is-mist {

@@ -105,9 +105,14 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (p.variant !== 'plate') return undefined;
+    let frame = 0;
+    const cancel = (): void => {
+      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    };
     const check = (): void => {
       setNumbers(false);
-      requestAnimationFrame(() => {
+      cancel();
+      frame = requestAnimationFrame(() => {
         const cut = [...(box.current?.querySelectorAll<HTMLElement>('.deck-switch__name') ?? [])].some((n) => n.scrollWidth > n.clientWidth + 1);
         setNumbers(cut);
       });
@@ -116,7 +121,10 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
     check();
     const win = typeof window !== 'undefined' ? window : null;
     win?.addEventListener('resize', check);
-    return () => win?.removeEventListener('resize', check);
+    return () => {
+      cancel();
+      win?.removeEventListener('resize', check);
+    };
   }, [names, p.variant]);
   // `p.hint`: the hint is due and nothing else is on screen (Home's plate draws it here; Army draws it over its
   // In battle band, `DeckHint`).

@@ -342,7 +342,8 @@
   transition: opacity var(--ui-dur-micro) var(--ui-ease-out);
 }
 .army-line.is-on {
-  box-shadow: 0 0 0 1px rgba(95, 208, 138, 0.7);
+  /* a state ring (research helps this line), so opaque (item 59) */
+  box-shadow: inset 0 0 0 var(--ui-rim-w) color-mix(in srgb, var(--ui-good) 70%, var(--ui-surface-1));
   background: rgba(95, 208, 138, 0.12);
 }
 .army-line.is-off {

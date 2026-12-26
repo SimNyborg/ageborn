@@ -930,9 +930,10 @@
 .hub-slot.is-more {
   cursor: pointer;
   background: radial-gradient(ellipse at 50% 30%, rgba(255, 212, 102, 0.22), rgba(13, 16, 22, 0.86) 70%);
+  /* the gold ring marks a slot with something in it: a state, so an opaque rim (item 59) */
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 2px rgba(255, 212, 102, 0.55);
+    inset 0 0 0 2px color-mix(in srgb, var(--ui-primary-light) 55%, #0d1016);
   transition: transform var(--ui-dur-press) var(--ui-ease-standard);
 }
 .hub-slot.is-full:active,
@@ -1047,10 +1048,10 @@
 .hub-plate__tier {
   white-space: nowrap;
   margin-left: 6px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: var(--ui-r-pill);
   background: rgba(143, 152, 170, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(170, 178, 194, 0.55);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #dde2ea;
   letter-spacing: 0.02em;
 }

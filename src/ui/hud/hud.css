@@ -390,11 +390,9 @@
   container: hud-name / inline-size;
 }
 /* A narrow name row (item 59: "Captain Ke..." at 667 px): the AI chip keeps its word and drops its robot, so the name
-   has the room; the name matters more than the chip's picture. */
+   has the room; the name matters more than the chip's picture. (The row is the container, so only what is inside it
+   can change here.) */
 @container hud-name (max-width: 150px) {
-  .hud-name {
-    gap: 4px;
-  }
   .hud-ai-chip {
     padding: 0 4px;
   }

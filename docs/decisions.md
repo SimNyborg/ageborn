@@ -5442,3 +5442,20 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **Left on purpose:** the War Path's pinned region chip under the node crests (needs a band the nodes avoid), the
   web manifest's landscape lock (changes how an installed game opens: the owner's call), and finding 2's chip under the
   notch (the item 55 UI package).
+
+### Review round 1 follow-up (FIX59-M, 2026-12-26)
+
+- **The capsule show's buttons are the kit's buttons in look.** Skip, Open next, Open all, Done, Equip now and the odds
+  panel's Close keep their own markup (WP10) but draw the `.ui-btn` edge: the face colour darkened 45 % round face and
+  lip, one hard highlight band (16 % on slate, 24 % on gold and green), no hairline, no white inner line. Equip now
+  takes the kit's progress green. With `data-kbd` they wear the kit's focus frame on the face, lip and rim kept.
+- **The honesty line is one parchment slip everywhere**: the odds sheet, the show's odds panel and the line over the
+  first capsule (ink rim, ink text).
+- **Arrow keys, Home and End mark keyboard navigation only when they move focus** (a roving group: tab lists, age
+  pickers, segments, card grids). Everywhere else they are game keys (battle camera and lead, the War Path map), so a
+  later script focus never shows the frame. Tab still always does.
+- **The rims gate knows the slate edge by every name** (`#6b7890`, its rgba, `--ui-edge` and any alias, inside
+  `color-mix()`) and also refuses a thin translucent frame (a 1 px border or ring in a see-through colour that is not
+  ink-dark). Allowed with a reason: an empty pip's socket light (council and escalation pips) and the bevel of the gold
+  medallion round an Age Power reward. A focus rule draws when its box-shadow or its outline draws, each on its own.
+- **No seat colour before an opponent is known**: the Home plate's silhouette tile has the ink rim, not a slate ring.

@@ -130,8 +130,8 @@
    reads over any screen and is not taken for one of the screen's own numbers. */
 .ui-collect__delta {
   position: absolute;
-  padding: 3px 9px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2px 8px 3px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 999px;
   background: rgba(9, 11, 16, 0.86);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);

@@ -107,33 +107,6 @@
   position: relative;
   z-index: 1;
 }
-/* A scan light crosses the plate every 2.6 s (clipped to its rounded frame). */
-.hub-plate__scan {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.hub-plate__scan i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 42%;
-  background: linear-gradient(100deg, rgba(90, 229, 190, 0), rgba(90, 229, 190, 0.09) 40%, rgba(190, 255, 236, 0.16) 50%, rgba(90, 229, 190, 0.09) 60%, rgba(90, 229, 190, 0));
-  animation: hub-scan 2600ms var(--ui-ease-standard) infinite;
-}
-@keyframes hub-scan {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(270%);
-  }
-}
 .hub-plate.is-ranked.is-searching .hub-plate__over {
   color: #9ff0d2;
 }
@@ -374,7 +347,7 @@
 }
 
 /* ---- reduce motion: fades and glows instead of movement (U14) ---- */
-.ui-root[data-reduce-motion='true'] :is(.hub-radar__sweep, .hub-radar__ping, .hub-plate__scan, .hub-slam__burst, .hub-slam__sparks) {
+.ui-root[data-reduce-motion='true'] :is(.hub-radar__sweep, .hub-radar__ping, .hub-slam__burst, .hub-slam__sparks) {
   display: none;
 }
 .ui-root[data-reduce-motion='true'] .hub-radar__blip {

@@ -46,11 +46,12 @@
     0 0 0 2px #3fc27a,
     0 0 0 4px rgba(15, 18, 24, 0.9);
 }
+/* Nobody yet: no seat colour until the opponent is known, only the ink rim (item 59: no slate ring). */
 .hub-plate__glyph.is-unknown {
   overflow: hidden;
   background: linear-gradient(180deg, #2c3342, #1a1f2a);
   box-shadow:
-    0 0 0 2px #6b7890,
+    0 0 0 var(--ui-rim-w) var(--ui-rim),
     0 0 0 4px rgba(15, 18, 24, 0.9);
 }
 .hub-plate__glyph.is-dim {
@@ -1019,16 +1020,16 @@
   justify-self: end;
   gap: 6px;
   min-width: 0;
-  padding: var(--ui-s4) var(--ui-s3) var(--ui-s3);
-  border: 2px solid rgba(var(--team), 0.85);
+  padding: calc(var(--ui-s4) - 1px) calc(var(--ui-s3) - 1px) calc(var(--ui-s3) - 1px);
+  /* item 59: the panel's ink rim and a hard band in the team colour, not a translucent team outline with a glow */
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background:
     linear-gradient(180deg, rgba(var(--team), 0.38), rgba(var(--team), 0.08) 38%, transparent 60%),
     linear-gradient(180deg, rgba(25, 30, 42, 0.92), rgba(12, 15, 21, 0.94));
   box-shadow:
     var(--ui-e3),
-    0 0 28px rgba(var(--team), 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    inset 0 4px 0 rgb(var(--team));
   animation: ovs-in-l var(--ui-dur-large) var(--ui-ease-out) both;
 }
 .ovs__plate.is-foe {

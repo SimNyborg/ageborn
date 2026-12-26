@@ -533,11 +533,11 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  height: 16px;
-  padding: 0 4px 0 2px;
+  height: 18px;
+  padding: 0 3px 0 1px;
   border-radius: var(--ui-r-pill);
   background: rgba(15, 18, 24, 0.9);
-  border: 1px solid rgba(195, 188, 174, 0.35);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   color: var(--ui-text);
   font-size: 10.5px;
