@@ -1,5 +1,53 @@
 # Cloud builder FIX-ALBUM: report
 
+## Round 3, addendum
+
+READY FOR REVIEW: SHA_PLACEHOLDER round 3 addendum (docs/feedback/fix-album.md "Round 3, addendum"): round 3 checked against CI run 51919095274, merged with origin/main-ipy06f bebb6b7e; no code change, findings on tester.spec.ts:63 below
+
+### Round 3 against run 51919095274
+
+That run is on 55d64516, which has none of round 3 (one-frame pass, glide, memoized sections, frame-capped check,
+split album.spec). Its failures are the same kind round 3 answers: every album failure is the 30 s test budget
+running out (the Chromium 1280x720 retry ran out inside the `sectionTops` poll; the WebKit `interrupted` case ran out
+before the album even opened, at `expect(dex).toBeVisible()`, which is a slow runner, not a landing). No failure shows a
+wrong landing. The other main-ipy06f runs since 2026-12-25 22:00 (51861690682, 51861738438, 51919142073, 51921711853,
+51922199428, job logs read) fail the same way and only on old album code. No CI run has executed round 3 yet:
+fix-album has no workflow runs, so the WebKit numbers for round 3 can only come from the orchestrator's CI.
+
+### tester.spec.ts:63 (WebKit, portrait img 0 wide)
+
+- **It is not one failure in a row.** Of the seven main-ipy06f e2e logs read, only 51919095274 (55d64516) fails it;
+  bbf84c8f, run 30 s later on nearly the same tree, passes it, and so do the four runs after. It failed on both
+  attempts of that one run, so a slow runner or a state that lasted the run, not code that is broken in WebKit.
+- **e7ef80bb is not the portrait change.** It is the p7-audio merge (music.menu files and `eleven.gen.ts`). The rule
+  that gives the troop portrait its box (`.gen-tile__art > .ui-art { width: 56px; height: 56px }`, general.css) came in
+  732f944a on 2026-12-22 and is an ancestor of 55d64516, so the fix the test guards was present when it failed.
+- **No link to the album's section heights.** The Customize grid has no `content-visibility`. In the album, measured
+  with the pass on in Chromium, the eight section heights stayed exactly the same (986, 995, 1008, 1021, 1063, 1063,
+  1049, 1036 px at 844x390) while the loaded portraits went from 0 to 272 (reads at 0, 0.3, 1, 3 and 6 s). Portraits
+  are absolutely placed in `aspect-ratio: 1` boxes, so an image loading, sharpening or resizing cannot move a section.
+- **What a 0 box can be.** `toBeVisible()` passed on line 88, and Playwright counts an element visible only with a
+  non-empty box, so the img had a size and lost it before `boundingBox()` on line 89. In Chromium the troop tile reads
+  56x56 art and a 52 px img at every 100 ms step for 1.2 s, so the box itself is right. A box that is there and then
+  gone fits the img being swapped or removed between the two calls: `useSharpen` inserts an `under` img before the
+  art img (`.first()` then names a different element) and removes it after the fade, and the lazy list
+  (`LIST_PORTRAITS_LAZY`) drops a tile's portrait when it reads the tile as far from view, which on a slow frame is the
+  same misread fling guard as in `docs/requests/fix-album-portrait-fling.md`. I could not confirm which one without
+  WebKit, so I changed nothing in CardTile/portraitPx (not my WP) or in tester.spec.ts.
+- **Suggestion for the owner of tester.spec.ts**, if it fails again: read the box in the same poll as the visibility
+  (`expect.poll(() => img.boundingBox().then((b) => b?.width ?? 0)).toBeGreaterThan(20)`), which still fails on a real
+  0 x 0 but not on a swap between two calls; and the trace of a failing run would show which img it was.
+
+### Checks (merged tree, a1e11a50 plus this report)
+
+| Check | Result |
+|---|---|
+| typecheck, lint | clean |
+| vitest `src/ui/screens/collection` | 22/22 |
+| album.spec + album-jump-engines.spec + tester.spec.ts:63, Chromium, `--repeat-each=10`, no retries | 110/110 (5.6 min) |
+| same, WebKit | not run: no WebKit in this session (see round 3) |
+| album code since the round 3 captures | unchanged (the merge only added the feedback file), so the round 3 captures at 844x390 and 1280x720 still apply |
+
 ## Round 3
 
 READY FOR REVIEW: 94a46a193c7b6357893d1059f1a14192a33e4516 round 3 (docs/feedback/fix-album.md "Round 3"): the album jump made lighter on slow engines (one-frame measuring pass, short glide, memoized sections, frame-capped check), album.spec split, engine case no-measure, portrait request; merged with origin/main-ipy06f
