@@ -10,27 +10,31 @@ that loss is the least audible.
 Per bed (the loop window is 30 s with a 0.25 s margin either side, cut from its own wrap as `master_eras.py` cut it):
 
 1. **The seam (A3).** The take's wrap was cut after a non-circular high-pass and compressor, so the last sample does
-   not run into the first (the machine bed clicked every 30 s). The loop's last `XF_S` are cross-faded, equal-power,
-   into the samples that come before its first in the take, which shortens the loop by `XF_S`; a circular FFT
+   not run into the first (the machine bed clicked every 30 s). The loop's first `XF_S` are cross-faded, equal-power,
+   with its last `XF_S` (which then play on into the loop's own body), which shortens the loop by `XF_S`; a circular FFT
    resample brings it back to exactly 30 s (0.13% slower, about 2 cents, inaudible on a bed) and keeps it seamless.
-   Every later step on a bed is circular (filters run on three copies and keep the middle; layers wrap round), so
-   nothing undoes the seam.
-2. **The tilt (A2).** A low shelf takes the weight under about 160 Hz down and a broad lift brings up the bed's own
-   300 Hz-2.5 kHz, where a phone speaker plays.
+   Only a bed whose wrap measures above the loop's own 99.9th percentile (`eras_measure.seam`) gets it (machine and
+   Future). Every later step on a bed is circular (filters and the limiter run on three copies and keep the middle;
+   layers wrap round), so nothing undoes the seam.
+2. **The tilt (A2).** A low shelf takes the weight under about 200 Hz down 8-9 dB and each bed gets a lift of its own
+   where a phone speaker plays, so the three stop sharing one shape: the Gunpowder field round 600 Hz, the machine ages
+   at 1.2 and 2.4 kHz (with a dip at 630 Hz), the Future a high shelf from 3 kHz.
 3. **A mid-band layer of its own (A2).** Synthesised here, from nothing outside the repository, each from its age:
    - Gunpowder: a side drum's cadence far off across the field (march phrases with a roll, now and then, at their
      own times), and the dry crackle of a distant skirmish, grains of the shipped volley takes thinned and high-passed;
    - the machine ages (Industrial, Modern): a distant train, its wheels clacking over rail joints and its engine
      chuffing, rising and falling once a loop, and the odd clank of a works far off;
    - the Future: bright electrical crackle, arcs of it in bursts and a thin scatter between them.
-   Each layer goes through a short, darkened room tail, convolved circularly, so it sits far away like the bed.
+   Each layer goes through a short, darkened room tail, convolved circularly, so it sits far away like the bed; its
+   peaks are held to `LAYER_CREST_DB` over its own RMS and it sits `LAYER_UNDER_LU` under the tilted bed (full range),
+   which on the phone model puts it level with the bed or a few LU under it.
 4. **The level (A2).** Each bed is levelled so its loudness through the phone-speaker model
    (`eras_measure.PHONE_SPEAKER`) matches the old battle bed's on that model, but never louder full range than
    `FULL_CAP_LUFS`, so a desktop does not hear the beds jump.
 
 The Future's far zap (`amb_future_zap`, A2): the shipped takes were low-passed at 6 kHz and are mostly a low thud, so
-a bright electrical crack is laid over each, on its own envelope, the thud's weight under 150 Hz is turned down, and
-each is levelled back to its old loudest 200 ms.
+a bright electrical crack is laid over each, on the thud's own envelope and `ZAP_CRACK_UNDER_LU` under it, the thud's
+weight under 150 Hz is turned down 9 dB, and each is levelled back to its old loudest 200 ms.
 
 The Ancient sheet already plays well on a phone and loops cleanly; it is not touched. Every other sound of a sheet is
 written back as decoded.
@@ -68,6 +72,12 @@ def cfilt(x: np.ndarray, filters: str) -> np.ndarray:
     """An ffmpeg filter chain run on a loop as a loop: three copies, the middle one kept."""
     n = len(x)
     return A.filt(np.concatenate([x, x, x]), filters)[n : 2 * n]
+
+
+def climit(x: np.ndarray, ceiling_db: float) -> np.ndarray:
+    """`audio_np.limit` run on a loop as a loop (three copies, the middle one kept)."""
+    n = len(x)
+    return A.limit(np.concatenate([x, x, x]), ceiling_db)[n : 2 * n]
 
 
 def place(buf: np.ndarray, ev: np.ndarray, at: int) -> None:
@@ -186,7 +196,8 @@ def crackle_grains(n: int, rng: np.random.Generator, src: list[np.ndarray]) -> n
         g = s[a : a + ln].copy()
         if len(g) < 64:
             continue
-        g *= np.hanning(len(g)) * rng.uniform(0.35, 0.8)
+        g *= np.hanning(len(g))
+        g *= rng.uniform(0.35, 0.8) / (np.sqrt(np.mean(g * g)) + 1e-12)   # every grain at its own level, not the take's
         place(out, g, int(t * SR))
     return out
 
@@ -282,12 +293,15 @@ def crackle_layer(n: int, rng: np.random.Generator) -> np.ndarray:
 # -- the beds and the zap -----------------------------------------------------------------------------------------------
 TILT = {
     # a low shelf down under ~160 Hz and a broad lift on the bed's own mids (ffmpeg's equalizer and lowshelf)
-    "era_powder": "lowshelf=f=160:g=-5:t=s:w=0.7,equalizer=f=900:t=o:w=2.2:g=4",
-    "era_machine": "lowshelf=f=160:g=-6:t=s:w=0.7,equalizer=f=800:t=o:w=2.2:g=5",
-    "era_future": "lowshelf=f=150:g=-4:t=s:w=0.7,equalizer=f=1100:t=o:w=2.4:g=4",
+    "era_powder": "lowshelf=f=200:g=-8:t=s:w=0.7,equalizer=f=600:t=o:w=1.2:g=6,equalizer=f=3000:t=o:w=1.5:g=2",
+    "era_machine": "lowshelf=f=200:g=-9:t=s:w=0.7,equalizer=f=1250:t=o:w=1.0:g=6,equalizer=f=2400:t=o:w=1.0:g=6,"
+    "equalizer=f=630:t=o:w=0.7:g=-5",
+    "era_future": "lowshelf=f=200:g=-9:t=s:w=0.7,equalizer=f=1100:t=o:w=2.0:g=3,highshelf=f=3000:g=5:t=s:w=0.7",
 }
 # each layer's loudness under the tilted bed's (LU, full range): heard on a phone, a detail on a desktop
-LAYER_UNDER_LU = {"era_powder": 7.0, "era_machine": 7.5, "era_future": 9.0}
+LAYER_UNDER_LU = {"era_powder": 5.0, "era_machine": 3.0, "era_future": 6.0}
+LAYER_CREST_DB = 14.0
+ZAP_CRACK_UNDER_LU = 2.0
 
 
 def layer_for(group: str, n: int, rng: np.random.Generator, events: dict[str, list[np.ndarray]]) -> np.ndarray:
@@ -315,6 +329,8 @@ def remaster_bed(group: str, lp: np.ndarray, target_phone: float, events: dict[s
         return y, {"seam_fixed": fixed}
     y = cfilt(y, TILT[group])
     lay = layer_for(group, len(y), rng, events)
+    # no stroke or grain may jump out of the bed: the layer's peaks held to LAYER_CREST_DB over its own RMS
+    lay = climit(lay / (np.sqrt(np.mean(lay * lay)) + 1e-12), LAYER_CREST_DB)
     lay *= 10 ** ((A.integrated_lufs(y) - LAYER_UNDER_LU[group] - A.integrated_lufs(lay)) / 20)
     y = y + lay
     ph = A.integrated_lufs(A.filt(y, M.PHONE_SPEAKER))
@@ -332,18 +348,17 @@ def zap_bright(y: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     env = np.sqrt(np.convolve(y * y, np.ones(int(0.005 * SR)) / int(0.005 * SR), mode="same"))
     env /= env.max() + 1e-12
     on = int(np.argmax(env > 0.2))
-    crack = arc(rng, (n - on) / SR, 2600.0)
-    crack = shape(crack, 2000.0, 12000.0, 1.0, 4000.0)
+    crack = shape(arc(rng, (n - on) / SR, 2600.0)[: n - on], 2000.0, 12000.0, 1.0, 4000.0)
     # the crack follows the thud's attack and dies faster than its boom
     e = env[on : on + len(crack)] ** 1.5 * np.exp(-np.arange(len(crack)) / (0.35 * SR))
     crack = crack[: len(e)] * e
-    body = A.filt(y, "lowshelf=f=150:g=-7:t=s:w=0.7")
+    body = A.filt(y, "lowshelf=f=150:g=-9:t=s:w=0.7")
     out = body.copy()
     k = min(len(crack), n - on)
     lay = np.zeros(n)
     lay[on : on + k] = crack[:k]
-    # the crack sits about 4 LU under the thud on its loudest 200 ms, so the event keeps its body and gains its edge
-    lay *= 10 ** ((A.max_window_lufs(body) - 4.0 - A.max_window_lufs(lay)) / 20)
+    # the crack sits ZAP_CRACK_UNDER_LU under the thud on its loudest 200 ms, so the event keeps its body and gains its edge
+    lay *= 10 ** ((A.max_window_lufs(body) - ZAP_CRACK_UNDER_LU - A.max_window_lufs(lay)) / 20)
     out = body + lay
     out *= 10 ** ((old - A.max_window_lufs(out)) / 20)
     fade = int(0.01 * SR)

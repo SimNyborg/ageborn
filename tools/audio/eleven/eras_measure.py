@@ -1,5 +1,5 @@
 """Measures the era ambience beds as shipped (A2 and A3 of the R4 review): loudness through a phone-speaker model, the
-share of energy under 250 Hz, how alike the beds' long-term spectra are, and the loop seams.
+share of energy under 250 Hz, how alike the beds' long-term spectra are (`likeness`), and the loop seams.
 
 The phone-speaker model (`PHONE_SPEAKER`): a fourth-order high-pass at 300 Hz (a phone's small driver gives almost
 nothing below it), a broad +3 dB rise round 2.5 kHz where such drivers are loudest, and a roll-off from 12 kHz; then
@@ -72,13 +72,16 @@ def low_share(x: np.ndarray, hz: float = 250.0) -> float:
 
 
 def likeness(a: np.ndarray, b: np.ndarray, phone: bool = False) -> float:
-    """Cosine similarity of the long-term third-octave power spectra (50 Hz-12 kHz)."""
+    """How alike two long-term spectra are in shape: the correlation of their third-octave levels in dB (50 Hz-12 kHz),
+    1.0 for the same tilt and peaks at any level. (The R4 review's 0.98 for powder/machine and machine/future reads
+    0.986 and 0.982 here on the shipped beds.) With `phone`, both go through `PHONE_SPEAKER` first and only the bands
+    from 250 Hz count, where a phone plays."""
+    lo = 250 if phone else 50
     if phone:
         a, b = A.filt(a, PHONE_SPEAKER), A.filt(b, PHONE_SPEAKER)
-    _, la = A.third_octaves(a, 50, 12000)
-    _, lb = A.third_octaves(b, 50, 12000)
-    pa, pb = 10 ** (la / 10), 10 ** (lb / 10)
-    return float(np.dot(pa, pb) / (np.linalg.norm(pa) * np.linalg.norm(pb) + 1e-30))
+    _, la = A.third_octaves(a, lo, 12000)
+    _, lb = A.third_octaves(b, lo, 12000)
+    return float(np.corrcoef(la, lb)[0, 1])
 
 
 def seam(lp: np.ndarray) -> dict:

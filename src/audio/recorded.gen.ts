@@ -13,9 +13,9 @@ export const RECORDED_SFX_SHEETS: Readonly<Record<string, SfxSheetFile>> = {
   mint: { src: "audio/sfx-rec/mint.35bf0868.ogg", bytes: 32293, seconds: 6.42, alt: "audio/sfx-rec/mint.a37fdefa.m4a", sync: 0.02031 },
   rewards: { src: "audio/sfx-rec/rewards.c6b2f35a.ogg", bytes: 47822, seconds: 9.7, alt: "audio/sfx-rec/rewards.6f64a81f.m4a", sync: 0.02031 },
   era_ancient: { src: "audio/sfx-rec/era_ancient.faecca2f.ogg", bytes: 230977, seconds: 46.36, alt: "audio/sfx-rec/era_ancient.3cf5a4f1.m4a", sync: 0.02031 },
-  era_powder: { src: "audio/sfx-rec/era_powder.b6a80d20.ogg", bytes: 208182, seconds: 46.472, alt: "audio/sfx-rec/era_powder.40ec760a.m4a", sync: 0.02031 },
-  era_machine: { src: "audio/sfx-rec/era_machine.a7e63c03.ogg", bytes: 233754, seconds: 46.296, alt: "audio/sfx-rec/era_machine.47b92ba1.m4a", sync: 0.02031 },
-  era_future: { src: "audio/sfx-rec/era_future.e49fc04b.ogg", bytes: 211583, seconds: 46.36, alt: "audio/sfx-rec/era_future.3fac9be7.m4a", sync: 0.02031 },
+  era_powder: { src: "audio/sfx-rec/era_powder.b154afe7.ogg", bytes: 225792, seconds: 46.472, alt: "audio/sfx-rec/era_powder.59de21cb.m4a", sync: 0.02031 },
+  era_machine: { src: "audio/sfx-rec/era_machine.6c77b298.ogg", bytes: 233754, seconds: 46.296, alt: "audio/sfx-rec/era_machine.e6ab5d43.m4a", sync: 0.02031 },
+  era_future: { src: "audio/sfx-rec/era_future.2554604a.ogg", bytes: 235240, seconds: 46.36, alt: "audio/sfx-rec/era_future.cdda0347.m4a", sync: 0.02031 },
 };
 
 export const RECORDED_SFX_FILES: Readonly<Record<string, SfxFileEntry>> = {
