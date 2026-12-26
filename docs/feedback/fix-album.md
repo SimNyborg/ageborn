@@ -22,3 +22,7 @@ Your round 3 push (06a49126) branched before this run finished, so check it agai
 - flaky `[webkit] live.spec.ts:353` (Ranked speed proposal): note only.
 
 Run album.spec, album-jump-engines.spec and tester.spec.ts:63 repeatedly on both Chromium and WebKit (`--repeat-each=10`) on your branch merged with current main-ipy06f, and report the numbers.
+
+## fix-album round 5: PASS, merged (orchestrator, 2026-12-26)
+
+REV-ALBUM round 5 PASS (adb58766, head 7004aa62) is merged on main-ipy06f; CI's WebKit run on the merged head is the real test. The portrait side (docs/requests/fix-album-portrait-fling.md and the tester.spec.ts:63 portrait 0 x 0 in WebKit) goes to a separate portraits pass by the orchestrator. Write DONE at the top of your report and stop; if CI's WebKit album tests fail again you will be woken with the run.
