@@ -9,15 +9,17 @@ flask hangs at her belt for the special.
 "A viewer expects her to toss bubbling potions, and to shuffle along with bottles clinking."
 
 Animation (ANIM_SPEC G2 robed waddle, appendix B for a thrower: underhand toss, overhand hurl):
-  idle      swirls the vial and peers at it through the goggles, the bubbles rise, blink
+  idle      moves.idle_v3 (item 57 C4): swirls the vial and peers at it through the goggles; on the second breath
+            the brew fizzes over and she raises it to the light, brows up, then lowers it again
   walk      walk v3 brisk waddle at ground speed (card 60 x 1.25 = 75 lu/s): hunched, the robe hem
             kicking, the apron vials jiggling a frame late
   attack    UNDERHAND TOSS: swings the vial back low (the held extreme; a hold loop with a swirl while
             the sim wind-up lasts), then flips it underhand in a lob (the vial leaves `muzzle`)
   attack_b  OVERHAND HURL: uncorks and rears back with the vial high behind her head, then hurls it
             over the top with a green fizz
-  hit       light: the goggles drop onto her eyes
-  die       D3 dizzy sit: a puff of green smoke, spiral eyes
+  hit       moves.hit_v2 medium (C3, her own arms kept in): knocked back, the goggles drop onto her eyes
+  die       deaths_v3 "d1.blast" (C10): her own vial goes off in her hand, she is popped up, lands on her seat in
+            a puff of green smoke and keels over onto her back, spiral eyes
 
 Detail standard (art round W2, Track MEDIEVAL): the robe in two tones (a team-dark yoke over the shoulders and
 pleats round the bell skirt), the apron's stitched border, the beard in two greys (darker locks under the lighter
@@ -29,7 +31,9 @@ release), the vial lobbed up at the target, the old man leaning back after it, h
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as C
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
@@ -242,14 +246,23 @@ STANCE = merge(thrower(-60, 10, 90), B.arm("l", -70, 20), {"torso": {"r": 8}})
 
 
 def _idle(f):
-    look = [0.2, 0.7, 1.0, 1.0, 0.6, 0.2][f]
+    # item 57 C4 (moves.idle_v3): swirls the vial at her chest through the first breath and peers at it through the
+    # goggles; on the second the brew fizzes over (key 4: she raises it to the light, the brows up, the mouth round)
+    # and lowers it again, pleased (key 5)
+    look = [0.3, 0.7, 1.0, 0.8, 0.2, 0.6][f]
+    out = [0.0, 0.0, 0.0, 0.2, 1.0, 0.3][f]
+    swirl = [0.0, 1.0, 0.0, -1.0, 0.0, 0.6][f]
 
     def extra(ctx):
-        return merge(thrower(-60 + 40 * look, 10 + 70 * look, 90 + 20 * math.sin(f)),
-                     {"head": {"r": 4 * look}, "fizz": {"show": look > 0.9}, "vials": {"r": 3 * ctx["lag"]},
-                      "brow": {"z": 0.6 * look}})
+        return merge(thrower(-60 + 40 * look + 70 * out, 10 + 70 * look - 80 * out, 90 + 22 * swirl),
+                     {"head": {"r": 4 * look - 5 * out}, "fizz": {"show": f in (2, 4)},
+                      "vials": {"r": 3 * ctx["lag"]}, "brow": {"z": 0.6 * look + 1.0 * out},
+                      "beardtip": {"r": 3 * ctx["sh"]}, "skirt": {"r": 2 * ctx["sh"]}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")}
-    return M.idle_v2(f, base, frames=6, chest=0.04, extra=extra, blink=5, face_blink=F.expr("blink"))
+    pose = M.idle_v3(f, base, chest=0.04, extra=extra, blink=1, face_blink=F.expr("blink"))
+    if f == 4:
+        pose = merge(pose, F.expr("o"))
+    return pose
 
 
 SPEED = 75.0
@@ -373,30 +386,46 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 medium: knocked back and down, the goggles drop onto her eyes, the apron vials jump
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "arm_r": {"r": 26 * a}, "arm_l": {"r": 12 * a},
-                "goggles": {"z": -5.0 * max(a, 0)}, "beardtip": {"r": -10 * a},
-                "brow": {"z": 1.4 * max(a, 0)}, "skirt": {"r": -6 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+        # her own arms, kept in (biped_v2's flung arms widened the sheet past the +2% budget)
+        return {"arm_r": {"r": 12 * a}, "arm_l": {"r": 10 * a}, "fore_l": {"r": 8 * a}, "goggles": {"z": -5.0 * max(a, 0)}, "beardtip": {"r": -10 * a},
+                "vials": {"r": -8 * a}, "skirt": {"r": -6 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="medium", arms=False, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C1, C10): deaths_v3 "d1.blast", her own vial goes off in her hand: a green flash, she is popped up off her feet
+# with the limbs splayed, lands on her seat in a puff of green smoke, bounces and keels over onto her back
+DIE_NAME = "d1.blast"
+DIE_CZ, DIE_LIE = 24.0, 11.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=24.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "arm_r": {"r": 80 * flail}, "arm_l": {"r": 60 * flail}, "fore_l": {"r": 30 * t},
-        "skirt": {"sz": 1.0 - 0.5 * t, "sx": 1.0 + 0.15 * t}, "fizz": {"show": 1 <= k <= 4},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        # in the air she curls forward over her middle (the torso against the body's tilt), which keeps the tall hat
+        # over her and the frame narrow
+        curl = [0.0, 1.0, 1.0, 0.7, 0.0, 0.0, 0.0, 0.0][kk]
+        return {"torso": {"r": -18 * curl}, "head": {"r": -8 * curl},
+                "skirt": {"sz": 1.0 - 0.35 * ctx["sit"], "sx": 1.0 + 0.12 * ctx["sit"], "r": 10 * ctx["flail"]},
+                "goggles": {"z": -5.0 if kk >= 1 else 0.0}, "beardtip": {"r": -24 * ctx["flail"]},
+                "vials": {"r": 14 * ctx["flail"]}, "fizz": {"show": kk == 0}, "vial": {"hide": kk >= 1}}
+    # the arms stay bent in to her chest (she shields herself from her own flash) instead of the path's splay,
+    # which widened the sheet past its +2% budget
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.8}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    flash = {"kind": "burst", "joint": "hand_r", "point": VIAL, "r0_lu": 5.0, "r1_lu": 11.0, "n": 7, "a0": 0.0,
+             "color": "#BDEBC8"}
+    puff = {"kind": "dust", "ground": (land, 0.0), "size_lu": 10.0, "puffs": 6, "seed": 95, "spread": 1.5,
+            "color": "#A9D9B4"}
+    ov = {0: [flash], 4: [puff]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -411,12 +440,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

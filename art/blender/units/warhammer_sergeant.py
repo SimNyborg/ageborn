@@ -10,7 +10,8 @@ top spike.
 "A viewer expects him to swing a heavy hammer two-handed and crack armour with a clang, and to stomp."
 
 Animation (ANIM_SPEC G1 stomp, appendix B for a hammer: overhead smash, horizontal sweep, rising hook):
-  idle      plants the hammer head on the ground and leans on the haft, twirls his moustache, blink
+  idle      moves.idle_v3 (item 57 C4): leans on the planted hammer, then takes a hand off the haft to twirl his
+            moustache
   walk      walk v3 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), a bow-legged stomp: the
             hammer over his shoulder, the helmet tail late
   attack    OVERHEAD SMASH: hoists the hammer high behind his head (the held extreme), then brings
@@ -19,11 +20,15 @@ Animation (ANIM_SPEC G1 stomp, appendix B for a hammer: overhead smash, horizont
             round level into the target's side
   attack_c  RISING HOOK: crouches with the head trailing low behind his heel, then hooks the beak up
             under the target's guard
-  hit       armoured: a dip, the helmet clanks down over his eyes
-  die       D2 topple, the helmet rolls away, X eyes and tongue
+  hit       moves.hit_v2 medium (C3): knocked back a step late, the helmet clanks down over his eyes
+  die       deaths_v3 "d1.fell" (C10): goes over backward stiff as a felled post; let go, the planted hammer
+            topples over and slaps down ahead a beat later, and the helmet rolls away behind (moves.prop_fall, C7)
+  ready     (C6) squared up, the hammer across his body with its head low at the foe's weapon, bobbing
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
@@ -178,6 +183,8 @@ def build(rig):
     look.team_part(rig, "tail", g)
     rig.joint("helm_loose", "root", HELM_C, hidden=True)
     _helm(rig, "helm_loose")
+    rig.joint("hammer_loose", "root", G0, hidden=True)   # (item 57) the hammer let go in the death
+    _hammer(rig, "hammer_loose")
 
     for s in ("r", "l"):
         B.arm_parts(rig, s, None, hand=LEATHER, team_sleeve=True, r0=4.8, r1=4.3, fist=4.6, cuff=STEEL)
@@ -232,12 +239,26 @@ STANCE = merge(wield(10.0, 26.0, -62.0), {"torso": {"r": 2}})   # leaning on the
 
 
 def _idle(f):
-    tw = [0.0, 0.0, 0.5, 1.0, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): leans on the planted hammer through the first breath, the weight easing onto the
+    # haft; on the second he takes the far hand off it to twirl his moustache (key 4) and puts it back (key 5)
+    tw = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
 
     def extra(ctx):
-        return merge(wield(10.0 + 0.3 * ctx["lag"], 26.0 + 0.6 * ctx["lag"], -62.0 + 1.5 * ctx["lag"]),
-                     {"head": {"r": -2 * tw, "rz": -6 * tw}, "tail": {"r": 3 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": 2}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        lean = 0.5 * ctx["c"]
+        pose = wield(10.0 + 0.4 * lean, 26.0 - 0.6 * lean, -62.0 + 2.0 * lean)
+        if tw > 0.0:
+            fx, fz = haft_point(10.0, 26.0, -62.0, -GRIP)
+            a, fo = B.ik2(SH, (fx + (MOUSTACHE_AT[0] - fx) * tw, fz + (MOUSTACHE_AT[1] - fz) * tw))
+            pose.update(B.arm("l", a, fo))
+        return merge(pose, {"head": {"r": -3 * tw, "rz": -6 * tw}, "tail": {"r": 3 * ctx["lag"]},
+                            "brow": {"z": 0.5 * tw}})
+    pose = M.idle_v3(f, {"torso": {"r": 2}}, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f == 4:
+        pose = merge(pose, F.expr("squeeze"))
+    return pose
+
+
+MOUSTACHE_AT = (9.0, 49.0)   # the far hand at the moustache's tip (torso space)
 
 
 SPEED = 87.5
@@ -386,49 +407,94 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 medium (the stocky, armoured build): knocked back and down a step late, the helmet clanks down over
+    # his eyes; both hands stay on the haft (arms=False), the hammer rocking back with the body
     def recoil(a):
-        return {"head": {"r": 10 * a}, "torso": {"r": 8 * a}, "hammer": {"r": 8 * a},
-                "tail": {"r": 8 * a}, "brow": {"z": 1.2 * max(a, 0)}}
-    return K.hit_armoured(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"), face_back=F.expr("grit"))
+        return {"hammer": {"r": 8 * a}, "tail": {"r": 8 * a}, "helm": {"z": -1.6 * max(a, 0.0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="medium", arms=False, face_hurt=F.expr("squeeze", "grit"))
 
 
-HELM = {5: (58.0, -46.0, -95.0), 6: (66.0, -34.0, -170.0), 7: (74.0, -50.0, -265.0),
-        8: (79.0, -51.0, -330.0), 9: (81.0, -51.0, -355.0)}
+# die (C1, C10): deaths_v3 "d1.fell", the felled post: struck, he locks rigid, teeters back on his heels and goes over
+# stiff onto his back; his hands open as he goes and the planted hammer topples over its head and slaps down flat
+# ahead a beat after he lands; the helmet pops off backward and rolls (moves.prop_fall, C7; kept from the old death,
+# the audit's "fine")
+DIE_NAME = "d1.fell"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 33.0
+DROP = 2                                       # the pose the hands open on
+HAMMER_REST = (10.0, 26.0, -62.0)              # wield() in STANCE: the hammer joint's place and angle
+# let go, the planted hammer topples over its own head (which stays on the ground where it stood) and slaps down
+# flat ahead of him a beat after he lands; it rolls onto its side (rx) as it goes so the head lies flat
+_HEAD = (HAMMER_REST[0] + HAFT * math.cos(math.radians(HAMMER_REST[2])),
+         HAMMER_REST[1] + HAFT * math.sin(math.radians(HAMMER_REST[2])))
+#              hold   held   tips   falls  slap   lies
+TOPPLE_R = [None, None, -62.0, -70.0, -94.0, -132.0, -180.0, -180.0]
+TOPPLE_RX = [0.0, 0.0, 0.0, 0.0, 10.0, 40.0, 90.0, 90.0]
+
+
+def _hammer_down(k):
+    """The let-go hammer's (x, z, r, rx) on unique pose k (offsets of the loose copy from its rest at G0)."""
+    r, rx = TOPPLE_R[k], TOPPLE_RX[k]
+    lift = 3.0 * math.sin(math.radians(rx))   # rolled onto its side, the head rests on its 3 lu half-width
+    jx = _HEAD[0] - HAFT * math.cos(math.radians(r))
+    jz = _HEAD[1] + lift - HAFT * math.sin(math.radians(r))
+    return (jx - G0[0], jz - G0[2], r, rx)
+
+
+_mx, _mz = M.on_body(HELM_C[::2], 0.0, {"r": D3.V3[DIE_NAME]["poses"][4]["r"]})
+HELM_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(_mx - HELM_C[0], _mz - HELM_C[2]), v0=(-120.0, 20.0),
+                         floor_z=-HELM_C[2] + 5.0, r0=60.0, spin_dps=480.0, lie_at=0.0, lie_every=360.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    pose = merge(STANCE, K.die_d2(k, toe_x=7.0, lie_lift=7.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "hammer": {"r": 140 * stiff},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HELM:
-        x, z, r = HELM[k]
-        pose["helm"] = {"hide": True}
-        pose["tail"] = {"hide": True}
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"tail": {"r": 20 * ctx["flail"]}}
+        if kk < DROP:
+            out = merge(out, wield(*HAMMER_REST))
+        if kk >= DROP:
+            x, z, r, rx = _hammer_down(kk)
+            out.update({"hammer": {"hide": True}, "hammer_loose": {"show": True, "x": x, "z": z, "r": r, "rx": rx}})
+        if HELM_FALL[kk] is not None:
+            x, z, r = HELM_FALL[kk]
+            out.update({"helm": {"hide": True}, "tail": {"hide": True},
+                        "helm_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    arms = ("arm_r", "fore_r", "arm_l", "fore_l")
+    base = {j: v for j, v in STANCE.items() if j not in arms + ("hand_r", "hand_l")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=arms if k < DROP else (),
+                    face=lambda kk, c: (merge(F.expr("squeeze", "o"), {"brow": {"z": 1.8}}) if kk <= 1 else
+                                        merge(F.expr("o"), {"brow": {"z": 2.4}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=11.0, seed=103, puffs=6, spread=1.6)],
+          6: [M.ground_dust(_HEAD[0] + HAFT * 0.6, size_lu=5.0, seed=104, puffs=3, spread=1.0)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       tempo=DIE_TEMPO)
+
+
+# ready (C6): squared up, the hammer held across his body with the head low and forward at the foe's weapon (not
+# its head), bobbing on his heels, the hammer head dipping a beat behind
+def _ready(f):
+    def extra(ctx):
+        return wield(12.0 + 1.0 * ctx["rock"], 30.0 - 1.2 * ctx["lift"], 16.0 - 6.0 * ctx["lift"])
+    guard = merge({"torso": {"r": -4}, "head": {"r": 4}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

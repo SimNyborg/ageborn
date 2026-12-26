@@ -2,8 +2,8 @@
  "frames": {
   "clockwork_tinker_idle_00": {
    "frame": {
-    "x": 558,
-    "y": 97,
+    "x": 756,
+    "y": 2,
     "w": 60,
     "h": 85
    },
@@ -26,8 +26,8 @@
   },
   "clockwork_tinker_idle_00_team": {
    "frame": {
-    "x": 1850,
-    "y": 2,
+    "x": 1348,
+    "y": 55,
     "w": 47,
     "h": 48
    },
@@ -50,63 +50,15 @@
   },
   "clockwork_tinker_idle_01": {
    "frame": {
-    "x": 1002,
-    "y": 92,
-    "w": 61,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 97,
-    "y": 122,
-    "w": 61,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 253,
-    "h": 228
-   },
-   "anchor": {
-    "x": 0.50198,
-    "y": 0.87281
-   }
-  },
-  "clockwork_tinker_idle_01_team": {
-   "frame": {
-    "x": 1597,
+    "x": 360,
     "y": 2,
-    "w": 48,
-    "h": 50
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 102,
-    "y": 144,
-    "w": 48,
-    "h": 50
-   },
-   "sourceSize": {
-    "w": 253,
-    "h": 228
-   },
-   "anchor": {
-    "x": 0.50198,
-    "y": 0.87281
-   }
-  },
-  "clockwork_tinker_idle_02": {
-   "frame": {
-    "x": 812,
-    "y": 94,
     "w": 60,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
+    "x": 97,
     "y": 119,
     "w": 60,
     "h": 88
@@ -120,19 +72,67 @@
     "y": 0.87281
    }
   },
+  "clockwork_tinker_idle_01_team": {
+   "frame": {
+    "x": 1250,
+    "y": 82,
+    "w": 46,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 102,
+    "y": 143,
+    "w": 46,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_idle_02": {
+   "frame": {
+    "x": 142,
+    "y": 97,
+    "w": 58,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 116,
+    "w": 58,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
   "clockwork_tinker_idle_02_team": {
    "frame": {
-    "x": 2,
-    "y": 128,
-    "w": 46,
+    "x": 343,
+    "y": 186,
+    "w": 45,
     "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 103,
-    "y": 141,
-    "w": 46,
+    "y": 139,
+    "w": 45,
     "h": 51
    },
    "sourceSize": {
@@ -146,18 +146,18 @@
   },
   "clockwork_tinker_idle_03": {
    "frame": {
-    "x": 685,
+    "x": 424,
     "y": 2,
-    "w": 58,
-    "h": 89
+    "w": 60,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 117,
-    "w": 58,
-    "h": 89
+    "x": 98,
+    "y": 120,
+    "w": 60,
+    "h": 87
    },
    "sourceSize": {
     "w": 253,
@@ -170,18 +170,18 @@
   },
   "clockwork_tinker_idle_03_team": {
    "frame": {
-    "x": 1629,
-    "y": 56,
-    "w": 46,
-    "h": 50
+    "x": 241,
+    "y": 189,
+    "w": 47,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 103,
-    "y": 140,
-    "w": 46,
-    "h": 50
+    "y": 143,
+    "w": 47,
+    "h": 51
    },
    "sourceSize": {
     "w": 253,
@@ -194,18 +194,18 @@
   },
   "clockwork_tinker_idle_04": {
    "frame": {
-    "x": 622,
+    "x": 163,
     "y": 2,
-    "w": 59,
-    "h": 89
+    "w": 56,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 118,
-    "w": 59,
-    "h": 89
+    "x": 100,
+    "y": 117,
+    "w": 56,
+    "h": 90
    },
    "sourceSize": {
     "w": 253,
@@ -218,16 +218,16 @@
   },
   "clockwork_tinker_idle_04_team": {
    "frame": {
-    "x": 1725,
-    "y": 55,
+    "x": 1289,
+    "y": 2,
     "w": 46,
     "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 142,
+    "x": 104,
+    "y": 141,
     "w": 46,
     "h": 49
    },
@@ -242,18 +242,18 @@
   },
   "clockwork_tinker_idle_05": {
    "frame": {
-    "x": 813,
+    "x": 626,
     "y": 2,
-    "w": 61,
-    "h": 87
+    "w": 58,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 121,
-    "w": 61,
-    "h": 87
+    "x": 99,
+    "y": 122,
+    "w": 58,
+    "h": 86
    },
    "sourceSize": {
     "w": 253,
@@ -266,15 +266,15 @@
   },
   "clockwork_tinker_idle_05_team": {
    "frame": {
-    "x": 1825,
-    "y": 107,
+    "x": 1385,
+    "y": 2,
     "w": 47,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
+    "x": 103,
     "y": 144,
     "w": 47,
     "h": 48
@@ -290,8 +290,8 @@
   },
   "clockwork_tinker_walk_00": {
    "frame": {
-    "x": 1228,
-    "y": 89,
+    "x": 993,
+    "y": 2,
     "w": 60,
     "h": 83
    },
@@ -314,8 +314,8 @@
   },
   "clockwork_tinker_walk_00_team": {
    "frame": {
-    "x": 2000,
-    "y": 2,
+    "x": 1445,
+    "y": 53,
     "w": 42,
     "h": 47
    },
@@ -338,8 +338,8 @@
   },
   "clockwork_tinker_walk_01": {
    "frame": {
-    "x": 395,
-    "y": 101,
+    "x": 1057,
+    "y": 2,
     "w": 59,
     "h": 81
    },
@@ -362,8 +362,8 @@
   },
   "clockwork_tinker_walk_01_team": {
    "frame": {
-    "x": 1926,
-    "y": 54,
+    "x": 1488,
+    "y": 2,
     "w": 45,
     "h": 47
    },
@@ -386,7 +386,7 @@
   },
   "clockwork_tinker_walk_02": {
    "frame": {
-    "x": 876,
+    "x": 473,
     "y": 93,
     "w": 60,
     "h": 87
@@ -410,8 +410,8 @@
   },
   "clockwork_tinker_walk_02_team": {
    "frame": {
-    "x": 1731,
-    "y": 108,
+    "x": 852,
+    "y": 178,
     "w": 44,
     "h": 49
    },
@@ -434,7 +434,7 @@
   },
   "clockwork_tinker_walk_03": {
    "frame": {
-    "x": 747,
+    "x": 341,
     "y": 94,
     "w": 61,
     "h": 88
@@ -458,8 +458,8 @@
   },
   "clockwork_tinker_walk_03_team": {
    "frame": {
-    "x": 1876,
-    "y": 106,
+    "x": 1358,
+    "y": 107,
     "w": 45,
     "h": 48
    },
@@ -482,8 +482,8 @@
   },
   "clockwork_tinker_walk_04": {
    "frame": {
-    "x": 1245,
-    "y": 2,
+    "x": 1044,
+    "y": 89,
     "w": 60,
     "h": 83
    },
@@ -506,8 +506,8 @@
   },
   "clockwork_tinker_walk_04_team": {
    "frame": {
-    "x": 1952,
-    "y": 2,
+    "x": 1407,
+    "y": 106,
     "w": 44,
     "h": 47
    },
@@ -530,7 +530,7 @@
   },
   "clockwork_tinker_walk_05": {
    "frame": {
-    "x": 1309,
+    "x": 1224,
     "y": 2,
     "w": 61,
     "h": 76
@@ -554,8 +554,8 @@
   },
   "clockwork_tinker_walk_05_team": {
    "frame": {
-    "x": 1975,
-    "y": 103,
+    "x": 1491,
+    "y": 53,
     "w": 43,
     "h": 42
    },
@@ -578,8 +578,8 @@
   },
   "clockwork_tinker_walk_06": {
    "frame": {
-    "x": 1177,
-    "y": 2,
+    "x": 976,
+    "y": 89,
     "w": 64,
     "h": 83
    },
@@ -602,8 +602,8 @@
   },
   "clockwork_tinker_walk_06_team": {
    "frame": {
-    "x": 1680,
-    "y": 110,
+    "x": 976,
+    "y": 176,
     "w": 47,
     "h": 49
    },
@@ -626,8 +626,8 @@
   },
   "clockwork_tinker_walk_07": {
    "frame": {
-    "x": 941,
-    "y": 2,
+    "x": 599,
+    "y": 92,
     "w": 65,
     "h": 86
    },
@@ -650,8 +650,8 @@
   },
   "clockwork_tinker_walk_07_team": {
    "frame": {
-    "x": 1775,
-    "y": 55,
+    "x": 1305,
+    "y": 188,
     "w": 44,
     "h": 49
    },
@@ -674,7 +674,7 @@
   },
   "clockwork_tinker_attack_00": {
    "frame": {
-    "x": 940,
+    "x": 537,
     "y": 93,
     "w": 58,
     "h": 87
@@ -698,8 +698,8 @@
   },
   "clockwork_tinker_attack_00_team": {
    "frame": {
-    "x": 1779,
-    "y": 108,
+    "x": 1339,
+    "y": 2,
     "w": 42,
     "h": 49
    },
@@ -722,8 +722,8 @@
   },
   "clockwork_tinker_attack_01": {
    "frame": {
-    "x": 496,
-    "y": 2,
+    "x": 80,
+    "y": 124,
     "w": 58,
     "h": 94
    },
@@ -746,9 +746,9 @@
   },
   "clockwork_tinker_attack_01_team": {
    "frame": {
-    "x": 1649,
-    "y": 2,
-    "w": 46,
+    "x": 506,
+    "y": 184,
+    "w": 47,
     "h": 50
    },
    "rotated": false,
@@ -756,7 +756,7 @@
    "spriteSourceSize": {
     "x": 102,
     "y": 143,
-    "w": 46,
+    "w": 47,
     "h": 50
    },
    "sourceSize": {
@@ -770,8 +770,8 @@
   },
   "clockwork_tinker_attack_02": {
    "frame": {
-    "x": 1010,
-    "y": 2,
+    "x": 668,
+    "y": 92,
     "w": 90,
     "h": 85
    },
@@ -794,8 +794,8 @@
   },
   "clockwork_tinker_attack_02_team": {
    "frame": {
-    "x": 1875,
-    "y": 54,
+    "x": 1353,
+    "y": 160,
     "w": 47,
     "h": 48
    },
@@ -818,8 +818,8 @@
   },
   "clockwork_tinker_attack_03": {
    "frame": {
-    "x": 252,
-    "y": 2,
+    "x": 2,
+    "y": 124,
     "w": 74,
     "h": 96
    },
@@ -842,8 +842,8 @@
   },
   "clockwork_tinker_attack_03_team": {
    "frame": {
-    "x": 1501,
-    "y": 2,
+    "x": 406,
+    "y": 185,
     "w": 44,
     "h": 61
    },
@@ -866,7 +866,7 @@
   },
   "clockwork_tinker_attack_04": {
    "frame": {
-    "x": 68,
+    "x": 2,
     "y": 2,
     "w": 92,
     "h": 118
@@ -890,8 +890,8 @@
   },
   "clockwork_tinker_attack_04_team": {
    "frame": {
-    "x": 68,
-    "y": 124,
+    "x": 142,
+    "y": 191,
     "w": 44,
     "h": 55
    },
@@ -914,8 +914,8 @@
   },
   "clockwork_tinker_attack_05": {
    "frame": {
-    "x": 252,
-    "y": 102,
+    "x": 1120,
+    "y": 2,
     "w": 100,
     "h": 77
    },
@@ -938,8 +938,8 @@
   },
   "clockwork_tinker_attack_05_team": {
    "frame": {
-    "x": 1459,
-    "y": 138,
+    "x": 1455,
+    "y": 203,
     "w": 55,
     "h": 43
    },
@@ -962,8 +962,8 @@
   },
   "clockwork_tinker_attack_06": {
    "frame": {
-    "x": 1132,
-    "y": 90,
+    "x": 897,
+    "y": 2,
     "w": 92,
     "h": 83
    },
@@ -986,8 +986,8 @@
   },
   "clockwork_tinker_attack_06_team": {
    "frame": {
-    "x": 1823,
-    "y": 55,
+    "x": 1306,
+    "y": 108,
     "w": 48,
     "h": 48
    },
@@ -1010,7 +1010,7 @@
   },
   "clockwork_tinker_attack_07": {
    "frame": {
-    "x": 747,
+    "x": 294,
     "y": 2,
     "w": 62,
     "h": 88
@@ -1034,8 +1034,8 @@
   },
   "clockwork_tinker_attack_07_team": {
    "frame": {
-    "x": 1754,
-    "y": 2,
+    "x": 1256,
+    "y": 188,
     "w": 45,
     "h": 49
    },
@@ -1058,8 +1058,8 @@
   },
   "clockwork_tinker_attack_08": {
    "frame": {
-    "x": 622,
-    "y": 95,
+    "x": 406,
+    "y": 94,
     "w": 63,
     "h": 87
    },
@@ -1082,8 +1082,8 @@
   },
   "clockwork_tinker_attack_08_team": {
    "frame": {
-    "x": 1632,
-    "y": 110,
+    "x": 710,
+    "y": 181,
     "w": 44,
     "h": 50
    },
@@ -1106,17 +1106,17 @@
   },
   "clockwork_tinker_hit_00": {
    "frame": {
-    "x": 1104,
-    "y": 2,
-    "w": 69,
+    "x": 826,
+    "y": 90,
+    "w": 70,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 123,
-    "w": 69,
+    "x": 79,
+    "y": 126,
+    "w": 70,
     "h": 84
    },
    "sourceSize": {
@@ -1130,18 +1130,18 @@
   },
   "clockwork_tinker_hit_00_team": {
    "frame": {
-    "x": 1901,
-    "y": 2,
-    "w": 47,
-    "h": 48
+    "x": 1455,
+    "y": 104,
+    "w": 48,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 147,
-    "w": 47,
-    "h": 48
+    "x": 94,
+    "y": 150,
+    "w": 48,
+    "h": 46
    },
    "sourceSize": {
     "w": 253,
@@ -1154,18 +1154,18 @@
   },
   "clockwork_tinker_hit_01": {
    "frame": {
-    "x": 330,
+    "x": 223,
     "y": 2,
-    "w": 61,
-    "h": 96
+    "w": 67,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 110,
-    "w": 61,
-    "h": 96
+    "x": 80,
+    "y": 121,
+    "w": 67,
+    "h": 89
    },
    "sourceSize": {
     "w": 253,
@@ -1178,18 +1178,18 @@
   },
   "clockwork_tinker_hit_01_team": {
    "frame": {
-    "x": 1585,
-    "y": 129,
-    "w": 43,
-    "h": 52
+    "x": 1256,
+    "y": 135,
+    "w": 46,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 139,
-    "w": 43,
-    "h": 52
+    "x": 94,
+    "y": 147,
+    "w": 46,
+    "h": 49
    },
    "sourceSize": {
     "w": 253,
@@ -1202,18 +1202,18 @@
   },
   "clockwork_tinker_hit_02": {
    "frame": {
-    "x": 558,
-    "y": 2,
+    "x": 277,
+    "y": 95,
     "w": 60,
-    "h": 91
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
-    "y": 116,
+    "y": 119,
     "w": 60,
-    "h": 91
+    "h": 89
    },
    "sourceSize": {
     "w": 253,
@@ -1226,18 +1226,18 @@
   },
   "clockwork_tinker_hit_02_team": {
    "frame": {
-    "x": 1549,
-    "y": 2,
+    "x": 1300,
+    "y": 55,
     "w": 44,
-    "h": 51
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 142,
+    "x": 100,
+    "y": 144,
     "w": 44,
-    "h": 51
+    "h": 49
    },
    "sourceSize": {
     "w": 253,
@@ -1250,9 +1250,9 @@
   },
   "clockwork_tinker_hit_03": {
    "frame": {
-    "x": 1067,
+    "x": 762,
     "y": 91,
-    "w": 61,
+    "w": 60,
     "h": 85
    },
    "rotated": false,
@@ -1260,7 +1260,7 @@
    "spriteSourceSize": {
     "x": 99,
     "y": 122,
-    "w": 61,
+    "w": 60,
     "h": 85
    },
    "sourceSize": {
@@ -1274,18 +1274,18 @@
   },
   "clockwork_tinker_hit_03_team": {
    "frame": {
-    "x": 1803,
-    "y": 2,
-    "w": 43,
-    "h": 49
+    "x": 1399,
+    "y": 54,
+    "w": 42,
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
     "y": 144,
-    "w": 43,
-    "h": 49
+    "w": 42,
+    "h": 48
    },
    "sourceSize": {
     "w": 253,
@@ -1298,7 +1298,7 @@
   },
   "clockwork_tinker_hit_04": {
    "frame": {
-    "x": 878,
+    "x": 488,
     "y": 2,
     "w": 59,
     "h": 87
@@ -1322,8 +1322,8 @@
   },
   "clockwork_tinker_hit_04_team": {
    "frame": {
-    "x": 1679,
-    "y": 56,
+    "x": 806,
+    "y": 180,
     "w": 42,
     "h": 50
    },
@@ -1346,18 +1346,18 @@
   },
   "clockwork_tinker_die_00": {
    "frame": {
-    "x": 458,
-    "y": 101,
-    "w": 75,
-    "h": 76
+    "x": 1108,
+    "y": 87,
+    "w": 68,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 123,
-    "w": 75,
-    "h": 76
+    "x": 88,
+    "y": 127,
+    "w": 68,
+    "h": 80
    },
    "sourceSize": {
     "w": 253,
@@ -1370,18 +1370,18 @@
   },
   "clockwork_tinker_die_00_team": {
    "frame": {
-    "x": 1699,
+    "x": 1436,
     "y": 2,
-    "w": 51,
-    "h": 49
+    "w": 48,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 142,
-    "w": 51,
-    "h": 49
+    "y": 148,
+    "w": 48,
+    "h": 47
    },
    "sourceSize": {
     "w": 253,
@@ -1394,18 +1394,18 @@
   },
   "clockwork_tinker_die_01": {
    "frame": {
-    "x": 1292,
-    "y": 89,
-    "w": 98,
-    "h": 77
+    "x": 688,
+    "y": 2,
+    "w": 64,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 106,
-    "w": 98,
-    "h": 77
+    "x": 92,
+    "y": 125,
+    "w": 64,
+    "h": 85
    },
    "sourceSize": {
     "w": 253,
@@ -1418,18 +1418,18 @@
   },
   "clockwork_tinker_die_01_team": {
    "frame": {
-    "x": 1394,
-    "y": 138,
-    "w": 61,
-    "h": 44
+    "x": 557,
+    "y": 184,
+    "w": 47,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 136,
-    "w": 61,
-    "h": 44
+    "x": 102,
+    "y": 149,
+    "w": 47,
+    "h": 50
    },
    "sourceSize": {
     "w": 253,
@@ -1442,18 +1442,18 @@
   },
   "clockwork_tinker_die_02": {
    "frame": {
-    "x": 2,
+    "x": 98,
     "y": 2,
-    "w": 62,
-    "h": 122
+    "w": 61,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 80,
-    "w": 62,
-    "h": 122
+    "x": 96,
+    "y": 119,
+    "w": 61,
+    "h": 91
    },
    "sourceSize": {
     "w": 253,
@@ -1466,18 +1466,18 @@
   },
   "clockwork_tinker_die_02_team": {
    "frame": {
-    "x": 164,
-    "y": 111,
-    "w": 43,
-    "h": 61
+    "x": 608,
+    "y": 182,
+    "w": 47,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 120,
-    "w": 43,
-    "h": 61
+    "x": 101,
+    "y": 154,
+    "w": 47,
+    "h": 50
    },
    "sourceSize": {
     "w": 253,
@@ -1490,18 +1490,18 @@
   },
   "clockwork_tinker_die_03": {
    "frame": {
-    "x": 395,
+    "x": 820,
     "y": 2,
-    "w": 97,
-    "h": 95
+    "w": 73,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 96,
-    "w": 97,
-    "h": 95
+    "x": 90,
+    "y": 126,
+    "w": 73,
+    "h": 84
    },
    "sourceSize": {
     "w": 253,
@@ -1514,18 +1514,18 @@
   },
   "clockwork_tinker_die_03_team": {
    "frame": {
-    "x": 1526,
-    "y": 129,
+    "x": 1455,
+    "y": 154,
     "w": 55,
-    "h": 53
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 124,
+    "x": 97,
+    "y": 163,
     "w": 55,
-    "h": 53
+    "h": 45
    },
    "sourceSize": {
     "w": 253,
@@ -1538,18 +1538,18 @@
   },
   "clockwork_tinker_die_04": {
    "frame": {
-    "x": 164,
-    "y": 2,
-    "w": 84,
-    "h": 105
+    "x": 1180,
+    "y": 83,
+    "w": 66,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 113,
-    "w": 84,
-    "h": 105
+    "x": 97,
+    "y": 129,
+    "w": 66,
+    "h": 77
    },
    "sourceSize": {
     "w": 253,
@@ -1562,18 +1562,18 @@
   },
   "clockwork_tinker_die_04_team": {
    "frame": {
-    "x": 689,
-    "y": 95,
-    "w": 40,
-    "h": 60
+    "x": 190,
+    "y": 191,
+    "w": 47,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
+    "x": 102,
     "y": 153,
-    "w": 40,
-    "h": 60
+    "w": 47,
+    "h": 52
    },
    "sourceSize": {
     "w": 253,
@@ -1586,18 +1586,18 @@
   },
   "clockwork_tinker_die_05": {
    "frame": {
-    "x": 1526,
-    "y": 67,
-    "w": 99,
-    "h": 58
+    "x": 1108,
+    "y": 171,
+    "w": 69,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 61,
-    "y": 151,
-    "w": 99,
-    "h": 58
+    "x": 104,
+    "y": 134,
+    "w": 69,
+    "h": 75
    },
    "sourceSize": {
     "w": 253,
@@ -1610,18 +1610,18 @@
   },
   "clockwork_tinker_die_05_team": {
    "frame": {
-    "x": 1975,
-    "y": 53,
-    "w": 54,
-    "h": 46
+    "x": 1404,
+    "y": 159,
+    "w": 47,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 158,
-    "w": 54,
-    "h": 46
+    "x": 104,
+    "y": 154,
+    "w": 47,
+    "h": 47
    },
    "sourceSize": {
     "w": 253,
@@ -1634,18 +1634,18 @@
   },
   "clockwork_tinker_die_06": {
    "frame": {
-    "x": 1374,
-    "y": 2,
-    "w": 123,
-    "h": 66
+    "x": 1181,
+    "y": 164,
+    "w": 71,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 150,
-    "w": 123,
-    "h": 66
+    "x": 107,
+    "y": 144,
+    "w": 71,
+    "h": 72
    },
    "sourceSize": {
     "w": 253,
@@ -1658,18 +1658,18 @@
   },
   "clockwork_tinker_die_06_team": {
    "frame": {
-    "x": 116,
-    "y": 124,
-    "w": 44,
-    "h": 54
+    "x": 292,
+    "y": 188,
+    "w": 47,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 157,
-    "w": 44,
-    "h": 54
+    "x": 103,
+    "y": 154,
+    "w": 47,
+    "h": 51
    },
    "sourceSize": {
     "w": 253,
@@ -1682,18 +1682,18 @@
   },
   "clockwork_tinker_die_07": {
    "frame": {
-    "x": 1394,
-    "y": 72,
-    "w": 128,
-    "h": 62
+    "x": 900,
+    "y": 176,
+    "w": 72,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 66,
-    "y": 153,
-    "w": 128,
-    "h": 62
+    "x": 107,
+    "y": 147,
+    "w": 72,
+    "h": 69
    },
    "sourceSize": {
     "w": 253,
@@ -1706,18 +1706,162 @@
   },
   "clockwork_tinker_die_07_team": {
    "frame": {
-    "x": 1925,
-    "y": 106,
-    "w": 44,
-    "h": 48
+    "x": 454,
+    "y": 185,
+    "w": 48,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 103,
+    "y": 154,
+    "w": 48,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_00": {
+   "frame": {
+    "x": 900,
+    "y": 89,
+    "w": 72,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 89,
-    "y": 160,
+    "y": 125,
+    "w": 72,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_00_team": {
+   "frame": {
+    "x": 659,
+    "y": 182,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 105,
+    "y": 147,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_01": {
+   "frame": {
+    "x": 551,
+    "y": 2,
+    "w": 71,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 122,
+    "w": 71,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_01_team": {
+   "frame": {
+    "x": 1027,
+    "y": 176,
+    "w": 47,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 104,
+    "y": 145,
+    "w": 47,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_02": {
+   "frame": {
+    "x": 204,
+    "y": 96,
+    "w": 69,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 119,
+    "w": 69,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 228
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "clockwork_tinker_ready_02_team": {
+   "frame": {
+    "x": 758,
+    "y": 181,
     "w": 44,
-    "h": 48
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 104,
+    "y": 143,
+    "w": 44,
+    "h": 50
    },
    "sourceSize": {
     "w": 253,
@@ -1734,17 +1878,23 @@
    "clockwork_tinker_idle_00",
    "clockwork_tinker_idle_01",
    "clockwork_tinker_idle_02",
+   "clockwork_tinker_idle_01",
+   "clockwork_tinker_idle_00",
    "clockwork_tinker_idle_03",
    "clockwork_tinker_idle_04",
-   "clockwork_tinker_idle_05"
+   "clockwork_tinker_idle_05",
+   "clockwork_tinker_idle_03"
   ],
   "idle_team": [
    "clockwork_tinker_idle_00_team",
    "clockwork_tinker_idle_01_team",
    "clockwork_tinker_idle_02_team",
+   "clockwork_tinker_idle_01_team",
+   "clockwork_tinker_idle_00_team",
    "clockwork_tinker_idle_03_team",
    "clockwork_tinker_idle_04_team",
-   "clockwork_tinker_idle_05_team"
+   "clockwork_tinker_idle_05_team",
+   "clockwork_tinker_idle_03_team"
   ],
   "walk": [
    "clockwork_tinker_walk_00",
@@ -1770,7 +1920,7 @@
    "clockwork_tinker_attack_00",
    "clockwork_tinker_attack_01",
    "clockwork_tinker_attack_02",
-   "clockwork_tinker_attack_01",
+   "clockwork_tinker_attack_02",
    "clockwork_tinker_attack_03",
    "clockwork_tinker_attack_04",
    "clockwork_tinker_attack_05",
@@ -1782,7 +1932,7 @@
    "clockwork_tinker_attack_00_team",
    "clockwork_tinker_attack_01_team",
    "clockwork_tinker_attack_02_team",
-   "clockwork_tinker_attack_01_team",
+   "clockwork_tinker_attack_02_team",
    "clockwork_tinker_attack_03_team",
    "clockwork_tinker_attack_04_team",
    "clockwork_tinker_attack_05_team",
@@ -1812,7 +1962,7 @@
    "clockwork_tinker_die_04",
    "clockwork_tinker_die_05",
    "clockwork_tinker_die_06",
-   "clockwork_tinker_die_06",
+   "clockwork_tinker_die_07",
    "clockwork_tinker_die_07",
    "clockwork_tinker_die_07"
   ],
@@ -1824,9 +1974,21 @@
    "clockwork_tinker_die_04_team",
    "clockwork_tinker_die_05_team",
    "clockwork_tinker_die_06_team",
-   "clockwork_tinker_die_06_team",
+   "clockwork_tinker_die_07_team",
    "clockwork_tinker_die_07_team",
    "clockwork_tinker_die_07_team"
+  ],
+  "ready": [
+   "clockwork_tinker_ready_00",
+   "clockwork_tinker_ready_01",
+   "clockwork_tinker_ready_02",
+   "clockwork_tinker_ready_01"
+  ],
+  "ready_team": [
+   "clockwork_tinker_ready_00_team",
+   "clockwork_tinker_ready_01_team",
+   "clockwork_tinker_ready_02_team",
+   "clockwork_tinker_ready_01_team"
   ]
  },
  "meta": {
@@ -1835,8 +1997,8 @@
   "image": "clockwork_tinker.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 184
+   "w": 1536,
+   "h": 248
   },
   "scale": "1.5",
   "ageborn": {
@@ -1870,44 +2032,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      304,
+      213,
+      374,
+      263,
+      293,
+      213,
+      344,
+      192,
+      273
      ],
-     "durationMs": 920,
+     "durationMs": 2469,
+     "timing": "idle.small",
+     "tempo": 1.012,
      "anchorsLu": {
       "keyBow": [
        [
-        4.5,
+        4.6,
         50.1
        ],
        [
-        0.4,
-        50.0
+        -1.7,
+        51.9
        ],
        [
-        -3.0,
-        51.0
+        -4.8,
+        53.0
        ],
        [
-        1.7,
-        54.1
+        0.2,
+        50.8
        ],
        [
-        5.6,
-        54.0
+        7.3,
+        53.8
        ],
        [
-        9.5,
-        51.6
+        6.1,
+        50.3
        ]
       ]
      }
@@ -2004,7 +2174,7 @@
       0,
       1,
       2,
-      1,
+      2,
       3,
       4,
       5,
@@ -2082,33 +2252,35 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      38,
+      59,
+      54,
+      54,
+      64
      ],
-     "durationMs": 310,
+     "durationMs": 269,
+     "timing": "hit.light",
+     "tempo": 1.073,
      "anchorsLu": {
       "keyBow": [
        [
-        -23.8,
-        36.0
+        -25.6,
+        34.6
        ],
        [
-        -24.0,
-        40.2
+        -25.8,
+        36.9
        ],
        [
-        -17.5,
-        44.8
+        -15.6,
+        44.4
        ],
        [
-        -6.9,
+        -8.2,
         47.2
        ],
        [
-        -10.6,
+        -10.3,
         47.3
        ]
       ]
@@ -2125,78 +2297,118 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
       60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      97,
+      92,
+      49,
+      87,
+      130,
+      141,
+      130,
+      119,
+      130
      ],
-     "durationMs": 695,
+     "durationMs": 1035,
+     "timing": "die.d3.sag",
+     "tempo": 1.083,
+     "contactStep": 3,
+     "maxTurnDeg": 26.0,
+     "groundAtMs": 249,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 249,
        "offsetLu": [
-        0,
-        23.0
+        1.8,
+        9.0
        ],
        "scale": 0.524
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 425,
        "offsetLu": [
-        0,
-        35.2
+        1.8,
+        19.2
        ],
        "loops": 2,
        "scale": 0.724
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1035,
      "anchorsLu": {
       "keyBow": [
        [
-        -25.1,
-        30.2
+        -19.5,
+        36.7
        ],
        [
-        -0.9,
-        22.5
+        -16.1,
+        38.0
        ],
        [
-        -3.9,
-        47.1
+        -17.6,
+        33.1
        ],
        [
-        -24.9,
-        40.2
+        -24.1,
+        21.5
        ],
        [
-        -31.1,
-        -7.6
+        -19.7,
+        27.7
        ],
        [
-        -21.9,
-        -3.9
+        -0.2,
+        40.0
        ],
        [
-        -32.8,
-        -7.2
+        16.7,
+        33.2
        ],
        [
-        -34.8,
-        -3.8
+        21.7,
+        29.4
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      165,
+      136,
+      184,
+      146
+     ],
+     "durationMs": 631,
+     "timing": "ready.small",
+     "tempo": 0.97,
+     "anchorsLu": {
+      "keyBow": [
+       [
+        -17.4,
+        33.0
+       ],
+       [
+        -18.6,
+        34.6
+       ],
+       [
+        -19.2,
+        36.3
        ]
       ]
      }

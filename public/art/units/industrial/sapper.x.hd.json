@@ -285,7 +285,7 @@
    "visualId": "unit.sapper",
    "name": "Sapper",
    "heightLu": 70,
-   "widthLu": 47.6,
+   "widthLu": 48.0,
    "pxPerLu": 2.46,
    "feetPx": [
     262,
@@ -455,9 +455,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

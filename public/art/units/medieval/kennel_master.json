@@ -2,9 +2,9 @@
  "frames": {
   "kennel_master_idle_00": {
    "frame": {
-    "x": 969,
-    "y": 2,
-    "w": 59,
+    "x": 627,
+    "y": 183,
+    "w": 60,
     "h": 85
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 126,
     "y": 126,
-    "w": 59,
+    "w": 60,
     "h": 85
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "kennel_master_idle_00_team": {
    "frame": {
-    "x": 1450,
-    "y": 88,
-    "w": 45,
+    "x": 945,
+    "y": 2,
+    "w": 46,
     "h": 82
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 128,
     "y": 122,
-    "w": 45,
+    "w": 46,
     "h": 82
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "kennel_master_idle_01": {
    "frame": {
-    "x": 624,
-    "y": 93,
-    "w": 59,
-    "h": 87
+    "x": 216,
+    "y": 192,
+    "w": 56,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 127,
-    "y": 124,
-    "w": 59,
-    "h": 87
+    "y": 122,
+    "w": 56,
+    "h": 89
    },
    "sourceSize": {
     "w": 291,
@@ -74,18 +74,18 @@
   },
   "kennel_master_idle_01_team": {
    "frame": {
-    "x": 1400,
-    "y": 88,
-    "w": 46,
-    "h": 82
+    "x": 517,
+    "y": 93,
+    "w": 55,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 121,
-    "w": 46,
-    "h": 82
+    "x": 126,
+    "y": 118,
+    "w": 55,
+    "h": 87
    },
    "sourceSize": {
     "w": 291,
@@ -98,18 +98,18 @@
   },
   "kennel_master_idle_02": {
    "frame": {
-    "x": 472,
-    "y": 2,
-    "w": 57,
-    "h": 89
+    "x": 157,
+    "y": 98,
+    "w": 53,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 121,
-    "w": 57,
-    "h": 89
+    "x": 127,
+    "y": 119,
+    "w": 53,
+    "h": 91
    },
    "sourceSize": {
     "w": 291,
@@ -122,18 +122,18 @@
   },
   "kennel_master_idle_02_team": {
    "frame": {
-    "x": 1094,
-    "y": 2,
-    "w": 44,
-    "h": 85
+    "x": 100,
+    "y": 196,
+    "w": 55,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 117,
-    "w": 44,
-    "h": 85
+    "x": 125,
+    "y": 115,
+    "w": 55,
+    "h": 92
    },
    "sourceSize": {
     "w": 291,
@@ -146,18 +146,18 @@
   },
   "kennel_master_idle_03": {
    "frame": {
-    "x": 289,
+    "x": 375,
     "y": 2,
-    "w": 54,
-    "h": 91
+    "w": 56,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 128,
-    "y": 119,
-    "w": 54,
-    "h": 91
+    "y": 123,
+    "w": 56,
+    "h": 88
    },
    "sourceSize": {
     "w": 291,
@@ -170,18 +170,18 @@
   },
   "kennel_master_idle_03_team": {
    "frame": {
-    "x": 232,
-    "y": 2,
+    "x": 397,
+    "y": 186,
     "w": 53,
-    "h": 92
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 115,
+    "x": 128,
+    "y": 119,
     "w": 53,
-    "h": 92
+    "h": 88
    },
    "sourceSize": {
     "w": 291,
@@ -194,18 +194,18 @@
   },
   "kennel_master_idle_04": {
    "frame": {
-    "x": 415,
-    "y": 2,
+    "x": 159,
+    "y": 193,
     "w": 53,
-    "h": 90
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 120,
+    "x": 128,
+    "y": 119,
     "w": 53,
-    "h": 90
+    "h": 91
    },
    "sourceSize": {
     "w": 291,
@@ -218,18 +218,18 @@
   },
   "kennel_master_idle_04_team": {
    "frame": {
-    "x": 252,
-    "y": 98,
-    "w": 55,
-    "h": 91
+    "x": 100,
+    "y": 99,
+    "w": 53,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 117,
-    "w": 55,
-    "h": 91
+    "x": 127,
+    "y": 116,
+    "w": 53,
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -242,18 +242,18 @@
   },
   "kennel_master_idle_05": {
    "frame": {
-    "x": 748,
+    "x": 576,
     "y": 93,
-    "w": 55,
-    "h": 87
+    "w": 59,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 127,
-    "y": 124,
-    "w": 55,
-    "h": 87
+    "y": 125,
+    "w": 59,
+    "h": 86
    },
    "sourceSize": {
     "w": 291,
@@ -266,18 +266,18 @@
   },
   "kennel_master_idle_05_team": {
    "frame": {
-    "x": 800,
-    "y": 2,
-    "w": 55,
-    "h": 87
+    "x": 974,
+    "y": 174,
+    "w": 46,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 120,
-    "w": 55,
-    "h": 87
+    "x": 128,
+    "y": 121,
+    "w": 46,
+    "h": 82
    },
    "sourceSize": {
     "w": 291,
@@ -290,8 +290,8 @@
   },
   "kennel_master_walk_00": {
    "frame": {
-    "x": 1316,
-    "y": 2,
+    "x": 912,
+    "y": 176,
     "w": 58,
     "h": 82
    },
@@ -314,8 +314,8 @@
   },
   "kennel_master_walk_00_team": {
    "frame": {
-    "x": 1620,
-    "y": 86,
+    "x": 1207,
+    "y": 169,
     "w": 60,
     "h": 79
    },
@@ -338,8 +338,8 @@
   },
   "kennel_master_walk_01": {
    "frame": {
-    "x": 1779,
-    "y": 2,
+    "x": 1293,
+    "y": 85,
     "w": 57,
     "h": 79
    },
@@ -362,8 +362,8 @@
   },
   "kennel_master_walk_01_team": {
    "frame": {
-    "x": 1717,
-    "y": 2,
+    "x": 1271,
+    "y": 168,
     "w": 58,
     "h": 79
    },
@@ -386,7 +386,7 @@
   },
   "kennel_master_walk_02": {
    "frame": {
-    "x": 1032,
+    "x": 688,
     "y": 2,
     "w": 58,
     "h": 85
@@ -410,8 +410,8 @@
   },
   "kennel_master_walk_02_team": {
    "frame": {
-    "x": 1535,
-    "y": 2,
+    "x": 1090,
+    "y": 87,
     "w": 58,
     "h": 80
    },
@@ -434,8 +434,8 @@
   },
   "kennel_master_walk_03": {
    "frame": {
-    "x": 687,
-    "y": 93,
+    "x": 497,
+    "y": 2,
     "w": 57,
     "h": 87
    },
@@ -458,8 +458,8 @@
   },
   "kennel_master_walk_03_team": {
    "frame": {
-    "x": 1653,
-    "y": 2,
+    "x": 1229,
+    "y": 85,
     "w": 60,
     "h": 79
    },
@@ -482,8 +482,8 @@
   },
   "kennel_master_walk_04": {
    "frame": {
-    "x": 1684,
-    "y": 85,
+    "x": 1244,
+    "y": 2,
     "w": 60,
     "h": 79
    },
@@ -506,8 +506,8 @@
   },
   "kennel_master_walk_04_team": {
    "frame": {
-    "x": 1562,
-    "y": 170,
+    "x": 1354,
+    "y": 84,
     "w": 61,
     "h": 76
    },
@@ -530,8 +530,8 @@
   },
   "kennel_master_walk_05": {
    "frame": {
-    "x": 1499,
-    "y": 171,
+    "x": 1367,
+    "y": 2,
     "w": 59,
     "h": 75
    },
@@ -554,8 +554,8 @@
   },
   "kennel_master_walk_05_team": {
    "frame": {
-    "x": 1684,
-    "y": 168,
+    "x": 1207,
+    "y": 252,
     "w": 60,
     "h": 78
    },
@@ -578,8 +578,8 @@
   },
   "kennel_master_walk_06": {
    "frame": {
-    "x": 1499,
-    "y": 87,
+    "x": 1088,
+    "y": 172,
     "w": 59,
     "h": 80
    },
@@ -602,8 +602,8 @@
   },
   "kennel_master_walk_06_team": {
    "frame": {
-    "x": 1748,
-    "y": 168,
+    "x": 1271,
+    "y": 251,
     "w": 62,
     "h": 77
    },
@@ -626,7 +626,7 @@
   },
   "kennel_master_walk_07": {
    "frame": {
-    "x": 988,
+    "x": 639,
     "y": 91,
     "w": 59,
     "h": 85
@@ -650,8 +650,8 @@
   },
   "kennel_master_walk_07_team": {
    "frame": {
-    "x": 1810,
-    "y": 85,
+    "x": 1333,
+    "y": 168,
     "w": 62,
     "h": 77
    },
@@ -674,8 +674,8 @@
   },
   "kennel_master_attack_00": {
    "frame": {
-    "x": 739,
-    "y": 2,
+    "x": 454,
+    "y": 185,
     "w": 57,
     "h": 87
    },
@@ -698,8 +698,8 @@
   },
   "kennel_master_attack_00_team": {
    "frame": {
-    "x": 1434,
-    "y": 2,
+    "x": 980,
+    "y": 88,
     "w": 46,
     "h": 82
    },
@@ -722,7 +722,7 @@
   },
   "kennel_master_attack_01": {
    "frame": {
-    "x": 1101,
+    "x": 761,
     "y": 91,
     "w": 51,
     "h": 84
@@ -746,7 +746,7 @@
   },
   "kennel_master_attack_01_team": {
    "frame": {
-    "x": 1484,
+    "x": 1066,
     "y": 2,
     "w": 47,
     "h": 81
@@ -770,8 +770,8 @@
   },
   "kennel_master_attack_02": {
    "frame": {
-    "x": 347,
-    "y": 2,
+    "x": 214,
+    "y": 98,
     "w": 64,
     "h": 90
    },
@@ -794,8 +794,8 @@
   },
   "kennel_master_attack_02_team": {
    "frame": {
-    "x": 859,
-    "y": 2,
+    "x": 575,
+    "y": 184,
     "w": 48,
     "h": 87
    },
@@ -818,8 +818,8 @@
   },
   "kennel_master_attack_03": {
    "frame": {
-    "x": 181,
-    "y": 99,
+    "x": 150,
+    "y": 2,
     "w": 67,
     "h": 92
    },
@@ -842,8 +842,8 @@
   },
   "kennel_master_attack_03_team": {
    "frame": {
-    "x": 807,
-    "y": 93,
+    "x": 558,
+    "y": 2,
     "w": 50,
     "h": 87
    },
@@ -890,7 +890,7 @@
   },
   "kennel_master_attack_04_team": {
    "frame": {
-    "x": 160,
+    "x": 78,
     "y": 2,
     "w": 68,
     "h": 93
@@ -938,7 +938,7 @@
   },
   "kennel_master_attack_05_team": {
    "frame": {
-    "x": 1191,
+    "x": 806,
     "y": 2,
     "w": 70,
     "h": 83
@@ -962,8 +962,8 @@
   },
   "kennel_master_attack_06": {
    "frame": {
-    "x": 623,
-    "y": 2,
+    "x": 401,
+    "y": 94,
     "w": 112,
     "h": 87
    },
@@ -986,8 +986,8 @@
   },
   "kennel_master_attack_06_team": {
    "frame": {
-    "x": 1315,
-    "y": 175,
+    "x": 1430,
+    "y": 2,
     "w": 64,
     "h": 71
    },
@@ -1010,7 +1010,7 @@
   },
   "kennel_master_attack_07": {
    "frame": {
-    "x": 533,
+    "x": 285,
     "y": 2,
     "w": 86,
     "h": 88
@@ -1034,8 +1034,8 @@
   },
   "kennel_master_attack_07_team": {
    "frame": {
-    "x": 1256,
-    "y": 89,
+    "x": 802,
+    "y": 179,
     "w": 55,
     "h": 83
    },
@@ -1058,8 +1058,8 @@
   },
   "kennel_master_attack_08": {
    "frame": {
-    "x": 912,
-    "y": 92,
+    "x": 612,
+    "y": 2,
     "w": 72,
     "h": 85
    },
@@ -1082,8 +1082,8 @@
   },
   "kennel_master_attack_08_team": {
    "frame": {
-    "x": 1597,
-    "y": 2,
+    "x": 1151,
+    "y": 171,
     "w": 52,
     "h": 80
    },
@@ -1106,8 +1106,8 @@
   },
   "kennel_master_attack_09": {
    "frame": {
-    "x": 438,
-    "y": 96,
+    "x": 221,
+    "y": 2,
     "w": 60,
     "h": 89
    },
@@ -1130,8 +1130,8 @@
   },
   "kennel_master_attack_09_team": {
    "frame": {
-    "x": 1051,
-    "y": 91,
+    "x": 752,
+    "y": 180,
     "w": 46,
     "h": 85
    },
@@ -1154,8 +1154,8 @@
   },
   "kennel_master_attack_10": {
    "frame": {
-    "x": 563,
-    "y": 94,
+    "x": 336,
+    "y": 188,
     "w": 57,
     "h": 88
    },
@@ -1178,8 +1178,8 @@
   },
   "kennel_master_attack_10_team": {
    "frame": {
-    "x": 1265,
-    "y": 2,
+    "x": 861,
+    "y": 176,
     "w": 47,
     "h": 83
    },
@@ -1202,18 +1202,18 @@
   },
   "kennel_master_hit_00": {
    "frame": {
-    "x": 1315,
-    "y": 89,
-    "w": 81,
-    "h": 82
+    "x": 995,
+    "y": 2,
+    "w": 67,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 128,
-    "w": 81,
-    "h": 82
+    "x": 108,
+    "y": 132,
+    "w": 67,
+    "h": 81
    },
    "sourceSize": {
     "w": 291,
@@ -1226,17 +1226,17 @@
   },
   "kennel_master_hit_00_team": {
    "frame": {
-    "x": 1748,
-    "y": 85,
-    "w": 58,
+    "x": 1178,
+    "y": 2,
+    "w": 62,
     "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 125,
-    "w": 58,
+    "x": 104,
+    "y": 128,
+    "w": 62,
     "h": 79
    },
    "sourceSize": {
@@ -1250,18 +1250,18 @@
   },
   "kennel_master_hit_01": {
    "frame": {
-    "x": 100,
-    "y": 103,
-    "w": 77,
-    "h": 94
+    "x": 2,
+    "y": 244,
+    "w": 65,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 116,
-    "w": 77,
-    "h": 94
+    "x": 107,
+    "y": 127,
+    "w": 65,
+    "h": 86
    },
    "sourceSize": {
     "w": 291,
@@ -1274,18 +1274,18 @@
   },
   "kennel_master_hit_01_team": {
    "frame": {
-    "x": 380,
-    "y": 96,
-    "w": 54,
-    "h": 90
+    "x": 880,
+    "y": 2,
+    "w": 61,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 112,
-    "w": 54,
-    "h": 90
+    "x": 103,
+    "y": 124,
+    "w": 61,
+    "h": 82
    },
    "sourceSize": {
     "w": 291,
@@ -1298,18 +1298,18 @@
   },
   "kennel_master_hit_02": {
    "frame": {
-    "x": 311,
-    "y": 97,
-    "w": 65,
-    "h": 90
+    "x": 340,
+    "y": 94,
+    "w": 57,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 120,
-    "w": 65,
-    "h": 90
+    "x": 123,
+    "y": 123,
+    "w": 57,
+    "h": 88
    },
    "sourceSize": {
     "w": 291,
@@ -1322,18 +1322,18 @@
   },
   "kennel_master_hit_02_team": {
    "frame": {
-    "x": 861,
-    "y": 93,
-    "w": 47,
-    "h": 87
+    "x": 702,
+    "y": 91,
+    "w": 55,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 116,
-    "w": 47,
-    "h": 87
+    "x": 121,
+    "y": 119,
+    "w": 55,
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -1346,18 +1346,18 @@
   },
   "kennel_master_hit_03": {
    "frame": {
-    "x": 911,
+    "x": 435,
     "y": 2,
-    "w": 54,
-    "h": 86
+    "w": 58,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 127,
-    "y": 125,
-    "w": 54,
-    "h": 86
+    "y": 124,
+    "w": 58,
+    "h": 87
    },
    "sourceSize": {
     "w": 291,
@@ -1370,17 +1370,17 @@
   },
   "kennel_master_hit_03_team": {
    "frame": {
-    "x": 1378,
-    "y": 2,
-    "w": 52,
+    "x": 925,
+    "y": 88,
+    "w": 51,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 126,
-    "y": 121,
-    "w": 52,
+    "y": 120,
+    "w": 51,
     "h": 82
    },
    "sourceSize": {
@@ -1394,9 +1394,9 @@
   },
   "kennel_master_hit_04": {
    "frame": {
-    "x": 502,
-    "y": 95,
-    "w": 57,
+    "x": 276,
+    "y": 192,
+    "w": 56,
     "h": 89
    },
    "rotated": false,
@@ -1404,7 +1404,7 @@
    "spriteSourceSize": {
     "x": 127,
     "y": 122,
-    "w": 57,
+    "w": 56,
     "h": 89
    },
    "sourceSize": {
@@ -1418,18 +1418,18 @@
   },
   "kennel_master_hit_04_team": {
    "frame": {
-    "x": 1142,
-    "y": 2,
-    "w": 45,
-    "h": 84
+    "x": 875,
+    "y": 89,
+    "w": 46,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 118,
-    "w": 45,
-    "h": 84
+    "x": 127,
+    "y": 119,
+    "w": 46,
+    "h": 83
    },
    "sourceSize": {
     "w": 291,
@@ -1442,18 +1442,18 @@
   },
   "kennel_master_die_00": {
    "frame": {
-    "x": 1876,
-    "y": 82,
-    "w": 78,
-    "h": 74
+    "x": 1152,
+    "y": 86,
+    "w": 73,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 128,
-    "w": 78,
-    "h": 74
+    "x": 122,
+    "y": 131,
+    "w": 73,
+    "h": 79
    },
    "sourceSize": {
     "w": 291,
@@ -1466,18 +1466,18 @@
   },
   "kennel_master_die_00_team": {
    "frame": {
-    "x": 1840,
+    "x": 1308,
     "y": 2,
-    "w": 54,
-    "h": 76
+    "w": 55,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 124,
-    "w": 54,
-    "h": 76
+    "y": 127,
+    "w": 55,
+    "h": 78
    },
    "sourceSize": {
     "w": 291,
@@ -1490,18 +1490,18 @@
   },
   "kennel_master_die_01": {
    "frame": {
-    "x": 1047,
-    "y": 180,
-    "w": 98,
-    "h": 64
+    "x": 1024,
+    "y": 174,
+    "w": 60,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 119,
-    "w": 98,
-    "h": 64
+    "x": 127,
+    "y": 130,
+    "w": 60,
+    "h": 81
    },
    "sourceSize": {
     "w": 291,
@@ -1514,18 +1514,18 @@
   },
   "kennel_master_die_01_team": {
    "frame": {
-    "x": 768,
-    "y": 184,
-    "w": 83,
-    "h": 60
+    "x": 1117,
+    "y": 2,
+    "w": 57,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 129,
-    "w": 83,
-    "h": 60
+    "x": 126,
+    "y": 126,
+    "w": 57,
+    "h": 80
    },
    "sourceSize": {
     "w": 291,
@@ -1538,18 +1538,18 @@
   },
   "kennel_master_die_02": {
    "frame": {
-    "x": 78,
-    "y": 2,
-    "w": 78,
-    "h": 97
+    "x": 1419,
+    "y": 81,
+    "w": 68,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 105,
-    "w": 78,
-    "h": 97
+    "x": 127,
+    "y": 142,
+    "w": 68,
+    "h": 71
    },
    "sourceSize": {
     "w": 291,
@@ -1562,18 +1562,18 @@
   },
   "kennel_master_die_02_team": {
    "frame": {
-    "x": 1562,
-    "y": 86,
-    "w": 54,
-    "h": 80
+    "x": 1088,
+    "y": 256,
+    "w": 72,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 123,
-    "w": 54,
-    "h": 80
+    "x": 123,
+    "y": 138,
+    "w": 72,
+    "h": 72
    },
    "sourceSize": {
     "w": 291,
@@ -1586,18 +1586,18 @@
   },
   "kennel_master_die_03": {
    "frame": {
-    "x": 1156,
-    "y": 90,
-    "w": 96,
-    "h": 83
+    "x": 1337,
+    "y": 249,
+    "w": 68,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 110,
-    "w": 96,
-    "h": 83
+    "x": 128,
+    "y": 145,
+    "w": 68,
+    "h": 72
    },
    "sourceSize": {
     "w": 291,
@@ -1610,18 +1610,18 @@
   },
   "kennel_master_die_03_team": {
    "frame": {
-    "x": 1814,
-    "y": 166,
-    "w": 74,
-    "h": 75
+    "x": 1399,
+    "y": 164,
+    "w": 69,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 106,
-    "w": 74,
-    "h": 75
+    "x": 124,
+    "y": 141,
+    "w": 69,
+    "h": 71
    },
    "sourceSize": {
     "w": 291,
@@ -1634,18 +1634,18 @@
   },
   "kennel_master_die_04": {
    "frame": {
-    "x": 912,
-    "y": 181,
-    "w": 131,
-    "h": 65
+    "x": 974,
+    "y": 260,
+    "w": 75,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 149,
-    "w": 131,
-    "h": 65
+    "x": 124,
+    "y": 152,
+    "w": 75,
+    "h": 69
    },
    "sourceSize": {
     "w": 291,
@@ -1658,18 +1658,18 @@
   },
   "kennel_master_die_04_team": {
    "frame": {
-    "x": 1383,
-    "y": 175,
-    "w": 66,
-    "h": 70
+    "x": 881,
+    "y": 263,
+    "w": 73,
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 151,
-    "w": 66,
-    "h": 70
+    "x": 125,
+    "y": 149,
+    "w": 73,
+    "h": 64
    },
    "sourceSize": {
     "w": 291,
@@ -1682,18 +1682,18 @@
   },
   "kennel_master_die_05": {
    "frame": {
-    "x": 1892,
-    "y": 160,
-    "w": 147,
-    "h": 55
+    "x": 454,
+    "y": 276,
+    "w": 83,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 153,
-    "w": 147,
-    "h": 55
+    "x": 121,
+    "y": 167,
+    "w": 83,
+    "h": 54
    },
    "sourceSize": {
     "w": 291,
@@ -1706,18 +1706,18 @@
   },
   "kennel_master_die_05_team": {
    "frame": {
-    "x": 181,
-    "y": 195,
-    "w": 81,
-    "h": 51
+    "x": 709,
+    "y": 269,
+    "w": 79,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 159,
-    "w": 81,
-    "h": 51
+    "x": 125,
+    "y": 166,
+    "w": 79,
+    "h": 52
    },
    "sourceSize": {
     "w": 291,
@@ -1730,18 +1730,18 @@
   },
   "kennel_master_die_06": {
    "frame": {
-    "x": 624,
-    "y": 184,
-    "w": 140,
-    "h": 61
+    "x": 1409,
+    "y": 239,
+    "w": 76,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 153,
-    "w": 140,
-    "h": 61
+    "x": 122,
+    "y": 158,
+    "w": 76,
+    "h": 63
    },
    "sourceSize": {
     "w": 291,
@@ -1754,18 +1754,18 @@
   },
   "kennel_master_die_06_team": {
    "frame": {
-    "x": 311,
-    "y": 191,
-    "w": 70,
-    "h": 54
+    "x": 802,
+    "y": 266,
+    "w": 75,
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 158,
-    "w": 70,
-    "h": 54
+    "x": 126,
+    "y": 156,
+    "w": 75,
+    "h": 64
    },
    "sourceSize": {
     "w": 291,
@@ -1778,18 +1778,18 @@
   },
   "kennel_master_die_07": {
    "frame": {
-    "x": 1898,
-    "y": 2,
-    "w": 143,
-    "h": 58
+    "x": 627,
+    "y": 272,
+    "w": 78,
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 156,
-    "w": 143,
-    "h": 58
+    "x": 122,
+    "y": 164,
+    "w": 78,
+    "h": 56
    },
    "sourceSize": {
     "w": 291,
@@ -1802,18 +1802,18 @@
   },
   "kennel_master_die_07_team": {
    "frame": {
-    "x": 1958,
-    "y": 64,
+    "x": 541,
+    "y": 276,
     "w": 75,
-    "h": 51
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 158,
+    "x": 126,
+    "y": 162,
     "w": 75,
-    "h": 51
+    "h": 54
    },
    "sourceSize": {
     "w": 291,
@@ -1824,20 +1824,20 @@
     "y": 0.85957
    }
   },
-  "kennel_master_die_08": {
+  "kennel_master_ready_00": {
    "frame": {
-    "x": 438,
-    "y": 189,
-    "w": 135,
-    "h": 57
+    "x": 691,
+    "y": 180,
+    "w": 57,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 157,
-    "w": 135,
-    "h": 57
+    "x": 125,
+    "y": 128,
+    "w": 57,
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -1848,20 +1848,116 @@
     "y": 0.85957
    }
   },
-  "kennel_master_die_08_team": {
+  "kennel_master_ready_00_team": {
    "frame": {
-    "x": 1149,
-    "y": 179,
-    "w": 62,
-    "h": 52
+    "x": 1030,
+    "y": 87,
+    "w": 56,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 159,
-    "w": 62,
-    "h": 52
+    "x": 122,
+    "y": 124,
+    "w": 56,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 235
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.85957
+   }
+  },
+  "kennel_master_ready_01": {
+   "frame": {
+    "x": 515,
+    "y": 185,
+    "w": 56,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 124,
+    "y": 125,
+    "w": 56,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 235
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.85957
+   }
+  },
+  "kennel_master_ready_01_team": {
+   "frame": {
+    "x": 816,
+    "y": 89,
+    "w": 55,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 120,
+    "y": 121,
+    "w": 55,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 235
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.85957
+   }
+  },
+  "kennel_master_ready_02": {
+   "frame": {
+    "x": 282,
+    "y": 95,
+    "w": 54,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 124,
+    "y": 122,
+    "w": 54,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 235
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.85957
+   }
+  },
+  "kennel_master_ready_02_team": {
+   "frame": {
+    "x": 750,
+    "y": 2,
+    "w": 52,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 121,
+    "y": 118,
+    "w": 52,
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -1878,17 +1974,23 @@
    "kennel_master_idle_00",
    "kennel_master_idle_01",
    "kennel_master_idle_02",
+   "kennel_master_idle_01",
+   "kennel_master_idle_00",
    "kennel_master_idle_03",
    "kennel_master_idle_04",
-   "kennel_master_idle_05"
+   "kennel_master_idle_05",
+   "kennel_master_idle_03"
   ],
   "idle_team": [
    "kennel_master_idle_00_team",
    "kennel_master_idle_01_team",
    "kennel_master_idle_02_team",
+   "kennel_master_idle_01_team",
+   "kennel_master_idle_00_team",
    "kennel_master_idle_03_team",
    "kennel_master_idle_04_team",
-   "kennel_master_idle_05_team"
+   "kennel_master_idle_05_team",
+   "kennel_master_idle_03_team"
   ],
   "walk": [
    "kennel_master_walk_00",
@@ -1954,25 +2056,37 @@
    "kennel_master_die_00",
    "kennel_master_die_01",
    "kennel_master_die_02",
+   "kennel_master_die_02",
    "kennel_master_die_03",
    "kennel_master_die_04",
    "kennel_master_die_05",
    "kennel_master_die_06",
    "kennel_master_die_07",
-   "kennel_master_die_07",
-   "kennel_master_die_08"
+   "kennel_master_die_07"
   ],
   "die_team": [
    "kennel_master_die_00_team",
    "kennel_master_die_01_team",
+   "kennel_master_die_02_team",
    "kennel_master_die_02_team",
    "kennel_master_die_03_team",
    "kennel_master_die_04_team",
    "kennel_master_die_05_team",
    "kennel_master_die_06_team",
    "kennel_master_die_07_team",
-   "kennel_master_die_07_team",
-   "kennel_master_die_08_team"
+   "kennel_master_die_07_team"
+  ],
+  "ready": [
+   "kennel_master_ready_00",
+   "kennel_master_ready_01",
+   "kennel_master_ready_02",
+   "kennel_master_ready_01"
+  ],
+  "ready_team": [
+   "kennel_master_ready_00_team",
+   "kennel_master_ready_01_team",
+   "kennel_master_ready_02_team",
+   "kennel_master_ready_01_team"
   ]
  },
  "meta": {
@@ -1981,15 +2095,15 @@
   "image": "kennel_master.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 248
+   "w": 1536,
+   "h": 332
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.kennel_master",
    "name": "Kennel Master",
    "heightLu": 68,
-   "widthLu": 41.5,
+   "widthLu": 42.3,
    "pxPerLu": 1.23,
    "feetPx": [
     149.0,
@@ -2016,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      291,
+      204,
+      359,
+      252,
+      282,
+      204,
+      330,
+      184,
+      262
      ],
-     "durationMs": 920,
+     "durationMs": 2368,
+     "timing": "idle.small",
+     "tempo": 0.971,
      "anchorsLu": {
       "lashTip": [
        [
-        20.8,
-        2.6
+        19.9,
+        4.0
+       ],
+       [
+        20.3,
+        2.5
+       ],
+       [
+        20.5,
+        1.3
        ],
        [
         20.4,
-        3.9
+        1.3
        ],
        [
-        20.0,
-        3.1
+        20.5,
+        -0.5
        ],
        [
-        19.8,
-        1.2
-       ],
-       [
-        20.1,
-        0.4
-       ],
-       [
-        20.7,
-        0.8
+        20.2,
+        2.4
        ]
       ]
      }
@@ -2238,125 +2360,163 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      53,
+      48,
+      48,
+      58
      ],
-     "durationMs": 310,
+     "durationMs": 241,
+     "timing": "hit.light",
+     "tempo": 0.962,
      "anchorsLu": {
       "lashTip": [
        [
-        35.7,
-        13.9
+        7.2,
+        5.8
        ],
        [
-        31.8,
-        26.3
+        4.9,
+        7.6
        ],
        [
-        28.2,
-        9.4
+        15.0,
+        3.8
        ],
        [
-        14.9,
-        0.1
+        22.3,
+        0.3
        ],
        [
-        21.2,
-        2.2
+        19.9,
+        2.0
        ]
       ]
      }
     },
     "die": {
-     "frames": 9,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
       1,
+      2,
       2,
       3,
       4,
       5,
       6,
       7,
-      7,
-      8
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      53,
+      82,
+      92,
+      77,
+      106,
+      87,
+      48,
+      82,
+      106,
+      116
      ],
-     "durationMs": 695,
+     "durationMs": 849,
+     "timing": "die.d1.heap",
+     "tempo": 0.965,
+     "contactStep": 6,
+     "maxTurnDeg": 18.0,
+     "groundAtMs": 497,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 497,
        "offsetLu": [
-        0,
-        24.5
+        2.5,
+        9.5
        ],
-       "scale": 0.519
+       "scale": 0.529
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 667,
        "offsetLu": [
-        0,
-        37.4
+        2.5,
+        20.4
        ],
        "loops": 2,
-       "scale": 0.72
+       "scale": 0.727
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 849,
      "anchorsLu": {
       "lashTip": [
        [
-        35.8,
-        32.2
+        32.5,
+        15.5
        ],
        [
-        -45.1,
-        64.8
+        1.4,
+        -7.5
        ],
        [
-        -19.3,
-        -5.6
+        -20.4,
+        -5.4
        ],
        [
-        29.3,
-        41.2
+        -18.0,
+        -7.9
        ],
        [
-        -3.8,
-        47.9
+        -14.3,
+        -7.7
        ],
        [
-        -31.1,
-        47.0
+        -14.9,
+        10.2
        ],
        [
-        -11.7,
-        44.6
+        -16.2,
+        1.5
        ],
        [
-        -6.2,
-        40.1
+        -17.8,
+        11.1
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      164,
+      135,
+      183,
+      145
+     ],
+     "durationMs": 627,
+     "timing": "ready.small",
+     "tempo": 0.965,
+     "anchorsLu": {
+      "lashTip": [
+       [
+        -17.0,
+        35.5
        ],
        [
-        -8.0,
-        39.2
+        -18.0,
+        36.5
+       ],
+       [
+        -17.9,
+        37.6
        ]
       ]
      }

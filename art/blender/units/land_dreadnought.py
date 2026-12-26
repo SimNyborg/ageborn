@@ -598,6 +598,25 @@ def _riders(t, fire0=False, fire1=False):
 
 
 def _idle(f):
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the great hull breathes slowly on its springs and the
+    # exhaust puffs on the breath. On the first breath the sponson gunner pops up out of his hatch to look round (keys
+    # 1-3); on the second the barbette gunner scans the other way and the casemate gun creeps a few degrees (keys 3-5)
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    pop = [0.0, 0.5, 1.0, 0.7, 0.0, 0.0][f]
+    scan = [0.0, 0.0, 0.0, 0.4, 1.0, 0.5][f]
+    return merge(_tracks(0, False), _riders(f * math.pi / 3), {
+        "hull": dict(squash(-0.008 * c), z=-0.7 * c, r=0.3 * sh),
+        "g0": {"z": 5.0 * pop, "r": -6 * pop + 2 * acc},
+        "g1": {"rz": 20 * scan - 4 * pop},
+        "g1_eyes": {"x": 1.0 * scan},
+        "casemate": {"rz": 3 * scan},
+        "exhaust": {"show": f in (0, 1, 3, 4), "s": [0.8, 1.15, 1, 0.8, 1.2, 1][f], "z": [0, 5, 0, 0, 6, 0][f]},
+    })
+
+
+# The attack's own base pose: the old idle's poses, unchanged. Item 57 moved the idle onto the v3 keys, and the
+# attack frames built on its first pose (and their anchors) must not move (REV-MOTION, motion-b45 push 1 F1).
+def _idle_v1(f):
     # 6 poses in 900 ms: the engine idles (the hull shivers on its springs), the exhaust puffs twice,
     # the sponson gunner pops up to look around (2-3) and the barbette gunner scans the other way
     c = math.cos(2 * math.pi * f / 6)
@@ -757,7 +776,7 @@ AIM_MG1 = (0.3, 2.4)      # the barbette gun's share of an up and of a down turn
 
 
 def _alt_pose(f, turn=0.0):
-    base = _idle(0)
+    base = _idle_v1(0)
     mg = [2.0, 5.0, 5.0, 3.0, -4.0, 0.0][f]
     t1 = turn * (AIM_MG1[0] if turn > 0 else AIM_MG1[1])
     pose = merge(base, {
@@ -781,49 +800,55 @@ def _attack_alt():
 
 
 def _hit(k):
-    # vehicle: a suspension bounce, the crew ducks into the hatches, a spark on the side plate,
-    # the pennant and the tail wheel whip
-    a = M.HIT_AMT[k]
-    duck = [0.8, 1.0, 0.6, 0.1, 0.0][k]
+    # item 57 C3 heavy (a vehicle): the armour takes the blow a step late, the hull rocks on its springs, the crew
+    # ducks into the hatches, a spark on the side plate, the tail wheel whips
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
+    duck = max(a, 0) / max(h["amt"])
     return merge(_tracks(0, False), _riders(0.0), {
-        "body": dict(squash(-0.05 * a), x=-4.0 * a, z=[0, 1.5, 0.5, -0.5, 0][k]), "hull": {"r": 3.0 * a},
+        "body": dict(squash(h["q"][k]), x=-4.0 * a, z=1.2 * a), "hull": {"r": 3.0 * a},
         "g0": {"r": 10 * a, "z": -7.0 * duck}, "g1": {"r": 10 * a, "z": -7.0 * duck},
-        "g0_eyes": {"sz": 0.35 if k < 2 else 1.0}, "g1_eyes": {"sz": 0.35 if k < 2 else 1.0},
+        "g0_eyes": {"sz": 0.35 if duck > 0.5 else 1.0}, "g1_eyes": {"sz": 0.35 if duck > 0.5 else 1.0},
         "mg0": {"r": 10 * a}, "mg1": {"r": 10 * a},
         "hitspark": {"show": k < 2, "s": [1.2, 0.8, 1, 1, 1][k]},
         "tail": {"r": 5 * a},
     })
 
 
-# death ("crew bails out"): 8 unique poses, 12 steps (about 1.1 s). The hull keeps its shape: it
-# lurches, noses down 7 degrees onto the snapped track, the casemate is knocked askew and the gun
-# droops; a fire flash on frames 1-2, black smoke rising from both sponsons from frame 2; the two
-# gunners climb up out of their hatches from frame 2, arms up (the game spawns the 2 Carbineers at the end).
+# death ("crew bails out"; item 57: the hull used to stop changing after the third pose, the runtime fx carried it):
+# 8 unique poses, 12 steps (1.1 s, the heavy timing). The blast lifts the hull off its springs, the casemate is blown
+# askew and its gun droops; the nose drops onto the snapped track with a heavy squash, then the whole hull keeps
+# listing slowly onto its near track and settles lower, creaking, while black smoke keeps rising from both sponsons
+# and thickens. The two gunners climb up out of their hatches, arms up, and clamber back off the hull towards the tail
+# (the game spawns the 2 Carbineers at the end).
 DIE_SEQ = [0, 1, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7]
 DIE_MS = [70, 70, 80, 80, 80, 90, 90, 100, 100, 110, 110, 120]
 
 
 def _die(f):
-    tilt = pick(f, [2.0, -3.0, -6.0, -7.5, -7.0, -7.0, -7.0, -7.0])
+    tilt = pick(f, [2.0, -3.0, -6.0, -7.5, -8.2, -8.8, -9.3, -9.6])
     pose = merge(_tracks(0, False), {
-        "body": {"x": pick(f, [-3, -1, 2, 3, 3, 3, 3, 3]), "r": tilt,
-                 "z": pick(f, [1.5, 5.5, 11.0, 13.2, 12.6, 12.8, 12.8, 12.8])},   # pivot on the nose
+        "body": dict(squash(pick(f, [0.0, 0.03, 0.0, -0.05, -0.02, -0.01, -0.01, -0.012])),
+                     x=pick(f, [-3, -1, 2, 3, 3.5, 4, 4.2, 4.4]), r=tilt,
+                     z=pick(f, [1.5, 5.5, 11.0, 12.6, 13.6, 14.6, 15.4, 15.8]),       # pivot on the nose
+                     rx=pick(f, [0, 0, 0.5, 1.5, 2.8, 4.0, 5.0, 5.6])),               # the slow list
+
         "hull": {"r": pick(f, [0, 0.8, -0.6, 0.3, 0, 0, 0, 0])},
-        "casemate": {"rz": pick(f, [0, 8, 16, 20, 19, 20, 20, 20]), "r": pick(f, [0, 4, 7, 8, 8, 8, 8, 8]),
-                     "x": pick(f, [0, -1, -3, -4, -4, -4, -4, -4]), "z": pick(f, [0, 3, 2, 0.5, 0.5, 0.5, 0.5, 0.5])},
-        "barrel": {"r": pick(f, [-4, -10, -18, -22, -21, -22, -22, -22])},
+        "casemate": {"rz": pick(f, [0, 12, 22, 27, 26, 27, 28, 28]), "r": pick(f, [0, 6, 10, 12, 11, 12, 13, 13]),
+                     "x": pick(f, [0, -1, -3, -4, -4, -4, -4, -4]), "z": pick(f, [0, 6, 3, 0.5, 0, 0.3, 0.2, 0.2])},
+        "barrel": {"r": pick(f, [-4, -12, -20, -26, -24, -28, -31, -33])},      # the gun keeps sagging
         "boom": {"show": f in (1, 2), "s": pick(f, [1, 1.0, 1.25, 1, 1, 1, 1, 1])},
         "broken": {"show": f >= 2},
-        "wsmoke0": {"show": f >= 2, "s": pick(f, [1, 1, 0.6, 0.8, 1.0, 1.15, 1.3, 1.4]),
-                    "z": pick(f, [0, 0, 0, 4, 8, 12, 16, 20])},
-        "wsmoke1": {"show": f >= 3, "s": pick(f, [1, 1, 1, 0.6, 0.85, 1.05, 1.2, 1.35]),
-                    "z": pick(f, [0, 0, 0, 0, 4, 8, 12, 16])},
+        "wsmoke0": {"show": f >= 2, "s": pick(f, [1, 1, 0.6, 0.85, 1.05, 1.25, 1.45, 1.6]),
+                    "z": pick(f, [0, 0, 0, 4, 9, 14, 19, 24]), "r": pick(f, [0, 0, 0, 3, 6, 9, 12, 14])},
+        "wsmoke1": {"show": f >= 3, "s": pick(f, [1, 1, 1, 0.6, 0.9, 1.15, 1.35, 1.5]),
+                    "z": pick(f, [0, 0, 0, 0, 5, 10, 15, 20]), "r": pick(f, [0, 0, 0, 0, 4, 8, 11, 13])},
         "exhaust": {"show": True, "s": pick(f, [1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0])},
         # the gunners: jolted, then climbing up out of the hatches (frame 2), arms up
-        "g0": {"z": pick(f, [4, 2, 10, 16, 19, 18, 19, 18]), "x": pick(f, [-2, -2, -3, -5, -7, -8, -8, -8]),
-               "r": pick(f, [8, 10, -6, -12, 6, 14, 10, 12])},
-        "g1": {"z": pick(f, [4, 2, 11, 17, 20, 19, 20, 19]), "x": pick(f, [-2, -2, -4, -6, -8, -9, -9, -9]),
-               "r": pick(f, [10, 12, -4, -10, 8, 16, 12, 14])},
+        "g0": {"z": pick(f, [4, 2, 10, 16, 19, 16, 12, 9]), "x": pick(f, [-2, -2, -3, -5, -8, -13, -18, -22]),
+               "r": pick(f, [8, 10, -6, -12, 6, 18, 24, 20])},
+        "g1": {"z": pick(f, [4, 2, 11, 17, 20, 18, 14, 10]), "x": pick(f, [-2, -2, -4, -6, -9, -14, -19, -23]),
+               "r": pick(f, [10, 12, -4, -10, 8, 20, 26, 22])},
         "g0_arms": {"show": f >= 2}, "g1_arms": {"show": f >= 2},
         "mg0": {"r": pick(f, [-8, -16, -24, -28, -28, -28, -28, -28])},
         "mg1": {"r": pick(f, [-8, -16, -24, -28, -28, -28, -28, -28])},
@@ -853,16 +878,16 @@ def clips():
     for v in aimed_alt:
         AIMED.check_timing(alt, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
         alt,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         Clip("die", 8, _die, sequence=DIE_SEQ, durations=DIE_MS, extra=_die_extra()),
     ]
     by = {c.name: c for c in cl}
-    assert [by[n].total_ms() for n in ("idle", "walk", "hit", "die")] == [900, 640, 310, 1100]
+    assert [by[n].total_ms() for n in ("walk", "die")] == [640, 1100]
     m = by["attack"].meta()
     assert m["durationMs"] == 933 and m["impactAt"] == 0.3751, m
     return M.check_variants(cl) + aimed_alt

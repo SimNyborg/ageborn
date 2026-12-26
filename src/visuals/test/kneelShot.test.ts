@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { contentFor, LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { AtlasAdapter, type AtlasData } from '@/visuals/adapters/atlas';
+import { poseTimeline, timelineImpactMs } from '@/visuals/adapters/atlasMotion';
 import { MANIFEST } from '@/visuals/manifest';
 import { createArtProvider } from '@/visuals/provider';
 import { UNIT_SHEETS } from '@/visuals/unitSheets.gen';
@@ -450,5 +451,41 @@ describe("drop 3's lock-in poses (ART-3, REV-MOTION d3-art nits 1 and 2)", () =>
       } else expect(seen[back]!.step, 'the held part').toBeGreaterThanOrEqual(3);
       v.destroy();
     }
+  });
+});
+
+describe('a timed pose played late (drop 3: the Dive Bomber\'s `dive`)', () => {
+  const STEPS = [150, 200, 250, 300, 300, 300, 250, 250, 140, 140, 140];
+
+  it('on time it is the authored clip; late it skips its leading steps, never past the hold; the drop stays on time', () => {
+    const on = poseTimeline(STEPS, 8, 2000, 5);
+    expect(on.map((s) => s.step)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(timelineImpactMs(on, 8)).toBeCloseTo(2000, 6);
+    // a second late: the climb and the roll-over go, the dive keeps its frame lengths (no squeeze)
+    const late = poseTimeline(STEPS, 8, 1100, 5);
+    expect(late[0]?.step).toBe(4);
+    expect(timelineImpactMs(late, 8)).toBeCloseTo(1100, 6);
+    for (const s of late) expect(s.ms).toBeCloseTo(STEPS[s.step] ?? 0, 6);
+    // seen 400 ms before the strike: it starts at the held dive and only the held steps compress
+    const veryLate = poseTimeline(STEPS, 8, 400, 5);
+    expect(veryLate[0]?.step).toBe(5);
+    expect(timelineImpactMs(veryLate, 8)).toBeCloseTo(400, 6);
+    expect(Math.min(...veryLate.slice(0, 3).map((s) => s.ms))).toBeGreaterThan(100);
+    // later than authored: the held step takes the extra, as an attack's wind-up
+    const slow = poseTimeline(STEPS, 8, 2600, 5);
+    expect(slow.find((s) => s.step === 5)?.ms).toBeGreaterThan(300);
+    expect(timelineImpactMs(slow, 8)).toBeCloseTo(2600, 6);
+  });
+
+  it('the installed sheet: played 400 ms before the strike it opens on the held dive and drops on time', () => {
+    const s = installed('modern', 'dive_bomber');
+    const v = view(s, 'unit.dive_bomber');
+    v.play('dive', { impactAtMs: 400 });
+    const seen = run(s, v, 700);
+    expect(seen[0]).toEqual({ anim: 'dive', step: 5 });
+    const drop = seen.findIndex((f) => f.anim === 'dive' && f.step === 8);
+    // frame k shows the view after (k + 1) x 16 ms: the drop first shows in the frame that crosses 400 ms
+    expect((drop + 1) * 16).toBeGreaterThanOrEqual(400);
+    expect((drop + 1) * 16).toBeLessThan(400 + 16);
   });
 });

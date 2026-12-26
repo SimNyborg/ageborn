@@ -2,18 +2,18 @@
  "frames": {
   "rocket_cart_idle_00": {
    "frame": {
-    "x": 827,
-    "y": 2,
+    "x": 1307,
+    "y": 650,
     "w": 246,
-    "h": 216
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 254,
-    "y": 188,
+    "y": 194,
     "w": 246,
-    "h": 216
+    "h": 210
    },
    "sourceSize": {
     "w": 650,
@@ -26,18 +26,18 @@
   },
   "rocket_cart_idle_00_team": {
    "frame": {
-    "x": 2639,
-    "y": 664,
-    "w": 236,
-    "h": 141
+    "x": 3491,
+    "y": 2,
+    "w": 237,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 248,
-    "y": 196,
-    "w": 236,
-    "h": 141
+    "y": 201,
+    "w": 237,
+    "h": 142
    },
    "sourceSize": {
     "w": 650,
@@ -50,17 +50,17 @@
   },
   "rocket_cart_idle_01": {
    "frame": {
-    "x": 642,
-    "y": 444,
-    "w": 246,
+    "x": 816,
+    "y": 2,
+    "w": 247,
     "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 254,
+    "x": 253,
     "y": 190,
-    "w": 246,
+    "w": 247,
     "h": 214
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "rocket_cart_idle_01_team": {
    "frame": {
-    "x": 2848,
-    "y": 463,
-    "w": 236,
+    "x": 3210,
+    "y": 750,
+    "w": 233,
     "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 197,
-    "w": 236,
+    "x": 251,
+    "y": 198,
+    "w": 233,
     "h": 141
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "rocket_cart_idle_02": {
    "frame": {
-    "x": 1148,
-    "y": 439,
-    "w": 250,
-    "h": 212
+    "x": 391,
+    "y": 239,
+    "w": 247,
+    "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 192,
-    "w": 250,
-    "h": 212
+    "x": 253,
+    "y": 187,
+    "w": 247,
+    "h": 217
    },
    "sourceSize": {
     "w": 650,
@@ -122,18 +122,18 @@
   },
   "rocket_cart_idle_02_team": {
    "frame": {
-    "x": 282,
-    "y": 994,
-    "w": 237,
-    "h": 140
+    "x": 2968,
+    "y": 813,
+    "w": 238,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 199,
-    "w": 237,
-    "h": 140
+    "x": 246,
+    "y": 196,
+    "w": 238,
+    "h": 143
    },
    "sourceSize": {
     "w": 650,
@@ -146,18 +146,18 @@
   },
   "rocket_cart_idle_03": {
    "frame": {
-    "x": 1268,
-    "y": 655,
-    "w": 250,
-    "h": 211
+    "x": 900,
+    "y": 220,
+    "w": 246,
+    "h": 213
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 193,
-    "w": 250,
-    "h": 211
+    "x": 254,
+    "y": 191,
+    "w": 246,
+    "h": 213
    },
    "sourceSize": {
     "w": 650,
@@ -170,18 +170,18 @@
   },
   "rocket_cart_idle_03_team": {
    "frame": {
-    "x": 3225,
-    "y": 438,
-    "w": 237,
-    "h": 140
+    "x": 3732,
+    "y": 2,
+    "w": 235,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 200,
-    "w": 237,
-    "h": 140
+    "x": 249,
+    "y": 197,
+    "w": 235,
+    "h": 141
    },
    "sourceSize": {
     "w": 650,
@@ -194,18 +194,18 @@
   },
   "rocket_cart_idle_04": {
    "frame": {
-    "x": 1158,
-    "y": 219,
-    "w": 246,
-    "h": 212
+    "x": 642,
+    "y": 222,
+    "w": 254,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 254,
-    "y": 192,
-    "w": 246,
-    "h": 212
+    "x": 246,
+    "y": 188,
+    "w": 254,
+    "h": 216
    },
    "sourceSize": {
     "w": 650,
@@ -218,17 +218,17 @@
   },
   "rocket_cart_idle_04_team": {
    "frame": {
-    "x": 2951,
-    "y": 154,
-    "w": 237,
+    "x": 3121,
+    "y": 310,
+    "w": 239,
     "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 197,
-    "w": 237,
+    "x": 245,
+    "y": 196,
+    "w": 239,
     "h": 142
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "rocket_cart_idle_05": {
    "frame": {
-    "x": 769,
-    "y": 662,
+    "x": 1401,
+    "y": 217,
     "w": 246,
-    "h": 214
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 254,
-    "y": 190,
+    "y": 193,
     "w": 246,
-    "h": 214
+    "h": 211
    },
    "sourceSize": {
     "w": 650,
@@ -266,17 +266,17 @@
   },
   "rocket_cart_idle_05_team": {
    "frame": {
-    "x": 3048,
-    "y": 2,
-    "w": 236,
+    "x": 3262,
+    "y": 153,
+    "w": 239,
     "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 196,
-    "w": 236,
+    "x": 246,
+    "y": 200,
+    "w": 239,
     "h": 142
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "rocket_cart_walk_00": {
    "frame": {
-    "x": 1275,
-    "y": 870,
+    "x": 1673,
+    "y": 427,
     "w": 280,
     "h": 206
    },
@@ -314,8 +314,8 @@
   },
   "rocket_cart_walk_00_team": {
    "frame": {
-    "x": 2548,
-    "y": 884,
+    "x": 3125,
+    "y": 456,
     "w": 238,
     "h": 141
    },
@@ -338,8 +338,8 @@
   },
   "rocket_cart_walk_01": {
    "frame": {
-    "x": 1662,
-    "y": 214,
+    "x": 1651,
+    "y": 216,
     "w": 272,
     "h": 207
    },
@@ -362,8 +362,8 @@
   },
   "rocket_cart_walk_01_team": {
    "frame": {
-    "x": 3045,
-    "y": 749,
+    "x": 3550,
+    "y": 587,
     "w": 237,
     "h": 137
    },
@@ -386,7 +386,7 @@
   },
   "rocket_cart_walk_02": {
    "frame": {
-    "x": 1327,
+    "x": 1317,
     "y": 2,
     "w": 261,
     "h": 211
@@ -410,8 +410,8 @@
   },
   "rocket_cart_walk_02_team": {
    "frame": {
-    "x": 3031,
-    "y": 951,
+    "x": 3855,
+    "y": 431,
     "w": 236,
     "h": 138
    },
@@ -434,8 +434,8 @@
   },
   "rocket_cart_walk_03": {
    "frame": {
-    "x": 548,
-    "y": 2,
+    "x": 522,
+    "y": 768,
     "w": 275,
     "h": 218
    },
@@ -458,8 +458,8 @@
   },
   "rocket_cart_walk_03_team": {
    "frame": {
-    "x": 3288,
-    "y": 2,
+    "x": 3070,
+    "y": 604,
     "w": 235,
     "h": 142
    },
@@ -482,8 +482,8 @@
   },
   "rocket_cart_walk_04": {
    "frame": {
-    "x": 2,
-    "y": 769,
+    "x": 368,
+    "y": 542,
     "w": 276,
     "h": 222
    },
@@ -506,8 +506,8 @@
   },
   "rocket_cart_walk_04_team": {
    "frame": {
-    "x": 2068,
-    "y": 888,
+    "x": 3253,
+    "y": 2,
     "w": 234,
     "h": 147
    },
@@ -530,8 +530,8 @@
   },
   "rocket_cart_walk_05": {
    "frame": {
-    "x": 368,
-    "y": 542,
+    "x": 2,
+    "y": 769,
     "w": 270,
     "h": 220
    },
@@ -554,8 +554,8 @@
   },
   "rocket_cart_walk_05_team": {
    "frame": {
-    "x": 2808,
-    "y": 2,
+    "x": 1816,
+    "y": 842,
     "w": 236,
     "h": 148
    },
@@ -578,8 +578,8 @@
   },
   "rocket_cart_walk_06": {
    "frame": {
-    "x": 637,
-    "y": 224,
+    "x": 548,
+    "y": 2,
     "w": 264,
     "h": 216
    },
@@ -602,8 +602,8 @@
   },
   "rocket_cart_walk_06_team": {
    "frame": {
-    "x": 1827,
-    "y": 963,
+    "x": 2668,
+    "y": 2,
     "w": 237,
     "h": 152
    },
@@ -626,8 +626,8 @@
   },
   "rocket_cart_walk_07": {
    "frame": {
-    "x": 1402,
-    "y": 435,
+    "x": 1582,
+    "y": 2,
     "w": 276,
     "h": 210
    },
@@ -650,8 +650,8 @@
   },
   "rocket_cart_walk_07_team": {
    "frame": {
-    "x": 2306,
-    "y": 888,
+    "x": 2482,
+    "y": 731,
     "w": 238,
     "h": 146
    },
@@ -674,7 +674,7 @@
   },
   "rocket_cart_attack_00": {
    "frame": {
-    "x": 1077,
+    "x": 1067,
     "y": 2,
     "w": 246,
     "h": 213
@@ -698,8 +698,8 @@
   },
   "rocket_cart_attack_00_team": {
    "frame": {
-    "x": 2985,
-    "y": 300,
+    "x": 3364,
+    "y": 299,
     "w": 236,
     "h": 141
    },
@@ -722,8 +722,8 @@
   },
   "rocket_cart_attack_01": {
    "frame": {
-    "x": 1019,
-    "y": 878,
+    "x": 1150,
+    "y": 435,
     "w": 252,
     "h": 211
    },
@@ -746,8 +746,8 @@
   },
   "rocket_cart_attack_01_team": {
    "frame": {
-    "x": 2741,
-    "y": 316,
+    "x": 2724,
+    "y": 813,
     "w": 240,
     "h": 143
    },
@@ -770,8 +770,8 @@
   },
   "rocket_cart_attack_02": {
    "frame": {
-    "x": 1592,
-    "y": 2,
+    "x": 1406,
+    "y": 432,
     "w": 263,
     "h": 208
    },
@@ -794,8 +794,8 @@
   },
   "rocket_cart_attack_02_team": {
    "frame": {
-    "x": 2,
-    "y": 995,
+    "x": 3604,
+    "y": 293,
     "w": 247,
     "h": 139
    },
@@ -818,8 +818,8 @@
   },
   "rocket_cart_attack_03": {
    "frame": {
-    "x": 1522,
-    "y": 649,
+    "x": 1927,
+    "y": 213,
     "w": 270,
     "h": 205
    },
@@ -842,8 +842,8 @@
   },
   "rocket_cart_attack_03_team": {
    "frame": {
-    "x": 3214,
-    "y": 582,
+    "x": 1557,
+    "y": 855,
     "w": 254,
     "h": 135
    },
@@ -866,7 +866,7 @@
   },
   "rocket_cart_attack_04": {
    "frame": {
-    "x": 1859,
+    "x": 1862,
     "y": 2,
     "w": 267,
     "h": 207
@@ -890,8 +890,8 @@
   },
   "rocket_cart_attack_04_team": {
    "frame": {
-    "x": 2790,
-    "y": 809,
+    "x": 3745,
+    "y": 147,
     "w": 251,
     "h": 138
    },
@@ -914,8 +914,8 @@
   },
   "rocket_cart_attack_05": {
    "frame": {
-    "x": 391,
-    "y": 239,
+    "x": 276,
+    "y": 769,
     "w": 242,
     "h": 219
    },
@@ -938,8 +938,8 @@
   },
   "rocket_cart_attack_05_team": {
    "frame": {
-    "x": 2404,
-    "y": 734,
+    "x": 2645,
+    "y": 516,
     "w": 231,
     "h": 146
    },
@@ -986,8 +986,8 @@
   },
   "rocket_cart_attack_06_team": {
    "frame": {
-    "x": 1796,
-    "y": 629,
+    "x": 2079,
+    "y": 626,
     "w": 220,
     "h": 173
    },
@@ -1010,8 +1010,8 @@
   },
   "rocket_cart_attack_07": {
    "frame": {
-    "x": 1682,
-    "y": 425,
+    "x": 1957,
+    "y": 422,
     "w": 258,
     "h": 200
    },
@@ -1034,8 +1034,8 @@
   },
   "rocket_cart_attack_07_team": {
    "frame": {
-    "x": 3286,
-    "y": 856,
+    "x": 3782,
+    "y": 847,
     "w": 248,
     "h": 130
    },
@@ -1058,8 +1058,8 @@
   },
   "rocket_cart_attack_08": {
    "frame": {
-    "x": 905,
-    "y": 222,
+    "x": 897,
+    "y": 442,
     "w": 249,
     "h": 213
    },
@@ -1082,8 +1082,8 @@
   },
   "rocket_cart_attack_08_team": {
    "frame": {
-    "x": 2790,
-    "y": 951,
+    "x": 3855,
+    "y": 289,
     "w": 237,
     "h": 138
    },
@@ -1106,8 +1106,8 @@
   },
   "rocket_cart_attack_09": {
    "frame": {
-    "x": 769,
-    "y": 880,
+    "x": 1057,
+    "y": 659,
     "w": 246,
     "h": 213
    },
@@ -1130,7 +1130,7 @@
   },
   "rocket_cart_attack_09_team": {
    "frame": {
-    "x": 3192,
+    "x": 3505,
     "y": 148,
     "w": 236,
     "h": 141
@@ -1154,18 +1154,18 @@
   },
   "rocket_cart_hit_00": {
    "frame": {
-    "x": 1559,
-    "y": 858,
-    "w": 264,
-    "h": 193
+    "x": 1816,
+    "y": 637,
+    "w": 259,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 211,
-    "w": 264,
-    "h": 193
+    "x": 244,
+    "y": 203,
+    "w": 259,
+    "h": 201
    },
    "sourceSize": {
     "w": 650,
@@ -1178,18 +1178,18 @@
   },
   "rocket_cart_hit_00_team": {
    "frame": {
-    "x": 3271,
-    "y": 990,
-    "w": 255,
-    "h": 129
+    "x": 3791,
+    "y": 573,
+    "w": 252,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 219,
-    "w": 255,
-    "h": 129
+    "x": 235,
+    "y": 211,
+    "w": 252,
+    "h": 135
    },
    "sourceSize": {
     "w": 650,
@@ -1202,18 +1202,18 @@
   },
   "rocket_cart_hit_01": {
    "frame": {
-    "x": 282,
-    "y": 769,
-    "w": 237,
-    "h": 221
+    "x": 2133,
+    "y": 2,
+    "w": 258,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 182,
-    "w": 237,
-    "h": 221
+    "x": 239,
+    "y": 199,
+    "w": 258,
+    "h": 205
    },
    "sourceSize": {
     "w": 650,
@@ -1226,18 +1226,18 @@
   },
   "rocket_cart_hit_01_team": {
    "frame": {
-    "x": 1827,
-    "y": 806,
-    "w": 231,
-    "h": 153
+    "x": 3367,
+    "y": 444,
+    "w": 250,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 239,
-    "y": 193,
-    "w": 231,
-    "h": 153
+    "x": 230,
+    "y": 208,
+    "w": 250,
+    "h": 139
    },
    "sourceSize": {
     "w": 650,
@@ -1250,18 +1250,18 @@
   },
   "rocket_cart_hit_02": {
    "frame": {
-    "x": 523,
-    "y": 766,
-    "w": 242,
-    "h": 216
+    "x": 1557,
+    "y": 644,
+    "w": 255,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 252,
-    "y": 188,
-    "w": 242,
-    "h": 216
+    "x": 237,
+    "y": 196,
+    "w": 255,
+    "h": 207
    },
    "sourceSize": {
     "w": 650,
@@ -1274,18 +1274,18 @@
   },
   "rocket_cart_hit_02_team": {
    "frame": {
-    "x": 2020,
-    "y": 581,
-    "w": 234,
-    "h": 150
+    "x": 2870,
+    "y": 310,
+    "w": 247,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 244,
-    "y": 191,
-    "w": 234,
-    "h": 150
+    "x": 229,
+    "y": 205,
+    "w": 247,
+    "h": 144
    },
    "sourceSize": {
     "w": 650,
@@ -1298,18 +1298,18 @@
   },
   "rocket_cart_hit_03": {
    "frame": {
-    "x": 1408,
-    "y": 217,
-    "w": 250,
-    "h": 210
+    "x": 1150,
+    "y": 219,
+    "w": 247,
+    "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 251,
-    "y": 194,
-    "w": 250,
-    "h": 210
+    "x": 249,
+    "y": 192,
+    "w": 247,
+    "h": 212
    },
    "sourceSize": {
     "w": 650,
@@ -1322,18 +1322,18 @@
   },
   "rocket_cart_hit_03_team": {
    "frame": {
-    "x": 523,
-    "y": 986,
-    "w": 240,
-    "h": 148
+    "x": 2880,
+    "y": 458,
+    "w": 241,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 245,
-    "y": 193,
-    "w": 240,
-    "h": 148
+    "x": 240,
+    "y": 200,
+    "w": 241,
+    "h": 142
    },
    "sourceSize": {
     "w": 650,
@@ -1346,18 +1346,18 @@
   },
   "rocket_cart_hit_04": {
    "frame": {
-    "x": 1019,
-    "y": 661,
+    "x": 648,
+    "y": 442,
     "w": 245,
-    "h": 213
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 254,
-    "y": 191,
+    "y": 190,
     "w": 245,
-    "h": 213
+    "h": 214
    },
    "sourceSize": {
     "w": 650,
@@ -1370,18 +1370,18 @@
   },
   "rocket_cart_hit_04_team": {
    "frame": {
-    "x": 3225,
-    "y": 293,
-    "w": 236,
-    "h": 141
+    "x": 3309,
+    "y": 601,
+    "w": 237,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 197,
-    "w": 236,
-    "h": 141
+    "x": 247,
+    "y": 198,
+    "w": 237,
+    "h": 140
    },
    "sourceSize": {
     "w": 650,
@@ -1394,8 +1394,8 @@
   },
   "rocket_cart_die_00": {
    "frame": {
-    "x": 1938,
-    "y": 213,
+    "x": 2201,
+    "y": 211,
     "w": 258,
     "h": 199
    },
@@ -1418,8 +1418,8 @@
   },
   "rocket_cart_die_00_team": {
    "frame": {
-    "x": 3286,
-    "y": 721,
+    "x": 3791,
+    "y": 712,
     "w": 248,
     "h": 131
    },
@@ -1442,8 +1442,8 @@
   },
   "rocket_cart_die_01": {
    "frame": {
-    "x": 892,
-    "y": 444,
+    "x": 801,
+    "y": 660,
     "w": 252,
     "h": 213
    },
@@ -1466,8 +1466,8 @@
   },
   "rocket_cart_die_01_team": {
    "frame": {
-    "x": 2258,
-    "y": 581,
+    "x": 2626,
+    "y": 363,
     "w": 240,
     "h": 149
    },
@@ -1514,7 +1514,7 @@
   },
   "rocket_cart_die_02_team": {
    "frame": {
-    "x": 2130,
+    "x": 2395,
     "y": 2,
     "w": 269,
     "h": 195
@@ -1586,8 +1586,8 @@
   },
   "rocket_cart_die_04": {
    "frame": {
-    "x": 2403,
-    "y": 2,
+    "x": 2463,
+    "y": 201,
     "w": 401,
     "h": 158
    },
@@ -1610,8 +1610,8 @@
   },
   "rocket_cart_die_04_team": {
    "frame": {
-    "x": 2502,
-    "y": 517,
+    "x": 2724,
+    "y": 666,
     "w": 342,
     "h": 143
    },
@@ -1634,8 +1634,8 @@
   },
   "rocket_cart_die_05": {
    "frame": {
-    "x": 1944,
-    "y": 416,
+    "x": 2079,
+    "y": 803,
     "w": 399,
     "h": 161
    },
@@ -1658,8 +1658,8 @@
   },
   "rocket_cart_die_05_team": {
    "frame": {
-    "x": 2062,
-    "y": 735,
+    "x": 2303,
+    "y": 578,
     "w": 338,
     "h": 149
    },
@@ -1682,8 +1682,8 @@
   },
   "rocket_cart_die_06": {
    "frame": {
-    "x": 2200,
-    "y": 201,
+    "x": 2219,
+    "y": 414,
     "w": 403,
     "h": 160
    },
@@ -1706,8 +1706,8 @@
   },
   "rocket_cart_die_06_team": {
    "frame": {
-    "x": 2607,
-    "y": 164,
+    "x": 2909,
+    "y": 2,
     "w": 340,
     "h": 148
    },
@@ -1730,8 +1730,8 @@
   },
   "rocket_cart_die_07": {
    "frame": {
-    "x": 2347,
-    "y": 365,
+    "x": 2868,
+    "y": 158,
     "w": 390,
     "h": 148
    },
@@ -1754,8 +1754,8 @@
   },
   "rocket_cart_die_07_team": {
    "frame": {
-    "x": 2879,
-    "y": 608,
+    "x": 3447,
+    "y": 745,
     "w": 331,
     "h": 137
    },
@@ -1782,17 +1782,23 @@
    "rocket_cart_idle_00",
    "rocket_cart_idle_01",
    "rocket_cart_idle_02",
+   "rocket_cart_idle_01",
+   "rocket_cart_idle_00",
    "rocket_cart_idle_03",
    "rocket_cart_idle_04",
-   "rocket_cart_idle_05"
+   "rocket_cart_idle_05",
+   "rocket_cart_idle_03"
   ],
   "idle_team": [
    "rocket_cart_idle_00_team",
    "rocket_cart_idle_01_team",
    "rocket_cart_idle_02_team",
+   "rocket_cart_idle_01_team",
+   "rocket_cart_idle_00_team",
    "rocket_cart_idle_03_team",
    "rocket_cart_idle_04_team",
-   "rocket_cart_idle_05_team"
+   "rocket_cart_idle_05_team",
+   "rocket_cart_idle_03_team"
   ],
   "walk": [
    "rocket_cart_walk_00",
@@ -1891,8 +1897,8 @@
   "image": "rocket_cart.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 1136
+   "w": 4096,
+   "h": 992
   },
   "scale": "3",
   "ageborn": {
@@ -1930,44 +1936,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      315,
+      221,
+      389,
+      273,
+      305,
+      221,
+      357,
+      200,
+      284
      ],
-     "durationMs": 900,
+     "durationMs": 2565,
+     "timing": "idle.small",
+     "tempo": 1.05,
      "anchorsLu": {
       "muzzle": [
        [
-        22.6,
-        56.7
+        23.8,
+        54.1
        ],
        [
-        22.6,
-        56.5
-       ],
-       [
-        23.0,
+        23.3,
         55.5
        ],
        [
-        23.5,
-        54.6
+        21.7,
+        58.2
        ],
        [
-        23.5,
-        54.8
-       ],
-       [
-        23.1,
+        22.8,
         55.8
+       ],
+       [
+        22.0,
+        57.5
+       ],
+       [
+        23.2,
+        54.9
        ]
       ]
      }
@@ -2144,34 +2158,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      50,
+      91,
+      100,
+      100,
+      114
      ],
-     "durationMs": 310,
+     "durationMs": 455,
+     "timing": "hit.heavy",
+     "tempo": 0.909,
      "anchorsLu": {
       "muzzle": [
        [
-        17.5,
-        53.0
+        22.2,
+        53.1
        ],
        [
-        12.9,
-        64.8
+        17.0,
+        57.1
        ],
        [
-        18.6,
-        59.5
+        14.2,
+        59.8
        ],
        [
-        24.3,
-        53.2
+        19.4,
+        57.7
        ],
        [
-        22.7,
-        55.9
+        22.3,
+        56.2
        ]
       ]
      }

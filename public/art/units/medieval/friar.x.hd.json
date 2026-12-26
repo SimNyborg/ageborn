@@ -74,7 +74,7 @@
   },
   "friar_attack_b_03_team": {
    "frame": {
-    "x": 171,
+    "x": 173,
     "y": 890,
     "w": 92,
     "h": 110
@@ -218,18 +218,18 @@
   },
   "friar_attack_b_06_team": {
    "frame": {
-    "x": 577,
+    "x": 677,
     "y": 1006,
-    "w": 93,
-    "h": 96
+    "w": 94,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
+    "x": 189,
     "y": 238,
-    "w": 93,
-    "h": 96
+    "w": 94,
+    "h": 94
    },
    "sourceSize": {
     "w": 438,
@@ -266,7 +266,7 @@
   },
   "friar_attack_b_07_team": {
    "frame": {
-    "x": 280,
+    "x": 283,
     "y": 1006,
     "w": 94,
     "h": 97
@@ -314,10 +314,10 @@
   },
   "friar_attack_b_08_team": {
    "frame": {
-    "x": 698,
+    "x": 701,
     "y": 890,
     "w": 87,
-    "h": 105
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 191,
     "y": 236,
     "w": 87,
-    "h": 105
+    "h": 104
    },
    "sourceSize": {
     "w": 438,
@@ -362,7 +362,7 @@
   },
   "friar_attack_up45_04_team": {
    "frame": {
-    "x": 267,
+    "x": 269,
     "y": 890,
     "w": 82,
     "h": 109
@@ -410,7 +410,7 @@
   },
   "friar_attack_up45_05_team": {
    "frame": {
-    "x": 526,
+    "x": 529,
     "y": 890,
     "w": 86,
     "h": 107
@@ -458,17 +458,17 @@
   },
   "friar_attack_up45_06_team": {
    "frame": {
-    "x": 86,
+    "x": 87,
     "y": 890,
-    "w": 81,
+    "w": 82,
     "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 196,
     "y": 219,
-    "w": 81,
+    "w": 82,
     "h": 111
    },
    "sourceSize": {
@@ -506,17 +506,17 @@
   },
   "friar_attack_up45_07_team": {
    "frame": {
-    "x": 441,
+    "x": 443,
     "y": 890,
-    "w": 81,
+    "w": 82,
     "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 199,
     "y": 225,
-    "w": 81,
+    "w": 82,
     "h": 108
    },
    "sourceSize": {
@@ -554,7 +554,7 @@
   },
   "friar_attack_up45_08_team": {
    "frame": {
-    "x": 674,
+    "x": 580,
     "y": 1006,
     "w": 93,
     "h": 96
@@ -602,7 +602,7 @@
   },
   "friar_attack_up70_04_team": {
    "frame": {
-    "x": 353,
+    "x": 355,
     "y": 890,
     "w": 84,
     "h": 108
@@ -650,7 +650,7 @@
   },
   "friar_attack_up70_05_team": {
    "frame": {
-    "x": 616,
+    "x": 619,
     "y": 890,
     "w": 78,
     "h": 107
@@ -700,15 +700,15 @@
    "frame": {
     "x": 2,
     "y": 890,
-    "w": 80,
+    "w": 81,
     "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 196,
     "y": 218,
-    "w": 80,
+    "w": 81,
     "h": 112
    },
    "sourceSize": {
@@ -748,15 +748,15 @@
    "frame": {
     "x": 775,
     "y": 734,
-    "w": 81,
+    "w": 82,
     "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 199,
     "y": 220,
-    "w": 81,
+    "w": 82,
     "h": 113
    },
    "sourceSize": {
@@ -794,7 +794,7 @@
   },
   "friar_attack_up70_08_team": {
    "frame": {
-    "x": 476,
+    "x": 479,
     "y": 1006,
     "w": 97,
     "h": 96
@@ -938,18 +938,18 @@
   },
   "friar_attack_b_up45_06_team": {
    "frame": {
-    "x": 771,
+    "x": 775,
     "y": 1006,
-    "w": 93,
-    "h": 96
+    "w": 94,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
+    "x": 189,
     "y": 238,
-    "w": 93,
-    "h": 96
+    "w": 94,
+    "h": 94
    },
    "sourceSize": {
     "w": 438,
@@ -986,7 +986,7 @@
   },
   "friar_attack_b_up45_07_team": {
    "frame": {
-    "x": 378,
+    "x": 381,
     "y": 1006,
     "w": 94,
     "h": 97
@@ -1034,10 +1034,10 @@
   },
   "friar_attack_b_up45_08_team": {
    "frame": {
-    "x": 789,
+    "x": 792,
     "y": 890,
     "w": 87,
-    "h": 105
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
@@ -1045,7 +1045,7 @@
     "x": 191,
     "y": 236,
     "w": 87,
-    "h": 105
+    "h": 104
    },
    "sourceSize": {
     "w": 438,
@@ -1180,16 +1180,16 @@
    "frame": {
     "x": 86,
     "y": 1006,
-    "w": 93,
-    "h": 100
+    "w": 96,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
+    "x": 189,
     "y": 234,
-    "w": 93,
-    "h": 100
+    "w": 96,
+    "h": 98
    },
    "sourceSize": {
     "w": 438,
@@ -1226,7 +1226,7 @@
   },
   "friar_attack_b_up70_07_team": {
    "frame": {
-    "x": 183,
+    "x": 186,
     "y": 1006,
     "w": 93,
     "h": 98
@@ -1277,7 +1277,7 @@
     "x": 2,
     "y": 1006,
     "w": 80,
-    "h": 105
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
@@ -1285,7 +1285,7 @@
     "x": 191,
     "y": 236,
     "w": 80,
-    "h": 105
+    "h": 104
    },
    "sourceSize": {
     "w": 438,
@@ -1436,14 +1436,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 896,
-   "h": 1116
+   "h": 1112
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.friar",
    "name": "Friar",
    "heightLu": 64,
-   "widthLu": 35.0,
+   "widthLu": 35.4,
    "pxPerLu": 2.46,
    "feetPx": [
     222,
@@ -1485,23 +1485,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1585,23 +1587,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1686,23 +1690,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1787,23 +1793,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1888,23 +1896,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,

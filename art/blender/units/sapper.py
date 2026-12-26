@@ -24,6 +24,11 @@ Animation standard (ANIM_SPEC 2026-10-02):
             runtime's mound and trail take over); 1000 ms, the sim's dig-in
   surface   (items 51/52, Tunnel; extras sheet) BURSTS UP: curled low in a spray of dirt, he pushes up, bursts out
             arms high in a ring of dirt, lands in a crouch and readies the charge; 1500 ms, the surfacing telegraph
+  idle      moves.idle_v3 (item 57 C4): juggles the charge on the breath, then blows on the fuse
+  hit       biped_v2 light (C3): knocked back out of his crouch, the fuse flaring
+  die       deaths_v3 d1.blast (C1, C10): his own charge goes off: popped up splayed with a sooty face, lands on
+            his seat and keels over onto his back
+  ready     moves.ready_v1 (C6): crouched low, the charge cocked by his ear, bobbing to dart in
 
 Detail standard (art round W3, Track INDUSTRIAL): a demolition man's kit. The jacket's team-dark yoke and back seams
 and a pocket flap; the padded helmet stitched; the charge box's corners riveted and its rope lashing; the scarf's
@@ -32,6 +37,8 @@ folds; a patch on the near knee and straps round the gaiters. Damage spots (pose
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -239,17 +246,23 @@ STANCE = merge(CROUCH, grip(*IDLE, -60, -30))
 
 
 def _idle(f):
-    # juggles the charge: a little toss (1-3, it spins in the air) and a catch with a dip (4)
-    toss = [0.0, 0.5, 1.0, 0.6, -0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): crouched and jittery, he juggles the charge on the breath: a little toss on the
+    # first breath (keys 1-3, it turns in the air and his eyes follow it) and a catch with a dip; on the second he
+    # blows on the fuse to keep it going (key 5)
+    toss = [0.0, 0.6, 1.0, 0.4, -0.4, 0.0][f]
+    blow = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0][f]
 
     def extra(ctx):
         a, fo, w = IDLE
-        return merge(grip(a + 10 * max(toss, 0), fo + 20 * max(toss, 0), w, -60 + 3 * ctx["c"], -30),
-                     {"charge": {"z": 7.0 * max(toss, 0), "x": 1.5 * max(toss, 0), "r": [0, 60, 150, 250, 360, 360][f]},
-                      "hips": {"z": 1.2 * min(toss, 0)}, "head": {"r": -6 * max(toss, 0)},
+        return merge(grip(a + 10 * max(toss, 0) + 8 * blow, fo + 20 * max(toss, 0) + 16 * blow, w,
+                          -60 + 3 * ctx["c"], -30),
+                     {"charge": {"z": 7.0 * max(toss, 0), "x": 1.5 * max(toss, 0), "r": [0, 70, 160, 250, 360, 360][f]},
+                      "hips": {"z": 1.2 * min(toss, 0)}, "head": {"r": -6 * max(toss, 0) + 6 * blow},
                       "pupils": {"z": 0.8 * max(toss, 0)}, "scarf": {"r": 3 * ctx["lag"]}}, fizz(f))
-    base = {k: v for k, v in CROUCH.items()}
-    return KI.ground_feet(RIG, M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5), LEGS)
+    pose = M.idle_v3(f, CROUCH, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if blow:
+        pose = merge(pose, F.expr(mouth="o"))
+    return KI.ground_feet(RIG, pose, LEGS)
 
 
 # -- walk v3: G1 sprint at ground speed (card 85 x 1.25 = 106.25 lu/s), 8 x 67.5 ms ---------------
@@ -409,31 +422,49 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back out of his crouch, the charge clutched to his chest, the fuse flaring
     def recoil(a):
-        return merge({"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "arm_r": {"r": 16 * a}, "arm_l": {"r": 30 * a}, "brow": {"z": 1.6 * max(a, 0)}}, fizz(k))
-    return KI.ground_feet(RIG, M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                                           face_back=F.expr("grit") if k == 2 else None), LEGS, keep_lift=4.0)
+        return merge({"hand_r": {"r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}, fizz(k))
+    return KI.ground_feet(RIG, K2.hit_v2(k, STANCE, extra=recoil, face_hurt=F.expr("squeeze", "grit")), LEGS,
+                          keep_lift=4.0)
+
+
+# die (C1, C10): deaths_v3 "d1.blast": his own charge goes off in his hand. The flash, a flinch, he is popped up off
+# his feet with the limbs splayed and a sooty face, lands on his seat, bounces and keels over onto his back. (The game
+# adds the Short Fuse blast at the target; this is the sapper's own end.)
+DIE_NAME = "d1.blast"
+DIE_CZ, DIE_LIE = 24.0, 10.0
 
 
 def _die(k):
-    # D1 fling and spin with a sooty face (the game adds the Short Fuse blast)
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(grip(-40 + 60 * flail, 0 + 40 * flail, 100 + 40 * flail, -40 + 80 * flail, 20 * flail),
-                 M.die_d1(k, center_z=26.0, lie_z=11.0, height=HEIGHT_LU), fizz(k), {
-        "torso": {"r": 10 * flail - 6}, "head": {"r": 14 * flail - 6},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "soot": {"show": k >= 1},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        gone = kk >= 1    # the charge has gone off: no charge, no fuse sparks
+        return merge(fizz(kk), {"soot": {"show": gone}, "charge": {"hide": gone}, "spark": {"hide": gone},
+                                "spark2": {"hide": gone}})
+    base = {j: v for j, v in STANCE.items() if j not in ("hips", "torso", "head", "thigh_r", "shin_r", "thigh_l",
+                                                        "shin_l")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, seat_z=14.0)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {0: [{"kind": "burst", "joint": "hand_r", "point": (HR[0], HR[1] - 2.0, HR[2] + STICK), "r0_lu": 6.0,
+               "r1_lu": 16.0, "n": 9, "a0": 0.0, "arc": 360.0, "color": "#F2C27A"}],
+          4: [M.ground_dust(land, size_lu=9.0, seed=161, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched lower, the far hand out for balance, the charge cocked back by his ear with the fuse spitting,
+# bobbing on his toes to dart in
+def _ready(f):
+    def extra(ctx):
+        return merge(grip(-150 + 6 * ctx["rock"], -100 + 6 * ctx["lift"], 40 - 6 * ctx["lift"], -40, -20),
+                     fizz(f + 2))
+    guard = merge({j: v for j, v in CROUCH.items()},
+                  {"torso": {"r": -6}, "head": {"r": 6}, "thigh_r": {"r": 10}, "shin_r": {"r": -10},
+                   "thigh_l": {"r": -6}, "shin_l": {"r": -6}, "hips": {"z": -1.5}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return KI.ground_feet(RIG, M.ready_v1(f, guard, bob=1.6, rock=1.4, extra=extra), LEGS)
 
 
 # -- burrow and surface (items 51/52, Tunnel; extras sheet): poses on the rig, no new parts ---------------------------
@@ -509,17 +540,17 @@ def _surface_clip():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         _burrow_clip(),
         _surface_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
 
 
 # -- the card still (item 55 audit 2, art-2): turned 10 degrees further than the other cards, since at 25 its far eye

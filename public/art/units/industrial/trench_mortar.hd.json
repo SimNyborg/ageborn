@@ -2,18 +2,18 @@
  "frames": {
   "trench_mortar_idle_00": {
    "frame": {
-    "x": 906,
-    "y": 229,
+    "x": 440,
+    "y": 2,
     "w": 223,
-    "h": 219
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 410,
-    "y": 266,
+    "y": 267,
     "w": 223,
-    "h": 219
+    "h": 218
    },
    "sourceSize": {
     "w": 786,
@@ -26,18 +26,18 @@
   },
   "trench_mortar_idle_00_team": {
    "frame": {
-    "x": 2471,
-    "y": 2,
-    "w": 175,
-    "h": 182
+    "x": 1771,
+    "y": 378,
+    "w": 178,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 408,
-    "y": 265,
-    "w": 175,
-    "h": 182
+    "x": 405,
+    "y": 266,
+    "w": 178,
+    "h": 181
    },
    "sourceSize": {
     "w": 786,
@@ -50,18 +50,18 @@
   },
   "trench_mortar_idle_01": {
    "frame": {
-    "x": 725,
-    "y": 461,
-    "w": 221,
-    "h": 222
+    "x": 218,
+    "y": 2,
+    "w": 218,
+    "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 411,
-    "y": 264,
-    "w": 221,
-    "h": 222
+    "x": 412,
+    "y": 260,
+    "w": 218,
+    "h": 226
    },
    "sourceSize": {
     "w": 786,
@@ -74,18 +74,18 @@
   },
   "trench_mortar_idle_01_team": {
    "frame": {
-    "x": 2219,
-    "y": 385,
-    "w": 172,
-    "h": 184
+    "x": 1304,
+    "y": 592,
+    "w": 170,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 410,
-    "y": 263,
-    "w": 172,
-    "h": 184
+    "x": 411,
+    "y": 259,
+    "w": 170,
+    "h": 188
    },
    "sourceSize": {
     "w": 786,
@@ -98,18 +98,18 @@
   },
   "trench_mortar_idle_02": {
    "frame": {
-    "x": 462,
-    "y": 237,
-    "w": 215,
-    "h": 228
+    "x": 2,
+    "y": 2,
+    "w": 212,
+    "h": 235
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 414,
-    "y": 259,
-    "w": 215,
-    "h": 228
+    "x": 415,
+    "y": 253,
+    "w": 212,
+    "h": 235
    },
    "sourceSize": {
     "w": 786,
@@ -122,18 +122,18 @@
   },
   "trench_mortar_idle_02_team": {
    "frame": {
-    "x": 2021,
-    "y": 198,
-    "w": 168,
-    "h": 190
+    "x": 664,
+    "y": 224,
+    "w": 165,
+    "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 412,
-    "y": 257,
-    "w": 168,
-    "h": 190
+    "x": 414,
+    "y": 252,
+    "w": 165,
+    "h": 196
    },
    "sourceSize": {
     "w": 786,
@@ -146,18 +146,18 @@
   },
   "trench_mortar_idle_03": {
    "frame": {
-    "x": 231,
-    "y": 548,
-    "w": 212,
-    "h": 234
+    "x": 218,
+    "y": 232,
+    "w": 218,
+    "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 415,
-    "y": 254,
-    "w": 212,
-    "h": 234
+    "x": 412,
+    "y": 260,
+    "w": 218,
+    "h": 226
    },
    "sourceSize": {
     "w": 786,
@@ -170,18 +170,18 @@
   },
   "trench_mortar_idle_03_team": {
    "frame": {
-    "x": 1135,
-    "y": 414,
-    "w": 166,
-    "h": 195
+    "x": 1364,
+    "y": 393,
+    "w": 170,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 413,
-    "y": 253,
-    "w": 166,
-    "h": 195
+    "x": 411,
+    "y": 260,
+    "w": 170,
+    "h": 187
    },
    "sourceSize": {
     "w": 786,
@@ -194,18 +194,18 @@
   },
   "trench_mortar_idle_04": {
    "frame": {
-    "x": 279,
-    "y": 2,
-    "w": 215,
-    "h": 231
+    "x": 2,
+    "y": 241,
+    "w": 212,
+    "h": 235
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 414,
-    "y": 256,
-    "w": 215,
-    "h": 231
+    "x": 415,
+    "y": 253,
+    "w": 212,
+    "h": 235
    },
    "sourceSize": {
     "w": 786,
@@ -218,18 +218,18 @@
   },
   "trench_mortar_idle_04_team": {
    "frame": {
-    "x": 1881,
-    "y": 2,
-    "w": 168,
-    "h": 192
+    "x": 450,
+    "y": 644,
+    "w": 165,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 412,
-    "y": 255,
-    "w": 168,
-    "h": 192
+    "x": 414,
+    "y": 253,
+    "w": 165,
+    "h": 195
    },
    "sourceSize": {
     "w": 786,
@@ -242,18 +242,18 @@
   },
   "trench_mortar_idle_05": {
    "frame": {
-    "x": 681,
-    "y": 232,
+    "x": 225,
+    "y": 462,
     "w": 221,
-    "h": 225
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 411,
-    "y": 261,
+    "y": 265,
     "w": 221,
-    "h": 225
+    "h": 221
    },
    "sourceSize": {
     "w": 786,
@@ -266,18 +266,18 @@
   },
   "trench_mortar_idle_05_team": {
    "frame": {
-    "x": 2041,
-    "y": 589,
-    "w": 172,
-    "h": 186
+    "x": 1754,
+    "y": 191,
+    "w": 173,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 410,
-    "y": 261,
-    "w": 172,
-    "h": 186
+    "x": 409,
+    "y": 264,
+    "w": 173,
+    "h": 183
    },
    "sourceSize": {
     "w": 786,
@@ -290,8 +290,8 @@
   },
   "trench_mortar_walk_00": {
    "frame": {
-    "x": 2628,
-    "y": 378,
+    "x": 1953,
+    "y": 370,
     "w": 217,
     "h": 176
    },
@@ -314,8 +314,8 @@
   },
   "trench_mortar_walk_00_team": {
    "frame": {
-    "x": 3902,
-    "y": 146,
+    "x": 3006,
+    "y": 310,
     "w": 169,
     "h": 139
    },
@@ -338,8 +338,8 @@
   },
   "trench_mortar_walk_01": {
    "frame": {
-    "x": 2654,
-    "y": 187,
+    "x": 2251,
+    "y": 2,
     "w": 221,
     "h": 171
    },
@@ -362,8 +362,8 @@
   },
   "trench_mortar_walk_01_team": {
    "frame": {
-    "x": 3628,
-    "y": 625,
+    "x": 3179,
+    "y": 297,
     "w": 167,
     "h": 139
    },
@@ -386,8 +386,8 @@
   },
   "trench_mortar_walk_02": {
    "frame": {
-    "x": 2420,
-    "y": 192,
+    "x": 1779,
+    "y": 2,
     "w": 230,
     "h": 182
    },
@@ -410,8 +410,8 @@
   },
   "trench_mortar_walk_02_team": {
    "frame": {
-    "x": 3840,
-    "y": 2,
+    "x": 2921,
+    "y": 471,
     "w": 168,
     "h": 140
    },
@@ -434,8 +434,8 @@
   },
   "trench_mortar_walk_03": {
    "frame": {
-    "x": 1990,
-    "y": 395,
+    "x": 1281,
+    "y": 199,
     "w": 225,
     "h": 190
    },
@@ -458,8 +458,8 @@
   },
   "trench_mortar_walk_03_team": {
    "frame": {
-    "x": 3503,
-    "y": 160,
+    "x": 2965,
+    "y": 157,
     "w": 169,
     "h": 149
    },
@@ -482,8 +482,8 @@
   },
   "trench_mortar_walk_04": {
    "frame": {
-    "x": 2849,
-    "y": 362,
+    "x": 1958,
+    "y": 550,
     "w": 217,
     "h": 170
    },
@@ -506,8 +506,8 @@
   },
   "trench_mortar_walk_04_team": {
    "frame": {
-    "x": 3676,
-    "y": 154,
+    "x": 2717,
+    "y": 633,
     "w": 169,
     "h": 143
    },
@@ -530,8 +530,8 @@
   },
   "trench_mortar_walk_05": {
    "frame": {
-    "x": 2879,
-    "y": 187,
+    "x": 2368,
+    "y": 177,
     "w": 225,
     "h": 162
    },
@@ -554,8 +554,8 @@
   },
   "trench_mortar_walk_05_team": {
    "frame": {
-    "x": 3902,
-    "y": 289,
+    "x": 3138,
+    "y": 154,
     "w": 169,
     "h": 139
    },
@@ -578,8 +578,8 @@
   },
   "trench_mortar_walk_06": {
    "frame": {
-    "x": 2463,
-    "y": 572,
+    "x": 2013,
+    "y": 2,
     "w": 234,
     "h": 176
    },
@@ -602,8 +602,8 @@
   },
   "trench_mortar_walk_06_team": {
    "frame": {
-    "x": 3902,
-    "y": 432,
+    "x": 3093,
+    "y": 453,
     "w": 168,
     "h": 139
    },
@@ -626,8 +626,8 @@
   },
   "trench_mortar_walk_07": {
    "frame": {
-    "x": 2395,
-    "y": 385,
+    "x": 1538,
+    "y": 384,
     "w": 229,
     "h": 183
    },
@@ -650,8 +650,8 @@
   },
   "trench_mortar_walk_07_team": {
    "frame": {
-    "x": 3603,
-    "y": 473,
+    "x": 3070,
+    "y": 2,
     "w": 169,
     "h": 148
    },
@@ -674,8 +674,8 @@
   },
   "trench_mortar_attack_00": {
    "frame": {
-    "x": 1305,
-    "y": 414,
+    "x": 619,
+    "y": 644,
     "w": 218,
     "h": 194
    },
@@ -698,8 +698,8 @@
   },
   "trench_mortar_attack_00_team": {
    "frame": {
-    "x": 3059,
-    "y": 536,
+    "x": 2354,
+    "y": 682,
     "w": 170,
     "h": 155
    },
@@ -722,8 +722,8 @@
   },
   "trench_mortar_attack_01": {
    "frame": {
-    "x": 1575,
-    "y": 199,
+    "x": 1128,
+    "y": 2,
     "w": 220,
     "h": 193
    },
@@ -746,8 +746,8 @@
   },
   "trench_mortar_attack_01_team": {
    "frame": {
-    "x": 3455,
-    "y": 2,
+    "x": 2536,
+    "y": 501,
     "w": 177,
     "h": 154
    },
@@ -770,8 +770,8 @@
   },
   "trench_mortar_attack_02": {
    "frame": {
-    "x": 1760,
-    "y": 396,
+    "x": 1074,
+    "y": 596,
     "w": 226,
     "h": 192
    },
@@ -794,8 +794,8 @@
   },
   "trench_mortar_attack_02_team": {
    "frame": {
-    "x": 3314,
-    "y": 160,
+    "x": 2528,
+    "y": 682,
     "w": 185,
     "h": 154
    },
@@ -818,7 +818,7 @@
   },
   "trench_mortar_attack_03": {
    "frame": {
-    "x": 1426,
+    "x": 895,
     "y": 2,
     "w": 229,
     "h": 193
@@ -842,8 +842,8 @@
   },
   "trench_mortar_attack_03_team": {
    "frame": {
-    "x": 3264,
-    "y": 2,
+    "x": 2434,
+    "y": 343,
     "w": 187,
     "h": 154
    },
@@ -866,8 +866,8 @@
   },
   "trench_mortar_attack_04": {
    "frame": {
-    "x": 1527,
-    "y": 399,
+    "x": 841,
+    "y": 622,
     "w": 229,
     "h": 193
    },
@@ -890,8 +890,8 @@
   },
   "trench_mortar_attack_04_team": {
    "frame": {
-    "x": 3233,
-    "y": 512,
+    "x": 2597,
+    "y": 162,
     "w": 187,
     "h": 154
    },
@@ -914,8 +914,8 @@
   },
   "trench_mortar_attack_05": {
    "frame": {
-    "x": 1527,
-    "y": 596,
+    "x": 909,
+    "y": 399,
     "w": 229,
     "h": 193
    },
@@ -938,8 +938,8 @@
   },
   "trench_mortar_attack_05_team": {
    "frame": {
-    "x": 3244,
-    "y": 320,
+    "x": 2663,
+    "y": 2,
     "w": 187,
     "h": 154
    },
@@ -962,8 +962,8 @@
   },
   "trench_mortar_attack_06": {
    "frame": {
-    "x": 2227,
-    "y": 2,
+    "x": 1510,
+    "y": 194,
     "w": 240,
     "h": 186
    },
@@ -986,8 +986,8 @@
   },
   "trench_mortar_attack_06_team": {
    "frame": {
-    "x": 3424,
-    "y": 636,
+    "x": 2717,
+    "y": 478,
     "w": 200,
     "h": 151
    },
@@ -1010,8 +1010,8 @@
   },
   "trench_mortar_attack_07": {
    "frame": {
-    "x": 2217,
-    "y": 589,
+    "x": 1533,
+    "y": 2,
     "w": 242,
     "h": 185
    },
@@ -1034,8 +1034,8 @@
   },
   "trench_mortar_attack_07_team": {
    "frame": {
-    "x": 3108,
-    "y": 162,
+    "x": 1958,
+    "y": 724,
     "w": 202,
     "h": 154
    },
@@ -1058,7 +1058,7 @@
   },
   "trench_mortar_attack_08": {
    "frame": {
-    "x": 1198,
+    "x": 667,
     "y": 2,
     "w": 224,
     "h": 195
@@ -1082,7 +1082,7 @@
   },
   "trench_mortar_attack_08_team": {
    "frame": {
-    "x": 3077,
+    "x": 2476,
     "y": 2,
     "w": 183,
     "h": 156
@@ -1106,8 +1106,8 @@
   },
   "trench_mortar_attack_09": {
    "frame": {
-    "x": 1799,
-    "y": 199,
+    "x": 1142,
+    "y": 396,
     "w": 218,
     "h": 192
    },
@@ -1130,8 +1130,8 @@
   },
   "trench_mortar_attack_09_team": {
    "frame": {
-    "x": 3424,
-    "y": 478,
+    "x": 2625,
+    "y": 320,
     "w": 175,
     "h": 154
    },
@@ -1154,8 +1154,8 @@
   },
   "trench_mortar_attack_10": {
    "frame": {
-    "x": 1353,
-    "y": 201,
+    "x": 687,
+    "y": 424,
     "w": 218,
     "h": 194
    },
@@ -1178,8 +1178,8 @@
   },
   "trench_mortar_attack_10_team": {
    "frame": {
-    "x": 3070,
-    "y": 353,
+    "x": 2362,
+    "y": 523,
     "w": 170,
     "h": 155
    },
@@ -1202,18 +1202,18 @@
   },
   "trench_mortar_hit_00": {
    "frame": {
-    "x": 2650,
-    "y": 2,
-    "w": 244,
-    "h": 181
+    "x": 2111,
+    "y": 182,
+    "w": 253,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 387,
-    "y": 272,
-    "w": 244,
-    "h": 181
+    "x": 377,
+    "y": 282,
+    "w": 253,
+    "h": 171
    },
    "sourceSize": {
     "w": 786,
@@ -1226,18 +1226,18 @@
   },
   "trench_mortar_hit_00_team": {
    "frame": {
-    "x": 3636,
-    "y": 2,
-    "w": 200,
-    "h": 148
+    "x": 2890,
+    "y": 633,
+    "w": 207,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 379,
-    "y": 268,
-    "w": 200,
-    "h": 148
+    "x": 369,
+    "y": 275,
+    "w": 207,
+    "h": 141
    },
    "sourceSize": {
     "w": 786,
@@ -1250,18 +1250,18 @@
   },
   "trench_mortar_hit_01": {
    "frame": {
-    "x": 978,
-    "y": 2,
-    "w": 216,
-    "h": 204
+    "x": 1713,
+    "y": 571,
+    "w": 241,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 397,
-    "y": 249,
-    "w": 216,
-    "h": 204
+    "x": 381,
+    "y": 272,
+    "w": 241,
+    "h": 181
    },
    "sourceSize": {
     "w": 786,
@@ -1274,18 +1274,18 @@
   },
   "trench_mortar_hit_01_team": {
    "frame": {
-    "x": 2701,
-    "y": 558,
-    "w": 179,
-    "h": 171
+    "x": 2804,
+    "y": 316,
+    "w": 198,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 388,
-    "y": 241,
-    "w": 179,
-    "h": 171
+    "x": 373,
+    "y": 264,
+    "w": 198,
+    "h": 151
    },
    "sourceSize": {
     "w": 786,
@@ -1298,18 +1298,18 @@
   },
   "trench_mortar_hit_02": {
    "frame": {
-    "x": 1133,
-    "y": 210,
-    "w": 216,
-    "h": 200
+    "x": 1055,
+    "y": 199,
+    "w": 222,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 407,
-    "y": 253,
-    "w": 216,
-    "h": 200
+    "x": 405,
+    "y": 260,
+    "w": 222,
+    "h": 193
    },
    "sourceSize": {
     "w": 786,
@@ -1322,18 +1322,18 @@
   },
   "trench_mortar_hit_02_team": {
    "frame": {
-    "x": 2898,
-    "y": 2,
-    "w": 175,
-    "h": 161
+    "x": 2179,
+    "y": 523,
+    "w": 179,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 400,
-    "y": 252,
-    "w": 175,
-    "h": 161
+    "x": 398,
+    "y": 259,
+    "w": 179,
+    "h": 155
    },
    "sourceSize": {
     "w": 786,
@@ -1346,18 +1346,18 @@
   },
   "trench_mortar_hit_03": {
    "frame": {
-    "x": 2193,
-    "y": 194,
-    "w": 223,
-    "h": 187
+    "x": 225,
+    "y": 687,
+    "w": 221,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 409,
-    "y": 266,
-    "w": 223,
-    "h": 187
+    "x": 410,
+    "y": 265,
+    "w": 221,
+    "h": 188
    },
    "sourceSize": {
     "w": 786,
@@ -1370,18 +1370,18 @@
   },
   "trench_mortar_hit_03_team": {
    "frame": {
-    "x": 3435,
-    "y": 318,
+    "x": 2788,
+    "y": 160,
     "w": 173,
-    "h": 151
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 409,
-    "y": 264,
+    "y": 263,
     "w": 173,
-    "h": 151
+    "h": 152
    },
    "sourceSize": {
     "w": 786,
@@ -1394,18 +1394,18 @@
   },
   "trench_mortar_hit_04": {
    "frame": {
-    "x": 1659,
-    "y": 2,
+    "x": 833,
+    "y": 201,
     "w": 218,
-    "h": 193
+    "h": 194
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 412,
-    "y": 260,
+    "y": 259,
     "w": 218,
-    "h": 193
+    "h": 194
    },
    "sourceSize": {
     "w": 786,
@@ -1418,8 +1418,8 @@
   },
   "trench_mortar_hit_04_team": {
    "frame": {
-    "x": 2884,
-    "y": 536,
+    "x": 2179,
+    "y": 682,
     "w": 171,
     "h": 155
    },
@@ -1442,17 +1442,17 @@
   },
   "trench_mortar_die_00": {
    "frame": {
-    "x": 498,
-    "y": 2,
-    "w": 218,
+    "x": 2,
+    "y": 480,
+    "w": 219,
     "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 412,
+    "x": 411,
     "y": 260,
-    "w": 218,
+    "w": 219,
     "h": 226
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "trench_mortar_die_00_team": {
    "frame": {
-    "x": 2053,
+    "x": 1352,
     "y": 2,
-    "w": 170,
+    "w": 177,
     "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 411,
+    "x": 404,
     "y": 259,
-    "w": 170,
+    "w": 177,
     "h": 188
    },
    "sourceSize": {
@@ -1490,18 +1490,18 @@
   },
   "trench_mortar_die_01": {
    "frame": {
-    "x": 2,
-    "y": 548,
-    "w": 225,
-    "h": 236
+    "x": 440,
+    "y": 224,
+    "w": 220,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 405,
-    "y": 252,
-    "w": 225,
-    "h": 236
+    "x": 410,
+    "y": 270,
+    "w": 220,
+    "h": 216
    },
    "sourceSize": {
     "w": 786,
@@ -1514,18 +1514,18 @@
   },
   "trench_mortar_die_01_team": {
    "frame": {
-    "x": 950,
-    "y": 452,
-    "w": 181,
-    "h": 202
+    "x": 1931,
+    "y": 188,
+    "w": 176,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 398,
-    "y": 244,
-    "w": 181,
-    "h": 202
+    "x": 405,
+    "y": 269,
+    "w": 176,
+    "h": 178
    },
    "sourceSize": {
     "w": 786,
@@ -1538,18 +1538,18 @@
   },
   "trench_mortar_die_02": {
    "frame": {
-    "x": 2,
-    "y": 275,
-    "w": 248,
-    "h": 269
+    "x": 450,
+    "y": 444,
+    "w": 233,
+    "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 382,
-    "y": 221,
-    "w": 248,
-    "h": 269
+    "x": 397,
+    "y": 290,
+    "w": 233,
+    "h": 196
    },
    "sourceSize": {
     "w": 786,
@@ -1562,18 +1562,18 @@
   },
   "trench_mortar_die_02_team": {
    "frame": {
-    "x": 254,
-    "y": 275,
-    "w": 204,
-    "h": 232
+    "x": 2,
+    "y": 710,
+    "w": 184,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 374,
-    "y": 214,
-    "w": 204,
-    "h": 232
+    "x": 407,
+    "y": 285,
+    "w": 184,
+    "h": 162
    },
    "sourceSize": {
     "w": 786,
@@ -1586,18 +1586,18 @@
   },
   "trench_mortar_die_03": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 273,
-    "h": 269
+    "x": 1478,
+    "y": 584,
+    "w": 231,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 355,
-    "y": 230,
-    "w": 273,
-    "h": 269
+    "x": 399,
+    "y": 304,
+    "w": 231,
+    "h": 183
    },
    "sourceSize": {
     "w": 786,
@@ -1610,18 +1610,18 @@
   },
   "trench_mortar_die_03_team": {
    "frame": {
-    "x": 720,
+    "x": 2854,
     "y": 2,
-    "w": 254,
-    "h": 223
+    "w": 212,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 223,
-    "w": 254,
-    "h": 223
+    "x": 397,
+    "y": 297,
+    "w": 212,
+    "h": 151
    },
    "sourceSize": {
     "w": 786,
@@ -1634,18 +1634,18 @@
   },
   "trench_mortar_die_04": {
    "frame": {
-    "x": 447,
-    "y": 511,
-    "w": 274,
-    "h": 229
+    "x": 2174,
+    "y": 357,
+    "w": 256,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 354,
-    "y": 270,
-    "w": 274,
-    "h": 229
+    "x": 374,
+    "y": 327,
+    "w": 256,
+    "h": 162
    },
    "sourceSize": {
     "w": 786,
@@ -1658,18 +1658,18 @@
   },
   "trench_mortar_die_04_team": {
    "frame": {
-    "x": 1760,
-    "y": 592,
-    "w": 277,
-    "h": 190
+    "x": 3311,
+    "y": 149,
+    "w": 264,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 263,
-    "w": 277,
-    "h": 190
+    "x": 366,
+    "y": 320,
+    "w": 264,
+    "h": 128
    },
    "sourceSize": {
     "w": 786,
@@ -1682,18 +1682,18 @@
   },
   "trench_mortar_die_05": {
    "frame": {
-    "x": 1135,
-    "y": 613,
-    "w": 276,
-    "h": 176
+    "x": 3265,
+    "y": 579,
+    "w": 285,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 354,
-    "y": 323,
-    "w": 276,
-    "h": 176
+    "x": 355,
+    "y": 359,
+    "w": 285,
+    "h": 132
    },
    "sourceSize": {
     "w": 786,
@@ -1706,18 +1706,18 @@
   },
   "trench_mortar_die_05_team": {
    "frame": {
-    "x": 3799,
-    "y": 575,
-    "w": 293,
-    "h": 124
+    "x": 2717,
+    "y": 780,
+    "w": 297,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 323,
-    "w": 293,
-    "h": 124
+    "x": 346,
+    "y": 353,
+    "w": 297,
+    "h": 98
    },
    "sourceSize": {
     "w": 786,
@@ -1730,18 +1730,18 @@
   },
   "trench_mortar_die_06": {
    "frame": {
-    "x": 3612,
-    "y": 313,
-    "w": 286,
-    "h": 144
+    "x": 3243,
+    "y": 2,
+    "w": 283,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 354,
-    "y": 355,
-    "w": 286,
-    "h": 144
+    "x": 357,
+    "y": 347,
+    "w": 283,
+    "h": 143
    },
    "sourceSize": {
     "w": 786,
@@ -1754,18 +1754,66 @@
   },
   "trench_mortar_die_06_team": {
    "frame": {
-    "x": 2884,
-    "y": 695,
-    "w": 303,
-    "h": 76
+    "x": 3101,
+    "y": 715,
+    "w": 293,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 377,
-    "w": 303,
-    "h": 76
+    "x": 347,
+    "y": 340,
+    "w": 293,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 786,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.65649,
+    "y": 0.85317
+   }
+  },
+  "trench_mortar_die_07": {
+   "frame": {
+    "x": 3265,
+    "y": 440,
+    "w": 281,
+    "h": 135
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 356,
+    "y": 356,
+    "w": 281,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 786,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.65649,
+    "y": 0.85317
+   }
+  },
+  "trench_mortar_die_07_team": {
+   "frame": {
+    "x": 1478,
+    "y": 771,
+    "w": 296,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 346,
+    "y": 349,
+    "w": 296,
+    "h": 100
    },
    "sourceSize": {
     "w": 786,
@@ -1782,17 +1830,23 @@
    "trench_mortar_idle_00",
    "trench_mortar_idle_01",
    "trench_mortar_idle_02",
+   "trench_mortar_idle_01",
+   "trench_mortar_idle_00",
    "trench_mortar_idle_03",
    "trench_mortar_idle_04",
-   "trench_mortar_idle_05"
+   "trench_mortar_idle_05",
+   "trench_mortar_idle_03"
   ],
   "idle_team": [
    "trench_mortar_idle_00_team",
    "trench_mortar_idle_01_team",
    "trench_mortar_idle_02_team",
+   "trench_mortar_idle_01_team",
+   "trench_mortar_idle_00_team",
    "trench_mortar_idle_03_team",
    "trench_mortar_idle_04_team",
-   "trench_mortar_idle_05_team"
+   "trench_mortar_idle_05_team",
+   "trench_mortar_idle_03_team"
   ],
   "walk": [
    "trench_mortar_walk_00",
@@ -1862,9 +1916,9 @@
    "trench_mortar_die_03",
    "trench_mortar_die_04",
    "trench_mortar_die_05",
-   "trench_mortar_die_05",
    "trench_mortar_die_06",
-   "trench_mortar_die_06"
+   "trench_mortar_die_07",
+   "trench_mortar_die_07"
   ],
   "die_team": [
    "trench_mortar_die_00_team",
@@ -1874,9 +1928,9 @@
    "trench_mortar_die_03_team",
    "trench_mortar_die_04_team",
    "trench_mortar_die_05_team",
-   "trench_mortar_die_05_team",
    "trench_mortar_die_06_team",
-   "trench_mortar_die_06_team"
+   "trench_mortar_die_07_team",
+   "trench_mortar_die_07_team"
   ]
  },
  "meta": {
@@ -1885,15 +1939,15 @@
   "image": "trench_mortar.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 792
+   "w": 3584,
+   "h": 880
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.trench_mortar",
    "name": "Trench Mortar",
    "heightLu": 66,
-   "widthLu": 85.0,
+   "widthLu": 86.6,
    "pxPerLu": 2.46,
    "feetPx": [
     516,
@@ -1924,19 +1978,27 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      414,
+      290,
+      518,
+      362,
+      404,
+      290,
+      476,
+      269,
+      373
      ],
-     "durationMs": 920,
+     "durationMs": 3396,
+     "timing": "idle.medium",
+     "tempo": 1.035,
      "anchorsLu": {
       "muzzle": [
        [
@@ -1944,24 +2006,24 @@
         12.5
        ],
        [
-        29.4,
-        12.8
-       ],
-       [
-        28.6,
-        13.2
+        29.0,
+        13.0
        ],
        [
         28.2,
         13.5
        ],
        [
-        28.6,
-        13.2
+        29.0,
+        13.0
        ],
        [
-        29.4,
-        12.8
+        28.2,
+        13.5
+       ],
+       [
+        29.5,
+        12.7
        ]
       ]
      }
@@ -2161,30 +2223,32 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      54,
+      49,
+      49,
+      59
      ],
-     "durationMs": 310,
+     "durationMs": 245,
+     "timing": "hit.light",
+     "tempo": 0.975,
      "anchorsLu": {
       "muzzle": [
        [
-        28.3,
-        23.7
+        27.3,
+        23.2
        ],
        [
-        23.0,
-        28.4
+        24.9,
+        25.3
        ],
        [
-        26.5,
-        27.1
+        27.4,
+        26.3
        ],
        [
-        29.5,
-        25.6
+        29.3,
+        25.9
        ],
        [
         28.8,
@@ -2194,7 +2258,7 @@
      }
     },
     "die": {
-     "frames": 7,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -2204,45 +2268,50 @@
       3,
       4,
       5,
-      5,
       6,
-      6
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      54,
+      83,
+      93,
+      78,
+      108,
+      88,
+      49,
+      83,
+      108,
+      117
      ],
-     "durationMs": 695,
+     "durationMs": 861,
+     "timing": "die.d1.heap",
+     "tempo": 0.978,
+     "contactStep": 6,
+     "maxTurnDeg": 20.0,
+     "groundAtMs": 504,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 504,
        "offsetLu": [
-        0,
-        23.8
+        0.0,
+        9.2
        ],
-       "scale": 1.062
+       "scale": 1.082
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 676,
        "offsetLu": [
-        0,
-        36.3
+        0.0,
+        19.8
        ],
        "loops": 2,
-       "scale": 1.031
+       "scale": 1.04
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 861,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2250,28 +2319,32 @@
         13.0
        ],
        [
-        26.4,
-        13.8
+        29.0,
+        13.0
        ],
        [
-        23.7,
-        14.4
+        29.0,
+        13.0
        ],
        [
-        18.3,
-        14.8
+        29.9,
+        12.7
        ],
        [
-        18.3,
-        14.8
+        31.5,
+        11.9
        ],
        [
-        18.3,
-        14.8
+        33.2,
+        11.0
        ],
        [
-        18.3,
-        14.8
+        32.8,
+        11.3
+       ],
+       [
+        33.2,
+        11.0
        ]
       ]
      }

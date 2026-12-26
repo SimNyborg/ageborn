@@ -528,3 +528,130 @@ Worktrees of 7cf93113 and 0c7074e2, production builds (`vite preview` on 5501 an
 
 ### Orchestrator (2026-12-26)
 Fix the one item (structureDidChange on the backdrop render group when a strip is destroyed, with a test that throws without it, the reviewer's minimal rebuild case), and take the nits that are cheap: release a family only when the halves change (or say why every rebuild is right), skip baking strips for scene skies with clouds 0, the edge-difference note in the report, and a lookup by id instead of index in cloudLook. Then D12, D13, the drop-3 view code and the D14 nits merge together.
+
+## polish-perf R5 follow-up (1bacbad8) (REVIEW, orchestrator's local review, 2026-12-26): FIX
+
+Reviewed `git diff d7ae3679 1bacbad8` only (D12 and D13 are reviewed elsewhere). The split itself is right: drop 3's
+view code now loads with drop 3, the live game no longer downloads it, the drop-3 tells on the sigfx page and in the
+app with `sig=3` draw as before, and all gates pass. One drop-3 dev preview broke: the art gallery's effects section
+now draws empty cells for drop 3's effects. That is a small fix, so the verdict is FIX.
+
+### FIX items
+
+1. **The art gallery's effects section no longer draws drop 3's effects.**
+   - Where: `src/dev/gallery/stage.tsx` (the shared stage that builds every gallery section) and
+     `src/dev/gallery/effects.tsx` (`buildEffects` plays every `FX_RECIPES` entry).
+   - Problem: the gallery plays all recipes, drop 3's included, but nothing on the gallery page loads drop 3's
+     players. Before the load, a drop-3 recipe's `custom` returns `NOTHING` by design, so 16 of the 17 drop-3 cells
+     are now empty (`fx.fuse_hand` is too short to catch in a still on either commit). The sigfx page got
+     `await loadDrop3View()`; the gallery did not. The decisions entry says only drop-3 content could ask for a drop-3
+     recipe, and the gallery is the exception. The task asked to keep the drop-3 dev previews working unchanged.
+   - Evidence: `?dev=1#gallery/section=effects&filter=<id>` on the dev servers, 1280x720. Base d7ae3679 draws the fuse
+     charge, blast and dud, the dive shadow, bomb and spoil, the hardlight glance, panel, off and dead looks and the
+     EMP switch ring. Head 1bacbad8 draws empty cells for all of them, and no drop-3 module is requested. Eight stills
+     350 ms apart on head show the non-drop-3 `fx.fuse_spark` drawing next to empty `fx.fuse_charge`, `fx.fuse_blast`
+     and `fx.fuse_dud` cells in every frame. Captures: `rev7/pp17r/gal/pairs.png` (base row above head row, per
+     filter) and `rev7/pp17r/gal/t-head-fuse-sheet.png`.
+   - Fix: load drop 3's players before the gallery builds a section. For example, in `stage.tsx`, add `loadDrop3Fx()`
+     (from `@/visuals/effects/signatureRecipes`) to the promises the stage already awaits before it calls `build`, or
+     await `loadDrop3View()` there as the sigfx page does. The gallery is dev only, so loading the chunk there costs the
+     live game nothing. Then recheck the five filters above against base. Nit 3 below would have caught this.
+
+### Checks done
+
+**Code.**
+- The moved code is unchanged. Every line removed from `signatureFeel.ts` and `signatureRecipes.ts` turns up again
+  in `signatureFeel3.ts` or `signatureRecipes3.ts`, except the plumbing. Drop 1's and drop 2's recipe code is the same
+  apart from added `export`s on the shared helpers and constants, and the drop-2 tells in the overlay are untouched.
+- `FX_RECIPES` is the same with or without the drop: the 17 drop-3 heads keep their old order, durations, loops and
+  `maxInstances: 1`, and the test compares them against the lazy module's own recipes.
+- The overlay runs `d3.update` where the four drop-3 update calls used to run, and `d3.destroy` where their cleanup
+  used to be. `gatherOf` returns a diver's shift exactly as before. Tuning goes through a closure, so `setTuning`
+  still reaches drop 3. The `leaving` list is shared by reference and is never reassigned.
+- The switch gates the import. `loadLazyPacks` calls `loadDrop3View` only when `needsDrop3View(content)` is true:
+  false for the live content and for drops 1 and 2, true for drop 3 and its showcase (unit test).
+- No race in the app. `boot` awaits the packs before the save step, so before any screen. The sigfx page awaits the
+  view before it makes the battle view. An overlay made before the load has no drop-3 tells, and a drop-3 recipe
+  plays nothing before it. Both are safe, but both are silent (nit 3).
+- Layering holds. `signatureFeel3.ts` imports only contracts, pixi and render, and `app/lazyPacks.ts` is app layer.
+  `layers.test.ts` and `lint-rules.test.ts` pass and lint is clean.
+- Determinism holds. Nothing in sim, ai, meta, core or content changed, and the signatures3 hash test and the
+  eventMapper drop-3 no-op test pass.
+- The primed anchors still read correctly. The ART-3 file is `src/visuals/primedAnchors.gen.ts`, not under
+  `src/render`. It is the same in both commits and the render reads it in neither. The view's own `PRIMED_ANCHORS`
+  table is the same, stays eager in `signatureFeel.ts`, and is read by `signatureFeel3.ts` with the same lookup. The
+  primed scene shows the same glint counts in both commits (5, 5, 4, 3, 4).
+
+**Switch and drawing, in the browser.**
+- Production previews of both commits, 844x390, drop 3 off: no `signatureFeel3`, `signatureRecipes3` or
+  `signatureDrop3` chunk was requested at first launch, at a returning Home, or through a quick battle with the
+  autopilot, fast-forwarded about 8,400 ticks. No console errors.
+- Dev server, head, `?dev=1&game=1`: with `sig` 0, 1 and 2, none of the four drop-3 view modules is requested. With
+  `sig=3`, `signatureDrop3.ts`, `signatureFeel3.ts`, `signatureRecipes3.ts` and `hardlightScreens.ts` load before
+  the title.
+- Sigfx page, `?dev=1&sig=3#sigfx`: scenes fuse, dive, hardlight, sandbag and primed at ticks 12, 28, 48, 72 and 100,
+  on phone and desktop. I dumped the scene graph of the ground, vfx and bars layers, plus the sizes of drop 3's maps
+  (charges, marks, pitch, walls, dead, glints, screens, boots).
+  - The map sizes match in 25 of 25 frames at both sizes.
+  - Apart from particle sprite motion, the structure matches. The page's particles move with wall time, so two base
+    runs also differ: base against base is strict-identical in 13 of 25 frames, base against head in 13 of 25, in the
+    same frames. On desktop, head against base is strict-identical in 22 of 25 frames, and the three differences are
+    twinkle or spark motion only.
+  - The held-screen probe reports the same frames, matched and shown, in both commits (idle_02 and idle_00, ready_00
+    and walk_03, attack_c_03 and idle_00).
+
+**Measurements** (production builds, vite 8.3.1; eager JS means the entry plus its modulepreload links).
+
+| | base d7ae3679 | head 1bacbad8 |
+|---|---|---|
+| Eager JS files | 61 | 63 |
+| Eager JS raw | 5,409,796 B | 5,356,986 B (-52,810 B, -52.8 kB) |
+| Eager JS gzip (level 6) | 1,595,112 B | 1,580,968 B (-14,144 B, -14.1 kB) |
+| Entry's static import closure, raw / gzip 9 | 4,516.8 / 1,331.5 kB | 4,463.9 / 1,317.4 kB |
+| All JS chunks, count / bytes | 112 / 7,792,889 B | 116 / 7,796,975 B (+4,086 B) |
+| Time to Home, CPU 4x, 10 interleaved pairs, median | 1,394 ms | 1,398 ms |
+
+- Chunk changes:
+  - `index`: 2,630,465 B to 2,501,036 B (-129,429).
+  - `inputQuiet`: 149,950 B to 95,517 B (-54,433).
+  - New eager chunks `signatureRecipes` (100,387 B) and `signatureFeel` (30,564 B). The bundler splits them out
+    because the lazy chunks import from them.
+  - New lazy chunks `signatureRecipes3` (31,405 B) and `signatureFeel3` (25,081 B). The latter holds
+    `hardlightScreens.ts`.
+- The sourcemaps confirm where the code went. In base, `signatureRecipes.ts` sat in `index`, and
+  `hardlightScreens.ts` and `signatureFeel.ts` sat in `inputQuiet`. In head, `hardlightScreens.ts` and the two `*3`
+  modules appear only in their lazy chunks. D14's `signatureDrop3` chunk is unchanged.
+- Time to Home: returning profile, cold cache, measured inside the quiet lock with the system load at about 3. An
+  earlier run of 5 pairs at load 3 to 11 gave 1,635 against 1,738 ms with a spread of about 250 ms, too noisy to use.
+  The builder's 21 runs show no change either (medians 2,488 and 2,540 ms, means 2,553 and 2,549 ms). The extra two
+  eager files cost nothing measurable.
+
+**Gates (head).** `npm run typecheck`: exit 0. `npm run lint`: exit 0. `npx vitest run src/render src/visuals
+tests/integrity src/app/test/lazyPacks.test.ts`: 151 files, 5,554 passed, 1 skipped, exit 0. The run includes
+`signatures3.hash`, `signatures3`, `eventMapperDrop3NoOp`, `hardlightScreens`, `signatureFeelLazy`,
+`signatureFxLazy`, `layers`, `lint-rules` and `determinism`.
+
+### Nits
+
+1. The report's table gives -51.6 kB raw and -13.4 kB gzip. Those numbers are KiB: the same report's "JS decoded
+   before Home" row moves by exactly 52,810 B, which is 52.8 kB. Label them KiB, or give kB (-52.8 raw, about -14.1
+   gzip).
+2. The header comment of `src/app/lazyPacks.ts` says drop 3's tells are in `signatureFeel.ts` and its effect players
+   in `signatureRecipes.ts`. They now live in `signatureFeel3.ts` and `signatureRecipes3.ts`, which those modules load.
+3. The fallback before the load is silent: a recipe plays `NOTHING` and an overlay gets no drop-3 tells. That silence
+   hid FIX 1. D14's beats throw instead. A dev-only warning, once per id (`import.meta.env.DEV`), when a drop-3 recipe
+   plays or an overlay is made before the load would flag the next caller that forgets to load drop 3.
+4. In this environment the sigfx page's particles are not pixel-reproducible from run to run, even in base. The
+   report's "identical to the pixel" claim could say what kept time still, so the next reviewer can repeat it.
+
+### Housekeeping
+
+- An earlier, interrupted run of this review had left two worktrees inside `wt-orch-check/rev7/` (made through a
+  relative path). They were clean and on the same two commits, so I removed them, and `wt-orch-check` is clean again.
+  During the review the disk briefly reached 0 bytes free because of other jobs; removing those worktrees freed about
+  900 MB.
+- I stopped the dev servers (ports 5511 and 5512) and preview servers (5513 and 5514) by PID and removed the review
+  worktrees. The evidence stays in `rev7/pp17r/`.
+
+### Orchestrator (2026-12-26)
+Fix the one item (the dev art gallery awaits the drop-3 loaders before it builds, as the sigfx page does) and take the nits, especially the dev-only warning when drop-3 code is used before it loads. Together with the D13 fix this closes your branch; then everything merges in one go.
