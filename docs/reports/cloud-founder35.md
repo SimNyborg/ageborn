@@ -1,5 +1,8 @@
 # Cloud builder FOUNDER-35: report
 
+DONE: phase 2 passed review round 2 and a57dbc1e (code 2c383e56) is merged on `main-ipy06f` (orchestrator, 2026-12-26).
+The founder switch stays off and save v19 stays unregistered until the switch-on job.
+
 Owner queue item 35 (the founder reward). Branch `founder35`, from `origin/main-ipy06f` (c08318ee).
 
 ## Phase 1: the design (2026-12-25)
