@@ -5,7 +5,44 @@ Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push
 push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
-on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Round 2: main-ipy06f merged again (F1), READY FOR REVIEW
+
+READY FOR REVIEW: 145c1eca (the report commit on top of it changes only this file).
+
+**F1, `public/art/marks/stone.json`.** Merged main-ipy06f bebb6b7e (after d410a4a9) into motion-lib as a95d0ccb.
+The one conflicted hunk is resolved as asked: the branch side for all eight lines, then the tier 7 crest `size` set
+back to main's 16.0 on pebbler and 17.5 on spear_hunter. Checked by parsing both files: the `spots` of all 20 Stone
+troops equal main's, and `clips` differ from main only on my nine re-rendered Commons. The file is valid JSON and
+`levelMarks.test.ts` and `levelMarksAges.test.ts` pass (89 of 89).
+
+**Tooling re-run on the merged tree.** p3-marks now ships marks for Bronze to Modern, measured on main's sheets,
+which do not have my re-rendered Commons. `anchors_only.py --units all --marks` re-measured them on this branch's
+sheets. In every age exactly my nine changed Commons get new `clips`; no `spots` changed anywhere. The same run's
+self-check found three units whose scripts no longer reproduce their sheets:
+- **Cave Pup and War Hound** (summons) reuse the Hunting Wolves clips, so my Stone push changed their scripts
+  without re-rendering their sheets. That was my miss. Both are re-rendered and installed now (gate 0.882 and
+  0.882, team fill 19.5% or more, matching the wolves' 0.863). Death board checked: they fall and settle on the
+  ground line. Note for AI tells: the Cave Pup shares the Hunting Wolves' death at pup size, as it did before this
+  branch, because its script is built on the wolf's. Both are in Stone. I left it, since the pup is a summon and its
+  design is outside batch 1; say if it should get its own fall.
+- **Star Mortar** (P2's, not a Common): the hit box is off by 6.4 lu against its sheet, the same on main. It is one
+  of the four P2 troops with the old heads flagged in push 9. Left alone.
+
+**One test failed after the re-measure and is fixed.** `levelMarksAges` asks that every level-10 piece shows in at
+least 70% of idle and walk frames. The Javelineer's ribbons hang on the javelin case on his back and show only
+while the throwing arm is raised: 9 of 14 frames (64%) under my idle, against main's 10 of 14. His last idle key
+now sinks slowly after the pop (lift 0.5 instead of -0.2), a follow-through that brings it back to 10 of 14.
+Re-rendered (1.012, team fill 22%), the marks re-measured, and the idle checked frame by frame. No timing changed.
+
+**Checks on 145c1eca.** typecheck 0, lint 0, vitest 561 files with 11,106 passed and 3 skipped, build 0.
+`check_timing.mjs` against main-ipy06f: timing unchanged on all 168 units, and 876 clips follow the v2 tables. There
+is no signature sheet diff against main-ipy06f (the Barrier Trooper restore holds). The sim and content are not
+touched by this branch.
+
+**Still for round 3, as REVIEW listed it:** the round 1 FIX items, the clip contract for Modern, Future and Cosmic,
+and motion in a real battle.
 
 ## Push 9: main-ipy06f merged (P2 handover), push 5 nits
 
