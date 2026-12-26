@@ -90,6 +90,10 @@ export interface OddsModel {
   bagTotal: number;
   /** The bag in progress was filled before today's ladder: its size differs (the 2026-09-29 ladder), or it holds a retired tier's slots (item 55 P1). */
   legacyBag: boolean;
+  /** The bag in progress was started when a bag held `bagTotal` (100, before the 2026-09-29 ladder): it finishes with that mix. */
+  bagOldSize: boolean;
+  /** Retired tiers (Jade, Platinum) with slots still in the bag in progress, each with the live tier its slots open as (item 55 P1). */
+  bagRetired: { tier: CapsuleTier; grants: CapsuleTier }[];
   /** The tiers that always hold a Legendary, with their exact count per bag, from the top. */
   legendaryBag: { tier: CapsuleTier; n: number }[];
   /** Tiers above this one climb with summit strikes (A10). */
@@ -210,6 +214,10 @@ export function oddsModel(
       };
     })
     .filter((x) => x.total > 0);
+  const bagRetired = capsules.bagCodes.flatMap((tier) => {
+    const r = capsules.retired[tier];
+    return r && save.capsules.bag.some((code) => capsules.bagCodes[code] === tier) ? [{ tier, grants: r.grants }] : [];
+  });
   const pity = save.pity;
   const p = capsules.pity;
   // Capsules already in the tray were rolled when they were earned (A6.4), so the chance shown is
@@ -247,11 +255,11 @@ export function oddsModel(
     bagLeftTotal: capsules.tierOrder.reduce((n, tier) => n + left[tier], 0),
     bagSize,
     bagTotal,
-    // Item 55 P1: a bag from before the five tiers (its size differs, or it still holds a Jade or Platinum slot).
-    legacyBag: bagTotal !== bagSize || save.capsules.bag.some((code) => {
-      const tier = capsules.bagCodes[code];
-      return tier !== undefined && capsules.retired[tier] !== undefined;
-    }),
+    // A bag from before today's ladder: its size differs (the 2026-09-29 ladder), or it still holds a Jade or
+    // Platinum slot (item 55 P1). The sheet says each on its own, only when it is true (release review D4).
+    legacyBag: bagTotal !== bagSize || bagRetired.length > 0,
+    bagOldSize: bagTotal !== bagSize,
+    bagRetired,
     legendaryBag: legendaryBagTiers(capsules),
     summitAbove: capsules.summitAbove,
     catchUp: capsules.legendaryCatchUp,
