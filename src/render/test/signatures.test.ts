@@ -455,6 +455,16 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(FORMATION_GLYPH_CODE.shieldWall).toBe(0);
   });
 
+  it("a locking formation's dust and clack wait for its pose's slam; the pack's howl does not wait (REV-MOTION d3-art nit 1)", () => {
+    const m = mapper();
+    const out = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
+    const dust = pick(out, 'fx').find((f) => f.effectId === 'fx.land_dust');
+    expect(dust?.opts?.['delayMs']).toBe(80);
+    expect(pick(out, 'sound').find((s) => s.id === 'shield_lock')?.delayMs).toBe(80);
+    const pack = run(mapper(), [ev('formed', { side: 1, kind: 'pack', ids: [3, 16] })]);
+    expect(pick(pack, 'fx').every((f) => f.opts?.['delayMs'] === undefined)).toBe(true);
+  });
+
   it('a formation formed again with other members keeps its key and does not lock again; a dead member leaves it', () => {
     const m = mapper();
     run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
