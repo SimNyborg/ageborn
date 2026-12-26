@@ -1,6 +1,21 @@
-READY FOR REVIEW b847f904
+READY FOR REVIEW 65203f72
 
 # Cloud builder ART-3: report
+
+## Push 5 (65203f72): push 4's nits
+
+Merged `origin/main-ipy06f` at `aa4bfba4` first (push 4's PASS, MOTION-LIB pushes 12-13).
+
+| Item | What I did |
+|---|---|
+| Nit 1: the dive seen late | New `poseTimeline` in `atlasMotion.ts`, used by the atlas for a non-attack pose that has a `holdStep` and is played with `impactAtMs` (today only the Dive Bomber's `dive`; its sheet already had `holdStep` 5, the steep dive). With at least the authored 2000 ms before the drop it behaves as an attack's wind-up: the held dive takes the extra. With less, the leading steps are skipped (never past the held dive) while what is left still covers the time, and only that rest is compressed. So a second late it starts at the roll-out with its authored frame lengths; 400 ms before the strike it opens on the held dive and shows three steps of over 100 ms each before the drop, which still lands on the strike. Before this, a late telegraph squeezed all 8 steps evenly. Every attack and every other pose is unchanged (no other pose is played with `impactAtMs`). Tests in `kneelShot.test.ts`: the timeline in four cases, and the installed sheet played 400 ms early through the real adapter (fails without the atlas change). |
+| Nit 2: over a tall target | `sigfx/dive` with a Behemoth Tank in place of the Tankette (a local copy of the scene, not committed), 844x390. The plane is drawn in front of the hull through the whole dive, so the nose never sinks into it; it reads as diving past the turret. That overlap comes from the sim's flight height, which is under a Behemoth's top in the plain flight too; the clip itself dips the plane by at most 7.5 lu. I changed nothing. Evidence: `docs/reports/d3-art/dive-bomber-over-behemoth-844.png`. |
+| Hover Tank `charge` | Nothing new since push 3: the re-render from the fixed script matched the installed sheet. Its speed waits for C3b's timing. |
+
+**Checks:** typecheck and lint clean; the whole suite 591 files, 11535 passed, 3 skipped; `npm run build` clean.
+
+**Next, unless told otherwise:** the Sticky Bomber's `detonate` (drop 3 content, the `fuse` scene), then the Strafer,
+the Dish Crawler and the Moonlings, and the Drone Carrier `deck` anchor.
 
 ## Push 4 (b847f904): the first optional clip, the Dive Bomber's `dive`
 
