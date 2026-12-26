@@ -45,6 +45,24 @@ const listStyle = {
   inset: 0,
 } as const;
 
+/**
+ * The owner preview's links (`src/app/ownerPreviewLinks.tsx`) over the list, in the preview build only: the branch tests
+ * the build-time literal (`vite.config.ts`), so the live build carries neither this component nor its chunk.
+ */
+function OwnerPreviewSection() {
+  const [Links, setLinks] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void import('@/app/ownerPreviewLinks').then((m) => {
+      if (!cancelled) setLinks(() => m.default);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return Links ? <Links /> : null;
+}
+
 export function DevRouter() {
   const [name, setName] = useState(currentPage());
   const [Page, setPage] = useState<ComponentType | null>(null);
@@ -80,7 +98,7 @@ export function DevRouter() {
 
   return (
     <div style={listStyle} data-testid="dev-page-list">
-      <h1 style={{ marginTop: 0 }}>Ageborn dev pages</h1>
+      {__AGEBORN_OWNER_PREVIEW__ ? <OwnerPreviewSection /> : <h1 style={{ marginTop: 0 }}>Ageborn dev pages</h1>}
       {name ? <p>Unknown dev page "{name}".</p> : null}
       {devPageNames.length === 0 ? (
         <p>No dev pages yet. Add src/dev/&lt;name&gt;/page.tsx.</p>

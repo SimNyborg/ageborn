@@ -2,12 +2,14 @@
  * The Mint dev switch (queue item 42, `docs/design-history/item42-gold-building.md` addendum A9): `?dev=1&mint=1`
  * runs the whole app on the Mint content (`mintContentFor`, the overlay behind `LIVE_MINT`), so the owner can try the
  * Mint in the War Plan and in battle before it ships. It composes with the signatures switch (`?dev=1&sig=1&mint=1`:
- * the drop's content, then the Mint). Dev only, like `sigSwitch.ts`: a production build ignores it.
+ * the drop's content, then the Mint). Dev only, like `sigSwitch.ts`: the live production build ignores it (the owner preview
+ * build honours it, `devSwitches.ts`).
  *
  * A Mint preview never touches the player's progress either: its storage lives behind a prefix of its own
  * (`ageborn.mint/`, in front of a signatures preview's), its save starts as a copy of the player's, and the Mints are
  * added to that copy's forts.
  */
+import { DEV_SWITCHES } from './devSwitches';
 import type { PreviewableStorage } from './sigSwitch';
 
 /** The URL flag (with `dev=1`). */
@@ -17,7 +19,7 @@ export const MINT_PARAM = 'mint';
 export const MINT_PREFIX = 'ageborn.mint/';
 
 /** Whether a URL asks for the Mint preview (`?dev=1&mint=1`; never in a production build). */
-export function mintFromUrl(search: string, dev: boolean = import.meta.env.DEV): boolean {
+export function mintFromUrl(search: string, dev: boolean = DEV_SWITCHES): boolean {
   if (!dev) return false;
   const q = new URLSearchParams(search);
   return q.get('dev') === '1' && q.get(MINT_PARAM) === '1';

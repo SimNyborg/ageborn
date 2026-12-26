@@ -14,6 +14,13 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  # The owner preview (docs/decisions.md, "Owner preview"): the release candidate, built with the dev URL switches on and
+  # served at /ageborn/preview/ next to the live game. A manual run of this workflow refreshes it from the branch head.
+  PREVIEW_REF: main-ipy06f
+  # GitHub Pages takes a site of at most 1 GB; the live game is about 345 MB, so the preview may add up to this much.
+  PREVIEW_MAX_MB: 450
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,6 +38,42 @@ jobs:
             mkdir -p dist
             cp placeholder/index.html dist/index.html
           fi
+
+      # The owner preview. Every step below may fail without failing the job: the live game above deploys either way,
+      # and a failed preview step only leaves /ageborn/preview/ out of this deploy.
+      - name: Check out the owner preview's branch
+        id: preview_checkout
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PREVIEW_REF }}
+          path: preview-src
+      - name: Build the owner preview
+        id: preview_build
+        if: steps.preview_checkout.outcome == 'success'
+        continue-on-error: true
+        working-directory: preview-src
+        run: |
+          # an older head without the preview mode would build a second live game under the wrong base: skip it
+          grep -q "mode === PREVIEW_MODE" vite.config.ts || { echo "::warning::$PREVIEW_REF has no preview build mode yet"; exit 1; }
+          npm ci
+          npx vite build --mode preview
+          test -f dist-preview/index.html
+      - name: Add the owner preview to the site
+        if: steps.preview_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          live_mb=$(du -sm dist | cut -f1)
+          preview_mb=$(du -sm preview-src/dist-preview | cut -f1)
+          echo "Live site: ${live_mb} MB. Owner preview: ${preview_mb} MB."
+          if [ "$preview_mb" -gt "$PREVIEW_MAX_MB" ]; then
+            echo "::warning::The owner preview is ${preview_mb} MB, over ${PREVIEW_MAX_MB} MB; this deploy leaves it out."
+            exit 0
+          fi
+          rm -rf dist/preview
+          cp -r preview-src/dist-preview dist/preview
+          echo "Site with the owner preview: $(du -sm dist | cut -f1) MB, $(find dist -type f | wc -l) files."
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

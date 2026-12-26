@@ -1,14 +1,16 @@
 /**
  * The signatures dev switch (DESIGN A18.17.13, docs/signatures/PLAN.md section 6): `?dev=1&sig=<drop>` runs the
  * whole app, every screen and battle, on `contentFor({ signatures: <drop> })`, so the tracks and the owner can watch a
- * drop before it ships. Dev only: a dev build (the Vite dev server, `tools/art/serveTree.mjs`) honours it with
- * `dev=1`; a production build ignores it and never bundles a drop's content.
+ * drop before it ships. Dev only: a dev build (the Vite dev server, `tools/art/serveTree.mjs`) and the owner preview
+ * build (`devSwitches.ts`, served at /ageborn/preview/) honour it with `dev=1`; the live production build ignores it and
+ * never bundles a drop's content.
  *
  * A preview never touches the player's own progress. Its save, replays, event log and open-match record live under
  * keys of their own (`ageborn.sig<drop>/` before the usual key), and its save starts as a copy of the player's, so
  * the preview opens on their own collection while nothing it does (a Legion from a capsule, trophies, a reload in
  * the middle of a Ladder battle) can reach the live game's save.
  */
+import { DEV_SWITCHES } from './devSwitches';
 
 /** The URL flag (with `dev=1`). */
 export const SIG_PARAM = 'sig';
@@ -26,14 +28,14 @@ export interface Preview {
 }
 
 /** `?dev=1&merge=1` (dev builds only), as `signatureDropFromUrl`. */
-export function merge15FromUrl(search: string, dev: boolean = import.meta.env.DEV): boolean {
+export function merge15FromUrl(search: string, dev: boolean = DEV_SWITCHES): boolean {
   if (!dev) return false;
   const q = new URLSearchParams(search);
   return q.get('dev') === '1' && q.get(MERGE_PARAM) === '1';
 }
 
 /** The preview a URL asks for (none: drop 0, not merged; always none in a production build). */
-export function previewFromUrl(search: string, dev: boolean = import.meta.env.DEV): Preview {
+export function previewFromUrl(search: string, dev: boolean = DEV_SWITCHES): Preview {
   return { drop: signatureDropFromUrl(search, dev), merge15: merge15FromUrl(search, dev) };
 }
 
@@ -54,7 +56,7 @@ export function isPreview(p: PreviewLike): boolean {
  * The signature drop a URL asks for: `?dev=1&sig=1` is drop 1; anything else (no `dev=1`, no number) is 0, and so is
  * every URL in a production build (the preview is dev only, so its content never enters the production bundle).
  */
-export function signatureDropFromUrl(search: string, dev: boolean = import.meta.env.DEV): number {
+export function signatureDropFromUrl(search: string, dev: boolean = DEV_SWITCHES): number {
   if (!dev) return 0;
   const q = new URLSearchParams(search);
   if (q.get('dev') !== '1') return 0;

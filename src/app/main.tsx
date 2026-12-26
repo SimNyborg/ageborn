@@ -14,6 +14,8 @@
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
+// First: in the owner preview build this puts the preview's own storage in place before any module stores anything.
+import './ownerPreviewStorage';
 import { render } from 'preact';
 import { effect } from '@preact/signals';
 import type { FormatId, Sim } from '@/contracts';
@@ -279,8 +281,8 @@ async function start(root: HTMLElement): Promise<void> {
         return { x: box.left + p.x, y: box.top + p.y };
       },
     };
-    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev builds only).
-    if (import.meta.env.DEV && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
+    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev and owner preview builds).
+    if ((import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
@@ -333,6 +335,9 @@ function hideSplash(coverLine?: string): void {
 
 const root = document.getElementById('app');
 if (!root) throw new Error('#app element missing');
+
+// The owner preview's "Preview" tag, over every screen and dev page (preview build only: a build-time literal).
+if (__AGEBORN_OWNER_PREVIEW__) void import('./ownerPreviewTag').then((m) => m.mountPreviewTag(document));
 
 /**
  * `?dev=1` shows the dev page list, unless the game is asked for (`&autopilot=1`, `&game=1`, or `&sig=1` without a

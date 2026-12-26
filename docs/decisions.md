@@ -5743,3 +5743,42 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   and every bed starts at a random place in its loop window.
 - **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
   with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
+
+## Owner preview (cloud OWNER-PREVIEW; 2026-12-26)
+
+The release candidate (`main-ipy06f`) built with the dev URL switches on and served at /ageborn/preview/ next to the
+live game, so the owner can try finished features on a phone before they ship. Report:
+`docs/reports/cloud-owner-preview.md`.
+
+- **The flag is a bare `define`, not an `import.meta.env` key.** `vite.config.ts` defines `__AGEBORN_OWNER_PREVIEW__`
+  (true only for `vite build --mode preview`; `vitest.config.ts` defines it false). A `VITE_` key would also land in
+  the env object Vite inlines wherever code reads `import.meta.env` whole (the art modules' `BASE_URL` helpers), which
+  changed 22 bytes in four live chunks. With the bare name the live build is byte for byte the same as before (every
+  file but the source maps).
+- **Constants, never calls; literals where a dynamic import hangs off the test.** `src/app/devSwitches.ts` exports
+  `DEV_SWITCHES` (`import.meta.env.DEV || OWNER_PREVIEW`), which the switch modules use as their default. A helper
+  function was kept as a call in the live bundle. Where a preview chunk is imported (`services.ts`, `main.tsx`, the dev
+  pages) the test is written out as `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`: the bundler decides which
+  chunks exist before it inlines constants across modules, so an imported constant left `sigPreview`, `mintPreview`
+  and `pathsPreview` in the live build's chunk list.
+- **The preview's storage is a namespace over the whole origin, installed before any module runs.**
+  `src/app/ownerPreviewStorage.ts` replaces `window.localStorage` and `sessionStorage` with views that keep every key
+  behind `ageborn.preview/`, and renames IndexedDB databases the same way, as the first import of `main.tsx`. That
+  covers the save (and the settings inside it), replays, the event log, the HUD's and Home's flags, the board cache,
+  the sprite cache and the dev previews' own prefixes (`ageborn.preview/ageborn.sig1/...`) without touching the code
+  that stores them, and anything a later package adds. Wrapping each store instead would have meant edits in five
+  work packages and a gap for every future key.
+- **The first open copies the live save, once.** The two save slots and the small "seen it" flags (`ageborn.hud.*`,
+  `ageborn.home.*`, `ageborn.capsuleShow`, `ageborn.stakes.*`) are copied as they are; replays, the event log,
+  backups, caches and an open-match record are not (large, or only meaningful in the live game). A marker records the
+  copy, so a preview that has its own progress is never overwritten by a newer live save; the dev page list has "Copy
+  my live save again" (two taps) for that. Live keys are only read.
+- **The preview's strings are not in the live tables.** `src/i18n/preview.en.json` sits with the other string files
+  (so the copy and key tests read it) but the i18n glob skips it; the preview's own lazy modules add it. A string file
+  in the glob would have grown the live entry chunk.
+- **The tag is a paper bookmark on the left edge, halfway down.** The top-right corner holds Settings on Home and
+  Pause in battle, and every other corner holds a control on some screen; the left edge's middle holds none. It takes
+  no taps, slides in once (a fade with Reduce motion) and reads "Preview".
+- **The workflow keeps the live steps as they were and adds the preview in steps that cannot fail the job**
+  (`continue-on-error`), skipped when `main-ipy06f` has no preview mode yet or the preview is over 450 MB. Source
+  maps are off in the preview build (about 23 MB the owner never uses).
