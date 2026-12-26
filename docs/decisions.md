@@ -5575,3 +5575,46 @@ PLAN-2 8.8 holds the readings. The decisions:
     Square itself is worth 0.
 - **X2 at HP 410 is drop 2's final matrix** for SIG-CONTENT's renames.
 - **Release run 2 (F2e)** plays all 58 release batches on five machines (`tools/gates/release-run-d2-2.json`).
+
+## Samurai Age art pilot, round 2 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 1 FIX (`docs/feedback/samurai-pilot.md`); details and boards in
+`docs/reports/cloud-samurai-pilot.md` (round 2). Art only, nothing in the manifest, content or sim.
+
+- **The lacquer black is #312C2A, not item15 6.1's #23201F** (its lit edge #6A615B): at #23201F the samurai sat a
+  value step under every neighbour at 62 px. It stays the darkest large colour in the game and the age's tell.
+- **The Foot Samurai's crest is a single gilt bamboo culm** (6.3's object from the age's kit), with no leaf and no
+  pair of side horns (both read as ears or antlers at 62 px); the kit's `horns` option is removed.
+- **The Tenshu's team zone is the parapet nobori and two tall banners at the plinth's edges**, flying clear of the
+  roofs and the mounts; there is no curtain on the base (6.2, 6.6; the 6.10 ledger keeps the one curtain camp for
+  the Curtain Camp skin).
+- **The yumi is 1.35x the archer's height, gripped a third of the way up, one dark limb line and a thin light string
+  with no outline**, and changes shape with the draw (a D at full draw).
+
+## Samurai Age art pilot, round 3 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 2 FIX (F1, F2 and the nits); details in `docs/reports/cloud-samurai-pilot.md` (round 3).
+
+- **A crest on a curved surface is laid on it from the camera** (`kit_samurai.seat_mark`): the fixed ring or diamond
+  is projected along the sprite camera's line of sight onto the surface's tangent plane, lifted off it along the
+  normal. Seen in the sheet it is exactly the fixed asset's outline, so no slope can open the ring or cut the diamond;
+  the war hat's mark sits centred on the band (2.7 lu, a 1 lu stroke) and no rivet lies under it. A crest that does
+  not fit its band stops the build.
+- **item15 6.1's palette table now carries the pilot's lifted colours**: lacquer #312C2A (round 2), iron grey #666B72
+  and faded indigo-grey #5A5F6B, the same lift for the same reason (the value range against the neighbours at 62 px).
+- **The evolve capture borrows the Gunpowder slot locally**: `shogun` is not an AgeId, so for the 844 x 390 capture the
+  pilot sheets were installed over the Gunpowder base and three Gunpowder troops in a throwaway worktree, and only the
+  capture is committed. The shipping age gets its own AgeId, sheets, scene and evolve.
+
+## Samurai Age art pilot, round 4 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 3 FIX (the crown ring's pale disc); details in `docs/reports/cloud-samurai-pilot.md`
+(round 4).
+
+- **The kabuto's crown ring (tehen) is low and open**: a metal band with a near-upright wall, a plain lit gold lip
+  (no highlight) 0.3 lu proud of the crown point, and a dark lacquer plug 0.2 lu under the lip; the bowl's ridges end
+  at the ring. It is shared by every samurai helmet in the age.
+- **Small or dark details at the top of a silhouette are judged on the finished frame**: the detail standard's 2D top
+  rim (L3) repaints the top 1.35 to 1.4 lu of the silhouette with a lifted copy of the colour beneath, so anything that
+  stands proud there (a knob, a ring, a dark opening) becomes a pale cap. Such details sit flush or below that band,
+  and no lathe is closed over an opening with a metal finish (its flat cap always takes the white highlight).
