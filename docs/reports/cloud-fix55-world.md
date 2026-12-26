@@ -1,3 +1,5 @@
+DONE: round 2 at fafe1840 (merge) and e8f1e3b5 (report) stands. No review or feedback came in the 4 hours after the round-2 push (20:09 to 00:10 UTC); the latest review on `rev55-world` is still round 1.
+
 # FIX55-WORLD: P1 WORLD, "the world fits the age"
 
 Package 5.1 of `docs/design-history/item55-audit-2.md`: art-1 (S1), art-5 and art-6 (S2), art-3 (S2), art-9 (S3),
