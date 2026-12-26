@@ -1,0 +1,30 @@
+exploits: 1/4400 (0%) 1 s, eta 5842 s   exploits: 220/4400 (5%) 16 s, eta 309 s   exploits: 440/4400 (10%) 34 s, eta 302 s   exploits: 660/4400 (15%) 60 s, eta 343 s   exploits: 880/4400 (20%) 85 s, eta 339 s   exploits: 1100/4400 (25%) 107 s, eta 320 s   exploits: 1320/4400 (30%) 122 s, eta 285 s   exploits: 1540/4400 (35%) 133 s, eta 246 s   exploits: 1760/4400 (40%) 144 s, eta 215 s   exploits: 1980/4400 (45%) 154 s, eta 188 s   exploits: 2200/4400 (50%) 174 s, eta 174 s   exploits: 2420/4400 (55%) 193 s, eta 158 s   exploits: 2640/4400 (60%) 203 s, eta 135 s   exploits: 2860/4400 (65%) 215 s, eta 116 s   exploits: 3080/4400 (70%) 235 s, eta 101 s   exploits: 3300/4400 (75%) 257 s, eta 86 s   exploits: 3520/4400 (80%) 281 s, eta 70 s   exploits: 3740/4400 (85%) 299 s, eta 53 s   exploits: 3960/4400 (90%) 314 s, eta 35 s   exploits: 4180/4400 (95%) 328 s, eta 17 s   exploits: 4400/4400 (100%) 342 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4400 (target 0)
+  PASS Raider rush (only raiders, Charge) vs tier VII (short.medieval): 14.0% [10.9, 17.7] (target wins ≤ 25%)
+  info Raider rush (only raiders, Charge): reaches the final age (median): 2:06 (100% of matches) (target reported, not gated)
+  FAIL Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (short.medieval): 63.0% [58.2, 67.6] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 4:28 (100% of matches) (target reported, not gated)
+  PASS Formation ball (hold to form walls and phalanxes, then Charge) vs tier VII (short.medieval): 8.8% [6.4, 11.9] (target wins ≤ 50%)
+  info Formation ball (hold to form walls and phalanxes, then Charge): reaches the final age (median): 4:53 (100% of matches) (target reported, not gated)
+  PASS Mono Momentum (chargers only) vs tier VII (short.medieval): 12.5% [9.6, 16.1] (target wins ≤ 35%)
+  info Mono Momentum (chargers only): reaches the final age (median): 2:49 (100% of matches) (target reported, not gated)
+  PASS Mono Hardened vs tier VII (short.medieval): 27.8% [23.6, 32.3] (target wins ≤ 35%)
+  info Mono Hardened: reaches the final age (median): 2:34 (100% of matches) (target reported, not gated)
+  FAIL Siege turtle (siege range, Cover, Hold at home) vs tier VII (short.medieval): 0.0% [0.0, 1.0] (target wins 35-45%)
+  PASS Siege turtle (siege range, Cover, Hold at home) vs tier VII (short.medieval): matches at the Final Bell: 0% (target ≤ 50%)
+  info Siege turtle (siege range, Cover, Hold at home): reaches the final age (median): 5:07 (100% of matches) (target reported, not gated)
+  PASS Tunnel rush (only tunnelers, Charge) vs tier VII (short.medieval): 3.8% [2.3, 6.1] (target wins ≤ 25%)
+  info Tunnel rush (only tunnelers, Charge): reaches the final age (median): 2:19 (100% of matches) (target reported, not gated)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (short.medieval): 13.5% [10.5, 17.2] (target wins ≤ 45%)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (short.medieval): matches at the Final Bell: 4% (target ≤ 50%)
+  info Line ball (Hold at 800: line infantry in pairs, the Square against charges): reaches the final age (median): 4:18 (100% of matches) (target reported, not gated)
+  PASS Focus wall (Focus troops behind Cover, hold to form up, then Charge) vs tier VII (short.medieval): 24.0% [20.1, 28.4] (target wins ≤ 50%)
+  info Focus wall (Focus troops behind Cover, hold to form up, then Charge): reaches the final age (median): 4:49 (100% of matches) (target reported, not gated)
+  PASS Tunnel stack (Balanced, three tunnelers at once, Charge) vs tier VII (short.medieval): 3.8% [2.3, 6.1] (target wins ≤ 25%)
+  info Tunnel stack (Balanced, three tunnelers at once, Charge): reaches the final age (median): 3:58 (100% of matches) (target reported, not gated)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs Formation ball (hold to form walls and phalanxes, then Charge) (short.medieval): 13.5% [10.5, 17.2] (target ≤ 8.8% + 5 points (formation_ball, PLAN-2 8.1 item 8))
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (short.medieval): 2% (target ≤ 0% + 2 points (A18.17.14 G5))
+  PASS Tunnel rush (only tunnelers, Charge): matches at the Final Bell vs the Balanced script (short.medieval): 0% (target ≤ 0% + 2 points (item 8: the finisher))
+  PASS Tunnel stack (Balanced, three tunnelers at once, Charge): matches at the Final Bell vs the Balanced script (short.medieval): 0% (target ≤ 0% + 2 points (item 8: the finisher))
+exploits: 15 pass, 2 fail, 0 skipped, 10 info
+report: reports/sig2-release/g5.short.medieval/exploits.md

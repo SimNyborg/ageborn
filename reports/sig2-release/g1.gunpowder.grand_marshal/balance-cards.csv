@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+grand_marshal,gunpowder,unit,legendary,false,field_surgeon,2000,46.63,-3.38,-5.60,-1.15,pass
