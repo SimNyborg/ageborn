@@ -9,7 +9,7 @@
 import { Graphics, type Sprite } from 'pixi.js';
 import type { FxKit } from './powerRecipes';
 import type { CustomFx, CustomFxContext, FxRecipe, ParticleSpec, SpriteSpec } from './recipes';
-// drop 3 shares (exported by `signatureRecipes.ts` for this module only)
+// what this module shares with `signatureRecipes.ts` (several are exported for it alone)
 import {
   code,
   CREAM,

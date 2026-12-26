@@ -37,7 +37,7 @@ import type { Drop3Feel, Drop3Overlay } from './signatureFeel3';
 // Drop 3's view (A18.17.18): its tells on the lane and the held screens' frames are in `signatureFeel3.ts`, a chunk of
 // their own that the app loads with `loadDrop3Feel` when its content carries drop 3 (R5 review, POLISH-PERF), so a
 // build whose drop is below 3 never downloads them. An overlay made before it is loaded shows no drop-3 tells, which
-// only drop-3 content could ask for. Exports below that `signatureFeel3.ts` reads are marked "drop 3 shares".
+// only drop-3 content could ask for. What `signatureFeel3.ts` takes from this module is the list it imports.
 
 let feel3: Drop3Feel | null = null;
 
@@ -624,7 +624,7 @@ export interface SignatureHost {
   emitOn(effectId: string, unitId: number, part: 'feet' | 'hit' | 'head', opts: Record<string, number>, priority: number): void;
 }
 
-/** Duck-typed view hooks (the atlas view's, items 51/52; absent on older views and stand-ins; drop 3 shares). */
+/** Duck-typed view hooks (the atlas view's, items 51/52; absent on older views and stand-ins). */
 export interface PoseView {
   setPoses?(o: { stand: string | null; move: string | null }): void;
   hasPose?(name: string): boolean;
