@@ -837,7 +837,7 @@
    "visualId": "unit.commando",
    "name": "Commando",
    "heightLu": 67,
-   "widthLu": 54.1,
+   "widthLu": 53.7,
    "pxPerLu": 1.23,
    "feetPx": [
     139.0,
@@ -875,23 +875,25 @@
       0
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "clubHead": [
@@ -956,22 +958,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "clubHead": [

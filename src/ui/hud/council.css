@@ -244,6 +244,8 @@
   right: 0;
   bottom: 0;
   z-index: 6;
+  /* its content box is the safe width (the padding carries the notch insets): the narrow layout below reads it */
+  container: council / inline-size;
   display: flex;
   flex-direction: column;
   height: max(24%, 172px);
@@ -1410,6 +1412,48 @@ button.hud-track:active {
 
   .hud-cdone-desc {
     font-size: 12px;
+  }
+}
+
+/* ---------------------------------------------------------------- the smallest phones (item 59) */
+
+/* Under 740 px of safe width (667 x 375, iPhone SE/8, and the notched phones up to 852 x 393) the four cards ran
+   9 px off the screen, their names were cut ("Defenc", "Econom", "Comman") and the close button sat on the Command
+   card's price. The close button takes its own corner inside the sheet, the plain cards drop their badge (the name
+   carries them) and the class buttons narrow, so every name fits. */
+@container council (max-width: 739px) {
+  .hud-council-close {
+    top: 6px;
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .hud-council-body {
+    padding-right: 50px;
+  }
+
+  .hud-council-tracks {
+    justify-content: flex-start;
+  }
+
+  .hud-track:not(.hud-track-troops) .hud-track-badge {
+    display: none;
+  }
+
+  .hud-track:not(.hud-track-troops) {
+    padding: 12px 6px 6px 8px;
+  }
+
+  .hud-track-name {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .hud-track-troops .hud-track-name {
+    font-size: 14px;
+  }
+
+  .hud-class-line {
+    min-width: 34px;
   }
 }
 

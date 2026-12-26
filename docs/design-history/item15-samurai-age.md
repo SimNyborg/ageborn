@@ -846,12 +846,12 @@ for all of them at once, never for one.
 
 | Use | Colour | Hue, saturation (HSV) | Rule |
 |---|---|---|---|
-| Large: armor plates, keep boards, scabbards | lacquer black #23201F | 15°, 11% (value 14%) | neutral |
+| Large: armor plates, keep boards, scabbards | lacquer black #312C2A (its lit edge #6A615B) | 17°, 14% (value 19%) | neutral |
 | Large: wood, leather, shafts, bows | aged cedar #6E5644 | 26°, 38% | in the orange band, under 40%: allowed large |
 | Large: ashigaru cloth, straw, sandals | undyed hemp #C9BFA8 | 42°, 16% | allowed |
 | Large on buildings, small on units | plaster white #ECE7DB | 42°, 7% | neutral |
-| Large: blades, gun barrels, helmet bowls, roof tile | iron grey #5C6066 | 216°, 10% | allowed |
-| Large: undercloth, hakama | faded indigo-grey #4A4E58 | 223°, 16% | in the blue band, under 40%: allowed |
+| Large: blades, gun barrels, helmet bowls, roof tile | iron grey #666B72 | 215°, 11% | allowed |
+| Large: undercloth, hakama | faded indigo-grey #5A5F6B | 222°, 16% | in the blue band, under 40%: allowed |
 | Large: linings, cords, the General's cloth | plum #4E3247 | 315°, 36% | outside both bands |
 | Large: lacquer trim, saddle cloth | muted lacquer red #6E4A44 | 9°, 38% | in the orange band, under 40%: allowed |
 | Large gilt (Fish on the Ridge, roof fish, the Banner Taker's pole top) | pale old gold #B5A67F | 43°, 30% | under 40%: gilt reads by its highlight |
@@ -1728,7 +1728,7 @@ windows become `w2.shogun`, its Lieutenant `short.medieval` and its boss `w4.bro
 
 | Age | Large-area colours | Accents |
 |---|---|---|
-| Samurai | lacquer black #23201F, aged cedar #6E5644, undyed hemp #C9BFA8, plaster white #ECE7DB, iron grey #5C6066, faded indigo-grey #4A4E58, plum #4E3247, muted lacquer red #6E4A44, pale old gold #B5A67F (gilt) | gold leaf #C9A54A, vermilion #B5482F, persimmon lacquer #8F4A3E |
+| Samurai | lacquer black #312C2A, aged cedar #6E5644, undyed hemp #C9BFA8, plaster white #ECE7DB, iron grey #666B72, faded indigo-grey #5A5F6B, plum #4E3247, muted lacquer red #6E4A44, pale old gold #B5A67F (gilt) | gold leaf #C9A54A, vermilion #B5482F, persimmon lacquer #8F4A3E |
 
 Add: "Samurai team zone: the back banner (sashimono) in the team colour with the side's ground-ring shape as its white
 crest (an empty ring outline for you, one plain diamond outline for the enemy; never filled, quartered, nested or with

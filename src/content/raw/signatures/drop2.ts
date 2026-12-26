@@ -187,10 +187,10 @@ const industrialPatches: Record<CardId, UnitPatch> = {
   },
   land_dreadnought: { signature: sig('land_dreadnought', 'riders', ['trench_mortar', 'harpoon_gunner', 'steam_driller']) },
   coal_miners: { signature: sig('coal_miners', 'squad', ['bomb_bowler', 'spark_scientist', 'armoured_car']) },
-  // Cover with a steel shield (bullets and pierce; replaces its Guard resist); HP 380 (today's 420: F2's G1 tuning,
-  // its Cover no longer moved its row)
+  // Cover with a steel shield (bullets and pierce; replaces its Guard resist); HP 410 (today's 420: F2's G1 tuning,
+  // its Cover no longer moved its row; round 3's 380 read 10 points under drop 1's row, 410 lands it)
   iron_mantlet: {
-    hp: 380, abilities: [STEEL_COVER], formation: 'cover', descKey: text('iron_mantlet'),
+    hp: 410, abilities: [STEEL_COVER], formation: 'cover', descKey: text('iron_mantlet'),
     signature: sig('iron_mantlet', 'cover', ['bomb_bowler', 'trench_mortar', 'riveter']),
   },
   // Raider; fifth to hold back, and held back (owner, F2 round 3: HOLD-BACK above), so today's card under its chip.

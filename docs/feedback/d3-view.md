@@ -36,3 +36,7 @@ Closed: item 6. The pins now hold on def64b6.
 
 Nits:
 - N1. The switch hashes are raw numbers, so they break whenever main changes how a live or drop-2 match looks, as happened in round 1. Consider a test that needs no pins: play the same match twice through the battle view, once as built and once with the drop-3 cases switched off by a test-only flag, and compare the two digests.
+
+## d3-view rounds 3-6 (local VIEW-3 and REVIEW-D3V, orchestrator, 2026-12-26): PASS, merged
+
+The cloud VIEW-3 session stalled on a permission prompt, so VIEW-3 was restarted locally on the branch d3-view-l. Rounds 3 to 6 closed every open item (the dive shadow, the strafe strip, the primed glint, the EMP off look through swings and turns, the fuse charge, and item 7: the hardlight screen table re-measured on the motion library's re-rendered Barrier Trooper with its ready loop). The orchestrator approved docs/requests/d3-view-atlas-body-xform.md; the hook (bodyXformNow in src/visuals/adapters/atlas.ts) landed with a test on the real AtlasUnitView. REVIEW-D3V round 6 PASS at 166f810f, merged on main-ipy06f. Open for the lead: round 1 N4 and round 4 N4 (files outside PLAN-3's VIEW-3 list), and a G9 frame-time re-read on a quiet machine before drop 3's switch-on.

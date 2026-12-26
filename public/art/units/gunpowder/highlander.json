@@ -2,18 +2,18 @@
  "frames": {
   "highlander_idle_00": {
    "frame": {
-    "x": 586,
-    "y": 2,
+    "x": 342,
+    "y": 210,
     "w": 65,
-    "h": 98
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 127,
-    "y": 127,
+    "y": 128,
     "w": 65,
-    "h": 98
+    "h": 97
    },
    "sourceSize": {
     "w": 308,
@@ -26,17 +26,17 @@
   },
   "highlander_idle_00_team": {
    "frame": {
-    "x": 889,
-    "y": 274,
-    "w": 48,
+    "x": 679,
+    "y": 91,
+    "w": 47,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
+    "x": 134,
     "y": 130,
-    "w": 48,
+    "w": 47,
     "h": 84
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "highlander_idle_01": {
    "frame": {
-    "x": 560,
-    "y": 106,
+    "x": 129,
+    "y": 255,
     "w": 62,
-    "h": 99
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 126,
+    "x": 129,
+    "y": 122,
     "w": 62,
-    "h": 99
+    "h": 103
    },
    "sourceSize": {
     "w": 308,
@@ -74,18 +74,18 @@
   },
   "highlander_idle_01_team": {
    "frame": {
-    "x": 952,
-    "y": 90,
-    "w": 47,
-    "h": 84
+    "x": 636,
+    "y": 2,
+    "w": 46,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 134,
-    "y": 129,
-    "w": 47,
-    "h": 84
+    "y": 127,
+    "w": 46,
+    "h": 85
    },
    "sourceSize": {
     "w": 308,
@@ -98,18 +98,18 @@
   },
   "highlander_idle_02": {
    "frame": {
-    "x": 277,
-    "y": 222,
-    "w": 57,
-    "h": 104
+    "x": 2,
+    "y": 516,
+    "w": 59,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 120,
-    "w": 57,
-    "h": 104
+    "x": 132,
+    "y": 117,
+    "w": 59,
+    "h": 107
    },
    "sourceSize": {
     "w": 308,
@@ -122,63 +122,15 @@
   },
   "highlander_idle_02_team": {
    "frame": {
-    "x": 737,
-    "y": 287,
-    "w": 46,
-    "h": 87
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 135,
-    "y": 125,
-    "w": 46,
-    "h": 87
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 261
-   },
-   "anchor": {
-    "x": 0.50325,
-    "y": 0.82759
-   }
-  },
-  "highlander_idle_03": {
-   "frame": {
-    "x": 234,
+    "x": 587,
     "y": 2,
-    "w": 58,
-    "h": 107
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 134,
-    "y": 117,
-    "w": 58,
-    "h": 107
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 261
-   },
-   "anchor": {
-    "x": 0.50325,
-    "y": 0.82759
-   }
-  },
-  "highlander_idle_03_team": {
-   "frame": {
-    "x": 822,
-    "y": 186,
     "w": 45,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
+    "x": 134,
     "y": 124,
     "w": 45,
     "h": 87
@@ -192,20 +144,68 @@
     "y": 0.82759
    }
   },
-  "highlander_idle_04": {
+  "highlander_idle_03": {
    "frame": {
-    "x": 274,
-    "y": 113,
-    "w": 62,
-    "h": 105
+    "x": 171,
+    "y": 362,
+    "w": 61,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 119,
-    "w": 62,
-    "h": 105
+    "x": 132,
+    "y": 122,
+    "w": 61,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_idle_03_team": {
+   "frame": {
+    "x": 565,
+    "y": 470,
+    "w": 46,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 135,
+    "y": 127,
+    "w": 46,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_idle_04": {
+   "frame": {
+    "x": 65,
+    "y": 516,
+    "w": 58,
+    "h": 107
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 136,
+    "y": 117,
+    "w": 58,
+    "h": 107
    },
    "sourceSize": {
     "w": 308,
@@ -218,16 +218,16 @@
   },
   "highlander_idle_04_team": {
    "frame": {
-    "x": 787,
-    "y": 287,
+    "x": 578,
+    "y": 95,
     "w": 46,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 125,
+    "x": 135,
+    "y": 124,
     "w": 46,
     "h": 87
    },
@@ -242,18 +242,18 @@
   },
   "highlander_idle_05": {
    "frame": {
-    "x": 492,
-    "y": 108,
+    "x": 260,
+    "y": 420,
     "w": 64,
-    "h": 101
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 124,
+    "x": 130,
+    "y": 126,
     "w": 64,
-    "h": 101
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -266,15 +266,15 @@
   },
   "highlander_idle_05_team": {
    "frame": {
-    "x": 923,
-    "y": 180,
+    "x": 642,
+    "y": 182,
     "w": 48,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
+    "x": 134,
     "y": 129,
     "w": 48,
     "h": 84
@@ -290,7 +290,7 @@
   },
   "highlander_walk_00": {
    "frame": {
-    "x": 504,
+    "x": 261,
     "y": 2,
     "w": 78,
     "h": 100
@@ -314,8 +314,8 @@
   },
   "highlander_walk_00_team": {
    "frame": {
-    "x": 1056,
-    "y": 89,
+    "x": 836,
+    "y": 172,
     "w": 48,
     "h": 81
    },
@@ -338,8 +338,8 @@
   },
   "highlander_walk_01": {
    "frame": {
-    "x": 571,
-    "y": 209,
+    "x": 392,
+    "y": 311,
     "w": 71,
     "h": 95
    },
@@ -362,8 +362,8 @@
   },
   "highlander_walk_01_team": {
    "frame": {
-    "x": 991,
-    "y": 266,
+    "x": 800,
+    "y": 2,
     "w": 49,
     "h": 81
    },
@@ -386,8 +386,8 @@
   },
   "highlander_walk_02": {
    "frame": {
-    "x": 499,
-    "y": 213,
+    "x": 270,
+    "y": 210,
     "w": 68,
     "h": 99
    },
@@ -410,8 +410,8 @@
   },
   "highlander_walk_02_team": {
    "frame": {
-    "x": 899,
-    "y": 2,
+    "x": 544,
+    "y": 381,
     "w": 48,
     "h": 85
    },
@@ -434,8 +434,8 @@
   },
   "highlander_walk_03": {
    "frame": {
-    "x": 415,
-    "y": 109,
+    "x": 113,
+    "y": 2,
     "w": 73,
     "h": 102
    },
@@ -458,8 +458,8 @@
   },
   "highlander_walk_03_team": {
    "frame": {
-    "x": 901,
-    "y": 91,
+    "x": 628,
+    "y": 93,
     "w": 47,
     "h": 85
    },
@@ -482,8 +482,8 @@
   },
   "highlander_walk_04": {
    "frame": {
-    "x": 559,
-    "y": 316,
+    "x": 310,
+    "y": 313,
     "w": 78,
     "h": 97
    },
@@ -506,8 +506,8 @@
   },
   "highlander_walk_04_team": {
    "frame": {
-    "x": 1072,
-    "y": 2,
+    "x": 665,
+    "y": 451,
     "w": 47,
     "h": 81
    },
@@ -530,8 +530,8 @@
   },
   "highlander_walk_05": {
    "frame": {
-    "x": 206,
-    "y": 335,
+    "x": 423,
+    "y": 2,
     "w": 75,
     "h": 91
    },
@@ -554,8 +554,8 @@
   },
   "highlander_walk_05_team": {
    "frame": {
-    "x": 1123,
-    "y": 2,
+    "x": 716,
+    "y": 442,
     "w": 46,
     "h": 79
    },
@@ -578,8 +578,8 @@
   },
   "highlander_walk_06": {
    "frame": {
-    "x": 338,
-    "y": 329,
+    "x": 328,
+    "y": 414,
     "w": 74,
     "h": 95
    },
@@ -602,7 +602,7 @@
   },
   "highlander_walk_06_team": {
    "frame": {
-    "x": 1003,
+    "x": 730,
     "y": 90,
     "w": 49,
     "h": 83
@@ -626,8 +626,8 @@
   },
   "highlander_walk_07": {
    "frame": {
-    "x": 417,
-    "y": 215,
+    "x": 187,
+    "y": 108,
     "w": 78,
     "h": 101
    },
@@ -650,8 +650,8 @@
   },
   "highlander_walk_07_team": {
    "frame": {
-    "x": 837,
-    "y": 277,
+    "x": 547,
+    "y": 281,
     "w": 48,
     "h": 85
    },
@@ -674,8 +674,8 @@
   },
   "highlander_attack_00": {
    "frame": {
-    "x": 491,
-    "y": 320,
+    "x": 192,
+    "y": 469,
     "w": 64,
     "h": 100
    },
@@ -698,8 +698,8 @@
   },
   "highlander_attack_00_team": {
    "frame": {
-    "x": 871,
-    "y": 185,
+    "x": 590,
+    "y": 186,
     "w": 48,
     "h": 85
    },
@@ -722,8 +722,8 @@
   },
   "highlander_attack_01": {
    "frame": {
-    "x": 110,
-    "y": 148,
+    "x": 2,
+    "y": 288,
     "w": 60,
     "h": 112
    },
@@ -746,8 +746,8 @@
   },
   "highlander_attack_01_team": {
    "frame": {
-    "x": 1044,
-    "y": 262,
+    "x": 698,
+    "y": 357,
     "w": 44,
     "h": 81
    },
@@ -770,8 +770,8 @@
   },
   "highlander_attack_02": {
    "frame": {
-    "x": 641,
-    "y": 308,
+    "x": 343,
+    "y": 99,
     "w": 92,
     "h": 92
    },
@@ -794,8 +794,8 @@
   },
   "highlander_attack_02_team": {
    "frame": {
-    "x": 1092,
-    "y": 258,
+    "x": 746,
+    "y": 350,
     "w": 46,
     "h": 79
    },
@@ -818,8 +818,8 @@
   },
   "highlander_attack_03": {
    "frame": {
-    "x": 732,
-    "y": 194,
+    "x": 411,
+    "y": 195,
     "w": 86,
     "h": 89
    },
@@ -842,8 +842,8 @@
   },
   "highlander_attack_03_team": {
    "frame": {
-    "x": 1025,
-    "y": 177,
+    "x": 783,
+    "y": 87,
     "w": 49,
     "h": 81
    },
@@ -866,8 +866,8 @@
   },
   "highlander_attack_04": {
    "frame": {
-    "x": 174,
-    "y": 114,
+    "x": 2,
+    "y": 404,
     "w": 96,
     "h": 108
    },
@@ -890,18 +890,18 @@
   },
   "highlander_attack_04_team": {
    "frame": {
-    "x": 850,
-    "y": 2,
+    "x": 649,
+    "y": 363,
     "w": 45,
-    "h": 86
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 132,
-    "y": 130,
+    "y": 132,
     "w": 45,
-    "h": 86
+    "h": 84
    },
    "sourceSize": {
     "w": 308,
@@ -938,7 +938,7 @@
   },
   "highlander_attack_05_team": {
    "frame": {
-    "x": 788,
+    "x": 527,
     "y": 95,
     "w": 47,
     "h": 87
@@ -986,10 +986,10 @@
   },
   "highlander_attack_06_team": {
    "frame": {
-    "x": 1160,
-    "y": 85,
+    "x": 766,
+    "y": 433,
     "w": 55,
-    "h": 74
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -997,7 +997,7 @@
     "x": 145,
     "y": 150,
     "w": 55,
-    "h": 74
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1010,18 +1010,18 @@
   },
   "highlander_attack_07": {
    "frame": {
-    "x": 427,
-    "y": 2,
+    "x": 110,
+    "y": 148,
     "w": 73,
-    "h": 102
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 139,
-    "y": 143,
+    "y": 142,
     "w": 73,
-    "h": 102
+    "h": 103
    },
    "sourceSize": {
     "w": 308,
@@ -1034,8 +1034,8 @@
   },
   "highlander_attack_07_team": {
    "frame": {
-    "x": 1044,
-    "y": 347,
+    "x": 683,
+    "y": 536,
     "w": 52,
     "h": 79
    },
@@ -1058,8 +1058,8 @@
   },
   "highlander_attack_08": {
    "frame": {
-    "x": 655,
-    "y": 2,
+    "x": 420,
+    "y": 508,
     "w": 90,
     "h": 93
    },
@@ -1082,8 +1082,8 @@
   },
   "highlander_attack_08_team": {
    "frame": {
-    "x": 1108,
-    "y": 87,
+    "x": 715,
+    "y": 266,
     "w": 48,
     "h": 80
    },
@@ -1106,8 +1106,8 @@
   },
   "highlander_attack_09": {
    "frame": {
-    "x": 417,
-    "y": 320,
+    "x": 269,
+    "y": 106,
     "w": 70,
     "h": 100
    },
@@ -1130,8 +1130,8 @@
   },
   "highlander_attack_09_team": {
    "frame": {
-    "x": 941,
-    "y": 268,
+    "x": 686,
+    "y": 2,
     "w": 46,
     "h": 84
    },
@@ -1154,18 +1154,18 @@
   },
   "highlander_hit_00": {
    "frame": {
-    "x": 646,
-    "y": 202,
-    "w": 82,
-    "h": 92
+    "x": 439,
+    "y": 97,
+    "w": 84,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 132,
-    "w": 82,
-    "h": 92
+    "x": 92,
+    "y": 138,
+    "w": 84,
+    "h": 89
    },
    "sourceSize": {
     "w": 308,
@@ -1178,18 +1178,18 @@
   },
   "highlander_hit_00_team": {
    "frame": {
-    "x": 1078,
-    "y": 174,
-    "w": 56,
-    "h": 80
+    "x": 767,
+    "y": 257,
+    "w": 62,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 133,
-    "w": 56,
-    "h": 80
+    "x": 108,
+    "y": 137,
+    "w": 62,
+    "h": 78
    },
    "sourceSize": {
     "w": 308,
@@ -1202,18 +1202,18 @@
   },
   "highlander_hit_01": {
    "frame": {
-    "x": 338,
-    "y": 222,
-    "w": 75,
-    "h": 103
+    "x": 406,
+    "y": 410,
+    "w": 82,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 120,
-    "w": 75,
-    "h": 103
+    "x": 91,
+    "y": 133,
+    "w": 82,
+    "h": 94
    },
    "sourceSize": {
     "w": 308,
@@ -1226,18 +1226,18 @@
   },
   "highlander_hit_01_team": {
    "frame": {
-    "x": 731,
-    "y": 99,
-    "w": 53,
-    "h": 91
+    "x": 652,
+    "y": 270,
+    "w": 59,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 120,
-    "w": 53,
-    "h": 91
+    "x": 107,
+    "y": 132,
+    "w": 59,
+    "h": 83
    },
    "sourceSize": {
     "w": 308,
@@ -1250,18 +1250,18 @@
   },
   "highlander_hit_02": {
    "frame": {
-    "x": 340,
-    "y": 111,
+    "x": 195,
+    "y": 213,
     "w": 71,
-    "h": 103
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 114,
-    "y": 121,
+    "y": 125,
     "w": 71,
-    "h": 103
+    "h": 100
    },
    "sourceSize": {
     "w": 308,
@@ -1274,18 +1274,18 @@
   },
   "highlander_hit_02_team": {
    "frame": {
-    "x": 285,
-    "y": 330,
-    "w": 47,
-    "h": 88
+    "x": 492,
+    "y": 381,
+    "w": 48,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 128,
-    "y": 124,
-    "w": 47,
-    "h": 88
+    "y": 127,
+    "w": 48,
+    "h": 86
    },
    "sourceSize": {
     "w": 308,
@@ -1298,18 +1298,18 @@
   },
   "highlander_hit_03": {
    "frame": {
-    "x": 359,
-    "y": 2,
-    "w": 64,
-    "h": 103
+    "x": 127,
+    "y": 505,
+    "w": 61,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 134,
-    "y": 122,
-    "w": 64,
-    "h": 103
+    "y": 121,
+    "w": 61,
+    "h": 104
    },
    "sourceSize": {
     "w": 308,
@@ -1322,18 +1322,18 @@
   },
   "highlander_hit_03_team": {
    "frame": {
-    "x": 1019,
-    "y": 2,
+    "x": 596,
+    "y": 370,
     "w": 49,
-    "h": 83
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 130,
+    "y": 129,
     "w": 49,
-    "h": 83
+    "h": 84
    },
    "sourceSize": {
     "w": 308,
@@ -1346,8 +1346,8 @@
   },
   "highlander_hit_04": {
    "frame": {
-    "x": 296,
-    "y": 2,
+    "x": 66,
+    "y": 288,
     "w": 59,
     "h": 105
    },
@@ -1370,8 +1370,8 @@
   },
   "highlander_hit_04_team": {
    "frame": {
-    "x": 975,
-    "y": 178,
+    "x": 615,
+    "y": 458,
     "w": 46,
     "h": 84
    },
@@ -1394,18 +1394,18 @@
   },
   "highlander_die_00": {
    "frame": {
-    "x": 951,
-    "y": 2,
-    "w": 64,
-    "h": 84
+    "x": 467,
+    "y": 288,
+    "w": 76,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 132,
-    "w": 64,
-    "h": 84
+    "x": 107,
+    "y": 135,
+    "w": 76,
+    "h": 89
    },
    "sourceSize": {
     "w": 308,
@@ -1418,18 +1418,18 @@
   },
   "highlander_die_00_team": {
    "frame": {
-    "x": 991,
-    "y": 351,
-    "w": 46,
-    "h": 75
+    "x": 833,
+    "y": 257,
+    "w": 55,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 133,
-    "w": 46,
-    "h": 75
+    "x": 122,
+    "y": 137,
+    "w": 55,
+    "h": 76
    },
    "sourceSize": {
     "w": 308,
@@ -1442,18 +1442,18 @@
   },
   "highlander_die_01": {
    "frame": {
-    "x": 749,
-    "y": 2,
-    "w": 97,
-    "h": 89
+    "x": 345,
+    "y": 513,
+    "w": 71,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 121,
-    "w": 97,
-    "h": 89
+    "x": 130,
+    "y": 130,
+    "w": 71,
+    "h": 95
    },
    "sourceSize": {
     "w": 308,
@@ -1466,18 +1466,18 @@
   },
   "highlander_die_01_team": {
    "frame": {
-    "x": 1138,
-    "y": 171,
-    "w": 67,
-    "h": 77
+    "x": 836,
+    "y": 87,
+    "w": 49,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 121,
-    "w": 67,
-    "h": 77
+    "x": 134,
+    "y": 132,
+    "w": 49,
+    "h": 81
    },
    "sourceSize": {
     "w": 308,
@@ -1490,18 +1490,18 @@
   },
   "highlander_die_02": {
    "frame": {
-    "x": 206,
-    "y": 226,
-    "w": 67,
-    "h": 105
+    "x": 501,
+    "y": 190,
+    "w": 85,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 113,
-    "w": 67,
-    "h": 105
+    "x": 134,
+    "y": 135,
+    "w": 85,
+    "h": 87
    },
    "sourceSize": {
     "w": 308,
@@ -1514,18 +1514,18 @@
   },
   "highlander_die_02_team": {
    "frame": {
-    "x": 839,
-    "y": 95,
-    "w": 58,
-    "h": 86
+    "x": 739,
+    "y": 525,
+    "w": 66,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 115,
-    "w": 58,
-    "h": 86
+    "x": 131,
+    "y": 143,
+    "w": 66,
+    "h": 76
    },
    "sourceSize": {
     "w": 308,
@@ -1538,18 +1538,18 @@
   },
   "highlander_die_03": {
    "frame": {
-    "x": 86,
-    "y": 288,
-    "w": 116,
-    "h": 113
+    "x": 343,
+    "y": 2,
+    "w": 76,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 112,
-    "w": 116,
-    "h": 113
+    "x": 135,
+    "y": 131,
+    "w": 76,
+    "h": 93
    },
    "sourceSize": {
     "w": 308,
@@ -1562,18 +1562,18 @@
   },
   "highlander_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 288,
-    "w": 80,
-    "h": 119
+    "x": 783,
+    "y": 172,
+    "w": 49,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 112,
-    "w": 80,
-    "h": 119
+    "x": 135,
+    "y": 134,
+    "w": 49,
+    "h": 81
    },
    "sourceSize": {
     "w": 308,
@@ -1586,18 +1586,18 @@
   },
   "highlander_die_04": {
    "frame": {
-    "x": 113,
+    "x": 502,
     "y": 2,
-    "w": 117,
-    "h": 108
+    "w": 81,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 121,
-    "w": 117,
-    "h": 108
+    "x": 130,
+    "y": 132,
+    "w": 81,
+    "h": 89
    },
    "sourceSize": {
     "w": 308,
@@ -1610,18 +1610,18 @@
   },
   "highlander_die_04_team": {
    "frame": {
-    "x": 626,
-    "y": 104,
-    "w": 101,
-    "h": 94
+    "x": 736,
+    "y": 2,
+    "w": 60,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 127,
-    "w": 101,
-    "h": 94
+    "x": 131,
+    "y": 136,
+    "w": 60,
+    "h": 81
    },
    "sourceSize": {
     "w": 308,
@@ -1634,18 +1634,18 @@
   },
   "highlander_die_05": {
    "frame": {
-    "x": 1142,
-    "y": 252,
-    "w": 133,
-    "h": 65
+    "x": 260,
+    "y": 523,
+    "w": 81,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
-    "y": 156,
-    "w": 133,
-    "h": 65
+    "x": 128,
+    "y": 132,
+    "w": 81,
+    "h": 95
    },
    "sourceSize": {
     "w": 308,
@@ -1658,18 +1658,18 @@
   },
   "highlander_die_05_team": {
    "frame": {
-    "x": 1173,
-    "y": 2,
-    "w": 97,
-    "h": 68
+    "x": 615,
+    "y": 546,
+    "w": 64,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 159,
-    "w": 97,
-    "h": 68
+    "x": 132,
+    "y": 142,
+    "w": 64,
+    "h": 80
    },
    "sourceSize": {
     "w": 308,
@@ -1682,18 +1682,18 @@
   },
   "highlander_die_06": {
    "frame": {
-    "x": 837,
-    "y": 366,
-    "w": 132,
-    "h": 58
+    "x": 796,
+    "y": 339,
+    "w": 86,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 165,
-    "w": 132,
-    "h": 58
+    "x": 126,
+    "y": 148,
+    "w": 86,
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1706,18 +1706,210 @@
   },
   "highlander_die_06_team": {
    "frame": {
-    "x": 1100,
-    "y": 341,
-    "w": 98,
+    "x": 825,
+    "y": 418,
+    "w": 68,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 157,
+    "w": 68,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_die_07": {
+   "frame": {
+    "x": 514,
+    "y": 561,
+    "w": 97,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 126,
+    "y": 172,
+    "w": 97,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_die_07_team": {
+   "frame": {
+    "x": 809,
+    "y": 512,
+    "w": 82,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 175,
-    "w": 98,
+    "x": 131,
+    "y": 176,
+    "w": 82,
     "h": 48
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_00": {
+   "frame": {
+    "x": 236,
+    "y": 317,
+    "w": 70,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 122,
+    "y": 128,
+    "w": 70,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_00_team": {
+   "frame": {
+    "x": 694,
+    "y": 179,
+    "w": 50,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 135,
+    "y": 133,
+    "w": 50,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_01": {
+   "frame": {
+    "x": 190,
+    "y": 2,
+    "w": 67,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 122,
+    "y": 125,
+    "w": 67,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_01_team": {
+   "frame": {
+    "x": 599,
+    "y": 275,
+    "w": 49,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 134,
+    "y": 130,
+    "w": 49,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_02": {
+   "frame": {
+    "x": 102,
+    "y": 397,
+    "w": 65,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 121,
+    "w": 65,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 261
+   },
+   "anchor": {
+    "x": 0.50325,
+    "y": 0.82759
+   }
+  },
+  "highlander_ready_02_team": {
+   "frame": {
+    "x": 514,
+    "y": 471,
+    "w": 47,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 134,
+    "y": 127,
+    "w": 47,
+    "h": 86
    },
    "sourceSize": {
     "w": 308,
@@ -1734,17 +1926,23 @@
    "highlander_idle_00",
    "highlander_idle_01",
    "highlander_idle_02",
+   "highlander_idle_01",
+   "highlander_idle_00",
    "highlander_idle_03",
    "highlander_idle_04",
-   "highlander_idle_05"
+   "highlander_idle_05",
+   "highlander_idle_03"
   ],
   "idle_team": [
    "highlander_idle_00_team",
    "highlander_idle_01_team",
    "highlander_idle_02_team",
+   "highlander_idle_01_team",
+   "highlander_idle_00_team",
    "highlander_idle_03_team",
    "highlander_idle_04_team",
-   "highlander_idle_05_team"
+   "highlander_idle_05_team",
+   "highlander_idle_03_team"
   ],
   "walk": [
    "highlander_walk_00",
@@ -1814,9 +2012,9 @@
    "highlander_die_03",
    "highlander_die_04",
    "highlander_die_05",
-   "highlander_die_05",
    "highlander_die_06",
-   "highlander_die_06"
+   "highlander_die_07",
+   "highlander_die_07"
   ],
   "die_team": [
    "highlander_die_00_team",
@@ -1826,9 +2024,21 @@
    "highlander_die_03_team",
    "highlander_die_04_team",
    "highlander_die_05_team",
-   "highlander_die_05_team",
    "highlander_die_06_team",
-   "highlander_die_06_team"
+   "highlander_die_07_team",
+   "highlander_die_07_team"
+  ],
+  "ready": [
+   "highlander_ready_00",
+   "highlander_ready_01",
+   "highlander_ready_02",
+   "highlander_ready_01"
+  ],
+  "ready_team": [
+   "highlander_ready_00_team",
+   "highlander_ready_01_team",
+   "highlander_ready_02_team",
+   "highlander_ready_01_team"
   ]
  },
  "meta": {
@@ -1837,8 +2047,8 @@
   "image": "highlander.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 428
+   "w": 896,
+   "h": 628
   },
   "scale": "1.5",
   "ageborn": {
@@ -1872,44 +2082,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      293,
+      205,
+      361,
+      254,
+      283,
+      205,
+      332,
+      186,
+      264
      ],
-     "durationMs": 920,
+     "durationMs": 2383,
+     "timing": "idle.small",
+     "tempo": 0.977,
      "anchorsLu": {
       "bladeTip": [
        [
-        24.5,
-        57.1
+        25.2,
+        57.2
        ],
        [
-        25.7,
-        56.2
+        23.5,
+        60.0
        ],
        [
-        25.8,
+        22.6,
+        62.2
+       ],
+       [
+        26.0,
+        56.4
+       ],
+       [
+        25.4,
         54.7
        ],
        [
-        24.9,
-        58.9
-       ],
-       [
-        23.9,
-        60.3
-       ],
-       [
-        23.8,
-        58.4
+        26.7,
+        53.9
        ]
       ]
      }
@@ -2016,23 +2234,25 @@
       0
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
@@ -2090,40 +2310,42 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      33,
+      52,
+      47,
+      47,
+      57
      ],
-     "durationMs": 310,
+     "durationMs": 236,
+     "timing": "hit.light",
+     "tempo": 0.948,
      "anchorsLu": {
       "bladeTip": [
        [
-        -1.8,
+        4.2,
+        53.5
+       ],
+       [
+        1.2,
+        58.4
+       ],
+       [
+        16.6,
         60.0
        ],
        [
-        -10.8,
-        71.8
+        28.0,
+        56.1
        ],
        [
-        8.9,
-        67.0
-       ],
-       [
-        31.0,
-        52.4
-       ],
-       [
-        23.3,
-        59.7
+        24.0,
+        59.2
        ]
       ]
      }
     },
     "die": {
-     "frames": 7,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -2133,74 +2355,118 @@
       3,
       4,
       5,
-      5,
       6,
-      6
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      54,
+      74,
+      94,
+      84,
+      109,
+      89,
+      49,
+      79,
+      99,
+      119
      ],
-     "durationMs": 695,
+     "durationMs": 850,
+     "timing": "die.d1.kneel",
+     "tempo": 0.989,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 504,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 504,
        "offsetLu": [
-        0,
-        24.5
+        4.0,
+        9.5
        ],
        "scale": 0.584
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 672,
        "offsetLu": [
-        0,
-        37.4
+        4.0,
+        20.4
        ],
        "loops": 2,
        "scale": 0.764
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 850,
      "anchorsLu": {
       "bladeTip": [
        [
-        -25.7,
-        56.8
+        -4.3,
+        60.4
        ],
        [
-        -16.4,
-        9.3
+        33.5,
+        49.1
        ],
        [
-        17.8,
-        42.4
+        47.5,
+        15.1
        ],
        [
-        -51.6,
-        10.7
+        41.5,
+        35.2
        ],
        [
-        -53.3,
-        -6.2
+        41.3,
+        33.4
        ],
        [
-        -59.4,
-        11.2
+        39.4,
+        6.5
        ],
        [
-        -54.0,
-        18.9
+        42.5,
+        19.4
+       ],
+       [
+        40.7,
+        2.0
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      182,
+      150,
+      203,
+      160
+     ],
+     "durationMs": 695,
+     "timing": "ready.small",
+     "tempo": 1.069,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        -22.9,
+        54.7
+       ],
+       [
+        -22.8,
+        59.1
+       ],
+       [
+        -21.7,
+        63.5
        ]
       ]
      }

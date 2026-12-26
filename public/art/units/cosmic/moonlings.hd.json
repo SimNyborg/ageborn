@@ -2,9 +2,9 @@
  "frames": {
   "moonlings_idle_00": {
    "frame": {
-    "x": 3056,
+    "x": 653,
     "y": 2,
-    "w": 100,
+    "w": 101,
     "h": 199
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 188,
     "y": 161,
-    "w": 100,
+    "w": 101,
     "h": 199
    },
    "sourceSize": {
@@ -26,8 +26,8 @@
   },
   "moonlings_idle_00_team": {
    "frame": {
-    "x": 170,
-    "y": 223,
+    "x": 1313,
+    "y": 323,
     "w": 76,
     "h": 101
    },
@@ -50,18 +50,18 @@
   },
   "moonlings_idle_01": {
    "frame": {
-    "x": 1993,
+    "x": 229,
     "y": 2,
-    "w": 102,
-    "h": 204
+    "w": 100,
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 157,
-    "w": 102,
-    "h": 204
+    "x": 189,
+    "y": 151,
+    "w": 100,
+    "h": 210
    },
    "sourceSize": {
     "w": 478,
@@ -74,17 +74,17 @@
   },
   "moonlings_idle_01_team": {
    "frame": {
-    "x": 409,
-    "y": 222,
-    "w": 73,
+    "x": 1433,
+    "y": 109,
+    "w": 72,
     "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 236,
-    "w": 73,
+    "x": 203,
+    "y": 234,
+    "w": 72,
     "h": 103
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "moonlings_idle_02": {
    "frame": {
-    "x": 1293,
-    "y": 2,
-    "w": 100,
-    "h": 211
+    "x": 2,
+    "y": 223,
+    "w": 95,
+    "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 150,
-    "w": 100,
-    "h": 211
+    "x": 191,
+    "y": 144,
+    "w": 95,
+    "h": 217
    },
    "sourceSize": {
     "w": 478,
@@ -122,17 +122,17 @@
   },
   "moonlings_idle_02_team": {
    "frame": {
-    "x": 1040,
-    "y": 217,
-    "w": 71,
+    "x": 1097,
+    "y": 342,
+    "w": 70,
     "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 204,
     "y": 232,
-    "w": 71,
+    "w": 70,
     "h": 106
    },
    "sourceSize": {
@@ -146,18 +146,18 @@
   },
   "moonlings_idle_03": {
    "frame": {
-    "x": 1507,
-    "y": 2,
-    "w": 97,
-    "h": 216
+    "x": 301,
+    "y": 216,
+    "w": 100,
+    "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 145,
-    "w": 97,
-    "h": 216
+    "x": 192,
+    "y": 152,
+    "w": 100,
+    "h": 209
    },
    "sourceSize": {
     "w": 478,
@@ -170,18 +170,18 @@
   },
   "moonlings_idle_03_team": {
    "frame": {
-    "x": 1115,
-    "y": 217,
-    "w": 70,
-    "h": 107
+    "x": 1433,
+    "y": 2,
+    "w": 73,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 231,
-    "w": 70,
-    "h": 107
+    "x": 204,
+    "y": 234,
+    "w": 73,
+    "h": 103
    },
    "sourceSize": {
     "w": 478,
@@ -194,18 +194,18 @@
   },
   "moonlings_idle_04": {
    "frame": {
-    "x": 1891,
-    "y": 2,
-    "w": 98,
-    "h": 213
+    "x": 116,
+    "y": 442,
+    "w": 99,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
-    "y": 148,
-    "w": 98,
-    "h": 213
+    "x": 194,
+    "y": 147,
+    "w": 99,
+    "h": 214
    },
    "sourceSize": {
     "w": 478,
@@ -218,18 +218,18 @@
   },
   "moonlings_idle_04_team": {
    "frame": {
-    "x": 1917,
-    "y": 219,
+    "x": 448,
+    "y": 630,
     "w": 72,
-    "h": 105
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 233,
+    "x": 205,
+    "y": 231,
     "w": 72,
-    "h": 105
+    "h": 107
    },
    "sourceSize": {
     "w": 478,
@@ -242,18 +242,18 @@
   },
   "moonlings_idle_05": {
    "frame": {
-    "x": 2840,
-    "y": 2,
-    "w": 97,
-    "h": 206
+    "x": 519,
+    "y": 211,
+    "w": 102,
+    "h": 202
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 155,
-    "w": 97,
-    "h": 206
+    "x": 190,
+    "y": 159,
+    "w": 102,
+    "h": 202
    },
    "sourceSize": {
     "w": 478,
@@ -266,17 +266,17 @@
   },
   "moonlings_idle_05_team": {
    "frame": {
-    "x": 1271,
-    "y": 222,
-    "w": 73,
+    "x": 116,
+    "y": 660,
+    "w": 75,
     "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 204,
     "y": 237,
-    "w": 73,
+    "w": 75,
     "h": 102
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "moonlings_walk_00": {
    "frame": {
-    "x": 2735,
-    "y": 2,
+    "x": 642,
+    "y": 408,
     "w": 101,
     "h": 198
    },
@@ -314,8 +314,8 @@
   },
   "moonlings_walk_00_team": {
    "frame": {
-    "x": 3107,
-    "y": 205,
+    "x": 1180,
+    "y": 547,
     "w": 69,
     "h": 96
    },
@@ -338,7 +338,7 @@
   },
   "moonlings_walk_01": {
    "frame": {
-    "x": 3262,
+    "x": 857,
     "y": 2,
     "w": 101,
     "h": 189
@@ -362,8 +362,8 @@
   },
   "moonlings_walk_01_team": {
    "frame": {
-    "x": 3180,
-    "y": 204,
+    "x": 1471,
+    "y": 323,
     "w": 63,
     "h": 88
    },
@@ -386,8 +386,8 @@
   },
   "moonlings_walk_02": {
    "frame": {
-    "x": 3160,
-    "y": 2,
+    "x": 734,
+    "y": 205,
     "w": 98,
     "h": 198
    },
@@ -410,8 +410,8 @@
   },
   "moonlings_walk_02_team": {
    "frame": {
-    "x": 2339,
-    "y": 218,
+    "x": 1285,
+    "y": 2,
     "w": 73,
     "h": 105
    },
@@ -434,7 +434,7 @@
   },
   "moonlings_walk_03": {
    "frame": {
-    "x": 2415,
+    "x": 439,
     "y": 2,
     "w": 99,
     "h": 205
@@ -458,8 +458,8 @@
   },
   "moonlings_walk_03_team": {
    "frame": {
-    "x": 966,
-    "y": 217,
+    "x": 374,
+    "y": 640,
     "w": 70,
     "h": 109
    },
@@ -482,8 +482,8 @@
   },
   "moonlings_walk_04": {
    "frame": {
-    "x": 1397,
-    "y": 2,
+    "x": 532,
+    "y": 417,
     "w": 106,
     "h": 199
    },
@@ -506,8 +506,8 @@
   },
   "moonlings_walk_04_team": {
    "frame": {
-    "x": 2262,
-    "y": 218,
+    "x": 1208,
+    "y": 2,
     "w": 73,
     "h": 106
    },
@@ -530,8 +530,8 @@
   },
   "moonlings_walk_05": {
    "frame": {
-    "x": 729,
-    "y": 2,
+    "x": 836,
+    "y": 203,
     "w": 120,
     "h": 189
    },
@@ -554,8 +554,8 @@
   },
   "moonlings_walk_05_team": {
    "frame": {
-    "x": 3457,
-    "y": 207,
+    "x": 1177,
+    "y": 447,
     "w": 73,
     "h": 96
    },
@@ -578,7 +578,7 @@
   },
   "moonlings_walk_06": {
    "frame": {
-    "x": 1075,
+    "x": 542,
     "y": 2,
     "w": 107,
     "h": 199
@@ -602,8 +602,8 @@
   },
   "moonlings_walk_06_team": {
    "frame": {
-    "x": 250,
-    "y": 223,
+    "x": 1097,
+    "y": 452,
     "w": 76,
     "h": 100
    },
@@ -626,8 +626,8 @@
   },
   "moonlings_walk_07": {
    "frame": {
-    "x": 968,
-    "y": 2,
+    "x": 322,
+    "y": 429,
     "w": 103,
     "h": 207
    },
@@ -650,8 +650,8 @@
   },
   "moonlings_walk_07_team": {
    "frame": {
-    "x": 2762,
-    "y": 204,
+    "x": 1104,
+    "y": 556,
     "w": 72,
     "h": 100
    },
@@ -674,8 +674,8 @@
   },
   "moonlings_attack_00": {
    "frame": {
-    "x": 2099,
-    "y": 2,
+    "x": 219,
+    "y": 436,
     "w": 99,
     "h": 210
    },
@@ -698,8 +698,8 @@
   },
   "moonlings_attack_00_team": {
    "frame": {
-    "x": 1348,
-    "y": 222,
+    "x": 1285,
+    "y": 111,
     "w": 72,
     "h": 103
    },
@@ -722,8 +722,8 @@
   },
   "moonlings_attack_01": {
    "frame": {
-    "x": 2202,
-    "y": 2,
+    "x": 747,
+    "y": 407,
     "w": 108,
     "h": 191
    },
@@ -746,8 +746,8 @@
   },
   "moonlings_attack_01_team": {
    "frame": {
-    "x": 486,
-    "y": 222,
+    "x": 1254,
+    "y": 428,
     "w": 79,
     "h": 95
    },
@@ -770,8 +770,8 @@
   },
   "moonlings_attack_02": {
    "frame": {
-    "x": 2941,
-    "y": 2,
+    "x": 859,
+    "y": 581,
     "w": 111,
     "h": 180
    },
@@ -794,8 +794,8 @@
   },
   "moonlings_attack_02_team": {
    "frame": {
-    "x": 2416,
-    "y": 211,
+    "x": 1432,
+    "y": 522,
     "w": 82,
     "h": 90
    },
@@ -818,7 +818,7 @@
   },
   "moonlings_attack_03": {
    "frame": {
-    "x": 3367,
+    "x": 1093,
     "y": 2,
     "w": 111,
     "h": 170
@@ -842,8 +842,8 @@
   },
   "moonlings_attack_03_team": {
    "frame": {
-    "x": 2675,
-    "y": 212,
+    "x": 1341,
+    "y": 523,
     "w": 83,
     "h": 88
    },
@@ -866,7 +866,7 @@
   },
   "moonlings_attack_04": {
    "frame": {
-    "x": 275,
+    "x": 2,
     "y": 2,
     "w": 113,
     "h": 217
@@ -890,8 +890,8 @@
   },
   "moonlings_attack_04_team": {
    "frame": {
-    "x": 2186,
-    "y": 216,
+    "x": 219,
+    "y": 650,
     "w": 72,
     "h": 110
    },
@@ -914,8 +914,8 @@
   },
   "moonlings_attack_05": {
    "frame": {
-    "x": 619,
-    "y": 112,
+    "x": 119,
+    "y": 2,
     "w": 106,
     "h": 214
    },
@@ -938,8 +938,8 @@
   },
   "moonlings_attack_05_team": {
    "frame": {
-    "x": 624,
-    "y": 2,
+    "x": 747,
+    "y": 602,
     "w": 74,
     "h": 106
    },
@@ -962,8 +962,8 @@
   },
   "moonlings_attack_06": {
    "frame": {
-    "x": 1782,
-    "y": 2,
+    "x": 625,
+    "y": 205,
     "w": 105,
     "h": 199
    },
@@ -986,8 +986,8 @@
   },
   "moonlings_attack_06_team": {
    "frame": {
-    "x": 88,
-    "y": 223,
+    "x": 2,
+    "y": 663,
     "w": 78,
     "h": 99
    },
@@ -1010,8 +1010,8 @@
   },
   "moonlings_attack_07": {
    "frame": {
-    "x": 2518,
-    "y": 2,
+    "x": 429,
+    "y": 423,
     "w": 99,
     "h": 203
    },
@@ -1034,8 +1034,8 @@
   },
   "moonlings_attack_07_team": {
    "frame": {
-    "x": 1424,
-    "y": 222,
+    "x": 1361,
+    "y": 216,
     "w": 72,
     "h": 103
    },
@@ -1058,18 +1058,18 @@
   },
   "moonlings_hit_00": {
    "frame": {
-    "x": 2621,
-    "y": 2,
-    "w": 110,
-    "h": 182
+    "x": 974,
+    "y": 556,
+    "w": 126,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 178,
-    "w": 110,
-    "h": 182
+    "x": 144,
+    "y": 191,
+    "w": 126,
+    "h": 175
    },
    "sourceSize": {
     "w": 478,
@@ -1082,18 +1082,18 @@
   },
   "moonlings_hit_00_team": {
    "frame": {
-    "x": 1189,
-    "y": 222,
-    "w": 78,
-    "h": 96
+    "x": 1253,
+    "y": 547,
+    "w": 80,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 242,
-    "w": 78,
-    "h": 96
+    "x": 184,
+    "y": 248,
+    "w": 80,
+    "h": 95
    },
    "sourceSize": {
     "w": 478,
@@ -1106,18 +1106,18 @@
   },
   "moonlings_hit_01": {
    "frame": {
-    "x": 853,
-    "y": 2,
-    "w": 111,
-    "h": 198
+    "x": 960,
+    "y": 195,
+    "w": 129,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 161,
-    "w": 111,
-    "h": 198
+    "x": 138,
+    "y": 189,
+    "w": 129,
+    "h": 177
    },
    "sourceSize": {
     "w": 478,
@@ -1130,18 +1130,18 @@
   },
   "moonlings_hit_01_team": {
    "frame": {
-    "x": 3037,
-    "y": 207,
-    "w": 66,
-    "h": 107
+    "x": 1171,
+    "y": 342,
+    "w": 76,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 227,
-    "w": 66,
-    "h": 107
+    "x": 184,
+    "y": 242,
+    "w": 76,
+    "h": 101
    },
    "sourceSize": {
     "w": 478,
@@ -1154,18 +1154,18 @@
   },
   "moonlings_hit_02": {
    "frame": {
-    "x": 3482,
+    "x": 758,
     "y": 2,
-    "w": 91,
-    "h": 201
+    "w": 95,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 180,
-    "y": 159,
-    "w": 91,
-    "h": 201
+    "y": 166,
+    "w": 95,
+    "h": 197
    },
    "sourceSize": {
     "w": 478,
@@ -1178,18 +1178,18 @@
   },
   "moonlings_hit_02_team": {
    "frame": {
-    "x": 2600,
-    "y": 212,
-    "w": 71,
-    "h": 104
+    "x": 1239,
+    "y": 218,
+    "w": 70,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 232,
-    "w": 71,
-    "h": 104
+    "x": 199,
+    "y": 237,
+    "w": 70,
+    "h": 102
    },
    "sourceSize": {
     "w": 478,
@@ -1202,18 +1202,18 @@
   },
   "moonlings_hit_03": {
    "frame": {
-    "x": 1186,
+    "x": 333,
     "y": 2,
-    "w": 103,
-    "h": 206
+    "w": 102,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 155,
-    "w": 103,
-    "h": 206
+    "x": 191,
+    "y": 153,
+    "w": 102,
+    "h": 208
    },
    "sourceSize": {
     "w": 478,
@@ -1226,17 +1226,17 @@
   },
   "moonlings_hit_03_team": {
    "frame": {
-    "x": 330,
-    "y": 223,
-    "w": 75,
+    "x": 1393,
+    "y": 323,
+    "w": 74,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 237,
-    "w": 75,
+    "x": 203,
+    "y": 236,
+    "w": 74,
     "h": 101
    },
    "sourceSize": {
@@ -1250,8 +1250,8 @@
   },
   "moonlings_hit_04": {
    "frame": {
-    "x": 2314,
-    "y": 2,
+    "x": 200,
+    "y": 220,
     "w": 97,
     "h": 212
    },
@@ -1274,8 +1274,8 @@
   },
   "moonlings_hit_04_team": {
    "frame": {
-    "x": 1500,
-    "y": 222,
+    "x": 1437,
+    "y": 216,
     "w": 72,
     "h": 103
    },
@@ -1298,18 +1298,18 @@
   },
   "moonlings_die_00": {
    "frame": {
-    "x": 1608,
-    "y": 129,
-    "w": 117,
-    "h": 177
+    "x": 859,
+    "y": 396,
+    "w": 103,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 167,
-    "w": 117,
-    "h": 177
+    "x": 179,
+    "y": 179,
+    "w": 103,
+    "h": 181
    },
    "sourceSize": {
     "w": 478,
@@ -1322,18 +1322,18 @@
   },
   "moonlings_die_00_team": {
    "frame": {
-    "x": 2838,
-    "y": 212,
-    "w": 80,
-    "h": 89
+    "x": 1264,
+    "y": 646,
+    "w": 73,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 235,
-    "w": 80,
-    "h": 89
+    "x": 200,
+    "y": 244,
+    "w": 73,
+    "h": 94
    },
    "sourceSize": {
     "w": 478,
@@ -1346,18 +1346,18 @@
   },
   "moonlings_die_01": {
    "frame": {
-    "x": 392,
-    "y": 2,
-    "w": 228,
-    "h": 106
+    "x": 2,
+    "y": 444,
+    "w": 110,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 203,
-    "w": 228,
-    "h": 106
+    "x": 183,
+    "y": 140,
+    "w": 110,
+    "h": 215
    },
    "sourceSize": {
     "w": 478,
@@ -1370,18 +1370,18 @@
   },
   "moonlings_die_01_team": {
    "frame": {
-    "x": 729,
-    "y": 195,
-    "w": 117,
-    "h": 76
+    "x": 295,
+    "y": 650,
+    "w": 75,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
-    "y": 226,
-    "w": 117,
-    "h": 76
+    "x": 194,
+    "y": 222,
+    "w": 75,
+    "h": 109
    },
    "sourceSize": {
     "w": 478,
@@ -1394,18 +1394,18 @@
   },
   "moonlings_die_02": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 129,
-    "h": 217
+    "x": 101,
+    "y": 223,
+    "w": 95,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 161,
-    "w": 129,
-    "h": 217
+    "x": 178,
+    "y": 142,
+    "w": 95,
+    "h": 215
    },
    "sourceSize": {
     "w": 478,
@@ -1418,18 +1418,18 @@
   },
   "moonlings_die_02_team": {
    "frame": {
-    "x": 2518,
-    "y": 209,
-    "w": 78,
-    "h": 116
+    "x": 1362,
+    "y": 2,
+    "w": 67,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 187,
-    "w": 78,
-    "h": 116
+    "x": 198,
+    "y": 228,
+    "w": 67,
+    "h": 105
    },
    "sourceSize": {
     "w": 478,
@@ -1442,18 +1442,18 @@
   },
   "moonlings_die_03": {
    "frame": {
-    "x": 135,
-    "y": 2,
-    "w": 136,
-    "h": 194
+    "x": 405,
+    "y": 214,
+    "w": 110,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 136,
-    "w": 136,
-    "h": 194
+    "x": 175,
+    "y": 158,
+    "w": 110,
+    "h": 205
    },
    "sourceSize": {
     "w": 478,
@@ -1466,18 +1466,18 @@
   },
   "moonlings_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 223,
-    "w": 82,
-    "h": 99
+    "x": 1104,
+    "y": 660,
+    "w": 69,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 206,
-    "w": 82,
-    "h": 99
+    "x": 190,
+    "y": 241,
+    "w": 69,
+    "h": 100
    },
    "sourceSize": {
     "w": 478,
@@ -1490,18 +1490,18 @@
   },
   "moonlings_die_04": {
    "frame": {
-    "x": 1608,
-    "y": 2,
-    "w": 170,
-    "h": 123
+    "x": 966,
+    "y": 376,
+    "w": 127,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 246,
-    "w": 170,
-    "h": 123
+    "x": 164,
+    "y": 184,
+    "w": 127,
+    "h": 176
    },
    "sourceSize": {
     "w": 478,
@@ -1514,18 +1514,18 @@
   },
   "moonlings_die_04_team": {
    "frame": {
-    "x": 3367,
-    "y": 176,
-    "w": 86,
-    "h": 82
+    "x": 1432,
+    "y": 428,
+    "w": 88,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 167,
-    "y": 279,
-    "w": 86,
-    "h": 82
+    "x": 186,
+    "y": 259,
+    "w": 88,
+    "h": 90
    },
    "sourceSize": {
     "w": 478,
@@ -1538,18 +1538,18 @@
   },
   "moonlings_die_05": {
    "frame": {
-    "x": 392,
-    "y": 112,
-    "w": 223,
-    "h": 106
+    "x": 532,
+    "y": 620,
+    "w": 162,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 248,
-    "w": 223,
-    "h": 106
+    "x": 136,
+    "y": 222,
+    "w": 162,
+    "h": 139
    },
    "sourceSize": {
     "w": 478,
@@ -1562,18 +1562,18 @@
   },
   "moonlings_die_05_team": {
    "frame": {
-    "x": 850,
-    "y": 204,
-    "w": 112,
-    "h": 71
+    "x": 1341,
+    "y": 616,
+    "w": 97,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 274,
-    "w": 112,
-    "h": 71
+    "x": 176,
+    "y": 273,
+    "w": 97,
+    "h": 83
    },
    "sourceSize": {
     "w": 478,
@@ -1586,18 +1586,18 @@
   },
   "moonlings_die_06": {
    "frame": {
-    "x": 1993,
-    "y": 216,
-    "w": 189,
-    "h": 110
+    "x": 962,
+    "y": 2,
+    "w": 127,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 258,
-    "w": 189,
-    "h": 110
+    "x": 156,
+    "y": 184,
+    "w": 127,
+    "h": 177
    },
    "sourceSize": {
     "w": 478,
@@ -1610,18 +1610,18 @@
   },
   "moonlings_die_06_team": {
    "frame": {
-    "x": 3262,
-    "y": 195,
-    "w": 94,
-    "h": 75
+    "x": 1177,
+    "y": 660,
+    "w": 83,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
-    "y": 280,
-    "w": 94,
-    "h": 75
+    "x": 183,
+    "y": 256,
+    "w": 83,
+    "h": 98
    },
    "sourceSize": {
     "w": 478,
@@ -1634,18 +1634,18 @@
   },
   "moonlings_die_07": {
    "frame": {
-    "x": 1729,
-    "y": 219,
-    "w": 184,
-    "h": 105
+    "x": 1093,
+    "y": 176,
+    "w": 142,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 259,
-    "w": 184,
-    "h": 105
+    "x": 150,
+    "y": 197,
+    "w": 142,
+    "h": 162
    },
    "sourceSize": {
     "w": 478,
@@ -1658,18 +1658,18 @@
   },
   "moonlings_die_07_team": {
    "frame": {
-    "x": 2941,
-    "y": 186,
-    "w": 92,
-    "h": 77
+    "x": 1341,
+    "y": 428,
+    "w": 87,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 276,
-    "w": 92,
-    "h": 77
+    "x": 182,
+    "y": 264,
+    "w": 87,
+    "h": 91
    },
    "sourceSize": {
     "w": 478,
@@ -1686,17 +1686,23 @@
    "moonlings_idle_00",
    "moonlings_idle_01",
    "moonlings_idle_02",
+   "moonlings_idle_01",
+   "moonlings_idle_00",
    "moonlings_idle_03",
    "moonlings_idle_04",
-   "moonlings_idle_05"
+   "moonlings_idle_05",
+   "moonlings_idle_03"
   ],
   "idle_team": [
    "moonlings_idle_00_team",
    "moonlings_idle_01_team",
    "moonlings_idle_02_team",
+   "moonlings_idle_01_team",
+   "moonlings_idle_00_team",
    "moonlings_idle_03_team",
    "moonlings_idle_04_team",
-   "moonlings_idle_05_team"
+   "moonlings_idle_05_team",
+   "moonlings_idle_03_team"
   ],
   "walk": [
    "moonlings_walk_00",
@@ -1754,24 +1760,24 @@
   ],
   "die": [
    "moonlings_die_00",
+   "moonlings_die_00",
    "moonlings_die_01",
    "moonlings_die_02",
    "moonlings_die_03",
    "moonlings_die_04",
    "moonlings_die_05",
    "moonlings_die_06",
-   "moonlings_die_06",
    "moonlings_die_07",
    "moonlings_die_07"
   ],
   "die_team": [
+   "moonlings_die_00_team",
    "moonlings_die_00_team",
    "moonlings_die_01_team",
    "moonlings_die_02_team",
    "moonlings_die_03_team",
    "moonlings_die_04_team",
    "moonlings_die_05_team",
-   "moonlings_die_06_team",
    "moonlings_die_06_team",
    "moonlings_die_07_team",
    "moonlings_die_07_team"
@@ -1783,15 +1789,15 @@
   "image": "moonlings.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 328
+   "w": 1536,
+   "h": 764
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.moonlings",
    "name": "Moonling",
    "heightLu": 64,
-   "widthLu": 35.0,
+   "widthLu": 34.6,
    "pxPerLu": 2.46,
    "feetPx": [
     238,
@@ -1822,44 +1828,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      313,
+      219,
+      386,
+      271,
+      302,
+      219,
+      355,
+      198,
+      282
      ],
-     "durationMs": 920,
+     "durationMs": 2545,
+     "timing": "idle.small",
+     "tempo": 1.043,
      "anchorsLu": {
       "muzzle": [
        [
-        14.8,
-        39.5
+        14.9,
+        39.2
        ],
        [
-        15.8,
-        40.5
-       ],
-       [
-        16.0,
-        42.8
-       ],
-       [
-        15.4,
-        44.0
-       ],
-       [
-        14.5,
-        43.5
+        14.1,
+        42.4
        ],
        [
         13.8,
-        41.3
+        44.2
+       ],
+       [
+        16.1,
+        42.2
+       ],
+       [
+        16.4,
+        44.3
+       ],
+       [
+        16.1,
+        40.5
        ]
       ]
      }
@@ -2037,34 +2051,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      54,
+      49,
+      49,
+      59
      ],
-     "durationMs": 310,
+     "durationMs": 245,
+     "timing": "hit.light",
+     "tempo": 0.979,
      "anchorsLu": {
       "muzzle": [
        [
-        6.0,
-        42.1
+        1.3,
+        40.7
        ],
        [
-        1.4,
-        51.3
+        -0.8,
+        44.4
        ],
        [
-        9.1,
-        46.2
+        9.8,
+        43.8
        ],
        [
-        16.5,
-        39.2
+        16.3,
+        39.7
        ],
        [
-        14.3,
-        42.4
+        14.4,
+        42.3
        ]
       ]
      }
@@ -2074,84 +2090,89 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
       2,
       3,
       4,
       5,
       6,
-      6,
       7,
       7
      ],
      "durationsMs": [
+      55,
+      60,
+      85,
+      90,
+      85,
+      75,
       45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      80,
+      100,
+      120
      ],
-     "durationMs": 695,
+     "durationMs": 795,
+     "timing": "die.d3.wobble",
+     "tempo": 0.998,
+     "contactStep": 6,
+     "maxTurnDeg": 36.0,
+     "groundAtMs": 450,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 450,
        "offsetLu": [
-        0,
-        23.0
+        -5.2,
+        9.0
        ],
-       "scale": 0.438
+       "scale": 0.432
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 615,
        "offsetLu": [
-        0,
-        35.2
+        -5.2,
+        19.2
        ],
        "loops": 2,
-       "scale": 0.661
+       "scale": 0.658
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 795,
      "anchorsLu": {
       "muzzle": [
        [
-        10.3,
-        42.4
+        12.0,
+        39.1
        ],
        [
-        -27.1,
-        49.9
+        12.9,
+        47.9
        ],
        [
-        -12.0,
-        13.9
+        4.9,
+        45.5
        ],
        [
-        11.9,
-        44.8
+        8.6,
+        41.4
        ],
        [
-        -22.4,
-        31.0
+        1.0,
+        34.8
        ],
        [
-        -34.6,
-        28.1
+        -1.0,
+        26.7
        ],
        [
-        -31.0,
-        27.4
+        -1.4,
+        35.6
        ],
        [
-        -30.1,
-        27.1
+        -1.9,
+        32.1
        ]
       ]
      }

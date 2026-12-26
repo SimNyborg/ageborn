@@ -2,8 +2,8 @@
  "frames": {
   "smg_squad_idle_00": {
    "frame": {
-    "x": 850,
-    "y": 97,
+    "x": 940,
+    "y": 2,
     "w": 57,
     "h": 91
    },
@@ -26,8 +26,8 @@
   },
   "smg_squad_idle_00_team": {
    "frame": {
-    "x": 1348,
-    "y": 2,
+    "x": 1479,
+    "y": 92,
     "w": 43,
     "h": 82
    },
@@ -50,18 +50,18 @@
   },
   "smg_squad_idle_01": {
    "frame": {
-    "x": 753,
+    "x": 303,
     "y": 2,
     "w": 60,
-    "h": 92
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 106,
+    "x": 101,
+    "y": 103,
     "w": 60,
-    "h": 92
+    "h": 95
    },
    "sourceSize": {
     "w": 257,
@@ -74,18 +74,18 @@
   },
   "smg_squad_idle_01_team": {
    "frame": {
-    "x": 1344,
-    "y": 89,
-    "w": 45,
-    "h": 82
+    "x": 1383,
+    "y": 2,
+    "w": 44,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 102,
-    "w": 45,
-    "h": 82
+    "x": 104,
+    "y": 99,
+    "w": 44,
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -98,18 +98,18 @@
   },
   "smg_squad_idle_02": {
    "frame": {
-    "x": 406,
-    "y": 102,
-    "w": 62,
-    "h": 96
+    "x": 239,
+    "y": 2,
+    "w": 60,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 102,
-    "y": 103,
-    "w": 62,
-    "h": 96
+    "y": 101,
+    "w": 60,
+    "h": 97
    },
    "sourceSize": {
     "w": 257,
@@ -122,56 +122,8 @@
   },
   "smg_squad_idle_02_team": {
    "frame": {
-    "x": 1136,
-    "y": 91,
-    "w": 46,
-    "h": 85
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 105,
-    "y": 99,
-    "w": 46,
-    "h": 85
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 221
-   },
-   "anchor": {
-    "x": 0.47471,
-    "y": 0.85973
-   }
-  },
-  "smg_squad_idle_03": {
-   "frame": {
-    "x": 292,
-    "y": 2,
-    "w": 59,
-    "h": 98
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 102,
-    "y": 101,
-    "w": 59,
-    "h": 98
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 221
-   },
-   "anchor": {
-    "x": 0.47471,
-    "y": 0.85973
-   }
-  },
-  "smg_squad_idle_03_team": {
-   "frame": {
-    "x": 1033,
-    "y": 94,
+    "x": 1233,
+    "y": 175,
     "w": 45,
     "h": 86
    },
@@ -192,20 +144,68 @@
     "y": 0.85973
    }
   },
-  "smg_squad_idle_04": {
+  "smg_squad_idle_03": {
    "frame": {
-    "x": 445,
+    "x": 563,
     "y": 2,
-    "w": 58,
-    "h": 96
+    "w": 59,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
+    "x": 102,
+    "y": 104,
+    "w": 59,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 221
+   },
+   "anchor": {
+    "x": 0.47471,
+    "y": 0.85973
+   }
+  },
+  "smg_squad_idle_03_team": {
+   "frame": {
+    "x": 1431,
+    "y": 2,
+    "w": 44,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 105,
+    "y": 100,
+    "w": 44,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 221
+   },
+   "anchor": {
+    "x": 0.47471,
+    "y": 0.85973
+   }
+  },
+  "smg_squad_idle_04": {
+   "frame": {
+    "x": 370,
+    "y": 101,
+    "w": 58,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 102,
     "y": 102,
     "w": 58,
-    "h": 96
+    "h": 97
    },
    "sourceSize": {
     "w": 257,
@@ -218,18 +218,18 @@
   },
   "smg_squad_idle_04_team": {
    "frame": {
-    "x": 1144,
+    "x": 1479,
     "y": 2,
-    "w": 42,
-    "h": 85
+    "w": 43,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
+    "x": 105,
     "y": 98,
-    "w": 42,
-    "h": 85
+    "w": 43,
+    "h": 86
    },
    "sourceSize": {
     "w": 257,
@@ -242,18 +242,18 @@
   },
   "smg_squad_idle_05": {
    "frame": {
-    "x": 632,
-    "y": 2,
-    "w": 58,
-    "h": 94
+    "x": 879,
+    "y": 94,
+    "w": 57,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 104,
-    "w": 58,
-    "h": 94
+    "x": 102,
+    "y": 106,
+    "w": 57,
+    "h": 92
    },
    "sourceSize": {
     "w": 257,
@@ -266,17 +266,17 @@
   },
   "smg_squad_idle_05_team": {
    "frame": {
-    "x": 1339,
-    "y": 176,
-    "w": 42,
+    "x": 1384,
+    "y": 179,
+    "w": 43,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 101,
-    "w": 42,
+    "x": 105,
+    "y": 102,
+    "w": 43,
     "h": 83
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "smg_squad_walk_00": {
    "frame": {
-    "x": 911,
-    "y": 97,
+    "x": 816,
+    "y": 94,
     "w": 59,
     "h": 90
    },
@@ -314,7 +314,7 @@
   },
   "smg_squad_walk_00_team": {
    "frame": {
-    "x": 1237,
+    "x": 881,
     "y": 2,
     "w": 52,
     "h": 83
@@ -338,8 +338,8 @@
   },
   "smg_squad_walk_01": {
    "frame": {
-    "x": 720,
-    "y": 195,
+    "x": 1001,
+    "y": 2,
     "w": 57,
     "h": 87
    },
@@ -362,8 +362,8 @@
   },
   "smg_squad_walk_01_team": {
    "frame": {
-    "x": 1393,
-    "y": 88,
+    "x": 1283,
+    "y": 89,
     "w": 45,
     "h": 81
    },
@@ -386,8 +386,8 @@
   },
   "smg_squad_walk_02": {
    "frame": {
-    "x": 658,
-    "y": 100,
+    "x": 689,
+    "y": 2,
     "w": 58,
     "h": 93
    },
@@ -410,8 +410,8 @@
   },
   "smg_squad_walk_02_team": {
    "frame": {
-    "x": 1136,
-    "y": 180,
+    "x": 1175,
+    "y": 2,
     "w": 50,
     "h": 84
    },
@@ -434,8 +434,8 @@
   },
   "smg_squad_walk_03": {
    "frame": {
-    "x": 536,
-    "y": 101,
+    "x": 755,
+    "y": 2,
     "w": 57,
     "h": 95
    },
@@ -458,8 +458,8 @@
   },
   "smg_squad_walk_03_team": {
    "frame": {
-    "x": 1082,
-    "y": 91,
+    "x": 1119,
+    "y": 95,
     "w": 50,
     "h": 85
    },
@@ -482,7 +482,7 @@
   },
   "smg_squad_walk_04": {
    "frame": {
-    "x": 1016,
+    "x": 816,
     "y": 2,
     "w": 61,
     "h": 88
@@ -506,8 +506,8 @@
   },
   "smg_squad_walk_04_team": {
    "frame": {
-    "x": 1288,
-    "y": 177,
+    "x": 1282,
+    "y": 2,
     "w": 47,
     "h": 83
    },
@@ -530,8 +530,8 @@
   },
   "smg_squad_walk_05": {
    "frame": {
-    "x": 1234,
-    "y": 90,
+    "x": 501,
+    "y": 2,
     "w": 56,
     "h": 83
    },
@@ -554,8 +554,8 @@
   },
   "smg_squad_walk_05_team": {
    "frame": {
-    "x": 1463,
-    "y": 2,
+    "x": 1431,
+    "y": 179,
     "w": 45,
     "h": 79
    },
@@ -578,8 +578,8 @@
   },
   "smg_squad_walk_06": {
    "frame": {
-    "x": 974,
-    "y": 95,
+    "x": 1062,
+    "y": 2,
     "w": 55,
     "h": 89
    },
@@ -602,8 +602,8 @@
   },
   "smg_squad_walk_06_team": {
    "frame": {
-    "x": 1082,
-    "y": 180,
+    "x": 1121,
+    "y": 2,
     "w": 50,
     "h": 85
    },
@@ -626,8 +626,8 @@
   },
   "smg_squad_walk_07": {
    "frame": {
-    "x": 694,
-    "y": 2,
+    "x": 940,
+    "y": 97,
     "w": 55,
     "h": 93
    },
@@ -650,8 +650,8 @@
   },
   "smg_squad_walk_07_team": {
    "frame": {
-    "x": 536,
-    "y": 200,
+    "x": 1065,
+    "y": 95,
     "w": 50,
     "h": 82
    },
@@ -674,8 +674,8 @@
   },
   "smg_squad_attack_00": {
    "frame": {
-    "x": 472,
-    "y": 102,
+    "x": 306,
+    "y": 101,
     "w": 60,
     "h": 95
    },
@@ -698,7 +698,7 @@
   },
   "smg_squad_attack_00_team": {
    "frame": {
-    "x": 1186,
+    "x": 1384,
     "y": 91,
     "w": 44,
     "h": 84
@@ -722,7 +722,7 @@
   },
   "smg_squad_attack_01": {
    "frame": {
-    "x": 817,
+    "x": 163,
     "y": 2,
     "w": 65,
     "h": 91
@@ -746,8 +746,8 @@
   },
   "smg_squad_attack_01_team": {
    "frame": {
-    "x": 1385,
-    "y": 175,
+    "x": 1228,
+    "y": 90,
     "w": 51,
     "h": 81
    },
@@ -770,7 +770,7 @@
   },
   "smg_squad_attack_02": {
    "frame": {
-    "x": 945,
+    "x": 92,
     "y": 2,
     "w": 67,
     "h": 89
@@ -794,8 +794,8 @@
   },
   "smg_squad_attack_02_team": {
    "frame": {
-    "x": 406,
-    "y": 202,
+    "x": 1057,
+    "y": 181,
     "w": 58,
     "h": 79
    },
@@ -818,7 +818,7 @@
   },
   "smg_squad_attack_03": {
    "frame": {
-    "x": 355,
+    "x": 2,
     "y": 2,
     "w": 86,
     "h": 96
@@ -842,8 +842,8 @@
   },
   "smg_squad_attack_03_team": {
    "frame": {
-    "x": 658,
-    "y": 197,
+    "x": 999,
+    "y": 181,
     "w": 54,
     "h": 85
    },
@@ -866,8 +866,8 @@
   },
   "smg_squad_attack_04": {
    "frame": {
-    "x": 850,
-    "y": 192,
+    "x": 170,
+    "y": 97,
     "w": 65,
     "h": 90
    },
@@ -890,8 +890,8 @@
   },
   "smg_squad_attack_04_team": {
    "frame": {
-    "x": 590,
-    "y": 200,
+    "x": 1229,
+    "y": 2,
     "w": 49,
     "h": 82
    },
@@ -914,8 +914,8 @@
   },
   "smg_squad_attack_05": {
    "frame": {
-    "x": 720,
-    "y": 99,
+    "x": 239,
+    "y": 103,
     "w": 63,
     "h": 92
    },
@@ -938,8 +938,8 @@
   },
   "smg_squad_attack_05_team": {
    "frame": {
-    "x": 1293,
-    "y": 2,
+    "x": 1173,
+    "y": 91,
     "w": 51,
     "h": 83
    },
@@ -962,7 +962,7 @@
   },
   "smg_squad_attack_06": {
    "frame": {
-    "x": 507,
+    "x": 367,
     "y": 2,
     "w": 60,
     "h": 95
@@ -986,8 +986,8 @@
   },
   "smg_squad_attack_06_team": {
    "frame": {
-    "x": 1294,
-    "y": 89,
+    "x": 1333,
+    "y": 2,
     "w": 46,
     "h": 83
    },
@@ -1010,8 +1010,8 @@
   },
   "smg_squad_attack_07": {
    "frame": {
-    "x": 571,
-    "y": 2,
+    "x": 755,
+    "y": 101,
     "w": 57,
     "h": 95
    },
@@ -1034,8 +1034,8 @@
   },
   "smg_squad_attack_07_team": {
    "frame": {
-    "x": 1190,
-    "y": 2,
+    "x": 1432,
+    "y": 91,
     "w": 43,
     "h": 84
    },
@@ -1058,18 +1058,18 @@
   },
   "smg_squad_hit_00": {
    "frame": {
-    "x": 919,
-    "y": 191,
-    "w": 63,
-    "h": 89
+    "x": 687,
+    "y": 99,
+    "w": 64,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 109,
-    "w": 63,
-    "h": 89
+    "x": 77,
+    "y": 116,
+    "w": 64,
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -1082,18 +1082,18 @@
   },
   "smg_squad_hit_00_team": {
    "frame": {
-    "x": 472,
-    "y": 201,
-    "w": 57,
-    "h": 81
+    "x": 687,
+    "y": 188,
+    "w": 62,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 105,
-    "w": 57,
-    "h": 81
+    "x": 77,
+    "y": 112,
+    "w": 62,
+    "h": 76
    },
    "sourceSize": {
     "w": 257,
@@ -1106,18 +1106,18 @@
   },
   "smg_squad_hit_01": {
    "frame": {
-    "x": 233,
-    "y": 2,
-    "w": 55,
-    "h": 102
+    "x": 432,
+    "y": 91,
+    "w": 62,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 95,
-    "w": 55,
-    "h": 102
+    "x": 76,
+    "y": 111,
+    "w": 62,
+    "h": 90
    },
    "sourceSize": {
     "w": 257,
@@ -1130,18 +1130,18 @@
   },
   "smg_squad_hit_01_team": {
    "frame": {
-    "x": 886,
-    "y": 2,
-    "w": 55,
-    "h": 91
+    "x": 999,
+    "y": 97,
+    "w": 62,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 91,
-    "w": 55,
-    "h": 91
+    "x": 76,
+    "y": 107,
+    "w": 62,
+    "h": 80
    },
    "sourceSize": {
     "w": 257,
@@ -1154,18 +1154,18 @@
   },
   "smg_squad_hit_02": {
    "frame": {
-    "x": 345,
-    "y": 104,
-    "w": 57,
-    "h": 98
+    "x": 563,
+    "y": 100,
+    "w": 59,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 93,
-    "y": 100,
-    "w": 57,
-    "h": 98
+    "y": 105,
+    "w": 59,
+    "h": 94
    },
    "sourceSize": {
     "w": 257,
@@ -1178,18 +1178,18 @@
   },
   "smg_squad_hit_02_team": {
    "frame": {
-    "x": 1031,
-    "y": 188,
-    "w": 47,
-    "h": 87
+    "x": 1333,
+    "y": 89,
+    "w": 46,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 96,
-    "w": 47,
-    "h": 87
+    "x": 95,
+    "y": 101,
+    "w": 46,
+    "h": 83
    },
    "sourceSize": {
     "w": 257,
@@ -1202,18 +1202,18 @@
   },
   "smg_squad_hit_03": {
    "frame": {
-    "x": 787,
-    "y": 98,
+    "x": 626,
+    "y": 2,
     "w": 59,
-    "h": 92
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 106,
+    "y": 105,
     "w": 59,
-    "h": 92
+    "h": 93
    },
    "sourceSize": {
     "w": 257,
@@ -1226,18 +1226,18 @@
   },
   "smg_squad_hit_03_team": {
    "frame": {
-    "x": 1236,
-    "y": 177,
-    "w": 48,
-    "h": 83
+    "x": 1282,
+    "y": 175,
+    "w": 47,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
+    "x": 104,
     "y": 102,
-    "w": 48,
-    "h": 83
+    "w": 47,
+    "h": 82
    },
    "sourceSize": {
     "w": 257,
@@ -1250,10 +1250,10 @@
   },
   "smg_squad_hit_04": {
    "frame": {
-    "x": 597,
-    "y": 101,
+    "x": 626,
+    "y": 99,
     "w": 57,
-    "h": 95
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
@@ -1261,7 +1261,7 @@
     "x": 101,
     "y": 103,
     "w": 57,
-    "h": 95
+    "h": 96
    },
    "sourceSize": {
     "w": 257,
@@ -1274,18 +1274,18 @@
   },
   "smg_squad_hit_04_team": {
    "frame": {
-    "x": 1190,
-    "y": 179,
+    "x": 1480,
+    "y": 178,
     "w": 42,
-    "h": 84
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
-    "y": 99,
+    "y": 100,
     "w": 42,
-    "h": 84
+    "h": 83
    },
    "sourceSize": {
     "w": 257,
@@ -1298,18 +1298,18 @@
   },
   "smg_squad_die_00": {
    "frame": {
-    "x": 1395,
+    "x": 431,
     "y": 2,
-    "w": 64,
-    "h": 80
+    "w": 66,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 110,
-    "w": 64,
-    "h": 80
+    "x": 88,
+    "y": 113,
+    "w": 66,
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -1322,18 +1322,18 @@
   },
   "smg_squad_die_00_team": {
    "frame": {
-    "x": 1463,
-    "y": 85,
-    "w": 52,
-    "h": 76
+    "x": 1119,
+    "y": 184,
+    "w": 55,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 106,
-    "w": 52,
-    "h": 76
+    "x": 90,
+    "y": 109,
+    "w": 55,
+    "h": 77
    },
    "sourceSize": {
     "w": 257,
@@ -1346,18 +1346,18 @@
   },
   "smg_squad_die_01": {
    "frame": {
-    "x": 2,
-    "y": 200,
-    "w": 96,
-    "h": 81
+    "x": 498,
+    "y": 91,
+    "w": 61,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 64,
-    "y": 90,
-    "w": 96,
-    "h": 81
+    "x": 100,
+    "y": 109,
+    "w": 61,
+    "h": 91
    },
    "sourceSize": {
     "w": 257,
@@ -1370,18 +1370,18 @@
   },
   "smg_squad_die_01_team": {
    "frame": {
-    "x": 1081,
-    "y": 2,
-    "w": 59,
-    "h": 85
+    "x": 1333,
+    "y": 176,
+    "w": 47,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 86,
-    "w": 59,
-    "h": 85
+    "x": 103,
+    "y": 105,
+    "w": 47,
+    "h": 81
    },
    "sourceSize": {
     "w": 257,
@@ -1394,18 +1394,18 @@
   },
   "smg_squad_die_02": {
    "frame": {
-    "x": 122,
-    "y": 136,
-    "w": 74,
-    "h": 114
+    "x": 432,
+    "y": 186,
+    "w": 69,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 75,
-    "w": 74,
-    "h": 114
+    "x": 100,
+    "y": 121,
+    "w": 69,
+    "h": 77
    },
    "sourceSize": {
     "w": 257,
@@ -1418,18 +1418,18 @@
   },
   "smg_squad_die_02_team": {
    "frame": {
-    "x": 986,
-    "y": 188,
-    "w": 41,
-    "h": 88
+    "x": 816,
+    "y": 190,
+    "w": 67,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 77,
-    "w": 41,
-    "h": 88
+    "x": 100,
+    "y": 117,
+    "w": 67,
+    "h": 76
    },
    "sourceSize": {
     "w": 257,
@@ -1442,18 +1442,18 @@
   },
   "smg_squad_die_03": {
    "frame": {
-    "x": 248,
-    "y": 108,
-    "w": 93,
-    "h": 99
+    "x": 2,
+    "y": 102,
+    "w": 77,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 83,
-    "w": 93,
-    "h": 99
+    "x": 101,
+    "y": 112,
+    "w": 77,
+    "h": 91
    },
    "sourceSize": {
     "w": 257,
@@ -1466,18 +1466,18 @@
   },
   "smg_squad_die_03_team": {
    "frame": {
-    "x": 787,
-    "y": 194,
-    "w": 49,
-    "h": 88
+    "x": 1178,
+    "y": 178,
+    "w": 51,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 83,
-    "w": 49,
-    "h": 88
+    "x": 103,
+    "y": 108,
+    "w": 51,
+    "h": 82
    },
    "sourceSize": {
     "w": 257,
@@ -1490,18 +1490,18 @@
   },
   "smg_squad_die_04": {
    "frame": {
-    "x": 140,
-    "y": 2,
-    "w": 89,
-    "h": 112
+    "x": 83,
+    "y": 102,
+    "w": 83,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 70,
-    "y": 91,
-    "w": 89,
-    "h": 112
+    "x": 97,
+    "y": 121,
+    "w": 83,
+    "h": 81
    },
    "sourceSize": {
     "w": 257,
@@ -1514,18 +1514,18 @@
   },
   "smg_squad_die_04_team": {
    "frame": {
-    "x": 200,
-    "y": 118,
-    "w": 44,
-    "h": 111
+    "x": 94,
+    "y": 191,
+    "w": 75,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 92,
-    "w": 44,
-    "h": 111
+    "x": 99,
+    "y": 117,
+    "w": 75,
+    "h": 74
    },
    "sourceSize": {
     "w": 257,
@@ -1538,18 +1538,18 @@
   },
   "smg_squad_die_05": {
    "frame": {
-    "x": 2,
-    "y": 136,
-    "w": 116,
-    "h": 60
+    "x": 505,
+    "y": 200,
+    "w": 85,
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 134,
-    "w": 116,
-    "h": 60
+    "x": 95,
+    "y": 144,
+    "w": 85,
+    "h": 58
    },
    "sourceSize": {
     "w": 257,
@@ -1562,18 +1562,18 @@
   },
   "smg_squad_die_05_team": {
    "frame": {
-    "x": 1442,
-    "y": 165,
-    "w": 59,
-    "h": 64
+    "x": 887,
+    "y": 194,
+    "w": 85,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 130,
-    "w": 59,
-    "h": 64
+    "x": 99,
+    "y": 146,
+    "w": 85,
+    "h": 52
    },
    "sourceSize": {
     "w": 257,
@@ -1587,17 +1587,17 @@
   "smg_squad_die_06": {
    "frame": {
     "x": 2,
-    "y": 74,
-    "w": 131,
-    "h": 58
+    "y": 197,
+    "w": 88,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 35,
-    "y": 142,
-    "w": 131,
-    "h": 58
+    "x": 93,
+    "y": 135,
+    "w": 88,
+    "h": 67
    },
    "sourceSize": {
     "w": 257,
@@ -1610,18 +1610,18 @@
   },
   "smg_squad_die_06_team": {
    "frame": {
-    "x": 299,
-    "y": 211,
-    "w": 91,
-    "h": 49
+    "x": 173,
+    "y": 202,
+    "w": 88,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 37,
-    "y": 149,
-    "w": 91,
-    "h": 49
+    "x": 98,
+    "y": 135,
+    "w": 88,
+    "h": 62
    },
    "sourceSize": {
     "w": 257,
@@ -1634,18 +1634,18 @@
   },
   "smg_squad_die_07": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 134,
-    "h": 68
+    "x": 265,
+    "y": 202,
+    "w": 88,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 93,
     "y": 143,
-    "w": 134,
-    "h": 68
+    "w": 88,
+    "h": 59
    },
    "sourceSize": {
     "w": 257,
@@ -1658,18 +1658,18 @@
   },
   "smg_squad_die_07_team": {
    "frame": {
-    "x": 200,
-    "y": 233,
-    "w": 95,
-    "h": 48
+    "x": 594,
+    "y": 200,
+    "w": 88,
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 32,
-    "y": 150,
-    "w": 95,
-    "h": 48
+    "x": 98,
+    "y": 144,
+    "w": 88,
+    "h": 56
    },
    "sourceSize": {
     "w": 257,
@@ -1686,17 +1686,23 @@
    "smg_squad_idle_00",
    "smg_squad_idle_01",
    "smg_squad_idle_02",
+   "smg_squad_idle_01",
+   "smg_squad_idle_00",
    "smg_squad_idle_03",
    "smg_squad_idle_04",
-   "smg_squad_idle_05"
+   "smg_squad_idle_05",
+   "smg_squad_idle_03"
   ],
   "idle_team": [
    "smg_squad_idle_00_team",
    "smg_squad_idle_01_team",
    "smg_squad_idle_02_team",
+   "smg_squad_idle_01_team",
+   "smg_squad_idle_00_team",
    "smg_squad_idle_03_team",
    "smg_squad_idle_04_team",
-   "smg_squad_idle_05_team"
+   "smg_squad_idle_05_team",
+   "smg_squad_idle_03_team"
   ],
   "walk": [
    "smg_squad_walk_00",
@@ -1756,10 +1762,10 @@
    "smg_squad_die_00",
    "smg_squad_die_01",
    "smg_squad_die_02",
+   "smg_squad_die_02",
    "smg_squad_die_03",
    "smg_squad_die_04",
    "smg_squad_die_05",
-   "smg_squad_die_06",
    "smg_squad_die_06",
    "smg_squad_die_07",
    "smg_squad_die_07"
@@ -1768,10 +1774,10 @@
    "smg_squad_die_00_team",
    "smg_squad_die_01_team",
    "smg_squad_die_02_team",
+   "smg_squad_die_02_team",
    "smg_squad_die_03_team",
    "smg_squad_die_04_team",
    "smg_squad_die_05_team",
-   "smg_squad_die_06_team",
    "smg_squad_die_06_team",
    "smg_squad_die_07_team",
    "smg_squad_die_07_team"
@@ -1784,14 +1790,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 1536,
-   "h": 284
+   "h": 268
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.smg_squad",
    "name": "SMG Squad",
    "heightLu": 66,
-   "widthLu": 40.2,
+   "widthLu": 39.8,
    "pxPerLu": 1.23,
    "feetPx": [
     122.0,
@@ -1822,44 +1828,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      275,
+      192,
+      339,
+      238,
+      266,
+      192,
+      311,
+      174,
+      247
      ],
-     "durationMs": 920,
+     "durationMs": 2234,
+     "timing": "idle.small",
+     "tempo": 0.916,
      "anchorsLu": {
       "muzzle": [
        [
-        24.6,
-        33.2
+        24.5,
+        33.7
        ],
        [
-        27.8,
-        28.8
+        27.1,
+        29.4
        ],
        [
-        28.9,
-        24.7
+        27.9,
+        24.6
        ],
        [
-        26.7,
-        29.7
+        27.0,
+        30.3
        ],
        [
-        24.9,
-        33.0
+        25.7,
+        31.6
        ],
        [
-        24.8,
-        33.1
+        25.4,
+        32.7
        ]
       ]
      }
@@ -2037,34 +2051,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      32,
+      51,
+      46,
+      46,
+      55
      ],
-     "durationMs": 310,
+     "durationMs": 230,
+     "timing": "hit.light",
+     "tempo": 0.923,
      "anchorsLu": {
       "muzzle": [
        [
-        15.3,
-        36.8
+        10.1,
+        36.1
        ],
        [
-        8.8,
-        47.3
+        7.2,
+        40.3
        ],
        [
-        18.1,
-        40.0
+        19.3,
+        37.2
        ],
        [
-        26.2,
-        31.3
+        26.0,
+        31.8
        ],
        [
-        24.2,
-        34.4
+        24.3,
+        34.2
        ]
       ]
      }
@@ -2076,82 +2092,87 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      57,
+      78,
+      98,
+      88,
+      114,
+      93,
+      52,
+      83,
+      103,
+      124
      ],
-     "durationMs": 695,
+     "durationMs": 890,
+     "timing": "die.d1.kneel",
+     "tempo": 1.034,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 528,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 528,
        "offsetLu": [
-        0,
-        23.8
+        3.9,
+        9.2
        ],
-       "scale": 0.503
+       "scale": 0.497
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 703,
        "offsetLu": [
-        0,
-        36.3
+        3.9,
+        19.8
        ],
        "loops": 2,
-       "scale": 0.709
+       "scale": 0.705
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 890,
      "anchorsLu": {
       "muzzle": [
        [
-        22.0,
-        37.7
+        21.1,
+        35.5
        ],
        [
-        -3.1,
-        55.7
+        26.4,
+        29.8
        ],
        [
-        -34.8,
-        31.0
+        31.7,
+        16.1
        ],
        [
-        10.3,
-        18.4
+        27.1,
+        25.9
        ],
        [
-        -6.4,
-        39.2
+        31.0,
+        9.3
        ],
        [
-        -15.2,
-        37.0
+        27.8,
+        -13.7
        ],
        [
-        -16.8,
-        38.4
+        27.6,
+        -4.7
        ],
        [
-        -16.2,
-        37.0
+        27.0,
+        -11.0
        ]
       ]
      }

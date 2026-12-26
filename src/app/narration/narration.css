@@ -18,8 +18,8 @@
   box-sizing: border-box;
   width: max-content;
   max-width: min(640px, calc(100% - 2 * var(--ui-gutter)));
-  padding: var(--ui-s2) var(--ui-s5) var(--ui-s2) var(--ui-s4);
-  border: 1px solid color-mix(in srgb, var(--ui-primary-light) 28%, transparent);
+  padding: calc(var(--ui-s2) - 1px) calc(var(--ui-s5) - 1px) calc(var(--ui-s2) - 1px) calc(var(--ui-s4) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ui-surface-1) 86%, transparent), color-mix(in srgb, var(--ui-bg) 90%, transparent));
   box-shadow: var(--ui-highlight), var(--ui-e3);

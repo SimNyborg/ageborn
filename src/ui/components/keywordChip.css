@@ -10,7 +10,7 @@
   --kw-ring: rgba(255, 248, 232, 0.3);
   --kw-face-top: var(--ui-surface-3);
   --kw-face-bottom: var(--ui-surface-2);
-  --kw-edge: var(--ui-edge);
+  --kw-edge: var(--ui-rim);
   --kw-lit: var(--ui-text-2);
 }
 
@@ -49,12 +49,10 @@
   height: 28px;
   margin: 0;
   padding: 0 7px 0 3px;
-  border: 1px solid var(--kw-edge);
+  border: var(--ui-rim-w) solid var(--kw-edge);
   border-radius: 999px;
   background: linear-gradient(180deg, var(--kw-face-top), var(--kw-face-bottom));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 2px 0 rgba(10, 8, 24, 0.55);
+  box-shadow: 0 2px 0 rgba(10, 8, 24, 0.55);
   color: #f4efe4;
   font: inherit;
   font-weight: 800;
@@ -109,26 +107,22 @@
 }
 @media (hover: hover) {
   .ui-kw-chip:not(.is-still):hover {
-    border-color: var(--kw-lit);
+    filter: brightness(1.08);
     transform: translateY(-1px);
   }
 }
 /* pressed on pointerdown (U3): the pill dips, its lip flattens */
 .ui-kw-chip:not(.is-still):active {
   transform: scale(var(--ui-press-scale));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: none;
   transition-duration: var(--ui-dur-press);
   transition-timing-function: var(--ui-ease-out);
 }
+/* open: a gold band along the chip's foot, under the same ink rim (no light outline, item 59) */
 .ui-kw-chip.is-open {
-  border-color: var(--ui-text);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 2px color-mix(in srgb, var(--ui-text) 30%, transparent);
-}
-.ui-kw-chip:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
+    inset 0 -3px 0 var(--ui-primary),
+    0 2px 0 rgba(10, 8, 24, 0.55);
 }
 
 /* A card's chips side by side (the card tip, the tray's tip). */

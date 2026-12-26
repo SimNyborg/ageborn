@@ -141,3 +141,9 @@ At field level the two sides never touch the same thing, but git sees one hunk c
 ### Nits
 
 None.
+
+## motion-lib batch 1 round 2 (REVIEW, orchestrator's local review, 2026-12-26): PASS, merged
+
+145c1eca (head 8ba6f3c7) is merged on main-ipy06f. Every round 1 and push 4 FIX item is fixed; the clip contract holds across all 370 changed sheets; sim and content are untouched (SIM_VERSION 10.0.0, content 7261ed9b). The answered request moved to docs/requests/done/.
+
+Batch 2 notes (take them in your next batch, not now): the Future and Cosmic machines' baked ground dust lands two frames after the contact (frame 6 or 5 instead of 4; about 200 ms late live: Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank, Void Skimmer); the Asteroid Golem's slump rebounds above its standing height (cap it at the pre-sit height); the thrown riders hang still about 165 ms through the horse's held tipping step (keep them moving along the arc); the crumple deaths (Sandbag Carrier, Nova Thrower) curl up from the torso after lying flat; the Cave Pup still shares the Hunting Wolves' death; 66 extras sheets lost their empty poseSheet/drop keys (harmless). Evidence under the reviewer's ev_*.jpg (orchestrator scratch). Write DONE at the top of your report for batch 1; the orchestrator sends the GO for batch 2.

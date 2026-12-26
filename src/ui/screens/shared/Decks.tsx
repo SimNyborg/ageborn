@@ -15,7 +15,7 @@
  * full or a deck was tapped, and steps aside while an unlock moment or another caption is on screen.
  */
 import './shared.css';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { haptic } from '../../components/haptics';
 import { CardsIcon, CopyIcon, PencilIcon } from '../../components/icons';
@@ -98,6 +98,34 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
   const { decks, active, choose: play } = useDecks();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const prefix = p.variant === 'army' ? 'deck' : 'home-deck';
+  // Item 59: names too long for the plate together ("WWolf...", "Mamm..." at 667 px) switch the plate to numbers for
+  // the decks not in use, so the lit deck shows its whole name; measured, so short names keep all three.
+  const [numbers, setNumbers] = useState(false);
+  const names = decks.map((d) => d.name).join('\n');
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (p.variant !== 'plate') return undefined;
+    let frame = 0;
+    const cancel = (): void => {
+      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    };
+    const check = (): void => {
+      setNumbers(false);
+      cancel();
+      frame = requestAnimationFrame(() => {
+        const cut = [...(box.current?.querySelectorAll<HTMLElement>('.deck-switch__name') ?? [])].some((n) => n.scrollWidth > n.clientWidth + 1);
+        setNumbers(cut);
+      });
+    };
+    if (typeof requestAnimationFrame !== 'function') return undefined;
+    check();
+    const win = typeof window !== 'undefined' ? window : null;
+    win?.addEventListener('resize', check);
+    return () => {
+      cancel();
+      win?.removeEventListener('resize', check);
+    };
+  }, [names, p.variant]);
   // `p.hint`: the hint is due and nothing else is on screen (Home's plate draws it here; Army draws it over its
   // In battle band, `DeckHint`).
   const hint = useDeckHint(!!p.hint);
@@ -118,7 +146,7 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
     refs.current[next]?.focus();
   }
   return (
-    <div class={`deck-switch deck-switch--${p.variant}`} data-testid={p.testid}>
+    <div class={`deck-switch deck-switch--${p.variant}${numbers ? ' is-numbers' : ''}`} data-testid={p.testid} ref={box}>
       <div class="ui-seg ui-seg--sm deck-switch__seg" role="radiogroup" aria-label={t('ui.decks.title')}>
         <span class="deck-switch__icon" aria-hidden="true" title={t('ui.decks.title')}>
           <CardsIcon size={p.variant === 'army' ? 20 : 18} />
@@ -140,6 +168,7 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
               title={edit ? t('ui.decks.edit') : t('ui.decks.deck', { name: d.name })}
               class={`ui-seg__opt deck-switch__opt${on ? ' is-on' : ''}${d.saved ? '' : ' is-new'}`}
               data-testid={`${prefix}-${d.index}`}
+              data-num={d.index + 1}
               onClick={() => {
                 if (!edit) return choose(d.index);
                 hintDone();
