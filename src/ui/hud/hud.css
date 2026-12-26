@@ -180,6 +180,14 @@
   animation: hud-pop var(--ui-dur-micro) var(--ui-ease-back);
 }
 
+/* A tray card's number key (R5 review R13): under the cost pill, not behind it (it sat at the pill's own corner, so
+   keyboard players never saw 1-4 and only its rim showed below the pill). */
+.hud-card .hud-key {
+  top: 22px;
+  left: 2px;
+  z-index: 3;
+}
+
 /* ---------------------------------------------------------------- denied press (MR-03) */
 
 /* A red flash on the face (120 ms) and a ±4 px shake (the shake runs from the components). */
