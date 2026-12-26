@@ -37,14 +37,19 @@ import { botProfile } from '@/ai';
 import { fuzzCase } from './runs';
 import { LIVE_CASES, playBots, playFixed, type FixedResult } from './sigRuns';
 
-/** Recorded at c05a3fd (2026-12-15) on `contentFor({ signatures: 0 })`; one row re-recorded for SIG-AI job 2, ten for F1-AI. */
+/**
+ * Recorded at c05a3fd (2026-12-15) on `contentFor({ signatures: 0 })`; one row re-recorded for SIG-AI job 2, ten for
+ * F1-AI, two for item 55 design-4 (the Twins' plan, a live content change).
+ */
 const RECORDED: Readonly<Record<string, FixedResult>> = {
   'short pip I vs kettle III': { ticks: 4934, winner: 1, commands: 76, commandHash: 1312727139, finalHash: 2737871901 },
   // F1-AI (2026-12-23); was { ticks: 8340, winner: 1, commands: 173, commandHash: 2928678019, finalHash: 3553136529 }
   'short moss III vs ledger V': { ticks: 8460, winner: 1, commands: 181, commandHash: 3723905343, finalHash: 1601195388 },
   // SIG-AI job 2 (2026-12-21); was { ticks: 9180, winner: 1, commands: 230, commandHash: 1754156796, finalHash: 1879993543 }
   // F1-AI (2026-12-23); was { ticks: 8868, winner: 1, commands: 225, commandHash: 3173638367, finalHash: 1738702654 }
-  'short boomsworth VI vs twins VII': { ticks: 9400, winner: 1, commands: 243, commandHash: 360220365, finalHash: 3939618422 },
+  // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 25 s sooner.
+  // Was { ticks: 9400, winner: 1, commands: 243, commandHash: 360220365, finalHash: 3939618422 }
+  'short boomsworth VI vs twins VII': { ticks: 8900, winner: 1, commands: 233, commandHash: 3064463040, finalHash: 2698767489 },
   // F1-AI (2026-12-23); was { ticks: 10200, winner: 0, commands: 287, commandHash: 2100236140, finalHash: 3681025631 }
   'short rook VIII vs tempest VIII': { ticks: 10200, winner: 1, commands: 269, commandHash: 708015063, finalHash: 2431328845 },
   // F1-AI (2026-12-23); was { ticks: 8640, winner: 0, commands: 191, commandHash: 1468617862, finalHash: 2134842517 }
@@ -57,7 +62,9 @@ const RECORDED: Readonly<Record<string, FixedResult>> = {
   // F1-AI (2026-12-23); was { ticks: 8203, winner: 1, commands: 212, commandHash: 663706284, finalHash: 41765557 }
   'w2.stone tempest IX vs ledger VI': { ticks: 7806, winner: 0, commands: 191, commandHash: 1960944714, finalHash: 3408994127 },
   // F1-AI (2026-12-23); was { ticks: 6740, winner: 0, commands: 105, commandHash: 3335350479, finalHash: 2080293842 }
-  'w2.bronze twins VIII vs pip II': { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 },
+  // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 3 s later.
+  // Was { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 }
+  'w2.bronze twins VIII vs pip II': { ticks: 6311, winner: 0, commands: 103, commandHash: 497842615, finalHash: 2273543175 },
   // F1-AI (2026-12-23); was { ticks: 15000, winner: 0, commands: 354, commandHash: 968338122, finalHash: 1609903912 }
   'standard rook IX vs warden X': { ticks: 13320, winner: 1, commands: 316, commandHash: 757734982, finalHash: 3990842446 },
   // F1-AI (2026-12-23); was { ticks: 14500, winner: 0, commands: 338, commandHash: 1403681064, finalHash: 2726631117 }

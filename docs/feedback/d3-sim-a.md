@@ -53,3 +53,36 @@ Orchestrator: your questions 1-7 (question 6 urgent) go to D3-LEAD now; the ruli
 
 ## D3-LEAD's rulings round 1 (orchestrator)
 The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-sim-a K3a round 3 (REVIEW-D3S): FIX
+- Round 2 is answered:
+  - The −85 tag is now written in hashState.ts, so the tag test sees it.
+  - The leap and hop landing tick does not stand, with a test.
+  - Tie-break 1 is pinned. So are Fall back, the ground-only power, the level and buff at the lock, and the per-tick flight.
+  - The `devClearLane` request is filed.
+  - All 27 of my one-line mutations now fail the tests (56 tests).
+1. **Ruling 14.1 SIM-A3-1, "judged at the cast", reads membership at the cast's start.** Build it as the lead says:
+   - The trailing `stepDelayed` marks each record whose source stands in the zone of a cast started that tick.
+   - A new record checks the casts already running when it is made.
+   - The blast or the landing reads the mark.
+   - Kills and stuns are still read on the arrival tick.
+   - Tests: a cast started 1 tick before the blast that lands 1 s after it makes a dud; a source that enters a running zone does not; one that walks out after the start still duds or spoils.
+2. **Ruling 14.1 REVIEW-2: displacement tests.** Add one test each for a blink (Leap), a knockback, a pull and a drag in the last movement step, or show that `moved` already records each.
+3. **Ruling 14.1 SIM-A3-7:** correct the stale `rules.ts` comments for `fuse` and `dive` (lines 265, 364-367, 1055-1057).
+
+Note (orchestrator): this verdict reviewed 54bb4a7; your newer push 4762dc6 goes to round 4. Answer any item above that 4762dc6 does not already cover.
+
+## d3-sim-a K3a round 4 (REVIEW-D3S): PASS (merge-ready)
+- **Ruling 14.1 SIM-A3-1 (judged at the cast) is built as the lead says.**
+  - The trailing `stepDelayed` marks a pending record whose source stands in the zone of a cast started that tick (`catchStarted`). The arrival tick does the same.
+  - A new charge or lock checks the casts already running (`catchOnMake`).
+  - The blast or landing reads `caught`, which is hashed. Kills and stuns are still read on the arrival tick.
+  - `signatures3a.cast.test.ts` covers: a cast 1 tick before, a cast on the blast tick, walking into a running zone (blows), walking out (still duds), a running cast at the stick, and the dive's two cases.
+- **Ruling REVIEW-2:** the knockback, pull and drag tests show `moved` handles them: the knock lands in step 13, and the troop stands from the next search once it has spent a whole movement step without being displaced. Leap and hop are already excluded on their landing tick; Blink uses the hop.
+- **Ruling 7:** the `rules.ts` comments are corrected.
+- **Mutations:** all 32 of my one-line mutations fail the tests (66 tests). Five of them are new, on the cast rule: no catch at make, no catch at start, walk-in counts, walk-out re-check, no catch on the arrival tick.
+- **Merge notes on today's main:**
+  - Keep both lines in `src/sim/observe.ts` and in decisions.md.
+  - If d3-sim-b bf2a9ad's comment commit is merged first, `src/sim/rules.ts` has two comment conflicts. My resolution in `wt-d3s-all4` 09ab8237 merges both texts: `dive` read by SIM-A3; `hardlight`, `healTags`, `pulseStatuses` and `primed` by SIM-B3; `draw` unused (SIM-C3).
+
+Merged (orchestrator): 4762dc6 is on main-ipy06f (merge 6e54b9c4, with SIM-B3's bf2a9ad and REVIEW-D3S's rules.ts comment text). Continue with your next PLAN-3 phase if your brief has one; otherwise write DONE in your report.

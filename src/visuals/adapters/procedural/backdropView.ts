@@ -45,12 +45,13 @@ import { mulberry32, type CosmeticRng } from '@/core/rng';
 import { AGES } from '../../ages';
 import type { PartBaker } from '../../bake';
 import { arenaId, GROUND_FRAME, groundAmbient, MID_FRAME, paintGround, paintMid, type ArenaId } from '../../backdrops/ground';
+import { groundOf, VERGE_FRAME, vergeShows, weatherFalls, type GroundId } from '../../ageGround';
 import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouettes';
 import { extraAmbient, finishLayer } from '../../backdrops/lighting';
 import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
 import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
-import { CLOUD_TINT, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
+import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
 import { backdropId, BACKDROP_THEMES, isNightSky, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeGround, themeLayer, themeProps, themeSky, type BackdropTheme, type PropGradeRect } from '../../backdrops/themes';
 import { BACKDROP_PALETTES, desaturate, mix } from '../../palette';
 import { WORLD } from '../../style';
@@ -173,8 +174,13 @@ export const PRERENDERED_BACKDROP_AGES: readonly AgeId[] = (Object.keys(SCENE_AR
 export function backdropLayerUrl(age: AgeId, file: string, scene = 'classic'): string {
   return `${sceneDir(age, scene) ?? `art/backdrops/${age}/`}${file}`;
 }
-export function groundImageUrl(arena: ArenaId): string {
-  return `art/ground/${arena}.webp`;
+/** A ground's pre-rendered image (`grounds.py`), relative to the base URL. */
+export function groundImageUrl(ground: GroundId): string {
+  return `art/ground/${ground}.webp`;
+}
+/** An arena's verge strip (`grounds.py` `render_verge`), relative to the base URL. */
+export function vergeImageUrl(arena: ArenaId): string {
+  return `art/ground/verge/${arena}.webp`;
 }
 
 /** A (age, drawn scene) pair as a key. */
@@ -211,12 +217,21 @@ export class BackdropTextures {
 
   /**
    * Starts loading the scenes of these ages (each age's classic scene, or the scene `scenes` names for
-   * it) and these arenas' grounds (idempotent). Only what a match shows is ever requested.
+   * it), the grounds those looks stand on, these grounds and these arenas' verge strips (idempotent). Only
+   * what a match shows is ever requested.
    */
-  prefetch(ages: readonly AgeId[], arenas: readonly ArenaId[] = [], scenes: readonly { age: AgeId; scene: string }[] = []): void {
-    for (const a of ages) if (!scenes.some((s) => s.age === a)) this.loadScene(a, 'classic');
-    for (const s of scenes) this.loadScene(s.age, s.scene);
-    for (const a of arenas) this.loadGround(a);
+  prefetch(ages: readonly AgeId[], grounds: readonly GroundId[] = [], scenes: readonly { age: AgeId; scene: string }[] = [], verges: readonly ArenaId[] = []): void {
+    for (const a of ages) {
+      if (scenes.some((s) => s.age === a)) continue;
+      this.loadScene(a, 'classic');
+      this.loadGround(groundOf(a, 'classic'));
+    }
+    for (const s of scenes) {
+      this.loadScene(s.age, s.scene);
+      this.loadGround(groundOf(s.age, drawnScene(s.age, s.scene)));
+    }
+    for (const g of grounds) this.loadGround(g);
+    for (const a of verges) this.loadVerge(a);
   }
 
   /** The loaded data of a scene (null until it arrives, or without art). Starts the load. */
@@ -339,18 +354,26 @@ export class BackdropTextures {
     })();
   }
 
-  private loadGround(arena: ArenaId): void {
-    const key = `ground.${arena}`;
+  private loadGround(ground: GroundId): void {
+    this.loadFlat(`ground.${ground}`, groundImageUrl(ground), `ground "${ground}"`, 'the painted ground is used');
+  }
+
+  private loadVerge(arena: ArenaId): void {
+    this.loadFlat(`verge.${arena}`, vergeImageUrl(arena), `verge strip "${arena}"`, 'the lane shows none');
+  }
+
+  /** Loads a ground or verge image (no ambient life of its own: the arena's weather is the view's). */
+  private loadFlat(key: string, url: string, what: string, fallback: string): void {
     if (!this.canBake || !this.prerendered || this.requested.has(key)) return;
     const token = {};
     this.requested.set(key, token);
-    void this.loadImage(groundImageUrl(arena), GROUND_IMAGE_PX_PER_LU)
+    void this.loadImage(url, GROUND_IMAGE_PX_PER_LU)
       .then((tex) => {
         if (this.requested.get(key) !== token) return;
-        this.images.set(key, { tex, ambient: groundAmbient(arena) });
+        this.images.set(key, { tex, ambient: [] });
         this.version++;
       })
-      .catch((e: unknown) => console.warn(`[visuals] ground "${arena}" failed to load; the painted ground is used`, e));
+      .catch((e: unknown) => console.warn(`[visuals] ${what} failed to load; ${fallback}`, e));
   }
 
   /**
@@ -442,20 +465,29 @@ export class BackdropTextures {
     });
   }
 
-  ground(arena: ArenaId): Painted {
-    const img = this.images.get(`ground.${arena}`);
+  /** A ground's texture: its pre-rendered image once loaded, the code-painted stand-in until then. */
+  ground(ground: GroundId): Painted {
+    const img = this.images.get(`ground.${ground}`);
     if (img) return img;
-    this.loadGround(arena);
-    return this.get(`ground.${arena}`, GROUND_FRAME, (ctx, f) => paintGround(ctx, arena, f));
+    this.loadGround(ground);
+    return this.get(`ground.${ground}`, GROUND_FRAME, (ctx, f) => paintGround(ctx, ground, f));
+  }
+
+  /** An arena's verge strip once loaded (empty before: the strip has no painted stand-in). Starts the load. */
+  verge(arena: ArenaId): Painted {
+    const img = this.images.get(`verge.${arena}`);
+    if (img) return img;
+    this.loadVerge(arena);
+    return NONE;
   }
 
   /**
-   * The arena ground re-graded for a backdrop skin (review 11), cached per arena, theme and base
+   * A ground re-graded for a backdrop skin (review 11), cached per ground, theme and base
    * texture like the themed layers. Null when there is nothing to bake (no DOM, unknown theme). `space`:
    * the half shows a scene in space (hint `weather: 'space'`), where the theme grades the deck but lays no
    * frost, drifts, petals or leaves on it (review 2: Winterfall turned the lane snowy on a moon).
    */
-  groundThemed(arena: ArenaId, skin: string, o: { space?: boolean } = {}): Painted | null {
+  groundThemed(arena: GroundId, skin: string, o: { space?: boolean } = {}): Painted | null {
     const id = backdropId(skin);
     const theme = id ? BACKDROP_THEMES[id] : undefined;
     const th = theme && o.space ? { ...theme, rim: 'none' as const } : theme;
@@ -485,11 +517,14 @@ export class BackdropTextures {
   /**
    * Lets go of every pre-rendered scene not in `keep` (scene keys `<age>.<scene>`) once a wipe ends (PLAN
    * 2b "Memory", review 2: the battle passes the scenes a side still shows or will reach, so this is the
-   * ages both sides have left): see {@link forget}. The grounds stay.
+   * ages both sides have left): see {@link forget}. The grounds the kept scenes stand on stay with them (art-1:
+   * the age owns the ground, so a climb through eight ages holds at most the grounds of the looks on screen and
+   * the next ones, as with the scenes); the verge strips stay.
    */
   release(keep: ReadonlySet<string>): number {
     const ages = new Set<string>([...keep].map((k) => k.slice(0, k.indexOf('.'))));
-    return this.forget({ scenes: keep, ages, grounds: null });
+    const grounds = new Set<string>([...keep].map((k) => groundOf(k.slice(0, k.indexOf('.')) as AgeId, k.slice(k.indexOf('.') + 1))));
+    return this.forget({ scenes: keep, ages, grounds });
   }
 
   /**
@@ -498,13 +533,15 @@ export class BackdropTextures {
    * images in the shared scene file cache, `forgetSceneImages`), and the code-painted stand-ins of the ages
    * and arenas not kept. A scene or ground asked for again later loads again (a load in flight when it was
    * forgotten keeps nothing). `scenes`: scene keys `<age>.<scene>`; `ages`: the ages whose painted
-   * stand-ins stay; `grounds`: the arenas whose ground stays (null: every ground). The views that drew the
+   * stand-ins stay; `grounds`: the grounds that stay (null: every ground); `verges`: the arenas whose verge strip
+   * stays (null or absent: every verge strip). The views that drew the
    * dropped textures are gone when this runs (a match start, the end of a wipe); one still drawing would
    * only upload its texture again. Returns the number of textures let go of.
    */
-  forget(keep: { scenes: ReadonlySet<string>; ages: ReadonlySet<string>; grounds: ReadonlySet<string> | null }): number {
+  forget(keep: { scenes: ReadonlySet<string>; ages: ReadonlySet<string>; grounds: ReadonlySet<string> | null; verges?: ReadonlySet<string> | null }): number {
     let n = 0;
-    const keepGround = (arena: string): boolean => keep.grounds === null || keep.grounds.has(arena);
+    const keepGround = (ground: string): boolean => keep.grounds === null || keep.grounds.has(ground);
+    const keepVerge = (arena: string): boolean => keep.verges == null || keep.verges.has(arena);
     const dirs: string[] = [];
     const grounds: string[] = [];
     const drop = (src: Texture['source']): void => {
@@ -520,7 +557,8 @@ export class BackdropTextures {
     };
     for (const [k, p] of this.images) {
       const ground = k.startsWith('ground.') ? k.slice('ground.'.length) : null;
-      if (ground !== null ? keepGround(ground) : keep.scenes.has(k.slice(k.indexOf('.') + 1))) continue;
+      const verge = k.startsWith('verge.') ? k.slice('verge.'.length) : null;
+      if (verge !== null ? keepVerge(verge) : ground !== null ? keepGround(ground) : keep.scenes.has(k.slice(k.indexOf('.') + 1))) continue;
       drop(p.tex.source);
       this.images.delete(k);
     }
@@ -532,9 +570,13 @@ export class BackdropTextures {
     }
     for (const k of [...this.requested.keys()]) {
       if (k.startsWith('ground.')) {
-        const arena = k.slice('ground.'.length);
-        if (keepGround(arena)) continue;
-        grounds.push(this.baseUrl + groundImageUrl(arena as ArenaId));
+        const ground = k.slice('ground.'.length);
+        if (keepGround(ground)) continue;
+        grounds.push(this.baseUrl + groundImageUrl(ground as GroundId));
+      } else if (k.startsWith('verge.')) {
+        const arena = k.slice('verge.'.length);
+        if (keepVerge(arena)) continue;
+        grounds.push(this.baseUrl + vergeImageUrl(arena as ArenaId));
       } else {
         if (keep.scenes.has(k)) continue;
         const dot = k.indexOf('.');
@@ -543,7 +585,7 @@ export class BackdropTextures {
       }
       this.requested.delete(k);
     }
-    // the code-painted stand-ins (and the themed copies of them) of the ages and arenas not kept
+    // the code-painted stand-ins (and the themed copies of them) of the ages and grounds not kept
     for (const [k, p] of this.cache) {
       const rest = k.slice(k.indexOf('.') + 1);
       const id = rest.split(/[.@~#]/)[0] ?? '';
@@ -661,7 +703,7 @@ export interface Piece {
   under?: boolean;
 }
 
-interface Region {
+export interface Region {
   age: AgeId;
   skin?: string;
   scene?: string;
@@ -952,74 +994,119 @@ class StripLayer {
 }
 
 /**
- * A themed half's ground (review 11): the arena ground re-graded for the half's backdrop skin, laid
- * over the classic ground on that half only and faded across the seam in thin strips, like the sky.
- * The ground art spans [x0, x0 + W] and a mirrored copy [x0 + W, x0 + 2W] (A17.3); a strip reads the
- * texture at the same place the classic sprite shows there.
+ * The ground's look at a piece of the lane (art-1): the ground the piece's age and scene stand on (`ageGround.ts`),
+ * re-graded by the half's backdrop skin (review 11), with or without the theme's frost and leaves (a half in space).
  */
-class GroundSkinLayer {
+export interface GroundLook {
+  ground: GroundId;
+  skin?: string;
+  space?: boolean;
+}
+
+/** The verge strip's one look: it is the same strip on every ground that takes it (no cross-fade between two). */
+const VERGE_LOOK: GroundLook = { ground: 'stone_trail' };
+
+/** The key of a ground look (its pieces merge and cross-fade by it). */
+export function groundLookKey(l: GroundLook): string {
+  return `${l.ground}${l.skin ? `@${l.skin}` : ''}${l.space ? '~space' : ''}`;
+}
+
+/**
+ * Turns the backdrop's age regions into ground pieces (art-1): each region takes the look `look` gives it (null: none,
+ * for a verge strip on a ground that does not take it), and the pieces cross-fade where the look changes, at the seam
+ * over the seam's blend and at an evolve's wipe front over its edge, exactly as the layers above do. Regions of one look
+ * merge into one piece (two ages on the same ground draw one sprite).
+ */
+export function groundPieces(regions: readonly Region[], seam: number, look: (r: Region) => GroundLook | null): { key: string; look: GroundLook; x0: number; x1: number; alpha: number; under?: boolean }[] {
+  const keys = new Map<string, GroundLook>();
+  // composePieces compares age, scene and skin: the look's key stands in the scene, one age for all
+  const mapped: Region[] = regions.map((r) => {
+    const l = look(r);
+    const key = l ? groundLookKey(l) : '';
+    if (l) keys.set(key, l);
+    return { age: 'stone', scene: key, x0: r.x0, x1: r.x1 };
+  });
+  const out: { key: string; look: GroundLook; x0: number; x1: number; alpha: number; under?: boolean }[] = [];
+  for (const p of composePieces(mapped, seam)) {
+    const l = keys.get(p.scene ?? '');
+    if (!l) continue;
+    out.push({ key: p.scene ?? '', look: l, x0: p.x0, x1: p.x1, alpha: p.alpha, ...(p.under ? { under: true } : {}) });
+  }
+  return out;
+}
+
+/**
+ * A lane-wide ground strip drawn per half (art-1): the age grounds (opaque: the lower piece of a cross-fade stays solid,
+ * as the sky's) or the arena's verge strip (transparent). The art spans [x0, x0 + W] and a mirrored copy [x0 + W,
+ * x0 + 2W] (A17.3); a piece reads the texture where the art shows at its x. A texture that arrives (a pre-rendered
+ * ground over its painted stand-in) cross-fades in over `ARRIVAL_FADE_MS`.
+ */
+class GroundLayer {
   readonly container = new Container();
   private readonly pool: { s: Sprite; t: Texture }[] = [];
+  private readonly fades = new FadeTracker();
 
-  layout(seam: number, tex: { left: Texture | null; right: Texture | null }): void {
-    const L = WORLD.worldLeftLu - 100;
-    const R = WORLD.worldRightLu + 100;
-    const b = WORLD.seamBlendLu;
-    const n = Math.max(1, Math.ceil(b / STRIP_LU));
-    const spans: { x0: number; x1: number; alpha: number; tex: Texture }[] = [];
-    const half = (t: Texture | null, side: 0 | 1) => {
-      if (!t) return;
-      if (side === 0) spans.push({ x0: L, x1: seam - b / 2, alpha: 1, tex: t });
-      else spans.push({ x0: seam + b / 2, x1: R, alpha: 1, tex: t });
-      for (let k = 0; k < n; k++) {
-        const x0 = seam - b / 2 + (k * b) / n;
-        const x1 = seam - b / 2 + ((k + 1) * b) / n;
-        const u = (k + 0.5) / n;
-        const sm = u * u * (3 - 2 * u);
-        spans.push({ x0, x1, alpha: side === 0 ? 1 - sm : sm, tex: t });
-      }
-    };
-    half(tex.left, 0);
-    half(tex.right, 1);
+  constructor(
+    private readonly frame: { yTop: number; height: number },
+    private readonly opaque: boolean,
+  ) {}
+
+  /** Lays the pieces out; returns true while an arrival cross-fade runs. */
+  layout(pieces: readonly { key: string; look: GroundLook; x0: number; x1: number; alpha: number; under?: boolean }[], tex: (l: GroundLook) => Texture, now: number): boolean {
     const f = GROUND_FRAME;
     const mid = f.x0 + f.width;
     let used = 0;
-    for (const sp of spans) {
+    this.fades.begin();
+    for (const p of pieces) {
+      const src = tex(p.look);
+      const fade = this.fades.track(p.key, src, now);
+      if (src === Texture.EMPTY && !fade.from) continue;
+      const alpha = this.opaque && p.under ? 1 : p.alpha;
       // split at the mirror line
-      const parts: [number, number][] = sp.x1 <= mid || sp.x0 >= mid ? [[sp.x0, sp.x1]] : [
-        [sp.x0, mid],
-        [mid, sp.x1],
+      const parts: [number, number][] = p.x1 <= mid || p.x0 >= mid ? [[p.x0, p.x1]] : [
+        [p.x0, mid],
+        [mid, p.x1],
       ];
       for (const [a0, a1] of parts) {
         const x0 = Math.max(a0, f.x0);
         const x1 = Math.min(a1, f.x0 + 2 * f.width);
         if (x1 - x0 < 0.01) continue;
-        const mirrored = x0 >= mid;
-        const tx0 = mirrored ? 2 * mid - x1 : x0;
-        const slot = this.slot(used++);
-        if (slot.t.source !== sp.tex.source) slot.t.source = sp.tex.source;
-        const fx = Math.max(0, tx0 - f.x0);
-        slot.t.frame.x = fx;
-        slot.t.frame.y = 0;
-        slot.t.frame.width = Math.max(0.01, Math.min(x1 - x0, sp.tex.source.width - fx));
-        slot.t.frame.height = sp.tex.source.height;
-        slot.t.update();
-        slot.s.texture = slot.t;
-        slot.s.visible = true;
-        slot.s.alpha = sp.alpha;
-        slot.s.scale.set(1);
-        slot.s.width = x1 - x0;
-        slot.s.height = f.height;
-        if (mirrored) {
-          slot.s.scale.x = -Math.abs(slot.s.scale.x);
-          slot.s.position.set(x1, f.yTop);
-        } else slot.s.position.set(x0, f.yTop);
+        if (fade.from) used = this.place(used, fade.from, x0, x1, this.opaque ? alpha : alpha * (1 - fade.u));
+        if (src !== Texture.EMPTY) used = this.place(used, src, x0, x1, alpha * fade.u);
       }
     }
     for (let i = used; i < this.pool.length; i++) {
       const s = this.pool[i];
       if (s) s.s.visible = false;
     }
+    return this.fades.end();
+  }
+
+  private place(used: number, src: Texture, x0: number, x1: number, alpha: number): number {
+    if (alpha <= 0.002) return used;
+    const f = GROUND_FRAME;
+    const mid = f.x0 + f.width;
+    const mirrored = x0 >= mid - 0.001;
+    const tx0 = mirrored ? 2 * mid - x1 : x0;
+    const slot = this.slot(used);
+    if (slot.t.source !== src.source) slot.t.source = src.source;
+    const fx = Math.max(0, tx0 - f.x0);
+    slot.t.frame.x = fx;
+    slot.t.frame.y = 0;
+    slot.t.frame.width = Math.max(0.01, Math.min(x1 - x0, src.source.width - fx));
+    slot.t.frame.height = src.source.height;
+    slot.t.update();
+    slot.s.texture = slot.t;
+    slot.s.visible = true;
+    slot.s.alpha = alpha;
+    slot.s.scale.set(1);
+    slot.s.width = x1 - x0;
+    slot.s.height = this.frame.height;
+    if (mirrored) {
+      slot.s.scale.x = -Math.abs(slot.s.scale.x);
+      slot.s.position.set(x1, this.frame.yTop);
+    } else slot.s.position.set(x0, this.frame.yTop);
+    return used + 1;
   }
 
   destroy(): void {
@@ -1099,9 +1186,13 @@ class HazeLayer {
   }
 }
 
+/** The arena of a stage that shows none (the Customize diorama, the capsule walkout): no weather, no verge strip. */
+export const NO_ARENA = 'none';
+
 export interface BackdropViewOptions {
   left: AgeId;
   right: AgeId;
+  /** The arena id (its weather and verge strip; art-1), or {@link NO_ARENA}. */
   arena: string;
   textures: BackdropTextures;
   baker: PartBaker;
@@ -1129,10 +1220,10 @@ export class ProceduralBackdropView implements BackdropView {
   private readonly layers: StripLayer[];
   private readonly clouds = new Container();
   private readonly haze = new HazeLayer();
-  private readonly groundLayer = new Container();
-  private readonly groundSprite: Sprite;
-  /** A mirrored copy that extends the ground over the 2,000 lu lane (A17.3). */
-  private readonly groundMirror: Sprite;
+  /** Each half's age ground, faded across the seam and swept by an evolve's wipe (art-1). */
+  private readonly groundLayer = new GroundLayer(GROUND_FRAME, true);
+  /** The arena's verge strip on the halves whose ground takes it (art-1). */
+  private readonly vergeLayer = new GroundLayer(VERGE_FRAME, false);
   private texVersion = -1;
   private readonly ambientLayers: Record<AmbLayer, Container>;
   /** Night lights over each strip (additive glows, one batch per layer). */
@@ -1140,7 +1231,8 @@ export class ProceduralBackdropView implements BackdropView {
   private readonly rng: CosmeticRng;
   private left: AgeId;
   private right: AgeId;
-  private readonly arena: ArenaId;
+  /** The arena: its weather and verge strip (art-1); null on a stage that shows no arena (`arena: 'none'`). */
+  private readonly arena: ArenaId | null;
   private seam: number = WORLD.seamHomeLu;
   private seamTarget: number = WORLD.seamHomeLu;
   private wipeState: { side: Side; age: AgeId; t: number; ms: number } | null = null;
@@ -1178,7 +1270,6 @@ export class ProceduralBackdropView implements BackdropView {
   private readonly weather: BackdropWeatherLayer;
   /** The weather each side runs (its sky theme, and whether its scene turns it into space weather). */
   private readonly weatherKeys: [string, string] = ['', ''];
-  private readonly groundSkin = new GroundSkinLayer();
   /** The drifting clouds' own alpha (before a scene's `clouds` factor). */
   private readonly cloudAlpha: number[] = [];
 
@@ -1189,9 +1280,9 @@ export class ProceduralBackdropView implements BackdropView {
     const r = backdropId(o.skins?.right);
     this.skins = { ...(l ? { left: `backdrop.${l}` } : {}), ...(r ? { right: `backdrop.${r}` } : {}) };
     this.scenes = { left: { ...(o.scenes?.left ?? {}) }, right: { ...(o.scenes?.right ?? {}) } };
-    this.arena = arenaId(o.arena);
+    this.arena = o.arena === NO_ARENA ? null : arenaId(o.arena);
     this.rng = mulberry32(o.seed);
-    this.root.label = `backdrop.${o.left}${l ? `@${l}` : ''}|${o.right}${r ? `@${r}` : ''}|ground.${this.arena}`;
+    this.root.label = `backdrop.${o.left}${l ? `@${l}` : ''}|${o.right}${r ? `@${r}` : ''}|arena.${this.arena ?? 'none'}`;
     // Lite keeps the mid layer since A17: with a scrolling camera it is the layer that shows the
     // parallax depth (A17.7). It keeps a scene's back strip too (review 1: one sprite, and without it
     // Bronze lost its volcano and Cosmic its planet), but not the strip's moving props, lights or
@@ -1221,14 +1312,8 @@ export class ProceduralBackdropView implements BackdropView {
     this.weather = new BackdropWeatherLayer(o.baker, o.quality, this.rng);
     this.syncWeather();
     this.root.addChild(this.weather.root);
-    this.groundSprite = new Sprite(Texture.EMPTY);
-    this.groundSprite.position.set(GROUND_FRAME.x0, GROUND_FRAME.yTop);
-    this.groundMirror = new Sprite(Texture.EMPTY);
-    this.groundMirror.position.set(GROUND_FRAME.x0 + 2 * GROUND_FRAME.width, GROUND_FRAME.yTop);
-    this.groundLayer.addChild(this.groundSprite, this.groundMirror);
-    o.textures.prefetch([o.left, o.right], [this.arena], [this.sceneRef(0, o.left), this.sceneRef(1, o.right)]);
-    this.syncGround();
-    this.root.addChild(this.groundLayer, this.groundSkin.container, this.ambientLayers.ground);
+    o.textures.prefetch([o.left, o.right], [], [this.sceneRef(0, o.left), this.sceneRef(1, o.right)], this.arena ? [this.arena] : []);
+    this.root.addChild(this.groundLayer.container, this.vergeLayer.container, this.ambientLayers.ground);
     this.spawnClouds();
     this.rebuildAmbient();
     this.texVersion = o.textures.version;
@@ -1244,18 +1329,22 @@ export class ProceduralBackdropView implements BackdropView {
     return { age, scene: this.sceneOf(side, age) };
   }
 
-  private syncGround(): void {
-    const ground = this.o.textures.ground(this.arena);
-    for (const [i, s] of [this.groundSprite, this.groundMirror].entries()) {
-      s.texture = ground.tex;
-      s.visible = ground.tex !== Texture.EMPTY;
-      if (!s.visible) continue;
-      s.scale.set(1);
-      s.width = GROUND_FRAME.width;
-      s.height = GROUND_FRAME.height;
-      // The copy is mirrored, so it meets the original seamlessly at the frame's right edge.
-      if (i === 1) s.scale.x = -Math.abs(s.scale.x);
-    }
+  /** A half's scene is in space (its hint `weather: 'space'`): no frost or leaves on its ground, no weather over it. */
+  private inSpace(age: AgeId, scene: string | undefined): boolean {
+    return this.sceneData(age, scene ?? 'classic')?.hints.weather === 'space';
+  }
+
+  /** The ground look of a region (art-1): its age's ground for its scene, re-graded by its half's skin. */
+  private groundLook(r: Region): GroundLook {
+    const ground = groundOf(r.age, r.scene ?? 'classic');
+    return { ground, ...(r.skin ? { skin: r.skin } : {}), ...(r.skin && this.inSpace(r.age, r.scene) ? { space: true } : {}) };
+  }
+
+  /** True when the arena's weather falls at world x: not over the Moon's dust, not over a scene in space. */
+  private weatherAt(x: number): boolean {
+    const r = this.regions.find((g) => x >= g.x0 && x < g.x1) ?? (x < this.seam ? this.regions[0] : this.regions[this.regions.length - 1]);
+    if (!r) return true;
+    return weatherFalls(groundOf(r.age, r.scene ?? 'classic')) && !this.inSpace(r.age, r.scene);
   }
 
   /**
@@ -1408,7 +1497,6 @@ export class ProceduralBackdropView implements BackdropView {
     if (this.o.textures.version !== this.texVersion) {
       // a pre-rendered layer or scene arrived: swap it in (and its ambient life)
       this.texVersion = this.o.textures.version;
-      this.syncGround();
       this.rebuildAmbient();
       this.syncWeather();
       this.dirty = true;
@@ -1476,15 +1564,20 @@ export class ProceduralBackdropView implements BackdropView {
     );
     this.haze.container.visible = hazed;
     if (hazed) this.haze.layout(this.seam, this.left, this.right);
-    // a themed half's ground, faded across the seam (review 11)
-    // (a half in space keeps its deck free of snow and leaves; review 2)
-    const space = (side: Side): boolean => {
-      const age = side === 0 ? this.left : this.right;
-      return this.sceneData(age, this.sceneOf(side, age))?.hints.weather === 'space';
-    };
-    const gl = this.skins.left ? this.o.textures.groundThemed(this.arena, this.skins.left, { space: space(0) }) : null;
-    const gr = this.skins.right ? this.o.textures.groundThemed(this.arena, this.skins.right, { space: space(1) }) : null;
-    this.groundSkin.layout(this.seam, { left: gl?.tex ?? null, right: gr?.tex ?? null });
+    // each half's age ground, faded across the seam and at a wipe front (art-1); a themed half's ground is re-graded
+    // (review 11), and a half in space keeps its deck free of snow and leaves (review 2)
+    const tex = this.o.textures;
+    const groundTex = (l: GroundLook): Texture => (l.skin ? tex.groundThemed(l.ground, l.skin, l.space ? { space: true } : {})?.tex : undefined) ?? tex.ground(l.ground).tex;
+    fading = this.groundLayer.layout(groundPieces(regions, this.seam, (r) => this.groundLook(r)), groundTex, this.clock) || fading;
+    // the arena's verge strip, on the halves whose ground takes it
+    const arena = this.arena;
+    const verge = arena ? tex.verge(arena).tex : Texture.EMPTY;
+    this.vergeLayer.layout(
+      !arena || verge === Texture.EMPTY ? [] : groundPieces(regions, this.seam, (r) => (vergeShows(arena, groundOf(r.age, r.scene ?? 'classic')) ? VERGE_LOOK : null)),
+      () => verge,
+      this.clock,
+    );
+    this.fading = fading;
     const worldX = (layer: AmbLayer, x: number): number => {
       const at = layer === 'ground' ? undefined : this.placements[layer];
       return at ? at.offset + x * at.stretch : x;
@@ -1514,12 +1607,16 @@ export class ProceduralBackdropView implements BackdropView {
 
   /** Cloud drift speeds (lu/s): nearer (bigger, lower) clouds move faster, a parallax cue. */
   private cloudSpeed: number[] = [];
+  /** The part each drifting cloud shows (art-9: its side's age family's set, `CLOUD_SET`). */
+  private cloudParts: string[] = [];
 
   private spawnClouds(): void {
     const n = this.o.quality === 'lite' ? 6 : 10;
     for (let i = 0; i < n; i++) {
       const depth = i / (n - 1); // 0 far .. 1 near
-      const s = fxSprite(this.o.baker, i % 3 === 0 ? 'bd.cloud.c' : i % 2 ? 'bd.cloud.a' : 'bd.cloud.b');
+      const id = cloudPart('heap', i);
+      const s = fxSprite(this.o.baker, id);
+      this.cloudParts.push(id);
       s.position.set(SKY_FRAME.x0 + this.rng.next() * SKY_FRAME.width, -470 - depth * 200 - this.rng.next() * 50);
       s.scale.set(0.6 + depth * 1.1 + this.rng.next() * 0.3);
       s.alpha = 0.35 + depth * 0.5;
@@ -1562,7 +1659,8 @@ export class ProceduralBackdropView implements BackdropView {
       this.addSceneProps(age, scene, emitters);
     }
     for (const age of ages) for (const spec of extraAmbient(age)) if (this.o.quality === 'high' || spec.layer !== 'mid') this.addAmbient(spec, age);
-    for (const spec of this.o.textures.ground(this.arena).ambient) {
+    // the arena's weather (art-1: the arena owns the weather), wherever it falls (`weatherAt`)
+    for (const spec of this.arena ? groundAmbient(this.arena) : []) {
       this.addAmbient(spec, null);
       // The mirrored ground copy gets its own ambient life (A17.3 longer lane).
       const mx = 2 * (GROUND_FRAME.x0 + GROUND_FRAME.width) - spec.x;
@@ -1581,6 +1679,15 @@ export class ProceduralBackdropView implements BackdropView {
       const sky = data?.sky ?? null;
       // a space scene keeps its own sky under a theme (review 1), so no theme clouds drift over it
       const own = !theme || data?.hints.weather === 'space';
+      // its shape from its side's age family (art-9), set like its tint when the halves change
+      const id = cloudPart(CLOUD_SET[leftSide ? this.left : this.right] ?? 'heap', i);
+      if (this.cloudParts[i] !== id) {
+        const fresh = fxSprite(this.o.baker, id);
+        c.texture = fresh.texture;
+        c.anchor.copyFrom(fresh.anchor);
+        fresh.destroy();
+        this.cloudParts[i] = id;
+      }
       c.tint = theme && !own ? theme.cloudTint : (sky?.cloudTint ?? CLOUD_TINT[leftSide ? this.left : this.right] ?? CLOUD_TINT[i % 2 ? this.left : this.right]);
       c.alpha = (this.cloudAlpha[i] ?? 0.6) * (own ? (sky?.clouds ?? 1) : 1);
     });
@@ -1708,7 +1815,7 @@ export class ProceduralBackdropView implements BackdropView {
           a.acc += (s.rate ?? 1) * k * dt * (lite ? 0.5 : 1);
           while (a.acc >= 1) {
             a.acc -= 1;
-            this.emit(s, a.node.alpha, a.grade);
+            this.emit(s, a.node.alpha, a.grade, a.age === null && s.layer === 'ground');
           }
           break;
         }
@@ -1834,7 +1941,10 @@ export class ProceduralBackdropView implements BackdropView {
     }
   }
 
-  private emit(s: AmbientSpec, weight: number, tint?: number): void {
+  private emit(s: AmbientSpec, weight: number, tint?: number, weather = false): void {
+    const x = s.x + (s.spreadX ? (this.rng.next() * 2 - 1) * s.spreadX : (this.rng.next() - 0.5) * 8);
+    // the arena's weather falls only where its half's ground and scene take it (art-1)
+    if (weather && !this.weatherAt(x)) return;
     const key = `${s.layer}|${s.part}`;
     // a spare of the same kind is already in its layer (`spareMotes`); only a new one joins it
     let sp = this.spareMotes.get(key)?.pop();
@@ -1842,7 +1952,6 @@ export class ProceduralBackdropView implements BackdropView {
       sp = fxSprite(this.o.baker, s.part);
       this.ambientLayers[s.layer].addChild(sp);
     }
-    const x = s.x + (s.spreadX ? (this.rng.next() * 2 - 1) * s.spreadX : (this.rng.next() - 0.5) * 8);
     sp.position.set(x, s.y);
     sp.scale.set(s.scale ?? 1);
     sp.tint = tint ?? s.tint ?? 0xffffff;
@@ -1870,7 +1979,8 @@ export class ProceduralBackdropView implements BackdropView {
     this.spareMotes.clear();
     this.weather.destroy();
     for (const l of this.layers) l.destroy();
-    this.groundSkin.destroy();
+    this.groundLayer.destroy();
+    this.vergeLayer.destroy();
     this.root.destroy({ children: true });
   }
 }

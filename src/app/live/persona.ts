@@ -35,6 +35,29 @@ export const TEMPERAMENTS: readonly Temperament[] = ['friendly', 'sporting', 'qu
 /** How often each temperament is generated (weights, in `TEMPERAMENTS` order). */
 const TEMPERAMENT_WEIGHTS = [35, 25, 25, 15];
 
+/**
+ * Item 55 design-1: the temperament follows the brain the found player plays (a ladder General's id), so the
+ * one who rushes chatters, the one who turtles is quiet, and the counter-picker reacts to your evolve. Weights in
+ * `TEMPERAMENTS` order (friendly, sporting, quiet, cocky); a brain not listed draws `TEMPERAMENT_WEIGHTS`.
+ */
+const BRAIN_TEMPERAMENT: Readonly<Record<string, readonly number[]>> = {
+  pip: [45, 30, 20, 5],
+  kettle: [30, 10, 5, 55],
+  moss: [10, 25, 65, 0],
+  ledger: [15, 35, 40, 10],
+  boomsworth: [30, 35, 15, 20],
+  twins: [40, 30, 15, 15],
+  rook: [15, 45, 30, 10],
+  tempest: [25, 40, 20, 15],
+};
+
+/** Moments a brain watches closely: its reaction chance for them is scaled by this (bp; 10,000 = as the table). */
+const BRAIN_WATCH: Readonly<Record<string, Partial<Record<Intent, number>>>> = {
+  // the counter-pickers read your evolve and answer it
+  rook: { evolveFoe: 20000 },
+  twins: { evolveFoe: 15000 },
+};
+
 /** The simulated player always plays side 1 (the player is side 0). */
 const SELF: Side = 1;
 const FOE: Side = 0;
@@ -369,6 +392,8 @@ export interface Persona {
   /** Its answer times are scaled by this (percent). */
   answerScalePct: number;
   vocabulary: Vocabulary;
+  /** Moments its brain watches closely (bp scale on their reaction chance; absent = 10,000). */
+  watch: Partial<Record<Intent, number>>;
 }
 
 export interface PersonaOptions {
@@ -376,6 +401,8 @@ export interface PersonaOptions {
   trophies?: number;
   /** The emote ids the content knows (`quote.*`, `emote.*`); items outside it are never used. */
   known?: ReadonlySet<string>;
+  /** The ladder General whose brain the found player plays (`commanderInfo(...).personalityOf`): its temperament leans. */
+  brain?: string;
 }
 
 function pickDistinct(rng: Sfc32State, items: readonly Collectible[], n: number): EmoteId[] {
@@ -393,7 +420,7 @@ function pickDistinct(rng: Sfc32State, items: readonly Collectible[], n: number)
 /** The persona of the player found for the match with this seed (deterministic). */
 export function personaFor(seed: number, o: PersonaOptions = {}): Persona {
   const rng = seedSfc32(`persona:${seed}`);
-  const temperament = TEMPERAMENTS[pickWeighted(rng, TEMPERAMENT_WEIGHTS)]!;
+  const temperament = TEMPERAMENTS[pickWeighted(rng, (o.brain !== undefined ? BRAIN_TEMPERAMENT[o.brain] : undefined) ?? TEMPERAMENT_WEIGHTS)]!;
   const base = TRAITS[temperament];
   const traits: Traits = { ...base, chatBp: Math.round((base.chatBp * randRange(rng, 80, 120)) / 100) };
   const answerScalePct = randRange(rng, 85, 125);
@@ -402,7 +429,8 @@ export function personaFor(seed: number, o: PersonaOptions = {}): Persona {
   const extraQuotes = pickDistinct(rng, EXTRA_QUOTES.filter(owned), randRange(rng, 0, 3));
   const quotes = [...extraQuotes, ...STARTER_QUOTES.filter((q) => !o.known || o.known.has(q))].slice(0, 4);
   const extraEmotes = pickDistinct(rng, EXTRA_EMOTES.filter(owned), randRange(rng, 0, trophies >= 400 ? 2 : 1));
-  return { temperament, traits, answerScalePct, vocabulary: { emotes: [...STARTER_FACES, ...extraEmotes], quotes } };
+  const watch = (o.brain !== undefined ? BRAIN_WATCH[o.brain] : undefined) ?? {};
+  return { temperament, traits, answerScalePct, vocabulary: { emotes: [...STARTER_FACES, ...extraEmotes], quotes }, watch: { ...watch } };
 }
 
 /** What the persona knows of the match right now. */
@@ -771,7 +799,8 @@ export class PersonaBrain {
 
   private react(intent: Intent, now: number, o: { gg?: boolean; delay?: number } = {}): void {
     const temper = this.persona.temperament;
-    const bp = Math.floor((CHANCE[intent][temper] * this.persona.traits.chatBp) / 10_000);
+    const watched = Math.floor((CHANCE[intent][temper] * (this.persona.watch[intent] ?? 10_000)) / 10_000);
+    const bp = Math.floor((Math.min(10_000, watched) * this.persona.traits.chatBp) / 10_000);
     if (!chanceBp(this.sayRng, bp)) return;
     const say = this.choose(LINES[intent][temper]);
     if (!say) return;

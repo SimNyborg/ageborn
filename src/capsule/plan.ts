@@ -21,7 +21,7 @@ import {
   type SummaryModel,
 } from './summaryModel';
 import { burstLevel, RARITY_BURST, RARITY_BURST_LIMIT_MS, RARITY_RISER_MS, type BurstLevel } from './rarityBurst';
-import { isBackLoaded, isSummitTier, resolveStrikes, STRIKES, summitGemCount, tierIndex } from './tiers';
+import { isBackLoaded, isSummitTier, resolveStrikes, stagingRank, STRIKES, summitGemCount, tierIndex } from './tiers';
 import type { CapsuleCatalog, CardProgress, ProgressLookup } from './types';
 
 /** Step durations (A10 table). All in ms. */
@@ -468,16 +468,16 @@ function summaryStep(): SummaryStep {
 
 /**
  * The tier stinger at the pop: Clay to Gold replay the final climb note (cap_climb_1 = Bronze ...
- * 4 = Gold); each summit tier has its own stinger over `cap_burst` (`cap_burst_<tier>`, A13).
+ * 4 = Gold, the {@link stagingRank} scale); each summit tier has its own stinger over `cap_burst` (`cap_burst_<tier>`, A13).
  */
 export function stingerFor(tier: CapsuleTier): SoundId | null {
   if (isSummitTier(tier)) return `cap_burst_${tier}`;
-  const idx = tierIndex(tier);
+  const idx = stagingRank(tier);
   return idx > 0 ? `cap_climb_${idx}` : null;
 }
 
 function burstCues(tier: CapsuleTier, buildMs: number): Cue[] {
-  const idx = tierIndex(tier);
+  const idx = stagingRank(tier);
   const cues: Cue[] = [
     // The build: a riser that climbs with the tier.
     idx >= 2
@@ -546,7 +546,7 @@ export function planCapsuleShow(reveal: CapsuleReveal, o: PlanOptions): ShowPlan
           // A non-climb is never a penalty sound; its clunk rises with each strike, so every strike builds.
           // The count-in ticks are the same for every strike, climb or not (they never hint at the result).
           cues: [
-            climb ? { atMs: T.strikeImpactMs, sound: `cap_climb_${tierIndex(to)}` } : { atMs: T.strikeImpactMs, sound: 'cap_clunk', pitchBp: 10000 + i * 900 },
+            climb ? { atMs: T.strikeImpactMs, sound: `cap_climb_${stagingRank(to)}` } : { atMs: T.strikeImpactMs, sound: 'cap_clunk', pitchBp: 10000 + i * 900 },
             { atMs: T.strikeImpactMs, sound: 'hit_heavy', volumeDb: climb ? -9 : -13, pitchBp: 8500 + i * 700 },
             ...countIn(),
           ],
@@ -577,7 +577,7 @@ export function planCapsuleShow(reveal: CapsuleReveal, o: PlanOptions): ShowPlan
           impactMs: T.summitImpactMs,
           cues: [
             ...countIn(),
-            { atMs: T.summitImpactMs, sound: `cap_climb_${tierIndex(to)}` },
+            { atMs: T.summitImpactMs, sound: `cap_climb_${stagingRank(to)}` },
             { atMs: T.summitImpactMs, sound: 'upgrade_slam', volumeDb: -6 },
             { atMs: T.summitImpactMs, sound: 'hit_heavy', volumeDb: -8, pitchBp: 7200 },
           ],

@@ -41,7 +41,17 @@ describe('ui.en.json', () => {
   });
 
   it('has no unused keys (advisor keys are for meta)', () => {
-    const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.'));
+    // Keys another package retired that the copy track (P4, the owner of this file) deletes in its next pass
+    // (docs/requests/p4-campaign-retired-keys.md).
+    const retired = new Set([
+      'ui.modesPanel.friendSoon',
+      // Item 55 P1 (five tiers): replaced by campaign.notice.tiers.* and campaign.odds.*
+      'ui.notice.capsuleLadder.title',
+      'ui.notice.capsuleLadder.body',
+      'ui.odds.bagLegacy',
+      'ui.odds.summitRule',
+    ]);
+    const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);
   });
 

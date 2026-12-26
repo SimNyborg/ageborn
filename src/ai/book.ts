@@ -10,6 +10,7 @@ import type {
   AttackDef,
   CardId,
   CompiledContent,
+  DiveShape,
   DmgType,
   FormationLinkRules,
   FormationRole,
@@ -18,6 +19,7 @@ import type {
   StatusKind,
   PowerDef,
   RoleGroup,
+  Tag,
   TurretDef,
   UnitDef,
 } from '@/contracts';
@@ -106,6 +108,29 @@ export interface SigCard {
   marker: boolean;
   /** Spotting: its first attack has a minimum range (Long range, siege range), so it may fire beyond its range at a mark. */
   spotter: boolean;
+  /**
+   * Drop 3 (A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5; `sig3.ts`). Fuse: one of its attacks sticks a charge
+   * that blows later (`AttackDef.fuse`); it duds if the planter is stopped first.
+   */
+  fuse: boolean;
+  /** Dive: its `dive` ability (shape, half width in milli-lu, telegraph in ticks), or null. */
+  dive: { shape: DiveShape; half: number; telegraphTicks: number } | null;
+  /** Hardlight Cover (`cover.hardlight`): an enemy EMP switch turns it off for a while. */
+  hardlight: boolean;
+  /** The EMP switch (`emp.hardlightOffMs`): its pulse radius (milli-lu) and how long a wall stays off (ticks), or null. */
+  empSwitch: { radius: number; offTicks: number } | null;
+  /** Heal tags (`heal.tags`): the only tags its heals reach, or null (every ally, or no healer). */
+  healTags: readonly Tag[] | null;
+  /** Death Blast (`onDeathExplode`): it bursts when it falls (an annotation: it alone never makes a card a signature card). */
+  deathBlast: boolean;
+  /** Overrun's size limit (`overrun.maxSize`): enemies up to it without Brace do not block it; null without Overrun. */
+  overrunSize: 'small' | 'medium' | 'large' | null;
+  /** Primed (`SignatureDef.primed`): the sim reports its cycle's readiness (`Observation.units[].primed`). */
+  primed: boolean;
+  /** Its `timeStop` stuns (a freeze above 0: the Clock Titan's Time Stop); an annotation like `deathBlast`. */
+  timeStop: boolean;
+  /** The pulse status (`timeStop.statuses`): its radius (milli-lu), the mark's duration (ticks) and size (bp), or null. */
+  pulse: { radius: number; markTicks: number; markBp: number } | null;
 }
 
 /** Siege range (A18.17.3): range 560-600 with a minimum range of 150; live content has no first attack this long. */
@@ -192,6 +217,10 @@ export interface UnitCard {
   shieldWall: boolean;
   /** A healer (the `heal` ability): Burn halves its heals (drop 2's `vsHeal` hint reads it). */
   healer: boolean;
+  /** The card's tags (public on the card detail): drop 3's heal tags and the EMP read them (`sig3.ts`). */
+  tags: readonly Tag[];
+  /** Its collision size (A2.7): Overrun passes enemies up to its limit (drop 3's overrun read, `sig3.ts`). */
+  size: UnitDef['size'];
   /** The card's signature facts, or null for a card without any drop field (every card of live content). */
   sig: SigCard | null;
 }
@@ -285,6 +314,12 @@ export interface CardBook {
    * on drop-1 facts (F2's raid guard) leave live and drop-1 play as they were.
    */
   sig2Active: boolean;
+  /**
+   * Signature drop 3's fields are in play (PLAN-3 rule 2): a card carries a drop-3 fact (Fuse, Dive, hardlight Cover,
+   * the EMP switch, heal tags, the pulse status or primed). False on live, drop-1 and drop-2 content, so every drop-3
+   * rule (`sig3.ts`) sleeps there.
+   */
+  sig3Active: boolean;
   /** The formation table (`economy.formation.links`, A18.17.5), or null (live content). */
   links: FormationLinkRules | null;
   /** Drop 2's Spotting (A18.17.17, `economy.spotting`): the reach beyond range at a marked enemy, milli-lu; null = none. */
@@ -439,6 +474,14 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
   let tunnel: SigCard['tunnel'] = null;
   let overrun = false;
   let rampage = false;
+  let overrunSize: SigCard['overrunSize'] = null;
+  let dive: SigCard['dive'] = null;
+  let hardlight = false;
+  let empSwitch: SigCard['empSwitch'] = null;
+  let healTags: SigCard['healTags'] = null;
+  let deathBlast = false;
+  let timeStop = false;
+  let pulse: SigCard['pulse'] = null;
   for (const ab of u.abilities) {
     switch (ab.kind) {
       case 'raider':
@@ -447,6 +490,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         break;
       case 'cover':
         cover = { behind: ab.behindLu * MILLI, bp: ab.bp, shield: { stops: [...ab.stops], roof: false, maxSplash: 0 } };
+        hardlight = ab.hardlight === true;
         break;
       case 'hardened':
         hardened = Math.max(0, Math.trunc(ab.perHit));
@@ -465,10 +509,29 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         break;
       case 'overrun':
         overrun = true;
+        overrunSize = ab.maxSize;
         break;
       case 'rampage':
         rampage = true;
         break;
+      case 'dive':
+        dive = { shape: ab.shape, half: ab.halfLu * MILLI, telegraphTicks: msToTicks(ab.telegraphMs) };
+        break;
+      case 'emp':
+        if ((ab.hardlightOffMs ?? 0) > 0) empSwitch = { radius: ab.radius * MILLI, offTicks: msToTicks(ab.hardlightOffMs ?? 0) };
+        break;
+      case 'heal':
+        if ((ab.tags?.length ?? 0) > 0) healTags = [...(ab.tags ?? [])];
+        break;
+      case 'onDeathExplode':
+        deathBlast = true;
+        break;
+      case 'timeStop': {
+        if (ab.freezeMs > 0) timeStop = true;
+        const mark = (ab.statuses ?? []).find((st) => st.kind === 'mark');
+        if (mark) pulse = { radius: ab.radius * MILLI, markTicks: msToTicks(mark.durationMs), markBp: mark.magnitudeBp };
+        break;
+      }
       default:
         break;
     }
@@ -487,8 +550,45 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
   const spotter = spotMarks.length > 0 && a !== undefined && (a.minRange ?? 0) > 0;
   const drop1 = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
   const drop2 = burn || focus || backstep || tunnel !== null || overrun || rampage || marker || spotter;
-  return drop1 || drop2
-    ? { raider, plunder, plunderTicks, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role, burn, focus, backstep, tunnel, overrun, rampage, marker, spotter }
+  // Drop 3 (A18.17.18): `deathBlast`, `timeStop` and `overrunSize` are annotations; live cards burst, stop time and (drop
+  // 2) overrun without drop 3, so they never make a card a signature card on their own.
+  const fuse = u.attacks.some((x) => x.fuse !== undefined);
+  const primed = u.signature?.primed === true;
+  const drop3 = fuse || dive !== null || hardlight || empSwitch !== null || healTags !== null || pulse !== null || primed;
+  return drop1 || drop2 || drop3
+    ? {
+        raider,
+        plunder,
+        plunderTicks,
+        cover,
+        hardened,
+        shatter,
+        momentum,
+        shove,
+        aimed,
+        siegeRange,
+        coverPass,
+        testudo,
+        role,
+        burn,
+        focus,
+        backstep,
+        tunnel,
+        overrun,
+        rampage,
+        marker,
+        spotter,
+        fuse,
+        dive,
+        hardlight,
+        empSwitch,
+        healTags,
+        deathBlast,
+        overrunSize,
+        primed,
+        timeStop,
+        pulse,
+      }
     : null;
 }
 
@@ -585,6 +685,7 @@ export function cardBook(content: CompiledContent): CardBook {
   const meleeBelowLu = e.formation?.meleeRangeLu ?? MELEE_BELOW_LU;
   const units: Record<CardId, UnitCard> = {};
   let sigActive = false;
+  let sig3Active = false;
   // Drop 2's Spotting (A18.17.17): the statuses that mark an enemy for Long range and siege range shots.
   const spotMarks: readonly StatusKind[] = e.spotting?.marks ?? [];
   for (const id of Object.keys(content.units).sort()) {
@@ -596,6 +697,7 @@ export function cardBook(content: CompiledContent): CardBook {
     const shot = a0 ? shotFacts(a0) : null;
     const sig = sigCard(u, spotMarks);
     if (sig) sigActive = true;
+    if (sig && (sig.fuse || sig.dive !== null || sig.hardlight || sig.empSwitch !== null || sig.healTags !== null || sig.pulse !== null || sig.primed)) sig3Active = true;
     const diver = u.abilities.some((a) => a.kind === 'pounce');
     const follower = u.abilities.some((a) => a.kind === 'followSupport');
     const cry = u.abilities.find((a) => a.kind === 'periodicShieldAura');
@@ -634,10 +736,13 @@ export function cardBook(content: CompiledContent): CardBook {
       braced: u.abilities.some((a) => a.kind === 'brace'),
       siegeOnly: u.abilities.some((a) => a.kind === 'siegeOnly'),
       diver,
-      formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
+      // Drop 3: a Dive (bomb or strafe) breaks a formation from above (A18.17.18 "Formations"); null on earlier content.
+      formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true || (sig?.dive ?? null) !== null,
       warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,
       shieldWall: u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover' || a.kind === 'testudo'),
       healer: u.abilities.some((a) => a.kind === 'heal'),
+      tags: [...u.tags],
+      size: u.size,
       sig,
     };
   }
@@ -699,6 +804,7 @@ export function cardBook(content: CompiledContent): CardBook {
     counterBp,
     sigActive: sigActive || links !== null,
     sig2Active: e.spotting !== undefined || e.burn !== undefined || links?.firingLine !== undefined || links?.square !== undefined,
+    sig3Active,
     links,
     spotting: e.spotting ? { extra: e.spotting.extraLu * MILLI } : null,
     econ: {

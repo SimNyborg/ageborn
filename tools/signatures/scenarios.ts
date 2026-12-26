@@ -16,7 +16,8 @@
  *
  * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
  *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
- *   lane (the counter stops at least three quarters of it).
+ *   lane (the counter stops at least three quarters of it). It plays the raider's own age (`w1.<age>`), so the open
+ *   raid hits that age's base, not the Stone one (2026-12-25, as the `tunnel` scenario).
  * - `cover` (cover against arcs): the threat is a wall with shooters behind it (3 of the card, 3 of the age's
  *   straight Ranged Common) behind a screen of 3 Infantry Commons; the counter attacks with the wall's gold behind
  *   the same screen; both sides on Charge (a held wall's shooters stand out of range behind the flag, so any shooter
@@ -450,19 +451,23 @@ function judged(kind: ScenarioKind, threat: UnitDef, counter: UnitDef, scoreBp: 
 
 function raider(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
   const [nx, nc] = duelCounts(x.cost, c.cost);
+  // the raider's own one-age window and base (the lead's 2026-12-25 call, as the tunnel scenario's): "kept" must read
+  // a live base, and the Stone base is not the one a late raider meets
+  const format = ageFormat(content, x.age);
   const raid = (defended: boolean) => (seed: number): LaneSetup => ({
     groups: [[{ card: x.id, count: nx, p: 700 }], defended ? [{ card: c.id, count: nc, p: 380 }] : []],
     hold: [null, 380],
     seconds: 40,
     seed,
     until: 'side0',
+    format,
   });
   const held = seeded(content, seeds, raid(true));
   const open = seeded(content, seeds, raid(false));
   const kept = held.reduce((a, r) => a + r.baseDamage[1], 0);
   const full = open.reduce((a, r) => a + r.baseDamage[1], 0);
   const keptPct = full > 0 ? (kept * 100) / full : Number.NaN;
-  const note = `${nx} × ${x.id} vs ${nc} × ${c.id} holding its gate; raid ${Math.round(kept / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run; counter scores ${pctOf(counterScore(held, 1))}; ${held.reduce((a, r) => a + r.raidPast, 0)} run-pasts`;
+  const note = `${nx} × ${x.id} vs ${nc} × ${c.id} holding its gate, ${format}; raid ${Math.round(kept / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run (the ${x.age} base has ${content.ages[x.age]?.baseHp ?? 0}); counter scores ${pctOf(counterScore(held, 1))}; ${held.reduce((a, r) => a + r.raidPast, 0)} run-pasts`;
   return {
     kind: 'raider',
     threat: x.id,

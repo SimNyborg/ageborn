@@ -13,7 +13,7 @@
  */
 import './keywordChip.css';
 import type { FormationKind, SignatureFamily } from '@/contracts';
-import { KEYWORD_GLYPH_COLORS, KEYWORD_GLYPHS, type KeywordGlyphPart } from '@/core/keywordGlyphs';
+import { KEYWORD_GLYPH_COLORS, keywordGlyph, type KeywordGlyphPart } from '@/core/keywordGlyphs';
 import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -23,12 +23,12 @@ import { PortalContext, useKit } from './kit';
 const colorOf = (c: KeywordGlyphPart['fill'] | KeywordGlyphPart['strokeFill']): string =>
   c === 'glyph' ? KEYWORD_GLYPH_COLORS.glyph : c === 'accent' ? KEYWORD_GLYPH_COLORS.accent : c === 'ink' ? KEYWORD_GLYPH_COLORS.ink : 'none';
 
-/** A family's glyph alone (24 × 24 view box), for a coloured disc or a plate. */
-export function KeywordGlyph(p: { family: SignatureFamily; size?: number }) {
+/** A family's glyph alone (its variant's where it has one; 24 × 24 view box), for a coloured disc or a plate. */
+export function KeywordGlyph(p: { family: SignatureFamily; variant?: string | null | undefined; size?: number }) {
   const s = p.size ?? 20;
   return (
     <svg class="ui-kw-glyph" viewBox="0 0 24 24" width={s} height={s} aria-hidden="true" focusable="false">
-      {KEYWORD_GLYPHS[p.family].map((g, i) => (
+      {keywordGlyph(p.family, p.variant).map((g, i) => (
         <path
           key={i}
           d={g.d}
@@ -61,12 +61,12 @@ export function FormationMark(p: { size?: number }) {
 }
 
 /** The keyword badge: a charcoal disc with an ink rim, a bone ring, a top highlight and the glyph (the class badge's twin). */
-export function KeywordBadge(p: { family?: SignatureFamily; formation?: boolean; size?: number; class?: string }) {
+export function KeywordBadge(p: { family?: SignatureFamily; variant?: string | null | undefined; formation?: boolean; size?: number; class?: string }) {
   const s = p.size ?? 22;
   const inner = Math.round(s * 0.78);
   return (
     <span class={`ui-kw-badge ${p.class ?? ''}`} style={{ width: `${s}px`, height: `${s}px` }} aria-hidden="true">
-      {p.family ? <KeywordGlyph family={p.family} size={inner} /> : <FormationMark size={inner} />}
+      {p.family ? <KeywordGlyph family={p.family} variant={p.variant} size={inner} /> : <FormationMark size={inner} />}
     </span>
   );
 }
@@ -210,22 +210,23 @@ function Chip(p: { kind: 'keyword' | 'formation'; badge: ComponentChildren; labe
   );
 }
 
-/** The keyword chip of a signature family (A18.17.9). */
-export function KeywordChip(p: { family: SignatureFamily; size?: ChipSize; still?: boolean; testid?: string }) {
+/** The keyword chip of a signature family (A18.17.9), or of its variant (drop 3: Repair, Mend, Decoys, Brood). */
+export function KeywordChip(p: { family: SignatureFamily; variant?: string | null | undefined; size?: ChipSize; still?: boolean; testid?: string }) {
   const { t } = useKit();
   const px = (p.size ?? 'md') === 'sm' ? 18 : 22;
-  const name = t(kwName(p.family));
+  const v = p.variant ?? null;
+  const name = t(kwName(p.family, v));
   return (
     <Chip
       kind="keyword"
-      badge={<KeywordBadge family={p.family} size={px} />}
+      badge={<KeywordBadge family={p.family} variant={v} size={px} />}
       label={name}
       ruleTitle={name}
-      rule={t(kwRule(p.family))}
+      rule={t(kwRule(p.family, v))}
       {...(p.size ? { size: p.size } : {})}
       {...(p.still ? { still: true } : {})}
       testid={p.testid ?? 'kw-chip'}
-      data={p.family}
+      data={v ? `${p.family}.${v}` : p.family}
     />
   );
 }
@@ -264,9 +265,9 @@ export function KeywordInline(p: { keywords: CardKeywords | null; testid?: strin
   return (
     <span class="ui-kw-inline" data-testid={p.testid ?? 'kw-inline'}>
       {k.family ? (
-        <span class="ui-kw-inline__item" data-kw={k.family}>
-          <KeywordBadge family={k.family} size={16} />
-          <span class="ui-kw-inline__name">{t(kwName(k.family))}</span>
+        <span class="ui-kw-inline__item" data-kw={k.variant ? `${k.family}.${k.variant}` : k.family}>
+          <KeywordBadge family={k.family} variant={k.variant} size={16} />
+          <span class="ui-kw-inline__name">{t(kwName(k.family, k.variant))}</span>
         </span>
       ) : null}
       {forms ? (
@@ -285,7 +286,7 @@ export function KeywordRow(p: { keywords: CardKeywords | null; size?: ChipSize; 
   if (!k) return null;
   return (
     <span class="ui-kw-row" data-testid={p.testid ?? 'kw-row'}>
-      {k.family ? <KeywordChip family={k.family} {...(p.size ? { size: p.size } : {})} {...(p.still ? { still: true } : {})} /> : null}
+      {k.family ? <KeywordChip family={k.family} variant={k.variant} {...(p.size ? { size: p.size } : {})} {...(p.still ? { still: true } : {})} /> : null}
       <FormationChip kinds={k.formations} {...(p.size ? { size: p.size } : {})} {...(p.still ? { still: true } : {})} />
     </span>
   );

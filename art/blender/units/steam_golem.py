@@ -312,6 +312,17 @@ def build(rig):
     _boiler_detail(rig, getattr(rig, "skin", None) == "teapot_golem")
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): a machine
+    wears the medal as a plate on its chest: on the boiler front above the furnace mouth; its crest is the age's cog
+    as a finial on the domed head (a machine has no cap for goggles); the scarf is tied round its neck behind the
+    head, streaming back past the chimney."""
+    rig.mark_spot_at("token", "hull", 12.0, 70.0, 12.0, 4, "medal")
+    rig.mark_spot("crest", "head", (5.0, -2.0, 89.0), 18.0, 7, "cog")
+    rig.mark_spot_at("motion", "head", -4.0, 80.0, 22.0, 10, "scarf", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

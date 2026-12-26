@@ -74,7 +74,7 @@ const painted = (): { tex: Texture; ambient: [] } => ({ tex: new Texture({ sourc
 describe('the shared scene file cache', () => {
   it('forgets the images a match does not keep; a forgotten file loads again when asked', async () => {
     useFakeImages();
-    const urls = ['/b/art/backdrops/stone/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/ground/tar_pits.webp'];
+    const urls = ['/b/art/backdrops/stone/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/ground/stone_trail.webp'];
     const loads = urls.map((u) => sceneImage(u));
     land();
     await Promise.all(loads);
@@ -82,7 +82,7 @@ describe('the shared scene file cache', () => {
     expect(imageLedger('sceneImages').size).toBe(3);
     const gone = forgetSceneImages((u) => u.includes('/art/ground/'));
     expect([...gone].sort()).toEqual(urls.slice(0, 2).sort());
-    expect(sceneImageUrls()).toEqual(['/b/art/ground/tar_pits.webp']);
+    expect(sceneImageUrls()).toEqual(['/b/art/ground/stone_trail.webp']);
     expect(imageLedger('sceneImages').size).toBe(1);
     // asked again: a new load (the browser's HTTP cache has the file)
     const again = sceneImage(urls[0]!);
@@ -127,7 +127,7 @@ describe("the provider's backdrop textures", () => {
 
   it('let go of the strips, props, grounds and painted stand-ins outside the keep, with their themed copies and files', async () => {
     useFakeImages();
-    const files = ['/b/art/backdrops/bronze/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/backdrops/stone/classic/far.webp', '/b/art/ground/frostfang.webp', '/b/art/ground/tar_pits.webp'];
+    const files = ['/b/art/backdrops/bronze/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/backdrops/stone/classic/far.webp', '/b/art/ground/bronze_road.webp', '/b/art/ground/stone_trail.webp'];
     const loads = files.map((u) => sceneImage(u));
     land();
     await Promise.all(loads);
@@ -141,30 +141,33 @@ describe("the provider's backdrop textures", () => {
     const atlas = painted();
     priv.images.set('far.stone.glacier_valley', keepFar);
     priv.images.set('far.bronze.classic', dropFar);
-    priv.images.set('ground.tar_pits', keepGround);
-    priv.images.set('ground.frostfang', dropGround);
-    for (const k of ['stone.glacier_valley', 'bronze.classic', 'ground.tar_pits', 'ground.frostfang']) priv.requested.set(k, {});
+    priv.images.set('ground.stone_trail', keepGround);
+    priv.images.set('ground.bronze_road', dropGround);
+    for (const k of ['stone.glacier_valley', 'bronze.classic', 'ground.stone_trail', 'ground.bronze_road']) priv.requested.set(k, {});
     priv.cache.set(`far.bronze@starry_night~p#${dropFar.tex.source.uid}`, themed);
-    for (const k of ['sky.stone', 'sky.stone.glacier_valley', 'sky.bronze', 'mid.bronze', 'ground.tar_pits', 'ground.frostfang']) priv.cache.set(k, painted());
+    for (const k of ['sky.stone', 'sky.stone.glacier_valley', 'sky.bronze', 'mid.bronze', 'ground.stone_trail', 'ground.bronze_road']) priv.cache.set(k, painted());
     priv.props.set('bronze.classic', new Map([['gull', { tex: atlas.tex, ax: 0.5, ay: 1, ppl: 1 }]]));
     priv.props.set('stone.glacier_valley', new Map([['crow', { tex: painted().tex, ax: 0.5, ay: 1, ppl: 1 }]]));
     const unloaded: string[] = [];
     for (const [name, p] of Object.entries({ keepFar, dropFar, keepGround, dropGround, themed, atlas })) vi.spyOn(p.tex.source, 'unload').mockImplementation(() => void unloaded.push(name));
     const v0 = t.version;
-    t.forget({ scenes: new Set(['stone.glacier_valley']), ages: new Set(['stone']), grounds: new Set(['tar_pits']) });
-    expect([...priv.images.keys()].sort()).toEqual(['far.stone.glacier_valley', 'ground.tar_pits']);
-    expect([...priv.requested.keys()].sort()).toEqual(['ground.tar_pits', 'stone.glacier_valley']);
-    expect([...priv.cache.keys()].sort()).toEqual(['ground.tar_pits', 'sky.stone', 'sky.stone.glacier_valley']);
+    t.forget({ scenes: new Set(['stone.glacier_valley']), ages: new Set(['stone']), grounds: new Set(['stone_trail']) });
+    expect([...priv.images.keys()].sort()).toEqual(['far.stone.glacier_valley', 'ground.stone_trail']);
+    expect([...priv.requested.keys()].sort()).toEqual(['ground.stone_trail', 'stone.glacier_valley']);
+    expect([...priv.cache.keys()].sort()).toEqual(['ground.stone_trail', 'sky.stone', 'sky.stone.glacier_valley']);
     expect([...priv.props.keys()]).toEqual(['stone.glacier_valley']);
     expect(unloaded.sort()).toEqual(['atlas', 'dropFar', 'dropGround', 'themed']);
     expect(t.version).toBeGreaterThan(v0);
     // the decoded files of what was dropped (Stone's classic was never asked for by the lane: the provider's
     // `beginMatch` forgets the stills' files itself)
-    expect(sceneImageUrls().sort()).toEqual(['/b/art/backdrops/stone/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/ground/tar_pits.webp']);
-    // after a wipe every ground stays
-    priv.images.set('ground.frostfang', painted());
+    expect(sceneImageUrls().sort()).toEqual(['/b/art/backdrops/stone/classic/far.webp', '/b/art/backdrops/stone/glacier_valley/far.webp', '/b/art/ground/stone_trail.webp']);
+    // after a wipe the grounds of the scenes kept stay (art-1: the age owns the ground), and every verge strip
+    priv.images.set('ground.bronze_road', painted());
+    priv.images.set('verge.tar_pits', painted());
     t.release(new Set(['stone.glacier_valley']));
-    expect(priv.images.has('ground.frostfang')).toBe(true);
+    expect(priv.images.has('ground.stone_trail')).toBe(true);
+    expect(priv.images.has('ground.bronze_road')).toBe(false);
+    expect(priv.images.has('verge.tar_pits')).toBe(true);
   });
 
   it('a scene forgotten while its files are on the way keeps none of them when they land', async () => {
@@ -178,7 +181,7 @@ describe("the provider's backdrop textures", () => {
       t.prefetch([], [], [{ age: 'stone', scene: 'glacier_valley' }]);
       await settle();
       expect(priv.scenes.has('stone.glacier_valley')).toBe(true);
-      if (forgetMidway) t.forget({ scenes: new Set(), ages: new Set(), grounds: null });
+      if (forgetMidway) t.forget({ scenes: new Set(), ages: new Set(), grounds: new Set() });
       land();
       await settle();
       return priv;
@@ -234,7 +237,7 @@ describe('the world sheet caches', () => {
 });
 
 describe("the provider's match start", () => {
-  it('beginMatch keeps each half\'s opening scene, the arena ground and the opening skin models', () => {
+  it('beginMatch keeps each half\'s opening scene, their age grounds, the arena verge and the opening skin models', () => {
     const art = createArtProvider({ warn: () => {} });
     const forget = vi.spyOn(art.procedural.backdrops, 'forget');
     const skins = vi.spyOn(art.atlas.world, 'forgetSkins');
@@ -242,13 +245,14 @@ describe("the provider's match start", () => {
     const keep = forget.mock.calls[0]![0];
     expect([...keep.scenes].sort()).toEqual(['stone.classic', 'stone.glacier_valley']);
     expect([...keep.ages]).toEqual(['stone']);
-    expect([...(keep.grounds ?? [])]).toEqual(['frostfang']);
+    expect([...(keep.grounds ?? [])]).toEqual(['stone_trail']);
+    expect([...(keep.verges ?? [])]).toEqual(['frostfang']);
     const keepSkin = skins.mock.calls[0]![0];
     expect(keepSkin(MANIFEST['base.stone@mossy_den']!.source)).toBe(true);
     expect(keepSkin('art/bases/skins/frost_cave.json')).toBe(false);
   });
 
-  it('the VS warm-up lets go of the menus\' leftovers first and keeps every ground', async () => {
+  it('the VS warm-up lets go of the menus\' leftovers first and keeps every verge strip', async () => {
     const art = createArtProvider({ warn: () => {} });
     const calls: unknown[] = [];
     art.beginMatch = (o) => void calls.push(o);

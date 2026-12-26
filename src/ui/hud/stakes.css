@@ -1,0 +1,430 @@
+/*
+ * Show the stakes in the HUD (queue item 58 change 2, `Stakes.tsx`). Everything here sits over the lane only in its
+ * window, never takes a tap (pointer-events: none) and carries words or a shape next to any colour.
+ */
+.hud-stakes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* The Siege call uses the moment slot's look (hud.css .hud-moment); its sub line may wrap on a phone. */
+.hud-stakes-call {
+  white-space: normal;
+}
+
+.hud-stakes-call .hud-moment-title {
+  color: #f6ead0;
+}
+
+.hud-stakes-call .hud-moment-sub {
+  max-width: min(86cqw, 560px);
+}
+
+/* The rope's verdict chip: centred under the top bar, enters with a drop and settles (A12 easing). */
+.hud-stakes-chip {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 6px;
+  border-radius: 99px;
+  translate: -50% 0;
+  background: var(--hud-panel-hi);
+  color: var(--hud-text);
+  font-size: clamp(12px, 2.3cqh, 15px);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    inset 0 0 0 1px var(--hud-edge),
+    var(--hud-shadow);
+  animation: hud-stakes-chip-in 320ms var(--ui-ease-out, ease-out) both;
+}
+
+.hud-stakes-chip.is-me {
+  background: linear-gradient(180deg, #4a2230, #34181f);
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    inset 0 0 0 1px rgba(255, 140, 120, 0.35),
+    var(--hud-shadow);
+}
+
+.hud-stakes-chip.is-foe {
+  /* blue-teal, not green: it stays apart from `is-me`'s red under every colour-vision preset (and the knot's place
+     and the words carry the meaning too) */
+  background: linear-gradient(180deg, #1f3a4c, #172a38);
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    inset 0 0 0 1px rgba(130, 200, 255, 0.32),
+    var(--hud-shadow);
+}
+
+.hud-stakes-glyph {
+  width: 24px;
+  height: 16px;
+  flex: none;
+}
+
+.hud-stakes-rope {
+  fill: none;
+  stroke: #d8c28e;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.hud-stakes-peg {
+  fill: #8a7350;
+  stroke: var(--hud-ink);
+  stroke-width: 0.8;
+}
+
+.hud-stakes-knot {
+  fill: #f2e8d0;
+  stroke: var(--hud-ink);
+  stroke-width: 1.2;
+  transition: cx 400ms var(--ui-ease-out, ease-out);
+}
+
+.hud-stakes-chip.is-me .hud-stakes-knot {
+  fill: #ff9a86;
+}
+
+.hud-stakes-chip.is-foe .hud-stakes-knot {
+  fill: #8fd0ff;
+}
+
+@keyframes hud-stakes-chip-in {
+  0% {
+    opacity: 0;
+    translate: -50% -8px;
+    scale: 0.92;
+  }
+  60% {
+    opacity: 1;
+    translate: -50% 1px;
+    scale: 1.02;
+  }
+  100% {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+}
+
+/* The clock's Siege mark: three pulses when the window opens (no loop, ai-tells UI-4). */
+.hud[data-stakes-siege='soon'] .hud-mark-siege {
+  animation: hud-stakes-mark 700ms var(--ui-ease-out, ease-out) 3;
+}
+
+@keyframes hud-stakes-mark {
+  0% {
+    scale: 1;
+    filter: brightness(1);
+  }
+  40% {
+    scale: 1.9;
+    filter: brightness(1.8);
+  }
+  100% {
+    scale: 1;
+    filter: brightness(1);
+  }
+}
+
+/* The crack at the edge of your HP bar: it splits open once (a short draw), then stays. */
+.hud-stakes-crack {
+  position: absolute;
+  overflow: visible;
+}
+
+.hud-stakes-crack-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hud-stakes-crack-ink,
+.hud-stakes-crack-lip {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: hud-stakes-crack 420ms var(--ui-ease-out, ease-out) forwards;
+}
+
+.hud-stakes-crack-ink {
+  stroke: var(--hud-ink);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.hud-stakes-crack-ink.is-thin {
+  stroke-width: 1.3;
+  animation-delay: 160ms;
+}
+
+.hud-stakes-crack-lip {
+  stroke: rgba(255, 244, 220, 0.75);
+  stroke-width: 3.6;
+  vector-effect: non-scaling-stroke;
+  translate: 0.6px 0.6px;
+}
+
+@keyframes hud-stakes-crack {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* "Last Stand" over a blast: punches in, holds, lifts away (1.5 s in all). */
+.hud-stakes-blast {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 10px;
+  translate: -50% -100%;
+  background: #f6ecd4;
+  color: var(--ui-ink, #1d1405);
+  font-family: var(--ui-font-display, system-ui);
+  font-size: clamp(15px, 3.2cqh, 22px);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px var(--hud-ink),
+    0 4px 0 rgba(0, 0, 0, 0.4);
+  animation: hud-stakes-blast 1500ms var(--ui-ease-out, ease-out) forwards;
+}
+
+.hud-stakes-horn {
+  flex: none;
+}
+
+@keyframes hud-stakes-blast {
+  0% {
+    opacity: 0;
+    scale: 1.8;
+  }
+  12% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  22% {
+    scale: 1;
+  }
+  78% {
+    opacity: 1;
+    translate: -50% -100%;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% calc(-100% - 14px);
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-stakes-chip,
+.hud[data-reduce-motion='true'][data-stakes-siege='soon'] .hud-mark-siege {
+  animation: none;
+}
+
+/* Reduce motion: the caption only fades (no punch or lift). */
+.hud[data-reduce-motion='true'] .hud-stakes-blast {
+  animation-name: hud-stakes-fade;
+}
+
+@keyframes hud-stakes-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-stakes-crack-ink,
+.hud[data-reduce-motion='true'] .hud-stakes-crack-lip {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+/*
+ * Their Last Stand's reach on the minimap: a hatched strip along the strip's lower edge in their colour, from their
+ * gate to the band's edge, with a solid end tick at the edge (the "up to here"). Warning: outline only, dashed.
+ */
+.hud-stakes-mm {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 3px;
+  clip-path: inset(55% 0 0 0 round 3px);
+  transform-origin: right center;
+  animation: hud-stakes-mm-in 360ms var(--ui-ease-out, ease-out) both;
+}
+
+.hud-stakes-mm.is-left {
+  transform-origin: left center;
+}
+
+.hud-stakes-mm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(-55deg, color-mix(in srgb, var(--hud-foe, #f97316) 85%, white) 0 2px, transparent 2px 5px);
+  opacity: 0.85;
+}
+
+.hud-stakes-mm::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--hud-foe, #f97316);
+  box-shadow: 0 0 0 1px var(--hud-ink, #1b1330);
+}
+
+.hud-stakes-mm.is-left::after {
+  left: auto;
+  right: -1px;
+}
+
+.hud-stakes-mm.is-warn::before {
+  background: none;
+  border: 1.5px dashed color-mix(in srgb, var(--hud-foe, #f97316) 80%, white);
+  opacity: 0.8;
+}
+
+.hud-stakes-mm.is-warn::after {
+  opacity: 0.6;
+}
+
+.hud-stakes-mm.is-charging::before {
+  animation: hud-stakes-mm-charge 500ms linear infinite;
+}
+
+@keyframes hud-stakes-mm-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hud-stakes-mm-charge {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-stakes-mm,
+.hud[data-reduce-motion='true'] .hud-stakes-mm::before {
+  animation: none;
+}
+
+/*
+ * The verdict chip steps aside while any moment banner holds the middle of the screen (they share the space), and
+ * drops in again when the banner has gone (its entry animation restarts).
+ */
+.hud:has(.hud-moment) .hud-stakes-chip {
+  animation: none;
+  visibility: hidden;
+}
+
+/*
+ * First-seen captions: the tutorial bubble's look at caption size (parchment, ink outline and drop, `app.css`
+ * `.ab-bubble`), with an arrow at what they explain. A tap closes one. They pop in and stay still (no bob).
+ */
+.hud-stakes-cap {
+  position: absolute;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, 46cqw);
+  padding: 7px 13px;
+  border: 2.5px solid var(--hud-ink, #1b1330);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--hud-ink, #1b1330);
+  font-size: clamp(13px, 2.6cqh, 16px);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow:
+    0 4px 0 var(--hud-ink, #1b1330),
+    0 8px 18px #0007;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: hud-stakes-cap-in 260ms var(--ui-ease-back, ease-out) both;
+}
+
+.hud-stakes-cap::after {
+  content: '';
+  position: absolute;
+  border: 9px solid transparent;
+}
+
+/* beside the marker post: the arrow points down at its top */
+.hud-stakes-cap.is-lastStand::after {
+  top: 100%;
+  left: var(--arrow, 50%);
+  translate: -50% 0;
+  border-top-color: #fffaf0;
+  filter: drop-shadow(0 3px 0 var(--hud-ink, #1b1330));
+}
+
+/* under the verdict chip: the arrow points up at it */
+.hud-stakes-cap.is-siege {
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
+}
+
+.hud-stakes-cap.is-siege::after {
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border-bottom-color: #fffaf0;
+  filter: drop-shadow(0 -2px 0 var(--hud-ink, #1b1330));
+}
+
+@keyframes hud-stakes-cap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(6px);
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-stakes-cap {
+  animation: none;
+}
+
+/*
+ * Probes for the edge badges' columns: the same width and side offsets as `.hud-badge` with `.hud-badge-left/right`
+ * (hud.css, safe-area inset included), never seen. The Last Stand caption measures them to keep clear of the badges.
+ */
+.hud-stakes-edge {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hud-stakes-edge.is-left {
+  left: max(20px, calc(env(safe-area-inset-left) + 12px));
+}
+
+.hud-stakes-edge.is-right {
+  right: max(20px, calc(env(safe-area-inset-right) + 12px));
+}

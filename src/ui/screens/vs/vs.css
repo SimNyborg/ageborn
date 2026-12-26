@@ -653,3 +653,30 @@
     --rk-badge: 16px !important;
   }
 }
+
+/* Queue item 9: the rank name under each name on a ranked VS (design 6.1 and 6.11), in the rank card's gold. */
+.vs__rank {
+  margin-top: -3px;
+  color: var(--ui-gold-hi);
+  font: 400 18px / 1 var(--ui-font-display);
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
+@container ui-root (max-height: 480px) {
+  .vs__rank {
+    font-size: 15px;
+  }
+}
+@container ui-root (max-height: 339px) {
+  .vs__rank {
+    margin-top: -2px;
+    font-size: 13px;
+    -webkit-text-stroke-width: 3px;
+  }
+  /* 6.11's fallback: on the smallest phones the found player's arena label gives its line to the rank name. */
+  .vs__arena--ranked {
+    display: none;
+  }
+}

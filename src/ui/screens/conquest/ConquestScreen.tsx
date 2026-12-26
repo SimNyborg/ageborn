@@ -7,12 +7,13 @@
 import './conquest.css';
 import { arenaNameKey, capsuleKindNameKey, capsuleTierNameKey, formatNameKey, titleNameKey } from '@/content/keys';
 import type { ConquestRules } from '@/content/types';
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { AiBadge, Pill } from '../../components/Chips';
-import { formatClock, formatInt, tierNumeral } from '../../components/format';
+import { formatClock, formatInt, tierLabel } from '../../components/format';
 import { AmberIcon, CapsuleIcon, CheckIcon, DustIcon, LockIcon, StarIcon, SwordsIcon } from '../../components/icons';
 import { tierCrests } from '../../components/capsuleLook';
 import { ScreenFrame } from '../../components/Layout';
@@ -84,7 +85,7 @@ function GeneralModal(p: { e: ConquestEntry; onClose: () => void; onFight: () =>
           <q class="cq-detail__line">{t(g.lineKey)}</q>
           <span class="ui-muted">{t(g.signatureKey)}</span>
           <span class="cq-detail__pills">
-            <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(p.e.tier) })}</Pill>
+            <Pill tone="neutral">{tierLabel(p.e.tier, t)}</Pill>
             <Pill tone="blue">{t('ui.vs.aiLevel', { n: p.e.level })}</Pill>
             <Pill tone="gold">{t(formatNameKey(rules.format))}</Pill>
           </span>
@@ -106,7 +107,21 @@ function GeneralModal(p: { e: ConquestEntry; onClose: () => void; onFight: () =>
   );
 }
 
-export function ConquestScreen(_p: { route: RouteOf<'conquest'> }) {
+/**
+ * With Conquest folded into the War Path (design-8, `CONQUEST_FOLD_LIVE`) the board is closed: an old link or a
+ * saved route lands on the War Path, where the nine Conqueror levels carry its stars and chests.
+ */
+export function ConquestScreen(p: { route: RouteOf<'conquest'> }) {
+  return CONQUEST_FOLD_LIVE ? <ToWarPath /> : <ConquestBoard route={p.route} />;
+}
+
+function ToWarPath() {
+  const { router } = useUi();
+  useEffect(() => router.replace({ id: 'warPath' }), []);
+  return null;
+}
+
+function ConquestBoard(_p: { route: RouteOf<'conquest'> }) {
   const { save, content, t, locale, router } = useUi();
   const v = conquestView(save.value, content);
   const s = save.value;
@@ -198,7 +213,7 @@ export function ConquestScreen(_p: { route: RouteOf<'conquest'> }) {
                     <span class="cq-gen__text">
                       <span class="cq-gen__name">{t(e.general.nameKey)}</span>
                       <span class="cq-gen__meta">
-                        <AiBadge size="sm" /> {t('ui.vs.tier', { tier: tierNumeral(e.tier) })}
+                        <AiBadge size="sm" /> {tierLabel(e.tier, t)}
                       </span>
                     </span>
                     <Stars earned={e.stars} size={22} label={t('ui.conquest.starsOf', { n: e.stars.filter(Boolean).length, max: 3 })} />

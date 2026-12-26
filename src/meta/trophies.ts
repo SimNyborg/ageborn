@@ -88,6 +88,7 @@ function payGate(s: SaveDoc, g: GateReward, t: Content, now: number): SaveDoc {
     }
     case 'starterPlan':
     case 'conquestUnlock':
+    case 'biggerCapsules':
     case 'wardenJoins':
       return s;
   }

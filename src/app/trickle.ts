@@ -10,6 +10,7 @@
  * spawns a unit, so it costs nothing on most ticks. Summoned units (abilities, powers) do not count.
  */
 import type { CompiledContent, Side, SimEvent, SimState } from '@/contracts';
+import { defeatCauseKey, type DefeatCause } from './defeatCause';
 
 /** Detector window: 30 s at 20 ticks per second. */
 export const TRICKLE_WINDOW_TICKS = 30 * 20;
@@ -78,14 +79,23 @@ export function lossTipKey(o: { won: boolean; draw: boolean; trickled: boolean }
  * The one loss tip of a finished match (A15.12): "Add {card} to {age}: it beats Heavies." when the
  * enemy fielded Heavies while the player's age had no Anti-heavy card (A9.2), else the wave tip when
  * the trickle detector fired (A16.6). `card` and `age` are ids; the screen names them.
+ *
+ * With the stakes on (queue item 58 change 2, `stakesSwitch.ts`) the caller passes `cause` (a `DefeatCause` or
+ * null) and the order is the design's: the defeat's real cause first (the Siege rope, their Last Stand; `atMs` is
+ * the Last Stand's time), then the wave tip, then today's other tips. Without `cause` nothing changes.
  */
 export function lossTip(o: {
   won: boolean;
   draw: boolean;
   trickled: boolean;
   heavyGap?: { card: string; age: string } | null;
-}): { key: string; card?: string; age?: string } | null {
+  cause?: DefeatCause | null;
+}): { key: string; card?: string; age?: string; atMs?: number } | null {
   if (o.won || o.draw) return null;
+  if (o.cause !== undefined) {
+    if (o.cause) return { key: defeatCauseKey(o.cause), ...(o.cause.kind === 'lastStand' ? { atMs: o.cause.atMs } : {}) };
+    if (o.trickled) return { key: TRICKLE_TIP_KEY };
+  }
   if (o.heavyGap) return { key: 'app.tip.heavyGap', card: o.heavyGap.card, age: o.heavyGap.age };
   return o.trickled ? { key: TRICKLE_TIP_KEY } : null;
 }

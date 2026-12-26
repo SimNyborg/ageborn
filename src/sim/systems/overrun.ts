@@ -17,6 +17,7 @@ import { BP } from '@/core';
 import { cancelWindups, isLeaping, isStunned, makeImpact, unitDamageBonusBp } from '../damage';
 import { emit } from '../events';
 import { centreDist } from '../geometry';
+import { pathBraced } from '../paths';
 import type { UnitRules } from '../rules';
 import { SIZE_RANK, isUnder } from '../sig2bRules';
 import { FORM_SQUARE } from '../sigRules';
@@ -30,7 +31,8 @@ import { alive, unitRules } from '../units';
 export function overrunPassable(r: UnitRules, e: UnitRt, er: UnitRules): boolean {
   const ov = r.sig2b?.overrun;
   if (!ov || e.fort || e.air || er.def.fort !== undefined) return false;
-  if (er.brace || e.form === FORM_SQUARE) return false;
+  // Phalanx (item 12 upgrade paths) gives Brace from research: it stops an Overrun like a card's Brace
+  if (er.brace || e.form === FORM_SQUARE || pathBraced(e)) return false;
   return SIZE_RANK[er.def.size] <= ov.maxSize;
 }
 

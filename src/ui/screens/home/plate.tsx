@@ -33,7 +33,7 @@ import { GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge } from '../../components/Chips';
 import { Segmented, Toggle } from '../../components/Controls';
-import { formatInt, tierNumeral, withoutAiPrefix } from '../../components/format';
+import { formatInt, tierLabel, withoutAiPrefix } from '../../components/format';
 import { CalendarIcon, ChevronIcon, InfoIcon, LastBaseIcon, LockIcon, TrophyIcon } from '../../components/icons';
 import { rovingNextIndex } from '../../components/keys';
 import { Modal } from '../../components/Modal';
@@ -159,7 +159,7 @@ function TierPill(p: { tier: number; testid?: string }) {
   const { t } = useUi();
   return (
     <span class="hub-plate__tier" data-testid={p.testid}>
-      {t('ui.vs.tier', { tier: tierNumeral(p.tier) })}
+      {tierLabel(p.tier, t)}
     </span>
   );
 }

@@ -83,6 +83,8 @@ export interface ResultInfo {
   /** The card and age the tip names ("Add {card} to {age}: it beats Heavies.", A9.2), as ids. */
   tipCard?: string;
   tipAge?: string;
+  /** The match time a tip names ("Their Last Stand broke your army at {time}", queue item 58 change 2), ms. */
+  tipAtMs?: number;
 }
 
 /**

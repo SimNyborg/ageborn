@@ -67,7 +67,7 @@ const OK: ActionResult = { ok: true };
 export function opponentOptions(req: MatchRequest): Parameters<MetaRules['pickOpponent']>[4] {
   switch (req.mode) {
     case 'ladder':
-      return { format: req.format };
+      return { format: req.format, ...(req.online ? { online: true } : {}) };
     case 'conquest':
       return { conquestGeneral: req.general };
     case 'skirmish':

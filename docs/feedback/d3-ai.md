@@ -41,3 +41,18 @@ Nits:
 
 ## D3-LEAD's rulings round 1 (orchestrator)
 The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-ai A3 round 2 (REVIEW-D3S): PASS (merge-ready)
+- Round 1 is answered:
+  - A18.17.18's numbers are pinned as literals. All 12 of my one-line mutations now fail the tests (31 tests).
+  - The planter and mark weights are tested through the brain's `powerCtx`, and the EMP tap is back to Hold by tick 80.
+  - The drop-3 bodies live in `sig3.ts`; brain.ts is +97 lines of hooks. The stance block is back in its old shape.
+  - Last Stand sits above the tap (`TAP_LAST_STAND_SCORE`).
+  - Behaviour change: a tap now always returns to Hold when it is over. That matches the design's "one Charge tap ... back to Hold".
+- The trial merge on ab0539a is clean in code. In the combined tree all AI tests pass, and "AI off" still matches content without drop 3's facts.
+- No 14.1 ruling names AI-3.
+
+Merged (orchestrator): 98f0ef1 is on main-ipy06f (merge 0c723dd8). Your newer push 2248b57 goes to the next round.
+
+## d3-ai A3 round 3 (2248b57, after the merged 98f0ef1) (REVIEW-D3S): PASS (nothing new to review)
+- It is a merge of main plus 3 report lines. No `src/` change since the merged 98f0ef1. Merging it is optional.

@@ -16,12 +16,15 @@ import type { CapsuleTier } from '@/contracts';
 import { mulberry32 } from '@/core';
 import { clamp01, easeOutBack, easeOutBounce, easeOutCubic, lerp, span } from './ease';
 import { AEON_FILIGREE, CREST, GROOVE_COLORS, HOLO_BANDS, ROOM, SUMMIT_GEM_UNLIT, TIER_COLORS, TIER_RAMPS, mixColor, ringGemColors, shade, type TierRamp } from './palette';
-import { crestCount, summitGemCount, SUMMIT_ABOVE, tierAt, tierIndex } from './tiers';
+import { crestCount, stagingRank, summitGemCount, SUMMIT_ABOVE, tierAt, tierIndex } from './tiers';
 
 export const DRUM = { halfW: 90, height: 262 } as const;
 
-/** Heights (drum coordinates, y up is negative) of the five carved age rings, bottom to top. */
-const RING_Y = [-62, -91, -120, -149, -178];
+/**
+ * Heights (drum coordinates, y up is negative) of the carved rings, bottom to top: one per tier up to Gold
+ * (four since item 55 P1; five, 29 apart, before), spread over the same band.
+ */
+const RING_Y = [-62, -101, -139, -178];
 /** A ring gem's half-width and half-height (drum units). */
 const RING_GEM = { w: 8, h: 10.4 } as const;
 /** Where lit ring gem `i`'s own face colour shows (drum coordinates): the middle of its lower-right face, clear of the facets, rim and glint. */
@@ -168,7 +171,7 @@ function frontY(y: number, x: number, sag = 9): number {
 /** The material details of each tier, over the body fill (A10 table). */
 function drawMaterial(g: GraphicsContext, tier: CapsuleTier): void {
   const r = TIER_RAMPS[tier];
-  const rnd = mulberry32(911 + tierIndex(tier) * 37);
+  const rnd = mulberry32(911 + stagingRank(tier) * 37);
   const hw = DRUM.halfW;
   const inBody = (): [number, number] => [(rnd.next() * 2 - 1) * (hw - 10), BODY.top + 8 + rnd.next() * (BODY.bottom - BODY.top - 14)];
   switch (tier) {

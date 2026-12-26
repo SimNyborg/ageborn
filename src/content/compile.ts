@@ -192,13 +192,21 @@ export const EMPTY_RESEARCH: ResearchRules = {
 /**
  * A camp's levy is plain militia (A16.14.3: a weak copy of the age's Infantry Common with no abilities): in a
  * signature drop it never inherits its template's signature, formation role or signature attack fields (a
- * Bonker's levy does not shove, A18.17). Levies of content without signatures are returned as they are.
+ * Bonker's levy does not shove, A18.17). Drop 3 (A18.17.18) adds the cleave (the Trench Raider's shovel stays off
+ * the Conscript), the fuse and the volley row; an on-hit slow stays (the Rifle Levy keeps the Rifleman's, as live
+ * ranged levies keep their template's). No live, drop-1 or drop-2 levy carries a cleave, so they compile as before.
+ * Levies of content without signatures are returned as they are.
  */
 function plainLevy(u: UnitDef): UnitDef {
-  const marked = (a: AttackDef): boolean => a.shove !== undefined || a.shatter !== undefined || a.aim !== undefined || a.coverPass !== undefined || a.focus !== undefined;
+  const marked = (a: AttackDef): boolean =>
+    a.shove !== undefined || a.shatter !== undefined || a.aim !== undefined || a.coverPass !== undefined || a.focus !== undefined ||
+    a.cleave !== undefined || a.fuse !== undefined || a.volleyStepLu !== undefined;
   if (u.signature === undefined && u.formation === undefined && !u.attacks.some(marked)) return u;
   const { signature: _signature, formation: _formation, ...rest } = u;
-  return { ...rest, attacks: u.attacks.map(({ shove: _shove, shatter: _shatter, aim: _aim, coverPass: _coverPass, focus: _focus, ...a }) => a) };
+  return {
+    ...rest,
+    attacks: u.attacks.map(({ shove: _shove, shatter: _shatter, aim: _aim, coverPass: _coverPass, focus: _focus, cleave: _cleave, fuse: _fuse, volleyStepLu: _volleyStepLu, ...a }) => a),
+  };
 }
 
 /** Pop and train time follow the role group (A2.7); the raw values are checked against these by schema tests. */

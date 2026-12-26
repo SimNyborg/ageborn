@@ -10,6 +10,8 @@ export type BotAction =
   | { kind: 'build'; mount: number; slot: number; card: CardId; cost: number }
   | { kind: 'mount'; cost: number }
   | { kind: 'modernise'; mount: number; slot: number; card: CardId; cost: number }
+  /** Queue item 12 prototype (`paths.ts`): rank the turret on `mount` to `rank`; rank III names its branch. */
+  | { kind: 'turretRank'; mount: number; rank: number; cost: number; branch?: 0 | 1 }
   /** A War Council research item (A18.5; the Economy income picks replaced the Treasury). */
   | { kind: 'research'; pick: ResearchPickDef; cost: number }
   | { kind: 'evolve' }
@@ -43,6 +45,8 @@ export function toCommand(a: BotAction, side: Side): Command {
       return { t: 'replaceTurret', side, mount: a.mount as Mount, slot: a.slot as Slot2 };
     case 'research':
       return researchCommand(side, a.pick);
+    case 'turretRank':
+      return a.branch === undefined ? { t: 'turretRank', side, mount: a.mount as Mount } : { t: 'turretRank', side, mount: a.mount as Mount, branch: a.branch };
     case 'evolve':
       return { t: 'evolve', side };
     case 'power':
@@ -67,6 +71,7 @@ export function actionCost(a: BotAction): number {
     case 'build':
     case 'mount':
     case 'modernise':
+    case 'turretRank':
     case 'research':
     case 'fort':
       return a.cost;
@@ -91,6 +96,8 @@ export function describeAction(a: BotAction | null): string {
       return `modernise mount ${a.mount + 1} to ${a.card}`;
     case 'research':
       return `research ${a.pick.id}`;
+    case 'turretRank':
+      return `rank mount ${a.mount + 1} to ${a.rank}${a.branch === undefined ? '' : a.branch === 0 ? ' (heavy shot)' : ' (tar shot)'}`;
     case 'evolve':
       return 'evolve';
     case 'power':

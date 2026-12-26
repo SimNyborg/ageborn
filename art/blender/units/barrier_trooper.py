@@ -2,7 +2,8 @@
 ~70 lu.
 
 Look (A11, Future palette): a broad trooper in glossy white armour over a charcoal suit, the Pulse Trooper
-helmet with a team cap and a dark visor (mint eyes that act), a team chest plate with the hex, big team
+helmet with a team cap and a dark visor (mint eyes that act) behind a white riot faceguard (item 55 audit
+2, art-7: the Future troopers wore one helmet), a team chest plate with the hex, big team
 shoulder pads and team shin guards. On the far forearm a white emitter bracer projects a tall hardlight
 shield: a mint glowing pane between a white top and bottom emitter bar, with a team stripe on each bar.
 In the near hand a short plasma blade (a white guard, a mint blade).
@@ -119,6 +120,7 @@ def build(rig):
     rig.part("blade", g, glow=W.MINT_CORE, outline=0)
     rig.track("clubHead", "blade", TIP)
     FW.wave_trooper(rig, helmet_kind="dome", bulk=1.06, team_greave=True)
+    FW.riot_guard(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

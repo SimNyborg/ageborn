@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { analyzeForts, cardFormats, fortChecks, fortJobs, fortRows, fortsDefaults } from '../forts';
-import { fortCardOf, planWithForts, playFortJob, type FortResult } from '../lib/fortMatch';
+import { contentFor } from '../../src/content/drops';
+import { fortCardOf, planWithForts, playFortJob, playFortJobSafe, type FortResult } from '../lib/fortMatch';
 import { baselinePlan, clonePlan, sideConfig } from '../lib/plans';
 
 describe('fort plans', () => {
@@ -54,4 +55,21 @@ describe('fort rows (A16.14.9)', () => {
     const checks = fortChecks(data);
     expect(checks.find((c) => c.id === 'forts.forced.wall.short.bell')?.verdict).toBe('fail');
   });
+});
+
+describe('forts --variant (a diagnosis of a drop change on a fort row, the lead\'s 2026-12-25 camp question)', () => {
+  it('puts the variant on every job and plays it', () => {
+    const d2 = contentFor({ signatures: 2 });
+    const o = { ...fortsDefaults('smoke'), groups: ['card'] as const, kinds: ['camp'] as const, cardAges: ['industrial'], cardMatches: 2, workers: 0 };
+    const plain = fortJobs(o, d2);
+    const jobs = fortJobs({ ...o, variant: 'revert.riveter' }, d2);
+    expect(jobs.length).toBe(plain.length);
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs.every((j) => j.variant === 'revert.riveter')).toBe(true);
+    expect(plain.every((j) => j.variant === undefined)).toBe(true);
+    // the job plays the variant: an unknown card's revert fails inside the job
+    const bad = playFortJobSafe({ ...(jobs[0] as (typeof jobs)[number]), variant: 'revert.no_such_card' }, d2);
+    expect(bad.error).toMatch(/not a unit of both contents/);
+    expect(playFortJobSafe(jobs[0] as (typeof jobs)[number], d2).error).toBeUndefined();
+  }, 120_000);
 });

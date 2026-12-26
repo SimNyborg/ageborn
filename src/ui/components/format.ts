@@ -48,6 +48,27 @@ export function tierNumeral(tier: number): string {
   return ROMAN[Math.max(0, Math.min(10, Math.round(tier)))] ?? String(tier);
 }
 
+/** Tier 0 is the Rookie tier: it has a name, not a numeral (item 55, ui-7: no "Tier 0" on screen). */
+function isRookieTier(tier: number): boolean {
+  return Math.round(tier) <= 0;
+}
+
+/**
+ * The tier as a player reads it: "Rookie" for tier 0, else the numeral ("IV"). Use it where a string
+ * frames the tier itself, such as "AI strength {tier}".
+ */
+export function tierWord(tier: number, t: Translate): string {
+  return isRookieTier(tier) ? t('ui.vs.tierRookie') : tierNumeral(tier);
+}
+
+/**
+ * The full tier label: "Rookie" for tier 0, else "Tier IV" through `key` (default `ui.vs.tier`, a
+ * "Tier {tier}" string). Every tier chip and line uses this, so tier 0 never reads "Tier 0".
+ */
+export function tierLabel(tier: number, t: Translate, key = 'ui.vs.tier'): string {
+  return isRookieTier(tier) ? t('ui.vs.tierRookie') : t(key, { tier: tierNumeral(tier) });
+}
+
 /**
  * A countdown such as "3h 12m", "12m 5s" or "2d 4h", using the `ui.time.*` keys.
  * Never negative; below one second it reads "0s".

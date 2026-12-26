@@ -19,7 +19,7 @@
  *   else becomes the age's wall.
  */
 import type { AgeId, CardId, Loadout, MatchConfig, RewardStep, SaveDoc, SideConfig } from '@/contracts';
-import { isReleased, type Content } from '@/content';
+import { cardChapter, chapterLevelId, chapterLevels, chapterSideId, isReleased, type Content } from '@/content';
 import { FORT_SLOT_IN_BATTLE } from '@/core/fortPads';
 import { BOT_ROAD_LOOKAHEAD } from './powers';
 import { FORT_OWNED_AMBER, FORT_SLOT_TROPHIES, FORT_UNLOCK_LEVEL, META_FLAGS } from './rules';
@@ -37,11 +37,6 @@ export function fortSlotLive(s: SaveDoc | null, mode: string, inBattle: boolean 
   // Daily plays it once the slot is open (and still fills an empty one with the age's wall).
   void mode;
   return fortSlotUnlocked(s);
-}
-
-/** The War Path level id of a region's level (`wp.bronze.l04`). */
-function levelId(age: AgeId, level: number): string {
-  return `wp.${age}.l${level < 10 ? `0${level}` : `${level}`}`;
 }
 
 /** The forts of the content, in table order (`order.forts`; released forts only, the release gate). */
@@ -62,21 +57,32 @@ export function unlockSet(t: Content): CardId[] {
   });
 }
 
-/** The fort a region's War Path level grants on its first clear (A16.14.6: L4 camp, L6 trap, L8 tower), or null. */
-export function warPathFortOf(t: Content, region: AgeId, level: number): CardId | null {
-  return fortIds(t).find((id) => t.forts[id]?.source === 'warPath' && t.forts[id]?.age === region && t.forts[id]?.warPathLevel === level) ?? null;
+/** A War Path fort of this chapter (item 15: the chapter a level id names; in live content, the fort's age). */
+function inChapter(t: Content, id: CardId, chapter: AgeId): boolean {
+  const f = t.forts[id];
+  return f !== undefined && f.source === 'warPath' && cardChapter(t, id, f.age) === chapter;
 }
 
-/** X0: the fort variant a region's side node grants on its first clear (s2), or null. */
-export function warPathSideFortOf(t: Content, region: AgeId, side: 1 | 2): CardId | null {
-  return fortIds(t).find((id) => t.forts[id]?.source === 'warPath' && t.forts[id]?.age === region && t.forts[id]?.warPathSide === side) ?? null;
+/**
+ * The fort a chapter's War Path level grants on its first clear (A16.14.6: L4 camp, L6 trap, L8 tower), or null.
+ * `chapter` and `level` as the level id names them (`wp.<chapter>.lNN`); in live content the chapter is the region.
+ */
+export function warPathFortOf(t: Content, chapter: AgeId, level: number): CardId | null {
+  return fortIds(t).find((id) => inChapter(t, id, chapter) && t.forts[id]?.warPathLevel === level) ?? null;
 }
 
-/** X0: stars earned in a region, main levels and side nodes (the star milestone source, CONTENT_PLAN 6). */
-export function regionStars(s: SaveDoc, t: Content, region: AgeId): number {
-  const r = t.warPath.regions.find((x) => x.age === region);
-  if (!r) return 0;
-  return [...r.levels, ...(r.sides ?? [])].reduce((n, id) => n + (s.warPath.stars[id] ?? 0), 0);
+/** X0: the fort variant a chapter's side node grants on its first clear (s2), or null. */
+export function warPathSideFortOf(t: Content, chapter: AgeId, side: 1 | 2): CardId | null {
+  return fortIds(t).find((id) => inChapter(t, id, chapter) && t.forts[id]?.warPathSide === side) ?? null;
+}
+
+/**
+ * X0: stars earned in a chapter, main levels and side nodes (the star milestone source, CONTENT_PLAN 6). In live
+ * content a region is one chapter; in the merged build the Future's City and Moon count apart (item 15, 5.6).
+ */
+export function regionStars(s: SaveDoc, t: Content, chapter: AgeId): number {
+  const c = chapterLevels(t, chapter);
+  return [...c.levels, ...c.sides].reduce((n, id) => n + (s.warPath.stars[id] ?? 0), 0);
 }
 
 /** The save flag that records a star-milestone fort as paid (granted or its 60 Amber), so it pays once. */
@@ -88,9 +94,10 @@ function starFlag(id: CardId): string {
 function earnedOnWarPath(s: SaveDoc, t: Content, id: CardId): boolean {
   const f = t.forts[id];
   if (!f || f.source !== 'warPath') return false;
-  if (f.warPathLevel !== undefined) return (s.warPath.stars[levelId(f.age, f.warPathLevel)] ?? 0) > 0;
-  if (f.warPathSide !== undefined) return (s.warPath.stars[`wp.${f.age}.s${f.warPathSide}`] ?? 0) > 0;
-  if (f.warPathStars !== undefined) return regionStars(s, t, f.age) >= f.warPathStars;
+  const chapter = cardChapter(t, id, f.age);
+  if (f.warPathLevel !== undefined) return (s.warPath.stars[chapterLevelId(chapter, f.warPathLevel)] ?? 0) > 0;
+  if (f.warPathSide !== undefined) return (s.warPath.stars[chapterSideId(chapter, f.warPathSide)] ?? 0) > 0;
+  if (f.warPathStars !== undefined) return regionStars(s, t, chapter) >= f.warPathStars;
   return false;
 }
 
@@ -168,20 +175,20 @@ export function checkFortUnlock(s: SaveDoc, t: Content): { save: SaveDoc; steps:
  * Road fort set came first). Before the unlock it grants nothing (the unlock grants it later). The first
  * clear of Bronze L4 opens the slot.
  */
-export function grantWarPathFort(s: SaveDoc, t: Content, region: AgeId, level: number): { save: SaveDoc; steps: RewardStep[] } {
+export function grantWarPathFort(s: SaveDoc, t: Content, chapter: AgeId, level: number): { save: SaveDoc; steps: RewardStep[] } {
   const opened = checkFortUnlock(s, t);
   let save = opened.save;
   const steps = [...opened.steps];
-  const id = warPathFortOf(t, region, level);
+  const id = warPathFortOf(t, chapter, level);
   // The unlock itself grants every cleared level's fort, this one included.
   if (id && fortSlotUnlocked(save) && opened.steps.length === 0) save = grantOne(save, id, steps);
   return { save, steps };
 }
 
 /** X0: a side node's first clear grants its fort variant (as `grantWarPathFort`; before the unlock, nothing). */
-export function grantWarPathSideFort(s: SaveDoc, t: Content, region: AgeId, side: 1 | 2): { save: SaveDoc; steps: RewardStep[] } {
+export function grantWarPathSideFort(s: SaveDoc, t: Content, chapter: AgeId, side: 1 | 2): { save: SaveDoc; steps: RewardStep[] } {
   const steps: RewardStep[] = [];
-  const id = warPathSideFortOf(t, region, side);
+  const id = warPathSideFortOf(t, chapter, side);
   if (!id || !fortSlotUnlocked(s)) return { save: s, steps };
   return { save: grantOne(s, id, steps), steps };
 }
@@ -191,13 +198,13 @@ export function grantWarPathSideFort(s: SaveDoc, t: Content, region: AgeId, side
  * joins `fortsOwned` (60 Amber when the Road came first), once. Before the Fort unlock nothing is granted;
  * the unlock grants it then.
  */
-export function grantStarForts(s: SaveDoc, t: Content, region: AgeId): { save: SaveDoc; steps: RewardStep[] } {
+export function grantStarForts(s: SaveDoc, t: Content, chapter: AgeId): { save: SaveDoc; steps: RewardStep[] } {
   const steps: RewardStep[] = [];
   if (!fortSlotUnlocked(s)) return { save: s, steps };
   let save = s;
   for (const id of fortIds(t)) {
     const f = t.forts[id];
-    if (!f || f.age !== region || f.warPathStars === undefined || save.flags[starFlag(id)] === true) continue;
+    if (!f || !inChapter(t, id, chapter) || f.warPathStars === undefined || save.flags[starFlag(id)] === true) continue;
     if (!earnedOnWarPath(save, t, id)) continue;
     save = grantOne(save, id, steps);
     save = { ...save, flags: { ...save.flags, [starFlag(id)]: true } };

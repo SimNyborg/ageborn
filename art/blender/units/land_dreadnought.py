@@ -388,6 +388,16 @@ def build(rig):
     rig.track("_foot", "odo", (0, 0, 0))
     _wreck(rig)
     _damage_spots(rig)
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
+    plate on the side frame's upper hull, above the sponson; the cog as a finial on the casemate roof; the scarf on
+    the raised rear gunner, streaming back from his collar."""
+    rig.mark_spot_at("token", "hull", -24.0, 96.0, 14.0, 4, "medal")
+    rig.mark_spot("crest", "casemate", (24.0, -2.0, 118.0), 20.0, 7, "cog")
+    rig.mark_spot_at("motion", "g1", -47.0, 110.0, 22.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):

@@ -1,25 +1,28 @@
 /**
- * The Win Capsule shuffle bag (DESIGN A6.4): 200 slots holding exactly 60 Clay, 80 Bronze, 40 Silver,
- * 13 Jade, 4 Gold, 2 Platinum and 1 Aeon (the content's `capsules.bag`; the size is the sum of the
- * counts), drawn without replacement and refilled when empty.
+ * The Win Capsule shuffle bag (DESIGN A6.4): 200 slots holding exactly 60 Clay, 80 Bronze, 52 Silver,
+ * 7 Gold and 1 Aeon (the content's `capsules.bag`; the size is the sum of the counts), drawn without
+ * replacement and refilled when empty.
  *
- * Save encoding (`SaveDoc.capsules.bag`): the tier indices (places in `capsules.tierOrder`, 0 = Clay
- * ... 6 = Aeon) still left in the current bag, kept sorted, so the save reveals how many of each tier
- * are left but never the order. An empty array means the next Win Capsule starts a fresh bag.
- * `SaveDoc.capsules.bagSize` is the size of the bag `bag` belongs to (100 for a bag filled before the
- * 2026-09-29 ladder, which finishes with its old mix; 0 when empty), so "N of {size} left" stays true.
- * Drawing a uniform element of the remaining multiset is exactly drawing without replacement from a
- * shuffled bag.
+ * Save encoding (`SaveDoc.capsules.bag`): the tier codes (places in `capsules.bagCodes`, the frozen
+ * seven-tier order: 0 = Clay, 3 = Jade, 4 = Gold, 5 = Platinum, 6 = Aeon) still left in the current bag,
+ * kept sorted, so the save reveals how many of each tier are left but never the order. An empty array
+ * means the next Win Capsule starts a fresh bag. A bag filled before item 55 P1 keeps its Jade and
+ * Platinum slots: they draw as their live tier (`capsules.retired`: Silver and Aeon), so the bag in progress
+ * carries over. `SaveDoc.capsules.bagSize` is the size of the bag `bag` belongs to
+ * (100 for a bag filled before the 2026-09-29 ladder, which finishes with its old mix; 0 when empty), so
+ * "N of {size} left" stays true. Drawing a uniform element of the remaining multiset is exactly drawing
+ * without replacement from a shuffled bag.
  */
 import type { CapsuleTier } from '@/contracts';
-import type { CapsuleTables } from '@/content';
+import { bagSlotTier, type CapsuleTables } from '@/content';
 import { randInt, type Sfc32State } from '@/core';
 
-/** A full bag as sorted tier indices. */
+/** A full bag as sorted tier codes. */
 export function freshBag(caps: CapsuleTables): number[] {
   const out: number[] = [];
-  caps.tierOrder.forEach((tier, index) => {
-    for (let i = 0; i < caps.bag[tier]; i += 1) out.push(index);
+  caps.bagCodes.forEach((tier, code) => {
+    if (!caps.tierOrder.includes(tier)) return;
+    for (let i = 0; i < caps.bag[tier]; i += 1) out.push(code);
   });
   return out;
 }
@@ -39,8 +42,8 @@ export function bagLeft(bag: readonly number[], caps: CapsuleTables): Record<Cap
   const out = tierCounts(caps);
   const source = bag.length === 0 ? freshBag(caps) : bag;
   for (const i of source) {
-    const tier = caps.tierOrder[i];
-    if (tier) out[tier] += 1;
+    const tier = bagSlotTier(caps, i);
+    if (tier && tier in out) out[tier] += 1;
   }
   return out;
 }
@@ -63,11 +66,11 @@ export function drawFromBag(
   rng: Sfc32State,
   size = 0,
 ): { tier: CapsuleTier; bag: number[]; bagSize: number } {
-  const valid = bag.filter((i) => Number.isInteger(i) && i >= 0 && i < caps.tierOrder.length);
+  const valid = bag.filter((i) => bagSlotTier(caps, i) !== null);
   const refill = valid.length === 0;
   const source = refill ? freshBag(caps) : valid;
   const k = randInt(rng, source.length);
-  const tier = caps.tierOrder[source[k] ?? 0] ?? caps.tierOrder[0] ?? 'clay';
+  const tier = bagSlotTier(caps, source[k] ?? 0) ?? caps.tierOrder[0] ?? 'clay';
   const left = source.slice(0, k).concat(source.slice(k + 1));
   const full = refill || size <= 0 ? bagSize(caps) : size;
   return { tier, bag: left, bagSize: left.length === 0 ? 0 : full };

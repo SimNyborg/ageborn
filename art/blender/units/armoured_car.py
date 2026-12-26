@@ -215,6 +215,16 @@ def build(rig):
     rig.damage_spot_at("wing", "hull", 20.0, 25.0, 5.0, "metal", fill="#454A51")
     rig.damage_spot("engine", "hull", (30.0, 0.0, 34.0), 6.0, "smoke", kind="emit", normal=(0, 0, 1))
     rig.damage_spot("exhaust", "hull", (-40.0, 6.0, 14.0), 5.0, "smoke", kind="emit", normal=(-1, 0, 0))
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
+    plate on the team side panel; the cog as a finial on the turret roof; the scarf on the commander peeking from
+    the hatch, streaming back."""
+    rig.mark_spot_at("token", "hull", -18.0, 27.0, 12.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "turret", (2.0, -2.0, 52.0), 17.5, 7, "cog")
+    rig.mark_spot_at("motion", "cmdr", -14.0, 55.0, 18.0, 10, "scarf", turn=-50, surface=False)
 
 
 def _hull_detail(rig, pface):

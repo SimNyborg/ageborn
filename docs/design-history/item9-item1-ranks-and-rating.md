@@ -760,8 +760,10 @@ spacing. `tools/rating.ts` stays as it is: it is the measure that fix is judged 
 - The screens may not import meta (B2), so `ui/screens/model/ranks.ts` derives the rank from the content the same way;
   `ui/screens/test/ranks.test.tsx` checks the two agree for every count.
 - Where the badge and frame show, with the switch on: Profile (the 104 px avatar with its badge, the rank's name under
-  the title, the Rank card), VS on a ranked match (both cards: badge and frame), the Result's portrait (badge), the
-  found card on Home (badge and frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
+  the title, the Rank card), VS on a ranked match (both cards: badge, frame and the rank's name under the name, as 6.1
+  and 6.11 say; on the smallest phones the found player's arena label gives way first), the Result's portrait (badge),
+  the found card on Home (badge and frame, the badge on the frame's corner at 44 px), Customize's preview (badge and
+  frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
   released service frame of a reached rank reads as earned, since the load fill grants it.
 - The Result stages a promotion as its own step before the progress bar (it is rarer than any bar), with the Dust, a
   "Called up" line on the first rank of an army and, for a frame rank, the frame with **Wear it** (or "Wearing it").

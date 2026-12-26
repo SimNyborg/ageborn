@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "sandbag_carrier_shield_lock_00": {
+   "frame": {
+    "x": 130,
+    "y": 2,
+    "w": 59,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 118,
+    "y": 129,
+    "w": 59,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_00_team": {
+   "frame": {
+    "x": 193,
+    "y": 80,
+    "w": 51,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 136,
+    "w": 51,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_01": {
+   "frame": {
+    "x": 2,
+    "y": 94,
+    "w": 60,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 118,
+    "y": 130,
+    "w": 60,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_01_team": {
+   "frame": {
+    "x": 69,
+    "y": 2,
+    "w": 53,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 137,
+    "w": 53,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_02": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 63,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 131,
+    "w": 63,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_02_team": {
+   "frame": {
+    "x": 130,
+    "y": 96,
+    "w": 49,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 138,
+    "w": 49,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_03": {
+   "frame": {
+    "x": 66,
+    "y": 94,
+    "w": 60,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 118,
+    "y": 130,
+    "w": 60,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  },
+  "sandbag_carrier_shield_lock_03_team": {
+   "frame": {
+    "x": 193,
+    "y": 2,
+    "w": 53,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 137,
+    "w": 53,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85366
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "sandbag_carrier_shield_lock_00",
+   "sandbag_carrier_shield_lock_01",
+   "sandbag_carrier_shield_lock_02",
+   "sandbag_carrier_shield_lock_03"
+  ],
+  "shield_lock_team": [
+   "sandbag_carrier_shield_lock_00_team",
+   "sandbag_carrier_shield_lock_01_team",
+   "sandbag_carrier_shield_lock_02_team",
+   "sandbag_carrier_shield_lock_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "sandbag_carrier.sig3.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 188
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.sandbag_carrier",
+   "name": "Sandbag Carrier",
+   "heightLu": 70,
+   "widthLu": 43.9,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    139.0,
+    210.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     68
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "sandbag_carrier",
+   "clips": {
+    "shield_lock": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 800,
+     "anchorsLu": {
+      "clubHead": [
+       [
+        22.4,
+        33.7
+       ],
+       [
+        23.7,
+        32.7
+       ],
+       [
+        25.0,
+        31.7
+       ],
+       [
+        23.7,
+        32.7
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig3",
+   "drop": 3
+  }
+ }
+}

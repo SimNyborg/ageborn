@@ -1,0 +1,158 @@
+/**
+ * The turret path in the mount popover (queue item 12 prototype, behind `upgradePaths`; item 12 addendum A.6):
+ * three Council pips for the turret's ranks, the next rank as one row with its price, and at rank III the two
+ * branch buttons (Heavy Shot, Tar Shot). A spend takes two taps (A15 U14): the first selects and says "Tap again",
+ * the second buys. A refused press shakes the row and says why on the row itself ("Need 75 gold", "Opens in the
+ * Bronze Age", "Refitting"). Renders nothing on live content (the mount carries no path).
+ */
+import { useEffect, useState } from 'preact/hooks';
+import type { HudCtx } from './context';
+import { CoinIcon } from './icons';
+import { ageNameKey, rankBlockReason, turretPathView, turretRankIntent, type TurretPathView } from './paths';
+import './paths.css';
+
+const ROMAN = ['', 'I', 'II', 'III'];
+
+/** Three pips, filled for the ranks owned: the same shape as on the tray cards and the turret's plate. */
+export function CouncilPips(p: { ranks: number; size?: 'sm' | 'md'; label?: string }) {
+  const pips = [];
+  for (let i = 1; i <= 3; i++) pips.push(<i key={i} class={`council-pip${i <= p.ranks ? ' is-on' : ''}`} />);
+  return (
+    <span
+      class={`council-pips is-${p.size ?? 'md'}`}
+      role={p.label ? 'img' : undefined}
+      aria-label={p.label}
+      aria-hidden={p.label ? undefined : 'true'}
+    >
+      {pips}
+    </span>
+  );
+}
+
+function reasonText(c: HudCtx, v: TurretPathView): string | null {
+  const r = rankBlockReason(v);
+  if (!r) return null;
+  if (r.key === 'paths.hud.opensIn' && v.next?.opensAt) return c.t(r.key, { age: c.t(ageNameKey(v.next.opensAt)) });
+  return c.t(r.key, r.params);
+}
+
+/** Which button is armed for its confirming tap: the rank row, or a branch (0, 1). */
+type Armed = 'row' | 0 | 1 | null;
+
+export function TurretPath(p: { c: HudCtx; mount: number; onDone: () => void }) {
+  const { c, mount } = p;
+  const v = turretPathView(c.m, mount);
+  const paths = c.config.content.turretPaths;
+  const [armed, setArmed] = useState<Armed>(null);
+  const [why, setWhy] = useState<{ n: number; text: string } | null>(null);
+  useEffect(() => {
+    setArmed(null);
+    setWhy(null);
+  }, [mount, v?.rank]);
+  if (!v || !paths) return null;
+  const { t } = c;
+
+  const press = (which: Armed, branch?: 0 | 1): void => {
+    if (v.state !== 'ready') {
+      const text = reasonText(c, v);
+      setArmed(null);
+      setWhy((w) => (text ? { n: (w?.n ?? 0) + 1, text } : null));
+      c.act({ k: 'deny', target: 'mounts' });
+      return;
+    }
+    if (armed !== which) {
+      c.audio?.play('ui_click');
+      setArmed(which);
+      setWhy(null);
+      return;
+    }
+    c.act(turretRankIntent(c.m, c.side, mount, branch));
+    p.onDone();
+  };
+
+  const rankName = (rank: number): string => {
+    if (rank === 3) {
+      const b = paths.branches[v.branch];
+      return b ? t(b.nameKey) : '';
+    }
+    const k = paths.rankNameKeys[rank - 1];
+    return k ? t(k) : '';
+  };
+  const price = v.next ? Math.ceil(v.next.price) : 0;
+  const dim = v.state !== 'ready';
+  const cost = (
+    <span class={`turret-path-cost${v.state === 'poor' ? ' is-poor' : ''}`}>
+      <CoinIcon size={13} />
+      {price}
+    </span>
+  );
+
+  let action = null;
+  if (v.next && v.next.rank < 3) {
+    const descKey = paths.rankDescKeys[v.next.rank - 1];
+    action = (
+      <button
+        class={`turret-path-row${armed === 'row' ? ' is-armed' : ''}${dim ? ' is-dim' : ''}`}
+        data-testid="hud-pop-rank"
+        data-state={v.state}
+        onClick={() => press('row')}
+      >
+        <span class="turret-path-roman">{ROMAN[v.next.rank]}</span>
+        <span class="turret-path-text">
+          <span class="turret-path-name">{rankName(v.next.rank)}</span>
+          <span class="turret-path-desc">{armed === 'row' ? t('paths.hud.tapAgain', { n: price }) : descKey ? t(descKey) : ''}</span>
+        </span>
+        {cost}
+      </button>
+    );
+  } else if (v.next) {
+    action = (
+      <div class="turret-path-fork" role="group" aria-label={t('paths.hud.chooseOne')}>
+        {paths.branches.map((b, i) => {
+          const branch = i as 0 | 1;
+          return (
+            <button
+              key={b.id}
+              class={`turret-path-branch is-${b.id}${armed === branch ? ' is-armed' : ''}${dim ? ' is-dim' : ''}`}
+              data-testid={`hud-pop-branch-${i}`}
+              data-state={v.state}
+              onClick={() => press(branch, branch)}
+            >
+              <span class={`turret-path-badge is-${b.id}`} aria-hidden="true" />
+              <span class="turret-path-name">{t(b.nameKey)}</span>
+              <span class="turret-path-desc">{armed === branch ? t('paths.hud.tapAgain', { n: price }) : t(b.descKey)}</span>
+              {cost}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div class="turret-path" data-testid="hud-pop-path" data-rank={v.rank}>
+      <div class="turret-path-head">
+        <CouncilPips ranks={v.rank} label={t('paths.hud.rankLabel', { n: v.rank })} />
+        <span class="turret-path-now">{v.rank > 0 ? rankName(v.rank) : t('paths.hud.unranked')}</span>
+      </div>
+      {v.next?.rank === 3 ? <div class="turret-path-sub">{t('paths.hud.chooseOne')}</div> : null}
+      {action}
+      {why ? (
+        <div key={why.n} class="turret-path-why" role="status" data-testid="hud-pop-rank-why">
+          {why.text}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** A tray card's Council pips: its class line's ranks this battle; nothing at rank 0 or on live content. */
+export function CardPips(p: { c: HudCtx; card: { councilRank?: number }; cls: string }) {
+  const n = p.card.councilRank ?? 0;
+  if (n <= 0) return null;
+  return (
+    <span class="hud-card-pips" data-testid="hud-card-pips" data-rank={n}>
+      <CouncilPips ranks={n} size={p.c.compact ? 'sm' : 'md'} label={p.c.t('paths.hud.cardRank', { cls: p.cls, n })} />
+    </span>
+  );
+}

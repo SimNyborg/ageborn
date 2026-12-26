@@ -200,17 +200,17 @@ const UNITS: Record<AgeId, UnitRow[]> = {
     ['warp_stalker', 'Queue Jumper', 'E', 'skirmisher', 200, 1600, 140, 8, 12, 100, 'M', 'G', 'light bio melee'],
     ['mothership', 'Mothership', 'L', 'airGunship', 350, 2100, 40, 6, 180, 40, 'H', 'GA', 'air mech legendary'],
     // W8 Cosmic wave units (CONTENT_PLAN 5.8; measured numbers, docs/decisions.md)
-    ['crystal_guard', 'Crystal Guard', 'C', 'infantry', 50, 890, 67, 10, 16, 70, 'S', 'G', 'light bio melee'],
+    ['crystal_guard', 'Rock Candy', 'C', 'infantry', 50, 890, 67, 10, 16, 70, 'S', 'G', 'light bio melee'],
     ['void_skimmer', 'Board Bandit', 'C', 'infantry', 50, 670, 94, 10, 16, 110, 'S', 'G', 'light bio melee'],
     ['moonlings', 'Moonlings', 'C', 'ranged', 75, 172, 21, 10, 230, 65, 'S', 'GA', 'light bio ranged'],
     ['nova_thrower', 'Sunball Thrower', 'C', 'ranged', 75, 440, 70, 11.5, 240, 65, 'S', 'G', 'light bio ranged'],
-    ['asteroid_golem', 'Asteroid Golem', 'C', 'heavy', 150, 2950, 146, 15, 20, 50, 'L', 'G', 'armored mech melee'],
-    ['star_mortar', 'Star Mortar', 'R', 'ranged', 75, 470, 190, 28, 440, 60, 'S', 'G', 'light bio ranged'],
+    ['asteroid_golem', 'Moon Rock', 'C', 'heavy', 150, 2950, 146, 15, 20, 50, 'L', 'G', 'armored mech melee'],
+    ['star_mortar', 'Night Light', 'R', 'ranged', 75, 470, 190, 28, 440, 60, 'S', 'G', 'light bio ranged'],
     ['antimatter_rifler', 'Tank Popper', 'R', 'antiArmor', 100, 700, 140, 16, 220, 65, 'M', 'G', 'light bio ranged'],
     ['bio_weaver', 'Tendril Nurse', 'R', 'support', 110, 580, 36, 12, 150, 65, 'S', 'GA', 'light bio support ranged'],
     ['void_whisperer', 'Hush Monk', 'R', 'support', 110, 760, 48, 12, 150, 60, 'S', 'GA', 'light bio support ranged'],
     ['star_fighter', 'Strafer', 'E', 'airGunship', 200, 1250, 48, 5, 170, 85, 'M', 'GA', 'air mech'],
-    ['swarm_matron', 'Swarm Matron', 'E', 'support', 200, 1300, 50, 12, 150, 60, 'M', 'GA', 'light bio ranged'],
+    ['swarm_matron', 'Bug Nanny', 'E', 'support', 200, 1300, 50, 12, 150, 60, 'M', 'GA', 'light bio ranged'],
     ['gravity_sage', 'Sky Hermit', 'E', 'support', 200, 1700, 70, 12, 160, 60, 'S', 'GA', 'light bio support ranged'],
     ['star_leviathan', 'Moon Whale', 'L', 'heavy', 350, 2800, 118, 20, 90, 40, 'H', 'G', 'armored bio ranged legendary'],
   ],
@@ -289,7 +289,7 @@ const TURRETS: Record<AgeId, TurretRow[]> = {
     ['starfall_battery', 'Shard Launcher', 'R', 250, 363, 50, 480, 'G'],
     ['tachyon_lance', 'Skewer Beam', 'E', 250, 184, 40, 420, 'GA'],
     // W8 Cosmic wave turrets
-    ['shard_spitter', 'Shard Spitter', 'C', 175, 40, 15, 280, 'GA'],
+    ['shard_spitter', 'Geode', 'C', 175, 40, 15, 280, 'GA'],
     ['event_horizon', 'Plughole', 'R', 250, 120, 10, 150, 'G'],
   ],
 };
@@ -351,15 +351,15 @@ const POWERS: PowerRow[] = [
   // W7 Future wave powers
   ['target_painter', 'Target Painter', 'future', 'field', 'signal', 'warPath', 50, 25000, 1000, 8],
   ['nano_mesh', 'Nano Mesh', 'future', 'home', 'snare', 'warPath', 75, 30000, 1000, 6],
-  ['orbital_lance', 'Orbital Lance', 'future', 'home', 'sweep', 'starter', 125, 40000, 1000, 4],
-  ['point_defense', 'Point Defense Grid', 'future', 'home', 'bombard', 'warPath', 100, 40000, 1000, 4],
-  ['stasis_field', 'Freeze Frame', 'future', 'home', 'stun', 'warPath', 75, 35000, 1000, 6],
-  ['drone_swarm', 'Drone Swarm', 'future', 'field', 'frontBarrage', 'starter', 100, 35000, 1000, 4],
-  ['nanite_surge', 'Nanite Surge', 'future', 'field', 'mend', 'road', 150, 50000, 500, 8],
-  ['emp_blackout', 'EMP Blackout', 'future', 'field', 'suppress', 'warPath', 125, 60000, 1500, 0],
-  ['starfall', 'Glass Rain', 'cosmic', 'home', 'bombard', 'starter', 125, 40000, 1000, 3],
-  ['singularity', 'Black Hole', 'cosmic', 'home', 'pull', 'warPath', 100, 30000, 1000, 6],
-  ['solar_flare', 'Solar Flare', 'cosmic', 'home', 'sweep', 'warPath', 125, 40000, 1000, 3],
+  ['orbital_lance', 'Sky Ruler', 'future', 'home', 'sweep', 'starter', 125, 40000, 1000, 4],
+  ['point_defense', 'Bottle Rockets', 'future', 'home', 'bombard', 'warPath', 100, 40000, 1000, 4],
+  ['stasis_field', 'Pause Button', 'future', 'home', 'stun', 'warPath', 75, 35000, 1000, 6],
+  ['drone_swarm', 'Air Mail', 'future', 'field', 'frontBarrage', 'starter', 100, 35000, 1000, 4],
+  ['nanite_surge', 'House Call', 'future', 'field', 'mend', 'road', 150, 50000, 500, 8],
+  ['emp_blackout', 'Power Cut', 'future', 'field', 'suppress', 'warPath', 125, 60000, 1500, 0],
+  ['starfall', 'Moon Glass', 'cosmic', 'home', 'bombard', 'starter', 125, 40000, 1000, 3],
+  ['singularity', 'Vacuum', 'cosmic', 'home', 'pull', 'warPath', 100, 30000, 1000, 6],
+  ['solar_flare', 'Sunny Spell', 'cosmic', 'home', 'sweep', 'warPath', 125, 40000, 1000, 3],
   ['comet_run', 'Comet Run', 'cosmic', 'field', 'charge', 'starter', 100, 40000, 1000, 5],
   ['warp_strike', 'Drop Pods', 'cosmic', 'field', 'drop', 'road', 150, 60000, 1000, 0],
   ['ion_cannon', 'Pinpoint', 'cosmic', 'field', 'strike', 'warPath', 50, 15000, 1500, 1],
@@ -818,7 +818,7 @@ const MODS_BY_CARD: Record<string, readonly { vs: string; bp: number }[]> = {
   sandbag_carrier: MODS.blunt, sticky_bomber: MODS.meleeAA,
   // W7 Future wave: the android Pair and the hardlight Guard (Infantry melee), the Plasma Lancer (melee Anti-heavy)
   android_pair: MODS.blunt, barrier_trooper: MODS.blunt, plasma_lancer: MODS.meleeAA,
-  // W8 Cosmic wave: the Crystal Guard (Infantry melee), the Antimatter Rifler (ranged Anti-heavy)
+  // W8 Cosmic wave: the Rock Candy (Infantry melee), the Antimatter Rifler (ranged Anti-heavy)
   crystal_guard: MODS.blunt, antimatter_rifler: MODS.rangedAA,
 };
 

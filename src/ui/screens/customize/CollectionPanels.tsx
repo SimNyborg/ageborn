@@ -5,6 +5,7 @@
  * locked ones say how they are earned and, for drop-pool items, offer Dust crafting. Nothing here can
  * be bought (A6.2).
  */
+import { freeLookKey, freeLookOf, freeLooksOf } from '@/content/freeLooks';
 import { ageNameKey, cosmeticCollectionKey, cosmeticNameKey, emoteNameKey, quoteTextKey, rarityNameKey, sceneClassicNameKey, skinNameKey } from '@/content/keys';
 import type { CosmeticCollection, CosmeticItemDef, CosmeticSource } from '@/content/types';
 import type { AgeId, BaseEmoteId, Rarity, SkinDef } from '@/contracts';
@@ -592,10 +593,13 @@ export function BasesPanel() {
     });
   };
   const shownItem = shown ? (items.find((x) => itemKey(x) === shown) ?? troopItems.find((x) => `baseSkin.${x.id}` === shown)) : undefined;
+  // item 15: the age's free bases (the merged Future's Star Ark), owned by everyone like the standard base
+  const freeBases = freeLooksOf(content, 'baseSkin', age);
+  const shownFree = freeLookOf(content, shown);
   const shownOwned = shownItem ? (isTroop(shownItem) ? ownsTroop(shownItem.id) : owns(s, content, itemKey(shownItem))) : true;
   const info: StageInfoRow = {
     label: t('cosmetic.ui.baseSkinOf', { age: t(ageNameKey(age)) }),
-    name: shownItem ? t(shownItem.nameKey) : t('cosmetic.ui.defaultSkin'),
+    name: shownItem ? t(shownItem.nameKey) : shownFree ? t(shownFree.look.nameKey) : t('cosmetic.ui.defaultSkin'),
     rarity: shownItem?.rarity ?? null,
     state: shown !== cur ? 'trying' : shownOwned ? 'equipped' : 'locked',
     source: shownItem && !shownOwned ? shownItem.source : null,
@@ -625,6 +629,25 @@ export function BasesPanel() {
           {/* keyed by age: a new age's base never shows the last age's picture for a frame */}
           <BaseThumb key={age} age={age} skin={null} />
         </PlainCard>
+        {freeBases.map((l) => {
+          const key = freeLookKey('baseSkin', l.id);
+          return (
+            <PlainCard
+              key={key}
+              on={cur === key}
+              trying={shown === key && cur !== key}
+              testid={`base-free-${l.id}`}
+              name={t(l.nameKey)}
+              extra="cos-tile--baseSkin"
+              onClick={() => {
+                setTryOn(null);
+                if (cur !== key) withUndo({ slot: 'baseSkin', age, key }, { slot: 'baseSkin', age, key: eq.baseSkins[age] ?? null }, t(l.nameKey));
+              }}
+            >
+              <BaseThumb age={age} skin={key} animate={!reduce} />
+            </PlainCard>
+          );
+        })}
         {list.map((x) => {
           const troopSkin = isTroop(x);
           const key = troopSkin ? `baseSkin.${x.id}` : itemKey(x);
@@ -697,7 +720,10 @@ export function BackdropsPanel() {
   const scenesNow: Partial<Record<AgeId, string>> = { ...eq.scenes };
   if (shownScene) scenesNow[age] = shownScene;
   else delete scenesNow[age];
-  const sceneName = sceneItem ? t(sceneItem.nameKey) : t(sceneClassicNameKey(age));
+  // item 15: the age's free scenes (the merged Future's Basalt Moon), classics owned by everyone
+  const freeScenes = freeLooksOf(content, 'scene', age);
+  const sceneFree = freeLookOf(content, shownScene);
+  const sceneName = sceneItem ? t(sceneItem.nameKey) : sceneFree ? t(sceneFree.look.nameKey) : t(sceneClassicNameKey(age));
   const skyName = skyItem ? t(skyItem.nameKey) : t('cosmetic.ui.skyClassic');
   const rows: StageInfoRow[] = [
     {
@@ -756,6 +782,26 @@ export function BackdropsPanel() {
         >
           <SceneThumb key={age} scene={null} age={age} />
         </PlainCard>
+        {freeScenes.map((l) => {
+          const key = freeLookKey('scene', l.id);
+          return (
+            <PlainCard
+              key={key}
+              on={curScene === key}
+              trying={shownScene === key && curScene !== key}
+              testid={`scene-free-${l.id}`}
+              extra="cos-tile--backdrop"
+              name={t(l.nameKey)}
+              foot={t('cosmetic.ui.sceneClassic')}
+              onClick={() => {
+                setTryScene(null);
+                if (curScene !== key) withUndo({ slot: 'scene', age, key }, { slot: 'scene', age, key: curScene }, t(l.nameKey));
+              }}
+            >
+              <SceneThumb scene={key} age={age} />
+            </PlainCard>
+          );
+        })}
         {scenes.map((x) => (
           <ItemTile
             key={x.id}

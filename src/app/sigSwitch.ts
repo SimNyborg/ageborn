@@ -14,6 +14,43 @@
 export const SIG_PARAM = 'sig';
 
 /**
+ * Item 15's flag (with `dev=1`): `?dev=1&merge=1` runs the app on the Future and Cosmic merge
+ * (`contentFor({ signatures, merge15: true })`), alone or with `sig=<drop>`. Dev only, like `sig`.
+ */
+export const MERGE_PARAM = 'merge';
+
+/** A preview the URL asks for: a signature drop (0: none) and whether the Future and Cosmic are merged. */
+export interface Preview {
+  drop: number;
+  merge15: boolean;
+}
+
+/** `?dev=1&merge=1` (dev builds only), as `signatureDropFromUrl`. */
+export function merge15FromUrl(search: string, dev: boolean = import.meta.env.DEV): boolean {
+  if (!dev) return false;
+  const q = new URLSearchParams(search);
+  return q.get('dev') === '1' && q.get(MERGE_PARAM) === '1';
+}
+
+/** The preview a URL asks for (none: drop 0, not merged; always none in a production build). */
+export function previewFromUrl(search: string, dev: boolean = import.meta.env.DEV): Preview {
+  return { drop: signatureDropFromUrl(search, dev), merge15: merge15FromUrl(search, dev) };
+}
+
+/** A preview given as a drop number (the drop-only callers) or in full. */
+export type PreviewLike = number | Preview;
+
+function asPreview(p: PreviewLike): Preview {
+  return typeof p === 'number' ? { drop: p, merge15: false } : p;
+}
+
+/** True when the preview is any preview at all (its storage is kept apart). */
+export function isPreview(p: PreviewLike): boolean {
+  const v = asPreview(p);
+  return v.drop > 0 || v.merge15;
+}
+
+/**
  * The signature drop a URL asks for: `?dev=1&sig=1` is drop 1; anything else (no `dev=1`, no number) is 0, and so is
  * every URL in a production build (the preview is dev only, so its content never enters the production bundle).
  */
@@ -25,9 +62,14 @@ export function signatureDropFromUrl(search: string, dev: boolean = import.meta.
   return v !== null && /^[1-9]$/.test(v) ? Number(v) : 0;
 }
 
-/** The key prefix of a preview's own storage. */
-export function previewPrefix(drop: number): string {
-  return `ageborn.sig${drop}/`;
+/**
+ * The key prefix of a preview's own storage: `ageborn.sig<drop>/`, and for item 15's merge `ageborn.m15/` or
+ * `ageborn.sig<drop>-m15/`, so no two previews (and never the live game) share a save.
+ */
+export function previewPrefix(p: PreviewLike): string {
+  const { drop, merge15 } = asPreview(p);
+  if (!merge15) return `ageborn.sig${drop}/`;
+  return drop > 0 ? `ageborn.sig${drop}-m15/` : 'ageborn.m15/';
 }
 
 /** The part of Web Storage the app's stores use (the save's `KeyValueStorage`, the event log's `KeyValueStore`). */
@@ -43,8 +85,8 @@ export interface PreviewableStorage {
  * The storage a preview of `drop` writes to: every key of `base` behind {@link previewPrefix}, listed without it.
  * Drop 0 (no preview) returns `base` itself.
  */
-export function previewStorage<T extends PreviewableStorage>(base: T, drop: number): T | PreviewableStorage {
-  if (drop <= 0) return base;
+export function previewStorage<T extends PreviewableStorage>(base: T, drop: PreviewLike): T | PreviewableStorage {
+  if (!isPreview(drop)) return base;
   const prefix = previewPrefix(drop);
   const keys = (): string[] => {
     const n = base.length;
@@ -71,8 +113,8 @@ export function previewStorage<T extends PreviewableStorage>(base: T, drop: numb
  * Starts a preview's save as a copy of the player's: when none of `slotKeys` exists in the preview yet, each slot
  * text of `base` is copied over as it is (slots carry their own checksum). Returns true when it copied.
  */
-export function seedPreviewSave(base: PreviewableStorage, drop: number, slotKeys: readonly string[]): boolean {
-  if (drop <= 0) return false;
+export function seedPreviewSave(base: PreviewableStorage, drop: PreviewLike, slotKeys: readonly string[]): boolean {
+  if (!isPreview(drop)) return false;
   const prefix = previewPrefix(drop);
   try {
     if (slotKeys.some((k) => base.getItem(prefix + k) !== null)) return false;
@@ -93,4 +135,9 @@ export function seedPreviewSave(base: PreviewableStorage, drop: number, slotKeys
 /** The drop of the page's URL (0 outside a browser). */
 export function pageSignatureDrop(): number {
   return typeof location === 'undefined' ? 0 : signatureDropFromUrl(location.search);
+}
+
+/** The preview of the page's URL (none outside a browser). */
+export function pagePreview(): Preview {
+  return typeof location === 'undefined' ? { drop: 0, merge15: false } : previewFromUrl(location.search);
 }

@@ -7,7 +7,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { installDom, type FakeElement } from '../../../screens/test/dom';
-import { badgeSizeFor, FrameSwap, RankBadge, RankSeat } from '../RankBadge';
+import { badgeInCorner, badgeSizeFor, FrameSwap, RankBadge, RankSeat } from '../RankBadge';
 import { ARMY_ORDER, badgeForRank, badgeShapes, badgeSvg, type RankGrade } from '../rankBadgeArt';
 import { RatingGlyph } from '../RatingGlyph';
 
@@ -125,6 +125,26 @@ describe('the badge on an avatar (design 6.3)', () => {
     expect(badge.getAttribute('data-army')).toBe('medieval');
     expect(badge.getAttribute('data-grade')).toBe('3');
     expect(container!.querySelector('[data-testid="small"]')!.querySelector('.rk-badge')).toBeNull();
+  });
+
+  it('moves the badge to the bottom right corner on a small avatar, where centred it would cover the face', () => {
+    expect(badgeInCorner(32)).toBe(false);
+    expect(badgeInCorner(44)).toBe(true);
+    expect(badgeInCorner(52)).toBe(true);
+    expect(badgeInCorner(56)).toBe(false);
+    expect(badgeInCorner(104)).toBe(false);
+    show(
+      <div>
+        <RankSeat size={44} badge={badgeForRank(8)} testid="found">
+          <span class="probe" />
+        </RankSeat>
+        <RankSeat size={104} badge={badgeForRank(8)} testid="profile">
+          <span class="probe" />
+        </RankSeat>
+      </div>,
+    );
+    expect(container!.querySelector('[data-testid="found"]')!.getAttribute('class')).toContain('rk-seat--corner');
+    expect(container!.querySelector('[data-testid="profile"]')!.getAttribute('class')).not.toContain('rk-seat--corner');
   });
 
   it('plays the stamp only when asked, with the army’s puff and a glint', () => {

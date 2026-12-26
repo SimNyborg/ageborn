@@ -12,12 +12,14 @@
  * difficulty changes and the ★★★ line lights up on Hard or harder.
  */
 import { ageNameKey, capsuleTierNameKey, modifierNameKey } from '@/content/keys';
+import type { WarPathLevel } from '@/content';
+import { CONQUEST_FOLD_LIVE, carriedStars, conquerorTrack, isConquerorLevel } from '@/content/conquestFold';
 import type { WarPathDifficulty } from '@/contracts';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { AiBadge } from '../../components/Chips';
 import { Segmented } from '../../components/Controls';
-import { formatInt, tierNumeral } from '../../components/format';
+import { formatInt, tierWord } from '../../components/format';
 import { AmberIcon, CapsuleIcon, CardsIcon, CastleIcon, CrownIcon, FlagIcon, InfoIcon, LockIcon, ScrollIcon, StarIcon, SwordsIcon } from '../../components/icons';
 import { tierCrests } from '../../components/capsuleLook';
 import { Sheet } from '../../components/Modal';
@@ -25,8 +27,17 @@ import { useUi } from '../context';
 import { DIFFICULTY_NAME_KEYS } from '../model/progress';
 import { goalsShown, goalText, hardMarked, levelNameKey, levelTier, progressOf, regionNameKey, type MapNode, sideRewardCard } from '../model/warPath';
 
-/** Roles that mean something to a player (the others are the designer's pacing words, U9). */
-const SHOWN_ROLES: ReadonlySet<string> = new Set(['boss', 'lieutenant', 'puzzle', 'relief']);
+/**
+ * Roles that mean something to a player (the others are the designer's pacing words, U9). Not `puzzle`: those levels
+ * hold no puzzle, only a ★★ goal (item 55, design-5), so they are tagged with that goal instead (`constraintTagKey`).
+ */
+const SHOWN_ROLES: ReadonlySet<string> = new Set(['boss', 'lieutenant', 'relief']);
+
+/** The header tag of a level whose ★★ goal is a real constraint on how to play it, or null. */
+export function constraintTagKey(level: Pick<WarPathLevel, 'role' | 'goal2'>): string | null {
+  if (SHOWN_ROLES.has(level.role)) return null;
+  return level.goal2.kind === 'noEconomy' ? 'campaign.level.tag.noEconomy' : null;
+}
 
 export function LevelSheet(p: {
   node: MapNode;
@@ -65,6 +76,11 @@ export function LevelSheet(p: {
       : t('warPath.ui.locked', { n: content.warPath.levels[content.warPath.order[n.i - 1] ?? '']?.index ?? 1 })
     : null;
   const roleKey = `warPath.role.${level.role}`;
+  const constraintKey = shown ? constraintTagKey(level) : null;
+  // Item 55 design-8: the nine Conqueror levels carry Conquest's track (A18.7.10).
+  const conqueror = CONQUEST_FOLD_LIVE && isConquerorLevel(content, level.id);
+  const track = conquerorTrack(s, content);
+  const carriedHere = conqueror ? (carriedStars(s, content)[level.id] ?? 0) : 0;
 
   const primary = locked ? undefined : (
     <Button kind="primary" size="l" icon={<SwordsIcon size={24} />} testid="level-play" autofocus onClick={() => p.onPlay(diff)}>
@@ -120,7 +136,7 @@ export function LevelSheet(p: {
           <span class="lv-head__text">
             <span class="lv-head__role" data-clip-check="">
               {level.side ? t('warPath.ui.sideN') : t('warPath.ui.levelN', { n: level.index })}
-              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : ''}
+              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : constraintKey ? ` · ${t(constraintKey)}` : ''}
               {hardMarked(level) ? (
                 <span class="lv-tag" data-tag="">
                   {t('warPath.ui.hard')}
@@ -129,7 +145,7 @@ export function LevelSheet(p: {
             </span>
             <span class="lv-head__general">{g ? t(g.nameKey) : level.general}</span>
             <span class="lv-head__tier" key={tier} data-testid="level-tier">
-              {t('warPath.ui.tierLine', { tier: tierNumeral(tier) })} · {t('warPath.ui.fairPlay')}
+              {t('warPath.ui.tierLine', { tier: tierWord(tier, t) })} · {t('warPath.ui.fairPlay')}
             </span>
           </span>
         </header>
@@ -163,6 +179,24 @@ export function LevelSheet(p: {
             <span class="lv-row__label">{t('warPath.ui.modifiers')}</span>
             <span class="lv-row__value">{level.modifiers.length ? level.modifiers.map((m) => t(modifierNameKey(m))).join(', ') : t('warPath.ui.noModifiers')}</span>
           </li>
+          {conqueror ? (
+            <li class="lv-row" data-testid="level-conqueror">
+              <CastleIcon size={20} />
+              <span class="lv-row__label">{t('campaign.level.conqueror.label')}</span>
+              <span class="lv-row__value">
+                {track.next
+                  ? t('campaign.level.conqueror.track', { n: formatInt(track.stars, locale), max: formatInt(track.max, locale), next: formatInt(track.next.stars, locale) })
+                  : t('campaign.level.conqueror.done', { max: formatInt(track.max, locale) })}
+              </span>
+            </li>
+          ) : null}
+          {carriedHere > 0 && n.stars === 0 ? (
+            <li class="lv-row" data-testid="level-carried">
+              <StarIcon size={20} />
+              <span class="lv-row__label">{t('campaign.level.carried.label')}</span>
+              <span class="lv-row__value">{t(carriedHere === 1 ? 'campaign.level.carried.one' : 'campaign.level.carried.many', { n: carriedHere })}</span>
+            </li>
+          ) : null}
           {level.boss ? (
             <li class="lv-row lv-row--boss" data-testid="level-boss">
               <CrownIcon size={20} />

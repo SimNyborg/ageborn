@@ -13,7 +13,8 @@ import { BP } from '@/core';
 import { emit } from './events';
 import { addSideFx, addUnitFx, emptySideFx, emptyUnitFx, type PickRules, type UnitFx } from './researchRules';
 import type { UnitRules } from './rules';
-import { baseHpBp, other, type Ctx } from './state';
+import { pathPickDone, pathSpawnFx } from './paths';
+import { ageOf, baseHpBp, baseMaxHpFor, other, type Ctx } from './state';
 
 type ResearchCmd = Extract<Command, { t: 'research' }>;
 
@@ -137,6 +138,8 @@ export function researchSystem(ctx: Ctx): void {
     if (!p) continue;
     s.research.owned.push(p.idx);
     refreshSideFx(ctx, side);
+    // War Council III (queue item 12 prototype): wall picks raise the base at once, Sally Port moves the flag.
+    if (s.fx.path) pathPickDone(ctx, side, baseMaxHpFor(ctx.rules, ctx.cfg, side, ageOf(ctx, side)));
     emit(ctx, { e: 'researchDone', side, pick: p.id });
     if (p.track === 'economy') {
       // The base's economy prop grows with the Economy track (A18.5.4 replaced the Treasury).
@@ -184,6 +187,8 @@ export function unitFxAtSpawn(ctx: Ctx, side: Side, r: UnitRules): { fx: UnitFx 
       fx.attackSpeedBp += as;
     }
   }
+  // War Council III (queue item 12 prototype): Banners and Bastion.
+  if (fx?.path || s.fx.path) fx = pathSpawnFx(ctx, side, fx, emptyUnitFx);
   let mail = 0;
   if (fx && fx.mailBp > 0) mail = Math.trunc(((ctx.rules.research.infantryDamage[r.age] ?? 0) * fx.mailBp) / BP);
   return { fx, picks, mail };

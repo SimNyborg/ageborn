@@ -50,7 +50,14 @@ export const title = 'Meta UI screens (WP9)';
  * (`ranksPreview`), the way they ship once their art passes. The live game never builds this content.
  */
 const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
-const content = RANKS_PREVIEW ? ranksPreview(liveContent) : liveContent;
+/**
+ * Queue item 15: `&merge=1` (dev builds only) previews every screen on the Future and Cosmic merge
+ * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
+ */
+const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+// loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
+const base = MERGE15_PREVIEW ? (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true }) : liveContent;
+const content = RANKS_PREVIEW ? ranksPreview(base) : base;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -104,6 +111,12 @@ function firstLaunch(s: SaveDoc): SaveDoc {
     warPath: { ...s.warPath, stars: {}, crowns: {}, legacy: false },
     flags: {},
   };
+}
+
+/** Two stars on every main-path level up to this one (map order). */
+function starsThrough(level: string): Record<string, number> {
+  const order = content.warPath.order;
+  return Object.fromEntries(order.slice(0, order.indexOf(level) + 1).map((id) => [id, 2]));
 }
 
 /** The level just beaten is shown as not yet celebrated, so Home plays MR-41 (and MR-42 for a boss). */
@@ -304,6 +317,20 @@ const VARIANTS: Variant[] = [
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
   },
+  // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
+  {
+    id: 'warPath-moon',
+    label: 'War Path: the Moon chapter (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.cosmic.l02') } }),
+  },
+  {
+    id: 'warPath-chapter',
+    label: 'War Path: the City boss opens the Moon (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
+    prime: ceremony('wp.future.l10', 0),
+  },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
   { id: 'capsules-tab', label: 'Capsules tab: in the tab shell', tab: 'capsules', route: () => [{ id: 'capsules' }] },
@@ -387,6 +414,7 @@ const VARIANTS: Variant[] = [
   { id: 'warPlan', label: 'War Plan', route: () => [{ id: 'home' }, { id: 'warPlan' }] },
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },
   { id: 'army-bronze', label: 'Army tab: Bronze', tab: 'army', route: () => [{ id: 'warPlan', age: 'bronze' }] },
+  { id: 'army-future', label: 'Army tab: Future (with &merge=1: the merged age)', tab: 'army', route: () => [{ id: 'warPlan', age: 'future' }] },
   {
     id: 'army-warn',
     label: 'Army tab: advice and a gap',

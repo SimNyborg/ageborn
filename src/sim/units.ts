@@ -6,6 +6,7 @@ import type { CardId, Side, SimEvent } from '@/contracts';
 import { BP, assert } from '@/core';
 import { emit } from './events';
 import { clampToLane } from './geometry';
+import { countsKills } from './paths';
 import { unitFxAtSpawn } from './research';
 import { levelBp, scaleCenti, type UnitRules } from './rules';
 import { initSig2b } from './sig2bRules';
@@ -134,9 +135,12 @@ export function spawnUnit(
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   // Rampage (A18.17.17): the kill count, on its troops only.
   if (r.rampage) u.kills = 0;
+  // Veterans (queue item 12 prototype) shares the count, on its troops only.
+  else if (countsKills(fx)) u.kills = 0;
   // Signatures drop 3 (A18.17.18, M0 slots): the EMP switch's end on hardlight Cover troops (only where some EMP
   // switches hardlight off; on from the start), a diver's cooldown (ready at spawn; `diveAt` waits for a lock), and the
-  // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). Inert until SIM-A3, SIM-B3 and SIM-C3 read them.
+  // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). K3b's switch reads the first (`systems/hardlight.ts`);
+  // the others are inert until SIM-A3 and SIM-C3 read them.
   if (r.hardlight?.cover === true && ctx.rules.sig3.hardlightOff) u.coverOffUntil = 0;
   if (r.dive) u.diveReadyTick = ctx.tick;
   if (r.draw) u.draw = { phase: 'ready', tick: ctx.tick };

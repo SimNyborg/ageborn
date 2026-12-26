@@ -293,3 +293,55 @@ describe('the G5 gates (A18.17.14)', () => {
     expect(withControls(['xp_bank'])).toEqual(['xp_bank']);
   });
 });
+
+describe("item 8's tunnel stack and the finisher (docs/design-history/item8-burrowing.md section 5)", () => {
+  const real2 = contentFor({ signatures: 2 });
+
+  it('is a drop-2 G5 proxy at the tunnel ceiling, with the Balanced script as its Bell control', () => {
+    expect(signatureProxies(2)).toContain('tunnel_stack');
+    expect(signatureProxies(1)).not.toContain('tunnel_stack');
+    expect(exploitMax('tunnel_stack')).toBe(EXPLOIT_TARGETS.tunnelRushMax);
+    expect(withControls(['tunnel_stack'])).toEqual(['tunnel_stack', 'balanced']);
+    expect(withControls(['tunnel_rush'])).toEqual(['tunnel_rush', 'balanced']);
+    expect((STRATEGIES.tunnel_stack.plan(real2)['industrial'] as Loadout).units).toContain('sapper');
+  });
+
+  it('trains its tunnelers three at a time, banking for all three, and plays Balanced otherwise', () => {
+    const format = 'w1.industrial' as FormatId;
+    const plan = STRATEGIES.tunnel_stack.plan(real2);
+    const sim = createSim({
+      seed: 3,
+      format,
+      content: real2,
+      sides: [sideConfig(real2, plan, { level: 7, label: 'stack', isBot: false }), sideConfig(real2, STRATEGIES.balanced.plan(real2), { level: 7, label: 'balanced', isBot: false })],
+    });
+    const trained: string[] = [];
+    const inner = createProxy('tunnel_stack', real2, 0, 3, format);
+    const recorder = {
+      snapshotDelayTicks: inner.snapshotDelayTicks,
+      onTick: (obs: Parameters<typeof inner.onTick>[0]) => {
+        const out = inner.onTick(obs);
+        for (const c of out) if (c.t === 'train') trained.push(obs.me.tray[c.slot] ?? '?');
+        return out;
+      },
+    };
+    const m = new HeadlessMatch(sim, [
+      { side: 0, controller: recorder },
+      { side: 1, controller: createProxy('balanced', real2, 1, 3, format) },
+    ]);
+    m.run({ maxTicks: 20 * 400 });
+    // the Sappers come in runs of three (the last run may be cut by the end of the run)
+    const runs: number[] = [];
+    let n = 0;
+    for (const c of [...trained, '']) {
+      if (c === 'sapper') n += 1;
+      else if (n > 0) {
+        runs.push(n);
+        n = 0;
+      }
+    }
+    expect(runs.length).toBeGreaterThan(0);
+    expect(runs.slice(0, -1).every((r) => r === 3)).toBe(true);
+    expect(trained.filter((c) => c !== 'sapper').length).toBeGreaterThan(0);
+  }, 120_000);
+});

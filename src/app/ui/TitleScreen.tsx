@@ -13,7 +13,7 @@
 import { useState } from 'preact/hooks';
 import type { Difficulty } from '@/content';
 import type { FormatId } from '@/contracts';
-import { tierNumeral } from '@/ui/components/format';
+import { tierLabel } from '@/ui/components/format';
 import { GearIcon } from '@/ui/components/icons';
 import { Wordmark } from '@/ui/components/Wordmark';
 import { showsAiChip } from '@/ui/screens/model/opponent';
@@ -90,7 +90,7 @@ export function TitleScreen(p: TitleScreenProps = {}) {
             onClick={() => setDifficulty(d)}
           >
             <span class="ab-format-name">{ui.t(`ui.difficulty.${d}`)}</span>
-            <span class="ab-format-len">{ui.t('app.vsTier', { tier: tierNumeral(diffs.tiers[d]) })}</span>
+            <span class="ab-format-len">{tierLabel(diffs.tiers[d], ui.t, 'app.vsTier')}</span>
           </button>
         ))}
       </div>
@@ -105,7 +105,7 @@ export function TitleScreen(p: TitleScreenProps = {}) {
           {ui.t('app.aiChip')}
         </span>
         <span class="ab-chip ab-chip--soft" data-testid="quick-tier">
-          {ui.t('app.vsTier', { tier: tierNumeral(diffs.tiers[difficulty]) })}
+          {tierLabel(diffs.tiers[difficulty], ui.t, 'app.vsTier')}
         </span>
       </div>
     </div>
@@ -126,7 +126,7 @@ export function TitleScreen(p: TitleScreenProps = {}) {
           </span>
           {waitingIsTraining ? null : (
             <span class="ab-chip ab-chip--soft" data-testid="title-tier">
-              {ui.t('app.vsTier', { tier: tierNumeral(opponent.tier) })}
+              {tierLabel(opponent.tier, ui.t, 'app.vsTier')}
             </span>
           )}
           {waitingIsTraining && opponent.disclosures.length === 0 ? <span class="ab-chip ab-chip--soft">{ui.t('app.trainingMatch')}</span> : null}

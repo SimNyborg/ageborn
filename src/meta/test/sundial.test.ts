@@ -247,6 +247,6 @@ describe('the Clay meter and the retired Supply Capsule (A6.3, A15.4)', () => {
     let f = fresh(6, c);
     f = grantOpen(f, 'win', c).save;
     f = grantOpen(f, 'win', c).save;
-    expect(f.capsules.pending.filter((p) => p.kind === 'daily')).toHaveLength(1);
+    expect(f.capsules.pending.filter((p) => p.kind === 'script')).toHaveLength(1);
   });
 });

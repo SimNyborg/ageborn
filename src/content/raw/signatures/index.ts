@@ -143,7 +143,11 @@ export function patchUnit(u: UnitDef, patch: UnitPatch): UnitDef {
   return cloneData(merged);
 }
 
-function applyOne(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw: RawContent; meta: MetaTables } {
+/**
+ * One overlay on top of the given tables, as patched copies (the inputs are never mutated). `applyOverlays` chains it;
+ * `src/content/drops.ts` also calls it to apply the drops that come after item 15's merge (PLAN-3 7a).
+ */
+export function applyOverlay(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw: RawContent; meta: MetaTables } {
   const seen = new Set<CardId>();
   const ages: RawAgeTables[] = raw.ages.map((t) => {
     const units = t.units.map((u) => {
@@ -194,6 +198,6 @@ export function applyOverlays(
   overlays: readonly SignatureOverlay[],
 ): { raw: RawContent; meta: MetaTables } {
   let out = { raw, meta };
-  for (const o of overlaysUpTo(drop, overlays)) out = applyOne(out.raw, out.meta, o);
+  for (const o of overlaysUpTo(drop, overlays)) out = applyOverlay(out.raw, out.meta, o);
   return out;
 }

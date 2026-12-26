@@ -7,7 +7,11 @@ each unit then adds its own helmet, gear and weapon. `kit_cosmic.py` and `rigs_c
 
   trooper()     skeleton, v3 legs, the void torso with a team chest plate and the pale star, a helmet with a
                 visor face (`dome`, `hood`, `crown` or `none`), arms and team shoulder pads
-  helmet()      just the helmet and its visor face on joint `head`
+  helmet()      just the helmet and its visor face on joint `head` (`open`: the visor slid up, a face under it)
+  face_from_glyphs()  a clip pose's visor glyphs as the face kit's expressions (the open helmet's face acts as the
+                visor's eyes did)
+  antenna(), scope_visor(), fin_crest(), orb_pouch()  one role-tied silhouette feature per trooper (item 55 audit 2,
+                art-7: the four legion troopers read as one unit with different guns)
   hood()        the deep cowl of the robed casters with a dark faceplate and glyph eyes
   robe()        a flared team robe skirt on the hips (hem at least 9 lu above the soles) with a hem secondary
   melee_clip(), impact_fx(), hit_pose(), die_d1(), die_d2(), die_d3()  clip helpers (the W7 ones, re-exported
@@ -76,6 +80,8 @@ def helmet(rig, kind="dome", eye_at=None, crest=True, eye_color=KC.VIO_EYE):
             rig.part("head", g, team=True)
             g = Geo().star((5.4, -2.2, 61.2), 2.6, 1.1, 1.0, points=5)
             rig.part("head", g, glow=MINT, outline=0.6, outline_hex=VOID)
+    elif kind == "open":
+        face = open_helmet(rig, crest=crest)
     elif kind == "crown":
         # an open-faced star-white circlet over a void cap, a dark visor band (casters who keep a light helm)
         g = Geo().blob((1.5, 0, 50.5), (11.0, 10.6, 11.2), p=2.3)
@@ -214,3 +220,128 @@ def dust_fx(x, seed, size=4.5, puffs=3, spread=0.9, direction=None):
     if direction is not None:
         d["dir"] = direction
     return [d]
+
+
+# -- one head per trooper (item 55 audit 2, art-7, 2026-12) ------------------------------------------------------------
+# The Nova Thrower, Star Mortar, Antimatter Rifler and Void Skimmer wore one violet dome with one dark visor: in a fight
+# they read as one unit with four guns. Each keeps the legion's material and gets one feature that tells its job at
+# battle scale (1.83 px/lu): the grenadier judges a lob by eye (the visor up, his face open), the mortarman calls his
+# shots (an antenna), the rifler aims through a scope (an eyepiece over the visor), the skimmer cuts the air (a fin).
+OPEN_HEAD = dict(c=(2.6, 0, 50.0), r=(10.4, 9.8, 10.4), cx=11.8, cz=50.2, nose=(13.6, -0.6, 47.6),
+                 eye_dy=(-4.2, 4.0), eye_r=(3.3, 3.1, 4.0), pupil_r=(1.4, 2.1, 2.4), mouth_dz=-6.6, mouth_w=5.0)
+
+
+def open_helmet(rig, spec=None, skin=None, hair=None, crest=True):
+    """The legion dome with its visor slid up onto the brow and the face open under it (head kit `spec`, the Cosmic
+    youth by default): the crown and the back of the dome, star-white cheek guards framing the face, the team band
+    over the raised visor. Returns the face's Face."""
+    from . import heads as H
+    spec = spec or H.card("cosmic", "youth")
+    skin = skin or "#E3B48E"
+    hair = hair or "#4A3428"
+    c, r = (2.0, 0, 51.0), (11.6, 11.0, 11.8)
+    crown = Geo().blob(c, r, p=2.4, shift=(0.1, 0))
+    crown.clip((0, 0, 54.6), (0, 0, -1))
+    rig.part("head", crown, VIOLET, finish="gloss", outline_hex=VIOLET_DK)
+    back = Geo().blob(c, r, p=2.4, shift=(0.1, 0))
+    back.blob((-5.0, 0, 44.0), (6.6, 9.2, 5.0), p=2.4)
+    back.clip((4.6, 0, 0), (1, 0, 0)).clip((0, 0, 54.8), (0, 0, 1))
+    rig.part("head", back, VIOLET, finish="gloss", outline_hex=VIOLET_DK)
+    # the visor, slid up: a dark band tipped back over the brow, a mint glint on it
+    g = Geo().blob(c, (r[0] + 1.3, r[1] + 1.3, r[2] + 1.3), p=2.5)
+    g.clip((3.0, 0, 0), (-1, 0, 0)).clip((0, 0, 59.2), (0, 0, 1)).clip((0, 0, 54.4), (0, 0, -1))
+    rig.part("head", g, K.VISOR, finish="gloss", outline_hex=VOID)
+    g = Geo().blob((11.2, -5.6, 57.4), (0.9, 1.6, 0.7), p=2.0)
+    rig.part("head", g, glow=VIOLET_LT, outline=0)
+    # the team band over it, fitted to the dome's crown at that height
+    g = Geo().lathe([(10.3, 0), (10.0, 1.2), (8.9, 2.6)], (2.0, 0, 58.6), (2.0, 0, 61.2), segs=26)
+    rig.part("head", g, team=True, outline=0.6)
+    if crest:     # the legion's low team crest (the team share: the open face took the dome's brow band)
+        g = Geo().blob((-1.0, 0, 62.6), (9.8, 2.8, 2.8), p=2.8, rot=(0, -8, 0))
+        rig.part("head", g, team=True)
+        g = Geo().star((5.4, -2.4, 61.2), 2.6, 1.1, 1.0, points=5)
+        rig.part("head", g, glow=MINT, outline=0.6, outline_hex=VOID)
+    # star-white cheek guards on the dome's sides, open at the face
+    g = Geo().blob(c, (12.3, 11.7, 12.5), p=2.4)
+    g.clip((6.4, 0, 0), (1, 0, 0)).clip((-1.0, 0, 0), (-1, 0, 0)).clip((0, 0, 53.0), (0, 0, 1))
+    g.clip((0, 0, 40.5), (0, 0, -1))
+    rig.part("head", g, STAR, finish="gloss", outline_hex=STAR_TRIM)
+    return H.head(rig, spec, skin=skin, hair=hair, capped=True, **OPEN_HEAD)
+
+
+# the visor's glyphs as the face kit's expressions: the open face plays the clips the visor's eyes played
+GLYPH_FACE = {"g_blink": ("blink",), "g_angry": ("grit",), "g_squint": ("squeeze",), "g_hurt": ("squeeze", "o"),
+              "g_wide": ("o",), "g_happy": ("yell",), "eyes_x": ("x", "tongue"), "g_spiral": ("spiral", "o")}
+
+
+def face_from_glyphs(pose):
+    """A clip pose with its visor glyphs ({"eyes": hide, "g_angry": show}) swapped for the face kit's expressions."""
+    shown = [g for g in GLYPH_FACE if pose.get(g, {}).get("show")]
+    out = {k: v for k, v in pose.items() if k not in GLYPH_FACE and k != "eyes"}
+    for g in shown:
+        out = merge(out, FC.expr(*GLYPH_FACE[g]))
+    return out
+
+
+def faced_clips(clips):
+    """Every clip's poses through `face_from_glyphs` (a unit with the open helmet)."""
+    for c in clips:
+        fn = c.pose_fn
+        c.pose_fn = (lambda f, fn=fn: face_from_glyphs(fn(f)))
+    return clips
+
+
+def antenna(rig, side=-1):
+    """A whip antenna from an ear pod on the dome's near side, raked hard back along the crest, a mint tip lamp (the
+    mortarman's link to his spotter); a follow-through secondary so it sways. Its tip stays about the crest's height:
+    every frame's box, and so the sheet's packed pixels, must stay within the +2% budget."""
+    # (the pod sits high on the dome, clear of the helmet's damage spot at (-6, 48))
+    y = 10.0 * side
+    g = Geo().blob((-0.6, y, 55.6), (3.4, 1.8, 3.4), p=2.4)
+    rig.part("head", g, STAR, finish="gloss", outline=0.6, outline_hex=STAR_TRIM)
+    rig.secondary("antenna", "head", (-1.4, y - 0.4, 57.6), (-14.0, y - 0.4, 63.4), max_deg=8, gain=1.2)
+    g = Geo().capsule((-1.4, y - 0.4, 57.6), (-13.2, y - 0.4, 62.8), 0.8, 0.55, segs=8, rings=2)
+    rig.part("antenna", g, VOID_LT, finish="metal", outline=0.5)
+    g = Geo().sphere((-13.8, y - 0.4, 63.2), 1.8, cuts=3)
+    rig.part("antenna", g, glow=MINT, outline=0.7, outline_hex="#1C8A6A")
+
+
+def scope_visor(rig):
+    """A targeting eyepiece swung down over the near eye of the visor on a star-white arm from the dome's side: a
+    short barrel with a mint lens (the rifler aims through it)."""
+    g = Geo().blob((1.0, -11.4, 54.0), (3.4, 1.8, 3.4), p=2.4)                       # the hinge on the dome
+    rig.part("head", g, STAR, finish="gloss", outline=0.6, outline_hex=STAR_TRIM)
+    g = Geo().capsule((1.6, -12.6, 54.4), (9.0, -12.8, 53.6), 1.1, segs=8, rings=2)   # the arm
+    rig.part("head", g, STAR_TRIM, finish="metal", outline=0.5)
+    # the eyepiece: a stubby barrel standing out ahead of the visor, a star-white hood over a mint lens
+    g = Geo().lathe([(0, 0), (3.6, 0.1), (3.8, 8.6), (3.2, 9.2), (0, 9.2)], (9.0, -10.6, 52.0), (18.2, -10.6, 52.0),
+                    segs=18)
+    rig.part("head", g, VOID_LT, finish="metal", outline_hex=VOID)
+    g = Geo().lathe([(3.4, 0), (4.4, 0.2), (4.4, 2.4), (3.6, 2.8)], (15.6, -10.6, 52.0), (18.4, -10.6, 52.0), segs=18)
+    rig.part("head", g, STAR, finish="gloss", outline=0.6, outline_hex=STAR_TRIM)
+    g = Geo().blob((18.4, -10.6, 52.0), (0.9, 3.0, 3.0), p=2.0)
+    rig.part("head", g, glow=MINT, outline=0.6, outline_hex="#1C8A6A")
+
+
+def fin_crest(rig):
+    """A swept tail fin off the back of the dome, team at the root and violet in the blade, with a star-white top edge: a racer's aero fin pointing back
+    past the helmet at head height (the skimmer's speed). It stays under the dome's top and inside the streaming
+    scarf's reach: every frame's box, and so the sheet's packed pixels, must stay within the +2% budget."""
+    g = Geo().blob((-6.0, 0, 58.6), (8.6, 1.6, 3.6), p=2.6, rot=(0, -6, 0))             # its root along the crown
+    rig.part("head", g, team=True)
+    g = Geo().blob((-12.6, 0, 57.8), (5.6, 1.3, 2.6), p=2.2, taper=(0.55, 1.0), rot=(0, -10, 0))   # the blade
+    g.clip((-6.4, 0, 0), (1, 0, 0))          # violet behind the root: the team layer's box stays the old helmet's
+    rig.part("head", g, VIOLET, finish="gloss", outline_hex=VIOLET_DK)
+    g = Geo().capsule((3.0, -0.2, 62.4), (-8.0, -0.2, 62.0), 0.9, 0.8, segs=8, rings=2)
+    g.capsule((-8.0, -0.2, 62.0), (-17.4, -0.2, 60.0), 0.8, 0.45, segs=8, rings=2)
+    rig.part("head", g, STAR, finish="gloss", outline=0.5, outline_hex=STAR_TRIM)
+
+
+def orb_pouch(rig):
+    """A star-white pouch at the near hip with a nova orb glowing in its mouth (the grenadier's spare rounds)."""
+    g = Geo().blob((5.4, -10.6, 15.4), (4.0, 2.8, 4.4), p=3.0, taper=(0.9, 1.0))
+    rig.part("hips", g, STAR, finish="gloss", outline_hex=STAR_TRIM)
+    g = Geo().blob((5.4, -10.8, 19.4), (4.2, 3.0, 1.2), p=3.0)
+    rig.part("hips", g, team=True, outline=0.6)
+    g = Geo().sphere((6.0, -12.4, 20.6), 2.0, cuts=3)
+    rig.part("hips", g, glow=MINT, outline=0.8, outline_hex="#1C8A6A")

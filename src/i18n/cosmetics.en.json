@@ -61,10 +61,10 @@
         "name": "Orbit Heart"
       },
       "clap": {
-        "name": "Clap Clap"
+        "name": "Glove Clap"
       },
       "heart": {
-        "name": "Big Heart"
+        "name": "Heartbeat"
       },
       "wow": {
         "name": "Wow!"
@@ -73,13 +73,13 @@
         "name": "Hmm..."
       },
       "sleepy": {
-        "name": "Sleepy"
+        "name": "Nightcap Nap"
       },
       "party": {
-        "name": "Party Time"
+        "name": "Party Blower"
       },
       "cool_shades": {
-        "name": "Cool Shades"
+        "name": "Shades On"
       },
       "oops": {
         "name": "Oops!"
@@ -87,172 +87,172 @@
     },
     "quote": {
       "glhf": {
-        "name": "Good luck",
-        "text": "Good luck, have fun!"
+        "name": "Opening line",
+        "text": "Good luck. May your walls stand."
       },
       "well_played": {
-        "name": "Well played",
-        "text": "Well played!"
+        "name": "After a good fight",
+        "text": "Well played. Your army knew its job."
       },
       "nice_move": {
-        "name": "Nice move",
-        "text": "Nice move!"
+        "name": "A clever move",
+        "text": "Clever. Which age taught you that?"
       },
       "so_close": {
-        "name": "So close",
-        "text": "That was close!"
+        "name": "After a close one",
+        "text": "That close? My base is still shaking."
       },
       "rematch": {
-        "name": "Rematch",
+        "name": "Asking for another",
         "text": "Rematch? Same time next age?"
       },
       "respect": {
-        "name": "Respect",
+        "name": "Salute to a rival",
         "text": "Respect, General."
       },
       "history": {
-        "name": "History",
-        "text": "We are making history here."
+        "name": "A long war",
+        "text": "Future historians will argue about this."
       },
       "mammoth_mood": {
-        "name": "Mammoth mood",
+        "name": "A friendly wave",
         "text": "My mammoths say hi."
       },
       "back_in_my_age": {
-        "name": "Back in my age",
+        "name": "When they rush you",
         "text": "Back in my age, we walked everywhere."
       },
       "fire_invention": {
-        "name": "Great invention",
+        "name": "Proud of old tricks",
         "text": "Fire: still a great invention."
       },
       "clubs_style": {
-        "name": "Timeless",
+        "name": "Showing off your army",
         "text": "Clubs never go out of style."
       },
       "wheel": {
-        "name": "The wheel",
+        "name": "A mock threat",
         "text": "Careful, I just invented the wheel."
       },
       "shiny": {
-        "name": "Shiny",
+        "name": "Admiring their gear",
         "text": "Shiny! Very bronze."
       },
       "moat": {
-        "name": "Moat",
+        "name": "When they build a wall",
         "text": "Nice castle! Mine has a moat."
       },
       "knightly": {
-        "name": "Knightly",
-        "text": "A knightly effort!"
+        "name": "A fair duel",
+        "text": "A fine joust. My horse agrees."
       },
       "fashionably_late": {
-        "name": "Fashionably late",
+        "name": "Waiting for help",
         "text": "Reinforcements are fashionably late."
       },
       "powder_dry": {
-        "name": "Keep it dry",
+        "name": "Before they attack",
         "text": "Keep your powder dry!"
       },
       "full_steam": {
-        "name": "Full steam",
+        "name": "Picking up speed",
         "text": "Full steam ahead!"
       },
       "tea_break": {
-        "name": "Tea break",
+        "name": "Asking for a pause",
         "text": "Tea break after this wave?"
       },
       "over_and_out": {
-        "name": "Over and out",
+        "name": "Signing off",
         "text": "Roger that. Over and out."
       },
       "upgrade_complete": {
-        "name": "Upgraded",
+        "name": "After an upgrade",
         "text": "Upgrade complete. Feeling futuristic."
       },
       "beep_boop": {
-        "name": "Beep boop",
+        "name": "Robot talk",
         "text": "Beep boop. That means good game."
       },
       "to_the_stars": {
-        "name": "To the stars",
+        "name": "Heading home",
         "text": "To the stars, and back by dinner!"
       },
       "time_flies": {
-        "name": "Time flies",
+        "name": "During an evolve",
         "text": "Time flies when you are evolving."
       },
       "plot_twist": {
-        "name": "Plot twist",
-        "text": "Plot twist!"
+        "name": "Turning the tables",
+        "text": "Didn't see that in the history books."
       },
       "did_not_see": {
-        "name": "Surprise",
-        "text": "I did not see that coming."
+        "name": "Caught off guard",
+        "text": "That wasn't in my scrolls."
       },
       "bold_strategy": {
-        "name": "Bold strategy",
-        "text": "Bold strategy. I like it."
+        "name": "An odd plan",
+        "text": "Bold. My scribes are taking notes."
       },
       "oops_mine": {
-        "name": "Oops",
+        "name": "My own mistake",
         "text": "Oops. That one was mine."
       },
       "thinking": {
-        "name": "Thinking",
-        "text": "Hmm... thinking..."
+        "name": "Thinking it over",
+        "text": "Hold on, I'm asking the oracle."
       },
       "one_more_wave": {
-        "name": "One more wave",
+        "name": "Pushing on",
         "text": "One more wave!"
       },
       "epic_battle": {
-        "name": "Epic battle",
-        "text": "What a battle!"
+        "name": "A big fight",
+        "text": "Someone write this down."
       },
       "hold_the_line": {
-        "name": "Hold the line",
-        "text": "Hold the line!"
+        "name": "Holding on",
+        "text": "Walls up. Nobody panic."
       },
       "charge": {
-        "name": "Charge",
+        "name": "The big push",
         "text": "Chaaarge!"
       },
       "snack_break": {
-        "name": "Snack break",
+        "name": "Small talk",
         "text": "Do your troops get snack breaks?"
       },
       "nice_flag": {
-        "name": "Nice flag",
-        "text": "Love your flag!"
+        "name": "Flag compliment",
+        "text": "Nice flag. Did you sew it yourself?"
       },
       "next_age": {
-        "name": "Next age",
-        "text": "See you in the next age!"
+        "name": "Before an evolve",
+        "text": "Meet you a few centuries on."
       },
       "comeback": {
-        "name": "Comeback",
+        "name": "A comeback",
         "text": "Is that a comeback I smell?"
       },
       "gg_wp": {
-        "name": "GG WP",
+        "name": "Plain good game",
         "text": "Good game, well played."
       },
       "honour": {
-        "name": "An honour",
-        "text": "An honour to battle you."
+        "name": "A worthy rival",
+        "text": "I'll tell my grandchildren about this."
       },
       "legendary": {
-        "name": "Legendary",
-        "text": "That was legendary!"
+        "name": "A great play",
+        "text": "They'll paint that on a vase."
       }
     },
     "baseFlag": {
       "ember": {
-        "name": "Ember"
+        "name": "Campfire"
       },
       "dawn": {
-        "name": "Dawn"
+        "name": "Sun over Hills"
       },
       "oak": {
         "name": "Oak Leaf"
@@ -282,16 +282,16 @@
         "name": "Cogwheel"
       },
       "lightning": {
-        "name": "Lightning"
+        "name": "Thundercloud"
       },
       "comet": {
         "name": "Comet"
       },
       "wyvern": {
-        "name": "Wyvern"
+        "name": "Spadetail"
       },
       "phoenix": {
-        "name": "Phoenix"
+        "name": "Kiln Bird"
       }
     },
     "decoration": {
@@ -382,7 +382,7 @@
         "name": "Blossom Spring"
       },
       "starry_night": {
-        "name": "Starry Night"
+        "name": "Clear Night"
       },
       "lantern_festival": {
         "name": "Lantern Festival"
@@ -465,6 +465,8 @@
         "capsuleTier": "From {tier} Capsules. Craftable after your first.",
         "warPathBoss": "Beat the {age} boss on Normal",
         "warPathStars": "All 3 stars in the {age} region",
+        "warPathBossChapter": "Beat the {chapter} boss on Normal",
+        "warPathStarsChapter": "All 3 stars in the {chapter} chapter",
         "title": "Collection milestone: {title}",
         "dust": "Bought with Dust",
         "flagRegion": "Collect every flag of {region}",
@@ -781,16 +783,16 @@
         "name": "City Blocks"
       },
       "bg_skyline": {
-        "name": "Neon Skyline"
+        "name": "Dusk Towers"
       },
       "bg_nebula": {
-        "name": "Nebula"
+        "name": "Star Nursery"
       },
       "bg_sunset_dunes": {
         "name": "Sunset Dunes"
       },
       "bg_aurora": {
-        "name": "Aurora"
+        "name": "Polar Night"
       },
       "bg_volcano": {
         "name": "Volcano"
@@ -799,16 +801,16 @@
         "name": "Battle Flags"
       },
       "bg_storm": {
-        "name": "Storm"
+        "name": "Cloudburst"
       },
       "bg_starfield": {
-        "name": "Starfield"
+        "name": "Planet Rise"
       },
       "bg_golden_sky": {
         "name": "Golden Sky"
       },
       "bg_time_vortex": {
-        "name": "Time Vortex"
+        "name": "Hourglass Spiral"
       }
     }
   }
