@@ -380,3 +380,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-25: daily run (batch 2 active: no new content). Token OK.
 - 2026-12-25 evening: DV41 posted 21:56 instead of 19:52 (the wake reached this session 2 h late; server-side delay). DV40 113 at 33 h. Followers 163, no new comments. No plan change.
 - 2026-12-26: daily run (batch 2 active: no new content). Token OK.
+- 2026-12-26 12:35: DV42 and story-dv42 posted.
