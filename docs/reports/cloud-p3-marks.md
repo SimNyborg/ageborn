@@ -577,6 +577,178 @@ Gyrocopters, L1/L4/L7/L10): the sprigs, the foliage and the patches read; the ca
 All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the
 first and second ten by name.
 
+## Review 4 round 2 (PASS, merged) and its two S3s
+
+Review 4's second round passed and the orchestrator merged e7ccff2 into main-ipy06f. Of the two S3s that ride along,
+the Carbineer's L4 medal now sits 2.5 lu further back and 3 lu higher on the sleeve, clear of the carbine stock in idle
+and walk (seen 1.00). favour_long reading like a pinned badge up close is left as it is for now: it reads as cloth at
+game scale, and a redraw belongs with an owner look rather than in this round.
+
+## Future round
+
+Future follows on today's silhouettes, as Modern did, with the same drop 3 caveat: if drop 3 changes these bodies, the
+spots move with them.
+
+### The kit (`art/blender/marks/kit_future.py`, `public/art/marks/future.kit*`)
+- L4 `stripe`: a mint light stripe, two mint bars set in a slanted dark navy plate with a gold bolt at each end, like a
+  service bar. Navy on the white armour gives it its edge.
+- L7 `fin`: a hardlight fin, a swept-back blade of solid mint in a darker mint frame, with a pale line inside the
+  leading edge, rising from a navy collar with a gold pin. The second form, `vane`, is an upright rounded hardlight
+  panel on a slim navy mast: the machines' finial, and the Photon Knight's crest, since he already wears one.
+- L10 `hardlight`: two narrow ribbons of solid mint with pale ticks, the far one a step darker and trailing further
+  back, so neither swings in front of the face; a navy knot and a gold bead at the root. Segments of 5, 7 and 7 lu,
+  seamless.
+- Hardlight is drawn as a flat solid material (glass, no breakup): no glow and no additive light (ART-8). The mint
+  always sits in a dark frame or plate, so it never merges with the troops' own mint lights.
+
+### The spots (`_mark_spots` in all 20 Future unit scripts)
+- Humanoids: the stripe on the white back plate of the cuirass below the shoulder, because the upper arm already
+  carries each troop's own mint light stripe (the spot the earlier ages used would have doubled it). Where gear covers
+  that plate it moves: lower on the Arc Lobber, to the helmet's side on the Overload Android and the hood on the EMP
+  Saboteur, to the bike's flank on the Hover Bike. The fin on the crown of the helmet; the ribbons from the back of the
+  helmet. The Android Pair's lead android wears them; the second wears none.
+- The Chrono Titan: a larger stripe on the upper arm, the fin on the crown clear of its clock halo, the ribbons in
+  front of the halo.
+- Machines (Repair Drone, Walker Mech, Crab Mech, Particle Cannon, Drone Carrier): the stripe on the hull or orb, the
+  vane on top as a finial, the ribbons from the back.
+- Every token, crest and ribbon pair is seen in at least 79% of idle and walk frames. The Lv 4 rule holds on 119 of 120
+  readings; the last (the Android Pair under highContrast) sits exactly on the line, contrast 40. Six crests went up
+  (the four bigger machines to 20.5-21 lu, the Jetpack Trooper's to 21 lu, because his jetpack hides part of it), and a
+  few tokens went down to 7.5 lu.
+- The Walker Mech fails the anchor self-check with or without the marks: one attack frame's silhouette box is 8.8 lu
+  off the shipped sheet (pre-existing, not from this round). Its marks entry is written with `--keep-failing`; idle and
+  walk are unaffected, and only the one attack frame can place a mark slightly off.
+
+### Runtime, copy, tests
+`MARKS_AGES` and `MARKED_AGES` include Future; the manifest has `marks.future`; `marks.en.json` names "a mint light
+stripe", "a hardlight fin" and "hardlight ribbons". `levelMarksAges.test.ts` has a Future row (the six vanes, crest
+at least 14 lu, moving piece at least 18, chain at least 18). Marks tests 103 of 103; full vitest 11,098 passed, 3
+skipped; typecheck, eslint and the build are clean. Battle at 844x390 DPR 2 (Pulse Troopers against Crab Mechs, Photon
+Knights against Repair Drones): the fins and vanes read; the stripe reads at DPR 2 as a dark plate with mint bars.
+
+### Contact sheets (`docs/reports/img/p3-marks/future-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the first
+and second ten by name.
+
+## Cosmic round
+
+The last age, again on today's silhouettes with the drop 3 caveat. With it every age has its marks.
+
+### The kit (`art/blender/marks/kit_cosmic.py`, `public/art/marks/cosmic.kit*`)
+- L4 `stud`: a long six-sided cut crystal, tilted a little, in a dark void setting with a gold prong at each tip.
+- L7 `shards`: three cut crystal prisms growing up and back from a void collar with a gold band, the middle one
+  tallest. The second form, `spire`, is one tall cut crystal on a slim void mast: for the troops whose head already
+  grows crystal or wears a crest (the Star Legionnaire, the Crystal Guard, the Asteroid Golem) and as the machines'
+  finial (the Hover Tank, the Star Fighter).
+- L10 `chimes`: two thin void cords from a gold cap, threaded with cut crystal drops that get smaller down the cord
+  (two on the far cord, three on the near), each with a gold cap. Segments of 5, 7 and 7 lu, seamless; both cords
+  trail back, so nothing swings in front of the face.
+- The troops already grow pale lilac crystal, so the marks use the same lilac but cut and set: every crystal is split
+  into a lit face, a body and a shade face (flat planes, no gradient, no glow) with a darker cut edge, and sits in a
+  void setting or on a void cord with gold. That edge is what keeps it readable on the star-white plates as well as
+  the void undersuits.
+
+### The spots (`_mark_spots` in all 20 Cosmic unit scripts)
+- Humanoids: the shards on the crown, the chimes from the back of the helmet or hood. The stud went where it is seen:
+  the back plate the other ages used sits behind the near shoulder pad on most Cosmic troops (seen 0% on eight of
+  them), so it is on the back of the belt below the near arm on most, on the belly plate under the slab on the
+  Crystal Guard, on the side of the hood on the Ion Ranger and on the near upper arm on the Star Mortar (the tube
+  covers his back).
+- The Can Opener (Graviton Halberdier) follows its card note in the design: the stud on the near shoulder pad, the
+  shards on the halberd behind the blade (its winged helm already has a crest ridge), the chimes under the blade, so
+  they swing through every chop.
+- The Asteroid Golem: a larger stud on the near boulder fist (its chest and head sit behind the near arm), the spire
+  on the near shoulder boulder beside the crystal it already grows on its crown, the chimes behind that shoulder.
+- Machines and beasts: the Hover Tank (stud on the hull, spire on the turret, chimes behind it), the Mothership (stud
+  on the hull ring, shards on the deck behind the dome, chimes from the back of the saucer), the Star Fighter (stud on
+  the flank, spire on the spine, chimes from the tail), the Swarm Matron (stud on the egg sac, shards on the brow,
+  chimes behind the head), the Star Leviathan (stud on the flank, shards on the crown of the great head, its biggest
+  feature, chimes behind it). The Moonlings' lead wears the marks. Summons (Swarmlings) wear none.
+- A trap found on the way: the Hover Tank, the Mothership, the Star Leviathan and the Golem's arm are modelled small
+  and scaled at a joint, and a crest placed with `mark_spot` is scaled with them, so their first crests floated well
+  above the body. Their crest positions are now given in the unscaled space (commented in each script).
+- Every token, crest and chime is seen in at least 79% of idle and walk frames (55 of 60 in all of them).
+- The Lv 4 rule: crests went up where the slim spire made the ratio too high (the spire troops to 17-18 lu, the Hover
+  Tank to 29, the Mothership to 30, the Gravity Sage and the Moonlings to 17.5-18) and two tokens went down (the Golem's
+  to 9, the Swarm Matron's to 8.5). Contrast is 58 or more on every troop. The gate still lists four rows, all
+  artefacts of the dev page's row layout, which I checked by eye: the Mothership's and the Gravity Sage's crests are
+  clipped by the row above (their numbers did not change when the crest grew), the Star Leviathan reaches into the
+  Swarmlings' row (Swarmlings have no marks), and the Crystal Guard sits exactly on 0.50.
+- Three troops fail the anchor self-check with or without the marks (checked against the unchanged scripts): the Void
+  Skimmer (a blade-tip tracker in idle and a die frame), the Nova Thrower (one attack frame, 2.3 lu) and the Star
+  Mortar (one hit frame, 6.4 lu). Pre-existing, as the Walker Mech in Future; their marks are written with
+  `--keep-failing`, and idle and walk are unaffected.
+
+### Runtime, copy, tests
+`MARKS_AGES` and `MARKED_AGES` include Cosmic; the manifest has `marks.cosmic`; `marks.en.json` names "a crystal
+stud", "crystal shards" and "crystal chimes". `levelMarksAges.test.ts` has a Cosmic row (the five spires, crest at
+least 14 lu, moving piece at least 18, chain at least 18), and the Before paying test now expects Cosmic's line
+instead of none. `mark_preview.py` now draws every L10 piece as segments, not only Stone's tassel. Battle at 844x390
+DPR 2 (Star Legionnaires against Crystal Guards) and 1280x720 (Can Openers against Hover Tanks): the shards and spires
+read; the chimes read as a small hanging cluster.
+
+### Contact sheets (`docs/reports/img/p3-marks/cosmic-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` is the infantry and
+the Golem, `-b` the rest.
+
+## FIX round (review of the Future and Cosmic rounds)
+
+Merged main-ipy06f (bebb6b7e) into p3-marks first; the merge was clean.
+
+- **S2, the Crab Mech's vane floated above its shell.** The same scale trap as in Cosmic: the crab is built under a
+  body joint scaled by S = 1.15, so the crest's char-space position was scaled again. It is now given in unscaled
+  space, (7, -2, 57), with the mast's root on the shell top, and commented "body-scaled by S". Checked at DPR 2 in idle,
+  walk and attack, and in battle at 844x390 DPR 2 and 1280x720: the vane stands on the shell in every frame. The crab
+  now also passes its anchor self-check.
+- **S2, the Star Legionnaire's spire came off the helmet in attack.** Its root sat in the air in front of the violet
+  fin. It now sits on the fin's tip, (-5.5, -2, 75.5). Checked at DPR 2 in attack, attack_c and hit: the spire rises
+  from the point of the fin, and it stays seated when the head pitches forward.
+- **Nits.** The Void Skimmer's chimes moved behind the helmet, (-10, 58), seen in every idle and walk frame; they no
+  longer hang over the shoulder pad. Its stud is at (-9, 30), the back plate its docstring names (the belt spots on
+  the other troops are at z 19-22), so the docstring stays. `MARK_ASSETS` lists the kits in age order. The Golem's
+  chimes and the spire tip near the lifted HP bar are left as they are (both optional, neither covers anything).
+- **A test for the crest root.** Considered and left for now: the marks bundle carries where each mark is drawn and
+  how much of it is seen, not the body's outline, so a touch test needs the probe to record the body's edge at each
+  crest root first. I would add that to the Blender probe as its own small step if wanted.
+- Checks: typecheck and eslint clean; full vitest 11,128 passed, 3 skipped; the build is clean.
+
+## Round 4 FIX (merge main, re-measure on main's sheets, the sheet hash)
+
+Merged main-ipy06f (1c96c625). The one conflict, the Carbineer's line in `industrial.json`, was not resolved by
+picking a side: I took main's file and re-ran the Carbineer's marks pass on main's re-rendered Carbineer with the nudged
+medal spot (`arm_r -2.5, 36`). Its medal sits on the body in every frame (0.3 lu at most).
+
+- **Re-measure.** `anchors_only.py --marks` for all 40 Future and Cosmic troops on main's sheets, then once more for
+  every unit (168 sheets, so every bundle carries the new hash, below). The data of Stone to Modern came out
+  byte-for-byte the same as main's, so those bundles were already fresh. Star Mortar still fails its anchor self-check
+  in hit, as it did before (pre-existing, not a marks issue).
+- **Seating, measured** with my own version of the reviewer's check (crest root mapped onto the HD sheet frame, distance
+  to the body's opaque pixels; it reproduces the review's numbers on the old bundle: Ion Ranger 7.1 lu in hit, Crystal
+  Guard 71 lu in die). After the re-measure, every Future crest root is within 0.3 lu of the body and every Cosmic one
+  within 0.4 lu, in idle, walk, attack, attack_b, attack_c, hit and die.
+- **N1, done.** Two Cosmic crests still left the body on main's sheets: the Asteroid Golem's spire (4.2 lu in die,
+  2.5 in attack frame 8) and the Graviton Halberdier's shards (3.4 lu in attack_c). The golem's spire moved to
+  `arm_r (3, -2, 48)` (0.4 lu at most, seen in every idle and walk frame; `(2, -2, 46)` seated it too but hid it in 3
+  of 4 idle frames). The shards moved along the haft to `pole (70, -2, 31)`, the socket of the halberd head (0.3 lu at most).
+- **Looked again** at DPR 2 in idle, hit and die: the Crab Mech's vane stands on the shell, the Star Legionnaire's
+  spire rises from the fin tip, and the Ion Ranger's shards and the Crystal Guard's spire stay on the head while the
+  body falls.
+- **A summon wore marks.** The full run found that the Holo Decoy builds itself with the Photon Knight's `build()` and
+  so inherited his mark spots. Main's bundle had no entry for it only because no marks run had reached it. It now
+  clears them after that build, so no entry is written.
+- **N2, the sheet hash.** `levelmarks.merge_entries` stamps every entry with `sheet`: sha256 over the installed
+  `<slug>.json` and `<slug>.x.json`, first 16 hex digits, taken when the entry is merged (a render's install copies the
+  sheet first, so motion-lib's renders stamp it too). `tests/integrity/levelMarksStale.test.ts` fails when a sheet
+  no longer matches its entry, and names the unit and the fix. Checked that it fails on a changed hash. The runtime
+  loader ignores the new field.
+- **Seen, not changed: crests off the body in the older ages.** The same measure on Stone to Modern finds 26 troops
+  whose crest root leaves the body by 1.6 to 9.6 lu, mostly in die (Fusilier 9.3, Grenadier 9.6, Sticky Bomber 7.6,
+  Pikeman 7.7), and in every clip for six crests on poles or machines (Siege Belfry 8.2, Bulldozer 9.6, Lindworm 5.0,
+  Grand Marshal 3.5, Behemoth Tank 3.4, Tankette 1.9). Their data is unchanged from main, so this is not staleness, and
+  those ages passed review by eye. A round like this one fixes it, the same way, if wanted.
+- Checks: typecheck 0 errors, eslint clean, full vitest 11,468 passed (3 skipped) before the test moved to
+  `tests/integrity`, the marks tests 127 of 127 after it, the build clean.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -601,7 +773,13 @@ first and second ten by name.
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Future and Cosmic (one per
-  round), and a check of Modern's spots if drop 3 changes those bodies.
+- Also the Future round (the same), and the Carbineer's medal nudge from review 4's second round.
+- Also the Cosmic round (the same), so every age now has its marks, and the FIX for its review (the Crab Mech's
+  vane, the Star Legionnaire's spire), and round 4 (main merged, Future and Cosmic re-measured on main's sheets,
+  every marks entry tied to its sheet by a hash and a test).
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and a check of Modern's,
+  Future's and Cosmic's spots if drop 3 changes those bodies.
 
-Last pushed commit: c25ef019 (the Modern round), plus this line.
+READY FOR REVIEW: 23144065
+
+Last pushed commit: 23144065 (round 4: main merged, Future and Cosmic re-measured on main's sheets, the sheet hash), plus this line.

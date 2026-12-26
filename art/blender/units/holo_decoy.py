@@ -52,6 +52,7 @@ def build(rig):
         P.build(rig)
     finally:
         P.SPOT_MAT = mat
+    rig.mark_spots.clear()      # a summon has no card level, so it wears none of the knight's level marks
 
 
 def clips():

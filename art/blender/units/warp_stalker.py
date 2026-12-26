@@ -239,6 +239,7 @@ def build(rig):
         _shadow(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -336,6 +337,15 @@ def _shadow(rig):
     th = FC.Face(rig, "thigh_r", [Geo().capsule((0, y, KC.V3_THIGH_Z + 0.5), (0.5, y, KC.V3_KNEE_Z), 4.2, 3.7)])
     FW.glow_seam(rig, "thigh_r", th, [FW.sc(th, 3.2, KC.V3_THIGH_Z - 0.4, y - 2.6), FW.sc(th, 3.4, KC.V3_KNEE_Z + 1.0, y - 2.4)],
                  color=SH_GLOW_DK, w=0.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal
+    shards growing from the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet"""
+    rig.mark_spot_at("token", "torso", -6.0, 19.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 60.8), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -8.0, 50.0, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

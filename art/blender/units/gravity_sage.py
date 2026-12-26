@@ -142,6 +142,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -165,6 +166,16 @@ def _detail(rig):
     FW.folds(rig, "arm_r", pf, [[FW.sc(pf, -4.0, 39.4, c[1] - 4.8), FW.sc(pf, 0.4, 41.0, c[1] - 5.2),
                                  FW.sc(pf, 4.6, 39.4, c[1] - 4.8)]], w=0.75, team=True)
     FW.cosmic_legs(rig, team_shin=False, boots=False)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal
+    shards growing from the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet
+    (the shards behind the sage's own halo, never round the head)"""
+    rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (-4.0, -2.0, 60.9), 18.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -5.6, 42.6, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

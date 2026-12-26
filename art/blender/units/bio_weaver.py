@@ -99,6 +99,15 @@ def _detail(rig):
     FW.cosmic_legs(rig, team_shin=True)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal
+    shards growing from the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet"""
+    rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.0), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -6.6, 43.3, 19.0, 10, "chimes", turn=-30, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier: scorches and a torn robe): the robe's hem (a strip), the near
     team pad, the team hips, the near team greave. (r37: no mantle mark: the near pad, the head and the near tendril
@@ -161,6 +170,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
     rig.joint("lash", "hand_r", HR)
     _tendril(rig, "lash", [(HR[0] + 1.0, HR[1] - 1.0, HR[2] - 1.0), (HR[0] + 2.0, HR[1] - 1.0, HR[2] - 6.0),
                            (HR[0] + 0.0, HR[1] - 1.0, HR[2] - 11.0), LASH_TIP], r0=1.4, r1=0.6)
