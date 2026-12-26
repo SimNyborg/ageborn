@@ -31,10 +31,13 @@ export type SoundBus = 'sfx' | 'ui';
  * Dust's collect moment (queue item 48, on the UI bus; its small sheet loads with the UI's); and the recorded groups:
  * the signature drops' cues, `rewards` (the menus' reward moments, UI bus) and `mint` (the Mint's own).
  */
-export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency' | 'signatures' | 'signatures2' | 'rewards' | 'mint';
+export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency' | 'signatures' | 'signatures2' | 'rewards' | 'mint' | EraGroup;
+
+/** The four era ambience sheets (item 55 audit 2, P7: AA-6), each a bed and its one-shots. */
+export type EraGroup = 'era_ancient' | 'era_powder' | 'era_machine' | 'era_future';
 
 /** Every group, in lazy render order after boot (the eight ages in match order, A17.8). */
-export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency', 'signatures', 'signatures2', 'rewards', 'mint'];
+export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency', 'signatures', 'signatures2', 'rewards', 'mint', 'era_ancient', 'era_powder', 'era_machine', 'era_future'];
 
 /**
  * The signature drop whose cues a sound group (and its sheet) holds: `signatures` is drop 1, `signatures<n>` drop n,
@@ -389,6 +392,10 @@ const BASE_SOUNDS = {
   // Attacks -------------------------------------------------------------------------------------------
   // A7 (queue item 38): the swing sits 5 dB under its old level and the hits 3-4 dB over theirs, as in the recorded sheet.
   swing_whoosh: fx('battle', variants(5, (v) => ({ vol: 0.38, freq: 700 * (1 + 0.1 * v), attack: 0.035, sustain: 0.02, release: 0.09, shape: 'noise', slide: -2, lowpass: 3600 * (1 + 0.1 * v) })), { gainDb: -5 }),
+  // A machine's and an energy blade's swing (item 55 audit 2 P7, audio-5): the whoosh's role and level, recorded in
+  // `tools/audio/sources/p7` (a servo whine and a pneumatic hiss; a plasma hum with a Doppler sweep).
+  swing_servo: fx('battle', variants(3, (v) => ({ vol: 0.32, freq: 520 * (1 + 0.08 * v), attack: 0.03, sustain: 0.04, release: 0.08, shape: 'saw', slide: 3, lowpass: 3200 })), { gainDb: -5 }),
+  swing_energy: fx('battle', variants(3, (v) => ({ vol: 0.3, freq: 320 * (1 + 0.06 * v), attack: 0.03, sustain: 0.05, release: 0.09, shape: 'sin', slide: 5, lowpass: 5000 })), { gainDb: -5 }),
   shot_sling: fx('stone', variants(4, (v) => ({ vol: 0.32, freq: 1100 * (1 + 0.08 * v), attack: 0.015, release: 0.07, shape: 'noise', slide: 4, lowpass: 5600 }))),
   shot_bow: mix('medieval', mixVariants(4, (v) => [
     at(0, { vol: 0.45, freq: 200 * (1 + 0.06 * v), attack: 0.001, release: 0.16, shape: 'tri', curve: 2, slide: -0.2 }),
@@ -2490,6 +2497,40 @@ const MINT_BUILDING_SOUNDS: Record<SoundId, SoundDef> = {
 export const MINT_SOUND_IDS: readonly SoundId[] = Object.keys(MINT_BUILDING_SOUNDS);
 
 /**
+ * The era ambience (item 55 audit 2, P7: AA-6; recorded, one sheet per era). Each era has a bed, a 30 s seamless loop
+ * that the service plays in place of `ambience_battle` while the battle's music is in that era (`service.ts`
+ * `eraOfCue`), and three distant one-shots the service drops in every 3 to 9 s, in random order, so the far battle
+ * never runs on a fixed circle. Ancient: Stone and Bronze; black powder: Medieval and Gunpowder; machine: Industrial and
+ * Modern; far future: the Future (and the Cosmic Age until the merge). The ZzFX fallbacks only stand in until a
+ * sheet decodes: the service plays the old bed and skips the one-shots until then.
+ */
+const bed = (group: EraGroup, freq: number, lowpass: number): SoundDef =>
+  fx(group, variants(3, (v) => ({ vol: 0.1, freq: freq * (1 + 0.05 * v), sustain: 2.4, release: 0, shape: 'noise', tremolo: 0.3, repeat: 0.37, lowpass })), { ...TIMED, ...LAZY, maxVoices: 1 });
+const far = (group: EraGroup, p: { freq: number; shape?: 'noise' | 'sin' | 'saw' | 'tri'; release: number; lowpass: number; slide?: number }): SoundDef =>
+  fx(group, variants(3, (v) => ({ vol: 0.12, freq: p.freq * (1 + 0.06 * v), attack: 0.02, sustain: 0.1, release: p.release, shape: p.shape ?? 'noise', lowpass: p.lowpass, ...(p.slide !== undefined ? { slide: p.slide } : {}) })), { ...LAZY, maxVoices: 1, gapMs: 1500 });
+const ERA_SOUNDS: Record<SoundId, SoundDef> = {
+  ambience_ancient: bed('era_ancient', 300, 1200),
+  amb_ancient_horn: far('era_ancient', { freq: 180, shape: 'saw', release: 1.2, lowpass: 900 }),
+  amb_ancient_cry: far('era_ancient', { freq: 500, release: 1.0, lowpass: 1800 }),
+  amb_ancient_drums: far('era_ancient', { freq: 90, shape: 'sin', release: 0.4, lowpass: 600 }),
+  ambience_powder: bed('era_powder', 240, 900),
+  amb_powder_volley: far('era_powder', { freq: 400, release: 1.4, lowpass: 2000 }),
+  amb_powder_cannon: far('era_powder', { freq: 70, shape: 'sin', release: 1.5, lowpass: 500 }),
+  amb_powder_fife: far('era_powder', { freq: 1200, shape: 'tri', release: 0.8, lowpass: 3000 }),
+  ambience_machine: bed('era_machine', 160, 700),
+  amb_machine_shell: far('era_machine', { freq: 80, shape: 'sin', release: 1.6, lowpass: 500, slide: -1 }),
+  amb_machine_whistle: far('era_machine', { freq: 1500, shape: 'sin', release: 0.6, lowpass: 3500 }),
+  amb_machine_engine: far('era_machine', { freq: 110, shape: 'saw', release: 2.0, lowpass: 800 }),
+  ambience_future: bed('era_future', 120, 600),
+  amb_future_zap: far('era_future', { freq: 900, shape: 'saw', release: 0.5, lowpass: 3000, slide: -4 }),
+  amb_future_flyby: far('era_future', { freq: 300, shape: 'sin', release: 2.0, lowpass: 1500, slide: 1 }),
+  amb_future_pulse: far('era_future', { freq: 60, shape: 'sin', release: 1.5, lowpass: 400 }),
+};
+
+/** The era ambience's ids (P7), for the A13 row ("Era ambience") and the tests. */
+export const ERA_SOUND_IDS: readonly SoundId[] = Object.keys(ERA_SOUNDS);
+
+/**
  * Content-wave sounds in the boot groups (the Stone and Bronze waves' attacks, turrets and powers) that skip
  * the boot ZzFX render (`docs/requests/done/audio-boot-budget.md`): the boot set was at 299.6 of its 300 ms
  * before the waves. The recorded sheets carry them; the ZzFX fallback renders on first use or when idle.
@@ -2501,6 +2542,8 @@ export const LAZY_BOOT_SOUNDS: readonly SoundId[] = [
   // Bronze wave
   'kopis_hack', 'rhomphaia_cut', 'trunk_lash', 'sagaris_sweep', 'labrys_chop', 'hydra_bite', 'horse_ram', 'shot_discus',
   'shot_belly_bow', 'aulos_note', 'chorus_wail', 'net_cast', 'shot_polybolos', 'pw_sandstorm', 'pw_whirlpool',
+  // The late ages' swings (item 55 audit 2 P7): battle sheet, but only Future and Cosmic troops use them
+  'swing_servo', 'swing_energy',
 ];
 
 function withLazy(all: Record<SoundId, SoundDef>, ids: readonly SoundId[]): Record<SoundId, SoundDef> {
@@ -2513,7 +2556,7 @@ function withLazy(all: Record<SoundId, SoundDef>, ids: readonly SoundId[]): Reco
 }
 
 export const sounds: Readonly<Record<SoundId, SoundDef>> = withLazy(
-  { ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS, ...SIGNATURE_SOUNDS, ...SIGNATURE2_SOUNDS, ...REWARD_SOUNDS, ...MINT_BUILDING_SOUNDS },
+  { ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS, ...SIGNATURE_SOUNDS, ...SIGNATURE2_SOUNDS, ...REWARD_SOUNDS, ...MINT_BUILDING_SOUNDS, ...ERA_SOUNDS },
   LAZY_BOOT_SOUNDS,
 );
 

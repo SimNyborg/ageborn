@@ -53,7 +53,8 @@ press "Render every id and cue offline" (decodes and measures every file) and cl
 | `music/theme.py` | "Dawn March" as note data (the same 16 bars as `src/audio/scores/dawnMarch.ts`) |
 | `music/arrangements.py` | The arrangements: menu, capsule, Stone, Medieval, Gunpowder, Modern, Future, the stingers and the layer stems |
 | `music/render_music.py` | Renders each instrument to its own stem, balances, mixes, adds reverb, masters and cuts seamless loops |
-| `sfx/kit.py` | Effect building blocks: transients, pitched thumps, bells, plucks, whooshes, debris, crackle, GM layers |
+| `sfx/kit.py` | Effect building blocks: transients, pitched thumps, bells, plucks, whooshes, debris, crackle, GM layers, and `take()`: a recorded body from `sources/` |
+| `sources/p7/` | Curated ElevenLabs takes the recipes layer (item 55 audit 2, P7): the flintlock, wall gun and blunderbuss reports, the rifle crack and bolt, the pistol, the MG, SMG, Gatling and armoured-car bursts, three blast bodies (small, mid, large), the lance, ion and starfall impacts, the laser strike and scorch tick, the bullet smack, the servo and energy swings, the wooden token and the brass latch. Mono 48 kHz 16-bit FLAC, cut by `eleven/curate_sources.py` from `eleven/p7_sources.json` (the takes themselves stay in scratch) |
 | `sfx/sounds.py` | Every sound id of DESIGN A13/A14 as a layered design, with its loudness target and variant count |
 | `sfx/sounds_combat.py` | The combat sound pass (queue item 38, A7): kill accent, material layers, body falls, huge bodies' deaths, the clash, the leap landing and the battle ambience loop |
 | `sfx/sounds_currency.py` | Amber and Dust's collect moment (queue item 48): pickup, tick, chime and spend for each currency, in the small `currency` sheet |
@@ -300,7 +301,7 @@ committed.
 | `eleven/music_loop.py` | A take's tempo, key and loudness shape, and the loop windows on whole bars where jumping back continues the music |
 | `eleven/master_music.py` | Cuts the loop (an equal-power cross-fade into the loop start, the margin after it), masters to about -21 LUFS under -1.5 dBTP, measures the seam; `--whole` masters a take to play through once (its ending kept, the last seconds faded) |
 | `eleven/master_voice.py` | Announcer lines: delivery numbers (pitch, range), trim, level; the countdown cut into its words and laid on the 700 ms grid |
-| `eleven/install.py` | Encodes as `build.py` does into `public/audio/eleven/` and writes `src/audio/eleven.gen.ts`, which plays behind the dev switch `?dev=1&sound=eleven` (`src/audio/soundSet.ts`); `--menu-take` adds whole takes (`ELEVEN_MENU_TAKES`: the four paid menu takes, kept for the menu pool) |
+| `eleven/install.py` | Encodes as `build.py` does into `public/audio/eleven/` and writes `src/audio/eleven.gen.ts`, which plays behind the dev switch `?dev=1&sound=eleven` (`src/audio/soundSet.ts`); `--menu-take` adds whole takes (`ELEVEN_MENU_TAKES`: the four paid menu takes, kept for the menu pool); `--announcer` the announcer's lines (`ELEVEN_ANNOUNCER`, voice B; the service's `announce(line)`) |
 | `eleven/switch_on.py` | Writes the owner's picks from the test batch into `LIVE_PICKS` (`src/audio/soundSet.ts`), the line that puts them in front of every player; it refuses ids and cues the batch does not have. A menu take other than the installed one is installed first with `install.py --music music.menu=<take>.wav:0.0` |
 | `eleven/listen.py`, `listen_page.html` | The owner's before/after listening page (Danish), one self-contained HTML file |
 

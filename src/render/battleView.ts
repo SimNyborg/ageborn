@@ -1503,6 +1503,35 @@ export class BattleView {
     return { x: pt.x, y: pt.y, scale: this.camera.scale };
   }
 
+  /**
+   * A troop's drawn box in view-local CSS px (its feet to its head, its body's width, a little margin), or null when
+   * it is not drawn: the tutorial bubble keeps clear of a caption's subject (REVIEW-D3V: the Dive warning covered the
+   * plane it named). Flyers included: their depth is their height in the air.
+   */
+  unitScreenRect(id: number): { x: number; y: number; w: number; h: number } | null {
+    const e = this.units.get(id);
+    if (!e || !e.view.root.visible) return null;
+    const feet = this.camera.worldToScreen(e.drawX, e.y);
+    const head = this.camera.worldToScreen(e.drawX, e.y + e.view.anchors.head.y);
+    const top = Math.min(feet.y, head.y);
+    const bottom = Math.max(feet.y, head.y);
+    // a craft is drawn about twice as wide as it is tall, far wider than its body size; a troop about half as wide
+    const half = Math.max(12, e.sizeLu * 0.5 * this.camera.scale, (bottom - top) * (e.air ? 1.2 : 0.4));
+    return { x: feet.x - half - 6, y: top - 8, w: 2 * half + 12, h: bottom - top + 16 };
+  }
+
+  /**
+   * A stretch of the road around world x `xLu` (± `halfLu`, at least 16 px each way) in view-local CSS px, from a
+   * little above the ground line to just below it: a dive's shadow or strip, a pulse's ring, a charge's blast point.
+   */
+  groundSpanScreen(xLu: number, halfLu: number): { x: number; y: number; w: number; h: number } {
+    const a = this.camera.worldToScreen(xLu - halfLu, 0);
+    const b = this.camera.worldToScreen(xLu + halfLu, 0);
+    const left = Math.min(a.x, b.x, (a.x + b.x) / 2 - 16);
+    const right = Math.max(a.x, b.x, (a.x + b.x) / 2 + 16);
+    return { x: left, y: a.y - 28, w: right - left, h: 40 };
+  }
+
   /** The slot the HUD aims now (A2.9.10: the dock has a Home and a Field button). */
   private aimSlot: PowerSlot = 'home';
   /** The preview's labels and reason, kept for the edge-scroll re-preview. */

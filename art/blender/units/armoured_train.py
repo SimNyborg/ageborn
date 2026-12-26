@@ -295,6 +295,7 @@ def build(rig):
         _circus_parts(rig)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _side_y(x, z, cx=0.0, cz=46.0, a=84.0, b=20.0, c=19.0, p=4.0):
@@ -411,6 +412,15 @@ def _circus_parts(rig):
             y = _side_y(x, z - 2.0) - 0.7
             g.slab([(x - 1.7, z - 0.2), (x + 1.7, z - 0.2), (x, z - 3.8)], y, 0.4)
         rig.part("hull", g, col, outline=0.3)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
+    plate on the plain iron above the team band (on the team colour it sank in the high-contrast preset); the cog as a finial on the gun turret; the scarf on the roof
+    gunner in the cupola, streaming back."""
+    rig.mark_spot_at("token", "hull", -30.0, 75.0, 13.0, 4, "medal")
+    rig.mark_spot("crest", "turret", (-4.0, -2.0, 81.0), 20.0, 7, "cog")
+    rig.mark_spot_at("motion", "g0", -53.0, 108.0, 22.0, 10, "scarf", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

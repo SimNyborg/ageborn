@@ -8,7 +8,8 @@ import { meta } from '@/meta';
 import { featureUnlocked, levelTier as metaTier } from '@/meta/warPath';
 import { describe, expect, it } from 'vitest';
 import { fixtureSave, FIXTURE_STATES, newPlayerSave } from '../fixtures/saves';
-import { featureOpen, levelTier, mapNodes, mapRegions, pendingUnlock, playLevelId, playTarget, UNLOCK_ORDER } from '../model/warPath';
+import { contentFor } from '@/content/drops';
+import { bandNameKey, featureOpen, levelArt, levelTier, mapBands, mapNodes, mapRegions, pendingUnlock, playLevelId, playTarget, UNLOCK_ORDER } from '../model/warPath';
 import { shellTabs } from '../warPath/shell';
 
 const DIFFS: WarPathDifficulty[] = ['easy', 'normal', 'hard', 'expert', 'legendary'];
@@ -106,5 +107,40 @@ describe('the shell tabs (ui-plan 2.2, 2.6)', () => {
     expect(pendingUnlock({ ...s, flags: {} }, content)).toBe('army');
     expect(pendingUnlock({ ...s, flags: { 'ui-unlock.army': true } }, content)).toBeNull();
     expect(pendingUnlock({ ...s, flags: {}, warPath: { ...s.warPath, legacy: true } }, content)).toBeNull();
+  });
+});
+
+describe('the map\'s bands (item 15: a region of chapters draws each chapter in its own landscape)', () => {
+  it('live: one band per region, equal to its region, drawn in its own age', () => {
+    const mid = fixtureSave(content, 'mid');
+    const regions = mapRegions(mid, content);
+    const bands = mapBands(mid, content);
+    expect(bands.map(({ key: _k, art: _a, chapterIndex: _c, region: _r, ...rest }) => rest)).toEqual(regions);
+    bands.forEach((b, i) => expect(b).toMatchObject({ key: b.age, art: b.age, chapterIndex: 0, region: i }));
+    for (const id of content.warPath.order) expect(levelArt(content.warPath.levels[id]!)).toBe(content.warPath.levels[id]!.region);
+  });
+
+  it('merged: the Future draws the City, then the Moon in the Cosmic art, with a chapter banner at L11', () => {
+    const merged = contentFor({ signatures: 0, merge15: true });
+    const order = merged.warPath.order;
+    const s = { ...fixtureSave(merged, 'mid'), warPath: { ...fixtureSave(merged, 'mid').warPath, stars: Object.fromEntries(order.slice(0, order.indexOf('wp.future.l10') + 1).map((id) => [id, 3])) } };
+    const bands = mapBands(s, merged);
+    const future = bands.filter((b) => b.age === 'future');
+    expect(future.map((b) => [b.key, b.art, b.chapterIndex, b.to - b.from + 1])).toEqual([
+      ['future', 'future', 0, 10],
+      ['cosmic', 'cosmic', 1, 10],
+    ]);
+    expect(order[future[1]!.from]).toBe('wp.cosmic.l01');
+    expect(merged.warPath.levels[order[future[1]!.from]!]!.index).toBe(11);
+    expect(future[0]).toMatchObject({ stars: 30, max: 30, done: true });
+    expect(future[1]).toMatchObject({ stars: 0, max: 30, done: false });
+    expect(bands.map((b) => b.age)).not.toContain('cosmic');
+    expect(bandNameKey(future[1]!)).toBe('warPath.chapter.cosmic');
+    expect(bandNameKey(bands[0]!)).toBe('warPath.region.stone');
+    // the bands cover the map without gaps, and the region totals are unchanged
+    bands.forEach((b, i) => expect(b.from).toBe(i === 0 ? 0 : bands[i - 1]!.to + 1));
+    expect(bands.at(-1)!.to).toBe(order.length - 1);
+    const fr = mapRegions(s, merged).find((r) => r.age === 'future')!;
+    expect([fr.from, fr.to, fr.stars, fr.max]).toEqual([future[0]!.from, future[1]!.to, 30, 60]);
   });
 });

@@ -155,6 +155,61 @@ export function mapRegions(save: SaveDoc, content: Content): MapRegion[] {
   });
 }
 
+/**
+ * What the map draws as one stretch of landscape (item 15, behind its switch): a region, or one chapter of a region
+ * of chapters (the merged Future: the City, then the Moon). A chapter's landscape is its id's art family (the Moon
+ * keeps the Cosmic region's art); a live region is one band, identical to its `MapRegion`.
+ */
+export interface MapBand extends MapRegion {
+  /** Unique among the bands: the region's age, or the chapter id. */
+  key: string;
+  /** The art family of the band's landscape, road and nodes. */
+  art: AgeId;
+  /** The chapter, when the region has chapters. */
+  chapter?: AgeId;
+  /** 0 for the region's first band; a later chapter opens with a chapter banner, not a region gate. */
+  chapterIndex: number;
+  /** Index of the band's region in `content.warPath.regions`. */
+  region: number;
+}
+
+export function mapBands(save: SaveDoc, content: Content): MapBand[] {
+  const p = progressOf(save);
+  const out: MapBand[] = [];
+  let from = 0;
+  content.warPath.regions.forEach((r, ri) => {
+    const parts = r.chapters?.length ? r.chapters.map((c) => ({ chapter: c.id as AgeId | undefined, levels: c.levels })) : [{ chapter: undefined, levels: r.levels }];
+    parts.forEach((part, ci) => {
+      const stars = part.levels.reduce((n, id) => n + (p.stars[id] ?? 0), 0);
+      out.push({
+        age: r.age,
+        key: part.chapter ?? r.age,
+        art: part.chapter ?? r.age,
+        ...(part.chapter ? { chapter: part.chapter } : {}),
+        chapterIndex: ci,
+        region: ri,
+        from,
+        to: from + part.levels.length - 1,
+        stars,
+        max: part.levels.length * 3,
+        done: (p.stars[part.levels[part.levels.length - 1]!] ?? 0) > 0,
+      });
+      from += part.levels.length;
+    });
+  });
+  return out;
+}
+
+/** The art family a level is drawn in on the map: its chapter (the id prefix), which is its region's age in live content. */
+export function levelArt(level: WarPathLevel): AgeId {
+  return levelChapter(level.id);
+}
+
+/** The map label of a band: the region's name, or the chapter's name over a chaptered region. */
+export function bandNameKey(b: Pick<MapBand, 'age' | 'chapter'>): string {
+  return b.chapter ? `warPath.chapter.${b.chapter}` : regionNameKey(b.age);
+}
+
 /** Levels beaten in all. */
 export function beatenCount(save: SaveDoc): number {
   return Object.values(progressOf(save).stars).filter((n) => n > 0).length;

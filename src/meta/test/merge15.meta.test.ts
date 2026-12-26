@@ -17,6 +17,7 @@ import { botMayUsePower, warPathPowerOf } from '../powers';
 import { grantStarForts, regionStars, warPathFortOf, warPathSideFortOf } from '../forts';
 import { grantCapsuleAt } from '../capsules/grant';
 import { starterLoadout } from '../warplan';
+import { botLook, equipCosmetic, ownsCosmetic, sideLook } from '../cosmetics';
 import { C, M, TestClock, fresh, ownsAll, stats } from './helpers';
 import { MERGE15_GENERAL_PLANS, MERGE15_MOON_PLANS } from '@/content/raw/merge15';
 
@@ -166,6 +167,19 @@ describe('the Moon levels field the Generals\' Fleet-and-Moon loadouts (5.1, 5.4
     for (const [age, l] of Object.entries(opp(MC, moon).side.loadouts)) if (age !== 'future') expect(l?.units.filter((x) => x !== null), age).toEqual(g.warPlan?.[age as 'modern']?.units.filter((x) => x !== null));
   });
 
+  it('the AI\'s half shows Basalt Moon on the Moon levels and its classic scene on the City\'s (3.7)', () => {
+    for (const [id, l] of Object.entries(MC.warPath.levels)) {
+      if (l.region !== 'future') continue;
+      const look = opp(MC, id).side.look;
+      if (levelChapter(id) === 'cosmic') {
+        expect(look?.scenes?.future, id).toBe('scene.basalt_moon');
+        // the rest is the General's usual bot look
+        expect({ ...look, scenes: {} }, id).toEqual({ ...botLook(MC, l.general), scenes: {} });
+      } else expect(look?.scenes?.future, id).toBeUndefined();
+    }
+    for (const id of C.warPath.order) expect(opp(C, id).side.look, id).toBeUndefined();
+  });
+
   it('nine Moon plans, each the General\'s live Cosmic plan, all Fleet and Moon cards', () => {
     expect(Object.keys(MERGE15_MOON_PLANS).sort()).toEqual(Object.keys(MERGE15_GENERAL_PLANS).sort());
     expect(Object.keys(MERGE15_MOON_PLANS)).toHaveLength(9);
@@ -202,5 +216,29 @@ describe('the merged build names the Moon, never the Cosmic Age (5.11)', () => {
     expect(Object.values(lines).some((l) => l === 'Beat the Moon boss on Normal')).toBe(true);
     expect(Object.values(lines).some((l) => l === 'All 3 stars in the Moon chapter')).toBe(true);
     for (const [id, l] of Object.entries(lines)) expect(l, id).not.toContain('Cosmic');
+  });
+});
+
+describe('free looks: Basalt Moon and the Star Ark (3.7)', () => {
+  it('everyone owns them in the merged build and equips them on the Future only', () => {
+    const s = fresh();
+    expect(ownsCosmetic(s, MC, 'scene.basalt_moon')).toBe(true);
+    expect(ownsCosmetic(s, MC, 'baseSkin.star_ark')).toBe(true);
+    const a = equipCosmetic(s, MC, { slot: 'scene', age: 'future', key: 'scene.basalt_moon' });
+    expect(a.ok && a.value.cosmetics.equipped.scenes.future).toBe('scene.basalt_moon');
+    const b = equipCosmetic(s, MC, { slot: 'baseSkin', age: 'future', key: 'baseSkin.star_ark' });
+    expect(b.ok && b.value.cosmetics.equipped.baseSkins.future).toBe('baseSkin.star_ark');
+    expect(equipCosmetic(s, MC, { slot: 'scene', age: 'modern', key: 'scene.basalt_moon' })).toEqual({ ok: false, reason: 'wrongAge' });
+    expect(equipCosmetic(s, MC, { slot: 'baseSkin', age: 'future', key: 'scene.basalt_moon' }).ok).toBe(false);
+    // the match look carries them like any scene or base skin of the age
+    const look = a.ok && b.ok ? sideLook({ ...s, cosmetics: { ...s.cosmetics, equipped: { ...a.value.cosmetics.equipped, baseSkins: b.value.cosmetics.equipped.baseSkins } } }, MC) : null;
+    expect(look?.scenes?.future).toBe('scene.basalt_moon');
+    expect(look?.baseSkins?.future).toBe('baseSkin.star_ark');
+  });
+
+  it('live content has none of them', () => {
+    const s = fresh();
+    expect(ownsCosmetic(s, C, 'scene.basalt_moon')).toBe(false);
+    expect(equipCosmetic(s, C, { slot: 'scene', age: 'future', key: 'scene.basalt_moon' }).ok).toBe(false);
   });
 });
