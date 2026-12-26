@@ -7,17 +7,18 @@
  *   so every tell can be judged frame by frame, also those the sim does not emit yet; the drop-2 scenes (`burn`, `focus`,
  *   `backstep`, `tunnel`, ..., the G9 `stress2`) are in `scenes2.ts`, the drop-3 ones (`fuse`, `dive`, `hardlight`,
  *   `sandbag`, `primed`, the G9 `stress3`) in `scenes3.ts`, on the drop-3 preview content (`drop3Preview.ts`);
- * - real (`r.wall`, `r.charge`, ...; `real.ts`): the real sim with troops placed by its debug spawn, so a tell is seen
- *   as the sim really plays it.
+ * - real (`r.wall`, `r.charge`, ...; `real.ts`; drop 3's `r.fuse`, `r.dive`, `r.sandbag` in `scenes3.ts`): the real sim
+ *   with troops placed by its debug spawn, so a tell is seen as the sim really plays it.
  *
- * `&lite=1` runs Graphics Lite, `&reduce=1` Reduce motion, `&team=blueYellow|highContrast` a team colour preset,
+ * `&lite=1` runs Graphics Lite, `&reduce=1` Reduce motion, `&age=<age>` a scripted scene's backdrop and ground (else the
+ * scene's own `age`, else Stone's), `&team=blueYellow|highContrast` a team colour preset,
  * `&art=fake` the fake art, `&shudder=0` the Legion's glance without its scutum's shudder (for a side-by-side).
  * `window.__sigfx` drives frame-exact
  * captures: `load(scene)`, `step(ms)`, `tick()`, `ready`, and `log()` (a real scene's drop-1 events, to find its beats).
  *
  * Dev pages are internal tools: exempt from i18n; they may build content and events by hand.
  */
-import type { ArtProvider, CardId, MatchConfig, Sim, SimEvent, TeamPreset } from '@/contracts';
+import type { AgeId, ArtProvider, CardId, MatchConfig, Sim, SimEvent, TeamPreset } from '@/contracts';
 import { content as liveContent } from '@/content';
 import { LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
@@ -30,11 +31,13 @@ import { REAL_SCENES, RealRun, sigLogEntry } from './real';
 import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
 import { SCENES_2, ScriptSim2 } from './scenes2';
 import { withDrop3Preview } from './drop3Preview';
-import { SCENES_3, stressScene3 } from './scenes3';
+import { REAL_SCENES_3, SCENES_3, sig3LogEntry, stressScene3 } from './scenes3';
 
 /** Drop 3 (track VIEW-3): its scenes play on the drop-3 preview content until CONTENT's drop-3 overlay lands. */
 const DROP3_SCENES: Record<string, Scene> = { ...SCENES_3, stress3: stressScene3() };
 const SCENES: Record<string, Scene> = { ...SCENES_1, ...SCENES_2, ...DROP3_SCENES };
+/** The real-sim scenes: drop 1's (`real.ts`) and drop 3's Modern ones (`scenes3.ts`, on the drop-3 content). */
+const REAL: typeof REAL_SCENES = { ...REAL_SCENES, ...REAL_SCENES_3 };
 
 export const title = 'Signature tells (drops 1 to 3)';
 
@@ -143,7 +146,7 @@ function SigFxPage() {
         cards.clear();
         animLog.length = 0;
         baseAnim.clear();
-        const real = REAL_SCENES[name];
+        const real = REAL[name];
         let title: string;
         if (real) {
           scene = name;
@@ -154,8 +157,15 @@ function SigFxPage() {
         } else {
           const s = SCENES[name] ?? (SCENES['wall'] as Scene);
           scene = SCENES[name] ? name : 'wall';
-          const config: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : DROP3_SCENES[scene] ? drop3Content() : content };
+          const base: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : DROP3_SCENES[scene] ? drop3Content() : content };
+          // the scene's age (or `&age=`) sets both halves' backdrop and lane ground (A11: a tell is judged on its own
+          // ground): the view reads the age at its index in the match format's ages, so the scene takes a format with it
+          const age = (q.get('age') ?? s.age ?? '') as AgeId;
+          const format = age ? Object.entries(base.content.formats).find(([, f]) => f.ages.includes(age))?.[0] : undefined;
+          const config: MatchConfig = format ? { ...base, format } : base;
           const script = new ScriptSim2({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
+          const ageIndex = format ? (config.content.formats[format]?.ages.indexOf(age) ?? -1) : -1;
+          if (ageIndex >= 0) for (const side of script.state.sides) side.ageIndex = ageIndex;
           sim = script;
           title = s.title;
           stepSim = () => script.step([]);
@@ -200,7 +210,7 @@ function SigFxPage() {
           const evs = stepSim();
           for (const u of sim.state.units) if (!cards.has(u.id)) cards.set(u.id, u.card);
           for (const e of evs) {
-            const entry = sigLogEntry(e, content, (id) => cards.get(id));
+            const entry = sigLogEntry(e, content, (id) => cards.get(id)) ?? sig3LogEntry(e);
             if (entry && sigLog.length < 4000) sigLog.push(entry);
           }
           view.onEvents(evs);
@@ -228,7 +238,7 @@ function SigFxPage() {
         get scene() {
           return scene;
         },
-        scenes: [...Object.keys(SCENES), ...Object.keys(REAL_SCENES)],
+        scenes: [...Object.keys(SCENES), ...Object.keys(REAL)],
         // frame-exact from the first call on: the ticker stops and each `step` runs one frame of `ms`
         load: (name) => {
           manualOn();

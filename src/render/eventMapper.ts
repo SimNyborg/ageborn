@@ -626,6 +626,8 @@ export class EventMapper {
           if (id) out.push({ a: 'sound', id, delayMs: Math.max(0, windupMs - 80), ...(u ? { x: u.x } : {}) });
         }
         if (u) this.sigAttack(ev, u, atk, unit, out);
+        // drop 3: a switched-off hardlight troop's swing carries its screen away (about its clip: the wind-up is ~0.42)
+        if (this.sig.coverOff.size > 0) this.sig.offSwing(ev.id, ev.tick + Math.ceil(ev.windupTicks * 2.4) + 1);
         return;
       }
       case 'projectileFired': {
@@ -1642,7 +1644,11 @@ export class EventMapper {
       // the fireball where the charge rode (about mid-hull), the radius on the ground under it
       const lift = carrier ? Math.round(bodyHeightOf(def) * FUSE_LIFT_SHARE) : FUSE_LOOSE_LIFT_LU;
       this.rule('sig.fuse.blast', { at, opts: { radius: f?.radius ?? FUSE_DEFAULT_RADIUS, size, dir, lift }, x, noFade: true, ...(carrier ? { victim: ev.id } : {}) }, out);
-    } else this.rule('sig.fuse.dud', { at, opts: { dir }, x, gapKey: String(ev.id) }, out);
+    } else {
+      // the dead satchel at the hull's size (as the overlay drew it)
+      const size = carrier ? SIZE_CODE[bodySizeOf(this.content.units[carrier.card])] : 1;
+      this.rule('sig.fuse.dud', { at, opts: { dir, size }, x, gapKey: String(ev.id) }, out);
+    }
   }
 
   /** Dive: the shadow or strip at the locked point (the overlay's, from the state), then the bomb or the strafe, or the spoil. */

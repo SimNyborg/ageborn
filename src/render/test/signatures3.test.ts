@@ -15,7 +15,7 @@ import { mulberry32 } from '@/core';
 import { withDrop3Preview } from '@/dev/sigfx/drop3Preview';
 import { effectColorRule } from '@/visuals/checks';
 import { signatureFxVariants } from '@/visuals/effects/recipes';
-import { SIGNATURE_FX_IDS_3, SIGNATURE_PARTS_3 } from '@/visuals/effects/signatureRecipes';
+import { SIGNATURE_FX_IDS_3, SIGNATURE_PARTS_3, STRIP_Y_LU } from '@/visuals/effects/signatureRecipes';
 import { MANIFEST } from '@/visuals/manifest';
 import { getPart } from '@/visuals/parts/registry';
 import { createArtProvider } from '@/visuals/provider';
@@ -25,7 +25,7 @@ import { BattleView } from '../battleView';
 import { EventMapper, type UnitInfo } from '../eventMapper';
 import { cloneFeelConfig, defaultFeelConfig, signatureTuning } from '../feelConfig';
 import type { LabelFactory } from '../feel/numbers';
-import { glanceMatOf, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
+import { glanceMatOf, HARDLIGHT_SCREENS, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
 import type { ViewAction } from '../types';
 import { A14_EFFECT_IDS } from './designIds';
 
@@ -137,10 +137,10 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
 
   const ONE_SHOTS: [string, Record<string, number>, number][] = [
     ['fx.fuse_blast', { radius: 40, size: 1 }, 1000],
-    ['fx.fuse_dud', { dir: 1 }, 760],
+    ['fx.fuse_dud', { dir: 1, size: 1 }, 1000],
     ['fx.fuse_hand', { dir: 1 }, 300],
     ['fx.dive_bomb', { halfLu: 50 }, 1300],
-    ['fx.strafe_stitch', { halfLu: 60, dir: -1 }, 1100],
+    ['fx.strafe_stitch', { halfLu: 60, dir: -1 }, 1600],
     ['fx.dive_spoiled', { halfLu: 50 }, 480],
     ['fx.hardlight_glance', { dir: -1 }, 320],
     ['fx.sand_glance', { dir: 1 }, 460],
@@ -219,16 +219,49 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     }
   });
 
-  it('the dive shadow darkens and tightens toward the drop', () => {
+  it('the dive shadow is a dark ground shadow 2 x halfLu wide that darkens and tightens toward the drop', () => {
+    // its pieces: the soft penumbra, the crisp umbra, the dark middle, the rim (REVIEW-D3V 1)
     const e = play('fx.dive_shadow', { durationMs: 2000, totalMs: 2000, halfLu: 50 });
     e.update(200);
-    const [s0] = sprites(e.root);
-    const w0 = s0?.scale.x ?? 0;
-    const a0 = s0?.alpha ?? 0;
-    e.update(1700);
-    const [s1] = sprites(e.root);
-    expect(s1?.scale.x ?? 0).toBeLessThan(w0);
-    expect(s1?.alpha ?? 0).toBeGreaterThan(a0);
+    const umbra = (): Sprite => sprites(e.root)[1] as Sprite;
+    const w0 = umbra().scale.x;
+    const a0 = umbra().alpha;
+    expect(umbra().tint).toBeLessThan(0x303030);
+    e.update(1790);
+    expect(umbra().scale.x).toBeLessThan(w0);
+    expect(umbra().alpha).toBeGreaterThan(a0);
+    // at the drop: the hit zone exactly (the part is 100 lu wide: 2 x 50), ink at 35-60%
+    expect(umbra().scale.x).toBeCloseTo(1, 1);
+    expect(umbra().alpha).toBeGreaterThan(0.35);
+    expect(umbra().alpha).toBeLessThan(0.6);
+    // wider for a wider zone
+    const wide = play('fx.dive_shadow', { durationMs: 2000, totalMs: 2000, halfLu: 80 });
+    wide.update(1990);
+    expect((sprites(wide.root)[1] as Sprite).scale.x).toBeCloseTo(1.6, 1);
+  });
+
+  it('the strafe strip lies in front of the front row (no body covers it) in bold signal dashes, the stitch on it', () => {
+    const e = play('fx.strafe_line', { durationMs: 2000, totalMs: 2000, halfLu: 60, dir: -1 });
+    e.update(400);
+    const dashes = sprites(e.root);
+    expect(dashes.length).toBeGreaterThan(10);
+    for (const d of dashes) expect(d.y).toBe(STRIP_Y_LU);
+    expect(STRIP_Y_LU).toBeGreaterThan(16);
+    // each dash points along the run (side 1 runs toward -x)
+    expect(dashes.some((d) => d.scale.x < 0)).toBe(true);
+    const st = play('fx.strafe_stitch', { halfLu: 60, dir: -1 });
+    st.update(500);
+    const hits = sprites(st.root);
+    expect(hits.length).toBeGreaterThan(5);
+    for (const h of hits) expect(Math.abs(h.y - STRIP_Y_LU)).toBeLessThan(12);
+  });
+
+  it('the primed glint is the signal star on an ink rim, its solid body at least 6 px on screen', () => {
+    const part = getPart('fx.sig.p.primed');
+    expect(part?.layers[1]?.zone).toBe('#E04C9A');
+    // the body star's inner radius is 5.4 of the part's 24 lu: at `primedPx` on screen that is the solid core
+    const px = (signatureTuning(defaultFeelConfig).drop3.primedPx / 24) * 5.4 * 2;
+    expect(px).toBeGreaterThanOrEqual(6);
   });
 });
 
@@ -276,6 +309,8 @@ describe('drop 3 in the mapper: Fuse', () => {
     expect(m.sig.fuses.get(2)?.map((f) => f.by)).toEqual([6]);
     const dud = run(m, [ev('fuse', { id: 2, by: 6, phase: 'dud', x: 640_000, blastTick: T + 50 }, T + 50)], T + 50);
     expect(fxOf(dud, 'fx.fuse_dud')).toHaveLength(1);
+    // the dead satchel at the hull's size, as the overlay drew the charge
+    expect(fxOf(dud, 'fx.fuse_dud')[0]?.opts?.['size']).toBeGreaterThanOrEqual(0);
     expect(fxOf(dud, 'fx.fuse_blast')).toEqual([]);
     expect(m.sig.fuses.size).toBe(0);
   });
@@ -487,6 +522,15 @@ describe('drop 3 in the battle view: the overlay', () => {
     expect(s.art.effects('fx.hardlight_off')).toHaveLength(1);
     expect(s.art.effects('fx.emp_switch')).toHaveLength(1);
     expect(s.art.effects('fx.hardlight_dead')).toHaveLength(1);
+    // the art holds the wall as a screen: the flicker-out and the dead glass sit on its glass (REVIEW-D3V 4)
+    const glass = HARDLIGHT_SCREENS['barrier_trooper'];
+    for (const id of ['fx.hardlight_off', 'fx.hardlight_dead']) {
+      const o = s.art.effects(id)[0] ?? {};
+      expect(o['screenW'], id).toBeGreaterThan(0);
+      expect(o['screenH'], id).toBeGreaterThan(o['screenW'] ?? 0);
+      expect(o['heightLu'], id).toBeUndefined();
+    }
+    expect(glass).toBeDefined();
     // switched off, it holds nothing up
     expect(v.stand).toBeNull();
     runTo(s, 80);
@@ -496,10 +540,35 @@ describe('drop 3 in the battle view: the overlay', () => {
     s.view.destroy();
   });
 
+  it('the dead glass steps back while a switched-off trooper swings (its clip carries the screen away) and returns', () => {
+    const s = setup([
+      spawn(5, 1, 'barrier_trooper', 700),
+      spawn(6, 0, 'emp_saboteur', 640),
+      ev('hardlight', { id: 5, on: false, by: 6, untilTick: 90 }, 10),
+      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 6, attackIndex: 0 }, 30),
+    ]);
+    const dead = (): EffectView | undefined => (overlayOf(s.view) as unknown as { dead: Map<number, EffectView> }).dead.get(5);
+    runTo(s, 28);
+    expect(dead()?.root.alpha).toBe(1);
+    runTo(s, 34);
+    expect(dead()?.root.alpha).toBe(0);
+    runTo(s, 60);
+    expect(dead()?.root.alpha).toBe(1);
+    // a swing while the wall is up changes nothing (live play has no switched-off wall)
+    const m = mapper();
+    run(m, [ev('attackStarted', { id: 5, targetId: 6, windupTicks: 6, attackIndex: 0 })]);
+    expect(m.sig.offSwings.size).toBe(0);
+    s.view.destroy();
+  });
+
   it('with `hardlightPanel` on (for art without a held wall) the view draws the wall while up, and again after the boot-up', () => {
     const s = setup([spawn(5, 1, 'barrier_trooper', 700), ev('hardlight', { id: 5, on: false, by: 6, untilTick: 50 }, 10), ev('hardlight', { id: 5, on: true }, 50)], { panel: true });
     runTo(s, 8);
     expect(s.art.effects('fx.hardlight_panel')).toHaveLength(1);
+    runTo(s, 20);
+    // the view's own wall: the switch-off plays on the wall in front of it, not on a screen
+    expect(s.art.effects('fx.hardlight_dead')[0]?.['heightLu']).toBeGreaterThan(0);
+    expect(s.art.effects('fx.hardlight_dead')[0]?.['screenW']).toBeUndefined();
     runTo(s, 60);
     expect(s.art.effects('fx.hardlight_panel')).toHaveLength(2);
     s.view.destroy();

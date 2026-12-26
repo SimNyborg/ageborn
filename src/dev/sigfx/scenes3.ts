@@ -6,6 +6,7 @@
  * view needs, so the scenes read the same before and after it does. Dev only.
  */
 import type { Side, SimEvent } from '@/contracts';
+import type { RealScene } from './real';
 import { ev, type Scene } from './scenes';
 
 const spawn = (id: number, side: Side, card: string, x: number, t = 1): SimEvent => ev(t, { e: 'unitSpawned', id, side, card, x: x * 1000, summoned: false, level: 3 });
@@ -73,29 +74,31 @@ const primed = (t: number, id: number, on: boolean): SimEvent => ev(t, { e: 'pri
 export const SCENES_3: Record<string, Scene> = {
   fuse: {
     title: 'Fuse: the charge slaps on, its cord burns down, it blows with its radius; a stopped planter’s fizzles',
+    // Modern on Modern: the charge on a grey Tankette, a second beside it, the dud on the dark Behemoth
     events: [
       spawn(1, 0, 'sticky_bomber', 610),
-      spawn(2, 1, 'walker_mech', 650),
-      spawn(3, 1, 'pulse_trooper', 690),
+      spawn(2, 1, 'tankette', 650),
+      spawn(3, 1, 'rifleman', 690),
       spawn(4, 0, 'sticky_bomber', 590),
-      spawn(5, 1, 'hover_tank', 720),
+      spawn(5, 1, 'behemoth_tank', 725),
       ...fuse(8, { by: 1, on: 2, x: 650, delay: 40, splash: [[3, 690]] }),
       // a second charge on the same hull rides beside the first
       ...fuse(20, { by: 4, on: 2, x: 650, delay: 40 }),
       // the planter is stunned before its charge blows: a fizzle
-      ...fuse(70, { by: 1, on: 5, x: 720, delay: 40, dud: true }),
+      ...fuse(70, { by: 1, on: 5, x: 725, delay: 40, dud: true }),
       ev(100, { e: 'statusApplied', id: 1, kind: 'stun', ms: 1500, frozen: false }),
     ],
     moves: { 1: [[60, 70, 1.5]] },
     beats: { stick: 16, cord: 34, blast: 55, second: 67, dudStick: 80, dud: 117 },
+    age: 'modern',
   },
   dive: {
     title: 'Dive: the shadow at the locked point, the plane pitches over it, the bomb; the Strafer’s strip and stitch',
     events: [
       spawn(1, 0, 'dive_bomber', 470),
-      spawn(2, 1, 'walker_mech', 690),
-      spawn(3, 1, 'pulse_trooper', 715),
-      spawn(4, 1, 'photon_knight', 670),
+      spawn(2, 1, 'tankette', 690),
+      spawn(3, 1, 'rifleman', 715),
+      spawn(4, 1, 'smg_squad', 670),
       spawn(5, 1, 'star_fighter', 880),
       spawn(6, 0, 'rifleman', 540),
       spawn(7, 0, 'trench_raider', 565),
@@ -106,6 +109,7 @@ export const SCENES_3: Record<string, Scene> = {
       ...dive(130, { id: 1, card: 'dive_bomber', shape: 'bomb', x: 690, halfLu: 50, ticks: 40, spoiled: true }),
     ],
     beats: { lock: 14, pitch: 40, bomb: 50, strip: 80, stitch: 112, spoil: 172 },
+    age: 'modern',
   },
   hardlight: {
     title: 'Hardlight Cover: the wall glances lasers; the EMP switches it off with an arc, it sputters, boots back up',
@@ -119,11 +123,16 @@ export const SCENES_3: Record<string, Scene> = {
       ...shoot(22, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
       ...emp(44, { id: 4, x: 640, walls: [1], until: 104 }),
       ev(44, { e: 'statusApplied', id: 1, kind: 'stun', ms: 1500, frozen: false }),
-      // with the wall off the shot goes through, full
+      // with the wall off the shot goes through, full; the trooper still fights with its screen dead
       ...shoot(56, { from: 3, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 6, visual: 'proj.plasma', dmg: 4800, type: 'laser' }),
+      ev(78, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 6, attackIndex: 0 }),
+      hit(84, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
       ...shoot(112, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
     ],
+    // it steps up a little while its screen is dead (the dead glass rides the walk)
+    moves: { 1: [[88, 100, -1]] },
     beats: { up: 10, glance: 19, switch: 46, off: 60, through: 68, boot: 106, again: 125 },
+    age: 'future',
   },
   sandbag: {
     title: 'The Sandbag: bullets thud into the bags in a puff of sand and grit',
@@ -138,6 +147,7 @@ export const SCENES_3: Record<string, Scene> = {
       ...shoot(44, { from: 3, card: 'rifleman', to: 2, toX: 735, windup: 6, travel: 5, visual: 'proj.bullet', dmg: 900, type: 'bullet', glance: 1 }),
     ],
     beats: { thud: 17, burst: 28, again: 56 },
+    age: 'modern',
   },
   primed: {
     title: 'Primed: the glint over each waiting signature; it goes when the cycle is spent and comes back when ready',
@@ -154,6 +164,7 @@ export const SCENES_3: Record<string, Scene> = {
       primed(104, 4, true),
     ],
     beats: { all: 20, spent: 60, back: 120 },
+    age: 'future',
   },
 };
 
@@ -199,5 +210,37 @@ export function stressScene3(): Scene {
     events.push(...shoot(t + 3, { from: bf, card: 'pulse_trooper', to: bt, toX: btX, windup: 5, travel: 6, visual: 'proj.bullet', dmg: 700, type: 'bullet', glance: ours[6]?.[0] as number }));
   }
   for (const d of [...divers0, ...divers1, sab]) events.push(primed(3, d, true));
-  return { title: 'G9 stress: every drop-3 tell at once (charges, dives both ways, walls switched off, glints)', events, beats: { early: 40, mid: 140, late: 230 } };
+  return { title: 'G9 stress: every drop-3 tell at once (charges, dives both ways, walls switched off, glints)', events, beats: { early: 40, mid: 140, late: 230 }, age: 'modern' };
+}
+
+/**
+ * The drop-3 Modern tells on the real sim (K3a, K3b and C3a are merged): the real drop-3 content
+ * (`contentFor({ signatures: 3 })`), troops placed by the sim's debug spawn, so the charge, the dive and the sandbag
+ * are seen as the sim really plays them. The Future's (the hardlight, the EMP switch, the Clock Titan's glint) wait
+ * for C3b and item 15's `ArtAge` work.
+ */
+export const REAL_SCENES_3: Record<string, RealScene> = {
+  'r.fuse': {
+    title: 'Real (drop 3): Sticky Bombers stick charges on a Tankette and a Behemoth; the blasts take the riflemen around',
+    format: 'w1.modern',
+    placements: [[0, 0, 'sticky_bomber', 860], [0, 0, 'sticky_bomber', 830], [0, 0, 'rifleman', 800], [0, 1, 'tankette', 900], [0, 1, 'rifleman', 860], [0, 1, 'behemoth_tank', 840]],
+    ticks: 700,
+  },
+  'r.dive': {
+    title: 'Real (drop 3): a Dive Bomber locks a held clump, its shadow darkens, it dives and bombs; primed while it waits',
+    format: 'w1.modern',
+    placements: [[0, 0, 'dive_bomber', 700], [0, 0, 'sandbag_carrier', 900], [0, 0, 'rifleman', 860], [0, 1, 'rifleman', 900], [0, 1, 'smg_squad', 880], [0, 1, 'mortar_team', 840], [0, 1, 'rifleman', 860]],
+    ticks: 700,
+  },
+  'r.sandbag': {
+    title: 'Real (drop 3): a Sandbag Carrier covers a Mortar Team; the rifle rounds thud into the bags',
+    format: 'w1.modern',
+    placements: [[0, 0, 'sandbag_carrier', 880], [0, 0, 'mortar_team', 820], [0, 1, 'rifleman', 820], [0, 1, 'smg_squad', 790]],
+    ticks: 500,
+  },
+};
+
+/** The drop-3 events worth a look in a real scene's log (`window.__sigfx.log()`), to find its beats. */
+export function sig3LogEntry(ev: SimEvent): Record<string, unknown> | null {
+  return ev.e === 'fuse' || ev.e === 'dive' || ev.e === 'hardlight' || ev.e === 'primed' ? { ...ev } : null;
 }

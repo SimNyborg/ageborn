@@ -8,6 +8,10 @@
  *
  * Re-record only for an intended change to live or drop-2 presentation (another track's), never for drop 3:
  *   npx vitest run src/render/test/signatures3.hash.test.ts (the failure shows the new values)
+ * The pins are raw numbers, so a merge of main that moves how a live match looks breaks them too (REVIEW-D3V round 2
+ * N1). The second block needs no pins: on the same matches no drop-3 effect is ever made and no drop-3 state ever
+ * fills. If the pins fail while it passes, run the pinned case on a clean main: equal values there mean main moved
+ * them, and they are re-recorded on the merged base (as on ab0539ad).
  */
 import type { AgeId, CardId, Command, CompiledContent, Loadout, MatchConfig, SideConfig, TimedCommand } from '@/contracts';
 import { content } from '@/content';
@@ -15,12 +19,16 @@ import { contentFor } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
 import { createSim } from '@/sim';
+import { SIGNATURE_FX_IDS_3 } from '@/visuals/effects/signatureRecipes';
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { BattleView } from '../battleView';
 import type { LabelFactory } from '../feel/numbers';
 import { ageOrder, canEvolve } from '../hudModel';
 import { FixedStepClock } from '../loop';
+import type { SignatureState } from '../signatureFeel';
+
+const DROP3_FX = new Set<string>(SIGNATURE_FX_IDS_3);
 
 /**
  * Recorded on a clean checkout of origin/main-ipy06f without VIEW-3's changes. First on 6159b8bb (the branch point);
@@ -98,8 +106,14 @@ class SpyArt extends FakeArtProvider {
   }
 }
 
+/** What drop 3 left behind over a match: the drop-3 effects made and the most drop-3 state seen at once. */
+interface Drop3Trace {
+  effects: string[];
+  state: number;
+}
+
 /** A Short War between two scripted players on this content for `TICKS` ticks: the sim hash and the view digests. */
-function digest(c: CompiledContent, seed: number): { ticks: number; sim: number; view: number; effects: number } {
+function digest(c: CompiledContent, seed: number, trace?: Drop3Trace): { ticks: number; sim: number; view: number; effects: number } {
   const cfg: MatchConfig = { seed, format: 'short', content: c, sides: [side(c, 'Player', false), side(c, 'AI Test', true)] };
   const sim = createSim(cfg);
   const art = new SpyArt();
@@ -121,6 +135,10 @@ function digest(c: CompiledContent, seed: number): { ticks: number; sim: number;
       view.onEvents(sim.step(cmds));
     }
     view.render(clock.alpha, 50);
+    if (trace) {
+      const sig = (view as unknown as { mapper: { sig: SignatureState } }).mapper.sig;
+      trace.state = Math.max(trace.state, sig.fuses.size + sig.hands.size + sig.dives.size + sig.coverOff.size + sig.primed.size + sig.offSwings.size);
+    }
     if (frame % 10 === 0) {
       for (const v of art.unitViews) {
         if (v.destroyed || !v.lastPose) continue;
@@ -132,6 +150,7 @@ function digest(c: CompiledContent, seed: number): { ticks: number; sim: number;
   let effects = 2166136261;
   let all = 2166136261;
   for (const call of art.calls) {
+    if (trace && call.method === 'createEffect' && DROP3_FX.has(String(call.args[0]))) trace.effects.push(String(call.args[0]));
     const s = `${call.method}:${JSON.stringify(call.args)}|`;
     all = fnv(all, s);
     if (call.method === 'createEffect') effects = fnv(effects, s);
@@ -150,6 +169,21 @@ describe('drop 3 behind the switch: live and drop-2 matches look and sound exact
     it(`${name}: the sim hash and the view digest match origin/main-ipy06f`, () => {
       const got = digest(c(), seed);
       expect(got).toEqual(RECORDED[name]);
+    }, 120_000);
+  }
+});
+
+describe('drop 3 behind the switch, without pins: live and drop-2 matches never reach a drop-3 tell', () => {
+  const cases: [string, () => CompiledContent, number][] = [
+    ['live', () => content, 11],
+    ['drop2', () => contentFor({ signatures: 2 }) as CompiledContent, 7],
+  ];
+  for (const [name, c, seed] of cases) {
+    it(`${name}: no drop-3 effect is made and no drop-3 state fills, over the whole match`, () => {
+      const trace: Drop3Trace = { effects: [], state: 0 };
+      digest(c(), seed, trace);
+      expect(trace.effects).toEqual([]);
+      expect(trace.state).toBe(0);
     }, 120_000);
   }
 });

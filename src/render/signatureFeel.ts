@@ -155,7 +155,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   clinkSound: 'armour_clink',
   clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
-  drop3: { hardlightPanel: false, primedPx: 11, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
+  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -340,6 +340,8 @@ export class SignatureState {
   readonly coverOff = new Map<number, { untilTick: number; by: number; tick: number }>();
   /** Primed cards whose cycle is ready now (the glint). */
   readonly primed = new Set<number>();
+  /** Switched-off hardlight troops swinging their weapon until this tick (their screen moves: the dead glass steps back). */
+  readonly offSwings = new Map<number, number>();
 
   /** A charge sticks on `id` (a repeat of the same charge is ignored). */
   fuseStuck(id: number, f: SigFuse): void {
@@ -366,8 +368,15 @@ export class SignatureState {
   }
 
   hardlight(id: number, on: boolean, by: number, untilTick: number, tick: number): void {
-    if (on) this.coverOff.delete(id);
-    else this.coverOff.set(id, { untilTick, by, tick });
+    if (on) {
+      this.coverOff.delete(id);
+      this.offSwings.delete(id);
+    } else this.coverOff.set(id, { untilTick, by, tick });
+  }
+
+  /** A switched-off hardlight troop starts a swing that lasts until `untilTick` (its clip carries its screen away). */
+  offSwing(id: number, untilTick: number): void {
+    if (this.coverOff.has(id)) this.offSwings.set(id, untilTick);
   }
 
   setPrimed(id: number, on: boolean): void {
@@ -542,6 +551,7 @@ export class SignatureState {
     this.dives.delete(id);
     this.coverOff.delete(id);
     this.primed.delete(id);
+    this.offSwings.delete(id);
     for (let i = this.spots.length - 1; i >= 0; i--) if (this.spots[i]?.from === id) this.spots.splice(i, 1);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
@@ -732,6 +742,8 @@ export class SignatureOverlay {
   private readonly offShown = new Map<number, number>();
   /** The primed glints, by unit. */
   private readonly glints = new Map<number, EffectView>();
+  /** Each switched-off screen's last sim x, its walk blend (0 standing, 1 walking) and its dead glass's shown share. */
+  private readonly glassPose = new Map<number, { x: number; walk: number; shown: number }>();
 
   constructor(
     private readonly host: SignatureHost,
@@ -938,6 +950,7 @@ export class SignatureOverlay {
       m.clear();
     }
     this.charges.clear();
+    this.glassPose.clear();
     this.pitch.clear();
     this.diveBeat.clear();
     this.offShown.clear();
@@ -1878,23 +1891,28 @@ export class SignatureOverlay {
       const offAt = this.state.coverOff.get(u.id);
       const off = offAt !== undefined;
       const dir = facingOf(u.side);
-      const at = { x: u.drawX + dir * (u.sizeLu * 0.5 + 3), y: u.y };
       const visible = u.view.root.visible && this.host.near(u.drawX);
       const h = bodyHeightLu(u);
+      // where the troop holds its wall in the art (a screen), its switch-off and dead glass sit on the glass; where the
+      // view draws the wall (or the card has no screen in the table), on the wall's foot in front of it
+      const glass = on ? undefined : heldScreen(u, this.glassBlend(u, off, gameDt));
+      const at = glass ? { x: glass.x, y: glass.y } : { x: u.drawX + dir * (u.sizeLu * 0.5 + 3), y: u.y };
+      const shape: Record<string, number> = glass ? { screenW: glass.w, screenH: glass.h, dir } : { heightLu: h, dir };
       const shown = this.offShown.get(u.id);
       if (offAt && shown !== offAt.tick) {
         this.offShown.set(u.id, offAt.tick);
         if (visible) {
-          this.leaving.push(this.make('fx.hardlight_off', this.host.layers.vfx, { heightLu: h, dir }, at));
+          this.leaving.push(this.make('fx.hardlight_off', this.host.layers.vfx, shape, at));
           const emp = this.host.unit(offAt.by);
           if (emp && !emp.dying) {
             const from = { x: emp.drawX + emp.view.anchors.hitCenter.x * facingOf(emp.side), y: emp.y + emp.view.anchors.hitCenter.y };
-            this.leaving.push(this.make('fx.emp_switch', this.host.layers.vfx, { dx: at.x - from.x, dy: at.y - h * 0.45 - from.y }, from));
+            const to = glass ? at : { x: at.x, y: at.y - h * 0.45 };
+            this.leaving.push(this.make('fx.emp_switch', this.host.layers.vfx, { dx: to.x - from.x, dy: to.y - from.y }, from));
           }
         }
       } else if (!off && shown !== undefined) {
         this.offShown.delete(u.id);
-        if (visible) this.leaving.push(this.make('fx.hardlight_on', this.host.layers.vfx, { heightLu: h, dir }, at));
+        if (visible) this.leaving.push(this.make('fx.hardlight_on', this.host.layers.vfx, shape, at));
       }
       const wall = this.walls.get(u.id);
       if (on && !off) {
@@ -1910,9 +1928,13 @@ export class SignatureOverlay {
       }
       const dd = this.dead.get(u.id);
       if (off) {
-        const fx = dd ?? this.make('fx.hardlight_dead', this.host.layers.vfx, { heightLu: h, dir }, at);
+        // the dead glass follows the screen through the whole switch-off (the troop still moves, flinches and fights)
+        const fx = dd ?? this.make('fx.hardlight_dead', this.host.layers.vfx, shape, at);
         if (!dd) this.dead.set(u.id, fx);
         fx.root.position.set(at.x, at.y);
+        fx.root.rotation = glass ? glass.r : 0;
+        // while it swings, its clip carries the screen away: the dead glass steps back for the swing and returns
+        fx.root.alpha = glass ? (this.glassPose.get(u.id)?.shown ?? 1) : 1;
         fx.root.visible = visible;
         fx.update(gameDt);
       } else if (dd) {
@@ -1931,6 +1953,25 @@ export class SignatureOverlay {
       fx.destroy();
     }
     for (const id of this.offShown.keys()) if (!seen.has(id)) this.offShown.delete(id);
+    for (const id of this.glassPose.keys()) if (!seen.has(id) || !this.state.coverOff.has(id)) this.glassPose.delete(id);
+  }
+
+  /**
+   * A switched-off screen's pose: how far it is into its walk (the walk clip holds the screen nearer the body), eased
+   * over about 120 ms from the sim x moving, and how much of its dead glass shows (none while it swings).
+   */
+  private glassBlend(u: SigUnit, off: boolean, gameDt: number): number {
+    // back on: the boot-up plays where the dead glass last was (the entry goes at the end of the frame)
+    if (!off) return this.glassPose.get(u.id)?.walk ?? 0;
+    const p = this.glassPose.get(u.id) ?? { x: u.x, walk: 0, shown: 1 };
+    const moving = Math.abs(u.x - p.x) > 0.02 && gameDt > 0;
+    const step = gameDt / 120;
+    p.walk = moving ? Math.min(1, p.walk + step) : gameDt > 0 ? Math.max(0, p.walk - step) : p.walk;
+    p.x = u.x;
+    const swing = (this.state.offSwings.get(u.id) ?? -1) >= this.host.tick();
+    p.shown = swing ? Math.max(0, p.shown - gameDt / 60) : Math.min(1, p.shown + gameDt / 150);
+    this.glassPose.set(u.id, p);
+    return p.walk;
   }
 
   /**
@@ -1972,8 +2013,8 @@ export class SignatureOverlay {
 /** Where a second and third charge sit on a hull beside the first (lu, facing +x; the first sits at the hit centre). */
 const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
   [0, 0],
-  [-9, -5],
-  [8, 5],
+  [-14, -8],
+  [13, 8],
 ];
 
 /**
@@ -1989,6 +2030,34 @@ export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: num
   chrono_titan: [0.08, 0.12],
   gravity_sage: [0.36, 0.56],
 };
+
+/**
+ * Where a hardlight Cover card holds its wall in the art (a screen), until ART-3 draws an anchor or an "off" frame:
+ * the glass's centre from the feet (x along its facing, y up), its width and height and its lean (degrees, toward the
+ * facing), all as shares of the body height, measured on its idle sheet at game scale (the troop drops its guard to
+ * idle while switched off). The dead glass is drawn there for the whole switch-off (REVIEW-D3V 4).
+ */
+export const HARDLIGHT_SCREENS: Readonly<Record<string, { x: number; y: number; w: number; h: number; lean: number; walkX: number; walkY: number }>> = {
+  barrier_trooper: { x: 0.3, y: 0.47, w: 0.19, h: 0.44, lean: 0, walkX: 0.21, walkY: 0.42 },
+};
+
+/**
+ * The held screen's glass on the lane now (world lu, its centre), its size (lu) and its turn (radians), or none; `walk`
+ * blends its standing place toward its walking one.
+ */
+function heldScreen(u: SigUnit, walk = 0): { x: number; y: number; w: number; h: number; r: number } | undefined {
+  const s = HARDLIGHT_SCREENS[u.def?.id ?? ''];
+  if (!s) return undefined;
+  const dir = facingOf(u.side);
+  const h = bodyHeightLu(u);
+  // the unit's own root carries its lunges and contact offsets: the glass rides them
+  const root = u.view.root;
+  const ox = root.x - u.drawX;
+  const oy = root.y - u.y;
+  const sx = s.x + (s.walkX - s.x) * walk;
+  const sy = s.y + (s.walkY - s.y) * walk;
+  return { x: u.drawX + ox + sx * h * dir, y: u.y + oy - sy * h, w: Math.round(s.w * h), h: Math.round(s.h * h), r: (s.lean * dir * Math.PI) / 180 + root.rotation };
+}
 
 function primedAnchor(u: SigUnit): { x: number; y: number } {
   const dir = facingOf(u.side);
