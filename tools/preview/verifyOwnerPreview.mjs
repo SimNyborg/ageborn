@@ -93,7 +93,7 @@ check(Object.keys(live0).some((k) => k.startsWith('ageborn.save.')), `live: the 
 check(previewOnly(all).length === 0, 'live: no preview keys yet');
 
 // 2. The live build ignores every dev switch.
-for (const q of ['?dev=1&sig=1&game=1', '?dev=1&sig=3&game=1', '?dev=1&mint=1&game=1', '?dev=1&sig=1&paths=1&game=1', '?dev=1&merge=1&game=1']) {
+for (const q of ['?dev=1&sig=1&game=1', '?dev=1&sig=3&game=1', '?dev=1&mint=1&game=1', '?dev=1&sig=1&paths=1&game=1', '?dev=1&merge=1&game=1', '?dev=1&shogun=1&game=1']) {
   await open(LIVE + q);
   check(!requests.some((u) => DEV_CHUNKS.test(u)), `live ${q}: loads no preview code`);
   all = await rawStorage();
@@ -131,6 +131,7 @@ const SWITCHES = [
   ['?dev=1&mint=1', /mintPreview/, `${PREFIX}ageborn.mint/`],
   ['?dev=1&sig=1&paths=1', /pathsPreview/, `${PREFIX}ageborn.sig1/ageborn.paths/`],
   ['?dev=1&merge=1', /sigPreview/, `${PREFIX}ageborn.m15/`],
+  ['?dev=1&shogun=1', /sigPreview/, `${PREFIX}ageborn.sig2-shogun/`],
   ['?dev=1&sig=3&mint=1&paths=1', /pathsPreview/, `${PREFIX}ageborn.sig3/ageborn.paths/`],
 ];
 for (const [q, chunk, prefix] of SWITCHES) {
@@ -245,6 +246,46 @@ if (SHOTS) {
   const liveAfter = await snap();
   check(same(liveAfter, liveBefore), `pinned storage: every key byte for byte unchanged ${diffKeys(liveAfter, liveBefore).join(', ')}`);
   await pinnedContext.close();
+}
+
+// 10. Run order: until the install replaces them, a getter in front of each storage global logs the script that read
+// it. Only the install chunk may appear (the entry imports it straight after the bundler runtime; vite.config.ts and
+// tools/preview/installFirst.ts). A game chunk here would mean it ran first and could have reached the live save.
+{
+  const orderContext = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
+  await orderContext.addInitScript(() => {
+    window.__storageReads = [];
+    for (const name of ['localStorage', 'sessionStorage', 'indexedDB']) {
+      const d = Object.getOwnPropertyDescriptor(window, name);
+      if (!d?.get) continue;
+      const read = d.get;
+      Object.defineProperty(window, name, {
+        configurable: true,
+        enumerable: d.enumerable,
+        get() {
+          const frame = (new Error().stack ?? '').split('\n').find((l) => /https?:\/\/\S+\.js/.test(l)) ?? '';
+          window.__storageReads.push({ name, script: /https?:\/\/\S+?\.js/.exec(frame)?.[0] ?? '(no script)' });
+          return read.call(window);
+        },
+      });
+    }
+  });
+  const p = await orderContext.newPage();
+  const orderErrors = [];
+  p.on('pageerror', (e) => orderErrors.push(String(e)));
+  for (const q of ['', '?dev=1&sig=1&game=1', '?dev=1&shogun=1&game=1', '?dev=1']) {
+    await p.goto(PREVIEW + q, { waitUntil: 'load' });
+    await p.waitForTimeout(4000);
+    const reads = await p.evaluate(() => window.__storageReads);
+    const scripts = [...new Set(reads.map((r) => r.script.replace(/^.*\//, '')))];
+    const others = scripts.filter((s) => !/^ownerPreviewStorage-[\w-]+\.js$/.test(s));
+    check(reads.length > 0 && scripts.some((s) => s.startsWith('ownerPreviewStorage-')), `run order ${q || '(plain)'}: the install read the storage globals (${reads.length} reads)`);
+    check(others.length === 0, `run order ${q || '(plain)'}: no other script touched them before the install ${others.join(', ')}`);
+    const view = await p.evaluate(() => Object.getOwnPropertyDescriptor(window, 'localStorage')?.get?.toString().includes('__storageReads') === true);
+    check(!view, `run order ${q || '(plain)'}: the install replaced the probe with its own view`);
+  }
+  check(orderErrors.length === 0, `run order: no page errors ${orderErrors.slice(0, 2).join(' | ')}`);
+  await orderContext.close();
 }
 
 await browser.close();

@@ -7,9 +7,12 @@
  * the live keys only once, to start from a copy of the live save ({@link seedFromLive}); it never writes one.
  *
  * `main.tsx` imports this module first. In the preview build its last lines install the views as the module loads,
- * so they are in place before any other module of the game runs (the bundler puts this module in a chunk of its own,
- * shared with `ownerPreviewLinks.tsx`, and the entry imports that chunk first; `tools/preview/verifyOwnerPreview.mjs`
- * checks the result).
+ * and they must be in place before any other module of the game runs. Import order alone does not promise that: the
+ * bundler may fold this module into the entry chunk, where it runs only after every chunk the entry imports (a merge
+ * once did, putting 53 chunks of game code first). So the preview build gives it a chunk of its own, with only its
+ * string table, which the entry imports straight after the bundler's runtime (`vite.config.ts`). The build fails if
+ * that ever stops holding (`tools/preview/installFirst.ts`), and `tools/preview/verifyOwnerPreview.mjs` checks in a
+ * browser that no other chunk touches the storage globals before the install.
  * In the live build that branch tests the build-time literal `false` (`vite.config.ts`), the module has no effect and
  * the bundler drops it: the live game's storage and the live build's bytes are untouched. Its one import is the
  * preview's string table (plain data, used only in that branch), so it never moves another module between the live
@@ -137,12 +140,15 @@ export function namespaceIndexedDb(idb: IdbFactoryLike, prefix: string = PREVIEW
   const open = idb.open.bind(idb);
   const del = idb.deleteDatabase.bind(idb);
   const list = idb.databases?.bind(idb);
-  idb.open = (name: string, version?: number) => (version === undefined ? open(prefix + String(name)) : open(prefix + String(name), version));
-  idb.deleteDatabase = (name: string) => del(prefix + String(name));
-  if (list) {
-    idb.databases = async () => (await list()).filter((d) => d.name?.startsWith(prefix) === true).map((d) => ({ ...d, name: (d.name as string).slice(prefix.length) }));
-  }
-  return idb.open !== open && idb.deleteDatabase !== del;
+  const openView = (name: string, version?: number) => (version === undefined ? open(prefix + String(name)) : open(prefix + String(name), version));
+  const delView = (name: string) => del(prefix + String(name));
+  const listView = list ? async () => (await list()).filter((d) => d.name?.startsWith(prefix) === true).map((d) => ({ ...d, name: (d.name as string).slice(prefix.length) })) : undefined;
+  idb.open = openView;
+  idb.deleteDatabase = delView;
+  if (listView) idb.databases = listView;
+  // compared with the wrappers themselves: a factory whose setters ignore writes keeps its own methods, which are
+  // never equal to these new functions (comparing with `open`, a fresh `bind`, would always pass)
+  return idb.open === openView && idb.deleteDatabase === delView && (listView === undefined || idb.databases === listView);
 }
 
 /** The page globals the preview replaces. */

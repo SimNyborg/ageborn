@@ -18,7 +18,7 @@ export const PATHS_PARAM = 'paths';
 /** The key prefix of the preview's own storage. */
 export const PATHS_PREFIX = 'ageborn.paths/';
 
-/** Does the URL ask for the paths preview? Never in a production build, never without `dev=1`. */
+/** Does the URL ask for the paths preview? Never in the live build, never without `dev=1`. */
 export function pathsFromUrl(search: string, dev: boolean = DEV_SWITCHES): boolean {
   if (!dev) return false;
   const q = new URLSearchParams(search);

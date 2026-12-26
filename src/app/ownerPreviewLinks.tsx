@@ -1,6 +1,6 @@
 /**
  * The owner preview's links (docs/decisions.md, "Owner preview"): with `?dev=1` the preview build's dev page list opens
- * with one row per switch the owner can try (the signature drops, item 15's merge, the Mint, the upgrade paths, the
+ * with one row per switch the owner can try (the signature drops, item 15's merge and Samurai Age, the Mint, the upgrade paths, the
  * ranks, lead a troop, the stakes and the rest), each with one line on what it shows, in three groups, sized for a
  * thumb. Loaded only by
  * the dev page list (`src/dev/router.tsx`) in the preview build.
@@ -27,6 +27,7 @@ export const PREVIEW_GROUPS: readonly { group: string; links: readonly PreviewLi
       { key: 'sig3', href: '?dev=1&sig=3' },
       { key: 'merge', href: '?dev=1&merge=1' },
       { key: 'mergeSig', href: '?dev=1&sig=3&merge=1' },
+      { key: 'shogun', href: '?dev=1&shogun=1' },
       { key: 'sigfx', href: '?dev=1#sigfx' },
     ],
   },

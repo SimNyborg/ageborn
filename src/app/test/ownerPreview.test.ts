@@ -35,7 +35,7 @@ import {
 import { addPreviewStrings } from '../ownerPreviewStrings';
 import { pathsFromUrl } from '../pathsSwitch';
 import { leadFromUrl } from '../leadSwitch';
-import { merge15FromUrl, signatureDropFromUrl } from '../sigSwitch';
+import { merge15FromUrl, previewFromUrl, shogunFromUrl, signatureDropFromUrl } from '../sigSwitch';
 import { stakesOn } from '../stakesSwitch';
 
 /** A live origin as the owner's phone holds it: the save, flags, big records and another site's key. */
@@ -77,10 +77,12 @@ describe('the owner preview build flag', () => {
     expect(merge15FromUrl('?dev=1&merge=1', false)).toBe(false);
     expect(mintFromUrl('?dev=1&mint=1', false)).toBe(false);
     expect(pathsFromUrl('?dev=1&paths=1', false)).toBe(false);
+    expect(shogunFromUrl('?dev=1&shogun=1', false)).toBe(false);
     expect(signatureDropFromUrl('?dev=1&sig=2', true)).toBe(2);
     expect(merge15FromUrl('?dev=1&merge=1', true)).toBe(true);
     expect(mintFromUrl('?dev=1&mint=1', true)).toBe(true);
     expect(pathsFromUrl('?dev=1&paths=1', true)).toBe(true);
+    expect(shogunFromUrl('?dev=1&shogun=1', true)).toBe(true);
   });
 });
 
@@ -335,6 +337,25 @@ describe('a page that will not take the views (fails closed)', () => {
     expect(local.writes.length).toBe(from);
   });
 
+  it('refuses an IndexedDB whose setters ignore writes without throwing', () => {
+    const local = liveOrigin();
+    const from = local.writes.length;
+    const opened: string[] = [];
+    const proto = {};
+    for (const name of ['open', 'deleteDatabase'] as const) {
+      const own = (db: string) => opened.push(`${name}:${db}`);
+      Object.defineProperty(proto, name, { configurable: true, get: () => own, set: () => undefined });
+    }
+    const idb = Object.create(proto) as IdbFactoryLike;
+    expect(namespaceIndexedDb(idb)).toBe(false);
+    const win: PreviewWindow = {};
+    Object.defineProperty(win, 'localStorage', { configurable: true, get: () => local });
+    win.indexedDB = idb;
+    expect(() => installPreviewStorage(win)).toThrow(PreviewStorageRefused);
+    expect(local.writes.length).toBe(from);
+    expect(opened).toEqual([]);
+  });
+
   it('the page start shows the notice through the preview’s strings and stops (throws)', () => {
     const local = liveOrigin();
     const before = liveKeys(local);
@@ -424,6 +445,7 @@ describe('the preview links and words', () => {
     expect(signatureDropFromUrl(search('sig2'), true)).toBe(2);
     expect(signatureDropFromUrl(search('sig3'), true)).toBe(3);
     expect(merge15FromUrl(search('merge'), true)).toBe(true);
+    expect(previewFromUrl(search('shogun'), true)).toEqual({ drop: 2, merge15: true, shogun: true });
     expect(mintFromUrl(search('mint'), true)).toBe(true);
     expect(pathsFromUrl(search('paths'), true)).toBe(true);
     expect(leadFromUrl(search('lead'))).toBe(true);

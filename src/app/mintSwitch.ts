@@ -18,7 +18,7 @@ export const MINT_PARAM = 'mint';
 /** The key prefix of a Mint preview's own storage. */
 export const MINT_PREFIX = 'ageborn.mint/';
 
-/** Whether a URL asks for the Mint preview (`?dev=1&mint=1`; never in a production build). */
+/** Whether a URL asks for the Mint preview (`?dev=1&mint=1`; never in the live build). */
 export function mintFromUrl(search: string, dev: boolean = DEV_SWITCHES): boolean {
   if (!dev) return false;
   const q = new URLSearchParams(search);

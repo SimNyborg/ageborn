@@ -28,6 +28,7 @@ Linksiden åbner du med **https://simnyborg.github.io/ageborn/preview/?dev=1**. 
 | Signatures, drops 1 to 3 | Det samme plus den moderne alder |
 | Future and Cosmic as one age | Punkt 15: fremtid og kosmos lagt sammen til én alder |
 | Drops 1 to 3 on the merged Future | Signaturerne oven på den sammenlagte fremtid |
+| The Samurai Age | Punkt 15: den nye samurai-alder, på den sammenlagte fremtid med drop 1 og 2 |
 | Signature effects | Hver signatur og formation, én scene ad gangen |
 | The Mint | Guldbygningen, i War Plan og i kamp |
 | Upgrade paths | War Council III og tårnenes opgraderingsveje (på drop 1) |
@@ -44,6 +45,32 @@ Linksiden åbner du med **https://simnyborg.github.io/ageborn/preview/?dev=1**. 
 **Det skal du gøre:** ingenting, før ændringen er flettet ind. Derefter: åbn linket på telefonen. Previewet opdateres
 automatisk, hver gang `main` får en ny udgave; vil du have det allernyeste fra `main-ipy06f` med det samme, kan man køre
 "Deploy to GitHub Pages" manuelt under Actions på GitHub (knappen "Run workflow").
+
+## Review follow-ups, round 2 (feedback on f9e9ec5f)
+
+The one FIX item and nits 1 and 2 are done (`docs/decisions.md`, "Owner preview, run order"):
+
+- **FIX 1, the install runs first, and the build proves it.** The merge with 17ebc0e6 had made the bundler fold the
+  storage install into the entry chunk's body, after 53 chunks of game code. The preview build now gives it a chunk of
+  its own (`ownerPreviewStorage-*.js`: the install and its string table, no imports), which the entry imports straight
+  after the rolldown runtime. A preview-only plugin (`tools/preview/installFirst.ts`, 8 unit tests) fails the preview
+  build if that ever stops holding; without the group it fails today with "ownerPreviewStorage.ts is in the entry
+  chunk". The verifier's new step 10 logs which script reads the storage globals before the install, on four preview
+  URLs: only the install chunk does. The reviewer's mutation (one load-time `setItem` in `src/i18n/index.ts`), tried
+  both ways and not committed: with the fix the write lands as `ageborn.preview/ageborn.reviewprobe` and only the
+  install chunk reads first; without it the i18n chunk reads first and the live key `ageborn.reviewprobe` is written.
+- **Nit 1.** `namespaceIndexedDb` compares the factory's methods with its new wrappers, so a factory whose setters
+  ignore writes now refuses (new unit test: it returns false, the install throws, nothing is opened or written).
+- **Nit 2.** The `sigSwitch.ts` comments say "dev and owner preview builds" and "the live build"; the same wording in
+  `mintSwitch.ts` and `pathsSwitch.ts`; `mintPreview.ts` line 7 is wrapped.
+- **Merged with `main-ipy06f` at 9298a254.** Four conflicts: `docs/decisions.md` (both sides kept, nothing removed
+  against main-ipy06f), and `services.ts`, `sigSwitch.ts` and `src/dev/screens/page.tsx`, where main-ipy06f added the
+  Samurai Age switch (`shogun=1`). I kept its code and gave the new switch the owner preview gate like the others, plus
+  a link of its own ("The Samurai Age"), so the link page has 18 links. The verifier checks that the live build
+  ignores it and that the preview loads its code and keeps its save under `ageborn.preview/ageborn.sig2-shogun/`.
+- **Checks.** The live build is byte for byte main-ipy06f 9298a254's (0 of 3,842 files differ, source maps aside;
+  113 JS chunks, the same entry `index-BQpCsHLQ.js`). The verifier passes 96 of 96 checks. Sizes: live 346 MB plus
+  preview 322 MB, 668 MB of the 950 MB budget. Typecheck, lint and the full suite: see "Checks before this push".
 
 ## Review follow-ups (feedback on 7633e683)
 
@@ -92,7 +119,8 @@ follow-ups"):
 
 ### 2. Its own storage
 
-- `src/app/ownerPreviewStorage.ts`, the first import of `main.tsx`: in the preview build it replaces
+- `src/app/ownerPreviewStorage.ts`, the first import of `main.tsx` and, in the preview build, a chunk of its own that
+  runs before every other module (round 2 above): there it replaces
   `window.localStorage` and `window.sessionStorage` with views that keep every key behind `ageborn.preview/`, and
   renames IndexedDB databases the same way (the game opens none today). A grep found every storage user (the save's
   slots, replays, event log and backups, the HUD's and Home's flags, the capsule show records, the stakes captions,
@@ -116,7 +144,7 @@ follow-ups"):
   screen readers. I first put it in the top-right corner; the screenshots showed it over Settings on Home and Pause in
   battle, so it moved to the one edge no screen uses for a control.
 - `?dev=1` in the preview opens the link page (`src/app/ownerPreviewLinks.tsx` and `.css`) above the usual dev page
-  list: three groups (Signatures and ages, Features, The preview and your save), 17 links and the reseed button, each
+  list: three groups (Signatures and ages, Features, The preview and your save), 18 links and the reseed button, each
   a row of at least 56 px with a name and one line, in the game's faces and surfaces. Strings in
   `src/i18n/preview.en.json` (the live tables skip that file; the copy and key tests read it).
 - Screenshots: `docs/reports/cloud-owner-preview/preview-home-844x390.jpg`, `preview-battle-844x390.jpg`,
@@ -136,17 +164,20 @@ preview from `main-ipy06f`'s current head. actionlint 1.7.7 (release binary from
 
 Both builds served as Pages serves them (`dist` at `/ageborn/`, `dist-preview` at `/ageborn/preview/`, one origin) and
 checked with Playwright by `tools/preview/verifyOwnerPreview.mjs` (committed, so the reviewer can run it; how-to at its
-top). All 76 checks pass (70 before the review follow-ups, plus the pinned-storage case):
+top). All 96 checks pass (70 at first, 76 with the pinned-storage case, 96 with the Samurai Age switch and the run-order
+probe):
 
 - the live build: no tag, no robots meta; with `?dev=1&sig=1|3`, `mint=1`, `sig=1&paths=1`, `merge=1` (and
   `game=1`) it loads none of the preview chunks and writes no switch keys; its `?dev=1` page has no preview links;
 - the preview: tag shown and reads "Preview", noindex meta, no page errors; first open seeds from the live save;
-  `?dev=1` shows the 17 links; `sig=1`, `sig=2`, `sig=3`, `mint=1`, `sig=1&paths=1`, `merge=1` and
+  `?dev=1` shows the 18 links; `sig=1`, `sig=2`, `sig=3`, `mint=1`, `sig=1&paths=1`, `merge=1`, `shogun=1` and
   `sig=3&mint=1&paths=1` each load their preview code and keep their save under `ageborn.preview/ageborn.sig1/`,
   `.../ageborn.mint/`, `.../ageborn.sig1/ageborn.paths/`, `.../ageborn.m15/` and so on; `lead`, `stakes`, `#ranks`,
   `ranks=1#screens` and `#sigfx` open without errors, and `#sigfx` runs the real page, not the dev-server notice;
 - after every preview page, and after a setting changed and saved in the preview, the live keys are byte for byte
-  what the live game left; IndexedDB holds no database.
+  what the live game left; IndexedDB holds no database;
+- run order: before the install replaces them, only the install chunk reads `localStorage`, `sessionStorage` and
+  `indexedDB` (plain, `sig=1`, `shogun=1` and `?dev=1`).
 
 ## Measurements
 
@@ -164,6 +195,13 @@ Only the live source maps differ (they list the new, empty modules).
 
 
 ## Checks before this push
+
+- Round 2 (after the merge with 9298a254 and the run-order fix): `npm run typecheck` and `npm run lint` clean; full
+  suite 593 files passed and 1 skipped, 11,567 tests passed and 3 skipped; the preview build passes its run-order
+  guard; the verifier passes 96 of 96; the live build is byte for byte main-ipy06f's (0 of 3,842 files differ, maps
+  aside). The workflow is unchanged since round 1.
+
+Earlier rounds:
 
 - `npm run typecheck`, `npm run lint`: clean.
 - `npx vitest run src/app tests/integrity src/i18n src/dev`: green (after fixing two integrity findings in my own CSS:
