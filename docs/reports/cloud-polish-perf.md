@@ -1,6 +1,6 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW 23f4b20e (D14)
+READY FOR REVIEW 0c7074e2 (D12; D14 at 23f4b20e)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -86,7 +86,73 @@ predicted.
 
 ## D12: era ambience beds
 
-Not started yet.
+### What changed
+
+- **An era sheet is compacted once decoded** (`src/audio/files.ts` `compactSheet`, `src/audio/halfRate.ts`). The
+  sheet's six one-shots (0.15-15.8 s) are copied out at the context's rate, sample for sample, from 0 s, so their
+  offsets stay the manifest's. The bed (its 30.5 s variant) is filtered to half the rate with a half-band low-pass
+  (Blackman-windowed sinc, flat to 0.2 of the input rate, 55 dB down past the new Nyquist) and kept as its own buffer;
+  its loop window in seconds is unchanged, and the context resamples it as it plays. Then the decoded sheet is let go
+  of (by the bank and by the service's file cache, which held it too). The filtering runs on the main thread in 4 ms
+  slices with a macrotask between them, about 9 ms of work for a whole bed on this machine, written straight into the
+  bed's own buffer. The sheet counts as
+  loading until it is done; until then the old era's bed plays on, as it did while the new sheet decoded.
+- **The old era's sheet goes the moment its faded bed stops** (`service.ts` `stopSilentAmbience` calls
+  `releaseFinishedEras`). Audio pass A5 already let it go without the 60 s idle time, but only at the next 5 s idle
+  check; now it goes with the bed, 3 s after the bed reached silence.
+- **The memory gate sees decoded audio.** `decodedStats()` carries the context's sample rate; the dev hook's
+  `memory()` adds `withAudio` (images plus audio). `tests/e2e/memory.spec.ts` presses F2 at the war's start (a gesture
+  that unlocks the audio and does nothing in the game; Chromium must then report decoded audio), and checks two new
+  limits, both scaled to a 48 kHz context: the war's decoded audio at most (240 MB) and the era sheets held at once
+  (13 MB). The war's line also prints the audio peak by source, the era sheets at most and images plus audio.
+- **Tests:** `src/audio/test/halfRate.test.ts` (filter against a plain convolution, ends included; pass band and stop
+  band; slicing, yielding and cancelling), and in `files.test.ts` a real-size era sheet through the service (the
+  one-shots copied sample for sample at 48 kHz with the sync shift, the bed at 24 kHz with the same tone, the loop
+  window, the bytes counted, the file cache let go of), the compaction's yields and cancel, and sheets it must leave
+  whole. The A5 test now checks the release without an idle check.
+
+### Decisions where the brief left a choice
+
+1. **Half-rate beds in memory, not re-encoded files.** The brief offered trimming the sheets or encoding the beds at
+   22.05 kHz. Encoding the files at 22.05 kHz would not have saved any memory: `decodeAudioData` always resamples to
+   the context's rate (44.1 or 48 kHz). The saving has to happen after decoding. It also keeps the files as they are:
+   the era masters are not in the repo (`tools/audio/eleven` has only the music takes), and re-encoding the lossy Ogg
+   and AAC files would add a generation of loss.
+2. **Trimming would change the sound.** The sheets hold three one-shots with two variants each, and the bed's loop
+   window covers 29.75 of its 30.5 s (a bed starts at a random place in the window, A4). Cutting to "the loop window
+   plus three one-shots" saves 0.75 s of bed and otherwise drops variants. Only the bed is halved.
+3. **The one-shots stay at full rate.** A round trip through 24 kHz leaves the beds' residual at -48 to -65 dB but
+   some one-shots' at -22 dB (the future flyby's high end), so they are copied, not filtered.
+4. **Only sheets whose looped beds come after every one-shot compact** (the four era sheets). The battle sheet's bed
+   (`ambience_battle`) sits among its other sounds and stays whole.
+
+### Measured (production build, Chromium, `vite preview`)
+
+| | before (f95ca19b) | D12 | change |
+|---|---|---|---|
+| One era sheet, decoded, 44.1 kHz (this Chromium's context) | 8.2 MB | 5.5 MB | -33 % |
+| One era sheet, decoded, 48 kHz (computed) | 8.9 MB | 6.0 MB | -33 % |
+| Era sheets held at once, at most (memory.spec G7 war) | 16.4 MB | 11.0 MB | -5.4 MB |
+| Decoded audio at most in the G7 war (2 runs each) | 192 / 192 MB | 189 / 189 MB | -3 MB |
+| Decoded audio at the end of the G7 war (Industrial) | 166 MB (17 buffers) | 163 MB (18 buffers) | -3 MB |
+| An era sheet from `loadSheet` to ready, mid-battle (6 loads) | 239-295 ms | 297-302 ms | about +40 ms |
+
+The war is the memory spec's G7 Standard War (mirror, DPR 2, 1280x720), fast-forwarded in 100-tick steps to tick
+12,822 through Stone, Bronze, Medieval, Gunpowder and Industrial. A scripted Quick Battle with the dev hook read after
+every step showed the same: two era sheets at 16.4 MB before, 11.0 MB after. In the running game the bed the service
+plays is bit-identical to this code's filter run on a fresh full-rate decode, and the one-shots are bit-identical to
+the full decode (checked in Chromium on `era_machine`). The new gate fails on the base build (era
+sheets 16.4 MB against 13) and passes on this branch; all four memory.spec tests pass in Chromium.
+
+**How it sounds.** The beds hold more than 99 % of their energy under 2 kHz, and everything above 4 kHz is at least
+36 dB down. Played back by Chromium itself (an OfflineAudioContext at 48 and at 44.1 kHz playing the half-rate bed
+made by this code, against the bed decoded at full rate), the difference is -40 to -42 dB for the ancient bed, -45 to
+-46 for powder and -53 to -54.5 for machine and future, for both the Ogg and the AAC file. What differs lies in bands
+that are already 36 dB or more below the bed. Not heard by a person: no one here has listened to it on speakers.
+
+**What the decoded audio really is.** The era sheets are a small part of the 190 MB: at the G7 peak the two music loops
+of an evolve held 68 MB (34 MB each), the `match` sheet 30 MB, `battle` 12 MB, the `capsule` sheet 11 MB (held through
+the battle) and each age's sheet 7-11 MB. That is outside this brief; see "Not done".
 
 ## D13: per-family cloud sets
 
@@ -94,8 +160,13 @@ Not started yet.
 
 ## Not done
 
-- D12 and D13 (next commits).
+- D13 (next commit).
+- Decoded audio beyond the era beds (D12 measurements): the music loops are the largest part (34 MB a loop at 44.1 kHz,
+  two at an evolve), then the `match` sheet (30 MB) and the `capsule` sheet, which stays decoded through a battle
+  (11 MB). Not touched here.
 
 ## Questions for the reviewer
 
+- D12: is the AUDIO_BUDGET_MB headroom (240 MB at 48 kHz against 206 measured) right for CI's slower machines, where an
+  evolve's two music loops may overlap longer? The era limit (13 MB) is the one that guards this fix.
 - Is the Vitest setup file acceptable as the way the unchanged tests meet the lazily loaded code (decision 3)?
