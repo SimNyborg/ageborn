@@ -2,8 +2,8 @@
  "frames": {
   "alchemist_idle_00": {
    "frame": {
-    "x": 443,
-    "y": 2,
+    "x": 277,
+    "y": 278,
     "w": 52,
     "h": 86
    },
@@ -26,8 +26,8 @@
   },
   "alchemist_idle_00_team": {
    "frame": {
-    "x": 920,
-    "y": 110,
+    "x": 675,
+    "y": 230,
     "w": 45,
     "h": 50
    },
@@ -50,18 +50,18 @@
   },
   "alchemist_idle_01": {
    "frame": {
-    "x": 330,
+    "x": 220,
     "y": 2,
     "w": 51,
-    "h": 87
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 105,
+    "x": 87,
+    "y": 102,
     "w": 51,
-    "h": 87
+    "h": 89
    },
    "sourceSize": {
     "w": 239,
@@ -74,16 +74,16 @@
   },
   "alchemist_idle_01_team": {
    "frame": {
-    "x": 801,
-    "y": 2,
+    "x": 627,
+    "y": 260,
     "w": 44,
     "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 128,
+    "x": 95,
+    "y": 127,
     "w": 44,
     "h": 52
    },
@@ -98,18 +98,18 @@
   },
   "alchemist_idle_02": {
    "frame": {
-    "x": 177,
-    "y": 192,
-    "w": 50,
-    "h": 90
+    "x": 53,
+    "y": 204,
+    "w": 49,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 101,
-    "w": 50,
-    "h": 90
+    "x": 88,
+    "y": 98,
+    "w": 49,
+    "h": 92
    },
    "sourceSize": {
     "w": 239,
@@ -122,18 +122,18 @@
   },
   "alchemist_idle_02_team": {
    "frame": {
-    "x": 740,
-    "y": 131,
-    "w": 43,
-    "h": 53
+    "x": 541,
+    "y": 145,
+    "w": 42,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 125,
-    "w": 43,
-    "h": 53
+    "x": 96,
+    "y": 124,
+    "w": 42,
+    "h": 54
    },
    "sourceSize": {
     "w": 239,
@@ -146,18 +146,18 @@
   },
   "alchemist_idle_03": {
    "frame": {
-    "x": 65,
-    "y": 197,
-    "w": 49,
-    "h": 92
+    "x": 219,
+    "y": 189,
+    "w": 50,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 89,
-    "y": 98,
-    "w": 49,
-    "h": 92
+    "y": 103,
+    "w": 50,
+    "h": 88
    },
    "sourceSize": {
     "w": 239,
@@ -170,18 +170,18 @@
   },
   "alchemist_idle_03_team": {
    "frame": {
-    "x": 735,
-    "y": 73,
-    "w": 43,
-    "h": 54
+    "x": 663,
+    "y": 316,
+    "w": 44,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 124,
-    "w": 43,
-    "h": 54
+    "y": 127,
+    "w": 44,
+    "h": 52
    },
    "sourceSize": {
     "w": 239,
@@ -194,18 +194,18 @@
   },
   "alchemist_idle_04": {
    "frame": {
-    "x": 105,
-    "y": 98,
-    "w": 50,
-    "h": 91
+    "x": 57,
+    "y": 100,
+    "w": 47,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 100,
-    "w": 50,
-    "h": 91
+    "x": 93,
+    "y": 98,
+    "w": 47,
+    "h": 92
    },
    "sourceSize": {
     "w": 239,
@@ -218,18 +218,18 @@
   },
   "alchemist_idle_04_team": {
    "frame": {
-    "x": 787,
-    "y": 117,
-    "w": 43,
-    "h": 52
+    "x": 571,
+    "y": 203,
+    "w": 42,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 126,
-    "w": 43,
-    "h": 52
+    "x": 97,
+    "y": 124,
+    "w": 42,
+    "h": 54
    },
    "sourceSize": {
     "w": 239,
@@ -242,18 +242,18 @@
   },
   "alchemist_idle_05": {
    "frame": {
-    "x": 286,
-    "y": 188,
+    "x": 275,
+    "y": 2,
     "w": 51,
-    "h": 88
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 104,
+    "x": 89,
+    "y": 105,
     "w": 51,
-    "h": 88
+    "h": 87
    },
    "sourceSize": {
     "w": 239,
@@ -266,18 +266,18 @@
   },
   "alchemist_idle_05_team": {
    "frame": {
-    "x": 702,
-    "y": 233,
-    "w": 44,
-    "h": 53
+    "x": 614,
+    "y": 318,
+    "w": 45,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
+    "x": 96,
     "y": 128,
-    "w": 44,
-    "h": 53
+    "w": 45,
+    "h": 52
    },
    "sourceSize": {
     "w": 239,
@@ -290,8 +290,8 @@
   },
   "alchemist_walk_00": {
    "frame": {
-    "x": 499,
-    "y": 2,
+    "x": 106,
+    "y": 290,
     "w": 49,
     "h": 84
    },
@@ -314,8 +314,8 @@
   },
   "alchemist_walk_00_team": {
    "frame": {
-    "x": 884,
-    "y": 164,
+    "x": 725,
+    "y": 113,
     "w": 43,
     "h": 50
    },
@@ -338,8 +338,8 @@
   },
   "alchemist_walk_01": {
    "frame": {
-    "x": 515,
-    "y": 177,
+    "x": 386,
+    "y": 270,
     "w": 52,
     "h": 81
    },
@@ -362,8 +362,8 @@
   },
   "alchemist_walk_01_team": {
    "frame": {
-    "x": 942,
-    "y": 218,
+    "x": 850,
+    "y": 54,
     "w": 44,
     "h": 47
    },
@@ -386,7 +386,7 @@
   },
   "alchemist_walk_02": {
    "frame": {
-    "x": 327,
+    "x": 274,
     "y": 95,
     "w": 53,
     "h": 87
@@ -410,7 +410,7 @@
   },
   "alchemist_walk_02_team": {
    "frame": {
-    "x": 872,
+    "x": 705,
     "y": 58,
     "w": 44,
     "h": 51
@@ -434,7 +434,7 @@
   },
   "alchemist_walk_03": {
    "frame": {
-    "x": 217,
+    "x": 163,
     "y": 96,
     "w": 54,
     "h": 89
@@ -458,8 +458,8 @@
   },
   "alchemist_walk_03_team": {
    "frame": {
-    "x": 395,
-    "y": 273,
+    "x": 617,
+    "y": 203,
     "w": 45,
     "h": 53
    },
@@ -482,8 +482,8 @@
   },
   "alchemist_walk_04": {
    "frame": {
-    "x": 510,
-    "y": 90,
+    "x": 392,
+    "y": 2,
     "w": 52,
     "h": 83
    },
@@ -506,8 +506,8 @@
   },
   "alchemist_walk_04_team": {
    "frame": {
-    "x": 448,
-    "y": 267,
+    "x": 523,
+    "y": 234,
     "w": 44,
     "h": 54
    },
@@ -530,8 +530,8 @@
   },
   "alchemist_walk_05": {
    "frame": {
-    "x": 630,
-    "y": 86,
+    "x": 510,
+    "y": 2,
     "w": 49,
     "h": 78
    },
@@ -554,8 +554,8 @@
   },
   "alchemist_walk_05_team": {
    "frame": {
-    "x": 931,
-    "y": 164,
+    "x": 753,
+    "y": 56,
     "w": 43,
     "h": 50
    },
@@ -578,8 +578,8 @@
   },
   "alchemist_walk_06": {
    "frame": {
-    "x": 395,
-    "y": 183,
+    "x": 333,
+    "y": 278,
     "w": 49,
     "h": 86
    },
@@ -602,8 +602,8 @@
   },
   "alchemist_walk_06_team": {
    "frame": {
-    "x": 843,
-    "y": 218,
+    "x": 772,
+    "y": 110,
     "w": 43,
     "h": 49
    },
@@ -626,8 +626,8 @@
   },
   "alchemist_walk_07": {
    "frame": {
-    "x": 275,
-    "y": 95,
+    "x": 165,
+    "y": 282,
     "w": 48,
     "h": 89
    },
@@ -650,8 +650,8 @@
   },
   "alchemist_walk_07_team": {
    "frame": {
-    "x": 978,
-    "y": 164,
+    "x": 711,
+    "y": 284,
     "w": 43,
     "h": 50
    },
@@ -674,8 +674,8 @@
   },
   "alchemist_attack_00": {
    "frame": {
-    "x": 385,
-    "y": 2,
+    "x": 331,
+    "y": 92,
     "w": 54,
     "h": 86
    },
@@ -698,8 +698,8 @@
   },
   "alchemist_attack_00_team": {
    "frame": {
-    "x": 969,
-    "y": 110,
+    "x": 712,
+    "y": 172,
     "w": 44,
     "h": 50
    },
@@ -722,7 +722,7 @@
   },
   "alchemist_attack_01": {
    "frame": {
-    "x": 552,
+    "x": 448,
     "y": 2,
     "w": 58,
     "h": 81
@@ -746,8 +746,8 @@
   },
   "alchemist_attack_01_team": {
    "frame": {
-    "x": 895,
-    "y": 270,
+    "x": 819,
+    "y": 157,
     "w": 48,
     "h": 47
    },
@@ -770,8 +770,8 @@
   },
   "alchemist_attack_02": {
    "frame": {
-    "x": 384,
-    "y": 93,
+    "x": 330,
+    "y": 2,
     "w": 58,
     "h": 86
    },
@@ -794,8 +794,8 @@
   },
   "alchemist_attack_02_team": {
    "frame": {
-    "x": 341,
-    "y": 277,
+    "x": 760,
+    "y": 167,
     "w": 49,
     "h": 49
    },
@@ -818,8 +818,8 @@
   },
   "alchemist_attack_03": {
    "frame": {
-    "x": 446,
-    "y": 92,
+    "x": 342,
+    "y": 182,
     "w": 60,
     "h": 84
    },
@@ -842,7 +842,7 @@
   },
   "alchemist_attack_03_team": {
    "frame": {
-    "x": 944,
+    "x": 744,
     "y": 2,
     "w": 52,
     "h": 50
@@ -866,8 +866,8 @@
   },
   "alchemist_attack_04": {
    "frame": {
-    "x": 118,
-    "y": 193,
+    "x": 106,
+    "y": 196,
     "w": 55,
     "h": 90
    },
@@ -890,8 +890,8 @@
   },
   "alchemist_attack_04_team": {
    "frame": {
-    "x": 797,
-    "y": 244,
+    "x": 666,
+    "y": 174,
     "w": 42,
     "h": 52
    },
@@ -914,8 +914,8 @@
   },
   "alchemist_attack_05": {
    "frame": {
-    "x": 54,
-    "y": 100,
+    "x": 2,
+    "y": 204,
     "w": 47,
     "h": 93
    },
@@ -938,8 +938,8 @@
   },
   "alchemist_attack_05_team": {
    "frame": {
-    "x": 756,
-    "y": 2,
+    "x": 587,
+    "y": 145,
     "w": 41,
     "h": 54
    },
@@ -986,8 +986,8 @@
   },
   "alchemist_attack_06_team": {
    "frame": {
-    "x": 658,
-    "y": 233,
+    "x": 613,
+    "y": 60,
     "w": 40,
     "h": 54
    },
@@ -1034,8 +1034,8 @@
   },
   "alchemist_attack_07_team": {
    "frame": {
-    "x": 782,
-    "y": 60,
+    "x": 571,
+    "y": 318,
     "w": 39,
     "h": 53
    },
@@ -1058,8 +1058,8 @@
   },
   "alchemist_attack_08": {
    "frame": {
-    "x": 614,
-    "y": 2,
+    "x": 458,
+    "y": 87,
     "w": 56,
     "h": 80
    },
@@ -1082,8 +1082,8 @@
   },
   "alchemist_attack_08_team": {
    "frame": {
-    "x": 843,
-    "y": 271,
+    "x": 819,
+    "y": 2,
     "w": 48,
     "h": 48
    },
@@ -1106,8 +1106,8 @@
   },
   "alchemist_attack_09": {
    "frame": {
-    "x": 163,
-    "y": 2,
+    "x": 108,
+    "y": 96,
     "w": 51,
     "h": 90
    },
@@ -1130,8 +1130,8 @@
   },
   "alchemist_attack_09_team": {
    "frame": {
-    "x": 798,
-    "y": 173,
+    "x": 680,
+    "y": 116,
     "w": 41,
     "h": 52
    },
@@ -1154,7 +1154,7 @@
   },
   "alchemist_attack_10": {
    "frame": {
-    "x": 218,
+    "x": 164,
     "y": 2,
     "w": 52,
     "h": 89
@@ -1178,8 +1178,8 @@
   },
   "alchemist_attack_10_team": {
    "frame": {
-    "x": 825,
-    "y": 58,
+    "x": 697,
+    "y": 2,
     "w": 43,
     "h": 52
    },
@@ -1202,17 +1202,17 @@
   },
   "alchemist_hit_00": {
    "frame": {
-    "x": 448,
-    "y": 180,
-    "w": 63,
+    "x": 389,
+    "y": 92,
+    "w": 65,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 108,
-    "w": 63,
+    "x": 70,
+    "y": 110,
+    "w": 65,
     "h": 83
    },
    "sourceSize": {
@@ -1226,18 +1226,18 @@
   },
   "alchemist_hit_00_team": {
    "frame": {
-    "x": 890,
-    "y": 218,
-    "w": 48,
-    "h": 48
+    "x": 819,
+    "y": 106,
+    "w": 49,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 132,
-    "w": 48,
-    "h": 48
+    "x": 88,
+    "y": 134,
+    "w": 49,
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -1250,18 +1250,18 @@
   },
   "alchemist_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 202,
-    "w": 59,
-    "h": 93
+    "x": 273,
+    "y": 187,
+    "w": 65,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 97,
-    "w": 59,
-    "h": 93
+    "x": 67,
+    "y": 107,
+    "w": 65,
+    "h": 87
    },
    "sourceSize": {
     "w": 239,
@@ -1274,18 +1274,18 @@
   },
   "alchemist_hit_01_team": {
    "frame": {
-    "x": 849,
-    "y": 2,
-    "w": 43,
-    "h": 52
+    "x": 800,
+    "y": 54,
+    "w": 46,
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 125,
-    "w": 43,
-    "h": 52
+    "x": 87,
+    "y": 132,
+    "w": 46,
+    "h": 48
    },
    "sourceSize": {
     "w": 239,
@@ -1298,18 +1298,18 @@
   },
   "alchemist_hit_02": {
    "frame": {
-    "x": 159,
-    "y": 98,
-    "w": 54,
-    "h": 90
+    "x": 217,
+    "y": 282,
+    "w": 56,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 101,
-    "w": 54,
-    "h": 90
+    "x": 79,
+    "y": 104,
+    "w": 56,
+    "h": 88
    },
    "sourceSize": {
     "w": 239,
@@ -1322,18 +1322,18 @@
   },
   "alchemist_hit_02_team": {
    "frame": {
-    "x": 750,
-    "y": 244,
+    "x": 724,
+    "y": 226,
     "w": 43,
-    "h": 52
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 92,
-    "y": 126,
+    "y": 129,
     "w": 43,
-    "h": 52
+    "h": 50
    },
    "sourceSize": {
     "w": 239,
@@ -1346,18 +1346,18 @@
   },
   "alchemist_hit_03": {
    "frame": {
-    "x": 341,
-    "y": 186,
-    "w": 50,
-    "h": 87
+    "x": 221,
+    "y": 95,
+    "w": 49,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 104,
-    "w": 50,
-    "h": 87
+    "x": 92,
+    "y": 103,
+    "w": 49,
+    "h": 88
    },
    "sourceSize": {
     "w": 239,
@@ -1370,8 +1370,8 @@
   },
   "alchemist_hit_03_team": {
    "frame": {
-    "x": 750,
-    "y": 188,
+    "x": 632,
+    "y": 118,
     "w": 44,
     "h": 52
    },
@@ -1379,7 +1379,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 95,
-    "y": 128,
+    "y": 127,
     "w": 44,
     "h": 52
    },
@@ -1394,9 +1394,9 @@
   },
   "alchemist_hit_04": {
    "frame": {
-    "x": 231,
+    "x": 165,
     "y": 189,
-    "w": 51,
+    "w": 50,
     "h": 89
    },
    "rotated": false,
@@ -1404,7 +1404,7 @@
    "spriteSourceSize": {
     "x": 88,
     "y": 102,
-    "w": 51,
+    "w": 50,
     "h": 89
    },
    "sourceSize": {
@@ -1418,10 +1418,10 @@
   },
   "alchemist_hit_04_team": {
    "frame": {
-    "x": 896,
-    "y": 2,
+    "x": 657,
+    "y": 60,
     "w": 44,
-    "h": 51
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
@@ -1429,7 +1429,7 @@
     "x": 96,
     "y": 127,
     "w": 44,
-    "h": 51
+    "h": 52
    },
    "sourceSize": {
     "w": 239,
@@ -1442,18 +1442,18 @@
   },
   "alchemist_die_00": {
    "frame": {
-    "x": 566,
-    "y": 87,
-    "w": 60,
-    "h": 80
+    "x": 406,
+    "y": 179,
+    "w": 52,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 108,
-    "w": 60,
-    "h": 80
+    "x": 93,
+    "y": 110,
+    "w": 52,
+    "h": 81
    },
    "sourceSize": {
     "w": 239,
@@ -1466,18 +1466,18 @@
   },
   "alchemist_die_00_team": {
    "frame": {
-    "x": 286,
-    "y": 280,
-    "w": 51,
-    "h": 46
+    "x": 813,
+    "y": 208,
+    "w": 48,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 130,
-    "w": 51,
-    "h": 46
+    "x": 93,
+    "y": 132,
+    "w": 48,
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -1492,16 +1492,16 @@
    "frame": {
     "x": 2,
     "y": 104,
-    "w": 48,
-    "h": 94
+    "w": 51,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 94,
-    "w": 48,
-    "h": 94
+    "x": 84,
+    "y": 70,
+    "w": 51,
+    "h": 96
    },
    "sourceSize": {
     "w": 239,
@@ -1514,18 +1514,18 @@
   },
   "alchemist_die_01_team": {
    "frame": {
-    "x": 683,
-    "y": 73,
-    "w": 48,
-    "h": 61
+    "x": 563,
+    "y": 2,
+    "w": 40,
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 114,
-    "w": 48,
-    "h": 61
+    "x": 93,
+    "y": 98,
+    "w": 40,
+    "h": 56
    },
    "sourceSize": {
     "w": 239,
@@ -1540,16 +1540,16 @@
    "frame": {
     "x": 103,
     "y": 2,
-    "w": 56,
-    "h": 92
+    "w": 57,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 96,
-    "w": 56,
-    "h": 92
+    "x": 75,
+    "y": 63,
+    "w": 57,
+    "h": 90
    },
    "sourceSize": {
     "w": 239,
@@ -1562,18 +1562,18 @@
   },
   "alchemist_die_02_team": {
    "frame": {
-    "x": 515,
-    "y": 262,
+    "x": 523,
+    "y": 292,
     "w": 44,
-    "h": 64
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 112,
+    "x": 86,
+    "y": 90,
     "w": 44,
-    "h": 64
+    "h": 54
    },
    "sourceSize": {
     "w": 239,
@@ -1586,18 +1586,18 @@
   },
   "alchemist_die_03": {
    "frame": {
-    "x": 274,
-    "y": 2,
-    "w": 52,
-    "h": 89
+    "x": 442,
+    "y": 264,
+    "w": 77,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 103,
-    "w": 52,
-    "h": 89
+    "x": 63,
+    "y": 94,
+    "w": 77,
+    "h": 77
    },
    "sourceSize": {
     "w": 239,
@@ -1610,18 +1610,18 @@
   },
   "alchemist_die_03_team": {
    "frame": {
-    "x": 834,
-    "y": 114,
-    "w": 46,
-    "h": 51
+    "x": 571,
+    "y": 261,
+    "w": 52,
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 129,
-    "w": 46,
-    "h": 51
+    "x": 81,
+    "y": 121,
+    "w": 52,
+    "h": 53
    },
    "sourceSize": {
     "w": 239,
@@ -1634,18 +1634,18 @@
   },
   "alchemist_die_04": {
    "frame": {
-    "x": 644,
-    "y": 168,
-    "w": 92,
-    "h": 61
+    "x": 518,
+    "y": 84,
+    "w": 91,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 127,
-    "w": 92,
-    "h": 61
+    "x": 51,
+    "y": 135,
+    "w": 91,
+    "h": 57
    },
    "sourceSize": {
     "w": 239,
@@ -1658,18 +1658,18 @@
   },
   "alchemist_die_04_team": {
    "frame": {
-    "x": 118,
-    "y": 287,
-    "w": 57,
-    "h": 38
+    "x": 758,
+    "y": 280,
+    "w": 58,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 147,
-    "w": 57,
-    "h": 38
+    "x": 74,
+    "y": 150,
+    "w": 58,
+    "h": 44
    },
    "sourceSize": {
     "w": 239,
@@ -1682,18 +1682,18 @@
   },
   "alchemist_die_05": {
    "frame": {
-    "x": 571,
-    "y": 171,
-    "w": 69,
-    "h": 79
+    "x": 2,
+    "y": 301,
+    "w": 83,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 117,
-    "w": 69,
-    "h": 79
+    "x": 54,
+    "y": 116,
+    "w": 83,
+    "h": 71
    },
    "sourceSize": {
     "w": 239,
@@ -1706,18 +1706,18 @@
   },
   "alchemist_die_05_team": {
    "frame": {
-    "x": 944,
-    "y": 56,
-    "w": 49,
-    "h": 50
+    "x": 758,
+    "y": 328,
+    "w": 53,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 139,
-    "w": 49,
-    "h": 50
+    "x": 76,
+    "y": 140,
+    "w": 53,
+    "h": 44
    },
    "sourceSize": {
     "w": 239,
@@ -1730,18 +1730,18 @@
   },
   "alchemist_die_06": {
    "frame": {
-    "x": 571,
-    "y": 254,
-    "w": 83,
-    "h": 69
+    "x": 607,
+    "y": 2,
+    "w": 86,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 60,
-    "y": 122,
-    "w": 83,
-    "h": 69
+    "x": 39,
+    "y": 137,
+    "w": 86,
+    "h": 54
    },
    "sourceSize": {
     "w": 239,
@@ -1754,17 +1754,17 @@
   },
   "alchemist_die_06_team": {
    "frame": {
-    "x": 947,
-    "y": 269,
-    "w": 55,
+    "x": 815,
+    "y": 328,
+    "w": 52,
     "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 80,
-    "y": 145,
-    "w": 55,
+    "x": 67,
+    "y": 150,
+    "w": 52,
     "h": 43
    },
    "sourceSize": {
@@ -1778,18 +1778,18 @@
   },
   "alchemist_die_07": {
    "frame": {
-    "x": 674,
-    "y": 2,
-    "w": 78,
-    "h": 67
+    "x": 462,
+    "y": 171,
+    "w": 75,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 63,
-    "y": 123,
-    "w": 78,
-    "h": 67
+    "x": 44,
+    "y": 139,
+    "w": 75,
+    "h": 59
    },
    "sourceSize": {
     "w": 239,
@@ -1802,17 +1802,17 @@
   },
   "alchemist_die_07_team": {
    "frame": {
-    "x": 231,
-    "y": 282,
-    "w": 49,
+    "x": 820,
+    "y": 259,
+    "w": 45,
     "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 145,
-    "w": 49,
+    "x": 69,
+    "y": 151,
+    "w": 45,
     "h": 42
    },
    "sourceSize": {
@@ -1830,17 +1830,23 @@
    "alchemist_idle_00",
    "alchemist_idle_01",
    "alchemist_idle_02",
+   "alchemist_idle_01",
+   "alchemist_idle_00",
    "alchemist_idle_03",
    "alchemist_idle_04",
-   "alchemist_idle_05"
+   "alchemist_idle_05",
+   "alchemist_idle_03"
   ],
   "idle_team": [
    "alchemist_idle_00_team",
    "alchemist_idle_01_team",
    "alchemist_idle_02_team",
+   "alchemist_idle_01_team",
+   "alchemist_idle_00_team",
    "alchemist_idle_03_team",
    "alchemist_idle_04_team",
-   "alchemist_idle_05_team"
+   "alchemist_idle_05_team",
+   "alchemist_idle_03_team"
   ],
   "walk": [
    "alchemist_walk_00",
@@ -1904,24 +1910,24 @@
   ],
   "die": [
    "alchemist_die_00",
+   "alchemist_die_00",
    "alchemist_die_01",
    "alchemist_die_02",
    "alchemist_die_03",
    "alchemist_die_04",
    "alchemist_die_05",
    "alchemist_die_06",
-   "alchemist_die_06",
    "alchemist_die_07",
    "alchemist_die_07"
   ],
   "die_team": [
+   "alchemist_die_00_team",
    "alchemist_die_00_team",
    "alchemist_die_01_team",
    "alchemist_die_02_team",
    "alchemist_die_03_team",
    "alchemist_die_04_team",
    "alchemist_die_05_team",
-   "alchemist_die_06_team",
    "alchemist_die_06_team",
    "alchemist_die_07_team",
    "alchemist_die_07_team"
@@ -1933,15 +1939,15 @@
   "image": "alchemist.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 328
+   "w": 896,
+   "h": 376
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.alchemist",
    "name": "Alchemist",
    "heightLu": 64,
-   "widthLu": 37.0,
+   "widthLu": 36.2,
    "pxPerLu": 1.23,
    "feetPx": [
     116.0,
@@ -1972,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      296,
+      207,
+      365,
+      257,
+      286,
+      207,
+      336,
+      188,
+      266
      ],
-     "durationMs": 920,
+     "durationMs": 2408,
+     "timing": "idle.small",
+     "tempo": 0.987,
      "anchorsLu": {
       "muzzle": [
        [
-        6.4,
-        32.0
+        6.3,
+        33.0
        ],
        [
-        3.9,
-        37.4
-       ],
-       [
-        2.4,
-        41.9
-       ],
-       [
-        3.5,
-        43.7
-       ],
-       [
-        6.6,
+        2.7,
         39.5
        ],
        [
-        7.6,
-        33.1
+        2.5,
+        44.4
+       ],
+       [
+        8.9,
+        39.6
+       ],
+       [
+        7.9,
+        35.7
+       ],
+       [
+        8.4,
+        36.8
        ]
       ]
      }
@@ -2210,34 +2224,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      43,
+      72,
+      58,
+      58,
+      67
      ],
-     "durationMs": 310,
+     "durationMs": 298,
+     "timing": "hit.medium",
+     "tempo": 0.963,
      "anchorsLu": {
       "muzzle": [
        [
-        -0.3,
+        -0.1,
+        29.6
+       ],
+       [
+        -2.8,
         32.5
        ],
        [
-        -3.5,
-        41.2
+        2.6,
+        32.7
        ],
        [
-        2.5,
-        35.9
+        7.3,
+        30.1
        ],
        [
-        7.1,
-        29.2
-       ],
-       [
-        6.3,
-        32.2
+        6.2,
+        32.0
        ]
       ]
      }
@@ -2247,84 +2263,89 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
       2,
       3,
       4,
       5,
       6,
-      6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      46,
+      56,
+      61,
+      81,
+      56,
+      46,
+      71,
+      102,
+      112,
+      122
      ],
-     "durationMs": 695,
+     "durationMs": 753,
+     "timing": "die.d1.blast",
+     "tempo": 1.016,
+     "contactStep": 5,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 300,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 300,
        "offsetLu": [
-        0,
-        23.0
+        -16.8,
+        9.0
        ],
-       "scale": 0.462
+       "scale": 0.452
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 457,
        "offsetLu": [
-        0,
-        35.2
+        -16.8,
+        19.2
        ],
        "loops": 2,
-       "scale": 0.68
+       "scale": 0.673
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 753,
      "anchorsLu": {
       "muzzle": [
        [
-        2.0,
-        35.3
+        8.9,
+        25.2
        ],
        [
-        9.9,
-        52.5
+        1.7,
+        55.0
        ],
        [
-        -0.7,
-        54.8
+        -2.9,
+        63.3
        ],
        [
-        -13.3,
-        42.3
+        -9.1,
+        41.9
        ],
        [
-        -21.2,
-        25.7
+        -14.5,
+        17.8
        ],
        [
-        -19.0,
-        31.7
+        -15.5,
+        28.1
        ],
        [
-        -17.8,
-        27.6
+        -30.3,
+        19.4
        ],
        [
-        -15.3,
-        27.3
+        -33.7,
+        13.3
        ]
       ]
      }

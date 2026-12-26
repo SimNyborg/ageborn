@@ -9,7 +9,8 @@ with a linstock (a forked pole with a glowing match); he has a big moustache and
 reacts to every bang.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    the gunner wipes his brow with his sleeve, the match glows, blink
+  idle    moves.idle_v3 (item 57 C4): the gunner blows on the match (it flares), then wipes his brow with
+          his sleeve, the barrel settling a beat behind his breath
   walk    walk v3 (ANIM_SPEC G6): eight-spoke wheels roll exactly with the ground (2 spoke
           spacings, 90 degrees, per 475 ms cycle at radius 17 lu = 56.2 lu/s, card 45 x 1.25),
           11.25 degrees per frame so they never strobe; the gunner jogs bent over behind the trail
@@ -25,8 +26,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           hops and rolls far back with the wheels spinning and the chocks bouncing, a big smoke
           cloud billows from the muzzle, then he uncovers his ear and shoves it back into place.
           The ball leaves the per-frame `muzzle` anchor on the fire frame.
-  hit     vehicle: a suspension bounce, the gunner ducks behind the breech
-  die     D7 wreck and bail: the gun hops, the near wheel pops off, the carriage slumps onto
+  hit     vehicle, heavy (C3): a bounce a step late, the gunner ducks behind the breech
+  die     wreck and bail on the heavy vehicle table (C12): the gun hops, the near wheel pops off, the carriage
+          drops onto
           its axle nose down, and the gunner leaps back and lands on his back with X eyes
 """
 import math
@@ -312,19 +314,24 @@ STANCE = merge(CREW, linstock(-60, -10, 88), free(-80, -40), {"torso": {"r": -2}
 
 
 def _idle(f):
-    # breathing; he wipes his brow with the free sleeve (2-4); the match glows; blink on 5
-    wipe = [0.0, 0.3, 1.0, 1.0, 0.6, 0.0][f]
-    sweep = [0.0, 0.0, 0.0, 1.0, 0.5, 0.0][f]
+    # item 57 C4 (moves.idle_v3): the gunner breathes beside the breech, the barrel settling on its trunnions a beat
+    # behind; on the first breath he blows on the match to keep it lit (keys 1-2, the match flares), on the second he
+    # wipes his brow with the free sleeve (keys 3-5)
+    blow = [0.0, 0.7, 1.0, 0.0, 0.0, 0.0][f]
+    wipe = [0.0, 0.0, 0.0, 0.5, 1.0, 0.6][f]
+    sweep = [0.0, 0.0, 0.0, 0.0, 0.4, 1.0][f]
 
     def extra(ctx):
         a, fo = B.ik2(SH, (9.0 - 4.0 * sweep, 54.0), elbow_down=False)
-        return merge(free(-80 + (a + 80) * wipe, -40 + (fo + 40) * wipe), gun(IDLE_ELEV + 0.6 * ctx["c"]), {
-            "arm_r": {"r": 2 * ctx["lag"]}, "hand_r": {"r": -2 * ctx["lag"]},
-            "head": {"r": -4 * wipe}, "match": {"s": [1.0, 0.8, 1.2, 0.9, 1.1, 0.85][f]}})
+        return merge(free(-80 + (a + 80) * wipe, -40 + (fo + 40) * wipe), gun(IDLE_ELEV - 0.6 * ctx["c"]), {
+            "arm_r": {"r": -2 * ctx["c"] - 16 * blow}, "fore_r": {"r": 10 * blow}, "hand_r": {"r": 2 * ctx["c"]},
+            "head": {"r": -4 * wipe + 6 * blow}, "match": {"s": [0.9, 1.15, 1.35, 1.0, 0.9, 0.85][f]}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=5)
+    if blow > 0.5:
+        pose = merge(pose, F.expr(mouth="o"))
     if wipe > 0.5:
-        pose = merge(pose, F.expr("blink" if sweep > 0.5 else "o"))
+        pose = merge(pose, F.expr("blink" if sweep > 0.5 else "squeeze"))
     return pose
 
 
@@ -507,41 +514,48 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (a vehicle): the gun takes the blow a step late, hops and rocks back on the trail; the gunner
+    # ducks behind the breech
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(STANCE, gun(IDLE_ELEV + 6 * a, recoil=3.0 * max(a, 0), hop=2.5 * max(a, 0),
                              tilt=4.0 * a), {
-        "unit": squash([-0.1, 0.06, 0.02, -0.03, 0.0][k]),
+        "unit": squash(h["q"][k]),
         "crew": {"z": -3.0 * max(a, 0)},
         "torso": {"r": -14 * max(a, 0)}, "head": {"r": -10 * max(a, 0)},   # ducks behind the breech
         "arm_r": {"r": 15 * a}, "flap": {"r": 20 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-# D7 wreck and bail: 9 unique poses in the 10 small die steps (moves.DIE_MS)
-W_HOP = [2, 8, 12, 6, 0, 1.5, 0, 0, 0, 0]
-W_TILT = [4, 10, 14, 8, -10, -6, -12, -12, -12, -12]     # nose down as it slumps
-W_ELEV = [16, 26, 30, 14, -8, -2, -12, -12, -12, -12]
-W_Z = [0, 0, 0, 0, -5, -3, -6, -6, -6, -6]
-WHEEL_OFF = [(0, 0, 0), (0, 0, 0), (-4, 6, 40), (-10, 10, 110), (-18, 4, 190), (-24, -2, 260),
-             (-28, -4, 300), (-30, -6, 320), (-30, -6, 320), (-30, -6, 320)]
-C_X = [-2, -6, -10, -14, -17, -18, -18, -18, -18, -18]
-C_Z = [0, 8, 14, 10, 0, 2, 0, 0, 0, 0]
-C_R = [6, 20, 50, 80, 90, 88, 90, 90, 90, 90]           # the gunner falls onto his back
+# die (item 57 C12, the vehicle table): wreck and bail. A blast under the carriage: the gun jolts, hops and hangs with
+# the barrel kicking up, the near wheel flies off, then the carriage drops back hard onto its broken axle, nose down
+# (the contact step, dust), rocks and settles; the gunner is blown back off his feet and lands on his back.
+DIE_NAME = "vehicle"
+#        jolt hop  hang drop CONTACT rock settle lie
+W_HOP = [2, 8, 12, 6, 0, 1.5, 0, 0]
+W_TILT = [4, 10, 14, 8, -10, -6, -12, -12]     # nose down as it slumps
+W_ELEV = [16, 26, 30, 14, -8, -2, -12, -12]
+W_Z = [0, 0, 0, 0, -5, -3, -6, -6]
+WHEEL_OFF = [(0, 0, 0), (0, 0, 0), (-4, 6, 40), (-10, 10, 110), (-18, 4, 190), (-24, -2, 250),
+             (-28, -4, 290), (-30, -6, 310)]
+C_X = [-2, -6, -10, -14, -17, -18, -18, -18]
+C_Z = [0, 8, 14, 10, 0, 2, 0, 0]
+C_R = [6, 22, 48, 74, 90, 86, 90, 90]           # the gunner falls onto his back
+D_UNIT = [-0.08, 0.06, 0.04, 0.0, -0.12, 0.04, -0.06, -0.03]
 
 
 def _die(k):
     pose = merge(STANCE, gun(W_ELEV[k], hop=W_HOP[k] + W_Z[k], tilt=W_TILT[k], spin=-30 * k), {
-        "unit": dict(squash([-0.08, 0.06, 0.04, 0.0, -0.12, 0.04, -0.06, -0.03, -0.05, -0.08][k]),
-                     s=[1, 1, 1, 1, 1, 1, 1, 1, 0.97, 0.92][k]),
+        "unit": squash(D_UNIT[k]),
         "crew": {"x": C_X[k], "z": C_Z[k], "r": C_R[k]},
-        "arm_r": {"r": [40, 90, 120, 100, 60, 60, 60, 60, 60, 60][k]},
-        "arm_l": {"r": [60, 130, 150, 120, 80, 80, 80, 80, 80, 80][k]},
-        "thigh_r": {"r": [10, 40, 30, 20, 30, 30, 30, 30, 30, 30][k]},
+        "arm_r": {"r": [40, 90, 120, 100, 60, 64, 60, 60][k]},
+        "arm_l": {"r": [60, 130, 150, 120, 80, 84, 80, 80][k]},
+        "thigh_r": {"r": [10, 40, 30, 20, 30, 34, 30, 30][k]},
         "flap": {"r": 30},
-        "smoke": {"show": k in (1, 2, 3), "s": [1, 0.6, 0.8, 1.0, 1, 1, 1, 1, 1, 1][k]},
+        "smoke": {"show": k in (1, 2, 3), "s": [1, 0.6, 0.8, 1.0, 1, 1, 1, 1][k]},
     })
     x, z, r = WHEEL_OFF[k]
     pose["wheel_r"] = dict(pose.get("wheel_r", {}), x=x, z=z, r=pose["wheel_r"].get("r", 0) + r)
@@ -554,14 +568,21 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(8.0, size_lu=14.0, seed=147, puffs=5, spread=1.8),
+              M.ground_dust(C_X[4] + CREW_X, size_lu=8.0, seed=148, puffs=3, spread=1.0)]}
+    path = [dict(r=t, rx=0.0) for t in W_TILT]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], WALK_DUR, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=874, attack_impact_at=0.381))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=874, attack_impact_at=0.381))

@@ -19,7 +19,7 @@ Animation (ANIM_SPEC G4, appendix B for a breath weapon: rear-and-breathe, low s
             (a cone of flame, smoke), the fire breaking off as it settles
   attack_b  LOW SWEEP: coils the head low along the ground, then sweeps the fire up and across
   attack_c  REARED POUR: rears up on its hind legs with the head high, then pours the fire down
-  hit       beast: the head recoils, the frills flatten
+  hit       beast, heavy (moves.hit_beast_v2, item 57 C3): the head recoils a step late, the frills flatten
   die       slumps onto its belly, the neck falls flat, smoke puffs, X eyes
 
 Detail standard (art round W2, Track MEDIEVAL): the long neck and tail banded in darker scale rows (the big plain
@@ -634,12 +634,14 @@ def _variant(name, fn):
 
 
 def _hit(k):
+    # item 57 C3 heavy (moves.hit_beast_v2): the long body takes the blow a step late, the neck recoils and the head
+    # shakes, then settles slowly
     def recoil(a, shake):
         pose = {"body": dict(squash(-0.05 * max(a, 0)), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
                 "trunk": {"r": 3 * a}, "tail2": {"r": 8 * a}}
         pose = merge(pose, head(10 * a, 8 * a, -6 * a + 8 * shake, jaw=10 * max(a, 0)), {"nh": {"rx": 10 * shake}})
         return pose
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
 
 
 DIE_KEEP = [0, 1, 2, 4, 5, 7, 8, 9]
@@ -673,8 +675,8 @@ def clips():
         _attack_clip(),
         _variant("attack_b", _b_pose),
         _variant("attack_c", _c_pose),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(DIE_KEEP[i]) for i in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
                extra=M.die_meta(HEIGHT_LU, heavy=True)),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

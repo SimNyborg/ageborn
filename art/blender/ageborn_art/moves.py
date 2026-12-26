@@ -1215,6 +1215,13 @@ def check_contract_v2(clips, heavy=False, attack_ms=None, attack_impact_at=None)
         assert tag or k != "ready", "a ready loop follows the ready table"
         if tag:
             kind, name = tag.split(".", 1)
+            if kind == "die" and "fallFrom" in table("die", name):
+                # a fall table (C11): the steps up to the contact follow the runtime's fall for the flyer's height
+                # (die_steps), which the clip's own groundAtMs says; the rest follow the table
+                t = table("die", name)
+                assert sum(c.durations[:t["contact"]]) == c.extra["groundAtMs"], (k, tag)
+                assert c.durations[t["contact"]:] == timed(kind, name, c.extra["tempo"])[t["contact"]:], (k, tag)
+                continue
             assert c.durations == timed(kind, name, c.extra["tempo"]), (k, tag)
         else:
             want = {"idle": 900 if heavy else 920, "hit": 310, "die": 990 if heavy else 695}[k]
