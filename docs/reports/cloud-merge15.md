@@ -657,6 +657,10 @@ with their G5 gates, `draw.off`, and the bait check harness with a first measure
   `draw_reach`) on the lane runner, which judge only once the sim plays the cut; 4d, the golden on a fixture copy and
   the `strength` rows with and without the First Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G5 and
   G8 rows. 4b's bait check and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks.
+- The AI's First Cut rules (4.8, WP3), not built in 3d: the Book's `draw` flag, a ready Draw troop at ×1.5 in the
+  estimates, the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted
+  (tier VII and up). They read `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so
+  they can be unit-tested on built observations but not measured in matches until SIM-C3's cut lands.
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
@@ -667,7 +671,9 @@ with their G5 gates, `draw.off`, and the bait check harness with a first measure
    the held balls already gain in the age's windows without it. Should I (a) build 4c and 4d now and leave tuning
    (4e) until SIM-C3's First Cut lands, or (b) start 4e on today's inert sim? My proposal is (a): tuning before the cut
    exists would be redone, since the cut is the age's main lever against held lines (9.3). If SIM-C3 is free, the cut
-   could also come to this branch as a separate WP2 job; I have not touched `src/sim`.
+   could also come to this branch as a separate WP2 job; I have not touched `src/sim`. The AI's First Cut rules (4.8)
+   are in the same position: I can build them now with unit tests on built observations (my next step under (a),
+   unless you say otherwise), and the `strength` rows with and without them follow the sim's cut.
 
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
