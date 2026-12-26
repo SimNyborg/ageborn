@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler)
+READY FOR REVIEW: be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules)
 
-Earlier: 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -348,6 +348,31 @@ Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/conte
 
 **Not yet:** her emote quote "Ah, a nibble." (a cosmetics quote item, 3c) and her portrait (art).
 
+## Push 12 (phase 3d: Lady Angler's AI rules)
+
+3d before 3c: it is small, pure and finishes Lady Angler; 3c (the visual and UI tables) is next.
+
+**Done**
+
+- `ai/personalities.ts`: `PersonalityId` gains `ambush`, and three flags (`lure`, `ambushDrop`, `evolvePush`) that only
+  `ambush` sets. `ai/brain.ts` reads them:
+  - **the lure** (rule 2): a foe Heavy, charger or Legendary within 300 lu of her front sends her Back for 4 s, then
+    Hold; at most one lure every 12 s;
+  - **the ambush** (rule 3): Tall Grass (any drop power) waits until the foe's front is past mid-lane with two or more
+    shooters behind it, then goes at once;
+  - **bank, then push** (rule 4): from 85% of the foe's XP bar she spends nothing for at most 15 s per foe age (never
+    with foes in her half), and for 20 s after the foe evolves she charges unless outnumbered two to one.
+  - Rule 1 is her plan's order with the Hold at any tier.
+- `src/ai/test/ambush.test.ts` (7 tests): the flags are hers alone; each rule fires when it should and not otherwise.
+
+**Measured** (tier VI, her plans and weights, both seats): against Pip on `w2.medieval`, 40 matches each, the Balanced
+rules win 13, `ambush` with a front-line opening and a defences research bias won 5 (so those two are gone), `ambush`
+as pushed wins 12; against Kettle on `w4.stone`, 30 each, 11 against Balanced's 12. So the rules cost her nothing
+measurable; her strength against the region's targets is the age's balance pass (she stays off the Ladder until then).
+
+Checks: typecheck and eslint clean; vitest over `src/ai`, `src/sim` and `tests/integrity` (126 files, 1,396 passed, 1
+skipped: the live goldens hold) and the ambush and parts tests.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -358,7 +383,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** e9591bdb (push 11, phase 3b), plus this report.
+**Last commit:** be3c9dd1 (push 12, phase 3d), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -375,8 +400,8 @@ with the drop-3 field list as data.
   and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
   of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
   the m15 strings to the plain keys and retire the Cosmic keys (5.11).
-- Phase 3c-3e (see push 10): the per-age visual and UI tables, the Album rows, Lady Angler's quote and the dev
-  preview, the `ambush` AI rules, the save step. Also the tray names (5.6) for the long
+- Phase 3c and 3e (see push 10): the per-age visual and UI tables, the Album rows, Lady Angler's quote and the dev
+  preview; the save step. Then Lady Angler's tuning in the age's balance pass. Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
 - Danish strings (v1.1, as the rest).
 
