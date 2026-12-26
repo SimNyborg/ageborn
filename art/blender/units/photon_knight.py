@@ -14,7 +14,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   idle    moves.idle_v3 (item 57 C4): two breaths in guard, the blade swelling with each; he turns it over in his
           wrist on the second as the hum flickers
   ready   (C6) squared up behind the buckler, the blade levelled over its rim
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 93.75 lu/s): the sword sloped back over
+  walk    C8 march (G2, no flight, 93.75 lu/s): the sword sloped back over
           the shoulder, the buckler swinging with the far arm, planted feet, the tabard swinging
   attack  SPIN-DASH CLEAVE: dips, coils with the chest to the camera and the blade trailing back
           (the held extreme), hops into a full pirouette (two ring-smear frames in mint) and lands
@@ -335,7 +335,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 75 x 1.25 = 93.75 lu/s), 8 x 77 ms -------------
 SPEED = 93.75
 LEGS = KF.legs_ik()
-GAIT = KF.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KF.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 # walk carry: the sword sloped back over the near shoulder, the buckler arm pumping
 CARRY = merge(guard(-40, 75, 128), {"torso": {"r": -3}})
 
@@ -345,7 +345,7 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return {"arm_r": {"r": 3 * lag}, "hand_r": {"r": -7 * lag}, "crest_tail": {"r": 0.0},
                 "tabard": {"r": 0.0}}
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.15,
                      arms={"l": KF.ArmChain("l")}, arm=30.0, extra=extra, report=report)
 
 

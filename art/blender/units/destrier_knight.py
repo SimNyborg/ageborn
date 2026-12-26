@@ -748,28 +748,31 @@ def _hit(k):
 DIE_NAME = "heavy.m"
 # the knight in world space (moves.unhorsed): thrown back off the saddle in one arc, turning over onto his back in the
 # air (no spin), flat behind the horse on the contact step
-D_RWX = [-7.0, -33.5, -48.0, -50.0, -42.0, -42.0, -43.0, -43.0]
-D_RWZ = [1.0, 3.0, 16.0, 8.0, -20.7, -14.0, -19.0, -18.5]
-D_RR = [4, 25, 55, 80, 96, 88, 92, 90]
+# (rows per HEAVY_SEQ pose, re-laid by moves.unhorsed_rows2 for UNHORSED_SEQ2: the knight keeps moving along the arc
+# through the horse's held buckle; REV-MOTION batch 2 note)
+R2 = M.unhorsed_rows2
+D_RWX = R2([-7.0, -33.5, -48.0, -50.0, -42.0, -42.0, -43.0, -43.0])
+D_RWZ = R2([1.0, 3.0, 16.0, 8.0, -20.7, -14.0, -19.0, -18.5])
+D_RR = R2([4, 25, 55, 80, 96, 88, 92, 90])
 LANCE_FALL = M.prop_fall(DIE_NAME, M.tempo_for(SLUG, "die", DIE_NAME), detach=2, start=(10.0, 30.0), v0=(45.0, 40.0),
                          floor_z=6.0, r0=30.0, spin_dps=-80.0, g=1600.0, lie_at=0.0, lie_every=180.0,
-                         seq=M.HEAVY_SEQ)
+                         seq=M.UNHORSED_SEQ2)
 
 
 def _die(k):
-    pose = merge(STANCE, M.unhorsed(k, HOOF_B, (D_RWX[k], D_RWZ[k]), D_RR[k]), {
-        "karm_l": {"r": [20, 60, 120, 90, 40, 50, 40, 40][k]},
-        "karm_r": {"r": [10, 40, 90, 70, 30, 36, 30, 30][k]},
-        "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
+    pose = merge(STANCE, M.unhorsed2(k, HOOF_B, (D_RWX[k], D_RWZ[k]), D_RR[k]), {
+        "karm_l": {"r": R2([20, 60, 120, 90, 40, 50, 40, 40])[k]},
+        "karm_r": {"r": R2([10, 40, 90, 70, 30, 36, 30, 30])[k]},
+        "ktorso": {"r": R2([6, 10, 0, 0, 0, 0, 0, 0])[k]},
     })
-    pose = _finish(pose, [IDLE_LANCE + 8, IDLE_LANCE + 20, 0, 0, 0, 0, 0, 0][k])
+    pose = _finish(pose, R2([IDLE_LANCE + 8, IDLE_LANCE + 20, 0, 0, 0, 0, 0, 0])[k])
     if LANCE_FALL[k] is not None:
         x, z, r = LANCE_FALL[k]
         pose["lance"] = dict(pose.get("lance", {}), hide=True)
         pose["lance_loose"] = {"show": True, "x": x, "z": z, "r": r}
     if k == 0:
         pose = merge(pose, F.expr("squeeze", mouth=None))
-    elif k < 4:
+    elif k < 5:
         pose = merge(pose, F.expr("o", mouth=None))
     else:
         pose = merge(pose, F.expr("x", "tongue", mouth=None))
@@ -777,10 +780,10 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(10.0, size_lu=16.0, seed=87, puffs=6, spread=2.2),
+    ov = {5: [M.ground_dust(10.0, size_lu=16.0, seed=87, puffs=6, spread=2.2),
               M.ground_dust(-43.0, size_lu=10.0, seed=88, puffs=4, spread=1.4)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0,
-                      path=M.unhorsed_path(), overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+                      path=M.unhorsed_path2(), overlays=ov, stars_lu=HEIGHT_LU * 0.25, seq=M.UNHORSED_SEQ2)
 
 
 def clips():
