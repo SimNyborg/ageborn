@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ELEVEN_ANNOUNCER, ELEVEN_MUSIC_FILES, ELEVEN_MUSIC_GAIN_DB, ELEVEN_SFX_FILES, ELEVEN_SFX_SHEETS } from '../eleven.gen';
 import { altSource, sfxFiles } from '../files';
 import { fileMusic, MUSIC_CUES } from '../music';
-import { createWebAudioService } from '../service';
+import { ANNOUNCER_LINES, createWebAudioService } from '../service';
 import { currentSoundSet, hasLivePicks, LIVE_PICKS, musicFor, sfxFilesFor, soundSetFromSearch, type LivePicks } from '../soundSet';
 import { SOUND_IDS } from '../sounds';
 
@@ -144,6 +144,20 @@ describe('the batch ships only what its manifest lists (release review F13)', ()
     // nothing deploys to Pages that no code can play
     expect(shipped.filter((f) => !listed.has(f))).toEqual([]);
     for (const f of listed) expect(fs.statSync(new URL(`public/${f}`, root)).size, f).toBeGreaterThan(0);
+  });
+
+  it("holds the announcer's lines next to the tools until a hook says them (A6): every line of the index is there, in English", async () => {
+    const fs = await nodeMod<{ readdirSync(path: URL): string[]; readFileSync(path: URL, enc: 'utf8'): string; statSync(path: URL): { size: number } }>('fs');
+    const dir = new URL('../../../tools/audio/eleven/announcer/', import.meta.url);
+    const index = JSON.parse(fs.readFileSync(new URL('announcer.json', dir), 'utf8')) as Record<string, { src: string; alt: string; lang: string }>;
+    expect(Object.keys(index).sort()).toEqual([...ANNOUNCER_LINES].sort());
+    const held = fs.readdirSync(dir).filter((n) => n.startsWith('announce_'));
+    expect(held.sort()).toEqual(Object.values(index).flatMap((f) => [f.src, f.alt]).sort());
+    for (const n of held) expect(fs.statSync(new URL(n, dir)).size, n).toBeGreaterThan(0);
+    // English for now: a hook announces only while the game speaks it
+    for (const f of Object.values(index)) expect(f.lang).toBe('en');
+    // none of them deploys before then
+    expect(ELEVEN_ANNOUNCER).toEqual({});
   });
 });
 
