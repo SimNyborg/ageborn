@@ -5,6 +5,13 @@ as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner
 +3.5%, bot card level ±2 shown on VS; round 4 moved the step to +3% on the orchestrator's O1 rule). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
+DONE (2026-12-26): REV-DEPTH-B passed round 4 (merge-ready 8c725699f0ce0b0ed14287ea183035494cc27ae7); round 5 (the
+two nits, f2ee4621) had no review or feedback in the 4 hours after its push. Everything is behind `DEPTH_B_LIVE`
+(`src/core/depthB.ts`, off): step 4a's tiers and the floor phase-in for Ladder bots only, change 5 at +3%, the refitted
+anchors and the level step's base functions. Open: R5 for the orchestrator (one level step for all modes, or the step
+in `MatchConfig`); the call sites in `docs/requests/depth-b-level-step.md` sections 1-5 (P5 and the rewards, Settings
+and i18n owners; section 6 on hold). Change 4, change 6 and phase C wait.
+
 ## Round 5 (2026-12-26)
 
 READY FOR REVIEW: f2ee46215b328d0f1075a90f0346ef151a47badc round 4's two nits (REV-DEPTH-B round 4 PASS at 8c725699): the level edges read 165 and
