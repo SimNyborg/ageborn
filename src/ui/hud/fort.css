@@ -609,7 +609,7 @@
   max-width: 260px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   /* Solid: nothing behind the tip (the power hint, the lane) may show through its text. */
   background: linear-gradient(var(--hud-panel-hi), var(--hud-panel-hi)), #12161e;

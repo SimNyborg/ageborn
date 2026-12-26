@@ -25,7 +25,8 @@
   --hud-ink: #0b0e14;
   --hud-panel: rgba(20, 25, 34, 0.88);
   --hud-panel-hi: rgba(37, 44, 57, 0.94);
-  --hud-edge: rgba(255, 255, 255, 0.1);
+  /* item 59: the panels' rim is the HUD's ink, 2 px, as every bar and button (no light hairline) */
+  --hud-edge: var(--hud-ink);
   --hud-text: var(--ui-text, #f4efe4);
   --hud-dim: var(--ui-text-2, #c3bcae);
   --hud-gold: #ffd466;
@@ -155,10 +156,7 @@
   cursor: default;
 }
 
-.hud button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
+/* Keyboard focus: the UI's one drawn frame, only while the player uses Tab or the arrows (theme.css, item 59). */
 
 .hud img {
   display: block;
@@ -173,8 +171,8 @@
   top: 3px;
   left: 4px;
   min-width: 17px;
-  padding: 0 4px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0 3px;
+  border: 2px solid var(--hud-edge);
   border-radius: 5px;
   background: rgba(8, 10, 14, 0.85);
   color: var(--hud-text);
@@ -342,7 +340,7 @@
   height: calc(var(--hud-top-h) - 4px);
   padding: 0 8px 0 4px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -470,7 +468,7 @@
   height: var(--hud-hp-h);
   border-radius: 5px;
   background: rgba(8, 10, 14, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   overflow: hidden;
 }
 
@@ -537,7 +535,7 @@
   height: var(--hud-xp-h);
   border-radius: 4px;
   background: rgba(8, 10, 14, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   overflow: hidden;
 }
 
@@ -664,7 +662,7 @@
   height: calc(var(--hud-top-h) - 4px);
   padding: 0 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -899,7 +897,7 @@
   grid-template-columns: repeat(3, auto);
   gap: 4px;
   padding: 6px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--ui-e3);
@@ -992,7 +990,7 @@
   max-height: 44cqh;
   overflow: auto;
   padding: 8px 10px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--ui-e3);
@@ -1040,7 +1038,7 @@
   overflow: hidden;
   border-radius: 7px;
   background: var(--ui-surface-1, #1a1f29);
-  box-shadow: 0 0 0 1px var(--hud-edge);
+  box-shadow: 0 0 0 2px var(--hud-edge);
 }
 
 .hud-scouted-class {
@@ -1215,7 +1213,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -1322,7 +1320,7 @@
   z-index: 1;
   translate: -50% 0;
   padding: 0 7px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 99px;
   background: var(--hud-panel);
   box-shadow: var(--ui-highlight), 0 1px 0 rgba(0, 0, 0, 0.45);
@@ -1337,7 +1335,7 @@
 
 .hud-army-count.is-full {
   color: var(--hud-bad);
-  border-color: rgba(255, 122, 107, 0.5);
+  border-color: rgb(255, 122, 107);
 }
 
 /* Coins landing pop the counter up (MR-79). */
@@ -1944,12 +1942,13 @@
 }
 
 /* MR-64: an affordable card glows (the ramp is the transition) and rests; it never keeps moving. */
+/* ready: a hard gold rim between two inks (item 59: no soft halo; the state is drawn, not glowing) */
 .hud-card.state-ready {
   border-color: #6b5316;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 0 2px rgba(255, 212, 102, 0.9),
-    0 0 12px 1px rgba(242, 181, 44, 0.5),
+    0 0 0 3px #ffd466,
+    0 0 0 5px var(--hud-ink),
     0 3px 0 rgba(0, 0, 0, 0.5);
 }
 
@@ -2030,11 +2029,12 @@
   border-color: #d5dde8;
 }
 
+/* holo is a material, never a rainbow border (item 59): the silver rim and narrow diffraction bands on the face */
 .hud-card.foil-holo {
-  border-color: transparent;
+  border-color: #eef3fb;
   background:
-    linear-gradient(180deg, #3a4558, #1d2330) padding-box,
-    conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9) border-box;
+    repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.12) 0 5px, rgba(150, 230, 215, 0.1) 5px 10px, rgba(255, 190, 170, 0.1) 10px 15px),
+    linear-gradient(180deg, #3a4558, #1d2330);
 }
 
 /* The card tip: hover on desktop (after 350 ms), a long-press on touch (pinned until a tap elsewhere). */
@@ -2092,7 +2092,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 10px 12px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: linear-gradient(180deg, var(--ui-surface-2, #252c39), var(--ui-surface-1, #1a1f29));
   box-shadow: var(--ui-e3);
@@ -2348,7 +2348,7 @@
   height: 100%;
   padding: 0 0 2px;
   overflow: hidden;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 14px;
   background: var(--hud-face);
   box-shadow:
@@ -2414,11 +2414,10 @@
   gap: 8px;
   height: 48px;
   padding: 0 10px 0 6px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel-hi);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 1px rgba(8, 10, 14, 0.9),
     0 6px 14px rgba(0, 0, 0, 0.45);
   text-align: left;
@@ -2436,14 +2435,12 @@
   background: var(--ui-surface-3, #313a4b);
   transform: translateX(-4px) scale(1.03);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 2px var(--hud-gold),
     0 6px 14px rgba(0, 0, 0, 0.45);
 }
 
 .hud-stance-opt.is-on {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 2px var(--hud-green),
     0 6px 14px rgba(0, 0, 0, 0.45);
 }
@@ -2947,7 +2944,7 @@
   max-width: 260px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel-hi);
   color: var(--hud-text);
@@ -3625,7 +3622,7 @@
   max-width: 250px;
   padding: 10px;
   translate: 18px -50%;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   /* A dark scrim edge so it reads over the lane (UA-26). */
@@ -3704,7 +3701,7 @@
   overflow: hidden;
   border-radius: 8px;
   background: var(--ui-surface-1, #1a1f29);
-  box-shadow: 0 0 0 1px var(--hud-edge);
+  box-shadow: 0 0 0 2px var(--hud-edge);
 }
 
 .hud-pop-name {
@@ -3882,7 +3879,6 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),
     repeating-linear-gradient(90deg, rgba(37, 44, 57, 0.92) 0 8px, rgba(26, 31, 41, 0.92) 8px 16px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 1.5px var(--hud-ink),
     0 3px 10px rgba(0, 0, 0, 0.3);
   pointer-events: auto;
@@ -4376,7 +4372,7 @@
   width: auto;
   height: var(--hud-stance);
   padding: 3px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 14px;
   background: rgba(8, 10, 14, 0.55);
 }
@@ -4535,7 +4531,7 @@
   max-width: min(420px, 90cqw);
   padding: 8px 10px;
   translate: -50% 0;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--hud-shadow);

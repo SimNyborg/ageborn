@@ -148,7 +148,7 @@
   padding: 1px 7px 1px 8px;
   border-radius: var(--ui-r-pill);
   background: rgba(242, 181, 44, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(242, 181, 44, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-primary-light);
   font: 800 var(--ui-fs-caption) / 1.3 var(--ui-font-text);
   white-space: nowrap;
@@ -170,18 +170,23 @@
   padding: 0 var(--ui-s3);
   border-radius: var(--ui-r-md);
   background: #10141b;
-  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font: 700 var(--ui-fs-caption) / 1.2 var(--ui-font-text);
 }
 .hub-plate__tip {
   animation: hub-plate-swap var(--ui-dur-large) var(--ui-ease-enter) both;
 }
+/* searching: a gold top band; found: a green one, under the plate's one ink rim (item 59: cyan and green outlines) */
 .hub-plate.is-searching {
-  border-color: rgba(90, 209, 255, 0.55);
+  box-shadow:
+    var(--ui-e3),
+    inset 0 3px 0 var(--ui-primary);
 }
 .hub-plate.is-found {
-  border-color: rgba(63, 194, 122, 0.85);
+  box-shadow:
+    var(--ui-e3),
+    inset 0 3px 0 var(--ui-progress);
   /* MR-123: the found player flashes in (0.6 s, then VS). */
   animation: hub-found var(--ui-dur-count-m) var(--ui-ease-out) both;
 }
@@ -196,7 +201,9 @@
   }
   100% {
     transform: scale(1);
-    box-shadow: var(--ui-e3);
+    box-shadow:
+      var(--ui-e3),
+      inset 0 3px 0 var(--ui-progress);
   }
 }
 
@@ -204,7 +211,7 @@
 .hub-plate__foot {
   display: flex;
   padding-top: 6px;
-  border-top: 1px solid rgba(107, 120, 144, 0.28);
+  border-top: var(--ui-rim-w) solid var(--ui-rim);
 }
 
 /* The first-seen caption above the plate (MR-28): what "No clock" means, once. */
@@ -287,7 +294,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px;
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: #10141b;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
@@ -391,9 +398,9 @@
 .hub-switch__tag {
   padding: 1px 6px;
   border-radius: var(--ui-r-pill);
-  background: rgba(159, 231, 245, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(159, 231, 245, 0.45);
-  color: #bfefff;
+  background: #2c4a5a;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
+  color: #d6f3ff;
   font: 800 11px / 1.2 var(--ui-font-text);
   letter-spacing: 0.01em;
 }
@@ -401,9 +408,9 @@
 .hub-switch__tag[data-mode='online'],
 .hub-switch__tag[data-mode='ladder'],
 .hub-switch__tag[data-mode='friend'] {
-  background: rgba(63, 194, 122, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(63, 194, 122, 0.6);
-  color: #b4f0cc;
+  background: #1f6b3d;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
+  color: #dcf7e6;
 }
 .hub-switch__caret {
   position: absolute;
@@ -767,7 +774,7 @@
   padding: var(--ui-s3);
   border-radius: var(--ui-r-md);
   background: linear-gradient(180deg, #232a37, #161b24);
-  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 .room__codeBox .room__label {
   flex-basis: 100%;
@@ -901,7 +908,7 @@
   height: 52px;
   border-radius: var(--ui-r-sm);
   background: #10141b;
-  box-shadow: inset 0 0 0 2px rgba(107, 120, 144, 0.6);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font: 900 28px / 1 var(--ui-font-display);
 }
@@ -1175,7 +1182,7 @@
 /* Online plate details: the search clock in the over row, two short lines under the idle picker. */
 .hub-plate__tier.is-time {
   background: rgba(90, 209, 255, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(90, 209, 255, 0.6);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #cdf3ff;
   font-variant-numeric: tabular-nums;
 }

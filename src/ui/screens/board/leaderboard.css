@@ -29,7 +29,7 @@
   flex-direction: column;
   gap: var(--ui-s2);
   padding: var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, var(--ui-surface-2), var(--ui-surface-1));
   box-shadow: var(--ui-e2), inset 0 1px 0 var(--ui-highlight);
@@ -167,7 +167,7 @@
 .lb-retry {
   min-height: 36px;
   padding: 0 var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-3);
   color: var(--ui-text);
@@ -199,8 +199,8 @@
   gap: var(--ui-s2);
   flex: none;
   min-height: 44px;
-  padding: 4px var(--ui-s3) 4px var(--ui-s2);
-  border: 1px solid var(--ui-edge);
+  padding: 3px calc(var(--ui-s3) - 1px) 3px calc(var(--ui-s2) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: linear-gradient(90deg, var(--lb-tint), var(--ui-surface-2) 40%);
   color: var(--ui-text);
@@ -389,7 +389,7 @@
   height: 24px;
   border-radius: 7px;
   background: var(--ui-well);
-  box-shadow: inset 0 0 0 1px var(--ui-edge);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 .lb-sign--md .lb-sign__emblem {
   width: 30px;
@@ -478,7 +478,7 @@
   align-items: center;
   gap: var(--ui-s2);
   padding: var(--ui-s2) var(--ui-s3) var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: radial-gradient(ellipse at 50% 0%, var(--ui-surface-3), var(--ui-surface-1) 75%);
   box-shadow: inset 0 1px 0 var(--ui-highlight);
@@ -510,7 +510,7 @@
 .lb-word {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-2);
   box-shadow: var(--ui-e1);
@@ -678,7 +678,7 @@
 .set-board__value {
   align-self: flex-start;
   padding: var(--ui-s1) var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: var(--ui-well);
   color: var(--ui-gold-hi);

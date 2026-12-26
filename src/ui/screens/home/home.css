@@ -254,11 +254,13 @@
   outline: none;
   box-shadow: none;
 }
-.home-battle:focus-visible .home-battle__face {
+/* Keyboard focus only (item 59): the UI's drawn frame, ink, pale gold, ink; no white ring, no glow. */
+:root[data-kbd] .home-battle:focus-visible .home-battle__face {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
   box-shadow:
     0 10px 0 var(--ui-ink),
-    0 0 0 5px #fff,
-    0 0 40px rgba(255, 255, 255, 0.6),
+    0 0 0 9px var(--ui-ink),
     inset 0 4px 0 rgba(255, 255, 255, 0.7),
     inset 0 -6px 0 rgba(160, 80, 0, 0.35);
 }

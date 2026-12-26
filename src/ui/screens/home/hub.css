@@ -532,11 +532,11 @@
   gap: var(--ui-s2);
   width: 100%;
   min-height: 48px;
-  padding: 4px var(--ui-s3) 4px 6px;
-  border: 1px solid rgba(255, 212, 102, 0.45);
+  padding: 3px calc(var(--ui-s3) - 1px) 3px 5px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.94), rgba(20, 24, 32, 0.96));
-  box-shadow: var(--ui-e2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ui-e2);
   color: var(--ui-text);
   text-align: left;
   cursor: pointer;
@@ -553,7 +553,7 @@
   height: 36px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #5a4a22, #241c0c);
-  box-shadow: 0 0 0 2px rgba(255, 212, 102, 0.6);
+  box-shadow: 0 0 0 2px var(--ui-rim);
   color: var(--ui-primary-light);
 }
 .hub-road__main {
@@ -664,10 +664,10 @@
   width: 100%;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(107, 120, 144, 0.7);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.96), rgba(22, 26, 35, 0.98));
-  box-shadow: var(--ui-e3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ui-e3);
   color: var(--ui-text);
   text-align: left;
   cursor: pointer;
@@ -683,8 +683,7 @@
 @media (hover: hover) {
   .hub-camp:hover {
     transform: translateY(-4px) scale(1.02);
-    border-color: rgba(214, 222, 235, 0.75);
-    box-shadow: var(--ui-e5, 0 14px 30px rgba(0, 0, 0, 0.55)), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: var(--ui-e5, 0 14px 30px rgba(0, 0, 0, 0.55));
   }
   .hub-camp:hover .hub-camp__far {
     transform: translateX(-4px);
@@ -705,7 +704,7 @@
 .hub-camp:active {
   transform: translateY(-1px) scale(0.97);
   transition-duration: 80ms;
-  box-shadow: var(--ui-e2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ui-e2);
 }
 @keyframes hub-camp-step {
   40% {
@@ -848,8 +847,8 @@
 @media (hover: hover) {
   .ui-root[data-reduce-motion='true'] .hub-camp:hover {
     transform: none;
-    filter: brightness(1.06);
-    box-shadow: 0 0 0 2px rgba(214, 222, 235, 0.6), var(--ui-e3);
+    filter: brightness(1.1);
+    box-shadow: var(--ui-e3);
   }
   .ui-root[data-reduce-motion='true'] .hub-camp:hover :is(.hub-camp__far, .hub-camp__mid, .hub-camp__near) {
     transform: none;
@@ -908,10 +907,10 @@
   min-width: 48px;
   height: 52px;
   padding: 0;
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: radial-gradient(ellipse at 50% 80%, rgba(0, 0, 0, 0.55), rgba(13, 16, 22, 0.82));
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
   color: var(--ui-text);
 }
 /* Narrow phones (under 820 px wide; review 2): four 44 px slots fit the 196 px column, so the last one no
@@ -927,8 +926,10 @@
 .hub-slot.is-full,
 .hub-slot.is-more {
   cursor: pointer;
-  border-color: rgba(255, 212, 102, 0.55);
   background: radial-gradient(ellipse at 50% 30%, rgba(255, 212, 102, 0.22), rgba(13, 16, 22, 0.86) 70%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 2px rgba(255, 212, 102, 0.55);
   transition: transform var(--ui-dur-press) var(--ui-ease-standard);
 }
 .hub-slot.is-full:active,
@@ -979,11 +980,12 @@
   flex-direction: column;
   gap: 6px;
   width: var(--hub-right-w);
-  padding: 8px var(--ui-s3) 8px 8px;
-  border: 1px solid rgba(107, 120, 144, 0.7);
+  /* 1 px less padding round the 2 px ink rim (item 59), so the content keeps its width */
+  padding: 7px calc(var(--ui-s3) - 1px) 7px 7px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.95), rgba(22, 26, 35, 0.97));
-  box-shadow: var(--ui-e3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ui-e3);
   color: var(--ui-text);
   animation: wp-plate-in var(--ui-dur-medium) var(--ui-ease-enter) both;
   transition:
@@ -1397,7 +1399,7 @@
 .hub-board__link {
   min-height: 32px;
   padding: 0 var(--ui-s2);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-3);
   color: var(--ui-text);

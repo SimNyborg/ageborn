@@ -503,7 +503,7 @@
   padding: 0 6px;
   border-radius: var(--ui-r-pill);
   background: rgba(63, 143, 196, 0.2);
-  border: 1px solid rgba(124, 179, 215, 0.4);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   font-size: 11px;
   line-height: 15px;
   font-weight: 800;

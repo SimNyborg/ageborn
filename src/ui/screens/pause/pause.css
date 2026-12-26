@@ -23,10 +23,10 @@
   /* wide enough for a Skirmish's four buttons (Retreat, Quit battle, Settings, Resume) on a phone; larger below */
   width: min(660px, 100%);
   max-height: 100%;
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-xl);
   background: linear-gradient(var(--ui-light-angle), #222834, var(--ui-surface-1) 40%, #161a22);
-  box-shadow: var(--ui-e4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ui-e4);
   animation: ui-modal-in var(--ui-dur-small) var(--ui-ease-back) both;
   overflow: hidden;
 }
@@ -36,7 +36,7 @@
   justify-content: space-between;
   min-height: var(--ui-header-h);
   padding: 0 var(--ui-s5);
-  border-bottom: 1px solid rgba(107, 120, 144, 0.3);
+  border-bottom: var(--ui-rim-w) solid var(--ui-rim);
 }
 .pause__title {
   font-family: var(--ui-font-display);
@@ -47,7 +47,7 @@
 }
 .pause__clock {
   padding: 2px 12px;
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-sm);
   background: #10141b;
   font-size: var(--ui-fs-title-s);

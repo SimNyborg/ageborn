@@ -13,6 +13,7 @@ import '../motion.css';
 import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { setHapticsEnabled } from '../components/haptics';
+import { useKeyboardFocus } from '../components/keyboardFocus';
 import { PortalContext, UiKitContext, type UiKit } from '../components/kit';
 import { ScreenFrame } from '../components/Layout';
 import { TabBar, type NavTab } from '../components/Nav';
@@ -215,6 +216,8 @@ export function ScreenHost(p: ScreenHostProps) {
   envRef.current = env;
 
   const osReduced = useOsReducedMotion();
+  // the focus frame shows only while the player navigates with the keyboard (item 59)
+  useKeyboardFocus();
   // Ambient CSS motion pauses while the tab is hidden (review fix: Home runs dozens of loops).
   const [pageHidden, setPageHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   useEffect(() => {

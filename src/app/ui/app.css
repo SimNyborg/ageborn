@@ -430,7 +430,7 @@
   padding: 8px 12px;
   border-radius: 12px;
   background: rgba(255, 214, 102, 0.14);
-  border: 1px solid rgba(255, 214, 102, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   color: #ffe7a3;
   font-size: 14px;
   font-weight: 700;
@@ -489,7 +489,7 @@
   padding: 5px 16px 5px 10px;
   border-radius: 14px;
   background: linear-gradient(180deg, #252c39 0%, var(--ui-well, #161330) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   animation: ab-pop 260ms var(--ui-ease-back, ease-out);
 }
 
@@ -816,7 +816,7 @@
   width: min(720px, 100%);
   max-height: 100%;
   padding: var(--ui-s4);
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-xl);
   background: var(--ui-surface-1);
   box-shadow: var(--ui-e4);
@@ -881,7 +881,7 @@
 }
 
 .ab-upgrade--offer .ab-upgrade-row {
-  border-color: rgba(95, 208, 138, 0.45);
+  border-color: rgb(95, 208, 138);
 }
 
 .ab-upgrade-row__label {
@@ -1066,10 +1066,8 @@
   opacity: 0.85;
 }
 
-.ab-age__btn.is-suggested {
-  outline: 3px solid #fff8;
-  outline-offset: 2px;
-}
+/* The suggested age is the gold primary with its "Most new cards" line; no extra ring round it (item 59: a translucent
+   white ring read as a focus ring). */
 
 [data-reduce-motion] .ab-age__capsule,
 [data-reduce-motion] .ab-age__btn {

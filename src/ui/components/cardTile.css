@@ -88,9 +88,10 @@
     var(--frame) 80%,
     color-mix(in srgb, var(--frame) 70%, #fff) 100%
   );
+  /* the metal's top bevel, the ink rim (item 59: the UI's one drawn edge), the cast shadow */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 1px 0 rgba(0, 0, 0, 0.7),
+    0 0 0 var(--ui-rim-w) var(--ui-rim),
     0 5px 10px rgba(0, 0, 0, 0.45);
   transition:
     transform var(--ui-dur-micro) var(--ui-ease-back),
@@ -111,19 +112,12 @@
 .ui-card--power .ui-card__frame {
   --frame: #c9a15a;
 }
-.ui-card--epic .ui-card__frame {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 1px 0 rgba(0, 0, 0, 0.7),
-    0 5px 10px rgba(0, 0, 0, 0.45),
-    0 0 10px rgba(176, 102, 217, 0.3);
-}
+/* Epic and Legendary carry their rarity in the frame's metal and its gem, not in a soft halo (item 59, A3) */
 .ui-card--legendary .ui-card__frame {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 1px 0 rgba(0, 0, 0, 0.7),
-    0 5px 10px rgba(0, 0, 0, 0.45),
-    0 0 14px rgba(245, 184, 46, 0.35);
+    0 0 0 var(--ui-rim-w) var(--ui-rim),
+    0 5px 10px rgba(0, 0, 0, 0.45);
 }
 .ui-card.is-locked .ui-card__frame {
   --frame: #59606e;
@@ -168,7 +162,7 @@
   padding: 0 5px 0 2px;
   border-radius: var(--ui-r-pill);
   background: rgba(8, 10, 14, 0.82);
-  box-shadow: inset 0 0 0 1px rgba(242, 181, 44, 0.35);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #ffe7a3;
   font-size: var(--ui-fs-caption);
   line-height: 1;
