@@ -5167,3 +5167,22 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
 - **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
   age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.
+
+## Items 59 and 60: one cover, overlaps, one drawn edge (FIX59, 2026-12-25)
+
+- **The "turn your screen" cover is the splash.** The loading screen draws its upright state before any script (a
+  phone in the emblem's bronze and ink, its screen showing the lane, turning a quarter); `main.tsx` keeps `#splash`
+  after boot as the game's one cover and adds the i18n line. The app's and the screen host's covers are gone.
+  `UPRIGHT_QUERY` (`src/ui/components/upright.ts`, equal to index.html's rule, checked by an integrity test) covers
+  every touch screen held upright, tablets included, and a narrow desktop window.
+- **Upright pauses like a hidden tab.** `coveredVisibility` adds the query to the session's visibility source: a
+  battle against the AI pauses (reason `hidden`) and waits on its pause menu; a live match keeps its no-pause rule.
+- **Focus frame only for keyboard navigation.** Tab, Shift+Tab and the arrows set `data-kbd` on `<html>`, a pointer
+  press clears it, shortcut keys leave it (`keyboardFocus.ts`). Every focus ring is scoped to `:root[data-kbd]`
+  (gated by `tests/integrity/rims.test.ts`); text fields keep theirs.
+- **One rim token, ink.** `--ui-rim` / `--ui-rim-w` (2 px) / `--ui-rim-w-lg` (3 px); buttons draw the face colour
+  darkened 45 % round face and lip. The slate face keeps `#46536a` (the audit's `#5d6c86` would have cut its label's
+  contrast from 6.7:1 to 4.6:1); text contrast of every changed plate is kept or raised.
+- **Left on purpose:** the War Path's pinned region chip under the node crests (needs a band the nodes avoid), the
+  web manifest's landscape lock (changes how an installed game opens: the owner's call), and finding 2's chip under the
+  notch (the item 55 UI package).
