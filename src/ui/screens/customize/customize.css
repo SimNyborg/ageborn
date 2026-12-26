@@ -2121,7 +2121,7 @@ button.cos-qwheel__slot:active .cos-qb__body {
   height: auto !important;
 }
 
-/* ---- NEW until seen (save v15) --------------------------------------------------------------------- */
+/* ---- New until seen (save v15): the one New label (item 55 ui-11; theme.css --ui-new), paper inside the ink rim */
 .cos-tile__new {
   position: absolute;
   top: 2px;
@@ -2130,14 +2130,12 @@ button.cos-qwheel__slot:active .cos-qb__body {
   padding: 0 7px;
   border: 2px solid var(--ui-ink);
   border-radius: 99px;
-  background: linear-gradient(180deg, #ff7a6a, #e5413a);
-  color: #fff;
+  background: var(--ui-new);
+  color: var(--ui-ink);
   font-size: 11px;
   font-weight: 900;
   line-height: 1.45;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  letter-spacing: 0.01em;
   white-space: nowrap;
   transform: translateX(-50%);
   animation: cos-new-in 420ms var(--ui-ease-back) both;
@@ -2156,14 +2154,14 @@ button.cos-qwheel__slot:active .cos-qb__body {
   }
 }
 
-/* the tab's dot: something NEW waits in it (a pulse that settles, then stays) */
+/* the tab's dot: something new waits in it (a pulse that settles, then stays); the New label's paper in the ink rim */
 .cust-newdot {
   display: block;
   width: 12px;
   height: 12px;
   border: 2px solid var(--ui-ink);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffb3a8 0 22%, #ff6a5a 23% 60%, #d93a33 61%);
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, var(--ui-new) 23%);
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
   animation: cust-newdot-in 520ms var(--ui-ease-back) both, cust-newdot-pulse 1.8s ease-in-out 600ms 3;
 }

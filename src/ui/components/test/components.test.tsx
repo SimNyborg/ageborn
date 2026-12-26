@@ -204,7 +204,7 @@ describe('card tile', () => {
     const el = container!.querySelector('.ui-card')!;
     expect(text(el.querySelector('.ui-card__level')!)).toBe('Lv 3');
     expect(text(el.querySelector('.ui-card__cost')!)).toBe('50');
-    expect(text(el.querySelector('.ui-card__new')!)).toBe('NEW');
+    expect(text(el.querySelector('.ui-card__new')!)).toBe('New');
     expect(text(el.querySelector('[data-testid="copies-bar"]')!)).toBe('4/5');
   });
 
