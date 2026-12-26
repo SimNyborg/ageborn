@@ -5694,3 +5694,22 @@ Answers to REVIEW's round 3 FIX (the crown ring's pale disc); details in `docs/r
   rim (L3) repaints the top 1.35 to 1.4 lu of the silhouette with a lifted copy of the colour beneath, so anything that
   stands proud there (a knob, a ring, a dark opening) becomes a pale cap. Such details sit flush or below that band,
   and no lathe is closed over an opening with a metal finish (its flat cap always takes the white highlight).
+
+## R4 follow-up (release review minor findings; 2026-12-26)
+
+The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; details in each commit's message.
+
+- **An overlay decides once where it mounts** (`usePortalHost`, WP9): under a ScreenHost whose root has not committed
+  yet it renders nothing for one layout pass and then mounts straight into the root, before the frame is painted.
+  Modal, Sheet and the founder welcome use it, so an overlay in the app's first render (Home's fold notice) mounts
+  once and keeps its focus. The ScreenHost's first focus of a route leaves an open dialog's focus alone.
+- **A Commander says so in its bot profile** (`BotProfile.commander`, optional, only ever `true`, in no hash): a
+  General's own touches (Ada and Ivo's weight swap) never apply to a profile that only copies that General's brain,
+  with or without a favourite card.
+- **A recorded sheet's failure is global only when the game cannot go on without it**: a boot sheet, or a decode
+  error before any sheet has decoded (the format). Every other sheet fails on its own and is tried again on the next
+  music cue; a failed era sheet leaves `ambience_battle` as the bed and its far one-shots silent.
+- **Era ambience sheets are let go of as soon as their bed has stopped in another era**, not after the idle minute,
+  and every bed starts at a random place in its loop window.
+- **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
+  with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
