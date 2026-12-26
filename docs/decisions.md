@@ -5845,7 +5845,10 @@ PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
 - **The owner's list is kept in PLAN-2 8.10 as the owner reads it,** in Danish, after review. It says 38 of the 40
   troops get their signature (the two raiders play today's cards, as the owner chose), keeps "even, or within 3 points
   of today's card" with the Carbineer at the limit, has one line for each of 8.9's items and one for G7's two small
-  rows, and carries G2's family scenarios beside the formations question, so every red row reaches the owner.
+  rows, and carries G2's family scenarios beside the formations question: the line loses to chargers and leapers, in a
+  Square or not, and beats the two lobs it used to name, with its Firing Line on or off. So every drop-2 red row
+  reaches the owner. Drop 1's `line_ball` Short row (26.3%) is left out, because it is already on drop 1's list
+  (PLAN 10.8, owner item 6).
 - **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
   probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
   balance window reads the lever on both cards and does not point it at the aim alone.

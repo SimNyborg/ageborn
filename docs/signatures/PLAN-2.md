@@ -1128,7 +1128,8 @@ Mantlet–Riveter pair and the Hussar's G3 reading as reported:
        Blunderbuss, the Grenadier and the Highlander).
   5. **F2 is closed** on 8.2's exit, as 8.9 and this section read it. Item 7 below goes out with both bracketed
      sentences, the second one reworded, and one sentence on the Dreadnought's fix. The owner gets it in the Danish
-     text below, which carries every red row of 8.9's table.
+     text below, which carries every drop-2 red row of 8.9's table. The one row it leaves out, `line_ball` Short
+     26.3%, is drop 1's (Short War has no drop-2 age) and is already on drop 1's list (PLAN 10.8, owner item 6).
 
 **For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator). With the lead's ruling
 both bracketed sentences went in; the second is reworded (the pair is already close in today's game), and one sentence
@@ -1148,10 +1149,11 @@ sends it as written). It is 8.9's list with item 7 above, in the owner's reading
 - items 1, 2, 4, 5 and 6, then item 7 as four lines (the renames, the Hussar, the Land Dreadnought, the expensive
   answers and look-alike pairs with the Iron Mantlet and the Riveter), then items 8 and 9;
 - one added line for G7's two small report rows (no research 30.9%, and the casts per age, whose mean matches drop 1);
-- item 3's question last, with G2's family scenarios beside it (the line still loses to chargers, leapers and lobs,
-  formed or not), and the lead's recommendation.
+- item 3's question last, with G2's family scenarios beside it (the line still loses to chargers and leapers, in a
+  Square or not; the two lobs it used to name lose to it, with the Firing Line on or off: 2.0% and 3.0%, 29.2%
+  and 29.2%), and the lead's recommendation.
 
-> Testen af drop 2 er færdig, og der skal ikke køres flere testrunder.
+> Den store balancetest af drop 2 er færdig, og ingen tal skal rettes nu.
 >
 > 38 af de 40 tropper i Gunpowder- og Industrial-alderen får hver sin særlige evne. Powder Monkey og Dispatch Rider
 > spiller som i dag, som du valgte. Deres raid kommer i en senere runde. Mammoth Matriarch, Hydra og Lindworm får også
@@ -1182,7 +1184,7 @@ sends it as written). It is 8.9's list with item 7 above, in the owner's reading
 >    allerede ligner hinanden. Det tager design og grafik sig af senere.
 > 10. Spotting (blus og mærker, der lader kanoner skyde længere) betyder næsten aldrig noget i rigtige kampe. Det
 >     får et designkig efter denne runde.
-> 11. To små tal om botterne ligger lige over grænsen, men inden for tilfældighederne. En bot, der aldrig forsker,
+> 11. To små tal om botterne ligger lige uden for grænsen, men inden for tilfældighederne. En bot, der aldrig forsker,
 >     vinder 31 % mod en, der gør (grænsen er 30 %). Botternes brug af kræfter i Full War ser lidt lavere ud på ét
 >     mål, men gennemsnittet er som i drop 1. Ingen af dem kræver en ændring.
 > 12. Ældre ting venter til senere: at gemme sig hjemme taber altid mod den svære bot, Mammoth Matriarch har intet
@@ -1190,9 +1192,10 @@ sends it as written). It is 8.9's list with item 7 above, in the owner's reading
 >     stormende kile dårligere, end den skal. Det sidste retter drop 1's første balancerunde.
 >
 > Mit ene spørgsmål: Skal formationerne med? Botterne danner dem sjældent. Mod botter giver Firing Line omkring 3
-> point, mens Square, Wedge, Phalanx (Steam Driller bag Iron Mantlet) og Shield Wall giver under 2. Iron Mantlets
-> Shield Wall koster endda omkring 2,5 point. Linjen taber stadig til stormende ryttere, springere og granater, også
-> i formation. En spiller, der danner dem med vilje, får mere ud af dem. Jeg anbefaler at tage dem alle med, som i
+> point, mens Square, Wedge (for Cuirassier og Steam Golem), Phalanx (Steam Driller bag Iron Mantlet) og Shield Wall
+> giver under 2. Iron Mantlets Shield Wall koster endda omkring 2,5 point. Linjen taber stadig til ryttere, der
+> stormer, og tropper, der springer, også i formation. Granater, som skulle slå linjen, gør det ikke, heller ikke uden
+> formation. En spiller, der danner dem med vilje, får mere ud af dem. Jeg anbefaler at tage dem alle med, som i
 > drop 1. Du kan også slå enkelte fra. Svar "alle med", eller skriv hvilke der skal fra. Jeg skal bruge dit svar, før
 > vi optager videoen til dig.
 
