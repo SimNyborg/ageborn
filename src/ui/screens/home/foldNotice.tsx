@@ -7,6 +7,7 @@
  * closed for good (`services.closeFoldNotice`); meta never shows the explanation twice (`save.foldNotice`).
  */
 import './foldNotice.css';
+import { grantedTier } from '@/content/capsuleTiers';
 import { capsuleTierNameKey, titleNameKey } from '@/content/keys';
 import { carriedStars, conquerorLevels } from '@/content/conquestFold';
 import type { CapsuleTier, ConquestFoldNotice, SaveDoc } from '@/contracts';
@@ -35,7 +36,8 @@ export function carriedGenerals(s: SaveDoc, content: Content): { general: string
 function chestLook(s: SaveDoc, content: Content, chest: ConquestFoldNotice['chests'][number]): { tier: CapsuleTier; crests: number; nameKey: string } {
   const c = s.capsules.pending.find((x) => x.id === chest.capsuleId);
   if (c) return { tier: visibleTier(content.capsules, c), crests: pendingCrests(content.capsules, c), nameKey: pendingNameKey(content.capsules, c) };
-  const tier = content.generals.conquest.milestones.find((m) => m.stars === chest.stars)?.capsule ?? 'silver';
+  // A retired tier (Jade, Platinum) is named as the live tier it is granted as, like every other reward line.
+  const tier = grantedTier(content.capsules, content.generals.conquest.milestones.find((m) => m.stars === chest.stars)?.capsule ?? 'silver');
   return { tier, crests: tierCrests(content.capsules, tier), nameKey: capsuleTierNameKey(tier) };
 }
 
