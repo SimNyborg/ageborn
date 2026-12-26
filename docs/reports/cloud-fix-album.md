@@ -1,5 +1,7 @@
 # Cloud builder FIX-ALBUM: report
 
+DONE fix-album (2026-12-26): REV-ALBUM round 5 PASS on adb58766e053307b0eda6a161eef68e5023cf7e4, merged on main-ipy06f by the orchestrator. Open for others: the portrait side (docs/requests/fix-album-portrait-fling.md, tester.spec.ts:63 in WebKit) goes to the orchestrator's portraits pass. The reviewer's two non-blocking nits are noted: if only the new glide test goes red in CI's WebKit while the landing tests pass, scope its call-order check to Chromium rather than change the jump; a pressed chip state at pointerdown would make the tap feel instant (chip styling, not done here).
+
 ## Round 4 (review round 3 FIX)
 
 READY FOR REVIEW: adb58766e053307b0eda6a161eef68e5023cf7e4 round 4 (docs/reviews/fix-album.md "round 3: FIX"): FIX 1, the glide is back (a `scrollend` counts only at the target), with a unit guard and an e2e guard; both nits; merged with origin/main-ipy06f
