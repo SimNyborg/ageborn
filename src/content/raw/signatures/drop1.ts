@@ -348,8 +348,18 @@ export const drop1: SignatureOverlay = {
     // A18.17.9's teaching node (R2F, PLAN.md 10.9, UI S2-5): Stone L2's tip turns Momentum into a plan, "Hold at the
     // flag, then Charge", since the run-up builds only on Charge (F1-SIM). The War Path line's bot levels join here
     // (SIG-LEAD, after GATES' reads)
+    // The War Path line (R2F, PLAN.md 10.9): a level more than 10 points harder than live on the stand-in or the
+    // starter deck plays its opponent one card level lower (A5.1: 5%). GATES' reads (r2f-gates.md, 200 seeds x 2 sides,
+    // drop - live on the stand-in / the starter deck), as is and at one level lower:
+    // - Bronze L3 (Moss): -7.8 / -14.1, then +4.2 / +2.9
+    // - Bronze L5 (Ledger): -15.6 / -11.9, then -3.5 / -0.8
+    // - Medieval L2 (Ledger): -12.5 / -6.1, then +4.4 / +2.4
+    // Medieval L1 (Kettle, -2.4 / -7.2) keeps its level: one lower makes it 18-20 easier.
     warPathLevels: {
       'wp.stone.l02': { teaches: 'runUp' },
+      'wp.bronze.l03': { botLevel: 1 },
+      'wp.bronze.l05': { botLevel: 1 },
+      'wp.medieval.l02': { botLevel: 2 },
     },
   },
   // The Card Album: the Legion is No. 321 (shown under Bronze)

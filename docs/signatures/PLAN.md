@@ -944,3 +944,20 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
 
   R2F retunes these through each level's opponent card level. The final figures come from GATES' table.
 - **Kettle's first Stone level** got about 11-17 points easier (the wolves' fix).
+
+**GATES' reads and the lead's bot levels** (f2-gates a995d92, `docs/signatures/reports/r2f-gates.md`; drop 1 against live, 200 seeds × 2 sides, drop − live, CIs about ±5-6):
+
+| Level | Stand-in as is | Starter as is | Stand-in at −1 | Starter at −1 | Set |
+|---|---|---|---|---|---|
+| Bronze L3 (Moss) | −7.8 | −14.1 | +4.2 | +2.9 | bot level 2 → 1 |
+| Bronze L5 (Ledger) | −15.6 | −11.9 | −3.5 | −0.8 | bot level 2 → 1 |
+| Medieval L1 (Kettle) | −2.4 | −7.2 [−13.2, −1.3] | +19.5 | +18.0 | kept at 3 |
+| Medieval L2 (Ledger) | −12.5 | −6.1 | +4.4 | +2.4 | bot level 3 → 2 |
+
+- **Medieval L1:** today's setting has the smaller worst gap, and both decks are within ±10. `revert.destrier_knight`
+  closes it fully (+0.4 and −0.6), so the Destrier Knight goes on the first post-switch balance list.
+- **The content hash:** the War Path is not part of it, so drop 1's (d20a3fe7) and drop 2's (8fd22de2) do not move, and
+  no pin moves. GATES' final table names the commit instead.
+- **For the owner:** with these, every early level R2 found harder is within about 4 points of today on both decks.
+  Kettle's Medieval level 1 stays about 2-7 points harder, from the Destrier Knight, and is fixed with the post-switch
+  list. Kettle's first Stone level stays about 11-17 points easier.
