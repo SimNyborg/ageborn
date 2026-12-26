@@ -302,9 +302,11 @@ export function matchSetupFor(save: SaveDoc | null, opponent: OpponentSpec, mode
   // Fort slot" apply (none until F2 turns it on).
   config.sides = applyFortMatchRule({ ...ruled, sides: [ruled.sides[0], withBotForts(ruled.sides[1], content, opponent.generalId, opponent.tier)] }, save, mode).sides;
   // A15.3: whenever the bot gets A6.8's new-player mistakes, the opponent says so (meta adds this
-  // for the opponents it picks; Quick Battle and onboarding match 2 are built here).
+  // for the opponents it picks; Quick Battle and onboarding match 2 are built here). A found player's
+  // spec carries no disclosures at all (design-2, `pickOpponentAt`), so none is added back for one
+  // (release review F2); the bot's handicap itself is unchanged.
   const disclosed =
-    newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
+    !opponent.side.online && newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
       ? { ...opponent, disclosures: [...opponent.disclosures, ROOKIE_DISCLOSURE_KEY] }
       : opponent;
   return {

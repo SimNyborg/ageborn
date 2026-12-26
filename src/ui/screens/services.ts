@@ -104,6 +104,8 @@ export interface UiServices {
   legacySkillAeons(): number;
   /** Closes a one-time notice card for good (clears `flags['notice.<id>']`; B8 step 4). */
   dismissNotice(id: 'capsuleLadder' | 'sundial'): void;
+  /** Closes Home's Conquest fold notice for good (`save.foldNotice`, release review F5; `meta.closeFoldNotice`). */
+  closeFoldNotice(): void;
 
   // ---- cards and plans -----------------------------------------------------------------------
   /** Upgrade (A6.6; `meta.upgrade`). */

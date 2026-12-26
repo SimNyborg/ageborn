@@ -340,6 +340,18 @@ export const SaveDocSchema = v.pipe(
     flags: v.record(v.string(), v.boolean()),
     // Queue item 41 (save v18): absent until the player joins the Daily leaderboard
     board: v.fallback(v.optional(BoardSchema), undefined),
+    // Release review F5 (still save v18): the Conquest fold's one-time Home notice; a damaged one is dropped
+    foldNotice: v.fallback(
+      v.optional(
+        v.object({
+          due: v.boolean(),
+          explain: v.boolean(),
+          chests: v.array(v.object({ stars: count, capsuleId: v.string() })),
+          titles: v.array(v.string()),
+        }),
+      ),
+      undefined,
+    ),
   }),
   v.forward(
     v.check((d) => d.activePlan < d.warPlans.length, 'activePlan must point into warPlans'),

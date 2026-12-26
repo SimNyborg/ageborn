@@ -96,13 +96,16 @@ Use these terms, and never invent a second name for an existing thing.
 |---|---|
 | A player's set of loadouts, one per age | War Plan |
 | The reward containers | Time Capsules (capsules); a tier before "Capsule": Clay, Bronze, Silver, Jade, Gold, Platinum, Aeon |
-| Where a capsule came from | Sundial Capsule, Supply Capsule, Trophy Road Capsule, Age Capsule, Codex Capsule, Conquest Capsule, War Path Capsule |
+| Where a capsule came from | Sundial Capsule, Supply Capsule, Starter Capsule (the onboarding's set capsules), Trophy Road Capsule, Age Capsule, Codex Capsule, Conquest Capsule, War Path Capsule; the tray's source line says it in full ("From the Sundial", "From the Clay meter") |
+| The Clay meter's capsule | Clay Capsule: the meter always makes a Clay-tier capsule, so the tier's name is its name (never "Clay Meter Capsule"); its source line says "From the Clay meter". If the meter ever pays another tier, it needs its own name |
 | The single-player map of battles | War Path |
 | Ranked play against players | Ranked |
-| The trophy ladder against an AI | Ladder |
+| The trophy ladder against an AI | Ladder ("the Ladder vs AI" where Ranked could be meant) |
+| A battle that moves trophies (Ranked and the Ladder) | Trophy battle |
 | A short war against a General of your chosen difficulty | Quick Battle |
 | A war you set up yourself | Skirmish |
-| The Generals' board | Conquest |
+| The Generals' board | Conquest: folded into the War Path in R4 (no card of its own); say where it went, never offer it |
+| The nine Generals' levels on the War Path and what they pay | Conqueror levels; their stars, own or carried from Conquest, are Conqueror stars on the Conqueror track; its milestones are Conqueror chests (the title Conqueror comes with the last) |
 | The day's shared war | Daily Challenge |
 | The board of Daily results (real players who joined) | Leaderboard |
 | The Daily run that counts for it | leaderboard run (any other Daily run is practice) |

@@ -327,8 +327,14 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
                   {t('ui.vs.aiLevel', { n: o.level })}
                 </span>
               )}
+              {/* Release review F7: the epithet wraps to its own line under the chips, or sits beside them where
+                  the screen is short (phones), so it shows at every size without making the card taller. */}
+              {persona ? (
+                <span class="vs__personality" data-testid="vs-personality">
+                  {t(persona.personalityKey)}
+                </span>
+              ) : null}
             </span>
-            {persona ? <span class="vs__personality">{t(persona.personalityKey)}</span> : null}
             {general ? (
               <q class="vs__line" data-testid="vs-line">
                 {t(general.lineKey)}

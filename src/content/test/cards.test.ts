@@ -353,7 +353,7 @@ const POWERS: PowerRow[] = [
   ['nano_mesh', 'Nano Mesh', 'future', 'home', 'snare', 'warPath', 75, 30000, 1000, 6],
   ['orbital_lance', 'Sky Ruler', 'future', 'home', 'sweep', 'starter', 125, 40000, 1000, 4],
   ['point_defense', 'Bottle Rockets', 'future', 'home', 'bombard', 'warPath', 100, 40000, 1000, 4],
-  ['stasis_field', 'Pause Button', 'future', 'home', 'stun', 'warPath', 75, 35000, 1000, 6],
+  ['stasis_field', 'Stop Motion', 'future', 'home', 'stun', 'warPath', 75, 35000, 1000, 6],
   ['drone_swarm', 'Air Mail', 'future', 'field', 'frontBarrage', 'starter', 100, 35000, 1000, 4],
   ['nanite_surge', 'House Call', 'future', 'field', 'mend', 'road', 150, 50000, 500, 8],
   ['emp_blackout', 'Power Cut', 'future', 'field', 'suppress', 'warPath', 125, 60000, 1500, 0],
