@@ -1,6 +1,7 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: efb007a2** (push 12, batch 2: the C8 march for Bronze and Medieval). See "Push 12". Push 11 PASS, merged.
+**READY FOR REVIEW: f199577c** (push 13: REV-MOTION push 12 F1, the Pikeman's stride, and the C8 march for Gunpowder and Industrial). See "Push 13".
+
 
 
 **DONE: batch 1.** REVIEW passed batch 1 round 2 and merged 145c1eca (head 8ba6f3c7) on main-ipy06f. The batch 2
@@ -15,6 +16,54 @@ push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the 
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
 
+## Push 13: the Pikeman's stride (push 12 F1), C8 march for Gunpowder and Industrial
+
+main-ipy06f a359cc00 merged in, clean.
+
+**F1, the Pikeman's feet.** On the march's double-support frames his back toe met his front heel at phone scale, so
+the two boots read as one shape and he glided (`apart 2/8, gap 0`). Heel kick alone did nothing (the march's
+trailing-toe swing does not use it), so I measured the sole band frame by frame: the boots touched, 36 px wide,
+on the contact frames. `march_gait` now takes `toe_off` and `heel_strike`. The Pikeman keeps the jog's full foot
+lift and toe drag, his back foot rolls further onto the toe (52 degrees) and the front lands heel first (26), so a
+gap opens on every plant: `apart 4/8, gap 5.0` (main 4/8, 6.0). Checked frame by frame at 1x; he reads as stepping.
+
+**Nit 1, the Footman:** the same settings, cheap. Gap 7.0 on the plant (was 5.0), `apart 3/8`, the same count.
+
+**Nit 2, a correction to push 12.** I wrote that the march keeps the touchdown frames. It keeps the feet's
+touchdown phases, but the longer stance moves the measured `contacts` from steps 0 and 4 to steps 1 and 5, and
+`naturalSpeedLuPerS` and `strideLu` rise about 1% (Hoplite 86.7 to 87.7). The sim reads neither, and the view uses
+both consistently (the footfalls and the step-and-stop's contact frame now land where the body is lowest). Note
+for MOTION-B45 if it copies the pattern: the contact steps move by one.
+
+**Gunpowder and Industrial.**
+- **Fusilier** marches. The musket bobs half as much, the free arm swings 24 degrees instead of 35, and the Toy
+  Soldier's key still turns.
+- **Grenadier** marches with his waddle kept, a little smaller (sway 6 instead of 8).
+- **Carbineer** marches with the carbine steadier at the port.
+- **Iron Mantlet** keeps his walk. The march measured a bob of 3.6 px, under G2's 4 px floor, because the wheeled
+  mantlet hides most of his body and does not bob; with a shorter stance his sheet also grew past the 1.02 gate.
+  He pushes a cart, so his gait is the push, already low and quiet (lean -4, twist 3). His files are as on main.
+- The Industrial "soldiers" in the audit row are the Carbineer and Iron Mantlet. Harpoon Gunner, Bomb Bowler,
+  Steam Driller, Bandmaster and Flare Spotter are not soldiers in kit, so they keep the jog.
+
+| troop | step px | speed | drift lu | bob px | apart | gate |
+|---|---|---|---|---|---|---|
+| Fusilier | 24.7 | 1.01 | 0.05 | 4.2 | 4/8 | 1.002 (Toy Soldier 0.996) |
+| Grenadier | 25.8 | 1.01 | 0.05 | 4.2 | 4/8 | 1.005 (Fireworks 1.008) |
+| Carbineer | 23.0 | 1.01 | 0.00 | 4.4 | 3/8 | 1.000 |
+| Pikeman | 24.7 | 1.00 | 0.05 | 6.0 | 4/8 | 1.010 |
+| Footman | 24.7 | 1.00 | 0.05 | 4.3 | 3/8 | 1.005 (Tin Can 1.000) |
+
+Feet apart against main (sole band at phone scale): Fusilier 3 to 4 frames, Grenadier and Carbineer the same as
+main within one frame. Level marks and damage bundles re-measured (`anchors_only`, all pass). Evidence:
+`docs/art-round/motion-lib/batch2_gunpowder_industrial_march.jpg`.
+
+Checks on f199577c: typecheck 0, lint 0, vitest 581 files with 11,443 passed and 3 skipped, build 0. `check_timing`
+against main-ipy06f: timing unchanged (168 units). No signature sheet diff against main-ipy06f.
+
+For MOTION-B45: on the Gunpowder and Industrial batch 2 list are the Fusilier, Grenadier and Carbineer; the
+Iron Mantlet is kept on its walk. Next: Modern and Future.
+
 ## Push 12: C8 march, Bronze and Medieval (batch 2)
 
 main-ipy06f 61e76e2a (push 11 and ART-3 push 1 merged) is merged in, clean; ART-3's three scripts (Barrier
@@ -22,7 +71,8 @@ Trooper, Graviton Halberdier, Sandbag Carrier) do not overlap this push.
 
 **The library (C8, opt-in).** `moves.march_gait(jog)` turns a troop's jog Gait into a march and keeps everything
 the sim, the runtime's frame lock and the walk check read: frames, cycle, ground speed, the feet and their
-touchdown phases, so the stride length and the contact frames are the same. It plants each foot for 0.56 of the
+touchdown phases. (Corrected in push 13: the measured contacts move from steps 0 and 4 to 1 and 5, and the
+natural speed and stride rise about 1%; see there.) It plants each foot for 0.56 of the
 cycle (no flight frame: both feet are down around each contact), lifts the foot 0.72x as high and kicks the heel
 back less. `moves.march_v1` is `walk_v3` with the march bob (its lowest point lands on the contact frame, so the
 weight drops onto the planted foot), a squash on the plant, a torso that settles onto the hips, a more upright lean
