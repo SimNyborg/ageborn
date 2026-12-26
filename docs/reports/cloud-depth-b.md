@@ -5,6 +5,19 @@ as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner
 +3.5%, bot card level ±2 shown on VS). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
+## Round 3 (2026-12-26)
+
+READY FOR REVIEW: COMMIT_ID round 2's four nits (REV-DEPTH-B round 2 PASS at fdb001f4); main-ipy06f merged in.
+
+1. The skill tier's tie rule: the doc comment, the request and the report now say it equals A6.8's formula except at
+   exact half steps (MMR 920, ..., 1,820), where it takes the lower tier; the test compares with `roundDiv` at every
+   MMR from 0 to 2,500 and counts the 10 ties.
+2. O2 tells the owner what the switched skill tier changes (800 → II, 1,000 → III, 1,200 → IV, from 1,500 VIII).
+3. The lift direction at card edge −1 reads "mostly down" (L8: 13 of the 23% go up).
+4. R2 points to its answer (S2-2 and (d)).
+
+Code changes: `src/meta/levelStep.ts` (comment only) and `src/meta/test/levelStep.test.ts`. Checks: CHECKS.
+
 ## Round 2 (2026-12-25)
 
 READY FOR REVIEW: fdb001f45f3dae9f8575221b3eddf01fa2a8ccb3 the answers to REV-DEPTH-B round 1 (S1-1, S2-1, S2-2 and the nits); main-ipy06f merged in.
@@ -13,8 +26,8 @@ READY FOR REVIEW: fdb001f45f3dae9f8575221b3eddf01fa2a8ccb3 the answers to REV-DE
 |---|---|---|
 | **S1-1** War Path intro row | `warPathJobs` gives the arm's AI rules only to a utility General (a scripted one plays its script, as `liveBot` does); `runArms` fails on a crashed match (`crashCheck`). Rerun: 0 of 6,400 crashed, every role 160 seeds; intro is live 37.5% [30.8, 44.2] → phase B 36.6% [29.7, 43.4], paired −0.9 [−5.0, +3.1] (it read 27.5% before). The other nine rows are unchanged. | `tools/arms.ts`, `tools/test/depthB.test.ts`; section W |
 | **S2-1** change 5's target | The summary, (c), "What is not done" and O1 now say that SK10's target names Short and Standard: Short and the pooled edge pass, Standard fails both cells. O1 is a neutral choice between keeping +3.5% and measuring +3%. `levelStepBp` stays 350. | summary, (c), O1 |
-| **S2-2** skill tier on the anchors | `skillTierFromAnchors(table, mmr)` in `src/meta/levelStep.ts` (nearest anchor to MMR − 70, ties down): MMR 1,370 gives tier V, the flat VIII-X anchors give VIII, MMR 900 gives III, monotone over 0-2,500, and on A6.8's even anchors it equals today's formula. Section 6 of the request has the switched diffs for `meta/warChest.ts` and `ui/screens/model/progress.ts` (the UI repeats the loop, since it may not import `meta`) and a test that keeps the two equal. I applied the diff locally: typecheck, lint, `supplyWarChest`, `a15` and `tests/integrity` (layers included) passed, and the UI loop equalled the meta function at every MMR from 0 to 2,500 in steps of 7; then I reverted it. | `src/meta/levelStep.ts`, its test, `docs/requests/depth-b-level-step.md` §6 |
-| Nit: R1, how often the bot steps | The model now counts it (`liftShare`, `lift2Share`, `liftUpShare`). Over the 12 criterion 3 cases, after the climb: with the lift cost of 30 the bot's level differs from the arena's in 54% of battles, by two levels in 8.6%, and is above it (VS shows "Cards Lv +n") in 42%; without the cost 77%, 30.7% and 59%. Win rates 59.5-61.7% against 60.0-60.4%. At card edge −1 the steps go down, at +1 and +2 up, at 0 about half each way; at edge +2 the bot steps up in 97-100% of battles either way. | `tools/rating.ts` |
+| **S2-2** skill tier on the anchors | `skillTierFromAnchors(table, mmr)` in `src/meta/levelStep.ts` (nearest anchor to MMR − 70, ties down): MMR 1,370 gives tier V, the flat VIII-X anchors give VIII, MMR 900 gives III, monotone over 0-2,500, and on A6.8's even anchors it equals today's formula except at exact half steps (MMR 920, ..., 1,820), where it takes the lower tier (round 3: the test now compares with `roundDiv`). Section 6 of the request has the switched diffs for `meta/warChest.ts` and `ui/screens/model/progress.ts` (the UI repeats the loop, since it may not import `meta`) and a test that keeps the two equal. I applied the diff locally: typecheck, lint, `supplyWarChest`, `a15` and `tests/integrity` (layers included) passed, and the UI loop equalled the meta function at every MMR from 0 to 2,500 in steps of 7; then I reverted it. | `src/meta/levelStep.ts`, its test, `docs/requests/depth-b-level-step.md` §6 |
+| Nit: R1, how often the bot steps | The model now counts it (`liftShare`, `lift2Share`, `liftUpShare`). Over the 12 criterion 3 cases, after the climb: with the lift cost of 30 the bot's level differs from the arena's in 54% of battles, by two levels in 8.6%, and is above it (VS shows "Cards Lv +n") in 42%; without the cost 77%, 30.7% and 59%. Win rates 59.5-61.7% against 60.0-60.4%. At card edge −1 the steps go mostly down (at L8 13 of the 23% go up), at +1 and +2 up, at 0 about half each way; at edge +2 the bot steps up in 97-100% of battles either way. | `tools/rating.ts` |
 | Nit: Home-cast row on III-VI | `punish --trace-tiers` (default 0,1,2). Tiers III-VI at L4 with the floor: 87.5-97.1% of threatened-gate moments end in a cast (live 11.5-46.6%). | `tools/punish.ts`, `tools/sim-cli.ts`; (b) |
 | Nit: anchors and Arena 1 | Written on the table's comment and in (d): fitted with the whole floor on every seat, while Arena 1's tiers 0-II play `depth-b-a1`; not measured. | `src/content/levelStep.ts`, (d) |
 | Nit: Arena 2 bait guards | The reviewer's run is in (b)'s table (`bait_switch` −0.7 [−6.2, 4.8]; `bait_wave` − `plain_wave` −3.9 [−8.6, 0.7] against live's −4.6); the "not run" line is gone. | (b) |
@@ -286,12 +299,17 @@ For the owner (plain words):
   levels count a bit more in Standard, or try +3%, which I would measure first?
 - **O2.** With the new rules the computer opponents get a little harder outside the Ladder too: the War Path by 0 to
   5.5 points of win rate a level, and Skirmish and the Daily in the same way, since all of them use the same bots.
-  Is that fine, or should these modes keep today's bots?
+  Is that fine, or should these modes keep today's bots? One more thing changes with the switch: the skill tier
+  (which General a War Path or Conquest win must beat to count towards the War Chest, and the Daily's default
+  difficulty) is read from the measured strengths. It reads higher at low ratings and stops at VIII: rating 800
+  gives II (today 0), 1,000 gives III (today 1), 1,200 gives IV (today 3), and from 1,500 it is VIII (today 6 to 10).
+  So counting wins ask for a stronger General early on, and the Daily never defaults to IX or X until phase C.
 
 For the reviewer:
 - **R1.** The level step's lift cost (30 points a level) is mine, not the design's (see (e)). Criterion 3 passes with
   it; without it a weak tier two levels up wins near ties. Keep?
 - **R2.** The brief's "the skill tier reads the same anchors": I found nothing in code that this names. What is it?
+  (Answered: DESIGN A15.9's `skillTier`; done in round 2, S2-2, and in (d).)
 - **R3.** `depth-b-a1`: Arena 1's tiers 0-II keep today's counter depth (SK9b failed at 59.8% otherwise). Fine as
   the Arena 1 exception, or should tier II stay at depth 0 everywhere (2v1 back to 54%)?
 - **R4.** `src/app/matchSetup.ts` (`botProfileFor`) fills the two profile fields: two lines in a file outside my core

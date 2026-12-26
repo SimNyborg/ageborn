@@ -1,3 +1,4 @@
+import { roundDiv } from '@/core';
 import { describe, expect, it } from 'vitest';
 import { content, LEVEL_STEP_LADDER, type LevelStepTable } from '@/content';
 import { DEPTH_B_LIVE } from '@/core';
@@ -116,8 +117,17 @@ describe('level step (item 58 change 3 step 6)', () => {
       expect(t).toBeLessThanOrEqual(10);
       last = t;
     }
-    // on A6.8's even anchors it is A6.8's formula (round((MMR − 870) / 100), ties down)
+    // on A6.8's even anchors it is today's formula, except at exact half steps (920, 1,020, ...), where it takes the
+    // lower tier and roundDiv the upper
     const a68 = { anchors: Array.from({ length: 11 }, (_, t) => 800 + 100 * t), aim: 70 };
-    for (const mmr of [870, 919, 921, 1270, 1500, 1871]) expect(skillTierFromAnchors(a68, mmr)).toBe(Math.max(0, Math.min(10, Math.round((mmr - 870 - 0.001) / 100))));
+    let ties = 0;
+    for (let mmr = 0; mmr <= 2500; mmr += 1) {
+      const today = Math.max(0, Math.min(10, roundDiv(mmr - 870, 100)));
+      if ((mmr - 870) % 100 === 50 && mmr - 870 > 0 && mmr - 870 < 1000) {
+        expect(skillTierFromAnchors(a68, mmr)).toBe(today - 1);
+        ties += 1;
+      } else expect(skillTierFromAnchors(a68, mmr)).toBe(today);
+    }
+    expect(ties).toBe(10);
   });
 });

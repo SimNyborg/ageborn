@@ -146,7 +146,8 @@ Path or Conquest win counts when the General's tier is at least skill tier − 2
 Today both functions use A6.8's formula, `round((MMR − 870) / 100)`; with the switch on, matchmaking reads the
 anchors, so the skill tier must too, or an MMR of 900 reads tier 0 here while matchmaking sees tier III (998).
 `skillTierFromAnchors(table, mmr)` in `src/meta/levelStep.ts` is the tier whose anchor is nearest MMR − 70 (ties to
-the lower tier); on A6.8's even anchors it equals today's formula (a test checks it).
+the lower tier); on A6.8's even anchors it equals today's formula except at exact half steps (MMR 920, 1,020, ...,
+1,820), where it takes the lower tier (a test checks both).
 
 `src/meta/warChest.ts`:
 
