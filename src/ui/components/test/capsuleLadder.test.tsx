@@ -241,7 +241,7 @@ describe('the odds sheet for the longer ladder', () => {
     // Item 55 P1: the card now says what the five-tier ladder changed for this save, in one line.
     expect(text(el.querySelector('#cap-notice-title')!)).toBe('Five capsule tiers');
     // Release review D11: a capsule already earned keeps every card; the retired tiers' rewards come as Silver and Aeon
-    expect(text(el)).toContain('Jade and Platinum are retired. Yours show as Silver and Gold now, with the same cards inside, so you lose nothing.');
+    expect(text(el)).toContain('Jade and Platinum are retired. Any you hold show as Silver and Gold, with the same cards inside, so you lose nothing.');
     expect(text(el)).toContain('New Jade rewards come as Silver, Platinum ones as Aeon.');
     expect(el.querySelectorAll('svg').length).toBeGreaterThanOrEqual(5);
     expect(el.querySelector('[data-testid="capsule-ladder-legacy"]')).toBeNull();
