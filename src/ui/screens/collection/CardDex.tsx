@@ -38,13 +38,17 @@ import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
 
-/** Each age section keeps its laid-out height as the fallback size for when it is lazy again: an engine that does
- *  not remember the size measured during the pass then falls back to the real one, not 420 px (fix-album FIX 1).
+/** Each age section keeps its laid-out height as its size for when it is lazy again. The size is plain px, not
+ *  `auto <h>px`: with `auto`, a section the engine drew before (under another filter) keeps that remembered size,
+ *  which beats the fallback, so after a filter a lazy section can stand a tile row taller than it is. The jump lands
+ *  on that layout, then the section draws in at its real height and, in an engine without scroll anchoring (WebKit),
+ *  the target moves (fix-album round 6: Medieval 217 px off after Missing, at 1280x720). The pass's measure is the
+ *  truth for the shown cards and width; a drawn section shows its real height regardless.
  *  All heights are read before any is written, so the whole album is laid out once, not once per section. */
 function keepSizes(box: HTMLElement): void {
   const secs = Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'));
   const heights = secs.map((sec) => sec.offsetHeight);
-  secs.forEach((sec, i) => sec.style.setProperty('contain-intrinsic-size', `auto ${heights[i]}px`));
+  secs.forEach((sec, i) => sec.style.setProperty('contain-intrinsic-size', `${heights[i]}px`));
 }
 
 /** Where a missing card comes from, in full (the album has room for it). */
