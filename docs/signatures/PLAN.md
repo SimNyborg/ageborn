@@ -961,3 +961,13 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
 - **For the owner:** with these, every early level R2 found harder is within about 4 points of today on both decks.
   Kettle's Medieval level 1 stays about 2-7 points harder, from the Destrier Knight, and is fixed with the post-switch
   list. Kettle's first Stone level stays about 11-17 points easier.
+
+**The final War Path table** (f2-gates c11c87e, `r2f-gates.md`; f2-lead 429c3acf with the content's own bot levels,
+Stone, Bronze and Medieval L1-L5, both decks, 200 seeds × 2 sides a row, 24,000 matches, none crashed):
+- **14 of 15 levels are within ±10 of live on both decks.** The three retuned levels read as GATES' lever reads did.
+  The largest harder gap is Medieval L1 on the starter deck, −7.2.
+- **Stone L4 (Kettle) is the one level out:** +11.4 / +12.9, easier on both decks (PLAY S3-4, the wolves' F1e
+  change). It is reported, not retuned: easier is the safe direction for a new player, and the level stays harder
+  than Stone L1-L3.
+- **R2's War Path condition is met:** no early level is more than 10 points harder for a new player. What is left
+  for R2's exit is REVIEW's spot-check of the five UI S2s.
