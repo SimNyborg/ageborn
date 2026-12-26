@@ -335,6 +335,17 @@ def build(rig):
     rig.part("sabre", g, B.BRASS, finish="metal", outline=0.7)
     rig.track("sabreTip", "sabre", (SX + 7.0, SY, SZ + SABRE))
     _damage_spots(rig)
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at the Marshal's collar on the near side; his bicorne already carries a cream plume, so the hackle goes on the
+    charger's headstall, and he already wears a cream sash, so the moving piece is the crimson aiguillette looping
+    from his near shoulder."""
+    rig.mark_spot_at("token", "karm_r", 3.0, 120.0, 11.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "hhead", (44.0, -2.0, 74.0), 20.0, 7, "hackle")
+    rig.mark_spot_at("motion", "karm_r", -6.0, 124.0, 20.0, 10, "aiguillette", team=True, turn=-5, surface=False)
 
 
 def _damage_spots(rig):

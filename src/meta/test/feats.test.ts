@@ -10,6 +10,9 @@ import { createFeatTracker, featFlag, featList, grantFeats, showFeatHint } from 
 import { ladderWinFor } from '../trophies';
 import { C, M, TestClock, matchInput, scripted } from './helpers';
 
+/** The Dust a promotion paid in the same match (none while the ranks switch is off). */
+const rankDust = (rewards: readonly { kind: string; dust?: number }[]): number => rewards.reduce((n, x) => n + (x.kind === 'rank' ? (x.dust ?? 0) : 0), 0);
+
 const ME: Side = 0;
 const FOE: Side = 1;
 const sec = (s: number): number => Math.round((s * 1000) / TICK_MS);
@@ -154,11 +157,12 @@ describe('granting feats (A15.10)', () => {
     const r = M.applyMatchResult(s, input, C, c);
     expect(r.rewards).toContainEqual({ kind: 'feat', featId: 'photo_finish' });
     expect(r.rewards).toContainEqual({ kind: 'title', title: 'photo_finisher' });
-    expect(r.save.currencies.dust).toBe(s.currencies.dust + 100);
+    // the win also counts toward the ranks; a promotion it brings pays its own Dust (queue item 9)
+    expect(r.save.currencies.dust).toBe(s.currencies.dust + 100 + rankDust(r.rewards));
     expect(r.save.flags[featFlag('photo_finish')]).toBe(true);
     const again = M.applyMatchResult(r.save, input, C, c);
     expect(again.rewards.some((x) => x.kind === 'feat')).toBe(false);
-    expect(again.save.currencies.dust).toBe(r.save.currencies.dust);
+    expect(again.save.currencies.dust).toBe(r.save.currencies.dust + rankDust(again.rewards));
   });
 
   it('the tutorial never grants feats; Skirmish does', () => {

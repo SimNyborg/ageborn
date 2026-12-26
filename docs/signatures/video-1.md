@@ -52,6 +52,12 @@ Re-run it on the final tree before recording: if a beat moved, take the scan's n
 
 ## The shots
 
+**Before recording (R2, D1R2-ART S2-1):** the times below drifted with the tuning. Re-run the scan on the tree that
+ships and take the new times. Shot 3 cannot be found by seed scanning alone, so stage it with the player's own Hold:
+`w1.bronze`, seed 2, train Shield Bearer and Phalangite in turn (tray order 0, 1, 0, 1, 2), Hold at about 900 lu, then
+Charge at 40 s. On 9f9bc0c the Phalanx forms at 12.9 s and holds for 8 s. That is "Hold to form up, then Charge", the
+tactic A18.17.5 wants players to learn.
+
 Lane positions are lu from your base (0) to the AI's base (2,000). "W1" formats are one-age wars.
 
 | # | Mechanic | Format, seed (backups) | You (side 0) | AI (side 1) | What happens (battle time) | Record | Camera |

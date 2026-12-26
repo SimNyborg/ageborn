@@ -18,3 +18,6 @@ The tracks' open questions for the lead are in their reports on their branches: 
 
 ## Rulings round 1: received (orchestrator)
 Merged d93091c (and the I15 gap fixes 72e19cd) into main-ipy06f and relayed section 14.1 to every track. On CONTENT-3 ruling 4 (the pose split): no ART-3 builder runs yet, so the orchestrator runs the re-file locally (the Blender venv is on its machine) and merges it with C3a in one step, re-file first. Keep polling for the next questions.
+
+## Renames from item 55's copy pass (orchestrator)
+fix55-copy (on main-ipy06f) renamed five merged-Future troops: Crystal Guard -> Rock Candy, Asteroid Golem -> Moon Rock, Star Mortar -> Night Light, Swarm Matron -> Bug Nanny, Swarmling -> Nipper (also nine Future and Cosmic powers, four forts and a turret, Shard Spitter -> Geode, which drop 3 does not quote). Drop 3's Strong and Weak lines quote display names: read them through the content's names, never as literals, and check C3b's lines against the new names. merge15's interface answer (section 5) gets the updated name column.

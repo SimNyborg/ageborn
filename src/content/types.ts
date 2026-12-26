@@ -1197,6 +1197,18 @@ export interface AgeRosterShape {
    * twice there. Absent on every live age.
    */
   kits?: number;
+  /**
+   * The age's Album section in headed groups, in this order (item 15's merged Future: the City, the Fleet and the Moon
+   * crews, 3.2 and 5.8). Art direction and copy, not a rule. Each of the age's cards is in exactly one group; absent:
+   * one list, as on every live age.
+   */
+  albumGroups?: AlbumGroup[];
+}
+
+/** A headed group of an age's Album section: its heading (an EN key) and its cards. */
+export interface AlbumGroup {
+  key: string;
+  cards: CardId[];
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;
