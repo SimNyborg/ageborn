@@ -114,8 +114,9 @@ function overlaps(a: Rect, b: Rect): boolean {
 /**
  * Places a `bw` × `bh` bubble next to `t` inside a `W` × `H` screen without covering `t`: above,
  * below, right, then left; the first side with room wins. `top` keeps the HUD top bar free. A side
- * whose bubble would cover one of the `avoid` rects (the minimap strip and its jump buttons) is
- * skipped while another side fits; if none does, the first side with room is used anyway.
+ * whose bubble would cover one of the `avoid` rects (the caller passes the minimap strip with its jump
+ * buttons and the gold counter, each unless it is the target) is skipped while another side fits; if
+ * none does, the first side with room is used anyway.
  */
 export function placeBubble(t: Rect | null, bw: number, bh: number, W: number, H: number, topLimit = 0, avoid: readonly Rect[] = []): BubblePos {
   if (!t) return { placement: 'center', left: (W - bw) / 2, top: H * 0.38 - bh / 2, arrow: 0 };
@@ -180,9 +181,10 @@ function overlapArea(a: Rect, b: Rect): number {
  * Places an untargeted bubble (a hint, a first-seen caption) that must keep clear of its `subject` rects (the troop and
  * the road a drop-3 warning names; REVIEW-D3V): the middle of the screen at 38% height as before, else the left or the
  * right edge at that height, else the same three just under the top bar. The first slot clear of the subject and of
- * `avoid` (the minimap strip) wins, else the first clear of the subject, else the one covering least of it. `prefer`
- * keeps the slot used last while it is still clear, so the bubble does not hop as the plane flies. The edge slots sit
- * inside the screen's safe area (`inset`: a notched phone's sensor housing in landscape; REVIEW-D3V round 2).
+ * `avoid` (the minimap strip and the gold counter) wins, else the first clear of the subject, else the one covering
+ * least of it. `prefer` keeps the slot used last while it is still clear, so the bubble does not hop as the plane
+ * flies. The edge slots sit inside the screen's safe area (`inset`: a notched phone's sensor housing in landscape;
+ * REVIEW-D3V round 2).
  */
 export function placeFree(
   bw: number,
@@ -328,8 +330,9 @@ export function TutorialBubble(p: {
   const box = root?.getBoundingClientRect();
   const W = box?.width ?? 800;
   const H = box?.height ?? 600;
-  // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself.
-  const avoid = prompt.target === 'minimap' ? [] : stripRects(root);
+  // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself, nor the gold
+  // counter unless it is the target (item 59: the Evolve beat's bubble sat on it; it now goes beside the button).
+  const avoid = [...(prompt.target === 'minimap' ? [] : stripRects(root)), ...(prompt.target === 'gold' ? [] : rectOf(root, '[data-testid="hud-gold"]'))];
   let pos: BubblePos;
   if (!rect && subjectRects.length > 0) {
     const prefer = freeSlot.current.id === prompt.id ? freeSlot.current.slot : -1;
@@ -402,6 +405,15 @@ export function TutorialBubble(p: {
       ) : null}
     </>
   );
+}
+
+/** The box of one HUD part in `root` coordinates (a padding of 4 px), or none. */
+function rectOf(root: HTMLElement | null, sel: string): Rect[] {
+  const el = root?.querySelector(sel);
+  if (!root || !el) return [];
+  const b = root.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return r.width > 0 ? [{ x: r.left - b.left - 4, y: r.top - b.top - 4, w: r.width + 8, h: r.height + 8 }] : [];
 }
 
 /** The minimap (strip, base and front buttons) in `root` coordinates (empty without a minimap). */

@@ -203,7 +203,7 @@
   padding: 0 8px;
   border-radius: var(--ui-r-pill);
   background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font-size: 13px;
   letter-spacing: 0;
@@ -211,7 +211,7 @@
 }
 .cos-wheelcount.is-full {
   background: rgba(255, 207, 92, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-gold-hi);
 }
 .cos-sub {
@@ -383,8 +383,8 @@ button.cos-mock__deco.is-empty {
   background: rgba(255, 255, 255, 0.35);
 }
 button.cos-mock__deco.is-picked {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
   background: rgba(255, 229, 138, 0.35);
   animation: cos-sway 3.2s ease-in-out infinite, ui-glow 1.6s ease-in-out infinite;
 }
@@ -794,10 +794,10 @@ button.cos-mock__deco.is-picked {
   text-align: center;
   cursor: pointer;
 }
-.cos-tile__hit:focus-visible,
-.cos-card.cos-tile--plain:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+:root[data-kbd] .cos-tile__hit:focus-visible,
+:root[data-kbd] .cos-card.cos-tile--plain:focus-visible {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
 }
 
 /* the recessed art window */
@@ -942,7 +942,8 @@ button.cos-mock__deco.is-picked {
   min-height: 22px;
   margin-top: auto;
   padding: 2px 4px 3px;
-  border-top: 1.5px solid color-mix(in srgb, var(--plate-line) 50%, transparent);
+  /* the plate's line at half strength over the foot's colour, opaque (item 59): the same seam, no see-through line */
+  border-top: 1.5px solid color-mix(in srgb, var(--plate-line) 50%, var(--plate-sh));
   border-radius: 0 0 10.5px 10.5px;
   background: var(--plate-sh);
 }
@@ -1011,14 +1012,14 @@ button.cos-mock__deco.is-picked {
 .cos-card.is-on {
   box-shadow:
     0 0 0 2.5px var(--ui-gold, #ffcf5c),
-    0 0 14px rgb(255 207 92 / 0.55),
+    0 0 0 4.5px var(--ui-ink),
     0 3px 0 var(--plate-line);
 }
 /* the one tried on in the preview: a gold ring and a "Trying on" tag */
 .cos-card.is-trying {
   box-shadow:
     0 0 0 3px var(--ui-gold, #ffd447),
-    0 0 16px rgb(255 212 71 / 0.55),
+    0 0 0 5px var(--ui-ink),
     0 3px 0 var(--plate-line);
   transform: translateY(-2px);
 }
@@ -1209,9 +1210,9 @@ button.cos-mock__deco.is-picked {
   box-shadow: 0 1px 0 #4a3410;
   transition-duration: var(--ui-dur-press, 70ms);
 }
-.cos-atlas:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+:root[data-kbd] .cos-atlas:focus-visible {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
 }
 .cos-atlas__globe {
   display: grid;
@@ -1420,9 +1421,9 @@ button.cos-mock__deco.is-picked {
 button.cos-qwheel__slot:active .cos-qb__body {
   transform: translateY(1px) scale(0.96);
 }
-button.cos-qwheel__slot:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+:root[data-kbd] button.cos-qwheel__slot:focus-visible {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
   border-radius: 14px;
 }
 .cos-qb--empty .cos-qb__body {
@@ -1538,9 +1539,7 @@ button.cos-qwheel__slot:focus-visible {
 }
 .cos-stage__plate.is-trying {
   border-color: var(--ui-gold, #ffd447);
-  box-shadow:
-    0 0 0 1px var(--ui-ink),
-    0 0 12px rgb(255 212 71 / 0.45);
+  box-shadow: 0 0 0 2px var(--ui-ink);
 }
 /* ---- the Damage toggle (round 3): an icon with four pips in the live stage's top corner -------------
    A keep that cracks with the stage over four pips (the first is the whole base), 44 px, over the sky
@@ -1588,8 +1587,8 @@ button.cos-qwheel__slot:focus-visible {
     linear-gradient(180deg, #7a5546, #4a3026);
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.16),
-    0 0 0 2px rgb(255 150 70 / 0.5),
-    0 0 12px rgb(255 138 43 / 0.45),
+    0 0 0 2px #ff9646,
+    0 0 0 4px var(--ui-ink),
     0 3px 0 var(--ui-ink);
 }
 .cos-dmg[data-pressed],
@@ -1600,9 +1599,9 @@ button.cos-qwheel__slot:focus-visible {
     inset 0 2px 0 rgb(0 0 0 / 0.2),
     0 1px 0 var(--ui-ink);
 }
-.cos-dmg:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+:root[data-kbd] .cos-dmg:focus-visible {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
 }
 .cos-dmg__icon {
   grid-area: icon;
@@ -1839,9 +1838,7 @@ button.cos-qwheel__slot:focus-visible {
 .cos-spot.is-picked {
   border: 3px solid var(--ui-gold);
   background: rgb(255 229 138 / 0.16);
-  box-shadow:
-    0 0 0 1px var(--ui-ink),
-    0 0 12px rgb(255 212 71 / 0.75);
+  box-shadow: 0 0 0 2px var(--ui-ink);
 }
 .cos-spot.is-picked.is-empty {
   background: rgb(255 229 138 / 0.3);
@@ -1850,9 +1847,9 @@ button.cos-qwheel__slot:focus-visible {
 .cos-spot:active {
   transform: scale(0.92);
 }
-.cos-spot:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
+:root[data-kbd] .cos-spot:focus-visible {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
 }
 @media (hover: hover) {
   .cos-spot:hover {
@@ -1946,9 +1943,10 @@ button.cos-qwheel__slot:focus-visible {
   min-height: 40px;
   animation: ui-fade 200ms var(--ui-ease-out) both;
 }
+/* rows are parted by an opaque dark seam in the panel's tone (item 59), not a see-through white line */
 .cos-stinfo__row + .cos-stinfo__row {
   padding-top: 6px;
-  border-top: 2px solid rgb(255 255 255 / 0.08);
+  border-top: 2px solid color-mix(in srgb, var(--ui-ink) 55%, #2c3443);
 }
 .cos-stinfo__gem {
   display: grid;

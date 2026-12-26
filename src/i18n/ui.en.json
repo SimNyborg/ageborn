@@ -144,9 +144,6 @@
     "age": {
       "picker": "Age"
     },
-    "rotate": {
-      "text": "Rotate your device"
-    },
     "error": {
       "generic": "That didn't work. Try again.",
       "notEnoughAmber": "Not enough Amber",
@@ -194,7 +191,6 @@
     "home": {
       "gameName": "Ageborn",
       "title": "Home",
-      "suggested": "Next: {name}",
       "openProfile": "Open your profile",
       "battle": "Battle",
       "nextOpponent": "Next opponent",
@@ -1067,7 +1063,7 @@
       "quick": "Quick",
       "daily": "Daily",
       "skirmish": "Skirmish",
-      "friend": "Friend Duel",
+      "friend": "Duel",
       "online": "Online"
     },
     "modesPanel": {

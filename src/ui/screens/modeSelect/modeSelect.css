@@ -176,9 +176,8 @@
   border-radius: 50%;
   overflow: hidden;
   background: #3a4458;
-  box-shadow:
-    0 4px 0 rgba(0, 0, 0, 0.4),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+  /* the portrait fills the frame, so the ink border is the whole rim (item 59: the light inner ring it hid is gone) */
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
 }
 .mode-art__medal .ui-general {
   width: 100% !important;

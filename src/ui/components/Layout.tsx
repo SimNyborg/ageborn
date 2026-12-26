@@ -6,8 +6,8 @@
  *   from the tokens: header 44 / 40 short / 56 regular, action bar 64 / 56 / 80.
  * - `ActionBar`: tertiary at the left edge, secondary left of the primary, primary at the right.
  * - `Panel`: a slate surface for grouped content.
- * - `RotateOverlay`: "Rotate your device" shown in portrait (A2.1, C5 #44), CSS-driven so it needs
- *   no resize listener.
+ * The portrait "turn your screen" cover (A2.1, C5 #44) is the game's splash scene, kept after boot (item 60:
+ * index.html, `src/app/main.tsx`, `upright.ts`).
  */
 import type { ComponentChildren } from 'preact';
 import { IconButton } from './Button';
@@ -107,18 +107,6 @@ export function Panel(p: {
       ) : null}
       <div class="ui-panel__body">{p.children}</div>
     </section>
-  );
-}
-
-export function RotateOverlay() {
-  const { t } = useKit();
-  return (
-    <div class="ui-rotate" data-testid="rotate-overlay" role="alert" aria-live="assertive">
-      <div class="ui-rotate__phone" aria-hidden="true">
-        <i />
-      </div>
-      <p class="ui-rotate__text">{t('ui.rotate.text')}</p>
-    </div>
   );
 }
 

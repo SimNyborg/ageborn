@@ -5450,6 +5450,82 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
 
+## Items 59 and 60: one cover, overlaps, one drawn edge (FIX59, 2026-12-25)
+
+- **The "turn your screen" cover is the splash.** The loading screen draws its upright state before any script (a
+  phone in the emblem's bronze and ink, its screen showing the lane, turning a quarter); `main.tsx` keeps `#splash`
+  after boot as the game's one cover and adds the i18n line. The app's and the screen host's covers are gone.
+  `UPRIGHT_QUERY` (`src/ui/components/upright.ts`, equal to index.html's rule, checked by an integrity test) covers
+  every touch screen held upright, tablets included, and a narrow desktop window.
+- **Upright pauses like a hidden tab.** `coveredVisibility` adds the query to the session's visibility source: a
+  battle against the AI pauses (reason `hidden`) and waits on its pause menu; a live match keeps its no-pause rule.
+- **Focus frame only for keyboard navigation.** Tab, Shift+Tab and the arrows set `data-kbd` on `<html>`, a pointer
+  press clears it, shortcut keys leave it (`keyboardFocus.ts`). Every focus ring is scoped to `:root[data-kbd]`
+  (gated by `tests/integrity/rims.test.ts`); text fields keep theirs.
+- **One rim token, ink.** `--ui-rim` / `--ui-rim-w` (2 px) / `--ui-rim-w-lg` (3 px); buttons draw the face colour
+  darkened 45 % round face and lip. The slate face keeps `#46536a` (the audit's `#5d6c86` would have cut its label's
+  contrast from 6.7:1 to 4.6:1); text contrast of every changed plate is kept or raised.
+- **Left on purpose:** the War Path's pinned region chip under the node crests (needs a band the nodes avoid), the
+  web manifest's landscape lock (changes how an installed game opens: the owner's call), and finding 2's chip under the
+  notch (the item 55 UI package).
+
+### Review round 1 follow-up (FIX59-M, 2026-12-26)
+
+- **The capsule show's buttons are the kit's buttons in look.** Skip, Open next, Open all, Done, Equip now and the odds
+  panel's Close keep their own markup (WP10) but draw the `.ui-btn` edge: the face colour darkened 45 % round face and
+  lip, one hard highlight band (16 % on slate, 24 % on gold and green), no hairline, no white inner line. Equip now
+  takes the kit's progress green. With `data-kbd` they wear the kit's focus frame on the face, lip and rim kept.
+- **The honesty line is one parchment slip everywhere**: the odds sheet, the show's odds panel and the line over the
+  first capsule (ink rim, ink text).
+- **Arrow keys, Home and End mark keyboard navigation only when they move focus** (a roving group: tab lists, age
+  pickers, segments, card grids). Everywhere else they are game keys (battle camera and lead, the War Path map), so a
+  later script focus never shows the frame. Tab still always does.
+- **The rims gate knows the slate edge by every name** (`#6b7890`, its rgba, `--ui-edge` and any alias, inside
+  `color-mix()`) and also refuses a thin translucent frame (a 1 px border or ring in a see-through colour that is not
+  ink-dark). Allowed with a reason: an empty pip's socket light (council and escalation pips) and the bevel of the gold
+  medallion round an Age Power reward. A focus rule draws when its box-shadow or its outline draws, each on its own.
+- **No seat colour before an opponent is known**: the Home plate's silhouette tile has the ink rim, not a slate ring.
+
+### Review round 2 follow-up (FIX59-M, 2026-12-26)
+
+- **A thin frame is anything under 2 px.** The rims gate reads a border, outline or ring of 0.5, 1 or 1.5 px (or
+  `thin`) as a hairline, whether its colour sits in the same value, in a `border-color` beside the width (or in a state
+  rule over the base rule that sets it), or in a custom property (resolved across every sheet). An 8-digit hex alpha
+  counts as see-through unless it is `ff`. A focus rule also draws when it sets a border colour or a ring's custom
+  property such as `--ui-focus-frame`. Allowed with a reason, as well as the two kept before: the bone bevel inside a
+  keyword badge's ink rim (a disc's shine, the class badge's twin).
+- **The capsule ladder notice takes the ink rim** of the capsule stage and tiles beside it, on the Capsules tab and in
+  the odds sheet; its padding gives the width back, so its text keeps its line breaks.
+- **The "★n" crest badge is the drum's crest in small**: dark enamel with the opaque parchment contour every capsule
+  drum has, not a see-through bone line.
+- **State rims in the HUD are opaque**: the current speed in Ask for speed (a dimmed gold ring inside the face, the ink
+  line kept), the Catching up coin, and the band under the usable Fort pads (your colour a shade darker, no glow: the
+  pads carry the glow). The Result's cause coin is an ink coin with the ink rim and a top light.
+- **The one-time deck hint's pointer belongs to its edge**: on Home a tail of the note (its face inside the ink rim), on
+  Army the opaque gold of the band it grows from.
+- **Overlap allow-list entries name where they show** (`seen` in `overlap.spec.ts`); the test there fails once an entry
+  no longer matches, so a fixed overlap leaves the list. The unused Home Battle button (and its string) is gone.
+
+### Review round 3 follow-up (FIX59-M, 2026-12-26)
+
+- **A faint 2 px line is a hairline too.** The rims gate also refuses a light see-through frame of exactly 2 px whose
+  colour shows at about 30 % or less (`2px solid rgba(255, 255, 255, 0.18)`): at that strength a 2 px line draws as the
+  same hairline. A `color-mix()` with `transparent` counts by its weighted alpha.
+- **The emote wheel's Mute is a HUD option** like the quick-chat pills above it (the HUD face, the ink line, the top
+  light, the lip). Muted, its face turns an opaque deep red with an opaque red rim inside the ink line. The wheel's rows
+  are parted by an ink seam.
+- **Dividers inside a dark panel are an opaque dark seam** (the wheel's rows, the cosmetic stage info's rows), not a
+  see-through white line.
+- **The connected dot is a drawn green gem**: the ink line round it and a light on its top (Home's ranked "Online",
+  the dev-only online hub's "Connected", the live menu's header), not a see-through green halo.
+- **The Result's stopping cards take the ink rim**, each kind's colour laid inside it as an opaque band (the tone the
+  old see-through ring showed over the panel); the Feats cards' see-through inner ring is a top light; the Mode select
+  medal's inner ring, hidden under its portrait, is gone.
+- **The Conquest fold notice's Generals tray and reward rows take the ink rim**, the padding giving back the pixel.
+- **Left as they are:** the council's ready halo and done toast (2 px gold at 55 and 60 % with a glow: an event's
+  signal like the claimable quest, above the gate's strength) and the Collection's "?" disc on unknown dex tiles (a
+  marker on art, 35 %).
+
 ## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
 
 - **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home

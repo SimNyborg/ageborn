@@ -609,7 +609,7 @@
   max-width: 260px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   /* Solid: nothing behind the tip (the power hint, the lane) may show through its text. */
   background: linear-gradient(var(--hud-panel-hi), var(--hud-panel-hi)), #12161e;
@@ -910,9 +910,8 @@
   height: 14px;
   border-radius: 7px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--hud-me) 34%, transparent), color-mix(in srgb, var(--hud-me) 16%, transparent));
-  box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--hud-me) 60%, transparent),
-    0 0 12px color-mix(in srgb, var(--hud-me) 30%, transparent);
+  /* a painted strip (item 59): its edge is your colour a shade darker and opaque, with no glow; the pads glow */
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hud-me) 70%, #0b0e14);
   animation: hud-fade var(--ui-dur-small) var(--ui-ease-out);
 }
 
