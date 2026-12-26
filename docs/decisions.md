@@ -5503,3 +5503,25 @@ screenshots in `docs/reports/cloud-founder35.md`.
 - **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
   floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
 - **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.
+
+## Lazy list portraits on slow engines (PORTRAITS; WP9 components; 2026-12-26)
+
+- **A list rests only after two animation frames without a scroll event, and 120 ms** (`PORTRAIT_REST_FRAMES`,
+  `PORTRAIT_REST_MS` in `portraitPx.ts`), however long the frames. The time alone read a moving list as resting on a
+  slow engine, where the album's pre-jump and its glide reach the page a second apart (CPU 6x), so full sizes started
+  between the two (`docs/requests/fix-album-portrait-fling.md`, suggestion 1). A per-list frame watch counts the frames
+  and runs only while the list moves. Over the album's chip sequence on a quiet machine (CPU 4x and 6x) it starts about
+  20-25 % fewer full sizes, with about 10-25 % less long-task time.
+- **The first scroll event after a rest counts its move over at most 120 ms**, not over the whole rest: in the album at
+  CPU 6x a 220 px move 4.9 s after the last scroll read as 45 px/s, under the fling guard, and full sizes started.
+- **A sharpen keeps the tile's picture in its own img.** The new size takes the tile's img at once and the replaced
+  picture comes in a second img after it, over it, and fades out (`.ui-art__prev.is-leaving`). It used to be a picture
+  under, inserted before the tile's img and removed after the fade, so a tile's first img could be the one about to go
+  (tester.spec.ts on CI's WebKit, 0 wide). For opaque portraits the old fading out over the new is the same blend.
+- **No blob URL or drawn canvas for the full sizes yet** (suggestion 3). Measured in Chromium: a 224 px full size costs
+  about 3 ms to compose and 8 ms to encode at CPU 4x, and the encodes are about 11 % of the album's long tasks over the
+  chip sequence. A blob URL keeps the PNG encode: `toBlob` is the same encoder, which Chromium runs in idle time that a
+  busy page does not have (20 portraits came back after 1.0-2.2 s, against 14-410 ms for `toDataURL`), and a blob URL
+  decoded slower than a data URL (1.4-2.7 ms against 0.2-0.4 ms each at CPU 1x). Revoking them would need reference
+  counts across the provider's and the UI's byte-bounded caches, which count a URL's length as its bytes. Only drawing
+  the canvas itself saves the encode, and that changes `ArtProvider.portrait` and every portrait's img.
