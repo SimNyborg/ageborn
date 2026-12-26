@@ -6015,3 +6015,34 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
 - **Era sheets are encoded CELT-only** (A3 fix, POLISH-ART): `install_rec.py --opus-application lowdelay`. With the
   default `audio` application libopus coded dark beds in SILK/CELT hybrid mode, which dulled their mids and coded a
   loop's two margins differently. Re-encode the Ancient sheet the same way if it is ever rebuilt.
+
+## Signatures drop 2 (SIG-LEAD, the ruling on job 3's two readings): F2 closes (2026-12-26)
+
+PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
+- **The Iron Mantlet–Riveter G4 pair is reported, not tuned.** It reads 0.937 on today's live matrix, 0.918 on drop
+  1's and 0.940 on X2; like for like (without the Dreadnought's crew, the Tinker's summons and the Sapper's 50s) 0.918,
+  0.907 and 0.933. So it sits on the 0.92 line in today's game and drop 2 adds about 0.015. Their difference is a role
+  the duels do not see (a Cover front, and the Shatter that breaks it), and a number would move the Mantlet's G1 row
+  and X2. It goes to design and ART after the switch-on with the other look-alike pairs.
+- **The Hussar is live debt; its three names stay as the tuning target.** No Gunpowder card scores 55 against it on the
+  live matrix either, and drop 2 does not cause it. It goes on the owner's list beside the Matriarch and comes first in
+  the first balance window (its own numbers; the Fusilier's name read in the Square scenario).
+- **The Land Dreadnought names only the Trench Mortar.** A card names what wins while a winner exists. The Harpoon
+  Gunner's 15-point fall comes from the crew's two Carbineers forming a Firing Line (line role off: 64.0, drop 1's
+  value), so the first balance window bails the crew out without a formation role, and the name comes back with it.
+- **The Wall Gunner's Strong line no longer says it reaches supports behind the front:** it shoots armored first, then
+  the nearest. It now says its long gun outranges them, with the same three names. Its anti-heavy identity (it loses to
+  all three Gunpowder heavies) is a balance item for the first window, not a wording fix.
+- **The Voltigeurs keep the held-back Powder Monkey;** the round that ships its raid renames it to the Hussar alone and
+  rewrites both raiders' Strong lines in the same commit.
+- **F2 is closed.** The owner's list goes out with item 7 as 8.10 words it, and one question: ship the formations.
+- **The owner's list is kept in PLAN-2 8.10 as the owner reads it,** in Danish, after review. It says 38 of the 40
+  troops get their signature (the two raiders play today's cards, as the owner chose), keeps "even, or within 3 points
+  of today's card" with the Carbineer at the limit, has one line for each of 8.9's items and one for G7's two small
+  rows, and carries G2's family scenarios beside the formations question: the line loses to chargers and leapers, in a
+  Square or not, and beats the two lobs it used to name, with its Firing Line on or off. So every drop-2 red row
+  reaches the owner. Drop 1's `line_ball` Short row (26.3%) is left out, because it is already on drop 1's list
+  (PLAN 10.8, owner item 6).
+- **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
+  probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
+  balance window reads the lever on both cards and does not point it at the aim alone.
