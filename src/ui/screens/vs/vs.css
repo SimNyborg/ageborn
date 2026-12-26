@@ -222,6 +222,17 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* The trophies line under each name (yours, and the found player's trophies, arena and signal) is text on the sky
+   too, so it wears the epithet's ink outline and hard drop (R5 review R16; release review F7). */
+.vs__row--stat {
+  color: #fff3dc;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
+.vs__row--stat svg {
+  filter: drop-shadow(0 2px 0 var(--ui-ink));
+}
 /* The foe's chips row also holds the epithet: on its own line under the chips (the card's 6 px gap), or beside them
    on short screens (release review F7). */
 .vs__card--foe .vs__row {
