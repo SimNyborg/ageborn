@@ -18,6 +18,9 @@ import type { StripJob, StripReply } from '../adapters/spriteStripWorker';
 
 const footmanText = Object.values(import.meta.glob<string>('/public/art/units/medieval/footman.json', { eager: true, query: '?raw', import: 'default' }))[0]!;
 const footman = JSON.parse(footmanText) as StripSheet & { frames: Record<string, { anchor: { x: number; y: number }; sourceSize: { w: number; h: number } }> };
+// the idle clip as the sheet describes it (its steps and length), so a re-rendered idle cannot break these tests
+const idleClip = (JSON.parse(footmanText) as { meta: { ageborn: { clips: { idle: { sequence: number[]; durationMs: number } } } } }).meta.ageborn.clips.idle;
+const IDLE_STEPS = idleClip.sequence.length;
 
 const INFO: StripInfo = { frames: 6, cell: 160, ms: 920, feet: [70, 150], pxPerLu: 1.4, headLu: 66, box: [40, 110, 20, 155] };
 const ART: StripArt = { url: 'data:image/png;base64,AAAA', info: INFO };
@@ -40,7 +43,7 @@ describe('strip requests and layouts through the portrait channel', () => {
 describe('the strip layout', () => {
   it("fits the clip's frames and team twins into 96% of a cell, standing 2% above its bottom edge", () => {
     const l = stripLayout(footman, 'idle', 160, { heightLu: 68, headLu: 66 })!;
-    expect(l.frames).toHaveLength(6);
+    expect(l.frames).toHaveLength(IDLE_STEPS);
     expect(l.frames.every((f) => f.team !== null)).toBe(true);
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -68,7 +71,7 @@ describe('the strip layout', () => {
     expect(l.info.feet[1]).toBeCloseTo(l.oy + feetY * l.k, 1);
     // the sheet draws 1.23 px per lu; the cell scales it by k
     expect(l.info.pxPerLu).toBeCloseTo(l.k * 1.23, 3);
-    expect(l.info).toMatchObject({ frames: 6, cell: 160, ms: 920, headLu: 66 });
+    expect(l.info).toMatchObject({ frames: IDLE_STEPS, cell: 160, ms: idleClip.durationMs, headLu: 66 });
     // the box is the atlas view's idle extent (`extentLu`: the base frames' trimmed rectangles from the feet)
     let front = 0;
     let top = 0;
@@ -120,7 +123,7 @@ describe('drawing a strip', () => {
     expect(at).toBeGreaterThan(0);
     expect(calls.slice(at - 4, at)).toEqual(['tmp.clear', `tmp.draw sheet source-over ${Math.round(l.ox + l.frames[2]!.team!.spriteSourceSize.x * l.k)}`, 'tmp.fill multiply #2f7df6', `tmp.draw sheet destination-in ${Math.round(l.ox + l.frames[2]!.team!.spriteSourceSize.x * l.k)}`]);
     expect(calls[at + 1]).toBe(`main.draw sheet source-over ${Math.round(320 + l.ox + l.frames[2]!.base.spriteSourceSize.x * l.k)}`);
-    expect(calls.filter((c) => c.startsWith('main.draw sheet'))).toHaveLength(6);
+    expect(calls.filter((c) => c.startsWith('main.draw sheet'))).toHaveLength(IDLE_STEPS);
   });
 
   it("fingerprints the renderer by its drawing code, helpers and constants (a release that changes it never meets an old strip)", () => {

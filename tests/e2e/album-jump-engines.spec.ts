@@ -6,7 +6,8 @@
  * - `interrupted`: a smooth scroll stops early, as WebKit's does when the layout changes under it
  * - `no-smooth-start`: a smooth scroll request never moves at all
  * - `instant`: the engine has no smooth scrolling and jumps at once
- * - `late-layout`: the measuring pass applies a few frames late, so the first read of the target is stale
+ * - `no-measure`: the measuring pass has no effect at all (no scroll anchoring either), so every target read before
+ *   the landing is stale and the sections near it draw in only after the scroll
  * - `no-scrollend`: the engine has no `scrollend` event (older WebKit), so the jump falls back to watching frames
  * - `forget-sizes`: no scroll anchoring (as in WebKit), and the sizes measured during the pass are not remembered, so
  *   sections near the landing draw in again after it (review FIX 1)
@@ -16,7 +17,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { pastOnboarding, requireFlow, watchPage } from './helpers';
 
-type Case = 'interrupted' | 'no-smooth-start' | 'instant' | 'late-layout' | 'no-scrollend' | 'forget-sizes';
+type Case = 'interrupted' | 'no-smooth-start' | 'instant' | 'no-measure' | 'no-scrollend' | 'forget-sizes';
 
 /** Installs one engine difference into the page (runs before any app code). */
 function install(page: Page, c: Case): Promise<void> {
@@ -59,16 +60,14 @@ function install(page: Page, c: Case): Promise<void> {
         intoView.call(this, smooth(o) ? { ...(o as ScrollIntoViewOptions), behavior: 'auto' } : o);
       };
     }
-    if (mode === 'late-layout') {
-      // the album's measuring class lands 50 ms after it is asked for, so the sections lay out late
-      const add = DOMTokenList.prototype.add;
-      DOMTokenList.prototype.add = function (this: DOMTokenList, ...tokens: string[]) {
-        if (tokens.includes('is-measuring')) {
-          window.setTimeout(() => add.apply(this, tokens), 50);
-          return;
-        }
-        add.apply(this, tokens);
-      };
+    if (mode === 'no-measure') {
+      // the measuring pass has no effect at all and nothing anchors the scroll: every lazy section near the landing
+      // draws in only after the scroll, and the jump must follow it there
+      document.addEventListener('DOMContentLoaded', () => {
+        const css = document.createElement('style');
+        css.textContent = '* { overflow-anchor: none !important } .dex.is-measuring .dex-age { content-visibility: auto !important }';
+        document.head.appendChild(css);
+      });
     }
     if (mode === 'no-scrollend') {
       for (const p of [HTMLElement.prototype, Element.prototype, Document.prototype, Window.prototype] as object[]) {
@@ -93,7 +92,7 @@ function topOf(page: Page, age: string): Promise<number> {
   }, age);
 }
 
-for (const c of ['interrupted', 'no-smooth-start', 'instant', 'late-layout', 'no-scrollend', 'forget-sizes'] as const) {
+for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-scrollend', 'forget-sizes'] as const) {
   test(`the age-chip jump lands when the engine differs: ${c}`, async ({ page }) => {
     requireFlow('boot');
     const problems = watchPage(page);

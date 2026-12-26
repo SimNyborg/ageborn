@@ -2,18 +2,18 @@
  "frames": {
   "dragoon_idle_00": {
    "frame": {
-    "x": 276,
-    "y": 1187,
-    "w": 247,
-    "h": 319
+    "x": 1579,
+    "y": 314,
+    "w": 253,
+    "h": 305
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 356,
-    "y": 208,
-    "w": 247,
-    "h": 319
+    "x": 353,
+    "y": 227,
+    "w": 253,
+    "h": 305
    },
    "sourceSize": {
     "w": 820,
@@ -26,18 +26,18 @@
   },
   "dragoon_idle_00_team": {
    "frame": {
-    "x": 1414,
-    "y": 1562,
-    "w": 126,
-    "h": 198
+    "x": 3224,
+    "y": 2,
+    "w": 131,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 377,
-    "y": 248,
-    "w": 126,
-    "h": 198
+    "x": 374,
+    "y": 266,
+    "w": 131,
+    "h": 188
    },
    "sourceSize": {
     "w": 820,
@@ -50,18 +50,18 @@
   },
   "dragoon_idle_01": {
    "frame": {
-    "x": 368,
-    "y": 679,
-    "w": 248,
-    "h": 317
+    "x": 2,
+    "y": 648,
+    "w": 249,
+    "h": 313
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 357,
-    "y": 211,
-    "w": 248,
-    "h": 317
+    "x": 355,
+    "y": 217,
+    "w": 249,
+    "h": 313
    },
    "sourceSize": {
     "w": 820,
@@ -74,18 +74,18 @@
   },
   "dragoon_idle_01_team": {
    "frame": {
-    "x": 2403,
-    "y": 203,
-    "w": 127,
-    "h": 197
+    "x": 2772,
+    "y": 272,
+    "w": 129,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 376,
-    "y": 251,
-    "w": 127,
-    "h": 197
+    "x": 374,
+    "y": 257,
+    "w": 129,
+    "h": 193
    },
    "sourceSize": {
     "w": 820,
@@ -98,18 +98,18 @@
   },
   "dragoon_idle_02": {
    "frame": {
-    "x": 899,
-    "y": 1278,
-    "w": 250,
-    "h": 310
+    "x": 2,
+    "y": 2,
+    "w": 249,
+    "h": 320
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 357,
-    "y": 220,
-    "w": 250,
-    "h": 310
+    "x": 353,
+    "y": 207,
+    "w": 249,
+    "h": 320
    },
    "sourceSize": {
     "w": 820,
@@ -122,18 +122,18 @@
   },
   "dragoon_idle_02_team": {
    "frame": {
-    "x": 2025,
-    "y": 605,
-    "w": 129,
-    "h": 193
+    "x": 295,
+    "y": 964,
+    "w": 126,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 375,
-    "y": 259,
-    "w": 129,
-    "h": 193
+    "y": 247,
+    "w": 126,
+    "h": 199
    },
    "sourceSize": {
     "w": 820,
@@ -146,18 +146,18 @@
   },
   "dragoon_idle_03": {
    "frame": {
-    "x": 1376,
-    "y": 630,
-    "w": 255,
-    "h": 302
+    "x": 511,
+    "y": 318,
+    "w": 252,
+    "h": 311
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 354,
-    "y": 227,
-    "w": 255,
-    "h": 302
+    "y": 218,
+    "w": 252,
+    "h": 311
    },
    "sourceSize": {
     "w": 820,
@@ -170,18 +170,18 @@
   },
   "dragoon_idle_03_team": {
    "frame": {
-    "x": 2348,
-    "y": 1386,
-    "w": 131,
-    "h": 189
+    "x": 2770,
+    "y": 668,
+    "w": 129,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 374,
-    "y": 265,
-    "w": 131,
-    "h": 189
+    "x": 376,
+    "y": 257,
+    "w": 129,
+    "h": 193
    },
    "sourceSize": {
     "w": 820,
@@ -194,18 +194,18 @@
   },
   "dragoon_idle_04": {
    "frame": {
-    "x": 1153,
-    "y": 1264,
-    "w": 257,
-    "h": 308
+    "x": 255,
+    "y": 2,
+    "w": 247,
+    "h": 318
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 351,
-    "y": 223,
-    "w": 257,
-    "h": 308
+    "x": 358,
+    "y": 208,
+    "w": 247,
+    "h": 318
    },
    "sourceSize": {
     "w": 820,
@@ -218,18 +218,18 @@
   },
   "dragoon_idle_04_team": {
    "frame": {
-    "x": 2397,
-    "y": 1192,
-    "w": 129,
-    "h": 190
+    "x": 1178,
+    "y": 944,
+    "w": 126,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 375,
-    "y": 262,
-    "w": 129,
-    "h": 190
+    "x": 378,
+    "y": 249,
+    "w": 126,
+    "h": 197
    },
    "sourceSize": {
     "w": 820,
@@ -242,18 +242,18 @@
   },
   "dragoon_idle_05": {
    "frame": {
-    "x": 475,
-    "y": 183,
-    "w": 250,
-    "h": 314
+    "x": 1337,
+    "y": 628,
+    "w": 252,
+    "h": 307
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 354,
-    "y": 214,
-    "w": 250,
-    "h": 314
+    "y": 223,
+    "w": 252,
+    "h": 307
    },
    "sourceSize": {
     "w": 820,
@@ -266,18 +266,18 @@
   },
   "dragoon_idle_05_team": {
    "frame": {
-    "x": 1952,
-    "y": 803,
-    "w": 127,
-    "h": 194
+    "x": 3168,
+    "y": 396,
+    "w": 130,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 376,
-    "y": 254,
-    "w": 127,
-    "h": 194
+    "y": 262,
+    "w": 130,
+    "h": 190
    },
    "sourceSize": {
     "w": 820,
@@ -290,8 +290,8 @@
   },
   "dragoon_walk_00": {
    "frame": {
-    "x": 1268,
-    "y": 317,
+    "x": 1073,
+    "y": 631,
     "w": 260,
     "h": 309
    },
@@ -314,8 +314,8 @@
   },
   "dragoon_walk_00_team": {
    "frame": {
-    "x": 1544,
-    "y": 1562,
+    "x": 912,
+    "y": 947,
     "w": 129,
     "h": 197
    },
@@ -338,8 +338,8 @@
   },
   "dragoon_walk_01": {
    "frame": {
-    "x": 1414,
-    "y": 1258,
+    "x": 1836,
+    "y": 308,
     "w": 272,
     "h": 300
    },
@@ -362,8 +362,8 @@
   },
   "dragoon_walk_01_team": {
    "frame": {
-    "x": 1867,
-    "y": 1529,
+    "x": 1440,
+    "y": 939,
     "w": 129,
     "h": 194
    },
@@ -386,8 +386,8 @@
   },
   "dragoon_walk_02": {
    "frame": {
-    "x": 1863,
-    "y": 2,
+    "x": 2101,
+    "y": 612,
     "w": 261,
     "h": 293
    },
@@ -410,8 +410,8 @@
   },
   "dragoon_walk_02_team": {
    "frame": {
-    "x": 2397,
-    "y": 997,
+    "x": 2906,
+    "y": 863,
     "w": 129,
     "h": 191
    },
@@ -434,8 +434,8 @@
   },
   "dragoon_walk_03": {
    "frame": {
-    "x": 1532,
-    "y": 314,
+    "x": 1593,
+    "y": 623,
     "w": 247,
     "h": 302
    },
@@ -458,8 +458,8 @@
   },
   "dragoon_walk_03_team": {
    "frame": {
-    "x": 1819,
-    "y": 920,
+    "x": 1573,
+    "y": 939,
     "w": 129,
     "h": 194
    },
@@ -482,8 +482,8 @@
   },
   "dragoon_walk_04": {
    "frame": {
-    "x": 1290,
-    "y": 946,
+    "x": 1515,
+    "y": 2,
     "w": 255,
     "h": 308
    },
@@ -506,8 +506,8 @@
   },
   "dragoon_walk_04_team": {
    "frame": {
-    "x": 2403,
-    "y": 2,
+    "x": 1045,
+    "y": 947,
     "w": 129,
     "h": 197
    },
@@ -530,8 +530,8 @@
   },
   "dragoon_walk_05": {
    "frame": {
-    "x": 1549,
-    "y": 936,
+    "x": 2030,
+    "y": 2,
     "w": 266,
     "h": 298
    },
@@ -554,8 +554,8 @@
   },
   "dragoon_walk_05_team": {
    "frame": {
-    "x": 2158,
-    "y": 586,
+    "x": 2902,
+    "y": 469,
     "w": 129,
     "h": 193
    },
@@ -578,7 +578,7 @@
   },
   "dragoon_walk_06": {
    "frame": {
-    "x": 2128,
+    "x": 2300,
     "y": 2,
     "w": 256,
     "h": 289
@@ -602,8 +602,8 @@
   },
   "dragoon_walk_06_team": {
    "frame": {
-    "x": 2215,
-    "y": 1194,
+    "x": 3171,
+    "y": 199,
     "w": 129,
     "h": 190
    },
@@ -626,8 +626,8 @@
   },
   "dragoon_walk_07": {
    "frame": {
-    "x": 1635,
-    "y": 620,
+    "x": 1844,
+    "y": 612,
     "w": 253,
     "h": 296
    },
@@ -650,8 +650,8 @@
   },
   "dragoon_walk_07_team": {
    "frame": {
-    "x": 2291,
-    "y": 603,
+    "x": 2903,
+    "y": 666,
     "w": 129,
     "h": 193
    },
@@ -674,8 +674,8 @@
   },
   "dragoon_attack_00": {
    "frame": {
-    "x": 1036,
-    "y": 950,
+    "x": 1021,
+    "y": 317,
     "w": 250,
     "h": 310
    },
@@ -698,8 +698,8 @@
   },
   "dragoon_attack_00_team": {
    "frame": {
-    "x": 1892,
-    "y": 605,
+    "x": 1706,
+    "y": 929,
     "w": 129,
     "h": 194
    },
@@ -722,8 +722,8 @@
   },
   "dragoon_attack_01": {
    "frame": {
-    "x": 1019,
-    "y": 317,
+    "x": 824,
+    "y": 632,
     "w": 245,
     "h": 311
    },
@@ -746,8 +746,8 @@
   },
   "dragoon_attack_01_team": {
    "frame": {
-    "x": 1950,
-    "y": 1118,
+    "x": 2638,
+    "y": 577,
     "w": 128,
     "h": 194
    },
@@ -770,8 +770,8 @@
   },
   "dragoon_attack_02": {
    "frame": {
-    "x": 767,
-    "y": 319,
+    "x": 506,
+    "y": 2,
     "w": 248,
     "h": 312
    },
@@ -794,8 +794,8 @@
   },
   "dragoon_attack_02_team": {
    "frame": {
-    "x": 2158,
-    "y": 783,
+    "x": 2826,
+    "y": 2,
     "w": 129,
     "h": 193
    },
@@ -818,8 +818,8 @@
   },
   "dragoon_attack_03": {
    "frame": {
-    "x": 620,
-    "y": 647,
+    "x": 257,
+    "y": 324,
     "w": 250,
     "h": 312
    },
@@ -842,8 +842,8 @@
   },
   "dragoon_attack_03_team": {
    "frame": {
-    "x": 2424,
-    "y": 603,
+    "x": 2905,
+    "y": 199,
     "w": 129,
     "h": 193
    },
@@ -866,8 +866,8 @@
   },
   "dragoon_attack_04": {
    "frame": {
-    "x": 782,
-    "y": 963,
+    "x": 767,
+    "y": 317,
     "w": 250,
     "h": 311
    },
@@ -890,8 +890,8 @@
   },
   "dragoon_attack_04_team": {
    "frame": {
-    "x": 2291,
-    "y": 800,
+    "x": 2959,
+    "y": 2,
     "w": 129,
     "h": 193
    },
@@ -914,8 +914,8 @@
   },
   "dragoon_attack_05": {
    "frame": {
-    "x": 874,
-    "y": 635,
+    "x": 1013,
+    "y": 2,
     "w": 249,
     "h": 311
    },
@@ -938,8 +938,8 @@
   },
   "dragoon_attack_05_team": {
    "frame": {
-    "x": 2424,
-    "y": 800,
+    "x": 3035,
+    "y": 396,
     "w": 129,
     "h": 193
    },
@@ -962,8 +962,8 @@
   },
   "dragoon_attack_06": {
    "frame": {
-    "x": 1127,
-    "y": 632,
+    "x": 1266,
+    "y": 2,
     "w": 245,
     "h": 310
    },
@@ -986,8 +986,8 @@
   },
   "dragoon_attack_06_team": {
    "frame": {
-    "x": 1950,
-    "y": 1316,
+    "x": 2640,
+    "y": 272,
     "w": 128,
     "h": 194
    },
@@ -1010,8 +1010,8 @@
   },
   "dragoon_attack_07": {
    "frame": {
-    "x": 1303,
-    "y": 2,
+    "x": 1275,
+    "y": 316,
     "w": 300,
     "h": 308
    },
@@ -1034,8 +1034,8 @@
   },
   "dragoon_attack_07_team": {
    "frame": {
-    "x": 2403,
-    "y": 404,
+    "x": 1308,
+    "y": 944,
     "w": 128,
     "h": 195
    },
@@ -1058,8 +1058,8 @@
   },
   "dragoon_attack_08": {
    "frame": {
-    "x": 989,
-    "y": 2,
+    "x": 510,
+    "y": 640,
     "w": 310,
     "h": 311
    },
@@ -1082,8 +1082,8 @@
   },
   "dragoon_attack_08_team": {
    "frame": {
-    "x": 2000,
-    "y": 1514,
+    "x": 2770,
+    "y": 470,
     "w": 128,
     "h": 194
    },
@@ -1106,8 +1106,8 @@
   },
   "dragoon_attack_09": {
    "frame": {
-    "x": 527,
-    "y": 1000,
+    "x": 255,
+    "y": 648,
     "w": 251,
     "h": 312
    },
@@ -1130,8 +1130,8 @@
   },
   "dragoon_attack_09_team": {
    "frame": {
-    "x": 2132,
-    "y": 980,
+    "x": 3038,
+    "y": 199,
     "w": 129,
     "h": 193
    },
@@ -1154,18 +1154,18 @@
   },
   "dragoon_hit_00": {
    "frame": {
-    "x": 1783,
-    "y": 307,
-    "w": 255,
-    "h": 294
+    "x": 2112,
+    "y": 304,
+    "w": 266,
+    "h": 289
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 343,
-    "y": 233,
-    "w": 255,
-    "h": 294
+    "x": 347,
+    "y": 240,
+    "w": 266,
+    "h": 289
    },
    "sourceSize": {
     "w": 820,
@@ -1178,18 +1178,18 @@
   },
   "dragoon_hit_00_team": {
    "frame": {
-    "x": 2132,
-    "y": 1579,
-    "w": 134,
-    "h": 187
+    "x": 3039,
+    "y": 972,
+    "w": 137,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 365,
-    "y": 266,
-    "w": 134,
-    "h": 187
+    "x": 369,
+    "y": 275,
+    "w": 137,
+    "h": 181
    },
    "sourceSize": {
     "w": 820,
@@ -1202,17 +1202,17 @@
   },
   "dragoon_hit_01": {
    "frame": {
-    "x": 2128,
-    "y": 295,
-    "w": 271,
+    "x": 2366,
+    "y": 889,
+    "w": 265,
     "h": 287
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 329,
-    "y": 240,
-    "w": 271,
+    "x": 345,
+    "y": 241,
+    "w": 265,
     "h": 287
    },
    "sourceSize": {
@@ -1226,18 +1226,18 @@
   },
   "dragoon_hit_01_team": {
    "frame": {
-    "x": 2132,
-    "y": 1388,
-    "w": 136,
-    "h": 184
+    "x": 3304,
+    "y": 381,
+    "w": 138,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 362,
-    "y": 270,
-    "w": 136,
-    "h": 184
+    "x": 365,
+    "y": 274,
+    "w": 138,
+    "h": 182
    },
    "sourceSize": {
     "w": 820,
@@ -1250,18 +1250,18 @@
   },
   "dragoon_hit_02": {
    "frame": {
-    "x": 1607,
-    "y": 2,
-    "w": 252,
-    "h": 301
+    "x": 2366,
+    "y": 597,
+    "w": 268,
+    "h": 288
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 227,
-    "w": 252,
-    "h": 301
+    "x": 340,
+    "y": 239,
+    "w": 268,
+    "h": 288
    },
    "sourceSize": {
     "w": 820,
@@ -1274,15 +1274,63 @@
   },
   "dragoon_hit_02_team": {
    "frame": {
-    "x": 1164,
-    "y": 1576,
+    "x": 3359,
+    "y": 193,
+    "w": 136,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 365,
+    "y": 271,
+    "w": 136,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_hit_03": {
+   "frame": {
+    "x": 1774,
+    "y": 2,
+    "w": 252,
+    "h": 302
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 350,
+    "y": 226,
+    "w": 252,
+    "h": 302
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_hit_03_team": {
+   "frame": {
+    "x": 3036,
+    "y": 593,
     "w": 132,
     "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 369,
+    "x": 371,
     "y": 262,
     "w": 132,
     "h": 190
@@ -1296,58 +1344,10 @@
     "y": 0.85284
    }
   },
-  "dragoon_hit_03": {
-   "frame": {
-    "x": 729,
-    "y": 2,
-    "w": 256,
-    "h": 313
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 352,
-    "y": 217,
-    "w": 256,
-    "h": 313
-   },
-   "sourceSize": {
-    "w": 820,
-    "h": 598
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "dragoon_hit_03_team": {
-   "frame": {
-    "x": 2265,
-    "y": 997,
-    "w": 128,
-    "h": 193
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 375,
-    "y": 257,
-    "w": 128,
-    "h": 193
-   },
-   "sourceSize": {
-    "w": 820,
-    "h": 598
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
   "dragoon_hit_04": {
    "frame": {
-    "x": 644,
-    "y": 1316,
+    "x": 758,
+    "y": 2,
     "w": 251,
     "h": 311
    },
@@ -1370,9 +1370,9 @@
   },
   "dragoon_hit_04_team": {
    "frame": {
-    "x": 2082,
-    "y": 1177,
-    "w": 129,
+    "x": 3092,
+    "y": 2,
+    "w": 128,
     "h": 193
    },
    "rotated": false,
@@ -1380,7 +1380,7 @@
    "spriteSourceSize": {
     "x": 375,
     "y": 257,
-    "w": 129,
+    "w": 128,
     "h": 193
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "dragoon_die_00": {
    "frame": {
-    "x": 1690,
-    "y": 1238,
-    "w": 256,
-    "h": 287
+    "x": 2635,
+    "y": 889,
+    "w": 267,
+    "h": 282
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 342,
-    "y": 237,
-    "w": 256,
-    "h": 287
+    "x": 336,
+    "y": 242,
+    "w": 267,
+    "h": 282
    },
    "sourceSize": {
     "w": 820,
@@ -1418,18 +1418,18 @@
   },
   "dragoon_die_00_team": {
    "frame": {
-    "x": 359,
-    "y": 1000,
+    "x": 3039,
+    "y": 787,
     "w": 138,
-    "h": 180
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 360,
+    "x": 364,
     "y": 272,
     "w": 138,
-    "h": 180
+    "h": 181
    },
    "sourceSize": {
     "w": 820,
@@ -1443,17 +1443,17 @@
   "dragoon_die_01": {
    "frame": {
     "x": 2,
-    "y": 1187,
-    "w": 270,
-    "h": 341
+    "y": 326,
+    "w": 251,
+    "h": 318
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
-    "y": 185,
-    "w": 270,
-    "h": 341
+    "x": 366,
+    "y": 217,
+    "w": 251,
+    "h": 318
    },
    "sourceSize": {
     "w": 820,
@@ -1466,18 +1466,18 @@
   },
   "dragoon_die_01_team": {
    "frame": {
-    "x": 1690,
-    "y": 1529,
-    "w": 173,
-    "h": 209
+    "x": 779,
+    "y": 955,
+    "w": 129,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
-    "y": 238,
-    "w": 173,
-    "h": 209
+    "x": 385,
+    "y": 258,
+    "w": 129,
+    "h": 198
    },
    "sourceSize": {
     "w": 820,
@@ -1490,17 +1490,17 @@
   },
   "dragoon_die_02": {
    "frame": {
-    "x": 2,
-    "y": 679,
-    "w": 362,
+    "x": 2560,
+    "y": 2,
+    "w": 262,
     "h": 266
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 259,
-    "w": 362,
+    "x": 381,
+    "y": 263,
+    "w": 262,
     "h": 266
    },
    "sourceSize": {
@@ -1514,18 +1514,18 @@
   },
   "dragoon_die_02_team": {
    "frame": {
-    "x": 899,
-    "y": 1592,
-    "w": 261,
-    "h": 159
+    "x": 3180,
+    "y": 972,
+    "w": 171,
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 288,
-    "w": 261,
-    "h": 159
+    "x": 400,
+    "y": 296,
+    "w": 171,
+    "h": 180
    },
    "sourceSize": {
     "w": 820,
@@ -1538,18 +1538,18 @@
   },
   "dragoon_die_03": {
    "frame": {
-    "x": 2,
-    "y": 949,
-    "w": 353,
-    "h": 234
+    "x": 2382,
+    "y": 295,
+    "w": 254,
+    "h": 278
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 238,
-    "y": 290,
-    "w": 353,
-    "h": 234
+    "x": 379,
+    "y": 250,
+    "w": 254,
+    "h": 278
    },
    "sourceSize": {
     "w": 820,
@@ -1562,18 +1562,18 @@
   },
   "dragoon_die_03_team": {
    "frame": {
-    "x": 488,
+    "x": 3359,
     "y": 2,
-    "w": 210,
-    "h": 154
+    "w": 169,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 283,
-    "y": 293,
-    "w": 210,
-    "h": 154
+    "x": 401,
+    "y": 282,
+    "w": 169,
+    "h": 187
    },
    "sourceSize": {
     "w": 820,
@@ -1586,18 +1586,18 @@
   },
   "dragoon_die_04": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 482,
-    "h": 177
+    "x": 2101,
+    "y": 909,
+    "w": 261,
+    "h": 268
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 382,
-    "w": 482,
-    "h": 177
+    "x": 362,
+    "y": 263,
+    "w": 261,
+    "h": 268
    },
    "sourceSize": {
     "w": 820,
@@ -1610,18 +1610,18 @@
   },
   "dragoon_die_04_team": {
    "frame": {
-    "x": 2,
-    "y": 1532,
-    "w": 322,
-    "h": 124
+    "x": 3302,
+    "y": 567,
+    "w": 169,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 392,
-    "w": 322,
-    "h": 124
+    "x": 393,
+    "y": 301,
+    "w": 169,
+    "h": 181
    },
    "sourceSize": {
     "w": 820,
@@ -1635,17 +1635,17 @@
   "dragoon_die_05": {
    "frame": {
     "x": 2,
-    "y": 183,
-    "w": 469,
-    "h": 167
+    "y": 965,
+    "w": 289,
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 394,
-    "w": 469,
-    "h": 167
+    "x": 343,
+    "y": 324,
+    "w": 289,
+    "h": 211
    },
    "sourceSize": {
     "w": 820,
@@ -1658,18 +1658,18 @@
   },
   "dragoon_die_05_team": {
    "frame": {
-    "x": 447,
-    "y": 522,
-    "w": 316,
-    "h": 121
+    "x": 3360,
+    "y": 901,
+    "w": 205,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 408,
-    "w": 316,
-    "h": 121
+    "x": 383,
+    "y": 362,
+    "w": 205,
+    "h": 137
    },
    "sourceSize": {
     "w": 820,
@@ -1682,18 +1682,18 @@
   },
   "dragoon_die_06": {
    "frame": {
-    "x": 2,
-    "y": 354,
-    "w": 459,
-    "h": 164
+    "x": 1844,
+    "y": 912,
+    "w": 253,
+    "h": 256
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 391,
-    "w": 459,
-    "h": 164
+    "x": 354,
+    "y": 271,
+    "w": 253,
+    "h": 256
    },
    "sourceSize": {
     "w": 820,
@@ -1706,18 +1706,18 @@
   },
   "dragoon_die_06_team": {
    "frame": {
-    "x": 328,
-    "y": 1510,
-    "w": 312,
-    "h": 119
+    "x": 3181,
+    "y": 752,
+    "w": 175,
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 401,
-    "w": 312,
-    "h": 119
+    "x": 388,
+    "y": 309,
+    "w": 175,
+    "h": 174
    },
    "sourceSize": {
     "w": 820,
@@ -1730,18 +1730,18 @@
   },
   "dragoon_die_07": {
    "frame": {
-    "x": 2,
-    "y": 522,
-    "w": 441,
-    "h": 153
+    "x": 510,
+    "y": 955,
+    "w": 265,
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 403,
-    "w": 441,
-    "h": 153
+    "x": 348,
+    "y": 310,
+    "w": 265,
+    "h": 219
    },
    "sourceSize": {
     "w": 820,
@@ -1754,18 +1754,18 @@
   },
   "dragoon_die_07_team": {
    "frame": {
-    "x": 328,
-    "y": 1633,
-    "w": 295,
-    "h": 119
+    "x": 3360,
+    "y": 752,
+    "w": 192,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 412,
-    "w": 295,
-    "h": 119
+    "x": 385,
+    "y": 345,
+    "w": 192,
+    "h": 145
    },
    "sourceSize": {
     "w": 820,
@@ -1782,17 +1782,23 @@
    "dragoon_idle_00",
    "dragoon_idle_01",
    "dragoon_idle_02",
+   "dragoon_idle_01",
+   "dragoon_idle_00",
    "dragoon_idle_03",
    "dragoon_idle_04",
-   "dragoon_idle_05"
+   "dragoon_idle_05",
+   "dragoon_idle_03"
   ],
   "idle_team": [
    "dragoon_idle_00_team",
    "dragoon_idle_01_team",
    "dragoon_idle_02_team",
+   "dragoon_idle_01_team",
+   "dragoon_idle_00_team",
    "dragoon_idle_03_team",
    "dragoon_idle_04_team",
-   "dragoon_idle_05_team"
+   "dragoon_idle_05_team",
+   "dragoon_idle_03_team"
   ],
   "walk": [
    "dragoon_walk_00",
@@ -1858,30 +1864,30 @@
   ],
   "die": [
    "dragoon_die_00",
+   "dragoon_die_00",
    "dragoon_die_01",
-   "dragoon_die_01",
+   "dragoon_die_02",
    "dragoon_die_02",
    "dragoon_die_03",
    "dragoon_die_04",
-   "dragoon_die_04",
-   "dragoon_die_05",
    "dragoon_die_05",
    "dragoon_die_06",
    "dragoon_die_06",
+   "dragoon_die_07",
    "dragoon_die_07"
   ],
   "die_team": [
    "dragoon_die_00_team",
+   "dragoon_die_00_team",
    "dragoon_die_01_team",
-   "dragoon_die_01_team",
+   "dragoon_die_02_team",
    "dragoon_die_02_team",
    "dragoon_die_03_team",
    "dragoon_die_04_team",
-   "dragoon_die_04_team",
-   "dragoon_die_05_team",
    "dragoon_die_05_team",
    "dragoon_die_06_team",
    "dragoon_die_06_team",
+   "dragoon_die_07_team",
    "dragoon_die_07_team"
   ]
  },
@@ -1891,15 +1897,15 @@
   "image": "dragoon.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 1768
+   "w": 3584,
+   "h": 1180
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.dragoon",
    "name": "Dragoon",
    "heightLu": 120,
-   "widthLu": 94.7,
+   "widthLu": 96.7,
    "pxPerLu": 2.46,
    "feetPx": [
     448,
@@ -1930,44 +1936,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      532,
+      361,
+      656,
+      456,
+      513,
+      361,
+      599,
+      342,
+      475
      ],
-     "durationMs": 900,
+     "durationMs": 4295,
+     "timing": "idle.large",
+     "tempo": 0.95,
      "anchorsLu": {
       "muzzle": [
        [
-        10.6,
-        110.1
+        12.9,
+        101.1
        ],
        [
-        10.0,
-        109.2
+        11.4,
+        105.8
        ],
        [
-        10.9,
+        9.9,
+        110.7
+       ],
+       [
+        12.6,
         105.1
        ],
        [
-        12.3,
-        101.9
+        13.4,
+        108.2
        ],
        [
-        12.8,
+        13.1,
         102.7
-       ],
-       [
-        12.0,
-        106.8
        ]
       ]
      }
@@ -2177,34 +2191,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      57,
+      104,
+      115,
+      115,
+      130
      ],
-     "durationMs": 310,
+     "durationMs": 521,
+     "timing": "hit.heavy",
+     "tempo": 1.041,
      "anchorsLu": {
       "muzzle": [
        [
-        -4.0,
-        105.9
+        8.1,
+        98.1
        ],
        [
-        -9.8,
-        105.3
+        -0.5,
+        100.3
        ],
        [
-        2.6,
-        106.2
+        -5.0,
+        102.3
        ],
        [
-        14.7,
-        104.8
+        4.9,
+        105.1
        ],
        [
-        10.7,
-        106.0
+        10.2,
+        106.1
        ]
       ]
      }
@@ -2214,88 +2230,93 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
-      1,
+      2,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
       6,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
+      54,
+      63,
+      81,
       90,
+      72,
+      72,
+      49,
+      76,
       90,
-      100,
-      100,
-      110
+      99,
+      108,
+      126
      ],
-     "durationMs": 990,
+     "durationMs": 980,
+     "timing": "die.heavy.m",
+     "tempo": 0.897,
+     "contactStep": 6,
+     "maxTurnDeg": 9,
+     "groundAtMs": 432,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 432,
        "offsetLu": [
-        0,
-        43.2
+        18.0,
+        16.8
        ],
-       "scale": 1.184
+       "scale": 1.209
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 597,
        "offsetLu": [
-        0,
-        66.0
+        18.0,
+        30.0
        ],
        "loops": 2,
-       "scale": 1.088
+       "scale": 1.099
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 980,
      "anchorsLu": {
       "muzzle": [
        [
-        -2.0,
-        102.5
+        -1.7,
+        102.6
        ],
        [
-        -61.6,
-        127.6
+        27.2,
+        102.4
        ],
        [
-        -111.7,
-        97.6
+        65.3,
+        59.8
        ],
        [
-        -58.3,
-        29.5
+        64.5,
+        59.8
        ],
        [
-        -91.5,
-        0.2
+        55.1,
+        26.6
        ],
        [
-        -92.0,
-        -6.3
+        30.2,
+        -3.5
        ],
        [
-        -91.4,
-        -6.1
+        31.2,
+        6.0
        ],
        [
-        -88.2,
-        -7.2
+        22.6,
+        -1.2
        ]
       ]
      }

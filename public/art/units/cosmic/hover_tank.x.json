@@ -122,10 +122,10 @@
   },
   "hover_tank_attack_b_03_team": {
    "frame": {
-    "x": 589,
+    "x": 473,
     "y": 660,
     "w": 114,
-    "h": 109
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 146,
     "y": 141,
     "w": 114,
-    "h": 109
+    "h": 108
    },
    "sourceSize": {
     "w": 428,
@@ -170,10 +170,10 @@
   },
   "hover_tank_attack_b_04_team": {
    "frame": {
-    "x": 473,
+    "x": 591,
     "y": 660,
     "w": 112,
-    "h": 111
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +181,7 @@
     "x": 145,
     "y": 138,
     "w": 112,
-    "h": 111
+    "h": 109
    },
    "sourceSize": {
     "w": 428,
@@ -633,7 +633,7 @@
    "visualId": "unit.hover_tank",
    "name": "Hover Tank",
    "heightLu": 112,
-   "widthLu": 136.6,
+   "widthLu": 139.8,
    "pxPerLu": 1.23,
    "feetPx": [
     214.0,
@@ -826,9 +826,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

@@ -10,7 +10,8 @@ forward: charcoal arms, white claws with team cuffs and a moving lower jaw.
 
 Animation (ANIM_SPEC G7 walker at card 45 x 1.25 = 56.25 lu/s: a trot scuttle, 8 frames in 720 ms, the
 legs by IK with planted feet, the hull bobbing with no squash):
-  idle      the hull breathes on its legs, the claws click open and shut, the stalks twitch, a blink
+  idle      idle.large on moves.IDLE_V3_KEYS (item 57 C4): two slow strokes on its legs; the claws click and a
+            stalk twitches on the second
   walk      the scuttle: diagonal leg pairs tick down, the hull bobs and sways, the claws bounce a beat late
   attack    SCISSOR SNAP: both claws pull back and gape wide (the held extreme), then lunge forward and
             snap shut on the target (impact lines, sparks), the hull dips
@@ -18,8 +19,9 @@ legs by IK with planted feet, the hull bobbing with no squash):
             down in front (dust)
   attack_c  LOW SWEEP: crouches low with the near claw swung back beside the legs (the held extreme), then
             sweeps it forward along the ground
-  hit       mech: a hard jolt with no squash, eyes > <
-  die       D6 collapse: the legs splay out, the hull slams down, the stalks droop, smoke, X eyes
+  hit       mech (C3 medium timing): a hard jolt with no squash, the stalks whip, eyes > <
+  die       the heavy.m table (C2): pitches onto its nose as the front legs give, the back legs splay and the
+            hull slams flat (smoke, dust), then the eye stalks flop down, X eyes
 """
 import math
 
@@ -235,12 +237,14 @@ REST = claws(-8, 4, 6, -6, 2, 4)
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    click = [0, 18, 0, 0, 14, 0][f]
+    # item 57 C4 (idle.large on moves.IDLE_V3_KEYS): the hull sinks and rises on its legs in two slow strokes, the
+    # claws a beat late; on the second the claws click open and shut (keys 3-4) and an eye stalk twitches round
+    c = -M.IDLE_V3_KEYS[f][0]
+    lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    click = [0, 0, 0, 18, 0, 10][f]
     pose = merge(REST, claws(2 * lag, 0, click, 2 * lag, 0, click * 0.6),
-                 {"hull": {"z": 1.4 * c, "r": 0.8 * lag}, "stalk0": {"r": [0, 6, -4, 0, 0, 0][f]}})
-    if f == 3:
+                 {"hull": {"z": 1.4 * c, "r": 0.8 * lag}, "stalk0": {"r": [0, 0, 0, 6, -4, 0][f]}})
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return _pose(pose)
 
@@ -333,37 +337,58 @@ def _heavy_clip(name, fn, smear, fx, reuse=None):
 
 
 def _hit(k):
+    # item 57 C3 medium (moves.HIT_V2 timing): a hard jolt back on its legs with no squash, the stalks whip
+    a = M.HIT_V2["medium"]["amt"][k]
     return _pose(merge(REST,
-                       {"hull": {"x": [-3.2, -4.4, -1.4, 0.8, 0.0][k], "r": [4.0, 6.0, 2.0, -1.0, 0.0][k]},
+                       {"hull": {"x": -4.0 * a, "r": 5.0 * a}, "stalk0": {"r": 10 * a}, "stalk1": {"r": 8 * a},
                         "sparks": {"show": k == 0}},
                        KF.glyph("g_hurt" if k in (0, 1) else ("g_angry" if k == 2 else "eyes"))))
 
 
+# die (item 57 C2, the heavy.m table): 8 unique poses in 12 steps. 0 struck, the hull jolts back (held); 1 the front
+# legs give and it pitches onto its nose; 2 down on its front (held), the claws dropping open; 3 the back legs splay;
+# 4 CONTACT: the hull slams flat with the legs splayed out (smoke, dust); 5 a rebound; 6 the eye stalks flop down;
+# 7 it lies, smoking
+DIE_NAME = "heavy.m"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+D_Z = [0.0, -6.0, -10.0, -16.0, -22.0, -20.5, -22.0, -22.0]
+D_R = [4.0, -8.0, -12.0, -5.0, -2.0, -3.0, -2.5, -2.0]
+D_X = [-2.0, -1.0, 0.5, 1.5, 2.0, 2.0, 2.0, 2.0]
+SPLAY_F = [0.0, 10.0, 14.0, 16.0, 18.0, 18.0, 18.0, 18.0]
+SPLAY_B = [0.0, 2.0, 4.0, 12.0, 16.0, 16.0, 16.0, 16.0]
+STALK = [8, -5, -10, -15, -25, -30, -44, -42]
+
+
 def _die(k):
-    t = min(1.0, k / 5.0)
-    drop = [0, 2, -4, -10, -18, -22, -21, -22, -22, -22][k]
+    t = [0.0, 0.2, 0.5, 0.7, 1.0, 1.0, 1.0, 1.0][k]
     pose = merge(claws(-8 + 10 * t, 4 + 6 * t, 30 * t, -6 + 8 * t, 2 + 4 * t, 24 * t),
-                 {"hull": {"z": drop, "r": [0, 4, -2, -6, -4, -3, -3, -3, -3, -3][k], "x": 2 * t},
-                  "stalk0": {"r": -40 * t}, "stalk1": {"r": -36 * t}, "sparks": {"show": k in (0, 2)},
-                  "smoke": {"show": 3 <= k <= 8, "s": 0.6 + 0.08 * k, "z": 1.0 * k}})
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+                 {"hull": {"z": D_Z[k], "r": D_R[k], "x": D_X[k]},
+                  "stalk0": {"r": STALK[k]}, "stalk1": {"r": STALK[k] + 4},
+                  "sparks": {"show": k in (0, 2)},
+                  "smoke": {"show": k >= 3, "s": 0.6 + 0.1 * k, "z": 1.2 * k}})
+    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
     pose = merge(pose, KF.glyph(g))
-    # the legs splay: the feet slide out as the hull drops
-    spl = 14.0 * t
-    targets = {n: (LEGS[n], (FOOT_X[n] + (spl if n.startswith("f") else -spl)) * S, GROUND * S, 0.0) for n in LEGS}
+    # the legs splay: the feet slide out as the hull drops, the front pair first
+    targets = {n: (LEGS[n], (FOOT_X[n] + (SPLAY_F[k] if n.startswith("f") else -SPLAY_B[k])) * S, GROUND * S, 0.0)
+               for n in LEGS}
     return GK.solve(RIG, pose, targets)
+
+
+def _die_clip():
+    ov = {6: [M.ground_dust(4.0, size_lu=16.0, seed=204, puffs=6, spread=2.4)]}
+    path = [dict(r=D_R[k]) for k in range(8)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=2.0, path=path, overlays=ov)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150, 150, 150, 150, 150, 150], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "walker"),
         _heavy_clip("attack", _a_pose, SNAP, _fx(201, -60.0, 46.0)),
         _heavy_clip("attack_b", _b_pose, SLAM, _fx(202, -150.0, 46.0), rr),
         _heavy_clip("attack_c", _c_pose, SNAP, _fx(203, -20.0, 44.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in M.HEAVY_DIE_KEEP], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(len(M.HIT_V2["medium"]["amt"]))], "medium", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

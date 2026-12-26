@@ -16,7 +16,7 @@ import { cardWarPathPlace } from '@/content/warPathChapters';
 import { ageNameKey, rarityNameKey } from '@/content/keys';
 import type { AgeId, Rarity } from '@/contracts';
 import { UNIT_CLASSES, type CardClass } from '@/core/cardClass';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
@@ -39,11 +39,12 @@ const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
 
 /** Each age section keeps its laid-out height as the fallback size for when it is lazy again: an engine that does
- *  not remember the size measured during the pass then falls back to the real one, not 420 px (fix-album FIX 1). */
+ *  not remember the size measured during the pass then falls back to the real one, not 420 px (fix-album FIX 1).
+ *  All heights are read before any is written, so the whole album is laid out once, not once per section. */
 function keepSizes(box: HTMLElement): void {
-  for (const sec of Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'))) {
-    sec.style.setProperty('contain-intrinsic-size', `auto ${sec.offsetHeight}px`);
-  }
+  const secs = Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'));
+  const heights = secs.map((sec) => sec.offsetHeight);
+  secs.forEach((sec, i) => sec.style.setProperty('contain-intrinsic-size', `auto ${heights[i]}px`));
 }
 
 /** Where a missing card comes from, in full (the album has room for it). */
@@ -132,14 +133,14 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
 
   // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
   // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
-  // as they rendered in). `is-measuring` lays every section out for real, and the jump (albumJump) waits a frame
-  // for it, reads the target from the laid-out section, scrolls the album's own scroller, and holds the pass until
-  // the scroll settles, so no layout change can cut a smooth scroll short (WebKit stopped 900 px early). When the
-  // pass goes, each section keeps its measured height as its fallback size, so the sections go lazy at their real
-  // sizes even in an engine that does not remember them (`contain-intrinsic-size: auto`), and the jump follows the
-  // target for a few frames and corrects the landing whenever it is off. Once measured, the sizes stay known, so
-  // only the first jump measures, and again after a filter, a new card or a new width changes the sections
-  // (review N2, fix-album FIX 1).
+  // as they rendered in). `is-measuring` lays every section out for real for one frame: the jump (albumJump) waits a
+  // frame, then each section keeps its measured height as its fallback size and the pass goes, before the scroll
+  // starts. The sections are lazy again at their real sizes (remembered by `contain-intrinsic-size: auto`, or the
+  // fallback in an engine that does not remember them), so nothing changes size under the smooth scroll (WebKit
+  // stopped 900 px early), and the jump follows the target after it settles and corrects the landing whenever it is
+  // off. The pass is not held during the scroll: every layout a frame needs would lay out the whole album, which
+  // starved CI's WebKit (fix-album round 3). Once measured, the sizes stay known, so only the first jump measures,
+  // and again after a filter, a new card or a new width changes the sections (review N2, fix-album FIX 1).
   const measuredFor = useRef<string | null>(null);
   const cancelJump = useRef<(() => void) | null>(null);
   const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
@@ -170,15 +171,22 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
       measuredFor.current = key;
       box.classList.add('is-measuring');
     }
+    let kept = false;
     const stop = startJump({
       scroller,
       target: () => sectionTop(scroller, sec),
       smooth,
       wait: measure,
+      measured: () => {
+        keepSizes(box);
+        kept = true;
+        box.classList.remove('is-measuring');
+      },
       hasScrollEnd: 'onscrollend' in scroller,
       env: browserEnv,
       release: () => {
-        if (measure) keepSizes(box);
+        // cut off before its sizes were kept (a second tap in the same frame): the next jump measures again
+        if (measure && !kept) measuredFor.current = null;
         box.classList.remove('is-measuring');
       },
       // dragging the chip strip sideways is not a hand on the album's scroll
@@ -199,6 +207,104 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   }, []);
 
   const shownAges = dex.ages.filter((a) => a.entries.length > 0);
+
+  // The sections, made again only when what they show changes: the lit chip (`inView`) changes at every tap and for
+  // every section a scroll passes, and re-making 272 tiles each time was a large part of a jump's cost on a slow
+  // engine (fix-album round 3). Preact skips a subtree whose element is the same object as last time.
+  const sections = useMemo(
+    () => (
+      <>
+        {shownAges.map((a) => {
+          const done = a.owned === a.total;
+          const pctAge = a.total > 0 ? Math.round((a.owned / a.total) * 100) : 0;
+          const arena = capsuleArenaFor(s, content, a.age);
+          // one grid per album group (item 15's crews), else one for the age
+          const grid = (entries: typeof a.entries) => (
+            <div class="dex-grid" onKeyDown={onGridKeyDown}>
+              {entries.map((e, i) => {
+                const keywords = cardKeywords(content, e.id);
+                const tile = { ...cardTile(s, content, e.id, t)!, keywords };
+                return (
+                  <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
+                    <span class="dex-tile__no" data-tag="">
+                      {t('ui.dex.number', { n: String(e.no).padStart(3, '0') })}
+                    </span>
+                    <CardTile
+                      card={tile}
+                      size="md"
+                      grid
+                      showCopies={e.owned}
+                      testid={`card-${e.id}`}
+                      label={e.owned ? undefined : `${t('ui.dex.number', { n: e.no })}: ${tile.name}. ${t('ui.dex.missing')}. ${source(e.id)}`}
+                      onClick={() => {
+                        sound?.('card_lift');
+                        router.go({ id: 'cardDetail', card: e.id });
+                      }}
+                    />
+                    {keywords?.family ? (
+                      <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
+                        <KeywordBadge family={keywords.family} variant={keywords.variant} size={16} />
+                        {t(kwName(keywords.family, keywords.variant))}
+                      </span>
+                    ) : null}
+                    {e.owned ? null : (
+                      <>
+                        <span class="dex-tile__q" aria-hidden="true">
+                          ?
+                        </span>
+                        <span class="dex-tile__src" data-tag="" data-testid={`dex-src-${e.id}`}>
+                          {source(e.id)}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+          return (
+            <section key={a.age} class={`dex-age${done ? ' is-done' : ''}`} data-dex-age={a.age} data-testid={`dex-age-${a.age}`} aria-labelledby={`dex-h-${a.age}`} style={{ '--age': AGE_COLOR[a.age].accent, '--age-main': AGE_COLOR[a.age].main }}>
+              <header class="dex-age__head">
+                <span class="ui-agechip dex-age__glyph" aria-hidden="true">
+                  <AgeGlyph age={a.age} size={22} />
+                </span>
+                <span class="dex-age__titles">
+                  <h3 id={`dex-h-${a.age}`} class="dex-age__name">
+                    {t(ageNameKey(a.age))}
+                  </h3>
+                  {arena !== null && !done ? <small class="dex-age__note">{t('ui.dex.src.capsuleArena', { n: arena })}</small> : null}
+                </span>
+                <span class="dex-age__count" data-testid={`dex-count-${a.age}`}>
+                  {done ? (
+                    <span class="dex-age__done" data-tag="">
+                      <StarIcon size={14} /> {t('ui.dex.complete')}
+                    </span>
+                  ) : null}
+                  <b>{t('ui.dex.ageCount', { n: a.owned, max: a.total })}</b>
+                </span>
+                <span class="dex-meter dex-meter--age" aria-hidden="true">
+                  <span style={{ width: `${pctAge}%` }} />
+                </span>
+              </header>
+              {a.groups
+                ? a.groups.map((g) => (
+                    <div key={g.key} class="dex-crew" data-testid={`dex-crew-${g.key.split('.').pop()}`}>
+                      <h4 class="dex-crew__name">
+                        {t(g.key)}
+                        <small>{g.entries.length}</small>
+                      </h4>
+                      {grid(g.entries)}
+                    </div>
+                  ))
+                : grid(a.entries)}
+            </section>
+          );
+        })}
+      </>
+    ),
+    [s, content, t, locale, f, kw, sound, router],
+  );
+
 
   return (
     <div class="dex" ref={root} data-testid="dex">
@@ -279,92 +385,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
         </div>
       ) : null}
 
-      {shownAges.map((a) => {
-        const done = a.owned === a.total;
-        const pctAge = a.total > 0 ? Math.round((a.owned / a.total) * 100) : 0;
-        const arena = capsuleArenaFor(s, content, a.age);
-        // one grid per album group (item 15's crews), else one for the age
-        const grid = (entries: typeof a.entries) => (
-          <div class="dex-grid" onKeyDown={onGridKeyDown}>
-            {entries.map((e, i) => {
-              const keywords = cardKeywords(content, e.id);
-              const tile = { ...cardTile(s, content, e.id, t)!, keywords };
-              return (
-                <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
-                  <span class="dex-tile__no" data-tag="">
-                    {t('ui.dex.number', { n: String(e.no).padStart(3, '0') })}
-                  </span>
-                  <CardTile
-                    card={tile}
-                    size="md"
-                    grid
-                    showCopies={e.owned}
-                    testid={`card-${e.id}`}
-                    label={e.owned ? undefined : `${t('ui.dex.number', { n: e.no })}: ${tile.name}. ${t('ui.dex.missing')}. ${source(e.id)}`}
-                    onClick={() => {
-                      sound?.('card_lift');
-                      router.go({ id: 'cardDetail', card: e.id });
-                    }}
-                  />
-                  {keywords?.family ? (
-                    <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
-                      <KeywordBadge family={keywords.family} variant={keywords.variant} size={16} />
-                      {t(kwName(keywords.family, keywords.variant))}
-                    </span>
-                  ) : null}
-                  {e.owned ? null : (
-                    <>
-                      <span class="dex-tile__q" aria-hidden="true">
-                        ?
-                      </span>
-                      <span class="dex-tile__src" data-tag="" data-testid={`dex-src-${e.id}`}>
-                        {source(e.id)}
-                      </span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        );
-        return (
-          <section key={a.age} class={`dex-age${done ? ' is-done' : ''}`} data-dex-age={a.age} data-testid={`dex-age-${a.age}`} aria-labelledby={`dex-h-${a.age}`} style={{ '--age': AGE_COLOR[a.age].accent, '--age-main': AGE_COLOR[a.age].main }}>
-            <header class="dex-age__head">
-              <span class="ui-agechip dex-age__glyph" aria-hidden="true">
-                <AgeGlyph age={a.age} size={22} />
-              </span>
-              <span class="dex-age__titles">
-                <h3 id={`dex-h-${a.age}`} class="dex-age__name">
-                  {t(ageNameKey(a.age))}
-                </h3>
-                {arena !== null && !done ? <small class="dex-age__note">{t('ui.dex.src.capsuleArena', { n: arena })}</small> : null}
-              </span>
-              <span class="dex-age__count" data-testid={`dex-count-${a.age}`}>
-                {done ? (
-                  <span class="dex-age__done" data-tag="">
-                    <StarIcon size={14} /> {t('ui.dex.complete')}
-                  </span>
-                ) : null}
-                <b>{t('ui.dex.ageCount', { n: a.owned, max: a.total })}</b>
-              </span>
-              <span class="dex-meter dex-meter--age" aria-hidden="true">
-                <span style={{ width: `${pctAge}%` }} />
-              </span>
-            </header>
-            {a.groups
-              ? a.groups.map((g) => (
-                  <div key={g.key} class="dex-crew" data-testid={`dex-crew-${g.key.split('.').pop()}`}>
-                    <h4 class="dex-crew__name">
-                      {t(g.key)}
-                      <small>{g.entries.length}</small>
-                    </h4>
-                    {grid(g.entries)}
-                  </div>
-                ))
-              : grid(a.entries)}
-          </section>
-        );
-      })}
+      {sections}
 
       {sheet ? (
         <Sheet title={t('ui.dex.filters')} onClose={() => setSheet(false)} testid="dex-filter-sheet" icon={<FilterIcon size={22} />}>

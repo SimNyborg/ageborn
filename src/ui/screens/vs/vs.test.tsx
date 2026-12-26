@@ -97,3 +97,17 @@ describe('VS shows each half as its lane opens (round 3)', () => {
     expect(attr('[data-testid="vs-backdrop-foe"]', 'data-skin')).toBe('');
   });
 });
+
+describe("the foe's epithet (release review F7)", () => {
+  it("an AI General's epithet sits in the chips row (its own line, or beside the chips on a phone), never on its own over the sky", () => {
+    m = vs({ format: 'w1.bronze' });
+    const ep = m.q('[data-testid="vs-personality"]');
+    expect(ep).not.toBeNull();
+    expect(ep!.getAttribute('class')).toBe('vs__personality');
+    expect(m.q('.vs__card--foe .vs__row [data-testid="vs-personality"]')).toBe(ep);
+    // a found player shows none (VS never shows a labelled AI's rule or line for them)
+    m.unmount();
+    m = vs({ format: 'w1.bronze', which: 'player' });
+    expect(m.q('[data-testid="vs-personality"]')).toBeNull();
+  });
+});

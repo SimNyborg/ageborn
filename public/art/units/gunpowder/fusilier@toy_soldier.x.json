@@ -1837,7 +1837,7 @@
    "visualId": "unit.fusilier@toy_soldier",
    "name": "Fusilier",
    "heightLu": 70,
-   "widthLu": 65.0,
+   "widthLu": 64.2,
    "pxPerLu": 1.23,
    "feetPx": [
     115.0,
@@ -2378,9 +2378,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

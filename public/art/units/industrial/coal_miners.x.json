@@ -789,7 +789,7 @@
    "visualId": "unit.coal_miners",
    "name": "Coal Miners",
    "heightLu": 66,
-   "widthLu": 32.9,
+   "widthLu": 33.3,
    "pxPerLu": 1.23,
    "feetPx": [
     127.0,
@@ -827,23 +827,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "pickTip": [
        [
@@ -891,8 +894,7 @@
         56.2
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,

@@ -6,6 +6,8 @@ import { fakeContent } from '@/contracts/fakes/content';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
 import { MATCH1, MATCH1_SEED, MATCH1_TRAYS, MATCH2 } from '@/tutorial';
+import { createBot, liveBot, runHeadless } from '@/ai';
+import { createSim } from '@/sim';
 import { captionsQuiet } from '../battle';
 import { botProfileFor, difficultyTable, difficultyTier, generalOpponent, generalPlan, matchSetupFor, nextMatchNumber, playerSide, quickBattle, standardLevel, tutorialMatch1, tutorialMatch2, withBotForts } from '../matchSetup';
 
@@ -211,5 +213,37 @@ describe('bot Fort cards (A16.14.7, docs/requests/wp11-bot-fort-cards.md)', () =
     const side = { ...low.side };
     expect(withBotForts(side, content, 'grogg', 7)).toBe(side);
     expect(withBotForts(side, content, 'echo', 7)).toBe(side);
+  });
+});
+
+describe('item 58 phase B, Ladder only (orchestrator, depth-b round 4)', () => {
+  const opponent = generalOpponent(content, { generalId: 'kettle', displayName: 'Captain Kettle', tier: 2, level: 3, format: 'short', seed: 58_401 });
+  const save = fakeSaveDoc({ matchesPlayed: 12 });
+
+  /** The match's hash with the opponent bot built from its profile (switch on or off) and a plain bot for the player. */
+  function hashWith(mode: 'ladder' | 'warPath' | 'skirmish' | 'daily' | 'conquest', switchOn: boolean): number {
+    const s = matchSetupFor(save, opponent, mode, content);
+    if (s.brain.kind !== 'general') throw new Error('expected a General');
+    const profile = s.brain.profile;
+    const sim = createSim(s.config);
+    runHeadless(sim, [
+      { side: 0, controller: createBot({ ...profile, arena: undefined, matchesPlayed: undefined }, 0, s.config.seed, content) },
+      { side: 1, controller: liveBot(profile, 1, s.config.seed, content, switchOn) },
+    ], { maxTicks: 6000 });
+    return sim.hash();
+  }
+
+  it('fills the phase-in fields for the Ladder only', () => {
+    expect(botProfileFor(opponent, content, save, 'ladder')).toMatchObject({ arena: save.arenaIndex + 1, matchesPlayed: 12 });
+    for (const mode of ['warPath', 'skirmish', 'daily', 'conquest'] as const) {
+      const p = botProfileFor(opponent, content, save, mode);
+      expect('arena' in p || 'matchesPlayed' in p).toBe(false);
+    }
+  });
+
+  // Ten whole matches: allow a busy runner more than vitest's 5 s default (9.6 s once under load).
+  it('with the switch on, a War Path, Skirmish, Daily and Conquest bot is today\'s bot; a Ladder bot is not', { timeout: 60000 }, () => {
+    for (const mode of ['warPath', 'skirmish', 'daily', 'conquest'] as const) expect(hashWith(mode, true)).toBe(hashWith(mode, false));
+    expect(hashWith('ladder', true)).not.toBe(hashWith('ladder', false));
   });
 });

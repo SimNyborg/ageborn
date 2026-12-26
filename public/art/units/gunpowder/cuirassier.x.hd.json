@@ -745,7 +745,7 @@
    "visualId": "unit.cuirassier",
    "name": "Cuirassier",
    "heightLu": 120,
-   "widthLu": 94.7,
+   "widthLu": 96.7,
    "pxPerLu": 2.46,
    "feetPx": [
     448,
@@ -935,9 +935,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

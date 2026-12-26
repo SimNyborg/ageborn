@@ -11,12 +11,13 @@ import { accrueCharges, restartSundialOnce, settleClayMeter } from './charges';
 import { retireTiers } from './capsules/retire';
 import { accrueDaily, dailyRecord } from './daily';
 import { grantLegacySkillAeons } from './legacyAeons';
-import { settleConquerorMilestones } from './conquest';
+import { settleFoldAtTick } from './conquest';
 import { refreshQuests } from './quests';
 import { withoutUnreleased } from './release';
 import type { LocalTime } from './time';
 import { fillNewTroopSlots } from './warplan';
 import { fillRankFrames } from './ranks';
+import { tickFounder } from './founder';
 
 /** Brings every timer up to `lt`. Returns the same object when nothing changed. */
 export function tickTimersAt(s: SaveDoc, t: Content, lt: LocalTime): SaveDoc {
@@ -26,12 +27,16 @@ export function tickTimersAt(s: SaveDoc, t: Content, lt: LocalTime): SaveDoc {
   save = fillNewTroopSlots(save, t);
   // Queue item 9 (save v17): the released service frames of the reached rank, once the ranks switch is on.
   save = fillRankFrames(save, t);
+  // Queue item 35: the founder grant in the open window, and a repaired mark settled (only with the switch on)
+  save = tickFounder(save, t, lt.t);
   // A6.4, B8: the capsule ladder migration's one-time legacy skill Aeons
   save = grantLegacySkillAeons(save, t, lt.t);
   // Item 55 P1: once, the tray and the ladder card move to the five-tier ladder (Jade and Platinum retired).
   save = retireTiers(save, t);
   // A18.7.10 (item 55 design-8, round 3 FIX 1): a Conqueror chest the track had already reached when the fold went on.
-  save = settleConquerorMilestones(save, t, lt.t).save;
+  // Release review F5: what it paid, and the fold itself for a save that held Conquest stars, wait in `foldNotice`
+  // for Home to tell (never silently).
+  save = settleFoldAtTick(save, t, lt.t);
   // Save v10: a bank that was full at the old cap restarts its period now (one-for-one carry-over).
   save = restartSundialOnce(save, lt.t);
   save = accrueCharges(save, t, lt.t);

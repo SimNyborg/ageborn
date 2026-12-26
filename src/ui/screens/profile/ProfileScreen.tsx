@@ -34,6 +34,8 @@ import { rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { RankSeat } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { RankCard } from './RankCard';
+import { FounderCard } from '../founder/FounderCard';
+import { isFounderTitle, wornFrame } from '../model/founder';
 
 const RESULT_KEYS = { win: 'ui.profile.win', loss: 'ui.profile.loss', draw: 'ui.profile.draw' } as const;
 
@@ -134,7 +136,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const [editName, setEditName] = useState(false);
   const fav = v.favourite ? cardTile(s, content, v.favourite, t) : null;
   const winRate = v.matches > 0 ? Math.round((v.wins * 100) / v.matches) : 0;
-  const frame = content.cosmetics.frames.find((f) => f.id === s.profile.frame);
+  // Queue item 35: the founder frame is worn too (not a `cosmetics.frames` row)
+  const ring = wornFrame(s, content);
   const maxTier = Math.max(1, ...v.byTier.map((r) => r.wins + r.losses));
   const milestones = collectionMilestones(s, content);
   // design-8: with Conquest folded into the War Path, the stat counts the nine Conqueror levels.
@@ -175,7 +178,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               >
                 <BannerArt id={s.profile.banner} backer class="prof-avatar__banner" />
                 <RankSeat size={104} badge={rank ? badgeForRank(rank.index) : null} {...(rank ? { label: rankLabel(t, content, rank) } : {})}>
-                  <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={frame?.id ?? 'none'} frameColor={FRAME_COLORS[frame?.id ?? 'none'] ?? 'var(--ui-gold)'} />
+                  <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={ring} frameColor={FRAME_COLORS[ring] ?? 'var(--ui-gold)'} />
                 </RankSeat>
                 <span class="prof-avatar__edit">
                   <PencilIcon size={18} />
@@ -196,7 +199,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                   <TitleRibbon
                     class="prof-id__title"
                     text={t(titleNameKey(s.profile.title))}
-                    tier={titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))}
+                    tier={isFounderTitle(content, s.profile.title) ? 'ochre' : titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))}
                     testid="profile-title"
                   />
                 ) : null}
@@ -220,6 +223,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
             </div>
           </Panel>
           {rank ? <RankCard /> : null}
+          {/* Queue item 35: the Founders' Wall, only for a Founder while the switch is on */}
+          <FounderCard />
           {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
           <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
           <More label={t('ui.profile.moreStats')} lessLabel={t('ui.common.less')} testid="profile-more" class="prof-more">
