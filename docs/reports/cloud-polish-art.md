@@ -269,6 +269,12 @@ Tests: the D9 set (9 files, 121 tests) passes; typecheck and eslint clean.
 `npx vitest run` (at A2): 577 files passed, 1 skipped (11,418 tests passed, 3 skipped). `npm run build` OK. `npm run
 typecheck` and `npm run lint` clean.
 
+Again after the Crest Helm: 576 files passed and one test failed, `src/sim/test/paths.test.ts` ("plays
+deterministically: two runs with ranks and Council III picks give the same hash"). The file passes on its own (33 of
+33), it passed in the A2 run, and this branch changes nothing in `src/sim`, `content`, `core`, `ai` or `meta`, so I
+read it as a timeout of a slow test while the machine was loaded (a dev server and the feedback poller were running).
+`npm run build` OK.
+
 ## Not done, and questions
 
 - **Nobody has heard the beds.** Every A2 and A3 number comes from measurement; I cannot listen. The owner's phone
