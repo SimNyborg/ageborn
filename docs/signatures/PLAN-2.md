@@ -1004,7 +1004,7 @@ hit against a braced front. So the lead's order is drop 2's switch-on first, the
 drop 1's list and the levers of drop 2's reported rows, all on one regenerated matrix. If the orchestrator schedules
 drop 1's window first, steps 6-8 wait for that cloud round.
 
-### 8.10 Job 3 and the static re-read: F2 closes once the lead confirms two readings (2026-12-26)
+### 8.10 Job 3, the static re-read and the lead's ruling: F2 closes (2026-12-26)
 
 SIG-CONTENT ran job 3 (F2d) on X2's final matrix (sig2-745cfbe2), then GATES' static re-read over F2e's own batch
 outputs, with no batch played. The report is `docs/signatures/reports/d2-job3-reread.md`, and the table is
@@ -1060,8 +1060,8 @@ A smaller choice, also the lead's: the Land Dreadnought now names only the Trenc
 8.9 traces the Harpoon Gunner's 15-point fall in the first balance window, so the lead could keep the Harpoon Gunner as
 the tuning target instead, as the Hussar's names are kept. G2 would then fail one more row, reported with it.
 
-**Whether F2 is closed: not yet. F2 closes once the lead confirms the Iron Mantlet–Riveter pair and the Hussar's G3
-reading as reported.**
+**Whether F2 is closed: yes, by the lead's ruling below.** Job 3 left it open until the lead confirmed the Iron
+Mantlet–Riveter pair and the Hussar's G3 reading as reported:
 - Both are the lead's to rule. 8.2's exit needs the lead's reading on every red row, and reporting a row the drop
   causes is a deviation from item 13 that only the lead makes, as 8.9 did for the Land Dreadnought.
 - Everything else meets 8.9's exit. G1 and G9 pass. G2 passes on X2's final matrix after the renames, except the
@@ -1069,17 +1069,74 @@ reading as reported.**
 - If the lead confirms both, F2 closes with no batch. If the lead wants a number for the Mantlet–Riveter pair instead,
   SIG-CONTENT suggests making it an item for the first balance window, on a regenerated matrix (8.1 item 1), rather
   than a round now. That route is the lead's to choose too.
-- **The lead's ruling:** pending. The lead records it here, with its date.
+- **The lead's ruling (2026-12-26): both readings stand as reported, and F2 is closed.** No batch, and no number now.
+  The checks behind it are static reads of `counters.json`, `counters.sig1.json` and `counters.sig2.json`, and one
+  duel probe on X2's own harness (summons and riders counted, `tools/counterDuel.ts`).
+  1. **G4, the Iron Mantlet and the Riveter: reported, with the look-alike pairs.**
+     - The pair sits on the 0.92 line in today's game too: 0.937 on the live matrix, 0.918 on drop 1's, 0.940 on X2.
+     - Read like for like (without the Land Dreadnought and the Clockwork Tinker, whose live duels leave out the crew
+       and the summons, and without the Sapper, whose Tunnel reads 50 against everyone on X2), it is 0.918, 0.907 and
+       0.933. Drop 2 adds about 0.015 to today's reading.
+     - What sets the two apart is outside G4: the Mantlet covers the troops behind it and fronts the Shield Wall and
+       the Drillers' Phalanx, and the Riveter's Shatter breaks that wall (60.8, named in both cards' lines). That is a
+       readable pick inside the age (item 58).
+     - A number that pulls their profiles apart has to change whom one of them beats. That moves the Mantlet's G1 row
+       (+0.5, landed at HP 410) and X2 under every Industrial row: a cloud round for 0.02 of correlation.
+     - It goes with the four other pairs to design and ART after the switch-on (PLAN.md 10.1, decision 8).
+  2. **G3, the Hussar: live debt, and its three names stay as the tuning target.**
+     - The age has no answer to it on the live matrix either: the Corsair's 53.9 is the best, and the Hussar beats 15
+       of its 19 age-mates at 60 (16 on X2). That is worse than drop 1's "cheap card, dearer answers" pattern, and
+       drop 2 does not cause it: the Fusilier's Square lifts its name from 18.2 to 25.9.
+     - Its names are a leaper's designed answers (a Square, a daze as it lands, a fury), and no card can take their
+       place: none scores 60, and the Rocket Cart names it.
+     - It goes on the owner's list beside the Matriarch. The Hussar's own numbers come first in the first balance
+       window: one Gunpowder answer at 55 or more (G3), and its names toward 60. The Fusilier's name is read in G2's
+       Square-against-a-leaper scenario (25.0% now), since the Fusilier's own line says a lone line loses to it.
+     - First lever to try: its sabre's swing (job 3's probe: 60.5 against the Cuirassier, 25.0 at a 1.5 s swing). The
+       Mesmerist's Strong line waits with it.
+  3. **The Land Dreadnought names only the Trench Mortar. The Harpoon Gunner is its tuning target, not its name.**
+     - A card names what wins whenever a winner exists, and the Trench Mortar wins (78.2, a cheap answer). The Hussar
+       keeps losing names only because nothing wins against it.
+     - The lead's duel probe found the cause of the fall: the crew bails out as two Carbineers, and in drop 2 they
+       form a Firing Line. With the Carbineer's `line` role off, the Harpoon Gunner reads 64.0 and the Clockwork
+       Tinker 55.1 against the Dreadnought, drop 1's values exactly (49.3 and 54.3 with it).
+     - The lever, for the first balance window: the crew bails out without a formation role (its own crew unit, or no
+       role for a unit spawned at a death). That leaves the Carbineer card alone (its probe is at −3.05). G3 then
+       passes for the Dreadnought, and the Harpoon Gunner's name comes back.
+     - Not now: it changes every match in which a Dreadnought falls and regenerates X2, so it needs a cloud round. If
+       a drop-2 cloud round runs before the switch-on for any other reason, it goes in that round.
+  4. **The lines.**
+     - **The Wall Gunner.** Its card text (triple damage to armored and mech) and its Strong line (supports) are both
+       true; the gap is its balance. The age's Anti-heavy loses to all three Gunpowder heavies: the Cuirassier 18.4,
+       the Dragoon 31.9, the Grand Marshal 31.0 (35.3, 28.8 and 35.0 in today's game; the 1.4 s aim cost it 15 points
+       against the Cuirassier's charge). It goes to the first balance window: it should beat one of them in its G2
+       front scenario with its G1 row inside ±3, and its Strong line then names that heavy.
+     - **One wording fix now** (`card.wall_gunner.strong`). The line said "Supports behind the front ...: its long gun
+       reaches them", but it shoots armored first and then the nearest, so it does not pick supports out from behind a
+       front. It now reads "Supports such as the Drummer Boy, the Bagpiper and the Mesmerist: its long gun outranges
+       them." (range 220 against 150, 150 and 170; the same three names).
+     - **The Voltigeurs keep the Powder Monkey while its raid is held back** (83.5 on X2; fast melee is Backstep's
+       answer). The round that ships its raid swaps it for the Hussar alone (63.3) in the same commit, and rewrites
+       both raiders' Strong lines.
+     - **For the switch-on's copy pass:** the two held-back raiders' Strong lines ("runs past them" holds only with
+       the raid; held back, they fight what they meet), and the Mesmerist's "a Cuirassier wedge" (26.4; it beats the
+       Blunderbuss, the Grenadier and the Highlander).
+  5. **F2 is closed** on 8.2's exit, as 8.9 and this section read it. Item 7 below goes out with both bracketed
+     sentences, the second one reworded, and one sentence on the Dreadnought's fix.
 
-**For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator). It goes out only after
-the lead's ruling. The two bracketed sentences go in if the lead confirms that reading; otherwise the lead rewords them.
+**For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator). With the lead's ruling
+both bracketed sentences went in; the second is reworded (the pair is already close in today's game), and one sentence
+on the Dreadnought's fix is added.
 7. About 25 of the "strong against" names on the cards did not hold up, and 22 of them are now changed: each card names
-   cards that beat it in the game's own fights (the Grand Marshal's two from behind a front line). [The Hussar keeps
+   cards that beat it in the game's own fights (the Grand Marshal's two from behind a front line). The Hussar keeps
    its three, because no Gunpowder card beats the Hussar, in today's game too. It goes on the later list with the
-   Mammoth.] A few cards have only expensive answers or play like another card, mostly as in today's game. The Land
-   Dreadnought has only one good answer left, a cheap one (the Trench Mortar). [The Iron Mantlet and the Riveter, the
-   two cheap Industrial foot soldiers, now play a little more alike than in today's game.]
+   Mammoth. A few cards have only expensive answers or play like another card, mostly as in today's game. The Land
+   Dreadnought has only one good answer left, a cheap one (the Trench Mortar): its crew now bails out as a firing line,
+   and the first balance pass brings back its second answer, the Harpoon Gunner. The Iron Mantlet and the Riveter, the
+   two cheap Industrial foot soldiers, play a little more alike than in today's game, where they are already close.
 
-**Next steps:** 8.9's steps 1 and 2 are done. Step 3 (the owner's list) waits for the lead's ruling on the two
-readings, then goes out with item 7 above. Steps 4a-4c do not wait for it: REVIEW's UI pass reads the new Strong and
-Weak lines (and the lines in the report's "For the lead", item 3).
+**Next steps:** 8.9's steps 1 and 2 are done, and so is F2. Step 3 (the owner's list, with item 7 above) goes out
+now: the lead's Danish draft of it is with the orchestrator, with the one question (ship the formations). Steps 4a-4c
+do not wait for it: REVIEW's UI pass reads the new Strong and Weak lines, the Wall Gunner's reworded one included,
+and the copy-pass lines in the ruling's item 4. The first balance window after the switch-on takes, beside drop 1's
+list: the Hussar (first, with the Matriarch), the Dreadnought's crew, and the Wall Gunner against the heavies.

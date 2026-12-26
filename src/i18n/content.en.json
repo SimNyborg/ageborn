@@ -375,7 +375,7 @@
       "name": "Wall Gunner",
       "desc": "Ranged anti-heavy: a long wall-gun on a rest deals triple damage to armored and mech targets and goes for them first, but half to light units. Ground only. Brace: immune to knockback and charge bonuses.",
       "sig": { "desc": "Aims its long wall-gun from a rest for about 1.4 s (a line shows the target), then fires triple damage to armored and mech. A stagger or a stun spoils it." },
-      "strong": "Supports behind the front, such as the Drummer Boy, the Bagpiper and the Mesmerist: its long gun reaches them.",
+      "strong": "Supports such as the Drummer Boy, the Bagpiper and the Mesmerist: its long gun outranges them.",
       "weak": "Light infantry such as the Corsair and the Highlander (half damage to them), and the Hussar, which leaps at it."
     },
     "drummer_boy": {
