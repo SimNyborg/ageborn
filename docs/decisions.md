@@ -5398,6 +5398,20 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
   live War Path keep the plain bot look the app adds.
 
+
+
+## R2F: drop 1's fix round, the UI track (SIG-UI, r2f-ui; 2026-12-26)
+
+- **Every card screen shows the same class rows.** The card tips (the Album, the War Plan and every tile built by
+  `cardTile`) and the battle tray's tip use `detailCounterClasses`, the card detail's rows: a class that a signature's
+  Strong or Weak line contradicts is left out everywhere, not only on the detail. The measured class table stays as it
+  is, and live cards (no signature) keep their rows.
+- **A first-seen caption follows the camera, except a warning.** An event counts only while a troop it is about is in
+  view, and a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one
+  waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
+  Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
+  subject. A caption whose family no card of the match holds starts as before.
+
 ## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
 
 Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
@@ -5542,3 +5556,22 @@ screenshots in `docs/reports/cloud-founder35.md`.
   keyword (less damage to armored targets). The drop-1 test checks every Weak line that names a Cover card, the Cover
   rule and the Cover cards' own texts for block, stop, glance off and stick in, and that each bracketed reason says
   "lands softer". "Blocker" (the melee troop) is allowed.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 3's reading): the Iron Mantlet at HP 410, and what is reported (2026-12-26)
+
+PLAN-2 8.8 holds the readings. The decisions:
+- **The Iron Mantlet's HP is 410** (round 3's 380 read 10.3 under drop 1's row). Read on its own regenerated X2
+  (sig2-745cfbe2) at release size, it reads +0.5 [−1.6, 2.6], −2.5 against drop 1's row, so it passes both readings.
+  400 read −4.0 and 420 read +4.2. Drop 2's content hash is 30643b66. The live game, drop 1, the goldens and
+  SIM_VERSION do not move.
+- **The Carbineer's self probe is reported, not tuned.** It does not move with the Mantlet: −3.05 at 400 and at 410,
+  bit for bit round 3's. It measures the Carbineer's own formation, now landing in G6 (+3.0). A Carbineer number would
+  move the Industrial baseline under every Industrial row.
+- **No other lever.** These go on the owner's list as PLAN-2's rules say:
+  - G6's six formations under +2 (drop 1's Wedge decision);
+  - the Industrial camp's Bell (the Riveter's Shatter, which the levy copies);
+  - `line_ball` in Full, within the noise of its +5 allowance;
+  - the Square's breaker rows, which read the Square's brace against the scenario's charger in a scenario where the
+    Square itself is worth 0.
+- **X2 at HP 410 is drop 2's final matrix** for SIG-CONTENT's renames.
+- **Release run 2 (F2e)** plays all 58 release batches on five machines (`tools/gates/release-run-d2-2.json`).

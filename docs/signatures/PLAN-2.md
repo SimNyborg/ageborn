@@ -782,3 +782,119 @@ later round. Drop 1's balance list is fixed in the first round after drop 1's sw
 - **Cloud round 3** (GATES' go file `tools/gates/f2-round-3.json`) reads the same table as round 2.
   - If every changed card lands, the matrix is final. SIG-CONTENT then renames the named counters on it (job 3, with the two held-back raiders' counters), and GATES runs drop 2's release run 2 (F2e).
   - The Industrial camp row's 1.5-point remainder (the Riveter's Shatter) goes on the owner list as reported, unless round 3 closes it.
+
+### 8.8 Round 3's reading and release run 2 (2026-12-26)
+
+Cloud round 3 measured a89f0b8 (GATES' summary `docs/signatures/reports/f2r3-gates.md`; the table
+`reports/f2r3/reports/sig2-release/gates.md` on f2-gates 488579e5). It played 206,800 matches, and none crashed.
+- **The hold-back worked:** `raider_rush` reads 14.0% in `short.medieval`.
+- **Three of five levers landed:** the War Cry every 7 s, the Armoured Car at Hardened 11, and the Steam Golem at
+  today's pace (its probe reads 0.0).
+- **The Iron Mantlet overshot:** HP 380 reads 10.3 under drop 1's row.
+- **The Carbineer's self probe** reads −3.1, 0.1 outside ±3.
+
+**The Iron Mantlet at HP 410.** Each HP was read on its own regenerated X2. The drop row is at release size
+(2,000 matches); drop 1's row is +3.0 [1.0, 5.1].
+
+| HP | Drop row | Against drop 1 | Where |
+|---|---|---|---|
+| 380 | −7.3 [−9.4, −5.2] | −10.3 [−13.2, −7.5] | cloud round 3 |
+| 400 | −4.0 [−6.1, −2.0] | −7.1 [−9.9, −4.2] | local |
+| 410 | +0.5 [−1.6, 2.6] | −2.5 [−5.4, 0.3] | local, both readings pass |
+| 420 | +4.2 [2.1, 6.3] | about +1.2 (drop row only) | local; round 2's cloud read +7.3 on the raiders' matrix |
+
+- **The slope is the card's own.** Regenerating X2 moves only the Mantlet's own row and column (all 252 pairs that
+  changed between 380 and 400), and they move smoothly. On the hold-back's matrix the row climbs 11.5 points from 380
+  to 420, about 0.3 points per HP. Round 3's 14.6 also held round 2's raider matrix.
+- **410 passes both readings:** against 0 (+0.5) and against drop 1 (−2.5). By these four points, an HP from about
+  402 to 425 passes one reading or the other, and 410 passes both. The seeds are fixed, so release run 2 re-plays this
+  row exactly.
+- **What else the HP moves.** The Mantlet plays only where a plan fields it. The bots fight with the baseline, whose
+  Industrial Infantry Common is the Riveter. So the HP can move these rows: its own G1 row, G6's Shield Wall and the
+  Phalanx's forced row, the G5 and G7 proxies that field a Cover troop, and the matrix (G2-G4). Read locally at 410,
+  release size:
+
+  | Row | HP 410 | Round 3 (380) |
+  |---|---|---|
+  | G6 Shield Wall, the Mantlet's card row | −2.5 [−5.0, 0.1] | +1.4 [−1.1, 3.9] |
+  | G6 Phalanx, forced row (Steam Drillers behind 2 Mantlets) | +0.9 [−0.1, 1.8] | +0.9 [0.1, 1.8] |
+  | G5 `line_ball` and `formation_ball`, Full | 13.0% and 6.5%, the same wins | 13.0% and 6.5% |
+  | G7 `shield_ball`, Standard (≤ 45%) | 42.3% [37.5, 47.1] | 38.3% (round 2, at 420: 43.3%) |
+  | G2 and G3 (static, X2 at 410) | 240 of 267 and 35 of 40, the same rows | 240 of 267 and 35 of 40 |
+  | G4 | the same 5 pairs; Coal Miners–Mantlet r = 0.984, Riveter–Mantlet 0.940 | 0.980 and 0.927 |
+
+  Of these rows, none that passed in round 3 fails at 410. `shield_ball` rises with the HP but stays under its ceiling.
+  The other proxies that field the Mantlet (`cover_ball`, `focus_wall` and `siege_turtle` in Standard and Full) were
+  not read locally; release run 2 reads them.
+
+**The Carbineer's self probe does not move with the Mantlet.**
+- At HP 400 and at 410 it reads −3.05 [−5.03, −1.07]. Its cards, damage per gold and power use are bit for bit
+  round 3's.
+- Neither side of the probe fields an Iron Mantlet. A matrix row steers a bot only while its card is on the field.
+- So release run 2 re-reads the same −3.05 on these seeds.
+
+The lead's reading: the probe measures the Carbineer's formation.
+- Its only drop-2 change is the `line` role, which brings the Firing Line and the Square.
+- Since round 3's Golem charges at today's pace, its Firing Line lands in G6: +3.0 [0.7, 5.3], from −0.1. In the same
+  round the probe moved from −0.3 to −3.05.
+- G6 asks the formation to add at least +2, and the probe allows at most 3 over today's card. The two bands meet at
+  about 3 points.
+
+**Decision: reported, not tuned.**
+- A Carbineer number would move the Industrial baseline, and with it every Industrial G1 row, the probes and the camp
+  row, one step before the release run.
+- The probe goes on the owner's list with this reading: 0.05 outside the bound, its interval inside ±6.
+
+**The other rows round 3 left outside their bands.** None is tuned; each follows 8.1-8.7's rules.
+- **G6's six formations under +2: report (the owner's list).**
+  - The rows: the Wedge forced in threes (Cuirassier +0.8, Steam Golem +0.1), the Phalanx (+0.9), the Square
+    (Fusilier +0.6, Carbineer +1.6) and the Shield Wall (+1.4; −2.5 at HP 410).
+  - 8.1 items 6 and 10 and 8.4: a formation under +2 at release size falls under drop 1's Wedge decision, so the owner
+    decides whether drop 2 ships it.
+  - The Shield Wall has read between −2.5 and +1.4 in four tables and this read, through three Cover numbers and three
+    HPs. No Cover number or HP tried has brought it to +2.
+- **The Industrial camp's Bell: report (the owner's list).**
+  - It reads −7.4 [−11.0, −3.8], 2.4 over ±5; drop 1 reads −4.7 on the same row.
+  - 8.6 and 8.7: the Golem's share is taken, and the remainder is the Riveter's Shatter. The levy copies the Riveter,
+    and a drop's tuning leaves the age's Infantry numbers alone.
+  - The Mantlet is not in that deck, so its HP does not move the row.
+- **`line_ball` in Full: report.**
+  - It reads 13.0% [10.1, 16.7] against `formation_ball`'s 6.5% + 5. That is 1.5 over the +5 noise allowance of two
+    400-match rows (8.1 item 8), with its interval reaching under the bound. It is 32 points under the 45% ceiling.
+  - It rose from 9.3% in round 2, when the Golem's charge slowed. Its levers are the Square's and the Firing Line's
+    numbers, and G6 wants those stronger, not weaker.
+  - At HP 410 both rows win exactly as in round 3: the Mantlet does not move them.
+- **The Bomb Bowler as the Industrial Square's breaker: report, with the Square.**
+  - It reads value 17.5 against the neutral's −0.2. The neutral row says the Square is worth nothing in its own
+    scenario, and a breaker cannot cut a formation worth 0 (8.1 item 10: breaker rows are read once the formation has
+    value).
+  - Each breaker stands beside a Steam Golem at full run-up, which makes the Square form. Beside a ranged breaker the
+    Golem arrives alone, and the Square's value is its brace against the charge (a charge hits a Square member at
+    ×1). Beside the neutral Riveter, melee decides.
+  - So the other failing Square breakers read the same, and all of them failed in round 2 too: the Spark Scientist
+    34.4, the Harpoon Gunner 17.4, the Trench Mortar 13.6 and the Gunpowder Grenadier 12.7. The Bomb Bowler joined
+    them when the Golem's charge slowed.
+  - Its G2 rows as the Carbineer's counter are SIG-CONTENT's job 3.
+
+Also reported, as 8.5 and 8.7 ruled:
+- **Reported, not tuned:** `shield_ball` Standard (the live game's level; 42.3% at HP 410), the Full War
+  casts-per-stay median, and the no-research row.
+- **Live or drop-1 debt:** `siege_turtle` at 0%, `line_ball` Short (drop 1's row) and the three A2.14 duels.
+
+**X2 at HP 410 (sig2-745cfbe2) is drop 2's final matrix.** Every changed card lands or is reported.
+- SIG-CONTENT's job 3 (8.7) renames the named counters on it: G2's three held-back-raider rows, the Riveter's G3 row
+  and G4's Corsair–Powder Monkey pair.
+- The bots read `signature.counters` in two places: the answers to Cover troops (`coverAnswers`) and the answers to a
+  held line ball's stagger and Cover front (`lineAnswers`). So renaming a Cover or stagger card's counters moves play.
+- Drop 2's Cover and stagger cards are the Iron Mantlet and the Steam Tractor, and their counters pass G2. No failing
+  row's subject is such a card, so job 3 should change strings and the content hash but not play.
+- 8.2's order stands: job 3 (F2d) lands first when it can, and release run 2's go file is then rewritten on the merge.
+  If release run 2 runs first, G2-G4 are re-read after job 3, statically, with no batch.
+
+**Release run 2 (F2e).**
+- The go file is `tools/gates/release-run-d2-2.json`, a child of the commit it measures. The five-machine shard table
+  is in `tools/gates/README.md`, "Drop 2 release run 2 (F2e): five machines".
+- It plays all 58 release batches: round 3's 52, plus the Short B12 rows with their references, `sigrows` and the
+  bench.
+- The owner's list after it: the six G6 formations, the camp's Bell, `line_ball` in Full, the Square's breakers, the
+  Carbineer's probe, `shield_ball` Standard, and the live and drop-1 debt above.
