@@ -11,7 +11,10 @@
  *   same hairline. The colour may sit in the same value, in a `border-color` or `outline-color` beside the width (in the same rule or in
  *   a state rule over the base rule that sets the width), or in a custom property, which is resolved across every
  *   sheet. A frame is the ink rim, and a coloured rim that marks a state is opaque;
- * - a gradient border (`border-image`), the rainbow foil rim;
+ * - a gradient border: `border-image`, or a gradient background layer reaching the border box under a see-through
+ *   border with a padding-box fill above it (`background: <fill> padding-box, conic-gradient(...) border-box` with
+ *   `border-color: transparent`, in the shorthand or in `background-image` with `background-clip`), the rainbow foil
+ *   rim;
  * - a hue-cycling filter on a foil (`hue-rotate` in an animation);
  * - a focus ring that shows without keyboard navigation: every `:focus` or `:focus-visible` rule that draws one (a
  *   `box-shadow`, an `outline` that is not `none`, a border colour, or a custom property such as `--ui-focus-frame`
@@ -376,6 +379,66 @@ const THIN_ALLOWED = new Set([
   'src/ui/components/keywordChip.css .ui-kw-badge',
 ]);
 
+const GRADIENT = /\b(?:repeating-)?(?:linear|radial|conic)-gradient\(/i;
+
+/** A border colour that lets what is under it show: `transparent` or an alpha under 1 (resolved), or null when none is set. */
+function seeThroughBorder(body: string, defs: Defs): boolean | null {
+  let set: boolean | null = null;
+  for (const d of decls(body)) {
+    if (!BORDER_LINE.test(d.prop) && !BORDER_COLOUR.test(d.prop)) continue;
+    for (const v of expand(d.value.replace(/!important/, ''), defs)) {
+      if (BORDER_LINE.test(d.prop) && /^(none|0(px)?)$/.test(v.trim())) continue;
+      const c = colourOf(v);
+      if (!c) continue;
+      const a = alphaOf(c);
+      if (a !== null && a < 1) return true;
+      set = false;
+    }
+  }
+  return set;
+}
+
+/**
+ * The padding-box/border-box gradient rim (R5 review R4): a gradient layer that reaches the border box under a fill
+ * clipped to the padding box, in a rule whose border colour is see-through (in the rule, or in the base rule it
+ * restyles), so the gradient shows as the frame. In the `background` shorthand (`<fill> padding-box, <gradient>
+ * border-box`) or in `background-image` with a `background-clip` list.
+ */
+function gradientRim(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[] = []): string[] {
+  const all = decls(rule.body);
+  const bad: string[] = [];
+  for (const d of all) {
+    if (d.prop === 'background') {
+      for (const v of expand(d.value, defs)) {
+        const layers = topLevel(v);
+        const rim = layers.some((l) => GRADIENT.test(l) && /\bborder-box\b/.test(l));
+        const fill = layers.some((l) => /\bpadding-box\b/.test(l));
+        if (rim && fill) {
+          bad.push(`${d.prop}: ${d.value}`);
+          break;
+        }
+      }
+    } else if (d.prop === 'background-image') {
+      const clip = all.find((o) => o.prop === 'background-clip');
+      if (!clip) continue;
+      const clips = topLevel(clip.value);
+      if (!clips.includes('padding-box')) continue;
+      for (const v of expand(d.value, defs)) {
+        const layers = topLevel(v);
+        if (layers.some((l, i) => GRADIENT.test(l) && clips[i % clips.length] === 'border-box')) {
+          bad.push(`${d.prop}: ${d.value}; background-clip: ${clip.value}`);
+          break;
+        }
+      }
+    }
+  }
+  if (!bad.length) return [];
+  const own = seeThroughBorder(rule.body, defs);
+  const base = baseClass(rule.sel);
+  const see = own ?? (!!base && siblings.some((o) => o !== rule && baseClass(o.sel) === base && seeThroughBorder(o.body, defs) === true));
+  return see ? bad : [];
+}
+
 /** Whether a `:focus` or `:focus-visible` rule draws a ring: a box-shadow, an outline that is not none, a border colour, or a ring's custom property, each on its own. */
 function drawsFocus(body: string): boolean {
   return decls(body).some((d) => {
@@ -538,11 +601,37 @@ describe('one drawn edge (item 59)', () => {
     expect([...THIN_ALLOWED].filter((k) => !used.has(k))).toEqual([]);
   });
 
+  it('knows a gradient rim under a see-through border', () => {
+    const defs = customProps([':root { --holo: conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9); --none: transparent; }']);
+    const r = (body: string, siblings: string[] = []) => {
+      const rule = { sel: '.hud-card.foil-holo', body, line: 1 };
+      return gradientRim(rule, defs, [rule, ...siblings.map((b) => ({ sel: '.hud-card', body: b, line: 1 }))]);
+    };
+    // the foil-holo body item 59 removed from hud.css
+    const holo = 'border-color: transparent; background: linear-gradient(180deg, #3a4558, #1d2330) padding-box, conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9) border-box';
+    expect(r(holo)).toHaveLength(1);
+    expect(r('border: 2px solid transparent; background: #1d2330 padding-box, var(--holo) border-box')).toHaveLength(1);
+    expect(r('border-color: var(--none); background: linear-gradient(#000, #111) padding-box, linear-gradient(90deg, red, blue) border-box')).toHaveLength(1);
+    expect(r('border-color: rgba(0, 0, 0, 0); background: #222 padding-box, repeating-linear-gradient(45deg, gold, red 4px) border-box')).toHaveLength(1);
+    expect(r('background-image: linear-gradient(#222, #222), conic-gradient(red, blue); background-clip: padding-box, border-box; border-color: transparent')).toHaveLength(1);
+    // the border colour set in the base rule it restyles
+    expect(r('background: #1d2330 padding-box, var(--holo) border-box', ['border: 2px solid transparent'])).toHaveLength(1);
+    // not a gradient rim: an opaque border covers it, no padding-box fill above it, or no gradient
+    expect(r('border-color: #0f131b; background: #1d2330 padding-box, var(--holo) border-box')).toEqual([]);
+    expect(r('background: #1d2330 padding-box, var(--holo) border-box', ['border: 2px solid #0f131b'])).toEqual([]);
+    expect(r('border-color: transparent; background: var(--holo) border-box')).toEqual([]);
+    expect(r('border-color: transparent; background: var(--hud-deny) border-box')).toEqual([]);
+    expect(r('border-color: transparent; background: #1d2330 padding-box, #f00 border-box')).toEqual([]);
+    expect(r('border-color: transparent; background: linear-gradient(180deg, #3a4558, #1d2330)')).toEqual([]);
+  });
+
   it('no gradient border and no hue-cycling foil', () => {
     const bad: string[] = [];
     for (const [f, text] of css) {
-      for (const r of rules(text)) {
+      const all = rules(text);
+      for (const r of all) {
         if (/border-image\s*:\s*(?!none)[^;]*gradient/.test(r.body)) bad.push(`${rel(f)}:${r.line} ${r.sel}: border-image`);
+        for (const d of gradientRim(r, DEFS, all)) bad.push(`${rel(f)}:${r.line} ${r.sel}: ${d}`);
       }
       for (const m of text.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?)\n\}/g)) {
         if (/hue-rotate/.test(m[2]!)) {
