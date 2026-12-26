@@ -50,12 +50,14 @@ function fakeEnv(frameMs = 16) {
 type Mode = 'lands' | 'short' | 'still';
 /**
  * A fake scroller. A smooth scroll moves 100 px a frame toward its goal; `short` stops it 900 px early (WebKit's
- * failure), `still` never moves it (a smooth scroll that never started). `auto` jumps at once.
+ * failure), `still` never moves it (a smooth scroll that never started). `auto` jumps at once and, as in a browser
+ * with `scrollend`, fires its own `scrollend` a frame later (review round 3 FIX 1).
  */
 function fakeScroller(mode: Mode, o: { scrollEnd?: boolean; screen?: number } = {}) {
   const listeners = new Map<string, Set<(e: Event) => void>>();
   const calls: { top: number; behavior: string }[] = [];
   let goal: number | null = null;
+  let autoEnd = false;
   const s: JumpScroller & { tick(): void; fire(type: string, target?: unknown): void } = {
     scrollTop: 0,
     // a tall screen by default, so a jump to 2400 glides all the way (the glide tests pass a short one)
@@ -64,6 +66,7 @@ function fakeScroller(mode: Mode, o: { scrollEnd?: boolean; screen?: number } = 
     scrollTo(x) {
       calls.push(x);
       if (x.behavior === 'auto') {
+        if (o.scrollEnd && s.scrollTop !== x.top) autoEnd = true;
         s.scrollTop = x.top;
         goal = null;
         return;
@@ -73,6 +76,10 @@ function fakeScroller(mode: Mode, o: { scrollEnd?: boolean; screen?: number } = 
     addEventListener: (t, fn) => void (listeners.get(t) ?? listeners.set(t, new Set()).get(t)!).add(fn),
     removeEventListener: (t, fn) => void listeners.get(t)?.delete(fn),
     tick() {
+      if (autoEnd) {
+        autoEnd = false;
+        s.fire('scrollend');
+      }
       if (goal === null) return;
       const step = Math.sign(goal - s.scrollTop) * Math.min(100, Math.abs(goal - s.scrollTop));
       s.scrollTop += step;
@@ -187,6 +194,36 @@ describe('startJump', () => {
     ]);
     expect(r.result).toEqual({ corrected: false, cancelled: false });
     expect(r.s.scrollTop).toBe(2400);
+  });
+
+  it("the instant pre-jump's own scrollend does not end the glide, which really moves (review round 3 FIX 1)", () => {
+    const clock = fakeEnv();
+    const sc = fakeScroller('lands', { scrollEnd: true, screen: 400 });
+    let result: JumpResult | null = null;
+    startJump({ scroller: sc.s, target: () => 2400, smooth: true, wait: false, hasScrollEnd: true, env: clock.env, onEnd: (r) => (result = r) });
+    const seen: number[] = [];
+    for (let i = 0; i < 60 && result === null; i++) {
+      sc.s.tick();
+      clock.frame();
+      seen.push(sc.s.scrollTop);
+    }
+    // no instant scroll after the smooth one: the glide is not replaced by a teleport
+    expect(sc.calls).toEqual([
+      { top: 2100, behavior: 'auto' },
+      { top: 2400, behavior: 'smooth' },
+    ]);
+    expect(result).toEqual({ corrected: false, cancelled: false });
+    // at least three distinct positions between the glide start and the target
+    expect(new Set(seen.filter((t) => t > 2100 && t < 2400)).size).toBeGreaterThanOrEqual(2);
+    expect(new Set(seen.filter((t) => t >= 2100 && t <= 2400)).size).toBeGreaterThanOrEqual(3);
+    expect(sc.listening()).toBe(0);
+  });
+
+  it('a scrollend away from the target (a cut-short glide) is left to the quiet frames, then corrected', () => {
+    const r = run('short', { scrollEnd: true, screen: 400 });
+    expect(r.result).toEqual({ corrected: true, cancelled: false });
+    expect(r.s.scrollTop).toBe(2400);
+    expect(r.calls.at(-1)).toEqual({ top: 2400, behavior: 'auto' });
   });
 
   it('settles on the quiet frames when there is no scrollend', () => {

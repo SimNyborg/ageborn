@@ -12,7 +12,8 @@ function sectionTops(page: Page): Promise<Record<string, number>> {
   return page.evaluate(() => {
     const bar = document.querySelector('[data-testid="dex-bar"]')!.getBoundingClientRect().bottom;
     const out: Record<string, number> = {};
-    for (const s of Array.from(document.querySelectorAll<HTMLElement>('[data-dex-age]'))) out[s.dataset['dexAge']!] = Math.round(s.getBoundingClientRect().top - bar);
+    for (const s of Array.from(document.querySelectorAll<HTMLElement>('[data-dex-age]')))
+      out[s.dataset['dexAge']!] = Math.round(s.getBoundingClientRect().top - bar);
     return out;
   });
 }
@@ -68,3 +69,63 @@ for (const viewport of [
     expect(problems.errors).toEqual([]);
   });
 }
+
+// Review round 3 FIX 1: the instant pre-jump's own `scrollend` was taken as "settled", and the check then replaced
+// the glide with an instant scroll, so every long jump teleported. A long jump must really glide in.
+test('a long age-chip jump glides in: several positions on the way, no instant scroll after the smooth one', async ({ page }) => {
+  requireFlow('boot');
+  const problems = watchPage(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __jump: { calls: string[]; tops: number[]; frames: number[]; smoothAt: number } };
+    w.__jump = { calls: [], tops: [], frames: [], smoothAt: 0 };
+    const tick = (t: number) => {
+      if (w.__jump.frames.length < 600) w.__jump.frames.push(t);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const scrollTo = Element.prototype.scrollTo as (this: Element, o?: ScrollToOptions) => void;
+    Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions) {
+      if (this.classList.contains('ui-screen__body') && o && typeof o === 'object') {
+        w.__jump.calls.push(`${o.behavior ?? 'auto'}:${Math.round(o.top ?? 0)}`);
+        if (o.behavior === 'smooth') w.__jump.smoothAt = performance.now();
+      }
+      scrollTo.call(this, o);
+    } as typeof Element.prototype.scrollTo;
+    document.addEventListener(
+      'scroll',
+      (e) => {
+        const t = e.target as Element;
+        if (t instanceof Element && t.classList.contains('ui-screen__body')) w.__jump.tops.push(Math.round(t.scrollTop));
+      },
+      true,
+    );
+  });
+  await openAlbum(page, { width: 844, height: 390 });
+  await page.evaluate(() => {
+    const w = window as unknown as { __jump: { calls: string[]; tops: number[]; frames: number[]; smoothAt: number } };
+    w.__jump.calls = [];
+    w.__jump.tops = [];
+    w.__jump.frames = [];
+  });
+  await page.getByTestId('dex-chip-cosmic').click();
+  await expectAt(page, 'cosmic');
+  await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
+  const { calls, tops, frames, smoothAt } = await page.evaluate(
+    () => (window as unknown as { __jump: { calls: string[]; tops: number[]; frames: number[]; smoothAt: number } }).__jump,
+  );
+  const smooth = calls.findIndex((c) => c.startsWith('smooth:'));
+  expect(smooth, calls.join(' ')).toBeGreaterThanOrEqual(0);
+  // nothing was off, so nothing replaced the glide with an instant scroll
+  expect(calls.slice(smooth + 1), calls.join(' ')).toEqual([]);
+  // the glide: at least three distinct positions from its start to the target (start, one on the way, target). The
+  // page sees the scroll once per frame it draws, and the smooth scroll runs off the main thread, so a page drawing
+  // only a frame or two in the glide's first 300 ms (a loaded runner) can see just its ends; there the call order
+  // above is the guard. Four frames in 300 ms put at least two inside a 250 ms glide.
+  const start = calls[smooth - 1]?.startsWith('auto:') ? Number(calls[smooth - 1]!.slice(5)) : 0;
+  const end = Number(calls[smooth]!.slice(7));
+  const between = new Set(tops.filter((t) => t >= Math.min(start, end) && t <= Math.max(start, end)));
+  const drawn = frames.filter((t) => t > smoothAt && t <= smoothAt + 300).length;
+  if (drawn >= 4) expect(between.size, `${tops.join(' ')} (${drawn} frames in 300 ms)`).toBeGreaterThanOrEqual(3);
+  else test.info().annotations.push({ type: 'glide', description: `${drawn} frames in 300 ms: positions ${[...between].join(' ')} not checked` });
+  expect(problems.errors).toEqual([]);
+});

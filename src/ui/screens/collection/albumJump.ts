@@ -10,7 +10,7 @@
  *    section's real size and lets the pass go), so the scroll runs over lazy sections whose sizes are already right.
  * 2. Read the target from the laid-out section and scroll the album's own scroller (never the window or another
  *    ancestor) to it: a long way goes instantly to within {@link GLIDE_SCREENS} of it, then glides in.
- * 3. Wait until the scroll settles: `scrollend` where the engine has it, else the scroll stays still for a few
+ * 3. Wait until the scroll settles: `scrollend` at the target where the engine has it, else the scroll stays still for a few
  *    frames, with a timer cap for a hidden tab.
  * 4. Follow the target for a few frames and correct with an instant scroll whenever it is off by more than a few
  *    px, until it has stayed put (lazy sections may still draw in).
@@ -43,7 +43,10 @@ export const CHECK_STABLE_FRAMES = 4;
  * a 500 ms cap ended the check after two frames, before the sections near the landing had drawn in.
  */
 export const CHECK_MAX_FRAMES = 40;
-/** A timer ends the check only where frames stop (a hidden tab). */
+/**
+ * A timer ends the check only where frames stop (a hidden tab); there, a jump that already looks done keeps its wheel
+ * and touch listeners until this runs out. Harmless: they only end the jump.
+ */
 export const CHECK_CAP_MS = 4000;
 
 /** The parts of the scroll container the jump uses. */
@@ -131,7 +134,7 @@ export function startJump(o: JumpOptions): () => void {
     o.release?.();
   };
   const unlisten = () => {
-    s.removeEventListener('scrollend', onSettled);
+    s.removeEventListener('scrollend', onScrollEnd);
     s.removeEventListener('wheel', onHand);
     s.removeEventListener('touchstart', onHand);
   };
@@ -180,6 +183,12 @@ export function startJump(o: JumpOptions): () => void {
     };
     check();
   }
+  // `scrollend` counts as settled only at the target. The instant pre-jump to the glide start fires its own `scrollend`
+  // after the glide has begun, and taking that as settled made the check "correct" the glide into a teleport (review
+  // round 3 FIX 1). Any other stop (a cut-short glide, a stale target) is left to the quiet frames, which catch it.
+  function onScrollEnd(): void {
+    if (!needsCorrection(s.scrollTop, clampTop(s, o.target()))) onSettled();
+  }
   // the fallback for engines without `scrollend`, and for a scroll that never moved (no event at all)
   function watch(): void {
     frame = env.raf(() => {
@@ -208,7 +217,7 @@ export function startJump(o: JumpOptions): () => void {
       }
       s.scrollTo({ top, behavior: o.smooth ? 'smooth' : 'auto' });
     }
-    if (o.hasScrollEnd) s.addEventListener('scrollend', onSettled);
+    if (o.hasScrollEnd) s.addEventListener('scrollend', onScrollEnd);
     s.addEventListener('wheel', onHand, { passive: true });
     s.addEventListener('touchstart', onHand, { passive: true });
     cap = env.setTimeout(onSettled, SETTLE_CAP_MS);
