@@ -318,7 +318,10 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
 SPEED = 87.5
 LEGS = K.legs_ik()
-GAIT = M.march_gait(K.jog_gait(LEGS, SPEED))   # C8: the jog's stride and contacts, no flight
+# C8 (no flight). His short legs in long kit: on the double-support frames the back toe met the front heel at
+# phone scale and the boots read as one shape, so he glided (REV-MOTION push 12 F1). The back foot rolls further
+# onto its toe and the front lands heel first, toe well up, so a gap shows between them on every plant.
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED), lift=1.0, drag=0.3, toe_off=52.0, heel_strike=26.0)
 CARRY_PIKE = (-52, 28, 146)     # near hand at the chest, the pike sloped back over his shoulder
 
 

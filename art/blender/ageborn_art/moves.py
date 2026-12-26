@@ -1154,11 +1154,13 @@ MARCH_SQ = [-0.05, -0.03, 0.0, 0.015]       # the heavy plant: the squash peaks 
 MARCH_STANCE = 0.56                          # share of the cycle a foot is planted (> 0.5: no flight)
 
 
-def march_gait(jog, stance=MARCH_STANCE, lift=0.72, kick=0.4, drag=0.2):
+def march_gait(jog, stance=MARCH_STANCE, lift=0.72, kick=0.4, drag=0.2, toe_off=None, heel_strike=None):
     """C8: the march version of a jog Gait. It keeps `frames`, `cycle_ms`, `speed`, the feet and their touchdown
     phases (so the stride and the contact frames are unchanged) and plants each foot longer (`stance`, no
     flight), lifts it `lift` x as high and kicks the heel back `kick` x as far; `drag` is the trailing toe's
-    share of the swing."""
+    share of the swing. `toe_off` / `heel_strike` (degrees) override the roll of the back foot onto its toe and the
+    front foot's toe-up landing: on short-legged troops in long kit, more roll keeps the two boots apart on the
+    double-support frames, where they would otherwise touch at phone scale."""
     import copy
     g = copy.copy(jog)
     g.feet = dict(jog.feet)
@@ -1168,6 +1170,10 @@ def march_gait(jog, stance=MARCH_STANCE, lift=0.72, kick=0.4, drag=0.2):
     g.kick = jog.kick * kick
     g.early_lift = min(jog.early_lift, g.lift * 0.4)
     g.drag = drag if jog.drag > 0 else 0.0
+    if toe_off is not None:
+        g.toe_off = toe_off
+    if heel_strike is not None:
+        g.heel_strike = heel_strike
     return g
 
 

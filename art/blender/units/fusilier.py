@@ -8,7 +8,7 @@ bayonet at port arms (diagonal, so the tall silhouette reads 'musket' at 56 px).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
   idle    moves.idle_v3 (item 57 C4): at port arms; checks the pan on the second breath, taps the butt
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the musket sloped back on his near
+  walk    C8 march (G2, no flight): the musket sloped back on his near
           shoulder (slope arms, not the port-arms guard), the far arm pumping, planted feet, the
           coat tails and the queue flying late
   attack_b  STANDING SHOULDER SHOT: stays on his feet in a wide braced stance, shoulders the
@@ -350,7 +350,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms -------------
 SPEED = 81.25
 LEGS = K.legs_ik()
-GAIT = K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36)
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36))   # C8: stride and contacts kept
 SLOPE = (7.0, 33.0, 135.0)   # slope arms: the grip in front of the chest, the barrel on the shoulder
 
 
@@ -367,10 +367,10 @@ CARRY = merge(slope(*SLOPE), {"torso": {"r": -2}})
 def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
-        return {"gun": {"z": 0.8 * lag, "r": 4.0 * lag}, "tails": {"r": 5 * lag}, "queue": {"r": 6 * lag},
+        return {"gun": {"z": 0.5 * lag, "r": 2.0 * lag}, "tails": {"r": 5 * lag}, "queue": {"r": 6 * lag},
                 "key": {"rx": 22.5 * f}}     # the Toy Soldier's key turns as he marches (half a turn a loop)
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
-                     arms={"l": K.ArmChain("l")}, extra=extra, report=report)
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-4.0,
+                      arms={"l": K.ArmChain("l")}, arm=24.0, extra=extra, report=report)
 
 
 # The shot timing every shot clip shares (790 ms, 12 steps, the shot at step 5 = 374 ms, impactAt 0.4734; the aim at

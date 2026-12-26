@@ -41,7 +41,11 @@ CLASS_OVERRIDE = {"drum_shaman": "G2", "friar": "G2", "starwarden": "G2", "stand
                   "herbalist": "G2", "rockfall_shaman": "G2",
                   "bio_weaver": "G2", "void_whisperer": "G2",
                   # item 57 C8: the armoured and pike infantry on moves.march_v1 (G2: no flight, a lower bob)
-                  "hoplite": "G2", "phalangite": "G2", "shield_bearer": "G2", "footman": "G2", "pikeman": "G2"}
+                  "hoplite": "G2", "phalangite": "G2", "shield_bearer": "G2", "footman": "G2", "pikeman": "G2",
+                  "fusilier": "G2", "grenadier": "G2", "carbineer": "G2",
+                  "rifleman": "G2", "bazooka_trooper": "G2", "smg_squad": "G2", "rifle_grenadier": "G2",
+                  "photon_knight": "G2", "pulse_trooper": "G2", "barrier_trooper": "G2", "plasma_lancer": "G2",
+                  "star_legionnaire": "G2", "graviton_halberdier": "G2", "crystal_guard": "G2"}
 LIMITS = {
     "G1": {"step": 20.0, "bob": 5.0, "apart": 4, "gap": 5.0},
     "G2": {"step": 16.5, "bob": 4.0},
