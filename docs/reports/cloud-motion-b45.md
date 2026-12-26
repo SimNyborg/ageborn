@@ -1,4 +1,4 @@
-READY FOR REVIEW (commit hash: see the push note at the end of this line's section)
+READY FOR REVIEW e293ab23 (push 1, Medieval)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
