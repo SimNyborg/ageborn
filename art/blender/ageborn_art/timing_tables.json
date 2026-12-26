@@ -51,7 +51,13 @@
     "medium": {"ms": [400, 280, 500, 350, 390, 280, 460, 260, 360], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],
       "why": "C4, 90-150 lu: the same beats, breaths of about 1.6 s"},
     "large": {"ms": [560, 380, 690, 480, 540, 380, 630, 360, 500], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],
-      "why": "C4, over 150 lu or a heavy beast: breaths of about 2.3 s"}
+      "why": "C4, over 150 lu or a heavy beast: breaths of about 2.3 s"},
+    "flyer_rotor": {"ms": [120, 95, 130, 105, 115, 90, 140, 95], "tempo": [1.0, 1.0], "sequence": [0, 1, 2, 3, 4, 5, 6, 3],
+      "why": "item 57 batch 5 (C4 for a rotor craft, opt-in): the rotor steps round on every step, so it cannot play the breath's back-and-forth; 7 poses on 8 uneven steps (the last replays pose 3), two bobs, about 0.9 s"},
+    "flyer": {"ms": [115, 100, 135, 95, 120, 90, 145, 100], "tempo": [1.0, 1.0], "sequence": [0, 1, 2, 3, 4, 5, 6, 7],
+      "why": "item 57 batch 5 (C4 for a propeller plane, opt-in): the propeller steps round on every step; 8 poses on uneven steps, an eased cruise bob, about 0.9 s"},
+    "flyer_heavy": {"ms": [170, 150, 200, 140, 180, 135, 215, 150], "tempo": [1.0, 1.0], "sequence": [0, 1, 2, 3, 4, 5, 6, 7],
+      "why": "item 57 batch 5 (C4 and C12 for a heavy aircraft, opt-in): the flyer table on slower steps, a big craft's cruise, about 1.3 s"}
   },
   "ready": {
     "small": {"ms": [170, 140, 190, 150], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1],

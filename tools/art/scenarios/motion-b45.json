@@ -436,5 +436,143 @@
     12
    ]
   ]
+ },
+ "b45_modern_phone": {
+  "query": "left=modern&right=modern&seed=48",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bulldog_sergeant",
+    780,
+    0
+   ],
+   [
+    0,
+    "ghillie_sniper",
+    770,
+    4
+   ],
+   [
+    0,
+    "gyrocopter",
+    790,
+    8
+   ],
+   [
+    0,
+    "bulldozer",
+    740,
+    12
+   ],
+   [
+    0,
+    "sky_fortress",
+    800,
+    16
+   ],
+   [
+    1,
+    "mortar_team",
+    780,
+    0
+   ],
+   [
+    1,
+    "sticky_bomber",
+    760,
+    4
+   ],
+   [
+    1,
+    "dive_bomber",
+    790,
+    8
+   ],
+   [
+    1,
+    "behemoth_tank",
+    815,
+    12
+   ]
+  ]
+ },
+ "b45_modern_desktop": {
+  "query": "left=modern&right=modern&seed=48",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bulldog_sergeant",
+    780,
+    0
+   ],
+   [
+    0,
+    "ghillie_sniper",
+    770,
+    4
+   ],
+   [
+    0,
+    "gyrocopter",
+    790,
+    8
+   ],
+   [
+    0,
+    "bulldozer",
+    740,
+    12
+   ],
+   [
+    0,
+    "sky_fortress",
+    800,
+    16
+   ],
+   [
+    1,
+    "mortar_team",
+    780,
+    0
+   ],
+   [
+    1,
+    "sticky_bomber",
+    760,
+    4
+   ],
+   [
+    1,
+    "dive_bomber",
+    790,
+    8
+   ],
+   [
+    1,
+    "behemoth_tank",
+    815,
+    12
+   ]
+  ]
  }
 }

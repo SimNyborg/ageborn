@@ -9,14 +9,14 @@ burlap wrapped round the barrel.
 slowly in a crouch."
 
 Animation (ANIM_SPEC G1 creep at card 55 x 1.25 = 68.75 lu/s, appendix B guns):
-  idle      kneeling half-hidden, the tufts stir, he peers through the scope and lowers it, blink
+  idle      moves.idle_v3 (item 57 C4): kneeling, he holds the scope to his eye, then tests the wind
   walk      walk v3 slow crouched creep: low and long, the rifle held low in both hands, the tufts swaying
   attack    KNEELING SHOT: on one knee, cheek on the stock, the scope glints (the held extreme), crack,
             the kick rocks him, a long bolt cycle (a casing flips out)
   attack_b  PRONE SHOT: he drops flat on his belly with the rifle on its bipod (the held extreme, a body
             level no other pose has), crack, works the bolt lying down and pushes back up
-  hit       light: the head snaps back, the tufts flutter, eyes squeezed
-  die       D1 fling and spin: the rifle flies, tufts scatter; X eyes and tongue
+  hit       biped_v2 light (C3): knocked back on his knees, the rifle kicks up
+  die       deaths_v3 d1.heap (C1, C10): sags where he kneels and slumps over into a heap, a bush again
   aim       (items 51/52, extras sheet) the Aimed Shot's long hold: on one knee, cheek on the stock, the scope
             glint pulsing (A's cheek and hold frames reused, so it costs no pixels)
 
@@ -26,6 +26,8 @@ measured in posed frames (item 40) and the `aim` pose.
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -203,12 +205,19 @@ KNEEL_DROP = 13.0
 
 
 def _idle(f):
-    peer = [0.0, 0.4, 1.0, 1.0, 0.5, 0.0][f]
+    # item 57 C4 (moves.idle_v3): kneeling half-hidden, the tufts stirring on the breath. On the first breath he lifts
+    # the scope to his eye and holds it, one eye squeezed (keys 1-3); on the second he lowers it and licks a finger
+    # to test the wind (keys 4-5, the far hand up)
+    peer = [0.0, 0.6, 1.0, 0.8, 0.0, 0.0][f]
+    wind = [0.0, 0.0, 0.0, 0.0, 1.0, 0.5][f]
 
     def extra(ctx):
-        return merge(hold(5.0 + 1.5 * peer, 24.0 + 9.0 * peer + 0.4 * ctx["lag"], -8.0 + 10.0 * peer),
-                     {"head": {"r": -4 * peer, "x": 1.2 * peer}, "pupils": {"x": 0.3 * peer}})
-    pose = M.idle_v2(f, {"torso": {"r": -8.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        out = merge(hold(5.0 + 1.5 * peer, 24.0 + 9.0 * peer + 0.4 * ctx["lag"], -8.0 + 10.0 * peer),
+                    {"head": {"r": -4 * peer - 6 * wind, "x": 1.2 * peer}, "pupils": {"x": 0.3 * peer, "z": 0.6 * wind}})
+        if wind:
+            out = merge(out, R.arm("l", -80 + 150 * wind, -20 + 130 * wind))
+        return out
+    pose = M.idle_v3(f, {"torso": {"r": -8.0}}, extra=extra, face_blink=F.expr("blink"), blink=4)
     pose = KM.kneel(RIG, pose, LEGS, drop=KNEEL_DROP, front=12.0)
     if 2 <= f <= 3:
         pose = merge(pose, F.expr("squeeze"))
@@ -313,12 +322,35 @@ def _fx():
 
 
 def _hit(k):
-    base = {"torso": {"r": -8.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: hold(LOW[0], LOW[1], LOW[2] + 14 * a) if a > 0 else {})
+    # item 57 C3 light: knocked back on his knees, the rifle kicks up, the tufts flutter
+    def recoil(a):
+        return hold(LOW[0], LOW[1], LOW[2] + 14 * max(a, 0))
+    pose = K2.hit_v2(k, {"torso": {"r": -8.0}}, extra=recoil, arms=False)
+    return KM.kneel(RIG, pose, LEGS, drop=KNEEL_DROP, front=12.0)
+
+
+# die (C1, C10; deaths_v3 "d1.heap"): already on his knees, he sags, the hips slide out to one side and he slumps
+# over into a heap of leaves, the rifle across his lap; at a glance it is a bush again
+DIE_NAME = "d1.heap"
+DIE_CZ = 26.0
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="gun", prop_path=W.RIFLE_PATH)
+    def extra(kk, ctx):
+        # the rifle kept about level in the world as he folds (the body's turn taken back), clear of the ground
+        r = D3.V3[DIE_NAME]["poses"][kk]["r"]
+        return hold(LOW[0], LOW[1] - 2 * ctx["knees"], LOW[2] + 30 * ctx["knees"] - r)
+    pose = D3.biped(k, DIE_NAME, {"torso": {"r": -8.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ,
+                    kneel_lu=KNEEL_DROP, skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+    if k == 0:      # struck where he kneels (the path's first pose stands)
+        pose = KM.kneel(RIG, pose, LEGS, drop=KNEEL_DROP, front=12.0)
+    return pose
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=175, puffs=4, spread=1.3)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -330,13 +362,12 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _a_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
         # items 51/52 pose: aim (the Aimed Shot's long hold: A's cheek and hold frames reused, the scope glint
         # pulsing; it costs no pixels; the extras sheet, pipeline.POSE_CLIPS)
         M.clip("aim", [_a_pose(2), _a_pose(1)], [420, 260], loop=True, reuse={0: ("attack", 2), 1: ("attack", 1)}),
@@ -345,4 +376,4 @@ def clips():
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=900, attack_impact_at=0.3778))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.3778))
