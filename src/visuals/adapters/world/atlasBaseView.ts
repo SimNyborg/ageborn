@@ -70,7 +70,7 @@
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { BaseView, VisualDef } from '@/contracts/art';
-import type { AgeId, Pt, Side } from '@/contracts/ids';
+import type { AgeId, PendingAgeId, Pt, Side } from '@/contracts/ids';
 import { mulberry32, type CosmeticRng } from '@/core/rng';
 import { AGES } from '../../ages';
 import type { PartBaker } from '../../bake';
@@ -159,7 +159,7 @@ function pair(tint: number): Pair {
 export const BASE_HD_FADE_MS = 420;
 
 /** Rubble tints per age: the base's own large-area colours (wall, dark stone, accent material). */
-const RUBBLE_COLORS: Record<AgeId, readonly number[]> = {
+const RUBBLE_COLORS: Record<AgeId | PendingAgeId, readonly number[]> = {
   stone: [0x8c7b68, 0x77695a, 0xa08e78, 0x6e8b3d],
   medieval: [0x9a9c98, 0x7c7f80, 0xaeb0aa, 0x7a5e44],
   gunpowder: [0xb8a88a, 0x9a8c72, 0xcabb9c, 0x857860],
@@ -169,8 +169,10 @@ const RUBBLE_COLORS: Record<AgeId, readonly number[]> = {
   bronze: [0xcdbe9e, 0xb0a282, 0xdccfb2, 0x4f8f7f],
   industrial: [0x8a6a63, 0x5b6168, 0x9c7e76, 0x2b2a2e],
   cosmic: [0xc8c4dc, 0x33264c, 0xe0dcf2, 0x8e44c8],
+  // Samurai (6.1): plaster white, lacquer black, roof-tile iron grey, aged cedar
+  shogun: [0xece7db, 0x312c2a, 0x666b72, 0x6e5644],
 };
-const DUST_COLORS: Record<AgeId, number> = {
+const DUST_COLORS: Record<AgeId | PendingAgeId, number> = {
   stone: 0xb8a88e,
   bronze: 0xcfc2a6,
   medieval: 0xb4b2aa,
@@ -179,9 +181,10 @@ const DUST_COLORS: Record<AgeId, number> = {
   modern: 0xb0ada4,
   future: 0xa8adb8,
   cosmic: 0xa8a4c0,
+  shogun: 0xc9bfa8,
 };
 /** Sparks and energy of the evolve per age: pale warm for the old ages, mint and lilac for the last (A11 colour rule). */
-const ENERGY_COLORS: Record<AgeId, number> = {
+const ENERGY_COLORS: Record<AgeId | PendingAgeId, number> = {
   stone: 0xfff0d2,
   bronze: 0xfff0d2,
   medieval: 0xfff4dc,
@@ -190,6 +193,7 @@ const ENERGY_COLORS: Record<AgeId, number> = {
   modern: 0xf4f8ff,
   future: 0xc8fff0,
   cosmic: 0xe6dcff,
+  shogun: 0xfff4dc,
 };
 /** At most this many rubble chunks live at once (hits, crumbles and the collapse share it). */
 const MAX_CHUNKS = 40;
@@ -215,7 +219,7 @@ interface Chunk {
   bounces: number;
 }
 
-const LIGHT_COLORS: Record<AgeId, number> = {
+const LIGHT_COLORS: Record<AgeId | PendingAgeId, number> = {
   stone: 0xffc27a,
   medieval: 0xffd08a,
   gunpowder: 0xffd89a,
@@ -224,6 +228,7 @@ const LIGHT_COLORS: Record<AgeId, number> = {
   bronze: 0xffc27a, // braziers
   industrial: 0xf6e2b0, // gas lamps
   cosmic: 0xa8f2dc, // mint hull lights
+  shogun: 0xffd9a0, // paper lanterns
 };
 
 /** A light leaking through a crack during the build-up. */

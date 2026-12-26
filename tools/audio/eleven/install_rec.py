@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DIR = "sfx-rec"
 
 
-def pack(masters: Path, group: str, out_dir: Path) -> tuple[dict, dict]:
+def pack(masters: Path, group: str, out_dir: Path, application: str = "audio") -> tuple[dict, dict]:
     index = json.loads((masters / "index.json").read_text())
     burst = sync_burst()
     lead = np.zeros(int(LEAD_S * SR))
@@ -57,7 +57,7 @@ def pack(masters: Path, group: str, out_dir: Path) -> tuple[dict, dict]:
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / f"{group}.wav"
         A.encode_wav(wav, np.concatenate(chunks))
-        oname, size, aname = encode(wav, out_dir, group, SFX_KBPS, SFX_AAC, mono=True)
+        oname, size, aname = encode(wav, out_dir, group, SFX_KBPS, SFX_AAC, mono=True, application=application)
     for f in out_dir.iterdir():
         if f.name.split(".")[0] == group and f.name not in (oname, aname):
             f.unlink()
@@ -109,10 +109,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--masters", type=Path, required=True, help="index.json and <id>.<k>.wav (master_sfx.py)")
     ap.add_argument("--group", required=True, help="the sound group the sheet carries (src/audio/sounds.ts)")
     ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--opus-application", default="audio", choices=("audio", "lowdelay"), help="libopus application: "
+                    "lowdelay keeps every packet CELT (the era beds; see install.encode)")
     args = ap.parse_args(argv)
     gen = args.root / "src" / "audio" / "recorded.gen.ts"
     keep = kept_lines(gen, args.group)
-    sheets, entries = pack(args.masters, args.group, args.root / "public" / "audio" / DIR)
+    sheets, entries = pack(args.masters, args.group, args.root / "public" / "audio" / DIR, args.opus_application)
     write_manifest(gen, sheets, entries, keep)
     print(f"  wrote src/audio/recorded.gen.ts ({len(entries)} ids of {args.group}; kept {len(keep[1])} of other groups)")
     return 0

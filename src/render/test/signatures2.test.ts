@@ -207,13 +207,20 @@ type FakeUnit = ReturnType<FakeArtProvider['createUnit']>;
 /** Fake art that records the effects made and answers `hasPose` (the Sapper's clips when `clips` is set). */
 class SpyArt extends FakeArtProvider {
   readonly views = new Map<string, FakeUnit>();
+  /** Every clip a unit view was asked to play. */
+  readonly plays: { visualId: string; clip: string }[] = [];
   constructor(private readonly clips = false) {
     super();
   }
   override createUnit(o: Parameters<FakeArtProvider['createUnit']>[0]): FakeUnit {
     const v = super.createUnit(o) as FakeUnit & Record<string, unknown>;
-    v['hasPose'] = (name: string) => this.clips && (name === 'burrow' || name === 'surface');
+    v['hasPose'] = (name: string) => this.clips && (name === 'burrow' || name === 'surface' || name === 'board_hop');
     v['setPoses'] = () => {};
+    const play = v.play.bind(v) as (...a: unknown[]) => void;
+    (v as { play: (...a: unknown[]) => void }).play = (...a: unknown[]) => {
+      this.plays.push({ visualId: o.visualId, clip: String(a[0]) });
+      play(...a);
+    };
     this.views.set(o.visualId, v);
     return v;
   }
@@ -313,6 +320,22 @@ describe('drop 2 in the battle view: the overlay', () => {
     runTo(s, 30);
     expect(v.root.rotation).toBe(0);
     s.view.destroy();
+  });
+
+  it("an Overrun troop with a `board_hop` clip hops once per pass (ART-3): a packed group's tramples are one kick", () => {
+    const trample = (tick: number, id: number): SimEvent => ({ tick, e: 'trampled', id, by: 1 }) as SimEvent;
+    const events = [spawn(1, 0, 'mammoth_matriarch', 500), spawn(2, 1, 'pebbler', 540), spawn(3, 1, 'pebbler', 545), spawn(4, 1, 'pebbler', 560)];
+    // two troops in one pass (ticks 4 and 6), the third a second later (tick 26: 1 s on)
+    const s = setup([...events, trample(4, 2), trample(6, 3), trample(26, 4)], { clips: true });
+    runTo(s, 40);
+    const kicks = s.art.plays.filter((p) => p.clip === 'board_hop');
+    expect(kicks.map((p) => p.visualId)).toEqual(['unit.mammoth_matriarch', 'unit.mammoth_matriarch']);
+    s.view.destroy();
+    // a view without the clip just tramples
+    const plain = setup([...events, trample(4, 2)]);
+    runTo(plain, 10);
+    expect(plain.art.plays.filter((p) => p.clip === 'board_hop')).toEqual([]);
+    plain.view.destroy();
   });
 
   it('one pip at a time: burrowed outranks burning', () => {

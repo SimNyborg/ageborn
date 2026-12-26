@@ -417,6 +417,8 @@ def walk_clip(name, rig, poses_fn, g, gait_name, extra=None):
 #                     lengths; the impact step and the totals stay where the sim needs them
 #   C7  prop_fall     a helmet, hat or weapon leaving the body falls in one ballistic arc from where
 #                     it really is and lands; never hangs over the head
+#   C8  march_v1      armoured and pike infantry: the jog's stride and contacts, no flight, a low bob that drops
+#                     onto the planted foot, a quiet upright torso (`march_gait` turns a jog Gait into it)
 #   C11 die_d8v2      a flyer's tumble; its steps match the runtime's fall (`fallFrom` / `contact`, flyer_fall_ms)
 #                     tell the runtime when to drop the craft from its altitude
 #   C12 die_vehicle   vehicle timing scaled by mass
@@ -1140,6 +1142,49 @@ def ready_clip(poses, size, slug, overlays=None):
                 overlays=overlays, extra=timing_meta("ready", size, tempo))
 
 
+# -- C8: the march (armoured and pike infantry) --------------------------------------------------------
+# The G2 march in place of the G1 jog for troops in armour or carrying a pike or a big shield: the same ground
+# speed, cycle, stride length and touchdown frames (so the sim, the runtime's frame lock and the walk check read
+# the walk as before), but no flight frame (both feet down around each contact), a lower bob whose lowest point
+# lands on the contact (the weight drops onto the planted foot), a lower foot lift, a more upright, quieter torso.
+# Opt-in per troop: units that keep `jog_gait` and `walk_v3`'s defaults are unchanged.
+MARCH_BOB = [-3.4, -2.8, 0.4, 1.2]          # hips z per key pose: lowest on the contact (the plant), a low top
+MARCH_TBOB = [-1.2, -0.8, 0.0, 0.4]         # the torso settles onto the hips on the plant
+MARCH_SQ = [-0.05, -0.03, 0.0, 0.015]       # the heavy plant: the squash peaks on the contact frame
+MARCH_STANCE = 0.56                          # share of the cycle a foot is planted (> 0.5: no flight)
+
+
+def march_gait(jog, stance=MARCH_STANCE, lift=0.72, kick=0.4, drag=0.2, toe_off=None, heel_strike=None):
+    """C8: the march version of a jog Gait. It keeps `frames`, `cycle_ms`, `speed`, the feet and their touchdown
+    phases (so the stride and the contact frames are unchanged) and plants each foot longer (`stance`, no
+    flight), lifts it `lift` x as high and kicks the heel back `kick` x as far; `drag` is the trailing toe's
+    share of the swing. `toe_off` / `heel_strike` (degrees) override the roll of the back foot onto its toe and the
+    front foot's toe-up landing: on short-legged troops in long kit, more roll keeps the two boots apart on the
+    double-support frames, where they would otherwise touch at phone scale."""
+    import copy
+    g = copy.copy(jog)
+    g.feet = dict(jog.feet)
+    g.stance = stance
+    g.travel = g.stride * stance
+    g.lift = jog.lift * lift
+    g.kick = jog.kick * kick
+    g.early_lift = min(jog.early_lift, g.lift * 0.4)
+    g.drag = drag if jog.drag > 0 else 0.0
+    if toe_off is not None:
+        g.toe_off = toe_off
+    if heel_strike is not None:
+        g.heel_strike = heel_strike
+    return g
+
+
+def march_v1(rig, f, stance, g, *, legs, lean=-4.0, twist=3.0, nod=1.6, extra=None, report=None, **kw):
+    """C8 march frame f: `walk_v3` with the march bob, squash and torso settle, a more upright lean, less twist
+    and a smaller head nod. `g` is a `march_gait`; `extra(ctx)` carries the shield and the pike (ctx as walk_v3:
+    keep their swing small, a few degrees, and let them settle a frame late on the plant via ctx["bob_lag"])."""
+    return walk_v3(rig, f, stance, g, legs=legs, bob=MARCH_BOB, sq=MARCH_SQ, tbob=MARCH_TBOB, lean=lean,
+                   twist=twist, nod=nod, extra=extra, report=report, **kw)
+
+
 # -- C5: weapon timing families -----------------------------------------------------------------------
 def attack_ms(family, length="small"):
     """The step durations of a weapon family (club, thrust, throw, sling, bow) at the small (680 ms, impact
@@ -1170,6 +1215,13 @@ def check_contract_v2(clips, heavy=False, attack_ms=None, attack_impact_at=None)
         assert tag or k != "ready", "a ready loop follows the ready table"
         if tag:
             kind, name = tag.split(".", 1)
+            if kind == "die" and "fallFrom" in table("die", name):
+                # a fall table (C11): the steps up to the contact follow the runtime's fall for the flyer's height
+                # (die_steps), which the clip's own groundAtMs says; the rest follow the table
+                t = table("die", name)
+                assert sum(c.durations[:t["contact"]]) == c.extra["groundAtMs"], (k, tag)
+                assert c.durations[t["contact"]:] == timed(kind, name, c.extra["tempo"])[t["contact"]:], (k, tag)
+                continue
             assert c.durations == timed(kind, name, c.extra["tempo"]), (k, tag)
         else:
             want = {"idle": 900 if heavy else 920, "hit": 310, "die": 990 if heavy else 695}[k]

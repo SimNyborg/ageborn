@@ -68,6 +68,7 @@ import {
   ATTACK_VARIANTS,
   attackCycleOf,
   attackTimeline,
+  poseTimeline,
   CROSS_HOLD_MS,
   crossHoldAlpha,
   easeExp,
@@ -306,7 +307,7 @@ const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, SQUARE_STANCE
  * they cut straight in, as an attack does. A dissolve from the walk showed the last walk frame as a ghost over them
  * (a tunneler surfacing from its hidden walk underground stood up for a frame before it burst out).
  */
-const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back']);
+const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back', 'board_hop']);
 
 /** The length of a looping pose's lock (the steps before `loopFrom`) at the track's length, ms; 0 without one. */
 function lockMs(tr: Pick<Track, 'durationMs' | 'steps' | 'loopFrom'>): number {
@@ -1539,10 +1540,15 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
   let timeline: TimelineSeg[] | null = null;
   let impactStep: number | null = null;
   if (o.durationMs === undefined && o.impactAtMs !== undefined && impactAt !== null) {
-    impactStep = isAttackAnim(anim) ? impactStepOf(authored, impactAt, own ? meta.impactFrame : undefined, own ? meta.sequence : undefined, own ? meta.impactStep : undefined) : null;
+    const attackLike = isAttackAnim(anim);
+    // a timed pose with a held step (drop 3's `dive`) gets its own timeline: it starts later when it is played late
+    const timedPose = !attackLike && own && meta.holdStep !== undefined;
+    impactStep = attackLike || timedPose ? impactStepOf(authored, impactAt, own ? meta.impactFrame : undefined, own ? meta.sequence : undefined, own ? meta.impactStep : undefined) : null;
     if (impactStep !== null) {
       // R5: the held anticipation absorbs the extra wind-up (sheets without `holdStep` warp evenly)
-      timeline = attackTimeline(authored, impactStep, o.impactAtMs, own ? meta.holdStep : undefined, own ? meta.holdLoop : undefined);
+      timeline = attackLike
+        ? attackTimeline(authored, impactStep, o.impactAtMs, own ? meta.holdStep : undefined, own ? meta.holdLoop : undefined)
+        : poseTimeline(authored, impactStep, o.impactAtMs, meta.holdStep);
       durationMs = timeline.reduce((a, s) => a + s.ms, 0);
     } else durationMs = o.impactAtMs + total * (1 - impactAt);
   }

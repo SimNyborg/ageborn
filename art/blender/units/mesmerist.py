@@ -9,7 +9,8 @@ a chain from his near hand; the far hand is spread in a showman's flourish.
 "A viewer expects him to swing a pocket watch, flick sparkles and tiptoe."
 
 Animation (ANIM_SPEC G2 tiptoe, appendix B for a caster: watch swing, two-hand flourish):
-  idle      lets the watch swing like a pendulum and follows it with his eyes, twirls the moustache
+  idle      moves.idle_v3 (item 57 C4): the watch swings a beat behind his breath and his eyes follow it;
+            then he smooths a curl of his moustache
   walk      walk v3 brisk tiptoe at ground speed (card 60 x 1.25 = 75 lu/s): up on his toes, knees
             high, the coat tails flicking a frame late, the watch swinging
   attack    WATCH SWING: raises the watch high and swings it in a wide circle (the held extreme, a
@@ -17,12 +18,15 @@ Animation (ANIM_SPEC G2 tiptoe, appendix B for a caster: watch swing, two-hand f
             violet sparkles burst from it
   attack_b  TWO-HAND FLOURISH: spreads both arms wide over his head, fingers wiggling (the held extreme,
             a tall Y silhouette), then flicks both hands at the foe in a shower of sparkles
-  hit       light: head snaps back, the top hat lifts, eyes squeezed
-  die       D3 dizzy sit: spiral eyes (mesmerised by his own watch), the hat tumbles
+  hit       biped_v2 medium (C3): knocked back, the watch flies out, the top hat lifts, eyes squeezed
+  die       deaths_v3 d1.heap (C1, C10): spiral eyes on his own whirling watch, the knees fold and he sinks
+            onto his heels and slumps into a heap, the top hat knocked down over his eyes
 """
 import math
 
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
@@ -223,12 +227,18 @@ STANCE = merge(arms(-40, 10, -30, 40), {"torso": {"r": 2}})
 
 
 def _idle(f):
-    sw = [0.0, 1.0, 0.5, -0.5, -1.0, -0.4][f]
+    # item 57 C4 (moves.idle_v3): the watch swings on its chain a beat behind his breath and his eyes follow it;
+    # on the second breath he smooths one curl of his moustache with the spread hand (keys 4-5), very pleased
+    sw = [0.2, 1.0, 0.6, -0.4, -1.0, -0.5][f]
+    curl = [0.0, 0.0, 0.0, 0.3, 1.0, 0.5][f]
 
     def extra(ctx):
-        return merge(arms(-40, 10 + 2 * ctx["lag"], -30 + 6 * ctx["lag"], 44, watch=24 * sw),
-                     {"pupils": {"x": 0.6 * sw, "z": -0.6}, "head": {"r": -3 + 2 * sw}, "tails": {"r": 3 * ctx["lag"]}})
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        return merge(arms(-40, 10 + 2 * ctx["lag"], -30 + 6 * ctx["lag"] - 40 * curl, 44 + 70 * curl, watch=16 * sw),
+                     {"pupils": {"x": 0.6 * sw, "z": -0.6}, "head": {"r": -3 + 2 * sw - 4 * curl},
+                      "tails": {"r": 3 * ctx["lag"]}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l",
+                                                        "watch")}
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 SPEED = 75.0
@@ -328,45 +338,45 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 medium (kept in, for the sheet's +2% budget): knocked back, the watch flies out on its chain, the top hat lifts off his head
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "arm_l": {"r": 24 * a}, "watch": {"r": 30 * a},
-                "hat": {"r": 10 * a, "z": 3.0 * max(a, 0)}, "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+        return {"watch": {"r": 30 * a}, "hat": {"r": 10 * a, "z": 3.0 * max(a, 0)}, "brow": {"z": 1.4 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="medium", arms=False, face_hurt=F.expr("squeeze", "o"))
 
 
-HAT_PATH = {2: (-4.0, 8.0, -40.0), 3: (-9.0, 10.0, -100.0), 4: (-13.0, 4.0, -160.0), 5: (-16.0, -12.0, -200.0),
-            6: (-18.0, -30.0, -250.0), 7: (-19.0, -46.0, -270.0), 8: (-19.0, -46.0, -270.0), 9: (-19.0, -46.0, -270.0)}
+# die (C1, C10): deaths_v3 "d1.heap": mesmerised at last by his own watch, which whirls round on its chain, his knees
+# fold under him and he sinks onto his heels, sways, and slumps over sideways into a heap, the top hat knocked down
+# over his eyes. (Compact by design: the reel's full-length fall with the hat flung out took the sheet 10% over its
+# +2% budget.)
+DIE_NAME = "d1.heap"
+DIE_CZ, DIE_LIE = 27.0, 9.0
+D_WATCH = [40, 110, 150, 200, 120, 60, 80, 70]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=26.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "watch": {"r": 60 * flail}, "tails": {"r": 10 * flail},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        tip = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0][kk]
+        return {"watch": {"r": D_WATCH[kk]}, "tails": {"r": 10 * ctx["flail"]},
+                "hat": {"r": -18 * tip, "z": -2.5 * tip}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("spiral", "o"), {"brow": {"z": 1.6}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=139, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

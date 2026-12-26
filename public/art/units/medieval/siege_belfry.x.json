@@ -2,8 +2,8 @@
  "frames": {
   "siege_belfry_attack_b_01": {
    "frame": {
-    "x": 441,
-    "y": 2,
+    "x": 305,
+    "y": 174,
     "w": 98,
     "h": 160
    },
@@ -26,8 +26,8 @@
   },
   "siege_belfry_attack_b_01_team": {
    "frame": {
-    "x": 789,
-    "y": 389,
+    "x": 948,
+    "y": 342,
     "w": 89,
     "h": 124
    },
@@ -50,8 +50,8 @@
   },
   "siege_belfry_attack_b_02": {
    "frame": {
-    "x": 507,
-    "y": 338,
+    "x": 407,
+    "y": 174,
     "w": 106,
     "h": 158
    },
@@ -74,8 +74,8 @@
   },
   "siege_belfry_attack_b_02_team": {
    "frame": {
-    "x": 182,
-    "y": 511,
+    "x": 955,
+    "y": 174,
     "w": 95,
     "h": 126
    },
@@ -98,8 +98,8 @@
   },
   "siege_belfry_attack_b_03": {
    "frame": {
-    "x": 535,
-    "y": 166,
+    "x": 517,
+    "y": 174,
     "w": 110,
     "h": 157
    },
@@ -122,8 +122,8 @@
   },
   "siege_belfry_attack_b_03_team": {
    "frame": {
-    "x": 711,
-    "y": 517,
+    "x": 1041,
+    "y": 342,
     "w": 98,
     "h": 123
    },
@@ -146,8 +146,8 @@
   },
   "siege_belfry_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 174,
+    "x": 138,
+    "y": 2,
     "w": 125,
     "h": 165
    },
@@ -170,8 +170,8 @@
   },
   "siege_belfry_attack_b_04_team": {
    "frame": {
-    "x": 88,
-    "y": 511,
+    "x": 861,
+    "y": 174,
     "w": 90,
     "h": 128
    },
@@ -218,8 +218,8 @@
   },
   "siege_belfry_attack_b_05_team": {
    "frame": {
-    "x": 2,
-    "y": 511,
+    "x": 775,
+    "y": 174,
     "w": 82,
     "h": 131
    },
@@ -242,8 +242,8 @@
   },
   "siege_belfry_attack_b_06": {
    "frame": {
-    "x": 543,
-    "y": 2,
+    "x": 631,
+    "y": 174,
     "w": 140,
     "h": 151
    },
@@ -266,8 +266,8 @@
   },
   "siege_belfry_attack_b_06_team": {
    "frame": {
-    "x": 813,
-    "y": 517,
+    "x": 1143,
+    "y": 342,
     "w": 79,
     "h": 113
    },
@@ -288,10 +288,58 @@
     "y": 0.88772
    }
   },
+  "siege_belfry_attack_alt_00": {
+   "frame": {
+    "x": 267,
+    "y": 2,
+    "w": 97,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 100,
+    "w": 97,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_attack_alt_00_team": {
+   "frame": {
+    "x": 1054,
+    "y": 174,
+    "w": 82,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 104,
+    "w": 82,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
   "siege_belfry_attack_alt_01": {
    "frame": {
-    "x": 2,
-    "y": 343,
+    "x": 368,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -314,8 +362,8 @@
   },
   "siege_belfry_attack_alt_01_team": {
    "frame": {
-    "x": 281,
-    "y": 510,
+    "x": 1140,
+    "y": 174,
     "w": 82,
     "h": 125
    },
@@ -338,8 +386,8 @@
   },
   "siege_belfry_attack_alt_02": {
    "frame": {
-    "x": 103,
-    "y": 343,
+    "x": 469,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -362,8 +410,8 @@
   },
   "siege_belfry_attack_alt_02_team": {
    "frame": {
-    "x": 367,
-    "y": 506,
+    "x": 2,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -386,8 +434,8 @@
   },
   "siege_belfry_attack_alt_03": {
    "frame": {
-    "x": 131,
-    "y": 174,
+    "x": 570,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -410,8 +458,8 @@
   },
   "siege_belfry_attack_alt_03_team": {
    "frame": {
-    "x": 453,
-    "y": 506,
+    "x": 88,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -434,7 +482,7 @@
   },
   "siege_belfry_attack_alt_04": {
    "frame": {
-    "x": 138,
+    "x": 671,
     "y": 2,
     "w": 97,
     "h": 164
@@ -458,8 +506,8 @@
   },
   "siege_belfry_attack_alt_04_team": {
    "frame": {
-    "x": 539,
-    "y": 500,
+    "x": 174,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -482,8 +530,8 @@
   },
   "siege_belfry_attack_alt_up45_01": {
    "frame": {
-    "x": 204,
-    "y": 342,
+    "x": 772,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -506,8 +554,8 @@
   },
   "siege_belfry_attack_alt_up45_01_team": {
    "frame": {
-    "x": 617,
-    "y": 327,
+    "x": 260,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -530,8 +578,8 @@
   },
   "siege_belfry_attack_alt_up45_02": {
    "frame": {
-    "x": 232,
-    "y": 170,
+    "x": 873,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -554,8 +602,8 @@
   },
   "siege_belfry_attack_alt_up45_02_team": {
    "frame": {
-    "x": 649,
-    "y": 157,
+    "x": 346,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -578,7 +626,7 @@
   },
   "siege_belfry_attack_alt_up45_03": {
    "frame": {
-    "x": 239,
+    "x": 974,
     "y": 2,
     "w": 97,
     "h": 164
@@ -602,8 +650,8 @@
   },
   "siege_belfry_attack_alt_up45_03_team": {
    "frame": {
-    "x": 687,
-    "y": 2,
+    "x": 432,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -626,8 +674,8 @@
   },
   "siege_belfry_attack_alt_up45_04": {
    "frame": {
-    "x": 305,
-    "y": 338,
+    "x": 1075,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -650,8 +698,8 @@
   },
   "siege_belfry_attack_alt_up45_04_team": {
    "frame": {
-    "x": 773,
-    "y": 2,
+    "x": 518,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -674,8 +722,8 @@
   },
   "siege_belfry_attack_alt_up70_01": {
    "frame": {
-    "x": 333,
-    "y": 170,
+    "x": 1176,
+    "y": 2,
     "w": 97,
     "h": 164
    },
@@ -698,8 +746,8 @@
   },
   "siege_belfry_attack_alt_up70_01_team": {
    "frame": {
-    "x": 625,
-    "y": 456,
+    "x": 604,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -722,8 +770,8 @@
   },
   "siege_belfry_attack_alt_up70_02": {
    "frame": {
-    "x": 340,
-    "y": 2,
+    "x": 2,
+    "y": 174,
     "w": 97,
     "h": 164
    },
@@ -746,8 +794,8 @@
   },
   "siege_belfry_attack_alt_up70_02_team": {
    "frame": {
-    "x": 703,
-    "y": 286,
+    "x": 690,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -770,8 +818,8 @@
   },
   "siege_belfry_attack_alt_up70_03": {
    "frame": {
-    "x": 406,
-    "y": 338,
+    "x": 103,
+    "y": 174,
     "w": 97,
     "h": 164
    },
@@ -794,8 +842,8 @@
   },
   "siege_belfry_attack_alt_up70_03_team": {
    "frame": {
-    "x": 789,
-    "y": 131,
+    "x": 776,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -818,8 +866,8 @@
   },
   "siege_belfry_attack_alt_up70_04": {
    "frame": {
-    "x": 434,
-    "y": 170,
+    "x": 204,
+    "y": 174,
     "w": 97,
     "h": 164
    },
@@ -842,8 +890,8 @@
   },
   "siege_belfry_attack_alt_up70_04_team": {
    "frame": {
-    "x": 789,
-    "y": 260,
+    "x": 862,
+    "y": 342,
     "w": 82,
     "h": 125
    },
@@ -895,52 +943,52 @@
    "siege_belfry_attack_09_team"
   ],
   "attack_alt": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_01",
    "siege_belfry_attack_alt_02",
    "siege_belfry_attack_alt_03",
    "siege_belfry_attack_alt_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_01_team",
    "siege_belfry_attack_alt_02_team",
    "siege_belfry_attack_alt_03_team",
    "siege_belfry_attack_alt_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ],
   "attack_alt_up45": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_up45_01",
    "siege_belfry_attack_alt_up45_02",
    "siege_belfry_attack_alt_up45_03",
    "siege_belfry_attack_alt_up45_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_up45_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_up45_01_team",
    "siege_belfry_attack_alt_up45_02_team",
    "siege_belfry_attack_alt_up45_03_team",
    "siege_belfry_attack_alt_up45_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ],
   "attack_alt_up70": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_up70_01",
    "siege_belfry_attack_alt_up70_02",
    "siege_belfry_attack_alt_up70_03",
    "siege_belfry_attack_alt_up70_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_up70_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_up70_01_team",
    "siege_belfry_attack_alt_up70_02_team",
    "siege_belfry_attack_alt_up70_03_team",
    "siege_belfry_attack_alt_up70_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ]
  },
  "meta": {
@@ -949,8 +997,8 @@
   "image": "siege_belfry.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 896,
-   "h": 644
+   "w": 1280,
+   "h": 472
   },
   "scale": "1.5",
   "ageborn": {

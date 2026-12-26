@@ -2,18 +2,18 @@
  "frames": {
   "siege_belfry_idle_00": {
    "frame": {
-    "x": 1899,
-    "y": 2,
-    "w": 97,
-    "h": 164
+    "x": 605,
+    "y": 176,
+    "w": 96,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 100,
-    "w": 97,
-    "h": 164
+    "x": 100,
+    "y": 102,
+    "w": 96,
+    "h": 163
    },
    "sourceSize": {
     "w": 283,
@@ -26,18 +26,18 @@
   },
   "siege_belfry_idle_00_team": {
    "frame": {
-    "x": 2303,
-    "y": 168,
+    "x": 89,
+    "y": 641,
     "w": 82,
-    "h": 125
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 104,
+    "x": 103,
+    "y": 106,
     "w": 82,
-    "h": 125
+    "h": 123
    },
    "sourceSize": {
     "w": 283,
@@ -50,17 +50,17 @@
   },
   "siege_belfry_idle_01": {
    "frame": {
-    "x": 2000,
-    "y": 2,
-    "w": 97,
+    "x": 204,
+    "y": 176,
+    "w": 96,
     "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
+    "x": 100,
     "y": 101,
-    "w": 97,
+    "w": 96,
     "h": 164
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "siege_belfry_idle_01_team": {
    "frame": {
-    "x": 836,
-    "y": 170,
-    "w": 82,
+    "x": 1367,
+    "y": 508,
+    "w": 81,
     "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
+    "x": 103,
     "y": 105,
-    "w": 82,
+    "w": 81,
     "h": 124
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "siege_belfry_idle_02": {
    "frame": {
-    "x": 3008,
+    "x": 1184,
     "y": 2,
     "w": 96,
-    "h": 163
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 102,
+    "y": 100,
     "w": 96,
-    "h": 163
+    "h": 165
    },
    "sourceSize": {
     "w": 283,
@@ -122,63 +122,15 @@
   },
   "siege_belfry_idle_02_team": {
    "frame": {
-    "x": 2038,
-    "y": 170,
-    "w": 81,
-    "h": 123
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 103,
-    "y": 106,
-    "w": 81,
-    "h": 123
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 285
-   },
-   "anchor": {
-    "x": 0.52297,
-    "y": 0.88772
-   }
-  },
-  "siege_belfry_idle_03": {
-   "frame": {
-    "x": 3108,
-    "y": 2,
-    "w": 96,
-    "h": 163
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 100,
-    "y": 102,
-    "w": 96,
-    "h": 163
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 285
-   },
-   "anchor": {
-    "x": 0.52297,
-    "y": 0.88772
-   }
-  },
-  "siege_belfry_idle_03_team": {
-   "frame": {
-    "x": 922,
-    "y": 170,
+    "x": 1109,
+    "y": 508,
     "w": 82,
     "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
+    "x": 102,
     "y": 105,
     "w": 82,
     "h": 124
@@ -192,58 +144,10 @@
     "y": 0.88772
    }
   },
-  "siege_belfry_idle_04": {
+  "siege_belfry_idle_03": {
    "frame": {
-    "x": 3208,
-    "y": 2,
-    "w": 96,
-    "h": 163
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 100,
-    "y": 102,
-    "w": 96,
-    "h": 163
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 285
-   },
-   "anchor": {
-    "x": 0.52297,
-    "y": 0.88772
-   }
-  },
-  "siege_belfry_idle_04_team": {
-   "frame": {
-    "x": 1780,
-    "y": 167,
-    "w": 82,
-    "h": 125
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 102,
-    "y": 104,
-    "w": 82,
-    "h": 125
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 285
-   },
-   "anchor": {
-    "x": 0.52297,
-    "y": 0.88772
-   }
-  },
-  "siege_belfry_idle_05": {
-   "frame": {
-    "x": 2101,
-    "y": 2,
+    "x": 2,
+    "y": 176,
     "w": 97,
     "h": 164
    },
@@ -264,20 +168,116 @@
     "y": 0.88772
    }
   },
-  "siege_belfry_idle_05_team": {
+  "siege_belfry_idle_03_team": {
    "frame": {
-    "x": 3199,
-    "y": 169,
+    "x": 935,
+    "y": 508,
     "w": 83,
-    "h": 125
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 104,
+    "y": 105,
     "w": 83,
-    "h": 125
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_idle_04": {
+   "frame": {
+    "x": 504,
+    "y": 176,
+    "w": 97,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 101,
+    "w": 97,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_idle_04_team": {
+   "frame": {
+    "x": 2,
+    "y": 641,
+    "w": 83,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 105,
+    "w": 83,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_idle_05": {
+   "frame": {
+    "x": 705,
+    "y": 176,
+    "w": 96,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 102,
+    "w": 96,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 285
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_idle_05_team": {
+   "frame": {
+    "x": 1195,
+    "y": 508,
+    "w": 82,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 102,
+    "y": 105,
+    "w": 82,
+    "h": 124
    },
    "sourceSize": {
     "w": 283,
@@ -290,8 +290,8 @@
   },
   "siege_belfry_walk_00": {
    "frame": {
-    "x": 3817,
-    "y": 2,
+    "x": 222,
+    "y": 344,
     "w": 96,
     "h": 160
    },
@@ -314,8 +314,8 @@
   },
   "siege_belfry_walk_00_team": {
    "frame": {
-    "x": 2389,
-    "y": 171,
+    "x": 264,
+    "y": 641,
     "w": 84,
     "h": 122
    },
@@ -338,8 +338,8 @@
   },
   "siege_belfry_walk_01": {
    "frame": {
-    "x": 1693,
-    "y": 2,
+    "x": 1224,
+    "y": 176,
     "w": 99,
     "h": 161
    },
@@ -362,8 +362,8 @@
   },
   "siege_belfry_walk_01_team": {
    "frame": {
-    "x": 1149,
-    "y": 173,
+    "x": 527,
+    "y": 641,
     "w": 85,
     "h": 121
    },
@@ -386,8 +386,8 @@
   },
   "siege_belfry_walk_02": {
    "frame": {
-    "x": 3308,
-    "y": 2,
+    "x": 805,
+    "y": 176,
     "w": 96,
     "h": 163
    },
@@ -410,8 +410,8 @@
   },
   "siege_belfry_walk_02_team": {
    "frame": {
-    "x": 2895,
-    "y": 171,
+    "x": 175,
+    "y": 641,
     "w": 85,
     "h": 122
    },
@@ -434,7 +434,7 @@
   },
   "siege_belfry_walk_03": {
    "frame": {
-    "x": 1387,
+    "x": 978,
     "y": 2,
     "w": 99,
     "h": 167
@@ -458,8 +458,8 @@
   },
   "siege_belfry_walk_03_team": {
    "frame": {
-    "x": 3286,
-    "y": 169,
+    "x": 675,
+    "y": 508,
     "w": 83,
     "h": 125
    },
@@ -482,7 +482,7 @@
   },
   "siege_belfry_walk_04": {
    "frame": {
-    "x": 1593,
+    "x": 617,
     "y": 2,
     "w": 96,
     "h": 168
@@ -506,8 +506,8 @@
   },
   "siege_belfry_walk_04_team": {
    "frame": {
-    "x": 3460,
-    "y": 164,
+    "x": 253,
+    "y": 508,
     "w": 80,
     "h": 127
    },
@@ -530,7 +530,7 @@
   },
   "siege_belfry_walk_05": {
    "frame": {
-    "x": 1490,
+    "x": 1081,
     "y": 2,
     "w": 99,
     "h": 167
@@ -554,8 +554,8 @@
   },
   "siege_belfry_walk_05_team": {
    "frame": {
-    "x": 3917,
-    "y": 2,
+    "x": 170,
+    "y": 508,
     "w": 79,
     "h": 128
    },
@@ -578,7 +578,7 @@
   },
   "siege_belfry_walk_06": {
    "frame": {
-    "x": 2405,
+    "x": 1284,
     "y": 2,
     "w": 96,
     "h": 165
@@ -602,8 +602,8 @@
   },
   "siege_belfry_walk_06_team": {
    "frame": {
-    "x": 4000,
-    "y": 2,
+    "x": 337,
+    "y": 508,
     "w": 79,
     "h": 127
    },
@@ -626,8 +626,8 @@
   },
   "siege_belfry_walk_07": {
    "frame": {
-    "x": 1796,
-    "y": 2,
+    "x": 1327,
+    "y": 176,
     "w": 99,
     "h": 161
    },
@@ -650,8 +650,8 @@
   },
   "siege_belfry_walk_07_team": {
    "frame": {
-    "x": 1953,
-    "y": 170,
+    "x": 1452,
+    "y": 508,
     "w": 81,
     "h": 124
    },
@@ -674,8 +674,8 @@
   },
   "siege_belfry_attack_00": {
    "frame": {
-    "x": 2607,
-    "y": 2,
+    "x": 304,
+    "y": 176,
     "w": 96,
     "h": 164
    },
@@ -698,8 +698,8 @@
   },
   "siege_belfry_attack_00_team": {
    "frame": {
-    "x": 3797,
-    "y": 166,
+    "x": 849,
+    "y": 508,
     "w": 82,
     "h": 125
    },
@@ -722,8 +722,8 @@
   },
   "siege_belfry_attack_01": {
    "frame": {
-    "x": 2303,
-    "y": 2,
+    "x": 905,
+    "y": 176,
     "w": 98,
     "h": 162
    },
@@ -746,8 +746,8 @@
   },
   "siege_belfry_attack_01_team": {
    "frame": {
-    "x": 1866,
-    "y": 170,
+    "x": 440,
+    "y": 641,
     "w": 83,
     "h": 122
    },
@@ -770,8 +770,8 @@
   },
   "siege_belfry_attack_02": {
    "frame": {
-    "x": 2807,
-    "y": 2,
+    "x": 120,
+    "y": 344,
     "w": 98,
     "h": 160
    },
@@ -794,8 +794,8 @@
   },
   "siege_belfry_attack_02_team": {
    "frame": {
-    "x": 1387,
-    "y": 174,
+    "x": 616,
+    "y": 641,
     "w": 85,
     "h": 120
    },
@@ -818,8 +818,8 @@
   },
   "siege_belfry_attack_03": {
    "frame": {
-    "x": 3408,
-    "y": 2,
+    "x": 322,
+    "y": 344,
     "w": 99,
     "h": 158
    },
@@ -842,8 +842,8 @@
   },
   "siege_belfry_attack_03_team": {
    "frame": {
-    "x": 1476,
-    "y": 174,
+    "x": 884,
+    "y": 641,
     "w": 85,
     "h": 119
    },
@@ -866,7 +866,7 @@
   },
   "siege_belfry_attack_04": {
    "frame": {
-    "x": 1158,
+    "x": 854,
     "y": 2,
     "w": 120,
     "h": 167
@@ -890,8 +890,8 @@
   },
   "siege_belfry_attack_04_team": {
    "frame": {
-    "x": 3883,
-    "y": 166,
+    "x": 502,
+    "y": 508,
     "w": 81,
     "h": 126
    },
@@ -914,7 +914,7 @@
   },
   "siege_belfry_attack_05": {
    "frame": {
-    "x": 2,
+    "x": 100,
     "y": 2,
     "w": 133,
     "h": 168
@@ -938,8 +938,8 @@
   },
   "siege_belfry_attack_05_team": {
    "frame": {
-    "x": 3713,
-    "y": 160,
+    "x": 1435,
+    "y": 344,
     "w": 80,
     "h": 134
    },
@@ -962,8 +962,8 @@
   },
   "siege_belfry_attack_06": {
    "frame": {
-    "x": 594,
-    "y": 2,
+    "x": 736,
+    "y": 344,
     "w": 140,
     "h": 154
    },
@@ -986,8 +986,8 @@
   },
   "siege_belfry_attack_06_team": {
    "frame": {
-    "x": 3544,
-    "y": 173,
+    "x": 705,
+    "y": 641,
     "w": 83,
     "h": 120
    },
@@ -1010,7 +1010,7 @@
   },
   "siege_belfry_attack_07": {
    "frame": {
-    "x": 460,
+    "x": 237,
     "y": 2,
     "w": 130,
     "h": 168
@@ -1034,8 +1034,8 @@
   },
   "siege_belfry_attack_07_team": {
    "frame": {
-    "x": 4000,
-    "y": 133,
+    "x": 420,
+    "y": 508,
     "w": 78,
     "h": 127
    },
@@ -1058,7 +1058,7 @@
   },
   "siege_belfry_attack_08": {
    "frame": {
-    "x": 899,
+    "x": 1384,
     "y": 2,
     "w": 127,
     "h": 164
@@ -1082,8 +1082,8 @@
   },
   "siege_belfry_attack_08_team": {
    "frame": {
-    "x": 3373,
-    "y": 169,
+    "x": 762,
+    "y": 508,
     "w": 83,
     "h": 125
    },
@@ -1106,8 +1106,8 @@
   },
   "siege_belfry_attack_09": {
    "frame": {
-    "x": 2707,
-    "y": 2,
+    "x": 404,
+    "y": 176,
     "w": 96,
     "h": 164
    },
@@ -1130,8 +1130,8 @@
   },
   "siege_belfry_attack_09_team": {
    "frame": {
-    "x": 2599,
-    "y": 170,
+    "x": 1281,
+    "y": 508,
     "w": 82,
     "h": 124
    },
@@ -1154,18 +1154,18 @@
   },
   "siege_belfry_hit_00": {
    "frame": {
-    "x": 3511,
-    "y": 2,
-    "w": 101,
-    "h": 154
+    "x": 880,
+    "y": 344,
+    "w": 102,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 111,
-    "w": 101,
-    "h": 154
+    "x": 96,
+    "y": 112,
+    "w": 102,
+    "h": 153
    },
    "sourceSize": {
     "w": 283,
@@ -1178,18 +1178,18 @@
   },
   "siege_belfry_hit_00_team": {
    "frame": {
-    "x": 1238,
-    "y": 177,
+    "x": 1156,
+    "y": 641,
     "w": 88,
-    "h": 115
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
+    "x": 97,
     "y": 115,
     "w": 88,
-    "h": 115
+    "h": 116
    },
    "sourceSize": {
     "w": 283,
@@ -1202,18 +1202,18 @@
   },
   "siege_belfry_hit_01": {
    "frame": {
-    "x": 3616,
-    "y": 2,
-    "w": 93,
-    "h": 167
+    "x": 528,
+    "y": 344,
+    "w": 100,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 97,
-    "w": 93,
-    "h": 167
+    "x": 95,
+    "y": 109,
+    "w": 100,
+    "h": 156
    },
    "sourceSize": {
     "w": 283,
@@ -1226,18 +1226,18 @@
   },
   "siege_belfry_hit_01_team": {
    "frame": {
-    "x": 3111,
-    "y": 169,
-    "w": 84,
-    "h": 125
+    "x": 973,
+    "y": 641,
+    "w": 88,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 101,
-    "w": 84,
-    "h": 125
+    "x": 94,
+    "y": 113,
+    "w": 88,
+    "h": 117
    },
    "sourceSize": {
     "w": 283,
@@ -1250,18 +1250,18 @@
   },
   "siege_belfry_hit_02": {
    "frame": {
-    "x": 2909,
-    "y": 2,
-    "w": 95,
-    "h": 165
+    "x": 425,
+    "y": 344,
+    "w": 99,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 99,
-    "w": 95,
-    "h": 165
+    "x": 95,
+    "y": 107,
+    "w": 99,
+    "h": 158
    },
    "sourceSize": {
     "w": 283,
@@ -1274,18 +1274,18 @@
   },
   "siege_belfry_hit_02_team": {
    "frame": {
-    "x": 2807,
-    "y": 166,
-    "w": 84,
-    "h": 128
+    "x": 792,
+    "y": 641,
+    "w": 88,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 100,
-    "w": 84,
-    "h": 128
+    "x": 92,
+    "y": 110,
+    "w": 88,
+    "h": 119
    },
    "sourceSize": {
     "w": 283,
@@ -1298,18 +1298,18 @@
   },
   "siege_belfry_hit_03": {
    "frame": {
-    "x": 2505,
-    "y": 2,
-    "w": 98,
-    "h": 161
+    "x": 1007,
+    "y": 176,
+    "w": 97,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 104,
-    "w": 98,
-    "h": 161
+    "x": 98,
+    "y": 103,
+    "w": 97,
+    "h": 162
    },
    "sourceSize": {
     "w": 283,
@@ -1322,18 +1322,18 @@
   },
   "siege_belfry_hit_03_team": {
    "frame": {
-    "x": 1693,
-    "y": 167,
-    "w": 83,
-    "h": 127
+    "x": 352,
+    "y": 641,
+    "w": 84,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 103,
-    "w": 83,
-    "h": 127
+    "x": 98,
+    "y": 107,
+    "w": 84,
+    "h": 122
    },
    "sourceSize": {
     "w": 283,
@@ -1346,8 +1346,8 @@
   },
   "siege_belfry_hit_04": {
    "frame": {
-    "x": 2202,
-    "y": 2,
+    "x": 103,
+    "y": 176,
     "w": 97,
     "h": 164
    },
@@ -1370,17 +1370,17 @@
   },
   "siege_belfry_hit_04_team": {
    "frame": {
-    "x": 2685,
-    "y": 170,
-    "w": 82,
+    "x": 1022,
+    "y": 508,
+    "w": 83,
     "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
+    "x": 101,
     "y": 105,
-    "w": 82,
+    "w": 83,
     "h": 124
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "siege_belfry_die_00": {
    "frame": {
-    "x": 3713,
-    "y": 2,
+    "x": 632,
+    "y": 344,
     "w": 100,
-    "h": 154
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 94,
     "y": 109,
     "w": 100,
-    "h": 154
+    "h": 156
    },
    "sourceSize": {
     "w": 283,
@@ -1418,18 +1418,18 @@
   },
   "siege_belfry_die_00_team": {
    "frame": {
-    "x": 1565,
-    "y": 174,
+    "x": 1065,
+    "y": 641,
     "w": 87,
-    "h": 116
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 113,
+    "x": 94,
+    "y": 114,
     "w": 87,
-    "h": 116
+    "h": 117
    },
    "sourceSize": {
     "w": 283,
@@ -1442,18 +1442,18 @@
   },
   "siege_belfry_die_01": {
    "frame": {
-    "x": 1282,
+    "x": 2,
     "y": 2,
-    "w": 101,
-    "h": 171
+    "w": 94,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 87,
-    "w": 101,
-    "h": 171
+    "x": 98,
+    "y": 95,
+    "w": 94,
+    "h": 170
    },
    "sourceSize": {
     "w": 283,
@@ -1466,18 +1466,18 @@
   },
   "siege_belfry_die_01_team": {
    "frame": {
-    "x": 2505,
-    "y": 167,
-    "w": 90,
-    "h": 127
+    "x": 587,
+    "y": 508,
+    "w": 84,
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 94,
-    "w": 90,
-    "h": 127
+    "x": 94,
+    "y": 100,
+    "w": 84,
+    "h": 125
    },
    "sourceSize": {
     "w": 283,
@@ -1490,18 +1490,18 @@
   },
   "siege_belfry_die_02": {
    "frame": {
-    "x": 1030,
+    "x": 371,
     "y": 2,
-    "w": 124,
-    "h": 162
+    "w": 129,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 66,
-    "y": 98,
-    "w": 124,
-    "h": 162
+    "x": 101,
+    "y": 97,
+    "w": 129,
+    "h": 168
    },
    "sourceSize": {
     "w": 283,
@@ -1514,18 +1514,18 @@
   },
   "siege_belfry_die_02_team": {
    "frame": {
-    "x": 3008,
-    "y": 169,
-    "w": 99,
-    "h": 125
+    "x": 90,
+    "y": 508,
+    "w": 76,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 100,
-    "w": 99,
-    "h": 125
+    "x": 109,
+    "y": 99,
+    "w": 76,
+    "h": 129
    },
    "sourceSize": {
     "w": 283,
@@ -1538,18 +1538,18 @@
   },
   "siege_belfry_die_03": {
    "frame": {
-    "x": 139,
-    "y": 144,
-    "w": 154,
-    "h": 143
+    "x": 717,
+    "y": 2,
+    "w": 133,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 59,
-    "y": 120,
-    "w": 154,
-    "h": 143
+    "x": 105,
+    "y": 97,
+    "w": 133,
+    "h": 167
    },
    "sourceSize": {
     "w": 283,
@@ -1562,18 +1562,18 @@
   },
   "siege_belfry_die_03_team": {
    "frame": {
-    "x": 723,
-    "y": 177,
-    "w": 109,
-    "h": 108
+    "x": 1189,
+    "y": 344,
+    "w": 74,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 123,
-    "w": 109,
-    "h": 108
+    "x": 122,
+    "y": 93,
+    "w": 74,
+    "h": 139
    },
    "sourceSize": {
     "w": 283,
@@ -1586,18 +1586,18 @@
   },
   "siege_belfry_die_04": {
    "frame": {
-    "x": 738,
-    "y": 2,
-    "w": 157,
-    "h": 136
+    "x": 986,
+    "y": 344,
+    "w": 121,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 54,
-    "y": 131,
-    "w": 157,
-    "h": 136
+    "x": 101,
+    "y": 116,
+    "w": 121,
+    "h": 150
    },
    "sourceSize": {
     "w": 283,
@@ -1610,18 +1610,18 @@
   },
   "siege_belfry_die_04_team": {
    "frame": {
-    "x": 1030,
-    "y": 168,
-    "w": 115,
-    "h": 102
+    "x": 2,
+    "y": 508,
+    "w": 84,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 49,
-    "y": 135,
-    "w": 115,
-    "h": 102
+    "x": 124,
+    "y": 112,
+    "w": 84,
+    "h": 129
    },
    "sourceSize": {
     "w": 283,
@@ -1634,18 +1634,18 @@
   },
   "siege_belfry_die_05": {
    "frame": {
-    "x": 297,
-    "y": 144,
-    "w": 159,
-    "h": 138
+    "x": 504,
+    "y": 2,
+    "w": 109,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 50,
-    "y": 130,
-    "w": 159,
-    "h": 138
+    "x": 109,
+    "y": 99,
+    "w": 109,
+    "h": 168
    },
    "sourceSize": {
     "w": 283,
@@ -1658,18 +1658,18 @@
   },
   "siege_belfry_die_05_team": {
    "frame": {
-    "x": 460,
-    "y": 177,
-    "w": 129,
-    "h": 102
+    "x": 1111,
+    "y": 344,
+    "w": 74,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 45,
-    "y": 135,
-    "w": 129,
-    "h": 102
+    "x": 127,
+    "y": 95,
+    "w": 74,
+    "h": 140
    },
    "sourceSize": {
     "w": 283,
@@ -1682,18 +1682,18 @@
   },
   "siege_belfry_die_06": {
    "frame": {
-    "x": 139,
-    "y": 2,
-    "w": 160,
-    "h": 138
+    "x": 2,
+    "y": 344,
+    "w": 114,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 49,
-    "y": 131,
-    "w": 160,
-    "h": 138
+    "x": 105,
+    "y": 107,
+    "w": 114,
+    "h": 160
    },
    "sourceSize": {
     "w": 283,
@@ -1706,18 +1706,18 @@
   },
   "siege_belfry_die_06_team": {
    "frame": {
-    "x": 2,
-    "y": 174,
-    "w": 130,
-    "h": 103
+    "x": 1350,
+    "y": 344,
+    "w": 81,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 44,
-    "y": 135,
-    "w": 130,
-    "h": 103
+    "x": 125,
+    "y": 104,
+    "w": 81,
+    "h": 134
    },
    "sourceSize": {
     "w": 283,
@@ -1730,18 +1730,18 @@
   },
   "siege_belfry_die_07": {
    "frame": {
-    "x": 303,
-    "y": 2,
-    "w": 153,
-    "h": 128
+    "x": 1108,
+    "y": 176,
+    "w": 112,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 140,
-    "w": 153,
-    "h": 128
+    "x": 106,
+    "y": 106,
+    "w": 112,
+    "h": 161
    },
    "sourceSize": {
     "w": 283,
@@ -1754,18 +1754,18 @@
   },
   "siege_belfry_die_07_team": {
    "frame": {
-    "x": 593,
-    "y": 177,
-    "w": 126,
-    "h": 94
+    "x": 1267,
+    "y": 344,
+    "w": 79,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 50,
-    "y": 146,
-    "w": 126,
-    "h": 94
+    "x": 126,
+    "y": 102,
+    "w": 79,
+    "h": 135
    },
    "sourceSize": {
     "w": 283,
@@ -1782,17 +1782,23 @@
    "siege_belfry_idle_00",
    "siege_belfry_idle_01",
    "siege_belfry_idle_02",
+   "siege_belfry_idle_01",
+   "siege_belfry_idle_00",
    "siege_belfry_idle_03",
    "siege_belfry_idle_04",
-   "siege_belfry_idle_05"
+   "siege_belfry_idle_05",
+   "siege_belfry_idle_03"
   ],
   "idle_team": [
    "siege_belfry_idle_00_team",
    "siege_belfry_idle_01_team",
    "siege_belfry_idle_02_team",
+   "siege_belfry_idle_01_team",
+   "siege_belfry_idle_00_team",
    "siege_belfry_idle_03_team",
    "siege_belfry_idle_04_team",
-   "siege_belfry_idle_05_team"
+   "siege_belfry_idle_05_team",
+   "siege_belfry_idle_03_team"
   ],
   "walk": [
    "siege_belfry_walk_00",
@@ -1859,29 +1865,29 @@
   "die": [
    "siege_belfry_die_00",
    "siege_belfry_die_01",
-   "siege_belfry_die_01",
+   "siege_belfry_die_02",
    "siege_belfry_die_02",
    "siege_belfry_die_03",
    "siege_belfry_die_04",
-   "siege_belfry_die_04",
-   "siege_belfry_die_05",
    "siege_belfry_die_05",
    "siege_belfry_die_06",
    "siege_belfry_die_06",
+   "siege_belfry_die_07",
+   "siege_belfry_die_07",
    "siege_belfry_die_07"
   ],
   "die_team": [
    "siege_belfry_die_00_team",
    "siege_belfry_die_01_team",
-   "siege_belfry_die_01_team",
+   "siege_belfry_die_02_team",
    "siege_belfry_die_02_team",
    "siege_belfry_die_03_team",
    "siege_belfry_die_04_team",
-   "siege_belfry_die_04_team",
-   "siege_belfry_die_05_team",
    "siege_belfry_die_05_team",
    "siege_belfry_die_06_team",
    "siege_belfry_die_06_team",
+   "siege_belfry_die_07_team",
+   "siege_belfry_die_07_team",
    "siege_belfry_die_07_team"
   ]
  },
@@ -1891,8 +1897,8 @@
   "image": "siege_belfry.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 296
+   "w": 1536,
+   "h": 768
   },
   "scale": "1.5",
   "ageborn": {
@@ -1930,70 +1936,78 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      453,
+      317,
+      566,
+      396,
+      441,
+      317,
+      521,
+      294,
+      408
      ],
-     "durationMs": 900,
+     "durationMs": 3713,
+     "timing": "idle.medium",
+     "tempo": 1.132,
      "anchorsLu": {
       "muzzle": [
        [
-        17.2,
-        96.8
+        19.8,
+        93.8
        ],
        [
-        17.8,
-        96.5
+        19.1,
+        94.0
        ],
        [
-        16.0,
-        94.3
+        17.7,
+        94.7
        ],
        [
-        16.6,
-        93.2
+        17.9,
+        94.9
        ],
        [
-        20.8,
-        95.5
+        16.1,
+        97.3
        ],
        [
-        17.8,
-        95.7
+        18.5,
+        94.6
        ]
       ],
       "bridgeTip": [
        [
+        24.8,
+        84.4
+       ],
+       [
+        23.8,
+        85.2
+       ],
+       [
+        22.1,
+        86.1
+       ],
+       [
         22.0,
-        86.3
+        85.6
        ],
        [
-        22.8,
-        85.8
+        19.7,
+        86.6
        ],
        [
-        23.7,
-        84.9
-       ],
-       [
-        23.7,
-        84.5
-       ],
-       [
-        22.9,
+        23.0,
         85.0
-       ],
-       [
-        22.0,
-        85.9
        ]
       ]
      }
@@ -2231,55 +2245,57 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      52,
+      94,
+      103,
+      103,
+      118
      ],
-     "durationMs": 310,
+     "durationMs": 470,
+     "timing": "hit.heavy",
+     "tempo": 0.94,
      "anchorsLu": {
       "muzzle": [
        [
-        14.2,
-        87.4
+        17.8,
+        87.6
        ],
        [
-        11.2,
-        96.9
+        14.0,
+        88.4
        ],
        [
-        15.0,
-        96.4
+        12.1,
+        89.9
        ],
        [
-        19.4,
-        93.1
+        15.7,
+        93.4
        ],
        [
-        18.1,
-        95.3
+        17.9,
+        95.2
        ]
       ],
       "bridgeTip": [
        [
-        21.9,
-        81.0
+        23.6,
+        79.6
        ],
        [
-        19.1,
-        90.0
+        21.7,
+        81.8
        ],
        [
-        21.1,
-        87.7
+        20.5,
+        83.9
        ],
        [
-        23.0,
-        83.4
+        21.8,
+        85.0
        ],
        [
-        22.7,
+        22.6,
         85.5
        ]
       ]
@@ -2291,121 +2307,126 @@
      "sequence": [
       0,
       1,
-      1,
+      2,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
       6,
+      7,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
+      64,
       90,
-      90,
-      100,
-      100,
-      110
+      116,
+      103,
+      77,
+      64,
+      116,
+      141,
+      154,
+      167,
+      180,
+      193
      ],
-     "durationMs": 990,
+     "durationMs": 1465,
+     "timing": "die.vehicle",
+     "tempo": 1.286,
+     "contactStep": 5,
+     "maxTurnDeg": 6.0,
+     "groundAtMs": 450,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 450,
        "offsetLu": [
-        0,
-        40.3
+        21.0,
+        15.7
        ],
        "scale": 0.9
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 670,
        "offsetLu": [
-        0,
-        61.6
+        21.0,
+        33.6
        ],
        "loops": 2,
        "scale": 0.949
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 1465,
      "anchorsLu": {
       "muzzle": [
        [
-        14.6,
-        91.7
+        14.9,
+        88.8
        ],
        [
-        4.7,
-        111.0
+        12.4,
+        98.1
        ],
        [
-        -5.7,
-        100.2
+        25.7,
+        87.8
        ],
        [
-        -17.8,
-        84.1
+        36.5,
+        75.9
        ],
        [
-        -11.5,
-        76.2
+        42.2,
+        57.6
        ],
        [
-        0.6,
-        64.9
+        41.4,
+        77.0
        ],
        [
-        3.7,
-        58.0
+        42.0,
+        66.4
        ],
        [
-        4.5,
-        52.2
+        42.0,
+        69.0
        ]
       ],
       "bridgeTip": [
        [
-        19.7,
-        82.6
+        22.2,
+        81.0
        ],
        [
-        18.2,
-        95.1
+        24.9,
+        89.2
        ],
        [
-        23.5,
-        87.1
+        51.8,
+        67.5
        ],
        [
-        34.8,
-        66.1
+        55.3,
+        29.1
        ],
        [
         30.6,
-        50.0
+        13.4
        ],
        [
-        29.3,
-        53.3
+        43.4,
+        18.6
        ],
        [
-        29.7,
-        52.1
+        35.9,
+        14.8
        ],
        [
-        28.9,
-        48.8
+        39.0,
+        15.4
        ]
       ]
      }

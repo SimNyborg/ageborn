@@ -9,7 +9,7 @@
  *
  * Units are lu with the feet at (0, 0) and y up negative (the VisualDef convention); the building faces right.
  */
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 
 /** One drawing style: a fill, and the ink outline unless `ink` is false. */
 export interface PenStyle {
@@ -507,7 +507,7 @@ const COSMIC: MintArt = {
 };
 
 /** Every age's Mint building. */
-export const MINT_ART: Readonly<Record<AgeId, MintArt>> = {
+export const MINT_ART: Readonly<Record<AgeId | PendingAgeId, MintArt>> = {
   stone: STONE,
   bronze: BRONZE,
   medieval: { ...MEDIEVAL, draw: (p, team) => (MEDIEVAL.draw(p, team), moneyer(p, team)) },
@@ -516,6 +516,9 @@ export const MINT_ART: Readonly<Record<AgeId, MintArt>> = {
   modern: MODERN,
   future: FUTURE,
   cosmic: COSMIC,
+  // Samurai: a stand-in (the Medieval moneyer's house) until the age's mint art; the Mint preview (item 42) does not
+  // run with the Samurai preview, so nothing reads it yet
+  shogun: MEDIEVAL,
 };
 
 /** The heap stage of a purse: 4 full, 0 empty (A5). */

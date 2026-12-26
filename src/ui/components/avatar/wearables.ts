@@ -36,6 +36,44 @@ function wreath(n: number, rx: number, ry: number, cy: number, len: number, w: n
 const DOME = (top: number, y = 46, w = 34): string => `M${60 - w} ${y}C${60 - w} ${top + 10} ${60 - w * 0.55} ${top} 60 ${top}C${60 + w * 0.55} ${top} ${60 + w} ${top + 10} ${60 + w} ${y}Z`;
 const HOOD_FRAME = 'M23 62C21 26 39 11 60 11C81 11 99 26 97 62L93 93H83.4C86 70 84 41.6 60 37.4C36 41.6 34 70 36.6 93H27Z';
 const HOOD_BACK = 'M22 64C20 28 38 11 60 11C82 11 100 28 98 64L100 98H20Z';
+/**
+ * A transverse crest seen from the front: a fan of horsehair across the head from ear to ear between two half-ellipses
+ * round (60, cy). Its outer edge is a row of tufts of uneven width and height (fixed lists, so it is drawn the same
+ * every time but not stamped), its two ends taper to rounded tips beside the bowl, and `strands` gives the inner lines
+ * between the tufts, each bent a little like hair.
+ */
+const TUFT_W = [0.82, 1.12, 0.94, 1.2, 0.9, 1.06, 1.16, 0.86, 1.1, 0.96, 1.18, 0.88, 1.0];
+const TUFT_H = [1.05, 1.085, 1.06, 1.1, 1.07, 1.09, 1.11, 1.065, 1.095, 1.07, 1.1, 1.06, 1.05];
+function fanCrest(cy: number, outer: [number, number], inner: [number, number]): { fan: string; strands: string } {
+  const pt = (r: [number, number], k: number, deg: number): string => {
+    const a = (deg * Math.PI) / 180;
+    return `${r2(60 + Math.cos(a) * r[0] * k)} ${r2(cy + Math.sin(a) * r[1] * k)}`;
+  };
+  const mid: [number, number] = [(outer[0] + inner[0]) / 2, (outer[1] + inner[1]) / 2];
+  const a0 = 186;
+  const a1 = 354;
+  const total = TUFT_W.reduce((t, w) => t + w, 0);
+  // the left tip: up from the inner edge, round over the end, onto the outer edge
+  let fan = `M${pt(inner, 1, a0 + 2)}Q${pt(mid, 1.02, a0 - 10)} ${pt(outer, 1, a0)}`;
+  let strands = '';
+  let a = a0;
+  TUFT_W.forEach((w, i) => {
+    const b = a + ((a1 - a0) * w) / total;
+    fan += `Q${pt(outer, TUFT_H[i] ?? 1.07, (a + b) / 2)} ${pt(outer, 1, b)}`;
+    if (i > 0) strands += `M${pt(inner, 1.06, a)}Q${pt(mid, 1, a + 1.6)} ${pt(outer, 0.95, a - 0.8)}`;
+    a = b;
+  });
+  // the right tip, then back along the inner edge
+  fan += `Q${pt(mid, 1.02, a1 + 10)} ${pt(inner, 1, a1 - 2)}A${inner[0]} ${inner[1]} 0 0 0 ${pt(inner, 1, a0 + 2)}Z`;
+  return { fan, strands };
+}
+const CORIN_FAN = fanCrest(46, [50.4, 31.4], [41, 27]);
+// The Corinthian helmet's metals: a redder, deeper bronze than the starter's Attic one, tin for the inlay.
+const CORIN = '#d38f3a';
+const CORIN_SHEEN = '#ffe9bf';
+const CORIN_DK = '#9a5a24';
+const CORIN_CREST = '#a92e2c';
+const TIN = '#dfe4e8';
 
 function beanie(c: Tone, cuff: Tone, pom: Tone | null, extra: Shape[] = []): PartArt {
   return {
@@ -227,14 +265,48 @@ const HEADWEAR: PartLibrary = {
       ],
     },
   },
+  // The Bronze boss's helmet (Epic; D9 follow-up of the R4 review): the general's Corinthian helmet, so it clearly
+  // outranks the starter's open Attic Hoplite Helm. One sheet of red-gold bronze hides the whole face but for the
+  // T of the eyes and the mouth: long cheek pieces close in to a narrow slot over the mouth and a long nose guard
+  // parts the eyes. The brow arches are tinned (silver), a gold palmette is inlaid over the nose and a gold band
+  // holds the crest. An officer's crest runs across the head from ear to ear, so from the front it fans out wide
+  // over the bowl. An incised bead runs inside each cheek piece's edge, as on the real helmets. The openings sit
+  // round the face parts (eyes, brows, mouth), so every expression still reads.
   hat_crest_helm: {
     capsHair: true,
+    hidesHairBack: true,
     hidesEars: true,
     layers: {
+      hatBack: [
+        S(CORIN_FAN.fan, CORIN_CREST, {
+          sh: 3,
+          hl: 1.6,
+          ln: 3,
+          fx: 'av-sway',
+        }),
+        L(CORIN_FAN.strands, CORIN_CREST, 1.2, { lc: 'inner', lo: true }),
+      ],
       hat: [
-        S('M58 4C40 2 26 12 22 26L32 28C36 16 46 12 60 12Z', '#c0473a', { sh: 2.4, hl: 1.4, ln: 2.8, fx: 'av-sway' }),
-        S('M27 64V44C27 22 42 13 60 13C78 13 93 22 93 44V64L84 66V48C84 42 80 40 74 40H46C40 40 36 42 36 48V66Z', '#c8893a', { m: 'gold', sh: 5, hl: 2.4, cast: 2.4 }),
-        L('M40 40V30M80 40V30', '#8a5a26', 1.6, { lo: true }),
+        S(both('M27.2 46C26.6 60 27.6 72 31.6 81Q38 86.4 47.6 87L49 85L49 70.4Q49.2 66 52.8 64.4L56.6 63.2V60Q50.4 63 44.6 62.4Q39.6 61.6 38.4 56Q37.6 51.4 39.4 44.6Z'), CORIN, {
+          m: 'gold',
+          sh: 3,
+          hl: 1.8,
+          ln: 3,
+          cast: 1.8,
+        }),
+        L(both('M31 52Q30.4 66 34.6 77.4'), CORIN_SHEEN, 1.4, { op: 0.7, lo: true }),
+        L(both('M29.8 49.6Q29.2 64.6 33.4 78.2Q39.2 84 46.6 84.6'), CORIN_DK, 1.2, { lo: true }),
+        S('M27 50C26 27 41 16 60 16C79 16 94 27 93 50L91.6 47Q86 40 79 37.2Q71 34.6 65 38Q61.8 40.4 60 43Q58.2 40.4 55 38Q49 34.6 41 37.2Q34 40 28.4 47Z', CORIN, {
+          m: 'gold',
+          sh: 5,
+          hl: 2.6,
+          cast: 1.8,
+        }),
+        L('M37.4 25.4Q45 20 54.6 19.6', CORIN_SHEEN, 1.8, { op: 0.85 }),
+        S('M57.2 40.6H62.8L62.4 63.4Q60 66.4 57.6 63.4Z', CORIN, { m: 'gold', sh: 1.6, hl: 1, ln: 2.6, cast: 1.4 }),
+        L('M30.4 45.4Q35 39.8 41.2 37.8Q49 35.6 55.2 38.9Q58.2 40.8 60 42.8M60 42.8Q61.8 40.8 64.8 38.9Q71 35.6 78.8 37.8Q85 39.8 89.6 45.4', TIN, 2),
+        L('M33 21.8Q45 15.8 60 15.8Q75 15.8 87 21.8', GOLD, 2.2),
+        S(leaf(60, 31.6, 7.4, 2.4, -90) + leaf(56.4, 33.2, 6, 2, -130) + leaf(63.6, 33.2, 6, 2, -50), GOLD, { m: 'gold', ln: 1.2, lo: true }),
       ],
     },
   },

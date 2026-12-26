@@ -8,7 +8,8 @@ team pennant on a pole at the back. The crew shows: two pairs of booted legs pus
 the wheels and a crewman in a kettle hat peeks out from under the back of the roof.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    the chains sway, the peeking crewman looks about and blinks
+  idle    moves.idle_v3 keys (item 57 C4): the shed settles on its springs, the log swings late on its chains,
+          the pushers shift their grip, the peeking crewman looks out ahead and spits on his hands
   walk    walk v3 (ANIM_SPEC G6): six-spoke wheels roll exactly with the ground (2 spoke spacings,
           120 degrees, per 570 ms cycle at radius 15.3 lu = 56.2 lu/s, card 45 x 1.25), 15 degrees
           per frame so they never strobe; the crew's legs jog, the hull bumps once per cycle and
@@ -19,9 +20,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           extreme: log right back, hull leaning, the crewman gritting his teeth), then the log
           swings through (smear) and SLAMS (impact lines, dust, the hull lurches and the
           planks rattle, the crewman yells), and the log rocks back to rest
-  hit     vehicle: a suspension bounce, the crewman ducks with his eyes squeezed
-  die     D7 wreck: a hop, the hull tips back and sags, a front wheel pops off, the log
-          drops, and the crewman pops out of the back with X eyes
+  hit     vehicle, heavy (C3): a suspension bounce a step late, the crewman ducks with his eyes squeezed
+  die     wreck on the vehicle table (C12): a hop, the hull tips back and sags, a front wheel pops off,
+          the log drops, and the crewman pops up out of the hatch with X eyes
 
 Detail standard (art round W2, Track MEDIEVAL): the roof's hides in two tones (the hides between the second and
 third ribs from each end team-dark, a patchwork the stitched seams cross), the paw whole, the valance's scallops
@@ -352,14 +353,20 @@ def _crew(lean=0.0, step=None, brace=0.0, stride=24.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    look = [0, 0, 1, 1, -1, 0][f]
-    pose = merge(swing(3.0 * lag), {"hull": dict(squash(0.015 * c), z=0.5 * c),
-                  "peek": {"z": 0.8 * c, "rz": 22 * look}}, _crew(brace=0.2))
-    if f == 5:
+    # item 57 C4 (the idle_v3 keys on the idle.medium table): the shed settles on its springs with the crew's breath,
+    # the log swinging a beat behind on its chains; on the first breath the pushers shift their grip and lean in
+    # (keys 1-2), on the second the peeking crewman looks out ahead (key 4) and spits on his hands (key 5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    grip = [0.2, 0.5, 0.7, 0.3, 0.2, 0.25][f]
+    look = [0.0, -0.5, -0.8, 0.0, 1.0, 0.3][f]
+    pose = merge(swing(-2.5 * c + 1.5 * sh), {"hull": dict(squash(-0.012 * c), z=-0.5 * c, r=0.4 * sh),
+                                              "peek": {"z": -0.8 * c + 1.2 * max(look, 0.0), "rz": 22 * look},
+                                              "pennant": {"r": [0, 4, 6, -2, 3, -1][f]}},
+                 _crew(brace=grip, lean=1.5 * sh))
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
+    if f == 5:
+        pose = merge(pose, F.expr("squeeze", "o"))
     return pose
 
 
@@ -484,28 +491,40 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the hull takes the blow on its springs a step late and settles slowly (moves.HIT_V2)
+    a = M.HIT_V2["heavy"]["amt"][k]
     pose = merge(_wheels(-8 * a), _crew(brace=0.3), {
-        "body": dict(squash([-0.08, 0.05, 0.02, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
+        "body": dict(squash(M.HIT_V2["heavy"]["q"][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
         "hull": {"r": 4 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]},
         "peek": {"z": -4.5 * max(a, 0)},
     }, swing(-12 * a), {   # the crewman ducks into the hatch
         "pennant": {"r": 8 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-# die D7 wreck (8 unique heavy poses): a hop, the hull tips back and sags, a front wheel pops
-# off, the log drops, and the crewman pops out of the hatch with X eyes
+# die (item 57 C12, the vehicle table; C10): the wreck that tips back. A hop, the hull tips back onto its tail and
+# sags, the near front wheel pops off and rolls away, the log drops on its chains, the rear pusher is knocked onto his
+# back and the peeking crewman pops up out of the hatch (no spin) with X eyes. (The Mangonel Cart drops flat on its
+# splayed wheels; the Siege Belfry pitches forward onto its bridge.)
+DIE_NAME = "vehicle"
 D_BODY = [dict(x=-2, z=0, r=2, q=-0.06), dict(x=-4, z=6, r=6, q=0.05), dict(x=-6, z=3, r=9, q=0.02),
           dict(x=-7, z=0, r=10, q=-0.12), dict(x=-7, z=-3, r=11, q=-0.16), dict(x=-7, z=-4, r=11, q=-0.14),
           dict(x=-7, z=-4, r=11, q=-0.15), dict(x=-7, z=-4, r=11, q=-0.18, s=0.95)]
 D_WHEEL = [(0, 0, 0), (4, 5, -40), (10, 8, -90), (16, 3, -150), (20, -2, -200), (21, -2, -205),
            (21, -2, -205), (21, -2, -205)]
-D_PEEK = [(0, 0, 0), (0, 6, -10), (-4, 16, 30), (-10, 20, 90), (-14, 10, 150), (-15, 8, 160),
-          (-15, 8, 160), (-15, 8, 160)]
+D_PEEK = [(0, 0, 0), (0, 6, -10), (-4, 14, 10), (-9, 18, 34), (-13, 12, 58), (-14, 9, 66),
+          (-14, 9, 68), (-14, 9, 68)]
+
+
+def _die_clip():
+    ov = {4: [M.ground_dust(-30.0, size_lu=14.0, seed=113, puffs=5, spread=1.8),
+              M.ground_dust(40.0, size_lu=8.0, seed=114, puffs=3, spread=1.0)]}
+    path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-20.0, path=path,
+                      overlays=ov)
 
 
 def _die(k):
@@ -538,13 +557,11 @@ def _die(k):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], WALK_DUR, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

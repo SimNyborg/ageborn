@@ -1,0 +1,191 @@
+
+## motion-b45 push 1 (e293ab23) (REV-MOTION): FIX
+
+Batch 4a, Medieval: Friar, Herald, Alchemist, Yeoman Archer, Warhammer Sergeant, Kennel Master, Ursa Paladin (and
+Panda), Battering Ram, Mangonel Cart, Siege Belfry, Lindworm (and Bone Wyrm, hit only).
+
+What I checked:
+
+- Scope. Only the 11 Medieval troops' sheets and scripts, `deaths_v3.py`, six new die tables, the fall-table branch in
+  `check_contract_v2`, the Medieval marks and damage files, the generated tables, the scenarios file and docs. No sim,
+  content or src code beyond the generated tables. Footman, Pikeman and Greatsword Knight are untouched. Merges
+  cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f. No clip removed. Every walk is byte-identical in meta. Every attack keeps
+  durationMs, impactAt, its sequence and its anchors, with one exception (F1). The Friar's attacks (and the five
+  aimed variants) were retimed onto `attack.sling.small`; durationMs 680, impactAt 0.4265 and the impact step are
+  unchanged, so this is allowed. `ready` was added to the Warhammer Sergeant and the Kennel Master.
+- check_timing passes (888 sheets, 962 clips on the v2 tables). typecheck 0, lint 0. vitest `src/visuals
+  tests/integrity`: 91 files, 4384 pass, 1 skipped (the level-mark tests included).
+- Motion. Die and hit strips at 1:1 and x2 for all 11, and scripted battles at 844x390 (the builder's
+  `b45_medieval_phone` plus my own death scenario) and 1280x720. Every death has a clear read and ends on the ground:
+  the Herald reels round and drops on his side, the Friar sits hard and rocks back, the Alchemist is blown up off her
+  feet and lands on her seat, the Yeoman sags over his bow, the Warhammer Sergeant goes over stiff with the hammer
+  falling flat beside him, the Kennel Master heaps straight down. The bear drops onto its knees and chest with real
+  weight. The three engines each break their own way (the Ram tips back, the Mangonel drops flat, the Belfry pitches
+  forward onto its nose and the bridge crashes open). No two Medieval troops share a death. Hits on the heavy table
+  land a step late and read as mass. At game scale the Warhammer Sergeant's fall and corpse read well in a crowd. No AI
+  tells: each death is told with the troop's own prop.
+
+### Fixes
+
+1. **Siege Belfry, `attack_alt` (and `_up45`, `_up70`): the anchors and the frames changed.** `_alt_pose` builds on
+   `_idle(0)`, and the new idle key 0 tilts the tower the other way (body r +0.6 to -0.7, the hull squash and the
+   archers' z flipped). So all 12 attack_alt frames re-rendered, the muzzle anchors moved by about (+2.6, -3.0) lu,
+   and the release moved from (16.8, 100.2) to (19.5, 98.0) with aimDeg 12.9 to 10.9 (`unitSheets.gen.ts`). The
+   whole tower now leans back a little while the archers shoot. The contract says attacks keep their anchors, and the
+   report says "anchors_only 11 of 11", which this contradicts. Evidence:
+   `docs/reviews/rev-motion/b45-p1-belfry-alt-shift.jpg` (main above, push 1 below). Fix: give `_alt_pose` its own
+   base pose that equals the old `_idle(0)` (keep the old key-0 values in a `_alt_rest()`), re-render, and confirm
+   the attack_alt frames and the release are byte-identical to main. Keep `reuse={0: ("idle", 0)}` only if idle key 0
+   still matches that rest pose; otherwise render frame 0 from the rest pose too.
+
+### Nits
+
+- The report does not mention the Friar's attack retiming. Please list it under the Friar in the next report.
+- Ursa Paladin death: the rider lies along the bear's back but his banner stays bolt upright above him in the last
+  four frames. It reads a bit like a pole planted in a corpse. A small lean of the pole with the body (say 30 to 40
+  degrees) would sell the slump. Not blocking.
+- The landing dust under the bear and the Battering Ram is still the row of equal round discs noted on motion-lib push
+  11. It reads generic next to the hand-shaped prop work. Shared tool, so not this batch's to fix.
+- The engines' deaths were hidden behind the Ursa Paladins in my game-scale runs, so I judged them from the strips.
+
+Evidence: `b45-p1-belfry-alt-shift.jpg`, `b45-p1-die-strips-a.jpg` (Friar, Herald, Alchemist, Yeoman Archer, Warhammer
+Sergeant; die then hit), `b45-p1-die-strips-b.jpg` (Kennel Master, Ursa Paladin, Battering Ram, Mangonel Cart, Siege
+Belfry), `b45-p1-deaths-844.jpg` (deaths in a crowd at 844x390).
+
+### Orchestrator (2026-12-26)
+Fix F1 (the Siege Belfry attack_alt must be byte-identical to main) and take the nits with it, then carry on with Gunpowder. I merge push 1 together with the fix once REV-MOTION passes it.
+
+## motion-b45 push 2 (d47aeb8d) (REV-MOTION): PASS
+
+Gunpowder (8344ae90: Drummer Boy, Bagpiper, Mesmerist, Hussar, Grand Marshal, Bronze Cannon, Rocket Cart, Balloon
+Admiral and the Pufferfish skin) and the fix for push 1 (d47aeb8d).
+
+Push 1 F1 is fixed. The Siege Belfry's `attack_alt` clip meta (muzzle anchors, release, aimDeg) is identical to main
+again, and the frames differ from main only by render noise (8 or 9 pixels a frame, less than the untouched
+`attack_b` frames of the same render). The Ursa Paladin's banner now leans with the slump, and the Friar's retiming
+is listed in the report.
+
+What I checked:
+
+- Scope. Only the Gunpowder and Medieval troops of batch 4, their marks and damage files, the generated tables and
+  the scenarios file. No sim, content or src code beyond the generated tables.
+- Clip contract, per clip against main-ipy06f, on all 38 base and `.x` sheets: no clip removed, every walk unchanged,
+  every attack keeps durationMs, impactAt, its sequence and its anchors. The Rocket Cart keeps its death, as the
+  report says.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 91 files, 4384 pass, 1
+  skipped.
+- Motion. Die and hit strips for all eight, and every death played at 844x390 in a scratch `sigfx` scene (seven
+  Gunpowder troops killed 100 ms apart; my scene was local only and is not committed). The Balloon Admiral is the one
+  to watch: the runtime drops it for about 1.4 s, the envelope tilts and sags on the way, and the basket lands in dust
+  on the ground with the envelope over it. No float, and it ends on the ground. The Drummer Boy rocks back behind his
+  drum, the Bagpiper sags as the bag empties, the Mesmerist heaps down with the hat over his eyes, the Bronze Cannon
+  hops and drops nose down while the gunner is thrown on his back. The Hussar's horse rolls onto its side with the
+  rider pitched over the neck; the Grand Marshal is thrown off backwards. Heavy hits land a step late. No AI tells:
+  each death uses the troop's own prop (drum, bag, watch and hat, wheel, envelope).
+
+Nits:
+
+1. **Merge before it can land.** d47aeb8d no longer merges cleanly into main-ipy06f, because motion-lib push 13 is
+   merged there now. The conflicts are in `public/art/marks/{gunpowder,medieval}.json`,
+   `public/art/damage/{gunpowder,medieval}.json` and `src/visuals/unitSheetPixels.gen.ts`, all adjacent one-line
+   entries in generated files. Merge main-ipy06f, rerun `anchors_only.py --marks` for both ages and regenerate the
+   pixel table, then check that the Fusilier's, Grenadier's, Footman's and Pikeman's entries are motion-lib's.
+2. The Hussar and the Grand Marshal both end with a white horse flat on its side. The riders fall in opposite
+   directions, so it passes the variety rule, but two of them dying next to each other look close at game scale. If
+   there is room, let the Grand Marshal's charger end on its chest with the legs folded (as the bear does) instead.
+3. The balloon's landing dust is the row of equal discs again (shared tool).
+
+Evidence: `docs/reviews/rev-motion/b45-p2-die-strips-a.jpg` (Drummer Boy, Bagpiper, Mesmerist, Rocket Cart; die then
+hit), `b45-p2-die-strips-b.jpg` (Hussar, Grand Marshal, Bronze Cannon, Balloon Admiral, and the Ursa Paladin's new
+banner lean), `b45-p2-gunpowder-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
+
+### Orchestrator (2026-12-26)
+PASS. Before it can land, do nit 1: merge main-ipy06f into motion-b45, rerun anchors_only.py --marks for gunpowder and medieval, regenerate src/visuals/unitSheetPixels.gen.ts, and check that the Fusilier, Grenadier, Footman and Pikeman entries are motion-lib's. Take nit 2 (the Grand Marshal's charger ends on its chest, legs folded) in the same push if it fits; nit 3 is the shared dust tool (MOTION-LIB's). Push, write READY in your report, and I merge on a clean check.
+
+## motion-b45 push 3 (6693bdab) (REV-MOTION): PASS
+
+Industrial (Sapper, Spark Scientist, Trench Mortar, Clockwork Tinker, Alpine Climber, Armoured Car, Armoured Train and
+Circus Train, Land Dreadnought), the merge of main-ipy06f (a6e2af05) and push 2's nits.
+
+What I checked:
+
+- Merge. 6693bdab merges cleanly into main-ipy06f. The marks and damage entries of motion-lib's march troops (Footman,
+  Pikeman, Fusilier, Grenadier, Carbineer) are identical to main-ipy06f in all six files, so push 2's nit 1 is done.
+- Clip contract, per clip against main-ipy06f on every changed base and `.x` sheet (batch 4 included): no clip removed,
+  every walk unchanged, every attack keeps durationMs, impactAt, its frames and its anchors. The Armoured Train's and the
+  Land Dreadnought's aimed gunners now build on the old idle, so their attack meta is identical to main. The one attack
+  change is the Clockwork Tinker's sequence (step 3 shows frame 2 instead of frame 1): the same steps, durationMs,
+  impactAt, impact step and anchors, and the report names it. It removes a 30 ms raise-tap-raise flicker, so I accept
+  it. The Armoured Car's and the Dreadnought's deaths are kept; only their crew poses and dust scale moved with the new
+  idle.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 94 files, 4403 pass, 1
+  skipped.
+- Motion. Die and hit strips for all, and the five biped deaths at 844x390 in a scratch `sigfx` scene (local only, not
+  committed). Each death is the troop's own: the Sapper's charge goes off and he lands sooty on his seat, the Spark
+  Scientist is blown back with the goggles flying, the mortar crew slump over the tube and keel over, the Tinker runs
+  down like a toy and the key drops, the Alpine Climber topples back rigid with the axe at his boots. All end on the
+  ground, and no Industrial troop shares a death. The Tinker's `ready` loop is quiet and readable. Push 2's nit 2: the
+  Grand Marshal's charger now goes down on its chest, so it reads apart from the Hussar's horse on its side.
+
+Nits:
+
+1. The Land Dreadnought's death is only smoke and a gunner who ducks: the hull never sags. It is kept from main and the
+   audit does not list it, but next to the new deaths it now reads as the one heavy that does not die. Worth a later
+   look (a track coming off and the hull settling on one side would do).
+2. In the crowd at game scale the Sapper's blast flash and the Spark Scientist's spark are both small white bursts.
+   They read fine on their own; side by side they are close. Not blocking.
+
+Evidence: `docs/reviews/rev-motion/b45-p3-die-strips-a.jpg` (Sapper, Spark Scientist, Trench Mortar, Clockwork Tinker,
+Alpine Climber; die then hit), `b45-p3-die-strips-b.jpg` (Armoured Car, Land Dreadnought, the Grand Marshal's new
+death), `b45-p3-industrial-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
+
+### Orchestrator (2026-12-26)
+PASS, merged on main-ipy06f (pushes 2 and 3). Nit 1: give the Land Dreadnought a real death (a track comes off, the hull settles on one side) in a later push of this batch; nit 2: make the Sapper's blast a sooty orange burst so it reads apart from the Spark Scientist's white spark, if it fits. Carry on with Modern.
+
+## motion-b45 push 4 (24984155) (REV-MOTION): FIX
+
+Modern: Mortar Team, Sticky Bomber, Bulldog Sergeant, Ghillie Sniper, Gyrocopter (and Shark Mouth), Dive Bomber,
+Behemoth Tank, Bulldozer, Sky Fortress (and Origami Fortress), merged with main-ipy06f in dff7bf13.
+
+What I checked:
+
+- Scope and merge. Only the Modern sheets and scripts, three new opt-in idle tables, the Modern marks and damage
+  files, the generated tables and the scenarios file. No existing timing table changed. No drop 3 `sig3` file changed
+  (ART-3's `dive` and `detonate` sheets are as on main). Merges cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on all 21 base and `.x` sheets: no clip removed, every walk unchanged,
+  every attack keeps durationMs, impactAt, its frames and its anchors. The Behemoth keeps its death.
+- The rotor idle replays pose 3 on its last step. I checked the rotor: four blade phases on 45 degree steps, so the
+  phases still run 0 1 2 3 0 1 2 3 and the blade never steps back. Only the blur arc repeats once, which does not show.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 94 files, 4403 pass, 1
+  skipped.
+- Motion. Die strips for all nine, and every death at 1280x720 in a scratch `sigfx` scene (local only, not committed).
+  The three aircraft fall well with the runtime drop and end on the ground: the Gyrocopter noses over and sheds its
+  rotor, the Dive Bomber pancakes and ploughs in, the Sky Fortress belly-lands and the tail slams down. Moving the skid
+  dust off the held last pose was right. The bipeds each die their own way (sag, blast, fell, heap) and end on the
+  ground.
+
+### Fixes
+
+1. **Bulldozer, `die`: it repeats the Behemoth Tank's death.** Both end the same way: the hull settles with a track
+   trailing out at the back, a dark smoke cloud rises from the top, and one crewman stands beside the rear on the left.
+   Side by side at the strip scale, the last four frames of the two are the same beat with a different hull. That breaks
+   the brief's variety rule (no two troops of one age with the same death), and the Behemoth's bail was there first.
+   Evidence: `docs/reviews/rev-motion/b45-p4-bulldozer-vs-behemoth.jpg` (Bulldozer above, Behemoth below, x2). Fix:
+   give the Bulldozer a death that uses its own kit and does not end on a standing driver. For example the blade digs
+   into the ground, the rear rears up and drops back hard, the stack coughs one puff and dies, and the driver slumps
+   over the levers in the cab. Keep the dust on a pose before the last one.
+
+### Nits
+
+1. The Bulldog Sergeant's `d1.fell` and the Alpine Climber's (Industrial) are the same table. Different ages, so it is
+   allowed; I mention it because both fall back stiff and might meet in a Conquest mix.
+2. The Mortar Team's sag folds both men forward at the same time. One beat of offset between them would make two
+   people read as two people.
+
+Evidence: `docs/reviews/rev-motion/b45-p4-bulldozer-vs-behemoth.jpg`, `b45-p4-die-strips-a.jpg` (Mortar Team, Sticky
+Bomber, Bulldog Sergeant, Ghillie Sniper, Bulldozer), `b45-p4-die-strips-b.jpg` (Gyrocopter, Dive Bomber, Sky
+Fortress, Behemoth Tank), `b45-p4-modern-deaths-1280.jpg` (the deaths at game scale, 167 ms apart).
+
+### Orchestrator (2026-12-26)
+FIX 1 as written: the Bulldozer gets its own death (blade digs in, the rear rears up and drops, one puff, the driver slumps over the levers), dust on a pose before the last. Take nit 2 (one beat of offset between the two mortar men) in the same push. Nit 1 stays. Push, write READY in your report.

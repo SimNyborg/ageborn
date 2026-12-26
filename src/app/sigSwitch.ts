@@ -19,10 +19,24 @@ export const SIG_PARAM = 'sig';
  */
 export const MERGE_PARAM = 'merge';
 
-/** A preview the URL asks for: a signature drop (0: none) and whether the Future and Cosmic are merged. */
+/**
+ * Item 15 phase 3's flag (with `dev=1`): `?dev=1&shogun=1` runs the app with the Samurai Age
+ * (`contentFor({ signatures, merge15: true, shogun: true })`). The age sits on the merge and needs signature drop 2
+ * (`SHOGUN_MIN_DROP`), so the flag brings both: `sig` is raised to 2 when lower. Dev only, like `sig`.
+ */
+export const SHOGUN_PARAM = 'shogun';
+
+/** The lowest signature drop the Samurai preview runs on (`SHOGUN_MIN_DROP` in `content/raw/shogun`, kept apart so this module stays content-free). */
+export const SHOGUN_PREVIEW_MIN_DROP = 2;
+
+/**
+ * A preview the URL asks for: a signature drop (0: none), whether the Future and Cosmic are merged, and whether the
+ * Samurai Age is in (which implies the merge and drop 2 or later).
+ */
 export interface Preview {
   drop: number;
   merge15: boolean;
+  shogun?: boolean;
 }
 
 /** `?dev=1&merge=1` (dev builds only), as `signatureDropFromUrl`. */
@@ -32,9 +46,18 @@ export function merge15FromUrl(search: string, dev: boolean = import.meta.env.DE
   return q.get('dev') === '1' && q.get(MERGE_PARAM) === '1';
 }
 
+/** `?dev=1&shogun=1` (dev builds only), as `merge15FromUrl`. */
+export function shogunFromUrl(search: string, dev: boolean = import.meta.env.DEV): boolean {
+  if (!dev) return false;
+  const q = new URLSearchParams(search);
+  return q.get('dev') === '1' && q.get(SHOGUN_PARAM) === '1';
+}
+
 /** The preview a URL asks for (none: drop 0, not merged; always none in a production build). */
 export function previewFromUrl(search: string, dev: boolean = import.meta.env.DEV): Preview {
-  return { drop: signatureDropFromUrl(search, dev), merge15: merge15FromUrl(search, dev) };
+  const drop = signatureDropFromUrl(search, dev);
+  if (shogunFromUrl(search, dev)) return { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun: true };
+  return { drop, merge15: merge15FromUrl(search, dev) };
 }
 
 /** A preview given as a drop number (the drop-only callers) or in full. */
@@ -47,7 +70,7 @@ function asPreview(p: PreviewLike): Preview {
 /** True when the preview is any preview at all (its storage is kept apart). */
 export function isPreview(p: PreviewLike): boolean {
   const v = asPreview(p);
-  return v.drop > 0 || v.merge15;
+  return v.drop > 0 || v.merge15 || v.shogun === true;
 }
 
 /**
@@ -63,11 +86,13 @@ export function signatureDropFromUrl(search: string, dev: boolean = import.meta.
 }
 
 /**
- * The key prefix of a preview's own storage: `ageborn.sig<drop>/`, and for item 15's merge `ageborn.m15/` or
- * `ageborn.sig<drop>-m15/`, so no two previews (and never the live game) share a save.
+ * The key prefix of a preview's own storage: `ageborn.sig<drop>/`, for item 15's merge `ageborn.m15/` or
+ * `ageborn.sig<drop>-m15/`, and with the Samurai Age `ageborn.sig<drop>-shogun/`, so no two previews (and never the
+ * live game) share a save.
  */
 export function previewPrefix(p: PreviewLike): string {
-  const { drop, merge15 } = asPreview(p);
+  const { drop, merge15, shogun } = asPreview(p);
+  if (shogun === true) return `ageborn.sig${drop}-shogun/`;
   if (!merge15) return `ageborn.sig${drop}/`;
   return drop > 0 ? `ageborn.sig${drop}-m15/` : 'ageborn.m15/';
 }
