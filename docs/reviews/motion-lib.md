@@ -73,3 +73,38 @@ Reviewed: efb007a2 (report 9b8b4806), the C8 march for Bronze and Medieval. Comp
 2. The report says the march keeps "the touchdown frames". The sheets' measured `contacts` moved from steps 0 and 4 to 1 and 5. `naturalSpeedLuPerS` rose about 1% (86.7 to 87.7; Shield Bearer 81.2 to 81.8), and `strideLu` with it. The sim reads neither, and the view uses both consistently (gait rate, footfalls and the step-and-stop's contact frame now land where the body is lowest), so I accept it. Correct the report, and say so when MOTION-B45 copies the pattern.
 
 Next push: the Pikeman fix can ride with Gunpowder and Industrial, or come alone.
+
+## motion-lib batch 2 push 13 (f199577c) (REV-MOTION): PASS
+
+Push 12 F1 (the Pikeman's feet) is fixed, and the C8 march now covers the Fusilier, Grenadier and Carbineer. The Iron
+Mantlet keeps his push walk, which I agree with: he is hidden behind the cart and his files are as on main.
+
+What I checked:
+
+- Scope. Only the march troops' scripts and sheets (with their skins), `march_gait`'s new `toe_off` and `heel_strike`,
+  `check_walk.py`, the re-measured marks and damage files and `unitSheetPixels.gen.ts`. No sim, content or src code.
+  Merges cleanly into main-ipy06f.
+- Clip contract. Only `walk` changed on all 12 sheets. Every walk keeps its sequence and durationMs. The contacts move
+  from steps 0 and 4 to 1 and 5, and speed and stride rise about 1%. The report now says so (push 12 nit), and the
+  view uses both consistently. No attack, idle, hit or die changed. No clip removed.
+- check_walk at 1x: Pikeman apart 4/8, gap 5.0 (push 12: 2/8, 0.0; main 4/8, 6.0). Footman 3/8, gap 7.0. Fusilier
+  4/8, Grenadier 4/8, Carbineer 3/8, all pass G2. On main the three Gunpowder and Industrial troops fail G1 (apart 2
+  or 3 of 8), so the feet read better than before. The Iron Mantlet still fails on main and here (apart 1/8, gap 0);
+  that is pre-existing and not touched.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 92 files, 4390 pass, 1
+  skipped (level marks included).
+- Motion. Walk strips at x2 next to main, and tracked battles at 844x390 (Fusilier, Grenadier, Carbineer) and
+  1280x720 (Pikeman, Footman), main beside the branch. The march reads: upright, the weight drops onto the planted
+  foot, the musket and pike stay steady at the port, and both boots show as two shapes on every plant. No sliding and
+  no float at game scale. The Grenadier keeps his waddle, which keeps him apart from the Fusilier.
+
+Nits:
+
+1. Merge note for the orchestrator: `public/art/marks/medieval.json` and `public/art/damage/medieval.json` conflict
+   with motion-b45 push 1 (adjacent one-line entries: footman and pikeman here, friar, mangonel_cart and siege_belfry
+   there). Take each branch's own lines, or rerun `anchors_only.py --marks` for Medieval after merging both.
+2. The Pikeman's bob is 6.0 px against 4.2 to 4.4 for the other march troops. It reads as a heavier step with the pike,
+   which suits him, but keep an eye on it beside a Footman in the same column.
+
+Evidence: `docs/reviews/rev-motion/ml-p13-walk-strips.jpg` (main then branch, Fusilier, Grenadier, Carbineer,
+Pikeman), `ml-p13-march-844.jpg` and `ml-p13-march-1280.jpg` (main left, branch right).
