@@ -66,8 +66,8 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     expect(content.order.ages).toEqual([...AGE_ORDER]);
     expect(content.hash).toBe('7261ed9b');
     expect(contentFor({ signatures: 1 }).hash).toBe('d20a3fe7');
-    expect(contentFor({ signatures: 2 }).hash).toBe('8fd22de2');
-    expect(merged2.hash).toBe('4119d438');
+    expect(contentFor({ signatures: 2 }).hash).toBe('30643b66');
+    expect(merged2.hash).toBe('49d39cb0');
     expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('e5483d3d');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });

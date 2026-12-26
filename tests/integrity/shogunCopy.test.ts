@@ -265,7 +265,7 @@ describe('the age\'s Strong and Weak lines quote cards by their display names', 
   it('a Weak line names every counter its signature lists', () => {
     const bad: string[] = [];
     for (const id of CARD_IDS) {
-      const sig = (c.units[id] ?? c.turrets[id])?.signature;
+      const sig = c.units[id]?.signature; // turrets carry no signature
       const weak = EN.get(`card.${id}.weak`);
       if (!sig || weak === undefined) continue;
       for (const counter of sig.counters) {
