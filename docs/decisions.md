@@ -6049,19 +6049,35 @@ PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
 
 ## The Card Album's chip strip holds still under a tap (album-hang; WP9 screens; 2026-12-26)
 
-The e2e probe on 00a05d6e had one WebKit repeat of `album-jump-engines` (`no-scrollend`) wait out its 90 s budget on an
-age-chip click. It did not reproduce in Chromium (CPU 4x and 6x, the engine modes, 20 repeats each, and with a forced
-first-attempt miss), but the motion such a click waits on is real and is gone:
+A strip-stability fix for players. During a long chip jump the age-chip strip slid there and back under the finger,
+and any album scroll that crossed a section re-centred it even when the lit chip was already in view, so a tap, or a
+second try after a miss, could meet a chip that had just moved.
 
 - **A chip jump keeps the tapped chip lit until it ends.** The scroll-spy lit every age the jump crossed: the instant
   pre-jump lands in the age before the target and the glide crosses into it, so a jump to Industrial lit Industrial,
-  Gunpowder, Industrial, and the strip slid there and back under the finger (measured at 844 x 390: 131, 53, 131 px).
-  A wheel or touch ends the jump as before, and the scroll-spy follows the hand again.
-- **The strip scrolls only when the lit chip is out of view** (inside the 14 px edge fades counts as out), and then
-  centres it as before (`chipStrip.ts`, the rule the Tabs strip already follows). Centring on every change slid every
-  chip whenever the album crossed a section, so a tap, or each of Playwright's retry scrolls (`scrollIntoView` with
-  `block: end | center | start` on a chip in the sticky bar scrolls the album by -290, -139 and +12 px), could meet a
-  chip that had just moved. A fling now moves the strip once or twice, not at every section.
-- **Guards:** `chipStrip.test.ts` (the rule at the phone strip's real sizes) and `album.spec.ts` "the chip strip holds
-  still under a tap" (a jump lights only the tapped age, the strip does not scroll for a chip in view, and a wheel
-  that lights an age in view leaves the next chip where it is); each of its checks fails on the old strip.
+  Gunpowder, Industrial, and the strip slid there and back (measured at 844 x 390: 131, 53, 131 px). A wheel or touch
+  ends the jump as before, and the scroll-spy follows the hand again.
+- **The strip scrolls only when the lit chip is out of view**, and then centres it as before (`chipStrip.ts`). A chip
+  inside the phone strip's edge fades counts as out, each side by its own fade: 10 px on the left, 14 px on the right
+  (the `.dex-chips` mask). Only the "move only when out of view" part matches the Tabs strip, which scrolls a tab to
+  the nearest edge with padding instead of centring it. A fling now moves the strip once or twice, not at every
+  section.
+- **Guards:** `chipStrip.test.ts` (the rule at the phone strip's real sizes) and `album.spec.ts` "the chip strip does
+  not slide under the finger". Its two "lit during the jump" checks guard the first point (in review, on the old strip,
+  the first of them failed in every run); its strip-scroll and Bronze checks guard the second (the Bronze check failed
+  there in 2 runs of 3); its one-way check is only an extra and never failed there.
+- **The WebKit hang is still open.** This change was found while chasing one CI WebKit repeat of
+  `album-jump-engines` (`no-scrollend`, probe on 00a05d6e) that waited out its 90 s budget on an age-chip click. The
+  hang has not been reproduced, and nothing shows that this change fixes it: in Chromium (CPU 4x and 6x, 20 repeats)
+  Playwright never retried a chip click on the old build either, a forced first-attempt miss retried as often on the
+  new build as on the old, and the only long clicks seen locally were whole-page stalls on a loaded machine (no frame
+  for 47-128 s) that this change does not touch. So the album specs now say where a hang happens
+  (`tests/e2e/albumSteps.ts`): each chip tap and each landing wait is a step named after the case and the age, a tap
+  fails after 20 s with Playwright's call log, and a failure first logs what the page was doing (visibility, frames,
+  the album's and the strip's scroll positions, the lit chip, what the point at the chip's centre hits, the pointer
+  events that reached a chip). Each step also has a timeout kept by the test runner: with tracing on, as on CI, an
+  action on a page whose main thread does not answer waits for the trace's snapshot and never reaches its own timeout
+  (a scratch probe in Chromium: a click on a page kept busy for 70 s ran into the test budget without a call log, and
+  with tracing off failed at 20 s with one). That matches the CI error's form, which hints at a page that stopped
+  answering rather than a chip that kept moving, but it proves nothing about WebKit. The next step is the WebKit e2e
+  probe on the base and on this branch, 15 or more repeats each.

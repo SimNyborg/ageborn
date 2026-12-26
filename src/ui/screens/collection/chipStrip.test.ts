@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHIP_EDGE_INSET, chipInView, stripScrollFor, type StripBox } from './chipStrip';
+import { CHIP_EDGE_FADE, chipInView, stripScrollFor, type StripBox } from './chipStrip';
 
 // The phone album's strip at 844 x 390: 433 px wide from x 382, eight chips of 72 px every 78 px, 184 px of scroll.
 const PHONE = { left: 382, right: 815, clientWidth: 433, scrollWidth: 617 };
@@ -25,11 +25,16 @@ describe('the album chip strip', () => {
     expect(stripScrollFor(narrow, { left: 300, right: 372 })).toBe(100 + 300 - 64);
   });
 
-  it('counts a chip in the edge fade as out of view', () => {
+  it('counts a chip in an edge fade as out of view, each side by its own fade (10 px left, 14 px right)', () => {
     const s = { left: 0, right: 200 };
-    expect(chipInView(s, { left: CHIP_EDGE_INSET, right: 200 - CHIP_EDGE_INSET })).toBe(true);
-    expect(chipInView(s, { left: CHIP_EDGE_INSET - 1, right: 100 })).toBe(false);
-    expect(chipInView(s, { left: 50, right: 200 - CHIP_EDGE_INSET + 1 })).toBe(false);
+    const { left, right } = CHIP_EDGE_FADE;
+    expect([left, right]).toEqual([10, 14]); // the `.dex-chips` mask in collection.css
+    expect(chipInView(s, { left, right: 200 - right })).toBe(true);
+    expect(chipInView(s, { left: left - 1, right: 100 })).toBe(false);
+    expect(chipInView(s, { left: 50, right: 200 - right + 1 })).toBe(false);
+    // 12 px from an edge: clear of the left fade, inside the right one
+    expect(chipInView(s, { left: 12, right: 100 })).toBe(true);
+    expect(chipInView(s, { left: 100, right: 188 })).toBe(false);
   });
 
   it('never asks for a scroll the strip cannot make, and one scroll is enough', () => {

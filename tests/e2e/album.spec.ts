@@ -3,8 +3,13 @@
  * The sections render lazily (`content-visibility`), and a never-drawn section counted as its 420 px placeholder,
  * so at 844 x 390 the first tap on Industrial left Medieval lit and Gunpowder at the top. A jump now lays the
  * sections out for real first (CardDex, `albumJump`), and again after a filter changes them.
+ *
+ * Each chip tap and landing is a step named after the test's case and the age. A tap fails after 20 s with
+ * Playwright's call log (after 25 s without one where the page stops answering) and what the page was doing
+ * (`albumSteps.ts`; album-hang, a WebKit hang still open).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { landing, tapChip, watchAlbum } from './albumSteps';
 import { pastOnboarding, requireFlow, watchPage } from './helpers';
 
 /** Each age section's top relative to the sticky bar's bottom, in px. */
@@ -38,6 +43,7 @@ function lazyVsReal(page: Page): Promise<string[]> {
 }
 
 async function openAlbum(page: Page, viewport: { width: number; height: number }): Promise<void> {
+  await watchAlbum(page);
   await page.setViewportSize(viewport);
   await pastOnboarding(page);
   await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
@@ -61,9 +67,10 @@ for (const viewport of [
     requireFlow('boot');
     const problems = watchPage(page);
     await openAlbum(page, viewport);
+    const size = `${viewport.width}x${viewport.height}`;
     for (const age of ['industrial', 'future', 'bronze', 'gunpowder']) {
-      await page.getByTestId(`dex-chip-${age}`).click();
-      await expectAt(page, age);
+      await tapChip(page, size, age);
+      await landing(page, size, age, () => expectAt(page, age));
     }
     // the measuring pass lets go: the sections are lazy again
     await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
@@ -74,14 +81,15 @@ for (const viewport of [
     requireFlow('boot');
     const problems = watchPage(page);
     await openAlbum(page, viewport);
+    const size = `${viewport.width}x${viewport.height}`;
     // a first jump measures the sections as they are
-    await page.getByTestId('dex-chip-industrial').click();
-    await expectAt(page, 'industrial');
+    await tapChip(page, size, 'industrial');
+    await landing(page, size, 'industrial', () => expectAt(page, 'industrial'));
     // a filter changes what the sections hold: the next jump measures again and still lands
     await page.getByTestId('dex-own').getByText('Missing').click();
     for (const age of ['cosmic', 'medieval']) {
-      await page.getByTestId(`dex-chip-${age}`).click();
-      await expectAt(page, age);
+      await tapChip(page, `${size} Missing`, age);
+      await landing(page, `${size} Missing`, age, () => expectAt(page, age));
       // every lazy section stands at its real height for the shown cards (round 6: a section drawn under All kept
       // that remembered size after Missing, a tile row too tall, and drawing in moved WebKit's landing 217 px)
       expect(await lazyVsReal(page)).toEqual([]);
@@ -128,8 +136,8 @@ test('a long age-chip jump glides in: several positions on the way, no instant s
     w.__jump.tops = [];
     w.__jump.frames = [];
   });
-  await page.getByTestId('dex-chip-cosmic').click();
-  await expectAt(page, 'cosmic');
+  await tapChip(page, 'glide', 'cosmic');
+  await landing(page, 'glide', 'cosmic', () => expectAt(page, 'cosmic'));
   await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
   const { calls, tops, frames, smoothAt } = await page.evaluate(
     () => (window as unknown as { __jump: { calls: string[]; tops: number[]; frames: number[]; smoothAt: number } }).__jump,
@@ -151,14 +159,15 @@ test('a long age-chip jump glides in: several positions on the way, no instant s
   expect(problems.errors).toEqual([]);
 });
 
-// album-hang (probe run on 00a05d6e: a chip click on CI's WebKit waited out the 90 s budget): the chip strip centred
-// the lit chip on every change of the lit age, so each album scroll that crossed a section slid every chip sideways. A
-// long jump moved the strip three times (to the target, back towards the age its instant pre-jump lands in, to the
-// target again); after Industrial the next chip, Bronze, sat outside the strip under the Filters button; and each of
-// Playwright's retry scrolls (`scrollIntoView` with `block: end | center | start`, which on a chip in the sticky bar
-// scroll the album by -290, -139 and +12 px) lit another age and slid the chip it was trying to press. Now a jump keeps
-// the tapped chip lit and the strip moves only to bring the lit chip into view.
-test('the chip strip holds still under a tap: a jump lights only the tapped age, and an age lit in view moves no chip', async ({ page }) => {
+// album-hang, a strip-stability fix for players: the chip strip centred the lit chip on every change of the lit age,
+// so each album scroll that crossed a section slid every chip sideways. A long jump moved the strip three times (to
+// the target, back towards the age its instant pre-jump lands in, to the target again), and after Industrial the next
+// chip, Bronze, sat outside the strip under the Filters button, so a tap or a second try could meet a chip that had
+// just moved. Now a jump keeps the tapped chip lit and the strip moves only to bring the lit chip into view. The two
+// "lit during the jump" checks guard the first half, the strip-scroll and Bronze checks the second; the one-way check
+// is only an extra (in review it never failed on the old strip, and the Bronze check failed in 2 runs of 3 there).
+// The WebKit hang this was found next to is still open and not reproduced (`albumSteps.ts`).
+test('the chip strip does not slide under the finger: a jump lights only the tapped age, and an age lit in view moves no chip', async ({ page }) => {
   requireFlow('boot');
   const problems = watchPage(page);
   // from the last tap on a chip: `lit`, each age the lit chip changes to; `xs`, the strip's scroll positions. A record
@@ -200,8 +209,8 @@ test('the chip strip holds still under a tap: a jump lights only the tapped age,
   await openAlbum(page, { width: 844, height: 390 });
 
   // Industrial shows in the strip at the top: the jump lights it and no age on the way, and the strip does not slide
-  await page.getByTestId('dex-chip-industrial').click();
-  await expectAt(page, 'industrial');
+  await tapChip(page, 'strip', 'industrial');
+  await landing(page, 'strip', 'industrial', () => expectAt(page, 'industrial'));
   await page.waitForTimeout(500);
   const jump = await record();
   expect(jump.lit, 'lit during the jump to Industrial').toEqual(['industrial']);
@@ -218,8 +227,8 @@ test('the chip strip holds still under a tap: a jump lights only the tapped age,
 
   // a long jump to an age outside the strip (Playwright brings its chip in first): only the tapped age lights on the
   // way, and the strip at most finishes bringing the chip in, one way
-  await page.getByTestId('dex-chip-cosmic').click();
-  await expectAt(page, 'cosmic');
+  await tapChip(page, 'strip', 'cosmic');
+  await landing(page, 'strip', 'cosmic', () => expectAt(page, 'cosmic'));
   await page.waitForTimeout(500);
   const far = await record();
   expect(far.lit, 'lit during the jump to Cosmic').toEqual(['cosmic']);
