@@ -1,5 +1,7 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 3994bcb2 (Crest Helm, the orchestrator's addition)
+READY FOR REVIEW 5be8a8b8 (D9 nits)
 READY FOR REVIEW 0b9cebe9 (A2)
 READY FOR REVIEW 5116747a (A3)
 READY FOR REVIEW 0c225106 (D8)
@@ -35,7 +37,7 @@ tints, so the fix leans on metal cues (hard plate edges, specular streaks, rivet
 new hue.
 
 **Checked.** Playwright at 844x390 and 1280x720 on the mid fixture (Elder Mudtoes wears the helm): Home chip
-(30 px), VS, Result, Profile and the Customize stage, plus a scratch page with four skin and hair combinations at
+(32 px), VS, Result, Profile and the Customize stage, plus a scratch page with four skin and hair combinations at
 150, 72, 44 and 30 px. It reads as a bronze helmet at every size; at 30 px the gold dome, the dark cheek plates and
 the red crest still separate. Before (left) and after (right), 150/72/44/30 px:
 `docs/reports/polish-art/d9-helm-before-after.webp`.
@@ -224,9 +226,47 @@ is covered by the decode check and the tests, not by ear.
 - På computeren er baggrunden kun lidt kraftigere end før. Sig til, hvis noget lyder kunstigt eller for påtrængende,
   især trommen og toget, så skruer jeg ned for laget.
 
+## D9 review nits (feedback of 2026-12-26)
+
+READY FOR REVIEW 5be8a8b8
+
+- Nit 1: the comment above `hat_horned_helm` no longer mentions a neck guard.
+- Nit 2: the crest's top comes down from y 6.6 to 9.4 (the bristle lines with it). On the Profile plate (104 px) and
+  the Customize stage the bark ring now cuts only the verdigris holder, as on main; on VS and Result the crest still
+  stands upright, and at 32 px it is still a red tuft over the gold dome.
+- Nit 3: `docs/decisions.md`, R4 follow-up section (appended): the Attic-not-Corinthian choice and the dropped neck
+  guard; also the Crest Helm and the era-bed remaster decisions.
+- Nit 4: the report says 32 px for the Home chip.
+
+## Crest Helm: the Epic Bronze boss hat (added by the orchestrator)
+
+READY FOR REVIEW 3994bcb2
+
+**What changed.** `src/ui/components/avatar/wearables.ts`, `hat_crest_helm` only (id and the name "Crested Bronze
+Helm" unchanged), plus a small `fanCrest` helper and four colour constants. It is now the general's Corinthian helmet:
+one sheet of redder bronze covers the face but for the T of the eyes and a mouth slot (x 49-71, wide enough for the
+widest mouth, the shout); long cheek pieces with an ink line, a long nose guard, tinned (silver) brow arches, a gold
+palmette inlaid over the nose, a gold crest band, and an officer's transverse crest that fans across the head from
+ear to ear in 13 tufts with strands between them. Hair and ears are hidden. The crest's tufts stay under y 9.4.
+
+**Decisions.** A first version edged the eye holes and the mouth slot in tin: the eye rings read as spectacles and the
+slot edges as a white goatee, so the tin stays on the brow arches only and the eye holes were tightened round the
+eyes. The crest was a smooth arch at first and read as a halo; the tufted edge makes it horsehair.
+
+**Checked.** A scratch page (five skin, hair and beard combinations; 230 px with the bronze ring, 150, 132, 104 with
+the bark ring, 72, 44 and 32 px; four moods, six emotes; every Epic hat side by side at 72 and 44 px) and the real
+screens with the mid fixture temporarily wearing it (Home chip, VS, Result, Profile, Customize look and general) at
+844x390 and 1280x720. It reads as a crested Corinthian helmet at every size, clearly richer than the starter Hoplite
+Helm and the other Epic hats, and brows, eyes and mouth stay readable in every mood and emote (the tears and the
+salute hand draw over it). On the ringed Customize stage and Profile plate the ring cuts the top of the fan, as it
+does for every tall hat. Before (top) and after (bottom), 150/72/44/32 px and next to the Hoplite Helm and the
+Mammoth Hood: `docs/reports/polish-art/crest-helm-before-after.webp`.
+
+Tests: the D9 set (9 files, 121 tests) passes; typecheck and eslint clean.
+
 ## Final checks (before the last push)
 
-`npx vitest run`: 577 files passed, 1 skipped (11,418 tests passed, 3 skipped). `npm run build` OK. `npm run
+`npx vitest run` (at A2): 577 files passed, 1 skipped (11,418 tests passed, 3 skipped). `npm run build` OK. `npm run
 typecheck` and `npm run lint` clean.
 
 ## Not done, and questions
@@ -252,3 +292,5 @@ typecheck` and `npm run lint` clean.
 | D8 | 0c225106 | READY FOR REVIEW |
 | A3 | 5116747a | READY FOR REVIEW |
 | A2 | 0b9cebe9 | READY FOR REVIEW |
+| D9 nits | 5be8a8b8 | READY FOR REVIEW |
+| Crest Helm | 3994bcb2 | READY FOR REVIEW |
