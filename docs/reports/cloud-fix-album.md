@@ -58,7 +58,7 @@ which is why the request matters for slow devices.
 | both specs, unthrottled, `--repeat-each=10` | 100/100 passed |
 | both specs, CPU 4x, `--repeat-each=5`, 1 worker | 50/50 passed |
 | both specs, CPU 6x, `--repeat-each=5`, 1 worker | 48/50 passed; 2 were 30 s budget timeouts (no-measure, filter test at 1280x720), no wrong landing |
-| round-2 code, CPU 6x, one album.spec as before, 2 workers, `--repeat-each=3` (before the split) | 5 of 6 album.spec runs timed out, the symptom CI shows |
+| round-3 code before the split, CPU 6x, 2 workers, `--repeat-each=3` | 5 of 6 runs of the single album.spec timed out at 30 s (the symptom CI shows); after the split, same load: 3 of 12 album.spec runs timed out, all at 1280x720 |
 
 Frames during the measured jumps, 6x (rAF over 2 s, two runs each, new vs round 2):
 first jump 13-16 frames vs 8-10, longest 1000-1117 ms vs 1217-1333 ms; the jump after the filter 16-20 frames vs 11-14,
