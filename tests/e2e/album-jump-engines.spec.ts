@@ -92,6 +92,11 @@ function topOf(page: Page, age: string): Promise<number> {
   }, age);
 }
 
+// CI's WebKit renders in software: in the e2e probe (run 51964404122) each of these multi-jump tests took 19-29 s
+// when it passed and failed only on the 30 s default budget, never on a landing. The per-jump checks keep their own
+// 5 s polls; only the whole test's budget grows.
+test.describe.configure({ timeout: 90_000 });
+
 for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-scrollend', 'forget-sizes'] as const) {
   test(`the age-chip jump lands when the engine differs: ${c}`, async ({ page }) => {
     requireFlow('boot');

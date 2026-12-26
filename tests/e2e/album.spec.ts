@@ -35,6 +35,11 @@ async function openAlbum(page: Page, viewport: { width: number; height: number }
 
 // Two tests per size (fix-album round 3): the opening jumps, and a filter's re-measure. As one test, a boot, six jumps
 // and a filter shared one 30 s budget, which a loaded CI WebKit ran out of; every check is still made.
+// CI's WebKit renders in software: in the e2e probe (run 51964404122) each of these multi-jump tests took 19-29 s
+// when it passed and failed only on the 30 s default budget, never on a landing. The per-jump checks keep their own
+// 5 s polls; only the whole test's budget grows.
+test.describe.configure({ timeout: 90_000 });
+
 for (const viewport of [
   { width: 844, height: 390 },
   { width: 1280, height: 720 },
