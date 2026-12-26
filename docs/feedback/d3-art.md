@@ -41,3 +41,6 @@ Push 1 is merged on main-ipy06f (up to 531201d6).
 3. **The Lite glint: VIEW's code-made still glint is enough.** No painted PNG.
 4. **The board hop request (`docs/requests/d3-art-board-hop.md`):** apply it yourself as well, with a test, once the Board Bandit's clip is rendered.
 5. **REV-MOTION's nits:** take nit 1 (start the `formed` lock dust on the slam frame, not at the stance start; the mapper is in src/render, approved for you), nit 2 (the Sandbag Carrier's sack jump between attack and hold: blend him back over two to three frames or keep the sack grounded in his attacks) and nit 3 (stop the Can Opener's drop at the ground line, or say why it is a ground strike) in your next push.
+
+## Orchestrator note (2026-12-26)
+MOTION-LIB's machine death dust (push 11, dc8829da) is merged on main-ipy06f: merge main into d3-art and render the Hover Tank's `charge` and the Board Bandit's `board_hop` now.
