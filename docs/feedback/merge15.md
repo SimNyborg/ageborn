@@ -345,3 +345,178 @@ Checked 961dfc4e (push 9) and 7a19ab8e (push 10, phase 3a) on a trial merge into
 - **For the orchestrator, not this push.** DESIGN A18.8 still names "Lady Kaede" (around line 5904) and "fire arrows" (around line 5992). The lead's write-in (9.1 step 1) is pending.
 
 My captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev6/shots/`.
+
+
+## merge15 phase 3a round 2, 3b, 3d, 3e and 3c round 1 (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+Both FIX items were confirmed by a second verifier. Merge current main-ipy06f into merge15 first (main now has drop 2 at HP 410, the founder preview, items 59 and 60 and more), resolve page.tsx keeping both previews, re-pin and regenerate as F1 says, fix F2, and run `npm run typecheck` (both configs) before marking READY. Orchestrator rulings on the nits: (1) Lady Angler's quote follows the design, not a capsule item: it is one of the boss's keys, shown with her (VS and her War Path node, the float on her fan), and adds no Rare quote to the capsule pool. (2) The shogun sky stand-in must not paint a filled pale disc: use a soft glow with no edge (cultural review 6.10). (3) Give Lady Angler a tagged placeholder portrait (blocked from release by the placeholder tag), not a random starter face, and put her portrait on 'What remains'. Take the other plainly correct nits (the schema test gaps, the lint scope for warPath.teach.firstCut, the quote and generated names, the 6.1 colour values, the WORLD_TURRET_SHEETS type guard); the terraces' scene logic and the War Path re-read go on the art round's and the tool's lists.
+
+## merge15 phase 3a round 2, 3b and 3c round 1 (REVIEW-M15): FIX
+
+I checked 7a19ab8e..537a00b9:
+- c8089acd: round 1's fixes, push 14;
+- e9591bdb: phase 3b, the region and Lady Angler;
+- be3c9dd1: phase 3d, her AI;
+- bc1cf349: phase 3e, the save step;
+- 537a00b9: phase 3c, the visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and her quote.
+
+I checked them on a trial merge into origin/main-ipy06f 23ee98aa.
+
+**Merging.** There are two conflicts:
+- **`docs/decisions.md`:** two appended sections. I kept both.
+- **`src/dev/screens/page.tsx`:** main's founder preview (`&founder=1`, queue item 35) and this branch's Samurai preview edit the same import line and the same `base`/`content` block. This is the S1 merge item below.
+
+I resolved it locally by keeping both:
+1. the Samurai and merge chain builds `base`;
+2. then ranks;
+3. then founder.
+
+Everything below was run on that resolution.
+
+**Verdict.** F1 and F2 are done as asked, and the mutations I tried are caught. 3b, 3d and 3e match the design. 3c matches it too, and live is unchanged. Two must-fix items remain, both mechanical:
+- the branch needs main merged in, with its pins and matrix brought up to date;
+- `npm run typecheck` fails on the branch itself, at the new copy test.
+
+### Round 1's FIX items (both done)
+
+**F1, the First Cut's schema checks.** `checkSignatures` now has every 4.2 check:
+- attack 0 is a melee swing: no projectile, and a range under `formation.meleeRangeLu`;
+- no squad and no formation role;
+- no cleave, splash, pierce or `followBehind`;
+- `multBp` ≤ 20,000;
+- `readyMs` ≥ 3 × interval;
+- `drawMs` < attack 0's own windup;
+- `clearLu` ≥ range.
+
+`shogun.schema.test.ts` puts each bad row on the Foot Samurai. I mutated three checks to `true` (`multBp`, `drawMs`, squad/formation) and four tests failed, as they should. The Foot Samurai passes all checks (its draw is 100 ms against a 400 ms windup).
+
+**F2, the age's copy tests.** `tests/integrity/shogunCopy.test.ts` has three parts:
+- **The word lint.** It checks 5.2's cultural list with -san, -sama, -dono and "ki", as whole words and case-insensitive, over:
+  - the age's strings;
+  - its ids, with each snake_case part treated as a word;
+  - its Commander names.
+
+  The glossary words and honour/honor are checked in the age's strings. Lady Angler's list is checked in any string about her. A self-test covers "Japan's", "freed", "drawn" and "kite".
+- **The font test.** It reads each shipped WOFF2's own cmap. The check was worth it: `make_fonts.py`'s list names U+27F3 and U+2605, which the faces lack. Every string must be in the text faces; the age's strings and the Commander names must be in all four faces. The allowlist may only shrink.
+- **Quoted names.** Each quoted name must equal `card.<id>.name`, and each Weak line must name every counter.
+
+The nits were taken: the Powder Pots text, both Weak lines, the module doc, the stale notice and the JSON comma.
+
+### Phase 3b, 3d and 3e: what holds
+
+**The region (7.2).** `SHOGUN_REGION` sits between Medieval and Gunpowder and matches 7.2 exactly:
+- base tier III, bot level 4;
+- Power Hour and Sudden Siege;
+- the Wound Doctor and the War Kite, a Silver Capsule, the Arrow Slit;
+- sides Tempest and Moss.
+
+I dumped the built levels:
+- L1-L10 and s1/s2 have 7.2's Generals and windows: `w1.shogun`, `w2.medieval`, `short.bronze`, `w4.stone`, with Lady Angler at L10.
+- L1 teaches `firstCut`, with 4.11's caption verbatim.
+- Gunpowder plays `w2.shogun`, `short.medieval` and `w4.bronze` (1.3).
+- Medieval is unchanged.
+- No level id moves.
+
+**Lady Angler (7.1).**
+- **Profile:** `ambush`, tiers V-VIII, 7.1's weights, no hidden bonus.
+- **War Plans:** all eight, matching 7.1's table, with item 55's renames mapped by id.
+- **Place:** she joins before Echo. She is in no Conquest board and no Commander list. `offLadder` keeps her out of `ladderGenerals`.
+- **Schema:** it allows her only in a build with the age (`checkGenerals`).
+- **Strings:** her name, personality, signature and the line "After you." are 7.1's text.
+
+**Her AI (3d).** `lure`, `ambushDrop` and `evolvePush` are set only by `ambush`.
+- `brain.ts` calls `ambushStance` and `ambushBank` only behind those flags.
+- `amb` is null for every live General, so the shared stance code takes the same branch as before.
+- Rules 2-4 match 7.1, with integer math and no RNG.
+- `ambush.test.ts` passes.
+
+**The save step (3e).** The step is planned at the merge's version + 1 and is not registered. It does B8's work:
+- grants the starter kit;
+- writes the starter loadout where a preset has none;
+- catches up the Road items on claimed nodes, and pays 60 Amber where an item was already owned.
+
+It is idempotent by its version. The frozen ids are tested against the content. I read the code and its 8 tests pass.
+
+### Phase 3c: what holds
+
+**Tables.** Every per-age table that is read at run time is keyed `AgeId | PendingAgeId` and has a `shogun` row, so tsc enforces the row. Where the age has no art yet, it draws stand-ins:
+- no sheets;
+- `kingsmoat` ground;
+- Medieval's Mint;
+- a stand-in collapse shaped like a Tenshu.
+
+The evolve fanfare stand-in has a conch, a big drum and the motif on flute, as 8 asks, with no pentatonic run.
+
+**"8 ages" is read from the data (1.3).** `format.<id>.desc` reads `{ages} ages, …`. `ModeSelectScreen` is the only caller, and it passes the window's length. `strings.test.ts` allows `{ages}` in those four keys only. In the preview the mode picker says:
+- Long: "Stone Age to Future Age. 8 ages, up to 17½ min."
+- No clock: "Stone Age to Future Age. 8 ages, no clock: the Siege rises until a base falls."
+
+Short still reads "3 ages", and the live interaction tests (3, 5 and 7 ages) pass.
+
+**The cultural rules.** I read the code and my captures, piece by piece:
+- **The age glyph** is a scabbarded sword with a gilt stroke for a guard: no circle, no characters.
+- **The pike-fence banner** is muted lacquer red with an empty ring outline on an L-pole: no disc, no characters.
+- **The keep** has three plaster storeys under dark roofs on a plinth, with a pale-gold roof fish, which 6.10 allows. No sun sits behind it: the shared horizon glow is at 0.62 of the width, away from the landmark.
+- **The rest:** a heron, terraces, minka with a smoke gable and no chimney, drying racks, pines and cedars, a river.
+- **What is absent:** blossoms, torii, pagodas, Fuji, crests, kanji and kites.
+
+I grepped `src`, `tools` and `tests` for "Kaede" and found none, and no ninja or geisha in any Samurai string.
+
+**The preview `?dev=1&shogun=1`.**
+- Port 5421, Playwright chromium, 844x390 and 1280x720.
+- I captured the War Path region and panned to both neighbours (Medieval on the left, Gunpowder on the right), the Army tab, the Foot Samurai's card detail, Mode select (Long and No clock), Home, and the real app's boot.
+- There were no console errors.
+- The region holds its own beside Medieval's tents and Gunpowder's windmills and star fort, at both sizes.
+- The cards draw the placeholder until their sheets ship, as reported.
+- The preview's storage is its own (`ageborn.sig2-shogun/`). The shim's tests pass.
+
+**Off means unchanged.**
+- `SHOGUN_LIVE` and `MERGE15_LIVE` are both false.
+- On the trial merge the content hashes are: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66 (main's own pin) and merged drop 0 e5483d3d.
+- There is no change in `src/sim` or `src/contracts`.
+- 18 seeded `sim-cli match` runs (drops 0-2 × Short, Standard and Full × seeds 1-2, Kettle against Rook at tier VI) are hash-identical on main and the trial merge.
+- The `src/sim` goldens pass.
+- `counters.m15.sig2.json` is current.
+
+**Checks** (on the trial merge):
+- `tsc -p tsconfig.json` is clean.
+- `eslint src tools tests` is clean.
+- vitest over all of `src/content`, `tests/integrity`, `src/app`, `src/save`, `src/i18n`, `src/sim`, `src/ai`, `src/meta`, `src/visuals`, `src/capsule`, `src/audio`, `src/ui` (screens, hud, components, router), `src/core`, `src/dev` and `tools`: everything passes except one test, the `shogun.test.ts` pin (F1 below).
+  - `paths.test.ts` timed out once while the machine was loaded. It passed on the rerun.
+
+### FIX items
+
+1. **Merge main (S1).** Main has moved, and the branch does not merge cleanly:
+   - **Conflict in `src/dev/screens/page.tsx`.** Keep both previews: `founderPreview` in the import, beside `SHOGUN` and `shogunStep`, then `base` from the Samurai/merge chain, then `withRanks`, then `FOUNDER_PREVIEW`.
+   - **`shogun.test.ts` fails after the merge.** The failing test is "keeps the live game and every other build as they were". Main moved drop 2 (Iron Mantlet HP 410), so the pins change:
+     - drop 2 is now `30643b66`, as main's `merge15.test.ts` already pins;
+     - merged drop 2 is now `49d39cb0` (was `4119d438`).
+   - **`counters.shogun.sig2.json` goes stale.** The file says `shogun-sig2-a1d929f7`; the inputs are now `shogun-sig2-2444d793`. Regenerate it with `npx tsx tools/counters.ts --signatures 2 --shogun`.
+2. **`npm run typecheck` fails on the branch itself (S1).** It fails at 537a00b9, and already at c8089acd. The error is in `tsconfig.node.json`:
+
+   `tests/integrity/shogunCopy.test.ts(268,51): error TS2339: Property 'signature' does not exist on type 'UnitDef | TurretDef'.`
+
+   CI's typecheck step goes red. The report's "typecheck and eslint clean" for pushes 14 and 15 is wrong; probably only `tsc -p tsconfig.json` was run. Fix: read `c.units[id]?.signature` (turrets carry no signature), and run `npm run typecheck`, which covers both configs, before READY.
+
+### Nits
+- **F1 test gaps.** `drawMs` ≥ one tick, `sheatheMs` ≥ one tick and the ground tag are checked, but no case catches each one alone. They share the old combined message, so a mutation that drops `ab.drawMs >= TICK_MS` still passes. Add three cases: `drawMs` 0, `sheatheMs` 0, and a row without the ground tag.
+- **F2 lint scope.** Three strings sit outside both string sets, so neither the word lint nor the display-face check reads them:
+  - `warPath.teach.firstCut`, the age's caption;
+  - Lady Angler's quote `cosmetic.quote.a_nibble.*`, which is a string about her but never names her;
+  - 5.2 also names "generated player names" (`names.player` and the found player's given names), and the lint reads only the Commander tables.
+
+  All of them pass by hand today.
+- **Lady Angler's face.** `AVATAR.generals` has no `angler` look, so `generalLook` falls back to `randomStarterLook`. In the preview her boss node and the Skirmish row (and so the VS screen) show a random man in a bush hat. Her portrait is not on "What remains" (push 11 lists it as "not yet"). Add it there, and until the art round give her a tagged placeholder rather than someone else's face.
+- **The quote's reading.** 4.11 counts the quote among "the boss's five keys", and 7.1 ties it to the float on her fan. The build made it a player's Rare capsule quote ("When they come close"), so the Samurai build's capsule pool gains a Rare quote. It is recorded in decisions.md. The orchestrator or the owner should confirm that reading.
+- **Terraces.** The terraces read as a free-standing stepped pyramid on flat ground. The comment says they step "down a hill", but there is no hill and no water source. 6.8 and 6.12's map logic wants terraces notched into a slope and fed from a stream, and the river is beside them. Redraw them, or put them on the art round's list.
+- **"Colours come from 6.1 only" is not exact:**
+  - lacquer black is `0x23201f` / `#2B2725` (6.1: `#312C2A`);
+  - indigo-grey is `0x4a4e58` (6.1: `#5A5F6B`);
+  - iron grey is `0x5c6066` (6.1: `#666B72`).
+
+  Use 6.1's values, or note why they are darker.
+- **The battle sky's sun.** The battle sky stand-in paints a filled pale sun disc for the age (`sky.ts`: a filled arc of r 34 and a white inner disc). It is not red and has no rays, but 6.10's contact-sheet question ("any filled circle on a plain field?") will flag it. Consider a glow only for `shogun`.
+- **The neighbour's shift goes past Gunpowder.** Industrial's Lieutenant becomes `short.shogun` and its boss `w4.medieval`, and so on for every later region. This is the sawtooth following from the age list, and decisions.md says "every region after it". Design 1.3 names only Gunpowder, so add this to the War Path tool's re-read.
+- **`WORLD_TURRET_SHEETS` is now `Partial` for every age.** A missing live row is no longer a type error; only the on-disk test guards it. `Record<AgeId, …> & Partial<Record<PendingAgeId, …>>` would keep the guard.
+
+My captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev6/shots3/`.
