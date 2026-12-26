@@ -726,6 +726,7 @@ const GeneralDefSchema = v.strictObject({
       personalityKey: key,
       signatureKey: key,
       lineKey: key,
+      quoteKey: v.optional(key),
 });
 
 const GeneralsSchema = v.strictObject({

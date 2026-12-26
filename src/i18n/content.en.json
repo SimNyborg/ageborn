@@ -1364,7 +1364,8 @@
       "name": "Lady Angler",
       "personality": "Lure and ambush",
       "signature": "Gives ground to lure your Heavies onto her pikes and guns, rises from the grass behind your shooters, and pushes right after you evolve.",
-      "line": "After you."
+      "line": "After you.",
+      "quote": "Ah, a nibble."
     },
     "warden": {
       "name": "The Warden",

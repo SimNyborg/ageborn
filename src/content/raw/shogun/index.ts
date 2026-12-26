@@ -16,7 +16,7 @@ import type { AgeId, CardId } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import { cloneData } from '../../util';
 import { NEW_CARD_ARENA } from '../../cardArena';
-import type { CosmeticItemDef, GeneralId, MetaTables, RoadReward } from '../../types';
+import type { GeneralId, MetaTables, RoadReward } from '../../types';
 import { formatsFor } from '../economy';
 import { mergedRegionRows, mergedWarPath } from '../merge15';
 import type { RegionRow } from '../warPath';
@@ -245,31 +245,8 @@ function shogunGenerals(g: MetaTables['generals'], r: RawContent): MetaTables['g
 }
 
 /**
- * Lady Angler's quote for the player's emote wheel (7.1): "Ah, a nibble.", from her own fishing. A Rare capsule quote
- * like the other themed lines; quotes are drawn as text, so it needs no art.
- */
-export const ANGLER_QUOTE: CosmeticItemDef = {
-  id: 'a_nibble',
-  collection: 'quote',
-  rarity: 'rare',
-  source: { kind: 'capsule' },
-  art: 'cosmetic.quote.a_nibble',
-  nameKey: 'cosmetic.quote.a_nibble.name',
-  textKey: 'cosmetic.quote.a_nibble.text',
-};
-
-/** The cosmetics with the age: Lady Angler's quote after the last quote. */
-function shogunCosmetics(c: MetaTables['cosmetics']): MetaTables['cosmetics'] {
-  const items = c.collections.items;
-  if (items.some((x) => x.collection === 'quote' && x.id === ANGLER_QUOTE.id)) return c;
-  let at = items.length;
-  for (let i = 0; i < items.length; i++) if (items[i]!.collection === 'quote') at = i + 1;
-  return { ...c, collections: { ...c.collections, items: [...items.slice(0, at), cloneData(ANGLER_QUOTE), ...items.slice(at)] } };
-}
-
-/**
  * The meta tables with the Samurai Age: roster shape, card arenas, Commander names, War Plans and Lady Angler, arenas,
- * the Road, the War Path region and Lady Angler's quote. `r` is the raw table with the age.
+ * the Road and the War Path region. `r` is the raw table with the age.
  */
 export function shogunMeta(m: MetaTables, r: RawContent): MetaTables {
   const medieval = m.rosterShape[SHOGUN_AFTER];
@@ -281,7 +258,7 @@ export function shogunMeta(m: MetaTables, r: RawContent): MetaTables {
   const names = cloneData(m.names);
   names.commanders[SHOGUN] = { given: [...SHOGUN_COMMANDERS.given], surnames: [...SHOGUN_COMMANDERS.surnames] };
   const generals = shogunGenerals(m.generals, r);
-  return { ...m, rosterShape, cardArena, names, generals, arenas: shogunArenas(m.arenas), trophyRoad: shogunRoad(m.trophyRoad), warPath: shogunWarPath(m.warPath), cosmetics: shogunCosmetics(m.cosmetics) };
+  return { ...m, rosterShape, cardArena, names, generals, arenas: shogunArenas(m.arenas), trophyRoad: shogunRoad(m.trophyRoad), warPath: shogunWarPath(m.warPath) };
 }
 
 /**

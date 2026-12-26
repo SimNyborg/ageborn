@@ -1335,6 +1335,10 @@
 .lv-head__general {
   font: 700 var(--ui-fs-title) / var(--ui-lh-title) var(--ui-font-display);
 }
+.lv-head__quote {
+  color: var(--ui-text-2);
+  font: italic 600 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
 .lv-head__tier {
   color: var(--ui-text-2);
   font: 600 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);

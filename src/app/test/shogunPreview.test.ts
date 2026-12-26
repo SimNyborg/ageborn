@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Loadout, SaveDoc, SaveStore } from '@/contracts';
 import { formatDescKey } from '@/content/keys';
+import { content as liveContent } from '@/content';
 import { SHOGUN } from '@/content/raw/shogun';
 import { i18n } from '@/i18n';
 import type { Content } from '@/content/types';
@@ -77,13 +78,17 @@ describe('the Samurai preview switch (?dev=1&shogun=1)', () => {
     expect(own.getItem('ageborn.save.A')).toBeNull();
   });
 
-  it('serves the content with the Samurai Age: eight ages in the long formats and Lady Angler’s quote', () => {
+  it('serves the content with the Samurai Age: eight ages in the long formats and Lady Angler’s quote as her own key', () => {
     const c = dropContent({ drop: 2, merge15: true, shogun: true }, () => undefined) as unknown as Content;
     expect(c.order.ages).toContain(SHOGUN);
     expect(c.formats.full!.ages).toHaveLength(8);
     expect(c.formats.last!.ages).toHaveLength(8);
-    const quote = c.cosmetics.collections.items.find((x) => x.collection === 'quote' && x.id === 'a_nibble');
-    expect(quote?.textKey).toBe('cosmetic.quote.a_nibble.text');
+    // the orchestrator's ruling (round 2): her quote is one of her keys, shown with her, and no capsule item
+    const angler = c.generals.list['angler' as keyof typeof c.generals.list];
+    expect(angler?.quoteKey).toBe('general.angler.quote');
+    expect(i18n.t('general.angler.quote')).toBe('Ah, a nibble.');
+    expect(c.cosmetics.collections.items.map((x) => x.id)).not.toContain('a_nibble');
+    expect(c.cosmetics.collections.items.length).toBe(liveContent.cosmetics.collections.items.length);
   });
 
   it('says "8 ages" from the data, with no string per age count (item15-samurai-age.md 1.3)', () => {

@@ -25,7 +25,7 @@ export const BACKDROP_WIDTH = 1720;
 export const SKY_FRAME: LayerFrame = { x0: BACKDROP_X0, width: BACKDROP_WIDTH, yTop: -780, height: 800, pxPerLu: 0.25 };
 
 /** Sun or moon position per age (world lu) and its glow colour. */
-const SUN: Record<AgeId | PendingAgeId, { x: number; y: number; r: number; color: number }> = {
+const SUN: Record<AgeId | PendingAgeId, { x: number; y: number; r: number; color: number; glowOnly?: true }> = {
   stone: { x: 980, y: -520, r: 46, color: 0xfff1d6 },
   medieval: { x: 250, y: -560, r: 40, color: 0xfffbea },
   gunpowder: { x: 1060, y: -470, r: 44, color: 0xfff3dc },
@@ -35,8 +35,9 @@ const SUN: Record<AgeId | PendingAgeId, { x: number; y: number; r: number; color
   bronze: { x: 1000, y: -500, r: 48, color: 0xfff0d0 },
   industrial: { x: 380, y: -520, r: 40, color: 0xf4e8d0 },
   cosmic: { x: 900, y: -600, r: 26, color: 0xf2f0ff },
-  // Samurai: a small pale late-summer sun, never red and never with rays (item15-samurai-age.md 6.10)
-  shogun: { x: 1020, y: -540, r: 34, color: 0xfff8ea },
+  // Samurai: a pale late-summer haze with no disc: never red, no rays and no filled circle on a plain field
+  // (item15-samurai-age.md 6.10; the orchestrator's ruling of round 2)
+  shogun: { x: 1020, y: -540, r: 34, color: 0xfff8ea, glowOnly: true },
 };
 
 export function applyFrame(ctx: Ctx2D, f: LayerFrame): void {
@@ -66,20 +67,31 @@ export function paintSky(ctx: Ctx2D, age: AgeId, f: LayerFrame): void {
   ctx.fillRect(f.x0, f.yTop, f.width, f.height);
   // (no light rays fanning from the sun: item 55's T-R5, decorative rays are a generated-art tell; the scene's light
   // comes from its own sources)
-  const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 6);
-  glow.addColorStop(0, toCss(sun.color, 0.6));
-  glow.addColorStop(0.25, toCss(sun.color, 0.22));
-  glow.addColorStop(1, toCss(sun.color, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(f.x0, f.yTop, f.width, f.height);
-  ctx.fillStyle = toCss(lighten(sun.color, 0.4), 0.95);
-  ctx.beginPath();
-  ctx.arc(sun.x, sun.y, sun.r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = toCss(0xffffff, 0.55);
-  ctx.beginPath();
-  ctx.arc(sun.x - sun.r * 0.2, sun.y - sun.r * 0.2, sun.r * 0.62, 0, Math.PI * 2);
-  ctx.fill();
+  if (sun.glowOnly) {
+    // a soft glow with no edge: the brightest point fades out smoothly, so no circle can be read in it
+    const haze = ctx.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, sun.r * 7);
+    haze.addColorStop(0, toCss(sun.color, 0.42));
+    haze.addColorStop(0.3, toCss(sun.color, 0.2));
+    haze.addColorStop(0.65, toCss(sun.color, 0.06));
+    haze.addColorStop(1, toCss(sun.color, 0));
+    ctx.fillStyle = haze;
+    ctx.fillRect(f.x0, f.yTop, f.width, f.height);
+  } else {
+    const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 6);
+    glow.addColorStop(0, toCss(sun.color, 0.6));
+    glow.addColorStop(0.25, toCss(sun.color, 0.22));
+    glow.addColorStop(1, toCss(sun.color, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(f.x0, f.yTop, f.width, f.height);
+    ctx.fillStyle = toCss(lighten(sun.color, 0.4), 0.95);
+    ctx.beginPath();
+    ctx.arc(sun.x, sun.y, sun.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = toCss(0xffffff, 0.55);
+    ctx.beginPath();
+    ctx.arc(sun.x - sun.r * 0.2, sun.y - sun.r * 0.2, sun.r * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+  }
   if (age === 'future') {
     // nebula wisps and a ringed planet in the dusk
     for (const [x, y, r, c] of [

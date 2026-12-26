@@ -70,7 +70,7 @@ function referencedKeys(): string[] {
   for (const a of c.arenas.list) keys.push(a.nameKey);
   for (const id of c.generals.order) {
     const g = c.generals.list[id];
-    keys.push(g.nameKey, g.personalityKey, g.signatureKey, g.lineKey, ...g.disclosureKeys);
+    keys.push(g.nameKey, g.personalityKey, g.signatureKey, g.lineKey, ...(g.quoteKey ? [g.quoteKey] : []), ...g.disclosureKeys);
     keys.push(generalKey(id, 'name'), generalKey(id, 'line'));
   }
   for (const q of [...c.quests.daily, c.quests.weekly]) keys.push(q.nameKey);
@@ -100,7 +100,7 @@ function referencedKeys(): string[] {
   for (const d of [...Object.values(shogun.units), ...Object.values(shogun.turrets), ...Object.values(shogun.powers), ...Object.values(shogun.forts)]) keys.push(d.nameKey, d.descKey);
   keys.push(ageNameKey(SHOGUN), ageMechanicKey(SHOGUN), ageFlavourKey(SHOGUN));
   const angler = shogun.generals.list[ANGLER];
-  if (angler) keys.push(angler.nameKey, angler.personalityKey, angler.signatureKey, angler.lineKey);
+  if (angler) keys.push(angler.nameKey, angler.personalityKey, angler.signatureKey, angler.lineKey, ...(angler.quoteKey ? [angler.quoteKey] : []));
   // Queue item 42: the Mints behind the LIVE_MINT switch
   for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();

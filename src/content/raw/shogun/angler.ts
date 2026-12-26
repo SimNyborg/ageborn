@@ -78,5 +78,6 @@ export function anglerGeneral(r: RawContent): GeneralDef {
     personalityKey: `general.${ANGLER}.personality`,
     signatureKey: `general.${ANGLER}.signature`,
     lineKey: `general.${ANGLER}.line`,
+    quoteKey: `general.${ANGLER}.quote`,
   };
 }

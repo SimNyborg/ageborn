@@ -465,6 +465,11 @@ export interface GeneralDef {
   signatureKey: string;
   /** The VS line (A7.4). */
   lineKey: string;
+  /**
+   * Item 15 7.1: a boss's own quote, one of its five keys, shown with it (its War Path level and the VS screen) and
+   * never a capsule item. Only Lady Angler has one; absent elsewhere.
+   */
+  quoteKey?: string;
 }
 
 /** Conquest board (DESIGN A6.10). */
