@@ -5724,3 +5724,26 @@ PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list 
   reviews of drop 2 in real play. Drop 1's R4 comes next, then M19, the owner's video and the switch-on. Drop 2
   switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
   1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
+
+## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and F2 closes (2026-12-26)
+
+PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. The decisions:
+- **Drop 1's rename rule, on X2's final matrix (sig2-745cfbe2).**
+  - A named counter that loses gives way to a same-age card that scores ≥ 60 against the card, by theme and then cost.
+  - G2's own scenario stands in only where the matrix has no winner (the Grand Marshal: the Coehorn Crew and the
+    Rocket Cart behind a front).
+  - Where no card fits, the name is dropped.
+  - Never named: a card that names the card back, or a Legendary against a Common.
+  - 22 of the 25 failing names changed.
+- **The Hussar keeps its three names.** No Gunpowder card beats it, on drop 1's matrix too. It is live debt, beside
+  the Matriarch's two, and its names stay as the tuning target.
+- **The held-back raiders' counters are judged by X2, since they fight what they meet.** Both raiders now name the
+  heavies that beat them, and both pairs stand within melee reach, so the names hold if the raids ship.
+- **Strong lines that named a card that beats them were rewritten,** as drop 1 did: nine lines, each naming only
+  cards it beats on X2 (the Bagpiper names a partner, in the slows' form).
+- **No Cover or stagger card's counters changed,** so the bots play as F2e measured. Named counters are presentation:
+  X2's inputs id and drop 2's content hash (`30643b66`) stay, and no hash pin moves.
+- **G3 and G4 are read against drop 1's current matrix (sig1-b0c59377),** not run 1's stale one. On it, the Iron
+  Mantlet–Riveter pair reads 0.918, so on X2's 0.940 drop 2 causes it. It goes back to the lead, with the suggestion to
+  report it with the look-alike pairs.
+- **F2 is closed on PLAN-2 8.9's exit,** pending the lead's word on that one G4 pair.
