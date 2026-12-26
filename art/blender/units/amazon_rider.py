@@ -308,6 +308,16 @@ def build(rig):
     rig.track("sabreTip", "sabre", (SX + 9.4, SY, SZ + SABRE - 3.0))
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (rider and mount)
+    an olive garland on the horse's team blanket, the palm on the horse's brow behind its forelock (the rider's
+    helmet carries the team crest), the ribbons tied to the horse's collar."""
+    rig.mark_spot_at("token", "horse", -10.0, 46.0, 12.0, 4, "wreath_long", team=True)
+    rig.mark_spot("crest", "hhead", (34.0, 0.0, 78.0), 20.0, 7, "palm", layer="behind", turn=20)
+    rig.mark_spot("motion", "neck", (24.0, -9.0, 56.0), 18.0, 10, "ribbons")
 
 
 def _damage_spots(rig):

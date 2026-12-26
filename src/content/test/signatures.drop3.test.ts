@@ -298,7 +298,8 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
   const desc = (u: UnitDef): string => s(u.descKey);
 
   it('says "knocks back" in a Momentum card\'s own line exactly when it knocks back', () => {
-    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: it moves faster and its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
+    // F2 round 3: the Steam Golem charges at today's pace, so the shared rule leaves the pace to each card's line
+    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
     const list = users('momentum');
     expect(list.length).toBeGreaterThan(3);
     for (const [, u] of list) {
@@ -344,7 +345,7 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * equal play, since drop 3 changes no sim code. When F2 changes a drop-1 or drop-2 number, or drop 1 switches on, the
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
-  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '05253a87' };
+  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '8fd22de2' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);

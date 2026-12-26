@@ -17,11 +17,25 @@ import { act } from 'preact/test-utils';
 import { primeWarPathSeen } from '../warPath/WarPathScreen';
 import { nodeKind } from '../model/warPath';
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The board's own tests switch it off
+// for their case only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
   vi.useRealTimers();
+  fold.live = true;
 });
 
 const calls = (name: string) => m!.log.calls.filter((c) => c.name === name);
@@ -374,12 +388,12 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(text(m.q('[data-testid="home-modes"]')!)).not.toContain('vs AI');
     m.click('[data-testid="home-modes"]');
     expect(m.q('[data-testid="modes-sheet"]')).not.toBeNull();
-    // Ranked is a card (the default, selected) under "vs players"; Friend Duel is a locked card that says so.
+    // Ranked is a card (the default, selected) under "vs players"; no locked Friend Duel card (item 55, ui-12).
     expect(m.q('[data-testid="mode-ladder"]')!.getAttribute('aria-pressed')).toBe('true');
     expect(text(m.q('[data-testid="mode-ladder"]')!)).toContain('Ranked');
     expect(m.q('[data-testid="mode-ladder"]')!.closest('.md-list')!.getAttribute('aria-label')).toBe('vs players');
     expect(m.q('[data-testid="mode-quick"]')!.closest('.md-list')!.getAttribute('aria-label')).toBe('vs AI');
-    expect(m.q('[data-testid="mode-friend"]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(m.q('[data-testid="mode-friend"]')).toBeNull();
     m.click('[data-testid="mode-quick"]');
     flush(() => vi.advanceTimersByTime(400));
     expect(calls('prepareMatch')).toHaveLength(0);
@@ -409,32 +423,31 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(text(m.q('[data-testid="caption-last"]')!)).toBe('No clock: the war ends when a base falls, by about 25½ min.');
   });
 
-  it('Home has one mode button; Friend Duel lives in the panel it opens, coming with online play (queue item 50)', () => {
+  it('Home has one mode button; the panel it opens leads with vs players (queue item 50)', () => {
     m = mount({ state: 'mid' });
     // One button chooses the mode: no separate Friend Duel chip beside it (owner request 2026-11-01).
     expect(m.q('[data-testid="home-friend-soon"]')).toBeNull();
     expect(m.qa('.wp-playRow .ui-btn').map((b) => b.getAttribute('data-testid'))).toEqual(['home-modes', 'play']);
     expect(text(m.q('[data-testid="home-modes"]')!)).toContain('Ranked');
     m.click('[data-testid="home-modes"]');
-    // vs players leads the panel, with Friend Duel's locked card in it; nothing was selected or started.
+    // vs players leads the panel; nothing was selected or started.
     const groups = m.qa('[data-testid="modes-sheet"] .md-group').map(text);
     expect(groups[0]).toBe('vs players');
-    expect(text(m.q('[data-testid="mode-friend"]')!)).toContain('Coming with online play');
     expect(m.save.value.flags['ui-homeMode.friend']).toBeUndefined();
     expect(calls('prepareMatch')).toHaveLength(0);
   });
 
-  it('the Friend Duel card is visible but locked until online play works, and explains itself', () => {
+  it('no locked Friend Duel card until online play works (item 55, ui-12); no helper lines under mode names', () => {
     m = mount({ state: 'mid' });
     m.click('[data-testid="home-modes"]');
-    expect(text(m.q('[data-testid="mode-friend"]')!)).toContain('Coming with online play');
+    expect(m.q('[data-testid="mode-friend"]')).toBeNull();
+    expect(text(m.q('[data-testid="modes-sheet"]')!)).not.toContain('Coming with online play');
+    expect(text(m.q('[data-testid="modes-sheet"]')!)).not.toContain('Friend Duel');
     // Owner request 2026-10-07: no helper line and no description under each mode name.
     expect(m.q('.md-hint')).toBeNull();
     expect(text(m.q('[data-testid="mode-ladder"]')!)).not.toContain('Climb the arenas');
-    m.click('[data-testid="mode-friend"]');
-    expect(text(m.q('[data-testid="mode-friend-more"]')!)).toContain('room');
-    expect(m.save.value.flags['ui-homeMode.friend']).toBeUndefined();
-    expect(m.q('[data-testid="modes-sheet"]')).not.toBeNull();
+    // Nothing in the panel is locked as a promise: every card can be tapped.
+    expect(m.qa('[data-testid="modes-sheet"] [aria-disabled="true"]')).toHaveLength(0);
   });
 
   it('tabs: locked tabs say when they open, open ones switch, at most 2 ready badges (2.2, 2.6)', () => {
@@ -675,6 +688,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
 
 describe('Mode select', () => {
   it('offers the arena formats, the shortest first, and locks Conquest and Skirmish for a new player', () => {
+    fold.live = false;
     m = mount({ save: { ...newPlayerSave(content), matchesPlayed: 0 }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
     // Owner decision 2026-10-03: every length is open from Arena 1; the Ladder card starts on the
     // length Home's Battle plays (the Short War), never the Long War.
@@ -684,6 +698,13 @@ describe('Mode select', () => {
     expect(m.q('[data-testid="conquest-open"]')).toBeNull();
     expect(m.q('[data-testid="skirmish-open"]')).toBeNull();
     expect(text(m.q('[data-testid="mode-conquest"]')!)).toContain('Unlocks in Arena 3');
+  });
+
+  it('has no Conquest card while Conquest is folded into the War Path', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
+    expect(m.q('[data-testid="mode-conquest"]')).toBeNull();
+    expect(m.q('[data-testid="conquest-open"]')).toBeNull();
+    expect(m.q('[data-testid="skirmish-open"]')).not.toBeNull();
   });
 
   it('sets up a Skirmish with Echo, difficulty, format, speed and standard levels', () => {
@@ -1356,6 +1377,7 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
   });
 
   it('opens a General and starts a Full War conquest match', () => {
+    fold.live = false;
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
     m.click('[data-testid="cq-gen-ledger"]');
     m.click('[data-testid="cq-fight"]');
@@ -1363,7 +1385,15 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
     expect(m.router.current.value.id).toBe('vs');
   });
 
+  it('the Conquest route lands on the War Path while Conquest is folded into it', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
+    expect(m.q('[data-screen="warPath"]')).not.toBeNull();
+    expect(m.q('[data-testid="cq-board"]')).toBeNull();
+    expect(m.router.current.value.id).toBe('warPath');
+  });
+
   it('locked Generals cannot be fought', () => {
+    fold.live = false;
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
     m.click('[data-testid="cq-gen-rook"]');
     expect(m.q('[data-testid="cq-fight"]')).toBeNull();

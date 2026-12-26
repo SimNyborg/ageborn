@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
 import { i18n } from '@/i18n';
-import { ageFlavourKeyFor, ageMechanicKeyFor, contentFor, merge15CounterDrop } from '../drops';
+import { ageFlavourKeyFor, ageMechanicKeyFor, buildTables, contentFor, merge15CounterDrop } from '../drops';
 import { baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
@@ -33,7 +33,8 @@ import {
 } from '../raw/merge15';
 import { applySignatures } from '../drops';
 import { validateContent } from '../schema';
-import { parseCounterFile } from '../counters/matrix';
+import { counterInputHash, parseCounterFile } from '../counters/matrix';
+import { SIM_VERSION } from '@/sim/replay';
 import m15Sig2Json from '../generated/counters.m15.sig2.json';
 import { cloneData } from '../util';
 
@@ -67,7 +68,7 @@ describe('the switch is off, and nothing outside the merged build moves', () => 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {
     expect(live.hash).toBe('7261ed9b');
     expect(contentFor({ signatures: 1 }).hash).toBe('d20a3fe7');
-    expect(contentFor({ signatures: 2 }).hash).toBe('05253a87');
+    expect(contentFor({ signatures: 2 }).hash).toBe('8fd22de2');
   });
 
   it('compiles merged builds once and caches them by drop and merge', () => {
@@ -481,6 +482,16 @@ describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
     expect(m.counters.hover_tank?.walker_mech).toBe(live.counters.hover_tank?.walker_mech);
   });
 
+  it('records the hash of the merged drop-2 duel inputs it was made from (stale only by a later content change)', () => {
+    // Informational, as drop 1's matrix (signatures.counters.test.ts): a mismatch means the merge's rows or
+    // MERGE15_TUNING changed since the last run. `npx tsx tools/counters.ts --merge15 --signatures 2 --check` reports it
+    // (on the tuning checklist); rerun without --check to regenerate.
+    const t = buildTables({ signatures: 2, merge15: true }).raw;
+    const now = `m15-sig2-${counterInputHash(t.ages.flatMap((x) => x.units), t.economy, t.battle, SIM_VERSION)}`;
+    if (m15Sig2.inputHash !== now) console.info(`counters.m15.sig2.json is stale (${m15Sig2.inputHash} vs ${now}): npx tsx tools/counters.ts --merge15 --signatures 2`);
+    expect(m15Sig2.inputHash.startsWith('m15-sig2-')).toBe(true);
+  });
+
   it('measures every collectable merged unit, the ex-Cosmic ones as Future cards', () => {
     const units = Object.values(m2.units).filter((u) => !u.hidden).map((u) => u.id).sort();
     expect([...m15Sig2.units].sort()).toEqual(units);
@@ -488,5 +499,27 @@ describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
     const a = m15Sig2.matrixBp.hover_tank?.walker_mech;
     const b = m15Sig2.matrixBp.walker_mech?.hover_tank;
     expect(a !== undefined && b !== undefined && a + b).toBe(10000);
+  });
+});
+
+describe('the Album\'s crew headings (3.2, 5.8)', () => {
+  it('splits the merged Future\'s 80 cards into the City, the Fleet and the Moon, each card once', () => {
+    const groups = m.rosterShape.future.albumGroups!;
+    expect(groups.map((g) => g.key)).toEqual(['ui.dex.crew.city', 'ui.dex.crew.fleet', 'ui.dex.crew.moon']);
+    expect(groups.map((g) => g.cards.length)).toEqual([20 + 6 + 8 + 6, 12 + 6 + 8 + 6, 8]);
+    expect(groups.flatMap((g) => g.cards).length).toBe(80);
+    for (const g of groups) expect(i18n.has(g.key), g.key).toBe(true);
+    // the ex-Cosmic Ray Gun fields with the Fleet; the Future's Laser Pointer with the City
+    expect(groups[1]!.cards).toContain('ion_turret');
+    expect(Object.values(live.rosterShape).some((r) => r.albumGroups)).toBe(false);
+  });
+
+  it('the schema holds every card in exactly one group', () => {
+    const bad = cloneData(m);
+    bad.rosterShape.future.albumGroups![2]!.cards.push('photon_knight');
+    expect(validateContent(bad).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
+    const missing = cloneData(m);
+    missing.rosterShape.future.albumGroups![2]!.cards.pop();
+    expect(validateContent(missing).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
   });
 });

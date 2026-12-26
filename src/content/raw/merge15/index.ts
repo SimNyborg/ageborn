@@ -35,7 +35,7 @@ import { formatsFor } from '../economy';
 import { buildLevels, REGIONS } from '../warPath';
 import type { RawAgeScale, RawAgeTables, RawContent } from '../types';
 import { cloneData } from '../../util';
-import type { AgeRosterShape, FreeLooks, GeneralId, MetaTables, WarPathTables } from '../../types';
+import type { AgeRosterShape, AlbumGroup, FreeLooks, GeneralId, MetaTables, WarPathTables } from '../../types';
 import { patchUnit, type DeepPatch, type UnitPatch } from '../signatures';
 import { raw as liveRaw } from '../index';
 import { rescaleFort, rescalePower, rescaleTurret, rescaleUnit } from './rescale';
@@ -375,9 +375,26 @@ export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>
   return { ...cloneData(base), ...built, cardChapter: grants };
 }
 
+/**
+ * The merged Future's Album groups (3.2, 5.8): the troops by crew; the turrets, powers and forts with the crew that
+ * fields them, the Future's own with the City and the Cosmic's with the Fleet (the Moon crew is the locals, who
+ * brought no guns). `r` is the raw table before the merge.
+ */
+export function mergedAlbumGroups(r: RawContent): AlbumGroup[] {
+  const kit = (age: AgeId): CardId[] => {
+    const t = r.ages.find((a) => a.age === age);
+    return [...(t?.turrets ?? []).map((x) => x.id), ...r.powers.filter((x) => x.age === age).map((x) => x.id), ...(t?.forts ?? []).map((x) => x.id)];
+  };
+  return [
+    { key: MERGE15_CREW_KEYS.city, cards: [...MERGE15_CREWS.city, ...kit(MERGE15_INTO)] },
+    { key: MERGE15_CREW_KEYS.fleet, cards: [...MERGE15_CREWS.fleet, ...kit(MERGE15_FROM)] },
+    { key: MERGE15_CREW_KEYS.moon, cards: [...MERGE15_CREWS.moon] },
+  ];
+}
+
 /** The meta tables merged (5.2-5.8). `r` is the raw table before the merge (for the Moon chapter's grants). */
 export function mergeMeta(m: MetaTables, r: RawContent): MetaTables {
-  const rosterShape = { ...m.rosterShape, [MERGE15_INTO]: cloneData(MERGE15_ROSTER_SHAPE) } as MetaTables['rosterShape'];
+  const rosterShape = { ...m.rosterShape, [MERGE15_INTO]: { ...cloneData(MERGE15_ROSTER_SHAPE), albumGroups: mergedAlbumGroups(r) } } as MetaTables['rosterShape'];
   delete (rosterShape as Partial<MetaTables['rosterShape']>)[MERGE15_FROM];
 
   const generals = cloneData(m.generals);

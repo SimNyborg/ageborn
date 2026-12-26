@@ -204,6 +204,7 @@ def build(rig):
     H.pin_head(rig, (2.23, 48.01))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _dashes(pts, dash=1.3, gap=0.9):
@@ -250,6 +251,15 @@ def _belly_wear(rig, bface):
     _darn(rig, "torso", bface, [(-9.6, 26.0), (-5.2, 25.6), (-5.0, 30.4), (-9.2, 30.6)])
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his habit, the bear paw on his tonsured crown (the company's chaplain wears its crest bareheaded)
+    and the mantling from the back of his ring of hair."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
+    rig.mark_spot("crest", "head", (1.0, -2.0, 61.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "head", -11.0, 54.0, 22.0, 10, "mantling", turn=-50, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin): the habit's bell skirt (its largest
     team field the arms leave clear, r 7.5), the habit's back behind the sling arm, the near sleeve, the cowl, a strip
@@ -284,6 +294,18 @@ def _idle(f):
             "arm_r": {"r": 3 * ctx["lag"]}, "brow": {"z": 0.5 * read}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
     return M.idle_v2(f, base, frames=6, chest=0.045, extra=extra, blink=5, face_blink=F.expr("blink"))
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera; here he looks up from the
+# book, held open at his chest (his idle lifts it to his nose), with his eyes open: the happy shut arcs of his battle
+# face read as a closed face on a card
+PORTRAIT_HEAD = {"lid": 0.18, "smile_lid": 0.5}
+
+
+def still_pose(pose, head):
+    pose = merge({k: v for k, v in pose.items() if k not in ("arm_l", "fore_l")}, B.arm("l", -62, 52))
+    pose[head] = dict(pose.get(head, {}), r=pose.get(head, {}).get("r", 0.0) + 4.0)
+    return pose
 
 
 # -- walk v3: G2 brisk waddle at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms ------------

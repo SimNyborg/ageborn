@@ -74,3 +74,6 @@ Across all four ages these hold: the HP bar is never covered (the lifted bars si
 Bronze wreaths, Gunpowder gorgets and Industrial medals pass this today; the Medieval favour on steel does not (item 3). Bigger tokens at 12-13 lu would come within 1-2 lu of the 14-lu crest floor and add blobs without making L4 readable at 1x.
 
 Orchestrator: fix Medieval items 1-3 (and 4 if cheap), the Bronze and Industrial S2s, then the next ages. The orchestrator merges the branch once Medieval passes (it is behind LEVEL_MARKS_LIVE, so nothing is live before the switch).
+
+## p3-marks phase 2 round 2 (REVIEW4): PASS, merged
+e7ccff2 (Medieval fixed, the Bronze and Industrial S2s closed, the Lv 4 rule across the ages, and the Modern round's first look) is on main-ipy06f, behind LEVEL_MARKS_LIVE. Two S3s ride along: favour_long on the machines and the Lindworm reads more like a pinned badge than a tied kerchief up close, and the Carbineer's L4 medal touches the edge of the carbine stock in idle and walk (nudge it 2-3 lu up and out). Next: the remaining ages your brief names, with the same review at game scale.

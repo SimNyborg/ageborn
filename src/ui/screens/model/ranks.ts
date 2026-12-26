@@ -113,3 +113,6 @@ export function onlineFrame(content: Content, o: Pick<OnlinePlayer, 'frame'> | u
 export const RANK_SOUNDS = { up: 'rank_up', top: 'rank_top', frameOn: 'frame_on' } as const;
 /** When the call-up's new frame starts to slam on, after the swap begins (ranks.css `rk-frame-on`'s delay). */
 export const FRAME_ON_DELAY_MS = 760;
+/** The whole call-up swap: the new frame's 640 ms slam after its delay (`rk-frame-on`); under Reduce motion a 450 ms fade. */
+export const FRAME_SWAP_MS = FRAME_ON_DELAY_MS + 640;
+export const FRAME_SWAP_REDUCED_MS = 450;

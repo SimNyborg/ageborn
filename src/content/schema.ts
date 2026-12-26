@@ -66,7 +66,7 @@ const DMG = v.picklist(['blunt', 'slash', 'pierce', 'bullet', 'laser', 'blast'])
 const SIZE = v.picklist(['small', 'medium', 'large', 'huge']);
 const STATUS = v.picklist(['stun', 'slow', 'snare', 'mark', 'shield', 'regen', 'damageBuff', 'speedBuff', 'attackSpeedBuff', 'burn']);
 const PRIORITY = v.picklist(['front', 'armored', 'backline', 'air', 'densest']);
-const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath']);
+const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script']);
 const EMOTE = v.picklist(['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg']);
 const GENERAL = v.picklist(['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo']);
 const DIFFICULTY = v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']);
@@ -471,7 +471,48 @@ const ResearchEffectSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('powerReload'), bp: pos }),
   v.strictObject({ kind: v.literal('powerCost'), bp: pos }),
   v.strictObject({ kind: v.literal('warHorns'), chargeSpeedBp: nonNeg, holdDamageBp: nonNeg, flagMaxP: pos, nearLu: pos }),
+  // War Council III (queue item 12 prototype; only the `upgradePaths` overlay uses these)
+  v.strictObject({ kind: v.literal('damageVs2'), tags: v.array(TAG), bp: pos }),
+  v.strictObject({ kind: v.literal('veteran'), perKillBp: pos, maxStacks: pos }),
+  v.strictObject({ kind: v.literal('brace') }),
+  v.strictObject({ kind: v.literal('kbImmune') }),
+  v.strictObject({ kind: v.literal('burn'), magnitudeBp: pos, durationMs: pos }),
+  v.strictObject({ kind: v.literal('pierce'), radius: pos, bp: pos }),
+  v.strictObject({ kind: v.literal('vsStructures'), bp: pos }),
+  v.strictObject({ kind: v.literal('revive'), radius: pos, hpBp: pos }),
+  v.strictObject({ kind: v.literal('auraRadius'), bp: pos }),
+  v.strictObject({ kind: v.literal('baseHp'), bp: pos }),
+  v.strictObject({ kind: v.literal('sallyPort'), spawnLu: nonNeg, holdMinLu: pos }),
+  v.strictObject({ kind: v.literal('spawnBuffBelow'), belowBp: bp, damageBp: pos }),
+  v.strictObject({ kind: v.literal('queue'), delta: int }),
+  v.strictObject({ kind: v.literal('unitCost'), rarity: v.picklist(['common', 'rare', 'epic', 'legendary']), bp: bp }),
+  v.strictObject({ kind: v.literal('upkeep'), milliGoldPerSec: int }),
+  v.strictObject({ kind: v.literal('powerControl'), bp: pos }),
+  v.strictObject({ kind: v.literal('powerDamage'), bp: pos }),
+  v.strictObject({ kind: v.literal('lastStandDrill'), thresholdBp: bp, damageBp: nonNeg }),
 ]);
+
+/** The turret path (queue item 12 prototype; `src/content/raw/upgradePaths.ts`). */
+const TurretBranchSchema = v.strictObject({
+  id: v.pipe(v.string(), v.regex(/^[a-z_]+$/)),
+  vsTags: v.optional(v.array(TAG)),
+  vsModBp: v.optional(pos),
+  snare: v.optional(v.strictObject({ bp: bp, durationMs: pos, legendaryBp: bp })),
+  nameKey: key,
+  descKey: key,
+  visualId: v.optional(visual),
+});
+export const TurretPathsSchema = v.strictObject({
+  cost: v.pipe(v.array(pos), v.length(3)),
+  refitMs: nonNeg,
+  damageBp: pos,
+  attackSpeedBp: pos,
+  branches: v.tuple([TurretBranchSchema, TurretBranchSchema]),
+  sellRefundBp: bp,
+  rankNameKeys: v.tuple([key, key]),
+  rankDescKeys: v.tuple([key, key]),
+  bot: v.optional(v.strictObject({ calmRankBp: v.optional(pos), researchGapBp: v.optional(v.pipe(pos, v.maxValue(10000))) })),
+});
 const ResearchPickSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z]+(\.[a-zA-Z]+)?\.[a-z_]+$/, 'research ids look like "economy.granary" or "troops.infantry.mail"')),
   track: RESEARCH_TRACK,
@@ -566,7 +607,7 @@ const CapsulesSchema = v.strictObject({
   supply: v.strictObject({ matchesPerCapsule: pos, allowanceMax: pos, accrues: v.boolean() }),
   resetHour: v.pipe(int, v.minValue(0), v.maxValue(23)),
   kinds: byKeys(
-    ['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath'],
+    ['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script'],
     v.strictObject({ kind: CAPSULE_KIND, climbFrom: v.nullable(TIER), countsForPity: v.boolean(), nameKey: key }),
   ),
   ageCapsule: v.strictObject({ stacks: pos, copiesTier: TIER, guaranteed: v.array(RARITY) }),
@@ -584,6 +625,7 @@ const GateRewardSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('capsule'), tier: TIER }),
   v.strictObject({ kind: v.literal('ageUnlock'), ages: v.array(AGE) }),
   v.strictObject({ kind: v.literal('conquestUnlock') }),
+  v.strictObject({ kind: v.literal('biggerCapsules') }),
   v.strictObject({ kind: v.literal('skin'), skin: id }),
   v.strictObject({ kind: v.literal('wardenJoins') }),
 ]);
@@ -715,7 +757,10 @@ const NamesSchema = v.strictObject({
       surnames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
     }),
   ),
-  player: v.strictObject({ prefixes: v.array(v.string()), digits: pos }),
+  player: v.strictObject({
+    titles: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(1)),
+    bynames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
+  }),
   // The simulated online players of the Ladder (owner decision 2026-10-07)
   online: v.strictObject({
     adjectives: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(20)),
@@ -1054,6 +1099,8 @@ export const ContentSchema = v.strictObject({
   forts: v.record(id, FortSchema),
   skins: v.record(id, SkinSchema),
   research: ResearchSchema,
+  // Queue item 12 prototype: only the `upgradePaths` overlay carries it (`src/content/upgradePaths.ts`).
+  turretPaths: v.optional(TurretPathsSchema),
   rarities: RaritiesSchema,
   capsules: CapsulesSchema,
   arenas: ArenasSchema,
@@ -1073,6 +1120,7 @@ export const ContentSchema = v.strictObject({
       powers: v.strictObject({ home: pos, field: pos }),
       forts: v.strictObject({ wall: pos, tower: pos, camp: pos, trap: pos, mint: v.optional(pos) }),
       kits: v.optional(pos),
+      albumGroups: v.optional(v.array(v.strictObject({ key: v.string(), cards: v.array(id) }))),
     }),
   ),
   cardArena: v.record(id, pos),
@@ -1447,9 +1495,28 @@ function checkResearch(issues: Issues, c: Content): void {
     const a = r.picks.find((q) => q !== p && q.track === p.track && q.group === p.group && q.rank === p.rank);
     if (a) issues.check(JSON.stringify(a.effects) !== JSON.stringify(p.effects), path, 'the two picks of a pair differ (A18.2 rule 3)');
   }
-  // A18.5.4: every rank-I price is 150 g in every track
-  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === 150, `research.cost.${t}`, 'rank I costs 150 (A18.5.4)');
+  // A18.5.4: every rank-I price is 150 g in every track (125 g in War Council III, the item 12 overlay)
+  const rankOne = c.turretPaths !== undefined ? 125 : 150;
+  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === rankOne, `research.cost.${t}`, `rank I costs ${rankOne} (A18.5.4)`);
+  checkTurretPaths(issues, c);
   issues.check(r.picks.length === 0 || r.unlockAt['1']?.[0] === 0, 'research.unlockAt', 'rank I opens from the start');
+}
+
+/**
+ * The turret path (queue item 12 prototype, addendum A.4): ranks cost more as they go, the first rank costs less than a
+ * Council rank I, and the two branches differ (Heavy Shot a type mod, Tar Shot a snare).
+ */
+function checkTurretPaths(issues: Issues, c: Content): void {
+  const p = c.turretPaths;
+  if (!p) return;
+  issues.check(p.cost.every((x, i) => i === 0 || x > (p.cost[i - 1] as number)), 'turretPaths.cost', 'each rank costs more than the one before');
+  issues.check((p.cost[0] ?? 0) < (c.research.cost.defences[0] ?? 0), 'turretPaths.cost', 'a turret rank I costs less than a Council rank I');
+  const [a, b] = p.branches;
+  issues.check(a.id !== b.id, 'turretPaths.branches', 'the two branches have their own ids');
+  for (const [i, x] of p.branches.entries()) {
+    const kinds = (x.vsTags && x.vsModBp ? 1 : 0) + (x.snare ? 1 : 0);
+    issues.check(kinds === 1, `turretPaths.branches.${i}`, 'a branch is a type mod (vsTags with vsModBp) or a snare, not both');
+  }
 }
 
 /**
@@ -1535,6 +1602,20 @@ function checkAgeKeys(issues: Issues, c: Content): void {
   const kits = list.reduce((n, a) => n + (c.rosterShape[a]?.kits ?? 1), 0);
   issues.check(kits === AGE_ORDER.length, 'order.ages', `the ages hold every age kit of AGE_ORDER (${kits} of ${AGE_ORDER.length})`);
   issues.check(list[0] === AGE_ORDER[0], 'order.ages', 'the first age is the Stone Age');
+  // Album groups (item 15's crews): every collectable card of the age in exactly one group, and no other card.
+  for (const age of list) {
+    const groups = c.rosterShape[age]?.albumGroups;
+    if (!groups) continue;
+    const listed = groups.flatMap((g) => g.cards);
+    const own = [
+      ...Object.values(c.units).filter((u) => u.age === age && !u.hidden && !u.levy && !u.fort),
+      ...Object.values(c.turrets).filter((x) => x.age === age),
+      ...Object.values(c.powers).filter((x) => x.age === age),
+      ...Object.values(c.forts).filter((x) => x.age === age),
+    ].map((x) => x.id);
+    issues.check(new Set(listed).size === listed.length, `rosterShape.${age}.albumGroups`, 'a card is in one album group only');
+    issues.check([...listed].sort().join(',') === [...own].sort().join(','), `rosterShape.${age}.albumGroups`, 'the album groups hold exactly the age\'s cards');
+  }
   const want = [...list].sort().join(',');
   const records: [string, object][] = [
     ['ages', c.ages],
@@ -1991,6 +2072,16 @@ function checkCollections(issues: Issues, c: Content): void {
   const items = col.items;
   unique(issues, 'cosmetics.collections.items', items.map((x) => `${x.collection}.${x.id}`));
   const keys = new Set(items.map((x) => `${x.collection}.${x.id}`));
+  // item 15's free looks equip under the item keys' shapes (`scene.<id>`, `baseSkin.<id>`), so they never share one
+  const free = c.cosmetics.freeLooks;
+  for (const [slot, table] of [['scene', free?.scenes], ['baseSkin', free?.bases]] as const) {
+    for (const [age, looks] of Object.entries(table ?? {})) {
+      for (const l of looks ?? []) {
+        issues.check(!keys.has(`${slot}.${l.id}`), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look shares no key with an item');
+        issues.check(c.order.ages.includes(age as AgeId), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look belongs to an age of the content');
+      }
+    }
+  }
   const roadTrophies = new Set(c.trophyRoad.nodes.map((n) => n.trophies));
   for (const x of items) {
     const p = `cosmetics.collections.${x.collection}.${x.id}`;

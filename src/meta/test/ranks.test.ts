@@ -14,6 +14,16 @@ import { C, clock, DAY, M, matchInput, scripted } from './helpers';
 /** The content with the switch on and the service frames released (what P3 ships). */
 const CR: Content = ranksPreview(C);
 const MR = createMeta(CR);
+/** Players today, whatever the live data says: the switch off and the service frames unreleased. The release flips
+ *  both in the data, and these tests keep proving the off state (and the unreleased-frame guard) after it. */
+const OFF: Content = {
+  ...C,
+  ranks: { ...C.ranks, enabled: false },
+  cosmetics: { ...C.cosmetics, frames: C.cosmetics.frames.map((f) => (f.rank !== undefined ? { ...f, released: false } : f)) },
+};
+const MO = createMeta(OFF);
+/** The switch on with the frames still unreleased (the art not shipped). */
+const ON_UNRELEASED: Content = { ...OFF, ranks: { ...OFF.ranks, enabled: true } };
 
 const withWins = (s: SaveDoc, n: number): SaveDoc => ({ ...s, stats: { ...s.stats, countingWins: n } });
 const rankSteps = (steps: readonly { kind: string }[]) => steps.filter((x) => x.kind === 'rank');
@@ -89,25 +99,25 @@ describe('the rank table and the count', () => {
 describe('the switch off (players today): nothing a player sees changes', () => {
   it('a crossing stages no step, pays no Dust and grants no frame', () => {
     const s = withWins(scripted(4), 1);
-    const r = addCountingWin(s, C);
+    const r = addCountingWin(s, OFF);
     expect(r.save.stats.countingWins).toBe(2);
     expect(r.steps).toEqual([]);
     expect(r.save.currencies).toEqual(s.currencies);
     expect(r.save.cosmetics).toEqual(s.cosmetics);
-    const m = playOn(M, C, s, 'ladder', 'win');
+    const m = playOn(MO, OFF, s, 'ladder', 'win');
     expect(rankSteps(m.rewards)).toEqual([]);
   });
 
   it('the load fill and the found player are untouched', () => {
     const s = withWins(scripted(5), 500);
-    expect(fillRankFrames(s, C)).toBe(s);
-    const p = onlinePlayerFor(s, C, 1234).player;
+    expect(fillRankFrames(s, OFF)).toBe(s);
+    const p = onlinePlayerFor(s, OFF, 1234).player;
     expect('rank' in p).toBe(false);
     expect('frame' in p).toBe(false);
   });
 
   it('the service frames are unreleased data', () => {
-    const f = serviceFrames(C);
+    const f = serviceFrames(OFF);
     expect(f.map((x) => [x.id, x.rank])).toEqual([
       ['tusk', 2],
       ['crest', 6],
@@ -120,7 +130,7 @@ describe('the switch off (players today): nothing a player sees changes', () => 
       ['admiralty', 40],
     ]);
     expect(f.every((x) => x.released === false)).toBe(true);
-    expect(C.ranks.enabled).toBe(false);
+    expect(OFF.ranks.enabled).toBe(false);
   });
 });
 
@@ -175,8 +185,7 @@ describe('promotion (switch on)', () => {
   });
 
   it('an unreleased frame is never granted: the step says no frame', () => {
-    const on: Content = { ...C, ranks: { ...C.ranks, enabled: true } };
-    const r = addCountingWin(withWins(scripted(10), 1), on);
+    const r = addCountingWin(withWins(scripted(10), 1), ON_UNRELEASED);
     expect(r.steps).toEqual([{ kind: 'rank', rank: 'leader_five', frame: null, dust: 40 }]);
     expect(r.save.cosmetics.owned).not.toContain('tusk');
   });
@@ -221,7 +230,7 @@ describe('found players (switch on)', () => {
   it('existing names, avatars, trophies, banners and flags are unchanged; rank and frame are added', () => {
     const s = scripted(14, 3);
     for (let seed = 1; seed <= 200; seed += 1) {
-      const off = onlinePlayerFor(s, C, seed);
+      const off = onlinePlayerFor(s, OFF, seed);
       const on = onlinePlayerFor(s, CR, seed);
       const { rank, frame, ...rest } = on.player;
       expect(rest).toEqual(off.player);
@@ -258,10 +267,9 @@ describe('found players (switch on)', () => {
   });
 
   it('with the frames unreleased, a found player never wears a service frame', () => {
-    const on: Content = { ...C, ranks: { ...C.ranks, enabled: true } };
     for (let seed = 1; seed <= 500; seed += 1) {
-      const r = onlineRankFor(seedSfc32(`u:${seed}`), on, 8);
-      if (r.frame !== null) expect(serviceFrames(C).some((f) => f.id === r.frame)).toBe(false);
+      const r = onlineRankFor(seedSfc32(`u:${seed}`), ON_UNRELEASED, 8);
+      if (r.frame !== null) expect(serviceFrames(OFF).some((f) => f.id === r.frame)).toBe(false);
     }
   });
 });

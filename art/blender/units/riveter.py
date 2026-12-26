@@ -168,6 +168,16 @@ def _cap_detail(rig, sweep):
         IW.soot(rig, "hat", cface, [(x - 4.0, z + 3.4, 2.4, 1.3), (x + 7.6, z + 1.6, 1.6, 1.0)], fill=SWEEP_ASH)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
+    pushed up on the flat cap, over the brim; the ace's scarf knotted at the near side of the collar, so its ends
+    stream back over his shoulder and clear of the wrench on the far shoulder."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 33.0, 7.5, 4, "medal")
+    rig.mark_spot("crest", "hat", (2.0, -2.0, 64.0), 14.0, 7, "goggles")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", turn=-50, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin), measured in the posed frames: the
     cap's crown (the biggest team field the wrench leaves clear, r 7), the overalls' side, the bib, the shirt's
@@ -250,6 +260,7 @@ def build(rig):
     H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 # -- poses ---------------------------------------------------------------------------------

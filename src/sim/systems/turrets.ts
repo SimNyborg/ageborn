@@ -12,6 +12,7 @@ import { emit } from '../events';
 import { xOf } from '../geometry';
 import { levelBp, scaleCenti, type TurretRules } from '../rules';
 import { type Ctx, type TurretRt, turretSourceId } from '../state';
+import { isRefitting, turretPathBuffs, turretRankRefund, turretShotPath } from '../paths';
 import { fireProjectile } from './projectiles';
 import { pickTurretTarget } from './targeting';
 
@@ -31,6 +32,8 @@ export function turretTimerSystem(ctx: Ctx): void {
         s.turrets[m] = null;
         // Refunds are not income: no `goldEarned` event (the HUD reads the gold from state).
         if (tr) s.gold += Math.trunc((tr.cost * MILLI * ctx.econ.sellRefundBp) / BP);
+        // Turret paths (queue item 12 prototype): the ranks refund their share too.
+        if (t.path) s.gold += turretRankRefund(ctx, t);
         continue;
       }
       // building or replacing: ready to fire
@@ -48,6 +51,8 @@ export function turretFireSystem(ctx: Ctx): void {
     for (let m = 0; m < s.turrets.length; m += 1) {
       const t = s.turrets[m];
       if (!t || t.state !== 'active' || ctx.tick < t.attack.nextAttackTick) continue;
+      // Turret paths (queue item 12 prototype): no shot during a rank's refit.
+      if (t.path && isRefitting(ctx, t)) continue;
       // Suppress (A2.9.7): a silenced mount starts no attack until its silence ends.
       if (ctx.tick < (s.mountSilencedUntil[m] ?? 0)) continue;
       const tr = turretRules(ctx, t);
@@ -69,10 +74,15 @@ function fireTurret(ctx: Ctx, side: Side, mount: number, t: TurretRt, tr: Turret
   // A18.5.3 Quick Loaders and Arsenal apply at once to every own turret, within the A18.2 caps.
   const fx = ctx.s.sides[side].fx;
   const caps = ctx.econ.caps;
-  const speedBp = fx.turretAttackSpeedBp > caps.attackSpeedBp ? caps.attackSpeedBp : fx.turretAttackSpeedBp;
+  // Turret paths (queue item 12 prototype): Reinforced and Drilled Crew sum with the research inside the same caps.
+  const rank = t.path ? turretPathBuffs(ctx, t) : null;
+  const speedSum = fx.turretAttackSpeedBp + (rank ? rank.attackSpeedBp : 0);
+  const speedBp = speedSum > caps.attackSpeedBp ? caps.attackSpeedBp : speedSum;
   const interval = speedBp > 0 ? Math.max(1, roundDiv(a.intervalTicks * BP, BP + speedBp)) : a.intervalTicks;
   t.attack.nextAttackTick = ctx.tick + interval;
-  const dmgBuffBp = fx.turretDamageBp > caps.damageBp ? caps.damageBp : fx.turretDamageBp;
+  const dmgSum = fx.turretDamageBp + (rank ? rank.damageBp : 0);
+  const dmgBuffBp = dmgSum > caps.damageBp ? caps.damageBp : dmgSum;
+  const shot = t.path ? turretShotPath(ctx, t) : undefined;
   emit(ctx, { e: 'turretFired', side, mount, targetId: pick.id });
   const dmg = scaleCenti(a.damage, levelBp(ctx.econ, t.level));
   const gateX = xOf(0, side);
@@ -95,6 +105,7 @@ function fireTurret(ctx: Ctx, side: Side, mount: number, t: TurretRt, tr: Turret
       vsBase: dmg,
       dmgBuffBp,
       mount,
+      ...(shot ? { path: shot } : {}),
     });
   }
 }

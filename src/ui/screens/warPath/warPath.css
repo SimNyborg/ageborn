@@ -478,6 +478,59 @@
     opacity: 1;
   }
 }
+/* Item 15: a chapter's banner inside a region (furled until the chapter opens, then it unfurls). */
+.wp-chapterBanner {
+  position: absolute;
+  transform: translate(-30%, -90%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+}
+.wp-chapterBanner svg {
+  display: block;
+  overflow: visible;
+}
+.wp-chapterBanner__cloth {
+  transform-origin: 24px 12px;
+  transform: scale(0.35, 0.7);
+  filter: saturate(0.35) brightness(0.8);
+  transition:
+    transform var(--ui-dur-large) var(--ui-ease-standard),
+    filter var(--ui-dur-large) var(--ui-ease-standard);
+}
+.wp-chapterBanner.is-open .wp-chapterBanner__cloth {
+  transform: none;
+  filter: none;
+}
+.wp-chapterBanner.is-opening .wp-chapterBanner__cloth {
+  animation: wp-chapter-unfurl 700ms var(--ui-ease-out) both;
+}
+@keyframes wp-chapter-unfurl {
+  0% {
+    transform: scale(0.35, 0.7);
+    filter: saturate(0.35) brightness(0.8);
+  }
+  60% {
+    transform: scale(1.06, 1);
+  }
+  80% {
+    transform: scale(0.97, 1);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-chapterBanner.is-opening .wp-chapterBanner__cloth {
+    animation: none;
+  }
+}
+.wp-regionName__over {
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / 1 var(--ui-font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .wp-regionName {
   position: absolute;
   z-index: 3;
@@ -755,6 +808,12 @@
 }
 .wp-star.is-on {
   color: #ffd23a;
+}
+/* design-8: stars carried from Conquest on a node not beaten yet are drawn as gold outlines on the empty star
+   (round 3 nit 1), so they read as carried, not cleared, next to a beaten node's filled stars. */
+.wp-node__stars.is-carried .wp-star.is-on path {
+  stroke: #ffd23a;
+  stroke-width: 1.9;
 }
 .wp-star.is-stamp {
   animation: wp-stamp 220ms var(--ui-ease-back) both;

@@ -56,7 +56,7 @@ describe('boot pre-render budget', () => {
   });
 
   it('skips the lazy content-wave sounds at boot and still renders them on demand', () => {
-    expect(LAZY_BOOT_SOUNDS.length).toBe(29);
+    expect(LAZY_BOOT_SOUNDS.length).toBe(31);
     for (const id of LAZY_BOOT_SOUNDS) {
       expect(sounds[id], id).toBeDefined();
       expect(BOOT_GROUPS, id).toContain(sounds[id]!.group);

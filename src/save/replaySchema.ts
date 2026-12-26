@@ -128,6 +128,8 @@ export const TimedCommandSchema = v.variant('t', [
   cmd({ t: v.literal('replaceTurret'), side: SIDE, mount: MOUNT, slot: SLOT2 }),
   cmd({ t: v.literal('sellTurret'), side: SIDE, mount: MOUNT }),
   cmd({ t: v.literal('buyMount'), side: SIDE }),
+  // Turret paths (queue item 12 prototype; only in matches on the `upgradePaths` content overlay)
+  cmd({ t: v.literal('turretRank'), side: SIDE, mount: MOUNT, branch: v.optional(SLOT2) }),
   // A18.5 War Council (SIM_VERSION 3.0.0)
   cmd({
     t: v.literal('research'),

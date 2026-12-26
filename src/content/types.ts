@@ -256,6 +256,8 @@ export type GateReward =
   | { kind: 'capsule'; tier: CapsuleTier }
   | { kind: 'ageUnlock'; ages: AgeId[] }
   | { kind: 'conquestUnlock' }
+  /** Item 55 design-8: Arena 3's capsules roll the all-ages table (more cards and Amber), shown in Conquest's place. */
+  | { kind: 'biggerCapsules' }
   | { kind: 'skin'; skin: SkinId }
   | { kind: 'wardenJoins' };
 
@@ -491,8 +493,11 @@ export interface NameTables {
    * like the cards ("Hester Powdermonkey", "Gus Moonduster"). Whole names, never syllables.
    */
   commanders: Record<AgeId, { given: string[]; surnames: string[] }>;
-  /** Auto profile names: prefix, a dash and `digits` digits ("Chief-4821"; A6.1). */
-  player: { prefixes: string[]; digits: number };
+  /**
+   * Auto profile names: a title and a Stone Age byname, no digits ("Chief Flintfoot"; A6.1, item 55 audit 2 ui-8).
+   * No byname is a General's or an AI Commander's name, and the pair fits the 16-letter name field.
+   */
+  player: { titles: string[]; bynames: string[] };
   /** The simulated online players of the Ladder (owner decision 2026-10-07; meta `onlinePlayer.ts`). */
   online: OnlineNameTables;
 }
@@ -1192,6 +1197,18 @@ export interface AgeRosterShape {
    * twice there. Absent on every live age.
    */
   kits?: number;
+  /**
+   * The age's Album section in headed groups, in this order (item 15's merged Future: the City, the Fleet and the Moon
+   * crews, 3.2 and 5.8). Art direction and copy, not a rule. Each of the age's cards is in exactly one group; absent:
+   * one list, as on every live age.
+   */
+  albumGroups?: AlbumGroup[];
+}
+
+/** A headed group of an age's Album section: its heading (an EN key) and its cards. */
+export interface AlbumGroup {
+  key: string;
+  cards: CardId[];
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;

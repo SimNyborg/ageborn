@@ -10,6 +10,8 @@ it W2's `medieval_w2.py` and W1's `stone_w1.py`); this module adds what the Futu
                  on the white armour), never on faces
   glow_seam()    an emissive seam (a narrow conforming glow ribbon): Future's light lines. Glows are never lifted, so
                  keep them small (the colour rule counts them)
+  riot_guard(), ear_defenders(), plume_crest(), flight_goggles()  one role-tied silhouette feature per Future
+                 trooper on the Pulse Trooper helmet (item 55 audit 2, art-7)
   kinds_future() the Future palette's material kinds: the glossy white armour as ceramic, the trims and gunmetal as
                  iron, the charcoal suit as cloth, the visors as glass (glows take none)
 
@@ -520,3 +522,79 @@ def smear_soft(spec, band=0.55, lead_white=0.4):
     base, lead = smear_two_tone(spec, band=band)
     lead["white"] = lead_white
     return [base, lead]
+
+
+# -- one head per trooper (item 55 audit 2, art-7, 2026-12) ------------------------------------------------------------
+# The Barrier Trooper, Needle Gunner, Plasma Lancer and Jetpack Trooper wore the Pulse Trooper's white dome with its
+# dark visor (the gunner a hard hat): at battle scale they read as one soldier with four weapons. Each keeps the
+# Future material and gets one feature tied to its job: the shield-bearer a riot faceguard, the minigunner hearing
+# protection with a mic, the lancer a tall plume (a pikeman's crest), the rocketeer flight goggles and a breathing hose.
+def riot_guard(rig):
+    """A white riot helmet's guards on the Pulse Trooper dome: a deep brow peak jutting over the visor, a heavy chin bar
+    standing forward of it, side rails between them (the eyes stay clear) and a flared neck plate at the back."""
+    g = Geo().blob((12.0, -0.6, 57.0), (6.0, 11.2, 1.8), p=3.0, rot=(0, 10, 0))         # the brow peak
+    g.blob((13.0, -0.6, 44.4), (4.6, 10.0, 3.0), p=3.0)                                  # the chin bar
+    rig.part("head", g, ARMOR, finish="gloss", outline_hex=RF.TRIM)
+    g = Geo().blob((-8.4, 0, 46.0), (5.4, 12.0, 6.0), p=2.6, rot=(0, -24, 0))           # the neck plate
+    g.clip((-3.0, 0, 0), (1, 0, 0))
+    rig.part("head", g, ARMOR, finish="gloss", outline_hex=RF.TRIM)
+    g = Geo()
+    for y in (-10.0, 8.8):
+        g.capsule((12.6, y, 56.0), (13.8, y, 45.0), 1.3, segs=10, rings=2)              # the side rails
+    rig.part("head", g, RF.TRIM, finish="metal", outline=0.5)
+    g = Geo().blob((17.4, -0.6, 44.4), (1.0, 6.4, 1.1), p=2.4)
+    rig.part("head", g, glow=RF.MINT, outline=0)                                          # a light strip on the bar
+
+
+def ear_defenders(rig):
+    """Hearing protection under the hard hat's brim: a big team ear cup on the near side on a charcoal yoke, a mic
+    boom to the mouth with a mint tip (a minigun is loud)."""
+    g = Geo().blob((-1.6, -11.4, 47.4), (4.4, 2.8, 5.0), p=2.6)
+    rig.part("head", g, team=True)
+    g = Geo().blob((-1.6, -13.8, 47.4), (3.0, 0.9, 3.4), p=2.4)
+    rig.part("head", g, RF.SUIT, outline=0.5)
+    g = Geo().capsule((-1.6, -11.0, 52.4), (-1.0, -10.6, 55.0), 1.2, segs=8, rings=2)
+    rig.part("head", g, RF.SUIT, outline=0.5)
+    g = Geo().capsule((1.0, -12.8, 45.0), (10.4, -11.6, 42.6), 0.6, 0.5, segs=8, rings=2)
+    rig.part("head", g, RF.SUIT_LT, finish="metal", outline=0.5)
+    g = Geo().sphere((11.0, -11.4, 42.6), 1.2, cuts=2)
+    rig.part("head", g, glow=RF.MINT, outline=0.5, outline_hex=RF.SUIT)
+
+
+def plume_crest(rig):
+    """A brush plume in place of the Pulse Trooper's team crest (build the trooper with crest=False): a team brush
+    on a white comb that shows as a white line along the dome, with three white bindings across the brush (a
+    pikeman's crest). It keeps the stock crest's box (centre (-0.5, 63.6), radii 10.4 x 2.6, tilt -8): every frame's
+    box, and so the sheet's packed pixels, stays within the +2% budget."""
+    g = Geo().blob((-0.5, 0, 62.4), (10.4, 2.0, 1.8), p=2.6, rot=(0, -8, 0))
+    rig.part("head", g, ARMOR, finish="gloss", outline=0.5, outline_hex=RF.TRIM)
+    g = Geo().blob((-0.5, 0, 64.0), (10.0, 2.6, 2.2), p=2.4, rot=(0, -8, 0))
+    g.clip((0, 0, 62.9), (0, 0, -1))
+    rig.part("head", g, team=True)
+    for x in (-6.0, -1.0, 4.0):
+        z = 64.0 + x * math.tan(math.radians(8))
+        g = Geo().blob((x, 0, z), (0.7, 2.75, 2.3), p=2.2, rot=(0, -8, 0))
+        g.clip((0, 0, 62.9), (0, 0, -1))
+        rig.part("head", g, ARMOR, finish="gloss", outline=0)
+
+
+def flight_goggles(rig):
+    """Big flight goggles pushed up on the brow of the Pulse Trooper dome (two round mint lenses in white rims on a
+    charcoal strap, tipped up over the team cap) and a breathing hose from the chin to the jetpack."""
+    g = Geo().blob((2.0, 0, 57.2), (12.2, 11.8, 1.8), p=2.6, rot=(0, 12, 0))
+    g.clip((1.0, 0, 0), (-1, 0, 0))          # the front half only: the cap's damage spot (-3, 58) stays team
+    rig.part("head", g, RF.SUIT, outline=0.5)
+    for y in (-6.0, 2.4):
+        a0, a1 = (9.4, y, 57.8), (12.6, y, 60.8)        # (their tops under the crest's: the +2% sheet budget)
+        g = Geo().lathe([(0, 0), (3.8, 0.1), (4.1, 3.0), (3.2, 3.6), (0, 3.6)], a0, a1, segs=18)
+        rig.part("head", g, ARMOR, finish="gloss", outline=0.6, outline_hex=RF.TRIM)
+        g = Geo().blob((12.8, y, 61.0), (0.8, 2.8, 2.8), p=2.0, rot=(0, -45, 0))
+        rig.part("head", g, glow=RF.MINT, outline=0.5, outline_hex=RF.SUIT)
+    g = Geo()
+    pts = [(9.0, -7.0, 44.0), (5.0, -10.6, 40.0), (-2.0, -12.0, 38.6), (-9.0, -11.4, 37.0)]
+    for p0, p1 in zip(pts, pts[1:]):
+        g.capsule(p0, p1, 1.3, segs=10, rings=2)
+    rig.part("torso", g, RF.SUIT_LT, outline=0.5)
+    for p in pts[1:3]:
+        g = Geo().lathe([(1.5, 0), (1.6, 0.6), (1.5, 1.2)], (p[0] - 0.6, p[1], p[2]), (p[0] + 0.6, p[1], p[2]), segs=12)
+        rig.part("torso", g, RF.TRIM, finish="metal", outline=0)

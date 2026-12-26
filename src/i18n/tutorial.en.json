@@ -69,7 +69,7 @@
     "next": "Continue",
     "tapToSkip": "Tap to skip",
     "saveUnreadable": "Save could not be read. Import a backup?",
-    "abandoned": "Your last Ladder battle was left, so it counts as a Retreat.",
+    "abandoned": "You left your last battle, so it counts as a Retreat.",
     "agePick": {
       "title": "Pick an age",
       "lead": "Every card in this Age Capsule comes from the age you pick.",
@@ -154,7 +154,16 @@
       "burn": "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast.",
       "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",
       "firingLine": "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up.",
-      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead."
+      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead.",
+      "fuse": "Fuse: the charge blows 2\u00a0s after it sticks. Stop the Sticky Bomber before then and it fizzles.",
+      "dive": "Dive: a bomb hits the shadow 2\u00a0s later. Shoot the plane down first, or keep your troops moving.",
+      "diveStrafe": "Dive: a strafe hits the dotted strip 2\u00a0s later. Shoot the plane down first, or spread out.",
+      "coverHardlight": "Cover: straight shots glance off hardlight. Lobs pass; the EMP Saboteur switches it off.",
+      "sunderPulse": "Sunder: troops in the ring take 20% more damage for 4\u00a0s. Hit them now, or bait the pulse.",
+      "primed": "A glinting enemy has its ability ready. Bait it with a cheap troop, then send your wave.",
+      "momentumRush": "Momentum: a clear run speeds it up and doubles its first hit. A slow or a stop ends the rush.",
+      "overrunSmall": "Overrun: it rides over small troops and tramples them. Bigger or braced troops and forts stop it.",
+      "shoveShell": "Stagger: every third shell staggers its target and spoils its swing or aim. Fliers are out of reach."
     },
     "lead": {
       "first": "Tap one of your troops to lead it.",

@@ -24,7 +24,7 @@ const A13: Record<string, string[]> = {
     'swing_whoosh', 'shot_sling', 'shot_bow', 'shot_crossbow', 'shot_catapult', 'shot_musket', 'shot_lob', 'shot_cannon',
     'shot_grapeshot', 'shot_rifle', 'shot_mg', 'shot_flak', 'shot_rocket', 'shot_rail', 'shot_laser', 'shot_arc',
     'shot_plasma', 'bee_buzz', 'log_roll', 'cauldron_pour', 'toad_tongue', 'goose_honk', 'bomb_whistle', 'radio_call',
-    'emp_pulse', 'time_stop', 'gravity_hum',
+    'emp_pulse', 'time_stop', 'gravity_hum', 'swing_servo', 'swing_energy',
   ],
   hits: [
     'hit_blunt', 'hit_slash', 'hit_pierce', 'hit_bullet', 'hit_laser', 'hit_heavy', 'hit_effective', 'explosion_s',
@@ -159,6 +159,12 @@ const A13: Record<string, string[]> = {
   // go in with the orchestrator's merge)
   rewards: ['rank_up', 'rank_top', 'frame_on', 'mark_arrive'],
   mint: ['mint_payout', 'mint_close', 'mint_collapse'],
+  eras: [
+    'ambience_ancient', 'amb_ancient_horn', 'amb_ancient_cry', 'amb_ancient_drums',
+    'ambience_powder', 'amb_powder_volley', 'amb_powder_cannon', 'amb_powder_fife',
+    'ambience_machine', 'amb_machine_shell', 'amb_machine_whistle', 'amb_machine_engine',
+    'ambience_future', 'amb_future_zap', 'amb_future_flyby', 'amb_future_pulse',
+  ],
 };
 const A13_IDS = Object.values(A13).flat();
 
@@ -180,7 +186,7 @@ describe('sound manifest (A13)', () => {
     // + the 6 of visible battle damage (queue item 40, 2026-11-01) + the 8 of Amber and Dust's collect moment (queue item 48)
     // + the 20 of signatures drop 1 (F1-AUDIO, 2026-12-23) + the 20 of signatures drop 2 (AUDIO-2, 2026-12-24)
     // + the 4 reward moments and the Mint's 3 (UI-SOUNDS, 2026-12-25)
-    expect(A13_IDS).toHaveLength(466);
+    expect(A13_IDS).toHaveLength(484);
     expect([...SOUND_IDS].sort()).toEqual([...A13_IDS].sort());
   });
 

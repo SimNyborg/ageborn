@@ -130,6 +130,16 @@ def build(rig):
     H.pin_head(rig, (2.7, 48.22), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Modern vocabulary): the unit patch on
+    the near upper sleeve, the helmet scrim with its sprigs on the crown of the helmet, the camouflage cape from the
+    back of the collar"""
+    rig.mark_spot_at("token", "arm_r", 0.0, 35.0, 8.0, 4, "patch", team=True)
+    rig.mark_spot("crest", "hat", (1.0, -2.0, 68.8), 14.0, 7, "scrim")
+    rig.mark_spot_at("motion", "head", -11.0, 50.0, 20.0, 10, "cape", turn=-45, surface=False)
 
 
 def _damage_spots(rig):
