@@ -1201,6 +1201,21 @@
    "hook_type": "showcase",
    "experiment": "batch2-variety-xmas",
    "arm": "devlog"
+  },
+  {
+   "id": "18122076104324724",
+   "permalink": "https://www.instagram.com/reel/DhaQcbKxc8L/",
+   "timestamp": "2026-12-26T11:35:04+0000",
+   "name": "dv42-hoplites-vs-golem",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2",
+   "trial": false,
+   "length_s": 19.6,
+   "format": "devlog",
+   "hook_type": "how-many",
+   "experiment": "batch2-variety",
+   "arm": "devlog"
   }
  ]
 }

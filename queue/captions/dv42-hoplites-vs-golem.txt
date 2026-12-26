@@ -1,4 +1,0 @@
-Devlog #42: how many hoplites beat a steam golem? ⚙️
-Bronze Age against the Industrial Age, run on the game's own simulation. Six Hoplites: the Steam Golem survives on 9%. Seven: they win with two left. How many would you have sent? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign

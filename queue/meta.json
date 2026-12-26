@@ -6,13 +6,6 @@
     "experiment": "indie-angle",
     "arm": "devlog"
   },
-  "dv42-hoplites-vs-golem": {
-    "length_s": 19.6,
-    "format": "devlog",
-    "hook_type": "how-many",
-    "experiment": "batch2-variety",
-    "arm": "devlog"
-  },
   "dv43-crab-or-androids": {
     "length_s": 21.2,
     "format": "devlog",
