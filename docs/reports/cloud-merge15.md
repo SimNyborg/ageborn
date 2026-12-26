@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered)
+READY FOR REVIEW: c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13)
 
-Earlier: be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -392,6 +392,50 @@ skipped: the live goldens hold) and the ambush and parts tests.
 
 Checks: typecheck and eslint clean; vitest over `src/save` 26 files, 274 passed.
 
+## Push 14 (phase 3a round 1: F1, F2 and the nits)
+
+On top of pushes 11-13 (3b, 3d, 3e), as asked; they go to the next round with this fix.
+
+**F1, the First Cut's schema checks** (`checkSignatures`): the seven missing checks of 4.2 are in. Attack 0 is a melee
+swing (no projectile, range under `formation.meleeRangeLu`); no squad and no formation role; attack 0 has no cleave,
+splash, pierce or `followBehind`; `multBp` ≤ 20,000; `readyMs` ≥ 3 × attack 0's interval; `drawMs` < attack 0's own
+windup (its `windupPct`, else the battle table's melee default; the Foot Samurai: 100 < 400 ms); `clearLu` ≥ attack
+0's range. `content/test/shogun.schema.test.ts` (15 tests): the Foot Samurai passes, and each bad row (14, the old
+three checks included) is caught on its own, the drop-3 field-list guard's pattern.
+
+**F2, the age's string tests** (`tests/integrity/shogunCopy.test.ts`, 10 tests):
+- **The word lint (5.2):** the cultural review's words (with "-san", "-sama", "-dono" and "ki") as whole words,
+  case-insensitive, in every string keyed to a Samurai card, `age.shogun`, `kw.draw` and the region, in the age's ids
+  (each snake_case part a word) and in the Commander names; the glossary's words ("free", "draw", "bait", "hangs",
+  "ashigaru", "katana", "the Japanese") and "honour"/"honor" in the age's strings; Lady Angler's list in any string
+  about her (her keys, and any string that names her). A self-test checks whole words ("Japan's", "freed", "drawn" and
+  "kite" pass). No hits today.
+- **The font test (5.6):** it reads each shipped WOFF2's cmap (table directory, the Brotli stream, cmap formats 4 and
+  12), not the list `make_fonts.py` asks for. That mattered: the list asks for U+27F3 and U+2605, and the source faces
+  lack both. Every English string must be in the three text faces, and the age's strings and Commander names in all
+  four. It also pins Basic Latin and Latin-1 in every face, and no macron vowel (5.6's rule holds while that does).
+  - Found while building it (live, not the age's): `hud.power.reload` uses ⟳ (U+27F3), which no face has, so it draws
+    from a system font. It sits in an allowlist that may only shrink. The display face also lacks U+00A0 (five
+    strings) and → (`ui.card.levelStep`); the test cannot know which face draws a live string, so it does not judge
+    those. A note for whoever owns `tools/fonts` and the HUD.
+- **Quoted names:** each card a Strong or Weak line lists is quoted by its display name, and a Weak line names every
+  counter its signature lists (the hand-typed names nit).
+
+**Nits taken:**
+- Powder Pots: "Clay powder pots rain on a stretch of your half and splash up to 3 ground enemies."
+- The two Weak lines keep their counters and now say why each wins: the Foot Samurai's "Reach that strikes first, and
+  shooters that hit it before it steps in: ..."; the Whistle Archer's "Bamboo it cannot shoot through, fast melee and
+  longer range: ...".
+- The overlay's module doc now lists what it holds and where the rest lives.
+- `shogun.test.ts` gains the counter matrix's stale notice (current today: `shogun-sig2-a1d929f7`).
+- The comma before `kw.draw` is back on its line.
+- On the lists below: "8 ages" for `format.full.desc` and `format.last.desc` (3c), the copy pass's items (the two
+  Commander names and the check of Ume, Kame and Haru; the web checks of the drafted names), and the Moon banner's
+  `AgeGlyph('cosmic')` among the keys kept under `RetiredAgeId`.
+
+Checks: typecheck and eslint clean (`src tools tests`); vitest over `src/content`, `tests/integrity`, `src/i18n`,
+`src/save` and `src/meta`: 122 files, 1,956 passed, 2 skipped.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -402,7 +446,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** bc1cf349 (push 13, phase 3e), plus this report.
+**Last commit:** c8089acd (push 14, phase 3a round 1's fixes), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -417,10 +461,15 @@ with the drop-3 field list as data.
 - At the switch-on: register the save step after v18 (and whatever is registered by then), drop `cosmic` from the save
   schema's loadouts and from `AgeId` (`RetiredAgeId`, a contracts request), add `legacyCosmic` to `WarPlanSchema`
   and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
-  of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
+  of `REGION_THEMES`, `SCENE_ART`, the scene and base aliases and `AgeGlyph` (the Moon banner's emblem) under
+  `RetiredAgeId` (they hold the Moon's art), move
   the m15 strings to the plain keys and retire the Cosmic keys (5.11).
 - Phase 3c (see push 10): the per-age visual and UI tables keyed `AgeId | PendingAgeId`, the Album rows, Lady
-  Angler's quote and the dev preview. Then Lady Angler's tuning in the age's balance pass.
+  Angler's quote, `format.full.desc` and `format.last.desc` reading "8 ages" from the data (1.3), and the dev preview.
+  Then Lady Angler's tuning in the age's balance pass.
+- The age's copy pass (5.2, 5.5): the two Commander given names from Issendai's sourced lists (a commoner man's -bei
+  or -emon name, a woman's from the Azuchi-Momoyama list) and the check of Ume, Kame and Haru (N1); the web checks of
+  the drafted names (Naginata Sweeper among them, review 5.3), listed in its report.
 - At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
   `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
