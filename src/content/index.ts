@@ -27,6 +27,7 @@ import { raw } from './raw';
 import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from './raw/signatures';
 import { skinList } from './skins';
 import { trophyRoad } from './trophyRoad';
+import { withLiveRewardTiers } from './retiredTiers';
 import { warPath } from './raw/warPath';
 import type { Content, MetaTables } from './types';
 
@@ -39,7 +40,7 @@ export { roadAmber } from './trophyRoad';
 export { ranksPreview } from './ranks';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
-export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
+export { ageCapsuleStacksFor, bagSlotTier, capsuleTierFor, grantedTier, heldTier, usesAllAgesTable } from './capsuleTiers';
 export { BOARD_CONTACT, CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from './callSigns';
 export * from './keys';
 export { cardChapter, cardWarPathPlace, chapterLevelId, chapterLevels, chapterSideId, levelChapter, levelNumber, sideParentId } from './warPathChapters';
@@ -62,8 +63,11 @@ export {
   kwRuleKey,
 } from './raw/signatures/keys';
 
-/** The meta tables without signature drops (`@/content/drops` patches them per drop). */
-export const baseMetaTables: MetaTables = {
+/**
+ * The meta tables without signature drops (`@/content/drops` patches them per drop). Item 55 P1: every fixed
+ * capsule reward on a live tier (`retiredTiers.ts`).
+ */
+export const baseMetaTables: MetaTables = withLiveRewardTiers({
   rarities,
   capsules,
   arenas,
@@ -78,7 +82,7 @@ export const baseMetaTables: MetaTables = {
   warPath,
   rosterShape,
   cardArena,
-};
+});
 
 /**
  * The live raw and meta tables: the raw tables with the live signature drops applied ({@link LIVE_OVERLAYS}: none

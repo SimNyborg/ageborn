@@ -117,7 +117,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
   return (
     <div class="ui-odds" data-testid="odds-sheet">
       {p.hideHonest ? null : <p class="ui-odds__honest">{t('ui.odds.honest')}</p>}
-      {m.notice ? <LadderNotice tiers={m.tiers.filter((r) => r.crests > 0)} /> : null}
+      {m.notice ? <LadderNotice tiers={m.tiers.map((r) => ({ tier: r.tier, crests: r.crests }))} /> : null}
       <div class="ui-odds__cols">
         <section class="ui-odds__sec" aria-labelledby="odds-bag">
           <h3 id="odds-bag">{t('ui.odds.bagTitle')}</h3>
@@ -149,7 +149,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           </p>
           {m.legacyBag ? (
             <p class="ui-odds__note" data-testid="odds-bag-legacy">
-              {t('ui.odds.bagLegacy')}
+              {t('campaign.odds.bagLegacy')}
             </p>
           ) : null}
 
@@ -240,7 +240,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
             {hasSummit ? (
               <li>
                 <CapsuleIcon tier={m.tiers[m.tiers.length - 1]!.tier} size={18} crests={m.tiers[m.tiers.length - 1]!.crests} />
-                <span>{t('ui.odds.summitRule')}</span>
+                <span>{t('campaign.odds.summitRule')}</span>
               </li>
             ) : null}
             {m.catchUp ? (

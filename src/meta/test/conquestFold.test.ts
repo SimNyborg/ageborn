@@ -86,20 +86,21 @@ describe('the Conquest fold (A18.7.10)', () => {
     const before = s.capsules.pending.length;
     const a = playLevel(s, BOSS);
     expect(a.save.conquest.milestonesClaimed).toEqual([9]);
-    const jade = a.save.capsules.pending.slice(before).filter((p) => p.kind === 'warPath' && p.tier === 'jade');
-    expect(jade).toHaveLength(1);
-    expect(a.rewards).toContainEqual({ kind: 'capsule', capsuleId: jade[0]!.id });
+    // The 9-star chest is Silver (Jade until item 55 P1 retired it).
+    const chest = a.save.capsules.pending.slice(before).filter((p) => p.kind === 'warPath' && p.tier === 'silver');
+    expect(chest).toHaveLength(1);
+    expect(a.rewards).toContainEqual({ kind: 'capsule', capsuleId: chest[0]!.id });
     // A replay with more stars on the same node reaches nothing new.
     const again = playLevel(a.save, BOSS, 'legendary');
     expect(again.save.conquest.milestonesClaimed).toEqual([9]);
-    expect(again.save.capsules.pending.filter((p) => p.tier === 'jade')).toHaveLength(a.save.capsules.pending.filter((p) => p.tier === 'jade').length);
+    expect(again.save.capsules.pending.filter((p) => p.tier === 'silver')).toHaveLength(a.save.capsules.pending.filter((p) => p.tier === 'silver').length);
   });
 
   it('never pays a milestone Conquest already paid', () => {
     const s = withConquest(atStoneBoss(), { kettle: 3, ledger: 3, moss: 2 }, [9]);
     const a = playLevel(s, BOSS);
     expect(a.save.conquest.milestonesClaimed).toEqual([9]);
-    expect(a.save.capsules.pending.some((p) => p.tier === 'jade')).toBe(false);
+    expect(a.save.capsules.pending.filter((p) => p.tier === 'silver')).toHaveLength(s.capsules.pending.filter((p) => p.tier === 'silver').length);
   });
 
   it('27 stars pay the Aeon Capsule and the title Conqueror', () => {

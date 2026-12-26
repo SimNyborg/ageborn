@@ -24,7 +24,7 @@ import type {
   SignatureFamily,
   UnitDef,
 } from '@/contracts/content';
-import type { AgeId, CardId, Rarity, RoleGroup } from '@/contracts/ids';
+import type { AgeId, CapsuleTier, CardId, Rarity, RoleGroup } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import { BP, LANE_MLU, MILLI, TICK_MS } from '@/core/fixed';
 import { skinnedVisualId } from '@/core/ids';
@@ -577,6 +577,8 @@ const RaritiesSchema = v.strictObject({
 
 const CapsulesSchema = v.strictObject({
   tierOrder: v.array(TIER),
+  bagCodes: v.array(TIER),
+  retired: v.record(TIER, v.strictObject({ holds: TIER, grants: TIER })),
   tiers: perTier(
     v.strictObject({
       id: TIER, index: nonNeg, stacks: pos, copies: perRarity(pos), guaranteed: v.array(RARITY), rareToLegendaryBp: bp,
@@ -1919,7 +1921,37 @@ function checkMeta(issues: Issues, c: Content): void {
       issues.check((['common', 'rare', 'epic', 'legendary'] as const).every((r) => w.copies[r] >= prev.copies[r]), p, 'copies rise up the ladder');
     }
   });
-  issues.check(new Set(cap.tierOrder).size === cap.tierOrder.length && cap.tierOrder.length === Object.keys(cap.tiers).length, 'capsules.tierOrder', 'lists every tier once');
+  // Item 55 P1: every tier is either on the ladder or retired, never both; a retired tier's capsule opens as
+  // a live tier its own guarantees cover (it keeps every card), and its fixed rewards and bag slots roll as a
+  // live tier at least that high that still makes the old tier's guarantees.
+  const retired = Object.entries(cap.retired) as [CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }][];
+  issues.check(
+    new Set(cap.tierOrder).size === cap.tierOrder.length &&
+      cap.tierOrder.length + retired.length === Object.keys(cap.tiers).length &&
+      retired.every(([t]) => !cap.tierOrder.includes(t)),
+    'capsules.tierOrder',
+    'lists every tier once (retired tiers outside it)',
+  );
+  const covers = (big: readonly Rarity[], small: readonly Rarity[]): boolean =>
+    (['common', 'rare', 'epic', 'legendary'] as const).every((r) => big.filter((x) => x === r).length >= small.filter((x) => x === r).length);
+  for (const [t, m] of retired) {
+    const p = `capsules.retired.${t}`;
+    const old = cap.tiers[t];
+    const holds = cap.tiers[m.holds];
+    issues.check(cap.tierOrder.includes(m.holds) && cap.tierOrder.includes(m.grants), p, 'maps to live tiers');
+    issues.check(covers(old.guaranteed, holds.guaranteed) && old.stacks >= holds.stacks, p, 'holds: a tier the old contents already meet');
+    issues.check(
+      cap.tierOrder.indexOf(m.grants) >= cap.tierOrder.indexOf(m.holds) && covers(cap.tiers[m.grants].guaranteed, old.guaranteed),
+      p,
+      'grants: a live tier at or above the one it holds, with the old guarantees',
+    );
+    issues.check(cap.bag[t] === 0 && cap.dailyOddsBp[t] === 0, p, 'out of the bag and the Supply odds');
+  }
+  issues.check(
+    new Set(cap.bagCodes).size === cap.bagCodes.length && Object.keys(cap.tiers).every((t) => cap.bagCodes.includes(t as CapsuleTier)),
+    'capsules.bagCodes',
+    'codes every tier once',
+  );
   issues.check(cap.tierOrder.includes(cap.summitAbove), 'capsules.summitAbove', 'is a tier of the ladder');
   cap.script.forEach((s, i) => {
     const p = `capsules.script.${i}`;
