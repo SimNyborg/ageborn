@@ -409,21 +409,22 @@ const HATS: PartLibrary = {
   // The Hoplite's helmet (T-R4: a hat means its troop; id kept for old saves; D9 of the R4 review): an Attic helmet in
   // polished bronze, read as a helmet even at 30 px. A raised brow ridge arches over each eye and runs down into a
   // short nose guard; the cheek pieces hang from the temples in the aged dark bronze, cut round the eyes and parted
-  // from the face by their ink line; the neck guard flares out below them. The tall red horsehair crest stands upright
-  // on its verdigris holder and sweeps back (art/blender/units/hoplite.py, `B.helmet`, the incised temple scroll).
+  // from the face by their ink line. The tall red horsehair crest stands upright on its verdigris holder and sweeps
+  // back, its top kept under y 9 so the Profile and Customize rings do not cut it (art/blender/units/hoplite.py,
+  // `B.helmet`, the incised temple scroll).
   hat_horned_helm: {
     capsHair: true,
     hidesHairBack: true,
     hidesEars: true,
     layers: {
       hatBack: [
-        S('M52.6 15.4C50.8 9.4 57.4 6.2 66 6.6C78 7.4 88.6 12.4 93.8 21.6Q97.8 29.6 96.6 39.4Q92.6 31 86.8 26.2Q76.4 18.4 63.4 17.6Z', CREST, {
+        S('M52.6 15.6C51.4 11.4 57.6 9 66 9.4C78 10 88.4 14.4 93.6 22.8Q97.8 30.2 96.6 39.4Q92.6 31.4 86.8 26.8Q76.4 19 63.4 17.8Z', CREST, {
           sh: 3,
           hl: 1.4,
           ln: 3,
           fx: 'av-sway',
         }),
-        L('M58 11.4Q66 8.6 76 10.4M60.4 14.6Q72 12 84 17.4M70 15.4Q84 17.4 92.4 28', CREST, 1.2, { lc: 'inner', lo: true }),
+        L('M58 13.2Q66 11 76 12.6M60.4 15.8Q72 13.6 84 18.6M70 16.6Q84 18.6 92.4 28.6', CREST, 1.2, { lc: 'inner', lo: true }),
       ],
       hat: [
         S('M27 47C26 26 41 17 60 17C79 17 94 26 93 47L91 43.6Q84 39.5 79.2 36.8Q71.6 33.7 64.8 37.3Q61.8 39.2 60 41.5Q58.2 39.2 55.2 37.3Q48.4 33.7 40.8 36.8Q36 39.5 29 43.6Z', BRONZE, {
