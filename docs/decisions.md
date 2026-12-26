@@ -5757,3 +5757,9 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
   the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
   layer of its own; likeness is measured as the correlation of third-octave dB levels.
+- **Correction to the Hoplite Helm bullet above** (D9 review nit, POLISH-ART): the Profile and Customize rings still
+  touch the crest's top next to its holder, as on main. Clearing it fully would sit the crest on the bowl and lose its
+  upright stance, so the trade-off stays. The Crest Helm's fan is kept low (outer height 31.4) for the same rings.
+- **Era sheets are encoded CELT-only** (A3 fix, POLISH-ART): `install_rec.py --opus-application lowdelay`. With the
+  default `audio` application libopus coded dark beds in SILK/CELT hybrid mode, which dulled their mids and coded a
+  loop's two margins differently. Re-encode the Ancient sheet the same way if it is ever rebuilt.
