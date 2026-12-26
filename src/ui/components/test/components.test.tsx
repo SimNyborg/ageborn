@@ -1,6 +1,6 @@
 /**
  * UI kit components and helpers: keyboard helpers, formatting, the odds model (A6.4, A6.5),
- * avatars, toasts, and the card tile states (copies bar, foils, silhouettes, NEW).
+ * avatars, toasts, and the card tile states (copies bar, foils, silhouettes, the New label).
  */
 import { content } from '@/content';
 import { i18n } from '@/i18n';
@@ -199,7 +199,7 @@ function tile(o: Partial<CardTileData> = {}): CardTileData {
 }
 
 describe('card tile', () => {
-  it('shows level, cost, copies and the NEW stamp', () => {
+  it('shows level, cost, copies and the New label', () => {
     show(<CardTile card={tile({ isNew: true })} showCopies showCost />);
     const el = container!.querySelector('.ui-card')!;
     expect(text(el.querySelector('.ui-card__level')!)).toBe('Lv 3');

@@ -91,10 +91,6 @@
    content box): the figure takes the whole width and the icon steps down beside the label, smaller, so the stat keeps
    its picture and a number is never cut; a gain drops under the figure instead of running into the next tile. */
 @container keystat (max-width: 134px) {
-  .ui-keystat {
-    column-gap: 5px;
-  }
-
   .ui-keystat__icon {
     grid-row: 2;
     grid-column: 1;
