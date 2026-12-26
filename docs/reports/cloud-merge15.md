@@ -4,7 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+READY FOR REVIEW: 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch)
+
+Earlier: 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -261,6 +263,60 @@ Checks on the merged tree: typecheck and `npx eslint src tools tests` clean; ful
 Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/visuals`, `src/ui/screens`, `src/render`
 and the merge15 content test 158 files, 5,993 passed.
 
+## Push 10 (phase 3a: the Samurai Age's content overlay, behind `SHOGUN_LIVE`)
+
+Design: `docs/design-history/item15-samurai-age.md` (9.1 step 5). Phase 3 is split into reviewable steps: **3a** the
+content overlay (this push), **3b** the War Path region and Lady Angler, **3c** the per-age visuals and UI tables keyed
+`AgeId | PendingAgeId`, the Album rows and the `?dev=1&shogun=1` preview with captures, **3d** the AI's `ambush`
+personality, **3e** the save step. Each comes with its own READY FOR REVIEW line.
+
+**Done**
+
+- `src/content/raw/shogun/` (new): `table.ts` holds the age's rows as data, `index.ts` the overlay
+  `applyShogun(raw, meta)`. `contentFor({ signatures, shogun: true })` builds drops 1-2, the merge, drop 3, then the
+  age. `shogun` implies the merge and needs drop 2 or later under it (`SHOGUN_MIN_DROP`; the rows read drop 2's
+  Spotting, and the schema flags the Whistle Archer's mark without it). `SHOGUN_LIVE = false`.
+  - 20 troops (8/6/4/2) with 3.1's numbers and 4.1's signatures, the First Cut as the new `draw` ability (4.2's
+    numbers: ready 6 s, sheathe 0.4 s, ×2, a 0.1 s draw, clear 60), the Rice Porter (summon) and the Levy Recruit
+    (Barracks Row's levy). 6 turrets (3/2/1), 8 powers (4 Home, 4 Field), 6 forts (2 walls, a tower, a camp, 2 traps).
+  - The age at index 3, P 1.57, base HP 12,560, 800 XP to the Gunpowder; the four later ages one index up
+    (`CONTENT_AGE_ORDER`, one cast for the id in `content/ages.ts`; `AgeId` gains `shogun` at the switch-on).
+  - Eight-age windows: the Long War and Last Base Standing take all eight with `WINDOW_XP_8` (620 ... 1,700, 9,620 XP),
+    Medium War is Stone to Gunpowder, the War Path's `w1.shogun`, `w2.medieval`, `w2.shogun` exist, no seven-age
+    window is left. `formatsFor` takes the eight-age row as an option, so the live formats are unchanged.
+  - Meta: roster shape (forts 2/1/1/2), AI Commander names (8 given names, 10 surnames, all within 21 letters),
+    every General's Samurai War Plan per 7.3 (no Wall Miners; only The Warden brings a Legendary, the Castle Lord),
+    the signature cards, the age in every arena's drops from Arena 1 (Gunpowder leaves Arena 1 as in phase 1), Arena
+    2's Age Unlock for the Samurai and Gunpowder ages, `cardArena` from `NEW_CARD_ARENA`, the Road items of 7.4 and
+    the region tile at 4,350 (970 Amber, Big Drum, Horse Fence, Covered Pit). No existing Road node moves.
+  - The schema knows the age: the `draw` family and its rules, "Full War is 7 ages" reads 8 with the age, the 4,350
+    node, the age's kit in `checkAgeKeys`.
+- `src/content/generated/counters.shogun.sig2.json`: the age's counter matrix on drop 2 (16,290 pairs, 6 min 41 s;
+  `npx tsx tools/counters.ts --signatures 2 --shogun --check` says it is current), registered in `SHOGUN_COUNTERS`.
+- Strings (`content.en.json`): the troops' names, signature lines, strong and weak lines; the turrets', powers' and
+  forts' names and descriptions; the porter and the levy; `age.shogun` (name "Samurai Age", flavour, mechanic);
+  `kw.draw` ("First Cut"). The copy guide's keyword templates are followed; no macrons, no "draw" in player text.
+  `strings.test.ts` checks every key the build references.
+- Tools: `sim-cli --shogun` (implies `--merge15`; reports go to `<dir>/sig<n>-shogun/`, the reference build is the
+  same drop merged without the age), `tools/counters.ts --shogun`.
+- `src/content/test/shogun.test.ts` (20 tests): the switch is off and the live (7261ed9b), drop 1 (d20a3fe7), drop 2
+  (8fd22de2) and merged (e5483d3d, 4119d438) hashes are where they were; caching; the drop 2 floor and the double
+  apply refused; inputs never mutated; validation; age order and scale; formats; roster counts and starters; the
+  First Cut; the meta rows.
+- `docs/decisions.md`: the section for phase 3a.
+
+**Not built around: a design gap for the orchestrator (question 1 below).** 3.3's Field powers (Tall Grass, a drop;
+War Fan, a rally; Morning Fog, a cloud; First Arrows, a volley) give the kit three supports and no assault or
+precision tool, so the schema's A5.7 check flags three findings. 3.3 says the kit follows Medieval's template, which
+it does not. I kept the rows as designed; the test lists exactly these three findings, so any other one fails it.
+
+**Smoke:** `sim-cli match --signatures 2 --shogun` on `w1.shogun`, `standard` and `full`, and `--signatures 3
+--shogun` on `w2.medieval`: all four end by a base falling (3:40, 10:37, 15:31 with seven evolves each side, 7:01).
+
+Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/content`, `tests/integrity`, the tools'
+drops, cli, signature and Mint switch tests and the tray names: 57 files, 1,224 passed, 1 skipped. The live and drop
+hashes match `848e5785` (the previous head) exactly.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -271,9 +327,9 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** the head of `origin/merge15` (push 8).
+**Last commit:** 7a19ab8e (push 10, phase 3a), plus this report.
 
-**Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
+**Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
 
 **What remains (later phases or the switch-on):**
@@ -288,7 +344,15 @@ with the drop-3 field list as data.
   and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
   of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
   the m15 strings to the plain keys and retire the Cosmic keys (5.11).
+- Phase 3b-3e (see push 10): the Samurai War Path region and Lady Angler, the per-age visual and UI tables, the
+  Album rows and the dev preview, the `ambush` AI personality, the save step. Also the tray names (5.6) for the long
+  Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
 - Danish strings (v1.1, as the rest).
 
-**Questions for the owner:** none open. The orchestrator kept the name Ride-Along and the flavour line "The future we
+**Questions for the orchestrator and the owner:**
+1. *Samurai Field powers vs A5.7* (push 10): should War Fan become an assault (a charge, like Medieval's) and Morning
+   Fog a precision tool (a Suppress), so the kit has one of each, or should A5.7 allow this age's three supports?
+   My proposal is the first: it keeps 3.3's names and themes and the schema's rule, and only the effect families change.
+
+Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
