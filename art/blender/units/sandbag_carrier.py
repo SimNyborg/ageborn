@@ -369,13 +369,18 @@ def _ready(f):
     return KM.ground_feet(RIG, M.ready_v1(f, guard, bob=1.4, rock=1.4, extra=extra), LEGS)
 
 
-# -- shield_lock (items 51/52, extras sheet): the pose of Cover and of the Shield Wall -------------------------------
-# The bag hugged up in front of his chest as a wall (both hands round its back end, as B's hold), he crouches into a
-# brace behind it: the near leg forward and bent, the far leg driven back onto the ball of its foot, his shoulder
-# leaning into the sack and his eyes peering over its top. A held loop of 4 frames: he leans in, the bag nudges
-# forward, and settles back. The feet are solved onto fixed marks: they never move.
+# -- shield_lock (items 51/52; drop 3's Cover, A18.17.18; a drop-only pose sheet): the pose of Cover and of the Shield Wall
+# Drop 3 (ART-3): he sets the sack down as a wall. From his guard (the sack hugged at his chest) he DIPS and heaves it
+# up, SLAMS it down upright on the ground a long step ahead of him and drops into a crouch behind it (a squash, a puff
+# of sand and dust at its foot, three impact lines off its top), rebounds, and holds: crouched low with both hands on
+# the sack's tied top and his eyes just over it. The silhouette is a low bump ahead of a crouched man, apart from his
+# standing guard (`ready`) at game scale; the shield in front of the troops behind it (A18.17.3). The sack stays put
+# on the ground through the held loop (its height is set from the body's each frame); he breathes behind it and
+# peeks. `loopFrom` 3: the lock plays once (260 ms, drop 1 and 2's beat), the held loop of 4 (800 ms) repeats.
 LOCK_FEET = {"r": (9.0, 0.0), "l": (-12.0, -26.0)}   # ankle x of each foot and its roll about the toe (deg)
-LOCK = {"bag": (13.0, 34.5, 72.0), "torso": -10.0, "head": 6.0, "x": 1.5, "z": -6.0}   # the sack stood upright
+TOP = ((9.5, 3.5), (9.5, -3.5))                      # both hands on the sack's tied top end (stood upright)
+WALL_X, WALL_ROT = 28.0, 90.0                        # the sack stood upright on the ground ahead of him
+LOCK = {"torso": -3.0, "head": 8.0, "z": -11.0}
 
 
 def _planted(s, x, ang):
@@ -388,15 +393,46 @@ def _planted(s, x, ang):
     return (leg, px + dx * math.cos(r) - dz * math.sin(r), pz + dx * math.sin(r) + dz * math.cos(r), ang)
 
 
+def _wall(z, x=0.0, dz=0.0):
+    """The sack stood on the ground at WALL_X whatever the body's (x, z) (its centre BAG_R[0] above the ground)."""
+    return bag(WALL_X - x, BAG_R[0] - z + dz, WALL_ROT, grips=TOP)
+
+
 def _lock_pose(f):
     br = [0.0, 0.5, 1.0, 0.5][f]
-    bx, bz, rot = LOCK["bag"]
-    pose = merge(bag(bx + 0.8 * br, bz - 0.3 * br, rot - 1.5 * br, grips=BACK), {
-        "torso": {"r": LOCK["torso"] - 2.0 * br}, "head": {"r": LOCK["head"] + 1.5 * br, "z": -0.4 * br},
-        "hat": {"r": 2.0 * br},
-    }, M.body_about((0, 0, 22), x=LOCK["x"] + 0.5 * br, z=LOCK["z"] - 0.4 * br, q=-0.03 - 0.01 * br))
+    z = LOCK["z"] - 0.6 * br
+    pose = merge(_wall(z), {
+        "torso": {"r": LOCK["torso"]}, "head": {"r": LOCK["head"] + 2.0 * br, "z": 0.4 * br},
+        "hat": {"r": 1.5 * br},
+    }, M.body_about((0, 0, 22), z=z, q=-0.02 - 0.01 * br))
     pose = merge(pose, F.expr("grit"), {"brow": {"z": -0.9}})
     return GT.solve(RIG, pose, {s: _planted(s, *LOCK_FEET[s]) for s in ("r", "l")})
+
+
+LOCK_IN_MS = [80, 90, 90]
+#           bag (x, z, rot) or None for the wall  body (x, z, q)        torso head  near foot (x, ang)  far foot
+LOCK_IN = [((18.0, 39.0, 12.0), (-1.5, -2.5, 0.05), 3.0, -5.0, (5.0, 8.0), (-6.0, -10.0)),    # dip: heave it up
+           (None, (0.0, -14.0, -0.12), -6.0, 12.0, (9.0, 0.0), (-12.0, -26.0)),               # SLAM: down, crouch
+           (None, (0.0, -10.0, 0.03), -3.0, 7.0, (9.0, 0.0), (-12.0, -26.0))]                 # rebound
+
+
+def _lock_in_pose(f):
+    b, (bx, bz, q), t, h, near, far = LOCK_IN[f]
+    held = bag(*b, grips=BACK) if b else _wall(bz, bx)
+    pose = merge(held, {"torso": {"r": t}, "head": {"r": h}, "hat": {"r": [-3.0, 5.0, 2.0][f]}},
+                 M.body_about((0, 0, 22), x=bx, z=bz, q=q))
+    pose = merge(pose, F.expr("yell" if f == 1 else "grit"), {"brow": {"z": -1.2 if f == 1 else -0.9}})
+    return GT.solve(RIG, pose, {"r": _planted("r", *near), "l": _planted("l", *far)})
+
+
+def _shield_lock():
+    ov = {5: [{"kind": "dust", "ground": (WALL_X, 0.0), "size_lu": 7.0, "puffs": 4, "seed": 116, "spread": 1.2,
+               "color": SAND},
+              {"kind": "burst", "joint": "bag", "point": (BAG_R[0], 0, 0), "r0_lu": 9.0, "r1_lu": 14.0, "n": 3,
+               "a0": 60.0, "arc": 60.0, "color": "#FFF1C8"}]}
+    poses = [_lock_pose(f) for f in range(4)] + [_lock_in_pose(f) for f in range(3)]
+    return M.clip("shield_lock", poses, LOCK_IN_MS + [220, 180, 220, 180], loop=True, sequence=[4, 5, 6, 0, 1, 2, 3],
+                  overlays=ov, extra={"loopFrom": 3})
 
 
 def clips():
@@ -409,6 +445,6 @@ def clips():
         M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
         _die_clip(),
         M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
-        M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract_v2(cl))
