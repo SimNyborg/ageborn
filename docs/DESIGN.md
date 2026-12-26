@@ -1914,7 +1914,7 @@ Personality weights (0-100) feed the scoring.
 - **Plans for 8 ages (A17.13, built).** Every General but Grogg has all 8 loadouts; procedural commanders build theirs from the arena's drop pool.
 - **Research styles (A18.5.8):** Captain Kettle: Infantry Rush, never Forage; Mama Moss: Defences first; Baroness Ledger: Economy first, Guildhall; Sgt. Boomsworth: Command and Ranged; Madame Tempest: Signal Fires, Reserve Charge (Quartermasters with the power rework); Rook: counters your scouted classes.
 - **Power styles (power rework, A2.9.9; each "where the age has one and the bot may use it", else the age's starter of that slot):** Pip starters; Kettle charges and Rally; Moss Home controls and bombards; Ledger the 75-gold powers and buffs (ROI bar +2,000); Boomsworth bombards, strikes and front barrages; Ada & Ivo counters; Rook Flak vs air, Suppress vs 3+ turrets (Medieval and Future), strikes vs Rares and damaged Epics; Tempest bombards and sweeps with bait-and-wave (power patience 95: ROI bar +1,800); The Warden its region's War Path powers on the War Path, the ladder filter elsewhere (A2.9.8).
-- **War Path bosses (A18.7.6).** The Generals above are the region bosses and Lieutenants; new Generals join with the new ages (Queen Sethra, Legate Varro Ironhand, Jarl Ingrid Stormaxe, Lady Kaede). A boss has +50% base HP and one extra turret (disclosed) and an enrage phase at 50% base HP.
+- **War Path bosses (A18.7.6).** The Generals above are the region bosses and Lieutenants; new Generals join with the new ages (Queen Sethra, Legate Varro Ironhand, Jarl Ingrid Stormaxe, Lady Angler). A boss has +50% base HP and one extra turret (disclosed) and an enrage phase at 50% base HP.
 
 ## A8. Onboarding: the first 40 minutes
 
@@ -5901,7 +5901,7 @@ Every boss is labelled "AI General", with its tier, its War Plan and its researc
 | Rome | Legate Varro Ironhand | Two classes to rank III, Shield Wall, pushes on completions | new (with Rome) |
 | Norse | Jarl Ingrid Stormaxe | Bounty Hunters, always Charges, pushes after evolves | new (with Norse) |
 | Medieval | Mama Moss | Turtle | exists |
-| Shogun | Lady Kaede | Ambush on Anti-armor, counter-times your evolve | new (D4: yes) |
+| Shogun | Lady Angler | Ambush on Anti-armor, counter-times your evolve | new (D4: yes) |
 | Renaissance | Baroness Ledger | Economy first | exists |
 | Gunpowder | Sgt. Boomsworth | Artillery, Command | exists |
 | Industrial | Ada & Ivo | Balanced counters | exists |
@@ -5989,7 +5989,7 @@ The existing 8 keep their ids, cards and P values. Five are inserted at geometri
 | 3 | **Rome** (`rome`) | Legions, testudo, ballistae | 1.22 | new, wave 1 | Formations: the front rank takes less damage; siege towers |
 | 4 | **Norse** (`norse`) | Raiders, longships, berserkers | 1.28 | new, wave 2 | Rage: damage up as HP falls |
 | 5 | Medieval (`medieval`) | Castles, knights | 1.35 | exists | Reach, shields, siege |
-| 6 | **Shogun** (`shogun`) | Feudal Japan: samurai, ashigaru, fire arrows | 1.49 | new, wave 3 (D4: yes) | Duelists: first-strike counters |
+| 6 | **Shogun** (`shogun`) | Japan c. 1467-1600, the sword to the first matchlocks: samurai and ashigaru (docs/design-history/item15-samurai-age.md) | 1.49 | new, wave 3 (D4: yes) | Duelists: first-strike counters |
 | 7 | **Renaissance** (`renaissance`) | Pike and shot, inventors, war wagons, gliders | 1.65 | new, wave 2 | Inventions: a glider (light Air), a war wagon (mobile cover) |
 | 8 | Gunpowder (`gunpowder`), shown as **"Age of Muskets"** | Napoleonic lines, sail-age cannon | 1.82 | exists | Splash artillery, first Air |
 | 9 | Industrial (`industrial`), shown as **"Great War"** | Steam, rail, landships, trenches | 2.12 | exists | Mech Heavies, marks |
