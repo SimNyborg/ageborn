@@ -1,6 +1,23 @@
-READY FOR REVIEW 8d265da5
+READY FOR REVIEW b847f904
 
 # Cloud builder ART-3: report
+
+## Push 4 (b847f904): the first optional clip, the Dive Bomber's `dive`
+
+Merged `origin/main-ipy06f` at `34ba5fc9` first (push 3's PASS). Per the orchestrator's note the required set is done,
+so I started the optional clips with the one whose card is in drop 3's content and has a battle scene (`sigfx/dive`).
+
+| Item | What I did |
+|---|---|
+| Dive Bomber `dive` | 11 steps, [150, 200, 250, 300, 300, 300, 250, 250, 140, 140, 140] ms, impact on step 8. A short climb, a roll over onto its back, the roll-out into a steep dive held across the telegraph with a small wobble, the drop with the attack's burst, the pull-up and level-out. The climb, drop, pull-up and level-out are the attack's own frames (`reuse`), so `modern/dive_bomber.sig3.x` holds 7 frames: 111,194 bytes = 108.6 KB (the first try with all 11 rendered was 161.4 KB, over ART-2's 150.1 KB). No clipped frames. Core and `.x` sheets byte-identical after the re-render; the damage and marks files only gain the `dive` rows (checked by parsing both sides). |
+| Its timing | The view already played `dive` on the telegraph if the sheet had it. It now passes `impactAtMs` = the time left to the sim's strike, so the atlas stretches the steps before the drop to fit and the bomb leaves on the strike tick whatever `telegraphMs` is (authored, the drop sits at 2000 ms, today's value, so nothing stretches). The pitch fallback stays for a view without the clip. Test in `signatures3.test.ts`: played once, `impactAtMs` within 1900-2000 ms for a 40-tick telegraph; fails when the option is removed. |
+| Seen at game scale | `sigfx/dive` at 844x390, 16 shots every 150 ms from the lock to after the blast: the roll reads, the dive reads as a dive (not a tilted sprite), plane, shadow and blast meet at one point, and it pulls up and levels after. Evidence: `docs/reports/d3-art/dive-bomber-dive-scene-844.png`. |
+| Push 3's nits | Nit 1 (start `board_hop` at its pop frame) waits for a battle scene with the Bandit, as the orchestrator says. Nit 2 (the first crouch frame is a jump from the walk) noted; I would rather judge it in a battle too. Nit 3 is the shared dust tool. |
+
+**Checks:** typecheck and lint clean; the whole suite 591 files, 11533 passed, 3 skipped; `npm run build` clean.
+
+**Still optional and not done:** Ghillie Sniper `aim` (it already has one on `sig3.x`), Sticky Bomber `detonate`,
+Strafer `strafe`, Dish Crawler `aim`, Moonlings `hop_back`, the Drone Carrier `deck` anchor. I stop here for review.
 
 ## Push 3 (8d265da5): the Board Bandit and the Hover Tank
 
