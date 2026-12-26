@@ -241,7 +241,7 @@ describe('item 58 phase B, Ladder only (orchestrator, depth-b round 4)', () => {
     }
   });
 
-  it('with the switch on, a War Path, Skirmish, Daily and Conquest bot is today\'s bot; a Ladder bot is not', () => {
+  it('with the switch on, a War Path, Skirmish, Daily and Conquest bot is today\'s bot; a Ladder bot is not', { timeout: 60000 }, () => {
     for (const mode of ['warPath', 'skirmish', 'daily', 'conquest'] as const) expect(hashWith(mode, true)).toBe(hashWith(mode, false));
     expect(hashWith('ladder', true)).not.toBe(hashWith('ladder', false));
   });

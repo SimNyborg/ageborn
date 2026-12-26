@@ -5,6 +5,15 @@ as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner
 +3.5%, bot card level ±2 shown on VS; round 4 moved the step to +3% on the orchestrator's O1 rule). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
+## Round 5 (2026-12-26)
+
+READY FOR REVIEW: COMMIT_ID round 4's two nits (REV-DEPTH-B round 4 PASS at 8c725699): the level edges read 165 and
+139 (the fits 165.46 and 139.48; nothing derived changes) in `src/content/levelStep.ts` and round 4's table, and the
+round 4 tests that play whole matches (`src/app/test/matchSetup.test.ts`, `src/ai/test/depthB.test.ts`) have a
+60 s timeout, as main gave its whole-match AI tests. R5 stays with the orchestrator.
+
+Checks: CHECKS.
+
 ## Round 4 (2026-12-26)
 
 READY FOR REVIEW: 8c725699f0ce0b0ed14287ea183035494cc27ae7 the orchestrator's answers to O1 and O2 (`docs/feedback/depth-b.md`): change 5 at +3%,
@@ -43,7 +52,7 @@ did not measure it, as the brief names only these two.
 
   | Measure | +3.5% (round 1) | **+3%** [95%] |
   |---|---|---|
-  | Level edge, L3 / L5 / L8 | 177 / 182 / 147 | **166** [145, 187] / **140** [120, 159] / **155** [135, 176] |
+  | Level edge, L3 / L5 / L8 | 177 / 182 / 147 | **165** [145, 187] / **139** [120, 159] / **155** [135, 176] |
   | Pairs (points): 0-I, I-II, II-III, III-IV, IV-V | 69, 74, 346, 72, 230 | 65 [30, 100], 72 [38, 107], **308** [260, 356], 72 [38, 107], **189** [149, 228] |
   | Pairs: V-VI, VI-VII, VII-VIII, VIII-IX, IX-X | 17, 33, 23, −3, −10 | 23 [−11, 58], 28 [−6, 62], 61 [27, 96], 26 [−8, 60], 3 [−31, 37] |
   | Anchors (tier V at 1,300, never falling) | 509, 577, 651, 998, 1070, 1300, 1317, 1350, 1366, 1366, 1366 | **594, 659, 731, 1039, 1111, 1300, 1323, 1351, 1413, 1439, 1442** |
