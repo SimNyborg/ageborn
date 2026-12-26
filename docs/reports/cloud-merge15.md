@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits)
+READY FOR REVIEW: c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag, after merging main)
 
-Earlier: 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -521,6 +521,30 @@ Commits, each on its own: f8f8dd6e (main-ipy06f merged, only the two conflicts r
 Checks: `npm run typecheck` (both configs) and `eslint src tools tests` clean; full vitest: 585 files (584 passed, 1 skipped), 11,490 tests passed and 3 skipped; `npm run
 build` passes.
 
+## Push 17 (phase 3 round 3: her hair, the nits, the boss tag)
+
+Commits: 99c81622 (main-ipy06f merged on its own), c6461e5f (the fixes). All behind `SHOGUN_LIVE`.
+
+- **Merge.** `decisions.md` keeps both sections. `page.tsx`: main dropped the top-level await (R4 follow-up D14), so
+  the Samurai build now loads inside main's `ready` block, before the merged build, with the same chain (base, then
+  ranks, then founder).
+- **FIX 1, her hair.** The stand-in wears `hair_long` (7.1: long, worn straight, no bun);
+  `placeholderLooks.test.ts` refuses `hair_bun` and `hair_topknot` for her. No starter cloth tint is 7.1's plum (the
+  one purple is far brighter), so charcoal stays until her portrait. Re-captured: VS, level sheet and her lair node.
+- **The VS quote** has the personality line's ink stroke and drop and is quieter by size (12 px, 11 px on phones) and
+  weight, with no opacity.
+- **The victory sun:** the stage knows looks, not ages, so the glow-only sun is the art round's;
+  `result/victory/test/samuraiSun.test.ts` fails while `SHOGUN_LIVE` is on and the sun still has rays.
+- **The current boss tag** (approved): `.wp-node--current .wp-node__tag--boss { top: auto; }`. Before, the tag measured
+  43 × 138 px at 1280x720 (40 × 114 at 844x390) and covered the General; after, 43 × 18 (40 × 16) under the lair. It
+  applies to every region's boss. Captures: `docs/reports/img/merge15/boss-node-current-{before,after}-{1280,844}.webp`.
+- **On the lists:** the empty Samurai battle backdrop (no far or mid layer) and the design text on the regions' shift
+  (see "What remains"). The held `vs-angler` variant needs the preview services to hold the VS stage; left out, as
+  optional.
+
+Checks: `npm run typecheck` (both configs), `eslint src tools tests` and `eslint .` clean; full vitest: 590 files (589 passed, 1 skipped), 11,522 tests passed and 3 skipped; `npm run
+build` passes.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -531,10 +555,10 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data. Phase 2: the UI behind the switch. Phase 3, behind `SHOGUN_LIVE`: the Samurai
 Age's content overlay (3a), its War Path region and Lady Angler (3b), the visuals and UI tables with the
-`?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's fixes, with
-main merged.
+`?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's and round 3's fixes,
+with main merged; the current boss node's tag on every region.
 
-**Last commit:** efcbdeb6 (push 16, phase 3 round 2), plus this report.
+**Last commit:** c6461e5f (push 17, phase 3 round 3), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -557,8 +581,10 @@ main merged.
   capture follows the first sheets. **Lady Angler's portrait** (7.1: a frank three-quarter face, the float on her fan's
   cord) replaces her tagged stand-in; the release gate blocks the switch-on until it does. The art round also
   notches the terraces into a slope fed from a stream (6.8, 6.12) and gives the shared victory scene a glow without
-  rays when a Samurai General stands in it (6.10). The War Path tool re-reads every region after Samurai (the shift
-  past Gunpowder).
+  rays when a Samurai General stands in it (6.10; a gate test blocks the switch-on until then), and paints the Samurai
+  battle backdrop's far and mid layers (the keep, pines and terraces; today it is sky and a hill line). The War Path
+  tool re-reads every region after Samurai (the shift past Gunpowder), and the design text (1.3, the 4.10 gate row,
+  "DESIGN text to add") names every region after Samurai when it moves into DESIGN.
 - The age's copy pass (5.2, 5.5): the two Commander given names from Issendai's sourced lists (a commoner man's -bei
   or -emon name, a woman's from the Azuchi-Momoyama list) and the check of Ume, Kame and Haru (N1); the web checks of
   the drafted names (Naginata Sweeper among them, review 5.3), listed in its report.
