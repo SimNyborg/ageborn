@@ -136,3 +136,47 @@ Nits:
 Evidence: `docs/reviews/rev-motion/b45-p3-die-strips-a.jpg` (Sapper, Spark Scientist, Trench Mortar, Clockwork Tinker,
 Alpine Climber; die then hit), `b45-p3-die-strips-b.jpg` (Armoured Car, Land Dreadnought, the Grand Marshal's new
 death), `b45-p3-industrial-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
+
+## motion-b45 push 4 (24984155) (REV-MOTION): FIX
+
+Modern: Mortar Team, Sticky Bomber, Bulldog Sergeant, Ghillie Sniper, Gyrocopter (and Shark Mouth), Dive Bomber,
+Behemoth Tank, Bulldozer, Sky Fortress (and Origami Fortress), merged with main-ipy06f in dff7bf13.
+
+What I checked:
+
+- Scope and merge. Only the Modern sheets and scripts, three new opt-in idle tables, the Modern marks and damage
+  files, the generated tables and the scenarios file. No existing timing table changed. No drop 3 `sig3` file changed
+  (ART-3's `dive` and `detonate` sheets are as on main). Merges cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on all 21 base and `.x` sheets: no clip removed, every walk unchanged,
+  every attack keeps durationMs, impactAt, its frames and its anchors. The Behemoth keeps its death.
+- The rotor idle replays pose 3 on its last step. I checked the rotor: four blade phases on 45 degree steps, so the
+  phases still run 0 1 2 3 0 1 2 3 and the blade never steps back. Only the blur arc repeats once, which does not show.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 94 files, 4403 pass, 1
+  skipped.
+- Motion. Die strips for all nine, and every death at 1280x720 in a scratch `sigfx` scene (local only, not committed).
+  The three aircraft fall well with the runtime drop and end on the ground: the Gyrocopter noses over and sheds its
+  rotor, the Dive Bomber pancakes and ploughs in, the Sky Fortress belly-lands and the tail slams down. Moving the skid
+  dust off the held last pose was right. The bipeds each die their own way (sag, blast, fell, heap) and end on the
+  ground.
+
+### Fixes
+
+1. **Bulldozer, `die`: it repeats the Behemoth Tank's death.** Both end the same way: the hull settles with a track
+   trailing out at the back, a dark smoke cloud rises from the top, and one crewman stands beside the rear on the left.
+   Side by side at the strip scale, the last four frames of the two are the same beat with a different hull. That breaks
+   the brief's variety rule (no two troops of one age with the same death), and the Behemoth's bail was there first.
+   Evidence: `docs/reviews/rev-motion/b45-p4-bulldozer-vs-behemoth.jpg` (Bulldozer above, Behemoth below, x2). Fix:
+   give the Bulldozer a death that uses its own kit and does not end on a standing driver. For example the blade digs
+   into the ground, the rear rears up and drops back hard, the stack coughs one puff and dies, and the driver slumps
+   over the levers in the cab. Keep the dust on a pose before the last one.
+
+### Nits
+
+1. The Bulldog Sergeant's `d1.fell` and the Alpine Climber's (Industrial) are the same table. Different ages, so it is
+   allowed; I mention it because both fall back stiff and might meet in a Conquest mix.
+2. The Mortar Team's sag folds both men forward at the same time. One beat of offset between them would make two
+   people read as two people.
+
+Evidence: `docs/reviews/rev-motion/b45-p4-bulldozer-vs-behemoth.jpg`, `b45-p4-die-strips-a.jpg` (Mortar Team, Sticky
+Bomber, Bulldog Sergeant, Ghillie Sniper, Bulldozer), `b45-p4-die-strips-b.jpg` (Gyrocopter, Dive Bomber, Sky
+Fortress, Behemoth Tank), `b45-p4-modern-deaths-1280.jpg` (the deaths at game scale, 167 ms apart).
