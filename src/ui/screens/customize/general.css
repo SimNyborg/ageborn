@@ -595,3 +595,16 @@
   line-height: 1.45;
   transform: translateX(-50%);
 }
+
+/* Queue item 9: the preview's rank seat follows the portrait's fluid size (--gs), and its badge stays at 28% of the
+   portrait's width, 16 px at least (design 6.3). */
+.gen-stage__seat {
+  width: var(--gs) !important;
+  height: var(--gs) !important;
+  --rk-badge: max(16px, calc(var(--gs) * 0.28)) !important;
+}
+.gen-stage__seat .rk-seat__badge,
+.gen-stage__seat .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}

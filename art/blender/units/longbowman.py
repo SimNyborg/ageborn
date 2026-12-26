@@ -283,6 +283,16 @@ def build(rig):
     H.pin_head(rig, (2.1, 52.07))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his bow arm, the bear paw on the crown of his hood (he wears no helm: the hood carries the crest),
+    the mantling from the top of the hood, clear of the liripipe tail that hangs lower."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 69.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "head", -4.0, 67.0, 22.0, 10, "mantling", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):

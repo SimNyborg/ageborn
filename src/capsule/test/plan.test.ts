@@ -76,12 +76,13 @@ describe('planCapsuleShow (DESIGN A10)', () => {
   });
 
   it('plays climb notes a step higher per tier and clunks on misses, never a penalty sound', () => {
-    const plan = planCapsuleShow(reveal({ tier: 'jade', startTier: 'bronze', stacks: [] }), { catalog });
+    const plan = planCapsuleShow(reveal({ tier: 'gold', startTier: 'bronze', stacks: [] }), { catalog });
     const strikes = plan.steps.filter((s): s is StrikeStep => s.kind === 'strike');
     expect(strikes.map((s) => s.climb)).toEqual([false, false, true, true]);
-    // cap_climb_N is the note of the tier reached: Silver = 2, Jade = 3.
-    expect(strikes.map((s) => s.cues.find((c) => c.atMs === s.impactMs)?.sound)).toEqual(['cap_clunk', 'cap_clunk', 'cap_climb_2', 'cap_climb_3']);
-    expect(strikes.map((s) => s.to)).toEqual(['bronze', 'bronze', 'silver', 'jade']);
+    // cap_climb_N is the note of the tier reached: Silver = 2, Gold = 4 (the seven-step scale the notes were
+    // made on; item 55 P1 retired Jade's 3 with the tier, so Gold sounds as it always did).
+    expect(strikes.map((s) => s.cues.find((c) => c.atMs === s.impactMs)?.sound)).toEqual(['cap_clunk', 'cap_clunk', 'cap_climb_2', 'cap_climb_4']);
+    expect(strikes.map((s) => s.to)).toEqual(['bronze', 'bronze', 'silver', 'gold']);
     // Every strike lands on the fourth beat of its bar, taps or not (A10 step 3).
     expect(strikes.every((s) => s.impactMs === SHOW_TIMING.strikeImpactMs && s.durationMs === SHOW_TIMING.strikeMs)).toBe(true);
   });
@@ -328,8 +329,8 @@ describe('planWardrobeShow (DESIGN A10, A15.3: card flip, no reel)', () => {
 
 
 /** A capsule of the given tier with its guaranteed Legendaries (all NEW unless said otherwise). */
-function legendaryCapsule(tier: 'gold' | 'platinum' | 'aeon', o: { isNew?: boolean; id?: string; startTier?: 'clay' | 'bronze'; firstOfTier?: boolean; kind?: 'win' | 'road' } = {}) {
-  const n = tier === 'gold' ? 1 : tier === 'platinum' ? 2 : 3;
+function legendaryCapsule(tier: 'gold' | 'aeon', o: { isNew?: boolean; id?: string; startTier?: 'clay' | 'bronze'; firstOfTier?: boolean; kind?: 'win' | 'road' } = {}) {
+  const n = tier === 'gold' ? 1 : 3;
   const legends = ['mammoth_matriarch', 'ursa_paladin', 'balloon_admiral'].slice(0, n);
   return reveal({
     tier,
@@ -343,30 +344,27 @@ function legendaryCapsule(tier: 'gold' | 'platinum' | 'aeon', o: { isNew?: boole
 
 const upToStrike4 = (p: ShowPlan): ShowStep[] => p.steps.slice(0, p.steps.findIndex((s) => s.id === 'strike-3') + 1);
 
-describe('summit strikes and the Legendary tiers (A10 step 3b, 2026-09-29 ladder)', () => {
+describe('summit strikes and the Legendary tiers (A10 step 3b, 2026-09-29 ladder; five tiers since item 55 P1)', () => {
   it('adds one summit gem rise and strike per tier above Gold, after the 4 main strikes', () => {
     const k = (p: ShowPlan) => kinds(p.steps).filter((x) => x === 'strike' || x === 'summitRise' || x === 'summitStrike' || x === 'burst');
     expect(k(planCapsuleShow(legendaryCapsule('gold'), { catalog }))).toEqual(['strike', 'strike', 'strike', 'strike', 'burst']);
-    expect(k(planCapsuleShow(legendaryCapsule('platinum'), { catalog }))).toEqual(['strike', 'strike', 'strike', 'strike', 'summitRise', 'summitStrike', 'burst']);
-    expect(k(planCapsuleShow(legendaryCapsule('aeon'), { catalog }))).toEqual(['strike', 'strike', 'strike', 'strike', 'summitRise', 'summitStrike', 'summitRise', 'summitStrike', 'burst']);
+    expect(k(planCapsuleShow(legendaryCapsule('aeon'), { catalog }))).toEqual(['strike', 'strike', 'strike', 'strike', 'summitRise', 'summitStrike', 'burst']);
     const aeon = planCapsuleShow(legendaryCapsule('aeon'), { catalog });
     const summit = aeon.steps.filter((s) => s.kind === 'summitStrike');
-    expect(summit.map((s) => (s.kind === 'summitStrike' ? [s.from, s.to, s.index] : []))).toEqual([
-      ['gold', 'platinum', 0],
-      ['platinum', 'aeon', 1],
-    ]);
+    expect(summit.map((s) => (s.kind === 'summitStrike' ? [s.from, s.to, s.index] : []))).toEqual([['gold', 'aeon', 0]]);
     expect(checkPlan(aeon)).toEqual([]);
   });
 
-  it('plays exactly the same show up to strike 4 for Gold, Platinum and Aeon: no hesitation, no early hint', () => {
+  it('plays exactly the same show up to strike 4 for Gold and Aeon: no hesitation, no early hint', () => {
     const gold = upToStrike4(planCapsuleShow(legendaryCapsule('gold'), { catalog }));
-    for (const t of ['platinum', 'aeon'] as const) {
+    for (const t of ['aeon'] as const) {
       const other = upToStrike4(planCapsuleShow(legendaryCapsule(t), { catalog }));
       expect(other).toEqual(gold);
     }
-    // And the same from Bronze (a Supply Capsule): one miss, then three climbs to Gold.
+    // And the same from Bronze (a Supply or Starter Capsule): two misses, then two climbs to Gold (Silver,
+    // Gold; three climbs through Jade before item 55 P1).
     const sup = upToStrike4(planCapsuleShow(legendaryCapsule('gold', { startTier: 'bronze' }), { catalog }));
-    expect(sup.flatMap((s) => (s.kind === 'strike' ? [s.climb] : []))).toEqual([false, true, true, true]);
+    expect(sup.flatMap((s) => (s.kind === 'strike' ? [s.climb] : []))).toEqual([false, false, true, true]);
     expect(upToStrike4(planCapsuleShow(legendaryCapsule('aeon', { startTier: 'bronze' }), { catalog }))).toEqual(sup);
   });
 
@@ -376,44 +374,46 @@ describe('summit strikes and the Legendary tiers (A10 step 3b, 2026-09-29 ladder
     expect(rise?.durationMs).toBe(400);
     expect(rise?.cues).toEqual([{ atMs: 0, sound: 'cap_summit_rise' }]);
     const strikes = p.steps.filter((s) => s.kind === 'summitStrike');
-    expect(strikes.map((s) => s.durationMs)).toEqual([1020, 1020]);
-    for (const [i, s] of strikes.entries()) {
+    expect(strikes.map((s) => s.durationMs)).toEqual([1020]);
+    for (const s of strikes) {
       if (s.kind !== 'summitStrike') continue;
       expect(s.impactMs).toBe(600);
-      expect(s.cues).toContainEqual({ atMs: s.impactMs, sound: `cap_climb_${5 + i}` });
+      // Aeon's own summit note, as before item 55 P1 (Platinum's cap_climb_5 left with the tier).
+      expect(s.cues).toContainEqual({ atMs: s.impactMs, sound: 'cap_climb_6' });
       expect(s.cues).toContainEqual({ atMs: s.impactMs, sound: 'upgrade_slam', volumeDb: -6 });
       // Only the neutral count-in sounds before the hammer lands (never a hint of the tier).
       expect(s.cues.filter((c) => c.atMs < s.impactMs).every((c) => c.sound === 'cap_strike_tick')).toBe(true);
     }
   });
 
-  it('reaches the pop of the longest climb (an Aeon from Clay, on the beat, taps or not) in about 9.6 s', () => {
+  it('reaches the pop of the longest climb (an Aeon from Clay, on the beat, taps or not) in about 8.2 s', () => {
     const p = planCapsuleShow(legendaryCapsule('aeon'), { catalog });
     const burst = p.steps.findIndex((s) => s.kind === 'burst');
     const b = p.steps[burst];
     const toPop = p.steps.slice(0, burst).reduce((a, s) => a + s.durationMs, 0) + (b?.kind === 'burst' ? b.buildMs + SHOW_TIMING.burstPopMs : 0);
-    expect(toPop).toBe(9600);
+    // 9.6 s with Platinum's summit strike before item 55 P1; one 400 + 1,020 ms summit step less now.
+    expect(toPop).toBe(8180);
     expect(longestUnskippableMs(p)).toBeLessThanOrEqual(SHOW_LIMITS.unskippable);
   });
 
   it('gives each tier its stinger: the final climb note up to Gold, its own stinger above, and ducks the music for those', () => {
-    expect(TIER_ORDER.map(stingerFor)).toEqual([null, 'cap_climb_1', 'cap_climb_2', 'cap_climb_3', 'cap_climb_4', 'cap_burst_platinum', 'cap_burst_aeon']);
-    for (const t of ['gold', 'platinum', 'aeon'] as const) {
+    expect(TIER_ORDER.map(stingerFor)).toEqual([null, 'cap_climb_1', 'cap_climb_2', 'cap_climb_4', 'cap_burst_aeon']);
+    for (const t of ['gold', 'aeon'] as const) {
       const b = planCapsuleShow(legendaryCapsule(t), { catalog }).steps.find((s) => s.kind === 'burst');
       if (b?.kind !== 'burst') throw new Error('no burst');
       expect(b.cues.map((c) => c.sound)).toContain(stingerFor(t));
       expect(b.duckDb).toBe(t === 'gold' ? 0 : -6);
-      expect(b.buildMs).toBe({ gold: 820, platinum: 1000, aeon: 1200 }[t]);
+      expect(b.buildMs).toBe({ gold: 820, aeon: 1200 }[t]);
     }
   });
 
   it('adds the skippable first-of-tier step after the pop only for the first capsule of that tier', () => {
-    const first = planCapsuleShow(legendaryCapsule('platinum', { firstOfTier: true }), { catalog });
+    const first = planCapsuleShow(legendaryCapsule('aeon', { firstOfTier: true }), { catalog });
     const i = first.steps.findIndex((s) => s.kind === 'firstTier');
     expect(first.steps[i - 1]?.kind).toBe('burst');
-    expect(first.steps[i]).toMatchObject({ kind: 'firstTier', tier: 'platinum', durationMs: 1000, skippable: true, cues: [] });
+    expect(first.steps[i]).toMatchObject({ kind: 'firstTier', tier: 'aeon', durationMs: 1000, skippable: true, cues: [] });
     expect(checkPlan(first)).toEqual([]);
-    expect(planCapsuleShow(legendaryCapsule('platinum'), { catalog }).steps.some((s) => s.kind === 'firstTier')).toBe(false);
+    expect(planCapsuleShow(legendaryCapsule('aeon'), { catalog }).steps.some((s) => s.kind === 'firstTier')).toBe(false);
   });
 
   it('starts fixed-tier and quick-reveal capsules at the burst: no summit steps, the first-of-tier step stays', () => {
@@ -447,13 +447,13 @@ describe('summit strikes and the Legendary tiers (A10 step 3b, 2026-09-29 ladder
   });
 
   it('flags a plan with more than one unskippable step', () => {
-    const p = planCapsuleShow(legendaryCapsule('platinum'), { catalog });
+    const p = planCapsuleShow(legendaryCapsule('aeon'), { catalog });
     const bad: ShowPlan = { ...p, steps: p.steps.map((s) => (s.kind === 'walkout' ? { ...s, first: true, skippable: false, fastForward: false, durationMs: 9000 } : s)) };
     expect(checkPlan(bad).some((e) => e.includes('cannot be skipped'))).toBe(true);
   });
 
   it('flags a summit strike that does not follow the 4 main strikes or does not climb', () => {
-    const p = planCapsuleShow(legendaryCapsule('platinum'), { catalog });
+    const p = planCapsuleShow(legendaryCapsule('aeon'), { catalog });
     const i = p.steps.findIndex((s) => s.kind === 'summitRise');
     const early: ShowPlan = { ...p, steps: [...p.steps.slice(0, 2), ...p.steps.slice(i, i + 2), ...p.steps.slice(2, i), ...p.steps.slice(i + 2)] };
     expect(checkPlan(early).length).toBeGreaterThan(0);
@@ -461,9 +461,9 @@ describe('summit strikes and the Legendary tiers (A10 step 3b, 2026-09-29 ladder
     expect(checkPlan(flat).length).toBeGreaterThan(0);
   });
 
-  it('ends an Open all volley holding a Platinum or Aeon with its stinger and a 600 ms flare, within 2 s', () => {
+  it('ends an Open all volley holding an Aeon with its stinger and a 600 ms flare, within 2 s', () => {
     for (const n of [2, 10]) {
-      const reveals = Array.from({ length: n }, (_, i) => (i === n - 1 ? legendaryCapsule('aeon', { id: `x${i}`, isNew: false, firstOfTier: true }) : i === 0 ? legendaryCapsule('platinum', { id: `x${i}`, isNew: false, firstOfTier: true }) : bronze()));
+      const reveals = Array.from({ length: n }, (_, i) => (i === n - 1 ? legendaryCapsule('aeon', { id: `x${i}`, isNew: false, firstOfTier: true }) : i === 0 ? legendaryCapsule('gold', { id: `x${i}`, isNew: false, firstOfTier: true }) : bronze()));
       reveals.forEach((r, i) => (r.capsule.id = `x${i}`));
       const p = planOpenAll(reveals, { catalog });
       const v = p.steps[0];

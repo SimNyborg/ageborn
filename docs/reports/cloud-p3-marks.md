@@ -185,6 +185,398 @@ Still open:
   (`r1-tokens-dpr2.webp`).
 - The real `mark_arrive` sound (AUDIO).
 
+## Bronze round (feedback GO: the marks only, one age per round)
+
+Merged origin/main-ipy06f first (ad4994b2). No tricks, no sim, content or gate change; everything stays behind
+`LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_bronze.py`, `public/art/marks/bronze.kit*`)
+
+Hellas honours its fighters the way the Games honour a victor, so the three marks are the victor's honours:
+
+- L4, an olive wreath (the kotinos): two olive branches bent into a ring, open at the top, stems crossed at the
+  bottom, each leaf a silver-green face on a darker edge with Stone's thin ink line. Second forms: a long garland swag
+  for a flank or a hull (`wreath_long`), and a single sprig with two olives for the Aulos Piper, who already wears a
+  laurel wreath (`sprig`).
+- L7, a victor's palm frond: paired leaflets along a straw midrib, bound at the root with a gold band. It is green,
+  never a team colour, so it never reads as a second horsehair crest. Second form: the same frond cast in bronze as the
+  Scorpion's finial (design 3.4), polished and dark bronze alternating so the leaflets read.
+- L10, the victor's ribbons (taeniae): a gold clasp and two sea-purple wool ribbons that fork into swallowtails, each
+  with a gold thread, in Stone's three spring segments.
+
+Review of my own first pass at game scale, fixed before this push: the palm at #6E8654 went grey on the field (now a
+fresh green, #4E7F3A / #7FA552); white wool ribbons vanished as a pale tassel on bronze and skin (now dyed purple,
+which sits apart from every team preset); the cast palm was one flat bronze (now two tones).
+
+### The spots (`_mark_spots` in all 20 Bronze unit scripts)
+
+Each spot has a docstring with its reason and what it avoids. The rules I held to: a palm never grows from a helmet
+that already carries a team crest or plume (Hoplite, Phalangite, Shield Bearer, Belly Bowman, Bronze Colossus: it
+stands behind the back or off the shoulder); a head-mounted palm only where the head has no crest (Javelineer,
+Discus Thrower, Cretan Archer, Aulos Piper, Tragic Chorus, Standard Bearer); a beast or a machine wears it where its
+rider or its own crest is not (the Elephant's tower roof, the Wooden Horse's forelock, the Amazon's horse brow, the
+Minotaur's poll between the horns, the Hydra's saddle, off its green scales). Tokens were placed with a grid search of
+each body's visibility in idle and walk, because the first pass hid seven of them: the Hoplite's chiton is behind the
+aspis in every clip (the wreath now hangs on the aspis's rim; his Marble skin already puts a laurel round the helmet,
+so not there), the Phalangite's behind the sarissa and the pelte (round the back of the helmet bowl), the Minotaur's
+behind his grip (hung on the labrys's back blade), the Chariot's side panel behind the wheel (a garland over the
+horse's quarter), and the Javelineer, Rhodian Slingers, Discus Thrower, Cretan Archer and Thracian Raider moved to
+the chest, the hat crown, the shoulder, the back of the shoulder and the fox cap. The Bronze Colossus's palm was
+hidden behind its pauldron and sword when drawn behind the body, and faded when probed through the arm, so it now
+sits in front of the body depth off the back pauldron.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 19 of 20 at 100%, the Standard Bearer at 79% |
+| Crests | 20 of 20 at 100% |
+| Ribbons | 17 at 100%, Belly Bowman 86%, Bronze Colossus 75%, Javelineer 71% |
+
+The bundle `public/art/marks/bronze.json` is 101 KB (Stone's 93 KB); the kit page is 256 x 176 px HD (47 KB).
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `bronze` (the existing test keeps them equal); `marks.en.json` names the three
+marks for the Before paying line ("an olive wreath", "a victor's palm", "victor's ribbons with a gold clasp");
+`sounds.ts` lists `marks.bronze` as a finished visual asset. No runtime code changed: the view is piece-name agnostic.
+
+### Tests (`src/visuals/test/levelMarksAges.test.ts`, the Bronze row)
+
+The bundle and both kit pages; all 20 Bronze troops with tiers 4/7/10 and kit pieces in idle, walk and attack; the
+age's vocabulary and its two second forms; crest one piece >= 14 lu, ribbons >= 16 lu, token >= 7.5 lu; the
+visibility floor (>= 70% of idle and walk frames) for every crest, and for every token and every ribbon; the two
+Bronze levies (`citizen_levy`, `slinger_levy`) are levies, have no bundle entry, and build a view without marks even
+with the marks on, while the Hoplite and the Javelineer whose sheets they share build one with. `levelMarks.test.ts`
+now expects the Before paying line to name the Bronze L4 mark.
+
+### Contact sheets (`docs/reports/img/p3-marks/bronze-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets (`default`,
+`blueYellow`, `highContrast`), at an 844 x 390 phone's 1x density (`-1x-`) and at DPR 2 density (`-dpr2-`); `-a` is
+the ten infantry and ranged troops, `-b` the rest.
+
+## Medieval round
+
+Merged origin/main-ipy06f first (6159b8bb). No tricks, no sim, content or gate change; everything stays behind
+`LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_medieval.py`, `public/art/marks/medieval.kit*`)
+
+The realm honours its fighters the way the lists honour a champion, so the three marks are the tournament's honours:
+
+- L4, a favour tied to the arm: a lady's cream silk kerchief knotted round the sleeve, a thick band, a big knot with
+  a gold bead and two broad tails with a deep green border. Second form: the same kerchief with long tails
+  (`favour_long`), tied round a beam, a rib or a caparison on the beasts and machines.
+- L7, a tournament crest: the realm's bear paw (the parchment paw on every Medieval shield and banner) carved in the
+  round and raised on a twisted oxblood and cream torse, brown fur, cream pads turned to the viewer, gold claws. It
+  is never a team colour and never soft, so it does not read as a second plume next to the team plumes most Medieval
+  helms already carry.
+- L10, heraldic mantling: the dagged cloth that falls from the back of the helm, oxblood with its cream lining
+  turned out in scallops down both edges, narrowing to a curled point with a small gold tassel, in three spring
+  segments that lean back off the head and swing in the walk.
+
+Review of my own passes at game scale, fixed before this push: the first crest, a pair of carved wings, read as a
+plume or a quill at 1x on every helm that already has a plume (now the paw, which reads as an object of its own and
+belongs to this realm); the first mantling drawn behind the head was invisible, drawn in front it was a stick across
+the face, and a broad three-tongued cut read as a glove (now the long scalloped panel, which reads as cloth); the
+first favour was a thin band that vanished on mail at 1x (now thicker, with a bigger knot and broader tails).
+
+### The spots (`_mark_spots` in all 20 Medieval unit scripts)
+
+Each spot has a docstring with its reason. The rules I held to: the paw sits on the crown of the helm, hat or hood,
+in front of a team plume where there is one, so the two read as separate shapes; a knight whose helm already carries
+a big team plume wears it on his mount's chanfron, as jousting horses did (the Destrier Knight, and the Ursa Paladin,
+whose great helm also carries a gold crown, so the paw goes on the war bear's brow); a machine wears it on its "helm"
+(the steel ram's head, the mangonel's front post, the belfry's front parapet corner) and the Lindworm between its
+horns. The favour goes round the sleeve of the arm the camera sees (a grid search of each body's visibility in idle
+and walk moved the Footman's above the elbow, the Crossbowman's to the crank forearm because the crossbow hides his
+upper arm, and the Ursa Paladin's to his pauldron); on a machine it is a long favour tied to a beam. The mantling
+roots at the back of the head or helm and leans back.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 20 of 20 at 100% |
+| Crests | 20 of 20 at 100% |
+| Mantling | 20 of 20 at 100% |
+
+The bundle `public/art/marks/medieval.json` is 98 KB; the kit page is 256 x 160 px HD.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `medieval`; `marks.en.json` names the three marks for the Before paying line
+("a favour tied to the arm", "a tournament crest on the helm", "heraldic mantling from the helm"); `sounds.ts` lists
+`marks.medieval` as a finished visual asset; `levelmarks.KIT_PIECES` knows the four new pieces. No runtime code changed.
+
+### Tests (`src/visuals/test/levelMarksAges.test.ts`)
+
+The Bronze test became one table-driven file with a row per age (Bronze and Medieval now; Gunpowder and Industrial
+add a row each). Per age: the bundle and both kit pages; all 20 troops with tiers 4/7/10 and kit pieces in idle,
+walk and attack; the age's vocabulary per tier and its second forms; the crest one piece of at least the age's floor
+(Medieval 16 lu), the moving piece at least its floor (Medieval 18 lu) and the token at least 7.5 lu; the visibility
+floor (>= 70% of idle and walk frames) for every crest, every token and every moving piece; the age's levies (from
+`LEVY_VISUALS`, Medieval's `peasant_levy`) have no bundle entry and build a view without marks with the marks on,
+while the Common whose sheet they share (the Footman) builds one with. `levelMarks.test.ts`'s "an age without its kit
+names nothing" case moved to Gunpowder.
+
+### Contact sheets (`docs/reports/img/p3-marks/medieval-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and ranged troops, `-b` the rest.
+
+## Gunpowder round
+
+origin/main-ipy06f had not moved since the Medieval round (6159b8bb is already merged). No tricks, no sim, content or
+gate change; everything stays behind `LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_gunpowder.py`, `public/art/marks/gunpowder.kit*`)
+
+The age honours its fighters the way a line regiment honours its officers, as design 2.5's table names them:
+
+- L4, a gilt gorget: the little gilt crescent an officer wore at the collar, a darker raised rim, the age's cream
+  anchor engraved on it and a black ribbon rosette at each horn. Second form: the gilt oval plate where the crossbelts
+  meet (`belt_plate`), for the Wall Gunner, who already wears a brass gorget.
+- L7, a white hackle: a bunch of short white feathers from a black silk cockade with a gold button, leaning back, each
+  feather a separate vane curling over at its tip. It is white, short and splayed, so it does not read as the tall
+  team plumes and pompoms the age's hats carry. Second form: the age's cream anchor on the same black cockade
+  (`anchor`), for a hat that already carries a feather (the Voltigeurs, the Grenadier, the Mesmerist).
+- L10, an officer's sash: crimson silk knotted at the hip, two ends hanging, each finished in a tassel head and a gold
+  fringe, in three spring segments. Second form: a crimson aiguillette from the shoulder with two gilt points
+  (`aiguillette`), for the three troops that already wear a sash (the Corsair, the Voltigeurs, the Grand Marshal).
+
+Review of my own first pass at game scale, fixed before this push: the first hackle was a round fan that read as a
+shell or a cauliflower (now separate curling feathers); the sash knotted at the front of the waist hung between the
+legs and read as a second sporran on the Highlander (now knotted at the back of the hip, so its tassels swing behind
+the thigh); the Grand Marshal's hackle floated above the charger's head and the Balloon Admiral's was hidden by the
+envelope.
+
+### One departure from the table: the gorget sits at the collar's near side, not at the throat
+
+A visibility search of every Gunpowder body found the throat hidden in almost every idle and walk frame: these
+chibi heads sit on the chest, and the muskets, swords, bombs, drum and blunderbuss are held across it. So the gorget
+hangs at the collar on the near side, where the collar shows over the near shoulder (seen in 100% of frames on every
+humanoid and rider). Only the Voltigeurs and the Coehorn's gunner show the throat, so theirs sits there. The Balloon
+Admiral's sits behind his telescope arm (71%, the best on that body). At game scale the two places are a few pixels
+apart, and the piece is still the age's gorget. If the reviewer wants the throat or a different token, say so.
+
+### The spots (`_mark_spots` in all 20 Gunpowder unit scripts)
+
+Each spot has a docstring with its reason. The hackle goes on the side of the hat (on the feather bonnets of the
+Highlander and the Bagpiper, where Highland regiments wore it) and leans back. A rider whose hat already carries a
+plume (the Hussar, the Grand Marshal) gives the hackle to his horse's headstall, as the Medieval knights gave their
+crest to the chanfron. The Balloon Admiral's is pinned to the gondola's back corner beside him, the machines'
+(the Bronze Cannon, the Rocket Cart, the Coehorn) to their gunners' caps. The sash is knotted at the back of the hip,
+except where something covers it there (the Coehorn's mate, so his is at the near hip; the riders, whose sash hangs
+from the waist over the saddle; the Balloon, whose sash hangs over the gondola's side).
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 18 at 100%, the Rocket Cart's gunner 86%, the Balloon Admiral 71% |
+| Crests | 20 of 20 at 100% |
+| Sashes and aiguillettes | 18 at 100%, the Drummer Boy 93%, the Powder Monkey 86% |
+
+The bundle `public/art/marks/gunpowder.json` is 95 KB; the kit page is 256 x 208 px HD.
+
+At 1x the white hackle on the Grand Marshal's white charger reads as a bump with a black cockade, weaker than on the
+dark horses; the L4 gorget, like every age's token, is meant to read close up and at DPR 2, not at 1x.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `gunpowder`; `marks.en.json` names the three marks ("a gilt gorget at the
+throat", "a white hackle on the hat", "an officer's sash with gold tassels"); `sounds.ts` lists `marks.gunpowder` as a
+finished visual asset; `levelmarks.KIT_PIECES` knows the six new pieces. No runtime code changed.
+
+### Tests
+
+`levelMarksAges.test.ts` gains the Gunpowder row: the six pieces, the tiers' forms, the seven second forms (now a
+list, so one card can wear two), crest at least 14 lu, moving piece at least 18 lu, token at least 7.5 lu, the
+visibility floor for every crest, token and moving piece, and the age's levies (`militiaman` on the Corsair's
+sheet, `picket_rider` on the Cuirassier's) unmarked while the Commons whose sheets they share are marked.
+`levelMarks.test.ts`'s "an age without its kit names nothing" case moved to Industrial.
+
+### Contact sheets (`docs/reports/img/p3-marks/gunpowder-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and support troops, `-b` the rest.
+
+## Industrial round
+
+Merged origin/main-ipy06f at f40ed382 first (drop 3's G3a gate and drop 2's F2 round 2; none of it touches the marks).
+Drop 2's Industrial cards are built on their current silhouettes, as the GO asks. No tricks, no sim, content or gate
+change; everything stays behind `LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_industrial.py`, `public/art/marks/industrial.kit*`)
+
+The age honours its fighters the way the works and the flying corps honour their own, as design 2.5's table names
+them:
+
+- L4, a long-service medal: a bronze disc with a raised rim and the age's cream cog in relief, on a short ribbon
+  striped green, cream, green, under a brass pin bar. On a machine the same medal is a plate, larger.
+- L7, brass-rimmed goggles on the cap: two big round smoky lenses in thick brass rims with a white glint, a leather
+  strap behind, pushed up to sit on the cap. Second form, the age's cog: the cream cog in a brass rim on a short brass
+  stem. It is design 2.5's machine finial, and the crest of every troop that already wears goggles or spectacles
+  (the Harpoon Gunner, the Sapper, the Dispatch Rider, the Steam Driller, the Spark Scientist, the Clockwork Tinker),
+  so a mark never repeats what the troop already wears. Eleven of the twenty wear the cog, nine the goggles.
+- L10, an ace's silk scarf: a long bottle-green silk scarf with cream spots, knotted at the collar, hanging back over
+  the shoulder, a cream band and a cream fringe at its end, in three spring segments. Second form, a foreman's brass
+  whistle on a plaited dark lanyard, for the three troops that already stream a scarf or neckerchief (the Carbineer,
+  the Sapper, the Dispatch Rider).
+
+Review of my own first pass at game scale, fixed before this push:
+
+- The table's ace's scarf is white, and my first scarf was ivory. On the contact sheet it vanished into the cream
+  shirts and rolled sleeves that much of the age wears, and read as a bandage. It is now bottle green with cream
+  spots, darker than every team tone in all three presets. If the reviewer wants the white scarf of the table, the cost is
+  that it is not seen on the Riveter, the Bomb Bowler or the Steam Driller.
+- The scarf first stuck straight out behind the shoulder like a stick. It is now wider and hangs down and back.
+- The first medal was a dot at DPR 2. Its disc is larger and its ribbon shorter, and the token size went from 8 lu
+  to 9 lu.
+- The cog floated well above the Armoured Train's turret and the Steam Tractor's canopy: both rigs are modelled small
+  and scaled up, and I had given post-scale coordinates. Both now stand on their roofs.
+
+### Placement and one departure from the table
+
+The neck is hidden behind the chin in every Industrial body's idle and walk, as it was in Gunpowder. So the scarf is
+knotted at the near side of the collar, where the collar shows over the near shoulder, and the medal is pinned at the
+near breast by the shoulder, just below it. The machines carry the medal as a plate on the hull or boiler, the cog
+on the turret, casemate, canopy or head, and the scarf on their visible crewman (the Land Dreadnought's rear gunner,
+the Armoured Car's commander, the Armoured Train's roof gunner, the Steam Tractor's driver) or, for the Steam Golem,
+round its neck behind the head. Each unit's `_mark_spots` has a docstring with its reasons.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 18 at 100%, the Bomb Bowler and the Harpoon Gunner 86% |
+| Crests | 20 of 20 at 100% |
+| Scarves and lanyards | 20 of 20 at 100% |
+
+The bundle `public/art/marks/industrial.json` is 103 KB; the kit page is 256 x 184 px HD.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `industrial`; `marks.en.json` names the three marks ("a long-service medal",
+"brass-rimmed goggles on the cap", "an ace's silk scarf"); `sounds.ts` lists `marks.industrial` as a finished
+visual asset; `levelmarks.KIT_PIECES` knows the five new pieces. No runtime code changed. All five marked ages now
+have their kit, so `levelMarks.test.ts`'s "an age without its kit names nothing" case moved to Modern.
+
+### Tests
+
+`levelMarksAges.test.ts` gains the Industrial row: the five pieces, the tiers' forms, the fourteen second forms,
+crest at least 14 lu, moving piece at least 18 lu, the visibility floor for every crest, token and moving piece, and
+the age's levy (`volunteer`, on the Riveter's sheet) unmarked while the Riveter is marked.
+
+### Contact sheets (`docs/reports/img/p3-marks/industrial-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the machines.
+
+## FIX round (review 4: Medieval FIX, Bronze and Industrial S2s, the Lv 4 rule)
+
+Merged origin/main-ipy06f f2ba3e4e first (clean). Every item below is behind the same switch.
+
+### Medieval 1: the mantling is one long cloth, not a banded oval
+- `kit_medieval.py` rebuilds the mantling as one narrow cloth, 22 lu long at its class (segments 6, 8 and 8 lu) and
+  about 6.5 lu wide at the root. The front edge is plain and tapers into the point; the trailing edge has three dags
+  between 8 and 20 lu; the cream lining is one turned-back strip along the trailing edge; a gold tassel hangs at the
+  point. The 20 troops' spots go from 18 lu at turn -25 to 22 lu at turn -50, so it hangs back from the helm, not
+  down the cheek.
+- The bands were the spring joints: each lower segment's top edge drew its outline across the cloth. `render_kit.py`
+  now renders a seamless segment twice (with and without its outline) and takes the bare render for the rows just
+  under its anchor, fading in over 0.8 lu (`SEAMLESS`, `SEAM_BELOW_LU`, `SEAM_FADE_LU`). The outline stays everywhere
+  else, so the cloth keeps its ink line at the sides and the point.
+
+### Medieval 2: beasts and machines
+The mantling now roots behind the paw and leans back along the neck or beam: Destrier Knight (horse's neck, 24 lu,
+turn -55), Ursa Paladin (26 lu, -55), Lindworm (26 lu, -60, back on the neck, clear of the eye), Battering Ram (on the
+beam behind the ram's head, turn -80), Mangonel and Belfry (22 lu, -50). Their docstrings say so.
+
+### Medieval 3 and 4: the favour on steel, and favour_long
+- Every favour part sits on a dark rim at least 1 lu wider all round (`BORDER` darkened to #203B2C, `RIM = 1.0`,
+  drawn behind all the cream at `RIM_Y`), so the knot and tails keep their outline on light steel.
+- favour_long is a narrow upright loop round the beam, knotted under it, with both tails streaming back and parting.
+  A first try with tails splayed evenly both ways read as an awareness ribbon (a borrowed symbol, an AI-tells risk),
+  and a band wound twice read as a block; the streaming tails read as a knotted kerchief in the battle at 844x390.
+
+### Bronze S2: the Minotaur's ribbons
+The ribbons are tied behind the near ear (`head`, (-12, -4, 63), 18 lu, turn -35) and hang down the back of the neck,
+clear of the face in idle, walk and attack (seen 0.81 of idle and walk frames).
+
+### Industrial S2: the lanyard is gone; these three wear the scarf on the hat
+I tried the reviewer's fix: a plaited tan cord round the neck with a brass whistle. On the Carbineer the cord is still
+drawn over the carbine arm, because a mark cannot go between a troop's arm and its torso (a "front" mark draws over
+the whole frame, a "behind" mark under the whole body, where the cord is hidden). So the lanyard is dropped. The
+Carbineer, the Sapper and the Dispatch Rider, who already wear their own neckerchief, tie the L10 scarf round the back
+of their hat instead, streaming back above their own scarf and clear of the weapon (all seen 1.00). The kit, the
+tier table and the test now have no lanyard.
+
+### The Lv 4 rule, measured on every age
+- A new token ink line: a token's outline is darker than the units' line (`TOKEN_INK_FACTOR` 0.22, `TOKEN_INK_MAX_V`
+  0.11), because the shared line, a mid grey on cream, failed the 40-level edge rule on mid-tone cloth.
+- A measuring tool (outside the repo) shoots all 20 troops at L1, L4 and L7 at DPR 2 density, both teams, all three
+  presets, finds each token as the L4-minus-L1 difference and each crest as L7-minus-L4, and checks the token's area
+  against its crest's (at most 0.5) and its outer edge against the surface around it (at least 40 levels).
+- Result after the fixes: 600 tokens on 100 troops, 594 pass. Token sizes on 34 troops went down toward 7.5 lu
+  (troops) or 12 lu (beasts and machines), or their crest went up (by at most 25%) so the token stays under half the
+  crest; the Cretan Archer's wreath moved to his upper arm and the Armoured Train's medal off the team band (both
+  sank in the high-contrast preset). Six readings fail and are not real: the Lindworm on team b (0.76; its crest is
+  half hidden behind the other team's Lindworm on the sheet; team a measures 0.48) and the Cave Pup (a summon with no
+  marks, whose idle drifts between shots).
+- `levelMarksAges.test.ts` now keeps every token at 7.5-14 lu and under 0.72 of its crest's size, and every moving
+  piece's chain at least 16 lu long (20 lu for the mantling).
+
+### Optional S3s done
+- Goggles: pushed up off the crown, so the rims stand above the cap's outline.
+- Hackle: two loose barbs of unequal length split off each feather's tip, and the feather lengths vary, so the top
+  edge is frayed, not a scallop shell.
+
+### Checks
+levelMarks, levelMarksAges and levelMarksRelease: 81 of 81 (with the eight new tests). Full vitest: 10,756 passed,
+3 skipped. Typecheck, eslint and `npm run build` are clean. Contact sheets regenerated for all five ages (the token
+ink line changed every kit). Battle at 844x390 DPR 2 with Medieval troops at L1/L4/L7/L10: the mantling hangs back
+from the helm as cloth, the favours keep their rim, and favour_long reads on the Ram and the Lindworm.
+
+## Modern round
+
+The orchestrator asked for "the next ages" after the FIX round, so Modern follows on today's silhouettes, as drop 2's
+ages did. One risk: the design (5, item 5) puts Modern's marks with drop 3's art wave. If drop 3 changes these bodies,
+the spots move with them (the kit stays).
+
+### The kit (`art/blender/marks/kit_modern.py`, `public/art/marks/modern.kit*`)
+- L4 `patch`: a unit patch, an arched shield of blue-black twill with a merrowed khaki edge, and Pebble, the game's
+  own mascot, as a pale round pebble with two dark eyes. Dark field and light edge, so it keeps 40 levels of edge
+  contrast on khaki, olive and both team tones. On machines and planes the same patch, larger, as painted nose art.
+- L7 `scrim`: helmet scrim with sprigs, a low dark net cap with crossing cords and four leafy sprigs fanning up and
+  back. The second form, `foliage`, is five leafy branches lashed upright with a cord and a brass clip: the field
+  camouflage of the machines and planes, and the crest of the Ghillie Sniper, who already wears foliage on his hood.
+  The leaf green is lighter and yellower than the troops' olive drab, so the sprigs never sink into a helmet.
+- L10 `cape`: a shelter-half cape in leaf green with sand, bark-brown and dark-green blotches (three-lobed, never a
+  star), two folds, a darker hem and a brass toggle at the collar. Three segments of 6, 7 and 7 lu, seamless as the
+  mantling (no joint shows), each blotch wholly inside its segment.
+
+### The spots (`_mark_spots` in all 20 Modern unit scripts)
+- Infantry: the patch on the near upper sleeve (the Bazooka Trooper's lower, clear of the launcher), the scrim on the
+  crown of the helmet, the cape from the nape, streaming back (the Sandbag Carrier and the Bazooka Trooper root it a
+  little higher, above the bag and the launcher). The Mortar Team's loader wears them; his mate wears none.
+- Machines: the patch on the hull or cab side as nose art, the foliage on the engine deck or the back of the turret
+  or casemate, the cape on the commander or driver in the hatch.
+- Planes: the patch on the pod, fuselage or nose; the foliage on the tail boom (Gyrocopter), behind the cockpit (Dive
+  Bomber) and on the dorsal turret (Sky Fortress); the cape on the pilot's shoulders under his own scarf, or on the
+  dorsal gunner.
+- Every token, crest and cape is seen in at least 70% of idle and walk frames (the lowest: the Sandbag Carrier's cape,
+  0.71). The Lv 4 rule holds on all 120 token readings (contrast at least 42, token area at most 0.50 of its crest),
+  after the six machines' crests went up to 20.5-21 lu and the Sky Fortress patch down to 12.5 lu.
+
+### Runtime and copy
+`MARKS_AGES` and `MARKED_AGES` include Modern; the manifest has `marks.modern`; `marks.en.json` names the three
+pieces ("a unit patch", "helmet scrim with sprigs", "a camouflage cape").
+
+### Tests
+`levelMarksAges.test.ts` has a Modern row (pieces, tiers, the eight foliage crests, crest at least 14 lu, moving
+piece at least 18 lu, chain at least 20 lu). Marks tests 92 of 92; full vitest 10,767 passed, 3 skipped; typecheck,
+eslint and the build are clean. Battle at 844x390 DPR 2 (Riflemen against Tankettes, Bazooka Troopers against
+Gyrocopters, L1/L4/L7/L10): the sprigs, the foliage and the patches read; the capes read as cloth behind the troops.
+
+### Contact sheets (`docs/reports/img/p3-marks/modern-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the
+first and second ten by name.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -195,18 +587,21 @@ Still open:
 ## Questions
 
 1. (Answered in round 1: levies wear no marks.)
-2. Is the L4 token's size (7-13 lu) right, given it is lost at 1x? A larger token would read in battle but would
-   compete with the crest.
+2. (Answered in review 4: no bigger; contrast instead. Applied in the FIX round.)
 3. (Answered in round 2: AUDIO makes the sound; the switch waits for it.)
 
 ## Summary
 
-- Phases done: phase 1's pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's look
-  beats, the Before paying line, Home's island with real levels, the contact sheet, the measurements, and round 1's
-  FIX (five crests, all humanoid tokens, no marks on levies), and round 2's (the Elk's crest, the Bonker's tassel, the
-  levy view test, the moment's placeholder sound and its release gate).
+- Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
+  look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
+  the Bronze, Medieval, Gunpowder and Industrial rounds of the marks GO (each age's kit, its marks on all 20 of its
+  troops, the tests, the contact sheets), and the FIX round for review 4 (the Medieval mantling, its placement on
+  beasts and machines, the favour's rim and favour_long, the Minotaur's ribbons, the scarf in place of the lanyard,
+  the Lv 4 rule measured and met on all five ages, goggles and hackle).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, and the owner's look.
+- Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Future and Cosmic (one per
+  round), and a check of Modern's spots if drop 3 changes those bodies.
 
-Last pushed commit: 095da067 (round 2), plus this line.
+Last pushed commit: c25ef019 (the Modern round), plus this line.

@@ -223,6 +223,7 @@ def build(rig):
     H.pin_head(rig, (-19.07, 47.0), joint="driver", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _boiler_detail(rig, face):
@@ -252,6 +253,15 @@ def _tender_detail(rig):
                           (2.0, 3.0, 42.4, 2.6), (7.0, -9.0, 41.6, 2.2)):
         g.blob((-22.0 + dx, dy, dz), (r, r * 0.9, r * 0.7), p=2.0)
     rig.part("hull", g, COAL_LUMP, outline=0.4)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
+    plate on the boiler's side; the cog as a finial on the canopy over the driver (the driver's flat cap is too
+    small and too often hidden for goggles); the scarf on the driver, streaming back from his collar."""
+    rig.mark_spot_at("token", "hull", 10.0, 45.0, 12.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "hull", (-18.0, -2.0, 66.0), 18.0, 7, "cog")
+    rig.mark_spot_at("motion", "driver", -24.0, 50.0, 18.0, 10, "scarf", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

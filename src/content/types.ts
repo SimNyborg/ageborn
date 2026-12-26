@@ -169,6 +169,18 @@ export interface AllAgesCapsules {
 export interface CapsuleTables {
   /** Clay → Aeon: the ladder, lowest first; a tier's index is its place here. */
   tierOrder: CapsuleTier[];
+  /**
+   * The save encoding of the Sundial bag: `SaveDoc.capsules.bag` holds places in this list (frozen at the
+   * seven-tier ladder, so an old bag reads the same; item 55 P1).
+   */
+  bagCodes: CapsuleTier[];
+  /**
+   * Retired tiers (item 55 P1), outside `tierOrder`: a capsule of one still in the tray opens as `holds`
+   * (a live tier its cards already meet), and a fixed reward or bag slot of one is rolled as `grants` (a live
+   * tier at least as high as `holds` that makes the old tier's guarantees; it may hold fewer copies and less
+   * Amber than the old tier, as Jade's Silver does).
+   */
+  retired: Partial<Record<CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }>>;
   /** The tier table of Arenas 1-2 and the onboarding script (A6.4); see `allAges` for Arena 3 and up. */
   tiers: Record<CapsuleTier, CapsuleTierDef>;
   /** Stacks, copies and Amber from Arena 3 on (A6.4 all-ages table); read through `capsuleTierFor`. */
@@ -256,6 +268,8 @@ export type GateReward =
   | { kind: 'capsule'; tier: CapsuleTier }
   | { kind: 'ageUnlock'; ages: AgeId[] }
   | { kind: 'conquestUnlock' }
+  /** Item 55 design-8: Arena 3's capsules roll the all-ages table (more cards and Amber), shown in Conquest's place. */
+  | { kind: 'biggerCapsules' }
   | { kind: 'skin'; skin: SkinId }
   | { kind: 'wardenJoins' };
 
@@ -431,6 +445,11 @@ export interface GeneralDef {
   signatureCards: CardId[];
   /** Two portraits on one bot (Ada & Ivo; A7.4). */
   portraits: number;
+  /**
+   * Item 55 design-4: the weights of whoever is in charge in each age (Ada & Ivo: Ada builds and holds, Ivo pushes).
+   * The bot swaps to an age's set when it reaches that age; an age without one keeps `weights`. Absent elsewhere.
+   */
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
   /** What the VS screen must disclose (A7.1, A7.4), as i18n keys. */
   disclosureKeys: string[];
   nameKey: string;
@@ -1195,6 +1214,18 @@ export interface AgeRosterShape {
    * twice there. Absent on every live age.
    */
   kits?: number;
+  /**
+   * The age's Album section in headed groups, in this order (item 15's merged Future: the City, the Fleet and the Moon
+   * crews, 3.2 and 5.8). Art direction and copy, not a rule. Each of the age's cards is in exactly one group; absent:
+   * one list, as on every live age.
+   */
+  albumGroups?: AlbumGroup[];
+}
+
+/** A headed group of an age's Album section: its heading (an EN key) and its cards. */
+export interface AlbumGroup {
+  key: string;
+  cards: CardId[];
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;

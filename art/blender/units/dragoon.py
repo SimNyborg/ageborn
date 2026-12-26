@@ -303,6 +303,16 @@ def build(rig):
     G.smoke_cloud(rig, "root", (58.0, -18.0, 40.0), size=1.1, name="smoke_lo")
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at the rider's collar on the near side, the white hackle on the side of the brass helmet, in front of its black
+    horsehair mane, and the crimson sash at the rider's waist, hanging over the saddle."""
+    rig.mark_spot_at("token", "karm_r", 0.0, 81.0, 9.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "khead", (-3.0, -2.0, 104.0), 16.0, 7, "hackle")
+    rig.mark_spot_at("motion", "ktorso", -2.0, 62.0, 18.0, 10, "sash", turn=-20, surface=False)
 
 
 def _damage_spots(rig):

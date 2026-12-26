@@ -297,6 +297,7 @@ def build(rig):
     H.pin_head(rig, (3.28, 48.79), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
     # the match cord in the far hand: a coiled cord with a glowing, smoking tip
     lx, ly, lz = HL
@@ -310,6 +311,16 @@ def build(rig):
     rig.joint("wisp", "match", (lx + 3.6, ly - 1.4, lz + 13.0), hidden=True)
     g = Geo().sphere((lx + 4.6, ly - 2.0, lz + 14.0), 1.8, cuts=3).sphere((lx + 3.2, ly - 2.0, lz + 17.0), 1.5, cuts=3)
     rig.part("wisp", g, B.SMOKE, finish="dust", outline=0.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at his collar on the near side, where it shows over the shoulder (his chin and his weapon hide the throat
+    itself); his mitre already carries a cream tuft, so the crest is the second form, the cream anchor on a black
+    cockade at the mitre's side; the crimson sash knotted at the back of the hip."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 38.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "cap", (-2.0, -2.0, 72.0), 14.0, 7, "anchor")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", team=True, turn=-20, surface=False)
 
 
 def _damage_spots(rig):

@@ -239,6 +239,17 @@ def build(rig):
     H.pin_head(rig, (2.14, 48.23), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at the throat, which shows above his low-carried musket; the shako's tall plume is already a feather, so the
+    crest is the cream anchor on a black cockade beside it, and he already wears a cream sash, so the moving piece
+    is the crimson aiguillette from the near shoulder."""
+    rig.mark_spot_at("token", "torso", 5.0, 33.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "hat", (-5.0, -2.0, 70.0), 14.0, 7, "anchor")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "aiguillette", team=True, turn=-5, surface=False)
 
 
 def _damage_spots(rig):

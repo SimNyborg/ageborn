@@ -74,3 +74,65 @@ Across all four ages these hold: the HP bar is never covered (the lifted bars si
 Bronze wreaths, Gunpowder gorgets and Industrial medals pass this today; the Medieval favour on steel does not (item 3). Bigger tokens at 12-13 lu would come within 1-2 lu of the 14-lu crest floor and add blobs without making L4 readable at 1x.
 
 Orchestrator: fix Medieval items 1-3 (and 4 if cheap), the Bronze and Industrial S2s, then the next ages. The orchestrator merges the branch once Medieval passes (it is behind LEVEL_MARKS_LIVE, so nothing is live before the switch).
+
+## p3-marks phase 2 round 2 (REVIEW4): PASS, merged
+e7ccff2 (Medieval fixed, the Bronze and Industrial S2s closed, the Lv 4 rule across the ages, and the Modern round's first look) is on main-ipy06f, behind LEVEL_MARKS_LIVE. Two S3s ride along: favour_long on the machines and the Lindworm reads more like a pinned badge than a tied kerchief up close, and the Carbineer's L4 medal touches the edge of the carbine stock in idle and walk (nudge it 2-3 lu up and out). Next: the remaining ages your brief names, with the same review at game scale.
+
+
+## p3-marks Future and Cosmic rounds: FIX (REVIEW, orchestrator's local review round 6, 2026-12-26)
+
+Fix the two items below (both confirmed by a second reviewer), push, mark READY FOR REVIEW: <sha> in your report.
+
+## p3-marks round 3 (Future and Cosmic): FIX
+
+Reviewed commit: 7d164198 (merge of origin/p3-marks a9c78cc9 into 50048107; new since the last PASS: 87a66503 the Future round, 5d5680b7 the Cosmic round, plus the Carbineer medal nudge). The merge was clean. package-lock.json is identical to wt-orch-check, so node_modules was linked.
+
+### Checks run
+- `tsc --noEmit -p tsconfig.json`: exit 0. `-p tsconfig.node.json`: exit 0.
+- eslint on the touched sources (store.ts, sounds.ts, cardDetail/levelMarks.ts, levelMarks.test.ts, levelMarksAges.test.ts): 0 errors (marks.en.json is outside the lint config).
+- vitest: levelMarks, levelMarksAges, levelMarksRelease, i18n, screens/strings: 5 files, 125 of 125 pass. visuals manifest, provider, damage, matchMemory: 4 files, 911 of 911 pass.
+- Diff scope: no change under src/sim, src/ai, src/meta, src/core, src/content, public/art/units or public/art/damage. The 41 unit scripts only gain `_mark_spots` (inside the no-skin branch), and carbineer.py moves its medal. Kit pages are 256x164 (Future) and 256x172 (Cosmic), within the earlier ages' range.
+- Dev server on 5305 with `?dev=1&marks=1`:
+  - The contact sheets at 0.915 px/lu, at 1x and DPR 2, for Future, Cosmic and Modern (idle). Also the L1 against L4 columns at DPR 2 for 14 humanoids per age.
+  - Close looks at zoom 2 to 4 (idle, walk, attack) of every machine and second-form troop.
+  - Frame series in walk and attack for the Walker Mech, Crab Mech, Particle Cannon, Drone Carrier, Star Legionnaire, Crystal Guard, Asteroid Golem, Star Fighter, Hover Tank, Mothership, Star Leviathan, Nova Thrower and Graviton Halberdier. The Void Skimmer and Star Mortar in idle.
+  - Real battles in the capture page (real sim, real atlas views, unit HP bars on) at 844x390 DPR 2, framed at 0.915 px/lu. All 20 Future troops and all 20 Cosmic troops ran in four waves of five on both teams at L1/L4/L7/L10, captured at +0.7 s and +2 s. Neighbour battles: Modern against Future at 844x390 DPR 2, and Future against Cosmic at 1280x720 DPR 1 and at 844x390 DPR 1.
+  - One Star Legionnaire L10 and one Pulse Trooper L10 tracked frame by frame through walk and attack.
+- No layout code changed, so the 47 px notch check does not apply.
+
+### What passes
+- Rules: sim, content, gates, unit sheets and damage bundles are unchanged. Everything stays behind `LEVEL_MARKS_LIVE = false`. `MARKS_AGES` and `MARKED_AGES` both list all eight ages, and a test holds them together. The manifest picks up `marks.future` and `marks.cosmic` through `MARKS_AGES`. The release list has both kits as non-placeholder. The strings are in i18n. The Before paying test now expects Cosmic's line.
+- Future's own material: the mint is the hardlight the age already uses (the drop-3 hardlight walls). It is drawn flat, with no glow or additive light, and always in a navy frame, so it never merges with the troops' own lights.
+  - The L7 fin changes the silhouette at 1x on every humanoid, on both teams and next to Modern's scrim.
+  - The vane reads as a finial on the Walker Mech, Repair Drone, Particle Cannon, Drone Carrier and Photon Knight.
+  - The L4 stripe reads at DPR 2 as a dark plate with mint bars, apart from the troops' own arm stripes.
+  - The L10 ribbons hang from the back and never cross a face.
+- Cosmic's own material: the lilac is the age's crystal, cut into facets and set in void and gold. The cut edge keeps it readable on star-white plates and void suits, and against the moon backdrop.
+  - The L7 shards read at 1x as a pale crown, also on the purple hoods (Starwarden, Warp Stalker).
+  - The spire reads on the Crystal Guard, Golem, Hover Tank and Star Fighter.
+  - The L4 stud reads at DPR 2 as a dark-set diamond on every humanoid I checked.
+  - The chimes read as a small hanging cluster.
+  - The big machines' marks read at game scale (Mothership, Leviathan, Swarm Matron). The scale-trap fix the report describes works on the Hover Tank, Mothership, Star Leviathan and Golem.
+- Tracking: the marks follow the Walker Mech through its attack despite its known attack-frame mismatch. The Void Skimmer's and Star Mortar's idle look right.
+- The standard matches the earlier rounds: one placement rule per age, levies and summons unmarked, no team colour in any mark.
+- AI-tells pass (rules 1-6, 11): yes on the vocabulary, the copy and the material for both ages. The only failure is rule 6 (attached where it would be), on the two crests below.
+
+### FIX items
+1. **S2. The Crab Mech's vane floats in the air above its shell, in every clip, at L7 and L10, on both teams.**
+   - Where: `art/blender/units/crab_mech.py` line 205, `rig.mark_spot("crest", "hull", (8.0, -2.0, 70.0), 20.5, 7, "vane")`.
+   - What I saw: the vane's navy knob sits about 5 lu above the shell top, so the mint capsule hangs with clear air under it. This holds in idle, every walk frame and every attack frame. At 844x390 DPR 2 in battle it reads as a floating mint pill.
+   - Evidence: `p3-marks/ev-crab-vane-battle-dpr2.png` (battle, 3x), `ev-crab-vane-idle-zoom4.png` and `ev-crab-vane-walk-attack.png`.
+   - Cause: this is the same trap the report found in Cosmic. The crab is built under `rig.joint("body", "root", ..., scale=S)` with `S = 1.15`, so a crest given in char space is scaled again.
+   - Fix: give the crest position in unscaled space, so the mast's root sits on the shell top. The shell top is about HULL_Z + 11 in model space, so z is about 57 before scale. Mark it "body-scaled by S" as the Cosmic scripts do. Then rerun the marks anchors pass and look at idle, walk and attack at zoom 4.
+2. **S2. The Star Legionnaire's spire comes off the helmet in attack (L7 and L10, both teams).**
+   - Where: `art/blender/units/star_legionnaire.py` line 377, `rig.mark_spot("crest", "head", (2.0, -2.0, 76.8), 18.0, 7, "spire")`.
+   - What I saw: in walk the spire is close to the fin, but in the attack frames it stands 3 to 7 lu in front of and above the fin's point. At 844x390 DPR 2, and also at 1x, it reads as a lilac crystal hovering in front of the helmet. Attack is where a front-line troop spends most of a battle.
+   - Evidence: `ev-legionnaire-spire-frames.png` (one tracked unit in battle, 3x: walk frame 5, then attack frames 13 to 19), `ev-legionnaire-spire-attack-dpr2.png`, `battle-cosmic-w1-right-2x.png` and `battle-future-cosmic-phone1x-2x.png`.
+   - Cause: the root is not on the helmet. The violet fin's tip is at about (-6, 77) and its leading edge at (-2, 74) (lines 234-235), so x = +2 at z = 76.8 is several lu in front of the fin, in the air. In idle the 3/4 view hides this; once the head pitches forward in attack, the offset shows.
+   - Fix: seat the root on the fin, for example at the tip (about -6, -2, 76) or on the leading edge (about -2, -2, 74). Then rerun the anchors pass and check attack, attack_b, attack_c and hit at zoom 3.
+   - Consider a test that checks the crest root against the body. Neither defect is caught by the visibility floor, which counts frames where the mark is seen, not frames where it touches the body.
+
+### Nits
+- The Void Skimmer's chimes (`void_skimmer.py`, `mark_spot_at("motion", "head", -8.0, 43.3, ...)`) hang over the front of the near shoulder pad and chest, not from the back of the helmet as its docstring and the report say. The Asteroid Golem's chimes also hang in front of its near arm. Both read as small pale clusters at game scale, so this is optional. Also, the Void Skimmer's docstring says the stud is on the back plate, but the code puts it on the belt.
+- The Star Legionnaire's spire tip reaches the bottom edge of the lifted HP bar in some attack frames. It does not cover the bar.
+- In `MARK_ASSETS` (sounds.ts), future and cosmic sit before industrial. Age order would read better.

@@ -54,7 +54,7 @@ describe('onboarding script (A6.5)', () => {
     expect(c2?.capsule.contents.stacks.filter((x) => x.isNew).map((x) => x.card).sort()).toEqual(['friar', 'onager']);
     // Capsule 3 is the first Supply Capsule, granted right after capsule 2 (A15.4); the script
     // overrides its tier: still the scripted Bronze.
-    expect(c3?.capsule).toMatchObject({ kind: 'daily', tier: 'bronze', startTier: 'bronze', scriptIndex: 3 });
+    expect(c3?.capsule).toMatchObject({ kind: 'script', tier: 'bronze', startTier: 'bronze', scriptIndex: 3 });
     expect(c3?.climbs).toBe(0);
     expect(c3?.capsule.contents.stacks.filter((x) => x.isNew).map((x) => x.card)).toEqual(['log_roller']);
     // Capsule 4: the first Epic, random and unowned.

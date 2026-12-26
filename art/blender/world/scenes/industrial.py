@@ -841,15 +841,13 @@ def vg_sky(arr, f):
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
     for (x, base, w, h, seed, peaks) in ((300, -272, 96, 18, 41, [(0.0, 1.0, 0.45)]), (760, -262, 130, 24, 42, [(-0.1, 1.0, 0.4), (0.35, 0.7, 0.3)]),
                                          (1010, -276, 80, 15, 43, [(0.0, 1.0, 0.5)]), (-140, -284, 110, 20, 44, [(0.1, 1.0, 0.42)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+        skies.far(sky, "bank", x, base, w, h, seed, skies.TONES_FAR)
     for (x, y, w, h, seed) in ((560, -300, 210, 7, 51), (1300, -296, 160, 6, 52), (-60, -318, 180, 6, 53)):
         sky.wisp(x, y, w, h, skies.STREAK, seed=seed, n=3)
-    skies.cu(sky, 640, -352, 190, 50, [(-0.25, 1.0, 0.32), (0.3, 0.72, 0.26)], 45, skies.TONES_MID, lean=0.07)
+    skies.scu(sky, "roll", 640, -352, 280, 34, 45, skies.TONES_MID)
     # the towers over the massifs: the left one the biggest, building; its base a dark flat band just over the summit
-    skies.cu(sky, 150, -452, 420, 160, [(-0.32, 0.82, 0.26), (0.02, 1.0, 0.3), (0.42, 0.62, 0.22)], 46, skies.TONES_NEAR, lean=0.06,
-             r_top=0.12, r_bot=0.21, height_k=0.7)
-    skies.cu(sky, 1240, -420, 330, 118, [(-0.2, 1.0, 0.3), (0.32, 0.7, 0.24)], 47, skies.TONES_NEAR, lean=0.07, r_top=0.13, r_bot=0.22,
-             height_k=0.7)
+    skies.scu(sky, "shelf", 150, -452, 560, 84, 46, skies.TONES_NEAR)
+    skies.scu(sky, "roll", 1240, -420, 440, 64, 47, skies.TONES_NEAR)
     for (x, y, w, h, seed) in ((-90, -446, 150, 8, 61), (420, -470, 120, 7, 62), (1460, -424, 140, 8, 63), (960, -440, 110, 6, 64)):
         sky.wisp(x, y, w, h, (0xF2F4F4, 0xE4E9EC, 0xD2DAE0), seed=seed, n=3, torn=0.5)
     arr = sp.ground_light(arr, f, shadows=[(1240, -300, 300, 120)], top=-560, bottom=-150, shade=0x4C5868, ks=0.3, seed=48, columns=True)
@@ -1854,13 +1852,10 @@ def zd_sky(arr, f):
     for (x, base, w, h, seed, peaks) in ((120, -236, 90, 16, 21, [(0.0, 1.0, 0.45)]), (1030, -240, 120, 20, 22, [(-0.1, 1.0, 0.4), (0.3, 0.7, 0.3)]),
                                          (1380, -232, 80, 14, 23, [(0.0, 1.0, 0.5)]), (-160, -270, 150, 34, 24, [(-0.2, 1.0, 0.36), (0.3, 0.7, 0.3)]),
                                          (1240, -300, 180, 44, 25, [(-0.25, 1.0, 0.3), (0.28, 0.74, 0.26)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR if base > -260 else skies.TONES_MID)
+        skies.far(sky, "bank", x, base, w, h, seed, skies.TONES_FAR if base > -260 else skies.TONES_MID)
     # (item 56 review round 2 nit: the cumulus sat dead centre behind the mast, a backdrop) off the mast to the right,
     # its tower leaning downwind, so it reads as weather passing over
-    lobes = sp.heap(800, -226, 540, 160, peaks=[(-0.34, 0.72, 0.24), (0.06, 1.0, 0.3), (0.4, 0.78, 0.24)], seed=32, lean=0.16, r_top=0.12, r_bot=0.22,
-                    density=0.62)
-    sp.paint_heap(sky, lobes, -226, -416, (0xE6E9EB, 0xB0B9C3, 0x848F9D, 0x6A7685), height_k=0.75, v0=0.5)
-    sp.base_band(sky, 800, -226, 520, 26, 0x687482, 0x7E8A98, seed=32)
+    skies.scu(sky, "shelf", 800, -226, 660, 96, 32, (0xE6E9EB, 0xB0B9C3, 0x848F9D, 0x6A7685), band=0.22, height_k=0.75, v0=0.5)
     arr = sp.ground_light(arr, f, shadows=[(800, -200, 460, 40)], top=-280, bottom=-150, shade=0x4A5460, ks=0.32, seed=33, columns=True)
     return sp.over_under(arr, sky.buf)
 

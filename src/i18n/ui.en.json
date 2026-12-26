@@ -484,7 +484,7 @@
     "army": {
       "cosmicDeck": {
         "title": "Your Cosmic deck",
-        "body": "The Cosmic joined the Future. These were your Cosmic picks: put them in this loadout?",
+        "body": "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?",
         "use": "Use",
         "keep": "Keep mine"
       },
@@ -630,7 +630,7 @@
       "frames": "Service frames",
       "promoted": "Promoted",
       "calledUp": "Called up: {army}",
-      "newFrame": "New frame",
+      "newFrame": "Earned",
       "wear": "Wear it",
       "worn": "Wearing it",
       "infoLabel": "About ranks",
@@ -793,6 +793,7 @@
         "beats": "{a} beats {b}",
         "armor": "Armor shrugs off blows.",
         "pierce": "Spears and rockets pierce armor.",
+        "fuse": "Its charges stick to armor and blow.",
         "swarm": "Cheap and many.",
         "melee": "Melee cannot reach the sky.",
         "shootDown": "Shots bring fliers down.",

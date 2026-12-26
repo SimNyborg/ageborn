@@ -228,6 +228,18 @@ def build(rig):
     H.pin_head(rig, (3.51, 48.48))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath
+    hung on the aspis' upper rim, off the lambda (the chiton is behind the shield in every clip, and his Marble skin
+    already puts a laurel round the helmet; victors hung wreaths on shields they dedicated), the victor's palm
+    standing behind his back (his helmet carries the big team crest, so the palm rises past the shoulder, never from
+    the helmet), the ribbons tied to its root."""
+    rig.mark_spot_at("token", "hand_r", -5.0, 26.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 21.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
