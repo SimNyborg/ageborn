@@ -5947,6 +5947,55 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
 - **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
   chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
   (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+- **An era sheet is compacted once decoded** (D12): its one-shots are copied out at the context's rate and its bed at
+  half that rate (`audio/halfRate.ts`, a half-band filter run in 4 ms slices; `files.ts` `compactSheet`), and the
+  decoded sheet is let go of: 8.9 MB becomes 6.0 MB at 48 kHz. The beds hold more than 99% of their energy under
+  2 kHz, and played back through Chromium the halved bed differs from the original by -40 to -54 dB. The files
+  themselves (Ogg and AAC) are unchanged: their masters are not in the repo, and re-encoding the lossy files would
+  add a generation of loss. A sheet compacts only when its looped beds come after all its one-shots (the era sheets;
+  the battle sheet's bed sits among its sounds and stays whole). An era sheet now also goes the moment its faded bed
+  stops, not at the next 5 s idle check.
+- **The memory budget sees decoded audio** (D12): the dev hook's `memory()` adds `withAudio` and the audio stats
+  carry the context's sample rate; `tests/e2e/memory.spec.ts` unlocks the audio with a key press and checks the war's
+  decoded audio (240 MB at 48 kHz) and the era sheets held at once (13 MB at 48 kHz: two compacted sheets fit, two
+  whole ones do not).
+- **An age family's clouds bake on a strip of their own and go with the family** (D13): the tower, bank and lens sets
+  each bake onto one canvas as wide as their widest shape (`bake.ts` `bakeStrip`, drawn as `PartBaker` draws a part's
+  `main`, so the pixels match), the first time a cloud shows the family, and the strip is destroyed once no drifting
+  cloud shows it. The heap set (Stone and Bronze, where every battle opens) stays on the shared atlas as before. Baked
+  on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
+  took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
+  so that would only cost more.
+- **Only a dark bed is halved, and only at 44.1 kHz or more** (D12 review, FIX 1): played at half the rate, a bed loses
+  about 1-1.6 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the
+  browser's linear interpolation, not the filter). So `compactSheet` first measures each bed's energy above 4 kHz (an
+  8th-order high-pass in the same 4 ms slices) and keeps the whole sheet when that share is over -30 dB
+  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the beds main-ipy06f ships (POLISH-ART's A2 and A3) measure: Ancient
+  -33.4 / -32.2 dB (Ogg / AAC) and Machine -35.5 / -34.9 dB, halved; Gunpowder with its crackle grains -28.2 / -27.5 dB
+  and Future with its bright crackle layer -17.4 / -17.1 dB, whole. The era limit in `memory.spec.ts` is now 15.5 MB
+  at 48 kHz: one compacted sheet beside a whole one fits, two whole ones (17.8 MB) do not. So if a re-master of
+  Ancient or Machine ever crossed -30 dB, its sheet would stay whole, a war would hold two whole sheets at an era
+  change, and that memory test would turn red: lower the bed's top or raise the limit, knowingly.
+- **A released cloud strip marks the backdrop's render group changed, and a strip stays while a half is in its family**
+  (D13 review): Pixi keeps a render group's batches until its structure changes, and a sprite moved to a texture
+  already in the batch is patched in place, so a destroyed strip could stay in the cached batch and be bound on the
+  next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
+  `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
+  (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+- **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
+  `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
+  The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
+  The art gallery's stage awaits `loadDrop3View` like the sigfx page.
+- **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
+  the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
+  (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`
+  whenever `needsDrop3View(content)` (a drop-3 family or field, or a sandbag Cover). The recipes' ids, durations and
+  loops, the parts and the constants stay in `signatureRecipes.ts`, so `FX_RECIPES` and the manifest are the same
+  with or without the drop, and a recipe's `custom` plays the loaded player (nothing before the load, which only
+  drop-3 content could ask for). The overlay hands its drop-3 tells to a `Drop3Overlay` it makes when the view is
+  loaded, in the same place in its frame. Drop 3's AI (`ai/sig3.ts`) and sim code stay where they are: they are not
+  view code, and moving them could move the hashes.
 
 ## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
 

@@ -7,6 +7,7 @@ import { Application, Container } from 'pixi.js';
 import { useEffect, useRef } from 'preact/hooks';
 import type { TeamPreset } from '@/contracts/ids';
 import type { VisualDef } from '@/contracts/art';
+import { loadDrop3View } from '@/app/lazyPacks';
 import { atlasVisualDef, type AtlasJson } from '@/visuals/adapters/atlas';
 import { damageBundles } from '@/visuals/damage/bundle';
 import { MANIFEST, PROCEDURAL_MANIFEST } from '@/visuals/manifest';
@@ -92,6 +93,8 @@ export function PixiStage(p: StageProps) {
       const base = p.tier === 'procedural' ? PROCEDURAL_MANIFEST : MANIFEST;
       const art = createArtProvider({ manifest: { ...base, ...overrides }, quality: p.quality, teamPreset: p.preset, force: p.tier, dpr: Math.min(2, window.devicePixelRatio || 1), worldPxPerLu: 1.6 });
       await art.preload([...ALL_AGES]);
+      // drop 3's effect players and tells load with drop 3 in the game (R5 review); the gallery shows every recipe
+      await loadDrop3View();
       // unit sheets of later ages stream in the background in the game; the gallery waits for all of them,
       // but at most 8 s: anything still loading then draws with its procedural fallback
       // (docs/requests/done/wp12-gallery-sections-blank.md).

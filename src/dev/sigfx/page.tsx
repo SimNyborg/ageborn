@@ -28,6 +28,7 @@ import { BattleView, cloneFeelConfig, DEFAULT_VIEW_SETTINGS, defaultFeelConfig, 
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { screenFrameOf } from '@/render/signatureFeel';
+import { loadDrop3View } from '@/app/lazyPacks';
 import { REAL_SCENES, RealRun, sigLogEntry } from './real';
 import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
 import { SCENES_2, ScriptSim2 } from './scenes2';
@@ -134,6 +135,8 @@ function SigFxPage() {
 
     void (async () => {
       await app.init({ resizeTo: el, background: 0x1b1a2e, antialias: true, preference: 'webgl', resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
+      // drop 3's view loads with its drop in the app (`loadLazyPacks`); this page shows it whatever the content
+      await loadDrop3View();
       if (disposed) return;
       el.appendChild(app.canvas);
       let art: ArtProvider = new FakeArtProvider();
@@ -269,10 +272,10 @@ function SigFxPage() {
           return e && view ? view.camera.worldToScreen(e.view.root.x, e.view.root.y) : null;
         },
         held: (id) => {
-          // dev only: the overlay's dead screen and the unit's own view
-          const v = view as unknown as { units?: Map<number, { card: string; view: { extentLu?: () => { front: number; back: number; top: number } | null; bodyXformNow?: () => { sx: number } | null } }>; sigOverlay?: { screens?: Map<number, { frame: { f: string } | null }> } } | null;
+          // dev only: the overlay's dead screen (its drop-3 tells', `signatureFeel3.ts`) and the unit's own view
+          const v = view as unknown as { units?: Map<number, { card: string; view: { extentLu?: () => { front: number; back: number; top: number } | null; bodyXformNow?: () => { sx: number } | null } }>; sigOverlay?: { d3?: { screens?: Map<number, { frame: { f: string } | null }> } | null } } | null;
           const e = v?.units?.get(id);
-          const d = v?.sigOverlay?.screens?.get(id);
+          const d = v?.sigOverlay?.d3?.screens?.get(id);
           if (!e || !d) return null;
           const ext = e.view.extentLu?.() ?? null;
           const g = (d as unknown as { glass?: { root: { x: number; y: number; scale: { x: number }; visible: boolean; children: { children?: { alpha: number }[] }[] } } }).glass;

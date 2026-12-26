@@ -117,8 +117,11 @@ export async function boot(o: BootOptions): Promise<Booted> {
     o.services ??
     (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, ...previewOptions(o.search), mint: mintFromUrl(o.search), paths: pathsFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
-  // The founder screens and drop 3's beats, when the content's switches are on (R4 follow-up D14), load beside the save
+  // The founder screens and drop 3's view, when the content's switches are on (R4 follow-up D14), load beside the save.
+  // A failed import is handled where it is awaited below; until then (and if the save load throws first) the catch
+  // keeps it from being reported as an unhandled rejection.
   const packs = loadLazyPacks(services.content);
+  packs.catch(() => undefined);
 
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();
