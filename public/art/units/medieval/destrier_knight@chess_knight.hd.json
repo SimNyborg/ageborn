@@ -26,8 +26,8 @@
   },
   "destrier_knight@chess_knight_idle_00_team": {
    "frame": {
-    "x": 2953,
-    "y": 1555,
+    "x": 3667,
+    "y": 241,
     "w": 292,
     "h": 235
    },
@@ -74,8 +74,8 @@
   },
   "destrier_knight@chess_knight_idle_01_team": {
    "frame": {
-    "x": 2652,
-    "y": 269,
+    "x": 2458,
+    "y": 1125,
     "w": 285,
     "h": 241
    },
@@ -122,8 +122,8 @@
   },
   "destrier_knight@chess_knight_idle_02_team": {
    "frame": {
-    "x": 2031,
-    "y": 898,
+    "x": 1896,
+    "y": 1202,
     "w": 279,
     "h": 247
    },
@@ -170,8 +170,8 @@
   },
   "destrier_knight@chess_knight_idle_03_team": {
    "frame": {
-    "x": 2662,
-    "y": 1396,
+    "x": 2785,
+    "y": 502,
     "w": 287,
     "h": 240
    },
@@ -218,8 +218,8 @@
   },
   "destrier_knight@chess_knight_idle_04_team": {
    "frame": {
-    "x": 2223,
-    "y": 1149,
+    "x": 2170,
+    "y": 1453,
     "w": 281,
     "h": 246
    },
@@ -266,8 +266,8 @@
   },
   "destrier_knight@chess_knight_idle_05_team": {
    "frame": {
-    "x": 2906,
-    "y": 514,
+    "x": 2747,
+    "y": 1046,
     "w": 291,
     "h": 236
    },
@@ -314,8 +314,8 @@
   },
   "destrier_knight@chess_knight_walk_00_team": {
    "frame": {
-    "x": 2314,
-    "y": 898,
+    "x": 2179,
+    "y": 1125,
     "w": 275,
     "h": 246
    },
@@ -362,8 +362,8 @@
   },
   "destrier_knight@chess_knight_walk_01_team": {
    "frame": {
-    "x": 2508,
-    "y": 1148,
+    "x": 2775,
+    "y": 254,
     "w": 283,
     "h": 244
    },
@@ -386,8 +386,8 @@
   },
   "destrier_knight@chess_knight_walk_02": {
    "frame": {
-    "x": 1951,
-    "y": 310,
+    "x": 2041,
+    "y": 2,
     "w": 347,
     "h": 294
    },
@@ -410,8 +410,8 @@
   },
   "destrier_knight@chess_knight_walk_02_team": {
    "frame": {
-    "x": 3089,
-    "y": 1064,
+    "x": 3644,
+    "y": 2,
     "w": 296,
     "h": 235
    },
@@ -458,8 +458,8 @@
   },
   "destrier_knight@chess_knight_walk_03_team": {
    "frame": {
-    "x": 2941,
-    "y": 247,
+    "x": 2888,
+    "y": 746,
     "w": 290,
     "h": 236
    },
@@ -506,8 +506,8 @@
   },
   "destrier_knight@chess_knight_walk_04_team": {
    "frame": {
-    "x": 2333,
-    "y": 577,
+    "x": 2321,
+    "y": 875,
     "w": 275,
     "h": 246
    },
@@ -554,8 +554,8 @@
   },
   "destrier_knight@chess_knight_walk_05_team": {
    "frame": {
-    "x": 2109,
-    "y": 1473,
+    "x": 2034,
+    "y": 875,
     "w": 283,
     "h": 246
    },
@@ -578,8 +578,8 @@
   },
   "destrier_knight@chess_knight_walk_06": {
    "frame": {
-    "x": 1684,
-    "y": 923,
+    "x": 1480,
+    "y": 1558,
     "w": 343,
     "h": 289
    },
@@ -602,8 +602,8 @@
   },
   "destrier_knight@chess_knight_walk_06_team": {
    "frame": {
-    "x": 2891,
-    "y": 823,
+    "x": 3344,
+    "y": 2,
     "w": 296,
     "h": 237
    },
@@ -650,8 +650,8 @@
   },
   "destrier_knight@chess_knight_walk_07_team": {
    "frame": {
-    "x": 2795,
-    "y": 1074,
+    "x": 3062,
+    "y": 249,
     "w": 290,
     "h": 238
    },
@@ -698,8 +698,8 @@
   },
   "destrier_knight@chess_knight_attack_00_team": {
    "frame": {
-    "x": 2396,
-    "y": 1399,
+    "x": 2519,
+    "y": 551,
     "w": 262,
     "h": 246
    },
@@ -746,8 +746,8 @@
   },
   "destrier_knight@chess_knight_attack_01_team": {
    "frame": {
-    "x": 3191,
-    "y": 754,
+    "x": 3366,
+    "y": 482,
     "w": 284,
     "h": 230
    },
@@ -770,8 +770,8 @@
   },
   "destrier_knight@chess_knight_attack_02": {
    "frame": {
-    "x": 1990,
-    "y": 608,
+    "x": 1827,
+    "y": 1558,
     "w": 339,
     "h": 286
    },
@@ -794,8 +794,8 @@
   },
   "destrier_knight@chess_knight_attack_02_team": {
    "frame": {
-    "x": 3494,
-    "y": 2,
+    "x": 3042,
+    "y": 986,
     "w": 303,
     "h": 224
    },
@@ -818,8 +818,8 @@
   },
   "destrier_knight@chess_knight_attack_03": {
    "frame": {
-    "x": 2302,
-    "y": 298,
+    "x": 1684,
+    "y": 923,
     "w": 346,
     "h": 275
    },
@@ -842,8 +842,8 @@
   },
   "destrier_knight@chess_knight_attack_03_team": {
    "frame": {
-    "x": 3389,
-    "y": 988,
+    "x": 3182,
+    "y": 731,
     "w": 311,
     "h": 221
    },
@@ -890,8 +890,8 @@
   },
   "destrier_knight@chess_knight_attack_04_team": {
    "frame": {
-    "x": 1896,
-    "y": 1216,
+    "x": 1129,
+    "y": 1585,
     "w": 323,
     "h": 253
    },
@@ -938,8 +938,8 @@
   },
   "destrier_knight@chess_knight_attack_05_team": {
    "frame": {
-    "x": 1480,
-    "y": 1558,
+    "x": 2454,
+    "y": 298,
     "w": 317,
     "h": 249
    },
@@ -986,8 +986,8 @@
   },
   "destrier_knight@chess_knight_attack_06_team": {
    "frame": {
-    "x": 3201,
-    "y": 487,
+    "x": 473,
+    "y": 1622,
     "w": 309,
     "h": 227
    },
@@ -1034,8 +1034,8 @@
   },
   "destrier_knight@chess_knight_attack_07_team": {
    "frame": {
-    "x": 1801,
-    "y": 1558,
+    "x": 2738,
+    "y": 2,
     "w": 304,
     "h": 248
    },
@@ -1082,8 +1082,8 @@
   },
   "destrier_knight@chess_knight_attack_08_team": {
    "frame": {
-    "x": 2593,
-    "y": 827,
+    "x": 3046,
+    "y": 2,
     "w": 294,
     "h": 243
    },
@@ -1130,8 +1130,8 @@
   },
   "destrier_knight@chess_knight_attack_09_team": {
    "frame": {
-    "x": 2916,
-    "y": 2,
+    "x": 2600,
+    "y": 801,
     "w": 284,
     "h": 241
    },
@@ -1154,7 +1154,7 @@
   },
   "destrier_knight@chess_knight_hit_00": {
    "frame": {
-    "x": 2041,
+    "x": 2392,
     "y": 2,
     "w": 342,
     "h": 292
@@ -1178,8 +1178,8 @@
   },
   "destrier_knight@chess_knight_hit_00_team": {
    "frame": {
-    "x": 1129,
-    "y": 1585,
+    "x": 2455,
+    "y": 1621,
     "w": 307,
     "h": 225
    },
@@ -1226,8 +1226,8 @@
   },
   "destrier_knight@chess_knight_hit_01_team": {
    "frame": {
-    "x": 3235,
-    "y": 242,
+    "x": 2749,
+    "y": 1286,
     "w": 299,
     "h": 225
    },
@@ -1274,8 +1274,8 @@
   },
   "destrier_knight@chess_knight_hit_02_team": {
    "frame": {
-    "x": 3264,
-    "y": 1303,
+    "x": 804,
+    "y": 1617,
     "w": 284,
     "h": 233
    },
@@ -1322,8 +1322,8 @@
   },
   "destrier_knight@chess_knight_hit_03_team": {
    "frame": {
-    "x": 3204,
-    "y": 2,
+    "x": 3076,
+    "y": 491,
     "w": 286,
     "h": 236
    },
@@ -1370,8 +1370,8 @@
   },
   "destrier_knight@chess_knight_hit_04_team": {
    "frame": {
-    "x": 2612,
-    "y": 577,
+    "x": 2455,
+    "y": 1375,
     "w": 290,
     "h": 242
    },
@@ -1418,8 +1418,8 @@
   },
   "destrier_knight@chess_knight_die_00_team": {
    "frame": {
-    "x": 2953,
-    "y": 1316,
+    "x": 3356,
+    "y": 243,
     "w": 307,
     "h": 235
    },
@@ -1514,8 +1514,8 @@
   },
   "destrier_knight@chess_knight_die_02_team": {
    "frame": {
-    "x": 3249,
-    "y": 1555,
+    "x": 3667,
+    "y": 480,
     "w": 366,
     "h": 234
    },
@@ -1538,8 +1538,56 @@
   },
   "destrier_knight@chess_knight_die_03": {
    "frame": {
-    "x": 2387,
-    "y": 2,
+    "x": 1951,
+    "y": 310,
+    "w": 499,
+    "h": 294
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 184,
+    "w": 499,
+    "h": 294
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_die_03_team": {
+   "frame": {
+    "x": 2766,
+    "y": 1515,
+    "w": 383,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 200,
+    "w": 383,
+    "h": 200
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_die_04": {
+   "frame": {
+    "x": 1990,
+    "y": 608,
     "w": 525,
     "h": 263
    },
@@ -1560,10 +1608,10 @@
     "y": 0.90079
    }
   },
-  "destrier_knight@chess_knight_die_03_team": {
+  "destrier_knight@chess_knight_die_04_team": {
    "frame": {
-    "x": 3619,
-    "y": 1430,
+    "x": 3052,
+    "y": 1214,
     "w": 419,
     "h": 199
    },
@@ -1584,10 +1632,10 @@
     "y": 0.90079
    }
   },
-  "destrier_knight@chess_knight_die_04": {
+  "destrier_knight@chess_knight_die_05": {
    "frame": {
-    "x": 3538,
-    "y": 432,
+    "x": 3475,
+    "y": 1158,
     "w": 517,
     "h": 196
    },
@@ -1608,10 +1656,10 @@
     "y": 0.90079
    }
   },
-  "destrier_knight@chess_knight_die_04_team": {
+  "destrier_knight@chess_knight_die_05_team": {
    "frame": {
-    "x": 3704,
-    "y": 984,
+    "x": 3505,
+    "y": 1358,
     "w": 388,
     "h": 136
    },
@@ -1632,10 +1680,10 @@
     "y": 0.90079
    }
   },
-  "destrier_knight@chess_knight_die_05": {
+  "destrier_knight@chess_knight_die_06": {
    "frame": {
-    "x": 3552,
-    "y": 1213,
+    "x": 3497,
+    "y": 718,
     "w": 499,
     "h": 213
    },
@@ -1656,68 +1704,20 @@
     "y": 0.90079
    }
   },
-  "destrier_knight@chess_knight_die_05_team": {
-   "frame": {
-    "x": 3619,
-    "y": 1633,
-    "w": 349,
-    "h": 163
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 102,
-    "y": 276,
-    "w": 349,
-    "h": 163
-   },
-   "sourceSize": {
-    "w": 736,
-    "h": 504
-   },
-   "anchor": {
-    "x": 0.51087,
-    "y": 0.90079
-   }
-  },
-  "destrier_knight@chess_knight_die_06": {
-   "frame": {
-    "x": 3514,
-    "y": 632,
-    "w": 509,
-    "h": 194
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 105,
-    "y": 280,
-    "w": 509,
-    "h": 194
-   },
-   "sourceSize": {
-    "w": 736,
-    "h": 504
-   },
-   "anchor": {
-    "x": 0.51087,
-    "y": 0.90079
-   }
-  },
   "destrier_knight@chess_knight_die_06_team": {
    "frame": {
-    "x": 2396,
-    "y": 1649,
-    "w": 357,
-    "h": 145
+    "x": 3153,
+    "y": 1417,
+    "w": 348,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 298,
-    "w": 357,
-    "h": 145
+    "x": 103,
+    "y": 276,
+    "w": 348,
+    "h": 163
    },
    "sourceSize": {
     "w": 736,
@@ -1730,17 +1730,17 @@
   },
   "destrier_knight@chess_knight_die_07": {
    "frame": {
-    "x": 3538,
-    "y": 230,
-    "w": 511,
+    "x": 3349,
+    "y": 956,
+    "w": 510,
     "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
+    "x": 105,
     "y": 276,
-    "w": 511,
+    "w": 510,
     "h": 198
    },
    "sourceSize": {
@@ -1754,8 +1754,8 @@
   },
   "destrier_knight@chess_knight_die_07_team": {
    "frame": {
-    "x": 3479,
-    "y": 830,
+    "x": 3153,
+    "y": 1584,
     "w": 356,
     "h": 150
    },
@@ -1867,12 +1867,12 @@
    "destrier_knight@chess_knight_die_00",
    "destrier_knight@chess_knight_die_01",
    "destrier_knight@chess_knight_die_02",
-   "destrier_knight@chess_knight_die_02",
    "destrier_knight@chess_knight_die_03",
    "destrier_knight@chess_knight_die_04",
    "destrier_knight@chess_knight_die_05",
    "destrier_knight@chess_knight_die_06",
    "destrier_knight@chess_knight_die_06",
+   "destrier_knight@chess_knight_die_07",
    "destrier_knight@chess_knight_die_07",
    "destrier_knight@chess_knight_die_07"
   ],
@@ -1881,12 +1881,12 @@
    "destrier_knight@chess_knight_die_00_team",
    "destrier_knight@chess_knight_die_01_team",
    "destrier_knight@chess_knight_die_02_team",
-   "destrier_knight@chess_knight_die_02_team",
    "destrier_knight@chess_knight_die_03_team",
    "destrier_knight@chess_knight_die_04_team",
    "destrier_knight@chess_knight_die_05_team",
    "destrier_knight@chess_knight_die_06_team",
    "destrier_knight@chess_knight_die_06_team",
+   "destrier_knight@chess_knight_die_07_team",
    "destrier_knight@chess_knight_die_07_team",
    "destrier_knight@chess_knight_die_07_team"
   ]
@@ -1898,7 +1898,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 1812
+   "h": 1852
   },
   "scale": "3",
   "ageborn": {
@@ -2220,12 +2220,12 @@
       0,
       1,
       2,
-      2,
       3,
       4,
       5,
       6,
       6,
+      7,
       7,
       7
      ],
@@ -2286,6 +2286,10 @@
         96.9
        ],
        [
+        -1.7,
+        89.7
+       ],
+       [
         -1.5,
         78.5
        ],
@@ -2296,10 +2300,6 @@
        [
         3.9,
         90.5
-       ],
-       [
-        8.0,
-        82.1
        ],
        [
         8.2,

@@ -341,6 +341,12 @@ def _die(k):
             x, z, r = BAG_FALL[kk]
             out.update({"bag": {"hide": True}, "bag_loose": {"show": True, "x": x, "z": z, "r": r}})
         return out
+    if k == 6:
+        # once flat he stays flat: the table's bounce frame hunched his bulky torso up off the ground after the
+        # contact (REV-MOTION batch 2 note), so the bounce is only the head settling onto the lie (the bag as on 6)
+        lie = K2.die_d1v2(7, "crumple", STANCE, HEIGHT_LU, extra=lambda kk, ctx: extra(6, ctx), center_z=DIE_CZ,
+                          lie_z=DIE_LIE)
+        return merge(lie, {"head": {"r": 5}})
     return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
 
 
