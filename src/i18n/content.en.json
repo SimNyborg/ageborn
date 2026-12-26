@@ -1360,6 +1360,12 @@
       "signature": "Saves Age Powers for evolves and clumps.",
       "line": "Hold on. Almost. Now."
     },
+    "angler": {
+      "name": "Lady Angler",
+      "personality": "Lure and ambush",
+      "signature": "Gives ground to lure your Heavies onto her pikes and guns, rises from the grass behind your shooters, and pushes right after you evolve.",
+      "line": "After you."
+    },
     "warden": {
       "name": "The Warden",
       "personality": "Has ended every age so far",

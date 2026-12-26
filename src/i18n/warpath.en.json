@@ -41,6 +41,20 @@
         "s1": "The Bell Tower",
         "s2": "Snare Wood"
       },
+      "shogun": {
+        "l01": "Hand on the Hilt",
+        "l02": "Planting Season",
+        "l03": "Whistles at Dawn",
+        "l04": "Take the Gate",
+        "l05": "Paid in Rice",
+        "l06": "Tea for Everyone",
+        "l07": "Fog on the River",
+        "l08": "Pikes Before Horses",
+        "l09": "Badges, Not Banners",
+        "l10": "Lady Angler's Moat",
+        "s1": "The Gate Drum",
+        "s2": "The Horse Fence"
+      },
       "gunpowder": {
         "l01": "Powder Smoke",
         "l02": "Harbour Guns",
@@ -114,6 +128,7 @@
       "stone": "Stone Age",
       "bronze": "Bronze Age",
       "medieval": "Medieval Age",
+      "shogun": "Samurai Age",
       "gunpowder": "Gunpowder Age",
       "industrial": "Industrial Age",
       "modern": "Modern Age",
@@ -124,6 +139,7 @@
       "stone": "Stone",
       "bronze": "Bronze",
       "medieval": "Medieval",
+      "shogun": "Samurai",
       "gunpowder": "Gunpowder",
       "industrial": "Industrial",
       "modern": "Modern",
@@ -173,7 +189,8 @@
       "evolve": "Two ages: evolve to the Bronze Age.",
       "troopsII": "Troops research now has rank II.",
       "command": "Try the Command research track.",
-      "holdFlag": "Drag the Hold flag; Fall back when losing."
+      "holdFlag": "Drag the Hold flag; Fall back when losing.",
+      "firstCut": "First cut: a ready samurai strikes first. Let a cheap troop take it."
     },
     "disclosure": {
       "boss": "Boss base: +50% HP and one extra turret"

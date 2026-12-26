@@ -5449,3 +5449,28 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **Open, not built around:** 3.3's Field powers break A5.7 (a drop, a rally and a cloud, so three supports and no
   assault or precision tool), although 3.3 says it follows Medieval's template. The rows stay as designed and a test
   lists exactly those three schema findings until the design answers (the report's question).
+
+## Item 15 phase 3b: the Samurai War Path region and Lady Angler behind the switch (MERGE15; WP1, WP8; 2026-12-26)
+
+- **The region is a row of the merged region table** (`SHOGUN_REGION`, 7.2) inserted after the Medieval row, built by
+  the same `buildLevels` (`mergedWarPath` takes the rows, `mergedRegionRows()` gives the merge's). The neighbour's shift
+  falls out of the age list: every region after it plays windows that start one age later (Gunpowder's practice levels
+  `w2.shogun`, its boss `w4.bronze`), every level keeps its id, and Stone to Medieval are unchanged. The save step needs
+  no level map (3e checks the stars and the "New region" flag only).
+- **L1 teaches the First Cut** (`teaches: 'firstCut'`, `warPath.teach.firstCut`, 4.11's caption); the card grants were
+  already in the rows (`warPathLevel` / `warPathSide`).
+- **Lady Angler's id is one cast** (`ANGLER`, `'angler' satisfies PendingGeneralId`, `raw/shogun/angler.ts`), as the
+  age's. The schema accepts `angler` as an optional General and checks she is there exactly when the age is. She joins
+  `generals.order` before Echo; she is on no Conquest board and in no Commander personality list (7.1).
+- **`Personality` gains `ambush`** (content type and schema). The AI reads an unknown personality as Balanced
+  (`ai/personalities.ts` `readGeneral`), so she plays Balanced until her own rules land in 3d.
+- **`GeneralDef.offLadder`** (optional, Lady Angler's only): `ladderGenerals` skips it, so she stays off the Ladder
+  pool at her tiers until she is tuned (9.4 cut 3) and plays her boss level, Quick Battle and Skirmish.
+- **Her signature cards are the Pike Pair and the Teppo Gunner**: `signatureCards` holds troops and turrets only (the
+  schema refuses a power), so Tall Grass stays in her signature line, not the list.
+- **Her eight plans are 7.1's table by id**, through the item 55 renames (Rock Thrower `rock_tosser`, Squires
+  `squire_pair`, White Knight `photon_knight`, Long Shot `pulse_trooper`, Lance Corporal `plasma_lancer`, Hush Monk
+  `void_whisperer`, Laser Pointer `pulse_laser`, Drop Pods `warp_strike`); the age's starter fills a slot no named
+  power takes, as `lo()` does live.
+- **Not yet:** her emote-wheel quote "Ah, a nibble." (a cosmetics quote item, with the UI tables in 3c) and her
+  portrait (the art round).

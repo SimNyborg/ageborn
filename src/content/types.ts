@@ -397,7 +397,10 @@ export type Personality =
   | 'counterPicker'
   | 'powerTiming'
   | 'boss'
-  | 'mirror';
+  | 'mirror'
+  // Lady Angler's lure and ambush (the Samurai Age's build only, item15-samurai-age.md 7.1); the AI plays it with the
+  // Balanced rules until her own rules land
+  | 'ambush';
 
 /** Personality weights 0-100 (DESIGN A7.2, A7.4); same shape as `BotProfile.weights`. */
 export interface GeneralWeights {
@@ -445,6 +448,11 @@ export interface GeneralDef {
   signatureCards: CardId[];
   /** Two portraits on one bot (Ada & Ivo; A7.4). */
   portraits: number;
+  /**
+   * Kept out of the Ladder pool at its tiers (Lady Angler until she is tuned, item15-samurai-age.md 9.4): it plays its
+   * War Path level, Quick Battle and Skirmish only. Absent on every live General.
+   */
+  offLadder?: boolean;
   /**
    * Item 55 design-4: the weights of whoever is in charge in each age (Ada & Ivo: Ada builds and holds, Ivo pushes).
    * The bot swaps to an age's set when it reaches that age; an age without one keeps `weights`. Absent elsewhere.

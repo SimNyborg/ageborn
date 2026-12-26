@@ -32,7 +32,7 @@ import type { AgeId, CardId } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import type { FortSpec } from '@/core/forts';
 import { formatsFor } from '../economy';
-import { buildLevels, REGIONS } from '../warPath';
+import { buildLevels, REGIONS, type RegionRow } from '../warPath';
 import type { RawAgeScale, RawAgeTables, RawContent } from '../types';
 import { cloneData } from '../../util';
 import type { AgeRosterShape, AlbumGroup, FreeLooks, GeneralId, MetaTables, WarPathTables } from '../../types';
@@ -364,9 +364,16 @@ function moonGrants(r: RawContent): Record<CardId, AgeId> {
   return out;
 }
 
-/** The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). */
-export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>): WarPathTables {
-  const rows = REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
+/** The region rows of the merged War Path: the Cosmic row becomes the Future region's second chapter (5.4). */
+export function mergedRegionRows(): RegionRow[] {
+  return REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
+}
+
+/**
+ * The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). `rows` lets a
+ * later overlay (the Samurai Age's region, `raw/shogun`) build on the merged rows.
+ */
+export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>, rows: readonly RegionRow[] = mergedRegionRows()): WarPathTables {
   const built = buildLevels(rows);
   for (const region of built.regions) for (const ch of region.chapters ?? []) {
     const scene = MERGE15_CHAPTER_SCENES[ch.id];

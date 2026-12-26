@@ -11,6 +11,8 @@ import { AGE_ORDER, CONTENT_AGE_ORDER } from '../ages';
 import { raw } from '../raw';
 import { applyMerge15 } from '../raw/merge15';
 import {
+  ANGLER,
+  ANGLER_PLANS,
   FIRST_CUT,
   SHOGUN,
   SHOGUN_GENERAL_PLANS,
@@ -26,6 +28,8 @@ import {
 import { WINDOW_XP } from '../raw/economy';
 import { roadAmber } from '../trophyRoad';
 import { validateContent } from '../schema';
+import { ladderGenerals } from '@/meta/matchmaking';
+import warpathEn from '@/i18n/warpath.en.json';
 
 const s2 = contentFor({ signatures: 2, shogun: true });
 const s3 = contentFor({ signatures: 3, shogun: true });
@@ -236,5 +240,108 @@ describe('the meta rows (5.5, 7.3, 7.4, item 15 5.6)', () => {
 
   it('gives the age its roster shape of 3.4', () => {
     expect(s2.rosterShape[SHOGUN]?.forts).toEqual({ wall: 2, tower: 1, camp: 1, trap: 2 });
+  });
+});
+
+describe('the War Path region (7.2)', () => {
+  const w = s2.warPath;
+  const level = (id: string) => {
+    const l = w.levels[id];
+    if (!l) throw new Error(id);
+    return l;
+  };
+
+  it('puts the region between the Medieval and Gunpowder regions, with the Moon still the Future\'s second chapter', () => {
+    expect(w.regions.map((r) => r.age)).toEqual(['stone', 'bronze', 'medieval', SHOGUN, 'gunpowder', 'industrial', 'modern', 'future']);
+    const r = w.regions.find((x) => x.age === SHOGUN);
+    expect(r?.baseTier).toBe(3);
+    expect(r?.levels).toEqual(Array.from({ length: 10 }, (_, i) => `wp.shogun.l${String(i + 1).padStart(2, '0')}`));
+    expect(r?.sides).toEqual(['wp.shogun.s1', 'wp.shogun.s2']);
+    expect(w.regions.at(-1)?.chapters?.map((c) => c.id)).toEqual(['future', 'cosmic']);
+    expect(w.order).toHaveLength(merged2.warPath.order.length + 10);
+  });
+
+  it('plays 7.2\'s Generals, windows and rewards', () => {
+    const r = w.regions.find((x) => x.age === SHOGUN);
+    expect(r?.levels.map((id) => level(id).general)).toEqual(['moss', 'kettle', 'twins', 'boomsworth', 'ledger', 'pip', 'kettle', 'rook', 'tempest', ANGLER]);
+    expect(r?.levels.map((id) => level(id).format)).toEqual([
+      'w1.shogun', 'w2.medieval', 'w2.medieval', 'w2.medieval', 'short.bronze', 'w1.shogun', 'w2.medieval', 'w2.medieval', 'w2.medieval', 'w4.stone',
+    ]);
+    expect(level('wp.shogun.l01').teaches).toBe('firstCut');
+    expect(level('wp.shogun.l03').reward.card).toBe('wound_doctor');
+    expect(level('wp.shogun.l06').modifiers).toEqual(['power_hour']);
+    expect(level('wp.shogun.l07').modifiers).toEqual(['sudden_siege']);
+    const boss = level('wp.shogun.l10');
+    expect(boss).toMatchObject({ role: 'boss', botLevel: 5, reward: { amber: 60, capsule: 'silver', card: 'war_kite' }, boss: { baseHpBp: 5000, extraTurret: 'arrow_slit' } });
+    expect([level('wp.shogun.s1').general, level('wp.shogun.s2').general]).toEqual(['tempest', 'moss']);
+    expect(level('wp.shogun.s1').format).toBe('w2.medieval');
+    for (const id of [...(r?.levels ?? []), ...(r?.sides ?? [])]) expect(s2.formats[level(id).format], id).toBeDefined();
+  });
+
+  it('grants the age\'s War Path cards at the levels 7.2 names', () => {
+    const at = (id: string) => [...Object.values(s2.powers), ...Object.values(s2.forts)].filter((x) => x.age === SHOGUN && x.source === 'warPath').find((x) => x.id === id);
+    expect(at('first_arrows')?.warPathLevel).toBe(3);
+    expect(at('barracks_row')?.warPathLevel).toBe(4);
+    expect(at('flooded_paddies')?.warPathLevel).toBe(5);
+    expect(at('water_chestnuts')?.warPathLevel).toBe(6);
+    expect(at('morning_fog')?.warPathLevel).toBe(7);
+    expect(at('corner_tower')?.warPathLevel).toBe(8);
+    expect(at('pikes_down')?.warPathLevel).toBe(9);
+    expect(at('big_drum')?.warPathSide).toBe(1);
+    expect(at('horse_fence')?.warPathSide).toBe(2);
+  });
+
+  it('shifts the neighbour: the Gunpowder region plays windows that start one age later, and no level id moves', () => {
+    expect(level('wp.gunpowder.l02').format).toBe('w2.shogun');
+    expect(merged2.warPath.levels['wp.gunpowder.l02']?.format).toBe('w2.medieval');
+    expect(level('wp.gunpowder.l10').format).toBe('w4.bronze');
+    expect(merged2.warPath.levels['wp.gunpowder.l10']?.format).toBe('w4.stone');
+    for (const id of merged2.warPath.order) expect(w.levels[id], id).toBeDefined();
+    // Stone to Medieval play what they played
+    for (const id of merged2.warPath.order.filter((x) => /^wp\.(stone|bronze|medieval)\./.test(x))) expect(level(id)).toEqual(merged2.warPath.levels[id]);
+  });
+
+  it('names every level, side node and the region', () => {
+    const t = (warpathEn as { warPath: { level: Record<string, Record<string, string>>; region: Record<string, string>; regionShort: Record<string, string>; teach: Record<string, string> } }).warPath;
+    for (const n of [...Array.from({ length: 10 }, (_, i) => `l${String(i + 1).padStart(2, '0')}`), 's1', 's2']) expect(t.level[SHOGUN]?.[n], n).toBeTruthy();
+    expect(t.region[SHOGUN]).toBe('Samurai Age');
+    expect(t.regionShort[SHOGUN]).toBe('Samurai');
+    expect(t.teach['firstCut']).toBeTruthy();
+  });
+});
+
+describe('Lady Angler (7.1)', () => {
+  const g = s2.generals.list[ANGLER];
+
+  it('comes with the age only, before Echo, and plays the ambush personality at tiers V-VIII with no hidden bonus', () => {
+    expect(g).toBeDefined();
+    expect(merged2.generals.list[ANGLER]).toBeUndefined();
+    expect(content.generals.list[ANGLER]).toBeUndefined();
+    expect(s2.generals.order.slice(-2)).toEqual([ANGLER, 'echo']);
+    expect(g).toMatchObject({ personality: 'ambush', tiers: [5, 8], legendaryLevel: null, counterWeightBp: 10000, baseStartBp: 10000, scripted: false, mirror: false });
+    expect(g?.weights).toEqual({ aggr: 40, turret: 60, economy: 50, greed: 50, patience: 90, legendary: 40, hold: 85 });
+    expect(s2.generals.conquest.board.map((b) => b.general)).not.toContain(ANGLER);
+    expect(s2.generals.commanderPersonalities).not.toContain(ANGLER);
+  });
+
+  it('stays off the Ladder pool at her tiers until she is tuned (9.4)', () => {
+    for (const tier of [5, 6, 7, 8]) expect(ladderGenerals(s2, tier).map((x) => x.id)).not.toContain(ANGLER);
+    expect(ladderGenerals(s2, 7).length).toBe(ladderGenerals(merged2, 7).length);
+  });
+
+  it('has a War Plan for all eight ages by one rule: both Anti-heavies, no Legendary, the starter in a free slot', () => {
+    expect(Object.keys(g?.warPlan ?? {}).sort()).toEqual([...s2.order.ages].sort());
+    for (const age of s2.order.ages) {
+      const p = g?.warPlan?.[age];
+      expect(p?.units, age).toEqual(ANGLER_PLANS[age]?.units);
+      const units = (p?.units ?? []).filter((x): x is string => x !== null);
+      expect(units.filter((x) => s2.units[x]?.rarity === 'legendary'), age).toEqual([]);
+      expect(units.filter((x) => s2.units[x]?.group === 'antiArmor').length, age).toBeGreaterThanOrEqual(2);
+      expect(p?.powers.home, age).not.toBeNull();
+      expect(p?.powers.field, age).not.toBeNull();
+    }
+    expect(g?.warPlan?.[SHOGUN]?.powers).toEqual({ home: 'flooded_paddies', field: 'tall_grass' });
+    expect(g?.warPlan?.['modern']?.powers).toEqual({ home: 'concussion_shells', field: 'paratroopers' });
+    expect(g?.warPlan?.['future']?.powers).toEqual({ home: 'nano_mesh', field: 'warp_strike' });
   });
 });

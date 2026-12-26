@@ -32,7 +32,7 @@ import { AGE_ORDER, CONTENT_AGE_ORDER, SHOGUN } from './ages';
 import type { RawContent } from './raw/types';
 import { isReleased } from './release';
 import { roadAmber } from './trophyRoad';
-import type { AgeRosterShape, Content } from './types';
+import type { AgeRosterShape, Content, GeneralId } from './types';
 
 // ---------------------------------------------------------------------------------------------
 // Primitives
@@ -69,7 +69,8 @@ const STATUS = v.picklist(['stun', 'slow', 'snare', 'mark', 'shield', 'regen', '
 const PRIORITY = v.picklist(['front', 'armored', 'backline', 'air', 'densest']);
 const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script']);
 const EMOTE = v.picklist(['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg']);
-const GENERAL = v.picklist(['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo']);
+// Lady Angler (`angler`, the Samurai Age's build only; `checkGenerals` keeps her out of every other build)
+const GENERAL = v.picklist(['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo', 'angler']);
 const DIFFICULTY = v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']);
 
 function byKeys<T extends v.GenericSchema>(keys: readonly string[], value: T) {
@@ -698,14 +699,10 @@ const WeightsSchema = v.strictObject({
   aggr: pct, turret: pct, economy: pct, greed: pct, patience: pct, legendary: pct, hold: pct,
 });
 
-const GeneralsSchema = v.strictObject({
-  order: v.array(GENERAL),
-  list: byKeys(
-    ['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo'],
-    v.strictObject({
+const GeneralDefSchema = v.strictObject({
       id: GENERAL,
       personality: v.picklist([
-        'tutorial', 'balanced', 'rusher', 'turtle', 'greedy', 'artillery', 'counters', 'counterPicker', 'powerTiming', 'boss', 'mirror',
+        'tutorial', 'balanced', 'rusher', 'turtle', 'greedy', 'artillery', 'counters', 'counterPicker', 'powerTiming', 'boss', 'mirror', 'ambush',
       ]),
       tiers: v.nullable(v.tuple([nonNeg, nonNeg])),
       weights: WeightsSchema,
@@ -722,13 +719,21 @@ const GeneralsSchema = v.strictObject({
       neverEvolves: v.boolean(),
       signatureCards: v.array(id),
       portraits: pos,
+      // Lady Angler until she is tuned (absent live)
+      offLadder: v.optional(v.literal(true)),
       disclosureKeys: v.array(key),
       nameKey: key,
       personalityKey: key,
       signatureKey: key,
       lineKey: key,
-    }),
-  ),
+});
+
+const GeneralsSchema = v.strictObject({
+  order: v.array(GENERAL),
+  list: v.strictObject({
+    ...Object.fromEntries(['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo'].map((k) => [k, GeneralDefSchema])),
+    angler: v.optional(GeneralDefSchema),
+  }),
   conquest: v.strictObject({
     unlockArena: pos,
     format: FORMAT,
@@ -1811,6 +1816,8 @@ function checkGenerals(issues: Issues, c: Content): void {
   const g = c.generals;
   recordIds(issues, 'generals.list', g.list);
   unique(issues, 'generals.order', g.order);
+  // Lady Angler belongs to the Samurai Age's build: there, and nowhere else (item15-samurai-age.md 7.1)
+  issues.check((g.list['angler' as GeneralId] !== undefined) === c.order.ages.includes(SHOGUN), 'generals.list', 'Lady Angler comes with the Samurai Age, and only with it');
   issues.check(g.order.length === Object.keys(g.list).length, 'generals.order', 'order lists every General');
   for (const gen of Object.values(g.list)) {
     const p = `generals.${gen.id}`;

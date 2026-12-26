@@ -5,9 +5,10 @@
  * item 15's merged tables (`src/content/drops.ts`); the live game, its content hash, stored replays, the counter
  * matrix and the goldens stay unchanged until one switch-on commit turns it on and folds `PendingAgeId` into `AgeId`.
  *
- * Not here yet (the later steps of phase 3): the War Path region and its neighbour's shift, the Generals' Samurai
- * plans and Lady Angler, the Trophy Road items and arenas' drop ages, the Album rows, the save migration. The First
- * Cut's sim kind (`draw`) is SIM-C3's (drop 3's K3c): until it lands the Foot Samurai fight without their cut.
+ * Phase 3b adds the War Path region (10 levels and 2 side nodes between the Medieval and Gunpowder regions, which
+ * shifts the later regions' windows one age) and Lady Angler (`angler.ts`). Not here yet: Lady Angler's AI rules, the
+ * per-age visual and UI tables, the Album rows, the save migration. The First Cut's sim kind (`draw`) is SIM-C3's (drop
+ * 3's K3c): until it lands the Foot Samurai fight without their cut.
  */
 import type { AgeId, CardId } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
@@ -15,9 +16,13 @@ import { cloneData } from '../../util';
 import { NEW_CARD_ARENA } from '../../cardArena';
 import type { GeneralId, MetaTables, RoadReward } from '../../types';
 import { formatsFor } from '../economy';
+import { mergedRegionRows, mergedWarPath } from '../merge15';
+import type { RegionRow } from '../warPath';
+import { ANGLER, anglerGeneral } from './angler';
 import type { RawAgeScale, RawAgeTables, RawContent } from '../types';
 import { SHOGUN, SHOGUN_AFTER, SHOGUN_POWERS, SHOGUN_SCALE, SHOGUN_TABLES } from './table';
 
+export { ANGLER, ANGLER_PLANS, anglerGeneral } from './angler';
 export { FIRST_CUT, SHOGUN, SHOGUN_AFTER, SHOGUN_POWERS, SHOGUN_SCALE, SHOGUN_TABLES, SHOGUN_TURRETS, SHOGUN_UNITS } from './table';
 
 /**
@@ -51,8 +56,8 @@ function plan(units: readonly CardId[], turrets: readonly [CardId, CardId], home
 
 /**
  * Every General's Samurai loadout (7.3): seven troops, two turrets, the named power, and the age's starter in the other
- * slot. No General brings the Wall Miners (4.9); only The Warden brings a Legendary. Lady Angler's plans come with the
- * War Path region (`PendingGeneralId`, phase 3b).
+ * slot. No General brings the Wall Miners (4.9); only The Warden brings a Legendary. Lady Angler's eight plans are in
+ * `angler.ts`.
  */
 export const SHOGUN_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>> = {
   // No Anti-heavy (A8 match 2's rule, kept in every age)
@@ -182,8 +187,66 @@ function shogunRoad(r: MetaTables['trophyRoad']): MetaTables['trophyRoad'] {
   return { ...r, nodes: all.map((n, index) => ({ index, ...n })) };
 }
 
-/** The meta tables with the Samurai Age: roster shape, card arenas, Commander names, War Plans, arenas and the Road. */
-export function shogunMeta(m: MetaTables): MetaTables {
+/**
+ * The region row (7.2), between the Medieval and Gunpowder regions: base tier III and bot level 4 as Gunpowder's (item
+ * 15's rows), modifiers that repeat neither neighbour, Lady Angler as the boss. Level and side ids are stable forever
+ * (`wp.shogun.l01`-`l10`, `s1`, `s2`).
+ */
+export const SHOGUN_REGION: RegionRow = {
+  age: SHOGUN,
+  baseTier: 3,
+  botLevel: 4,
+  generals: ['moss', 'kettle', 'twins', 'boomsworth', 'ledger', 'pip', 'kettle', 'rook', 'tempest', ANGLER],
+  relief: 'power_hour',
+  ramp: 'sudden_siege',
+  rare: 'wound_doctor',
+  epic: 'war_kite',
+  bossCapsule: 'silver',
+  bossTurret: 'arrow_slit',
+  sides: { s1: 'tempest', s2: 'moss' },
+};
+
+/** What the region's levels teach (A18.7.5 gains the row "Samurai L1: the First Cut", 4.11). */
+const SHOGUN_TEACHES: Readonly<Record<string, string>> = { 'wp.shogun.l01': 'firstCut' };
+
+/**
+ * The War Path with the Samurai region after the Medieval one. The regions after it play windows one age later (their
+ * neighbour's shift: Gunpowder's practice levels are `w2.shogun`, not `w2.medieval`); every level keeps its id, so
+ * progress stays where it is (the save step maps nothing). The Moon chapter stays the Future's second chapter.
+ */
+function shogunWarPath(w: MetaTables['warPath']): MetaTables['warPath'] {
+  const rows = insertAfter(mergedRegionRows(), [SHOGUN_REGION], (x) => x.age === SHOGUN_AFTER);
+  const out = mergedWarPath(w, { ...(w.cardChapter ?? {}) }, rows);
+  for (const [id, teach] of Object.entries(SHOGUN_TEACHES)) {
+    const l = out.levels[id];
+    if (l) l.teaches = teach;
+  }
+  return out;
+}
+
+/**
+ * The Generals with the age: every War Plan gains its Samurai loadout (7.3), two signature lists a Samurai card, and
+ * Lady Angler joins before Echo (7.1). `r` is the raw table with the age (her plans' starter powers).
+ */
+function shogunGenerals(g: MetaTables['generals'], r: RawContent): MetaTables['generals'] {
+  const generals = cloneData(g);
+  for (const x of Object.values(generals.list)) {
+    const p = SHOGUN_GENERAL_PLANS[x.id];
+    if (p && x.warPlan) x.warPlan[SHOGUN] = cloneData(p);
+    const extra = SHOGUN_SIGNATURE_CARDS[x.id];
+    if (extra && !x.signatureCards.includes(extra)) x.signatureCards = [...x.signatureCards, extra];
+  }
+  generals.list[ANGLER] = anglerGeneral(r);
+  const echo = generals.order.indexOf('echo');
+  generals.order = echo < 0 ? [...generals.order, ANGLER] : [...generals.order.slice(0, echo), ANGLER, ...generals.order.slice(echo)];
+  return generals;
+}
+
+/**
+ * The meta tables with the Samurai Age: roster shape, card arenas, Commander names, War Plans and Lady Angler, arenas,
+ * the Road and the War Path region. `r` is the raw table with the age.
+ */
+export function shogunMeta(m: MetaTables, r: RawContent): MetaTables {
   const medieval = m.rosterShape[SHOGUN_AFTER];
   const rosterShape = { ...m.rosterShape, [SHOGUN]: { ...cloneData(medieval), forts: { ...SHOGUN_FORTS } } } as MetaTables['rosterShape'];
   const cardArena: Record<CardId, number> = { ...m.cardArena };
@@ -192,14 +255,8 @@ export function shogunMeta(m: MetaTables): MetaTables {
   for (const x of t.turrets) if (!x.starter) cardArena[x.id] = NEW_CARD_ARENA[x.rarity];
   const names = cloneData(m.names);
   names.commanders[SHOGUN] = { given: [...SHOGUN_COMMANDERS.given], surnames: [...SHOGUN_COMMANDERS.surnames] };
-  const generals = cloneData(m.generals);
-  for (const g of Object.values(generals.list)) {
-    const p = SHOGUN_GENERAL_PLANS[g.id];
-    if (p && g.warPlan) g.warPlan[SHOGUN] = cloneData(p);
-    const extra = SHOGUN_SIGNATURE_CARDS[g.id];
-    if (extra && !g.signatureCards.includes(extra)) g.signatureCards = [...g.signatureCards, extra];
-  }
-  return { ...m, rosterShape, cardArena, names, generals, arenas: shogunArenas(m.arenas), trophyRoad: shogunRoad(m.trophyRoad) };
+  const generals = shogunGenerals(m.generals, r);
+  return { ...m, rosterShape, cardArena, names, generals, arenas: shogunArenas(m.arenas), trophyRoad: shogunRoad(m.trophyRoad), warPath: shogunWarPath(m.warPath) };
 }
 
 /**
@@ -207,5 +264,6 @@ export function shogunMeta(m: MetaTables): MetaTables {
  * item 15's merged tables, with or without signature drops: the age's cards carry their signatures in their rows.
  */
 export function applyShogun(r: RawContent, m: MetaTables): { raw: RawContent; meta: MetaTables } {
-  return { raw: shogunRaw(r), meta: shogunMeta(m) };
+  const raw = shogunRaw(r);
+  return { raw, meta: shogunMeta(m, raw) };
 }
