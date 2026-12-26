@@ -102,7 +102,8 @@ describe('the count-in (plan)', () => {
   it('ticks on beats 1-3 and lands every strike and summit strike on beat 4', () => {
     const p = planCapsuleShow(reveal({ tier: 'aeon', stacks: [] }), { catalog });
     const timed = p.steps.filter((s): s is TimedStrike => s.kind === 'strike' || s.kind === 'summitStrike');
-    expect(timed).toHaveLength(6);
+    // 4 main strikes and Aeon's summit strike (two summit strikes before item 55 P1 retired Platinum)
+    expect(timed).toHaveLength(5);
     for (const s of timed) {
       const ticks = s.cues.filter((c) => c.sound === 'cap_strike_tick');
       expect(ticks.map((c) => c.atMs)).toEqual([0, 200, 400]);
@@ -177,7 +178,7 @@ function play(plan: ShowPlan, schedule: number[] = []) {
 
 const plans: [string, () => ShowPlan][] = [
   ['Silver from Clay', () => planCapsuleShow(reveal({ tier: 'silver', stacks: [stack('bonker', 'common', { copies: 3 }), stack('sabertooth', 'epic', { isNew: true })] }), { catalog })],
-  ['Jade from Bronze', () => planCapsuleShow(reveal({ tier: 'jade', startTier: 'bronze', kind: 'daily', stacks: [stack('spear_hunter', 'rare')] }), { catalog })],
+  ['Gold from Bronze', () => planCapsuleShow(reveal({ tier: 'gold', startTier: 'bronze', kind: 'script', stacks: [stack('spear_hunter', 'rare')] }), { catalog })],
   ['Aeon from Clay', () => planCapsuleShow(reveal({ tier: 'aeon', stacks: [stack('matriarch', 'legendary')] }), { catalog })],
 ];
 
@@ -280,7 +281,7 @@ describe('timing a strike never changes the result (A10, A15.3)', () => {
     const plan = plans[2]![1]();
     const base = play(plan);
     const on = (id: string) => (base.starts.get(id) ?? 0) + ON;
-    const r = play(plan, [on('strike-0'), on('strike-1'), on('strike-3'), on('summitStrike-0'), on('summitStrike-1')]);
-    expect(r.hits.map((h) => h.combo)).toEqual([1, 2, 1, 2, 3]);
+    const r = play(plan, [on('strike-0'), on('strike-1'), on('strike-3'), on('summitStrike-0')]);
+    expect(r.hits.map((h) => h.combo)).toEqual([1, 2, 1, 2]);
   });
 });

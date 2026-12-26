@@ -205,12 +205,37 @@ describe('semantic checks', () => {
 
   it('catches ladder mistakes (A6.4, A10)', () => {
     const c = copy();
-    c.capsules.tiers.platinum.extraLegendaryCopies = 3;
-    expect(messages(c)).toContain('capsules.tiers.platinum: extraLegendaryCopies is 1..copies.legendary');
+    c.capsules.tiers.aeon.extraLegendaryCopies = 3;
+    expect(messages(c)).toContain('capsules.tiers.aeon: extraLegendaryCopies is 1..copies.legendary');
     const d = copy();
     d.capsules.tierOrder = d.capsules.tierOrder.filter((t) => t !== 'gold');
     expect(messages(d)).toContain('capsules.summitAbove: is a tier of the ladder');
-    expect(messages(d)).toContain('capsules.tierOrder: lists every tier once');
+    expect(messages(d)).toContain('capsules.tierOrder: lists every tier once (retired tiers outside it)');
+  });
+
+  it('catches a retired tier that would cost the player a card or a reward (item 55 P1)', () => {
+    // A held Jade Capsule may only open as a tier its own guarantees already meet.
+    const a = copy();
+    a.capsules.retired.jade = { holds: 'gold', grants: 'gold' };
+    expect(messages(a)).toContain('capsules.retired.jade: holds: a tier the old contents already meet');
+    // A Jade reward may only roll as a tier with at least its stacks, copies, Amber and Dust.
+    const b = copy();
+    b.capsules.retired.jade = { holds: 'silver', grants: 'bronze' };
+    expect(messages(b)).toContain('capsules.retired.jade: grants: a live tier at or above the one it holds, with the old guarantees');
+    // A retired tier is out of the bag, the Supply odds and the ladder, and maps to live tiers.
+    const c = copy();
+    c.capsules.bag.jade = 1;
+    expect(messages(c)).toContain('capsules.retired.jade: out of the bag and the Supply odds');
+    const d = copy();
+    d.capsules.retired.jade = { holds: 'silver', grants: 'platinum' };
+    expect(messages(d)).toContain('capsules.retired.jade: maps to live tiers');
+    const e = copy();
+    e.capsules.tierOrder = [...e.capsules.tierOrder, 'jade'];
+    expect(messages(e)).toContain('capsules.tierOrder: lists every tier once (retired tiers outside it)');
+    // The bag's save codes name every tier once.
+    const f = copy();
+    f.capsules.bagCodes = f.capsules.bagCodes.filter((t) => t !== 'platinum');
+    expect(messages(f)).toContain('capsules.bagCodes: codes every tier once');
   });
 
   it('catches onboarding script mistakes (A6.5, A3)', () => {

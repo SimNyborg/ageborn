@@ -214,7 +214,7 @@ describe('progress (A3, A6.3, A6.7, A6.10)', () => {
 
   it('orders the tray by the tier the player can see, never by a Win Capsule\'s hidden tier', () => {
     const tray = trayCapsules(midGameSave(content), content);
-    expect(tray.map((c) => visibleTier(content.capsules, c))).toEqual(['jade', 'bronze', 'clay', 'clay', 'clay']);
+    expect(tray.map((c) => visibleTier(content.capsules, c))).toEqual(['silver', 'bronze', 'clay', 'clay', 'clay']);
     // The Win Capsules rolled Silver and Bronze: they keep their earned order behind their Clay start tier.
     expect(tray.map((c) => c.id)).toEqual(['cap-mid-5', 'cap-mid-3', 'cap-mid-1', 'cap-mid-2', 'cap-mid-4']);
   });

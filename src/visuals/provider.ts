@@ -39,7 +39,8 @@ import { teamColor } from './palette';
 import { arenaId } from './backdrops/ground';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from './backdrops/sceneFiles';
 import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes';
-import { groundImageUrl } from './adapters/procedural/backdropView';
+import { groundImageUrl, vergeImageUrl } from './adapters/procedural/backdropView';
+import { groundOf, type GroundId } from './ageGround';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
 import { poseSheetsFor } from './manifest.units';
@@ -1201,7 +1202,7 @@ export class VisualsArtProvider implements ArtProvider {
       const key = side.scenes?.[o.age];
       scenes.push({ age: o.age, scene: key?.startsWith('scene.') ? key.slice('scene.'.length) : 'classic' });
     }
-    // the menus' leftovers go first (the battle's own `beginMatch` names the arena; VS keeps every ground)
+    // the menus' leftovers go first (the battle's own `beginMatch` names the arena; VS keeps every verge strip)
     this.beginMatch({ sides: o.sides.map((s) => ({ age: o.age, scene: s.scenes?.[o.age] ?? null, skin: s.skins?.[o.age] ?? null })), arena: null });
     // the HUD's cards next, ahead of the decks' sheets (asked for below, after them through the same gate): on a slow
     // link the War Path's cards showed their role glyphs until about 27 s, their stills queued behind the decks
@@ -1256,8 +1257,8 @@ export class VisualsArtProvider implements ArtProvider {
    * A match starts (review 2, Safari memory): lets go of the art the menus left decoded that the match does
    * not open with. Customize browsing every age left about 140 MB of scene strips and grounds and 40 MB of
    * base and skin model sheets for the rest of the session, and a battle right after went over the iPhone
-   * budget. Kept: each half's scene of its opening age, the arena's ground (every ground for `arena:
-   * null`), the painted stand-ins of the opening ages and the opening age's base skin models; everything
+   * budget. Kept: each half's scene of its opening age and that scene's ground (art-1: the age owns
+   * the ground), the arena's verge strip (every verge strip for `arena: null`), the painted stand-ins of the opening ages and the opening age's base skin models; everything
    * else loads again when something asks for it (an evolve's prefetch, Customize after the match). Called
    * by the battle view before it builds its backdrop and by the VS warm-up (`prefetchMatch`); duck-typed
    * (no contract change), idempotent. A world sheet that failed to load before (a dropped fetch on mobile
@@ -1280,11 +1281,16 @@ export class VisualsArtProvider implements ArtProvider {
       const def = s.skin ? this.manifest[skinnedVisualId(`base.${s.age}`, s.skin)] : undefined;
       if (def && this.isLazySkin(def)) skins.add(def.source);
     }
+    // the grounds of the opening looks (art-1: the age owns the ground; an evolve's prefetch loads the next age's with
+    // its scene, and a wipe's end lets go of the grounds both sides have left, `BackdropTextures.release`), and the
+    // arena's verge strip (VS's warm-up, `arena: null`, keeps every verge strip it finds)
+    const grounds = new Set<string>([...scenes].map((k) => groundOf(k.slice(0, k.indexOf('.')) as AgeId, k.slice(k.indexOf('.') + 1))));
     const arena = o.arena === null ? null : arenaId(o.arena);
-    const ground = arena === null ? null : this.assetUrl(groundImageUrl(arena));
-    this.procedural.backdrops.forget({ scenes, ages, grounds: arena === null ? null : new Set([arena]) });
+    const keepUrls = new Set<string>([...grounds].map((g) => this.assetUrl(groundImageUrl(g as GroundId))));
+    if (arena !== null) keepUrls.add(this.assetUrl(vergeImageUrl(arena)));
+    this.procedural.backdrops.forget({ scenes, ages, grounds, verges: arena === null ? null : new Set([arena]) });
     // the stills' files too (Customize's tiles and preview), which the lane's textures never asked for
-    forgetSceneImages((url) => dirs.some((d) => inSceneDir(url, d)) || (ground === null ? url.includes('/art/ground/') : url === ground));
+    forgetSceneImages((url) => dirs.some((d) => inSceneDir(url, d)) || keepUrls.has(url) || (arena === null && url.includes('/art/ground/verge/')));
     this.atlas.world.forgetSkins((source) => skins.has(source));
     // decoration props stay (round 3: a few KB each, all 24 under 2 MB decoded; VS warmed this match's), so
     // their decoded copies stay counted by the menus' loader too
@@ -1387,6 +1393,26 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
+   * A Legendary walkout's stage (item 55 audit 2, art-11; the capsule's `walkout.ts`, duck-typed like
+   * `dioramaLease`): the age's scene files and the ground under it, so the hero walks out onto its own age's
+   * scene. Unlike the diorama's lease it holds no base or turret sheet. Resolves true once the files are in
+   * (false when this provider draws no pre-rendered scenes, so the walkout keeps its painted strip). The files stay
+   * in the shared caches like the Customize stills' until the next match lets go of them (`beginMatch`).
+   */
+  sceneLease(o: { age: AgeId; scene?: CosmeticKey | null }): { ready: Promise<boolean>; release(): void } {
+    if (this.force !== null && this.force !== 'procedural' && this.force !== 'atlas') return { ready: Promise.resolve(false), release: () => {} };
+    const scene = drawnScene(o.age, sceneIdOf(o.scene));
+    const ground = groundOf(o.age, scene);
+    this.procedural.backdrops.prefetch([o.age], [ground], [{ age: o.age, scene }]);
+    const waits = [this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(ground)))];
+    return {
+      // one more turn, so the backdrop textures (awaiting the same files) hold them before the walkout builds
+      ready: Promise.allSettled(waits).then(() => new Promise<boolean>((r) => setTimeout(() => r(true), 0))),
+      release: () => {},
+    };
+  }
+
+  /**
    * What the Customize diorama draws (PLAN 2c; render's `showcase/diorama.ts`, duck-typed like
    * `showcaseLease`): the age's base (its skin model when it wears one) and two turrets, and the half's
    * scene files (its `layers.json`, strips and props atlas) with the ground, so the live stage starts on
@@ -1400,9 +1426,10 @@ export class VisualsArtProvider implements ArtProvider {
     const waits: Promise<unknown>[] = [lease.ready, this.prefetchDecorations(o.decorations ?? [])];
     if (this.force === null || this.force === 'procedural' || this.force === 'atlas') {
       const scene = drawnScene(o.age, sceneIdOf(o.scene));
-      const arena = arenaId(o.arena);
-      this.procedural.backdrops.prefetch([o.age], [arena], [{ age: o.age, scene }]);
-      waits.push(this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(arena))));
+      // the ground the age's scene stands on (art-1); a stage has no arena, so no verge strip
+      const ground = groundOf(o.age, scene);
+      this.procedural.backdrops.prefetch([o.age], [ground], [{ age: o.age, scene }]);
+      waits.push(this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(ground))));
     }
     return {
       ready: Promise.allSettled(waits).then(
