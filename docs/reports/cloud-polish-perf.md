@@ -1,6 +1,7 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW 1bacbad8 (the R5 follow-up, drop 3's view code; D13 at 7cf93113, D12 at 0c7074e2, D14 at 23f4b20e)
+READY FOR REVIEW 2374a175 (the D12 review fix at 7d5f9eb7 and the D14 nits at 2374a175, merged with main-ipy06f d0ce3b76 at
+59cc217e; still in review: the R5 follow-up at 1bacbad8 and D13 at 7cf93113)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -104,7 +105,7 @@ predicted.
   `memory()` adds `withAudio` (images plus audio). `tests/e2e/memory.spec.ts` presses F2 at the war's start (a gesture
   that unlocks the audio and does nothing in the game; Chromium must then report decoded audio), and checks two new
   limits, both scaled to a 48 kHz context: the war's decoded audio at most (240 MB) and the era sheets held at once
-  (13 MB). The war's line also prints the audio peak by source, the era sheets at most and images plus audio.
+  (13 MB; 15.5 MB since the review fix). The war's line also prints the audio peak by source, the era sheets at most and images plus audio.
 - **Tests:** `src/audio/test/halfRate.test.ts` (filter against a plain convolution, ends included; pass band and stop
   band; slicing, yielding and cancelling), and in `files.test.ts` a real-size era sheet through the service (the
   one-shots copied sample for sample at 48 kHz with the sync shift, the bed at 24 kHz with the same tone, the loop
@@ -144,15 +145,65 @@ plays is bit-identical to this code's filter run on a fresh full-rate decode, an
 the full decode (checked in Chromium on `era_machine`). The new gate fails on the base build (era
 sheets 16.4 MB against 13) and passes on this branch; all four memory.spec tests pass in Chromium.
 
-**How it sounds.** The beds hold more than 99 % of their energy under 2 kHz, and everything above 4 kHz is at least
-36 dB down. Played back by Chromium itself (an OfflineAudioContext at 48 and at 44.1 kHz playing the half-rate bed
+**How it sounds.** The beds hold more than 99 % of their energy under 2 kHz, and their energy above 4 kHz is 32 to 51 dB
+under the whole bed (Ancient's 4-8 kHz band sits at -34 to -35 dB). Played back by Chromium itself (an OfflineAudioContext at 48 and at 44.1 kHz playing the half-rate bed
 made by this code, against the bed decoded at full rate), the difference is -40 to -42 dB for the ancient bed, -45 to
--46 for powder and -53 to -54.5 for machine and future, for both the Ogg and the AAC file. What differs lies in bands
-that are already 36 dB or more below the bed. Not heard by a person: no one here has listened to it on speakers.
+-46 for powder and -53 to -54.5 for machine and future, for both the Ogg and the AAC file. What moves, per the
+review's Chromium measurement: about -1.0 to -1.6 dB at 4-8 kHz, -3 to -4 dB at 8-10 kHz, -5 to -8 dB at 10-12 kHz, and
+what lies above 12 kHz. Most of it is the browser's linear interpolation of the half-rate buffer, not the filter.
+That is why a bed is now halved only when it is dark (see "D12 review fix" below). Not heard by a person: no one here has listened to it on speakers.
 
 **What the decoded audio really is.** The era sheets are a small part of the 190 MB: at the G7 peak the two music loops
 of an evolve held 68 MB (34 MB each), the `match` sheet 30 MB, `battle` 12 MB, the `capsule` sheet 11 MB (held through
 the battle) and each age's sheet 7-11 MB. That is outside this brief; see "Not done".
+
+## D12 review fix: only dark beds are halved (7d5f9eb7)
+
+The review's FIX: the half-rate path dulls a bed with a bright layer, and POLISH-ART's A2 gives the Gunpowder and
+Future beds exactly that. Now merged on main-ipy06f, so this matters at once.
+
+- **The rule** (`src/audio/halfRate.ts` `highShareDb`, `BRIGHT_LIMIT_DB`; `files.ts` `compactSheet`): before a bed is
+  halved, its share of energy above 4 kHz is measured with an 8th-order Butterworth high-pass (48 dB per octave, so a
+  loud body under 2 kHz cannot leak into the count), in the same 4 ms slices as the filter, per channel. Over -30 dB,
+  the whole sheet stays as decoded. The measure takes about 15-25 ms of a desktop core per 30 s bed, sliced.
+- **Why -30 dB**: it sits between the darkest bright bed and the brightest dark one, as measured below. The shipped
+  Ancient AAC bed is the closest at -32.2 dB, 2.2 dB under the limit. If a later Ancient re-master crossed it, it would
+  only keep its whole sheet (2.7 MB more at 44.1 kHz), never sound different.
+- **Sheets decoded under 44.1 kHz are not compacted** (review nit 1).
+- **The era limit in memory.spec becomes 15.5 MB at 48 kHz** (was 13): a compacted sheet (6.0) beside a whole one
+  (8.9) fits, two whole sheets (17.8, as before D12) still do not.
+
+**Measured in Chromium** (each era file decoded by an OfflineAudioContext at 48 and 44.1 kHz, the bed's span measured
+by this code's own `highShareDbSync`; the two rates agree within 0.1 dB):
+
+| bed | shipped before the merge (Ogg / AAC) | POLISH-ART 0b9cebe9 and 89dc0b67, now on main-ipy06f (Ogg / AAC) |
+|---|---|---|
+| ancient | -33.4 / -32.2 dB, halved | unchanged |
+| powder | -42.8 / -40.6 dB, halved | -28.2 to -28.9 / -27.5 dB, **whole** (the crackle grains) |
+| machine | -50.8 / -50.9 dB, halved | -35.5 / -35.0 dB, halved |
+| future | -49.1 / -48.6 dB, halved | -17.4 / -17.1 dB, **whole** (the crackle layer) |
+
+My numbers differ from the review's (Future -21.6 dB there, -17.4 here): this measure is a filter, not a brick wall at
+4 kHz, so a little of the 2-4 kHz band counts too. The split is the same: the bright beds stay whole, the dark ones are
+halved.
+
+**The memory gate with the new beds.** memory.spec G7 on a build of this fix with POLISH-ART's era files (the same
+files main-ipy06f now ships): passes, era sheets at most 13.7 MB at 44.1 kHz (14.9 at 48), the Gunpowder sheet held
+whole (8.2 MB). Against the old 13 MB limit it would have failed.
+
+**Not done:** the review's Chromium sound comparison (half path against full path) for A2's beds. The two bright beds
+now take the full path, so it applies only to A2's Machine bed (-35 dB, halved); it needs the same comparison as the
+other halved beds. The optional nit 3 (not starting the fallback bed at a battle's start while the era sheet loads)
+is not done: the window existed before D12 and is a fraction of a second.
+
+## D14 review nits (2374a175)
+
+- `boot.ts`: the pack promise gets a `catch` the moment it is made and is still awaited, so a failed import during the
+  save load is no stray unhandled rejection.
+- The two wrong comments in `signature.ts` are fixed (no "drop 3 shares" marks exist; `loadDrop3Beats` calls
+  `installDrop3Beats`). The same claim in `signatureFeel.ts` and `signatureRecipes3.ts` is fixed too.
+- `tests/integrity/topLevelAwait.test.ts`: no top-level `await` in any module the build bundles (test files aside,
+  which Vitest runs and Rolldown never sees). It parses every file with TypeScript, so a comment or string cannot trip it.
 
 ## D13: per-family cloud sets
 
@@ -222,7 +273,7 @@ starting I merged `main-ipy06f` (4869106c) into the branch (one conflict in `doc
   id, duration, loops, in their old order), its parts (`fx.sig.p.charge` and the rest), `SIGNATURE_FX_IDS_3`,
   `SIGNATURE_PARTS_3`, `STRIP_Y_LU` and the glass limits, so `FX_RECIPES`, `FX_RECIPE_BY_ID` and the manifest are the
   same with or without the drop. Each recipe's `custom` plays the loaded player; before the load it plays nothing.
-  `loadDrop3Fx`, `installDrop3Fx`, `drop3FxLoaded`; the helpers the players share are exported and marked.
+  `loadDrop3Fx`, `installDrop3Fx`, `drop3FxLoaded`; the helpers the players share are exported (the list `signatureRecipes3.ts` imports).
 - **Tells on the lane** (`src/render/signatureFeel3.ts`, new): the overlay's drop-3 state and methods (charges, dive
   marks and pitch, hardlight walls and dead screens, boot-ups, primed glints) moved into a `Drop3Overlay` class, with
   the held-screen helpers and `hardlightScreens.ts` (14.9 kB of measured frames). `SignatureOverlay` makes one in its
@@ -265,11 +316,15 @@ after: all 40 screenshots identical to the pixel, and the page's `held()` probe 
 
 ## Checks before the final push
 
-- `npm run typecheck`, `npm run lint`, `npm run build`: clean (on the R5 follow-up, after the merge of 4869106c).
-- The whole Vitest suite: 583 files, 11,445 tests passed (3 skipped), goldens included. No file under `src/sim`,
-  `src/ai`, `src/meta`, `src/core`, `src/content` or `src/save` changed in D12, D13 or the R5 follow-up; `SIM_VERSION`
-  and the goldens are untouched, so the sim and AI hashes cannot move.
-- `tests/e2e/memory.spec.ts` in Chromium: all four tests pass (D12), and G7 again on the D13 build.
+- After the merge of main-ipy06f d0ce3b76 (59cc217e, with the D12 fix and the D14 nits): `npm run typecheck`,
+  `npm run lint`, the whole Vitest suite (586 files, 11,463 tests passed, 3 skipped, goldens included) and
+  `npm run build`, all clean. The only sim/ai/meta/core/content/save files that differ from 8beaafe6 came in with the
+  merge (`content/raw/signatures/drop2.ts` and its test, from main-ipy06f); none of my commits touches those layers,
+  and `SIM_VERSION` and the goldens are untouched.
+- `tests/e2e/memory.spec.ts` G7 in Chromium on the D12 fix with POLISH-ART's era files: passes (see the D12 review
+  fix). Earlier: all four tests pass (D12), and G7 again on the D13 build.
+- The merge carried ART-3's primed-anchor change into `signatureFeel3.ts` (one comment; the anchors themselves stay in
+  `signatureFeel.ts` and now come from `primedAnchors.gen.ts`).
 
 ## Not done
 
@@ -279,6 +334,5 @@ after: all 40 screenshots identical to the pixel, and the page's `held()` probe 
 
 ## Questions for the reviewer
 
-- D12: is the AUDIO_BUDGET_MB headroom (240 MB at 48 kHz against 206 measured) right for CI's slower machines, where an
-  evolve's two music loops may overlap longer? The era limit (13 MB) is the one that guards this fix.
-- Is the Vitest setup file acceptable as the way the unchanged tests meet the lazily loaded code (decision 3)?
+- None open. Both earlier questions were answered in the reviews (AUDIO_BUDGET_MB 240 is right; the Vitest setup file
+  is acceptable).
