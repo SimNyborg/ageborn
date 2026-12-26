@@ -898,3 +898,108 @@ Also reported, as 8.5 and 8.7 ruled:
   bench.
 - The owner's list after it: the six G6 formations, the camp's Bell, `line_ball` in Full, the Square's breakers, the
   Carbineer's probe, `shield_ball` Standard, and the live and drop-1 debt above.
+
+### 8.9 Release run 2's reading: F2 closes on its numbers (2026-12-26)
+
+Release run 2 (F2e) measured 42707f3: round 3's tree with the Iron Mantlet at HP 410 (content `30643b66`, X2
+`sig2-745cfbe2`). GATES' summary is `docs/signatures/reports/d2rel2-gates.md`; the table is
+`reports/d2rel2/reports/sig2-release/gates.md` (f2e-gates 7d855884). It played all 58 batches, 263,480 matches, and
+none crashed.
+
+**What it settles.**
+- **G1 passes, 14 of 14**, for the first time in drop 2. The Iron Mantlet reads +0.5 [−1.6, 2.6] (−2.5 against
+  drop 1), as 8.8's local read said. The other 13 rows are round 3's, bit for bit.
+- **G9 passes:** −1.0% per unit-tick, and Full War takes 645 ms (633 ms with the Legion) against 850 ms.
+- **G8 (22 of 22), SIG and LEG pass.** WP: drop 2 moves no Stone, Bronze or Medieval War Path level (0.0 on all 30
+  rows). RAID: raids deal over 30% of the loser's base damage in at most 3.0% of matches.
+- **Every row 8.8 predicted at HP 410 read as predicted:** the Shield Wall −2.5, `shield_ball` Standard 42.3%, the G4
+  Mantlet pairs 0.984 and 0.940, G2 240 and G3 35. The Carbineer's probe re-read −3.05.
+
+**The decision: F2 closes on its numbers. Nothing is tuned, and no cloud round follows.**
+- 8.2's exit: G1 passes. G1P's one red row and the red rows of G5, G6 and G7 are reported or debt by 8.1-8.8's rules,
+  each with the lead's reading below. G9 passes. No row needs a number, and 8.8 gives F2e no one-number close.
+- **G2's exit is "passing on X2's final matrix after the renames", so job 3 (F2d) is F2's last step.** It runs after
+  F2e, as 8.8 allows. A card's `signature` is presentation (`stripPresentation` in `src/content/util.ts`): it is in
+  neither X2's inputs nor the replays, so job 3 moves neither the matrix nor the sim. The bots read named counters
+  only for Cover and stagger cards (`coverAnswers`, `lineAnswers`), and no failing row's subject is one (8.8). So
+  G2-G4 are re-read statically, with no batch. **F2 closes with that re-read.**
+
+**Every row outside its band.** No row is tuned now. Each row is one of three kinds:
+- **job 3:** SIG-CONTENT renames it in F2d;
+- **report:** it goes on the owner's list;
+- **debt:** a live or drop-1 property, or a fix already planned for after a switch-on.
+
+| Gate | Rows (F2e) | Ruling | Why |
+|---|---|---|---|
+| G1P | The Carbineer's self probe, today − drop −3.05 [−5.0, −1.1] (±3) | report | 8.8, now confirmed: bit for bit round 3's. It is 0.05 over, and its interval is inside ±6. It measures the Carbineer's own formations (the `line` role is its only change, and its Firing Line lands in G6 at +3.0). A Carbineer number would move the Industrial baseline under every Industrial row, the probes and the camp |
+| G2 | 21 named counters failing since round 2 (counter–card): Blunderbuss–Corsair; Grenadier–Fusilier; Fusilier and Bagpiper–Cuirassier; Blunderbuss and Grenadier–Voltigeurs; Wall Gunner–Dragoon; Fusilier, Mesmerist and Highlander–Hussar; Wall Gunner, Grenadier and Voltigeurs–Grand Marshal; Carbineer–Riveter; Bomb Bowler–Carbineer; Harpoon Gunner and Steam Driller–Land Dreadnought; Bomb Bowler–Coal Miners; Riveter–Armoured Car; Spark Scientist–Alpine Climber; Alpine Climber–Spark Scientist | job 3 | Items 11 and 12: renamed on X2's final matrix, each with its reason in the Weak line |
+| G2 | The held-back raiders' four counters: Corsair and Highlander against the Powder Monkey (42.3, 40.4), Riveter and Coal Miners against the Dispatch Rider (52.0, 37.4) | job 3 | 8.7: both raiders play today's cards, and no raid scenario judges them |
+| G2 | The Matriarch's two counters: Spear Hunter 29.5, Boulder Hurler 41.5 | debt | Item 11: Overrun takes 0.0 and −0.9 points from them. This is her plain strength, which is live too (drop 1's list) |
+| G2 | Spotting: the Warhammer Sergeant's Sunder mark adds +0.0 (≥ +2) | report, then debt | 8.4: both +0.0 Spotting rows go to the owner, and the family gets a design pass after F2. The Flare Spotter's own marker row passes at +2.9 |
+| G2 | The six family scenarios: the Firing Line against a lob (Fusilier 2.0%, Carbineer 29.2%); the Square against a charger (25.6%, 26.9%) and against a leaper (25.0%, 31.5%) | job 3, then report | Item 12: the lob loses with the line on or off (3.0%, 29.2%). The Square adds 1.5 to 8 points, but the line still loses. Their named counters are renamed, and the rows are reported as they read afterwards (F2-CONTENT item 4) |
+| G3 | Powder Monkey, Hussar, Riveter, Dispatch Rider | report (job 3 confirms) | Item 13: all four fail on drop 1's matrix too (run 1, `d2rel1`). They are cheap cards answered only by dearer ones, drop 1's live G3 pattern |
+| G3 | Land Dreadnought: only the Trench Mortar answers it (78.2%, 75 gold) | report, then debt | Caused by the drop. On drop 1's matrix the Harpoon Gunner (64.0) and the Clockwork Tinker (55.1) answer it too. On X2 the Tinker reads 54.3, 0.7 under 55, and the Harpoon Gunner 49.3. Neither is a changed card, and the cheap answer remains. A number now would regenerate X2 under every Industrial row. The Harpoon Gunner's 15-point fall is traced in the first balance window after the switch-on |
+| G4 | Coal Miners–Iron Mantlet 0.984, Coehorn Crew–Rocket Cart 0.977, Steam Golem–Steam Tractor 0.974, Iron Mantlet–Riveter 0.940 | report (job 3 confirms) | Item 13: all four are over 0.92 on drop 1's matrix too (0.935, 0.982, 0.967, 0.927 in run 1). They are look-alike pairs, for after the switch-on with design and ART |
+| G4 | Corsair–Powder Monkey 0.943 | report | Both play today's rules in drop 2 (8.4, 8.7). No number may move a held-back raider or the Corsair's today's hook |
+| G5 | `siege_turtle` 0% in all four formats | debt | 8.1 item 7: every turtle loses every game to tier VII on live content too |
+| G5 | `line_ball` Short 26.3% against 20.5% + 5 | debt | This is drop 1's row, because Short War has no drop-2 age. It is on drop 1's list (PLAN 10.8) |
+| G5 | `line_ball` Full 13.0% [10.1, 16.7] against 6.5% + 5 | report | 8.8: 1.5 over the noise allowance, with its interval reaching under it, and 32 under the 45% ceiling. Its levers are the Square's and the Firing Line's numbers, which G6 wants stronger, not weaker |
+| G6 | Members under +2: the Wedge forced in threes (Cuirassier +0.8, Steam Golem +0.1); the Phalanx (+0.9); the Square (Fusilier +0.6, Carbineer +1.6); the Shield Wall (Iron Mantlet −2.5 [−5.0, 0.1]) | report: the owner decides (drop 1's Wedge decision) | Items 6 and 10, and 8.8. The lead recommends shipping all six, as drop 1 shipped its formations: a readable layer that rewards a player who forms them, and costs nothing unused. The Mantlet's `cover` role also makes it the front of the Drillers' Phalanx, and removing that role would move its G1 row |
+| G6 | The Square's breakers: Trench Mortar 13.6, Bomb Bowler 17.5, Spark Scientist 34.4, Harpoon Gunner 17.4 (Industrial); Grenadier 12.7 (Gunpowder) | report, with the Square | Item 10 and 8.8: the Square is worth −0.2 and 0.0 in its neutral rows, so there is nothing to cut |
+| G6 | The Phalanx's breakers: Alpine Climber 2.8, Steam Tractor 1.9 (neutral 1.8) | report, with the Phalanx | Item 10: a formation worth 1.8 cannot lose 5 points, so it passes only at ≤ 0. Under +2, its breaker rows follow the formation |
+| G6 | The Industrial Wedge's braced breaker: Harpoon Gunner 6.0, cut 1.0 (neutral 6.9) | debt | Drop 1's Wedge finding (PLAN 10.8): the Wedge's second hit ignores Brace (`impacts.ts`). Its fix is planned for the first window after drop 1's switch-on, and it covers drop 2's Wedge too |
+| G6 | The Firing Line's charger and leapers: Steam Golem 1.0 (cut 2.2 of 3.2), Alpine Climber 6.6 (it adds 3.4), Hussar 4.1 (cut 3.2 of 7.3) | report | The Firing Line has value (its members pass at +3.0 and +3.5). But every line card also gets the Square, which forms against any charging or leaping troop within 160 lu and takes priority (A18.17.5). So a charger or a leaper meets a braced Square, not a Firing Line. The chargers still win the fight (G2's Square scenarios read 25-31%). A18.17.5's Firing Line counter column ("chargers in the open, divers") is corrected to say so in the switch-on's docs pass. No number |
+| G7 | `shield_ball` Standard 42.3% [37.5, 47.1], +17.4 over drop 1's 24.9% | report | 8.5: drop 2's late ages bring the ball back to the live game's level (ablation: drop 2 47.5%, live rules 49.0%; no single drop-2 change moved it beyond ±4.5). It is under its 45% ceiling and rises with the Mantlet's HP (38.3% at 380, 42.3% at 410, 43.3% at 420). Its lever after the switch-on is the bots' shield-ball answer, not the Mantlet |
+| G7 | The Industrial camp's Bell Δ −7.4 [−11.0, −3.8] (±5; drop 1 −4.7) | report | 8.6-8.8: the Golem's share is taken. The rest is the Riveter's Shatter, which the levy copies, and a drop leaves an age's Infantry numbers alone |
+| G7 | Full War casts per side per age stay: median 1.0 (mean 2.11; drop 1 2.0, mean 2.10) | report | 8.5: a median on a small count. The means match |
+| G7 | No research against research, Standard: 30.9% [26.5, 35.6] (≤ 30%; drop 1 29.5%) | report | 8.5: noise, 0.9 over with an interval of ±4.5 |
+| G7 | The three A2.14 duels at 85.8-87.0% (65-85) | debt | 8.1 item 7: the same on drop 1, and on drop 1's list |
+| G10 | Pending | R2 | SIG-VIEW's captures and the owner's video |
+
+**For the owner** (plain words, through the orchestrator; this replaces 8.8's list):
+1. Every drop-2 card that changed now plays within 3 points of today's card, or of even.
+2. The Carbineer's only change is its new line formations, and it comes out 3 points stronger than today's Carbineer,
+   right at the limit. Weakening it would shift every Industrial card, so it stays.
+3. **Your decision: the formations.** The bots seldom form them, so in bot games these add under 2 points: the Square,
+   the two new chargers' Wedge, the Steam Driller's place behind the Iron Mantlet (the Phalanx) and the Iron Mantlet's
+   Shield Wall. The Mantlet's wall even costs it about 2.5 points in bot games. The Firing Line adds about 3. A player
+   who forms them on purpose gets more. The lead recommends shipping all of them, as drop 1 did. You can also switch
+   any of them off.
+4. Shooters behind shield troops win 42% against the hard bot in Standard War. That is about today's level and under
+   the 45% limit, but above drop 1's 25%.
+5. In Industrial, the last-stand camp's Final Bell swings 2.4 points more than allowed. The camp's soldiers copy the
+   Riveter's new armour-cracking blow, and a drop never changes an age's basic soldier, so it stays.
+6. A held ball of line infantry (Fusiliers and Carbineers) in Full War wins 13% against the hard bot. That is
+   1.5 points more than allowed next to a normal formation ball, but far under the limit.
+7. About 25 of the "strong against" names on the cards do not hold up, and they are being renamed, as in drop 1. A few
+   cards have only expensive answers or play like another card, mostly as in today's game. The Land Dreadnought has
+   only one good answer left, a cheap one (the Trench Mortar).
+8. Spotting (the flares and marks that let guns shoot further) almost never matters in real fights. It gets a design
+   look after this round.
+9. Older things stay for later:
+   - turtling at home loses every game against the hard bot;
+   - the Mammoth has no answer that beats her;
+   - three counter duels are a point or two too one-sided;
+   - a braced spear line stops a charging wedge less well than it should, which drop 1's first balance pass fixes.
+
+**Next steps for drop 2, in order.**
+
+| # | Step | Owner | Needs | Rough size | Ends with |
+|---|---|---|---|---|---|
+| 1 | **Job 3 (F2d)** on `sig2-745cfbe2`. Rename the 25 failing named counters (the 27 less the Matriarch's two), each with its reason in the Weak line, following `docs/copy-guide.md`. Read G3 and G4 by item 13: the sorting above is the lead's, and job 3 sends any row it reads differently back to the lead. Report the six family scenarios and the Sunder row as they read. Change no Cover or stagger card's `counters` (the Iron Mantlet, the Steam Tractor, drop 1's Cover and Shove cards), so the bots play as F2e measured | SIG-CONTENT | this reading | about half a day, this machine (drop 1's 22 renames took one session) | the strings and their tests. The drop-2 hash moves and X2's inputs id stays `sig2-745cfbe2`; the orchestrator re-pins `merge15.test.ts` and `signatures.drop3.test.ts` at the merge |
+| 2 | **The static G2-G4 re-read**: `gates --signatures 2 ... --no-gate` on job 3's merged tree over F2e's `reports/d2rel2` outputs. Plus a play check: the drop-2 AI tests, and the first 50 seeds of the Mantlet's G1 row and the Carbineer's probe replayed bit for bit against 30643b66. If anything differs, play moved, and the rows it touches re-run on one shard | GATES | 1 | about an hour, local, no batch | G2 passing except the Matriarch's two and any pair job 3 could not rename (reported). **F2 closes** |
+| 3 | **The owner's list** above, in Danish, with one question: ship the six formations? | orchestrator, then the owner | 2 | one message | the owner's answer, before the video (PLAN 9's R1 rule) |
+| 4a | **G10's captures**: every drop-2 tell at 844 × 390 and 1280 × 720, Lite and Reduce motion | SIG-VIEW | now | a few hours | G10's captures |
+| 4b | **The War Path check** (R4's rule, PLAN 10.9): the Gunpowder (W4) and Industrial (W5) levels at Normal, drop 2 against drop 1, with the stand-in and the starter deck, by 10.9's ±10 rule and its bot-level lever | GATES, then the lead | now (a level variant for W4 and W5) | about 20,000 matches: one shard, or a local night | each level within ±10, or set through its bot level, or reported |
+| 4c | **REVIEW: drop 2 in real play** (`?dev=1&sig=2`, 844 × 390 and 1280 × 720). Three reviews, as drop 1's R2: art (the tells at game scale next to their neighbours), UI (chips, the Strong and Weak lines after job 3, the card detail, captions, glyphs, the held-back raiders' today texts under their Raider chips) and play (the bots' use of Backstep, Tunnel, Focus, Burn, Overrun, Rampage, the Firing Line and the Square; the first Gunpowder and Industrial War Path levels). Each runs the copy guide and the AI-tells pass (`ai-tells.md` Part 8) | REVIEW | 1 merged | about half a day each, in parallel; then a short fix round (R2F's pattern) if any S2 | no S1 or S2 open |
+| 5 | **Drop 1's R4** (its switch-on). Drop 2's M19 and switch-on wait for it (sections 3 and 4) | drop 1's lead, the orchestrator | drop 1's R3 | as PLAN 9 | `LIVE_SIGNATURE_DROP` 1, `SIM_VERSION` 11.0.0 |
+| 6 | **M19: golden 19** on a drop-2 fixture copy (`tests/fixtures/signatures2.ts`): every drop-2 kind, the Firing Line and the Square | lead | 5 | 2-3 hours | golden 19 and its coverage test |
+| 7 | **The owner's video** (`docs/signatures/video-2.md`, written on `video-1.md`'s pattern). About 2 minutes 15 seconds of real battles at phone size, each drop-2 mechanic once: Burn, Focus, Backstep, Tunnel, Overrun, Rampage, Spotting, the Firing Line, the Square, and the drop-1 families on drop-2 cards. Recorded on the tree REVIEW passed, after the owner's list is answered | the lead (script); the orchestrator (recording, cut, Danish words) | 3, 4a-4c | script 1-2 hours; recording and cut about half a day | the owner says go, or the changes go back to steps 1-4 |
+| 8 | **The switch-on (R2)**, one commit by the lead, merged and deployed by the orchestrator. `LIVE_SIGNATURE_DROP` 2; `SIM_VERSION` 11.1.0 if goldens 01-18 keep their hashes, else 12.0.0; goldens re-recorded for the version string; the live hash pins. `counters.json` regenerated on drop 2, with `counters.sig2.json` and its lazy import gone and item 15's merged matrix (`counters.m15.sig2.json`) regenerated in the same commit. The AI's live regression re-recorded, `docs/signatures/release-2.md` with the owner's list, and the docs. Checks as PLAN 9's R4 (both `tsc`, `eslint`, the whole vitest suite, e2e, a build, and a smoke table on the switched content matching F2e's). Rollback: one revert | lead, orchestrator | 6, 7 | about half a day plus CI | drop 2 live |
+
+**Drop 1's numbers under drop 2.** Drop 2 sits on drop 1's numbers. A drop-1 number or rule that changes before drop
+2's switch-on regenerates X2 and re-reads the rows it moves (8.1 item 1), and that takes a cloud round. Drop 1's first
+balance window would do exactly that: the Destrier Knight, the Kennel Master, the War Elephant, and the Wedge's second
+hit against a braced front. So the lead's order is drop 2's switch-on first, then one balance window for both drops:
+drop 1's list and the levers of drop 2's reported rows, all on one regenerated matrix. If the orchestrator schedules
+drop 1's window first, steps 6-8 wait for that cloud round.
