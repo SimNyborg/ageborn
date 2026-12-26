@@ -2,7 +2,7 @@
  "frames": {
   "crystal_guard_idle_00": {
    "frame": {
-    "x": 122,
+    "x": 179,
     "y": 201,
     "w": 55,
     "h": 90
@@ -26,7 +26,7 @@
   },
   "crystal_guard_idle_00_team": {
    "frame": {
-    "x": 176,
+    "x": 118,
     "y": 450,
     "w": 56,
     "h": 60
@@ -122,7 +122,7 @@
   },
   "crystal_guard_idle_02_team": {
    "frame": {
-    "x": 507,
+    "x": 514,
     "y": 296,
     "w": 53,
     "h": 63
@@ -170,7 +170,7 @@
   },
   "crystal_guard_idle_03_team": {
    "frame": {
-    "x": 401,
+    "x": 458,
     "y": 384,
     "w": 55,
     "h": 61
@@ -242,7 +242,7 @@
   },
   "crystal_guard_idle_05": {
    "frame": {
-    "x": 63,
+    "x": 2,
     "y": 201,
     "w": 55,
     "h": 91
@@ -266,7 +266,7 @@
   },
   "crystal_guard_idle_05_team": {
    "frame": {
-    "x": 460,
+    "x": 517,
     "y": 384,
     "w": 55,
     "h": 61
@@ -290,18 +290,18 @@
   },
   "crystal_guard_walk_00": {
    "frame": {
-    "x": 306,
+    "x": 553,
     "y": 201,
-    "w": 57,
-    "h": 88
+    "w": 55,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 101,
-    "w": 57,
-    "h": 88
+    "x": 109,
+    "y": 103,
+    "w": 55,
+    "h": 86
    },
    "sourceSize": {
     "w": 257,
@@ -314,18 +314,18 @@
   },
   "crystal_guard_walk_00_team": {
    "frame": {
-    "x": 451,
+    "x": 208,
     "y": 515,
     "w": 54,
-    "h": 55
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 123,
+    "y": 124,
     "w": 54,
-    "h": 55
+    "h": 58
    },
    "sourceSize": {
     "w": 257,
@@ -338,18 +338,18 @@
   },
   "crystal_guard_walk_01": {
    "frame": {
-    "x": 490,
+    "x": 238,
     "y": 201,
-    "w": 61,
-    "h": 86
+    "w": 59,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 105,
-    "w": 61,
-    "h": 86
+    "x": 105,
+    "y": 102,
+    "w": 59,
+    "h": 89
    },
    "sourceSize": {
     "w": 257,
@@ -362,18 +362,18 @@
   },
   "crystal_guard_walk_01_team": {
    "frame": {
-    "x": 564,
+    "x": 562,
     "y": 515,
     "w": 54,
-    "h": 53
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 126,
+    "y": 123,
     "w": 54,
-    "h": 53
+    "h": 56
    },
    "sourceSize": {
     "w": 257,
@@ -386,18 +386,18 @@
   },
   "crystal_guard_walk_02": {
    "frame": {
-    "x": 357,
+    "x": 125,
     "y": 103,
     "w": 55,
-    "h": 93
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 98,
+    "y": 96,
     "w": 55,
-    "h": 93
+    "h": 94
    },
    "sourceSize": {
     "w": 257,
@@ -410,18 +410,18 @@
   },
   "crystal_guard_walk_02_team": {
    "frame": {
-    "x": 2,
+    "x": 298,
     "y": 450,
     "w": 54,
-    "h": 61
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 119,
+    "y": 118,
     "w": 54,
-    "h": 61
+    "h": 60
    },
    "sourceSize": {
     "w": 257,
@@ -434,17 +434,17 @@
   },
   "crystal_guard_walk_03": {
    "frame": {
-    "x": 125,
+    "x": 242,
     "y": 103,
-    "w": 55,
+    "w": 54,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 93,
-    "w": 55,
+    "y": 94,
+    "w": 54,
     "h": 94
    },
    "sourceSize": {
@@ -467,7 +467,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 114,
+    "y": 115,
     "w": 54,
     "h": 62
    },
@@ -482,18 +482,18 @@
   },
   "crystal_guard_walk_04": {
    "frame": {
-    "x": 243,
+    "x": 492,
     "y": 201,
-    "w": 59,
-    "h": 88
+    "w": 57,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 101,
-    "w": 59,
-    "h": 88
+    "x": 107,
+    "y": 103,
+    "w": 57,
+    "h": 87
    },
    "sourceSize": {
     "w": 257,
@@ -506,18 +506,18 @@
   },
   "crystal_guard_walk_04_team": {
    "frame": {
-    "x": 356,
-    "y": 450,
-    "w": 54,
-    "h": 60
+    "x": 174,
+    "y": 384,
+    "w": 53,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 123,
-    "w": 54,
-    "h": 60
+    "x": 111,
+    "y": 124,
+    "w": 53,
+    "h": 62
    },
    "sourceSize": {
     "w": 257,
@@ -530,18 +530,18 @@
   },
   "crystal_guard_walk_05": {
    "frame": {
-    "x": 131,
-    "y": 296,
-    "w": 63,
-    "h": 83
+    "x": 363,
+    "y": 201,
+    "w": 62,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 102,
-    "y": 105,
-    "w": 63,
-    "h": 83
+    "y": 102,
+    "w": 62,
+    "h": 87
    },
    "sourceSize": {
     "w": 257,
@@ -554,18 +554,18 @@
   },
   "crystal_guard_walk_05_team": {
    "frame": {
-    "x": 509,
+    "x": 324,
     "y": 515,
-    "w": 51,
-    "h": 54
+    "w": 50,
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 127,
-    "w": 51,
-    "h": 54
+    "x": 114,
+    "y": 124,
+    "w": 50,
+    "h": 58
    },
    "sourceSize": {
     "w": 257,
@@ -578,18 +578,18 @@
   },
   "crystal_guard_walk_06": {
    "frame": {
-    "x": 367,
+    "x": 61,
     "y": 201,
-    "w": 56,
-    "h": 88
+    "w": 55,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 98,
-    "w": 56,
-    "h": 88
+    "y": 96,
+    "w": 55,
+    "h": 91
    },
    "sourceSize": {
     "w": 257,
@@ -602,18 +602,18 @@
   },
   "crystal_guard_walk_06_team": {
    "frame": {
-    "x": 519,
-    "y": 384,
-    "w": 55,
-    "h": 61
+    "x": 356,
+    "y": 450,
+    "w": 54,
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 119,
-    "w": 55,
-    "h": 61
+    "y": 118,
+    "w": 54,
+    "h": 60
    },
    "sourceSize": {
     "w": 257,
@@ -626,18 +626,18 @@
   },
   "crystal_guard_walk_07": {
    "frame": {
-    "x": 416,
-    "y": 103,
+    "x": 120,
+    "y": 201,
     "w": 55,
-    "h": 92
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 93,
+    "y": 94,
     "w": 55,
-    "h": 92
+    "h": 91
    },
    "sourceSize": {
     "w": 257,
@@ -650,18 +650,18 @@
   },
   "crystal_guard_walk_07_team": {
    "frame": {
-    "x": 2,
+    "x": 266,
     "y": 515,
-    "w": 55,
-    "h": 59
+    "w": 54,
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 115,
-    "w": 55,
-    "h": 59
+    "y": 116,
+    "w": 54,
+    "h": 58
    },
    "sourceSize": {
     "w": 257,
@@ -698,7 +698,7 @@
   },
   "crystal_guard_attack_00_team": {
    "frame": {
-    "x": 60,
+    "x": 2,
     "y": 450,
     "w": 54,
     "h": 61
@@ -746,7 +746,7 @@
   },
   "crystal_guard_attack_01_team": {
    "frame": {
-    "x": 286,
+    "x": 343,
     "y": 384,
     "w": 50,
     "h": 62
@@ -794,7 +794,7 @@
   },
   "crystal_guard_attack_02_team": {
    "frame": {
-    "x": 391,
+    "x": 398,
     "y": 296,
     "w": 54,
     "h": 63
@@ -842,7 +842,7 @@
   },
   "crystal_guard_attack_03_team": {
    "frame": {
-    "x": 332,
+    "x": 339,
     "y": 296,
     "w": 55,
     "h": 64
@@ -890,7 +890,7 @@
   },
   "crystal_guard_attack_04_team": {
    "frame": {
-    "x": 174,
+    "x": 231,
     "y": 384,
     "w": 52,
     "h": 62
@@ -914,7 +914,7 @@
   },
   "crystal_guard_attack_05": {
    "frame": {
-    "x": 181,
+    "x": 301,
     "y": 201,
     "w": 58,
     "h": 89
@@ -962,7 +962,7 @@
   },
   "crystal_guard_attack_06": {
    "frame": {
-    "x": 263,
+    "x": 270,
     "y": 296,
     "w": 65,
     "h": 79
@@ -1010,7 +1010,7 @@
   },
   "crystal_guard_attack_07": {
    "frame": {
-    "x": 2,
+    "x": 76,
     "y": 296,
     "w": 61,
     "h": 84
@@ -1034,7 +1034,7 @@
   },
   "crystal_guard_attack_07_team": {
    "frame": {
-    "x": 329,
+    "x": 440,
     "y": 515,
     "w": 59,
     "h": 56
@@ -1058,8 +1058,8 @@
   },
   "crystal_guard_attack_08": {
    "frame": {
-    "x": 2,
-    "y": 201,
+    "x": 535,
+    "y": 103,
     "w": 57,
     "h": 91
    },
@@ -1082,7 +1082,7 @@
   },
   "crystal_guard_attack_08_team": {
    "frame": {
-    "x": 236,
+    "x": 178,
     "y": 450,
     "w": 56,
     "h": 60
@@ -1130,7 +1130,7 @@
   },
   "crystal_guard_attack_09_team": {
    "frame": {
-    "x": 578,
+    "x": 576,
     "y": 384,
     "w": 55,
     "h": 61
@@ -1154,7 +1154,7 @@
   },
   "crystal_guard_hit_00": {
    "frame": {
-    "x": 67,
+    "x": 141,
     "y": 296,
     "w": 60,
     "h": 84
@@ -1178,7 +1178,7 @@
   },
   "crystal_guard_hit_00_team": {
    "frame": {
-    "x": 392,
+    "x": 503,
     "y": 515,
     "w": 55,
     "h": 56
@@ -1202,7 +1202,7 @@
   },
   "crystal_guard_hit_01": {
    "frame": {
-    "x": 427,
+    "x": 429,
     "y": 201,
     "w": 59,
     "h": 87
@@ -1226,7 +1226,7 @@
   },
   "crystal_guard_hit_01_team": {
    "frame": {
-    "x": 61,
+    "x": 2,
     "y": 515,
     "w": 52,
     "h": 59
@@ -1250,7 +1250,7 @@
   },
   "crystal_guard_hit_02": {
    "frame": {
-    "x": 475,
+    "x": 415,
     "y": 103,
     "w": 52,
     "h": 92
@@ -1298,7 +1298,7 @@
   },
   "crystal_guard_hit_03": {
    "frame": {
-    "x": 297,
+    "x": 355,
     "y": 103,
     "w": 56,
     "h": 93
@@ -1322,7 +1322,7 @@
   },
   "crystal_guard_hit_03_team": {
    "frame": {
-    "x": 296,
+    "x": 238,
     "y": 450,
     "w": 56,
     "h": 60
@@ -1370,7 +1370,7 @@
   },
   "crystal_guard_hit_04_team": {
    "frame": {
-    "x": 118,
+    "x": 60,
     "y": 450,
     "w": 54,
     "h": 61
@@ -1394,7 +1394,7 @@
   },
   "crystal_guard_die_00": {
    "frame": {
-    "x": 198,
+    "x": 205,
     "y": 296,
     "w": 61,
     "h": 83
@@ -1418,7 +1418,7 @@
   },
   "crystal_guard_die_00_team": {
    "frame": {
-    "x": 267,
+    "x": 378,
     "y": 515,
     "w": 58,
     "h": 57
@@ -1442,7 +1442,7 @@
   },
   "crystal_guard_die_01": {
    "frame": {
-    "x": 242,
+    "x": 300,
     "y": 103,
     "w": 51,
     "h": 94
@@ -1466,7 +1466,7 @@
   },
   "crystal_guard_die_01_team": {
    "frame": {
-    "x": 230,
+    "x": 287,
     "y": 384,
     "w": 52,
     "h": 62
@@ -1514,7 +1514,7 @@
   },
   "crystal_guard_die_02_team": {
    "frame": {
-    "x": 449,
+    "x": 456,
     "y": 296,
     "w": 54,
     "h": 63
@@ -1538,8 +1538,8 @@
   },
   "crystal_guard_die_03": {
    "frame": {
-    "x": 555,
-    "y": 201,
+    "x": 2,
+    "y": 296,
     "w": 70,
     "h": 84
    },
@@ -1562,7 +1562,7 @@
   },
   "crystal_guard_die_03_team": {
    "frame": {
-    "x": 207,
+    "x": 148,
     "y": 515,
     "w": 56,
     "h": 58
@@ -1586,7 +1586,7 @@
   },
   "crystal_guard_die_04": {
    "frame": {
-    "x": 117,
+    "x": 58,
     "y": 515,
     "w": 86,
     "h": 58
@@ -1778,7 +1778,7 @@
   },
   "crystal_guard_ready_00": {
    "frame": {
-    "x": 531,
+    "x": 471,
     "y": 103,
     "w": 60,
     "h": 91
@@ -1850,7 +1850,7 @@
   },
   "crystal_guard_ready_01_team": {
    "frame": {
-    "x": 340,
+    "x": 397,
     "y": 384,
     "w": 57,
     "h": 61
@@ -1898,7 +1898,7 @@
   },
   "crystal_guard_ready_02_team": {
    "frame": {
-    "x": 564,
+    "x": 571,
     "y": 296,
     "w": 56,
     "h": 62
@@ -2162,48 +2162,48 @@
      "anchorsLu": {
       "clubHead": [
        [
-        1.8,
-        14.2
+        1.5,
+        12.7
        ],
        [
-        3.4,
-        11.8
+        2.8,
+        13.8
        ],
        [
-        2.9,
-        17.4
+        2.2,
+        18.6
        ],
        [
-        -0.0,
-        21.4
+        -0.6,
+        20.2
        ],
        [
-        -3.6,
-        15.3
+        -3.9,
+        13.5
        ],
        [
-        -5.4,
-        13.1
+        -5.3,
+        14.8
        ],
        [
-        -4.5,
-        18.5
+        -4.3,
+        19.4
        ],
        [
-        -1.7,
-        21.5
+        -1.6,
+        20.2
        ]
       ]
      },
-     "naturalSpeedLuPerS": 88.3,
-     "strideLu": 54.4,
-     "plantedDriftLu": 0.0,
+     "naturalSpeedLuPerS": 87.7,
+     "strideLu": 54.0,
+     "plantedDriftLu": 0.05,
      "contacts": [
       {
        "step": 1,
        "foot": "r",
        "atLu": [
-        7.8,
+        8.8,
         -2.1
        ]
       },
@@ -2211,8 +2211,8 @@
        "step": 5,
        "foot": "l",
        "atLu": [
-        9.9,
-        1.2
+        10.9,
+        1.1
        ]
       }
      ]
