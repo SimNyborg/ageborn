@@ -126,6 +126,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -142,6 +143,15 @@ def _detail(rig):
                                               1.0, 3.0)], yaw_deg=YAW_DEG)
     FW.folds(rig, "scarf", scarf, [[FW.sc(scarf, -8.0, 39.4, -0.6), FW.sc(scarf, -15.0, 38.2, -0.6),
                                     FW.sc(scarf, -21.0, 36.4, -0.6)]], w=0.9, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back plate of the cuirass, below the shoulder, the crystal shards growing from the crown of the helmet,
+    swept back, the crystal chimes hanging from the back of the helmet"""
+    rig.mark_spot_at("token", "torso", -9.0, 30.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.3), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -8.0, 43.3, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

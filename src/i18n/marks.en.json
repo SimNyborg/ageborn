@@ -34,6 +34,11 @@
       "lv4": "a mint light stripe",
       "lv7": "a hardlight fin",
       "lv10": "hardlight ribbons"
+    },
+    "cosmic": {
+      "lv4": "a crystal stud",
+      "lv7": "crystal shards",
+      "lv10": "crystal chimes"
     }
   }
 }

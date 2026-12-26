@@ -133,6 +133,22 @@ const AGES: AgeRow[] = [
     motionMin: 18,
     chainMin: 18,
   },
+  {
+    age: 'cosmic',
+    pieces: ['chimes', 'shards', 'spire', 'stud'],
+    tiers: { 4: ['stud'], 7: ['shards', 'spire'], 10: ['chimes'] },
+    // a troop whose head already grows crystal or wears a crest takes the crystal spire, and so do the machines
+    second: [
+      ['star_legionnaire', 7, 'spire'],
+      ['crystal_guard', 7, 'spire'],
+      ['asteroid_golem', 7, 'spire'],
+      ['hover_tank', 7, 'spire'],
+      ['star_fighter', 7, 'spire'],
+    ],
+    crestMin: 14,
+    motionMin: 18,
+    chainMin: 18,
+  },
 ];
 
 // read at test time (never bundled into the game)

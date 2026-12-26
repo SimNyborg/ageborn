@@ -274,6 +274,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _star_crest(rig):
@@ -365,6 +366,16 @@ def _detail(rig):
         return FW.sc(capef, x, z, cc[1] - cr[1] * k * max(1 - abs(xu) ** 3 - abs(zu) ** 3, 0.0) ** (1 / 3))
     FW.folds(rig, "cape", capef, [[on_cape(x0 + 0.4, 36.0), on_cape(x0, 27.0), on_cape(x0 - 0.6, 17.6)]
                                   for x0 in (-13.6, -10.9)], w=0.8, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal spire
+    (the second form, since the helmet already wears a crest ridge) standing on its crown, the crystal chimes
+    hanging from the back of the helmet's point, clear of the plume"""
+    rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 76.8), 18.0, 7, "spire")
+    rig.mark_spot_at("motion", "head", -4.0, 66.0, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

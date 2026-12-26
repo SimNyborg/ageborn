@@ -226,6 +226,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -279,6 +280,16 @@ def _detail(rig):
         return FW.sc(capef, x, z, cc[1] - cr[1] * k * max(1 - abs(xu) ** 3 - abs(zu) ** 3, 0.0) ** (1 / 3))
     FW.folds(rig, "cape", capef, [[on_cape(x0 + 0.4, 36.0), on_cape(x0, 27.0), on_cape(x0 - 0.6, 18.4)]
                                   for x0 in (-13.2, -10.6)], w=0.8, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the near shoulder pad; the crystal shards on the halberd, growing from the back spike behind its blade, since
+    the winged helm already wears a crest ridge; the crystal chimes hanging under the blade, swinging through every
+    chop"""
+    rig.mark_spot_at("token", "arm_r", -2.3, 37.0, 7.5, 4, "stud", team=True)
+    rig.mark_spot("crest", "pole", (66.0, -2.0, 33.0), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "pole", 60.0, 22.0, 18.0, 10, "chimes", turn=0, surface=False)
 
 
 def _damage_spots(rig):

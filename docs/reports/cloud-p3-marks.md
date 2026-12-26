@@ -630,6 +630,67 @@ Knights against Repair Drones): the fins and vanes read; the stripe reads at DPR
 All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the first
 and second ten by name.
 
+## Cosmic round
+
+The last age, again on today's silhouettes with the drop 3 caveat. With it every age has its marks.
+
+### The kit (`art/blender/marks/kit_cosmic.py`, `public/art/marks/cosmic.kit*`)
+- L4 `stud`: a long six-sided cut crystal, tilted a little, in a dark void setting with a gold prong at each tip.
+- L7 `shards`: three cut crystal prisms growing up and back from a void collar with a gold band, the middle one
+  tallest. The second form, `spire`, is one tall cut crystal on a slim void mast: for the troops whose head already
+  grows crystal or wears a crest (the Star Legionnaire, the Crystal Guard, the Asteroid Golem) and as the machines'
+  finial (the Hover Tank, the Star Fighter).
+- L10 `chimes`: two thin void cords from a gold cap, threaded with cut crystal drops that get smaller down the cord
+  (two on the far cord, three on the near), each with a gold cap. Segments of 5, 7 and 7 lu, seamless; both cords
+  trail back, so nothing swings in front of the face.
+- The troops already grow pale lilac crystal, so the marks use the same lilac but cut and set: every crystal is split
+  into a lit face, a body and a shade face (flat planes, no gradient, no glow) with a darker cut edge, and sits in a
+  void setting or on a void cord with gold. That edge is what keeps it readable on the star-white plates as well as
+  the void undersuits.
+
+### The spots (`_mark_spots` in all 20 Cosmic unit scripts)
+- Humanoids: the shards on the crown, the chimes from the back of the helmet or hood. The stud went where it is seen:
+  the back plate the other ages used sits behind the near shoulder pad on most Cosmic troops (seen 0% on eight of
+  them), so it is on the back of the belt below the near arm on most, on the belly plate under the slab on the
+  Crystal Guard, on the side of the hood on the Ion Ranger and on the near upper arm on the Star Mortar (the tube
+  covers his back).
+- The Can Opener (Graviton Halberdier) follows its card note in the design: the stud on the near shoulder pad, the
+  shards on the halberd behind the blade (its winged helm already has a crest ridge), the chimes under the blade, so
+  they swing through every chop.
+- The Asteroid Golem: a larger stud on the near boulder fist (its chest and head sit behind the near arm), the spire
+  on the near shoulder boulder beside the crystal it already grows on its crown, the chimes behind that shoulder.
+- Machines and beasts: the Hover Tank (stud on the hull, spire on the turret, chimes behind it), the Mothership (stud
+  on the hull ring, shards on the deck behind the dome, chimes from the back of the saucer), the Star Fighter (stud on
+  the flank, spire on the spine, chimes from the tail), the Swarm Matron (stud on the egg sac, shards on the brow,
+  chimes behind the head), the Star Leviathan (stud on the flank, shards on the crown of the great head, its biggest
+  feature, chimes behind it). The Moonlings' lead wears the marks. Summons (Swarmlings) wear none.
+- A trap found on the way: the Hover Tank, the Mothership, the Star Leviathan and the Golem's arm are modelled small
+  and scaled at a joint, and a crest placed with `mark_spot` is scaled with them, so their first crests floated well
+  above the body. Their crest positions are now given in the unscaled space (commented in each script).
+- Every token, crest and chime is seen in at least 79% of idle and walk frames (55 of 60 in all of them).
+- The Lv 4 rule: crests went up where the slim spire made the ratio too high (the spire troops to 17-18 lu, the Hover
+  Tank to 29, the Mothership to 30, the Gravity Sage and the Moonlings to 17.5-18) and two tokens went down (the Golem's
+  to 9, the Swarm Matron's to 8.5). Contrast is 58 or more on every troop. The gate still lists four rows, all
+  artefacts of the dev page's row layout, which I checked by eye: the Mothership's and the Gravity Sage's crests are
+  clipped by the row above (their numbers did not change when the crest grew), the Star Leviathan reaches into the
+  Swarmlings' row (Swarmlings have no marks), and the Crystal Guard sits exactly on 0.50.
+- Three troops fail the anchor self-check with or without the marks (checked against the unchanged scripts): the Void
+  Skimmer (a blade-tip tracker in idle and a die frame), the Nova Thrower (one attack frame, 2.3 lu) and the Star
+  Mortar (one hit frame, 6.4 lu). Pre-existing, as the Walker Mech in Future; their marks are written with
+  `--keep-failing`, and idle and walk are unaffected.
+
+### Runtime, copy, tests
+`MARKS_AGES` and `MARKED_AGES` include Cosmic; the manifest has `marks.cosmic`; `marks.en.json` names "a crystal
+stud", "crystal shards" and "crystal chimes". `levelMarksAges.test.ts` has a Cosmic row (the five spires, crest at
+least 14 lu, moving piece at least 18, chain at least 18), and the Before paying test now expects Cosmic's line
+instead of none. `mark_preview.py` now draws every L10 piece as segments, not only Stone's tassel. Battle at 844x390
+DPR 2 (Star Legionnaires against Crystal Guards) and 1280x720 (Can Openers against Hover Tanks): the shards and spires
+read; the chimes read as a small hanging cluster.
+
+### Contact sheets (`docs/reports/img/p3-marks/cosmic-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` is the infantry and
+the Golem, `-b` the rest.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -655,7 +716,8 @@ and second ten by name.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
 - Also the Future round (the same), and the Carbineer's medal nudge from review 4's second round.
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Cosmic, and a check of Modern's
-  and Future's spots if drop 3 changes those bodies.
+- Also the Cosmic round (the same), so every age now has its marks.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and a check of Modern's,
+  Future's and Cosmic's spots if drop 3 changes those bodies.
 
 Last pushed commit: 87a66503 (the Future round), plus this line.

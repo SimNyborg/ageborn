@@ -235,6 +235,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -285,6 +286,15 @@ def _detail(rig):
     pf = FC.Face(rig, "pennant", [pen], yaw_deg=YAW_DEG)
     FW.folds(rig, "pennant", pf, [[FW.sc(pf, top[0] - 1.6, top[2] - dz, 5.4), FW.sc(pf, top[0] - 12.0, top[2] - dz, 5.4)]
                                   for dz in (3.0, 6.4)], w=1.1, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud,
+    larger, on the hull's flank; the crystal spire on the turret roof as its finial; the crystal chimes hanging from
+    the back of the turret"""
+    rig.mark_spot_at("token", "hull", 10.0, 36.0, 12.0, 4, "stud")
+    rig.mark_spot("crest", "turret", (-1.6, -2.0, 49.6), 29.0, 7, "spire")   # body-scaled by SCALE
+    rig.mark_spot_at("motion", "turret", -26.0, 56.0, 20.0, 10, "chimes", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

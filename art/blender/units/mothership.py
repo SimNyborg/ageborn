@@ -280,6 +280,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _bridge(rig):
@@ -434,6 +435,15 @@ def _detail(rig):
                  w=0.8, team=True)
         rv = [_rim_pts(R * 1.012, DZ + 4.0, a) for a in range(-166, -9, 8)]
         FW.rivets(rig, "hull", bf, [FW.sc(bf, x, z, y) for x, y, z in rv], r=0.8, fill=K.VIOLET_DK, finish="metal")
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud,
+    large, on the hull; the crystal shards on the deck ahead of the ship's own spire; the crystal chimes hanging
+    from the back of the hull"""
+    rig.mark_spot_at("token", "hull", 20.0, 70.0, 12.0, 4, "stud")
+    rig.mark_spot("crest", "hull", (0.0, -2.0, 86.5), 30.0, 7, "shards")   # body-scaled by SCALE
+    rig.mark_spot_at("motion", "hull", -50.0, 60.0, 24.0, 10, "chimes", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

@@ -34,6 +34,7 @@ export const MARK_ASSETS: readonly MarkAsset[] = [
   { id: 'marks.gunpowder', kind: 'visual', use: 'the Gunpowder kit (a gilt gorget, a white hackle, an officer\'s sash) and its spots', placeholder: false },
   { id: 'marks.modern', kind: 'visual', use: 'the Modern kit (a unit patch, helmet scrim with sprigs, a camouflage cape) and its spots', placeholder: false },
   { id: 'marks.future', kind: 'visual', use: 'the Future kit (a mint light stripe, a hardlight fin or vane, hardlight ribbons) and its spots', placeholder: false },
+  { id: 'marks.cosmic', kind: 'visual', use: 'the Cosmic kit (a crystal stud, crystal shards or a crystal spire, crystal chimes) and its spots', placeholder: false },
   { id: 'marks.industrial', kind: 'visual', use: 'the Industrial kit (a long-service medal, brass-rimmed goggles, an ace\'s silk scarf) and its spots', placeholder: false },
 ];
 

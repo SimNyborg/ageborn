@@ -205,6 +205,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -359,6 +360,15 @@ def _detail(rig):
             for a_, b_ in zip(pts, pts[1:]):
                 g.capsule(a_, b_, 0.6, segs=8, rings=2)
         rig.part(joint, g, CW.STAR_TRIM, outline=0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud,
+    large, on the hull's flank below the riders; the crystal shards on the crown of the great head, its biggest
+    feature; the crystal chimes hanging from the back of the head"""
+    rig.mark_spot_at("token", "hull", 12.0, 72.0, 14.0, 4, "stud")
+    rig.mark_spot("crest", "head", (40.0, -2.0, 62.5), 24.0, 7, "shards")   # body-scaled by SC
+    rig.mark_spot_at("motion", "head", 40.0, 100.0, 24.0, 10, "chimes", turn=-40, surface=False)
 
 
 def _damage_spots(rig):

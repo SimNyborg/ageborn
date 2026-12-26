@@ -135,6 +135,17 @@ def build(rig):
     FW.cosmic_body(rig, bulk=1.08, team_shin=True, hips=False, pad_r=(7.6 * 1.08, 6.6, 6.2))
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the belly plate under the slab (the back sits behind the near arm), the crystal spire (the second form)
+    standing on the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet (the
+    spire, since the head already grows crystal)"""
+    rig.mark_spot_at("token", "torso", 8.0, 26.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 64.5), 17.0, 7, "spire")
+    rig.mark_spot_at("motion", "head", -4.9, 48.1, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

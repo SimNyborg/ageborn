@@ -184,6 +184,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -279,6 +280,16 @@ def _detail(rig):
     hdf = FC.Face(rig, "head", [Geo().blob(hc, hr, p=1.9)])
     FW.panel_lines(rig, "head", hdf, lines(hdf, hc, hr, (((-2.4, 50.6), (-0.6, 47.0), (-2.2, 43.4)),
                                                         ((2.6, 52.8), (4.6, 50.6)))), fill=FISSURE, w=FISSURE_W)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud,
+    larger, on the near boulder fist (the chest and the head sit behind the near arm); the crystal spire (the second
+    form, since the crown already grows crystal) standing on the near shoulder boulder, its biggest feature; the
+    crystal chimes hanging from the back of the near shoulder boulder"""
+    rig.mark_spot_at("token", "hand_r", 4.0, 16.0, 9.0, 4, "stud")
+    rig.mark_spot("crest", "arm_r", (0.0, -2.0, 48.0), 18.0, 7, "spire")
+    rig.mark_spot_at("motion", "arm_r", -10.0, 62.0, 24.0, 10, "chimes", turn=-40, surface=False, team=True)
 
 
 def _damage_spots(rig):

@@ -565,8 +565,8 @@ describe('the Before paying line (design 4.4)', () => {
     expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 9, on: true })).toEqual({ key: 'marks.stone.lv10', level: 10 });
     expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 6, on: true })).toBeNull();
     expect(nextMarkKey({ kind: 'unit', age: 'bronze', level: 3, on: true })).toEqual({ key: 'marks.bronze.lv4', level: 4 });
-    // an age without its kit yet names nothing
-    expect(nextMarkKey({ kind: 'unit', age: 'cosmic', level: 3, on: true })).toBeNull();
+    // the last age has its kit too
+    expect(nextMarkKey({ kind: 'unit', age: 'cosmic', level: 3, on: true })).toEqual({ key: 'marks.cosmic.lv4', level: 4 });
     expect(nextMarkKey({ kind: 'turret', age: 'stone', level: 3, on: true })).toBeNull();
     expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 3, on: false })).toBeNull();
     expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 3 })).toBeNull();
