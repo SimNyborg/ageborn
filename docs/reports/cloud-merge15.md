@@ -4,6 +4,15 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
+READY FOR REVIEW: 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+
+**Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
+side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
+the per-age tables keyed by `AgeId | PendingAgeId`, strings, the AI (`ambush`, Lady Angler's plans), meta and save,
+UI, tools. Not mine: the art (SAMURAI-PILOT and the art round, gated by the owner's look check), the Draw sim kind
+(SIM-C3, K3c), drop 3's Future half (C3b). The design times step 5 after drop 3's switch-on; built behind the switch
+now, it moves no live hash. If that is not what "phase 3" means here, say so in the feedback file and I switch.
+
 ## Push 1 (content overlay, interface answer)
 
 **Done**
