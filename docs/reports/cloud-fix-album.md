@@ -1,5 +1,6 @@
 # Cloud builder FIX-ALBUM: report
 
+DONE fix-album (2026-12-26): REV-ALBUM round 6 PASS on 1f25121d78bdfc7f36cf030859f7cb258e192c15, merged on main-ipy06f; orchestrator wrote DONE fix-album. Probe runs on the fix: 51984165976, 51986649954 and 51990106332 green; 51988221915 failed only tester.spec.ts:63 (portraits pass). Open nits (not blocking): re-measure or clear kept sizes when the measure key changes without a jump; add `locale` to the measure key when Danish lands.
 
 ## Round 6 (WebKit landing miss after a filter)
 
