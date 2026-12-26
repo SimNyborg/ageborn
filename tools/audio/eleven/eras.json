@@ -1,0 +1,25 @@
+{
+ "comment": "P7 step 3b (item 55 audit 2, AA-6): the four era ambience beds and their sparse one-shots. The beds were generated as 30 s seamless loops; each is levelled to the old battle ambience's loop (-38.4 LUFS integrated) with its distant events squeezed so none stands out, and gets a 0.25 s margin on both sides from its own wrap. The one-shots are distant events the service plays every 3-9 s.",
+ "bed_lufs": -38.4,
+ "event_over_bed_lu": 5,
+ "margin_s": 0.25,
+ "eras": {
+  "era_ancient": {"bed": ["ambience_ancient", "R33NIqBTN60a7HNI3HMg"], "events": {
+    "amb_ancient_horn": ["C8T31EQPwCiPzRNKuhfv", "0ybAeZpu9m7I3hgBg5U6"],
+    "amb_ancient_cry": ["hpvoKIVATG8enqZEf0bi", "o37yp3OCVjpmfaOZUUrH"],
+    "amb_ancient_drums": ["zNaXAeAGydiStN3amwt6", "HWH1dtDNj8m9AHXNrgmx"]}},
+  "era_powder": {"bed": ["ambience_powder", "H1NjgWPi0FipqiJxn66Q"], "events": {
+    "amb_powder_volley": ["iJ1kNO9sgJDG6GgPf4yK", "ICPfpXIz5cKLgr0ZtfLb"],
+    "amb_powder_cannon": ["BHjuIlXVLZtQEvsa1RMa", "oQndsd9z8kew9MWLoPeG"],
+    "amb_powder_fife": ["nIRLjGO8vXIEKfPApIXz", "477cEkRo6bzv6pwUvSSO"]}},
+  "era_machine": {"bed": ["ambience_machine", "vgcynimApFcuqoeVMtGX"], "events": {
+    "amb_machine_shell": ["Ba9TCV4IN34ZtTQiF3Gg", "1m5RZwI5CFGYeMvC3eXQ"],
+    "amb_machine_whistle": ["qMKbtdbiXqBB0wpk1wCX", "jnpQsi3J4m6H3fOfx6mj"],
+    "amb_machine_engine": ["IKxEnsob9dQ6SZewCI9f", "l7XUAJibnGQJRQewRXnv"]}},
+  "era_future": {"bed": ["ambience_future", "H7JjumX8K6dh9q6btKvO"], "events": {
+    "amb_future_zap": ["5eKpdoE8aCnKhZsalObi", "F2IauhkCPfDch4GHhNhd"],
+    "amb_future_flyby": ["UvSJk5CWakBRnjc9LQWN", "qqyy7jZkMdkD1UGLxb1k"],
+    "amb_future_pulse": ["KB012eVW06DS5GKssJqX", "oLQplyWP8r4Jy1RaUGV7"]}}
+ },
+ "far": {"amb_machine_whistle": 3500, "amb_future_zap": 6000}
+}

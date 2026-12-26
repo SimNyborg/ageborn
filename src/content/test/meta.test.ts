@@ -6,8 +6,16 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Rarity } from '@/contracts/ids';
 import { cloneSfc32, seedSfc32, sfc32Next } from '@/core/rng';
-import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, playerName, roadAmber } from '../index';
+import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, isCosmeticReleased, playerName, roadAmber } from '../index';
+import { CONQUEST_FOLD_LIVE } from '../conquestFold';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import contentStrings from '@/i18n/content.en.json';
+
+/** A content string by its dotted key, or '' (the Generals' names, for the profile-name check). */
+function lookup(key: string): string {
+  const v = key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), contentStrings);
+  return typeof v === 'string' ? v : '';
+}
 
 const { capsules, rarities, arenas, trophyRoad, generals, quests, dailyModifiers, cosmetics, names } = content;
 
@@ -239,7 +247,8 @@ describe('Arenas and ladder (A6.3, A6.8)', () => {
     expect(a2).toMatchObject({ dropAges: AGE_ORDER.slice(0, 6) });
     expect(a2?.gateRewards).toContainEqual({ kind: 'ageUnlock', ages: ['industrial', 'modern'] });
     expect(a3?.gateRewards).toContainEqual({ kind: 'ageUnlock', ages: ['future', 'cosmic'] });
-    expect(a3?.gateRewards).toContainEqual({ kind: 'conquestUnlock' });
+    // Item 55 design-8: with Conquest folded into the War Path, Gate 3 names its bigger capsules instead.
+    expect(a3?.gateRewards).toContainEqual(CONQUEST_FOLD_LIVE ? { kind: 'biggerCapsules' } : { kind: 'conquestUnlock' });
     for (const a of arenas.list.slice(2)) expect(a.dropAges, a.id).toEqual(AGE_ORDER);
     expect(arenas.list[7]?.gateRewards).toContainEqual({ kind: 'skin', skin: 'crystal_spire' });
     // The 2026-09-29 ladder: Gate 7 gives Gold (the old Aeon), Gate 8 Platinum
@@ -498,8 +507,11 @@ describe('Cosmetics and skins (A5.8)', () => {
       expect(arenas.list[b.arena - 1]?.gateRewards).toContainEqual({ kind: 'banner', banner: b.id });
     }
     expect(cosmetics.frames.filter((f) => f.codexLevel !== undefined).map((f) => f.codexLevel)).toEqual([5, 15, 25, 35, 45, 55, 65, 75]);
-    // queue item 9: the nine service frames come after them, unreleased until their art ships
-    expect(cosmetics.frames.filter((f) => f.rank !== undefined).map((f) => [f.rank, f.released])).toEqual([2, 6, 11, 16, 21, 26, 31, 36, 40].map((r) => [r, false]));
+    // queue item 9: the nine service frames come after them, released exactly when the ranks switch is on (the
+    // switch-on is one data change: `enabled` and the nine `released` flags go in the same release)
+    const service = cosmetics.frames.filter((f) => f.rank !== undefined);
+    expect(service.map((f) => f.rank)).toEqual([2, 6, 11, 16, 21, 26, 31, 36, 40]);
+    for (const f of service) expect(isCosmeticReleased(f), f.id).toBe(content.ranks.enabled);
     expect(cosmetics.titles.map((t) => t.id)).toEqual([
       'recruit', 'firestarter', 'evolver', 'mammoth_tamer', 'collector', 'siege_scholar', 'last_stander', 'speedrunner',
       'veteran', 'curator', 'wardens_bane', 'conqueror', 'ageborn', 'card_scout', 'archivist', 'master_smith', 'grand_curator',
@@ -609,8 +621,22 @@ describe('Names (A6.1, A7.4)', () => {
     }
   });
 
-  it('builds profile names like "Chief-4821"', () => {
-    for (let i = 0; i < 50; i += 1) expect(playerName(seedSfc32(i))).toMatch(/^[A-Z][a-z]+-[1-9]\d{3}$/);
-    expect(names.player.prefixes).toContain('Chief');
+  it('builds profile names like "Chief Flintfoot": a title and a Stone Age byname, no digits (ui-8)', () => {
+    for (let i = 0; i < 50; i += 1) expect(playerName(seedSfc32(i))).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+  });
+
+  it('keeps every profile name in the name field, clear of the blocklist and of every General and Commander name', () => {
+    const { titles, bynames } = content.names.player;
+    const taken = new Set<string>();
+    for (const g of Object.values(content.generals.list)) for (const w of lookup(g.nameKey).split(/[^A-Za-z]+/)) if (w) taken.add(w.toLowerCase());
+    for (const t of Object.values(content.names.commanders)) for (const w of [...t.given, ...t.surnames]) taken.add(w.toLowerCase());
+    const longestTitle = Math.max(...titles.map((x) => x.length));
+    for (const b of bynames) {
+      expect(longestTitle + 1 + b.length, b).toBeLessThanOrEqual(16);
+      expect(taken.has(b.toLowerCase()), b).toBe(false);
+      expect(content.names.online.blocked.some((w) => b.toLowerCase().includes(w)), b).toBe(false);
+    }
+    expect(new Set(bynames).size).toBe(bynames.length);
+    expect(names.player.titles).toContain('Chief');
   });
 });

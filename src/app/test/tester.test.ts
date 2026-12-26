@@ -6,6 +6,8 @@ import { compileContent } from '@/content/compile';
 import { raw } from '@/content/raw';
 import { skinList } from '@/content/skins';
 import { createMeta } from '@/meta';
+import { conquestBoard } from '@/meta/conquest';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import { LocalSaveStore, MemoryStorage, SAVE_VERSION, validateSaveDoc } from '@/save';
 import { featureOpen, firstUpgradePending, pendingUnlock, UNLOCK_ORDER } from '@/ui/screens/model/warPath';
 import { isTesterProfile } from '@/ui/screens/model/tester';
@@ -174,7 +176,11 @@ describe('everything unlocked', () => {
 
   it('has the War Path beaten, every Conquest General open, a mid arena and plenty to spend', () => {
     for (const id of t.warPath.order) expect(save.warPath.stars[id], id).toBe(3);
-    expect(meta.conquestBoard(save, content).every((e) => e.open)).toBe(true);
+    // The board itself is closed while Conquest is folded into the War Path (item 55 design-8); the save still has
+    // every General's stars, and the Conqueror track is full.
+    expect(conquestBoard(save, t, false).every((e) => e.open)).toBe(true);
+    if (CONQUEST_FOLD_LIVE) expect(conquerorTrack(save, t).stars).toBe(27);
+    else expect(meta.conquestBoard(save, content).every((e) => e.open)).toBe(true);
     expect(save.arenaIndex).toBeGreaterThan(1);
     expect(save.arenaIndex).toBeLessThan(t.arenas.list.length - 2);
     expect(save.trophies.current).toBeGreaterThanOrEqual(t.arenas.list[save.arenaIndex]!.trophies);

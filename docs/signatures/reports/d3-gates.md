@@ -3,7 +3,7 @@
 **Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
 kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
 lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
-is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` f2ba3e4 (SIM-A3, SIM-B3 and C3a in).
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 6e08463 (SIM-A3, SIM-B3 and C3a in).
 
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
@@ -31,6 +31,29 @@ Merged `main-ipy06f` f2ba3e4: SIM-A3 (6e54b9c), SIM-B3 (8c06af0) and C3a (e5f3f2
 3. **The chip-key check (nit 2)** calls CONTENT-3's `kwChipKeys` and checks both the name and the rule key of every
    variant chip (a variant that reads its family's chip, Flying, is the family's check). Tested on hand-made rows
    (a missing `.rule` is named) and on every drop.
+
+**Smoke rows on C3a (the brief's "once it merges"), `--signatures 3`, Modern only:** these are tool reads, not
+numbers to tune. Reproduce with `npx tsx tools/signatures/drop3.ts <what> --signatures 3`.
+- **G2 scenarios** play on real content: 15 Modern rows. `fuse_dud`, both rows pass (the stun and a power on the
+  Sticky Bomber: 100% duds against 16.7%). `dive_ball` takes 5.2 points (pass, ≥ 5), `dive_aa` passes on the Rifleman
+  (77.3%), the Bazooka Trooper (84.4%) and a power on the diver (100% spoiled), `dive_bait` 10 of 10, `overrun` 95.9%,
+  `splash_stagger` into an aim passes (6 staggers). They fail: `fuse_window` (54.2%, light troops before a
+  Tankette against two Sticky Bombers), `dive_spread` (the bomb takes more from troops on Charge, 13.6 points, than
+  from the held ball), `splash_stagger` into a charge (0 windups spoiled with 23 staggers; I have not yet checked
+  why: a charge swing that is never a spoilable windup is one guess, not verified), and `charge` against a slow (18.4%) and chaff (24.0%); Brace holds (78.8%). The
+  six scenarios with no row are the Future's kinds (C3b).
+- **G4 smoke** (on drop 2's matrix until X3): five Modern pairs at or above 0.92, all Infantry: Commando / Bulldog
+  Sergeant 0.991, Trench Raider / Commando 0.958, Trench Raider / Bulldog Sergeant 0.954, Trench Raider / Sandbag
+  Carrier 0.949, Commando / Sandbag Carrier 0.933.
+- **G5 at smoke size** (2 matches a proxy, `w2.modern`, `overrun_rush` first): every proxy plays its matches. Against
+  tier VII, `heal_ball` and `mono_mech` win 50% (the gate fails at smoke size); `mono_air`'s air share of base damage
+  is 55.8%. The event table counts 1.6 stuck charges, 0.3 bomb locks, 1.0 Tankette charges and 0.35 primed a match.
+  The splash stagger stays silent over 20 Modern matches, a smoke read to watch (I have not checked which
+  proxies field the Assault Gun).
+  Strafe, EMP, pulse and decoys stay silent, as expected: they are Future kinds.
+- **The copy check on drops 1 and 2's previews** (PLAN-3 14.1 REVIEW-D3S 3): every card with a signature in drops
+  1, 2 and 3 shows a chip name and rule that `kwChipKeys` gives and the English table holds, non-empty and with no raw
+  key in it. The copy lint (`copyLint.test.ts`) already checks the words of every string, reworded rules included.
 
 **A finding for the lead (question 5):** the fixture's strafe diver (the Star Fighter: `searchLu` 200, no escort)
 never locks in any held set-up, so every strafe row (`dive_ball`, `dive_aa`, `dive_bait`, and now its power row)
@@ -249,12 +272,11 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 
 | Waits | For |
 |---|---|
-| Smoke rows on real drop-3 content (scenarios, G5 at smoke size with `overrun_rush` first, G4 smoke on the first C3a matrix, the event table) | C3a merging into `main-ipy06f` (CONTENT-3) |
+| Smoke rows on the Future's drop-3 content (the six Future-only scenarios, the strafe, EMP, pulse and decoy events), and G4 on drop 3's own matrix | C3b; X3 for the matrix (CONTENT-3) |
 | `--merge15` in every tool | item 15's `merge15` overlay (none exists yet); the merged Future is read as the Future plus Cosmic meanwhile |
 | The hooks (jobs.ts "AI off", variants, proxies registry, `runLane`'s event hook, sim-cli, the skill board, `run.sh`/`lists.ts`) | F2 closing (`docs/requests/sig3-gates-hooks.md`) |
 | Agreeing the AI-off fact names | AI-3's report (`drop3OffBook` clears any `sig3*` field and the named facts; the twin test does not rest on names) |
 | X3, T3 and the release runs (go files, the README's shard table on the measured commit) | the lead's batch lists after C3a/C3b and the orchestrator's go |
-| The copy check on drops 1 and 2's previews with the reworded rules | C3a (PLAN-3 14.1 REVIEW-D3S 3) |
 | `pulse_window`'s power inside and outside the pulse | a `castAt` trigger on a mark (`castAt` aims at a planter or a diver today); not asked for in round 4 |
 
 ## Questions for the lead

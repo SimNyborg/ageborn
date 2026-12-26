@@ -359,6 +359,16 @@ def build(rig):
     H.pin_head(rig, (-24.19, 118.72), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Modern vocabulary): the patch painted
+    large on the hull side as nose art; the lashed foliage on the back of the turret; the cape on the commander in
+    the hatch, streaming back"""
+    rig.mark_spot_at("token", "hull", -30.0, 60.0, 14.0, 4, "patch")
+    rig.mark_spot("crest", "turret", (-40.0, -2.0, 118.0), 24.0, 7, "foliage")
+    rig.mark_spot_at("motion", "cmdr", -34.0, 128.0, 24.0, 10, "cape", turn=-50, team=True)
 
 
 def _damage_spots(rig):

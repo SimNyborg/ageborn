@@ -3,7 +3,8 @@
  */
 import { content } from '@/content';
 import { describe, expect, it } from 'vitest';
-import { midGameSave, newPlayerSave } from '../fixtures/saves';
+import { contentFor } from '@/content/drops';
+import { fixtureSave, midGameSave, newPlayerSave } from '../fixtures/saves';
 import { ageSections, availableGroups, capsuleArenaFor, cardSourceShort, POOL_GROUPS, poolGroupOf } from '../model/armyAge';
 import { cardsOfAge, isOwned } from '../model/cards';
 import { DEX_FILTER, dexOf, dexOrder } from '../model/dex';
@@ -117,5 +118,21 @@ describe('the Card Album (a long scroll like a Pokedex)', () => {
     for (const e of legendary.ages.flatMap((a) => a.entries)) expect((content.units[e.id] ?? content.turrets[e.id] ?? content.powers[e.id])?.rarity).toBe('legendary');
     const turrets = dexOf(save, content, { ...DEX_FILTER, cls: 'turret' });
     expect(turrets.shown).toBe(content.order.turrets.length);
+  });
+});
+
+describe('the Album\'s crew headings (item 15, behind its switch)', () => {
+  it('live ages have no groups; the merged Future lists its cards under the City, the Fleet and the Moon', () => {
+    expect(dexOf(fixtureSave(content, 'mid'), content).ages.some((a) => a.groups)).toBe(false);
+    const merged = contentFor({ signatures: 0, merge15: true });
+    const save = fixtureSave(merged, 'mid');
+    const future = dexOf(save, merged).ages.find((a) => a.age === 'future')!;
+    expect(future.groups!.map((g) => g.key)).toEqual(['ui.dex.crew.city', 'ui.dex.crew.fleet', 'ui.dex.crew.moon']);
+    // every entry once, each group in album order
+    expect(future.groups!.flatMap((g) => g.entries).map((e) => e.id).sort()).toEqual(future.entries.map((e) => e.id).sort());
+    for (const g of future.groups!) expect(g.entries.map((e) => e.no)).toEqual([...g.entries.map((e) => e.no)].sort((x, y) => x - y));
+    // a filter that leaves a crew empty drops its heading (the Moon crew has no turret)
+    const turrets = dexOf(save, merged, { own: 'all', rarity: 'all', cls: 'turret' }).ages.find((a) => a.age === 'future')!;
+    expect(turrets.groups!.map((g) => g.key)).toEqual(['ui.dex.crew.city', 'ui.dex.crew.fleet']);
   });
 });

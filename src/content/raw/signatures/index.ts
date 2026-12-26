@@ -17,7 +17,7 @@
  */
 import type { AttackDef, EconomyRules, UnitDef } from '@/contracts/content';
 import type { AgeId, CardId } from '@/contracts/ids';
-import type { AgeRosterShape, GeneralId, MetaTables } from '../../types';
+import type { AgeRosterShape, GeneralId, MetaTables, WarPathLevel } from '../../types';
 import { cloneData } from '../../util';
 import type { RawAgeTables, RawContent } from '../types';
 
@@ -53,6 +53,13 @@ export interface PlanSwap {
   readonly in: CardId;
 }
 
+/**
+ * One War Path level's drop patch (R2F, PLAN.md 10.9): what its level sheet teaches (a `warPath.teach.<id>` tip, A18.7.5;
+ * A18.17.9's teaching node per drop) and the opponent's card level (A6.8), the War Path line's lever (5% a level, A5.1).
+ * Fields left out keep the level's own value.
+ */
+export type WarPathLevelPatch = Readonly<Partial<Pick<WarPathLevel, 'teaches' | 'botLevel'>>>;
+
 /** Patches of the meta tables (`src/content/index.ts` `metaTables`). */
 export interface MetaPatch {
   /** Ages whose roster shape the drop changes, replaced whole (Bronze 8 / 6 / 5 / 2 with the Legion). */
@@ -61,6 +68,8 @@ export interface MetaPatch {
   readonly cardArena?: Readonly<Record<CardId, number>>;
   /** Troops swapped in the Generals' War Plans. */
   readonly planSwaps?: readonly PlanSwap[];
+  /** War Path levels the drop patches, by level id (`wp.stone.l02`): see {@link WarPathLevelPatch}. */
+  readonly warPathLevels?: Readonly<Record<string, WarPathLevelPatch>>;
 }
 
 /** One signature drop's overlay (A18.17.13). */
@@ -143,7 +152,11 @@ export function patchUnit(u: UnitDef, patch: UnitPatch): UnitDef {
   return cloneData(merged);
 }
 
-function applyOne(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw: RawContent; meta: MetaTables } {
+/**
+ * One overlay on top of the given tables, as patched copies (the inputs are never mutated). `applyOverlays` chains it;
+ * `src/content/drops.ts` also calls it to apply the drops that come after item 15's merge (PLAN-3 7a).
+ */
+export function applyOverlay(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw: RawContent; meta: MetaTables } {
   const seen = new Set<CardId>();
   const ages: RawAgeTables[] = raw.ages.map((t) => {
     const units = t.units.map((u) => {
@@ -179,6 +192,21 @@ function applyOne(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw
     }
     outMeta.generals = generals;
   }
+  if (m.warPathLevels) {
+    const levels = { ...meta.warPath.levels };
+    for (const [id, patch] of Object.entries(m.warPathLevels)) {
+      const was = levels[id];
+      if (!was) throw new Error(`Signature drop ${o.drop}: no War Path level "${id}"`);
+      if (patch.botLevel !== undefined && (!Number.isInteger(patch.botLevel) || patch.botLevel < 1)) {
+        throw new Error(`Signature drop ${o.drop}: ${id}'s bot level ${patch.botLevel} is not a card level`);
+      }
+      const level: WarPathLevel = cloneData(was);
+      if (patch.teaches !== undefined) level.teaches = patch.teaches;
+      if (patch.botLevel !== undefined) level.botLevel = patch.botLevel;
+      levels[id] = level;
+    }
+    outMeta.warPath = { ...meta.warPath, levels };
+  }
   return { raw: outRaw, meta: outMeta };
 }
 
@@ -194,6 +222,6 @@ export function applyOverlays(
   overlays: readonly SignatureOverlay[],
 ): { raw: RawContent; meta: MetaTables } {
   let out = { raw, meta };
-  for (const o of overlaysUpTo(drop, overlays)) out = applyOne(out.raw, out.meta, o);
+  for (const o of overlaysUpTo(drop, overlays)) out = applyOverlay(out.raw, out.meta, o);
   return out;
 }

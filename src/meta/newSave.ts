@@ -6,7 +6,7 @@
  *   the starter War Plan as preset A (Arena 1's gate reward).
  * - 12 ready Sundial capsules (A6.3), the first 10 capsules free, an empty Clay meter, a fresh 200-slot bag; the
  *   Supply Capsule unlocks after capsule 2 (A6.3; retired 2026-09-30, only its one-time capsule stays).
- * - An auto-generated editable name ("Chief-4821"), a procedural avatar seed, the Tar Pit banner and
+ * - An auto-generated editable name ("Chief Flintfoot"), a procedural avatar seed, the Tar Pit banner and
  *   the Recruit title; Codex Level 1; MMR 1,000; today's quests.
  * - All currencies at 0: nothing is sold, everything is earned (A6.2).
  *

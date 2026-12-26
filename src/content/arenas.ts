@@ -2,6 +2,7 @@
  * Arenas, ladder results and matchmaking constants (DESIGN A6.3, A6.8, A14.1 ground ids).
  * Tiers are 0-10 (0 = tier 0, 10 = tier X; A7.3).
  */
+import { CONQUEST_FOLD_LIVE } from './conquestFold';
 import type { ArenaTables } from './types';
 
 export const arenas: ArenaTables = {
@@ -36,7 +37,9 @@ export const arenas: ArenaTables = {
         { kind: 'ageUnlock', ages: ['future', 'cosmic'] },
         { kind: 'banner', banner: 'moat' },
         { kind: 'capsule', tier: 'jade' },
-        { kind: 'conquestUnlock' },
+        // Item 55 design-8: with Conquest folded into the War Path, the gate names what really changes here: from
+        // Arena 3 every capsule rolls the all-ages table (`capsules.allAges.fromArena`), with more cards and Amber.
+        CONQUEST_FOLD_LIVE ? { kind: 'biggerCapsules' } : { kind: 'conquestUnlock' },
       ],
       groundVisualId: 'ground.kingsmoat', nameKey: 'arena.kingsmoat.name',
     },

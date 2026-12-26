@@ -1,7 +1,8 @@
 """Jetpack Trooper: Future Age epic air gunship (CONTENT_PLAN 5.7). Beam rifle and a jetpack, ~70 lu.
 
 Look (A11, Future palette): a trooper in glossy white armour over a charcoal suit, the Pulse Trooper
-helmet with a team cap and crest over a dark visor (mint eyes that act), a team chest plate with the hex,
+helmet with a team cap and crest over a dark visor (mint eyes that act), flight goggles pushed up on
+the brow and a breathing hose to the pack (item 55 audit 2, art-7: the Future troopers wore one helmet), a team chest plate with the hex,
 team shoulder pads and shin guards, and a big white jetpack with two team thruster pods and long
 white-mint exhaust flames. He carries a sleek beam rifle with a magenta muzzle ring. Flyers are authored
 with the origin at their lowest point (the boot tips); the battle view lifts air units to their altitude.
@@ -116,6 +117,7 @@ def build(rig):
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0.0, 0.0, 0.0))
     FW.wave_trooper(rig, helmet_kind="dome", team_greave=True)
+    FW.flight_goggles(rig)
     _pack_detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)

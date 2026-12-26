@@ -54,7 +54,7 @@ describe('newSave', () => {
 
   it('an editable auto name, the Tar Pit banner and the Recruit title (A6.1, A5.8)', () => {
     const s = fresh();
-    expect(s.profile.name).toMatch(/^(Chief|Warlord|Captain|Marshal|Elder|Scout)-\d{4}$/);
+    expect(s.profile.name).toMatch(/^(Chief|Elder|Scout) [A-Z][a-z]+$/);
     expect(s.profile).toMatchObject({ banner: 'tar_pit', frame: 'none', title: 'recruit' });
     expect(s.cosmetics.owned.sort()).toEqual(['recruit', 'tar_pit']);
   });

@@ -47,6 +47,7 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { turretPathRules, type TurretPathSim } from './pathRules';
 import { sig2bRules, type Sig2bRules } from './sig2bRules';
 import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
 import { burnRules, focusRules, rampageRules, spottingRules, type BurnRules, type FocusRules, type RampageRules, type SpottingRules } from './sig2aRules';
@@ -721,6 +722,8 @@ export interface SimRules {
    * false (every content that predates signatures) the formation pass and the signature checks are skipped.
    */
   sigActive: boolean;
+  /** Turret paths (queue item 12 prototype, `pathRules.ts`); null without `content.turretPaths`. */
+  turretPaths: TurretPathSim | null;
   /**
    * Signatures drop 3 (A18.17.18), M0: which drop-3 state the content needs. `dive`: some unit dives, so every side
    * carries `diveLockTick`; `hardlightOff`: some EMP switches hardlight off, so hardlight Cover troops carry
@@ -1565,6 +1568,7 @@ function compileRules(content: CompiledContent): SimRules {
     research: researchRules(content, unitList, infantry),
     forts,
     sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
+    turretPaths: turretPathRules(content, tagMask),
     sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0) },
   };
 }

@@ -1,0 +1,174 @@
+/*
+ * Item 59 proposal (AUDIT59-BORDERS): one drawn rim for the whole UI chrome, in A11's language.
+ * Not imported by the app; injected by the audit's Playwright captures as the "after" state.
+ *
+ * - Neutral chrome (panels, sheets, modals, chips, pills, tabs, segments, toasts, the HUD) takes the ink every bar,
+ *   slider, avatar and card tile already uses: --ui-ink, 2 px on controls, 3 px on big shapes. No light hairline.
+ * - Coloured buttons take A11's rule: the face colour darkened 45%, drawn around face and lip together.
+ * - One highlight shape per part: the button's specular band stays, the 1 px white inner line goes.
+ * - Glow only as a signal: no blurred halos on frames, cards, chips or the pulsing primary.
+ * - Keyboard focus: one drawn frame (ink, pale gold, ink), no halo, and only after Tab or arrow keys.
+ */
+:root {
+  --ui-rim: var(--ui-ink);
+  --ui-rim-w: 2px;
+  --ui-rim-w-lg: 3px;
+  --ui-highlight: 0 0 0 0 transparent;
+  --ui-e1: 0 2px 6px rgba(0, 0, 0, 0.35);
+  /* the slate button face carries 3:1 on its own once the light hairline is gone (3.11:1 on surface-1, label 4.63:1) */
+  --ui-secondary: #5d6c86;
+  --ui-secondary-light: #6e7d98;
+  color-scheme: dark;
+}
+
+/* ---- Panels, sheets, modals, bars ---- */
+.ui-panel,
+.ui-modal__panel,
+.ui-sheet__panel {
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
+}
+.ui-panel { box-shadow: var(--ui-e1); }
+.ui-panel--gold { border-color: var(--ui-rim); box-shadow: var(--ui-e1), inset 0 3px 0 var(--ui-primary); }
+.ui-modal__panel { box-shadow: var(--ui-e4); }
+.ui-sheet__panel { box-shadow: var(--ui-e3); }
+.ui-panel__head,
+.ui-modal__head,
+.ui-sheet__head { border-bottom: var(--ui-rim-w) solid var(--ui-rim); }
+.ui-screen__head { border-bottom: var(--ui-rim-w) solid var(--ui-rim); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.ui-actionbar { border-top: var(--ui-rim-w) solid var(--ui-rim); box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35); }
+.ui-tabbar { box-shadow: 0 calc(-1 * var(--ui-rim-w)) 0 var(--ui-rim), 0 -8px 20px rgba(0, 0, 0, 0.35); }
+
+/* ---- Buttons: face and lip inside one rim, the face colour darkened 45% (A11) ---- */
+.ui-btn { --rim: color-mix(in srgb, var(--face) 55%, #000); --rim-w: 2px; }
+.ui-btn--xl { --rim-w: 3px; }
+.ui-btn__face {
+  border-color: transparent;
+  box-shadow:
+    0 var(--lip) 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 var(--lip) 0 var(--rim-w) var(--rim),
+    0 calc(var(--lip) + 4px) 8px rgba(0, 0, 0, 0.35);
+}
+.ui-btn[data-pressed] .ui-btn__face,
+.ui-btn:active:not([aria-disabled='true']) .ui-btn__face,
+.ui-btn[aria-pressed='true'] .ui-btn__face {
+  box-shadow:
+    0 1px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 1px 0 var(--rim-w) var(--rim),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.ui-btn[aria-disabled='true'] .ui-btn__face,
+.ui-btn:disabled .ui-btn__face {
+  box-shadow: 0 var(--lip) 0 0 var(--lip-c), 0 0 0 var(--rim-w) var(--rim), 0 var(--lip) 0 var(--rim-w) var(--rim);
+}
+.ui-btn--tertiary .ui-btn__face { box-shadow: none; }
+/* the one pulse keeps its breathe and sheen; the blurred halo goes (ART-8) */
+.ui-btn[data-pulse]::before { display: none; }
+
+/* ---- Keyboard focus: one drawn frame, no halo, and never from a tap or a programmatic focus ---- */
+.ui-root :focus-visible,
+.ab-root :focus-visible,
+.hud button:focus-visible,
+.ui-kw-chip:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.ui-btn:focus-visible .ui-btn__face {
+  outline: none;
+  box-shadow: 0 var(--lip) 0 0 var(--lip-c), 0 0 0 var(--rim-w) var(--rim), 0 var(--lip) 0 var(--rim-w) var(--rim);
+}
+:is(.ui-root, .ab-root)[data-kbd] :focus-visible:not(.ui-btn):not([tabindex='-1']),
+:is(.ui-root, .ab-root)[data-kbd] .ui-btn:focus-visible .ui-btn__face {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ui-ink), 0 0 0 9px var(--ui-ink);
+}
+:is(.ui-root, .ab-root)[data-kbd] .ui-btn:focus-visible .ui-btn__face {
+  box-shadow: 0 var(--lip) 0 0 var(--lip-c), 0 0 0 var(--rim-w) var(--rim), 0 var(--lip) 0 var(--rim-w) var(--rim), 0 0 0 9px var(--ui-ink);
+}
+
+/* ---- Chips, pills, tags, segments, tabs, toggles, toasts ---- */
+.ui-chip { border: var(--ui-rim-w) solid var(--ui-rim); box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45); }
+.ui-pill { border: var(--ui-rim-w) solid var(--ui-rim); background: var(--ui-surface-3); }
+.ui-pill--gold { border-color: var(--ui-rim); background: color-mix(in srgb, var(--ui-primary) 26%, var(--ui-surface-1)); }
+.ui-pill--green { border-color: var(--ui-rim); background: color-mix(in srgb, var(--ui-progress) 26%, var(--ui-surface-1)); }
+.ui-pill--red { border-color: var(--ui-rim); background: color-mix(in srgb, var(--ui-destructive) 30%, var(--ui-surface-1)); }
+.ui-pill--blue { border-color: var(--ui-rim); background: color-mix(in srgb, var(--ui-team-me) 30%, var(--ui-surface-1)); }
+.ui-pill--violet { border-color: var(--ui-rim); background: color-mix(in srgb, var(--ui-epic) 28%, var(--ui-surface-1)); }
+.ui-seg { border: var(--ui-rim-w) solid var(--ui-rim); }
+.ui-seg__opt.is-on { border: var(--ui-rim-w) solid var(--ui-rim); box-shadow: 0 2px 0 var(--ui-secondary-lip); }
+.ui-tab.is-on { border: var(--ui-rim-w) solid var(--ui-rim); background: linear-gradient(180deg, var(--ui-surface-3), var(--ui-surface-2)); }
+.ui-toggle__track { border: var(--ui-rim-w) solid var(--ui-rim); }
+.ui-toast { border: var(--ui-rim-w) solid var(--ui-rim); border-left: 6px solid var(--ui-secondary-light); }
+.ui-toast--good { border-left-color: var(--ui-good); }
+.ui-toast--bad { border-left-color: var(--ui-bad); }
+.ui-toast--gold { border-left-color: var(--ui-primary); }
+.ui-toast__undo { border: var(--ui-rim-w) solid var(--ui-rim); }
+.ui-keystat { box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim); }
+.ui-more__toggle { box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim); }
+
+/* ---- Card frames: the rarity lives in the metal frame and its gem, not in a soft halo ---- */
+.ui-card__frame,
+.ui-card--epic .ui-card__frame,
+.ui-card--legendary .ui-card__frame {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 var(--ui-rim-w) var(--ui-rim), 0 5px 10px rgba(0, 0, 0, 0.45);
+}
+/* foils are material: a hard metal rim and the sheen, no inner glow, no hue cycling */
+.ui-foil--bronze { box-shadow: inset 0 0 0 3px #e0975a; }
+.ui-foil--silver { box-shadow: inset 0 0 0 3px #eef3fb; }
+.ui-foil--holo {
+  background:
+    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.7) 45%, transparent 60%) no-repeat,
+    repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.16) 0 6px, rgba(150, 230, 215, 0.14) 6px 12px, rgba(255, 190, 170, 0.14) 12px 18px);
+  background-size: 60% 100%, 100% 100%;
+  box-shadow: inset 0 0 0 3px #eef3fb;
+  animation: ui-foil 2.6s ease-in-out infinite;
+}
+.ui-odds__chip--foil-holo { border-image: none; border-radius: 999px; border-color: #eef3fb; background: repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.22) 0 5px, rgba(150, 230, 215, 0.2) 5px 10px, rgba(255, 190, 170, 0.2) 10px 15px); }
+.ui-odds__chip { border-color: var(--c, var(--ui-rim)); }
+.ui-odds__honest { border: var(--ui-rim-w) solid var(--ui-ink); background: #e8dfc8; color: var(--ui-ink); }
+
+/* ---- Home: the hub's plates, slots and road ---- */
+.hub-plate,
+.hub-camp,
+.hub-road,
+.hub-slot,
+.hub-step { border: var(--ui-rim-w) solid var(--ui-rim); }
+.hub-plate { box-shadow: var(--ui-e3); }
+.hub-camp, .hub-road { box-shadow: var(--ui-e2); }
+.hub-slot.is-full,
+.hub-slot.is-more { border-color: var(--ui-rim); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 212, 102, 0.55); }
+.hub-plate__foot { border-top: var(--ui-rim-w) solid var(--ui-rim); }
+.hub-plate__chip, .hub-plate__tier { box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim); }
+/* Ranked search: no mint neon, no scan light; the plate keeps its rim and takes a gold top band */
+.hub-plate.is-searching,
+.hub-plate.is-ranked.is-searching { border-color: var(--ui-rim); box-shadow: var(--ui-e3), inset 0 3px 0 var(--ui-primary); }
+.hub-plate.is-found { border-color: var(--ui-rim); box-shadow: var(--ui-e3), inset 0 3px 0 var(--ui-progress); }
+.hub-plate__scan { display: none; }
+.hub-radar__ping { border-color: rgba(255, 212, 102, 0.6); }
+.hub-radar__screen { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45)); }
+
+/* ---- Battle HUD: the same ink, 2 px ---- */
+.hud { --hud-edge: var(--hud-ink); }
+.hud-panel, .hud-side, .hud-clock, .hud-gold::before, .hud-army-count, .hud-stance-slot { border-width: 2px; }
+/* ready stays a hard gold rim (a state the player acts on), drawn between two inks, without the soft halo */
+.hud-card.state-ready { border-color: var(--hud-ink); box-shadow: inset 0 0 0 2px #ffd466, 0 3px 0 rgba(0, 0, 0, 0.5); }
+.hud-card.foil-holo {
+  border-color: #eef3fb;
+  background: linear-gradient(180deg, #3a4558, #1d2330);
+}
+
+/* ---- One highlight shape, cel style: a hard band, not a glossy fade ---- */
+.ui-btn__face::before { background: rgba(255, 255, 255, 0.16); height: 36%; }
+.ui-btn--primary .ui-btn__face::before,
+.ui-btn--progress .ui-btn__face::before { background: rgba(255, 255, 255, 0.24); }
+
+/* ---- Mode tags on the Home plate: solid plates, not outlined glass ---- */
+.hub-switch__tag { box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim); background: #2c4a5a; color: #d6f3ff; }
+.hub-switch__tag[data-mode='online'],
+.hub-switch__tag[data-mode='ladder'],
+.hub-switch__tag[data-mode='friend'] { box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim); background: #1f6b3d; color: #dcf7e6; }
+
+/* ---- Army: the deck band ---- */
+.army-battle { border: var(--ui-rim-w-lg) solid var(--ui-rim); }

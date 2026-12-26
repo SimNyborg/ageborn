@@ -53,7 +53,9 @@ want; when in doubt, read theirs.
 
 ## Card text and flavour
 
-- A card's description says what is its own. No two cards of different ages share one description.
+- A card's description says what is its own. No two cards of different ages share one description, and none are
+  near-copies (a word overlap of 0.9 or more; the copy lint keeps a shrinking allowlist of today's pairs). Where cards
+  share a rule, the rule's template is followed by one detail of the card's own: "Prays loudly and bandages quietly."
 - A flavour line holds one concrete detail, a voice or a joke, or it is cut. Delete test: if the card loses nothing
   without the line, the line goes.
 
@@ -76,8 +78,8 @@ the card's own.
 | Brace | "Brace: immune to knockback and charge bonuses." |
 | Anti-heavy | "deals triple damage to armored and mech targets and goes for them first" |
 | Guard | "takes 25% less damage from attacks with range 100 or more (not powers)" |
-| Heal | "Heals the two most hurt allies nearby." (a machine "repairs") |
-| Support | "Support. ... Stays behind the front line." |
+| Heal | "Heals the two most hurt allies nearby for N HP per second in all." (a machine "repairs"), plus one detail of its own |
+| Support | "Support. <rule sentence>. <one detail of its own>. Stays behind the front line." |
 | Summoner | "Summoner: <verb> a <summon> every N s at no gold cost (up to N at a time). <Summons> use no population, pay no bounty and always march." |
 | Squad | "Squad ×N: one card trains N <troops>. Each is weak alone; splash and sweeps hit them all." |
 | Long range | "Long range: <lobs> ... from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." |

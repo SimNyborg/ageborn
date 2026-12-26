@@ -10,7 +10,7 @@ import { content } from '@/content';
 import type { Clock, MatchResultInput, OpponentSpec, SaveDoc } from '@/contracts';
 import { flattenStrings, i18n } from '@/i18n';
 import { createMeta, META_FLAGS, type WarPlan } from '@/meta';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import uiStrings from '../../../i18n/ui.en.json';
 import type { MatchRequest, Route } from '../../router';
 import { fixtureStats } from '../fixtures/matches';
@@ -23,10 +23,24 @@ const meta = createMeta(content);
 const clock: Clock = { now: () => FIXTURE_NOW };
 const table = flattenStrings(uiStrings);
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The Conquest board still renders here
+// with the switch off, for its own cases only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  fold.live = true;
 });
 
 /** A save after the onboarding: Home is open, the ladder has been played once. */
@@ -89,6 +103,7 @@ describe('screens render a real meta save without raw keys', () => {
   for (const r of routes) {
     const name = r[r.length - 1]!.id;
     it(`${name} (new meta save)`, () => {
+      if (name === 'conquest') fold.live = false;
       m = mountWithMeta(meta.newSave(content, clock, 7), r);
       expect(m.q(`[data-screen="${name}"]`)).not.toBeNull();
       expect(rawKeyIn(m.container)).toBeNull();

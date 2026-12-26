@@ -209,6 +209,7 @@ export function grantCapsuleAt(
       bag = d.bag;
       bagSize = d.bagSize;
     } else if (kind === 'daily') tier = dailyTier(t, rng);
+    else if (kind === 'script') tier = kindDef.climbFrom ?? 'bronze';
     else if (kind === 'meter') tier = 'clay';
     else if (kind === 'codex') tier = caps.codexCapsuleTier;
     else tier = 'silver';

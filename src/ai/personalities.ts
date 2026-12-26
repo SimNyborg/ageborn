@@ -80,6 +80,12 @@ export interface Personality {
    * signature facts; it applies only on content with a signature drop in play (`signatures.ts` `sigStyleBonus`).
    */
   sigStyle: SigStyle;
+  /**
+   * Turret paths (queue item 12 prototype, `paths.ts`): bp added to the turret weight of a turret-rank candidate
+   * (Moss ranks eagerly), and Generals who never rank a turret (Kettle spends on troops).
+   */
+  turretRankBiasBp: number;
+  neverRanksTurrets: boolean;
 }
 
 /** A7.2: "The bot Charges past mid-lane only when myArmy ≥ 1.3 × D". */
@@ -109,6 +115,8 @@ const BASE: Personality = {
   fortEager: false,
   fortAnswer: false,
   sigStyle: {},
+  turretRankBiasBp: 0,
+  neverRanksTurrets: false,
 };
 
 /** Personality rules by id. Content supplies the weights, counter weight and signature cards. */
@@ -131,6 +139,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortPrefer: ['camp'],
     // A18.17.11: raids and charges.
     sigStyle: { raider: 1500, momentum: 2000 },
+    // Queue item 12 prototype: the gold goes to troops, never to turret ranks.
+    neverRanksTurrets: true,
   },
   // Mama Moss: "Early turrets, Hold, pushes in Overdrive".
   // A16.14.7: walls and traps first, 2 alive whenever legal.
@@ -145,6 +155,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortEager: true,
     // A18.17.11: walls and shooters.
     sigStyle: { cover: 2500, shooter: 1000 },
+    // Queue item 12 prototype: ranks her turrets early (and her defences bias takes the walls).
+    turretRankBiasBp: 8000,
   },
   // Baroness Ledger: "Treasury 3 by 2:30, evolves first, weak before 1:00".
   greedy: {

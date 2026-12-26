@@ -22,6 +22,7 @@ import { BP, MILLI, PPM, TICKS_PER_SECOND, frontP } from '@/core';
 import type { CardBook, FortCard, PowerInfo, UnitCard } from './book';
 import type { Ledger } from './ledger';
 import { evolveVisible } from './memory';
+import { queueMaxWith, trainCostWith } from './paths';
 
 export interface SeenUnit {
   id: number;
@@ -154,8 +155,10 @@ export interface View {
   /** The War Council as seen (A18.5.1), with a pending research counted as in progress. */
   research: ResearchView;
   mountsOwned: number;
-  /** Turret per mount after pending builds: card and age index. */
-  turrets: ({ card: CardId; ageIndex: number } | null)[];
+  /** Turret per mount after pending builds: card and age index (and its path rank, queue item 12 prototype). */
+  turrets: ({ card: CardId; ageIndex: number; rank?: number } | null)[];
+  /** The training queue size (the table's, Guildhall −1; queue item 12 prototype). */
+  queueMax: number;
   turretsBuilt: number;
   /** Mount is building or modernising. */
   mountBusy: boolean[];
@@ -319,7 +322,9 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
   const pendingSlots = new Set<PowerSlot>();
   let stance = me.stance;
   let holdP = me.holdP * MILLI;
-  const turrets = me.turrets.map((t) => (t ? { card: t.card, ageIndex: book.turrets[t.card]?.ageIndex ?? 0 } : null));
+  const turrets: View['turrets'] = me.turrets.map((t) =>
+    t ? { card: t.card, ageIndex: book.turrets[t.card]?.ageIndex ?? 0, ...(t.rank ? { rank: t.rank } : {}) } : null,
+  );
   for (const p of pending) {
     const a = p.action;
     if (a.kind === 'research') {
@@ -332,7 +337,15 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
       stance = a.stance;
       if (a.holdP !== undefined) holdP = a.holdP * MILLI;
     } else if (a.kind === 'flag') holdP = a.holdP * MILLI;
-    else if (a.kind === 'build' || a.kind === 'modernise') turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0 };
+    else if (a.kind === 'build') turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0 };
+    else if (a.kind === 'modernise') {
+      // The path carries over a Modernise (queue item 12 prototype).
+      const r = turrets[a.mount]?.rank;
+      turrets[a.mount] = { card: a.card, ageIndex: book.turrets[a.card]?.ageIndex ?? 0, ...(r ? { rank: r } : {}) };
+    } else if (a.kind === 'turretRank') {
+      const x = turrets[a.mount];
+      if (x) turrets[a.mount] = { ...x, rank: a.rank };
+    }
   }
   while (turrets.length < book.econ.mountCount) turrets.push(null);
 
@@ -374,7 +387,10 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
   const tray: TraySlot[] = [];
   me.tray.forEach((c, slot) => {
     const card = c ? book.units[c] : undefined;
-    if (card) tray.push({ slot, card });
+    if (!card) return;
+    // Levy (queue item 12 prototype): the bot plans with the price it pays; the same card object on live content.
+    const cost = trainCostWith(book.content, me.research.owned, card.id, card.cost);
+    tray.push({ slot, card: cost === card.cost ? card : { ...card, cost } });
   });
   const age = obs.ages?.[me.ageIndex] ?? book.ageOrder[me.ageIndex] ?? null;
   const ageIndex = age ? Math.max(0, book.ageOrder.indexOf(age)) : me.ageIndex;
@@ -431,7 +447,8 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
     mountsOwned,
     turrets,
     turretsBuilt: turrets.filter((t) => t !== null).length,
-    mountBusy: ledger.mountBusyUntil.map((t) => now < t),
+    mountBusy: ledger.mountBusyUntil.map((t, m) => now < t || me.turrets[m]?.refitting === true),
+    queueMax: queueMaxWith(book.content, book.econ.queueMax, me.research),
     powerReady: powerSlot !== null,
     powerSlot,
     power: powerSlot ? book.powers[me.powers[powerSlot]?.card ?? ''] : undefined,

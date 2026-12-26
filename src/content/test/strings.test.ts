@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contracts/ids';
 import { flattenStrings, i18n } from '@/i18n';
+import campaignStrings from '@/i18n/campaign.en.json';
 import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import { mintContentFor } from '../mint';
@@ -100,7 +101,10 @@ const table = flattenStrings(strings);
 
 describe('content.en.json', () => {
   it('has every key the content references', () => {
-    const missing = referencedKeys().filter((k) => table[k] === undefined);
+    // Item 55 (audit 2, 5.0): a package's new content keys live in its own namespace file until the copy track
+    // folds them in; P6's `capsuleKind.script.name` is in `campaign.en.json`.
+    const own = flattenStrings(campaignStrings);
+    const missing = referencedKeys().filter((k) => table[k] === undefined && own[k] === undefined);
     expect(missing).toEqual([]);
   });
 
@@ -178,7 +182,7 @@ describe('strings that spell out table numbers', () => {
   it('quests (A6.7)', () => {
     const fast = quest('fast_final_age').beforeMsByFormat ?? {};
     for (const f of ['short', 'standard', 'full'] as const) expect(s('quest.fast_final_age.name')).toContain(mmss(fast[f] ?? 0));
-    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits}+`);
+    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits} enemies`);
     expect(s('quest.fast_base_kill.name')).toContain(mmss(quest('fast_base_kill').beforeMs ?? 0));
   });
 

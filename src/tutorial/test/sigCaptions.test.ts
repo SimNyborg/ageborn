@@ -39,8 +39,15 @@ describe('first-seen signature captions', () => {
       overrun: 'Overrun',
       firingLine: 'Firing Line',
       square: 'Square',
+      // drop 3 (the primed glint has no chip, so its line has no keyword: its own test, sigCaptions3.test.ts)
+      fuse: 'Fuse',
+      dive: 'Dive',
+      diveStrafe: 'Dive',
+      coverHardlight: 'Cover',
+      sunderPulse: 'Sunder',
     };
     for (const f of SIG_CAPTION_FAMILIES) {
+      if (f === 'primed') continue;
       const text = i18n.t(sigCaptionKey(f));
       expect(text, f).toMatch(new RegExp(`^${keyword[f]}: [a-z].*\\. [A-Z][^.]*\\.$`));
     }
@@ -328,5 +335,91 @@ describe('the director tells when a scripted prompt is due (F1: captions keep th
     const none = new TutorialDirector(null, { adaptive: false });
     none.update(h.input());
     expect(none.dueWithin(h.state.tick, q)).toBe(false);
+  });
+});
+
+describe('first-seen captions and the camera (R2F, UI S3-6)', () => {
+  /** A gate that sees only the troops in `seen`. */
+  const view = (seen: Set<number>, base: CaptionGate = FREE): CaptionGate => ({ ...base, inView: (id) => seen.has(id) });
+
+  it('count an event only while a troop it is about is in view', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const tusk = h.addUnit(1, 'tuskback', 1_600_000);
+    const seen = new Set<number>();
+    const c = new SignatureCaptions();
+    // the charge happens off screen: nothing counts, nothing waits
+    expect(c.update(h.input([{ e: 'charged', id: tusk.id, on: true }]), view(seen)).show).toBeNull();
+    expect(c.active).toBe(false);
+    // the next one in view counts and shows
+    seen.add(tusk.id);
+    expect(c.update(h.input([{ e: 'charged', id: tusk.id, on: true }]), view(seen)).show?.family).toBe('momentum');
+  });
+
+  it('read the troops each event is about, and show with one of the family in view (the shield, not only its target)', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const shield = h.addUnit(0, 'hide_shield', 400_000);
+    const wall = h.addUnit(0, 'hide_shield', 420_000);
+    const shot = h.addUnit(0, 'pebbler', 380_000);
+    const raider = h.addUnit(1, 'torch_runner', 900_000);
+    const passed = h.addUnit(0, 'pebbler', 950_000);
+    const glance: Parameters<Harness['input']>[0] = [{ e: 'glanced', id: shot.id, by: shield.id, sourceId: 99, kind: 'cover', x: 0 }];
+    const cases: [Parameters<Harness['input']>[0], number[], string][] = [
+      [glance, [shield.id], 'cover'],
+      [[{ e: 'formed', side: 0, kind: 'shieldWall', ids: [shield.id, wall.id] }], [wall.id], 'cover'],
+      [[{ e: 'raidPast', id: raider.id, pastId: passed.id, x: 0 }], [raider.id], 'raider'],
+    ];
+    for (const [evs, ids, family] of cases) {
+      expect(new SignatureCaptions().update(h.input(evs), view(new Set())).show, family).toBeNull();
+      expect(new SignatureCaptions().update(h.input(evs), view(new Set(ids))).show?.family, family).toBe(family);
+    }
+    // the glance's target alone in view: it counts, but the caption waits for a shield on screen
+    const c = new SignatureCaptions();
+    const seen = new Set([shot.id]);
+    expect(c.update(h.input(glance), view(seen)).show).toBeNull();
+    expect(c.active).toBe(true);
+    seen.add(wall.id);
+    expect(c.update(h.input(), view(seen)).show?.family).toBe('cover');
+  });
+
+  it('start a caption met in view only while a troop of its family is in view, within its wait', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const tusk = h.addUnit(1, 'tuskback', 1_600_000);
+    const seen = new Set<number>([tusk.id]);
+    const c = new SignatureCaptions();
+    // met in view while another text is up: it waits
+    expect(c.update(h.input([{ e: 'charged', id: tusk.id, on: true }]), view(seen, OTHER)).show).toBeNull();
+    // the screen is free, but the camera has moved off every charger: it keeps waiting
+    seen.clear();
+    h.advance(20);
+    expect(c.update(h.input(), view(seen)).show).toBeNull();
+    // a charger comes back into view: it shows
+    seen.add(tusk.id);
+    h.advance(1);
+    expect(c.update(h.input(), view(seen)).show?.family).toBe('momentum');
+  });
+
+  it('let a carried caption wait until a troop of its family is on screen, not only on the field', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const c = new SignatureCaptions({ carried: [{ family: 'shove', textKey: 'hint.sig.shove' }] });
+    const bonker = h.addUnit(1, 'bonker', 1_800_000);
+    const seen = new Set<number>();
+    expect(c.update(h.input(), view(seen)).show).toBeNull();
+    h.advance(SIG_CAPTION.waitTicks * 3);
+    expect(c.update(h.input(), view(seen)).show).toBeNull();
+    seen.add(bonker.id);
+    expect(c.update(h.input(), view(seen)).show?.family).toBe('shove');
+  });
+
+  it('warn of an enemy Sapper wherever the camera is', () => {
+    const h = new Harness(config({ content: sig2 }));
+    const sapper = h.addUnit(1, 'sapper', 200_000);
+    const c = new SignatureCaptions();
+    expect(c.update(h.input([{ e: 'tunnel', id: sapper.id, phase: 'surfacing' }]), view(new Set(), UNCALM)).show?.family).toBe('tunnel');
+  });
+
+  it('see every troop without a view (a headless run): nothing changes there', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const tusk = h.addUnit(1, 'tuskback', 1_600_000);
+    expect(new SignatureCaptions().update(h.input([{ e: 'charged', id: tusk.id, on: true }]), FREE).show?.family).toBe('momentum');
   });
 });

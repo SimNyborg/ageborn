@@ -122,7 +122,7 @@ export interface CapsuleContents {
 /** An unopened Time Capsule, rolled at grant time (DESIGN A6.4, B8). */
 export interface PendingCapsule {
   id: string;
-  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath';
+  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath' | 'script';
   tier: CapsuleTier;
   /** The tier shown before the climb animation (DESIGN A10). */
   startTier: CapsuleTier;
@@ -224,6 +224,13 @@ export interface WarPathProgress {
   lossStreak: number;
   /** A save from before the War Path: every Home feature stays open (A15.1, nothing is taken back). */
   legacy: boolean;
+  /**
+   * Conquest stars carried onto the War Path (A18.7.10, owner decision D5; item 55 design-8): per level id of a
+   * Conquest General's node, the number of Conquest stars (1-3) earned against that General. They count on the
+   * Conqueror levels (the milestone chests and the Conqueror title) but are not a clear: the level's first-clear
+   * rewards still wait. Absent until the fold's save step writes it; the rules derive it from `conquest` meanwhile.
+   */
+  carried?: Record<string, number>;
 }
 
 /** The whole persisted profile (DESIGN B8, A6). No real-money fields, ever (CLAUDE.md, A6.2). */

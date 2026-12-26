@@ -5,18 +5,19 @@
  */
 import type { CardClass } from '@/core/cardClass';
 import { unitClass } from '@/core/cardClass';
-import type { CompiledContent, SignatureFamily } from '@/contracts';
-import { familiesIn, kwName } from '../../components/keyword';
+import type { CompiledContent } from '@/contracts';
+import { keywordKey, keywordsIn, kwName, parseKeywordKey, type KeywordKey } from '../../components/keyword';
 import type { Dex } from '../model/dex';
 
-export type KeywordPick = SignatureFamily | 'all';
+/** A chip of the filter (a family, or `<family>.<variant>` for a drop-3 variant chip), or every card. */
+export type KeywordPick = KeywordKey | 'all';
 
-/** The album with only the cards of `family` (all of them for `'all'`). */
-export function filterByKeyword(dex: Dex, content: Pick<CompiledContent, 'units'>, family: KeywordPick): Dex {
-  if (family === 'all') return dex;
+/** The album with only the cards whose chip is `pick` (all of them for `'all'`): a variant chip finds its variant only. */
+export function filterByKeyword(dex: Dex, content: Pick<CompiledContent, 'units'>, pick: KeywordPick): Dex {
+  if (pick === 'all') return dex;
   let shown = 0;
   const ages = dex.ages.map((a) => {
-    const entries = a.entries.filter((e) => content.units[e.id]?.signature?.family === family);
+    const entries = a.entries.filter((e) => keywordKey(content.units[e.id]?.signature) === pick);
     shown += entries.length;
     return { ...a, entries };
   });
@@ -26,17 +27,21 @@ export function filterByKeyword(dex: Dex, content: Pick<CompiledContent, 'units'
 /**
  * The keyword chips of the filter sheet, sorted by name (review 9: thirty chips in card order were long to scan). A
  * keyword that reads like one of the sheet's class chips and whose cards all belong to that class is left to the
- * class chip, so the sheet says "Siege" once (the class finds the same cards).
+ * class chip, so the sheet says "Siege" once (the class finds the same cards). A variant chip (drop 3's Repair, Mend,
+ * Decoys and Brood) is its own entry, beside the plain family's.
  */
 export function keywordChips(
   content: Pick<CompiledContent, 'units'> & { order?: { units?: readonly string[] } },
   classes: readonly { cls: CardClass; name: string }[],
   t: (key: string) => string,
   locale: string,
-): SignatureFamily[] {
-  const named = (f: SignatureFamily): string => t(kwName(f));
-  const cardsOf = (f: SignatureFamily) => Object.values(content.units).filter((u) => u?.signature?.family === f);
-  return familiesIn(content)
+): KeywordKey[] {
+  const named = (k: KeywordKey): string => {
+    const p = parseKeywordKey(k);
+    return t(kwName(p.family, p.variant));
+  };
+  const cardsOf = (k: KeywordKey) => Object.values(content.units).filter((u) => keywordKey(u?.signature) === k);
+  return keywordsIn(content)
     .filter((f) => !classes.some((c) => c.name === named(f) && cardsOf(f).every((u) => u !== undefined && unitClass(u) === c.cls)))
     .sort((a, b) => named(a).localeCompare(named(b), locale));
 }

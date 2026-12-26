@@ -5,7 +5,7 @@
  *
  * `?art=placeholder|procedural|atlas` forces a tier for comparison (`artOverrideFromUrl`).
  */
-import type { ArtProvider, BackdropView, BaseDressingView, BaseView, EffectView, FortView, TurretView, UnitView, VisualDef } from '@/contracts/art';
+import type { ArtProvider, BackdropView, BaseDressingView, BaseView, CouncilMarksView, EffectView, FortView, TurretView, UnitView, VisualDef } from '@/contracts/art';
 import type { AgeId, CardId, CosmeticKey, EffectId, Foil, Side, SideLook, SkinId, TeamPreset, VisualId } from '@/contracts/ids';
 import { parseSkinnedVisualId, skinnedVisualId } from '@/core/ids';
 import { AtlasAdapter, wantsHdSheets, type AtlasData, type SheetLease } from './adapters/atlas';
@@ -13,6 +13,7 @@ import type { GpuHooks } from './gpuUpload';
 import { isBaseSkinSource, isWorldSource, LoadGate, WorldAtlas, worldSourceAge } from './adapters/worldAtlas';
 import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait';
 import { BASE_SKINS } from './cosmetics/baseSkins';
+import { CouncilMarks } from './councilMarks';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
 import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
 import { forgetPortraitCanvases } from './portraitCanvas';
@@ -1478,6 +1479,11 @@ export class VisualsArtProvider implements ArtProvider {
     const r = this.resolve(visualId);
     const def = r?.def ?? this.missing(visualId);
     return this.adapterFor(visualId, r?.def, 'projectile').createProjectile({ key: visualId, def, side, options: {}, seed: this.nextSeed++, teamPreset: this.preset });
+  }
+
+  /** War Council III marks (queue item 12 prototype, `councilMarks.ts`): drawn in code, tagged placeholders. */
+  createCouncilMarks(o: { kind: 'unit' | 'turret'; side: Side; teamPreset: TeamPreset }): CouncilMarksView {
+    return new CouncilMarks(o.kind, o.side, o.teamPreset);
   }
 
   createEffect(effectId: EffectId, o?: Record<string, number>): EffectView {

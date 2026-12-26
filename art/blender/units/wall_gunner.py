@@ -255,6 +255,17 @@ def build(rig):
     H.pin_head(rig, (2.04, 48.23), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): he already
+    wears a brass gorget, so the token is the second form, the gilt plate where his crossbelts meet at his back (the
+    wall-gun hides his chest); the white hackle at the back point of the bicorne and the crimson sash at the back of
+    the hip."""
+    rig.mark_spot_at("token", "torso", -9.0, 27.0, 8.0, 4, "belt_plate", team=True)
+    rig.mark_spot("crest", "hat", (-9.0, -2.0, 65.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", turn=-20, surface=False)
 
 
 def _damage_spots(rig):

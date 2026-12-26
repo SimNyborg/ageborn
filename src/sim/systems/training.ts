@@ -10,6 +10,7 @@ import type { CardId, Side } from '@/contracts';
 import { emit } from '../events';
 import { xOf } from '../geometry';
 import { cardLevel, isAscending, type Ctx, type SideRt } from '../state';
+import { spawnForward } from '../paths';
 import { spawnUnit } from '../units';
 
 export function trainingSystem(ctx: Ctx): void {
@@ -46,7 +47,7 @@ export function trainingSystem(ctx: Ctx): void {
       }
       s.queue.splice(i, 1);
       // A squad card spawns all its members at p 20 on the same tick (X0 M1; spawn overlap is legal, A2.7).
-      for (let m = 0; m < r.squad; m += 1) spawnUnit(ctx, side, item.card, xOf(ctx.econ.spawnP, side), cardLevel(ctx, side, item.card), false);
+      for (let m = 0; m < r.squad; m += 1) spawnUnit(ctx, side, item.card, xOf(ctx.econ.spawnP + spawnForward(s), side), cardLevel(ctx, side, item.card), false);
       markPlayed(s, item.card);
       changed = true;
     }

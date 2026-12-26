@@ -151,6 +151,9 @@ export const capsules: CapsuleTables = {
     ageUnlock: { kind: 'ageUnlock', climbFrom: null, countsForPity: false, nameKey: 'capsuleKind.ageUnlock.name' },
     // A18.7.8: a boss's fixed capsule, shown on its node
     warPath: { kind: 'warPath', climbFrom: null, countsForPity: true, nameKey: 'capsuleKind.warPath.name' },
+    // A6.5: the scripted third capsule, granted right after capsule 2 is opened (item 55, design-7: its own kind,
+    // no longer the retired Supply Capsule's `daily`). It climbs from Bronze like the Supply Capsule did.
+    script: { kind: 'script', climbFrom: 'bronze', countsForPity: true, nameKey: 'capsuleKind.script.name' },
   },
   ageCapsule: { stacks: 4, copiesTier: 'silver', guaranteed: ['epic'] },
   codexCapsuleTier: 'silver',

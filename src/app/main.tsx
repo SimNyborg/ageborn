@@ -27,6 +27,7 @@ import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
 import { mintFromUrl, mintStorage } from './mintSwitch';
+import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
 import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
 import { stakesOn } from './stakesSwitch';
 import { AppRoot } from './ui/AppRoot';
@@ -48,8 +49,9 @@ function safeStorage(): KeyValueStore | null {
 }
 
 function previewKv(s: KeyValueStore | null, drop: PreviewLike): KeyValueStore | null {
-  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's
-  return s ? previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop) : null;
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's,
+  // and the upgrade paths preview (`?dev=1&paths=1`) keeps its records apart on top (`pathsSwitch.ts`)
+  return s ? pathsStorage(previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop), pagePaths()) : null;
 }
 
 function idle(task: () => void): void {
@@ -274,6 +276,8 @@ async function start(root: HTMLElement): Promise<void> {
         return { x: box.left + p.x, y: box.top + p.y };
       },
     };
+    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev builds only).
+    if (import.meta.env.DEV && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
@@ -319,7 +323,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
+  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search) || pathsFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

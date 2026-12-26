@@ -21,7 +21,7 @@ import { ChestIcon, CrownIcon, LockIcon, StarIcon } from '../../components/icons
 import { SpriteStrip } from '../../components/SpriteStrip';
 import { useKit } from '../../components/kit';
 import { useUi } from '../context';
-import { levelNameKey, regionNameKey, type MapNode, type MapRegion } from '../model/warPath';
+import { bandNameKey, levelArt, levelNameKey, type MapBand, type MapNode, type MapRegion } from '../model/warPath';
 import { REGION_THEMES, RegionFar, RegionGround } from './regionArt';
 import { BossLair, Chest, EliteCrest, Foreground, Lantern, Scroll, UnlockBurst } from './mapDeco';
 import { StartCamp } from './regionScenery';
@@ -145,7 +145,8 @@ interface Props {
   nodes: readonly MapNode[];
   /** X0 side nodes: each hangs off the main node at its `i`, drawn above the road on a dashed path. */
   sides?: readonly MapNode[];
-  regions: readonly MapRegion[];
+  /** The map's bands: its regions, a region of chapters split into its chapters (item 15). */
+  regions: readonly MapBand[];
   /** The node the banner-bearer and "Back to my level" point at. */
   current: number;
   /** Reserved space: the top bar, and the plate plus the bottom row. */
@@ -444,7 +445,7 @@ function Arrow(p: { dir: 'left' | 'right' }) {
 }
 
 /** The far layer: each region's sky and skyline, moving at half speed (A17.7 style parallax). */
-function FarLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scroll: number }) {
+function FarLayer(p: { layout: MapLayout; regions: readonly MapBand[]; scroll: number }) {
   const L = p.layout;
   return (
     <div class="wp-far" style={{ transform: `translate3d(${(-p.scroll * FAR).toFixed(1)}px,0,0)` }} aria-hidden="true">
@@ -457,8 +458,8 @@ function FarLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scroll:
         const screenL = left - p.scroll * FAR;
         if (screenL > L.w + 50 || screenL + wf < -50) return null;
         return (
-          <div key={r.age} class={`wp-band${i === 0 ? ' is-first' : ''}${i === p.regions.length - 1 ? ' is-last' : ''}`} style={{ left: `${left}px`, width: `${wf}px` }}>
-            <RegionFarMemo age={r.age} w={wf} h={L.h} horizon={L.horizon} ceiling={L.top + 6} />
+          <div key={r.key} class={`wp-band${i === 0 ? ' is-first' : ''}${i === p.regions.length - 1 ? ' is-last' : ''}`} style={{ left: `${left}px`, width: `${wf}px` }}>
+            <RegionFarMemo age={r.art} w={wf} h={L.h} horizon={L.horizon} ceiling={L.top + 6} />
           </div>
         );
       })}
@@ -479,7 +480,7 @@ function RegionFarMemo(p: { age: AgeId; w: number; h: number; horizon: number; c
 }
 
 const groundCache = new Map<string, ComponentChildren>();
-function GroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scroll: number }) {
+function GroundLayer(p: { layout: MapLayout; regions: readonly MapBand[]; scroll: number }) {
   const L = p.layout;
   return (
     <div class="wp-ground" aria-hidden="true">
@@ -491,12 +492,12 @@ function GroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scro
         const right = Math.ceil(last ? L.worldW : span.end + L.spacing * 0.3 + SEAM / 2);
         if (left - p.scroll > L.w + 50 || right - p.scroll < -50) return null;
         const w = right - left;
-        const key = `${r.age}|${w}|${L.h}|${left}`;
+        const key = `${r.art}|${w}|${L.h}|${left}`;
         let art = groundCache.get(key);
         if (!art) {
           art = (
             <RegionGround
-              age={r.age}
+              age={r.art}
               w={w}
               h={L.h}
               horizon={L.horizon}
@@ -509,7 +510,7 @@ function GroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scro
           groundCache.set(key, art);
         }
         return (
-          <div key={r.age} class={`wp-band${first ? ' is-first' : ''}${last ? ' is-last' : ''}`} style={{ left: `${left}px`, width: `${w}px` }}>
+          <div key={r.key} class={`wp-band${first ? ' is-first' : ''}${last ? ' is-last' : ''}`} style={{ left: `${left}px`, width: `${w}px` }}>
             {art}
           </div>
         );
@@ -519,7 +520,7 @@ function GroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scro
 }
 
 /** The road: per region in its colours, lit up to the current node, dotted beyond. */
-function Road(p: { layout: MapLayout; nodes: readonly MapNode[]; regions: readonly MapRegion[]; show: MapShow }) {
+function Road(p: { layout: MapLayout; nodes: readonly MapNode[]; regions: readonly MapBand[]; show: MapShow }) {
   const L = p.layout;
   const lastBeaten = p.nodes.reduce((m, n) => (n.state === 'beaten' ? n.i : m), -1);
   const hide = p.show.hideOpen ? (p.nodes.find((n) => n.level.id === p.show.hideOpen)?.i ?? null) : null;
@@ -531,12 +532,12 @@ function Road(p: { layout: MapLayout; nodes: readonly MapNode[]; regions: readon
   return (
     <svg class="wp-road" width={L.worldW} height={L.h} aria-hidden="true">
       {p.regions.map((r, ri) => {
-        const th = REGION_THEMES[r.age];
+        const th = REGION_THEMES[r.art];
         const to = Math.min(r.to + 1, L.pts.length - 1);
         const seg = ri === 0 ? [...lead, ...L.pts.slice(r.from, to + 1)] : L.pts.slice(r.from, to + 1);
         const d = smooth(seg);
         return (
-          <g key={r.age}>
+          <g key={r.key}>
             {/* worn, trodden shoulders: the road's edges are not a clean line */}
             <path d={d} class="wp-road__wear" style={{ stroke: th.roadEdge }} />
             <path d={d} class="wp-road__shadow" />
@@ -562,7 +563,7 @@ const LABEL_PIN = 14;
  * name rides along the view's left edge while its region fills the view (so it never hangs half off
  * the screen), then leaves with the region.
  */
-function Gates(p: { layout: MapLayout; regions: readonly MapRegion[]; show: MapShow; scroll: number }) {
+function Gates(p: { layout: MapLayout; regions: readonly MapBand[]; show: MapShow; scroll: number }) {
   const { t } = useKit();
   const L = p.layout;
   const widths = useRef<Record<string, number>>({});
@@ -574,14 +575,16 @@ function Gates(p: { layout: MapLayout; regions: readonly MapRegion[]; show: MapS
         const gx = prev ? (prev.x + first.x) / 2 : null;
         const gy = prev ? (prev.y + first.y) / 2 : 0;
         const open = i === 0 || p.regions[i - 1]!.done;
-        const lw = widths.current[r.age] ?? 180;
+        const lw = widths.current[r.key] ?? 180;
         const natural = gx ?? first.x - L.spacing * 1.2;
         const span = L.spans[i]!;
         // The label's centre: its own spot, or pinned to the view's left edge while the region is there.
         const cx = Math.max(natural, Math.min(p.scroll + LABEL_PIN + lw / 2, span.end - lw / 2 - 12));
         return (
-          <div key={r.age}>
-            {gx !== null ? (
+          <div key={r.key}>
+            {gx !== null && r.chapterIndex > 0 ? (
+              <ChapterBanner x={gx} y={gy} size={L.node} accent={REGION_THEMES[r.art].accent} open={open} opening={p.show.gate === i} />
+            ) : gx !== null ? (
               <div
                 class={`wp-gate${open ? ' is-open' : ''}${p.show.gate === i ? ' is-opening' : ''}`}
                 style={{ left: `${gx}px`, top: `${gy}px`, '--gate-accent': REGION_THEMES[r.age].accent }}
@@ -602,15 +605,16 @@ function Gates(p: { layout: MapLayout; regions: readonly MapRegion[]; show: MapS
             <div
               class={`wp-regionName${r.done ? ' is-done' : ''}${gx === null ? ' is-start' : ''}${cx > natural + 1 ? ' is-pinned' : ''}`}
               ref={(el) => {
-                if (el && el.offsetWidth > 0) widths.current[r.age] = el.offsetWidth;
+                if (el && el.offsetWidth > 0) widths.current[r.key] = el.offsetWidth;
               }}
               style={{
                 left: `${cx.toFixed(1)}px`,
                 top: `${Math.max(L.yMin - L.node * 0.2, gx === null ? first.y - L.node * 1.1 : Math.min(first.y, prev!.y) - L.node * 1.55)}px`,
               }}
-              data-testid={`wp-region-${r.age}`}
+              data-testid={`wp-region-${r.key}`}
             >
-              <span class="wp-regionName__text" data-clip-check="">{t(regionNameKey(r.age))}</span>
+              {r.chapter ? <span class="wp-regionName__over">{t(`warPath.regionShort.${r.age}`)}</span> : null}
+              <span class="wp-regionName__text" data-clip-check="">{t(bandNameKey(r))}</span>
               <span class="wp-regionName__stars">
                 <StarIcon size={14} />
                 {r.stars}/{r.max}
@@ -620,6 +624,35 @@ function Gates(p: { layout: MapLayout; regions: readonly MapRegion[]; show: MapS
         );
       })}
     </>
+  );
+}
+
+/**
+ * Item 15: the banner that marks a chapter inside a region (the merged Future's Moon at L11), where a region gate
+ * would stand. No bars to lift: the road runs on, so the banner only unfurls when the chapter opens.
+ */
+function ChapterBanner(p: { x: number; y: number; size: number; accent: string; open: boolean; opening: boolean }) {
+  return (
+    <div
+      class={`wp-chapterBanner${p.open ? ' is-open' : ''}${p.opening ? ' is-opening' : ''}`}
+      style={{ left: `${p.x}px`, top: `${p.y}px`, '--gate-accent': p.accent }}
+      aria-hidden="true"
+      data-testid="wp-chapter-banner"
+    >
+      <svg viewBox="0 0 60 100" width={p.size * 0.95} height={p.size * 1.58}>
+        <ellipse cx="22" cy="96" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" />
+        <path d="M16 96 h12 l-2 -6 h-8 Z" fill="#4b4238" stroke="#1b1712" stroke-width="2" />
+        <rect x="20" y="6" width="4" height="86" rx="1.5" fill="#7a6a56" stroke="#1b1712" stroke-width="2" />
+        <circle cx="22" cy="6" r="4" fill="#e9c46a" stroke="#1b1712" stroke-width="2" />
+        <g class="wp-chapterBanner__cloth">
+          <path d="M24 12 H56 V54 L46 47 L36 54 L24 50 Z" fill="var(--gate-accent)" stroke="#1b1712" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M24 12 H56 V19 H24 Z" fill="rgba(255,255,255,0.28)" />
+          <path d="M28 50 L36 52" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+          <circle cx="40" cy="31" r="7" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" />
+          <circle cx="40" cy="31" r="2.4" fill="rgba(255,255,255,0.85)" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -662,7 +695,9 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
   const hard = n.kind === 'elite';
   const hidden = p.show.hideOpen === n.level.id;
   const state = hidden ? 'locked' : n.state;
-  const stars = p.show.stars?.[n.level.id] ?? n.stars;
+  // Item 55 design-8: a Conqueror level shows the Conquest stars carried onto it until the player's own pass them.
+  const carried = n.carried ?? 0;
+  const stars = Math.max(p.show.stars?.[n.level.id] ?? n.stars, carried);
   const stamp = p.show.stamp && p.show.stamp.id === n.level.id ? p.show.stamp.from : null;
   const size = boss ? L.boss : side ? Math.round(L.node * 0.82) : L.node;
   const mist = state === 'locked' && n.ahead > MIST_AHEAD && !boss;
@@ -674,7 +709,7 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
       type="button"
       class={`wp-node wp-node--${state} wp-node--k-${n.kind}${boss ? ' wp-node--boss' : ''}${hard ? ' wp-node--hard' : ''}${side ? ' wp-node--side' : ''}${mist ? ' is-mist' : ''}${p.show.drop === n.level.id ? ' is-dropping' : ''}`}
       data-kind={n.kind}
-      style={{ left: `${pt.x - size / 2}px`, top: `${pt.y - size / 2}px`, width: `${size}px`, height: `${size}px`, '--wp-accent': REGION_THEMES[n.level.region].accent }}
+      style={{ left: `${pt.x - size / 2}px`, top: `${pt.y - size / 2}px`, width: `${size}px`, height: `${size}px`, '--wp-accent': REGION_THEMES[levelArt(n.level)].accent }}
       data-testid={`wp-node-${n.level.id}`}
       data-state={state}
       aria-label={side ? t('warPath.ui.sideLabel', { name, state: stateText }) : t('warPath.ui.nodeLabel', { n: n.level.index, name, state: stateText })}
@@ -723,15 +758,16 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
           <CrownIcon size={16} />
         </span>
       ) : null}
-      {state === 'beaten' || stamp !== null ? (
-        <span class="wp-node__stars" aria-hidden="true">
+      {state === 'beaten' || stamp !== null || carried > 0 ? (
+        <span class={`wp-node__stars${state !== 'beaten' && stamp === null ? ' is-carried' : ''}`} aria-hidden="true" data-carried={carried > 0 ? carried : undefined}>
           {[1, 2, 3].map((k) => (
             <i
               key={k}
               class={`wp-star${k <= stars ? ' is-on' : ''}${stamp !== null && k > stamp && k <= stars ? ' is-stamp' : ''}`}
               style={stamp !== null && k > stamp ? { animationDelay: `${(k - stamp - 1) * 200}ms` } : undefined}
             >
-              <StarIcon size={size > 60 ? 18 : 15} filled={k <= stars} />
+              {/* Carried stars (round 3 nit 1) are outlined in gold, not filled: carried, not cleared. */}
+              <StarIcon size={size > 60 ? 18 : 15} filled={k <= stars && (state === 'beaten' || stamp !== null)} />
             </i>
           ))}
         </span>
@@ -806,7 +842,7 @@ const NEAR = 1.3;
  * The near layer (owner decision 2026-09-30): dark silhouettes of the region's plants and rocks along
  * the bottom edge, moving faster than the road, so the map reads in depth. Never over the road band.
  */
-function ForegroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; scroll: number }) {
+function ForegroundLayer(p: { layout: MapLayout; regions: readonly MapBand[]; scroll: number }) {
   const L = p.layout;
   return (
     <div class="wp-near" style={{ transform: `translate3d(${(-p.scroll * NEAR).toFixed(1)}px,0,0)` }} aria-hidden="true">
@@ -817,8 +853,8 @@ function ForegroundLayer(p: { layout: MapLayout; regions: readonly MapRegion[]; 
         const screenL = left - p.scroll * NEAR;
         if (screenL > L.w + 60 || screenL + w < -60) return null;
         return (
-          <div key={r.age} class="wp-near__band" style={{ left: `${left}px`, width: `${w}px` }}>
-            <Foreground age={r.age} w={w} h={Math.max(40, Math.min(90, L.h - L.yMax - L.node * 0.8))} />
+          <div key={r.key} class="wp-near__band" style={{ left: `${left}px`, width: `${w}px` }}>
+            <Foreground age={r.art} w={w} h={Math.max(40, Math.min(90, L.h - L.yMax - L.node * 0.8))} />
           </div>
         );
       })}
@@ -835,18 +871,18 @@ function RoadDeco(p: { layout: MapLayout; nodes: readonly MapNode[]; scroll: num
   const camp = p0 ? { x: p0.x - L.spacing * 1.2, y: Math.min(L.h - 8, p0.y + L.node * 1.25) } : null;
   return (
     <svg class="wp-deco" width={L.worldW} height={L.h} aria-hidden="true">
-      {camp && camp.x > 70 && camp.x - p.scroll < L.w + 120 ? <StartCamp x={camp.x} y={camp.y} s={L.node / 64} t={REGION_THEMES[p.nodes[0]!.level.region]} /> : null}
+      {camp && camp.x > 70 && camp.x - p.scroll < L.w + 120 ? <StartCamp x={camp.x} y={camp.y} s={L.node / 64} t={REGION_THEMES[levelArt(p.nodes[0]!.level)]} /> : null}
       {p.nodes.slice(0, -1).map((n) => {
         const a = L.pts[n.i]!;
         const b = L.pts[n.i + 1]!;
         if (b.x - p.scroll < -80 || a.x - p.scroll > L.w + 80) return null;
-        if (p.nodes[n.i + 1]!.level.region !== n.level.region) return null;
+        if (levelArt(p.nodes[n.i + 1]!.level) !== levelArt(n.level)) return null;
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
         // Beside the road, on the side away from the slope's inside.
         const up = n.i % 2 === 0;
         const y = up ? my - L.node * 0.42 : my + L.node * 0.5;
-        return <Lantern key={n.level.id} x={mx} y={y} age={n.level.region} lit={n.i <= lastBeaten} s={L.node / 56} />;
+        return <Lantern key={n.level.id} x={mx} y={y} age={levelArt(n.level)} lit={n.i <= lastBeaten} s={L.node / 56} />;
       })}
     </svg>
   );

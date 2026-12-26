@@ -23,6 +23,7 @@ import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
 import { mintStorage } from './mintSwitch';
+import { pathsStorage } from './pathsSwitch';
 import { isPreview, previewStorage, type Preview } from './sigSwitch';
 
 export interface ServiceChoice {
@@ -232,6 +233,8 @@ export interface BuildServicesOptions {
   merge15?: boolean;
   /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
   mint?: boolean;
+  /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev builds only. */
+  paths?: boolean;
 }
 
 /**
@@ -255,7 +258,11 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const sigLoaders = import.meta.env.DEV && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
   // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders (not with item 15's merge)
   const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true && !preview.merge15;
-  const loaders = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
+  const mintL = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
+  // the upgrade paths preview (queue item 12 prototype) on top of the Mint, as the tools compose them (not with item
+  // 15's merge, whose ages the overlay's tables do not describe)
+  const paths = import.meta.env.DEV && want.content === 'real' && o.paths === true && !preview.merge15;
+  const loaders = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, preview) : mintL;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -283,6 +290,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(mintStorage(o.storage, mint), preview) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths) : null }),
   };
 }

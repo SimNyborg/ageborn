@@ -91,3 +91,43 @@ rule.
   orchestrator merges it before C3a. The two `poseDrops.test.ts` failures remain on this branch until then.
 - `npm run lint` now reports `no-explicit-any` in seven files under `docs/design-history/item55-audit-2/` and
   `docs/reviews/d1r2-ui/` that came in with the merge; not mine, and lint on `src` and `tests` is clean.
+
+## Round 3 (merge with main-ipy06f b4be0cc0)
+
+- REVIEW-D3S round 2's FIX (ruling 14.1 CONTENT-3 3) is the round-2 push 2dd95d84. GATES-3's integrity test reads
+  `carpet` only as a variant for the count, not as a chip key, so it needs no change.
+- Merged origin/main-ipy06f b4be0cc0 (merge15 phase 1, K3b, AI-3). One conflict in `src/content/drops.ts` (imports
+  and the `contentFor` doc), both sides kept. `contentFor({ signatures: 3, merge15: true })` compiles and validates
+  (hash `1ca14df7`, Modern signed). The live, drop-1 and drop-2 hash pins still hold.
+- Checks: typecheck and lint clean; full suite 10,598 passed, 2 failed (the known `poseDrops.test.ts` pair, ruling 4),
+  3 skipped; `npm run build` passes.
+
+## Round 3 verdict: PASS, merged
+
+- C3a is on main-ipy06f (REVIEW-D3S's drops.ts resolution d1ce540d, merge e5f3f215, ART-3's pose re-file after it).
+  This branch merged main-ipy06f f2ba3e4e back; `src/content/drops.ts` now equals main's. On the merged tree:
+  typecheck and lint clean, the full suite 10,712 passed with no failures (3 skipped), `npm run build` passes.
+- **Carried to C3b:** `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. Before
+  `drop3Future`, fix the order to drops 1 and 2, merge15, then drop 3 (PLAN-3 7a), with a test that pins it, together
+  with item 15's track. Not done now: Modern is untouched by merge15, and C3b waits for I15 and item 15.
+
+## After the merge: the overlay order (orchestrator, 2026-12-25 18:56)
+
+- Merged origin/main-ipy06f e08ca62a. `buildTables` now applies drops 1 and 2, then item 15's merge, then drop 3
+  (PLAN-3 7a), through the newly exported `applyOverlay` in `src/content/raw/signatures/index.ts` (one export, the
+  function `applyOverlays` already chained). New test `src/content/test/signatures.drop3.order.test.ts` (6 tests): the
+  merge receives drops 1 and 2 exactly, with no drop-3 patch; drop 3 lands on the merge's output; unmerged builds and
+  item 15's measuring builds are as before; an unknown drop throws before anything runs. Checked against the old order:
+  the test fails on it. All content hashes unchanged.
+- Checks: typecheck and lint clean; full suite 10,728 passed, 0 failed, 3 skipped; `npm run build` passes.
+- **C3b not started.** Item 15's answer (`docs/requests/sig3-item15-interface-answer.md`) agrees "with the changes
+  below" (four changes), but the proposal's "Agreed by" still has item 15's line open and D3-LEAD has not confirmed the
+  four changes, so I15 is not confirmed by both leads (PLAN-3 milestone table). My brief says C3b waits for I15.
+
+## Questions for the lead (round 2)
+
+5. May C3b start? I15 needs D3-LEAD's acceptance of item 15's four changes (the levy out of `mergedFutureRows`, 43
+   rows; drop 3 owns the numbers A18.17.18 sets on purpose, exempt from the patch-only test; the merge renames no card;
+   no `merge15` value object, only `applyMerge15` and `MERGE15_LIVE`). Once confirmed, I start
+   `drop3Future` on `mergedFutureRows`, make `isMerged` imply the merge for `signatures >= 3`, and add the "drop 3's
+   Future patches need merged rows" refusal.

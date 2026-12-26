@@ -8,6 +8,7 @@
  */
 import type { AgeId, CardId, Command, HudFort, HudFortPad, HudModel, HudPowerSlot, MatchConfig, PowerSlot, Side, StanceMode, TeamPreset } from '@/contracts';
 import { matchMods } from '@/core';
+import { pathDenyReason } from './paths';
 
 /** Elements that can show the denied-press feedback. */
 export type DenyTarget =
@@ -330,7 +331,8 @@ export function simDenyReason(reason: string, m: HudModel, slot?: number, power?
     case 'ascending':
       return { key: 'hud.deny.evolving' };
     default:
-      return null;
+      // Turret ranks (queue item 12 prototype; `paths.ts`).
+      return pathDenyReason(reason);
   }
 }
 
@@ -606,7 +608,7 @@ export function quickTurretIntent(m: HudModel, config: Readonly<MatchConfig>, si
 export function keyIntent(key: string, m: HudModel, config: Readonly<MatchConfig>, side: Side, shift = false, rearming = false): HudIntent {
   if (m.phase === 'ended') return NONE;
   const k = key.length === 1 ? key.toLowerCase() : key;
-  if (k >= '1' && k <= '7') return trainIntent(m, Number(k) - 1, side, config.content.economy.queueMax);
+  if (k >= '1' && k <= '7') return trainIntent(m, Number(k) - 1, side, m.me.queueMax ?? config.content.economy.queueMax);
   switch (k) {
     case 'Backspace':
       return cancelIntent(m, side);
@@ -654,6 +656,7 @@ export function denyTargetFor(t: Command['t']): DenyTarget | null {
     case 'replaceTurret':
     case 'sellTurret':
     case 'buyMount':
+    case 'turretRank':
       return 'mounts';
     case 'research':
     case 'researchCancel':

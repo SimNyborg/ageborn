@@ -11,7 +11,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { SignatureFamily } from '@/contracts';
 import { kwName } from '../../../components/keyword';
 import { keywordChips } from '../../collection/keywordFilter';
-import { counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
+import { cardTile, counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
+import { fixtureSave } from '../../fixtures/saves';
 import { CLASS_NAME_KEY } from '../../../components/ClassIcon';
 import { text } from '../../test/dom';
 import { mount, rawKeyIn, type Mounted } from '../../test/harness';
@@ -122,6 +123,24 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
     const shown = strongRow ? text(strongRow) : '';
     for (const c of base.filter((x) => named.has(x))) expect(shown, c).not.toContain(i18n.t(CLASS_NAME_KEY[c]));
     expect(rawKeyIn(m.container)).toBeNull();
+  });
+
+  it('gives every card tile (the Album tip, the War Plan tile) the same rows as the card detail (R2F UI S2-4)', () => {
+    const save = fixtureSave(sig1, 'mid');
+    for (const id of sig1.order.units) {
+      const def = sig1.units[id]!;
+      const tile = cardTile(save, sig1, id, t)!;
+      expect({ strong: tile.strong, weak: tile.weak }, id).toEqual(detailCounterClasses(sig1, def, t));
+    }
+    // the review's case: the Album tip no longer says Strong vs Infantry for the Tuskback
+    expect(cardTile(save, sig1, 'tuskback', t)!.strong).not.toContain('infantry');
+    expect(counterClasses(sig1, sig1.units['tuskback']!).strong).toContain('infantry');
+    // live tiles keep their measured rows
+    const live = fixtureSave(content, 'mid');
+    for (const id of content.order.units) {
+      const tile = cardTile(live, content, id, t)!;
+      expect({ strong: tile.strong, weak: tile.weak }, id).toEqual(counterClasses(content, content.units[id]!));
+    }
   });
 
   it('leaves every live card and every card without a signature as it was', () => {

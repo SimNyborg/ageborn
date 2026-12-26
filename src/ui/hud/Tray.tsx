@@ -43,9 +43,10 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MOTION_DUR, MOTION_TRANSFORM } from '@/core/motion';
 import type { HudCtx } from './context';
-import { counterClasses, isLegendaryUnit, takesCounterFloor, unitClass } from '@/core/cardClass';
+import { isLegendaryUnit, unitClass } from '@/core/cardClass';
 import { ClassIcon, CLASS_NAME_KEY } from '../components/ClassIcon';
 import { unitKeywords } from '../components/keyword';
+import { detailCounterClasses } from '../screens/model/cards';
 import { KeywordInline } from '../components/KeywordChip';
 import { animate, ease, reducedMotion, scaleOf } from '../components/motion';
 import { haptic } from '../components/haptics';
@@ -77,6 +78,7 @@ import { rimLabelAvail, useFitLabel } from './fit';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
+import { CardPips } from './TurretPath';
 import { usePortrait } from './usePortrait';
 
 /**
@@ -184,12 +186,15 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
   );
 }
 
-/** What a card is (hover on desktop, a long-press on touch): class and counters as class icons. */
+/**
+ * What a card is (hover on desktop, a long-press on touch): class and counters as class icons. The rows are the card
+ * detail's (R2F UI S2-4): a class its signature's Strong or Weak line contradicts is left out, so the tip in battle and
+ * the card detail never give opposite advice (live cards have no signature and keep their rows).
+ */
 function CardInfo(p: { c: HudCtx; def: UnitDef; queued: number; pinned: boolean; onCancel: () => void }) {
   const { c, def } = p;
-  const units = c.config.content.units;
   const klass = unitClass(def);
-  const { strong, weak } = counterClasses(def.strongVs, def.weakVs, units, klass, takesCounterFloor(def));
+  const { strong, weak } = detailCounterClasses(c.config.content, def, c.t);
   const row = (key: 'hud.info.strongVs' | 'hud.info.weakVs', list: typeof strong, tone: string) =>
     list.length > 0 ? (
       <div class={cls('hud-card-info-vs', tone)} data-testid={tone === 'is-good' ? 'hud-info-strong' : 'hud-info-weak'}>
@@ -386,7 +391,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   };
   const train = (el: HTMLElement): void => {
     const now = latest.current;
-    const i = trainIntent(now.m, card.slot, now.side, now.config.content.economy.queueMax);
+    const i = trainIntent(now.m, card.slot, now.side, now.m.me.queueMax ?? now.config.content.economy.queueMax);
     now.act(i);
     if (i.k === 'command') {
       if (!quiet) setQuiet(true);
@@ -481,6 +486,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         <span class="hud-card-art" ref={artEl}>
           {url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}
         </span>
+        <CardPips c={c} card={card} cls={t(CLASS_NAME_KEY[klass])} />
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
         <span

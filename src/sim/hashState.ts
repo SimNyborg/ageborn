@@ -36,6 +36,8 @@ export function hashState(s: SimStateRt): number {
     // Lead a troop (queue item 28 prototype): hashed only once the side has led, so older states hash as before.
     const ld = side.lead;
     if (ld !== undefined) h.int(-71).int(ld.id).int(ld.dir).int(ld.ring).int(ld.strikeReadyTick).bool(ld.armed);
+    // Miracle (queue item 12 prototype): hashed once used.
+    if (side.miracleAge !== undefined) h.int(-122).int(side.miracleAge);
     // Signatures drop 3 (A18.17.18): the side's dive lockout, only in content with a dive.
     if (side.diveLockTick !== undefined) h.int(-84).int(side.diveLockTick);
     h.int(side.queue.length);
@@ -47,6 +49,8 @@ export function hashState(s: SimStateRt): number {
       }
       h.str(t.card).int(t.level).str(t.state).int(t.readyTick);
       h.int(t.attack.targetId).int(t.attack.nextAttackTick).int(t.attack.lastAttackTick);
+      // Turret paths (queue item 12 prototype): hashed only on a ranked turret.
+      if (t.path) h.int(-121).int(t.path.rank).int(t.path.branch).int(t.path.rankPaid).int(t.path.refitUntil);
     }
   }
   h.int(s.units.length);
@@ -119,6 +123,9 @@ export function hashState(s: SimStateRt): number {
     if (p.focusBp !== undefined) h.int(-34).int(p.focusBp);
     if (p.extraTargets !== undefined) h.int(-35).int(p.extraTargets);
     if (p.strikeBp !== undefined) h.int(-73).int(p.strikeBp);
+    // Turret paths and War Council III (queue item 12 prototype): what the shot carries.
+    const sp = p.path;
+    if (sp !== undefined) h.int(-123).int(sp.typeTags).int(sp.typeBp).int(sp.snare ? sp.snare.ticks : 0).int(sp.burn ? sp.burn.magnitudeBp : 0).int(sp.pierceBp).int(sp.vs2Bp).int(sp.structBp);
   }
   h.int(s.casts.length);
   for (const c of s.casts) {
