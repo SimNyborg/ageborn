@@ -227,9 +227,9 @@ export function botProfileFor(opponent: OpponentSpec, content: CompiledContent, 
     generalId: opponent.generalId,
     tier: opponent.tier,
     mistakeBonusBp,
-    // Item 58 phase B's floor phase-in (read by the AI only once DEPTH_B_LIVE is on): no save is a first launch.
-    arena: (save?.arenaIndex ?? 0) + 1,
-    matchesPlayed: save?.matchesPlayed ?? 0,
+    // Item 58 phase B's floor phase-in, Ladder only (read by the AI only once DEPTH_B_LIVE is on; War Path, Skirmish,
+    // the Daily and Conquest keep today's bot): no save is a first launch.
+    ...(mode === 'ladder' ? { arena: (save?.arenaIndex ?? 0) + 1, matchesPlayed: save?.matchesPlayed ?? 0 } : {}),
     ...(commander ? { personalityOf: commander.personalityOf } : {}),
     ...(commander?.favoriteCard ? { favoriteCard: commander.favoriteCard } : {}),
   });
