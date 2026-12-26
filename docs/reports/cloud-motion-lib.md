@@ -1,6 +1,7 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: dc8829da** (push 11, batch 2's first push: the Future and Cosmic machines' death dust). See "Push 11".
+**READY FOR REVIEW: efb007a2** (push 12, batch 2: the C8 march for Bronze and Medieval). See "Push 12". Push 11 PASS, merged.
+
 
 **DONE: batch 1.** REVIEW passed batch 1 round 2 and merged 145c1eca (head 8ba6f3c7) on main-ipy06f. The batch 2
 notes from that section are noted for the next batch: the Future and Cosmic machines' ground dust (two frames late),
@@ -13,6 +14,45 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 12: C8 march, Bronze and Medieval (batch 2)
+
+main-ipy06f 61e76e2a (push 11 and ART-3 push 1 merged) is merged in, clean; ART-3's three scripts (Barrier
+Trooper, Graviton Halberdier, Sandbag Carrier) do not overlap this push.
+
+**The library (C8, opt-in).** `moves.march_gait(jog)` turns a troop's jog Gait into a march and keeps everything
+the sim, the runtime's frame lock and the walk check read: frames, cycle, ground speed, the feet and their
+touchdown phases, so the stride length and the contact frames are the same. It plants each foot for 0.56 of the
+cycle (no flight frame: both feet are down around each contact), lifts the foot 0.72x as high and kicks the heel
+back less. `moves.march_v1` is `walk_v3` with the march bob (its lowest point lands on the contact frame, so the
+weight drops onto the planted foot), a squash on the plant, a torso that settles onto the hips, a more upright lean
+(-4 to -5 instead of -8 to -10), less twist and a smaller head nod. A troop that keeps `jog_gait` and `walk_v3`
+is unchanged, so MOTION-B45's and ART-3's renders stay valid. `check_walk.py` classes the march troops as G2,
+like the Standard Bearer.
+
+**The troops.** Hoplite, Phalangite, Shield Bearer, Footman and Pikeman march now. The carriage is steadier: the
+shields swing about a third as far (3-5 degrees instead of 8-18) and the spear, sarissa and pike dip a frame late
+on the plant and steady. The free arms swing less (the Pikeman's 20 instead of 32 degrees). The Greatsword Knight
+already walks a heavy march (10 frames over 1000 ms, its own bob), so it is kept as is.
+
+| troop | step px | speed | drift lu | bob px | gate |
+|---|---|---|---|---|---|
+| Hoplite | 24.7 | 1.00 | 0.05 | 4.7 | 1.005 |
+| Phalangite | 24.7 | 1.00 | 0.05 | 4.5 | 0.986 |
+| Shield Bearer | 23.0 | 1.01 | 0.00 | 5.1 | 1.010 |
+| Footman | 24.7 | 1.00 | 0.05 | 4.3 | 1.003 (Tin Can 1.002) |
+| Pikeman | 24.7 | 1.00 | 0.05 | 6.0 | 1.014 |
+
+The jog measured 6.8-7.9 px of bob on these troops; the march stays above G2's 4 px floor so the weight still
+reads at phone scale. Walk frames checked one by one: a foot on the ground in every frame, the body lowest on
+each plant (evidence: `docs/art-round/motion-lib/batch2_bronze_medieval_march.jpg`). The level marks are
+re-measured on the new walks (5 of 5 pass the self-check; `levelMarksAges` passes).
+
+Checks on efb007a2: typecheck 0, lint 0, vitest 580 files with 11,433 passed and 3 skipped, build 0. `check_timing`
+against main-ipy06f: timing unchanged (168 units). No signature sheet diff against main-ipy06f.
+
+For MOTION-B45: the Medieval troops on the batch 2 list are the Footman, Pikeman and Greatsword Knight (kept).
+Next: Gunpowder and Industrial (Fusilier, Grenadier, Carbineer, Iron Mantlet).
 
 ## Push 11: Future and Cosmic machines' death dust (batch 2, first push)
 
