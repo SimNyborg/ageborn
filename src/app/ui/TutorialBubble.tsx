@@ -240,8 +240,9 @@ export function TutorialBubble(p: {
   const box = root?.getBoundingClientRect();
   const W = box?.width ?? 800;
   const H = box?.height ?? 600;
-  // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself.
-  const avoid = prompt.target === 'minimap' ? [] : stripRects(root);
+  // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself, nor the gold
+  // counter unless it is the target (item 59: the Evolve beat's bubble sat on it; it now goes beside the button).
+  const avoid = [...(prompt.target === 'minimap' ? [] : stripRects(root)), ...(prompt.target === 'gold' ? [] : rectOf(root, '[data-testid="hud-gold"]'))];
   const pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid);
   const isMount = (prompt.target === 'mount0' || prompt.target === 'mount1' || prompt.target === 'mountBuy') && rect !== null && rect.w === MOUNT_RING_PX && rect.h === MOUNT_RING_PX;
   // Beats ask for an action: a hand shows it. Hints only point.
@@ -311,6 +312,15 @@ export function TutorialBubble(p: {
 }
 
 /** The minimap (strip, base and front buttons) in `root` coordinates (empty without a minimap). */
+/** The box of one HUD part (a padding of 4 px), or none. */
+function rectOf(root: HTMLElement | null, sel: string): Rect[] {
+  const el = root?.querySelector(sel);
+  if (!root || !el) return [];
+  const b = root.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return r.width > 0 ? [{ x: r.left - b.left - 4, y: r.top - b.top - 4, w: r.width + 8, h: r.height + 8 }] : [];
+}
+
 function stripRects(root: HTMLElement | null): Rect[] {
   const strip = root?.querySelector('[data-testid="hud-minimap"]');
   if (!root || !strip) return [];

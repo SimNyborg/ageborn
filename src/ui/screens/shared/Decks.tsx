@@ -117,7 +117,7 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
     const win = typeof window !== 'undefined' ? window : null;
     win?.addEventListener('resize', check);
     return () => win?.removeEventListener('resize', check);
-  }, [names, active, p.variant]);
+  }, [names, p.variant]);
   // `p.hint`: the hint is due and nothing else is on screen (Home's plate draws it here; Army draws it over its
   // In battle band, `DeckHint`).
   const hint = useDeckHint(!!p.hint);
