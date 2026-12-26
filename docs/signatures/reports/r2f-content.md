@@ -22,10 +22,15 @@ the brief names change, and every card name is read from the content.
 - **The Stagger caption** says what the sim does: every target is staggered (drop 1 pushes nobody), and Heavies win by
   outlasting the spoiled swing, which is the Weak lines' wording.
 - **Cover** is a 25% cut (`bp` 2,500), so the caption and the two shield texts say the hit is softer. The Hide
-  Shield's "thud into the hide" stays: a thud is not a stop.
+  Shield's "thud into the hide" stays: a thud is not a stop. REVIEW round 6 (S3-2): the seven drop-1 Weak lines that
+  named a Cover card with "blocks" now say the shot lands softer too ("Footman (its arrows land softer)").
 - **The Discus Thrower** scores 70.2 against the Rhodian Slingers and 100 against the three Bronze supports, 18.5
-  against the Hoplite (`counters.sig1.json`, sig1-b0c59377). With the Hoplite gone from its Strong line, the card
-  detail's "Weak vs Infantry" row comes back on its own (`detailCounterClasses`).
+  against the Hoplite (`counters.sig1.json`, sig1-b0c59377), so its Strong line names those, not the Hoplite.
+  **Corrected (REVIEW round 6, S3-1):** no "Weak vs Infantry" row comes back. Drop 1's measured Weak vs cards (the
+  Yeoman Archer, Cretan Archer and Atlatl Thrower) are all Ranged, so the class table gives the card no Weak class
+  row before any line is read, and the old line hid nothing. The card detail and the Album tip show "Strong vs
+  Support" only (`detailCounterClasses`; `src/ui/screens/cardDetail/test/signatures.test.tsx` pins it). An Infantry
+  row would be a counter-data change that moves the content, so it goes on the post-switch list.
 - **The Raider caption** fires for either side's raider (`raidPast`), so it names no side's base. The Plunder caption
   (`hint.sig.raiderPlunder`) fires only for an enemy raider and keeps "your base".
 - **The no-break spaces** go in the nine card texts drop 1 owns (`card.<id>.sig.desc` of the Aulos Piper, Beast

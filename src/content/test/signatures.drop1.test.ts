@@ -311,11 +311,32 @@ describe('the drop-1 strings (A18.17.9)', () => {
     // S2-2: Cover softens a straight shot (its bp, a cut), it stops nothing
     expect(ability('footman', 'cover').bp).toBeLessThan(10000);
     expect(hint['hint.sig.cover']).toContain('take less from straight shots');
-    for (const k of ['hint.sig.cover', 'card.shield_bearer.sig.desc', 'card.footman.sig.desc', 'card.hide_shield.sig.desc']) {
-      expect(hint[k] ?? s(k), k).not.toMatch(/\bstops?\b|glance off|stick in/i);
+    // "block" is a body in the way (Raider, Siege: "Anything that blocks it wins"), so a shield never blocks a shot
+    // (REVIEW round 6, S3-2); "blocker" stays the melee troop that holds a raider or a ram
+    const NOT_A_CUT = /\bblocks?\b|\bstops?\b|glance off|stick in/i;
+    const covers = Object.values(c.units).filter((u) => u.signature && u.abilities.some((a) => a.kind === 'cover'));
+    expect(covers.map((u) => u.id).sort()).toEqual(['footman', 'hide_shield', 'shield_bearer']);
+    for (const k of ['hint.sig.cover', 'kw.cover.rule', ...covers.flatMap((u) => [u.descKey, u.signature!.strongKey])]) {
+      expect(hint[k] ?? s(k), k).not.toMatch(NOT_A_CUT);
     }
     expect(s('card.shield_bearer.sig.desc')).toContain('land softer');
     expect(s('card.footman.sig.desc')).toContain('lose their bite');
+    // S3-2: every drop-1 Weak line that names a Cover card teaches the same softer hit; where it gives the shield a
+    // reason in brackets, the reason says the shot lands softer
+    const reasoned: string[] = [];
+    for (const u of Object.values(c.units)) {
+      if (!u.signature) continue;
+      const weak = s(u.signature.weakKey);
+      for (const x of covers) {
+        if (!weak.includes(name(x.id))) continue;
+        expect(weak, `${u.id} names ${x.id}`).not.toMatch(NOT_A_CUT);
+        const why = new RegExp(`${name(x.id)} \\(([^)]*)\\)`).exec(weak)?.[1];
+        if (why === undefined) continue;
+        expect(why, `${u.id}: ${x.id}`).toMatch(/\blands? softer\b/);
+        reasoned.push(u.id);
+      }
+    }
+    expect(reasoned.sort()).toEqual(['belly_bowman', 'bolas_thrower', 'crossbowman', 'discus_thrower', 'javelineer', 'longbowman', 'pebbler']);
     // The Raider caption shows for either side's raider, so it names no side's base
     expect(hint['hint.sig.raider']).toContain('to the base');
     expect(hint['hint.sig.raider']).not.toMatch(/\byour\b/i);

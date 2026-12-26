@@ -903,8 +903,8 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
 | PLAY S3-3: Medieval L2 (Ledger) −12.5 on the stand-in | GATES reads, then the lead | Same lever and rule. The lead's 10.8 reading is corrected: the cause is spread over cards (the Footman's Cover, the formations), not the Kennel Master. |
 | PLAY S3-4: Stone L4 (Kettle) +11 to +17 easier | lead | Reported (the wolves' F1e nerf). |
 | UI S2-1: the Stagger caption | SIG-CONTENT | "Heavies outlast it" (the sim staggers every target) |
-| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%) |
-| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite; "Weak vs Infantry" comes back |
+| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%). REVIEW round 6 (S3-2): so do the seven drop-1 Weak lines that name a Cover card ("Footman (its arrows land softer)") |
+| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite. Corrected in REVIEW round 6 (S3-1): no "Weak vs Infantry" row comes back, because drop 1's measured Weak vs cards are all Ranged and give no Weak class row; the detail shows "Strong vs Support" only |
 | UI S2-5: the War Path teaching node | SIG-CONTENT | Built, not cut: a drop-1 tip on Stone L2 through a new `MetaPatch.warPathLevels` (per level: `teaches`, `botLevel`), teaching "Hold at the flag, then Charge: the run-up builds only on Charge". The same field carries the bot levels. |
 | UI S2-4: the tray tip contradicts the card detail | SIG-UI | `CardInfo` in `Tray.tsx` and the Album tip build their rows with `detailCounterClasses` |
 | ART S2-1: the video's seed table drifted | at R3 | Re-scan on the tree that ships; shot 3 staged with the player's Hold (`video-1.md`) |
@@ -925,6 +925,7 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
   - PLAY S3-2 (Kettle's raids in Short War; changing them now would move his War Path levels, Medieval L1 among them).
   - PLAY S3-6 (the loss tips).
   - UI S3-5, S3-8 and S3-9.
+  - The Discus Thrower's Weak vs Infantry row, if the lead wants one (REVIEW round 6, S3-1): a counter-data change that moves the content.
   - ART S3-3, S3-4, S3-5, S3-7 and S3-8.
 
 **Order:**

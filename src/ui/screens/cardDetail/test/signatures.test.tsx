@@ -143,6 +143,20 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
     }
   });
 
+  it('shows the Discus Thrower its measured rows only: Strong vs Support and no Weak row (REVIEW round 6, S3-1)', () => {
+    // R2F took the Hoplite out of its Strong line, but that line never hid a row: drop 1's measured Weak vs cards are
+    // all Ranged, so the class table gives it no Weak class row to bring back (an Infantry row is a counter-data
+    // change, on the post-switch list). If this fails, the counters moved: re-read r2f-content.md and PLAN 10.9.
+    const def = sig1.units['discus_thrower']!;
+    expect(def.weakVs.map((id) => unitClass(sig1.units[id]!))).toEqual(def.weakVs.map(() => 'ranged'));
+    expect(detailCounterClasses(sig1, def, t)).toEqual(counterClasses(sig1, def));
+    expect(detailCounterClasses(sig1, def, t)).toEqual({ strong: ['support'], weak: [] });
+    m = detail('discus_thrower');
+    expect(text(m.q('[data-testid="class-strong"]')!)).toContain(i18n.t(CLASS_NAME_KEY.support));
+    expect(m.q('[data-testid="class-weak"]')).toBeNull();
+    expect(text(m.q('[data-testid="card-sig-weak"]')!)).toBe(`${i18n.t('ui.card.sig.weak')} ${i18n.t('card.discus_thrower.weak')}`);
+  });
+
   it('leaves every live card and every card without a signature as it was', () => {
     for (const id of content.order.units) {
       const def = content.units[id]!;

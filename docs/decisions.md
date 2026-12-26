@@ -5447,3 +5447,18 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
   Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
   subject. A caption whose family no card of the match holds starts as before.
+
+## Signatures drop 1 (R2F-FIX, REVIEW round 6): Cover never blocks, and no class row comes back (2026-12-26)
+
+- **Correction to R2F-CONTENT's entry above:** the Discus Thrower's "Weak vs Infantry" row does not come back. Drop 1's
+  measured Weak vs cards for it (the Yeoman Archer, Cretan Archer and Atlatl Thrower) are all Ranged, so the class
+  table gives it no Weak class row before any line is read; the Hoplite in its old Strong line hid nothing. The
+  Strong line fix stands, the detail shows "Strong vs Support" only, and a UI test pins that. An Infantry row would be
+  a counter-data change that moves the content, so it waits for the post-switch list (PLAN 10.9).
+- **A shield's shot lands softer; "block" is a body in the way.** The game already uses "block" for a melee troop that
+  stops a raider or a ram ("Anything that blocks it wins", "Fights units only when blocked"), so the seven drop-1 Weak
+  lines that gave a Cover card the reason "blocks" now read "(its arrows land softer)" and the like: the Shield
+  Bearer's own words, one shape for all seven, true to the 25% cut. Not "blunts", the verdict's example: Blunt is a
+  keyword (less damage to armored targets). The drop-1 test checks every Weak line that names a Cover card, the Cover
+  rule and the Cover cards' own texts for block, stop, glance off and stick in, and that each bracketed reason says
+  "lands softer". "Blocker" (the melee troop) is allowed.
