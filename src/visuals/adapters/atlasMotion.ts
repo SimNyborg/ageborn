@@ -360,6 +360,31 @@ export function attackTimeline(steps: readonly number[], impactStep: number, win
   return out;
 }
 
+/**
+ * A one-shot pose whose impact is timed to a later sim event (drop 3's `dive`: the drop on the sim's strike tick).
+ * Given at least the authored time before the impact, it is an attack's wind-up: the held step absorbs the extra.
+ * Given less, as when the view first sees the telegraph late (a unit scrolled into view, a resumed game), it starts
+ * later instead of squeezing every frame: leading steps are skipped, never past `holdStep`, while what is left still
+ * covers the time; only that rest is compressed to fit. Steps from the impact on keep their authored length.
+ */
+export function poseTimeline(steps: readonly number[], impactStep: number, windupMs: number, holdStep?: number): TimelineSeg[] {
+  const W = Math.max(0, windupMs);
+  const P = steps.slice(0, impactStep).reduce((a, b) => a + b, 0);
+  const h = holdStep !== undefined && Number.isInteger(holdStep) && holdStep >= 0 && holdStep < impactStep ? holdStep : 0;
+  if (W >= P) return attackTimeline(steps, impactStep, W, h > 0 ? h : undefined);
+  let first = 0;
+  let left = P;
+  while (first < h && left - (steps[first] ?? 0) >= W) {
+    left -= steps[first] ?? 0;
+    first++;
+  }
+  const f = left > 0 ? W / left : 0;
+  const out: TimelineSeg[] = [];
+  for (let step = first; step < impactStep; step++) out.push({ step, ms: (steps[step] ?? 0) * f });
+  for (let step = impactStep; step < steps.length; step++) out.push({ step, ms: steps[step] ?? 0 });
+  return out;
+}
+
 /** The step shown at `t` ms of a (non-looping) timeline; the last step holds once it ends. */
 export function timelineStepAt(tl: readonly TimelineSeg[], t: number): number {
   let acc = 0;

@@ -68,6 +68,7 @@ import {
   ATTACK_VARIANTS,
   attackCycleOf,
   attackTimeline,
+  poseTimeline,
   CROSS_HOLD_MS,
   crossHoldAlpha,
   easeExp,
@@ -1539,10 +1540,15 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
   let timeline: TimelineSeg[] | null = null;
   let impactStep: number | null = null;
   if (o.durationMs === undefined && o.impactAtMs !== undefined && impactAt !== null) {
-    impactStep = isAttackAnim(anim) ? impactStepOf(authored, impactAt, own ? meta.impactFrame : undefined, own ? meta.sequence : undefined, own ? meta.impactStep : undefined) : null;
+    const attackLike = isAttackAnim(anim);
+    // a timed pose with a held step (drop 3's `dive`) gets its own timeline: it starts later when it is played late
+    const timedPose = !attackLike && own && meta.holdStep !== undefined;
+    impactStep = attackLike || timedPose ? impactStepOf(authored, impactAt, own ? meta.impactFrame : undefined, own ? meta.sequence : undefined, own ? meta.impactStep : undefined) : null;
     if (impactStep !== null) {
       // R5: the held anticipation absorbs the extra wind-up (sheets without `holdStep` warp evenly)
-      timeline = attackTimeline(authored, impactStep, o.impactAtMs, own ? meta.holdStep : undefined, own ? meta.holdLoop : undefined);
+      timeline = attackLike
+        ? attackTimeline(authored, impactStep, o.impactAtMs, own ? meta.holdStep : undefined, own ? meta.holdLoop : undefined)
+        : poseTimeline(authored, impactStep, o.impactAtMs, meta.holdStep);
       durationMs = timeline.reduce((a, s) => a + s.ms, 0);
     } else durationMs = o.impactAtMs + total * (1 - impactAt);
   }
