@@ -720,4 +720,4 @@ the Golem, `-b` the rest.
 - What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and a check of Modern's,
   Future's and Cosmic's spots if drop 3 changes those bodies.
 
-Last pushed commit: 87a66503 (the Future round), plus this line.
+Last pushed commit: 5d5680b7 (the Cosmic round), plus this line.
