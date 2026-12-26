@@ -12,7 +12,7 @@ edge, a back spike and, between two forked prongs, a floating violet gravity orb
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   idle    moves.idle_v3 (item 57 C4): two breaths, braced; the orb bobs a beat late and flares on the second
-  walk    C8 march (G2, no flight, 87.5 lu/s): the halberd sloped back over
+  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 87.5 lu/s): the halberd sloped back over
           the shoulder, planted feet, the shortened tabard and the cape swinging
   attack  HEAVE AND DIAGONAL CHOP: braces low with the head of the halberd down, heaves it up in
           a big arc in front of him (smear), holds it high behind the helm while the gravity orb
@@ -317,7 +317,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
 SPEED = 87.5
 LEGS = KC.legs_ik()
-GAIT = M.march_gait(KC.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
+GAIT = KC.jog_gait(LEGS, SPEED, cycle_ms=616)
 CARRY = (9.0, 31.0, 148.0)     # the halberd sloped back over the shoulder, the head behind
 
 
@@ -326,7 +326,7 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return merge(hold(CARRY[0], CARRY[1] + 1.0 * lag, CARRY[2] - 3.0 * lag),
                      {"orb": {"z": -1.0 * lag}, "tabard": {"r": 0.0}, "cape": {"r": 0.0}, "streamer": {"r": 0.0}})
-    return M.march_v1(RIG, f, {"torso": {"r": -3}}, GAIT, legs=LEGS, lean=-5.0,
+    return M.walk_v3(RIG, f, {"torso": {"r": -3}}, GAIT, legs=LEGS, lean=-8.0, twist=5.0, nod=3.0,
                      extra=extra, report=report)
 
 

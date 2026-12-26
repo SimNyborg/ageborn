@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: f199577c** (push 13: REV-MOTION push 12 F1, the Pikeman's stride, and the C8 march for Gunpowder and Industrial). See "Push 13".
+**READY FOR REVIEW: f416dcad** (push 14: the C8 march for Modern and Future, and the other batch 2 notes: the Asteroid Golem's rebound, the thrown riders, the crumple deaths, the Cave Pup's fall, the extras sheets' keys). See "Push 14".
 
 
 
@@ -15,6 +15,87 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 14: C8 march for Modern and Future, and the other batch 2 notes
+
+Commit f416dcad, merged with main-ipy06f (1756e15e) on top; push 13 was judged PASS and is merged. Review the branch head: f416dcad also carries the three Cosmic march scripts, which are not rendered yet, so the
+report commit on top puts them back to main's version (they come with their sheets in push 15).
+
+### The march (C8), Modern and Future
+
+The Rifleman, Bazooka Trooper, SMG Squad and Rifle Grenadier (Modern) and the Photon Knight, Pulse Trooper, Barrier
+Trooper and Plasma Lancer (Future) move to `M.march_gait` and `M.march_v1`, as in pushes 12 and 13: same frames,
+cycle, speed and feet phases (the contacts move from steps 0 and 4 to 1 and 5, speed about +1%, as before). check_walk
+at 1x, G2:
+
+| unit | step | bob | apart | gap |
+|---|---|---|---|---|
+| Rifleman | 23.0 | 5.1 | 5/8 | 7.0 |
+| Bazooka Trooper | 23.0 | 4.0 | 3/8 | 5.0 |
+| SMG Squad | 23.0 | 4.2 | 5/8 | 9.0 |
+| Rifle Grenadier | 23.0 | 4.6 | 3/8 | 6.0 |
+| Photon Knight | 26.5 | 4.5 | 4/8 | 5.0 |
+| Pulse Trooper | 23.0 | 4.0 | 5/8 | 8.0 |
+| Barrier Trooper | 24.9 | 5.6 | 7/8 | 9.0 |
+| Plasma Lancer | 24.7 | 4.6 | 4/8 | 7.0 |
+
+On the first render four of them measured a bob of 3.5 to 3.9 (the helmet, the backpack or the shield hides the
+body's drop), and the Bazooka Trooper's feet merged (apart 2/8, gap 0), as the Pikeman's did. Two fixes:
+`march_v1` takes an opt-in `bob_scale` (default 1.0, so every march troop already judged is unchanged): Rifleman 1.2,
+Photon Knight and Pulse Trooper 1.15, Barrier Trooper 1.45 (his shield covers most of the torso); and the Bazooka
+Trooper gets the heel-toe roll from push 13 (`lift=1.0, drag=0.3, toe_off=52, heel_strike=26`).
+
+Kept on the jog on purpose: the Radio Operator and the Combat Medic (light kit, and it keeps two of the six Modern
+soldiers on a different rhythm), and the Future and Cosmic light skirmishers.
+
+The Barrier Trooper's walk frames feed the hardlight Cover's held screen (REVIEW-D3V 4), so
+`src/render/hardlightScreens.ts` is regenerated with its own tool
+(`docs/signatures/reports/d3-view-tools/hardlight_screens.py`, which names the motion library as a reason to re-run
+it). Only the seven walk rows changed; its test passes at both densities.
+
+Evidence: `docs/art-round/motion-lib/batch2_modern_future_march.jpg` (the eight walks, one row each).
+
+### The other batch 2 notes
+
+- **Asteroid Golem, slump rebound.** The table's bounce pose (q 0.05, a stretch) lifted the seated golem to 77.7 lu,
+  above its 70.8 lu before the sit, with the feet off the ground. In the golem's own script (not the shared table),
+  pose 5 now has half the contact's squash and keeps the seat on the ground: top 68.4 lu, below the pre-sit height.
+- **Thrown riders (Cuirassier, Destrier Knight).** HEAVY_SEQ plays the horse's buckle (pose 2) for two steps, and
+  the rider sat still at the top of his arc for both (about 165 ms). New opt-in helpers in moves.py
+  (`UNHORSED_SEQ2`, `unhorsed2`, `unhorsed_rows2`, `unhorsed_path2`) give the held step its own frame: the horse is
+  unchanged, the rider is halfway to his next arc point. The settle frame, almost the same as the lie, goes, so the
+  clip keeps 8 unique frames. Sequence `[0,0,1,2,3,4,5,6,6,7,7,7]`; contactStep 6, groundAtMs (407 and 432 ms),
+  durationMs and the fx times are the same as on main. The baked dust moves to the frame that now holds the landing.
+- **Crumple deaths (Sandbag Carrier, Nova Thrower).** The bounce frame after the contact folded the knees and torso
+  up off the ground. Both now stay flat from the contact on: the bounce frame is the lie with only the head
+  settling. The Sandbag Carrier's loose bag keeps its own fall. ART-3's drop 3 clips are untouched (signature sheets
+  restored; no `.sig*` diff against main).
+- **Cave Pup, its own fall.** `hunting_wolves.py`'s death now takes options (the end pose, the lie height, the paw
+  targets, a tail tuck), and its defaults are exactly the wolves' fall (their sheets pass the self-check unchanged).
+  The pup uses them for a belly flop: it drops onto its chest and stays on its belly, front paws flat out under the
+  chin and the tail curled under, where the wolf rolls onto its side with its legs out. No two Stone troops share a
+  death.
+- **Extras sheets' empty keys.** The 66 sheets lost `"poseSheet": ""` and `"drop": null` on their base extras sheet
+  (`<slug>.x.json`). These are leftovers: neither `pipeline.py` nor `split_pose_sheets.py` writes them on the base
+  sheet today (236 of 241 base extras sheets have neither key; the other 5 lose them on their next render). The only
+  reader that checks the keys, `gen_unit_manifest.mjs`, checks them on named pose sheets (`<slug>.<sheet>.x.json`),
+  and those keep them. Harmless, so nothing to restore.
+
+Evidence: `docs/art-round/motion-lib/batch2_notes_deaths.jpg` (installed sheets, 80 ms steps: Destrier Knight,
+Cuirassier, Cave Pup above the Hunting Wolves, Asteroid Golem, Nova Thrower, Sandbag Carrier).
+
+### Checks
+
+All 19 rendered sheets pass the look gate (hdSheetPxVsRef 0.988 to 1.016). anchors_only: 15 of 15 units pass the
+self-check (marks and bundles re-measured). vitest: 590 files, 11,533 passed and 3 skipped (after the merge:
+`src/visuals tests/integrity src/render`, 150 files, 5,567 passed). typecheck, lint and build 0. check_timing:
+timing unchanged against main on 168 units. No `.sig*` file differs from main.
+
+Library changes (all opt-in, no other troop changes): `march_v1(bob_scale=1.0)` and the `unhorsed2` family. No
+signature clip of drops 1 or 2 is touched.
+
+Next: the Cosmic march (Star Legionnaire, Graviton Halberdier, Crystal Guard), then batch 3 (Stone
+and Bronze Rares, Epics and Legendaries).
 
 ## Push 13: the Pikeman's stride (push 12 F1), C8 march for Gunpowder and Industrial
 
