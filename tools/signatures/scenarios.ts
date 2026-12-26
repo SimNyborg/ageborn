@@ -87,7 +87,10 @@ export interface LaneGroup {
   charged?: boolean;
   /**
    * Spawned this long after the start (ms), as a card trained after another (item 15's bait check, 4.10); 0 or unset
-   * spawns it at the start. A side is not counted as wiped while one of its groups is still to come.
+   * spawns it at the start. The group spawns at its own `p` on the tick the delay ends, wherever the fight has moved by
+   * then, so with a long delay it can spawn behind enemies that have walked past `p` (it then walks on, the way it
+   * faces, and may never meet them). A side is not counted as wiped while one of its groups is still to come; a group
+   * still to come when the run ends (the other side wiped, or the time up) counts with its full HP, fielded and untouched.
    */
   delayMs?: number;
 }
@@ -351,6 +354,12 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     // a side with a group still to come is not wiped yet
     const gone = (side: Side): boolean => left[side] === 0 && !pending.some((q) => q.side === side);
     if ((s.until ?? 'wiped') === 'wiped' ? gone(0) || gone(1) : gone(0)) break;
+  }
+  // a counted group still to come when the run ends is fielded untouched: its HP joins both the start and what is left
+  for (const q of pending) {
+    const before = start[q.side];
+    spawnGroup(q.side, q.g, q.gi);
+    left[q.side] += start[q.side] - before;
   }
   const bp = (side: Side): number => (start[side] > 0 ? Math.trunc((left[side] * BP) / start[side]) : 0);
   run.hpLeftBp = [bp(0), bp(1)];

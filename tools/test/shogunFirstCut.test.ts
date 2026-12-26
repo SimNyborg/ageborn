@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { BAIT_SAMURAI, baitCards, baitCheck } from '../signatures/firstCut';
+import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, baitArmSetup, baitCards, baitCheck, baitVerdict, type BaitArm } from '../signatures/firstCut';
 import { runLane } from '../signatures/scenarios';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
@@ -32,13 +32,50 @@ describe('the bait check (4.10)', () => {
     if (!r) return;
     expect(r.on.bait.cuts + r.on.plain.cuts).toBe(0);
     expect(r.on).toEqual(r.off);
-    expect(r.points).toBe(0);
+    expect(r.pointsBp).toBe(0);
+    expect(r.verdict).toBe('inert');
     expect(r.pass).toBeNull();
+  });
+
+  it('plays 4.10 cut_bait\'s 1.5 s gap, with neither flag held', () => {
+    expect(BAIT_GAP_MS).toBe(1500);
+    const s = baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', 1);
+    expect(s.hold).toEqual([null, null]);
+    expect(s.groups[0][1]?.delayMs).toBe(1500);
+  });
+
+  it('lets the samurai fight the bait: the Pike Pair alone does not beat the four of them (push 19 FIX 2)', () => {
+    for (const seed of [1, 2, 3]) {
+      const alone = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', null, seed));
+      expect(alone.hpLeftBp[1], `seed ${seed}`).toBeGreaterThan(0);
+      expect(alone.scoreBp, `seed ${seed}`).toBeLessThan(5000);
+    }
   });
 
   it('is deterministic', () => {
     expect(baitCheck(sh, 2)).toEqual(baitCheck(sh, 2));
   });
+});
+
+describe('the bait verdict (pure)', () => {
+  const arm = (scoreBp: number, cuts: number): BaitArm => ({ scoreBp, cuts });
+  const off = { bait: arm(6000, 0), plain: arm(5000, 0) }; // gain without the cut: 1000 bp
+
+  it('passes at 15 points and fails just under', () => {
+    expect(BAIT_GAIN_MIN_BP).toBe(1500);
+    const at = baitVerdict({ bait: arm(7500, 8), plain: arm(5000, 4) }, off);
+    expect([at.gainOnBp, at.gainOffBp, at.pointsBp]).toEqual([2500, 1000, 1500]);
+    expect([at.verdict, at.pass]).toEqual(['pass', true]);
+    const under = baitVerdict({ bait: arm(7499, 8), plain: arm(5000, 4) }, off);
+    expect([under.pointsBp, under.verdict, under.pass]).toEqual([1499, 'fail', false]);
+  });
+
+  it('cannot judge without cuts, and calls the check invalid when the control arms cut', () => {
+    expect(baitVerdict({ bait: arm(9000, 0), plain: arm(1000, 0) }, off)).toMatchObject({ verdict: 'inert', pass: null });
+    const leaky = { bait: arm(6000, 1), plain: arm(5000, 0) };
+    expect(baitVerdict({ bait: arm(9000, 8), plain: arm(1000, 4) }, leaky)).toMatchObject({ verdict: 'invalid', pass: null });
+  });
+
 });
 
 describe('delayed lane groups', () => {
@@ -49,14 +86,27 @@ describe('delayed lane groups', () => {
     seed: 1,
   });
 
-  it('spawns a delayed group later and does not end the fight before it comes', () => {
+  it('spawns a delayed group later', () => {
     const now = runLane(sh, setup(0) as never);
     const later = runLane(sh, setup(5000) as never);
     expect(later.scoreBp).not.toBe(now.scoreBp);
     expect(later.ticks).toBeGreaterThan(now.ticks);
-    // the samurai are not counted as winners while the Heavy is still to come: with a 30 s delay the run lasts past it
-    const late = runLane(sh, setup(30_000) as never);
+  });
+
+  it('does not count a side as wiped while its group is still to come (push 19 FIX 3)', () => {
+    // unheld, the samurai kill the Pike Pair long before 30 s; the run must go on past the Heavy's spawn
+    const charge = (delayMs: number) => ({ ...setup(delayMs), hold: [null, null] as [null, null] });
+    const pikesOnly = runLane(sh, { ...charge(0), groups: [[setup(0).groups[0][0]], setup(0).groups[1]] } as never);
+    expect(pikesOnly.hpLeftBp[0]).toBe(0);
+    expect(pikesOnly.ticks).toBeLessThan(30 * 20);
+    const late = runLane(sh, charge(30_000) as never);
     expect(late.ticks).toBeGreaterThan(30 * 20);
+  });
+
+  it('counts a group still to come at the end with its full HP', () => {
+    // a 90 s delay in a 60 s run: the Heavy never spawns but is fielded, so side 0 keeps its whole HP share
+    const r = runLane(sh, { ...setup(90_000), hold: [null, null], groups: [[setup(0).groups[0][0], { card: 'stirrup_spear', count: 1, p: 250, delayMs: 90_000 }], setup(0).groups[1]] } as never);
+    expect(r.hpLeftBp[0]).toBeGreaterThan(0);
   });
 
   it('leaves a set-up without delays as it was', () => {

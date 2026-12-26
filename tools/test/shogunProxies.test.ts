@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { CONTROLS, exploitDefaults, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
-import { baselinePlan, formatAges } from '../lib/plans';
+import { CONTROLS, exploitDefaults, baitInfoCheck, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
+import { agesOf, baselinePlan, formatAges } from '../lib/plans';
 import { proportion } from '../lib/stats';
 import { EXPLOIT_PROXIES, inMonoGroup, SHOGUN_PROXIES, STRATEGIES } from '../proxies';
 import { gateOf } from '../signatures/report';
@@ -40,9 +40,22 @@ describe("the Samurai Age's proxies (4.10 G5)", () => {
     expect(STRATEGIES.spot_ball.stance).toBe('flagBall');
   });
 
-  it('keeps the baseline in ages without the cards', () => {
-    expect(units('draw_hold', 'medieval')).toEqual((baselinePlan(sh).medieval as Loadout).units);
-    expect(units('mono_draw', 'gunpowder')).toEqual((baselinePlan(sh).gunpowder as Loadout).units);
+  it('changes no age but the Samurai Age, over every age of the content (push 19 FIX 1)', () => {
+    const ages = agesOf(sh);
+    // every age a measured format plays is covered
+    for (const f of [...SHOGUN_FORMATS, 'standard' as const]) expect(ages).toEqual(expect.arrayContaining(formatAges(sh, f)));
+    expect(ages).toEqual(expect.arrayContaining(['stone', 'bronze', 'medieval', 'shogun', 'gunpowder', 'industrial']));
+    const base = baselinePlan(sh);
+    for (const id of SHOGUN_PROXIES) {
+      const plan = STRATEGIES[id].plan(sh);
+      for (const age of ages) {
+        const want = (base[age as never] as Loadout).units;
+        // mono_draw's plan is the baseline's in the Samurai Age too (it already fields the samurai); the mono rule does the rest
+        if ((age as string) === 'shogun') {
+          if (id !== 'mono_draw') expect(plan[age as never], `${id} ${age}`).not.toEqual(base[age as never]);
+        } else expect((plan[age as never] as Loadout).units, `${id} ${age}`).toEqual(want);
+      }
+    }
   });
 
   it('joins only a --shogun run, with the Short Wars that hold the age', () => {
@@ -96,5 +109,16 @@ describe("the Samurai Age's proxies (4.10 G5)", () => {
 
   it('leaves flag_ball as it was', () => {
     expect(units('flag_ball', 'shogun')).toEqual((baselinePlan(sh)['shogun' as never] as Loadout).units);
+  });
+});
+
+describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
+  it('reports it as an info row beside the G5 rows, and only on a --shogun run', () => {
+    const row = baitInfoCheck(sh, ['draw_hold']);
+    expect(row?.id).toBe('info.shogun.bait');
+    expect(row?.verdict).toBe('info');
+    expect(row?.value).toContain('inert');
+    expect(baitInfoCheck(sh, ['flag_ball'])).toBeNull();
+    expect(baitInfoCheck(liveContent, ['draw_hold'])).toBeNull();
   });
 });
