@@ -1,5 +1,10 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
+**DONE: batch 1.** REVIEW passed batch 1 round 2 and merged 145c1eca (head 8ba6f3c7) on main-ipy06f. The batch 2
+notes from that section are noted for the next batch: the Future and Cosmic machines' ground dust (two frames late),
+the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the
+Cave Pup's shared death, and the 66 extras sheets' dropped empty keys. Waiting for the orchestrator's GO for batch 2.
+
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
 Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
 push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and

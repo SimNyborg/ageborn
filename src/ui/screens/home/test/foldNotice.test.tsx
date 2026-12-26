@@ -8,8 +8,8 @@ import { content } from '@/content';
 import type { SaveDoc } from '@/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fixtureSave } from '../../fixtures/saves';
-import { text } from '../../test/dom';
-import { mount, rawKeyIn, type Mounted } from '../../test/harness';
+import { keydown, text } from '../../test/dom';
+import { flush, mount, rawKeyIn, type Mounted } from '../../test/harness';
 import { carriedGenerals, foldNoticeDue } from '../foldNotice';
 
 let m: Mounted | null = null;
@@ -78,6 +78,38 @@ describe('the Conquest fold notice on Home (release review F5)', () => {
     m.unmount();
     m = mount({ save: closed });
     expect(m.q('[data-testid="fold-notice"]')).toBeNull();
+  });
+
+  it('mounts once with focus on Go to War Path, and Escape closes it (release review D7)', () => {
+    m = mount({ save: withFold() });
+    // One notice, and its primary button holds focus: the notice in Home's first render goes straight to the portal
+    // instead of rendering in place and moving there a render later (which mounted it twice and dropped focus to
+    // the body, so Escape and Enter did nothing).
+    expect(m.qa('[data-testid="fold-notice"]')).toHaveLength(1);
+    const open = m.q('[data-testid="fold-notice-open"]');
+    expect(open).not.toBeNull();
+    expect(m.document.activeElement).toBe(open);
+    expect(m.container.contains(m.document.activeElement)).toBe(true);
+    // Escape from the focused button is the Modal's own close (it reaches the dialog and stops there)
+    flush(() => keydown(m!.document.activeElement!, 'Escape'));
+    expect(m.q('[data-testid="fold-notice"]')).toBeNull();
+    expect(m.save.value.foldNotice?.due).toBe(false);
+    expect(m.router.current.value.id).toBe('home');
+  });
+
+  it('a chest for more stars than the carried ones says the stars already won there count too (release review D10)', () => {
+    // Six carried stars on the faces, a chest for nine: the other three were won on those levels before the fold
+    m = mount({ save: withFold() });
+    expect(text(m.q('[data-testid="fold-notice-chest"]')!)).toContain('Conqueror chest for 9 stars');
+    expect(text(m.q('[data-testid="fold-notice-body"]')!)).toBe(
+      "Your Conquest stars moved to each General's level on the map. With the stars you won there, they count toward the Conqueror chests.",
+    );
+    m.unmount();
+    // Nine carried stars fill the chest on their own: the plain explanation
+    m = mount({ save: withFold({}, { pip: 3, kettle: 3, moss: 3 }) });
+    expect(text(m.q('[data-testid="fold-notice-body"]')!)).toBe(
+      "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+    );
   });
 
   it('a chest paid for a save that never played Conquest is named on its own, without the explanation', () => {

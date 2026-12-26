@@ -2,7 +2,7 @@ import type { AudioService } from '@/contracts';
 import { describe, expect, it } from 'vitest';
 import { SFX_SAMPLE_RATE } from '../bank';
 import { BATTLE_SFX_TRIM_DB, MIX_TRIM } from '../mixer';
-import { ELEVEN_ANNOUNCER } from '../eleven.gen';
+import { ELEVEN_ANNOUNCER, type AnnouncerFile } from '../eleven.gen';
 import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBIENT_EVENT_MAX_S, AMBIENT_EVENT_MIN_S, ANNOUNCER_DUCK_DB, ANNOUNCER_LINES, createWebAudioService, ERA_EVENTS, eraOfCue, nextAmbientEvent, stackLimit, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { balancePan, BURST_MAX, BURST_SOFT, BURST_STEP_DB, BURST_WINDOW_MS, STACK_JITTER_S, STACK_SPREAD } from '../voices';
 import { music as seqMusic } from '../music';
@@ -312,9 +312,25 @@ describe('WebAudioService', () => {
     svc.dispose();
   });
 
+  /** The seven lines as the manifest lists them once a hook ships them (`install.py --ship-announcer`). */
+  const ANNOUNCER: Record<string, AnnouncerFile> = Object.fromEntries(
+    ANNOUNCER_LINES.map((l) => [l, { src: `audio/eleven/announce_${l}.test.ogg`, alt: `audio/eleven/announce_${l}.test.m4a`, seconds: 1, bytes: 8000, text: l, lang: 'en' }]),
+  );
+
+  it('ships no announcer line until a hook says one (A6): announce says nothing and warming fetches nothing', async () => {
+    expect(ELEVEN_ANNOUNCER).toEqual({});
+    const fetched: string[] = [];
+    const { svc } = await unlocked({ fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    svc.warmAnnouncer();
+    expect(svc.announce('victory')).toBe(false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetched).toEqual([]);
+    svc.dispose();
+  });
+
   it("says the announcer's lines on the voice bus once loaded, warmed before unlock, the music ducked under them (P7)", async () => {
     const fetched: string[] = [];
-    const { svc, ctx } = make({ fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    const { svc, ctx } = make({ announcer: ANNOUNCER, fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
     // a battle warms the lines before the first gesture: nothing loads until unlock
     svc.warmAnnouncer();
     expect(fetched).toHaveLength(0);
@@ -322,7 +338,9 @@ describe('WebAudioService', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
     // the Ogg file of every line, once each
-    expect(fetched.sort()).toEqual(ANNOUNCER_LINES.map((l) => ELEVEN_ANNOUNCER[l]!.src).sort());
+    expect(fetched.sort()).toEqual(ANNOUNCER_LINES.map((l) => ANNOUNCER[l]!.src).sort());
+    // the decoded lines count in the memory hook (A6)
+    expect(Object.keys(svc.decodedStats().bySource).filter((k) => k.startsWith('announce:')).sort()).toEqual(ANNOUNCER_LINES.map((l) => `announce:${l}`).sort());
     const before = ctx.of(FakeBufferSource).length;
     expect(svc.announce('defeat')).toBe(true);
     const src = ctx.of(FakeBufferSource).at(-1)!;
@@ -330,14 +348,12 @@ describe('WebAudioService', () => {
     expect(src.outputs[0] as unknown).toBe(svc.mixer!.input('voice') as unknown);
     // unknown lines and a locked context say nothing
     expect(svc.announce('hooray')).toBe(false);
-    // every line is English for now: a caller announces only while the game speaks it
-    for (const l of ANNOUNCER_LINES) expect(ELEVEN_ANNOUNCER[l]!.lang).toBe('en');
     expect(ANNOUNCER_DUCK_DB).toBeLessThan(0);
     svc.dispose();
   });
 
   it('loads an announcer line on its first call and says it from then on', async () => {
-    const { svc } = await unlocked({ fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+    const { svc } = await unlocked({ announcer: ANNOUNCER, fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
     expect(svc.announce('victory')).toBe(false);
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));

@@ -5724,3 +5724,22 @@ PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list 
   reviews of drop 2 in real play. Drop 1's R4 comes next, then M19, the owner's video and the switch-on. Drop 2
   switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
   1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
+
+## R4 follow-up (release review minor findings; 2026-12-26)
+
+The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; details in each commit's message.
+
+- **An overlay decides once where it mounts** (`usePortalHost`, WP9): under a ScreenHost whose root has not committed
+  yet it renders nothing for one layout pass and then mounts straight into the root, before the frame is painted.
+  Modal, Sheet and the founder welcome use it, so an overlay in the app's first render (Home's fold notice) mounts
+  once and keeps its focus. The ScreenHost's first focus of a route leaves an open dialog's focus alone.
+- **A Commander says so in its bot profile** (`BotProfile.commander`, optional, only ever `true`, in no hash): a
+  General's own touches (Ada and Ivo's weight swap) never apply to a profile that only copies that General's brain,
+  with or without a favourite card.
+- **A recorded sheet's failure is global only when the game cannot go on without it**: a boot sheet, or a decode
+  error before any sheet has decoded (the format). Every other sheet fails on its own and is tried again on the next
+  music cue; a failed era sheet leaves `ambience_battle` as the bed and its far one-shots silent.
+- **Era ambience sheets are let go of as soon as their bed has stopped in another era**, not after the idle minute,
+  and every bed starts at a random place in its loop window.
+- **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
+  with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).

@@ -48,7 +48,9 @@ describe('Replays of the last 20 matches (C2/WP11 DoD)', () => {
     }
     // The set is not degenerate: the bots produce more than one kind of result.
     expect(outcomes.size).toBeGreaterThan(1);
-  }, 60_000);
+    // 22 whole matches played and 20 replayed: about 12 s alone, 74-148 s on a busy runner (release review D2). The
+    // limit set here overrides --testTimeout, so it allows the busy case like the other whole-match tests.
+  }, 180_000);
 });
 
 describe('ReplayPlayer controls (A9 #14)', () => {

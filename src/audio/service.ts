@@ -33,11 +33,13 @@
  *   play: upcoming cues are fetched compressed (`prefetchFile`, about 0.6 MB a loop) and decoded when they
  *   start, or ahead when the battle's evolve begins (the Ascension's long duck, `PREPARE_DUCK_MS`). Effect
  *   sheets of an age nothing has played for `SFX_SHEET_IDLE_MS` are let go of (they load again if asked): a
- *   Long War kept every age's sheet decoded.
+ *   Long War kept every age's sheet decoded. An era's ambience sheet goes as soon as its bed has stopped in
+ *   another era. An optional sheet that fails to load fails on its own (`files.ts`): its sounds play the ZzFX
+ *   fallback, and the next cue tries it again.
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
-import { ELEVEN_ANNOUNCER } from './eleven.gen';
+import { ELEVEN_ANNOUNCER, type AnnouncerFile } from './eleven.gen';
 import { assetUrl, canPlayOpus, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
 import { continuesBattle, fileMusic, music as seqMusic, type MusicDef } from './music';
@@ -97,6 +99,11 @@ export interface WebAudioServiceOptions {
   fetchFile?: (src: string) => Promise<ArrayBuffer>;
   /** The clock (ms) of the effect sheets' idle release (default `performance.now`). */
   now?: () => number;
+  /**
+   * The announcer's lines (default `ELEVEN_ANNOUNCER`, empty until the hooks that say them land: the files wait in
+   * `tools/audio/eleven/announcer/`, audio release pass A6).
+   */
+  announcer?: Readonly<Record<string, AnnouncerFile>>;
   warn?: (msg: string) => void;
 }
 
@@ -244,7 +251,7 @@ export interface DecodedAudioStats {
   bytes: number;
   buffers: number;
   sheets: { count: number; bytes: number };
-  /** Music and the other decoded files (sound ids that point to a file). */
+  /** Music and the other decoded files (sound ids that point to a file, the announcer's lines). */
   files: { count: number; bytes: number };
   fallback: { count: number; bytes: number };
   /** Decoded MB per effect sheet and file (rounded to 0.1). */
@@ -310,6 +317,7 @@ export class WebAudioService implements AudioService {
   private readonly announcerLoads = new Map<string, Promise<AudioBuffer>>();
   private readonly announcerBuffers = new Map<string, AudioBuffer>();
   private announcerWarm = false;
+  private readonly announcerFiles: Readonly<Record<string, AnnouncerFile>>;
   private readonly volumes: Record<Bus, number> = { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 };
   private readonly warned = new Set<string>();
   /** Music requests made before the context exists. */
@@ -328,6 +336,7 @@ export class WebAudioService implements AudioService {
   constructor(private readonly o: WebAudioServiceOptions = {}) {
     this.soundDefs = o.sounds ?? defaultSounds;
     this.musicDefs = o.music ?? fileMusic;
+    this.announcerFiles = o.announcer ?? ELEVEN_ANNOUNCER;
     this.random = o.random ?? Math.random;
     this.now = o.now ?? defaultNow;
     this.voices = new VoicePolicy<VoiceHandle>(o.maxVoices ?? DEFAULT_MAX_TOTAL_VOICES);
@@ -337,12 +346,15 @@ export class WebAudioService implements AudioService {
       ? new SfxFileBank(
           files,
           (src) => this.loadFile(src),
-          (msg) => {
+          (msg, global) => {
             this.warnOnce(msg);
-            // Files are out: render the ZzFX fallback ahead of use after all.
-            if (this.lazyWanted !== undefined) this.renderLazily(this.lazyWanted ?? undefined);
+            // Files are out: render the ZzFX fallback ahead of use after all (one optional sheet's failure is not that).
+            if (global && this.lazyWanted !== undefined) this.renderLazily(this.lazyWanted ?? undefined);
           },
           this.now,
+          // Audio release pass A1: only the boot sheets (and the dev batch that boots with them) switch every sound to
+          // ZzFX when they fail; an era's or an age's sheet in mid-battle fails on its own and loads again on the next cue.
+          (sheet) => !BOOT_SHEETS.includes(sheet) && (SOUND_GROUPS as readonly string[]).includes(sheet),
         )
       : null;
   }
@@ -369,6 +381,8 @@ export class WebAudioService implements AudioService {
       const b = this.settled.get(p);
       if (b) add(b, out.files, src);
     }
+    // the announcer's lines (P7, about 1.5 MB once warmed; audio release pass A6) count with the files
+    for (const [line, b] of this.announcerBuffers) add(b, out.files, `announce:${line}`);
     for (const list of this.buffers.values()) for (const b of list) add(b, out.fallback);
     return out;
   }
@@ -545,7 +559,8 @@ export class WebAudioService implements AudioService {
   /**
    * Lets go of the effect sheets nothing has played from for `SFX_SHEET_IDLE_MS`, but for the UI, battle and
    * match sheets and those of the music now (an age and the next; Stone and Bronze outside a battle, where the
-   * next one starts). A voice playing from a released sheet plays on; a sound asked for again loads it again.
+   * next one starts), and at once of an era sheet whose bed has stopped in another era (A5). A voice playing from
+   * a released sheet plays on; a sound asked for again loads it again.
    */
   private releaseIdleSheets(now: number): string[] {
     const files = this.files;
@@ -553,11 +568,22 @@ export class WebAudioService implements AudioService {
     const cue = this.engine ? this.engine.cue : null;
     const keep = new Set<string>([...KEPT_SHEETS, ...this.extraSheets(), ...this.warmed, ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
     const gone = files.releaseIdle(keep, SFX_SHEET_IDLE_MS, now);
+    // An era's sheet goes as soon as its bed has stopped and the cue is another era's (audio release pass A5): eras only
+    // move forward in a battle, so waiting the idle time only held two era sheets (about 8 MB each) after every evolve.
+    const done = new Set<string>(this.finishedEraSheets());
+    if (done.size > 0) gone.push(...files.releaseIdle(new Set(files.sheets().filter((x) => !done.has(x))), 0, now));
     for (const sheet of gone) {
       const src = files.files.sheets[sheet]?.src;
       if (src) this.fileLoads.delete(src);
     }
     return gone;
+  }
+
+  /** The era sheets neither the cue's era nor a bed still playing (or fading out) needs (A5). */
+  private finishedEraSheets(): EraGroup[] {
+    const era = eraOfCue(this.cue);
+    const playing = new Set([this.ambience, ...this.ambienceFading].flatMap((a) => (a ? [a.id] : [])));
+    return (Object.keys(ERA_BED) as EraGroup[]).filter((e) => e !== era && !playing.has(ERA_BED[e]));
   }
 
   // ------------------------------------------------------------------------------------------------
@@ -685,7 +711,9 @@ export class WebAudioService implements AudioService {
       gain.gain.value = 0;
       src.connect(gain);
       gain.connect(mixer.battleInput());
-      src.start(now, want.start);
+      // A random place in the loop (audio release pass A4): the level drops to 0 every lull and the bed starts again,
+      // so starting at the window's top would play its first seconds over and over, and its loudest moment on cue.
+      src.start(now, want.start + this.random() * Math.max(0, want.end - want.start));
       this.ambience = { id: want.id, src, gain, silentSince: null };
     }
     const a = this.ambience;
@@ -752,7 +780,10 @@ export class WebAudioService implements AudioService {
       if (l) return { ...l, ready: true };
     }
     const l = this.loopOf(AMBIENCE_ID);
-    return l ? { ...l, ready: bed === null } : null;
+    // An era sheet that failed to load (A1) leaves `ambience_battle` as the bed wanted until the next cue tries again,
+    // so the last era's bed does not play on in the wrong era.
+    const failed = era !== null && this.files !== null && this.files.sheetState(era) === 'failed';
+    return l ? { ...l, ready: bed === null || failed } : null;
   }
 
   /** A bed's seamless window: from its decoded sheet (requested if not yet), or its ZzFX fallback without files. */
@@ -936,10 +967,6 @@ export class WebAudioService implements AudioService {
   }
 
   /**
-   * The narrator's way out (queue item 39, `narrator.ts`, loaded lazily): the context and the voice bus once
-   * the first gesture has created them, else null. The narrator starts a line only while the context runs.
-   */
-  /**
    * Loads the announcer's lines (P7) so the first one plays on time: before unlock it remembers to, after it loads
    * them now (about 8 s of mono voice, 1.5 MB decoded, kept). Duck-typed: not part of the contract. A battle with a
    * countdown, the result and the capsule show call it before they announce.
@@ -947,7 +974,7 @@ export class WebAudioService implements AudioService {
   warmAnnouncer(): void {
     this.announcerWarm = true;
     if (!this.ctx) return;
-    for (const line of ANNOUNCER_LINES) void this.loadAnnouncerLine(line).catch(() => undefined);
+    for (const line of ANNOUNCER_LINES) if (Object.hasOwn(this.announcerFiles, line)) void this.loadAnnouncerLine(line).catch(() => undefined);
   }
 
   /**
@@ -955,12 +982,12 @@ export class WebAudioService implements AudioService {
    * `legendary`) on the voice bus, the music ducked under it as under the narrator. Returns false, and starts loading
    * the line, when it is not decoded yet, when audio is locked or for an unknown line; the caller simply goes on.
    * The lines are English (`ELEVEN_ANNOUNCER[line].lang`): callers announce only while the game speaks that language.
-   * Duck-typed: not part of the contract.
+   * The shipped list is empty until the hooks land (A6), so this says nothing yet. Duck-typed: not part of the contract.
    */
   announce(line: string): boolean {
     const ctx = this.ctx;
     const mixer = this.mixer;
-    if (!Object.hasOwn(ELEVEN_ANNOUNCER, line) || !ctx || !mixer || !isRunning(ctx)) return false;
+    if (!Object.hasOwn(this.announcerFiles, line) || !ctx || !mixer || !isRunning(ctx)) return false;
     const buffer = this.announcerBuffers.get(line);
     if (!buffer) {
       void this.loadAnnouncerLine(line).catch(() => undefined);
@@ -977,7 +1004,7 @@ export class WebAudioService implements AudioService {
   /** One announcer line's buffer: the Ogg Opus file, or its AAC copy (first where Opus cannot play, else the retry). */
   private loadAnnouncerLine(line: string): Promise<AudioBuffer> {
     const ctx = this.ctx;
-    const f = Object.hasOwn(ELEVEN_ANNOUNCER, line) ? ELEVEN_ANNOUNCER[line] : undefined;
+    const f = Object.hasOwn(this.announcerFiles, line) ? this.announcerFiles[line] : undefined;
     if (!ctx || !f) return Promise.reject(new Error('no announcer line'));
     let p = this.announcerLoads.get(line);
     if (!p) {
@@ -999,6 +1026,10 @@ export class WebAudioService implements AudioService {
     return p;
   }
 
+  /**
+   * The narrator's way out (queue item 39, `narrator.ts`, loaded lazily): the context and the voice bus once
+   * the first gesture has created them, else null. The narrator starts a line only while the context runs.
+   */
   voiceOut(): { ctx: AudioContext; input: AudioNode } | null {
     return this.ctx && this.mixer ? { ctx: this.ctx, input: this.mixer.input('voice') } : null;
   }
@@ -1014,6 +1045,8 @@ export class WebAudioService implements AudioService {
       if (this.engine) {
         this.engine.setCue(cue, fadeMs);
         this.startScheduler();
+        // a sheet that failed on its own (A1) is tried again: the cue's now, any other on its next sound
+        this.files?.retryFailed();
         this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
       } else {
         // The same carry-over rule the engine applies (see music.ts `continuesBattle`).

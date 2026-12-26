@@ -10,6 +10,8 @@
  *   `tools/audio/eleven/takes/` until a menu pool plays them (release review F13).
  * - `ELEVEN_ANNOUNCER`: the announcer's lines in the owner's voice B (P7), each with its text and language; the audio
  *   service plays them on the voice bus (`announce`), where the countdown, the result and the reveal ask for them.
+ *   Empty until those hooks land: the lines wait in `tools/audio/eleven/announcer/` (`install.py --ship-announcer`
+ *   lists them here and puts them in `public/`; audio release pass A6).
  */
 import type { MusicFile, SfxFileEntry, SfxSheetFile } from './assets.gen';
 
@@ -49,11 +51,4 @@ export const ELEVEN_MUSIC_GAIN_DB: Readonly<Record<string, number>> = {
 };
 
 export const ELEVEN_ANNOUNCER: Readonly<Record<string, AnnouncerFile>> = {
-  three: { src: "audio/eleven/announce_three.16a79318.ogg", alt: "audio/eleven/announce_three.373dd49e.m4a", seconds: 0.863, bytes: 7326, text: "Three!", lang: "en" },
-  two: { src: "audio/eleven/announce_two.2a80c978.ogg", alt: "audio/eleven/announce_two.799f9c31.m4a", seconds: 0.768, bytes: 6514, text: "Two!", lang: "en" },
-  one: { src: "audio/eleven/announce_one.a68804e6.ogg", alt: "audio/eleven/announce_one.946f41e4.m4a", seconds: 0.783, bytes: 6688, text: "One!", lang: "en" },
-  fight: { src: "audio/eleven/announce_fight.4cbdd9e5.ogg", alt: "audio/eleven/announce_fight.da60727f.m4a", seconds: 0.773, bytes: 6523, text: "Fight!", lang: "en" },
-  victory: { src: "audio/eleven/announce_victory.54f0e3ec.ogg", alt: "audio/eleven/announce_victory.36db9cbf.m4a", seconds: 1.205, bytes: 10094, text: "Victory!", lang: "en" },
-  defeat: { src: "audio/eleven/announce_defeat.a7ed86ce.ogg", alt: "audio/eleven/announce_defeat.805ec869.m4a", seconds: 1.96, bytes: 16263, text: "Defeat.", lang: "en" },
-  legendary: { src: "audio/eleven/announce_legendary.01a4bcf8.ogg", alt: "audio/eleven/announce_legendary.090d1275.m4a", seconds: 1.97, bytes: 16261, text: "Legendary!", lang: "en" },
 };
