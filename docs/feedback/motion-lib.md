@@ -92,3 +92,52 @@ Evidence (in `S/review/j10/ml/b1i/`):
 - `vitest.log`
 
 Note (orchestrator): your newer push 3ba0c49 goes to the next round. Coordination with the item 55 package P2 UNITS (branch fix55-units, docs/design-history/item55-audit-2.md 5.2): P2 owns the eight Fleet and Future infantry scripts (antimatter_rifler, nova_thrower, star_mortar, void_skimmer, and the four on wave_trooper: Barrier Trooper, Needle Gunner, Plasma Lancer, Jetpack Trooper) and the kits kit_cosmic_wave.py and futcos_w4.py until P2 hands them over in its report. Do Modern first; for the Future batch, leave those eight units for last and re-render their sheets after P2's head change lands on main-ipy06f. The portraits (render_portraits.py, public/art/portraits) are P2's; your still re-render list stays yours: do it when you reach it, and P2 re-renders the cards its new rig lint fails on top of yours.
+
+
+## motion-lib batch 1 round 2: FIX (merge first) (REVIEW, orchestrator's local review round 6, 2026-12-26)
+
+Merge current main-ipy06f into motion-lib and resolve the conflict below (p3-marks is merged on main and owns public/art/marks/*; keep its file and re-run your tooling so your sheets agree with it). Then mark READY FOR REVIEW: <sha> in your report; the orchestrator reviews the batch 1 content (FIX round 1 and the Modern, Future and Cosmic pushes) then.
+
+## motion-lib batch 1 round 2: FIX
+
+Reviewed commit: origin/motion-lib c6036eaf, merged with --no-ff into the merge tree 50048107. The merge did not complete.
+
+### Checks run
+
+- `git worktree add --detach ... 50048107`, then `git fetch origin motion-lib` (head c6036eaf) and `git merge --no-ff --no-edit FETCH_HEAD`.
+- Result: 1 conflicted file, `public/art/marks/stone.json`. Every other path (all unit scripts, `docs/decisions.md`, the other marks files and kits) merged cleanly.
+- Per the review rules, a conflict outside `docs/decisions.md` stops the review. So I ran no typecheck, lint, vitest, dev server or battle captures this round, and I did not check the round 1 FIX items or the Modern, Future and Cosmic clip contract. The next round has to cover all of that on a clean merge.
+- I compared the conflict troop by troop using three versions: the merge base e7ef80bb, main 50048107 and the branch c6036eaf.
+
+### Why it conflicts
+
+`stone.json` stores one troop per line. Both sides changed the same block of lines:
+
+- The branch: acc66cc3 (the merge of e7ef80bb into motion-lib) re-measured the P3 mark `clips` of the nine Stone Commons whose motion changed: bolas_thrower, bonker, hide_shield, hunting_wolves, pebbler, spear_hunter, torch_runner, tuskback and woolly_rhino. It touched only `clips`. No `spots` changed, and no `walk` or `spear_set` clip changed.
+- Main: 3b94f034 (marks FIX round for review 4, the Lv 4 rule) changed only `spots`. In this file that means two crest sizes: pebbler crest 15.0 to 16.0 and spear_hunter crest 15.0 to 17.5. No `clips` changed.
+
+At field level the two sides never touch the same thing, but git sees one hunk covering lines 15 to 22 (pebbler to woolly_rhino).
+
+### FIX items
+
+**F1 (S1). The branch does not merge cleanly into the merge tree: `public/art/marks/stone.json` conflicts.**
+- Where: `public/art/marks/stone.json`, one hunk (pebbler through woolly_rhino).
+- Problem: `git merge --no-ff FETCH_HEAD` on 50048107 stops with CONFLICT (content). Taking either side wholesale is wrong:
+  - Taking "ours" (main) throws away the re-measured mark anchors of pebbler and spear_hunter, plus the branch-side lines of pelt_rager through woolly_rhino in the hunk. The tier 4/7/10 marks would then drift off the new idle, attack, hit and die poses.
+  - Taking "theirs" (branch) silently undoes main's accepted review-4 crest sizes for pebbler (16.0) and spear_hunter (17.5).
+- Fix: merge current main (50048107 or later) into motion-lib. Resolve the hunk by taking the branch side for all eight lines, then set the crest (`"id":"crest"`, tier 7) `size` back to main's values: 16.0 on pebbler and 17.5 on spear_hunter. Leave every `clips` entry as the branch has it.
+  - Check that the result is valid JSON.
+  - Check that `src/visuals/test/levelMarks.test.ts` and `src/visuals/test/levelMarksAges.test.ts` pass (crestMin 14 and token/crest under 0.72 both hold: 7.5/16 and 7.5/17.5).
+  - Spot-check pebbler and spear_hunter at tier 7 on the dev marks page so the bigger crest still sits right on the re-measured anchors.
+  - Push the merge, then re-request review.
+
+### Not reviewed this round (carry to round 3)
+
+- The round 1 FIX items: the horse falls including the Cuirassier, the Pikeman, the stills, the spriteStrip test.
+- The clip contract for Modern (bc44e75d), Future (3df9b216) and Cosmic (ed3c3954). Every attack must keep durationMs, impactAt, frames and anchors. Walks, feet, height, anchors and gait must be unchanged. No clip may be removed and no signature sheet changed, including the c6036eaf Barrier Trooper restore.
+- Motion quality in a real battle at 844x390 and 1280x720, at least two troops per new age.
+- Sim and content hashes.
+
+### Nits
+
+None.

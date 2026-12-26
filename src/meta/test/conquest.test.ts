@@ -10,6 +10,8 @@ import { C, M, TestClock, fresh, lastPending, matchInput, play, scripted, stats 
 // The board as it plays with the switch off (item 55 design-8 folds Conquest into the War Path; conquestFold.test.ts
 // covers the fold).
 vi.mock('@/content/conquestFold', async (orig) => ({ ...(await orig<typeof import('@/content/conquestFold')>()), CONQUEST_FOLD_LIVE: false }));
+/** The Dust a promotion paid in the same match (none while the ranks switch is off). */
+const rankDust = (rewards: readonly { kind: string; dust?: number }[]): number => rewards.reduce((n, x) => n + (x.kind === 'rank' ? (x.dust ?? 0) : 0), 0);
 
 const R = C.generals.conquest;
 
@@ -54,13 +56,14 @@ describe('Conquest (A6.10)', () => {
       { kind: 'capsule', capsuleId: lastPending(a.save).id },
     ]);
     expect(lastPending(a.save).kind).toBe('age');
-    expect(a.save.currencies).toEqual({ amber: s.currencies.amber + 200, dust: s.currencies.dust + 100 });
+    // a star win also counts toward the ranks; a promotion it brings pays its own Dust (queue item 9)
+    expect(a.save.currencies).toEqual({ amber: s.currencies.amber + 200, dust: s.currencies.dust + 100 + rankDust(a.rewards) });
     expect(a.save.trophies).toEqual(s.trophies);
     expect(a.save.mmr).toBe(s.mmr);
     expect(a.save.capsules.charges).toBe(s.capsules.charges);
     const again = play(a.save, 'conquest', 'win', c, { conquestGeneral: 'pip', stats: { ownBaseHpBpAtEnd: 8000, durationMs: 300_000 } });
     expect(again.rewards.some((x) => x.kind === 'star' || x.kind === 'amber' || x.kind === 'dust')).toBe(false);
-    expect(again.save.currencies).toEqual(a.save.currencies);
+    expect(again.save.currencies).toEqual({ ...a.save.currencies, dust: a.save.currencies.dust + rankDust(again.rewards) });
   });
 
   it('a General that is not open yet pays nothing: before Arena 3, or before the previous one is beaten', () => {
@@ -90,7 +93,7 @@ describe('Conquest (A6.10)', () => {
     expect(M.ageCapsuleDue(r.save, fast, C, c)).toBe(false);
   });
 
-  it('milestones: 9 stars a Jade Capsule, 18 a Jade Capsule, 27 an Aeon Capsule and the title Conqueror', () => {
+  it('milestones: 9 stars a Silver Capsule, 18 a Silver Capsule (Jade until item 55 P1), 27 an Aeon Capsule and the title Conqueror', () => {
     let s = arena3();
     const c = new TestClock();
     for (const b of R.board) {
@@ -99,7 +102,7 @@ describe('Conquest (A6.10)', () => {
     }
     expect(s.conquest.milestonesClaimed).toEqual([9, 18, 27]);
     const kinds = s.capsules.pending.filter((p) => p.kind === 'conquest').map((p) => p.tier);
-    expect(kinds).toEqual(['jade', 'jade', 'aeon']);
+    expect(kinds).toEqual(['silver', 'silver', 'aeon']);
     expect(s.cosmetics.owned).toContain('conqueror');
     expect(s.cosmetics.owned).toContain('wardens_bane');
     const more = play(s, 'conquest', 'win', c, { conquestGeneral: 'warden', stats: { ownBaseHpBpAtEnd: 9000, durationMs: 200_000 } });

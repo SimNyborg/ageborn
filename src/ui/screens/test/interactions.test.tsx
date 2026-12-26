@@ -1463,8 +1463,9 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'settings' }] });
     m.click('[data-testid="odds-overview"]');
     const sheet = m.q('[data-testid="odds-sheet"]')!;
-    expect(text(sheet.querySelector('[data-testid="odds-aeon-line"]')!)).toBe('Exactly 1 Aeon, 2 Platinum, and 4 Gold in every 200 Sundial Capsules.');
-    expect(text(sheet.querySelector('[data-testid="odds-bag-jade"]')!)).toContain('10 left');
+    expect(text(sheet.querySelector('[data-testid="odds-aeon-line"]')!)).toBe('Exactly 1 Aeon and 7 Gold in every 200 Sundial Capsules.');
+    expect(text(sheet.querySelector('[data-testid="odds-bag-silver"]')!)).toContain('34 left');
+    expect(sheet.querySelector('[data-testid="odds-bag-jade"]')).toBeNull();
     expect(text(sheet.querySelector('[data-testid="odds-pity-legendary"]')!)).toContain('Next capsule you earn: 45%');
   });
 });

@@ -228,7 +228,7 @@ export function signaturePart(s: ShowcaseState, parts: readonly SignaturePart[])
 
 /** A signature part's caption: the keyword's name, or "Forms: Shield Wall". */
 export function signatureLabel(t: Translate, part: SignaturePart): string {
-  return 'family' in part ? t(kwName(part.family)) : t('ui.kw.forms', { names: t(formationName(part.formation)) });
+  return 'family' in part ? t(kwName(part.family, part.variant)) : t('ui.kw.forms', { names: t(formationName(part.formation)) });
 }
 
 /**
@@ -286,7 +286,7 @@ export function ShowcaseControls(p: { state: ShowcaseState; inset?: number; onNe
     <div class="cd-show" style={p.inset ? { left: `${p.inset}px` } : undefined} onClick={(e) => e.stopPropagation()}>
       <button type="button" class="cd-show__move" data-testid="showcase-next" data-move={p.state.move} aria-label={t('ui.card.showcase.next', { move: label })} onClick={p.onNext}>
         <span class={`cd-show__label${part ? ' is-sig' : ''}`} key={`${p.state.move}${p.state.index}`}>
-          {part ? <KeywordBadge {...('family' in part ? { family: part.family } : { formation: true })} size={20} class="cd-show__kw" /> : null}
+          {part ? <KeywordBadge {...('family' in part ? { family: part.family, variant: part.variant } : { formation: true })} size={20} class="cd-show__kw" /> : null}
           {label}
         </span>
         <svg class="cd-show__chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

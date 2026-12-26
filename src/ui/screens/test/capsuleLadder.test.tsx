@@ -57,8 +57,9 @@ describe('unopened capsules show only what is already true', () => {
     const tile = (id: string) => m!.q(`[data-testid="drum-${id}"]`)!;
     expect(text(tile('cap-max-1'))).toContain('Aeon Capsule');
     expect(tile('cap-max-1').querySelectorAll('.ui-capicon__crestmark').length).toBe(3);
-    expect(text(tile('cap-max-2'))).toContain('Platinum Capsule');
-    expect(tile('cap-max-2').querySelectorAll('.ui-capicon__crestmark').length).toBe(2);
+    // The Gate 8 capsule, Platinum until item 55 P1
+    expect(text(tile('cap-max-2'))).toContain('Aeon Capsule');
+    expect(tile('cap-max-2').querySelectorAll('.ui-capicon__crestmark').length).toBe(3);
     expect(text(tile('cap-max-3'))).toContain('Gold Capsule');
     // cap-max-10 is a Win Capsule that rolled Gold: shown as a Clay "Win Capsule", after the fixed ones.
     expect(text(tile('cap-max-10'))).toContain('Sundial Capsule');
@@ -86,12 +87,12 @@ describe('unopened capsules show only what is already true', () => {
   });
 });
 
-describe('the one-time "Two new capsule tiers" card (B8 step 4)', () => {
+describe('the one-time "Five capsule tiers" card (B8 step 4, item 55 P1)', () => {
   it('shows at the top of the Capsules tab until closed, then never again', () => {
     const s = midGameSave(content);
     m = mount({ save: { ...s, flags: { ...s.flags, 'notice.capsuleLadder': true } }, routes: [{ id: 'capsules' }] });
     const card = m.q('[data-testid="capsule-ladder-notice"]')!;
-    expect(text(card)).toContain('Two new capsule tiers');
+    expect(text(card)).toContain('Five capsule tiers');
     expect(card.querySelector('[data-testid="capsule-ladder-legacy"]')).toBeNull();
     m.click('[data-testid="capsule-ladder-notice-close"]');
     expect(m.save.value.flags['notice.capsuleLadder']).toBeUndefined();

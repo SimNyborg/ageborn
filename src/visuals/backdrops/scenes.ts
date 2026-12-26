@@ -46,6 +46,24 @@ export const SCENE_ART: Readonly<Record<AgeId, Readonly<Record<string, 2>>>> = {
 };
 
 /**
+ * Scenes an age draws from another age's art (queue item 15, behind its switch): the merged Future's free Basalt Moon
+ * is the Cosmic classic scene, and its Ringed Giant and Nebula Shipyard are the Cosmic's, files and all (its art stays where it is; the item 55 world package owns it). A scene
+ * here has its target's format, folder, thumbnail and weather.
+ */
+export const SCENE_ALIASES: Readonly<Partial<Record<AgeId, Readonly<Record<string, { age: AgeId; scene: string }>>>>> = {
+  future: {
+    basalt_moon: { age: 'cosmic', scene: 'classic' },
+    // the Cosmic's scene items, the Future's in the merged build (3.7)
+    ringed_giant: { age: 'cosmic', scene: 'ringed_giant' },
+    nebula_shipyard: { age: 'cosmic', scene: 'nebula_shipyard' },
+  },
+};
+
+function aliasOf(age: AgeId, id: string): { age: AgeId; scene: string } | undefined {
+  return SCENE_ART[age]?.[id] ? undefined : SCENE_ALIASES[age]?.[id];
+}
+
+/**
  * Scenes in space (their `layers.json` hint `weather: 'space'`), mirrored here so the screens can tell at
  * once, before any file loads: a sky theme's snow, rain and petals become ice motes, meteors and sparkles
  * over them, in the lane and in the Customize weather preview alike. A unit test holds this table to the
@@ -58,6 +76,8 @@ export const SPACE_SCENES: Readonly<Partial<Record<AgeId, readonly string[]>>> =
 /** True when the scene `scene.<id>` (or a bare id; null = the classic) shows `age` in space (weather `space`). */
 export function isSpaceScene(age: AgeId, key: string | null | undefined): boolean {
   const id = drawnScene(age, sceneIdOf(key && !key.startsWith('scene.') ? `scene.${key}` : key));
+  const alias = aliasOf(age, id);
+  if (alias) return isSpaceScene(alias.age, alias.scene);
   return SPACE_SCENES[age]?.includes(id) ?? false;
 }
 
@@ -69,7 +89,8 @@ export function sceneIdOf(key: string | null | undefined): string {
 
 /** The layer format of a scene's art, or null when it has none. */
 export function sceneFormat(age: AgeId, id: string): 2 | null {
-  return SCENE_ART[age]?.[id] ?? null;
+  const alias = aliasOf(age, id);
+  return SCENE_ART[age]?.[id] ?? (alias ? (SCENE_ART[alias.age]?.[alias.scene] ?? null) : null);
 }
 
 /** The scene that draws for `id` in `age`: itself when it has art, else the age's classic scene. */
@@ -80,6 +101,8 @@ export function drawnScene(age: AgeId, id: string | null | undefined): string {
 
 /** The folder of a scene's files (relative to the app's base URL), or null without art. */
 export function sceneDir(age: AgeId, id: string): string | null {
+  const alias = aliasOf(age, id);
+  if (alias) return sceneDir(alias.age, alias.scene);
   return sceneFormat(age, id) ? `art/backdrops/${age}/${id}/` : null;
 }
 

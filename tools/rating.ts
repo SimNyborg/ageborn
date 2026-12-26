@@ -86,6 +86,10 @@ export interface RatingOptions {
   modelBattles: number;
   /** Model strengths at equal levels. */
   modelStrength: number;
+  /** AI rules on every bot seat (`src/ai/rules.ts`; item 58 phase B measures the `depth-b` tiers). Empty: live. */
+  botRules: string[];
+  /** The phase B level step's lift cost in the model (`LEVEL_STEP_LADDER.liftCost`). */
+  liftCost: number;
   seed: number;
   workers: number;
   onProgress?: (done: number, total: number) => void;
@@ -107,6 +111,8 @@ export function ratingDefaults(mode: RatingMode): Omit<RatingOptions, 'workers' 
     modelPlayers: mode === 'full' ? 200 : 50,
     modelBattles: 600,
     modelStrength: 1300,
+    botRules: [],
+    liftCost: 30,
     seed: 1,
   };
 }
@@ -120,7 +126,7 @@ export function ratingJobs(content: CompiledContent, o: RatingOptions): MatchJob
   const plan = baselinePlan(content);
   const maxLevel = content.economy.maxLevel;
   const half = Math.ceil(o.matchesPerCell / 2);
-  const bot = (tier: number): MatchJob['seats'][number] => ({ kind: 'bot', generalId: o.generalId, tier });
+  const bot = (tier: number): MatchJob['seats'][number] => ({ kind: 'bot', generalId: o.generalId, tier, ...(o.botRules.length > 0 ? { rules: [...o.botRules] } : {}) });
   for (const format of o.formats) {
     for (const level of o.levels) {
       for (const k of o.offsets) {
@@ -265,6 +271,8 @@ export interface ModelCase {
   levelRange?: number;
   /** The bot level the arena plays at (for the 1-10 bound on `levelRange`; default 5). */
   botLevel?: number;
+  /** Rating points each level of step counts against a pick (item 58 phase B, `LEVEL_STEP_LADDER.liftCost`; default 0). */
+  liftCost?: number;
 }
 
 export interface ModelResult {
@@ -278,6 +286,12 @@ export interface ModelResult {
   meanGap: number;
   /** Share of battles against a found player rated above the player (same window). */
   aboveShare: number;
+  /** Share of battles where the level step moved the bot's level (same window; 0 without the step). */
+  liftShare: number;
+  /** Share of battles where it moved the level by two (same window). */
+  lift2Share: number;
+  /** Share of battles where it raised the bot's level (VS shows "Cards Lv +n" then; same window). */
+  liftUpShare: number;
 }
 
 const rand01 = (rng: Sfc32State): number => sfc32Next(rng) / 4294967296;
@@ -290,6 +304,9 @@ export function ratingModel(c: ModelCase): ModelResult {
   let counted = 0;
   let gapSum = 0;
   let above = 0;
+  let lifted = 0;
+  let lifted2 = 0;
+  let liftedUp = 0;
   const from = Math.min(100, Math.floor(c.battles / 2));
   for (let pl = 0; pl < c.players; pl += 1) {
     const rng = seedSfc32(`${c.seed}:${pl}`);
@@ -301,7 +318,7 @@ export function ratingModel(c: ModelCase): ModelResult {
       let base: number;
       let lift = 0;
       if ((c.levelRange ?? 0) > 0) {
-        const pick = tierAndLevel(c.ruleAnchors, c.rulePoints, target, c.levelRange ?? 0, c.botLevel ?? 5);
+        const pick = tierAndLevel(c.ruleAnchors, c.rulePoints, target, c.levelRange ?? 0, c.botLevel ?? 5, c.liftCost ?? 0);
         base = pick.tier;
         lift = pick.lift;
       } else if (c.tierChoice === 'nearest') base = nearestTier(c.ruleAnchors, target);
@@ -318,6 +335,9 @@ export function ratingModel(c: ModelCase): ModelResult {
         if (won) wins += 1;
         gapSum += shown - rating;
         if (shown > rating) above += 1;
+        if (lift !== 0) lifted += 1;
+        if (Math.abs(lift) === 2) lifted2 += 1;
+        if (lift > 0) liftedUp += 1;
       }
       rating = Math.max(r.floor, rating + Math.round((k * ((won ? 10000 : 0) - expectedBp)) / 10000));
       streak = won ? 0 : streak + 1;
@@ -326,7 +346,7 @@ export function ratingModel(c: ModelCase): ModelResult {
   }
   const meanFinal = finals.reduce((a, x) => a + x, 0) / finals.length;
   const sdFinal = Math.sqrt(finals.reduce((a, x) => a + (x - meanFinal) ** 2, 0) / Math.max(1, finals.length - 1));
-  return { meanFinal, sdFinal, winPct: counted ? (wins * 100) / counted : Number.NaN, meanGap: counted ? gapSum / counted : Number.NaN, aboveShare: counted ? above / counted : Number.NaN };
+  return { meanFinal, sdFinal, winPct: counted ? (wins * 100) / counted : Number.NaN, meanGap: counted ? gapSum / counted : Number.NaN, aboveShare: counted ? above / counted : Number.NaN, liftShare: counted ? lifted / counted : Number.NaN, lift2Share: counted ? lifted2 / counted : Number.NaN, liftUpShare: counted ? liftedUp / counted : Number.NaN };
 }
 
 /** The tier whose anchor is nearest `target` (ties: the lower tier). */
@@ -338,14 +358,15 @@ export function nearestTier(anchors: readonly number[], target: number): number 
 
 /**
  * The tier and bot-level lift (−range..+range, kept inside levels 1-10) whose shown strength at equal player cards,
- * anchor + lift × points, is nearest `target` (ties: the lower tier, then the lower level).
+ * anchor + lift × points, is nearest `target`, each level of lift counting `liftCost` points against it (ties: the
+ * lower tier, then the lower level). `src/meta/levelStep.ts` `pickTierAndLevel` is the same choice in integers.
  */
-export function tierAndLevel(anchors: readonly number[], points: number, target: number, range: number, botLevel: number): { tier: number; lift: number } {
+export function tierAndLevel(anchors: readonly number[], points: number, target: number, range: number, botLevel: number, liftCost = 0): { tier: number; lift: number } {
   let best = { tier: 0, lift: 0, gap: Number.POSITIVE_INFINITY };
   for (let tier = 0; tier < anchors.length; tier += 1) {
     for (let lift = -range || 0; lift <= range; lift += 1) {
       if (botLevel + lift < 1 || botLevel + lift > 10) continue;
-      const gap = Math.abs((anchors[tier] as number) + lift * points - target);
+      const gap = Math.abs((anchors[tier] as number) + lift * points - target) + liftCost * Math.abs(lift);
       if (gap < best.gap) best = { tier, lift, gap };
     }
   }
@@ -600,7 +621,7 @@ export async function runRating(o: RatingOptions, content: CompiledContent = gam
   // Design 7.1's fallbacks, in order and cumulative, on the measured data (model only: no new matches).
   const fallbacks: FallbackStep[] = [];
   if (o.modelPlayers > 0 && edges.length > 0) {
-    type Rules = { band: boolean; anchors: 'a6.8' | 'refit'; tierChoice: 'formula' | 'nearest'; kSettling: number; levelRange?: number };
+    type Rules = { band: boolean; anchors: 'a6.8' | 'refit'; tierChoice: 'formula' | 'nearest'; kSettling: number; levelRange?: number; liftCost?: number };
     const steps: { name: string; rules: Rules }[] = [
       { name: 'as designed: one levelPoints, A6.8 anchors, K 48 while settling', rules: { band: false, anchors: 'a6.8', tierChoice: 'formula', kSettling: 48 } },
       { name: '1. a level edge per level band', rules: { band: true, anchors: 'a6.8', tierChoice: 'formula', kSettling: 48 } },
@@ -610,6 +631,9 @@ export async function runRating(o: RatingOptions, content: CompiledContent = gam
       // Outside the design's list (P0 report, question 2): not part of the go/no-go.
       { name: 'outside the design: step 2b with the bot level ±1 as the fine step', rules: { band: true, anchors: 'refit', tierChoice: 'nearest', kSettling: 48, levelRange: 1 } },
       { name: 'outside the design: step 2b with the bot level ±2 as the fine step', rules: { band: true, anchors: 'refit', tierChoice: 'nearest', kSettling: 48, levelRange: 2 } },
+      // Item 58 phase B (`docs/reports/cloud-depth-b.md`): the level step as `src/meta/levelStep.ts` ships it, gated.
+      { name: `phase B: step 2b with the level step ±2 and a lift cost of ${o.liftCost} (K 48 while settling)`, rules: { band: true, anchors: 'refit', tierChoice: 'nearest', kSettling: 48, levelRange: 2, liftCost: o.liftCost } },
+      { name: `phase B: the same with K ${MODEL_RULES.k} throughout (the live MMR has no settling K)`, rules: { band: true, anchors: 'refit', tierChoice: 'nearest', kSettling: MODEL_RULES.k, levelRange: 2, liftCost: o.liftCost } },
     ];
     const T = RATING_TARGETS;
     steps.forEach((st, i) => {
@@ -621,7 +645,7 @@ export async function runRating(o: RatingOptions, content: CompiledContent = gam
         return {
           trueEdge,
           rulePoints,
-          res: ratingModel({ strength, cardEdge, trueEdge, rulePoints, trueAnchors, ruleAnchors: rule, players, battles: o.modelBattles, seed: `rating-fallback:${o.seed}:${botLevel}:${cardEdge}:${strength}`, tierChoice: st.rules.tierChoice, kSettling: st.rules.kSettling, levelRange: st.rules.levelRange ?? 0, botLevel }),
+          res: ratingModel({ strength, cardEdge, trueEdge, rulePoints, trueAnchors, ruleAnchors: rule, players, battles: o.modelBattles, seed: `rating-fallback:${o.seed}:${botLevel}:${cardEdge}:${strength}`, tierChoice: st.rules.tierChoice, kSettling: st.rules.kSettling, levelRange: st.rules.levelRange ?? 0, botLevel, liftCost: st.rules.liftCost ?? 0 }),
         };
       };
       for (const botLevel of o.levels) {

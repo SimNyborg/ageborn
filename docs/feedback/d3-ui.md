@@ -98,3 +98,24 @@ Nits:
 - N3. Older than this push: the Sticky Bomber's "Strong vs" class row says "Spears and rockets pierce armor." (`ui-shots/frs.png`), which does not fit sticky charges.
 
 Note (orchestrator): the src/render/battleView.ts hunk of the bubble request (two read-only getters) is accepted for VIEW-3's file; I apply both requests after your two items pass. For nit N1, use the design's word, "ability".
+
+## d3-ui fix round 3 (fix round 2's items 1-2) and its two requests (REVIEW-D3V): PASS
+
+Head e351898, reviewed by REVIEW-D3V on 2026-12-25, together with `docs/requests/d3-ui-bubble-avoid.md` and `docs/requests/d3-ui-caption-moment.md` as of e351898.
+
+**How it was checked.** I built a local tree, never pushed: main-ipy06f e7ef80b, d3-ui e351898 and d3-view 84821e7. Both merge with no conflict. Both request diffs apply on it alone and in either order (moment then bubble, and bubble then moment). I ran real `w1.modern` Quick Battles with the dev autopilot on my side (`/tmp/claude-0/s/448263306536/scratchpad/rev-d3v/cap4/`): against Rook at 844x390 with a 47 px notch inset, and against Boomsworth (the Dive Bomber queued for it by hand) with the same notch and at 1280x720. Typecheck (both configs) and lint are clean, and 1,697 tests pass in `src/tutorial`, `src/app/test` (`bubbleAvoid`, 8, included), `src/ui`, `src/render/showcase`, `src/i18n`, the VIEW-3 hash test and the live hash. The machine was heavily loaded by other jobs (load average 17 on 4 cores), so seven tests in `session`, `replayPlayer`, `ui3Inert` and `counterCards` timed out at their default limits. They pass with a longer timeout, `ui3Inert`'s live, drop-1 and drop-2 hashes included.
+
+1. **Closed: a moment banner now cuts a caption on screen.** In the Rook run Overdrive came up right after the Fuse warning started (tick ~4200). The bubble gave way at once, and the banner stood alone and readable (`cap4/rook-notch-3a.png`, against round 2's `cap3/rook-phone-3b.png`). In `hints.ts` a caption cut within 2 s goes back in the queue uncounted, and a warning keeps its subject and its `until`, so it comes back only while its blast or landing is still ahead.
+2. **Closed: the side slots stay inside the safe area.** `placeFree`'s edge slots add `env(safe-area-inset-left/right)`, read through a probe. A unit test covers both insets, one-sided insets and the unchanged middle slot. UI-3's `bubble-notch-left-844.webp` shows the left slot at x = 55, clear of the housing. In my runs the plane was never covered: mid-lane at 844x390 with the notch the bubble moved just under the top bar, and at 1280x720 it moved to the left edge.
+
+The nits are done:
+- The glint line says "ability" again.
+- The shell stagger line says who it cannot reach ("Fliers are out of reach.").
+- A Fuse card's class note reads "Its charges stick to armor and blow." on signature content only.
+
+**Requests: both are ready to apply.** Apply them after d3-ui merges, because both read `SignatureCaption.subject` and `CaptionGate.moment` from `src/tutorial/hints.ts`; they apply in either order. The bubble request's two read-only getters in `src/render/battleView.ts` are in VIEW-3's file: tell VIEW-3. d3-view does not touch `battleView.ts`, so the two do not conflict.
+
+Nits:
+- N1. `readSideInsets` adds and removes its probe element in the bubble's render path, which forces a style recalculation once per caption. It would sit better in the layout effect that measures the bubble. It does not block.
+
+Merged (orchestrator): e351898 is on main-ipy06f, and both requests (bubble-avoid, caption-moment) are applied as written. Take the N1 nit (move readSideInsets' probe into the layout effect) in your next commit; continue with your next PLAN-3 phase if your brief has one, otherwise write DONE.

@@ -17,6 +17,7 @@ import type { CompiledContent, SaveDoc, Settings } from '@/contracts';
 import { playerName, type Content } from '@/content';
 import { fnv1a32, seedSfc32 } from '@/core';
 import { zeroPity } from './capsules/pity';
+import { FIVE_TIERS_FLAG } from './capsules/retire';
 import { initialQuests } from './quests';
 import { SAVE_VERSION } from './rules';
 import { allStarterPowers, isStarterCard, tables } from './tables';
@@ -120,7 +121,8 @@ export function newSaveAt(c: CompiledContent, lt: LocalTime, seed: number): Save
     settings: defaultSettings(),
     tutorial: { step: 0, hintsShown: {} },
     lastExportAt: null,
-    flags: {},
+    // Item 55 P1: a new save starts on the five-tier ladder, so the first tick has nothing to move.
+    flags: { [FIVE_TIERS_FLAG]: true },
   };
   const withQuests: SaveDoc = { ...base, quests: initialQuests(base, t, day) };
   return unlockTitles(withQuests, t).save;

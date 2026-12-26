@@ -34,6 +34,11 @@ export interface DexAge {
   /** The age's completion over all of its cards (not the filter). */
   owned: number;
   total: number;
+  /**
+   * Item 15: the entries under the age's album headings (`rosterShape.albumGroups`, the merged Future's crews), in
+   * album order inside each; groups the filter leaves empty are left out. Absent: one list.
+   */
+  groups?: { key: string; entries: DexEntry[] }[];
 }
 
 export interface Dex {
@@ -86,7 +91,14 @@ export function dexOf(save: SaveDoc, content: Content, f: DexFilter = DEX_FILTER
     }
     owned += have;
     shown += entries.length;
-    ages.push({ age, entries, owned: have, total: inAge.length });
+    const albumGroups = content.rosterShape[age]?.albumGroups;
+    const groups = albumGroups
+      ?.map((g) => {
+        const set = new Set(g.cards);
+        return { key: g.key, entries: entries.filter((e) => set.has(e.id)) };
+      })
+      .filter((g) => g.entries.length > 0);
+    ages.push({ age, entries, owned: have, total: inAge.length, ...(groups ? { groups } : {}) });
   }
   return { ages, owned, total: all.length, shown };
 }

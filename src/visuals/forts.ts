@@ -80,7 +80,8 @@ export const FORT_VISUALS: readonly { id: string; age: AgeId; kind: 'wall' | 'to
 ];
 
 /**
- * Every levy (A16.14.3): id, age and the Common it is drawn from (`infantry`: the age's Infantry Common,
+ * Every levy (A16.14.3): id, art family (the content age, except a merged-build levy drawn in another family) and the
+ * Common it is drawn from (`infantry`: the age's Infantry Common,
  * or the ranged or brute Common of an X0 camp variant with `levyFrom`).
  */
 export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }[] = [
@@ -100,8 +101,9 @@ export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }
   // Future wave: the Mech Bay's levy, drawn from the Future heavy Common (CONTENT_PLAN 5.7)
   { id: 'mini_mech', age: 'future', infantry: 'walker_mech' },
   { id: 'star_recruit', age: 'cosmic', infantry: 'star_legionnaire' },
-  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7)
-  { id: 'ride_along', age: 'future', infantry: 'ion_ranger' },
+  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7).
+  // Listed under its art family (the Lens Ranger's), as these lists are keyed (artAge.ts); its content age is Future.
+  { id: 'ride_along', age: 'cosmic', infantry: 'ion_ranger' },
 ];
 
 /**

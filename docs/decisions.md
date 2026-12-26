@@ -4938,6 +4938,40 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
   check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
 
+## Signatures drop 3 (UI-3): chips, glyphs, captions (2026-12-25)
+
+- A signature variant's chip (`kw.<family>.<variant>.name`) has a glyph of its own (`KEYWORD_VARIANT_GLYPHS`, keyed
+  `<family>.<variant>`): the chip exists to tell two cards of one age apart. Flying's `carpet` keeps the Flying chip
+  and glyph (`PLAIN_CHIP_FAMILIES`).
+- `CardKeywords.variant` is absent on a plain chip (not null), so every drop-1 and drop-2 card's chips stay the same
+  object.
+- The Collection's keyword filter is keyed by a string (`heal.repair` for a variant chip, the family otherwise), so
+  the variants list apart from the plain Heal and Summon.
+- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; the Dive Bomber
+  head-on in its dive over its shadow), replacing a generic bomb stick and a down arrow. After review (REVIEW-D3V round
+  1): Dive is head-on with gull wings in one V, because a plane from above reads as an X beside Frenzy and the close
+  button; Repair is a spanner on a hex bolt, never a gear (the gear is Settings and the Industrial Age); Mend is a vine
+  growing inside the heart, never a closed curl (it read as "97"); Decoys' Stand-In is a hollow gold outline in a beam;
+  Brood is one big cracking egg and one small one.
+- Drop 3's urgent captions (Fuse, Dive, the Sunder pulse) wait until the moment they warn of is over (the blast, the
+  landing, the mark's end) instead of the Sapper's fixed 1.5 s; Fuse warns only of a charge on the player's troop, Dive
+  only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe
+  has no bomb and cannot be walked off. The glint's "bait" is one or two of the player's troops at 75 gold or less (or
+  summoned) inside the spent cycle's reach.
+- The Info preview's drop-3 beats (A18.17.18) are scripted streams in `render/showcase/signature.ts`: Fuse (two charges
+  on the age's tank, the second a dud under a stun), Dive (a three-dummy clump; the bomb lands on all three at once,
+  the strafe hits them left to right), the hardlight wall (the Cover beat, then the age's EMP troop switches it off,
+  shots pass to the covered dummy, it comes back on), the Heal variants (two hurt allies, the healer passes the one its
+  tags skip) and the primed bait (for a primed card whose family has no beat: the Sky Hermit, the EMP Saboteur, the
+  Chrono Titan). A primed diver glints in its own dive beat and goes dark at the lock; it gets no separate bait scene.
+- A flyer gets a beat only for Dive or a drone's Heal variant (`AIR_BEAT_FAMILIES`), never a formation. A plain Heal
+  and the Summon variants get none.
+- A scripted event's due tick (`blastTick`, `impactTick`, `untilTick`) is written in ms from its beat; the stage's
+  batch turns it into its own tick, so the script stays clock-free. Extra training dummies now take the row (`y`) their
+  spawn beat gives (no drop-1 or drop-2 beat passes one).
+- The shown times are compressed like the stage's ranges where the real one would stall the beat (the wall's 3 s off
+  shows as 1.8 s); the fuse keeps its real 2 s, since the caption teaches it.
+
 ## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
 
 PLAN-3 14.1 holds the full text. In short:
@@ -5090,6 +5124,20 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   - The Iron Mantlet's HP is 380, the Grand Marshal's War Cry fires every 7 s, and the Armoured Car's Hardened is 11.
   - These are drop-2 numbers only. The live game, drop 1, the goldens and SIM_VERSION 10.0.0 do not move.
 
+## Service ranks: the switched-on pass (queue item 9, RANKS-CODE; WP7, WP8, WP9, tests of WP1; 2026-12-25)
+
+- **The Promoted step's Dust sits on its title line** (`RewardRow` `valueOnTitle`), so the frame row gets the row's
+  whole width; "New frame", the frame's name and "Wearing it" never wrap (an ellipsis is the last guard, needed only
+  below the notched phones: at 740 px wide with 47 px insets).
+- **VS names the rank under each name** (6.1, 6.11), the rank card's gold in the display face; under 340 px of height
+  the found player's arena label drops first (6.11's fallback).
+- **Customize's preview wears the badge** in the frame's seat, as Profile does (REVIEW-3's nit; 6.1's 44 px rule).
+- **The switch-on is one data change.** Tests about the off state build their own switched-off copy (switch off, the
+  nine frames `released: false`) instead of reading the live data, the frames test in `content/test/meta.test.ts`
+  checks that the frames are released exactly when the switch is on, and the feat and Conquest Dust tests add the Dust
+  of a promotion the same win brings. With the switch flipped locally the whole suite passes (the three rank sounds have
+  shipped with UI-SOUNDS).
+
 ## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
 
 - **ui-7, tier 0 is "Rookie".** `tierLabel(tier, t, key?)` in `src/ui/components/format.ts` renders tier 0 (after
@@ -5149,6 +5197,94 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **design-8, the fold is one-way (round 3 nit 5).** Once the prepared step has run, `warPath.carried` is frozen: if
   the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
   is meant to be final.
+- **design-8, a note for the switch-on (round 4 nit 1).** A veteran whose 9 or 18-star chest is paid at boot just
+  finds a Silver War Path Capsule in the tray, with nothing naming it as a Conqueror chest. The switch-on note
+  should say so; a one-time toast for a backlog the fold pays would need new copy and is left to the orchestrator.
+
+- **P1, five capsule tiers (owner yes, 2026-12-25; audit 2 T-D1).** The ladder is Clay, Bronze, Silver, Gold and Aeon.
+  Jade and Platinum are retired: their tables stay in `capsules.tiers` (so a capsule rolled before keeps its
+  definition), outside `tierOrder`, the bag and the Supply odds, and `capsules.retired` names, for each, the live tier
+  a held capsule opens as (`holds`: Jade as Silver, Platinum as Gold) and the one a fixed reward or bag slot pays
+  (`grants`: Jade as Silver, Platinum as Aeon). The schema checks that the held tier's guarantees and stacks are met by
+  the old contents (no player loses a card) and that the granted tier is at least the held one and makes the old
+  tier's guarantees.
+- **P1, why Jade's rewards pay Silver, not Gold.** The first build paid Gold for every fixed Jade reward (eight road
+  nodes, Gates 3-6, the 9 and 18 Conqueror chests) so that no reward shrank. The economy sim showed the cost: about
+  14 more sure Legendaries over the road, and a Legendary's median time to max fell from 102 to 70 days (target
+  112 ± 20%), an Epic's from 59 to 53. Silver now makes Jade's promise (2 Rare and 2 Epic), so those rewards keep
+  what they promised with fewer copies and less Amber. Platinum's only fixed reward, Gate 8, pays Aeon.
+- **P1, the numbers.** Bag 60/80/52/7/1 (was 60/80/40/13/4/2/1); Silver 5 stacks, 12/6/2/1 copies, Rare, Rare, Epic,
+  Epic guaranteed, 25 Dust, 570 Amber; Gold's skin chance 45% (was 30%, it carries Platinum's sure skins); Supply odds
+  Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Per 200 bag capsules: copies -0.4% Common, -3.5% Rare, +2.1% Epic,
+  -0.5% Legendary; Dust -3.8%; skins -1.2%; guaranteed Legendaries 10 (was 11), which pity and the 1% stack roll
+  make up. 15.9 copies and 330.0 Amber per bag capsule (was 16.1 and 330.3). The economy sim's results are in the
+  report.
+- **P1, one info line that moved (round 5 nit 4).** In the economy sim the War-Plan-only player's "blocked days
+  0-6" (days ending with a copy-ready upgrade the Amber cannot pay) goes from 0% to 14%; days 11-120 move only from
+  85% to 86%, and the line is reported, not gated. Silver's extra copies arrive a little before the Amber to spend
+  them in the first week; no number was changed for it.
+- **P1, no save step.** The bag's save codes are frozen as `capsules.bagCodes` (the seven-tier order), so a bag in
+  progress reads the same; a Jade slot draws as Silver and a Platinum slot as Aeon (`bagSlotTier`), and the RNG use is
+  unchanged. `retireTiers` (`src/meta/capsules/retire.ts`) runs once on the first tick (flag `capsule.tiers5`, set on
+  new saves): it relabels held Jade and Platinum capsules and, under the Conquest fold, held Conquest Capsules as War
+  Path Capsules, and opens the ladder card (`notice.capsuleLadder`) only when it changed something for this save.
+  `openCapsule` applies the same relabel (`heldCapsule`), so a capsule that arrives later from an old backup still
+  opens on today's ladder. Pity counters are untouched.
+- **P1, fixed rewards in other packages' tables.** The Trophy Road, the Conquest milestones (P5's `generals.ts`) and
+  the arena gates name Jade or Platinum. Arenas' Gates 3-6 and 8 are edited in place (`arenas.ts`); the rest is
+  mapped once where the meta tables are put together (`withLiveRewardTiers` in `retiredTiers.ts`), so no other
+  package's file changes and the shipped tables name only live tiers (a test checks every road capsule).
+- **P1, the show.** `TIER_ORDER` has five tiers, so a climb from Clay to Gold is 3 strikes and Aeon has one summit
+  strike. The effects keep their seven-step staging rank (`STAGING_RANK` in `src/capsule/tiers.ts`), so Gold and Aeon
+  look and sound exactly as before; the drum icon has four rings and one summit gem. `src/capsule` and `icons.tsx`
+  belong to the capsule show and the UI kit; this package changed only the tier lists they read, no effect.
+- **P1, fewer kinds.** The kinds a player sees go from nine to seven: Conquest Capsules are War Path Capsules under the
+  fold, and the Supply Capsule shows only while an old allowance or one held capsule is left (design-7). Codex, Age
+  and Age Unlock stay: each is named by where it comes from, which is what T-D1 asked for, and folding them would
+  hide that.
+- **P1, the odds sheet stays honest.** It lists the five tiers and their bag counts, Supply odds and extras; a bag
+  from before says it finishes with its old mix and what a Jade or Platinum slot opens as (`campaign.odds.bagLegacy`);
+  the summit rule names only Aeon (`campaign.odds.summitRule`). The ladder card (`campaign.notice.tiers.*`) says what
+  changed in one line. The four `ui.*` strings these replace are listed for P4 in
+  `docs/requests/p4-campaign-retired-keys.md`.
+
+## Item 55, P5 OPPONENTS (FIX55-OPPONENTS; WP8 meta, WP11 UI, content data; 2026-12-25)
+
+- **design-2, the online flag.** The contract's option bag gets one optional field, `online`, rather than a second
+  meta method: one pick function serves every request, and only Home's Ranked request sets it. The Warden roll is
+  still drawn for an online request and then skipped, so the rest of the pick reads the same stream.
+- **design-1, recruits.** A found player keeps the labelled pick's seeded brain, tier and name, and draws its own
+  plan: a favourite card that always plays, one card per core group, then a weighted fill from what that arena's
+  player could own (`src/content/recruits.ts`). The starter weight stays at 9: 20 cut Arena 8 Standard's excess from
+  +19 to +14 points but made Arenas 4 and 6 9-15 points weaker. Per-card levels are the bot level ±1 (25/50/25), and
+  VS shows their true mean with one decimal; item 58's level step replaces the base, not the spread.
+- **design-1, Arena 8's late ages (review round 2).** From Gunpowder on, Arena 8's recruits drew Rares and Epics that
+  made them 15-19 points stronger than the labelled bots in Standard and Full War, while Short (Stone to Medieval) was
+  level, so a global table could not fix it. `recruits.byArena` overrides the ownership weights for one arena from an
+  age on; Arena 8 fields Commons there (12/1/1). Measured within 7 points in Short, Standard, Full and Last Base.
+  Item 58 phase B refits the anchors on found players and can drop it.
+- **design-1, what this changes in DESIGN A6.8 and A7.1.** Through the search no named General appears any more: a
+  found player is a recruit (a Commander's brain, tier and level roll with a plan and per-card levels of its own,
+  each card at the recruit's level −1, 0 or +1). A6.8's level rule holds on the mean; A7.1's "a General's War Plan
+  under a gamer tag" no longer describes Ranked. The labelled modes keep A6.8 and A7.1 as written.
+- **design-1, temperament.** The persona's temperament is drawn with weights by the brain (Kettle cocky, Moss quiet,
+  Pip friendly, Rook sporting); Rook and the Twins also react more often to your evolve. Never mean.
+- **design-4, scope.** Only the Twins' plan changes in this package. Every General's trimmed plan was written and
+  measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
+  item 58's change 10, which brings several plans per General and its own gates
+  (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and a healer in Ada's ages, runners in Ivo's), because
+  the bigger plans made their levels up to 30 points harder. Review round 3: Modern and the Future keep their old
+  troops (the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22 points harder, a Repair Drone the Future
+  levels 7); there the twin in charge shows by turrets and weights. Every Twins level is within 6.5 points of live on
+  160 fresh seeds. Two AI-identity pins
+  in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
+  own rule (a live content change).
+- **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in
+  the schema), read in `readGeneral` and swapped by the controller when the observed age changes; the brain reads
+  `cfg.weights` at every decision, so nothing else moves. This needed `controller.ts`, `schema.ts` and `types.ts`
+  beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
+  Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
 
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 
@@ -5218,3 +5354,72 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
 - **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
   age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.
+- **Drop 1 R2F, the fix round after R2's reviews** (SIG-LEAD, 2026-12-25; PLAN 10.9):
+  - The early War Path is judged on both the stand-in and the starter deck. A level more than 10 points harder is retuned through its own bot card level, as a drop-1 meta patch (`MetaPatch.warPathLevels`), or reported.
+  - The War Path teaching node (A18.17.9) is built: a drop-1 tip on Stone L2, not cut.
+  - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
+  - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
+
+
+## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
+
+- **The War Path map draws one band per chapter.** `mapBands` splits a region with `chapters` into bands (the merged
+  Future: the City, then the Moon), each with its own landscape (`art` = the chapter id, so the Moon band reuses the
+  Cosmic theme and far layer) and its own name (`warPath.chapter.<id>`, with the region's short name above it).
+  `mapRegions` stays per region for Home and Progress. A chapter's first level has a banner (a swallowtail cloth in
+  the region's accent that unfurls when the chapter opens) instead of a region gate, since the road does not leave
+  the region; the region ceremony says "New chapter".
+- **The Album's crews are data.** `rosterShape.<age>.albumGroups` lists each crew's cards; the schema checks that the
+  groups hold exactly the age's collectable cards, each once. The merged Future has three: the City (the Future's
+  troops plus its turrets, powers and forts), the Fleet (the Cosmic's troops plus its turrets, powers and forts) and
+  the Moon. Turrets, powers and forts go with the crew whose age brought them, so the player finds a card where they
+  used to.
+- **Free looks keep the item key shapes.** Basalt Moon equips as `scene.basalt_moon`, the Star Ark as
+  `baseSkin.star_ark`, so the save, the battle and the provider need no new slot. They are not items (no counts, no
+  pools): `freeLookOf` finds them, meta and the screens treat them as owned by everyone, and the schema forbids a key
+  shared with an item. Customize lists them as plain tiles beside the classic scene and the standard base.
+- **Their art is an alias, not a copy.** `SCENE_ALIASES` (Basalt Moon is the Cosmic classic scene; the Cosmic's scene
+  items keep their folders) and `BASE_ALIASES` (`base.future@star_ark` is `base.cosmic`; the Cosmic's base skins
+  follow their items) point at the existing art, so nothing under `public/art` moves (the item 55 world package owns
+  it) and replacing the Cosmic art later replaces both.
+- **A chapter's scene dresses the AI's half.** On a level of a chapter with `scene`, `warPathOpponent` gives the
+  General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
+  live War Path keep the plain bot look the app adds.
+
+## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
+
+Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
+`docs/reports/cloud-depth-b.md`.
+- **One switch, `DEPTH_B_LIVE` in `src/core/depthB.ts`, off.** `ai` and `content` may import only `core`, so the switch
+  lives there. Off: `createBot` is today's controller, `economy.levelStepBp` is 500 and nothing reads the level-step
+  table, so every seeded match, golden and the content hash stay as they are. Switching on is one data change.
+- **Step 4a is the AI rule `depth-b`** (`ai/tiers.ts` `depthBTier`, `STEP_4A_COUNTER`): tier VIII's one base turret
+  and a counter depth per whole tier, where a span with `hiBp` draws its depth per decision from the kit's own rng
+  stream. No tier's depth falls below today's. `depth-b` and `ab-counter` cannot both be on (they set the same field).
+- **The floor phase-in reads two optional `BotProfile` fields** (the approved contract change): `arena` (1-based,
+  `ArenaDef.index`) and `matchesPlayed`. Home defence (`floor-home`) from the player's match 3 (`matchesPlayed` ≥ 2
+  before it), the counter floor (`floor-counter`) from Arena 2. An absent field means a player past both, so tools,
+  tests and Skirmish setups that do not fill it get the whole floor. `app/matchSetup.ts` fills both from the save; the
+  fields are in no hash and no replay (a replay rebuilds its bots from the setup).
+- **Change 5 is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`** in `content/raw/economy.ts` (hashed content, so on with the
+  switch only). The tools measure it with `tools/patches/item58-change5.json`; a test keeps the two equal.
+- **The level step's table is content outside the compiled content** (`content/levelStep.ts` `LEVEL_STEP_LADDER`,
+  like `LEAD_TUNING`): the anchors, the level edge per arena level, ±2, the aim of 70 and a lift cost. The base
+  functions are `meta/levelStep.ts`; the call sites in `meta/matchmaking.ts` and `meta/rewards.ts`, the VS chip and
+  the About line are a request (`docs/requests/depth-b-level-step.md`), because P5 owns matchmaking and VS.
+- **A lift cost of 30 points a level** (not in the design): with equal-points ties going to the lower tier, the bare
+  nearest choice picks a weak tier two levels up over a matching tier at the arena's level (tier 0 + 2 levels lands
+  within a few points of tier III). Each level of step counts 30 points against a pick, so the bot plays at the
+  arena's level unless a step brings it clearly nearer. `tools/rating.ts` `tierAndLevel` takes the same cost and a
+  tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
+- **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
+  card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.
+- **Arena 1 keeps today's counter depth on tiers 0-II** (`depth-b-a1`, added by `depthBRules` when the profile's
+  arena is 1): the lead's decision 1 gives Arena 1 Home defence only, and with step 4a's deeper tier II there SK9b fell
+  to 59.8% (target 60-70%). From Arena 2 tiers 0-II read step 4a's rows. `depth-b-a1` without `depth-b` is refused.
+- **The skill tier reads the same anchors** (item 58 change 3 step 5, review S2-2): `skillTierFromAnchors` in
+  `meta/levelStep.ts`, the nearest anchor to MMR − 70 (ties to the lower tier). On A6.8's even anchors it equals
+  today's `round((MMR − 870) / 100)`. The switched call sites in `meta/warChest.ts` and the UI's `progress.ts` are in
+  the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
+- **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
+  its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.

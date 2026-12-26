@@ -4,15 +4,29 @@
  * The 4 main strikes climb up to the summit tier (Gold): k_main = min(tier, summit) − start, clamped
  * to 0..4. Of the 4 strikes, the first 4 − k_main never climb and the last k_main always climb, so a
  * climb is never followed by a non-climb. Each tier above Gold is one summit strike that always
- * climbs (Platinum 1, Aeon 2). The final tier is the rolled result; the strikes only reveal it.
+ * climbs (Aeon 1; Platinum 1 and Aeon 2 until item 55 P1 retired Jade and Platinum). The final tier is
+ * the rolled result; the strikes only reveal it.
  *
  * TIER_ORDER and SUMMIT_ABOVE mirror the content (`capsules.tierOrder`, `capsules.summitAbove`), which
  * this layer cannot import (B2); `test/metaReveals.test.ts` checks they agree with meta.
  */
 import type { CapsuleReveal, CapsuleTier } from '@/contracts';
 
-/** Clay → Aeon (DESIGN A6.4). */
-export const TIER_ORDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon'];
+/** Clay → Aeon (DESIGN A6.4; five tiers since item 55 P1, which retired Jade and Platinum). */
+export const TIER_ORDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'gold', 'aeon'];
+
+/**
+ * A tier's weight in the show's light, shake and sound: its place on the seven-step scale the effects
+ * were tuned on (cap_climb_1 = Bronze ... 4 = Gold, 6 = Aeon). Item 55 P1 shortened the ladder but keeps
+ * this scale, so a Gold or Aeon capsule looks and sounds exactly as before; the ladder's structure (rings,
+ * strikes, summit gems) uses {@link tierIndex}.
+ */
+export const STAGING_RANK: Readonly<Record<CapsuleTier, number>> = { clay: 0, bronze: 1, silver: 2, jade: 3, gold: 4, platinum: 5, aeon: 6 };
+
+/** {@link STAGING_RANK} of a tier. */
+export function stagingRank(tier: CapsuleTier): number {
+  return STAGING_RANK[tier];
+}
 
 /** The highest tier the main strikes reach; each tier above it is a summit strike (A10). */
 export const SUMMIT_ABOVE: CapsuleTier = 'gold';
@@ -43,12 +57,12 @@ export function crestCount(tier: CapsuleTier): number {
   return LEGENDARY_CRESTS[tier];
 }
 
-/** Summit gems a drum of this tier carries: one per tier above SUMMIT_ABOVE (Platinum 1, Aeon 2). */
+/** Summit gems a drum of this tier carries: one per tier above SUMMIT_ABOVE (Aeon 1). */
 export function summitGemCount(tier: CapsuleTier): number {
   return Math.max(0, tierIndex(tier) - tierIndex(SUMMIT_ABOVE));
 }
 
-/** The carved rings a drum of this tier lights: 1 (Clay) to 5 (Gold and above). */
+/** The carved rings a drum of this tier lights: 1 (Clay) to 4 (Gold and above). */
 export function litRingCount(tier: CapsuleTier): number {
   return Math.min(tierIndex(tier), tierIndex(SUMMIT_ABOVE)) + 1;
 }

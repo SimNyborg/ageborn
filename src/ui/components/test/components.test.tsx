@@ -84,9 +84,11 @@ describe('formatting', () => {
 });
 
 describe('odds model (A6.4, A6.5)', () => {
-  it('shows a fresh bag of 60/80/40/13/4/2/1 when the bag is empty', () => {
-    expect(bagLeft(content.capsules, [])).toEqual({ clay: 60, bronze: 80, silver: 40, jade: 13, gold: 4, platinum: 2, aeon: 1 });
-    expect(bagLeft(content.capsules, [0, 0, 4, 3, 6])).toEqual({ clay: 2, bronze: 0, silver: 0, jade: 1, gold: 1, platinum: 0, aeon: 1 });
+  it('shows a fresh bag of 60/80/52/7/1 when the bag is empty', () => {
+    expect(bagLeft(content.capsules, [])).toEqual({ clay: 60, bronze: 80, silver: 52, gold: 7, aeon: 1 });
+    // Item 55 P1: a slot of an older bag draws as its live tier (3 Jade as Silver, 5 Platinum as Aeon).
+    expect(bagLeft(content.capsules, [0, 0, 4, 3, 6])).toEqual({ clay: 2, bronze: 0, silver: 1, gold: 1, aeon: 1 });
+    expect(bagLeft(content.capsules, [5, 2])).toEqual({ clay: 0, bronze: 0, silver: 1, gold: 0, aeon: 1 });
   });
 
   it('follows the Legendary pity curve: none to 25, +5% from 26, sure at 40', () => {
@@ -105,15 +107,14 @@ describe('odds model (A6.4, A6.5)', () => {
     expect(byId['newCard']).toMatchObject({ guaranteedIn: 3 });
     expect(m.bagSize).toBe(200);
     expect(m.bagTotal).toBe(200);
-    expect(m.bagLeftTotal).toBe(131);
+    expect(m.bagLeftTotal).toBe(127);
+    expect(m.legacyBag).toBe(false);
     expect(m.stackBp.map((s) => s.bp)).toEqual([7200, 2200, 500, 100]);
     expect(m.dailyBp.map((d) => [d.tier, d.bp])).toEqual([
       ['bronze', 7800],
       ['silver', 1500],
-      ['jade', 500],
-      ['gold', 150],
-      ['platinum', 35],
-      ['aeon', 15],
+      ['gold', 650],
+      ['aeon', 50],
     ]);
     expect(m.foils.map((f) => [f.foil, f.bp])).toEqual([
       ['holo', 25],

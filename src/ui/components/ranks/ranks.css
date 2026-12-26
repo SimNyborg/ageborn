@@ -35,6 +35,13 @@
   bottom: 2%;
   margin-left: calc(var(--rk-badge) / -2);
 }
+/* A small avatar (the found card's 44 px): the badge leaves the face and sits on the frame's bottom right corner. */
+.rk-seat--corner .rk-seat__badge {
+  left: auto;
+  right: calc(var(--rk-badge) * -0.28);
+  bottom: calc(var(--rk-badge) * -0.28);
+  margin-left: 0;
+}
 
 /* ---- The promotion stamp ------------------------------------------------------------------------- */
 

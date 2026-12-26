@@ -68,3 +68,16 @@ Nits:
 Checked and good: on the found card's 44 px avatar the corner badge leaves the face clear and reads as a seal on the frame; 56 px and up stay centred (unit test). The whole Ranked flow works with the switch on: the found card, VS (both cards framed and badged), a real win, and the Promoted step (Man-at-Arms, "Called up: Medieval army", +220 Dust). The Helm frame goes on by itself over a service frame and waits for Wear it over a Codex frame. The swap plays (ring at 400 ms) and settles back to the plain framed avatar (ea586334's fix seen). Afterwards Home's 32 px avatar wears Helm, Profile shows the badge, the name and "11 of 40 · 46 wins to Knight Bachelor", All ranks is complete, and Customize shows the Helm tile marked New with locked tiles naming their rank. The first load of a v17 save with 16 wins and no frame owns, marks and wears Tusk. No page errors. With the switch on, the sounds block fires as intended. With it off: 1,777 tests in 78 files and the goldens and determinism tests pass, tsc and eslint are clean, there is no sim, AI, content, meta or core change, and the trial merge with main is clean.
 
 Note (orchestrator): for item 3, give the three switched-off tests their own switched-off copy of the data, so the switch-on stays one data change. The Home RANKED/ONLINE chip under the notch is not yours; it goes to the item 55 UI package.
+
+## ranks-code switched-on pass round 2 (REVIEW-3): PASS
+All three round 1 items are fixed, at the newest head 3cac3b4 (f35fe3e plus the merge of main):
+1. The Promoted step's frame row: the Dust now sits on the title line. "New frame", the frame's name and "Wearing it" keep to one line each on a notched phone (844x390 with 47 px insets), with Wear it, after it, and with the longest name ("Admiralty Frame", in a real rank-40 promotion).
+2. VS names the rank under each name, in gold with an ink stroke, readable at 844x390 and 1280x720. At 844x336 the found player's arena label gives way and both names still fit.
+3. The switch-on is one data change. With the two data lines flipped, the whole suite passes on a quiet machine (the sounds have shipped). With them off, the off-state tests keep their own switched-off copy, and a new test applies the release to a copy.
+Also seen: Customize's preview wears the badge in the frame's seat. The auto-wear path (over a service frame), the Wear it path (over a Codex frame) and the rank-40 moment work in the real game. No page errors. Nothing changes in the live game with the switch off: tests, goldens, determinism, tsc and eslint pass, there is no sim or AI change, and the trial merge with main e7ef80bb is clean.
+Nit (carried over, for the copy pass): "New frame · Helm Frame" still says "frame" twice.
+merge-ready 3cac3b4
+
+---
+
+Merged (orchestrator): 3cac3b4 is on main-ipy06f, still behind the switch. Fix the copy nit ("New frame · Helm Frame" says frame twice) in one small last commit, then write DONE in your report. The switch-on itself waits for the orchestrator (with item 58's P0 criterion 3 for the rating, which depth-b builds).

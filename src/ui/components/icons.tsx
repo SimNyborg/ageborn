@@ -1303,13 +1303,13 @@ export function AgeGlyph(p: IconProps & { age: AgeId }) {
  * The ladder the drum icon draws, lowest first. It mirrors `content.capsules.tierOrder` (the UI draws
  * without the content tables; a test keeps the two equal, as `src/capsule/tiers.ts` does).
  */
-export const TIER_LADDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon'];
+export const TIER_LADDER: readonly CapsuleTier[] = ['clay', 'bronze', 'silver', 'gold', 'aeon'];
 /**
- * The drum carves 5 rings (A10): tiers up to `capsules.summitAbove` light rings 1 to index + 1, and
+ * The drum carves 4 rings (A10; 5 until item 55 P1 retired Jade): tiers up to `capsules.summitAbove` light rings 1 to index + 1, and
  * each tier above it adds one summit gem in the cap band. A test keeps `DRUM_RINGS - 1` equal to the
  * index of `summitAbove`.
  */
-export const DRUM_RINGS = 5;
+export const DRUM_RINGS = 4;
 
 /** Tier material ramps (highlight, key, mid-tone, shadow); DESIGN A10 and the 2026-09-29 ladder spec. */
 const TIER_RAMP: Record<CapsuleTier, readonly [string, string, string, string]> = {
@@ -1357,7 +1357,7 @@ function crystalRim(ink: number) {
 const band = (y1: number, y2: number) => `M7 ${y1}V${y2}A${RX} ${RY} 0 0 0 33 ${y2}V${y1}A${RX} ${RY} 0 0 1 7 ${y1}Z`;
 /** The front arc's drop below the band line at x (0 at the rim, RY at the centre). */
 const arcDrop = (x: number) => RY * Math.sqrt(Math.max(0, 1 - ((x - 20) / RX) ** 2));
-const RING_Y = [30.6, 27.3, 24, 20.7, 17.4];
+const RING_Y = [30.6, 26.2, 21.8, 17.4];
 const star = (cx: number, cy: number, r: number) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
