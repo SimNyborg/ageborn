@@ -43,12 +43,12 @@ SHOW = {"foot_samurai": [("idle", 0), ("attack", 3), ("attack", 6), ("first_cut"
 
 
 # -- render (inside the Blender venv) ----------------------------------------------------------------------------------
-def render(unit, out, crest, frames):
+def render(unit, out, crest, frames, scale=RENDER_SCALE):
     from ageborn_art import config as C
     from ageborn_art import look, pipeline, render as R, retime, scene, sheet
     from ageborn_art.rig import Rig
     os.environ["AGEBORN_CREST"] = crest
-    C.set_render_scale(RENDER_SCALE)
+    C.set_render_scale(scale)
     world = "." in unit          # a world module (world.base_shogun): its MODULE, no retime, its own outline
     mod = importlib.import_module(unit).MODULE if world else importlib.import_module(f"units.{unit}")
     look.begin(mod)
@@ -345,13 +345,15 @@ def main():
     r.add_argument("dir")
     r.add_argument("--crest", default="ring", choices=("ring", "diamond"))
     r.add_argument("--frames", default="")
+    r.add_argument("--scale", type=float, default=RENDER_SCALE,
+                   help="render scale for close-up checks (the sheets and compose expect the default)")
     c = sub.add_parser("compose")
     c.add_argument("dir")
     c.add_argument("out")
     a = ap.parse_args()
     if a.cmd == "render":
         out = os.path.join(a.dir, a.unit + (".diamond" if a.crest == "diamond" else ""))
-        render(a.unit, out, a.crest, a.frames)
+        render(a.unit, out, a.crest, a.frames, a.scale)
     else:
         os.makedirs(a.out, exist_ok=True)
         contact(a.dir, os.path.join(a.out, "contact_62px.png"))

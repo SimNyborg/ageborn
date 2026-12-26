@@ -6,9 +6,11 @@ the shapes, the proportions and the four mounts at game scale. No crumble stages
 
 Look (6.9 and the cultural review): a three-tier keep on a curved plinth of rough natural stone (the battered sides
 sweep in towards the top), white plaster over black weatherboards, grey tile roofs with flared eaves, each tier a
-hipped roof with a front gable, two small pale-gold roof fish on the top ridge, and tall narrow team banners (nobori)
-along the plinth's parapet. A small corner turret by the gate carries the low mounts; a gallery on the top tier
-carries the highest. Our own shapes throughout: no copy of any real castle's elevation.
+hipped roof with a front gable, two small pale-gold roof fish on the top ridge, tall narrow team banners (nobori)
+along the plinth's parapet and two tall banners at the plinth's edges, flying clear of the roofs (the team zone, 6.2
+and 6.6: no curtain; the age's one curtain camp is the Curtain Camp skin, ledger 6.10). A small corner turret by the
+gate carries the low mounts; a gallery on the top tier carries the highest. Our own shapes throughout: no copy of any
+real castle's elevation.
 
 Mounts (common.BASE_MOUNTS, 2D lu from the gate): (-6, 46) a stone step at the turret's foot, (-50, 112) a timber
 gallery on the first tier, (-8, 178) the corner turret's roof deck, (-56, 246) a gallery on the top tier.
@@ -162,14 +164,20 @@ def _roof(rig, cx, hw, hd, z, h, over, gable=True, fish=False):
         rig.part("body", g, TILE_DK)
         g = Geo().blob((cx, gy - 1.0, gz + gh * 0.45), (1.6, 0.6, 1.6), p=2.2)
         rig.part("body", g, GOLD, finish="metal", outline=0.3)
-    if fish:    # two small pale-gold roof fish, tails up, at the ridge's ends
+    if fish:    # two small pale-gold roof fish at the ridge's ends: a heavy head down on the ridge, a short thick body
+        # and a broad forked tail fin opening like a "Y". Squat and blunt, so the pair reads as two ornaments on the
+        # ridge and never as a pair of horns (review round 1, item 3: the tall thin fish echoed the helmet's horns)
         g = Geo()
         for s in (-1, 1):
-            x = cx + s * ridge_w
-            g.blob((x - s * 0.6, 8.0, top + 2.8), (2.4, 1.6, 2.0), p=2.2)                       # the head on the ridge
-            g.capsule((x + s * 0.6, 8.0, top + 3.4), (x + s * 1.4, 8.0, top + 6.6), 1.4, 0.7)    # the body arching up
-            g.slab([(x + s * 1.0, top + 6.2), (x + s * 3.4, top + 8.6), (x + s * 1.6, top + 7.0),
-                    (x + s * 0.2, top + 8.8)], 8.0, 1.0)                                         # the forked tail
+            x = cx + s * (ridge_w + 0.6)
+            g.blob((x - s * 0.8, 8.0, top + 2.6), (3.6, 2.4, 2.4), p=2.2)                     # the head on the ridge
+            g.capsule((x + s * 0.6, 8.0, top + 3.4), (x + s * 1.0, 8.0, top + 6.0), 2.4, 1.8)  # the body, short
+            for poly in ([(x + s * 1.0, top + 5.6), (x + s * 4.4, top + 8.8), (x + s * 2.6, top + 9.2)],
+                         [(x + s * 1.0, top + 5.6), (x - s * 0.8, top + 9.4), (x - s * 2.4, top + 8.6)]):
+                a, b, c = poly
+                if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0:
+                    poly = [a, c, b]
+                g.slab(poly, 8.0, 1.6)                                                         # the tail fin
         rig.part("body", g, GOLD, finish="metal", outline=0.5)
 
 
@@ -207,55 +215,44 @@ def _turret(rig):
 
 
 def _nobori(rig, xs):
-    """Tall narrow team banners on L-shaped poles along the parapet (the team zone)."""
-    for i, x in enumerate(xs):
-        y = 8.0 - PD - 1.0
-        z0 = PH + 4.0
-        g = Geo().capsule((x, y, z0), (x, y, z0 + 52.0), 0.7)
-        g.capsule((x, y, z0 + 51.0), (x - 9.8, y, z0 + 51.0), 0.6)
-        rig.part("body", g, POLE, outline=0.4)
-        g = Geo().slab([(x - 0.8, z0 + 10.0), (x - 9.4, z0 + 10.0), (x - 9.4, z0 + 50.4), (x - 0.8, z0 + 50.4)],
-                       y - 0.6, 0.6)
-        rig.part("body", g, team=True, outline=0.5)
-        g = Geo()
-        for zz in (z0 + 18.0, z0 + 28.0, z0 + 38.0, z0 + 48.0):
-            g.capsule((x - 0.4, y - 1.0, zz), (x - 0.4, y - 1.0, zz + 1.4), 0.6)
-        rig.part("body", g, "#ECE7DB", outline=0, highlight=False)
+    """Tall narrow team banners on L-shaped poles along the parapet, kept under the first eave, with the side's mark
+    on each (the team zone)."""
+    for x in xs:
+        _banner(rig, x, 8.0 - PD - 1.5, PH + 4.0, PH + 64.0, 9.4, 42.0, side=-1.0, crest_r=3.0)
 
 
-def _maku(rig):
-    """A war curtain along the parapet's face: the team field in sagging bays between the banners, a team-dark hem
-    and the side's mark (ring or diamond) in plaster white on the middle bays."""
-    y = 8.0 - PD - 2.6
-    x0, x1, top, h = -160.0, -38.0, PH + 1.0, 14.0
-    bays = 4
-    for b in range(bays):
-        a, c = x0 + (x1 - x0) * b / bays, x0 + (x1 - x0) * (b + 1) / bays
-        pts = [(a, top)]
-        for k in range(1, 8):           # the sagging lower edge
-            t = k / 8
-            pts.append((a + (c - a) * t, top - h + 2.6 * math.sin(math.pi * t) * -1.0))
-        pts = [(a, top), (c, top), (c, top - h)] + [(a + (c - a) * (1 - k / 8), top - h - 2.4 * math.sin(math.pi * k / 8))
-                                                   for k in range(1, 8)] + [(a, top - h)]
-        g = Geo().slab(pts, y, 0.8)
-        rig.part("body", g, team=True, outline=0.5)
-        g = Geo().slab([(a, top + 0.2), (c, top + 0.2), (c, top - 2.2), (a, top - 2.2)], y - 0.6, 0.6)
-        look.team_part(rig, "body", g, outline=0)
-        if b in (1, 2):
-            g = S.crest_geo(((a + c) / 2, y - 0.8, top - h / 2 - 1.0), 4.0, S.crest_kind(rig), depth=0.4)
-            rig.part("body", g, S.PLASTER, outline=0, highlight=False)
-    g = Geo().capsule((x0, y - 0.4, top + 0.6), (x1, y - 0.4, top + 0.6), 0.6)
-    rig.part("body", g, "#4A3B2E", outline=0.3)
+def _banner(rig, x, y, z0, z1, w, h, side=1.0, crest_r=4.2):
+    """A tall nobori: a pole from z0 to z1 with a top bar reaching `side` (+1 right, -1 left), and a flat team flag
+    hung from the bar along the pole (a team-dark sleeve on the pole, a team-dark hem), the side's mark near its
+    top in plaster white."""
+    g = Geo().capsule((x, y, z0), (x, y, z1 + 1.2), 1.1, 0.9)
+    g.capsule((x - side * 0.6, y, z1), (x + side * (w + 0.8), y, z1), 0.9)
+    rig.part("body", g, POLE, outline=0.5)
+    xa, xb = (x + side * 0.9, x + side * w)
+    xa, xb = min(xa, xb), max(xa, xb)
+    za, zb = z1 - h, z1 - 0.8
+    g = Geo().slab([(xa, za), (xb, za), (xb, zb), (xa, zb)], y - 0.8, 0.9)
+    rig.part("body", g, team=True, outline=0.6)
+    sx0, sx1 = (x - 1.6, x + 1.6)
+    g = Geo().slab([(sx0, za - 0.2), (sx1, za - 0.2), (sx1, zb + 0.2), (sx0, zb + 0.2)], y - 0.8, 1.4)
+    look.team_part(rig, "body", g, outline=0)                       # the sleeve on the pole
+    g = Geo().slab([(xa, za - 0.3), (xb, za - 0.3), (xb, za + 2.2), (xa, za + 2.2)], y - 0.8, 1.2)
+    look.team_part(rig, "body", g, outline=0)                       # the hem
+    g = S.crest_geo(((xa + xb) / 2 + side * 0.4, y - 1.4, zb - crest_r - 3.0), crest_r, S.crest_kind(rig), depth=0.4)
+    rig.part("body", g, S.PLASTER, outline=0, highlight=False)
 
 
 def build(rig, M):
     _plinth(rig)
-    _maku(rig)
     for i, (cx, hw, hd, z0, z1, rh, over) in enumerate(TIERS):
         _walls(rig, cx, hw, hd, z0, z1, windows=(4, 3, 2)[i])
         _roof(rig, cx, hw, hd, z1, rh, over, gable=True, fish=(i == 2))
     _turret(rig)
-    _nobori(rig, (-150.0, -128.0, -70.0, -50.0))
+    _nobori(rig, (-138.0, -116.0, -74.0, -52.0))
+    # the two tall banners at the plinth's edges, standing on its top in front of the eaves' corners and flying in the
+    # sky beside the upper tiers, clear of the mounts
+    _banner(rig, -165.0, -50.0, PH + 2.0, 232.0, 17.0, 64.0, side=1.0)
+    _banner(rig, -36.0, -50.0, PH + 2.0, 232.0, 15.0, 60.0, side=-1.0)
     # the four mounts: real platforms (a stone step, two timber galleries, the turret's roof deck)
     platform(rig, "body", M[0], STONES[2], STONE_DK, style="stone", r=(16.0, 13.0))
     platform(rig, "body", M[1], WOOD, WOOD_DK, style="wood", r=(17.0, 12.0))

@@ -5,23 +5,26 @@ ART PILOT (6.11): not in the manifest, the content or render_all; rendered only 
 Look (6.1-6.4, the cultural review's guards): a stocky samurai in the close laced cuirass of his class (team-dark
 lacing between lacquer lames, vermilion cross-knots on the bottom lame, a pale-gold rim on the breastplate), smaller
 squared laced shoulder guards, a flared laced skirt, a lacquered helmet with ridges, a medium laced neck guard with
-small turned-back flaps and a crest of two small flat horns; plum trousers, iron shin guards, straw sandals over dark
-tabi. The back banner is the team field, with the side's ring or diamond outline. The sword is worn edge-up through
-the sash at the far hip, the scabbard a long line behind him; the face is bare (the shared kit's bruiser, a bushy
-moustache and a short beard).
+small turned-back flaps and a single front crest, a gilt bamboo culm; plum trousers, iron shin guards, straw sandals
+over dark tabi. The back banner is the team field, with the side's ring or diamond outline. The sword is worn edge-up
+through the sash at the far hip, the scabbard a long line behind him, its light hilt forward; the face is bare (the
+shared kit's bruiser, a bushy moustache and a short beard), the eyes clear under the helmet's peak.
 
 Animation (6.4; timing from the sim, never changed by art):
-  idle        READY: low and wide, the near hand on the hilt, the far thumb on the guard, no blade showing; still
-              but for a breath of about 2 px, the banner a frame late
+  idle        READY: the low crouch, hips down and the torso leaning in, the near hand on the light hilt pointing at
+              the enemy, the far thumb on the guard, no blade showing; still but for a breath of about 2 px, the
+              banner a frame late
   walk        walk v3 jog at ground speed (card 70 x 1.25 = 87.5 lu/s), both hands kept on the sheathed sword
   first_cut   THE FIRST CUT (sim kind `draw`, hit 100 ms after the trigger): a coil frame, the draw out of the
               scabbard with a crescent smear, the impact at full stretch with the body 1.1x along the cut, then
               about 150 ms of follow-through into the two-hand guard (310 ms; the pilot's figure, inside 100-250 ms
               of follow-through the design asks for)
-  sheathe     400 ms (the sim's sheathe): the blood flick, the blade laid in at the mouth, the click home
+  sheathe     400 ms (the sim's sheathe): the flick, the lay-in, the slide slowing, the guard meeting the mouth
+              (the click: fx.ready_glint), the shoulders settling at squash 0.95
   idle_spent  SPENT: the two-hand middle guard, the bright blade out, breathing
   attack      SPENT CUT: from the guard the sword rises over the head (the held extreme), then a two-hand diagonal
-              cut down across the target, the blade past it, back to the guard (680 ms, impactAt 0.4265)
+              cut down that meets the target at its hit centre, the blade carried down past it, back to the guard
+              (680 ms, impactAt 0.4265); the crescent on the swing frames only, a short trail on the impact
   hit         armoured: dips, the helmet knocks down over the brow
   die         falls back along the blow like a plank, the banner pole snaps on the slam; X eyes
 """
@@ -51,7 +54,7 @@ HEAD_TYPE = H.card("shogun", "bruiser", beard="goatee", look=(0.25, 0.0))
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#E0B490", H.HAIRS["black"])
 HAKAMA = S.RED
-SLEEVE = "#5A5F6C"          # a lighter indigo-grey, so the arms read against the lacquer
+SLEEVE = "#6C7282"          # a lighter indigo-grey, so the arms read against the lacquer
 SASH = S.HEMP
 
 DETAIL_STANDARD = True
@@ -105,8 +108,10 @@ def build(rig):
     # head: the bruiser, bare-faced, under the helmet
     H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6,
            nose=(14.2, -0.6, 45.6), eye_r=(3.8, 3.5, 4.4), mouth_x=12.6, mouth_dz=-7.2, capped=True)
-    S.kabuto(rig, "helm", c=(1.5, 0.0, 55.6), r=(12.8, 12.4, 10.4), crest="horns")
-    S.chin_cord(rig, "head", [(5.4, -11.2, 52.0), (7.6, -10.6, 44.0), (9.4, -8.0, 38.8), (10.6, -3.0, 37.6)])
+    S.kabuto(rig, "helm", c=(1.5, 0.0, 55.6), r=(12.8, 12.4, 10.4), crest="culm")
+    # the chin cord in dark plum, down behind the cheek and under the jaw (a pale cord read as a scar, review item 4)
+    S.chin_cord(rig, "head", [(0.6, -10.9, 52.0), (2.8, -10.4, 44.6), (6.8, -7.8, 39.4), (10.6, -2.8, 37.6)],
+                fill=S.PLUM)
 
     # arms: indigo sleeves with iron forearm plates, bare hands with an iron back plate
     for s in ("r", "l"):
@@ -186,7 +191,10 @@ def _ready_hands(pose, grip=(0.0, 0.0), mouth=(0.0, 0.0)):
     return pose
 
 
-READY = merge({"torso": {"r": -9.0}, "head": {"r": 6.0}}, M.body_about((0, 0, 22), x=0.5, z=-2.4))
+# READY (6.3, 6.4; review item 8): the low crouch, hips down, knees bent, the torso leaning in, the scabbard tipped
+# so the light hilt points at the enemy at waist height and the scabbard runs back and down
+READY = merge({"torso": {"r": -15.0}, "head": {"r": 11.0}, "saya": {"r": -9.0}},
+              M.body_about((0, 0, 22), x=1.0, z=-6.0))
 
 
 def _idle(f):
@@ -240,13 +248,15 @@ def _idle_spent(f):
 
 # -- attack (spent): the overhead diagonal cut, 11 frames on moves.SMALL_MELEE_MS ------------------------------------------
 #         read  dip   wind  HOLD  smear smear IMP   over  recoil settle settle
-A_HAND = [(9.6, 26.4), (9.0, 25.0), (6.0, 41.0), (0.4, 49.6), (8.0, 47.0), (13.0, 39.0), (12.6, 27.4), (11.4, 24.6),
-          (10.6, 26.0), (10.2, 26.4), (9.8, 26.4)]
-A_DEG = [38, 34, 112, 152, 96, 40, -28, -44, -30, 6, 34]
-A_T = [-6, -4, 4, 8, -6, -16, -24, -22, -18, -10, -7]
+# The impact (6) meets the target at its hit centre, about 32 lu up, with the blade nearly level across the body;
+# the follow-through (7, 8) carries it down past the target (review round 1, item 5: it used to strike the ground).
+A_HAND = [(9.6, 26.4), (9.0, 25.0), (6.0, 41.0), (0.4, 49.6), (8.0, 47.0), (12.2, 45.0), (12.4, 44.2), (11.6, 27.0),
+          (10.6, 25.6), (10.2, 26.4), (9.8, 26.4)]
+A_DEG = [38, 34, 112, 152, 96, 44, -13, -46, -34, 6, 34]
+A_T = [-6, -4, 4, 8, -6, -12, -5, -20, -18, -10, -7]
 A_X = [0.5, -0.5, -2.0, -3.2, 1.0, 5.0, 8.0, 8.4, 7.0, 3.0, 1.0]
-A_Z = [-2.4, -3.6, -2.0, -1.2, -1.6, -2.6, -4.6, -4.0, -3.8, -3.0, -2.6]
-A_Q = [-0.02, -0.09, -0.03, 0.04, 0.08, 0.04, -0.13, 0.04, -0.05, 0.02, 0.0]
+A_Z = [-2.4, -3.6, -2.0, -1.2, -1.6, -2.4, -1.4, -4.0, -3.8, -3.0, -2.6]
+A_Q = [-0.02, -0.09, -0.03, 0.04, 0.08, 0.04, -0.05, 0.04, -0.05, 0.02, 0.0]
 A_TH_R = [8, 4, -2, -4, 10, 20, 28, 26, 22, 12, 9]
 A_SH_R = [-8, -12, -6, -6, -18, -22, -24, -20, -16, -10, -8]
 A_TH_L = [-8, -4, 4, 6, -8, -16, -24, -22, -18, -10, -8]
@@ -276,18 +286,31 @@ def _attack_pose(f):
 
 SW_IN = (HR[0], HR[1], HR[2] + 6.6 + BLADE * 0.4)
 SW_TIP = (HR[0] - 2.4, HR[1], HR[2] + 6.6 + BLADE + 2.0)
-CUT = {"kind": "arc", "joint": "katana", "inner": SW_IN, "outer": SW_TIP, "color": "#DDE3EA", "taper": 0.15,
-       "white": 0.45, "t0": 0.0, "t1": 0.95, "lines": 3, "samples": 18}
+SW_HIT = (HR[0] - 1.0, HR[1], HR[2] + 6.6 + BLADE * 0.62)     # where the blade meets the target's body
+CUT = {"kind": "arc", "joint": "katana", "inner": SW_IN, "outer": SW_TIP, "color": "#C9D2DC", "taper": 0.15,
+       "white": 0.4, "t0": 0.0, "t1": 0.95, "lines": 0, "samples": 18, "outline_lu": 0.0}
+
+
+def swing(spec):
+    """The cut's crescent on the swing frames, as motion and not as a solid blade: the two-tone smear with no dark
+    outline and no speed lines (review round 1, item 5: the outlined crescent read as a scythe)."""
+    return [dict(d, outline_lu=0.0, lines=0) for d in MW.smear_two_tone(spec)]
+
+
+def trail(spec, t0=0.9):
+    """The impact frame's smear: only a short tapered trail hugging the blade along the last of its path, ending at
+    the blade (a tall crescent here read as a white hook, and two mirrored hooks as a "W")."""
+    return [dict(spec, t0=t0, t1=1.0, taper=0.0, band=1.0, white=0.4, outline_lu=0.0, lines=0)]
 
 
 def _attack_clip():
     ov = {
-        4: MW.smear_two_tone(dict(CUT, **{"from": 3})),
-        5: MW.smear_two_tone(dict(CUT, **{"from": 4})),
-        6: MW.smear_two_tone(dict(CUT, t0=0.35, t1=1.0, lines=2, **{"from": 5})) + [
-            {"kind": "burst", "joint": "katana", "point": SW_TIP, "r0_lu": 6.0, "r1_lu": 12.0, "n": 5,
-             "a0": -110.0, "arc": 140.0},
-            {"kind": "dust", "ground": (16.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 71, "spread": 0.8}],
+        4: swing(dict(CUT, **{"from": 3})),
+        5: swing(dict(CUT, **{"from": 4})),
+        6: trail(dict(CUT, **{"from": 5})) + [
+            {"kind": "burst", "joint": "katana", "point": SW_HIT, "r0_lu": 5.0, "r1_lu": 10.0, "n": 5,
+             "a0": -60.0, "arc": 150.0},
+            {"kind": "dust", "ground": (13.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 71, "spread": 0.7}],
     }
     return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov)
@@ -338,16 +361,16 @@ def _first_cut(i):
     return pose
 
 
-DRAW_ARC = dict(CUT, white=0.5, lines=3)
+DRAW_ARC = dict(CUT, white=0.5)
 
 
 def _first_cut_clip():
     ov = {
         1: [{"kind": "streak", "joint": "katana", "point": SW_TIP, "color": "#DDE3EA", "width_lu": 5.0,
              "white": 0.4, "from": 0, "t0": 0.5, "t1": 1.0}],
-        2: MW.smear_two_tone(dict(DRAW_ARC, **{"from": 1})),
-        3: MW.smear_two_tone(dict(DRAW_ARC, t0=0.3, t1=1.0, lines=2, **{"from": 2})) + [
-            {"kind": "burst", "joint": "katana", "point": SW_TIP, "r0_lu": 7.0, "r1_lu": 14.0, "n": 6,
+        2: swing(dict(DRAW_ARC, **{"from": 1})),
+        3: trail(dict(DRAW_ARC, **{"from": 2}), t0=0.85) + [
+            {"kind": "burst", "joint": "katana", "point": SW_HIT, "r0_lu": 6.0, "r1_lu": 12.0, "n": 6,
              "a0": -60.0, "arc": 150.0},
             {"kind": "dust", "ground": (18.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 72, "spread": 0.9}],
     }
@@ -356,9 +379,9 @@ def _first_cut_clip():
 
 # -- sheathe (400 ms) ---------------------------------------------------------------------------------------------------
 def _sheathe(i):
-    if i == 4:
+    if i == 4:   # the settle: the shoulders drop (squash 0.95) and come back to the ready
         pose = _idle(0)
-        return merge(pose, {"banner": {"r": -3}})
+        return merge(pose, {"banner": {"r": -3}, "torso": {"sz": 0.95, "sx": 1.03}})
     #        flick          lay in         sliding        home
     hand = [(12.0, 22.0), (8.0, 25.0), (9.0, 24.2), None]
     deg = [-38.0, 186.0, 188.0, None]
@@ -376,8 +399,13 @@ def _sheathe(i):
     return pose
 
 
+# the sheathe's beats in its 400 ms (review item 11): a quick flick, the lay-in, the slide slowing over its last part,
+# the guard meeting the mouth (the click: the frame for fx.ready_glint), then the settle
+SHEATHE_MS = [60, 70, 90, 110, 70]
+
+
 def _sheathe_clip():
-    return M.clip("sheathe", [_sheathe(i) for i in range(5)], [80, 80, 80, 80, 80])
+    return M.clip("sheathe", [_sheathe(i) for i in range(5)], SHEATHE_MS)
 
 
 # -- hit and die ---------------------------------------------------------------------------------------------------------

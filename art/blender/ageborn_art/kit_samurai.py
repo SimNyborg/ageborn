@@ -10,8 +10,9 @@ The age's look in one place, so the starters and every later troop share it:
   crests        the two side marks as fixed vector shapes: a plaster-white empty ring (the player) and a plain diamond
                 outline (the enemy), never a filled disc, a sun or rays; `crest_kind(rig)` picks one
   sashimono     the back banner: the whole team field, flat cloth on a cedar pole, the side's crest on it
-  kabuto        the samurai helmet: a lacquered bowl with ridges, a short peak, a medium laced neck guard with small
-                turned-back flaps, and a crest of our own shapes (small flat horns, a half-open fan; never a crescent)
+  kabuto        the samurai helmet: a lacquered bowl with ridges, a short peak clear of the eyes, a medium laced neck
+                guard with small turned-back flaps, and a crest of our own shapes (a gilt bamboo culm, a half-open fan;
+                never a crescent, and no pair of side horns: they read as cat ears)
   jingasa       the foot soldier's war hat: low, wide and shallow, lacquered, rivet lines, a team band, the side's mark
                 on the front and a chin cord (never the peaked "coolie" cone)
   cuirasses     the samurai's close laced cuirass (lacing team-dark, lacquer lames between) with a laced flared skirt
@@ -37,29 +38,32 @@ from . import heads as H
 from . import look
 from .geometry import Geo
 
-# -- palette (design 6.2) ----------------------------------------------------------------------------------------
-LACQUER = "#23201F"
-LACQUER_HI = "#4B4542"    # the lacquer's lit edge (a polished rim on plates and the hat)
+# -- palette (design 6.1) ----------------------------------------------------------------------------------------
+# Review round 1 (item 7): at #23201F the samurai sat a value step under their neighbours (36-37% of pixels under
+# luminance 0.2 against 16-25%). The lacquer is lifted a step, so each plate's designed highlight shows at 62 px; it
+# stays the age's black, the darkest large colour in the game.
+LACQUER = "#312C2A"
+LACQUER_HI = "#6A615B"    # the lacquer's lit edge (a polished rim on plates and the hat)
 CEDAR = "#6E5644"
 CEDAR_DK = "#54412F"
 HEMP = "#C9BFA8"
 HEMP_DK = "#9C927C"
 PLASTER = "#ECE7DB"
-IRON = "#5C6066"
+IRON = "#666B72"
 IRON_HI = "#8D939B"
-INDIGO = "#4A4E58"
-INDIGO_DK = "#3A3D45"
+INDIGO = "#5A5F6B"
+INDIGO_DK = "#474B55"
 PLUM = "#4E3247"
 RED = "#6E4A44"
 OLDGOLD = "#B5A67F"
 GOLD = "#C9A54A"          # accent: rivet heads, a crest's edge, the habaki
 VERMILION = "#B5482F"     # accent: the cross-knots on the bottom lame
 PERSIMMON = "#8F4A3E"
-TABI = "#3F3C3B"
+TABI = "#4C4846"
 BLADE = "#D7DDE4"
 BLADE_HI = "#F4F7FA"
 BLADE_DK = "#8F99A4"
-WRAP = "#2B2A30"          # the hilt's cord wrap
+WRAP = "#C4BBA6"          # the hilt's cord wrap: pale silk, so the hilt reads as a light line at 62 px
 SAME = "#DCD5C4"          # the ray-skin under the wrap
 
 KINDS = {LACQUER: "wood", LACQUER_HI: "wood", CEDAR: "wood", CEDAR_DK: "wood", HEMP: "cloth", HEMP_DK: "cloth",
@@ -164,12 +168,17 @@ def _ridges(g, c, radii, n=7, r=0.45, a0=-150.0, a1=-30.0, top=0.94):
     return g
 
 
-def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="horns", laced=True, flaps=True,
+def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="culm", laced=True, flaps=True,
            guard_lames=3):
     """The samurai helmet on `joint`: a lacquered bowl (its rim at c's z) with iron ridges and a gold crown ring, a
-    short sloped peak, a medium flared neck guard of `guard_lames` laced lames (team-dark lacing, lacquer edges) open
-    at the face, two small turned-back flaps at its front edges, and the crest (`horns`: two small flat horns rising
-    from the brow plate; `fan`: a plain half-open fan; None)."""
+    short peak lifted clear of the eyes, a medium flared neck guard of `guard_lames` laced lames (team-dark lacing,
+    lacquer edges) open at the face from the ear forward, two small turned-back flaps at its front edges behind the
+    cheek, and the crest (`culm`: a single front crest, a gilt bamboo culm with one leaf; `fan`: a plain half-open
+    fan turned to the camera; None).
+
+    Review round 1 (docs/feedback/samurai-pilot.md items 3 and 4): the two side horns read as cat ears, and the peak
+    and the flaps covered the near eye. The face must keep its eye white and pupil at 62 px, as under every Medieval
+    helmet, so the peak sits above the brow and the guard opens behind the cheek."""
     cx, cy, cz = c
     rx, ry, rz = r
     g = Geo().blob((cx, cy, cz), (rx, ry, rz), p=2.15)
@@ -179,16 +188,17 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="horns", 
     rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0)
     g = Geo().lathe([(2.4, 0), (2.8, 0.5), (2.6, 1.3), (1.6, 1.8)], (cx - 0.8, cy, cz + rz * 0.95), segs=16)
     rig.part(joint, g, GOLD, finish="metal", outline=0.5)              # the crown ring (tehen)
-    # the brow band and the short peak (mabizashi), sloped down over the eyes
+    # the brow band and the short peak (mabizashi): a thin lit lip standing out level from the band, its front tipped
+    # up a little, so it shades the brow but never the eye
     g = Geo().lathe([(rx * 1.0, 0), (rx * 1.04, 0.4), (rx * 1.04, 1.9), (rx * 1.0, 2.3)], (cx, cy, cz - 0.4), segs=28,
                     squash=(1.0, ry / rx))
     rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0.4)
-    g = Geo().blob((cx + rx * 0.72, cy, cz + 0.4), (5.6, ry * 0.92, 1.1), p=2.4, rot=(0, 16, 0))
-    g.clip((cx + rx * 0.34, 0, 0), (-1, 0, 0))
-    rig.part(joint, g, LACQUER, finish="gloss", outline=0.7)
-    # the neck guard: lames stepping out and down round the back and sides, open at the face
+    g = Geo().blob((cx + rx * 0.80, cy, cz + 1.2), (4.2, ry * 0.86, 0.75), p=2.4, rot=(0, -8, 0))
+    g.clip((cx + rx * 0.42, 0, 0), (-1, 0, 0))
+    rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0.5)
+    # the neck guard: lames stepping out and down round the back and sides, open at the face from the ear forward
     zt = cz - 0.2
-    open_x = cx + rx * 0.30
+    open_x = cx - rx * 0.10
     for k in range(guard_lames):
         z1 = zt - 3.0 * k
         z0 = z1 - 3.4
@@ -205,25 +215,37 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="horns", 
         edge.clip((open_x - 0.6 * k, 0, 0), (1, 0, 0))
         rig.part(joint, edge, LACQUER, finish="gloss", outline=0)
     if flaps:
-        # the small turned-back flaps (fukigaeshi) at the guard's front edges: lacquer, a gold rim
+        # the small turned-back flaps (fukigaeshi) at the guard's front edges, high on the temple behind the cheek:
+        # lacquer, a gold rim
         for sy in (-1, 1):
-            y = cy + sy * ry * 1.02
-            g = Geo().blob((open_x + 0.6, y, zt - 2.4), (2.8, 0.9, 3.6), p=3.0, rot=(sy * 18, -10, 0))
+            y = cy + sy * ry * 1.0
+            g = Geo().blob((open_x - 0.4, y, zt - 1.0), (2.2, 0.8, 2.6), p=3.0, rot=(sy * 18, -10, 0))
             rig.part(joint, g, LACQUER, finish="gloss", outline=0.6)
-            g = Geo().blob((open_x + 2.2, y - sy * 0.4, zt - 2.4), (0.8, 0.7, 3.2), p=2.4, rot=(sy * 18, -10, 0))
+            g = Geo().blob((open_x + 0.9, y - sy * 0.4, zt - 1.0), (0.7, 0.6, 2.3), p=2.4, rot=(sy * 18, -10, 0))
             rig.part(joint, g, GOLD, finish="metal", outline=0)
-    if crest == "horns":
-        # two small flat horns from a brow plate, leaning forward and out: a blade shape of our own (side-on the two
-        # read as one horn with a notch), pale old gold with a gold edge
-        g = Geo().blob((cx + rx * 0.80, cy, cz + 2.8), (1.4, 3.2, 2.0), p=2.6)
-        rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0.5)
-        for sy in (-1, 1):
-            y = cy + sy * 2.2
-            base = cx + rx * 0.80
-            pts = [(base - 1.2, cz + 3.4), (base + 1.4, cz + 3.0), (base + 5.6, cz + 12.4), (base + 4.8, cz + 13.6),
-                   (base + 2.4, cz + 10.4)]
-            g = Geo().slab(pts, y, 0.9)
-            rig.part(joint, g, OLDGOLD, finish="metal", outline=0.6)
+    if crest == "culm":
+        # a single front crest: a gilt bamboo culm standing on the brow plate and leaning forward, two raised nodes
+        # and a flat-cut top. An object from the age's own kit (design 6.3), drawn in the side plane so it reads at
+        # 62 px as one upright shape: never a crescent or a disc, and no leaf (a leaf, swept back or forward, made a
+        # second point that read as antlers or ears at 62 px).
+        bx, bz = cx + rx * 0.86, cz + 1.4
+        g = Geo().blob((bx - 0.6, cy - 0.4, bz + 0.4), (2.4, 2.6, 1.9), p=2.6)
+        rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0.5)            # the brow plate
+        lean = math.radians(12.0)
+        L, rr = 14.5, 1.75
+        d = (math.sin(lean), math.cos(lean))
+        p0 = (bx, cy - 1.2, bz + 0.6)
+
+        def along(t, off=0.0):
+            return (p0[0] + d[0] * L * t + d[1] * off, p0[1], p0[2] + d[1] * L * t - d[0] * off)
+        g = Geo().capsule(along(0.0), along(1.0), rr, rr * 0.92, segs=10, rings=2)
+        rig.part(joint, g, OLDGOLD, finish="metal", outline=0.6)
+        g = Geo()
+        for t in (0.38, 0.72):                                                   # the nodes, a lit gold ring each
+            g.lathe([(rr * 0.98, -0.45), (rr * 1.28, 0.0), (rr * 0.98, 0.45)], along(t), along(t + 0.1), segs=10)
+        tip = along(1.0)
+        g.lathe([(rr * 0.95, -0.3), (rr * 1.12, 0.0), (rr * 0.6, 0.35)], tip, along(1.05), segs=10)
+        rig.part(joint, g, GOLD, finish="metal", outline=0)
     elif crest == "fan":
         # a plain half-open fan rising from a brow plate: a sector of 96 degrees with its ribs, never a disc
         px, pz = cx + rx * 0.78, cz + 3.0
@@ -256,8 +278,9 @@ def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=
                         rot=(0, -5, 0))
     rig.part(joint, g, LACQUER)
     rig.part(joint, under, LACQUER_HI, outline=0)
-    # the team band round the hat's slope (bright team: the hat's share of the team zone)
-    band = Geo().lathe([(R * 0.92 + 0.25, h * 0.15), (R * 0.72 + 0.25, h * 0.42), (R * 0.46 + 0.25, h * 0.72)],
+    # the team band round the hat's slope, wide (bright team: the hat's share of the team zone, a body cue that
+    # survives a crowd)
+    band = Geo().lathe([(R * 0.95 + 0.25, h * 0.08), (R * 0.72 + 0.25, h * 0.42), (R * 0.40 + 0.25, h * 0.80)],
                        (cx, cy, cz), segs=36, rot=(0, -5, 0))
     rig.part(joint, band, team=True, outline=0)
     # rivet lines: radial rows of small iron heads on the camera half
@@ -277,7 +300,7 @@ def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=
     rr = R * (0.16 + (0.95 - 0.16) * t)
     mx, my, mz = cx + rr * math.cos(a), cy + rr * math.sin(a), cz + h * 0.42 + 0.4
     kind = crest or crest_kind(rig)
-    mg = crest_geo((0.0, 0.0, 0.0), 2.2, kind, w=0.75, y=0.0, depth=0.3, n=16)
+    mg = crest_geo((0.0, 0.0, 0.0), 3.2, kind, w=1.0, y=0.0, depth=0.3, n=18)   # a ring at 62 px, never a dot
     # orient: the mark's plane faces out of the slope (its normal tipped up by the hat's slope)
     import bmesh
     from mathutils import Matrix, Vector
@@ -336,20 +359,22 @@ def laced_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.4, bottom=19
 
 
 def plate_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.2, cords=((-3.0, 2.0), (5.0, 2.0))):
-    """The ashigaru's plain black plate cuirass: lacquer with riveted lame lines and a lit rim, and sparse paired
-    team cords down its front (`cords`: (x, gap) of each pair, screen lu)."""
+    """The ashigaru's plain black plate cuirass: lacquer in four riveted horizontal lames, each with a lit upper edge
+    (the plates read at 62 px instead of one dark mass, review round 1 item 7), a lit rim, and sparse paired team
+    cords down its front (`cords`: (x, gap) of each pair, screen lu)."""
     body = Geo().blob(center, radii, p=2.4, taper=(1.08, 0.96))
     body.clip((0, 0, top), (0, 0, 1))
     bface = F.Face(rig, joint, [body])
     rig.part(joint, body, LACQUER, finish="gloss")
     rig.part(joint, _band(center, radii, top - 1.0, top, p=2.4, taper=(1.08, 0.96), grow=0.45), LACQUER_HI,
              finish="gloss", outline=0)
-    for z in (26.0, 22.6):
-        rig.part(joint, _band(center, radii, z - 0.35, z + 0.35, p=2.4, taper=(1.08, 0.96), grow=0.35), LACQUER_HI,
+    lames = (32.6, 29.2, 25.8, 22.4)
+    for z in lames:
+        rig.part(joint, _band(center, radii, z - 0.55, z + 0.55, p=2.4, taper=(1.08, 0.96), grow=0.35), LACQUER_HI,
                  finish="gloss", outline=0)
     g = Geo()
     for x in (-8.0, -4.0, 0.0, 4.0, 8.0):
-        for z in (26.0, 22.6):
+        for z in lames[1:]:
             g.sphere(bface.hit(x, z) - bface.view * 0.3, 0.42, cuts=2)
     rig.part(joint, g, IRON_HI, finish="metal", outline=0)
     from units import medieval_w2 as MW
@@ -527,8 +552,11 @@ def shin_guards(rig, far=0.8):
 
 
 # -- the native horse ----------------------------------------------------------------------------------------------
-NATIVE = dict(leg_top_f=31.0, leg_top_b=33.0, knee=14.5, fetlock=5.6, x_f=14.5, x_b=-14.5, y=6.0,
-              barrel=(0.0, 0.0, 34.5), barrel_r=(21.5, 11.6, 11.2), withers=(15.5, 0.0, 41.0))
+# Review round 1 (item 1): the first frame was a squat block (a 43 lu barrel). The barrel now reads longer than the
+# horse stands at the withers (about 57 lu point of chest to buttock against 46), the legs stand straight under
+# shoulder and hip, and the belly line runs clear above short legs.
+NATIVE = dict(leg_top_f=31.0, leg_top_b=33.0, knee=14.5, fetlock=5.6, x_f=18.5, x_b=-19.0, y=6.0,
+              barrel=(0.0, 0.0, 34.5), barrel_r=(27.0, 11.6, 11.0), withers=(19.5, 0.0, 41.0))
 
 
 def native_leg(rig, name, parent, x, y, z_top, front, coat, points, hoof, n=NATIVE):
@@ -536,7 +564,7 @@ def native_leg(rig, name, parent, x, y, z_top, front, coat, points, hoof, n=NATI
     round hoof). Returns the IK end (sole) point."""
     kz, fz = n["knee"], n["fetlock"]
     rig.joint(name, parent, (x, y, z_top))
-    x2 = x + (1.2 if front else -3.6)
+    x2 = x + (0.4 if front else -3.0)
     rig.joint(f"{name}2", name, (x2, y, kz))
     if front:
         g = Geo().capsule((x, y, z_top), (x2, y, kz), 6.4, 3.9)
@@ -545,7 +573,7 @@ def native_leg(rig, name, parent, x, y, z_top, front, coat, points, hoof, n=NATI
         g = Geo().capsule((x, y, z_top), (x2, y, kz), 7.6, 3.7)
         g.blob((x2 - 1.1, y, kz + 0.6), (3.8, 3.6, 3.5), p=2.2)
     rig.part(name, g, coat)
-    fx = x2 + (0.8 if front else 2.4)
+    fx = x2 + (0.3 if front else 2.4)
     g = Geo().capsule((x2, y, kz), (fx, y, fz), 3.4, 3.1)
     rig.part(f"{name}2", g, points)
     g = Geo().blob((fx - 0.5, y, fz + 0.2), (4.2, 4.2, 3.0), p=2.2)

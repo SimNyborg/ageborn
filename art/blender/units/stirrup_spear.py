@@ -2,10 +2,11 @@
 
 ART PILOT (6.11): not in the manifest, the content or render_all; rendered only by tools/samurai_pilot_sheet.py.
 
-Look (6.1-6.4, the cultural review's guards): a mounted samurai on the stocky native horse (short legs, a round barrel,
-a thick neck, a big head, a heavy mane and forelock; never the Destrier's build), a dun with dark points and a dorsal
-stripe, no caparison: a lacquer saddle with big leather flaps, slipper stirrups, and team tassels on the breast strap
-and the crupper. The rider (1.2x the horse's scale) wears the close laced cuirass of his class with small squared
+Look (6.1-6.4, the cultural review's guards): a mounted samurai on the stocky native horse (short legs, a round barrel
+longer than the horse is tall, a thick neck raised at about 48 degrees, a big head with the muzzle forward and down, a
+heavy mane and forelock; never the Destrier's build), a dun with dark points, a dark muzzle and a dorsal stripe, no
+caparison: a lacquer saddle with short leather flaps (the belly line shows), slipper stirrups, and team tassels hung
+high on the breast strap and the crupper. The rider (1.2x the horse's scale) wears the close laced cuirass of his class with small squared
 shoulder guards and a laced skirt over the saddle, a helmet with a medium laced neck guard and a crest of a plain
 half-open fan (never a disc or a crescent), and the back banner with the side's ring or diamond. He carries a straight
 spear with a long bright blade and a team tassel at its collar. The face is bare (the shared kit's lean, a droopy
@@ -14,8 +15,8 @@ moustache and a goatee).
 Animation (6.4; timing as the Destrier Knight's heavy contract, 1230 ms, impactAt 0.4634):
   idle    the horse shakes its heavy mane and stamps, the rider sits with the spear sloped up, blink
   walk    walk v3 trot at ground speed (card 60 x 1.25 = 75 lu/s), 740 ms; the rider posts a frame late
-  attack  RISING THRUST: the horse gathers while the rider rises in the stirrups and lifts the spear high over his
-          head, the point cocked forward (the held extreme), then drives it down two-handed at the target as the
+  attack  RISING THRUST: the horse gathers while the rider stands in the stirrups and lifts the spear high, the
+          point cocked forward and down (the held extreme), then drives it down two-handed at the target as the
           horse lunges (a streak smear), impact lines and dust, the spear comes back up to the slope
   hit     the horse tosses its head, the rider rocks back and squeezes his eyes
   die     D5 unhorsed: the horse rears, the rider is thrown off the back, the horse buckles and flops down
@@ -46,18 +47,18 @@ NO_RETIME = True
 COAT = "#8A7461"          # a dun
 COAT_DK = "#71604F"
 COAT_LT = "#A08A76"
-POINTS = "#3A3330"
-MANE = "#2E2724"
+POINTS = "#4A403A"
+MANE = "#3B322D"
 HOOF = "#2F2E30"
 DARK = "#23262E"
 EYE = "#FAF6EE"
-NOSE = "#6E5C50"
+NOSE = "#54463C"           # the dun's dark muzzle ends the face clearly at 62 px
 LEATHER = "#5E4A3C"
 
 HEAD_TYPE = H.card("shogun", "lean", look=(0.3, 0.0))
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#E0B490", H.HAIRS["black"])
 HAKAMA = S.RED
-SLEEVE = "#5A5F6C"
+SLEEVE = "#6C7282"
 
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_BEAST
@@ -95,16 +96,17 @@ def build(rig):
         LEGS[key] = GT.Leg(name, f"{name}2", end, bend=1.0 if front else -1.0)
         rig.track(f"_foot_{key}", f"{name}2", end)
 
-    # the round barrel and a deep chest, a dark dorsal stripe
+    # the round barrel, longer than the horse is tall, a deep chest and a round rump, a dark dorsal stripe, and a
+    # lighter belly so the belly line reads above the legs
     g = Geo().blob(n["barrel"], n["barrel_r"], p=2.15)
-    g.blob((12.0, 0, 35.5), (10.6, 12.2, 11.6), p=2.2)
-    g.blob((-13.5, 0, 36.0), (9.6, 11.8, 10.8), p=2.2)          # the round rump
+    g.blob((17.5, 0, 35.8), (10.6, 12.2, 11.6), p=2.2)
+    g.blob((-19.0, 0, 36.2), (9.8, 11.8, 10.8), p=2.2)          # the round rump
     bface = F.Face(rig, "horse", [Geo().blob(n["barrel"], n["barrel_r"], p=2.15)])
     rig.part("horse", g, COAT)
-    g = Geo().capsule((-20.0, -0.4, 45.2), (9.0, -0.4, 46.0), 1.4)
+    g = Geo().capsule((-25.5, -0.4, 45.2), (12.0, -0.4, 46.0), 1.4)
     rig.part("horse", g, COAT_DK, outline=0, highlight=False)
-    MW.seam(rig, "horse", bface, [(-8.0, 26.6), (0.0, 25.4), (8.0, 26.2)], fill=COAT_DK, w=1.0)
-    # the saddle: lacquer tree with gold rims, big leather flaps hanging down the flanks, a girth
+    MW.seam(rig, "horse", bface, [(-13.0, 27.2), (-4.4, 25.4), (4.4, 25.2), (13.0, 26.6)], fill=COAT_LT, w=1.6)
+    # the saddle: lacquer tree with gold rims, short leather flaps (the belly line shows under them), a girth
     g = Geo().blob((-1.5, 0, 46.8), (10.5, 9.0, 3.0), p=2.6)
     g.blob((8.4, 0, 49.0), (2.2, 8.0, 3.6), p=2.4)
     g.blob((-11.0, 0, 49.4), (2.4, 8.4, 4.0), p=2.4)
@@ -115,48 +117,55 @@ def build(rig):
                 squash=(1.0, 3.4))
     rig.part("horse", g, S.OLDGOLD, finish="metal", outline=0.4)     # the gold rims of the saddle's bows
     for y in (-12.0, 12.0):
-        g = Geo().blob((-1.5, y, 38.5), (9.4, 0.9, 7.2), p=3.2)
+        g = Geo().blob((-1.5, y, 41.4), (8.2, 0.9, 5.0), p=3.2)
         rig.part("horse", g, LEATHER, outline=0.7)
-        g = Geo().blob((-1.5, y * 1.04, 33.0), (9.6, 0.9, 1.4), p=3.0)
+        g = Geo().blob((-1.5, y * 1.04, 36.8), (8.4, 0.9, 1.1), p=3.0)
         rig.part("horse", g, S.OLDGOLD, finish="metal", outline=0)
-    g = Geo().capsule((5.0, -12.6, 46.0), (5.6, -12.6, 23.8), 1.1)
-    rig.part("horse", g, S.HEMP_DK, outline=0.4)
+    g = Geo().capsule((5.0, -12.4, 44.0), (5.4, -11.6, 24.6), 0.9)
+    rig.part("horse", g, S.HEMP_DK, outline=0.3)
     # the breast strap and the crupper with big team tassels (the horse's share of the team zone)
-    chest = Geo().blob((12.0, 0, 35.5), (11.0, 12.6, 12.0), p=2.2)
-    MW.seam(rig, "horse", F.Face(rig, "horse", [chest]), [(9.0, 44.0), (15.5, 41.0), (20.5, 36.5), (22.0, 31.5)],
-            w=3.2, team=True)
-    rump = Geo().blob((-13.5, 0, 36.0), (10.0, 12.2, 11.2), p=2.2)
+    chest = Geo().blob((17.5, 0, 35.8), (11.0, 12.6, 12.0), p=2.2)
+    MW.seam(rig, "horse", F.Face(rig, "horse", [chest]), [(14.0, 45.0), (20.5, 42.0), (25.5, 37.5), (27.5, 32.5)],
+            w=4.4, team=True)
+    rump = Geo().blob((-19.0, 0, 36.2), (10.2, 12.2, 11.2), p=2.2)
     rf = F.Face(rig, "horse", [rump])
-    MW.seam(rig, "horse", rf, [(-11.6, 46.0), (-17.0, 44.0), (-21.6, 39.6), (-23.6, 34.0)], w=3.2, team=True)
-    MW.seam(rig, "horse", rf, [(-6.0, 45.0), (-9.0, 40.0), (-12.0, 36.5), (-18.0, 35.0), (-23.0, 34.6)],
+    MW.seam(rig, "horse", rf, [(-15.0, 46.6), (-21.0, 45.4), (-26.6, 41.6), (-29.4, 36.0)], w=4.6, team=True)
+    MW.seam(rig, "horse", rf, [(-9.0, 46.0), (-13.0, 42.4), (-18.0, 40.0), (-24.0, 39.2), (-29.0, 38.6)],
             fill=S.LACQUER, w=1.3)
-    for (x, zz), joint in (((-12.5, 39.5), "horse"), ((-19.5, 37.5), "horse"), ((17.6, 38.6), "horse"),
-                           ((21.0, 33.6), "horse")):
+    # big team tassels, hung high on the strap and the crupper so the belly line stays clear under them
+    for (x, zz), ln in (((-17.0, 43.0), 7.6), ((-23.6, 41.4), 7.4), ((-28.6, 38.0), 6.8), ((16.6, 43.0), 7.6),
+                        ((21.6, 40.4), 7.2)):
         c = (x, -12.8 if x < 0 else -12.4, zz)
         g = Geo().sphere(c, 1.4, cuts=2)
-        rig.part(joint, g, S.LACQUER, outline=0.4)
-        g = Geo().lathe([(1.3, 0.0), (3.0, -3.4), (3.3, -7.4), (2.2, -9.4), (0.0, -9.9)], c, segs=12)
-        rig.part(joint, g, team=True, outline=0.7)
-        g = Geo().lathe([(2.68, -2.6), (2.95, -3.4), (2.75, -4.2)], c, segs=12)
-        look.team_part(rig, joint, g, outline=0)
+        rig.part("horse", g, S.LACQUER, outline=0.4)
+        k = ln / 9.9
+        g = Geo().lathe([(1.3, 0.0), (3.4, -3.4 * k), (3.7, -7.4 * k), (2.5, -9.4 * k), (0.0, -9.9 * k)], c, segs=12)
+        rig.part("horse", g, team=True, outline=0.7)
+        g = Geo().lathe([(3.08, -2.6 * k), (3.35, -3.4 * k), (3.15, -4.2 * k)], c, segs=12)
+        look.team_part(rig, "horse", g, outline=0)
 
-    # the thick neck with a heavy mane, the big head (1.3x) with a forelock: the Destrier's head pieces moved
-    # (dx, dz) = (-4, -9) onto the lower native frame, the neck thicker and shorter
+    # the thick neck raised at about 48 degrees with a heavy mane, the big head with a forelock: the Destrier's
+    # head pieces moved (dx, dz) = (7, -4) onto the native frame at 1.15x, so the poll sits at the rider's elbow and the
+    # muzzle points forward and down, well clear of the chest (review round 1, item 1)
     def q(x, y, zz):
-        return (x + 1.5, y, zz - 6.0)
-    rig.joint("neck", "horse", (17.0, 0, 42.0))
-    rig.joint("hhead", "neck", q(32, 0, 65), scale=1.3)
-    g = Geo().capsule((15.5, 0, 38.0), q(30, 0, 63), 11.4, 7.6)
+        return (x + 7.0, y, zz - 4.0)
+    rig.joint("neck", "horse", (21.0, 0, 42.0))
+    rig.joint("hhead", "neck", q(32, 0, 65), scale=1.15)
+    g = Geo().capsule((18.0, 0, 37.5), q(30, 0, 62), 11.0, 7.2)
     rig.part("neck", g, COAT)
-    g = Geo().capsule(q(19.5, -5.8, 52.0), q(25.6, -5.2, 61.0), 2.8, 2.0)
+    # the neck's lit crest plane under the mane
+    g = Geo().capsule((19.5, -1.2, 46.0), q(27.6, -1.0, 63.0), 6.6, 4.4)
+    g.clip((0, -7.2, 0), (0, -1, 0))
     rig.part("neck", g, COAT_LT, outline=0)
-    g = Geo()
-    for i in range(6):
-        t = i / 5
-        g.blob(q(14.5 + 14 * t, 0, 57.5 + 13 * t), (6.4, 4.4, 5.8 - 1.2 * t), p=2.1, rot=(0, -35, 0))
-    for t in (0.05, 0.3, 0.55, 0.8):                         # heavy locks falling over the near side
-        g.blob(q(15.5 + 13 * t, -4.6, 54.0 + 13 * t), (4.0, 1.8, 5.0), p=2.1, rot=(0, -30, 0))
+    # the heavy mane as one roached crest along the top of the neck (not a row of lumps), the forelock on the head
+    g = Geo().capsule((13.0, 0, 50.0), (36.0, 0, 69.5), 5.0, 3.2)
+    g.capsule((13.0, 0, 50.0), (7.0, 0, 46.6), 5.0, 3.4)
     rig.part("neck", g, MANE, finish="hair")
+    g = Geo()
+    for t in (0.2, 0.55):                                    # two heavy locks falling over the near side
+        a = (14.0 + 22.0 * t, -3.6, 50.0 + 19.5 * t)
+        g.capsule(a, (a[0] + 2.4, -4.6, a[2] - 5.6), 2.0, 1.0)
+    rig.part("neck", g, MANE, finish="hair", outline=0)
     head = Geo().blob(q(38, 0, 63), (12.0, 6.8, 7.6), p=2.4, rot=(0, 40, 0))
     head.blob(q(45.4, 0, 55.6), (6.8, 6.4, 6.2), p=2.2)
     head.blob(q(33.0, 0, 62.0), (6.8, 7.0, 6.6), p=2.2)
@@ -184,16 +193,13 @@ def build(rig):
     g = Geo().capsule(q(47.5, -5.8, 52.5), q(47.5, 5.8, 52.5), 1.3)
     rig.part("hhead", g, S.IRON_HI, finish="metal", outline=0.7)
     hf.mouths(K.scr(hf, q(48.0, -6.0, 50.8)), 5.0)
-    # a team tassel hanging under the jaw from the throat latch
-    c = q(36.0, -4.0, 57.6)
-    g = Geo().lathe([(0.9, 0.0), (2.0, -2.0), (2.2, -4.6), (1.4, -6.0), (0.0, -6.4)], c, segs=12)
-    rig.part("hhead", g, team=True, outline=0.6)
+    # (no tassel under the jaw: it filled the throat, the gap that makes the head read as a horse's at 62 px)
     rig.secondary("forelock", "hhead", q(31.0, 0, 71.0), q(37.5, 0, 62.5), max_deg=16, gain=1.2)
     g = Geo().capsule(q(31.0, -1.0, 71.0), q(35.0, -1.8, 67.0), 3.2, 2.6)
     g.capsule(q(35.0, -1.8, 67.0), q(37.8, -2.2, 62.6), 2.6, 1.1)
     rig.part("forelock", g, MANE, finish="hair")
-    rig.secondary("tail", "horse", (-22, 0, 42), (-27, 0, 24), max_deg=16, gain=1.1)
-    g = Geo().capsule((-22, 0, 42), (-27, 0, 35), 3.4, 4.2).capsule((-27, 0, 35), (-28, 0, 24), 4.2, 2.0)
+    rig.secondary("tail", "horse", (-27.5, 0, 42), (-32.5, 0, 24), max_deg=16, gain=1.1)
+    g = Geo().capsule((-27.5, 0, 42), (-32.5, 0, 35), 3.4, 4.2).capsule((-32.5, 0, 35), (-33.5, 0, 24), 4.2, 2.0)
     rig.part("tail", g, MANE, finish="hair")
 
     # the rider (1.2x about the saddle)
@@ -201,7 +207,7 @@ def build(rig):
     rig.joint("ktorso", "rider", (-1, 0, z(58)))
     rig.joint("khead", "ktorso", (0, 0, z(79)))
     # the back banner first (behind him)
-    S.sashimono(rig, "ktorso", (-10.6, z(66.0)), z(110.0), flag=(12.8, 25.0), crest_r=3.7, y=2.0)
+    S.sashimono(rig, "ktorso", (-10.6, z(66.0)), z(111.0), flag=(14.0, 26.6), crest_r=3.9, y=2.0)
     # the near leg: trousers, a shin guard, the slipper stirrup
     g = Geo().capsule((-1, -8.5, z(58)), (8, -11.5, z(52)), 5.2, 4.6)
     rig.part("rider", g, HAKAMA)
@@ -224,7 +230,7 @@ def build(rig):
     H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(1.5, 0, z(87)), r=(8.8, 8.4, 8.6), cx=8.8, cz=z(87.0),
            nose=(10.4, -0.5, z(85.8)), eye_dy=(-3.6, 3.2), eye_r=(3.0, 2.8, 3.3), pupil_r=(1.2, 1.7, 2.0),
            mouth_x=9.6, mouth_dz=-5.2, mouth_w=4.2, capped=True, joint="khead", brow_hex=HAIR)
-    S.kabuto(rig, "khead", c=(1.0, 0.0, z(91.2)), r=(9.8, 9.4, 8.0), crest="fan")
+    S.kabuto(rig, "khead", c=(1.0, 0.0, z(92.4)), r=(9.8, 9.4, 8.0), crest="fan")
 
     # the far arm: on the reins (it joins the spear on the thrust)
     rig.joint("karm_l", "ktorso", (0, 10.5, z(77)))
@@ -276,7 +282,7 @@ def spear_at(pose, deg):
 
 KR0, KF0 = 24.0, 44.0
 STANCE = {"karm_l": {"r": 22}, "kfore_l": {"r": 20}, "karm_r": {"r": KR0}, "kfore_r": {"r": KF0},
-          "neck": {"r": -8}, "hhead": {"r": 6}}
+          "neck": {"r": 10}, "hhead": {"r": 2}}
 IDLE_SPEAR = 60.0
 HX = (0.0, 0.0, 34.0)
 HOOF_B = (-16.0, 0.0, 0.0)
@@ -353,12 +359,16 @@ LBL = [(2, 0), (4, 2), (10, 6), (16, 8), (-32, 0), (-26, 14), (-12, 0), (10, 0),
 NECK = [2, -2, 6, 10, -6, -10, 6, 10, 4, 0]
 HHEAD = [0, 4, -4, -6, 4, 6, -8, -10, -2, 0]
 KT = [2, 4, 8, 10, 0, -10, -22, -18, -6, 0]           # rider lean (+ back)
-RZ = [0, 1.0, 3.5, 5.0, 4.0, 2.0, -1.0, -0.5, 0.0, 0.0]   # rises in the stirrups
-KARM_R = [30, 80, 140, 160, 140, 110, 64, 56, 40, KR0]
-KFORE_R = [50, 80, 110, 130, 90, 50, 20, 24, 40, KF0]
-KARM_L = [22, 40, 100, 130, 120, 90, 50, 44, 30, 22]
-KFORE_L = [20, 40, 90, 110, 80, 40, 14, 18, 20, 20]
-SP = [74, 60, 20, 6, -8, -18, -30, -34, 20, IDLE_SPEAR - 4]
+RZ = [0, 1.0, 4.5, 7.0, 5.0, 2.0, -1.0, -0.5, 0.0, 0.0]   # rises in the stirrups
+# both hands go up over the helmet on the rise and the hold (upper arm about 70 deg, forearm straight up), then
+# drive forward and down through the thrust
+KARM_R = [30, 70, 130, 166, 140, 106, 84, 75, 40, KR0]
+KFORE_R = [50, 10, -14, -12, -56, -62, -42, -59, 40, KF0]
+KARM_L = [22, 40, 122, 158, 134, 100, 80, 70, 30, 22]
+KFORE_L = [20, 20, -10, -8, -52, -58, -40, -56, 20, 20]
+# the held extreme (3): standing in the stirrups, the spear high over his head with the point cocked forward and down
+# at the target (6.3, 6.4; review item 10: it was a level couch), then driven down two-handed
+SP = [74, 60, 8, -22, -27, -30, -32, -34, 20, IDLE_SPEAR - 4]
 A_TAIL = [0, 4, 8, 10, -12, -16, -8, 6, 4, 0]
 
 
@@ -447,7 +457,7 @@ def _die(k):
         "karm_l": {"r": [20, 60, 120, 80, 40, 40, 40, 40][k]},
         "karm_r": {"r": [10, 40, 90, 60, 30, 30, 30, 30][k]},
         "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
-        "banner": {"r": [0, 6, 40, 10, 2, -12, -12, -12][k]},
+        "banner": {"r": [0, 6, 40, 10, 2, -2, -4, -4][k]},
     })
     pose = spear_at(pose, [IDLE_SPEAR + 8, IDLE_SPEAR + 20, 120, 150, 168, 174, 174, 174][k])
     if k == 0:

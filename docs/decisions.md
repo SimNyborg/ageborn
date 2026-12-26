@@ -5423,3 +5423,18 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## Samurai Age art pilot, round 2 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 1 FIX (`docs/feedback/samurai-pilot.md`); details and boards in
+`docs/reports/cloud-samurai-pilot.md` (round 2). Art only, nothing in the manifest, content or sim.
+
+- **The lacquer black is #312C2A, not item15 6.1's #23201F** (its lit edge #6A615B): at #23201F the samurai sat a
+  value step under every neighbour at 62 px. It stays the darkest large colour in the game and the age's tell.
+- **The Foot Samurai's crest is a single gilt bamboo culm** (6.3's object from the age's kit), with no leaf and no
+  pair of side horns (both read as ears or antlers at 62 px); the kit's `horns` option is removed.
+- **The Tenshu's team zone is the parapet nobori and two tall banners at the plinth's edges**, flying clear of the
+  roofs and the mounts; there is no curtain on the base (6.2, 6.6; the 6.10 ledger keeps the one curtain camp for
+  the Curtain Camp skin).
+- **The yumi is 1.35x the archer's height, gripped a third of the way up, one dark limb line and a thin light string
+  with no outline**, and changes shape with the draw (a D at full draw).
