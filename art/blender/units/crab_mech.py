@@ -202,7 +202,7 @@ def _mark_spots(rig):
     stripe on the hull's flank; the hardlight vane on top of the hull as its finial; the hardlight ribbons from the
     back of the hull"""
     rig.mark_spot_at("token", "hull", 6.0, 49.0, 12.0, 4, "stripe")
-    rig.mark_spot("crest", "hull", (8.0, -2.0, 70.0), 20.5, 7, "vane")
+    rig.mark_spot("crest", "hull", (7.0, -2.0, 57.0), 20.5, 7, "vane")   # body-scaled by S: the mast on the shell top
     rig.mark_spot_at("motion", "hull", -30.0, 56.0, 20.0, 10, "hardlight", team=True, turn=-50)
 
 

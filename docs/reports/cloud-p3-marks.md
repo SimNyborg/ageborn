@@ -691,6 +691,27 @@ read; the chimes read as a small hanging cluster.
 All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` is the infantry and
 the Golem, `-b` the rest.
 
+## FIX round (review of the Future and Cosmic rounds)
+
+Merged main-ipy06f (bebb6b7e) into p3-marks first; the merge was clean.
+
+- **S2, the Crab Mech's vane floated above its shell.** The same scale trap as in Cosmic: the crab is built under a
+  body joint scaled by S = 1.15, so the crest's char-space position was scaled again. It is now given in unscaled
+  space, (7, -2, 57), with the mast's root on the shell top, and commented "body-scaled by S". Checked at DPR 2 in idle,
+  walk and attack, and in battle at 844x390 DPR 2 and 1280x720: the vane stands on the shell in every frame. The crab
+  now also passes its anchor self-check.
+- **S2, the Star Legionnaire's spire came off the helmet in attack.** Its root sat in the air in front of the violet
+  fin. It now sits on the fin's tip, (-5.5, -2, 75.5). Checked at DPR 2 in attack, attack_c and hit: the spire rises
+  from the point of the fin, and it stays seated when the head pitches forward.
+- **Nits.** The Void Skimmer's chimes moved behind the helmet, (-10, 58), seen in every idle and walk frame; they no
+  longer hang over the shoulder pad. Its stud is at (-9, 30), the back plate its docstring names (the belt spots on
+  the other troops are at z 19-22), so the docstring stays. `MARK_ASSETS` lists the kits in age order. The Golem's
+  chimes and the spire tip near the lifted HP bar are left as they are (both optional, neither covers anything).
+- **A test for the crest root.** Considered and left for now: the marks bundle carries where each mark is drawn and
+  how much of it is seen, not the body's outline, so a touch test needs the probe to record the body's edge at each
+  crest root first. I would add that to the Blender probe as its own small step if wanted.
+- Checks: typecheck and eslint clean; full vitest 11,128 passed, 3 skipped; the build is clean.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).

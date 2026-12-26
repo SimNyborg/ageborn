@@ -374,7 +374,7 @@ def _mark_spots(rig):
     (the second form, since the helmet already wears a crest ridge) standing on its crown, the crystal chimes
     hanging from the back of the helmet's point, clear of the plume"""
     rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
-    rig.mark_spot("crest", "head", (2.0, -2.0, 76.8), 18.0, 7, "spire")
+    rig.mark_spot("crest", "head", (-5.5, -2.0, 75.5), 18.0, 7, "spire")   # seated on the fin's tip
     rig.mark_spot_at("motion", "head", -4.0, 66.0, 19.0, 10, "chimes", turn=-30, surface=False)
 
 

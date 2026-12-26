@@ -151,7 +151,7 @@ def _mark_spots(rig):
     swept back, the crystal chimes hanging from the back of the helmet"""
     rig.mark_spot_at("token", "torso", -9.0, 30.0, 7.5, 4, "stud")
     rig.mark_spot("crest", "head", (2.0, -2.0, 62.3), 14.0, 7, "shards")
-    rig.mark_spot_at("motion", "head", -8.0, 43.3, 19.0, 10, "chimes", turn=-30, surface=False)
+    rig.mark_spot_at("motion", "head", -10.0, 58.0, 19.0, 10, "chimes", turn=-30, surface=False, team=True)
 
 
 def _damage_spots(rig):
