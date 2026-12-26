@@ -5757,3 +5757,15 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
 - **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
   chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
   (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+- **An era sheet is compacted once decoded** (D12): its one-shots are copied out at the context's rate and its bed at
+  half that rate (`audio/halfRate.ts`, a half-band filter run in 4 ms slices; `files.ts` `compactSheet`), and the
+  decoded sheet is let go of: 8.9 MB becomes 6.0 MB at 48 kHz. The beds hold more than 99% of their energy under
+  2 kHz, and played back through Chromium the halved bed differs from the original by -40 to -54 dB. The files
+  themselves (Ogg and AAC) are unchanged: their masters are not in the repo, and re-encoding the lossy files would
+  add a generation of loss. A sheet compacts only when its looped beds come after all its one-shots (the era sheets;
+  the battle sheet's bed sits among its sounds and stays whole). An era sheet now also goes the moment its faded bed
+  stops, not at the next 5 s idle check.
+- **The memory budget sees decoded audio** (D12): the dev hook's `memory()` adds `withAudio` and the audio stats
+  carry the context's sample rate; `tests/e2e/memory.spec.ts` unlocks the audio with a key press and checks the war's
+  decoded audio (240 MB at 48 kHz) and the era sheets held at once (13 MB at 48 kHz: two compacted sheets fit, two
+  whole ones do not).
