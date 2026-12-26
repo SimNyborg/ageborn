@@ -273,14 +273,22 @@ test.describe('the game held upright (item 60)', () => {
         }).length,
       );
     expect(await covers(), 'no cover while sideways').toBe(0);
+    // the cover's line is an alert (as the RotateOverlay it replaced), empty while sideways (R5 review R5)
+    const line = () => page.evaluate(() => {
+      const el = document.querySelector('#splash .sp-line');
+      return { role: el?.getAttribute('role') ?? null, text: el?.textContent ?? '' };
+    });
+    expect(await line()).toEqual({ role: 'alert', text: '' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(covers, { message: 'exactly one cover upright' }).toBe(1);
+    await expect.poll(line, { message: 'upright, the alert says why' }).toEqual({ role: 'alert', text: 'Turn your screen sideways' });
     await expect.poll(() => dev('return r.battle.session.status.peek();')).toBe('paused');
     const tick = await dev('return r.battle.session.sim.state.tick;');
     await page.waitForTimeout(1500);
     expect(await dev('return r.battle.session.sim.state.tick;'), 'the battle does not run under the cover').toBe(tick);
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(covers).toBe(0);
+    expect((await line()).text, 'sideways again, the line empties for the next turn').toBe('');
     expect(await dev('return r.battle.session.status.peek();'), 'sideways again, the battle stays paused').toBe('paused');
     await expect(page.getByTestId('pause'), 'the pause menu waits for Resume').toBeVisible({ timeout: 15_000 });
     const held = await dev('return r.battle.session.sim.state.tick;');
