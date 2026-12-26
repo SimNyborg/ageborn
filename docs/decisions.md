@@ -5360,6 +5360,18 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
   - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
 
+## Signatures drop 1 (R2F-CONTENT): words that teach what the rules do, and the War Path's teaching node (2026-12-25)
+
+- **The captions say what the sim does.** The Stagger caption: "Heavies outlast it" (every target is staggered; drop 1
+  pushes nobody). The Cover caption and the Shield Bearer's and Footman's texts: the hit is softer, not stopped (Cover
+  is a 25% cut). The Raider caption names no side's base, since it fires for either side's raider.
+- **A Strong line names only what the card beats:** the Discus Thrower's names the Rhodian Slingers and the supports,
+  not the Hoplite (18.5); the card detail's "Weak vs Infantry" row comes back with it.
+- **A number never breaks from its unit** in drop 1's own card texts: a no-break space before "s" (the form
+  `paths.en.json` uses). Live texts that drop 1 shows unchanged keep theirs until a `t()` rule or their owner's pass.
+- **A drop can patch War Path levels** (`MetaPatch.warPathLevels`: a level's tip and its bot level). Drop 1 uses it for
+  A18.17.9's teaching node: Stone L2 teaches "Hold at the flag, then Charge. The run-up builds only on Charge." The
+  War Path line's bot levels go in the same field (SIG-LEAD, after GATES' reads).
 
 ## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
 
@@ -5423,3 +5435,15 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## R2F: drop 1's fix round, the UI track (SIG-UI, r2f-ui; 2026-12-26)
+
+- **Every card screen shows the same class rows.** The card tips (the Album, the War Plan and every tile built by
+  `cardTile`) and the battle tray's tip use `detailCounterClasses`, the card detail's rows: a class that a signature's
+  Strong or Weak line contradicts is left out everywhere, not only on the detail. The measured class table stays as it
+  is, and live cards (no signature) keep their rows.
+- **A first-seen caption follows the camera, except a warning.** An event counts only while a troop it is about is in
+  view, and a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one
+  waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
+  Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
+  subject. A caption whose family no card of the match holds starts as before.

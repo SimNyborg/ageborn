@@ -313,12 +313,14 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
   it('leaves the timers to the cards: each War Cry and Daze card states its own', () => {
     expect(s('kw.warCry.rule')).not.toMatch(/\d/);
     expect(s('kw.daze.rule')).not.toMatch(/\d|every few seconds/i);
+    // drop 1's own lines put a no-break space between a number and its unit (R2F, UI S3-2)
+    const plain = (u: UnitDef): string => desc(u).replace(/\u00a0/g, ' ');
     for (const [, u] of users('warCry')) {
       const a = u.abilities.find((x) => x.kind === 'periodicShieldAura');
-      expect(a?.kind === 'periodicShieldAura' && desc(u).includes(`Every ${a.everyMs / 1000} s`), `${u.id}: ${desc(u)}`).toBe(true);
+      expect(a?.kind === 'periodicShieldAura' && plain(u).includes(`Every ${a.everyMs / 1000} s`), `${u.id}: ${desc(u)}`).toBe(true);
     }
     expect(users('daze').length).toBeGreaterThan(0);
-    for (const [, u] of users('daze')) expect(desc(u), u.id).toMatch(/\d+(\.\d+)? s/);
+    for (const [, u] of users('daze')) expect(plain(u), u.id).toMatch(/\d+(\.\d+)? s/);
   });
 
   it('rewords Volley, Overrun, Sunder and Riders so each holds for every user', () => {

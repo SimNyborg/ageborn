@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
+import tutorial from '@/i18n/tutorial.en.json';
 import { ALBUM } from '../album';
 import { compileContent } from '../compile';
 import { ageFlavourKeyFor, albumFor, albumNoFor, applySignatures, contentFor, signatureStringKeys } from '../drops';
@@ -302,10 +303,37 @@ describe('the drop-1 strings (A18.17.9)', () => {
     for (const [id, xs] of Object.entries(UNSHOWN)) for (const x of xs) expect(unit(id).signature?.counters, id).toContain(x);
   });
 
+  it('teaches what the rules do (R2F, review d1r2-ui S2-1 to S2-3 and S3-2)', () => {
+    const hint = flattenStrings(tutorial);
+    // S2-1: the sim staggers every target (drop 1 pushes nobody), so no line says a troop shrugs the stagger off
+    expect(hint['hint.sig.shove']).toContain('Heavies outlast it');
+    expect(hint['hint.sig.shove']).not.toMatch(/shrug it off|big troops/i);
+    // S2-2: Cover softens a straight shot (its bp, a cut), it stops nothing
+    expect(ability('footman', 'cover').bp).toBeLessThan(10000);
+    expect(hint['hint.sig.cover']).toContain('take less from straight shots');
+    for (const k of ['hint.sig.cover', 'card.shield_bearer.sig.desc', 'card.footman.sig.desc', 'card.hide_shield.sig.desc']) {
+      expect(hint[k] ?? s(k), k).not.toMatch(/\bstops?\b|glance off|stick in/i);
+    }
+    expect(s('card.shield_bearer.sig.desc')).toContain('land softer');
+    expect(s('card.footman.sig.desc')).toContain('lose their bite');
+    // The Raider caption shows for either side's raider, so it names no side's base
+    expect(hint['hint.sig.raider']).toContain('to the base');
+    expect(hint['hint.sig.raider']).not.toMatch(/\byour\b/i);
+    // S2-3: the Discus Thrower's Strong line names what it beats (the Rhodian Slingers, the supports), not the Hoplite
+    expect(s('card.discus_thrower.strong')).toContain('Rhodian Slingers and supports');
+    expect(s('card.discus_thrower.strong')).not.toContain('Hoplite');
+    // S3-2: in drop 1's own card texts a number never breaks from its unit
+    for (const u of Object.values(c.units)) {
+      if (u.descKey !== `card.${u.id}.sig.desc`) continue;
+      expect(s(u.descKey), u.id).not.toMatch(/\d s\b/);
+    }
+  });
+
   it('spells out the numbers the data holds', () => {
     const d = (id: string): string => s(`card.${id}.sig.desc`);
     const pct = (bp: number): string => `${bp / 100}%`;
-    const secs = (ms: number): string => `${ms / 1000} s`;
+    // A number and its unit never break apart (R2F, UI S3-2): a no-break space before "s"
+    const secs = (ms: number): string => `${ms / 1000}\u00a0s`;
     const WORDS: Record<number, string> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' };
     const slow = (id: string) => a0(id)?.onHit?.find((x) => x.kind === 'slow');
     expect(d('bolas_thrower')).toContain(`${pct(slow('bolas_thrower')?.magnitudeBp ?? 0)} for ${secs(slow('bolas_thrower')?.durationMs ?? 0)}`);
@@ -324,7 +352,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect(d('ursa_paladin')).toContain(`for ${secs(roar.freezeMs)}`);
     expect(roar.legendaryFreezeMs * 2).toBe(roar.freezeMs);
     expect(d('ursa_paladin')).toContain(`cleaves ${WORDS[a0('ursa_paladin')?.cleave?.count ?? 0]}`);
-    expect(d('scorpion')).toContain(`up to ${a0('scorpion')?.pierce?.count}`);
+    // a count of troops is a word (copy guide; R2F, UI S3-3)
+    expect(d('scorpion')).toContain(`up to ${WORDS[a0('scorpion')?.pierce?.count ?? 0]} in a row`);
     for (const id of ['scorpion', 'mangonel_cart']) expect(d(id), id).toContain(`closer than ${a0(id)?.minRange}`);
     expect(d('brigand')).toContain(`steals ${ability('brigand', 'raider').plunderGold} gold`);
     expect(d('crossbowman')).toContain(`${pct((a0('crossbowman')?.mods?.find((m) => m.vs === 'armored')?.bp ?? 0) - 10000)} harder`);
@@ -340,9 +369,9 @@ describe('the drop-1 strings (A18.17.9)', () => {
     // "about N s" of aim: the 70% windup of the interval, within a tenth of a second
     const aim = (id: string): number => ((a0(id)?.intervalMs ?? 0) * (a0(id)?.windupPct ?? 0)) / 100 / 1000;
     expect(Math.abs(aim('belly_bowman') - 1.4)).toBeLessThan(0.1);
-    expect(d('belly_bowman')).toContain('about 1.4 s');
+    expect(d('belly_bowman')).toContain('about 1.4\u00a0s');
     expect(Math.abs(aim('crossbowman') - 1.8)).toBeLessThan(0.1);
-    expect(d('crossbowman')).toContain('about 1.8 s');
+    expect(d('crossbowman')).toContain('about 1.8\u00a0s');
     const shell = ability('legion', 'testudo');
     const legionDesc = s('card.legion.desc');
     expect(legionDesc).toContain(`Squad ×${unit('legion').squad?.count}`);
@@ -393,7 +422,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect(criers.length).toBeGreaterThan(1);
     for (const u of criers) {
       const cry = u.abilities.find((a) => a.kind === 'periodicShieldAura') as Extract<AbilityDef, { kind: 'periodicShieldAura' }>;
-      expect(s(u.descKey), u.id).toContain(`Every ${cry.everyMs / 1000} s`);
+      // drop 1's own lines put a no-break space before the unit (R2F); the live and drop-2 lines a plain one
+      expect(s(u.descKey).replace(/\u00a0/g, ' '), u.id).toContain(`Every ${cry.everyMs / 1000} s`);
     }
     expect(s('kw.warCry.rule')).not.toMatch(/\d/);
     expect(s('card.elk_chieftain.sig.desc')).toContain('rallies the troops around it');
