@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 338d6a1d (push 18: round 3's loss-moon nit, after merging main; then the plan for phase 4)
+READY FOR REVIEW: 293c5293 (push 19: phase 4a-4b, the Samurai Age's exploit proxies, `draw.off` and the bait check harness, with a first measurement)
 
-Earlier: c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -566,6 +566,46 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
 - **4e, the first measured pass:** the G5 and G8 rows on the regenerated matrix, reported, with Lady Angler's numbers;
   tuning levers per 9.3, in `SHOGUN` data only.
 
+## Push 19 (phase 4a-4b: the age's exploit proxies, `draw.off`, the bait check harness)
+
+- **293c5293** (tools only; no `src/` file changes, so every content hash, golden and `SIM_VERSION` stays):
+  - `tools/proxies.ts`: `mono_draw`, `draw_hold` and `spot_ball` (4.10 G5), roles read from fields (`isDraw` in
+    `roles.ts`, `hasCover`, `isMarker`, `isLongRange`, `isSiegeRange`); `SHOGUN_PROXIES`. In ages without the cards
+    each plays its baseline-shaped plan. On the Samurai Age: `draw_hold` fields Bamboo Bearer, Whistle Archer,
+    Stirrup Spear, Teppo Gunner, Wound Doctor and Foot Samurai; `spot_ball` adds the Province Breaker and the Far Shot.
+  - `tools/exploits.ts`: they join only an `exploits --shogun` run, which also plays `short.bronze` and
+    `short.medieval` (`SHOGUN_FORMATS`: plain Short War never reaches the age). Gates: `mono_draw` ≤ 35%; `draw_hold`
+    ≤ 45% and ≤ `flag_ball` + 2; `spot_ball` ≤ 45% and ≤ `longrange_ball` + 2 (controls ride along). 4.10's "turtle
+    band" is read as the held balls are since PLAN 10.1 decision 4 (no floor). The gate table puts their rows in G5.
+  - `tools/signatures/variants.ts`: `draw.off` and `draw.off.<card>`.
+  - `tools/signatures/firstCut.ts`: 4.10's bait check. Four Foot Samurai hold at 450; Pike Pair then Stirrup Spear two
+    seconds later (bait arm) against the reverse order (plain arm), 200 gold each, the samurai's 200 too; the same pair
+    on `draw.off`; gate ≥ 15 points. `scenarios.ts`'s lane runner gained `LaneGroup.delayMs` and counts cuts, caught
+    cuts and sheathes; set-ups without a delay are unchanged (tested).
+  - Tests: `tools/test/shogunProxies.test.ts` (10) and `tools/test/shogunFirstCut.test.ts` (6).
+- **Finding 1: the First Cut does not fire in the sim yet.** `UnitState.draw` is set to `ready` at spawn and nothing
+  reads it (the kind is built inert, 9.1 step 2; the sim's First Cut is SIM-C3's, not this branch's). So the bait check
+  says "cannot judge" (`pass: null`: 0 cuts in every arm, the control pair scores the same), and `draw.off` gives the
+  exploit rows to the match (same numbers below). The bait check turns live the moment the sim plays the cut.
+- **Finding 2: held balls gain in the age's windows**, before any cut (100 matches a row vs tier VII; `short.bronze` /
+  `short.medieval` / `standard`):
+
+  | Proxy | `--shogun` | Merged drop 2 without the age | Gate |
+  |---|---|---|---|
+  | `mono_draw` | 2.0 / 1.0 / 4.0% | n/a | ≤ 35%: pass |
+  | `draw_hold` | 49.5 / 60.0 / 32.0% | n/a | ≤ 45% fails twice; ≤ `flag_ball` + 2 fails three times |
+  | `spot_ball` | 62.0 / 67.0 / 47.0% | n/a | ≤ 45% fails three times; ≤ `longrange_ball` + 2 passes |
+  | `flag_ball` (control) | 40.0 / 53.5 / 24.0% | 33.5 / 28.0 / 11.0% | |
+  | `longrange_ball` (control) | 86.0 / 83.0 / 65.0% | 72.0 / 71.0 / 39.0% | |
+
+  The formats share names but not ages (the age replaces a later one in each window), so the right column is a
+  reference, not a twin. `marks.off` moves no row past its noise: the Whistle Archer's marks are not the cause.
+  `longrange_ball` is over 45% on the merged content without the age too (pre-existing; SIG-AI's row). Reports:
+  `exploits.md` in the scratchpad runs, not committed (`sim-out` is not tracked).
+- Checks on 293c5293: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; `vitest tools` 47 files,
+  563 tests pass; full vitest 593 files (592 passed, 1 skipped), 11,552 tests passed and 3 skipped; `npm run build`
+  exit 0.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -577,9 +617,10 @@ economy); the `?dev=1&merge=1` app preview and screens gallery; the English stri
 with the drop-3 field list as data. Phase 2: the UI behind the switch. Phase 3, behind `SHOGUN_LIVE`: the Samurai
 Age's content overlay (3a), its War Path region and Lady Angler (3b), the visuals and UI tables with the
 `?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's and round 3's fixes,
-with main merged; the current boss node's tag on every region.
+with main merged; the current boss node's tag on every region. Phase 4a-4b (tools): the age's three exploit proxies
+with their G5 gates, `draw.off`, and the bait check harness with a first measurement.
 
-**Last commit:** 338d6a1d (push 18), plus this report.
+**Last commit:** 293c5293 (push 19), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -612,12 +653,21 @@ with main merged; the current boss node's tag on every region.
 - At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
   `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
+- Phase 4, still to come (tools): 4c, the First Cut scenarios (`cut_charge` reported, `cut_brace`, `cut_shoot`,
+  `draw_reach`) on the lane runner, which judge only once the sim plays the cut; 4d, the golden on a fixture copy and
+  the `strength` rows with and without the First Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G5 and
+  G8 rows. 4b's bait check and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks.
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
 1. *Samurai Field powers vs A5.7* (push 10): should War Fan become an assault (a charge, like Medieval's) and Morning
    Fog a precision tool (a Suppress), so the kit has one of each, or should A5.7 allow this age's three supports?
    My proposal is the first: it keeps 3.3's names and themes and the schema's rule, and only the effect families change.
+2. *Phase 4's order* (push 19): the bait check and the First Cut rows cannot judge until the sim plays the cut, and
+   the held balls already gain in the age's windows without it. Should I (a) build 4c and 4d now and leave tuning
+   (4e) until SIM-C3's First Cut lands, or (b) start 4e on today's inert sim? My proposal is (a): tuning before the cut
+   exists would be redone, since the cut is the age's main lever against held lines (9.3). If SIM-C3 is free, the cut
+   could also come to this branch as a separate WP2 job; I have not touched `src/sim`.
 
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
