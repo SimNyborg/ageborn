@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHECK_CAP_MS,
+  CHECK_MAX_FRAMES,
   clampTop,
+  GLIDE_SCREENS,
+  glideFrom,
   LAND_TOLERANCE,
   needsCorrection,
   QUIET_FRAMES,
@@ -13,7 +16,7 @@ import {
 } from './albumJump';
 
 /** A fake clock: frames run one at a time, timers when time passes them. */
-function fakeEnv() {
+function fakeEnv(frameMs = 16) {
   let id = 0;
   let now = 0;
   const frames = new Map<number, () => void>();
@@ -25,7 +28,7 @@ function fakeEnv() {
     clearTimeout: (i) => void timers.delete(i),
   };
   const frame = () => {
-    now += 16;
+    now += frameMs;
     const due = [...frames.entries()];
     frames.clear();
     for (const [, cb] of due) cb();
@@ -47,19 +50,23 @@ function fakeEnv() {
 type Mode = 'lands' | 'short' | 'still';
 /**
  * A fake scroller. A smooth scroll moves 100 px a frame toward its goal; `short` stops it 900 px early (WebKit's
- * failure), `still` never moves it (a smooth scroll that never started). `auto` jumps at once.
+ * failure), `still` never moves it (a smooth scroll that never started). `auto` jumps at once and, as in a browser
+ * with `scrollend`, fires its own `scrollend` a frame later (review round 3 FIX 1).
  */
-function fakeScroller(mode: Mode, o: { scrollEnd?: boolean } = {}) {
+function fakeScroller(mode: Mode, o: { scrollEnd?: boolean; screen?: number } = {}) {
   const listeners = new Map<string, Set<(e: Event) => void>>();
   const calls: { top: number; behavior: string }[] = [];
   let goal: number | null = null;
+  let autoEnd = false;
   const s: JumpScroller & { tick(): void; fire(type: string, target?: unknown): void } = {
     scrollTop: 0,
-    scrollHeight: 6000,
-    clientHeight: 400,
+    // a tall screen by default, so a jump to 2400 glides all the way (the glide tests pass a short one)
+    scrollHeight: 20000,
+    clientHeight: o.screen ?? 4000,
     scrollTo(x) {
       calls.push(x);
       if (x.behavior === 'auto') {
+        if (o.scrollEnd && s.scrollTop !== x.top) autoEnd = true;
         s.scrollTop = x.top;
         goal = null;
         return;
@@ -69,6 +76,10 @@ function fakeScroller(mode: Mode, o: { scrollEnd?: boolean } = {}) {
     addEventListener: (t, fn) => void (listeners.get(t) ?? listeners.set(t, new Set()).get(t)!).add(fn),
     removeEventListener: (t, fn) => void listeners.get(t)?.delete(fn),
     tick() {
+      if (autoEnd) {
+        autoEnd = false;
+        s.fire('scrollend');
+      }
       if (goal === null) return;
       const step = Math.sign(goal - s.scrollTop) * Math.min(100, Math.abs(goal - s.scrollTop));
       s.scrollTop += step;
@@ -95,10 +106,11 @@ function run(
     wait?: boolean;
     target?: () => number;
     frames?: number;
+    screen?: number;
   } = {},
 ) {
   const clock = fakeEnv();
-  const sc = fakeScroller(mode, { scrollEnd: opt.scrollEnd });
+  const sc = fakeScroller(mode, { scrollEnd: opt.scrollEnd, ...(opt.screen ? { screen: opt.screen } : {}) });
   let result: JumpResult | null = null;
   let released = 0;
   const stop = startJump({
@@ -130,6 +142,12 @@ describe('albumJump helpers', () => {
     expect(clampTop(s, -20)).toBe(0);
     expect(clampTop(s, 300.4)).toBe(300);
     expect(clampTop(s, 900)).toBe(600);
+  });
+  it('a glide starts no farther than GLIDE_SCREENS from its target', () => {
+    expect(glideFrom(0, 2400, 400)).toBe(2400 - 400 * GLIDE_SCREENS);
+    expect(glideFrom(5000, 1000, 400)).toBe(1000 + 400 * GLIDE_SCREENS);
+    expect(glideFrom(2200, 2400, 400)).toBe(2200);
+    expect(glideFrom(0, 2400, 0)).toBe(2400);
   });
   it('corrects only past the tolerance', () => {
     expect(needsCorrection(100, 100 + LAND_TOLERANCE)).toBe(false);
@@ -167,6 +185,47 @@ describe('startJump', () => {
     });
   }
 
+  it('a long smooth jump goes instantly to the glide start, then glides in (round 3)', () => {
+    const r = run('lands', { scrollEnd: true, screen: 400 });
+    // 400 px screen: the glide starts 300 px before 2400
+    expect(r.calls).toEqual([
+      { top: 2100, behavior: 'auto' },
+      { top: 2400, behavior: 'smooth' },
+    ]);
+    expect(r.result).toEqual({ corrected: false, cancelled: false });
+    expect(r.s.scrollTop).toBe(2400);
+  });
+
+  it("the instant pre-jump's own scrollend does not end the glide, which really moves (review round 3 FIX 1)", () => {
+    const clock = fakeEnv();
+    const sc = fakeScroller('lands', { scrollEnd: true, screen: 400 });
+    let result: JumpResult | null = null;
+    startJump({ scroller: sc.s, target: () => 2400, smooth: true, wait: false, hasScrollEnd: true, env: clock.env, onEnd: (r) => (result = r) });
+    const seen: number[] = [];
+    for (let i = 0; i < 60 && result === null; i++) {
+      sc.s.tick();
+      clock.frame();
+      seen.push(sc.s.scrollTop);
+    }
+    // no instant scroll after the smooth one: the glide is not replaced by a teleport
+    expect(sc.calls).toEqual([
+      { top: 2100, behavior: 'auto' },
+      { top: 2400, behavior: 'smooth' },
+    ]);
+    expect(result).toEqual({ corrected: false, cancelled: false });
+    // at least three distinct positions between the glide start and the target
+    expect(new Set(seen.filter((t) => t > 2100 && t < 2400)).size).toBeGreaterThanOrEqual(2);
+    expect(new Set(seen.filter((t) => t >= 2100 && t <= 2400)).size).toBeGreaterThanOrEqual(3);
+    expect(sc.listening()).toBe(0);
+  });
+
+  it('a scrollend away from the target (a cut-short glide) is left to the quiet frames, then corrected', () => {
+    const r = run('short', { scrollEnd: true, screen: 400 });
+    expect(r.result).toEqual({ corrected: true, cancelled: false });
+    expect(r.s.scrollTop).toBe(2400);
+    expect(r.calls.at(-1)).toEqual({ top: 2400, behavior: 'auto' });
+  });
+
   it('settles on the quiet frames when there is no scrollend', () => {
     // 'still' settles after QUIET_FRAMES unchanged frames plus the checking frame, long before the cap
     const clock = fakeEnv();
@@ -187,10 +246,10 @@ describe('startJump', () => {
     expect(ended * 16).toBeLessThan(SETTLE_CAP_MS);
   });
 
-  it('reads the target after the measuring frame, and again after the release', () => {
-    // the target is stale (420 px placeholders) until a frame has passed, and moves again once the pass lets go
-    let frame = 0;
-    let released = false;
+  it('runs `measured` in the frame after the pass, reads the target only then, and releases at the end (round 3)', () => {
+    // the target is stale (420 px placeholders) until the measuring frame has passed and the sizes are kept
+    let measured = false;
+    const log: string[] = [];
     const clock = fakeEnv();
     const sc = fakeScroller('lands', { scrollEnd: true });
     const reads: number[] = [];
@@ -198,27 +257,55 @@ describe('startJump', () => {
     startJump({
       scroller: sc.s,
       target: () => {
-        const t = frame === 0 ? 1200 : released ? 2420 : 2400;
+        const t = measured ? 2400 : 1200;
         reads.push(t);
         return t;
       },
       smooth: true,
       wait: true,
+      measured: () => {
+        measured = true;
+        log.push('measured');
+      },
       hasScrollEnd: true,
       env: clock.env,
-      release: () => (released = true),
+      release: () => log.push('release'),
       onEnd: (r) => (result = r),
     });
     expect(sc.calls).toEqual([]); // a smooth jump waits for the measuring frame
-    for (; frame < 120 && result === null;) {
-      frame++;
+    clock.frame();
+    // the pass is gone before the scroll starts: the scroll runs over lazy sections
+    expect(log).toEqual(['measured']);
+    expect(sc.calls).toEqual([{ top: 2400, behavior: 'smooth' }]);
+    for (let i = 0; i < 120 && result === null; i++) {
       sc.s.tick();
       clock.frame();
     }
-    expect(sc.calls[0]).toEqual({ top: 2400, behavior: 'smooth' });
     expect(reads).not.toContain(1200);
-    expect(result).toEqual({ corrected: true, cancelled: false });
-    expect(sc.s.scrollTop).toBe(2420);
+    expect(result).toEqual({ corrected: false, cancelled: false });
+    expect(log).toEqual(['measured', 'release']);
+  });
+
+  it('a jump cancelled before its measuring frame never runs `measured`', () => {
+    const clock = fakeEnv();
+    const sc = fakeScroller('lands');
+    let measured = 0;
+    let released = 0;
+    const stop = startJump({
+      scroller: sc.s,
+      target: () => 2400,
+      smooth: true,
+      wait: true,
+      measured: () => measured++,
+      hasScrollEnd: false,
+      env: clock.env,
+      release: () => released++,
+    });
+    stop();
+    clock.frames(10);
+    expect([measured, released]).toEqual([0, 1]);
+    expect(sc.calls).toEqual([]);
+    expect(clock.pending()).toBe(0);
   });
 
   it('an instant jump goes at once, then again with the measured target', () => {
@@ -252,25 +339,25 @@ describe('startJump', () => {
     expect(result).toEqual({ corrected: false, cancelled: false });
   });
 
-  it('follows the target after the release while lazy sections draw in late, until it stays put (review FIX 1)', () => {
-    // after the pass goes, two sections above the landing draw in over the next frames and push the target down
-    let released = false;
+  it('follows the target after the scroll settles while lazy sections draw in late, until it stays put (review FIX 1)', () => {
+    // once the scroll has landed, two sections above the landing draw in over the next frames and push the target down
+    let landed = false;
     let after = 0;
     const clock = fakeEnv();
     const sc = fakeScroller('lands', { scrollEnd: true });
     let result: JumpResult | null = null;
     startJump({
       scroller: sc.s,
-      target: () => (!released ? 2400 : after < 2 ? 2400 : after < 4 ? 2988 : 3589),
+      target: () => (!landed ? 2400 : after < 2 ? 2400 : after < 4 ? 2988 : 3589),
       smooth: true,
       wait: false,
       hasScrollEnd: true,
       env: clock.env,
-      release: () => (released = true),
       onEnd: (r) => (result = r),
     });
     for (let i = 0; i < 200 && result === null; i++) {
-      if (released) after++;
+      if (sc.s.scrollTop === 2400) landed = true;
+      if (landed) after++;
       sc.s.tick();
       clock.frame();
     }
@@ -281,30 +368,57 @@ describe('startJump', () => {
     expect(clock.pending()).toBe(0);
   });
 
-  it('the check after the release ends on its cap if the target never stays put', () => {
-    let released = false;
+  it('the check after the scroll settles ends on its cap if the target never stays put', () => {
+    let landed = false;
     let n = 0;
     const clock = fakeEnv();
     const sc = fakeScroller('lands', { scrollEnd: true });
     let result: JumpResult | null = null;
     startJump({
       scroller: sc.s,
-      target: () => (released ? 2400 + (n++ % 2) * 50 : 2400),
+      target: () => (landed ? 2400 + (n++ % 2) * 50 : 2400),
       smooth: true,
       wait: false,
       hasScrollEnd: true,
       env: clock.env,
-      release: () => (released = true),
       onEnd: (r) => (result = r),
     });
     let frames = 0;
     for (; frames < 400 && result === null; frames++) {
+      if (sc.s.scrollTop === 2400) landed = true;
       sc.s.tick();
       clock.frame();
     }
     expect(result).toEqual({ corrected: true, cancelled: false });
     expect(clock.pending()).toBe(0);
-    expect(frames * 16).toBeLessThan(SETTLE_CAP_MS + CHECK_CAP_MS);
+    // ended by its frame count: 25 frames of scrolling, then CHECK_MAX_FRAMES checks, long before the timer
+    expect(frames).toBeLessThanOrEqual(25 + CHECK_MAX_FRAMES + 2);
+    expect(frames * 16).toBeLessThan(CHECK_CAP_MS);
+  });
+
+  it('on slow frames (250 ms each) the check still waits for sections that draw in a few frames late (round 3)', () => {
+    // a 500 ms cap used to end the check after two such frames; the sections drew in on the third
+    let landedAt = -1;
+    let i = 0;
+    const clock = fakeEnv(250);
+    const sc = fakeScroller('lands', { scrollEnd: true });
+    let result: JumpResult | null = null;
+    startJump({
+      scroller: sc.s,
+      target: () => (landedAt >= 0 && i - landedAt >= 3 ? 3589 : 2400),
+      smooth: true,
+      wait: false,
+      hasScrollEnd: true,
+      env: clock.env,
+      onEnd: (r) => (result = r),
+    });
+    for (; i < 200 && result === null; i++) {
+      if (landedAt < 0 && sc.s.scrollTop === 2400) landedAt = i;
+      sc.s.tick();
+      clock.frame();
+    }
+    expect(result).toEqual({ corrected: true, cancelled: false });
+    expect(sc.s.scrollTop).toBe(3589);
   });
 
   it('a touch the jump is told to ignore (the chip strip) does not cancel it', () => {

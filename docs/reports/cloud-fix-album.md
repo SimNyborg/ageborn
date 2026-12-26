@@ -1,6 +1,182 @@
 # Cloud builder FIX-ALBUM: report
 
-DONE. REV-ALBUM passed round 2 (merge-ready 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4); no "DONE fix-album" line came within 3 hours of the last push, so polling stopped. Its two round-2 nits (a wheel over the bar is ignored like a touch; fallback sizes stay until the next re-measure) are non-blocking and left as they are, so the passed commit stays the one to merge. CI's WebKit run on main-ipy06f is the final check.
+## Round 4 (review round 3 FIX)
+
+READY FOR REVIEW: adb58766e053307b0eda6a161eef68e5023cf7e4 round 4 (docs/reviews/fix-album.md "round 3: FIX"): FIX 1, the glide is back (a `scrollend` counts only at the target), with a unit guard and an e2e guard; both nits; merged with origin/main-ipy06f
+
+### FIX 1: every long jump teleported
+
+Confirmed, and the reviewer's diagnosis holds: the instant pre-jump to the glide start fires its own `scrollend`
+after `begin` has started listening, `onSettled` took it, and the check "corrected" the glide with an instant scroll.
+My round 3 capture claim ("short and smooth") came from stills and was wrong.
+
+- **Fix** (`albumJump.ts`): `scrollend` goes to `onScrollEnd`, which settles only when the scroller is at the target
+  (within `LAND_TOLERANCE`). Every other stop, a cut-short glide or a stale target, is left to the quiet-frames watch,
+  which already catches it and then corrects.
+- **Unit guard** (`albumJump.test.ts`, 24 tests): the fake scroller now fires its own `scrollend` a frame after an
+  instant scroll, as browsers do. A new test checks that the pre-jump's `scrollend` does not replace the glide (calls
+  stay `auto` then `smooth`, no instant scroll after), that the glide passes at least three positions, and that
+  listeners are gone at the end. A second new test checks that a `scrollend` away from the target (a cut-short glide)
+  is caught by the quiet frames and corrected. On the round 3 code, the new test and the old glide test both fail.
+- **e2e guard** (`album.spec.ts`, one new test at 844x390): logs the album scroller's `scrollTo` calls and its scroll
+  positions for a long jump (Cosmic). It fails when any scroll call follows the `smooth` one, and it requires at least
+  three positions from the glide start to the target. On the round 3 code it fails with
+  `auto:7061 smooth:7321 auto:7322`, the reviewer's trace.
+  The page only sees the scroll on the frames it draws, while the smooth scroll runs off the main thread. With the
+  CPU 4x throttled, the album draws a frame every 200-430 ms right after a jump, and the 250 ms glide then showed only
+  its two ends in 3 of 6 runs, with no wrong call. So the position check runs when the page drew at least four frames
+  in the glide's first 300 ms (that puts at least two inside a 250 ms glide), and otherwise records an annotation; the
+  call order, which is what the bug broke, is checked on every run.
+- **scrollTop traces** (Chromium, unthrottled, the new code), as the reviewer asked instead of stills:
+  - 844x390, Cosmic: `auto:7061 smooth:7321`, positions `7061 7165 7269 7284 7309 7314 7321`.
+  - 1280x720, Cosmic: `auto:6282 smooth:6780`, positions `6282 6430 6630 6724 6756 6763 6778 6780`.
+
+  No instant scroll follows the smooth one at either size.
+- **Cost:** I did not repeat the reviewer's long-task probe; the reviewer measured this exact patch at 12.0-12.8 s of
+  long tasks, longest 477-528 ms (round 3 without it: 12.6-13.5 s, 451-555 ms), so the glide costs nothing measurable.
+
+### Nits
+
+- `CHECK_CAP_MS`: the comment now says that where frames stop (a hidden tab), a jump that looks done keeps its wheel
+  and touch listeners until the 4 s timer, and that this is harmless because they can only end the jump.
+- Capture claims: this round's motion claims come from the scrollTop traces above, not stills.
+
+### Checks (merged tree)
+
+| Check | Result |
+|---|---|
+| typecheck, lint | clean |
+| vitest `src/ui` | 81 files, 1151 tests pass (albumJump 24/24) |
+| album.spec + album-jump-engines.spec + tester.spec.ts:63, Chromium, `--repeat-each=10`, no retries | 120/120 (6.5 min) |
+| new glide test, unthrottled, `--repeat-each=10` | 10/10, position check ran in all 10 |
+| new glide test on the round 3 code | 3/3 fail (as it should) |
+| album.spec + album-jump-engines.spec, CPU 4x, 1 worker, `--repeat-each=3` | 33/33 (9.2 min; the glide test ran its call check every time, its position check was skipped as described) |
+| after merging main-ipy06f again (112 files, incl. GeneralPanel, HomeScreen): typecheck, lint, vitest `src/ui` | clean; 83 files, 1171 tests |
+| same merged tree: album.spec + engines + tester.spec.ts:63, `--repeat-each=3` | 36/36 |
+| captures after a Cosmic jump, 844x390 and 1280x720 | Cosmic Age right under the bar, its chip lit, at both sizes |
+| WebKit | not run: no WebKit in this session |
+
+## Round 3, addendum
+
+READY FOR REVIEW: b8e7306aeeb2815f3063b6e5b2c06ce8a3180b13 round 3 addendum (docs/feedback/fix-album.md "Round 3, addendum"): round 3 checked against CI run 51919095274, merged with origin/main-ipy06f bebb6b7e; no code change, findings on tester.spec.ts:63 below
+
+### Round 3 against run 51919095274
+
+That run is on 55d64516, which has none of round 3 (one-frame pass, glide, memoized sections, frame-capped check,
+split album.spec). Its failures are the same kind round 3 answers: every album failure is the 30 s test budget
+running out (the Chromium 1280x720 retry ran out inside the `sectionTops` poll; the WebKit `interrupted` case ran out
+before the album even opened, at `expect(dex).toBeVisible()`, which is a slow runner, not a landing). No failure shows a
+wrong landing. The other main-ipy06f runs since 2026-12-25 22:00 (51861690682, 51861738438, 51919142073, 51921711853,
+51922199428, job logs read) fail the same way and only on old album code. No CI run has executed round 3 yet:
+fix-album has no workflow runs, so the WebKit numbers for round 3 can only come from the orchestrator's CI.
+
+### tester.spec.ts:63 (WebKit, portrait img 0 wide)
+
+- **It is not one failure in a row.** Of the seven main-ipy06f e2e logs read, only 51919095274 (55d64516) fails it;
+  bbf84c8f, run 30 s later on nearly the same tree, passes it, and so do the four runs after. It failed on both
+  attempts of that one run, so a slow runner or a state that lasted the run, not code that is broken in WebKit.
+- **e7ef80bb is not the portrait change.** It is the p7-audio merge (music.menu files and `eleven.gen.ts`). The rule
+  that gives the troop portrait its box (`.gen-tile__art > .ui-art { width: 56px; height: 56px }`, general.css) came in
+  732f944a on 2026-12-22 and is an ancestor of 55d64516, so the fix the test guards was present when it failed.
+- **No link to the album's section heights.** The Customize grid has no `content-visibility`. In the album, measured
+  with the pass on in Chromium, the eight section heights stayed exactly the same (986, 995, 1008, 1021, 1063, 1063,
+  1049, 1036 px at 844x390) while the loaded portraits went from 0 to 272 (reads at 0, 0.3, 1, 3 and 6 s). Portraits
+  are absolutely placed in `aspect-ratio: 1` boxes, so an image loading, sharpening or resizing cannot move a section.
+- **What a 0 box can be.** `toBeVisible()` passed on line 88, and Playwright counts an element visible only with a
+  non-empty box, so the img had a size and lost it before `boundingBox()` on line 89. In Chromium the troop tile reads
+  56x56 art and a 52 px img at every 100 ms step for 1.2 s, so the box itself is right. A box that is there and then
+  gone fits the img being swapped or removed between the two calls: `useSharpen` inserts an `under` img before the
+  art img (`.first()` then names a different element) and removes it after the fade, and the lazy list
+  (`LIST_PORTRAITS_LAZY`) drops a tile's portrait when it reads the tile as far from view, which on a slow frame is the
+  same misread fling guard as in `docs/requests/fix-album-portrait-fling.md`. I could not confirm which one without
+  WebKit, so I changed nothing in CardTile/portraitPx (not my WP) or in tester.spec.ts.
+- **Suggestion for the owner of tester.spec.ts**, if it fails again: read the box in the same poll as the visibility
+  (`expect.poll(() => img.boundingBox().then((b) => b?.width ?? 0)).toBeGreaterThan(20)`), which still fails on a real
+  0 x 0 but not on a swap between two calls; and the trace of a failing run would show which img it was.
+
+### Checks (merged tree, a1e11a50 plus this report)
+
+| Check | Result |
+|---|---|
+| typecheck, lint | clean |
+| vitest `src/ui/screens/collection` | 22/22 |
+| album.spec + album-jump-engines.spec + tester.spec.ts:63, Chromium, `--repeat-each=10`, no retries | 110/110 (5.6 min) |
+| same, WebKit | not run: no WebKit in this session (see round 3) |
+| album code since the round 3 captures | unchanged (the merge only added the feedback file), so the round 3 captures at 844x390 and 1280x720 still apply |
+
+## Round 3
+
+READY FOR REVIEW: 94a46a193c7b6357893d1059f1a14192a33e4516 round 3 (docs/feedback/fix-album.md "Round 3"): the album jump made lighter on slow engines (one-frame measuring pass, short glide, memoized sections, frame-capped check), album.spec split, engine case no-measure, portrait request; merged with origin/main-ipy06f
+
+### What failed
+
+Runs 51861690682 and 51861738438 (job logs read; the `playwright-report` artifacts cannot be downloaded from this
+session either, the artifact host is blocked, and no WebKit exists here). Every failure is a **30 s test timeout**,
+not a wrong landing: `album.spec` (1280x720) ran out during a poll or a click after the Missing filter, and the
+`interrupted` engine case ran out in its 1 s hold check. A `page.evaluate` or click "timing out" there is the test's
+whole budget ending while the page was busy, not one call hanging for 30 s.
+
+### Root cause (measured on Chromium with the CPU throttled 4-6x)
+
+After every jump the page stays busy for seconds, and one test packed a boot, six jumps and a filter into one 30 s
+budget. Where the work goes (CPU profile of one jump, 6x): about half native layout and paint, the rest mostly the
+portraits sharpening (`watchPortraitBox` forcing layout through `clientWidth`, the composite's `toDataURL` and
+`drawImage`) and the tiles re-rendering. Four parts of that came from my jump:
+
+1. **The measuring pass was held for the whole smooth scroll** (since round 1). With all 272 tiles laid out, each
+   layout a frame needed (the portraits read their boxes every frame) laid out the whole album. In WebKit, which paints
+   in software in CI, it also meant painting the 208 Missing tiles with their CSS `filter` along the whole path, which
+   matches where CI failed (the jump after Missing, at 1280x720). Fix: the pass lasts one frame. In the frame after it
+   is applied, `measured` keeps every section's height (all read before any is written) and drops the class, and only
+   then does the scroll start, over lazy sections whose sizes are already right.
+2. **The smooth scroll crossed the whole album.** On a slow engine the portraits' fling guard (rest = 120 ms without a
+   scroll event) reads every long frame as rest, so tiles the scroll only passes over start their full sizes, which
+   makes the next frame longer still. Fix: a long jump goes instantly to within 0.75 screens of the target
+   (`GLIDE_SCREENS`) and glides in from there. The guard itself is not my file: request filed
+   (`docs/requests/fix-album-portrait-fling.md`).
+3. **Every change of the lit chip re-made all 272 tiles** (at the tap and for every section a scroll passes). Fix: the
+   sections are memoized on what they show.
+4. **A real landing bug on slow frames:** the check after the scroll had a 500 ms cap, which on 250 ms frames ended it
+   after two frames, before the sections near the landing drew in. The engine case `no-measure` caught it at 4x
+   (+1189 px, still there 1 s later). Fix: capped at 40 frames, with a timer (4 s) only for a hidden tab where frames
+   stop. A unit test on 250 ms frames fails with the old cap.
+
+Not caused by the jump, and not fixed here: each landing still costs the portraits' sharpening (a few seconds at 6x),
+which is why the request matters for slow devices.
+
+### Tests
+
+- `album.spec.ts` is split per size into "the first jump after the album opens lands" (four jumps) and "after a filter
+  the next jump measures again and lands" (one jump to measure, the filter, two jumps). Every check is kept; nothing is
+  skipped and no timeout is longer.
+- `album-jump-engines.spec.ts`: `late-layout` (the class landing 50 ms late) no longer fits a one-frame pass. It becomes
+  `no-measure` (the pass has no effect at all, and no scroll anchoring), which is stricter. Six cases, each with the
+  1 s hold check.
+- `albumJump.test.ts`: 22 tests (new: `measured` runs in the measuring frame before the target is read and before the
+  scroll, a cancel before that frame runs nothing, the glide start, slow frames, the frame cap).
+
+### Numbers (Chromium; no WebKit here)
+
+| Run | Result |
+|---|---|
+| both specs, unthrottled, `--repeat-each=10` | 100/100 passed |
+| both specs, CPU 4x, `--repeat-each=5`, 1 worker | 50/50 passed |
+| both specs, CPU 6x, `--repeat-each=5`, 1 worker | 48/50 passed; 2 were 30 s budget timeouts (no-measure, filter test at 1280x720), no wrong landing |
+| round-3 code before the split, CPU 6x, 2 workers, `--repeat-each=3` | 5 of 6 runs of the single album.spec timed out at 30 s (the symptom CI shows); after the split, same load: 3 of 12 album.spec runs timed out, all at 1280x720 |
+
+Frames during the measured jumps, 6x (rAF over 2 s, two runs each, new vs round 2):
+first jump 13-16 frames vs 8-10, longest 1000-1117 ms vs 1217-1333 ms; the jump after the filter 16-20 frames vs 11-14,
+longest 450-633 ms vs 867-1000 ms.
+
+Per-step wall time of the old single album.spec at 6x, 1 worker: 844x390 about 31 s vs 38 s (round 2); 1280x720 about
+42 s for both. A whole run with real clicks: about 35 s vs 40-44 s of long tasks.
+
+Checks: typecheck and lint clean; `vitest src/ui` 1149 pass (after the merge); both album specs 10/10 after the merge.
+Captures at 844x390 and 1280x720 of a long jump (mid-glide and settled): the age lands under the bar with its chip lit,
+and the glide is short and smooth.
+
+What I cannot show here: WebKit itself. CI's WebKit run after the merge is the check. If it still runs out of time, the
+portraits' request is the next lever, not the jump.
 
 ## Round 2
 
