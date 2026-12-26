@@ -1,11 +1,19 @@
 # Track AI-3 report: the bots' drop-3 rules (milestone A3)
 
-Branch `d3-ai`, from `main-ipy06f` 6159b8b, merged up to `main-ipy06f` 1c96c62 (M0, G3a, K3a, K3b, C3a and GATES-3
+Branch `d3-ai`, from `main-ipy06f` 6159b8b, merged up to `main-ipy06f` f9026fc (M0, G3a, K3a, K3b, C3a and GATES-3
 included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The AI".
 
 ## Status (newest first)
 
-- 2026-12-26 ~21:45 UTC, **round 4 FIX answered** (REVIEW-D3S at 46cd8611, `docs/feedback/d3-ai.md`): merged
+- 2026-12-26 ~23:35 UTC, **round 5 FIX answered** (REVIEW-D3S at bbb13ba0, `docs/feedback/d3-ai.md`): merged
+  `main-ipy06f` f9026fc (only `docs/decisions.md` conflicted, both sides kept). The split's diver trigger is off:
+  `splitWanted` keeps the Moon Whale and the ready Clock Titan. The win numbers are refiled with the lead
+  (`docs/requests/sig3-ai-split-wave.md`), the report's round 4 claims are corrected, and the A/B table now has the
+  proxy's score on alternating sides (below, "Round 5 FIX"). The nits are taken. Checks: see "Round 5 FIX".
+
+  **READY FOR REVIEW {COMMIT}**
+
+- 2026-12-26 ~20:55 UTC, **round 4 FIX answered** (REVIEW-D3S at 46cd8611, `docs/feedback/d3-ai.md`): merged
   `main-ipy06f` 1c96c62 (only `docs/decisions.md` conflicted, both sides kept). The dive answers no longer help the
   diver: the real-sim A/B against `mono_dive` with each dive rule alone is below ("Round 4 FIX"), the cause was the
   cap on the anti-air cell (fixed), and the split's diver trigger is narrowed to the diver's reach, with the numbers
@@ -13,7 +21,7 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
   the goldens, the content signature test and tools/test (79 files, 1,008 tests), the full vitest (581 files passed,
   1 skipped; 11,441 tests passed, 3 skipped) and `npm run build`.
 
-  **READY FOR REVIEW bbb13ba0**
+  READY FOR REVIEW bbb13ba0 (superseded by round 5).
 
 - 2026-12-25 ~20:45 UTC, merged `main-ipy06f` bd123bd (SIM-B3's real-dive follow-ups, GATES-3's chip names and
   `drop3Fixture`, CONTENT-3's buildTables order fix). Only `docs/decisions.md` conflicted (both sides kept). No AI
@@ -44,6 +52,64 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
   C3a) and the `overrun_rush` smoke read (next push, see "Not done yet").
 
+## Round 5 FIX (REVIEW-D3S at bbb13ba0)
+
+**1. The narrowed split still helped the diver.** Confirmed by REVIEW-D3S and the orchestrator's verifier on wins:
+narrowed to the diver's reach, the split left dive damage flat but let `mono_dive` win more often (the split alone
+18 against 5 flipped matches; pooled with fresh seeds 22 against 7, p = 0.008). My round 4 probe seated the proxy on
+side 0 only and read dive damage, so it missed this.
+
+- *Fix.* The diver trigger is off. `splitWanted` (`sig3.ts`) now fires only on a Moon Whale on the lane or a Clock
+  Titan whose cycle reads ready; it no longer reads the own front. The rules test now checks that a ready diver never
+  splits the wave (in reach, out of reach, a strafer, a spent one) and that an unlit Clock Titan does not either.
+- *The lead.* `docs/requests/sig3-ai-split-wave.md` now carries the win numbers and asks the lead to confirm that the
+  diver trigger leaves the tier table. It comes back only with a measured gain. Question 5 is updated.
+- *The A/B after the fix* (the shipped code; the probe in the appendix, now with the proxy on alternating sides:
+  side 0 on even seeds, side 1 on odd; n 96 a cell, paired seeds, 1,440 matches an arm; dive damage per match against
+  all rules off; the split column is gone because the split no longer fires on Modern):
+
+| Bot, plan, seeds | Tier | Estimate | Anti-air ×1.25 | No form-up | Hold break | All on | `mono_dive` score, off → on (flips to proxy / to bot) | Base damage taken, off → on |
+|---|---|---|---|---|---|---|---|---|
+| Warden, baseline plan, seeds 8100+ | V | +1% | −3% | +0% | +0% | −2% | 5.2% → 5.2% (1 / 1) | −5% |
+| Warden, baseline plan, seeds 8100+ | VII | +0% | −4% | +0% | −1% | −4% | 3.1% → 3.1% (0 / 0) | −1% |
+| Warden, baseline plan, seeds 8100+ | IX | +0% | −9% | +0% | +0% | −9% | 3.1% → 3.1% (0 / 0) | −14% |
+| Warden, baseline plan, seeds 7100+ | V | +0% | −5% | +0% | +0% | −5% | 10.4% → 10.4% (0 / 0) | −4% |
+| Warden, baseline plan, seeds 7100+ | VII | +0% | +1% | −1% | +0% | +1% | 8.3% → 7.3% (0 / 1) | −7% |
+| Warden, baseline plan, seeds 7100+ | IX | −1% | −4% | +0% | −3% | −8% | 1.0% → 1.0% (0 / 0) | −12% |
+| Warden, its War Plan, seeds 9100+ | V | +1% | −11% | +0% | +0% | −9% | 7.3% → 7.3% (2 / 2) | −4% |
+| Warden, its War Plan, seeds 9100+ | VII | +0% | −1% | +0% | −3% | −3% | 12.5% → 14.6% (2 / 0) | +3% |
+| Warden, its War Plan, seeds 9100+ | IX | +1% | −6% | +0% | −1% | −7% | 3.1% → 4.2% (1 / 0) | −4% |
+| Boomsworth, its War Plan, seeds 9100+ | V | +0% | −2% | +0% | +0% | −1% | 1.0% → 1.0% (0 / 0) | −4% |
+| Boomsworth, its War Plan, seeds 9100+ | VII | +0% | −2% | +0% | +0% | −2% | 0.0% → 0.0% (0 / 0) | −1% |
+| Boomsworth, its War Plan, seeds 9100+ | IX | +0% | +1% | +0% | +0% | +0% | 2.1% → 2.1% (0 / 0) | +0% |
+| Echo, baseline plan, seeds 8100+ | V | −1% | −2% | +0% | +0% | −3% | 0.0% → 0.0% (0 / 0) | −5% |
+| Echo, baseline plan, seeds 8100+ | VII | +0% | −2% | +0% | +0% | −2% | 1.0% → 1.0% (0 / 0) | +0% |
+| Echo, baseline plan, seeds 8100+ | IX | +1% | −1% | +0% | −4% | −3% | 0.0% → 0.0% (0 / 0) | −4% |
+
+  All rules on: dive damage lower in 13 of 15 cells, flat in 1 and +1% in 1 (mean −3.8%). Over the 1,440 paired
+  matches the proxy scores 3.89% off and 4.03% on: 6 matches turn its way and 4 the bot's (sign test p = 0.75). The
+  anti-air ×1.25 alone also flips 6 and 4; the estimate, no form-up and the hold break alone flip none. The bot's base
+  takes less damage in 12 of 15 cells. REVIEW-D3S's arm "every rule but the split" (6 against 4, p = 0.75) and the
+  verifier's "diver trigger off" (12 against 7, p = 0.36) agree: no measurable cost left.
+- *Corrected in "Round 4 FIX" below.* "The proxy never wins more" was wrong (that probe seated it on side 0 only),
+  "costs about nothing" was about dive damage only, and "no form-up never fires" was wrong: it reads in every cell
+  with V+ plans on (631 reads in REVIEW-D3S's on arms), early in a match before the first anti-air is out, with no
+  measurable effect.
+
+**Nits.**
+
+- *The direction test's margin.* `signatures3.real.test.ts` now allows two Bazookas of slack
+  (`on.bazooka >= off.bazooka - 2`). With the split's diver trigger off it reads 48 against 46 Bazookas and 1.9% more
+  dive damage (limit 5%); with the cap put back it still fails ("expected 40 to be greater than or equal to 44").
+- *Alternating sides.* The probe seats the proxy on side 0 on even seeds and side 1 on odd (`ALT=1`) and counts
+  flipped matches against the off arm. `SPLITV=any` and `SPLITV=reach` replay the removed diver triggers (Warden VII,
+  seeds 8100+, n 16: `any` gives +30% dive damage and doubles the proxy's score, 6.3% → 12.5%).
+- *No form-up.* The round 4 line is corrected (above).
+
+**Checks this round:** tsc on both configs and lint clean; src/ai, the goldens, the content signature test and tools/test
+(81 files, 1,017 tests); the full vitest (591 files passed, 1 skipped; 11,539 tests passed, 3 skipped); `npm run
+build` OK.
+
 ## Round 4 FIX (REVIEW-D3S at 46cd8611, real sim on C3a's Modern)
 
 **1. The dive answers made the bot weaker against divers.** Confirmed, found the cause, and fixed it.
@@ -71,8 +137,8 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
   lane). Likely cause: a dive marks only standing troops, and the troops at the front stand either way (A18.17.18:
   "split waves merge again at the front"), so holding half the wave back only weakens the push for a while. Tuned
   inside the design: the diver trigger now needs the diver to reach the own front (its search reach from the own
-  front-most ground troop, the own gate when none is out). Narrowed, it costs about nothing (+0.5% on average) and
-  gains nothing measurable. The numbers and a recommendation to drop the diver trigger are with the lead
+  front-most ground troop, the own gate when none is out). Narrowed, its dive damage is flat (+0.5% on average) and
+  it gains nothing measurable (corrected in round 5: it still cost wins, and its diver trigger is now off). The numbers and a recommendation to drop the diver trigger are with the lead
   (`docs/requests/sig3-ai-split-wave.md`); the Clock Titan and Moon Whale triggers are unchanged and wait for C3b.
 - *After the fix* (the shipped code; dive damage per match against all five rules off; the two last columns compare
   all rules off with all on):
@@ -96,9 +162,10 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
 | Echo, baseline plan, seeds 8100+ (n 32) | IX | +3% | -3% | +0% | +0% | -4% | -3% | 0.0% → 0.0% | -6% |
 
   All rules on: dive damage lower in 8 of 15 cells, flat in 2 and higher in 5 (at most +14%, Warden V on one seed
-  set; +3% on the other); the mean is −1.8% (it was higher in 16 of 17 cells in the review). The proxy never wins more
-  with the rules on (fewer wins in 4 cells), and the bot's base takes less damage in 13 of 15. "No form-up" never
-  fires here (the bot always has anti-air out against a divers-only plan).
+  set; +3% on the other); the mean is −1.8% (it was higher in 16 of 17 cells in the review). The proxy's score here
+  is with it on side 0 only and does not rise in any cell (fewer wins in 4), but round 5 shows that the narrowed split
+  did cost wins with the proxy on alternating sides; the bot's base takes less damage in 13 of 15. "No form-up" does
+  fire (corrected in round 5), with no measurable effect.
 
 **Nits.**
 
@@ -187,7 +254,7 @@ a signature card on their own, because live and earlier content already have the
 | V+ | No Hold to form up under a diver without own anti-air | `holdToFormUp` returns false while `diverOverhead` |
 | V+ | Charge for at most 4 s into a `coverOff` wall when own shooters reach it | A Charge tap from Hold (`sig3Taps`, kind `emp`), back to Hold at its flag once the wall is on again or 4 s passed and the stance gap allows |
 | V+ | Living troops ahead of mechs into a scouted EMP | `livingFirstWanted` (EMP on the lane or on the public Scouted list; own front-most ground troop a mech or none; no living troop queued) lifts the best living train above the best mech train, in a banked wave or a burst |
-| V+ | Split a banked wave against a primed diver or Clock Titan, or a Moon Whale | `Sig3Track.splitGate`: the first half (half the gold) goes as a wave, then 3 s without trains, then the second half within 10 s; one split per spending spree |
+| V+ | Split a banked wave against a primed Clock Titan or a Moon Whale (the diver trigger is off since A3 round 5) | `Sig3Track.splitGate`: the first half (half the gold) goes as a wave, then 3 s without trains, then the second half within 10 s; one split per spending spree |
 | V+ | A power on enemies the own Sky Hermit's pulse marked | `Sig3Track.observe` reads the own Hermit's glint going out and marks the enemies in its radius for the mark's time minus one decision interval; `sig3Bp` ×1.5 |
 | VII+ | Break the hold under a locked bomb | A Charge tap (kind `dive`) when a bomb's locked point covers at least 3 own held, unengaged ground troops and a command landing next tick leaves enough ticks for the slowest of them to walk `halfLu`; never for a strafe; back to Hold once the bomb has landed and at least the 3 s stance gap has passed |
 | VII+ | No held ball behind own hardlight within 300 lu of a scouted EMP Saboteur | `hardlightFlagLimit`: the flag backs off to the Saboteur's position − 300 − 20 lu; where that is behind the nearest legal flag, the bot does not hold (it charges) |
@@ -254,8 +321,8 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
 - **Dives and overruns are rare in bot play** (as REVIEW-D3S found; Ledger never fields the Bulldozer, Warden never the
   Dive Bomber, `docs/requests/sig3-ai-epic-plans.md`): even with the Dive Bomber forced into the plan, it was trained
   in 1 of 9 matches (8 dives). Every dive hit a side on Charge, so the hold break (a VII+ tap from Hold) never had a
-  case; the split (V+, against a primed diver with a banked wave) did not trigger either. Neither is a fault: both need
-  a held ball under a bomb, which the Generals' Modern play seldom makes. G6's forced scenario (a held wall on Hold,
+  case; the split (V+, against a primed diver with a banked wave; that trigger is off since round 5) did not trigger
+  either. Neither is a fault: both need a held ball under a bomb, which the Generals' Modern play seldom makes. G6's forced scenario (a held wall on Hold,
   ruling REVIEW-D3S 1) is where they will show.
 - **`overrun_rush` on C3a's Modern** (the same proxy as below, against Echo, n = 20): Bulldozer with Infantry 20% and
   the Bulldozer alone 15% at tier VII; the Bulldozer alone 0% at tier III; 15% at tier VII with the signature rules
@@ -300,18 +367,19 @@ acts only against observed formations, which `stripSignatures` already removes.
 3. **The split's halves.** Half the gold, 3 s apart, is my reading. Do you want the halves sized by army value instead?
 4. **The Board Bandit** (`docs/requests/sig3-ai-board-bandit.md`): its fixture row rushes at 100% with or without the
    AI's rules. Content levers first, as A18.17.18 lists them? And do you want the stopper bonus as an AI rule anyway?
-5. **The split's diver trigger** (`docs/requests/sig3-ai-split-wave.md`): as written it helps the diver; narrowed to
-   the diver's reach it gains nothing. Keep it narrowed, or drop it from the tier table?
+5. **The split's diver trigger** (`docs/requests/sig3-ai-split-wave.md`): as written it helps the diver, and narrowed
+   to the diver's reach it still costs wins. It is off since round 5. Confirm that it leaves the tier table?
 
 ## Summary
 
 Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
 (round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
-`overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, the split
-narrowed to the diver's reach, a direction pinned). Last pushed commit: bbb13ba0 (READY FOR REVIEW), plus this report line. Behind
+`overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, a direction pinned);
+review round 5 fixed (the split's diver trigger off). Last pushed commit: {COMMIT} (READY FOR REVIEW), plus this
+report line. Behind
 the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live game, drops 1 and
 2 are hash-identical). Remaining: the Future's rules on the real sim and the Board Bandit's read, after C3b; the
-lead's rulings on the split (question 5) and the epics in General plans (`sig3-ai-epic-plans.md`).
+lead's confirmation on the split (question 5) and the epics in General plans (`sig3-ai-epic-plans.md`).
 
 ## Appendix: the `overrun_rush` smoke script
 
@@ -397,12 +465,14 @@ async function main(): Promise<void> {
 void main();
 ```
 
-## Appendix: the round 4 dive probe
+## Appendix: the dive probe (rounds 4 and 5)
 
 Run from the repo root with a vitest config that extends the repo's and includes only the probe (below). Environment:
 `TIERS` (5,7,9), `GENS` (warden), `PLAN` (`base` or `general`), `N`, `SEED`, `ARMS` (off, est, cell, split, noform,
 tap, all), `OUT`; `CARDS=1` adds trains, dive hits per card and damage to divers. `VARIANT` (`nocap`, `scorecap`,
-`weight`) and `SPLITV=reach` replay the forms tried before the fix (with the shipped code, leave both unset). Replace
+`weight`) replays the cell forms tried in round 4, and `SPLITV` (`any`, `reach`) the removed diver triggers of the
+split (with the shipped code, leave both unset). `ALT=1` seats the proxy on alternating sides and counts the flipped
+matches against the first arm (round 5's table uses it). Replace
 `<repo>` with the checkout's absolute path and `<scratch>` with the probe's folder.
 
 ```ts
@@ -415,7 +485,7 @@ export default c;
 ```
 
 ```ts
-// Real-sim A/B of AI-3's dive rules against GATES-3's mono_dive proxy, each rule alone (A3 round 4 item 1).
+// Real-sim A/B of AI-3's dive rules against GATES-3's mono_dive proxy, each rule alone (A3 rounds 4 and 5).
 import { test, vi } from 'vitest';
 const G = globalThis as unknown as { ARM: Set<string> };
 G.ARM = new Set();
@@ -426,11 +496,13 @@ vi.mock('<repo>/src/ai/sig3', async (orig) => {
     sig3Cell: (...a: Parameters<typeof m.sig3Cell>) => (G.ARM.has('cell') ? m.sig3Cell(...a) : (a[2].diver === true && !a[2].hardlight ? a[3] : m.sig3Cell(...a))),
     splitWanted: (...a: Parameters<typeof m.splitWanted>) => {
       if (!G.ARM.has('split')) return false;
-      if (process.env.SPLITV !== 'reach') return m.splitWanted(...a);
+      // SPLITV replays the diver triggers A3 rounds 4 and 5 removed: 'any' (any ready diver, A18.17.18 as written) or
+      // 'reach' (round 4's narrowing: a ready diver within its search reach of the own front). Unset: the shipped rule.
       const v = a[0] as any;
       const ground = v.mine.filter((x: any) => !x.air);
       const front = ground.length ? Math.max(...ground.map((x: any) => x.p)) : 0;
-      return v.foes.some((u: any) => u.def?.sig?.dive != null && m.cycleReady(u) && Math.abs(u.p - front) <= (u.def.sig.dive.searchLu ?? 300000)) && m.splitWanted(...a);
+      const diver = (u: any) => u.def?.sig?.dive != null && m.cycleReady(u) && (process.env.SPLITV === 'any' || Math.abs(u.p - front) <= u.def.sig.dive.search);
+      return (process.env.SPLITV != null && v.foes.some(diver)) || m.splitWanted(...a);
     },
     diveThreatExtra: (...a: Parameters<typeof m.diveThreatExtra>) => (G.ARM.has('est') ? m.diveThreatExtra(...a) : 0),
     diverOverhead: (...a: Parameters<typeof m.diverOverhead>) => (G.ARM.has('noform') ? m.diverOverhead(...a) : false),
@@ -508,12 +580,11 @@ test('dive probe', async () => {
       const owner = new Map<number, string>();
       for (let i = 0; i < n; i++) {
         const seed = seed0 + i;
-        const proxySide: Side = 0, foe: Side = 1;
+        const proxySide: Side = process.env.ALT ? ((i % 2) as Side) : 0; const foe: Side = (1 - proxySide) as Side;
         const botPlan: Plan = planKind === 'general' ? ({ ...baselinePlan(content), ...(generalPlan(content, gen) ?? {}) } as Plan) : baselinePlan(content);
-        const sim = createSim({ seed, format: 'w1.modern', content, sides: [
-          sideConfig(content, PROXIES3.mono_dive.plan(content), { level: 7, label: 'Proxy', isBot: false }),
-          sideConfig(content, botPlan, { level: 7, label: 'AI', isBot: true }),
-        ] });
+        const pc = sideConfig(content, PROXIES3.mono_dive.plan(content), { level: 7, label: 'Proxy', isBot: false });
+        const bc = sideConfig(content, botPlan, { level: 7, label: 'AI', isBot: true });
+        const sim = createSim({ seed, format: 'w1.modern', content, sides: proxySide === 0 ? [pc, bc] : [bc, pc] });
         const seats = [
           { side: proxySide, controller: createProxy3('mono_dive', content, proxySide, seed, 'w1.modern') },
           { side: foe, controller: bots.create(content, { generalId: gen, tier, side: foe, seed, format: 'w1.modern' }) },
@@ -533,7 +604,8 @@ test('dive probe', async () => {
         } });
         const w = out?.winner ?? null;
         acc.ticks += sim.state.tick;
-        acc.score += w === null ? 0.5 : w === proxySide ? 1 : 0;
+        const sc = w === null ? 0.5 : w === proxySide ? 1 : 0;
+        acc.score += sc; (acc as any).per = [...((acc as any).per ?? []), sc];
       }
       row[arm] = acc;
     }
@@ -541,6 +613,9 @@ test('dive probe', async () => {
     for (const arm of arms) {
       const r = row[arm]!;
       const rel = off.dmg ? Math.round(((r.dmg - off.dmg) * 100) / off.dmg) : 0;
+      let up = 0, down = 0;
+      for (let k = 0; k < n; k++) { const d = (r.per[k] ?? 0) - (off.per[k] ?? 0); if (d > 0) up++; else if (d < 0) down++; }
+      lines.push(`${gen} ${planKind} T${tier} ${arm.padEnd(10)} proxyScore ${r.score} flips ${up}/${down}`);
       lines.push(`${gen} ${planKind} T${tier} ${arm.padEnd(10)} dmg/m ${(r.dmg / n).toFixed(0).padStart(5)} (${rel >= 0 ? '+' : ''}${rel}%) strikes/m ${(r.strikes / n).toFixed(2)} hits/strike ${(r.hitUnits / Math.max(1, r.strikes)).toFixed(2)} proxy ${((r.score * 100) / n).toFixed(1)}% base/m ${(r.baseDmg / n).toFixed(0)} s/m ${(r.ticks / n / 20).toFixed(0)} diverDeaths/m ${(r.kills / n).toFixed(1)}`);
       if (process.env.CARDS) { const fmt = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k}:${(x / n).toFixed(1)}`).join(' '); lines.push('   trains ' + fmt(r.cards)); lines.push('   hitBy  ' + fmt(r.hitCards)); lines.push('   dmgToDivers ' + Object.entries(r.aaDmg as Record<string, number>).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k}:${(x / n / 1000).toFixed(0)}`).join(' ')); }
     }

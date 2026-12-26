@@ -6074,3 +6074,14 @@ PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
 - **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
   probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
   balance window reads the lever on both cards and does not point it at the aim alone.
+
+## Signatures drop 3 (AI-3): round 5, the split's diver trigger is off (2026-12-26)
+
+`docs/signatures/reports/d3-ai.md` ("Round 5 FIX") and `docs/requests/sig3-ai-split-wave.md` hold the details.
+- **The split wave no longer fires on a diver** (`splitWanted` keeps the Moon Whale and the ready Clock Titan). Narrowed
+  to the diver's reach in round 4, it left dive damage flat but still let GATES-3's `mono_dive` win more often
+  (REVIEW-D3S and the orchestrator's verifier, pooled: the split's own cost 22 against 7 flipped matches, p = 0.008;
+  with the trigger off, no measurable cost). A18.17.18's tier table names the diver; the lead is asked to confirm that
+  it leaves, and it comes back only with a measured gain.
+- **The direction test allows two Bazookas of slack** (`on.bazooka >= off.bazooka - 2` over 8 seeds), so an unrelated
+  content or brain change does not break it; the capped cell still fails it (40 against 46).

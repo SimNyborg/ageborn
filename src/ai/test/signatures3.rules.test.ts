@@ -408,20 +408,16 @@ describe('the primed cycles', () => {
     const spent = sig3Unit(FOE, 'dive_bomber', 700, { air: true });
     const vl = viewOf(modern([lit]), book);
     expect(vl.foes[0] && cycleReady(vl.foes[0])).toBe(true);
-    // A3 round 4: a ready diver splits the wave only where it reaches the own front (its search reach, 300 lu for the
-    // Dive Bomber, from the own front-most ground troop, the own gate when none is out).
-    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 400)]), book), book)).toBe(true);
-    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 401)]), book), book)).toBe(true);
-    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 399)]), book), book)).toBe(false);
+    // A3 round 5: a ready diver never splits the wave, wherever it is (the trigger cost the bot wins against divers).
+    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 400)]), book), book)).toBe(false);
+    expect(splitWanted(viewOf(modern([sig3Unit(FOE, 'dive_bomber', 250, { air: true, primed: true })]), book), book)).toBe(false);
+    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_fighter', 700, { air: true, primed: true }), sig3Unit(ME, 'rail_gunner', 500)]), book), book)).toBe(false);
     expect(splitWanted(vl, book)).toBe(false);
-    expect(splitWanted(viewOf(modern([sig3Unit(FOE, 'dive_bomber', 250, { air: true, primed: true })]), book), book)).toBe(true);
-    // An own air troop is no front; the strafer's reach is its own (200 lu).
-    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'gyrocopter', 650, { air: true })]), book), book)).toBe(false);
-    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_fighter', 700, { air: true, primed: true }), sig3Unit(ME, 'rail_gunner', 500)]), book), book)).toBe(true);
-    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_fighter', 700, { air: true, primed: true }), sig3Unit(ME, 'rail_gunner', 499)]), book), book)).toBe(false);
     expect(splitWanted(viewOf(modern([spent, sig3Unit(ME, 'rifleman', 600)]), book), book)).toBe(false);
+    // The Moon Whale always, the Clock Titan when its cycle reads ready.
     expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_leviathan', 800)]), book), book)).toBe(true);
     expect(splitWanted(viewOf(future([sig3Unit(FOE, 'chrono_titan', 800, { primed: true })]), book), book)).toBe(true);
+    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'chrono_titan', 800)]), book), book)).toBe(false);
   });
 
   it('baits a lit Time Stop, EMP or pulse, never a diver', () => {

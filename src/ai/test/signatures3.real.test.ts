@@ -8,8 +8,9 @@
  * One direction is pinned (A3 round 4): against divers the anti-air ×1.25 must not swap the bot's best anti-air for a
  * weaker one. The capped cell did (the Bazooka Trooper's cell against the Dive Bomber is already 1, the Rifleman's
  * 0.79 rose to 0.99): against GATES-3's `mono_dive` Warden at VII trained 7.3 Bazookas a match with the rules on
- * against 9.1 off, and took 40% more dive damage. This file's divers-only side (8 seeds) gives 47 Bazookas on against
- * 46 off and equal dive damage; with the cap back, 41 against 46 and 18% more dive damage. The whole A/B against
+ * against 9.1 off, and took 40% more dive damage. This file's divers-only side (8 seeds) gives 48 Bazookas on against
+ * 46 off and 1.9% more dive damage (A3 round 5, the split's diver trigger off); with the cap back, 40 against 46. The
+ * test allows two Bazookas of slack so that an unrelated change does not break it. The whole A/B against
  * `mono_dive`, each rule alone over 15 cells, is in the report.
  */
 import { describe, expect, it } from 'vitest';
@@ -147,8 +148,10 @@ describe("drop 3's AI against divers on C3a's Modern content", () => {
     const off = total(true);
     expect(off.bazooka).toBeGreaterThan(0);
     expect(off.dive).toBeGreaterThan(0);
-    expect(on.bazooka).toBeGreaterThanOrEqual(off.bazooka);
-    // At most 5% more dive damage with the rules on (equal on these seeds; the capped cell gave 18% more).
+    // A tolerance of two Bazookas over 8 seeds, so an unrelated content or brain change does not break it; the capped
+    // cell gives 40 against 46.
+    expect(on.bazooka).toBeGreaterThanOrEqual(off.bazooka - 2);
+    // At most 5% more dive damage with the rules on (1.9% more on these seeds).
     expect(on.dive * 100).toBeLessThanOrEqual(off.dive * 105);
   }, 120_000);
 });

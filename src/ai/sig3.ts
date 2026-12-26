@@ -318,26 +318,18 @@ export function sweeperCards(book: CardBook): ReadonlySet<CardId> {
 
 /**
  * A banked wave should go in two halves (V+): an enemy Clock Titan whose cycle reads ready, or a Moon Whale, is on the
- * lane, or an enemy diver whose cycle reads ready can reach the own front (its search reach from the own front-most
- * ground troop, the own gate when none is out). One ball would eat the whole dive, freeze or cone.
+ * lane. One ball would eat the whole freeze or cone.
  *
- * The diver's reach is A3 round 4's narrowing: split on any ready diver on the lane, dive damage against `mono_dive`
- * rose (+5% to +34% in 8 of 9 cells; the likely cause: the troops at the front stand either way, as A18.17.18 says
- * split waves merge again at the front). Split only where the diver reaches, it costs about nothing and gains nothing
- * measurable; the numbers are with the lead (`docs/requests/sig3-ai-split-wave.md`).
+ * A18.17.18 also names a ready diver, and A3 rounds 4 and 5 switched that trigger off. On any ready diver on the lane,
+ * dive damage against GATES-3's `mono_dive` rose (+5% to +34% in 8 of 9 cells); narrowed to a diver that reaches the
+ * own front, dive damage was flat but the proxy still won more often (2.64% to 3.09% on 2,880 paired matches, 18
+ * against 5; pooled with fresh seeds 22 against 7). The likely cause: the troops at the front stand either way, as
+ * A18.17.18 says split waves merge again at the front, so holding half back only thins the push. The numbers are with
+ * the lead (`docs/requests/sig3-ai-split-wave.md`); the trigger comes back only with a measured gain.
  */
-export function splitWanted(v: Pick<View, 'foes' | 'mine'>, book: CardBook): boolean {
+export function splitWanted(v: Pick<View, 'foes'>, book: CardBook): boolean {
   const sweep = sweeperCards(book);
-  let front: number | null = null;
-  for (const m of v.mine) if (!m.air && (front === null || m.p > front)) front = m.p;
-  const standAt = front ?? 0;
-  return v.foes.some((u) => {
-    if (sweep.has(u.card)) return true;
-    const sig = u.def?.sig;
-    if (!sig || !cycleReady(u)) return false;
-    if (sig.timeStop === true) return true;
-    return sig.dive != null && dist(u.p, standAt) <= sig.dive.search;
-  });
+  return v.foes.some((u) => sweep.has(u.card) || (u.def?.sig?.timeStop === true && cycleReady(u)));
 }
 
 /** A chosen tap that the lane does not show after this long (the command never landed) is dropped. */
