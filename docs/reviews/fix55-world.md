@@ -92,3 +92,67 @@ Reviewed commit: `36e9670f593b4698a7ed20b5290b8f70db9fafb0` (report section "Rou
 - In the walkout, the Legendary ends its victory pose on the plinth's back rim, half off the stone. Either land the
   pose in the middle of the plinth or step it clearly onto the ground beside it.
 - The report's walkout captures are crops (990x720 and 554x390), not full frames.
+
+## fix55-world round 2: PASS (merge-ready c362eecdb391b0cedc174c7bf822604c628c1fd8)
+
+Reviewed late: the round 2 READY line (fafe1840) was put at the top of the report, above the round 1 section, and my
+poll only read the last READY line in the file, so it missed it until the report turned DONE. I reviewed the branch tip
+c362eecd, which is fafe1840 plus a merge of `main-ipy06f` (e698c8bf) and the DONE note.
+
+### How I checked
+
+- Trial merge of `origin/fix55-world` (c362eecd) onto `origin/main-ipy06f` (e698c8bf) in a scratch worktree: a fast
+  forward, no conflicts. Nothing pushed.
+- `npm run typecheck` 0, `npm run lint` 0. Full vitest once: 555 files passed, 1 skipped; 11,097 tests passed,
+  3 skipped, 0 failed (goldens and `tests/integrity` included).
+- Sim untouched: no change under `src/sim`, `src/ai`, `src/core`, `src/meta`, `src/content`, `package.json` or the
+  lockfile against main; SIM_VERSION still `'10.0.0'`. 36 seeded bot-vs-bot matches (seeds 1 to 12, formats short,
+  standard and full by seed, each live, drop 1 and drop 2) hash the same on the merge as on current main.
+- Round 2 code read: `walkout.ts` (plinth at x 640, rx 175), `backdropPreview.ts` (`AGE_GROUND[age]`),
+  `nebula_shipyard/layers.json` (new sky key, `nebula: false`), and the scene scripts that drive the re-rendered back
+  strips (`skies.py`, `skypaint.py`, `cosmic.py`, `medieval.py`, `industrial.py`, `modern.py`, `grounds.py`).
+- Playwright on the dev capture page at 844x390 and 1280x720, main and merge side by side: Medieval classic, Zeppelin
+  Docks, Windmill Polder, Future classic (Spire City), Basalt Moon, Nebula Shipyard, Ringed Giant and Modern on the
+  Tar Pits arena. The capsule bench walkout (`legendary-first`), 40 frames at each size. I also opened the re-rendered
+  `back.webp` strips on their own.
+- AI-tells pass (Part 8) and copy guide: no new player-facing strings in round 2. The changes are paint, one sky key
+  and two layout numbers.
+
+### What holds
+
+- **FIX 1, art-9 (clouds): fixed.** The painted skies now carry the four families. Zeppelin Docks has a long, flat,
+  dark-bellied bank behind the mast, where main had the lobed heap. Spire City has a stack of lenticular plates
+  behind the arch. Medieval classic and Windmill Polder have towering cumulus with turrets (the grey shower tower
+  behind the castle, the bright tower right of the mill). Side by side, the four frames no longer share a cloud.
+  Capture: `r2-clouds-main-vs-branch-844.jpg` (main left, branch right).
+- **FIX 2, art-5 (Nebula Shipyard): fixed.** The void is a warm near-black with an amber haze rising off the deck. It
+  is clearly apart from Basalt Moon's violet and Ringed Giant's blue-grey, and the three cosmic scenes no longer read
+  as one sky in three colours. The gantry and ship hull still read well against it. Capture: `r2-cosmic-skies-844.jpg`.
+- **Walkout: fixed.** The plinth sits under the spotlight and is wide enough. The Mammoth Matriarch's victory pose ends
+  fully on the stone in the Stone scene at both sizes. Captures: `r2-walkout-844.jpg`, `r2-walkout-1280.jpg` (full
+  frames).
+- **Tar pools: improved.** They now come in clusters with long gaps between them, with a lighter rim and a glint.
+  Capture: `r2-tar-pool-cluster-1280.jpg`.
+- **backdropPreview:** paints the age's own ground. **Contact sheet:** regenerated. Keeping it a hand-run tool is a
+  sound choice: `ageGround.test.ts` covers the rule, and a screenshot spec would need a human to judge it anyway.
+- Everything that held in round 1 (art-1 grounds and seam, art-11 stage, art-3 hawthorn, art-9 props, art-6 skies, the
+  `main.tsx` arena line) still holds on the merge.
+
+### FIX items
+
+None.
+
+### Nits (optional, not blocking)
+
+1. **Cropped tower bases.** In the Medieval classic and Windmill Polder frames, the big near tower in the top corner
+   (top right in Medieval, top left in the Polder) has its turret cut off by the frame top. What is left is a broad,
+   lobed, flat-bottomed base, which still reads like the old fleece heap (`r2-cropped-tower-bases-1280.jpg`: main top,
+   branch bottom). The heroes behind the landmarks read right, so this is minor. If the painter is touched again, move
+   those two corner clouds down by about their turret height, or use the lower "twin" form there.
+2. **Lens stack.** At game scale the stacked lenticular plates behind the arch can read as hovering discs. In a Future
+   scene that may be fine. If the owner reads them as saucers, a softer top edge on the upper plates would make them
+   read more as cloud.
+3. **Tar pools.** The rim and glint help, but at 844 the larger pool still reads mostly as a dark hole. A slightly
+   warmer, brighter reflection band across its middle would make it read as liquid.
+4. **Report layout.** Put a new round's READY line at the end of the report (or keep one READY line, updated), as
+   other builders do. Tools and reviewers that read the newest section as the last one will then see it at once.
