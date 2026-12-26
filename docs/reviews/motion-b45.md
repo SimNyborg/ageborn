@@ -99,3 +99,40 @@ Nits:
 Evidence: `docs/reviews/rev-motion/b45-p2-die-strips-a.jpg` (Drummer Boy, Bagpiper, Mesmerist, Rocket Cart; die then
 hit), `b45-p2-die-strips-b.jpg` (Hussar, Grand Marshal, Bronze Cannon, Balloon Admiral, and the Ursa Paladin's new
 banner lean), `b45-p2-gunpowder-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
+
+## motion-b45 push 3 (6693bdab) (REV-MOTION): PASS
+
+Industrial (Sapper, Spark Scientist, Trench Mortar, Clockwork Tinker, Alpine Climber, Armoured Car, Armoured Train and
+Circus Train, Land Dreadnought), the merge of main-ipy06f (a6e2af05) and push 2's nits.
+
+What I checked:
+
+- Merge. 6693bdab merges cleanly into main-ipy06f. The marks and damage entries of motion-lib's march troops (Footman,
+  Pikeman, Fusilier, Grenadier, Carbineer) are identical to main-ipy06f in all six files, so push 2's nit 1 is done.
+- Clip contract, per clip against main-ipy06f on every changed base and `.x` sheet (batch 4 included): no clip removed,
+  every walk unchanged, every attack keeps durationMs, impactAt, its frames and its anchors. The Armoured Train's and the
+  Land Dreadnought's aimed gunners now build on the old idle, so their attack meta is identical to main. The one attack
+  change is the Clockwork Tinker's sequence (step 3 shows frame 2 instead of frame 1): the same steps, durationMs,
+  impactAt, impact step and anchors, and the report names it. It removes a 30 ms raise-tap-raise flicker, so I accept
+  it. The Armoured Car's and the Dreadnought's deaths are kept; only their crew poses and dust scale moved with the new
+  idle.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 94 files, 4403 pass, 1
+  skipped.
+- Motion. Die and hit strips for all, and the five biped deaths at 844x390 in a scratch `sigfx` scene (local only, not
+  committed). Each death is the troop's own: the Sapper's charge goes off and he lands sooty on his seat, the Spark
+  Scientist is blown back with the goggles flying, the mortar crew slump over the tube and keel over, the Tinker runs
+  down like a toy and the key drops, the Alpine Climber topples back rigid with the axe at his boots. All end on the
+  ground, and no Industrial troop shares a death. The Tinker's `ready` loop is quiet and readable. Push 2's nit 2: the
+  Grand Marshal's charger now goes down on its chest, so it reads apart from the Hussar's horse on its side.
+
+Nits:
+
+1. The Land Dreadnought's death is only smoke and a gunner who ducks: the hull never sags. It is kept from main and the
+   audit does not list it, but next to the new deaths it now reads as the one heavy that does not die. Worth a later
+   look (a track coming off and the hull settling on one side would do).
+2. In the crowd at game scale the Sapper's blast flash and the Spark Scientist's spark are both small white bursts.
+   They read fine on their own; side by side they are close. Not blocking.
+
+Evidence: `docs/reviews/rev-motion/b45-p3-die-strips-a.jpg` (Sapper, Spark Scientist, Trench Mortar, Clockwork Tinker,
+Alpine Climber; die then hit), `b45-p3-die-strips-b.jpg` (Armoured Car, Land Dreadnought, the Grand Marshal's new
+death), `b45-p3-industrial-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
