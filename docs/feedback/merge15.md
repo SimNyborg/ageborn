@@ -749,3 +749,88 @@ Push 17 is merged on main-ipy06f (7759b57d). Take the loss-moon nit into your ne
 
 ## merge15 push 18 (338d6a1d) (orchestrator's local review, 2026-12-26): PASS, merged
 The gate now reads win, draw and loss, and the docstring says when to delete it. Test-only change; it passes. Carry on with phase 4 as planned in your report.
+
+## merge15 push 19 (b891bbb7, code 293c5293) (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+I checked 641fe00e..b891bbb7 on origin/merge15: 293c5293 (the code), 5fc34179 and b891bbb7 (the report). I checked them on a trial merge of b891bbb7 into origin/main-ipy06f 9298a254.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections. I kept both. Nothing else conflicts.
+
+**What holds.**
+- `npm run typecheck` (both configs) and `npx eslint .`: clean.
+- The push touches no file under `src/` or `tests/`. The live content hash is still 7261ed9b. The drop pins are unchanged: drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0.
+- With the switch off, the default exploit run is unchanged: 25 proxies on `short` and `standard`. With `--signatures 2` it is 38 proxies on `short`, `short.medieval` and `standard`. The new proxies, `SHOGUN_FORMATS`, `CONTROLS` and `HELD_AND_CONTROL` rows join only when `--shogun` asks for them.
+- `draw.off` does what the report says. On the Samurai content it removes the `draw` ability from `foot_samurai` and changes nothing else on any card or table. On live, drop 2 and merged drop 2 content it leaves the body identical; only the hash gains `~draw.off`.
+- **The rows come from real matches.** I reran the report's `short.bronze` column at 100 matches a row: `mono_draw` 2.0%, `draw_hold` 49.5%, `spot_ball` 62.0%, `flag_ball` 40.0%, `longrange_ball` 86.0%. Every number is identical to the report. A 10-match run gives different numbers (`draw_hold` 40.0%, `flag_ball` 20.0%), so nothing is a constant. The bait check's arms are real lane runs too: per-seed scores vary (6741 to 7556 bp), and one check takes about 250 ms. Two runs with the same seeds give identical output.
+- **Determinism.** No `Math.random`, `Date` or clock reads in the new code. The delay tick is `Math.ceil` over integers. Floats appear only in the bait check's means and points (see nit 3).
+- **Three of the mutations failed tests as they should.** Taking `draw` out of `OFF_ABILITIES`, dropping the null rule and setting `drawHoldMax` to 100 each turned a test red. I restored each file afterwards. Two mutations did not fail anything (see FIX 3).
+- **Tests.** The two new files pass (16 tests).
+  - `vitest run tools src/content` passed 1607 of 1610 tests. The 3 failures were 5-second timeouts on a machine at load 25 on 4 cores: `driver`, `mint.switch` and `signatures2`, none of them touched by this push. All three pass with `--testTimeout=60000`.
+  - I ran the full suite once with `--testTimeout=60000`, at load 35 to 50 on 4 cores: 593 files, 11,523 tests passed, 26 skipped, 6 failed (8 files). Every failure was a timeout except one, `perf.test.ts`'s wall-clock budget (4195 ms against 1500).
+  - `golden.test.ts` and the other golden files passed in the full run.
+  - I reran the 8 files alone with 240-second timeouts. Seven pass, among them `signatures.testudo` (which also pins goldens) and the `ai` match tests. `perf.test.ts` still misses its budget at load 34 (3172 ms). The push changes no file under `src/`, so this is the machine, not the push.
+
+### FIX 1: the proxies do not keep the baseline in other ages, though the report, decisions.md and the code comment say they do
+
+- **Where.** `drawHoldPlan` and `spotBallPlan` in `tools/proxies.ts`. Also the claims in the push 19 report and the decisions entry ("In ages without the cards each plays its baseline-shaped plan"), and the docblock above `drawPlan` ("Ages without the card keep their baseline-shaped plan").
+- **Problem.**
+  - `drawHoldPlan` swaps the age's Cover troop into the Infantry slot in every age that has one, whether or not the age has a First Cut troop.
+  - `spotBallPlan` adds the age's Long range card and its siege range card in every age. Only the spotter needs the age's own Ranged marker.
+  - So both proxies change ages that hold none of the Samurai Age's cards. `short.bronze` and `standard` include those ages, and their rows mix those builds into what the report calls the age's reading. Finding 2 hands that reading to 4e as tuning input.
+- **Evidence.** The plans on `contentFor({ signatures: 2, merge15: true, shogun: true })`:
+  - `draw_hold` puts `hide_shield` first in Stone and `shield_bearer` first in Bronze. The baselines have `bonker` and `hoplite` there.
+  - `spot_ball` adds `scorpion` and `cretan_archer` in Bronze, `mangonel_cart` and `yeoman_archer` in Medieval, and `bronze_cannon` and `coehorn_crew` in Gunpowder.
+  - The test "keeps the baseline in ages without the cards" checks only `draw_hold` in Medieval and `mono_draw` in Gunpowder. Those are the two cases that happen to hold.
+  - I made the swaps apply only where the age has the First Cut troop (`draw_hold`) or the spotter (`spot_ball`), then reran `short.bronze` at 100 matches. `spot_ball` went from 62.0% to 71.0%, and `draw_hold` from 49.5% to 51.0%. The controls did not change. I restored the file afterwards.
+- **Fix.** Make the code match the claim:
+  - `draw_hold` changes only ages with a First Cut troop, and `spot_ball` changes only ages with the spotter. Everywhere else each plays its baseline plan.
+  - Extend the test to every age of `SHOGUN_FORMATS` and `standard`, for all three proxies.
+  - Re-measure, and correct the Finding 2 table and the decisions entry.
+  - If the all-ages build is what you meant, say so in the report, decisions.md and the docblock, and explain why the `+ 2` control row still reads the Samurai Age.
+
+### FIX 2: the bait check's set-up cannot produce the bait it describes
+
+- **Where.** `armSetup` in `tools/signatures/firstCut.ts`, the module docstring, and the decisions entry.
+- **Problem.**
+  - The four Foot Samurai are held at 450. Their attack has range 18, and the Pike Pair's has range 70. Held, they never step to the pikes, so they never swing at them.
+  - So "the samurai spend their cuts on the cheap pair" (the docstring) cannot happen. Once the sim plays the cut, a pike hit can only spend it through the catch rule (4.2 rule 4).
+  - Worse, the 50-gold Pike Pair beats the whole 200-gold defence without taking a hit. 4.10's "gold held equal in both arms" then means nothing, and the gate would judge the hold's weakness against reach, not the First Cut's counterplay.
+  - The gap is 2 s. 4.10's `cut_bait`, the same two arms, says "a Pike Pair 1.5 s ahead of a Stirrup Spear". No decision records why it differs.
+- **Evidence.** `runLane` on the Samurai content, seed 1:
+  - Held at 450: the Pike Pair alone beats the four samurai with 100% of its HP left (986 ticks, score 10000). The Stirrup Spear alone loses (score 3750).
+  - Not held (`hold: [null, null]`): the Pike Pair alone loses (the samurai keep 89%), and so does the Stirrup Spear (87%).
+  - The gap barely matters when held: the bait arm scores 75.2% at both 1.5 s and 2 s (6 seeds), and the plain arm 69.0% and 68.2%.
+  - Not held, the order decides the fight: the bait arm scores 72.7% against the plain arm's 52.3% at 1.5 s, and 66.3% against 45.9% at 2 s.
+- **Fix.**
+  - Use a set-up where the samurai actually fight the bait, for example not held, so that they walk into the attackers and meet the Pike Pair first in the bait arm.
+  - Use 4.10's 1.5 s, or record why not. Share the constant with 4c's `cut_bait`, which plays the same arms.
+  - Add a sanity test: in the check's own set-up, the bait card alone does not beat the four samurai.
+  - Correct the docstring and the decisions entry to describe what the set-up does.
+
+### FIX 3: two of the new guards stay green when the code they guard breaks
+
+- **Where.** `tools/test/shogunFirstCut.test.ts`: "spawns a delayed group later and does not end the fight before it comes", and the bait check's verdict.
+- **Problem and evidence.**
+  - **The wipe rule.** I removed `&& !pending.some((q) => q.side === side)` from `gone()` in `scenarios.ts`, so a side counts as wiped while its group is still to come. All 16 tests still passed. The test cannot see the bug because, held at 450, the samurai never kill the Pike Pair (FIX 2), so side 0 never reaches 0 before the Heavy comes. With the samurai not held and the Heavy at 30 s, the run lasts 1200 ticks with the rule and ends at 222 ticks without it.
+  - **The verdict.** I replaced `points >= BAIT_GAIN_MIN_POINTS` with `true`. All tests still passed. Nothing exercises the judged branch. While the sim is inert the check can never fail (`pass: null`), and when SIM-C3 lands nothing will show whether its verdict is right.
+- **Fix.**
+  - Guard the wipe rule with a set-up in which the first group dies before the delayed one comes, and assert that the run outlasts the delay (the case above works).
+  - Split the verdict into a pure function of the two arm pairs. Test it on built arms: cuts present with points just under 15 is a fail, at 15 is a pass, no cuts is null.
+
+### Nits
+
+1. **An orphaned docblock.** In `tools/proxies.ts` the docblock "`focus_wall`: the Cover troop in the Infantry slot..." now sits above `drawPlan`'s, and `focusWallPlan` has none. Move it back.
+2. **No entry point for the bait check.** Nothing in `sim-cli` or the signature report runs it, so its "cannot judge" state shows nowhere but a test. An info row in `exploits --shogun` (or the signature report) would keep it in sight until SIM-C3 lands.
+3. **Floats in the bait check.** `cuts` is a float mean, and `gainOn`, `gainOff` and `points` are floats divided by 100. They are deterministic, but the rest of the path is integer bp. Keep `points` in bp and compare it to 1500.
+4. **No check on the control arms.** `pass` ignores cuts in the `draw.off` arms. If the variant ever failed to remove the kind, the control would carry cuts unnoticed. Require 0 cuts in the off arms, or report the check as invalid.
+5. **A delayed group can be left out of the score.** If the defenders are wiped before a delayed group spawns, that group's HP never enters `start[0]`, and the score is taken over fewer HP.
+6. **A delayed group can spawn behind the enemy.** It spawns at its fixed `p` whatever has moved. With the samurai not held and the Heavy at 30 s, the Heavy never meets them (the run times out at 1200 ticks with both sides alive). Document what `delayMs` means.
+7. **The control row also compares weights.** `draw_hold`'s weights (`[3, 1, 0, 3, 1, 4, 0]`) differ from `flag_ball`'s (`[2, 4, 3, 1, 3]`) in every age, so the control row compares whole wars, not just the age. Say so in the decisions entry.
+8. **The Summary's wording.** "The bait check harness with a first measurement" reads as if the bait check was measured. It reports `pass: null`, and the first measurement is the G5 rows. Reword it.
+9. **The report's other claims hold.** Its push 19 numbers match my reruns. Finding 1 (the cut does not fire, so `pass: null`) is honest. "What remains" and question 2 state fairly that the AI's First Cut rules can only be unit-tested until SIM-C3 fills `Observation.units[].ready`. On question 2, I agree with (a): do not tune before the cut exists. FIX 1 and FIX 2 should land before 4c reuses the same set-up.
+
+### Verification (orchestrator, adversarial verifier on its own trial merge)
+All three FIX items CONFIRMED. FIX 1: draw_hold also changes Industrial (iron_mantlet), and spot_ball changes every age, not only Bronze, Medieval and Gunpowder. FIX 2: over 12 seeds, held, the bait arm scores 7528 at both 1.5 s and 2 s; not held, bait 7284 against plain 5185 at 1.5 s. FIX 3: both mutations leave all 16 tests green.
+
+### Orchestrator (2026-12-26)
+FIX 1-3 as written (limit each proxy to its own age's cards and test every age; a bait set-up where the samurai fight the bait, 1.5 s shared with cut_bait, a sanity test; real guards for the wipe rule and a pure, tested verdict). Take the nits: points in integer bp, 0 cuts required in the draw.off arms, the docblock moved back, an info row in exploits --shogun, delayMs documented, the Summary reworded. Push 20 (33d6bda6) is under review separately; put these fixes on top of it.
