@@ -47,6 +47,7 @@ height equals its laid-out height (within 2 px). On the old code it fails in Chr
 | 51983229283 | 3f0b1031 | merged main, no fix (baseline) | cancelled by the next push |
 | 51984165976 | 0afbcf96 | fix + a temporary diagnostic spec (6 x the filtered jump at 1280x720, logging heights, scroll calls and `scrollend`) | 54/54 passed; diagnostics 36/36 jumps landed, every Medieval jump `auto` then `smooth` with no correction, heights `699,696,734,...` (WebKit's own) |
 | 51986649954 | 1f25121d | fix, diagnostics removed, merged main | 36/36 passed (10.0 min) |
+| 51988221915 | 26266216 | this report only | every album test passed; 1 failure: `tester.spec.ts:63` (troop portrait img 0 wide, line 90), the portrait issue the orchestrator gave to its separate portraits pass (round 5 note); not album code |
 
 WebKit detail from the diagnostics: the pre-jump's own `scrollend` arrives mid-glide (for example `scrollend@1848` on
 the way from 1995 to 1497), and round 4's rule (settle only at the target) ignores it as intended.
