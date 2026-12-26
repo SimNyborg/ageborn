@@ -402,3 +402,53 @@ describe('the Square (signatures drop 2)', () => {
     }
   });
 });
+
+describe("drop 3's lock-in poses (ART-3, REV-MOTION d3-art nits 1 and 2)", () => {
+  /** A shield lock in drop 3's layout: three lock steps (dip, slam, rebound), then a held loop from step 3. */
+  function withLock(relock: boolean): TestSheet {
+    const s = sheet();
+    s.anims['shield_lock'] = tex(7);
+    (s.data.clips as Record<string, AtlasData['clips'][string]>)['shield_lock'] = {
+      durationsMs: [80, 90, 90, 220, 180, 220, 180],
+      loop: true,
+      loopFrom: 3,
+      ...(relock ? { relock: true } : {}),
+    };
+    return s;
+  }
+
+  it('a pose that locks cuts straight in from the walk while its lock plays, with no dissolve ghost', () => {
+    const s = withLock(false);
+    const v = view(s);
+    v.play('walk', { loop: true });
+    run(s, v, 200);
+    // the troop stops and takes its stance (the battle view's stand pose)
+    v.setPoses({ stand: 'shield_lock', move: null });
+    v.play('idle', { loop: true });
+    v.update(16);
+    expect(frame(s, v)).toEqual({ anim: 'shield_lock', step: 0 });
+    expect(ghost(v).visible).toBe(false);
+    v.destroy();
+  });
+
+  it('a stance whose sheet says `relock` locks again after each shot; without it the hold comes straight back', () => {
+    for (const relock of [true, false]) {
+      const s = withLock(relock);
+      const v = view(s);
+      v.setPoses({ stand: 'shield_lock', move: null });
+      // into the held loop (steps 3-6)
+      expect(run(s, v, 600).at(-1)?.step).toBeGreaterThanOrEqual(3);
+      v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+      const seen = run(s, v, 1900);
+      const back = seen.findIndex((f) => f.anim === 'shield_lock');
+      expect(back, String(relock)).toBeGreaterThan(0);
+      if (relock) {
+        // the dip first, then the slam, then the hold
+        expect(seen[back]).toEqual({ anim: 'shield_lock', step: 0 });
+        expect(seen.slice(back).some((f) => f.step === 1)).toBe(true);
+        expect(seen.slice(back).some((f) => f.step >= 3)).toBe(true);
+      } else expect(seen[back]!.step, 'the held part').toBeGreaterThanOrEqual(3);
+      v.destroy();
+    }
+  });
+});
