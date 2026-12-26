@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules)
+READY FOR REVIEW: bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered)
 
-Earlier: e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -373,6 +373,25 @@ measurable; her strength against the region's targets is the age's balance pass 
 Checks: typecheck and eslint clean; vitest over `src/ai`, `src/sim` and `tests/integrity` (126 files, 1,396 passed, 1
 skipped: the live goldens hold) and the ambush and parts tests.
 
+## Push 13 (phase 3e: the Samurai save step, planned and not registered)
+
+**Done**
+
+- `src/save/shogun/step.ts`: the step after the merge's (`SHOGUN_SAVE_VERSION = MERGE15_SAVE_VERSION + 1`, the one
+  place the number lives). Not registered: it joins the chain at the age's switch-on, after the merge's step, with
+  `AGE_IDS` gaining `shogun` (B8, 4.9). It follows B8's text:
+  - the starter kit at L1 (the four troops, both turrets, both powers; the Earthen Wall where the Fort slot is open);
+  - the starter loadout in every preset that has no Samurai loadout (the wall in its Fort slot where the slot is open);
+  - the Road catch-up for the eight new items on nodes a save may have claimed (War Fan 300; Flooded Paddies, Morning
+    Fog, Pikes Down 1,100-1,200; the fort set 2,400 with the slot open; First Arrows 3,600), 60 Amber where owned.
+  - Idempotent by its version; the ids are frozen (the save package reads no content) and a test holds them equal to
+    the content, including that the catch-up list is exactly the Samurai items below the 4,350 node.
+- `src/save/test/shogunMigration.test.ts` (8 tests): B8's four cases (fresh, past 300, the Road to 3,600 with the slot
+  open, the same closed), no id lost, nothing granted twice, a second run changes nothing, owned starters keep their
+  level.
+
+Checks: typecheck and eslint clean; vitest over `src/save` 26 files, 274 passed.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -383,7 +402,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** be3c9dd1 (push 12, phase 3d), plus this report.
+**Last commit:** bc1cf349 (push 13, phase 3e), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -400,8 +419,10 @@ with the drop-3 field list as data.
   and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
   of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
   the m15 strings to the plain keys and retire the Cosmic keys (5.11).
-- Phase 3c and 3e (see push 10): the per-age visual and UI tables, the Album rows, Lady Angler's quote and the dev
-  preview; the save step. Then Lady Angler's tuning in the age's balance pass. Also the tray names (5.6) for the long
+- Phase 3c (see push 10): the per-age visual and UI tables keyed `AgeId | PendingAgeId`, the Album rows, Lady
+  Angler's quote and the dev preview. Then Lady Angler's tuning in the age's balance pass.
+- At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
+  `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
 - Danish strings (v1.1, as the rest).
 
