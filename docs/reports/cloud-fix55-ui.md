@@ -1,15 +1,94 @@
-DONE
-
 # Cloud builder FIX55-UI: item 55 P3 UI, icons, clipping and the last stubs
 
 Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
 ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
 
-## Closing (2026-12-26 03:14 UTC)
+## Round 3
+
+READY FOR REVIEW: 2b448ff908b7dfb6c27ba2d1b693a3c8ebb9f873 answers to "fix55-ui round 1: FIX" (FIX 1 tab scroll, FIX 2 Aegis, nits), on top of origin/main-ipy06f (bebb6b7e) merged in at a1d8c257; this report sits one commit above it
+
+Answers `docs/feedback/fix55-ui.md` on `main-ipy06f`, section "fix55-ui round 1: FIX" (the orchestrator's local review
+round 6). `origin/main-ipy06f` at `bebb6b7e` is merged in first (merge `a1d8c257`, clean, no conflicts). fix59 is not on
+`main-ipy06f` yet, so its theme rules and its overlap allowance arrive with whichever merge comes second; the notch
+allowance in `fix59:tests/e2e/overlap.spec.ts` can be deleted then, as the review says.
+
+| Item | Commit | What changed |
+|---|---|---|
+| FIX 1 (S2) tab scroll | `e74056ef` | the selected tab scrolls fully into its strip, clear of the 40 px fade |
+| FIX 2 (S3) Aegis | `944ab207` | the centre shield carries a gold lambda, not a ring and dot |
+| FIX 3 (S3) hat names | none | a merge-time action for the orchestrator, as the review says (see below) |
+| Nits | `96300c5d`, `2b448ff9` | `decisions.md` lines, the `kitTheme` comment, a request for the live New markers |
+
+### FIX 1: the selected tab scrolls into view (`src/ui/components/Tabs.tsx`, `tests/e2e/ui-budget.spec.ts`)
+
+The review is right: `.ui-tabs` is `position: relative`, so the strip is each tab's `offsetParent` and `offsetLeft` is
+already strip-relative; subtracting `box.offsetLeft` threw the target off by the strip's offset in its parent. The
+target is now `tab.offsetLeft` when the strip is the `offsetParent` (offsets ignore an entrance scale, which rects do
+not), and the rects with `scrollLeft` otherwise. The padding is 44 px, so a selected tab clears the 40 px edge fade.
+
+Measured at 844 x 390 (distance from the strip's start and end; a fade is on only where the strip can scroll further):
+
+| Strip, selection | No notch | 47 px notch |
+|---|---|---|
+| Backdrops' ages, End (Cosmic Age) | 352 / 0, at the end, no end fade | 292 / 0, at the end, no end fade |
+| Backdrops' ages, End then Left (Future Age) | 298 / 58 | 238 / 58 |
+| Backdrops' ages, Home then 3 right (Gunpowder Age) | 174 / 152 | 174 / 92 |
+| Customize folders, opened on Emotes | 641 / 73 | 575 / 45 |
+| Customize folders, End (Quotes) | 715 / 0 | 621 / 0 |
+
+New guard in the UI budget spec (6 tests): Backdrops' age strip after End and after End then Left, and the folder
+strip opened on Emotes, each with and without the 47 px notch. The selected tab must lie inside the strip and at least
+40 px from an edge that fades. Without the fix 5 of the 6 fail ("Cosmic Age ends inside the strip", "Future Age...",
+"Emotes..."); with it all 6 pass.
+
+### FIX 2: Aegis (`src/visuals/parts/powerVignettes.ts`)
+
+`vig.aspis.b` now carries one bold gold lambda, the Spartan blazon, on its maroon field, in place of the ring and dot.
+The locked shields, the spears, the glancing arrow and its spark stay. Capture: `docs/reports/fix55-ui/fix2-aegis-lambda.png`
+(the Army deck tile at 2x): it reads as a painted hoplite shield turning an arrow.
+
+### FIX 3: hat names
+
+`src/i18n/avatar.en.json` is P4's file, and the review files this under the orchestrator's merge:
+`docs/requests/fix55-ui-hat-names.md` holds the two strings ("Hoplite Helm", "General's Crown"). This round adds the
+`decisions.md` line that the ids (`hat_horned_helm`, `hat_tin_crown`) are historical, so the merge only needs the two
+strings.
+
+### Nits
+
+- **Touch icon link:** unchanged; it stays the WP0 request (`docs/requests/fix55-ui-apple-touch-icon.md`), for the merge.
+- **The live New markers:** new request `docs/requests/fix55-ui-new-markers.md` for `.ui-card__new` (`cardTile.css`)
+  and `.cos-tile__new` (`customize.css`): green with ink text, no dark text shadow, sentence case.
+- **Dead Diorama comment:** `kitTheme`'s doc comment is back above `kitTheme`.
+- **decisions.md:** new section "Item 55 P3" with the Language row, the strings, New in green, the lighthouse, the hat
+  ids, the notch rule and the Aegis blazon.
+- **Not done, outside the brief's list:** the wallet chip over the Result tip during the Amber collect (audit finding 6's
+  Amber pill half), and the Capsules column and shelf that scroll without a fade. Both are fair; they belong to a later
+  round or to their screens' owners.
+- **The 336 px in the notch rule:** kept. Every live mode keeps that dock width; only the unreachable Friend Duel mock is
+  wider. A live mode whose dock grows fails the guard on Home's plates; the review is right that a new mode's own plate
+  would need a guard of its own.
+- **For the owner's V6 look:** the review's notes on Smoke Screen (spyglass), Great Magnet (iron) and Field Hospital
+  (stretcher) are passed on to the owner below, not changed in this round.
+- **The lighthouse at 844:** only its lantern shows above the War Path card there; at 1280 it shows whole. Left as is.
+
+### Checks (round 3)
+
+All on the merged tree (`origin/main-ipy06f` at `bebb6b7e`; no newer commits before the push):
+
+- `npm run typecheck` and `npm run lint`: clean.
+- Full vitest: 561 files passed, 1 skipped; 11,106 tests passed, 3 skipped.
+- `npm run build`: passes.
+- UI budget e2e (`ui-budget.spec.ts`, Chromium, dev server): 344 of 344 passed, the 6 new tab-scroll tests and the 12
+  notch tests included.
+- Captures: the tab-scroll table above (measured with and without the notch) and the Aegis tile at 2x.
+- No sim, golden, `SIM_VERSION`, content data, `package.json` or lockfile change.
+
+## Closing of round 2 (2026-12-26 03:14 UTC)
 
 No reviewer file (`rev55-ui` never appeared) and no new orchestrator note in the 4 hours after the round 2 push, polled
 every 15 minutes. Last work commit `430742121220d9d727a356db5b3d56c37d0e1cf5`; round 1 and round 2 both await a verdict.
-Open for the owner: the Dust look (V4) and the power cards (V6). Open for other packages: the requests in
+Open for the owner: the Dust look (V4) and the power cards (V6; the review asks the owner to look closely at Smoke Screen, Great Magnet and Field Hospital at 96 px). Open for other packages: the requests in
 `docs/requests/fix55-ui-*.md` (the apple-touch-icon link for WP0, the hat names for P4). Not done in P3: the
 landmarks' blank boards.
 
