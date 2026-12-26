@@ -120,7 +120,7 @@ two go out in the same build.
 | W3. A cut-off build | Founder if the save was started while a founder build was live | The build itself | A cached or saved copy of an old build keeps granting; no clear date for the player |
 | **W4. W2 plus a closing build (recommended)** | Founder if `createdAt` ≤ close **and** this build still grants; a later build stops all new grants | Device until the closing build, then none | A clock set back works only between the close date and the closing build |
 
-**Recommendation: W4.** The player gets a plain date ("started before 1 March 2027"), the rule is one comparison, it
+**Recommendation: W4.** The player gets a plain date ("started on or before 1 March 2027"), the rule is one comparison, it
 works offline, and the closing build (a one-line content change, shipped on or soon after the close date) makes the
 clock irrelevant from then on.
 
@@ -161,13 +161,13 @@ a week later, still count; short enough that "the first players" stays true. Alt
 
 ### 4.4 What the game says about the window
 
-- To a Founder: the date they qualified by ("You started before 1 March 2027") and that only Founders have the banner,
+- To a Founder: the date they qualified by ("You started on or before 1 March 2027") and that only Founders have the banner,
   the frame and the title.
 - To everyone else: **nothing.** No countdown, no "join before" banner, no locked tile in Customize, no greyed-out
   founder card on Profile. A15.1 red line 12 (countdown offers, time pressure) and red line 3 ("collectibles gone for
   good" as a penalty for absence) both point here: someone who never saw the item cannot feel they lost it. The public
   promise and its date live outside the game, in the owner's posts.
-- Settings › About gets one line for everyone, true in every phase once it is on: "Players who started before
+- Settings › About gets one line for everyone, true in every phase once it is on: "Players who started on or before
   1 March 2027 are Founders." (shown only when `phase` is not `'off'`). This is the explain-it test: the rule is public
   and checkable, without urging anyone.
 
@@ -307,7 +307,7 @@ content and drop the movement.
 |---|---|
 | `founder.welcome.title` | You're a Founder |
 | `founder.welcome.body` | You started Ageborn on or before {date}. Thank you for being here this early. |
-| `founder.welcome.wall` | Win three times and fill the Founders' Wall: a banner and the Founder title, a frame, and a Rare skin you pick, with Amber at each hand. |
+| `founder.welcome.wall` | Wins that count fill the Founders' Wall. At 1, 3 and 7 wins you get the Cave Wall banner and the Founder title, the Cornerstone Frame, and a Rare skin you pick, with Amber at each hand. |
 | `founder.welcome.play` | Play |
 | `founder.profile.title` | Founder |
 | `founder.profile.since` | Founder since {monthYear} |

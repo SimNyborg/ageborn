@@ -66,11 +66,11 @@ describe('the screens founder model agrees with meta', () => {
   });
 
   it('reads the close date as the copy says it, in the zone the window ends in', () => {
-    expect(model.founderCloseDate(preview, 'en')).toBe('March 1, 2027');
+    expect(model.founderCloseDate(preview, 'en')).toBe('March\u00a01,\u00a02027');
     // UTC-12: the named day runs until 11:59:59 UTC the next day, and the next instant is the next day
     const at = (closesAt: number) => model.founderCloseDate({ ...preview, founder: { ...preview.founder, closesAt } }, 'en');
-    expect(at(Date.UTC(2027, 2, 2, 11, 59, 59))).toBe('March 1, 2027');
-    expect(at(Date.UTC(2027, 2, 2, 12, 0, 0))).toBe('March 2, 2027');
+    expect(at(Date.UTC(2027, 2, 2, 11, 59, 59))).toBe('March\u00a01,\u00a02027');
+    expect(at(Date.UTC(2027, 2, 2, 12, 0, 0))).toBe('March\u00a02,\u00a02027');
   });
 });
 
@@ -93,7 +93,7 @@ describe('the switch on', () => {
     m = mount({ save: founder(0), content: preview, routes: [{ id: 'home' }] });
     const card = m.q('[data-testid="founder-welcome"]');
     expect(card).not.toBeNull();
-    expect(text(card!)).toContain('March 1, 2027');
+    expect(card!.textContent).toContain('March\u00a01,\u00a02027');
     m.click('[data-testid="founder-welcome-play"]');
     expect(m.q('[data-testid="founder-welcome"]')).toBeNull();
     expect(m.save.value.flags[meta.FOUNDER_NOTICE_FLAG]).toBeUndefined();

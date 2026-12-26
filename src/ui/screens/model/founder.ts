@@ -60,7 +60,10 @@ export function founderSkinChoices(s: Pick<SaveDoc, 'skins'>, content: Content):
 export function founderCloseDate(content: Content, locale: string): string {
   const at = content.founder.closesAt;
   if (at === null) return '';
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Etc/GMT+12' }).format(new Date(at));
+  // No-break spaces keep the date on one line, so a narrow column never splits it as "March 1, / 2027".
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Etc/GMT+12' })
+    .format(new Date(at))
+    .replace(/\s/g, '\u00a0');
 }
 
 /** "March 2027": the month and year the save became a Founder (`since`, the save's start), in the player's zone. */

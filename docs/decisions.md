@@ -5423,3 +5423,23 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## Item 35 phase 2 (FOUNDER-35): the founder reward behind the switch (WP9 screens, WP3 content, WP8 meta, WP12 save; 2026-12-26)
+
+Design in `docs/design-history/item35-founder-reward.md`; reviews in `docs/feedback/founder35.md`; numbers and
+screenshots in `docs/reports/cloud-founder35.md`.
+- **One switch, `content.founder.phase` (`'off' | 'open' | 'closed'`), off.** Off, no founder function changes a save,
+  a reward list or a new save; a meta test pins a 40-match season byte for byte to the base with no founder code.
+- **The save step is written but not registered** (`FOUNDER_SAVE_VERSION = 19`, live `SAVE_VERSION` stays 18). The
+  registration notes in `src/save/migrations/founder.ts` list the four steps, including raising `SAVE_VERSION` in
+  `src/meta/rules.ts`.
+- **The close date is the end of the named day in UTC-12** (`FOUNDER_PREVIEW_CLOSES_AT = 1_803_988_799_000`), the last
+  zone to finish a day, so nobody anywhere loses part of it. The copy says "on or before {date}", and the UI formats the
+  date in `Etc/GMT+12` with no-break spaces so it reads as the same day everywhere and never splits across lines.
+- **The Result step uses a smaller wall** (`FounderWall` size `'step'`: 168 px, 100 px on screens up to 480 px high)
+  with the Amber on the title line and the gift beside the wall, so the whole row fits a notched 844x340 phone.
+- **The step scrolls itself into view** when it lands and again once the gift has popped (60 ms and 1,650 ms, 200 ms
+  with reduced motion). Only the rewards list scrolls, never the window.
+- **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
+  name where the pick button was.
+- **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).

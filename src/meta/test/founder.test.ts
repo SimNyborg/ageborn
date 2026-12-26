@@ -112,7 +112,7 @@ describe('the switch off changes nothing', () => {
   });
 
   it('a season with the switch off is byte-identical to the base with no founder code', () => {
-    // Frozen from main-ipy06f e698c8bf (no founder code): the same 40 matches and ticks, the rewards, and a new save.
+    // Frozen from main-ipy06f bebb6b7e (no founder code; 50048107 gives the same values): the same 40 matches and ticks, the rewards, and a new save.
     // If a change outside the founder reward moves these, recompute them on that change's base, not on this branch.
     let s = scripted(5);
     const rewards: RewardStep[][] = [];
@@ -124,9 +124,9 @@ describe('the switch off changes nothing', () => {
       rewards.push(r.rewards);
       s = M.tickTimers(r.save, clock(at + 1));
     }
-    expect(fnv(JSON.stringify(s))).toBe('b2b0d16c:26136');
-    expect(fnv(JSON.stringify(rewards))).toBe('cfc27c20:4306');
-    expect(fnv(JSON.stringify(M.newSave(C, clock(T0), 3)))).toBe('0218699d:7162');
+    expect(fnv(JSON.stringify(s))).toBe('431fb5cb:26308');
+    expect(fnv(JSON.stringify(rewards))).toBe('26791ee7:4306');
+    expect(fnv(JSON.stringify(M.newSave(C, clock(T0), 3)))).toBe('0039b292:7183');
   });
 
   it('a Founder save is left untouched by every founder function', () => {
