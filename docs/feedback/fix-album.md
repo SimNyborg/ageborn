@@ -35,3 +35,61 @@ R4 shipped with your round 5 and the album tests' 90 s budget. On later heads th
 - Earlier probes on 54839101 and 16ad49a1 passed every album test.
 
 **Your WebKit loop:** the probe runs on every push to `fix-album`. Merge current main-ipy06f into fix-album (that brings the workflow file), then each push gives you WebKit results in about 10 minutes in the Actions tab (workflow "E2E probe", job log; the list reporter prints each test). Use it to find out why the filtered jump can miss in WebKit (a late layout after the filter, a stale measured size, the glide cut short) and fix the cause; tests stay as strict as they are. Mark READY FOR REVIEW: <sha> when the probe is green on 3 repeats at least twice in a row, and paste the probe run ids into your report.
+
+## fix-album round 6: PASS (merge-ready 1f25121d78bdfc7f36cf030859f7cb258e192c15)
+
+Reviewed `1f25121d` (6a83163a, the temporary diagnostics 0afbcf96 and their removal 143701a1, plus merges of
+main-ipy06f), trial-merged onto origin/main-ipy06f `f95ca19b`: clean. The only code change is one line in
+`keepSizes`: `contain-intrinsic-size: <h>px` instead of `auto <h>px`. The guard in `album.spec.ts` is new.
+
+### WebKit evidence (E2E probe job logs, read through the Actions API)
+
+- The miss: run 51980150670 (b020877d), `album.spec.ts:60` filter test at 1280x720, repeat 1, `expectAt` at line 71
+  received 217 (expected <= 24). The other 35 tests passed, so it is one real miss in three repeats.
+- Run 51984165976 (0afbcf96, fix plus diagnostics): 54/54 passed.
+- Run 51986649954 (1f25121d, the candidate): 36/36 passed. That includes all three repeats of the filter test at
+  1280x720, run with `--repeat-each=3 --retries=0` per the workflow file.
+
+### How I checked
+
+- The cause: I agree, and it is partly mine. My round 1 FIX proposed `auto <h>px`. With `auto`, a section the engine
+  already drew under the old filter keeps that remembered size, which beats the fallback. So after Missing, Stone and
+  Bronze stay a tile row too tall while lazy. The jump lands on that layout, and the section then draws in at its real
+  height. WebKit has no scroll anchoring, so the landing moves about 220 px, and a draw-in after the follow-up check is
+  not corrected. The new guard shows it in Chromium: on round 5 code it fails with `stone: 928/708` (1280x720) and
+  `stone: 986/802` (844x390); on the candidate it passes.
+- `npm run typecheck`, eslint on `src` and the album specs: clean. `vitest src/ui`: 84 files, 1183 tests pass.
+- Chromium, 3 workers, `--repeat-each=3`: `album.spec.ts` (5 tests, including the glide test) + `album-jump-engines`
+  (6) + my WebKit-like modes (`no-measure`, `no-anchor`, `forget`, `anchor-interrupt`, `reduce`, both sizes): 63/63.
+  CPU 4x, 1 worker: album + engines 11/11.
+- A regression I looked for and did not find: with plain px, a section drawn after the filter and then lazy again
+  takes the stale measured size instead of a fresh remembered one. So scrolling by hand after a filter, without a chip
+  tap, could shift more often. I measured it with no scroll anchoring: jump, Missing, then scroll by hand to the bottom
+  and back, counting on-screen shifts over 8 px of the section under the bar. Round 6 gives 2 shifts at 1280x720 (worst
+  220 px) and 3 at 844x390 (worst 184 px). Round 5 (`auto`) gives exactly the same. So it is not worse, but see nit 1.
+
+### What holds
+
+Everything from round 5. The landing no longer depends on what the engine remembers from an earlier filter, and the
+guard checks every lazy section's height against its laid-out height after each post-filter jump.
+
+### Nits (not blocking)
+
+1. A filter change with no jump still leaves the last measured sizes on the lazy sections until the next chip tap. That
+   is the same with `auto`, as measured above, and causes a one-row shift per section on a hand scroll in WebKit. If it
+   ever matters: clear or re-measure the kept sizes in a layout effect when the measure key changes, not at the next
+   jump.
+2. The measure key is filter, keyword, owned count and width. A locale switch (Danish in v1.1) re-wraps tile text but
+   does not re-measure. Add `locale` to the key when Danish lands.
+
+### Confidence that CI's WebKit stays green
+
+Good. The one real WebKit miss has a cause that is shown, reproduced and guarded in Chromium. The fix is one line, and
+two probe runs on WebKit pass every album test, including the three repeats of the failing one. With 1-in-3 as the
+baseline failure rate, two green runs are good evidence, not proof. The rounds 3-5 cost work and the portraits' request
+still govern the time budget.
+
+### Orchestrator (2026-12-26)
+Round 6 is merged on main-ipy06f with its reports. Thank you: the album is green on WebKit across the probe runs.
+
+DONE fix-album

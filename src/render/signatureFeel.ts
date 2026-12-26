@@ -31,6 +31,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from './hardlightScreens';
 import { facingOf, gateX } from './layout';
+import { PRIMED_ANCHORS_ART } from './primedAnchors.gen';
 
 // ---------------------------------------------------------------------------------------------
 // Option codes (mirrored from src/visuals/effects/signatureRecipes.ts)
@@ -83,6 +84,11 @@ export interface SignatureTuning {
   chargeLeanDeg: number;
   /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
   lockRippleMs: number;
+  /**
+   * A formation's lock dust and clack wait this long after the stance starts (ms): the lock-in poses open with a dip
+   * (80 ms in every shield lock, spear set and square, 90 ms in the kneel) and slam on their second step.
+   */
+  formedSlamMs: number;
   /**
    * A closed legionary's scutum shudders under a glance (`glance_<role>`, 130 ms, the shield alone; item 45 4.1), at
    * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
@@ -145,6 +151,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
+  formedSlamMs: 80,
   glanceShudder: { on: true, gapMs: 260 },
   formationShow: { afterMs: 250, lingerMs: 500 },
   warCryMuteMs: 600,
@@ -2035,7 +2042,7 @@ export class SignatureOverlay {
 
   /**
    * Primed (A18.17.18): one shared glint at the card's anchor while its cycle is ready, kept at `primedPx` on screen.
-   * The anchors are the view's own table until ART-3's (`PRIMED_ANCHORS`).
+   * The anchors are ART-3's, measured on the rigs (`PRIMED_ANCHORS`).
    */
   private updatePrimed(gameDt: number): void {
     if (this.state.primed.size === 0 && this.glints.size === 0) return;
@@ -2077,18 +2084,12 @@ const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
 ];
 
 /**
- * The primed glint's anchor per card (A18.17.18: one anchor per primed card), until ART-3's anchors exist: from the
- * view's hit centre, as shares of the body height (x along its facing, y up). The bomb under the Dive Bomber's belly,
- * the Strafer's nose guns, the EMP Saboteur's backpack coil, the Clock Titan's chest dial, the Sky Hermit's staff tip
- * (and the Grandfather Clock skin's dial, the Clock Titan's own row).
+ * The primed glint's anchor per card (A18.17.18: one anchor per primed card), measured on each card's rig by ART-3
+ * (`art/blender/primed_anchors.py`): from the view's hit centre, as shares of the body height (x along its drawn
+ * facing, y up). The bomb under the Dive Bomber's belly, the Strafer's nose guns, the EMP Saboteur's backpack coil,
+ * the Clock Titan's halo hub (the Grandfather Clock skin's too), the orb the Sky Hermit holds out.
  */
-export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = {
-  dive_bomber: [0.04, -0.2],
-  star_fighter: [0.34, -0.02],
-  emp_saboteur: [-0.24, 0.26],
-  chrono_titan: [0.08, 0.12],
-  gravity_sage: [0.36, 0.56],
-};
+export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = PRIMED_ANCHORS_ART;
 
 /** The dead screen's emitter is made at this size (lu) and scaled to each frame's face. */
 const SCREEN_NOMINAL_W = 20;

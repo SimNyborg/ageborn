@@ -5744,6 +5744,69 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
 - **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
   with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
 
+## Lazy list portraits on slow engines (PORTRAITS; WP9 components; 2026-12-26)
+
+- **A list rests only after two animation frames without a scroll event, and 120 ms** (`PORTRAIT_REST_FRAMES`,
+  `PORTRAIT_REST_MS` in `portraitPx.ts`), however long the frames. The time alone read a moving list as resting on a
+  slow engine, where the album's pre-jump and its glide reach the page a second apart (CPU 6x), so full sizes started
+  between the two (`docs/requests/fix-album-portrait-fling.md`, suggestion 1). A per-list frame watch counts the frames
+  and runs only while the list moves. Over the album's chip sequence on a quiet machine (CPU 4x and 6x) it starts about
+  20-25 % fewer full sizes, with about 10-25 % less long-task time.
+- **The first scroll event after a rest counts its move over at most 120 ms**, not over the whole rest: in the album at
+  CPU 6x a 220 px move 4.9 s after the last scroll read as 45 px/s, under the fling guard, and full sizes started.
+- **A sharpen keeps the tile's picture in its own img.** The new size takes the tile's img at once and the replaced
+  picture comes in a second img after it, over it, and fades out (`.ui-art__prev.is-leaving`). It used to be a picture
+  under, inserted before the tile's img and removed after the fade, so a tile's first img could be the one about to go
+  (tester.spec.ts on CI's WebKit, 0 wide). For opaque portraits the old fading out over the new is the same blend.
+- **No blob URL or drawn canvas for the full sizes yet** (suggestion 3). Measured in Chromium: a 224 px full size costs
+  about 3 ms to compose and 8 ms to encode at CPU 4x, and the encodes are about 11 % of the album's long tasks over the
+  chip sequence. A blob URL keeps the PNG encode: `toBlob` is the same encoder, which Chromium runs in idle time that a
+  busy page does not have (20 portraits came back after 1.0-2.2 s, against 14-410 ms for `toDataURL`), and a blob URL
+  decoded slower than a data URL (1.4-2.7 ms against 0.2-0.4 ms each at CPU 1x). Revoking them would need reference
+  counts across the provider's and the UI's byte-bounded caches, which count a URL's length as its bytes. Only drawing
+  the canvas itself saves the encode, and that changes `ArtProvider.portrait` and every portrait's img.
+
+## POLISH-PERF (R4 follow-ups D12-D14; 2026-12-26)
+
+- **Switched-off code ships in a chunk of its own and loads before the first screen when its switch is on**
+  (D14): drop 3's showcase beats (`render/showcase/signatureDrop3.ts`, needed when the content has a drop-3 card) and
+  the founder screens with their model and looks (`ui/screens/founder/pack.ts`, needed when `content.founder.phase`
+  is not `'off'`). `app/lazyPacks.ts` loads them in `boot` beside the save. Code that runs synchronously in a pure
+  layer stays in the boot bundle: meta's founder rules, the save's founder repair and keepsake, and the content table
+  (about 5 kB; each returns at once with the switch off). The unit tests load both packs up front
+  (`tests/setup/lazyPacks.ts`), so they meet the code as the app does with the switch on; the packs' own tests use a
+  fresh module graph to check the lazy path.
+- **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
+  chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
+  (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+
+## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
+
+PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. The decisions:
+- **Drop 1's rename rule, on X2's final matrix (sig2-745cfbe2).**
+  - A named counter that loses gives way to a same-age card that scores ≥ 60 against the card, by theme and then cost.
+  - G2's own scenario stands in only where the matrix has no winner (the Grand Marshal: the Coehorn Crew and the
+    Rocket Cart behind a front).
+  - Where no card fits, the name is dropped.
+  - Never named: a card that names the card back, or a Legendary against a Common.
+  - 22 of the 25 failing names changed.
+- **The Hussar keeps its three names.** No Gunpowder card beats it, on drop 1's matrix too. SIG-CONTENT reads it as
+  live debt, beside the Matriarch's two, with its names as the tuning target; the ruling is the lead's.
+- **The held-back raiders' counters are judged by X2, since they fight what they meet.** Both raiders now name the
+  heavies that beat them, and both pairs stand within melee reach, so the names hold if the raids ship.
+- **Strong lines that named a card that beats them were rewritten,** as drop 1 did: nine lines, each naming only
+  cards it beats on X2 (the Bagpiper names a partner, in the slows' form). A line says "supports" only where no support
+  of its age beats the card; the Carbineer, which loses to the Clockwork Tinker, names the two supports it beats.
+- **No Cover or stagger card's counters changed,** so the bots play as F2e measured. Named counters are presentation:
+  X2's inputs id and drop 2's content hash (`30643b66`) stay, and no hash pin moves.
+- **G3 and G4 are read against drop 1's current matrix (sig1-b0c59377),** not run 1's stale one. On it, the Iron
+  Mantlet–Riveter pair reads 0.918, so on X2's 0.940 drop 2 causes it. It goes back to the lead, with the suggestion to
+  report it with the look-alike pairs.
+- **F2 closes on PLAN-2 8.9's exit once the lead confirms two readings as reported:** the Iron Mantlet–Riveter G4
+  pair (drop-caused, so by item 13 the lead's deviation to make) and the Hussar's G3 row. The owner's list (8.9 step
+  3) waits for that ruling. A number for the pair instead is SIG-CONTENT's suggestion for the first balance window,
+  not a decision.
+
 ## Owner preview (cloud OWNER-PREVIEW; 2026-12-26)
 
 The release candidate (`main-ipy06f`) built with the dev URL switches on and served at /ageborn/preview/ next to the

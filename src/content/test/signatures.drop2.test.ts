@@ -271,6 +271,38 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
   it('keeps the showpieces\' named counters from drop 1', () => {
     for (const id of SHOWPIECES) expect(unit(id).signature?.counters, id).toEqual(before(id).signature?.counters);
   });
+
+  it('names counters that win on X2\'s final matrix (F2 job 3, sig2-745cfbe2)', () => {
+    // The named counters that lost on X2 gave way to same-age cards that win there (≥ 60), none of them a card that
+    // names the card back, and none a Legendary against a Common; the line cards' lobs, the Corsair's Blunderbuss, two
+    // of the Land Dreadnought's and the Armored Car's Riveter went with no card to take their place
+    const file = counterFileFor(2);
+    const renamed: [string, string][] = [
+      ['dragoon', 'cuirassier'], ['hussar', 'cuirassier'],
+      ['coehorn_crew', 'voltigeurs'], ['powder_monkey', 'voltigeurs'],
+      ['hussar', 'dragoon'],
+      ['cuirassier', 'powder_monkey'], ['dragoon', 'powder_monkey'],
+      ['armoured_car', 'riveter'],
+      ['steam_tractor', 'coal_miners'],
+      ['steam_golem', 'dispatch_rider'], ['steam_tractor', 'dispatch_rider'],
+      ['steam_tractor', 'alpine_climber'],
+      ['bomb_bowler', 'spark_scientist'],
+    ];
+    for (const [x, card] of renamed) {
+      expect(unit(card).signature?.counters, card).toContain(x);
+      expect(file.matrixBp[x]?.[card], `${x} vs ${card}`).toBeGreaterThanOrEqual(6000);
+      expect(unit(x).signature?.counters, `${x} names ${card} back`).not.toContain(card);
+    }
+    const gone: [string, string][] = [
+      ['blunderbuss', 'corsair'], ['grenadier', 'fusilier'], ['fusilier', 'cuirassier'], ['bagpiper', 'cuirassier'],
+      ['blunderbuss', 'voltigeurs'], ['grenadier', 'voltigeurs'], ['wall_gunner', 'dragoon'], ['wall_gunner', 'grand_marshal'],
+      ['grenadier', 'grand_marshal'], ['voltigeurs', 'grand_marshal'], ['corsair', 'powder_monkey'], ['highlander', 'powder_monkey'],
+      ['carbineer', 'riveter'], ['bomb_bowler', 'carbineer'], ['harpoon_gunner', 'land_dreadnought'], ['steam_driller', 'land_dreadnought'],
+      ['bomb_bowler', 'coal_miners'], ['riveter', 'dispatch_rider'], ['coal_miners', 'dispatch_rider'], ['riveter', 'armoured_car'],
+      ['spark_scientist', 'alpine_climber'], ['alpine_climber', 'spark_scientist'],
+    ];
+    for (const [x, card] of gone) expect(unit(card).signature?.counters, card).not.toContain(x);
+  });
 });
 
 describe('the drop-2 strings (A18.17.9)', () => {
@@ -328,6 +360,26 @@ describe('the drop-2 strings (A18.17.9)', () => {
       expect(unit(id).signature?.strongKey, id).toBe(before(id).signature?.strongKey);
       expect(unit(id).signature?.weakKey, id).toBe(before(id).signature?.weakKey);
     }
+  });
+
+  it('names in the Strong lines job 3 rewrote only cards each one beats on X2 (F2 job 3, sig2-745cfbe2)', () => {
+    // Each card a rewritten line names scores ≥ 60 against it in X2, but a partner it fights beside (the Carbineer's
+    // Iron Mantlet). A line that says "supports" loses to none of its age's supports: the Carbineer names two it beats
+    // instead, as it scores 27.2 against the Clockwork Tinker. The Bagpiper's line names a partner, in the slows' form
+    const file = counterFileFor(2);
+    const partners: Record<string, string[]> = {
+      fusilier: [], carbineer: ['iron_mantlet'], grenadier: [], blunderbuss: [], wall_gunner: [], voltigeurs: [], riveter: [], bomb_bowler: [],
+    };
+    for (const [id, beside] of Object.entries(partners)) {
+      const line = s(unit(id).signature?.strongKey ?? '');
+      const age = Object.values(c.units).filter((u) => u.age === unit(id).age && u.id !== id);
+      const named = age.filter((u) => line.includes(name(u.id).replace(/^the /i, '')) && !beside.includes(u.id));
+      expect(named.length, `${id} names a card`).toBeGreaterThan(0);
+      for (const u of named) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(6000);
+      if (!/\bsupports\b/i.test(line)) continue;
+      for (const u of age.filter((x) => x.role === 'support')) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(5000);
+    }
+    expect(s('card.carbineer.strong')).not.toMatch(/\bsupports\b/i);
   });
 
   it('tells where and when a tunneler is stopped: standing at the gate as it comes up (item 8 section 3.4, F2)', () => {
