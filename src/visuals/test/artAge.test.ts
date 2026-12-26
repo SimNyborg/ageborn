@@ -9,7 +9,7 @@ import { content, type Content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { artAgeOf, artAgesFor } from '../artAge';
 import { BASE_ALIASES, MANIFEST } from '../manifest';
-import { drawnScene, isSpaceScene, sceneDir } from '../backdrops/scenes';
+import { drawnScene, isSpaceScene, sceneArtAge, sceneDir } from '../backdrops/scenes';
 
 const merged = contentFor({ signatures: 0, merge15: true });
 const cards = (c: Content): { id: CardId; age: AgeId; visualId: string }[] => [...Object.values(c.units), ...Object.values(c.turrets), ...Object.values(c.forts)];
@@ -48,6 +48,10 @@ describe('the merged Future\'s looks drawn from the Cosmic art (3.7)', () => {
     expect(drawnScene('future', 'basalt_moon')).toBe('basalt_moon');
     expect(isSpaceScene('future', 'scene.basalt_moon')).toBe(true);
     expect(isSpaceScene('future', null)).toBe(false);
+    // the stand-in painted while its layers load is the Cosmic's, not the City's
+    expect(sceneArtAge('future', 'basalt_moon')).toBe('cosmic');
+    expect(sceneArtAge('future', 'classic')).toBe('future');
+    expect(sceneArtAge('cosmic', 'classic')).toBe('cosmic');
     // the live ages keep their own scenes
     expect(sceneDir('future', 'skyway_metropolis')).toBe('art/backdrops/future/skyway_metropolis/');
   });

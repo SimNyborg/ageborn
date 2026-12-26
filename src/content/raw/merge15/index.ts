@@ -239,7 +239,7 @@ export const MERGE15_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>
   moss: plan(['barrier_trooper', 'photon_knight', 'pulse_trooper', 'ion_ranger', 'walker_mech', 'rail_gunner', 'needle_gunner'], ['cryo_pod', 'gravity_well'], 'orbital_lance', 'drone_swarm'),
   // The four Heavies
   ledger: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'crab_mech', 'hover_tank', 'asteroid_golem', 'rail_gunner'], ['pulse_laser', 'plasma_mortar'], 'orbital_lance', 'nanite_surge'),
-  // The Arc Lobber, the Star Mortar and the Dish Crawler
+  // The Arc Lobber, the Night Light (star_mortar) and the Dish Crawler
   boomsworth: plan(['photon_knight', 'arc_lobber', 'star_mortar', 'particle_cannon', 'walker_mech', 'rail_gunner', 'pulse_trooper'], ['plasma_mortar', 'starfall_battery'], 'orbital_lance', 'drone_swarm'),
   // The counter-pickers' answers: the EMP and the anti-tank pair
   twins: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'antimatter_rifler', 'void_whisperer'], ['arc_coil', 'tachyon_lance'], 'orbital_lance', 'drone_swarm'),
@@ -255,7 +255,7 @@ export const MERGE15_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>
  * Each General's Fleet-and-Moon Future loadout, fielded on the War Path's Moon levels (5.1, 5.4; orchestrator's
  * decision 2026-12-25 not to take cut-list item 2). They start as the Generals' live Cosmic plans: those are built
  * from the Fleet and Moon crews only and already carry each General's style (Kettle's raiders, Ledger's heavies,
- * Boomsworth's Star Mortar, The Warden's Mothership), and they keep the Moon chapter playing as the Cosmic levels do.
+ * Boomsworth's Night Light (star_mortar), The Warden's Mothership), and they keep the Moon chapter playing as the Cosmic levels do.
  */
 export const MERGE15_MOON_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>> = {
   pip: plan(['ion_ranger', 'star_legionnaire', 'hover_tank', 'asteroid_golem', 'starwarden', 'crystal_guard', 'moonlings'], ['ion_turret', 'starburst_gun'], 'starfall', 'comet_run'),

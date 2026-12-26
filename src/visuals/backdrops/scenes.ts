@@ -64,6 +64,14 @@ function aliasOf(age: AgeId, id: string): { age: AgeId; scene: string } | undefi
 }
 
 /**
+ * The age whose art a scene draws: its alias's (the merged Future's Basalt Moon draws the Cosmic's), else its own. The
+ * code-painted stand-ins shown while a scene's layers load follow it, so the Moon never flashes the City's skyline.
+ */
+export function sceneArtAge(age: AgeId, id: string): AgeId {
+  return aliasOf(age, id)?.age ?? age;
+}
+
+/**
  * Scenes in space (their `layers.json` hint `weather: 'space'`), mirrored here so the screens can tell at
  * once, before any file loads: a sky theme's snow, rain and petals become ice motes, meteors and sparkles
  * over them, in the lane and in the Customize weather preview alike. A unit test holds this table to the

@@ -38,7 +38,7 @@ import { decorationSheetSource, WORLD_DECORATIONS } from './manifest.world';
 import { teamColor } from './palette';
 import { arenaId } from './backdrops/ground';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from './backdrops/sceneFiles';
-import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes';
+import { drawnScene, parseScene, sceneArtAge, sceneDir, sceneIdOf } from './backdrops/scenes';
 import { groundImageUrl, vergeImageUrl } from './adapters/procedural/backdropView';
 import { groundOf, type GroundId } from './ageGround';
 import { puppetById } from './library';
@@ -1276,6 +1276,8 @@ export class VisualsArtProvider implements ArtProvider {
       const scene = drawnScene(s.age, sceneIdOf(s.scene ?? null));
       scenes.add(`${s.age}.${scene}`);
       ages.add(s.age);
+      // the stand-in of a scene drawn from another age's art (item 15's Basalt Moon: the Cosmic's) stays too
+      ages.add(sceneArtAge(s.age, scene));
       const dir = sceneDir(s.age, scene);
       if (dir) dirs.push(this.assetUrl(dir));
       const def = s.skin ? this.manifest[skinnedVisualId(`base.${s.age}`, s.skin)] : undefined;

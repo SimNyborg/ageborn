@@ -207,7 +207,8 @@ All of it in the `?dev=1&merge=1` preview, judged at 844x390 and 1280x720 next t
   gate; it unfurls when the chapter opens, with the ceremony "New chapter / The Moon". Dev variants `warPath-moon`
   and `warPath-chapter`.
 - **Album crews** (`album-city-*.webp`, `album-fleet-844.webp`): `rosterShape.future.albumGroups` (data, schema
-  checked) gives the City (40 cards), the Fleet (32) and the Moon (8), each under a heading with its count.
+  checked) gives the City, the Fleet and the Moon. The groups hold 40, 32 and 8 cards with the forts (what the schema
+  counts); the Album shows no forts, so its headings read 34, 26 and 8 (68 in the Future's section).
 - **Customize** (`customize-star-ark-*.webp`, `customize-basalt-moon-*.webp`): the Future's Bases list the Star Ark
   and Scenes list Basalt Moon as free tiles beside the standard ones; equipping works with undo and the stage shows
   them. The Cosmic's three base skins and two scenes, now the Future's items, draw their Cosmic art too.
@@ -227,6 +228,29 @@ conflict was two appended sections in `docs/decisions.md`, both kept.
 Checks on the merged tree: typecheck and `npx eslint src tools tests` clean; full vitest 521 files, 10,723 passed,
 3 skipped; build green; the 36 matches (drops 0 to 2, six and three formats, three seeds) hash-identical to
 `origin/main-ipy06f` baa4de7d.
+
+## Push 9 (phase 2 round 1's follow-ups)
+
+`main-ipy06f` bebb6b7e was merged first (a fast-forward: main already held 9d9ea722); full vitest on it 561 files,
+11,106 passed, 3 skipped.
+
+- **The name column** (`docs/requests/sig3-item15-interface-answer.md` section 5): the five merged-Future renames of
+  item 55's copy pass are in the table, with a "Renames since the agreement" list (id, old, new) for D3-LEAD: Crystal
+  Guard → Rock Candy, Asteroid Golem → Moon Rock, Star Mortar → Night Light, Swarm Matron → Bug Nanny, Swarmling →
+  Nipper. Section 4's table uses the new names too. No string in `src/i18n` quotes an old name.
+- **The banner's emblem** is the chapter's age glyph (`AgeGlyph` of the band's art family), so the Moon's banner
+  carries the Cosmic Age's ringed planet, the one in the Moon band's sky (`warpath-moon-emblem-*.webp`).
+- **The stand-in while Basalt Moon loads** followed the content age: the painted layers were the City's. Now
+  `sceneArtAge` (scenes.ts) gives the age an aliased scene draws from, and the code-painted sky, far and mid layers use
+  it; `beginMatch` keeps that age's stand-ins. Captured with Basalt Moon's files blocked (`battle-standin-*.webp`): the
+  foe half shows the Cosmic's painted spires and moon ground, not the City's arch.
+- **The Album counts**: the groups hold 40, 32 and 8 with forts (the schema's count); the Album, which shows no forts,
+  reads 34, 26 and 8. The push 8 text says so now.
+- **Captures**: the Star Ark on the foe's side in battle (`battle-star-ark-*.webp`, the camera on the foe's base), the
+  Fleet heading at 1280 (`album-fleet-1280.webp`) and the chapter ceremony at 844 (`warpath-chapter-open-844.webp`).
+
+Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/visuals`, `src/ui/screens`, `src/render`
+and the merge15 content test 158 files, 5,993 passed.
 
 ## Summary
 

@@ -48,7 +48,7 @@ import { arenaId, GROUND_FRAME, groundAmbient, MID_FRAME, paintGround, paintMid,
 import { groundOf, VERGE_FRAME, vergeShows, weatherFalls, type GroundId } from '../../ageGround';
 import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouettes';
 import { extraAmbient, finishLayer } from '../../backdrops/lighting';
-import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
+import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneArtAge, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
 import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
 import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
@@ -453,14 +453,16 @@ export class BackdropTextures {
       // the back strip has no code-painted stand-in
       if (kind === 'back') return NONE;
     }
-    return this.get(`${kind}.${age}`, FRAMES[kind], (ctx, f, canvas) => {
+    // the stand-in of the age whose art the scene draws (item 15: the Future's Basalt Moon stands in as the Cosmic)
+    const art = sceneArtAge(age, id);
+    return this.get(`${kind}.${art}`, FRAMES[kind], (ctx, f, canvas) => {
       if (kind === 'sky') {
-        paintSky(ctx, age, f);
+        paintSky(ctx, art, f);
         return [];
       }
-      const ambient = kind === 'far' ? paintFar(ctx, age, f) : paintMid(ctx, age, f);
+      const ambient = kind === 'far' ? paintFar(ctx, art, f) : paintMid(ctx, art, f);
       // light the silhouettes like the 3D art and add atmospheric depth (backdrops/lighting.ts)
-      finishLayer(canvas, ctx, kind === 'far' ? 'far' : 'mid', age, f);
+      finishLayer(canvas, ctx, kind === 'far' ? 'far' : 'mid', art, f);
       return ambient;
     });
   }

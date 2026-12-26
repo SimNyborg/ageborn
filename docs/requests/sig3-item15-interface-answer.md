@@ -112,18 +112,18 @@ copies the table below by hand. The table is the same list for reading.
 | Board Bandit (`void_skimmer`) | `attacks[0].vsBaseDamage` | 67 | removed |
 | Walker Mech (`walker_mech`) | `attacks[0].intervalMs` | 1,500 | 2,000 |
 | Dish Crawler (`particle_cannon`) | `attacks[0].windupPct` | 50 | 70 (`aim`) |
-| Star Mortar (`star_mortar`) | `attacks[0].splashRadius` | 35 | 25 |
-| Star Mortar (`star_mortar`) | `attacks[0].volley` | absent | 3 (with `volleyStepLu` 40) |
+| Night Light (`star_mortar`) | `attacks[0].splashRadius` | 35 | 25 |
+| Night Light (`star_mortar`) | `attacks[0].volley` | absent | 3 (with `volleyStepLu` 40) |
 | Sky Hermit (`gravity_sage`) | `timeStop.freezeMs`, `legendaryFreezeMs` | 1,000, 500 | 0, 0 (the pulse carries a mark) |
 | Deckhand (`star_legionnaire`) | the `resist` ability | 20% vs range ≥ 100 | removed |
-| Crystal Guard (`crystal_guard`) | the `resist` ability | 25% vs range ≥ 100 | removed (its Death Blast takes the slot) |
+| Rock Candy (`crystal_guard`) | the `resist` ability | 25% vs range ≥ 100 | removed (its Death Blast takes the slot) |
 | Barrier Trooper (`barrier_trooper`) | the `resist` ability | 25% vs range ≥ 100 | removed (Cover takes the slot) |
 | Drone Carrier (`drone_carrier`) | the `summon` ability | Attack Drones | replaced by `riders` |
 
 **Deltas over the merged row (follow every merge retune):** the Barrier Trooper's HP × 1.2 and damage × 36 / 47; the
 Hover Biker's `vsBaseDamage` = 2 × its damage; the Deckhand's damage × 0.9; the Walker Mech's damage × 2,000 / base
-interval; the Star Mortar's damage ÷ 3 a star and `vsBaseDamage` half a star's; the Strafer's twin lasers × 30 / 36.
-New kind numbers with no base value (the Strafer's `dive`, the Drone Carrier's riders' attack, the Crystal Guard's
+interval; the Night Light's damage ÷ 3 a star and `vsBaseDamage` half a star's; the Strafer's twin lasers × 30 / 36.
+New kind numbers with no base value (the Strafer's `dive`, the Drone Carrier's riders' attack, the Rock Candy's
 `onDeathExplode`) may be absolutes, as proposed.
 
 If a merge retune later wants one of the set fields, it asks drop 3's lead in `docs/requests/`; nobody overwrites the
@@ -139,7 +139,7 @@ so, it is reported here first.
 
 I suggest CONTENT-3 does not hard-code another card's display name in a Strong/Weak line (build it from the id, or keep
 a test that every display name a drop-3 line quotes equals `card.<id>.name` today), so a later rename cannot leave a
-stale line. Until then, this is the name column:
+stale line. Until then, this is the name column (refreshed 2026-12-26 after item 55's copy pass, below):
 
 | Id | Name | Id | Name |
 |---|---|---|---|
@@ -150,21 +150,37 @@ stale line. Until then, this is the name column:
 | `repair_drone` | Repair Drone | `starwarden` | Beacon Keeper |
 | `emp_saboteur` | EMP Saboteur | `warp_stalker` | Queue Jumper |
 | `chrono_titan` | Clock Titan | `mothership` | Mothership |
-| `android_pair` | Android Pair | `crystal_guard` | Crystal Guard |
+| `android_pair` | Android Pair | `crystal_guard` | Rock Candy |
 | `barrier_trooper` | Barrier Trooper | `void_skimmer` | Board Bandit |
 | `hover_bike` | Hover Biker | `moonlings` | Moonlings |
 | `needle_gunner` | Needle Gunner | `nova_thrower` | Sunball Thrower |
-| `crab_mech` | Crab Mech | `asteroid_golem` | Asteroid Golem |
-| `arc_lobber` | Arc Lobber | `star_mortar` | Star Mortar |
+| `crab_mech` | Crab Mech | `asteroid_golem` | Moon Rock |
+| `arc_lobber` | Arc Lobber | `star_mortar` | Night Light |
 | `plasma_lancer` | Lance Corporal | `antimatter_rifler` | Tank Popper |
 | `overclock_engineer` | Overclock Engineer | `bio_weaver` | Tendril Nurse |
 | `holo_projector` | Projectionist | `void_whisperer` | Hush Monk |
 | `jetpack_trooper` | Jetpack Trooper | `star_fighter` | Strafer |
-| `particle_cannon` | Dish Crawler | `swarm_matron` | Swarm Matron |
+| `particle_cannon` | Dish Crawler | `swarm_matron` | Bug Nanny |
 | `overload_android` | Overload Android | `gravity_sage` | Sky Hermit |
 | `drone_carrier` | Drone Carrier | `star_leviathan` | Moon Whale |
-| `holo_decoy` | Stand-In | `swarmling` | Swarmling |
+| `holo_decoy` | Stand-In | `swarmling` | Nipper |
 | `attack_drone` | Attack Drone | `ride_along` (levy, not a drop-3 row; live `star_recruit`) | Ride-Along |
+
+### Renames since the agreement
+
+Item 55's copy pass (fix55-copy, f1e5f03 on `main-ipy06f`) renamed five merged-Future troops. The ids stay; only
+`card.<id>.name` changed, and the column above has the new names. Drop 3's Strong and Weak lines must quote these:
+
+| Id | Old name | New name |
+|---|---|---|
+| `crystal_guard` | Crystal Guard | Rock Candy |
+| `asteroid_golem` | Asteroid Golem | Moon Rock |
+| `star_mortar` | Star Mortar | Night Light |
+| `swarm_matron` | Swarm Matron | Bug Nanny |
+| `swarmling` | Swarmling | Nipper |
+
+The same pass renamed nine Future and Cosmic powers, four forts and a turret (Shard Spitter is now Geode); drop 3's
+lines quote none of them. No string in `src/i18n` quotes an old name.
 
 ## 6. Tools and reference content
 

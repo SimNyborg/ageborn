@@ -17,7 +17,7 @@ import type { AgeId } from '@/contracts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GeneralPortrait } from '../../components/Avatar';
-import { ChestIcon, CrownIcon, LockIcon, StarIcon } from '../../components/icons';
+import { AgeGlyph, ChestIcon, CrownIcon, LockIcon, StarIcon } from '../../components/icons';
 import { SpriteStrip } from '../../components/SpriteStrip';
 import { useKit } from '../../components/kit';
 import { useUi } from '../context';
@@ -583,7 +583,7 @@ function Gates(p: { layout: MapLayout; regions: readonly MapBand[]; show: MapSho
         return (
           <div key={r.key}>
             {gx !== null && r.chapterIndex > 0 ? (
-              <ChapterBanner x={gx} y={gy} size={L.node} accent={REGION_THEMES[r.art].accent} open={open} opening={p.show.gate === i} />
+              <ChapterBanner x={gx} y={gy} size={L.node} accent={REGION_THEMES[r.art].accent} open={open} opening={p.show.gate === i} art={r.art} />
             ) : gx !== null ? (
               <div
                 class={`wp-gate${open ? ' is-open' : ''}${p.show.gate === i ? ' is-opening' : ''}`}
@@ -629,9 +629,10 @@ function Gates(p: { layout: MapLayout; regions: readonly MapBand[]; show: MapSho
 
 /**
  * Item 15: the banner that marks a chapter inside a region (the merged Future's Moon at L11), where a region gate
- * would stand. No bars to lift: the road runs on, so the banner only unfurls when the chapter opens.
+ * would stand. No bars to lift: the road runs on, so the banner only unfurls when the chapter opens. Its emblem is the
+ * glyph of the chapter's art family (the Moon: the ringed planet of the Cosmic Age, the sky over the Moon band).
  */
-function ChapterBanner(p: { x: number; y: number; size: number; accent: string; open: boolean; opening: boolean }) {
+function ChapterBanner(p: { x: number; y: number; size: number; accent: string; open: boolean; opening: boolean; art: AgeId }) {
   return (
     <div
       class={`wp-chapterBanner${p.open ? ' is-open' : ''}${p.opening ? ' is-opening' : ''}`}
@@ -648,8 +649,10 @@ function ChapterBanner(p: { x: number; y: number; size: number; accent: string; 
           <path d="M24 12 H56 V54 L46 47 L36 54 L24 50 Z" fill="var(--gate-accent)" stroke="#1b1712" stroke-width="2.5" stroke-linejoin="round" />
           <path d="M24 12 H56 V19 H24 Z" fill="rgba(255,255,255,0.28)" />
           <path d="M28 50 L36 52" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-          <circle cx="40" cy="31" r="7" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" />
-          <circle cx="40" cy="31" r="2.4" fill="rgba(255,255,255,0.85)" />
+          <circle cx="40" cy="31" r="12" fill="rgba(255,255,255,0.22)" />
+          <g transform="translate(28 19)" data-testid="wp-chapter-emblem" data-age={p.art}>
+            <AgeGlyph age={p.art} size={24} />
+          </g>
         </g>
       </svg>
     </div>
