@@ -1,0 +1,166 @@
+{
+  "tool": "sigrows",
+  "title": "Signature rows: the new-player raid report and the Heavy share (DESIGN A18.17.12, A18.17.14 G8), signatures drop 1",
+  "createdAt": "2026-12-26T00:06:27.604Z",
+  "durationMs": 173395,
+  "params": {
+    "mode": "full",
+    "shortSeeds": 0,
+    "tiers": [
+      2,
+      3,
+      4
+    ],
+    "levelSeeds": 0,
+    "regions": [
+      "stone",
+      "bronze"
+    ],
+    "mirrorMatches": 0,
+    "wpRegions": [
+      "stone",
+      "bronze",
+      "medieval"
+    ],
+    "wpLevels": 5,
+    "wpSeeds": 200,
+    "wpIds": [
+      "wp.medieval.l01"
+    ],
+    "variant": "revert.destrier_knight",
+    "level": 7,
+    "seed": 1,
+    "workers": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 1600",
+      "verdict": "pass"
+    },
+    {
+      "id": "warpath.wp.medieval.l01",
+      "metric": "War Path wp.medieval.l01 (w1.medieval, kettle at tier 1, level 3): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 45.8% [40.9, 50.6]; live 45.4% [40.6, 50.3]; drop − live 0.4 pts [-5.1, 5.9]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.medieval.l01",
+      "metric": "War Path wp.medieval.l01 (w1.medieval, kettle at tier 1, level 3): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 52.1% [47.2, 57.0]; live 52.8% [47.9, 57.6]; drop − live -0.6 pts [-6.9, 5.6]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "item13.heavyShare.short",
+      "metric": "Heavy share of winning armies, tier VII mirror (short)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    },
+    {
+      "id": "item13.heavyShare.standard",
+      "metric": "Heavy share of winning armies, tier VII mirror (standard)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    }
+  ],
+  "notes": [
+    "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9).",
+    "The drop's War Path rows play the content variant `revert.destrier_knight` (a diagnosis); the live rows play the live game."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "raids": [],
+    "warPath": [
+      {
+        "id": "wp.medieval.l01",
+        "deck": "standin",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w1.medieval",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 45.75,
+          "lo": 40.93135795917928,
+          "hi": 50.64949654266224,
+          "n": 400
+        },
+        "live": {
+          "value": 45.375,
+          "lo": 40.563152784538026,
+          "hi": 50.27483593805422,
+          "n": 400
+        },
+        "diff": {
+          "value": 0.375,
+          "lo": -5.144158953962259,
+          "hi": 5.894158953962259,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l01",
+        "deck": "starter",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w1.medieval",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 52.125,
+          "lo": 47.23260098476922,
+          "hi": 56.976971764310036,
+          "n": 400
+        },
+        "live": {
+          "value": 52.75,
+          "lo": 47.85460270872868,
+          "hi": 57.59307967243268,
+          "n": 400
+        },
+        "diff": {
+          "value": -0.625,
+          "lo": -6.881437127631208,
+          "hi": 5.631437127631208,
+          "n": 200
+        }
+      }
+    ],
+    "heavy": [
+      {
+        "format": "short",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      },
+      {
+        "format": "standard",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      }
+    ],
+    "notes": [
+      "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9).",
+      "The drop's War Path rows play the content variant `revert.destrier_knight` (a diagnosis); the live rows play the live game."
+    ],
+    "matches": 1600
+  }
+}
