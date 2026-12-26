@@ -417,3 +417,114 @@ full level, 100 ms samples, 44.1 kHz context):
 
 ### Orchestrator (2026-12-26)
 D12 with its fix and the D14 nits pass. They merge together with D13 and the drop-3 view code once those two reviews finish (they sit before the fix in your branch). Take the three nits (the 32 kHz case, the stale bed comments, the re-master note) with your next push if you have one.
+
+## polish-perf D13 (7cf93113) (REVIEW, orchestrator's local review, 2026-12-26): FIX
+
+One FIX: a released strip stays in the backdrop's cached Pixi batch, and if nothing else in the backdrop changes that
+frame, the next draw binds the destroyed texture and the render loop throws. Today every path that releases a strip
+also changes something else in the backdrop, so the game does not hit it, but that is luck, and the fix is one line.
+Everything else holds. The clouds are the same clouds in the same places at 844x390 and 1280x720, in High, Lite and
+Reduce motion. The report's memory numbers reproduce to the hundredth of a MB. A family change costs about what it did.
+
+Worktrees of 7cf93113 and 0c7074e2, production builds (`vite preview` on 5501 and 5502), Chromium
+/opt/pw-browsers/chromium at DPR 2. Captures, scripts and logs: /tmp/claude-0/s/448263306536/scratchpad/rev7/pp-d13/
+(`look/` sky captures and diffs, `mem/` war and table JSON, `stale*.log` the FIX probe, `frames.log`, `memspec-*.log`).
+
+### FIX items
+
+**1. A released strip can still be bound by the backdrop's cached batch.**
+- Where: `src/visuals/adapters/procedural/backdropView.ts` `releaseCloudStrips` (with `BakedStrip.destroy` in
+  `src/visuals/bake.ts`).
+- Problem: the backdrop root is its own Pixi render group, so its instruction set is kept until something marks it
+  dirty. When a cloud switches from one family's strip to another strip that is already in the same batch, Pixi 8.21
+  does not rebuild (`SpritePipe.validateRenderable` calls `Batcher.checkAndUpdateTexture`, which finds the new source in
+  the batch and patches the sprite in place). The old strip is then destroyed, but the cached batch still lists its
+  source, and `GlBatchAdaptor.execute` binds every source in the batch each frame. Binding a destroyed source makes
+  `GlTextureSystem` create a new GL texture for it and read `source.style`, which `TextureSource.destroy()` set to null.
+  That throws inside the render loop. It happens in the most common mixed case: the halves are Medieval and Industrial
+  (both strips in one batch), then the player's half reaches Industrial and every tower cloud takes the bank strip.
+  Today `rebuildAmbient` also destroys and re-adds every ambient node, and the evolve wipe swaps the half's layer
+  textures, and either change forces a rebuild before the next draw. So the release only works because of those side
+  effects, in a render group whose whole point (its own comment) is to rebuild rarely. A later change that keeps
+  unchanged ambient nodes, or a backdrop with no ambient, turns this into a crash.
+- Evidence: `scripts/stale.mjs` on the head build, halves Medieval|Industrial with the clouds on both sides: one batch
+  holds `bake page strip cloud.tower` and `bake page strip cloud.bank`. Left half set to Industrial and
+  `rebuildAmbient()` called with no ambient nodes: the instruction set then lists
+  `bake page strip cloud.tower [DESTROYED]`, and the next frame throws
+  `Cannot read properties of null (reading 'addressModeU')` (2 of 2 runs). The same steps on 0c7074e2: no error. With
+  the fix below patched in at runtime: the batch is rebuilt without the tower strip, no error. Through the real wipe
+  (with and without ambient nodes) and the texture-version path (High, 48-71 ambient nodes; Lite, 23-50): the batch is
+  rebuilt by the side effects, no error (`stale.log`, `stale2.log`, `stale3.log`).
+- Fix: when `releaseCloudStrips` destroys a strip, make the render group rebuild before its next draw, for example
+  `if (this.root.renderGroup) this.root.renderGroup.structureDidChange = true;` next to `strip.destroy()`. Say why in
+  a comment. A browser check of the Medieval|Industrial to Industrial|Industrial switch with no other change (the probe
+  above as a dev or e2e test) would keep it from coming back; the Node test cannot see it.
+
+### What holds
+
+- **Code.** `bakeStrip` draws each part with the same transform and 2 px padding as `PartBaker` (both use whole-pixel
+  slot offsets, so the same subpixel phase), with the same origin, bounds and frame size, and `cloudLook` uses
+  `fxSprite`'s anchor formula. Lite uses the baker's own scale (strips 188x203, 270x91 and 229x74 instead of 371x392,
+  536x167 and 453x134). Medieval to Gunpowder keeps the same strip. With the halves in two families both strips stay
+  while clouds show both. `destroy()` destroys each texture and the source (Pixi unloads and deletes the GL texture),
+  empties the canvas, and the Map entry goes, so nothing else holds it; it is safe to call twice. The dev hook counts
+  the strips as `bake` by their label and stops counting them once destroyed. The Legendary walkout builds a one-age
+  backdrop (one family) and destroys it at the end (`walkout.ts` 759-762); the showcase diorama builds a view per look
+  and destroys the old one after its fade, each with its own strip. Nothing in the strip path depends on Reduce motion.
+  Only `src/visuals` changed; determinism and layering are untouched (integrity tests pass).
+- **Look.** Every scene's own sky sets the drifting clouds to 0, so in a plain battle no cloud shows in any age: plain
+  captures of both builds match to the pixel at both sizes. To compare the clouds themselves I put a sky skin on each
+  half (golden_dusk, winterfall), set the clouds at fixed places across the view and moved them down into it, in 8 pairs
+  of halves (Stone, Medieval, Gunpowder, Industrial, Future, Cosmic, Medieval|Industrial, Stone|Future), camera home and
+  mid. Every cloud has the same part, position, scale, anchor, texture size, tint and alpha in both builds (0 mismatches
+  in all 96 rows). Pixel differences, all on cloud edges:
+  - 844x390 High: at most 15 px differ, by at most 1/255.
+  - 1280x720 High: up to 1,234 px differ (Gunpowder), at most 4/255, at most 15 px by more than 2/255. At zoom 0.8 the
+    same (at most 6 px over 2/255); at 844 and zoom 0.8 the clouds sit above the view.
+  - 844x390 Lite: up to 1,757 px, at most 8/255, at most 232 px over 2/255 (Lite magnifies the clouds about twice as
+    much).
+  - 844x390 Reduce motion: at most 4/255, at most 22 px over 2/255.
+  At 4x zoom the frames cannot be told apart (`look/zoom-*.png`, `look/pair-*.png`). Not a visible difference. Drift
+  code is untouched, so the motion is the same.
+- **Memory** (dev hook `bake`, CPU plus GPU, 1280x720). The report's table reproduces exactly: before 37.75 / 39.85 /
+  48.23 / 50.33 MB at Bronze, Medieval-Gunpowder, Industrial-Modern and Future-Cosmic, after 37.75 / 38.91 / 38.46 /
+  38.23. In the G7 war, fast-forwarded from Stone to Industrial (heap, tower and bank families): before 37.75, then
+  39.85, then 48.23 at the end; after 37.75, then 38.91, 39.63 while Gunpowder and Industrial share the lane, and 38.46
+  at the end. The war baked the tower strip at tick 3,606 (Bronze|Medieval) and the bank strip at 8,754, released the
+  tower strip at 9,406, and baked nothing twice. Lite at 844: at most 36.15 MB against 37.75. In `memory.spec` G7,
+  `bake` at the image peak is 39 MB, as the report says.
+- **Frame time.** The clouds' share of the backdrop rebuild at a family change, 1280x720: a family's first bake
+  1.2 / 4.9 / 0.5 ms (tower, bank, lens) against 2.6 / 3.1 / 2.4 ms before (no silhouettes now); a family coming back
+  0.5-0.8 ms against 0-0.7 ms before, when it was cached. At 844x390 with the CPU throttled 4x (2 runs): first bakes
+  2.5-11.6 ms against 4.8-14.2 ms before, a family coming back 0.5-5.2 ms against 0-1.9 ms. Frames in this
+  software-GL container run 50-150 ms (median), so a few ms cannot show; no frame spike can be tied to the strips in
+  either build.
+- **Gates.** `npm run typecheck` and `npm run lint`: clean. Vitest `src/visuals`, `src/render` and the integrity tests
+  (layers, determinism, hard rules, lint rules): 129 files, 5,386 tests passed. `tests/e2e/memory.spec.ts` on the
+  head build: both G7 tests pass. Round 3 and review 2 failed in the first run with stand-ins for
+  `unit.hunting_wolves` at the war's start, while the machine's load was 26-35 and the disk was full; round 3 alone
+  then passed (`bake` 38 MB at the peak; the base build's run reached 48 MB, then stopped writing its trace on a full
+  disk). Review 2 alone then passed too (`bake` 39 MB at the peak, no stand-ins). So all four pass on this build;
+  the first-run failures were the busy machine, not this change.
+
+### Nits
+
+1. The release rule is "no drifting cloud shows the family", not "neither half shows its ages", and it is checked on
+   every `rebuildAmbient` (wipe start, wipe end and each arriving texture file), not only "when the halves change" as
+   the report says. So a family can go while its half still shows its ages, when every cloud happens to sit on the
+   other side of the seam (seen in the probe: halves Medieval|Industrial, tower strip released on a texture arrival),
+   and it bakes again at a later rebuild (0.5-0.8 ms at 1280, up to 5 ms at 844 with the CPU throttled 4x). Fine as
+   is; fix the report's wording, or keep a strip while its family is on a half.
+2. Strips bake for clouds no one sees. All 24 scene `layers.json` files set `"clouds": 0`, so in a battle without a
+   sky skin no drifting cloud shows, yet the family's strip still bakes and uploads (0.5-1.2 MB with its GPU copy).
+   This was true before D13 too. Skipping the bake while all of a family's clouds are at alpha 0 would save it; a
+   follow-up, not this brief.
+3. The report says the textures read back as the same pixels for 11 of 12 shapes. On screen the sampled pixels differ
+   a little at cloud edges (at most 4/255 at 1280, 8/255 in Lite), most likely because the same texels sit at another
+   place on a texture of another size. Not visible, but worth one line in the report.
+4. `cloudLook` looks a shape up by its index among the parts that exist (`ids.flatMap` with `getPart`, then
+   `strip.parts[ids.indexOf(id)]`). If one part id were ever missing, the later shapes would shift by one. All nine
+   exist today; keeping a slot (an empty texture) for a missing part would make it safe.
+
+### Orchestrator (2026-12-26)
+Fix the one item (structureDidChange on the backdrop render group when a strip is destroyed, with a test that throws without it, the reviewer's minimal rebuild case), and take the nits that are cheap: release a family only when the halves change (or say why every rebuild is right), skip baking strips for scene skies with clouds 0, the edge-difference note in the report, and a lookup by id instead of index in cloudLook. Then D12, D13, the drop-3 view code and the D14 nits merge together.
