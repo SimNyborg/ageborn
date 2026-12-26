@@ -597,7 +597,7 @@
         "ageUnlock": "{n} Age Unlock Capsules",
         "conquest": "Conquest opens",
         "skin": "Skin: {name}",
-        "warden": "{name} joins the ladder",
+        "warden": "{name} joins the Ladder vs AI",
         "format": "New format: {name}"
       }
     },
