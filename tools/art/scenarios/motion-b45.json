@@ -1,0 +1,164 @@
+{
+ "b45_medieval_phone": {
+  "query": "left=medieval&right=medieval&seed=45",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "friar",
+    830,
+    0
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    815,
+    4
+   ],
+   [
+    0,
+    "yeoman_archer",
+    770,
+    0
+   ],
+   [
+    0,
+    "herald",
+    760,
+    8
+   ],
+   [
+    0,
+    "alchemist",
+    780,
+    12
+   ],
+   [
+    0,
+    "battering_ram",
+    800,
+    20
+   ],
+   [
+    1,
+    "kennel_master",
+    830,
+    0
+   ],
+   [
+    1,
+    "ursa_paladin",
+    815,
+    4
+   ],
+   [
+    1,
+    "mangonel_cart",
+    770,
+    0
+   ],
+   [
+    1,
+    "siege_belfry",
+    790,
+    10
+   ],
+   [
+    1,
+    "lindworm",
+    820,
+    16
+   ]
+  ]
+ },
+ "b45_medieval_desktop": {
+  "query": "left=medieval&right=medieval&seed=45",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "friar",
+    830,
+    0
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    815,
+    4
+   ],
+   [
+    0,
+    "yeoman_archer",
+    770,
+    0
+   ],
+   [
+    0,
+    "herald",
+    760,
+    8
+   ],
+   [
+    0,
+    "alchemist",
+    780,
+    12
+   ],
+   [
+    0,
+    "battering_ram",
+    800,
+    20
+   ],
+   [
+    1,
+    "kennel_master",
+    830,
+    0
+   ],
+   [
+    1,
+    "ursa_paladin",
+    815,
+    4
+   ],
+   [
+    1,
+    "mangonel_cart",
+    770,
+    0
+   ],
+   [
+    1,
+    "siege_belfry",
+    790,
+    10
+   ],
+   [
+    1,
+    "lindworm",
+    820,
+    16
+   ]
+  ]
+ }
+}

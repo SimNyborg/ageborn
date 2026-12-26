@@ -492,24 +492,28 @@ def _banner_hang(pose):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    sniff = [0.0, 0.4, 1.0, 0.7, 1.0, 0.2][f]
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the bear breathes slowly and rocks its weight from the
+    # hinds onto the forehand; on the first breath the paladin lifts his hammer fist and settles it (keys 1-2), on the
+    # second the bear lifts its nose and sniffs the air (key 4, the jaw parting) and snorts it out (key 5); the
+    # paladin rides the breath a beat behind, the banner, plume and tail trailing
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    sniff = [0.0, 0.0, 0.1, 0.3, 1.0, 0.25][f]
+    fist = [0.0, 0.6, 1.0, 0.2, 0.0, 0.0][f]
     pose = merge(STANCE, {
-        "bear": {"z": 1.6 * c},
-        "body": squash(0.02 * c),
-        "neck": {"r": -3.0 * lag + 7 * sniff}, "bhead": {"r": 2.5 * lag + 5 * sniff},
-        "jaw": {"r": -3 * sniff},
-        "rider": {"z": 1.0 * lag},
-        "torso": {"r": 1.2 * lag},
-        "head": {"r": -1.5 * lag},
-        "arm_r": {"r": 2.5 * lag}, "hand_r": {"r": -3 * lag},
-        "leg_fr": {"r": 1.0 * c}, "leg_br": {"r": -1.0 * c},
-        "tail": {"r": 6 * lag},
+        "bear": {"z": -1.4 * c, "x": 0.8 * sh, "r": 0.6 * sh},
+        "body": squash(-0.02 * c),
+        "neck": {"r": 2.5 * c + 9 * sniff}, "bhead": {"r": -2.0 * c + 6 * sniff},
+        "jaw": {"r": -4 * sniff},
+        "rider": {"z": -1.0 * c},
+        "torso": {"r": -1.2 * c + 2 * fist}, "head": {"r": 1.0 * c - 2 * fist},
+        "arm_r": {"r": 14 * fist}, "fore_r": {"r": 10 * fist}, "hand_r": {"r": -8 * fist},
+        "leg_fr": {"r": -1.0 * c - 1.0 * sh}, "leg_br": {"r": 1.0 * c - 1.0 * sh},
+        "tail": {"r": [0, 8, 12, -4, 6, -2][f]},
     })
-    if f == 5:
+    if f == 2:
         pose = merge(pose, F.expr("blink", mouth=None))
+    if f == 5:
+        pose = merge(pose, F.expr("squeeze", mouth=None))
     return _banner_hang(pose)
 
 
@@ -740,45 +744,67 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 heavy (moves.hit_beast_v2): the bear takes the blow a step late and shakes its head, eyes squeezed,
+    # the paladin rocks back in the saddle and settles slowly
     def recoil(a, shake):
-        return {"body": dict(squash(-0.05 * max(a, 0)), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
+        return {"body": dict(squash(-0.04 * max(a, 0)), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
                 "bear": {"r": 3 * a},
                 "neck": {"r": 10 * a}, "bhead": {"r": -6 * a + 8 * shake, "rx": 10 * shake},
                 "jaw": {"r": -10 * max(a, 0)},
                 "torso": {"r": 10 * a}, "head": {"r": 6 * a}, "arm_r": {"r": 12 * a},
                 "tail": {"r": 10 * a}}
-    return _banner_hang(M.hit_beast(k, STANCE, recoil, face_hurt=F.expr("squeeze", mouth=None)))
+    return _banner_hang(M.hit_beast_v2(k, "heavy", STANCE, recoil, face_hurt=F.expr("squeeze", mouth=None)))
 
 
-# die D5 unhorsed: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY)
-#        struck rear  thrown  air  flop  flat settle shrink
-D_BR = [4, 22, 18, 4, -4, -2, 0, 0]
-D_Z = [0, 0, 0, 0, -26, -36, -35, -35]
-D_X = [-3, -4, -4, -2, 0, 0, 0, 0]
-D_Q = [-0.06, 0.05, 0.02, 0.0, -0.08, -0.05, -0.02, -0.04]
-D_S = [1, 1, 1, 1, 1, 1, 1, 0.95]
-D_LF = [(6, -10), (60, -60), (50, -50), (10, -6), (-50, 40), (-70, 60), (-72, 62), (-72, 62)]
-D_LB = [(-4, 0), (-6, 0), (-4, 0), (0, 0), (40, -20), (70, -40), (72, -42), (72, -42)]
-D_NECK = [8, 16, 12, 0, -14, -22, -24, -24]
-D_BH = [-4, -8, -4, 0, 4, 8, 10, 10]
-D_JAW = [-14, -24, -20, -10, -16, -18, -18, -18]
-D_RX = [0, -4, -24, -40, -50, -52, -52, -52]
-D_RZ = [0, 4, 30, 18, -40, -30, -30, -30]
-D_RR = [4, 25, 110, 250, 450, 450, 450, 450]
+# die (item 57 C2, heavy.l; C10): moves.die_heavy "head", the big body's slump. The blow lands a step late, the bear's
+# front knees buckle and it drops onto them (held), the hinds give and it goes down onto its chest, the rump last, the
+# head sinking onto the ground with a cloud of dust; the paladin, still astride, slumps forward over the hump, the
+# hammer arm hanging down the flank and the banner sagging forward. (The Destrier Knight is thrown; the War Hound
+# tips onto its side; the Lindworm sinks onto its belly: no two Medieval heavies end alike.)
+DIE_NAME = "heavy.l"
+DIE_END = "head"
+DIE_CENTER = BELLY
+DIE_LIE_Z = 38.0                # the barrel's pivot once the chest and folded legs rest on the ground
+FOLD_KNEEL_F = (-14.0, 12.0)    # (dx, z) of each forepaw from its rest point while the bear kneels
+FOLD_F = (-20.0, 7.0)           # down on the chest: the forelegs folded under
+FOLD_H = (10.0, 7.0)            # the hinds folded under the rump
 
 
-def _die(k):
-    pose = merge(STANCE, M.body_about(HIND, x=D_X[k], z=D_Z[k], r=D_BR[k], q=D_Q[k], s=D_S[k]), {
-        "leg_fr": {"r": D_LF[k][0]}, "leg_fr2": {"r": D_LF[k][1]},
-        "leg_fl": {"r": D_LF[k][0] - 6}, "leg_fl2": {"r": D_LF[k][1] - 6},
-        "leg_br": {"r": D_LB[k][0]}, "leg_br2": {"r": D_LB[k][1]},
-        "leg_bl": {"r": D_LB[k][0] - 4}, "leg_bl2": {"r": D_LB[k][1] + 4},
-        "neck": {"r": D_NECK[k]}, "bhead": {"r": D_BH[k]}, "jaw": {"r": D_JAW[k]},
-        "tail": {"r": [0, 16, 12, 4, -10, -16, -16, -16][k]},
-        "rider": {"x": D_RX[k], "z": D_RZ[k], "r": D_RR[k] - D_BR[k]},
-        "arm_r": {"r": [20, 70, 130, 90, 50, 50, 50, 50][k]},
-        "arm_l": {"r": [10, 60, 120, 80, 40, 40, 40, 40][k]},
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _die_pose(k):
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    slump = _ease(0.35 * bf + 0.65 * gr)
+    pose = merge(STANCE, M.die_heavy(k, DIE_CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
+        "neck": {"r": 10 * struck - 6 * bf - 16 * head}, "bhead": {"r": -6 * struck + 6 * head},
+        "jaw": {"r": -18 * struck - 8 * bf + 6 * head},
+        "tail": {"r": 14 * struck - 16 * gr},
+        "rider": {"r": 8 * struck - 22 * slump, "z": -2.0 * slump},
+        "torso": {"r": 6 * struck - 24 * slump}, "head": {"r": 6 * struck - 14 * slump},
+        "arm_r": {"r": 20 * struck - 50 * slump}, "fore_r": {"r": -20 * slump}, "hand_r": {"r": 20 * slump},
+        "arm_l": {"r": 10 * struck + 24 * slump}, "fore_l": {"r": 6 * slump},
+        "cape": {"r": 10 * struck}, "plume": {"r": 12 * struck - 10 * slump},
     })
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end[0], leg.end[2]
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (FOLD_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (FOLD_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = FOLD_H
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k == 0:
         pose = merge(pose, F.expr("squeeze", mouth=None))
     elif k >= 4:
@@ -786,16 +812,21 @@ def _die(k):
     return _banner_hang(pose)
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(60.0, size_lu=26.0, seed=111, puffs=7, spread=2.6),
+              M.ground_dust(-30.0, size_lu=14.0, seed=112, puffs=4, spread=1.6)]}
+    return M.die_clip([_die_pose(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=20.0,
+                      path=M.heavy_path(DIE_END), overlays=ov, stars_lu=HEIGHT_LU * 0.3, seq=M.HEAVY_SEQ)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

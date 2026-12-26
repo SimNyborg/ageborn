@@ -10,7 +10,8 @@ parapet with their bows, and a team pennant on the roof. The crew's booted legs 
 the tall tower to sway as the crew roll it forward."
 
 Animation (ANIM_SPEC G6 wheeled, appendix B for a vehicle; riders get attack_alt, ANIM_SPEC R3):
-  idle      the tower creaks and sways a little, the archers look about, the pennant flutters
+  idle      moves.idle_v3 keys (item 57 C4): the tower creaks and sways on its frame, the bridge rattles in its
+            chains; the front archer peers out ahead, the back one points; the pennant flutters
   walk      walk v3 (G6): six-spoke wheels roll 2 spoke spacings per 640 ms at radius 15.3 lu (50 lu/s,
             card 40 x 1.25), the tall tower sways (pitch) once per cycle, the crew's legs jog, the
             pennant whips, dust off the back wheels
@@ -20,8 +21,9 @@ Animation (ANIM_SPEC G6 wheeled, appendix B for a vehicle; riders get attack_alt
             it lurches forward and the bridge slams harder
   attack_alt  the two archers draw and loose over the parapet (the arrow leaves `muzzle`), the tower
             stands still
-  hit       vehicle: a sway and a creak, the archers duck
-  die       wreck: the tower tips back, a wheel pops off, the bridge falls, the archers tumble out
+  hit       vehicle, heavy (C3): a sway and a creak a step late, the archers duck
+  die       wreck on the vehicle table (C12): the front axle snaps, the tower lurches forward onto its nose and
+            rocks to rest, the bridge crashes open and hangs swinging, the archers fold over the parapet
 
 Detail standard (art round W2, Track MEDIEVAL): the wet hides in two tones (the ragged hems team-dark, two seams
 where the hides are sewn together), the paw whole, the drawbridge's planks in seams, the archers' kettle hats with a
@@ -287,14 +289,18 @@ def bridge(deg):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    look = [0, 0, 1, 1, -1, 0][f]
-    pose = merge(M.body_about((0, 0, 0), r=0.6 * c), _crew(brace=0.2), bridge(1.0 * lag), {
-        "hull": dict(squash(0.01 * c)), "pennant": {"r": 5 * lag},
-        "archer0": {"rz": 20 * look, "z": 0.6 * c}, "archer1": {"rz": -20 * look, "z": 0.6 * lag}})
-    if f == 5:
+    # item 57 C4 (the idle_v3 keys on the idle.medium table): the tall tower creaks and sways on its frame a beat
+    # behind the crew's breath, the drawbridge rattling in its chains; on the first breath the front archer peers out
+    # ahead over the parapet (keys 1-2), on the second the back archer points and the two lean together (keys 4-5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    peer = [0.0, 0.6, 1.0, 0.3, 0.0, 0.0][f]
+    point = [0.0, 0.0, 0.0, 0.2, 1.0, 0.4][f]
+    pose = merge(M.body_about((0, 0, 0), r=-0.7 * c + 0.5 * sh), _crew(brace=0.2 + 0.1 * sh),
+                 bridge(1.2 * c - 0.8 * sh), {
+        "hull": dict(squash(-0.01 * c)), "pennant": {"r": [0, 4, 7, -2, 4, -1][f]},
+        "archer0": {"rz": 18 * point, "r": -8 * point, "z": -0.6 * c},
+        "archer1": {"rz": -14 * peer, "r": -10 * peer, "x": 1.0 * peer, "z": -0.6 * c + 0.8 * peer}})
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -414,40 +420,60 @@ def _attack_alt():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the tall frame takes the blow a step late, sways and creaks back slowly (moves.HIT_V2)
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_wheels(-6 * a), _crew(brace=0.3), bridge(6 * a), {
-        "body": dict(squash([-0.06, 0.04, 0.02, -0.02, 0.0][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
+        "body": dict(squash(h["q"][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
         "hull": {"r": 3 * a}, "archer0": {"z": -4.0 * max(a, 0)}, "archer1": {"z": -4.0 * max(a, 0)},
         "pennant": {"r": 8 * a}})
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-D_BODY = [dict(x=-2, z=0, r=2, q=-0.05), dict(x=-4, z=4, r=6, q=0.04), dict(x=-6, z=2, r=11, q=0.02),
-          dict(x=-8, z=0, r=16, q=-0.10), dict(x=-9, z=-3, r=20, q=-0.14), dict(x=-9, z=-4, r=21, q=-0.12),
-          dict(x=-9, z=-4, r=21, q=-0.13), dict(x=-9, z=-4, r=21, q=-0.16, s=0.95)]
-D_WHEEL = [(0, 0, 0), (4, 5, -40), (10, 8, -90), (16, 3, -150), (20, -2, -200), (21, -2, -205),
-           (21, -2, -205), (21, -2, -205)]
+# die (item 57 C12, the vehicle table; C10): the tower that pitches forward. The front axle snaps: the front wheels
+# fold out under it and the tall tower lurches forward onto its nose, overshoots and rocks back to rest leaning
+# forward, the top swaying a beat behind; the drawbridge's chains part and it crashes open and hangs swinging down
+# the front; the two archers are thrown against the parapet and fold over it, arms dangling (no spin). (The
+# Battering Ram tips back; the Mangonel Cart drops flat on its splayed wheels.)
+DIE_NAME = "vehicle"
+FRONT = (AXLES[1] + 4.0, 0, 0)    # the pivot: the front wheels' ground line, where the broken axle digs in
+#        struck   jolt    buckle  lurch   CONTACT  rocks   settle  lies
+D_BODY = [dict(x=-2.0, z=0.0, r=1.5, q=-0.05), dict(x=-2.5, z=2.0, r=3.0, q=0.04),
+          dict(x=-1.0, z=0.0, r=-3.0, q=0.02), dict(x=1.0, z=-3.0, r=-9.0, q=0.0),
+          dict(x=2.0, z=-6.0, r=-15.0, q=-0.12), dict(x=2.0, z=-5.5, r=-11.0, q=0.03),
+          dict(x=2.0, z=-6.0, r=-13.0, q=-0.04), dict(x=2.0, z=-6.0, r=-12.5, q=-0.02)]
+D_BRIDGE = [6.0, 18.0, 60.0, 120.0, 176.0, 150.0, 166.0, 160.0]
+D_FOLD = [0.0, 0.0, 14.0, 36.0, 62.0, 58.0, 62.0, 62.0]    # the front wheels folding out (rx)
+D_ARCH = [0.1, 0.2, 0.5, 0.8, 1.0, 0.7, 0.9, 0.85]       # how far the archers fold over the parapet
 
 
 def _die(k):
     b = D_BODY[k]
-    wx, wz, wr = D_WHEEL[k]
-    pose = merge(M.body_about((AXLES[0], 0, 0), x=b["x"], z=b["z"], r=b["r"], q=b["q"], s=b.get("s", 1.0)),
-                 _crew(brace=0.0), bridge([0, 20, 50, 90, 124, 118, 120, 120][k]), {
-                     "wheel_fn": {"x": wx, "z": wz, "r": wr},
-                     "archer0": {"x": [0, -2, -8, -14, -20, -22, -22, -22][k], "z": [0, 6, 10, 2, -20, -40, -48, -50][k],
-                                 "r": [0, 20, 80, 160, 240, 270, 270, 270][k]},
-                     "archer1": {"x": [0, 2, 8, 16, 24, 28, 28, 28][k], "z": [0, 8, 12, 4, -20, -42, -50, -52][k],
-                                 "r": [0, -20, -90, -170, -250, -275, -275, -275][k]}})
+    fold = D_ARCH[k]
+    pose = merge(M.body_about(FRONT, x=b["x"], z=b["z"], r=b["r"], q=b["q"]), _crew(brace=0.0),
+                 bridge(D_BRIDGE[k]), {
+                     # the folded wheels stay on the ground line (the hull sinks past them, the axle digging in)
+                     "wheel_fn": {"rx": -D_FOLD[k], "z": -b["z"]},
+                     "wheel_ff": {"rx": D_FOLD[k], "z": -b["z"]},
+                     "archer0": {"r": -50 * fold, "x": 3.0 * fold, "z": -3.0 * fold},
+                     "archer1": {"r": -64 * fold, "x": 4.0 * fold, "z": -4.0 * fold},
+                     "pennant": {"r": [4, 14, 8, -16, -26, -6, -16, -12][k]}})
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 3:
+    elif k < 4:
         pose = merge(pose, F.expr("o"))
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
+
+
+def _die_clip():
+    ov = {4: [M.ground_dust(FRONT[0] + 4.0, size_lu=14.0, seed=117, puffs=5, spread=1.8)]}
+    path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=FRONT[0], path=path,
+                      overlays=ov)
 
 
 def clips():
@@ -457,14 +483,12 @@ def clips():
     for v in aimed_alt:
         AIMED.check_timing(alt, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], WALK_DUR, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
         alt,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ] + aimed_alt
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))
