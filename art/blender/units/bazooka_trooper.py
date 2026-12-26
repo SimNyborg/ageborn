@@ -22,7 +22,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           flies off at the top of the arc (C7)
 
 Animation standard (ANIM_SPEC 2026-10-02):
-  walk      walk v3 bounce jog at ground speed (G1, 65 x 1.25 = 81.25 lu/s), a heavy-footed stomp: the
+  walk      C8 march (G2, no flight, 65 x 1.25 = 81.25 lu/s), a heavy-footed stomp: the
             tube sloped up on his shoulder rocking a frame late, the spare rocket nodding in the pack,
             planted feet
   attack    A as above; the aim is split into the hold and a sight-wobble frame (holdLoop: the sim
@@ -354,7 +354,8 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
 SPEED = 81.25
 LEGS = KM.legs_ik()
-GAIT = KM.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KM.jog_gait(LEGS, SPEED, cycle_ms=616), lift=1.0, drag=0.3, toe_off=52.0,
+                    heel_strike=26.0)   # C8: stride and contacts kept; the heel-toe roll keeps the feet apart
 WALK_DEG = 22.0          # the tube sloped up on his shoulder (the idle guard holds it level)
 
 
@@ -363,8 +364,8 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return merge(aim(WALK_DEG - 4.0 * lag, dz=0.8 * lag), {"hat": {"r": -1.4 * lag},
                                                                 "spare": {"r": 6.0 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-8.0, twist=5.0, nod=3.0,
-                     extra=extra, report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0, twist=2.5, extra=extra,
+                      report=report)
 
 
 # 11 unique frames in 790 ms; fire on frame 4 at 291 ms (impactAt 0.3684, as shipped). The shipped

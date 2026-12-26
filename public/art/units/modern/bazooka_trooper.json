@@ -2,7 +2,7 @@
  "frames": {
   "bazooka_trooper_idle_00": {
    "frame": {
-    "x": 578,
+    "x": 482,
     "y": 208,
     "w": 95,
     "h": 92
@@ -26,7 +26,7 @@
   },
   "bazooka_trooper_idle_00_team": {
    "frame": {
-    "x": 673,
+    "x": 768,
     "y": 562,
     "w": 82,
     "h": 69
@@ -74,7 +74,7 @@
   },
   "bazooka_trooper_idle_01_team": {
    "frame": {
-    "x": 174,
+    "x": 276,
     "y": 562,
     "w": 80,
     "h": 70
@@ -170,8 +170,8 @@
   },
   "bazooka_trooper_idle_03_team": {
    "frame": {
-    "x": 759,
-    "y": 562,
+    "x": 2,
+    "y": 636,
     "w": 80,
     "h": 69
    },
@@ -218,7 +218,7 @@
   },
   "bazooka_trooper_idle_04_team": {
    "frame": {
-    "x": 509,
+    "x": 443,
     "y": 562,
     "w": 78,
     "h": 70
@@ -242,7 +242,7 @@
   },
   "bazooka_trooper_idle_05": {
    "frame": {
-    "x": 295,
+    "x": 199,
     "y": 208,
     "w": 95,
     "h": 93
@@ -266,7 +266,7 @@
   },
   "bazooka_trooper_idle_05_team": {
    "frame": {
-    "x": 89,
+    "x": 191,
     "y": 562,
     "w": 81,
     "h": 70
@@ -290,18 +290,18 @@
   },
   "bazooka_trooper_walk_00": {
    "frame": {
-    "x": 677,
-    "y": 208,
-    "w": 93,
-    "h": 90
+    "x": 391,
+    "y": 306,
+    "w": 92,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
+    "x": 134,
     "y": 101,
-    "w": 93,
-    "h": 90
+    "w": 92,
+    "h": 88
    },
    "sourceSize": {
     "w": 325,
@@ -314,18 +314,18 @@
   },
   "bazooka_trooper_walk_00_team": {
    "frame": {
-    "x": 505,
-    "y": 485,
-    "w": 80,
-    "h": 71
+    "x": 525,
+    "y": 562,
+    "w": 78,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 111,
-    "w": 80,
-    "h": 71
+    "x": 139,
+    "y": 112,
+    "w": 78,
+    "h": 70
    },
    "sourceSize": {
     "w": 325,
@@ -338,18 +338,18 @@
   },
   "bazooka_trooper_walk_01": {
    "frame": {
-    "x": 296,
-    "y": 306,
-    "w": 92,
-    "h": 88
+    "x": 677,
+    "y": 208,
+    "w": 91,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 104,
-    "w": 92,
-    "h": 88
+    "x": 135,
+    "y": 100,
+    "w": 91,
+    "h": 92
    },
    "sourceSize": {
     "w": 325,
@@ -362,18 +362,18 @@
   },
   "bazooka_trooper_walk_01_team": {
    "frame": {
-    "x": 432,
-    "y": 636,
-    "w": 80,
-    "h": 67
+    "x": 688,
+    "y": 562,
+    "w": 76,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 115,
-    "w": 80,
-    "h": 67
+    "x": 141,
+    "y": 111,
+    "w": 76,
+    "h": 70
    },
    "sourceSize": {
     "w": 325,
@@ -386,18 +386,18 @@
   },
   "bazooka_trooper_walk_02": {
    "frame": {
-    "x": 546,
+    "x": 262,
     "y": 108,
-    "w": 92,
-    "h": 95
+    "w": 91,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 96,
-    "w": 92,
-    "h": 95
+    "x": 136,
+    "y": 95,
+    "w": 91,
+    "h": 96
    },
    "sourceSize": {
     "w": 325,
@@ -410,17 +410,17 @@
   },
   "bazooka_trooper_walk_02_team": {
    "frame": {
-    "x": 258,
+    "x": 607,
     "y": 562,
-    "w": 80,
+    "w": 77,
     "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 143,
-    "y": 108,
-    "w": 80,
+    "x": 142,
+    "y": 106,
+    "w": 77,
     "h": 70
    },
    "sourceSize": {
@@ -434,18 +434,18 @@
   },
   "bazooka_trooper_walk_03": {
    "frame": {
-    "x": 262,
+    "x": 544,
     "y": 108,
-    "w": 93,
-    "h": 96
+    "w": 92,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 92,
-    "w": 93,
-    "h": 96
+    "x": 135,
+    "y": 94,
+    "w": 92,
+    "h": 95
    },
    "sourceSize": {
     "w": 325,
@@ -458,18 +458,18 @@
   },
   "bazooka_trooper_walk_03_team": {
    "frame": {
-    "x": 342,
-    "y": 562,
+    "x": 505,
+    "y": 485,
     "w": 80,
-    "h": 70
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 103,
+    "x": 140,
+    "y": 104,
     "w": 80,
-    "h": 70
+    "h": 71
    },
    "sourceSize": {
     "w": 325,
@@ -482,18 +482,18 @@
   },
   "bazooka_trooper_walk_04": {
    "frame": {
-    "x": 199,
+    "x": 201,
     "y": 306,
-    "w": 93,
-    "h": 88
+    "w": 92,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
+    "x": 134,
     "y": 101,
-    "w": 93,
-    "h": 88
+    "w": 92,
+    "h": 89
    },
    "sourceSize": {
     "w": 325,
@@ -506,17 +506,17 @@
   },
   "bazooka_trooper_walk_04_team": {
    "frame": {
-    "x": 2,
+    "x": 86,
     "y": 636,
-    "w": 80,
+    "w": 78,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 111,
-    "w": 80,
+    "x": 139,
+    "y": 112,
+    "w": 78,
     "h": 69
    },
    "sourceSize": {
@@ -530,18 +530,18 @@
   },
   "bazooka_trooper_walk_05": {
    "frame": {
-    "x": 748,
+    "x": 297,
     "y": 306,
-    "w": 91,
-    "h": 84
+    "w": 90,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 104,
-    "w": 91,
-    "h": 84
+    "x": 134,
+    "y": 100,
+    "w": 90,
+    "h": 89
    },
    "sourceSize": {
     "w": 325,
@@ -554,18 +554,18 @@
   },
   "bazooka_trooper_walk_05_team": {
    "frame": {
-    "x": 784,
+    "x": 332,
     "y": 636,
-    "w": 77,
-    "h": 65
+    "w": 76,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 115,
-    "w": 77,
-    "h": 65
+    "x": 140,
+    "y": 111,
+    "w": 76,
+    "h": 69
    },
    "sourceSize": {
     "w": 325,
@@ -578,18 +578,18 @@
   },
   "bazooka_trooper_walk_06": {
    "frame": {
-    "x": 2,
-    "y": 306,
-    "w": 91,
-    "h": 90
+    "x": 772,
+    "y": 208,
+    "w": 90,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 135,
-    "y": 97,
-    "w": 91,
-    "h": 90
+    "y": 95,
+    "w": 90,
+    "h": 92
    },
    "sourceSize": {
     "w": 325,
@@ -604,15 +604,15 @@
    "frame": {
     "x": 168,
     "y": 636,
-    "w": 76,
+    "w": 78,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 108,
-    "w": 76,
+    "x": 140,
+    "y": 106,
+    "w": 78,
     "h": 69
    },
    "sourceSize": {
@@ -626,18 +626,18 @@
   },
   "bazooka_trooper_walk_07": {
    "frame": {
-    "x": 199,
+    "x": 581,
     "y": 208,
     "w": 92,
-    "h": 94
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 92,
+    "x": 134,
+    "y": 94,
     "w": 92,
-    "h": 94
+    "h": 92
    },
    "sourceSize": {
     "w": 325,
@@ -650,18 +650,18 @@
   },
   "bazooka_trooper_walk_07_team": {
    "frame": {
-    "x": 591,
-    "y": 562,
+    "x": 755,
+    "y": 485,
     "w": 78,
-    "h": 70
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 103,
+    "x": 139,
+    "y": 104,
     "w": 78,
-    "h": 70
+    "h": 71
    },
    "sourceSize": {
     "w": 325,
@@ -722,7 +722,7 @@
   },
   "bazooka_trooper_attack_01": {
    "frame": {
-    "x": 97,
+    "x": 99,
     "y": 306,
     "w": 98,
     "h": 89
@@ -746,7 +746,7 @@
   },
   "bazooka_trooper_attack_01_team": {
    "frame": {
-    "x": 516,
+    "x": 596,
     "y": 636,
     "w": 84,
     "h": 66
@@ -770,7 +770,7 @@
   },
   "bazooka_trooper_attack_02": {
    "frame": {
-    "x": 540,
+    "x": 635,
     "y": 306,
     "w": 100,
     "h": 86
@@ -794,7 +794,7 @@
   },
   "bazooka_trooper_attack_02_team": {
    "frame": {
-    "x": 604,
+    "x": 684,
     "y": 636,
     "w": 86,
     "h": 65
@@ -818,7 +818,7 @@
   },
   "bazooka_trooper_attack_03": {
    "frame": {
-    "x": 644,
+    "x": 739,
     "y": 306,
     "w": 100,
     "h": 86
@@ -842,7 +842,7 @@
   },
   "bazooka_trooper_attack_03_team": {
    "frame": {
-    "x": 694,
+    "x": 774,
     "y": 636,
     "w": 86,
     "h": 65
@@ -866,7 +866,7 @@
   },
   "bazooka_trooper_attack_04": {
    "frame": {
-    "x": 730,
+    "x": 728,
     "y": 108,
     "w": 148,
     "h": 94
@@ -962,7 +962,7 @@
   },
   "bazooka_trooper_attack_06": {
    "frame": {
-    "x": 394,
+    "x": 298,
     "y": 208,
     "w": 180,
     "h": 92
@@ -1034,7 +1034,7 @@
   },
   "bazooka_trooper_attack_07_team": {
    "frame": {
-    "x": 248,
+    "x": 412,
     "y": 636,
     "w": 88,
     "h": 68
@@ -1106,7 +1106,7 @@
   },
   "bazooka_trooper_attack_09": {
    "frame": {
-    "x": 642,
+    "x": 640,
     "y": 108,
     "w": 84,
     "h": 95
@@ -1130,7 +1130,7 @@
   },
   "bazooka_trooper_attack_09_team": {
    "frame": {
-    "x": 2,
+    "x": 104,
     "y": 562,
     "w": 83,
     "h": 70
@@ -1154,7 +1154,7 @@
   },
   "bazooka_trooper_attack_10": {
    "frame": {
-    "x": 449,
+    "x": 447,
     "y": 108,
     "w": 93,
     "h": 95
@@ -1202,8 +1202,8 @@
   },
   "bazooka_trooper_hit_00": {
    "frame": {
-    "x": 774,
-    "y": 208,
+    "x": 2,
+    "y": 306,
     "w": 93,
     "h": 90
    },
@@ -1226,7 +1226,7 @@
   },
   "bazooka_trooper_hit_00_team": {
    "frame": {
-    "x": 86,
+    "x": 250,
     "y": 636,
     "w": 78,
     "h": 69
@@ -1250,7 +1250,7 @@
   },
   "bazooka_trooper_hit_01": {
    "frame": {
-    "x": 359,
+    "x": 357,
     "y": 108,
     "w": 86,
     "h": 96
@@ -1418,7 +1418,7 @@
   },
   "bazooka_trooper_hit_04_team": {
    "frame": {
-    "x": 426,
+    "x": 360,
     "y": 562,
     "w": 79,
     "h": 70
@@ -1514,7 +1514,7 @@
   },
   "bazooka_trooper_die_01_team": {
    "frame": {
-    "x": 340,
+    "x": 504,
     "y": 636,
     "w": 88,
     "h": 68
@@ -1610,8 +1610,8 @@
   },
   "bazooka_trooper_die_03_team": {
    "frame": {
-    "x": 755,
-    "y": 485,
+    "x": 2,
+    "y": 562,
     "w": 98,
     "h": 70
    },
@@ -1634,7 +1634,7 @@
   },
   "bazooka_trooper_die_04": {
    "frame": {
-    "x": 392,
+    "x": 487,
     "y": 306,
     "w": 144,
     "h": 87
@@ -2058,57 +2058,57 @@
      "anchorsLu": {
       "muzzle": [
        [
-        30.5,
-        34.6
-       ],
-       [
-        31.4,
-        34.5
-       ],
-       [
-        32.5,
-        39.9
-       ],
-       [
-        32.0,
-        42.8
-       ],
-       [
-        30.5,
-        34.6
+        28.9,
+        36.2
        ],
        [
         28.8,
-        33.5
+        39.3
+       ],
+       [
+        30.1,
+        42.1
+       ],
+       [
+        30.1,
+        42.0
+       ],
+       [
+        28.9,
+        36.2
+       ],
+       [
+        27.5,
+        38.8
+       ],
+       [
+        28.3,
+        41.4
        ],
        [
         28.8,
-        38.4
-       ],
-       [
-        29.4,
-        41.7
+        41.5
        ]
       ]
      },
-     "naturalSpeedLuPerS": 81.2,
-     "strideLu": 50.0,
-     "plantedDriftLu": 0.05,
+     "naturalSpeedLuPerS": 81.8,
+     "strideLu": 50.4,
+     "plantedDriftLu": 0.0,
      "contacts": [
       {
-       "step": 0,
+       "step": 1,
        "foot": "r",
        "atLu": [
-        10.1,
-        -1.9
+        8.4,
+        -2.1
        ]
       },
       {
-       "step": 4,
+       "step": 5,
        "foot": "l",
        "atLu": [
-        12.2,
-        1.4
+        10.4,
+        1.2
        ]
       }
      ]

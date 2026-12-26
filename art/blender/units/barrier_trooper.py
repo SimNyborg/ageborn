@@ -12,7 +12,7 @@ In the near hand a short plasma blade (a white guard, a mint blade).
 
 Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shield infantry):
   idle      moves.idle_v3 (item 57 C4): two breaths behind the shield, the pane's rim pulsing on each exhale
-  walk      walk v3 jog with the shield carried forward on the forearm, the blade low behind the hip
+  walk      C8 march (G2, no flight) with the shield carried forward on the forearm, the blade low behind the hip
   attack    SHIELD PULSE BASH: pulls the shield back to the chest and hunkers (the held extreme), then rams
             it forward with a ring pulse at the pane (a thrust with the shield)
   attack_b  STAB OVER THE RIM: the blade raised high and back behind the head (the held extreme), then a
@@ -160,14 +160,14 @@ def _idle(f):
 
 SPEED = 87.5
 LEGS = KF.legs_ik()
-GAIT = KF.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KF.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 
 
 def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return arms((-2.0, 21.0 + 0.6 * lag), -120.0 + 6 * lag, (8.0, 28.0 + 1.0 * lag))
-    return M.walk_v3(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-8.0, twist=5.0, nod=3.0,
+    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.25,
                      extra=extra, report=report)
 
 

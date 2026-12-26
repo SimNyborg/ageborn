@@ -11,7 +11,7 @@ down with a sparkle of shards."
 
 Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shield infantry):
   idle      moves.idle_v3 (item 57 C4): two slow breaths behind the slab; the facets glint, the fist flexes
-  walk      walk v3 stomp jog with the slab carried forward on the forearm, the fist swinging low
+  walk      C8 march (G2, no flight), a stomp, with the slab carried forward on the forearm, the fist swinging low
   attack    CRYSTAL SMASH: the fist rises high over the head (the held extreme), then smashes down in front
             (an overhead hit, shards burst)
   attack_b  BACKHAND SWEEP: the fist swung far back behind the hip with the body twisted (the held extreme),
@@ -175,7 +175,7 @@ def _idle(f):
 
 SPEED = 87.5
 LEGS = KC.legs_ik()
-GAIT = KC.jog_gait(LEGS, SPEED, cycle_ms=616, stance=0.52, lift=5.0)
+GAIT = M.march_gait(KC.jog_gait(LEGS, SPEED, cycle_ms=616, stance=0.52, lift=5.0))   # C8: stride and contacts kept
 
 
 def _walk(f, report=None):
@@ -183,7 +183,7 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = math.cos(ctx["lag_p"])
         return arms((2.0 + 4.0 * c, 21.0 + 0.6 * lag), -40.0 + 10 * c, (8.0, 28.0 + 1.0 * lag))
-    return M.walk_v3(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-8.0, twist=5.0, nod=3.0,
+    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0,
                      extra=extra, report=report)
 
 

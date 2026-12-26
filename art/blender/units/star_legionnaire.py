@@ -13,7 +13,7 @@ three star glyphs. The near hand holds a broad violet energy gladius with a whit
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   idle    moves.idle_v3 (item 57 C4): two breaths in guard; the disc swells with each and flickers on the second
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 93.75 lu/s): the gladius sloped back over
+  walk    C8 march (G2, no flight, 93.75 lu/s): the gladius sloped back over
           the near shoulder, the deflector swinging with the far arm, planted feet, the cape swinging
   attack  DEFLECTOR JABS AND LUNGE: two quick jabs past the rim of the disc (tak-tak), then the
           gladius is cocked back at the shoulder behind the shoulder-forward disc (the held
@@ -409,7 +409,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 75 x 1.25 = 93.75 lu/s), 8 x 77 ms -------------
 SPEED = 93.75
 LEGS = KC.legs_ik()
-GAIT = KC.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KC.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 # walk carry: the gladius sloped back over the near shoulder, the deflector arm pumping
 CARRY = merge(guard(-40, 75, 128), {"torso": {"r": -3}})
 
@@ -418,7 +418,7 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return {"arm_r": {"r": 3 * lag}, "hand_r": {"r": -7 * lag}, "plume": {"r": 0.0}, "cape": {"r": 0.0}}
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-5.0,
                      arms={"l": KC.ArmChain("l")}, arm=26.0, extra=extra, report=report)
 
 

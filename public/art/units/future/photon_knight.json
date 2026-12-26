@@ -2,8 +2,8 @@
  "frames": {
   "photon_knight_idle_00": {
    "frame": {
-    "x": 562,
-    "y": 298,
+    "x": 401,
+    "y": 612,
     "w": 94,
     "h": 92
    },
@@ -26,8 +26,8 @@
   },
   "photon_knight_idle_00_team": {
    "frame": {
-    "x": 893,
-    "y": 183,
+    "x": 549,
+    "y": 566,
     "w": 63,
     "h": 85
    },
@@ -50,8 +50,8 @@
   },
   "photon_knight_idle_01": {
    "frame": {
-    "x": 218,
-    "y": 319,
+    "x": 156,
+    "y": 433,
     "w": 89,
     "h": 96
    },
@@ -74,8 +74,8 @@
   },
   "photon_knight_idle_01_team": {
    "frame": {
-    "x": 748,
-    "y": 2,
+    "x": 521,
+    "y": 191,
     "w": 62,
     "h": 88
    },
@@ -98,8 +98,8 @@
   },
   "photon_knight_idle_02": {
    "frame": {
-    "x": 128,
-    "y": 330,
+    "x": 66,
+    "y": 440,
     "w": 86,
     "h": 99
    },
@@ -122,8 +122,8 @@
   },
   "photon_knight_idle_02_team": {
    "frame": {
-    "x": 654,
-    "y": 394,
+    "x": 358,
+    "y": 404,
     "w": 61,
     "h": 91
    },
@@ -146,8 +146,8 @@
   },
   "photon_knight_idle_03": {
    "frame": {
-    "x": 435,
-    "y": 2,
+    "x": 284,
+    "y": 102,
     "w": 95,
     "h": 95
    },
@@ -170,8 +170,8 @@
   },
   "photon_knight_idle_03_team": {
    "frame": {
-    "x": 814,
-    "y": 2,
+    "x": 587,
+    "y": 186,
     "w": 59,
     "h": 87
    },
@@ -194,8 +194,8 @@
   },
   "photon_knight_idle_04": {
    "frame": {
-    "x": 190,
-    "y": 217,
+    "x": 72,
+    "y": 331,
     "w": 94,
     "h": 98
    },
@@ -218,7 +218,7 @@
   },
   "photon_knight_idle_04_team": {
    "frame": {
-    "x": 626,
+    "x": 392,
     "y": 198,
     "w": 58,
     "h": 90
@@ -242,8 +242,8 @@
   },
   "photon_knight_idle_05": {
    "frame": {
-    "x": 530,
-    "y": 101,
+    "x": 293,
+    "y": 201,
     "w": 95,
     "h": 93
    },
@@ -266,8 +266,8 @@
   },
   "photon_knight_idle_05_team": {
    "frame": {
-    "x": 933,
-    "y": 2,
+    "x": 559,
+    "y": 374,
     "w": 60,
     "h": 85
    },
@@ -290,18 +290,18 @@
   },
   "photon_knight_walk_00": {
    "frame": {
-    "x": 2,
-    "y": 225,
-    "w": 56,
-    "h": 105
+    "x": 119,
+    "y": 111,
+    "w": 55,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 85,
-    "w": 56,
-    "h": 105
+    "x": 104,
+    "y": 87,
+    "w": 55,
+    "h": 101
    },
    "sourceSize": {
     "w": 257,
@@ -314,17 +314,17 @@
   },
   "photon_knight_walk_00_team": {
    "frame": {
-    "x": 949,
-    "y": 360,
-    "w": 50,
+    "x": 760,
+    "y": 92,
+    "w": 48,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 97,
-    "w": 50,
+    "x": 109,
+    "y": 98,
+    "w": 48,
     "h": 82
    },
    "sourceSize": {
@@ -338,18 +338,18 @@
   },
   "photon_knight_walk_01": {
    "frame": {
-    "x": 130,
-    "y": 217,
-    "w": 56,
-    "h": 99
+    "x": 2,
+    "y": 440,
+    "w": 60,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 92,
-    "w": 56,
-    "h": 99
+    "x": 99,
+    "y": 91,
+    "w": 60,
+    "h": 100
    },
    "sourceSize": {
     "w": 257,
@@ -362,18 +362,18 @@
   },
   "photon_knight_walk_01_team": {
    "frame": {
-    "x": 987,
-    "y": 269,
-    "w": 47,
-    "h": 82
+    "x": 623,
+    "y": 366,
+    "w": 46,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 100,
-    "w": 47,
-    "h": 82
+    "x": 111,
+    "y": 96,
+    "w": 46,
+    "h": 84
    },
    "sourceSize": {
     "w": 257,
@@ -387,17 +387,17 @@
   "photon_knight_walk_02": {
    "frame": {
     "x": 2,
-    "y": 334,
-    "w": 55,
-    "h": 104
+    "y": 225,
+    "w": 58,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 86,
-    "w": 55,
-    "h": 104
+    "x": 102,
+    "y": 85,
+    "w": 58,
+    "h": 105
    },
    "sourceSize": {
     "w": 257,
@@ -410,18 +410,18 @@
   },
   "photon_knight_walk_02_team": {
    "frame": {
-    "x": 787,
-    "y": 369,
+    "x": 499,
+    "y": 566,
     "w": 46,
-    "h": 87
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 93,
+    "x": 112,
+    "y": 92,
     "w": 46,
-    "h": 87
+    "h": 86
    },
    "sourceSize": {
     "w": 257,
@@ -442,8 +442,8 @@
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 78,
+    "x": 105,
+    "y": 80,
     "w": 58,
     "h": 108
    },
@@ -458,18 +458,18 @@
   },
   "photon_knight_walk_03_team": {
    "frame": {
-    "x": 629,
-    "y": 99,
+    "x": 581,
+    "y": 94,
     "w": 49,
-    "h": 90
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 89,
+    "x": 109,
+    "y": 90,
     "w": 49,
-    "h": 90
+    "h": 88
    },
    "sourceSize": {
     "w": 257,
@@ -482,18 +482,18 @@
   },
   "photon_knight_walk_04": {
    "frame": {
-    "x": 61,
-    "y": 334,
-    "w": 63,
-    "h": 103
+    "x": 64,
+    "y": 225,
+    "w": 61,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 85,
-    "w": 63,
-    "h": 103
+    "x": 104,
+    "y": 87,
+    "w": 61,
+    "h": 102
    },
    "sourceSize": {
     "w": 257,
@@ -506,18 +506,18 @@
   },
   "photon_knight_walk_04_team": {
    "frame": {
-    "x": 837,
-    "y": 368,
-    "w": 56,
-    "h": 85
+    "x": 742,
+    "y": 2,
+    "w": 55,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 97,
-    "w": 56,
-    "h": 85
+    "x": 109,
+    "y": 98,
+    "w": 55,
+    "h": 86
    },
    "sourceSize": {
     "w": 257,
@@ -530,18 +530,18 @@
   },
   "photon_knight_walk_05": {
    "frame": {
-    "x": 462,
-    "y": 101,
-    "w": 64,
-    "h": 95
+    "x": 204,
+    "y": 2,
+    "w": 68,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 92,
-    "w": 64,
-    "h": 95
+    "x": 98,
+    "y": 90,
+    "w": 68,
+    "h": 97
    },
    "sourceSize": {
     "w": 257,
@@ -554,18 +554,18 @@
   },
   "photon_knight_walk_05_team": {
    "frame": {
-    "x": 1150,
-    "y": 2,
-    "w": 55,
-    "h": 79
+    "x": 606,
+    "y": 277,
+    "w": 54,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 112,
-    "y": 100,
-    "w": 55,
-    "h": 79
+    "y": 96,
+    "w": 54,
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -578,18 +578,18 @@
   },
   "photon_knight_walk_06": {
    "frame": {
-    "x": 62,
-    "y": 225,
-    "w": 64,
-    "h": 101
+    "x": 2,
+    "y": 334,
+    "w": 66,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 85,
-    "w": 64,
-    "h": 101
+    "x": 101,
+    "y": 84,
+    "w": 66,
+    "h": 102
    },
    "sourceSize": {
     "w": 257,
@@ -602,17 +602,17 @@
   },
   "photon_knight_walk_06_team": {
    "frame": {
-    "x": 877,
-    "y": 2,
-    "w": 52,
+    "x": 495,
+    "y": 476,
+    "w": 53,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 94,
-    "w": 52,
+    "x": 112,
+    "y": 92,
+    "w": 53,
     "h": 86
    },
    "sourceSize": {
@@ -629,15 +629,15 @@
     "x": 64,
     "y": 2,
     "w": 59,
-    "h": 107
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 78,
+    "x": 104,
+    "y": 80,
     "w": 59,
-    "h": 107
+    "h": 105
    },
    "sourceSize": {
     "w": 257,
@@ -650,18 +650,18 @@
   },
   "photon_knight_walk_07_team": {
    "frame": {
-    "x": 897,
-    "y": 368,
+    "x": 617,
+    "y": 463,
     "w": 48,
-    "h": 85
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 89,
+    "x": 110,
+    "y": 90,
     "w": 48,
-    "h": 85
+    "h": 84
    },
    "sourceSize": {
     "w": 257,
@@ -674,8 +674,8 @@
   },
   "photon_knight_attack_00": {
    "frame": {
-    "x": 288,
-    "y": 203,
+    "x": 170,
+    "y": 318,
     "w": 86,
     "h": 96
    },
@@ -698,8 +698,8 @@
   },
   "photon_knight_attack_00_team": {
    "frame": {
-    "x": 784,
-    "y": 94,
+    "x": 540,
+    "y": 283,
     "w": 62,
     "h": 87
    },
@@ -722,8 +722,8 @@
   },
   "photon_knight_attack_01": {
    "frame": {
-    "x": 682,
-    "y": 95,
+    "x": 479,
+    "y": 99,
     "w": 98,
     "h": 88
    },
@@ -746,8 +746,8 @@
   },
   "photon_knight_attack_01_team": {
    "frame": {
-    "x": 1021,
-    "y": 178,
+    "x": 812,
+    "y": 92,
     "w": 66,
     "h": 81
    },
@@ -770,8 +770,8 @@
   },
   "photon_knight_attack_02": {
    "frame": {
-    "x": 250,
-    "y": 103,
+    "x": 276,
+    "y": 2,
     "w": 98,
     "h": 96
    },
@@ -794,8 +794,8 @@
   },
   "photon_knight_attack_02_team": {
    "frame": {
-    "x": 563,
-    "y": 198,
+    "x": 359,
+    "y": 298,
     "w": 59,
     "h": 90
    },
@@ -818,8 +818,8 @@
   },
   "photon_knight_attack_03": {
    "frame": {
-    "x": 630,
-    "y": 2,
+    "x": 422,
+    "y": 292,
     "w": 114,
     "h": 89
    },
@@ -842,8 +842,8 @@
   },
   "photon_knight_attack_03_team": {
    "frame": {
-    "x": 960,
-    "y": 181,
+    "x": 616,
+    "y": 565,
     "w": 57,
     "h": 84
    },
@@ -890,8 +890,8 @@
   },
   "photon_knight_attack_04_team": {
    "frame": {
-    "x": 196,
-    "y": 105,
+    "x": 129,
+    "y": 216,
     "w": 50,
     "h": 98
    },
@@ -914,8 +914,8 @@
   },
   "photon_knight_attack_05": {
    "frame": {
-    "x": 127,
-    "y": 2,
+    "x": 2,
+    "y": 544,
     "w": 104,
     "h": 99
    },
@@ -938,8 +938,8 @@
   },
   "photon_knight_attack_05_team": {
    "frame": {
-    "x": 515,
-    "y": 298,
+    "x": 473,
+    "y": 2,
     "w": 43,
     "h": 93
    },
@@ -962,8 +962,8 @@
   },
   "photon_knight_attack_06": {
    "frame": {
-    "x": 406,
-    "y": 398,
+    "x": 290,
+    "y": 516,
     "w": 133,
     "h": 92
    },
@@ -986,8 +986,8 @@
   },
   "photon_knight_attack_06_team": {
    "frame": {
-    "x": 1038,
-    "y": 263,
+    "x": 729,
+    "y": 358,
     "w": 56,
     "h": 71
    },
@@ -1010,8 +1010,8 @@
   },
   "photon_knight_attack_07": {
    "frame": {
-    "x": 795,
-    "y": 278,
+    "x": 634,
+    "y": 93,
     "w": 122,
     "h": 86
    },
@@ -1034,8 +1034,8 @@
   },
   "photon_knight_attack_07_team": {
    "frame": {
-    "x": 1209,
-    "y": 2,
+    "x": 673,
+    "y": 358,
     "w": 52,
     "h": 79
    },
@@ -1058,8 +1058,8 @@
   },
   "photon_knight_attack_08": {
    "frame": {
-    "x": 406,
-    "y": 300,
+    "x": 249,
+    "y": 418,
     "w": 105,
     "h": 94
    },
@@ -1082,8 +1082,8 @@
   },
   "photon_knight_attack_08_team": {
    "frame": {
-    "x": 850,
-    "y": 93,
+    "x": 801,
+    "y": 2,
     "w": 54,
     "h": 86
    },
@@ -1106,8 +1106,8 @@
   },
   "photon_knight_attack_09": {
    "frame": {
-    "x": 464,
-    "y": 200,
+    "x": 260,
+    "y": 306,
     "w": 95,
     "h": 94
    },
@@ -1130,8 +1130,8 @@
   },
   "photon_knight_attack_09_team": {
    "frame": {
-    "x": 831,
-    "y": 185,
+    "x": 680,
+    "y": 2,
     "w": 58,
     "h": 86
    },
@@ -1154,8 +1154,8 @@
   },
   "photon_knight_attack_10": {
    "frame": {
-    "x": 311,
-    "y": 303,
+    "x": 378,
+    "y": 2,
     "w": 91,
     "h": 95
    },
@@ -1178,7 +1178,7 @@
   },
   "photon_knight_attack_10_team": {
    "frame": {
-    "x": 719,
+    "x": 423,
     "y": 385,
     "w": 64,
     "h": 87
@@ -1202,8 +1202,8 @@
   },
   "photon_knight_hit_00": {
    "frame": {
-    "x": 311,
-    "y": 402,
+    "x": 520,
+    "y": 2,
     "w": 81,
     "h": 88
    },
@@ -1226,8 +1226,8 @@
   },
   "photon_knight_hit_00_team": {
    "frame": {
-    "x": 1072,
-    "y": 2,
+    "x": 669,
+    "y": 454,
     "w": 74,
     "h": 79
    },
@@ -1250,8 +1250,8 @@
   },
   "photon_knight_hit_01": {
    "frame": {
-    "x": 119,
-    "y": 113,
+    "x": 127,
+    "y": 2,
     "w": 73,
     "h": 100
    },
@@ -1274,8 +1274,8 @@
   },
   "photon_knight_hit_01_team": {
    "frame": {
-    "x": 997,
-    "y": 2,
+    "x": 716,
+    "y": 183,
     "w": 71,
     "h": 83
    },
@@ -1298,8 +1298,8 @@
   },
   "photon_knight_hit_02": {
    "frame": {
-    "x": 378,
-    "y": 201,
+    "x": 204,
+    "y": 533,
     "w": 82,
     "h": 95
    },
@@ -1322,8 +1322,8 @@
   },
   "photon_knight_hit_02_team": {
    "frame": {
-    "x": 688,
-    "y": 187,
+    "x": 605,
+    "y": 2,
     "w": 71,
     "h": 87
    },
@@ -1346,8 +1346,8 @@
   },
   "photon_knight_hit_03": {
    "frame": {
-    "x": 534,
-    "y": 2,
+    "x": 383,
+    "y": 101,
     "w": 92,
     "h": 93
    },
@@ -1370,8 +1370,8 @@
   },
   "photon_knight_hit_03_team": {
    "frame": {
-    "x": 908,
-    "y": 92,
+    "x": 552,
+    "y": 476,
     "w": 61,
     "h": 85
    },
@@ -1394,8 +1394,8 @@
   },
   "photon_knight_hit_04": {
    "frame": {
-    "x": 341,
-    "y": 2,
+    "x": 110,
+    "y": 543,
     "w": 90,
     "h": 96
    },
@@ -1418,8 +1418,8 @@
   },
   "photon_knight_hit_04_team": {
    "frame": {
-    "x": 727,
-    "y": 278,
+    "x": 427,
+    "y": 476,
     "w": 64,
     "h": 87
    },
@@ -1442,8 +1442,8 @@
   },
   "photon_knight_die_00": {
    "frame": {
-    "x": 973,
-    "y": 91,
+    "x": 664,
+    "y": 271,
     "w": 83,
     "h": 83
    },
@@ -1466,8 +1466,8 @@
   },
   "photon_knight_die_00_team": {
    "frame": {
-    "x": 1003,
-    "y": 355,
+    "x": 204,
+    "y": 632,
     "w": 56,
     "h": 72
    },
@@ -1490,8 +1490,8 @@
   },
   "photon_knight_die_01": {
    "frame": {
-    "x": 1060,
-    "y": 89,
+    "x": 791,
+    "y": 178,
     "w": 94,
     "h": 79
    },
@@ -1514,8 +1514,8 @@
   },
   "photon_knight_die_01_team": {
    "frame": {
-    "x": 218,
-    "y": 419,
+    "x": 791,
+    "y": 261,
     "w": 84,
     "h": 71
    },
@@ -1538,8 +1538,8 @@
   },
   "photon_knight_die_02": {
    "frame": {
-    "x": 1098,
-    "y": 241,
+    "x": 110,
+    "y": 643,
     "w": 90,
     "h": 61
    },
@@ -1562,8 +1562,8 @@
   },
   "photon_knight_die_02_team": {
    "frame": {
-    "x": 1192,
-    "y": 217,
+    "x": 715,
+    "y": 650,
     "w": 86,
     "h": 49
    },
@@ -1586,8 +1586,8 @@
   },
   "photon_knight_die_03": {
    "frame": {
-    "x": 1157,
-    "y": 364,
+    "x": 616,
+    "y": 653,
     "w": 95,
     "h": 52
    },
@@ -1610,8 +1610,8 @@
   },
   "photon_knight_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 442,
+    "x": 805,
+    "y": 595,
     "w": 88,
     "h": 43
    },
@@ -1634,8 +1634,8 @@
   },
   "photon_knight_die_04": {
    "frame": {
-    "x": 1157,
-    "y": 306,
+    "x": 771,
+    "y": 537,
     "w": 114,
     "h": 54
    },
@@ -1658,8 +1658,8 @@
   },
   "photon_knight_die_04_team": {
    "frame": {
-    "x": 1100,
-    "y": 420,
+    "x": 499,
+    "y": 656,
     "w": 105,
     "h": 50
    },
@@ -1682,8 +1682,8 @@
   },
   "photon_knight_die_05": {
    "frame": {
-    "x": 1063,
-    "y": 338,
+    "x": 677,
+    "y": 537,
     "w": 90,
     "h": 55
    },
@@ -1706,8 +1706,8 @@
   },
   "photon_knight_die_05_team": {
    "frame": {
-    "x": 128,
-    "y": 433,
+    "x": 677,
+    "y": 596,
     "w": 84,
     "h": 50
    },
@@ -1730,8 +1730,8 @@
   },
   "photon_knight_die_06": {
    "frame": {
-    "x": 1158,
-    "y": 85,
+    "x": 789,
+    "y": 405,
     "w": 100,
     "h": 63
    },
@@ -1754,8 +1754,8 @@
   },
   "photon_knight_die_06_team": {
    "frame": {
-    "x": 1003,
-    "y": 431,
+    "x": 2,
+    "y": 647,
     "w": 93,
     "h": 57
    },
@@ -1778,8 +1778,8 @@
   },
   "photon_knight_die_07": {
    "frame": {
-    "x": 1091,
-    "y": 172,
+    "x": 789,
+    "y": 336,
     "w": 95,
     "h": 65
    },
@@ -1802,8 +1802,8 @@
   },
   "photon_knight_die_07_team": {
    "frame": {
-    "x": 1190,
-    "y": 152,
+    "x": 747,
+    "y": 472,
     "w": 88,
     "h": 61
    },
@@ -1826,8 +1826,8 @@
   },
   "photon_knight_ready_00": {
    "frame": {
-    "x": 543,
-    "y": 395,
+    "x": 290,
+    "y": 612,
     "w": 107,
     "h": 92
    },
@@ -1850,8 +1850,8 @@
   },
   "photon_knight_ready_00_team": {
    "frame": {
-    "x": 921,
-    "y": 272,
+    "x": 650,
+    "y": 183,
     "w": 62,
     "h": 84
    },
@@ -1874,8 +1874,8 @@
   },
   "photon_knight_ready_01": {
    "frame": {
-    "x": 352,
-    "y": 102,
+    "x": 183,
+    "y": 207,
     "w": 106,
     "h": 95
    },
@@ -1898,8 +1898,8 @@
   },
   "photon_knight_ready_01_team": {
    "frame": {
-    "x": 763,
-    "y": 187,
+    "x": 491,
+    "y": 385,
     "w": 64,
     "h": 87
    },
@@ -1922,8 +1922,8 @@
   },
   "photon_knight_ready_02": {
    "frame": {
-    "x": 235,
-    "y": 2,
+    "x": 178,
+    "y": 106,
     "w": 102,
     "h": 97
    },
@@ -1946,8 +1946,8 @@
   },
   "photon_knight_ready_02_team": {
    "frame": {
-    "x": 660,
-    "y": 292,
+    "x": 454,
+    "y": 198,
     "w": 63,
     "h": 89
    },
@@ -2095,8 +2095,8 @@
   "image": "photon_knight.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 492
+   "w": 896,
+   "h": 708
   },
   "scale": "1.5",
   "ageborn": {
@@ -2210,57 +2210,57 @@
      "anchorsLu": {
       "bladeTip": [
        [
-        -12.7,
-        74.0
+        -16.9,
+        72.6
+       ],
+       [
+        -20.7,
+        69.5
+       ],
+       [
+        -18.2,
+        74.2
        ],
        [
         -15.8,
-        68.2
+        78.0
        ],
        [
-        -14.4,
-        73.8
+        -16.9,
+        72.6
        ],
        [
-        -13.0,
-        79.5
+        -21.4,
+        69.9
        ],
        [
-        -12.7,
-        74.0
-       ],
-       [
-        -17.4,
-        68.9
+        -19.3,
+        74.8
        ],
        [
         -16.6,
-        74.7
-       ],
-       [
-        -14.7,
-        80.1
+        78.4
        ]
       ]
      },
-     "naturalSpeedLuPerS": 91.6,
-     "strideLu": 56.4,
-     "plantedDriftLu": 0.15,
+     "naturalSpeedLuPerS": 94.2,
+     "strideLu": 58.0,
+     "plantedDriftLu": 0.05,
      "contacts": [
       {
-       "step": 0,
+       "step": 1,
        "foot": "r",
        "atLu": [
-        11.0,
-        -1.5
+        9.3,
+        -2.1
        ]
       },
       {
-       "step": 4,
+       "step": 5,
        "foot": "l",
        "atLu": [
-        13.1,
-        1.8
+        11.4,
+        1.1
        ]
       }
      ]

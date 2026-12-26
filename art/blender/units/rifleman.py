@@ -19,7 +19,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           like a plank, arms out; the helmet rolls off
 
 Animation standard (ANIM_SPEC 2026-10-02):
-  walk      walk v3 bounce jog at ground speed (G1, 65 x 1.25 = 81.25 lu/s): the rifle at port arms
+  walk      C8 march (G2, no flight, 65 x 1.25 = 81.25 lu/s): the rifle at port arms
             across his chest bobbing a frame late, the bedroll pack and helmet lagging, planted feet
   attack    A as above (lean-out aim and bolt cycle), feet planted on the longer legs
   attack_b  KNEELING SHOT: he drops to one knee, the rifle to his shoulder, aims (the held extreme),
@@ -304,17 +304,16 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
 SPEED = 81.25
 LEGS = KM.legs_ik()
-GAIT = KM.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KM.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 WALK_PORT = (5.0, 27.0, 48.0)     # carried higher and steeper across the chest than the idle guard
 
 
 def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
-        return merge(hold(WALK_PORT[0], WALK_PORT[1] + 0.9 * lag, WALK_PORT[2] - 4.0 * lag),
+        return merge(hold(WALK_PORT[0], WALK_PORT[1] + 0.5 * lag, WALK_PORT[2] - 2.5 * lag),
                      {"hat": {"r": -1.5 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-9.0, twist=7.0, nod=3.0,
-                     extra=extra, report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.2, extra=extra, report=report)
 
 
 # 10 unique frames in 748 ms; fire on frame 3 at 291 ms (impactAt 0.389, as shipped)

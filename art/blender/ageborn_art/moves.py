@@ -872,6 +872,32 @@ def unhorsed_path():
     return [dict(r=UNHORSED["hr"][k], rx=UNHORSED["rx"][k]) for k in range(8)]
 
 
+# Unhorsed v2 (REV-MOTION batch 2 note, opt-in): HEAVY_SEQ holds the horse's buckle (pose 2) for two steps, and the
+# rider, at the top of his arc in that pose, hung still for about 165 ms. Here the held step gets its own frame with
+# the horse unchanged and the rider further along the arc; the settle frame (barely apart from the lie) goes, so the
+# clip keeps 8 unique frames and the table's contact step (6). Frame k shows the horse's unhorsed pose
+# UNHORSED_OF2[k]; `unhorsed_rows2(a)` maps a unit's 8 per-pose rows (rider x, z, turn, arms) onto the new frames.
+UNHORSED_SEQ2 = [0, 0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 7]
+UNHORSED_OF2 = [0, 1, 2, 2, 3, 4, 5, 7]
+
+
+def unhorsed_rows2(a, mid=0.5):
+    """A unit's 8 per-pose rows for HEAVY_SEQ, re-laid for UNHORSED_SEQ2: frame 3 sits `mid` of the way from the old
+    pose 2 to the old pose 3 (the rider keeps moving through the horse's held buckle); the old settle pose drops."""
+    m = a[2] + (a[3] - a[2]) * mid
+    return [a[0], a[1], a[2], m, a[3], a[4], a[5], a[7]]
+
+
+def unhorsed2(k, hoof_b, rider_d, rider_r, rider_joint=(-2.0, 0.0, 57.0)):
+    """`unhorsed` for frame k of UNHORSED_SEQ2 (the horse's pose UNHORSED_OF2[k]; the rider as given)."""
+    return unhorsed(UNHORSED_OF2[k], hoof_b, rider_d, rider_r, rider_joint=rider_joint)
+
+
+def unhorsed_path2():
+    """The die_clip path for UNHORSED_SEQ2."""
+    return [dict(r=UNHORSED["hr"][h], rx=UNHORSED["rx"][h]) for h in UNHORSED_OF2]
+
+
 def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4):
     """The ground impact in the art (C2): a dust burst along the ground under the landing body."""
     return {"kind": "dust", "ground": (x_lu, 0.0), "size_lu": size_lu, "puffs": puffs, "seed": seed, "spread": spread}
@@ -1177,11 +1203,15 @@ def march_gait(jog, stance=MARCH_STANCE, lift=0.72, kick=0.4, drag=0.2, toe_off=
     return g
 
 
-def march_v1(rig, f, stance, g, *, legs, lean=-4.0, twist=3.0, nod=1.6, extra=None, report=None, **kw):
+def march_v1(rig, f, stance, g, *, legs, lean=-4.0, twist=3.0, nod=1.6, extra=None, report=None, bob_scale=1.0,
+             **kw):
     """C8 march frame f: `walk_v3` with the march bob, squash and torso settle, a more upright lean, less twist
     and a smaller head nod. `g` is a `march_gait`; `extra(ctx)` carries the shield and the pike (ctx as walk_v3:
-    keep their swing small, a few degrees, and let them settle a frame late on the plant via ctx["bob_lag"])."""
-    return walk_v3(rig, f, stance, g, legs=legs, bob=MARCH_BOB, sq=MARCH_SQ, tbob=MARCH_TBOB, lean=lean,
+    keep their swing small, a few degrees, and let them settle a frame late on the plant via ctx["bob_lag"]).
+    `bob_scale` (opt-in, default 1.0) deepens the body bob for a troop whose kit hides it (a big helmet, a shield
+    held in front of the torso), so the measured bob still reads as G2."""
+    bob = [v * bob_scale for v in MARCH_BOB]
+    return walk_v3(rig, f, stance, g, legs=legs, bob=bob, sq=MARCH_SQ, tbob=MARCH_TBOB, lean=lean,
                    twist=twist, nod=nod, extra=extra, report=report, **kw)
 
 

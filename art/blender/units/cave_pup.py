@@ -7,7 +7,7 @@ wraps (drawn at 0.8 scale with a summon ring by the game, CONTENT_PLAN 7).
 "A viewer expects it to nip and yap, and to scamper."
 
 Clips: the wolf's (idle sniff and wag, bounding scamper at 90 x 1.25 = 112.5 lu/s, lunge-bite and
-shake, rear-up snap, low nip, beast hit, D4 flop) at pup proportions and timing.
+shake, rear-up snap, low nip, beast hit) at pup proportions and timing; its own death, a belly flop (C2 "belly"), not the wolf's roll onto its side.
 """
 from units import hunting_wolves as W
 
@@ -50,5 +50,11 @@ def _damage_spots(rig):
     rig.damage_spot("breath", "head", (34.0, -0.3, 33.6), 3.0, "breath", kind="emit", normal=(1, 0, 0))
 
 
+# die: its own fall, not the wolf's (REV-MOTION batch 2 note: two Stone troops must not share a death). The pup's
+# legs give and it flops onto its belly, the front paws flat out ahead under the chin and the hinds tucked, chin on the
+# ground, the tail curled under: a puppy flop where the wolf rolls onto its side with the legs out
+PUP_DIE = dict(end="belly", lie_z=12.0, splay_f=(9.0, 1.4), splay_h=(-3.0, 2.4), tuck=1.0)
+
+
 def clips():
-    return W.clips()
+    return W.clips(die=W._die_clip(**PUP_DIE))
