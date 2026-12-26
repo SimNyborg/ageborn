@@ -11,10 +11,12 @@
  *   same hairline. The colour may sit in the same value, in a `border-color` or `outline-color` beside the width (in the same rule or in
  *   a state rule over the base rule that sets the width), or in a custom property, which is resolved across every
  *   sheet. A frame is the ink rim, and a coloured rim that marks a state is opaque;
- * - a gradient border: `border-image`, or a gradient background layer reaching the border box under a see-through
- *   border with a padding-box fill above it (`background: <fill> padding-box, conic-gradient(...) border-box` with
- *   `border-color: transparent`, in the shorthand or in `background-image` with `background-clip`), the rainbow foil
- *   rim;
+ * - a gradient border: `border-image`, or a gradient background layer clipped to the border box under a see-through
+ *   border with a layer clipped to the padding or content box above it (`background: <fill> padding-box,
+ *   conic-gradient(...)` with `border-color: transparent`), the rainbow foil rim. Each layer's clip is read as the
+ *   browser reads it: its own box keyword in the shorthand (the second of two), else the matching entry of a later
+ *   `background-clip`, else border-box; `background-clip: border-area` is the same rim. A state rule is read over its
+ *   base rule;
  * - a hue-cycling filter on a foil (`hue-rotate` in an animation);
  * - a focus ring that shows without keyboard navigation: every `:focus` or `:focus-visible` rule that draws one (a
  *   `box-shadow`, an `outline` that is not `none`, a border colour, or a custom property such as `--ui-focus-frame`
@@ -398,45 +400,96 @@ function seeThroughBorder(body: string, defs: Defs): boolean | null {
   return set;
 }
 
+/** A value with what its brackets hold blanked, so a word inside `url()` or a gradient's arguments is not read. */
+function outsideBrackets(value: string): string {
+  let depth = 0;
+  let out = '';
+  for (const ch of value) {
+    if (ch === '(') depth += 1;
+    out += depth > 0 ? ' ' : ch;
+    if (ch === ')') depth -= 1;
+  }
+  return out;
+}
+
+const CLIP_BOX = /\b(?:border-box|padding-box|content-box|border-area|text)\b/g;
 /**
- * The padding-box/border-box gradient rim (R5 review R4): a gradient layer that reaches the border box under a fill
- * clipped to the padding box, in a rule whose border colour is see-through (in the rule, or in the base rule it
- * restyles), so the gradient shows as the frame. In the `background` shorthand (`<fill> padding-box, <gradient>
- * border-box`) or in `background-image` with a `background-clip` list.
+ * The clip a layer of the `background` shorthand names itself: with one box keyword that one (it is origin and clip),
+ * with two the second; null when it names none.
+ */
+function ownClip(layer: string): string | null {
+  const boxes = outsideBrackets(layer).match(CLIP_BOX);
+  return boxes ? boxes[boxes.length - 1]! : null;
+}
+
+const BG_CLIP = /^(?:-webkit-)?background-clip$/;
+/** Background layers and the clip list they take: layer i is clipped to `clips[i % clips.length]`. */
+interface Paint {
+  layers: string[];
+  clips: string[];
+}
+
+/**
+ * What a run of declarations paints, read in cascade order: the `background` shorthand sets the layers and resets the
+ * clip to each layer's own box keyword (border-box where it names none); a later `background-image` keeps the clip
+ * list; a later `background-clip` (or `-webkit-background-clip`) replaces it. One result per resolution of the custom
+ * properties.
+ */
+function paints(ds: readonly { prop: string; value: string }[], defs: Defs): Paint[] {
+  let out: Paint[] = [{ layers: [], clips: ['border-box'] }];
+  for (const d of ds) {
+    const value = d.value.replace(/!important/, '').trim();
+    if (d.prop === 'background') {
+      out = expand(value, defs).map((v) => {
+        const layers = topLevel(v);
+        return { layers, clips: layers.map((l) => ownClip(l) ?? 'border-box') };
+      });
+    } else if (d.prop === 'background-image') {
+      out = out.flatMap((p) => expand(value, defs).map((v) => ({ layers: topLevel(v), clips: p.clips })));
+    } else if (BG_CLIP.test(d.prop)) {
+      out = out.flatMap((p) => expand(value, defs).map((v) => ({ layers: p.layers, clips: topLevel(v) })));
+    }
+    out = out.slice(0, 24);
+  }
+  return out;
+}
+
+/**
+ * Whether a paint draws a gradient as a frame: a gradient layer clipped to the border box under a drawn layer clipped
+ * to the padding or content box (layers paint top first), or a gradient clipped to the border's own area.
+ */
+function paintsRim(p: Paint): boolean {
+  const clip = (i: number): string => p.clips[i % p.clips.length]!.trim();
+  return p.layers.some((l, i) => {
+    if (!GRADIENT.test(l)) return false;
+    if (clip(i) === 'border-area') return true;
+    return clip(i) === 'border-box' && p.layers.slice(0, i).some((above, j) => above !== 'none' && (clip(j) === 'padding-box' || clip(j) === 'content-box'));
+  });
+}
+
+/** The last compound of each selector in a list, its pseudo-classes kept: `.hud-card:hover` for `.ui-root .hud-card:hover`. */
+const lastCompounds = (sel: string): string[] => topLevel(sel).map((s) => s.trim().split(/\s+|>|\+|~/).filter(Boolean).pop() ?? '');
+
+/**
+ * The gradient rim (R5 review R4): a gradient background layer that shows under a see-through border while a layer
+ * above it is clipped inside the border, so the gradient draws as the frame (the rainbow foil rim item 59 removed).
+ * Each layer's clip is worked out as the browser does (its own box keyword in the shorthand, or the matching entry of
+ * a `background-clip` list, or border-box), with `background-clip: border-area` as the same rim. A state rule is read
+ * over its base rule (`.hud-card.foil-holo` over `.hud-card`): the paint and the border may sit in either, and the
+ * state rule is reported when it sets a background, a clip or a border.
  */
 function gradientRim(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[] = []): string[] {
-  const all = decls(rule.body);
-  const bad: string[] = [];
-  for (const d of all) {
-    if (d.prop === 'background') {
-      for (const v of expand(d.value, defs)) {
-        const layers = topLevel(v);
-        const rim = layers.some((l) => GRADIENT.test(l) && /\bborder-box\b/.test(l));
-        const fill = layers.some((l) => /\bpadding-box\b/.test(l));
-        if (rim && fill) {
-          bad.push(`${d.prop}: ${d.value}`);
-          break;
-        }
-      }
-    } else if (d.prop === 'background-image') {
-      const clip = all.find((o) => o.prop === 'background-clip');
-      if (!clip) continue;
-      const clips = topLevel(clip.value);
-      if (!clips.includes('padding-box')) continue;
-      for (const v of expand(d.value, defs)) {
-        const layers = topLevel(v);
-        if (layers.some((l, i) => GRADIENT.test(l) && clips[i % clips.length] === 'border-box')) {
-          bad.push(`${d.prop}: ${d.value}; background-clip: ${clip.value}`);
-          break;
-        }
-      }
-    }
-  }
-  if (!bad.length) return [];
-  const own = seeThroughBorder(rule.body, defs);
+  const own = decls(rule.body);
+  const set = own.filter((d) => d.prop === 'background' || d.prop === 'background-image' || BG_CLIP.test(d.prop) || BORDER_LINE.test(d.prop) || BORDER_COLOUR.test(d.prop));
+  if (!set.length) return [];
   const base = baseClass(rule.sel);
-  const see = own ?? (!!base && siblings.some((o) => o !== rule && baseClass(o.sel) === base && seeThroughBorder(o.body, defs) === true));
-  return see ? bad : [];
+  // the plain base rule paints the same element; a pseudo-element is an element of its own
+  const onElement = !lastCompounds(rule.sel).some((c) => /::|:(?:before|after)\b/.test(c));
+  const under = base && onElement ? siblings.filter((o) => o !== rule && lastCompounds(o.sel).includes(`.${base}`)) : [];
+  if (!paints([...under.flatMap((o) => decls(o.body)), ...own], defs).some(paintsRim)) return [];
+  const border = seeThroughBorder(rule.body, defs);
+  const see = border ?? (!!base && siblings.some((o) => o !== rule && baseClass(o.sel) === base && seeThroughBorder(o.body, defs) === true));
+  return see ? [set.map((d) => `${d.prop}: ${d.value}`).join('; ')] : [];
 }
 
 /** Whether a `:focus` or `:focus-visible` rule draws a ring: a box-shadow, an outline that is not none, a border colour, or a ring's custom property, each on its own. */
@@ -601,28 +654,69 @@ describe('one drawn edge (item 59)', () => {
     expect([...THIN_ALLOWED].filter((k) => !used.has(k))).toEqual([]);
   });
 
+  it('reads each background layer\'s clip', () => {
+    const clips = (body: string) => paints(decls(body), new Map()).map((p) => p.layers.map((_, i) => p.clips[i % p.clips.length]));
+    expect(clips('background: linear-gradient(#000, #111) padding-box, conic-gradient(red, blue)')).toEqual([['padding-box', 'border-box']]);
+    expect(clips('background: url(a-padding-box.png) border-box content-box, #000')).toEqual([['content-box', 'border-box']]);
+    expect(clips('background: linear-gradient(#000, #111), conic-gradient(red, blue); background-clip: padding-box, border-box')).toEqual([['padding-box', 'border-box']]);
+    expect(clips('background-clip: padding-box; background: linear-gradient(#000, #111), conic-gradient(red, blue)')).toEqual([['border-box', 'border-box']]);
+    expect(clips('background: linear-gradient(#000, #111) padding-box, red; background-image: none, none, conic-gradient(red, blue)')).toEqual([['padding-box', 'border-box', 'padding-box']]);
+    expect(clips('-webkit-background-clip: padding-box, border-box; background-image: linear-gradient(#000, #111), conic-gradient(red, blue)')).toEqual([['padding-box', 'border-box']]);
+  });
+
   it('knows a gradient rim under a see-through border', () => {
     const defs = customProps([':root { --holo: conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9); --none: transparent; }']);
-    const r = (body: string, siblings: string[] = []) => {
-      const rule = { sel: '.hud-card.foil-holo', body, line: 1 };
+    const r = (body: string, siblings: string[] = [], sel = '.hud-card.foil-holo') => {
+      const rule = { sel, body, line: 1 };
       return gradientRim(rule, defs, [rule, ...siblings.map((b) => ({ sel: '.hud-card', body: b, line: 1 }))]);
     };
+    const holo = 'conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9)';
+    const fill = 'linear-gradient(180deg, #3a4558, #1d2330)';
     // the foil-holo body item 59 removed from hud.css
-    const holo = 'border-color: transparent; background: linear-gradient(180deg, #3a4558, #1d2330) padding-box, conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9) border-box';
-    expect(r(holo)).toHaveLength(1);
+    expect(r(`border-color: transparent; background: ${fill} padding-box, ${holo} border-box`)).toHaveLength(1);
+    // (a) the gradient layer names no box, so it is clipped to the border box by default
+    expect(r(`border-color: transparent; background: ${fill} padding-box, ${holo}`)).toHaveLength(1);
+    // (b) the shorthand with a clip list after it, in either spelling
+    expect(r(`border-color: transparent; background: linear-gradient(#1d2330, #1d2330), ${holo}; background-clip: padding-box, border-box`)).toHaveLength(1);
+    expect(r(`border-color: transparent; background: linear-gradient(#1d2330, #1d2330), ${holo}; -webkit-background-clip: padding-box, border-box`)).toHaveLength(1);
+    // two box keywords: the second is the clip
+    expect(r(`border-color: transparent; background: ${fill} border-box padding-box, ${holo} padding-box border-box`)).toHaveLength(1);
+    // a fill clipped to the content box, a clip list that repeats, the border's own area
+    expect(r(`border: 2px solid transparent; background: linear-gradient(#222, #222) content-box, var(--holo)`)).toHaveLength(1);
+    expect(r(`border: 2px solid transparent; background-image: linear-gradient(#222, #222), var(--holo), linear-gradient(#333, #333); background-clip: padding-box, border-box`)).toHaveLength(1);
+    expect(r(`border: 2px solid transparent; background: ${holo}; background-clip: border-area`)).toHaveLength(1);
+    expect(r(`border: 2px solid transparent; background: ${holo} padding-box border-area`)).toHaveLength(1);
     expect(r('border: 2px solid transparent; background: #1d2330 padding-box, var(--holo) border-box')).toHaveLength(1);
     expect(r('border-color: var(--none); background: linear-gradient(#000, #111) padding-box, linear-gradient(90deg, red, blue) border-box')).toHaveLength(1);
     expect(r('border-color: rgba(0, 0, 0, 0); background: #222 padding-box, repeating-linear-gradient(45deg, gold, red 4px) border-box')).toHaveLength(1);
     expect(r('background-image: linear-gradient(#222, #222), conic-gradient(red, blue); background-clip: padding-box, border-box; border-color: transparent')).toHaveLength(1);
-    // the border colour set in the base rule it restyles
+    // the border, the clip or the paint set in the base rule it restyles
     expect(r('background: #1d2330 padding-box, var(--holo) border-box', ['border: 2px solid transparent'])).toHaveLength(1);
+    expect(r(`background: ${fill} padding-box, ${holo}`, ['border: 2px solid transparent'])).toHaveLength(1);
+    expect(r(`background-image: ${fill}, ${holo}`, ['border: 2px solid transparent; background-clip: padding-box, border-box'])).toHaveLength(1);
+    expect(r('border-color: transparent', [`border: 2px solid #0f131b; background: ${fill} padding-box, ${holo}`])).toHaveLength(1);
+    // near misses: the gradient layer is clipped inside the border itself
+    expect(r(`border-color: transparent; background: ${fill} padding-box, ${holo} padding-box`)).toEqual([]);
+    expect(r(`border-color: transparent; background: ${fill} padding-box, ${holo} border-box padding-box`)).toEqual([]);
+    expect(r(`border-color: transparent; background: ${fill}, ${holo}; background-clip: padding-box`)).toEqual([]);
+    // a clip list before the shorthand is reset by it, so both layers reach the border box and the fill covers the rim
+    expect(r(`border-color: transparent; background-clip: padding-box, border-box; background: ${fill}, ${holo}`)).toEqual([]);
+    // nothing drawn above the gradient
+    expect(r(`border-color: transparent; background-image: none, ${holo}; background-clip: padding-box, border-box`)).toEqual([]);
     // not a gradient rim: an opaque border covers it, no padding-box fill above it, or no gradient
+    expect(r(`border-color: #0f131b; background: ${fill} padding-box, ${holo}`)).toEqual([]);
+    expect(r(`border: 2px solid #0f131b; background: ${holo}; background-clip: border-area`)).toEqual([]);
     expect(r('border-color: #0f131b; background: #1d2330 padding-box, var(--holo) border-box')).toEqual([]);
     expect(r('background: #1d2330 padding-box, var(--holo) border-box', ['border: 2px solid #0f131b'])).toEqual([]);
     expect(r('border-color: transparent; background: var(--holo) border-box')).toEqual([]);
+    expect(r(`border-color: transparent; background: ${holo}`)).toEqual([]);
     expect(r('border-color: transparent; background: var(--hud-deny) border-box')).toEqual([]);
     expect(r('border-color: transparent; background: #1d2330 padding-box, #f00 border-box')).toEqual([]);
     expect(r('border-color: transparent; background: linear-gradient(180deg, #3a4558, #1d2330)')).toEqual([]);
+    // a rule that sets no background, clip or border is judged in its base rule, not again here
+    expect(r('color: red', [`border: 2px solid transparent; background: ${fill} padding-box, ${holo}`])).toEqual([]);
+    // a pseudo-element paints an element of its own, not its host's background
+    expect(r('border: 2px solid transparent', [`background: ${fill} padding-box, ${holo}`], '.hud-card.foil-holo::after')).toEqual([]);
   });
 
   it('no gradient border and no hue-cycling foil', () => {
