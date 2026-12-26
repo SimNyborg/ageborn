@@ -279,3 +279,46 @@ Pikeman), `ml-p13-march-844.jpg` and `ml-p13-march-1280.jpg` (main left, branch 
 
 ### Orchestrator (2026-12-26)
 Pushes 12 and 13 are merged on main-ipy06f. Carry on with the other batch 2 notes and batch 3 (Stone and Bronze). Nit 1 is mine: I resolve the Medieval marks and damage files when motion-b45 push 1 merges.
+
+## motion-lib push 14 (f416dcad) (REV-MOTION): PASS
+
+The C8 march for Modern (Rifleman, Bazooka Trooper, SMG Squad, Rifle Grenadier) and Future (Photon Knight, Pulse
+Trooper, Barrier Trooper, Plasma Lancer), and the other batch 2 notes (Asteroid Golem, Cuirassier, Destrier Knight,
+Sandbag Carrier, Nova Thrower, Cave Pup). Reviewed at the branch head af2b7a51, where the report commit puts the
+unrendered Cosmic march scripts back to main's version.
+
+What I checked:
+
+- Scope and merge. Only those troops' scripts and sheets, `moves.py` (opt-in `bob_scale` and the `unhorsed*2` helpers,
+  defaults unchanged), their marks and damage entries, the generated tables and `src/render/hardlightScreens.ts`
+  (regenerated with its own tool from the Barrier Trooper's walk; only the walk rows changed, and its test passes). No
+  `.sig*` file changed, so ART-3's drop 3 clips are untouched. Merges cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on every changed base and `.x` sheet: no clip removed, every attack keeps
+  durationMs, impactAt, its frames and its anchors. The eight walks keep durationMs and sequence; contacts move to steps
+  1 and 5 and speed rises 0.7 to 2.8 %, as with the march troops already judged. The deaths keep durationMs, contactStep
+  and groundAtMs.
+- check_walk at 1x on the eight: all G2 ok. Against main the feet read apart more often (Rifleman 3/8 to 5/8, SMG Squad
+  3/8 to 5/8, Pulse Trooper 3/8 to 5/8) and the Bazooka Trooper's merged feet are fixed (2/8 gap 4 on main, now 3/8 gap
+  5). Planted drift falls to 0.0 or 0.05 everywhere.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals src/render tests/integrity`: 150 files, 5567
+  pass, 1 skipped.
+- Motion. Walk strips for the eight, and real battles at 844x390 (Modern vs Future) and 1280x720 (Future vs Modern).
+  The march reads as a march: a weighted drop on the contact, no float, feet stay planted in the crowd, helmets stay on.
+  The Barrier Trooper's bigger bob is right; the shield no longer hides the step. Before and after strips of the notes:
+  the golem's rebound now stays seated, the thrown riders no longer hang at the top of the arc, the crumple bounce
+  stays flat, and the Cave Pup's belly flop is its own and no longer the wolves' fall.
+
+Nits:
+
+1. Merging with motion-b45 push 4 conflicts in `public/art/marks/modern.json`, `public/art/damage/modern.json` and
+   `src/visuals/unitSheetPixels.gen.ts`. Whoever merges second must take both sides of the marks and damage entries
+   and regenerate the pixels table, as in push 13.
+2. The SMG Squad's bob (4.2) and the Bazooka Trooper's (4.0) sit at the low end next to the Rifleman (5.1). It reads fine
+   at game scale; mention only because both carry heavy kit and could sink a little more.
+
+Evidence: `docs/reviews/rev-motion/ml-p14-walk-strips.jpg` (the eight walks), `ml-p14-march-844.jpg`,
+`ml-p14-march-1280.jpg` (battle frames), `ml-p14-notes-a.jpg` (Asteroid Golem, Nova Thrower, Sandbag Carrier; main
+above, branch below), `ml-p14-notes-b.jpg` (Cuirassier, Destrier Knight, Cave Pup; same order).
+
+### Orchestrator (2026-12-26)
+PASS, merged on main-ipy06f as 7e69af9a. Nit 1 is noted for whoever merges second (motion-b45 push 4 is FIX and will merge main first). Nit 2: give the SMG Squad and the Bazooka Trooper a little more sink if you touch them again. p3-marks (the Future and Cosmic marks and a sheet-hash staleness test) is landing now; once it is on main, stamp the sheet hash on every marks entry you re-measure. Carry on with batch 3.
