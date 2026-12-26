@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch)
+READY FOR REVIEW: e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler)
 
-Earlier: 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -317,6 +317,37 @@ Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/conte
 drops, cli, signature and Mint switch tests and the tray names: 57 files, 1,224 passed, 1 skipped. The live and drop
 hashes match `848e5785` (the previous head) exactly.
 
+## Push 11 (phase 3b: the Samurai War Path region and Lady Angler)
+
+**Done**
+
+- **The region** (7.2, `SHOGUN_REGION` in `raw/shogun/index.ts`): 10 levels and 2 side nodes between the Medieval and
+  Gunpowder regions, base tier III, bot level 4 (the boss 5), Power Hour and Sudden Siege, the Wound Doctor at L3, the
+  War Kite and a Silver Capsule at the boss, the extra Arrow Slit. The Generals and windows are 7.2's (`w1.shogun`,
+  `w2.medieval`, `short.bronze`, `w4.stone`), L1 teaches the First Cut (`warPath.teach.firstCut`, 4.11's caption), the
+  side nodes are Tempest (Big Drum) and Moss (Horse Fence). Built by the merge's `buildLevels` on the merged rows
+  (`mergedWarPath` now takes the rows), so the Moon stays the Future's second chapter.
+- **The neighbour's shift:** every later region plays windows that start one age later (Gunpowder L2 `w2.shogun`, its
+  boss `w4.bronze`); no level id moves and Stone to Medieval are unchanged, so the save keeps every star where it is.
+- **Lady Angler** (7.1, `raw/shogun/angler.ts`): the pending id as one cast (`ANGLER`), personality `ambush` (new in the
+  content type and schema; the AI plays an unknown personality as Balanced until 3d), tiers V-VIII, 7.1's weights, no
+  hidden bonus, eight War Plans from 7.1's table by id (through item 55's renames), signature cards Pike Pair and Teppo
+  Gunner (the list takes no powers). She joins before Echo, is on no Conquest board and no Commander list, and a new
+  optional `GeneralDef.offLadder` keeps her out of `ladderGenerals` until she is tuned (9.4). The schema allows her only
+  in a build with the age.
+- **Strings:** `general.angler` (name, personality, signature, VS line "After you."), the 12 level names, the region
+  and short region name, the teach tip.
+- **Tests** (`shogun.test.ts`, 28 now): the region's place, Generals, windows, rewards and grants; the neighbour's
+  shift; the names; Lady Angler's place, profile, Ladder exclusion and plans.
+- `docs/decisions.md`: the section for phase 3b.
+
+**Smoke:** `sim-cli match --signatures 2 --shogun --format w4.stone --p1 bot:angler:6`: plays to a base kill at 8:22.
+
+Checks: typecheck and `npx eslint src tools tests` clean; vitest over `src/content`, `src/meta`, `src/ai`,
+`tests/integrity`, `src/i18n`, the War Path screens and the tools' drops test: 131 files, 2,114 passed, 2 skipped.
+
+**Not yet:** her emote quote "Ah, a nibble." (a cosmetics quote item, 3c) and her portrait (art).
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -327,7 +358,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** 7a19ab8e (push 10, phase 3a), plus this report.
+**Last commit:** e9591bdb (push 11, phase 3b), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -344,8 +375,8 @@ with the drop-3 field list as data.
   and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
   of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
   the m15 strings to the plain keys and retire the Cosmic keys (5.11).
-- Phase 3b-3e (see push 10): the Samurai War Path region and Lady Angler, the per-age visual and UI tables, the
-  Album rows and the dev preview, the `ambush` AI personality, the save step. Also the tray names (5.6) for the long
+- Phase 3c-3e (see push 10): the per-age visual and UI tables, the Album rows, Lady Angler's quote and the dev
+  preview, the `ambush` AI rules, the save step. Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
 - Danish strings (v1.1, as the rest).
 
