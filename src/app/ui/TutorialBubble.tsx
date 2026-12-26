@@ -256,8 +256,8 @@ export function TutorialBubble(p: {
   // the subject's screen rects, followed every frame while the caption shows, and the free slot used last
   const [subjectRects, setSubjectRects] = useState<readonly Rect[]>([]);
   const freeSlot = useRef<{ id: string; slot: number }>({ id: '', slot: -1 });
-  // the safe-area insets, read when a caption with a subject first places itself (and again for each new caption)
-  const insets = useRef<{ id: string; v: SideInsets }>({ id: '', v: NO_INSETS });
+  // the safe-area insets, read once per caption with a subject, in a layout effect (never in the render path)
+  const [insets, setInsets] = useState<SideInsets>(NO_INSETS);
 
   // Measure the bubble so it can be placed beside its target and kept on screen.
   useLayoutEffect(() => {
@@ -265,6 +265,14 @@ export function TutorialBubble(p: {
     const h = bubble.current?.offsetHeight ?? 0;
     if (w !== size.w || h !== size.h) setSize({ w, h });
   });
+
+  // Read the insets when a caption with a subject arrives; before paint, so its first placement already has them.
+  const readsInsets = prompt !== null && !prompt.target && subject !== null && root !== null;
+  useLayoutEffect(() => {
+    if (!readsInsets || !root) return;
+    const v = readSideInsets(root);
+    setInsets((old) => (old.l === v.l && old.r === v.r ? old : v));
+  }, [readsInsets, root, prompt?.id]);
 
   // A17.6: a beat about a mount first brings your base into view and holds the auto camera until it ends.
   const onBase = prompt?.target === 'mount0' || prompt?.target === 'mount1' || prompt?.target === 'mountBuy';
@@ -325,8 +333,7 @@ export function TutorialBubble(p: {
   let pos: BubblePos;
   if (!rect && subjectRects.length > 0) {
     const prefer = freeSlot.current.id === prompt.id ? freeSlot.current.slot : -1;
-    if (insets.current.id !== prompt.id && root) insets.current = { id: prompt.id, v: readSideInsets(root) };
-    const free = placeFree(size.w, size.h, W, H, H * 0.12, avoid, subjectRects, prefer, insets.current.v);
+    const free = placeFree(size.w, size.h, W, H, H * 0.12, avoid, subjectRects, prefer, insets);
     freeSlot.current = { id: prompt.id, slot: free.slot };
     pos = free;
   } else pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid);

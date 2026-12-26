@@ -8,6 +8,7 @@
 import type { SaveDoc } from '@/contracts';
 import type { Content } from '@/content';
 import { accrueCharges, restartSundialOnce, settleClayMeter } from './charges';
+import { retireTiers } from './capsules/retire';
 import { accrueDaily, dailyRecord } from './daily';
 import { grantLegacySkillAeons } from './legacyAeons';
 import { settleConquerorMilestones } from './conquest';
@@ -27,6 +28,8 @@ export function tickTimersAt(s: SaveDoc, t: Content, lt: LocalTime): SaveDoc {
   save = fillRankFrames(save, t);
   // A6.4, B8: the capsule ladder migration's one-time legacy skill Aeons
   save = grantLegacySkillAeons(save, t, lt.t);
+  // Item 55 P1: once, the tray and the ladder card move to the five-tier ladder (Jade and Platinum retired).
+  save = retireTiers(save, t);
   // A18.7.10 (item 55 design-8, round 3 FIX 1): a Conqueror chest the track had already reached when the fold went on.
   save = settleConquerorMilestones(save, t, lt.t).save;
   // Save v10: a bank that was full at the old cap restarts its period now (one-for-one carry-over).

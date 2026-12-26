@@ -41,3 +41,28 @@ export function capsuleTierFor(caps: Caps, tier: CapsuleTier, arenaIndex: number
 export function ageCapsuleStacksFor(caps: Pick<CapsuleTables, 'ageCapsule' | 'allAges'>, arenaIndex: number | null): number {
   return usesAllAgesTable(caps, arenaIndex) ? caps.allAges.ageCapsuleStacks : caps.ageCapsule.stacks;
 }
+
+/**
+ * The live tier a capsule of `tier` is rolled as (item 55 P1): a retired tier's `grants` (Jade as Silver, which
+ * carries Jade's guarantees since P1; Platinum as Aeon), else the tier itself.
+ */
+export function grantedTier(caps: Pick<CapsuleTables, 'retired'>, tier: CapsuleTier): CapsuleTier {
+  return caps.retired[tier]?.grants ?? tier;
+}
+
+/**
+ * The live tier a capsule of `tier` that already waits in the tray opens as (item 55 P1): a retired tier's
+ * `holds` (a live tier its pre-rolled cards already meet, so it keeps every card), else the tier itself.
+ */
+export function heldTier(caps: Pick<CapsuleTables, 'retired'>, tier: CapsuleTier): CapsuleTier {
+  return caps.retired[tier]?.holds ?? tier;
+}
+
+/**
+ * The live tier a Sundial bag slot draws as: its code's tier (`capsules.bagCodes`, the save encoding), a
+ * retired one through {@link grantedTier}; null for a code no tier has.
+ */
+export function bagSlotTier(caps: Pick<CapsuleTables, 'bagCodes' | 'retired'>, code: number): CapsuleTier | null {
+  const tier = Number.isInteger(code) ? caps.bagCodes[code] : undefined;
+  return tier === undefined ? null : grantedTier(caps, tier);
+}

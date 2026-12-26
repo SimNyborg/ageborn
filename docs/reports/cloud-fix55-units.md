@@ -1,11 +1,15 @@
 # FIX55-UNITS: P2 UNITS, faces to the camera and a head per unit
 
+DONE. Round 2 passed (merge-ready `86988cd920cf1380d7a33ef5bc052a6b752a7de9`); the reviewer's nit is answered in
+`b3086783`. Nothing new on the review or feedback file in the 4 hours after the last push. Left for MOTION-LIB: the
+eight Fleet/Future sheets and the 16 handover stills in `art/blender/handover/fix55-units/portraits/`.
+
 Builder: FIX55-UNITS (cloud), branch `fix55-units` from `origin/main-ipy06f` (`b4be0cc0`). Brief: section 5.2 of
 `docs/design-history/item55-audit-2.md` (art-2 S1, art-7 S2), rules in section 5.0. Sections are added newest first.
 
 ## Round 2
 
-READY FOR REVIEW: COMMIT_ID_PLACEHOLDER REV55-UNITS round 1 FIX 1 and 2 (Fleet stills match the lane, HANDOVER), nit 3 (card-window lint, Sapper and Boulder Hurler), this report
+READY FOR REVIEW: 86988cd920cf1380d7a33ef5bc052a6b752a7de9 REV55-UNITS round 1 FIX 1 and 2 (Fleet stills match the lane, HANDOVER), nit 3 (card-window lint, Sapper and Boulder Hurler), this report
 
 Answers to REV55-UNITS round 1 (`docs/reviews/fix55-units.md`), in its order.
 
@@ -87,6 +91,11 @@ Card stills: install the 16 files in `art/blender/handover/fix55-units/portraits
 the same commit as the eight new sheets, run `pack_portrait_previews.py` (and `--check`), and delete the handover
 folder. If you change a head, re-render the eight with `render_portraits.py <slugs>` instead (the rig lint runs with
 it; all eight pass today).
+
+Card-only lines in other unit modules (outside the eight; MOTION-LIB should know they exist): `still_pose` at the end
+of `friar.py`, `pelt_rager.py`, `highlander.py`, `beast_caller.py`, `thracian_raider.py` and `torch_runner.py`
+(with `PORTRAIT_HEAD` in `friar.py`), and `PORTRAIT_YAW_DEG` in `sapper.py` and `boulder_hurler.py`. Only
+`render_portraits.py` reads them; battle sheets never do. Keep them when editing those files.
 
 For the fight review (owner item V8): at 844x390 the Plasma Lancer's plume and the Needle Gunner's ear cup are the
 quietest of the eight; if the four Pulse Troopers still read as one there, a taller plume is the first change, budget
