@@ -1,6 +1,6 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW 0c7074e2 (D12; D14 at 23f4b20e)
+READY FOR REVIEW 7cf93113 (D13; D12 at 0c7074e2, D14 at 23f4b20e)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -156,11 +156,68 @@ the battle) and each age's sheet 7-11 MB. That is outside this brief; see "Not d
 
 ## D13: per-family cloud sets
 
-Not started yet.
+### What changed
+
+- **`bakeStrip`** (`src/visuals/bake.ts`) bakes a few parts onto one canvas of their own, stacked, the canvas as wide as
+  the widest part and as tall as the parts together. Each texture is drawn exactly as `PartBaker` draws a part's
+  `main` (same transform, same 2 px padding, same palette), so it has the same size, origin and pixels. `destroy()`
+  destroys the GPU texture and empties the canvas.
+- **The battle backdrop** (`adapters/procedural/backdropView.ts`) gives the tower, bank and lens sets a strip each,
+  baked the first time a drifting cloud shows the family, and destroys a strip as soon as no cloud shows its family
+  (checked each time the clouds take their halves' sets, which is when the halves change), and all of them when the
+  view goes. The heap set (Stone and Bronze) stays on the shared atlas, as before, so the start of a battle costs
+  nothing new.
+- **Tests:** `src/visuals/test/cloudStrips.test.ts`: the bank strip's canvas is 536 px wide and under 0.4 MB, each
+  texture has the shared baker's origin, bounds and size, and `destroy` empties the canvas and destroys the source;
+  empty textures without a DOM; and a view that moves Stone, Medieval, Gunpowder, Industrial, Future holds only the
+  family on screen and lets go of the rest, and of all on destroy.
+
+### Decisions where the brief left a choice
+
+1. **Release, not "bake at the drawn size".** The clouds are drawn at 0.6 to 2 times their baked size (and stretched
+   with the sky), so baking at the drawn size would cost more memory, not less. A strip per family that goes when the
+   family leaves the screen bounds the cost to the families on screen (at most two, one per half).
+2. **Own canvas, not the shared atlas.** Parts on the shared atlas pages can never be let go of one by one (the pages
+   are shelf-packed). The strip also fits the shapes: the bank set's widest cloud is 536 px at DPR 2, which made the
+   shared baker open a 1,024 px runtime page for it (4 MB plus its GPU copy).
+3. **No silhouette texture** for the strip's clouds: the shared baker also baked a white silhouette for each cloud
+   (for hit flashes), which a cloud never uses.
+
+### Measured (production build, Chromium, DPR 2)
+
+Baked memory (the dev hook's kind `bake`, CPU copy plus GPU) in a battle at 1280x720 whose halves are moved through
+every age by the backdrop's own evolve wipe (`wipe(side, age)`), one side at a time:
+
+| After | before (f95ca19b) | D13 |
+|---|---|---|
+| Start (Stone) | 35.65 MB | 35.65 MB |
+| Bronze | 37.75 | 37.75 |
+| Medieval / Gunpowder (tower) | 39.85 | 38.91 |
+| Industrial / Modern (bank) | 48.23 | 38.46 |
+| Future / Cosmic (lens) | 50.33 | 38.23 |
+
+The strips cost 1.16 MB (tower), 0.71 MB (bank) and 0.48 MB (lens) with their GPU copies, and only while their family
+is on screen. At the end of a war in Cosmic that is 12.1 MB less than before; at Industrial 9.8 MB less.
+
+**Look.** The cloud textures read back from their canvases, before against after, in Stone, Medieval, Industrial and
+Future at 1280x720 and 844x390: the same size, origin and anchor for all 12 shapes, and the same pixels for 11 of 12 at
+each size; the twelfth differs in 5 pixels (1280: `bank.b`) and 1 pixel (844: `lens.c`) by 1/255, Chromium's canvas
+rounding at another place on a canvas (two runs of the same build agree to the pixel). Screenshots of the sky in the
+four ages at both sizes, before over after, show the same clouds.
+
+In the memory spec's G7 war (which ends in Industrial) the image peak comes before the bank set is baked, so `bake` at
+the peak moves only from 40 to 39 MB; the table above is the case the fix is for.
+
+## Checks before the final push
+
+- `npm run typecheck`, `npm run lint`, `npm run build`: clean.
+- The whole Vitest suite: 581 files, 11,435 tests passed (3 skipped), goldens included. No file under `src/sim`,
+  `src/ai`, `src/meta`, `src/core`, `src/content` or `src/save` changed in D12 or D13; `SIM_VERSION` and the goldens
+  are untouched, so the sim and AI hashes cannot move.
+- `tests/e2e/memory.spec.ts` in Chromium: all four tests pass (D12), and G7 again on the D13 build.
 
 ## Not done
 
-- D13 (next commit).
 - Decoded audio beyond the era beds (D12 measurements): the music loops are the largest part (34 MB a loop at 44.1 kHz,
   two at an evolve), then the `match` sheet (30 MB) and the `capsule` sheet, which stays decoded through a battle
   (11 MB). Not touched here.
