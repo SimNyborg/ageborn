@@ -5694,3 +5694,33 @@ Answers to REVIEW's round 3 FIX (the crown ring's pale disc); details in `docs/r
   rim (L3) repaints the top 1.35 to 1.4 lu of the silhouette with a lifted copy of the colour beneath, so anything that
   stands proud there (a knob, a ring, a dark opening) becomes a pale cap. Such details sit flush or below that band,
   and no lathe is closed over an opening with a metal finish (its flat cap always takes the white highlight).
+
+## Signatures drop 2 (SIG-LEAD, release run 2's reading): F2 closes on its numbers (2026-12-26)
+
+PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list and the next steps. The decisions:
+- **F2 closes on its numbers. Nothing is tuned, and no cloud round follows.** Release run 2 (F2e, 42707f3, all 58
+  batches, 263,480 matches) passes G1 14 of 14, with the Iron Mantlet at HP 410 reading +0.5. G8, G9 (−1.0% per
+  unit-tick), SIG and LEG also pass. Every other red row is reported or debt by PLAN-2 8.1-8.8's rules. Drop 2's
+  content stays `30643b66`, and X2 stays `sig2-745cfbe2`.
+- **Job 3 (F2d) is F2's last step, and it runs without a batch.** G2's exit needs the renames on the final matrix.
+  `signature` is presentation (`stripPresentation`), so the renames move neither X2's inputs nor the sim. The bots
+  read named counters only for Cover and stagger cards, and job 3 leaves those alone. G2-G4 are re-read statically,
+  with a short replay check that play did not move, and F2 closes with that re-read.
+- **The Carbineer's self probe (−3.05) is reported, not tuned** (confirmed bit for bit). A Carbineer number would move
+  the Industrial baseline under every Industrial row.
+- **The six formations under +2 go to the owner under drop 1's Wedge decision.** They are the two forced Wedges, the
+  Phalanx, both Squares, and the Shield Wall at −2.5. The lead recommends shipping all six as a readable layer, as
+  drop 1 did. The Mantlet's `cover` role also makes it the front of the Drillers' Phalanx.
+- **The Firing Line's charger and leaper breaker rows are reported, not tuned.** Every line card also gets the Square,
+  which forms against a charge or a leap within 160 lu and takes priority. So those troops meet a braced Square, not a
+  Firing Line. A18.17.5's Firing Line counter column is corrected in the switch-on's docs pass.
+- **The Industrial Wedge's braced breaker is drop 1's debt.** Drop 1's planned fix after its switch-on (the Wedge's
+  second hit stops at a braced front) covers it.
+- **The Land Dreadnought's G3 row is caused by the drop, and it is reported.** The Tinker reads 0.7 under 55, the
+  Harpoon Gunner has fallen 15 points from drop 1's matrix, and a cheap answer remains. The trace waits for the first
+  balance window.
+- **Order after F2:** job 3, then the static re-read. Then the owner's list, with one question (ship the formations).
+  Then, in parallel: G10's captures, a War Path check of the Gunpowder and Industrial regions, and REVIEW's three
+  reviews of drop 2 in real play. Drop 1's R4 comes next, then M19, the owner's video and the switch-on. Drop 2
+  switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
+  1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
