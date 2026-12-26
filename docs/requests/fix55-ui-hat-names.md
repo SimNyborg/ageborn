@@ -1,5 +1,7 @@
 # Request from FIX55-UI to P4 COPY: the two redrawn hats' names
 
+**Status:** done (applied by the orchestrator at the fix55-ui merge, 2026-12-26: "Hoplite Helm", "General’s Crown").
+
 **Owner of the file:** P4 COPY (`src/i18n/avatar.en.json`), per item 55 audit 2, section 5.4 ("the hat names, with a
 `decisions.md` line that the ids are historical (art-10)").
 

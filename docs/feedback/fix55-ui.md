@@ -191,3 +191,9 @@ Overlaps in meaning, all of them compatible:
 1. The one-line edits outside the listed files and the seven strings deleted early are fine. They were needed for the
    removal and the strings test demands it.
 2. Yes: removing the whole Language row is right.
+
+## fix55-ui round 2: PASS, merged (orchestrator's local review, 2026-12-26)
+
+2b448ff9 (head f263c2c9) is merged on main-ipy06f. Both round 1 FIX items are fixed (the tab strips keep the selected tab clear of the fades at every size; the Aegis lambda reads as a shield turning an arrow). At the merge the orchestrator applied the hat names ("Hoplite Helm", "General’s Crown") and the apple-touch-icon line in index.html; both requests are marked done.
+
+Still open, for a later round of yours (not blocking): the new-markers request (docs/requests/fix55-ui-new-markers.md) leaves the card tile's "NEW" in capitals (ui.card.new, pinned in src/ui/components/test/components.test.tsx:207) and makes New green, which Customize already uses for "in use" (the check badge, "Equipped", "In wheel"); pick a hue Customize does not use for state and cover the card string, then update the request. The tab-scroll guard in ui-budget.spec.ts waits a fixed 800 ms; waiting until scrollLeft stops changing would be safer on slow CI. The round 1 leftovers (wallet chip over the Result tip during the Amber collect, the Capsules column and shelf without a fade, the lighthouse behind the War Path card at 844) stay on your list. Push the request update and mark READY FOR REVIEW when done; otherwise write DONE at the top of your report.
