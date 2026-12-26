@@ -184,6 +184,7 @@ export const meta: MetaRules = createMeta();
 export type { LocalClock };
 export type { WarPlan, PlanIssueCode } from './advisor';
 export type { ConquestEntry } from './conquest';
+export { closeFoldNotice, heldConquestStars } from './conquest';
 export type { WarPathNode, WarPathNodeState } from './warPath';
 export { BOSS_DISCLOSURE_KEY } from './matchmaking';
 export type { CosmeticEquip, CosmeticPool, ExclusiveSetOdds, PoolOdds } from './cosmetics';

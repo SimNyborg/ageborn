@@ -10,7 +10,7 @@
 import type { ReadonlySignal } from '@preact/signals';
 import type { AgeId, CardId, I18n, OpponentSpec, ReplayDoc, Result, SaveDoc } from '@/contracts';
 import { i18n as appI18n } from '@/i18n';
-import { legacySkillAeonCount, type MetaRules } from '@/meta';
+import { closeFoldNotice, legacySkillAeonCount, type MetaRules } from '@/meta';
 import { IMPORT_MESSAGE_KEYS, markExported, saveFileFor, type SaveFile } from '@/save';
 import type { ActionResult, MatchRequest, Router, UiServices, WarPlan } from '@/ui/screens';
 import { flagServices } from './cosmetics';
@@ -205,6 +205,11 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       const flags = { ...s.flags };
       delete flags[key];
       d.commit({ ...s, flags });
+    },
+    closeFoldNotice() {
+      const s = d.save.peek();
+      const next = closeFoldNotice(s);
+      if (next !== s) d.commit(next, { immediate: true });
     },
 
     // ---- cards and plans ---------------------------------------------------------------------

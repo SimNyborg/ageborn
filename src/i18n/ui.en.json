@@ -807,6 +807,18 @@
         "body": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules, and your Supply allowance still pays out.",
         "bodyNoSupply": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules."
       },
+      "conquestFold": {
+        "title": "Conquest is part of the War Path now",
+        "body": "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+        "chestTitle": "Conqueror chest",
+        "chestBody": "Your stars on the nine Conqueror levels of the War Path have already filled this chest.",
+        "chestBodyMany": "Your stars on the nine Conqueror levels of the War Path have already filled these chests.",
+        "carriedOne": "{name}: 1 star carried over",
+        "carried": "{name}: {n} stars carried over",
+        "chest": "Conqueror chest for {n} stars",
+        "inTray": "{capsule} in your tray",
+        "open": "Go to War Path"
+      },
       "capsuleLadder": {
         "title": "Two new capsule tiers",
         "body": "Gold and Platinum now sit above Jade; your unopened Aeon Capsules became Gold, with 100 Dust more.",

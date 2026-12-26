@@ -11,7 +11,7 @@ import { accrueCharges, restartSundialOnce, settleClayMeter } from './charges';
 import { retireTiers } from './capsules/retire';
 import { accrueDaily, dailyRecord } from './daily';
 import { grantLegacySkillAeons } from './legacyAeons';
-import { settleConquerorMilestones } from './conquest';
+import { settleFoldAtTick } from './conquest';
 import { refreshQuests } from './quests';
 import { withoutUnreleased } from './release';
 import type { LocalTime } from './time';
@@ -31,7 +31,9 @@ export function tickTimersAt(s: SaveDoc, t: Content, lt: LocalTime): SaveDoc {
   // Item 55 P1: once, the tray and the ladder card move to the five-tier ladder (Jade and Platinum retired).
   save = retireTiers(save, t);
   // A18.7.10 (item 55 design-8, round 3 FIX 1): a Conqueror chest the track had already reached when the fold went on.
-  save = settleConquerorMilestones(save, t, lt.t).save;
+  // Release review F5: what it paid, and the fold itself for a save that held Conquest stars, wait in `foldNotice`
+  // for Home to tell (never silently).
+  save = settleFoldAtTick(save, t, lt.t);
   // Save v10: a bank that was full at the old cap restarts its period now (one-for-one carry-over).
   save = restartSundialOnce(save, lt.t);
   save = accrueCharges(save, t, lt.t);

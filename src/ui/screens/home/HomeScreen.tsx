@@ -25,7 +25,8 @@
  * AI bot matchmaking picked; only its presentation is the found player.
  *
  * While the onboarding runs (A8), Battle starts its matches (the training match vs Old Grogg, then
- * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40).
+ * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40), after the Conquest
+ * fold's one-time notice on the first Home after that update (`foldNotice.tsx`, release review F5).
  *
  * Real online play (Friend Duel at M2, Online Battle at M4) has its plate states, search, room and VS
  * in `online.tsx`; they render only in the dev mock (`onlineMock`) until they work (spec 1.8).
@@ -58,6 +59,7 @@ import { DeckSwitch, deckHintDue } from '../shared/Decks';
 import { ModesSheet } from '../warPath/ModesSheet';
 import { TAB_ROOTS } from '../warPath/shell';
 import { ArenaScene } from './ArenaScene';
+import { FoldNotice, foldNoticeDue } from './foldNotice';
 import { Diorama, type DioramaLive, type FoeLook } from './Diorama';
 import { ArenaTitle, CampaignCard, CapsuleSlots, HubProfile, HubTopRight, pendingCurrencyCaption, TrophyBar, UnlockPointer } from './hub';
 import { JoinPanel, onlineLengths, onlineMock, OnlinePlate, OnlineVs, RoomPanel, useElapsed, type OnlineState } from './online';
@@ -232,9 +234,12 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
 
   // ---- MR-40: a feature that just opened (never for a legacy save) ------------------------------
   const covered = blockingOverlays.value > 0;
-  // An app overlay on top, or the onboarding's forced first upgrade still to come, holds the unlock
-  // moment until it has closed, so the moment is never used up underneath it (U8, U13).
-  const held = covered || firstUpgradePending(s);
+  // Release review F5: the Conquest fold's one-time notice (and a Conqueror chest the first tick paid) comes
+  // first on the first Home after the update; Home's other moments wait for it (one new thing at a time, U8).
+  const foldDue = foldNoticeDue(s) && !firstUpgradePending(s);
+  // An app overlay on top, the fold notice, or the onboarding's forced first upgrade still to come, holds the
+  // unlock moment until it has closed, so the moment is never used up underneath it (U8, U13).
+  const held = covered || firstUpgradePending(s) || foldDue;
   const [unlock, setUnlock] = useState<HomeUnlock | null>(null);
   /** A second feature that opened at the same time and shares the moment (the Ladder with the War Path). */
   const [unlockAlso, setUnlockAlso] = useState<HomeUnlock | null>(null);
@@ -391,7 +396,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   // Keyboard (2.2): Space starts a battle on Home.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs) return;
+      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs || foldDue) return;
       const tag = (e.target as HTMLElement | null)?.tagName ?? '';
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(tag)) return;
       e.preventDefault();
@@ -599,6 +604,16 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
 
+      {foldDue && !unlock ? (
+        <FoldNotice
+          onOpen={() => {
+            kit.sound?.('ui_whoosh');
+            services.closeFoldNotice();
+            router.go({ id: 'warPath' });
+          }}
+          onClose={() => services.closeFoldNotice()}
+        />
+      ) : null}
       {modes ? <ModesSheet selected={mode} online={!!mock} onSelect={select} onClose={() => setModes(false)} /> : null}
       {room === 'host' && mock ? <RoomPanel mock={mock} format={onlineFormat} onFormat={setOnlineFormat} onClose={() => setRoom(null)} /> : null}
       {room === 'join' ? <JoinPanel onClose={() => setRoom(null)} /> : null}

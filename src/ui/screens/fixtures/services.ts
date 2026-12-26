@@ -179,6 +179,10 @@ export function createPreviewServices(o: {
         return { ...s, flags };
       });
     },
+    closeFoldNotice() {
+      log('closeFoldNotice');
+      set((s) => (s.foldNotice?.due ? { ...s, foldNotice: { due: false, explain: false, chests: [], titles: [] } } : s));
+    },
     claimDailyCapsule() {
       const s = save.value;
       if (s.capsules.dailyBank <= 0) return fail('none');

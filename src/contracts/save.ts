@@ -377,6 +377,23 @@ export interface SaveDoc {
   flags: Record<string, boolean>;
   /** The Daily leaderboard (queue item 41; save v18): absent until the player joins. */
   board?: BoardSave;
+  /**
+   * The Conquest fold's one-time Home notice (A18.7.10; release review F5). Optional, so the save stays v18: absent
+   * until a timer tick after the fold has something to say. Kept once closed, so the explanation never comes back.
+   */
+  foldNotice?: ConquestFoldNotice;
+}
+
+/** What Home tells a returning player about the Conquest fold (`foldNotice`, written by meta's timer step). */
+export interface ConquestFoldNotice {
+  /** Home shows the notice until it is closed. */
+  due: boolean;
+  /** The save held Conquest stars: the notice says where Conquest and its stars went. */
+  explain: boolean;
+  /** Conqueror chests a timer tick paid (not a result): the milestone's star count and the capsule it put in the tray. */
+  chests: { stars: number; capsuleId: string }[];
+  /** Titles those chests gave. */
+  titles: string[];
 }
 
 /**
