@@ -1025,13 +1025,13 @@
       "name": "Foot Samurai",
       "sig": { "desc": "First Cut: while its sword is sheathed, it strikes first when an enemy troop steps into reach, for double damage, and spoils that troop's swing. It sheathes again 6 s later, once no enemy is near. A melee hit that lands first spends the cut: longer reach beats it." },
       "strong": "The first swing of chargers, leapers and big hitters walking in, and raiders it blocks and cuts.",
-      "weak": "Cheap troops that take the cut and reach that strikes first: the Pike Pair, the Whistle Archer and the Pot Lobber."
+      "weak": "Reach that strikes first, and shooters that hit it before it steps in: the Pike Pair, the Whistle Archer and the Pot Lobber."
     },
     "whistle_archer": {
       "name": "Whistle Archer",
       "sig": { "desc": "Its whistling arrows mark the target for 2 s: it takes 10% more damage, and your long-range troops reach it from 100 further. Hits ground and air." },
       "strong": "Marking targets for the Far Shot, the War Kite and the Province Breaker, and shooting air.",
-      "weak": "Bamboo it cannot shoot through and fast melee: the Bamboo Bearer, the Stirrup Spear and the Far Shot."
+      "weak": "Bamboo it cannot shoot through, fast melee and longer range: the Bamboo Bearer, the Stirrup Spear and the Far Shot."
     },
     "stirrup_spear": {
       "name": "Stirrup Spear",
@@ -1149,7 +1149,7 @@
     "bomb_sling": { "name": "Bomb Sling", "desc": "A rope sling throws clay pots in a high arc over the wall for splash. Cannot hit close targets, or air." },
     "long_gallery": { "name": "Long Gallery", "desc": "Archers along a roofed gallery shoot down the wall's face at up to 5 ground enemies, nearest your gate first." },
     "fence_volley": { "name": "Fence Volley", "desc": "Matchlocks behind a horse fence fire as one: the front enemy and up to 2 behind it are hit and stunned for 0.4 s. Hits ground and air." },
-    "powder_pots": { "name": "Powder Pots", "desc": "Clay powder pots rain on a stretch of your half, splashing up to 3 ground enemies each." },
+    "powder_pots": { "name": "Powder Pots", "desc": "Clay powder pots rain on a stretch of your half and splash up to 3 ground enemies." },
     "flooded_paddies": { "name": "Flooded Paddies", "desc": "The paddies in your half flood and snare up to 6 ground enemies for 8 s: they move and attack slower." },
     "pikes_down": { "name": "Pikes Down", "desc": "A hidden line of pikemen rises and beats their pikes down across a short stretch of your half, hitting up to 2 ground enemies once." },
     "big_drum": { "name": "Big Drum", "desc": "The war drum booms once in your half: up to 5 ground enemies in the zone are hurt, dazed and stop for 2 s (Legendaries 1 s)." },
@@ -1573,8 +1573,7 @@
     "rampage": { "name": "Rampage", "rule": "Each kill makes it hit harder and bite one more enemy, up to a limit." },
     "spotting": { "name": "Spotting", "rule": "Mortars and cannon fire at what it marks first, even from a little beyond their range." },
     "fuse": { "name": "Fuse", "rule": "Its hit sticks a charge that blows a moment later on the target and the troops beside it. Stop the troop that stuck it before then, with a kill, a stun or a power, and it fizzles." },
-    "dive": { "name": "Dive", "rule": "Every few seconds it marks the biggest group of standing troops (holding, queued or fighting) and strikes there a moment later. Troops on the move are never its mark. Shoot it down first." }
-,
+    "dive": { "name": "Dive", "rule": "Every few seconds it marks the biggest group of standing troops (holding, queued or fighting) and strikes there a moment later. Troops on the move are never its mark. Shoot it down first." },
     "draw": { "name": "First Cut", "rule": "A ready swordsman strikes first when an enemy steps into reach: double damage, and the enemy's swing is spoiled. It sheathes again once the fight around it is over. A melee hit that lands first spends the cut: longer reach beats it." }
   },
   "formation": {

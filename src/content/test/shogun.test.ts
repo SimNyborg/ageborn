@@ -28,6 +28,9 @@ import {
 import { WINDOW_XP } from '../raw/economy';
 import { roadAmber } from '../trophyRoad';
 import { validateContent } from '../schema';
+import { counterInputHash } from '../counters/matrix';
+import { SIM_VERSION } from '@/sim/replay';
+import shogunSig2Json from '../generated/counters.shogun.sig2.json';
 import { ladderGenerals } from '@/meta/matchmaking';
 import warpathEn from '@/i18n/warpath.en.json';
 
@@ -103,6 +106,16 @@ describe('the age in the content (1.1, 1.3)', () => {
     expect(shogunCounterDrop(2)).toBe(2);
     expect(shogunCounterDrop(3)).toBe(2);
     for (const u of TROOPS) expect(s2.counters[u.id]?.['footman'], u.id).toBeTypeOf('number');
+  });
+
+  it('records the hash of the drop-2 duel inputs its matrix was made from (stale only by a later content change)', () => {
+    // Informational, as the merged matrix's (merge15.test.ts): a mismatch means the age's rows changed since the last
+    // run. `npx tsx tools/counters.ts --shogun --signatures 2 --check` reports it; rerun without --check to regenerate.
+    const t = buildTables({ signatures: 2, shogun: true }).raw;
+    const now = `shogun-sig2-${counterInputHash(t.ages.flatMap((x) => x.units), t.economy, t.battle, SIM_VERSION)}`;
+    const file = shogunSig2Json as { inputHash: string };
+    if (file.inputHash !== now) console.info(`counters.shogun.sig2.json is stale (${file.inputHash} vs ${now}): npx tsx tools/counters.ts --shogun --signatures 2`);
+    expect(file.inputHash.startsWith('shogun-sig2-')).toBe(true);
   });
 
   it('sits at index 3 between the Medieval and Gunpowder ages, P 1.57, and moves every later age one up', () => {

@@ -2444,6 +2444,19 @@ function checkSignatures(issues: Issues, c: Content): void {
         issues.check(anyAttack(u, (a) => a.projectile === undefined) && u.tags.includes('ground'), p, 'the First Cut is a ground melee troop\'s (4.2)');
         issues.check(ab.multBp > BP && ab.drawMs >= TICK_MS && ab.sheatheMs >= TICK_MS, p, 'the cut raises the swing and draws and sheathes over at least a tick (4.2)');
         issues.check(ab.readyMs > ab.sheatheMs, p, 'a spent troop waits longer to sheathe than the sheathe takes (readyMs > sheatheMs, 4.2)');
+        // The cut rides attack 0, a plain melee swing in a line of one: what makes it land first and land once
+        const a0 = u.attacks[0];
+        const melee = c.economy.formation?.meleeRangeLu ?? 0;
+        issues.check(a0 !== undefined && a0.projectile === undefined && a0.range < melee, p, 'the First Cut rides attack 0, a melee swing: no projectile, range under formation.meleeRangeLu (4.2)');
+        issues.check(u.squad === undefined && u.formation === undefined, p, 'a First Cut troop has no squad and no formation role (4.2)');
+        issues.check(a0 !== undefined && a0.cleave === undefined && a0.splashRadius === undefined && a0.pierce === undefined && a0.followBehind === undefined, p, 'the cut hits one troop: attack 0 has no cleave, splash, pierce or followBehind (4.2)');
+        issues.check(ab.multBp <= 2 * BP, p, 'the cut is at most x2: only the triangle goes past it (multBp <= 20,000, A18.17.1, 4.2)');
+        if (a0 !== undefined) {
+          const windupMs = Math.floor((a0.intervalMs * (a0.windupPct ?? c.battle.windupPct.melee)) / 100);
+          issues.check(ab.readyMs >= 3 * a0.intervalMs, p, 'readiness takes at least three swings to come back (readyMs >= 3 x attack 0\'s interval, 4.2)');
+          issues.check(ab.drawMs < windupMs, p, 'the cut lands first: drawMs under attack 0\'s own windup (4.2)');
+          issues.check(ab.clearLu >= a0.range, p, 'a spent troop never sheathes with a foe in reach (clearLu >= attack 0\'s range, 4.2)');
+        }
       }
       if (ab.kind === 'testudo') {
         issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');

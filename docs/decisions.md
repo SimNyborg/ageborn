@@ -5508,3 +5508,23 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   once even if the step ran twice. A test also checks that the catch-up list is exactly the Samurai items on nodes
   below 4,350 in the content, so a Road change that adds one fails the test instead of stranding the item.
 - **No War Path map**: the region's levels are new ids and the neighbour's shift moves windows, not ids.
+
+## Item 15 phase 3a review round 1: the First Cut's checks and the age's copy tests (MERGE15; 2026-12-26)
+
+- **F1, the First Cut's schema checks** (`checkSignatures`, 4.2): attack 0 is a melee swing (no projectile, range under
+  `formation.meleeRangeLu`), no squad or formation role, attack 0 hits one troop (no cleave, splash, pierce or
+  `followBehind`), `multBp` at most 20,000 (only the triangle goes past x2, A18.17.1), `readyMs` at least three of
+  attack 0's intervals, `drawMs` under attack 0's own windup (its `windupPct`, else the battle table's melee default:
+  the cut must land first), `clearLu` at least attack 0's range. `content/test/shogun.schema.test.ts` puts each bad
+  row on the Foot Samurai and expects the matching finding.
+- **F2, the age's copy tests** (`tests/integrity/shogunCopy.test.ts`): 5.2's word lint (the cultural list in the
+  age's strings, ids and Commander names; the glossary's words and honour/honor in its strings; Lady Angler's list in
+  any string about her) and 5.6's font test. The font test reads each shipped WOFF2's cmap (directory, the Brotli
+  stream, cmap formats 4 and 12), not `make_fonts.py`'s list: the list asks for U+27F3 and U+2605, which the source
+  faces lack. It holds every string to the text faces and the age's strings to all four faces; the one gap today,
+  `hud.power.reload`'s U+27F3 (drawn from a system font), sits in an allowlist that may only shrink. The display face
+  also lacks U+00A0 (in five live strings) and U+2192 (`ui.card.levelStep`); the test cannot tell which face draws a
+  live string, so it does not judge those, and nothing of the age uses either.
+- **Quoted names**: a Strong or Weak line that lists cards quotes each by its display name, and a Weak line names
+  every counter its signature lists. The two Weak lines the review flagged keep their counters and now say why each
+  wins ("shooters that hit it before it steps in"; "longer range").

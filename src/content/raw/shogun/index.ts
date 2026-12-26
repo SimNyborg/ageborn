@@ -5,10 +5,12 @@
  * item 15's merged tables (`src/content/drops.ts`); the live game, its content hash, stored replays, the counter
  * matrix and the goldens stay unchanged until one switch-on commit turns it on and folds `PendingAgeId` into `AgeId`.
  *
- * Phase 3b adds the War Path region (10 levels and 2 side nodes between the Medieval and Gunpowder regions, which
- * shifts the later regions' windows one age) and Lady Angler (`angler.ts`). Not here yet: Lady Angler's AI rules, the
- * per-age visual and UI tables, the Album rows, the save migration. The First Cut's sim kind (`draw`) is SIM-C3's (drop
- * 3's K3c): until it lands the Foot Samurai fight without their cut.
+ * The overlay also holds the Generals' Samurai loadouts, the Trophy Road items (and the 4,350 node), the arenas' drop
+ * ages, the War Path region (10 levels and 2 side nodes between the Medieval and Gunpowder regions, which shifts the
+ * later regions' windows one age) and Lady Angler (`angler.ts`). Elsewhere: her AI rules (`ai/personalities.ts`,
+ * `ambush`), the planned save step (`save/shogun/step.ts`). The per-age visual and UI tables and the Album rows come
+ * with phase 3c. The First Cut's sim kind (`draw`) is SIM-C3's (drop 3's K3c): until it lands the Foot Samurai fight
+ * without their cut.
  */
 import type { AgeId, CardId } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
