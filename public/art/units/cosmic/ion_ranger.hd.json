@@ -2,9 +2,9 @@
  "frames": {
   "ion_ranger_idle_00": {
    "frame": {
-    "x": 869,
-    "y": 201,
-    "w": 229,
+    "x": 1309,
+    "y": 400,
+    "w": 225,
     "h": 193
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 172,
     "y": 173,
-    "w": 229,
+    "w": 225,
     "h": 193
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "ion_ranger_idle_00_team": {
    "frame": {
-    "x": 1916,
+    "x": 2348,
     "y": 185,
-    "w": 99,
+    "w": 94,
     "h": 177
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 176,
     "y": 166,
-    "w": 99,
+    "w": 94,
     "h": 177
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "ion_ranger_idle_01": {
    "frame": {
-    "x": 453,
-    "y": 204,
-    "w": 228,
-    "h": 196
+    "x": 444,
+    "y": 210,
+    "w": 219,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 169,
-    "w": 228,
-    "h": 196
+    "x": 173,
+    "y": 165,
+    "w": 219,
+    "h": 199
    },
    "sourceSize": {
     "w": 566,
@@ -74,18 +74,18 @@
   },
   "ion_ranger_idle_01_team": {
    "frame": {
-    "x": 1710,
-    "y": 187,
-    "w": 98,
-    "h": 180
+    "x": 1955,
+    "y": 190,
+    "w": 91,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 162,
-    "w": 98,
-    "h": 180
+    "x": 177,
+    "y": 158,
+    "w": 91,
+    "h": 183
    },
    "sourceSize": {
     "w": 566,
@@ -99,17 +99,17 @@
   "ion_ranger_idle_02": {
    "frame": {
     "x": 2,
-    "y": 471,
-    "w": 223,
-    "h": 203
+    "y": 213,
+    "w": 214,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
-    "y": 161,
-    "w": 223,
-    "h": 203
+    "x": 174,
+    "y": 158,
+    "w": 214,
+    "h": 205
    },
    "sourceSize": {
     "w": 566,
@@ -122,18 +122,18 @@
   },
   "ion_ranger_idle_02_team": {
    "frame": {
-    "x": 1310,
-    "y": 586,
-    "w": 96,
-    "h": 186
+    "x": 1662,
+    "y": 197,
+    "w": 92,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
-    "y": 154,
-    "w": 96,
-    "h": 186
+    "x": 175,
+    "y": 151,
+    "w": 92,
+    "h": 188
    },
    "sourceSize": {
     "w": 566,
@@ -146,18 +146,18 @@
   },
   "ion_ranger_idle_03": {
    "frame": {
-    "x": 2,
-    "y": 260,
-    "w": 221,
-    "h": 207
+    "x": 220,
+    "y": 210,
+    "w": 220,
+    "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 176,
-    "y": 156,
-    "w": 221,
-    "h": 207
+    "y": 165,
+    "w": 220,
+    "h": 200
    },
    "sourceSize": {
     "w": 566,
@@ -170,18 +170,18 @@
   },
   "ion_ranger_idle_03_team": {
    "frame": {
-    "x": 1318,
-    "y": 197,
-    "w": 97,
-    "h": 190
+    "x": 1952,
+    "y": 385,
+    "w": 95,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 149,
-    "w": 97,
-    "h": 190
+    "x": 176,
+    "y": 158,
+    "w": 95,
+    "h": 183
    },
    "sourceSize": {
     "w": 566,
@@ -195,17 +195,17 @@
   "ion_ranger_idle_04": {
    "frame": {
     "x": 2,
-    "y": 678,
-    "w": 222,
-    "h": 203
+    "y": 2,
+    "w": 214,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 161,
-    "w": 222,
-    "h": 203
+    "x": 178,
+    "y": 156,
+    "w": 214,
+    "h": 207
    },
    "sourceSize": {
     "w": 566,
@@ -218,18 +218,18 @@
   },
   "ion_ranger_idle_04_team": {
    "frame": {
-    "x": 1410,
-    "y": 586,
-    "w": 95,
-    "h": 186
+    "x": 1567,
+    "y": 197,
+    "w": 91,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 154,
-    "w": 95,
-    "h": 186
+    "x": 180,
+    "y": 149,
+    "w": 91,
+    "h": 190
    },
    "sourceSize": {
     "w": 566,
@@ -242,18 +242,18 @@
   },
   "ion_ranger_idle_05": {
    "frame": {
-    "x": 670,
-    "y": 604,
-    "w": 226,
-    "h": 195
+    "x": 220,
+    "y": 2,
+    "w": 223,
+    "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 170,
-    "w": 226,
-    "h": 195
+    "x": 175,
+    "y": 162,
+    "w": 223,
+    "h": 204
    },
    "sourceSize": {
     "w": 566,
@@ -266,18 +266,18 @@
   },
   "ion_ranger_idle_05_team": {
    "frame": {
-    "x": 1743,
+    "x": 2392,
     "y": 2,
-    "w": 101,
-    "h": 179
+    "w": 92,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 163,
-    "w": 101,
-    "h": 179
+    "x": 179,
+    "y": 165,
+    "w": 92,
+    "h": 177
    },
    "sourceSize": {
     "w": 566,
@@ -290,8 +290,8 @@
   },
   "ion_ranger_walk_00": {
    "frame": {
-    "x": 1293,
-    "y": 392,
+    "x": 1538,
+    "y": 394,
     "w": 188,
     "h": 190
    },
@@ -314,8 +314,8 @@
   },
   "ion_ranger_walk_00_team": {
    "frame": {
-    "x": 2035,
-    "y": 361,
+    "x": 2422,
+    "y": 366,
     "w": 85,
     "h": 174
    },
@@ -338,8 +338,8 @@
   },
   "ion_ranger_walk_01": {
    "frame": {
-    "x": 1607,
-    "y": 571,
+    "x": 2051,
+    "y": 560,
     "w": 183,
     "h": 180
    },
@@ -362,8 +362,8 @@
   },
   "ion_ranger_walk_01_team": {
    "frame": {
-    "x": 2124,
-    "y": 358,
+    "x": 2948,
+    "y": 2,
     "w": 80,
     "h": 167
    },
@@ -386,8 +386,8 @@
   },
   "ion_ranger_walk_02": {
    "frame": {
-    "x": 452,
-    "y": 412,
+    "x": 706,
+    "y": 406,
     "w": 184,
     "h": 197
    },
@@ -410,8 +410,8 @@
   },
   "ion_ranger_walk_02_team": {
    "frame": {
-    "x": 2122,
-    "y": 180,
+    "x": 2446,
+    "y": 183,
     "w": 78,
     "h": 174
    },
@@ -434,8 +434,8 @@
   },
   "ion_ranger_walk_03": {
    "frame": {
-    "x": 440,
-    "y": 2,
+    "x": 667,
+    "y": 204,
     "w": 187,
     "h": 198
    },
@@ -458,8 +458,8 @@
   },
   "ion_ranger_walk_03_team": {
    "frame": {
-    "x": 1485,
-    "y": 385,
+    "x": 1828,
+    "y": 2,
     "w": 79,
     "h": 186
    },
@@ -482,7 +482,7 @@
   },
   "ion_ranger_walk_04": {
    "frame": {
-    "x": 1419,
+    "x": 1758,
     "y": 194,
     "w": 193,
     "h": 187
@@ -506,8 +506,8 @@
   },
   "ion_ranger_walk_04_team": {
    "frame": {
-    "x": 1654,
-    "y": 2,
+    "x": 2051,
+    "y": 375,
     "w": 85,
     "h": 181
    },
@@ -530,8 +530,8 @@
   },
   "ion_ranger_walk_05": {
    "frame": {
-    "x": 1667,
-    "y": 378,
+    "x": 2140,
+    "y": 375,
     "w": 176,
     "h": 180
    },
@@ -554,8 +554,8 @@
   },
   "ion_ranger_walk_05_team": {
    "frame": {
-    "x": 2204,
-    "y": 177,
+    "x": 1730,
+    "y": 580,
     "w": 85,
     "h": 166
    },
@@ -578,8 +578,8 @@
   },
   "ion_ranger_walk_06": {
    "frame": {
-    "x": 1133,
-    "y": 593,
+    "x": 1556,
+    "y": 2,
     "w": 173,
     "h": 191
    },
@@ -602,8 +602,8 @@
   },
   "ion_ranger_walk_06_team": {
    "frame": {
-    "x": 2022,
-    "y": 545,
+    "x": 1952,
+    "y": 572,
     "w": 95,
     "h": 174
    },
@@ -626,8 +626,8 @@
   },
   "ion_ranger_walk_07": {
    "frame": {
-    "x": 685,
-    "y": 202,
+    "x": 894,
+    "y": 403,
     "w": 180,
     "h": 196
    },
@@ -650,8 +650,8 @@
   },
   "ion_ranger_walk_07_team": {
    "frame": {
-    "x": 1847,
-    "y": 368,
+    "x": 2300,
+    "y": 2,
     "w": 88,
     "h": 179
    },
@@ -674,8 +674,8 @@
   },
   "ion_ranger_attack_00": {
    "frame": {
-    "x": 227,
-    "y": 210,
+    "x": 480,
+    "y": 413,
     "w": 222,
     "h": 198
    },
@@ -698,8 +698,8 @@
   },
   "ion_ranger_attack_00_team": {
    "frame": {
-    "x": 1568,
-    "y": 385,
+    "x": 2050,
+    "y": 189,
     "w": 95,
     "h": 182
    },
@@ -722,8 +722,8 @@
   },
   "ion_ranger_attack_01": {
    "frame": {
-    "x": 858,
-    "y": 2,
+    "x": 1078,
+    "y": 403,
     "w": 227,
     "h": 195
    },
@@ -746,8 +746,8 @@
   },
   "ion_ranger_attack_01_team": {
    "frame": {
-    "x": 1848,
-    "y": 2,
+    "x": 2245,
+    "y": 185,
     "w": 99,
     "h": 179
    },
@@ -770,8 +770,8 @@
   },
   "ion_ranger_attack_02": {
    "frame": {
-    "x": 833,
-    "y": 402,
+    "x": 1096,
+    "y": 2,
     "w": 232,
     "h": 193
    },
@@ -794,8 +794,8 @@
   },
   "ion_ranger_attack_02_team": {
    "frame": {
-    "x": 1951,
-    "y": 2,
+    "x": 2238,
+    "y": 559,
     "w": 99,
     "h": 177
    },
@@ -818,8 +818,8 @@
   },
   "ion_ranger_attack_03": {
    "frame": {
-    "x": 1089,
-    "y": 2,
+    "x": 1310,
+    "y": 199,
     "w": 253,
     "h": 191
    },
@@ -842,8 +842,8 @@
   },
   "ion_ranger_attack_03_team": {
    "frame": {
-    "x": 2121,
-    "y": 539,
+    "x": 2633,
+    "y": 179,
     "w": 97,
     "h": 169
    },
@@ -866,8 +866,8 @@
   },
   "ion_ranger_attack_04": {
    "frame": {
-    "x": 185,
-    "y": 2,
+    "x": 2,
+    "y": 422,
     "w": 251,
     "h": 204
    },
@@ -890,7 +890,7 @@
   },
   "ion_ranger_attack_04_team": {
    "frame": {
-    "x": 1346,
+    "x": 1733,
     "y": 2,
     "w": 91,
     "h": 188
@@ -914,8 +914,8 @@
   },
   "ion_ranger_attack_05": {
    "frame": {
-    "x": 640,
-    "y": 404,
+    "x": 903,
+    "y": 2,
     "w": 189,
     "h": 196
    },
@@ -938,8 +938,8 @@
   },
   "ion_ranger_attack_05_team": {
    "frame": {
-    "x": 1812,
-    "y": 185,
+    "x": 2196,
+    "y": 2,
     "w": 100,
     "h": 179
    },
@@ -962,8 +962,8 @@
   },
   "ion_ranger_attack_06": {
    "frame": {
-    "x": 2156,
-    "y": 2,
+    "x": 2437,
+    "y": 544,
     "w": 233,
     "h": 171
    },
@@ -986,8 +986,8 @@
   },
   "ion_ranger_attack_06_team": {
    "frame": {
-    "x": 1890,
-    "y": 731,
+    "x": 1538,
+    "y": 588,
     "w": 105,
     "h": 157
    },
@@ -1010,8 +1010,8 @@
   },
   "ion_ranger_attack_07": {
    "frame": {
-    "x": 1069,
-    "y": 398,
+    "x": 1332,
+    "y": 2,
     "w": 220,
     "h": 191
    },
@@ -1034,8 +1034,8 @@
   },
   "ion_ranger_attack_07_team": {
    "frame": {
-    "x": 1939,
-    "y": 366,
+    "x": 2341,
+    "y": 549,
     "w": 92,
     "h": 175
    },
@@ -1058,8 +1058,8 @@
   },
   "ion_ranger_attack_08": {
    "frame": {
-    "x": 229,
-    "y": 412,
+    "x": 680,
+    "y": 2,
     "w": 219,
     "h": 197
    },
@@ -1082,8 +1082,8 @@
   },
   "ion_ranger_attack_08_team": {
    "frame": {
-    "x": 1616,
-    "y": 192,
+    "x": 2102,
+    "y": 2,
     "w": 90,
     "h": 182
    },
@@ -1106,18 +1106,18 @@
   },
   "ion_ranger_hit_00": {
    "frame": {
-    "x": 2022,
-    "y": 723,
-    "w": 240,
-    "h": 171
+    "x": 2674,
+    "y": 536,
+    "w": 244,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
-    "y": 193,
-    "w": 240,
-    "h": 171
+    "x": 129,
+    "y": 207,
+    "w": 244,
+    "h": 163
    },
    "sourceSize": {
     "w": 566,
@@ -1130,18 +1130,18 @@
   },
   "ion_ranger_hit_00_team": {
    "frame": {
-    "x": 2393,
-    "y": 2,
-    "w": 114,
-    "h": 156
+    "x": 2948,
+    "y": 173,
+    "w": 121,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 186,
-    "w": 114,
-    "h": 156
+    "x": 121,
+    "y": 200,
+    "w": 121,
+    "h": 148
    },
    "sourceSize": {
     "w": 566,
@@ -1154,18 +1154,18 @@
   },
   "ion_ranger_hit_01": {
    "frame": {
-    "x": 1441,
-    "y": 2,
-    "w": 209,
-    "h": 186
+    "x": 2511,
+    "y": 361,
+    "w": 230,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 144,
-    "y": 177,
-    "w": 209,
-    "h": 186
+    "x": 128,
+    "y": 199,
+    "w": 230,
+    "h": 171
    },
    "sourceSize": {
     "w": 566,
@@ -1178,18 +1178,18 @@
   },
   "ion_ranger_hit_01_team": {
    "frame": {
-    "x": 2208,
-    "y": 347,
-    "w": 105,
-    "h": 164
+    "x": 2922,
+    "y": 511,
+    "w": 118,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 174,
-    "w": 105,
-    "h": 164
+    "x": 119,
+    "y": 199,
+    "w": 118,
+    "h": 148
    },
    "sourceSize": {
     "w": 566,
@@ -1202,18 +1202,18 @@
   },
   "ion_ranger_hit_02": {
    "frame": {
-    "x": 1102,
-    "y": 197,
-    "w": 212,
-    "h": 191
+    "x": 1730,
+    "y": 389,
+    "w": 218,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 167,
-    "y": 173,
-    "w": 212,
-    "h": 191
+    "x": 166,
+    "y": 179,
+    "w": 218,
+    "h": 187
    },
    "sourceSize": {
     "w": 566,
@@ -1226,18 +1226,18 @@
   },
   "ion_ranger_hit_02_team": {
    "frame": {
-    "x": 2019,
-    "y": 183,
-    "w": 99,
-    "h": 174
+    "x": 2528,
+    "y": 179,
+    "w": 101,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 158,
-    "y": 166,
-    "w": 99,
-    "h": 174
+    "y": 172,
+    "w": 101,
+    "h": 171
    },
    "sourceSize": {
     "w": 566,
@@ -1250,17 +1250,17 @@
   },
   "ion_ranger_hit_03": {
    "frame": {
-    "x": 631,
-    "y": 2,
-    "w": 223,
+    "x": 858,
+    "y": 203,
+    "w": 221,
     "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 174,
-    "y": 169,
-    "w": 223,
+    "y": 168,
+    "w": 221,
     "h": 196
    },
    "sourceSize": {
@@ -1274,18 +1274,18 @@
   },
   "ion_ranger_hit_03_team": {
    "frame": {
-    "x": 1794,
-    "y": 562,
+    "x": 2149,
+    "y": 188,
     "w": 92,
-    "h": 179
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 179,
-    "y": 162,
+    "y": 161,
     "w": 92,
-    "h": 179
+    "h": 180
    },
    "sourceSize": {
     "w": 566,
@@ -1298,10 +1298,10 @@
   },
   "ion_ranger_hit_04": {
    "frame": {
-    "x": 228,
-    "y": 678,
+    "x": 257,
+    "y": 414,
     "w": 219,
-    "h": 199
+    "h": 200
    },
    "rotated": false,
    "trimmed": true,
@@ -1309,7 +1309,7 @@
     "x": 174,
     "y": 165,
     "w": 219,
-    "h": 199
+    "h": 200
    },
    "sourceSize": {
     "w": 566,
@@ -1322,17 +1322,17 @@
   },
   "ion_ranger_hit_04_team": {
    "frame": {
-    "x": 1509,
-    "y": 575,
-    "w": 94,
+    "x": 2008,
+    "y": 2,
+    "w": 90,
     "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
+    "x": 178,
     "y": 158,
-    "w": 94,
+    "w": 90,
     "h": 183
    },
    "sourceSize": {
@@ -1346,18 +1346,18 @@
   },
   "ion_ranger_die_00": {
    "frame": {
-    "x": 2293,
-    "y": 177,
-    "w": 244,
-    "h": 163
+    "x": 2745,
+    "y": 345,
+    "w": 251,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
-    "y": 184,
-    "w": 244,
-    "h": 163
+    "x": 153,
+    "y": 201,
+    "w": 251,
+    "h": 162
    },
    "sourceSize": {
     "w": 566,
@@ -1370,18 +1370,18 @@
   },
   "ion_ranger_die_00_team": {
    "frame": {
-    "x": 2222,
-    "y": 515,
-    "w": 110,
-    "h": 151
+    "x": 1309,
+    "y": 597,
+    "w": 123,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 177,
-    "w": 110,
-    "h": 151
+    "x": 145,
+    "y": 194,
+    "w": 123,
+    "h": 148
    },
    "sourceSize": {
     "w": 566,
@@ -1394,18 +1394,18 @@
   },
   "ion_ranger_die_01": {
    "frame": {
-    "x": 451,
-    "y": 613,
-    "w": 215,
-    "h": 197
+    "x": 447,
+    "y": 2,
+    "w": 229,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 115,
-    "w": 215,
-    "h": 197
+    "x": 173,
+    "y": 171,
+    "w": 229,
+    "h": 198
    },
    "sourceSize": {
     "w": 566,
@@ -1418,18 +1418,18 @@
   },
   "ion_ranger_die_01_team": {
    "frame": {
-    "x": 451,
-    "y": 814,
-    "w": 202,
-    "h": 76
+    "x": 2320,
+    "y": 368,
+    "w": 98,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 224,
-    "w": 202,
-    "h": 76
+    "x": 176,
+    "y": 175,
+    "w": 98,
+    "h": 177
    },
    "sourceSize": {
     "w": 566,
@@ -1442,18 +1442,18 @@
   },
   "ion_ranger_die_02": {
    "frame": {
-    "x": 2,
+    "x": 2714,
     "y": 2,
-    "w": 179,
-    "h": 254
+    "w": 230,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 152,
-    "w": 179,
-    "h": 254
+    "x": 180,
+    "y": 197,
+    "w": 230,
+    "h": 168
    },
    "sourceSize": {
     "w": 566,
@@ -1466,18 +1466,18 @@
   },
   "ion_ranger_die_02_team": {
    "frame": {
-    "x": 1890,
-    "y": 551,
-    "w": 128,
-    "h": 176
+    "x": 2734,
+    "y": 174,
+    "w": 97,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
-    "y": 178,
-    "w": 128,
-    "h": 176
+    "x": 192,
+    "y": 190,
+    "w": 97,
+    "h": 167
    },
    "sourceSize": {
     "w": 566,
@@ -1490,18 +1490,18 @@
   },
   "ion_ranger_die_03": {
    "frame": {
-    "x": 900,
-    "y": 599,
-    "w": 229,
-    "h": 191
+    "x": 1083,
+    "y": 202,
+    "w": 223,
+    "h": 194
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 139,
-    "w": 229,
-    "h": 191
+    "x": 177,
+    "y": 174,
+    "w": 223,
+    "h": 194
    },
    "sourceSize": {
     "w": 566,
@@ -1514,18 +1514,18 @@
   },
   "ion_ranger_die_03_team": {
    "frame": {
-    "x": 2054,
+    "x": 1911,
     "y": 2,
-    "w": 98,
-    "h": 174
+    "w": 93,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
-    "y": 132,
-    "w": 98,
-    "h": 174
+    "x": 181,
+    "y": 174,
+    "w": 93,
+    "h": 184
    },
    "sourceSize": {
     "w": 566,
@@ -1538,18 +1538,18 @@
   },
   "ion_ranger_die_04": {
    "frame": {
-    "x": 2317,
-    "y": 344,
+    "x": 2488,
+    "y": 2,
     "w": 222,
-    "h": 162
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 219,
+    "x": 175,
+    "y": 184,
     "w": 222,
-    "h": 162
+    "h": 173
    },
    "sourceSize": {
     "w": 566,
@@ -1562,18 +1562,18 @@
   },
   "ion_ranger_die_04_team": {
    "frame": {
-    "x": 900,
-    "y": 794,
-    "w": 151,
-    "h": 100
+    "x": 1819,
+    "y": 580,
+    "w": 109,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 273,
-    "w": 151,
-    "h": 100
+    "x": 199,
+    "y": 190,
+    "w": 109,
+    "h": 164
    },
    "sourceSize": {
     "w": 566,
@@ -1586,18 +1586,18 @@
   },
   "ion_ranger_die_05": {
    "frame": {
-    "x": 1607,
-    "y": 755,
-    "w": 263,
-    "h": 139
+    "x": 425,
+    "y": 618,
+    "w": 198,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 76,
-    "y": 224,
-    "w": 263,
-    "h": 139
+    "x": 170,
+    "y": 256,
+    "w": 198,
+    "h": 108
    },
    "sourceSize": {
     "w": 566,
@@ -1610,18 +1610,18 @@
   },
   "ion_ranger_die_05_team": {
    "frame": {
-    "x": 2266,
-    "y": 801,
-    "w": 187,
-    "h": 82
+    "x": 627,
+    "y": 615,
+    "w": 151,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 276,
-    "w": 187,
-    "h": 82
+    "x": 189,
+    "y": 252,
+    "w": 151,
+    "h": 103
    },
    "sourceSize": {
     "w": 566,
@@ -1634,18 +1634,18 @@
   },
   "ion_ranger_die_06": {
    "frame": {
-    "x": 2266,
-    "y": 670,
-    "w": 236,
-    "h": 127
+    "x": 1078,
+    "y": 602,
+    "w": 225,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 250,
-    "w": 236,
-    "h": 127
+    "x": 166,
+    "y": 235,
+    "w": 225,
+    "h": 123
    },
    "sourceSize": {
     "w": 566,
@@ -1658,18 +1658,18 @@
   },
   "ion_ranger_die_06_team": {
    "frame": {
-    "x": 1055,
-    "y": 794,
-    "w": 160,
-    "h": 95
+    "x": 257,
+    "y": 618,
+    "w": 164,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 278,
-    "w": 160,
-    "h": 95
+    "x": 185,
+    "y": 228,
+    "w": 164,
+    "h": 123
    },
    "sourceSize": {
     "w": 566,
@@ -1682,18 +1682,18 @@
   },
   "ion_ranger_die_07": {
    "frame": {
-    "x": 1310,
-    "y": 776,
-    "w": 242,
-    "h": 109
+    "x": 2,
+    "y": 630,
+    "w": 214,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 265,
-    "w": 242,
-    "h": 109
+    "x": 167,
+    "y": 257,
+    "w": 214,
+    "h": 108
    },
    "sourceSize": {
     "w": 566,
@@ -1706,18 +1706,18 @@
   },
   "ion_ranger_die_07_team": {
    "frame": {
-    "x": 670,
-    "y": 803,
-    "w": 163,
-    "h": 91
+    "x": 894,
+    "y": 603,
+    "w": 166,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
-    "y": 279,
-    "w": 163,
-    "h": 91
+    "x": 185,
+    "y": 249,
+    "w": 166,
+    "h": 104
    },
    "sourceSize": {
     "w": 566,
@@ -1734,17 +1734,23 @@
    "ion_ranger_idle_00",
    "ion_ranger_idle_01",
    "ion_ranger_idle_02",
+   "ion_ranger_idle_01",
+   "ion_ranger_idle_00",
    "ion_ranger_idle_03",
    "ion_ranger_idle_04",
-   "ion_ranger_idle_05"
+   "ion_ranger_idle_05",
+   "ion_ranger_idle_03"
   ],
   "idle_team": [
    "ion_ranger_idle_00_team",
    "ion_ranger_idle_01_team",
    "ion_ranger_idle_02_team",
+   "ion_ranger_idle_01_team",
+   "ion_ranger_idle_00_team",
    "ion_ranger_idle_03_team",
    "ion_ranger_idle_04_team",
-   "ion_ranger_idle_05_team"
+   "ion_ranger_idle_05_team",
+   "ion_ranger_idle_03_team"
   ],
   "walk": [
    "ion_ranger_walk_00",
@@ -1806,10 +1812,10 @@
    "ion_ranger_die_00",
    "ion_ranger_die_01",
    "ion_ranger_die_02",
+   "ion_ranger_die_02",
    "ion_ranger_die_03",
    "ion_ranger_die_04",
    "ion_ranger_die_05",
-   "ion_ranger_die_06",
    "ion_ranger_die_06",
    "ion_ranger_die_07",
    "ion_ranger_die_07"
@@ -1818,10 +1824,10 @@
    "ion_ranger_die_00_team",
    "ion_ranger_die_01_team",
    "ion_ranger_die_02_team",
+   "ion_ranger_die_02_team",
    "ion_ranger_die_03_team",
    "ion_ranger_die_04_team",
    "ion_ranger_die_05_team",
-   "ion_ranger_die_06_team",
    "ion_ranger_die_06_team",
    "ion_ranger_die_07_team",
    "ion_ranger_die_07_team"
@@ -1833,15 +1839,15 @@
   "image": "ion_ranger.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 896
+   "w": 3072,
+   "h": 748
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.ion_ranger",
    "name": "Ion Ranger",
    "heightLu": 70,
-   "widthLu": 87.0,
+   "widthLu": 85.0,
    "pxPerLu": 2.46,
    "feetPx": [
     226,
@@ -1872,44 +1878,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      336,
+      235,
+      414,
+      291,
+      325,
+      235,
+      381,
+      213,
+      302
      ],
-     "durationMs": 920,
+     "durationMs": 2732,
+     "timing": "idle.small",
+     "tempo": 1.12,
      "anchorsLu": {
       "muzzle": [
        [
-        64.5,
-        7.2
-       ],
-       [
-        65.2,
-        15.3
-       ],
-       [
-        64.0,
-        36.0
-       ],
-       [
-        63.2,
-        36.8
-       ],
-       [
         63.3,
-        17.6
+        15.4
        ],
        [
-        63.3,
-        7.5
+        61.3,
+        16.1
+       ],
+       [
+        59.5,
+        15.6
+       ],
+       [
+        63.0,
+        27.5
+       ],
+       [
+        61.3,
+        41.1
+       ],
+       [
+        63.4,
+        33.3
        ]
       ]
      }
@@ -2093,34 +2107,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      36,
+      56,
+      51,
+      51,
+      61
      ],
-     "durationMs": 310,
+     "durationMs": 255,
+     "timing": "hit.light",
+     "tempo": 1.018,
      "anchorsLu": {
       "muzzle": [
        [
-        57.6,
-        33.8
+        51.9,
+        38.7
        ],
        [
-        44.7,
-        50.3
+        45.8,
+        45.8
        ],
        [
-        56.2,
-        30.2
+        58.4,
+        26.6
        ],
        [
-        62.5,
-        7.1
+        62.1,
+        7.7
        ],
        [
         61.4,
-        15.8
+        15.5
        ]
       ]
      }
@@ -2132,82 +2148,87 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      53,
+      72,
+      92,
+      82,
+      106,
+      87,
+      48,
+      77,
+      97,
+      116
      ],
-     "durationMs": 695,
+     "durationMs": 830,
+     "timing": "die.d1.kneel",
+     "tempo": 0.966,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 492,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 492,
        "offsetLu": [
-        0,
-        25.2
+        4.1,
+        9.8
        ],
-       "scale": 1.088
+       "scale": 1.062
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 657,
        "offsetLu": [
-        0,
-        38.5
+        4.1,
+        21.0
        ],
        "loops": 2,
-       "scale": 1.043
+       "scale": 1.031
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 830,
      "anchorsLu": {
       "muzzle": [
        [
-        64.2,
-        42.5
+        66.0,
+        28.2
        ],
        [
-        -44.8,
-        88.3
+        64.8,
+        7.5
        ],
        [
-        -42.6,
-        -15.4
+        68.5,
+        6.3
        ],
        [
-        51.2,
-        29.7
+        64.5,
+        6.4
        ],
        [
-        33.4,
-        42.1
+        63.5,
+        9.2
        ],
        [
-        38.1,
-        41.5
+        50.0,
+        19.3
        ],
        [
-        34.8,
-        30.0
+        60.6,
+        20.3
        ],
        [
-        35.6,
-        24.0
+        56.1,
+        20.9
        ]
       ]
      }

@@ -2,18 +2,18 @@
  "frames": {
   "rifle_grenadier_idle_00": {
    "frame": {
-    "x": 474,
-    "y": 103,
+    "x": 270,
+    "y": 2,
     "w": 54,
-    "h": 96
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 139,
-    "y": 127,
+    "y": 128,
     "w": 54,
-    "h": 96
+    "h": 95
    },
    "sourceSize": {
     "w": 308,
@@ -26,8 +26,8 @@
   },
   "rifle_grenadier_idle_00_team": {
    "frame": {
-    "x": 925,
-    "y": 160,
+    "x": 668,
+    "y": 321,
     "w": 45,
     "h": 74
    },
@@ -50,18 +50,18 @@
   },
   "rifle_grenadier_idle_01": {
    "frame": {
-    "x": 511,
-    "y": 2,
-    "w": 54,
-    "h": 96
+    "x": 151,
+    "y": 105,
+    "w": 53,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 127,
-    "w": 54,
-    "h": 96
+    "x": 140,
+    "y": 124,
+    "w": 53,
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -74,18 +74,18 @@
   },
   "rifle_grenadier_idle_01_team": {
    "frame": {
-    "x": 975,
+    "x": 573,
     "y": 2,
-    "w": 46,
-    "h": 75
+    "w": 45,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 134,
-    "w": 46,
-    "h": 75
+    "x": 141,
+    "y": 131,
+    "w": 45,
+    "h": 77
    },
    "sourceSize": {
     "w": 308,
@@ -98,18 +98,18 @@
   },
   "rifle_grenadier_idle_02": {
    "frame": {
-    "x": 303,
-    "y": 107,
-    "w": 53,
-    "h": 100
+    "x": 58,
+    "y": 320,
+    "w": 51,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 143,
-    "y": 124,
-    "w": 53,
-    "h": 100
+    "x": 142,
+    "y": 122,
+    "w": 51,
+    "h": 102
    },
    "sourceSize": {
     "w": 308,
@@ -122,18 +122,18 @@
   },
   "rifle_grenadier_idle_02_team": {
    "frame": {
-    "x": 754,
-    "y": 84,
-    "w": 47,
-    "h": 77
+    "x": 464,
+    "y": 274,
+    "w": 45,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 142,
-    "y": 131,
-    "w": 47,
-    "h": 77
+    "y": 129,
+    "w": 45,
+    "h": 79
    },
    "sourceSize": {
     "w": 308,
@@ -146,111 +146,15 @@
   },
   "rifle_grenadier_idle_03": {
    "frame": {
-    "x": 247,
-    "y": 108,
-    "w": 52,
-    "h": 102
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 140,
-    "y": 122,
-    "w": 52,
-    "h": 102
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.52597,
-    "y": 0.85317
-   }
-  },
-  "rifle_grenadier_idle_03_team": {
-   "frame": {
-    "x": 734,
-    "y": 368,
-    "w": 41,
-    "h": 78
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 142,
-    "y": 130,
-    "w": 41,
-    "h": 78
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.52597,
-    "y": 0.85317
-   }
-  },
-  "rifle_grenadier_idle_04": {
-   "frame": {
-    "x": 292,
-    "y": 214,
-    "w": 53,
-    "h": 101
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 139,
-    "y": 123,
-    "w": 53,
-    "h": 101
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.52597,
-    "y": 0.85317
-   }
-  },
-  "rifle_grenadier_idle_04_team": {
-   "frame": {
-    "x": 779,
-    "y": 165,
-    "w": 41,
-    "h": 77
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 142,
-    "y": 131,
-    "w": 41,
-    "h": 77
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.52597,
-    "y": 0.85317
-   }
-  },
-  "rifle_grenadier_idle_05": {
-   "frame": {
-    "x": 374,
-    "y": 2,
+    "x": 208,
+    "y": 105,
     "w": 53,
     "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
+    "x": 141,
     "y": 125,
     "w": 53,
     "h": 98
@@ -264,20 +168,116 @@
     "y": 0.85317
    }
   },
-  "rifle_grenadier_idle_05_team": {
+  "rifle_grenadier_idle_03_team": {
    "frame": {
-    "x": 779,
-    "y": 353,
-    "w": 44,
+    "x": 557,
+    "y": 259,
+    "w": 46,
     "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 133,
-    "w": 44,
+    "x": 142,
+    "y": 132,
+    "w": 46,
     "h": 76
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.52597,
+    "y": 0.85317
+   }
+  },
+  "rifle_grenadier_idle_04": {
+   "frame": {
+    "x": 2,
+    "y": 320,
+    "w": 52,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 141,
+    "y": 122,
+    "w": 52,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.52597,
+    "y": 0.85317
+   }
+  },
+  "rifle_grenadier_idle_04_team": {
+   "frame": {
+    "x": 513,
+    "y": 274,
+    "w": 40,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 143,
+    "y": 130,
+    "w": 40,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.52597,
+    "y": 0.85317
+   }
+  },
+  "rifle_grenadier_idle_05": {
+   "frame": {
+    "x": 211,
+    "y": 207,
+    "w": 54,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 140,
+    "y": 127,
+    "w": 54,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.52597,
+    "y": 0.85317
+   }
+  },
+  "rifle_grenadier_idle_05_team": {
+   "frame": {
+    "x": 686,
+    "y": 81,
+    "w": 42,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 142,
+    "y": 134,
+    "w": 42,
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -290,8 +290,8 @@
   },
   "rifle_grenadier_walk_00": {
    "frame": {
-    "x": 300,
-    "y": 2,
+    "x": 78,
+    "y": 214,
     "w": 70,
     "h": 101
    },
@@ -314,8 +314,8 @@
   },
   "rifle_grenadier_walk_00_team": {
    "frame": {
-    "x": 875,
-    "y": 321,
+    "x": 732,
+    "y": 80,
     "w": 53,
     "h": 73
    },
@@ -338,8 +338,8 @@
   },
   "rifle_grenadier_walk_01": {
    "frame": {
-    "x": 569,
-    "y": 2,
+    "x": 172,
+    "y": 411,
     "w": 76,
     "h": 91
    },
@@ -362,8 +362,8 @@
   },
   "rifle_grenadier_walk_01_team": {
    "frame": {
-    "x": 974,
-    "y": 160,
+    "x": 846,
+    "y": 80,
     "w": 48,
     "h": 73
    },
@@ -386,8 +386,8 @@
   },
   "rifle_grenadier_walk_02": {
    "frame": {
-    "x": 431,
-    "y": 2,
+    "x": 172,
+    "y": 310,
     "w": 76,
     "h": 97
    },
@@ -410,8 +410,8 @@
   },
   "rifle_grenadier_walk_02_team": {
    "frame": {
-    "x": 805,
-    "y": 83,
+    "x": 2,
+    "y": 426,
     "w": 50,
     "h": 76
    },
@@ -434,8 +434,8 @@
   },
   "rifle_grenadier_walk_03": {
    "frame": {
-    "x": 216,
-    "y": 215,
+    "x": 2,
+    "y": 214,
     "w": 72,
     "h": 102
    },
@@ -458,8 +458,8 @@
   },
   "rifle_grenadier_walk_03_team": {
    "frame": {
-    "x": 737,
-    "y": 272,
+    "x": 526,
+    "y": 178,
     "w": 50,
     "h": 77
    },
@@ -482,8 +482,8 @@
   },
   "rifle_grenadier_walk_04": {
    "frame": {
-    "x": 349,
-    "y": 211,
+    "x": 139,
+    "y": 2,
     "w": 70,
     "h": 99
    },
@@ -506,8 +506,8 @@
   },
   "rifle_grenadier_walk_04_team": {
    "frame": {
-    "x": 920,
-    "y": 2,
+    "x": 628,
+    "y": 163,
     "w": 51,
     "h": 75
    },
@@ -530,8 +530,8 @@
   },
   "rifle_grenadier_walk_05": {
    "frame": {
-    "x": 620,
-    "y": 190,
+    "x": 379,
+    "y": 96,
     "w": 78,
     "h": 88
    },
@@ -554,8 +554,8 @@
   },
   "rifle_grenadier_walk_05_team": {
    "frame": {
-    "x": 932,
-    "y": 392,
+    "x": 791,
+    "y": 157,
     "w": 47,
     "h": 72
    },
@@ -578,8 +578,8 @@
   },
   "rifle_grenadier_walk_06": {
    "frame": {
-    "x": 482,
-    "y": 203,
+    "x": 252,
+    "y": 307,
     "w": 79,
     "h": 94
    },
@@ -602,8 +602,8 @@
   },
   "rifle_grenadier_walk_06_team": {
    "frame": {
-    "x": 839,
-    "y": 243,
+    "x": 835,
+    "y": 2,
     "w": 49,
     "h": 74
    },
@@ -626,8 +626,8 @@
   },
   "rifle_grenadier_walk_07": {
    "frame": {
-    "x": 222,
-    "y": 2,
+    "x": 2,
+    "y": 108,
     "w": 74,
     "h": 102
    },
@@ -650,8 +650,8 @@
   },
   "rifle_grenadier_walk_07_team": {
    "frame": {
-    "x": 821,
-    "y": 2,
+    "x": 56,
+    "y": 426,
     "w": 50,
     "h": 76
    },
@@ -674,8 +674,8 @@
   },
   "rifle_grenadier_attack_00": {
    "frame": {
-    "x": 438,
-    "y": 307,
+    "x": 265,
+    "y": 104,
     "w": 53,
     "h": 96
    },
@@ -698,8 +698,8 @@
   },
   "rifle_grenadier_attack_00_team": {
    "frame": {
-    "x": 875,
-    "y": 2,
+    "x": 559,
+    "y": 419,
     "w": 41,
     "h": 76
    },
@@ -722,8 +722,8 @@
   },
   "rifle_grenadier_attack_01": {
    "frame": {
-    "x": 640,
-    "y": 97,
+    "x": 395,
+    "y": 392,
     "w": 59,
     "h": 87
    },
@@ -746,8 +746,8 @@
   },
   "rifle_grenadier_attack_01_team": {
    "frame": {
-    "x": 920,
-    "y": 81,
+    "x": 670,
+    "y": 2,
     "w": 46,
     "h": 75
    },
@@ -770,8 +770,8 @@
   },
   "rifle_grenadier_attack_02": {
    "frame": {
-    "x": 2,
-    "y": 385,
+    "x": 461,
+    "y": 93,
     "w": 69,
     "h": 81
    },
@@ -794,8 +794,8 @@
   },
   "rifle_grenadier_attack_02_team": {
    "frame": {
-    "x": 932,
-    "y": 315,
+    "x": 789,
+    "y": 80,
     "w": 53,
     "h": 73
    },
@@ -818,8 +818,8 @@
   },
   "rifle_grenadier_attack_03": {
    "frame": {
-    "x": 702,
-    "y": 188,
+    "x": 496,
+    "y": 2,
     "w": 73,
     "h": 80
    },
@@ -842,8 +842,8 @@
   },
   "rifle_grenadier_attack_03_team": {
    "frame": {
-    "x": 925,
-    "y": 238,
+    "x": 731,
+    "y": 160,
     "w": 56,
     "h": 73
    },
@@ -866,8 +866,8 @@
   },
   "rifle_grenadier_attack_04": {
    "frame": {
-    "x": 167,
-    "y": 109,
+    "x": 2,
+    "y": 2,
     "w": 76,
     "h": 102
    },
@@ -890,8 +890,8 @@
   },
   "rifle_grenadier_attack_04_team": {
    "frame": {
-    "x": 703,
-    "y": 91,
+    "x": 458,
+    "y": 378,
     "w": 47,
     "h": 79
    },
@@ -914,8 +914,8 @@
   },
   "rifle_grenadier_attack_05": {
    "frame": {
-    "x": 552,
-    "y": 301,
+    "x": 328,
+    "y": 2,
     "w": 65,
     "h": 90
    },
@@ -938,8 +938,8 @@
   },
   "rifle_grenadier_attack_05_team": {
    "frame": {
-    "x": 970,
-    "y": 81,
+    "x": 663,
+    "y": 242,
     "w": 45,
     "h": 75
    },
@@ -962,8 +962,8 @@
   },
   "rifle_grenadier_attack_06": {
    "frame": {
-    "x": 264,
-    "y": 321,
+    "x": 80,
+    "y": 108,
     "w": 67,
     "h": 101
    },
@@ -986,8 +986,8 @@
   },
   "rifle_grenadier_attack_06_team": {
    "frame": {
-    "x": 791,
-    "y": 246,
+    "x": 580,
+    "y": 167,
     "w": 44,
     "h": 76
    },
@@ -1010,8 +1010,8 @@
   },
   "rifle_grenadier_attack_07": {
    "frame": {
-    "x": 649,
-    "y": 2,
+    "x": 402,
+    "y": 289,
     "w": 58,
     "h": 85
    },
@@ -1034,8 +1034,8 @@
   },
   "rifle_grenadier_attack_07_team": {
    "frame": {
-    "x": 827,
-    "y": 326,
+    "x": 683,
+    "y": 161,
     "w": 44,
     "h": 75
    },
@@ -1058,8 +1058,8 @@
   },
   "rifle_grenadier_attack_08": {
    "frame": {
-    "x": 495,
-    "y": 301,
+    "x": 322,
+    "y": 101,
     "w": 53,
     "h": 91
    },
@@ -1082,8 +1082,8 @@
   },
   "rifle_grenadier_attack_08_team": {
    "frame": {
-    "x": 824,
-    "y": 163,
+    "x": 584,
+    "y": 83,
     "w": 44,
     "h": 76
    },
@@ -1106,8 +1106,8 @@
   },
   "rifle_grenadier_attack_09": {
    "frame": {
-    "x": 417,
-    "y": 104,
+    "x": 213,
+    "y": 2,
     "w": 53,
     "h": 98
    },
@@ -1130,8 +1130,8 @@
   },
   "rifle_grenadier_attack_09_team": {
    "frame": {
-    "x": 859,
-    "y": 82,
+    "x": 622,
+    "y": 2,
     "w": 44,
     "h": 76
    },
@@ -1154,18 +1154,18 @@
   },
   "rifle_grenadier_hit_00": {
    "frame": {
-    "x": 532,
-    "y": 102,
-    "w": 60,
-    "h": 93
+    "x": 335,
+    "y": 299,
+    "w": 63,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 130,
-    "w": 60,
-    "h": 93
+    "x": 114,
+    "y": 137,
+    "w": 63,
+    "h": 89
    },
    "sourceSize": {
     "w": 308,
@@ -1178,18 +1178,18 @@
   },
   "rifle_grenadier_hit_00_team": {
    "frame": {
-    "x": 711,
-    "y": 2,
-    "w": 57,
-    "h": 78
+    "x": 712,
+    "y": 240,
+    "w": 59,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 132,
-    "w": 57,
-    "h": 78
+    "x": 120,
+    "y": 139,
+    "w": 59,
+    "h": 73
    },
    "sourceSize": {
     "w": 308,
@@ -1202,18 +1202,18 @@
   },
   "rifle_grenadier_hit_01": {
    "frame": {
-    "x": 109,
-    "y": 117,
-    "w": 54,
-    "h": 106
+    "x": 252,
+    "y": 405,
+    "w": 61,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 116,
-    "w": 54,
-    "h": 106
+    "x": 114,
+    "y": 132,
+    "w": 61,
+    "h": 94
    },
    "sourceSize": {
     "w": 308,
@@ -1226,18 +1226,18 @@
   },
   "rifle_grenadier_hit_01_team": {
    "frame": {
-    "x": 565,
-    "y": 199,
-    "w": 51,
-    "h": 89
+    "x": 606,
+    "y": 339,
+    "w": 58,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 118,
-    "w": 51,
-    "h": 89
+    "x": 120,
+    "y": 136,
+    "w": 58,
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1250,18 +1250,18 @@
   },
   "rifle_grenadier_hit_02": {
    "frame": {
-    "x": 164,
-    "y": 2,
-    "w": 54,
-    "h": 103
+    "x": 113,
+    "y": 319,
+    "w": 55,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 130,
-    "y": 120,
-    "w": 54,
-    "h": 103
+    "y": 126,
+    "w": 55,
+    "h": 98
    },
    "sourceSize": {
     "w": 308,
@@ -1274,18 +1274,18 @@
   },
   "rifle_grenadier_hit_02_team": {
    "frame": {
-    "x": 686,
-    "y": 282,
-    "w": 47,
-    "h": 82
+    "x": 534,
+    "y": 86,
+    "w": 46,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 126,
-    "w": 47,
-    "h": 82
+    "x": 135,
+    "y": 132,
+    "w": 46,
+    "h": 77
    },
    "sourceSize": {
     "w": 308,
@@ -1298,18 +1298,18 @@
   },
   "rifle_grenadier_hit_03": {
    "frame": {
-    "x": 423,
-    "y": 206,
+    "x": 152,
+    "y": 208,
     "w": 55,
-    "h": 97
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 142,
-    "y": 127,
+    "y": 126,
     "w": 55,
-    "h": 97
+    "h": 98
    },
    "sourceSize": {
     "w": 308,
@@ -1322,18 +1322,18 @@
   },
   "rifle_grenadier_hit_03_team": {
    "frame": {
-    "x": 872,
-    "y": 162,
-    "w": 49,
-    "h": 74
+    "x": 632,
+    "y": 82,
+    "w": 50,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 141,
-    "y": 134,
-    "w": 49,
-    "h": 74
+    "y": 133,
+    "w": 50,
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1346,10 +1346,10 @@
   },
   "rifle_grenadier_hit_04": {
    "frame": {
-    "x": 360,
-    "y": 107,
+    "x": 82,
+    "y": 2,
     "w": 53,
-    "h": 99
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
@@ -1357,7 +1357,7 @@
     "x": 139,
     "y": 124,
     "w": 53,
-    "h": 99
+    "h": 100
    },
    "sourceSize": {
     "w": 308,
@@ -1370,18 +1370,18 @@
   },
   "rifle_grenadier_hit_04_team": {
    "frame": {
-    "x": 772,
-    "y": 2,
-    "w": 45,
-    "h": 77
+    "x": 559,
+    "y": 339,
+    "w": 43,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 131,
-    "w": 45,
-    "h": 77
+    "x": 142,
+    "y": 132,
+    "w": 43,
+    "h": 76
    },
    "sourceSize": {
     "w": 308,
@@ -1394,18 +1394,18 @@
   },
   "rifle_grenadier_die_00": {
    "frame": {
-    "x": 621,
-    "y": 282,
-    "w": 61,
-    "h": 84
+    "x": 360,
+    "y": 196,
+    "w": 58,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 131,
-    "w": 61,
-    "h": 84
+    "x": 131,
+    "y": 134,
+    "w": 58,
+    "h": 89
    },
    "sourceSize": {
     "w": 308,
@@ -1418,17 +1418,17 @@
   },
   "rifle_grenadier_die_00_team": {
    "frame": {
-    "x": 552,
-    "y": 395,
-    "w": 53,
+    "x": 842,
+    "y": 157,
+    "w": 49,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 132,
-    "y": 136,
-    "w": 53,
+    "x": 136,
+    "y": 140,
+    "w": 49,
     "h": 71
    },
    "sourceSize": {
@@ -1442,17 +1442,17 @@
   },
   "rifle_grenadier_die_01": {
    "frame": {
-    "x": 335,
-    "y": 319,
-    "w": 99,
+    "x": 317,
+    "y": 405,
+    "w": 74,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 103,
-    "w": 99,
+    "x": 125,
+    "y": 134,
+    "w": 74,
     "h": 92
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "rifle_grenadier_die_01_team": {
    "frame": {
-    "x": 677,
-    "y": 370,
-    "w": 53,
-    "h": 83
+    "x": 680,
+    "y": 399,
+    "w": 51,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 130,
-    "y": 113,
-    "w": 53,
-    "h": 83
+    "y": 141,
+    "w": 51,
+    "h": 73
    },
    "sourceSize": {
     "w": 308,
@@ -1490,18 +1490,18 @@
   },
   "rifle_grenadier_die_02": {
    "frame": {
-    "x": 2,
-    "y": 256,
-    "w": 88,
-    "h": 125
+    "x": 269,
+    "y": 204,
+    "w": 87,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 92,
-    "w": 88,
-    "h": 125
+    "x": 121,
+    "y": 135,
+    "w": 87,
+    "h": 91
    },
    "sourceSize": {
     "w": 308,
@@ -1514,18 +1514,18 @@
   },
   "rifle_grenadier_die_02_team": {
    "frame": {
-    "x": 596,
-    "y": 97,
-    "w": 40,
-    "h": 89
+    "x": 509,
+    "y": 357,
+    "w": 46,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 103,
-    "w": 40,
-    "h": 89
+    "x": 130,
+    "y": 143,
+    "w": 46,
+    "h": 78
    },
    "sourceSize": {
     "w": 308,
@@ -1538,18 +1538,18 @@
   },
   "rifle_grenadier_die_03": {
    "frame": {
-    "x": 94,
-    "y": 344,
-    "w": 117,
-    "h": 103
+    "x": 422,
+    "y": 188,
+    "w": 100,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 103,
-    "w": 117,
-    "h": 103
+    "x": 115,
+    "y": 142,
+    "w": 100,
+    "h": 82
    },
    "sourceSize": {
     "w": 308,
@@ -1562,18 +1562,18 @@
   },
   "rifle_grenadier_die_03_team": {
    "frame": {
-    "x": 621,
-    "y": 370,
+    "x": 607,
+    "y": 247,
     "w": 52,
-    "h": 84
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 111,
+    "x": 124,
+    "y": 148,
     "w": 52,
-    "h": 84
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1586,18 +1586,18 @@
   },
   "rifle_grenadier_die_04": {
    "frame": {
-    "x": 2,
-    "y": 117,
-    "w": 103,
-    "h": 135
+    "x": 775,
+    "y": 237,
+    "w": 114,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 90,
-    "w": 103,
-    "h": 135
+    "x": 110,
+    "y": 152,
+    "w": 114,
+    "h": 72
    },
    "sourceSize": {
     "w": 308,
@@ -1610,18 +1610,18 @@
   },
   "rifle_grenadier_die_04_team": {
    "frame": {
-    "x": 215,
-    "y": 344,
-    "w": 45,
-    "h": 113
+    "x": 717,
+    "y": 317,
+    "w": 62,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 115,
-    "w": 45,
-    "h": 113
+    "x": 115,
+    "y": 156,
+    "w": 62,
+    "h": 68
    },
    "sourceSize": {
     "w": 308,
@@ -1634,18 +1634,18 @@
   },
   "rifle_grenadier_die_05": {
    "frame": {
-    "x": 94,
-    "y": 256,
-    "w": 118,
-    "h": 84
+    "x": 397,
+    "y": 2,
+    "w": 95,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 133,
-    "w": 118,
-    "h": 84
+    "x": 116,
+    "y": 136,
+    "w": 95,
+    "h": 87
    },
    "sourceSize": {
     "w": 308,
@@ -1658,18 +1658,18 @@
   },
   "rifle_grenadier_die_05_team": {
    "frame": {
-    "x": 827,
-    "y": 405,
-    "w": 59,
-    "h": 59
+    "x": 113,
+    "y": 421,
+    "w": 53,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 159,
-    "w": 59,
-    "h": 59
+    "x": 123,
+    "y": 142,
+    "w": 53,
+    "h": 80
    },
    "sourceSize": {
     "w": 308,
@@ -1682,18 +1682,18 @@
   },
   "rifle_grenadier_die_06": {
    "frame": {
-    "x": 2,
-    "y": 59,
-    "w": 149,
-    "h": 54
+    "x": 720,
+    "y": 2,
+    "w": 111,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
-    "y": 169,
-    "w": 149,
-    "h": 54
+    "x": 108,
+    "y": 148,
+    "w": 111,
+    "h": 74
    },
    "sourceSize": {
     "w": 308,
@@ -1706,18 +1706,18 @@
   },
   "rifle_grenadier_die_06_team": {
    "frame": {
-    "x": 429,
-    "y": 415,
-    "w": 89,
-    "h": 45
+    "x": 604,
+    "y": 419,
+    "w": 72,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 179,
-    "w": 89,
-    "h": 45
+    "x": 112,
+    "y": 150,
+    "w": 72,
+    "h": 75
    },
    "sourceSize": {
     "w": 308,
@@ -1730,18 +1730,18 @@
   },
   "rifle_grenadier_die_07": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 158,
-    "h": 53
+    "x": 735,
+    "y": 389,
+    "w": 127,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 169,
-    "w": 158,
-    "h": 53
+    "x": 104,
+    "y": 162,
+    "w": 127,
+    "h": 57
    },
    "sourceSize": {
     "w": 308,
@@ -1754,18 +1754,18 @@
   },
   "rifle_grenadier_die_07_team": {
    "frame": {
-    "x": 335,
-    "y": 415,
-    "w": 90,
-    "h": 44
+    "x": 783,
+    "y": 313,
+    "w": 78,
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
-    "y": 179,
-    "w": 90,
-    "h": 44
+    "x": 112,
+    "y": 168,
+    "w": 78,
+    "h": 53
    },
    "sourceSize": {
     "w": 308,
@@ -1782,17 +1782,23 @@
    "rifle_grenadier_idle_00",
    "rifle_grenadier_idle_01",
    "rifle_grenadier_idle_02",
+   "rifle_grenadier_idle_01",
+   "rifle_grenadier_idle_00",
    "rifle_grenadier_idle_03",
    "rifle_grenadier_idle_04",
-   "rifle_grenadier_idle_05"
+   "rifle_grenadier_idle_05",
+   "rifle_grenadier_idle_03"
   ],
   "idle_team": [
    "rifle_grenadier_idle_00_team",
    "rifle_grenadier_idle_01_team",
    "rifle_grenadier_idle_02_team",
+   "rifle_grenadier_idle_01_team",
+   "rifle_grenadier_idle_00_team",
    "rifle_grenadier_idle_03_team",
    "rifle_grenadier_idle_04_team",
-   "rifle_grenadier_idle_05_team"
+   "rifle_grenadier_idle_05_team",
+   "rifle_grenadier_idle_03_team"
   ],
   "walk": [
    "rifle_grenadier_walk_00",
@@ -1860,7 +1866,7 @@
    "rifle_grenadier_die_04",
    "rifle_grenadier_die_05",
    "rifle_grenadier_die_06",
-   "rifle_grenadier_die_06",
+   "rifle_grenadier_die_07",
    "rifle_grenadier_die_07",
    "rifle_grenadier_die_07"
   ],
@@ -1872,7 +1878,7 @@
    "rifle_grenadier_die_04_team",
    "rifle_grenadier_die_05_team",
    "rifle_grenadier_die_06_team",
-   "rifle_grenadier_die_06_team",
+   "rifle_grenadier_die_07_team",
    "rifle_grenadier_die_07_team",
    "rifle_grenadier_die_07_team"
   ]
@@ -1883,8 +1889,8 @@
   "image": "rifle_grenadier.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 468
+   "w": 896,
+   "h": 504
   },
   "scale": "1.5",
   "ageborn": {
@@ -1922,44 +1928,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      296,
+      207,
+      365,
+      257,
+      286,
+      207,
+      336,
+      188,
+      266
      ],
-     "durationMs": 920,
+     "durationMs": 2408,
+     "timing": "idle.small",
+     "tempo": 0.987,
      "anchorsLu": {
       "muzzle": [
        [
-        9.7,
-        61.1
+        9.8,
+        61.2
        ],
        [
-        10.3,
-        61.8
+        9.5,
+        64.2
        ],
        [
-        11.2,
-        63.4
+        9.9,
+        65.5
        ],
        [
-        13.2,
-        64.0
+        11.8,
+        62.5
        ],
        [
-        11.7,
-        64.0
+        14.6,
+        62.7
        ],
        [
-        10.1,
-        62.6
+        12.3,
+        61.0
        ]
       ]
      }
@@ -2149,34 +2163,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      53,
+      48,
+      48,
+      58
      ],
-     "durationMs": 310,
+     "durationMs": 241,
+     "timing": "hit.light",
+     "tempo": 0.963,
      "anchorsLu": {
       "muzzle": [
        [
-        -7.8,
-        58.3
+        -15.6,
+        54.9
        ],
        [
-        -12.9,
-        69.7
+        -17.9,
+        59.3
        ],
        [
-        -0.2,
-        66.6
+        0.9,
+        63.5
        ],
        [
-        13.2,
-        60.5
+        12.9,
+        61.2
        ],
        [
-        9.7,
-        63.6
+        9.8,
+        63.5
        ]
       ]
      }
@@ -2192,78 +2208,83 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      62,
+      78,
+      101,
+      90,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      78,
+      101,
+      123,
+      134
      ],
-     "durationMs": 695,
+     "durationMs": 907,
+     "timing": "die.d3.slump",
+     "tempo": 1.119,
+     "contactStep": 4,
+     "maxTurnDeg": 34.0,
+     "groundAtMs": 331,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 331,
        "offsetLu": [
-        0,
-        24.5
+        -5.0,
+        9.5
        ],
        "scale": 0.467
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 511,
        "offsetLu": [
-        0,
-        37.4
+        -5.0,
+        20.4
        ],
        "loops": 2,
        "scale": 0.684
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 907,
      "anchorsLu": {
       "muzzle": [
        [
-        0.4,
-        59.6
+        4.6,
+        56.7
        ],
        [
-        -2.7,
-        76.7
+        23.2,
+        47.7
        ],
        [
-        -54.9,
-        22.6
+        30.7,
+        33.5
        ],
        [
-        30.8,
-        7.3
+        36.2,
+        26.3
        ],
        [
-        -1.5,
-        66.2
+        42.9,
+        21.0
        ],
        [
-        -17.9,
-        58.7
+        33.3,
+        36.8
        ],
        [
-        -19.3,
-        63.7
+        39.7,
+        34.1
        ],
        [
-        -18.2,
-        61.0
+        49.0,
+        6.7
        ]
       ]
      }

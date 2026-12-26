@@ -10,7 +10,7 @@ a short energy lance (white shaft, mint tip) under his arm.
 sideways, pads glowing."
 
 Animation (ANIM_SPEC G8 hover, the odometer at 110 x 1.25 = 137.5 lu/s; the hover bob is code motion):
-  idle      hovering in place, the pads pulse, he revs (the bike dips), a blink
+  idle      on moves.IDLE_V3_KEYS (item 57 C4): the bike breathes on its pads; he revs on the second rise
   walk      hover glide: nose down 5 degrees, the rider tucked low, the rear cone flaring on a 2-frame beat
   attack    DRIFT SWIPE: the bike drifts sideways toward the camera, the lance cocked high and back (the
             held extreme), then a big swipe down across the target
@@ -18,14 +18,16 @@ Animation (ANIM_SPEC G8 hover, the odometer at 110 x 1.25 = 137.5 lu/s; the hove
             surges forward and the lance stabs straight in (a thrust)
   attack_c  WHEELIE CHOP: the bike rears nose-up (the held extreme, the lance up), then slams down with a
             downward lance chop (an overhead hit)
-  hit       the bike bounces on its pads, the rider ducks, eyes > <
-  die       the pads cut out, the bike noses into the ground and the rider is flung off, X eyes
+  hit       (C3 light timing) the bike bounces on its pads, the rider ducks, eyes > <
+  die       the vehicle table (C12): the pads cut out, the bike drops and noses in, he is pitched over the screen
+            and lands face down ahead of it; the lance flies on and lands flat (C7), X eyes
 """
 import math
 
 from ageborn_art import face as FC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
+from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge, squash
@@ -98,14 +100,9 @@ def build(rig):
     F.sparks(rig, "bike", (2.0, -7.0, 10.0), color=W.MINT, size=1.0, name="sparks", seed=8)
     # the energy lance
     rig.joint("lance", "hand_r", HR)
-    hx, hy, hz = HR
-    g = Geo().capsule((hx, hy, hz - 8.0), (hx, hy, hz + LANCE), 1.4)
-    rig.part("lance", g, FW.GUN_LT, finish="gloss", outline_hex=F.TRIM)     # (W4: the light gun grey)
-    g = Geo().capsule((hx, hy - 0.2, hz + 6.0), (hx, hy - 0.2, hz + 10.0), 1.9)
-    rig.part("lance", g, team=True, outline=0.5)
-    g = Geo().blob((hx, hy - 0.5, hz + LANCE + 2.0), (2.4, 1.4, 4.2), p=2.2, taper=(1.0, 0.3))
-    rig.part("lance", g, glow=W.MINT, outline=1.0, outline_hex=W.MINT)
+    _lance(rig, "lance")
     rig.track("lanceTip", "lance", TIP)
+    KI.loose(rig, "lance_loose", HR, lambda j: _lance(rig, j))     # item 57 C7: the lance flung in the death
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0, 0, 0))
     rig.rest_scale["hips"] = 0.86          # the rider a little smaller so the long bike reads
@@ -113,6 +110,16 @@ def build(rig):
     _bike_detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+
+
+def _lance(rig, j):
+    hx, hy, hz = HR
+    g = Geo().capsule((hx, hy, hz - 8.0), (hx, hy, hz + LANCE), 1.4)
+    rig.part(j, g, FW.GUN_LT, finish="gloss", outline_hex=F.TRIM)     # (W4: the light gun grey)
+    g = Geo().capsule((hx, hy - 0.2, hz + 6.0), (hx, hy - 0.2, hz + 10.0), 1.9)
+    rig.part(j, g, team=True, outline=0.5)
+    g = Geo().blob((hx, hy - 0.5, hz + LANCE + 2.0), (2.4, 1.4, 4.2), p=2.2, taper=(1.0, 0.3))
+    rig.part(j, g, glow=W.MINT, outline=1.0, outline_hex=W.MINT)
 
 
 def _bike_detail(rig):
@@ -163,12 +170,14 @@ STANCE = merge(SEAT, arms((9.0, 24.0), 4.0), {"torso": {"r": -10.0}})
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    rev = [0.0, 0.0, 1.0, 0.4, 0.0, 0.0][f]
-    pose = merge(STANCE, cones(1.0 + 0.12 * c, 1.0 - 0.12 * c), {
-        "body": dict(z=1.4 * c - 1.0 * rev), "bike": {"r": -2.0 * rev}, "exhaust": {"show": f in (2, 3), "x": -2.0 * f},
-        "torso": {"r": -3 * rev}})
-    if f == 4:
+    # item 57 C4 (on moves.IDLE_V3_KEYS, idle.small timing): the bike breathes on its pads (two slow rises, the cones
+    # swelling as it lifts); on the second he revs (key 4: the bike dips its nose, an exhaust puff) and lets it settle
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    rev = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
+    pose = merge(STANCE, cones(1.0 - 0.12 * c, 1.0 + 0.12 * c), {
+        "body": dict(z=-1.4 * c - 1.0 * rev), "bike": {"r": -2.0 * rev}, "exhaust": {"show": f in (4, 5), "x": -2.0 * f},
+        "torso": {"r": -3 * rev + 1.0 * sh}, "head": {"r": 1.5 * acc}})
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -247,45 +256,71 @@ def _fx(seed, a0):
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 light timing: the bike bounces on its pads, the rider ducks
+    a = M.HIT_V2["light"]["amt"][k]
     pose = merge(STANCE, cones(1.0 + 0.15 * max(a, 0)), {
-        "body": dict(squash([-0.06, 0.03, 0.0, -0.02, 0.0][k]), x=-3.0 * max(a, 0), z=-3.0 * max(a, 0)),
+        "body": dict(squash(M.HIT_V2["light"]["q"][k]), x=-3.0 * max(a, 0), z=-3.0 * max(a, 0)),
         "torso": {"r": 12 * a}, "head": {"r": 14 * a}, "sparks": {"show": k == 0}})
     return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck, sparks; 1 the pads cut out (the cones
+# go dark) and the bike drops; 2 it hangs nose-down a beat (held); 3 the nose digs in, the tail kicks up and he is
+# pitched over the screen; 4 CONTACT: the bike slams flat on its belly; 5 it rocks back; 6 he lands face down ahead of
+# it and slides; 7 both lie, the exhaust smoking. The lance flies on ahead and lands flat (C7).
+DIE_NAME = "vehicle"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+NOSE = [3, -6, -12, -26, -2, 3, 0, 0]           # the bike's pitch (+ nose up)
+DROP = [0.0, -3.0, 0.5, 7.2, -5.5, -4.6, -6.2, -6.2]   # (+: the bike pivots on its nose as it digs in)
+RIDER = [  # the rider's offset from the saddle (x, z, r: - pitches forward)
+    (0.0, 0.0, 0.0), (0.0, 1.0, -4.0), (1.0, 1.5, -10.0), (6.0, 7.0, -36.0), (14.0, 9.0, -64.0),
+    (21.0, 6.0, -88.0), (25.0, 3.0, -92.0), (26.0, 2.5, -90.0)]
+LANCE_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(6.0, 8.0), v0=(80.0, 60.0), floor_z=-HR[2] + 3.2,
+                         r0=-60.0, spin_dps=-200.0, g=1700.0, bounce=0.2, lie_at=-90.0, lie_every=180.0,
+                         seq=M.VEHICLE_SEQ)
+
+
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    nose = [0, -10, -22, -30, -26, -24, -24, -24, -24, -24][k]
-    drop = [0, -2, -5, -8, -9, -9, -9, -9, -9, -9][k]
-    fly = [0, 6, 14, 20, 24, 24, 24, 24, 24, 24][k]
-    up = [0, 10, 18, 16, 6, -2, -6, -8, -8, -8][k]
-    spin = [0, 60, 140, 220, 300, 340, 360, 360, 360, 360][k]
+    x, z, r = RIDER[k]
+    fly = [0.0, 0.2, 0.3, 0.8, 1.0, 0.5, 0.2, 0.0][k]
+    lie = [0, 0, 0, 0, 0, 0.6, 1.0, 1.0][k]
     pose = merge(STANCE, {
-        "bike": {"r": nose, "z": drop}, "cone0": {"s": 0.01 if k >= 2 else 0.6}, "cone1": {"s": 0.01 if k >= 2 else 0.6},
-        "sparks": {"show": k in (0, 2, 4)}, "exhaust": {"show": 2 <= k <= 6, "z": 2.0 * k},
-        "hips": {"x": fly, "z": up}, "torso": {"r": 30 * flail}, "head": {"r": 14 * flail},
-        "arm_r": {"r": 60 * flail + 20}, "arm_l": {"r": 100 * flail + 30},
-        "thigh_r": {"r": -50 * min(1, k / 3)}, "shin_r": {"r": 60 * min(1, k / 3)},
+        "bike": {"r": NOSE[k], "z": DROP[k]}, "cone0": {"s": 0.6 if k == 0 else 0.01},
+        "cone1": {"s": 0.6 if k == 0 else 0.01},
+        "sparks": {"show": k == 0}, "exhaust": {"show": k >= 4, "z": 2.0 * k},
+        "hips": {"x": x, "z": z, "r": r}, "torso": {"r": 20 * fly}, "head": {"r": 14 * fly - 10 * lie},
+        "arm_r": {"r": 70 * fly + 100 * lie}, "arm_l": {"r": 100 * fly + 110 * lie},
+        "thigh_r": {"r": -60 * fly - 70 * lie}, "shin_r": {"r": 60 * fly + 80 * lie},
+        "thigh_l": {"r": -40 * fly - 66 * lie}, "shin_l": {"r": 40 * fly + 80 * lie},
     })
-    pose["hips"]["r"] = -spin if k < 6 else -360
-    if k >= 5:
-        pose["hips"]["r"] = -270
-        pose["hips"]["z"] = -10.0
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
+    if k >= 4:
+        pose["body"] = squash([0, 0, 0, 0, -0.16, 0.05, -0.04, -0.02][k])
+    if LANCE_FALL[k] is not None:
+        lx, lz, lr = LANCE_FALL[k]
+        pose["lance"] = {"hide": True}
+        pose["lance_loose"] = {"show": True, "x": lx, "z": lz, "r": lr}
+    g = "g_hurt" if k == 0 else ("g_wide" if k < 5 else "eyes_x")
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    path = [dict(r=NOSE[f]) for f in range(8)]
+    ov = {6: [M.ground_dust(4.0, size_lu=10.0, seed=184, puffs=5, spread=1.8)],
+          8: [M.ground_dust(28.0, size_lu=8.0, seed=185, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=26.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.2)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
-        FW.melee_clip("attack", _a_pose, SWIPE, _fx(181, -100.0)),
-        FW.melee_clip("attack_b", _b_pose, RAM, _fx(182, -70.0), rr),
-        FW.melee_clip("attack_c", _c_pose, SWIPE, _fx(183, -120.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        # item 57 C5: the swipe and the chop on the club beat, the ram on the thrust beat (same totals and impacts)
+        FW.melee_clip("attack", _a_pose, SWIPE, _fx(181, -100.0), family="club"),
+        FW.melee_clip("attack_b", _b_pose, RAM, _fx(182, -70.0), rr, family="thrust"),
+        FW.melee_clip("attack_c", _c_pose, SWIPE, _fx(183, -120.0), rr, family="club"),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

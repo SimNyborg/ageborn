@@ -2,18 +2,18 @@
  "frames": {
   "void_skimmer_attack_b_01": {
    "frame": {
-    "x": 329,
+    "x": 237,
     "y": 112,
     "w": 72,
-    "h": 99
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 98,
+    "y": 97,
     "w": 72,
-    "h": 99
+    "h": 100
    },
    "sourceSize": {
     "w": 291,
@@ -26,18 +26,18 @@
   },
   "void_skimmer_attack_b_01_team": {
    "frame": {
-    "x": 73,
-    "y": 409,
+    "x": 2,
+    "y": 417,
     "w": 65,
-    "h": 84
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 115,
-    "y": 104,
+    "y": 97,
     "w": 65,
-    "h": 84
+    "h": 91
    },
    "sourceSize": {
     "w": 291,
@@ -50,18 +50,18 @@
   },
   "void_skimmer_attack_b_02": {
    "frame": {
-    "x": 86,
-    "y": 215,
+    "x": 164,
+    "y": 217,
     "w": 70,
-    "h": 98
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 100,
+    "y": 99,
     "w": 70,
-    "h": 98
+    "h": 99
    },
    "sourceSize": {
     "w": 291,
@@ -74,18 +74,18 @@
   },
   "void_skimmer_attack_b_02_team": {
    "frame": {
-    "x": 280,
-    "y": 409,
+    "x": 212,
+    "y": 417,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 115,
-    "y": 106,
+    "y": 99,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -98,18 +98,18 @@
   },
   "void_skimmer_attack_b_03": {
    "frame": {
-    "x": 252,
+    "x": 160,
     "y": 112,
     "w": 73,
-    "h": 99
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
-    "y": 100,
+    "y": 99,
     "w": 73,
-    "h": 99
+    "h": 100
    },
    "sourceSize": {
     "w": 291,
@@ -122,18 +122,18 @@
   },
   "void_skimmer_attack_b_03_team": {
    "frame": {
-    "x": 349,
-    "y": 409,
+    "x": 281,
+    "y": 417,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 115,
-    "y": 106,
+    "y": 99,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -146,18 +146,18 @@
   },
   "void_skimmer_attack_b_04": {
    "frame": {
-    "x": 94,
+    "x": 2,
     "y": 112,
     "w": 76,
-    "h": 99
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
-    "y": 99,
+    "y": 97,
     "w": 76,
-    "h": 99
+    "h": 101
    },
    "sourceSize": {
     "w": 291,
@@ -171,17 +171,17 @@
   "void_skimmer_attack_b_04_team": {
    "frame": {
     "x": 410,
-    "y": 317,
+    "y": 320,
     "w": 61,
-    "h": 85
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 104,
+    "y": 97,
     "w": 61,
-    "h": 85
+    "h": 92
    },
    "sourceSize": {
     "w": 291,
@@ -195,17 +195,17 @@
   "void_skimmer_attack_b_05": {
    "frame": {
     "x": 2,
-    "y": 215,
+    "y": 217,
     "w": 80,
-    "h": 98
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 99,
+    "y": 98,
     "w": 80,
-    "h": 98
+    "h": 99
    },
    "sourceSize": {
     "w": 291,
@@ -218,18 +218,18 @@
   },
   "void_skimmer_attack_b_05_team": {
    "frame": {
-    "x": 418,
-    "y": 409,
+    "x": 350,
+    "y": 417,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 123,
-    "y": 105,
+    "y": 98,
     "w": 65,
-    "h": 83
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -242,18 +242,18 @@
   },
   "void_skimmer_attack_b_06": {
    "frame": {
-    "x": 160,
-    "y": 215,
+    "x": 389,
+    "y": 112,
     "w": 98,
-    "h": 97
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 100,
+    "y": 98,
     "w": 98,
-    "h": 97
+    "h": 99
    },
    "sourceSize": {
     "w": 291,
@@ -266,18 +266,18 @@
   },
   "void_skimmer_attack_b_06_team": {
    "frame": {
-    "x": 2,
-    "y": 409,
+    "x": 71,
+    "y": 417,
     "w": 67,
-    "h": 84
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 125,
-    "y": 104,
+    "y": 98,
     "w": 67,
-    "h": 84
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -290,18 +290,18 @@
   },
   "void_skimmer_attack_b_07": {
    "frame": {
-    "x": 262,
-    "y": 215,
+    "x": 238,
+    "y": 217,
     "w": 85,
-    "h": 97
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 99,
+    "y": 98,
     "w": 85,
-    "h": 97
+    "h": 98
    },
    "sourceSize": {
     "w": 291,
@@ -314,18 +314,18 @@
   },
   "void_skimmer_attack_b_07_team": {
    "frame": {
-    "x": 210,
-    "y": 409,
+    "x": 142,
+    "y": 417,
     "w": 66,
-    "h": 83
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 125,
-    "y": 105,
+    "y": 98,
     "w": 66,
-    "h": 83
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -338,8 +338,8 @@
   },
   "void_skimmer_attack_b_08": {
    "frame": {
-    "x": 174,
-    "y": 112,
+    "x": 86,
+    "y": 217,
     "w": 74,
     "h": 99
    },
@@ -362,18 +362,18 @@
   },
   "void_skimmer_attack_b_08_team": {
    "frame": {
-    "x": 142,
-    "y": 409,
+    "x": 419,
+    "y": 417,
     "w": 64,
-    "h": 84
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 104,
+    "y": 99,
     "w": 64,
-    "h": 84
+    "h": 89
    },
    "sourceSize": {
     "w": 291,
@@ -386,7 +386,7 @@
   },
   "void_skimmer_attack_c_01": {
    "frame": {
-    "x": 226,
+    "x": 311,
     "y": 2,
     "w": 72,
     "h": 102
@@ -410,18 +410,18 @@
   },
   "void_skimmer_attack_c_01_team": {
    "frame": {
-    "x": 344,
-    "y": 317,
+    "x": 207,
+    "y": 320,
     "w": 62,
-    "h": 86
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 111,
-    "y": 100,
+    "y": 93,
     "w": 62,
-    "h": 86
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -458,18 +458,18 @@
   },
   "void_skimmer_attack_c_02_team": {
    "frame": {
-    "x": 2,
-    "y": 317,
+    "x": 140,
+    "y": 320,
     "w": 63,
-    "h": 88
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
-    "y": 97,
+    "y": 92,
     "w": 63,
-    "h": 88
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -506,18 +506,18 @@
   },
   "void_skimmer_attack_c_03_team": {
    "frame": {
-    "x": 417,
-    "y": 215,
+    "x": 393,
+    "y": 217,
     "w": 62,
-    "h": 89
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
-    "y": 96,
+    "y": 91,
     "w": 62,
-    "h": 89
+    "h": 94
    },
    "sourceSize": {
     "w": 291,
@@ -554,18 +554,18 @@
   },
   "void_skimmer_attack_c_04_team": {
    "frame": {
-    "x": 351,
-    "y": 215,
+    "x": 327,
+    "y": 217,
     "w": 62,
-    "h": 90
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 112,
-    "y": 99,
+    "y": 92,
     "w": 62,
-    "h": 90
+    "h": 97
    },
    "sourceSize": {
     "w": 291,
@@ -578,18 +578,18 @@
   },
   "void_skimmer_attack_c_05": {
    "frame": {
-    "x": 302,
+    "x": 226,
     "y": 2,
     "w": 81,
-    "h": 101
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 96,
+    "y": 95,
     "w": 81,
-    "h": 101
+    "h": 102
    },
    "sourceSize": {
     "w": 291,
@@ -602,18 +602,18 @@
   },
   "void_skimmer_attack_c_05_team": {
    "frame": {
-    "x": 208,
-    "y": 317,
+    "x": 2,
+    "y": 320,
     "w": 65,
-    "h": 86
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 116,
-    "y": 102,
+    "y": 95,
     "w": 65,
-    "h": 86
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -626,18 +626,18 @@
   },
   "void_skimmer_attack_c_06": {
    "frame": {
-    "x": 2,
-    "y": 112,
+    "x": 387,
+    "y": 2,
     "w": 88,
-    "h": 99
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 100,
+    "y": 98,
     "w": 88,
-    "h": 99
+    "h": 101
    },
    "sourceSize": {
     "w": 291,
@@ -650,18 +650,18 @@
   },
   "void_skimmer_attack_c_06_team": {
    "frame": {
-    "x": 138,
-    "y": 317,
+    "x": 273,
+    "y": 320,
     "w": 66,
-    "h": 86
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 104,
+    "y": 98,
     "w": 66,
-    "h": 86
+    "h": 92
    },
    "sourceSize": {
     "w": 291,
@@ -674,18 +674,18 @@
   },
   "void_skimmer_attack_c_07": {
    "frame": {
-    "x": 405,
+    "x": 313,
     "y": 112,
     "w": 72,
-    "h": 99
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 98,
+    "y": 97,
     "w": 72,
-    "h": 99
+    "h": 100
    },
    "sourceSize": {
     "w": 291,
@@ -698,18 +698,18 @@
   },
   "void_skimmer_attack_c_07_team": {
    "frame": {
-    "x": 69,
-    "y": 317,
+    "x": 71,
+    "y": 320,
     "w": 65,
-    "h": 87
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 118,
-    "y": 103,
+    "y": 97,
     "w": 65,
-    "h": 87
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -722,8 +722,8 @@
   },
   "void_skimmer_attack_c_08": {
    "frame": {
-    "x": 387,
-    "y": 2,
+    "x": 82,
+    "y": 112,
     "w": 74,
     "h": 101
    },
@@ -746,18 +746,18 @@
   },
   "void_skimmer_attack_c_08_team": {
    "frame": {
-    "x": 277,
-    "y": 317,
+    "x": 343,
+    "y": 320,
     "w": 63,
-    "h": 86
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 115,
-    "y": 102,
+    "y": 96,
     "w": 63,
-    "h": 86
+    "h": 92
    },
    "sourceSize": {
     "w": 291,
@@ -830,14 +830,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 512,
-   "h": 496
+   "h": 512
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.void_skimmer",
    "name": "Void Skimmer",
    "heightLu": 70,
-   "widthLu": 52.0,
+   "widthLu": 53.7,
    "pxPerLu": 1.23,
    "feetPx": [
     149.0,

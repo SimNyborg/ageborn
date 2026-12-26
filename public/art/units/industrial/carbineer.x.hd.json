@@ -1971,7 +1971,7 @@
    "visualId": "unit.carbineer",
    "name": "Carbineer",
    "heightLu": 68,
-   "widthLu": 46.7,
+   "widthLu": 47.2,
    "pxPerLu": 2.46,
    "feetPx": [
     224,
@@ -2500,9 +2500,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

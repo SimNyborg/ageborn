@@ -2,8 +2,8 @@
  "frames": {
   "spear_hunter_attack_b_01": {
    "frame": {
-    "x": 337,
-    "y": 108,
+    "x": 511,
+    "y": 111,
     "w": 117,
     "h": 93
    },
@@ -26,17 +26,17 @@
   },
   "spear_hunter_attack_b_01_team": {
    "frame": {
-    "x": 458,
-    "y": 108,
-    "w": 87,
+    "x": 97,
+    "y": 216,
+    "w": 86,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
+    "x": 102,
     "y": 75,
-    "w": 87,
+    "w": 86,
     "h": 92
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "spear_hunter_attack_b_02": {
    "frame": {
-    "x": 900,
-    "y": 2,
+    "x": 187,
+    "y": 216,
     "w": 119,
     "h": 89
    },
@@ -74,9 +74,9 @@
   },
   "spear_hunter_attack_b_02_team": {
    "frame": {
-    "x": 2,
-    "y": 111,
-    "w": 84,
+    "x": 310,
+    "y": 216,
+    "w": 82,
     "h": 87
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 104,
     "y": 80,
-    "w": 84,
+    "w": 82,
     "h": 87
    },
    "sourceSize": {
@@ -122,18 +122,18 @@
   },
   "spear_hunter_attack_b_03_team": {
    "frame": {
-    "x": 538,
+    "x": 459,
     "y": 2,
     "w": 88,
-    "h": 101
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 121,
-    "y": 69,
+    "y": 68,
     "w": 88,
-    "h": 101
+    "h": 102
    },
    "sourceSize": {
     "w": 283,
@@ -146,8 +146,8 @@
   },
   "spear_hunter_attack_b_04": {
    "frame": {
-    "x": 549,
-    "y": 107,
+    "x": 396,
+    "y": 216,
     "w": 137,
     "h": 84
    },
@@ -170,8 +170,8 @@
   },
   "spear_hunter_attack_b_04_team": {
    "frame": {
-    "x": 832,
-    "y": 102,
+    "x": 537,
+    "y": 216,
     "w": 100,
     "h": 83
    },
@@ -194,8 +194,8 @@
   },
   "spear_hunter_attack_b_05": {
    "frame": {
-    "x": 219,
-    "y": 108,
+    "x": 393,
+    "y": 111,
     "w": 114,
     "h": 94
    },
@@ -218,8 +218,8 @@
   },
   "spear_hunter_attack_b_05_team": {
    "frame": {
-    "x": 109,
-    "y": 109,
+    "x": 2,
+    "y": 216,
     "w": 91,
     "h": 92
    },
@@ -242,8 +242,8 @@
   },
   "spear_hunter_attack_c_00": {
    "frame": {
-    "x": 711,
-    "y": 105,
+    "x": 179,
+    "y": 111,
     "w": 117,
     "h": 97
    },
@@ -266,8 +266,8 @@
   },
   "spear_hunter_attack_c_00_team": {
    "frame": {
-    "x": 807,
-    "y": 2,
+    "x": 300,
+    "y": 111,
     "w": 89,
     "h": 96
    },
@@ -314,8 +314,8 @@
   },
   "spear_hunter_attack_c_01_team": {
    "frame": {
-    "x": 630,
-    "y": 2,
+    "x": 2,
+    "y": 111,
     "w": 77,
     "h": 101
    },
@@ -362,7 +362,7 @@
   },
   "spear_hunter_attack_c_02_team": {
    "frame": {
-    "x": 459,
+    "x": 551,
     "y": 2,
     "w": 75,
     "h": 102
@@ -410,8 +410,8 @@
   },
   "spear_hunter_attack_c_03_team": {
    "frame": {
-    "x": 711,
-    "y": 2,
+    "x": 83,
+    "y": 111,
     "w": 92,
     "h": 99
    },
@@ -491,8 +491,8 @@
   "image": "spear_hunter.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 204
+   "w": 640,
+   "h": 312
   },
   "scale": "1.5",
   "ageborn": {
@@ -538,21 +538,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 4,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spearTip": [
        [
@@ -588,8 +591,7 @@
         34.5
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 8,
@@ -665,9 +667,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

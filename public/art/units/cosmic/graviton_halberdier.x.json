@@ -833,7 +833,7 @@
    "visualId": "unit.graviton_halberdier",
    "name": "Graviton Halberdier",
    "heightLu": 72,
-   "widthLu": 104.5,
+   "widthLu": 104.1,
    "pxPerLu": 1.23,
    "feetPx": [
     155.0,
@@ -1014,9 +1014,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

@@ -2,8 +2,8 @@
  "frames": {
   "hoplite_attack_b_02": {
    "frame": {
-    "x": 381,
-    "y": 2,
+    "x": 131,
+    "y": 119,
     "w": 90,
     "h": 101
    },
@@ -26,8 +26,8 @@
   },
   "hoplite_attack_b_02_team": {
    "frame": {
-    "x": 75,
-    "y": 119,
+    "x": 2,
+    "y": 127,
     "w": 58,
     "h": 94
    },
@@ -50,8 +50,8 @@
   },
   "hoplite_attack_b_03": {
    "frame": {
-    "x": 662,
-    "y": 2,
+    "x": 622,
+    "y": 96,
     "w": 96,
     "h": 89
    },
@@ -74,8 +74,8 @@
   },
   "hoplite_attack_b_03_team": {
    "frame": {
-    "x": 2,
-    "y": 126,
+    "x": 722,
+    "y": 94,
     "w": 66,
     "h": 88
    },
@@ -98,8 +98,8 @@
   },
   "hoplite_attack_b_04": {
    "frame": {
-    "x": 345,
-    "y": 111,
+    "x": 288,
+    "y": 2,
     "w": 99,
     "h": 101
    },
@@ -122,7 +122,7 @@
   },
   "hoplite_attack_b_04_team": {
    "frame": {
-    "x": 541,
+    "x": 447,
     "y": 2,
     "w": 58,
     "h": 98
@@ -131,7 +131,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 112,
-    "y": 79,
+    "y": 78,
     "w": 58,
     "h": 98
    },
@@ -146,7 +146,7 @@
   },
   "hoplite_attack_b_05": {
    "frame": {
-    "x": 448,
+    "x": 324,
     "y": 107,
     "w": 113,
     "h": 100
@@ -170,8 +170,8 @@
   },
   "hoplite_attack_b_05_team": {
    "frame": {
-    "x": 475,
-    "y": 2,
+    "x": 441,
+    "y": 106,
     "w": 62,
     "h": 98
    },
@@ -194,8 +194,8 @@
   },
   "hoplite_attack_b_06": {
    "frame": {
-    "x": 837,
-    "y": 2,
+    "x": 866,
+    "y": 91,
     "w": 135,
     "h": 84
    },
@@ -218,17 +218,17 @@
   },
   "hoplite_attack_b_06_team": {
    "frame": {
-    "x": 762,
+    "x": 927,
     "y": 2,
-    "w": 71,
+    "w": 73,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
+    "x": 119,
     "y": 98,
-    "w": 71,
+    "w": 73,
     "h": 85
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "hoplite_attack_b_07": {
    "frame": {
-    "x": 894,
-    "y": 90,
+    "x": 804,
+    "y": 2,
     "w": 119,
-    "h": 84
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 116,
-    "y": 102,
+    "y": 101,
     "w": 119,
-    "h": 84
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -266,18 +266,18 @@
   },
   "hoplite_attack_b_07_team": {
    "frame": {
-    "x": 820,
-    "y": 91,
+    "x": 792,
+    "y": 93,
     "w": 70,
-    "h": 85
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 120,
-    "y": 98,
+    "y": 97,
     "w": 70,
-    "h": 85
+    "h": 86
    },
    "sourceSize": {
     "w": 257,
@@ -292,15 +292,15 @@
    "frame": {
     "x": 151,
     "y": 2,
-    "w": 78,
+    "w": 77,
     "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 106,
     "y": 73,
-    "w": 78,
+    "w": 77,
     "h": 112
    },
    "sourceSize": {
@@ -314,8 +314,8 @@
   },
   "hoplite_attack_c_02_team": {
    "frame": {
-    "x": 233,
-    "y": 114,
+    "x": 391,
+    "y": 2,
     "w": 52,
     "h": 100
    },
@@ -341,15 +341,15 @@
     "x": 2,
     "y": 2,
     "w": 69,
-    "h": 120
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 99,
-    "y": 59,
+    "y": 58,
     "w": 69,
-    "h": 120
+    "h": 121
    },
    "sourceSize": {
     "w": 257,
@@ -362,7 +362,7 @@
   },
   "hoplite_attack_c_03_team": {
    "frame": {
-    "x": 233,
+    "x": 232,
     "y": 2,
     "w": 52,
     "h": 108
@@ -410,8 +410,8 @@
   },
   "hoplite_attack_c_04_team": {
    "frame": {
-    "x": 289,
-    "y": 111,
+    "x": 75,
+    "y": 119,
     "w": 52,
     "h": 103
    },
@@ -434,8 +434,8 @@
   },
   "hoplite_attack_c_05": {
    "frame": {
-    "x": 289,
-    "y": 2,
+    "x": 232,
+    "y": 114,
     "w": 88,
     "h": 105
    },
@@ -458,7 +458,7 @@
   },
   "hoplite_attack_c_05_team": {
    "frame": {
-    "x": 603,
+    "x": 509,
     "y": 2,
     "w": 55,
     "h": 97
@@ -482,17 +482,17 @@
   },
   "hoplite_attack_c_06": {
    "frame": {
-    "x": 565,
+    "x": 507,
     "y": 104,
-    "w": 108,
+    "w": 111,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
+    "x": 114,
     "y": 97,
-    "w": 108,
+    "w": 111,
     "h": 97
    },
    "sourceSize": {
@@ -506,17 +506,17 @@
   },
   "hoplite_attack_c_06_team": {
    "frame": {
-    "x": 677,
-    "y": 95,
-    "w": 68,
+    "x": 733,
+    "y": 2,
+    "w": 67,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
+    "x": 117,
     "y": 93,
-    "w": 68,
+    "w": 67,
     "h": 87
    },
    "sourceSize": {
@@ -530,8 +530,8 @@
   },
   "hoplite_attack_c_07": {
    "frame": {
-    "x": 137,
-    "y": 119,
+    "x": 568,
+    "y": 2,
     "w": 90,
     "h": 90
    },
@@ -554,18 +554,18 @@
   },
   "hoplite_attack_c_07_team": {
    "frame": {
-    "x": 749,
-    "y": 95,
+    "x": 662,
+    "y": 2,
     "w": 67,
-    "h": 87
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 118,
-    "y": 93,
+    "y": 92,
     "w": 67,
-    "h": 87
+    "h": 88
    },
    "sourceSize": {
     "w": 257,
@@ -638,14 +638,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 1024,
-   "h": 216
+   "h": 224
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.hoplite",
    "name": "Hoplite",
    "heightLu": 68,
-   "widthLu": 55.3,
+   "widthLu": 54.9,
    "pxPerLu": 1.23,
    "feetPx": [
     131.0,
@@ -684,21 +684,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spearTip": [
        [
@@ -746,8 +749,7 @@
         73.1
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,
@@ -767,21 +769,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spearTip": [
        [
@@ -829,17 +834,14 @@
         73.1
        ]
       ]
-     },
-     "holdStep": 3
+     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

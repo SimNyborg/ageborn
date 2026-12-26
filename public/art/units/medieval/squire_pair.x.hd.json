@@ -2,8 +2,8 @@
  "frames": {
   "squire_pair_attack_b_02": {
    "frame": {
-    "x": 560,
-    "y": 378,
+    "x": 686,
+    "y": 2,
     "w": 114,
     "h": 222
    },
@@ -26,8 +26,8 @@
   },
   "squire_pair_attack_b_02_team": {
    "frame": {
-    "x": 928,
-    "y": 2,
+    "x": 530,
+    "y": 592,
     "w": 83,
     "h": 110
    },
@@ -51,7 +51,7 @@
   "squire_pair_attack_b_03": {
    "frame": {
     "x": 373,
-    "y": 192,
+    "y": 421,
     "w": 153,
     "h": 215
    },
@@ -74,9 +74,9 @@
   },
   "squire_pair_attack_b_03_team": {
    "frame": {
-    "x": 705,
-    "y": 117,
-    "w": 82,
+    "x": 934,
+    "y": 321,
+    "w": 80,
     "h": 115
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 166,
     "y": 203,
-    "w": 82,
+    "w": 80,
     "h": 115
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "squire_pair_attack_b_04_team": {
    "frame": {
-    "x": 705,
-    "y": 2,
-    "w": 85,
+    "x": 934,
+    "y": 206,
+    "w": 86,
     "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
+    "x": 180,
     "y": 209,
-    "w": 85,
+    "w": 86,
     "h": 111
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "squire_pair_attack_b_05_team": {
    "frame": {
-    "x": 373,
-    "y": 585,
+    "x": 590,
+    "y": 188,
     "w": 90,
     "h": 95
    },
@@ -194,17 +194,17 @@
   },
   "squire_pair_attack_b_06": {
    "frame": {
-    "x": 368,
-    "y": 2,
-    "w": 179,
+    "x": 219,
+    "y": 231,
+    "w": 180,
     "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 196,
     "y": 191,
-    "w": 179,
+    "w": 180,
     "h": 186
    },
    "sourceSize": {
@@ -219,7 +219,7 @@
   "squire_pair_attack_b_06_team": {
    "frame": {
     "x": 900,
-    "y": 225,
+    "y": 440,
     "w": 102,
     "h": 82
    },
@@ -242,8 +242,8 @@
   },
   "squire_pair_attack_b_07": {
    "frame": {
-    "x": 678,
-    "y": 378,
+    "x": 804,
+    "y": 2,
     "w": 116,
     "h": 208
    },
@@ -266,8 +266,8 @@
   },
   "squire_pair_attack_b_07_team": {
    "frame": {
-    "x": 798,
-    "y": 398,
+    "x": 792,
+    "y": 500,
     "w": 89,
     "h": 92
    },
@@ -290,8 +290,8 @@
   },
   "squire_pair_attack_b_08": {
    "frame": {
-    "x": 530,
-    "y": 192,
+    "x": 522,
+    "y": 2,
     "w": 160,
     "h": 182
    },
@@ -314,10 +314,10 @@
   },
   "squire_pair_attack_b_08_team": {
    "frame": {
-    "x": 793,
-    "y": 590,
+    "x": 617,
+    "y": 592,
     "w": 94,
-    "h": 91
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 187,
     "y": 233,
     "w": 94,
-    "h": 91
+    "h": 92
    },
    "sourceSize": {
     "w": 478,
@@ -338,8 +338,8 @@
   },
   "squire_pair_attack_c_01": {
    "frame": {
-    "x": 798,
-    "y": 2,
+    "x": 804,
+    "y": 214,
     "w": 126,
     "h": 188
    },
@@ -362,8 +362,8 @@
   },
   "squire_pair_attack_c_01_team": {
    "frame": {
-    "x": 694,
-    "y": 236,
+    "x": 801,
+    "y": 406,
     "w": 95,
     "h": 90
    },
@@ -386,8 +386,8 @@
   },
   "squire_pair_attack_c_02": {
    "frame": {
-    "x": 551,
-    "y": 2,
+    "x": 530,
+    "y": 402,
     "w": 150,
     "h": 186
    },
@@ -410,8 +410,8 @@
   },
   "squire_pair_attack_c_02_team": {
    "frame": {
-    "x": 467,
-    "y": 604,
+    "x": 684,
+    "y": 500,
     "w": 104,
     "h": 82
    },
@@ -437,15 +437,15 @@
     "x": 181,
     "y": 490,
     "w": 188,
-    "h": 180
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 93,
-    "y": 184,
+    "y": 185,
     "w": 188,
-    "h": 180
+    "h": 179
    },
    "sourceSize": {
     "w": 478,
@@ -458,8 +458,8 @@
   },
   "squire_pair_attack_c_03_team": {
    "frame": {
-    "x": 678,
-    "y": 590,
+    "x": 684,
+    "y": 228,
     "w": 111,
     "h": 90
    },
@@ -506,8 +506,8 @@
   },
   "squire_pair_attack_c_04_team": {
    "frame": {
-    "x": 891,
-    "y": 414,
+    "x": 715,
+    "y": 596,
     "w": 87,
     "h": 94
    },
@@ -530,8 +530,8 @@
   },
   "squire_pair_attack_c_05": {
    "frame": {
-    "x": 219,
-    "y": 231,
+    "x": 368,
+    "y": 2,
     "w": 150,
     "h": 222
    },
@@ -554,8 +554,8 @@
   },
   "squire_pair_attack_c_05_team": {
    "frame": {
-    "x": 900,
-    "y": 311,
+    "x": 590,
+    "y": 287,
     "w": 83,
     "h": 99
    },
@@ -578,8 +578,8 @@
   },
   "squire_pair_attack_c_06": {
    "frame": {
-    "x": 373,
-    "y": 411,
+    "x": 403,
+    "y": 228,
     "w": 183,
     "h": 170
    },
@@ -602,8 +602,8 @@
   },
   "squire_pair_attack_c_06_team": {
    "frame": {
-    "x": 798,
-    "y": 494,
+    "x": 893,
+    "y": 526,
     "w": 89,
     "h": 86
    },
@@ -650,8 +650,8 @@
   },
   "squire_pair_attack_c_07_team": {
    "frame": {
-    "x": 928,
-    "y": 116,
+    "x": 715,
+    "y": 322,
     "w": 82,
     "h": 105
    },
@@ -674,8 +674,8 @@
   },
   "squire_pair_attack_c_08": {
    "frame": {
-    "x": 798,
-    "y": 194,
+    "x": 924,
+    "y": 2,
     "w": 98,
     "h": 200
    },
@@ -698,8 +698,8 @@
   },
   "squire_pair_attack_c_08_team": {
    "frame": {
-    "x": 891,
-    "y": 512,
+    "x": 806,
+    "y": 596,
     "w": 83,
     "h": 94
    },
@@ -782,14 +782,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 1024,
-   "h": 688
+   "h": 704
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.squire_pair",
    "name": "Squires",
    "heightLu": 64,
-   "widthLu": 54.9,
+   "widthLu": 55.3,
    "pxPerLu": 2.46,
    "feetPx": [
     214,
@@ -827,23 +827,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "swordTip": [
        [
@@ -891,8 +894,7 @@
         43.6
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,
@@ -911,23 +913,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "swordTip": [
        [
@@ -975,8 +980,7 @@
         43.6
        ]
       ]
-     },
-     "holdStep": 3
+     }
     }
    },
    "team": {
