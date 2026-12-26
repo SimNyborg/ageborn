@@ -5360,6 +5360,18 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
   - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
 
+## Signatures drop 1 (R2F-CONTENT): words that teach what the rules do, and the War Path's teaching node (2026-12-25)
+
+- **The captions say what the sim does.** The Stagger caption: "Heavies outlast it" (every target is staggered; drop 1
+  pushes nobody). The Cover caption and the Shield Bearer's and Footman's texts: the hit is softer, not stopped (Cover
+  is a 25% cut). The Raider caption names no side's base, since it fires for either side's raider.
+- **A Strong line names only what the card beats:** the Discus Thrower's names the Rhodian Slingers and the supports,
+  not the Hoplite (18.5); the card detail's "Weak vs Infantry" row comes back with it.
+- **A number never breaks from its unit** in drop 1's own card texts: a no-break space before "s" (the form
+  `paths.en.json` uses). Live texts that drop 1 shows unchanged keep theirs until a `t()` rule or their owner's pass.
+- **A drop can patch War Path levels** (`MetaPatch.warPathLevels`: a level's tip and its bot level). Drop 1 uses it for
+  A18.17.9's teaching node: Stone L2 teaches "Hold at the flag, then Charge. The run-up builds only on Charge." The
+  War Path line's bot levels go in the same field (SIG-LEAD, after GATES' reads).
 
 ## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
 
@@ -5503,3 +5515,30 @@ screenshots in `docs/reports/cloud-founder35.md`.
 - **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
   floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
 - **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.
+
+## R2F: drop 1's fix round, the UI track (SIG-UI, r2f-ui; 2026-12-26)
+
+- **Every card screen shows the same class rows.** The card tips (the Album, the War Plan and every tile built by
+  `cardTile`) and the battle tray's tip use `detailCounterClasses`, the card detail's rows: a class that a signature's
+  Strong or Weak line contradicts is left out everywhere, not only on the detail. The measured class table stays as it
+  is, and live cards (no signature) keep their rows.
+- **A first-seen caption follows the camera, except a warning.** An event counts only while a troop it is about is in
+  view, and a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one
+  waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
+  Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
+  subject. A caption whose family no card of the match holds starts as before.
+
+## Signatures drop 1 (R2F-FIX, REVIEW round 6): Cover never blocks, and no class row comes back (2026-12-26)
+
+- **Correction to R2F-CONTENT's entry above:** the Discus Thrower's "Weak vs Infantry" row does not come back. Drop 1's
+  measured Weak vs cards for it (the Yeoman Archer, Cretan Archer and Atlatl Thrower) are all Ranged, so the class
+  table gives it no Weak class row before any line is read; the Hoplite in its old Strong line hid nothing. The
+  Strong line fix stands, the detail shows "Strong vs Support" only, and a UI test pins that. An Infantry row would be
+  a counter-data change that moves the content, so it waits for the post-switch list (PLAN 10.9).
+- **A shield's shot lands softer; "block" is a body in the way.** The game already uses "block" for a melee troop that
+  stops a raider or a ram ("Anything that blocks it wins", "Fights units only when blocked"), so the seven drop-1 Weak
+  lines that gave a Cover card the reason "blocks" now read "(its arrows land softer)" and the like: the Shield
+  Bearer's own words, one shape for all seven, true to the 25% cut. Not "blunts", the verdict's example: Blunt is a
+  keyword (less damage to armored targets). The drop-1 test checks every Weak line that names a Cover card, the Cover
+  rule and the Cover cards' own texts for block, stop, glance off and stick in, and that each bracketed reason says
+  "lands softer". "Blocker" (the melee troop) is allowed.

@@ -328,6 +328,13 @@ export interface CaptionGate {
    * does to another text (back in the queue if it was hardly read; an urgent one waits there only until its `until`).
    */
   moment?: boolean;
+  /**
+   * Whether a troop is in the camera's view now (R2F, UI S3-6: a waiting Cover caption once showed with no shield troop
+   * in view). An event counts only while a troop it is about is in view, and a caption starts only while a troop of its
+   * family is (a carried one waits for that; a fresh one within its 15 s). The urgent warnings skip both: they warn
+   * about the player's gate and lane wherever the camera is. Absent (a run without a view): every troop is in view.
+   */
+  inView?: (id: number) => boolean;
 }
 
 export interface SignatureCaptionsOptions {
@@ -500,6 +507,8 @@ export class SignatureCaptions {
     for (const e of i.events) {
       const met = this.met(e, i);
       if (met === null || this.seen(met.family) || this.current?.caption.family === met.family) continue;
+      // met off screen: it does not count (the next one in view does); a warning counts wherever it happens
+      if (gate.inView && !URGENT.has(met.family) && !this.eventInView(e, gate.inView)) continue;
       // met again while it waits: its wait starts over (it still says what it met first; a warning waits for the later moment)
       const same = this.pending.find((p) => p.family === met.family);
       if (same) {
@@ -541,7 +550,9 @@ export class SignatureCaptions {
       return { show: this.start(this.pending.findIndex((p) => URGENT.has(p.family)), tick), ended };
     }
     if (this.quiet || this.current || busy || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
-    const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
+    // a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one waits
+    // within its 15 s, and one whose family no card holds, a drop's own line, starts as it did)
+    const k = this.pending.findIndex((p) => (p.carried ? this.onField(p.family, i, gate.inView) : !gate.inView || !this.held(p.family, i) || this.onField(p.family, i, gate.inView)));
     if (k < 0) return { show: null, ended };
     return { show: this.start(k, tick), ended };
   }
@@ -726,13 +737,54 @@ export class SignatureCaptions {
 
   /**
    * A unit of the family stands on the field (either side; the Square's: a line troop; drop 3's hardlight wall and
-   * primed caption: a hardlight or primed card): a carried caption shows only then.
+   * primed caption: a hardlight or primed card; Hardened and the aimed shot: a card with the trait), and, with a view,
+   * in view (R2F, UI S3-6): a carried caption shows only then.
    */
-  private onField(f: SigCaptionFamily, i: TickInput): boolean {
+  private onField(f: SigCaptionFamily, i: TickInput, inView?: (id: number) => boolean): boolean {
     const t = this.traitsOf(i);
-    return i.state.units.some((u) =>
-      f === 'square' ? t.line.has(u.card) : f === 'coverHardlight' ? t.hardlight.has(u.card) : f === 'primed' ? t.primed.has(u.card) : t.family.get(u.card) === f,
-    );
+    return i.state.units.some((u) => this.ofFamily(f, u.card, t) && (!inView || inView(u.id)));
+  }
+
+  /** The card fires `f`'s caption by what it is (its family, or the trait the caption is about). */
+  private ofFamily(f: SigCaptionFamily, card: string, t: CaptionTraits): boolean {
+    if (f === 'square') return t.line.has(card);
+    if (f === 'coverHardlight') return t.hardlight.has(card);
+    if (f === 'primed') return t.primed.has(card);
+    if (f === 'hardened' && t.hardened.has(card)) return true;
+    if (f === 'aimedShot' && t.aim.has(card)) return true;
+    return t.family.get(card) === f;
+  }
+
+  /** Some card of the match's content belongs to `f` (a caption only another card's line fires has none on the field). */
+  private held(f: SigCaptionFamily, i: TickInput): boolean {
+    const t = this.traitsOf(i);
+    return Object.keys(i.config.content.units).some((card) => this.ofFamily(f, card, t));
+  }
+
+  /** A troop the event is about is in view: the charger, the shield and its target, the formation, the raider and the shooter it passed, the trampler and its victim, the burning troop, the attacker, the Hardened troop. */
+  private eventInView(e: SimEvent, inView: (id: number) => boolean): boolean {
+    switch (e.e) {
+      case 'glanced':
+        return inView(e.by) || inView(e.id);
+      case 'formed':
+        return e.ids.some((id) => inView(id));
+      case 'raidPast':
+        return inView(e.id) || inView(e.pastId);
+      case 'trampled':
+        return inView(e.id) || inView(e.by);
+      case 'hit':
+        return inView(e.targetId);
+      case 'charged':
+      case 'hardlight':
+      case 'testudo':
+      case 'statusApplied':
+      case 'attackStarted':
+      case 'plundered':
+      case 'primed':
+        return inView(e.id);
+      default:
+        return true;
+    }
   }
 
   private traitsOf(i: TickInput): CaptionTraits {
