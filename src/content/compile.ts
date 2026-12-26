@@ -35,7 +35,7 @@ import { BP, CENTI, MILLI, TICK_MS, msToTicks, mulDiv, roundDiv } from '@/core/f
 import { fortEconomyOf } from '@/core/fortPads';
 import { addStructureMods, compileForts } from '@/core/forts';
 import { hashCanonical } from '@/core/hash';
-import { AGE_ORDER, agesIn, buildAges } from './ages';
+import { CONTENT_AGE_ORDER, agesIn, buildAges } from './ages';
 import { strongWeak } from './counters/matrix';
 import { FORMAT_ORDER } from './formats';
 import { gateMeta } from './gate';
@@ -225,7 +225,7 @@ function wpOrder(p: PowerDef): number {
 }
 
 function sortPowers(list: PowerDef[]): PowerDef[] {
-  const age = (p: PowerDef): number => AGE_ORDER.indexOf(p.age);
+  const age = (p: PowerDef): number => CONTENT_AGE_ORDER.indexOf(p.age);
   const source = (p: PowerDef): number => (p.source === 'starter' ? 0 : p.source === 'road' ? 1 : 2);
   const slot = (p: PowerDef): number => (p.slot === 'home' ? 0 : 1);
   return list
@@ -340,7 +340,7 @@ export function compileIntegers(
     const turret: IntTurret = { cost, sellRefund: mulDiv(cost, e.sellRefundBp, BP), attack: intAttack(t.attack, battle.windupPct.turret) };
     out.turrets[t.id] = turret;
   }
-  for (const id of AGE_ORDER) {
+  for (const id of CONTENT_AGE_ORDER) {
     const a = ages[id] as AgeDef | undefined;
     if (!a) continue;
     out.baseHp[id] = a.baseHp * CENTI;

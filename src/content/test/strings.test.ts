@@ -11,6 +11,7 @@ import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import { mintContentFor } from '../mint';
 import { MERGE15_AGE_KEYS } from '../raw/merge15';
+import { SHOGUN, SHOGUN_MIN_DROP } from '../raw/shogun';
 import { ranks } from '../raw/ranks';
 import {
   THEMED_AGES,
@@ -93,6 +94,11 @@ function referencedKeys(): string[] {
   const merged = contentFor({ signatures: 0, merge15: true });
   for (const d of [...Object.values(merged.units), ...Object.values(merged.turrets), ...Object.values(merged.forts)]) keys.push(d.nameKey, d.descKey);
   keys.push(...Object.values(MERGE15_AGE_KEYS));
+  // Item 15's phase 3: the Samurai Age behind its switch (its cards with their signature lines, the levy, the age lines)
+  const shogun = contentFor({ signatures: SHOGUN_MIN_DROP, shogun: true });
+  keys.push(...signatureStringKeys(shogun, SHOGUN_MIN_DROP));
+  for (const d of [...Object.values(shogun.units), ...Object.values(shogun.turrets), ...Object.values(shogun.powers), ...Object.values(shogun.forts)]) keys.push(d.nameKey, d.descKey);
+  keys.push(ageNameKey(SHOGUN), ageMechanicKey(SHOGUN), ageFlavourKey(SHOGUN));
   // Queue item 42: the Mints behind the LIVE_MINT switch
   for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();

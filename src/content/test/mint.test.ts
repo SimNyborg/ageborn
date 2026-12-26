@@ -37,7 +37,7 @@ describe('the Mint content', () => {
   });
 
   it('every Mint has its strings', async () => {
-    const en = (await import('@/i18n/content.en.json')).default as { card: Record<string, { name: string; desc: string }> };
+    const en = (await import('@/i18n/content.en.json')).default as unknown as { card: Record<string, { name: string; desc?: string }> };
     for (const id of MINT_IDS) {
       expect(en.card[id]?.name).toBeTruthy();
       expect(en.card[id]?.desc).toMatch(/25 gold every 10 s/);

@@ -1020,7 +1020,149 @@
     "meteor_drizzle": { "name": "Meteor Drizzle", "desc": "Whole lane, no aim: a small meteor falls on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "pulsar_pulse": { "name": "Lighthouse Sweep", "desc": "A pulsar beam sweeps your half once: up to 6 enemies in the zone, ground and air, take a blast and are stunned for 2 s (Legendaries half as long)." },
     "star_bulwark": { "name": "Crater Bunker", "desc": "A bunker dug into a crater's rim. It stops enemy ground units in front of your turrets, and your troops just behind it take 20% less damage from ranged attacks. Heavies break walls twice as fast; it crumbles after a minute." },
-    "stardust_snare": { "name": "Glitter Trap", "desc": "Glittering stardust on a Home pad: four times, the first enemy to reach it is stung and slowed for 2 s. Never hits air." }
+    "stardust_snare": { "name": "Glitter Trap", "desc": "Glittering stardust on a Home pad: four times, the first enemy to reach it is stung and slowed for 2 s. Never hits air." },
+    "foot_samurai": {
+      "name": "Foot Samurai",
+      "sig": { "desc": "First Cut: while its sword is sheathed, it strikes first when an enemy troop steps into reach, for double damage, and spoils that troop's swing. It sheathes again 6 s later, once no enemy is near. A melee hit that lands first spends the cut: longer reach beats it." },
+      "strong": "The first swing of chargers, leapers and big hitters walking in, and raiders it blocks and cuts.",
+      "weak": "Cheap troops that take the cut and reach that strikes first: the Pike Pair, the Whistle Archer and the Pot Lobber."
+    },
+    "whistle_archer": {
+      "name": "Whistle Archer",
+      "sig": { "desc": "Its whistling arrows mark the target for 2 s: it takes 10% more damage, and your long-range troops reach it from 100 further. Hits ground and air." },
+      "strong": "Marking targets for the Far Shot, the War Kite and the Province Breaker, and shooting air.",
+      "weak": "Bamboo it cannot shoot through and fast melee: the Bamboo Bearer, the Stirrup Spear and the Far Shot."
+    },
+    "stirrup_spear": {
+      "name": "Stirrup Spear",
+      "sig": { "desc": "After a clear run on Charge it charges: it moves faster, and its spear's first hit deals double damage and knocks the target back. A slow ends the charge, and a ready samurai spoils its swing." },
+      "strong": "Shooters in an open lane, and a wedge with a second Stirrup Spear.",
+      "weak": "Braced blades and the ball that goes through: the Naginata Sweeper, the Teppo Gunner and the Pike Pair."
+    },
+    "taketaba_bearer": {
+      "name": "Bamboo Bearer",
+      "sig": { "desc": "Carries a bundle of green bamboo and plants it under fire: it and the troops just behind take 25% less from bullets and arrows shot straight at them. Arcs, splash and melee pass." },
+      "strong": "Matchlocks and straight arrows, and the Fusilier's bullets one age up.",
+      "weak": "Arcs, mallets and splash: the Pot Lobber, the Gate Mallet and the Far Shot."
+    },
+    "horo_rider": {
+      "name": "Horo Rider",
+      "sig": { "desc": "Raider on a horse: rides past shooters and supports for the base, where it deals double. Anything that blocks it wins." },
+      "strong": "Armies of shooters and supports, and turtles that leave the lane open.",
+      "weak": "Any troop that stands in its way: the Foot Samurai, the Pike Pair and the Bamboo Bearer."
+    },
+    "pike_pair": {
+      "name": "Pike Pair",
+      "sig": { "desc": "Squad ×2: one card trains two pikemen with long pikes. They strike from 70 away, before a sword can reach them. Each is weak alone; splash and sweeps hit them all." },
+      "strong": "Swordsmen, whose cut it spends by hitting first, and lone melee walking in.",
+      "weak": "Splash, mallets and charges: the Pot Lobber, the Gate Mallet and the Stirrup Spear."
+    },
+    "pot_lobber": {
+      "name": "Pot Lobber",
+      "sig": { "desc": "Lobs clay powder pots over the front for splash. Arcs fall behind shields. Cannot hit air." },
+      "strong": "Clumps, files of pikes and walls of bamboo.",
+      "weak": "Anything that reaches it fast or from further: the Stirrup Spear, the Far Shot and the Whistle Archer."
+    },
+    "gate_mallet": {
+      "name": "Gate Mallet",
+      "sig": { "desc": "Its oak siege mallet smashes through: hits ignore cover and armor, and break shields." },
+      "strong": "Walls of bamboo, and the shields and hardened hides of other ages.",
+      "weak": "Braced answers that hit armor hard: the Teppo Gunner, the Naginata Sweeper and the Lineage Reciter."
+    },
+    "teppo_gunner": {
+      "name": "Teppo Gunner",
+      "sig": { "desc": "Fires one heavy matchlock ball that goes through its target into the enemy behind it. Deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses. Hits ground and air." },
+      "strong": "Stirrup Spears and the rider behind them, Gate Mallets and the heavy horse of other ages.",
+      "weak": "Bamboo, a cut at close range and quick arrows: the Bamboo Bearer, the Foot Samurai and the Whistle Archer."
+    },
+    "naginata_sweeper": {
+      "name": "Naginata Sweeper",
+      "sig": { "desc": "Its sweeps cut at the legs: the target is 30% slower for 2 s and cannot charge. Deals triple damage to armored and mech targets and goes for them first. Brace: immune to knockback and charge bonuses." },
+      "strong": "Chargers, which it slows out of their run, Heavies and the Castle Lord.",
+      "weak": "Light troops it barely scratches: the Foot Samurai, the Whistle Archer and the Pot Lobber."
+    },
+    "wound_doctor": {
+      "name": "Wound Doctor",
+      "sig": { "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line." },
+      "strong": "Long fights and a Stirrup Spear push.",
+      "weak": "Fire and arcs from far back, and a charge that reaches it: the War Kite, the Far Shot and the Stirrup Spear."
+    },
+    "conch_signaller": {
+      "name": "Conch Signaller",
+      "sig": { "desc": "Support. Every 11 s the conch sounds the advance: up to eight allies nearby move 20% faster and hit 15% harder for 4 s. Stays behind the front line." },
+      "strong": "Getting chargers to their run and pikes to the front at once.",
+      "weak": "Arcs and fire from far back: the Far Shot, the Province Breaker and the War Kite."
+    },
+    "rice_steward": {
+      "name": "Rice Steward",
+      "sig": { "desc": "Summoner: sends a Rice Porter forward every 8 s at no gold cost (up to two at a time). Rice Porters use no population, pay no bounty and always march." },
+      "strong": "Single big hitters, first cuts and charges, which its porters take.",
+      "weak": "Splash and arcs over the porters: the Pot Lobber, the War Kite and the Far Shot."
+    },
+    "far_shot": {
+      "name": "Far Shot",
+      "sig": { "desc": "Long range: shoots high arcs from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
+      "strong": "Held lines, walls of bamboo and files of pikes.",
+      "weak": "A charge that reaches it and a gun that outranges it: the Stirrup Spear and the Province Breaker."
+    },
+    "province_breaker": {
+      "name": "Province Breaker",
+      "sig": { "desc": "Siege range: its breech-loading gun fires a heavy ball from very far back for big splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." },
+      "strong": "Held lines and turtles.",
+      "weak": "Anything that gets inside its reach: the Stirrup Spear and the Lineage Reciter."
+    },
+    "wall_miners": {
+      "name": "Wall Miners",
+      "sig": { "desc": "On Charge they dig in, tunnel under the lane and come up 40 before the enemy gate after a warning, then dig into the base. Melee at the gate catches them as they surface." },
+      "strong": "Defences of turrets alone, and slow armies.",
+      "weak": "Melee waiting at the gate: the Foot Samurai, the Pike Pair and the Gate Mallet."
+    },
+    "war_kite": {
+      "name": "War Kite",
+      "sig": { "desc": "Its crew flies a great kite, and the lookout aboard lobs fire pots over shields: splash, and every troop hit burns for 3 s and heals half as much. Kill the crew and the kite comes down. Cannot hit air." },
+      "strong": "Shield walls, pike files and healed pushes.",
+      "weak": "Anything that reaches the crew: the Stirrup Spear, the Far Shot and the Lineage Reciter."
+    },
+    "lineage_reciter": {
+      "name": "Lineage Reciter",
+      "sig": { "desc": "Goes for armored foes first and keeps cutting the same one: each hit on it deals 30% more, up to ×2.5. A new foe or a stun starts it over." },
+      "strong": "Heavies and Legendaries, one at a time.",
+      "weak": "Reach, a ball through the armor and braced sweeps: the Pike Pair, the Teppo Gunner and the Naginata Sweeper."
+    },
+    "castle_lord": {
+      "name": "Castle Lord",
+      "sig": { "desc": "Rides through small and medium troops without Brace; each he passes takes half his blow and loses its swing. Braced and large troops, forts and the base stop him." },
+      "strong": "Squads, and files of infantry and shooters.",
+      "weak": "Braced and large troops that stop him: the Naginata Sweeper, the Teppo Gunner and the Gate Mallet."
+    },
+    "banner_taker": {
+      "name": "Banner Taker",
+      "sig": { "desc": "His long blade hits two. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." },
+      "strong": "Squads and cheap troops, and a front that is already broken.",
+      "weak": "Answers that hit armor hard before his pole fills: the Teppo Gunner, the Naginata Sweeper and the Lineage Reciter."
+    },
+    "rice_porter": { "name": "Rice Porter", "desc": "A porter of the baggage train with a straw rice bale on his back, sent by a Rice Steward. He always marches." },
+    "ashigaru_levy": { "name": "Levy Recruit", "desc": "A recruit in a war hat with a short sword, sent by a Barracks Row. He always marches." },
+    "arrow_slit": { "name": "Arrow Slit", "desc": "Archers behind the keep's loopholes shoot one enemy at a time. Hits ground and air." },
+    "stone_drop": { "name": "Stone Drop", "desc": "Drops a heavy stone on up to 2 ground enemies right at your gate, stunning them for 0.3 s." },
+    "gun_loophole": { "name": "Gun Loophole", "desc": "Turret: a square gun port fires a heavy ball that goes through its target into one more ground enemy behind it. Goes for armored targets first." },
+    "bomb_sling": { "name": "Bomb Sling", "desc": "A rope sling throws clay pots in a high arc over the wall for splash. Cannot hit close targets, or air." },
+    "long_gallery": { "name": "Long Gallery", "desc": "Archers along a roofed gallery shoot down the wall's face at up to 5 ground enemies, nearest your gate first." },
+    "fence_volley": { "name": "Fence Volley", "desc": "Matchlocks behind a horse fence fire as one: the front enemy and up to 2 behind it are hit and stunned for 0.4 s. Hits ground and air." },
+    "powder_pots": { "name": "Powder Pots", "desc": "Clay powder pots rain on a stretch of your half, splashing up to 3 ground enemies each." },
+    "flooded_paddies": { "name": "Flooded Paddies", "desc": "The paddies in your half flood and snare up to 6 ground enemies for 8 s: they move and attack slower." },
+    "pikes_down": { "name": "Pikes Down", "desc": "A hidden line of pikemen rises and beats their pikes down across a short stretch of your half, hitting up to 2 ground enemies once." },
+    "big_drum": { "name": "Big Drum", "desc": "The war drum booms once in your half: up to 5 ground enemies in the zone are hurt, dazed and stop for 2 s (Legendaries 1 s)." },
+    "tall_grass": { "name": "Tall Grass", "desc": "Lure and ambush: three ready Foot Samurai rise from the grass just behind the enemy front line." },
+    "war_fan": { "name": "War Fan", "desc": "Your 8 frontmost units deal 30% more damage, attack 15% faster and move 20% faster for 12 s." },
+    "first_arrows": { "name": "First Arrows", "desc": "Whole lane, no aim: one whistling arrow, then the volley that opens the battle falls on up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
+    "morning_fog": { "name": "Morning Fog", "desc": "River fog rolls over your army, as the chronicles tell it: enemy ranged and turret shots from or into it miss half the time." },
+    "earthen_wall": { "name": "Earthen Wall", "desc": "A wall of rammed earth under a tile cap. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast." },
+    "horse_fence": { "name": "Horse Fence", "desc": "A palisade against horses on a pad. Your ground troops just behind it take 20% less damage from ranged attacks." },
+    "corner_tower": { "name": "Corner Tower", "desc": "A field tower on a Home pad, at the wall's corner. Its archer shoots ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
+    "barracks_row": { "name": "Barracks Row", "desc": "The long row-houses of a lord's foot soldiers send a Levy Recruit every 10 s, one at a time. Levies always march and pay no bounty. It stops in Siege." },
+    "water_chestnuts": { "name": "Water Chestnuts", "desc": "The spiky dried seeds of the water caltrop, scattered on a Home pad. Six small charges, each a little damage and a slow; never hits air." },
+    "covered_pit": { "name": "Covered Pit", "desc": "A pit under a mat of earth on a Home pad, always visible. The first enemy ground unit to fall in is hurt hard and badly slowed. One charge; never hits air." }
   },
   "skin": {
     "greenwood_archer": { "name": "Greenwood Archer", "look": "Feathered cap and a leaf cloak" },
@@ -1068,7 +1210,12 @@
     "industrial": { "name": "Industrial Age", "mechanic": "Mech heavies, marking support, exploding runners, stun chains and a crewed Legendary", "flavour": "Steam, rail and landships grinding across the trenches." },
     "modern": { "name": "Modern Age", "mechanic": "Air as a regular option, suppression and called strikes" },
     "future": { "name": "Future Age", "mechanic": "Energy shields, EMP stuns and time control", "m15": { "mechanic": "Energy shields, EMP stuns, blinks, time control and called strikes", "flavour": "The future we were promised: dome cities, jetpacks and a base on the Moon." } },
-    "cosmic": { "name": "Cosmic Age", "mechanic": "Blink skirmishers, shield projectors and an air Legendary with called strikes" }
+    "cosmic": { "name": "Cosmic Age", "mechanic": "Blink skirmishers, shield projectors and an air Legendary with called strikes" },
+    "shogun": {
+      "name": "Samurai Age",
+      "flavour": "Japan's warring states: castles on stone plinths, swords worn edge-up and, from 1543, matchlocks.",
+      "mechanic": "Swords that cut first, long pikes, bamboo against bullets and miners under the walls."
+    }
   },
   "format": {
     "tutorial": { "name": "Training", "desc": "Stone Age to Future Age, no clock." },
@@ -1421,6 +1568,8 @@
     "spotting": { "name": "Spotting", "rule": "Mortars and cannon fire at what it marks first, even from a little beyond their range." },
     "fuse": { "name": "Fuse", "rule": "Its hit sticks a charge that blows a moment later on the target and the troops beside it. Stop the troop that stuck it before then, with a kill, a stun or a power, and it fizzles." },
     "dive": { "name": "Dive", "rule": "Every few seconds it marks the biggest group of standing troops (holding, queued or fighting) and strikes there a moment later. Troops on the move are never its mark. Shoot it down first." }
+,
+    "draw": { "name": "First Cut", "rule": "A ready swordsman strikes first when an enemy steps into reach: double damage, and the enemy's swing is spoiled. It sheathes again once the fight around it is over. A melee hit that lands first spends the cut: longer reach beats it." }
   },
   "formation": {
     "shieldWall": { "name": "Shield Wall", "rule": "Two or more shield troops side by side: their cover reaches further back and stops more." },

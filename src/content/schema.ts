@@ -28,7 +28,7 @@ import type { AgeId, CapsuleTier, CardId, Rarity, RoleGroup } from '@/contracts/
 import type { Loadout } from '@/contracts/sim';
 import { BP, LANE_MLU, MILLI, TICK_MS } from '@/core/fixed';
 import { skinnedVisualId } from '@/core/ids';
-import { AGE_ORDER } from './ages';
+import { AGE_ORDER, CONTENT_AGE_ORDER, SHOGUN } from './ages';
 import type { RawContent } from './raw/types';
 import { isReleased } from './release';
 import { roadAmber } from './trophyRoad';
@@ -48,7 +48,8 @@ const key = v.pipe(v.string(), v.regex(/^[a-zA-Z][\w.]*$/, 'i18n keys are dot pa
 const visual = v.pipe(v.string(), v.regex(/^[a-z]+\.[\w@.]+$/, 'visual ids look like "unit.bonker"'));
 const sound = v.pipe(v.string(), v.minLength(1));
 
-const AGE = v.picklist(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
+// Every age a build may hold, the pending Samurai Age included (`CONTENT_AGE_ORDER`); `checkAgeKeys` keeps it out of live
+const AGE = v.picklist(CONTENT_AGE_ORDER);
 const RARITY = v.picklist(['common', 'rare', 'epic', 'legendary']);
 const SKIN_RARITY = v.picklist(['rare', 'epic', 'legendary']);
 const FORMAT = v.picklist(['tutorial', 'short', 'standard', 'full', 'last']);
@@ -199,6 +200,8 @@ export const AbilitySchema = v.variant('kind', [
     kind: v.literal('dive'), everyMs: pos, searchLu: pos, minTargets: pos, telegraphMs: pos, shape: v.picklist(['bomb', 'strafe']),
     halfLu: pos, damage: pos, dmgType: DMG, maxTargets: pos, sideLockoutMs: nonNeg, escortLu: v.optional(pos),
   }),
+  // The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2; its rules in checkSignatures)
+  v.strictObject({ kind: v.literal('draw'), readyMs: pos, sheatheMs: pos, multBp: bp, drawMs: pos, clearLu: pos }),
 ]);
 
 const FORMATION_ROLE = v.picklist(['cover', 'shove', 'reach', 'charger', 'beast', 'line']);
@@ -207,6 +210,7 @@ const SIGNATURE_FAMILY = v.picklist([
   'burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'fuse', 'dive',
   'leap', 'ricochet', 'pierce', 'cleave', 'cone', 'lob', 'longRange', 'volley', 'reach', 'snag', 'sunder', 'hook', 'barrier',
   'frenzy', 'aura', 'dread', 'heal', 'summon', 'callIn', 'daze', 'emp', 'riders', 'deathBlast', 'squad', 'siege', 'flying',
+  'draw',
 ]);
 
 /** A card's signature (A18.17.1): presentation and gates only. */
@@ -1533,11 +1537,11 @@ function checkTurretPaths(issues: Issues, c: Content): void {
  * with the same order rules, a rope from the first step, their Final Bell after the last step, and no
  * `endByMs` (the Bell ends them). Other windows keep today's Siege.
  */
-function checkEscalation(issues: Issues, key: string, f: Content['formats'][string]): void {
+function checkEscalation(issues: Issues, key: string, f: Content['formats'][string], c: Content): void {
   const p = `formats.${key}`;
   const steps = f.escalation;
   if (f.kind === 'untimed') {
-    issues.check(f.ages.length === 7, p, 'Last Base Standing is 7 ages (A2.10.1)');
+    issues.check(f.ages.length === fullLength(c), p, `Last Base Standing is ${fullLength(c)} ages (A2.10.1; 8 with the Samurai Age)`);
     issues.check(steps !== undefined && steps.length > 0, p, 'an untimed format has Siege steps (A2.10.1)');
   }
   if (!steps) {
@@ -1598,15 +1602,26 @@ function cardKey(c: Content, id: string, key: string, part: 'name' | 'desc'): bo
 
 /**
  * The content's age list is `AGE_ORDER` itself, or `AGE_ORDER` with retired ages left out (item 15's merged build ends
- * at the Future), and every record by age holds exactly those ages.
+ * at the Future) and pending ages added at their place (`CONTENT_AGE_ORDER`: the Samurai Age's overlay), and every
+ * record by age holds exactly those ages.
  */
+/** The full window's length: 7 ages, 8 with the Samurai Age (`item15-samurai-age.md` 1.3). */
+function fullLength(c: Content): number {
+  return c.order.ages.includes(SHOGUN) ? 8 : 7;
+}
+
+/** The Samurai Age's region set tile node (`item15-samurai-age.md` 7.4). */
+const SHOGUN_ROAD_NODE = 4350;
+
 function checkAgeKeys(issues: Issues, c: Content): void {
   const list = c.order.ages;
-  const pos = list.map((a) => AGE_ORDER.indexOf(a));
-  issues.check(list.length > 0 && pos.every((x, i) => x >= 0 && (i === 0 || x > (pos[i - 1] as number))), 'order.ages', 'the ages are AGE_ORDER in order, retired ages left out');
-  // An age may be left out only where another age holds its kit (item 15's merged Future, `rosterShape.kits`).
+  const pos = list.map((a) => CONTENT_AGE_ORDER.indexOf(a));
+  issues.check(list.length > 0 && pos.every((x, i) => x >= 0 && (i === 0 || x > (pos[i - 1] as number))), 'order.ages', 'the ages are CONTENT_AGE_ORDER in order, retired ages left out');
+  // An age may be left out only where another age holds its kit (item 15's merged Future, `rosterShape.kits`); a
+  // pending age brings a kit of its own.
   const kits = list.reduce((n, a) => n + (c.rosterShape[a]?.kits ?? 1), 0);
-  issues.check(kits === AGE_ORDER.length, 'order.ages', `the ages hold every age kit of AGE_ORDER (${kits} of ${AGE_ORDER.length})`);
+  const kitsWant = AGE_ORDER.length + (list.includes(SHOGUN) ? 1 : 0);
+  issues.check(kits === kitsWant, 'order.ages', `the ages hold every age kit of AGE_ORDER and the pending ages (${kits} of ${kitsWant})`);
   issues.check(list[0] === AGE_ORDER[0], 'order.ages', 'the first age is the Stone Age');
   // Album groups (item 15's crews): every collectable card of the age in exactly one group, and no other card.
   for (const age of list) {
@@ -1661,10 +1676,10 @@ function checkAgesAndFormats(issues: Issues, c: Content): void {
     }
     if (f.kind === 'short') issues.check(f.ages.length === 3, `formats.${key}`, 'Short War is 3 ages (A18.3.4)');
     if (f.kind === 'standard') issues.check(f.ages.length === 5, `formats.${key}`, 'Standard War is 5 ages (A18.3.4)');
-    if (f.kind === 'full') issues.check(f.ages.length === 7, `formats.${key}`, 'Full War is 7 ages (A18.3.4)');
+    if (f.kind === 'full') issues.check(f.ages.length === fullLength(c), `formats.${key}`, `Full War is ${fullLength(c)} ages (A18.3.4; 8 with the Samurai Age)`);
     const t = [f.overdriveMs, f.siegeMs, f.finalBellMs].filter((x): x is number => x !== null);
     issues.check(t.every((x, i) => i === 0 || x > (t[i - 1] as number)), `formats.${key}`, 'phases are in order');
-    checkEscalation(issues, key, f);
+    checkEscalation(issues, key, f, c);
   }
   for (const named of ['tutorial', 'short', 'standard', 'full']) issues.check(c.formats[named] !== undefined, `formats.${named}`, 'the named formats exist');
   checkResearch(issues, c);
@@ -2006,12 +2021,18 @@ function checkMeta(issues: Issues, c: Content): void {
   const lr = c.arenas.ladder.levelRollBp;
   issues.check(lr.minus + lr.zero + lr.plus === BP, 'arenas.ladder.levelRollBp', 'level roll odds sum to 100%');
   // Trophy Road (A6.3)
+  // The Samurai Age's region set tile sits on its own node at 4,350, between Medieval's and Gunpowder's (its 7.4)
   const nodes = c.trophyRoad.nodes;
-  issues.check(nodes.length === 60 || nodes.length === 70, 'trophyRoad', `60 nodes (A6.3; 70 with the X0 extension to 5,000), found ${nodes.length}`);
+  const extra = c.order.ages.includes(SHOGUN) ? 1 : 0;
+  const plain = nodes.filter((n) => !(extra === 1 && n.trophies === SHOGUN_ROAD_NODE));
+  issues.check(plain.length === 60 || plain.length === 70, 'trophyRoad', `60 nodes (A6.3; 70 with the X0 extension to 5,000; one more with the Samurai Age), found ${nodes.length}`);
+  issues.check(plain.length === nodes.length - extra, 'trophyRoad', 'the Samurai Age adds its tile at 4,350 (its 7.4)');
+  plain.forEach((n, i) => {
+    issues.check(n.trophies === (i < 40 ? 50 * (i + 1) : 2000 + 100 * (i - 39)), `trophyRoad.${n.trophies}`, 'every 50 to 2,000, then every 100 to 4,000 (5,000 with X0)');
+  });
   nodes.forEach((n, i) => {
     const p = `trophyRoad.${n.trophies}`;
     issues.check(n.index === i, p, 'index follows road order');
-    issues.check(n.trophies === (i < 40 ? 50 * (i + 1) : 2000 + 100 * (i - 39)), p, 'every 50 to 2,000, then every 100 to 4,000 (5,000 with X0)');
     issues.check(n.rewards.length > 0, p, 'a node gives something');
     for (const r of n.rewards) {
       if (r.kind === 'amber') issues.check(r.amount === roadAmber(c.trophyRoad, n.trophies), p, 'Amber = 100 + 20 × trophies / 100');
@@ -2284,6 +2305,8 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   // Signatures drop 3 (A18.17.18)
   fuse: { has: 'a fuse attack', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
   dive: { has: 'a dive', ok: (u) => hasAbility(u, 'dive') },
+  // The Samurai Age (`item15-samurai-age.md` 4.2)
+  draw: { has: 'a First Cut (draw)', ok: (u) => hasAbility(u, 'draw') },
 };
 
 /** The drop-1 and drop-2 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
@@ -2307,6 +2330,8 @@ const SIGNATURE_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) 
   // Drop 3 (A18.17.18)
   { family: 'fuse', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
   { family: 'dive', ok: (u) => hasAbility(u, 'dive') },
+  // The Samurai Age (`item15-samurai-age.md` 4.2)
+  { family: 'draw', ok: (u) => hasAbility(u, 'draw') },
 ];
 
 /** The cycles a primed signature's glint reads (A18.17.18 "Primed": the next-use tick of its dive, EMP or Time Stop). */
@@ -2406,6 +2431,12 @@ function checkSignatures(issues: Issues, c: Content): void {
         issues.check(ab.telegraphMs >= TICK_MS && ab.everyMs > ab.telegraphMs, p, 'a dive telegraphs at least a tick and lands before the next may lock (A18.17.18)');
         issues.check(ab.minTargets <= ab.maxTargets, p, 'a dive can hit as many troops as it needs to start (A18.17.18)');
         issues.check(ab.escortLu === undefined || hasAbility(u, 'bomber'), p, 'only a bomber escorts its front: escortLu needs the bomber ability (A18.17.18)');
+      }
+      if (ab.kind === 'draw') {
+        // The First Cut (`item15-samurai-age.md` 4.2): a melee troop's cut, with a windup it can land in a tick
+        issues.check(anyAttack(u, (a) => a.projectile === undefined) && u.tags.includes('ground'), p, 'the First Cut is a ground melee troop\'s (4.2)');
+        issues.check(ab.multBp > BP && ab.drawMs >= TICK_MS && ab.sheatheMs >= TICK_MS, p, 'the cut raises the swing and draws and sheathes over at least a tick (4.2)');
+        issues.check(ab.readyMs > ab.sheatheMs, p, 'a spent troop waits longer to sheathe than the sheathe takes (readyMs > sheatheMs, 4.2)');
       }
       if (ab.kind === 'testudo') {
         issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');

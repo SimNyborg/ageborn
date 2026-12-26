@@ -5423,3 +5423,29 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## Item 15 phase 3a: the Samurai Age's content overlay behind its switch (MERGE15; WP1 content, WP12 tools; 2026-12-26)
+
+- **One overlay, `raw/shogun`, after the merge and every drop** (`contentFor({ signatures, shogun: true })`): drops 1
+  and 2, item 15's merge, drop 3, then the age. `shogun: true` implies `merge15` (the age arrives with eight ages, its
+  1.3), and needs signature drop 2 or later under it (`SHOGUN_MIN_DROP`): the rows carry their signatures and read drop
+  1's formations and drop 2's Spotting. The design plays it on drop 3 (9.1 step 5); drop 2 is accepted so the tools and
+  its counter matrix sit on a drop that no longer moves.
+- **The age id is one cast in `content/ages.ts`** (`SHOGUN`, `'shogun' satisfies PendingAgeId` as `AgeId`), and the
+  content's age order is `CONTENT_AGE_ORDER`: `AGE_ORDER` with the pending age at index 3. `agesIn`, the power sort,
+  the compiled base HP and thresholds, and the schema's age picklist read it. The live content holds no `shogun` row,
+  `checkAgeKeys` counts the age's kit only when the age is present, and the live, drop and merged hashes are unchanged
+  (a test pins them). `AgeId` gains `shogun` only in the switch-on commit (4.9).
+- **The eight-age window is an option of `formatsFor`** (`FullWindow { fullXp }`): length 7 leaves the clock table,
+  length 8 takes its row, and the Long War and Last Base Standing use `WINDOW_XP_8` (620, 1,200, 1,350, 1,500, 1,600,
+  1,650, 1,700). Every shorter window keeps `WINDOW_XP`. `last.bronze` falls away (no eight-age window starts at
+  Bronze in an eight-age list). The schema's "Full War is 7 ages" reads 8 when the age is present.
+- **Arena 2's gate unlocks the Samurai Age beside Gunpowder** (`[shogun, gunpowder, industrial, modern]`): 3.5 says the
+  Age Unlock's Support Rare is the Wound Doctor, and A3 needs each age's Support Rare to arrive by script or by an
+  unlock; item 15 5.6 adds the Gunpowder unlock there and takes Gunpowder out of Arena 1. The script is unchanged.
+- **The 4,350 Road node** is the one node off A6.3's grid; the schema skips it in the spacing rule only when the age is
+  present and checks its rewards like every node. No existing node moves (saves store claimed nodes by trophies).
+- **Sounds and projectile looks reuse built ids** until the audio and art passes; visual ids are the age's own.
+- **Open, not built around:** 3.3's Field powers break A5.7 (a drop, a rally and a cloud, so three supports and no
+  assault or precision tool), although 3.3 says it follows Medieval's template. The rows stay as designed and a test
+  lists exactly those three schema findings until the design answers (the report's question).

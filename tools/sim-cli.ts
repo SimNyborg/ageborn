@@ -57,7 +57,7 @@ import { HeadlessMatch } from './lib/driver';
 import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
 import { parseUpgrades, parseUpgradesBot, setUpgrades, setUpgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
-import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setShogun, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { leadOn, leadPart, setLead } from './lib/lead';
@@ -209,10 +209,12 @@ over the compiled content, for data-only experiments), --signatures n (balance, 
 match: play signature drop n's content, DESIGN A18.17.13; workers inherit it through AGEBORN_SIGNATURES; the
 reports name the drop and content hash and go to reports/sig<n>/ unless --out), --mint (the same commands: play
 the Mint content, queue item 42, on top of the drop; workers inherit it through AGEBORN_MINT; forts then also
-measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out). Unknown flags are refused.`;
+measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out), --merge15 (item 15's merged
+Future on top of the drop; AGEBORN_MERGE15), --shogun (item 15's phase 3: the Samurai Age on the merged tables, drop 2
+or later; AGEBORN_SHOGUN; the reports go to <dir>/sig<n>-shogun/). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'upgrades', 'upgrades-bot'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'shogun', 'upgrades', 'upgrades-bot'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -379,6 +381,9 @@ export async function main(argv: readonly string[]): Promise<number> {
   // `--merge15`: item 15's merge of the Future and Cosmic ages on top of the drop (`contentFor({ merge15: true })`);
   // workers inherit it through the environment.
   if (bool(a, 'merge15', false)) setMerge15(true);
+  // `--shogun`: item 15's phase 3, the Samurai Age on the merged tables (`contentFor({ shogun: true })`, drop 2 or later);
+  // workers inherit it through the environment.
+  if (bool(a, 'shogun', false)) setShogun(true);
   // `--mint`: the Mint content (queue item 42, behind LIVE_MINT); workers inherit it through the environment.
   if (bool(a, 'mint', false)) setMint(true);
   // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.

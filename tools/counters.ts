@@ -23,6 +23,10 @@
  * `generated/counters.m15.sig<n>.json` (hash `m15-sig<n>-<hash>`), which `src/content/drops.ts` registers in
  * `MERGE15_COUNTERS`. The merged age has 40 troops, so its pairs are measured at their merged stats.
  *
+ * The Samurai Age (item 15's phase 3, behind its switch): `--shogun` (or the env `AGEBORN_SHOGUN=1`) works on the
+ * merged build with the age (`contentFor({ signatures: n, shogun: true })`) and its own file,
+ * `generated/counters.shogun.sig<n>.json` (hash `shogun-sig<n>-<hash>`), registered in `SHOGUN_COUNTERS`.
+ *
  * From drop 1 on the duels count a summoner's summons and a carrier's riders with their side from their spawn, and a
  * duel ends only when a side's cards and what they spawned are all down (`./counterDuel.ts`, the lead's decisions of
  * 2026-12-21); the live matrix of drop 0 keeps the sim's plain duel it was made with until the switch-on regenerates
@@ -33,6 +37,7 @@ import path from 'node:path';
 import { LIVE_SIGNATURE_DROP } from '../src/content';
 import { buildTables, contentFor } from '../src/content/drops';
 import { MERGE15_LIVE } from '../src/content/raw/merge15';
+import { SHOGUN_LIVE } from '../src/content/raw/shogun';
 import { buildCounterFile, counterInputHash, parseCounterFile, type DuelFn } from '../src/content/counters/matrix';
 import { SIM_VERSION } from '../src/sim/replay';
 import { counterDuelFor, SUMMONS_COUNT_FROM_DROP } from './counterDuel';
@@ -54,12 +59,14 @@ function dropArg(): number {
 }
 
 /** Item 15's merged build: `--merge15` or the env the tools share (`tools/lib/signatures.ts`). */
-const merged = !MERGE15_LIVE && (argv.includes('--merge15') || process.env['AGEBORN_MERGE15'] === '1');
+/** The Samurai Age (item 15's phase 3, behind its switch): `--shogun` or the env; it implies the merge. */
+const shogun = !SHOGUN_LIVE && (argv.includes('--shogun') || process.env['AGEBORN_SHOGUN'] === '1');
+const merged = shogun || (!MERGE15_LIVE && (argv.includes('--merge15') || process.env['AGEBORN_MERGE15'] === '1'));
 const drop = dropArg();
 const live = drop === LIVE_SIGNATURE_DROP && !merged;
-const tables = buildTables({ signatures: drop, merge15: merged });
-const content = contentFor({ signatures: drop, merge15: merged });
-const fileName = merged ? `counters.m15.sig${drop}.json` : live ? 'counters.json' : `counters.sig${drop}.json`;
+const tables = buildTables({ signatures: drop, merge15: merged, shogun });
+const content = contentFor({ signatures: drop, merge15: merged, shogun });
+const fileName = shogun ? `counters.shogun.sig${drop}.json` : merged ? `counters.m15.sig${drop}.json` : live ? 'counters.json' : `counters.sig${drop}.json`;
 const FILE = path.resolve(import.meta.dirname, '..', 'src', 'content', 'generated', fileName);
 const label = path.basename(FILE);
 
@@ -67,7 +74,7 @@ const allUnits = tables.raw.ages.flatMap((t) => t.units);
 const units = allUnits.filter((u) => !u.hidden);
 const inputHash = counterInputHash(allUnits, tables.raw.economy, tables.raw.battle, SIM_VERSION);
 /** A drop's file names its drop in the hash, so it never passes for the live matrix (or another drop's). */
-const expectedHash = live ? inputHash : `${merged ? 'm15-' : ''}sig${drop}-${inputHash}`;
+const expectedHash = live ? inputHash : `${shogun ? 'shogun-' : merged ? 'm15-' : ''}sig${drop}-${inputHash}`;
 /** The duel on the compiled content (the sim never reads the counter file): summons and riders count from drop 1. */
 const simDuel: DuelFn = counterDuelFor(content, drop);
 const countSummons = drop >= SUMMONS_COUNT_FROM_DROP;
@@ -112,7 +119,7 @@ function report(file: ReturnType<typeof parseCounterFile>): void {
 
 const args = new Set(argv);
 const current = readCurrent();
-const regenerate = live ? 'npx tsx tools/counters.ts' : `npx tsx tools/counters.ts --signatures ${drop}${merged ? ' --merge15' : ''}`;
+const regenerate = live ? 'npx tsx tools/counters.ts' : `npx tsx tools/counters.ts --signatures ${drop}${shogun ? ' --shogun' : merged ? ' --merge15' : ''}`;
 
 if (args.has('--check')) {
   if (!current || current.inputHash !== expectedHash) {
@@ -140,5 +147,5 @@ if (args.has('--check')) {
   writeFileSync(FILE, serialize(file));
   const pairs = (file.units.length * (file.units.length - 1)) / 2;
   const harness = countSummons ? 'summons and riders counted' : 'the plain sim duel';
-  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (drop ${drop}${merged ? ', merged' : ''}, ${harness}, ${pairs} pairs in ${Date.now() - started} ms)`);
+  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (drop ${drop}${shogun ? ', with the Samurai Age' : merged ? ', merged' : ''}, ${harness}, ${pairs} pairs in ${Date.now() - started} ms)`);
 }
