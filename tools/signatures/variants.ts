@@ -24,7 +24,8 @@
  *   for drop 1, drop 1's content for drop 2 (PLAN-2 6.7; the live content once drop 1 is switched on).
  * - `<kind>.off` and `<kind>.off.<card>` (drop 2's kinds, A18.17.17): one kind switched off for every card, or for
  *   one card, its field removed: `burn` (the `burn` statuses of every `onHit`), `focus` (`AttackDef.focus`),
- *   `backstep`, `tunnel`, `overrun`, `rampage` (the ability), `spotting` (`economy.spotting`, every card: no
+ *   `backstep`, `tunnel`, `overrun`, `rampage`, `draw` (the ability; `draw` is item 15's First Cut, the
+ *   Samurai Age's control arm of 4.10), `spotting` (`economy.spotting`, every card: no
  *   `.<card>` form) and `marks` (the `mark` statuses of every `onHit`: the Spotting marker, the Sunder flares). G2's
  *   drop-2 scenarios read a kind's value with it on and off on paired seeds.
  * - `wpbot.<level><±n>[+<level><±n>...]`: a War Path level's bot card level moved by n (at least 1), e.g.
@@ -58,11 +59,11 @@ export const LINE_LINKS: Pick<Required<FormationLinkRules>, 'firingLine' | 'squa
 };
 
 /** Drop 2's kinds a variant can switch off (`<kind>.off[.<card>]`). */
-export const OFF_KINDS = ['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'marks'] as const;
+export const OFF_KINDS = ['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'marks', 'draw'] as const;
 export type OffKind = (typeof OFF_KINDS)[number];
 
 /** The ability kinds among {@link OFF_KINDS} (removed from `abilities`). */
-const OFF_ABILITIES: ReadonlySet<string> = new Set<AbilityDef['kind']>(['backstep', 'tunnel', 'overrun', 'rampage']);
+const OFF_ABILITIES: ReadonlySet<string> = new Set<AbilityDef['kind']>(['backstep', 'tunnel', 'overrun', 'rampage', 'draw']);
 
 /** `a` without the `onHit` statuses of `kind` (the field dropped when none is left). */
 function withoutStatus(a: AttackDef, kind: StatusKind): AttackDef {

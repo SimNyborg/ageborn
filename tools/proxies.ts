@@ -168,7 +168,7 @@ import { pickWeighted, randInt, seedSfc32, type Sfc32State } from '../src/core/r
 import { starterLoadout } from '../src/tutorial/scripts';
 import { LeadHabit, type LeadHabitKind } from './leadHabits';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
-import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaiderCard, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
+import { hasCover, isDraw, isFocus, isHardened, isLine, isMarker, isMomentum, isRaiderCard, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
 export type ProxyId =
   | 'balanced'
@@ -227,6 +227,10 @@ export type ProxyId =
   | 'tunnel_stack'
   | 'line_ball'
   | 'focus_wall'
+  // Item 15 phase 4 (the Samurai Age, `--shogun`; item15-samurai-age.md 4.10 G5)
+  | 'mono_draw'
+  | 'draw_hold'
+  | 'spot_ball'
   | 'lead_balanced'
   | 'lead_spam'
   | 'lead_kite'
@@ -279,7 +283,7 @@ export type PowerHabit = 'hoard' | 'spam' | 'never' | 'homeWave' | 'drop' | 'run
  * Mono family groups (A16.5): Heavy, anti-air and Ranged; Anti-heavy for the per-age lane gate (A2.6); the
  * signature groups of drop 1 (A18.17.14 G5: raiders, Momentum, Hardened, the testudo), read from content fields.
  */
-export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo' | 'tunnel';
+export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo' | 'tunnel' | 'draw';
 
 export interface Strategy {
   id: ProxyId;
@@ -652,6 +656,54 @@ function lineBallPlan(content: CompiledContent): Plan {
 }
 
 /** `focus_wall`: the Cover troop in the Infantry slot and the Focus troop in the Anti-heavy slot (a Phalanx). */
+/**
+ * Item 15 phase 4 (`item15-samurai-age.md` 4.10 G5), roles from content fields: `mono_draw` and `draw_hold` put the
+ * age's First Cut troop (the `draw` ability) in the sixth troop slot where the age has one; `draw_hold` adds its Cover
+ * troop in front (the Infantry slot) and keeps the Anti-heavy slot (the Teppo Gunner in the Samurai Age). Ages without
+ * the card keep their baseline-shaped plan, as the drop proxies do.
+ */
+function drawPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const cut = unitsWith(content, age, isDraw)[0]?.id;
+    if (cut && !l.units.includes(cut)) setSlot(l, 5, cut);
+  }
+  return plan;
+}
+
+function drawHoldPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    // the Cover troop takes the Infantry slot first; the First Cut troop it may displace goes to the sixth slot
+    const cover = unitsWith(content, age, hasCover)[0]?.id;
+    if (cover && !l.units.includes(cover)) setSlot(l, 0, cover);
+    const cut = unitsWith(content, age, isDraw)[0]?.id;
+    if (cut && !l.units.includes(cut)) setSlot(l, 5, cut);
+  }
+  return plan;
+}
+
+/**
+ * `spot_ball`: the spotted long-range ball: the age's marking shooter (the Whistle Archer) in the Ranged slot, its Long
+ * range Rare (the Far Shot) in the seventh slot and its siege range Epic (the Province Breaker) in the sixth, held at
+ * the flag. Read from fields: a Ranged marker, `isLongRange`, `isSiegeRange`.
+ */
+function spotBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const spotter = unitsWith(content, age, (u) => u.group === 'ranged' && isMarker(u) && !isLongRange(u))[0]?.id;
+    if (spotter && !l.units.includes(spotter)) setSlot(l, 1, spotter);
+    const far = unitsOfAge(content, age).find(isLongRange)?.id;
+    if (far && !l.units.includes(far)) setSlot(l, 6, far);
+    const siege = unitsWith(content, age, isSiegeRange)[0]?.id;
+    if (siege && !l.units.includes(siege)) setSlot(l, 5, siege);
+  }
+  return plan;
+}
+
 function focusWallPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));
   for (const age of agesOf(content)) {
@@ -1043,6 +1095,29 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     holdP: 640,
     plan: focusWallPlan,
   },
+  // Item 15 phase 4 (the Samurai Age, `--shogun`; 4.10 G5). Roles from content fields.
+  mono_draw: { ...MONO, id: 'mono_draw', title: 'Mono First Cut (only First Cut troops, Charge)', mono: 'draw', plan: drawPlan },
+  draw_hold: {
+    ...BALANCED,
+    id: 'draw_hold',
+    title: 'Draw hold (Hold at 800: ready First Cut troops behind Cover, Anti-heavy shooters behind)',
+    weights: [3, 1, 0, 3, 1, 4, 0],
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: drawHoldPlan,
+  },
+  spot_ball: {
+    ...BALANCED,
+    id: 'spot_ball',
+    title: 'Spot ball (Hold at 800: markers, Long range and siege range held at the flag)',
+    weights: [1, 3, 0, 1, 1, 3, 3],
+    savePick: true,
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: spotBallPlan,
+  },
   // SIG-AI job 2 (2026-12-21): the held long-range ball, `legion_screen` without the Legion (the sixth troop slot
   // stays empty, so its weight is 0); it saves for its picks like the Legion screen.
   longrange_ball: {
@@ -1162,6 +1237,7 @@ export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
   if (g === 'hardened') return isHardened(u);
   if (g === 'testudo') return isTestudo(u);
   if (g === 'tunnel') return isTunneler(u);
+  if (g === 'draw') return isDraw(u);
   return u.group === 'ranged';
 }
 
@@ -1225,6 +1301,12 @@ export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
   1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
   2: ['tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack'],
 };
+
+/**
+ * The Samurai Age's exploit proxies (item 15 phase 4, `item15-samurai-age.md` 4.10 G5): played by `exploits --shogun`
+ * after the drops' sets, until the age is live.
+ */
+export const SHOGUN_PROXIES: readonly ProxyId[] = ['mono_draw', 'draw_hold', 'spot_ball'];
 
 /** The signature proxies of drops 1..`drop`, in drop order. */
 export function signatureProxies(drop: number): ProxyId[] {

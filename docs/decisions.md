@@ -6008,3 +6008,33 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
   every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
   preview services to hold the VS stage; left out (optional).
+
+## Item 15 phase 4a-4b: the Samurai Age's exploit proxies and the bait check harness (MERGE15; WP12 tools; 2026-12-26)
+
+- **Three proxies, roles from fields** (4.10 G5): `mono_draw` (the mono pattern with `draw` troops), `draw_hold` (the
+  Cover troop in front, the First Cut troop in the sixth slot, the Anti-heavy slot kept, held at 800 like `flag_ball`)
+  and `spot_ball` (a Ranged marker, the Long range Rare and the siege range Epic, held at 800). In ages without the
+  cards each plays its baseline-shaped plan. They join only an `exploits --shogun` run (`SHOGUN_PROXIES`), which also
+  adds `short.bronze` and `short.medieval`: plain Short War never reaches the age. Their rows are G5.
+- **Gates:** `mono_draw` the mono row (≤ 35%); `draw_hold` ≤ 45% and within + 2 points of `flag_ball`; `spot_ball`
+  ≤ 45% and within + 2 points of `longrange_ball`, both controls riding along. 4.10 says "in the turtle band" for the
+  two held balls; read as the held balls are since PLAN 10.1 decision 4, a ceiling with no floor.
+- **`draw.off`** joins the kind-off variants (`draw.off`, `draw.off.<card>`): the `draw` ability removed, nothing else.
+  It is the bait check's control arm.
+- **The bait check** (`tools/signatures/firstCut.ts`): four Foot Samurai hold at 450; a Pike Pair, then a Stirrup Spear
+  two seconds later (the bait arm), against the same two in the other order (the plain arm), 200 gold each, the same
+  as the samurai; the same pair on `draw.off`. Gate: (bait − plain with the cut) − (bait − plain without it) ≥ 15
+  points. Cards are read from fields (the First Cut troop, the starter Heavy, the cheapest Common melee Infantry squad
+  with a cost, so never the camp's free levy). The lane runner gained `LaneGroup.delayMs` (a side is not wiped while
+  a group is still to come) and counts cuts, caught cuts and sheathes; set-ups without a delay play as before.
+- **The First Cut does not fire yet.** The sim builds the kind inert (item 15 9.1 step 2: `UnitState.draw` is set at
+  spawn and nothing reads it), so the bait check reports "cannot judge" (`pass: null`) and the exploit rows measure
+  the age with the Foot Samurai as a plain troop: `draw.off` gives the same numbers to the match. The sim's First Cut
+  is item 15's WP2 line (3-4 agent-days, with its goldens and `SIM_VERSION`), not built on this branch.
+- **First measurement** (100 matches a row against tier VII, `--signatures 2 --shogun`): `mono_draw` 1-4% (passes);
+  `draw_hold` 49.5 / 60.0 / 32.0% in `short.bronze` / `short.medieval` / `standard` (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 62 / 67 / 47% (fails ≤ 45%, passes its control row). The controls are high
+  themselves on this content: `flag_ball` 40 / 53.5 / 24% and `longrange_ball` 86 / 83 / 65%, against 33.5 / 28 / 11%
+  and 72 / 71 / 39% on the same drop merged without the age (formats of the same name, but not the same ages).
+  `marks.off` moves no row past its noise, so the Whistle Archer's marks are not the cause. Held balls gain in the
+  age's windows across the board; this is 4e's tuning input, read with the real First Cut in the sim.
