@@ -55,17 +55,19 @@ describe('Supply Capsule (A15.4)', () => {
     expect(r.save.capsules.dailyBank).toBe(3);
   });
 
-  it('the first Supply Capsule arrives right after capsule 2 is opened, with no matches and no allowance used', () => {
+  it('the scripted third capsule (once the first Supply Capsule) arrives right after capsule 2, with no allowance used', () => {
     const c = clock();
     let s = fresh(6, c);
     s = grantOpen(s, 'win', c).save;
     expect(dailyCount(s)).toBe(0);
     s = grantOpen(s, 'win', c).save;
     expect(s.flags[META_FLAGS.dailyUnlocked]).toBe(true);
-    expect(dailyCount(s)).toBe(1);
+    // Item 55, design-7: its own kind, no longer the retired Supply Capsule's `daily`.
+    expect(dailyCount(s)).toBe(0);
     expect(s.capsules.dailyBank).toBe(0);
-    const supply = s.capsules.pending.find((p) => p.kind === 'daily')!;
-    expect(supply.startTier).toBe('bronze');
+    const third = s.capsules.pending.find((p) => p.kind === 'script')!;
+    expect(third.startTier).toBe('bronze');
+    expect(third.scriptIndex).toBe(3);
   });
 
   it('retired: no allowance accrues any more, and an old one is kept until it converts (2026-09-30)', () => {

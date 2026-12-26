@@ -1610,6 +1610,70 @@ def _ridge_tent(g, gdark, gpole, x, y, z, w, d, h, yaw):
     return (x + d / 2 * s, y - d / 2 * c - 2, z + h * 0.25)
 
 
+def _black_ship(pt, x, y, z, L, facing=1):
+    """(item 55 audit 2, art-9) A black ship drawn up on the shore, as the besiegers' camp grew up among them: a long
+    low hull tarred black with a sheer rising to both ends, a vermilion band under the gunwale and a painted eye at
+    the bow, its ram low at the bow (`facing` +1 points it right), a stern post curling up and over, the mast lowered
+    along the deck with the sail furled on it, and timber shores holding it upright on the sand."""
+    gh = pt.g(0x2E2A26, outline=0.5)
+    gr = pt.g(0x9A4A34, outline=0.0)
+    gw, gwd = pt.g(SB["wood"], outline=0.3), pt.g(SB["wood_dk"], outline=0.3)
+    ge, gp = pt.g(SB["bone"], outline=0.0, highlight=False), pt.g(0x1E1A18, outline=0.0, highlight=False)
+    gbz, gsl = pt.g(SB["bronze"], outline=0.3), pt.g(SB["canvas"], outline=0.4)
+    half, D, B = L / 2, L * 0.13, L * 0.16
+
+    def deck(dx):                               # the gunwale's sheer, rising to both ends
+        return z + D + D * 0.5 * min(1.0, abs(dx) / half) ** 3
+
+    n0 = len(gh.bm.verts)
+    gh.blob((x, y, z + D * 0.5), (half, B / 2, D * 0.62), p=2.6, cuts=4)
+    gh.bm.verts.ensure_lookup_table()
+    for v in gh.bm.verts[n0:]:                  # the sheer: the ends lifted, the deck cut along it
+        dx = v.co.x - x
+        u = min(1.0, abs(dx) / half)
+        v.co.z += D * 0.5 * u ** 3
+        c = deck(dx)
+        if v.co.z > c:
+            v.co.z = c - (v.co.z - c) * 0.05
+    yf = y - B / 2                              # the side toward the camera
+    for k in range(14):                         # the vermilion band under the gunwale
+        u0, u1 = -0.82 + 1.64 * k / 14, -0.82 + 1.64 * (k + 1) / 14
+        a, b = x + u0 * half, x + u1 * half
+        gr.capsule((a, yf + 0.9, deck(a - x) - D * 0.16), (b, yf + 0.9, deck(b - x) - D * 0.16), D * 0.07)
+    for k in range(9):                          # the oar ports, a row of dark holes under the band
+        ox = x + (-0.6 + 1.2 * k / 8) * half
+        gp.blob((ox, yf + 0.4, deck(ox - x) - D * 0.36), (D * 0.05, 0.4, D * 0.035), p=2.0, cuts=1)
+    bx = x + facing * half
+    # the ram low at the bow, its tip sheathed in bronze, and the bow post rising behind it
+    gh.capsule((bx - facing * D * 0.3, y, z + D * 0.28), (bx + facing * D * 0.5, y, z + D * 0.2), D * 0.2, D * 0.13)
+    gbz.capsule((bx + facing * D * 0.42, y, z + D * 0.2), (bx + facing * D * 0.75, y, z + D * 0.19), D * 0.13, D * 0.06)
+    gh.capsule((bx - facing * D * 0.15, y, deck(half) - D * 0.3), (bx + facing * D * 0.2, y, deck(half) + D * 0.55), D * 0.16, D * 0.09)
+    # the eye at the bow
+    ex = bx - facing * D * 0.75
+    ge.blob((ex, yf + 0.3, deck(half * 0.9) - D * 0.5), (D * 0.2, 0.5, D * 0.12), p=2.0, cuts=2)
+    gp.blob((ex + facing * D * 0.04, yf - 0.1, deck(half * 0.9) - D * 0.5), (D * 0.075, 0.5, D * 0.075), p=2.0, cuts=2)
+    # the stern post curling up and in over the deck, tapering
+    sx = x - facing * half
+    cx, cz, r = sx - facing * D * 0.15, deck(half) + D * 0.8, D * 0.75
+    prev = (sx + facing * D * 0.2, y, deck(half) - D * 0.1)
+    for k in range(1, 9):
+        a = math.radians(-95 + k * 29)
+        p_ = (cx - facing * math.cos(a) * r * (1.0 - 0.05 * k), y, cz + math.sin(a) * r * (1.0 - 0.06 * k))
+        gh.capsule(prev, p_, D * (0.2 - 0.014 * k), D * (0.2 - 0.014 * (k + 1)))
+        prev = p_
+    # the mast lowered along the deck on its crutch, the sail furled on the yard beside it
+    mz = deck(0) + D * 0.12
+    gwd.capsule((x - facing * half * 0.55, y + B * 0.1, mz), (x + facing * half * 0.5, y + B * 0.1, mz + D * 0.1), D * 0.07)
+    gwd.capsule((x - facing * half * 0.5, y + B * 0.1, deck(half * 0.5) - D * 0.1), (x - facing * half * 0.5, y + B * 0.1, mz + D * 0.05), D * 0.05)
+    gsl.blob((x + facing * half * 0.05, y - B * 0.05, mz + D * 0.12), (half * 0.42, D * 0.12, D * 0.1), p=2.2, cuts=2)
+    gw.capsule((x - facing * half * 0.45, y - B * 0.05, mz + D * 0.2), (x + facing * half * 0.55, y - B * 0.05, mz + D * 0.22), D * 0.04)
+    # the timber shores along the near side, and their pairs showing beyond the hull
+    for k, u in enumerate((-0.55, -0.1, 0.35, 0.7)):
+        hx = x + u * half
+        gwd.capsule((hx, yf - 0.2, z + D * 0.62), (hx + (1 if k % 2 else -1) * D * 0.15, yf - D * 0.7, z - 0.6), D * 0.07, D * 0.06)
+        gwd.capsule((hx + D * 0.2, y + B / 2 - 0.2, z + D * 0.66), (hx + D * 0.3, y + B / 2 + D * 0.7, z - 0.6), D * 0.07, D * 0.06)
+
+
 def _shield_rack(pt, x, y, z, n=4):
     """A wooden rack of round shields (pale hide faces with a small bronze boss) and a few leaning spears."""
     gw, gs, gb = pt.g(SB["wood_dk"], outline=0.4), pt.g(SB["shield"], outline=0.5), pt.g(SB["bronze"], outline=0.2)
@@ -1645,12 +1709,14 @@ def sb_mid(st, P):
         if k % 2 == 0:
             lights.append(door)
     # (round 1 #3: the bell tent at x 520 stood in the gate's opening at the left base; it is struck)
-    for k, (x, y, r, h) in enumerate(((-30, 110, 22, 52), (1330, 104, 24, 56), (1210, 136, 16, 40))):
-        g = (gc2, gch, gc)[k]
-        cyl(g, (x, y, 40), (x, y, 50), r, bevel=0.6, segs=20)
-        g.lathe([(0.01, 0), (r + 1.4, 0), (r * 0.5, h * 0.42), (1.2, h * 0.8), (0.01, h * 0.82)], (x, y, 50), (x, y, 50 + h * 0.82), segs=20)
-        gcd.slab([(x - r * 0.25, 40), (x + r * 0.25, 40), (x + r * 0.2, 52), (x - r * 0.2, 52)], y - r - 0.6, 0.6)
-        gpo_.capsule((x, y, 50 + h * 0.78), (x, y, 50 + h * 0.98), 0.9)
+    # (item 55 audit 2, art-9: round bell tents on a wall were a steppe yurt camp's, not the besiegers') ridge tents
+    # in their places, and the black ships drawn up behind the camp, the hero ship in the lane's middle
+    for k, (x, y, w, d, h, yaw) in enumerate(((-30, 112, 40, 60, 40, -30), (1330, 106, 44, 68, 44, 30), (1210, 136, 28, 44, 26, -26))):
+        door = _ridge_tent((gc2, gch, gc)[k], gcd, gpo_, x, y, 40, w, d, h, yaw)
+        if k == 1:
+            lights.append(door)
+    for (x, y, L, f) in ((700, 196, 176, -1), (1384, 188, 150, 1)):
+        _black_ship(pt, x, y, _sb_bank_z(x, y) - 1.0, L, facing=f)
     for k, (x, y, w) in enumerate(((610, 92, 44),)):          # (job 6: the lean-to at x 40 gave its place to the horse)
         gpo_.capsule((x - w / 2, y - 12, 40), (x - w / 2, y - 12, 66), 1.2)
         gpo_.capsule((x + w / 2, y - 12, 40), (x + w / 2, y - 12, 66), 1.2)

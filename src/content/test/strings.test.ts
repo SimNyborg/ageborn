@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contracts/ids';
 import { flattenStrings, i18n } from '@/i18n';
+import campaignStrings from '@/i18n/campaign.en.json';
 import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import { mintContentFor } from '../mint';
@@ -62,7 +63,8 @@ function referencedKeys(): string[] {
   for (const r of ROLES) keys.push(roleNameKey(r));
   for (const g of GROUPS) keys.push(groupNameKey(g));
   for (const t of TAGS) keys.push(tagNameKey(t));
-  for (const t of c.capsules.tierOrder as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
+  // Item 55 P1: the retired tiers (Jade, Platinum) keep their names for the capsules saves still hold.
+  for (const t of Object.keys(c.capsules.tiers) as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
   for (const k of Object.values(c.capsules.kinds)) keys.push(k.nameKey, capsuleKindNameKey(k.kind));
   for (const a of c.arenas.list) keys.push(a.nameKey);
   for (const id of c.generals.order) {
@@ -100,7 +102,10 @@ const table = flattenStrings(strings);
 
 describe('content.en.json', () => {
   it('has every key the content references', () => {
-    const missing = referencedKeys().filter((k) => table[k] === undefined);
+    // Item 55 (audit 2, 5.0): a package's new content keys live in its own namespace file until the copy track
+    // folds them in; P6's `capsuleKind.script.name` is in `campaign.en.json`.
+    const own = flattenStrings(campaignStrings);
+    const missing = referencedKeys().filter((k) => table[k] === undefined && own[k] === undefined);
     expect(missing).toEqual([]);
   });
 

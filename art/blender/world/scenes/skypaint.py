@@ -528,3 +528,47 @@ def base_band(sky, cx, base, w, h, tone, top_tone, seed=0, amp=0.35, inset=0.72)
     t = np.clip(up / np.maximum(edge_h, 1e-3), 0.0, 1.0)
     col = c0[None, None, :] + (c1 - c0)[None, None, :] * _smooth(0.55, 0.75, t)[..., None]
     sky._over(y0, y1, x0, x1, col.astype(np.float32), a.astype(np.float32))
+
+
+def paint_lens(sky, x, y, w, h, tones, plates=1, seed=0, step=0.62, shrink=0.2, lean=0.0, under=0.42):
+    """(item 55 audit 2, review round 1, FIX 1) A lenticular cloud: smooth almond plates, not a heap of lobes. Each plate
+    is domed above and flatter below (`under` x its height under the axis), its ends tapering to points; `plates` of
+    them stack upward (the pile of plates), each `step` x a plate's height above the one below, `shrink` narrower, set
+    `lean` x the width downwind. Lit from the sky's sun: the dome's top and upwind end in the lit tone, the body below,
+    a shaded band along the base, and the underside's line where an upper plate sits on the one below, so the plates
+    read apart. `tones` = (lit, body, shade, under); (x, y) is the lowest plate's axis, w and h its size."""
+    lit, body, shade, und = (rgb(c) for c in tones)
+    rnd = random.Random(seed)
+    L = sky.sun
+    for k in range(plates):
+        a = w / 2 * (1.0 - shrink * k) * rnd.uniform(0.94, 1.04)
+        ht = h * (1.0 - under) * (1.0 - 0.12 * k)
+        hb = h * under * (1.0 - 0.12 * k)
+        cx = x + lean * w * k + rnd.uniform(-0.04, 0.04) * w
+        cy = y - step * h * k
+        px0, py0 = sky.px(cx - a - 2, cy - ht - 2)
+        px1, py1 = sky.px(cx + a + 2, cy + hb + 2)
+        x0, x1 = int(max(0, math.floor(px0))), int(min(sky.w, math.ceil(px1)))
+        y0, y1 = int(max(0, math.floor(py0))), int(min(sky.h, math.ceil(py1)))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        X = (xx + 0.5) / sky.ppl + sky.f["x0"]
+        Y = (yy + 0.5) / sky.ppl + sky.f["yTop"]
+        u = (X - cx) / a
+        sk = 0.12 * rnd.uniform(-1, 1)                    # a slight skew: the dome's crest off the middle
+        p = np.clip(1.0 - (u - sk * (1 - u * u)) ** 2, 0.0, 1.0)
+        top = cy - ht * p ** 0.9
+        bot = cy + hb * p ** 1.6
+        a_ = np.clip((Y - top) * sky.ppl + 0.5, 0.0, 1.0) * np.clip((bot - Y) * sky.ppl + 0.5, 0.0, 1.0)
+        a_ *= _smooth(1.0, 0.82, np.abs(u))               # the ends thin to points
+        if not a_.any():
+            continue
+        t = np.clip((Y - top) / np.maximum(bot - top, 1e-3), 0.0, 1.0)   # 0 on the dome, 1 on the base
+        side = -u * np.sign(L[0])                          # +1 at the upwind (sunward) end
+        ell = 0.95 - 1.15 * t + 0.22 * side + 0.15 * (1.0 - p)
+        s = 0.04
+        col = und[None, None, :] + (shade - und)[None, None, :] * _smooth(0.05 - s, 0.05 + s, ell)[..., None]
+        col = col + (body - col) * _smooth(0.32 - s, 0.32 + s, ell)[..., None]
+        col = col + (lit - col) * _smooth(0.62 - s, 0.62 + s, ell)[..., None]
+        sky._over(y0, y1, x0, x1, col.astype(np.float32), (a_ * 0.97).astype(np.float32))

@@ -222,6 +222,7 @@
       "mapLabel": "War Path map",
       "regionDone": "{region} cleared!",
       "regionOpen": "New region",
+      "chapterOpen": "New chapter",
       "levelComplete": "Level complete",
       "modes": "Modes",
       "modesTitle": "Modes",

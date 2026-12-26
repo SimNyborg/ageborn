@@ -32,7 +32,7 @@ import { starPitchBp, useKit } from '../../components/kit';
 import { blockingOverlays } from '../../components/overlay';
 import type { MatchRequest, RouteOf } from '../../router';
 import { useUi } from '../context';
-import { levelNameKey, mapNodes, mapRegions, playLevelId, playTarget, progressOf, regionNameKey, sideMapNodes, type MapNode } from '../model/warPath';
+import { bandNameKey, levelNameKey, mapBands, mapNodes, mapRegions, playLevelId, playTarget, progressOf, regionNameKey, sideMapNodes, type MapNode } from '../model/warPath';
 import { askFullscreen } from '../shared/fullscreen';
 import { useMatchStarter } from '../shared/MatchStarter';
 import { LevelSheet } from './LevelSheet';
@@ -61,7 +61,7 @@ interface Ceremony {
   region: number | null;
 }
 
-function takeCeremony(stars: Record<string, number>, order: readonly string[], levels: Record<string, { role: string; region: string }>, regionIndex: (age: string) => number): Ceremony | null {
+function takeCeremony(stars: Record<string, number>, order: readonly string[], levels: Record<string, { role: string; region: string }>, bandIndex: (levelId: string) => number): Ceremony | null {
   if (!seenStars) {
     seenStars = { ...stars };
     return null;
@@ -74,8 +74,9 @@ function takeCeremony(stars: Record<string, number>, order: readonly string[], l
   const clear = !(prev[id] ?? 0);
   const next = order[i + 1] ?? null;
   const lv = levels[id]!;
-  const ri = regionIndex(lv.region);
-  return { id, i, from: prev[id] ?? 0, to: stars[id] ?? 0, clear, next: clear ? next : null, region: clear && lv.role === 'boss' && next ? ri + 1 : null };
+  // a boss opens the next band: the next region, or a region's next chapter (item 15: the City's boss opens the Moon)
+  const bi = bandIndex(id);
+  return { id, i, from: prev[id] ?? 0, to: stars[id] ?? 0, clear, next: clear ? next : null, region: clear && lv.role === 'boss' && next ? bi + 1 : null };
 }
 
 type Phase = 'focus' | 'stamp' | 'draw' | 'drop' | 'region' | 'done';
@@ -97,6 +98,7 @@ export function WarPathScreen(_p: { route: RouteOf<'warPath'> }) {
 
   const nodes = useMemo(() => mapNodes(s, content), [wp, content]);
   const regions = useMemo(() => mapRegions(s, content), [wp, content]);
+  const bands = useMemo(() => mapBands(s, content), [wp, content]);
   const sides = useMemo(() => sideMapNodes(s, content), [wp, content]);
   const order = content.warPath.order;
   const playId = playLevelId(s, content);
@@ -107,7 +109,10 @@ export function WarPathScreen(_p: { route: RouteOf<'warPath'> }) {
 
   // ---- ceremonies -----------------------------------------------------------------------------
   const [cer] = useState<Ceremony | null>(() =>
-    takeCeremony(wp.stars, order, content.warPath.levels, (age) => content.warPath.regions.findIndex((r) => r.age === age)),
+    takeCeremony(wp.stars, order, content.warPath.levels, (id) => {
+      const i = order.indexOf(id);
+      return bands.findIndex((b) => i >= b.from && i <= b.to);
+    }),
   );
   const [phase, setPhase] = useState<Phase>(cer ? 'focus' : 'done');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -267,7 +272,7 @@ export function WarPathScreen(_p: { route: RouteOf<'warPath'> }) {
       <WarPathMap
         nodes={nodes}
         sides={sides}
-        regions={regions}
+        regions={bands}
         current={playIndex}
         insets={insets}
         show={show}
@@ -310,8 +315,8 @@ export function WarPathScreen(_p: { route: RouteOf<'warPath'> }) {
 
       {phase === 'region' && cer?.region !== null && cer ? (
         <div class="wp-regionDrop" data-testid="wp-region-drop" aria-live="polite">
-          <span class="wp-regionDrop__over">{t('warPath.ui.regionOpen')}</span>
-          <span class="wp-regionDrop__name">{t(regionNameKey(content.warPath.regions[cer.region]!.age))}</span>
+          <span class="wp-regionDrop__over">{t(bands[cer.region]?.chapterIndex ? 'warPath.ui.chapterOpen' : 'warPath.ui.regionOpen')}</span>
+          <span class="wp-regionDrop__name">{t(bands[cer.region] ? bandNameKey(bands[cer.region]!) : regionNameKey(content.warPath.regions[cer.region]!.age))}</span>
         </div>
       ) : null}
 

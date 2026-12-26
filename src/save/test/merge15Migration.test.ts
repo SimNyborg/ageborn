@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
-import { SAVE_VERSION } from '../migrations';
+import { migrate, SAVE_VERSION } from '../migrations';
 import { validateSaveDoc } from '../schema';
 import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, merge15Step } from '../merge15/step';
 import pre from '../merge15/fixtures/pre-merge.v18.json';
@@ -22,14 +22,21 @@ type Doc = Rec & {
 };
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-const before = (): Doc => clone(pre) as unknown as Doc;
+/** The frozen v18 save, brought up to the live version through the live chain (so a later save step never breaks this). */
+const before = (): Doc => {
+  const r = migrate(clone(pre));
+  if (!r.ok) throw new Error(`the frozen v18 fixture no longer migrates: ${r.reason} ${r.detail ?? ''}`);
+  return r.doc as Doc;
+};
+/** The parts of the doc this step writes; the frozen result is compared on these once later steps exist. */
+const touched = (d: Rec): Rec => ({ warPlans: d['warPlans'], cosmetics: d['cosmetics'], skins: d['skins'], capsules: d['capsules'] });
 const up = (d: unknown): Doc => merge15Step.up!(clone(d)) as Doc;
 
 describe('the planned save step: the Future and Cosmic merge', () => {
-  it('is not in the live chain: v18 is live, the step comes after it', () => {
-    expect(SAVE_VERSION).toBe(18);
+  it('is not in the live chain: the step comes after the live version', () => {
     expect(MERGE15_SAVE_VERSION).toBeGreaterThan(SAVE_VERSION);
     expect(merge15Step.v).toBe(MERGE15_SAVE_VERSION);
+    expect((pre as { v: number }).v).toBe(18);
     expect(before().v).toBe(SAVE_VERSION);
     expect(before()['board']).toBeDefined();
     expect(validateSaveDoc(before()).ok).toBe(true);
@@ -134,6 +141,9 @@ describe('the planned save step: the Future and Cosmic merge', () => {
 
   it('the frozen post-merge fixture is the step’s result', () => {
     // The fixture's own `v` is the planned number at the time it was frozen; the step's number lives in one constant.
-    expect(up(before())).toEqual({ ...post, v: MERGE15_SAVE_VERSION });
+    // It was frozen on v18; once later save steps exist, only the parts this step writes are compared.
+    const got = up(before());
+    if (SAVE_VERSION === 18) expect(got).toEqual({ ...post, v: MERGE15_SAVE_VERSION });
+    else expect(touched(got)).toEqual(touched(post));
   });
 });

@@ -8,7 +8,7 @@ import { isLegendaryUnit, unitClass } from '@/core/cardClass';
 import type { CapsuleCatalog, CapsuleKind, CardInfo, SkinInfo } from './types';
 
 /** Kinds shown with a climb when content says nothing (A6.4 "Other capsule types"; WP1 decision). */
-const CLIMB_KINDS: ReadonlySet<CapsuleKind> = new Set<CapsuleKind>(['win', 'daily', 'meter']);
+const CLIMB_KINDS: ReadonlySet<CapsuleKind> = new Set<CapsuleKind>(['win', 'daily', 'meter', 'script']);
 
 export function fallbackCardInfo(id: CardId): CardInfo {
   return { age: null, visualId: `unit.${id}`, nameKey: `card.${id}.name`, view: 'unit', group: null };

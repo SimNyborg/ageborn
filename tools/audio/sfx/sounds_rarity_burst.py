@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from kit import GM, KIT_ORCH, TOM_LF, at, bell, blip, bp, crack, debris, dsp, env_exp, fade, gm_note, gm_notes, hz, lp, mixdown, mn, n_of, nburst, noise, osc, perc, room, rumble, sample, thump, whoosh
+from kit import GM, KIT_ORCH, TOM_LF, at, bell, blip, bp, crack, debris, dsp, env_exp, fade, gm_note, gm_notes, hz, lp, mixdown, mn, n_of, nburst, noise, osc, perc, room, rumble, sample, take, thump, whoosh
 from sounds import chord_hit, glass_bell, sfx
 
 
@@ -72,7 +72,7 @@ def rarity_burst_epic(v, rng):
     # A strong burst: a deep boom with a blast and debris, then a violet-bright shimmer (a fast celesta
     # arpeggio, glass bells) over a short string swell.
     p = [1.0, 0.98][v % 2]
-    boom = mixdown(thump(120 * p, 40, 0.6, 0.03, 0.18, 2.4, hp_hz=50), at(0, sample(GM["gunshot"], 60, 127, 0.3, 0.8, pitch=0.5 * p, length=0.6), 0.6))
+    boom = mixdown(thump(120 * p, 40, 0.6, 0.03, 0.18, 2.4, hp_hz=50), at(0, take("blast_mid", int(rng.integers(0, 3)), pitch=0.7 * p, length=0.7), 0.6))
     blast = mixdown(nburst(rng, 0.45, 300, 3000, 0.09, 0.001, "pink") * 1.1, at(0, crack(rng, 0.06, 700, 4000, 0.02), 0.6), at(0.01, debris(rng, 0.5, 160, 1500, 6000, 0.2, 0.008), 0.35))
     timp = gm_note(GM["timpani"], mn("C2"), 0.6, 120, 1.0)
     arp = gm_notes(GM["celesta"], [(0.02 + k * 0.045, 0.5, mn(n), 100) for k, n in enumerate(("C6", "E6", "G6", "C7", "E7"))], tail=0.9)
@@ -88,7 +88,7 @@ def rarity_burst_legendary(v, rng):
     # glittering shimmer cascade, and a choir-and-brass sting (C major) that rings out.
     boom = mixdown(
         thump(100, 28, 1.3, 0.05, 0.4, 2.6, harm=0.5, hp_hz=40),
-        at(0, sample(GM["gunshot"], 60, 127, 0.4, 1.2, pitch=0.38, length=1.0), 0.7),
+        at(0, take("blast_large", int(rng.integers(0, 3)), pitch=0.85, length=1.2), 0.7),
         at(0, gm_notes(GM["timpani"], [(0, 1.0, mn("C2"), 127), (0, 1.0, mn("G2"), 110)], tail=1.2), 0.6),
         at(0, perc(TOM_LF, 127, KIT_ORCH, pitch=0.6, length=0.8), 0.4),
     )

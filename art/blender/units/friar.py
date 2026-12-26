@@ -204,6 +204,7 @@ def build(rig):
     H.pin_head(rig, (2.23, 48.01))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _dashes(pts, dash=1.3, gap=0.9):
@@ -248,6 +249,15 @@ def _belly_wear(rig, bface):
     MW.folds(rig, "torso", bface, [[(x, 22.6), (x + 0.8 * d, 26.4)] for x, d in ((-6.4, -1), (-2.6, 0), (1.6, 1),
                                                                                   (5.0, 1))], w=1.0)
     _darn(rig, "torso", bface, [(-9.6, 26.0), (-5.2, 25.6), (-5.0, 30.4), (-9.2, 30.6)])
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his habit, the bear paw on his tonsured crown (the company's chaplain wears its crest bareheaded)
+    and the mantling from the back of his ring of hair."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
+    rig.mark_spot("crest", "head", (1.0, -2.0, 61.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "head", -11.0, 54.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

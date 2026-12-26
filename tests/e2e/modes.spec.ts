@@ -7,6 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fastForward, watchPage } from './helpers';
+import { CONQUEST_FOLD_LIVE } from '../../src/content/conquestFold';
 
 async function veteranHome(page: Page): Promise<void> {
   await page.goto('./?dev=1&game=1');
@@ -197,11 +198,21 @@ test.describe('modes and replays', () => {
   });
 
   test('the Conquest board lists AI Generals', async ({ page }) => {
+    test.skip(CONQUEST_FOLD_LIVE, 'Conquest is folded into the War Path (item 55 design-8)');
     await veteranHome(page);
     await modeSelect(page);
     await page.getByTestId('conquest-open').click();
     await expect(page.getByTestId('cq-board')).toBeVisible();
     await expect(page.getByTestId('cq-gen-pip')).toBeVisible();
     expect(await page.getByTestId('cq-board').getByTestId('ai-badge').count()).toBeGreaterThan(0);
+  });
+
+  test('Conquest folded into the War Path: Mode select has no Conquest card', async ({ page }) => {
+    test.skip(!CONQUEST_FOLD_LIVE, 'the switch is off');
+    await veteranHome(page);
+    await modeSelect(page);
+    await expect(page.getByTestId('skirmish-open')).toBeVisible();
+    await expect(page.getByTestId('mode-conquest')).toHaveCount(0);
+    await expect(page.getByTestId('conquest-open')).toHaveCount(0);
   });
 });

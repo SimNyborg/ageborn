@@ -20,7 +20,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
-import { cardKeywords, kwName } from '../../components/keyword';
+import { cardKeywords, kwName, parseKeywordKey } from '../../components/keyword';
 import { KeywordBadge } from '../../components/KeywordChip';
 import { Segmented } from '../../components/Controls';
 import { AGE_COLOR, AgeGlyph, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
@@ -283,6 +283,50 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
         const done = a.owned === a.total;
         const pctAge = a.total > 0 ? Math.round((a.owned / a.total) * 100) : 0;
         const arena = capsuleArenaFor(s, content, a.age);
+        // one grid per album group (item 15's crews), else one for the age
+        const grid = (entries: typeof a.entries) => (
+          <div class="dex-grid" onKeyDown={onGridKeyDown}>
+            {entries.map((e, i) => {
+              const keywords = cardKeywords(content, e.id);
+              const tile = { ...cardTile(s, content, e.id, t)!, keywords };
+              return (
+                <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
+                  <span class="dex-tile__no" data-tag="">
+                    {t('ui.dex.number', { n: String(e.no).padStart(3, '0') })}
+                  </span>
+                  <CardTile
+                    card={tile}
+                    size="md"
+                    grid
+                    showCopies={e.owned}
+                    testid={`card-${e.id}`}
+                    label={e.owned ? undefined : `${t('ui.dex.number', { n: e.no })}: ${tile.name}. ${t('ui.dex.missing')}. ${source(e.id)}`}
+                    onClick={() => {
+                      sound?.('card_lift');
+                      router.go({ id: 'cardDetail', card: e.id });
+                    }}
+                  />
+                  {keywords?.family ? (
+                    <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
+                      <KeywordBadge family={keywords.family} variant={keywords.variant} size={16} />
+                      {t(kwName(keywords.family, keywords.variant))}
+                    </span>
+                  ) : null}
+                  {e.owned ? null : (
+                    <>
+                      <span class="dex-tile__q" aria-hidden="true">
+                        ?
+                      </span>
+                      <span class="dex-tile__src" data-tag="" data-testid={`dex-src-${e.id}`}>
+                        {source(e.id)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        );
         return (
           <section key={a.age} class={`dex-age${done ? ' is-done' : ''}`} data-dex-age={a.age} data-testid={`dex-age-${a.age}`} aria-labelledby={`dex-h-${a.age}`} style={{ '--age': AGE_COLOR[a.age].accent, '--age-main': AGE_COLOR[a.age].main }}>
             <header class="dex-age__head">
@@ -307,47 +351,17 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                 <span style={{ width: `${pctAge}%` }} />
               </span>
             </header>
-            <div class="dex-grid" onKeyDown={onGridKeyDown}>
-              {a.entries.map((e, i) => {
-                const keywords = cardKeywords(content, e.id);
-                const tile = { ...cardTile(s, content, e.id, t)!, keywords };
-                return (
-                  <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
-                    <span class="dex-tile__no" data-tag="">
-                      {t('ui.dex.number', { n: String(e.no).padStart(3, '0') })}
-                    </span>
-                    <CardTile
-                      card={tile}
-                      size="md"
-                      grid
-                      showCopies={e.owned}
-                      testid={`card-${e.id}`}
-                      label={e.owned ? undefined : `${t('ui.dex.number', { n: e.no })}: ${tile.name}. ${t('ui.dex.missing')}. ${source(e.id)}`}
-                      onClick={() => {
-                        sound?.('card_lift');
-                        router.go({ id: 'cardDetail', card: e.id });
-                      }}
-                    />
-                    {keywords?.family ? (
-                      <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
-                        <KeywordBadge family={keywords.family} size={16} />
-                        {t(kwName(keywords.family))}
-                      </span>
-                    ) : null}
-                    {e.owned ? null : (
-                      <>
-                        <span class="dex-tile__q" aria-hidden="true">
-                          ?
-                        </span>
-                        <span class="dex-tile__src" data-tag="" data-testid={`dex-src-${e.id}`}>
-                          {source(e.id)}
-                        </span>
-                      </>
-                    )}
+            {a.groups
+              ? a.groups.map((g) => (
+                  <div key={g.key} class="dex-crew" data-testid={`dex-crew-${g.key.split('.').pop()}`}>
+                    <h4 class="dex-crew__name">
+                      {t(g.key)}
+                      <small>{g.entries.length}</small>
+                    </h4>
+                    {grid(g.entries)}
                   </div>
-                );
-              })}
-            </div>
+                ))
+              : grid(a.entries)}
           </section>
         );
       })}
@@ -398,22 +412,25 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                   >
                     <span>{t('ui.dex.anyKeyword')}</span>
                   </button>
-                  {families.map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      class={`dex-fchip${kw === k ? ' is-on' : ''}`}
-                      aria-pressed={kw === k}
-                      onClick={() => {
-                        sound?.('ui_toggle');
-                        setKw(kw === k ? 'all' : k);
-                      }}
-                      data-testid={`dex-kw-${k}`}
-                    >
-                      <KeywordBadge family={k} size={20} />
-                      <span>{t(kwName(k))}</span>
-                    </button>
-                  ))}
+                  {families.map((k) => {
+                    const chip = parseKeywordKey(k);
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        class={`dex-fchip${kw === k ? ' is-on' : ''}`}
+                        aria-pressed={kw === k}
+                        onClick={() => {
+                          sound?.('ui_toggle');
+                          setKw(kw === k ? 'all' : k);
+                        }}
+                        data-testid={`dex-kw-${k}`}
+                      >
+                        <KeywordBadge family={chip.family} variant={chip.variant} size={20} />
+                        <span>{t(kwName(chip.family, chip.variant))}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             ) : null}

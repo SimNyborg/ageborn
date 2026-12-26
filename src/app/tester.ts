@@ -23,6 +23,7 @@
  */
 import type { AgeId, CardId, CompiledContent, Foil, SaveDoc } from '@/contracts';
 import type { Content } from '@/content';
+import { conquerorTrack } from '@/content/conquestFold';
 import { grantCapsuleAt } from '@/meta/capsules/grant';
 import { grantCrateAt } from '@/meta/capsules/wardrobe';
 import { syncEarnedCosmetics } from '@/meta/cosmetics';
@@ -147,9 +148,15 @@ function grantCapsules(s: SaveDoc, t: Content, now: number, list: readonly { kin
   return out;
 }
 
-/** The last steps of both profiles: earned cosmetics and titles, timers, the release gate. */
+/**
+ * The last steps of both profiles: earned cosmetics and titles, timers, the release gate. A profile's Conqueror chests
+ * that its stars have reached count as claimed (a player at that point has had them), so the first tick does not pay
+ * them again as fresh capsules (item 55 design-8, round 3 FIX 1).
+ */
 function finish(s: SaveDoc, t: Content, clock: LocalClock): SaveDoc {
-  let out = syncEarnedCosmetics(s, t).save;
+  const reached = conquerorTrack(s, t).milestones.filter((m) => m.reached).map((m) => m.stars);
+  const claimed = [...new Set([...s.conquest.milestonesClaimed, ...reached])].sort((a, b) => a - b);
+  let out = syncEarnedCosmetics({ ...s, conquest: { ...s.conquest, milestonesClaimed: claimed } }, t).save;
   out = unlockTitles(out, t).save;
   out = tickTimersAt(out, t, localNow(clock));
   return withoutUnreleased(out, t);

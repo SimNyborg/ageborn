@@ -212,6 +212,16 @@ def build(rig):
     H.pin_head(rig, (-42.46, 42.93), joint="crew_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at the gunner's collar, the white hackle on the side of his knitted cap and the crimson sash at his hip as he
+    pushes the cart."""
+    rig.mark_spot_at("token", "crew", -44.0, 36.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "crew_head", (-47.0, -2.0, 48.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "crew", -48.0, 24.0, 18.0, 10, "sash", team=True, turn=-20, surface=False)
 
 
 def _damage_spots(rig):

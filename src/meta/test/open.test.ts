@@ -170,8 +170,13 @@ describe('openCapsule', () => {
       else expect(cap.startTier).toBe('clay');
       s = o.save;
     }
-    const road = M.grantCapsule(s, 'road', C, clock(), { tier: 'jade' });
-    expect(lastPending(road)).toMatchObject({ tier: 'jade', startTier: 'jade' });
+    const road = M.grantCapsule(s, 'road', C, clock(), { tier: 'silver' });
+    expect(lastPending(road)).toMatchObject({ tier: 'silver', startTier: 'silver' });
+    // Item 55 P1: a fixed reward naming a retired tier rolls as its live tier (Jade as Silver, Platinum as Aeon).
+    const jade = M.grantCapsule(s, 'road', C, clock(), { tier: 'jade' });
+    expect(lastPending(jade)).toMatchObject({ tier: 'silver', startTier: 'silver' });
+    const plat = M.grantCapsule(s, 'road', C, clock(), { tier: 'platinum' });
+    expect(lastPending(plat)).toMatchObject({ tier: 'aeon', startTier: 'aeon' });
   });
 
   it('pity before and after are the counters around this opening (A6.5)', () => {
@@ -187,14 +192,16 @@ describe('openCapsule', () => {
     expect(o.save.pity).toEqual(o.reveal.pityAfter);
   });
 
-  it('the first Supply Capsule arrives right after capsule 2 is opened (A6.3, A15.4)', () => {
+  it('the scripted third capsule arrives right after capsule 2 is opened, as kind script (A6.5; item 55 design-7)', () => {
     let s = fresh();
     for (let i = 0; i < 2; i += 1) {
       expect(s.capsules.dailyBank).toBe(0);
       const g = M.grantCapsule(s, 'win', C, clock());
       s = M.openCapsule(g, lastPending(g).id).save;
     }
-    expect(s.capsules.pending.filter((p) => p.kind === 'daily')).toHaveLength(1);
+    expect(s.capsules.pending.filter((p) => p.kind === 'script')).toHaveLength(1);
+    // No Supply Capsule (the retired `daily`) is granted to a new save.
+    expect(s.capsules.pending.filter((p) => p.kind === 'daily')).toHaveLength(0);
     expect(s.capsules.dailyBank).toBe(0);
     expect(s.capsules.dailyNextAt).toBeNull();
     // Retired 2026-09-30 (A15.4): no allowance timer starts and none accrues.

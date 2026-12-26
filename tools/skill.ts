@@ -73,6 +73,11 @@ export interface SkillOptions {
   botRules: string[];
   /** SK3's levers to run (null: every built one). */
   levers?: string[] | null;
+  /**
+   * SK7's tiers (depth-b, step 4a): the adjacent pairs among these play (sorted; null or absent: 0-X, with VII vs V and
+   * X vs VII). A subset skips the two long pairs unless both of their tiers are in it.
+   */
+  sk7Tiers?: number[] | null;
   seed: number;
   workers: number;
   onProgress?: (done: number, total: number) => void;
@@ -93,6 +98,13 @@ export function skillDefaults(mode: SkillMode): Omit<SkillOptions, 'workers' | '
     botRules: [],
     seed: 58_001,
   };
+}
+
+/** SK7's tiers, sorted and deduplicated (default 0-X). */
+export function sk7TierList(list?: readonly number[] | null): number[] {
+  if (!list || list.length === 0) return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  for (const t of list) if (!Number.isInteger(t) || t < 0 || t > 10) throw new Error(`SK7 tier ${t} is not a whole tier 0-10`);
+  return [...new Set(list)].sort((a, b) => a - b);
 }
 
 /** SK2's round robin: the reference, its two halves, the plain script and one knob variant per lever (systems 3.4). */
@@ -222,9 +234,14 @@ export function skillCells(o: SkillOptions): CellSpec[] {
     for (const f of o.formats) add({ tag: `mirror7.${f}`, a: bot(7), b: bot(7), matches: g, format: f, level: L, timeline: true, mirror: true });
   }
   if (want.has('SK7')) {
-    for (let t = 0; t < 10; t += 1) add({ tag: `sk7.${t + 1}v${t}`, a: bot(t + 1), b: bot(t), matches: d, format: 'short', level: L });
-    add({ tag: 'sk7.7v5', a: bot(7), b: bot(5), matches: d, format: 'short', level: L });
-    add({ tag: 'sk7.10v7', a: bot(10), b: bot(7), matches: d, format: 'short', level: L });
+    const tiers = sk7TierList(o.sk7Tiers);
+    for (let i = 0; i + 1 < tiers.length; i += 1) {
+      const lo = tiers[i] as number;
+      const hi = tiers[i + 1] as number;
+      add({ tag: `sk7.${hi}v${lo}`, a: bot(hi), b: bot(lo), matches: d, format: 'short', level: L });
+    }
+    if (tiers.includes(5) && tiers.includes(7)) add({ tag: 'sk7.7v5', a: bot(7), b: bot(5), matches: d, format: 'short', level: L });
+    if (tiers.includes(7) && tiers.includes(10)) add({ tag: 'sk7.10v7', a: bot(10), b: bot(7), matches: d, format: 'short', level: L });
   }
   if (want.has('SK8')) {
     for (const f of o.formats) {
@@ -233,7 +250,9 @@ export function skillCells(o: SkillOptions): CellSpec[] {
     }
   }
   // The floor rows' bots add the arena's floor rules to `botRules`.
-  const floorBot = (t: number, arena: 1 | 2): SeatSpec => botSeat(t, [...new Set([...o.botRules, ...floorRules(o.floor, arena)])]);
+  // With `depth-b`, Arena 1's bots also play Arena 1's step 4a (`depth-b-a1`), as the game's `depthBRules` gives them.
+  const a1 = (arena: 1 | 2): string[] => (arena === 1 && o.floor === 'phase-in' && o.botRules.includes('depth-b') && !o.botRules.includes('depth-b-a1') ? ['depth-b-a1'] : []);
+  const floorBot = (t: number, arena: 1 | 2): SeatSpec => botSeat(t, [...new Set([...o.botRules, ...floorRules(o.floor, arena), ...a1(arena)])]);
   if (want.has('SK9') || want.has('SK9b')) {
     // Arena 1: the new player and cheap spam against the same tiers (SK9's Arena 1 row is relative to SK9b).
     for (const t of [0, 1, 2]) add({ tag: `sk9b.${t}`, a: proxy('new_player'), b: floorBot(t, 1), matches: g, format: 'short', level: o.floorLevel });

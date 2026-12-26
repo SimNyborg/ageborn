@@ -67,6 +67,12 @@ export interface BattleHandle {
    * "Drag onto the battlefield") is on screen; a caption waits for it, and one on screen gives way.
    */
   setTeachingProbe(probe: (() => boolean) | null): void;
+  /**
+   * The HUD's big moment banners (REVIEW-D3V): the battle screen tells whether one is up (`.hud-moment`); a new caption
+   * waits for it (an urgent one only while its moment lasts), and one on screen gives way to it (back in the queue if
+   * it was hardly read).
+   */
+  setMomentProbe(probe: (() => boolean) | null): void;
   dispose(): void;
 }
 
@@ -162,6 +168,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {}, quiet: captionsQuiet(setup), carried: o.captionCarry ?? [] });
   let lastTeachTick = -SIG_CAPTION.quietTicks;
   let teachingProbe: (() => boolean) | null = null;
+  let momentProbe: (() => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
   const leadHints = setup.config.lead ? new LeadHints(0, o.save?.tutorial.hintsShown ?? {}) : null;
   const showCaption = (tick: number): void => {
@@ -201,6 +208,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
       {
         otherOnScreen: director.prompt !== null || hud || (leadHints?.prompt() ?? null) !== null,
         calm: tick - lastTeachTick >= SIG_CAPTION.quietTicks && !director.dueWithin(tick, SIG_CAPTION.quietTicks),
+        moment: captions.active && momentProbe !== null && momentProbe(),
       },
     );
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
@@ -248,6 +256,9 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     },
     setTeachingProbe(probe) {
       teachingProbe = probe;
+    },
+    setMomentProbe(probe) {
+      momentProbe = probe;
     },
     dispose() {
       liveMatch?.dispose();

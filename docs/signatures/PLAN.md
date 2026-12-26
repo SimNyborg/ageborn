@@ -868,3 +868,79 @@ Release run 3 measured 4b84628 (F1e merged). The table is `reports/rel3/reports/
 5. Braced spears no longer break a charging wedge as well as they did. A fix (the wedge's second hit stops at a braced
    front) is planned for the first pass after the switch-on.
 6. Held balls of shooters behind a line of footmen win a little more often in Short War than today.
+
+### 10.9 R2's three reviews and drop 1's fix round R2F (2026-12-25)
+
+The reviews: `docs/reviews/d1r2-art.md`, `d1r2-ui.md` and `d1r2-play.md`. None has an S1. R2's exit is "no S1 or S2
+open", so R2F closes or reports the seven S2s. The S3s are fixed now only where they are cheap, are in the owner's video, or teach a new player.
+
+**What R2F does not touch.** No unit, economy or battle number changes. So:
+- the drop-1 matrix's inputs, golden 18 and run 3's G1 table all stand;
+- no release-size rerun is needed.
+
+The new War Path data is a meta patch. It moves the drop-1 content hash and, through it, the drop-2 hash. The
+orchestrator re-pins both in `merge15.test.ts` and `signatures.drop3.test.ts`.
+
+**The War Path line** (R4's "a level that moves more than 10 points"). It is judged on two decks:
+- GATES' stand-in (`newPlayerPlan`);
+- the deck a new player really owns (`starterLoadout`).
+
+Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
+- **Harder by more than 10 on either deck:** retuned through the level's own numbers, or reported with a reading and
+  a lever.
+- **Easier by more than 10:** reported.
+- **The lever** is the bot's card level for that one level (A5.1: 5% per level). It is a drop-1 meta patch, so it
+  moves no G1 row.
+  - A whole tier is too coarse: one tier lower took Bronze L3 30 points past live (`f1-wp.md`).
+  - A level ships at bot level −1 when both decks land within ±10 of live.
+  - If one deck would end more than 10 points easier, the level takes the setting with the smaller worst gap,
+    preferring the easier one for a new player, and the rest is reported.
+
+| Finding | Owner | What |
+|---|---|---|
+| PLAY S2-1: Bronze L5 (Ledger), 10-16 harder; the War Elephant | GATES reads, then the lead | Bot level 2 → 1 for that level. If that fails, report it with War Elephant Hardened 6 → 5 as the card lever. Its G1 row has room (drop −1.1, live −1.6), but the change needs the drop-1 matrix regenerated and G1 run again, so it waits for the first round after the switch-on unless the owner asks for it now. |
+| PLAY S2-2: Bronze L3 (Moss) −17.2, Medieval L1 (Kettle) −10.5 on the starter deck | GATES reads, then the lead | Medieval L1: trace `revert.destrier_knight` first. Then both levels try bot level −1, by the same rule. The Hoplite is not the lever: in the mirror it is already a little stronger than today's (G1P +4.4). |
+| PLAY S3-3: Medieval L2 (Ledger) −12.5 on the stand-in | GATES reads, then the lead | Same lever and rule. The lead's 10.8 reading is corrected: the cause is spread over cards (the Footman's Cover, the formations), not the Kennel Master. |
+| PLAY S3-4: Stone L4 (Kettle) +11 to +17 easier | lead | Reported (the wolves' F1e nerf). |
+| UI S2-1: the Stagger caption | SIG-CONTENT | "Heavies outlast it" (the sim staggers every target) |
+| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%) |
+| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite; "Weak vs Infantry" comes back |
+| UI S2-5: the War Path teaching node | SIG-CONTENT | Built, not cut: a drop-1 tip on Stone L2 through a new `MetaPatch.warPathLevels` (per level: `teaches`, `botLevel`), teaching "Hold at the flag, then Charge: the run-up builds only on Charge". The same field carries the bot levels. |
+| UI S2-4: the tray tip contradicts the card detail | SIG-UI | `CardInfo` in `Tray.tsx` and the Album tip build their rows with `detailCounterClasses` |
+| ART S2-1: the video's seed table drifted | at R3 | Re-scan on the tree that ships; shot 3 staged with the player's Hold (`video-1.md`) |
+
+**The S3s:**
+- **Fixed in R2F:**
+  - The Raider caption says "your base" even when the player's own raider runs (art cross-reference). SIG-CONTENT words it for either side.
+  - UI S3-2, a no-break space between a number and its unit, and UI S3-3, the Scorpion's "three": SIG-CONTENT, in the drop-1 strings.
+  - UI S3-6 and the play cross-reference: a caption counts an event only while its unit is in view, and a carried caption waits until its family is on screen. SIG-UI.
+- **Already fixed:** UI S3-1. `kw.warCry.rule` holds no number since F2.
+- **Closed:**
+  - PLAY S3-5. Pip fields no Anti-heavy by design: he is the onboarding General (A8, `generals.ts`), and the counter web's lesson holds against every other General.
+  - UI S3-7. The Thracian Raider's ×1.86 at the base reads as double, and a number change would move G1.
+- **In the release notes:** UI S3-4. The Mammoth answers are not stated as fact.
+- **Recommended before R3, not an R2 condition:** VIEW and ART's art S3-6 (the War Cry ring on the ground layer), S3-1 (a thicker charge trail) and S3-2 (the Destrier's `charge_hit` pose). The owner's video lands on all three.
+- **After the switch-on:**
+  - PLAY S3-1 (a ladder row against the tier IV bots).
+  - PLAY S3-2 (Kettle's raids in Short War; changing them now would move his War Path levels, Medieval L1 among them).
+  - PLAY S3-6 (the loss tips).
+  - UI S3-5, S3-8 and S3-9.
+  - ART S3-3, S3-4, S3-5, S3-7 and S3-8.
+
+**Order:**
+1. SIG-CONTENT, SIG-UI and GATES start at once.
+   - GATES' level variant sets a level's bot level on compiled content, so its reads do not wait for CONTENT's field.
+2. The lead sets the bot levels in `drop1.ts` once GATES' reads and CONTENT's field are in.
+3. GATES runs the War Path table on the merged tree: levels 1-5 in three regions, both decks, drop against live,
+   about 24,000 matches. It runs on one cloud shard, or locally if the cloud is busy. The table also serves as R4's War Path check.
+4. REVIEW spot-checks the S2 fixes at 844 × 390 and 1280 × 720, and reads the table. Any reported level goes to the owner before R3.
+
+**For the owner, corrected** (replaces 10.8 item 4):
+- **Starter-deck figures.** The early War Path is measured with the deck a new player really owns. In R2's reading:
+  - Moss's Bronze level 3 was about 17 points harder.
+  - Ledger's Bronze level 5 was about 10-16 points harder.
+  - Kettle's Medieval level 1 was about 10 points harder.
+  - Ledger's Medieval level 2 was about 7 points harder (12 on the stand-in), spread over several cards.
+
+  R2F retunes these through each level's opponent card level. The final figures come from GATES' table.
+- **Kettle's first Stone level** got about 11-17 points easier (the wolves' fix).

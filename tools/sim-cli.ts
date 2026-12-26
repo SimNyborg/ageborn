@@ -10,7 +10,8 @@
  *   npx tsx tools/sim-cli.ts rating    [--mode smoke|full] [--matches N] [--pairs N] [--levels 3,5,8] [--offsets 0,1,2]
  *                                      [--pair-tiers 0,...,10] [--level-points N] [--players N] [--battles N] [--workers N] [--no-gate]
  *   npx tsx tools/sim-cli.ts skill     [--mode smoke|full] [--rows SK1,SK3] [--matches N] [--detect N] [--robin N] [--formats short,standard]
- *                                      [--level 7] [--floor-level 1] [--floor-level2 2] [--floor phase-in|whole|live] [--ai-rules a,b] [--levers a,b] [--seed 58001] [--patch f.json] [--signatures n]
+ *                                      [--level 7] [--floor-level 1] [--floor-level2 2] [--floor phase-in|whole|live] [--ai-rules a,b] [--levers a,b] [--sk7-tiers 0,1,2] [--seed 58001] [--patch f.json] [--signatures n]
+ *   npx tsx tools/sim-cli.ts arms      --rows SK7 [--a-rules a,b] [--b-rules a,b] [--a-patch f.json] [--b-patch f.json] [--sk7-tiers 0,1,2] [--wp-seeds n [--wp-regions a,b]] [skill flags]
  *   npx tsx tools/sim-cli.ts punish    [--mode smoke|full] [--parts trace,floor,stand,ab,step4a] [--ai-rules floor] [--trace N] [--matches N] [--ab N]
  *   npx tsx tools/sim-cli.ts forts     [--mode smoke|full] [--rows placebo,mirror,...] [--kinds wall,camp] [--formats short,standard]
  *                                      [--matches N] [--matches-full N] [--card-matches N] [--tier 7] [--level 7] [--seed 5001] [--raw f.json] [--patch file.json]
@@ -50,6 +51,7 @@ import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { ratingDefaults, ratingSections, runRating } from './rating';
 import { punishDefaults, PUNISH_PARTS, punishSections, runPunish, type PunishPart } from './punish';
 import { FLOOR_MODES, runSkill, SKILL_ROWS, skillDefaults, skillSections, type FloorMode, type SkillRow } from './skill';
+import { armsSections, runArms } from './arms';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
@@ -109,12 +111,18 @@ Commands:
                   --floor-level 1 --floor-level2 2 (SK9, SK9b: Arenas 1 and 2) --floor phase-in|whole|live (the floor
                   rows' bots: Home defence in Arena 1, the counter floor too from Arena 2, the default)
                   --ai-rules floor,last-stand,... (src/ai/rules.ts experiment switches, every bot seat) --levers age_window
-                  (SK3's levers to run) --seed 58001
+                  (SK3's levers to run) --sk7-tiers 0,1,2,3 (SK7's adjacent pairs among these tiers; default 0-X) --seed 58001
+  arms            item 58 phase B: the same skill-board cells and seeds under two arms, each with its own AI rules and
+                  content patch, with the paired difference B − A per cell (tools/arms.ts)
+                  --rows SK7,SK8,... and/or --wp-seeds n (War Path role rows with A18.7.2's bands; --wp-regions stone,...)
+                  --a-rules a,b --b-rules a,b --a-patch f.json --b-patch f.json --a-name --b-name
+                  and the skill flags --mode --matches --detect --formats --level --floor-level --floor-level2 --floor
+                  --levers --sk7-tiers --seed
   punish          item 58 change 3 (opponents that punish): the Arena 1 Home-power trace, the floor's guards, Last Stand
                   play and the tier A/B, the AI experiment rules of src/ai/rules.ts beside the live AI
                   --parts trace,floor,stand,ab,step4a --ai-rules floor (the rules-on arm; default floor) --floor-ablation (each
                   floor rule alone in the floor guards) --trace N (per trace
-                  cell; 20 smoke, 100 full) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
+                  cell; 20 smoke, 100 full) --trace-tiers 0,1,2 (the trace's tiers) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
                   --level 7 --floor-level 1 --format short --seed 58301
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
@@ -131,6 +139,7 @@ Commands:
                   --mode smoke|full --matches N (per edge cell) --pairs N (per tier pair, 0 = none) --levels 3,5,8
                   --offsets 0,1,2 --formats short,standard --tier 5 --pair-tiers 0,1,...,10 --pair-level 7
                   --level-points N (the model's rule; default the measured edge) --players N --battles N --strength N --seed 1
+                  --ai-rules depth-b,... (every bot seat) --lift-cost 30 (item 58 phase B's level step in the model) --patch f.json
   economy         365-day economy sim against the A6.9 pacing table (median of --seeds runs)
                   --days 365 --seed 1 --seeds 30 --matches-per-day 7 --plan-days 548 (a War-Plan-only player is gated,
                   a casual 3-match player is reported; --plan-days 0 skips the War-Plan-only runs)
@@ -210,9 +219,10 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self', 'mint'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead', 'mint'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint'],
-  skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
-  punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
-  rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
+  skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'sk7-tiers', 'seed', 'patch', 'signatures'],
+  arms: ['mode', 'rows', 'matches', 'detect', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'levers', 'sk7-tiers', 'seed', 'a-name', 'b-name', 'a-rules', 'b-rules', 'a-patch', 'b-patch', 'wp-seeds', 'wp-regions'],
+  punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'trace-tiers', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
+  rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed', 'ai-rules', 'lift-cost', 'patch'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint', 'variant'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
@@ -497,6 +507,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         modelPlayers: int(a, 'players', d.modelPlayers),
         modelBattles: int(a, 'battles', d.modelBattles),
         modelStrength: int(a, 'strength', d.modelStrength),
+        botRules: list(a, 'ai-rules'),
+        liftCost: int(a, 'lift-cost', d.liftCost),
         seed: int(a, 'seed', d.seed),
         workers,
         onProgress: progressPrinter('rating'),
@@ -520,11 +532,44 @@ export async function main(argv: readonly string[]): Promise<number> {
         floor: floorMode(str(a, 'floor', d.floor)),
         botRules: list(a, 'ai-rules'),
         levers: list(a, 'levers').length > 0 ? list(a, 'levers') : null,
+        sk7Tiers: list(a, 'sk7-tiers').length > 0 ? list(a, 'sk7-tiers').map(Number) : null,
         seed: int(a, 'seed', d.seed),
         workers,
         onProgress: progressPrinter('skill'),
       }, patchedGameContent());
       return finish(report, skillSections(report), a);
+    }
+    case 'arms': {
+      const d = skillDefaults(mode(a));
+      const rows = list(a, 'rows');
+      const wpSeeds = int(a, 'wp-seeds', 0);
+      if (rows.length === 0 && wpSeeds <= 0) throw new Error('arms needs --rows (the SK cells both arms play) or --wp-seeds (the War Path role rows)');
+      for (const r of rows) if (!(SKILL_ROWS as readonly string[]).includes(r)) throw new Error(`unknown skill row "${r}" (${SKILL_ROWS.join(', ')})`);
+      const patchOf = (key: string): string | null => (str(a, key, '') === '' ? null : str(a, key, ''));
+      const report = await runArms({
+        board: {
+          ...d,
+          rows: rows as SkillRow[],
+          guardMatches: int(a, 'matches', d.guardMatches),
+          detectMatches: int(a, 'detect', d.detectMatches),
+          formats: formatList(list(a, 'formats'), d.formats),
+          level: int(a, 'level', d.level),
+          floorLevel: int(a, 'floor-level', d.floorLevel),
+          floorLevel2: int(a, 'floor-level2', d.floorLevel2),
+          floor: floorMode(str(a, 'floor', d.floor)),
+          levers: list(a, 'levers').length > 0 ? list(a, 'levers') : null,
+          sk7Tiers: list(a, 'sk7-tiers').length > 0 ? list(a, 'sk7-tiers').map(Number) : null,
+          seed: int(a, 'seed', d.seed),
+        },
+        arms: [
+          { name: str(a, 'a-name', 'A'), rules: list(a, 'a-rules'), patch: patchOf('a-patch') },
+          { name: str(a, 'b-name', 'B'), rules: list(a, 'b-rules'), patch: patchOf('b-patch') },
+        ],
+        warPath: wpSeeds > 0 ? { seeds: wpSeeds, regions: list(a, 'wp-regions').length > 0 ? (list(a, 'wp-regions') as AgeId[]) : null } : null,
+        workers,
+        onProgress: progressPrinter('arms'),
+      });
+      return finish(report, armsSections(report), a);
     }
     case 'punish': {
       const d = punishDefaults(mode(a));
@@ -538,6 +583,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         rules: rules.length > 0 ? rules : d.rules,
         floorAblation: bool(a, 'floor-ablation', false),
         traceMatches: int(a, 'trace', d.traceMatches),
+        ...(list(a, 'trace-tiers').length > 0 ? { traceTiers: list(a, 'trace-tiers').map(Number) } : {}),
         guardMatches: int(a, 'matches', d.guardMatches),
         abMatches: int(a, 'ab', d.abMatches),
         level: int(a, 'level', d.level),

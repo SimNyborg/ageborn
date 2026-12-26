@@ -46,6 +46,7 @@ const FROM_KEY: Readonly<Record<PendingCapsule['kind'], string>> = {
   conquest: 'ui.capsules.from.conquest',
   ageUnlock: 'ui.capsules.from.ageUnlock',
   warPath: 'ui.capsules.from.warPath',
+  script: 'ui.capsules.starterSource',
 };
 const CRATE_FROM_KEY: Readonly<Record<PendingCrate['source'], string>> = {
   codex: 'ui.capsules.crateFrom.codex',
@@ -76,7 +77,8 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
   const icon = (x: ShelfItem, size: number) =>
     x.kind === 'crate' ? <CrateIcon size={size} /> : <CapsuleIcon tier={visibleTier(caps, x.c)} crests={pendingCrests(caps, x.c)} size={size} />;
   const notice = s.flags['notice.capsuleLadder'] === true;
-  const noticeTiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) })).filter((x) => x.crests > 0);
+  // Item 55 P1: the card shows the whole five-tier ladder it announces.
+  const noticeTiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) }));
 
   const sundialNotice = s.flags['notice.sundial'] === true;
   const sundialNoticeEl = (

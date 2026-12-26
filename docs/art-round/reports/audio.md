@@ -467,10 +467,13 @@ The brief: `docs/design-history/item55-audit-2.md` section 5.7 (rules in 5.0) an
 | 12-25 19:22 | Run A, 20 effect nodes: flintlock, heavy wall gun, blunderbuss, rifle crack, bolt clack, pistol, MG, SMG, Gatling and armoured-car bursts, three blast bodies, the lance, ion and starfall impacts, laser hit, scorch tick, bullet hit, servo swing. 62 of 80 takes; the queue limit refused 18, which were not retried | 475 | 111 |
 | 12-25 19:42 | Run B1, 8 nodes: the four 30 s era beds (loop on), energy swing, wooden token tap, soft token, brass latch. 32 of 32 takes | 3,487 for B1 and B2 | 816 |
 | 12-25 19:47 | Run B2, 12 nodes: the ambience one-shots, three per era. 48 of 48 takes | (above) | 244 |
-| | **P7 so far** | 3,962 | **1,171** |
+| 12-25 20:23 | E1 follow-up: the menu revision (Music v2.5, 80 s, two from the prompt alone and two with take 1 as the audio reference) and voice B's Defeat, Victory and Legendary, three takes each | 4,563 | 2,562 |
+| 12-25 23:04 | The `music.shogun` gate: Music v2.5, 120 s, instrumental, 4 takes (the estimate shows the undiscounted music price, as the menu revision's did; each take was charged 900) | 6,600 | 3,600 |
+| | **P7 so far** | 15,125 | **7,333** |
 
-December so far: 7,563 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, with
-`index.json`); the plan, node map and run statuses in `S/audio/p7/`.
+December so far: 13,725 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, and
+`S/audio/takes_p7c/`, the music and voice takes, each with `index.json`); the plan, node map and run statuses are in
+`S/audio/p7/`.
 
 ### Step 1: the tools and the takes (`9316cd33`)
 
@@ -513,3 +516,173 @@ voice B for the announcer, with "Defeat" re-rendered sad rather than seductive.
   (https://claude.ai/artifact/BtR9iaK54g95Pu5usqpXif).
 - `music.menu` is now Ny A, looped on a 28-bar window (6.66 s + 67.12 s, -21 LUFS, true peak -9.1 dBTP, the seam at
   -212 dB). The four paid takes stay in the repo whole (`ELEVEN_MENU_TAKES`).
+
+### Step 3a: the weapon, impact, hit, swing and UI families
+
+The takes are curated into recipe sources, `tools/audio/sources/p7/`: 70 takes, 2 MB, mono 16-bit FLAC, cut by
+`eleven/curate_sources.py` from `eleven/p7_sources.json`. Takes that were near-silent or missed the brief were
+dropped: one blunderbuss, two bullet hits, one pistol. `kit.take()` loads them, so `build.py` re-renders the sheets
+from the recipes as before.
+
+- **Toolchain.** fluidsynth and fluid-soundfont-gm came from apt, with a venv in scratch. A local render of three
+  shipped ids matched the shipped files at a waveform correlation of 0.98-0.99.
+- **The recipes:**
+  - `_powder()` and `shot_musket` use a recorded flintlock report: the wall gun its heavy take, the blunderbuss its
+    own.
+  - `explosion()` uses one of three sized blast bodies, and the cannons, the train gun, the big guns, five powers and
+    both capsule bursts swap their GM blast for a blast body.
+  - `pw_lance`, `pw_ion` and the starfall's shards have their own impacts.
+  - The rifle, carbine, ghillie and pistol use a recorded crack, and the rifle family a recorded bolt or lever clack.
+  - `shot_mg`, `shot_smg`, `shot_gatling` and `car_mg` play recorded 3-5 round bursts. The train gun is a turret
+    cannon with splash, so it takes the mid blast body instead of a burst.
+  - `hit_laser`: the sizzle is 5 dB up, plus a recorded strike per variant and a scorch tick. `hit_bullet` gets a
+    recorded smack.
+  - `ui_confirm` is a wooden token and a brass latch: 280 ms, 3 variants, where it was 1.02 s and 2 variants.
+    `ui_pop` is the soft token.
+  - `ui_click` and `coin_gain` stay the test-batch takes the owner picked. The coin from the `mint_payout` clink is
+    superseded by that pick.
+  - New ids `swing_servo` and `swing_energy` go in the battle sheet, lazily rendered as ZzFX until it decodes. The
+    seven content rows are remapped through `docs/requests/p7-swing-families.md`.
+- **No recipe reaches the GM gunshot any more** (`gm_sources.py`: 48 ids in R3, none now).
+- **Rebuilt sheets:** battle, capsule, cosmic, future, gunpowder, industrial, match, medieval, modern, stone and ui.
+  - To keep the battle sheet under its 330 KB budget (336,819 of 337,920 bytes), `explosion_s/m`, `hit_bullet`,
+    `hit_laser` and the swings got `max_s` caps.
+  - Total effects: 3,836 KB, where it was 3,803 KB.
+- **The analysis on the rebuilt sheets** (`tools/audio/audit/analyse.py`, centroid and the 2-6 kHz share):
+
+  | Id | Centroid before (Hz) | Centroid after (Hz) | 2-6 kHz before | 2-6 kHz after |
+  |---|---:|---:|---:|---:|
+  | `hit_laser` | 703 | 2,597 | 2.3% | 9.8% |
+  | `hit_bullet` | 1,237 | 1,488 | 16.6% | 18.9% |
+  | `shot_musket` | 442 | 751 | | |
+  | `shot_blunderbuss` | 447 | 1,162 | | |
+  | `pw_starfall` | 300 | 4,324 | | |
+
+  - Near-duplicate pairs fell from 508 to 364. `explosion_m`/`explosion_l` and `base_destroyed`/`explosion_l` are no
+    longer pairs.
+  - The flintlocks are less alike (musket and blunderbuss: spectral cosine 0.995 to 0.949) but still within the
+    audit's pair threshold, as two black-powder reports will be. Check E4 (one gun or many) decides by ear.
+  - The cannon and the mid explosion now share a blast body (0.98). A muzzle-loading cannon family (a rolling tail,
+    the carriage creak) is the next batch's.
+- **Checks:**
+  - tsc passes (both configs); eslint passes on `src/audio` and `designIds.ts`.
+  - vitest on `src/audio` passes: 14 files, 218 tests. The boot pre-render budget test passed again once the two
+    swings render lazily (31 lazy ids). The A13 count is 468.
+  - `tests/integrity/ids.test.ts`, `eventMapper` and `feel` pass.
+
+### Step 3b: the era ambience (AA-6)
+
+- **Four era beds** replace the one 10.5 s battle ambience that played under every age:
+  - ancient: Stone, Bronze;
+  - black powder: Medieval, Gunpowder (and the Samurai Age's cue, when it exists);
+  - machine: Industrial, Modern;
+  - far future: the Future, and Cosmic until the merge.
+- **The beds** were generated as 30 s seamless loops and mastered by `eleven/master_eras.py` from `eleven/eras.json`.
+  - Each is levelled to the old bed's loop (-38.4 LUFS integrated).
+  - Their distant events are squeezed by a slow 3:1 compressor above the median level + 4 dB. The powder bed's
+    loudness range fell from 15.4 to 7.0 LU, the machine bed's from 10.7 to 6.1; the ancient and future beds are 2.3
+    and 2.0.
+  - Each gets 0.25 s margins from its own wrap, so the loop window is [0.25 s, 30 s].
+- **The one-shots:** three far events per era, two takes each, cut to 2.6 s, their loudest 200 ms 5 LU over the bed.
+  The officer's whistle and the far zaps are low-passed for distance.
+- **The sheets:** `public/audio/sfx-rec/era_*.ogg`, about 230 KB and 46 s each, installed with `install_rec.py`, which
+  now writes loop windows.
+  - Each era's sheet loads with its age's music (`SHEETS_FOR_CUE`), only the current era. That is about 8.9 MB
+    decoded while it plays; the old era's sheet is released like an age's.
+- **The service** (`service.ts`):
+  - `eraOfCue` maps the battle cue to its era. `setBattleAmbience` loops that era's bed once its sheet has decoded,
+    and plays `ambience_battle` until then.
+  - When the battle evolves into the next era, the new bed cross-fades in and the old one fades out and stops.
+  - While the ambience plays, a far one-shot comes every 3 to 9 s, random gap and order, never the same twice running,
+    panned at random, as loud as the ambience. With files it waits for its era's sheet, never a ZzFX stand-in.
+  - The battle view's 250 ms level updates drive all of it, so no call site changes.
+- **Tests:**
+  - `service.test.ts`: the era's bed, the cross-fade on an era change, the one-shot cadence and order.
+  - `files.test.ts`: the four sheets, the loop windows, two takes per one-shot. Each era sheet counts on its own
+    against the download budget, since one loads at a time.
+  - `sounds.test.ts`: the A13 ids, 484 of them.
+
+**A13 row** (for the lead; only the ids in backticks):
+
+```
+| Era ambience (P7, 2026-12-25, recorded: public/audio/sfx-rec) | Beds, 30 s seamless loops in place of `ambience_battle` while the battle's music is in their era: `ambience_ancient` (Stone, Bronze: a far crowd, hide drums and horns in the wind), `ambience_powder` (Medieval, Gunpowder: far volleys and cannon softened by distance, fifes), `ambience_machine` (Industrial, Modern: an artillery rumble, engines, whistles), `ambience_future` (Future: hums, a deep drone, far zaps). Far one-shots, one every 3 to 9 s in random order: `amb_ancient_horn`, `amb_ancient_cry`, `amb_ancient_drums`, `amb_powder_volley`, `amb_powder_cannon`, `amb_powder_fife`, `amb_machine_shell`, `amb_machine_whistle`, `amb_machine_engine`, `amb_future_zap`, `amb_future_flyby`, `amb_future_pulse` |
+```
+
+Checks: tsc passes (both configs); eslint passes on `src/audio`, the soundboard page and `designIds.ts`; vitest passes
+on `src/audio`, `tests/integrity/ids.test.ts`, `battleView`, `eventMapper` and `feel` (18 files, 356 tests).
+
+### The announcer, voice B (E1)
+
+- **The lines** are in voice B, the owner's pick: `three`, `two`, `one` and `fight` (the words of the countdown take
+  the owner heard, cut on the 700 ms grid), `victory`, `legendary`, and the new `defeat`.
+- **The new Defeat** is take `CM33enVknnHM3WbyYTku`: a short sigh, then a voiced "Defeat" falling from 256 to 174 Hz,
+  with the gap after the sigh cut to 150 ms. The old take was nearly whispered (6-10% voiced frames, 70-90% of its
+  energy above 2 kHz), which is what read as seductive. The owner has not answered on it yet; it stays on the page.
+- **Mastering:** -16 LUFS as the narrator's lines, under -1.5 dBTP; mono Opus 64 kbps with an AAC copy, about 70 KB in
+  all. `install.py --announcer` writes `ELEVEN_ANNOUNCER` in `eleven.gen.ts`, each line with its text and language
+  (`en`).
+- **The service:**
+  - `warmAnnouncer()` loads the lines: before unlock it remembers to.
+  - `announce(line)` says a line on the voice bus with the music ducked 6 dB, as under the narrator. It returns false
+    and loads the line when it is not decoded yet.
+  - Both are duck-typed.
+- **The hooks** (the countdown in `src/app/controller.ts`, the stinger beat in `src/render/eventMapper.ts`, the
+  Legendary walkout in `src/capsule/`) are other packages' files: `docs/requests/p7-announcer-hooks.md` says where
+  and how. They announce only while the game speaks English.
+- **Checks:** tsc passes; eslint passes on `src/audio`; vitest passes on `src/audio` (14 files, 222 tests, two new
+  announcer tests).
+
+### Step 5: the voice lines to re-render (after P4 COPY)
+
+`origin/fix55-copy` (`d4632d31`) changes none of the 40 narrator lines' strings yet, so nothing needs re-rendering
+for it today. When P4's rewrites land:
+
+| Line | What happens |
+|---|---|
+| `tutorial.m1.evolve` ("Evolve!") | Unvoiced; the subtitle stays (AA-9: the flattest line, 3.9 semitones) |
+| `tutorial.hint.heaviesStopInfantry` ("Heavies! Send {card}.", 16 renders) | Unvoiced. If P4 and the tutorial owner make it one voiced "Heavies!" with the card's name on screen, that one line is rendered |
+| `tutorial.upgrade.gain` ("+5% HP and damage") | Re-rendered once P4 rewrites it without the stat (never read a stat aloud) |
+| The narrator's A/B | Six lines rendered in voice B, the owner's announcer pick (5.7 said voice A; E1 came after it): `narrator.firstEvolve`, `narrator.firstVictory`, `narrator.firstLegendary`, `tutorial.m1.sendBonker`, `tutorial.m1.killsEarnGold`, `tutorial.m1.arrowStorm`. About 300-400 credits at 2 takes, on a page beside Kokoro's |
+
+### Music: the `music.shogun` gate (2026-12-25)
+
+The owner's P4 decision: every age gets its own music, `music.shogun` first as the gate. The prompt is the Samurai
+brief's (`item15-samurai-age.md` section 8) in physical words only. It names no culture or genre and none of the
+banned words, and asks for no voices. It describes jo, ha and kyu, the held breath, and the flute and lute in
+heterophony with no chords or pads (node `pwsmTD9EDXEbyyadB7JH` on the flow). There are four takes of 120 s; they are
+in `S/audio/takes_p7c/music/shogun/`, and the masters (whole, -21 LUFS, a low shelf at 140 Hz) are in
+`S/audio/masters/shogun/`.
+
+The takes, measured (`S/audio/bin/p7_shogun.py`). Loudness, range, peak and the phone gap are on the masters.
+Tempo, key and stops are on the raw takes.
+
+| Take | Tempo, key | Shape (loudness per 8 s) | Held breaths (stops of 0.12-0.7 s) | Low shelf | LRA | Phone gap | Centroid |
+|---|---|---|---|---:|---:|---:|---:|
+| 1 `Xfk9` | 108, C# minor | about 50 s of spaced single strokes with rests (-28), then the band (-19.5) to the end: the clearest jo to ha | none found | -7 dB | 6.7 | -3.7 | 451 Hz |
+| 2 `CTkf` | 109, Bb minor | full band, a quieter middle (50-90 s), full again | 20, 38, 95, 100 s | -3 dB | 10.9 | -0.1 | 782 Hz |
+| 3 `VHeZ` | 108, A major | even, a slight build | 22, 29 s (short) | -4 dB | 2.4 | -1.8 | 460 Hz |
+| 4 `l8ku` | 108, F minor (weak) | full, a quieter middle (48-80 s), strongest at the end | 27, 34, 47 s | -3 dB | 5.9 | -0.3 | 740 Hz |
+
+- **Against the neighbours.** The shipped Medieval and Gunpowder cues sound alike to the measurement: a timbre
+  likeness of 0.90 between the two (cosine of the mean-removed 24-band profiles). Every Samurai take sits apart
+  from both (-0.04 to -0.86), so on the measurement each is its own colour. The ear decides the rest.
+- **What the measurement cannot answer.** The by-ear checks of the brief's curation sheet:
+  - a bamboo flute, not a shakuhachi, piccolo or fife;
+  - a buzzing lute, not a guitar, oud or pipa tremolo;
+  - no gong, tails included;
+  - no voice of any kind.
+  These are on the owner's page as "listen for" points.
+- **Not in any take: the Ageborn motif.** The prompt carried no reference, so no take quotes the Dawn March. After
+  the owner's pick, the brief's route applies: first the picked take as the audio reference with the motif, and if
+  that does not carry it, the bed with the motif played over it by our own instrument.
+- **Key.** No take landed in F, the key the evolve chain gives the age (Medieval E, Samurai F, Gunpowder F#). It is
+  fixed after the pick: a shift of a semitone or two, or the fanfare bridge carries the change (the brief lets the
+  cues not share a form).
+- **Loop.** `music_loop.py` finds 60-88 s windows in the second half of every take. The brief's "then back to jo"
+  is a loop from the end of kyu back to the take's start, cut on a whole bar after the pick.
+- **The gate page** (Danish, for the owner): https://claude.ai/artifact/H1JeuYi963iaMspahQd49C
+  (`S/audio/listen_shogun/samuraimusik.html`, built by `S/audio/bin/p7_listen_shogun.py`). It has each take whole and
+  back to back with 15 s of Medieval and 15 s of Gunpowder around its densest 30 s, all at -21 LUFS, each take's
+  loudness silhouette, and a measured lean: take 1 fits the slow-to-sudden plan best; 2 and 4 have the held breaths.
+- **Next, after the owner's pick:** Stone, Bronze and Medieval in one batch at 4 takes each (about 10,800 credits;
+  December would end near 24,500 of 60,000), then the motif, key and loop work on the picked Samurai take.
