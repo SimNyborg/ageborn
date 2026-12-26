@@ -99,33 +99,31 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const prefix = p.variant === 'army' ? 'deck' : 'home-deck';
   // Item 59: names too long for the plate together ("WWolf...", "Mamm..." at 667 px) switch the plate to numbers for
-  // the decks not in use, so the lit deck shows its whole name; measured, so short names keep all three.
+  // the decks not in use, so the lit deck shows its whole name; measured, so short names keep all three. It measures
+  // again when the lit deck changes (the lit name is bolder, so a set that just fits can cut once another is lit) and
+  // when the plate's size changes, each time in the names layout without showing it (R5 review R2).
   const [numbers, setNumbers] = useState(false);
   const names = decks.map((d) => d.name).join('\n');
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (p.variant !== 'plate') return undefined;
-    let frame = 0;
-    const cancel = (): void => {
-      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
-    };
+    const el = box.current;
+    if (p.variant !== 'plate' || !el || typeof window === 'undefined') return undefined;
+    let live = true;
     const check = (): void => {
-      setNumbers(false);
-      cancel();
-      frame = requestAnimationFrame(() => {
-        const cut = [...(box.current?.querySelectorAll<HTMLElement>('.deck-switch__name') ?? [])].some((n) => n.scrollWidth > n.clientWidth + 1);
-        setNumbers(cut);
-      });
+      if (live) setNumbers(deckNamesCut(el));
     };
-    if (typeof requestAnimationFrame !== 'function') return undefined;
     check();
-    const win = typeof window !== 'undefined' ? window : null;
-    win?.addEventListener('resize', check);
+    // the faces may land after the first measure
+    void document.fonts?.ready.then(check);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
+    if (ro) ro.observe(el);
+    else window.addEventListener('resize', check);
     return () => {
-      cancel();
-      win?.removeEventListener('resize', check);
+      live = false;
+      if (ro) ro.disconnect();
+      else window.removeEventListener('resize', check);
     };
-  }, [names, p.variant]);
+  }, [names, active, p.variant]);
   // `p.hint`: the hint is due and nothing else is on screen (Home's plate draws it here; Army draws it over its
   // In battle band, `DeckHint`).
   const hint = useDeckHint(!!p.hint);
@@ -192,6 +190,24 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
       {hint ? <DeckHint variant={p.variant === 'army' ? 'band' : 'plate'} /> : null}
     </div>
   );
+}
+
+/** The part of the plate {@link deckNamesCut} reads. */
+export interface DeckPlateEl {
+  classList: { contains(c: string): boolean; add(c: string): void; remove(c: string): void };
+  querySelectorAll(sel: string): ArrayLike<{ scrollWidth: number; clientWidth: number }>;
+}
+
+/**
+ * Whether any deck name on the plate would be cut in the names layout. It takes the plate out of the numbers layout
+ * for the measure and puts it back before it returns, in one task, so the names never flash in between frames.
+ */
+export function deckNamesCut(el: DeckPlateEl): boolean {
+  const had = el.classList.contains('is-numbers');
+  if (had) el.classList.remove('is-numbers');
+  const cut = Array.from(el.querySelectorAll('.deck-switch__name')).some((n) => n.scrollWidth > n.clientWidth + 1);
+  if (had) el.classList.add('is-numbers');
+  return cut;
 }
 
 /** Whether the one-time deck hint is still to be shown. */
