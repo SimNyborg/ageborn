@@ -1,7 +1,7 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW 2374a175 (the D12 review fix at 7d5f9eb7 and the D14 nits at 2374a175, merged with main-ipy06f d0ce3b76 at
-59cc217e; still in review: the R5 follow-up at 1bacbad8 and D13 at 7cf93113)
+READY FOR REVIEW d28d5765 (the D13 review fix at dec3006a, the R5 review fix at 96892acf and the D12 review-2 nits at
+d28d5765, after a merge of main-ipy06f 9298a254 at 15639416; D12's fix and the D14 nits passed at 7d5f9eb7 and 2374a175)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -167,8 +167,12 @@ Future beds exactly that. Now merged on main-ipy06f, so this matters at once.
   loud body under 2 kHz cannot leak into the count), in the same 4 ms slices as the filter, per channel. Over -30 dB,
   the whole sheet stays as decoded. The measure takes about 15-25 ms of a desktop core per 30 s bed, sliced.
 - **Why -30 dB**: it sits between the darkest bright bed and the brightest dark one, as measured below. The shipped
-  Ancient AAC bed is the closest at -32.2 dB, 2.2 dB under the limit. If a later Ancient re-master crossed it, it would
-  only keep its whole sheet (2.7 MB more at 44.1 kHz), never sound different.
+  Ancient AAC bed is the closest at -32.2 dB, 2.2 dB under the limit (Gunpowder AAC 2.5 dB over it). The measure is a
+  filter, not a brick wall, so it counts part of the 3-4 kHz band (Machine reads -35.5 dB here, -44.6 dB above a hard
+  4 kHz cut), which errs toward keeping a bed whole. If a re-master of Ancient or Machine crossed -30 dB, it would
+  never sound different, but its sheet would stay whole, a war would hold two whole sheets at an era change (17.8 MB at
+  48 kHz), and memory.spec's era limit (15.5 MB) would turn red. That red test means exactly this: lower the bed's top,
+  or raise the limit knowingly.
 - **Sheets decoded under 44.1 kHz are not compacted** (review nit 1).
 - **The era limit in memory.spec becomes 15.5 MB at 48 kHz** (was 13): a compacted sheet (6.0) beside a whole one
   (8.9) fits, two whole sheets (17.8, as before D12) still do not.
@@ -191,9 +195,9 @@ halved.
 files main-ipy06f now ships): passes, era sheets at most 13.7 MB at 44.1 kHz (14.9 at 48), the Gunpowder sheet held
 whole (8.2 MB). Against the old 13 MB limit it would have failed.
 
-**Not done:** the review's Chromium sound comparison (half path against full path) for A2's beds. The two bright beds
-now take the full path, so it applies only to A2's Machine bed (-35 dB, halved); it needs the same comparison as the
-other halved beds. The optional nit 3 (not starting the fallback bed at a battle's start while the era sheet loads)
+**A2's Machine bed** (-35 dB, halved): the second review ran the Chromium sound comparison on it (level -0.025 to
+-0.030 dB, residual -40 to -42 dB, 0.2 to 0.3 dB off its 2-4 kHz phone layer, seams no worse than the full path) and
+judged it not audible. The optional nit 3 (not starting the fallback bed at a battle's start while the era sheet loads)
 is not done: the window existed before D12 and is a fraction of a second.
 
 ## D14 review nits (2374a175)
@@ -205,6 +209,51 @@ is not done: the window existed before D12 and is a fraction of a second.
 - `tests/integrity/topLevelAwait.test.ts`: no top-level `await` in any module the build bundles (test files aside,
   which Vitest runs and Rolldown never sees). It parses every file with TypeScript, so a comment or string cannot trip it.
 
+## D13 review fix: a released strip is never drawn from a cached batch
+
+- **FIX 1** (`backdropView.ts` `releaseCloudStrips`): when a strip is destroyed, the backdrop's render group is marked
+  `structureDidChange`, so Pixi rebuilds its batches before the next draw. Without it, a cloud that moved to a strip
+  already in the same batch was patched in place, the cached batch still listed the destroyed strip, and the next draw
+  threw (`Cannot read properties of null (reading 'addressModeU')`).
+  - A Node test (`cloudStrips.test.ts`) checks the mark on the release alone, without a wipe's other changes; with
+    the line taken out it fails.
+  - A browser test (`tests/e2e/cloudStrips.spec.ts`, on the new dev page `?dev=1#cloudprobe`) plays the review's
+    minimal case in WebGL: halves Medieval | Industrial with sky themes, both strips in one batch, then the left half
+    to Industrial with nothing else in the backdrop changed. With the fix no draw throws. With the mark undone (the
+    old code) the same case throws the review's error, checked in Chromium. The test runs that control too and adds a
+    note, not a failure, if a later Pixi stops throwing there.
+- **Nit 1, when a strip goes:** a strip now stays while either half (or an evolve's incoming age) is in its family, and
+  goes once no cloud shows it and no half is in the family. So a family is no longer baked again because its clouds
+  happened to drift across the seam. The check still runs on every ambient rebuild, which is right: the halves only
+  change there.
+- **Nit 2, no strip for hidden clouds:** a cloud at alpha 0 (a scene sky with `clouds: 0`, which all 24 scenes have)
+  shows an empty texture and asks for no strip, so a battle without a sky skin bakes no cloud strip at all (0.5 to
+  1.2 MB each with the GPU copy). It takes its shape again when a skin shows it. The heap set is on the shared atlas
+  and baked at the start either way, so it keeps its shape. Tested in `cloudStrips.test.ts`.
+- **Nit 4, lookup by id:** each strip keeps its shapes in a map by part id, so a missing part could never shift the
+  shapes after it.
+- **Nit 3:** the note on edge pixels is in the D13 "Look" paragraph above.
+
+## R5 review fix: the art gallery loads drop 3's effects
+
+- **FIX 1** (`src/dev/gallery/stage.tsx`): the gallery's stage awaits `loadDrop3View()` before it builds a section, as
+  the sigfx page does, so the effects section draws drop 3's effects again (checked at 1280x720 on the fuse charge,
+  dive shadow and hardlight panel cells). `tests/e2e/gallery.spec.ts` gains a test that the effects section requests
+  the drop-3 players' chunk before it is ready.
+- **Nit 3, a dev warning:** in a dev build, a drop-3 effect played before its players load warns once per id
+  (`signatureRecipes.ts`), and an overlay without drop 3's view warns once when drop-3 events reach it
+  (`signatureFeel.ts`). Production builds say nothing. Both are tested in the lazy tests.
+- **Nit 1:** the table's units are labelled KiB, with the kB numbers beside them. **Nit 2:** the `lazyPacks.ts` header
+  names the lazy modules. **Nit 4:** the "Look" paragraph of the R5 follow-up says how the frames were held still.
+
+## D12 review 2 nits
+
+- The 32 kHz test now uses a dark bed at 32 kHz, the same layout that compacts at 44.1 kHz, so only the rate guard can
+  keep it whole; with the guard taken out it fails.
+- The comments in `halfRate.ts`, `files.ts` and the decisions entry describe the beds main-ipy06f ships (Ancient and
+  Machine halved, Gunpowder and Future whole).
+- The "Why -30 dB" note says what a crossing would cost: the memory test turns red.
+
 ## D13: per-family cloud sets
 
 ### What changed
@@ -215,8 +264,9 @@ is not done: the window existed before D12 and is a fraction of a second.
   destroys the GPU texture and empties the canvas.
 - **The battle backdrop** (`adapters/procedural/backdropView.ts`) gives the tower, bank and lens sets a strip each,
   baked the first time a drifting cloud shows the family, and destroys a strip as soon as no cloud shows its family
-  (checked each time the clouds take their halves' sets, which is when the halves change), and all of them when the
-  view goes. The heap set (Stone and Bronze) stays on the shared atlas, as before, so the start of a battle costs
+  (checked on every ambient rebuild: an evolve wipe's start and end, and each scene file that arrives), and all of
+  them when the view goes. Since the review fix a strip also stays while a half is in its family (see "D13 review
+  fix"). The heap set (Stone and Bronze) stays on the shared atlas, as before, so the start of a battle costs
   nothing new.
 - **Tests:** `src/visuals/test/cloudStrips.test.ts`: the bank strip's canvas is 536 px wide and under 0.4 MB, each
   texture has the shared baker's origin, bounds and size, and `destroy` empties the canvas and destroys the source;
@@ -254,7 +304,9 @@ is on screen. At the end of a war in Cosmic that is 12.1 MB less than before; at
 Future at 1280x720 and 844x390: the same size, origin and anchor for all 12 shapes, and the same pixels for 11 of 12 at
 each size; the twelfth differs in 5 pixels (1280: `bank.b`) and 1 pixel (844: `lens.c`) by 1/255, Chromium's canvas
 rounding at another place on a canvas (two runs of the same build agree to the pixel). Screenshots of the sky in the
-four ages at both sizes, before over after, show the same clouds.
+four ages at both sizes, before over after, show the same clouds. On screen the sampled pixels differ a little at the
+clouds' edges (the review: at most 4/255 at 1280x720, 8/255 in Lite), most likely because the same texels sit at
+another place on a texture of another size, so the GPU's filtering mixes them a hair differently. Not visible.
 
 In the memory spec's G7 war (which ends in Industrial) the image peak comes before the bank set is baked, so `bake` at
 the peak moves only from 40 to 39 MB; the table above is the case the fix is for.
@@ -298,8 +350,8 @@ starting I merged `main-ipy06f` (4869106c) into the branch (one conflict in `doc
 
 | | before (d7ae3679) | after |
 |---|---|---|
-| Eager JS, raw | 5,283.0 kB | 5,231.4 kB (-51.6) |
-| Eager JS, gzip | 1,554.1 kB | 1,540.7 kB (-13.4) |
+| Eager JS, raw (KiB) | 5,283.0 KiB | 5,231.4 KiB (-51.6 KiB, -52.8 kB) |
+| Eager JS, gzip (KiB) | 1,554.1 KiB | 1,540.7 KiB (-13.4 KiB, about -14 kB) |
 | Eager files | 61 | 63 |
 | JS decoded before Home | 5,556,497 B | 5,503,687 B |
 | Time to Home, CPU 4x, 21 runs interleaved: median / mean | 2,488 / 2,553 ms | 2,540 / 2,549 ms |
@@ -312,19 +364,25 @@ and logs no error (checked from the network log).
 
 **Look.** The sigfx dev page (drop 3 on) in the five drop-3 scenes (fuse, dive, hardlight, sandbag, primed), each
 stepped frame-exact to 0.6, 1.4, 2.4 and 3.6 s, at 1280x720 and 844x390, before (a worktree at d7ae3679) against
-after: all 40 screenshots identical to the pixel, and the page's `held()` probe reports the same frames.
+after: all 40 screenshots identical to the pixel, and the page's `held()` probe reports the same frames. How: Chromium
+with SwiftShader at DPR 1, each scene loaded twice (the second load after 1.5 s, once its sheets were in), then
+advanced only with `__sigfx.step(50)` until `tick()` reached the time, so the battle clock never ran on wall time. The
+review saw particles move between runs even on base: particles that run on wall time can differ when the machine is
+busy, so a repeat should do the same and compare on a quiet machine.
 
 ## Checks before the final push
 
-- After the merge of main-ipy06f d0ce3b76 (59cc217e, with the D12 fix and the D14 nits): `npm run typecheck`,
-  `npm run lint`, the whole Vitest suite (586 files, 11,463 tests passed, 3 skipped, goldens included) and
-  `npm run build`, all clean. The only sim/ai/meta/core/content/save files that differ from 8beaafe6 came in with the
-  merge (`content/raw/signatures/drop2.ts` and its test, from main-ipy06f); none of my commits touches those layers,
-  and `SIM_VERSION` and the goldens are untouched.
-- `tests/e2e/memory.spec.ts` G7 in Chromium on the D12 fix with POLISH-ART's era files: passes (see the D12 review
-  fix). Earlier: all four tests pass (D12), and G7 again on the D13 build.
-- The merge carried ART-3's primed-anchor change into `signatureFeel3.ts` (one comment; the anchors themselves stay in
-  `signatureFeel.ts` and now come from `primedAnchors.gen.ts`).
+- On d28d5765 (after the merge of main-ipy06f 9298a254): `npm run typecheck`, `npm run lint`, the whole Vitest suite
+  (595 files, 11,555 tests passed, 3 skipped, goldens included) and `npm run build`, all
+  clean. None of my commits touches `src/sim`, `src/ai`, `src/meta`, `src/core`, `src/content` or `src/save`;
+  `SIM_VERSION` and the goldens are untouched, so the sim and AI hashes cannot move.
+- Playwright in Chromium on the production build: `tests/e2e/cloudStrips.spec.ts` and `tests/e2e/gallery.spec.ts`
+  (its new drop-3 test and the two existing ones) pass. memory.spec G7 passed on the D12 fix with POLISH-ART's era
+  files (see the D12 review fix); the D13 review fix changes only when a strip is baked and freed, not what is drawn.
+- The merges carried ART-3's primed-anchor comment (d0ce3b76) and its dive timing (`impactAtMs`, 9298a254) into
+  `signatureFeel3.ts`, where drop 3's dive and primed code now lives; the Overrun kick stays in `signatureFeel.ts`.
+- Screenshots: the gallery's drop-3 effect cells at 1280x720 draw again. The D13 fix changes no visible cloud (a hidden
+  cloud stays hidden; a shown one keeps its strip), so I took no new sky screenshots.
 
 ## Not done
 

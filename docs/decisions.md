@@ -5970,10 +5970,23 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   about 1-1.6 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the
   browser's linear interpolation, not the filter). So `compactSheet` first measures each bed's energy above 4 kHz (an
   8th-order high-pass in the same 4 ms slices) and keeps the whole sheet when that share is over -30 dB
-  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the shipped beds measure -32.2 (Ancient AAC) to -50.9 dB and are
-  halved; POLISH-ART's Gunpowder bed with its crackle grains (-27.5 to -28.9 dB) and Future bed with its bright
-  crackle layer (-17.1 to -17.4 dB) stay whole. The era limit in `memory.spec.ts` is now 15.5 MB at 48 kHz: one
-  compacted sheet beside a whole one fits, two whole ones (17.8 MB) still do not.
+  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the beds main-ipy06f ships (POLISH-ART's A2 and A3) measure: Ancient
+  -33.4 / -32.2 dB (Ogg / AAC) and Machine -35.5 / -34.9 dB, halved; Gunpowder with its crackle grains -28.2 / -27.5 dB
+  and Future with its bright crackle layer -17.4 / -17.1 dB, whole. The era limit in `memory.spec.ts` is now 15.5 MB
+  at 48 kHz: one compacted sheet beside a whole one fits, two whole ones (17.8 MB) do not. So if a re-master of
+  Ancient or Machine ever crossed -30 dB, its sheet would stay whole, a war would hold two whole sheets at an era
+  change, and that memory test would turn red: lower the bed's top or raise the limit, knowingly.
+- **A released cloud strip marks the backdrop's render group changed, and a strip stays while a half is in its family**
+  (D13 review): Pixi keeps a render group's batches until its structure changes, and a sprite moved to a texture
+  already in the batch is patched in place, so a destroyed strip could stay in the cached batch and be bound on the
+  next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
+  `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
+  (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+- **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
+  `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
+  The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
+  The art gallery's stage awaits `loadDrop3View` like the sigfx page.
 - **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
   the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
   (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`
