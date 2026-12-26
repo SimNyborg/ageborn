@@ -247,6 +247,7 @@ export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, r
   'modern/dive_bomber': { sig3: [508928, 138240] },
   'modern/ghillie_sniper': { sig3: [1024, 1024] },
   'modern/sandbag_carrier': { sig3: [329728, 88064] },
+  'modern/sticky_bomber': { sig3: [276480, 70656] },
   'modern/tankette': { sig3: [1462272, 372736] },
   'modern/tankette@tin_tankette': { sig3: [1462272, 372736] },
   'stone/hide_shield': { sig1: [279552, 72192] },

@@ -1,0 +1,404 @@
+{
+ "frames": {
+  "sticky_bomber_detonate_00": {
+   "frame": {
+    "x": 68,
+    "y": 93,
+    "w": 56,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 123,
+    "w": 56,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_00_team": {
+   "frame": {
+    "x": 128,
+    "y": 106,
+    "w": 52,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 130,
+    "w": 52,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_01": {
+   "frame": {
+    "x": 2,
+    "y": 186,
+    "w": 62,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 82,
+    "y": 132,
+    "w": 62,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_01_team": {
+   "frame": {
+    "x": 133,
+    "y": 194,
+    "w": 62,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 137,
+    "w": 62,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_02": {
+   "frame": {
+    "x": 2,
+    "y": 93,
+    "w": 61,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 127,
+    "w": 61,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_02_team": {
+   "frame": {
+    "x": 185,
+    "y": 105,
+    "w": 58,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 133,
+    "w": 58,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_03": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 65,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 131,
+    "w": 65,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_03_team": {
+   "frame": {
+    "x": 68,
+    "y": 194,
+    "w": 61,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 85,
+    "y": 136,
+    "w": 61,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_04": {
+   "frame": {
+    "x": 185,
+    "y": 2,
+    "w": 52,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 105,
+    "y": 119,
+    "w": 52,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_04_team": {
+   "frame": {
+    "x": 71,
+    "y": 2,
+    "w": 41,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 109,
+    "y": 127,
+    "w": 41,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_05": {
+   "frame": {
+    "x": 128,
+    "y": 2,
+    "w": 53,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 108,
+    "y": 118,
+    "w": 53,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  },
+  "sticky_bomber_detonate_05_team": {
+   "frame": {
+    "x": 199,
+    "y": 194,
+    "w": 44,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 110,
+    "y": 125,
+    "w": 44,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 246
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85366
+   }
+  }
+ },
+ "animations": {
+  "detonate": [
+   "sticky_bomber_detonate_00",
+   "sticky_bomber_detonate_01",
+   "sticky_bomber_detonate_02",
+   "sticky_bomber_detonate_03",
+   "sticky_bomber_detonate_04",
+   "sticky_bomber_detonate_05"
+  ],
+  "detonate_team": [
+   "sticky_bomber_detonate_00_team",
+   "sticky_bomber_detonate_01_team",
+   "sticky_bomber_detonate_02_team",
+   "sticky_bomber_detonate_03_team",
+   "sticky_bomber_detonate_04_team",
+   "sticky_bomber_detonate_05_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "sticky_bomber.sig3.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 276
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.sticky_bomber",
+   "name": "Sticky Bomber",
+   "heightLu": 68,
+   "widthLu": 37.4,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    130.0,
+    210.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     67
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "sticky_bomber",
+   "poseSheet": "sig3",
+   "drop": 3,
+   "clips": {
+    "detonate": {
+     "frames": 6,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      70,
+      90,
+      150,
+      140,
+      130,
+      110
+     ],
+     "durationMs": 690,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        -4.9,
+        50.5
+       ],
+       [
+        -13.1,
+        44.2
+       ],
+       [
+        -15.1,
+        47.0
+       ],
+       [
+        -14.5,
+        44.6
+       ],
+       [
+        4.2,
+        53.0
+       ],
+       [
+        13.9,
+        44.5
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   }
+  }
+ }
+}
