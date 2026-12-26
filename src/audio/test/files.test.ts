@@ -560,12 +560,12 @@ const BIG_ERA: SfxFiles = {
 };
 const RATE = 48_000;
 /** The decoded era sheet: the burst at 30 ms, a ramp in the one-shots, the bed's tone. */
-function bigEraBuffer(): FakeBuffer {
-  const b = new FakeBuffer(1, RATE * 10, RATE);
+function bigEraBuffer(rate: number = RATE): FakeBuffer {
+  const b = new FakeBuffer(1, rate * 10, rate);
   const d = b.getChannelData(0);
-  d[Math.round(0.03 * RATE)] = 1;
-  for (let i = Math.round(0.15 * RATE); i < Math.round(6.21 * RATE); i++) d[i] = ((i % 480) - 240) / 1000;
-  for (let i = Math.round(6.51 * RATE); i < Math.round(9.91 * RATE); i++) d[i] = 0.4 * Math.sin((2 * Math.PI * 300 * i) / RATE);
+  d[Math.round(0.03 * rate)] = 1;
+  for (let i = Math.round(0.15 * rate); i < Math.round(6.21 * rate); i++) d[i] = ((i % 480) - 240) / 1000;
+  for (let i = Math.round(6.51 * rate); i < Math.round(9.91 * rate); i++) d[i] = 0.4 * Math.sin((2 * Math.PI * 300 * i) / rate);
   return b;
 }
 
@@ -653,10 +653,10 @@ describe('compacted era sheets (POLISH-PERF D12)', () => {
     expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.1), 0, c)).toBeNull();
     // the same layer 40 dB under the body (-40 dB) is dark enough: halved
     expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.01), 0, c)).not.toBeNull();
-    // a 32 kHz context: the half-rate bed would stop at 8 kHz, so the sheet stays whole
-    const low = new FakeBuffer(1, 32000 * 10, 32000);
-    low.getChannelData(0).set(bigEraBuffer().getChannelData(0).subarray(0, 32000 * 10));
-    expect(await compactSheet('era_ancient', BIG_ERA.entries, low as unknown as AudioBuffer, 0, c)).toBeNull();
+    // a 32 kHz context: the half-rate bed would stop at 8 kHz, so the sheet stays whole, though its bed is as dark as
+    // at 44.1 kHz, where the same sheet compacts (only the rate keeps it whole; D12 review 2, nit 1)
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, bigEraBuffer(44_100) as unknown as AudioBuffer, 0, c)).not.toBeNull();
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, bigEraBuffer(32_000) as unknown as AudioBuffer, 0, c)).toBeNull();
   });
 
   it('keeps a bright bed whole in the service: the era sheet stays decoded as it is', async () => {

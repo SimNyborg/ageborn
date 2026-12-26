@@ -1,9 +1,9 @@
 /**
- * Halving a decoded sound's sample rate (POLISH-PERF D12): the era ambience beds hold almost all their energy under
- * 2 kHz (more than 99%; above 4 kHz -32 to -51 dB of the bed), so they are kept at half the context's rate, which
- * halves their decoded memory, and the context resamples them back as they play (`files.ts`, `compactSheet`). A bed
- * is halved only when it measures that dark (`highShareDb` under `BRIGHT_LIMIT_DB`): a bed with a bright layer stays
- * whole.
+ * Halving a decoded sound's sample rate (POLISH-PERF D12): a dark era ambience bed holds almost all its energy under
+ * 2 kHz (the Ancient and Machine beds: 97 to 99%, and -32 to -36 dB of it above 4 kHz), so it is kept at half the
+ * context's rate, which halves its decoded memory, and the context resamples it back as it plays (`files.ts`,
+ * `compactSheet`). A bed is halved only when it measures that dark (`highShareDb` under `BRIGHT_LIMIT_DB`): a bed with
+ * a bright layer (the Gunpowder and Future beds) stays whole.
  *
  * The filter is a half-band low-pass (a Blackman-windowed sinc cut at the new Nyquist): every second tap but the
  * middle one is zero, so each output sample costs `HALF_BAND_PAIRS` multiply-adds. `halveRate` yields to the page
