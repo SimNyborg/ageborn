@@ -66,7 +66,9 @@ export type ResultStage =
   /** A found feat adds its own step (A15.10). */
   | { kind: 'feat'; featId: string }
   /** A promotion (queue item 9, behind the ranks switch): its own step, with its Dust and any new frame. */
-  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> };
+  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> }
+  /** A hand of the Founders' Wall (queue item 35, behind its switch): at most three in a save's life. */
+  | { kind: 'founder'; step: Extract<RewardStep, { kind: 'founder' }> };
 
 export interface ResultPlan {
   stages: ResultStage[];
@@ -135,6 +137,13 @@ export function resultPlan(rewards: readonly RewardStep[], save: SaveDoc, conten
   for (const r of list) {
     if (r.kind === 'rank') {
       stages.push({ kind: 'rank', step: r });
+      used.add(r);
+    }
+  }
+  // Queue item 35: a Founders' Wall hand is rarer still (three in a save's life), so it comes before the bar too.
+  for (const r of list) {
+    if (r.kind === 'founder') {
+      stages.push({ kind: 'founder', step: r });
       used.add(r);
     }
   }

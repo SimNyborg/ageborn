@@ -155,6 +155,15 @@ export interface UiServices {
    */
   searchFlags(query: string): string[];
 
+  // ---- the founder reward (queue item 35; only while its switch is on) -------------------------
+  /**
+   * The Founders' Wall's third hand: owns the Rare skin and wears it on its troop (`meta.pickFounderSkin`); null takes
+   * the Dust when every skin of the pool is owned. Reasons: off, notPending, notOffered.
+   */
+  pickFounderSkin(skin: SkinId | null): ActionResult;
+  /** The founder welcome card was closed: it never comes back (`meta.closeFounderWelcome`). */
+  closeFounderWelcome(): void;
+
   // ---- War Path --------------------------------------------------------------------------------
   /** Remembers the War Path difficulty (A18.7, default Normal; `meta.setWarPathDifficulty`). */
   setWarPathDifficulty(d: WarPathDifficulty): void;

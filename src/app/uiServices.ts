@@ -14,6 +14,7 @@ import { closeFoldNotice, legacySkillAeonCount, type MetaRules } from '@/meta';
 import { IMPORT_MESSAGE_KEYS, markExported, saveFileFor, type SaveFile } from '@/save';
 import type { ActionResult, MatchRequest, Router, UiServices, WarPlan } from '@/ui/screens';
 import { flagServices } from './cosmetics';
+import { freshSave } from './founder';
 import { opponentLook } from './matchSetup';
 import type { Services } from './services';
 import type { BoardService } from './board/service';
@@ -292,6 +293,16 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       return apply(meta.rerollQuest(ticked(), slot, content), true);
     },
 
+    // ---- the founder reward (queue item 35) --------------------------------------------------
+    pickFounderSkin(skin) {
+      return apply(meta.pickFounderSkin(d.save.peek(), skin, content), true);
+    },
+    closeFounderWelcome() {
+      const s = d.save.peek();
+      const next = meta.closeFounderWelcome(s);
+      if (next !== s) d.commit(next);
+    },
+
     // ---- profile and settings ----------------------------------------------------------------
     setProfile(patch) {
       const s = d.save.peek();
@@ -329,7 +340,8 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       const wipe = (): ActionResult => {
         const withReset = store as typeof store & { reset?: () => void };
         withReset.reset?.();
-        const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
+        // Queue item 35: the device keepsake survives the reset, so a Founder stays one (no Amber twice)
+        const fresh = freshSave(meta, content, clock, store, (d.newSeed?.() ?? clock.now()) >>> 0);
         d.commit(fresh, { immediate: true });
         router.reset({ id: 'home' });
         flow.restart();

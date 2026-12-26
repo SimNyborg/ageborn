@@ -804,6 +804,32 @@ const RanksSchema = v.strictObject({
   armyKeys: v.record(AGE, key),
 });
 
+// Queue item 35 (design item35 7.1): the founder reward and its switch
+const FounderLookSchema = v.strictObject({ id, nameKey: key });
+const FounderSchema = v.strictObject({
+  phase: v.picklist(['off', 'open', 'closed']),
+  closesAt: v.nullable(v.pipe(v.number(), v.integer())),
+  banner: FounderLookSchema,
+  frame: FounderLookSchema,
+  title: FounderLookSchema,
+  hands: v.pipe(
+    v.array(
+      v.strictObject({
+        wins: pos,
+        amber: nonNeg,
+        banner: v.optional(v.boolean()),
+        title: v.optional(v.boolean()),
+        frame: v.optional(v.boolean()),
+        skinPick: v.optional(v.boolean()),
+      }),
+    ),
+    v.minLength(1),
+  ),
+  skinRarity: v.picklist(['rare', 'epic', 'legendary']),
+  allOwnedDust: nonNeg,
+  placeholderArt: v.boolean(),
+});
+
 const QuestRewardSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('amber'), amount: pos }),
   v.strictObject({ kind: v.literal('dust'), amount: pos }),
@@ -1118,6 +1144,7 @@ export const ContentSchema = v.strictObject({
   cosmetics: CosmeticsSchema,
   feats: FeatsSchema,
   ranks: RanksSchema,
+  founder: FounderSchema,
   warPath: WarPathSchema,
   rosterShape: perAge(
     v.strictObject({
@@ -2056,6 +2083,15 @@ function checkMeta(issues: Issues, c: Content): void {
   const serviceFrames = cos.frames.filter((f) => f.rank !== undefined);
   issues.check(cos.banners.length === 8 && codexFrames.length === 8, 'cosmetics', '8 banners and 8 Codex frames (A5.8)');
   issues.check(serviceFrames.length === 9 && serviceFrames.length + codexFrames.length === cos.frames.length, 'cosmetics.frames', '9 service frames (item 9), each frame either Codex or service');
+  // Queue item 35: the founder looks are their own ids, the hands climb, each look is granted once, and the switch
+  // never turns on without a close date or with placeholder art
+  const fo = c.founder;
+  issues.check(!cos.banners.some((b) => b.id === fo.banner.id) && !cos.frames.some((f) => f.id === fo.frame.id) && !cos.titles.some((t) => t.id === fo.title.id), 'founder', 'founder looks are not cosmetics rows');
+  unique(issues, 'founder.looks', [fo.banner.id, fo.frame.id, fo.title.id, ...cos.banners.map((b) => b.id), ...cos.frames.map((f) => f.id), ...cos.titles.map((t) => t.id)]);
+  fo.hands.forEach((h, i) => issues.check(i === 0 || h.wins > fo.hands[i - 1]!.wins, `founder.hands.${i}`, 'wins strictly rise'));
+  for (const look of ['banner', 'title', 'frame', 'skinPick'] as const) issues.check(fo.hands.filter((h) => h[look]).length === 1, 'founder.hands', `exactly one hand grants the ${look}`);
+  issues.check(fo.phase === 'off' || fo.closesAt !== null, 'founder.closesAt', 'set before the switch goes on');
+  issues.check(fo.phase === 'off' || !fo.placeholderArt, 'founder.placeholderArt', 'no placeholder art with the switch on (ai-tells rule 3)');
   // Queue item 9: every service frame is the frame of its rank, and the ranks climb
   const rl = c.ranks.list;
   issues.check(rl.length === 40, 'ranks', '40 ranks (item 9, design 6.2)');

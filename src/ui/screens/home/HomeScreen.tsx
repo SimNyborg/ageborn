@@ -66,6 +66,8 @@ import { JoinPanel, onlineLengths, onlineMock, OnlinePlate, OnlineVs, RoomPanel,
 import { LAST_SEEN, MatchPlate } from './plate';
 import { FOUND_HOLD_MS, FOUND_IMPACT_MS, RankedPlate, rankedPreview, searchDelayMs, takeRankedSearch, type RankedPhase } from './ranked';
 import { ModeSwitcher, type SwitcherMode } from './switcher';
+import { founderWelcomeDue } from '../model/founder';
+import { FounderWelcome } from '../founder/FounderWelcome';
 
 /** The ranked Ladder's search (owner decision 2026-10-07): the prepared match it reveals, and its phase. */
 type Ranked = { phase: 'idle' } | { phase: Exclude<RankedPhase, 'idle'>; req: MatchRequest; opponent: OpponentSpec; frozen?: boolean; elapsedMs?: number };
@@ -631,6 +633,10 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
       {starter.dialog}
+      {/* Queue item 35: the founder welcome, once, after Customize has unlocked and while nothing else is on show */}
+      {founderWelcomeDue(s, content, featureOpen(s, content, 'customize')) && !unlock && !overlay && !searching && !rankedBusy && !launching ? (
+        <FounderWelcome onClose={() => services.closeFounderWelcome()} />
+      ) : null}
     </section>
   );
 }

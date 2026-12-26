@@ -289,6 +289,24 @@ export function createPreviewServices(o: {
         return { ...s, flags };
       });
     },
+    pickFounderSkin(skin) {
+      log('pickFounderSkin', skin);
+      const f = save.value.founder;
+      if (!f || f.skin !== 'pending') return fail('notPending');
+      set((x) => {
+        if (skin === null) return { ...x, currencies: { ...x.currencies, dust: x.currencies.dust + content.founder.allOwnedDust }, founder: { ...f, skin: 'dust' } };
+        const target = content.skins[skin]?.target ?? skin;
+        return { ...x, skins: { owned: [...x.skins.owned, skin], equipped: { ...x.skins.equipped, [target]: skin } }, founder: { ...f, skin } };
+      });
+      return ok;
+    },
+    closeFounderWelcome() {
+      log('closeFounderWelcome');
+      set((x) => {
+        const { ['notice.founder']: _closed, ...flags } = x.flags;
+        return { ...x, flags };
+      });
+    },
     setWarPathDifficulty(dif) {
       log('setWarPathDifficulty', dif);
       set((s) => ({ ...s, warPath: { ...s.warPath, difficulty: dif } }));

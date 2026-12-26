@@ -15,7 +15,8 @@
  * A change here needs a new save version and migration (see `migrations/index.ts`).
  */
 import * as v from 'valibot';
-import type { Command, SaveDoc } from '@/contracts';
+import type { Command, FounderSave, SaveDoc } from '@/contracts';
+import { repairFounder } from './founder';
 import { DEFAULT_SETTINGS, defaultSettings } from './defaults';
 import { SAVE_VERSION } from './migrations';
 
@@ -187,6 +188,13 @@ const flag3 = v.tuple([v.boolean(), v.boolean(), v.boolean()]);
 // The document
 // ---------------------------------------------------------------------------------------------
 
+/** The founder field repaired field by field (`founder.ts`): a broken value never erases a Founder. */
+function withFounder<T extends { createdAt: number; founder?: unknown }>(d: T): Omit<T, 'founder'> & { founder?: FounderSave } {
+  const { founder, ...rest } = d;
+  const f = repairFounder(founder, d.createdAt);
+  return f ? { ...rest, founder: f } : rest;
+}
+
 // Queue item 41 (save v18): the Daily leaderboard place. The secret is the board code's alphabet (31 characters).
 const BOARD_DIFFICULTY = v.picklist(['recruit', 'veteran', 'warlord']);
 const BOARD_DATE = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/));
@@ -352,11 +360,14 @@ export const SaveDocSchema = v.pipe(
       ),
       undefined,
     ),
+    // Queue item 35 (save version prepared as v19): repaired below, never dropped while it is an object
+    founder: v.optional(v.unknown()),
   }),
   v.forward(
     v.check((d) => d.activePlan < d.warPlans.length, 'activePlan must point into warPlans'),
     ['activePlan'],
   ),
+  v.transform(withFounder),
 );
 
 // ---------------------------------------------------------------------------------------------
