@@ -1,0 +1,21 @@
+diff --git a/src/visuals/adapters/atlas.ts b/src/visuals/adapters/atlas.ts
+index 1739fdb7..0cb371e9 100644
+--- a/src/visuals/adapters/atlas.ts
++++ b/src/visuals/adapters/atlas.ts
+@@ -2311,6 +2311,16 @@ class AtlasUnitView implements UnitView {
+     return candidates[pickAimedClip(candidates, aimAt, prev === null ? null : aimLevelOf(prev), maxLean)]?.anim ?? base;
+   }
+ 
++  /**
++   * Drop 3 (duck-typed, the hardlight Cover's dead screen; `docs/requests/d3-view-atlas-body-xform.md`): the body's
++   * transform as last placed, in the root's space: offset (lu, y down), rotation (radians) and scale per lu. `sx` carries
++   * the drawn facing (mirrored while a long retreat walks home) and the turn's narrowing; `sx` and `sy` carry the squash,
++   * the pop and the cheer. Valid until the next call; null once destroyed.
++   */
++  bodyXformNow(): Readonly<BodyXform> | null {
++    return this.destroyed ? null : this.bodyXform();
++  }
++
+   /** The body's transform as last placed: offset in the root's space, rotation, and scale per lu (x carries the facing). */
+   private bodyXform(): BodyXform {
+     const b = this.aimXf;

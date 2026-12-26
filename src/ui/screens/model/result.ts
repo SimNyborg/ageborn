@@ -3,6 +3,7 @@
  * (A6.3: trophies tick, Amber, capsule or Clay pip, Codex points, quest progress; each skippable).
  */
 import type { Content } from '@/content/types';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import type { MatchResultInput, RewardStep, SaveDoc } from '@/contracts';
 import type { MatchResultKind } from './profile';
 
@@ -44,7 +45,7 @@ export function earnedCapsule(rewards: readonly RewardStep[]): string | null {
 /** The one progress bar of step 3: whichever is closest to done (A9 #7, A15.13). */
 export interface ResultProgress {
   /** `warPath`: the level's region stars (ui-plan 4.9 "stars earned on the level badge"). */
-  kind: 'road' | 'warChest' | 'conquest' | 'warPath';
+  kind: 'road' | 'warChest' | 'conquest' | 'conqueror' | 'warPath';
   value: number;
   max: number;
   /** Trophies of the next Trophy Road node (road only). */
@@ -65,7 +66,9 @@ export type ResultStage =
   /** A found feat adds its own step (A15.10). */
   | { kind: 'feat'; featId: string }
   /** A promotion (queue item 9, behind the ranks switch): its own step, with its Dust and any new frame. */
-  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> };
+  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> }
+  /** A hand of the Founders' Wall (queue item 35, behind its switch): at most three in a save's life. */
+  | { kind: 'founder'; step: Extract<RewardStep, { kind: 'founder' }> };
 
 export interface ResultPlan {
   stages: ResultStage[];
@@ -89,7 +92,11 @@ export function closestProgress(save: SaveDoc, content: Content): ResultProgress
   const chest = Math.max(1, content.quests.weekly.target);
   out.push({ kind: 'warChest', value: Math.min(chest, Math.max(0, save.quests.weekly.progress)), max: chest });
   const arena = content.arenas.list[Math.max(0, Math.min(content.arenas.list.length - 1, save.arenaIndex))];
-  if (arena && arena.index >= content.generals.conquest.unlockArena) {
+  if (CONQUEST_FOLD_LIVE) {
+    // design-8: the Conqueror track on the War Path replaces the Conquest milestones.
+    const track = conquerorTrack(save, content);
+    if (track.next) out.push({ kind: 'conqueror', value: track.stars, max: track.next.stars });
+  } else if (arena && arena.index >= content.generals.conquest.unlockArena) {
     const stars = Object.values(save.conquest.stars).reduce((n, s) => n + s.filter(Boolean).length, 0);
     const m = content.generals.conquest.milestones.find((x) => x.stars > stars);
     if (m) out.push({ kind: 'conquest', value: stars, max: m.stars });
@@ -130,6 +137,13 @@ export function resultPlan(rewards: readonly RewardStep[], save: SaveDoc, conten
   for (const r of list) {
     if (r.kind === 'rank') {
       stages.push({ kind: 'rank', step: r });
+      used.add(r);
+    }
+  }
+  // Queue item 35: a Founders' Wall hand is rarer still (three in a save's life), so it comes before the bar too.
+  for (const r of list) {
+    if (r.kind === 'founder') {
+      stages.push({ kind: 'founder', step: r });
       used.add(r);
     }
   }

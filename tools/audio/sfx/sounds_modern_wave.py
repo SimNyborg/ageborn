@@ -14,7 +14,7 @@ import numpy as np
 
 from kit import (
     GM, WOOD_HI, WOOD_LO, at, bell, bp, click, crack, debris, dsp, fade, grunt, knock, lp, mixdown, n_of, nburst,
-    noise, osc, perc, room, rumble, sample, thump, whoosh,
+    noise, osc, perc, room, rumble, sample, take, thump, whoosh,
 )
 from sounds import pv, sfx
 
@@ -31,7 +31,7 @@ def _gun(rng, p: float, body: float = 150.0, size: float = 1.0, bright: float = 
     """A smokeless-powder report: a hard crack, a pitched body and a short tail."""
     snap = nburst(rng, 0.04, 1200 * bright, 9500, 0.008, 0.0004) * 1.2
     boom = thump(body * p, body * 0.5, 0.22 * size, 0.015, 0.06 * size, 2.0, hp_hz=70)
-    gs = sample(GM["gunshot"], 62, 120, 0.25, 0.6, pitch=1.05 * p * (150.0 / body) ** 0.3, length=0.45)
+    gs = take("blast_small", int(rng.integers(0, 3)), pitch=1.05 * p * (150.0 / body) ** 0.3, length=0.45)  # item 55 audit 2 P7: no GM gunshot
     tail = nburst(rng, 0.3 * size, 500, 3000, 0.1, 0.005, "pink") * 0.35
     return mixdown(snap, at(0, boom, 0.6), at(0, gs, 0.8), at(0.01, tail))
 
@@ -113,10 +113,10 @@ def dozer_shove(v, rng):
 
 @sfx("shot_smg", -24, 4, noisy=True)
 def shot_smg(v, rng):
-    # SMG Squad: a short, chattery three-round burst, light and fast.
+    # SMG Squad: a short, chattery three-round burst, light and fast (item 55 audit 2 P7: a recorded burst, not one
+    # synthesized round retriggered).
     p = pv(v)
-    rounds = mixdown(*[at(0.055 * k, _gun(rng, p * (1.0 + 0.03 * k), 180.0, 0.45, 1.2), 0.8) for k in range(3)])
-    return _cut(rounds, 0.4)
+    return _cut(take("smg_burst", v, pitch=p), 0.36, 0.08)
 
 
 @sfx("shot_rifle_grenade", -24, 3, noisy=True)
@@ -149,19 +149,19 @@ def shot_mortar_team(v, rng):
 
 @sfx("shot_pistol", -25, 3, noisy=True)
 def shot_pistol(v, rng):
-    # Combat Medic: a single light sidearm pop.
+    # Combat Medic: a single light sidearm pop (item 55 audit 2 P7: a recorded pistol crack and its slide).
     p = pv(v)
-    return _cut(_gun(rng, p, 220.0, 0.5, 1.3), 0.35)
+    return _cut(mixdown(take("pistol_crack", v, pitch=p), at(0, click(rng, 0.004, 2500, 8000), 0.2)), 0.35)
 
 
 @sfx("shot_ghillie", -22, 3, noisy=True)
 def shot_ghillie(v, rng):
     # Ghillie Sniper: one sharp, ringing rifle crack with a long echo, then the bolt worked: clack, clack.
     p = pv(v)
-    crack_ = _gun(rng, p, 130.0, 1.2, 1.4)
-    echo = lp(nburst(rng, 0.6, 400, 2500, 0.3, 0.01, "pink"), 1800) * 0.25
-    bolt = mixdown(click(rng, 0.006, 1500, 6000) * 0.6, at(0.1, click(rng, 0.006, 1200, 5000) * 0.6),
-                   at(0, knock(900 * p, 0.04, 0.01, rng), 0.4), at(0.1, knock(760 * p, 0.04, 0.01, rng), 0.4))
+    # item 55 audit 2 P7: the recorded rifle crack, farther away (lower, darker, a longer echo), and the recorded bolt
+    crack_ = mixdown(lp(take("rifle_crack", v + 2, pitch=0.92 * p, length=0.45), 5000), at(0, click(rng, 0.005, 2500, 9000), 0.3))
+    echo = lp(nburst(rng, 0.6, 400, 2500, 0.3, 0.01, "pink"), 1800) * 0.3
+    bolt = take("bolt_clack", v + 2, pitch=0.95, length=0.3) * 0.55
     return room(mixdown(crack_, at(0.08, echo), at(0.32, bolt)), rng, 0.5, 0.14)
 
 

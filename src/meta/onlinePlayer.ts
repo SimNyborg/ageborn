@@ -3,8 +3,8 @@
  *
  * Until real online play exists, a Ladder battle started from Home's Battle simulates matchmaking: Home
  * searches for a few seconds and "finds" a player, and the match is played against the bot that
- * matchmaking picked (`pickOpponentAt`, unchanged: the same General or Commander, tier, level, plan and
- * seed, so the difficulty does not change). This module builds that player: a gamer tag, a layered
+ * matchmaking picked for an online request (`pickOpponentAt` with `online`: a recruit with a collection of its
+ * own, a Commander's brain, tier and level roll, item 55 design-1). This module builds that player: a gamer tag, a layered
  * avatar with plausible wearables, trophies near the player's inside their arena, the arena, a profile
  * banner, a national flag (or none) and connection bars. Everything is drawn from a stream seeded by the
  * match seed, so the same match always shows the same player (the search, VS, the battle, the Result

@@ -65,7 +65,13 @@
   --ui-surface-1: #1a1f29;
   --ui-surface-2: #252c39;
   --ui-surface-3: #313a4b;
+  /* Item 59: the dashed empty slot's line (an affordance, not a frame). Frames are drawn in ink: --ui-rim. */
   --ui-edge: #6b7890;
+  /* One drawn rim for the whole UI (A11): the ink every bar, slider, avatar and card tile already uses; 2 px on
+     controls, 3 px on big shapes. No light hairline beside it (item 59). */
+  --ui-rim: var(--ui-ink);
+  --ui-rim-w: 2px;
+  --ui-rim-w-lg: 3px;
   --ui-scrim: rgba(6, 8, 12, 0.72);
   --ui-scrim-soft: rgba(6, 8, 12, 0.5);
   --ui-text: #f4efe4;
@@ -114,10 +120,14 @@
   --ui-tier-platinum: #c4f2ea;
   /* Electric indigo since the 2026-09-29 ladder (the old violet #8b5cf6 was ΔE 5 from Epic). */
   --ui-tier-aeon: #5d3dff;
+  /* "New" markers (item 55 ui-11): a paper label with ink text and an ink rim. Green, gold and red already mean
+     in use, equipped and danger, and the rarity frames own cyan, amethyst and gold, so New takes none of them. */
+  --ui-new: var(--ui-text);
 
   /* ---- Light (3.7): one key light from the top-left ---------------------------------------- */
   --ui-light-angle: 160deg;
-  --ui-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* one highlight shape per part (A11): no 1 px inner light line on panels and plates (item 59) */
+  --ui-highlight: 0 0 0 0 transparent;
 
   /* ---- Typography (3.3). Regular values; compact and large below. ------------------------- */
   --ui-font-text: 'Ageborn Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -157,7 +167,7 @@
   --ui-r-pill: 999px;
 
   /* ---- Elevation (3.4): e0 none ... e5 the dragged card, toasts ---------------------------- */
-  --ui-e1: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --ui-e1: 0 2px 6px rgba(0, 0, 0, 0.35);
   --ui-e2: 0 6px 12px rgba(0, 0, 0, 0.4);
   --ui-e3: 0 12px 28px rgba(0, 0, 0, 0.5);
   --ui-e4: 0 20px 48px rgba(0, 0, 0, 0.6);
@@ -495,15 +505,29 @@
 .ui-root :focus {
   outline: none;
 }
-.ui-root :focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.35);
+/*
+ * Focus (item 59): no ring after a tap, a shortcut key or a screen's own focus on its primary. While the player moves
+ * focus with Tab or the arrow keys (`data-kbd`, components/keyboardFocus.ts) one drawn frame marks it: ink, pale gold,
+ * ink, no white and no blur. Buttons wear it on their face (above, .ui-btn__face).
+ */
+:is(.ui-root, .ab-root) :focus-visible {
+  outline: none;
 }
-/* Headings get focus programmatically on screen changes (for screen readers); no ring for them. */
-.ui-root [tabindex='-1']:focus-visible {
+:root[data-kbd] :is(.ui-root, .ab-root) :focus-visible:not(.ui-btn) {
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px var(--ui-ink),
+    0 0 0 9px var(--ui-ink);
+}
+/* Headings get focus programmatically on screen changes (for screen readers); no frame for them. */
+:root[data-kbd] :is(.ui-root, .ab-root) [tabindex='-1']:focus-visible {
   outline: none;
   box-shadow: none;
+}
+/* A tertiary button has no face to frame: the frame goes round its words. */
+:root[data-kbd] .ui-btn--tertiary:focus-visible .ui-btn__face {
+  box-shadow: 0 0 0 9px var(--ui-ink);
 }
 .ui-num,
 .ui-root [data-num] {
@@ -691,8 +715,10 @@
   height: var(--ui-header-h);
   padding: 0 var(--ui-margin);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.96), rgba(26, 31, 41, 0.96));
-  border-bottom: 1px solid rgba(107, 120, 144, 0.45);
-  box-shadow: var(--ui-highlight), 0 2px 8px rgba(0, 0, 0, 0.35);
+  /* the ink seam is drawn below the header, so it takes nothing from the title's height (item 59) */
+  box-shadow:
+    0 var(--ui-rim-w) 0 var(--ui-rim),
+    0 2px 8px rgba(0, 0, 0, 0.35);
   position: relative;
   z-index: 2;
 }
@@ -718,6 +744,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* the clip box holds the display face's ascent and descent, a line height that tight cut 2 px off its glyph box
+     (the overlap scanner, item 59); the layout keeps the line height */
+  padding-block: 2px;
+  margin-block: -2px;
 }
 .ui-screen__subtitle {
   color: var(--ui-text-2);
@@ -759,8 +789,8 @@
   min-height: calc(var(--ui-actionbar-h) + var(--ui-safe-b));
   padding: 0 var(--ui-margin) var(--ui-safe-b);
   background: linear-gradient(180deg, rgba(26, 31, 41, 0.94), rgba(15, 18, 24, 0.98));
-  border-top: 1px solid rgba(107, 120, 144, 0.35);
-  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-top: var(--ui-rim-w) solid var(--ui-rim);
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35);
   position: relative;
   z-index: 2;
 }
@@ -800,7 +830,7 @@
   flex-direction: column;
   min-height: 0;
   background: linear-gradient(var(--ui-light-angle), #202633, var(--ui-surface-1) 40%, #171b24);
-  border: 1px solid rgba(107, 120, 144, 0.35);
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   box-shadow: var(--ui-e1);
 }
@@ -809,7 +839,9 @@
 }
 .ui-panel--gold {
   background: linear-gradient(var(--ui-light-angle), #2c2a24, #1f1d19 50%, #191713);
-  border-color: rgba(242, 181, 44, 0.45);
+  /* gold by a band, not a coloured outline (item 59) */
+  border-color: var(--ui-rim);
+  box-shadow: var(--ui-e1), inset 0 3px 0 var(--ui-primary);
 }
 .ui-panel--glass {
   background: rgba(15, 18, 24, 0.78);
@@ -819,8 +851,9 @@
   align-items: center;
   gap: var(--ui-s2);
   min-height: 40px;
-  padding: var(--ui-s2) var(--ui-s3);
-  border-bottom: 1px solid rgba(107, 120, 144, 0.3);
+  /* the 3 px rim and 2 px seam take what the hairlines took plus 3 px: the padding gives it back (item 59) */
+  padding: calc(var(--ui-s2) - 2px) calc(var(--ui-s3) - 2px) calc(var(--ui-s2) - 1px);
+  border-bottom: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg) var(--ui-r-lg) 0 0;
   background: linear-gradient(180deg, rgba(49, 58, 75, 0.7), rgba(37, 44, 57, 0.5));
 }
@@ -841,7 +874,7 @@
   gap: var(--ui-s2);
 }
 .ui-panel__body {
-  padding: var(--ui-s3);
+  padding: calc(var(--ui-s3) - 2px);
   min-height: 0;
   flex: 1;
 }
@@ -854,9 +887,11 @@
   --face: var(--ui-secondary);
   --face-light: var(--ui-secondary-light);
   --lip-c: var(--ui-secondary-lip);
-  --edge: var(--ui-edge);
   --label: var(--ui-text);
   --glow: rgba(255, 212, 102, 0.9);
+  /* A11 (item 59): the rim is the face colour darkened 45%, drawn around the face and its lip together */
+  --rim: color-mix(in srgb, var(--face) 55%, #000);
+  --rim-w: var(--ui-rim-w);
   --lip: 4px;
   --h: var(--ui-btn-m-h);
   --minw: var(--ui-btn-m-w);
@@ -890,13 +925,16 @@
   gap: var(--ui-s2);
   min-width: 0;
   padding: 0 var(--ui-s4);
-  border: 1px solid var(--edge);
+  border: 1px solid transparent;
   border-radius: var(--ui-r-md);
   background: linear-gradient(180deg, var(--face-light) 0%, var(--face) 36%, var(--face) 72%, color-mix(in srgb, var(--face) 86%, #000) 100%);
+  /* lip, the rim round face and lip, the cast shadow; --ui-focus-frame is the keyboard frame (below) */
   box-shadow:
-    0 var(--lip) 0 var(--lip-c),
-    var(--ui-e2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    0 var(--lip) 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 var(--lip) 0 var(--rim-w) var(--rim),
+    0 calc(var(--lip) + 4px) 8px rgba(0, 0, 0, 0.35),
+    var(--ui-focus-frame, 0 0 0 0 transparent);
   color: var(--label);
   font-size: var(--fs);
   line-height: 1.1;
@@ -910,17 +948,22 @@
     box-shadow var(--ui-dur-press) var(--ui-ease-standard),
     filter var(--ui-dur-micro) var(--ui-ease-out);
 }
-/* The specular band across the top third (polished brass, enamel, gunmetal: 3.7). */
+/* The specular band across the top third (polished brass, enamel, gunmetal: 3.7): one hard-edged cel highlight, not a
+   glossy fade (item 59). */
 .ui-btn__face::before {
   content: '';
   position: absolute;
   left: 3px;
   right: 3px;
   top: 2px;
-  height: 35%;
+  height: 36%;
   border-radius: calc(var(--ui-r-md) - 2px) calc(var(--ui-r-md) - 2px) 40% 40% / calc(var(--ui-r-md) - 2px) calc(var(--ui-r-md) - 2px) 60% 60%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.04));
+  background: rgba(255, 255, 255, 0.16);
   pointer-events: none;
+}
+.ui-btn--primary .ui-btn__face::before,
+.ui-btn--progress .ui-btn__face::before {
+  background: rgba(255, 255, 255, 0.24);
 }
 .ui-btn__text {
   position: relative;
@@ -976,9 +1019,11 @@
 .ui-btn[aria-pressed='true'] .ui-btn__face {
   transform: translateY(calc(var(--lip) - 1px)) scale(var(--ui-press-scale));
   box-shadow:
-    0 1px 0 var(--lip-c),
+    0 1px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 1px 0 var(--rim-w) var(--rim),
     0 2px 4px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    var(--ui-focus-frame, 0 0 0 0 transparent);
   filter: brightness(0.94);
 }
 /* MR-01 release: back to 1 through a 1.02 overshoot. */
@@ -997,12 +1042,11 @@
   outline: none;
   box-shadow: none;
 }
-.ui-btn:focus-visible .ui-btn__face {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-  box-shadow:
-    0 var(--lip) 0 var(--lip-c),
-    0 0 0 8px rgba(255, 255, 255, 0.35);
+/* Keyboard focus (item 59): the drawn frame sits on the face, ink, pale gold, ink (see the focus rules near the top). */
+:root[data-kbd] .ui-btn:focus-visible .ui-btn__face {
+  --ui-focus-frame: 0 0 0 9px var(--ui-ink);
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: 3px;
 }
 /* Disabled: desaturated, 55% opacity, still tappable so it can say why (U3, MR-03). */
 .ui-btn[aria-disabled='true'],
@@ -1014,14 +1058,18 @@
   filter: saturate(0.4);
   opacity: 0.55;
   box-shadow:
-    0 var(--lip) 0 var(--lip-c),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 var(--lip) 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 var(--lip) 0 var(--rim-w) var(--rim),
+    var(--ui-focus-frame, 0 0 0 0 transparent);
 }
 .ui-btn.is-denied .ui-btn__face {
   animation: ui-deny 120ms linear 2;
   box-shadow:
-    0 var(--lip) 0 var(--lip-c),
-    0 0 0 3px var(--ui-bad);
+    0 var(--lip) 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 var(--lip) 0 var(--rim-w) var(--rim),
+    0 0 0 calc(var(--rim-w) + 3px) var(--ui-bad);
 }
 /* MR-03: the reason pops next to the control. */
 .ui-btn__reason {
@@ -1068,16 +1116,8 @@
     scale: var(--ui-breathe-scale);
   }
 }
-.ui-btn[data-pulse]::before {
-  content: '';
-  position: absolute;
-  inset: -6px -6px calc(var(--lip) - 6px);
-  border-radius: calc(var(--ui-r-md) + 6px);
-  box-shadow: 0 0 18px 4px var(--glow);
-  opacity: 0.4;
-  animation: ui-glow var(--ui-dur-breathe) ease-in-out infinite;
-  pointer-events: none;
-}
+/* The one pulse breathes and sweeps its sheen; no blurred halo round it (item 59, ART-8: glow is a signal, not an
+   edge). */
 .ui-btn[data-pulse] .ui-btn__face::after {
   content: '';
   position: absolute;
@@ -1091,12 +1131,8 @@
   pointer-events: none;
 }
 .ui-root[data-reduce-motion='true'] .ui-btn[data-pulse] .ui-btn__face,
-.ui-root[data-reduce-motion='true'] .ui-btn[data-pulse]::before,
 .ui-root[data-reduce-motion='true'] .ui-btn[data-pulse] .ui-btn__face::after {
   animation: none !important;
-}
-.ui-root[data-reduce-motion='true'] .ui-btn[data-pulse]::before {
-  opacity: 0.7;
 }
 .ui-root[data-reduce-motion='true'] .ui-btn[data-pulse] .ui-btn__face::after {
   display: none;
@@ -1132,14 +1168,12 @@
   --face: var(--ui-primary);
   --face-light: var(--ui-primary-light);
   --lip-c: var(--ui-primary-lip);
-  --edge: var(--ui-primary-lip);
   --label: var(--ui-ink);
 }
 .ui-btn--progress {
   --face: var(--ui-progress);
   --face-light: var(--ui-progress-light);
   --lip-c: var(--ui-progress-lip);
-  --edge: var(--ui-progress-lip);
   --label: var(--ui-ink);
   --glow: rgba(140, 234, 168, 0.85);
 }
@@ -1147,14 +1181,12 @@
   --face: var(--ui-secondary);
   --face-light: var(--ui-secondary-light);
   --lip-c: var(--ui-secondary-lip);
-  --edge: var(--ui-edge);
   --label: var(--ui-text);
 }
 .ui-btn--destructive {
   --face: var(--ui-destructive);
   --face-light: var(--ui-destructive-light);
   --lip-c: var(--ui-destructive-lip);
-  --edge: var(--ui-destructive-lip);
   --label: #fff;
 }
 .ui-btn--tertiary {
@@ -1187,6 +1219,9 @@
 .ui-btn--primary .ui-btn__icon,
 .ui-btn--progress .ui-btn__icon {
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
+}
+.ui-btn--xl {
+  --rim-w: var(--ui-rim-w-lg);
 }
 
 /* Sizes */
@@ -1253,6 +1288,26 @@
   display: inline-flex;
   flex: none;
 }
+/* Phones: a screen header is 44 or 40 px tall, the icon button's hit area 48 (item 59: centred, the button stood 2-4 px
+   above the screen and its rounded top was cut flat). The button starts at the header's top, its face and lip fit
+   inside the header, and the rest of its 44 px hit area hangs below, unseen. */
+@container ui-root (max-height: 480px) {
+  .ui-screen__head .ui-iconbtn {
+    align-items: flex-start;
+    height: var(--ui-header-h);
+  }
+  .ui-screen__head .ui-btn--icon {
+    --h: 44px;
+    --vpad: 0px;
+    align-self: flex-start;
+    padding-top: max(0px, calc((var(--ui-header-h) - var(--ui-btn-icon-vis) - var(--lip)) / 2));
+  }
+  .ui-screen__head .ui-btn--icon .ui-btn__face {
+    flex: none;
+    align-self: flex-start;
+    height: min(var(--ui-btn-icon-vis), calc(var(--ui-header-h) - var(--lip) - 2px));
+  }
+}
 .ui-iconbtn__badge {
   position: absolute;
   top: 0;
@@ -1270,11 +1325,11 @@
   align-items: center;
   gap: var(--ui-s2);
   height: 40px;
-  padding: 0 var(--ui-s3) 0 var(--ui-s2);
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  padding: 0 calc(var(--ui-s3) - 1px) 0 calc(var(--ui-s2) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: linear-gradient(180deg, rgba(15, 18, 24, 0.92), rgba(26, 31, 41, 0.92));
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
   font-weight: 800;
   font-size: 18px;
   font-variant-numeric: tabular-nums;
@@ -1314,8 +1369,8 @@ button.ui-chip {
   align-items: center;
   gap: var(--ui-s1);
   height: 24px;
-  padding: 0 var(--ui-s2);
-  border: 1px solid rgba(107, 120, 144, 0.55);
+  padding: 0 calc(var(--ui-s2) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   font-size: 12px;
   line-height: 16px;
@@ -1324,25 +1379,27 @@ button.ui-chip {
   color: var(--ui-text);
   white-space: nowrap;
 }
+/* Meaning lives in the plate's fill, not in a thin coloured outline (item 59): the colour mixed into surface-1 under
+   the one ink rim. */
 .ui-pill--gold {
-  border-color: rgba(242, 181, 44, 0.6);
-  color: var(--ui-primary-light);
+  background: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface-1));
+  color: #ffe39a;
 }
 .ui-pill--green {
-  border-color: rgba(95, 208, 138, 0.6);
-  color: var(--ui-good);
+  background: color-mix(in srgb, var(--ui-progress) 26%, var(--ui-surface-1));
+  color: #a6f5c3;
 }
 .ui-pill--red {
-  border-color: rgba(255, 122, 107, 0.6);
-  color: var(--ui-bad);
+  background: color-mix(in srgb, var(--ui-destructive) 30%, var(--ui-surface-1));
+  color: #ffa197;
 }
 .ui-pill--blue {
-  border-color: rgba(91, 155, 255, 0.6);
-  color: var(--ui-team-me-text);
+  background: color-mix(in srgb, var(--ui-team-me) 30%, var(--ui-surface-1));
+  color: #8dbaff;
 }
 .ui-pill--violet {
-  border-color: rgba(208, 140, 224, 0.6);
-  color: var(--ui-epic-text);
+  background: color-mix(in srgb, var(--ui-epic) 28%, var(--ui-surface-1));
+  color: #e3b3ee;
 }
 .ui-pill__icon {
   display: flex;
@@ -1364,9 +1421,11 @@ button.ui-chip {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* New is good news, never the destructive red (item 55 ui-11): the unlock kicker's green. */
 .ui-tag--new {
-  background: var(--ui-destructive);
-  color: #fff;
+  background: var(--ui-new);
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ui-ink);
 }
 .ui-tag--gold {
   background: var(--ui-primary);
@@ -1603,7 +1662,7 @@ button.ui-chip {
   position: relative;
   width: 64px;
   height: 34px;
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 17px;
   background: #10141b;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
@@ -1696,9 +1755,9 @@ button.ui-chip {
 .ui-seg {
   position: relative;
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: #10141b;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
@@ -1744,9 +1803,9 @@ button.ui-chip {
 .ui-seg__opt.is-on {
   color: var(--ui-text);
   font-weight: 800;
-  border-color: var(--ui-edge);
+  border-color: var(--ui-rim);
   background: linear-gradient(180deg, var(--ui-secondary-light), var(--ui-secondary));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 0 var(--ui-secondary-lip);
   animation: ui-seg-on var(--ui-dur-small) var(--ui-ease-back);
 }
 @keyframes ui-seg-on {
@@ -1796,6 +1855,19 @@ button.ui-chip {
 .ui-tabs::-webkit-scrollbar {
   display: none;
 }
+/* A strip with more tabs off to a side fades out on that side (item 55 audit 2, ui-6; set by Tabs.tsx). */
+.ui-tabs[data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+.ui-tabs[data-fade-start] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px);
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+.ui-tabs[data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
 .ui-tab {
   position: relative;
   display: inline-flex;
@@ -1832,8 +1904,8 @@ button.ui-chip {
 .ui-tab.is-on {
   color: var(--ui-text);
   font-weight: 800;
-  background: linear-gradient(180deg, rgba(93, 108, 134, 0.35), rgba(70, 83, 106, 0.15));
-  border-color: rgba(107, 120, 144, 0.45);
+  background: linear-gradient(180deg, var(--ui-surface-3), var(--ui-surface-2));
+  border-color: var(--ui-rim);
 }
 /* The 3 px indicator; it slides between tabs (MR-11) through the view-transition-free trick of
    animating in from the side the previous tab was on (data-from set by the Tabs component). */
@@ -1933,10 +2005,10 @@ button.ui-chip {
   flex-direction: column;
   width: min(560px, 100%);
   max-height: 100%;
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(var(--ui-light-angle), #222834, var(--ui-surface-1) 40%, #161a22);
-  box-shadow: var(--ui-e4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ui-e4);
   animation: ui-modal-in var(--ui-dur-small) var(--ui-ease-back) both;
 }
 @keyframes ui-modal-in {
@@ -1961,8 +2033,8 @@ button.ui-chip {
   align-items: center;
   gap: var(--ui-s2);
   min-height: 52px;
-  padding: var(--ui-s1) var(--ui-s1) var(--ui-s1) var(--ui-s4);
-  border-bottom: 1px solid rgba(107, 120, 144, 0.3);
+  padding: calc(var(--ui-s1) - 2px) calc(var(--ui-s1) - 2px) calc(var(--ui-s1) - 1px) calc(var(--ui-s4) - 2px);
+  border-bottom: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg) var(--ui-r-lg) 0 0;
 }
 .ui-modal__panel--danger .ui-modal__head {
@@ -2009,7 +2081,7 @@ button.ui-chip {
   background: rgba(255, 255, 255, 0.1);
 }
 .ui-modal__body {
-  padding: var(--ui-s4);
+  padding: calc(var(--ui-s4) - 2px);
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
@@ -2047,8 +2119,8 @@ button.ui-chip {
   display: flex;
   flex-direction: column;
   background: linear-gradient(var(--ui-light-angle), #222834, var(--ui-surface-1) 40%, #161a22);
-  border: 1px solid rgba(107, 120, 144, 0.45);
-  box-shadow: var(--ui-e3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
+  box-shadow: var(--ui-e3);
   touch-action: pan-y;
 }
 /* Regular: centred, up to 720 wide, rises and fades in. */
@@ -2131,8 +2203,8 @@ button.ui-chip {
   align-items: center;
   gap: var(--ui-s2);
   min-height: 52px;
-  padding: var(--ui-s1) var(--ui-s1) var(--ui-s1) var(--ui-s5);
-  border-bottom: 1px solid rgba(107, 120, 144, 0.3);
+  padding: calc(var(--ui-s1) - 2px) calc(var(--ui-s1) - 2px) calc(var(--ui-s1) - 1px) calc(var(--ui-s5) - 2px);
+  border-bottom: var(--ui-rim-w) solid var(--ui-rim);
 }
 .ui-sheet__title {
   flex: 1;
@@ -2147,7 +2219,7 @@ button.ui-chip {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--ui-s3) var(--ui-s4) var(--ui-s3) var(--ui-s5);
+  padding: var(--ui-s3) calc(var(--ui-s4) - 2px) var(--ui-s3) calc(var(--ui-s5) - 2px);
 }
 .ui-sheet__body > * {
   animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) both;
@@ -2196,9 +2268,9 @@ button.ui-chip {
   gap: var(--ui-s2);
   min-height: 44px;
   max-width: min(360px, calc(100vw - 32px));
-  padding: var(--ui-s1) var(--ui-s2) var(--ui-s1) var(--ui-s4);
-  border: 1px solid rgba(107, 120, 144, 0.55);
-  border-left: 4px solid var(--ui-edge);
+  padding: calc(var(--ui-s1) - 1px) calc(var(--ui-s2) - 1px) calc(var(--ui-s1) - 1px) calc(var(--ui-s4) - 2px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-left: 6px solid var(--ui-secondary-light);
   border-radius: var(--ui-r-md);
   background: rgba(37, 44, 57, 0.97);
   box-shadow: var(--ui-e5);
@@ -2229,8 +2301,8 @@ button.ui-chip {
   flex: none;
   min-height: 44px;
   min-width: 64px;
-  padding: 0 var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  padding: 0 calc(var(--ui-s3) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-3);
   color: var(--ui-text);
@@ -2282,7 +2354,7 @@ button.ui-chip {
   padding: 0;
   border-radius: var(--ui-r-lg) var(--ui-r-lg) 0 0;
   background: linear-gradient(180deg, rgba(26, 31, 41, 0.9), rgba(15, 18, 24, 0.96));
-  box-shadow: 0 -1px 0 rgba(107, 120, 144, 0.35), 0 -8px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 calc(-1 * var(--ui-rim-w)) 0 var(--ui-rim), 0 -8px 20px rgba(0, 0, 0, 0.35);
 }
 .ui-tabbar__plate {
   position: absolute;
@@ -2580,7 +2652,7 @@ button.ui-chip {
   padding: 6px 12px;
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   box-shadow: var(--ui-e3);
   color: var(--ui-text);
   font-size: 14px;
@@ -2661,19 +2733,17 @@ button.ui-chip {
   height: 100%;
   object-fit: cover;
 }
-/* A list tile's sharper portrait cross-fades in over the picture it replaces (CardTile's useSharpen, SHARPEN_FADE_MS). */
-.ui-art__img.is-sharpen-wait {
-  opacity: 0;
+/* A list tile's sharper portrait cross-fades in: the picture it replaces stays over it, in the img after the tile's own,
+   and fades out once the new one has loaded (CardTile's useSharpen, SHARPEN_FADE_MS). */
+.ui-art__prev.is-leaving {
+  animation: ui-art-leave 120ms var(--ui-ease-out) both;
 }
-.ui-art__img.is-sharpen {
-  animation: ui-art-sharpen 120ms var(--ui-ease-out) both;
-}
-@keyframes ui-art-sharpen {
+@keyframes ui-art-leave {
   from {
-    opacity: 0;
+    opacity: 1;
   }
   to {
-    opacity: 1;
+    opacity: 0;
   }
 }
 .ui-art__fallback {
@@ -2701,23 +2771,23 @@ button.ui-chip {
   background-size: 60% 100%;
   animation: ui-foil 3.4s ease-in-out infinite;
 }
+/* Foils are a material (item 59): a hard metal rim and the travelling sheen, no soft inner glow; holo adds narrow
+   diffraction bands in warm gold, teal and rose that move with the sheen, never a hue-cycling rainbow. */
 .ui-foil--bronze {
-  box-shadow: inset 0 0 0 3px #e0975a, inset 0 0 12px rgba(224, 151, 90, 0.7);
+  box-shadow: inset 0 0 0 3px #e0975a;
 }
 .ui-foil--silver {
-  box-shadow: inset 0 0 0 3px #eef3fb, inset 0 0 14px rgba(238, 243, 251, 0.8);
+  box-shadow: inset 0 0 0 3px #eef3fb;
 }
 .ui-foil--holo {
   background:
     linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.7) 45%, transparent 60%) no-repeat,
-    linear-gradient(135deg, rgba(255, 90, 200, 0.28), rgba(90, 200, 255, 0.28), rgba(120, 255, 160, 0.28), rgba(255, 230, 90, 0.28));
+    repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.16) 0 6px, rgba(150, 230, 215, 0.14) 6px 12px, rgba(255, 190, 170, 0.14) 12px 18px);
   background-size:
     60% 100%,
     100% 100%;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85);
-  animation:
-    ui-foil 2.6s ease-in-out infinite,
-    ui-holo 6s linear infinite;
+  box-shadow: inset 0 0 0 3px #eef3fb;
+  animation: ui-foil 2.6s ease-in-out infinite;
 }
 
 /* Card tiles live in components/cardTile.css (UI-4). */
@@ -2752,12 +2822,15 @@ button.ui-chip {
 .ui-odds {
   user-select: text;
 }
+/* The honesty line is a parchment slip (item 59: it sat in a cyan-rimmed box): Ageborn's own material, as the name
+   field; ink rim, ink text. */
 .ui-odds__honest {
   padding: 10px 14px;
   margin-bottom: 12px;
-  border: 2px solid rgba(95, 242, 255, 0.4);
+  border: var(--ui-rim-w) solid var(--ui-ink);
   border-radius: 12px;
-  background: rgba(95, 242, 255, 0.08);
+  background: #e8dfc8;
+  color: var(--ui-ink);
   font-weight: 700;
 }
 .ui-odds__cols {
@@ -2894,66 +2967,13 @@ button.ui-chip {
   --c: #eef3fb;
 }
 .ui-odds__chip--foil-holo {
-  border-image: linear-gradient(90deg, #ff5ac8, #5ac8ff, #78ffa0, #ffe65a) 1;
-  border-radius: 0;
+  --c: #eef3fb;
+  background: repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.22) 0 5px, rgba(150, 230, 215, 0.2) 5px 10px, rgba(255, 190, 170, 0.2) 10px 15px);
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* Rotate overlay (portrait), empty state                                                     */
+/* Empty state                                                                               */
 /* ------------------------------------------------------------------------------------------ */
-
-.ui-rotate {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 24px;
-  text-align: center;
-  background: radial-gradient(circle at 50% 40%, var(--ui-surface-2), #0b0e13);
-}
-@media (orientation: portrait) and (max-width: 900px) {
-  .ui-rotate {
-    display: flex;
-  }
-}
-.ui-rotate__phone {
-  width: 70px;
-  height: 118px;
-  border: 5px solid var(--ui-text);
-  border-radius: 16px;
-  position: relative;
-  animation: ui-rotate-phone 2.4s var(--ui-ease-out) infinite;
-}
-.ui-rotate__phone i {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  width: 16px;
-  height: 4px;
-  margin-left: -8px;
-  border-radius: 2px;
-  background: var(--ui-text);
-}
-@keyframes ui-rotate-phone {
-  0%,
-  20% {
-    transform: rotate(0);
-  }
-  55%,
-  100% {
-    transform: rotate(-90deg);
-  }
-}
-.ui-rotate__text {
-  font-size: 22px;
-  font-weight: 900;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 5px var(--ui-ink);
-}
 
 .ui-empty {
   display: flex;

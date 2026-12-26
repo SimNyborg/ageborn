@@ -1,0 +1,191 @@
+{
+ "set": "p7",
+ "comment": "P7 step 3: the recorded bodies the effect recipes layer (item 55 audit 2, 5.7). Takes from the 2026-12-25 ElevenLabs batch; the dropped ones were near-silent or missed the brief.",
+ "families": {
+  "flintlock": {
+   "max_s": 0.9,
+   "takes": [
+    "ayilA6oF59qygykpQQQe",
+    "pUZBygTh0AiP4Rtd5dva",
+    "q0hy4fr5kV5wzrh4sNMS"
+   ]
+  },
+  "flintlock_heavy": {
+   "max_s": 1.1,
+   "takes": [
+    "G9Q1UQ4fd9YtcuuSi2eH",
+    "Rg1jKIsmLDRKjX3JLdfd",
+    "gvABGctzMGNYzCYhZaZC"
+   ]
+  },
+  "blunderbuss": {
+   "max_s": 0.9,
+   "takes": [
+    "1z4qFFJXWuNMU1eGlkVu",
+    "IwaTgBYYNr7Tzy4hYZ8S"
+   ]
+  },
+  "rifle_crack": {
+   "max_s": 0.5,
+   "takes": [
+    "dCV3Mxz8moou78DnSSAt",
+    "ipfhKr9c206bVCshcA6k",
+    "jx6VpdG8BXMp4SBU3Hm6"
+   ]
+  },
+  "bolt_clack": {
+   "max_s": 0.5,
+   "takes": [
+    "1t8ktBakqhn7bgnnQvR1",
+    "6sFLSYKv642t1RTZWOdY",
+    "86PD4UTlcm0PCriVjUJa"
+   ]
+  },
+  "pistol_crack": {
+   "max_s": 0.4,
+   "takes": [
+    "ZaMgNK4PkGx4epwJV6XR",
+    "y4Mfa6Qo0ZwzB0NcjkYW"
+   ]
+  },
+  "mg_burst": {
+   "max_s": 0.5,
+   "takes": [
+    "WyXOSCANJ55KOULCPBzz",
+    "gENX5gdVfwrJ0dWBjURu",
+    "uFxS8O8mkKMIP77jEXWV"
+   ]
+  },
+  "smg_burst": {
+   "max_s": 0.4,
+   "takes": [
+    "8TzIi4ZayrnPD5Da9SEm",
+    "BfpInj6dVlcFDplvKMsj",
+    "QzdKYB7mxcTjFpg0hRae"
+   ]
+  },
+  "gatling_burst": {
+   "max_s": 0.55,
+   "takes": [
+    "WOQH219EV8tkX8ho9yQs",
+    "dNA345pLe26gffm6A5qQ",
+    "gNxPruNewIz8JPfPFtjp"
+   ]
+  },
+  "car_mg_burst": {
+   "max_s": 0.45,
+   "takes": [
+    "CnEFnQZ5eAuFyGisV5o7",
+    "t9uA5S3cLvcOaC5Z0byH",
+    "x3B1FJYGwmL4JGpHBLnm"
+   ]
+  },
+  "blast_small": {
+   "max_s": 0.9,
+   "takes": [
+    "IlZ7tdc5EgY5eOmcBEn4",
+    "XZUy9C9xb7xwR0SayhQT",
+    "loobuVSTjo8Mxcyr9cZa"
+   ]
+  },
+  "blast_mid": {
+   "max_s": 1.6,
+   "takes": [
+    "5W9XWgbhjiLlOQZOihO3",
+    "PndbdnN64q0IukjUg4eA",
+    "w0Ug4mJqrPRu1QBaU5EM"
+   ]
+  },
+  "blast_large": {
+   "max_s": 2.6,
+   "takes": [
+    "PqNjKY4JEVl7cBkLX3YN",
+    "Q2FMx2NKmGBQ5VB1AirS",
+    "Tk4cWRFwMP7UkcunGjZY"
+   ]
+  },
+  "lance_impact": {
+   "max_s": 1.6,
+   "takes": [
+    "0G5DL6IvutFIs6DMdgSA",
+    "5Ae6xBq2SNQK53sZjHPR",
+    "8esXS3AnHAt72dp80fQz"
+   ]
+  },
+  "ion_impact": {
+   "max_s": 1.4,
+   "takes": [
+    "2N2osSoLVH3bWUKUDnSv",
+    "MNT6O7mK9kFF4b5hUYvY",
+    "y9QpHv8rwGRer59nJIHY"
+   ]
+  },
+  "starfall_impact": {
+   "max_s": 0.8,
+   "takes": [
+    "9cYBxuoSNYLodSEcf4Go",
+    "ea1CDrV1c2BhWjEf6Cfj",
+    "rxNHCEuCkeEs7sWDzugG",
+    "sF8LAM0XdI1P91cNqsGy"
+   ]
+  },
+  "laser_hit": {
+   "max_s": 0.35,
+   "takes": [
+    "Ah0Pdk9zNCm0of4r1f71",
+    "NitFNZc66TIYohQgnxiF",
+    "lG0maDaah77eJxBHdEfM",
+    "n6rpPs1W4DnBgEEIaMOv"
+   ]
+  },
+  "scorch_tick": {
+   "max_s": 0.3,
+   "takes": [
+    "6LSlUmGnCC545RQXJ2zg",
+    "eOHshosGKMeQy6t3SaAm",
+    "pYg9KPDpsDYfcexbsB5Q"
+   ]
+  },
+  "bullet_hit": {
+   "max_s": 0.3,
+   "takes": [
+    "1JU3VMG6lPqyx3zrkGcM"
+   ]
+  },
+  "servo_swing": {
+   "max_s": 0.4,
+   "takes": [
+    "84sJmAqutfRS6r7gssue",
+    "AqTrUifrS5hmubGH9r1c",
+    "rvYn9yV3d9tweWHYxzuH"
+   ]
+  },
+  "energy_swing": {
+   "max_s": 0.35,
+   "takes": [
+    "e9LzI3WBS4NkAZq01NY9",
+    "hBzRjrS4mOlnBx1M6zoO",
+    "vJ2lWqAilPx5CtlMmz70",
+    "zjzhptcrw9xZQxyQU7LH"
+   ]
+  },
+  "token_tap": {
+   "max_s": 0.25,
+   "takes": [
+    "4zKOWqmo3kIXCZYatL6d",
+    "FLba3IBi7yymQg9A5T7l",
+    "nY0ugyZuOdTPQEi2C97B",
+    "tk9gsmqASq4D5mVoxkEI"
+   ]
+  },
+  "brass_latch": {
+   "max_s": 0.3,
+   "takes": [
+    "JkFaCGvIBz83FiOPeBgA",
+    "a7e5Lh2riN3dAVnP1w97",
+    "u1Y9h9p3ZssYhr3sYKCI",
+    "vuHtttrng84XeCycBHZv"
+   ]
+  }
+ }
+}

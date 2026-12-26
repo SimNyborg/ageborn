@@ -95,8 +95,9 @@ describe('ladder opponents', () => {
         expect((deltas.get(1) ?? 0) / n).toBeGreaterThan(0.15);
       }
     }
-    // 3,200 opponent picks over the 208-card pool: about 5 s alone, more under a full parallel run.
-  }, 30_000);
+    // 3,200 opponent picks over the 208-card pool: about 4 s alone, 33 s on a busy runner (release review D2). The
+    // limit set here overrides --testTimeout, so it allows the busy case like the whole-match tests.
+  }, 90_000);
 
   it('rarity allowance: Commons and Rares in Arena 1, Epics from Arena 2, no Legendary unless the player brings one', () => {
     for (let m = 0; m < 60; m += 1) {

@@ -258,6 +258,43 @@ export function documentVisibility(doc: Document = document): VisibilitySource {
   };
 }
 
+/**
+ * A visibility source that also counts the page as hidden while `query` matches (item 60: the upright cover,
+ * `UPRIGHT_QUERY`, hides the battle as surely as a hidden tab, so a match against the AI pauses under it and opens the
+ * pause menu, and a live match measures the time as away). Without `matchMedia` it is `base` unchanged.
+ */
+export function coveredVisibility(base: VisibilitySource, query: string, win: Pick<Window, 'matchMedia'> | undefined = typeof window !== 'undefined' ? window : undefined): VisibilitySource {
+  const mq = typeof win?.matchMedia === 'function' ? win.matchMedia(query) : null;
+  if (!mq) return base;
+  const hidden = (): boolean => base.hidden || mq.matches;
+  return {
+    get hidden() {
+      return hidden();
+    },
+    ...(base.now ? { now: () => base.now!() } : {}),
+    subscribe(cb) {
+      // the base's own word counts (`pagehide` reports hidden while the document may still read visible)
+      let baseHidden = base.hidden;
+      let last = baseHidden || mq.matches;
+      const emit = (): void => {
+        const now = baseHidden || mq.matches;
+        if (now === last) return;
+        last = now;
+        cb(now);
+      };
+      const off = base.subscribe((h) => {
+        baseHidden = h;
+        emit();
+      });
+      mq.addEventListener('change', emit);
+      return () => {
+        off();
+        mq.removeEventListener('change', emit);
+      };
+    },
+  };
+}
+
 export class BattleSessionImpl implements BattleSession {
   readonly sim: Sim;
   readonly mySide: Side;

@@ -50,6 +50,8 @@ export default function MarksSheet() {
   const only = p.get('only');
   const hp = p.has('hp') ? Number(p.get('hp')) : null;
   const bg = Number.parseInt(p.get('bg') ?? 'b9c4a4', 16);
+  // `labels=0`: no level labels on the plates (one-level pages that a script diffs pixel for pixel)
+  const labels = p.get('labels') !== '0';
   // `levels=4,10`: only those columns (a close look at one tier)
   const levels = p.has('levels') ? LEVELS.filter((l) => (p.get('levels') ?? '').split(',').includes(l.label.slice(1))) : LEVELS;
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function MarksSheet() {
       const pad = 12;
       let y = pad + 14;
       const sides: Side[] = [0, 1];
+      const rows: { key: string; y0: number; y1: number }[] = [];
       const head = new Text({ text: `${age} · zoom ${zoom} px/lu · ${clip}${levelMarksEnabled() ? '' : ' · MARKS OFF (add &marks=1)'}`, style: { ...LABEL, fontSize: 12 } });
       head.position.set(pad, 4);
       head.scale.set(1 / zoom);
@@ -100,10 +103,12 @@ export default function MarksSheet() {
         for (const lv of levels) {
           const plate = new Graphics().roundRect(x, y, bw * 2 + 6, rowH, 5).fill({ color: 0xffffff, alpha: 0.22 });
           world.addChild(plate);
-          const t = new Text({ text: lv.label, style: LABEL });
-          t.position.set(x + 3, y + 2);
-          t.scale.set(1 / zoom);
-          world.addChild(t);
+          if (labels) {
+            const t = new Text({ text: lv.label, style: LABEL });
+            t.position.set(x + 3, y + 2);
+            t.scale.set(1 / zoom);
+            world.addChild(t);
+          }
           sides.forEach((side, i) => {
             const [visualId, skin] = key.split('@') as [string, string | undefined];
             // side 1 is mirrored: its left edge is at cx - maxX
@@ -126,8 +131,11 @@ export default function MarksSheet() {
           });
           x += bw * 2 + 12;
         }
+        rows.push({ key: key.replace(/^unit\./, ''), y0: Math.round(y * zoom), y1: Math.round((y + rowH) * zoom) });
         y += rowH + 6;
       }
+      // the rows' screen spans (css px), for scripts that measure one troop's marks on a shot of the whole sheet
+      el.setAttribute('data-rows', JSON.stringify(rows));
       const need = Math.ceil((y + pad) * zoom);
       app.renderer.resize(app.screen.width, need);
       if (freeze !== null) {

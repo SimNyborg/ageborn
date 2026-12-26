@@ -6,6 +6,7 @@
  */
 import type { FormatId, SaveDoc } from '@/contracts';
 import type { Content, TitleUnlock } from '@/content';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import { ownedNationalFlags } from './cosmetics';
 import { formatKind } from './formats';
 import { ageCards, isOwned } from './tables';
@@ -56,7 +57,8 @@ function earned(u: TitleUnlock, s: SaveDoc, t: Content, m: TitleMatchFacts | nul
     case 'beatGeneral':
       return !!m && m.win && m.generalId === u.general;
     case 'conquestStars':
-      return conquestStarTotal(s) >= u.stars;
+      // A18.7.10 (item 55 design-8): folded, the stars on the nine Conqueror levels count, own or carried.
+      return Math.max(conquestStarTotal(s), CONQUEST_FOLD_LIVE ? conquerorTrack(s, t).stars : 0) >= u.stars;
     case 'cardsOwned':
       return collectable(t).filter((id) => isOwned(s, id)).length >= u.count;
     case 'albumComplete':

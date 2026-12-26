@@ -144,9 +144,6 @@
     "age": {
       "picker": "Age"
     },
-    "rotate": {
-      "text": "Rotate your device"
-    },
     "error": {
       "generic": "That didn't work. Try again.",
       "notEnoughAmber": "Not enough Amber",
@@ -194,7 +191,6 @@
     "home": {
       "gameName": "Ageborn",
       "title": "Home",
-      "suggested": "Next: {name}",
       "openProfile": "Open your profile",
       "battle": "Battle",
       "nextOpponent": "Next opponent",
@@ -213,7 +209,7 @@
       "roadDone": "Trophy Road complete",
       "arenaN": "Arena {n}",
       "warChest": "War Chest {n}/{max}",
-      "warChestHint": "Ladder and Daily wins fill it. Its progress never expires.",
+      "warChestHint": "Ranked, Ladder and Daily wins fill it. Its progress never expires.",
       "supply": "Supply Capsule"
     },
     "quest": {
@@ -227,7 +223,7 @@
     },
     "odds": {
       "title": "Odds and pity",
-      "honest": "The result was decided when you earned this capsule. Tapping only reveals it.",
+      "honest": "Your taps swing the hammer. What is inside was decided when you earned it.",
       "bagTitle": "Sundial Capsule bag",
       "bagLine": "Exactly {list} in every {size} Sundial Capsules.",
       "perHundred": "{n} in {size}",
@@ -337,7 +333,7 @@
       "sundialFull": "Full",
       "supplyLegacy": "Supply allowance left: {n} · {m} more matches",
       "supplyLegacyOne": "Supply allowance left: {n} · 1 more match",
-      "clayNote": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
+      "clayNote": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
       "from": {
         "win": "From the Sundial",
         "daily": "From finishing matches",
@@ -385,8 +381,8 @@
         "ranked": "Ranked"
       },
       "lastRow": "No clock · Siege rises every {every} min from {from} · Crumble from {crumble}",
-      "ropeTitle": "Push or crumble",
-      "ropeRow": "Siege from {from}: the side fighting in its own half crumbles"
+      "ropeTitle": "Push past the middle.",
+      "ropeRow": "From {from}, a base whose army fights in its own half crumbles."
     },
     "pause": {
       "title": "Paused",
@@ -484,7 +480,7 @@
     "army": {
       "cosmicDeck": {
         "title": "Your Cosmic deck",
-        "body": "The Cosmic joined the Future. These were your Cosmic picks: put them in this loadout?",
+        "body": "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?",
         "use": "Use",
         "keep": "Keep mine"
       },
@@ -597,7 +593,7 @@
         "ageUnlock": "{n} Age Unlock Capsules",
         "conquest": "Conquest opens",
         "skin": "Skin: {name}",
-        "warden": "{name} joins the ladder",
+        "warden": "{name} joins the Ladder vs AI",
         "format": "New format: {name}"
       }
     },
@@ -630,7 +626,7 @@
       "frames": "Service frames",
       "promoted": "Promoted",
       "calledUp": "Called up: {army}",
-      "newFrame": "New frame",
+      "newFrame": "Earned",
       "wear": "Wear it",
       "worn": "Wearing it",
       "infoLabel": "About ranks",
@@ -698,10 +694,6 @@
       "defaultSpeed": "Default speed",
       "vibrate": "Vibration",
       "muteEmotes": "Mute opponents in every match",
-      "language": "Language",
-      "langEn": "English",
-      "langDa": "Dansk",
-      "langSoon": "Danish arrives in the next update.",
       "save": "Save",
       "saveLocal": "Saved in this browser. Back it up to keep it safe.",
       "backupReminder": "Back up your progress?",
@@ -757,8 +749,8 @@
       "supplyRule": "Your leftover Supply allowance still turns into a Supply Capsule every {n} matches.",
       "daily": "Daily Challenge rewards",
       "dailyRule": "+1 each day. A Daily Challenge win uses one and pays an Age Capsule.",
-      "clayRule": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
-      "rookie": "Your first opponents make extra mistakes while you learn. After that, ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
+      "clayRule": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
+      "rookie": "Your first opponents make extra mistakes while you learn. After that, your Ranked and Ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
     },
     "parents": {
       "noMoney": "Nothing in Ageborn can be bought, and it shows no ads.",
@@ -793,6 +785,7 @@
         "beats": "{a} beats {b}",
         "armor": "Armor shrugs off blows.",
         "pierce": "Spears and rockets pierce armor.",
+        "fuse": "Its charges stick to armor and blow.",
         "swarm": "Cheap and many.",
         "melee": "Melee cannot reach the sky.",
         "shootDown": "Shots bring fliers down.",
@@ -805,6 +798,19 @@
         "title": "The Sundial",
         "body": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules, and your Supply allowance still pays out.",
         "bodyNoSupply": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules."
+      },
+      "conquestFold": {
+        "title": "Conquest is part of the War Path now",
+        "body": "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+        "bodyWithWins": "Your Conquest stars moved to each General's level on the map. With the stars you won there, they count toward the Conqueror chests.",
+        "chestTitle": "Conqueror chest",
+        "chestBody": "Your stars on the nine Conqueror levels of the War Path have already filled this chest.",
+        "chestBodyMany": "Your stars on the nine Conqueror levels of the War Path have already filled these chests.",
+        "carriedOne": "{name}: 1 star carried over",
+        "carried": "{name}: {n} stars carried over",
+        "chest": "Conqueror chest for {n} stars",
+        "inTray": "{capsule} in your tray",
+        "open": "Go to War Path"
       },
       "capsuleLadder": {
         "title": "Two new capsule tiers",
@@ -900,8 +906,6 @@
       },
       "lockedField": "War Path Stone 5 or 150 trophies",
       "lockedFieldShort": "Opens at Stone 5",
-      "fieldSoon": "Field powers join battles in a coming update",
-      "fieldSoonShort": "Coming soon",
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"
@@ -1060,7 +1064,7 @@
       "quick": "Quick",
       "daily": "Daily",
       "skirmish": "Skirmish",
-      "friend": "Friend Duel",
+      "friend": "Duel",
       "online": "Online"
     },
     "modesPanel": {

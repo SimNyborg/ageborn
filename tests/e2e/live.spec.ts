@@ -425,7 +425,7 @@ test.describe('live matches (queue item 34)', () => {
     await rankedBattle(page);
     await page.getByTestId('hud-emote').click();
     await expect(page.getByTestId('hud-wheel-chat')).toBeVisible();
-    // a line an equipped quote already says is left out ("Good luck!" next to "Good luck, have fun!")
+    // a line an equipped quote already says is left out ("Good luck!" next to "Good luck. May your walls stand.")
     await expect(page.getByTestId('hud-pick-quote.glhf')).toBeVisible();
     await expect(page.getByTestId('hud-chat-glhf')).toHaveCount(0);
     // the bubbles show for 2.2 s: caught in the page as they render

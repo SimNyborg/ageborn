@@ -1,8 +1,9 @@
 /**
  * The event mapper's drop-3 and Samurai cases (DESIGN A18.17.18, B15.5; PLAN-3 6.1 item 3): until VIEW-3 and the
  * Samurai's view track give them tells, the seven new events are handled and map to nothing, alone or beside the
- * built events, so a drop-3 stream plays exactly what it played before the events existed. VIEW-3 replaces the drop-3
- * cases (and this test's expectation for them) with its tells.
+ * built events, so a drop-3 stream plays exactly what it played before the events existed. VIEW-3 replaced the drop-3
+ * cases with its tells (their expectations are in `signatures3.test.ts`); here they only must leave the built events'
+ * actions beside them unchanged. The Samurai's stay no-ops.
  */
 import type { SimEvent } from '@/contracts';
 import { content } from '@/content';
@@ -44,12 +45,14 @@ function run(m: EventMapper, events: SimEvent[]): ViewAction[] {
   return m.map(events, (id) => UNITS[id]);
 }
 
-describe('event mapper: the drop-3 and Samurai events are no-ops until their view tracks land', () => {
+const SAMURAI = new Set(['drawCaught', 'drawSheathe', 'drawReady']);
+
+describe('event mapper: the Samurai events are no-ops until their view track lands; drop 3 leaves the built ones be', () => {
   it('covers every new event kind', () => {
     expect([...new Set(NEW.map((e) => e.e))].sort()).toEqual(['dive', 'drawCaught', 'drawReady', 'drawSheathe', 'fuse', 'hardlight', 'primed']);
   });
 
-  for (const e of NEW) {
+  for (const e of NEW.filter((x) => SAMURAI.has(x.e))) {
     it(`maps ${e.e}${'phase' in e ? ` (${e.phase})` : 'on' in e ? ` (on ${String(e.on)})` : ''} to nothing`, () => {
       expect(run(mapper(), [e])).toEqual([]);
     });
@@ -58,7 +61,10 @@ describe('event mapper: the drop-3 and Samurai events are no-ops until their vie
   it('leaves the built events beside them unchanged', () => {
     const built: SimEvent[] = [{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 8, attackIndex: 0, tick: T }];
     const alone = run(mapper(), built);
-    const mixed = run(mapper(), [...NEW, ...built]);
+    const mixed = run(mapper(), [...NEW.filter((x) => SAMURAI.has(x.e)), ...built]);
     expect(mixed).toEqual(alone);
+    // the drop-3 events' own tells come first; the built event's actions after them are exactly its own
+    const drop3 = run(mapper(), [...NEW.filter((x) => !SAMURAI.has(x.e)), ...built]);
+    expect(drop3.slice(drop3.length - alone.length)).toEqual(alone);
   });
 });

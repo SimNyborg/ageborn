@@ -3,7 +3,7 @@
  * on the drop-1 content, the G9 stress battle, and a fake sim that walks its units by script. The real battles are in
  * `real.ts`. Dev only.
  */
-import type { CompiledContent, MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
+import type { AgeId, CompiledContent, MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
 import { content as liveContent } from '@/content';
 import { contentFor, LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { FakeSim } from '@/contracts/fakes/sim';
@@ -29,6 +29,8 @@ export interface Scene {
   /** The ticks worth a still, by name. */
   beats: Record<string, number>;
   live?: boolean;
+  /** The age whose backdrop and lane ground the scene plays on (both halves); Stone's when absent. */
+  age?: AgeId;
 }
 
 export const ev = (tick: number, e: Record<string, unknown>): SimEvent => ({ tick, ...e }) as unknown as SimEvent;

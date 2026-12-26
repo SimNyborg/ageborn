@@ -2,9 +2,9 @@
  "frames": {
   "spear_hunter_idle_00": {
    "frame": {
-    "x": 1611,
-    "y": 2,
-    "w": 109,
+    "x": 1115,
+    "y": 105,
+    "w": 110,
     "h": 98
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 105,
     "y": 74,
-    "w": 109,
+    "w": 110,
     "h": 98
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "spear_hunter_idle_00_team": {
    "frame": {
-    "x": 1969,
-    "y": 103,
-    "w": 88,
+    "x": 1474,
+    "y": 2,
+    "w": 87,
     "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 113,
     "y": 70,
-    "w": 88,
+    "w": 87,
     "h": 96
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "spear_hunter_idle_01": {
    "frame": {
-    "x": 1064,
+    "x": 379,
     "y": 107,
-    "w": 108,
-    "h": 100
+    "w": 107,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 72,
-    "w": 108,
-    "h": 100
+    "x": 105,
+    "y": 70,
+    "w": 107,
+    "h": 101
    },
    "sourceSize": {
     "w": 283,
@@ -74,18 +74,18 @@
   },
   "spear_hunter_idle_01_team": {
    "frame": {
-    "x": 1724,
-    "y": 2,
-    "w": 86,
-    "h": 98
+    "x": 968,
+    "y": 208,
+    "w": 84,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 68,
-    "w": 86,
-    "h": 98
+    "x": 113,
+    "y": 66,
+    "w": 84,
+    "h": 99
    },
    "sourceSize": {
     "w": 283,
@@ -98,18 +98,18 @@
   },
   "spear_hunter_idle_02": {
    "frame": {
-    "x": 410,
-    "y": 2,
-    "w": 106,
-    "h": 103
+    "x": 186,
+    "y": 111,
+    "w": 103,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 106,
-    "y": 68,
-    "w": 106,
-    "h": 103
+    "y": 66,
+    "w": 103,
+    "h": 104
    },
    "sourceSize": {
     "w": 283,
@@ -122,56 +122,8 @@
   },
   "spear_hunter_idle_02_team": {
    "frame": {
-    "x": 1287,
-    "y": 106,
-    "w": 84,
-    "h": 100
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 114,
-    "y": 65,
-    "w": 84,
-    "h": 100
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 188
-   },
-   "anchor": {
-    "x": 0.46996,
-    "y": 0.86702
-   }
-  },
-  "spear_hunter_idle_03": {
-   "frame": {
-    "x": 384,
-    "y": 111,
-    "w": 105,
-    "h": 104
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 106,
-    "y": 66,
-    "w": 105,
-    "h": 104
-   },
-   "sourceSize": {
-    "w": 283,
-    "h": 188
-   },
-   "anchor": {
-    "x": 0.46996,
-    "y": 0.86702
-   }
-  },
-  "spear_hunter_idle_03_team": {
-   "frame": {
-    "x": 615,
-    "y": 2,
+    "x": 293,
+    "y": 109,
     "w": 82,
     "h": 102
    },
@@ -192,20 +144,68 @@
     "y": 0.86702
    }
   },
-  "spear_hunter_idle_04": {
+  "spear_hunter_idle_03": {
    "frame": {
-    "x": 493,
-    "y": 109,
-    "w": 106,
-    "h": 103
+    "x": 363,
+    "y": 215,
+    "w": 108,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 68,
-    "w": 106,
-    "h": 103
+    "x": 106,
+    "y": 70,
+    "w": 108,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 188
+   },
+   "anchor": {
+    "x": 0.46996,
+    "y": 0.86702
+   }
+  },
+  "spear_hunter_idle_03_team": {
+   "frame": {
+    "x": 1006,
+    "y": 2,
+    "w": 85,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 114,
+    "y": 66,
+    "w": 85,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 188
+   },
+   "anchor": {
+    "x": 0.46996,
+    "y": 0.86702
+   }
+  },
+  "spear_hunter_idle_04": {
+   "frame": {
+    "x": 166,
+    "y": 222,
+    "w": 105,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 107,
+    "y": 66,
+    "w": 105,
+    "h": 104
    },
    "sourceSize": {
     "w": 283,
@@ -218,17 +218,17 @@
   },
   "spear_hunter_idle_04_team": {
    "frame": {
-    "x": 922,
-    "y": 2,
-    "w": 83,
+    "x": 582,
+    "y": 212,
+    "w": 82,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 64,
-    "w": 83,
+    "x": 115,
+    "y": 63,
+    "w": 82,
     "h": 101
    },
    "sourceSize": {
@@ -242,17 +242,17 @@
   },
   "spear_hunter_idle_05": {
    "frame": {
-    "x": 1093,
-    "y": 2,
-    "w": 108,
+    "x": 595,
+    "y": 107,
+    "w": 109,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 106,
     "y": 72,
-    "w": 108,
+    "w": 109,
     "h": 100
    },
    "sourceSize": {
@@ -266,17 +266,17 @@
   },
   "spear_hunter_idle_05_team": {
    "frame": {
-    "x": 1878,
-    "y": 103,
-    "w": 87,
+    "x": 1295,
+    "y": 2,
+    "w": 86,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 68,
-    "w": 87,
+    "x": 114,
+    "y": 69,
+    "w": 86,
     "h": 97
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "spear_hunter_walk_00": {
    "frame": {
-    "x": 1568,
-    "y": 206,
+    "x": 1413,
+    "y": 204,
     "w": 98,
     "h": 96
    },
@@ -314,8 +314,8 @@
   },
   "spear_hunter_walk_00_team": {
    "frame": {
-    "x": 2290,
-    "y": 2,
+    "x": 1663,
+    "y": 100,
     "w": 54,
     "h": 93
    },
@@ -338,8 +338,8 @@
   },
   "spear_hunter_walk_01": {
    "frame": {
-    "x": 1176,
-    "y": 210,
+    "x": 1056,
+    "y": 310,
     "w": 101,
     "h": 92
    },
@@ -362,8 +362,8 @@
   },
   "spear_hunter_walk_01_team": {
    "frame": {
-    "x": 822,
-    "y": 212,
+    "x": 924,
+    "y": 312,
     "w": 54,
     "h": 90
    },
@@ -386,8 +386,8 @@
   },
   "spear_hunter_walk_02": {
    "frame": {
-    "x": 1375,
-    "y": 106,
+    "x": 864,
+    "y": 209,
     "w": 100,
     "h": 99
    },
@@ -410,8 +410,8 @@
   },
   "spear_hunter_walk_02_team": {
    "frame": {
-    "x": 1938,
-    "y": 204,
+    "x": 1352,
+    "y": 305,
     "w": 55,
     "h": 97
    },
@@ -434,7 +434,7 @@
   },
   "spear_hunter_walk_03": {
    "frame": {
-    "x": 1205,
+    "x": 792,
     "y": 2,
     "w": 100,
     "h": 100
@@ -458,8 +458,8 @@
   },
   "spear_hunter_walk_03_team": {
    "frame": {
-    "x": 1878,
-    "y": 204,
+    "x": 1409,
+    "y": 103,
     "w": 56,
     "h": 97
    },
@@ -482,8 +482,8 @@
   },
   "spear_hunter_walk_04": {
    "frame": {
-    "x": 2179,
-    "y": 200,
+    "x": 1658,
+    "y": 2,
     "w": 98,
     "h": 94
    },
@@ -506,8 +506,8 @@
   },
   "spear_hunter_walk_04_team": {
    "frame": {
-    "x": 762,
-    "y": 212,
+    "x": 864,
+    "y": 312,
     "w": 56,
     "h": 90
    },
@@ -530,8 +530,8 @@
   },
   "spear_hunter_walk_05": {
    "frame": {
-    "x": 2281,
-    "y": 198,
+    "x": 1721,
+    "y": 100,
     "w": 98,
     "h": 89
    },
@@ -554,8 +554,8 @@
   },
   "spear_hunter_walk_05_team": {
    "frame": {
-    "x": 1003,
-    "y": 212,
+    "x": 792,
+    "y": 314,
     "w": 57,
     "h": 87
    },
@@ -578,8 +578,8 @@
   },
   "spear_hunter_walk_06": {
    "frame": {
-    "x": 2065,
-    "y": 2,
+    "x": 1563,
+    "y": 102,
     "w": 96,
     "h": 95
    },
@@ -602,8 +602,8 @@
   },
   "spear_hunter_walk_06_team": {
    "frame": {
-    "x": 1460,
-    "y": 209,
+    "x": 1604,
+    "y": 201,
     "w": 58,
     "h": 93
    },
@@ -626,8 +626,8 @@
   },
   "spear_hunter_walk_07": {
    "frame": {
-    "x": 1394,
-    "y": 2,
+    "x": 927,
+    "y": 105,
     "w": 97,
     "h": 99
    },
@@ -650,8 +650,8 @@
   },
   "spear_hunter_walk_07_team": {
    "frame": {
-    "x": 1914,
-    "y": 2,
+    "x": 1352,
+    "y": 204,
     "w": 57,
     "h": 97
    },
@@ -674,8 +674,8 @@
   },
   "spear_hunter_attack_00": {
    "frame": {
-    "x": 1568,
-    "y": 104,
+    "x": 1056,
+    "y": 208,
     "w": 111,
     "h": 98
    },
@@ -698,7 +698,7 @@
   },
   "spear_hunter_attack_00_team": {
    "frame": {
-    "x": 1997,
+    "x": 1515,
     "y": 203,
     "w": 85,
     "h": 96
@@ -722,8 +722,8 @@
   },
   "spear_hunter_attack_01": {
    "frame": {
-    "x": 880,
-    "y": 212,
+    "x": 1622,
+    "y": 298,
     "w": 119,
     "h": 89
    },
@@ -746,17 +746,17 @@
   },
   "spear_hunter_attack_01_team": {
    "frame": {
-    "x": 2330,
-    "y": 99,
-    "w": 88,
+    "x": 1760,
+    "y": 2,
+    "w": 87,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
+    "x": 99,
     "y": 78,
-    "w": 88,
+    "w": 87,
     "h": 87
    },
    "sourceSize": {
@@ -770,8 +770,8 @@
   },
   "spear_hunter_attack_02": {
    "frame": {
-    "x": 220,
-    "y": 113,
+    "x": 2,
+    "y": 240,
     "w": 104,
     "h": 106
    },
@@ -794,8 +794,8 @@
   },
   "spear_hunter_attack_02_team": {
    "frame": {
-    "x": 691,
-    "y": 108,
+    "x": 298,
+    "y": 2,
     "w": 67,
     "h": 102
    },
@@ -819,7 +819,7 @@
   "spear_hunter_attack_03": {
    "frame": {
     "x": 2,
-    "y": 128,
+    "y": 2,
     "w": 65,
     "h": 116
    },
@@ -842,7 +842,7 @@
   },
   "spear_hunter_attack_03_team": {
    "frame": {
-    "x": 184,
+    "x": 71,
     "y": 2,
     "w": 37,
     "h": 107
@@ -866,8 +866,8 @@
   },
   "spear_hunter_attack_04": {
    "frame": {
-    "x": 71,
-    "y": 128,
+    "x": 2,
+    "y": 122,
     "w": 79,
     "h": 114
    },
@@ -890,8 +890,8 @@
   },
   "spear_hunter_attack_04_team": {
    "frame": {
-    "x": 328,
-    "y": 111,
+    "x": 110,
+    "y": 222,
     "w": 52,
     "h": 105
    },
@@ -914,7 +914,7 @@
   },
   "spear_hunter_attack_05": {
    "frame": {
-    "x": 872,
+    "x": 490,
     "y": 107,
     "w": 101,
     "h": 101
@@ -938,8 +938,8 @@
   },
   "spear_hunter_attack_05_team": {
    "frame": {
-    "x": 977,
-    "y": 107,
+    "x": 594,
+    "y": 2,
     "w": 83,
     "h": 101
    },
@@ -962,10 +962,10 @@
   },
   "spear_hunter_attack_06": {
    "frame": {
-    "x": 2165,
-    "y": 2,
+    "x": 1171,
+    "y": 309,
     "w": 121,
-    "h": 94
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
@@ -973,7 +973,7 @@
     "x": 129,
     "y": 88,
     "w": 121,
-    "h": 94
+    "h": 93
    },
    "sourceSize": {
     "w": 283,
@@ -986,18 +986,18 @@
   },
   "spear_hunter_attack_06_team": {
    "frame": {
-    "x": 2086,
-    "y": 202,
-    "w": 89,
-    "h": 95
+    "x": 1469,
+    "y": 103,
+    "w": 90,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
+    "x": 127,
     "y": 84,
-    "w": 89,
-    "h": 95
+    "w": 90,
+    "h": 96
    },
    "sourceSize": {
     "w": 283,
@@ -1010,8 +1010,8 @@
   },
   "spear_hunter_attack_07": {
    "frame": {
-    "x": 815,
-    "y": 2,
+    "x": 475,
+    "y": 212,
     "w": 103,
     "h": 101
    },
@@ -1034,8 +1034,8 @@
   },
   "spear_hunter_attack_07_team": {
    "frame": {
-    "x": 603,
-    "y": 108,
+    "x": 275,
+    "y": 219,
     "w": 84,
     "h": 102
    },
@@ -1058,8 +1058,8 @@
   },
   "spear_hunter_attack_08": {
    "frame": {
-    "x": 225,
-    "y": 2,
+    "x": 85,
+    "y": 113,
     "w": 97,
     "h": 105
    },
@@ -1082,7 +1082,7 @@
   },
   "spear_hunter_attack_08_team": {
    "frame": {
-    "x": 326,
+    "x": 112,
     "y": 2,
     "w": 80,
     "h": 105
@@ -1106,7 +1106,7 @@
   },
   "spear_hunter_attack_09": {
    "frame": {
-    "x": 701,
+    "x": 369,
     "y": 2,
     "w": 110,
     "h": 101
@@ -1130,8 +1130,8 @@
   },
   "spear_hunter_attack_09_team": {
    "frame": {
-    "x": 1309,
-    "y": 2,
+    "x": 779,
+    "y": 210,
     "w": 81,
     "h": 100
    },
@@ -1154,8 +1154,8 @@
   },
   "spear_hunter_attack_10": {
    "frame": {
-    "x": 1176,
-    "y": 106,
+    "x": 681,
+    "y": 2,
     "w": 107,
     "h": 100
    },
@@ -1178,17 +1178,17 @@
   },
   "spear_hunter_attack_10_team": {
    "frame": {
-    "x": 1788,
-    "y": 104,
-    "w": 86,
+    "x": 1171,
+    "y": 207,
+    "w": 87,
     "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 114,
     "y": 67,
-    "w": 86,
+    "w": 87,
     "h": 98
    },
    "sourceSize": {
@@ -1202,18 +1202,18 @@
   },
   "spear_hunter_hit_00": {
    "frame": {
-    "x": 603,
-    "y": 214,
-    "w": 108,
-    "h": 87
+    "x": 1777,
+    "y": 193,
+    "w": 126,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 84,
-    "w": 108,
-    "h": 87
+    "x": 85,
+    "y": 91,
+    "w": 126,
+    "h": 82
    },
    "sourceSize": {
     "w": 283,
@@ -1226,18 +1226,18 @@
   },
   "spear_hunter_hit_00_team": {
    "frame": {
-    "x": 2447,
+    "x": 1934,
     "y": 2,
-    "w": 101,
-    "h": 84
+    "w": 110,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 81,
-    "w": 101,
-    "h": 84
+    "x": 82,
+    "y": 88,
+    "w": 110,
+    "h": 79
    },
    "sourceSize": {
     "w": 283,
@@ -1250,18 +1250,18 @@
   },
   "spear_hunter_hit_01": {
    "frame": {
-    "x": 520,
-    "y": 2,
-    "w": 91,
-    "h": 102
+    "x": 668,
+    "y": 315,
+    "w": 120,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 68,
-    "w": 91,
-    "h": 102
+    "x": 86,
+    "y": 87,
+    "w": 120,
+    "h": 87
    },
    "sourceSize": {
     "w": 283,
@@ -1274,18 +1274,18 @@
   },
   "spear_hunter_hit_01_team": {
    "frame": {
-    "x": 1064,
-    "y": 211,
-    "w": 91,
-    "h": 91
+    "x": 363,
+    "y": 320,
+    "w": 108,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 74,
-    "w": 91,
-    "h": 91
+    "x": 82,
+    "y": 88,
+    "w": 108,
+    "h": 80
    },
    "sourceSize": {
     "w": 283,
@@ -1298,18 +1298,18 @@
   },
   "spear_hunter_hit_02": {
    "frame": {
-    "x": 1683,
-    "y": 104,
-    "w": 101,
-    "h": 98
+    "x": 1411,
+    "y": 305,
+    "w": 109,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 73,
-    "w": 101,
-    "h": 98
+    "y": 76,
+    "w": 109,
+    "h": 96
    },
    "sourceSize": {
     "w": 283,
@@ -1322,18 +1322,18 @@
   },
   "spear_hunter_hit_02_team": {
    "frame": {
-    "x": 1670,
-    "y": 206,
-    "w": 93,
-    "h": 96
+    "x": 1524,
+    "y": 303,
+    "w": 94,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 69,
-    "w": 93,
-    "h": 96
+    "y": 72,
+    "w": 94,
+    "h": 94
    },
    "sourceSize": {
     "w": 283,
@@ -1346,18 +1346,18 @@
   },
   "spear_hunter_hit_03": {
    "frame": {
-    "x": 1495,
-    "y": 2,
-    "w": 112,
-    "h": 98
+    "x": 815,
+    "y": 106,
+    "w": 108,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 73,
-    "w": 112,
-    "h": 98
+    "x": 106,
+    "y": 72,
+    "w": 108,
+    "h": 99
    },
    "sourceSize": {
     "w": 283,
@@ -1370,18 +1370,18 @@
   },
   "spear_hunter_hit_03_team": {
    "frame": {
-    "x": 1975,
-    "y": 2,
+    "x": 1262,
+    "y": 206,
     "w": 86,
-    "h": 96
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 113,
-    "y": 69,
+    "y": 68,
     "w": 86,
-    "h": 96
+    "h": 97
    },
    "sourceSize": {
     "w": 283,
@@ -1394,17 +1394,17 @@
   },
   "spear_hunter_hit_04": {
    "frame": {
-    "x": 762,
-    "y": 107,
-    "w": 106,
+    "x": 483,
+    "y": 2,
+    "w": 107,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
+    "x": 105,
     "y": 70,
-    "w": 106,
+    "w": 107,
     "h": 101
    },
    "sourceSize": {
@@ -1418,9 +1418,9 @@
   },
   "spear_hunter_hit_04_team": {
    "frame": {
-    "x": 1479,
+    "x": 1028,
     "y": 105,
-    "w": 85,
+    "w": 83,
     "h": 99
    },
    "rotated": false,
@@ -1428,7 +1428,7 @@
    "spriteSourceSize": {
     "x": 113,
     "y": 66,
-    "w": 85,
+    "w": 83,
     "h": 99
    },
    "sourceSize": {
@@ -1442,18 +1442,18 @@
   },
   "spear_hunter_die_00": {
    "frame": {
-    "x": 1009,
-    "y": 2,
-    "w": 80,
-    "h": 101
+    "x": 475,
+    "y": 317,
+    "w": 122,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 61,
-    "w": 80,
-    "h": 101
+    "x": 92,
+    "y": 88,
+    "w": 122,
+    "h": 83
    },
    "sourceSize": {
     "w": 283,
@@ -1466,18 +1466,18 @@
   },
   "spear_hunter_die_00_team": {
    "frame": {
-    "x": 328,
-    "y": 220,
-    "w": 74,
-    "h": 82
+    "x": 1823,
+    "y": 93,
+    "w": 107,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 74,
-    "w": 74,
-    "h": 82
+    "x": 90,
+    "y": 85,
+    "w": 107,
+    "h": 80
    },
    "sourceSize": {
     "w": 283,
@@ -1490,18 +1490,18 @@
   },
   "spear_hunter_die_01": {
    "frame": {
-    "x": 2422,
-    "y": 178,
-    "w": 133,
-    "h": 62
+    "x": 668,
+    "y": 211,
+    "w": 107,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 39,
-    "y": 80,
-    "w": 133,
-    "h": 62
+    "x": 103,
+    "y": 71,
+    "w": 107,
+    "h": 100
    },
    "sourceSize": {
     "w": 283,
@@ -1514,18 +1514,18 @@
   },
   "spear_hunter_die_01_team": {
    "frame": {
-    "x": 2,
-    "y": 248,
-    "w": 119,
-    "h": 41
+    "x": 1229,
+    "y": 104,
+    "w": 86,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 45,
-    "y": 100,
-    "w": 119,
-    "h": 41
+    "x": 109,
+    "y": 67,
+    "w": 86,
+    "h": 98
    },
    "sourceSize": {
     "w": 283,
@@ -1538,18 +1538,18 @@
   },
   "spear_hunter_die_02": {
    "frame": {
-    "x": 2,
+    "x": 896,
     "y": 2,
-    "w": 96,
-    "h": 122
+    "w": 106,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 60,
-    "w": 96,
-    "h": 122
+    "x": 115,
+    "y": 73,
+    "w": 106,
+    "h": 99
    },
    "sourceSize": {
     "w": 283,
@@ -1562,18 +1562,18 @@
   },
   "spear_hunter_die_02_team": {
    "frame": {
-    "x": 154,
-    "y": 118,
-    "w": 62,
-    "h": 111
+    "x": 1385,
+    "y": 2,
+    "w": 85,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 67,
-    "w": 62,
-    "h": 111
+    "x": 121,
+    "y": 69,
+    "w": 85,
+    "h": 97
    },
    "sourceSize": {
     "w": 283,
@@ -1586,18 +1586,18 @@
   },
   "spear_hunter_die_03": {
    "frame": {
-    "x": 102,
-    "y": 2,
-    "w": 78,
-    "h": 112
+    "x": 1666,
+    "y": 197,
+    "w": 107,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 40,
-    "w": 78,
-    "h": 112
+    "x": 126,
+    "y": 85,
+    "w": 107,
+    "h": 89
    },
    "sourceSize": {
     "w": 283,
@@ -1610,18 +1610,18 @@
   },
   "spear_hunter_die_03_team": {
    "frame": {
-    "x": 1281,
-    "y": 210,
-    "w": 75,
-    "h": 91
+    "x": 1745,
+    "y": 290,
+    "w": 90,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 55,
-    "w": 75,
-    "h": 91
+    "x": 128,
+    "y": 81,
+    "w": 90,
+    "h": 86
    },
    "sourceSize": {
     "w": 283,
@@ -1634,18 +1634,18 @@
   },
   "spear_hunter_die_04": {
    "frame": {
-    "x": 2061,
-    "y": 102,
-    "w": 81,
-    "h": 96
+    "x": 1934,
+    "y": 85,
+    "w": 111,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 76,
-    "w": 81,
-    "h": 96
+    "x": 127,
+    "y": 108,
+    "w": 111,
+    "h": 66
    },
    "sourceSize": {
     "w": 283,
@@ -1658,18 +1658,18 @@
   },
   "spear_hunter_die_04_team": {
    "frame": {
-    "x": 2146,
-    "y": 101,
-    "w": 79,
-    "h": 95
+    "x": 110,
+    "y": 331,
+    "w": 94,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 82,
-    "w": 79,
-    "h": 95
+    "x": 130,
+    "y": 104,
+    "w": 94,
+    "h": 71
    },
    "sourceSize": {
     "w": 283,
@@ -1682,18 +1682,18 @@
   },
   "spear_hunter_die_05": {
    "frame": {
-    "x": 2383,
-    "y": 244,
-    "w": 141,
-    "h": 58
+    "x": 1907,
+    "y": 218,
+    "w": 118,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 21,
-    "y": 110,
-    "w": 141,
-    "h": 58
+    "x": 127,
+    "y": 123,
+    "w": 118,
+    "h": 49
    },
    "sourceSize": {
     "w": 283,
@@ -1706,18 +1706,18 @@
   },
   "spear_hunter_die_05_team": {
    "frame": {
-    "x": 154,
-    "y": 233,
-    "w": 112,
-    "h": 57
+    "x": 1839,
+    "y": 324,
+    "w": 109,
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 43,
-    "y": 110,
-    "w": 112,
-    "h": 57
+    "x": 132,
+    "y": 126,
+    "w": 109,
+    "h": 48
    },
    "sourceSize": {
     "w": 283,
@@ -1730,18 +1730,18 @@
   },
   "spear_hunter_die_06": {
    "frame": {
-    "x": 2229,
-    "y": 100,
-    "w": 97,
-    "h": 94
+    "x": 1934,
+    "y": 155,
+    "w": 105,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 56,
-    "y": 80,
-    "w": 97,
-    "h": 94
+    "x": 127,
+    "y": 109,
+    "w": 105,
+    "h": 59
    },
    "sourceSize": {
     "w": 283,
@@ -1754,18 +1754,18 @@
   },
   "spear_hunter_die_06_team": {
    "frame": {
-    "x": 493,
-    "y": 216,
-    "w": 89,
-    "h": 86
+    "x": 2,
+    "y": 350,
+    "w": 97,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 59,
-    "y": 87,
-    "w": 89,
-    "h": 86
+    "x": 131,
+    "y": 115,
+    "w": 97,
+    "h": 52
    },
    "sourceSize": {
     "w": 283,
@@ -1778,18 +1778,18 @@
   },
   "spear_hunter_die_07": {
    "frame": {
-    "x": 1814,
-    "y": 2,
-    "w": 96,
-    "h": 97
+    "x": 208,
+    "y": 330,
+    "w": 113,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 59,
-    "y": 76,
-    "w": 96,
-    "h": 97
+    "x": 127,
+    "y": 118,
+    "w": 113,
+    "h": 55
    },
    "sourceSize": {
     "w": 283,
@@ -1802,18 +1802,42 @@
   },
   "spear_hunter_die_07_team": {
    "frame": {
-    "x": 2348,
+    "x": 1907,
+    "y": 271,
+    "w": 103,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 133,
+    "y": 123,
+    "w": 103,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 188
+   },
+   "anchor": {
+    "x": 0.46996,
+    "y": 0.86702
+   }
+  },
+  "spear_hunter_ready_00": {
+   "frame": {
+    "x": 1182,
     "y": 2,
-    "w": 95,
-    "h": 85
+    "w": 109,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 85,
-    "w": 95,
-    "h": 85
+    "x": 109,
+    "y": 76,
+    "w": 109,
+    "h": 98
    },
    "sourceSize": {
     "w": 283,
@@ -1824,20 +1848,20 @@
     "y": 0.86702
    }
   },
-  "spear_hunter_die_08": {
+  "spear_hunter_ready_00_team": {
    "frame": {
-    "x": 1767,
-    "y": 206,
+    "x": 1565,
+    "y": 2,
     "w": 89,
-    "h": 96
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 63,
-    "y": 77,
+    "x": 115,
+    "y": 72,
     "w": 89,
-    "h": 96
+    "h": 95
    },
    "sourceSize": {
     "w": 283,
@@ -1848,20 +1872,20 @@
     "y": 0.86702
    }
   },
-  "spear_hunter_die_08_team": {
+  "spear_hunter_ready_01": {
    "frame": {
-    "x": 2447,
-    "y": 90,
-    "w": 89,
-    "h": 84
+    "x": 708,
+    "y": 106,
+    "w": 103,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 58,
-    "y": 86,
-    "w": 89,
-    "h": 84
+    "x": 110,
+    "y": 73,
+    "w": 103,
+    "h": 100
    },
    "sourceSize": {
     "w": 283,
@@ -1872,20 +1896,20 @@
     "y": 0.86702
    }
   },
-  "spear_hunter_die_09": {
+  "spear_hunter_ready_01_team": {
    "frame": {
-    "x": 1375,
-    "y": 209,
-    "w": 81,
-    "h": 93
+    "x": 1319,
+    "y": 103,
+    "w": 86,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 79,
-    "w": 81,
-    "h": 93
+    "x": 114,
+    "y": 69,
+    "w": 86,
+    "h": 97
    },
    "sourceSize": {
     "w": 283,
@@ -1896,20 +1920,44 @@
     "y": 0.86702
    }
   },
-  "spear_hunter_die_09_team": {
+  "spear_hunter_ready_02": {
    "frame": {
-    "x": 406,
-    "y": 219,
-    "w": 80,
-    "h": 80
+    "x": 196,
+    "y": 2,
+    "w": 98,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 64,
-    "y": 90,
-    "w": 80,
-    "h": 80
+    "x": 111,
+    "y": 69,
+    "w": 98,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 188
+   },
+   "anchor": {
+    "x": 0.46996,
+    "y": 0.86702
+   }
+  },
+  "spear_hunter_ready_02_team": {
+   "frame": {
+    "x": 1095,
+    "y": 2,
+    "w": 83,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 114,
+    "y": 66,
+    "w": 83,
+    "h": 99
    },
    "sourceSize": {
     "w": 283,
@@ -1926,17 +1974,23 @@
    "spear_hunter_idle_00",
    "spear_hunter_idle_01",
    "spear_hunter_idle_02",
+   "spear_hunter_idle_01",
+   "spear_hunter_idle_00",
    "spear_hunter_idle_03",
    "spear_hunter_idle_04",
-   "spear_hunter_idle_05"
+   "spear_hunter_idle_05",
+   "spear_hunter_idle_03"
   ],
   "idle_team": [
    "spear_hunter_idle_00_team",
    "spear_hunter_idle_01_team",
    "spear_hunter_idle_02_team",
+   "spear_hunter_idle_01_team",
+   "spear_hunter_idle_00_team",
    "spear_hunter_idle_03_team",
    "spear_hunter_idle_04_team",
-   "spear_hunter_idle_05_team"
+   "spear_hunter_idle_05_team",
+   "spear_hunter_idle_03_team"
   ],
   "walk": [
    "spear_hunter_walk_00",
@@ -2002,25 +2056,37 @@
    "spear_hunter_die_00",
    "spear_hunter_die_01",
    "spear_hunter_die_02",
+   "spear_hunter_die_02",
    "spear_hunter_die_03",
    "spear_hunter_die_04",
    "spear_hunter_die_05",
    "spear_hunter_die_06",
    "spear_hunter_die_07",
-   "spear_hunter_die_08",
-   "spear_hunter_die_09"
+   "spear_hunter_die_07"
   ],
   "die_team": [
    "spear_hunter_die_00_team",
    "spear_hunter_die_01_team",
+   "spear_hunter_die_02_team",
    "spear_hunter_die_02_team",
    "spear_hunter_die_03_team",
    "spear_hunter_die_04_team",
    "spear_hunter_die_05_team",
    "spear_hunter_die_06_team",
    "spear_hunter_die_07_team",
-   "spear_hunter_die_08_team",
-   "spear_hunter_die_09_team"
+   "spear_hunter_die_07_team"
+  ],
+  "ready": [
+   "spear_hunter_ready_00",
+   "spear_hunter_ready_01",
+   "spear_hunter_ready_02",
+   "spear_hunter_ready_01"
+  ],
+  "ready_team": [
+   "spear_hunter_ready_00_team",
+   "spear_hunter_ready_01_team",
+   "spear_hunter_ready_02_team",
+   "spear_hunter_ready_01_team"
   ]
  },
  "meta": {
@@ -2029,8 +2095,8 @@
   "image": "spear_hunter.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 304
+   "w": 2048,
+   "h": 404
   },
   "scale": "1.5",
   "ageborn": {
@@ -2064,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      293,
+      205,
+      361,
+      254,
+      283,
+      205,
+      332,
+      185,
+      263
      ],
-     "durationMs": 920,
+     "durationMs": 2381,
+     "timing": "idle.small",
+     "tempo": 0.975,
      "anchorsLu": {
       "spearTip": [
        [
-        60.3,
-        35.5
+        60.6,
+        35.1
        ],
        [
-        60.2,
-        35.2
+        58.3,
+        38.0
        ],
        [
-        58.9,
-        36.0
+        56.4,
+        40.0
        ],
        [
-        57.6,
-        37.3
+        59.7,
+        34.8
        ],
        [
-        57.7,
-        37.7
+        58.1,
+        35.6
        ],
        [
-        59.0,
-        36.8
+        60.7,
+        33.8
        ]
       ]
      }
@@ -2209,22 +2283,25 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spearTip": [
        [
@@ -2272,8 +2349,7 @@
         34.5
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2286,129 +2362,163 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      36,
+      57,
+      52,
+      52,
+      62
      ],
-     "durationMs": 310,
+     "durationMs": 259,
+     "timing": "hit.light",
+     "tempo": 1.041,
      "anchorsLu": {
       "spearTip": [
        [
-        48.7,
-        53.1
+        57.6,
+        26.6
        ],
        [
-        35.1,
-        71.6
+        53.2,
+        29.1
        ],
        [
-        50.4,
-        52.4
+        56.6,
+        34.3
        ],
        [
-        61.7,
-        27.8
+        60.3,
+        35.9
        ],
        [
-        58.4,
-        37.8
+        58.7,
+        36.3
        ]
       ]
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
       1,
+      2,
       2,
       3,
       4,
       5,
       6,
       7,
-      8,
-      9
+      7
      ],
      "durationsMs": [
+      55,
+      80,
+      119,
+      90,
+      75,
+      55,
       45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      80,
+      95,
+      109
      ],
-     "durationMs": 695,
+     "durationMs": 803,
+     "timing": "die.d1.timber",
+     "tempo": 0.995,
+     "contactStep": 6,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 474,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 474,
        "offsetLu": [
-        0,
-        25.9
+        31.1,
+        10.1
        ],
        "scale": 1.031
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 639,
        "offsetLu": [
-        0,
-        39.6
+        31.1,
+        21.6
        ],
        "loops": 2,
        "scale": 1.016
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 803,
      "anchorsLu": {
       "spearTip": [
        [
-        23.8,
-        77.6
+        59.7,
+        33.6
        ],
        [
-        -70.6,
-        29.5
+        56.8,
+        36.9
        ],
        [
-        30.5,
-        -5.7
+        65.5,
+        33.1
        ],
        [
-        12.9,
-        94.2
+        75.2,
+        24.5
        ],
        [
-        -41.8,
-        65.2
+        79.4,
+        10.9
        ],
        [
-        -85.0,
-        31.8
+        84.6,
+        9.2
        ],
        [
-        -57.3,
-        61.7
+        74.8,
+        18.1
        ],
        [
-        -51.1,
-        65.2
+        81.0,
+        12.9
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      156,
+      129,
+      175,
+      138
+     ],
+     "durationMs": 598,
+     "timing": "ready.small",
+     "tempo": 0.92,
+     "anchorsLu": {
+      "spearTip": [
+       [
+        63.5,
+        40.4
        ],
        [
-        -48.5,
-        64.7
+        59.7,
+        47.7
        ],
        [
-        -45.2,
-        62.9
+        56.3,
+        54.6
        ]
       ]
      }

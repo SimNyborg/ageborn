@@ -1837,7 +1837,7 @@
    "visualId": "unit.voltigeurs",
    "name": "Voltigeurs",
    "heightLu": 66,
-   "widthLu": 48.4,
+   "widthLu": 49.2,
    "pxPerLu": 1.23,
    "feetPx": [
     115.0,
@@ -2376,9 +2376,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

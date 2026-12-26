@@ -8,6 +8,7 @@ import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { balanceDefaults, balanceJobs, todaySelfTest } from '../balance';
 import { DROP_FORMATS, exploitDefaults, heldControlCheck, proxyChecks, withControls } from '../exploits';
+import { mergePatch } from '../lib/patch';
 import { baselinePlan, cardTest } from '../lib/plans';
 import { dropOfContent, referenceContent, referenceDrop } from '../lib/signatures';
 import { proportion } from '../lib/stats';
@@ -237,7 +238,6 @@ describe("G1's baseline probes", () => {
 
 describe('the line variant keeps the content\'s own Firing Line and Square (PLAN-2 8.1 item 6)', () => {
   it('passes a patched Square to the G2 Square scenario and keeps the starting values for drop 1', async () => {
-    const { mergePatch } = await import('../lib/patch');
     const real2 = contentFor({ signatures: 2 });
     const own = real2.economy.formation?.links?.square;
     expect(own).toBeDefined();
@@ -360,43 +360,60 @@ describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9
   });
 });
 
-describe("the raider hold-back measured beside the drop (F2 cloud round 2, the lead's 2026-12-25 batch list)", () => {
+describe("the raider hold-back (F2: measured beside the drop in cloud round 2, the content since round 3)", () => {
   const real2 = contentFor({ signatures: 2 });
   const ref = referenceContent(2);
   const id = 'holdback.powder_monkey+dispatch_rider';
+  const cards = ['powder_monkey', 'dispatch_rider'] as const;
+  const raids = (u: UnitDef | undefined): boolean => u?.abilities.some((a) => a.kind === 'raider') === true;
+  // drop 2 as round 2 measured it: both late raiders with their raid (today's abilities plus the raid)
+  const raided = mergePatch(real2, {
+    units: Object.fromEntries(cards.map((c) => [c, { abilities: [{ kind: 'raider' }, ...(real2.units[c]?.abilities ?? [])] }])),
+  } as never);
 
-  it('keeps both raiders on the reference rules under the Raider chip, as the content builds a held-back raider', () => {
+  it('is what the content builds: drop 2 holds both back since round 3, today\'s rules under the Raider chip', () => {
+    for (const card of cards) {
+      const now = real2.units[card] as UnitDef;
+      expect(raids(now)).toBe(false);
+      expect(now.signature?.family).toBe('raider');
+      // today's card; the Raider chip and the weak list (compiled from the drop's matrix) are the drop's
+      expect(now).toEqual({ ...ref.units[card], signature: now.signature, weakVs: now.weakVs });
+    }
+    // on the content as built the variant changes nothing
+    const v = contentVariant(real2, id);
+    for (const card of cards) expect(v.units[card]).toEqual(real2.units[card]);
+  });
+
+  it('holds back a raid-carrying raider the way the content does, and nothing else', () => {
     expect(isVariantId(id)).toBe(true);
     expect(isVariantId('holdback.powder_monkey')).toBe(true);
     expect(isVariantId('holdback.')).toBe(false);
-    const v = contentVariant(real2, id);
-    for (const card of ['powder_monkey', 'dispatch_rider']) {
-      const now = real2.units[card] as UnitDef;
+    const v = contentVariant(raided, id);
+    for (const card of cards) {
+      expect(raids(raided.units[card])).toBe(true);
       const held = v.units[card] as UnitDef;
-      expect(now.abilities.some((a) => a.kind === 'raider')).toBe(true);
-      expect(held).toEqual({ ...ref.units[card], signature: now.signature });
-      expect(held.abilities.some((a) => a.kind === 'raider')).toBe(false);
+      expect(held).toEqual({ ...ref.units[card], signature: raided.units[card]?.signature, weakVs: raided.units[card]?.weakVs });
+      expect(held).toEqual(real2.units[card]);
+      expect(raids(held)).toBe(false);
       expect(held.hp).toBe(ref.units[card]?.hp);
-      expect(held.signature?.family).toBe('raider');
     }
     // nothing else moves: the other units and the drop's matrix
-    for (const [c, u] of Object.entries(real2.units)) if (c !== 'powder_monkey' && c !== 'dispatch_rider') expect(v.units[c]).toBe(u);
-    expect(v.counters).toBe(real2.counters);
+    for (const [c, u] of Object.entries(raided.units)) if (!(cards as readonly string[]).includes(c)) expect(v.units[c]).toBe(u);
+    expect(v.counters).toBe(raided.counters);
     expect(() => contentVariant(real2, 'holdback.fusilier')).toThrow(/not one of the drop's raiders/);
     expect(() => contentVariant(real2, 'holdback.no_such_card')).toThrow(/not a unit/);
   });
 
-  it('lets the raider rush spam the same cards in both options', () => {
-    const v = contentVariant(real2, id);
+  it('lets the raider rush spam the same cards with the raid and held back', () => {
     const rush = STRATEGIES.raider_rush;
-    for (const c of [real2, v]) {
-      const plan = rush.plan?.(c);
-      expect(plan?.['gunpowder']?.units).toContain('powder_monkey');
-      expect(plan?.['industrial']?.units).toContain('dispatch_rider');
+    for (const c of [raided, real2]) {
+      const plan = rush.plan(c);
+      expect(plan['gunpowder']?.units).toContain('powder_monkey');
+      expect(plan['industrial']?.units).toContain('dispatch_rider');
       expect(inMonoGroup(c.units['powder_monkey'] as UnitDef, 'raider')).toBe(true);
     }
     // a card that is no raider in either option stays out
-    expect(inMonoGroup(v.units['fusilier'] as UnitDef, 'raider')).toBe(false);
+    expect(inMonoGroup(real2.units['fusilier'] as UnitDef, 'raider')).toBe(false);
   });
 });
 

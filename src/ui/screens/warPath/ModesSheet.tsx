@@ -6,16 +6,16 @@
  * starts a match: Battle on Home plays the selected mode (MR-120: the card's icon flies into the switcher).
  *
  * - **vs players** (first): Ranked, the Ladder as online ranked play (the default; owner decision
- *   2026-10-07: Battle searches and finds a player, the match is played against the AI), and Friend
- *   Duel, shown now as a locked card that says it arrives with online play and what it will be (owner
- *   request 2026-10-01: Home should lead towards 2-player online battles). The real Online Battle
- *   joins when it works (M4); the dev mock shows it.
+ *   2026-10-07: Battle searches and finds a player, the match is played against the AI). Online Battle and
+ *   Friend Duel join when online play works (M4); the dev mock shows them. Friend Duel's locked "coming with
+ *   online play" card left on 2026-12-25 (item 55, ui-12: a greyed-out promise is a roadmap shipped as UI).
  * - **vs AI**: Quick Battle, Daily Challenge (opens at 6 wins), Skirmish ("Set up" opens its setup;
  *   once a setup has been played the card selects it), Conquest (opens its board, until A18.7.10
  *   folds it into the map).
  *
  * No timers, no countdowns, no player counts. Mode cards use neutral surfaces (U5).
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
@@ -110,7 +110,8 @@ export function ModesSheet(p: {
         </Button>
       ),
     },
-    ...(u.conquest
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its card leaves with the switch on.
+    ...(u.conquest && !CONQUEST_FOLD_LIVE
       ? [
           {
             id: 'conquest' as const,
@@ -151,14 +152,18 @@ export function ModesSheet(p: {
           },
         ]
       : []),
-    {
-      id: 'friend',
-      icon: <FriendsIcon size={30} />,
-      title: t('ui.modesPanel.friend'),
-      desc: t('ui.modesPanel.friendDesc'),
-      lock: p.online ? null : t('ui.modesPanel.friendSoon'),
-      more: t('ui.modesPanel.friendInfo'),
-    },
+    // Item 55, ui-12: no locked "coming with online play" card; Friend Duel shows only where it can be played.
+    ...(p.online
+      ? [
+          {
+            id: 'friend' as const,
+            icon: <FriendsIcon size={30} />,
+            title: t('ui.modesPanel.friend'),
+            desc: t('ui.modesPanel.friendDesc'),
+            more: t('ui.modesPanel.friendInfo'),
+          },
+        ]
+      : []),
   ];
 
   function tap(c: Card, el: HTMLElement) {

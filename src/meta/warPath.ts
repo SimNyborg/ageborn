@@ -19,6 +19,7 @@
 import type { CardId, MatchStats, RewardStep, SaveDoc, WarPathDifficulty, WarPathMatch } from '@/contracts';
 import { levelChapter, levelNumber, sideParentId, type Content, type Difficulty, type StarGoal, type WarPathLevel, type WarPathRegion, type WarPathUnlock } from '@/content';
 import { grantCapsuleAt } from './capsules/grant';
+import { settleConquerorMilestones } from './conquest';
 import { grantStarForts, grantWarPathFort, grantWarPathSideFort } from './forts';
 import { grantWarPathPower } from './powers';
 
@@ -272,6 +273,11 @@ export function applyWarPath(
     save = st.save;
     steps.push(...st.steps);
   }
+  // A18.7.10 (item 55 design-8): a new star on a Conqueror level can reach a Conqueror milestone chest, and any
+  // result settles a chest that was already reached and unpaid (round 3 FIX 1; the first tick normally has).
+  const cq = settleConquerorMilestones(save, t, now);
+  save = cq.save;
+  steps.push(...cq.steps);
   return { save, steps };
 }
 

@@ -30,6 +30,11 @@
  *   punishThin, VI econPlan, waveCommit, readsHeldLine and the first base turret, VIII the second base turret).
  * - `step-4a`: step 4a's tier changes ahead of their release (`step4aTier` in `tiers.ts`): tier VIII builds one base
  *   turret (the lead's decision 4).
+ * - `depth-b`: the whole of step 4a (phase B, `depthBTier` in `tiers.ts`): tier VIII's one base turret and the counter
+ *   depth spread over the paired tiers, drawn per decision where a tier sits between two depths. With the floor rules
+ *   that {@link depthBRules} picks for a profile it is what the game plays once `DEPTH_B_LIVE` is on.
+ * - `depth-b-a1` (with `depth-b` only): Arena 1's step 4a, where the tiers below III keep today's counter depth (0),
+ *   so a new player meets tier II as today (SK9b); from Arena 2 the counter floor gives those tiers counters anyway.
  *
  * Every random draw a rule makes comes from its own stream (`bot:<seed>:<side>:rules`), so turning one rule on does not
  * reshuffle the brain's other draws.
@@ -37,11 +42,10 @@
 import type { BotProfile, CompiledContent, Side } from '@/contracts';
 import { BP, type Sfc32State } from '@/core';
 import { UtilityController, botSeed, type AiBotController } from './controller';
-import { createBot } from './createBot';
 import { personalityFor } from './personalities';
-import { COUNTER_DEPTH_ALL, step4aTier, tierParams, type TierParams } from './tiers';
+import { COUNTER_DEPTH_ALL, depthBTier, step4aTier, tierParams, type TierParams } from './tiers';
 
-export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a'] as const;
+export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1'] as const;
 export type AiRuleId = (typeof AI_RULES)[number];
 
 /** The parsed switches the brain and controller read. */
@@ -55,6 +59,10 @@ export interface AiRules {
   lastStandWide: boolean;
   ageWindow: boolean;
   abCounter: boolean;
+  /** `depth-b`: step 4a's counter depth, drawn per decision where a tier sits between two depths. */
+  depthB: boolean;
+  /** `depth-b-a1`: Arena 1's step 4a (tiers below III at today's counter depth). */
+  depthBArena1: boolean;
 }
 
 export function isAiRule(x: string): x is AiRuleId {
@@ -66,6 +74,8 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
   const bad = list.filter((r) => !isAiRule(r));
   if (bad.length > 0) throw new Error(`unknown AI rule ${bad.join(', ')} (${AI_RULES.join(', ')})`);
   const has = (r: AiRuleId): boolean => list.includes(r);
+  if (has('ab-counter') && has('depth-b')) throw new Error('AI rules ab-counter and depth-b both set the counter depth; pick one');
+  if (has('depth-b-a1') && !has('depth-b')) throw new Error('AI rule depth-b-a1 needs depth-b');
   return {
     rules: {
       trace: has('trace'),
@@ -76,8 +86,10 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
       lastStandWide: has('last-stand-4'),
       ageWindow: has('age-window'),
       abCounter: has('ab-counter'),
+      depthB: has('depth-b'),
+      depthBArena1: has('depth-b-a1'),
     },
-    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a'] as const).filter(has),
+    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1'] as const).filter(has),
   };
 }
 
@@ -93,6 +105,7 @@ export function tierWithSwitchesOff(base: TierParams, off: readonly AiRuleId[]):
     if (t.tier < 8) t.baseTurrets = 0;
   }
   if (off.includes('ab-no-turret2')) t.baseTurrets = Math.min(t.baseTurrets, 1);
+  if (off.includes('depth-b')) return depthBTier(t, off.includes('depth-b-a1'));
   return off.includes('step-4a') ? step4aTier(t) : t;
 }
 
@@ -146,11 +159,32 @@ export interface RuleKit {
 }
 
 /**
- * `createBot` with experiment rules (see the file comment). The tools find it as an optional export of `src/ai`; with
- * an empty list it is `createBot`.
+ * Matches before the floor's Home defence applies (the lead's decision 1: from a player's match 3, after the two
+ * onboarding matches) and the first arena of the counter floor (Arena 2).
  */
-export function createBotWithRules(profile: BotProfile, side: Side, seed: number, content: CompiledContent, rules: readonly string[]): AiBotController {
-  if (rules.length === 0) return createBot(profile, side, seed, content) as AiBotController;
+export const FLOOR_HOME_FROM_MATCHES = 2;
+export const FLOOR_COUNTER_FROM_ARENA = 2;
+
+/**
+ * The rules the game plays for a profile once `DEPTH_B_LIVE` is on (item 58 phase B): step 4a's tiers (`depth-b`),
+ * Home defence (`floor-home`, tiers 0-VI) once the player has played its two onboarding matches, and the counter floor
+ * (`floor-counter`, counter depth 0) from Arena 2; in Arena 1 the tiers below III keep today's counter depth
+ * (`depth-b-a1`). A profile without `matchesPlayed` or `arena` (the tools, Skirmish
+ * built by hand, dev pages) is treated as a player past both, so the bot plays the whole phase-in floor.
+ */
+export function depthBRules(profile: Pick<BotProfile, 'arena' | 'matchesPlayed'>): string[] {
+  const out = ['depth-b'];
+  if ((profile.matchesPlayed ?? FLOOR_HOME_FROM_MATCHES) >= FLOOR_HOME_FROM_MATCHES) out.push('floor-home');
+  if ((profile.arena ?? FLOOR_COUNTER_FROM_ARENA) >= FLOOR_COUNTER_FROM_ARENA) out.push('floor-counter');
+  else out.push('depth-b-a1');
+  return out;
+}
+
+/**
+ * The utility bot with experiment rules (see the file comment); `createBotWithRules` (`createBot.ts`) and the game's
+ * `createBot` with `DEPTH_B_LIVE` on build it. The list must not be empty.
+ */
+export function utilityWithRules(profile: BotProfile, side: Side, seed: number, content: CompiledContent, rules: readonly string[]): AiBotController {
   const { rules: r, tierOff } = parseRules(rules);
   if (personalityFor(content, profile.generalId).scripted) throw new Error('AI rules apply to the utility brain only');
   const kit: RuleKit = { rules: r, rng: botSeed(seed, profile.seedSide ?? side, 'rules') };

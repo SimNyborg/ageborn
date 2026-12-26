@@ -212,6 +212,7 @@ export function validateFeelConfig(c: RenderFeelConfig): string[] {
     nonNeg(sig.glanceGapMs, 'tuning.signatures.glanceGapMs');
     nonNeg(sig.chargeLeanDeg, 'tuning.signatures.chargeLeanDeg');
     nonNeg(sig.lockRippleMs, 'tuning.signatures.lockRippleMs');
+    nonNeg(sig.formedSlamMs, 'tuning.signatures.formedSlamMs');
     nonNeg(sig.glanceShudder?.gapMs, 'tuning.signatures.glanceShudder.gapMs');
     nonNeg(sig.formationShow?.afterMs, 'tuning.signatures.formationShow.afterMs');
     nonNeg(sig.formationShow?.lingerMs, 'tuning.signatures.formationShow.lingerMs');

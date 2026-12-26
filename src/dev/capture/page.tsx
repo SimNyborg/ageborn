@@ -19,7 +19,7 @@
  * URL options: `left=<age>&right=<age>` (each side's age at the start), `format=` (a game format;
  * default `capture.all`, all eight ages and no clock), `seed=`, `bots=0|1|2|left` (AI Generals on no
  * seat, side 1, both, or side 0), `level=1-10`, `deck0=` / `deck1=` (comma-separated cards), `scenes=best|game`,
- * `scene=` / `foeScene=` (a scene id per side), `sky=` (a sky id), `arena=` (a ground), `fps=`, `hud=`,
+ * `scene=` / `foeScene=` (a scene id per side), `sky=` (a sky id), `arena=` (an arena: its weather and verge strip; the ground follows each half's age), `fps=`, `hud=`,
  * `bars=`, `numbers=`, `coins=`, `shake=0..1`, `bg=` (canvas colour, hex), `maxAbove=` (most world height
  * above the ground a framing may show; default the backdrop's sky, about 760 lu), `edge=` (lu the camera
  * may show past each end of the world, default 0). The canvas fills the
@@ -30,7 +30,6 @@
 import type { AgeId, ArtProvider, CardId, Command, PowerSlot, Side, Sim, TimedCommand } from '@/contracts';
 import { BattleView, DEFAULT_VIEW_SETTINGS, FixedStepClock, type ViewSettings } from '@/render';
 import { baseCenterX } from '@/render/layout';
-import { DIORAMA_GROUND } from '@/render/showcase/diorama';
 import { createSim } from '@/sim';
 import { devClearLane, devPlaceFort, devPlaceTurret, devSetBaseBp, devSetGold, devSetPower, devSetXp, devSpawn } from '@/sim/debug';
 import { createArtProvider } from '@/visuals';
@@ -454,7 +453,7 @@ export default function CapturePage() {
         audio,
         settings,
         spectator: true,
-        arena: opts.arena ?? DIORAMA_GROUND[opts.ages[0]] ?? 'tar_pits',
+        arena: opts.arena ?? 'tar_pits',
         seed: opts.seed,
       });
       view.resize(width, height);

@@ -145,7 +145,7 @@ export function newPlayerSave(content: Content): SaveDoc {
   const powersOwned = content.order.powers.filter((id) => content.powers[id]!.source === 'starter');
   return fakeSaveDoc({
     createdAt: FIXTURE_NOW - 12 * 60 * 1000,
-    profile: { name: 'Chief-4821', avatar: { seed: 4821, parts: {} }, banner: 'tar_pit', frame: 'none', title: 'recruit' },
+    profile: { name: 'Chief Flintfoot', avatar: { seed: 4821, parts: {} }, banner: 'tar_pit', frame: 'none', title: 'recruit' },
     currencies: { amber: 180, dust: 0 },
     trophies: { current: 0, best: 0, roadClaimed: [] },
     arenaIndex: 0,
@@ -287,7 +287,7 @@ export function midGameSave(content: Content): SaveDoc {
   const air = planFrom(content, collection, 'Air');
   return fakeSaveDoc({
     createdAt: FIXTURE_NOW - 23 * DAY,
-    profile: { name: 'Warlord-0457', avatar: { seed: 457, parts: { hat: 1 } }, banner: 'harbor', frame: 'bark', title: 'evolver' },
+    profile: { name: 'Elder Mudtoes', avatar: { seed: 457, parts: { hat: 1 } }, banner: 'harbor', frame: 'bark', title: 'evolver' },
     currencies: { amber: 3450, dust: 820 },
     trophies: { current: 1020, best: 1080, roadClaimed },
     arenaIndex: 3,
@@ -325,7 +325,7 @@ export function midGameSave(content: Content): SaveDoc {
         capsule('cap-mid-2', 'win', 'bronze', 'clay'),
         capsule('cap-mid-3', 'daily', 'bronze', 'bronze'),
         capsule('cap-mid-4', 'meter', 'clay', 'clay'),
-        capsule('cap-mid-5', 'road', 'jade', 'jade'),
+        capsule('cap-mid-5', 'road', 'silver', 'silver'),
       ],
       charges: 5,
       chargesUpdatedAt: FIXTURE_NOW - 2 * HOUR,
@@ -333,8 +333,9 @@ export function midGameSave(content: Content): SaveDoc {
       clayMeter: 1,
       dailyBank: 1,
       dailyNextAt: FIXTURE_NOW + 14 * HOUR,
-      // A 200-slot bag in progress (the 2026-09-29 ladder: tier indices 0-6, Clay to Aeon)
-      bag: [...Array(36).fill(0), ...Array(52).fill(1), ...Array(28).fill(2), ...Array(10).fill(3), ...Array(3).fill(4), ...Array(1).fill(5), ...Array(1).fill(6)],
+      // A 200-slot bag in progress on the five tiers (item 55 P1). The codes are `capsules.bagCodes`, frozen from
+      // the seven-tier ladder: 0 Clay, 1 Bronze, 2 Silver, 4 Gold, 6 Aeon (3 and 5 were Jade and Platinum).
+      bag: [...Array(36).fill(0), ...Array(52).fill(1), ...Array(34).fill(2), ...Array(4).fill(4), ...Array(1).fill(6)],
       bagSize: 200,
       wardrobe: [
         { id: 'crate-mid-1', source: 'road', skin: 'arctic_rifleman', rarity: 'rare', duplicateDust: 0, createdAt: FIXTURE_NOW - DAY },
@@ -384,12 +385,12 @@ export function midGameSave(content: Content): SaveDoc {
 export function maxedSave(content: Content): SaveDoc {
   const collection: SaveDoc['collection'] = {};
   for (const id of [...content.order.units, ...content.order.turrets]) collection[id] = entry(10, 0, 'holo');
-  // The 2026-09-29 ladder: the fixed-tier capsules show their tier (a road Aeon, a Gate 8 Platinum, a
+  // The five tiers (item 55 P1): the fixed-tier capsules show their tier (a road Aeon, the Gate 8 Aeon, a
   // War Path Gold); the Win Capsules keep their rolled tiers hidden behind their Clay start tier.
-  const fixed = { 0: ['road', 'aeon'], 1: ['road', 'platinum'], 2: ['warPath', 'gold'] } as const;
+  const fixed = { 0: ['road', 'aeon'], 1: ['road', 'aeon'], 2: ['warPath', 'gold'] } as const;
   const pending: PendingCapsule[] = Array.from({ length: 10 }, (_, i) => {
     const f = fixed[i as keyof typeof fixed];
-    const rolled = (['aeon', 'platinum', 'gold', 'bronze', 'bronze', 'clay', 'silver', 'jade', 'clay', 'gold'] as const)[i]!;
+    const rolled = (['aeon', 'aeon', 'gold', 'bronze', 'bronze', 'clay', 'silver', 'silver', 'clay', 'gold'] as const)[i]!;
     return capsule(`cap-max-${i + 1}`, f ? f[0] : 'win', f ? f[1] : rolled, f ? f[1] : 'clay');
   });
   const stars: SaveDoc['conquest']['stars'] = {};

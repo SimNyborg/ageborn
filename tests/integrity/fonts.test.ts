@@ -201,7 +201,18 @@ describe('the game fonts ship (item 55, T-U1)', () => {
     }
     // the march holds the road and the troops only: their contact shadows are drawn into the troops' atlas, so on a
     // slow first visit no shadow waits on the road for its troop
-    const march = splash.slice(splash.indexOf('class="sp-march"'));
+    // (the march element itself, up to its closing tag: the upright state's phone and line follow it, item 60)
+    const from = splash.lastIndexOf('<div', splash.indexOf('class="sp-march"'));
+    let depth = 0;
+    let to = from;
+    for (const m of splash.slice(from).matchAll(/<\/?div\b/g)) {
+      depth += m[0] === '<div' ? 1 : -1;
+      if (depth === 0) {
+        to = from + (m.index ?? 0);
+        break;
+      }
+    }
+    const march = splash.slice(from, to);
     expect(march.length).toBeGreaterThan(0);
     expect([...march.matchAll(/class="([^"]+)"/g)].map((m) => m[1] ?? '').filter((c) => !/^sp-(march|road|u)\b/.test(c))).toEqual([]);
     expect(INDEX).toMatch(/@media \(prefers-reduced-motion: reduce\)[^@]*animation: none/);

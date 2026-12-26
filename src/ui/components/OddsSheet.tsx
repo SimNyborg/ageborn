@@ -117,7 +117,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
   return (
     <div class="ui-odds" data-testid="odds-sheet">
       {p.hideHonest ? null : <p class="ui-odds__honest">{t('ui.odds.honest')}</p>}
-      {m.notice ? <LadderNotice tiers={m.tiers.filter((r) => r.crests > 0)} /> : null}
+      {m.notice ? <LadderNotice tiers={m.tiers.map((r) => ({ tier: r.tier, crests: r.crests }))} /> : null}
       <div class="ui-odds__cols">
         <section class="ui-odds__sec" aria-labelledby="odds-bag">
           <h3 id="odds-bag">{t('ui.odds.bagTitle')}</h3>
@@ -126,7 +126,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           </p>
           <p class="ui-odds__reveal" data-testid="odds-reveal-note">
             <EyeIcon size={20} />
-            {t('ui.capsules.revealNote')}
+            {m.supplyShown ? t('ui.capsules.revealNote') : t('campaign.odds.revealNote')}
           </p>
           <ul class="ui-odds__bag">
             {m.bag.map((r) => {
@@ -147,11 +147,16 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           <p class="ui-odds__note" data-testid="odds-bag-left">
             {t('ui.odds.bagLeftTotal', { n: m.bagLeftTotal, size: m.bagTotal })}
           </p>
-          {m.legacyBag ? (
+          {m.bagOldSize ? (
             <p class="ui-odds__note" data-testid="odds-bag-legacy">
-              {t('ui.odds.bagLegacy')}
+              {t('campaign.odds.bagOldSize', { n: m.bagTotal, size: m.bagSize })}
             </p>
           ) : null}
+          {m.bagRetired.map((r) => (
+            <p key={r.tier} class="ui-odds__note" data-testid={`odds-bag-retired-${r.tier}`}>
+              {t('campaign.odds.bagRetired', { old: t(capsuleTierShortKey(r.tier)), now: t(capsuleTierShortKey(r.grants)) })}
+            </p>
+          ))}
 
           <h3>{t('ui.odds.pityTitle')}</h3>
           <ul class="ui-odds__pity">
@@ -240,7 +245,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
             {hasSummit ? (
               <li>
                 <CapsuleIcon tier={m.tiers[m.tiers.length - 1]!.tier} size={18} crests={m.tiers[m.tiers.length - 1]!.crests} />
-                <span>{t('ui.odds.summitRule')}</span>
+                <span>{t('campaign.odds.summitRule')}</span>
               </li>
             ) : null}
             {m.catchUp ? (
@@ -270,15 +275,19 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           <p class="ui-odds__note">{t('ui.odds.unownedWeight')}</p>
           <p class="ui-odds__note" data-testid="odds-spare-rule">{t('ui.odds.spareCopies')}</p>
 
-          <h3>{t('ui.odds.supplyTitle')}</h3>
-          <div class="ui-odds__chips">
-            {m.dailyBp.map((d) => (
-              <span key={d.tier} data-testid={`odds-supply-${d.tier}`} class="ui-odds__chip" style={{ '--c': TIER_COLOR[d.tier] }}>
-                <CapsuleIcon tier={d.tier} size={18} crests={m.tiers.find((x) => x.tier === d.tier)?.crests ?? 0} />
-                {t(capsuleTierShortKey(d.tier))} <b>{formatBp(d.bp, locale)}</b>
-              </span>
-            ))}
-          </div>
+          {m.supplyShown ? (
+            <>
+              <h3 data-testid="odds-supply-title">{t('ui.odds.supplyTitle')}</h3>
+              <div class="ui-odds__chips">
+                {m.dailyBp.map((d) => (
+                  <span key={d.tier} data-testid={`odds-supply-${d.tier}`} class="ui-odds__chip" style={{ '--c': TIER_COLOR[d.tier] }}>
+                    <CapsuleIcon tier={d.tier} size={18} crests={m.tiers.find((x) => x.tier === d.tier)?.crests ?? 0} />
+                    {t(capsuleTierShortKey(d.tier))} <b>{formatBp(d.bp, locale)}</b>
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : null}
 
           <h3>{t('ui.odds.foilTitle')}</h3>
           <div class="ui-odds__chips">

@@ -227,7 +227,11 @@ export function botProfileFor(opponent: OpponentSpec, content: CompiledContent, 
     generalId: opponent.generalId,
     tier: opponent.tier,
     mistakeBonusBp,
-    ...(commander ? { personalityOf: commander.personalityOf } : {}),
+    // Item 58 phase B's floor phase-in, Ladder only (read by the AI only once DEPTH_B_LIVE is on; War Path, Skirmish,
+    // the Daily and Conquest keep today's bot): no save is a first launch.
+    ...(mode === 'ladder' ? { arena: (save?.arenaIndex ?? 0) + 1, matchesPlayed: save?.matchesPlayed ?? 0 } : {}),
+    // A Commander says so in its profile, with or without a favourite card (release review D5)
+    ...(commander ? { personalityOf: commander.personalityOf, commander: true } : {}),
     ...(commander?.favoriteCard ? { favoriteCard: commander.favoriteCard } : {}),
   });
 }
@@ -299,9 +303,11 @@ export function matchSetupFor(save: SaveDoc | null, opponent: OpponentSpec, mode
   // Fort slot" apply (none until F2 turns it on).
   config.sides = applyFortMatchRule({ ...ruled, sides: [ruled.sides[0], withBotForts(ruled.sides[1], content, opponent.generalId, opponent.tier)] }, save, mode).sides;
   // A15.3: whenever the bot gets A6.8's new-player mistakes, the opponent says so (meta adds this
-  // for the opponents it picks; Quick Battle and onboarding match 2 are built here).
+  // for the opponents it picks; Quick Battle and onboarding match 2 are built here). A found player's
+  // spec carries no disclosures at all (design-2, `pickOpponentAt`), so none is added back for one
+  // (release review F2); the bot's handicap itself is unchanged.
   const disclosed =
-    newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
+    !opponent.side.online && newPlayerBonusBp(content, save, mode) > 0 && !opponent.disclosures.includes(ROOKIE_DISCLOSURE_KEY)
       ? { ...opponent, disclosures: [...opponent.disclosures, ROOKIE_DISCLOSURE_KEY] }
       : opponent;
   return {

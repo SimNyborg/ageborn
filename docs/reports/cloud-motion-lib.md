@@ -1,0 +1,613 @@
+# Cloud builder MOTION-LIB: report (owner item 57)
+
+**READY FOR REVIEW: dc8829da** (push 11, batch 2's first push: the Future and Cosmic machines' death dust). See "Push 11".
+
+**DONE: batch 1.** REVIEW passed batch 1 round 2 and merged 145c1eca (head 8ba6f3c7) on main-ipy06f. The batch 2
+notes from that section are noted for the next batch: the Future and Cosmic machines' ground dust (two frames late),
+the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the
+Cave Pup's shared death, and the 66 extras sheets' dropped empty keys. Waiting for the orchestrator's GO for batch 2.
+
+Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
+Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
+push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
+push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
+age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
+on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 11: Future and Cosmic machines' death dust (batch 2, first push)
+
+GO batch 2 and batch 3 received. main-ipy06f f95ca19b merged into motion-lib first (7225a32e, clean).
+
+The baked ground dust of six machine deaths sat one or two unique frames after the contact (frame 5 or 6, while
+every one of these deaths lands on frame 4), so it puffed about 200 ms late live. It is keyed to the contact frame
+now: Walker Mech, Crab Mech, Swarmling (6 to 4), Hover Tank and Void Skimmer (5 to 4). The Hover Bike had two
+puffs, the belly slam on 6 and the rider landing on 8, a frame its clip does not have (unique frames 0-7), so that
+second puff was never drawn. They are on 4 and 6 now. I checked every other Future and Cosmic Common: their death
+dust already sits on the contact (the timber deaths contact on 5), and the other keyed dust is in attack clips.
+
+Only the overlays change: poses, steps, durations, impact frames, anchors, damage bundles and level marks are all
+the same (`anchors_only --marks` 6 of 6 pass with no change). Re-rendered and installed at gate 1.000-1.004
+(Walker Mech's Kaiju skin 0.998). Death boards checked: the dust appears with the hull or body on the ground.
+
+Checks on dc8829da: typecheck 0, lint 0, vitest 576 files with 11,415 passed and 3 skipped, build 0. `check_timing` against
+main-ipy06f: timing unchanged (168 units). No signature sheet diff against main-ipy06f. ART-3 can render the
+Hover Tank's drop clips from this script once it is merged.
+
+Next: batch 2's march gaits (two ages a push), then the other batch 2 notes, then batch 3.
+
+## Round 2: main-ipy06f merged again (F1), READY FOR REVIEW
+
+READY FOR REVIEW: 145c1eca (the report commit on top of it changes only this file).
+
+**F1, `public/art/marks/stone.json`.** Merged main-ipy06f bebb6b7e (after d410a4a9) into motion-lib as a95d0ccb.
+The one conflicted hunk is resolved as asked: the branch side for all eight lines, then the tier 7 crest `size` set
+back to main's 16.0 on pebbler and 17.5 on spear_hunter. Checked by parsing both files: the `spots` of all 20 Stone
+troops equal main's, and `clips` differ from main only on my nine re-rendered Commons. The file is valid JSON and
+`levelMarks.test.ts` and `levelMarksAges.test.ts` pass (89 of 89).
+
+**Tooling re-run on the merged tree.** p3-marks now ships marks for Bronze to Modern, measured on main's sheets,
+which do not have my re-rendered Commons. `anchors_only.py --units all --marks` re-measured them on this branch's
+sheets. In every age exactly my nine changed Commons get new `clips`; no `spots` changed anywhere. The same run's
+self-check found three units whose scripts no longer reproduce their sheets:
+- **Cave Pup and War Hound** (summons) reuse the Hunting Wolves clips, so my Stone push changed their scripts
+  without re-rendering their sheets. That was my miss. Both are re-rendered and installed now (gate 0.882 and
+  0.882, team fill 19.5% or more, matching the wolves' 0.863). Death board checked: they fall and settle on the
+  ground line. Note for AI tells: the Cave Pup shares the Hunting Wolves' death at pup size, as it did before this
+  branch, because its script is built on the wolf's. Both are in Stone. I left it, since the pup is a summon and its
+  design is outside batch 1; say if it should get its own fall.
+- **Star Mortar** (P2's, not a Common): the hit box is off by 6.4 lu against its sheet, the same on main. It is one
+  of the four P2 troops with the old heads flagged in push 9. Left alone.
+
+**One test failed after the re-measure and is fixed.** `levelMarksAges` asks that every level-10 piece shows in at
+least 70% of idle and walk frames. The Javelineer's ribbons hang on the javelin case on his back and show only
+while the throwing arm is raised: 9 of 14 frames (64%) under my idle, against main's 10 of 14. His last idle key
+now sinks slowly after the pop (lift 0.5 instead of -0.2), a follow-through that brings it back to 10 of 14.
+Re-rendered (1.012, team fill 22%), the marks re-measured, and the idle checked frame by frame. No timing changed.
+
+**Checks on 145c1eca.** typecheck 0, lint 0, vitest 561 files with 11,106 passed and 3 skipped, build 0.
+`check_timing.mjs` against main-ipy06f: timing unchanged on all 168 units, and 876 clips follow the v2 tables. There
+is no signature sheet diff against main-ipy06f (the Barrier Trooper restore holds). The sim and content are not
+touched by this branch.
+
+**Still for round 3, as REVIEW listed it:** the round 1 FIX items, the clip contract for Modern, Future and Cosmic,
+and motion in a real battle.
+
+## Push 9: main-ipy06f merged (P2 handover), push 5 nits
+
+REVIEW's push 5 section (PASS, two nits) and the orchestrator's note on P2 UNITS are answered here. P2 has handed
+over (FIX55-UNITS round 2, merged on main-ipy06f as d21ab335), so `motion-lib` now merges main-ipy06f e7ef80bb.
+
+**Merge.** Five unit scripts conflicted and are resolved by hand:
+- Highlander, Thracian Raider, Torch Runner: my v2 clips plus P2's `still_pose` (and the Torch Runner's P3 marks).
+- Nova Thrower: P2's open helmet, orb pouch and `faced_clips` around my v2 clips (`check_contract_v2`).
+- Void Skimmer: P2's fin crest and `CROUCH` on my v2 idle; the hit rides the crouch too, and the death lets it go
+  as he sits down (`crouch(1 - sit)`), so neither pops up out of the idle.
+- Card stills and the preview pack: P2's (they own `public/art/portraits`; their re-renders carry the warm eye white,
+  measured against mine). The previews are re-packed (portraits.6aada7c51b.webp, the same as main-ipy06f's).
+- The P3 level-mark spots of my nine changed Stone Commons are re-measured on the new clips (`anchors_only.py
+  --marks`, 9 of 9 pass); the other eleven Stone entries are untouched.
+
+**Re-rendered on the merged scripts:** Barrier Trooper (1.000), Needle Gunner (1.000), Nova Thrower (0.977), Void
+Skimmer (1.019), which is the four of P2's eight Fleet troops that are Commons in my batch.
+
+**Nits:**
+1. Harpoon Gunner: the bounce after the sit is now a half recovery (q -0.10 instead of +0.06), so the top goes
+   44.7, 50.0, 52.2 lu over the last three poses instead of 44.7, 58.9, 52.2. Look gate 1.002.
+2. Steam Tractor: after the slam the hull holds nose-down on the axle (pitch -3.5, then -6; the springs stay
+   squashed at q -0.10, then -0.13) and the dozer blade rests knocked up. Look gate 0.996.
+
+**Not done, for the orchestrator:** P2's other four (Antimatter Rifler, Star Mortar, Plasma Lancer, Jetpack Trooper)
+are not Commons and not in batch 1, so their battle sheets still show the old heads. I can render them with P2's
+heads (no motion change) if you want them on this branch.
+
+**Checks:** typecheck and lint clean; vitest 540 files, 10,911 pass, 3 skipped; `npm run build` exit 0;
+`check_timing.mjs FETCH_HEAD`: timing unchanged against main-ipy06f (168 units), 860 clips follow the v2 tables.
+Evidence: `merge_p2_death_board.jpg` (the six re-rendered deaths). Evidence total 8.2 MB.
+
+## Batch 1: Cosmic (push 8 of 8, batch 1 complete)
+
+Every Cosmic Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops (Graviton Halberdier, Star Legionnaire, Crystal Guard). Walks are unchanged (no C8 case in Cosmic).
+The Crystal Guard's `shield_lock` (signature drop) is untouched.
+
+| Troop | Death | Look gate |
+|---|---|---|
+| Graviton Halberdier | `d1.back`: lifted onto his back, the halberd swinging across him, the orb fizzling out | 0.997 |
+| Star Legionnaire | `d1.stagger`: two steps back as the disc collapses, the gladius powering down, flat onto his back | 0.996 (Starlight 0.995) |
+| Ion Ranger | `d1.kneel`: onto his knees with the rifle, a sway back, then folds forward over it | 1.001 |
+| Crystal Guard | `d1.timber`: locks rigid and goes over forward like a felled statue, the facets going dark | 0.993 |
+| Moonlings | `d3.wobble`: wobbles dizzily and sits down hard | 0.999 |
+| Nova Thrower | `d1.crumple`: folds down, the orb pops, glyph X eyes (`kit_future.death_face`) | 1.010 |
+| Swarmling | `heavy.m` at the quick end (tempo 0.8): tips over sideways and rolls on onto its back, the legs curling up | 1.002 |
+| Hover Tank | `vehicle`: the jets cut, it slams down; the pilot jets up, sputters and lands sitting on the deck | 0.993 |
+| Void Skimmer | `vehicle`: the pads cut out, he sits down hard on the skidding board, then keels over backward across it | 0.984 |
+| Asteroid Golem | `d3.slump`: sits down hard, the orbiting pebbles sinking, the arms flung up and out | 1.009 |
+
+Idles are `idle_v3` (small, large for the golem; the vehicles on the keys), hits `hit_v2` by mass (the golem heavy,
+the Crystal Guard armoured). No two Cosmic troops share a death (`cosmic_death_board.jpg`); the two vehicles share
+the table but not the story (the tank's pilot bails onto the deck, the skimmer's rider stays on his board).
+
+Fix the look gate asked for on the way: the Asteroid Golem's team fill was 17.3% on the contact step (its arms and
+the swelling pebble orbit hid the team chest plate). Bringing the arms in made it worse (17.2% on two steps), so the
+arms are now flung up and out as it sits and the orbit swells less: 18% or more on every frame, 1.009.
+
+Final checks (this push closes batch 1): look check on all ten troops and the Starlight skin, failures none;
+`anchors_only.py --check-only` 10 of 10; `gen_unit_manifest.mjs`; `unitSheetPixels.gen.ts` regenerated;
+`check_timing.mjs` ("timing unchanged against HEAD (168 units); impact steps agree with impactAt in 888 sheets ...
+860 clips follow the v2 timing tables"); `pack_portrait_previews.py --check` (match); `npm run typecheck`;
+`npm run lint`; the **full** `npx vitest run`: 461 files, 10,035 tests pass, 2 skipped, 0 fail; `npm run build`
+succeeds. Goldens, SIM_VERSION and the save format are untouched (no sim, AI, meta or save file changed in batch 1).
+Signature sheets restored from HEAD on every render; every attack keeps its `durationMs` and `impactAt`. Committed
+evidence is 7.9 MB of JPEG in all.
+
+Evidence: `cosmic_death_board.jpg`, `cosmic_battle_phone.jpg` (scenario `ml_b1_cosmic_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed). No card stage: the dev card list has no Cosmic card.
+
+## Batch 1: Future (push 7 of 8)
+
+Every Future Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Future). The library changes this age needed go out with it:
+`biped_v2.hit_v2` takes a `face_hurt`, `die_d1v2` and `die_d3v2` take the kit's own death `face` (glyph eyes for
+robots and visors), `kit_future.death_face(k, contact)` draws the X eyes, and `futcos_w4.melee_clip` takes a C5
+`family`. The Holo Decoy (a summon, not a Common) is re-rendered too because it plays the Photon Knight's clips:
+left alone, the hologram would move with the knight's old motion beside the new knight. 1.006.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Ready (C6) |
+|---|---|---|---|---|
+| Rail Gunner | small: the pack vents on the second exhale | light: the cannon kicks up, eyes > < | `d3.wobble`: the cannon drags him round, he sits and slumps over the breech | ranged: none |
+| Pulse Trooper | small: taps his visor | light: the antenna whips | `d1.stagger`: two steps back, the power cell pops out and spins away | ranged: none |
+| Photon Knight | small: the blade swells with each breath, he turns it over | armoured, medium: a dip behind the buckler | `d1.back`: onto his back, the blade powers down to the hilt | yes |
+| Android Pair | small: the baton taps the far palm | light | `d1.timber`: switched off rigid, over forward like a felled post; the baton clatters | yes |
+| Barrier Trooper | small: the pane's rim pulses | armoured, medium | `d3.slump`: sits down hard behind the shield as it sags, the pane flickering out | yes |
+| Needle Gunner | small: flicks the drum, the barrels turn | light | `d1.crumple`: to his knees, the gun thuds down in front, onto his front | ranged: none |
+| Hover Bike | keys: the bike breathes on its pads, he revs | light: bounces on its pads | `vehicle`: the pads cut out, it noses in, he is pitched over the screen; the lance flies on | vehicle: none |
+| Walker Mech | large: two slow piston strokes | mech, heavy: a late hard jolt, a panel pops | `heavy.l`: sputters, the antenna and the ram arm drop off, it folds down | heavy: none |
+| Crab Mech | large: the claws click, a stalk twitches | mech, medium: the stalks whip | `heavy.m`: onto its nose as the front legs give, the back legs splay, the hull slams flat, the stalks flop | heavy: none |
+
+No two Future troops share a death (`future_death_board.jpg`). All nine passed the look gate on the first render.
+
+Checks for this push: look check on all ten sheets and their skins, failures none (Rail Gunner 1.019 and skin
+1.014, Pulse Trooper 1.012 and skin 1.014, Photon Knight 1.006 and skin 0.987, Android Pair 0.968, Barrier Trooper
+1.004, Needle Gunner 0.917, Hover Bike 1.009, Walker Mech 0.982 and Kaiju 0.998, Crab Mech 1.002, Holo Decoy 1.006),
+`anchors_only.py --check-only` 10 of 10, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 774 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,146 pass, 0 fail), `npm run typecheck`,
+`pack_portrait_previews.py --check`. Signature sheets restored from HEAD (Barrier Trooper's shield sig included);
+every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `future_death_board.jpg`, `future_battle_phone.jpg` (scenario `ml_b1_future_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed), `future_card_stage_photon_knight.jpg` (the card stage at
+844 x 390; the desktop stage was looked at too).
+
+## FIX: batch 1 round 1 and push 4 (push 6)
+
+Answers to `docs/feedback/motion-lib.md`, "batch 1 round 1" and "push 4", item by item:
+
+- **Round 1 item 1 (merge blocker), spriteStrip.test.ts.** Per the orchestrator's decision on
+  `docs/requests/motion-lib-spritestrip-footman-idle.md`, the one test edit is made in this branch: the three tests
+  read the Footman idle's step count and length from the sheet (`meta.ageborn.clips.idle`: `sequence.length` and
+  `durationMs`) instead of pinning 6 and 920 ms. `src/visuals/test/spriteStrip.test.ts` 29 of 29; the integrity and
+  visuals run is now fully green (4,146 pass, 1 skipped). The request file is answered by this change.
+- **Round 1 item 2 and push 4 item 1, the horse pop (Destrier Knight, Cuirassier).** Fixed once in the library:
+  `moves.unhorsed(k, hoof_b, rider_d, rider_r)` and `moves.unhorsed_path()` own the horse of the heavy.m unhorsed
+  death. Pose 2 (held two steps) brings the horse down from the rear onto its forehooves with the knees already
+  giving, pose 3 drops it onto its knees with the rump still up, and only then (pose 4, the contact) do the hinds
+  give and it rolls onto its chest and side, the caparison toward the viewer. So it never goes from standing to
+  lying in one step: the Destrier reads standing at 136 ms, buckling at 204-272, kneeling at 340, down at 408. The
+  rider is now placed in world space (his arc no longer inherits the horse's pitch, which pitches forward while he
+  is thrown back); his arc and landing match the reviewed one. Both riders and both skins re-rendered: Destrier
+  1.012 (Chess 1.012), Cuirassier 1.015 (Parade 1.015). The Dragoon's foundered horse is untouched.
+- **Round 1 item 3, Pikeman.** His tilt now only increases and never passes the horizontal (16, 40, 58, 74, 88,
+  90, 90, 90 degrees in place of the table's 98 and 93 overshoot; a Pikeman-only body, the shared `d1.back` table is
+  unchanged), the legs kick less (no feet over the head), and the pike tips forward away from him in its own arc
+  as his arms open (world angle about 74, 60, 45, 30, 12, then flat ahead) instead of standing upright while he goes
+  over. 0.987.
+- **Round 1 item 4 and push 4 item 2, card stills.** `render_portraits.py` re-ran from this tree for the Spear
+  Hunter, Bolas Thrower, Hoplite and Hoplite@Marble, Greatsword Knight, Highlander, and, with their ages, Harpoon
+  Gunner, Bomb Bowler and Commando: all now have the warm eye white. Portrait previews re-packed
+  (`art/previews/portraits.2c19cfa9da.webp`), `portraitPreviews.test.ts` 10 of 10, `--check` says match.
+- **N1 War Chariot.** The bounce after the car lands is now a few lu (roll 52 to 50, torso 52 to 50, hips 0.5 lu,
+  car 1 lu): the driver stays down. 1.000 (Sun 0.993).
+- **N2 Woolly Rhino.** Its own death now: the rump held high on half-folded hinds (pitch -15, lift 15 against the
+  Tuskback's sternal lie), and it slides on 9 lu after contact with the horn ploughing a short furrow (a second
+  dust spray ahead of the horn). 1.003.
+
+Evidence: `fix_round1_death_board.jpg` (Destrier, Pikeman, Cuirassier with the Dragoon beside it, War Chariot,
+Tuskback beside the Woolly Rhino).
+
+## Batch 1: Modern (push 6 of 8)
+
+Every Modern Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Modern).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Ready (C6) |
+|---|---|---|---|---|
+| Trench Raider | small: the spade bounces on his shoulder, he peeks left and right | light: knocked back, the helmet lifts | `d3.wobble`: the spade slips from his hand and lands ahead, he wobbles, dazed, and sits down hard; the helmet tips off behind | yes |
+| Commando (mahogany) | small: crouched and springy, a grin over the shoulder | light: the beret lifts | `d1.trip`: stumbles on at a run and dives flat; the carbine skids ahead | yes |
+| Sandbag Carrier | small: shifts the bag, wipes his brow | armoured, medium: ducks behind the bag | `d1.crumple`: folds forward under the sack; it thumps down ahead, puffing sand | yes |
+| SMG Squad | small: checks the magazine, glances round | light, eyes squeezed | `d1.kneel`: onto his knees, the gun slipping to the ground | ranged: none |
+| Rifle Grenadier | small: twirls his moustache, taps the grenade | light | `d3.slump`: sits down hard, the rifle across his lap, then onto his back | ranged: none |
+| Bazooka Trooper | small: squints through the sight | light: the tube bucks up | `d1.back`: blown onto his back; the tube turns over and thuds down | ranged: none |
+| Rifleman | small: glances down at the bolt | light | `d1.timber`: the rifle flies out of his hands, he stiffens and falls forward | ranged: none |
+| Tankette | keys: two engine surges, the commander pops up and looks round | vehicle, medium: the pennant whips | `vehicle`: hops, lands tilted on a snapped track, the crew bails | vehicle: none |
+| Assault Gun | keys: the commander peeks out | vehicle, heavy: a late, slow bounce | `vehicle`: rears on its springs and slams down nose first, the gun droops, the lid falls shut | vehicle: none |
+
+No two Modern troops share a death (`modern_death_board.jpg`). The Trench Raider and the Rifle Grenadier both end
+on the ground with a weapon, but by different paths (a dazed wobble onto his seat with the spade dropped ahead;
+a hard sit with the rifle in his hands, then onto his back).
+
+Fixes the look gate asked for on the way:
+- Trench Raider: 1.050 with a `d1.stagger` (the spade and the helmet thrown back widened the lying frames), then
+  1.030 with the props kept close (a stagger travels back two steps, which costs width on every lying frame), so
+  the raider moved to the wobble, which no other Modern troop uses: 0.992 (Desert 0.981).
+- Rifle Grenadier: team fill 17.5% on the sit (the rifle across his tunic): the rifle now tips forward over his
+  lap: 0.965.
+
+Checks for this push (with the FIX items): look check on every re-rendered troop and skin, failures none (Modern:
+Trench Raider 0.992, Commando 0.978, Sandbag Carrier 0.968, SMG Squad 0.973, Rifle Grenadier 0.965, Bazooka Trooper
+0.965, Rifleman 0.992 and Arctic 1.001, Tankette 0.973 and Tin 0.988, Assault Gun 0.942), `anchors_only.py
+--check-only` 14 of 14, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated, `check_timing.mjs` ("timing
+unchanged against HEAD (168 units) ... 644 clips follow the v2 timing tables"), `npx vitest run tests/integrity
+src/visuals` (4,146 pass, 0 fail), `npm run typecheck`, eslint on the test file, `pack_portrait_previews.py
+--check`. Signature sheets restored from HEAD; every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `modern_death_board.jpg`, `modern_battle_phone.jpg` (scenario `ml_b1_modern_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed). No card stage: the dev card list has no Modern card.
+
+## Batch 1: Industrial (push 5 of 8)
+
+Every Industrial Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Industrial). The Harpoon Gunner (mahogany) and the Bomb Bowler
+(umber) are rendered once, with the warm eye white.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Bomb Bowler (umber) | small: tosses the bomb up and catches it with a dip | light: the cap lifts | `d1.trip`: stumbles on and dives flat; the bomb bounces and rolls on | unchanged (throw) | ranged: none |
+| Carbineer | small: tips his hat | light: the carbine jolts | `d3.slump`: sits down hard on the butt, keels onto his back, the carbine along his legs | unchanged | ranged: none |
+| Clockwork Soldier | small: the spring winds down and up, the head ratchets to attention | light: a tin jolt, the key jumps | `d1.timber`: locks rigid and topples forward like a board; the shako bounces off | A on `thrust`, B on `club` | yes |
+| Coal Miners | small: leans on the pick, wipes his brow | light | `d1.kneel`: onto his knees, the pick clatters down ahead, folds forward | A, B on `club` | yes |
+| Dispatch Rider | keys: the engine ticks over, he blips the throttle | light: wobbles in the saddle | `vehicle`: an unheld wheelie, the front slams down and pitches him over the bars | unchanged | vehicle: none |
+| Harpoon Gunner (mahogany) | small: a lazy turn of the reel | light: the gun bucks off his shoulder | `d3.wobble`: the heavy gun drags him round, he sits down hard over the drooping barrel | unchanged | ranged: none |
+| Iron Mantlet | small: peeks over the plate, ducks back | light: knocked back behind the plate | `d1.crumple`: folds forward over the plate as it tips flat | A on `thrust`, C on `club` | yes |
+| Riveter | small: thumps the wrench down on his shoulder | light | `d1.stagger`: two steps back, a twist and down; the wrench flies one arc | A, B on `club` | yes |
+| Steam Golem | large: two uneven breaths of steam, the hull rocking | heavy beast: the iron body rocks back slowly | `heavy.l`: falls apart; the dome cap blows off, the ram arm drops, the boiler slumps with a clang | unchanged (heavy, 12 steps) | heavy: none |
+| Steam Tractor | keys: two uneven boiler breaths, the driver raps the gauge | heavy: a late suspension bounce | `vehicle`: the boiler bursts, a front wheel blows off and rolls away, the nose slams down on the axle | unchanged | vehicle: none |
+
+No two Industrial troops share a death (`industrial_death_board.jpg`). The two vehicles share the table but not the
+story: the rider is pitched over the bars, the tractor loses a wheel and noses in.
+
+Fixes the look gate asked for on the way:
+- Carbineer: team fill 16.2%, then 17.6% on the lying frames (the floor is 18%). The carbine now lies along his
+  legs instead of across his coat, and the coal hat stays on (thrown off, its wide dark brim was a big non-team
+  shape beside him): 18% or more on every frame, sheet 0.989.
+- Riveter: team fill 15.9% on the lying frames: the team cap now stays on (the wrench still flies, C7): 0.959.
+- Steam Golem: team fill 17.6% on die step 1: the steam puffs at that step are smaller: 0.986.
+- Harpoon Gunner 1.021 twice: the gun now dips at the blow and droops further as he sits: 1.015.
+
+Checks for this push: look check on all ten troops and their skins, failures none (hdSheetPxVsRef: Bomb Bowler
+0.954, Carbineer 0.989, Clockwork Soldier 0.948, Coal Miners 0.972, Dispatch Rider 0.991, Harpoon Gunner 1.015,
+Iron Mantlet 0.889, Riveter 0.959 and skin 0.959, Steam Golem 0.986 and skin 0.988, Steam Tractor 1.016),
+`anchors_only.py --check-only` 10 of 10, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 544 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,143 pass, 3 fail: the stale Footman strip literals, see push 3),
+`npm run typecheck`, `pack_portrait_previews.py --check`. Signature sheets restored from HEAD; every attack keeps
+its `durationMs` and `impactAt`.
+
+Evidence: `industrial_death_board.jpg`, `industrial_battle_phone.jpg` (scenario `ml_b1_industrial_phone`, HEAD
+above, batch 1 below; the desktop run was looked at, not committed). No card stage: the dev card list has no
+Industrial card.
+
+## Batch 1: Gunpowder (push 4 of 8)
+
+Every Gunpowder Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Gunpowder). As noted in push 2, Fusilier, Voltigeurs and
+Blunderbuss shared one idle line for line, and Cuirassier and Dragoon shared idle and hit; each now has its own.
+The Highlander (ebony) is rendered once, with the warm eye white.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Corsair | small: flips a coin off his hook and catches it | light: the tricorne lifts | `d1.stagger`: two stumbling steps back, the cutlass windmilling, flat on his back | A, B, C on `club` | en garde, cutlass at the foe's eyes |
+| Fusilier | small: port arms, checks the pan, taps the butt | light: the shako lifts | `d1.timber`: rigid as on parade, flat on his face, the musket under him; the shako rolls | unchanged (own volley timing) | ranged: none |
+| Voltigeurs | small: crouched, glances back along the line, blows on the pan | light: the plume flops | `d1.back`: thrown back onto his back, the shako flips off behind | unchanged | ranged: none |
+| Blunderbuss | small: sniffs, rocks on his heels, pats the bell | light | `d3.slump`: sits down hard, the gun across his lap, keels over; the hat rolls off | unchanged | ranged: none |
+| Powder Monkey | small: bobs on his toes, peeks into the cask | light: the cap flops | `d1.trip`: trips over his own feet, dives onto his front; the cask flies on | A, B on `club`, C on `thrust` | crouched over the cask, scoop cocked |
+| Grenadier | small: blows on the match cord, a wisp of smoke | light: the mitre cap lifts | `d1.crumple`: knees, then onto his front; the cap tips off ahead | unchanged (throw) | ranged: none |
+| Highlander (ebony) | small: raps the blade on the targe rim | light: the bonnet lifts | `d1.kneel`: onto his knees, sways back, folds forward | A, B on `club`, C on `thrust` | behind the raised targe, broadsword cocked |
+| Cuirassier | large: tail swish, then the horse paws and snorts | heavy beast | `heavy.m` unhorsed: the horse rears, he is thrown off the back in one low arc, the horse flops down | unchanged (charge) | mounted: none |
+| Dragoon | large: the horse shakes its head, he pats its neck | heavy beast | `heavy.m` foundered: the horse drops to its knees and settles on its belly, he slumps over its neck | unchanged | mounted: none |
+
+No two Gunpowder troops share a death (`gunpowder_death_board.jpg`). The two horsemen both use the `heavy.m` table
+but read differently: one rider is thrown clear, the other stays in the saddle as the horse goes down.
+
+Fixes the look gate asked for on the way (all overlays aside, these are sheet pixels):
+- Fusilier 1.030, then 1.025: the shako rolled far ahead, and the musket at port arms stuck out ahead as he tipped.
+  The shako now tumbles off near him, the musket is held upright as he stiffens and lies under him once he is down:
+  1.008 (Toy Soldier skin 1.015).
+- Blunderbuss 1.034: the gun pointed ahead while he lay; it now lies across his chest, and the hat tumbles off low
+  behind him: 1.009.
+- Cuirassier 1.044, 1.021, 1.021: the rider was thrown far behind and high with the sabre trailing. He is now thrown
+  in a lower, shorter arc and the sabre ends down by his side: 1.015 (Parade skin 1.015).
+
+Checks for this push: look check on all nine troops and their skins, failures none (hdSheetPxVsRef: Corsair 1.018
+and skin 1.018, Fusilier 1.008, Toy Soldier 1.015, Voltigeurs 0.995, Blunderbuss 1.009, Powder Monkey 1.006,
+Grenadier 0.895 and skin 0.900, Highlander 0.977, Cuirassier 1.015, Parade Cuirassier 1.015, Dragoon 0.944),
+`anchors_only.py --check-only` 9 of 9, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 442 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,143 pass, 3 fail: the stale Footman strip literals, see push 3),
+`npm run typecheck`, `pack_portrait_previews.py --check`. Signature sheets restored from HEAD (the Voltigeurs'
+`sig2` extras included); every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `gunpowder_death_board.jpg`, `gunpowder_battle_phone.jpg` (scenario `ml_b1_gunpowder_phone`, HEAD above,
+batch 1 below; the desktop run was looked at, not committed). No card stage this push: the dev card list has no
+Gunpowder card.
+
+## Batch 1: Medieval (push 3 of 8)
+
+Every Medieval Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Medieval). The Friar (a Rare) is not in scope; the Squire Pair
+(umber since FACES' round 2) starts from main's sheet and keeps its complexion. The Greatsword Knight (mahogany) is
+rendered once, after the eye-white merge (4e4063a is in `motion-lib` since 5af0a479).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Footman | small: peeks over the shield rim, then taps the sword on it | medium: dips behind the shield, the kettle hat clanks down | `d1.timber`: stiff as a plank onto his face, the hat pops off and rolls | A, B on `club` | behind the shield, sword cocked over the rim |
+| Pikeman | small: braced breathing, regrips the shaft | heavy (Brace: no knockback) | `d1.back`: thrown back in one arc, the pike swinging up, flat on his back | A, B on `thrust` | lower in the brace, pike at the foe's chest |
+| Longbowman | small: squints down the spare arrow | light | `d3.slump`: sinks onto his seat, bow across his lap, keels over | unchanged (own volley timing) | ranged: none |
+| Flailman | small: rolls his shoulders, sets the ball swinging | medium | `d1.stagger`: reels back windmilling, the flail flies and lands, down on his back | A, B, C on `club` | haft high, ball circling overhead |
+| Brigand | small: glances both ways, tosses the dagger and catches it | light: coins jump in the sack | `d1.crumple`: knees, then onto his face; the sack swings off | A, C on `thrust` (B, the shoulder barge, keeps its beat) | low and sly, dagger by the hip |
+| Crossbowman | small: crossbow on the hip, checks the bolt | light: the pavise jolts | `d3.wobble`: wobbles away and back, sits down hard; the cap rolls off | unchanged (own aim-hold timing) | ranged: none |
+| Greatsword Knight (mahogany, warm eye white) | small: leans on the sword, shifts onto the hilt | medium | `d1.kneel`: onto his knees, leaning on the planted sword, then over onto his face; the armet rolls | unchanged (heavy, 12 steps) | high guard over the near shoulder |
+| Destrier Knight | large: tail swish, then the horse tosses its head | heavy beast: the horse shakes its head, the knight rocks behind the shield | `heavy.m` unhorsed: the horse rears, the knight is thrown off the back in one arc, the horse buckles and flops down | unchanged (charge) | mounted: none |
+| Squire Pair (umber) | small: up on his toes, twirls the practice sword | light | `d1.trip` (first use): stumbles on, trips, dives flat; the helmet flies on ahead | A on `thrust`, B and C on `club` | sword out front, bouncing on his toes |
+
+No two Medieval troops share a death (`docs/art-round/motion-lib/medieval_death_board.jpg`): timber, back, slump,
+stagger, crumple, wobble, kneel, unhorsed and trip.
+
+Fixes the look gate asked for on the way:
+- Greatsword Knight: kneeling with the greatsword held out in front, the death frames 2 to 4 were 2.4% wider than
+  his old sheet (1.0238, the budget is +2%). Shrinking the dust did nothing (overlays are drawn by the live layer,
+  not packed into the sheet). He now leans on the planted sword as he kneels, which reads better too: 1.006.
+- Footman (team fill under 18% on some frames) and Destrier Knight (sheet over the +2% budget) needed pose changes
+  before they passed; both pass now (numbers below).
+
+Request for the visuals owner: `src/visuals/test/spriteStrip.test.ts` pins the Footman's old idle (6 frames,
+920 ms) and now fails 3 tests against the new sheet (9 steps, 2,487 ms). The strip code is right; the test literals
+are stale. `docs/requests/motion-lib-spritestrip-footman-idle.md` asks to read the numbers from the sheet. I did not
+touch the file (it is in `src/visuals`).
+
+Checks for this push: look check on all nine Medieval troops and their three skins, failures none
+(hdSheetPxVsRef: Footman 0.983, Tin Can 0.990, Pikeman 0.981, Longbowman 1.007, Greenwood Archer 1.000, Flailman
+0.977, Brigand 0.953, Crossbowman 0.982, Greatsword Knight 1.006, Destrier Knight 0.997, Chess Knight 0.997, Squire
+Pair 0.945), skin parity ok, `anchors_only.py --check-only` 9 of 9, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts`
+regenerated, `check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 332 clips follow the v2 timing
+tables"), `npx vitest run tests/integrity src/visuals` (76 files: 4,143 pass, 3 fail, all three the stale Footman
+strip literals above), `npm run typecheck`, `pack_portrait_previews.py --check` (no still changed). Signature sheets
+restored from HEAD; no signature clip changed; every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `medieval_death_board.jpg`, `medieval_battle_phone.jpg` (scenario `ml_b1_medieval_phone`, HEAD above the
+batch 1 tree, game scale; `ml_b1_medieval_desktop` was looked at, not committed), `medieval_card_stage.jpg` (card
+stage: Longbowman and Destrier Knight at 844x390, Destrier Knight at 1280x720; the dev card list has no Footman or
+Greatsword Knight entry).
+
+## Batch 1: Bronze (push 2 of 8)
+
+`origin/main-ipy06f` is merged first (FACES' eye-white kit change, 4e4063a). Every Bronze starter and Common is on v2:
+idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for the melee troops. Walks are
+unchanged (no C8 case in Bronze).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Hoplite (ebony, warm eye white) | small: on the second breath he lifts the spear and thumps the butt down | medium: dips behind the aspis, the helmet clanks down | `d1.back`: snapped off his feet onto his back, the helmet flies one arc | A, B, C on `thrust` | behind the aspis, spear cocked overhand |
+| Javelineer | small: weighs the javelin | light | `d1.stagger`: two steps back, a twist, down; the javelin cartwheels away | unchanged (own 12-step throw timing) | ranged: none |
+| Phalangite (Rare, starter) | small: resets his grip on the sarissa | medium | `d1.timber`: goes over forward like a felled post, the sarissa coming down level | all six on `thrust` | braced wide, sarissa level |
+| Shield Bearer | small: peeks over the rim, then taps the kopis on it | medium | `d1.crumple`: knees, then onto his front; the thureos slips off and lands | A, B, C on `club` | crouched behind the thureos |
+| Thracian Raider | small: a bounce on the toes, a shoulder roll | light | `d1.kneel`: onto his knees, the rhomphaia slips away, sways back, folds forward | A on `club` (B and C are 11-step clips with their own beat, unchanged) | low and coiled |
+| Rhodian Slingers | small: the empty sling swings once | light | `d3.slump`: sinks onto his seat, keels over; the petasos rolls off | unchanged (own 12-step timing) | ranged: none |
+| Discus Thrower | small: weighs the discus, rolls it in his fingers | light | `d3.wobble`: wobbles, sits down hard; the discus rolls away on its edge | unchanged (own timing) | ranged: none |
+| War Elephant | large: ears fan on the first breath, the mahout pats its head on the second | heavy | `heavy.l` belly: knees, then the barrel settles, forefeet pushed out, trunk flopped ahead; the mahout clings on | unchanged (heavy, 12 steps) | head down, tusks levelled, ears spread, rocking and pawing |
+| War Chariot | large: the horse tosses its head, then paws the dirt | heavy: the car bounces on its axle, the driver ducks | `vehicle` (C12, first worked example): the horse stumbles onto its knees, the car tips onto its side | unchanged | vehicle: none |
+
+No two Bronze troops share a death (`docs/art-round/motion-lib/bronze_death_board.jpg`).
+
+Fixes the look gate asked for on the way:
+- Discus Thrower: the rolling discus at 70 lu/s made the death frames wider than the +2% budget (1.026); it rolls at
+  40 lu/s now (`DISC_VX`), 1.014.
+- War Elephant: rolled onto its side (my first choice), the belly and legs faced the camera and its team colours fell
+  to 17.4-17.8% on the lying frames (the floor is 18%). Tipping the tower toward the camera did not lift it, so it
+  dies on its belly instead: the caparison stays side-on and readable.
+
+Library changes in this push (additive, no existing clip changes):
+- `ageborn_art/biped_v2.py`: the v2 hit and death wrappers moved out of `kit_stone.py` so every kit shares them
+  (`kit_stone` re-exports them unchanged). `hit_v2(..., arms=True)` and `die_d3v2(..., arms=True)`: `arms=False`
+  leaves the arms to a unit that holds a long gun or a two-handed weapon in both hands.
+- A sixth D1 variant, `trip` (table `d1.trip`, contact step 5, at most 30 degrees a step): caught mid-stride, it
+  stumbles on, the toe catches and it dives flat onto its front with the arms thrown out ahead. Medieval and
+  Gunpowder have eight humans among their Commons and starters, so they needed one more death than Stone. It is
+  used in the Medieval and Gunpowder pushes, not here.
+
+Stone re-rendered with the warm eye white (FACES' note): Spear Hunter (ebony) and Bolas Thrower (umber); both
+1.000 of their own sheets, clips unchanged.
+
+Checks for this push: look check on all nine Bronze troops and both skins, failures none (hdSheetPxVsRef: Hoplite
+0.936, Marble Hoplite 0.936, Javelineer 1.018, Phalangite 0.982, Shield Bearer 0.985, Thracian Raider 0.951, Rhodian
+Slingers 0.939, Discus Thrower 1.014, War Elephant 0.980, War Chariot 1.005, Sun Chariot 1.014), skin parity ok,
+`anchors_only.py --check-only` 11 of 11 (Bronze plus the two Stone re-renders), `gen_unit_manifest.mjs`,
+`unitSheetPixels.gen.ts` regenerated, `check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 218 clips
+follow the v2 timing tables"), `npx vitest run tests/integrity src/visuals` (76 files, 4,146 tests pass),
+`npm run typecheck`. Signature sheets restored from HEAD; no signature clip changed; every attack keeps its
+`durationMs` and `impactAt`.
+
+Evidence: `bronze_death_board.jpg`, `bronze_battle_phone.jpg` (scenario `ml_b1_bronze_phone`, HEAD above the batch 1
+tree, game scale; the desktop run `ml_b1_bronze_desktop` was looked at, not committed), `bronze_card_stage.jpg`
+(card stage 1280x720: Hoplite, War Elephant, War Chariot).
+
+Found while converting the next ages (fixed in their pushes): Fusilier, Voltigeurs and Blunderbuss had the same idle
+code line for line, and so did Cuirassier and Dragoon (idle and hit). Each now gets its own idle that matches its
+description; the two horsemen die differently (unhorsed versus a foundered horse).
+
+## Batch 1: Stone (push 1 of 8)
+
+Every Stone starter and Common that appears on a card is re-rendered on v2: idle, hit and death; the C5 beat on the
+attacks whose family fits; a `ready` loop for the melee troops. Walks are unchanged (no C8 case in Stone). The hidden or
+non-card Stone units (Cave Pup, the training dummy, the summons) are left as they are; Cave Pup and the War Hound build
+from the Hunting Wolves' module, so their sources follow it but their sheets are not re-rendered.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Bonker | done in batch 0 | light, batch 0 | `d1.back` (batch 0) on its back, the club flies | club, batch 0 | new: squared up, club held out at chest height |
+| Spear Hunter (Rare, in the starter kit) | small, a peer down the lane | light | `d1.timber`: topples stiff from the feet like a felled post, spear kept level | A and B on `thrust` | spear levelled |
+| Hide Shield | small, a peek over the shield and a tap | light | `d1.crumple`: knees, then onto his front; the shield is knocked back out of his hand | unchanged (shield bash) | crouched behind the shield |
+| Torch Runner | small, a bounce on his toes | light | `d1.stagger`: two steps back, spins and goes down; the torch flies and lands burning | unchanged | bobbing, torch forward |
+| Pebbler | small, tosses the pebble up and catches it | light | `d1.kneel`: drops onto his knees, sways back, folds forward until his head meets the ground | `sling` (batch 0) | ranged: none |
+| Bolas Thrower | small, tugs the cord | light | `d3.wobble`: wobbles and sits down hard, slumps | A and B on `sling` | ranged: none |
+| Tuskback | large (`idle_quad_v3`), a head toss and a snort | heavy (batch 0) | `heavy.m` belly (batch 0) | unchanged | new: tusks levelled, pawing |
+| Woolly Rhino | large, the head swings low and snorts dust | heavy | `heavy.m` "head": knees, then chest, horn in the dirt, the rump stays half up (was the shared D4 legs-up topple) | unchanged | horn levelled, pawing |
+| Hunting Wolves | small, panting, a sniff at the ground | light | `heavy.m` "side" at the quick end of its tempo (928 ms): onto the chest, rolls onto its side (was the shared D4 legs-up flop) | unchanged | low on the forelegs, lips back |
+
+So no two Stone troops share a death any more (`docs/art-round/motion-lib/stone_death_board.jpg`, every Common's
+death side by side at one scale, one tile per 90 ms).
+
+### Library additions in this push
+
+- Three more D1 variants so seven humans per age can all die differently: `stagger` and `timber` turn about the feet
+  (the body topples instead of flying; `lie` lifts the lying body onto its own thickness), `kneel` drops onto the
+  knees first (`kneel_lu`, how far the hips drop). Tables `d1.stagger`, `d1.timber`, `d1.kneel` (contact step 6, at
+  most 28-34 degrees a step).
+- A squash on the feet no longer lifts them: `die_d1v2` and `die_d3v2` lower the body by what the squash takes off the
+  pivot's height (it lifted the feet up to 3.8 lu on Bonker's struck pose and on Bolas Thrower's seat).
+- `biped_d1v2_limbs(k, variant, side)`: the standard arm and leg motion per variant, so a unit adds only its props.
+- `idle_quad_v3` and `ready_quad_v1` for the four-legged Quad rig, on the same key tables as the bipeds.
+- `ready_v1` / `ready_clip` (C6): a 3-pose loop played 0-1-2-1 on the new `ready` table (small 650 ms, medium 790 ms,
+  large 1,040 ms before tempo), with a `timing` tag that `check_timing.mjs` holds like an idle.
+- `die_clip(..., tempo=)`: a body may pick its end of the table's tempo range (the wolves take `heavy.m` at 0.85, so a
+  50 lu wolf does not die slower than a 100 lu rhino; the varied tempo would have given it 1.022).
+- `kit_stone.hit_v2`, `die_d1v2`, `die_d3v2`: the Stone kit's wrappers over the library (the later ages' kits get the
+  same in their pushes).
+
+### The `ready` budget (a decision for REVIEW)
+
+The `ready` loop adds three frames to every melee troop's main sheet. The look gate's +2% budget cannot hold that and
+the brief asks for the clip, so `look.py` measures it apart: the ready frames are left out of the comparison (as the
+aimed and pose frames already are) and get their own hard cap, at most 12% of the sheet's pixels (`READY_SHARE_MAX`),
+reported as `readyHdPx`. Stone's ready frames take 4.8-6.9% of the packed area the gate counts (main and extras HD
+sheets, aimed and pose frames left out); by opaque pixels of the main HD sheet alone they are 15-26%. If the orchestrator would rather count them
+inside the +2%, the cheaper route is two ready poses (0-1-0-1) instead of three; say so and I will switch.
+
+## Round 1 answers (2026-12-25)
+
+1. Woolly Tuskback budget, option (a): the look gate (`look.checks`) now measures a skin against its own shipped
+   sheet, and a new skin, which has none yet, against its unit's. To fit the woolly sheet in +2% of its own, the heavy
+   death plays 6 unique poses (`HEAVY_SEQ6`: the contact is held, the rebound pose is gone). Tuskback v2 is installed
+   with its skin: Tuskback 1.004, Woolly Tuskback 1.010 of their shipped sheets; skin parity IoU min 0.97. The
+   `AGEBORN_TUSKBACK_V2` switch and the old clips are removed.
+2. D8: the runtime already drops dead flyers, so the `fall.d8` clip now carries only the tumble (no crash squash or
+   bounce: the runtime squashes and rocks the wreck). Its steps before `fallFromStep` fill the runtime's beat in the air
+   and those up to `contactStep` its drop, scaled by the flyer's height as `flyerFall` does it
+   (`moves.flyer_fall_ms`: 60 + 0.45 x height, then 430 + 2.4 x height ms, height clamped to 20-220 lu, the 118 lu
+   reference altitude), and `fallFromMs` / `groundAtMs` say the same numbers. `check_timing.mjs` recomputes them from
+   the sheet's `heightLu`. The request moved to `docs/requests/done/` with this note.
+3. Found on the way: the runtime's landing beat reads `groundAtMs` on any die clip (`deathGroundMs`) and otherwise
+   guesses the first step after 280 ms. For Tuskback that guess was 316 ms while its belly hits at 474 ms, so every v2
+   death now writes `groundAtMs` (its contact step's start) and `check_timing.mjs` requires it. Bonker (331 ms, the
+   same step the guess picked) and Tuskback are re-rendered with it.
+
+## What changed, per cause
+
+The v2 library sits beside the old one in `art/blender/ageborn_art/moves.py`; nothing in the old tables changed,
+so a sheet only changes when its unit is re-rendered on v2. The numbers live in
+`art/blender/ageborn_art/timing_tables.json`, which `check_timing.mjs` reads as well. `art/blender/README.md`, section
+"Motion library v2", lists every call.
+
+| Cause | Library | Worked example | Installed |
+|---|---|---|---|
+| C1 light death | `die_d1v2` "back" and "crumple": 8 unique poses with real in-betweens, at most 28-32 degrees a step (was up to 112), struck and held, an arc, a hard squash on contact, one bounce | Bonker, `d1.back` | yes |
+| C2 heavy death | `die_heavy` on `heavy.m` / `heavy.l` / `heavy.xl`: the blow lands a step late, front knees buckle, a held kneel, the hinds give, the barrel drops with a squash and dust, the head comes down last; end poses belly, side, head | Tuskback, `heavy.m` belly | yes (with the Woolly Tuskback) |
+| C3 hit by mass | `hit_v2` / `hit_beast_v2`: light 250 ms snap, medium the old 310 ms, heavy about 500 ms; hips sink, squash only, never a stretch (Bonker's head used to rise 18 lu over idle on a hit; now it stays within 5 lu) | Bonker light, Tuskback heavy (526 ms) | yes |
+| C4 idle by size | `idle_v3`: 6 key poses in 9 uneven steps, two breaths per loop, the weight on the back foot then the front, a secondary action; small 2.5 s, medium 3.3 s, large 4.6 s | Bonker, `idle.small` (2,513 ms, was 920 ms of even steps) | yes |
+| C5 weapon beats | `attack_ms` / `attack_timing`: club, thrust, throw, sling, bow (small) and club, thrust, throw (heavy), each its own beat inside the same total, impact step and hold step | Pebbler, `sling`: a quick wind-up, a snap release, a longer flap | yes |
+| C7 props | `prop_fall`: a lost helmet, hat or weapon flies one ballistic arc, lands, hops once and lies on its side; never hangs in the air | Bonker's club (and Tuskback's pennant stays strapped on) | yes |
+| C9 support death | `die_d3v2` "wobble" and "slump", no strobe | none yet (batch 1) | no |
+| C10 variety | `vary(slug, ...)` and `tempo_for`: per-troop deterministic tempo, arc height and length; two variants per family | Bonker tempo 1.033 | yes |
+| C11 flyer fall (clip side) | `die_d8v2` on `fall.d8`: the tumble only, its steps fitted to the runtime's fall (`flyer_fall_ms`), `fallFromMs` and `groundAtMs` in the meta | none (no Stone flyer in batch 0) | no |
+| C12 vehicles | `die_vehicle` on the `vehicle` table, scaled by mass | none (batch 1) | no |
+
+`check_timing.mjs` now holds every clip that carries a `timing` tag to its table: each step is `round(ms x tempo)`
+with the tempo in the table's range, idles play the table's sequence, attacks keep the table's impact and hold steps,
+a death's dust poof lands on its contact step and `maxTurnDeg` stays under the limit. Only a tagged clip may change its
+idle, hit or die length; no attack's `durationMs` or `impactAt` may change at all. Current result: "timing unchanged
+against HEAD (168 units) ... 36 clips follow the v2 timing tables". Every attack keeps its `durationMs` and
+`impactAt` exactly (680 ms, 0.4265 for Pebbler and Bonker).
+
+## Decisions
+
+- Additive library: the old tables stay, so no un-rendered sheet can drift.
+- Bonker's die uses 8 unique frames, Tuskback's 6 (`HEAVY_SEQ6`) to keep the woolly sheet within +2%.
+- Tuskback's legs fold by IK (`gait.solve`), forearms in front of the chest and hinds behind the rump. The first
+  version folded them straight down, so they sank up to 24 lu into the ground and were cut off by the canvas. A
+  scratch probe now keeps every part above -3.8 lu on every death frame.
+- The heavy contact squash is 10% (was 16% in my first pass: it read as a bounce at game scale).
+- I did not re-render Bonker's card portrait: the idle change moves the club a few pixels only, and the FACES track
+  is re-rendering card complexions now, so I left the portraits to them.
+- `src/visuals/unitSheets.gen.ts`, `skinSheets.gen.ts` and `unitSheetPixels.gen.ts` are regenerated as the install
+  steps require (manifest durations and sheet sizes for Bonker and Pebbler); no hand edits in `src/visuals` or
+  `src/render`.
+- The drop-1 signature sheet `tuskback.sig1.x.*` came out of the install with only its keys reordered; I restored it
+  from HEAD. No signature clip changed.
+
+## Evidence (`docs/art-round/motion-lib/`, 2.4 MB in all)
+
+- `stone_death_board.jpg` (batch 1): every Stone card troop's installed death side by side at one scale, one tile per
+  90 ms, with its table and length.
+- `stone_battle_phone.jpg` (batch 1): a real battle with all nine Stone troops on both sides, phone 844x390 at game
+  scale, HEAD above the batch 1 tree (scenario `ml_b1_stone_phone`; the desktop run `ml_b1_stone_desktop` was looked
+  at, not committed).
+- `stone_card_stage.jpg` (batch 1): the card stage (card detail showcase, 1280x720) with Bonker, Spear Hunter and
+  Tuskback on their new clips.
+- `bonker_die_battle.jpg`: a real battle, phone 844x390, before above after (steps 63-90).
+- `tuskback_die_battle.jpg`: the same for Tuskback (the installed 6-pose death).
+- `bonker_hit_die_sheet.jpg`, `bonker_idle_sheet.jpg`, `pebbler_attack_sheet.jpg`, `tuskback_hit_die_sheet.jpg`: each
+  clip as the game plays it (one tile per 1/20 s, 1/30 s for the attack), at game scale, before above after; the bar
+  under each row shows the steps, the red part is the impact or contact step.
+- `game_scale_phone_desktop.jpg`: the after tree at game scale on phone and desktop.
+- Scenarios: `tools/art/scenarios/motion-lib.json`.
+
+## Checks run
+
+Batch 1, Stone: look check on all nine troops and three skins, failures none (hdSheetPxVsRef: Bonker 0.995, Spear
+Hunter 0.969, Hide Shield 0.871, Torch Runner 0.925, Pebbler 0.890, Bolas Thrower 0.929, Tuskback 1.006, Woolly
+Rhino 0.994, Hunting Wolves 0.863; Pumpkin Head 0.990, Snowball Pebbler 0.904, Woolly Tuskback 0.989), skin parity
+ok (IoU min 0.897, 0.938, 0.97), `anchors_only.py --check-only` 9 of 9, `gen_unit_manifest.mjs`, `check_timing.mjs`
+("timing unchanged against HEAD (168 units) ... 122 clips follow the v2 timing tables"), `unitSheetPixels.gen.ts`
+regenerated, `npx vitest run tests/integrity src/visuals` (76 files, 4,146 tests pass), `npm run typecheck`, eslint
+on the touched scripts. The signature sheets the installs touched (`*.sig1.x.*`) are restored from HEAD; no signature
+clip changed. Every attack keeps its `durationMs` and `impactAt`.
+
+Batch 0: Render look check (Bonker hdSheetPxVsRef 0.988, Pebbler 0.998, Tuskback 1.004, Woolly Tuskback 1.010 of its own
+sheet; failures none), skin parity (Pumpkin Head IoU min 0.897, Snowball Pebbler 0.938, Woolly Tuskback 0.97, all ok),
+`anchors_only.py --check-only` for bonker, pebbler and tuskback (pass), `gen_unit_manifest.mjs`, `check_timing.mjs`, `npm run typecheck`, eslint on the touched code,
+`npx vitest run tests/integrity src/visuals` (73 files pass), the full suite (438 files, 9,741 tests pass), lint and `npm run build`, all green.
+
+AI tells pass (ai-tells.md Part 8), batch 1 Stone: no two troops share a death (the board), no strobe, no stretch on a
+hit, every loose prop (club, shield, torch) flies one arc, lands and lies; no idle ticks evenly; every lying body was
+probed per frame so nothing sinks more than about 4 lu into the ground (heavy beasts' folded knees) or floats.
+
+## Not done
+
+- No worked example yet for C11 (flyer fall): no flyer among the Commons so far. C9 (Rhodian Slingers, Discus
+  Thrower, Bolas Thrower) and C12 (War Chariot) are rendered now.
+- Batch 1: Medieval, Gunpowder, Industrial, Modern, Future and Cosmic follow, one age per push. The Friar and
+  the Squire Pair (Medieval) go last in that push, after FACES' round 2 lands on `main-ipy06f`, or are skipped and named.
+
+## Round 2 nit (2026-12-25)
+
+`tuskback.x.json` (and its HD and woolly twins) lost `"poseSheet": ""` and `"drop": null`. That is the pipeline's
+current output, not a loss: `pipeline.py` tags only pose sheets (`*.sigN.x.json`) with `poseSheet` and `drop`, and
+`split_pose_sheets.py` pops both keys from the plain extras sheet. The empty pair was residue from an older split. No
+reader needs it: `gen_unit_manifest.mjs` checks the keys only on pose sheets, the runtime takes pose sheets from the
+generated manifest (`manifest.units.ts`, `poseSheetsOf`), and Bonker's and Pebbler's extras sheets have been without
+the keys since batch 0 with the integrity tests green. 36 of 241 extras sheets still carry the empty pair; they lose it
+when they are next rendered.
+
+## Open questions
+
+None at the moment.

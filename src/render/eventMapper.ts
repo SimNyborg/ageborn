@@ -7,13 +7,13 @@
  * Settings (hitstop off, reduce motion, shake slider, damage-number mode) are applied by the view when
  * it executes the actions, so the mapper output does not depend on them.
  */
-import type { AbilityDef, AttackDef, CardId, CompiledContent, DmgType, EffectId, PowerDef, SimEvent, Side, SoundId, UnitDef } from '@/contracts';
+import type { AbilityDef, AttackDef, CardId, CompiledContent, DmgType, EffectId, FormationKind, PowerDef, SimEvent, Side, SoundId, UnitDef } from '@/contracts';
 import { msToTicks, ticksToMs, type CosmeticRng } from '@/core';
 import { ClashDetector, clashWidth, countNear, type ClashUnit } from './clash';
 import { bitsMat, blowTier, bodySizeOf, heavyBody, hitTier, hitstopFor, LEAP_DEFAULTS, matchSeed, materialOf, shareBp, SIZE_CODE, sparkKind, stuckKindOf, TIER_CODE } from './combatFeel';
 import { clashRules, combatTuning, feelRule, signatureTuning, type FeelRuleExt, type RenderFeelConfig } from './feelConfig';
 import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
-import { abilityOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
+import { abilityOf, glanceMatOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
 import { BACKDROP_WIPE_MS } from './seam';
 import type { Anchor, ViewAction } from './types';
 import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, MINT_FORT_SOUNDS, WARP_CAMPS } from './fortFeel';
@@ -198,6 +198,9 @@ interface Subs {
   fanfare?: SoundId;
 }
 
+/** The formations whose stance pose locks with a dip before its slam (the shield lock, the spear set, the kneel, the square). */
+const SLAM_FORMATIONS: ReadonlySet<FormationKind> = new Set<FormationKind>(['shieldWall', 'phalanx', 'firingLine', 'square']);
+
 interface RuleTarget {
   at: Anchor;
   victim?: number;
@@ -226,6 +229,11 @@ interface RuleTarget {
   /** The blow's contact (A5): the rule's particles at the anchor unit play where the blow lands on it. */
   contact?: { from?: number; dir?: 1 | -1 };
   /**
+   * The rule's particles and sounds start this much later (ms): a formation's lock dust and clack wait for the slam of
+   * the lock-in pose, which opens with a dip (ART-3, REV-MOTION nit 1). Particles read it as the `delayMs` option.
+   */
+  delayMs?: number;
+  /**
    * False: the rule plays without its screen kick (review A, S5: a small unit's kill or death kicks only when it is the
    * player's own kill; a big fight's dozens of kills otherwise jitter the screen).
    */
@@ -236,6 +244,11 @@ interface RuleTarget {
 
 /** A field's damage numbers merge across its 0.5 s pulses into one running total per unit. */
 const FIELD_NUMBER_MERGE_MS = 700;
+/** Drop 3: a fuse blast's radius when the planter's data cannot be read (A18.17.18: 40 lu). */
+const FUSE_DEFAULT_RADIUS = 40;
+/** Drop 3: how far up the hull a blast's fireball sits (a share of the body's height), or off the ground when loose. */
+const FUSE_LIFT_SHARE = 0.55;
+const FUSE_LOOSE_LIFT_LU = 30;
 /** Drop 2: a troop's burn ticks (one a second) roll up into one running number while it burns. */
 const BURN_NUMBER_MERGE_MS = 1100;
 /** Drop 2: a Focus attack's heat stops climbing here (the sixth consecutive hit is the x2.5 cap, A18.17.17). */
@@ -467,7 +480,7 @@ export class EventMapper {
         count,
         priority: p.priority,
         ...(t.spreadLu !== undefined ? { spreadLu: t.spreadLu } : count > 1 ? { spreadLu: 10 } : {}),
-        ...(t.opts ? { opts: t.opts } : {}),
+        ...(t.opts || t.delayMs ? { opts: { ...(t.opts ?? {}), ...(t.delayMs ? { delayMs: t.delayMs } : {}) } } : {}),
         ...(t.follow ? { follow: true } : {}),
         ...(t.contact && !p.at ? { contact: t.contact } : {}),
       });
@@ -486,6 +499,7 @@ export class EventMapper {
           ...(t.x !== undefined ? { x: t.x, ...(t.noFade ? { noFade: true } : {}) } : {}),
           ...(pitch !== undefined ? { pitchBp: pitch } : {}),
           ...(r.soundVolumeDb ? { volumeDb: r.soundVolumeDb } : {}),
+          ...(t.delayMs ? { delayMs: t.delayMs } : {}),
         });
       }
     }
@@ -1338,11 +1352,13 @@ export class EventMapper {
       case 'formed': {
         // a formation that only changed its membership keeps its band and glyph and does not lock again
         if (!this.sig.formed(ev.side, ev.kind, ev.ids, ev.tick).fresh) return;
-        // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`
+        // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`.
+        // A locking stance's pose opens with a dip, so the dust and the clack land on its slam (REV-MOTION, d3-art nit 1)
         const front = ev.ids[0];
         const u = front !== undefined ? unit(front) : undefined;
         const key = `sig.formed.${ev.kind}`;
-        if (u && front !== undefined && this.has(key)) this.rule(key, { at: { k: 'unit', id: front, part: 'feet' }, opts: { dir: dirOf(ev.side), size: 0, side: ev.side, radius: 50 }, x: u.x, gapKey: String(ev.side) }, out);
+        const delayMs = SLAM_FORMATIONS.has(ev.kind) ? signatureTuning(this.feel).formedSlamMs : 0;
+        if (u && front !== undefined && this.has(key)) this.rule(key, { at: { k: 'unit', id: front, part: 'feet' }, opts: { dir: dirOf(ev.side), size: 0, side: ev.side, radius: 50 }, x: u.x, gapKey: String(ev.side), ...(delayMs > 0 ? { delayMs } : {}) }, out);
         return;
       }
       case 'unformed':
@@ -1384,12 +1400,19 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
-      // Signatures drop 3 (A18.17.18, docs/signatures/PLAN-3.md 6.1 item 3): no-op cases until VIEW-3 gives them tells.
-      // Only drop-3 content emits these.
+      // Signatures drop 3 (A18.17.18, docs/signatures/PLAN-3.md 6.6, track VIEW-3): only drop-3 content emits these
       case 'fuse':
+        this.sigFuse(ev, unit, out);
+        return;
       case 'dive':
+        this.sigDive(ev, unit, out);
+        return;
       case 'hardlight':
+        this.sigHardlight(ev, unit, out);
+        return;
       case 'primed':
+        // the glint is the overlay's, from the state; primed is silent (A18.17.18: fatigue)
+        this.sig.setPrimed(ev.id, ev.on);
         return;
       // The Samurai Age's First Cut (item15-samurai-age.md 4.2): no-op cases until its view track gives them tells.
       case 'drawCaught':
@@ -1599,6 +1622,78 @@ export class EventMapper {
     this.rule('sig.trample', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: run, size: SIZE_CODE[bodySizeOf(this.content.units[v.card])] }, x: v.x, gapKey: String(ev.by) }, out);
   }
 
+  // ------------------------------------------------------------------------------------------
+  // Signatures drop 3 (DESIGN A18.17.18; track VIEW-3, docs/signatures/PLAN-3.md 6.6). Each tell below acts only on a
+  // drop-3 event or a drop-3 content field (`cover.hardlight`, the `sand` shield table entry of a drop-3 Cover troop):
+  // live, drop-1 and drop-2 content map exactly as before. The sounds' rules (`sig.fuse.*`, `sig.dive.*`,
+  // `sig.hardlight.*`, `sig.emp.switch`) are AUDIO-3's: until its sounds are registered they are absent and play nothing.
+  // ------------------------------------------------------------------------------------------
+
+  /** Fuse: the charge sticks (the overlay draws it and its cord), then blows with its radius on the ground, or fizzles. */
+  private sigFuse(ev: Extract<SimEvent, { e: 'fuse' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const carrier = unit(ev.id);
+    const planter = unit(ev.by);
+    const x = ev.x / MILLI_LU;
+    const dir = carrier ? dirOf(carrier.side) : planter ? (dirOf(planter.side) === 1 ? -1 : 1) : 1;
+    if (ev.phase === 'stuck') {
+      const pDef = planter ? this.content.units[planter.card] : undefined;
+      const fuse = pDef?.attacks.find((a) => a.fuse)?.fuse;
+      this.sig.fuseStuck(ev.id, { by: ev.by, blastTick: ev.blastTick, tick: ev.tick, radius: fuse?.radius ?? FUSE_DEFAULT_RADIUS });
+      if (planter) this.sig.hands.add(ev.by);
+      if (carrier) this.rule('sig.fuse.stick', { at: { k: 'unit', id: ev.id, part: 'hit' }, x, gapKey: String(ev.id) }, out);
+      return;
+    }
+    const f = this.sig.fuseEnded(ev.id, ev.by, ev.blastTick);
+    const at: Anchor = carrier ? { k: 'unit', id: ev.id, part: ev.phase === 'blast' ? 'feet' : 'hit' } : { k: 'world', x, y: ev.phase === 'blast' ? 0 : -30 };
+    if (ev.phase === 'blast') {
+      // the bomber's hand sets it off (its `detonate` clip, or the spark on its hand)
+      if (planter) this.sig.hands.add(ev.by);
+      const def = carrier ? this.content.units[carrier.card] : undefined;
+      const size = carrier ? SIZE_CODE[bodySizeOf(def)] : 1;
+      // the fireball where the charge rode (about mid-hull), the radius on the ground under it
+      const lift = carrier ? Math.round(bodyHeightOf(def) * FUSE_LIFT_SHARE) : FUSE_LOOSE_LIFT_LU;
+      this.rule('sig.fuse.blast', { at, opts: { radius: f?.radius ?? FUSE_DEFAULT_RADIUS, size, dir, lift }, x, noFade: true, ...(carrier ? { victim: ev.id } : {}) }, out);
+    } else {
+      // the dead satchel at the hull's size (as the overlay drew it)
+      const size = carrier ? SIZE_CODE[bodySizeOf(this.content.units[carrier.card])] : 1;
+      this.rule('sig.fuse.dud', { at, opts: { dir, size }, x, gapKey: String(ev.id) }, out);
+    }
+  }
+
+  /** Dive: the shadow or strip at the locked point (the overlay's, from the state), then the bomb or the strafe, or the spoil. */
+  private sigDive(ev: Extract<SimEvent, { e: 'dive' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const u = unit(ev.id);
+    const x = ev.x / MILLI_LU;
+    const at: Anchor = { k: 'world', x, y: 0 };
+    const side = u?.side ?? this.sig.dives.get(ev.id)?.side ?? 0;
+    const opts = { halfLu: ev.halfLu, dir: dirOf(side) };
+    if (ev.phase === 'telegraph') {
+      this.sig.dive(ev.id, { x, shape: ev.shape, halfLu: ev.halfLu, tick: ev.tick, impactTick: ev.impactTick, side });
+      // the fall's whistle runs across the telegraph; louder for the side it threatens (A18.17.18: shown to be answered)
+      this.rule(side !== this.mySide ? 'sig.dive.telegraph.threat' : 'sig.dive.telegraph', { at, x, noFade: true, gapKey: String(ev.id) }, out);
+      return;
+    }
+    this.sig.dives.delete(ev.id);
+    if (ev.phase === 'strike') this.rule(ev.shape === 'strafe' ? 'sig.dive.strafe' : 'sig.dive.bomb', { at, opts, x, noFade: true }, out);
+    else this.rule('sig.dive.spoiled', { at, opts, x, gapKey: String(ev.id) }, out);
+  }
+
+  /** The EMP switch: a hardlight wall goes off (the overlay's flicker-out and arc) or comes back on (its boot-up). */
+  private sigHardlight(ev: Extract<SimEvent, { e: 'hardlight' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    this.sig.hardlight(ev.id, ev.on, ev.by ?? 0, ev.untilTick ?? ev.tick, ev.tick);
+    const u = unit(ev.id);
+    if (!u) return;
+    const at: Anchor = { k: 'unit', id: ev.id, part: 'hit' };
+    if (ev.on) {
+      this.rule('sig.hardlight.on', { at, x: u.x, gapKey: String(ev.id) }, out);
+      return;
+    }
+    this.rule('sig.hardlight.off', { at, x: u.x, gapKey: String(ev.id) }, out);
+    // one switch cue per Saboteur pulse, however many walls it switches off
+    const by = ev.by !== undefined ? unit(ev.by) : undefined;
+    if (by) this.rule('sig.emp.switch', { at: { k: 'unit', id: ev.by as number, part: 'hit' }, x: by.x, gapKey: String(ev.by) }, out);
+  }
+
   /** A stun or a knockback spoils an aim (A18.17.3): the sight line goes with a puff. */
   private sigSpoil(id: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
     if (!this.sig.endAim(id, true)) return;
@@ -1648,12 +1743,15 @@ export class EventMapper {
       this.glanceAt.set(ev.by, nowMs);
       const visual = src ? projectileOfAttack(C.units[src.card]) : turret ? this.turretShot(turret.side, turret.mount) : null;
       const shot = shotCodeOf(visual, ct.stuck?.arrow ?? [], ct.stuck?.javelin ?? [], t);
-      const mat = shieldMatOf(byDef, t);
+      // drop 3: a hardlight wall or a sandbag has a glance of its own (from the covering card's data)
+      const gMat = glanceMatOf(byDef, t);
+      const drop3 = gMat === SIG_MAT_CODE.hardlight ? 'sig.glance.hardlight' : gMat === SIG_MAT_CODE.sand ? 'sig.glance.sand' : null;
+      const mat = drop3 ? shieldMatOf(byDef, t) : gMat;
       // one shot in three sticks in a legionary's shield (item 45 4.1), deterministically by match data
       const stick = legion && shot !== SIG_SHOT_CODE.stone && (ev.tick + ev.sourceId + ev.id) % 3 === 0;
       // a steel shield's glance is a ricochet where the feel config has one (AUDIO-2: the Iron Mantlet against bullets)
       const metal = mat === SIG_MAT_CODE.metal && this.has('sig.glance.metal');
-      const key = legion ? 'sig.glance.legion' : mat <= SIG_MAT_CODE.wood ? 'sig.glance.soft' : metal ? 'sig.glance.metal' : 'sig.glance.hard';
+      const key = legion ? 'sig.glance.legion' : drop3 && this.has(drop3) ? drop3 : mat <= SIG_MAT_CODE.wood ? 'sig.glance.soft' : metal ? 'sig.glance.metal' : 'sig.glance.hard';
       const at: Anchor = { k: 'unit', id: ev.by, part: 'hit' };
       this.rule(key, { at, contact: { dir: shotDir }, opts: { dir: shotDir, mat, shot, ...(stick ? { stick: 1 } : {}) }, x: by.x, gapKey: legion ? `${by.side}:${by.card}` : String(ev.by) }, out);
       const kind = stick ? stuckKindOf(visual, ct.stuck) : null;

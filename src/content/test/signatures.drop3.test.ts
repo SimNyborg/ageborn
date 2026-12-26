@@ -298,7 +298,8 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
   const desc = (u: UnitDef): string => s(u.descKey);
 
   it('says "knocks back" in a Momentum card\'s own line exactly when it knocks back', () => {
-    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: it moves faster and its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
+    // F2 round 3: the Steam Golem charges at today's pace, so the shared rule leaves the pace to each card's line
+    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
     const list = users('momentum');
     expect(list.length).toBeGreaterThan(3);
     for (const [, u] of list) {
@@ -312,12 +313,14 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
   it('leaves the timers to the cards: each War Cry and Daze card states its own', () => {
     expect(s('kw.warCry.rule')).not.toMatch(/\d/);
     expect(s('kw.daze.rule')).not.toMatch(/\d|every few seconds/i);
+    // drop 1's own lines put a no-break space between a number and its unit (R2F, UI S3-2)
+    const plain = (u: UnitDef): string => desc(u).replace(/\u00a0/g, ' ');
     for (const [, u] of users('warCry')) {
       const a = u.abilities.find((x) => x.kind === 'periodicShieldAura');
-      expect(a?.kind === 'periodicShieldAura' && desc(u).includes(`Every ${a.everyMs / 1000} s`), `${u.id}: ${desc(u)}`).toBe(true);
+      expect(a?.kind === 'periodicShieldAura' && plain(u).includes(`Every ${a.everyMs / 1000} s`), `${u.id}: ${desc(u)}`).toBe(true);
     }
     expect(users('daze').length).toBeGreaterThan(0);
-    for (const [, u] of users('daze')) expect(desc(u), u.id).toMatch(/\d+(\.\d+)? s/);
+    for (const [, u] of users('daze')) expect(plain(u), u.id).toMatch(/\d+(\.\d+)? s/);
   });
 
   it('rewords Volley, Overrun, Sunder and Riders so each holds for every user', () => {
@@ -344,7 +347,7 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * equal play, since drop 3 changes no sim code. When F2 changes a drop-1 or drop-2 number, or drop 1 switches on, the
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
-  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '05253a87' };
+  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '30643b66' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);

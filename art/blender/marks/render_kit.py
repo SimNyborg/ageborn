@@ -38,6 +38,10 @@ sys.dont_write_bytecode = True
 
 PAD_LU = 4.0     # room round a piece for the outline (2.8 lu) and the filter
 THIN_OUTLINE_PX = 0.9   # px at render scale 1 (x 3 = 2.7 px = 1.1 lu on the HD page)
+TOKEN_INK_FACTOR = 0.22   # a token's ink line: its edge colour times this...
+TOKEN_INK_MAX_V = 0.11    # ...at most this value (the units' line: 0.40 and 0.38)
+SEAM_BELOW_LU = 0.4   # a seamless segment keeps no ink line down to this far below its anchor (lu)
+SEAM_FADE_LU = 0.8    # and fades its top edge in over this much (lu)
 GUTTER_PX = 4    # empty pixels between packed pieces on the page (bilinear sampling never bleeds a neighbour in)
 
 
@@ -61,9 +65,12 @@ def _screen_box(objs, se, ce):
     return lo, hi
 
 
-def render_piece(kit, name, builder, k, outline, tmp):
-    """One piece (or segment) at size class k: (HD RGBA array, anchor px in it)."""
+def render_piece(kit, name, builder, k, outline, tmp, seamless=False, tier=0):
+    """One piece (or segment) at size class k: (HD RGBA array, anchor px in it). `seamless`: a lower segment of a
+    piece in the kit's SEAMLESS, whose top reaches over the segment above it: the rows above its own anchor (and a
+    little below) keep no ink line, so at runtime the joint shows no band across the cloth."""
     import bpy
+    import numpy as np
     from ageborn_art import config as C, look, pipeline, render, scene
     from ageborn_art.rig import Rig
     C.set_render_scale(C.UNIT_SCALE_V3)
@@ -93,11 +100,28 @@ def render_piece(kit, name, builder, k, outline, tmp):
     if outline == "thin":
         # a hanging piece's thin line (1.1 lu): the units' 2.8 lu line round a 1.2 lu thong would swallow it
         spec = (THIN_OUTLINE_PX,) + tuple(spec[1:])
+    if tier == 4 and spec is not None:
+        # a token's ink line is darker than the units' line (value at most TOKEN_INK_MAX_V, not 0.38): the Lv 4 rule
+        # wants its outer edge 40 luminance levels off the surface it is painted on, on mid-tone cloth and steel too
+        spec = (spec[0], TOKEN_INK_FACTOR, TOKEN_INK_MAX_V) + tuple(spec[3:])
     b, t = pipeline.finish_frame(base, team, None, spec)
     if t is not None:
         raise RuntimeError(f"{name}: a Stone mark has no team parts (the colour rule: ivory, clay and hide)")
     look.end()
     anchor = (feet[0], feet[1] - kit.Z0 * ce * P)
+    if seamless and spec is not None:
+        bare, _ = pipeline.finish_frame(base, team, None, None)
+        if bare.shape != b.shape:
+            raise RuntimeError(f"{name}: the bare render ({bare.shape}) does not match the outlined one ({b.shape})")
+        cut = int(round(anchor[1] + SEAM_BELOW_LU * ce * P))
+        b = b.copy()
+        b[:cut] = bare[:cut]
+        # the cap's top edge fades in over SEAM_FADE_LU, so the slab's lit top face leaves no light line either
+        rows = np.nonzero(b[..., 3].max(axis=1) > 0.004)[0]
+        if len(rows):
+            top, span = int(rows[0]), max(1, int(round(SEAM_FADE_LU * ce * P)))
+            ramp = np.clip((np.arange(b.shape[0]) - top) / span, 0.0, 1.0)
+            b[..., 3] *= ramp[:, None]
     return b, anchor
 
 
@@ -164,7 +188,9 @@ def main():
                 segs = builder if isinstance(builder, tuple) else (builder,)
                 for si, b in enumerate(segs):
                     name = key if len(segs) == 1 else f"{key}.{si}"
-                    arr, anchor = render_piece(kit, name.replace("@", "_").replace(".", "_"), b, k, outline, tmp)
+                    seamless = si > 0 and piece in getattr(kit, "SEAMLESS", {})
+                    arr, anchor = render_piece(kit, name.replace("@", "_").replace(".", "_"), b, k, outline, tmp,
+                                               seamless, tier)
                     arr, anchor = trim(arr, anchor)
                     hd[name] = arr
                     m = {"tier": tier, "piece": piece, "lu": round(lu * k, 1), "anchor": anchor}

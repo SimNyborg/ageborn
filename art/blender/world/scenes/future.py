@@ -1,7 +1,8 @@
 """Future scenes.
 
 Classic "Spire City" (format 2; world wave D re-composed it, T-R3 and T-R5): a city of slate glass and
-white frames in a lilac haze, its values a step darker than the white robots in front of it. Back: a
+white frames under a World's Fair day's blue sky (item 55 audit 2, art-6; it stood in a lilac haze), its values a
+step darker than the white robots in front of it. Back: a
 hazed skyline of uneven towers, one great twisted tower on the right. Far: three rows of towers in
 value steps (the back row hazed and tall, the middle row slate glass with white corner fins, the front
 row dark glass and low), a park and a river mouth breaking the rows, the canal along the city floor with
@@ -48,14 +49,16 @@ from world.scenes.common import PaintedProp, Prop, Scene, box, cyl, mixc, rock
 from world.scenes.kit import Parts
 
 # -- Spire City (the classic, round 3) ---------------------------------------------------------------
-SC_PAL = dict(skyTop=0x5C5E8E, skyBottom=0xC9B6CF, light=0xF2ECF4, far=0x8A84A0, mid=0x6E6A86, near=0x4E4C64)
+# (item 55 audit 2, art-6: the lilac dusk was off the Future palette, and the World's Fair city wants its fair-day sky) a
+# clear daylight blue over a pale horizon; the haze steps a cool blue-grey, the plaza's paving a warm grey
+SC_PAL = dict(skyTop=0x7EA2C8, skyBottom=0xE0E8EE, light=0xFFF6E8, far=0x8C98AC, mid=0x748096, near=0x545E72)
 SC = dict(
     white=0xE4E6EE, white2=0xCDD0DA, white3=0xB8BCC8, char=0x23262E, char2=0x3A3E48, char3=0x4E5260, glass=0x8A9CA4, glass_dk=0x5E6E78,
-    mint=0x3AF0B4, magenta=0xF03AA8, lilac=0x9A8AB0, lilac_dk=0x7A6E94, plaza=0xA8A4B4, plaza_dk=0x8A8698, tree=0x5E7A66, tree_dk=0x4C6656,
+    mint=0x3AF0B4, magenta=0xF03AA8, lilac=0x8E98AC, lilac_dk=0x6E7890, plaza=0xAAA7A2, plaza_dk=0x8C8984, tree=0x5E7A66, tree_dk=0x4C6656,
     trunk=0x5A5260, water=0x9AAAB4, glass_lt=0xAEC2CA,
 )
-SC_SKY = {"top": "#5C5E8E", "bottom": "#C9B6CF", "horizon": "#E2D2DC", "cloudTint": "#E8DCE8", "celestial": "none",
-          "sunAt": [240, -520, 34], "clouds": 0.0}           # (job 6, the review: a bare sun disc and a band of puffs; skies.spire)
+SC_SKY = {"top": "#7EA2C8", "bottom": "#E0E8EE", "horizon": "#EEF2F2", "cloudTint": "#FFFFFF", "celestial": "none",
+          "sunAt": [240, -560, 44], "clouds": 0.0}           # (job 6, the review: a bare sun disc and a band of puffs; skies.spire)
 SC_FAR_E = math.radians(8.0)
 SC_MID_E = math.radians(12.0)
 # (job 5, T-R3: the arch stands over the gap where the city parts, the left half's landmark against the sky)
@@ -97,7 +100,7 @@ def sc_profile(x):
 # world wave D: the city's slate glass and dark glass (desaturated, hue 215-225, saturation under 0.3), the white
 # frames, a darker plaza and the quay; window light a pale mint white (the age's one light colour)
 SD = dict(slate=0x535B6C, slate_dk=0x3C424F, slate_lt=0x6E7586, glass=0x56637A, glass_dk=0x3A4352, glass_sky=0x7A879C,
-          frame=0xD2D5DE, frame2=0xB4B8C4, plaza=0x787488, plaza_dk=0x5E5A6E, quay=0x2C3039, lamp=0xFFF0D8, roof=0x474D5A)
+          frame=0xD2D5DE, frame2=0xB4B8C4, plaza=0x7A7874, plaza_dk=0x5F5D5A, quay=0x2C3039, lamp=0xFFF0D8, roof=0x474D5A)
 # (job 6, the review: teal glow is stock sci-fi) the lamps warm white
 
 
@@ -674,6 +677,8 @@ SM_MID_E = math.radians(12.0)
 SM_LANES = (-150.0, -196.0)           # the two flying lanes (far, screen lu); lane 0 rides the skyway deck (round 3)
 SM_SKY_Y = 420.0                      # the skyway deck's depth (far)
 SM_SKY_X0 = 520.0                     # where the skyway deck leaves the arcology's right flank (far)
+SM_SAUCERS = {3: (250.0, dict(deck=1.15, at=0.7, ring2=0.4)), 6: (236.0, {}), 8: (204.0, dict(deck=0.85, at=0.86, cage=-1))}
+SM_MONO = (744.0, 1500.0, 388.0, 146.0)  # (art-6) the monorail through the cluster (far): x0, x1, depth, track z
 SM_LAMP = 0xFFEED6                    # (job 6, the review: teal glow) the lamps' light warm white
 SM_RAIL = (128.0, 70.0)               # the maglev guideway: top z, depth (mid)
 SM_STATION = (1180.0, 72.0)           # the guideway's station (mid): x, y (job 5; round 3: clear of the arcology, right)
@@ -873,10 +878,14 @@ def sm_far(st, P):
         # (round 3, REVIEW: the first of the three needles left of the arcology) the left district takes its place (its
         # draws kept, so the cluster's towers keep their collars)
         # (item 15, the identity pass: the World's Fair city) the cluster's seventh tower a saucer-topped tower on its stalk
-        zc, tip = ceramic_spire(pt if k not in (0, 6) else Parts(), x, y, 0.0, h, r_, (c1, c2), SM["char2"], SM["white2"], collars=cs, decks=dk,
+        # (item 55 audit 2, art-6: the cluster still read as grey cones) two more of its towers saucer towers of the same
+        # family, not copies: the third broader and lower with a restaurant ring on its stalk, the ninth slimmer and
+        # higher with an open lift cage up its side
+        zc, tip = ceramic_spire(pt if k not in SM_SAUCERS else Parts(), x, y, 0.0, h, r_, (c1, c2), SM["char2"], SM["white2"], collars=cs, decks=dk,
                                 top=top, garden=SM["leaf"], seed=40 + k, windows=None, deck_c=SM["white"], taper=tp_)
-        if k == 6:
-            kit.saucer_tower(pt, x, y, 0.0, 236, pal=dict(white=SM["white"], white_dk=SM["white2"], glass=SM["glass_sl"]), seed=46, st=st)
+        if k in SM_SAUCERS:
+            sh_, kw_ = SM_SAUCERS[k]
+            kit.saucer_tower(pt, x, y, 0.0, sh_, pal=dict(white=SM["white"], white_dk=SM["white2"], glass=SM["glass_sl"]), seed=40 + k, st=st, **kw_)
         tops[k] = (x, y, r_, h, zc)
         if top == "needle" and k:
             st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 3), period=1200 + k * 90, tint=0xF6D8EC)
@@ -897,7 +906,7 @@ def sm_far(st, P):
             cyl(pt.g(SM["white"], outline=0.4), (x, y, zh + 22), (x, y, zh + 23.4), rl * 1.04, bevel=0.3, segs=20)
             cyl(pt.g(SM["white"], outline=0.4), (x, y, zh - 1.4), (x, y, zh), rl * 1.04, bevel=0.3, segs=20)
     gsk, gskg = pt.g(SM["white2"], outline=0.4), pt.g(SM["glass"], finish="gloss", outline=0.3)
-    for (k0, k1, f) in ((1, 2, 0.62), (3, 4, 0.48)):                       # skyways at two heights (the saucer tower stands free)
+    for (k0, k1, f) in ((1, 2, 0.62), (4, 5, 0.4)):                       # skyways at two heights (the saucer towers stand free)
         x0, y0, r0, h0, _ = tops[k0]
         x1, y1, r1, h1, _ = tops[k1]
         zz = min(h0, h1) * f
@@ -932,6 +941,11 @@ def sm_far(st, P):
     pt.g(SM["char2"], outline=0.2).capsule((SM_SKY_X0, SM_SKY_Y - 6.4, lz_ + 1.6), (1490, SM_SKY_Y - 6.4, lz_ + 1.6), 0.4)
     for xp_ in (612, 690):
         cyl(gsk_, (xp_, SM_SKY_Y, 0), (xp_, SM_SKY_Y, lz_ - 3.0), 4.2, 3.2, bevel=0.5, segs=14)
+    # (item 55 audit 2, art-6) the World's Fair city's monorail at mid height through the cluster, in front of the towers,
+    # on Y pylons at their own spacing, a two-car train standing at the cluster's middle
+    kit.monorail(pt, SM_MONO[0], SM_MONO[1], SM_MONO[2], lambda x_: 0.0, SM_MONO[3],
+                 pal=dict(white=SM["white"], white_dk=SM["white2"], glass=SM["glass_sl"], char2=SM["char2"]), seed=74, spacing=(96, 140),
+                 train=(1190, 2), st=st)
     gt = pt.g(SM["char2"], outline=0.3)
     # (job 6, rule 4: six trees of one size at even steps read as a row) two clumps of their own sizes with a lawn between
     for k, (x, y, h, r, pr_) in enumerate(((626, 372, 44, 13, "plane"), (652, 398, 30, 10, "linden"), (668, 352, 56, 15, "plane"),
@@ -1501,14 +1515,15 @@ def _tg_shimmer(i):
 
 
 def sc_far_paint(arr, f, depth, normals):
-    """(job 6, the review's rule 3) Spire City's forms lit from the low sun on the left (the normal pass), and a cloud's
-    shade lying across the right district on the city's plan, the arch and the park in the sun."""
+    """(job 6, the review's rule 3) Spire City's forms lit from the sun on the left (the normal pass), and a cloud's
+    shade lying across the right district on the city's plan, the arch and the park in the sun. (art-6) A fair day's
+    light: the sun higher, warm white, the shade a cool blue."""
     from world.scenes import skypaint
-    arr = skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF0E8, shade=0x3C3858, kl=0.14, ks=0.3)
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.7, -0.35, 0.6), lit=0xFFF4E2, shade=0x384456, kl=0.14, ks=0.3)
     # (the hero's value: the white arch one step over the hazed city behind it) a cloud's shade over the rows behind the
     # arch as well, the arch's own row (depth 520) in the sun
     return skypaint.ground_light(arr, f, shadows=[(1060, 560, 300, 260), (480, 740, 520, 260)], lights=[(480, 520, 300, 120)], top=300,
-                                 bottom=1300, shade=0x4A4466, sun=0xFFF0E8, ks=0.32, kl=0.12, seed=41, depth=depth)
+                                 bottom=1300, shade=0x465268, sun=0xFFF4E2, ks=0.32, kl=0.12, seed=41, depth=depth)
 
 
 sc_far_paint.wants_depth = True
@@ -1516,9 +1531,9 @@ sc_far_paint.wants_normals = True
 
 
 def sc_mid_paint(arr, f, normals):
-    """(job 6) The plaza's forms lit from the low sun on the left."""
+    """(job 6) The plaza's forms lit from the sun on the left (art-6: a fair day's light)."""
     from world.scenes import skypaint
-    return skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF0E8, shade=0x3C3858, kl=0.1, ks=0.24)
+    return skypaint.sun_shade(arr, normals, sun=(-0.7, -0.35, 0.6), lit=0xFFF4E2, shade=0x384456, kl=0.1, ks=0.24)
 
 
 sc_mid_paint.wants_normals = True

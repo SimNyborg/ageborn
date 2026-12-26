@@ -92,6 +92,12 @@
   position: relative;
   z-index: 3;
 }
+/* Item 59: the Result is not inside .ui-screen (which insets its action bar), so on a notched phone Watch replay and
+   the primary ran 31 px into the side bands; the body already keeps the safe width. */
+.result__bar .ui-actionbar {
+  padding-left: calc(var(--ui-margin) + var(--ui-safe-l));
+  padding-right: calc(var(--ui-margin) + var(--ui-safe-r));
+}
 .result > :not(.result__rays):not(.result__confetti) {
   position: relative;
   z-index: 1;
@@ -169,7 +175,7 @@
   padding: 1px 8px;
   border-radius: var(--ui-r-pill);
   background: rgba(224, 90, 60, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(224, 90, 60, 0.45);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #ffd2c4;
   font: 700 var(--ui-fs-caption) / 1.35 var(--ui-font-text);
   animation: ui-fade-in var(--ui-dur-medium) var(--ui-ease-standard) both;
@@ -181,7 +187,7 @@
   flex-direction: column;
   min-height: 0;
   padding: var(--ui-s2) var(--ui-s3) var(--ui-s3);
-  border: 1px solid rgba(107, 120, 144, 0.35);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(var(--ui-light-angle), rgba(32, 38, 51, 0.94), rgba(26, 31, 41, 0.94) 40%, rgba(21, 25, 32, 0.94));
   box-shadow: var(--ui-e1);
@@ -208,7 +214,6 @@
   display: flex;
   gap: 16px;
   min-height: 0;
-  overflow: auto;
 }
 .result__mvp {
   display: flex;
@@ -397,7 +402,7 @@
   gap: 6px;
   min-height: 32px;
   padding: 3px 12px 3px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.95), rgba(26, 31, 41, 0.95));
   box-shadow: var(--ui-e1);
@@ -416,7 +421,7 @@
   animation-delay: calc(var(--ui-dur-stagger) * 3);
 }
 .result-sum__chip.is-done {
-  border-color: rgba(140, 234, 168, 0.45);
+  border-color: rgb(140, 234, 168);
   background: linear-gradient(180deg, rgba(40, 92, 66, 0.95), rgba(24, 56, 42, 0.95));
 }
 .result-sum__caret {
@@ -439,11 +444,11 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
-  padding: 6px 6px 6px 10px;
-  border: 1px solid rgba(120, 178, 255, 0.45);
+  padding: 5px 5px 5px 9px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(59, 140, 255, 0.24), rgba(59, 140, 255, 0.12));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: none;
   animation: ui-enter 360ms var(--ui-ease-out) 200ms both;
 }
 .result-tip__icon {
@@ -480,7 +485,7 @@
   padding: 6px 12px;
   border-radius: 12px;
   background: rgba(224, 90, 60, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(224, 90, 60, 0.4);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #ffd2c4;
   font-weight: 800;
   font-size: 13px;
@@ -492,23 +497,30 @@
 }
 
 /* ---- A15.6 stopping cards ---- */
+/* The ink rim and a top light (item 59); each kind lays its colour inside the rim as an opaque band, the tone the old
+   see-through ring showed over the panel. */
 .result-card {
+  --result-card-tone: #3a404c;
   margin-top: 10px;
   padding: 12px 14px;
   border-radius: 16px;
   background: linear-gradient(180deg, var(--ui-panel-hi), var(--ui-panel-lo));
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), var(--ui-shadow-drop);
+  box-shadow:
+    inset 0 0 0 var(--ui-rim-w) var(--ui-rim),
+    inset 0 0 0 calc(var(--ui-rim-w) * 2) var(--result-card-tone),
+    inset 0 6px 0 rgba(255, 255, 255, 0.06),
+    var(--ui-shadow-drop);
   animation: result-card-in 420ms var(--ui-ease-back) both;
   cursor: default;
 }
 .result-card--tilt {
-  box-shadow: inset 0 0 0 2px rgba(140, 192, 255, 0.4), var(--ui-shadow-drop);
+  --result-card-tone: color-mix(in srgb, rgb(140, 192, 255) 45%, var(--ui-panel-hi));
 }
 .result-card--break {
-  box-shadow: inset 0 0 0 2px rgba(140, 234, 168, 0.4), var(--ui-shadow-drop);
+  --result-card-tone: color-mix(in srgb, rgb(140, 234, 168) 45%, var(--ui-panel-hi));
 }
 .result-card--wrap {
-  box-shadow: inset 0 0 0 2px rgba(255, 229, 138, 0.45), var(--ui-shadow-drop);
+  --result-card-tone: color-mix(in srgb, rgb(255, 229, 138) 50%, var(--ui-panel-hi));
 }
 @keyframes result-card-in {
   0% {
@@ -575,7 +587,7 @@
   gap: var(--ui-s3);
   margin: var(--ui-s1) 0 var(--ui-s2);
   padding: var(--ui-s2) var(--ui-s3);
-  border: 1px solid rgba(255, 227, 154, 0.35);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.92), rgba(26, 31, 41, 0.92));
   box-shadow: var(--ui-e2);
@@ -657,6 +669,17 @@
     display: none;
   }
 }
+/*
+ * Phones (item 55 audit 2, ui-6): the recap shows the four stats that tell the story (time, units trained,
+ * units defeated, base damage); turret kills and evolves step aside, so no row is cut and nothing scrolls inside
+ * the box (4.9). The full six show from 421 px of height.
+ */
+@container ui-root (max-height: 420px) {
+  .result__recap [data-testid='recap-turretKills'],
+  .result__recap [data-testid='recap-evolves'] {
+    display: none;
+  }
+}
 @container ui-root (max-height: 380px) {
   .result__stats {
     gap: 3px;
@@ -714,6 +737,15 @@
 }
 @container ui-root (max-height: 380px) {
   /* The badge, then the four stats that tell the story; turret kills and evolves step aside. */
+  /* Two compact rows of two stats fit the box without running into its padding (ui-6 clip check at 844 x 340). */
+  .result__left:has(.result-level) .result__recap {
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .result__left:has(.result-level) .result__stats li {
+    padding: 0 5px;
+    line-height: 17px;
+  }
   .result__left:has(.result-level) [data-testid='recap-turretKills'],
   .result__left:has(.result-level) [data-testid='recap-evolves'] {
     display: none;
@@ -954,11 +986,34 @@
   margin-top: 4px;
   animation: ui-enter 320ms var(--ui-ease-out) 420ms both;
 }
+.result-reward__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.result-reward__head .result-reward__value {
+  font-size: 20px;
+  line-height: 1;
+}
 .result-rank__frame-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.1;
+}
+/* "New frame", the frame's name and "Wearing it" each keep to one line (the longest name, Admiralty Frame, fits on
+   a notched phone); an ellipsis is only the last guard. */
+.result-rank__frame-text > *,
+.result-rank__worn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result-rank__frame > button,
+.result-rank__worn {
+  flex: none;
+  margin-left: auto;
 }
 .result-rank__frame-text small {
   color: var(--ui-text-2);
@@ -1010,7 +1065,7 @@
   gap: 6px;
   margin-left: var(--ui-s2);
   padding: 2px 10px;
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-well);
   color: var(--ui-text-2);
@@ -1038,4 +1093,53 @@
 }
 .ui-root[data-reduce-motion='true'] .result__boardSpin {
   animation-duration: 2.4s;
+}
+
+/*
+ * Item 59 (the smallest phones, 667 x 375): a War Path recap's two stat columns ran into each other ("Base damag8,400")
+ * and a promotion's new frame was squeezed into a 30 px column under "Wear it". The value keeps its width and the
+ * label shortens (the icons step aside under 700 px to give it the room); under 700 px the frame row takes the
+ * promotion row's whole width, under its badge and its Dust.
+ */
+.result__left:has(.result-level) .result__stats .ui-grow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result__left:has(.result-level) .result__stats b {
+  flex: none;
+}
+@container ui-root (max-width: 699.98px) and (max-height: 480px) {
+  .result__left:has(.result-level) .result__statIcon {
+    display: none;
+  }
+}
+@container ui-root (max-width: 699.98px) {
+  .result-reward:has(.result-rank__frame) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+  .result-reward:has(.result-rank__frame) .result-reward__main {
+    display: contents;
+  }
+  .result-reward:has(.result-rank__frame) .result-reward__main > * {
+    grid-column: 2;
+  }
+  .result-reward:has(.result-rank__frame) .result-reward__icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+  .result-reward:has(.result-rank__frame) .result-reward__value {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+  .result-reward:has(.result-rank__frame) .result-reward__main > .result-rank__frame {
+    grid-column: 1 / -1;
+  }
+  .result-rank__frame-text {
+    flex: 1;
+  }
 }

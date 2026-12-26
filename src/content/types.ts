@@ -169,6 +169,18 @@ export interface AllAgesCapsules {
 export interface CapsuleTables {
   /** Clay → Aeon: the ladder, lowest first; a tier's index is its place here. */
   tierOrder: CapsuleTier[];
+  /**
+   * The save encoding of the Sundial bag: `SaveDoc.capsules.bag` holds places in this list (frozen at the
+   * seven-tier ladder, so an old bag reads the same; item 55 P1).
+   */
+  bagCodes: CapsuleTier[];
+  /**
+   * Retired tiers (item 55 P1), outside `tierOrder`: a capsule of one still in the tray opens as `holds`
+   * (a live tier its cards already meet), and a fixed reward or bag slot of one is rolled as `grants` (a live
+   * tier at least as high as `holds` that makes the old tier's guarantees; it may hold fewer copies and less
+   * Amber than the old tier, as Jade's Silver does).
+   */
+  retired: Partial<Record<CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }>>;
   /** The tier table of Arenas 1-2 and the onboarding script (A6.4); see `allAges` for Arena 3 and up. */
   tiers: Record<CapsuleTier, CapsuleTierDef>;
   /** Stacks, copies and Amber from Arena 3 on (A6.4 all-ages table); read through `capsuleTierFor`. */
@@ -256,6 +268,8 @@ export type GateReward =
   | { kind: 'capsule'; tier: CapsuleTier }
   | { kind: 'ageUnlock'; ages: AgeId[] }
   | { kind: 'conquestUnlock' }
+  /** Item 55 design-8: Arena 3's capsules roll the all-ages table (more cards and Amber), shown in Conquest's place. */
+  | { kind: 'biggerCapsules' }
   | { kind: 'skin'; skin: SkinId }
   | { kind: 'wardenJoins' };
 
@@ -431,6 +445,11 @@ export interface GeneralDef {
   signatureCards: CardId[];
   /** Two portraits on one bot (Ada & Ivo; A7.4). */
   portraits: number;
+  /**
+   * Item 55 design-4: the weights of whoever is in charge in each age (Ada & Ivo: Ada builds and holds, Ivo pushes).
+   * The bot swaps to an age's set when it reaches that age; an age without one keeps `weights`. Absent elsewhere.
+   */
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
   /** What the VS screen must disclose (A7.1, A7.4), as i18n keys. */
   disclosureKeys: string[];
   nameKey: string;
@@ -491,8 +510,11 @@ export interface NameTables {
    * like the cards ("Hester Powdermonkey", "Gus Moonduster"). Whole names, never syllables.
    */
   commanders: Record<AgeId, { given: string[]; surnames: string[] }>;
-  /** Auto profile names: prefix, a dash and `digits` digits ("Chief-4821"; A6.1). */
-  player: { prefixes: string[]; digits: number };
+  /**
+   * Auto profile names: a title and a Stone Age byname, no digits ("Chief Flintfoot"; A6.1, item 55 audit 2 ui-8).
+   * No byname is a General's or an AI Commander's name, and the pair fits the 16-letter name field.
+   */
+  player: { titles: string[]; bynames: string[] };
   /** The simulated online players of the Ladder (owner decision 2026-10-07; meta `onlinePlayer.ts`). */
   online: OnlineNameTables;
 }
@@ -769,6 +791,46 @@ export interface RankTables {
   armyKeys: Record<AgeId, string>;
 }
 
+/**
+ * The founder reward (queue item 35, design `docs/design-history/item35-founder-reward.md`). `phase` is the switch:
+ * `'off'` (nothing granted or shown; founder data already in a save is kept untouched), `'open'` (the launch build:
+ * every save started on or before `closesAt` becomes a Founder), `'closed'` (the closing build: Founders keep it,
+ * nobody new becomes one). Outside `hashedSlice`: no sim effect, no replay or content hash change.
+ *
+ * The banner, frame and title are not rows of `cosmetics`: they belong to no arena, Codex Level or rank and must never
+ * reach a found player's look, the arena gates or Customize's locked tiles. Their ids share `cosmetics.owned` with
+ * the other banners, frames and titles.
+ */
+export interface FounderTables {
+  phase: 'off' | 'open' | 'closed';
+  /** The close date (epoch ms): a save started at or before it becomes a Founder. Null until the owner sets it. */
+  closesAt: number | null;
+  banner: { id: string; nameKey: string };
+  frame: { id: string; nameKey: string };
+  title: { id: string; nameKey: string };
+  /** The three hands of the Founders' Wall, in order: counting wins since the grant, the Amber and the looks. */
+  hands: FounderHand[];
+  /** The skin pick's pool: released Wardrobe skins of this rarity. */
+  skinRarity: SkinRarity;
+  /** Paid in place of the skin when the save owns every skin of the pool (the craft price of one, A6.6). */
+  allOwnedDust: number;
+  /**
+   * True while the banner and frame art is a placeholder (ai-tells rule 3): a test fails any build with the switch on
+   * and this set.
+   */
+  placeholderArt: boolean;
+}
+
+export interface FounderHand {
+  /** Counting wins since the save became a Founder. Strictly rising. */
+  wins: number;
+  amber: number;
+  banner?: boolean;
+  title?: boolean;
+  frame?: boolean;
+  skinPick?: boolean;
+}
+
 export type TitleUnlock =
   | { kind: 'start' }
   | { kind: 'firstWin' }
@@ -841,7 +903,6 @@ export type CosmeticSource =
   | { kind: 'feat'; feat: string }
   | { kind: 'arena'; arena: number }
   | { kind: 'codexLevel'; level: number }
-  | { kind: 'warPath' }
   /**
    * Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. Item
    * 15's merged build: `chapter` names the chapter of the age's region whose boss (or stars) count (the Moon's).
@@ -1148,6 +1209,8 @@ export interface Content extends CompiledContent {
   feats: FeatTables;
   /** The service ranks (queue item 9; behind their switch). */
   ranks: RankTables;
+  /** The founder reward (queue item 35; behind its switch). */
+  founder: FounderTables;
   /** The War Path campaign (A18.7). */
   warPath: WarPathTables;
   /** X0: units, turrets, powers and forts per age by rarity, slot and kind (`rosterShape.ts`). */
@@ -1174,6 +1237,7 @@ export type MetaTables = Pick<
   | 'cosmetics'
   | 'feats'
   | 'ranks'
+  | 'founder'
   | 'warPath'
   | 'rosterShape'
   | 'cardArena'
@@ -1192,6 +1256,18 @@ export interface AgeRosterShape {
    * twice there. Absent on every live age.
    */
   kits?: number;
+  /**
+   * The age's Album section in headed groups, in this order (item 15's merged Future: the City, the Fleet and the Moon
+   * crews, 3.2 and 5.8). Art direction and copy, not a rule. Each of the age's cards is in exactly one group; absent:
+   * one list, as on every live age.
+   */
+  albumGroups?: AlbumGroup[];
+}
+
+/** A headed group of an age's Album section: its heading (an EN key) and its cards. */
+export interface AlbumGroup {
+  key: string;
+  cards: CardId[];
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;

@@ -745,7 +745,7 @@
    "visualId": "unit.destrier_knight@chess_knight",
    "name": "Destrier Knight",
    "heightLu": 118,
-   "widthLu": 125.2,
+   "widthLu": 131.7,
    "pxPerLu": 2.46,
    "feetPx": [
     376,
@@ -937,9 +937,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

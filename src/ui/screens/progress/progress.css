@@ -18,7 +18,7 @@
   gap: var(--ui-s3);
   min-height: 56px;
   padding: 0 var(--ui-s4);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface-2);
   box-shadow: var(--ui-e1);

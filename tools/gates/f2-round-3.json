@@ -1,0 +1,16 @@
+{
+  "run": "Signatures drop 2, fix round F2, cloud round 3 at release size, measured against drop 1 (PLAN-2 8.7; tools/gates/README.md 'Drop 2, F2 cloud round 3: five machines')",
+  "commit": "a89f0b846f4b5a852445bb131c8db3bcac94c351",
+  "note": "Read this file with `git show FETCH_HEAD:tools/gates/f2-round-3.json`: the measured commit is this file's parent, so the file is not in its checkout. The measured commit is SIG-LEAD's round-3 candidate (f2-lead dd86bede: 87e4ea3b with SIG-CONTENT's texts and item 15's merged matrix: the two late raiders held back, the Steam Golem at today's pace, three numbers; drop 2 content 8fd22de2, matrix sig2-902857be) merged with f2-gates on main-ipy06f. Follow drop 2 run 1's shard commands in the README exactly ('Drop 2 release run 1: five machines'), with the env below exported (GATES_DROP=2 is part of it) for the list, the tiny check and the run, and your shard's expression as RX. There is no append: the expressions leave out g7.exploits.short.* with their references, sigrows and the bench, and round 2's hold-back column is gone (the content holds the raiders back). Reports go to reports/sig2-release and reports/sig2-release-live.",
+  "env": { "GATES_DROP": "2", "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
+  "workers": 4,
+  "shards": {
+    "1": "^(duels$|kinds$|(live\\.)?g7\\.exploits\\.standard\\.)",
+    "2": "^(g1\\.(stone|bronze|medieval|gunpowder)\\.|g5\\.(liverules\\.)?short(\\.medieval)?$)",
+    "3": "^(g1\\.industrial\\.|g6\\.industrial\\.)",
+    "4": "^(g1p\\.|g6\\.gunpowder\\.|(live\\.)?g7\\.forts\\.)",
+    "5": "^(g5\\.(liverules\\.)?(standard|full)$|(live\\.)?g7\\.(mirror\\.|lane$))"
+  },
+  "minutes": { "1": "about 42", "2": "about 39", "3": "about 40", "4": "about 41", "5": "about 47" },
+  "results": "push reports/sig2-release and reports/sig2-release-live (git add -f; mkdir -p both first) to your own branch gates-f2r3-<N>"
+}

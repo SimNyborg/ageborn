@@ -1,0 +1,2 @@
+## portraits-fling (c35dfac1) (REVIEW, orchestrator's local workflow, 2026-12-26): PASS, merged
+Merged on main-ipy06f as d545d2f2. Verdict: /tmp scratch rev6/portraits-1.md (no FIX items). Nits carried as follow-ups: N1 (the decisions bullet and the request's resolution read firmer than the reviewer's runs: about 20 % fewer full sizes reproduces, long tasks and landings are within noise), N2 (unowned silhouette tiles darken while a sharpen waits, because both imgs show during the wait), N3 (the album specs count 11 tests, not 13).

@@ -158,3 +158,486 @@ Phase 2, behind the same switch, in this order:
 3. Leave the backdrop and scene art itself alone: the item 55 package P1 WORLD (branch fix55-world) owns the late skies and the Moon's butte with its lander (docs/design-history/item55-audit-2.md 5.1, art-5 and art-6). Read its scene ids from the manifest; do not edit art/blender/world or public/art/backdrops.
 4. Keep the switch-on list current in your report; the switch-on itself waits for the orchestrator.
 Your reviewer stays REVIEW-M15; verdicts keep arriving here.
+
+## merge15 phase 2 round 1 (REVIEW-M15): PASS
+Checked at 9d9ea72, against origin/main-ipy06f e7ef80b. The commits:
+- 0531777: the five round-2 nits, in their own commit.
+- c686efb: main merged, in a separate commit.
+- c7fac58: the phase 2 UI.
+- 4358540: main baa4de7 merged.
+- ddddfe9 and 9d9ea72: reports.
+
+The order and the split are what "GO phase 2" asked for.
+
+**Merging:** the trial merge into e7ef80b conflicts in two places. Both are trivial (item 1 below). With them resolved, everything below holds on the merged tree.
+
+What holds:
+- **Live and drops 1 and 2 are untouched.**
+  - I ran 54 seeded bot-vs-bot matches: live, drop 1 and drop 2 × Short, Standard and Full × 3 seeds × 2 tier pairs. They are identical on the trial merge and on e7ef80b, and the JSON dump of the whole compiled content is identical too. The hashes are live 7261ed9b, drop 1 d20a3fe7, and drop 2 8fd22de2, which is main's re-pin after F2 round 3.
+  - There is no change in `src/sim`, `src/ai` or `src/contracts`, and `SIM_VERSION` is 10.0.0.
+  - **The live screens are unchanged.** I captured War Path (mid and maxed), the level-cleared ceremony, the Card Album, Customize › Bases and Backdrops, Home and the Army's Future tab at 844x390 and 1280x720 in the screens gallery, on e7ef80b and on the trial merge. Below the gallery's own toolbar, at most 0.034% of pixels differ, all from the waving flag and the fire. The toolbar itself differs only because its select now lists the two new dev variants.
+  - In a production build, the screens gallery holds no reference to `drops` (`MERGE15_PREVIEW` is DEV-only, so the dynamic import is dropped).
+- **The round-2 nits are fixed (0531777).**
+  - The Ride-Along is listed under `cosmic`. `artAgeOf` says `cosmic`, and the levy test now checks each levy's art age and that its Common has a puppet in that family.
+  - The save test runs the frozen v18 fixture through the live chain first, and asserts only `MERGE15_SAVE_VERSION > SAVE_VERSION`.
+  - The merged matrix has a stale notice. I recomputed its input hash: fresh on 9d9ea72 (`36a8096f`) and on the trial merge (`91b608aa`, the matrix F2 round 3 regenerated on main).
+  - Both copy lines are fixed.
+  - The gallery imports `drops` only under `&merge=1`.
+- **War Path map.**
+  - The merged Future draws two bands. The Moon band uses the Cosmic landscape, sky and road, and each band has its label ("FUTURE / The City", "FUTURE / The Moon"). L11 has a chapter banner instead of a region gate, and the City boss's clear plays "New chapter / The Moon".
+  - Next to the live Future/Cosmic boundary at both sizes (same save, live content), the structure matches. The road runs on with no gate, and the banner unfurls with an overshoot that respects reduced motion.
+  - Two things in my captures look odd but are not item 15's: the previous band's label pinned at the left edge and overlapped by nodes, and the purple sky over the City's last levels. The live Future/Cosmic boundary shows both the same way.
+  - Live bands are the live regions one for one (`key` and `art` are the age, `chapterIndex` 0), so the live map is unchanged (pixel check above).
+- **Album crews.**
+  - `rosterShape.future.albumGroups` is data. The schema checks that it holds exactly the age's collectable cards, each once.
+  - At both sizes the Future section shows "The City 34", "The Fleet 26" and "The Moon 8" (68/68). The headings sit cleanly between the age bar and the grids, and the neighbouring ages (Modern) have no headings.
+- **Customize.**
+  - Basalt Moon sits beside Spire City as a second CLASSIC scene, and the Star Ark beside the standard base. Both equip with undo, and the stage shows them.
+  - The Star Ark drawn on the Future stage matches the live Cosmic standard base.
+  - The Cosmic's base skins and scenes draw their Cosmic art under the Future.
+- **Battle.**
+  - In the sandbox at both sizes, `&foeScene=future:basalt_moon&foeBaseSkin=future:star_ark` gives the foe half Basalt Moon and the Star Ark in team colour. Once loaded, it is identical to a native Cosmic foe (same base size and place, same scene). `&baseSkin=future:star_ark` draws the Star Ark on your own side at the Spire's size.
+  - `warPathOpponent` sets the look on Moon levels, and the app keeps a side's look (`uiServices.ts`: `o.side.look ?? opponentLook`). The meta test checks every Moon level for `scene.basalt_moon`.
+- **The rest.**
+  - Free looks are not items (`freeLookOf`), meta and the screens treat them as owned, and the schema forbids a key shared with an item.
+  - The art stays where it is: no change under `public/art` or `art/blender/world`; the aliases point at it.
+  - Merged smoke: 27 matches with the Generals' Future plans and ex-Cosmic forts, each twice. All are deterministic and none rejected a command.
+- **Copy and the AI-tells pass.**
+  - New strings: "New chapter", "City" and "Moon", "The City", "The Fleet" and "The Moon". They follow the copy guide (sentence case, period words, short) and match the existing "New region". Nothing here would fit ten other games unchanged except the banner's emblem (first nit).
+- **Checks.**
+  - `tsc` is clean on 9d9ea72 and on the trial merge.
+  - `eslint` is clean on `src/content`, `meta`, `save`, `ui`, `app`, `core`, `visuals`, the dev files touched, `src/sim/test` and `tools`.
+  - On 9d9ea72, vitest over `src/content`, `meta`, `save`, `ui/screens`, `app`, `visuals`, the sim merge test, the goldens, `tools` and `tests/integrity` gave 7,535 passed and 3 skipped (289 files).
+  - On the resolved trial merge, vitest over `src/content`, `meta`, `save`, `app`, `tests/integrity` and the goldens gave 2,270 passed.
+  - The production build is green.
+
+To do when main is next merged (neither blocks this verdict):
+1. **Resolve two conflicts with e7ef80b.**
+   - `docs/decisions.md`: two appended sections; keep both.
+   - `src/i18n/content.en.json`, one line pair: keep merge15's `warp_barracks` line (with the new `m15` text) and main's `void_mine` name, "Welcome Mat" (fix55-copy).
+2. **Refresh the name column.** Main's item-55 copy pass (fix55-copy, f1e5f03) renamed five merged-Future troops:
+   - Crystal Guard → Rock Candy
+   - Asteroid Golem → Moon Rock
+   - Star Mortar → Night Light
+   - Swarm Matron → Bug Nanny
+   - Swarmling → Nipper
+
+   The interface answer's section 5 says every rename is reported there with id, old and new name, because drop 3's Strong and Weak lines quote display names (REVIEW-3's gap 3). After the merge, update the table and tell D3-LEAD. It also renamed nine Future and Cosmic powers, four forts and a turret (Shard Spitter → Geode), which drop 3 does not quote.
+
+Nits:
+- **The banner's emblem is generic.** It is a ring with a dot, a target that could stand on any map. The chapter is the Moon, so the emblem should say so. One option with a reason that belongs to Ageborn: the Cosmic age icon, the planet with its ring, which 3.7 retires and which is already the Moon band's sky. A crescent or the lander would also work.
+- **A possible stand-in mismatch while Basalt Moon loads.** In a sandbox frame frozen at load, the foe half showed the City's arch and pylons until Basalt Moon's layers arrived. 3.7 asks for the Cosmic stand-ins there. Check that the code-painted stand-in follows `SCENE_ALIASES` (to `cosmic`) and not the content age.
+- **The report's Album counts don't match the Album.** It gives the City 40, the Fleet 32 and the Moon 8, which are the group sizes with forts. The Album headings read 34, 26 and 8, because the Album shows no forts. Say which numbers are which.
+- **Some captures are missing.** The battle captures don't show the Star Ark base (it is off-screen). The Fleet's Album heading and the chapter ceremony exist at one size only. My own captures cover them and hold, but the report should carry its own.
+
+Merged (orchestrator): 9d9ea72 is on main-ipy06f, with the two conflicts resolved as the reviewer said (decisions.md keep both; content.en.json: your warp_barracks m15 line and main's void_mine name "Welcome Mat"), and CardDex.tsx: your grid() helper with main's keyword variant added. Next: refresh the interface answer's name column for the five merged-Future renames from item 55's copy pass (Crystal Guard -> Rock Candy, Asteroid Golem -> Moon Rock, Star Mortar -> Night Light, Swarm Matron -> Bug Nanny, Swarmling -> Nipper; the orchestrator tells D3-LEAD), then the nits: the chapter banner's emblem should be the Moon's own (the ringed planet the Moon band already uses, or a crescent or the lander), check the stand-in follows SCENE_ALIASES while Basalt Moon loads, say which Album counts are which, and add the missing captures. Then phase 3 per your design's phasing, behind the switch.
+
+
+## merge15 push 9 and phase 3a round 1 (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+Both FIX items were confirmed by a second verifier. Push 9's follow-ups all pass. Fix F1 and F2 on top of your newest work (your later pushes go to the next round together with the fix), take the plainly correct nits (above all the Powder Pots text and the two Weak lines), and mark READY FOR REVIEW: <sha>. The orchestrator fixed the DESIGN A18.8 lines (Lady Angler, and the age line without the fire arrows).
+
+## merge15 push 9 and phase 3a round 1 (REVIEW-M15): FIX
+
+Checked 961dfc4e (push 9) and 7a19ab8e (push 10, phase 3a) on a trial merge into origin/main-ipy06f 1c4c40ef.
+
+**Merging.** There is one conflict, in `docs/decisions.md`: two appended sections. I kept both. Nothing else conflicts.
+
+**Verdict.** Push 9 is done as asked. Phase 3a matches the design in its cards, numbers, signatures, windows and meta rows, and it changes nothing outside the switch. Two items are missing that the design ties to this step: the First Cut's schema checks are only partly built, and so are the age's string tests (the word lint and the font test). Both are small.
+
+### Push 9: the follow-ups (all done)
+- **Name column.** Section 5 of `sig3-item15-interface-answer.md` now has the five new names. A list of renames (id, old name, new name) was added for D3-LEAD, and section 4's table uses the new names too.
+  - The five new names match `content.en.json`: Rock Candy, Moon Rock, Night Light, Bug Nanny and Nipper.
+  - No player string quotes an old name. Only code comments in `raw/cosmic.ts` and `merge15` do.
+- **Emblem.** The Moon's banner now carries `AgeGlyph(r.art)`, the Cosmic ringed planet, the same planet as the Moon band's sky.
+  - My captures (`?dev=1&merge=1#screens/warPath-moon` and `warPath-chapter`, 844x390 and 1280x720) show it reading clearly on the gold banner at both sizes. It belongs to this chapter and no other map.
+- **Stand-in.** `sceneArtAge` follows `SCENE_ALIASES`. The painted sky, far and mid layers and `beginMatch` now use it.
+  - I blocked `art/backdrops/cosmic/classic/` and ran the sandbox foe on `future:basalt_moon` with the Star Ark, panned to the foe, at both sizes. The foe half shows the Cosmic's painted spires, domes and pylons over moon ground. The City's arch is gone, and the Star Ark shows in team orange.
+  - Live is untouched: the aliases exist only for scenes that merged content gives the Future.
+- **Album counts.** The report now says which is which: 40, 32 and 8 with forts (the schema's count), and 34, 26 and 8 in the Album.
+- **Captures.** The four requested captures exist:
+  - the Star Ark in battle at both sizes;
+  - the Fleet heading at 1280;
+  - the "New chapter / The Moon" ceremony at 844.
+
+### Phase 3a: what holds
+- **Cards.** All 20 troops, both hidden units, 6 turrets, 8 powers and 6 forts match 3.1-3.4 field by field: cost, train time, pop, HP, attack, interval, range, speed, size, tags, mods, priority, Brace, squad and formation. The signature numbers match 4.1-4.3:
+  - the First Cut at 6,000 / 400 / ×2 / 100 / 60;
+  - Momentum's 140 run-up;
+  - bamboo Cover `['bullet', 'pierce']`;
+  - pierce 2 within 60;
+  - the 30% slow for 2 s;
+  - Focus, Overrun and Rampage;
+  - Tunnel at 1,000 / 40 / 1,500 / 50%.
+
+  Every counter list is the 4.1 table. I compared the powers and turrets with their neighbours row by row (Caltrops, Boiling Oil, Great Bell, Paratroopers, Royal Decree, Longbow Volley, Smoke Screen, Arrow Storm): only the design's numbers differ.
+- **Data, not code.** The First Cut is an `AbilityDef` (`draw`), and bamboo is a `cover` row in drop 1's shape. `FAMILY_MECHANIC` and `SIGNATURE_MECHANICS` gain `draw`. The card text never says "draw".
+- **The age.**
+  - It sits at index 3: P 15,700, base HP 12,560, fallback 800 XP. Gunpowder to Future each move up one.
+  - Short War is unchanged. Medium War is Stone to Gunpowder on `WINDOW_XP`.
+  - The Long War and Last Base Standing hold all eight ages on `WINDOW_XP_8`, which sums to 9,620. No seven-age window is left.
+  - `w1.shogun`, `w2.medieval` and `w2.shogun` exist.
+- **Meta.**
+  - Nine Samurai War Plans, exactly 7.3. There are no Wall Miners, and only The Warden brings a Legendary. The schema checks these plans with every War Plan rule.
+  - `signatureCards` gain the Castle Lord and the Province Breaker.
+  - The arenas: the age drops from Arena 1, and Gunpowder leaves Arena 1. `cardArena` follows `NEW_CARD_ARENA`.
+  - The Road gets 7.4's items, and a new tile at 4,350 (970 Amber). No existing node moves.
+  - Roster shape is 2/1/1/2. The Commander names are within 21 letters, with Gonbei and Tome left out.
+- **Accepted deviations, all recorded in decisions.md.**
+  - Arena 2's gate also unlocks the Samurai Age, which item 15 5.6 does not list. The reason holds: 3.5 gives the age an Age Unlock (the Wound Doctor), and A3 needs one.
+  - The floor is drop 2, not drop 3.
+  - There is one `SHOGUN` cast to `AgeId` instead of tables keyed by `PendingAgeId`. The cast is in one place, and the live content holds no row for the age.
+- **Strings.**
+  - The age lines are 5.4's text and `kw.draw` is 4.11's. Naginata Sweeper is named as the review renamed it. "Teppo" has no macron.
+  - Banner Taker "adds its back banner to his pole". The Rice Porter is never "bait". Pikes Down "beat" their pikes down. Powder Pots are "clay powder pots". Morning Fog says "as the chronicles tell it". The Water Chestnuts are "the spiky dried seeds of the water caltrop". The Levy Recruit wears a war hat.
+  - I ran the 5.2 lint by hand over the age's 129 strings, its ids and the Commander tables. I added "free", "draw", "bait", "hangs", "ashigaru" and "the Japanese" to the list. There were no hits and no em dash. Every character is Basic Latin or Latin-1.
+- **The A5.7 question is handled correctly.** 3.3 says it follows Medieval's template, and it does not: the Field slot has a drop, a rally and a cloud. The builder kept the design's rows, pinned exactly the three schema findings in a test, and asked. The answer is the orchestrator's or the owner's. It blocks the switch-on and G7's power rows, not this push.
+- **Off means unchanged.**
+  - `SHOGUN_LIVE` and `MERGE15_LIVE` are both false.
+  - The JSON dump of the whole compiled content is identical to main for live 7261ed9b, drop 1 d20a3fe7, drop 2 8fd22de2, drop 3 a3c762b4, merged drop 0 e5483d3d, merged drop 2 4119d438 and merged drop 3 a7b9cf48.
+  - 27 seeded `sim-cli match` runs are hash-identical on main and the trial merge: drops 0 to 3 × Short, Standard and Full × 2 seeds, plus merged drop 2 × 3 formats.
+  - There is no change in `src/sim`, `src/ai` or `src/contracts`. `SIM_VERSION` is 10.0.0 and the goldens pass.
+- **Determinism.**
+  - The overlay is integer data copied with `cloneData`. It uses no RNG, `Date` or floats, and it never mutates its inputs (tested).
+  - A Samurai Long War (`--signatures 2 --shogun`, seed 1) plays the same twice (hash 2429767252).
+- **Counter matrices.** `counters.ts --check` reports `counters.shogun.sig2.json` current (`shogun-sig2-a1d929f7`) and `counters.m15.sig2.json` current (`m15-sig2-91b608aa`).
+- **Checks.**
+  - `tsc` is clean.
+  - `eslint` is clean on `src/content`, `src/ui/screens/warPath`, `src/visuals`, `tools` and `tests`.
+  - vitest over all of `src/content`, the sim golden and merge tests, `tests/integrity`, the tools' drops, cli, signature-switch and Mint-switch tests, `artAge` and the War Path screens: 63 files, 1,265 passed, 1 skipped.
+  - vitest over `src/visuals`, `ui/screens/warPath` and `ui/screens/test`: 95 files, 4,847 passed.
+
+### FIX items
+1. **The First Cut's schema checks are only partly built (S2).** 4.2 lists the checks. `checkSignatures` has three: a ground troop with some attack that has no projectile, `multBp > BP` with at least one tick for draw and sheathe, and `readyMs > sheatheMs`. These are missing:
+   - attack 0 itself is melee: no projectile, and a range under `formation.meleeRangeLu`;
+   - no squad and no formation role;
+   - attack 0 has no cleave, splash, pierce or `followBehind`;
+   - **`multBp` ≤ 20,000**: only the triangle keeps more than ×2 (A18.17.1). Today `bp` has no upper bound;
+   - `readyMs` ≥ 3 × attack 0's interval;
+   - **`drawMs` < attack 0's own windup**: this is what makes the cut land first;
+   - `clearLu` ≥ attack 0's range.
+
+   The Foot Samurai passes all of them today. The risk is G8's tuning, which the design aims exactly at `multBp`, HP and damage, or a copied row. Fix: add the checks, with a test that each one catches a bad row (the pattern of the drop-3 field-list guard).
+2. **The age's string tests are not built and are not in the plan (S2).** Neither appears in 3b-3e or in "What remains":
+   - the word lint (design 5.2; cultural review S17);
+   - the font test (design 5.6; cultural review M6, a must).
+
+   The review dates the test "WP1's when the content work starts". This push lands the age's strings, and 3b already adds Lady Angler's, which is where her banned words matter most. Fix: add `tests/integrity` tests.
+   - The lint: 5.2's words as whole words, case-insensitive, over every string keyed to a Samurai card, `age.shogun`, `kw.draw` and (with 3b) `angler`, the age's ids and the Commander tables. It also needs the "-san", "-sama" and "-dono" suffixes, "honour" and "honor" in the age's strings, and Lady Angler's list.
+   - The font test: every character of every English string is in the face that draws it. Read the WOFF2 cmap (Node has `brotliDecompressSync`; `fonts.test.ts` already reads the table directory), or at least the subset `tools/fonts/make_fonts.py` declares.
+
+   My hand run passes, so both tests should pass as written.
+
+### Nits
+- **Powder Pots misstates the cap.** "Splashing up to 3 ground enemies each" reads as 3 per pot. A cast affects at most 3 distinct enemies (A2.9.5, `powers.ts`). Suggestion: "Clay powder pots rain on a stretch of your half and splash up to 3 ground enemies." Arrow Storm's line works the same way.
+- **Two Weak lines don't fit the cards they name.**
+  - The Foot Samurai's "Cheap troops that take the cut and reach that strikes first" names the Whistle Archer and the Pot Lobber, which are shooters that never step in.
+  - The Whistle Archer's "Bamboo it cannot shoot through and fast melee" names the Far Shot, which out-ranges it.
+- **Stale module doc.** The doc of `raw/shogun/index.ts` says the Generals' plans, the Road items and the arenas' drop ages are "not here yet". This push builds all three.
+- **No stale notice.** `counters.shogun.sig2.json` has none in `shogun.test.ts`, unlike the merged matrix in `merge15.test.ts` (round 2's nit).
+- **"7 ages".** `format.full.desc` and `format.last.desc` still say "7 ages" in a build that plays 8. Design 1.3 says they read "8 ages" from the data. Put it on the 3c list.
+- **JSON layout.** In `content.en.json`, the comma before `kw.draw` sits on a line of its own.
+- **Hand-typed names.** The Samurai Strong and Weak lines quote display names by hand: the risk the interface answer's own section 5 flags for drop 3. A test that each quoted counter's name equals `card.<id>.name` would catch a later rename.
+- **Copy-pass items missing from "What remains":**
+  - the two Commander names from Issendai's lists, and the check of Ume, Kame and Haru (5.5, N1);
+  - the web checks of the drafted names (5.2), "Naginata Sweeper" among them (review 5.3).
+- **Switch-on list.** The Moon banner reads `AgeGlyph('cosmic')`. Add the glyph's `cosmic` entry to the keys kept under `RetiredAgeId`.
+- **For the orchestrator, not this push.** DESIGN A18.8 still names "Lady Kaede" (around line 5904) and "fire arrows" (around line 5992). The lead's write-in (9.1 step 1) is pending.
+
+My captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev6/shots/`.
+
+
+## merge15 phase 3a round 2, 3b, 3d, 3e and 3c round 1 (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+Both FIX items were confirmed by a second verifier. Merge current main-ipy06f into merge15 first (main now has drop 2 at HP 410, the founder preview, items 59 and 60 and more), resolve page.tsx keeping both previews, re-pin and regenerate as F1 says, fix F2, and run `npm run typecheck` (both configs) before marking READY. Orchestrator rulings on the nits: (1) Lady Angler's quote follows the design, not a capsule item: it is one of the boss's keys, shown with her (VS and her War Path node, the float on her fan), and adds no Rare quote to the capsule pool. (2) The shogun sky stand-in must not paint a filled pale disc: use a soft glow with no edge (cultural review 6.10). (3) Give Lady Angler a tagged placeholder portrait (blocked from release by the placeholder tag), not a random starter face, and put her portrait on 'What remains'. Take the other plainly correct nits (the schema test gaps, the lint scope for warPath.teach.firstCut, the quote and generated names, the 6.1 colour values, the WORLD_TURRET_SHEETS type guard); the terraces' scene logic and the War Path re-read go on the art round's and the tool's lists.
+
+## merge15 phase 3a round 2, 3b and 3c round 1 (REVIEW-M15): FIX
+
+I checked 7a19ab8e..537a00b9:
+- c8089acd: round 1's fixes, push 14;
+- e9591bdb: phase 3b, the region and Lady Angler;
+- be3c9dd1: phase 3d, her AI;
+- bc1cf349: phase 3e, the save step;
+- 537a00b9: phase 3c, the visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and her quote.
+
+I checked them on a trial merge into origin/main-ipy06f 23ee98aa.
+
+**Merging.** There are two conflicts:
+- **`docs/decisions.md`:** two appended sections. I kept both.
+- **`src/dev/screens/page.tsx`:** main's founder preview (`&founder=1`, queue item 35) and this branch's Samurai preview edit the same import line and the same `base`/`content` block. This is the S1 merge item below.
+
+I resolved it locally by keeping both:
+1. the Samurai and merge chain builds `base`;
+2. then ranks;
+3. then founder.
+
+Everything below was run on that resolution.
+
+**Verdict.** F1 and F2 are done as asked, and the mutations I tried are caught. 3b, 3d and 3e match the design. 3c matches it too, and live is unchanged. Two must-fix items remain, both mechanical:
+- the branch needs main merged in, with its pins and matrix brought up to date;
+- `npm run typecheck` fails on the branch itself, at the new copy test.
+
+### Round 1's FIX items (both done)
+
+**F1, the First Cut's schema checks.** `checkSignatures` now has every 4.2 check:
+- attack 0 is a melee swing: no projectile, and a range under `formation.meleeRangeLu`;
+- no squad and no formation role;
+- no cleave, splash, pierce or `followBehind`;
+- `multBp` ≤ 20,000;
+- `readyMs` ≥ 3 × interval;
+- `drawMs` < attack 0's own windup;
+- `clearLu` ≥ range.
+
+`shogun.schema.test.ts` puts each bad row on the Foot Samurai. I mutated three checks to `true` (`multBp`, `drawMs`, squad/formation) and four tests failed, as they should. The Foot Samurai passes all checks (its draw is 100 ms against a 400 ms windup).
+
+**F2, the age's copy tests.** `tests/integrity/shogunCopy.test.ts` has three parts:
+- **The word lint.** It checks 5.2's cultural list with -san, -sama, -dono and "ki", as whole words and case-insensitive, over:
+  - the age's strings;
+  - its ids, with each snake_case part treated as a word;
+  - its Commander names.
+
+  The glossary words and honour/honor are checked in the age's strings. Lady Angler's list is checked in any string about her. A self-test covers "Japan's", "freed", "drawn" and "kite".
+- **The font test.** It reads each shipped WOFF2's own cmap. The check was worth it: `make_fonts.py`'s list names U+27F3 and U+2605, which the faces lack. Every string must be in the text faces; the age's strings and the Commander names must be in all four faces. The allowlist may only shrink.
+- **Quoted names.** Each quoted name must equal `card.<id>.name`, and each Weak line must name every counter.
+
+The nits were taken: the Powder Pots text, both Weak lines, the module doc, the stale notice and the JSON comma.
+
+### Phase 3b, 3d and 3e: what holds
+
+**The region (7.2).** `SHOGUN_REGION` sits between Medieval and Gunpowder and matches 7.2 exactly:
+- base tier III, bot level 4;
+- Power Hour and Sudden Siege;
+- the Wound Doctor and the War Kite, a Silver Capsule, the Arrow Slit;
+- sides Tempest and Moss.
+
+I dumped the built levels:
+- L1-L10 and s1/s2 have 7.2's Generals and windows: `w1.shogun`, `w2.medieval`, `short.bronze`, `w4.stone`, with Lady Angler at L10.
+- L1 teaches `firstCut`, with 4.11's caption verbatim.
+- Gunpowder plays `w2.shogun`, `short.medieval` and `w4.bronze` (1.3).
+- Medieval is unchanged.
+- No level id moves.
+
+**Lady Angler (7.1).**
+- **Profile:** `ambush`, tiers V-VIII, 7.1's weights, no hidden bonus.
+- **War Plans:** all eight, matching 7.1's table, with item 55's renames mapped by id.
+- **Place:** she joins before Echo. She is in no Conquest board and no Commander list. `offLadder` keeps her out of `ladderGenerals`.
+- **Schema:** it allows her only in a build with the age (`checkGenerals`).
+- **Strings:** her name, personality, signature and the line "After you." are 7.1's text.
+
+**Her AI (3d).** `lure`, `ambushDrop` and `evolvePush` are set only by `ambush`.
+- `brain.ts` calls `ambushStance` and `ambushBank` only behind those flags.
+- `amb` is null for every live General, so the shared stance code takes the same branch as before.
+- Rules 2-4 match 7.1, with integer math and no RNG.
+- `ambush.test.ts` passes.
+
+**The save step (3e).** The step is planned at the merge's version + 1 and is not registered. It does B8's work:
+- grants the starter kit;
+- writes the starter loadout where a preset has none;
+- catches up the Road items on claimed nodes, and pays 60 Amber where an item was already owned.
+
+It is idempotent by its version. The frozen ids are tested against the content. I read the code and its 8 tests pass.
+
+### Phase 3c: what holds
+
+**Tables.** Every per-age table that is read at run time is keyed `AgeId | PendingAgeId` and has a `shogun` row, so tsc enforces the row. Where the age has no art yet, it draws stand-ins:
+- no sheets;
+- `kingsmoat` ground;
+- Medieval's Mint;
+- a stand-in collapse shaped like a Tenshu.
+
+The evolve fanfare stand-in has a conch, a big drum and the motif on flute, as 8 asks, with no pentatonic run.
+
+**"8 ages" is read from the data (1.3).** `format.<id>.desc` reads `{ages} ages, …`. `ModeSelectScreen` is the only caller, and it passes the window's length. `strings.test.ts` allows `{ages}` in those four keys only. In the preview the mode picker says:
+- Long: "Stone Age to Future Age. 8 ages, up to 17½ min."
+- No clock: "Stone Age to Future Age. 8 ages, no clock: the Siege rises until a base falls."
+
+Short still reads "3 ages", and the live interaction tests (3, 5 and 7 ages) pass.
+
+**The cultural rules.** I read the code and my captures, piece by piece:
+- **The age glyph** is a scabbarded sword with a gilt stroke for a guard: no circle, no characters.
+- **The pike-fence banner** is muted lacquer red with an empty ring outline on an L-pole: no disc, no characters.
+- **The keep** has three plaster storeys under dark roofs on a plinth, with a pale-gold roof fish, which 6.10 allows. No sun sits behind it: the shared horizon glow is at 0.62 of the width, away from the landmark.
+- **The rest:** a heron, terraces, minka with a smoke gable and no chimney, drying racks, pines and cedars, a river.
+- **What is absent:** blossoms, torii, pagodas, Fuji, crests, kanji and kites.
+
+I grepped `src`, `tools` and `tests` for "Kaede" and found none, and no ninja or geisha in any Samurai string.
+
+**The preview `?dev=1&shogun=1`.**
+- Port 5421, Playwright chromium, 844x390 and 1280x720.
+- I captured the War Path region and panned to both neighbours (Medieval on the left, Gunpowder on the right), the Army tab, the Foot Samurai's card detail, Mode select (Long and No clock), Home, and the real app's boot.
+- There were no console errors.
+- The region holds its own beside Medieval's tents and Gunpowder's windmills and star fort, at both sizes.
+- The cards draw the placeholder until their sheets ship, as reported.
+- The preview's storage is its own (`ageborn.sig2-shogun/`). The shim's tests pass.
+
+**Off means unchanged.**
+- `SHOGUN_LIVE` and `MERGE15_LIVE` are both false.
+- On the trial merge the content hashes are: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66 (main's own pin) and merged drop 0 e5483d3d.
+- There is no change in `src/sim` or `src/contracts`.
+- 18 seeded `sim-cli match` runs (drops 0-2 × Short, Standard and Full × seeds 1-2, Kettle against Rook at tier VI) are hash-identical on main and the trial merge.
+- The `src/sim` goldens pass.
+- `counters.m15.sig2.json` is current.
+
+**Checks** (on the trial merge):
+- `tsc -p tsconfig.json` is clean.
+- `eslint src tools tests` is clean.
+- vitest over all of `src/content`, `tests/integrity`, `src/app`, `src/save`, `src/i18n`, `src/sim`, `src/ai`, `src/meta`, `src/visuals`, `src/capsule`, `src/audio`, `src/ui` (screens, hud, components, router), `src/core`, `src/dev` and `tools`: everything passes except one test, the `shogun.test.ts` pin (F1 below).
+  - `paths.test.ts` timed out once while the machine was loaded. It passed on the rerun.
+
+### FIX items
+
+1. **Merge main (S1).** Main has moved, and the branch does not merge cleanly:
+   - **Conflict in `src/dev/screens/page.tsx`.** Keep both previews: `founderPreview` in the import, beside `SHOGUN` and `shogunStep`, then `base` from the Samurai/merge chain, then `withRanks`, then `FOUNDER_PREVIEW`.
+   - **`shogun.test.ts` fails after the merge.** The failing test is "keeps the live game and every other build as they were". Main moved drop 2 (Iron Mantlet HP 410), so the pins change:
+     - drop 2 is now `30643b66`, as main's `merge15.test.ts` already pins;
+     - merged drop 2 is now `49d39cb0` (was `4119d438`).
+   - **`counters.shogun.sig2.json` goes stale.** The file says `shogun-sig2-a1d929f7`; the inputs are now `shogun-sig2-2444d793`. Regenerate it with `npx tsx tools/counters.ts --signatures 2 --shogun`.
+2. **`npm run typecheck` fails on the branch itself (S1).** It fails at 537a00b9, and already at c8089acd. The error is in `tsconfig.node.json`:
+
+   `tests/integrity/shogunCopy.test.ts(268,51): error TS2339: Property 'signature' does not exist on type 'UnitDef | TurretDef'.`
+
+   CI's typecheck step goes red. The report's "typecheck and eslint clean" for pushes 14 and 15 is wrong; probably only `tsc -p tsconfig.json` was run. Fix: read `c.units[id]?.signature` (turrets carry no signature), and run `npm run typecheck`, which covers both configs, before READY.
+
+### Nits
+- **F1 test gaps.** `drawMs` ≥ one tick, `sheatheMs` ≥ one tick and the ground tag are checked, but no case catches each one alone. They share the old combined message, so a mutation that drops `ab.drawMs >= TICK_MS` still passes. Add three cases: `drawMs` 0, `sheatheMs` 0, and a row without the ground tag.
+- **F2 lint scope.** Three strings sit outside both string sets, so neither the word lint nor the display-face check reads them:
+  - `warPath.teach.firstCut`, the age's caption;
+  - Lady Angler's quote `cosmetic.quote.a_nibble.*`, which is a string about her but never names her;
+  - 5.2 also names "generated player names" (`names.player` and the found player's given names), and the lint reads only the Commander tables.
+
+  All of them pass by hand today.
+- **Lady Angler's face.** `AVATAR.generals` has no `angler` look, so `generalLook` falls back to `randomStarterLook`. In the preview her boss node and the Skirmish row (and so the VS screen) show a random man in a bush hat. Her portrait is not on "What remains" (push 11 lists it as "not yet"). Add it there, and until the art round give her a tagged placeholder rather than someone else's face.
+- **The quote's reading.** 4.11 counts the quote among "the boss's five keys", and 7.1 ties it to the float on her fan. The build made it a player's Rare capsule quote ("When they come close"), so the Samurai build's capsule pool gains a Rare quote. It is recorded in decisions.md. The orchestrator or the owner should confirm that reading.
+- **Terraces.** The terraces read as a free-standing stepped pyramid on flat ground. The comment says they step "down a hill", but there is no hill and no water source. 6.8 and 6.12's map logic wants terraces notched into a slope and fed from a stream, and the river is beside them. Redraw them, or put them on the art round's list.
+- **"Colours come from 6.1 only" is not exact:**
+  - lacquer black is `0x23201f` / `#2B2725` (6.1: `#312C2A`);
+  - indigo-grey is `0x4a4e58` (6.1: `#5A5F6B`);
+  - iron grey is `0x5c6066` (6.1: `#666B72`).
+
+  Use 6.1's values, or note why they are darker.
+- **The battle sky's sun.** The battle sky stand-in paints a filled pale sun disc for the age (`sky.ts`: a filled arc of r 34 and a white inner disc). It is not red and has no rays, but 6.10's contact-sheet question ("any filled circle on a plain field?") will flag it. Consider a glow only for `shogun`.
+- **The neighbour's shift goes past Gunpowder.** Industrial's Lieutenant becomes `short.shogun` and its boss `w4.medieval`, and so on for every later region. This is the sawtooth following from the age list, and decisions.md says "every region after it". Design 1.3 names only Gunpowder, so add this to the War Path tool's re-read.
+- **`WORLD_TURRET_SHEETS` is now `Partial` for every age.** A missing live row is no longer a type error; only the on-disk test guards it. `Record<AgeId, …> & Partial<Record<PendingAgeId, …>>` would keep the guard.
+
+My captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev6/shots3/`.
+
+## merge15 phase 3 round 2 (efcbdeb6) (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+I checked 537a00b9..efcbdeb6 on origin/merge15 (push 16; report 56570b63):
+- f8f8dd6e: main-ipy06f 31d11552 merged in;
+- d2c358c3: round 1's FIX items (the re-pin, the matrix, the copy test's type);
+- 4f703940: the three rulings;
+- 03d17a77: the nits;
+- efcbdeb6: the sky test, two preview variants, decisions.md, screenshots.
+
+I checked them on a trial merge of efcbdeb6 into origin/main-ipy06f f95ca19b.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections (main's "R4 follow-up" and this branch's round 2). I kept both. Nothing else conflicts. f8f8dd6e's resolution of `src/dev/screens/page.tsx` is the one asked for: `founderPreview` imported beside `SHOGUN` and `shogunStep`, then `base` from the Samurai/merge chain, then `withRanks`, then `FOUNDER_PREVIEW`.
+
+**Verdict.** Both FIX items are done, and so are rulings 1 and 2 and every nit. Ruling 3 is built the right way (a tagged stand-in with its own release gate, and on "What remains"), but the face itself breaks one of 7.1's written guards: she wears a bun, and 7.1 says "no bun". That is the one FIX item below. It is a one-line data change plus a test line.
+
+### Round 1's FIX items (both done)
+
+1. **Main merged; pins and matrix follow it.** `shogun.test.ts` pins drop 2 at `30643b66` (as `merge15.test.ts` and `signatures.drop3.test.ts` do) and merged drop 2 at `49d39cb0`. `counters.shogun.sig2.json` reads `shogun-sig2-2444d793`, and its stale check passes. No stale pin (`4119d438`, `8fd22de2`, `a1d929f7`) is left in `src`, `tests` or `tools`; the old values survive only in history text (report, gate notes).
+2. **`npm run typecheck` is clean on both configs.** The copy test reads `c.units[id]?.signature`; `TurretDef` has no `signature`, so nothing is skipped by it. I ran `tsc -p tsconfig.json` and `tsc -p tsconfig.node.json` separately: both exit 0. The report now says plainly that pushes 14 and 15 had run only the first config.
+
+### The rulings
+
+1. **Lady Angler's quote is her own key (done).** `GeneralDef.quoteKey` is optional, in the schema (`v.optional(key)`) and in both `referencedKeys` lists in `strings.test.ts`. Only she has one: `general.angler.quote`, "Ah, a nibble.". Her level sheet shows it under her name, on boss levels only (`level.role === 'boss'`). The VS screen shows it under her line, smaller. The capsule item `a_nibble` and its two strings are gone, and `shogunPreview.test.ts` checks that the Samurai build's cosmetics list is as long as live's. The float on her fan is left to her portrait, as the ruling allows. Live content gets no new field (an absent optional key), so the live hash holds.
+2. **The Samurai sky has no disc (done).** `SUN.shogun.glowOnly` takes a separate branch: one radial gradient from radius 0 out to 7 × r, fading from 0.42 alpha to 0, and no `arc` at all. I painted the bare sky layer of the Samurai Age, Medieval and Gunpowder in the browser (`skylayer-*.png`):
+   - Samurai shows a soft haze at the top right with no edge;
+   - Gunpowder keeps its disc.
+
+   `shogunSky.test.ts` records the arcs near each age's sun and catches the flag's removal.
+3. **A tagged stand-in face (mechanism done; the face breaks 7.1).**
+   - `PLACEHOLDER_GENERAL_LOOKS.angler` is tagged `placeholder: true`, and `generalLook` uses it everywhere: lair node, level sheet, Skirmish row, VS, result.
+   - `placeholderLooks.test.ts` fails while `SHOGUN_LIVE` is on and a stand-in stands. It also checks that every part is a starter part in its own slot, that tints are in range, and that she has no sun field.
+   - It lives in the UI layer, so `content/raw/avatar.ts` and the live hash do not move. That is reasonable and recorded.
+   - Her portrait is on "What remains" in the report.
+   - The look is `hair_bun`, though, which 7.1 bans by name: FIX 1.
+
+### The nits (all done or answered)
+
+- **F1 test gaps:** done. Melee, ground, raise, the draw tick and the sheathe tick are now one finding each, with three new cases: draw under a tick, sheathe under a tick, no ground tag. I mutated the draw-tick check and the ground check to `true`. Each failed its own case (2 failed, 16 passed), then I restored the file.
+- **F2 lint scope:** done.
+  - `warPath.teach.firstCut` counts as the age's, for the word lint and all four faces.
+  - Her quote is in `ANGLER_STRINGS`.
+  - The cultural list reads `names.player` (titles, bynames) and `names.online` (adjectives, nouns, titles, every given name), over 100 words in all.
+  - The presence tests assert both new keys.
+- **Her face in `AVATAR.generals`:** answered by ruling 3 (the stand-in above).
+- **Terraces on a slope fed by a stream:** answered. Per the ruling, they are on the art round's list in decisions.md and in the report's "What remains".
+- **6.1's exact colours:** done. #312C2A, #5A5F6B and #666B72 are in the age, zone and backdrop palettes, the capsule and icon colours, the glyph, rubble and the collapse profile. A grep finds none of the old values in a Samurai row. `#4a4e58` remains only in shared art outside the Samurai rows: avatar parts, the victory art and a Stone ground detail.
+- **The neighbour's shift past Gunpowder:** answered. decisions.md and "What remains" give the War Path tool a re-read of every region after Samurai. The design text still names only Gunpowder: see the nits.
+- **`WORLD_TURRET_SHEETS`:** done. It is `Record<AgeId, …> & Partial<Record<PendingAgeId, …>>`, so a live row is required again.
+- **The victory scene's rayed sun:** the builder found it and listed it for the art round. See the nits.
+
+### Off means unchanged
+
+- `SHOGUN_LIVE` and `MERGE15_LIVE` are false.
+- The pin tests pass on the trial merge: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 0 e5483d3d, merged drop 2 49d39cb0.
+- Against main, the trial merge changes nothing in `src/sim`, `src/contracts` or `src/core`.
+- In `src/ai` and `src/meta` it carries only phase 3d's `ambush` code and the `offLadder` line. Both were reviewed last round, and this push does not touch them.
+- The goldens pass in the full run.
+
+### Checks (trial merge)
+
+- `npm run typecheck`: both configs exit 0.
+- `npx eslint src tools tests` and `npx eslint .` (`npm run lint`) exit 0.
+- vitest over `src/content`, `tests/integrity`, `src/ui/components/avatar`, `src/ui/screens/vs`, `src/ui/screens/warPath`, `shogunSky.test.ts` and `shogunPreview.test.ts`: 67 files, 1,278 tests passed and 1 skipped.
+  - Three tests hit the 5 s timeout while the machine was loaded: `determinism`, `counters` "mirror duel" and `signatures.summons`. Rerun alone, all 24 of those files' tests pass.
+- Full vitest once (`heavy.sh M15`): 585 files (584 passed, 1 skipped), 11,501 tests passed and 3 skipped. This matches the report's numbers.
+
+### The previews (dev server on 5431, Playwright chromium at 844x390 and 1280x720, no console errors)
+
+Captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev7/shots/`.
+
+- **Skirmish** (`?dev=1&shogun=1#screens/modeSelect`, Set up): she sits before Echo with the AI badge, the stand-in face and the slate field. Selected, the detail reads "Lady Angler · Lure and ambush". She reads as a placeholder beside the drawn Generals, as she should. But the topknot-like bun on a plain robe reads at 56 px as a young man's chonmage, not 7.1's older castle keeper with long hair (FIX 1).
+- **Level sheet** (`#screens/warPath-shogun-boss`, tap L10): this is Lady Angler's Moat, with "Ah, a nibble." in quiet italic under her name and "AI strength V" below it. It fits at both sizes.
+- **VS** (`#screens/vs-angler`): the quote sits under the "After you." bubble at 12 to 13 px. In the gallery the VS stage passes to the result within about a second, so I measured on the builder's 1280 capture: about 2.8:1 against the backdrop (nits).
+- **Her boss node:** the portrait is in the DOM (a 71 px `ui-general` inside `.wp-node__face`), but a stretched "BOSS" tag (43 × 138 px) covers it whenever the boss is the current level. This is main's CSS, not this branch's (nits, pre-existing).
+- **Battle backdrop:** the classic backdrop picture (`backdropPreviewUrl`, `backdrops-*.png`) shows the Samurai sky with its haze and no disc. Under it there is only a flat hill line: `paintFar` and `paintMid` have no `shogun` case. Medieval shows its castle and woods, and Gunpowder its harbour (nits).
+- **The app** boots in `?dev=1&shogun=1` on the training match.
+
+### FIX items
+
+1. **Lady Angler's stand-in wears the bun 7.1 bans (S2, cultural).**
+   - **Where:** `src/ui/components/avatar/look.ts`, `PLACEHOLDER_GENERAL_LOOKS.angler`: `hair: 'hair_bun'`.
+   - **Problem:** 7.1's guards for her look say: "Her hair is long, worn straight or tied low at the back: no bun, no ornamental hairpins, no white face (Edo looks and the geisha cliché)."
+     - The stand-in draws a bun on top of the head.
+     - The code comment says the look "follows her brief's guards", and the test checks the sun field but not the hair.
+     - On her Skirmish row, level sheet, VS and result, the top bun with a plain robe reads as a topknot or an Edo look. That is the cliché the brief guards against, on the age's only Japanese character with a face.
+     - The placeholder tag keeps it out of a release, but every preview and capture shows it, and the cultural rules apply to stand-ins too.
+   - **Evidence:** `skirmish-angler-on-844.png` and `-1280.png`, `wp-sheet-844.png`, the builder's own `samurai-angler-level-1280.webp` and `samurai-vs-angler-1280.webp`.
+   - **Fix:**
+     - Use `hair_long` or `hair_tiedback`, both starter parts and both what 7.1 describes.
+     - Add a line to `placeholderLooks.test.ts` that refuses `hair_bun` and `hair_topknot` for her.
+     - While there, consider a plum cloth tint for 7.1's "plum cloth" (tint 6 is the old indigo-grey `#4a4e58`). Optional.
+     - Re-capture her rows.
+
+### Nits
+
+- **The VS quote's contrast.**
+  - **Where:** `.vs__quote` in `vs.css`.
+  - **Problem:** it is cream (#fff3dc at opacity 0.9), 12 to 13 px italic, with no stroke or shadow. On the builder's 1280 capture it measures about 2.8:1 against the backdrop, and less on a pale sky. This is the case release review F7 fixed for `.vs__personality`.
+  - **Fix:** give it the personality's ink stroke and drop (`paint-order: stroke fill; -webkit-text-stroke: 3px var(--ui-ink); text-shadow: 0 2px 0 var(--ui-ink)`), and keep it quieter by size and weight, not by opacity.
+- **The victory scene's rayed sun has no gate.**
+  - **Problem:** the shared victory art paints a filled sun with rays in the foe's half, right where Lady Angler pops up (`vs-early-1280-400.png`, then the SPLAT frame). 6.10 bans that pairing.
+  - **Status:** the builder listed it for the art round, but nothing fails if the switch goes on first.
+  - **Fix:** add it to the placeholder gate (a test that fails while `SHOGUN_LIVE` is on and the victory scene would draw its rayed sun beside a Samurai General), or give the scene the sky's glow-only sun for her now.
+- **The Samurai battle backdrop is empty above the ground.**
+  - **Problem:** `paintFar` and `paintMid` (`silhouettes.ts`, `ground.ts`) have no `shogun` case, so the classic backdrop is sky and a hill line, beside Medieval's castle and Gunpowder's harbour. This predates this push, but push 15's list of stand-ins does not name it.
+  - **Fix:** name it on "What remains" and the art round's list (the region's keep, pines and terraces in the far layer). Or paint a plain far layer in the region's vocabulary.
+- **The design text still says only Gunpowder.** `item15-samurai-age.md` 1.3 (line 149), the 4.10 gate row (line 675) and the "DESIGN text to add" name only the Gunpowder region's shifted windows. decisions.md and the report are right; fix the design text when it moves into DESIGN.
+- **Pre-existing on main, for the UI owner:**
+  - **Problem:** `.wp-node--current .wp-node__tag { top: -30px }` (two classes) beats `.wp-node__tag--boss { top: auto }` (one class). A current boss node's tag therefore gets both `top: -30px` and `bottom: -12px`, stretches to about 138 px, and hides the General's portrait in the lair. This happens on every region's boss when it is the next level, Lady Angler's included (`face-probe.png`, `wp-boss-1280.png`). It has been in main's `warPath.css` since before this branch, which adds only `.lv-head__quote` there.
+  - **Fix:** `.wp-node--current .wp-node__tag--boss { top: auto; }`.
+- **The `vs-angler` variant passes the VS stage in about a second.** On the screens page, the VS screen and its quote are hard to capture. A held variant (or a `?step` hold) would help the next review. Optional.
+
+### Verification (orchestrator's verifier, 2026-12-26)
+F1 CONFIRMED in a trial merge on main-ipy06f 6b8839a3: `PLACEHOLDER_GENERAL_LOOKS.angler` uses `hair_bun`, drawn on the crown. `hair_long` reads as long, straight hair and matches 7.1; `hair_tiedback` still leaves a small knot at the crown, so take `hair_long`.
+
+### Orchestrator (2026-12-26)
+- Fix F1 with `hair_long` and the test line refusing `hair_bun` and `hair_topknot` for her; a plum cloth tint if one fits.
+- Take the nits: the VS quote gets the personality line's ink stroke and drop (quieter by size or weight, not opacity); a SHOGUN_LIVE-gated check or a glow-only sun for the victory scene; the empty Samurai battle backdrop goes on "What remains" and the art round's list (or a plain far layer now); the design text on the regions' shift.
+- **Also fix the pre-existing boss tag bug** (approved for you, it shows on your screens): `.wp-node--current .wp-node__tag { top: -30px }` beats `.wp-node__tag--boss { top: auto }`, so a current boss node's tag stretches over the General's portrait in every region. Add `.wp-node--current .wp-node__tag--boss { top: auto; }` (or the fix that reads best), with a capture of a current boss node at 844x390 and 1280x720 before and after.
+- A held `vs-angler` screens variant for the next review would help (optional).

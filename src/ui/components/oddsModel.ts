@@ -4,11 +4,12 @@
  * what the rules use.
  *
  * Save encoding (WP7 owns it): `capsules.bag` holds the Win Capsule tiers still left in the current
- * bag as tier indices (`content.capsules.tierOrder`: 0 = Clay ... 6 = Aeon) and `capsules.bagSize` the
+ * bag as tier codes (`content.capsules.bagCodes`, the frozen seven-tier order; a retired Jade or Platinum
+ * slot of an older bag draws as Silver or Aeon, item 55 P1) and `capsules.bagSize` the
  * size of that bag (100 for a bag filled before the 2026-09-29 ladder, then the content bag size). An
  * empty bag means the next Win Capsule starts a fresh bag.
  */
-import { capsuleTierFor, usesAllAgesTable } from '@/content/capsuleTiers';
+import { bagSlotTier, capsuleTierFor, usesAllAgesTable } from '@/content/capsuleTiers';
 import type { CapsuleTables, CosmeticCollection, CosmeticCollections, Rarities } from '@/content/types';
 import type { CapsuleTier, Foil, Rarity, SaveDoc, SkinRarity } from '@/contracts';
 import { legendaryBagTiers, tierCrests } from './capsuleLook';
@@ -87,8 +88,12 @@ export interface OddsModel {
   bagSize: number;
   /** The size of the bag in progress: `capsules.bagSize` (100 for a bag from before the 2026-09-29 ladder), or a fresh bag's. */
   bagTotal: number;
-  /** The bag in progress was filled before the 2026-09-29 ladder (its size differs from today's bag). */
+  /** The bag in progress was filled before today's ladder: its size differs (the 2026-09-29 ladder), or it holds a retired tier's slots (item 55 P1). */
   legacyBag: boolean;
+  /** The bag in progress was started when a bag held `bagTotal` (100, before the 2026-09-29 ladder): it finishes with that mix. */
+  bagOldSize: boolean;
+  /** Retired tiers (Jade, Platinum) with slots still in the bag in progress, each with the live tier its slots open as (item 55 P1). */
+  bagRetired: { tier: CapsuleTier; grants: CapsuleTier }[];
   /** The tiers that always hold a Legendary, with their exact count per bag, from the top. */
   legendaryBag: { tier: CapsuleTier; n: number }[];
   /** Tiers above this one climb with summit strikes (A10). */
@@ -97,9 +102,15 @@ export interface OddsModel {
   catchUp: boolean;
   /** Tier-exclusive cosmetic sets that exist in content (none until their items ship). */
   exclusive: ExclusiveSetRow[];
-  /** The one-time "Two new capsule tiers" notice is still open (`flags['notice.capsuleLadder']`). */
+  /** The one-time ladder card ("Five capsule tiers" since item 55 P1) is still open (`flags['notice.capsuleLadder']`). */
   notice: boolean;
   dailyBp: { tier: CapsuleTier; bp: number }[];
+  /**
+   * The retired Supply Capsule (A15.4) still matters to this save: allowance is left (the test of Home's capsule
+   * info, `supplyView`), or an unopened Supply Capsule waits in the tray. Otherwise the sheet leaves its odds and its
+   * name out (item 55, design-7).
+   */
+  supplyShown: boolean;
   stackBp: { rarity: Rarity; bp: number }[];
   tiers: TierContentsRow[];
   foils: { foil: Exclude<Foil, 'none'>; bp: number }[];
@@ -136,8 +147,8 @@ export function bagLeft(capsules: CapsuleTables, bag: readonly number[]): Record
     return out;
   }
   for (const i of bag) {
-    const tier = capsules.tierOrder[i];
-    if (tier) out[tier] += 1;
+    const tier = bagSlotTier(capsules, i);
+    if (tier && tier in out) out[tier] += 1;
   }
   return out;
 }
@@ -203,6 +214,10 @@ export function oddsModel(
       };
     })
     .filter((x) => x.total > 0);
+  const bagRetired = capsules.bagCodes.flatMap((tier) => {
+    const r = capsules.retired[tier];
+    return r && save.capsules.bag.some((code) => capsules.bagCodes[code] === tier) ? [{ tier, grants: r.grants }] : [];
+  });
   const pity = save.pity;
   const p = capsules.pity;
   // Capsules already in the tray were rolled when they were earned (A6.4), so the chance shown is
@@ -240,12 +255,17 @@ export function oddsModel(
     bagLeftTotal: capsules.tierOrder.reduce((n, tier) => n + left[tier], 0),
     bagSize,
     bagTotal,
-    legacyBag: bagTotal !== bagSize,
+    // A bag from before today's ladder: its size differs (the 2026-09-29 ladder), or it still holds a Jade or
+    // Platinum slot (item 55 P1). The sheet says each on its own, only when it is true (release review D4).
+    legacyBag: bagTotal !== bagSize || bagRetired.length > 0,
+    bagOldSize: bagTotal !== bagSize,
+    bagRetired,
     legendaryBag: legendaryBagTiers(capsules),
     summitAbove: capsules.summitAbove,
     catchUp: capsules.legendaryCatchUp,
     exclusive,
     notice: flags['notice.capsuleLadder'] === true,
+    supplyShown: save.capsules.dailyBank > 0 || (save.capsules.pending ?? []).some((c) => c.kind === 'daily' && c.scriptIndex === null),
     dailyBp: capsules.tierOrder.filter((tier) => capsules.dailyOddsBp[tier] > 0).map((tier) => ({ tier, bp: capsules.dailyOddsBp[tier] })),
     stackBp: rarities.order.map((rarity) => ({ rarity, bp: capsules.stackRollBp[rarity] })),
     // The tier as the player's arena rolls it (the all-ages table from Arena 3, A6.4); no arena: the base table.

@@ -92,3 +92,113 @@ Evidence (in `S/review/j10/ml/b1i/`):
 - `vitest.log`
 
 Note (orchestrator): your newer push 3ba0c49 goes to the next round. Coordination with the item 55 package P2 UNITS (branch fix55-units, docs/design-history/item55-audit-2.md 5.2): P2 owns the eight Fleet and Future infantry scripts (antimatter_rifler, nova_thrower, star_mortar, void_skimmer, and the four on wave_trooper: Barrier Trooper, Needle Gunner, Plasma Lancer, Jetpack Trooper) and the kits kit_cosmic_wave.py and futcos_w4.py until P2 hands them over in its report. Do Modern first; for the Future batch, leave those eight units for last and re-render their sheets after P2's head change lands on main-ipy06f. The portraits (render_portraits.py, public/art/portraits) are P2's; your still re-render list stays yours: do it when you reach it, and P2 re-renders the cards its new rig lint fails on top of yours.
+
+
+## motion-lib batch 1 round 2: FIX (merge first) (REVIEW, orchestrator's local review round 6, 2026-12-26)
+
+Merge current main-ipy06f into motion-lib and resolve the conflict below (p3-marks is merged on main and owns public/art/marks/*; keep its file and re-run your tooling so your sheets agree with it). Then mark READY FOR REVIEW: <sha> in your report; the orchestrator reviews the batch 1 content (FIX round 1 and the Modern, Future and Cosmic pushes) then.
+
+## motion-lib batch 1 round 2: FIX
+
+Reviewed commit: origin/motion-lib c6036eaf, merged with --no-ff into the merge tree 50048107. The merge did not complete.
+
+### Checks run
+
+- `git worktree add --detach ... 50048107`, then `git fetch origin motion-lib` (head c6036eaf) and `git merge --no-ff --no-edit FETCH_HEAD`.
+- Result: 1 conflicted file, `public/art/marks/stone.json`. Every other path (all unit scripts, `docs/decisions.md`, the other marks files and kits) merged cleanly.
+- Per the review rules, a conflict outside `docs/decisions.md` stops the review. So I ran no typecheck, lint, vitest, dev server or battle captures this round, and I did not check the round 1 FIX items or the Modern, Future and Cosmic clip contract. The next round has to cover all of that on a clean merge.
+- I compared the conflict troop by troop using three versions: the merge base e7ef80bb, main 50048107 and the branch c6036eaf.
+
+### Why it conflicts
+
+`stone.json` stores one troop per line. Both sides changed the same block of lines:
+
+- The branch: acc66cc3 (the merge of e7ef80bb into motion-lib) re-measured the P3 mark `clips` of the nine Stone Commons whose motion changed: bolas_thrower, bonker, hide_shield, hunting_wolves, pebbler, spear_hunter, torch_runner, tuskback and woolly_rhino. It touched only `clips`. No `spots` changed, and no `walk` or `spear_set` clip changed.
+- Main: 3b94f034 (marks FIX round for review 4, the Lv 4 rule) changed only `spots`. In this file that means two crest sizes: pebbler crest 15.0 to 16.0 and spear_hunter crest 15.0 to 17.5. No `clips` changed.
+
+At field level the two sides never touch the same thing, but git sees one hunk covering lines 15 to 22 (pebbler to woolly_rhino).
+
+### FIX items
+
+**F1 (S1). The branch does not merge cleanly into the merge tree: `public/art/marks/stone.json` conflicts.**
+- Where: `public/art/marks/stone.json`, one hunk (pebbler through woolly_rhino).
+- Problem: `git merge --no-ff FETCH_HEAD` on 50048107 stops with CONFLICT (content). Taking either side wholesale is wrong:
+  - Taking "ours" (main) throws away the re-measured mark anchors of pebbler and spear_hunter, plus the branch-side lines of pelt_rager through woolly_rhino in the hunk. The tier 4/7/10 marks would then drift off the new idle, attack, hit and die poses.
+  - Taking "theirs" (branch) silently undoes main's accepted review-4 crest sizes for pebbler (16.0) and spear_hunter (17.5).
+- Fix: merge current main (50048107 or later) into motion-lib. Resolve the hunk by taking the branch side for all eight lines, then set the crest (`"id":"crest"`, tier 7) `size` back to main's values: 16.0 on pebbler and 17.5 on spear_hunter. Leave every `clips` entry as the branch has it.
+  - Check that the result is valid JSON.
+  - Check that `src/visuals/test/levelMarks.test.ts` and `src/visuals/test/levelMarksAges.test.ts` pass (crestMin 14 and token/crest under 0.72 both hold: 7.5/16 and 7.5/17.5).
+  - Spot-check pebbler and spear_hunter at tier 7 on the dev marks page so the bigger crest still sits right on the re-measured anchors.
+  - Push the merge, then re-request review.
+
+### Not reviewed this round (carry to round 3)
+
+- The round 1 FIX items: the horse falls including the Cuirassier, the Pikeman, the stills, the spriteStrip test.
+- The clip contract for Modern (bc44e75d), Future (3df9b216) and Cosmic (ed3c3954). Every attack must keep durationMs, impactAt, frames and anchors. Walks, feet, height, anchors and gait must be unchanged. No clip may be removed and no signature sheet changed, including the c6036eaf Barrier Trooper restore.
+- Motion quality in a real battle at 844x390 and 1280x720, at least two troops per new age.
+- Sim and content hashes.
+
+### Nits
+
+None.
+
+## motion-lib batch 1 round 2 (REVIEW, orchestrator's local review, 2026-12-26): PASS, merged
+
+145c1eca (head 8ba6f3c7) is merged on main-ipy06f. Every round 1 and push 4 FIX item is fixed; the clip contract holds across all 370 changed sheets; sim and content are untouched (SIM_VERSION 10.0.0, content 7261ed9b). The answered request moved to docs/requests/done/.
+
+Batch 2 notes (take them in your next batch, not now): the Future and Cosmic machines' baked ground dust lands two frames after the contact (frame 6 or 5 instead of 4; about 200 ms late live: Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank, Void Skimmer); the Asteroid Golem's slump rebounds above its standing height (cap it at the pre-sit height); the thrown riders hang still about 165 ms through the horse's held tipping step (keep them moving along the arc); the crumple deaths (Sandbag Carrier, Nova Thrower) curl up from the torso after lying flat; the Cave Pup still shares the Hunting Wolves' death; 66 extras sheets lost their empty poseSheet/drop keys (harmless). Evidence under the reviewer's ev_*.jpg (orchestrator scratch). Write DONE at the top of your report for batch 1; the orchestrator sends the GO for batch 2.
+
+## GO batch 2 and batch 3 (orchestrator, 2026-12-26 18:00 UTC)
+
+GO batch 2, then batch 3. Merge origin/main-ipy06f into motion-lib first (it now carries batch 1, P3's marks for every age, R4 and the R5 candidate).
+
+1. **First push: the batch 2 notes for the Future and Cosmic machines only** (the baked ground dust two frames late on the Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank and the rest you listed). Push it on its own, early: ART-3 (a new cloud builder, branch d3-art) renders drop 3's Hover Tank `charge` from your fixed script and waits for this push to be merged.
+2. **Batch 2, march gaits (C8):** the armoured and pike infantry of every age (Hoplite, Phalangite, Shield Bearer, Footman, Pikeman, Greatsword Knight and their later-age counterparts), one push per two ages. Walks keep their speed, stride length and foot contacts as the sim reads them; the change is weight, rhythm and the shield and pike carriage.
+3. **The other batch 2 notes:** the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the Cave Pup's own fall (it should not share the Hunting Wolves' death), the 66 extras sheets' dropped empty keys.
+4. **Batch 3:** Stone and Bronze Rares, Epics and Legendaries (the audit's per-troop rows, C2 heavy deaths for beasts and mounts, `ready` loops for their melee troops), one push per age.
+
+Who else touches the art now, so you stay out of each other's files:
+- **MOTION-B45** (new cloud builder, branch motion-b45) does batches 4 and 5: the Medieval, Gunpowder, Industrial and Modern Rares, Epics and Legendaries. It leaves every troop on your batch 2 list until your batch 2 push for that age is merged on main-ipy06f.
+- **ART-3** (branch d3-art) adds drop 3's pose clips in their own sheets (`<slug>.sig3.*`) for the Tankette, Sandbag Carrier, Barrier Trooper, Hover Tank, Can Opener and Board Bandit, plus the primed anchors. It edits those units' scripts only to add the drop-only clips.
+- If a library change in moves.py would move troops outside your batches, say so in the report and keep the change opt-in per troop, so the other two builders' renders stay valid.
+
+Reviews: a cloud reviewer, REV-MOTION, now reviews your pushes and the other two builders'; its verdicts reach you here, in this file, as before. Mark each push READY FOR REVIEW <commit> at the top of your report.
+
+## motion-lib batch 2 push 11 (dc8829da) (REV-MOTION): PASS
+
+Reviewed: dc8829da (report f2a391ab), the Future and Cosmic machines' death dust. Compared against origin/main-ipy06f in a worktree.
+
+**Scope.**
+- The six unit scripts each change only the frame key of their `ground_dust` overlay. The Hover Bike's second puff moves from frame 8, which its clip does not have, to frame 6.
+- The sheets of those six units change (plus the Walker Mech's Kaiju skin), and so does `unitSheetPixels.gen.ts`.
+- No other live sheet changed. No sim, content or src code changed. It merges cleanly into main-ipy06f 6b8839a3.
+
+**Clip contract.**
+- Sheet JSON is valid. Only the Walker Mech's two JSONs moved, and only in atlas positions: 52 `x`/`y` changes and 4 frame widths of the dust frames. Every clip's `sequence`, `durationsMs`, anchors and `fx` match main.
+- `check_timing.mjs`: the motion-lib units are unchanged. The only lines it lists are ART-3's three pose clips, which main-ipy06f merged after this branch was cut.
+- I compared every frame's pixels against main. Only die frames 4 and 6 change in content. The other frames differ by at most a few dozen palette pixels, which is re-encode noise you cannot see.
+
+**Motion.** The baked dust now sits on the contact frame. On all six units it starts at exactly the runtime `fx.dust_poof` time in each die clip's `fx`:
+
+| Unit | Dust starts |
+|---|---|
+| Walker Mech | 607 ms |
+| Crab Mech | 542 ms |
+| Hover Bike | 455 ms and 637 ms |
+| Hover Tank | 392 ms |
+| Swarmling | 384 ms |
+| Void Skimmer | 441 ms |
+
+- Die strips before and after (`docs/reviews/rev-motion/ml-p11-die-strips-future.jpg`, `...-cosmic.jpg`; main on top, branch below in each pair): the puff now lands with the knees, belly or hull on the ground, not on the settle.
+- Live capture at 844x390 and 1280x720, the same seed on both builds (three machines per side, Future and Cosmic): the Hover Tank's dust now shows on the step the hull lands, one step earlier than on main. Evidence: `docs/reviews/rev-motion/ml-p11-hover-tank-dust-844.jpg` (main on top). Everything outside the dust is identical frame for frame.
+
+**Checks on dc8829da.** typecheck 0, lint 0. `vitest run src/visuals tests/integrity`: 91 files, 4,384 passed, 1 skipped.
+
+**Nits:**
+1. Void Skimmer `die` (pre-existing, not this push): after the sit on frame 4 (441 ms), frame 5 lifts him back to almost his standing height before he pitches forward. This is the same rock-back as the Harpoon Gunner nit of batch 1. Keep the rise to a few lu, or spread it over two steps, when the Cosmic Rares and the other batch 2 notes come round.
+2. The `ground_dust` puffs read as a row of near-equal beige discs drawn in front of the body: Walker Mech frame 4, Hover Tank frame 4 over its skirt. At game scale it passes. On the card stage it looks generic. When the library next moves, vary the puff sizes and let some puffs sit behind the feet or hull.
+
+ART-3 can render the Hover Tank's drop clips from this script once it is merged.
+
+### Orchestrator (2026-12-26)
+Merged on main-ipy06f. ART-3 renders the Hover Tank's drop clip from it now. Take the two nits with the Cosmic Rares and the other batch 2 notes.

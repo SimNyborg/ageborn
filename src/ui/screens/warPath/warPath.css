@@ -93,7 +93,7 @@
   max-width: 100%;
   min-height: 44px;
   padding: 2px var(--ui-s3) 2px 2px;
-  border: 1px solid rgba(107, 120, 144, 0.55);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-scrim);
   color: var(--ui-text);
@@ -222,10 +222,10 @@
   width: 272px;
   height: 56px;
   padding: 0 var(--ui-s3) 0 6px;
-  border: 1px solid rgba(107, 120, 144, 0.7);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.94), rgba(26, 31, 41, 0.96));
-  box-shadow: var(--ui-e3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ui-e3);
   color: var(--ui-text);
   text-align: left;
   cursor: pointer;
@@ -478,6 +478,59 @@
     opacity: 1;
   }
 }
+/* Item 15: a chapter's banner inside a region (furled until the chapter opens, then it unfurls). */
+.wp-chapterBanner {
+  position: absolute;
+  transform: translate(-30%, -90%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+}
+.wp-chapterBanner svg {
+  display: block;
+  overflow: visible;
+}
+.wp-chapterBanner__cloth {
+  transform-origin: 24px 12px;
+  transform: scale(0.35, 0.7);
+  filter: saturate(0.35) brightness(0.8);
+  transition:
+    transform var(--ui-dur-large) var(--ui-ease-standard),
+    filter var(--ui-dur-large) var(--ui-ease-standard);
+}
+.wp-chapterBanner.is-open .wp-chapterBanner__cloth {
+  transform: none;
+  filter: none;
+}
+.wp-chapterBanner.is-opening .wp-chapterBanner__cloth {
+  animation: wp-chapter-unfurl 700ms var(--ui-ease-out) both;
+}
+@keyframes wp-chapter-unfurl {
+  0% {
+    transform: scale(0.35, 0.7);
+    filter: saturate(0.35) brightness(0.8);
+  }
+  60% {
+    transform: scale(1.06, 1);
+  }
+  80% {
+    transform: scale(0.97, 1);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-chapterBanner.is-opening .wp-chapterBanner__cloth {
+    animation: none;
+  }
+}
+.wp-regionName__over {
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / 1 var(--ui-font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .wp-regionName {
   position: absolute;
   z-index: 3;
@@ -553,10 +606,16 @@
     transform: translateY(-2px);
   }
 }
-.wp-node:focus-visible .wp-node__face {
+/* Keyboard focus (item 59): the UI's drawn frame round the node's face, not round its hit box. */
+:root[data-kbd] .wp-node:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+:root[data-kbd] .wp-node:focus-visible .wp-node__face {
   box-shadow:
     0 0 0 3px #1b140d,
-    0 0 0 6px #fff,
+    0 0 0 6px var(--ui-primary-light),
+    0 0 0 9px #1b140d,
     0 6px 10px rgba(0, 0, 0, 0.5);
 }
 .wp-node__num {
@@ -646,7 +705,7 @@
   height: 24px;
   border-radius: 50%;
   background: #1a1f29;
-  box-shadow: 0 0 0 2px #6b7890;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #c3bcae;
 }
 .wp-node.is-mist {
@@ -755,6 +814,12 @@
 }
 .wp-star.is-on {
   color: #ffd23a;
+}
+/* design-8: stars carried from Conquest on a node not beaten yet are drawn as gold outlines on the empty star
+   (round 3 nit 1), so they read as carried, not cleared, next to a beaten node's filled stars. */
+.wp-node__stars.is-carried .wp-star.is-on path {
+  stroke: #ffd23a;
+  stroke-width: 1.9;
 }
 .wp-star.is-stamp {
   animation: wp-stamp 220ms var(--ui-ease-back) both;
@@ -1099,34 +1164,42 @@
   z-index: 24;
   pointer-events: none;
 }
-.wp-unlock__dim {
+/* The rings, the highlight and the line draw in the shell, over the tab bar (item 59: a tab's ring and line were
+   under it); the dim stays in the screen, under the Battle dock. */
+.wp-unlock--over {
+  z-index: 30;
+}
+.wp-unlock__dim,
+.wp-unlock__hl {
   position: absolute;
   border-radius: var(--ui-r-md);
-  box-shadow:
-    0 0 0 3px #ffe39a,
-    0 0 22px 6px rgba(255, 211, 102, 0.6),
-    0 0 0 200vmax rgba(6, 8, 12, 0.5);
+}
+.wp-unlock__dim {
+  box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0.5);
   animation: wp-dim 1200ms var(--ui-ease-standard) both;
 }
+/* the highlight is the moment itself, the one place a glow is a signal (ART-8) */
+.wp-unlock__hl {
+  box-shadow:
+    0 0 0 3px #ffe39a,
+    0 0 22px 6px rgba(255, 211, 102, 0.6);
+  animation: wp-hl 1200ms var(--ui-ease-standard) both;
+}
 @keyframes wp-dim {
-  0% {
-    box-shadow:
-      0 0 0 0 #ffe39a,
-      0 0 0 0 rgba(255, 211, 102, 0),
-      0 0 0 200vmax rgba(6, 8, 12, 0);
+  0%,
+  100% {
+    box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0);
   }
   18%,
   60% {
-    box-shadow:
-      0 0 0 3px #ffe39a,
-      0 0 22px 6px rgba(255, 211, 102, 0.6),
-      0 0 0 200vmax rgba(6, 8, 12, 0.5);
+    box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0.5);
   }
-  100% {
+}
+@keyframes wp-hl {
+  0% {
     box-shadow:
-      0 0 0 3px #ffe39a,
-      0 0 22px 6px rgba(255, 211, 102, 0.6),
-      0 0 0 200vmax rgba(6, 8, 12, 0);
+      0 0 0 0 #ffe39a,
+      0 0 0 0 rgba(255, 211, 102, 0);
   }
 }
 .wp-unlock__ring {
@@ -1164,7 +1237,8 @@
   min-width: 260px;
   max-width: 340px;
   padding: var(--ui-s2) var(--ui-s2) var(--ui-s2) var(--ui-s3);
-  border: 1px solid #ffe39a;
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-top: 3px solid var(--ui-primary-light);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface-1);
   box-shadow: var(--ui-e5);
@@ -1192,10 +1266,12 @@
   flex: none;
   padding: 2px 6px;
   border-radius: var(--ui-r-sm);
-  background: var(--ui-good);
+  background: var(--ui-new);
   color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ui-ink);
+  /* sentence case, as the line beside it (item 55 ui-11) */
   font: 800 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .wp-unlock__text {
   flex: 1;
@@ -1227,7 +1303,7 @@
 .lv-head__portrait .ui-general {
   border-radius: var(--ui-r-md);
   overflow: hidden;
-  box-shadow: 0 0 0 2px var(--ui-edge), var(--ui-e2);
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim), var(--ui-e2);
 }
 .lv-head__ai {
   position: absolute;
@@ -1301,7 +1377,7 @@
   align-items: stretch;
   gap: var(--ui-s2);
   padding: var(--ui-s2);
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface-2);
 }
@@ -1438,7 +1514,7 @@
   width: 100%;
   min-height: 64px;
   padding: var(--ui-s2) var(--ui-s3);
-  border: 1px solid rgba(107, 120, 144, 0.55);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface-2);
   color: var(--ui-text);
@@ -1541,7 +1617,7 @@
   gap: 4px;
   min-height: 36px;
   padding: 0 var(--ui-s3) 0 var(--ui-s2);
-  border: 1px solid rgba(255, 210, 58, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-scrim);
   color: #ffd23a;

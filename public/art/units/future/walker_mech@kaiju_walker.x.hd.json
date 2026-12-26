@@ -26,7 +26,7 @@
   },
   "walker_mech@kaiju_walker_attack_b_01_team": {
    "frame": {
-    "x": 1367,
+    "x": 1363,
     "y": 333,
     "w": 163,
     "h": 273
@@ -74,7 +74,7 @@
   },
   "walker_mech@kaiju_walker_attack_b_02_team": {
    "frame": {
-    "x": 2294,
+    "x": 2290,
     "y": 329,
     "w": 196,
     "h": 267
@@ -122,8 +122,8 @@
   },
   "walker_mech@kaiju_walker_attack_b_03_team": {
    "frame": {
-    "x": 2494,
-    "y": 328,
+    "x": 2490,
+    "y": 329,
     "w": 192,
     "h": 260
    },
@@ -170,7 +170,7 @@
   },
   "walker_mech@kaiju_walker_attack_b_04_team": {
    "frame": {
-    "x": 646,
+    "x": 642,
     "y": 334,
     "w": 159,
     "h": 283
@@ -362,7 +362,7 @@
   },
   "walker_mech@kaiju_walker_attack_b_08_team": {
    "frame": {
-    "x": 968,
+    "x": 964,
     "y": 334,
     "w": 200,
     "h": 273
@@ -410,7 +410,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_01_team": {
    "frame": {
-    "x": 809,
+    "x": 805,
     "y": 334,
     "w": 155,
     "h": 274
@@ -458,7 +458,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_02_team": {
    "frame": {
-    "x": 1172,
+    "x": 1168,
     "y": 333,
     "w": 191,
     "h": 273
@@ -554,7 +554,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_04_team": {
    "frame": {
-    "x": 2079,
+    "x": 2075,
     "y": 330,
     "w": 211,
     "h": 269
@@ -602,7 +602,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_05_team": {
    "frame": {
-    "x": 1914,
+    "x": 1910,
     "y": 330,
     "w": 161,
     "h": 271
@@ -652,15 +652,15 @@
    "frame": {
     "x": 461,
     "y": 334,
-    "w": 181,
+    "w": 177,
     "h": 291
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
+    "x": 232,
     "y": 177,
-    "w": 181,
+    "w": 177,
     "h": 291
    },
    "sourceSize": {
@@ -698,7 +698,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_07_team": {
    "frame": {
-    "x": 1534,
+    "x": 1530,
     "y": 330,
     "w": 203,
     "h": 272
@@ -746,7 +746,7 @@
   },
   "walker_mech@kaiju_walker_attack_c_08_team": {
    "frame": {
-    "x": 1741,
+    "x": 1737,
     "y": 330,
     "w": 169,
     "h": 272
@@ -841,7 +841,7 @@
    "visualId": "unit.walker_mech@kaiju_walker",
    "name": "Walker Mech",
    "heightLu": 120,
-   "widthLu": 65.9,
+   "widthLu": 63.8,
    "pxPerLu": 2.46,
    "feetPx": [
     292,
