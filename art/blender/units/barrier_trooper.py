@@ -167,7 +167,7 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return arms((-2.0, 21.0 + 0.6 * lag), -120.0 + 6 * lag, (8.0, 28.0 + 1.0 * lag))
-    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.25,
+    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.45,
                      extra=extra, report=report)
 
 

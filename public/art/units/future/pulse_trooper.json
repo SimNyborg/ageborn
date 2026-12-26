@@ -267,7 +267,7 @@
   "pulse_trooper_idle_05_team": {
    "frame": {
     "x": 1672,
-    "y": 203,
+    "y": 201,
     "w": 56,
     "h": 64
    },
@@ -314,18 +314,18 @@
   },
   "pulse_trooper_walk_00_team": {
    "frame": {
-    "x": 1792,
-    "y": 52,
+    "x": 1836,
+    "y": 197,
     "w": 48,
-    "h": 71
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 86,
+    "y": 87,
     "w": 48,
-    "h": 71
+    "h": 70
    },
    "sourceSize": {
     "w": 257,
@@ -341,15 +341,15 @@
     "x": 1549,
     "y": 2,
     "w": 88,
-    "h": 98
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 86,
-    "y": 78,
+    "y": 79,
     "w": 88,
-    "h": 98
+    "h": 97
    },
    "sourceSize": {
     "w": 257,
@@ -362,17 +362,17 @@
   },
   "pulse_trooper_walk_01_team": {
    "frame": {
-    "x": 1939,
-    "y": 125,
-    "w": 46,
+    "x": 1999,
+    "y": 141,
+    "w": 45,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
+    "x": 89,
     "y": 85,
-    "w": 46,
+    "w": 45,
     "h": 71
    },
    "sourceSize": {
@@ -458,8 +458,8 @@
   },
   "pulse_trooper_walk_03_team": {
    "frame": {
-    "x": 1888,
-    "y": 130,
+    "x": 1999,
+    "y": 2,
     "w": 47,
     "h": 71
    },
@@ -506,18 +506,18 @@
   },
   "pulse_trooper_walk_04_team": {
    "frame": {
-    "x": 1836,
-    "y": 197,
+    "x": 1888,
+    "y": 2,
     "w": 48,
-    "h": 71
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 86,
+    "y": 87,
     "w": 48,
-    "h": 71
+    "h": 70
    },
    "sourceSize": {
     "w": 257,
@@ -531,17 +531,17 @@
   "pulse_trooper_walk_05": {
    "frame": {
     "x": 1640,
-    "y": 104,
+    "y": 103,
     "w": 88,
-    "h": 95
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 84,
-    "y": 78,
+    "y": 79,
     "w": 88,
-    "h": 95
+    "h": 94
    },
    "sourceSize": {
     "w": 257,
@@ -554,10 +554,10 @@
   },
   "pulse_trooper_walk_05_team": {
    "frame": {
-    "x": 1989,
-    "y": 63,
+    "x": 1888,
+    "y": 195,
     "w": 46,
-    "h": 70
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 88,
     "y": 85,
     "w": 46,
-    "h": 70
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -579,7 +579,7 @@
   "pulse_trooper_walk_06": {
    "frame": {
     "x": 1549,
-    "y": 104,
+    "y": 103,
     "w": 87,
     "h": 97
    },
@@ -605,7 +605,7 @@
     "x": 1192,
     "y": 209,
     "w": 46,
-    "h": 73
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 89,
     "y": 80,
     "w": 46,
-    "h": 73
+    "h": 74
    },
    "sourceSize": {
     "w": 257,
@@ -635,7 +635,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 86,
-    "y": 70,
+    "y": 69,
     "w": 90,
     "h": 101
    },
@@ -698,8 +698,8 @@
   },
   "pulse_trooper_attack_00_team": {
    "frame": {
-    "x": 1844,
-    "y": 2,
+    "x": 1792,
+    "y": 52,
     "w": 57,
     "h": 59
    },
@@ -794,8 +794,8 @@
   },
   "pulse_trooper_attack_02_team": {
    "frame": {
-    "x": 1903,
-    "y": 65,
+    "x": 1888,
+    "y": 76,
     "w": 59,
     "h": 56
    },
@@ -842,8 +842,8 @@
   },
   "pulse_trooper_attack_03_team": {
    "frame": {
-    "x": 1905,
-    "y": 2,
+    "x": 1853,
+    "y": 136,
     "w": 60,
     "h": 55
    },
@@ -890,8 +890,8 @@
   },
   "pulse_trooper_attack_04_team": {
    "frame": {
-    "x": 1888,
-    "y": 205,
+    "x": 1951,
+    "y": 77,
     "w": 55,
     "h": 60
    },
@@ -938,8 +938,8 @@
   },
   "pulse_trooper_attack_05_team": {
    "frame": {
-    "x": 1947,
-    "y": 202,
+    "x": 1993,
+    "y": 216,
     "w": 52,
     "h": 54
    },
@@ -986,8 +986,8 @@
   },
   "pulse_trooper_attack_06_team": {
    "frame": {
-    "x": 1989,
-    "y": 137,
+    "x": 1938,
+    "y": 202,
     "w": 51,
     "h": 61
    },
@@ -1034,8 +1034,8 @@
   },
   "pulse_trooper_attack_07_team": {
    "frame": {
-    "x": 1989,
-    "y": 2,
+    "x": 1938,
+    "y": 141,
     "w": 57,
     "h": 57
    },
@@ -1131,7 +1131,7 @@
   "pulse_trooper_hit_00_team": {
    "frame": {
     "x": 1605,
-    "y": 205,
+    "y": 204,
     "w": 63,
     "h": 57
    },
@@ -1179,7 +1179,7 @@
   "pulse_trooper_hit_01_team": {
    "frame": {
     "x": 1540,
-    "y": 205,
+    "y": 204,
     "w": 61,
     "h": 59
    },
@@ -1226,8 +1226,8 @@
   },
   "pulse_trooper_hit_02_team": {
    "frame": {
-    "x": 1844,
-    "y": 65,
+    "x": 1940,
+    "y": 2,
     "w": 55,
     "h": 61
    },
@@ -1959,35 +1959,35 @@
       "muzzle": [
        [
         50.4,
-        40.9
+        40.4
        ],
        [
         47.6,
-        46.0
+        45.6
        ],
        [
         49.6,
-        48.1
+        48.2
        ],
        [
         51.4,
-        46.9
+        47.0
        ],
        [
         50.4,
-        40.9
+        40.4
        ],
        [
         45.9,
-        45.1
+        44.7
        ],
        [
         47.1,
-        46.7
+        46.8
        ],
        [
         49.7,
-        45.8
+        46.0
        ]
       ]
      },
