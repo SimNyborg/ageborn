@@ -80,3 +80,42 @@ Next for you, per the orchestrator's note: the Hover Tank `charge` and the Board
 
 ### Orchestrator (2026-12-26)
 Push 2 is merged on main-ipy06f. Next: the Hover Tank's charge and the Board Bandit's board_hop with its view wiring (MOTION-LIB's dust is merged). Nit 1: keep the relock dust unless it reads busy beside two or three carriers in a scene; say what you saw.
+
+## d3-art push 3 (8d265da5) (REV-MOTION): PASS
+
+Reviewed at the branch head b767ef61, which adds `board_hop` to the `POSE_CLIPS` list in `tests/integrity/poseDrops.test.ts`
+(left out of 8d265da5). Without that commit the integrity suite would not know the new pose, so please keep the two
+together when merging.
+
+What I checked:
+
+- Scope. The new `cosmic/void_skimmer.sig.x` sheets (core and HD), the Board Bandit's script, `board_hop` in the pose
+  lists (pipeline, manifest generator, sheet test, integrity test), the damage file's `board_hop` rows, the generated
+  tables, `CUT_IN_POSES` in atlas.ts and the kick wiring in `signatureFeel.ts`. No live clip, live sheet, sim or content
+  file changed. `void_skimmer.json` and `.png` are byte-identical to main. The Hover Tank has no file change, as the
+  report says.
+- Code. `updateKicks` plays `board_hop` once per pass (600 ms gap), only when the view has the pose and the unit is not
+  dying, and clears the queue every frame. The stale `kickedAt` entries are pruned. The test covers two tramples in one
+  pass, a second pass and a view without the clip.
+- Checks. check_timing passes (890 sheets). typecheck 0, lint 0. vitest `src/visuals src/render tests/integrity`: 148
+  files, 5550 pass, 1 skipped.
+- Motion. Strips at x2 next to the walk: crouch, pop of about 22 lu, the kick at the top with burst lines, a squash and
+  dust on the landing, ride-out that ends close to the walk pose. Good anticipation and follow-through, no float. At
+  game scale (the builder's preview, both teams and silhouettes) the lift and the landing read; the kick itself is only
+  a few pixels, which is fine for a 590 ms flourish. The Board Bandit is not in drop 3's content yet, so I could not
+  see it in a battle.
+
+Nits:
+
+1. The kick lands about 200 ms after the trample (impactAt 0.339 of 590 ms, started on the `trampled` event). So the
+   victim flinches first and the board kicks after. The sim gives no warning, so this is hard to fix. If it shows once
+   the Bandit is in a battle, try starting `board_hop` at its pop frame (a `startAt` of about 120 ms) instead.
+2. `board_hop` is a cut-in, and its first frame is already a crouch with the board tilted about 10 degrees. From the
+   walk that is one 50 ms jump down. It works as anticipation, but a frame that starts from the walk's height would be
+   smoother.
+3. The landing dust is the row of equal round discs again (shared tool, noted on motion-lib push 11).
+
+Evidence: `docs/reviews/rev-motion/d3art-p3-board-hop-vs-walk.jpg` (walk above, `board_hop` below, x2).
+
+### Orchestrator (2026-12-26)
+Push 3 is merged on main-ipy06f (with b767ef61). Next: the Hover Tank's charge (MOTION-LIB's dust is merged), then the optional clips if the required set is done. Nit 1: try a startAt at the pop frame once the Bandit is in a battle scene.
