@@ -1,6 +1,78 @@
 # Cloud builder FIX-ALBUM: report
 
-DONE. REV-ALBUM passed round 2 (merge-ready 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4); no "DONE fix-album" line came within 3 hours of the last push, so polling stopped. Its two round-2 nits (a wheel over the bar is ignored like a touch; fallback sizes stay until the next re-measure) are non-blocking and left as they are, so the passed commit stays the one to merge. CI's WebKit run on main-ipy06f is the final check.
+## Round 3
+
+READY FOR REVIEW: 94a46a193c7b6357893d1059f1a14192a33e4516 round 3 (docs/feedback/fix-album.md "Round 3"): the album jump made lighter on slow engines (one-frame measuring pass, short glide, memoized sections, frame-capped check), album.spec split, engine case no-measure, portrait request; merged with origin/main-ipy06f
+
+### What failed
+
+Runs 51861690682 and 51861738438 (job logs read; the `playwright-report` artifacts cannot be downloaded from this
+session either, the artifact host is blocked, and no WebKit exists here). Every failure is a **30 s test timeout**,
+not a wrong landing: `album.spec` (1280x720) ran out during a poll or a click after the Missing filter, and the
+`interrupted` engine case ran out in its 1 s hold check. A `page.evaluate` or click "timing out" there is the test's
+whole budget ending while the page was busy, not one call hanging for 30 s.
+
+### Root cause (measured on Chromium with the CPU throttled 4-6x)
+
+After every jump the page stays busy for seconds, and one test packed a boot, six jumps and a filter into one 30 s
+budget. Where the work goes (CPU profile of one jump, 6x): about half native layout and paint, the rest mostly the
+portraits sharpening (`watchPortraitBox` forcing layout through `clientWidth`, the composite's `toDataURL` and
+`drawImage`) and the tiles re-rendering. Four parts of that came from my jump:
+
+1. **The measuring pass was held for the whole smooth scroll** (since round 1). With all 272 tiles laid out, each
+   layout a frame needed (the portraits read their boxes every frame) laid out the whole album. In WebKit, which paints
+   in software in CI, it also meant painting the 208 Missing tiles with their CSS `filter` along the whole path, which
+   matches where CI failed (the jump after Missing, at 1280x720). Fix: the pass lasts one frame. In the frame after it
+   is applied, `measured` keeps every section's height (all read before any is written) and drops the class, and only
+   then does the scroll start, over lazy sections whose sizes are already right.
+2. **The smooth scroll crossed the whole album.** On a slow engine the portraits' fling guard (rest = 120 ms without a
+   scroll event) reads every long frame as rest, so tiles the scroll only passes over start their full sizes, which
+   makes the next frame longer still. Fix: a long jump goes instantly to within 0.75 screens of the target
+   (`GLIDE_SCREENS`) and glides in from there. The guard itself is not my file: request filed
+   (`docs/requests/fix-album-portrait-fling.md`).
+3. **Every change of the lit chip re-made all 272 tiles** (at the tap and for every section a scroll passes). Fix: the
+   sections are memoized on what they show.
+4. **A real landing bug on slow frames:** the check after the scroll had a 500 ms cap, which on 250 ms frames ended it
+   after two frames, before the sections near the landing drew in. The engine case `no-measure` caught it at 4x
+   (+1189 px, still there 1 s later). Fix: capped at 40 frames, with a timer (4 s) only for a hidden tab where frames
+   stop. A unit test on 250 ms frames fails with the old cap.
+
+Not caused by the jump, and not fixed here: each landing still costs the portraits' sharpening (a few seconds at 6x),
+which is why the request matters for slow devices.
+
+### Tests
+
+- `album.spec.ts` is split per size into "the first jump after the album opens lands" (four jumps) and "after a filter
+  the next jump measures again and lands" (one jump to measure, the filter, two jumps). Every check is kept; nothing is
+  skipped and no timeout is longer.
+- `album-jump-engines.spec.ts`: `late-layout` (the class landing 50 ms late) no longer fits a one-frame pass. It becomes
+  `no-measure` (the pass has no effect at all, and no scroll anchoring), which is stricter. Six cases, each with the
+  1 s hold check.
+- `albumJump.test.ts`: 22 tests (new: `measured` runs in the measuring frame before the target is read and before the
+  scroll, a cancel before that frame runs nothing, the glide start, slow frames, the frame cap).
+
+### Numbers (Chromium; no WebKit here)
+
+| Run | Result |
+|---|---|
+| both specs, unthrottled, `--repeat-each=10` | 100/100 passed |
+| both specs, CPU 4x, `--repeat-each=5`, 1 worker | 50/50 passed |
+| both specs, CPU 6x, `--repeat-each=5`, 1 worker | 48/50 passed; 2 were 30 s budget timeouts (no-measure, filter test at 1280x720), no wrong landing |
+| round-2 code, CPU 6x, one album.spec as before, 2 workers, `--repeat-each=3` (before the split) | 5 of 6 album.spec runs timed out, the symptom CI shows |
+
+Frames during the measured jumps, 6x (rAF over 2 s, two runs each, new vs round 2):
+first jump 13-16 frames vs 8-10, longest 1000-1117 ms vs 1217-1333 ms; the jump after the filter 16-20 frames vs 11-14,
+longest 450-633 ms vs 867-1000 ms.
+
+Per-step wall time of the old single album.spec at 6x, 1 worker: 844x390 about 31 s vs 38 s (round 2); 1280x720 about
+42 s for both. A whole run with real clicks: about 35 s vs 40-44 s of long tasks.
+
+Checks: typecheck and lint clean; `vitest src/ui` 1149 pass (after the merge); both album specs 10/10 after the merge.
+Captures at 844x390 and 1280x720 of a long jump (mid-glide and settled): the age lands under the bar with its chip lit,
+and the glide is short and smooth.
+
+What I cannot show here: WebKit itself. CI's WebKit run after the merge is the check. If it still runs out of time, the
+portraits' request is the next lever, not the jump.
 
 ## Round 2
 
