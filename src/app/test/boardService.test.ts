@@ -114,8 +114,13 @@ function replay(): ReplayDoc {
 }
 
 async function settle(): Promise<void> {
-  // SubtleCrypto answers on a later task, not a microtask
-  for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+  // SubtleCrypto answers on a later task, not a microtask, and on a busy machine several tasks later: queue a digest
+  // of our own behind the service's, then let their continuations run, a few rounds deep (a full run under load
+  // once read the fake server before the service's row id was ready).
+  for (let round = 0; round < 3; round += 1) {
+    await globalThis.crypto.subtle.digest('SHA-256', new Uint8Array(1));
+    for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+  }
 }
 
 async function joined(o: Parameters<typeof setup>[0] = {}) {
