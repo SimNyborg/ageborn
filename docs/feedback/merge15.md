@@ -746,3 +746,6 @@ None.
 
 ### Orchestrator (2026-12-26)
 Push 17 is merged on main-ipy06f (7759b57d). Take the loss-moon nit into your next phase (the gate should cover sun(loss) too). Next for item 15, per your plan: the phases that remain before the switch-on (the report's "What remains"), each with a READY line.
+
+## merge15 push 18 (338d6a1d) (orchestrator's local review, 2026-12-26): PASS, merged
+The gate now reads win, draw and loss, and the docstring says when to delete it. Test-only change; it passes. Carry on with phase 4 as planned in your report.
