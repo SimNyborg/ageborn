@@ -1,5 +1,7 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 01619d2e (A3 FIX 1, and the A2 sheets rebuilt CELT-only)
+READY FOR REVIEW f067a771 (D8 nits)
 READY FOR REVIEW 3994bcb2 (Crest Helm, the orchestrator's addition)
 READY FOR REVIEW 5be8a8b8 (D9 nits)
 READY FOR REVIEW 0b9cebe9 (A2)
@@ -76,7 +78,8 @@ READY FOR REVIEW 0c225106
   painting gives exact control of the ink edge, the cel bands and the joints. The result still comes out of
   `backdrop.py`, deterministic, through the same install.
 - 2.0 px per lu, not the unit sheets' 2.46: 2.46 would make the ground 4232 px wide, over the 4096 px texture limit
-  of many phone GPUs. 2.0 matches a retina desktop (about 1.8 device px per lu) and is close to a 3x phone (2.7).
+  of many phone GPUs. 2.0 matches a retina desktop (about 1.8 device px per lu), and a 3x phone draws the same 1.8,
+  since the renderer caps the device pixel ratio at 2 (corrected after review, D8 nit 3).
   No separate HD file: the grounds have no HD tier, and adding one meant new loader and memory plumbing for one image.
 - **Cost, for the reviewer to weigh:** the file grows from 39 KB to 83 KB, and its GPU texture from about 3.4 MB to
   8.0 MB while a Bronze half is on screen (also on Lite). If that is too much for Lite, the alternative is a 1.3 px per
@@ -163,7 +166,8 @@ re-encoded once: the A3 cross-fade where the wrap clicks (machine, Future), then
 review's numbers (0.986 and 0.982 here for its 0.98); the power cosine I used first did not.
 
 Every id, span, loop window and sheet length is unchanged (`recorded.gen.ts` changes only in the three sheet lines).
-Ogg sizes: powder 208 to 226 KB, machine 233 to 234 KB, Future 236 to 236 KB; decoded lengths the same. All eight era
+Ogg sizes: powder 208 to 226 KB, machine 233 to 234 KB, Future 236 to 236 KB; decoded lengths the same. (These sheets
+were rebuilt CELT-only after review; the current numbers are in "A3 FIX 1" below.) All eight era
 sheets decode in Chromium at the manifest's lengths. The live path plays the sheets unfiltered at their mastered
 level (`service.ts`; the `bed()` and `far()` low-passes in `sounds.ts` belong to the ZzFX stand-ins), so what is
 measured here is what plays.
@@ -219,12 +223,68 @@ is covered by the decode check and the tests, not by ear.
   slår march langt væk et par gange hvert halve minut, og spredt knitren som fra fjerne musketter. Den fjerne
   kanontorden er der stadig.
 - *Industri og Moderne:* lyt efter et tog langt væk, der kører forbi en gang hvert halve minut (hjulene klapper over
-  skinnesamlingerne, og lokomotivet puster), og en enkelt metalklang fra en fabrik. Klikket hvert 30. sekund skal
+  skinnesamlingerne, og lokomotivet puster), og et par metalklange fra en fabrik. Klikket hvert 30. sekund skal
   være væk.
 - *Fremtid og Kosmos:* lyt efter lys elektrisk knitren og korte gnistudladninger. De fjerne "zap"-lyde skal nu lyde
   som elektriske udladninger og ikke som en kanon.
 - På computeren er baggrunden kun lidt kraftigere end før. Sig til, hvis noget lyder kunstigt eller for påtrængende,
   især trommen og toget, så skruer jeg ned for laget.
+
+## A3 FIX 1 and the review's nits (feedback of 2026-12-26)
+
+READY FOR REVIEW 01619d2e
+
+**The cause, corrected.** The Future bed's trace at the wrap was not "the lossy codec" as I wrote above: libopus with
+`-application audio` switched the dark Future bed into SILK/CELT hybrid mode on the second-generation encode, which
+dulled its mids (the reviewer measured -0.7 to -2.4 dB from 400 Hz to 10 kHz) and coded the loop's two margins
+differently. Counting packet modes, main's sheets had hybrid stretches as well (powder 1904 of 2324 packets), and so
+did the A2 sheets (powder 702, machine 137, Future 88).
+
+**The fix.**
+
+- `install.encode` takes the libopus application (default `audio`, so every other sound is unchanged);
+  `install_rec.py --opus-application lowdelay` keeps every packet CELT, and `remaster_eras.py --install` uses it for
+  the era sheets. Packet modes now: powder 2324, machine 2315, Future 2319 packets, all CELT. Each Ogg is within
+  0.11 dB of its master in every third octave from 100 Hz to 12 kHz and within 0.01 LU in loudness.
+- A3 and A2 ship together, so I did not re-install the seam-only Future master: the three sheets are rebuilt by the
+  committed script from main's sheets, the same A2 pass the review passed, now encoded CELT-only. The new masters
+  correlate 0.997 to 0.999 with the reviewed ones at the same loudness (they are cut one sample earlier, see N3).
+- `master_eras.py` (N1): the high-pass and the squeeze run round the loop's wrap (three copies, the middle kept),
+  and a wrap that still clicks gets `remaster_eras.fix_seam`; checked on a synthetic take with a hard wrap step
+  (0.047 down to 0.00006, under the loop's percentile). Its docstring says `remaster_eras.py` must follow it.
+- `remaster_eras.py` (A2 nit 8, N4): `--src-root` is required and must name main's sheets (`SOURCE_SHEETS`), so it
+  refuses a second pass over its own output (tested: both refusals fire); `--seam-only` skips the install of groups
+  it did not change.
+- `eras_measure.load_sheet` (N3) applies the sync shift by the app's rule (ignored under 2 ms or over 80 ms), so
+  clips are cut where the browser plays them.
+- The AAC (N7): `install_rec.py` encodes both formats from the same master WAV, so the AAC is not made from the Opus
+  decode; what is second-generation is the bed inside the master, which comes from main's Opus sheet because the raw
+  takes are not in the repository. The 48 kbps AAC adds about 1 dB in 1.6-2.5 kHz on the bright layers against the
+  master (as in the reviewed A2 build); it only plays where Ogg Opus does not.
+- N2: 30 s is 1406.25 AAC frames, so the two margin copies sit at different frame offsets; Opus's 20 ms frames divide
+  30 s exactly. After the rebuild every AAC seam measures under its percentile anyway (table below).
+- N5, the exact command that rebuilds the shipped files:
+  `git archive f95ca19b src/audio public/audio | tar -x -C ../aud-src` then
+  `.venv-blender/bin/python tools/audio/eleven/remaster_eras.py --src-root ../aud-src --out ../aud_a2b --install`.
+
+**Measured after the rebuild** (`eras_measure.py`, the app's sync rule):
+
+| bed | full LUFS | phone | phone350 | under 250 Hz | Ogg seam: step / p99.9, HF / p99.9 | AAC seam: step / p99.9, HF / p99.9 |
+|---|---|---|---|---|---|---|
+| powder | -37.0 | -38.2 | -39.3 | 35% | 0.00172 / 0.00953, -67.2 / -49.0 dB | 0.00421 / 0.00951, -62.7 / -48.0 dB |
+| machine | -37.0 | -38.2 | -39.6 | 44% | 0.00065 / 0.00841, -69.5 / -50.7 dB | 0.00327 / 0.00848, -70.0 / -50.5 dB |
+| Future | -37.0 | -38.5 | -39.7 | 28% | 0.00142 / 0.01141, -45.1 / -41.2 dB | 0.00339 / 0.01210, -44.5 / -40.9 dB |
+
+`amb_future_zap` keeps a little more of its crack in CELT: centroid 1059 / 930 Hz, energy above 4 kHz 6.8% / 4.7%,
+phone gap -0.4 / -0.4 LU, loudest 200 ms -33.4 / -33.3 LUFS (main -33.4 / -33.3). Sizes: Ogg powder 238 KB,
+machine 237 KB, Future 238 KB (main 208 / 233 / 236 KB; CELT at the same bitrate spends more on dark passages
+than hybrid did); AAC 294 / 292 / 295 KB. Decoded lengths unchanged; all eight era files decode in Chromium at the
+manifest's lengths. `npx vitest run src/audio tests/integrity`: 416 passed.
+
+Not changed (listening questions for the owner's page, A2 nits 1-6, 9 and 10): the powder and machine likeness, the
+zap's boom tail, the train passing once a loop, the layers' hall, the clack's fixed pitch and the Future's brightness.
+I would rather tune those after the owner has listened than guess now. The Danish note now says "et par
+metalklange" (A2 nit 7).
 
 ## D9 review nits (feedback of 2026-12-26)
 
@@ -300,3 +360,5 @@ read it as a timeout of a slow test while the machine was loaded (a dev server a
 | A2 | 0b9cebe9 | READY FOR REVIEW |
 | D9 nits | 5be8a8b8 | READY FOR REVIEW |
 | Crest Helm | 3994bcb2 | READY FOR REVIEW |
+| A3 fix | 01619d2e | READY FOR REVIEW |
+| D8 nits | f067a771 | READY FOR REVIEW |
