@@ -1417,11 +1417,13 @@ button.hud-track:active {
 
 /* ---------------------------------------------------------------- the smallest phones (item 59) */
 
-/* Under 740 px of safe width (667 x 375, iPhone SE/8, and the notched phones up to 852 x 393) the four cards ran
-   9 px off the screen, their names were cut ("Defenc", "Econom", "Comman") and the close button sat on the Command
-   card's price. The close button takes its own corner inside the sheet, the plain cards drop their badge (the name
-   carries them) and the class buttons narrow, so every name fits. */
-@container council (max-width: 739px) {
+/* Under 760 px of safe width (667 x 375, iPhone SE/8, and the notched phones up to 852 x 393, among them 844 x 390
+   with its 47 px insets: 750 px) the four cards ran 9 px off the screen, their names were cut ("Defenc", "Econom",
+   "Comman") and the close button sat on the Command card's price, or in the notch's band (R5 review R14: the old
+   740 px threshold missed the 844 x 390 notch, where the X sat 37 px into the right band). The close button takes its
+   own corner inside the sheet and the safe area, the plain cards drop their badge (the name carries them) and the
+   class buttons narrow, so every name fits. */
+@container council (max-width: 759px) {
   .hud-council-close {
     top: 6px;
     right: max(10px, env(safe-area-inset-right));
