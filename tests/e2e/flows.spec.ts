@@ -116,7 +116,7 @@ test.describe('B13 flows', () => {
     await expect(page.getByTestId('capsule-screen')).toBeVisible({ timeout: 20_000 });
     // The first capsule is a scripted Starter Capsule and says the result is already decided.
     await expect(page.getByTestId('capsule-kind')).toContainText(/Starter Capsule/i);
-    await expect(page.getByTestId('capsule-honesty')).toContainText('decided when you earned this capsule');
+    await expect(page.getByTestId('capsule-honesty')).toContainText('decided when you earned it');
     // The result was saved before the animation: a reload plays the same capsule again.
     const record = await page.evaluate(() => localStorage.getItem('ageborn.capsuleShow'));
     expect(record).not.toBeNull();
