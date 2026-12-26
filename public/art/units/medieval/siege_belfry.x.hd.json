@@ -2,8 +2,8 @@
  "frames": {
   "siege_belfry_attack_b_01": {
    "frame": {
-    "x": 1020,
-    "y": 2,
+    "x": 199,
+    "y": 671,
     "w": 196,
     "h": 319
    },
@@ -26,8 +26,8 @@
   },
   "siege_belfry_attack_b_01_team": {
    "frame": {
-    "x": 494,
-    "y": 334,
+    "x": 195,
+    "y": 1002,
     "w": 177,
     "h": 248
    },
@@ -50,8 +50,8 @@
   },
   "siege_belfry_attack_b_02": {
    "frame": {
-    "x": 805,
-    "y": 2,
+    "x": 399,
+    "y": 671,
     "w": 211,
     "h": 315
    },
@@ -74,8 +74,8 @@
   },
   "siege_belfry_attack_b_02_team": {
    "frame": {
-    "x": 1004,
-    "y": 325,
+    "x": 2,
+    "y": 1002,
     "w": 189,
     "h": 250
    },
@@ -98,8 +98,8 @@
   },
   "siege_belfry_attack_b_03": {
    "frame": {
-    "x": 270,
-    "y": 307,
+    "x": 614,
+    "y": 671,
     "w": 220,
     "h": 312
    },
@@ -122,8 +122,8 @@
   },
   "siege_belfry_attack_b_03_team": {
    "frame": {
-    "x": 805,
-    "y": 321,
+    "x": 1171,
+    "y": 1256,
     "w": 195,
     "h": 245
    },
@@ -146,7 +146,7 @@
   },
   "siege_belfry_attack_b_04": {
    "frame": {
-    "x": 552,
+    "x": 270,
     "y": 2,
     "w": 249,
     "h": 328
@@ -170,8 +170,8 @@
   },
   "siege_belfry_attack_b_04_team": {
    "frame": {
-    "x": 2,
-    "y": 340,
+    "x": 1286,
+    "y": 671,
     "w": 178,
     "h": 255
    },
@@ -218,8 +218,8 @@
   },
   "siege_belfry_attack_b_05_team": {
    "frame": {
-    "x": 1197,
-    "y": 331,
+    "x": 1120,
+    "y": 671,
     "w": 162,
     "h": 262
    },
@@ -242,8 +242,8 @@
   },
   "siege_belfry_attack_b_06": {
    "frame": {
-    "x": 270,
-    "y": 2,
+    "x": 838,
+    "y": 671,
     "w": 278,
     "h": 301
    },
@@ -266,8 +266,8 @@
   },
   "siege_belfry_attack_b_06_team": {
    "frame": {
-    "x": 3355,
-    "y": 331,
+    "x": 1370,
+    "y": 1256,
     "w": 158,
     "h": 226
    },
@@ -288,20 +288,68 @@
     "y": 0.88772
    }
   },
-  "siege_belfry_attack_alt_01": {
+  "siege_belfry_attack_alt_00": {
    "frame": {
-    "x": 1220,
+    "x": 523,
     "y": 2,
-    "w": 192,
-    "h": 325
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 566,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_attack_alt_00_team": {
+   "frame": {
+    "x": 376,
+    "y": 1002,
+    "w": 163,
+    "h": 248
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
+   },
+   "sourceSize": {
+    "w": 566,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.52297,
+    "y": 0.88772
+   }
+  },
+  "siege_belfry_attack_alt_01": {
+   "frame": {
+    "x": 720,
+    "y": 2,
+    "w": 193,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -314,18 +362,18 @@
   },
   "siege_belfry_attack_alt_01_team": {
    "frame": {
-    "x": 1363,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 543,
+    "y": 1002,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -338,18 +386,18 @@
   },
   "siege_belfry_attack_alt_02": {
    "frame": {
-    "x": 1416,
+    "x": 917,
     "y": 2,
-    "w": 192,
-    "h": 325
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -362,18 +410,18 @@
   },
   "siege_belfry_attack_alt_02_team": {
    "frame": {
-    "x": 1529,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 710,
+    "y": 1002,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -386,18 +434,18 @@
   },
   "siege_belfry_attack_alt_03": {
    "frame": {
-    "x": 1612,
+    "x": 1114,
     "y": 2,
-    "w": 192,
-    "h": 325
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -410,18 +458,18 @@
   },
   "siege_belfry_attack_alt_03_team": {
    "frame": {
-    "x": 1695,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 877,
+    "y": 1002,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -434,18 +482,18 @@
   },
   "siege_belfry_attack_alt_04": {
    "frame": {
-    "x": 1808,
+    "x": 1311,
     "y": 2,
-    "w": 192,
-    "h": 325
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -458,18 +506,18 @@
   },
   "siege_belfry_attack_alt_04_team": {
    "frame": {
-    "x": 1861,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 1044,
+    "y": 1002,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -482,18 +530,18 @@
   },
   "siege_belfry_attack_alt_up45_01": {
    "frame": {
-    "x": 2004,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 2,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -506,18 +554,18 @@
   },
   "siege_belfry_attack_alt_up45_01_team": {
    "frame": {
-    "x": 2027,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 1211,
+    "y": 1002,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -530,18 +578,18 @@
   },
   "siege_belfry_attack_alt_up45_02": {
    "frame": {
-    "x": 2200,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -554,18 +602,18 @@
   },
   "siege_belfry_attack_alt_up45_02_team": {
    "frame": {
-    "x": 2193,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 2,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -578,18 +626,18 @@
   },
   "siege_belfry_attack_alt_up45_03": {
    "frame": {
-    "x": 2396,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 396,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -602,18 +650,18 @@
   },
   "siege_belfry_attack_alt_up45_03_team": {
    "frame": {
-    "x": 2359,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 169,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -626,18 +674,18 @@
   },
   "siege_belfry_attack_alt_up45_04": {
    "frame": {
-    "x": 2592,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 593,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -650,18 +698,18 @@
   },
   "siege_belfry_attack_alt_up45_04_team": {
    "frame": {
-    "x": 2525,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 336,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -674,18 +722,18 @@
   },
   "siege_belfry_attack_alt_up70_01": {
    "frame": {
-    "x": 2788,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 790,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -698,18 +746,18 @@
   },
   "siege_belfry_attack_alt_up70_01_team": {
    "frame": {
-    "x": 2691,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 503,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -722,18 +770,18 @@
   },
   "siege_belfry_attack_alt_up70_02": {
    "frame": {
-    "x": 2984,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 987,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -746,18 +794,18 @@
   },
   "siege_belfry_attack_alt_up70_02_team": {
    "frame": {
-    "x": 2857,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 670,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -770,18 +818,18 @@
   },
   "siege_belfry_attack_alt_up70_03": {
    "frame": {
-    "x": 3180,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 1184,
+    "y": 340,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -794,18 +842,18 @@
   },
   "siege_belfry_attack_alt_up70_03_team": {
    "frame": {
-    "x": 3023,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 837,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -818,18 +866,18 @@
   },
   "siege_belfry_attack_alt_up70_04": {
    "frame": {
-    "x": 3376,
-    "y": 2,
-    "w": 192,
-    "h": 325
+    "x": 2,
+    "y": 671,
+    "w": 193,
+    "h": 327
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 205,
-    "w": 192,
-    "h": 325
+    "x": 199,
+    "y": 201,
+    "w": 193,
+    "h": 327
    },
    "sourceSize": {
     "w": 566,
@@ -842,18 +890,18 @@
   },
   "siege_belfry_attack_alt_up70_04_team": {
    "frame": {
-    "x": 3189,
-    "y": 331,
-    "w": 162,
-    "h": 246
+    "x": 1004,
+    "y": 1256,
+    "w": 163,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 212,
-    "w": 162,
-    "h": 246
+    "x": 203,
+    "y": 209,
+    "w": 163,
+    "h": 248
    },
    "sourceSize": {
     "w": 566,
@@ -895,52 +943,52 @@
    "siege_belfry_attack_09_team"
   ],
   "attack_alt": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_01",
    "siege_belfry_attack_alt_02",
    "siege_belfry_attack_alt_03",
    "siege_belfry_attack_alt_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_01_team",
    "siege_belfry_attack_alt_02_team",
    "siege_belfry_attack_alt_03_team",
    "siege_belfry_attack_alt_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ],
   "attack_alt_up45": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_up45_01",
    "siege_belfry_attack_alt_up45_02",
    "siege_belfry_attack_alt_up45_03",
    "siege_belfry_attack_alt_up45_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_up45_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_up45_01_team",
    "siege_belfry_attack_alt_up45_02_team",
    "siege_belfry_attack_alt_up45_03_team",
    "siege_belfry_attack_alt_up45_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ],
   "attack_alt_up70": [
-   "siege_belfry_idle_00",
+   "siege_belfry_attack_alt_00",
    "siege_belfry_attack_alt_up70_01",
    "siege_belfry_attack_alt_up70_02",
    "siege_belfry_attack_alt_up70_03",
    "siege_belfry_attack_alt_up70_04",
-   "siege_belfry_idle_00"
+   "siege_belfry_attack_alt_00"
   ],
   "attack_alt_up70_team": [
-   "siege_belfry_idle_00_team",
+   "siege_belfry_attack_alt_00_team",
    "siege_belfry_attack_alt_up70_01_team",
    "siege_belfry_attack_alt_up70_02_team",
    "siege_belfry_attack_alt_up70_03_team",
    "siege_belfry_attack_alt_up70_04_team",
-   "siege_belfry_idle_00_team"
+   "siege_belfry_attack_alt_00_team"
   ]
  },
  "meta": {
@@ -949,8 +997,8 @@
   "image": "siege_belfry.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 624
+   "w": 1536,
+   "h": 1508
   },
   "scale": "3",
   "ageborn": {
@@ -1132,60 +1180,60 @@
      "anchorsLu": {
       "muzzle": [
        [
-        19.8,
-        93.8
+        17.2,
+        96.8
        ],
        [
-        20.1,
-        96.6
+        17.4,
+        98.8
        ],
        [
-        20.3,
-        98.9
+        17.5,
+        101.1
        ],
        [
-        19.5,
-        98.0
+        16.8,
+        100.2
        ],
        [
-        19.8,
-        96.3
+        17.1,
+        98.5
        ]
       ],
       "bridgeTip": [
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ]
       ]
      },
      "holdStep": 2,
      "muzzle": [
-      19.5,
-      98.0
+      16.8,
+      100.2
      ],
-     "aimDeg": 10.9,
+     "aimDeg": 12.9,
      "release": {
       "frame": 3,
       "atLu": [
-       19.5,
-       98.0
+       16.8,
+       100.2
       ]
      }
     },
@@ -1216,60 +1264,60 @@
      "anchorsLu": {
       "muzzle": [
        [
-        19.8,
-        93.8
+        17.2,
+        96.8
        ],
        [
-        19.2,
-        99.4
+        16.6,
+        101.4
        ],
        [
-        16.8,
-        103.7
+        14.4,
+        105.7
        ],
        [
-        16.1,
-        102.8
+        13.6,
+        104.7
        ],
        [
-        18.3,
-        100.1
+        15.8,
+        102.1
        ]
       ],
       "bridgeTip": [
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ]
       ]
      },
      "holdStep": 2,
      "muzzle": [
-      16.1,
-      102.8
+      13.6,
+      104.7
      ],
-     "aimDeg": 45.0,
+     "aimDeg": 44.9,
      "release": {
       "frame": 3,
       "atLu": [
-       16.1,
-       102.8
+       13.6,
+       104.7
       ]
      }
     },
@@ -1300,60 +1348,60 @@
      "anchorsLu": {
       "muzzle": [
        [
-        19.8,
-        93.8
+        17.2,
+        96.8
        ],
        [
-        18.2,
-        101.2
+        15.5,
+        103.2
        ],
        [
-        13.1,
-        105.9
+        10.6,
+        108.0
        ],
        [
-        12.3,
-        105.0
+        9.9,
+        107.0
        ],
        [
-        16.5,
-        102.4
+        13.9,
+        104.4
        ]
       ],
       "bridgeTip": [
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ],
        [
-        24.8,
-        84.4
+        22.0,
+        86.3
        ]
       ]
      },
      "holdStep": 2,
      "muzzle": [
-      12.3,
-      105.0
+      9.9,
+      107.0
      ],
      "aimDeg": 70.0,
      "release": {
       "frame": 3,
       "atLu": [
-       12.3,
-       105.0
+       9.9,
+       107.0
       ]
      }
     }

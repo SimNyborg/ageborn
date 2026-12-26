@@ -401,9 +401,25 @@ ALT_AIM_LEAN = 0.15       # the archers' lean back per degree of turn
 ALT_AIM_W = [0.0, 0.5, 1.0, 1.0, 0.7]
 
 
+ALT_REST_PENNANT = 1.2185 - 2.5   # the old idle frame 0's pennant (spring included) less its keyed angle
+
+
+def _alt_rest():
+    # the attack's own base pose: the old idle's first pose, unchanged (item 57 moved the idle onto the v3 keys, and
+    # the attack frames and their anchors must not move; REV-MOTION push 1 F1)
+    n = M.IDLE_FRAMES_HEAVY
+    lag = math.cos(2 * math.pi * -1 / n)
+    return merge(M.body_about((0, 0, 0), r=0.6), _crew(brace=0.2), bridge(1.0 * lag), {
+        "hull": dict(squash(0.01)), "pennant": {"r": 5 * lag},
+        "archer0": {"rz": 0.0, "z": 0.6}, "archer1": {"rz": 0.0, "z": 0.6 * lag}})
+
+
 def _alt_pose(i, turn=0.0):
-    pose = _idle(0)
+    pose = _alt_rest()
     if i == 0 and not turn:
+        # frame 0 used to be the idle's first frame, where the idle loop's follow-through spring had left the pennant
+        # 1.28 degrees back of its keyed angle; the clip's own frame 0 has no spring offset, so it is keyed in
+        pose["pennant"] = {"r": pose["pennant"]["r"] + ALT_REST_PENNANT}
         return pose
     for k, name in enumerate(("archer0", "archer1")):
         pose[f"{name}_arm"] = {"r": ALT_AIM[i] + 4 * k + turn}
@@ -416,7 +432,7 @@ def _attack_alt():
     ov = {3: [{"kind": "rings", "joint": "archer1_arm", "point": tip, "radii_lu": (3.0, 5.0), "a0": -50.0,
                "a1": 50.0, "color": "#FFF4D6"}]}
     return M.clip("attack_alt", [_alt_pose(i) for i in range(5)], ALT_MS, impact=3, sequence=ALT_SEQ,
-                  overlays=ov, reuse={0: ("idle", 0)})
+                  overlays=ov)
 
 
 def _hit(k):

@@ -787,7 +787,9 @@ def _die_pose(k):
         "rider": {"r": 8 * struck - 22 * slump, "z": -2.0 * slump},
         "torso": {"r": 6 * struck - 24 * slump}, "head": {"r": 6 * struck - 14 * slump},
         "arm_r": {"r": 20 * struck - 50 * slump}, "fore_r": {"r": -20 * slump}, "hand_r": {"r": 20 * slump},
-        "arm_l": {"r": 10 * struck + 24 * slump}, "fore_l": {"r": 6 * slump},
+        # the banner pole leans about 35 degrees forward with his slump (REV-MOTION push 1 nit: upright, it read
+        # like a pole planted in the body); the cloth still hangs (_banner_hang)
+        "arm_l": {"r": 10 * struck + 11 * slump}, "fore_l": {"r": 6 * slump},
         "cape": {"r": 10 * struck}, "plume": {"r": 12 * struck - 10 * slump},
     })
     targets = {}

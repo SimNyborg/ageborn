@@ -6,10 +6,36 @@ Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial 
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
 
+## Answers to REV-MOTION on push 1 (e293ab23)
+
+**F1, Siege Belfry `attack_alt` (and `_up45`, `_up70`): fixed.** `_alt_pose` now builds on its own `_alt_rest()`,
+the old idle's first pose copied unchanged, instead of `_idle(0)`. Frame 0 can no longer reuse the idle's frame 0
+(the new idle key 0 is a different pose), so it is rendered as the clip's own frame `attack_alt_00` from the rest
+pose. One detail made that frame differ at first: the old frame 0 came out of the idle loop, where the pennant's
+follow-through spring sat 1.28 degrees back of its keyed angle, and a clip's own first frame has no spring offset, so
+the rest pose keys those 1.28 degrees in (`ALT_REST_PENNANT`, measured with the pipeline's own
+`render.add_follow_through` on main's idle). Checked against main-ipy06f with a frame-by-frame compare of both
+resolutions and both sheets (`.hd`/`.x.hd`, base/`.x`): every `attack_alt*` sequence is the same (with `idle_00`
+read as `attack_alt_00`), every frame's trim box, source size and anchor is identical, the clip meta (muzzle
+anchors, release, aimDeg) is identical, and the pixels differ only by the renderer's noise (at most 69 pixels a frame
+off by more than 8 of 255, against up to 56 on the untouched walk frames of the same render). The look gate is 1.015.
+
+The same mistake sat in three later scripts, fixed before their first push: the Armoured Train's and the Land
+Dreadnought's aimed gunner (`_alt_pose`) and the Sky Fortress's waist gunner (`_alt`) built on `_idle(0)`. Each now
+builds on `_idle_v1(0)`, main's idle copied unchanged, and their alt clips were compared against main the same way.
+
+**Nits.**
+
+- The Friar's attacks (and the five aimed variants) were retimed onto `attack.sling.small` in push 1; durationMs 680,
+  impactAt 0.4265 and the impact step are unchanged. Now listed under the Friar below.
+- Ursa Paladin: the banner pole now leans about 35 degrees forward with the rider's slump instead of standing bolt
+  upright over the corpse (the cloth still hangs). Re-rendered with the Panda skin.
+- The equal round landing-dust discs: shared tool, left alone as the review says.
+
 ## Push 2: Gunpowder (batch 4b)
 
-Feedback file `docs/feedback/motion-b45.md` on main-ipy06f: not there yet when this push was made (checked before
-it), so there was no FIX to answer.
+Feedback file `docs/feedback/motion-b45.md` on main-ipy06f: not there when the Gunpowder work started. The FIX on
+push 1 arrived before this push and is answered above.
 
 | Troop | Idle / hit | Death (C10: no two alike) | Look gate |
 |---|---|---|---|
@@ -55,7 +81,7 @@ Evidence: `gunpowder_death_board.jpg`, `gunpowder_battle_phone.jpg`.
 
 | Troop | Idle / hit | Death (C10: no two alike) | Ready | Look gate |
 |---|---|---|---|---|
-| Friar | idle.small; hit medium (a stout man, his own arms) | `d3.rock`: sits down hard, rolls back hugging his knees, rocks forward, settles on his elbows | no (support) | 1.0196 |
+| Friar | idle.small; hit medium (a stout man, his own arms); attacks retimed onto `attack.sling.small` (durationMs 680, impactAt 0.4265 and the impact step kept) | `d3.rock`: sits down hard, rolls back hugging his knees, rocks forward, settles on his elbows | no (support) | 1.0196 |
 | Herald | idle.small; hit light | `d1.reel`: spun round, the trumpet swinging out, topples onto her side | no | 0.950 |
 | Alchemist | idle.small; hit medium (her own arms) | `d1.blast`: her vial goes off in her hand, popped up curled over her middle, lands on her seat in green smoke, keels over | no | 0.989 |
 | Yeoman Archer | idle.small; hit light | `d3.sag`: slides down his great bow onto his seat, folds forward, the bow tips over | no | 1.004 |
