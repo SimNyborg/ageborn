@@ -180,12 +180,26 @@
   animation: hud-pop var(--ui-dur-micro) var(--ui-ease-back);
 }
 
-/* A tray card's number key (R5 review R13): under the cost pill, not behind it (it sat at the pill's own corner, so
-   keyboard players never saw 1-4 and only its rim showed below the pill). */
-.hud-card .hud-key {
-  top: 22px;
-  left: 2px;
-  z-index: 3;
+/* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap to
+   the next card like the G and E keys on Council and Evolve, so it covers the art's margin and not the unit's face
+   (inside the card under the pill it sat on the face of a phone's small card; at the pill's own corner it was hidden).
+   It sits beside the card button in the slot (Tray.tsx), outside the card's clipped box, and reaches across the gap
+   exactly. (Under the card there is no room: a tray leaves 4-9 px below its cards.) */
+.hud-card-slot > .hud-key {
+  top: 24px;
+  left: calc(-1 * var(--hud-card-gap));
+  min-width: 9px;
+  z-index: 6;
+}
+
+@container hud (max-height: 499px) {
+  .hud-card-slot > .hud-key {
+    top: 23px;
+    min-width: 7px;
+    padding: 0 2px;
+    font-size: 10px;
+    line-height: 11px;
+  }
 }
 
 /* ---------------------------------------------------------------- denied press (MR-03) */
