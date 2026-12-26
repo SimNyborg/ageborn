@@ -690,6 +690,10 @@ const LoadoutSchema = v.strictObject({
   powers: v.strictObject({ home: v.nullable(id), field: v.nullable(id) }),
 });
 
+const WeightsSchema = v.strictObject({
+  aggr: pct, turret: pct, economy: pct, greed: pct, patience: pct, legendary: pct, hold: pct,
+});
+
 const GeneralsSchema = v.strictObject({
   order: v.array(GENERAL),
   list: byKeys(
@@ -700,9 +704,9 @@ const GeneralsSchema = v.strictObject({
         'tutorial', 'balanced', 'rusher', 'turtle', 'greedy', 'artillery', 'counters', 'counterPicker', 'powerTiming', 'boss', 'mirror',
       ]),
       tiers: v.nullable(v.tuple([nonNeg, nonNeg])),
-      weights: v.strictObject({
-        aggr: pct, turret: pct, economy: pct, greed: pct, patience: pct, legendary: pct, hold: pct,
-      }),
+      weights: WeightsSchema,
+      // Item 55 design-4: the weights of the twin in charge of each age (Ada & Ivo; absent elsewhere)
+      ageWeights: v.optional(perAge(WeightsSchema)),
       scripted: v.boolean(),
       mirror: v.boolean(),
       warPlan: v.nullable(perAge(LoadoutSchema)),

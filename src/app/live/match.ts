@@ -22,6 +22,7 @@
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import type { BotController, CompiledContent, EmoteId, MatchConfig, Side } from '@/contracts';
 import type { LiveCatchUp, LiveHud, LiveRefusal, LiveSay, LiveSpeed, LiveTempo } from '@/ui/hud/live';
+import { commanderInfo } from '@/meta';
 import type { BattleSessionImpl } from '../session';
 import { personaFor, type Persona, type PersonaForce } from './persona';
 import { CHAT_GAP_MS, glanceOf, isQuickChat, QUICK_CHAT, SAY_GAP_MS, type LiveMessage, type OpponentLink, type TempoSpeed } from './protocol';
@@ -108,7 +109,9 @@ export class LiveMatch implements LiveHud {
       this.link = o.link;
       this.simulated = null;
     } else {
-      const persona = personaFor(o.config.seed, { trophies: foe.online?.trophies ?? 0, known: contentEmoteIds(o.config.content) });
+      // Item 55 design-1: the found player's temperament leans by the brain it plays.
+      const brain = commanderInfo(s.opponent.generalId)?.personalityOf;
+      const persona = personaFor(o.config.seed, { trophies: foe.online?.trophies ?? 0, known: contentEmoteIds(o.config.content), ...(brain ? { brain } : {}) });
       const simulated = new SimulatedOpponent(persona, o.config.seed);
       this.link = simulated;
       this.simulated = simulated;

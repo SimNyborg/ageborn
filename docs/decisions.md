@@ -5248,6 +5248,44 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   changed in one line. The four `ui.*` strings these replace are listed for P4 in
   `docs/requests/p4-campaign-retired-keys.md`.
 
+## Item 55, P5 OPPONENTS (FIX55-OPPONENTS; WP8 meta, WP11 UI, content data; 2026-12-25)
+
+- **design-2, the online flag.** The contract's option bag gets one optional field, `online`, rather than a second
+  meta method: one pick function serves every request, and only Home's Ranked request sets it. The Warden roll is
+  still drawn for an online request and then skipped, so the rest of the pick reads the same stream.
+- **design-1, recruits.** A found player keeps the labelled pick's seeded brain, tier and name, and draws its own
+  plan: a favourite card that always plays, one card per core group, then a weighted fill from what that arena's
+  player could own (`src/content/recruits.ts`). The starter weight stays at 9: 20 cut Arena 8 Standard's excess from
+  +19 to +14 points but made Arenas 4 and 6 9-15 points weaker. Per-card levels are the bot level ±1 (25/50/25), and
+  VS shows their true mean with one decimal; item 58's level step replaces the base, not the spread.
+- **design-1, Arena 8's late ages (review round 2).** From Gunpowder on, Arena 8's recruits drew Rares and Epics that
+  made them 15-19 points stronger than the labelled bots in Standard and Full War, while Short (Stone to Medieval) was
+  level, so a global table could not fix it. `recruits.byArena` overrides the ownership weights for one arena from an
+  age on; Arena 8 fields Commons there (12/1/1). Measured within 7 points in Short, Standard, Full and Last Base.
+  Item 58 phase B refits the anchors on found players and can drop it.
+- **design-1, what this changes in DESIGN A6.8 and A7.1.** Through the search no named General appears any more: a
+  found player is a recruit (a Commander's brain, tier and level roll with a plan and per-card levels of its own,
+  each card at the recruit's level −1, 0 or +1). A6.8's level rule holds on the mean; A7.1's "a General's War Plan
+  under a gamer tag" no longer describes Ranked. The labelled modes keep A6.8 and A7.1 as written.
+- **design-1, temperament.** The persona's temperament is drawn with weights by the brain (Kettle cocky, Moss quiet,
+  Pip friendly, Rook sporting); Rook and the Twins also react more often to your evolve. Never mean.
+- **design-4, scope.** Only the Twins' plan changes in this package. Every General's trimmed plan was written and
+  measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
+  item 58's change 10, which brings several plans per General and its own gates
+  (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and a healer in Ada's ages, runners in Ivo's), because
+  the bigger plans made their levels up to 30 points harder. Review round 3: Modern and the Future keep their old
+  troops (the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22 points harder, a Repair Drone the Future
+  levels 7); there the twin in charge shows by turrets and weights. Every Twins level is within 6.5 points of live on
+  160 fresh seeds. Two AI-identity pins
+  in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
+  own rule (a live content change).
+- **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in
+  the schema), read in `readGeneral` and swapped by the controller when the observed age changes; the brain reads
+  `cfg.weights` at every decision, so nothing else moves. This needed `controller.ts`, `schema.ts` and `types.ts`
+  beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
+  Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
+
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 
 - **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
