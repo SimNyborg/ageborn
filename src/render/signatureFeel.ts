@@ -1873,7 +1873,8 @@ export class SignatureOverlay {
       const v = u.view as UnitView & PoseView;
       if (this.diveBeat.get(id) !== d.tick) {
         this.diveBeat.set(id, d.tick);
-        if (v.hasPose?.('dive') === true && !reduce) u.view.play('dive');
+        // the clip's drop (its impact step) lands on the sim's strike tick: the telegraph is the sim's, never the clip's
+        if (v.hasPose?.('dive') === true && !reduce) u.view.play('dive', { impactAtMs: Math.max(50, left) });
       }
       const span = Math.max(1, (d.impactTick - d.tick) * 50);
       // 0 until the last `diveDrawShare` of the telegraph, then eases to 1 at the drop

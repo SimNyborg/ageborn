@@ -244,6 +244,7 @@ export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, r
   'medieval/footman': { sig1: [273920, 70400] },
   'medieval/footman@tin_can': { sig1: [273920, 70400] },
   'medieval/pikeman': { sig1: [274432, 70656] },
+  'modern/dive_bomber': { sig3: [508928, 138240] },
   'modern/ghillie_sniper': { sig3: [1024, 1024] },
   'modern/sandbag_carrier': { sig3: [329728, 88064] },
   'modern/tankette': { sig3: [1462272, 372736] },
