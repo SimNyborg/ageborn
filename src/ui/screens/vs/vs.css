@@ -222,11 +222,25 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* The foe's chips row also holds the epithet: on its own line under the chips (the card's 6 px gap), or beside them
+   on short screens (release review F7). */
+.vs__card--foe .vs__row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+/* Cream on the sky read at 1.4:1 (release review F7): it wears the name's ink outline and hard ink drop, as the
+   screen's other text over art does (no glow), so it reads on any backdrop. */
 .vs__personality {
+  flex-basis: 100%;
   font-weight: 800;
   color: #fff3dc;
   letter-spacing: 0.01em;
   font-size: 13px;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
 }
 .vs__line {
   position: relative;
@@ -467,7 +481,8 @@
     margin-top: 4px;
   }
   .vs__personality {
-    display: none;
+    flex-basis: auto;
+    font-size: 12px;
   }
   .vs__level {
     font-size: 14px;

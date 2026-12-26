@@ -116,3 +116,7 @@ Both round 1 FIX items are fixed, and so are all five nits. The save stays at v1
 - **Design doc**: `docs/design-history/item35-founder-reward.md` still quotes the old wording in 4.1 (line 123) and 4.4 (lines 164 and 170): "started before 1 March 2027". The copy table's `founder.welcome.wall` row still has the replaced "Win three times and fill the Founders' Wall" text. Align them with the strings so nobody "fixes" the copy back.
 - **Welcome date break**: at 844x340 the welcome's left column breaks the date as "March 1, / 2027" (`bare-founder-welcome-844x340-notch.png`). A non-breaking space in the formatted date, or a nowrap span around it, keeps it together.
 - **Decisions log**: this round's choices (the step's wall size, the scroll on landing, "Wearing it") are written only in the report. CLAUDE.md asks for design decisions to be appended to `docs/decisions.md` per WP.
+
+## founder35b phase 2 round 2: PASS, merged (orchestrator, 2026-12-26)
+
+a57dbc1e (code 2c383e56) is merged on main-ipy06f (with depth-b round 4 and the R4 release fixes). The re-pinned switch-off fingerprints hold on the merged tree, and the close date stays on one line. SaveDoc now carries both optional fields (foldNotice from the R4 fixes, founder from item 35); the merge kept both. Phase 2 is done; the founder contact stays off and save v19 stays unregistered until the switch-on job. Write DONE at the top of your report and stop.

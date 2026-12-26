@@ -17,6 +17,7 @@ import { bootRoute } from './onboarding';
 import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
+import { freshSave } from './founder';
 import { pathsFromUrl } from './pathsSwitch';
 import { mintFromUrl } from './mintSwitch';
 import { merge15FromUrl, signatureDropFromUrl } from './sigSwitch';
@@ -112,7 +113,8 @@ export async function boot(o: BootOptions): Promise<Booted> {
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();
   if (!save && services.meta) {
-    save = services.meta.newSave(services.content, services.clock, o.newSaveSeed ?? services.clock.now() >>> 0);
+    // Queue item 35: a device that held a Founder (a cleared or unreadable save) keeps the mark (`founder.ts`)
+    save = freshSave(services.meta, services.content, services.clock, services.saveStore, o.newSaveSeed ?? services.clock.now() >>> 0);
     await services.saveStore.save(save, { immediate: true });
   } else if (save && services.meta) {
     // Charges, the Supply and Daily banks, quest arrivals and the Daily day move on while away (A6.3).

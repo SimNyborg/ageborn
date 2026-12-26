@@ -8,7 +8,7 @@ that every id and cue is in the batch's manifest (`src/audio/eleven.gen.ts`).
 A menu take other than the installed one is installed first, so `music.menu` points at it:
 
     python tools/audio/eleven/install.py --sfx <masters/sfx> --music music.menu=<menu_loops/menu_takeN.wav>:0.0 \
-        --menu-take music.menu.take1=... (all four, as before)
+        [--menu-take <name>=<take.wav> ...]   (whole takes: kept in tools/audio/eleven/takes/, never shipped)
 
 The voice has no switch here: the announcer's lines have no place in the game yet, and the narrator's voice is
 chosen by its own A/B (P7 step 5).

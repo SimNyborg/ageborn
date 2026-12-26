@@ -327,6 +327,37 @@
   opacity: 0.55;
   clip-path: polygon(50% 0, 62% 38%, 100% 38%, 69% 60%, 80% 100%, 50% 75%, 20% 100%, 31% 60%, 0 38%, 38% 38%);
 }
+/* the Founder title (queue item 35): limestone with ochre ends, and the hand stencil over the left end where the
+   feats' wax seal sits */
+.av-ribbon--ochre {
+  --rb-a: #f1e6cc;
+  --rb-b: #e4d3ac;
+  --rb-c: #b99f72;
+  --rb-line: #5e4526;
+  --rb-end: linear-gradient(180deg, #d9784a, #b4472b 60%, #8c3320);
+  --rb-end-line: #4e1e10;
+  --rb-ink: #3a2412;
+  padding-left: 22px;
+}
+.av-ribbon__hand {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 46% 54% 50% 50%;
+  background: radial-gradient(circle at 40% 34%, #f3e7c8 0 40%, #dcc79c 100%);
+  box-shadow:
+    0 0 0 1.5px #5e4526,
+    0 2px 0 rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+.av-ribbon__hand svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
 /* the grandest two: a gold-leaf ribbon with a faint damask (kept low so the name reads) and a slow sheen */
 .av-ribbon--leaf {
   --rb-line: #5a3a08;

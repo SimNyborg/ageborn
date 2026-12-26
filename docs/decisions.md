@@ -5423,3 +5423,68 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
+
+- **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home
+  notice on the first Home after the update ("Conquest is part of the War Path now", each General's carried stars as
+  the map draws them, "Go to War Path"). Stars, not "stars or milestones": a Conquest-paid milestone needs 9 stars, and
+  `milestonesClaimed` alone is also written by the War Path's Conqueror track after the fold, so it would tell a new
+  player about a Conquest they never saw. A lost-only Conquest record (no star) gets no notice: nothing moved.
+- **The record is an optional field, `SaveDoc.foldNotice`** (save stays v18; the schema drops a damaged one rather than
+  the save). Meta's timer step (`settleFoldAtTick`) writes it; closing keeps it with `due: false`, so the explanation
+  never returns. A flag pair in `flags` would have worked for the explanation but cannot carry the chest's capsule id.
+- **A chest the first tick pays is named on the same notice** with the capsule in the tray ("Conqueror chest for 9
+  stars / Silver Capsule in your tray"), also for a save that never played Conquest (F3's own stars case). The tick no
+  longer sweeps unrelated titles (`settleConquerorMilestones(..., sweep = false)`): they arrive on the next result's
+  "new titles" line as before; the milestone's own title (Conqueror) is named on the notice. A chest a War Path result
+  pays still shows on that result.
+- **Home's other moments wait for the notice** (U8): the unlock pointer is held while it is due, and Battle is not the
+  primary under it (it counts as a blocking overlay).
+- **The tester's made-up profiles count the notice as read** (`tester.ts` `finish`), as they already count reached
+  Conqueror chests as claimed: the notice is for saves from before the fold.
+- **The VS epithet** (F7) wears the name's ink outline and hard drop (no glow) and sits in the foe's chips row: its own
+  line under the chips at 1280x720 (same position as before), beside them on short screens, so it shows at 844x390
+  without making the card taller.
+- **No rookie disclosure on a found player** (F2): `matchSetupFor` skips it when `opponent.side.online`.
+- **Gate 8 says "The Warden joins the Ladder vs AI"** (F1), the words the online notices use.
+- **"Pause Button" is now "Stop Motion"** (F8): Future Age film talk (its Projectionist), no control or common game term,
+  fits the tray. Checked and rejected: Cryo Nap (Cryo Pod is a Future turret), Cold Storage and Cold Feet (Hearthstone
+  freeze spells), Snow Globe (a freezing item in The Bazaar).
+- **"Clay Capsule" stays one name** (F9): the Clay meter always makes a Clay-tier capsule, so no string changes; the
+  glossary records it and a meta test pins it. The glossary gains Starter Capsule, Trophy battle and the Conqueror
+  terms; the Conqueror title's unlock line reads "Earn 27 Conqueror stars".
+- **The four paid menu takes move to `tools/audio/eleven/takes/`** (F13, F17) instead of being deleted: they leave
+  `public/` and the manifest (no deploy weight), stay in the repository for a menu pool, and `install.py --menu-take`
+  writes there. A test now fails on any file in `public/audio/eleven` the manifest does not list.
+
+- **Phase B is for the Ladder only for now** (orchestrator, depth-b round 4, O2): `botProfileFor` sets `arena` and
+  `matchesPlayed` for Ladder matches only, and with the switch on `liveBot` plays phase B's bot only for a profile with
+  `arena` (`isDepthBMatch`). The War Path (drop 1's R2F tuning), Skirmish, the Daily and Conquest keep today's bot, and
+  the skill tier keeps A6.8's mapping (the request's section 6 is on hold). A test plays each of those modes with the
+  switch on and off and gets one hash. The level step per card level (`economy.levelStepBp`) is game-wide hashed
+  content, so it is the one phase B number that reaches every mode once the switch is on.
+- **Change 5 is +3%, not +3.5%** (orchestrator's O1 rule, depth-b round 4): SK10 at L5 +1 read 71.9% Short and 77.6%
+  Standard at +3.5%, and 65.1% Short and 71.4% Standard at +3%; the worse format is 4.9 points from 70% at +3%
+  against 7.6 at +3.5%. `levelStepBp` is `DEPTH_B_LIVE ? 300 : 500`; `LEVEL_STEP_LADDER`'s anchors and level edge are
+  refitted for it, and criterion 3 passes 12 of 12 (59.8-60.7%).
+
+## Item 35 phase 2 (FOUNDER-35): the founder reward behind the switch (WP9 screens, WP3 content, WP8 meta, WP12 save; 2026-12-26)
+
+Design in `docs/design-history/item35-founder-reward.md`; reviews in `docs/feedback/founder35.md`; numbers and
+screenshots in `docs/reports/cloud-founder35.md`.
+- **One switch, `content.founder.phase` (`'off' | 'open' | 'closed'`), off.** Off, no founder function changes a save,
+  a reward list or a new save; a meta test pins a 40-match season byte for byte to the base with no founder code.
+- **The save step is written but not registered** (`FOUNDER_SAVE_VERSION = 19`, live `SAVE_VERSION` stays 18). The
+  registration notes in `src/save/migrations/founder.ts` list the four steps, including raising `SAVE_VERSION` in
+  `src/meta/rules.ts`.
+- **The close date is the end of the named day in UTC-12** (`FOUNDER_PREVIEW_CLOSES_AT = 1_803_988_799_000`), the last
+  zone to finish a day, so nobody anywhere loses part of it. The copy says "on or before {date}", and the UI formats the
+  date in `Etc/GMT+12` with no-break spaces so it reads as the same day everywhere and never splits across lines.
+- **The Result step uses a smaller wall** (`FounderWall` size `'step'`: 168 px, 100 px on screens up to 480 px high)
+  with the Amber on the title line and the gift beside the wall, so the whole row fits a notched 844x340 phone.
+- **The step scrolls itself into view** when it lands and again once the gift has popped (60 ms and 1,650 ms, 200 ms
+  with reduced motion). Only the rewards list scrolls, never the window.
+- **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
+  name where the pick button was.
+- **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).
