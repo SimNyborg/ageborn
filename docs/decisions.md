@@ -6130,3 +6130,103 @@ second try after a miss, could meet a chip that had just moved.
   with tracing off failed at 20 s with one). That matches the CI error's form, which hints at a page that stopped
   answering rather than a chip that kept moving, but it proves nothing about WebKit. The next step is the WebKit e2e
   probe on the base and on this branch, 15 or more repeats each.
+
+## Owner preview (cloud OWNER-PREVIEW; 2026-12-26)
+
+The release candidate (`main-ipy06f`) built with the dev URL switches on and served at /ageborn/preview/ next to the
+live game, so the owner can try finished features on a phone before they ship. Report:
+`docs/reports/cloud-owner-preview.md`.
+
+- **The flag is a bare `define`, not an `import.meta.env` key.** `vite.config.ts` defines `__AGEBORN_OWNER_PREVIEW__`
+  (true only for `vite build --mode preview`; `vitest.config.ts` defines it false). A `VITE_` key would also land in
+  the env object Vite inlines wherever code reads `import.meta.env` whole (the art modules' `BASE_URL` helpers), which
+  changed 22 bytes in four live chunks. With the bare name the live build is byte for byte the same as before (every
+  file but the source maps).
+- **Constants, never calls; literals where a dynamic import hangs off the test.** `src/app/devSwitches.ts` exports
+  `DEV_SWITCHES` (`import.meta.env.DEV || OWNER_PREVIEW`), which the switch modules use as their default. A helper
+  function was kept as a call in the live bundle. Where a preview chunk is imported (`services.ts`, `main.tsx`, the dev
+  pages) the test is written out as `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`: the bundler decides which
+  chunks exist before it inlines constants across modules, so an imported constant left `sigPreview`, `mintPreview`
+  and `pathsPreview` in the live build's chunk list.
+- **The preview's storage is a namespace over the whole origin, installed before any module runs.**
+  `src/app/ownerPreviewStorage.ts` replaces `window.localStorage` and `sessionStorage` with views that keep every key
+  behind `ageborn.preview/`, and renames IndexedDB databases the same way, as the first import of `main.tsx`. That
+  covers the save (and the settings inside it), replays, the event log, the HUD's and Home's flags, the board cache,
+  the sprite cache and the dev previews' own prefixes (`ageborn.preview/ageborn.sig1/...`) without touching the code
+  that stores them, and anything a later package adds. Wrapping each store instead would have meant edits in five
+  work packages and a gap for every future key.
+- **The first open copies the live save, once.** The two save slots and the small "seen it" flags (`ageborn.hud.*`,
+  `ageborn.home.*`, `ageborn.capsuleShow`, `ageborn.stakes.*`) are copied as they are; replays, the event log,
+  backups, caches and an open-match record are not (large, or only meaningful in the live game). A marker records the
+  copy, so a preview that has its own progress is never overwritten by a newer live save; the dev page list has "Copy
+  my live save again" (two taps) for that. Live keys are only read.
+- **The preview's strings are not in the live tables.** `src/i18n/preview.en.json` sits with the other string files
+  (so the copy and key tests read it) but the i18n glob skips it; the preview's own lazy modules add it. A string file
+  in the glob would have grown the live entry chunk.
+- **The tag is a paper bookmark on the left edge, halfway down.** The top-right corner holds Settings on Home and
+  Pause in battle, and every other corner holds a control on some screen; the left edge's middle holds none. It takes
+  no taps, slides in once (a fade with Reduce motion) and reads "Preview".
+- **The workflow keeps the live steps as they were and adds the preview in steps that cannot fail the job**
+  (`continue-on-error`), skipped when `main-ipy06f` has no preview mode yet or the preview is over 450 MB. Source
+  maps are off in the preview build (about 23 MB the owner never uses).
+
+### Owner preview, review follow-ups (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (review of 7633e683).
+
+- **The storage install fails closed (FIX 1).** If a real `localStorage`, `sessionStorage` or `indexedDB` exists but
+  its view does not take (a browser or an extension that pins Web Storage), `installPreviewStorage` throws
+  `PreviewStorageRefused` before it writes anything: the views go in first and the seed runs only once all of them are
+  in place. `bootPreviewStorage` then puts a one-line notice (`preview.refused`) on the page and throws again. As this
+  module loads first in the entry graph, the throw stops every other module, so the game never runs on the live
+  storage. The notice takes the boot splash's hourglass's place (the splash is opened to screen readers) and reads from
+  `preview.en.json` directly, since the i18n module never runs. The module's one import is that JSON file; the live
+  build stays byte for byte the same (checked). Unit tests cover a pinned `localStorage`, a pinned `sessionStorage`,
+  a frozen `IDBFactory` and the notice; the Playwright verifier pins `localStorage` in a real browser and checks the
+  notice, an empty `#app`, zero raw writes and unchanged live keys.
+- **A preview step that hangs cannot fail the job (FIX 2).** Each preview step has `timeout-minutes` (checkout 5,
+  build 15, add to site 5). A timed-out step counts as failed, `continue-on-error` applies and the live game deploys.
+- **The size guard is a whole-site budget.** `SITE_BUDGET_MB: 950` (replacing `PREVIEW_MAX_MB: 450`) compares live
+  plus preview, so live growth alone can never push a deploy with the preview past the 1 GB Pages limit. 0 turns the
+  preview off (the checkout step is skipped).
+- **No partial preview in a deploy.** The preview moves into `dist/preview` with one `mv` within the workspace's file
+  system (a single rename). If `dist/preview` exists or the two folders are on different file systems, the step stops
+  without touching `dist/`.
+- **The seed copies the founder keepsake** (`ageborn.founder`, read-only, with the slots), so a fresh preview save
+  keeps Founder status when the preview's code cannot read its copy of the live save.
+- **Correction.** The earlier entry says the views cover "the sprite cache". They cover `ageborn.strips.recent` (Web
+  Storage) but not the Cache API store `ageborn-strips-v1`, which the two builds share. Its keys carry the base path,
+  so no art crosses between them; they only share its 40-strip cap. Left as it is.
+- Cheap copy fixes: the link page's intro no longer says "one" feature per link, and the three loaders' headers name
+  the owner preview gate.
+
+### Owner preview, run order (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
+
+- **Correction.** The entries above say the storage install runs before every other module because `main.tsx`
+  imports it first. Import order alone never promised that. After the merge with main-ipy06f 17ebc0e6 the bundler
+  folded the module into the entry chunk's own body, which runs after all 53 chunks the entry imports (content, the
+  sim, i18n, the UI kit, Pixi and more). None of them touched storage while loading, so nothing leaked, but one
+  load-time read or write in any of them would have reached the live save, in a normal browser as well.
+- **The install gets a chunk of its own, in the preview build only.** A rolldown `codeSplitting` group puts
+  `src/app/ownerPreviewStorage.ts` and its string table (`src/i18n/preview.en.json`) in `ownerPreviewStorage-*.js`,
+  which imports nothing and which the entry imports straight after the rolldown runtime. The live build has no such
+  group and stays byte for byte the same (checked against main-ipy06f 9298a254: 0 of 3,842 files differ, source
+  maps aside).
+- **The order is a checked fact, not a heuristic.** `tools/preview/installFirst.ts` is a preview-only plugin that
+  fails the preview build unless exactly one chunk holds the install, holds nothing else and imports nothing, and the
+  entry's import statements (read in code order and matched against the bundler's own import list) put nothing but
+  runtime chunks (only the bundler's virtual helpers, importing nothing) before it. A failed preview build only
+  leaves the preview out of the deploy. Unit tests cover the folded case, a game chunk first, a busy runtime chunk,
+  an install chunk that imports or holds more, and a statement list that does not match the bundler's.
+- **A browser check of the same.** The verifier's step 10 puts a logging getter in front of `localStorage`,
+  `sessionStorage` and `indexedDB` before any script runs and checks, on four preview URLs, that only the install
+  chunk read them before the install replaced them. Proven both ways with the reviewer's mutation (one load-time
+  `setItem` in `src/i18n/index.ts`): with the group the write lands under `ageborn.preview/` and only the install
+  chunk reads the globals first; without it the i18n chunk reads first and the write reaches the live key.
+- **`namespaceIndexedDb` checks the real rename.** It compared the factory's methods with a fresh `bind`, which is
+  never equal, so a factory whose setters ignore writes passed. It now compares them with the new wrappers.
+- **The Samurai Age switch** (`shogun=1`, new on main-ipy06f) is honoured by the owner preview like the other
+  content switches (`sigSwitch.ts`, `services.ts`, the screens page) and has a link of its own, so the link page now
+  lists 18 links.

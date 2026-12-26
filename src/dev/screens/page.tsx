@@ -54,15 +54,15 @@ export const title = 'Meta UI screens (WP9)';
  */
 const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
 /**
- * Queue item 15: `&merge=1` (dev builds only) previews every screen on the Future and Cosmic merge
+ * Queue item 15: `&merge=1` (dev and owner preview builds only, `src/app/devSwitches.ts`) previews every screen on the Future and Cosmic merge
  * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
  */
-const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+const MERGE15_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
 /**
- * Item 15 phase 3: `&shogun=1` (dev builds only) previews every screen with the Samurai Age, on the merge and
- * signature drop 2 (`contentFor({ signatures: 2, merge15: true, shogun: true })`). The live game never builds it.
+ * Item 15 phase 3: `&shogun=1` (dev and owner preview builds only) previews every screen with the Samurai Age, on
+ * the merge and signature drop 2 (`contentFor({ signatures: 2, merge15: true, shogun: true })`). The live game never builds it.
  */
-const SHOGUN_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
+const SHOGUN_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
 // loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
 let base: typeof liveContent = liveContent;
 /**

@@ -235,7 +235,7 @@ export interface BuildServicesOptions {
   shogun?: boolean;
   /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
   mint?: boolean;
-  /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev builds only. */
+  /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev and owner preview builds only. */
   paths?: boolean;
 }
 
@@ -253,18 +253,20 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const want = normalizeChoice(o.choice ?? DEFAULT_CHOICE);
   const built: ServiceChoice = { ...want };
   const warn = o.warn ?? (() => undefined);
-  // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
-  // the drops' data (their overlay and counter matrix) stay out of the bundle.
-  const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const shogun = import.meta.env.DEV && want.content === 'real' && o.shogun === true;
-  const preview: Preview = shogun ? { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun } : { drop, merge15: import.meta.env.DEV && want.content === 'real' && o.merge15 === true };
-  const sigLoaders = import.meta.env.DEV && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
+  // The preview is dev only (PLAN section 6), and the owner preview build's (`devSwitches.ts`): the live production
+  // build never loads `sigPreview.ts`, so `contentFor` and the drops' data (their overlay and counter matrix) stay out
+  // of its bundle. The test is written out at each use, two build-time literals (not `DEV_SWITCHES` from
+  // `devSwitches.ts`): the bundler drops a dynamic import only behind a condition it sees as constant in this module.
+  const drop = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? (o.signatures ?? 0) : 0;
+  const shogun = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.shogun === true;
+  const preview: Preview = shogun ? { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun } : { drop, merge15: (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.merge15 === true };
+  const sigLoaders = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
   // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders (not with item 15's merge)
-  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true && !preview.merge15;
+  const mint = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.mint === true && !preview.merge15;
   const mintL = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
   // the upgrade paths preview (queue item 12 prototype) on top of the Mint, as the tools compose them (not with item
   // 15's merge, whose ages the overlay's tables do not describe)
-  const paths = import.meta.env.DEV && want.content === 'real' && o.paths === true && !preview.merge15;
+  const paths = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.paths === true && !preview.merge15;
   const loaders = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, preview) : mintL;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),

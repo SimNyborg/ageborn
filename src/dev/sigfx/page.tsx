@@ -84,7 +84,7 @@ const visualsModules = import.meta.glob<VisualsModule>('../../visuals/index.ts')
  * its sheet was in.
  */
 export function sigfxArtOptions(o: { lite: boolean; dpr: number; teamPreset: TeamPreset }): Record<string, unknown> {
-  return { quality: o.lite ? 'lite' : 'high', dpr: o.dpr, teamPreset: o.teamPreset, signatureDrop: import.meta.env.DEV ? LATEST_SIGNATURE_DROP : 0 };
+  return { quality: o.lite ? 'lite' : 'high', dpr: o.dpr, teamPreset: o.teamPreset, signatureDrop: import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__ ? LATEST_SIGNATURE_DROP : 0 };
 }
 
 /** The production build's page: the signature tells need the drop-1 content, which only the dev server loads. */
@@ -99,8 +99,9 @@ function DevServerOnly() {
 /**
  * The page on the dev server; the notice in a production build, where `SigFxPage` and everything it reaches (the drop-1
  * content, the real sim's debug spawns) are left out of the bundle (`import.meta.env.DEV` is a build-time constant).
+ * The owner preview build (`src/app/devSwitches.ts`) runs the page too.
  */
-export default import.meta.env.DEV ? SigFxPage : DevServerOnly;
+export default import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__ ? SigFxPage : DevServerOnly;
 
 function SigFxPage() {
   const host = useRef<HTMLDivElement>(null);
