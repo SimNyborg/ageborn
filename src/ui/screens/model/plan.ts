@@ -4,7 +4,7 @@
  * Validation and advisor warnings are meta's job (`UiServices.validatePlan`).
  */
 import type { Content } from '@/content/types';
-import type { AgeId, CardId, FormatId, Loadout, PlanIssue, PowerSlot, Rarity, ResearchClass, SaveDoc } from '@/contracts';
+import type { AgeId, CardId, FormatId, Loadout, PendingAgeId, PlanIssue, PowerSlot, Rarity, ResearchClass, SaveDoc } from '@/contracts';
 import { unitClass, type CardClass } from '@/core/cardClass';
 import { FIELD_SLOT_IN_BATTLE } from '@/core/powerReach';
 import { FORT_SLOT_IN_BATTLE } from '@/core/fortPads';
@@ -272,7 +272,7 @@ export function emptyPlan(content: Content, name: string): WarPlan {
 // ---------------------------------------------------------------------------------------------
 
 /** Short age names for tabs and pills ("Bronze" for "Bronze Age: Hellas"). */
-export const AGE_SHORT_KEY: Readonly<Record<AgeId, string>> = {
+export const AGE_SHORT_KEY: Readonly<Record<AgeId | PendingAgeId, string>> = {
   stone: 'ui.army.ageShort.stone',
   bronze: 'ui.army.ageShort.bronze',
   medieval: 'ui.army.ageShort.medieval',
@@ -281,6 +281,7 @@ export const AGE_SHORT_KEY: Readonly<Record<AgeId, string>> = {
   modern: 'ui.army.ageShort.modern',
   future: 'ui.army.ageShort.future',
   cosmic: 'ui.army.ageShort.cosmic',
+  shogun: 'ui.army.ageShort.shogun',
 };
 
 /** Every slot of a loadout in reading order: seven troops, two turrets, the Home and Field powers, the Fort. */

@@ -43,6 +43,8 @@ export const SCENE_ART: Readonly<Record<AgeId, Readonly<Record<string, 2>>>> = {
   modern: { classic: 2, desert_airbase: 2, monsoon_river: 2 },
   future: { classic: 2, skyway_metropolis: 2, terraformed_gardens: 2 },
   cosmic: { classic: 2, ringed_giant: 2, nebula_shipyard: 2 },
+  // Samurai: no row until its scene kit and scenes (item15-samurai-age.md 6.8, 6.9); every reader treats a missing row
+  // as no painted scene, and the code-painted stand-in draws its sky and hills from BACKDROP_PALETTES
 };
 
 /**

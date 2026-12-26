@@ -8,7 +8,7 @@
  * bounce and what flavour the dust, fire, sparks, splinters and energy have. The simulation never reads
  * it, so retuning a collapse can never change a match (DESIGN B5).
  */
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 
 /**
  * The sound and debris family of a base: stone ages crumble and splinter, gunpowder and industrial
@@ -79,7 +79,7 @@ export interface CollapseProfile {
 const WARM_EMBER = 0xffd9a8;
 const SPARK = 0xfff4dc;
 
-export const COLLAPSE_PROFILES: Readonly<Record<AgeId, CollapseProfile>> = {
+export const COLLAPSE_PROFILES: Readonly<Record<AgeId | PendingAgeId, CollapseProfile>> = {
   // Cave Hold: the mossy summit crag tips over toward the lane, the face crumbles into boulders,
   // the palisade logs splinter; the cave fire throws embers.
   stone: {
@@ -248,6 +248,29 @@ export const COLLAPSE_PROFILES: Readonly<Record<AgeId, CollapseProfile>> = {
     splinters: 0,
     shield: true,
     flicker: true,
+  },
+  // Samurai: the Tenshu (item15-samurai-age.md 6.6). Until its collapse kit is modelled: the upper storeys topple off
+  // the stone plinth in two pieces, plaster and tile dust, timber splinters; the plinth stays as the stump.
+  shogun: {
+    material: 'stone',
+    cells: 24,
+    stumpLu: 70,
+    aspect: 1.3,
+    topple: [
+      { x0: -160, x1: -60, y0: 160, dir: 1, delayMs: 0, push: 1, sinkLu: 36 },
+      { x0: -60, x1: 20, y0: 130, dir: 1, delayMs: 160, push: 0.8, sinkLu: 24 },
+    ],
+    blast: 170,
+    lift: 0.5,
+    restitution: 0.24,
+    friction: 0.64,
+    debris: 36,
+    colors: { dust: 0xd8d2c4, dust2: 0xa8a294, smoke: 0x8a8680, ember: WARM_EMBER, spark: SPARK, energy: 0xfff4dc, rubble: [0xece7db, 0x23201f, 0x5c6066, 0x6e5644], soot: 0x8e8c88 },
+    fire: 0.3,
+    sparks: 0.1,
+    splinters: 0.7,
+    shield: false,
+    flicker: false,
   },
 };
 

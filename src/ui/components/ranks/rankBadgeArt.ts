@@ -11,7 +11,7 @@
  * so the pattern is shared and the look is not. The Medieval shield puts three in the heraldic "two and
  * one". The top rank (40) is the fouled anchor under an arc of five stars.
  */
-import type { AgeId } from '@/contracts';
+import type { AgeId, PendingAgeId } from '@/contracts';
 import { cw, ringFront, sparkle, tiltedEll } from '../avatar/frameKit';
 import { ell, rr, star } from '../avatar/path';
 import { shapesMarkup } from '../avatar/render';
@@ -304,7 +304,7 @@ export function badgeSvg(b: BadgeSpec, detail: 'low' | 'full' = 'full'): string 
 }
 
 /** The badge's material puff of the promotion stamp (design 6.10: "a puff of the army's material"). */
-export const BADGE_PUFF: Record<AgeId | 'top', string> = {
+export const BADGE_PUFF: Record<AgeId | PendingAgeId | 'top', string> = {
   stone: '#c98a3d',
   bronze: '#e7ae5c',
   medieval: '#f0c24e',
@@ -313,6 +313,7 @@ export const BADGE_PUFF: Record<AgeId | 'top', string> = {
   modern: '#d7dbd2',
   future: '#3af0b4',
   cosmic: '#ffd86a',
+  shogun: '#c9a54a',
   top: '#ffe39a',
 };
 

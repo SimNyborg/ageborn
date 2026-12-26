@@ -5528,3 +5528,41 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **Quoted names**: a Strong or Weak line that lists cards quotes each by its display name, and a Weak line names
   every counter its signature lists. The two Weak lines the review flagged keep their counters and now say why each
   wins ("shooters that hit it before it steps in"; "longer range").
+
+## Item 15 phase 3c: the Samurai Age's visuals and UI tables, the preview and "8 ages" (MERGE15; WP4, WP6, WP9, WP12; 2026-12-26)
+
+- **Tables keyed by every age, pending ones included.** Each per-age visual and UI table that indexes by age at run
+  time is now `Record<AgeId | PendingAgeId, …>`, so tsc demands a `shogun` row instead of the screen crashing on
+  `undefined` (the preview's first captures did: `accent`, `roadEdge`). Rows: capsule `AGE_COLORS`, the icons'
+  `AGE_COLOR` and `AgeGlyph`, `FortGlyphs` material, the ground and sky tables, rubble/dust/energy/light, rank badge
+  puff, the evolve fanfare voices, `AGE_PALETTES`/`AGE_ZONES`/`BACKDROP_PALETTES`, the War Path region theme, trees,
+  props, landmark, water, set pieces and fields, the Army's short age names, the collapse profile, the Mint art and
+  the scene art. Partial tables (`Partial<Record<…>>`) stay partial: their readers already fall back.
+- **What the age draws until its kits exist.** No sheets, puppets, scenes or base kit yet (6.2-6.9 are art work):
+  `FORT_SHEETS.shogun` is empty, `WORLD_TURRET_SHEETS` and `SCENE_ART` have no Samurai row (their on-disk tests
+  hold each row to a folder; every reader treats a missing row as no art, and the code-painted stand-in paints the sky
+  and hills from the backdrop palette), the Mint stand-in is Medieval's, the ground is `kingsmoat`, and the
+  collapse profile is a Tenshu-shaped stand-in (upper storeys topple off the plinth, plaster and tile dust, timber
+  splinters). Cards draw the placeholder until their sheets ship.
+- **Colours** come from 6.1 only (lacquer black, cedar, hemp, plaster, iron grey, indigo-grey, plum, muted red, pale
+  gold, gold leaf, vermilion as a rare accent, pine and rice green). The age's main UI colour is lacquer, its accent
+  the gold leaf, its light the plaster.
+- **The War Path region** (6.12) is drawn in the map's own cel style, every piece once at its own size: a keep on a
+  battered plinth with three plaster storeys and dark roofs on the horizon (no banner with characters, no sun behind
+  it), terraced paddies with water in each step and a heron, long pikes behind a horse fence with one plain banner on
+  an L-shaped pole marked by a ring outline, farmhouses with hip roofs and rice drying racks among pines and cedars, a
+  river. Late-summer dusk sky. 6.10's respect sheet holds: no sun disc or rays, no crests or kanji, no kites.
+- **The age glyph** is a sword in its lacquered scabbard, edge up, with a gilt guard and a wrapped hilt: the First Cut,
+  read at 16 px. No disc, no characters.
+- **"8 ages" from the data** (1.3): the four `format.<id>.desc` strings read `{ages} ages, …`, and the mode picker
+  passes the window's length, so the eight-age Long War and Last Base Standing say "8 ages" with no second string.
+  Home's plate already counted the window.
+- **Lady Angler's quote**: "Ah, a nibble." is the Rare capsule quote `a_nibble` ("When they come close"), added by the
+  overlay after the last quote. Quotes draw as text, so it needs no art; generals have no quote key, so the line lives
+  where the player can use it, on the emote wheel (7.1).
+- **The preview** `?dev=1&shogun=1` plays the merged build with at least drop 2 in its own storage
+  (`ageborn.sig<drop>-shogun/`). Its save shim keeps each preset's Samurai loadout under `shogun.preview` (the live
+  schema strips `loadouts.shogun`) and runs the planned save step once on the first load, keeping the doc's version,
+  so the preview opens as a player's save would after the switch-on. The screens page's Samurai variants (Army tab,
+  War Path region, card detail) run the same step on the fixture save. `app/test/shogunPreview.test.ts` covers the
+  switch, the storage, the content and the shim.

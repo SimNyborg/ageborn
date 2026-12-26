@@ -4,7 +4,7 @@
  * Tier colours are never rarity colours, and rarity colours appear in UI only (A10 Rules), which
  * is exactly where this package draws them. Everything here is presentation; nothing feeds rules.
  */
-import type { AgeId, CapsuleTier, Foil, Rarity } from '@/contracts';
+import type { AgeId, PendingAgeId, CapsuleTier, Foil, Rarity } from '@/contracts';
 
 /**
  * Capsule tier key colours (A10 table). Tier colours are fills, glows and gems, never text, and
@@ -92,7 +92,7 @@ export const FOIL_COLORS: Readonly<Record<Exclude<Foil, 'none'>, number>> = {
 export const HOLO_BANDS: readonly number[] = [0xff5f8f, 0xffc94d, 0x7dff9a, 0x4dd8ff, 0xb57bff];
 
 /** Large-area and accent colours of each age (A11 age palettes), for walkout backdrops and glyphs. */
-export const AGE_COLORS: Readonly<Record<AgeId, { sky: number; ground: number; accent: number; light: number }>> = {
+export const AGE_COLORS: Readonly<Record<AgeId | PendingAgeId, { sky: number; ground: number; accent: number; light: number }>> = {
   stone: { sky: 0x8c7b68, ground: 0x6e8b3d, accent: 0xc98a3d, light: 0xede3c8 },
   medieval: { sky: 0x6b7682, ground: 0x8e2a4a, accent: 0xd4a437, light: 0xe8dfc8 },
   gunpowder: { sky: 0x2e5e4e, ground: 0x4a3b2e, accent: 0xc9a227, light: 0xefe6cf },
@@ -102,6 +102,8 @@ export const AGE_COLORS: Readonly<Record<AgeId, { sky: number; ground: number; a
   bronze: { sky: 0xcdbe9e, ground: 0x4f8f7f, accent: 0xb8863b, light: 0x6a5566 },
   industrial: { sky: 0x5b6168, ground: 0x2b2a2e, accent: 0xb06a3b, light: 0xdcd6c8 },
   cosmic: { sky: 0x1e1830, ground: 0x8e44c8, accent: 0x3fe0b0, light: 0xf2f0ff },
+  // Samurai (item15-samurai-age.md 6.1): faded indigo-grey, aged cedar, gold leaf, plaster white
+  shogun: { sky: 0x4a4e58, ground: 0x6e5644, accent: 0xc9a54a, light: 0xece7db },
 };
 
 /**

@@ -4,9 +4,10 @@
  * swap every icon in one place. All icons are decorative (`aria-hidden`); the text next to them, or
  * the button's `aria-label`, carries the meaning.
  */
-import type { AgeId, CapsuleTier, Rarity, Role, RoleGroup } from '@/contracts';
+import type { AgeId, PendingAgeId, CapsuleTier, Rarity, Role, RoleGroup } from '@/contracts';
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
+import { SHOGUN } from '@/content/ages';
 import { ink, light, line, shade } from './tone';
 import './capsuleLadder.css';
 import './currency.css';
@@ -40,7 +41,7 @@ export const TIER_COLOR: Record<CapsuleTier, string> = {
 };
 
 /** A11 age accents and large-area colours, for UI tints. */
-export const AGE_COLOR: Record<AgeId, { main: string; accent: string; light: string }> = {
+export const AGE_COLOR: Record<AgeId | PendingAgeId, { main: string; accent: string; light: string }> = {
   stone: { main: '#8C7B68', accent: '#C98A3D', light: '#EDE3C8' },
   medieval: { main: '#6B7682', accent: '#D4A437', light: '#E8DFC8' },
   gunpowder: { main: '#2E5E4E', accent: '#C9A227', light: '#EFE6CF' },
@@ -50,6 +51,8 @@ export const AGE_COLOR: Record<AgeId, { main: string; accent: string; light: str
   bronze: { main: '#CDBE9E', accent: '#B8863B', light: '#4F8F7F' },
   industrial: { main: '#5B6168', accent: '#B06A3B', light: '#DCD6C8' },
   cosmic: { main: '#1E1830', accent: '#3FE0B0', light: '#8E44C8' },
+  // Samurai (item15-samurai-age.md 6.1): lacquer black, gold leaf, plaster white
+  shogun: { main: '#2B2725', accent: '#C9A54A', light: '#ECE7DB' },
 };
 
 function Svg(p: IconProps & { children: ComponentChildren; view?: string; tier?: CapsuleTier }) {
@@ -1121,6 +1124,20 @@ export function RoleGlyph(p: IconProps & { kind: GlyphKind; color?: string }) {
 
 export function AgeGlyph(p: IconProps & { age: AgeId }) {
   switch (p.age) {
+    case SHOGUN:
+      // Samurai (item15-samurai-age.md: the First Cut): a sword in its lacquered scabbard, edge up, with a gilt guard
+      // and a cord-wrapped hilt. No disc, no characters (6.10).
+      return (
+        <Svg {...p}>
+          <path d="M3.2 19.6 13.4 9.4l2.2 2.2L5.4 21.8c-.7.7-1.6.6-2.2 0s-.6-1.5 0-2.2z" {...F('#2b2725')} />
+          <path d="M4.6 19.2 12.8 11" stroke="#6e4a44" stroke-width="1" stroke-linecap="round" />
+          <path d="M12.2 8.6l3.2 3.2" stroke={OUTLINE} stroke-width="4.4" stroke-linecap="round" />
+          <path d="M12.2 8.6l3.2 3.2" stroke="#c9a54a" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M15 9.2 20.4 3.8l1.4 1.4-5.4 5.4z" {...F('#ece7db')} stroke-width="1.2" />
+          <path d="M16.6 8.6l1.2-.2M18 7.2l1.2-.2M19.4 5.8l1.2-.2" stroke="#4e3247" stroke-width="1" stroke-linecap="round" />
+          <path d="M9.6 14.4l1.6 1.6" stroke="#c9a54a" stroke-width="1.2" stroke-linecap="round" />
+        </Svg>
+      );
     case 'stone':
       return (
         <Svg {...p}>

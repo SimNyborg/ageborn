@@ -508,7 +508,8 @@
         "industrial": "Industrial",
         "modern": "Modern",
         "future": "Future",
-        "cosmic": "Cosmic"
+        "cosmic": "Cosmic",
+        "shogun": "Samurai"
       },
       "status": {
         "ok": "Full and ready",

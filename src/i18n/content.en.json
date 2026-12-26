@@ -1219,10 +1219,10 @@
   },
   "format": {
     "tutorial": { "name": "Training", "desc": "Stone Age to Future Age, no clock." },
-    "short": { "name": "Short War", "desc": "3 ages, up to 8½ min." },
-    "standard": { "name": "Medium War", "desc": "5 ages, up to 12½ min." },
-    "full": { "name": "Long War", "desc": "7 ages, up to 17½ min." },
-    "last": { "name": "Last Base Standing", "desc": "7 ages, no clock: the Siege rises until a base falls." }
+    "short": { "name": "Short War", "desc": "{ages} ages, up to 8½ min." },
+    "standard": { "name": "Medium War", "desc": "{ages} ages, up to 12½ min." },
+    "full": { "name": "Long War", "desc": "{ages} ages, up to 17½ min." },
+    "last": { "name": "Last Base Standing", "desc": "{ages} ages, no clock: the Siege rises until a base falls." }
   },
   "rarity": {
     "common": { "name": "Common" },

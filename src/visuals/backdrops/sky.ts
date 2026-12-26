@@ -2,7 +2,7 @@
  * Backdrop layer 1: the sky gradient (DESIGN A11 Split-age lane). Painted small and stretched (it is
  * smooth), with a soft sun or moon glow. Clouds are separate drifting sprites (ambient motion).
  */
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { BACKDROP_PALETTES, lighten, mix, toCss } from '../palette';
 import { blob, join } from '../svg';
 import { part } from '../parts/registry';
@@ -25,7 +25,7 @@ export const BACKDROP_WIDTH = 1720;
 export const SKY_FRAME: LayerFrame = { x0: BACKDROP_X0, width: BACKDROP_WIDTH, yTop: -780, height: 800, pxPerLu: 0.25 };
 
 /** Sun or moon position per age (world lu) and its glow colour. */
-const SUN: Record<AgeId, { x: number; y: number; r: number; color: number }> = {
+const SUN: Record<AgeId | PendingAgeId, { x: number; y: number; r: number; color: number }> = {
   stone: { x: 980, y: -520, r: 46, color: 0xfff1d6 },
   medieval: { x: 250, y: -560, r: 40, color: 0xfffbea },
   gunpowder: { x: 1060, y: -470, r: 44, color: 0xfff3dc },
@@ -35,6 +35,8 @@ const SUN: Record<AgeId, { x: number; y: number; r: number; color: number }> = {
   bronze: { x: 1000, y: -500, r: 48, color: 0xfff0d0 },
   industrial: { x: 380, y: -520, r: 40, color: 0xf4e8d0 },
   cosmic: { x: 900, y: -600, r: 26, color: 0xf2f0ff },
+  // Samurai: a small pale late-summer sun, never red and never with rays (item15-samurai-age.md 6.10)
+  shogun: { x: 1020, y: -540, r: 34, color: 0xfff8ea },
 };
 
 export function applyFrame(ctx: Ctx2D, f: LayerFrame): void {
@@ -341,7 +343,7 @@ part('bd.cloud.lens.c', [{ d: blob([-120, 0, -70, -10, -10, -14, 50, -12, 110, -
 
 /** Which cloud set an age's sky drifts. */
 export type CloudSet = 'heap' | 'tower' | 'bank' | 'lens';
-export const CLOUD_SET: Record<AgeId, CloudSet> = {
+export const CLOUD_SET: Record<AgeId | PendingAgeId, CloudSet> = {
   stone: 'heap',
   bronze: 'heap',
   medieval: 'tower',
@@ -350,6 +352,7 @@ export const CLOUD_SET: Record<AgeId, CloudSet> = {
   modern: 'bank',
   future: 'lens',
   cosmic: 'lens',
+  shogun: 'bank',
 };
 
 /** The part id of the `i`th drifting cloud in `set` (its three shapes, the big one every third). */
@@ -358,7 +361,7 @@ export function cloudPart(set: CloudSet, i: number): string {
   return set === 'heap' ? `bd.cloud.${k}` : `bd.cloud.${set}.${k}`;
 }
 
-export const CLOUD_TINT: Record<AgeId, number> = {
+export const CLOUD_TINT: Record<AgeId | PendingAgeId, number> = {
   stone: 0xf6efe2,
   medieval: 0xf7f5ee,
   gunpowder: 0xf1eee6,
@@ -367,4 +370,5 @@ export const CLOUD_TINT: Record<AgeId, number> = {
   bronze: 0xf6efe2,
   industrial: 0xc9c4ba,
   cosmic: 0x7a6aa0,
+  shogun: 0xf2f0ea,
 };
