@@ -144,6 +144,12 @@ export function LevelSheet(p: {
               ) : null}
             </span>
             <span class="lv-head__general">{g ? t(g.nameKey) : level.general}</span>
+            {/* Item 15 7.1: a boss with its own quote says it on its level (Lady Angler's "Ah, a nibble."). */}
+            {boss && g?.quoteKey ? (
+              <q class="lv-head__quote" data-testid="level-quote">
+                {t(g.quoteKey)}
+              </q>
+            ) : null}
             <span class="lv-head__tier" key={tier} data-testid="level-tier">
               {t('warPath.ui.tierLine', { tier: tierWord(tier, t) })} · {t('warPath.ui.fairPlay')}
             </span>

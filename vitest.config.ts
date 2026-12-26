@@ -10,6 +10,8 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],
     exclude: ['node_modules/**', 'dist/**', 'tests/e2e/**'],
+    // switched-off code a build loads lazily (R4 follow-up D14), loaded up front for the tests
+    setupFiles: ['tests/setup/lazyPacks.ts'],
     benchmark: {
       include: ['src/**/*.bench.ts', 'tests/**/*.bench.ts'],
       exclude: ['node_modules/**', 'tests/e2e/**'],

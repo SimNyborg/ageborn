@@ -1,0 +1,464 @@
+{
+ "frames": {
+  "void_skimmer_board_hop_00": {
+   "frame": {
+    "x": 152,
+    "y": 2,
+    "w": 76,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 101,
+    "w": 76,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_00_team": {
+   "frame": {
+    "x": 308,
+    "y": 2,
+    "w": 61,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 101,
+    "w": 61,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_01": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 70,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 114,
+    "y": 91,
+    "w": 70,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_01_team": {
+   "frame": {
+    "x": 373,
+    "y": 2,
+    "w": 61,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 92,
+    "w": 61,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_02": {
+   "frame": {
+    "x": 232,
+    "y": 2,
+    "w": 72,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 75,
+    "w": 72,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_02_team": {
+   "frame": {
+    "x": 80,
+    "y": 106,
+    "w": 62,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 115,
+    "y": 76,
+    "w": 62,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_03": {
+   "frame": {
+    "x": 76,
+    "y": 2,
+    "w": 72,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 70,
+    "w": 72,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_03_team": {
+   "frame": {
+    "x": 438,
+    "y": 2,
+    "w": 62,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 73,
+    "w": 62,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_04": {
+   "frame": {
+    "x": 146,
+    "y": 106,
+    "w": 75,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 92,
+    "w": 75,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_04_team": {
+   "frame": {
+    "x": 308,
+    "y": 106,
+    "w": 61,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 92,
+    "w": 61,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_05": {
+   "frame": {
+    "x": 225,
+    "y": 106,
+    "w": 79,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 119,
+    "w": 79,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_05_team": {
+   "frame": {
+    "x": 440,
+    "y": 106,
+    "w": 70,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 122,
+    "y": 119,
+    "w": 70,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_06": {
+   "frame": {
+    "x": 2,
+    "y": 106,
+    "w": 74,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 113,
+    "y": 110,
+    "w": 74,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  },
+  "void_skimmer_board_hop_06_team": {
+   "frame": {
+    "x": 373,
+    "y": 106,
+    "w": 63,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 113,
+    "w": 63,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 227
+   },
+   "anchor": {
+    "x": 0.51203,
+    "y": 0.837
+   }
+  }
+ },
+ "animations": {
+  "board_hop": [
+   "void_skimmer_board_hop_00",
+   "void_skimmer_board_hop_01",
+   "void_skimmer_board_hop_02",
+   "void_skimmer_board_hop_03",
+   "void_skimmer_board_hop_04",
+   "void_skimmer_board_hop_05",
+   "void_skimmer_board_hop_06"
+  ],
+  "board_hop_team": [
+   "void_skimmer_board_hop_00_team",
+   "void_skimmer_board_hop_01_team",
+   "void_skimmer_board_hop_02_team",
+   "void_skimmer_board_hop_03_team",
+   "void_skimmer_board_hop_04_team",
+   "void_skimmer_board_hop_05_team",
+   "void_skimmer_board_hop_06_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "void_skimmer.sig.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 196
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.void_skimmer",
+   "name": "Void Skimmer",
+   "heightLu": 70,
+   "widthLu": 53.7,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    149.0,
+    190.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     70
+    ],
+    "hitCenter": [
+     0,
+     34
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "hover",
+   "extrasOf": "void_skimmer",
+   "poseSheet": "sig",
+   "drop": null,
+   "clips": {
+    "board_hop": {
+     "frames": 7,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "durationsMs": [
+      50,
+      70,
+      80,
+      90,
+      90,
+      100,
+      110
+     ],
+     "durationMs": 590,
+     "impactFrame": 3,
+     "impactStep": 3,
+     "impactAt": 0.339,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        23.7,
+        13.7
+       ],
+       [
+        22.3,
+        51.4
+       ],
+       [
+        21.8,
+        68.8
+       ],
+       [
+        22.4,
+        67.0
+       ],
+       [
+        27.1,
+        39.3
+       ],
+       [
+        27.9,
+        5.4
+       ],
+       [
+        26.3,
+        15.5
+       ]
+      ]
+     },
+     "holdStep": 2
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   }
+  }
+ }
+}

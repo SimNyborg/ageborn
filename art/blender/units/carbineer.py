@@ -10,7 +10,7 @@ carries a short lever-action carbine (brass receiver, wooden stock, big lever lo
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   idle    moves.idle_v3 (item 57 C4): tips his hat with the far hand on the second breath
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81 lu/s): forward lean, the carbine
+  walk    C8 march (G2, no flight, 81 lu/s): forward lean, the carbine
           at port arms bobbing a frame late, the coat tails and kerchief swinging, planted feet
   attack  SNAP SHOT AND LEVER FLOURISH: snaps the carbine to his shoulder, squints down the sights
           (the held extreme), fires (one flash, a smoke puff), kicks, then flips the carbine up
@@ -264,16 +264,15 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
 SPEED = 81.25
 LEGS = KI.legs_ik()
-GAIT = KI.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KI.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 
 
 def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
-        return merge(hold(PORT[0], PORT[1] + 0.9 * lag, PORT[2] - 4.0 * lag),
+        return merge(hold(PORT[0], PORT[1] + 0.5 * lag, PORT[2] - 2.5 * lag),   # the carbine steady at the port
                      {"hat": {"r": -2.0 * lag}, "kerchief": {"r": 6 * lag}, "coattail": {"r": 6 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-10.0, twist=7.0, nod=3.0,
-                     extra=extra, report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0, extra=extra, report=report)
 
 
 # 11 unique frames in 765 ms; impact (fire) on frame 4 at 291 ms (impactAt 0.3804, as shipped). The

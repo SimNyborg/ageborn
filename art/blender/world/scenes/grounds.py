@@ -1029,34 +1029,14 @@ def decor_stone_trail(st, G, rnd, xa, xb):
 def decor_bronze_road(st, G, rnd, xa, xb):
     """The Bronze road's bank: a Cyclopean retaining wall under the lane, huge unhewn blocks fitted without mortar and
     chinked with small stones (the walls of Mycenae and Troy), its foot in the dry field below; dry grass clumps and the
-    shards of a broken storage jar in the field."""
+    shards of a broken storage jar in the field. (D8 of the R4 review: the wall's 3D lumps read as pale blobs with one
+    even mortar band) the wall itself is painted after the render (`paint_cyclopean_wall`); the 3D pass lays only the
+    shadowed void behind it, which the painter covers."""
     q = random.Random(6200)
     zf = -4.75
     g = Geo()                                            # the shadowed gaps behind the blocks
     box(g, ((xa + xb) / 2, (dpt(36) + dpt(104)) / 2, -4.6), ((xb - xa) / 2, (dpt(36) - dpt(104)) / 2, 1.6), p=8)
     st.part(g, dk(G["face"], 0.42), outline=0.0)
-    # (first look: two rows of rounded blocks of one size read as a row of pebbles) columns of their own widths, each one
-    # tall block or two split at its own height, so no joint runs on; the faces flat with soft arrises, a slight lean
-    ga, gb, gc = Geo(), Geo(), Geo()
-    x = xa - q.uniform(0, 40)
-    k = 0
-    while x < xb:
-        w = q.uniform(22, 74)
-        cuts_ = [36.0, 104.0] if q.random() < 0.3 else [36.0, q.uniform(52, 88), 104.0]
-        for j in range(len(cuts_) - 1):
-            h0, h1 = cuts_[j] + 0.8, cuts_[j + 1] - 0.8
-            ww = w * q.uniform(0.86, 1.0)
-            rock(ga if (k + j) % 3 else gb, (x + w / 2 + q.uniform(-2, 2), (dpt(h0) + dpt(h1)) / 2, -3.4),
-                 (ww / 2 + 1.6, (dpt(h0) - dpt(h1)) / 2 + 2.6, 1.5), seed=k * 7 + j, jag=0.17, p=2.8, cuts=3, rot=(0, q.uniform(-0.08, 0.08), 0))
-            if q.random() < 0.55:                        # a chinking stone in a gap
-                c = q.uniform(2.5, 4.5)
-                rock(gc, (x + w + q.uniform(-0.5, 0.5), dpt(q.uniform(h0 + 3, h1 - 3)), -2.2), (c, c * 1.4, 0.9), seed=k * 7 + j + 500, jag=0.2, p=2.4,
-                     cuts=2)
-        x += w + q.uniform(0.8, 2.2)
-        k += 1
-    st.part(ga, mixc(G["top"], 0x9C9A90, 0.35), outline=0.4)
-    st.part(gb, mixc(G["top"], 0x8A8478, 0.45), outline=0.4)
-    st.part(gc, mixc(G["top"], 0x7A7468, 0.4), outline=0.3)
     gt = Geo()                                           # dry grass clumps in the field
     for i in range(70):
         x = q.uniform(xa, xb)
@@ -1167,11 +1147,292 @@ ARENA_DECOR = {"tar_pits": decor_tar_pits, "frostfang": decor_frostfang, "kingsm
                "bronze_road": decor_bronze_road, "desert_apron": decor_desert_apron, "future_promenade": decor_future_promenade}
 
 
-def finish_ground(arr):
+# -- painted passes over a rendered ground -------------------------------------------------------------------------
+# (D8 of the R4 review) A ground that needs more than the 1x frame's 1.3 px per lu: the Bronze road's Cyclopean wall is
+# the largest flat area in every Bronze battle, so it is rendered at the density a dense screen shows it at (a retina
+# desktop draws the lane at about 1.8 device px per lu, and so does a 3x phone, since the renderer caps the device pixel
+# ratio at 2: src/app/pixiHost.ts, `maxDpr` in src/render/presets.ts). 2.0 keeps the image 3440 px wide,
+# under the 4096 px texture limit every GPU the game supports has. The game reads a ground's px per lu from its width
+# (`src/visuals/adapters/procedural/backdropView.ts` groundPxPerLu), so the other grounds stay at 1.3 untouched.
+GROUND_PPL = {"bronze_road": 2.0}
+
+
+def _value_noise(xs, ys, cell, seed):
+    """Smooth value noise (0..1) on a lattice of `cell` lu, sampled at the outer product of xs (columns) and ys (rows)."""
+    r = np.random.RandomState(seed)
+    gx0, gy0 = math.floor(xs.min() / cell) - 1, math.floor(ys.min() / cell) - 1
+    nx = int(math.ceil(xs.max() / cell)) - gx0 + 3
+    ny = int(math.ceil(ys.max() / cell)) - gy0 + 3
+    lat = r.random_sample((ny, nx)).astype(np.float32)
+    u, v = xs / cell - gx0, ys / cell - gy0
+    iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - iu, v - iv
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    a = lat[iv[:, None], iu[None, :]]
+    b = lat[iv[:, None], iu[None, :] + 1]
+    c = lat[iv[:, None] + 1, iu[None, :]]
+    d = lat[iv[:, None] + 1, iu[None, :] + 1]
+    top = a + (b - a) * fu[None, :]
+    bot = c + (d - c) * fu[None, :]
+    return top + (bot - top) * fv[:, None]
+
+
+def _rgb(v):
+    return np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255], np.float32) / 255.0
+
+
+def _ink_of(c):
+    """The troops' outline v4 for a fill (art/blender/README.md L3): the fill x 0.46, its value at most 0.42."""
+    c = np.asarray(c, np.float32) * 0.46
+    m = float(c.max())
+    return c * (0.42 / m) if m > 0.42 else c
+
+
+def _cyclopean_blocks(q, x_lo, x_hi, top, foot):
+    """The wall's stones as power-diagram seeds (x, sy, weight): big unhewn blocks, never in courses (one block the
+    wall's full height, or two or three stacked at their own splits, their centres pushed off any line), then the
+    chinking stones at the corners where three blocks meet. Screen lu."""
+    hb = foot - top
+    seeds = []
+    x = x_lo
+    while x < x_hi:
+        r = q.random()
+        if r < 0.3:                                          # one great block the wall's height
+            w = q.uniform(62, 104)
+            rows = [(top + hb * 0.5, hb * 0.5)]
+        elif r < 0.9:                                        # two, split at their own height
+            w = q.uniform(54, 92)
+            sp = q.uniform(0.36, 0.64)
+            rows = [(top + hb * sp * 0.5, hb * sp * 0.5), (top + hb * (1 + sp) * 0.5, hb * (1 - sp) * 0.5)]
+        else:                                                # three smaller ones
+            w = q.uniform(38, 58)
+            s1, s2 = sorted((q.uniform(0.24, 0.42), q.uniform(0.58, 0.78)))
+            rows = [(top + hb * s1 * 0.5, hb * s1 * 0.5), (top + hb * (s1 + s2) * 0.5, hb * (s2 - s1) * 0.5),
+                    (top + hb * (1 + s2) * 0.5, hb * (1 - s2) * 0.5)]
+        for cy, half in rows:
+            cx = x + w * 0.5 + q.uniform(-0.24, 0.24) * w
+            cy += q.uniform(-0.22, 0.22) * half
+            rad = min(w * 0.5, half * 1.6)
+            seeds.append((cx, cy, rad * rad * q.uniform(0.55, 0.9)))
+        x += w
+    return seeds
+
+
+def _power_cells(px, py, seeds, k=3):
+    """The `k` nearest seeds of every pixel in the power metric |p - c|^2 - w, nearest first: (index, distance) arrays
+    of shape (k, rows, cols). `px` (cols) and `py` (rows) are screen lu (already warped if wanted)."""
+    sx = np.array([s[0] for s in seeds], np.float32)
+    sy = np.array([s[1] for s in seeds], np.float32)
+    sw = np.array([s[2] for s in seeds], np.float32)
+    rows, cols = py.shape[0], px.shape[1]
+    idx = np.zeros((k, rows, cols), np.int32)
+    dist = np.zeros((k, rows, cols), np.float32)
+    step = 256
+    for c0 in range(0, cols, step):
+        c1 = min(cols, c0 + step)
+        xl, xh = float(px[:, c0:c1].min()), float(px[:, c0:c1].max())
+        cand = np.nonzero((sx > xl - 150) & (sx < xh + 150))[0]
+        X = px[:, c0:c1][None]
+        Y = py[:, c0:c1][None] if py.shape[1] > 1 else py[None]
+        d = (X - sx[cand][:, None, None]) ** 2 + (Y - sy[cand][:, None, None]) ** 2 - sw[cand][:, None, None]
+        o = np.argsort(d, axis=0)[:k]
+        idx[:, :, c0:c1] = cand[o]
+        dist[:, :, c0:c1] = np.take_along_axis(d, o, axis=0)
+    return idx, dist
+
+
+def paint_cyclopean_wall(arr, f, G, seed=6210):
+    """(D8 of the R4 review) The Bronze road's retaining wall, painted over the render at the ground's own density, in
+    the troops' cel style: big unhewn Cyclopean blocks fitted to each other along their own crooked joints (a power
+    diagram of block centres, the joints bent by a slow warp), chinking stones where three blocks meet, every stone
+    with its ink edge (the troops' outline v4 of its fill), a lit top arris, a cel shadow band along its lower edge and
+    a softer one down its right side (the sun is high on the left, as on the units), ambient occlusion into every
+    joint, the joints' void darkest under each block, a slow mottle, chisel pits and a crack in a few. The foot is
+    uneven and shades the field below it. Drawn at three times the density and averaged, so no edge stair-steps."""
+    ppl = f["ppl"]
+    S = 3
+    top, foot = 36.0, 104.0
+    h, w = arr.shape[:2]
+    r0 = int(math.floor((top - 1.5 - f["yTop"]) * ppl))
+    r1 = min(h, int(math.ceil((foot + 8.0 - f["yTop"]) * ppl)))
+    H, W = (r1 - r0) * S, w * S
+    ys = (f["yTop"] + (r0 + (np.arange(H, dtype=np.float32) + 0.5) / S) / ppl).astype(np.float32)
+    xs = (f["x0"] + ((np.arange(W, dtype=np.float32) + 0.5) / S) / ppl).astype(np.float32)
+    q = random.Random(seed)
+    # the joints wander: a slow warp of the plane the blocks are cut in
+    wx = (_value_noise(xs, ys, 23.0, seed + 1) - 0.5) * 5.0 + (_value_noise(xs, ys, 7.0, seed + 2) - 0.5) * 1.2
+    wy = (_value_noise(xs, ys, 23.0, seed + 3) - 0.5) * 4.0 + (_value_noise(xs, ys, 7.0, seed + 4) - 0.5) * 1.0
+    PX = xs[None, :] + wx
+    PY = ys[:, None] + wy
+    x_lo, x_hi = float(xs[0]) - 80.0, float(xs[-1]) + 80.0
+    seeds = _cyclopean_blocks(q, x_lo, x_hi, top, foot)
+    # chinking stones: where three blocks meet, found on a coarse pass of the big blocks alone
+    cx_ = np.arange(x_lo, x_hi, 1.0, dtype=np.float32)
+    cy_ = np.arange(top + 2.0, foot - 2.0, 1.0, dtype=np.float32)
+    cidx, cdist = _power_cells(np.broadcast_to(cx_[None, :], (cy_.size, cx_.size)), np.broadcast_to(cy_[:, None], (cy_.size, cx_.size)),
+                               seeds)
+    near3 = (cdist[2] - cdist[0]) < 70.0
+    corners = {}
+    for yy, xx in zip(*np.nonzero(near3)):
+        key = tuple(sorted(int(v) for v in cidx[:, yy, xx]))
+        corners.setdefault(key, []).append((float(cx_[xx]), float(cy_[yy])))
+    n_big = len(seeds)
+    for key in sorted(corners):
+        pts = corners[key]
+        if len(pts) < 2 or q.random() > 0.45:
+            continue
+        mx = sum(p[0] for p in pts) / len(pts)
+        my = sum(p[1] for p in pts) / len(pts)
+        rad = q.uniform(2.6, 5.4)
+        # a chink sits in the corner: its weight is the corner's own power distance plus its size, so it opens a hole
+        dc = min((mx - seeds[i][0]) ** 2 + (my - seeds[i][1]) ** 2 - seeds[i][2] for i in key)
+        seeds.append((mx + q.uniform(-1, 1), my + q.uniform(-1, 1), -dc + rad * rad * 2.2))
+    print(f"[ground.bronze_road] wall: {n_big} blocks, {len(seeds) - n_big} chinking stones")
+    idx, dist = _power_cells(PX, PY, seeds, k=3)
+    i1, i2, i3 = idx[0], idx[1], idx[2]
+    sx = np.array([s[0] for s in seeds], np.float32)
+    sy = np.array([s[1] for s in seeds], np.float32)
+    dxn, dyn = sx[i2] - sx[i1], sy[i2] - sy[i1]
+    sep = np.maximum(np.sqrt(dxn * dxn + dyn * dyn), 1e-3)
+    e = (dist[1] - dist[0]) / (2.0 * sep)                    # lu from the joint's centre line, inside the stone
+    nx_, ny_ = dxn / sep, dyn / sep                          # the joint's outward normal (toward the neighbour)
+    # the blocks' corners rounded off (unhewn stone): where the third-nearest block's joint is close too, the stone's
+    # edge follows a quarter circle of 5 lu between the two joints, which leaves a void for the chinking stones
+    d3x, d3y = sx[i3] - sx[i1], sy[i3] - sy[i1]
+    e3 = (dist[2] - dist[0]) / (2.0 * np.maximum(np.sqrt(d3x * d3x + d3y * d3y), 1e-3))
+    rc = 7.5
+    both = (e < rc) & (e3 < rc)
+    e = np.where(both, rc - np.sqrt((rc - e) ** 2 + (rc - e3) ** 2), np.minimum(e, e3 + rc))
+    # the wall's top (under the lane's lip) and its uneven foot in the field are joints too
+    foot_y = foot + (_value_noise(xs, np.array([0.0], np.float32), 19.0, seed + 5)[0] - 0.5) * 4.0
+    e_top = PY - top - 0.3
+    e_foot = foot_y[None, :] - PY
+    use_top = e_top < e
+    rt = 4.0                                                  # the top and foot corners rounded too
+    e = np.where((e_top < rt) & (e < rt), rt - np.sqrt((rt - e_top) ** 2 + (rt - e) ** 2), np.minimum(e, e_top))
+    nx_ = np.where(use_top, 0.0, nx_)
+    ny_ = np.where(use_top, -1.0, ny_)
+    use_foot = e_foot < e
+    e = np.where((e_foot < rt) & (e < rt), rt - np.sqrt((rt - e_foot) ** 2 + (rt - e) ** 2), np.minimum(e, e_foot))
+    nx_ = np.where(use_foot, 0.0, nx_)
+    ny_ = np.where(use_foot, 1.0, ny_)
+    # every joint its own width: 0.45 to 1.4 lu by the pair of blocks it parts, then up to 0.25 lu either way by noise
+    pair = (np.minimum(i1, i2) * 7919 + np.maximum(i1, i2) * 104729) % 1000
+    gap = 0.45 + 0.95 * (pair.astype(np.float32) / 1000.0)
+    gap = np.where(use_top | use_foot, 0.35, gap) + (_value_noise(xs, ys, 5.0, seed + 6) - 0.5) * 0.5
+    inside = e - gap                                          # lu inside the stone's edge (< 0: the joint's void)
+    # each stone's fill: the age's limestone in its own tone, a few darker, a few with an ochre stain or lichen
+    pal = [mixc(G["top"], 0x9C9A90, 0.30), mixc(G["top"], 0x8E8A80, 0.42), mixc(G["top"], 0xA8A296, 0.22),
+           mixc(G["top"], 0x847E72, 0.50)]
+    n = len(seeds)
+    fills = np.zeros((n, 3), np.float32)
+    for i in range(n):
+        c = _rgb(pal[q.randrange(len(pal))]) * q.uniform(0.92, 1.06)
+        r = q.random()
+        if r < 0.09:
+            c = c * 0.86
+        elif r < 0.17:
+            c = c * 0.9 + _rgb(0xB48A50) * 0.1
+        elif r < 0.23:
+            c = c * 0.88 + _rgb(0x8A9460) * 0.12
+        if i >= n_big:                                       # chinking stones: smaller, darker, greyer field stones
+            c = c * 0.86 + _rgb(0x7E7A72) * 0.14
+        fills[i] = c
+    base = fills[i1]
+    ink = np.stack([_ink_of(fills[i]) for i in range(n)])[i1]
+    # the face: a slight bulge lit from the upper left, a slow mottle, chisel pits
+    bx = (PX - sx[i1]) / 30.0
+    by = (PY - sy[i1]) / 22.0
+    bulge = np.clip(-0.55 * bx - 0.8 * by, -1, 1)
+    mott = _value_noise(xs, ys, 14.0, seed + 7) - 0.5 + (_value_noise(xs, ys, 4.5, seed + 8) - 0.5) * 0.35
+    shade = 1.0 + 0.07 * bulge[..., None] + 0.08 * mott[..., None]
+    col = base * shade
+    # ambient occlusion into the joint
+    ao = 1.0 - 0.16 * np.exp(-np.maximum(inside, 0) / 1.8)
+    col = col * ao[..., None]
+    # the cel bands: the lit top arris, the shadow band along the lower edge, a softer band down the right side
+    lit = (ny_ < -0.45) & (inside < 2.0)
+    under = (ny_ > 0.4) & (inside < 3.8)
+    right = (nx_ > 0.55) & (np.abs(ny_) <= 0.4) & (inside < 2.2)
+    leftl = (nx_ < -0.55) & (np.abs(ny_) <= 0.4) & (inside < 1.0)
+    col = np.where(lit[..., None], col * 0.72 + 0.28 * np.array([1.0, 0.97, 0.9], np.float32), col)
+    col = np.where(leftl[..., None], col * 0.84 + 0.16 * np.array([1.0, 0.97, 0.9], np.float32), col)
+    col = np.where(under[..., None], col * np.array([0.74, 0.72, 0.75], np.float32), col)
+    col = np.where(right[..., None], col * np.array([0.86, 0.85, 0.87], np.float32), col)
+    # chisel pits and a crack in a few stones, in the stone's ink with a lit lip under each
+    pits = _value_noise(xs, ys, 2.6, seed + 9)
+    pit = (pits > 0.955) & (inside > 3.0)
+    pit_lip = (np.roll(pits, -int(0.7 * ppl * S), axis=0) > 0.955) & ~pit & (inside > 3.0)
+    col = np.where(pit[..., None], col * 0.72, col)
+    col = np.where(pit_lip[..., None], col * 0.9 + 0.1, col)
+    crack_id = np.full(i1.shape, -1, np.int32)
+    cracked = [i for i in range(n_big) if q.random() < 0.22]
+    for i in cracked:
+        # a hairline crack: a few straight runs, each turning a little, from near the stone's edge inward
+        a = q.uniform(-0.9, 0.9) + (math.pi / 2 if q.random() < 0.5 else 0.0)
+        px_, py_ = float(sx[i]) + q.uniform(-7, 7), float(sy[i]) + q.uniform(-5, 5)
+        for _seg in range(q.randint(2, 4)):
+            ln = q.uniform(3.0, 6.5)
+            qx, qy = px_ + math.cos(a) * ln, py_ + math.sin(a) * ln
+            c0 = max(0, int((min(px_, qx) - 1 - float(xs[0])) * ppl * S))
+            c1 = min(W, int((max(px_, qx) + 1 - float(xs[0])) * ppl * S) + 1)
+            rr0 = max(0, int((min(py_, qy) - 1 - float(ys[0])) * ppl * S))
+            rr1 = min(H, int((max(py_, qy) + 1 - float(ys[0])) * ppl * S) + 1)
+            if c1 > c0 and rr1 > rr0:
+                gx_ = xs[c0:c1][None, :]
+                gy_ = ys[rr0:rr1][:, None]
+                vx, vy = qx - px_, qy - py_
+                t = np.clip(((gx_ - px_) * vx + (gy_ - py_) * vy) / (vx * vx + vy * vy), 0, 1)
+                dd = np.hypot(gx_ - px_ - t * vx, gy_ - py_ - t * vy)
+                sub = crack_id[rr0:rr1, c0:c1]
+                sub[dd < 0.32] = i
+            px_, py_ = qx, qy
+            a += q.uniform(-0.7, 0.7)
+    crack = (crack_id == i1) & (inside > 1.2)
+    col = np.where(crack[..., None], ink * 1.15, col)
+    # the ink edge round every stone (about 1 device px on a phone at 1x)
+    col = np.where(((inside >= 0) & (inside < 0.75))[..., None], ink, col)
+    # the joints' void: deep warm shadow, darkest just under the stone above it, with grit in it
+    void = _rgb(dk(G["face"], 0.52))
+    grit = _value_noise(xs, ys, 1.1, seed + 10)
+    vcol = void[None, None, :] * (0.82 + 0.3 * np.clip(-ny_ * 0.5 + 0.5, 0, 1))[..., None]
+    vcol = np.where((grit > 0.8)[..., None], vcol * 1.35, vcol)
+    col = np.where((inside < 0)[..., None], vcol, col)
+    # coverage: the band from just under the lip down to the uneven foot; the field below takes the foot's shadow
+    cover = ((PY >= top - 1.2) & (PY <= foot_y[None, :] + 0.3)).astype(np.float32)
+    under_lip = (PY < top) & (PY >= top - 1.2)
+    col = np.where(under_lip[..., None], void[None, None, :] * 0.85, col)
+    # down to the ground's own pixels: average each S x S block
+    def down(a):
+        return a.reshape(H // S, S, W // S, S, -1).mean(axis=(1, 3))
+    col_d = down(col)
+    cov_d = down(cover[..., None])
+    band = arr[r0:r1].copy()
+    rgb = band[..., :3]
+    # the foot's contact shadow on the field (soft, fading over 6 lu)
+    fy = foot_y.reshape(W // S, S).mean(axis=1)
+    rows_lu = f["yTop"] + (r0 + np.arange(r1 - r0, dtype=np.float32) + 0.5) / ppl
+    below = np.clip((rows_lu[:, None] - fy[None, :]) / 6.0, 0, 1)
+    contact = 1.0 - 0.28 * (1.0 - below) * (rows_lu[:, None] > fy[None, :])
+    rgb = rgb * contact[..., None]
+    rgb = rgb * (1 - cov_d) + col_d * cov_d
+    band[..., :3] = np.clip(rgb, 0, 1)
+    band[..., 3:4] = np.maximum(band[..., 3:4], cov_d)
+    out = arr.copy()
+    out[r0:r1] = band
+    return out
+
+
+GROUND_PAINT = {"bronze_road": paint_cyclopean_wall}
+
+
+def finish_ground(arr, ppl=None):
     """Opaque ground with a soft darker front lip toward the bottom (under the HUD)."""
     rgb, a = arr[..., :3], arr[..., 3:4]
     h = arr.shape[0]
-    f = FRAMES["ground"]
+    f = dict(FRAMES["ground"])
+    if ppl:
+        f["ppl"] = ppl
     rows = (np.arange(h, dtype=np.float32) / f["ppl"] + f["yTop"])[:, None, None]   # screen lu
     shade = np.clip((rows - 40) / 210, 0, 1) ** 1.3 * 0.42
     rgb = rgb * (1 - shade)
@@ -1181,10 +1442,14 @@ def finish_ground(arr):
 
 
 def render_ground(arena, out, install=True, log=print):
-    st = Stage("ground")
+    ppl = GROUND_PPL.get(arena, FRAMES["ground"]["ppl"])
+    st = Stage("ground", frame={"ppl": ppl})
     ground_scene(st, arena)
     raw = st.render(os.path.join(out, f"ground_{arena}_raw.png"))
-    arr = finish_ground(sheet.load(raw))
+    arr = sheet.load(raw)
+    if arena in GROUND_PAINT:
+        arr = GROUND_PAINT[arena](arr, st.f, GROUNDS[arena])
+    arr = finish_ground(arr, ppl)
     os.remove(raw)
     dst = os.path.join(out, f"ground_{arena}.webp")
     size = save_webp(arr, dst, alpha=False, q=84)

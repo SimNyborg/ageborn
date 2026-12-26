@@ -48,7 +48,7 @@ import { arenaId, GROUND_FRAME, groundAmbient, MID_FRAME, paintGround, paintMid,
 import { groundOf, VERGE_FRAME, vergeShows, weatherFalls, type GroundId } from '../../ageGround';
 import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouettes';
 import { extraAmbient, finishLayer } from '../../backdrops/lighting';
-import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
+import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneArtAge, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
 import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
 import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
@@ -355,19 +355,22 @@ export class BackdropTextures {
   }
 
   private loadGround(ground: GroundId): void {
-    this.loadFlat(`ground.${ground}`, groundImageUrl(ground), `ground "${ground}"`, 'the painted ground is used');
+    this.loadFlat(`ground.${ground}`, groundImageUrl(ground), `ground "${ground}"`, 'the painted ground is used', groundPxPerLu);
   }
 
   private loadVerge(arena: ArenaId): void {
     this.loadFlat(`verge.${arena}`, vergeImageUrl(arena), `verge strip "${arena}"`, 'the lane shows none');
   }
 
-  /** Loads a ground or verge image (no ambient life of its own: the arena's weather is the view's). */
-  private loadFlat(key: string, url: string, what: string, fallback: string): void {
+  /**
+   * Loads a ground or verge image (no ambient life of its own: the arena's weather is the view's), at its px per lu:
+   * the 1x frame's, or what `pxPerLu` reads from the image (a ground rendered denser, D8).
+   */
+  private loadFlat(key: string, url: string, what: string, fallback: string, pxPerLu: (image: { width: number }) => number = () => GROUND_IMAGE_PX_PER_LU): void {
     if (!this.canBake || !this.prerendered || this.requested.has(key)) return;
     const token = {};
     this.requested.set(key, token);
-    void this.loadImage(url, GROUND_IMAGE_PX_PER_LU)
+    void this.loadImage(url, pxPerLu)
       .then((tex) => {
         if (this.requested.get(key) !== token) return;
         this.images.set(key, { tex, ambient: [] });
@@ -380,10 +383,11 @@ export class BackdropTextures {
    * Loads an image as a texture measured in lu (its source resolution is its px per lu). The image comes
    * from the shared scene file cache (one download with the stills); the GPU source is this provider's.
    */
-  private async loadImage(path: string, pxPerLu: number): Promise<Texture> {
+  private async loadImage(path: string, pxPerLu: number | ((image: { width: number }) => number)): Promise<Texture> {
     const image = await sceneImage(this.baseUrl + path);
+    const resolution = typeof pxPerLu === 'number' ? pxPerLu : pxPerLu(image);
     // the same settings as Pixi's own image loader (premultiplied on upload), at the strip's px per lu
-    const source = new ImageSource({ resource: image, alphaMode: 'premultiply-alpha-on-upload', resolution: pxPerLu, scaleMode: 'linear', label: path });
+    const source = new ImageSource({ resource: image, alphaMode: 'premultiply-alpha-on-upload', resolution, scaleMode: 'linear', label: path });
     return new Texture({ source });
   }
 
@@ -453,14 +457,16 @@ export class BackdropTextures {
       // the back strip has no code-painted stand-in
       if (kind === 'back') return NONE;
     }
-    return this.get(`${kind}.${age}`, FRAMES[kind], (ctx, f, canvas) => {
+    // the stand-in of the age whose art the scene draws (item 15: the Future's Basalt Moon stands in as the Cosmic)
+    const art = sceneArtAge(age, id);
+    return this.get(`${kind}.${art}`, FRAMES[kind], (ctx, f, canvas) => {
       if (kind === 'sky') {
-        paintSky(ctx, age, f);
+        paintSky(ctx, art, f);
         return [];
       }
-      const ambient = kind === 'far' ? paintFar(ctx, age, f) : paintMid(ctx, age, f);
+      const ambient = kind === 'far' ? paintFar(ctx, art, f) : paintMid(ctx, art, f);
       // light the silhouettes like the 3D art and add atmospheric depth (backdrops/lighting.ts)
-      finishLayer(canvas, ctx, kind === 'far' ? 'far' : 'mid', age, f);
+      finishLayer(canvas, ctx, kind === 'far' ? 'far' : 'mid', art, f);
       return ambient;
     });
   }
@@ -673,6 +679,16 @@ function propFrame(atlas: Texture, f: SceneFrame): PropFrame {
 
 /** Px per lu of the pre-rendered ground images (backdrop.py FRAMES.ground). */
 export const GROUND_IMAGE_PX_PER_LU = 1.3;
+
+/**
+ * A ground image's px per lu, read from its width over the ground frame's (D8 of the R4 review): a ground the pipeline
+ * renders denser for dense screens (`grounds.py` GROUND_PPL, the Bronze road's wall at 2.0) needs no table here, and
+ * every other ground keeps the 1x frame's 1.3. A width that gives no sane density falls back to 1.3.
+ */
+export function groundPxPerLu(image: { width: number }): number {
+  const ppl = Math.round((image.width / GROUND_FRAME.width) * 100) / 100;
+  return Number.isFinite(ppl) && ppl >= 0.5 && ppl <= 4 ? ppl : GROUND_IMAGE_PX_PER_LU;
+}
 
 /**
  * How far (lu) a themed sky moves down for a camera that shows `above` lu over the ground line

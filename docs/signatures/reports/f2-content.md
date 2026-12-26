@@ -5,6 +5,11 @@ Brief: `docs/signatures/PLAN-2.md` section 8.3, "F2-CONTENT" (with 8.1 items 4, 
 
 ## Status (newest first)
 
+- 2026-12-26: **job 3 (F2d) is done** on X2's final matrix (sig2-745cfbe2), with GATES' static re-read, on branch
+  `d2-job3`. 22 of the 25 failing named counters are renamed or dropped, with their Weak lines and nine Strong lines.
+  The Hussar keeps its three (no Gunpowder card beats it). G2 reads 255 of 260. The report is
+  `docs/signatures/reports/d2-job3-reread.md`, and PLAN-2 8.10 records it.
+
 - 2026-12-25: **round 3's texts** (`f2-lead` 87e4ea3b, drop 2's hash 8fd22de2, merged): section "Job 2, round 3".
   Only the two drop-2 hash pins (`merge15.test.ts`, `signatures.drop3.test.ts`) fail, as expected: the orchestrator
   re-pins them at the merge.

@@ -33,11 +33,13 @@ const DROP3_FX = new Set<string>(SIGNATURE_FX_IDS_3);
 /**
  * Recorded on a clean checkout of origin/main-ipy06f without VIEW-3's changes. First on 6159b8bb (the branch point);
  * re-recorded on ab0539ad, whose motion changes (item 57 step-and-stop, the closed testudo) moved the drawn poses
- * only: the sim and effects digests are unchanged.
+ * only: the sim and effects digests are unchanged. drop2's view digest re-recorded by ART-3 push 2 for an approved
+ * drop-2 change (REV-MOTION d3-art nit 1, the orchestrator's answer 5): a formation's lock clack waits 80 ms for the
+ * slam of its lock-in pose (`formedSlamMs`); with `formedSlamMs` 0 the old pin passes unchanged.
  */
 const RECORDED: Record<string, { ticks: number; sim: number; view: number; effects: number }> = {
   live: { ticks: 6236, sim: 238959517, view: 1938366090, effects: 523907941 },
-  drop2: { ticks: 5877, sim: 2044053330, view: 1147495244, effects: 1684735177 },
+  drop2: { ticks: 5877, sim: 2044053330, view: 1160974798, effects: 1684735177 },
 };
 
 /** The whole match (a Short War ends well inside this). */

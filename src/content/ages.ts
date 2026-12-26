@@ -5,7 +5,7 @@
  * entries (A2.5).
  */
 import type { AgeDef } from '@/contracts/content';
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import type { RawAgeScale } from './raw';
 
 /**
@@ -22,9 +22,21 @@ export function ageFlavourKey(id: AgeId): string {
 /** Stone to Cosmic (A17.8). */
 export const AGE_ORDER: readonly AgeId[] = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
 
-/** The ages a raw scale table defines, in {@link AGE_ORDER} (older raw copies may lack the A17 ages). */
+/**
+ * The Samurai Age's id (`item15-samurai-age.md` 4.9), typed as an `AgeId` for the content tables: the one cast of its
+ * overlay (`raw/shogun`). `AgeId` gains `shogun` only in the switch-on commit; until then no live table holds it.
+ */
+export const SHOGUN: AgeId = ('shogun' satisfies PendingAgeId) as unknown as AgeId;
+
+/**
+ * Every age a content build may hold, in order: {@link AGE_ORDER} with the pending Samurai Age between the Medieval and
+ * Gunpowder ages (`item15-samurai-age.md` 1.1). The live content holds none of the pending ages.
+ */
+export const CONTENT_AGE_ORDER: readonly AgeId[] = ['stone', 'bronze', 'medieval', SHOGUN, 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
+
+/** The ages a raw scale table defines, in {@link CONTENT_AGE_ORDER} (older raw copies may lack the A17 ages). */
 export function agesIn(scale: Partial<Record<AgeId, RawAgeScale>>): AgeId[] {
-  return AGE_ORDER.filter((id) => scale[id] !== undefined);
+  return CONTENT_AGE_ORDER.filter((id) => scale[id] !== undefined);
 }
 
 /** Adds the per-age palette, base, backdrop and music ids to the raw numbers (A14.1, A14.3). */

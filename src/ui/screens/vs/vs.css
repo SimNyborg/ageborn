@@ -257,6 +257,18 @@
 .vs__line::after {
   content: none;
 }
+/* the boss's quote (item 15 7.1): the personality line's ink stroke and drop for contrast on any sky (release review
+   F7), quieter than the VS line by size and weight, never by opacity */
+.vs__quote {
+  color: #fff3dc;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
 .vs__rules {
   font-size: 12px;
   font-weight: 800;
@@ -473,6 +485,9 @@
   .vs__line {
     padding: 3px 10px;
     font-size: 13px;
+  }
+  .vs__quote {
+    font-size: 11px;
   }
   .vs__card {
     gap: 3px;

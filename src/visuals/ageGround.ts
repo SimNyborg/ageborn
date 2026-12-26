@@ -11,7 +11,7 @@
  *
  * Presentation only: the sim never sees a ground, and the hashes skip it (as backdrops).
  */
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 
 /** Every ground an age half can stand on. */
 export const GROUNDS = [
@@ -53,7 +53,7 @@ export const GROUND_KIND: Readonly<Record<GroundId, GroundKind>> = {
  * the Future's World's Fair promenade, the Moon's basalt dust). Keyed by art family: in the merged Future (item 15)
  * a half drawn in the Cosmic family's scenes takes its ground through {@link SCENE_GROUND}.
  */
-export const AGE_GROUND: Readonly<Record<AgeId, GroundId>> = {
+export const AGE_GROUND: Readonly<Record<AgeId | PendingAgeId, GroundId>> = {
   stone: 'stone_trail',
   bronze: 'bronze_road',
   medieval: 'kingsmoat',
@@ -62,6 +62,8 @@ export const AGE_GROUND: Readonly<Record<AgeId, GroundId>> = {
   modern: 'neon_harbor',
   future: 'future_promenade',
   cosmic: 'chrono_rift',
+  // Samurai: a stand-in (Medieval's moat bank, a castle's ground) until the scene kit gives the age its own (6.8)
+  shogun: 'kingsmoat',
 };
 
 /**
