@@ -136,7 +136,7 @@ export const PLACEHOLDER_GENERAL_LOOKS: Readonly<Record<string, { look: Resolved
       parts: {
         face: 'face_oval',
         eyes: 'eyes_bright',
-        brows: 'brows_thin',
+        brows: 'brows_raised',
         nose: 'nose_small',
         mouth: 'mouth_flat',
         hair: 'hair_bun',

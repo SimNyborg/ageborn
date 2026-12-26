@@ -422,6 +422,23 @@ const VARIANTS: Variant[] = [
     route: () => [{ id: 'home' }, { id: 'warPath' }],
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l03') } }),
   },
+  {
+    // the region's boss is next: tap Lady Angler's lair to see her level sheet (her stand-in face and her quote)
+    id: 'warPath-shogun-boss',
+    label: 'War Path: Lady Angler next (with &shogun=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l09') } }),
+  },
+  {
+    // Item 15 7.1 (with &shogun=1): Lady Angler on the VS screen, her line and her quote, her tagged stand-in face
+    id: 'vs-angler',
+    label: 'VS: Lady Angler (with &shogun=1)',
+    route: () => {
+      const o = fixtureOpponent(content, 'general');
+      const name = content.generals.list['angler' as 'pip']?.nameKey ?? 'angler';
+      return [{ id: 'home' }, { id: 'vs', request: fixtureRequest('general'), opponent: { ...o, generalId: 'angler', displayName: name, tier: 6, level: 4, side: { ...o.side, label: name } } }];
+    },
+  },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
   { id: 'capsules-tab', label: 'Capsules tab: in the tab shell', tab: 'capsules', route: () => [{ id: 'capsules' }] },

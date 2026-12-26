@@ -5867,3 +5867,28 @@ PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list 
   reviews of drop 2 in real play. Drop 1's R4 comes next, then M19, the owner's video and the switch-on. Drop 2
   switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
   1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
+
+## Item 15 phase 3 round 2: the review's FIX items, the orchestrator's rulings and the nits (MERGE15, 2026-12-26)
+
+- **Main merged; pins follow it.** Main moved drop 2 (Iron Mantlet HP 410): drop 2 is `30643b66` and merged drop 2
+  `49d39cb0`; `counters.shogun.sig2.json` is regenerated (`shogun-sig2-2444d793`). The screens page keeps both
+  previews: the Samurai/merge chain builds `base`, then ranks, then founder.
+- **Typecheck covers both configs.** The copy test read `signature` off `TurretDef`, which `tsconfig.node.json`
+  rejects; it reads units only. `npm run typecheck` (both configs) runs before every READY from now on.
+- **Lady Angler's quote is one of her keys, not a capsule item** (the orchestrator's ruling). `GeneralDef.quoteKey`
+  (optional, only she has one) names `general.angler.quote`, "Ah, a nibble."; her War Path level sheet (boss levels
+  only) and the VS screen show it under her line, quieter. The capsule pool is the live one. The float on her fan is
+  her portrait's job when the art round draws her.
+- **The Samurai sky has no disc.** `SUN.shogun.glowOnly` paints one radial glow from a point (inner radius 0, no edge)
+  and no sun disc: 6.10's "any filled circle on a plain field?" finds none (`visuals/test/shogunSky.test.ts`).
+- **Lady Angler wears a tagged stand-in face.** `PLACEHOLDER_GENERAL_LOOKS.angler` (UI layer, starter parts: a bun,
+  a robe, a straight mouth, a slate field, no headwear or accessory) replaces the random starter look; it is tagged
+  `placeholder`, and `avatar/test/placeholderLooks.test.ts` fails while `SHOGUN_LIVE` is on and a stand-in stands.
+  The look lives outside `content/raw/avatar.ts` so the live content hash does not move.
+- **Nits taken.** The First Cut's combined check is split into one finding per rule (melee, ground, raise, draw tick,
+  sheathe tick) with three new cases; the word lint reads `warPath.teach.firstCut` and her quote, and the cultural
+  list reads the generated player names; the Samurai rows use 6.1's #312C2A, #5A5F6B and #666B72;
+  `WORLD_TURRET_SHEETS` is `Record<AgeId> & Partial<Record<PendingAgeId>>`, so a missing live row is a type error.
+- **Left for the art round and the tools:** the terraces notched into a slope and fed from a stream (6.8, 6.12); the
+  War Path tool's re-read of every region after Samurai (the sawtooth shift past Gunpowder); the shared victory
+  scene's rayed sun when a Samurai General stands in it (6.10 names victory art).
