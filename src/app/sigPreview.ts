@@ -9,17 +9,20 @@
 import type { CompiledContent, Loadout, SaveDoc, SaveStore } from '@/contracts';
 import { content } from '@/content';
 import { contentFor, SIGNATURE_DROP_IDS } from '@/content/drops';
+import { SHOGUN } from '@/content/raw/shogun';
+import { shogunStep } from '@/save/shogun/step';
 import { createMeta } from '@/meta';
 import { browserStorage, createBrowserSaveStore, SAVE_KEYS } from '@/save';
 import type { Loaders } from './services';
-import { isPreview, previewStorage, seedPreviewSave, type PreviewLike } from './sigSwitch';
+import { isPreview, previewStorage, seedPreviewSave, type PreviewableStorage, type PreviewLike } from './sigSwitch';
 
 /**
  * The preview's content: the drop's (item 15's `merge=1` on top), or for a drop this build does not define the live
  * content with a warning (merged on request).
  */
 export function dropContent(p: PreviewLike, warn: (msg: string) => void): CompiledContent {
-  const { drop, merge15 } = typeof p === 'number' ? { drop: p, merge15: false } : p;
+  const { drop, merge15, shogun } = typeof p === 'number' ? { drop: p, merge15: false, shogun: false } : p;
+  if (shogun === true) return contentFor({ signatures: drop, merge15: true, shogun: true });
   if (drop === 0 || SIGNATURE_DROP_IDS.includes(drop)) return drop === 0 && !merge15 ? content : contentFor({ signatures: drop, merge15 });
   warn(`[services] signatures drop ${drop} is not in this build, using the live content`);
   return merge15 ? contentFor({ signatures: 0, merge15 }) : content;
@@ -38,8 +41,10 @@ export function previewLoaders(drop: PreviewLike, warn: (msg: string) => void, b
         const { storage, available } = browserStorage();
         if (!available) return createBrowserSaveStore({ storage, storageUnavailable: true });
         seedPreviewSave(storage, drop, [SAVE_KEYS.slotA, SAVE_KEYS.slotB]);
-        const store = createBrowserSaveStore({ storage: previewStorage(storage, drop) });
-        return typeof drop !== 'number' && drop.merge15 ? merge15SaveShim(store) : store;
+        const own = previewStorage(storage, drop);
+        const store = createBrowserSaveStore({ storage: own });
+        if (typeof drop === 'number' || !drop.merge15) return store;
+        return merge15SaveShim(drop.shogun === true ? shogunSaveShim(store, own) : store);
       },
     },
   };
@@ -69,3 +74,62 @@ export function merge15SaveShim(store: SaveStore): SaveStore {
   };
 }
 
+
+/** The preview's own key for the Samurai loadouts, which the live save schema (eight ages) would drop. */
+export const SHOGUN_PREVIEW_KEY = 'shogun.preview';
+
+/**
+ * Item 15 phase 3's Samurai preview keeps what the live save schema cannot hold yet: each preset's Samurai loadout
+ * (the schema's loadouts are the live ages until the switch-on, so `loadouts.shogun` would be dropped on load). They
+ * live under {@link SHOGUN_PREVIEW_KEY} in the preview's own storage and rejoin the doc on every load. The first load
+ * of a preview save also runs the planned save step once (`save/shogun/step.ts`: the starter kit, the starter loadouts
+ * and the Road catch-up), keeping the doc's version, so the preview opens as a player's save would after the
+ * switch-on. The preview's own save only (`ageborn.sig<drop>-shogun/`).
+ */
+export function shogunSaveShim(store: SaveStore, side: PreviewableStorage): SaveStore {
+  type Kept = { plans: (Loadout | null)[] };
+  const read = (): Kept | null => {
+    try {
+      const text = side.getItem(SHOGUN_PREVIEW_KEY);
+      const v = text === null ? null : (JSON.parse(text) as Kept);
+      return v !== null && Array.isArray(v.plans) ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const keep = (doc: SaveDoc): void => {
+    try {
+      side.setItem(SHOGUN_PREVIEW_KEY, JSON.stringify({ plans: doc.warPlans.map((p) => (p.loadouts as Partial<Record<string, Loadout>>)[SHOGUN] ?? null) } satisfies Kept));
+    } catch {
+      // storage full or blocked: the loadouts come back as the starter ones next time
+    }
+  };
+  const attach = (doc: SaveDoc, kept: Kept): SaveDoc => ({
+    ...doc,
+    warPlans: doc.warPlans.map((p, i) => {
+      const l = kept.plans[i] ?? (p.loadouts as Partial<Record<string, Loadout>>)[SHOGUN];
+      return l ? { ...p, loadouts: { ...p.loadouts, [SHOGUN]: l } } : p;
+    }),
+  });
+  return {
+    load: async () => {
+      const doc = await store.load();
+      if (doc === null) return null;
+      const kept = read();
+      if (kept !== null) return attach(doc, kept);
+      // the first load: the planned step, once, with the doc's own version kept
+      const stepped = shogunStep.up!(structuredClone(doc)) as SaveDoc;
+      const out = { ...stepped, v: doc.v };
+      keep(out);
+      return out;
+    },
+    save: (doc, o) => {
+      keep(doc);
+      return store.save(doc, o);
+    },
+    exportCode: (doc) => store.exportCode(doc),
+    importCode: (code) => store.importCode(code),
+    loadReplays: () => store.loadReplays(),
+    pushReplay: (r) => store.pushReplay(r),
+  };
+}

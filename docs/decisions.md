@@ -5450,6 +5450,149 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
 
+## Item 15 phase 3a: the Samurai Age's content overlay behind its switch (MERGE15; WP1 content, WP12 tools; 2026-12-26)
+
+- **One overlay, `raw/shogun`, after the merge and every drop** (`contentFor({ signatures, shogun: true })`): drops 1
+  and 2, item 15's merge, drop 3, then the age. `shogun: true` implies `merge15` (the age arrives with eight ages, its
+  1.3), and needs signature drop 2 or later under it (`SHOGUN_MIN_DROP`): the rows carry their signatures and read drop
+  1's formations and drop 2's Spotting. The design plays it on drop 3 (9.1 step 5); drop 2 is accepted so the tools and
+  its counter matrix sit on a drop that no longer moves.
+- **The age id is one cast in `content/ages.ts`** (`SHOGUN`, `'shogun' satisfies PendingAgeId` as `AgeId`), and the
+  content's age order is `CONTENT_AGE_ORDER`: `AGE_ORDER` with the pending age at index 3. `agesIn`, the power sort,
+  the compiled base HP and thresholds, and the schema's age picklist read it. The live content holds no `shogun` row,
+  `checkAgeKeys` counts the age's kit only when the age is present, and the live, drop and merged hashes are unchanged
+  (a test pins them). `AgeId` gains `shogun` only in the switch-on commit (4.9).
+- **The eight-age window is an option of `formatsFor`** (`FullWindow { fullXp }`): length 7 leaves the clock table,
+  length 8 takes its row, and the Long War and Last Base Standing use `WINDOW_XP_8` (620, 1,200, 1,350, 1,500, 1,600,
+  1,650, 1,700). Every shorter window keeps `WINDOW_XP`. `last.bronze` falls away (no eight-age window starts at
+  Bronze in an eight-age list). The schema's "Full War is 7 ages" reads 8 when the age is present.
+- **Arena 2's gate unlocks the Samurai Age beside Gunpowder** (`[shogun, gunpowder, industrial, modern]`): 3.5 says the
+  Age Unlock's Support Rare is the Wound Doctor, and A3 needs each age's Support Rare to arrive by script or by an
+  unlock; item 15 5.6 adds the Gunpowder unlock there and takes Gunpowder out of Arena 1. The script is unchanged.
+- **The 4,350 Road node** is the one node off A6.3's grid; the schema skips it in the spacing rule only when the age is
+  present and checks its rewards like every node. No existing node moves (saves store claimed nodes by trophies).
+- **Sounds and projectile looks reuse built ids** until the audio and art passes; visual ids are the age's own.
+- **Open, not built around:** 3.3's Field powers break A5.7 (a drop, a rally and a cloud, so three supports and no
+  assault or precision tool), although 3.3 says it follows Medieval's template. The rows stay as designed and a test
+  lists exactly those three schema findings until the design answers (the report's question).
+
+## Item 15 phase 3b: the Samurai War Path region and Lady Angler behind the switch (MERGE15; WP1, WP8; 2026-12-26)
+
+- **The region is a row of the merged region table** (`SHOGUN_REGION`, 7.2) inserted after the Medieval row, built by
+  the same `buildLevels` (`mergedWarPath` takes the rows, `mergedRegionRows()` gives the merge's). The neighbour's shift
+  falls out of the age list: every region after it plays windows that start one age later (Gunpowder's practice levels
+  `w2.shogun`, its boss `w4.bronze`), every level keeps its id, and Stone to Medieval are unchanged. The save step needs
+  no level map (3e checks the stars and the "New region" flag only).
+- **L1 teaches the First Cut** (`teaches: 'firstCut'`, `warPath.teach.firstCut`, 4.11's caption); the card grants were
+  already in the rows (`warPathLevel` / `warPathSide`).
+- **Lady Angler's id is one cast** (`ANGLER`, `'angler' satisfies PendingGeneralId`, `raw/shogun/angler.ts`), as the
+  age's. The schema accepts `angler` as an optional General and checks she is there exactly when the age is. She joins
+  `generals.order` before Echo; she is on no Conquest board and in no Commander personality list (7.1).
+- **`Personality` gains `ambush`** (content type and schema). The AI reads an unknown personality as Balanced
+  (`ai/personalities.ts` `readGeneral`), so she plays Balanced until her own rules land in 3d.
+- **`GeneralDef.offLadder`** (optional, Lady Angler's only): `ladderGenerals` skips it, so she stays off the Ladder
+  pool at her tiers until she is tuned (9.4 cut 3) and plays her boss level, Quick Battle and Skirmish.
+- **Her signature cards are the Pike Pair and the Teppo Gunner**: `signatureCards` holds troops and turrets only (the
+  schema refuses a power), so Tall Grass stays in her signature line, not the list.
+- **Her eight plans are 7.1's table by id**, through the item 55 renames (Rock Thrower `rock_tosser`, Squires
+  `squire_pair`, White Knight `photon_knight`, Long Shot `pulse_trooper`, Lance Corporal `plasma_lancer`, Hush Monk
+  `void_whisperer`, Laser Pointer `pulse_laser`, Drop Pods `warp_strike`); the age's starter fills a slot no named
+  power takes, as `lo()` does live.
+- **Not yet:** her emote-wheel quote "Ah, a nibble." (a cosmetics quote item, with the UI tables in 3c) and her
+  portrait (the art round).
+
+## Item 15 phase 3d: Lady Angler's AI rules (MERGE15; WP3; 2026-12-26)
+
+- **Three personality flags, `lure`, `ambushDrop` and `evolvePush`**, true only for `ambush` (`ai/personalities.ts`),
+  read in `brain.ts`; no live personality sets them, so live play, the goldens and the replays do not move.
+- **Rule 2, the lure** (`ambushStance`): a foe Heavy, charger (Momentum) or Legendary within 300 lu of her front sends
+  her Back for 4 s, then Hold; at most one lure every 12 s, so she gives ground without running. It passes the stance
+  dwell (a lure that waited 8 s would be no lure).
+- **Rule 3, the ambush** (`ambushReady`, in `powerChoice`): her drop power waits until the foe's front is past
+  mid-lane with two or more shooters (first attack 100 lu or more) behind it, then goes at once whatever its value
+  reads. Before that it is never cast.
+- **Rule 4, bank then push** (`ambushBank`, `ambushStance`): from 85% of the foe's XP bar she spends nothing (no
+  training, turrets, research or forts; casts, stance and Evolve stay), for at most 15 s per foe age and never with
+  foes in her half; for 20 s after the foe evolves she charges, unless outnumbered two to one.
+- **Rule 1 is her plan's order and the Hold at any tier**; the shared opening and research stay. A front-line opening
+  and a defences research bias cost her a third of her wins against Pip at tier VI (w2.medieval, 40 matches each: 5
+  wins against 13 for the Balanced rules on her plan and weights); without them, with all three rules, 12 of 40, and on
+  `w4.stone` against Kettle 11 of 30 against 12 for Balanced. Her tuning against the region's targets comes with the
+  age's balance pass; she stays off the Ladder until then.
+
+## Item 15 phase 3e: the Samurai save step, planned and not registered (MERGE15; WP8 save; 2026-12-26)
+
+- **`src/save/shogun/step.ts`, planned as the merge's version + 1** (`SHOGUN_SAVE_VERSION`, the one place the number
+  lives, as `MERGE15_SAVE_VERSION`). It joins `migrations/index.ts` in the age's switch-on commit, after the merge's
+  step, with `AGE_IDS` gaining `shogun`; until then it is tested on the merge's frozen v18 fixture brought through the
+  live chain and the merge's step.
+- **What it does is B8's text**: the starter kit at L1 (cards at level 1 with no copies and no NEW mark, save v2's
+  pattern), the starter loadout in every preset that has no Samurai loadout (the Fort slot holding the Earthen Wall
+  where the slot is open, save v11's pattern), and the Road catch-up in save v7's pattern for the eight new items on
+  nodes 300 to 3,600 (the 2,400 forts only with the slot open). An item the save owned before the step pays 60 Amber.
+- **Idempotent by its version**: a doc already at the step's version passes through unchanged, so the Amber is paid
+  once even if the step ran twice. A test also checks that the catch-up list is exactly the Samurai items on nodes
+  below 4,350 in the content, so a Road change that adds one fails the test instead of stranding the item.
+- **No War Path map**: the region's levels are new ids and the neighbour's shift moves windows, not ids.
+
+## Item 15 phase 3a review round 1: the First Cut's checks and the age's copy tests (MERGE15; 2026-12-26)
+
+- **F1, the First Cut's schema checks** (`checkSignatures`, 4.2): attack 0 is a melee swing (no projectile, range under
+  `formation.meleeRangeLu`), no squad or formation role, attack 0 hits one troop (no cleave, splash, pierce or
+  `followBehind`), `multBp` at most 20,000 (only the triangle goes past x2, A18.17.1), `readyMs` at least three of
+  attack 0's intervals, `drawMs` under attack 0's own windup (its `windupPct`, else the battle table's melee default:
+  the cut must land first), `clearLu` at least attack 0's range. `content/test/shogun.schema.test.ts` puts each bad
+  row on the Foot Samurai and expects the matching finding.
+- **F2, the age's copy tests** (`tests/integrity/shogunCopy.test.ts`): 5.2's word lint (the cultural list in the
+  age's strings, ids and Commander names; the glossary's words and honour/honor in its strings; Lady Angler's list in
+  any string about her) and 5.6's font test. The font test reads each shipped WOFF2's cmap (directory, the Brotli
+  stream, cmap formats 4 and 12), not `make_fonts.py`'s list: the list asks for U+27F3 and U+2605, which the source
+  faces lack. It holds every string to the text faces and the age's strings to all four faces; the one gap today,
+  `hud.power.reload`'s U+27F3 (drawn from a system font), sits in an allowlist that may only shrink. The display face
+  also lacks U+00A0 (in five live strings) and U+2192 (`ui.card.levelStep`); the test cannot tell which face draws a
+  live string, so it does not judge those, and nothing of the age uses either.
+- **Quoted names**: a Strong or Weak line that lists cards quotes each by its display name, and a Weak line names
+  every counter its signature lists. The two Weak lines the review flagged keep their counters and now say why each
+  wins ("shooters that hit it before it steps in"; "longer range").
+
+## Item 15 phase 3c: the Samurai Age's visuals and UI tables, the preview and "8 ages" (MERGE15; WP4, WP6, WP9, WP12; 2026-12-26)
+
+- **Tables keyed by every age, pending ones included.** Each per-age visual and UI table that indexes by age at run
+  time is now `Record<AgeId | PendingAgeId, …>`, so tsc demands a `shogun` row instead of the screen crashing on
+  `undefined` (the preview's first captures did: `accent`, `roadEdge`). Rows: capsule `AGE_COLORS`, the icons'
+  `AGE_COLOR` and `AgeGlyph`, `FortGlyphs` material, the ground and sky tables, rubble/dust/energy/light, rank badge
+  puff, the evolve fanfare voices, `AGE_PALETTES`/`AGE_ZONES`/`BACKDROP_PALETTES`, the War Path region theme, trees,
+  props, landmark, water, set pieces and fields, the Army's short age names, the collapse profile, the Mint art and
+  the scene art. Partial tables (`Partial<Record<…>>`) stay partial: their readers already fall back.
+- **What the age draws until its kits exist.** No sheets, puppets, scenes or base kit yet (6.2-6.9 are art work):
+  `FORT_SHEETS.shogun` is empty, `WORLD_TURRET_SHEETS` and `SCENE_ART` have no Samurai row (their on-disk tests
+  hold each row to a folder; every reader treats a missing row as no art, and the code-painted stand-in paints the sky
+  and hills from the backdrop palette), the Mint stand-in is Medieval's, the ground is `kingsmoat`, and the
+  collapse profile is a Tenshu-shaped stand-in (upper storeys topple off the plinth, plaster and tile dust, timber
+  splinters). Cards draw the placeholder until their sheets ship.
+- **Colours** come from 6.1 only (lacquer black, cedar, hemp, plaster, iron grey, indigo-grey, plum, muted red, pale
+  gold, gold leaf, vermilion as a rare accent, pine and rice green). The age's main UI colour is lacquer, its accent
+  the gold leaf, its light the plaster.
+- **The War Path region** (6.12) is drawn in the map's own cel style, every piece once at its own size: a keep on a
+  battered plinth with three plaster storeys and dark roofs on the horizon (no banner with characters, no sun behind
+  it), terraced paddies with water in each step and a heron, long pikes behind a horse fence with one plain banner on
+  an L-shaped pole marked by a ring outline, farmhouses with hip roofs and rice drying racks among pines and cedars, a
+  river. Late-summer dusk sky. 6.10's respect sheet holds: no sun disc or rays, no crests or kanji, no kites.
+- **The age glyph** is a sword in its lacquered scabbard, edge up, with a gilt guard and a wrapped hilt: the First Cut,
+  read at 16 px. No disc, no characters.
+- **"8 ages" from the data** (1.3): the four `format.<id>.desc` strings read `{ages} ages, …`, and the mode picker
+  passes the window's length, so the eight-age Long War and Last Base Standing say "8 ages" with no second string.
+  Home's plate already counted the window.
+- **Lady Angler's quote**: "Ah, a nibble." is the Rare capsule quote `a_nibble` ("When they come close"), added by the
+  overlay after the last quote. Quotes draw as text, so it needs no art; generals have no quote key, so the line lives
+  where the player can use it, on the emote wheel (7.1).
+- **The preview** `?dev=1&shogun=1` plays the merged build with at least drop 2 in its own storage
+  (`ageborn.sig<drop>-shogun/`). Its save shim keeps each preset's Samurai loadout under `shogun.preview` (the live
+  schema strips `loadouts.shogun`) and runs the planned save step once on the first load, keeping the doc's version,
+  so the preview opens as a player's save would after the switch-on. The screens page's Samurai variants (Army tab,
+  War Path region, card detail) run the same step on the fixture save. `app/test/shogunPreview.test.ts` covers the
+  switch, the storage, the content and the shim.
+
 ## Items 59 and 60: one cover, overlaps, one drawn edge (FIX59, 2026-12-25)
 
 - **The "turn your screen" cover is the splash.** The loading screen draws its upright state before any script (a
@@ -5725,6 +5868,31 @@ PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list 
   switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
   1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
 
+## Item 15 phase 3 round 2: the review's FIX items, the orchestrator's rulings and the nits (MERGE15, 2026-12-26)
+
+- **Main merged; pins follow it.** Main moved drop 2 (Iron Mantlet HP 410): drop 2 is `30643b66` and merged drop 2
+  `49d39cb0`; `counters.shogun.sig2.json` is regenerated (`shogun-sig2-2444d793`). The screens page keeps both
+  previews: the Samurai/merge chain builds `base`, then ranks, then founder.
+- **Typecheck covers both configs.** The copy test read `signature` off `TurretDef`, which `tsconfig.node.json`
+  rejects; it reads units only. `npm run typecheck` (both configs) runs before every READY from now on.
+- **Lady Angler's quote is one of her keys, not a capsule item** (the orchestrator's ruling). `GeneralDef.quoteKey`
+  (optional, only she has one) names `general.angler.quote`, "Ah, a nibble."; her War Path level sheet (boss levels
+  only) and the VS screen show it under her line, quieter. The capsule pool is the live one. The float on her fan is
+  her portrait's job when the art round draws her.
+- **The Samurai sky has no disc.** `SUN.shogun.glowOnly` paints one radial glow from a point (inner radius 0, no edge)
+  and no sun disc: 6.10's "any filled circle on a plain field?" finds none (`visuals/test/shogunSky.test.ts`).
+- **Lady Angler wears a tagged stand-in face.** `PLACEHOLDER_GENERAL_LOOKS.angler` (UI layer, starter parts: a bun,
+  a robe, a straight mouth, a slate field, no headwear or accessory) replaces the random starter look; it is tagged
+  `placeholder`, and `avatar/test/placeholderLooks.test.ts` fails while `SHOGUN_LIVE` is on and a stand-in stands.
+  The look lives outside `content/raw/avatar.ts` so the live content hash does not move.
+- **Nits taken.** The First Cut's combined check is split into one finding per rule (melee, ground, raise, draw tick,
+  sheathe tick) with three new cases; the word lint reads `warPath.teach.firstCut` and her quote, and the cultural
+  list reads the generated player names; the Samurai rows use 6.1's #312C2A, #5A5F6B and #666B72;
+  `WORLD_TURRET_SHEETS` is `Record<AgeId> & Partial<Record<PendingAgeId>>`, so a missing live row is a type error.
+- **Left for the art round and the tools:** the terraces notched into a slope and fed from a stream (6.8, 6.12); the
+  War Path tool's re-read of every region after Samurai (the sawtooth shift past Gunpowder); the shared victory
+  scene's rayed sun when a Samurai General stands in it (6.10 names victory art).
+
 ## R4 follow-up (release review minor findings; 2026-12-26)
 
 The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; details in each commit's message.
@@ -5857,3 +6025,60 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
   the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
   layer of its own; likeness is measured as the correlation of third-octave dB levels.
+
+## Item 15 phase 3 round 3: Lady Angler's hair, the VS quote, the victory sun gate, the boss tag (MERGE15, 2026-12-26)
+
+- **Her stand-in has long hair** (FIX 1): `hair_long`, as 7.1 asks ("long, worn straight or tied low at the back: no
+  bun"); `placeholderLooks.test.ts` refuses `hair_bun` and `hair_topknot` for her. No starter cloth tint is 7.1's
+  plum (the purple is far brighter), so charcoal stays until her portrait.
+- **The VS quote** takes the personality line's ink stroke and drop (release review F7) and is quieter by size and
+  weight, not opacity.
+- **The victory sun gate:** the shared victory stage knows only looks, not ages, so the glow-only sun waits for the
+  art round; `result/victory/test/samuraiSun.test.ts` fails while `SHOGUN_LIVE` is on and the sun still has rays.
+- **The current boss node's tag** (pre-existing on main, approved): `.wp-node--current .wp-node__tag` (top -30px)
+  beat `.wp-node__tag--boss` (top auto), so the tag stretched from above the lair to below it (43 × 138 px at 1280)
+  and covered the General. `.wp-node--current .wp-node__tag--boss { top: auto; }` restores the 18 px tag under the
+  lair in every region.
+- **Lists:** the Samurai battle backdrop has no far or mid layer (`paintFar`/`paintMid` have no `shogun` case), so
+  the classic backdrop is sky and a hill line: on "What remains" and the art round's list (the keep, pines and
+  terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
+  every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
+  preview services to hold the VS stage; left out (optional).
+
+- **Correction to the Hoplite Helm bullet above** (D9 review nit, POLISH-ART): the Profile and Customize rings still
+  touch the crest's top next to its holder, as on main. Clearing it fully would sit the crest on the bowl and lose its
+  upright stance, so the trade-off stays. The Crest Helm's fan is kept low (outer height 31.4) for the same rings.
+- **Era sheets are encoded CELT-only** (A3 fix, POLISH-ART): `install_rec.py --opus-application lowdelay`. With the
+  default `audio` application libopus coded dark beds in SILK/CELT hybrid mode, which dulled their mids and coded a
+  loop's two margins differently. Re-encode the Ancient sheet the same way if it is ever rebuilt.
+
+## Signatures drop 2 (SIG-LEAD, the ruling on job 3's two readings): F2 closes (2026-12-26)
+
+PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
+- **The Iron Mantlet–Riveter G4 pair is reported, not tuned.** It reads 0.937 on today's live matrix, 0.918 on drop
+  1's and 0.940 on X2; like for like (without the Dreadnought's crew, the Tinker's summons and the Sapper's 50s) 0.918,
+  0.907 and 0.933. So it sits on the 0.92 line in today's game and drop 2 adds about 0.015. Their difference is a role
+  the duels do not see (a Cover front, and the Shatter that breaks it), and a number would move the Mantlet's G1 row
+  and X2. It goes to design and ART after the switch-on with the other look-alike pairs.
+- **The Hussar is live debt; its three names stay as the tuning target.** No Gunpowder card scores 55 against it on the
+  live matrix either, and drop 2 does not cause it. It goes on the owner's list beside the Matriarch and comes first in
+  the first balance window (its own numbers; the Fusilier's name read in the Square scenario).
+- **The Land Dreadnought names only the Trench Mortar.** A card names what wins while a winner exists. The Harpoon
+  Gunner's 15-point fall comes from the crew's two Carbineers forming a Firing Line (line role off: 64.0, drop 1's
+  value), so the first balance window bails the crew out without a formation role, and the name comes back with it.
+- **The Wall Gunner's Strong line no longer says it reaches supports behind the front:** it shoots armored first, then
+  the nearest. It now says its long gun outranges them, with the same three names. Its anti-heavy identity (it loses to
+  all three Gunpowder heavies) is a balance item for the first window, not a wording fix.
+- **The Voltigeurs keep the held-back Powder Monkey;** the round that ships its raid renames it to the Hussar alone and
+  rewrites both raiders' Strong lines in the same commit.
+- **F2 is closed.** The owner's list goes out with item 7 as 8.10 words it, and one question: ship the formations.
+- **The owner's list is kept in PLAN-2 8.10 as the owner reads it,** in Danish, after review. It says 38 of the 40
+  troops get their signature (the two raiders play today's cards, as the owner chose), keeps "even, or within 3 points
+  of today's card" with the Carbineer at the limit, has one line for each of 8.9's items and one for G7's two small
+  rows, and carries G2's family scenarios beside the formations question: the line loses to chargers and leapers, in a
+  Square or not, and beats the two lobs it used to name, with its Firing Line on or off. So every drop-2 red row
+  reaches the owner. Drop 1's `line_ball` Short row (26.3%) is left out, because it is already on drop 1's list
+  (PLAN 10.8, owner item 6).
+- **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
+  probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
+  balance window reads the lever on both cards and does not point it at the aim alone.

@@ -433,7 +433,7 @@ function recruit(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena: A
 export function ladderGenerals(t: Content, tier: number): GeneralDef[] {
   return t.generals.order
     .map((id) => t.generals.list[id])
-    .filter((g): g is GeneralDef => !!g && !g.scripted && !g.mirror && g.legendaryLevel === null && !!g.tiers && g.tiers[0] <= tier && tier <= g.tiers[1]);
+    .filter((g): g is GeneralDef => !!g && !g.scripted && !g.mirror && g.offLadder !== true && g.legendaryLevel === null && !!g.tiers && g.tiers[0] <= tier && tier <= g.tiers[1]);
 }
 
 function generalOrCommander(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena: ArenaDef, format: FormatId, seed: number, extra: Partial<SpecParts>): OpponentSpec {

@@ -21,7 +21,7 @@ import { freshSave } from './founder';
 import { loadLazyPacks } from './lazyPacks';
 import { pathsFromUrl } from './pathsSwitch';
 import { mintFromUrl } from './mintSwitch';
-import { merge15FromUrl, signatureDropFromUrl } from './sigSwitch';
+import { previewFromUrl } from './sigSwitch';
 import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
 import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
@@ -78,6 +78,12 @@ export function bootFlags(search: string): BootFlags {
 
 const BUSES: readonly Bus[] = ['master', 'music', 'sfx', 'ui', 'voice'];
 
+/** The preview options of a URL: the signature drop, item 15's merge and the Samurai Age (dev builds only). */
+function previewOptions(search: string): { signatures: number; merge15: boolean; shogun: boolean } {
+  const p = previewFromUrl(search);
+  return { signatures: p.drop, merge15: p.merge15, shogun: p.shogun === true };
+}
+
 /** B11 step 2: language and volumes. The graphics settings reach the view when a battle starts. */
 export function applySettings(services: Pick<Services, 'i18n' | 'audio'>, settings: Settings | undefined): void {
   if (!settings) return;
@@ -109,7 +115,7 @@ export async function boot(o: BootOptions): Promise<Booted> {
   const steps: BootStep[] = [];
   const services =
     o.services ??
-    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), merge15: merge15FromUrl(o.search), mint: mintFromUrl(o.search), paths: pathsFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
+    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, ...previewOptions(o.search), mint: mintFromUrl(o.search), paths: pathsFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
   // The founder screens and drop 3's view, when the content's switches are on (R4 follow-up D14), load beside the save.
   // A failed import is handled where it is awaited below; until then (and if the save load throws first) the catch

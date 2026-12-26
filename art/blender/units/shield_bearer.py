@@ -12,7 +12,7 @@ kopis rides in the far hand.
 Animation (cartoon kit v2):
   idle    moves.idle_v3 (item 57 C4): peeks over the rim on the first breath, taps the kopis on it on the second
   ready   (C6) crouched behind the thureos, the kopis cocked over the rim
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, card 65 x 1.25 = 81.25 lu/s): the kopis
+  walk    C8 march (G2, no flight, card 65 x 1.25 = 81.25 lu/s): the kopis
           resting back on the far shoulder, the shield high on the near forearm swinging a frame
           late, planted feet
   attack_b  FLAT CLEAVE FROM BEHIND THE SHIELD: crouches with the kopis drawn back level at the hip
@@ -228,7 +228,7 @@ def _idle(f):
 RIG = None
 SPEED = 81.25
 LEGS = B.walk_legs_v3()
-GAIT = B.jog_gait(SPEED, LEGS)
+GAIT = M.march_gait(B.jog_gait(SPEED, LEGS))   # C8: the jog's stride and contacts, no flight
 # walk carry: the kopis resting back on the far shoulder (blade up and back), pumping a little with
 # the far arm; the shield held high on the near forearm (its foot >= 9 lu above the soles), swinging
 # a frame late against the legs
@@ -238,11 +238,11 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = -math.cos(ctx["lag_p"])                  # +1 = the near (shield) arm forward
-        return merge(shield(-28 + 8 * c, 30 + 8 * c, 92),
-                     blade(-70 - 8 * c, 58 - 6 * c, 128 - 4 * lag),
+        return merge(shield(-28 + 3 * c, 30 + 3 * c - 1.5 * lag, 92),    # the shield held steady
+                     blade(-70 - 6 * c, 58 - 4 * c, 128 - 3 * lag),
                      {"helm": {"z": 0.35 * lag}, "kopis": {"r": -3 * lag}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
-    return M.walk_v3(RIG, f, base, GAIT, legs=LEGS, lean=-9.0, twist=6.0, nod=3.0, extra=extra, report=report)
+    return M.march_v1(RIG, f, base, GAIT, legs=LEGS, lean=-5.0, extra=extra, report=report)
 
 
 def _feet(pose, fr, fl, lr=0.0, ll=0.0, ar=0.0, al=0.0):

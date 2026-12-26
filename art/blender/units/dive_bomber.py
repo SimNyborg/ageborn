@@ -335,6 +335,43 @@ def _attack_b():
                   reuse={0: ("attack", 0), 8: ("attack", 8)}, extra={"holdStep": 2, "holdLoop": [2, 3]})
 
 
+# dive (signature drop 3, A18.17.18 "Dive", ART-3): the whole 2 s telegraph, from the lock to the drop, then the pull-up.
+# The view starts it when the dive is called (the sim's `dive` event) with `impactAtMs` set to the time left to the
+# sim's strike, so the frames before the drop stretch or shrink to the sim's telegraph and the bomb leaves (frame 8)
+# on the strike tick. As authored the drop sits at 2000 ms, today's `telegraphMs`, so nothing stretches. The view moves
+# the plane toward the mark itself, so the clip only pitches, rolls and drops; it never travels.
+#        climb  roll  over  roll-out dive  steep  wob   wob   DROP  pull  climb
+DIVE_MS = [150, 200, 250, 300, 300, 300, 250, 250, 140, 140, 140]
+DIVE_IMPACT = 8
+V_R = [10.0, 6.0, -8.0, -26.0, -40.0, -46.0, -48.0, -47.0, -34.0, 6.0, 12.0]
+V_RX = [0.0, -24.0, -46.0, -20.0, -6.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+V_Z = [3.0, 4.0, 2.5, -1.5, -4.0, -6.0, -7.0, -7.5, -6.0, -2.0, 1.0]
+V_X = [-1.0, -1.0, 0.0, 1.5, 3.0, 3.5, 3.6, 3.6, 3.0, -1.0, -2.0]
+V_Q = [0.0, 0.0, 0.0, 0.0, -0.02, -0.03, 0.02, -0.02, 0.05, 0.04, 0.0]
+
+
+def _dive(i):
+    pose = merge(_prop(i), _body(x=V_X[i], z=V_Z[i], r=V_R[i], rx=V_RX[i], q=V_Q[i]), {
+        "brake": {"r": [0, 0, 20, 50, 70, 70, 70, 70, 60, 20, 0][i]},
+        "bomb": {"hide": i >= DIVE_IMPACT},
+        "pilot": {"r": [4, 2, -2, -4, -6, -7, -7, -7, -4, 6, 6][i], "rx": [0, 8, 14, 6, 0, 0, 0, 0, 0, 0, 0][i]},
+    })
+    if i in (0, 1, 2):
+        pose = merge(pose, F.expr("squeeze", "grit") if i == 2 else {})
+    elif 3 <= i <= 7:
+        pose = merge(pose, F.expr("squeeze", "grit"))
+    elif i == 8:
+        pose = merge(pose, F.expr("yell"))
+    return pose
+
+
+def _dive_clip():
+    # the climb, the drop, the pull-up and the level-out are the attack's own frames (its burst and rings included), so
+    # the sheet holds only the roll-over and the dive (ART-2's byte budget per pose clip)
+    reuse = {0: ("attack", 0), DIVE_IMPACT: ("attack", ATTACK_IMPACT), DIVE_IMPACT + 1: ("attack", 5), DIVE_IMPACT + 2: ("attack", 7)}
+    return M.clip("dive", [_dive(i) for i in range(len(DIVE_MS))], DIVE_MS, impact=DIVE_IMPACT, reuse=reuse)
+
+
 def _hit(k):
     a = M.HIT_AMT[k]
     pose = merge(_prop(k), _body(x=-3.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0), r=10 * a,
@@ -377,6 +414,7 @@ def clips():
         _attack_b(),
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        _dive_clip(),
     ]
     by = {c.name: c for c in cl}
     assert by["hit"].total_ms() == 310 and by["die"].total_ms() == 695
