@@ -12,7 +12,7 @@ Animation (cartoon kit v2, `ageborn_art/moves.py`; a viewer expects a shield-and
 shove with the shield and stab over it):
   idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he lifts the spear and thumps its butt down
   ready   (C6) behind the aspis, the spear cocked overhand over the rim, bobbing on bent knees
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the spear sloped back over the far
+  walk    C8 march (G2, no flight): the spear sloped back over the far
           shoulder, the shield swinging on the near forearm, planted feet
   attack_b  UNDERARM LOW THRUST: crouches behind the shield with the spear drawn back at the hip,
           then lunges and drives it low under the rim
@@ -286,7 +286,7 @@ def _idle(f):
 RIG = None
 SPEED = 87.5
 LEGS = B.walk_legs_v3()
-GAIT = B.jog_gait(SPEED, LEGS)
+GAIT = M.march_gait(B.jog_gait(SPEED, LEGS))   # C8: the jog's stride and contacts, no flight
 # walk carry: the spear trailed low in the far hand, point forward (the crest hides a shouldered
 # spear), pumping with the far arm; the shield high on the near forearm, swinging a frame late
 
@@ -295,14 +295,13 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = -math.cos(ctx["lag_p"])                  # +1 = the near (shield) arm forward
-        a = -46 + 10 * c
-        sa = -80 - 20 * c                            # the far (spear) arm swings against it
-        return merge(shield(a, a + 74 + 6 * c, 92),
-                     spear(sa, sa + 62 - 6 * c, 34 + 5 * c - 3 * lag),
+        a = -46 + 3 * c                              # the shield held steady on the forearm
+        sa = -80 - 7 * c                             # the far (spear) arm swings a little against it
+        return merge(shield(a, a + 74 + 2 * c - 1.5 * lag, 92),
+                     spear(sa, sa + 62 - 2 * c, 34 + 2 * c - 2 * lag),
                      {"helm": {"z": 0.35 * lag}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
-    return M.walk_v3(RIG, f, base, GAIT, legs=LEGS, lean=-10.0, twist=6.0, nod=3.0, extra=extra,
-                     report=report)
+    return M.march_v1(RIG, f, base, GAIT, legs=LEGS, lean=-5.0, extra=extra, report=report)
 
 
 def _feet(pose, fr, fl, lr=0.0, ll=0.0, ar=0.0, al=0.0):

@@ -11,7 +11,7 @@ is held up in the far hand.
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
   idle    moves.idle_v3 (item 57 C4): peeks over the shield rim, then taps the flat of the sword on it
   ready   (C6) set behind the shield, the sword cocked over the rim
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the sword sloped back on his
+  walk    C8 march (G2, no flight): the sword sloped back on his
           shoulder, the shield swinging with its forearm, planted feet, the plume and hem late
   attack_b  OVERHEAD CHOP OVER THE RIM: rises on his toes with the sword straight up over his
           head (the held extreme), then chops down over the shield's rim
@@ -360,7 +360,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
 SPEED = 87.5
 LEGS = K.legs_ik()
-GAIT = K.jog_gait(LEGS, SPEED)
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED))   # C8: the jog's stride and contacts, no flight
 # walk carry: the sword sloped back over his shoulder (not the guard), the shield on its forearm
 CARRY = merge(shield(-62, -24, 96), sword(-40, 64, 152), {"torso": {"r": -3}})
 
@@ -369,11 +369,10 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = -math.cos(ctx["lag_p"])          # +1 = the near (shield) arm forward
-        return merge(shield(-62 + 18 * c, -24 + 16 * c, 96 - 6 * c), {
-            "hand_l": {"r": -7 * lag}, "arm_l": {"r": 4 * lag}, "fore_l": {"r": -3 * lag},
+        return merge(shield(-62 + 5 * c, -24 + 5 * c, 96 - 2 * c), {      # the shield held steady
+            "hand_l": {"r": -4 * lag}, "arm_l": {"r": 2.5 * lag}, "fore_l": {"r": -2 * lag},
             "plume": {"r": 6 * lag}, "hem": {"r": 4 * lag}})
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-7.0, twist=6.0, nod=3.0,
-                     extra=extra, report=report)
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-4.0, extra=extra, report=report)
 
 
 # 11 unique frames, moves.SMALL_MELEE_MS. The sword arm is held level (a = 0) and swung round
