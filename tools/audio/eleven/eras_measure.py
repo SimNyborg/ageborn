@@ -51,9 +51,12 @@ def manifest(root: Path, gen: str) -> tuple[dict, dict]:
 
 
 def load_sheet(root: Path, sheet: dict, alt: bool = False) -> tuple[np.ndarray, float]:
-    """The decoded sheet (mono, 48 kHz) and its offset (s) against the manifest's times, from the sync burst."""
+    """The decoded sheet (mono, 48 kHz) and its offset (s) against the manifest's times, from the sync burst, as the
+    app applies it."""
     x = A.mono(A.decode(root / "public" / (sheet["alt"] if alt else sheet["src"])))
-    return x, detect_sync(x) - sheet["sync"]
+    d = detect_sync(x) - sheet["sync"]
+    # the app's rule (`syncShift` in src/audio/files.ts): a shift under 2 ms or over 80 ms is ignored
+    return x, d if 0.002 <= abs(d) <= 0.08 else 0.0
 
 
 def clip(x: np.ndarray, off: float, span: list[float]) -> np.ndarray:

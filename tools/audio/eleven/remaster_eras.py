@@ -39,10 +39,13 @@ weight under 150 Hz is turned down 9 dB, and each is levelled back to its old lo
 The Ancient sheet already plays well on a phone and loops cleanly; it is not touched. Every other sound of a sheet is
 written back as decoded.
 
-Usage: python remaster_eras.py --out <masters dir> [--groups era_powder,era_machine,era_future] [--seam-only]
-       [--src-root <checkout>] [--install]
+Usage: python remaster_eras.py --src-root <checkout of main's sheets> --out <masters dir>
+       [--groups era_powder,era_machine,era_future] [--seam-only] [--install]
 (`--seam-only` is A3 alone: the cross-fade on the beds whose wrap clicks, nothing else; `--install` runs
-`install_rec.py` for each group; measure before and after with `eras_measure.py`.)
+`install_rec.py` for each changed group, CELT-only (`OPUS_APPLICATION`); measure before and after with
+`eras_measure.py`. The shipped sheets come from
+`git archive f95ca19b src/audio public/audio | tar -x -C <checkout>` and
+`python remaster_eras.py --src-root <checkout> --out <masters> --install`.)
 """
 from __future__ import annotations
 
@@ -63,6 +66,15 @@ ROOT = Path(__file__).resolve().parents[3]
 XF_S = 0.04
 MARGIN_S = 0.25
 FULL_CAP_LUFS = -37.0
+# main's sheets, the first generation every pass must start from (a second pass over its own output would tilt and
+# layer the beds twice): the Ogg each group's manifest line must name under --src-root
+SOURCE_SHEETS = {
+    "era_powder": "audio/sfx-rec/era_powder.b6a80d20.ogg",
+    "era_machine": "audio/sfx-rec/era_machine.ad62dece.ogg",
+    "era_future": "audio/sfx-rec/era_future.e286372f.ogg",
+}
+# every era sheet is encoded CELT-only (`install.encode`): in SILK/CELT hybrid mode a dark bed loses its mids
+OPUS_APPLICATION = "lowdelay"
 GROUPS = ("era_powder", "era_machine", "era_future")
 BED_OF = {"era_powder": "ambience_powder", "era_machine": "ambience_machine", "era_future": "ambience_future"}
 
@@ -368,6 +380,10 @@ def zap_bright(y: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
 def remaster(root: Path, out: Path, groups: tuple[str, ...], seam_only: bool = False) -> dict:
     sheets, entries = M.manifest(root, "recorded.gen.ts")
+    for group in groups:
+        if sheets[group]["src"] != SOURCE_SHEETS[group]:
+            raise SystemExit(f"{group}: --src-root names {sheets[group]['src']}, not main's {SOURCE_SHEETS[group]}; "
+                             "remaster from a checkout of the first generation (see SOURCE_SHEETS)")
     bsheets, bentries = M.manifest(root, "assets.gen.ts")
     e = bentries["ambience_battle"]
     bx, boff = M.load_sheet(root, bsheets[e["sheet"]])
@@ -411,18 +427,22 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--root", type=Path, default=ROOT, help="the repository to install into")
-    ap.add_argument("--src-root", type=Path, help="read the sheets from this checkout instead (a base commit's files, so a "
-                    "second pass starts from the same generation as the first)")
+    ap.add_argument("--src-root", type=Path, required=True, help="a checkout of main's era sheets (`git archive f95ca19b "
+                    "src/audio public/audio`), the first generation; checked against SOURCE_SHEETS")
     ap.add_argument("--groups", default=",".join(GROUPS))
     ap.add_argument("--seam-only", action="store_true", help="A3 alone: only the beds whose wrap clicks get the cross-fade")
     ap.add_argument("--install", action="store_true")
     args = ap.parse_args(argv)
     groups = tuple(g for g in args.groups.split(",") if g)
-    rep = remaster(args.src_root or args.root, args.out, groups, args.seam_only)
+    rep = remaster(args.src_root, args.out, groups, args.seam_only)
     print(json.dumps(rep))
     if args.install:
         for g in groups:
-            subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "install_rec.py"), "--masters", str(args.out / g), "--group", g, "--root", str(args.root)], check=True)
+            if args.seam_only and not rep["groups"][g]["seam_fixed"]:
+                print(f"  {g}: nothing changed, not re-encoded")
+                continue
+            subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "install_rec.py"), "--masters", str(args.out / g), "--group", g,
+                            "--root", str(args.root), "--opus-application", OPUS_APPLICATION], check=True)
     return 0
 
 
