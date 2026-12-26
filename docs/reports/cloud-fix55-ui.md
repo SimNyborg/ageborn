@@ -1,7 +1,17 @@
+DONE
+
 # Cloud builder FIX55-UI: item 55 P3 UI, icons, clipping and the last stubs
 
 Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
 ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
+
+## Closing (2026-12-26 03:14 UTC)
+
+No reviewer file (`rev55-ui` never appeared) and no new orchestrator note in the 4 hours after the round 2 push, polled
+every 15 minutes. Last work commit `430742121220d9d727a356db5b3d56c37d0e1cf5`; round 1 and round 2 both await a verdict.
+Open for the owner: the Dust look (V4) and the power cards (V6). Open for other packages: the requests in
+`docs/requests/fix55-ui-*.md` (the apple-touch-icon link for WP0, the hat names for P4). Not done in P3: the
+landmarks' blank boards.
 
 ## Round 2
 
