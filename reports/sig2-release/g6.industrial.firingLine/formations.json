@@ -1,0 +1,164 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-26T09:03:04.851Z",
+  "durationMs": 180649,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "firingLine"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "8fd22de2",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.carbineer",
+      "metric": "firingLine: its value to carbineer (industrial, swap-out row vs bomb_bowler)",
+      "target": "+2 to +8 points",
+      "value": "3.0 pts [0.7, 5.3]",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.formation.firingLine.mean",
+      "metric": "firingLine: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "3.0 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.firingLine.industrial.neutral",
+      "metric": "firingLine (industrial): its value against harpoon_gunner (neutral)",
+      "target": "reported, not gated",
+      "value": "3.2 points (on 87.2%, off 84.0%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.firingLine.industrial.breaker.trench_mortar",
+      "metric": "firingLine (industrial): trench_mortar (artillery) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.2",
+      "value": "value 0.0, cut 3.2",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.industrial.breaker.bomb_bowler",
+      "metric": "firingLine (industrial): bomb_bowler (a lob) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.2",
+      "value": "value 0.0, cut 3.2",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.industrial.breaker.steam_golem",
+      "metric": "firingLine (industrial): steam_golem (a charger in the open) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.2",
+      "value": "value 1.0, cut 2.2",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.firingLine.industrial.breaker.alpine_climber",
+      "metric": "firingLine (industrial): alpine_climber (a leaper) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.2",
+      "value": "value 6.6, cut -3.4",
+      "verdict": "fail"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "firingLine",
+        "card": "carbineer",
+        "age": "industrial",
+        "row": "swap",
+        "standIn": "bomb_bowler",
+        "matches": 4000,
+        "value": {
+          "value": 3,
+          "lo": 0.7419315179760466,
+          "hi": 5.258068482023953,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 3.7245
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "firingLine",
+        "age": "industrial",
+        "opponent": "harpoon_gunner",
+        "what": "neutral",
+        "onBp": 8723,
+        "offBp": 8403,
+        "value": 3.2,
+        "cut": null
+      },
+      {
+        "kind": "firingLine",
+        "age": "industrial",
+        "opponent": "trench_mortar",
+        "what": "artillery",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 3.2
+      },
+      {
+        "kind": "firingLine",
+        "age": "industrial",
+        "opponent": "bomb_bowler",
+        "what": "a lob",
+        "onBp": 7081,
+        "offBp": 7081,
+        "value": 0,
+        "cut": 3.2
+      },
+      {
+        "kind": "firingLine",
+        "age": "industrial",
+        "opponent": "steam_golem",
+        "what": "a charger in the open",
+        "onBp": 1756.6,
+        "offBp": 1653,
+        "value": 1.0359999999999991,
+        "cut": 2.164000000000001
+      },
+      {
+        "kind": "firingLine",
+        "age": "industrial",
+        "opponent": "alpine_climber",
+        "what": "a leaper",
+        "onBp": 7669,
+        "offBp": 7006,
+        "value": 6.63,
+        "cut": -3.4299999999999997
+      }
+    ],
+    "matches": 4000
+  }
+}

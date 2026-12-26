@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+iron_mantlet,industrial,unit,common,false,riveter,2000,42.70,-7.30,-9.40,-5.20,fail

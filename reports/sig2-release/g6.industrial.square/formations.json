@@ -1,0 +1,164 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-26T09:06:06.935Z",
+  "durationMs": 172518,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "square"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "8fd22de2",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.square.carbineer",
+      "metric": "square: its value to carbineer (industrial, swap-out row vs bomb_bowler)",
+      "target": "+2 to +8 points",
+      "value": "1.6 pts [0.6, 2.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.square.mean",
+      "metric": "square: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "1.6 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.square.industrial.neutral",
+      "metric": "square (industrial): its value against riveter (neutral)",
+      "target": "reported, not gated",
+      "value": "-0.2 points (on 34.7%, off 34.8%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.square.industrial.breaker.trench_mortar",
+      "metric": "square (industrial): trench_mortar (artillery) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral -0.2",
+      "value": "value 13.6, cut -13.7",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.square.industrial.breaker.bomb_bowler",
+      "metric": "square (industrial): bomb_bowler (a lob) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral -0.2",
+      "value": "value 17.5, cut -17.7",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.square.industrial.breaker.spark_scientist",
+      "metric": "square (industrial): spark_scientist (splash) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral -0.2",
+      "value": "value 34.4, cut -34.5",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.square.industrial.breaker.harpoon_gunner",
+      "metric": "square (industrial): harpoon_gunner (a shooter) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral -0.2",
+      "value": "value 17.4, cut -17.5",
+      "verdict": "fail"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "square",
+        "card": "carbineer",
+        "age": "industrial",
+        "row": "swap",
+        "standIn": "bomb_bowler",
+        "matches": 4000,
+        "value": {
+          "value": 1.55,
+          "lo": 0.6017306520146293,
+          "hi": 2.498269347985371,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 0.449
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "square",
+        "age": "industrial",
+        "opponent": "riveter",
+        "what": "neutral",
+        "onBp": 3468,
+        "offBp": 3484,
+        "value": -0.16,
+        "cut": null
+      },
+      {
+        "kind": "square",
+        "age": "industrial",
+        "opponent": "trench_mortar",
+        "what": "artillery",
+        "onBp": 2384.4,
+        "offBp": 1028.6,
+        "value": 13.558000000000002,
+        "cut": -13.718000000000002
+      },
+      {
+        "kind": "square",
+        "age": "industrial",
+        "opponent": "bomb_bowler",
+        "what": "a lob",
+        "onBp": 6573.4,
+        "offBp": 4819.8,
+        "value": 17.535999999999994,
+        "cut": -17.695999999999994
+      },
+      {
+        "kind": "square",
+        "age": "industrial",
+        "opponent": "spark_scientist",
+        "what": "splash",
+        "onBp": 8296.6,
+        "offBp": 4858.8,
+        "value": 34.378,
+        "cut": -34.538
+      },
+      {
+        "kind": "square",
+        "age": "industrial",
+        "opponent": "harpoon_gunner",
+        "what": "a shooter",
+        "onBp": 8347.8,
+        "offBp": 6612,
+        "value": 17.357999999999993,
+        "cut": -17.517999999999994
+      }
+    ],
+    "matches": 4000
+  }
+}
