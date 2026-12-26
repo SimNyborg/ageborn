@@ -1,12 +1,42 @@
-READY FOR REVIEW 4e8a421a
+READY FOR REVIEW 854ba452
 
 # Cloud builder ART-3: report
+
+## Push 2 (854ba452): the answers and nits on push 1
+
+Merged `origin/main-ipy06f` at `6b8839a3` first. MOTION-LIB's ground-dust push is still not on it, so the Board Bandit
+and the Hover Tank still wait (and with them the board hop request, which I now apply myself once the clip exists).
+
+| Item | What I did |
+|---|---|
+| Answer 1, primed anchors (route 1) | `primed_anchors.py` writes `src/render/primedAnchors.gen.ts`; the `visuals` copy is gone. `signatureFeel.ts` imports it and `PRIMED_ANCHORS` is now that table (the export stays: `signatures3.test.ts` reads it). `--check` passes. At game scale the glint sits on the bomb, the coil, the halo hub, the Strafer's nose and the Sky Hermit's orb: `docs/reports/d3-art/primed-glints-844.png`, `primed-glints-1280-zoom.png`. |
+| Answers 2 and 3 | Tankette sheets left as shipped; no Lite PNG. |
+| Nit 1, lock dust on the slam | `formedSlamMs` (80 ms, signature tuning, validated) delays a locking formation's dust and clack (`shieldWall`, `phalanx`, `firingLine`, `square`; the pack's howl does not wait). The mapper passes it as `RuleTarget.delayMs` (sounds get `delayMs`, particles the `delayMs` option) and `fx.land_dust` honours it (0-200 ms). The atlas view now cuts into a pose while its lock plays instead of dissolving the last frame over the dip and the slam; a hold taken back after an action still dissolves. Tests: `signatures.test.ts` (the delay, and none for the pack), `combatFx.test.ts` (the dust waits), `kneelShot.test.ts` (no ghost over a lock; the test fails without the change). |
+| Nit 2, the Sandbag Carrier's sack jump | A stance sheet can say `relock: true` in its clip meta, and the atlas view then locks it again after an action, as it already did for the kneel and the Square. The Sandbag Carrier's `shield_lock` says so: after each shot he lifts the sack and sets it down again (dip, slam with its dust, hold) instead of popping back behind it in two frames. Only the sheet JSON changed; the pose PNGs are byte-identical. Test in `kneelShot.test.ts`, both with and without the flag. Evidence: `docs/reports/d3-art/sandbag-relock-after-shot-844.png` (`r.sandbag`, 50 ms apart). |
+| Nit 3, the Can Opener's drop | The drop now stops at the ground line (blade bottom on the foot line, measured on the preview) and the hold sits level just above it; I kept the overshoot in the body and the orb flash. Sheet 117,004 bytes (114.3 KB). Evidence: `docs/reports/d3-art/can-opener-spear-set-ground-line.png`. |
+
+**One correction to REV-MOTION's nit 1 evidence.** In the `hardlight` dev scene the early dust at the Barrier Trooper's
+feet is the spawn's landing dust (the scene spawns every troop at tick 0 and the cover stance starts at tick 4; the dust
+shows on every spawned troop, the Pulse Troopers too). A Cover troop's stance emits no `formed` event. The `formed` fix
+still applies to every formation's front member, drops 1 and 2 included, which is where the double puff would show in a
+battle.
+
+**Cross-track hunks (approved in the answers):** `src/render/eventMapper.ts`, `feel.config.json`, `feelConfig.ts`,
+`signatureFeel.ts` (tuning default and the anchor table), `src/visuals/adapters/atlas.ts` (cut-in, `relock`),
+`src/visuals/effects/combat.ts` (`fx.land_dust` `delayMs`), and the drop-2 pin in `signatures3.hash.test.ts`: drop 2's
+view digest moves because the clack now carries an 80 ms delay. With `formedSlamMs` 0 the old pin passes unchanged; the
+live pin and both effects digests are unchanged.
+
+**Checks:** typecheck and lint clean; the whole suite 577 files, 11423 passed, 3 skipped; `npm run build` clean. Core
+and `.x` sheets of both re-rendered units byte-identical to the installed ones.
+
+## Push 1 (4e8a421a)
 
 Branch `d3-art`, cut from `origin/main-ipy06f` at `f95ca19b`. Scope: drop 3's pose clips and anchors, PLAN-3 milestone W3
 (`docs/signatures/PLAN-3.md` §6.9, DESIGN A18.17.18). Everything is behind drop 3's switch (off by default): no live clip,
 live sheet, golden, `SIM_VERSION` or save changed.
 
-## Status by item
+### Status by item
 
 | Item | State |
 |---|---|
