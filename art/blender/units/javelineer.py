@@ -267,8 +267,9 @@ NO_THROW = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "han
 
 def _idle(f):
     # item 57 C4 (moves.idle_v3): two uneven breaths; on the second he weighs the javelin, a dip (key 3) and a pop up
-    # on the beat (key 4) that his eyes follow, then it settles (key 5); the far hand gestures with it
-    lift = [0.0, 0.0, 0.2, -0.5, 1.0, -0.2][f]
+    # on the beat (key 4) that his eyes follow, then it sinks slowly (key 5, an ease-out that also keeps the case's
+    # level-10 ribbons clear of the arm in a third of the idle); the far hand gestures with it
+    lift = [0.0, 0.0, 0.2, -0.5, 1.0, 0.5][f]
 
     def extra(ctx):
         return merge(throw(ST_A + 6 * lift, ST_F + 8 * lift, ST_W + 5 * lift), {
