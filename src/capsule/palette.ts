@@ -103,7 +103,7 @@ export const AGE_COLORS: Readonly<Record<AgeId | PendingAgeId, { sky: number; gr
   industrial: { sky: 0x5b6168, ground: 0x2b2a2e, accent: 0xb06a3b, light: 0xdcd6c8 },
   cosmic: { sky: 0x1e1830, ground: 0x8e44c8, accent: 0x3fe0b0, light: 0xf2f0ff },
   // Samurai (item15-samurai-age.md 6.1): faded indigo-grey, aged cedar, gold leaf, plaster white
-  shogun: { sky: 0x4a4e58, ground: 0x6e5644, accent: 0xc9a54a, light: 0xece7db },
+  shogun: { sky: 0x5a5f6b, ground: 0x6e5644, accent: 0xc9a54a, light: 0xece7db },
 };
 
 /**

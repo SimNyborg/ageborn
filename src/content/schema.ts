@@ -2477,8 +2477,12 @@ function checkSignatures(issues: Issues, c: Content): void {
       }
       if (ab.kind === 'draw') {
         // The First Cut (`item15-samurai-age.md` 4.2): a melee troop's cut, with a windup it can land in a tick
-        issues.check(anyAttack(u, (a) => a.projectile === undefined) && u.tags.includes('ground'), p, 'the First Cut is a ground melee troop\'s (4.2)');
-        issues.check(ab.multBp > BP && ab.drawMs >= TICK_MS && ab.sheatheMs >= TICK_MS, p, 'the cut raises the swing and draws and sheathes over at least a tick (4.2)');
+        // one finding per rule, so a check that goes missing is caught by its own test (round 2 review, F1 gaps)
+        issues.check(anyAttack(u, (a) => a.projectile === undefined), p, 'the First Cut is a melee troop\'s (4.2)');
+        issues.check(u.tags.includes('ground'), p, 'the First Cut is a ground troop\'s (4.2)');
+        issues.check(ab.multBp > BP, p, 'the cut raises the swing (multBp > 10,000, 4.2)');
+        issues.check(ab.drawMs >= TICK_MS, p, 'the cut draws over at least a tick (drawMs >= one tick, 4.2)');
+        issues.check(ab.sheatheMs >= TICK_MS, p, 'the cut sheathes over at least a tick (sheatheMs >= one tick, 4.2)');
         issues.check(ab.readyMs > ab.sheatheMs, p, 'a spent troop waits longer to sheathe than the sheathe takes (readyMs > sheatheMs, 4.2)');
         // The cut rides attack 0, a plain melee swing in a line of one: what makes it land first and land once
         const a0 = u.attacks[0];

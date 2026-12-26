@@ -184,7 +184,7 @@ export const AGE_PALETTES: Readonly<Record<AgeId | PendingAgeId, { large: readon
   industrial: { large: [0x5b6168, 0x2b2a2e, 0xdcd6c8, 0x8a6a63], accent: 0xb06a3b, names: ['iron', 'coal', 'smoke cream', 'muted brick', 'copper'] },
   cosmic: { large: [0x1e1830, 0x8e44c8, 0xf2f0ff], accent: 0x3fe0b0, names: ['void', 'nebula violet', 'star white', 'mint'] },
   // Samurai (item15-samurai-age.md 6.1): the one age with black as a large colour
-  shogun: { large: [0x23201f, 0x6e5644, 0xc9bfa8, 0x5c6066], accent: 0xc9a54a, names: ['lacquer black', 'aged cedar', 'undyed hemp', 'iron grey', 'gold leaf'] },
+  shogun: { large: [0x312c2a, 0x6e5644, 0xc9bfa8, 0x666b72], accent: 0xc9a54a, names: ['lacquer black', 'aged cedar', 'undyed hemp', 'iron grey', 'gold leaf'] },
 };
 
 /**
@@ -372,11 +372,11 @@ export const AGE_ZONES: Readonly<Record<AgeId | PendingAgeId, Palette>> = {
     skin: 0xcfa98c,
     hair: 0x2e2826,
     cloth: 0xc9bfa8, // undyed hemp
-    cloth2: 0x4a4e58, // faded indigo-grey
+    cloth2: 0x5a5f6b, // faded indigo-grey
     cloth3: 0xece7db, // plaster white
     leather: 0x6e5644, // aged cedar leather
-    metal: 0x5c6066, // iron grey
-    metal2: 0x23201f, // lacquer black
+    metal: 0x666b72, // iron grey
+    metal2: 0x312c2a, // lacquer black
     wood: 0x6e5644,
     wood2: 0x54443a,
     stone: 0x8f8a84,
@@ -384,7 +384,7 @@ export const AGE_ZONES: Readonly<Record<AgeId | PendingAgeId, Palette>> = {
     fur: 0x6e5a4a,
     fur2: 0x54463b,
     bone: 0xece7db,
-    lacquer: 0x23201f,
+    lacquer: 0x312c2a,
     plum: 0x4e3247,
     trim: 0x6e4a44, // muted lacquer red
     accent: 0xc9a54a, // gold leaf

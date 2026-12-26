@@ -170,7 +170,7 @@ const RUBBLE_COLORS: Record<AgeId | PendingAgeId, readonly number[]> = {
   industrial: [0x8a6a63, 0x5b6168, 0x9c7e76, 0x2b2a2e],
   cosmic: [0xc8c4dc, 0x33264c, 0xe0dcf2, 0x8e44c8],
   // Samurai (6.1): plaster white, lacquer black, roof-tile iron grey, aged cedar
-  shogun: [0xece7db, 0x23201f, 0x5c6066, 0x6e5644],
+  shogun: [0xece7db, 0x312c2a, 0x666b72, 0x6e5644],
 };
 const DUST_COLORS: Record<AgeId | PendingAgeId, number> = {
   stone: 0xb8a88e,

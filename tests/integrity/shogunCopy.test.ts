@@ -7,7 +7,8 @@
  *   to the age (its cards, `age.shogun`, `kw.draw`, its War Path region), in its ids or in its Commander names; nor
  *   the -san, -sama and -dono suffixes or "ki" as a word. In the age's strings also the glossary's words ("free",
  *   "draw", "bait", "hangs", "ashigaru", "katana", "the Japanese") and "honour" or "honor"; in any string about Lady
- *   Angler, also her list (cunning, treacherous, sly, serpent, spider, web).
+ *   Angler (her quote included), also her list (cunning, treacherous, sly, serpent, spider, web). The First Cut's War
+ *   Path caption counts as the age's; the generated player names (profile names, online tags) get the cultural list.
  * - **The font test (5.6):** every character of every English string is in the faces that draw it, read from each
  *   shipped WOFF2's own cmap (not from the subset list `tools/fonts/make_fonts.py` asks for: a source face can lack a
  *   code point the list names). The text faces draw every string; the display face draws names and headings, so the
@@ -49,6 +50,8 @@ function isAgeKey(key: string): boolean {
   const parts = key.split('.');
   if (parts.includes(SHOGUN)) return true;
   if (key === 'kw.draw' || key.startsWith('kw.draw.')) return true;
+  // the First Cut's War Path caption (4.11) sits under the War Path's teach keys, not the age's
+  if (key === 'warPath.teach.firstCut') return true;
   return parts.some((p) => CARD_IDS.includes(p)) && ['card', 'hud', 'paths', 'forts'].includes(parts[0]!);
 }
 
@@ -88,7 +91,9 @@ describe('the Samurai Age\'s word lint (5.2)', () => {
     expect(AGE_STRINGS.some(([k]) => k === 'age.shogun.flavour')).toBe(true);
     expect(AGE_STRINGS.some(([k]) => k === 'kw.draw.rule')).toBe(true);
     expect(AGE_STRINGS.some(([k]) => k.startsWith('warPath.level.shogun.'))).toBe(true);
+    expect(AGE_STRINGS.some(([k]) => k === 'warPath.teach.firstCut')).toBe(true);
     expect(ANGLER_STRINGS.some(([k]) => k === 'general.angler.line')).toBe(true);
+    expect(ANGLER_STRINGS.some(([k]) => k === 'general.angler.quote')).toBe(true);
     expect(COMMANDERS?.given.length).toBeGreaterThan(0);
   });
 
@@ -109,6 +114,15 @@ describe('the Samurai Age\'s word lint (5.2)', () => {
     const names = [...(COMMANDERS?.given ?? []), ...(COMMANDERS?.surnames ?? [])];
     const badNames = names.flatMap((n) => hits(n, CULTURAL).map((w) => `${n}: "${w}"`));
     expect([...badIds, ...badNames]).toEqual([]);
+  });
+
+  it('no word of the cultural list in the generated player names (5.2)', () => {
+    // the auto profile names and the simulated online players' tags: titles, bynames, words and given names
+    const n = c.names;
+    const words = [...n.player.titles, ...n.player.bynames, ...n.online.adjectives, ...n.online.nouns, ...n.online.titles, ...n.online.given.flatMap((g) => g.names)];
+    expect(words.length).toBeGreaterThan(100);
+    const bad = words.flatMap((w) => hits(w, CULTURAL).map((h) => `${w}: "${h}"`));
+    expect(bad).toEqual([]);
   });
 
   it('the lint catches what it should (whole words, suffixes, not inside other words)', () => {

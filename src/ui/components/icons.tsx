@@ -52,7 +52,7 @@ export const AGE_COLOR: Record<AgeId | PendingAgeId, { main: string; accent: str
   industrial: { main: '#5B6168', accent: '#B06A3B', light: '#DCD6C8' },
   cosmic: { main: '#1E1830', accent: '#3FE0B0', light: '#8E44C8' },
   // Samurai (item15-samurai-age.md 6.1): lacquer black, gold leaf, plaster white
-  shogun: { main: '#2B2725', accent: '#C9A54A', light: '#ECE7DB' },
+  shogun: { main: '#312C2A', accent: '#C9A54A', light: '#ECE7DB' },
 };
 
 function Svg(p: IconProps & { children: ComponentChildren; view?: string; tier?: CapsuleTier }) {
@@ -1216,7 +1216,7 @@ export function AgeGlyph(p: IconProps & { age: AgeId }) {
       // and a cord-wrapped hilt. No disc, no characters (6.10).
       return (
         <Svg {...p}>
-          <path d="M3.2 19.6 13.4 9.4l2.2 2.2L5.4 21.8c-.7.7-1.6.6-2.2 0s-.6-1.5 0-2.2z" {...F('#2b2725')} />
+          <path d="M3.2 19.6 13.4 9.4l2.2 2.2L5.4 21.8c-.7.7-1.6.6-2.2 0s-.6-1.5 0-2.2z" {...F('#312c2a')} />
           <path d="M4.6 19.2 12.8 11" stroke="#6e4a44" stroke-width="1" stroke-linecap="round" />
           <path d="M12.2 8.6l3.2 3.2" stroke={OUTLINE} stroke-width="4.4" stroke-linecap="round" />
           <path d="M12.2 8.6l3.2 3.2" stroke="#c9a54a" stroke-width="2.4" stroke-linecap="round" />

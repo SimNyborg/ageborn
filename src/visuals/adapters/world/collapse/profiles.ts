@@ -265,7 +265,7 @@ export const COLLAPSE_PROFILES: Readonly<Record<AgeId | PendingAgeId, CollapsePr
     restitution: 0.24,
     friction: 0.64,
     debris: 36,
-    colors: { dust: 0xd8d2c4, dust2: 0xa8a294, smoke: 0x8a8680, ember: WARM_EMBER, spark: SPARK, energy: 0xfff4dc, rubble: [0xece7db, 0x23201f, 0x5c6066, 0x6e5644], soot: 0x8e8c88 },
+    colors: { dust: 0xd8d2c4, dust2: 0xa8a294, smoke: 0x8a8680, ember: WARM_EMBER, spark: SPARK, energy: 0xfff4dc, rubble: [0xece7db, 0x312c2a, 0x666b72, 0x6e5644], soot: 0x8e8c88 },
     fire: 0.3,
     sparks: 0.1,
     splinters: 0.7,

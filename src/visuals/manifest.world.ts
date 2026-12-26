@@ -15,8 +15,11 @@ import type { VisualDef } from '@/contracts/art';
 import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { BASE_PUPPETS, TURRET_PUPPETS } from './library';
 
-/** Turret slugs per age that have a sheet (keep in sync with art/blender/world/turrets_<age>.py). */
-export const WORLD_TURRET_SHEETS: Readonly<Partial<Record<AgeId | PendingAgeId, readonly string[]>>> = {
+/**
+ * Turret slugs per age that have a sheet (keep in sync with art/blender/world/turrets_<age>.py). Every live age needs a
+ * row (a type error otherwise); a pending age (the Samurai Age) gets one when its sheets are installed.
+ */
+export const WORLD_TURRET_SHEETS: Readonly<Record<AgeId, readonly string[]> & Partial<Record<PendingAgeId, readonly string[]>>> = {
   stone: ['rock_tosser', 'angry_beehive', 'log_roller', 'grumpy_toad', 'quill_porcupine', 'sapling_sling'],
   medieval: ['crossbow_nest', 'pitch_cauldron', 'trebuchet', 'honk_ballista', 'springald', 'grapple_crane'],
   gunpowder: ['swivel_gun', 'grapeshot_gun', 'congreve_rack', 'chainshot_cannon', 'carronade', 'sea_mortar'],
