@@ -5423,3 +5423,35 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
+
+- **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home
+  notice on the first Home after the update ("Conquest is part of the War Path now", each General's carried stars as
+  the map draws them, "Go to War Path"). Stars, not "stars or milestones": a Conquest-paid milestone needs 9 stars, and
+  `milestonesClaimed` alone is also written by the War Path's Conqueror track after the fold, so it would tell a new
+  player about a Conquest they never saw. A lost-only Conquest record (no star) gets no notice: nothing moved.
+- **The record is an optional field, `SaveDoc.foldNotice`** (save stays v18; the schema drops a damaged one rather than
+  the save). Meta's timer step (`settleFoldAtTick`) writes it; closing keeps it with `due: false`, so the explanation
+  never returns. A flag pair in `flags` would have worked for the explanation but cannot carry the chest's capsule id.
+- **A chest the first tick pays is named on the same notice** with the capsule in the tray ("Conqueror chest for 9
+  stars / Silver Capsule in your tray"), also for a save that never played Conquest (F3's own stars case). The tick no
+  longer sweeps unrelated titles (`settleConquerorMilestones(..., sweep = false)`): they arrive on the next result's
+  "new titles" line as before; the milestone's own title (Conqueror) is named on the notice. A chest a War Path result
+  pays still shows on that result.
+- **Home's other moments wait for the notice** (U8): the unlock pointer is held while it is due, and Battle is not the
+  primary under it (it counts as a blocking overlay).
+- **The VS epithet** (F7) wears the name's ink outline and hard drop (no glow) and sits in the foe's chips row: its own
+  line under the chips at 1280x720 (same position as before), beside them on short screens, so it shows at 844x390
+  without making the card taller.
+- **No rookie disclosure on a found player** (F2): `matchSetupFor` skips it when `opponent.side.online`.
+- **Gate 8 says "The Warden joins the Ladder vs AI"** (F1), the words the online notices use.
+- **"Pause Button" is now "Stop Motion"** (F8): Future Age film talk (its Projectionist), no control or common game term,
+  fits the tray. Checked and rejected: Cryo Nap (Cryo Pod is a Future turret), Cold Storage and Cold Feet (Hearthstone
+  freeze spells), Snow Globe (a freezing item in The Bazaar).
+- **"Clay Capsule" stays one name** (F9): the Clay meter always makes a Clay-tier capsule, so no string changes; the
+  glossary records it and a meta test pins it. The glossary gains Starter Capsule, Trophy battle and the Conqueror
+  terms; the Conqueror title's unlock line reads "Earn 27 Conqueror stars".
+- **The four paid menu takes move to `tools/audio/eleven/takes/`** (F13, F17) instead of being deleted: they leave
+  `public/` and the manifest (no deploy weight), stay in the repository for a menu pool, and `install.py --menu-take`
+  writes there. A test now fails on any file in `public/audio/eleven` the manifest does not list.
