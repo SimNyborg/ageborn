@@ -19,6 +19,7 @@ import type { CardId } from '@/contracts';
 import { BP, MILLI } from '@/core';
 import { counterBp, type CardBook, type UnitCard } from './book';
 import { threatValue } from './estimate';
+import { drawWeight, readyDraw } from './firstCut';
 import type { RememberedCard } from './memory';
 import { sig3Cell, sig3SampleFlags } from './sig3';
 import type { SeenUnit } from './view';
@@ -46,6 +47,8 @@ export interface CounterSample {
   /** Drop 3 (A18.17.18, `sig3.ts`): the card dives (anti-air answers it) or holds a hardlight wall (the EMP switch does). */
   diver?: true;
   hardlight?: true;
+  /** The First Cut (item 15 4.8, `firstCut.ts`): a ready enemy Draw troop, ×1.5 against the bot's big hitters. */
+  ready?: true;
 }
 
 /** A fort counts as an enemy worth 2 × its price in the counter term (A16.14.7). */
@@ -83,16 +86,19 @@ export function counterTargets(foes: readonly SeenUnit[], myFront: number | null
  */
 export function counterScore(book: CardBook, card: CardId, sample: readonly CounterSample[], breakFormations = false, sig3 = false): number {
   const breaker = breakFormations && book.units[card]?.formationBreaker === true;
+  const def = book.units[card];
   let num = 0;
   let den = 0;
   for (const s of sample) {
     if (s.weight <= 0) continue;
+    // the First Cut (item 15 4.8): a ready Draw troop weighs ×1.5 when the card is a big hitter
+    const weight = s.ready === true ? drawWeight(s.weight, true, def) : s.weight;
     let cell = counterCell(book, card, s.card);
     if (breaker && s.formed === true) cell = Math.min(BP, Math.trunc((cell * FORMATION_BREAK_BP) / BP));
     // Drop 3 (III+, A18.17.18): anti-air against a scouted diver, the EMP switch against a hardlight wall, ×1.25 each.
     if (sig3 && (s.diver === true || s.hardlight === true)) cell = sig3Cell(book, card, s, cell);
-    num += cell * s.weight;
-    den += s.weight;
+    num += cell * weight;
+    den += weight;
   }
   return den > 0 ? Math.trunc(num / den) : BP / 2;
 }
@@ -105,6 +111,7 @@ export function counterScore(book: CardBook, card: CardId, sample: readonly Coun
 export function sampleOfUnits(units: readonly SeenUnit[], mine: readonly SeenUnit[] = []): CounterSample[] {
   return units.map((u) => {
     const s: CounterSample = { card: u.card, weight: Math.max(1, threatValue(u, mine)), ...sig3SampleFlags(u.def) };
+    if (readyDraw(u)) s.ready = true;
     if (u.formation !== null && u.formation !== 'testudo') s.formed = true;
     return s;
   });

@@ -6038,3 +6038,17 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   and 72 / 71 / 39% on the same drop merged without the age (formats of the same name, but not the same ages).
   `marks.off` moves no row past its noise, so the Whistle Archer's marks are not the cause. Held balls gain in the
   age's windows across the board; this is 4e's tuning input, read with the real First Cut in the sim.
+
+## Item 15 phase 4f: the AI's First Cut, book and estimates (MERGE15; WP3; 2026-12-26)
+
+- **The book reads the cut from the ability** (4.8): `SigCard.draw` from the `draw` ability, never an id, and
+  `CardBook.drawActive` when any card has it. A card with the cut alone is a signature card (its `sig` is no longer
+  null); every rule reads named fields, so nothing else keys on that. No content without the age has a Draw card.
+- **The view carries the sim's public `ready`** (`SeenUnit.ready`, from `Observation.units[].ready`), and the counter
+  sample flags a ready Draw troop (`CounterSample.ready`: the flag and the card's `draw` fact both).
+- **A ready Draw troop weighs ×1.5** (`READY_DRAW_WEIGHT_BP`) when the bot scores a big hitter: a melee Heavy, a
+  charger (Momentum), a leaper (a diver), an Epic or a Legendary; other cards score as before, and army totals keep card
+  values (4.8). All tiers, like the charging ×2 it copies.
+- **Not built yet:** the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are
+  scouted (tier VII and up). Both act on `ready`, which the sim does not report while the kind is inert; they come
+  with or after SIM-C3's cut, where matches can measure them (the `strength` rows with and without the hints).

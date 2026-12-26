@@ -65,6 +65,8 @@ export interface SeenUnit {
   diving?: { p: number; half: number; impactTick: number };
   coverOff?: true;
   primed?: true;
+  /** The First Cut (item 15 4.8), public like the pose: a Draw troop that is ready (sheathed). Absent otherwise. */
+  ready?: true;
 }
 
 /**
@@ -232,6 +234,7 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     ...(u.diving ? { diving: { p: u.diving.p, half: u.diving.halfLu * MILLI, impactTick: u.diving.impactTick } } : {}),
     ...(u.coverOff === true ? { coverOff: true as const } : {}),
     ...(u.primed === true ? { primed: true as const } : {}),
+    ...(u.ready === true ? { ready: true as const } : {}),
   };
 }
 
