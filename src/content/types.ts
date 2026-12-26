@@ -169,6 +169,18 @@ export interface AllAgesCapsules {
 export interface CapsuleTables {
   /** Clay → Aeon: the ladder, lowest first; a tier's index is its place here. */
   tierOrder: CapsuleTier[];
+  /**
+   * The save encoding of the Sundial bag: `SaveDoc.capsules.bag` holds places in this list (frozen at the
+   * seven-tier ladder, so an old bag reads the same; item 55 P1).
+   */
+  bagCodes: CapsuleTier[];
+  /**
+   * Retired tiers (item 55 P1), outside `tierOrder`: a capsule of one still in the tray opens as `holds`
+   * (a live tier its cards already meet), and a fixed reward or bag slot of one is rolled as `grants` (a live
+   * tier at least as high as `holds` that makes the old tier's guarantees; it may hold fewer copies and less
+   * Amber than the old tier, as Jade's Silver does).
+   */
+  retired: Partial<Record<CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }>>;
   /** The tier table of Arenas 1-2 and the onboarding script (A6.4); see `allAges` for Arena 3 and up. */
   tiers: Record<CapsuleTier, CapsuleTierDef>;
   /** Stacks, copies and Amber from Arena 3 on (A6.4 all-ages table); read through `capsuleTierFor`. */
@@ -433,6 +445,11 @@ export interface GeneralDef {
   signatureCards: CardId[];
   /** Two portraits on one bot (Ada & Ivo; A7.4). */
   portraits: number;
+  /**
+   * Item 55 design-4: the weights of whoever is in charge in each age (Ada & Ivo: Ada builds and holds, Ivo pushes).
+   * The bot swaps to an age's set when it reaches that age; an age without one keeps `weights`. Absent elsewhere.
+   */
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
   /** What the VS screen must disclose (A7.1, A7.4), as i18n keys. */
   disclosureKeys: string[];
   nameKey: string;

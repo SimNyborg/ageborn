@@ -5,6 +5,7 @@
 import type { DamageMod, EconomyRules, FormatDef } from '@/contracts/content';
 import type { AgeId, FormatId, FormatKind } from '@/contracts/ids';
 import type { RawAgeScale, RawBattleRules, RawDamageMods } from './types';
+import { DEPTH_B_LIVE } from '@/core/depthB';
 
 /**
  * DESIGN A17.8 power scale (P; Bronze and Industrial are half steps of ×1.16, the rest ×1.35) and XP to
@@ -427,8 +428,9 @@ export const economy: EconomyRules = {
   emoteCooldownMs: 3000,
   // A2.10 Final Bell: a gap ≤ 0.5% is a draw
   drawGapBp: 50,
-  // A5.1 +5% per level, max level 10
-  levelStepBp: 500,
+  // A5.1 +5% per level, max level 10. Item 58 change 5 (owner yes, 2026-12-25): +3.5% once DEPTH_B_LIVE is on
+  // (`src/core/depthB.ts`); the tools measure it with tools/patches/item58-change5.json.
+  levelStepBp: DEPTH_B_LIVE ? 350 : 500,
   maxLevel: 10,
 };
 

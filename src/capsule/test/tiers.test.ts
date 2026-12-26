@@ -1,26 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier } from '@/contracts';
 import { drumState } from '../climb';
-import { climbCount, crestCount, isBackLoaded, isSummitTier, litRingCount, resolveStrikes, strikePattern, strikeSplit, summitGemCount, SUMMIT_ABOVE, TIER_ORDER, tierIndex } from '../tiers';
+import { climbCount, crestCount, isBackLoaded, isSummitTier, litRingCount, resolveStrikes, stagingRank, strikePattern, strikeSplit, summitGemCount, SUMMIT_ABOVE, TIER_ORDER, tierIndex } from '../tiers';
 import { reveal, stack } from './fixtures';
 
 describe('tiers (DESIGN A10 step 3)', () => {
   it('orders tiers Clay → Aeon', () => {
-    expect(TIER_ORDER).toEqual(['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
+    // Item 55 P1: five tiers; Jade and Platinum are retired and never reach the show (meta relabels them)
+    expect(TIER_ORDER).toEqual(['clay', 'bronze', 'silver', 'gold', 'aeon']);
     expect(tierIndex('clay')).toBe(0);
-    expect(tierIndex('gold')).toBe(4);
-    expect(tierIndex('aeon')).toBe(6);
+    expect(tierIndex('gold')).toBe(3);
+    expect(tierIndex('aeon')).toBe(4);
+    expect(() => tierIndex('jade')).toThrow();
+    // The effects keep the seven-step scale they were tuned on, so Gold and Aeon look and sound as before.
+    expect(TIER_ORDER.map(stagingRank)).toEqual([0, 1, 2, 4, 6]);
   });
 
   it('counts climbs as the tier index above the start tier (main plus summit strikes)', () => {
     expect(climbCount('clay', 'clay')).toBe(0);
-    expect(climbCount('clay', 'gold')).toBe(4);
-    expect(climbCount('clay', 'aeon')).toBe(6);
-    expect(climbCount('bronze', 'jade')).toBe(2);
+    expect(climbCount('clay', 'gold')).toBe(3);
+    expect(climbCount('clay', 'aeon')).toBe(4);
+    expect(climbCount('bronze', 'gold')).toBe(2);
     expect(climbCount('silver', 'bronze')).toBe(0);
-    expect(strikeSplit('clay', 'aeon')).toEqual({ main: 4, summit: 2 });
-    expect(strikeSplit('bronze', 'platinum')).toEqual({ main: 3, summit: 1 });
-    expect(strikeSplit('platinum', 'platinum')).toEqual({ main: 0, summit: 0 });
+    expect(strikeSplit('clay', 'aeon')).toEqual({ main: 3, summit: 1 });
+    expect(strikeSplit('bronze', 'aeon')).toEqual({ main: 2, summit: 1 });
+    expect(strikeSplit('aeon', 'aeon')).toEqual({ main: 0, summit: 0 });
   });
 
   it('back-loads the climbs: 4 − k misses, then k climbs', () => {
@@ -74,7 +78,7 @@ describe('tiers (DESIGN A10 step 3)', () => {
 
   it('never shows a start tier above the rolled tier', () => {
     const rev = reveal({ tier: 'bronze', startTier: 'clay', stacks: [] });
-    const odd = { ...rev, capsule: { ...rev.capsule, startTier: 'jade' as CapsuleTier } };
+    const odd = { ...rev, capsule: { ...rev.capsule, startTier: 'gold' as CapsuleTier } };
     const r = resolveStrikes(odd);
     expect(r.startShown).toBe('bronze');
     expect(r.strikes).toEqual([false, false, false, false]);
@@ -84,15 +88,13 @@ describe('tiers (DESIGN A10 step 3)', () => {
 });
 
 describe('the ladder on the drum (A10 honest-climb invariants)', () => {
-  it('draws only what the tier has earned: rings 1-5, then summit gems, crests from the guaranteed Legendaries', () => {
+  it('draws only what the tier has earned: rings 1-4, then summit gems, crests from the guaranteed Legendaries', () => {
     const expected: Record<string, [number, number, number]> = {
       clay: [1, 0, 0],
       bronze: [2, 0, 0],
       silver: [3, 0, 0],
-      jade: [4, 0, 0],
-      gold: [5, 0, 1],
-      platinum: [5, 1, 2],
-      aeon: [5, 2, 3],
+      gold: [4, 0, 1],
+      aeon: [4, 1, 3],
     };
     for (const t of TIER_ORDER) {
       const s = drumState(t);

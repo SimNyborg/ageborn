@@ -2,6 +2,34 @@
 
 Branch `mint-42`, started from `main-ipy06f` at `acdc55ba` on 2026-12-24. Design: `docs/design-history/item42-gold-building.md` with its "Addendum 2026-12-24" (the rules and numbers as built). Switch: `LIVE_MINT` (off).
 
+## Switch-on checklist (owner answer 2026-12-25: (a), keep the approved numbers)
+
+The Mint is merged behind `LIVE_MINT = false`. Flipping the constant alone does nothing to the live game: the live content (`src/content/index.ts`) never imports the overlay, so the switch-on is a lead commit that does all of the following together (design addendum A2 and A7).
+
+**What flips**
+1. `LIVE_MINT = true` in `src/content/raw/mint/index.ts`.
+2. The eight rows move into the live tables: the `MINT_ROWS` entries go into each age's fort table in `src/content/raw/<age>.ts` (appended, so every other fort keeps its place) with the roster shape counting one Mint, and `applyMint` and `mintContentFor` are retired or become identity. The live content hash changes.
+3. Sources: War Path and Trophy Road rewards for the eight Mints (Rare), and the unlock set. `src/content/test/release.test.ts` then checks no held-back id is listed.
+4. The save's grant step: a new `SAVE_VERSION` (today 18; v19 was released to lb-client) with a migration that adds nothing the player has not earned, plus the War Plan's fort slot accepting a Mint per age (it already stores any fort card id).
+5. A deliberate `SIM_VERSION` step (today `10.0.0` in `src/sim/replay.ts`): the new content changes stored replays.
+6. The Mint's sound sheet: `createView` in `src/app/main.tsx` already warms `mint` whenever the content carries a Mint, so this needs no change.
+
+**What must be true first (blocks the flip)**
+- Art: the eight Mint visuals are code-drawn stand-ins tagged placeholder (`MINT_VISUALS`, `src/visuals/forts.ts`). `src/visuals/test/mintRelease.test.ts` fails with `LIVE_MINT` on until the Blender rigs replace all eight (checked 2026-12-25: they are the only failures; the three Mint sounds are recorded).
+- The owner check in the dev preview (`?dev=1&game=1&mint=1`).
+- Optional before the flip (A7 cuts): the Bronze L5 teaching level and the first-seen caption.
+
+**Tests and pins that follow**
+- Invert or remove the "off" assertions: `src/sim/test/mint.test.ts` ("the switch (LIVE_MINT off)": no Mint in the live content, every other fort identical, different hashes) and `src/content/test/mint.test.ts` ("is off in the live game"). Replace them with a test that the live content holds exactly the eight Mints.
+- Re-pin the live content hash: `src/content/test/compile.test.ts:50` and `src/content/test/signatures.drop2.test.ts:418` (today `7261ed9b`).
+- Goldens (`src/sim/test/golden/*.json`): they play frozen fixture content, not the live tables, so the Mint does not move them; the `SIM_VERSION` step re-records them for the version string only (`UPDATE_GOLDEN=1 npx vitest run src/sim/test/golden.test.ts`, as drop 1's switch-on does). Add `19-mints.json` on a Mint fixture of its own, like `18-signatures-1` (A7: skipped while the Mint was an overlay).
+- `src/content/test/strings.test.ts:89`: the Mint keys come from the live content then; drop the `mintContentFor()` line.
+- `src/app/test/mintSwitch.test.ts`, `src/app/mintSwitch.ts`, `src/app/mintPreview.ts`, the sandbox's `mint` source (`src/dev/sandbox/viewSources.tsx`) and the art sheet (`?dev=1#mint`): keep or retire the preview; with the Mint live, `?dev=1&mint=1` is redundant.
+- Tools: `--mint` (`tools/lib/mint.ts`, `AGEBORN_MINT`) becomes the default content; the forts tool's mint rows (greed, `mint_turtle`, `mint_steady_turtle`, the mirror's evolve lead and gold share) should then run without the flag. Re-run `forts --mint` rows (mirror, forced, value, spam, turtle, greed, card) and `mintbench` on the switch-on commit, and the item 12 row (`turret_rank_turtle` plus Mints) once upgrades-12 is merged.
+- Balance and exploit suites: they field no Mint today. Their plans and proxies need a Mint option before the Mint can be judged inside them.
+- AI: no change. `mint` (III+), `mintRaid` (V+) and `mintRaidParity` (VII+) in `src/ai/tiers.ts` already act whenever the content has a Mint.
+- Watch after release (owner answer (a)): the Mint's pick rate against the wall, since the forced card rows show the Mint beating the wall by 10-28 points.
+
 ## Phase 0: refresh (done)
 
 Read the design, DESIGN A16.14 (forts), A2.3 and A18.3.3 (gold), A18.17.13 (the signature drops' release switch) and the code: `src/sim/systems/{forts,deaths,economy}.ts`, `src/sim/{rules,hashState}.ts`, `src/core/{forts,fortPads}.ts`, `src/content/{index,drops}.ts`, `src/content/raw/{fortKit,economy}.ts`, `src/ai/{forts,tiers,personalities}.ts`, `src/render/{hudModel,eventMapper}.ts`, `src/visuals/{provider,forts}.ts`, `src/app/sigPreview.ts`, `tools/{forts,sim-cli}.ts`, `tools/lib/{fortMatch,patch,signatures}.ts`. Wrote the addendum.

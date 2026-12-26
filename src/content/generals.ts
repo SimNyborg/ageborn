@@ -57,6 +57,7 @@ interface GeneralInput {
   signatureCards?: CardId[];
   portraits?: number;
   disclosures?: boolean;
+  ageWeights?: Partial<Record<AgeId, GeneralWeights>>;
 }
 
 function general(g: GeneralInput): GeneralDef {
@@ -74,6 +75,7 @@ function general(g: GeneralInput): GeneralDef {
     neverEvolves: g.neverEvolves ?? false,
     signatureCards: g.signatureCards ?? [],
     portraits: g.portraits ?? 1,
+    ...(g.ageWeights ? { ageWeights: g.ageWeights } : {}),
     disclosureKeys: g.disclosures ? [`general.${g.id}.disclosure`] : [],
     nameKey: `general.${g.id}.name`,
     personalityKey: `general.${g.id}.personality`,
@@ -145,14 +147,24 @@ const BOOMSWORTH: Plan = {
   cosmic: lo(['star_legionnaire', 'star_mortar', 'hover_tank', 'graviton_halberdier', 'starwarden', 'nova_thrower', 'ion_ranger'], ['starfall_battery', 'ion_turret'], 'starfall'),
 };
 
+/**
+ * Ada & Ivo take turns (item 55 design-4): Ada is in charge in Stone, Medieval, Industrial and Future and builds and
+ * holds, Ivo in Bronze, Gunpowder, Modern and Cosmic and pushes. Ada's ages bring her builder turrets (Log Roller,
+ * Trebuchet, Steam Hammer, Cryo Pod), a healer in Stone, and in Medieval a second line of archers in place of the
+ * Destrier Knight; Ivo's bring runners (Thracian Raider, Powder Monkey). Modern and the Future keep their troops, and
+ * the twin in charge shows there by turrets and weights: the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22
+ * points harder, and a Repair Drone in the Future 7 (review round 3). The swaps are small on purpose: the War Path levels the Twins hold were tuned on the old plan, and the
+ * stronger cards (Hussar, Trench Mortar, Clockwork Tinker, Arc Lobber) made them up to 30 points harder
+ * (`docs/reports/cloud-fix55-opponents.md`, push 3). Cosmic stays as it was: item 15's Moon plans copy it.
+ */
 const TWINS: Plan = {
-  stone: lo(['bonker', 'pebbler', 'tuskback', 'spear_hunter', 'sabertooth', 'boulder_hurler', 'bolas_thrower'], ['rock_tosser', 'grumpy_toad'], 'stampede'),
-  bronze: lo(['hoplite', 'javelineer', 'war_chariot', 'phalangite', 'tragic_chorus', 'belly_bowman', 'rhodian_slingers'], ['archer_tower', 'gorgon_bust'], 'tidal_wave'),
-  medieval: lo(['footman', 'longbowman', 'destrier_knight', 'pikeman', 'friar', 'warhammer_sergeant', 'crossbowman'], ['crossbow_nest', 'honk_ballista'], 'arrow_storm'),
-  gunpowder: lo(['corsair', 'fusilier', 'cuirassier', 'grenadier', 'bagpiper', 'wall_gunner', 'voltigeurs'], ['swivel_gun', 'chainshot_cannon'], 'smoke_screen'),
-  industrial: lo(['riveter', 'carbineer', 'steam_golem', 'harpoon_gunner', 'sapper', 'steam_driller', 'bomb_bowler'], ['gatling_gun', 'tesla_tower'], 'iron_horse'),
+  stone: lo(['bonker', 'pebbler', 'tuskback', 'spear_hunter', 'herbalist', 'boulder_hurler', 'bolas_thrower'], ['log_roller', 'grumpy_toad'], 'stampede'),
+  bronze: lo(['hoplite', 'javelineer', 'war_chariot', 'phalangite', 'tragic_chorus', 'belly_bowman', 'thracian_raider'], ['archer_tower', 'gorgon_bust'], 'tidal_wave'),
+  medieval: lo(['footman', 'longbowman', 'crossbowman', 'yeoman_archer', 'friar', 'pikeman', 'warhammer_sergeant'], ['trebuchet', 'honk_ballista'], 'arrow_storm'),
+  gunpowder: lo(['corsair', 'powder_monkey', 'cuirassier', 'grenadier', 'bagpiper', 'wall_gunner', 'fusilier'], ['swivel_gun', 'chainshot_cannon'], 'smoke_screen'),
+  industrial: lo(['riveter', 'carbineer', 'steam_golem', 'harpoon_gunner', 'sapper', 'steam_driller', 'bomb_bowler'], ['steam_hammer', 'tesla_tower'], 'iron_horse'),
   modern: lo(['trench_raider', 'rifleman', 'tankette', 'bazooka_trooper', 'gyrocopter', 'sticky_bomber', 'smg_squad'], ['flak_gun', 'searchlight_sniper'], 'paratroopers'),
-  future: lo(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'plasma_lancer', 'needle_gunner'], ['arc_coil', 'gravity_well'], 'orbital_lance'),
+  future: lo(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'plasma_lancer', 'needle_gunner'], ['cryo_pod', 'gravity_well'], 'orbital_lance'),
   cosmic: lo(['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'void_whisperer', 'antimatter_rifler', 'moonlings'], ['starburst_gun', 'tachyon_lance'], 'starfall'),
 };
 
@@ -189,6 +201,16 @@ const WARDEN: Plan = {
   cosmic: lo(['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'mothership', 'warp_stalker', 'star_fighter'], ['ion_turret', 'tachyon_lance'], 'warp_strike'),
 };
 
+/**
+ * Ada's and Ivo's weights (item 55 design-4): Ada builds and holds (turrets, patience, the Hold stance), Ivo pushes
+ * (aggression, little patience). The bot plays the set of the twin in charge of its age and swaps at every evolve, the
+ * habit a player can read and punish: strike in an Ada age before her turrets are up, hold through an Ivo age. Mild on
+ * purpose: a stronger contrast (Ada 35/85/60/55/75/50/80, Ivo 85/25/40/60/30/50/10) moved the Twins' Cosmic War Path
+ * levels by 18-24 points.
+ */
+const ADA: GeneralWeights = w(45, 75, 55, 60, 70, 50, 65);
+const IVO: GeneralWeights = w(75, 35, 45, 60, 45, 50, 25);
+
 /** Old Grogg only fights in the Stone Age: Training Dummies, then a Tuskback (A8). */
 const GROGG: Partial<Plan> = {
   stone: lo(['training_dummy', 'tuskback', null, null, null], [null, null], 'stampede'),
@@ -208,7 +230,10 @@ const LIST: GeneralDef[] = [
     id: 'boomsworth', personality: 'artillery', tiers: [4, 7], weights: w(50, 70, 50, 50, 50, 40, 50), warPlan: BOOMSWORTH,
     signatureCards: ['trebuchet', 'bronze_cannon', 'howitzer', 'grenadier', 'scorpion', 'boiler_mortar', 'starfall_battery'],
   }),
-  general({ id: 'twins', personality: 'counters', tiers: [5, 8], weights: w(60, 50, 50, 60, 60, 50, 40), warPlan: TWINS, portraits: 2 }),
+  general({
+    id: 'twins', personality: 'counters', tiers: [5, 8], weights: w(60, 50, 50, 60, 60, 50, 40), warPlan: TWINS, portraits: 2,
+    ageWeights: { stone: ADA, bronze: IVO, medieval: ADA, gunpowder: IVO, industrial: ADA, modern: IVO, future: ADA, cosmic: IVO },
+  }),
   general({
     id: 'rook', personality: 'counterPicker', tiers: [6, 9], weights: w(60, 50, 50, 60, 50, 50, 30), warPlan: ROOK,
     counterWeightBp: 15000,

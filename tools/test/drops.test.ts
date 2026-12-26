@@ -194,8 +194,10 @@ describe('DropsTally (A6.4, A6.5)', () => {
         expect(climbIssue(c, order[b]!, { startTier: order[a]!, climbs: main + summit, strikeClimbs }), `${order[a]}>${order[b]}`).toBeNull();
       }
     }
-    expect(climbIssue(c, 'aeon', { startTier: 'clay', climbs: 6, strikeClimbs: [true, false, true, true] })).toMatch(/non-climb/);
-    expect(climbIssue(c, 'gold', { startTier: 'clay', climbs: 5, strikeClimbs: [true, true, true, true] })).toMatch(/summit/);
+    // Five tiers (item 55 P1): Clay to Gold is 3 main climbs, Aeon 1 summit strike.
+    expect(climbIssue(c, 'aeon', { startTier: 'clay', climbs: 4, strikeClimbs: [false, true, true, true] })).toBeNull();
+    expect(climbIssue(c, 'aeon', { startTier: 'clay', climbs: 4, strikeClimbs: [true, false, true, true] })).toMatch(/non-climb/);
+    expect(climbIssue(c, 'gold', { startTier: 'clay', climbs: 4, strikeClimbs: [false, true, true, true] })).toMatch(/summit/);
     const t = new DropsTally(content, 0);
     t.add({ ...capsule('silver'), climb: { startTier: 'clay', climbs: 2, strikeClimbs: [true, true, false, false] } });
     expect(t.summary().climbViolations).toBe(1);

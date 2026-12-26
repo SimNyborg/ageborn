@@ -467,10 +467,13 @@ The brief: `docs/design-history/item55-audit-2.md` section 5.7 (rules in 5.0) an
 | 12-25 19:22 | Run A, 20 effect nodes: flintlock, heavy wall gun, blunderbuss, rifle crack, bolt clack, pistol, MG, SMG, Gatling and armoured-car bursts, three blast bodies, the lance, ion and starfall impacts, laser hit, scorch tick, bullet hit, servo swing. 62 of 80 takes; the queue limit refused 18, which were not retried | 475 | 111 |
 | 12-25 19:42 | Run B1, 8 nodes: the four 30 s era beds (loop on), energy swing, wooden token tap, soft token, brass latch. 32 of 32 takes | 3,487 for B1 and B2 | 816 |
 | 12-25 19:47 | Run B2, 12 nodes: the ambience one-shots, three per era. 48 of 48 takes | (above) | 244 |
-| | **P7 so far** | 3,962 | **1,171** |
+| 12-25 20:23 | E1 follow-up: the menu revision (Music v2.5, 80 s, two from the prompt alone and two with take 1 as the audio reference) and voice B's Defeat, Victory and Legendary, three takes each | 4,563 | 2,562 |
+| 12-25 23:04 | The `music.shogun` gate: Music v2.5, 120 s, instrumental, 4 takes (the estimate shows the undiscounted music price, as the menu revision's did; each take was charged 900) | 6,600 | 3,600 |
+| | **P7 so far** | 15,125 | **7,333** |
 
-December so far: 7,563 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, with
-`index.json`); the plan, node map and run statuses in `S/audio/p7/`.
+December so far: 13,725 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, and
+`S/audio/takes_p7c/`, the music and voice takes, each with `index.json`); the plan, node map and run statuses are in
+`S/audio/p7/`.
 
 ### Step 1: the tools and the takes (`9316cd33`)
 
@@ -640,3 +643,46 @@ for it today. When P4's rewrites land:
 | `tutorial.hint.heaviesStopInfantry` ("Heavies! Send {card}.", 16 renders) | Unvoiced. If P4 and the tutorial owner make it one voiced "Heavies!" with the card's name on screen, that one line is rendered |
 | `tutorial.upgrade.gain` ("+5% HP and damage") | Re-rendered once P4 rewrites it without the stat (never read a stat aloud) |
 | The narrator's A/B | Six lines rendered in voice B, the owner's announcer pick (5.7 said voice A; E1 came after it): `narrator.firstEvolve`, `narrator.firstVictory`, `narrator.firstLegendary`, `tutorial.m1.sendBonker`, `tutorial.m1.killsEarnGold`, `tutorial.m1.arrowStorm`. About 300-400 credits at 2 takes, on a page beside Kokoro's |
+
+### Music: the `music.shogun` gate (2026-12-25)
+
+The owner's P4 decision: every age gets its own music, `music.shogun` first as the gate. The prompt is the Samurai
+brief's (`item15-samurai-age.md` section 8) in physical words only. It names no culture or genre and none of the
+banned words, and asks for no voices. It describes jo, ha and kyu, the held breath, and the flute and lute in
+heterophony with no chords or pads (node `pwsmTD9EDXEbyyadB7JH` on the flow). There are four takes of 120 s; they are
+in `S/audio/takes_p7c/music/shogun/`, and the masters (whole, -21 LUFS, a low shelf at 140 Hz) are in
+`S/audio/masters/shogun/`.
+
+The takes, measured (`S/audio/bin/p7_shogun.py`). Loudness, range, peak and the phone gap are on the masters.
+Tempo, key and stops are on the raw takes.
+
+| Take | Tempo, key | Shape (loudness per 8 s) | Held breaths (stops of 0.12-0.7 s) | Low shelf | LRA | Phone gap | Centroid |
+|---|---|---|---|---:|---:|---:|---:|
+| 1 `Xfk9` | 108, C# minor | about 50 s of spaced single strokes with rests (-28), then the band (-19.5) to the end: the clearest jo to ha | none found | -7 dB | 6.7 | -3.7 | 451 Hz |
+| 2 `CTkf` | 109, Bb minor | full band, a quieter middle (50-90 s), full again | 20, 38, 95, 100 s | -3 dB | 10.9 | -0.1 | 782 Hz |
+| 3 `VHeZ` | 108, A major | even, a slight build | 22, 29 s (short) | -4 dB | 2.4 | -1.8 | 460 Hz |
+| 4 `l8ku` | 108, F minor (weak) | full, a quieter middle (48-80 s), strongest at the end | 27, 34, 47 s | -3 dB | 5.9 | -0.3 | 740 Hz |
+
+- **Against the neighbours.** The shipped Medieval and Gunpowder cues sound alike to the measurement: a timbre
+  likeness of 0.90 between the two (cosine of the mean-removed 24-band profiles). Every Samurai take sits apart
+  from both (-0.04 to -0.86), so on the measurement each is its own colour. The ear decides the rest.
+- **What the measurement cannot answer.** The by-ear checks of the brief's curation sheet:
+  - a bamboo flute, not a shakuhachi, piccolo or fife;
+  - a buzzing lute, not a guitar, oud or pipa tremolo;
+  - no gong, tails included;
+  - no voice of any kind.
+  These are on the owner's page as "listen for" points.
+- **Not in any take: the Ageborn motif.** The prompt carried no reference, so no take quotes the Dawn March. After
+  the owner's pick, the brief's route applies: first the picked take as the audio reference with the motif, and if
+  that does not carry it, the bed with the motif played over it by our own instrument.
+- **Key.** No take landed in F, the key the evolve chain gives the age (Medieval E, Samurai F, Gunpowder F#). It is
+  fixed after the pick: a shift of a semitone or two, or the fanfare bridge carries the change (the brief lets the
+  cues not share a form).
+- **Loop.** `music_loop.py` finds 60-88 s windows in the second half of every take. The brief's "then back to jo"
+  is a loop from the end of kyu back to the take's start, cut on a whole bar after the pick.
+- **The gate page** (Danish, for the owner): https://claude.ai/artifact/H1JeuYi963iaMspahQd49C
+  (`S/audio/listen_shogun/samuraimusik.html`, built by `S/audio/bin/p7_listen_shogun.py`). It has each take whole and
+  back to back with 15 s of Medieval and 15 s of Gunpowder around its densest 30 s, all at -21 LUFS, each take's
+  loudness silhouette, and a measured lean: take 1 fits the slow-to-sudden plan best; 2 and 4 have the held breaths.
+- **Next, after the owner's pick:** Stone, Bronze and Medieval in one batch at 4 takes each (about 10,800 credits;
+  December would end near 24,500 of 60,000), then the motif, key and loop work on the picked Samurai take.

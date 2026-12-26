@@ -1926,7 +1926,9 @@ def ss_mid(st, P):
     _kopje_blocks(pt, cx, cy, kz, 40, cz - kz, seed=95)
     st.light((cx - 14.6 * 1.6, cy - 6, cz + 14.4 * 1.6), 1.6)
     # 4. a hunters' rest on the right (x 1000): a lean-to of hides, a drying rack, an ember pit (lit at night)
-    kit.hide_tent(pt, 1040, 70, gz(1040, 70) - 1, 22, 44, hide=SS["hide"], seed=8, yaw=20)
+    # (item 55 audit 2, art-9: without its crossed poles the tent hid behind the acacia's trunk) behind the ember pit,
+    # between the rack and the tree
+    kit.hide_tent(pt, 1004, 74, gz(1004, 74) - 1, 22, 44, hide=SS["hide"], seed=8, yaw=20)
     kit.drying_rack(pt, 930, 76, gz(930, 76) - 1, 40, 44)
     gst = pt.g(SS["rock_dk"], outline=0.4)
     for k in range(7):
@@ -1934,7 +1936,7 @@ def ss_mid(st, P):
         rock(gst, (990 + math.cos(a) * 9, 56 + math.sin(a) * 4, gz(990, 56) + 0.4), (rnd.uniform(2.6, 4.0), 2.8, 2.4), seed=110 + k, jag=0.15)
     pt.g(SS["ember"], outline=0.3).capsule((983, 56, gz(990, 56) + 1), (997, 57, gz(990, 56) + 2), 1.6)
     st.light((990, 56, 46), 8)
-    st.light((1040, 50, 50), 5)
+    st.light((1004, 54, 50), 5)
     st.amb("emit", "bd.puff", (990, 56, 60), rate=0.5, speed=8, scale=0.8, tint=0xE8E2D6, alpha=0.32, life=2800, drift=6)
     # two giant deer grazing by the water (a third walks the bank: a prop)
     for k, (x, fl) in enumerate(((150, False), (500, True))):

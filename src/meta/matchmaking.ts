@@ -2,8 +2,11 @@
  * Opponent selection against the AI ladder (DESIGN A6.8, A6.3, A6.10, A7.4, A8, A9.1).
  *
  * Every opponent is an AI and is labeled so (`OpponentSpec.isAI` is always true, A7.1). The one
- * exception is presentation only: a Ladder match from Home's Battle shows its bot as a generated online
- * player (owner decision 2026-10-07, `onlinePlayer.ts`); the pick below is the same either way.
+ * exception is presentation: a Ladder match from Home's Battle (`online`) shows its bot as a generated online
+ * player (owner decision 2026-10-07, `onlinePlayer.ts`). That bot is a **recruit** (item 55 design-1): a
+ * Commander's brain, seed, tier and level roll with a plan drawn from what a player of that arena plausibly
+ * owns (`recruitPlan`, numbers in `content/recruits.ts`) and card levels spread around its level
+ * (`recruitLevels`); never The Warden, never a General's War Plan, never a disclosure (design-2).
  *
  * - **Ladder.** Tier from the hidden MMR inside the arena's tier range (`mmr.ts`). After 3 ladder
  *   losses in a row the next opponent is one tier lower (minimum 0) and flagged `warmUp` ("Warm-up
@@ -31,8 +34,9 @@
  */
 import type { AgeId, CardId, FormatId, Loadout, MatchResultInput, OpponentSpec, Rarity, SaveDoc, SideConfig, SkirmishOptions, WarPathMatch } from '@/contracts';
 import { commanderName, isReleased, levelChapter, type ArenaDef, type Content, type DailyDifficulty, type GeneralDef, type GeneralId } from '@/content';
+import { recruits, type RecruitTables } from '@/content/recruits';
 import { chanceBp, fnv1a32, pick, pickWeighted, seedSfc32, type Sfc32State } from '@/core';
-import { UNIT_SLOTS } from './advisor';
+import { TURRET_SLOTS, UNIT_SLOTS } from './advisor';
 import { formatAges } from './formats';
 import { starterLoadout, activePlan } from './warplan';
 import { dailyDrawAt, defaultDailyDifficulty } from './daily';
@@ -130,6 +134,29 @@ function fill(ids: (CardId | null)[], pool: readonly CardId[], upTo: number = id
 }
 
 /**
+ * The cards a bot of this arena may field (A6.8): at most `maxRarity`, never a Legendary (those follow the
+ * player's), shown and released, and a content-wave card only from the arena that drops it (X0: a player there
+ * could own it, `cardArena`).
+ */
+function allowedCard(t: Content, maxRarity: Rarity, arenaIndex: number | null): (id: CardId) => boolean {
+  const cap = RARITY_INDEX[maxRarity];
+  return (id) => {
+    const d = t.units[id] ?? t.turrets[id];
+    return !!d && d.rarity !== 'legendary' && RARITY_INDEX[d.rarity] <= cap && !(t.units[id]?.hidden ?? false) && isReleased(t, id) && inArenaPool(t, id, arenaIndex);
+  };
+}
+
+/** The age's Legendary in place of an Epic (else the last slot) when the player brings one (A6.8). */
+function withLegendary(t: Content, age: AgeId, u: (CardId | null)[], legendaries: Partial<Record<AgeId, CardId>>): (CardId | null)[] {
+  const legendary = legendaries[age] ? ageCards(t, age).units.find((id) => t.units[id]?.rarity === 'legendary') : undefined;
+  if (!legendary || u.includes(legendary)) return u;
+  const epic = u.findIndex((id) => id !== null && t.units[id]?.rarity === 'epic');
+  const out = [...u];
+  out[epic >= 0 ? epic : out.length - 1] = legendary;
+  return out;
+}
+
+/**
  * A plan limited to the arena's rarity allowance (A6.8): cards above `maxRarity` are replaced by
  * allowed cards of the same age, and the age's Legendary joins where the player brings one.
  */
@@ -141,25 +168,14 @@ export function allowedPlan(
   legendaries: Partial<Record<AgeId, CardId>>,
   arenaIndex: number | null = null,
 ): Plan {
-  const cap = RARITY_INDEX[maxRarity];
-  // X0: a content-wave card only from the arena that drops it (a player there could own it, `cardArena`).
-  const allowed = (id: CardId): boolean => {
-    const d = t.units[id] ?? t.turrets[id];
-    return !!d && d.rarity !== 'legendary' && RARITY_INDEX[d.rarity] <= cap && !(t.units[id]?.hidden ?? false) && isReleased(t, id) && inArenaPool(t, id, arenaIndex);
-  };
+  const allowed = allowedCard(t, maxRarity, arenaIndex);
   const out: Plan = {};
   for (const age of ages) {
     const src = plan?.[age] ?? starterLoadout(t, age);
     const { units, turrets } = ageCards(t, age);
     // A18.9 (owner request 2026-10-07): bots field seven troops like the player. A card above the
     // allowance is replaced, and every empty slot is filled, from the allowed cards of that age.
-    let u = fill(padUnits(src.units).map((id) => (id !== null && allowed(id) ? id : null)), units.filter(allowed));
-    const legendary = legendaries[age] ? units.find((id) => t.units[id]?.rarity === 'legendary') : undefined;
-    if (legendary && !u.includes(legendary)) {
-      const epic = u.findIndex((id) => id !== null && t.units[id]?.rarity === 'epic');
-      u = [...u];
-      u[epic >= 0 ? epic : u.length - 1] = legendary;
-    }
+    const u = withLegendary(t, age, fill(padUnits(src.units).map((id) => (id !== null && allowed(id) ? id : null)), units.filter(allowed)), legendaries);
     const tu = fill(src.turrets.map((id) => (id !== null && allowed(id) ? id : null)), turrets.filter(allowed));
     out[age] = { units: u, turrets: tu, powers: { ...src.powers } };
   }
@@ -284,6 +300,135 @@ function commander(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena:
   });
 }
 
+/**
+ * The ownership weights for an age of an arena (item 55 design-1): the table's, with that arena's override on top
+ * in the ages from its `fromAge` on (every age without one).
+ */
+function ownershipAt(t: Content, arena: ArenaDef, age: AgeId): RecruitTables['ownership'] {
+  const o = recruits.byArena[arena.index];
+  const applies = o !== undefined && (o.fromAge === undefined || t.order.ages.indexOf(age) >= t.order.ages.indexOf(o.fromAge));
+  return applies ? { ...recruits.ownership, ...o.ownership } : recruits.ownership;
+}
+
+/** A card's ownership weight for a recruit (item 55 design-1; `content/recruits.ts`), with the brain's lean. */
+function recruitWeight(t: Content, id: CardId, own: RecruitTables['ownership'], lean: (typeof recruits.lean)[string] | undefined): number {
+  const u = t.units[id];
+  const d = u ?? t.turrets[id];
+  if (!d || d.rarity === 'legendary') return 0;
+  const base = d.starter === true ? own.starter : own[d.rarity];
+  const pct = u ? (lean?.troops[u.group] ?? 100) : (lean?.turrets?.[d.rarity] ?? 100);
+  return base * pct;
+}
+
+/** Draws up to `n` distinct cards from `pool` by weight (no replacement); `keep` narrows each draw. */
+function drawCards(rng: Sfc32State, pool: readonly CardId[], weight: (id: CardId) => number, n: number, taken: readonly CardId[], keep: (id: CardId, chosen: readonly CardId[]) => boolean = () => true): CardId[] {
+  const out: CardId[] = [];
+  while (out.length < n) {
+    const chosen = [...taken, ...out];
+    const left = pool.filter((id) => !chosen.includes(id) && keep(id, chosen) && weight(id) > 0);
+    if (left.length === 0) break;
+    const i = pickWeighted(rng, left.map(weight));
+    out.push(left[i >= 0 ? i : 0]!);
+  }
+  return out;
+}
+
+/**
+ * A found player's War Plan (item 55 design-1): a recruit with a collection of its own. For each age of the
+ * window, seven troops drawn by weight from the arena's allowed pool (the starter kit most often, Epics up to the
+ * arena's cap), one of each core role group the pool has first, leaning by the brain it plays, and its favourite
+ * card always in its own age; two turrets the same way; the brain General's powers. Never a General's list: the
+ * draw, not `pool.find`, fills the slots. Seeded by the match, so the search, VS, the battle and the replay agree.
+ */
+export function recruitPlan(
+  t: Content,
+  rng: Sfc32State,
+  brain: GeneralId,
+  ages: readonly AgeId[],
+  arena: ArenaDef,
+  legendaries: Partial<Record<AgeId, CardId>>,
+): { plan: Plan; favorite: CardId | null } {
+  const allowed = allowedCard(t, arena.botMaxRarity, arena.index - 1);
+  const lean = recruits.lean[brain];
+  const ageOf = (id: CardId): AgeId | undefined => (t.units[id] ?? t.turrets[id])?.age;
+  const weight = (id: CardId): number => {
+    const age = ageOf(id);
+    return age ? recruitWeight(t, id, ownershipAt(t, arena, age), lean) : 0;
+  };
+  const epicCap = recruits.epicCap[Math.min(recruits.epicCap.length - 1, Math.max(0, arena.index - 1))] ?? 0;
+  const epics = (ids: readonly CardId[]): number => ids.filter((id) => t.units[id]?.rarity === 'epic').length;
+  const underCap = (id: CardId, chosen: readonly CardId[]): boolean => t.units[id]?.rarity !== 'epic' || epics(chosen) < epicCap;
+  // The favourite: any troop of the window the recruit could own (A7.4's small train bonus follows it).
+  const troopPool = ages.flatMap((age) => ageCards(t, age).units.filter(allowed));
+  const favorite = drawCards(rng, troopPool, weight, 1, [], underCap)[0] ?? null;
+  const plan: Plan = {};
+  for (const age of ages) {
+    const { units, turrets } = ageCards(t, age);
+    const pool = units.filter(allowed);
+    const mine: CardId[] = favorite !== null && pool.includes(favorite) ? [favorite] : [];
+    for (const group of recruits.core) {
+      if (mine.some((id) => t.units[id]?.group === group)) continue;
+      mine.push(...drawCards(rng, pool, weight, 1, mine, (id, chosen) => t.units[id]?.group === group && underCap(id, chosen)));
+    }
+    mine.push(...drawCards(rng, pool, weight, UNIT_SLOTS - mine.length, mine, underCap));
+    const towers = drawCards(rng, turrets.filter(allowed), weight, TURRET_SLOTS, []);
+    const src = generalDef(t, brain)?.warPlan?.[age] ?? starterLoadout(t, age);
+    plan[age] = {
+      units: withLegendary(t, age, padUnits(mine), legendaries),
+      turrets: Array.from({ length: TURRET_SLOTS }, (_, i) => towers[i] ?? null),
+      powers: { ...src.powers },
+    };
+  }
+  return { plan, favorite };
+}
+
+/**
+ * A found player's card levels (item 55 design-1): each card of its plan at its level −1, 0 or +1 (the
+ * symmetric `levelSpread`, so the expected mean is the level and the gates hold); every other card, summons
+ * included, at the level; Legendaries at the player's own levels (A6.8). At the floor or the top level the
+ * spread is off, so the mean never drifts. The VS card shows the true mean of these levels.
+ */
+export function recruitLevels(t: Content, rng: Sfc32State, plan: Plan, level: number, legendary: Readonly<Record<CardId, number>>): Record<CardId, number> {
+  const out = levelsFor(t, level, legendary);
+  if (level <= 1 || level >= t.economy.maxLevel) return out;
+  const sp = recruits.levelSpread;
+  const cards = (Object.keys(plan).sort() as AgeId[]).flatMap((age) => [...(plan[age]?.units ?? []), ...(plan[age]?.turrets ?? [])]);
+  for (const id of cards) {
+    if (id === null || t.units[id]?.rarity === 'legendary') continue;
+    out[id] = level + ([-1, 0, 1][pickWeighted(rng, [sp.minus, sp.zero, sp.plus])] ?? 0);
+  }
+  return out;
+}
+
+/**
+ * A found player of Ranked (item 55 design-1): a Commander's brain, seed and level roll (the same draws, so the
+ * difficulty holds), with a recruit's own plan and spread card levels instead of a General's War Plan.
+ * `brain` forces the brain (the first Ladder match: Kettle's, A8 match 3).
+ */
+function recruit(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena: ArenaDef, format: FormatId, seed: number, extra: Partial<SpecParts>, brain?: GeneralId): OpponentSpec {
+  const ages = formatAges(t, format);
+  const drawn = pick(rng, t.generals.commanderPersonalities);
+  const personality = brain ?? drawn;
+  // The VS name is the online player's (`onlinePlayer.ts`); this one only stands in before it is dressed.
+  const name = commanderName(rng, t.names, ages);
+  const roll = t.arenas.ladder.levelRollBp;
+  const delta = [-1, 0, 1][pickWeighted(rng, [roll.minus, roll.zero, roll.plus])] ?? 0;
+  const level = clampLevel(t, arena.botLevel + delta);
+  const legendaries = playerLegendaries(s, t, ages);
+  const { plan, favorite } = recruitPlan(t, rng, personality, ages, arena, legendaries);
+  const levels = recruitLevels(t, rng, plan, level, mirroredLegendaryLevels(s, legendaries));
+  return spec({
+    generalId: commanderId(personality, favorite),
+    displayName: name,
+    tier,
+    level,
+    format,
+    side: side(name, plan, levels),
+    seed,
+    ...extra,
+  });
+}
+
 /** Named Generals that may appear on the ladder at `tier` (never Old Grogg, Echo or The Warden). */
 export function ladderGenerals(t: Content, tier: number): GeneralDef[] {
   return t.generals.order
@@ -310,12 +455,13 @@ function ladderOpponent(s: SaveDoc, t: Content, o: OpponentOptions): OpponentSpe
   const rng = seedSfc32(seed);
   const extra = { warmUp };
   const kettle = generalDef(t, FIRST_LADDER_GENERAL);
-  if (!s.flags[META_FLAGS.ladderPlayed] && kettle) return ladderGeneral(s, t, kettle, tier, arena, format, seed, extra);
+  // Item 55 design-1: a found player is a recruit with its own plan (the first one plays Kettle's brain).
+  if (!s.flags[META_FLAGS.ladderPlayed] && kettle) return o.online ? recruit(s, t, rng, tier, arena, format, seed, extra, kettle.id) : ladderGeneral(s, t, kettle, tier, arena, format, seed, extra);
   const warden = generalDef(t, 'warden');
   // Item 55 design-2: the search never finds The Warden. The roll is still drawn, so an online pick re-draws
   // from the same stream exactly as a labelled-AI pick that missed him.
   if (!warmUp && warden?.tiers && chanceBp(rng, arena.wardenChanceBp) && !o.online) return ladderGeneral(s, t, warden, warden.tiers[0], arena, format, seed);
-  return generalOrCommander(s, t, rng, tier, arena, format, seed, extra);
+  return o.online ? recruit(s, t, rng, tier, arena, format, seed, extra) : generalOrCommander(s, t, rng, tier, arena, format, seed, extra);
 }
 
 /**
@@ -448,7 +594,8 @@ export const ROOKIE_DISCLOSURE_KEY = 'app.disclosure.rookie';
 /** Picks the opponent for a match (see the module note). */
 export function pickOpponentAt(s: SaveDoc, mode: MatchResultInput['mode'], t: Content, lt: LocalTime, o: OpponentOptions = {}): OpponentSpec {
   const spec = pickOpponentRaw(s, mode, t, lt, o);
-  // Item 55 design-2: a found player carries no disclosure (each one names a labelled AI's rule).
+  // Item 55 design-2: a found player carries no disclosure (each one names a labelled AI's rule). The Rookie line
+  // below never applies to it anyway: Ranked opens only after the onboarding matches that carry it (A8).
   if (mode === 'ladder' && o.online) return spec.disclosures.length > 0 ? { ...spec, disclosures: [] } : spec;
   // A15.3: while the bot gets A6.8's extra mistakes, the VS screen says so. A difficulty the player
   // picked (Skirmish, Quick Battle) never gets them (owner feedback 2026-09-28).

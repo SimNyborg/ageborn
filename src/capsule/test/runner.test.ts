@@ -223,7 +223,7 @@ describe('ShowRunner (DESIGN A10 Input)', () => {
   it('runs Open all and the Wardrobe Crate card flip to their summaries', () => {
     const all = planOpenAll(
       Array.from({ length: 10 }, (_, i) =>
-        reveal({ id: `c${i}`, tier: i === 9 ? 'jade' : 'bronze', stacks: [stack(`u${i}`, i % 4 === 0 ? 'epic' : 'common', { isNew: i === 4 })] }),
+        reveal({ id: `c${i}`, tier: i === 9 ? 'silver' : 'bronze', stacks: [stack(`u${i}`, i % 4 === 0 ? 'epic' : 'common', { isNew: i === 4 })] }),
       ),
       { catalog },
     );

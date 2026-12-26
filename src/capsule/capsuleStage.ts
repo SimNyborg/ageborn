@@ -41,7 +41,7 @@ import type { ShowView, StrikeHit, TimedStrike } from './runner';
 import type { RevealCard } from './summaryModel';
 import { coneTexture, confettiTexture, dotTexture, glowTexture, leafTexture, roomTexture, shardTexture, splinterTexture, streakTexture } from './textures';
 import { burstLevel, resolveBurstFx, type BurstFx, type BurstLevel } from './rarityBurst';
-import { crestCount, summitGemCount, tierIndex } from './tiers';
+import { crestCount, stagingRank } from './tiers';
 import type { CapsuleCatalog, ProgressLookup, ShowSettings } from './types';
 import { Walkout, ageGlyph } from './walkout';
 
@@ -167,12 +167,12 @@ interface Morph {
 }
 
 /**
- * Staging level of a tier (A10 step 4): 0 as built (Clay to Jade), 1 for the first Legendary tier
- * (Gold), then one more per summit gem (Platinum 2, Aeon 3). Read from the crest and summit counts,
- * never from a tier name.
+ * Staging level of a tier (A10 step 4): 0 as built (Clay to Silver), then one per Legendary crest (Gold 1,
+ * Aeon 3; Platinum was 2 until item 55 P1 retired it). Read from the crest count, never from a tier name, so
+ * Aeon keeps its full staging with one summit gem.
  */
 export function stagingLevel(tier: CapsuleTier): number {
-  return crestCount(tier) === 0 ? 0 : 1 + summitGemCount(tier);
+  return crestCount(tier);
 }
 
 interface MiniDrum {
@@ -1057,7 +1057,7 @@ export class CapsuleStage implements ShowView {
     this.setShownTier(s.to, 'morph', 200);
     this.whiteOut(1);
     this.drum.energy = 1.2;
-    this.halo.alpha = 0.55 + 0.1 * tierIndex(s.to);
+    this.halo.alpha = 0.55 + 0.1 * stagingRank(s.to);
     this.pips.set(s.index, s.to);
     this.pipPop[s.index] = 0.7;
     this.squash(0.22);
@@ -1161,7 +1161,7 @@ export class CapsuleStage implements ShowView {
   private burst(s: BurstStep, t: number, dt: number): void {
     const B = s.buildMs;
     const hold = SHOW_TIMING.burstHoldMs;
-    const idx = tierIndex(s.tier);
+    const idx = stagingRank(s.tier);
     const rm = this.d.settings.reduceMotion;
     if (t < B) {
       const u = t / B;
@@ -1225,7 +1225,7 @@ export class CapsuleStage implements ShowView {
   /** The explosion: flash, shockwaves, the halves, shards, streaks, embers and Amber. */
   private explode(s: BurstStep): void {
     const c = TIER_COLORS[s.tier];
-    const idx = tierIndex(s.tier);
+    const idx = stagingRank(s.tier);
     const rm = this.d.settings.reduceMotion;
     const level = stagingLevel(s.tier);
     // The tier colour carries the capsule's burst; the one white-hot flash belongs to an Epic's or a Legendary's.
@@ -1616,8 +1616,8 @@ export class CapsuleStage implements ShowView {
       if (!m.burst && t >= m.at) {
         m.burst = true;
         const c = TIER_COLORS[m.tier];
-        this.flash(tierIndex(m.tier) >= 3 ? 0.5 : 0.22, shade(c, 0.6));
-        this.trauma.add(0.1 + 0.05 * tierIndex(m.tier));
+        this.flash(stagingRank(m.tier) >= 3 ? 0.5 : 0.22, shade(c, 0.6));
+        this.trauma.add(0.1 + 0.05 * stagingRank(m.tier));
         m.drum.setWhite(1);
         m.drum.shatter();
         this.throwHalves(m.drum, m.x, m.y, m.drum.root.scale.x);
