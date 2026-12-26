@@ -2,15 +2,104 @@
 
 Builder DEPTH-B, branch `depth-b` from `main-ipy06f`. The brief: phase B of `docs/design-history/item58-strategic-depth.md`
 as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner's answers of 2026-12-25 (levels
-+3.5%, bot card level ±2 shown on VS). Every number below is from a run on this branch, at 800 matches a pair unless
++3.5%, bot card level ±2 shown on VS; round 4 moved the step to +3% on the orchestrator's O1 rule). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
-DONE (2026-12-26): REV-DEPTH-B passed rounds 2 and 3 (merge-ready aa38e774cbd649113b0d06bdef328fabe60da1d4); no
-review or feedback arrived in the 4 hours after round 3. Everything is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`,
-off). Open: the owner's O1 (+3.5% or +3% a level) and O2 (phase B's bots outside the Ladder), and the level step's call
-sites in `docs/requests/depth-b-level-step.md` (P5, WP8, WP11). Change 4, change 6 and phase C wait.
+## Round 4 (2026-12-26)
+
+READY FOR REVIEW: 8c725699f0ce0b0ed14287ea183035494cc27ae7 the orchestrator's answers to O1 and O2 (`docs/feedback/depth-b.md`): change 5 at +3%,
+the anchors and level edge refitted for it, criterion 3 rerun, and phase B for the Ladder only; based on
+main-ipy06f 6eadb2dc and merged with d410a4a9.
+
+### O1: +3% against +3.5%
+
+SK10, the tier V mirror with one side's cards +1 or +2 levels, 800 matches a cell, both bots `depth-b` with the whole
+floor, the same command and seeds as round 1 (`skill --mode full --rows SK10 --formats short,standard --ai-rules
+depth-b,floor-home,floor-counter --floor phase-in --seed 58001`), once with each patch:
+
+| Cell | +3.5% (round 1, `item58-change5-350.json`) | **+3%** (`item58-change5.json`) | Target |
+|---|---|---|---|
+| L5 +1, Short | 71.9% [68.7, 75.0] | **65.1%** [61.8, 68.3] | about 70% [66, 74] |
+| L5 +2, Short | 84.6% [82.0, 87.1] | **80.6%** [77.7, 83.4] | ≤ 85% |
+| L3 +1, Short | 75.0% [71.9, 77.9] | 67.5% [64.2, 70.7] | reported |
+| L8 +1, Short | 66.1% [62.8, 69.3] | 66.0% [62.6, 69.2] | reported |
+| L5 +1, Standard | 77.6% [74.6, 80.4] | **71.4%** [68.3, 74.5] | about 70% [66, 74] |
+| L5 +2, Standard | 86.7% [84.2, 89.0] | **82.6%** [79.8, 85.2] | ≤ 85% |
+| L3 +1, Standard | 75.9% [72.8, 78.8] | 71.3% [68.0, 74.3] | reported |
+| L8 +1, Standard | 71.1% [67.9, 74.2] | 70.0% [66.7, 73.1] | reported |
+| The edge, every cell pooled | 165 [156, 173] points a level | 132 [125, 140] | reported |
+
+The rule: keep the step whose worse format at L5 +1 is closer to 70%. +3.5%: Standard 77.6%, 7.6 points off. +3%:
+Short 65.1%, 4.9 points off. **+3% is kept**: `levelStepBp: DEPTH_B_LIVE ? 300 : 500`, the patch
+`tools/patches/item58-change5.json` now holds 300 (a test keeps the two equal), and +3.5% stays measurable as
+`item58-change5-350.json`. +3% is not inside 66-74% everywhere either: Short at L5 +1 is just under (65.1%, the interval
+reaches 68.3), Standard and the +2 cells pass. A step between the two (about 325) would likely centre both formats; I
+did not measure it, as the brief names only these two.
+
+**Rerun with +3%** (the criteria that read the level step):
+
+- The rating refit (`rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch
+  tools/patches/item58-change5.json`, 7,600 matches, 0 crashed):
+
+  | Measure | +3.5% (round 1) | **+3%** [95%] |
+  |---|---|---|
+  | Level edge, L3 / L5 / L8 | 177 / 182 / 147 | **166** [145, 187] / **140** [120, 159] / **155** [135, 176] |
+  | Pairs (points): 0-I, I-II, II-III, III-IV, IV-V | 69, 74, 346, 72, 230 | 65 [30, 100], 72 [38, 107], **308** [260, 356], 72 [38, 107], **189** [149, 228] |
+  | Pairs: V-VI, VI-VII, VII-VIII, VIII-IX, IX-X | 17, 33, 23, −3, −10 | 23 [−11, 58], 28 [−6, 62], 61 [27, 96], 26 [−8, 60], 3 [−31, 37] |
+  | Anchors (tier V at 1,300, never falling) | 509, 577, 651, 998, 1070, 1300, 1317, 1350, 1366, 1366, 1366 | **594, 659, 731, 1039, 1111, 1300, 1323, 1351, 1413, 1439, 1442** |
+  | `levelPoints` by arena level | L1-L6 180, L7-L10 150 | L1-L4 170, L5-L6 140, L7-L10 150 |
+
+  Stored in `src/content/levelStep.ts`. A smaller step narrows the gaps below tier V (each level now moves less), and
+  VII-VIII now measures 61 points apart, so VIII-X no longer pool flat.
+- **The ranks P0 criterion 3** on the new anchors and edges (200 model players of 1,300 a case, 600 battles,
+  L3/L5/L8 × card edge −1 to +2):
+
+  | Rules | Cases at 1,300 ± 40 and 60 ± 3% | Win rates | Sweep 900-1,700 (L5, edge 0) |
+  |---|---|---|---|
+  | 2b, the nearest anchor without the level step | 9 of 12 | +2 cases 68.9-74.9% | 56.3-81.3% |
+  | **The level step ±2, lift cost 30, K 48 while settling** | **12 of 12** | **59.8-60.7%**, finals 1,297-1,309 | 59.9-60.9% |
+  | The same with K 32 throughout | **12 of 12** | 59.8-60.7% | 59.9-61.0% |
+
+  How often the bot steps (same 12 cases, after the climb): with the lift cost its level differs from the arena's in
+  43% of battles, by two in 1.1%, above it (VS shows "Cards Lv +n") in 29%; without the cost 76%, 27% and 44%.
+- SK7, SK9/SK9b, the Home-cast trace and the bait guards play both sides at one level, so the level step does not enter
+  them; they stand as measured.
+
+### O2: phase B for the Ladder only
+
+- `botProfileFor` (`src/app/matchSetup.ts`) sets `arena` and `matchesPlayed` for `mode === 'ladder'` only.
+- `liveBot` (`src/ai/createBot.ts`) plays phase B's bot with the switch on only for a profile with `arena`
+  (`isDepthBMatch`). The contract's comment on the two fields says so. Every other profile plays today's bot.
+- Tests: `src/app/test/matchSetup.test.ts` builds each mode's setup from one save and plays the opponent's bot with the
+  switch on and off. War Path, Skirmish, the Daily and Conquest give one hash; the Ladder gives two. The profiles of
+  those four modes carry neither field. `src/ai/test/depthB.test.ts`: a profile without `arena` plays today's bot with
+  the switch on.
+- The skill tier keeps A6.8's mapping: it serves only the War Path, Conquest and the Daily. Section 6 of the request
+  is marked on hold; `skillTierFromAnchors` and its test stay in `meta/levelStep.ts` for when those modes move.
+- Section W's War Path rows no longer describe the switched game: the War Path keeps today's bots. One phase B number
+  still reaches every mode: `levelStepBp` is hashed battle content, so with the switch on a card level is worth +3%
+  everywhere. Where the player's cards match the level's bot level nothing changes; where they are above or below it,
+  each level counts a little less than today (SK10: one level up wins about 65-71% instead of about 76-80%). Keeping
+  the War Path wholly unchanged would mean a per-mode level step in the match config, a sim change I have not made
+  (question R5).
+
+### Questions
+
+- **R5 (orchestrator).** Should the War Path keep +5% a level while the Ladder plays +3%? That needs the level step in
+  `MatchConfig` (a sim and contract change, new goldens behind the switch). My advice: no. Levels count for the player
+  and the War Path's bots alike, and R2F tuned the War Path with both sides at the level's bot level, where the step
+  cancels out.
+
+Checks: typecheck, `npm run lint`, the whole vitest suite (562 files, 11,109 tests) and `npm run build` before the
+merge; after merging main-ipy06f d410a4a9 (one UI file), typecheck and `src/app`, the touched suites, the goldens and
+`tests/integrity` (72 files, 644 tests).
 
 ## Round 3 (2026-12-26)
+
+Round 3 closed with DONE (2026-12-26): REV-DEPTH-B passed rounds 2 and 3 (merge-ready aa38e774cbd649113b0d06bdef328fabe60da1d4); no
+review or feedback arrived in the 4 hours after round 3. Everything is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`,
+off). Open: the owner's O1 (+3.5% or +3% a level) and O2 (phase B's bots outside the Ladder), and the level step's call
+sites in `docs/requests/depth-b-level-step.md` (P5, WP8, WP11). Change 4, change 6 and phase C wait. Round 4 reopened it (above).
 
 READY FOR REVIEW: aa38e774cbd649113b0d06bdef328fabe60da1d4 round 2's four nits (REV-DEPTH-B round 2 PASS at fdb001f4); main-ipy06f merged in.
 
@@ -65,8 +154,8 @@ that one line. What it changes when on:
 
 | Where | Off (today) | On |
 |---|---|---|
-| `ai/createBot.ts` `createBot` | the A7.3 bot | the same bot with `depthBRules(profile)`: step 4a's tiers and the floor phased in by the player's arena and matches |
-| `content/raw/economy.ts` `levelStepBp` | 500 | 350 (change 5) |
+| `ai/createBot.ts` `createBot` | the A7.3 bot | in a Ladder match (round 4), the same bot with `depthBRules(profile)`: step 4a's tiers and the floor phased in by the player's arena and matches; every other mode keeps the A7.3 bot |
+| `content/raw/economy.ts` `levelStepBp` | 500 | 300 (change 5; 350 until round 4) |
 | `meta/levelStep.ts` (called from matchmaking and rewards once the request is applied) | not called | the level step and MMR against the shown rating |
 
 With the switch off the goldens, SIM_VERSION and the content hash are unchanged (the golden suite passes; a test
@@ -158,6 +247,8 @@ row names tiers 0-VI: 0-II are measured at L1 above, and III-VI at L4 in the row
 
 ### (c) Change 5: +3.5% a level
 
+(Round 4 replaced +3.5% with +3%; the new table is in round 4. This section records the +3.5% read.)
+
 Built: `economy.levelStepBp: DEPTH_B_LIVE ? 350 : 500` (hashed content, so it changes only with the switch). The tools
 measure it with `tools/patches/item58-change5.json`, and a tools test keeps the patch and the switched value equal.
 
@@ -183,6 +274,8 @@ over the band and +3% (`levelStepBp` 300, to be measured first). The owner's 350
 below (section W).
 
 ### (d) Step 5: the measured anchors
+
+(Round 4 refitted the anchors and the level edge for +3%; the stored values are round 4's.)
 
 Built: `tools/rating.ts` takes `--ai-rules` (every bot seat), `--patch` and `--lift-cost`. The anchors are measured on
 what ships: `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json`
@@ -238,6 +331,8 @@ change beyond moving against the shown rating. The lift cost costs about a point
 60.4%) for bots that keep the arena's level when a tier fits.
 
 ### W. The War Path role bands
+
+(Since round 4 the War Path keeps today's bots with the switch on, so these rows describe phase B's bots, not the switched War Path.)
 
 Built: War Path role rows in `tools/arms.ts` (`--wp-seeds`). No War Path band tool existed (`tools/warPath.ts`, named
 in DESIGN, is not in the repo), so the rows reuse the board's War Path stand-in (`tools/signatures/rows.ts`: proxy
@@ -301,10 +396,10 @@ here so the row can be rerun.
 For the owner (plain words):
 - **O1.** The goal was that one card level up wins about 70% of matches in both Short and Standard War. With +3.5%
   a level it is about 72% in Short (in the goal) and about 78% in Standard (over it). Keep +3.5% and accept that
-  levels count a bit more in Standard, or try +3%, which I would measure first?
+  levels count a bit more in Standard, or try +3%, which I would measure first? (Answered in round 4: +3%.)
 - **O2.** With the new rules the computer opponents get a little harder outside the Ladder too: the War Path by 0 to
   5.5 points of win rate a level, and Skirmish and the Daily in the same way, since all of them use the same bots.
-  Is that fine, or should these modes keep today's bots? One more thing changes with the switch: the skill tier
+  Is that fine, or should these modes keep today's bots? (Answered in round 4: the Ladder only.) One more thing changes with the switch: the skill tier
   (which General a War Path or Conquest win must beat to count towards the War Chest, and the Daily's default
   difficulty) is read from the measured strengths. It reads higher at low ratings and stops at VIII: rating 800
   gives II (today 0), 1,000 gives III (today 1), 1,200 gives IV (today 3), and from 1,500 it is VIII (today 6 to 10).
@@ -322,6 +417,12 @@ For the reviewer:
   switch on the phase-in applies to all labelled-AI modes; O2 says so.
 
 ### Kort resumé til ejeren
+
+(Runde 4.) Alt fra fase B ligger stadig bag én kontakt, der står på "fra". Ét kortniveau er nu +3 % værd i stedet for
++5 %, fordi +3 % kom tættest på målet om cirka 70 % sejre for ét niveau højere i både Short og Standard. De nye bots
+gælder kun på Ladder: War Path, Skirmish, Daily og Conquest beholder dagens bots, også når kontakten slås til.
+
+Tidligere resumé:
 
 Alt fra fase B ligger bag én kontakt, der står på "fra", så spillet er uændret, til den slås til. Med kontakten slået
 til får de svageste niveauer mere modspil, nye spillere i Arena 1 møder de samme bots som i dag, ét kortniveau giver

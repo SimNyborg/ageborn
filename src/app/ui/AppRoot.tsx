@@ -4,6 +4,7 @@ import { useEffect, useErrorBoundary, useMemo } from 'preact/hooks';
 import { asContent } from '@/content';
 import { CurrencyContext, FoundItemsContext } from '@/capsule/summary';
 import { primeCollectArt } from '@/ui/components/collect';
+import { useKeyboardFocus } from '@/ui/components/keyboardFocus';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { showcaseMount } from '@/render';
 import { menuStages } from '@/render/showcase';
@@ -216,6 +217,8 @@ export function AppRoot(p: { ui: AppUi }) {
     if (!scripted || !shows.open([scripted.id], step)) p.ui.controller.finishCapsuleStep();
   }, [shows, step, routeId]);
   const reduceMotion = p.ui.controller.save.value?.settings.reduceMotion ?? false;
+  // the focus frame shows only while the player navigates with the keyboard (item 59)
+  useKeyboardFocus();
   // The live card showcase (owner request 2026-10-07): Card detail and the first forced upgrade play the
   // card's real battle art when the app provides a mount (docs/requests/wp11-card-showcase-wiring.md).
   const showcase = useMemo(() => showcaseMount(p.ui.art, { content: p.ui.services.content }), [p.ui.art, p.ui.services.content]);
@@ -265,10 +268,7 @@ export function AppRoot(p: { ui: AppUi }) {
                       {shows?.current.value ? null : <FirstUpgrade />}
                       <AgeDialog />
                       <TesterDialog />
-                      <div class="ab-rotate" data-testid="rotate">
-                        <div class="ab-rotate-phone" aria-hidden="true" />
-                        <span>{p.ui.t('app.rotate')}</span>
-                      </div>
+                      {/* the "turn your screen" cover is the loading screen's own scene, kept by main.tsx (item 60) */}
                     </div>
                   </CurrencyContext.Provider>
                 </FoundItemsContext.Provider>

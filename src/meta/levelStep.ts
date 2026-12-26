@@ -108,7 +108,8 @@ export function levelStepArena(t: Content, arena: { botLevel: number; botTiers: 
  * change 3 step 5 asks ("the skill tier reads the same anchors"): the tier whose anchor is nearest MMR − aim (ties to
  * the lower tier), 0 to the last tier. On A6.8's even anchors it is today's `roundDiv` formula except at exact half
  * steps (MMR 920, 1,020, ...), where it takes the lower tier and `roundDiv` the upper. With the switch off, `warChest.ts` and the UI keep A6.8's formula; the diffs are
- * in `docs/requests/depth-b-level-step.md`.
+ * in `docs/requests/depth-b-level-step.md`, on hold while phase B is for the Ladder only (depth-b round 4, O2): the
+ * skill tier serves the War Path, Conquest and the Daily, which keep today's mapping.
  */
 export function skillTierFromAnchors(table: Pick<LevelStepTable, 'anchors' | 'aim'>, mmr: number): number {
   const target = Math.trunc(mmr) - table.aim;

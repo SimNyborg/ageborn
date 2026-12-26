@@ -2,18 +2,18 @@
  "frames": {
   "grenadier@fireworks_grenadier_idle_00": {
    "frame": {
-    "x": 896,
-    "y": 451,
+    "x": 514,
+    "y": 452,
     "w": 120,
-    "h": 217
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 192,
-    "y": 181,
+    "y": 182,
     "w": 120,
-    "h": 217
+    "h": 216
    },
    "sourceSize": {
     "w": 472,
@@ -26,18 +26,18 @@
   },
   "grenadier@fireworks_grenadier_idle_00_team": {
    "frame": {
-    "x": 2387,
-    "y": 355,
-    "w": 90,
-    "h": 171
+    "x": 1491,
+    "y": 533,
+    "w": 91,
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 191,
-    "w": 90,
-    "h": 171
+    "y": 193,
+    "w": 91,
+    "h": 169
    },
    "sourceSize": {
     "w": 472,
@@ -50,18 +50,18 @@
   },
   "grenadier@fireworks_grenadier_idle_01": {
    "frame": {
-    "x": 867,
+    "x": 275,
     "y": 2,
-    "w": 116,
-    "h": 218
+    "w": 114,
+    "h": 223
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 180,
-    "w": 116,
-    "h": 218
+    "x": 193,
+    "y": 173,
+    "w": 114,
+    "h": 223
    },
    "sourceSize": {
     "w": 472,
@@ -74,17 +74,17 @@
   },
   "grenadier@fireworks_grenadier_idle_01_team": {
    "frame": {
-    "x": 2259,
-    "y": 2,
-    "w": 92,
+    "x": 1339,
+    "y": 363,
+    "w": 89,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 188,
-    "w": 92,
+    "x": 198,
+    "y": 187,
+    "w": 89,
     "h": 173
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "grenadier@fireworks_grenadier_idle_02": {
    "frame": {
-    "x": 543,
-    "y": 462,
-    "w": 119,
-    "h": 224
+    "x": 2,
+    "y": 244,
+    "w": 116,
+    "h": 230
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 172,
-    "w": 119,
-    "h": 224
+    "x": 194,
+    "y": 164,
+    "w": 116,
+    "h": 230
    },
    "sourceSize": {
     "w": 472,
@@ -122,18 +122,18 @@
   },
   "grenadier@fireworks_grenadier_idle_02_team": {
    "frame": {
-    "x": 2064,
-    "y": 2,
-    "w": 91,
-    "h": 176
+    "x": 1153,
+    "y": 393,
+    "w": 87,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 183,
-    "w": 91,
-    "h": 176
+    "x": 199,
+    "y": 179,
+    "w": 87,
+    "h": 178
    },
    "sourceSize": {
     "w": 472,
@@ -146,18 +146,18 @@
   },
   "grenadier@fireworks_grenadier_idle_03": {
    "frame": {
-    "x": 359,
-    "y": 2,
-    "w": 115,
-    "h": 227
+    "x": 392,
+    "y": 459,
+    "w": 118,
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 167,
-    "w": 115,
-    "h": 227
+    "x": 194,
+    "y": 175,
+    "w": 118,
+    "h": 221
    },
    "sourceSize": {
     "w": 472,
@@ -170,17 +170,17 @@
   },
   "grenadier@fireworks_grenadier_idle_03_team": {
    "frame": {
-    "x": 2106,
-    "y": 182,
-    "w": 89,
+    "x": 1207,
+    "y": 575,
+    "w": 91,
     "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 201,
-    "y": 181,
-    "w": 89,
+    "y": 184,
+    "w": 91,
     "h": 176
    },
    "sourceSize": {
@@ -194,18 +194,18 @@
   },
   "grenadier@fireworks_grenadier_idle_04": {
    "frame": {
-    "x": 236,
+    "x": 152,
     "y": 2,
     "w": 119,
-    "h": 228
+    "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
+    "x": 196,
     "y": 168,
     "w": 119,
-    "h": 228
+    "h": 226
    },
    "sourceSize": {
     "w": 472,
@@ -218,18 +218,18 @@
   },
   "grenadier@fireworks_grenadier_idle_04_team": {
    "frame": {
-    "x": 1800,
-    "y": 2,
-    "w": 88,
-    "h": 180
+    "x": 1270,
+    "y": 183,
+    "w": 89,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 178,
-    "w": 88,
-    "h": 180
+    "x": 202,
+    "y": 181,
+    "w": 89,
+    "h": 176
    },
    "sourceSize": {
     "w": 472,
@@ -242,18 +242,18 @@
   },
   "grenadier@fireworks_grenadier_idle_05": {
    "frame": {
-    "x": 747,
+    "x": 515,
     "y": 2,
-    "w": 116,
-    "h": 221
+    "w": 118,
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 176,
-    "w": 116,
-    "h": 221
+    "x": 194,
+    "y": 180,
+    "w": 118,
+    "h": 218
    },
    "sourceSize": {
     "w": 472,
@@ -266,17 +266,17 @@
   },
   "grenadier@fireworks_grenadier_idle_05_team": {
    "frame": {
-    "x": 2392,
-    "y": 177,
-    "w": 88,
+    "x": 1459,
+    "y": 178,
+    "w": 92,
     "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
+    "x": 200,
     "y": 190,
-    "w": 88,
+    "w": 92,
     "h": 171
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "grenadier@fireworks_grenadier_walk_00": {
    "frame": {
-    "x": 1118,
-    "y": 2,
+    "x": 625,
+    "y": 672,
     "w": 111,
     "h": 212
    },
@@ -314,8 +314,8 @@
   },
   "grenadier@fireworks_grenadier_walk_00_team": {
    "frame": {
-    "x": 2199,
-    "y": 180,
+    "x": 1302,
+    "y": 734,
     "w": 96,
     "h": 173
    },
@@ -338,8 +338,8 @@
   },
   "grenadier@fireworks_grenadier_walk_01": {
    "frame": {
-    "x": 1148,
-    "y": 436,
+    "x": 765,
+    "y": 2,
     "w": 105,
     "h": 208
    },
@@ -362,8 +362,8 @@
   },
   "grenadier@fireworks_grenadier_walk_01_team": {
    "frame": {
-    "x": 2484,
-    "y": 176,
+    "x": 1402,
+    "y": 716,
     "w": 84,
     "h": 170
    },
@@ -386,8 +386,8 @@
   },
   "grenadier@fireworks_grenadier_walk_02": {
    "frame": {
-    "x": 273,
-    "y": 466,
+    "x": 512,
+    "y": 228,
     "w": 105,
     "h": 220
    },
@@ -410,7 +410,7 @@
   },
   "grenadier@fireworks_grenadier_walk_02_team": {
    "frame": {
-    "x": 1980,
+    "x": 1195,
     "y": 2,
     "w": 80,
     "h": 177
@@ -434,8 +434,8 @@
   },
   "grenadier@fireworks_grenadier_walk_03": {
    "frame": {
-    "x": 682,
-    "y": 228,
+    "x": 391,
+    "y": 685,
     "w": 104,
     "h": 222
    },
@@ -458,8 +458,8 @@
   },
   "grenadier@fireworks_grenadier_walk_03_team": {
    "frame": {
-    "x": 1816,
-    "y": 385,
+    "x": 1116,
+    "y": 602,
     "w": 87,
     "h": 180
    },
@@ -482,7 +482,7 @@
   },
   "grenadier@fireworks_grenadier_walk_04": {
    "frame": {
-    "x": 1348,
+    "x": 874,
     "y": 2,
     "w": 115,
     "h": 205
@@ -506,8 +506,8 @@
   },
   "grenadier@fireworks_grenadier_walk_04_team": {
    "frame": {
-    "x": 2159,
-    "y": 2,
+    "x": 1302,
+    "y": 556,
     "w": 96,
     "h": 174
    },
@@ -530,8 +530,8 @@
   },
   "grenadier@fireworks_grenadier_walk_05": {
    "frame": {
-    "x": 152,
-    "y": 486,
+    "x": 993,
+    "y": 2,
     "w": 116,
     "h": 194
    },
@@ -554,8 +554,8 @@
   },
   "grenadier@fireworks_grenadier_walk_05_team": {
    "frame": {
-    "x": 2924,
-    "y": 2,
+    "x": 1586,
+    "y": 524,
     "w": 102,
     "h": 165
    },
@@ -578,8 +578,8 @@
   },
   "grenadier@fireworks_grenadier_walk_06": {
    "frame": {
-    "x": 1235,
-    "y": 216,
+    "x": 119,
+    "y": 708,
     "w": 119,
     "h": 205
    },
@@ -602,8 +602,8 @@
   },
   "grenadier@fireworks_grenadier_walk_06_team": {
    "frame": {
-    "x": 2572,
-    "y": 175,
+    "x": 1534,
+    "y": 353,
     "w": 108,
     "h": 167
    },
@@ -626,7 +626,7 @@
   },
   "grenadier@fireworks_grenadier_walk_07": {
    "frame": {
-    "x": 982,
+    "x": 621,
     "y": 224,
     "w": 116,
     "h": 215
@@ -650,7 +650,7 @@
   },
   "grenadier@fireworks_grenadier_walk_07_team": {
    "frame": {
-    "x": 2457,
+    "x": 1464,
     "y": 2,
     "w": 104,
     "h": 170
@@ -674,8 +674,8 @@
   },
   "grenadier@fireworks_grenadier_attack_00": {
    "frame": {
-    "x": 628,
-    "y": 2,
+    "x": 272,
+    "y": 685,
     "w": 115,
     "h": 222
    },
@@ -698,8 +698,8 @@
   },
   "grenadier@fireworks_grenadier_attack_00_team": {
    "frame": {
-    "x": 2291,
-    "y": 357,
+    "x": 1363,
+    "y": 182,
     "w": 92,
     "h": 172
    },
@@ -722,8 +722,8 @@
   },
   "grenadier@fireworks_grenadier_attack_01": {
    "frame": {
-    "x": 1020,
-    "y": 443,
+    "x": 637,
+    "y": 2,
     "w": 124,
     "h": 214
    },
@@ -746,8 +746,8 @@
   },
   "grenadier@fireworks_grenadier_attack_01_team": {
    "frame": {
-    "x": 2565,
-    "y": 2,
+    "x": 1490,
+    "y": 716,
     "w": 101,
     "h": 169
    },
@@ -770,8 +770,8 @@
   },
   "grenadier@fireworks_grenadier_attack_02": {
    "frame": {
-    "x": 273,
-    "y": 234,
+    "x": 2,
+    "y": 478,
     "w": 113,
     "h": 228
    },
@@ -794,8 +794,8 @@
   },
   "grenadier@fireworks_grenadier_attack_02_team": {
    "frame": {
-    "x": 1827,
-    "y": 186,
+    "x": 1180,
+    "y": 194,
     "w": 86,
     "h": 178
    },
@@ -818,8 +818,8 @@
   },
   "grenadier@fireworks_grenadier_attack_03": {
    "frame": {
-    "x": 478,
-    "y": 2,
+    "x": 122,
+    "y": 244,
     "w": 146,
     "h": 226
    },
@@ -842,8 +842,8 @@
   },
   "grenadier@fireworks_grenadier_attack_03_team": {
    "frame": {
-    "x": 1734,
-    "y": 390,
+    "x": 2,
+    "y": 710,
     "w": 78,
     "h": 183
    },
@@ -866,8 +866,8 @@
   },
   "grenadier@fireworks_grenadier_attack_04": {
    "frame": {
-    "x": 390,
-    "y": 233,
+    "x": 119,
+    "y": 478,
     "w": 149,
     "h": 226
    },
@@ -890,8 +890,8 @@
   },
   "grenadier@fireworks_grenadier_attack_04_team": {
    "frame": {
-    "x": 1745,
-    "y": 200,
+    "x": 1034,
+    "y": 602,
     "w": 78,
     "h": 181
    },
@@ -915,7 +915,7 @@
   "grenadier@fireworks_grenadier_attack_05": {
    "frame": {
     "x": 2,
-    "y": 253,
+    "y": 2,
     "w": 146,
     "h": 238
    },
@@ -938,8 +938,8 @@
   },
   "grenadier@fireworks_grenadier_attack_05_team": {
    "frame": {
-    "x": 1537,
-    "y": 416,
+    "x": 1113,
+    "y": 2,
     "w": 78,
     "h": 188
    },
@@ -962,8 +962,8 @@
   },
   "grenadier@fireworks_grenadier_attack_06": {
    "frame": {
-    "x": 2,
-    "y": 495,
+    "x": 1044,
+    "y": 200,
     "w": 132,
     "h": 189
    },
@@ -986,8 +986,8 @@
   },
   "grenadier@fireworks_grenadier_attack_06_team": {
    "frame": {
-    "x": 2319,
-    "y": 533,
+    "x": 1595,
+    "y": 693,
     "w": 118,
     "h": 151
    },
@@ -1010,8 +1010,8 @@
   },
   "grenadier@fireworks_grenadier_attack_07": {
    "frame": {
-    "x": 1402,
-    "y": 416,
+    "x": 899,
+    "y": 631,
     "w": 131,
     "h": 192
    },
@@ -1034,8 +1034,8 @@
   },
   "grenadier@fireworks_grenadier_attack_07_team": {
    "frame": {
-    "x": 2199,
-    "y": 534,
+    "x": 1888,
+    "y": 163,
     "w": 116,
     "h": 152
    },
@@ -1058,8 +1058,8 @@
   },
   "grenadier@fireworks_grenadier_attack_08": {
    "frame": {
-    "x": 1467,
-    "y": 2,
+    "x": 753,
+    "y": 432,
     "w": 118,
     "h": 198
    },
@@ -1082,8 +1082,8 @@
   },
   "grenadier@fireworks_grenadier_attack_08_team": {
    "frame": {
-    "x": 2481,
-    "y": 526,
+    "x": 1802,
+    "y": 2,
     "w": 95,
     "h": 157
    },
@@ -1106,8 +1106,8 @@
   },
   "grenadier@fireworks_grenadier_attack_09": {
    "frame": {
-    "x": 1233,
-    "y": 2,
+    "x": 638,
+    "y": 443,
     "w": 111,
     "h": 210
    },
@@ -1130,8 +1130,8 @@
   },
   "grenadier@fireworks_grenadier_attack_09_team": {
    "frame": {
-    "x": 2583,
-    "y": 346,
+    "x": 1689,
+    "y": 171,
     "w": 91,
     "h": 163
    },
@@ -1154,8 +1154,8 @@
   },
   "grenadier@fireworks_grenadier_attack_10": {
    "frame": {
-    "x": 786,
-    "y": 454,
+    "x": 402,
+    "y": 228,
     "w": 106,
     "h": 221
    },
@@ -1178,8 +1178,8 @@
   },
   "grenadier@fireworks_grenadier_attack_10_team": {
    "frame": {
-    "x": 2104,
-    "y": 365,
+    "x": 1244,
+    "y": 376,
     "w": 91,
     "h": 176
    },
@@ -1202,8 +1202,8 @@
   },
   "grenadier@fireworks_grenadier_attack_11": {
    "frame": {
-    "x": 666,
-    "y": 462,
+    "x": 272,
+    "y": 459,
     "w": 116,
     "h": 222
    },
@@ -1226,8 +1226,8 @@
   },
   "grenadier@fireworks_grenadier_attack_11_team": {
    "frame": {
-    "x": 2299,
-    "y": 179,
+    "x": 1371,
+    "y": 2,
     "w": 89,
     "h": 172
    },
@@ -1250,18 +1250,18 @@
   },
   "grenadier@fireworks_grenadier_hit_00": {
    "frame": {
-    "x": 1257,
-    "y": 425,
-    "w": 141,
-    "h": 203
+    "x": 879,
+    "y": 211,
+    "w": 161,
+    "h": 194
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 193,
-    "w": 141,
-    "h": 203
+    "x": 129,
+    "y": 207,
+    "w": 161,
+    "h": 194
    },
    "sourceSize": {
     "w": 472,
@@ -1274,18 +1274,18 @@
   },
   "grenadier@fireworks_grenadier_hit_00_team": {
    "frame": {
-    "x": 2583,
-    "y": 513,
-    "w": 112,
-    "h": 161
+    "x": 1901,
+    "y": 2,
+    "w": 131,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 201,
-    "w": 112,
-    "h": 161
+    "x": 140,
+    "y": 211,
+    "w": 131,
+    "h": 156
    },
    "sourceSize": {
     "w": 472,
@@ -1298,18 +1298,18 @@
   },
   "grenadier@fireworks_grenadier_hit_01": {
    "frame": {
-    "x": 543,
-    "y": 232,
-    "w": 135,
-    "h": 226
+    "x": 740,
+    "y": 657,
+    "w": 155,
+    "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 168,
-    "w": 135,
-    "h": 226
+    "x": 129,
+    "y": 197,
+    "w": 155,
+    "h": 204
    },
    "sourceSize": {
     "w": 472,
@@ -1322,18 +1322,18 @@
   },
   "grenadier@fireworks_grenadier_hit_01_team": {
    "frame": {
-    "x": 1619,
-    "y": 390,
-    "w": 111,
-    "h": 183
+    "x": 1555,
+    "y": 176,
+    "w": 130,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 175,
-    "w": 111,
-    "h": 183
+    "x": 136,
+    "y": 199,
+    "w": 130,
+    "h": 166
    },
    "sourceSize": {
     "w": 472,
@@ -1346,18 +1346,18 @@
   },
   "grenadier@fireworks_grenadier_hit_02": {
    "frame": {
-    "x": 152,
-    "y": 253,
-    "w": 117,
-    "h": 229
+    "x": 272,
+    "y": 232,
+    "w": 126,
+    "h": 223
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 167,
-    "w": 117,
-    "h": 229
+    "x": 176,
+    "y": 175,
+    "w": 126,
+    "h": 223
    },
    "sourceSize": {
     "w": 472,
@@ -1370,18 +1370,18 @@
   },
   "grenadier@fireworks_grenadier_hit_02_team": {
    "frame": {
-    "x": 1892,
-    "y": 2,
-    "w": 84,
-    "h": 178
+    "x": 1402,
+    "y": 540,
+    "w": 85,
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 192,
-    "y": 180,
-    "w": 84,
-    "h": 178
+    "y": 188,
+    "w": 85,
+    "h": 172
    },
    "sourceSize": {
     "w": 472,
@@ -1394,18 +1394,18 @@
   },
   "grenadier@fireworks_grenadier_hit_03": {
    "frame": {
-    "x": 987,
-    "y": 2,
-    "w": 127,
-    "h": 214
+    "x": 499,
+    "y": 684,
+    "w": 122,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 182,
-    "w": 127,
-    "h": 214
+    "x": 193,
+    "y": 180,
+    "w": 122,
+    "h": 216
    },
    "sourceSize": {
     "w": 472,
@@ -1418,8 +1418,8 @@
   },
   "grenadier@fireworks_grenadier_hit_03_team": {
    "frame": {
-    "x": 2355,
-    "y": 2,
+    "x": 1432,
+    "y": 358,
     "w": 98,
     "h": 171
    },
@@ -1427,7 +1427,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 199,
-    "y": 190,
+    "y": 189,
     "w": 98,
     "h": 171
    },
@@ -1442,18 +1442,18 @@
   },
   "grenadier@fireworks_grenadier_hit_04": {
    "frame": {
-    "x": 390,
-    "y": 463,
-    "w": 117,
-    "h": 223
+    "x": 393,
+    "y": 2,
+    "w": 118,
+    "h": 222
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 193,
-    "y": 173,
-    "w": 117,
-    "h": 223
+    "y": 174,
+    "w": 118,
+    "h": 222
    },
    "sourceSize": {
     "w": 472,
@@ -1466,18 +1466,18 @@
   },
   "grenadier@fireworks_grenadier_hit_04_team": {
    "frame": {
-    "x": 2199,
-    "y": 357,
+    "x": 1279,
+    "y": 2,
     "w": 88,
-    "h": 173
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 199,
-    "y": 187,
+    "y": 184,
     "w": 88,
-    "h": 173
+    "h": 176
    },
    "sourceSize": {
     "w": 472,
@@ -1490,18 +1490,18 @@
   },
   "grenadier@fireworks_grenadier_die_00": {
    "frame": {
-    "x": 1616,
-    "y": 200,
-    "w": 125,
-    "h": 186
+    "x": 875,
+    "y": 432,
+    "w": 133,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 192,
-    "w": 125,
-    "h": 186
+    "x": 164,
+    "y": 200,
+    "w": 133,
+    "h": 195
    },
    "sourceSize": {
     "w": 472,
@@ -1514,18 +1514,18 @@
   },
   "grenadier@fireworks_grenadier_die_00_team": {
    "frame": {
-    "x": 2684,
+    "x": 1784,
     "y": 171,
-    "w": 94,
-    "h": 154
+    "w": 100,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 201,
-    "w": 94,
-    "h": 154
+    "x": 182,
+    "y": 209,
+    "w": 100,
+    "h": 157
    },
    "sourceSize": {
     "w": 472,
@@ -1538,18 +1538,18 @@
   },
   "grenadier@fireworks_grenadier_die_01": {
    "frame": {
-    "x": 1907,
-    "y": 368,
-    "w": 193,
-    "h": 177
+    "x": 741,
+    "y": 220,
+    "w": 134,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 167,
-    "w": 193,
-    "h": 177
+    "x": 190,
+    "y": 185,
+    "w": 134,
+    "h": 208
    },
    "sourceSize": {
     "w": 472,
@@ -1562,18 +1562,18 @@
   },
   "grenadier@fireworks_grenadier_die_01_team": {
    "frame": {
-    "x": 2678,
-    "y": 346,
-    "w": 133,
-    "h": 158
+    "x": 1572,
+    "y": 2,
+    "w": 101,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 174,
-    "w": 133,
-    "h": 158
+    "x": 197,
+    "y": 193,
+    "w": 101,
+    "h": 166
    },
    "sourceSize": {
     "w": 472,
@@ -1586,18 +1586,18 @@
   },
   "grenadier@fireworks_grenadier_die_02": {
    "frame": {
-    "x": 1102,
-    "y": 220,
-    "w": 129,
-    "h": 212
+    "x": 1012,
+    "y": 409,
+    "w": 137,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
-    "y": 162,
-    "w": 129,
-    "h": 212
+    "x": 196,
+    "y": 198,
+    "w": 137,
+    "h": 189
    },
    "sourceSize": {
     "w": 472,
@@ -1610,18 +1610,18 @@
   },
   "grenadier@fireworks_grenadier_die_02_team": {
    "frame": {
-    "x": 2481,
-    "y": 352,
-    "w": 98,
-    "h": 170
+    "x": 1677,
+    "y": 2,
+    "w": 121,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 172,
-    "w": 98,
-    "h": 170
+    "x": 206,
+    "y": 198,
+    "w": 121,
+    "h": 165
    },
    "sourceSize": {
     "w": 472,
@@ -1634,18 +1634,18 @@
   },
   "grenadier@fireworks_grenadier_die_03": {
    "frame": {
-    "x": 1917,
-    "y": 184,
-    "w": 185,
-    "h": 177
+    "x": 1646,
+    "y": 346,
+    "w": 159,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 181,
-    "w": 185,
-    "h": 177
+    "x": 191,
+    "y": 221,
+    "w": 159,
+    "h": 163
    },
    "sourceSize": {
     "w": 472,
@@ -1658,18 +1658,18 @@
   },
   "grenadier@fireworks_grenadier_die_03_team": {
    "frame": {
-    "x": 2699,
-    "y": 508,
-    "w": 159,
-    "h": 140
+    "x": 1692,
+    "y": 513,
+    "w": 108,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
-    "y": 179,
-    "w": 159,
-    "h": 140
+    "x": 204,
+    "y": 221,
+    "w": 108,
+    "h": 146
    },
    "sourceSize": {
     "w": 472,
@@ -1682,18 +1682,18 @@
   },
   "grenadier@fireworks_grenadier_die_04": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 230,
-    "h": 247
+    "x": 1809,
+    "y": 332,
+    "w": 178,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 165,
-    "w": 230,
-    "h": 247
+    "x": 191,
+    "y": 230,
+    "w": 178,
+    "h": 152
    },
    "sourceSize": {
     "w": 472,
@@ -1706,18 +1706,18 @@
   },
   "grenadier@fireworks_grenadier_die_04_team": {
    "frame": {
-    "x": 790,
-    "y": 227,
-    "w": 188,
-    "h": 220
+    "x": 1717,
+    "y": 663,
+    "w": 118,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
-    "y": 180,
-    "w": 188,
-    "h": 220
+    "x": 219,
+    "y": 240,
+    "w": 118,
+    "h": 132
    },
    "sourceSize": {
     "w": 472,
@@ -1730,18 +1730,18 @@
   },
   "grenadier@fireworks_grenadier_die_05": {
    "frame": {
-    "x": 1358,
-    "y": 211,
-    "w": 254,
-    "h": 201
+    "x": 1809,
+    "y": 488,
+    "w": 209,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 189,
-    "w": 254,
-    "h": 201
+    "x": 180,
+    "y": 254,
+    "w": 209,
+    "h": 143
    },
    "sourceSize": {
     "w": 472,
@@ -1754,18 +1754,18 @@
   },
   "grenadier@fireworks_grenadier_die_05_team": {
    "frame": {
-    "x": 1589,
-    "y": 2,
-    "w": 207,
-    "h": 194
+    "x": 1034,
+    "y": 787,
+    "w": 128,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 189,
-    "w": 207,
-    "h": 194
+    "x": 224,
+    "y": 268,
+    "w": 128,
+    "h": 119
    },
    "sourceSize": {
     "w": 472,
@@ -1778,18 +1778,18 @@
   },
   "grenadier@fireworks_grenadier_die_06": {
    "frame": {
-    "x": 2670,
-    "y": 2,
-    "w": 250,
-    "h": 165
+    "x": 1717,
+    "y": 799,
+    "w": 175,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 239,
-    "w": 250,
-    "h": 165
+    "x": 204,
+    "y": 281,
+    "w": 175,
+    "h": 111
    },
    "sourceSize": {
     "w": 472,
@@ -1802,18 +1802,18 @@
   },
   "grenadier@fireworks_grenadier_die_06_team": {
    "frame": {
-    "x": 2782,
-    "y": 171,
-    "w": 201,
-    "h": 148
+    "x": 1166,
+    "y": 786,
+    "w": 126,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 248,
-    "w": 201,
-    "h": 148
+    "x": 237,
+    "y": 285,
+    "w": 126,
+    "h": 97
    },
    "sourceSize": {
     "w": 472,
@@ -1826,18 +1826,18 @@
   },
   "grenadier@fireworks_grenadier_die_07": {
    "frame": {
-    "x": 1816,
-    "y": 569,
-    "w": 258,
-    "h": 117
+    "x": 1839,
+    "y": 635,
+    "w": 190,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 284,
-    "w": 258,
-    "h": 117
+    "x": 196,
+    "y": 296,
+    "w": 190,
+    "h": 106
    },
    "sourceSize": {
     "w": 472,
@@ -1850,66 +1850,18 @@
   },
   "grenadier@fireworks_grenadier_die_07_team": {
    "frame": {
-    "x": 2862,
-    "y": 441,
-    "w": 208,
-    "h": 96
+    "x": 1896,
+    "y": 745,
+    "w": 137,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 298,
-    "w": 208,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 472,
-    "h": 442
-   },
-   "anchor": {
-    "x": 0.51271,
-    "y": 0.85973
-   }
-  },
-  "grenadier@fireworks_grenadier_die_08": {
-   "frame": {
-    "x": 2815,
-    "y": 323,
-    "w": 247,
-    "h": 114
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 123,
-    "y": 286,
-    "w": 247,
-    "h": 114
-   },
-   "sourceSize": {
-    "w": 472,
-    "h": 442
-   },
-   "anchor": {
-    "x": 0.51271,
-    "y": 0.85973
-   }
-  },
-  "grenadier@fireworks_grenadier_die_08_team": {
-   "frame": {
-    "x": 2862,
-    "y": 541,
-    "w": 204,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 161,
-    "y": 300,
-    "w": 204,
-    "h": 92
+    "x": 233,
+    "y": 297,
+    "w": 137,
+    "h": 94
    },
    "sourceSize": {
     "w": 472,
@@ -1926,17 +1878,23 @@
    "grenadier@fireworks_grenadier_idle_00",
    "grenadier@fireworks_grenadier_idle_01",
    "grenadier@fireworks_grenadier_idle_02",
+   "grenadier@fireworks_grenadier_idle_01",
+   "grenadier@fireworks_grenadier_idle_00",
    "grenadier@fireworks_grenadier_idle_03",
    "grenadier@fireworks_grenadier_idle_04",
-   "grenadier@fireworks_grenadier_idle_05"
+   "grenadier@fireworks_grenadier_idle_05",
+   "grenadier@fireworks_grenadier_idle_03"
   ],
   "idle_team": [
    "grenadier@fireworks_grenadier_idle_00_team",
    "grenadier@fireworks_grenadier_idle_01_team",
    "grenadier@fireworks_grenadier_idle_02_team",
+   "grenadier@fireworks_grenadier_idle_01_team",
+   "grenadier@fireworks_grenadier_idle_00_team",
    "grenadier@fireworks_grenadier_idle_03_team",
    "grenadier@fireworks_grenadier_idle_04_team",
-   "grenadier@fireworks_grenadier_idle_05_team"
+   "grenadier@fireworks_grenadier_idle_05_team",
+   "grenadier@fireworks_grenadier_idle_03_team"
   ],
   "walk": [
    "grenadier@fireworks_grenadier_walk_00",
@@ -2002,6 +1960,7 @@
   ],
   "die": [
    "grenadier@fireworks_grenadier_die_00",
+   "grenadier@fireworks_grenadier_die_00",
    "grenadier@fireworks_grenadier_die_01",
    "grenadier@fireworks_grenadier_die_02",
    "grenadier@fireworks_grenadier_die_03",
@@ -2009,10 +1968,10 @@
    "grenadier@fireworks_grenadier_die_05",
    "grenadier@fireworks_grenadier_die_06",
    "grenadier@fireworks_grenadier_die_07",
-   "grenadier@fireworks_grenadier_die_07",
-   "grenadier@fireworks_grenadier_die_08"
+   "grenadier@fireworks_grenadier_die_07"
   ],
   "die_team": [
+   "grenadier@fireworks_grenadier_die_00_team",
    "grenadier@fireworks_grenadier_die_00_team",
    "grenadier@fireworks_grenadier_die_01_team",
    "grenadier@fireworks_grenadier_die_02_team",
@@ -2021,8 +1980,7 @@
    "grenadier@fireworks_grenadier_die_05_team",
    "grenadier@fireworks_grenadier_die_06_team",
    "grenadier@fireworks_grenadier_die_07_team",
-   "grenadier@fireworks_grenadier_die_07_team",
-   "grenadier@fireworks_grenadier_die_08_team"
+   "grenadier@fireworks_grenadier_die_07_team"
   ]
  },
  "meta": {
@@ -2031,15 +1989,15 @@
   "image": "grenadier@fireworks_grenadier.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3072,
-   "h": 688
+   "w": 2048,
+   "h": 916
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.grenadier@fireworks_grenadier",
    "name": "Grenadier",
    "heightLu": 76,
-   "widthLu": 42.3,
+   "widthLu": 42.7,
    "pxPerLu": 2.46,
    "feetPx": [
     242,
@@ -2072,44 +2030,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      308,
+      216,
+      380,
+      267,
+      298,
+      216,
+      349,
+      195,
+      277
      ],
-     "durationMs": 920,
+     "durationMs": 2506,
+     "timing": "idle.small",
+     "tempo": 1.027,
      "anchorsLu": {
       "muzzle": [
        [
-        13.3,
-        32.2
+        13.5,
+        32.3
        ],
        [
-        13.7,
-        32.7
+        12.7,
+        34.3
        ],
        [
-        13.7,
+        12.3,
+        35.9
+       ],
+       [
+        14.0,
+        32.9
+       ],
+       [
+        13.9,
         34.1
        ],
        [
-        13.3,
-        35.1
-       ],
-       [
-        12.9,
-        34.6
-       ],
-       [
-        12.9,
-        33.2
+        14.2,
+        32.1
        ]
       ]
      }
@@ -2315,42 +2281,45 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      36,
+      56,
+      51,
+      51,
+      61
      ],
-     "durationMs": 310,
+     "durationMs": 255,
+     "timing": "hit.light",
+     "tempo": 1.023,
      "anchorsLu": {
       "muzzle": [
        [
-        5.6,
-        35.0
+        4.8,
+        28.3
        ],
        [
-        1.2,
-        44.5
+        3.2,
+        31.2
        ],
        [
-        8.3,
-        38.4
+        9.8,
+        33.2
        ],
        [
-        14.5,
-        30.5
+        14.2,
+        32.4
        ],
        [
-        12.9,
-        34.0
+        13.0,
+        33.7
        ]
       ]
      }
     },
     "die": {
-     "frames": 9,
+     "frames": 8,
      "loop": false,
      "sequence": [
+      0,
       0,
       1,
       2,
@@ -2359,81 +2328,81 @@
       5,
       6,
       7,
-      7,
-      8
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      57,
+      72,
+      83,
+      98,
+      72,
+      57,
+      46,
+      83,
+      98,
+      114
      ],
-     "durationMs": 695,
+     "durationMs": 780,
+     "timing": "die.d1.crumple",
+     "tempo": 1.033,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 439,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 439,
        "offsetLu": [
-        0,
-        27.4
+        15.8,
+        10.6
        ],
-       "scale": 0.529
+       "scale": 0.534
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 608,
        "offsetLu": [
-        0,
-        41.8
+        15.8,
+        22.8
        ],
        "loops": 2,
-       "scale": 0.727
+       "scale": 0.731
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 780,
      "anchorsLu": {
       "muzzle": [
        [
-        -0.6,
-        43.0
+        4.3,
+        36.8
        ],
        [
-        -34.4,
-        36.4
+        15.9,
+        27.5
        ],
        [
-        1.9,
-        19.6
+        18.2,
+        18.1
        ],
        [
-        -2.8,
-        58.1
+        26.8,
+        20.3
        ],
        [
-        -30.4,
-        22.6
-       ],
-       [
-        -43.1,
-        17.9
-       ],
-       [
-        -37.0,
+        31.5,
         20.7
        ],
        [
-        -36.5,
-        22.1
+        39.3,
+        3.5
        ],
        [
-        -33.3,
-        21.6
+        36.3,
+        12.9
+       ],
+       [
+        36.6,
+        2.9
        ]
       ]
      }

@@ -104,6 +104,8 @@ export interface UiServices {
   legacySkillAeons(): number;
   /** Closes a one-time notice card for good (clears `flags['notice.<id>']`; B8 step 4). */
   dismissNotice(id: 'capsuleLadder' | 'sundial'): void;
+  /** Closes Home's Conquest fold notice for good (`save.foldNotice`, release review F5; `meta.closeFoldNotice`). */
+  closeFoldNotice(): void;
 
   // ---- cards and plans -----------------------------------------------------------------------
   /** Upgrade (A6.6; `meta.upgrade`). */
@@ -152,6 +154,15 @@ export interface UiServices {
    * of a word in it (accent-insensitive), an alias ("UK", "Holland") or the ISO code; all for "".
    */
   searchFlags(query: string): string[];
+
+  // ---- the founder reward (queue item 35; only while its switch is on) -------------------------
+  /**
+   * The Founders' Wall's third hand: owns the Rare skin and wears it on its troop (`meta.pickFounderSkin`); null takes
+   * the Dust when every skin of the pool is owned. Reasons: off, notPending, notOffered.
+   */
+  pickFounderSkin(skin: SkinId | null): ActionResult;
+  /** The founder welcome card was closed: it never comes back (`meta.closeFounderWelcome`). */
+  closeFounderWelcome(): void;
 
   // ---- War Path --------------------------------------------------------------------------------
   /** Remembers the War Path difficulty (A18.7, default Normal; `meta.setWarPathDifficulty`). */

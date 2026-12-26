@@ -15,7 +15,7 @@ import { pastOnboarding, watchPage } from './helpers';
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
-type Save = { currencies: { amber: number; dust: number }; cosmetics: { owned: string[]; equipped: { nationalFlag: string | null } } };
+type Save = { currencies: { amber: number; dust: number }; cosmetics: { owned: string[]; equipped: { nationalFlag: string | null } }; foldNotice?: { due: boolean } };
 type Controller = { save: { peek(): Save }; setSave(s: Save, o?: object): void };
 
 const OCEANIA = ['au', 'fj', 'ki', 'mh', 'fm', 'nr', 'nz', 'pw', 'pg', 'ws', 'sb', 'to', 'tv', 'vu'];
@@ -237,7 +237,12 @@ test.describe('Flag Atlas', () => {
     await page.goto('./?dev=1&game=1');
     await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
     await expect(page.getByTestId('home-profile').first()).toBeVisible({ timeout: 30_000 });
+    // the v13 save holds Conquest stars, so the first Home after the fold explains it once (release review F5)
+    await expect(page.getByTestId('fold-notice')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('fold-notice').locator('.ui-modal__close').click();
+    await expect(page.getByTestId('fold-notice')).toHaveCount(0);
     const s = await saveOf(page);
+    expect(s.foldNotice?.due).toBe(false);
     expect(s.cosmetics.owned).toContain('nationalFlag.dk');
     expect(s.cosmetics.equipped.nationalFlag).toBe('nationalFlag.dk');
     await openAtlas(page);

@@ -222,11 +222,25 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* The foe's chips row also holds the epithet: on its own line under the chips (the card's 6 px gap), or beside them
+   on short screens (release review F7). */
+.vs__card--foe .vs__row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+/* Cream on the sky read at 1.4:1 (release review F7): it wears the name's ink outline and hard ink drop, as the
+   screen's other text over art does (no glow), so it reads on any backdrop. */
 .vs__personality {
+  flex-basis: 100%;
   font-weight: 800;
   color: #fff3dc;
   letter-spacing: 0.01em;
   font-size: 13px;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
 }
 .vs__line {
   position: relative;
@@ -467,7 +481,8 @@
     margin-top: 4px;
   }
   .vs__personality {
-    display: none;
+    flex-basis: auto;
+    font-size: 12px;
   }
   .vs__level {
     font-size: 14px;
@@ -678,5 +693,47 @@
   /* 6.11's fallback: on the smallest phones the found player's arena label gives its line to the rank name. */
   .vs__arena--ranked {
     display: none;
+  }
+}
+
+/* The smallest phones (item 59, 667 x 375): the bases stand under the end of the name and the taunt, and with the
+   Daily's rule lines in the strip both portraits were cut at the top and the foe's flag lay on a rule chip. The bases
+   step back and shrink, and a strip of two rule lines or more takes the cards down a size. */
+@container ui-root (max-width: 699.98px) and (max-height: 480px) {
+  .vs__base {
+    width: 88px;
+    bottom: 8%;
+  }
+  .vs__base--me {
+    left: 0;
+  }
+  .vs__base--foe {
+    right: 0;
+  }
+  .vs__half {
+    padding: 6px 28px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .ui-avatar,
+  .vs:has(.vs__mod + .vs__mod) .vs__card .ui-general {
+    width: 74px !important;
+    height: 74px !important;
+    border-radius: 14px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__name {
+    font-size: 20px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .cos-flags--lg .cos-flags__flag {
+    width: 44px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .cos-flags--lg .cos-flags__flag--nation {
+    width: 38px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__strip {
+    gap: 3px;
+    padding-top: 4px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__mod {
+    padding: 2px 8px;
+    font-size: 12px;
   }
 }

@@ -10,7 +10,7 @@ buckle, a violet power pack with a cable to the rifle. The long ion rifle (the r
 void and star-white stock and shroud, four mint coil rings along the barrel, a forked emitter.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    rifle at low ready; lifts it to peer along the barrel at the emitter, a blink
+  idle    moves.idle_v3 (item 57 C4): two breaths at low ready; he peers along the barrel on the second
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s, 656 ms): the rifle carried at port
           across the chest and bobbing a frame late, planted feet, the hood tip, antenna and cable
           swinging
@@ -23,8 +23,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           whining (the held extreme), snaps one bolt off from the hip; the kick throws the muzzle up
   attack_c  KNEELING SHOT: drops onto one knee, tucks the rifle in tight and squints down the barrel
           with the lens (the held extreme), fires low and level; the kick rocks him back on his heel
-  hit     light: the head snaps back, the hood tip whips, eye > <
-  die     D1 fling and spin, X eye, the rifle flung wide
+  hit     moves.hit_v2 light (C3): knocked back and down, the hood tip whips, eye > <
+  die     D1 v2 "kneel" (C10): down on his knees with the rifle, a sway back, and he folds forward over it, X eye
 """
 import math
 
@@ -35,6 +35,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -236,14 +237,17 @@ def _lit(n):
 
 
 def _idle(f):
-    # peers along the barrel: the rifle tips up, the head bends to the scope (frames 2-3)
-    peer = [0.0, 0.3, 1.0, 1.0, 0.35, 0.0][f]
-    pose = M.idle_v2(f, STANCE, frames=6, blink=5, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, hold(LOW[0] + 1.5 * peer, LOW[1] + 8.0 * peer, LOW[2] + 22.0 * peer))
-    pose["head"] = dict(pose.get("head", {}), r=pose.get("head", {}).get("r", 0.0) - 9.0 * peer)
-    if f == 2:
+    # item 57 C4 (moves.idle_v3): two breaths at low ready, the muzzle riding them a beat late; on the second he lifts
+    # the rifle to peer along the barrel at the emitter (keys 3-5: it lights on 4, a squint on 5)
+    peer = [0.0, 0.0, 0.0, 0.5, 1.0, 0.7][f]
+
+    def extra(ctx):
+        return merge(hold(LOW[0] + 1.5 * peer, LOW[1] + 8.0 * peer, LOW[2] + 22.0 * peer + 1.2 * ctx["lag"]),
+                     {"head": {"r": -9.0 * peer}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f == 4:
         pose.update(_lit(1))
-    if f == 3:
+    if f == 5:
         pose = merge(pose, KF.glyph("g_squint"))
     return pose
 
@@ -444,26 +448,33 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the muzzle kicks up, the hood tip whips
     def recoil(a):
         up = max(a, 0)
-        return merge(hold(LOW[0] - 2 * up, LOW[1] + 2 * up, LOW[2] + 18 * a),
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * up}, "shin_r": {"r": -26 * up}})
-    return M.hit_light(k, {"torso": {"r": -2.0}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                       face_back=KF.glyph("g_angry") if k == 2 else None)
+        return hold(LOW[0] - 2 * up, LOW[1] + 2 * up, LOW[2] + 18 * a)
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "kneel" (C10): the knees go and he drops onto them with the rifle still in his hands, sways back, then
+# folds forward over it, the muzzle sinking to the ground in front
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+# the rifle in torso space: on screen it tips from level to resting its muzzle on the ground in front as he folds
+GUN_DEG = [0, -2, 22, 4, 42, 96, 80, 92]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    landed = [0, 0, 0, 0, 0.8, 1, 1, 1, 1, 1][k]
-    pose = merge(hold(LOW[0] + 2, LOW[1] + 4 * flail - 3 * landed, LOW[2] + 40 * flail - 76 * landed),
-                 M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        return hold(LOW[0] + 1, LOW[1] - 2 * ctx["knees"], LOW[2] + GUN_DEG[kk])
+    return K2.die_d1v2(k, "kneel", {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       kneel_lu=6.0, skip=("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l"), face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land + 8.0, size_lu=8.0, seed=213, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -478,13 +489,12 @@ def clips():
         base = attack_c if v.name.startswith("attack_c_") else attack_b if v.name.startswith("attack_b_") else attack
         AIMED.check_timing(base, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
         attack_c,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=748, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=748, attack_impact_at=0.5))

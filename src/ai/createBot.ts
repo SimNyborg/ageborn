@@ -19,16 +19,22 @@ import { ScriptedController } from './scripted';
 /**
  * Creates the bot controller for a profile. The concrete type is exposed as `AiBotController`.
  *
- * Item 58 phase B: with `DEPTH_B_LIVE` on, a utility bot plays step 4a's tiers and the phase-in floor for its profile
- * (`depthBRules`); off (today), it is the A7.3 bot, unchanged.
+ * Item 58 phase B: with `DEPTH_B_LIVE` on, a utility bot in a Ladder match (a profile with `arena`, which the game sets
+ * for the Ladder only) plays step 4a's tiers and the phase-in floor for its profile (`depthBRules`); every other bot,
+ * and every bot with the switch off (today), is the A7.3 bot, unchanged.
  */
 export const createBot: CreateBot = (profile, side, seed, content): AiBotController => liveBot(profile, side, seed, content, DEPTH_B_LIVE);
+
+/** Whether phase B's bot plays this profile once the switch is on: a Ladder match, the only mode that sets `arena`. */
+export function isDepthBMatch(profile: Pick<BotProfile, 'arena'>): boolean {
+  return profile.arena !== undefined;
+}
 
 /** `createBot` with the phase B switch as an argument, so tests can play the switched-on game while it is off. */
 export function liveBot(profile: BotProfile, side: Side, seed: number, content: CompiledContent, depthB: boolean): AiBotController {
   const persona = personalityFor(content, profile.generalId);
   if (persona.scripted) return new ScriptedController(profile, side, seed, content);
-  return depthB ? utilityWithRules(profile, side, seed, content, depthBRules(profile)) : new UtilityController(profile, side, seed, content);
+  return depthB && isDepthBMatch(profile) ? utilityWithRules(profile, side, seed, content, depthBRules(profile)) : new UtilityController(profile, side, seed, content);
 }
 
 /**

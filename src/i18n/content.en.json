@@ -11,7 +11,7 @@
       "name": "Pebbler",
       "desc": "Slings rocks over friends. Ricochet: each rock bounces to one more enemy nearby. Hits ground and air.",
       "strong": "Supports at the back and the Beast Caller's pups: each rock bounces to one more.",
-      "weak": "Hide Shield (blocks its rocks), the Atlatl Thrower (outranges it) and the Sabertooth."
+      "weak": "Hide Shield (its rocks land softer), the Atlatl Thrower (outranges it) and the Sabertooth."
     },
     "tuskback": {
       "name": "Tuskback",
@@ -69,9 +69,9 @@
     "bolas_thrower": {
       "name": "Bolas Thrower",
       "desc": "Whirls a three-ball bolas: each hit slows the target 20% for 1.5 s. Ground only.",
-      "sig": { "desc": "Its bolas tangle legs: the target slows by 35% for 2 s and cannot charge." },
+      "sig": { "desc": "Its bolas tangle legs: the target slows by 35% for 2 s and cannot charge." },
       "strong": "Slowing a Tuskback for your Spear Hunters (no charge while slowed), and raiders for a blocker to catch.",
-      "weak": "Hide Shield (blocks its bolas), the Atlatl Thrower (outranges it) and the Sabertooth."
+      "weak": "Hide Shield (its bolas land softer), the Atlatl Thrower (outranges it) and the Sabertooth."
     },
     "woolly_rhino": {
       "name": "Woolly Rhino",
@@ -108,7 +108,7 @@
     "beast_caller": {
       "name": "Beast Caller",
       "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, pay no bounty and always march. Stays behind the front line.",
-      "sig": { "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, always march and join a Pack with other beasts." },
+      "sig": { "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, always march and join a Pack with other beasts." },
       "strong": "Single big hitters: its pups soak the blows.",
       "weak": "The Pebbler's bouncing rocks, the Sabertooth and the Atlatl Thrower."
     },
@@ -127,7 +127,7 @@
     "elk_chieftain": {
       "name": "Elk Chieftain",
       "desc": "Legendary war leader on a giant elk. Its antler sweep hits 2 enemies, the first hit of each fight deals double damage and knocks back, and its war horn gives nearby allies +15% damage.",
-      "sig": { "desc": "Every 12 s its horn rallies the troops around it: they run faster and hit harder for 4 s. Its antlers sweep two." },
+      "sig": { "desc": "Every 12 s its horn rallies the troops around it: they run faster and hit harder for 4 s. Its antlers sweep two." },
       "strong": "Making a wave or a charge land at once.",
       "weak": "Spear Hunter and Boulder Hurler: braced, triple damage."
     },
@@ -135,7 +135,7 @@
     "shield_bearer": {
       "name": "Shield Bearer",
       "desc": "Guard infantry behind a big oval shield: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its big oval shield covers it and the troops just behind from straight shots: javelins and sling stones glance off. Arcs and siege bolts pass." },
+      "sig": { "desc": "Its big oval shield covers it and the troops just behind from straight shots: javelins and sling stones land softer. Arcs and siege bolts pass." },
       "strong": "Straight shots such as the Javelineer, Discus Thrower and Rhodian Slingers; it covers the shooters behind it.",
       "weak": "The Cretan Archer's arcs and the Scorpion's siege bolts: both pass its shield."
     },
@@ -155,8 +155,8 @@
     "discus_thrower": {
       "name": "Discus Thrower",
       "desc": "Spins and hurls a bronze discus that skips on to a second enemy nearby. Hits ground and air.",
-      "strong": "Rhodian Slingers and Hoplite lines: each discus skips to a second enemy.",
-      "weak": "Shield Bearer (blocks its discus), the Cretan Archer (outranges it) and the Amazon Rider."
+      "strong": "Rhodian Slingers and supports at the back: each discus skips to a second enemy.",
+      "weak": "Shield Bearer (its discus lands softer), the Cretan Archer (outranges it) and the Amazon Rider."
     },
     "war_elephant": {
       "name": "War Elephant",
@@ -174,14 +174,14 @@
     "belly_bowman": {
       "name": "Belly Bowman",
       "desc": "Ranged anti-heavy: spans a huge belly-bow and deals triple damage to armored and mech targets, which it shoots first. Weak against light troops. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A stagger or a stun spoils it." },
+      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A stagger or a stun spoils it." },
       "strong": "Heavies and giants: the War Elephant, War Chariot, Bronze Colossus and Hydra.",
-      "weak": "The Hoplite's shield bash (spoils its aim), the Shield Bearer (blocks the bolt) and Rhodian Slingers (bait)."
+      "weak": "The Hoplite's shield bash (spoils its aim), the Shield Bearer (its bolt lands softer) and Rhodian Slingers (bait)."
     },
     "aulos_piper": {
       "name": "Aulos Piper",
       "desc": "Support. Marching tunes make nearby allies move 15% faster. Stays behind the front line.",
-      "sig": { "desc": "Every 10 s a marching tune: nearby allies move 30% faster for 4 s." },
+      "sig": { "desc": "Every 10 s a marching tune: nearby allies move 30% faster for 4 s." },
       "strong": "Getting chariots to their charge sooner and raiders to the gate.",
       "weak": "The Amazon Rider (rides around the front) and the Cretan Archer (reaches the back)."
     },
@@ -259,9 +259,9 @@
     "crossbowman": {
       "name": "Crossbowman",
       "desc": "Cranks a heavy crossbow: slow shots that hit hard, and 25% harder against armored targets. Hits ground and air.",
-      "sig": { "desc": "Cranks and aims for about 1.8 s (a line shows the target), then a heavy bolt, 25% harder against armored targets. A stagger or a stun spoils it. Hits ground and air." },
+      "sig": { "desc": "Cranks and aims for about 1.8 s (a line shows the target), then a heavy bolt, 25% harder against armored targets. A stagger or a stun spoils it. Hits ground and air." },
       "strong": "The Battering Ram and the supports behind the front: its heavy bolt reaches them first.",
-      "weak": "The Footman (blocks its bolt), Squires (bait) and the Kennel Master's hounds."
+      "weak": "The Footman (its bolt lands softer), Squires (bait) and the Kennel Master's hounds."
     },
     "greatsword_knight": {
       "name": "Greatsword Knight",
@@ -290,7 +290,7 @@
     "kennel_master": {
       "name": "Kennel Master",
       "desc": "Summoner: whistles up a War Hound every 9 s at no gold cost, two at a time. Hounds use no population, pay no bounty and always march. Stays behind the front line.",
-      "sig": { "desc": "Whistles up a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters; with a second Kennel Master they hunt as a Pack." },
+      "sig": { "desc": "Whistles up a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters; with a second Kennel Master they hunt as a Pack." },
       "strong": "Back lines and single big hitters: its hounds leap at shooters.",
       "weak": "The Yeoman Archer: its arrows reach it at the back, then pick off the hounds."
     },
@@ -642,7 +642,7 @@
       "name": "Javelineer",
       "desc": "Throws javelins that pierce a second enemy standing close behind the first. Hits ground and air.",
       "strong": "Squads and spearmen in file, such as the Rhodian Slingers and Phalangite: each javelin pierces a second enemy.",
-      "weak": "Shield Bearer (blocks its javelins), the Cretan Archer (outranges it) and the Amazon Rider."
+      "weak": "Shield Bearer (its javelins land softer), the Cretan Archer (outranges it) and the Amazon Rider."
     },
     "war_chariot": {
       "name": "War Chariot",
@@ -666,7 +666,7 @@
     "scorpion": {
       "name": "Scorpion",
       "desc": "Artillery bolt-thrower. Each bolt pierces up to 3 ground enemies in a row. Cannot hit enemies up close.",
-      "sig": { "desc": "Siege range: from very far back it fires a bolt that skewers up to 3 in a row. Cannot hit troops closer than 150, or air. Quarter damage to bases." },
+      "sig": { "desc": "Siege range: from very far back it fires a bolt that skewers up to three in a row. Cannot hit troops closer than 150, or air. Quarter damage to bases." },
       "strong": "Held lines, shield walls and turtles: its bolts pass through shields.",
       "weak": "The Amazon Rider (it cannot hit up close) and the Cretan Archer once the fronts meet."
     },
@@ -683,16 +683,16 @@
     "footman": {
       "name": "Footman",
       "desc": "Sturdy infantry. Shield Wall: takes 25% less damage from ranged attacks. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its kite shield covers it and the troops just behind from straight shots: arrows and crossbow bolts stick in the wood. Arcs pass over." },
+      "sig": { "desc": "Its kite shield covers it and the troops just behind from straight shots: arrows and crossbow bolts lose their bite in the wood. Arcs pass over." },
       "strong": "Straight shots such as the Longbowman and Crossbowman; it covers the troops behind it.",
       "weak": "The Yeoman Archer's arcs, the Flailman's flail, the Mangonel's stones and the Alchemist's flasks."
     },
     "longbowman": {
       "name": "Longbowman",
       "desc": "Long-range archer. Hits ground and air.",
-      "sig": { "desc": "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits ground and air." },
+      "sig": { "desc": "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits ground and air." },
       "strong": "Slowing a Destrier Knight for your Pikemen (no charge while slowed), and raiders for a blocker to catch.",
-      "weak": "Footman (blocks its arrows), the Yeoman Archer (outranges it) and the Kennel Master's hounds."
+      "weak": "Footman (its arrows land softer), the Yeoman Archer (outranges it) and the Kennel Master's hounds."
     },
     "destrier_knight": {
       "name": "Destrier Knight",
@@ -722,7 +722,7 @@
     "ursa_paladin": {
       "name": "Ursa Paladin",
       "desc": "Legendary bear knight. Cleaves two enemies at once, and every 15 s its roar shields nearby allies.",
-      "sig": { "desc": "Every 15 s its roar stuns nearby enemies for 1 s (Legendaries half as long). It cleaves two." },
+      "sig": { "desc": "Every 15 s its roar stuns nearby enemies for 1 s (Legendaries half as long). It cleaves two." },
       "strong": "Clumps, Squires and knights charging together: its roar stuns them.",
       "weak": "Pikeman and Warhammer Sergeant (triple damage), and the Kennel Master's hounds."
     },
@@ -945,7 +945,7 @@
     "tank_rush": { "name": "Tank Rush", "desc": "Two tanks roll out from your front, ramming and knocking back up to 5 ground enemies." },
     "sniper_team": { "name": "Sniper Team", "desc": "A sniper shot locks onto one enemy anywhere on the lane. Epics take half." },
     "point_defense": { "name": "Bottle Rockets", "desc": "Micro-missiles rain on a zone in your half, hitting up to 4 enemies nearest your gate. Hits ground and air." },
-    "stasis_field": { "name": "Pause Button", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
+    "stasis_field": { "name": "Stop Motion", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
     "drone_swarm": { "name": "Air Mail", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
     "emp_blackout": { "name": "Power Cut", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
     "singularity": { "name": "Vacuum", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
@@ -1447,7 +1447,7 @@
     "veteran": { "name": "Veteran", "unlock": "Win 100 battles" },
     "curator": { "name": "Curator", "unlock": "Reach Codex Level 40" },
     "wardens_bane": { "name": "Warden's Bane", "unlock": "Beat The Warden" },
-    "conqueror": { "name": "Conqueror", "unlock": "Earn 27 Conquest stars" },
+    "conqueror": { "name": "Conqueror", "unlock": "Earn 27 Conqueror stars" },
     "ageborn": { "name": "Ageborn", "unlock": "Reach Arena 8" },
     "card_scout": { "name": "Card Scout", "unlock": "Own 100 troop and turret cards" },
     "archivist": { "name": "Archivist", "unlock": "Own every troop and turret card" },

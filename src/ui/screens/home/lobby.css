@@ -46,11 +46,12 @@
     0 0 0 2px #3fc27a,
     0 0 0 4px rgba(15, 18, 24, 0.9);
 }
+/* Nobody yet: no seat colour until the opponent is known, only the ink rim (item 59: no slate ring). */
 .hub-plate__glyph.is-unknown {
   overflow: hidden;
   background: linear-gradient(180deg, #2c3342, #1a1f2a);
   box-shadow:
-    0 0 0 2px #6b7890,
+    0 0 0 var(--ui-rim-w) var(--ui-rim),
     0 0 0 4px rgba(15, 18, 24, 0.9);
 }
 .hub-plate__glyph.is-dim {
@@ -148,7 +149,7 @@
   padding: 1px 7px 1px 8px;
   border-radius: var(--ui-r-pill);
   background: rgba(242, 181, 44, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(242, 181, 44, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-primary-light);
   font: 800 var(--ui-fs-caption) / 1.3 var(--ui-font-text);
   white-space: nowrap;
@@ -170,18 +171,23 @@
   padding: 0 var(--ui-s3);
   border-radius: var(--ui-r-md);
   background: #10141b;
-  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font: 700 var(--ui-fs-caption) / 1.2 var(--ui-font-text);
 }
 .hub-plate__tip {
   animation: hub-plate-swap var(--ui-dur-large) var(--ui-ease-enter) both;
 }
+/* searching: a gold top band; found: a green one, under the plate's one ink rim (item 59: cyan and green outlines) */
 .hub-plate.is-searching {
-  border-color: rgba(90, 209, 255, 0.55);
+  box-shadow:
+    var(--ui-e3),
+    inset 0 3px 0 var(--ui-primary);
 }
 .hub-plate.is-found {
-  border-color: rgba(63, 194, 122, 0.85);
+  box-shadow:
+    var(--ui-e3),
+    inset 0 3px 0 var(--ui-progress);
   /* MR-123: the found player flashes in (0.6 s, then VS). */
   animation: hub-found var(--ui-dur-count-m) var(--ui-ease-out) both;
 }
@@ -196,7 +202,9 @@
   }
   100% {
     transform: scale(1);
-    box-shadow: var(--ui-e3);
+    box-shadow:
+      var(--ui-e3),
+      inset 0 3px 0 var(--ui-progress);
   }
 }
 
@@ -204,7 +212,7 @@
 .hub-plate__foot {
   display: flex;
   padding-top: 6px;
-  border-top: 1px solid rgba(107, 120, 144, 0.28);
+  border-top: var(--ui-rim-w) solid var(--ui-rim);
 }
 
 /* The first-seen caption above the plate (MR-28): what "No clock" means, once. */
@@ -287,7 +295,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px;
-  border: 1px solid rgba(107, 120, 144, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: #10141b;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
@@ -332,12 +340,15 @@
   color: #8fe3b0;
   letter-spacing: 0.02em;
 }
+/* the dot is a drawn green gem, as in the battle's live menu (item 59): the ink line and a top light, no halo */
 .hub-conn i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #3fc27a;
-  box-shadow: 0 0 0 2px rgba(63, 194, 122, 0.3);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1.5px var(--ui-ink);
 }
 .ui-player {
   display: inline-flex;
@@ -391,9 +402,9 @@
 .hub-switch__tag {
   padding: 1px 6px;
   border-radius: var(--ui-r-pill);
-  background: rgba(159, 231, 245, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(159, 231, 245, 0.45);
-  color: #bfefff;
+  background: #2c4a5a;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
+  color: #d6f3ff;
   font: 800 11px / 1.2 var(--ui-font-text);
   letter-spacing: 0.01em;
 }
@@ -401,9 +412,9 @@
 .hub-switch__tag[data-mode='online'],
 .hub-switch__tag[data-mode='ladder'],
 .hub-switch__tag[data-mode='friend'] {
-  background: rgba(63, 194, 122, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(63, 194, 122, 0.6);
-  color: #b4f0cc;
+  background: #1f6b3d;
+  box-shadow: 0 0 0 var(--ui-rim-w) var(--ui-rim);
+  color: #dcf7e6;
 }
 .hub-switch__caret {
   position: absolute;
@@ -539,9 +550,11 @@
   background: radial-gradient(circle, rgba(255, 233, 160, 0.55), rgba(255, 233, 160, 0) 70%);
 }
 
-/* Battle as Cancel while searching: slate, same place and size, no pulse (1.5). */
+/* Battle as Cancel while searching: slate, same place and size, no pulse (1.5). Sentence case: only the hero
+   Battle shouts (item 55 ui-11). */
 .ui-btn.hub-battle.is-cancel .ui-btn__face {
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 /* While searching the tab bar dims and does not respond (leaving Home would cancel). */
 .ui-root:has(.hub.is-searching) .ui-tabbar {
@@ -549,6 +562,22 @@
   filter: grayscale(0.6);
   pointer-events: none;
   transition: opacity var(--ui-dur-medium) var(--ui-ease-standard);
+}
+/* Notched phones in landscape (item 55 P3, REVIEW-3's notch chip). The safe area takes 44-59 px a side
+   (iPhone X to 15 Pro, 812-852 px wide), and the bar's margins grow with it while the dock keeps its 336 px
+   (the 152 px mode button, the 8 px gap and the 176 px Battle), so at 844 x 390 with 47 px a side the tabs ran
+   58 px under the mode button and cut the "R" of Ranked. On Home the tabs take what the row leaves them,
+   never more than their usual width and never under 64 px: 70 px at 812 x 375, 75 px at 844 x 390, 72 px
+   with the Dynamic Island's 59 px at 852 x 393, the usual width wherever the row has room. Phones without a
+   notch keep their tabs, since the room left there is wider than the token. */
+@container ui-root (min-width: 800px) and (max-height: 480px) {
+  .ui-root:has(.hub-dock) .ui-tabbar {
+    --tab-w: clamp(
+      64px,
+      calc((100cqw - 2 * var(--ui-margin) - var(--ui-safe-l) - var(--ui-safe-r) - 336px - 8px) / var(--tab-count)),
+      var(--ui-tab-w)
+    );
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -767,7 +796,7 @@
   padding: var(--ui-s3);
   border-radius: var(--ui-r-md);
   background: linear-gradient(180deg, #232a37, #161b24);
-  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.5);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 .room__codeBox .room__label {
   flex-basis: 100%;
@@ -901,7 +930,7 @@
   height: 52px;
   border-radius: var(--ui-r-sm);
   background: #10141b;
-  box-shadow: inset 0 0 0 2px rgba(107, 120, 144, 0.6);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font: 900 28px / 1 var(--ui-font-display);
 }
@@ -1012,16 +1041,16 @@
   justify-self: end;
   gap: 6px;
   min-width: 0;
-  padding: var(--ui-s4) var(--ui-s3) var(--ui-s3);
-  border: 2px solid rgba(var(--team), 0.85);
+  padding: calc(var(--ui-s4) - 1px) calc(var(--ui-s3) - 1px) calc(var(--ui-s3) - 1px);
+  /* item 59: the panel's ink rim and a hard band in the team colour, not a translucent team outline with a glow */
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background:
     linear-gradient(180deg, rgba(var(--team), 0.38), rgba(var(--team), 0.08) 38%, transparent 60%),
     linear-gradient(180deg, rgba(25, 30, 42, 0.92), rgba(12, 15, 21, 0.94));
   box-shadow:
     var(--ui-e3),
-    0 0 28px rgba(var(--team), 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    inset 0 4px 0 rgb(var(--team));
   animation: ovs-in-l var(--ui-dur-large) var(--ui-ease-out) both;
 }
 .ovs__plate.is-foe {
@@ -1175,7 +1204,7 @@
 /* Online plate details: the search clock in the over row, two short lines under the idle picker. */
 .hub-plate__tier.is-time {
   background: rgba(90, 209, 255, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(90, 209, 255, 0.6);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: #cdf3ff;
   font-variant-numeric: tabular-nums;
 }

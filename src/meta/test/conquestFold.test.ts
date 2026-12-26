@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveDoc, WarPathDifficulty } from '@/contracts';
 import { CONQUEST_FOLD_LIVE, carriedStars, conquerorLevels, conquerorTrack } from '@/content/conquestFold';
-import { applyConquerorMilestones, conquestBoard, settleConquerorMilestones } from '../conquest';
+import { applyConquerorMilestones, closeFoldNotice, conquestBoard, heldConquestStars, settleConquerorMilestones, settleFoldAtTick } from '../conquest';
 import { currentLevelId, levelOpen } from '../warPath';
 import { C, M, TestClock, clock, fresh, matchInput, play, scripted } from './helpers';
 
@@ -170,5 +170,81 @@ describe('the Conquest fold (A18.7.10)', () => {
       expect(settleConquerorMilestones(reached(), C, 0, false).steps).toEqual([]);
       expect(M.tickTimers(s, clock()).conquest.milestonesClaimed).toEqual([9]);
     });
+  });
+});
+
+describe('the fold notice: nothing about the fold arrives without a reason (release review F5)', () => {
+  /** Every Stone, Bronze and Medieval level at 3 stars, no Conquest: the track is at 12, the 9 chest unpaid. */
+  const reached = (): SaveDoc => withStars(scripted(), W.regions.slice(0, 3).flatMap((r) => r.levels), 3);
+  const titleIds = new Set(C.generals.conquest.milestones.flatMap((m) => (m.title ? [m.title] : [])));
+
+  it('a save that held Conquest stars gets the explanation at its first tick, once', () => {
+    const s = withConquest(scripted(4, 2), { kettle: 2, moss: 1 });
+    expect(heldConquestStars(s)).toBe(true);
+    expect(s.foldNotice).toBeUndefined();
+    const t1 = M.tickTimers(s, clock());
+    expect(t1.foldNotice).toEqual({ due: true, explain: true, chests: [], titles: [] });
+    // A second tick (any later load) changes nothing
+    const t2 = M.tickTimers(t1, clock());
+    expect(t2.foldNotice).toEqual(t1.foldNotice);
+    // Closed, it is kept as a record and never comes back
+    const closed = closeFoldNotice(t2);
+    expect(closed.foldNotice).toEqual({ due: false, explain: false, chests: [], titles: [] });
+    expect(closeFoldNotice(closed)).toBe(closed);
+    const t3 = M.tickTimers(closed, clock());
+    expect(t3.foldNotice).toEqual(closed.foldNotice);
+    expect(settleFoldAtTick(closed, C, 0)).toBe(closed);
+  });
+
+  it('a save that never earned a Conquest star gets no notice; a lost Conquest match is no progress', () => {
+    const s = scripted(4, 2);
+    expect(M.tickTimers(s, clock()).foldNotice).toBeUndefined();
+    const lost: SaveDoc = { ...s, conquest: { stars: { pip: [false, false, false] }, milestonesClaimed: [] } };
+    expect(heldConquestStars(lost)).toBe(false);
+    expect(settleFoldAtTick(lost, C, 0)).toBe(lost);
+  });
+
+  it('nothing with the switch off', () => {
+    const s = withConquest(reached(), { kettle: 2 });
+    expect(settleFoldAtTick(s, C, 0, false)).toBe(s);
+  });
+
+  it('a chest the first tick pays is named with its capsule, even for a save that never played Conquest (F3)', () => {
+    const s = reached();
+    const t1 = M.tickTimers(s, clock());
+    const cap = t1.capsules.pending.find((p) => p.kind === 'warPath' && !s.capsules.pending.some((q) => q.id === p.id))!;
+    expect(cap).toBeDefined();
+    expect(t1.foldNotice).toEqual({ due: true, explain: false, chests: [{ stars: 9, capsuleId: cap.id }], titles: [] });
+    // Paid once: a later tick neither pays again nor repeats it
+    expect(M.tickTimers(t1, clock()).foldNotice).toEqual(t1.foldNotice);
+    expect(M.tickTimers(closeFoldNotice(t1), clock()).foldNotice?.due).toBe(false);
+  });
+
+  it('the explanation and the chests it paid share one notice; a Conquest-paid chest is not named again', () => {
+    // pip 3 + kettle 3 + ledger 3 + moss 3 = 12 carried; Conquest paid the 9 chest; own stars lift the track past 18
+    const s = withConquest(withStars(scripted(4, 2), ['wp.gunpowder.l10', 'wp.industrial.l10'], 3), { pip: 3, kettle: 3, ledger: 3, moss: 3 }, [9]);
+    expect(conquerorTrack(s, C).stars).toBe(18);
+    const t1 = M.tickTimers(s, clock());
+    expect(t1.conquest.milestonesClaimed).toEqual([9, 18]);
+    expect(t1.foldNotice?.explain).toBe(true);
+    expect(t1.foldNotice?.chests.map((c) => c.stars)).toEqual([18]);
+    expect(t1.capsules.pending.some((p) => p.id === t1.foldNotice?.chests[0]?.capsuleId)).toBe(true);
+  });
+
+  it('the 27 chest names the Conqueror title; titles it did not give wait for the next result’s line', () => {
+    const all = C.generals.conquest.board.map((b) => b.general);
+    const base = withConquest(scripted(4, 2), Object.fromEntries(all.map((g) => [g, 3])), [9, 18]);
+    // a won match on record, but no Firestarter title yet: earned, not swept by the tick
+    const s: SaveDoc = { ...base, stats: { ...base.stats, wins: 1 }, cosmetics: { ...base.cosmetics, owned: base.cosmetics.owned.filter((id) => id !== 'firestarter' && id !== 'conqueror') } };
+    const t1 = M.tickTimers(s, clock());
+    expect(t1.conquest.milestonesClaimed).toEqual([9, 18, 27]);
+    expect(t1.foldNotice?.titles).toEqual(['conqueror']);
+    expect([...titleIds]).toEqual(['conqueror']);
+    expect(t1.cosmetics.owned).toContain('conqueror');
+    expect(t1.cosmetics.owned).not.toContain('firestarter');
+    // ...and the next result shows it with its usual "new title" step
+    const a = play(t1, 'ladder', 'win');
+    expect(a.rewards).toContainEqual({ kind: 'title', title: 'firestarter' });
+    expect(a.rewards).not.toContainEqual({ kind: 'title', title: 'conqueror' });
   });
 });

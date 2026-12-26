@@ -42,7 +42,7 @@ One query per name, mostly `"<name>" game` or `"<name>" <item kind> game`. The l
 | Pea Shooter (round 1 idea) | Plants vs. Zombies | Not used; Shard Launcher kept |
 | Vacuum | A card in Vampire Crawlers | Kept: plain word, different game type |
 | House Call | An unreleased small Steam game of that title | Kept: common phrase |
-| Power Cut, Sky Ruler, Bottle Rockets, Moon Glass, Pause Button | Nothing close (a City of Heroes card game hero "Bottle Rocket"; a small HTML5 game "Sky Rulers") | Kept |
+| Power Cut, Sky Ruler, Bottle Rockets, Moon Glass, Pause Button (later Stop Motion) | Nothing close (a City of Heroes card game hero "Bottle Rocket"; a small HTML5 game "Sky Rulers") | Kept |
 | Air Mail | A Pokémon move name | Kept: common phrase |
 | Light Fence, Welcome Mat, Heavy Going, Lamp Post | Nothing in games (a D&D homebrew "Welcome Mat of Death") | Kept |
 | Rock Candy | A WarioWare microgame | Kept: common word, a microgame |
@@ -123,7 +123,7 @@ Every name changed in this push, old -> new. The owner can veto any line; the ol
 | Power | Orbital Lance | Sky Ruler |
 | Power | Point Defense Grid | Bottle Rockets |
 | Power | Glass Rain | Moon Glass |
-| Power | Freeze Frame | Pause Button |
+| Power | Freeze Frame | Pause Button (renamed Stop Motion in the R4 release review, F8: it clashed with the HUD pause control) |
 | Fort | Hardlight Barrier | Light Fence |
 | Fort | Void Mine | Welcome Mat |
 | Fort | Grav Mire | Heavy Going |

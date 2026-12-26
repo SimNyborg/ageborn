@@ -505,7 +505,7 @@
    "visualId": "unit.tuskback@woolly_tuskback",
    "name": "Tuskback",
    "heightLu": 104,
-   "widthLu": 119.1,
+   "widthLu": 119.5,
    "pxPerLu": 2.46,
    "feetPx": [
     356,
@@ -683,9 +683,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

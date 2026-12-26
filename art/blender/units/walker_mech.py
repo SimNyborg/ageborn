@@ -10,7 +10,8 @@ big white hammer-fist with a team knuckle plate, fed by a hose that swings; the 
 smaller claw. Bird-like legs (knees bend back) with piston shins and wide clawed feet.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    the hull breathes on its pistons, the antenna twitches, a visor blink
+  idle    idle.large on moves.IDLE_V3_KEYS (item 57 C4): two slow piston strokes; the antenna twitches and the vents
+          puff on the second
   walk    walk v3 clank at ground speed (ANIM_SPEC G7, 62.5 lu/s, 10 frames in 1000 ms): legs by IK
           with planted feet, a hard contact (the hull jolts, the foot pad squashes, the visor
           squints, a vent puff), a deep down, a slow passing with the foot lifted 12 lu, the hull
@@ -24,9 +25,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           aimed forward (the held extreme), then a straight punch, the piston firing out level
   attack_c  LOW BACKHAND SWEEP: drops into a deep crouch, nose down, with the ram swung back low
           behind its legs (the held extreme), then sweeps it forward low and flat (a dust spray)
-  hit     mech: a hard jolt with no squash, a hull panel pops out and back, sparks on the front
-  die     D6 fall-apart: sputters, the antenna pops off, the ram arm drops off at the elbow, the
-          knees buckle and the hull slams down nose first with a smoke puff, X eyes
+  hit     mech (C3 heavy timing): a late, hard jolt with no squash, a hull panel pops out and back, sparks
+  die     the heavy.l table (C2): sputters, the antenna pops off, the ram arm drops off at the elbow (both fly
+          and land, C7), the knees buckle and the hull slams down nose first with smoke and dust, X eyes
 """
 import math
 
@@ -403,14 +404,19 @@ def _stand(bob=0.0, dx=0.0, spread=0.0):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
+    # item 57 C4 (idle.large on moves.IDLE_V3_KEYS): the hull sinks and rises on its pistons in two slow, uneven
+    # strokes, the arms swinging a beat late; on the second stroke the antenna twitches (keys 3-4) and the back vents
+    # puff (key 4)
+    c = -M.IDLE_V3_KEYS[f][0]
+    lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
     pose = merge(_stand(1.3 * c), REST_ARMS, {
         "hull": {"r": 1.2 * c, "z": 0.4 * lag},
         "arm_r": {"r": 3.0 * lag}, "arm_l": {"r": 2.5 * lag},
-        "antenna": {"r": [0, 0, -6, 5, 0, 0][f]},
+        "antenna": {"r": [0, 0, 0, -6, 5, 0][f]},
     })
     if f == 4:
+        pose["steam_back"] = {"show": True, "s": 0.7}
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -601,60 +607,76 @@ def _attack_c():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    pose = merge(_stand(-2.0 * max(a, 0)), REST_ARMS, KF.hit_mech(k, (0, 0, 60)), {
-        "hull": {"r": 6 * a}, "arm_r": {"r": 14 * a}, "arm_l": {"r": 10 * a},
-        "antenna": {"r": 14 * a},
-        "panel": {"x": [-1.0, -2.5, -1.0, 0, 0][k], "y": [-2.0, -4.5, -1.5, 0, 0][k], "r": [8, 22, 6, 0, 0][k]},
-        "hit_spark": {"show": k <= 1},
-        "steam_back": {"show": k in (2, 3), "s": 0.8},
-    })
-    return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
+    # item 57 C3 heavy (moves.hit_beast_v2 timing): the blow lands a step late, a hard jolt with no squash; a hull
+    # panel pops out and back, sparks on the front, the back vents cough
+    def recoil(a, shake):
+        return merge(_stand(-2.0 * max(a, 0)), REST_ARMS, {
+            "hull": {"r": 6 * a, "rz": 2 * shake}, "arm_r": {"r": 14 * a}, "arm_l": {"r": 10 * a},
+            "antenna": {"r": 14 * a},
+            "panel": {"x": [-1.0, -2.5, -1.5, -0.5, 0, 0][k], "y": [-2.0, -4.5, -2.5, -1.0, 0, 0][k],
+                      "r": [8, 22, 12, 4, 0, 0][k]},
+            "hit_spark": {"show": k <= 1},
+            "steam_back": {"show": k in (2, 3), "s": 0.8},
+        })
+    pose = M.hit_beast_v2(k, "heavy", {}, recoil)
+    pose.pop("body", None)                     # no squash on steel
+    g = "g_hurt" if k <= 2 else ("g_angry" if k == 3 else "eyes")
+    return merge(pose, KF.glyph(g))
 
 
-# D6 fall-apart: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY)
-#        sputter sag  pops  arm-off tip  SLAM bounce slump
-D_BOB = [-2.0, -8.0, -12.0, -18.0, -26.0, -34.0, -32.0, -35.0]
-D_DX = [-2.0, -3.0, -2.0, 0.0, 3.0, 6.0, 6.0, 6.0]
-D_HULL = [6.0, 2.0, -4.0, -10.0, -18.0, -26.0, -22.0, -27.0]
-ANT_PATH = [None, None, (2.0, 10.0, -20), (-4.0, 18.0, -70), (-10.0, 12.0, -130), (-16.0, -40.0, -95),
-            (-18.0, -38.0, -92), (-18.0, -41.0, -90)]
-ARM_PATH = [None, None, None, (8.0, -14.0, 30), (16.0, -36.0, 70), (22.0, -54.0, 92), (23.0, -51.0, 86),
-            (24.0, -55.0, 90)]
+# die (item 57 C2/C7, the heavy.l table): the mech falls apart. 8 unique poses in 12 steps: 0 sputter (held); 1 the
+# pistons sag; 2 the antenna pops off (held); 3 the ram arm drops off at the elbow; 4 CONTACT: the knees buckle and
+# the hull slams down nose first (smoke, dust); 5 a bounce; 6-7 it slumps and smokes. The antenna and the arm fly one
+# arc each and land on the ground (C7).
+DIE_NAME = "heavy.l"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+#        sputter sag  pops  arm-off SLAM bounce slump settle
+D_BOB = [-2.0, -8.0, -12.0, -18.0, -34.0, -31.0, -34.5, -35.0]
+D_DX = [-2.0, -3.0, -2.0, 0.0, 6.0, 6.0, 6.0, 6.0]
+D_HULL = [6.0, 2.0, -4.0, -12.0, -26.0, -21.0, -25.0, -27.0]
+ANT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(2.0, 6.0), v0=(-40.0, 110.0), floor_z=-41.0, r0=-20.0,
+                       spin_dps=-240.0, g=1500.0, bounce=0.2, lie_at=-90.0, lie_every=180.0)
+ARM_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(6.0, -8.0), v0=(50.0, 20.0), floor_z=-54.0, r0=56.0,
+                       spin_dps=120.0, g=1500.0, bounce=0.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    feet = legs((STANCE_X["r"] + [0, 2, 4, 6, 8, 10, 10, 10][k], 0.0), (STANCE_X["l"] - [0, 1, 2, 3, 4, 5, 5, 5][k], 0.0),
+    feet = legs((STANCE_X["r"] + [0, 2, 4, 6, 10, 10, 10, 10][k], 0.0), (STANCE_X["l"] - [0, 1, 2, 3, 5, 5, 5, 5][k], 0.0),
                 (D_DX[k], CROUCH + D_BOB[k]))
     pose = merge(feet, arms(-100 + [8, 20, 30, 0, 0, 0, 0, 0][k], -25 + [0, 10, 20, 0, 0, 0, 0, 0][k],
-                            -85 + [10, 25, 45, 60, 70, 80, 78, 80][k], -25 + [0, 5, 10, 15, 20, 25, 25, 25][k]), {
+                            -85 + [10, 25, 45, 60, 80, 76, 79, 80][k], -25 + [0, 5, 10, 15, 25, 25, 25, 25][k]), {
         "hull": {"r": D_HULL[k], "x": [0, 0.8, -0.8, 0, 0, 0, 0, 0][k]},
         "sparks": {"show": k in (0, 3)},
         "hit_spark": {"show": k in (0, 2)},
-        "smoke": {"show": k in (5, 6, 7), "s": [1, 1, 1, 1, 1, 0.8, 1.1, 1.25][k], "z": [0, 0, 0, 0, 0, 0, 3, 6][k]},
+        "smoke": {"show": k >= 4, "s": [1, 1, 1, 1, 0.8, 1.0, 1.1, 1.25][k], "z": [0, 0, 0, 0, 0, 2, 4, 6][k]},
         "panel": {"x": -3.0 * min(1, k), "y": -5.0 * min(1, k), "r": 30 * min(1, k)},
     })
-    if ANT_PATH[k] is not None:
-        x, z, r = ANT_PATH[k]
+    if ANT_FALL[k] is not None:
+        x, z, r = ANT_FALL[k]
         pose["antenna"] = {"hide": True}
         pose["ant_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if ARM_PATH[k] is not None:
-        x, z, r = ARM_PATH[k]
+    if ARM_FALL[k] is not None:
+        x, z, r = ARM_FALL[k]
         pose["fore_r"] = {"hide": True}
         pose["arm_loose"] = {"show": True, "x": x, "z": z, "r": r}
     g = ["g_wide", "g_hurt", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
     return merge(pose, KF.glyph(g))
 
 
+def _die_clip():
+    ov = {6: [M.ground_dust(14.0, size_lu=18.0, seed=191, puffs=6, spread=2.2)]}
+    path = [dict(r=D_HULL[k]) for k in range(8)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=6.0, path=path, overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [M.IDLE_MS_HEAVY] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "walker"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(len(M.HIT_V2["heavy"]["amt"]))], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

@@ -58,9 +58,18 @@ export function BattleScreen(p: {
     // A HUD moment banner (Overdrive, an evolve, a phase, blocked at their gate) holds a new caption back and cuts one
     // on screen (REVIEW-D3V)
     b.setMomentProbe(() => root.current?.querySelector('.hud-moment') != null);
+    // R2F UI S3-6: a first-seen caption counts and starts only with its troops on screen (no view yet: all are)
+    b.setViewProbe((id) => {
+      const v = ui.viewOf(s.sim);
+      const w = root.current?.clientWidth ?? 0;
+      if (!v || w <= 0) return true;
+      const r = v.unitScreenRect(id);
+      return r !== null && r.x + r.w > 0 && r.x < w;
+    });
     return () => {
       b.setTeachingProbe(null);
       b.setMomentProbe(null);
+      b.setViewProbe(null);
     };
   }, [b]);
   const live = b.live;

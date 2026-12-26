@@ -903,8 +903,8 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
 | PLAY S3-3: Medieval L2 (Ledger) −12.5 on the stand-in | GATES reads, then the lead | Same lever and rule. The lead's 10.8 reading is corrected: the cause is spread over cards (the Footman's Cover, the formations), not the Kennel Master. |
 | PLAY S3-4: Stone L4 (Kettle) +11 to +17 easier | lead | Reported (the wolves' F1e nerf). |
 | UI S2-1: the Stagger caption | SIG-CONTENT | "Heavies outlast it" (the sim staggers every target) |
-| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%) |
-| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite; "Weak vs Infantry" comes back |
+| UI S2-2: Cover taught as a stop | SIG-CONTENT | The caption, the Shield Bearer and the Footman say the hit is softer, not stopped (25%). REVIEW round 6 (S3-2): so do the seven drop-1 Weak lines that name a Cover card ("Footman (its arrows land softer)") |
+| UI S2-3: the Discus Thrower's Strong line | SIG-CONTENT | Name the Rhodian Slingers and the supports, not the Hoplite. Corrected in REVIEW round 6 (S3-1): no "Weak vs Infantry" row comes back, because drop 1's measured Weak vs cards are all Ranged and give no Weak class row; the detail shows "Strong vs Support" only |
 | UI S2-5: the War Path teaching node | SIG-CONTENT | Built, not cut: a drop-1 tip on Stone L2 through a new `MetaPatch.warPathLevels` (per level: `teaches`, `botLevel`), teaching "Hold at the flag, then Charge: the run-up builds only on Charge". The same field carries the bot levels. |
 | UI S2-4: the tray tip contradicts the card detail | SIG-UI | `CardInfo` in `Tray.tsx` and the Album tip build their rows with `detailCounterClasses` |
 | ART S2-1: the video's seed table drifted | at R3 | Re-scan on the tree that ships; shot 3 staged with the player's Hold (`video-1.md`) |
@@ -925,6 +925,7 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
   - PLAY S3-2 (Kettle's raids in Short War; changing them now would move his War Path levels, Medieval L1 among them).
   - PLAY S3-6 (the loss tips).
   - UI S3-5, S3-8 and S3-9.
+  - The Discus Thrower's Weak vs Infantry row, if the lead wants one (REVIEW round 6, S3-1): a counter-data change that moves the content.
   - ART S3-3, S3-4, S3-5, S3-7 and S3-8.
 
 **Order:**
@@ -944,3 +945,30 @@ Each of levels 1-5 in Stone, Bronze and Medieval is measured. The rules:
 
   R2F retunes these through each level's opponent card level. The final figures come from GATES' table.
 - **Kettle's first Stone level** got about 11-17 points easier (the wolves' fix).
+
+**GATES' reads and the lead's bot levels** (f2-gates a995d92, `docs/signatures/reports/r2f-gates.md`; drop 1 against live, 200 seeds × 2 sides, drop − live, CIs about ±5-6):
+
+| Level | Stand-in as is | Starter as is | Stand-in at −1 | Starter at −1 | Set |
+|---|---|---|---|---|---|
+| Bronze L3 (Moss) | −7.8 | −14.1 | +4.2 | +2.9 | bot level 2 → 1 |
+| Bronze L5 (Ledger) | −15.6 | −11.9 | −3.5 | −0.8 | bot level 2 → 1 |
+| Medieval L1 (Kettle) | −2.4 | −7.2 [−13.2, −1.3] | +19.5 | +18.0 | kept at 3 |
+| Medieval L2 (Ledger) | −12.5 | −6.1 | +4.4 | +2.4 | bot level 3 → 2 |
+
+- **Medieval L1:** today's setting has the smaller worst gap, and both decks are within ±10. `revert.destrier_knight`
+  closes it fully (+0.4 and −0.6), so the Destrier Knight goes on the first post-switch balance list.
+- **The content hash:** the War Path is not part of it, so drop 1's (d20a3fe7) and drop 2's (8fd22de2) do not move, and
+  no pin moves. GATES' final table names the commit instead.
+- **For the owner:** with these, every early level R2 found harder is within about 4 points of today on both decks.
+  Kettle's Medieval level 1 stays about 2-7 points harder, from the Destrier Knight, and is fixed with the post-switch
+  list. Kettle's first Stone level stays about 11-17 points easier.
+
+**The final War Path table** (f2-gates c11c87e, `r2f-gates.md`; f2-lead 429c3acf with the content's own bot levels,
+Stone, Bronze and Medieval L1-L5, both decks, 200 seeds × 2 sides a row, 24,000 matches, none crashed):
+- **14 of 15 levels are within ±10 of live on both decks.** The three retuned levels read as GATES' lever reads did.
+  The largest harder gap is Medieval L1 on the starter deck, −7.2.
+- **Stone L4 (Kettle) is the one level out:** +11.4 / +12.9, easier on both decks (PLAY S3-4, the wolves' F1e
+  change). It is reported, not retuned: easier is the safe direction for a new player, and the level stays harder
+  than Stone L1-L3.
+- **R2's War Path condition is met:** no early level is more than 10 points harder for a new player. What is left
+  for R2's exit is REVIEW's spot-check of the five UI S2s.

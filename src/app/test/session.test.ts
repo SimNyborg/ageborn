@@ -8,7 +8,8 @@ import { InMemorySaveStore } from '@/contracts/fakes/saveStore';
 import { createFallbackBot } from '../fallbackBot';
 import { withLead } from '../leadSwitch';
 import { generalOpponent, quickBattle } from '../matchSetup';
-import { BattleSessionImpl, HUD_INTERVAL_MS, type BattleSessionOptions } from '../session';
+import { BattleSessionImpl, coveredVisibility, HUD_INTERVAL_MS, type BattleSessionOptions } from '../session';
+import { UPRIGHT_QUERY } from '@/ui/components/upright';
 import { FakeVisibility, ManualScheduler, RecordingView, profile } from './helpers';
 
 const opponent: OpponentSpec = generalOpponent(fakeContent, { generalId: 'pip', displayName: 'AI Pip', tier: 0, level: 1, format: 'short', seed: 1 });
@@ -119,6 +120,39 @@ describe('BattleSession loop (DESIGN B6)', () => {
     s.resume();
     expect(s.status.value).toBe('running');
     s.dispose();
+  });
+
+  it('pauses under the upright cover as under a hidden tab, and starts paused when the phone is upright (item 60)', () => {
+    const subs = new Set<() => void>();
+    const mq = { matches: false, addEventListener: (_t: string, cb: () => void) => subs.add(cb), removeEventListener: (_t: string, cb: () => void) => subs.delete(cb) };
+    const turn = (upright: boolean): void => {
+      mq.matches = upright;
+      for (const cb of [...subs]) cb();
+    };
+    const tab = new FakeVisibility();
+    const visibility = coveredVisibility(tab, UPRIGHT_QUERY, { matchMedia: () => mq as unknown as MediaQueryList });
+    const { s } = fakeSession({ visibility });
+    s.start();
+    turn(true);
+    expect(s.status.value).toBe('paused');
+    expect(s.pauseReason).toBe('hidden');
+    turn(false);
+    expect(s.status.value).toBe('paused');
+    s.resume();
+    // a tab hidden and shown while sideways still pauses; the cover and the tab together report one change each way
+    tab.set(true);
+    expect(s.status.value).toBe('paused');
+    s.resume();
+    tab.set(false);
+    s.dispose();
+    expect(subs.size).toBe(0);
+    expect(tab.listeners).toBe(0);
+    // upright before the clock starts: it starts paused
+    const second = fakeSession({ visibility });
+    turn(true);
+    second.s.start();
+    expect(second.s.status.value).toBe('paused');
+    second.s.dispose();
   });
 
   it("the player's pause before the start (the art wait, G7) pauses at once; the start keeps it paused, Resume runs it", () => {

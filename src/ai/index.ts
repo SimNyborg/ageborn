@@ -5,7 +5,7 @@
  *
  * Bots see only the delayed `Observation` (A7.1) and issue ordinary `Command`s.
  */
-export { createBot, createBotWithRules, liveBot } from './createBot';
+export { createBot, createBotWithRules, isDepthBMatch, liveBot } from './createBot';
 export { AI_RULES, counterDepthSpan, depthBRules, FLOOR_COUNTER_FROM_ARENA, FLOOR_HOME_FROM_MATCHES, parseRules, tierWithSwitchesOff } from './rules';
 export type { AiRuleId, AiRules, HomeTraceEntry } from './rules';
 export type { AiBotController } from './controller';

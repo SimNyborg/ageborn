@@ -66,6 +66,11 @@ export const A14_EFFECT_IDS = new Set([
   // Overrun, Rampage and Spotting
   'fx.burn', 'fx.burn_tick', 'fx.focus_heat', 'fx.backstep_dust', 'fx.tunnel_burst', 'fx.tunnel_mound', 'fx.tunnel_trail',
   'fx.surface_crack', 'fx.trample', 'fx.rampage', 'fx.spot_mark',
+  // Signatures drop 3 (DESIGN A18.17.18, docs/signatures/PLAN-3.md 6.6; track VIEW-3): Fuse, Dive, the hardlight Cover
+  // and the EMP switch, the Sandbag's glance and the primed glint
+  'fx.fuse_charge', 'fx.fuse_blast', 'fx.fuse_dud', 'fx.fuse_hand', 'fx.dive_shadow', 'fx.strafe_line', 'fx.dive_bomb',
+  'fx.strafe_stitch', 'fx.dive_spoiled', 'fx.hardlight_glance', 'fx.sand_glance', 'fx.hardlight_panel', 'fx.hardlight_off',
+  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];

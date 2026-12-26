@@ -550,6 +550,13 @@
     "sig.tunnel.up": { "trauma": 0.12, "particles": [{ "effectId": "fx.tunnel_burst", "count": 1, "priority": 3 }], "sound": "sapper_burst", "soundGapMs": 300 },
     "sig.trample": { "particles": [{ "effectId": "fx.trample", "count": 1, "priority": 2 }], "sound": "overrun_trample", "soundGapMs": 120 },
     "sig.rampage": { "trauma": 0.08, "particles": [{ "effectId": "fx.rampage", "count": 1, "priority": 3 }], "sound": "rampage_roar", "soundGapMs": 300 },
-    "sig.spot.fire": { "particles": [{ "effectId": "fx.spot_mark", "count": 1, "priority": 2 }], "sound": "spot_flare", "soundGapMs": 250 }
+    "sig.spot.fire": { "particles": [{ "effectId": "fx.spot_mark", "count": 1, "priority": 2 }], "sound": "spot_flare", "soundGapMs": 250 },
+    "sig.fuse.blast": { "trauma": 0.1, "particles": [{ "effectId": "fx.fuse_blast", "count": 1, "priority": 3 }] },
+    "sig.fuse.dud": { "particles": [{ "effectId": "fx.fuse_dud", "count": 1, "priority": 2 }] },
+    "sig.dive.bomb": { "trauma": 0.16, "particles": [{ "effectId": "fx.dive_bomb", "count": 1, "priority": 3 }] },
+    "sig.dive.strafe": { "trauma": 0.08, "particles": [{ "effectId": "fx.strafe_stitch", "count": 1, "priority": 3 }] },
+    "sig.dive.spoiled": { "particles": [{ "effectId": "fx.dive_spoiled", "count": 1, "priority": 2 }] },
+    "sig.glance.hardlight": { "particles": [{ "effectId": "fx.hardlight_glance", "count": 1, "priority": 2 }] },
+    "sig.glance.sand": { "particles": [{ "effectId": "fx.sand_glance", "count": 1, "priority": 2 }] }
   }
 }

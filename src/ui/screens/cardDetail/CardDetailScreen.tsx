@@ -512,9 +512,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
       subtitle={
         <span class="cd-sub">
           {tile.cls ? <ClassChip id={tile.cls} legendary={tile.legendary} size="sm" testid="card-class" /> : null}
-          <span class="cd-sub__pill">
+          <span class="cd-sub__pill cd-sub__pill--age" title={t(AGE_SHORT_KEY[def.age])}>
             <AgeGlyph age={def.age} size={16} />
-            {t(AGE_SHORT_KEY[def.age])}
+            <span class="cd-sub__label">{t(AGE_SHORT_KEY[def.age])}</span>
           </span>
           {rarity ? (
             <span class="cd-sub__pill" data-rarity={rarity}>
