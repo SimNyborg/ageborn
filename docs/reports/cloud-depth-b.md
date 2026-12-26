@@ -7,9 +7,9 @@ the row says otherwise, with its 95% interval.
 
 ## Round 4 (2026-12-26)
 
-READY FOR REVIEW: COMMIT_ID the orchestrator's answers to O1 and O2 (`docs/feedback/depth-b.md`): change 5 at +3%,
+READY FOR REVIEW: 8c725699f0ce0b0ed14287ea183035494cc27ae7 the orchestrator's answers to O1 and O2 (`docs/feedback/depth-b.md`): change 5 at +3%,
 the anchors and level edge refitted for it, criterion 3 rerun, and phase B for the Ladder only; based on
-main-ipy06f 6eadb2dc.
+main-ipy06f 6eadb2dc and merged with d410a4a9.
 
 ### O1: +3% against +3.5%
 
@@ -90,7 +90,9 @@ did not measure it, as the brief names only these two.
   and the War Path's bots alike, and R2F tuned the War Path with both sides at the level's bot level, where the step
   cancels out.
 
-Checks: CHECKS.
+Checks: typecheck, `npm run lint`, the whole vitest suite (562 files, 11,109 tests) and `npm run build` before the
+merge; after merging main-ipy06f d410a4a9 (one UI file), typecheck and `src/app`, the touched suites, the goldens and
+`tests/integrity` (72 files, 644 tests).
 
 ## Round 3 (2026-12-26)
 
