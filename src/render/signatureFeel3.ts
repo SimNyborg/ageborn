@@ -392,7 +392,7 @@ export class Drop3Overlay {
 
   /**
    * Primed (A18.17.18): one shared glint at the card's anchor while its cycle is ready, kept at `primedPx` on screen.
-   * The anchors are the view's own table until ART-3's (`PRIMED_ANCHORS`).
+   * The anchors are ART-3's, measured on the rigs (`PRIMED_ANCHORS`).
    */
   private updatePrimed(gameDt: number): void {
     if (this.state.primed.size === 0 && this.glints.size === 0) return;

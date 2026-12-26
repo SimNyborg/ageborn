@@ -102,6 +102,7 @@
       "glanceGapMs": 70,
       "chargeLeanDeg": 7,
       "lockRippleMs": 40,
+      "formedSlamMs": 80,
       "glanceShudder": { "on": true, "gapMs": 260 },
       "formationShow": { "afterMs": 250, "lingerMs": 500 },
       "warCryMuteMs": 600,

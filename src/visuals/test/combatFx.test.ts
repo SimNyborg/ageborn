@@ -127,6 +127,18 @@ describe('fx.land_dust and fx.clash_dust (A4, A6)', () => {
     expect(runOut(play('fx.clash_dust', { widthLu: 200 }))).toBeLessThan(2000);
   });
 
+  it("`delayMs` holds the landing dust back (a formation's lock dust lands on its pose's slam, d3-art nit 1)", () => {
+    const e = play('fx.land_dust', { size: 0, delayMs: 80 });
+    e.update(16);
+    expect(sprites(e.root).length).toBe(0);
+    e.update(48);
+    expect(sprites(e.root).length).toBe(0);
+    e.update(32);
+    e.update(16);
+    expect(sprites(e.root).length).toBeGreaterThan(0);
+    expect(runOut(e)).toBeLessThan(1500);
+  });
+
   it('the clash\'s flat rings are their own short effect (the view lays it on the ground); the curtain has none (review A, S4)', () => {
     const k = { flash: () => ({}), ring: (s: number) => ({ sprite: 'ring', s }), smoke: () => ({}), sparks: () => ({}), dust: () => ({}), chunks: () => ({}), bloom: () => ({}), scorch: () => ({}) } as unknown as Parameters<typeof clashRingRecipe>[0];
     expect(clashRingRecipe(k, 200, false, false).sprites).toHaveLength(2);

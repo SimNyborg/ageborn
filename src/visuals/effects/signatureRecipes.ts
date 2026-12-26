@@ -17,8 +17,9 @@
  * - `fx.hardened_clink` `{ dir, mat, tier }` at the contact point: a dull grey star and ring as big as the impact
  *   they replace, a few slow sparks or a tuft of hide: a small hit Hardened cut (the contact spark of light and medium
  *   hits; F1: as big as an impact, so it reads in a melee).
- * - `fx.shatter` `{ dir, mat, pop, size }` at the contact point: a crack star, shield shards along the blow, and with
- *   `pop: 1` a shield bubble bursting into pale shards.
+ * - `fx.shatter` `{ dir, mat, pop, size }` at the contact point: a crack star, shield shards along the blow, two or three
+ *   big dark chunks of the shield's own material (plank or plate) thrown up over the pile, and with `pop: 1` a shield
+ *   bubble bursting into pale shards.
  * - `fx.aim_line` `{ side, durationMs }` on an aimed shot's target: brackets closing in over the aim. The line from the
  *   weapon to the target is drawn by the battle view (A18.17.10).
  * - `fx.shove_dust` `{ dir, size, distance }` at the shoved troop's feet: dust skating along the push and two furrows
@@ -112,6 +113,24 @@ const MINT_PALE = 0xd6f4e6;
 const GOLD_PALE = 0xf6eacc;
 /** Shield and hide shards by `mat` (hide, wood, bronze, metal, stone). */
 const MAT_TINT: readonly number[] = [0xcabba0, 0xb39c7e, 0xb8a27c, 0xbcc0c4, 0x9a9288];
+/**
+ * ART S3-4: the big shatter chunks by `mat`, darker than the shards and the white impact so the break reads as the
+ * shield's material: hide, wood, bronze, metal, stone (each under the colour rule's saturation cap).
+ */
+const CHUNK_TINT: readonly number[] = [0x8c7c66, 0x7d6650, 0x8f7d5e, 0x868d94, 0x7f786e];
+/** The chunk's shape by `mat`: a plank for hide and wood, a bent plate for bronze, metal and stone. */
+const CHUNK_PART: readonly string[] = ['fx.sig.p.chunkPlank', 'fx.sig.p.chunkPlank', 'fx.sig.p.chunkPlate', 'fx.sig.p.chunkPlate', 'fx.sig.p.chunkPlate'];
+/**
+ * The chunks' throws (deg; 0 along the blow, -90 up): one back over the striker, one straight up, one on along the
+ * blow. The contact point sits low on the bodies, so they leave it fast and high (about 100 lu up, against the sky at
+ * phone size) to clear the heads of a three-body pile instead of drowning in it, then drop back. Lite keeps the first
+ * two.
+ */
+const CHUNK_THROWS: readonly (readonly [number, number])[] = [
+  [-114, -104],
+  [-95, -85],
+  [-76, -66],
+];
 
 // ---------------------------------------------------------------------------------------------
 // Parts (effect pieces; white unless noted, tinted per use)
@@ -159,6 +178,22 @@ part('fx.sig.p.crack', [
 part('fx.sig.p.shard', [
   { d: poly([-3.4, -2.2, 3.2, -1.6, 2.0, 2.6, -2.6, 1.8]), zone: 'white', line: 0.9 },
   { d: poly([-3.0, -1.8, 2.8, -1.3, 2.5, -0.5, -2.8, -0.9]), zone: 'white', line: 0, shade: false, light: false, alpha: 0.55 },
+]);
+
+/**
+ * ART S3-4 (R3 round 2): a big chunk of a broken shield, about 17 lu long (drawn at 1.4x), so the break reads at phone
+ * size in a pile of bodies, apart from the white impact star in size and colour. A splintered plank (hide and wood
+ * shields) with two grain lines; a bent plate (bronze, metal, stone) with its rim and a rivet. White and greys, tinted
+ * by material (`CHUNK_TINT`), with an ink outline.
+ */
+part('fx.sig.p.chunkPlank', [
+  { d: poly([-8.2, -2.4, -3.0, -3.1, 1.5, -2.7, 5.2, -3.3, 8.6, -1.5, 6.7, -0.4, 8.8, 0.9, 5.9, 1.6, 7.1, 2.9, 2.0, 2.9, -2.6, 3.3, -8.0, 2.5, -6.6, 0.6, -8.8, -0.6]), zone: 'white', line: 1.5 },
+  { d: join(rrect(-6.2, -1.5, 10.2, 0.6, 0.3), rrect(-4.6, 0.9, 9.0, 0.55, 0.27)), zone: '#8a8a8a', line: 0, shade: false, light: false },
+]);
+part('fx.sig.p.chunkPlate', [
+  { d: poly([-6.6, -4.3, -1.0, -5.8, 4.9, -5.1, 6.8, -1.6, 4.1, 0.6, 5.6, 3.5, 1.0, 5.6, -2.3, 3.1, -5.1, 4.7, -7.0, 0.8]), zone: 'white', line: 1.5 },
+  { d: poly([-6.6, -4.3, -1.0, -5.8, 4.9, -5.1, 5.6, -3.4, -0.8, -3.9, -6.0, -2.6]), zone: '#9a9a9a', line: 0, shade: false, light: false },
+  { d: circle(2.6, -4.5, 0.75), zone: '#6a6a6a', line: 0, shade: false, light: false },
 ]);
 
 /** The lit crescent of a shield face taking a hit (faces +x). */
@@ -406,6 +441,8 @@ export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.zoneEdge',
   'fx.sig.p.crack',
   'fx.sig.p.shard',
+  'fx.sig.p.chunkPlank',
+  'fx.sig.p.chunkPlate',
   'fx.sig.p.shieldFace',
   'fx.sig.p.skid',
   'fx.sig.p.bracket',
@@ -999,6 +1036,13 @@ export function shatterRecipe(k: FxKit, mat: number, pop: boolean, size: number,
     { sprite: 'fx.sig.p.shard', count: n(6), life: [420, 680], speed: [120 * s * v, 240 * s * v], angle: [-82, 12], spread: 3, gravity: 760, scale: [1.15 * s, 0.95 * s], alpha: [1, 0.25], spin: reduce ? [-90, 90] : [-760, 760], tint },
     { ...k.dust(n(2), 0.7 * s), angle: [-150, -30], speed: [30 * v, 80 * v] },
   ];
+  // ART S3-4: two or three big dark chunks of the shield itself, thrown high over the pile and tumbling down. They are
+  // the victim's shield, so their size and throw do not follow the striker's body class (`s`)
+  const chunk = CHUNK_PART[mat] ?? 'fx.sig.p.chunkPlank';
+  const chunkTint = CHUNK_TINT[mat] ?? 0x7d6650;
+  for (const angle of CHUNK_THROWS.slice(0, lite ? 2 : 3)) {
+    particles.push({ sprite: chunk, count: 1, life: [640, 700], speed: [500 * v, 560 * v], angle, spread: 2, gravity: 1400, scale: [1.4, 1.25], alpha: [1, 0.55], spin: reduce ? [-60, 60] : [-380, 380], tint: chunkTint });
+  }
   if (pop) particles.push({ sprite: 'fx.p.shard', count: n(6), life: [240, 400], speed: [80 * v, 170 * v], angle: [-180, 180], spread: 4 * s, gravity: 180, scale: [1, 0.5], alpha: [1, 0], spin: reduce ? [0, 0] : [-360, 360], tint: 0xeef8fc });
   return { id: `fx.shatter/${SIG_MATS[mat] ?? 'wood'}${pop ? '/pop' : ''}/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 700, sprites, particles };
 }
