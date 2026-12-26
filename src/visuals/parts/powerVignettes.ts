@@ -104,7 +104,9 @@ const aspis = (field: string, motif: string, motifZone: string): LayerDef[] => [
   { d: arcBand(0, 0, 13.4, 15.2, 200, 260), zone: '#f4dca0', line: 0, shade: false, light: false },
 ];
 part('vig.aspis.a', aspis('#e9dcbc', 'M-6 -7C2 -9 8 -3 7 4C6 9 0 11 -5 9C1 7 3 3 2 -1C1 -4 -2 -6 -6 -7Z', '#8e2a4a'));
-part('vig.aspis.b', aspis('#8e2a4a', join(arcBand(0, 0, 4.6, 7.4, 0, 360), circle(0, 0, 2.2)), '#d9a650'));
+// The centre shield carries a bold lambda, the Spartan blazon: a ring and dot read as an archery target with the
+// glancing arrow on it (REVIEW round 1, FIX 2).
+part('vig.aspis.b', aspis('#8e2a4a', poly([-7.2, 7.4, -3.4, 7.4, 0, -2.2, 3.4, 7.4, 7.2, 7.4, 1.9, -8.2, -1.9, -8.2]), '#d9a650'));
 part('vig.aspis.c', aspis('#2f2a2b', join(blob([-8, 0, -3, -4.4, 3, -4.4, 8, 0, 3, 4.4, -3, 4.4], 0.7)), '#e9dcbc'));
 /** A hoplite's spear (dory): an ash shaft and a bronze leaf blade, pointing up (+y is down). Butt at 0. */
 part('vig.dory', [
