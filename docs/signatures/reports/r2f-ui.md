@@ -78,7 +78,7 @@ Without the patch, `tsc -p tsconfig.json` is clean on the committed tree. The re
 **Screenshots.** Dev server, `?dev=1&sig=1`, at three sizes: 844 x 390, 844 x 390 with a 47 px safe area (left and right, 21 px at the bottom), and 1280 x 720. No page or console errors. Kept here as WebP:
 - **Tray tip** (`tip_tuskback_{phone,notch,desktop}.webp`): long-press on the Tuskback in a quick battle shows "Strong vs Support, Weak vs Anti-heavy". On main it said Strong vs Infantry, Support.
   - With the notch, the tip moves in with the tray and stays whole.
-  - The tips of the Bonker, the Pebbler and the Spear Hunter were captured too. Their rows have no Strong or Weak line contradicting them, so they did not change.
+  - The tips of the Bonker, the Pebbler and the Spear Hunter were captured too (in `S/sig-ui/r2f/shots/`). For every Stone card, the unit test checks that the tray's rows equal the card detail's.
 - **Album tip and card detail** (`album_tip_tuskback_phone.webp`, `detail_tuskback_phone.webp`): both say Strong vs Support, Weak vs Anti-heavy.
 - **Hide Shield** (`album_tip_hide_shield_desktop.webp`, `detail_hide_shield_desktop.webp`): both say Weak vs Heavy.
 
