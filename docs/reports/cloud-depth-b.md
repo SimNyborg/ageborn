@@ -5,6 +5,11 @@ as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner
 +3.5%, bot card level ±2 shown on VS). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
+DONE (2026-12-26): REV-DEPTH-B passed rounds 2 and 3 (merge-ready aa38e774cbd649113b0d06bdef328fabe60da1d4); no
+review or feedback arrived in the 4 hours after round 3. Everything is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`,
+off). Open: the owner's O1 (+3.5% or +3% a level) and O2 (phase B's bots outside the Ladder), and the level step's call
+sites in `docs/requests/depth-b-level-step.md` (P5, WP8, WP11). Change 4, change 6 and phase C wait.
+
 ## Round 3 (2026-12-26)
 
 READY FOR REVIEW: aa38e774cbd649113b0d06bdef328fabe60da1d4 round 2's four nits (REV-DEPTH-B round 2 PASS at fdb001f4); main-ipy06f merged in.
