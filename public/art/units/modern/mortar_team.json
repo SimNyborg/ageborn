@@ -74,7 +74,7 @@
   },
   "mortar_team_idle_01_team": {
    "frame": {
-    "x": 364,
+    "x": 365,
     "y": 124,
     "w": 84,
     "h": 105
@@ -170,7 +170,7 @@
   },
   "mortar_team_idle_03_team": {
    "frame": {
-    "x": 562,
+    "x": 563,
     "y": 124,
     "w": 83,
     "h": 104
@@ -266,7 +266,7 @@
   },
   "mortar_team_idle_05_team": {
    "frame": {
-    "x": 757,
+    "x": 758,
     "y": 124,
     "w": 86,
     "h": 102
@@ -290,7 +290,7 @@
   },
   "mortar_team_walk_00": {
    "frame": {
-    "x": 722,
+    "x": 725,
     "y": 443,
     "w": 97,
     "h": 90
@@ -314,7 +314,7 @@
   },
   "mortar_team_walk_00_team": {
    "frame": {
-    "x": 351,
+    "x": 482,
     "y": 728,
     "w": 82,
     "h": 84
@@ -338,7 +338,7 @@
   },
   "mortar_team_walk_01": {
    "frame": {
-    "x": 319,
+    "x": 321,
     "y": 543,
     "w": 99,
     "h": 88
@@ -362,7 +362,7 @@
   },
   "mortar_team_walk_01_team": {
    "frame": {
-    "x": 219,
+    "x": 189,
     "y": 817,
     "w": 82,
     "h": 81
@@ -386,7 +386,7 @@
   },
   "mortar_team_walk_02": {
    "frame": {
-    "x": 615,
+    "x": 618,
     "y": 443,
     "w": 103,
     "h": 93
@@ -458,7 +458,7 @@
   },
   "mortar_team_walk_03_team": {
    "frame": {
-    "x": 437,
+    "x": 568,
     "y": 728,
     "w": 82,
     "h": 84
@@ -506,7 +506,7 @@
   },
   "mortar_team_walk_04_team": {
    "frame": {
-    "x": 2,
+    "x": 103,
     "y": 817,
     "w": 82,
     "h": 83
@@ -530,7 +530,7 @@
   },
   "mortar_team_walk_05": {
    "frame": {
-    "x": 634,
+    "x": 764,
     "y": 728,
     "w": 101,
     "h": 83
@@ -554,7 +554,7 @@
   },
   "mortar_team_walk_05_team": {
    "frame": {
-    "x": 411,
+    "x": 381,
     "y": 817,
     "w": 83,
     "h": 79
@@ -578,7 +578,7 @@
   },
   "mortar_team_walk_06": {
    "frame": {
-    "x": 91,
+    "x": 93,
     "y": 543,
     "w": 105,
     "h": 89
@@ -626,7 +626,7 @@
   },
   "mortar_team_walk_07": {
    "frame": {
-    "x": 305,
+    "x": 306,
     "y": 443,
     "w": 103,
     "h": 94
@@ -650,7 +650,7 @@
   },
   "mortar_team_walk_07_team": {
    "frame": {
-    "x": 264,
+    "x": 395,
     "y": 728,
     "w": 83,
     "h": 84
@@ -794,7 +794,7 @@
   },
   "mortar_team_attack_02_team": {
    "frame": {
-    "x": 422,
+    "x": 424,
     "y": 543,
     "w": 91,
     "h": 88
@@ -1082,7 +1082,7 @@
   },
   "mortar_team_attack_08_team": {
    "frame": {
-    "x": 517,
+    "x": 519,
     "y": 543,
     "w": 90,
     "h": 88
@@ -1130,7 +1130,7 @@
   },
   "mortar_team_attack_09_team": {
    "frame": {
-    "x": 703,
+    "x": 705,
     "y": 543,
     "w": 85,
     "h": 88
@@ -1202,7 +1202,7 @@
   },
   "mortar_team_hit_00": {
    "frame": {
-    "x": 200,
+    "x": 202,
     "y": 543,
     "w": 115,
     "h": 88
@@ -1226,7 +1226,7 @@
   },
   "mortar_team_hit_00_team": {
    "frame": {
-    "x": 305,
+    "x": 275,
     "y": 817,
     "w": 102,
     "h": 79
@@ -1250,7 +1250,7 @@
   },
   "mortar_team_hit_01": {
    "frame": {
-    "x": 192,
+    "x": 193,
     "y": 443,
     "w": 109,
     "h": 94
@@ -1274,8 +1274,8 @@
   },
   "mortar_team_hit_01_team": {
    "frame": {
-    "x": 739,
-    "y": 728,
+    "x": 2,
+    "y": 817,
     "w": 97,
     "h": 83
    },
@@ -1322,7 +1322,7 @@
   },
   "mortar_team_hit_02_team": {
    "frame": {
-    "x": 611,
+    "x": 613,
     "y": 543,
     "w": 88,
     "h": 88
@@ -1418,7 +1418,7 @@
   },
   "mortar_team_hit_04_team": {
    "frame": {
-    "x": 792,
+    "x": 794,
     "y": 543,
     "w": 84,
     "h": 88
@@ -1466,7 +1466,7 @@
   },
   "mortar_team_die_00_team": {
    "frame": {
-    "x": 275,
+    "x": 276,
     "y": 124,
     "w": 85,
     "h": 105
@@ -1540,15 +1540,15 @@
    "frame": {
     "x": 172,
     "y": 124,
-    "w": 99,
+    "w": 100,
     "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 203,
     "y": 137,
-    "w": 99,
+    "w": 100,
     "h": 106
    },
    "sourceSize": {
@@ -1564,15 +1564,15 @@
    "frame": {
     "x": 104,
     "y": 443,
-    "w": 84,
+    "w": 85,
     "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 203,
     "y": 133,
-    "w": 84,
+    "w": 85,
     "h": 96
    },
    "sourceSize": {
@@ -1586,7 +1586,7 @@
   },
   "mortar_team_die_03": {
    "frame": {
-    "x": 649,
+    "x": 650,
     "y": 124,
     "w": 104,
     "h": 102
@@ -1612,15 +1612,15 @@
    "frame": {
     "x": 2,
     "y": 543,
-    "w": 85,
+    "w": 87,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 203,
     "y": 138,
-    "w": 85,
+    "w": 87,
     "h": 90
    },
    "sourceSize": {
@@ -1634,7 +1634,7 @@
   },
   "mortar_team_die_04": {
    "frame": {
-    "x": 452,
+    "x": 453,
     "y": 124,
     "w": 106,
     "h": 104
@@ -1658,17 +1658,17 @@
   },
   "mortar_team_die_04_team": {
    "frame": {
-    "x": 412,
+    "x": 413,
     "y": 443,
-    "w": 82,
+    "w": 83,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
+    "x": 205,
     "y": 135,
-    "w": 82,
+    "w": 83,
     "h": 94
    },
    "sourceSize": {
@@ -1682,17 +1682,17 @@
   },
   "mortar_team_die_05": {
    "frame": {
-    "x": 498,
+    "x": 500,
     "y": 443,
-    "w": 113,
+    "w": 114,
     "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
+    "x": 197,
     "y": 150,
-    "w": 113,
+    "w": 114,
     "h": 93
    },
    "sourceSize": {
@@ -1706,17 +1706,17 @@
   },
   "mortar_team_die_05_team": {
    "frame": {
-    "x": 523,
+    "x": 654,
     "y": 728,
-    "w": 107,
+    "w": 106,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 206,
     "y": 146,
-    "w": 107,
+    "w": 106,
     "h": 83
    },
    "sourceSize": {
@@ -1730,18 +1730,18 @@
   },
   "mortar_team_die_06": {
    "frame": {
-    "x": 88,
-    "y": 817,
+    "x": 264,
+    "y": 728,
     "w": 127,
-    "h": 81
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 163,
+    "y": 160,
     "w": 127,
-    "h": 81
+    "h": 84
    },
    "sourceSize": {
     "w": 393,
@@ -1754,18 +1754,18 @@
   },
   "mortar_team_die_06_team": {
    "frame": {
-    "x": 631,
+    "x": 601,
     "y": 817,
-    "w": 119,
-    "h": 69
+    "w": 121,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 159,
-    "w": 119,
-    "h": 69
+    "x": 207,
+    "y": 156,
+    "w": 121,
+    "h": 72
    },
    "sourceSize": {
     "w": 393,
@@ -1778,18 +1778,18 @@
   },
   "mortar_team_die_07": {
    "frame": {
-    "x": 498,
+    "x": 468,
     "y": 817,
     "w": 129,
-    "h": 75
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 169,
+    "y": 167,
     "w": 129,
-    "h": 75
+    "h": 77
    },
    "sourceSize": {
     "w": 393,
@@ -1802,18 +1802,18 @@
   },
   "mortar_team_die_07_team": {
    "frame": {
-    "x": 754,
+    "x": 726,
     "y": 817,
-    "w": 117,
-    "h": 63
+    "w": 118,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 166,
-    "w": 117,
-    "h": 63
+    "x": 212,
+    "y": 163,
+    "w": 118,
+    "h": 66
    },
    "sourceSize": {
     "w": 393,

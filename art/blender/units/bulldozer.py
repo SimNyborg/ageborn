@@ -20,8 +20,8 @@ Animation (ANIM_SPEC G6 tracked, appendix B vehicles):
   attack_b  TILT SCOOP: the blade drops to the ground with the nose dipped (the held extreme, holdLoop) and
             scoops up and forward in a rising heave, dirt flying over the blade
   hit       vehicle, heavy (C3): a suspension bounce a step late, the driver ducks, the pennant whips
-  die       vehicle table, heavy end (C12): it hops and hangs, drops back hard tilted on a snapped track,
-            the blade askew, black smoke; the driver scrambles out and runs
+  die       vehicle table, heavy end (C12, C10): the blade bites into the ground and the rear rears up, hangs,
+            drops back hard; the stack coughs one puff and dies, and the driver slumps over his levers
 
 Art round W3 (the detail standard): damage spots and the fire and smoke places (item 40).
 """
@@ -381,49 +381,46 @@ def _hit(k):
     return pose
 
 
-# die (item 57 C12, the vehicle table at its heavy end; C10): wreck and bail. Struck, the dozer hops nose up and hangs,
-# the driver already scrambling out; it drops back hard onto a snapped track, tilted, the blade askew, and rocks;
-# the driver runs off flapping his arms while it smokes. (The Behemoth Tank keeps its own sinking death.)
+# die (item 57 C12, the vehicle table at its heavy end; C10): the dozer dies on its own kit, not the Behemoth's bail.
+# Struck, the blade drops and bites into the ground with a wave of dirt; the dozer pitches over its blade and the rear
+# rears up off the ground and hangs, the driver thrown forward against his levers; the rear drops back hard (the
+# contact step, dust under the tracks), rocks once, the stack coughs one last puff and dies, and the driver slumps over
+# the levers. No smoke cloud and nobody bails: the machine has simply stopped.
 DIE_NAME = "vehicle"
 DIE_TEMPO = 1.3        # a hulking machine: the slow end of the table
-#       jolt  hop  hang  drop CONTACT rock settle burn
-D_BX = [-3.0, -6.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0]
-D_BZ = [2.0, 7.0, 8.0, 3.0, 0.0, 1.5, 0.0, 0.0]
-D_HR = [6.0, 9.0, 10.0, 2.0, -6.0, -8.0, -7.0, -7.0]
-D_Q = [0.06, 0.04, 0.02, 0.0, -0.12, 0.04, -0.02, -0.04]
-B_PATH = [None, None, (-8, 50, 20), (-26, 58, 40), (-46, 32, 25), (-62, 0, 0), (-70, 1.5, 0), (-80, 0, 4)]
-B_RUN = [0, 0, 0.9, 1.0, 0.6, -0.6, 0.8, -0.8]
-B_WAVE = [0, 0, 10, -10, 30, 120, 40, 130]
+PIVOT = (46.0, 0.0, 0.0)  # the blade's cutting edge: the hull pitches over it
+#       jolt  bite  REAR  hang  CONTACT rock settle still
+D_R = [-2.0, -10.0, -19.0, -21.0, -3.0, 1.5, -0.8, 0.0]       # nose up +: the rear rears up (at most 30 a step)
+D_Q = [0.03, 0.0, 0.0, 0.0, -0.10, 0.04, -0.02, 0.0]
+D_BLADE = [6.0, 14.0, 17.0, 17.0, 12.0, 9.0, 10.0, 10.0]     # blade down +: it digs in and stays in
+D_SLUMP = [0.0, 0.0, 0.0, 0.0, 0.3, 0.7, 1.0, 1.0]
 
 
 def _die(k):
-    pose = merge(_tracks(0, False), {
-        "body": dict(squash(D_Q[k]), x=D_BX[k], z=D_BZ[k]),
-        "hull": {"r": D_HR[k]},
-        "arms": {"r": [4, 10, 12, 16, 20, 20, 20, 20][k], "rx": [0, 4, 6, 8, 10, 10, 10, 10][k]},
-        "wreck": {"show": k >= 4, "s": [1, 1, 1, 1, 0.9, 1.15, 1.35, 1.55][k], "z": [0, 0, 0, 0, 0, 4, 9, 14][k]},
-        "snap": {"show": k >= 4},
-        "exhaust": {"show": k in (0, 1, 2), "s": 1.3},
+    sl = D_SLUMP[k]
+    thrown = [0.0, 0.4, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0][k]
+    pose = merge(_tracks(0, False), M.body_about(PIVOT, r=D_R[k], q=D_Q[k]), {
+        "arms": {"r": D_BLADE[k]},
+        "dirt": {"show": k in (1, 2, 3), "s": [1, 0.7, 1.0, 1.1, 1, 1, 1, 1][k]},
+        "exhaust": {"show": k == 5, "s": 1.35, "z": 2.0},
+        "cmdr": {"r": -10 * thrown - 30 * sl, "z": -1.0 * thrown - 3.0 * sl, "x": 1.5 * thrown + 1.0 * sl},
+        "c_head": {"r": -6 * thrown - 18 * sl},
+        "c_arm": {"r": 12 * sl},
     })
-    bp = B_PATH[k]
-    if bp is None:
-        pose["cmdr"] = {"z": [0, 4][k], "r": [0, -6][k]}
-    else:
-        x, z, r = bp
-        pose["cmdr"] = {"hide": True}
-        pose = merge(pose, {"bail": {"show": True, "x": x, "z": z, "r": r, "rz": 180.0 if k >= 5 else 0.0}},
-                     KM.run_pose("bail", B_RUN[k], B_WAVE[k]))
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 3:
+    elif k < 4:
         pose = merge(pose, F.expr("yell"), {"brow": {"z": 1.6}})
+    elif k >= 5:
+        pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(-10.0, size_lu=16.0, seed=187, puffs=6, spread=2.0)]}
-    path = [dict(r=r, rx=0.0) for r in D_HR]
-    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-10.0, path=path,
+    ov = {1: [M.ground_dust(BLADE_X + 6.0, size_lu=10.0, seed=186, puffs=4, spread=1.4)],
+          4: [M.ground_dust(-24.0, size_lu=16.0, seed=187, puffs=6, spread=2.0)]}
+    path = [dict(r=r, rx=0.0) for r in D_R]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-24.0, path=path,
                       overlays=ov, tempo=DIE_TEMPO)
 
 

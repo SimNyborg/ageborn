@@ -10,7 +10,9 @@ pressure gauge, side grips and a long fluted steel bit with a hard point.
 of sparks, and to stomp along with the drill on his shoulder and the hose swinging."
 
 Animation (ANIM_SPEC G1 stomp, appendix B for a spear-like thrust weapon):
-  idle      revs the drill (a little bit spin ring), checks the gauge, blink
+  idle      moves.idle_v3 (item 57 C4): revs the drill on the first breath (a puff from the vent), checks the
+            gauge on the second
+  ready     moves.ready_v1 (C6): the drill levelled at the foe, braced, bouncing on the balls of his feet
   walk      walk v3 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), a heavy stomp: the drill
             sloped up on his shoulder bobbing a frame late, the hose and apron swinging
   attack    BRACED PLUNGE: plants his feet wide and draws the drill back at the hip, level, the bit
@@ -20,8 +22,9 @@ Animation (ANIM_SPEC G1 stomp, appendix B for a spear-like thrust weapon):
             the target in front (a downward arc), sparks and dust
   attack_c  RISING BORE: crouches with the bit low and angled up, then bores up and forward into the
             target's belly, rising onto his toes
-  hit       light: the head snaps back, the goggles bounce
-  die       D1 fling and spin: the cap and goggles pop off, the drill flies, X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the cap lifts, the hose whips
+  die       deaths_v3 d1.reel (C1, C10): the drill's torque spins him round on his heels, he sags at the
+            knees, sways and goes over on his side, the drill still in his hands, a last puff from the vent
 
 Detail standard (art round W3, Track INDUSTRIAL): a tunnel engineer's kit. The bib's cog whole (conforming) with brass
 rivets at its corners; a team-dark patch on the overalls' side (cream thread) and one on the near knee; soot on the
@@ -32,6 +35,8 @@ back boiler's vent and sparks at the drill's barrel.
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -251,13 +256,16 @@ STANCE = merge(grip(-70.0, -10.0, 40.0, lean=-2.0), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    rev = [0.0, 0.5, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he revs the drill, the bit twitching up and a puff from the
+    # vent (keys 1-3); on the second he dips his head to check the gauge (keys 4-5); the hose sways a beat behind
+    rev = [0.0, 0.6, 1.0, 0.7, 0.0, 0.0][f]
+    chk = [0.0, 0.0, 0.0, 0.0, 1.0, 0.5][f]
 
     def extra(ctx):
-        return merge(grip(-70.0, -10.0 + 2 * ctx["c"], 40.0 + 3 * ctx["lag"], lean=-2.0),
-                     {"head": {"r": 6 * rev}, "pupils": {"z": -0.6 * rev}, "hose": {"r": 4 * ctx["lag"]},
+        return merge(grip(-70.0, -10.0 + 2 * ctx["c"], 40.0 + 3 * ctx["lag"] + 4 * rev, lean=-2.0),
+                     {"head": {"r": 6 * chk}, "pupils": {"z": -0.6 * chk}, "hose": {"r": 4 * ctx["lag"]},
                       "vent": {"show": f in (2, 3), "s": 0.7 + 0.2 * rev}})
-    return M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 SPEED = 87.5
@@ -439,57 +447,58 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): knocked back, the cap lifts, the hose whips
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 12 * a}, "arm_l": {"r": 14 * a},
-                "hat": {"z": 2.5 * max(a, 0), "r": 8 * a}, "brow": {"z": 1.6 * max(a, 0)}, "hose": {"r": 10 * a}}
-    return M.hit_light(k, CARRY, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 2.5 * max(a, 0), "r": 8 * a}, "hose": {"r": 10 * a}}
+    return KI.ground_feet(RIG, K2.hit_v2(k, CARRY, extra=recoil, arms=False), LEGS, keep_lift=4.0)
 
 
-DRILL_PATH = [None, (6, 20, 60), (10, 36, 170), (14, 40, 300), (18, 30, 420), (21, 14, 520),
-              (23, 0, 590), (24, -6, 612), (24, -6, 612), (24, -6, 612)]
+# die (C1, C10; deaths_v3 "d1.reel", unused by the other Industrial troops): struck on the shoulder, the drill's torque
+# spins him round on his heels; he sags at the knees, sways and goes over on his side (the contact step, dust), the
+# drill still clamped in his hands, the cap knocked askew and a last puff from the vent as it runs down
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 28.0, 12.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(CARRY, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "vent": {"show": k in (1, 2, 3), "s": 1.4},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = DRILL_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["drill"] = {"hide": True}
-        pose["drill_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        f = ctx["flail"]
+        tip = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0][kk]
+        return merge(grip(-70.0 + 20 * f, -10.0 + 10 * f, 40.0 + 30 * f, lean=-2.0),
+                     {"hat": {"r": 16 * tip, "z": -1.0 * tip}, "hose": {"r": 12 * f},
+                      "vent": {"show": kk in (1, 2, 6), "s": 1.2}})
+    return D3.biped(k, DIE_NAME, CARRY, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (F.expr("squeeze", "yell") if kk == 0 else
+                                        merge(F.expr("yell"), {"brow": {"z": 2.0}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=171, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up behind the drill, levelled low at the foe, bouncing on the balls of his feet
+def _ready(f):
+    def extra(ctx):
+        return merge(grip(-74.0 + 3 * ctx["rock"], -4.0 + 3 * ctx["lift"], 8.0 + 4 * ctx["lift"], lean=-6.0),
+                     {"hose": {"r": 5 * ctx["lift"]}, "vent": {"show": f == 2, "s": 0.6}})
+    guard = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 14}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}}, F.expr("grit"))
+    return KI.ground_feet(RIG, M.ready_v1(f, guard, bob=1.4, rock=1.4, extra=extra), LEGS)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
