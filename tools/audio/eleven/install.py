@@ -63,13 +63,15 @@ def detect_sync(x: np.ndarray) -> float:
     return float(np.argmax(head > 0.1 * peak)) / SR if peak > 0 else 0.0
 
 
-def encode(wav: Path, out_dir: Path, name: str, kbps: int, aac_kbps: int, mono: bool) -> tuple[str, int, str]:
-    """`build.py`'s `_encode`: bit-exact Ogg Opus and AAC-LC, named by content hash."""
+def encode(wav: Path, out_dir: Path, name: str, kbps: int, aac_kbps: int, mono: bool, application: str = "audio") -> tuple[str, int, str]:
+    """`build.py`'s `_encode`: bit-exact Ogg Opus and AAC-LC, named by content hash. `application` is libopus's:
+    "audio" lets the encoder switch to SILK/CELT hybrid on quiet, dark passages; "lowdelay" keeps every packet CELT,
+    which the era beds need (in hybrid mode a dark bed loses its mids and a loop's two margins code differently)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         ogg, m4a = Path(tmp) / "x.ogg", Path(tmp) / "x.m4a"
         ch = ["-ac", "1"] if mono else []
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), *ch, "-c:a", "libopus", "-b:a", f"{kbps}k", "-vbr", "constrained", "-compression_level", "10", "-application", "audio", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-serial_offset", "1", str(ogg)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), *ch, "-c:a", "libopus", "-b:a", f"{kbps}k", "-vbr", "constrained", "-compression_level", "10", "-application", application, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-serial_offset", "1", str(ogg)], check=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), *ch, "-c:a", "aac", "-b:a", f"{aac_kbps}k", "-ar", str(SR), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-movflags", "+faststart", str(m4a)], check=True)
         data, adata = ogg.read_bytes(), m4a.read_bytes()
     oname = f"{name}.{hashlib.sha1(data).hexdigest()[:8]}.ogg"

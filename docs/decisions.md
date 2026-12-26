@@ -5807,6 +5807,21 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
   3) waits for that ruling. A number for the pair instead is SIG-CONTENT's suggestion for the first balance window,
   not a decision.
 
+- **The avatar's Hoplite Helm is an Attic helmet, not a Corinthian** (D9, POLISH-ART): an Attic helmet leaves the eyes,
+  brows, nose and mouth open, so every expression and emote of the General still reads; the face-covering Corinthian
+  goes to the Epic Bronze boss hat instead. The neck guard was drawn and dropped: at 30-44 px its flare under the
+  cheek pieces read as a bob haircut again. The crest's top stays under y 9 so the Profile and Customize rings do
+  not cut it.
+- **The Epic Crested Bronze Helm (`hat_crest_helm`) is the general's Corinthian** (D9 follow-up, POLISH-ART), so an Epic
+  clearly outranks the free starter of its age: a redder bronze that covers the face but for the T of the eyes and
+  a mouth slot wide enough for every mouth, tinned brow arches, a gold palmette inlay and an officer's transverse
+  crest that fans across the head in tufts. The openings were tightened round the eyes and left without a tin edge,
+  which read as spectacles.
+- **The era beds are remastered from their shipped sheets** (A2, A3, POLISH-ART), since the raw takes are not in the
+  repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
+  the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
+  layer of its own; likeness is measured as the correlation of third-octave dB levels.
+
 ## Signatures drop 2 (SIG-LEAD, the ruling on job 3's two readings): F2 closes (2026-12-26)
 
 PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
