@@ -1,5 +1,6 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 5116747a (A3)
 READY FOR REVIEW 0c225106 (D8)
 READY FOR REVIEW 653a21d2 (D9)
 
@@ -87,9 +88,52 @@ and after (bottom) at 1280x720: `docs/reports/polish-art/d8-wall-before-after-12
 Tests: the backdrop fit and landmark guards (`backdropFit.test.ts`, `backdropScenes.test.ts`), `ageGround.test.ts`,
 `matchMemory.test.ts` and the new density test pass; `sizes.py` OK; typecheck and eslint clean.
 
-## A3, A2
+## A3: the machine bed's loop click
 
-Not started yet (they follow in this order).
+READY FOR REVIEW 5116747a
+
+**What changed.** The beds' loop windows were cut from the take's wrap after a non-circular high-pass and compressor
+(`master_eras.py`), so the last sample of the window did not run into the first. The raw takes are not in the
+repository, so the new `tools/audio/eleven/remaster_eras.py` works from the installed sheets: it decodes a sheet, cuts
+each sound out at its manifest span, cross-fades the bed loop's last 40 ms equal-power into its first, resamples the
+loop circularly back to exactly 30.000 s (0.13% slower, about 2 cents) and refills the 0.25 s margins from the loop
+itself, then `install_rec.py` repacks the sheet. With `--seam-only` it touches only beds whose wrap measures above the
+loop's own 99.9th percentile: machine and Future. Powder and Ancient are left as they were (no needless second
+generation). The new `tools/audio/eleven/eras_measure.py` measures what ships (`--json` for the numbers).
+
+Every id, span, loop window and sheet length in `src/audio/recorded.gen.ts` is unchanged (the diff is the two
+`era_machine` and `era_future` sheet lines: new hashed names and bytes). Ogg 233 to 234 KB (machine) and 236 to 212 KB
+(Future); decoded length the same.
+
+**Seams, re-measured** (wrap = the loop's last sample into its first, as Web Audio plays it; step = one-sample jump
+against the 99.9th percentile of the steps inside the loop; HF = 1 ms RMS above 3 kHz at the wrap against the loop's
+own 99.9th percentile):
+
+| bed | file | step before | step after | p99.9 | HF before | HF after | HF p99.9 |
+|---|---|---|---|---|---|---|---|
+| machine | Ogg | 0.00865 | 0.00076 | 0.00379 | -47.3 dB | -83.5 dB | -66.1 dB |
+| machine | AAC | 0.00771 | 0.00012 | 0.00380 | -49.2 dB | -81.4 dB | -65.4 dB |
+| Future | Ogg | 0.00589 | 0.00232 | 0.00220 | -55.8 dB | -71.1 dB | -78.0 dB |
+| Future | AAC | 0.00149 | 0.00136 | 0.00230 | -55.8 dB | -73.8 dB | -76.6 dB |
+| powder | Ogg / AAC | 0.00059 / 0.00261 | same | 0.0054 / 0.0058 | -71.2 / -65.7 dB | same | -56.1 / -54.0 dB |
+| Ancient | Ogg / AAC | 0.00043 / 0.00568 | same | 0.0049 / 0.0049 | -67.5 / -60.8 dB | same | -57.5 / -56.7 dB |
+| battle (old bed) | Ogg | 0.00217 | same | 0.00707 | -61.1 dB | same | -48.6 dB |
+
+The machine bed is clean in both formats. The Future bed improves by 15 to 18 dB at the wrap; the master itself
+measures -85.1 dB, so what is left is the lossy codec coding the two copies of the margin a little differently, a 1 ms
+trace 14 dB over the bed's very dark HF median (-85 dB). A2 adds a bright layer to that bed, after which it is
+measured again. The Ancient AAC step is 17% over its percentile with HF well under it, unchanged from main and not
+audible in my judgement; I left it.
+
+Tests: `npx vitest run src/audio tests/integrity` 416 passed.
+
+**For the owner (lyt efter på telefonen):** Spil et slag i Industri- eller Moderne-alderen og lyt til baggrundslyden i
+et par minutter. Før kom der et lille klik hvert 30. sekund; det skal være væk nu. Det samme gælder Fremtiden, hvor
+klikket var svagere.
+
+## A2
+
+Not started yet.
 
 ## Commits
 
@@ -97,3 +141,4 @@ Not started yet (they follow in this order).
 |---|---|---|
 | D9 | 653a21d2 | READY FOR REVIEW |
 | D8 | 0c225106 | READY FOR REVIEW |
+| A3 | 5116747a | READY FOR REVIEW |
