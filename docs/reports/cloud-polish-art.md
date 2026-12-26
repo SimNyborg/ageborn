@@ -1,5 +1,6 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 0b9cebe9 (A2)
 READY FOR REVIEW 5116747a (A3)
 READY FOR REVIEW 0c225106 (D8)
 READY FOR REVIEW 653a21d2 (D9)
@@ -121,8 +122,8 @@ own 99.9th percentile):
 
 The machine bed is clean in both formats. The Future bed improves by 15 to 18 dB at the wrap; the master itself
 measures -85.1 dB, so what is left is the lossy codec coding the two copies of the margin a little differently, a 1 ms
-trace 14 dB over the bed's very dark HF median (-85 dB). A2 adds a bright layer to that bed, after which it is
-measured again. The Ancient AAC step is 17% over its percentile with HF well under it, unchanged from main and not
+trace 14 dB over the bed's very dark HF median (-85 dB). A2 redoes the cross-fade in the same pass as its own changes
+(one generation from main, not two); its seams are in the A2 section. The Ancient AAC step is 17% over its percentile with HF well under it, unchanged from main and not
 audible in my judgement; I left it.
 
 Tests: `npx vitest run src/audio tests/integrity` 416 passed.
@@ -131,9 +132,117 @@ Tests: `npx vitest run src/audio tests/integrity` 416 passed.
 et par minutter. Før kom der et lille klik hvert 30. sekund; det skal være væk nu. Det samme gælder Fremtiden, hvor
 klikket var svagere.
 
-## A2
+## A2: the powder, machine and Future beds on a phone
 
-Not started yet.
+READY FOR REVIEW 0b9cebe9
+
+**What changed.** `remaster_eras.py` (the A3 script) does the whole pass from main's sheets, so each sheet is
+re-encoded once: the A3 cross-fade where the wrap clicks (machine, Future), then for each of `era_powder`,
+`era_machine` and `era_future`:
+
+- **Tilt.** A low shelf takes 8-9 dB off under about 200 Hz, and each bed gets a lift of its own where a phone plays,
+  so the three stop sharing one shape: the Gunpowder field round 600 Hz, the machine ages at 1.2 and 2.4 kHz with a dip
+  at 630 Hz, the Future a high shelf from 3 kHz.
+- **A mid-band layer of its own,** synthesised in numpy (no generation service, nothing new from outside), through a
+  short darkened room so it sits far off like the bed, circular so the loop stays seamless, its peaks held to 14 dB
+  over its own RMS:
+  - powder (it plays in Medieval, Shogun and Gunpowder): a side drum's march cadence across the field, three phrases a
+    loop at their own times with a roll, and the dry crackle of a far skirmish made of short grains of the shipped
+    `amb_powder_volley` takes;
+  - machine (Industrial, Modern): a distant train passing once a loop, wheels clacking over the rail joints in pairs and
+    the engine's four-beat exhaust, and a works' plate clanking now and then;
+  - Future (Future, Cosmic): bright electrical arcs every few seconds and a thin scatter of crackle between them.
+- **Level.** Each bed is levelled to the old battle bed's loudness on the phone model, capped at -37 LUFS full range
+  so a desktop hears at most a 1.4-1.7 LU rise.
+- **`amb_future_zap`.** A bright electrical crack on the thud's own envelope, 2 LU under it, and the weight under 150 Hz
+  down 9 dB, levelled back to the old loudest 200 ms. The boom is still there underneath; it now reads as a zap.
+
+`eras_measure.py`'s likeness is now the correlation of the beds' third-octave levels in dB, which reproduces the
+review's numbers (0.986 and 0.982 here for its 0.98); the power cosine I used first did not.
+
+Every id, span, loop window and sheet length is unchanged (`recorded.gen.ts` changes only in the three sheet lines).
+Ogg sizes: powder 208 to 226 KB, machine 233 to 234 KB, Future 236 to 236 KB; decoded lengths the same. All eight era
+sheets decode in Chromium at the manifest's lengths. The live path plays the sheets unfiltered at their mastered
+level (`service.ts`; the `bed()` and `far()` low-passes in `sounds.ts` belong to the ZzFX stand-ins), so what is
+measured here is what plays.
+
+**Measurements, before (main) and after** (phone = this repo's model, `PHONE_SPEAKER`: 300 Hz fourth-order high-pass,
++3 dB at 2.5 kHz; phone350 = `audio_np.PHONE`, the review's figure):
+
+| bed | LUFS full | phone | phone350 | under 250 Hz | centroid |
+|---|---|---|---|---|---|
+| old battle bed (target) | -38.4 | -38.2 | -39.8 | 4% | 772 Hz |
+| Ancient (untouched) | -38.4 | -38.2 | -39.2 | 2% | 773 Hz |
+| powder | -38.7 to -37.1 | -45.4 to -38.4 | -46.5 to -39.5 | 82% to 35% | 209 to 538 Hz |
+| machine | -38.4 to -37.0 | -46.7 to -38.2 | -47.9 to -39.6 | 85% to 44% | 197 to 602 Hz |
+| Future | -38.4 to -37.0 | -43.8 to -38.5 | -45.0 to -39.7 | 63% to 28% | 278 to 607 Hz |
+
+Likeness (1.0 = the same spectral shape), full range / phone model from 250 Hz:
+
+| pair | before | after |
+|---|---|---|
+| powder / machine | 0.986 / 0.977 | 0.958 / 0.953 |
+| machine / Future | 0.982 / 0.976 | 0.818 / 0.812 |
+| powder / Future | 0.962 / 0.939 | 0.885 / 0.894 |
+| Ancient / powder, machine, Future | 0.757, 0.755, 0.730 | 0.877, 0.857, 0.791 |
+
+The machine and Future beds now differ clearly. Powder and machine still share most of their long-term shape: both
+started as the same low rumble, and pushing their EQ further apart bought little (0.95-0.96 over every setting I
+tried) while amplifying the 40 kbps codec's noise in bands the takes barely had. What tells them apart is the layer's
+rhythm (a drum cadence against a train's clatter), which a long-term spectrum does not see. The beds also moved
+towards Ancient, which is expected: Ancient was the one bed already voiced for small speakers.
+
+`amb_future_zap` (two takes): centroid 340 / 422 Hz to 1081 / 839 Hz, energy above 4 kHz 0.01% / 0% to 7.0% / 3.5%,
+phone gap -5.0 / -4.3 to -0.2 / -0.7 LU, loudest 200 ms -33.4 / -33.3 to -33.5 / -34.2 LUFS. Likeness to
+`amb_powder_cannon` 0.97 / 0.94 to 0.89 / 0.80 (phone 0.98 / 0.94 to 0.81-0.86).
+
+The other one-shots on the three sheets are written back as decoded, so they pass a second Opus generation: loudest
+200 ms within 0.3 LU, centroids within 20 Hz; `amb_powder_volley` loses a little air (energy above 4 kHz 0.77% to
+0.64%).
+
+Seams after A2 (Ogg; step and p99.9, HF at the wrap and p99.9): powder 0.00112 / 0.00932, -67.1 / -49.2 dB; machine
+0.00185 / 0.00844, -74.5 / -50.8 dB; Future 0.00071 / 0.01138, -46.5 / -41.2 dB (an arc of the crackle layer passes
+the wrap; the layer is circular, so it plays through it). All under their percentiles.
+
+Peaks: the powder bed's distant cannon boom (already in main's bed, 12.5 LU over its average then, 12.8 now) peaks at
+-6 dBFS; machine -15, Future -18 dBFS. No clipping.
+
+Tests: `npx vitest run src/audio tests/integrity` 416 passed; typecheck and eslint clean. A Gunpowder sandbox battle
+runs without errors at 844x390 and 1280x720; the sandbox does not unlock audio headless, so the sheet's live playback
+is covered by the decode check and the tests, not by ear.
+
+**For the owner (lyt efter på telefonen, uden høretelefoner):**
+
+- *Middelalder, Shogun og Krudt:* baggrunden skal nu kunne høres tydeligt på telefonen. Lyt efter en lilletromme, der
+  slår march langt væk et par gange hvert halve minut, og spredt knitren som fra fjerne musketter. Den fjerne
+  kanontorden er der stadig.
+- *Industri og Moderne:* lyt efter et tog langt væk, der kører forbi en gang hvert halve minut (hjulene klapper over
+  skinnesamlingerne, og lokomotivet puster), og en enkelt metalklang fra en fabrik. Klikket hvert 30. sekund skal
+  være væk.
+- *Fremtid og Kosmos:* lyt efter lys elektrisk knitren og korte gnistudladninger. De fjerne "zap"-lyde skal nu lyde
+  som elektriske udladninger og ikke som en kanon.
+- På computeren er baggrunden kun lidt kraftigere end før. Sig til, hvis noget lyder kunstigt eller for påtrængende,
+  især trommen og toget, så skruer jeg ned for laget.
+
+## Final checks (before the last push)
+
+`npx vitest run`: 577 files passed, 1 skipped (11,418 tests passed, 3 skipped). `npm run build` OK. `npm run
+typecheck` and `npm run lint` clean.
+
+## Not done, and questions
+
+- **Nobody has heard the beds.** Every A2 and A3 number comes from measurement; I cannot listen. The owner's phone
+  check (the Danish notes above) is the real test, as the review asked before R5.
+- **A2 starts from the decoded sheets,** because the raw ElevenLabs takes of the era beds are not in the repository
+  (`tools/audio/eleven/takes` holds only music). The three sheets are therefore a second Opus generation at 40 kbps.
+  If the raw takes turn up, `master_eras.py` plus the same tilt, layers and level would give a cleaner first-generation
+  result.
+- **Powder and machine are still alike in long-term spectrum** (0.958); see A2. Question: is the rhythm of the layers
+  enough, or should one of them be voiced further apart (for instance a brighter fife-like layer for powder)?
+- **The review's other low one-shots** (`amb_ancient_drums` against `amb_machine_shell`, phone gaps of 6-15 LU) were
+  not in this brief beyond the zap and are unchanged.
+- **Question (D8):** is the Bronze ground's 8 MB GPU texture acceptable on Lite, or should Lite get a 1.3 px per lu
+  copy?
 
 ## Commits
 
@@ -142,3 +251,4 @@ Not started yet.
 | D9 | 653a21d2 | READY FOR REVIEW |
 | D8 | 0c225106 | READY FOR REVIEW |
 | A3 | 5116747a | READY FOR REVIEW |
+| A2 | 0b9cebe9 | READY FOR REVIEW |
