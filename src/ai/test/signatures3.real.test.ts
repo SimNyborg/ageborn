@@ -4,15 +4,23 @@
  * that C3a carries the facts those tests assume, that the sim's drop-3 records reach the bots, that a match replays,
  * and that the rules act there (the AI with drop 3 off plays differently). No hash is pinned: C3a's numbers are still
  * tuned. The Future's cards join with C3b.
+ *
+ * One direction is pinned (A3 round 4): against divers the anti-air ×1.25 must not swap the bot's best anti-air for a
+ * weaker one. The capped cell did (the Bazooka Trooper's cell against the Dive Bomber is already 1, the Rifleman's
+ * 0.79 rose to 0.99): against GATES-3's `mono_dive` Warden at VII trained 7.3 Bazookas a match with the rules on
+ * against 9.1 off, and took 40% more dive damage. This file's divers-only side (8 seeds) gives 47 Bazookas on against
+ * 46 off and equal dive damage; with the cap back, 41 against 46 and 18% more dive damage. The whole A/B against
+ * `mono_dive`, each rule alone over 15 cells, is in the report.
  */
 import { describe, expect, it } from 'vitest';
-import type { BotController, Observation, Side, SimEvent } from '@/contracts';
+import type { BotController, Command, Observation, Side, SimEvent } from '@/contracts';
 import { contentFor } from '@/content/drops';
 import { fnv1a32 } from '@/core';
 import { createSim } from '@/sim';
-import { createBot, runHeadless } from '@/ai';
+import { botProfile, createBot, runHeadless } from '@/ai';
 import { cardBook } from '../book';
-import { fixedConfig, fixedProfiles, type FixedCase } from './sigRuns';
+import { baselineLoadout } from './helpers';
+import { botSide, fixedConfig, fixedProfiles, type FixedCase } from './sigRuns';
 import { fake3Book, sig3OffContent, stripSig3 } from './sig3Helpers';
 
 const real = contentFor({ signatures: 3 });
@@ -81,4 +89,66 @@ describe("drop 3's AI on C3a's Modern content", () => {
     // Off is deterministic too.
     expect(play(ROOK, 0).commandHash).toBe(off.commandHash);
   });
+});
+
+/**
+ * A divers-only side (GATES-3's `mono_dive` in miniature, kept in src so the app's typecheck does not reach tools):
+ * the Dive Bomber first in an otherwise baseline Modern tray, trained whenever it is affordable, nothing else.
+ */
+function diversOnly(side: Side): BotController {
+  return {
+    snapshotDelayTicks: 0,
+    onTick: (o: Observation): Command[] => {
+      const slot = o.me.tray.indexOf('dive_bomber');
+      const cost = real.units.dive_bomber?.cost ?? 0;
+      return slot >= 0 && o.me.gold >= cost * 1000 ? [{ t: 'train', side, slot: slot as Extract<Command, { t: 'train' }>['slot'] }] : [];
+    },
+  };
+}
+
+/** Warden at VII on the baseline plan against {@link diversOnly} (w1.modern): its trains and the dive damage it took. */
+function againstDivers(seed: number, off: boolean): { trains: Record<string, number>; diveDamage: number } {
+  const base = baselineLoadout(real, 'modern');
+  const tray = ['dive_bomber', ...base.units.filter((id) => id !== 'dive_bomber')].slice(0, base.units.length) as typeof base.units;
+  const sim = createSim({ seed, format: 'w1.modern', content: real, sides: [{ ...botSide(real, 7, { modern: { ...base, units: tray } }), label: 'Divers', isBot: false }, botSide(real, 7, null)] });
+  const bot = createBot(botProfile(real, { generalId: 'warden', tier: 7 }), 1, seed, off ? sig3OffContent(real) : real);
+  const seats = [
+    { side: 0 as Side, controller: diversOnly(0) },
+    { side: 1 as Side, controller: { snapshotDelayTicks: bot.snapshotDelayTicks, onTick: (o: Observation) => bot.onTick(off ? stripSig3(o) : o) } },
+  ];
+  const trains: Record<string, number> = {};
+  let diveDamage = 0;
+  runHeadless(sim, seats, {
+    onEvents: (es: readonly SimEvent[]) => {
+      const strikers = new Set<number>();
+      for (const e of es) if (e.e === 'dive' && e.phase === 'strike') strikers.add(e.id);
+      for (const e of es) {
+        if (e.e === 'unitSpawned' && e.side === 1 && !e.summoned) trains[e.card] = (trains[e.card] ?? 0) + 1;
+        if (e.e === 'hit' && strikers.has(e.sourceId)) diveDamage += e.damage;
+      }
+    },
+  });
+  return { trains, diveDamage };
+}
+
+describe("drop 3's AI against divers on C3a's Modern content", () => {
+  it('keeps the best anti-air against divers (the ×1.25 keeps the answers in order)', () => {
+    const total = (off: boolean) => {
+      const t = { bazooka: 0, rifleman: 0, dive: 0 };
+      for (let seed = 8100; seed < 8108; seed++) {
+        const r = againstDivers(seed, off);
+        t.bazooka += r.trains.bazooka_trooper ?? 0;
+        t.rifleman += r.trains.rifleman ?? 0;
+        t.dive += r.diveDamage;
+      }
+      return t;
+    };
+    const on = total(false);
+    const off = total(true);
+    expect(off.bazooka).toBeGreaterThan(0);
+    expect(off.dive).toBeGreaterThan(0);
+    expect(on.bazooka).toBeGreaterThanOrEqual(off.bazooka);
+    // At most 5% more dive damage with the rules on (equal on these seeds; the capped cell gave 18% more).
+    expect(on.dive * 100).toBeLessThanOrEqual(off.dive * 105);
+  }, 120_000);
 });

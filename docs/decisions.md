@@ -5789,3 +5789,21 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   row would break in CONTENT-3's commits in a file it cannot edit.
 - **The test's AI-off** (`sig3OffContent`, `stripSig3` in `sig3Helpers.ts`) clears only drop 3 (`sig3Active` and the
   drop-3 card facts, the four observation fields) and keeps drops 1 and 2, so an A/B measures drop 3 alone.
+
+## Signatures drop 3 (AI-3): round 4, the dive answers against divers (2026-12-26)
+
+- **The anti-air ×1.25 is not capped at 1** (`sig3Cell`, also the EMP switch's ×1.25). Capped, it gave the best answer
+  nothing and the weaker one the whole factor: on C3a the Bazooka Trooper's cell against the Dive Bomber is 10,000,
+  the Rifleman's 7,933 → 9,916, so the bot swapped Bazookas for Riflemen and took 40% more dive damage from
+  GATES-3's `mono_dive` at V and VII. Uncapped, the answers keep their order (−4% dive damage on average over 15
+  cells). Capping the summed score instead, or weighting the diver ×1.25 in an anti-air card's sample, changed nothing
+  against divers only.
+- **The split fires on a diver only where the diver reaches the own front** (`splitWanted`: the diver's `searchLu`,
+  now in the book's dive fact as `search`, from the own front-most ground troop, the own gate when none is out). As
+  written in the tier table it raised dive damage in 8 of 9 cells (+5% to +34%); narrowed, +0.5% on average and no
+  measurable gain. Narrowing is inside the design (it only adds a condition); the lead decides whether to drop the
+  diver trigger (`docs/requests/sig3-ai-split-wave.md`). The Clock Titan and Moon Whale triggers are unchanged.
+- **One direction is pinned on the real sim.** `signatures3.real.test.ts` plays a divers-only side (kept in src, not
+  GATES-3's `mono_dive`, so the app's typecheck does not reach `tools/`) against Warden VII on 8 seeds and asserts at
+  least as many Bazooka Troopers with the rules on as off, and at most 5% more dive damage (the fix: 47 against 46,
+  equal damage; the capped cell fails it: 41 against 46, +18%).

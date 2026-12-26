@@ -28,6 +28,7 @@ import {
   livingFirstWanted,
   overrunThreat,
   planterIds,
+  sig3Cell,
   splitWanted,
   sweeperCards,
   walkTicks,
@@ -109,8 +110,8 @@ describe('the book reads the drop-3 facts from the content fields', () => {
   it('reads every kind on the fake drop-3 cards', () => {
     const u = book.units;
     expect(u.sticky_bomber?.sig?.fuse).toBe(true);
-    expect(u.dive_bomber?.sig?.dive).toEqual({ shape: 'bomb', half: 50 * MILLI, telegraphTicks: 40 });
-    expect(u.star_fighter?.sig?.dive).toEqual({ shape: 'strafe', half: 60 * MILLI, telegraphTicks: 40 });
+    expect(u.dive_bomber?.sig?.dive).toEqual({ shape: 'bomb', half: 50 * MILLI, search: 300 * MILLI, telegraphTicks: 40 });
+    expect(u.star_fighter?.sig?.dive).toEqual({ shape: 'strafe', half: 60 * MILLI, search: 200 * MILLI, telegraphTicks: 40 });
     expect(u.barrier_trooper?.sig?.hardlight).toBe(true);
     expect(u.emp_saboteur?.sig?.empSwitch).toEqual({ radius: 120 * MILLI, offTicks: 60 });
     expect(u.repair_drone?.sig?.healTags).toEqual(['mech']);
@@ -226,6 +227,12 @@ describe('Dive', () => {
     expect(Math.trunc((plain * 12500) / BP)).toBeLessThan(BP);
     expect(answered).toBe(Math.trunc((plain * 12500) / BP));
     expect(counterScore(book, 'tankette', sample, false, true)).toBe(counterScore(book, 'tankette', sample));
+    // A3 round 4: not capped at 1, so the best answer keeps its lead (a capped cell gave a cell of 1 nothing and the
+    // weaker answer the whole factor: C3a's Bazooka Trooper 10,000 against the Rifleman 7,933 became 10,000 / 9,916).
+    const s = { card: 'dive_bomber', weight: 1, diver: true as const };
+    expect(sig3Cell(book, 'gyrocopter', s, BP)).toBe(12500);
+    expect(sig3Cell(book, 'gyrocopter', s, 7933)).toBe(9916);
+    expect(sig3Cell(book, 'tankette', s, BP)).toBe(BP);
   });
 
   it('does not hold to form up under a diver without own anti-air (V+)', () => {
@@ -299,6 +306,8 @@ describe('hardlight Cover and the EMP switch', () => {
     expect(Math.trunc((plain * 12500) / BP)).toBeLessThan(BP);
     expect(counterScore(book, 'emp_saboteur', sample, false, true)).toBe(Math.trunc((plain * 12500) / BP));
     expect(counterScore(book, 'rail_gunner', sample, false, true)).toBe(counterScore(book, 'rail_gunner', sample));
+    // Uncapped like the anti-air cell (A3 round 4).
+    expect(sig3Cell(book, 'emp_saboteur', { card: 'barrier_trooper', weight: 1, hardlight: true }, BP)).toBe(12500);
   });
 
   it('charges into a switched-off wall while own shooters reach it (V+)', () => {
@@ -399,8 +408,18 @@ describe('the primed cycles', () => {
     const spent = sig3Unit(FOE, 'dive_bomber', 700, { air: true });
     const vl = viewOf(modern([lit]), book);
     expect(vl.foes[0] && cycleReady(vl.foes[0])).toBe(true);
-    expect(splitWanted(vl, book)).toBe(true);
-    expect(splitWanted(viewOf(modern([spent]), book), book)).toBe(false);
+    // A3 round 4: a ready diver splits the wave only where it reaches the own front (its search reach, 300 lu for the
+    // Dive Bomber, from the own front-most ground troop, the own gate when none is out).
+    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 400)]), book), book)).toBe(true);
+    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 401)]), book), book)).toBe(true);
+    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'rifleman', 399)]), book), book)).toBe(false);
+    expect(splitWanted(vl, book)).toBe(false);
+    expect(splitWanted(viewOf(modern([sig3Unit(FOE, 'dive_bomber', 250, { air: true, primed: true })]), book), book)).toBe(true);
+    // An own air troop is no front; the strafer's reach is its own (200 lu).
+    expect(splitWanted(viewOf(modern([lit, sig3Unit(ME, 'gyrocopter', 650, { air: true })]), book), book)).toBe(false);
+    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_fighter', 700, { air: true, primed: true }), sig3Unit(ME, 'rail_gunner', 500)]), book), book)).toBe(true);
+    expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_fighter', 700, { air: true, primed: true }), sig3Unit(ME, 'rail_gunner', 499)]), book), book)).toBe(false);
+    expect(splitWanted(viewOf(modern([spent, sig3Unit(ME, 'rifleman', 600)]), book), book)).toBe(false);
     expect(splitWanted(viewOf(future([sig3Unit(FOE, 'star_leviathan', 800)]), book), book)).toBe(true);
     expect(splitWanted(viewOf(future([sig3Unit(FOE, 'chrono_titan', 800, { primed: true })]), book), book)).toBe(true);
   });
