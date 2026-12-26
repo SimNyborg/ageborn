@@ -1108,9 +1108,14 @@ Mantlet–Riveter pair and the Hussar's G3 reading as reported:
   4. **The lines.**
      - **The Wall Gunner.** Its card text (triple damage to armored and mech) and its Strong line (supports) are both
        true; the gap is its balance. The age's Anti-heavy loses to all three Gunpowder heavies: the Cuirassier 18.4,
-       the Dragoon 31.9, the Grand Marshal 31.0 (35.3, 28.8 and 35.0 in today's game; the 1.4 s aim cost it 15 points
-       against the Cuirassier's charge). It goes to the first balance window: it should beat one of them in its G2
-       front scenario with its G1 row inside ±3, and its Strong line then names that heavy.
+       the Dragoon 31.9, the Grand Marshal 31.0 (35.3, 28.8 and 35.0 in today's game). Most of the Cuirassier row's
+       fall is the Cuirassier's Momentum, not the Wall Gunner's 1.4 s aim. The review's duel probe on X2's harness
+       (`counterDuelFor`, one card at a time put back to its drop-1 version) reads 18.4 with both drop-2 cards, 19.9
+       with the aim taken off, 24.3 with today's Cuirassier and 33.8 (drop 1's) with both put back. So the aim costs
+       1.5 against the drop-2 Cuirassier and 9.5 only against today's; against the Grand Marshal it costs 4.0, and
+       against the Dragoon it helps (29.6 without it). It goes to the first balance window, which reads the lever on
+       both cards and does not point it at the aim alone: the Wall Gunner should beat one of the three in its G2 front
+       scenario with its G1 row inside ±3, and its Strong line then names that heavy.
      - **One wording fix now** (`card.wall_gunner.strong`). The line said "Supports behind the front ...: its long gun
        reaches them", but it shoots armored first and then the nearest, so it does not pick supports out from behind a
        front. It now reads "Supports such as the Drummer Boy, the Bagpiper and the Mesmerist: its long gun outranges
@@ -1122,7 +1127,8 @@ Mantlet–Riveter pair and the Hussar's G3 reading as reported:
        the raid; held back, they fight what they meet), and the Mesmerist's "a Cuirassier wedge" (26.4; it beats the
        Blunderbuss, the Grenadier and the Highlander).
   5. **F2 is closed** on 8.2's exit, as 8.9 and this section read it. Item 7 below goes out with both bracketed
-     sentences, the second one reworded, and one sentence on the Dreadnought's fix.
+     sentences, the second one reworded, and one sentence on the Dreadnought's fix. The owner gets it in the Danish
+     text below, which carries every red row of 8.9's table.
 
 **For the owner's list** (8.9's list, item 7 replaced; plain words, through the orchestrator). With the lead's ruling
 both bracketed sentences went in; the second is reworded (the pair is already close in today's game), and one sentence
@@ -1135,8 +1141,63 @@ on the Dreadnought's fix is added.
    and the first balance pass brings back its second answer, the Harpoon Gunner. The Iron Mantlet and the Riveter, the
    two cheap Industrial foot soldiers, play a little more alike than in today's game, where they are already close.
 
-**Next steps:** 8.9's steps 1 and 2 are done, and so is F2. Step 3 (the owner's list, with item 7 above) goes out
-now: the lead's Danish draft of it is with the orchestrator, with the one question (ship the formations). Steps 4a-4c
-do not wait for it: REVIEW's UI pass reads the new Strong and Weak lines, the Wall Gunner's reworded one included,
-and the copy-pass lines in the ruling's item 4. The first balance window after the switch-on takes, beside drop 1's
-list: the Hussar (first, with the Matriarch), the Dreadnought's crew, and the Wall Gunner against the heavies.
+**The owner's list as the owner reads it** (the lead's final Danish text, 2026-12-26, after review; the orchestrator
+sends it as written). It is 8.9's list with item 7 above, in the owner's reading order:
+- what drop 2 is: 38 of the 40 troops get their signature, and the Powder Monkey and the Dispatch Rider play today's
+  cards, as the owner chose (8.7), with their raid in a later round;
+- items 1, 2, 4, 5 and 6, then item 7 as four lines (the renames, the Hussar, the Land Dreadnought, the expensive
+  answers and look-alike pairs with the Iron Mantlet and the Riveter), then items 8 and 9;
+- one added line for G7's two small report rows (no research 30.9%, and the casts per age, whose mean matches drop 1);
+- item 3's question last, with G2's family scenarios beside it (the line still loses to chargers, leapers and lobs,
+  formed or not), and the lead's recommendation.
+
+> Testen af drop 2 er færdig, og der skal ikke køres flere testrunder.
+>
+> 38 af de 40 tropper i Gunpowder- og Industrial-alderen får hver sin særlige evne. Powder Monkey og Dispatch Rider
+> spiller som i dag, som du valgte. Deres raid kommer i en senere runde. Mammoth Matriarch, Hydra og Lindworm får også
+> hver et nyt trick. Der kommer to nye formationer: Firing Line, hvor skytter side om side rammer hårdere, og Square,
+> hvor linjen slutter sig sammen mod ryttere, der stormer, og tropper, der springer.
+>
+> Det viste testen:
+>
+> 1. Alle kort, vi har ændret, spiller nu lige eller højst 3 point fra dagens udgave.
+> 2. Carbineer er lige på grænsen. Dens eneste ændring er de nye formationer, og den bliver 3 point stærkere end i
+>    dag. Gør vi den svagere, flytter det alle kort i Industrial. Derfor bliver den, som den er.
+> 3. Skytter bag skjoldtropper vinder 42 % mod den svære bot i Standard War. Det er omtrent som i dag og under
+>    grænsen på 45 %, men over de 25 % i drop 1.
+> 4. I Industrial svinger lejrens Final Bell 2,4 point mere end tilladt. Lejrens soldater kopierer Riveters nye
+>    slag, der knækker rustning, og et drop ændrer aldrig en alders almindelige soldat. Derfor bliver det.
+> 5. En klump af linjeinfanteri (Fusiliers og Carbineers) vinder 13 % mod den svære bot i Full War. Det er 1,5 point
+>    over det tilladte, men langt under loftet.
+> 6. Omkring 25 af kortenes navne på, hvem der slår dem, holdt ikke. 22 af dem er nu skiftet, så hvert kort nævner
+>    kort, der faktisk slår det i spillets egne kampe.
+> 7. Hussar beholder sine tre navne, selv om de ikke slår den endnu. Intet kort i dens alder slår den klart, heller
+>    ikke i dagens spil. Den kommer først i den første balancerunde, efter drop 2 er slået til, sammen med Mammoth
+>    Matriarch.
+> 8. Land Dreadnought har kun ét godt svar tilbage, det billige Trench Mortar. Harpoon Gunner slår den ikke længere,
+>    fordi besætningen, der hopper ud, når den falder, nu danner en Firing Line. Samme balancerunde retter det, så
+>    Harpoon Gunner igen slår den.
+> 9. Nogle få billige kort kan kun slås af dyrere kort, og nogle kortpar spiller meget ens, mest som i dagens spil.
+>    Iron Mantlet og Riveter, de to billige fodsoldater i Industrial, spiller lidt mere ens end i dag, hvor de
+>    allerede ligner hinanden. Det tager design og grafik sig af senere.
+> 10. Spotting (blus og mærker, der lader kanoner skyde længere) betyder næsten aldrig noget i rigtige kampe. Det
+>     får et designkig efter denne runde.
+> 11. To små tal om botterne ligger lige over grænsen, men inden for tilfældighederne. En bot, der aldrig forsker,
+>     vinder 31 % mod en, der gør (grænsen er 30 %). Botternes brug af kræfter i Full War ser lidt lavere ud på ét
+>     mål, men gennemsnittet er som i drop 1. Ingen af dem kræver en ændring.
+> 12. Ældre ting venter til senere: at gemme sig hjemme taber altid mod den svære bot, Mammoth Matriarch har intet
+>     kort, der slår hende, tre faste dueller er et point eller to for ensidige, og en spydlinje stopper en
+>     stormende kile dårligere, end den skal. Det sidste retter drop 1's første balancerunde.
+>
+> Mit ene spørgsmål: Skal formationerne med? Botterne danner dem sjældent. Mod botter giver Firing Line omkring 3
+> point, mens Square, Wedge, Phalanx (Steam Driller bag Iron Mantlet) og Shield Wall giver under 2. Iron Mantlets
+> Shield Wall koster endda omkring 2,5 point. Linjen taber stadig til stormende ryttere, springere og granater, også
+> i formation. En spiller, der danner dem med vilje, får mere ud af dem. Jeg anbefaler at tage dem alle med, som i
+> drop 1. Du kan også slå enkelte fra. Svar "alle med", eller skriv hvilke der skal fra. Jeg skal bruge dit svar, før
+> vi optager videoen til dig.
+
+**Next steps:** 8.9's steps 1 and 2 are done, and so is F2. Step 3 (the owner's list) goes out now, as the Danish text
+above, with the one question (ship the formations). Steps 4a-4c do not wait for it: REVIEW's UI pass reads the new
+Strong and Weak lines, the Wall Gunner's reworded one included, and the copy-pass lines in the ruling's item 4. The
+first balance window after the switch-on takes, beside drop 1's list: the Hussar (first, with the Matriarch), the
+Dreadnought's crew, and the Wall Gunner against the heavies.
