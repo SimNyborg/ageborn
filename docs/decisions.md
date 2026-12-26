@@ -5423,3 +5423,13 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+- **Phase B is for the Ladder only for now** (orchestrator, depth-b round 4, O2): `botProfileFor` sets `arena` and
+  `matchesPlayed` for Ladder matches only, and with the switch on `liveBot` plays phase B's bot only for a profile with
+  `arena` (`isDepthBMatch`). The War Path (drop 1's R2F tuning), Skirmish, the Daily and Conquest keep today's bot, and
+  the skill tier keeps A6.8's mapping (the request's section 6 is on hold). A test plays each of those modes with the
+  switch on and off and gets one hash. The level step per card level (`economy.levelStepBp`) is game-wide hashed
+  content, so it is the one phase B number that reaches every mode once the switch is on.
+- **Change 5 is +3%, not +3.5%** (orchestrator's O1 rule, depth-b round 4): SK10 at L5 +1 read 71.9% Short and 77.6%
+  Standard at +3.5%, and 65.1% Short and 71.4% Standard at +3%; the worse format is 4.9 points from 70% at +3%
+  against 7.6 at +3.5%. `levelStepBp` is `DEPTH_B_LIVE ? 300 : 500`; `LEVEL_STEP_LADDER`'s anchors and level edge are
+  refitted for it, and criterion 3 passes 12 of 12 (59.8-60.7%).

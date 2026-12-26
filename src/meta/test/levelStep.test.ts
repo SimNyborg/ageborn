@@ -105,11 +105,12 @@ describe('level step (item 58 change 3 step 6)', () => {
     const L = LEVEL_STEP_LADDER;
     // tier V's anchor is 1,300: MMR 1,370 aims at it
     expect(skillTierFromAnchors(L, 1370)).toBe(5);
-    // the flat VIII-X anchors give the lowest of them
-    expect(skillTierFromAnchors(L, 3000)).toBe(8);
+    // the top tier above its anchor; ties between equal anchors would go to the lower tier
+    expect(skillTierFromAnchors(L, 3000)).toBe(10);
+    expect(skillTierFromAnchors({ anchors: [0, 100, 100, 100], aim: 0 }, 500)).toBe(1);
     expect(skillTierFromAnchors(L, 0)).toBe(0);
-    // an MMR of 900 sits nearest tier III (998), not A6.8's tier 0
-    expect(skillTierFromAnchors(L, 900)).toBe(3);
+    // an MMR of 900 sits nearest tier II (731), not A6.8's tier 0
+    expect(skillTierFromAnchors(L, 900)).toBe(2);
     let last = 0;
     for (let mmr = 0; mmr <= 2500; mmr += 5) {
       const t = skillTierFromAnchors(L, mmr);

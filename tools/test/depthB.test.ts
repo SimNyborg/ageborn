@@ -78,11 +78,11 @@ describe('item 58 phase B tools', () => {
     }
   });
 
-  it('measures change 5 with the patch the switch ships (levelStepBp 350, 500 while off)', () => {
+  it('measures change 5 with the patch the switch ships (levelStepBp 300 since round 4, 500 while off)', () => {
     const patch = JSON.parse(readFileSync('tools/patches/item58-change5.json', 'utf8')) as { economy: { levelStepBp: number } };
-    expect(patch).toEqual({ economy: { levelStepBp: 350 } });
+    expect(patch).toEqual({ economy: { levelStepBp: 300 } });
     expect(readFileSync('src/content/raw/economy.ts', 'utf8')).toContain(`levelStepBp: DEPTH_B_LIVE ? ${patch.economy.levelStepBp} : 500`);
-    expect(content.economy.levelStepBp).toBe(DEPTH_B_LIVE ? 350 : 500);
+    expect(content.economy.levelStepBp).toBe(DEPTH_B_LIVE ? 300 : 500);
   });
 
   it("gives the board's Arena 1 floor bots Arena 1's step 4a when they play depth-b, as depthBRules does", () => {

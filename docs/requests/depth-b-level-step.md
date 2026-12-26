@@ -2,9 +2,9 @@
 
 **From:** DEPTH-B (item 58 phase B, change 3 step 6), 2026-12-25.
 **To:** P5 (branch fix55-opponents: `src/meta/matchmaking.ts`, `src/ui/screens/vs/VsScreen.tsx`); the owners of
-`src/meta/rewards.ts`, `src/meta/warChest.ts` (WP8, section 6), `src/ui/screens/model/progress.ts` (WP11, section 6),
+`src/meta/rewards.ts`, `src/meta/warChest.ts` and `src/ui/screens/model/progress.ts` (section 6, on hold),
 `src/ui/screens/settings/SettingsScreen.tsx` and `src/i18n/ui.en.json`.
-**Status:** ready to apply. Every change below is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`, off), so applying it
+**Status:** sections 1-5 ready to apply; section 6 on hold (Ladder only, depth-b round 4). Every change below is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`, off), so applying it
 changes nothing until the switch goes on. The base functions and their tests are on branch `depth-b`:
 `src/meta/levelStep.ts`, `src/meta/test/levelStep.test.ts`, the table `src/content/levelStep.ts`
 (`LEVEL_STEP_LADDER`) and `tools/test/depthB.test.ts` (the rating model picks what the meta function picks).
@@ -140,6 +140,10 @@ Both strings follow `docs/copy-guide.md` (plain, no hype; the About line is the 
 Danish comes with v1.1.
 
 ## 6. The skill tier reads the same anchors (`src/meta/warChest.ts`, `src/ui/screens/model/progress.ts`)
+
+**On hold, do not apply (orchestrator, depth-b round 4, O2):** phase B is for the Ladder only for now, and the skill
+tier serves only the War Path, Conquest and the Daily, so it keeps A6.8's formula with the switch on. The diff below
+stays here for when those modes move to phase B; `skillTierFromAnchors` and its test stay in `src/meta/levelStep.ts`.
 
 Item 58 change 3 step 5: "the skill tier (A15.9) reads the same anchors". The skill tier decides counting wins (a War
 Path or Conquest win counts when the General's tier is at least skill tier − 2) and the Daily's default difficulty.
