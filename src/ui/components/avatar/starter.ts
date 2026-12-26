@@ -378,6 +378,8 @@ const BRONZE = '#dcaa48';
 const BRONZE_DK = '#9a6428';
 const VERD = '#4f8f7f';
 const CREST = '#b8453a';
+/** The bronze's polished sheen, the specular streaks that tell metal from hair. */
+const SHEEN = '#fff1c8';
 /** The General's blackened iron. */
 const IRON = '#4d535c';
 
@@ -404,24 +406,52 @@ function sprig(): string {
 
 const HATS: PartLibrary = {
   hat_none: { layers: {} },
-  // The Hoplite's helmet (T-R4: a hat means its troop; id kept for old saves): polished bronze with cheek guards over
-  // the ears, a verdigris rim cut in two brow arches and a short nose guard, and the tall horsehair crest whose tail
-  // trails back behind the head (art/blender/units/hoplite.py, `B.helmet`).
+  // The Hoplite's helmet (T-R4: a hat means its troop; id kept for old saves; D9 of the R4 review): an Attic helmet in
+  // polished bronze, read as a helmet even at 30 px. A raised brow ridge arches over each eye and runs down into a
+  // short nose guard; the cheek pieces hang from the temples in the aged dark bronze, cut round the eyes and parted
+  // from the face by their ink line; the neck guard flares out below them. The tall red horsehair crest stands upright
+  // on its verdigris holder and sweeps back (art/blender/units/hoplite.py, `B.helmet`, the incised temple scroll).
   hat_horned_helm: {
     capsHair: true,
+    hidesHairBack: true,
+    hidesEars: true,
     layers: {
       hatBack: [
-        S('M63 13.6Q88 10.4 99 29.6Q104.6 41.6 99.4 56.2Q96.6 45.2 89.6 37.2Q80.6 27.2 64.6 23.6Z', CREST, { sh: 3, hl: 1.4, ln: 3, fx: 'av-sway' }),
-        L('M70 15Q88 15.4 95.4 32M68.6 19.6Q84 21.6 92 36.6', CREST, 1.2, { lc: 'inner', lo: true }),
+        S('M52.6 15.4C50.8 9.4 57.4 6.2 66 6.6C78 7.4 88.6 12.4 93.8 21.6Q97.8 29.6 96.6 39.4Q92.6 31 86.8 26.2Q76.4 18.4 63.4 17.6Z', CREST, {
+          sh: 3,
+          hl: 1.4,
+          ln: 3,
+          fx: 'av-sway',
+        }),
+        L('M58 11.4Q66 8.6 76 10.4M60.4 14.6Q72 12 84 17.4M70 15.4Q84 17.4 92.4 28', CREST, 1.2, { lc: 'inner', lo: true }),
       ],
       hat: [
-        S(both('M28.4 40.4V61.6Q29.6 70.6 37.6 72.6L42 64.6Q36.4 58.6 36.4 48.6V40.4Z'), BRONZE, { m: 'gold', sh: 2.6, hl: 1.2, ln: 3, cast: 1.6 }),
-        S('M28 44C27.4 23.6 42 13.6 60 13.6C78 13.6 92.6 23.6 92 44Z', BRONZE, { m: 'gold', sh: 6, hl: 2.4, cast: 2 }),
-        L(both('M37.4 30.6Q40.6 24.6 46.6 22.4Q43 27.4 44.6 31.4'), BRONZE, 1.4, { lc: 'inner', lo: true }),
-        S('M26.6 41.6Q26.8 45.6 30 46.4Q44.6 41.6 55.6 44L60 48.6L64.4 44Q75.4 41.6 90 46.4Q93.2 45.6 93.4 41.6Q60 37.8 26.6 41.6Z', VERD, { sh: 1.2, hl: 0.8, ln: 2.8 }),
-        S('M53.2 16.6Q50.8 12 53.2 9Q60 6.8 66.8 9Q69.2 12 66.8 16.6Z', CREST, { sh: 2.4, hl: 1.4, ln: 3, fx: 'av-sway' }),
-        L('M57 15Q56 12 57.6 9.8M60 15.2V8.6M63 15Q64 12 62.4 9.8', CREST, 1.1, { lc: 'inner', lo: true }),
-        S(rr(54.4, 13.4, 11.2, 4.4, 1.6), BRONZE_DK, { m: 'gold', ln: 2, hl: 0.8 }),
+        S('M27 47C26 26 41 17 60 17C79 17 94 26 93 47L91 43.6Q84 39.5 79.2 36.8Q71.6 33.7 64.8 37.3Q61.8 39.2 60 41.5Q58.2 39.2 55.2 37.3Q48.4 33.7 40.8 36.8Q36 39.5 29 43.6Z', BRONZE, {
+          m: 'gold',
+          sh: 5,
+          hl: 2.4,
+          cast: 1.6,
+        }),
+        L('M38.6 23.6Q46 19.6 54 19.4', SHEEN, 1.6, { op: 0.8 }),
+        L('M44.4 32.4Q37.2 33.2 37.6 27.8Q38.4 23.8 42.4 24.4Q45.4 25.4 44.4 28.4Q43.2 30.4 41.2 28.8', BRONZE, 1.3, { lc: 'inner', lo: true }),
+        S(both('M28.2 42.6L38.6 41.6Q40.6 50 39.8 57.6Q41 62.8 46.6 64L45.8 76.4L35.4 76Q30.4 71.4 29.4 64.6Z'), BRONZE_DK, {
+          m: 'gold',
+          sh: 2.2,
+          hl: 1.6,
+          ln: 3,
+          cast: 1.6,
+        }),
+        L(both('M32 47.6Q32.4 60 35.6 70.6'), SHEEN, 1.3, { op: 0.75 }),
+        S(both(ell(35.4, 45.6, 1.1)) + both(ell(41.2, 70.8, 1.1)), SHEEN, { ln: 0, op: 0.9, lo: true }),
+        S('M28.6 41.6Q36 37.4 41 34.6Q48.4 31.6 55.6 35.2Q58.4 36.8 60 38.6Q61.6 36.8 64.4 35.2Q71.6 31.6 79 34.6Q84 37.4 91.4 41.6L91 45.6Q84 41.6 79.4 39Q71.6 35.8 65.2 39.4Q62.6 41.2 62.4 43.6L61.6 57Q60 59.6 58.4 57L57.6 43.6Q57.4 41.2 54.8 39.4Q48.4 35.8 40.6 39Q36 41.6 29 45.6Z', BRONZE, {
+          m: 'gold',
+          sh: 1.6,
+          hl: 1.1,
+          ln: 2.8,
+          cast: 1.4,
+        }),
+        L('M30.6 44.2Q36 41 40.8 38.4Q48.4 35 55 38.6M65 38.6Q71.6 35 79.2 38.4Q84 41 89.4 44.2', VERD, 1.1, { lo: true }),
+        S(rr(56.2, 12.6, 7.6, 6.2, 1.8), VERD, { sh: 1.4, hl: 0.8, ln: 2.4 }),
       ],
     },
   },
