@@ -30,7 +30,7 @@ export const LEVEL_STEP_LADDER: Readonly<LevelStepTable> = {
   // Every seat had the whole floor; in the game Arena 1's tiers 0-II play `depth-b-a1` without the counter floor
   // (today's counter depth), so their true strength there may sit a little below these anchors (not measured).
   anchors: [594, 659, 731, 1039, 1111, 1300, 1323, 1351, 1413, 1439, 1442],
-  // The same run's level edge: L3 166 [145, 187], L5 140 [120, 159], L8 155 [135, 176]; each arena level takes the
+  // The same run's level edge: L3 165 [145, 187], L5 139 [120, 159], L8 155 [135, 176]; each arena level takes the
   // nearest measured level's (L4 ties to L3, as `tools/rating.ts` does), rounded to 10 (index 0 is unused). The dip
   // at L5 is inside the three intervals' overlap.
   levelPoints: [170, 170, 170, 170, 170, 140, 140, 150, 150, 150, 150],

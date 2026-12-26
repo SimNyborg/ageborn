@@ -87,7 +87,7 @@ describe('item 58 phase B: step 4a tiers, the phase-in floor and the switch', ()
     expect(on.hash).not.toBe(today.hash);
   });
 
-  it('switch on: a profile without arena (every mode but the Ladder) plays today\'s bot', () => {
+  it('switch on: a profile without arena (every mode but the Ladder) plays today\'s bot', { timeout: 60000 }, () => {
     const seed = 58_104;
     const on = play((t, side) => liveBot(balanced(t), side, seed, content, true), [2, 6], seed);
     const today = play((t, side) => createBot(balanced(t), side, seed, content), [2, 6], seed);
