@@ -22,6 +22,14 @@ export interface BotProfile {
    * swapped, so the first-mover row reads the side and not the streams' luck (signatures drop 1, F1d, 2026-12-24).
    */
   seedSide?: Side;
+  /**
+   * Item 58 phase B, the floor's phase-in (docs/decisions.md, depth-b): the player's arena (`ArenaDef.index`, 1-based)
+   * and the matches the player had played before this one (`SaveDoc.matchesPlayed`). The AI reads them only once
+   * `DEPTH_B_LIVE` is on: Home defence from the player's third match, the counter floor from Arena 2. Absent: a player
+   * past both. Not part of any hash.
+   */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**

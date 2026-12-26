@@ -5385,3 +5385,41 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
 - **A chapter's scene dresses the AI's half.** On a level of a chapter with `scene`, `warPathOpponent` gives the
   General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
   live War Path keep the plain bot look the app adds.
+
+## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
+
+Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
+`docs/reports/cloud-depth-b.md`.
+- **One switch, `DEPTH_B_LIVE` in `src/core/depthB.ts`, off.** `ai` and `content` may import only `core`, so the switch
+  lives there. Off: `createBot` is today's controller, `economy.levelStepBp` is 500 and nothing reads the level-step
+  table, so every seeded match, golden and the content hash stay as they are. Switching on is one data change.
+- **Step 4a is the AI rule `depth-b`** (`ai/tiers.ts` `depthBTier`, `STEP_4A_COUNTER`): tier VIII's one base turret
+  and a counter depth per whole tier, where a span with `hiBp` draws its depth per decision from the kit's own rng
+  stream. No tier's depth falls below today's. `depth-b` and `ab-counter` cannot both be on (they set the same field).
+- **The floor phase-in reads two optional `BotProfile` fields** (the approved contract change): `arena` (1-based,
+  `ArenaDef.index`) and `matchesPlayed`. Home defence (`floor-home`) from the player's match 3 (`matchesPlayed` ≥ 2
+  before it), the counter floor (`floor-counter`) from Arena 2. An absent field means a player past both, so tools,
+  tests and Skirmish setups that do not fill it get the whole floor. `app/matchSetup.ts` fills both from the save; the
+  fields are in no hash and no replay (a replay rebuilds its bots from the setup).
+- **Change 5 is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`** in `content/raw/economy.ts` (hashed content, so on with the
+  switch only). The tools measure it with `tools/patches/item58-change5.json`; a test keeps the two equal.
+- **The level step's table is content outside the compiled content** (`content/levelStep.ts` `LEVEL_STEP_LADDER`,
+  like `LEAD_TUNING`): the anchors, the level edge per arena level, ±2, the aim of 70 and a lift cost. The base
+  functions are `meta/levelStep.ts`; the call sites in `meta/matchmaking.ts` and `meta/rewards.ts`, the VS chip and
+  the About line are a request (`docs/requests/depth-b-level-step.md`), because P5 owns matchmaking and VS.
+- **A lift cost of 30 points a level** (not in the design): with equal-points ties going to the lower tier, the bare
+  nearest choice picks a weak tier two levels up over a matching tier at the arena's level (tier 0 + 2 levels lands
+  within a few points of tier III). Each level of step counts 30 points against a pick, so the bot plays at the
+  arena's level unless a step brings it clearly nearer. `tools/rating.ts` `tierAndLevel` takes the same cost and a
+  tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
+- **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
+  card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.
+- **Arena 1 keeps today's counter depth on tiers 0-II** (`depth-b-a1`, added by `depthBRules` when the profile's
+  arena is 1): the lead's decision 1 gives Arena 1 Home defence only, and with step 4a's deeper tier II there SK9b fell
+  to 59.8% (target 60-70%). From Arena 2 tiers 0-II read step 4a's rows. `depth-b-a1` without `depth-b` is refused.
+- **The skill tier reads the same anchors** (item 58 change 3 step 5, review S2-2): `skillTierFromAnchors` in
+  `meta/levelStep.ts`, the nearest anchor to MMR − 70 (ties to the lower tier). On A6.8's even anchors it equals
+  today's `round((MMR − 870) / 100)`. The switched call sites in `meta/warChest.ts` and the UI's `progress.ts` are in
+  the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
+- **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
+  its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
