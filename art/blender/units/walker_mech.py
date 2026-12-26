@@ -281,6 +281,7 @@ def build(rig):
         _kaiju(rig)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _kaiju(rig):
@@ -360,6 +361,15 @@ def _detail(rig):
     of = FC.Face(rig, "foot_r", [Geo().blob((4.0, LEG_Y["r"], ANK_REST - 3.8), (11.5, 7.2, 3.6), p=3.0,
                                             taper=(1.0, 0.8))], yaw_deg=YAW_DEG)
     FW.wear(rig, "foot_r", of, [(*FW.sc(of, 13.0, ANK_REST - 2.6, LEG_Y["r"] - 5.0), 1.3, 0.6)])
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the hull's flank; the hardlight vane on top of the hull as its finial; the hardlight ribbons from the
+    back of the hull"""
+    rig.mark_spot_at("token", "hull", 8.0, 62.0, 12.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (2.0, -2.0, 92.0), 20.5, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -27.0, 80.0, 20.0, 10, "hardlight", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

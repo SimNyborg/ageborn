@@ -29,6 +29,11 @@
       "lv4": "a unit patch",
       "lv7": "helmet scrim with sprigs",
       "lv10": "a camouflage cape"
+    },
+    "future": {
+      "lv4": "a mint light stripe",
+      "lv7": "a hardlight fin",
+      "lv10": "hardlight ribbons"
     }
   }
 }

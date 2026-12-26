@@ -203,6 +203,7 @@ def build(rig):
         _heat_sink(rig)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 # (the W4 review's nit 2) the chrome's sky band: a mid grey reflected along the rails (a hard white glint over it, and a
@@ -313,6 +314,16 @@ def _detail(rig):
         x = gx + RAIL0 + 7.0 + i * 8.0
         g.blob((x, gy - 1.0, gz + 3.0), (0.55, 0.8, 2.0), p=2.6)
     rig.part("gun", g, F.GUNMETAL, finish="metal", outline=0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -14, 30, 7.5, 4, "stripe", team=True)
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.099999999999994), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

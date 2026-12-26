@@ -115,6 +115,17 @@ def build(rig):
                                         FW.sc(pf, 5.4, 40.0, yy)]], w=0.75, team=True)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "head", -4, 48, 7.5, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.2), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

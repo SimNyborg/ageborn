@@ -180,6 +180,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -244,6 +245,16 @@ def _detail(rig):
     FW.folds(rig, "scarf", scf, [[FW.sc(scf, -5.0, 37.4, -3.7), FW.sc(scf, -11.0, 36.8, -3.8),
                                   FW.sc(scf, -17.0, 35.6, -3.4), FW.sc(scf, -21.5, 35.2, -3.3)]], w=0.75, team=False,
              fill=SCARF_FOLD)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet (the fin behind the tuft of his hood)"""
+    rig.mark_spot_at("token", "head", -7, 52, 7.5, 4, "stripe", team=True)
+    rig.mark_spot("crest", "head", (-2.0, -2.0, 60.9), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 46.0, 19.0, 10, "hardlight", team=True, turn=-30)
 
 
 def _damage_spots(rig):

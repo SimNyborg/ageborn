@@ -168,6 +168,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _orb_pt(phi, z, grow=0.0):
@@ -225,6 +226,15 @@ def _detail(rig):
                         (cx - 2.0, y, cz - 2.4), segs=20)
         FW.team_dark(rig, f"pod_{s}", g)
     FW.band(rig, "orb", (cx - 2.0, 0, cz - 12.4), (6.4, 6.0, 3.0), 3.4, cz - 11.6, cz - 10.9, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the side of the orb; the hardlight vane on top of the orb as its finial; the hardlight ribbons from
+    the back of the orb, streaming behind it as it flies"""
+    rig.mark_spot_at("token", "orb", 2.0, 26.0, 8.0, 4, "stripe")
+    rig.mark_spot("crest", "orb", (4.0, -2.0, 42.0), 16.0, 7, "vane")
+    rig.mark_spot_at("motion", "orb", -13.0, 33.0, 18.0, 10, "hardlight", team=True, turn=-60)
 
 
 def _damage_spots(rig):

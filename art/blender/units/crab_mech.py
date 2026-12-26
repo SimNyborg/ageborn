@@ -163,6 +163,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -194,6 +195,15 @@ def _detail(rig):
         x, y = LEG_X[n], LEG_Y[n]
         FW.band(rig, f"thigh_{n}", (x, y - 0.6, HIP_Z - THIGH * 0.45), (3.6, 3.8, 7.0), 2.6, HIP_Z - THIGH * 0.45 + 2.0,
                 HIP_Z - THIGH * 0.45 + 2.6, fill=FW.LINE_ON_WHITE)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the hull's flank; the hardlight vane on top of the hull as its finial; the hardlight ribbons from the
+    back of the hull"""
+    rig.mark_spot_at("token", "hull", 6.0, 49.0, 12.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (8.0, -2.0, 70.0), 20.5, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -30.0, 56.0, 20.0, 10, "hardlight", team=True, turn=-50)
 
 
 def _damage_spots(rig):

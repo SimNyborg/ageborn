@@ -296,6 +296,7 @@ def build(rig):
     _plates(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -470,6 +471,15 @@ def _plates(rig):
     ef = FC.Face(rig, "blade", [Geo().blob(ec, er, p=2.4, taper=et, shift=(0.2, 0))], yaw_deg=YAW_DEG)
     FW.panel_lines(rig, "blade", ef, [[FW.sc(ef, x + 4.4 + 0.012 * (zz - b0), zz, y - 3.2)
                                        for zz in (b0 + 8.0, b0 + 30.0, b0 + 52.0)]], w=1.0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe, larger, on the near upper arm; the hardlight fin rising from the crown of the head, clear of the clock
+    halo behind it; the hardlight ribbons from the back of the head, in front of the halo"""
+    rig.mark_spot_at("token", "arm_r", 0.0, 128.0, 12.0, 4, "stripe", team=True)
+    rig.mark_spot("crest", "head", (4.0, -2.0, 178.0), 24.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 152.0, 24.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

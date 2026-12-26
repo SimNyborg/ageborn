@@ -577,6 +577,59 @@ Gyrocopters, L1/L4/L7/L10): the sprigs, the foliage and the patches read; the ca
 All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the
 first and second ten by name.
 
+## Review 4 round 2 (PASS, merged) and its two S3s
+
+Review 4's second round passed and the orchestrator merged e7ccff2 into main-ipy06f. Of the two S3s that ride along,
+the Carbineer's L4 medal now sits 2.5 lu further back and 3 lu higher on the sleeve, clear of the carbine stock in idle
+and walk (seen 1.00). favour_long reading like a pinned badge up close is left as it is for now: it reads as cloth at
+game scale, and a redraw belongs with an owner look rather than in this round.
+
+## Future round
+
+Future follows on today's silhouettes, as Modern did, with the same drop 3 caveat: if drop 3 changes these bodies, the
+spots move with them.
+
+### The kit (`art/blender/marks/kit_future.py`, `public/art/marks/future.kit*`)
+- L4 `stripe`: a mint light stripe, two mint bars set in a slanted dark navy plate with a gold bolt at each end, like a
+  service bar. Navy on the white armour gives it its edge.
+- L7 `fin`: a hardlight fin, a swept-back blade of solid mint in a darker mint frame, with a pale line inside the
+  leading edge, rising from a navy collar with a gold pin. The second form, `vane`, is an upright rounded hardlight
+  panel on a slim navy mast: the machines' finial, and the Photon Knight's crest, since he already wears one.
+- L10 `hardlight`: two narrow ribbons of solid mint with pale ticks, the far one a step darker and trailing further
+  back, so neither swings in front of the face; a navy knot and a gold bead at the root. Segments of 5, 7 and 7 lu,
+  seamless.
+- Hardlight is drawn as a flat solid material (glass, no breakup): no glow and no additive light (ART-8). The mint
+  always sits in a dark frame or plate, so it never merges with the troops' own mint lights.
+
+### The spots (`_mark_spots` in all 20 Future unit scripts)
+- Humanoids: the stripe on the white back plate of the cuirass below the shoulder, because the upper arm already
+  carries each troop's own mint light stripe (the spot the earlier ages used would have doubled it). Where gear covers
+  that plate it moves: lower on the Arc Lobber, to the helmet's side on the Overload Android and the hood on the EMP
+  Saboteur, to the bike's flank on the Hover Bike. The fin on the crown of the helmet; the ribbons from the back of the
+  helmet. The Android Pair's lead android wears them; the second wears none.
+- The Chrono Titan: a larger stripe on the upper arm, the fin on the crown clear of its clock halo, the ribbons in
+  front of the halo.
+- Machines (Repair Drone, Walker Mech, Crab Mech, Particle Cannon, Drone Carrier): the stripe on the hull or orb, the
+  vane on top as a finial, the ribbons from the back.
+- Every token, crest and ribbon pair is seen in at least 79% of idle and walk frames. The Lv 4 rule holds on 119 of 120
+  readings; the last (the Android Pair under highContrast) sits exactly on the line, contrast 40. Six crests went up
+  (the four bigger machines to 20.5-21 lu, the Jetpack Trooper's to 21 lu, because his jetpack hides part of it), and a
+  few tokens went down to 7.5 lu.
+- The Walker Mech fails the anchor self-check with or without the marks: one attack frame's silhouette box is 8.8 lu
+  off the shipped sheet (pre-existing, not from this round). Its marks entry is written with `--keep-failing`; idle and
+  walk are unaffected, and only the one attack frame can place a mark slightly off.
+
+### Runtime, copy, tests
+`MARKS_AGES` and `MARKED_AGES` include Future; the manifest has `marks.future`; `marks.en.json` names "a mint light
+stripe", "a hardlight fin" and "hardlight ribbons". `levelMarksAges.test.ts` has a Future row (the six vanes, crest
+at least 14 lu, moving piece at least 18, chain at least 18). Marks tests 103 of 103; full vitest 11,098 passed, 3
+skipped; typecheck, eslint and the build are clean. Battle at 844x390 DPR 2 (Pulse Troopers against Crab Mechs, Photon
+Knights against Repair Drones): the fins and vanes read; the stripe reads at DPR 2 as a dark plate with mint bars.
+
+### Contact sheets (`docs/reports/img/p3-marks/future-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the first
+and second ten by name.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -601,7 +654,8 @@ first and second ten by name.
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Future and Cosmic (one per
-  round), and a check of Modern's spots if drop 3 changes those bodies.
+- Also the Future round (the same), and the Carbineer's medal nudge from review 4's second round.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Cosmic, and a check of Modern's
+  and Future's spots if drop 3 changes those bodies.
 
 Last pushed commit: c25ef019 (the Modern round), plus this line.

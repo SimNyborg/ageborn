@@ -213,7 +213,7 @@ def _mark_spots(rig):
     service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
     on the crown of the slouch hat, above its team band; he already wears a fluttering neckerchief, so his L10 ace's
     scarf is tied round the hat's crown and streams back from its brim, clear of the carbine."""
-    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 7.5, 4, "medal", team=True)
+    rig.mark_spot_at("token", "arm_r", -2.5, 36.0, 7.5, 4, "medal", team=True)
     rig.mark_spot("crest", "hat", (0.0, -2.0, 68.0), 14.0, 7, "goggles")
     rig.mark_spot("motion", "hat", (-8.0, 1.0, 62.0), 18.0, 10, "scarf", turn=-65)
 

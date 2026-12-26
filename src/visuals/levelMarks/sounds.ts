@@ -33,6 +33,7 @@ export const MARK_ASSETS: readonly MarkAsset[] = [
   { id: 'marks.medieval', kind: 'visual', use: 'the Medieval kit (a favour, a tournament crest, heraldic mantling) and its spots', placeholder: false },
   { id: 'marks.gunpowder', kind: 'visual', use: 'the Gunpowder kit (a gilt gorget, a white hackle, an officer\'s sash) and its spots', placeholder: false },
   { id: 'marks.modern', kind: 'visual', use: 'the Modern kit (a unit patch, helmet scrim with sprigs, a camouflage cape) and its spots', placeholder: false },
+  { id: 'marks.future', kind: 'visual', use: 'the Future kit (a mint light stripe, a hardlight fin or vane, hardlight ribbons) and its spots', placeholder: false },
   { id: 'marks.industrial', kind: 'visual', use: 'the Industrial kit (a long-service medal, brass-rimmed goggles, an ace\'s silk scarf) and its spots', placeholder: false },
 ];
 

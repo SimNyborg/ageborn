@@ -116,6 +116,23 @@ const AGES: AgeRow[] = [
     motionMin: 18,
     chainMin: 20,
   },
+  {
+    age: 'future',
+    pieces: ['fin', 'hardlight', 'stripe', 'vane'],
+    tiers: { 4: ['stripe'], 7: ['fin', 'vane'], 10: ['hardlight'] },
+    // the machines take the hardlight vane as their finial, and so does the Photon Knight, who already wears a crest
+    second: [
+      ['photon_knight', 7, 'vane'],
+      ['repair_drone', 7, 'vane'],
+      ['walker_mech', 7, 'vane'],
+      ['crab_mech', 7, 'vane'],
+      ['particle_cannon', 7, 'vane'],
+      ['drone_carrier', 7, 'vane'],
+    ],
+    crestMin: 14,
+    motionMin: 18,
+    chainMin: 18,
+  },
 ];
 
 // read at test time (never bundled into the game)

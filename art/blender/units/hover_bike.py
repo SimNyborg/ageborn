@@ -113,6 +113,7 @@ def build(rig):
     _bike_detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _bike_detail(rig):
@@ -130,6 +131,16 @@ def _bike_detail(rig):
     for x in (-12.0, -8.0, -4.0):
         g.capsule((x, -5.1, 7.4), (x + 2.2, -5.1, 7.4), 0.42, segs=8, rings=2)
     rig.part("bike", g, FW.LINE_ON_SUIT, outline=0, highlight=False)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet of the rider, the ribbons streaming back over the bike"""
+    rig.mark_spot_at("token", "bike", -20, 14, 7.5, 4, "stripe", team=True)
+    rig.mark_spot("crest", "head", (2.0, -2.0, 55.2), 14.5, 7, "fin")
+    rig.mark_spot_at("motion", "head", -7.0, 46.0, 19.0, 10, "hardlight", turn=-60, surface=False)
 
 
 def _damage_spots(rig):

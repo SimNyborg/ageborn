@@ -212,6 +212,7 @@ def build(rig):
         _cadet(rig)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _cadet(rig):
@@ -288,6 +289,16 @@ def _detail(rig):
     rig.part("gun", g, FW.LINE_ON_SUIT, outline=0, highlight=False)
     g = Geo().blob((X(24.5), gy - 1.6, gz + 8.0), (1.3, 0.4, 0.6), p=2.2)
     rig.part("gun", g, FW.WEAR_ON_WHITE, outline=0, highlight=False)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -11.0, 30.0, 8.0, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 65.8), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):

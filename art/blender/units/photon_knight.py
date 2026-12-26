@@ -226,6 +226,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -290,6 +291,15 @@ def _detail(rig):
 
 
 SPOT_MAT = "metal"     # the Holo Decoy (this build drawn as light) sets "energy": its marks glitch, it sheds motes
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass; the hardlight vane, since he already wears a crest, standing on
+    the crown of the helmet ahead of it; the hardlight ribbons from the back of the helmet"""
+    rig.mark_spot_at("token", "torso", -11.0, 30.0, 8.0, 4, "stripe")
+    rig.mark_spot("crest", "head", (4.0, -2.0, 69.1), 14.0, 7, "vane")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
