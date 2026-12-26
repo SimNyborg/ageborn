@@ -3,6 +3,37 @@
 Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
 ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
 
+## Round 4
+
+READY FOR REVIEW: 2778a67b1398e1772e31e3a53acf172d7f173be0 the two non-blocking items from "fix55-ui round 2: PASS, merged" (the New markers request revised off green, the tab-scroll guard waits for the scroll to stop), on top of origin/main-ipy06f (69a3bec2, a fast-forward: fix55-ui was already merged there); this report sits one commit above it
+
+Answers the "Still open" paragraph of `docs/feedback/fix55-ui.md` section "fix55-ui round 2: PASS, merged".
+
+| Commit | What |
+|---|---|
+| `ba898a2a` | ui-11: New becomes a paper label. `--ui-new` in `theme.css` (the paper text white, `#f4efe4`) with ink text and an ink rim, on `.ui-tag--new` and Home's "Unlocked" label (`.wp-unlock__new`, which was green). `docs/requests/fix55-ui-new-markers.md` rewritten to match. |
+| `2778a67b` | ui-6: the tab-scroll guard in `ui-budget.spec.ts` waits until `scrollLeft` holds still for ten frames, instead of a fixed 800 ms, and now also for the strip that scrolls on open. |
+
+**New markers.** Customize uses green for in use (the check badge, "Equipped", "In wheel") and gold for equipped and
+tried on; red means danger; the rarity frames own cyan, amethyst and gold. The paper label takes none of them, is the
+brightest small thing on a dark tile, and has 15.9:1 ink contrast. The revised request now covers every red or green
+New a player sees: `.ui-card__new` (card tile), `.cos-tile__new` and `.cust-newdot` (Customize), `.gen-tile__new`
+(General's frames and banners, the same red pill, missed in the first version), plus the card string `ui.card.new`
+"NEW" to "New" and its pin at `components.test.tsx:207`. The Capsule show's stamps stay in capitals on purpose and are
+left out. Seen at 844 x 390 with the CSS injected: `docs/reports/fix55-ui/new-markers-paper.png` (Album row next to all
+four rarity frames, Customize tiles next to the green Equipped check, Home's Unlocked label); the Unlocked label also
+checked at 1280 x 720.
+
+**Tab-scroll guard.** Run with the fix in place: 6 of 6 pass. With `Tabs.tsx` put back to the old scroll target: 5 of
+6 fail, as before, so the guard still catches the bug.
+
+**Still on my list, not touched in this round** (all outside these two items): the wallet chip over the Result tip
+during the Amber collect, the Capsules column and shelf without a fade, the lighthouse behind the War Path card at 844.
+
+**Checks.** Typecheck clean, lint clean, vitest `src/ui/components`, `src/ui/screens/home`, `src/ui/screens/warPath`
+25 files and 243 tests passed, UI budget 344/344 (844 x 390, 844 x 340, 800 x 360, 1280 x 720 and the notch cases).
+No sim, content, package or lockfile change.
+
 ## Round 3
 
 READY FOR REVIEW: 2b448ff908b7dfb6c27ba2d1b693a3c8ebb9f873 answers to "fix55-ui round 1: FIX" (FIX 1 tab scroll, FIX 2 Aegis, nits), on top of origin/main-ipy06f (bebb6b7e) merged in at a1d8c257; this report sits one commit above it
