@@ -136,3 +136,32 @@ Nits:
    dramatic, but check it over a tall target (a mech or a tank turret) so the nose does not sink into it.
 
 Evidence: `docs/reviews/rev-motion/d3art-p4-dive-844.jpg` (12 shots, 150 ms apart, cropped at game scale).
+
+## d3-art push 5 (65203f72) (REV-MOTION): PASS
+
+Push 4's two nits. Code only (`atlas.ts`, `atlasMotion.ts`, `kneelShot.test.ts`) plus one evidence image.
+
+What I checked:
+
+- Scope. No sheet, sim, content or live file changed.
+- Code. `poseTimeline` is used only for a non-attack pose with its own `holdStep` that is played with `impactAtMs`. I
+  listed every installed sheet with a non-attack `holdStep`: the Dive Bomber's `dive`, the Board Bandit's `board_hop`
+  and the drop 2 `kneel_shot` clips. `kneel_shot` and its aimed variants are attack-like in `isAttackAnim`, so they
+  keep `attackTimeline`. `board_hop` is never played with `impactAtMs`; it now gets an impact step, which only feeds
+  `muzzleOf`, and it has no muzzle anchor, so nothing changes for it. With enough time the new timeline is exactly
+  `attackTimeline` (the hold takes the extra). When late it skips leading steps but never past the hold, and only the
+  rest is compressed, so the drop still lands on the strike. I traced the 1100 ms and 400 ms cases by hand: steps 4 to
+  7 at their authored lengths, and steps 5 to 7 at 150, 125 and 125 ms. Both match the tests.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity`: 150 files, 5567 pass, 1 skipped. The
+  adapter test plays the installed sheet 400 ms early and checks that the drop lands within one frame of the strike.
+- Nit 2. The builder's Behemoth capture shows the plane drawn in front of the hull through the whole dive, so the nose
+  reads as passing the turret, not sinking into it. The overlap comes from the sim's flight height, not the clip.
+  Agreed, no change needed.
+
+Nit:
+
+1. When the dive starts late at step 4 or 5, the plane goes from level flight to rolled or steep in one dissolve. That
+   is far better than an 8-step squeeze. If it ever shows, a single 60 ms roll frame in front would hide the jump. Not
+   needed now.
+
+No new evidence image: the change is timing only and is covered by the adapter test on the real sheet.
