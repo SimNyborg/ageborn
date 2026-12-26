@@ -5769,3 +5769,10 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   carry the context's sample rate; `tests/e2e/memory.spec.ts` unlocks the audio with a key press and checks the war's
   decoded audio (240 MB at 48 kHz) and the era sheets held at once (13 MB at 48 kHz: two compacted sheets fit, two
   whole ones do not).
+- **An age family's clouds bake on a strip of their own and go with the family** (D13): the tower, bank and lens sets
+  each bake onto one canvas as wide as their widest shape (`bake.ts` `bakeStrip`, drawn as `PartBaker` draws a part's
+  `main`, so the pixels match), the first time a cloud shows the family, and the strip is destroyed once no drifting
+  cloud shows it. The heap set (Stone and Bronze, where every battle opens) stays on the shared atlas as before. Baked
+  on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
+  took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
+  so that would only cost more.

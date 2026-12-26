@@ -43,7 +43,7 @@ import type { BackdropView } from '@/contracts/art';
 import type { AgeId, Side } from '@/contracts/ids';
 import { mulberry32, type CosmeticRng } from '@/core/rng';
 import { AGES } from '../../ages';
-import type { PartBaker } from '../../bake';
+import { bakeStrip, type BakedPart, type BakedStrip, type PartBaker } from '../../bake';
 import { arenaId, GROUND_FRAME, groundAmbient, MID_FRAME, paintGround, paintMid, type ArenaId } from '../../backdrops/ground';
 import { groundOf, VERGE_FRAME, vergeShows, weatherFalls, type GroundId } from '../../ageGround';
 import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouettes';
@@ -51,7 +51,9 @@ import { extraAmbient, finishLayer } from '../../backdrops/lighting';
 import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
 import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
-import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
+import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type CloudSet, type LayerFrame } from '../../backdrops/sky';
+import { FX_ZONES } from '../../effects/sprites';
+import { getPart } from '../../parts/registry';
 import { backdropId, BACKDROP_THEMES, isNightSky, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeGround, themeLayer, themeProps, themeSky, type BackdropTheme, type PropGradeRect } from '../../backdrops/themes';
 import { BACKDROP_PALETTES, desaturate, mix } from '../../palette';
 import { WORLD } from '../../style';
@@ -1609,6 +1611,46 @@ export class ProceduralBackdropView implements BackdropView {
   private cloudSpeed: number[] = [];
   /** The part each drifting cloud shows (art-9: its side's age family's set, `CLOUD_SET`). */
   private cloudParts: string[] = [];
+  /**
+   * The age families' cloud sets other than the heap (which every battle opens with, on the shared atlas as before),
+   * each baked on a canvas of its own the first time a cloud shows it and let go of once none does (POLISH-PERF D13:
+   * baked on the shared pages, every family a war reached stayed, the bank set on a 1,024 px page of its own).
+   */
+  private readonly cloudStrips = new Map<CloudSet, BakedStrip>();
+
+  /** The texture and anchor a drifting cloud shows for part `id` of `set` (its family's strip, or the heap's part). */
+  private cloudLook(set: CloudSet, id: string): { texture: Texture; ax: number; ay: number } {
+    if (set === 'heap') {
+      const fresh = fxSprite(this.o.baker, id);
+      const look = { texture: fresh.texture, ax: fresh.anchor.x, ay: fresh.anchor.y };
+      fresh.destroy();
+      return look;
+    }
+    const ids = [0, 1, 2].map((i) => cloudPart(set, i));
+    let strip = this.cloudStrips.get(set);
+    if (!strip) {
+      const parts = ids.flatMap((pid) => {
+        const p = getPart(pid);
+        return p ? [p] : [];
+      });
+      strip = bakeStrip(parts, FX_ZONES, this.o.baker.pxPerLu, `cloud.${set}`, this.o.baker.o.canvasFactory);
+      this.cloudStrips.set(set, strip);
+    }
+    const b: BakedPart | undefined = strip.parts[ids.indexOf(id)];
+    if (!b) return { texture: Texture.EMPTY, ax: 0, ay: 0 };
+    // as `fxSprite` anchors a baked part
+    return { texture: b.main, ax: -b.origin.x / (b.main.width || 1), ay: -b.origin.y / (b.main.height || 1) };
+  }
+
+  /** Lets go of the cloud strips no drifting cloud shows now. */
+  private releaseCloudStrips(): void {
+    const shown = new Set(this.cloudParts);
+    for (const [set, strip] of this.cloudStrips) {
+      if ([0, 1, 2].some((i) => shown.has(cloudPart(set, i)))) continue;
+      strip.destroy();
+      this.cloudStrips.delete(set);
+    }
+  }
 
   private spawnClouds(): void {
     const n = this.o.quality === 'lite' ? 6 : 10;
@@ -1680,17 +1722,18 @@ export class ProceduralBackdropView implements BackdropView {
       // a space scene keeps its own sky under a theme (review 1), so no theme clouds drift over it
       const own = !theme || data?.hints.weather === 'space';
       // its shape from its side's age family (art-9), set like its tint when the halves change
-      const id = cloudPart(CLOUD_SET[leftSide ? this.left : this.right] ?? 'heap', i);
+      const set = CLOUD_SET[leftSide ? this.left : this.right] ?? 'heap';
+      const id = cloudPart(set, i);
       if (this.cloudParts[i] !== id) {
-        const fresh = fxSprite(this.o.baker, id);
-        c.texture = fresh.texture;
-        c.anchor.copyFrom(fresh.anchor);
-        fresh.destroy();
+        const look = this.cloudLook(set, id);
+        c.texture = look.texture;
+        c.anchor.set(look.ax, look.ay);
         this.cloudParts[i] = id;
       }
       c.tint = theme && !own ? theme.cloudTint : (sky?.cloudTint ?? CLOUD_TINT[leftSide ? this.left : this.right] ?? CLOUD_TINT[i % 2 ? this.left : this.right]);
       c.alpha = (this.cloudAlpha[i] ?? 0.6) * (own ? (sky?.clouds ?? 1) : 1);
     });
+    this.releaseCloudStrips();
   }
 
   /** A scene's moving props and night lights (PLAN 2b), within the per-half limits. */
@@ -1982,6 +2025,8 @@ export class ProceduralBackdropView implements BackdropView {
     this.groundLayer.destroy();
     this.vergeLayer.destroy();
     this.root.destroy({ children: true });
+    for (const strip of this.cloudStrips.values()) strip.destroy();
+    this.cloudStrips.clear();
   }
 }
 
