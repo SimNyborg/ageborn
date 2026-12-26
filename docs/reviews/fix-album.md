@@ -128,3 +128,77 @@ High. The jump no longer depends on smooth scrolling finishing, on `scrollend`, 
 on scroll anchoring, or on WebKit keeping the remembered sizes. Every one of those was made to fail on Chromium and
 the jump still landed and held. What I could not test is real WebKit itself. CI's WebKit run after the merge is the
 final check.
+
+## fix-album round 3: FIX
+
+Reviewed `94a46a193c7b6357893d1059f1a14192a33e4516` (210d9e1e plus a merge of main-ipy06f), trial-merged onto
+origin/main-ipy06f `d410a4a9`: clean. No WebKit here (and the CI artifacts are blocked for me too), so everything
+below is Chromium, partly with the CPU throttled through CDP.
+
+### How I checked
+
+- `npm run typecheck`, `npm run lint`: clean for the builder's files. `vitest src/ui`: 81 files, 1149 tests pass
+  (albumJump 22/22).
+- `album.spec.ts` + `album-jump-engines.spec.ts`, unthrottled, 3 workers, `--repeat-each=5`: 50/50.
+- The same two specs with the CPU throttled (a `beforeEach` sets `Emulation.setCPUThrottlingRate`, copies of the specs
+  only): 4x, 1 worker, `--repeat-each=2`: 20/20. 6x, 2 workers on this 4-core box, `--repeat-each=2`, two runs: 15/20
+  and 19/20; every failure is the 30 s test budget or a 5 s landing poll running out while the page is busy, none a
+  wrong landing (6x with two workers on four cores is harsher than anything CI should see).
+- My own WebKit-like modes over the old full sequence (six jumps and the filter, landing plus still landed 1 s later),
+  both sizes: `no-measure`, `no-anchor`, `forget`, `anchor-interrupt`, `reduce`: 10/10.
+- Main-thread cost, same probe on both versions (CPU 4x, 1280x720, the full sequence starting 1 s after the album
+  opens, longtask observer, 3 runs each): round 2 (main-ipy06f) 17.6-19.9 s of long tasks, longest 851-867 ms, landings
+  2.4-5.2 s after the tap; round 3 12.6-13.5 s, longest 451-555 ms, landings 1.6-4.2 s. So the jump really is about 30 %
+  lighter, the longest task about 40 % shorter. Most of what is left is the portraits sharpening after each landing
+  (`toDataURL`, `drawImage` and the tiles' box reads in a CPU profile), as the report says; I agree that lever belongs
+  to the portraits' owner (`docs/requests/fix-album-portrait-fling.md`).
+- Code read: the one-frame pass (`measured` reads every height before writing any, drops the class, then the target is
+  read and the scroll starts over lazy sections at real sizes) is sound; the memoized sections list every input they
+  use (`s`, `content`, `t`, `locale`, `f`, `kw`, `sound`, `router`; `source` and `dex` derive from those,
+  `onGridKeyDown` is a module import); the frame-counted check cap fixes a real slow-frame bug; the split album.spec
+  keeps every check, and `no-measure` is a stricter replacement for `late-layout`.
+
+### FIX
+
+1. **The glide never happens: every long jump is now an instant teleport, on Chromium too.** The instant pre-jump to
+   `glideFrom(...)` fires its own `scrollend`, which arrives after `begin` has added the `scrollend` listener, so
+   `onSettled` runs at once, the check finds the scroller far from the target and "corrects" it with an instant
+   scroll, which cancels the smooth glide. Evidence (scroller calls and events logged, Cosmic chip, unthrottled):
+   - 844x390: `auto:7061@156 smooth:7321@156 scrollend:7061@172 auto:7322@175 scrollend:7322@203`, so scrollTop goes
+     0 → 7061 → 7322 in two frames, no motion at all.
+   - 1280x720: `auto:6282@141 smooth:6780@141 scrollend:6282@166 auto:6780@170`, so again a jump.
+   - Round 2 on the same probe glides over about 50 frames (1.3 s).
+
+   So the report's "the glide is short and smooth" does not hold. A still capture cannot show this. It also breaks the
+   round-1 brief ("Chromium's look unchanged") and the owner's motion rule. Part of the speed-up may come from this,
+   so the fix has to be measured again.
+
+   **Fix (verified):** accept `scrollend` as "settled" only when the scroller is at the target, and leave every other
+   stop (a cut-short glide, a stale target) to the quiet-frames watch, which already catches it:
+   ```ts
+   function onScrollEnd(): void {
+     if (!needsCorrection(s.scrollTop, clampTop(s, o.target()))) onSettled();
+   }
+   // add and remove `onScrollEnd` instead of `onSettled` for 'scrollend'
+   ```
+   With exactly this patch on the trial merge: the Cosmic jump glides 7061 → 7165 → 7249 → … → 7321 over about 250 ms
+   at 844x390 (about 340 ms at 1280x720), with no correcting scroll. `album.spec` 4/4 and `album-jump-engines` 6/6 pass,
+   `albumJump.test.ts` 22/22 still pass. The cost probe (4x, 1280x720, 2 runs) shows 12.0-12.8 s of long tasks, longest
+   477-528 ms: the glide costs nothing measurable. Please also guard it:
+   - a unit test where the pre-jump's `scrollend` arrives first and the smooth scroll must not be replaced by an
+     instant one;
+   - an e2e check that a long smooth jump passes at least three distinct `scrollTop` values between the glide start
+     and the target, and that the scroller sees no `auto` scroll after the `smooth` one when nothing is off.
+
+### Nits
+
+- `CHECK_CAP_MS` is now 4 s. If frames stop (a hidden tab), a cancelled-looking jump keeps its listeners for 4 s.
+  Harmless, but say so in the comment.
+- The report's capture claim ("the glide is short and smooth") should come from a scrollTop trace, not stills.
+
+### Confidence that CI's WebKit goes green
+
+Moderate, and not because of the jump's landing logic, which holds in every mode I can build. Each test now has half
+the work in its 30 s budget, and the jump is lighter. But each landing still costs seconds of portrait sharpening on a
+slow software-painted engine, and that is outside this package. With FIX 1, nothing gets heavier (measured), and the
+motion is back.
