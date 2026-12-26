@@ -4,7 +4,7 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 293c5293 (push 19: phase 4a-4b, the Samurai Age's exploit proxies, `draw.off` and the bait check harness, with a first measurement)
+READY FOR REVIEW: 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; on top of push 19, 293c5293, phase 4a-4b)
 
 Earlier: 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
@@ -606,6 +606,23 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
   563 tests pass; full vitest 593 files (592 passed, 1 skipped), 11,552 tests passed and 3 skipped; `npm run build`
   exit 0.
 
+## Push 20 (phase 4f: the AI's First Cut, book and estimates)
+
+- **33d6bda6** (`src/ai` only):
+  - `ai/book.ts`: `SigCard.draw` from the `draw` ability (never an id) and `CardBook.drawActive`.
+  - `ai/view.ts`: `SeenUnit.ready` from the sim's public `Observation.units[].ready`.
+  - `ai/counters.ts` with the new `ai/firstCut.ts`: the counter sample flags a ready Draw troop, and it weighs ×1.5
+    (`READY_DRAW_WEIGHT_BP`) when the bot scores a big hitter (a melee Heavy, a charger, a leaper, an Epic, a
+    Legendary), 4.8's "Estimates"; other cards score as before; army totals keep card values.
+  - `ai/test/firstCut.test.ts` (5): the fact from the ability and only the Foot Samurai has it; `drawActive` false on
+    live, drop 1, drop 2 and the merge; the big hitters; `ready` into the view and the sample, only for Draw troops;
+    the ×1.5 weight on the Stirrup Spear's score and none on the Pike Pair's.
+- Not built: the bait before the hit (V+) and the Hold against scouted chargers (VII+). Both act on `ready`, which the
+  sim does not report while the kind is inert (push 19, finding 1), so they come with or after SIM-C3's cut.
+- Checks on 33d6bda6: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; vitest over `src/ai`,
+  `src/sim` and `tests/integrity` 132 files, 1,434 passed and 1 skipped (the live goldens hold); full vitest 594 files
+  (593 passed, 1 skipped), 11,557 tests passed and 3 skipped; `npm run build` exit 0.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -618,9 +635,10 @@ with the drop-3 field list as data. Phase 2: the UI behind the switch. Phase 3, 
 Age's content overlay (3a), its War Path region and Lady Angler (3b), the visuals and UI tables with the
 `?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's and round 3's fixes,
 with main merged; the current boss node's tag on every region. Phase 4a-4b (tools): the age's three exploit proxies
-with their G5 gates, `draw.off`, and the bait check harness with a first measurement.
+with their G5 gates, `draw.off`, and the bait check harness with a first measurement. Phase 4f (AI): the First Cut
+in the book and the counter sample.
 
-**Last commit:** 293c5293 (push 19), plus this report.
+**Last commit:** 33d6bda6 (push 20), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -657,10 +675,10 @@ with their G5 gates, `draw.off`, and the bait check harness with a first measure
   `draw_reach`) on the lane runner, which judge only once the sim plays the cut; 4d, the golden on a fixture copy and
   the `strength` rows with and without the First Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G5 and
   G8 rows. 4b's bait check and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks.
-- The AI's First Cut rules (4.8, WP3), not built in 3d: the Book's `draw` flag, a ready Draw troop at ×1.5 in the
-  estimates, the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted
-  (tier VII and up). They read `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so
-  they can be unit-tested on built observations but not measured in matches until SIM-C3's cut lands.
+- The AI's First Cut rules (4.8, WP3): the book's `draw` fact and the ×1.5 estimate are in (push 20). Left: the bait
+  before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted (tier VII and up). They
+  act on `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so they come with or after
+  SIM-C3's cut, where matches can measure them.
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
@@ -671,9 +689,8 @@ with their G5 gates, `draw.off`, and the bait check harness with a first measure
    the held balls already gain in the age's windows without it. Should I (a) build 4c and 4d now and leave tuning
    (4e) until SIM-C3's First Cut lands, or (b) start 4e on today's inert sim? My proposal is (a): tuning before the cut
    exists would be redone, since the cut is the age's main lever against held lines (9.3). If SIM-C3 is free, the cut
-   could also come to this branch as a separate WP2 job; I have not touched `src/sim`. The AI's First Cut rules (4.8)
-   are in the same position: I can build them now with unit tests on built observations (my next step under (a),
-   unless you say otherwise), and the `strength` rows with and without them follow the sim's cut.
+   could also come to this branch as a separate WP2 job; I have not touched `src/sim`. Under (a) I built the AI's book
+   and estimate part (push 20); its bait and Hold rules and the `strength` rows with and without them follow the cut.
 
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
