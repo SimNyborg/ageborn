@@ -3,14 +3,18 @@
  * shared victory stage paints a sun with twelve rays in the foe's half, where a Samurai General (Lady Angler, or a
  * Samurai Commander) pops up; 6.10 bans rays behind any sun or character in the age's victory art. The scene knows
  * only looks, not ages, so the fix belongs to the art round (a glow-only sun, as the battle sky has). Until then this
- * gate fails the moment `SHOGUN_LIVE` turns on while the sun still has rays.
+ * gate fails the moment `SHOGUN_LIVE` turns on while the sun still has rays. The loss stage draws its moon with the
+ * same `sun('loss')` in the foe's half, so the gate reads every mood.
+ *
+ * When the art round removes the rays, delete the first case ("today the stage sun has rays") together with this
+ * gate: it fails then by design, and that failure is the fix landing, not a break.
  */
 import { describe, expect, it } from 'vitest';
 import { SHOGUN_LIVE } from '@/content/raw/shogun';
 import { sun } from '../art';
 
-/** True while the stage's sun draws its rays (a shape besides the disc). */
-const rayed = (): boolean => (['win', 'draw'] as const).some((m) => sun(m).shapes.length > 1);
+/** True while the stage's sun or the loss moon draws its rays (a shape besides the disc). */
+const rayed = (): boolean => (['win', 'draw', 'loss'] as const).some((m) => sun(m).shapes.length > 1);
 
 describe('the victory sun beside a Samurai General', () => {
   it('today the stage sun has rays (so the gate below is live)', () => {
