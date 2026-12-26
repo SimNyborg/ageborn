@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag, after merging main)
+READY FOR REVIEW: 338d6a1d (push 18: round 3's loss-moon nit, after merging main; then the plan for phase 4)
 
-Earlier: efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -545,6 +545,27 @@ Commits: 99c81622 (main-ipy06f merged on its own), c6461e5f (the fixes). All beh
 Checks: `npm run typecheck` (both configs), `eslint src tools tests` and `eslint .` clean; full vitest: 590 files (589 passed, 1 skipped), 11,522 tests passed and 3 skipped; `npm run
 build` passes.
 
+## Push 18 (round 3's nit; the plan for phase 4)
+
+- 4e048732: main-ipy06f merged on its own (no conflict). 338d6a1d: `samuraiSun.test.ts` reads `sun('loss')` too (the
+  loss moon has the same rays in the foe's half), and its docstring says to delete the "today" case with the gate once
+  the art round removes the rays.
+- Checks: `npm run typecheck` (both configs) and `eslint src tools tests` clean; the touched test passes.
+
+**Phase 4, as I read 9.1 step 5's remainder and 4.10** (code only; the art, its effects and audio wait for the art
+round, and tuning runs on what phase 4 measures). Each step is pushed with its own READY line:
+- **4a, the age's exploit proxies (G5):** `mono_draw`, `draw_hold` (ready Foot Samurai behind Bamboo Bearers at the
+  flag, Teppo Gunners behind) and `spot_ball` (Whistle Archers, Far Shots and Province Breakers held at the flag) in
+  `tools/proxies.ts`, read from the content's fields like the drop proxies, run with `--shogun`; gates as 4.10's G5 row.
+- **4b, the scripted bait check (4.10):** equal gold in both arms, a control pair with the Draw kind off; the bait's
+  gain with the cut minus without it ≥ 15 points.
+- **4c, the First Cut scenarios:** `cut_charge` (a reported tell), `cut_bait`, `cut_brace`, `cut_shoot`, `draw_hold`
+  and `draw_reach`, in the signature scenario harness.
+- **4d, the golden on a fixture copy** (a Samurai match's hash pinned, the live goldens untouched), and the
+  `strength` gates with and without the First Cut.
+- **4e, the first measured pass:** the G5 and G8 rows on the regenerated matrix, reported, with Lady Angler's numbers;
+  tuning levers per 9.3, in `SHOGUN` data only.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -558,7 +579,7 @@ Age's content overlay (3a), its War Path region and Lady Angler (3b), the visual
 `?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's and round 3's fixes,
 with main merged; the current boss node's tag on every region.
 
-**Last commit:** c6461e5f (push 17, phase 3 round 3), plus this report.
+**Last commit:** 338d6a1d (push 18), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
