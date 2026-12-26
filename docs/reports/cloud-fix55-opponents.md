@@ -1,5 +1,7 @@
 # Cloud report: FIX55-OPPONENTS (item 55 P5, found players with armies of their own)
 
+DONE. Review round 4 passed (merge-ready 073ec7efb9aa7bb98262e94bcaffd50c72864ac7). No feedback or new review arrived in the four hours after the last push. Waiting on: the orchestrator's merge, and the owners of `src/ui/hud/EmoteWheel.tsx` and `src/ui/screens/fixtures/matches.ts` for the two open requests. Left for item 58 phase B and change 10: see "What item 58's phase B must keep" below.
+
 Brief: `docs/design-history/item55-audit-2.md` section 5.5 (design-2, then design-1, then design-4). Branch
 `fix55-opponents`, from `origin/main-ipy06f` at `baa4de7d`.
 
