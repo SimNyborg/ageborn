@@ -3,6 +3,12 @@
 Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
 ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
 
+DONE (2026-12-26 16:54 UTC): round 2 is PASS and merged on main-ipy06f. Round 4 (head 2778a67b, merged with
+main-ipy06f at 30011b7c) answers the two non-blocking items and waits for the orchestrator's next pass; no new verdict
+came in six hours of polling `docs/feedback/fix55-ui.md` every 15 minutes. Open for a later round: the New markers
+request (other owners), the wallet chip over the Result tip, the Capsules column and shelf without a fade, the
+lighthouse behind the War Path card at 844.
+
 ## Round 4
 
 READY FOR REVIEW: 2778a67b1398e1772e31e3a53acf172d7f173be0 the two non-blocking items from "fix55-ui round 2: PASS, merged" (the New markers request revised off green, the tab-scroll guard waits for the scroll to stop), on top of origin/main-ipy06f (69a3bec2, a fast-forward: fix55-ui was already merged there), then cbe9c5f4 (fix-album, no shared files) merged in at 30011b7c; this report sits one commit above that merge
