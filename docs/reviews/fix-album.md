@@ -214,3 +214,51 @@ every long jump is a teleport. Evidence, the verified 3-line fix and the guards 
 On the addendum itself: the reading of the CI logs fits what I measured (budget timeouts on a busy page, no wrong
 landing, and round 3 not yet run in CI). The tester.spec.ts:63 analysis is sensible and rightly left to that test's
 owner. I have not checked it further: it is outside this review.
+
+## fix-album round 5: PASS (merge-ready adb58766e053307b0eda6a161eef68e5023cf7e4)
+
+Reviewed `adb58766` (158ee2d2 plus merges of main-ipy06f), trial-merged onto origin/main-ipy06f `1c4c40ef`: clean.
+
+### How I checked
+
+- `npm run typecheck`, eslint on `src` and the two album specs: clean. `vitest src/ui`: 83 files, 1171 tests pass
+  (albumJump 24/24, including the new guard where the pre-jump's `scrollend` arrives first).
+- Chromium, unthrottled, 3 workers: `album.spec.ts` + `album-jump-engines.spec.ts` `--repeat-each=4`: 44/44.
+- CPU 4x (CDP throttling in copies of both specs), 1 worker, `--repeat-each=2`: 22/22.
+- My WebKit-like modes over the full sequence (landing plus still landed 1 s later), both sizes: `no-measure`,
+  `no-anchor`, `forget`, `anchor-interrupt`, `reduce`: 10/10.
+- The motion, from scrollTop traces (every frame) and the scroller's calls, unthrottled, at both sizes and in both
+  directions. Each long jump is one `auto` pre-jump and then one `smooth` glide, with no correcting scroll:
+  - 844x390, Cosmic: 7061 → 7074 → 7103 → 7165 → … → 7321 over about 245 ms.
+  - 844x390, Future to Stone (upwards): 326 → 313 → 284 → … → 66 over about 260 ms.
+  - 1280x720, Cosmic: 6282 → 6353 → 6521 → … → 6780 over about 380 ms.
+  - 1280x720, Gunpowder: 2434 → 2505 → 2582 → … → 2932 over about 330 ms.
+
+  Short, eased and visible, so round 3 FIX 1 is fixed.
+- Cost, same long-task probe as round 3 (CPU 4x, 1280x720, full sequence, 3 runs): 13.7-15.5 s of long tasks, longest
+  434-502 ms. Round 2 measured 17.6-19.9 s and 851-867 ms on the older main, so it is still clearly lighter. Some of the
+  difference from my round 3 numbers is the newer main and run-to-run noise.
+- Code read: `onScrollEnd` settles only at the target, and every other stop falls to the quiet-frames watch, which then
+  corrects (unit tested both ways). The `CHECK_CAP_MS` comment now names the hidden-tab case.
+
+### What holds
+
+The landing logic from rounds 1-3: own scroller, layout-offset target, one-frame measuring pass with kept fallback
+sizes, the quiet-frames and `scrollend` settle, and the frame-capped follow-up check. Plus the round 3 cost work
+(memoized sections, short glide) and now a real glide.
+
+### Nits (not blocking)
+
+- The new e2e glide test also runs in CI's WebKit project, and its call-order assertion (no scroll call after the
+  `smooth` one) fails whenever the jump has to correct, including a legitimate correction after an engine cuts the
+  glide short, which is the original WebKit symptom. If that test alone goes red on WebKit while the landing tests
+  pass, the right response is to scope the call-order assertion to Chromium, not to change the jump.
+- From tap to the pre-jump takes about 220-370 ms unthrottled (the measuring frame plus the re-render of the tapped
+  chip). That is acceptable, but a pressed state on the chip at `pointerdown` would make the tap feel instant.
+
+### Confidence that CI's WebKit goes green
+
+Moderate to good for the album specs. In every engine behaviour I can build, the jump lands and stays. Each test has
+half the work it had in round 2, and the jump costs roughly a quarter less main-thread time. The remaining risk is the
+portraits' sharpening on a slow software-painted runner, which is outside this package
+(`docs/requests/fix-album-portrait-fling.md`). CI's WebKit run after the merge is the final check.
