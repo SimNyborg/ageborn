@@ -5,11 +5,15 @@ Per era (a recorded sound group, `install_rec.py`):
 - the bed: a take generated as a 30 s seamless loop, mono, high-passed at 90 Hz, its distant events squeezed (a slow
   compressor on the 50 ms level, 3:1 above the bed's median level + 4 dB) so no single event stands out on the
   hundredth pass, levelled to `bed_lufs` (the old battle ambience's loop), and given `margin_s` on both sides from
-  its own wrap, so the clip is margin + loop + margin and the loop window is [margin, 30 s];
+  its own wrap (every step circular, the wrap cross-faded if it still clicks), so the clip is margin + loop +
+  margin and the loop window is [margin, 30 s];
 - the one-shots: two takes per event, cut to 2.6 s with a fade, high-passed at 120 Hz, the far ones low-passed
   (`far`, Hz), levelled so their loudest 200 ms sit `event_over_bed_lu` over the bed's integrated loudness.
 
-Writes `<out>/<group>/index.json` and `<id>.<k>.wav`, the layout `install_rec.py` installs.
+Writes `<out>/<group>/index.json` and `<id>.<k>.wav`, the layout `install_rec.py` installs. The shipped powder,
+machine and Future sheets were then remastered for phones by `remaster_eras.py` (A2 of the R4 review): if the takes
+are mastered again with this script, run that remaster on the result too (pointing `SOURCE_SHEETS` at the new
+sheets), or the phone tilt, the layers and the bright zap are lost.
 Usage: python master_eras.py --takes <takes dir> --out <masters dir> [--spec eras.json]
 """
 from __future__ import annotations
@@ -23,6 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio_np as A  # noqa: E402
+from remaster_eras import cfilt, fix_seam, seam_clicks  # noqa: E402
 
 SR = A.SR
 
@@ -57,8 +62,14 @@ def main(argv: list[str] | None = None) -> int:
         od.mkdir(parents=True, exist_ok=True)
         index: dict = {}
         bed_id, gen = era["bed"]
-        x = A.filt(A.mono(A.decode(find(gen))), "highpass=f=90:poles=2")
-        x = squeeze(x)
+        # every step on the loop runs round its wrap (three copies, the middle kept), and a wrap that still steps or
+        # sparkles over the loop's own 99.9th percentile gets the 40 ms equal-power cross-fade (A3 of the R4 review:
+        # the old non-circular high-pass and squeeze made the machine bed click every 30 s)
+        x = cfilt(A.mono(A.decode(find(gen))), "highpass=f=90:poles=2")
+        n = len(x)
+        x = squeeze(np.concatenate([x, x, x]))[n : 2 * n]
+        if seam_clicks(x):
+            x = fix_seam(x)
         x = x * 10 ** ((spec["bed_lufs"] - A.integrated_lufs(x)) / 20)
         clip = np.concatenate([x[-m:], x, x[:m]])
         A.encode_wav(od / f"{bed_id}.0.wav", clip)

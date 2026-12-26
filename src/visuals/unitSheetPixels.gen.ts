@@ -222,7 +222,7 @@ export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, r
   'bronze/war_chariot': { sig1: [1757184, 448512] },
   'bronze/war_chariot@sun_chariot': { sig1: [1794048, 454656] },
   'cosmic/crystal_guard': { sig: [151552, 48640] },
-  'cosmic/graviton_halberdier': { sig: [577536, 156160] },
+  'cosmic/graviton_halberdier': { sig: [530432, 136192] },
   'cosmic/hover_tank': { sig: [1560576, 397312] },
   'future/barrier_trooper': { sig: [402432, 104448] },
   'gunpowder/cuirassier': { sig2: [1060864, 271360] },
