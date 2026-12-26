@@ -1,4 +1,4 @@
-READY FOR REVIEW 8008916c (review follow-ups on 7633e683; the commit after it only updates this line)
+READY FOR REVIEW f9e9ec5f (review follow-ups 8008916c, merged with main-ipy06f 17ebc0e6; the commit after it only updates this line)
 
 # Cloud OWNER-PREVIEW: the owner preview at /ageborn/preview/
 
@@ -63,6 +63,10 @@ follow-ups"):
   (tried on dummy trees: fits, already there, over budget); the founder keepsake is in the seed; the three loaders'
   stale headers; the link page's intro ("Each link opens the game, or a dev page, with unreleased features switched
   on."). The decisions log also corrects its "sprite cache" wording (nit 2): the Cache API store stays shared.
+- **Merged with `main-ipy06f` at 17ebc0e6** (one append-only conflict in `docs/decisions.md`, both sections kept; no new
+  dev switches in the merged code). After the merge: the live build is byte for byte the new head's (0 of 3,724 files
+  differ, 112 JS chunks), typecheck and lint clean, 583 test files passed and 1 skipped (11,468 tests passed, 3
+  skipped), the verifier's 76 checks pass. Sizes: live 344 MB plus preview 321 MB, 665 MB of the 1 GB limit.
 - **Not taken:** nit 5 (show the preview's storage use, or smaller rings). The orchestrator left it out.
 
 ## What was built, per phase
