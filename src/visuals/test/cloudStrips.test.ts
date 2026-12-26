@@ -76,7 +76,7 @@ describe('cloud strips (POLISH-PERF D13)', () => {
     const painted = { tex: Texture.EMPTY, ambient: [] };
     const textures = { layer: () => painted, ground: () => painted, verge: () => painted, prefetch: () => undefined, version: 0 } as unknown as BackdropTextures;
     const view = new ProceduralBackdropView({ left: 'stone', right: 'stone', arena: 'tar_pits', textures, baker: new PartBaker({ pxPerLu: PX, canvasFactory }), quality: 'high', seed: 1 });
-    const v = view as unknown as { cloudStrips: Map<CloudSet, BakedStrip>; cloudParts: string[] };
+    const v = view as unknown as { cloudStrips: Map<CloudSet, { strip: BakedStrip }>; cloudParts: string[] };
     const sets = (): string[] => [...v.cloudStrips.keys()].sort();
     // Stone: the heap, on the shared atlas
     expect(sets()).toEqual([]);
@@ -88,11 +88,11 @@ describe('cloud strips (POLISH-PERF D13)', () => {
     };
     both('medieval');
     expect(sets()).toEqual(['tower']);
-    const tower = v.cloudStrips.get('tower')!;
+    const tower = v.cloudStrips.get('tower')!.strip;
     const gone = vi.spyOn(tower, 'destroy');
     // Gunpowder is the same family: the same strip
     both('gunpowder');
-    expect(v.cloudStrips.get('tower')).toBe(tower);
+    expect(v.cloudStrips.get('tower')!.strip).toBe(tower);
     // Industrial: the bank set's strip, and the tower set's goes
     both('industrial');
     expect(sets()).toEqual(['bank']);
@@ -100,9 +100,61 @@ describe('cloud strips (POLISH-PERF D13)', () => {
     expect(v.cloudParts.every((id) => id.startsWith('bd.cloud.bank.'))).toBe(true);
     both('future');
     expect(sets()).toEqual(['lens']);
-    const lens = vi.spyOn(v.cloudStrips.get('lens')!, 'destroy');
+    const lens = vi.spyOn(v.cloudStrips.get('lens')!.strip, 'destroy');
     view.destroy();
     expect(lens).toHaveBeenCalledTimes(1);
     expect(sets()).toEqual([]);
+  });
+
+  const battle = (scene?: (age: string) => unknown) => {
+    const { canvasFactory } = fakeCanvases();
+    const painted = { tex: Texture.EMPTY, ambient: [] };
+    const textures = { layer: () => painted, ground: () => painted, verge: () => painted, prefetch: () => undefined, version: 0, ...(scene ? { scene } : {}) } as unknown as BackdropTextures;
+    const view = new ProceduralBackdropView({ left: 'stone', right: 'stone', arena: 'tar_pits', textures, baker: new PartBaker({ pxPerLu: PX, canvasFactory }), quality: 'high', seed: 1 });
+    const v = view as unknown as { cloudStrips: Map<CloudSet, { strip: BakedStrip }>; cloudParts: string[]; clouds: { children: { x: number }[]; parentRenderGroup: { structureDidChange: boolean } }; seam: number; rebuildAmbient(): void };
+    return { view, v, sets: (): string[] => [...v.cloudStrips.keys()].sort() };
+  };
+
+  it("keeps a family's strip while a half is in the family, and marks the render group changed when one goes", () => {
+    const { view, v, sets } = battle();
+    view.wipe(0, 'medieval', 10);
+    view.update(20);
+    expect(sets()).toEqual(['tower']);
+    // every cloud drifts to the Stone half: no cloud shows the tower set, but the Medieval half is still there
+    for (const c of v.clouds.children) c.x = v.seam + 400;
+    v.rebuildAmbient();
+    expect(v.cloudParts.some((id) => id.startsWith('bd.cloud.tower.'))).toBe(false);
+    expect(sets()).toEqual(['tower']);
+    // once the half leaves the family the strip goes, and the backdrop's render group rebuilds its batches before the
+    // next draw (D13 review, FIX 1: a cached batch could still bind the destroyed strip)
+    // (the release itself, without a wipe's other changes, which mark the group changed too)
+    const group = v.clouds.parentRenderGroup;
+    group.structureDidChange = false;
+    const w = v as unknown as { left: string; releaseCloudStrips(): void };
+    w.left = 'bronze';
+    w.releaseCloudStrips();
+    expect(sets()).toEqual([]);
+    expect(group.structureDidChange).toBe(true);
+    // nothing released, nothing marked
+    group.structureDidChange = false;
+    w.releaseCloudStrips();
+    expect(group.structureDidChange).toBe(false);
+    view.destroy();
+  });
+
+  it('bakes no strip for clouds a scene sky hides (clouds: 0), and bakes it once they show', () => {
+    let clouds = 0;
+    const { view, v, sets } = battle(() => ({ sky: { clouds, cloudTint: 0xffffff }, hints: {}, lights: [], props: null, layers: {} }));
+    for (const side of [0, 1] as const) {
+      view.wipe(side, 'industrial', 10);
+      view.update(20);
+    }
+    expect(sets()).toEqual([]);
+    expect(v.cloudParts.every((id) => id === '')).toBe(true);
+    clouds = 1;
+    v.rebuildAmbient();
+    expect(sets()).toEqual(['bank']);
+    expect(v.cloudParts.every((id) => id.startsWith('bd.cloud.bank.'))).toBe(true);
+    view.destroy();
   });
 });

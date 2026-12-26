@@ -1629,10 +1629,12 @@ export class ProceduralBackdropView implements BackdropView {
   private cloudParts: string[] = [];
   /**
    * The age families' cloud sets other than the heap (which every battle opens with, on the shared atlas as before),
-   * each baked on a canvas of its own the first time a cloud shows it and let go of once none does (POLISH-PERF D13:
-   * baked on the shared pages, every family a war reached stayed, the bank set on a 1,024 px page of its own).
+   * each baked on a canvas of its own the first time a visible cloud shows it, and let go of once no cloud shows it
+   * and neither half (nor an evolve's incoming age) is in its family (POLISH-PERF D13: baked on the shared pages,
+   * every family a war reached stayed, the bank set on a 1,024 px page of its own). `parts` holds each shape by its
+   * part id.
    */
-  private readonly cloudStrips = new Map<CloudSet, BakedStrip>();
+  private readonly cloudStrips = new Map<CloudSet, { strip: BakedStrip; parts: ReadonlyMap<string, BakedPart> }>();
 
   /** The texture and anchor a drifting cloud shows for part `id` of `set` (its family's strip, or the heap's part). */
   private cloudLook(set: CloudSet, id: string): { texture: Texture; ax: number; ay: number } {
@@ -1642,29 +1644,40 @@ export class ProceduralBackdropView implements BackdropView {
       fresh.destroy();
       return look;
     }
-    const ids = [0, 1, 2].map((i) => cloudPart(set, i));
-    let strip = this.cloudStrips.get(set);
-    if (!strip) {
-      const parts = ids.flatMap((pid) => {
-        const p = getPart(pid);
-        return p ? [p] : [];
-      });
-      strip = bakeStrip(parts, FX_ZONES, this.o.baker.pxPerLu, `cloud.${set}`, this.o.baker.o.canvasFactory);
-      this.cloudStrips.set(set, strip);
+    let baked = this.cloudStrips.get(set);
+    if (!baked) {
+      const ids = [0, 1, 2].map((i) => cloudPart(set, i)).filter((pid) => getPart(pid) !== undefined);
+      const strip = bakeStrip(ids.map((pid) => getPart(pid) as NonNullable<ReturnType<typeof getPart>>), FX_ZONES, this.o.baker.pxPerLu, `cloud.${set}`, this.o.baker.o.canvasFactory);
+      // by id, so a missing part can never shift the shapes after it
+      baked = { strip, parts: new Map(ids.map((pid, i) => [pid, strip.parts[i] as BakedPart])) };
+      this.cloudStrips.set(set, baked);
     }
-    const b: BakedPart | undefined = strip.parts[ids.indexOf(id)];
+    const b: BakedPart | undefined = baked.parts.get(id);
     if (!b) return { texture: Texture.EMPTY, ax: 0, ay: 0 };
     // as `fxSprite` anchors a baked part
     return { texture: b.main, ax: -b.origin.x / (b.main.width || 1), ay: -b.origin.y / (b.main.height || 1) };
   }
 
-  /** Lets go of the cloud strips no drifting cloud shows now. */
+  /**
+   * Lets go of the cloud strips that no drifting cloud shows and whose family is on neither half (nor the evolve's
+   * incoming age), so a family is not baked again each time its clouds drift to the other side of the seam.
+   */
   private releaseCloudStrips(): void {
     const shown = new Set(this.cloudParts);
-    for (const [set, strip] of this.cloudStrips) {
-      if ([0, 1, 2].some((i) => shown.has(cloudPart(set, i)))) continue;
-      strip.destroy();
+    const onHalf = new Set<CloudSet>([this.left, this.right, ...(this.wipeState ? [this.wipeState.age] : [])].map((a) => CLOUD_SET[a] ?? 'heap'));
+    let released = false;
+    for (const [set, baked] of this.cloudStrips) {
+      if (onHalf.has(set) || [0, 1, 2].some((i) => shown.has(cloudPart(set, i)))) continue;
+      baked.strip.destroy();
       this.cloudStrips.delete(set);
+      released = true;
+    }
+    // The backdrop is a render group, whose batches Pixi keeps until something marks its structure changed. A cloud
+    // that moved to another strip already in the same batch is patched in place, so the cached batch can still list
+    // the destroyed strip and would bind it on the next draw (D13 review, FIX 1): make the group rebuild first.
+    if (released) {
+      const group = this.clouds.renderGroup ?? this.clouds.parentRenderGroup;
+      if (group) group.structureDidChange = true;
     }
   }
 
@@ -1739,15 +1752,16 @@ export class ProceduralBackdropView implements BackdropView {
       const own = !theme || data?.hints.weather === 'space';
       // its shape from its side's age family (art-9), set like its tint when the halves change
       const set = CLOUD_SET[leftSide ? this.left : this.right] ?? 'heap';
-      const id = cloudPart(set, i);
+      c.tint = theme && !own ? theme.cloudTint : (sky?.cloudTint ?? CLOUD_TINT[leftSide ? this.left : this.right] ?? CLOUD_TINT[i % 2 ? this.left : this.right]);
+      c.alpha = (this.cloudAlpha[i] ?? 0.6) * (own ? (sky?.clouds ?? 1) : 1);
+      // a cloud no one sees (a scene sky with `clouds: 0`) shows nothing, so its family's strip is not baked for it
+      const id = c.alpha <= 0 && set !== 'heap' ? '' : cloudPart(set, i);
       if (this.cloudParts[i] !== id) {
-        const look = this.cloudLook(set, id);
+        const look = id === '' ? { texture: Texture.EMPTY, ax: 0, ay: 0 } : this.cloudLook(set, id);
         c.texture = look.texture;
         c.anchor.set(look.ax, look.ay);
         this.cloudParts[i] = id;
       }
-      c.tint = theme && !own ? theme.cloudTint : (sky?.cloudTint ?? CLOUD_TINT[leftSide ? this.left : this.right] ?? CLOUD_TINT[i % 2 ? this.left : this.right]);
-      c.alpha = (this.cloudAlpha[i] ?? 0.6) * (own ? (sky?.clouds ?? 1) : 1);
     });
     this.releaseCloudStrips();
   }
@@ -2041,7 +2055,7 @@ export class ProceduralBackdropView implements BackdropView {
     this.groundLayer.destroy();
     this.vergeLayer.destroy();
     this.root.destroy({ children: true });
-    for (const strip of this.cloudStrips.values()) strip.destroy();
+    for (const { strip } of this.cloudStrips.values()) strip.destroy();
     this.cloudStrips.clear();
   }
 }
