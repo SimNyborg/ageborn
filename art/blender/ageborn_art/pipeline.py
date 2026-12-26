@@ -43,7 +43,7 @@ class _ExtraClips(tuple):
 # needs it, so a sheet that has it keeps routing it), and item 45's testudo: the Legion's lock, covered shuffle, hold,
 # break and glance in each of its three roles, front, side and roof (design-history/item45-testudo.md 4.1)
 POSE_CLIPS = ("kneel_fire", "kneel_shot", "square", "charge", "wheel_back", "aim", "pike_set", "shield_lock", "spear_set", "hop_back",
-              "burrow", "surface", "stomp_walk",
+              "burrow", "surface", "stomp_walk", "board_hop", "dive",
               "lock_front", "lock_side", "lock_roof", "walk_front", "walk_side", "walk_roof", "hold_front", "hold_side",
               "hold_roof", "break_front", "break_side", "break_roof", "glance_front", "glance_side", "glance_roof")
 EXTRA_CLIPS = _ExtraClips(("attack_b", "attack_c", "attack_alt") + POSE_CLIPS)   # and every aimed variant (W0)

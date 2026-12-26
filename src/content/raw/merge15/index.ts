@@ -32,7 +32,7 @@ import type { AgeId, CardId } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import type { FortSpec } from '@/core/forts';
 import { formatsFor } from '../economy';
-import { buildLevels, REGIONS } from '../warPath';
+import { buildLevels, REGIONS, type RegionRow } from '../warPath';
 import type { RawAgeScale, RawAgeTables, RawContent } from '../types';
 import { cloneData } from '../../util';
 import type { AgeRosterShape, AlbumGroup, FreeLooks, GeneralId, MetaTables, WarPathTables } from '../../types';
@@ -239,7 +239,7 @@ export const MERGE15_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>
   moss: plan(['barrier_trooper', 'photon_knight', 'pulse_trooper', 'ion_ranger', 'walker_mech', 'rail_gunner', 'needle_gunner'], ['cryo_pod', 'gravity_well'], 'orbital_lance', 'drone_swarm'),
   // The four Heavies
   ledger: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'crab_mech', 'hover_tank', 'asteroid_golem', 'rail_gunner'], ['pulse_laser', 'plasma_mortar'], 'orbital_lance', 'nanite_surge'),
-  // The Arc Lobber, the Star Mortar and the Dish Crawler
+  // The Arc Lobber, the Night Light (star_mortar) and the Dish Crawler
   boomsworth: plan(['photon_knight', 'arc_lobber', 'star_mortar', 'particle_cannon', 'walker_mech', 'rail_gunner', 'pulse_trooper'], ['plasma_mortar', 'starfall_battery'], 'orbital_lance', 'drone_swarm'),
   // The counter-pickers' answers: the EMP and the anti-tank pair
   twins: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'antimatter_rifler', 'void_whisperer'], ['arc_coil', 'tachyon_lance'], 'orbital_lance', 'drone_swarm'),
@@ -255,7 +255,7 @@ export const MERGE15_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>
  * Each General's Fleet-and-Moon Future loadout, fielded on the War Path's Moon levels (5.1, 5.4; orchestrator's
  * decision 2026-12-25 not to take cut-list item 2). They start as the Generals' live Cosmic plans: those are built
  * from the Fleet and Moon crews only and already carry each General's style (Kettle's raiders, Ledger's heavies,
- * Boomsworth's Star Mortar, The Warden's Mothership), and they keep the Moon chapter playing as the Cosmic levels do.
+ * Boomsworth's Night Light (star_mortar), The Warden's Mothership), and they keep the Moon chapter playing as the Cosmic levels do.
  */
 export const MERGE15_MOON_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>> = {
   pip: plan(['ion_ranger', 'star_legionnaire', 'hover_tank', 'asteroid_golem', 'starwarden', 'crystal_guard', 'moonlings'], ['ion_turret', 'starburst_gun'], 'starfall', 'comet_run'),
@@ -364,9 +364,16 @@ function moonGrants(r: RawContent): Record<CardId, AgeId> {
   return out;
 }
 
-/** The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). */
-export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>): WarPathTables {
-  const rows = REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
+/** The region rows of the merged War Path: the Cosmic row becomes the Future region's second chapter (5.4). */
+export function mergedRegionRows(): RegionRow[] {
+  return REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
+}
+
+/**
+ * The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). `rows` lets a
+ * later overlay (the Samurai Age's region, `raw/shogun`) build on the merged rows.
+ */
+export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>, rows: readonly RegionRow[] = mergedRegionRows()): WarPathTables {
   const built = buildLevels(rows);
   for (const region of built.regions) for (const ch of region.chapters ?? []) {
     const scene = MERGE15_CHAPTER_SCENES[ch.id];

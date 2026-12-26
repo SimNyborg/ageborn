@@ -399,3 +399,58 @@ Work files and scripts: `/tmp/claude-0/s/448263306536/scratchpad/rev7/pa-a3f/`. 
 Everything up to 52624635 is merged on main-ipy06f: A3 with its fix, A2, the D9 nits, the Crest Helm and the D8 nits. The owner gets a listening page for the beds; if the owner asks for changes, they come back here. Optional nits you may take if cheap: the Crest Helm's varied tufts and tapered crest ends, a darker bevel on its bronze; the Hoplite crest wording in decisions and the report.
 
 DONE POLISH-ART (unless the owner asks for sound changes)
+
+## polish-art Crest Helm nits (2a0e0f01) (REVIEW, orchestrator's local review, 2026-12-26): PASS
+
+All three optional nits from the last review (2 to 4) are done. On the ringed Profile plate and Customize stage the fan now clears the ring except at one short stretch at the very top. The tufts have uneven widths and heights, and the strands bend slightly. The flat cut at ear height is gone. The cheek pieces get a darker aged-bronze bead. It is still clearly the general's Corinthian helmet at 150, 132, 104, 96, 72, 58, 44, 32 and 30 px, every expression still reads, and the 30 px chip still shows an orange full-face helmet with a red crest. The docs line for the previous review's nit 1 (Hoplite ring wording) is fixed too. No FIX items. Three small nits below, none needing a change before merge.
+
+### Scope
+
+`git diff --stat 52624635 2a0e0f01`: `src/ui/components/avatar/wearables.ts` (+27/-13: `fanCrest`, `TUFT_W`, `TUFT_H`, `CORIN_FAN`, `CORIN_DK`, one new line in the `hat_crest_helm` hat layer, and the comment) and `docs/decisions.md` (+6, two appended bullets). 89dc0b67 adds only the report section. It is avatar art only: no sim, content, save, i18n, test, package or lockfile change. The id, rarity, source and name of `hat_crest_helm` are unchanged. `fanCrest` lost its unused `n` argument, and `CORIN_FAN` is its only caller. The tuft lists are fixed numbers (no randomness), and the trig runs once at module load in `src/ui`, outside the deterministic layers. One of the two decisions bullets is the CELT-only rule for the A3 fix, which is unrelated to the helmet (see nit 3).
+
+### How I checked
+
+I used a worktree of 2a0e0f01 with `node_modules` linked from `wt-orch-check`, after checking that `package-lock.json` is identical. The dev server ran on 5521 with its own Vite cache, at `nice -n 10`. Playwright used Chromium from `/opt/pw-browsers/chromium`. For "before" I put 52624635's `wearables.ts` into the same worktree, recaptured, then restored it (`git status` was clean before cleanup). I used a scratch dev page with the mid fixture at 150, 104, 72, 44 and 30 px, the bark ring at 104, 138 and 230 px, all ten Epic hats at 150, 72, 44 and 30 px, five hair, skin and beard mixes, four moods, six emotes, and the mouths, eyes and brows, at device pixel ratio 2 and 3. The real screens were Home, Customize, Profile, VS, battle and Result at 844x390 and 1280x720, using the previous review's crest fixture. I also cropped the Home chip, Profile plate and Customize stage at device pixel ratio 3, plus a separate phone VS capture.
+
+### Findings by check
+
+- **Fan versus ring (nit 2).** The outer vertical radius goes from 34 to 31.4, so the tallest tuft tops out near y 11.2 instead of 9.5. Before, the ring hid the whole central run of the tufted edge on the 104 px Profile plate and the 138 and 230 px stage, so only the two side wings showed. Now the scalloped edge shows all the way round. The outline only meets the ring's inner line over a short stretch at the top centre, so it nearly clears, as asked. The gold band and the bowl are unchanged. Evidence: `helm2/screens/top-prof104.png`, `top-stage138.png`, `top-stage230.png` (each before over after), `helm2/cmp/dev-dsf2/zc-rings.png`, `helm2/z/r104c.png`, `helm2/z/r138c.png`, `helm2/z/rings-230.png`.
+- **Proud crest on VS and Result.** The crest stands about two units lower above the bowl. On VS (150 px desktop, 96 px phone) and Result (132 px), it still reads as a red officer's fan arching over the helmet from ear to ear, with the determined brows clear under it. Evidence: `helm2/screens/vs-result-desk-x2.png`, `helm2/screens/vs-phone-pair.png` (before at 1x, scaled up, beside after at 3x), `helm2/cmp/dev-dsf2/zc-sizes.png`.
+- **Tufts (nit 3).** At 104 to 230 px the edge is no longer a row of stamped scallops. Tufts vary in width (0.82 to 1.2) and lift (1.05 to 1.11), and each strand is a small curve, so it reads as horsehair combed out by hand. The variation is subtle on purpose and fades below 72 px, which is right for those sizes. Evidence: `helm2/z/crest-x2.png` (before over after, 150 px at 3x, zoomed), `helm2/z/pair150.png`.
+- **Ends (nit 3).** The flat horizontal cut that floated beside the head is gone. Each end now curls down beside the bowl into a round cap. In head crops (72 and 58 px tiles) the ends still run off the tile edge, as before. Evidence: `helm2/z/pair150full.png`, `helm2/z/c72.png`.
+- **Cheek bead (nit 4).** `CORIN_DK` `#9a5a24`, 1.2 wide, runs inside the outer edge and along the bottom of each cheek piece, mirrored. At 104 to 230 px it reads as an aged-bronze bevel between the ink line and the existing sheen stroke, so the metal is no longer one flat sheet. At 72 px it slightly thickens the contour. It is marked `lo`, so it drops out at 44 and 30 px. It adds richness without noise, and it fits the real helmets, whose incised border runs along the outer rim. Evidence: `helm2/z/cheek-x2.png`, `helm2/z/c72.png`, `helm2/screens/x3-phone-profile-1-104.png`.
+- **Next to the other Epic hats.** In the Customize grid (1280x720), between the Mammoth Hood and the Plumed Great Helm, it is still the most striking tile. On the scratch rows at 150, 72, 44 and 30 px it holds its place, and it stays clearly above the free Hoplite Helm. Evidence: `helm2/screens/grid-desk.png`, `helm2/cmp/dev-dsf2/zc-epic150.png`, `zc-epic72.png`, `zc-epic44.png`, `zc-epic30.png`, `helm2/head/desk/03-customize-headwear.png`, `helm2/head/phone/03-customize-headwear.png`.
+- **Small sizes.** At 44 and 30 px, and on the 32 px Home chip, it reads as before: an orange full-face helmet with red at both sides and a thinner red top. Evidence: `helm2/z/c44.png`, `helm2/z/c30.png`, `helm2/z/small-pairs.png`, `helm2/screens/home32-x4.png`.
+- **Faces and expressions.** All four moods, six emotes, ten mouths, nine eyes and seven brows read through the T opening and the mouth slot. The mixes of pale skin with a blond bob, deep skin with an afro and full beard, long hair with a braided beard, and wild hair with chops all look right. The angry emote's steam sits on the lower crest correctly. Evidence: `helm2/cmp/dev-dsf2/zc-moods.png`, `zc-emotes.png`, `zc-looks.png`, `helm2/head/dev-dsf2/zc-parts.png`.
+- **AI tells pass.** Every change has a reason that belongs to this helmet: fixed, hand-tuned tuft lists instead of a uniform loop or random noise, a period-correct border bead, and a fan lowered for a ring the game actually draws. The comments say what the code does in plain words. Nothing generic was added.
+- **Docs.** The decisions bullet that corrects the Hoplite ring wording matches what the last review saw. The report's D9 nit 2 sentence is corrected. The new report section's numbers (13 tufts, widths 0.82 to 1.2, heights 1.05 to 1.11, height 34 to 31.4) match the code.
+
+### Checks
+
+- `npm run typecheck`: exit 0 (scratch page and scratch Vite config deleted first).
+- `npm run lint`: exit 0.
+- vitest, the avatar set from the last review: 9 files, 121 tests passed.
+- vitest, the other tests that load wearables plus integrity: 28 files. In the full run, 2 tests timed out at 5 s with load average about 19: the gamer-tag word filter in `src/meta/test/onlinePlayer.test.ts` and `tests/integrity/damageBundles.test.ts`. Neither touches avatar art, and both files pass when rerun alone (2 files, 22 tests). The other 250 passed and 1 was skipped.
+- No page errors or console errors on the scratch page or on any real screen at either viewport.
+
+### FIX items
+
+None.
+
+### Nits
+
+1. **"Taper" is a little generous.** Where: the `fanCrest` comment and the report ("its two ends taper to rounded tips"). The ends keep the band's full width and finish in a round cap. They do not narrow to a tip. That is what nit 3 asked for ("round or taper") and it looks good. Fix (optional): call them rounded ends, or narrow the last tuft if a true taper is ever wanted.
+2. **The ring still touches the top centre.** Where: Profile plate (104 px) and Customize stage (138 and 230 px). The very top tufts meet the ring's inner line over a short stretch. This is the "nearly clears" case the request allowed, and lowering it more would flatten the crest on VS. No change needed.
+3. **An unrelated decision rides in this commit.** Where: `docs/decisions.md`, the "Era sheets are encoded CELT-only" bullet. It records the A3 fix (01619d2e), not the helmet, and the commit message does not mention it. The file is append-only and the content is correct, so this is harmless. Nothing to do.
+
+The previous review's nit 5 (the angry blush tints a covered face) stays open on purpose. It belongs to the emote layer.
+
+### Notes
+
+- Captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev7/helm2/`. `base/` and `head/` hold the scratch page sections (`dev-dsf2`, `dev-dsf3`) and the real-screen tours (`desk`, `phone`). `head/phone-vs/` is the phone VS at device pixel ratio 3, because the tour run reached the battle before its VS crop. `base-crest/` and `head-crest/` hold the device pixel ratio 3 Home, Profile and stage crops. `cmp/` stacks before over after for each section. `z/` and `screens/` are zoomed crops. Scripts are in `helm2/scripts/`, and the logs are `typecheck.log`, `lint.log` and the `vitest-*.log` files.
+- The dev server was stopped by PID (npm, sh and node: 18494, 18513, 18514), and port 5521 no longer answers. The scratch page and config were deleted, the private Vite cache was removed, and the review worktree is removed. Nothing was written in `wt-orch-check`. Its `?? rev7/` entry was already there before this review and is not mine.
+
+### Orchestrator (2026-12-26)
+Merged on main-ipy06f. Nothing open on polish-art.
+
+DONE POLISH-ART

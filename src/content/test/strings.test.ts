@@ -11,6 +11,7 @@ import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import { mintContentFor } from '../mint';
 import { MERGE15_AGE_KEYS } from '../raw/merge15';
+import { ANGLER, SHOGUN, SHOGUN_MIN_DROP } from '../raw/shogun';
 import { ranks } from '../raw/ranks';
 import {
   THEMED_AGES,
@@ -69,7 +70,7 @@ function referencedKeys(): string[] {
   for (const a of c.arenas.list) keys.push(a.nameKey);
   for (const id of c.generals.order) {
     const g = c.generals.list[id];
-    keys.push(g.nameKey, g.personalityKey, g.signatureKey, g.lineKey, ...g.disclosureKeys);
+    keys.push(g.nameKey, g.personalityKey, g.signatureKey, g.lineKey, ...(g.quoteKey ? [g.quoteKey] : []), ...g.disclosureKeys);
     keys.push(generalKey(id, 'name'), generalKey(id, 'line'));
   }
   for (const q of [...c.quests.daily, c.quests.weekly]) keys.push(q.nameKey);
@@ -93,6 +94,13 @@ function referencedKeys(): string[] {
   const merged = contentFor({ signatures: 0, merge15: true });
   for (const d of [...Object.values(merged.units), ...Object.values(merged.turrets), ...Object.values(merged.forts)]) keys.push(d.nameKey, d.descKey);
   keys.push(...Object.values(MERGE15_AGE_KEYS));
+  // Item 15's phase 3: the Samurai Age behind its switch (its cards with their signature lines, the levy, the age lines)
+  const shogun = contentFor({ signatures: SHOGUN_MIN_DROP, shogun: true });
+  keys.push(...signatureStringKeys(shogun, SHOGUN_MIN_DROP));
+  for (const d of [...Object.values(shogun.units), ...Object.values(shogun.turrets), ...Object.values(shogun.powers), ...Object.values(shogun.forts)]) keys.push(d.nameKey, d.descKey);
+  keys.push(ageNameKey(SHOGUN), ageMechanicKey(SHOGUN), ageFlavourKey(SHOGUN));
+  const angler = shogun.generals.list[ANGLER];
+  if (angler) keys.push(angler.nameKey, angler.personalityKey, angler.signatureKey, angler.lineKey, ...(angler.quoteKey ? [angler.quoteKey] : []));
   // Queue item 42: the Mints behind the LIVE_MINT switch
   for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();
@@ -121,14 +129,21 @@ describe('content.en.json', () => {
     }
   });
 
-  it('uses only the {n} placeholder, and only where the quest target fills it', () => {
+  it('uses only the {n} placeholder where the quest target fills it, and {ages} where the format window does', () => {
     const questKeys = new Set([...content.quests.daily, content.quests.weekly].map((q) => q.nameKey));
+    // the format descriptions count their window's ages (the mode picker passes its length; queue item 15's eighth age)
+    const formatKeys = new Set(content.order.formats.map(formatDescKey));
     for (const [k, s] of Object.entries(table)) {
       for (const m of s.matchAll(/\{(\w+)\}/g)) {
+        if (formatKeys.has(k)) {
+          expect(m[1], k).toBe('ages');
+          continue;
+        }
         expect(m[1], k).toBe('n');
         expect(questKeys.has(k), k).toBe(true);
       }
     }
+    for (const f of ['short', 'standard', 'full', 'last'] as const) expect(table[formatDescKey(f)], f).toMatch(/^\{ages\} ages,/);
   });
 
   it('keeps to our own IP (CLAUDE.md)', () => {

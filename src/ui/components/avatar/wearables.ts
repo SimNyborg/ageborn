@@ -37,29 +37,41 @@ const DOME = (top: number, y = 46, w = 34): string => `M${60 - w} ${y}C${60 - w}
 const HOOD_FRAME = 'M23 62C21 26 39 11 60 11C81 11 99 26 97 62L93 93H83.4C86 70 84 41.6 60 37.4C36 41.6 34 70 36.6 93H27Z';
 const HOOD_BACK = 'M22 64C20 28 38 11 60 11C82 11 100 28 98 64L100 98H20Z';
 /**
- * A transverse crest seen from the front: a fan of horsehair across the head from ear to ear, its outer edge in tufts
- * (`n` scallops) between two half-ellipses round (60, cy). `strands` gives the inner lines between the tufts.
+ * A transverse crest seen from the front: a fan of horsehair across the head from ear to ear between two half-ellipses
+ * round (60, cy). Its outer edge is a row of tufts of uneven width and height (fixed lists, so it is drawn the same
+ * every time but not stamped), its two ends taper to rounded tips beside the bowl, and `strands` gives the inner lines
+ * between the tufts, each bent a little like hair.
  */
-function fanCrest(cy: number, outer: [number, number], inner: [number, number], n: number): { fan: string; strands: string } {
+const TUFT_W = [0.82, 1.12, 0.94, 1.2, 0.9, 1.06, 1.16, 0.86, 1.1, 0.96, 1.18, 0.88, 1.0];
+const TUFT_H = [1.05, 1.085, 1.06, 1.1, 1.07, 1.09, 1.11, 1.065, 1.095, 1.07, 1.1, 1.06, 1.05];
+function fanCrest(cy: number, outer: [number, number], inner: [number, number]): { fan: string; strands: string } {
   const pt = (r: [number, number], k: number, deg: number): string => {
     const a = (deg * Math.PI) / 180;
     return `${r2(60 + Math.cos(a) * r[0] * k)} ${r2(cy + Math.sin(a) * r[1] * k)}`;
   };
-  let fan = `M${pt(outer, 1, 180)}`;
+  const mid: [number, number] = [(outer[0] + inner[0]) / 2, (outer[1] + inner[1]) / 2];
+  const a0 = 186;
+  const a1 = 354;
+  const total = TUFT_W.reduce((t, w) => t + w, 0);
+  // the left tip: up from the inner edge, round over the end, onto the outer edge
+  let fan = `M${pt(inner, 1, a0 + 2)}Q${pt(mid, 1.02, a0 - 10)} ${pt(outer, 1, a0)}`;
   let strands = '';
-  for (let i = 0; i < n; i++) {
-    const a0 = 180 + (180 * i) / n;
-    const a1 = 180 + (180 * (i + 1)) / n;
-    fan += `Q${pt(outer, 1.075, (a0 + a1) / 2)} ${pt(outer, 1, a1)}`;
-    if (i > 0) strands += `M${pt(inner, 1.06, a0)}L${pt(outer, 0.94, a0)}`;
-  }
-  fan += `L${pt(inner, 1, 360)}A${inner[0]} ${inner[1]} 0 0 0 ${pt(inner, 1, 180)}Z`;
+  let a = a0;
+  TUFT_W.forEach((w, i) => {
+    const b = a + ((a1 - a0) * w) / total;
+    fan += `Q${pt(outer, TUFT_H[i] ?? 1.07, (a + b) / 2)} ${pt(outer, 1, b)}`;
+    if (i > 0) strands += `M${pt(inner, 1.06, a)}Q${pt(mid, 1, a + 1.6)} ${pt(outer, 0.95, a - 0.8)}`;
+    a = b;
+  });
+  // the right tip, then back along the inner edge
+  fan += `Q${pt(mid, 1.02, a1 + 10)} ${pt(inner, 1, a1 - 2)}A${inner[0]} ${inner[1]} 0 0 0 ${pt(inner, 1, a0 + 2)}Z`;
   return { fan, strands };
 }
-const CORIN_FAN = fanCrest(46, [50.4, 34], [41, 28.6], 13);
+const CORIN_FAN = fanCrest(46, [50.4, 31.4], [41, 27]);
 // The Corinthian helmet's metals: a redder, deeper bronze than the starter's Attic one, tin for the inlay.
 const CORIN = '#d38f3a';
 const CORIN_SHEEN = '#ffe9bf';
+const CORIN_DK = '#9a5a24';
 const CORIN_CREST = '#a92e2c';
 const TIN = '#dfe4e8';
 
@@ -258,7 +270,8 @@ const HEADWEAR: PartLibrary = {
   // T of the eyes and the mouth: long cheek pieces close in to a narrow slot over the mouth and a long nose guard
   // parts the eyes. The brow arches are tinned (silver), a gold palmette is inlaid over the nose and a gold band
   // holds the crest. An officer's crest runs across the head from ear to ear, so from the front it fans out wide
-  // over the bowl. The openings sit round the face parts (eyes, brows, mouth), so every expression still reads.
+  // over the bowl. An incised bead runs inside each cheek piece's edge, as on the real helmets. The openings sit
+  // round the face parts (eyes, brows, mouth), so every expression still reads.
   hat_crest_helm: {
     capsHair: true,
     hidesHairBack: true,
@@ -282,6 +295,7 @@ const HEADWEAR: PartLibrary = {
           cast: 1.8,
         }),
         L(both('M31 52Q30.4 66 34.6 77.4'), CORIN_SHEEN, 1.4, { op: 0.7, lo: true }),
+        L(both('M29.8 49.6Q29.2 64.6 33.4 78.2Q39.2 84 46.6 84.6'), CORIN_DK, 1.2, { lo: true }),
         S('M27 50C26 27 41 16 60 16C79 16 94 27 93 50L91.6 47Q86 40 79 37.2Q71 34.6 65 38Q61.8 40.4 60 43Q58.2 40.4 55 38Q49 34.6 41 37.2Q34 40 28.4 47Z', CORIN, {
           m: 'gold',
           sh: 5,

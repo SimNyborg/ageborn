@@ -76,7 +76,8 @@ const ALL_FORMATS: FormatId[] = ["short", "standard", "full"];
 
 /**
  * What a format plays (A18.3.4: formats are age windows): its first and last age and its length,
- * under the format picker ("Stone Age to Medieval Age. 3 ages, about 7 min.").
+ * under the format picker ("Stone Age to Medieval Age. 3 ages, about 7 min."). The age count comes from the window, so
+ * the Samurai Age's eighth age (queue item 15) reads "8 ages" with no string change (item15-samurai-age.md 1.3).
  */
 function FormatNote(p: { content: Content; format: FormatId; t: (k: string, v?: Record<string, string | number>) => string; testid: string }) {
   const ages = p.content.formats[p.format]?.ages ?? [];
@@ -85,7 +86,7 @@ function FormatNote(p: { content: Content; format: FormatId; t: (k: string, v?: 
   if (!from || !to) return null;
   return (
     <p class="skirmish__note" data-testid={p.testid}>
-      {p.t("ui.mode.formatWindow", { from: p.t(ageNameKey(from)), to: p.t(ageNameKey(to)), desc: p.t(formatDescKey(p.format)) })}
+      {p.t("ui.mode.formatWindow", { from: p.t(ageNameKey(from)), to: p.t(ageNameKey(to)), desc: p.t(formatDescKey(p.format), { ages: ages.length }) })}
     </p>
   );
 }

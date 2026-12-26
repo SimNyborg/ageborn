@@ -306,7 +306,7 @@ const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, SQUARE_STANCE
  * they cut straight in, as an attack does. A dissolve from the walk showed the last walk frame as a ghost over them
  * (a tunneler surfacing from its hidden walk underground stood up for a frame before it burst out).
  */
-const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back']);
+const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back', 'board_hop']);
 
 /** The length of a looping pose's lock (the steps before `loopFrom`) at the track's length, ms; 0 without one. */
 function lockMs(tr: Pick<Track, 'durationMs' | 'steps' | 'loopFrom'>): number {
