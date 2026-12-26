@@ -1294,7 +1294,7 @@
     "veteran": { "name": "Veteran", "unlock": "Win 100 battles" },
     "curator": { "name": "Curator", "unlock": "Reach Codex Level 40" },
     "wardens_bane": { "name": "Warden's Bane", "unlock": "Beat The Warden" },
-    "conqueror": { "name": "Conqueror", "unlock": "Earn 27 Conquest stars" },
+    "conqueror": { "name": "Conqueror", "unlock": "Earn 27 Conqueror stars" },
     "ageborn": { "name": "Ageborn", "unlock": "Reach Arena 8" },
     "card_scout": { "name": "Card Scout", "unlock": "Own 100 troop and turret cards" },
     "archivist": { "name": "Archivist", "unlock": "Own every troop and turret card" },
