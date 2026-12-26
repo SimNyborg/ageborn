@@ -20,7 +20,7 @@ describe('WORLD_TURRET_SHEETS', () => {
     }
     expect(Object.keys(installed).sort()).toEqual(Object.keys(WORLD_TURRET_SHEETS).sort());
     for (const age of Object.keys(WORLD_TURRET_SHEETS) as AgeId[]) {
-      expect([...WORLD_TURRET_SHEETS[age]].sort(), age).toEqual([...(installed[age] ?? [])].sort());
+      expect([...(WORLD_TURRET_SHEETS[age] ?? [])].sort(), age).toEqual([...(installed[age] ?? [])].sort());
     }
   });
 });

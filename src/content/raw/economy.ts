@@ -98,21 +98,46 @@ function timedEscalation(kind: FormatKind, siegeMs: number): FormatDef['escalati
  * Stone (`short`, `standard`, `full`), `short.bronze` style ids for later starts, `w<length>.<start>`
  * for the shorter War Path and custom windows (1, 2 and 4 ages).
  */
-export function windowFormatId(length: number, start: AgeId): FormatId {
-  const kind = WINDOW_CLOCKS[length]?.kind ?? 'window';
+export function windowFormatId(length: number, start: AgeId, full?: FullWindow): FormatId {
+  const kind = clocksFor(full)[length]?.kind ?? 'window';
   if (kind === 'window') return `w${length}.${start}`;
   return start === 'stone' ? kind : `${kind}.${start}`;
 }
 
+/**
+ * The eight-age window (the Samurai Age, `item15-samurai-age.md` 1.3): the Long War and Last Base Standing run through
+ * all eight ages on today's seven-age clocks, with their own thresholds. Absent, the full window is seven ages.
+ */
+export interface FullWindow {
+  /** The full window's thresholds, one per evolve (its length is the window's length minus one). */
+  fullXp: readonly number[];
+}
+
+/** The window lengths and their clocks: the full window's clocks move to its length (1.3). */
+function clocksFor(full?: FullWindow): Readonly<Record<number, (typeof WINDOW_CLOCKS)[number]>> {
+  if (!full) return WINDOW_CLOCKS;
+  const out: Record<number, (typeof WINDOW_CLOCKS)[number]> = { ...WINDOW_CLOCKS };
+  const seven = out[7];
+  delete out[7];
+  if (seven) out[full.fullXp.length + 1] = seven;
+  return out;
+}
+
+/** A window's thresholds: the full window's own list, else `WINDOW_XP`'s first entries. */
+function windowXp(length: number, full?: FullWindow): number[] {
+  return full && length === full.fullXp.length + 1 ? [...full.fullXp] : WINDOW_XP.slice(0, length - 1);
+}
+
 /** Every window of every length in {@link WINDOW_CLOCKS} over these ages (in age order). */
-function windowFormats(ageOrder: readonly AgeId[]): Record<FormatId, FormatDef> {
+function windowFormats(ageOrder: readonly AgeId[], full?: FullWindow): Record<FormatId, FormatDef> {
   const out: Record<FormatId, FormatDef> = {};
-  for (const length of Object.keys(WINDOW_CLOCKS).map(Number)) {
-    const c = WINDOW_CLOCKS[length];
+  const clocks = clocksFor(full);
+  for (const length of Object.keys(clocks).map(Number)) {
+    const c = clocks[length];
     if (!c) continue;
     for (let i = 0; i + length <= ageOrder.length; i += 1) {
       const ages = ageOrder.slice(i, i + length);
-      const id = windowFormatId(length, ages[0] as AgeId);
+      const id = windowFormatId(length, ages[0] as AgeId, full);
       const escalation = timedEscalation(c.kind, c.siegeMs);
       out[id] = {
         id,
@@ -122,7 +147,7 @@ function windowFormats(ageOrder: readonly AgeId[]): Record<FormatId, FormatDef> 
         siegeMs: c.siegeMs,
         finalBellMs: c.finalBellMs,
         retreatAfterMs: RETREAT_MS,
-        xpToNextOverride: WINDOW_XP.slice(0, length - 1),
+        xpToNextOverride: windowXp(length, full),
         ...(escalation ? { escalation } : {}),
       };
     }
@@ -157,21 +182,22 @@ export const UNTIMED = {
 } as const;
 
 /** The Last Base Standing windows (A2.10.1): `last` from Stone and, for Skirmish, `last.bronze`. */
-function untimedFormats(ageOrder: readonly AgeId[]): Record<FormatId, FormatDef> {
+function untimedFormats(ageOrder: readonly AgeId[], full?: FullWindow): Record<FormatId, FormatDef> {
   const out: Record<FormatId, FormatDef> = {};
+  const length = full ? full.fullXp.length + 1 : 7;
   for (const start of ['stone', 'bronze'] as const) {
     const i = ageOrder.indexOf(start);
-    if (i < 0 || i + 7 > ageOrder.length) continue;
+    if (i < 0 || i + length > ageOrder.length) continue;
     const id = start === 'stone' ? 'last' : `last.${start}`;
     out[id] = {
       id,
       kind: 'untimed',
-      ages: ageOrder.slice(i, i + 7),
+      ages: ageOrder.slice(i, i + length),
       overdriveMs: UNTIMED.overdriveMs,
       siegeMs: UNTIMED.steps[0].atMs,
       finalBellMs: null,
       retreatAfterMs: RETREAT_MS,
-      xpToNextOverride: WINDOW_XP.slice(0, 6),
+      xpToNextOverride: full ? [...full.fullXp] : WINDOW_XP.slice(0, 6),
       escalation: UNTIMED.steps.map((x) => ({ ...x })),
       endByMs: UNTIMED.endByMs,
     };
@@ -193,9 +219,10 @@ export const formats: Record<FormatId, FormatDef> = formatsFor(AGE_LIST);
 /**
  * Every format over an age list (the live one is {@link formats}): the tutorial's scripted run, every window of every
  * length in {@link WINDOW_CLOCKS} and the Last Base Standing windows. Item 15's merged content (`raw/merge15`) builds
- * its formats from its own seven-age list with it, so a window that reached the Cosmic Age is simply not generated.
+ * its formats from its own seven-age list with it, so a window that reached the Cosmic Age is simply not generated; the
+ * Samurai Age's overlay (`raw/shogun`) passes `full` for its eight-age Long War.
  */
-export function formatsFor(ageList: readonly AgeId[]): Record<FormatId, FormatDef> {
+export function formatsFor(ageList: readonly AgeId[], full?: FullWindow): Record<FormatId, FormatDef> {
   return {
     tutorial: {
       id: 'tutorial',
@@ -208,8 +235,8 @@ export function formatsFor(ageList: readonly AgeId[]): Record<FormatId, FormatDe
       // A8 beat times kept under the A18.3.2 XP sources (retimed 2026-09-29; A17 values 680 / 690 / 520 / 700)
       xpToNextOverride: [610, 580, 390, 900],
     },
-    ...windowFormats(ageList),
-    ...untimedFormats(ageList),
+    ...windowFormats(ageList, full),
+    ...untimedFormats(ageList, full),
   };
 }
 

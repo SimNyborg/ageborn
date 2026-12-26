@@ -340,6 +340,12 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
                 {t(general.lineKey)}
               </q>
             ) : null}
+            {/* Item 15 7.1: a boss's own quote (Lady Angler's "Ah, a nibble."), quieter than the VS line. */}
+            {general?.quoteKey ? (
+              <q class="vs__quote" data-testid="vs-quote">
+                {t(general.quoteKey)}
+              </q>
+            ) : null}
             <span class="vs__rules">{t('ui.ai.sameRules')}</span>
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>
