@@ -40,7 +40,7 @@ import { useUi } from '../context';
 import { arenaOf } from '../model/progress';
 import { isTesterProfile } from '../model/tester';
 import { BoardSettings } from '../board/BoardSettings';
-import { founderCloseDate, founderOf, founderShown } from '../model/founder';
+import { founderCloseDate, founderOf, founderShown } from '../founder/lazy';
 import { SettingsLiveContext, type SettingsLiveMatch } from './liveMatch';
 
 const BUSES: { bus: Bus; key: string }[] = [

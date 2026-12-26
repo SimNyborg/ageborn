@@ -5743,3 +5743,17 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   and every bed starts at a random place in its loop window.
 - **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
   with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
+
+## POLISH-PERF (R4 follow-ups D12-D14; 2026-12-26)
+
+- **Switched-off code ships in a chunk of its own and loads before the first screen when its switch is on**
+  (D14): drop 3's showcase beats (`render/showcase/signatureDrop3.ts`, needed when the content has a drop-3 card) and
+  the founder screens with their model and looks (`ui/screens/founder/pack.ts`, needed when `content.founder.phase`
+  is not `'off'`). `app/lazyPacks.ts` loads them in `boot` beside the save. Code that runs synchronously in a pure
+  layer stays in the boot bundle: meta's founder rules, the save's founder repair and keepsake, and the content table
+  (about 5 kB; each returns at once with the switch off). The unit tests load both packs up front
+  (`tests/setup/lazyPacks.ts`), so they meet the code as the app does with the switch on; the packs' own tests use a
+  fresh module graph to check the lazy path.
+- **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
+  chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
+  (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.

@@ -16,6 +16,8 @@ import { UiKitContext, type UiKit } from '@/ui/components/kit';
 import { RankSeat } from '@/ui/components/ranks/RankBadge';
 import { badgeForRank } from '@/ui/components/ranks/rankBadgeArt';
 import { FounderWall } from '@/ui/screens/founder/FounderWall';
+import { installFounderUi } from '@/ui/screens/founder/lazy';
+import { FOUNDER_UI } from '@/ui/screens/founder/pack';
 import { createArtProvider } from '@/visuals';
 import '@/ui/theme.css';
 import '@/ui/motion.css';
@@ -28,6 +30,8 @@ export const title = 'Founder: Cornerstone Frame, Cave Wall banner, the wall (it
 const art = createArtProvider({ quality: 'high' });
 const t = (k: string, p?: Record<string, string | number>) => i18n.t(k, p);
 const content = founderPreview(liveContent);
+// R4 follow-up D14: the founder looks ship with the founder screens' pack; this sheet installs it as the app would
+installFounderUi(FOUNDER_UI);
 
 function parse(): { width: number | null; rm: boolean; still: boolean } {
   const parts = decodeURIComponent(window.location.hash.replace(/^#/, '')).split('/');
