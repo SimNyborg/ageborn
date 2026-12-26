@@ -202,3 +202,15 @@ Moderate, and not because of the jump's landing logic, which holds in every mode
 the work in its 30 s budget, and the jump is lighter. But each landing still costs seconds of portrait sharpening on a
 slow software-painted engine, and that is outside this package. With FIX 1, nothing gets heavier (measured), and the
 motion is back.
+
+## fix-album round 4: FIX (b8e7306a, the round 3 addendum)
+
+`b8e7306aeeb2815f3063b6e5b2c06ce8a3180b13` changes no code or tests (`git diff 94a46a19 b8e7306a -- src tests` is
+empty): it adds the CI analysis and the tester.spec.ts:63 notes to the report and merges main-ipy06f. The addendum
+answers the orchestrator's feedback, and it crossed with my round 3 verdict. So **round 3 FIX 1 still stands**: the
+pre-jump's `scrollend` settles the jump at once and the "correction" replaces the glide with an instant scroll, so
+every long jump is a teleport. Evidence, the verified 3-line fix and the guards to add are in the round 3 section above.
+
+On the addendum itself: the reading of the CI logs fits what I measured (budget timeouts on a busy page, no wrong
+landing, and round 3 not yet run in CI). The tester.spec.ts:63 analysis is sensible and rightly left to that test's
+owner. I have not checked it further: it is outside this review.
