@@ -381,3 +381,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-25 evening: DV41 posted 21:56 instead of 19:52 (the wake reached this session 2 h late; server-side delay). DV40 113 at 33 h. Followers 163, no new comments. No plan change.
 - 2026-12-26: daily run (batch 2 active: no new content). Token OK.
 - 2026-12-26 12:35: DV42 and story-dv42 posted.
+- 2026-12-26 evening: DV42 (Sat, how many?) 125 at 9 h with 39 % skip and 62 % watch, the best start of batch 2 (like DV33/DV34 at the same age). DV41 (showcase, posted 2 h late) 104 at 24 h, 55 % skip. Christmas framing did not help; the plain how-many on a weekend did. Followers 163, no new comments. No plan change yet.
