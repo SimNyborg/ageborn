@@ -307,7 +307,6 @@ function Landmark(p: { arena: ArenaId }): ComponentChildren {
   }
 }
 
-/** The prop kit's theme for an island palette (trees, rocks and crystals on the rim). */
 /**
  * Powder Bay's harbour (item 55 art-4): a lagoon cut into the island's back rim, the channel open to the sky
  * where the water spills over, the tall ship moored in it with its hull at the waterline, and powder kegs on
@@ -361,6 +360,7 @@ function Lagoon(p: { pal: IslandPalette }) {
   );
 }
 
+/** The prop kit's theme for an island palette (trees, rocks and crystals on the rim). */
 function kitTheme(pal: IslandPalette): RegionTheme {
   return {
     skyTop: '#000',

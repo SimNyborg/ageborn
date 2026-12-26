@@ -5423,3 +5423,18 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
 - **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
   its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## Item 55 P3: UI, icons, clipping and the last stubs (FIX55-UI; WP9 screens, WP4 visuals; 2026-12-26)
+
+- **Settings loses the whole Language row**, not just its disabled "Dansk" choice: a control with one choice says
+  nothing. It returns with the Danish strings in v1.1. Its strings, the Field's "coming soon" pair and the bare
+  `warPath` cosmetic source went with their code, since `strings.test` refuses unused keys.
+- **The New tag is green with ink text** (`.ui-tag--new`): red is the destructive colour. The live markers
+  (`.ui-card__new`, `.cos-tile__new`) belong to other files and are still red.
+- **Powder Bay's far ship became a lighthouse on a headland**, left of the battle panel; the ship itself moved into a
+  lagoon on the island's top. The lantern's glow is allowed because the lantern is a light source.
+- **The two redrawn hats keep their ids** (`hat_horned_helm`, `hat_tin_crown`); the ids are historical, and the names
+  ("Hoplite Helm", "General's Crown") are a request to the copy owner (`docs/requests/fix55-ui-hat-names.md`).
+- **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
+  floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
+- **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.
