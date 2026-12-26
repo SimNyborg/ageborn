@@ -1,0 +1,58 @@
+{
+  "three": {
+    "src": "announce_three.16a79318.ogg",
+    "alt": "announce_three.373dd49e.m4a",
+    "seconds": 0.863,
+    "bytes": 7326,
+    "text": "Three!",
+    "lang": "en"
+  },
+  "two": {
+    "src": "announce_two.2a80c978.ogg",
+    "alt": "announce_two.799f9c31.m4a",
+    "seconds": 0.768,
+    "bytes": 6514,
+    "text": "Two!",
+    "lang": "en"
+  },
+  "one": {
+    "src": "announce_one.a68804e6.ogg",
+    "alt": "announce_one.946f41e4.m4a",
+    "seconds": 0.783,
+    "bytes": 6688,
+    "text": "One!",
+    "lang": "en"
+  },
+  "fight": {
+    "src": "announce_fight.4cbdd9e5.ogg",
+    "alt": "announce_fight.da60727f.m4a",
+    "seconds": 0.773,
+    "bytes": 6523,
+    "text": "Fight!",
+    "lang": "en"
+  },
+  "victory": {
+    "src": "announce_victory.54f0e3ec.ogg",
+    "alt": "announce_victory.36db9cbf.m4a",
+    "seconds": 1.205,
+    "bytes": 10094,
+    "text": "Victory!",
+    "lang": "en"
+  },
+  "defeat": {
+    "src": "announce_defeat.a7ed86ce.ogg",
+    "alt": "announce_defeat.805ec869.m4a",
+    "seconds": 1.96,
+    "bytes": 16263,
+    "text": "Defeat.",
+    "lang": "en"
+  },
+  "legendary": {
+    "src": "announce_legendary.01a4bcf8.ogg",
+    "alt": "announce_legendary.090d1275.m4a",
+    "seconds": 1.97,
+    "bytes": 16261,
+    "text": "Legendary!",
+    "lang": "en"
+  }
+}

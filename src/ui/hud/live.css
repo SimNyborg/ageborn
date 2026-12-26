@@ -38,7 +38,8 @@
   pointer-events: none;
 }
 
-/* The menu's own header: the connected dot of the online rows. */
+/* The menu's own header: the connected dot of the online rows, a drawn green gem (item 59): the ink line round it
+   and a light on its top, not a see-through green halo. */
 .hud-live-dot {
   display: inline-block;
   flex: none;
@@ -46,7 +47,9 @@
   height: 10px;
   border-radius: 50%;
   background: #3fc27a;
-  box-shadow: 0 0 0 2px rgba(63, 194, 122, 0.3);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 2px var(--hud-ink);
 }
 
 .hud-live-menu.is-open::before,
@@ -193,7 +196,7 @@
   height: 26px;
   padding: 0 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-pill, 999px);
   background: var(--hud-panel);
   color: var(--hud-text);
@@ -217,7 +220,7 @@
 
 .hud-tempo-tag.is-wait {
   animation: hud-tag-in var(--ui-dur-small) var(--ui-ease-back) both;
-  border-color: rgba(255, 212, 102, 0.45);
+  border-color: rgb(255, 212, 102);
 }
 
 .hud-tempo-tag.is-good {
@@ -227,7 +230,7 @@
 }
 
 .hud-tempo-tag.is-bad {
-  border-color: rgba(255, 122, 107, 0.55);
+  border-color: rgb(255, 122, 107);
   color: #ffc2b8;
 }
 
@@ -333,7 +336,7 @@
   min-width: 212px;
   padding: 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: linear-gradient(180deg, rgba(43, 51, 66, 0.97), rgba(24, 29, 39, 0.97));
   white-space: nowrap;
@@ -418,9 +421,10 @@
 }
 
 .hud-tempo-opt.is-now {
+  /* a state rim is opaque (item 59): a dimmed gold ring inside the face, with the options' ink line kept */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 0 1.5px rgba(255, 212, 102, 0.55);
+    inset 0 0 0 2px color-mix(in srgb, var(--hud-gold) 58%, #10131a),
+    0 0 0 1px rgba(8, 10, 14, 0.9);
   background: rgba(8, 10, 14, 0.45);
   color: var(--hud-dim);
 }
@@ -481,7 +485,7 @@
   border: none;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   font-size: 14px;
   font-weight: 800;
   text-align: left;
@@ -610,7 +614,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 8px 10px 6px;
-  border: 1px solid rgba(255, 212, 102, 0.5);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(46, 54, 70, 0.97), rgba(24, 29, 39, 0.97));
   box-shadow:
@@ -754,7 +758,7 @@
   margin-left: 2px;
   padding: 0 4px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 2px solid var(--hud-edge);
   border-radius: 5px;
   background: rgba(8, 10, 14, 0.85);
   color: var(--hud-text);
@@ -817,7 +821,7 @@
   row-gap: 6px;
   min-width: 230px;
   padding: 12px 18px 12px 14px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(46, 54, 70, 0.97), rgba(24, 29, 39, 0.97));
   box-shadow:
@@ -836,7 +840,8 @@
   border-radius: 50%;
   background: rgba(8, 10, 14, 0.55);
   color: var(--hud-gold);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 212, 102, 0.4);
+  /* an opaque dim gold rim round the coin, the colour of its arrows (item 59: no see-through hairline) */
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hud-gold) 45%, #12151c);
 }
 
 .hud-catchup-icon svg {
@@ -876,7 +881,7 @@
   height: 8px;
   border-radius: 4px;
   background: rgba(8, 10, 14, 0.6);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   overflow: hidden;
 }
 

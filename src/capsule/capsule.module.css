@@ -28,7 +28,7 @@
 .panel {
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.94), rgba(20, 24, 31, 0.94));
   border: 2px solid #7a5f18;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
   border-radius: 14px;
 }
 
@@ -136,13 +136,13 @@
   height: 26px;
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   background: radial-gradient(circle at 35% 30%, #fff3c4 0 12%, #f5a524 45%, #a4620c 100%);
-  box-shadow: 0 0 12px rgba(245, 165, 36, 0.7);
+  box-shadow: 0 0 0 1.5px #1d1405;
 }
 
 .dustGem {
   composes: amberGem;
-  background: radial-gradient(circle at 35% 30%, #efe6ff 0 12%, #9b7bff 45%, #4b2fa8 100%);
-  box-shadow: 0 0 12px rgba(155, 123, 255, 0.7);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #c9cfd8 45%, #6e7686 100%);
+  box-shadow: 0 0 0 1.5px #1d1405;
 }
 
 /*
@@ -206,30 +206,64 @@
   50% { opacity: 0.4; }
 }
 
-/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary. */
+/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary, green = equip. They
+   wear the kit's drawn edge (item 59, theme.css .ui-btn): one rim, the face colour darkened 45%, round the face and
+   its lip together, and one hard-edged highlight band across the top third (16% white on slate, 24% on gold and
+   green). No hairline border and no white inner line. */
 .btn {
+  --face: var(--ui-primary, #f2b52c);
+  --face-light: var(--ui-primary-light, #ffd466);
+  --lip-c: var(--ui-primary-lip, #b7801a);
+  --rim: color-mix(in srgb, var(--face) 55%, #000);
+  --rim-w: var(--ui-rim-w, 2px);
+  --band: rgba(255, 255, 255, 0.24);
+  --r: 12px;
+  position: relative;
+  isolation: isolate;
   font: inherit;
   font-weight: 800;
   font-size: 16px;
   letter-spacing: 0.01em;
-  color: #1d1405;
-  background: linear-gradient(180deg, #ffd466 0%, #f2b52c 36%, #f2b52c 72%, #d09b25 100%);
-  border: 1px solid #b7801a;
-  border-radius: 12px;
-  padding: 9px 20px;
+  color: var(--ui-ink, #1d1405);
+  background: linear-gradient(180deg, var(--face-light) 0%, var(--face) 36%, var(--face) 72%, color-mix(in srgb, var(--face) 86%, #000) 100%);
+  border: 0;
+  border-radius: var(--r);
+  padding: 10px 21px;
   min-height: 48px;
   cursor: pointer;
-  box-shadow: 0 4px 0 #b7801a, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 4px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 4px 0 var(--rim-w) var(--rim),
+    0 8px 8px rgba(0, 0, 0, 0.35);
   transition: transform 70ms var(--ui-ease-standard, ease-out), box-shadow 70ms ease-out, filter 150ms;
 }
 
+/* the band sits under the label (isolation keeps it above the face) */
+.btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  height: 36%;
+  border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 40% 40% / calc(var(--r) - 2px) calc(var(--r) - 2px) 60% 60%;
+  background: var(--band);
+  pointer-events: none;
+}
+
 .btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
 
 .btn:active {
   transform: translateY(3px) scale(0.96);
-  box-shadow: 0 1px 0 #6b4a10, 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 1px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 1px 0 var(--rim-w) var(--rim),
+    0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
 .btn:disabled {
@@ -237,25 +271,38 @@
   cursor: default;
 }
 
+/* Keyboard focus (item 59, theme.css): the kit's drawn frame, ink, pale gold, ink, round the face, and the lip and the
+   rim stay. Only while the player moves focus with the keyboard (`data-kbd`); a tap never leaves a ring. */
+:global(:root[data-kbd] .ab-root) .btn:focus-visible:not(:disabled) {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 3px;
+  box-shadow:
+    0 4px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 4px 0 var(--rim-w) var(--rim),
+    0 0 0 9px var(--ui-ink, #1d1405);
+}
+
 .btnGhost {
   composes: btn;
-  color: #f4efe4;
-  background: linear-gradient(180deg, #5d6c86 0%, #46536a 36%, #46536a 72%, #3c475b 100%);
-  border-color: #6b7890;
-  box-shadow: 0 4px 0 #2a3242, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --face: var(--ui-secondary, #46536a);
+  --face-light: var(--ui-secondary-light, #5d6c86);
+  --lip-c: var(--ui-secondary-lip, #2a3242);
+  --band: rgba(255, 255, 255, 0.16);
+  color: var(--ui-text, #f4efe4);
 }
 
 .btnGreen {
   composes: btn;
-  background: linear-gradient(180deg, #9ff0b8, #4ade80 55%, #1f9d55);
-  border-color: #145c33;
-  box-shadow: 0 4px 0 #145c33, 0 6px 14px rgba(0, 0, 0, 0.35);
+  --face: var(--ui-progress, #3cc46b);
+  --face-light: var(--ui-progress-light, #8ceaa8);
+  --lip-c: var(--ui-progress-lip, #1f8f45);
 }
 
 .skip {
   composes: btnGhost;
   font-size: 14px;
-  padding: 7px 14px;
+  padding: 8px 15px;
   min-height: 40px;
 }
 
@@ -267,7 +314,8 @@
   content: '\25B6\25B6  ';
 }
 
-/* Kind banner (Win, Supply, Starter ...) and the honesty line (A15.3) */
+/* Kind banner (Win, Supply, Starter ...) and the honesty line (A15.3). The honesty line is the kit's parchment slip
+   (item 59, theme.css .ui-odds__honest): ink rim, ink text, here and in the odds panel. */
 
 .kind {
   position: absolute;
@@ -279,7 +327,7 @@
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(60, 44, 20, 0.88), rgba(28, 20, 10, 0.88));
   border: 2px solid #b8892c;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 230, 170, 0.35);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   font-size: clamp(12px, 1.6vw, 16px);
   font-weight: 850;
   letter-spacing: 0.06em;
@@ -323,15 +371,16 @@
   transform: translateX(-50%);
   width: min(70vw, 560px);
   margin: 0;
-  padding: 7px 14px;
+  padding: 6px 13px;
   border-radius: 10px;
-  background: rgba(10, 13, 18, 0.72);
-  border: 1px solid rgba(242, 193, 78, 0.35);
+  background: #e8dfc8;
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   font-size: clamp(11px, 1.35vw, 14px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   text-align: center;
-  color: #efe4c8;
+  color: var(--ui-ink, #1d1405);
   pointer-events: none;
   animation: honestyIn 600ms ease-out 300ms both;
 }
@@ -379,14 +428,14 @@
 
 .oddsHonesty {
   margin: 0 0 10px;
-  padding: 8px 12px;
+  padding: 7px 11px;
   border-radius: 10px;
-  background: rgba(242, 193, 78, 0.12);
-  border: 1px solid rgba(242, 193, 78, 0.45);
+  background: #e8dfc8;
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
-  color: #ffe8b0;
+  color: var(--ui-ink, #1d1405);
 }
 
 .oddsSet h3 {
@@ -519,8 +568,8 @@
 }
 
 .itemNew {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 18px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  animation: land 560ms var(--ui-ease-out, ease-out) both, newGlow 1.8s ease-in-out calc(var(--delay) + 600ms) infinite;
+  box-shadow: 0 0 0 2px var(--rarity), 0 0 0 4px rgba(10, 8, 4, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  animation: land 560ms var(--ui-ease-out, ease-out) both;
 }
 
 /* A light sweep across new cards once they have landed. */
@@ -542,11 +591,6 @@
   62% { transform: translateY(6px) rotate(1deg) scale(0.94, 1.04); }
   80% { transform: translateY(-3px) scale(1.02, 0.98); }
   100% { transform: none; opacity: 1; }
-}
-
-@keyframes newGlow {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 14px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-  50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 28px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
 }
 
 @keyframes sweep {
@@ -702,35 +746,37 @@
 
 .equip {
   composes: btnGreen;
+  --r: 10px;
   font-size: 13px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   min-height: 44px;
-  border-radius: 10px;
-  color: #1d1405;
 }
 
-/* "Equipped" is a state, not an action: a flat pill with a check (UA-18). */
+/* "Equipped" is a state, not an action: a flat pill with a check (UA-18), the kit's green pill (item 59: the meaning
+   is in the plate's fill under the ink rim, not in a thin green outline). */
 .equippedPill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  box-sizing: border-box;
   height: 24px;
-  padding: 0 10px;
-  border: 1px solid rgba(95, 208, 138, 0.6);
+  padding: 0 9px;
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
   border-radius: 999px;
-  color: #5fd08a;
+  background: color-mix(in srgb, var(--ui-progress, #3cc46b) 26%, var(--ui-surface-1, #1a1f29));
+  color: #a6f5c3;
   font-size: 12px;
   font-weight: 800;
 }
 /* Equipped in an age the player has not reached yet: neutral, not the green "done" state. */
 .equippedLater {
-  border-color: rgba(154, 166, 188, 0.6);
+  background: var(--ui-surface-2, #252c39);
   color: #c9d1de;
   text-align: center;
   height: auto;
   min-height: 24px;
   line-height: 1.2;
-  padding: 2px 8px;
+  padding: 1px 7px;
 }
 .equippedLater::before {
   display: none;
@@ -761,11 +807,9 @@
   animation-delay: var(--delay);
 }
 .foundNew {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 18px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  animation:
-    land 560ms var(--ui-ease-out, ease-out) both,
-    newGlow 1.8s ease-in-out infinite;
-  animation-delay: var(--delay), calc(var(--delay) + 600ms);
+  box-shadow: 0 0 0 2px var(--rarity), 0 0 0 4px rgba(10, 8, 4, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  animation: land 560ms var(--ui-ease-out, ease-out) both;
+  animation-delay: var(--delay);
 }
 /* the light sweep of a new card, once the tile has landed */
 .foundNew::after {
@@ -792,9 +836,8 @@
 .foundBursting.foundNew {
   animation:
     land 560ms var(--ui-ease-out, ease-out) both,
-    foundPunch var(--burst-ms) linear both,
-    newGlow 1.8s ease-in-out infinite;
-  animation-delay: var(--delay), var(--burst-at), calc(var(--burst-at) + var(--burst-ms));
+    foundPunch var(--burst-ms) linear both;
+  animation-delay: var(--delay), var(--burst-at);
 }
 /* The windup squashes the card, the pop blasts it out, and it slams back with a bounce (the `scale`
    property, so it never fights the landing's transform). */
@@ -1040,8 +1083,8 @@
   padding: 10px 34px 12px;
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(20, 24, 31, 0.94), rgba(12, 15, 20, 0.94));
-  border: 2px solid rgba(244, 236, 216, 0.75);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 34px color-mix(in srgb, var(--tier) 70%, transparent), inset 0 -3px 0 var(--tier);
+  border: 3px solid #1d1405;
+  box-shadow: 0 0 34px color-mix(in srgb, var(--tier) 70%, transparent), inset 0 -3px 0 var(--tier);
   pointer-events: none;
   white-space: nowrap;
   animation: firstTierIn 520ms var(--ui-ease-back, ease-out) both;

@@ -22,3 +22,16 @@ Your round 3 push (06a49126) branched before this run finished, so check it agai
 - flaky `[webkit] live.spec.ts:353` (Ranked speed proposal): note only.
 
 Run album.spec, album-jump-engines.spec and tester.spec.ts:63 repeatedly on both Chromium and WebKit (`--repeat-each=10`) on your branch merged with current main-ipy06f, and report the numbers.
+
+## fix-album round 5: PASS, merged (orchestrator, 2026-12-26)
+
+REV-ALBUM round 5 PASS (adb58766, head 7004aa62) is merged on main-ipy06f; CI's WebKit run on the merged head is the real test. The portrait side (docs/requests/fix-album-portrait-fling.md and the tester.spec.ts:63 portrait 0 x 0 in WebKit) goes to a separate portraits pass by the orchestrator. Write DONE at the top of your report and stop; if CI's WebKit album tests fail again you will be woken with the run.
+
+## Round 6: a WebKit landing miss after a filter, and a WebKit loop for you (orchestrator, 2026-12-26)
+
+R4 shipped with your round 5 and the album tests' 90 s budget. On later heads the new **E2E probe** workflow (`.github/workflows/e2e-probe.yml`: WebKit only, the album and tester specs, repeated 3 times, no retries, about 10 minutes) shows one real miss, not a timeout:
+
+- Probe run 51980150670 on b020877d: `[webkit] album.spec.ts:60` "after a filter changes the sections, the next age-chip jump measures again and lands (1280x720)" failed in 37.5 s: after the filter, `expectAt` saw the tapped age 217 px from the bar when its 5 s poll ran out (album.spec.ts:71). The other two repeats passed. b020877d adds, since R4, items 59 and 60 (fix59: the ink rim, padding given back on many boxes, the upright cover) and fix55-ui round 4 (the New label); either may change the sections' heights after a filter.
+- Earlier probes on 54839101 and 16ad49a1 passed every album test.
+
+**Your WebKit loop:** the probe runs on every push to `fix-album`. Merge current main-ipy06f into fix-album (that brings the workflow file), then each push gives you WebKit results in about 10 minutes in the Actions tab (workflow "E2E probe", job log; the list reporter prints each test). Use it to find out why the filtered jump can miss in WebKit (a late layout after the filter, a stale measured size, the glide cut short) and fix the cause; tests stay as strict as they are. Mark READY FOR REVIEW: <sha> when the probe is green on 3 repeats at least twice in a row, and paste the probe run ids into your report.

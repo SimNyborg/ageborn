@@ -224,7 +224,7 @@
   flex: none;
   height: 36px;
   padding: 0 var(--ui-s3);
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-2);
   color: var(--ui-text);
@@ -255,15 +255,13 @@
   flex-direction: column;
   gap: 4px;
   flex: none;
-  padding: 6px var(--ui-s3) 8px;
-  border: 1px solid rgba(95, 208, 138, 0.45);
+  padding: 4px calc(var(--ui-s3) - 2px) 6px;
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background:
     radial-gradient(120% 140% at 0% 0%, rgba(95, 208, 138, 0.16), rgba(95, 208, 138, 0) 55%),
     linear-gradient(var(--ui-light-angle), rgba(34, 44, 52, 0.95), rgba(20, 26, 32, 0.95));
-  box-shadow:
-    var(--ui-e1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ui-e1);
 }
 /* The three section titles share one look: an icon badge, the caps title, a quiet count line. */
 .army-sec-head {
@@ -305,7 +303,7 @@
 .army-sec-title__icon.is-open {
   background: var(--ui-surface-3);
   color: var(--ui-text-2);
-  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.55);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 .army-sec-title__icon.is-warn {
   background: var(--ui-warn);
@@ -344,7 +342,8 @@
   transition: opacity var(--ui-dur-micro) var(--ui-ease-out);
 }
 .army-line.is-on {
-  box-shadow: 0 0 0 1px rgba(95, 208, 138, 0.7);
+  /* a state ring (research helps this line), so opaque (item 59) */
+  box-shadow: inset 0 0 0 var(--ui-rim-w) color-mix(in srgb, var(--ui-good) 70%, var(--ui-surface-1));
   background: rgba(95, 208, 138, 0.12);
 }
 .army-line.is-off {
@@ -390,7 +389,7 @@
   min-height: 44px;
   margin: -6px 0;
   padding: 2px var(--ui-s2) 2px 4px;
-  border: 1px solid rgba(245, 165, 36, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-sm);
   background: rgba(245, 165, 36, 0.1);
   color: var(--ui-text);
@@ -403,8 +402,7 @@
   animation: ui-fade var(--ui-dur-small) var(--ui-ease-out);
 }
 .army-issue--error .army-issue__btn {
-  border-color: rgba(255, 122, 107, 0.55);
-  background: rgba(255, 122, 107, 0.1);
+  background: rgba(255, 122, 107, 0.14);
 }
 .army-issue__btn::before {
   content: '';
@@ -461,7 +459,7 @@
 }
 .army-bandgroup + .army-bandgroup {
   padding-left: calc(var(--slot-gap) * 2);
-  border-left: 1px solid rgba(107, 120, 144, 0.4);
+  border-left: var(--ui-rim-w) solid var(--ui-rim);
 }
 .army-bandgroup__label {
   display: flex;
@@ -580,7 +578,6 @@
 @media (hover: hover) {
   .army-slot__empty:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: var(--ui-text-2);
   }
 }
 .army-slot__empty:active {
@@ -727,7 +724,7 @@
   width: max-content;
   max-width: 280px;
   padding: 6px var(--ui-s2) var(--ui-s2);
-  border: 1px solid rgba(107, 120, 144, 0.55);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: linear-gradient(180deg, #2b3342, var(--ui-surface-1));
   box-shadow: var(--ui-e3, 0 12px 28px rgba(0, 0, 0, 0.5));
@@ -758,7 +755,7 @@
   width: 10px;
   height: 10px;
   background: var(--ui-surface-1);
-  border: 1px solid rgba(107, 120, 144, 0.55);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   rotate: 45deg;
 }
 .army-bar--above::after {
@@ -852,7 +849,7 @@
   flex: 1 1 auto;
   min-height: 0;
   padding: var(--ui-s2) var(--ui-s3) var(--ui-s4);
-  border: 1px solid rgba(107, 120, 144, 0.3);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(var(--ui-light-angle), rgba(32, 38, 51, 0.85), rgba(21, 25, 33, 0.9));
   box-shadow: var(--ui-e1);
@@ -904,7 +901,7 @@
   bottom: calc(-1 * var(--pool-pad-bottom));
   margin: 0 calc(-1 * var(--pool-pad-x));
   padding: 6px var(--pool-pad-x);
-  border-top: 1px solid rgba(107, 120, 144, 0.32);
+  border-top: var(--ui-rim-w) solid var(--ui-rim);
   box-shadow: 0 -8px 14px -10px rgba(0, 0, 0, 0.7);
 }
 /* Every card of the age found: the row just closes the list, it need not stay pinned. */
@@ -1018,7 +1015,7 @@
   gap: 4px;
   height: 32px;
   padding: 0 var(--ui-s2);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-3);
   font-size: var(--ui-fs-caption);
@@ -1100,7 +1097,7 @@
   padding: 0 6px;
   border-radius: var(--ui-r-pill);
   background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
   color: var(--ui-text);
   font-size: var(--ui-fs-tag);
   letter-spacing: 0;
@@ -1310,10 +1307,10 @@
   overflow: hidden;
 }
 .army-slot--power-home .army-slot__empty {
-  border-color: rgba(154, 169, 196, 0.55);
+  border-color: rgb(154, 169, 196);
 }
 .army-slot--power-field .army-slot__empty {
-  border-color: rgba(224, 118, 92, 0.55);
+  border-color: rgb(224, 118, 92);
 }
 .army-slot__locked {
   gap: 3px;
@@ -1481,7 +1478,7 @@
     margin: 0;
     padding: 6px 0 6px var(--ui-s3);
     border-top: 0;
-    border-left: 1px solid rgba(107, 120, 144, 0.32);
+    border-left: var(--ui-rim-w) solid var(--ui-rim);
     box-shadow: none;
     background: transparent;
   }

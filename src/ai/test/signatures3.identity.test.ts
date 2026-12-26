@@ -57,7 +57,9 @@ const ROWS: readonly Row[] = [
     k: { name: 'w1.industrial rook VII vs moss VIII', format: 'w1.industrial', seed: 302, generals: ['rook', 'moss'], tiers: [7, 8], level: 7, plans: 'general' },
     // re-recorded at F2 round 3 (f2-lead; drop 2 content 8fd22de2: the raiders held back, the Steam Golem at today's
     // charge pace, the Iron Mantlet's HP 380, the Armoured Car's Hardened 11, X2 regenerated); was 6380 ticks, 146 commands
-    at: { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 },
+    // re-recorded at round 3's reading (f2-lead-r3; drop 2 content 30643b66: the Iron Mantlet's HP 410, X2 regenerated);
+    // same winner, at the window's end. Was { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 }
+    at: { ticks: 7200, winner: 0, commands: 167, commandHash: 2391243388, finalHash: 3913716084 },
   },
   {
     drop: 2,

@@ -30,7 +30,6 @@ import {
   RoadIcon,
   ScrollIcon,
   SundialIcon,
-  SwordsIcon,
   TrophyIcon,
 } from '../../components/icons';
 import { pendingCrests, pendingNameKey, visibleTier } from '../../components/capsuleLook';
@@ -45,7 +44,6 @@ import { opponentName } from '../model/opponent';
 import {
   arenaOf,
   bankRules,
-  match2Next,
   pointerDue,
   pointerFlag,
   POINTER_KEYS,
@@ -59,7 +57,6 @@ import {
   type PointerEntry,
   type QuestView,
 } from '../model/progress';
-import { useMatchStarter } from '../shared/MatchStarter';
 import { RoadRewardView } from '../shared/RoadReward';
 import { QuestGlyph, WarChestArt } from '../progress/ProgressArt';
 
@@ -446,44 +443,6 @@ export function OpponentPreview(p: { opponent: OpponentSpec | null }) {
         </span>
       </span>
     </div>
-  );
-}
-
-/**
- * The big Battle button: Mode select, or, while onboarding match 2 is next, that match vs Pip
- * (owner feedback 2026-09-28: Home is the hub from right after the training match and capsule 1).
- */
-export function BattleButton() {
-  const { t, router, save, content } = useUi();
-  const starter = useMatchStarter();
-  const suggested = match2Next(save.value);
-  // Onboarding match 2 is always vs Pip (A8); the name comes from the content, not from meta.
-  const pip = suggested ? content.generals.list['pip' as keyof typeof content.generals.list] : undefined;
-  return (
-    <>
-    <button
-      type="button"
-      class={`home-battle${suggested ? ' is-suggested' : ''}`}
-      data-testid="battle-button"
-      data-autofocus=""
-      onClick={() => (suggested ? starter.start({ mode: 'tutorial', match: 2 }) : router.go({ id: 'modeSelect' }))}
-    >
-      <span class="home-battle__face">
-        <span class="home-battle__icon">
-          <SwordsIcon size={46} />
-        </span>
-        <span class="home-battle__text">{t('ui.home.battle')}</span>
-        <i class="home-battle__shine" aria-hidden="true" />
-      </span>
-    </button>
-    {pip ? (
-      <span class="home-battle__next" data-testid="battle-suggested">
-        {t('ui.home.suggested', { name: t(pip.nameKey) })}
-        <AiBadge size="sm" />
-      </span>
-    ) : null}
-    {starter.dialog}
-    </>
   );
 }
 

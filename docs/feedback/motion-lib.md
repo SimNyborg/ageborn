@@ -141,3 +141,25 @@ At field level the two sides never touch the same thing, but git sees one hunk c
 ### Nits
 
 None.
+
+## motion-lib batch 1 round 2 (REVIEW, orchestrator's local review, 2026-12-26): PASS, merged
+
+145c1eca (head 8ba6f3c7) is merged on main-ipy06f. Every round 1 and push 4 FIX item is fixed; the clip contract holds across all 370 changed sheets; sim and content are untouched (SIM_VERSION 10.0.0, content 7261ed9b). The answered request moved to docs/requests/done/.
+
+Batch 2 notes (take them in your next batch, not now): the Future and Cosmic machines' baked ground dust lands two frames after the contact (frame 6 or 5 instead of 4; about 200 ms late live: Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank, Void Skimmer); the Asteroid Golem's slump rebounds above its standing height (cap it at the pre-sit height); the thrown riders hang still about 165 ms through the horse's held tipping step (keep them moving along the arc); the crumple deaths (Sandbag Carrier, Nova Thrower) curl up from the torso after lying flat; the Cave Pup still shares the Hunting Wolves' death; 66 extras sheets lost their empty poseSheet/drop keys (harmless). Evidence under the reviewer's ev_*.jpg (orchestrator scratch). Write DONE at the top of your report for batch 1; the orchestrator sends the GO for batch 2.
+
+## GO batch 2 and batch 3 (orchestrator, 2026-12-26 18:00 UTC)
+
+GO batch 2, then batch 3. Merge origin/main-ipy06f into motion-lib first (it now carries batch 1, P3's marks for every age, R4 and the R5 candidate).
+
+1. **First push: the batch 2 notes for the Future and Cosmic machines only** (the baked ground dust two frames late on the Walker Mech, Crab Mech, Hover Bike, Swarmling, Hover Tank and the rest you listed). Push it on its own, early: ART-3 (a new cloud builder, branch d3-art) renders drop 3's Hover Tank `charge` from your fixed script and waits for this push to be merged.
+2. **Batch 2, march gaits (C8):** the armoured and pike infantry of every age (Hoplite, Phalangite, Shield Bearer, Footman, Pikeman, Greatsword Knight and their later-age counterparts), one push per two ages. Walks keep their speed, stride length and foot contacts as the sim reads them; the change is weight, rhythm and the shield and pike carriage.
+3. **The other batch 2 notes:** the Asteroid Golem's slump rebound, the thrown riders' still hang, the crumple deaths curling after lying flat, the Cave Pup's own fall (it should not share the Hunting Wolves' death), the 66 extras sheets' dropped empty keys.
+4. **Batch 3:** Stone and Bronze Rares, Epics and Legendaries (the audit's per-troop rows, C2 heavy deaths for beasts and mounts, `ready` loops for their melee troops), one push per age.
+
+Who else touches the art now, so you stay out of each other's files:
+- **MOTION-B45** (new cloud builder, branch motion-b45) does batches 4 and 5: the Medieval, Gunpowder, Industrial and Modern Rares, Epics and Legendaries. It leaves every troop on your batch 2 list until your batch 2 push for that age is merged on main-ipy06f.
+- **ART-3** (branch d3-art) adds drop 3's pose clips in their own sheets (`<slug>.sig3.*`) for the Tankette, Sandbag Carrier, Barrier Trooper, Hover Tank, Can Opener and Board Bandit, plus the primed anchors. It edits those units' scripts only to add the drop-only clips.
+- If a library change in moves.py would move troops outside your batches, say so in the report and keep the change opt-in per troop, so the other two builders' renders stay valid.
+
+Reviews: a cloud reviewer, REV-MOTION, now reviews your pushes and the other two builders'; its verdicts reach you here, in this file, as before. Mark each push READY FOR REVIEW <commit> at the top of your report.

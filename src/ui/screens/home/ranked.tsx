@@ -192,11 +192,6 @@ export function RankedPlate(p: {
           </span>
         }
         foot={foot}
-        extra={
-          <span class="hub-plate__scan" aria-hidden="true">
-            <i />
-          </span>
-        }
       />
     );
   }

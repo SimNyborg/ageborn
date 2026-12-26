@@ -19,6 +19,7 @@ import { MOTION_DUR } from '@/core/motion';
 import { signal } from '@preact/signals';
 import { createContext, type RefObject } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { UPRIGHT_QUERY } from '../../components/upright';
 
 export interface HomeStageTroop {
   side: Side;
@@ -174,8 +175,8 @@ const IDLE_WAIT_MS = 1500;
  */
 export const STILL_WAIT_MS = 4000;
 const STILL_POLL_MS = 100;
-/** The app's "rotate your phone" cover (`app.css` `.ab-rotate`): the island under it pauses (review M N8). */
-const ROTATE_QUERY = '(orientation: portrait) and (max-width: 700px)';
+/** The game's "turn your screen" cover (item 60, `UPRIGHT_QUERY`): the island under it pauses (review M N8). */
+const ROTATE_QUERY = UPRIGHT_QUERY;
 
 /**
  * Mounts the injected live island into `host` once Home has settled (null `req` or no mount: never; Reduce

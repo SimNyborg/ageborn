@@ -15,6 +15,7 @@
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
 import { render } from 'preact';
+import { effect } from '@preact/signals';
 import type { FormatId, Sim } from '@/contracts';
 import { DevRouter, isDevMode } from '@/dev/router';
 import { AutoVerdict, BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
@@ -25,7 +26,8 @@ import type { KeyValueStore } from './eventLog';
 import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
-import { documentVisibility, type SessionView } from './session';
+import { coveredVisibility, documentVisibility, type SessionView } from './session';
+import { UPRIGHT_QUERY } from '@/ui/components/upright';
 import { mintFromUrl, mintStorage } from './mintSwitch';
 import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
 import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
@@ -175,7 +177,8 @@ async function start(root: HTMLElement): Promise<void> {
     save: booted.save,
     createView: (sim) => createView(sim, 0),
     scheduler: pixi.scheduler,
-    visibility: documentVisibility(),
+    // item 60: a battle against the AI also pauses under the "turn your screen" cover (the splash, below)
+    visibility: coveredVisibility(documentVisibility(), UPRIGHT_QUERY),
     autopilot: flags.autopilot,
     countdown: true,
     homeScreen: true,
@@ -281,7 +284,12 @@ async function start(root: HTMLElement): Promise<void> {
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
-  hideSplash();
+  hideSplash(ui.t('app.rotate'));
+  // the cover follows Settings › Reduce motion as the game does (it is outside the app's root)
+  effect(() => {
+    const reduce = controller.save.value?.settings.reduceMotion ?? false;
+    document.getElementById('splash')?.toggleAttribute('data-reduce-motion', reduce);
+  });
 }
 
 /**
@@ -301,14 +309,24 @@ function stylesReady(): Promise<void> {
   });
 }
 
-/** Fades out the static splash of index.html once the first screen has painted (two frames later). */
-function hideSplash(): void {
+/**
+ * Fades out the static splash of index.html once the first screen has painted (two frames later). The game keeps it
+ * as its one "turn your screen" cover (item 60): with `coverLine` the splash stays in the page, hidden while the
+ * screen is sideways, and index.html's upright rule shows it, with this line under the turning phone, whenever the
+ * phone or tablet is held upright (`UPRIGHT_QUERY`). Dev pages remove it.
+ */
+function hideSplash(coverLine?: string): void {
   const el = document.getElementById('splash');
   if (!el) return;
+  if (coverLine !== undefined) {
+    const line = el.querySelector('.sp-line');
+    if (line) line.textContent = coverLine;
+    el.removeAttribute('aria-hidden');
+  }
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       el.classList.add('is-out');
-      setTimeout(() => el.remove(), 400);
+      setTimeout(() => (coverLine !== undefined ? el.classList.add('is-gone') : el.remove()), 400);
     }),
   );
 }

@@ -11,7 +11,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { SignatureFamily } from '@/contracts';
 import { kwName } from '../../../components/keyword';
 import { keywordChips } from '../../collection/keywordFilter';
-import { counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
+import { cardTile, counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
+import { fixtureSave } from '../../fixtures/saves';
 import { CLASS_NAME_KEY } from '../../../components/ClassIcon';
 import { text } from '../../test/dom';
 import { mount, rawKeyIn, type Mounted } from '../../test/harness';
@@ -122,6 +123,38 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
     const shown = strongRow ? text(strongRow) : '';
     for (const c of base.filter((x) => named.has(x))) expect(shown, c).not.toContain(i18n.t(CLASS_NAME_KEY[c]));
     expect(rawKeyIn(m.container)).toBeNull();
+  });
+
+  it('gives every card tile (the Album tip, the War Plan tile) the same rows as the card detail (R2F UI S2-4)', () => {
+    const save = fixtureSave(sig1, 'mid');
+    for (const id of sig1.order.units) {
+      const def = sig1.units[id]!;
+      const tile = cardTile(save, sig1, id, t)!;
+      expect({ strong: tile.strong, weak: tile.weak }, id).toEqual(detailCounterClasses(sig1, def, t));
+    }
+    // the review's case: the Album tip no longer says Strong vs Infantry for the Tuskback
+    expect(cardTile(save, sig1, 'tuskback', t)!.strong).not.toContain('infantry');
+    expect(counterClasses(sig1, sig1.units['tuskback']!).strong).toContain('infantry');
+    // live tiles keep their measured rows
+    const live = fixtureSave(content, 'mid');
+    for (const id of content.order.units) {
+      const tile = cardTile(live, content, id, t)!;
+      expect({ strong: tile.strong, weak: tile.weak }, id).toEqual(counterClasses(content, content.units[id]!));
+    }
+  });
+
+  it('shows the Discus Thrower its measured rows only: Strong vs Support and no Weak row (REVIEW round 6, S3-1)', () => {
+    // R2F took the Hoplite out of its Strong line, but that line never hid a row: drop 1's measured Weak vs cards are
+    // all Ranged, so the class table gives it no Weak class row to bring back (an Infantry row is a counter-data
+    // change, on the post-switch list). If this fails, the counters moved: re-read r2f-content.md and PLAN 10.9.
+    const def = sig1.units['discus_thrower']!;
+    expect(def.weakVs.map((id) => unitClass(sig1.units[id]!))).toEqual(def.weakVs.map(() => 'ranged'));
+    expect(detailCounterClasses(sig1, def, t)).toEqual(counterClasses(sig1, def));
+    expect(detailCounterClasses(sig1, def, t)).toEqual({ strong: ['support'], weak: [] });
+    m = detail('discus_thrower');
+    expect(text(m.q('[data-testid="class-strong"]')!)).toContain(i18n.t(CLASS_NAME_KEY.support));
+    expect(m.q('[data-testid="class-weak"]')).toBeNull();
+    expect(text(m.q('[data-testid="card-sig-weak"]')!)).toBe(`${i18n.t('ui.card.sig.weak')} ${i18n.t('card.discus_thrower.weak')}`);
   });
 
   it('leaves every live card and every card without a signature as it was', () => {

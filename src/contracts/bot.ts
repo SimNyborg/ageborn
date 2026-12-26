@@ -24,12 +24,21 @@ export interface BotProfile {
   seedSide?: Side;
   /**
    * Item 58 phase B, the floor's phase-in (docs/decisions.md, depth-b): the player's arena (`ArenaDef.index`, 1-based)
-   * and the matches the player had played before this one (`SaveDoc.matchesPlayed`). The AI reads them only once
-   * `DEPTH_B_LIVE` is on: Home defence from the player's third match, the counter floor from Arena 2. Absent: a player
-   * past both. Not part of any hash.
+   * and the matches the player had played before this one (`SaveDoc.matchesPlayed`). The game sets them for Ladder
+   * matches only (orchestrator, depth-b round 4): with `DEPTH_B_LIVE` on, a profile with `arena` plays phase B's bot
+   * (Home defence from the player's third match, the counter floor from Arena 2), and one without it (War Path,
+   * Skirmish, the Daily, Conquest) plays today's bot. The tools' rule lists read an absent field as a player past both.
+   * Not part of any hash.
    */
   arena?: number;
   matchesPlayed?: number;
+  /**
+   * A procedural AI Commander (a labelled one, or a found player): it plays a ladder General's brain
+   * (`generalId` is that General) but is not that General, so a General's own touches stay off (Ada & Ivo's weight
+   * swap at every evolve, item 55 design-4). Set by `botProfile` for a `personalityOf` profile; absent otherwise.
+   * Not part of any hash (release review D5).
+   */
+  commander?: boolean;
 }
 
 /**

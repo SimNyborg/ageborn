@@ -18,6 +18,7 @@
  *
  * The storage, clock and timers are injected, so the whole store runs in Node tests.
  */
+import { readKeepsake, writeKeepsake, type FounderKeepsake } from './founder';
 import type { Clock, ReplayDoc, SaveDoc, SaveStore } from '@/contracts';
 import {
   EVENT_LOG_CAPACITY,
@@ -277,6 +278,8 @@ export class LocalSaveStore implements SaveStore {
       return Promise.resolve();
     }
     this.pendingPayload = JSON.stringify(valid.value);
+    // Queue item 35: a Founder's keepsake outside the slots, so Reset progress keeps the status (written on change only)
+    writeKeepsake(this.storage, valid.value.founder);
     const done = new Promise<void>((resolve) => this.waiters.push(resolve));
     if (o?.immediate) this.flush();
     else if (this.timer === null) {
@@ -421,6 +424,14 @@ export class LocalSaveStore implements SaveStore {
     const waiters = this.waiters;
     this.waiters = [];
     for (const w of waiters) w();
+  }
+
+  /**
+   * The device's founder keepsake (queue item 35): null when this device never held a Founder. `reset()` keeps it, so
+   * the fresh save after a reset reads it here.
+   */
+  founderKeepsake(): FounderKeepsake | null {
+    return readKeepsake(this.storage);
   }
 
   /** Writes anything pending; call before dropping the store. */
