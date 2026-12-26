@@ -5513,3 +5513,22 @@ screenshots in `docs/reports/cloud-founder35.md`.
 - **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
   name where the pick button was.
 - **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).
+
+## Signatures drop 2 (SIG-LEAD, F2 round 3's reading): the Iron Mantlet at HP 410, and what is reported (2026-12-26)
+
+PLAN-2 8.8 holds the readings. The decisions:
+- **The Iron Mantlet's HP is 410** (round 3's 380 read 10.3 under drop 1's row). Read on its own regenerated X2
+  (sig2-745cfbe2) at release size, it reads +0.5 [−1.6, 2.6], −2.5 against drop 1's row, so it passes both readings.
+  400 read −4.0 and 420 read +4.2. Drop 2's content hash is 30643b66. The live game, drop 1, the goldens and
+  SIM_VERSION do not move.
+- **The Carbineer's self probe is reported, not tuned.** It does not move with the Mantlet: −3.05 at 400 and at 410,
+  bit for bit round 3's. It measures the Carbineer's own formation, now landing in G6 (+3.0). A Carbineer number would
+  move the Industrial baseline under every Industrial row.
+- **No other lever.** These go on the owner's list as PLAN-2's rules say:
+  - G6's six formations under +2 (drop 1's Wedge decision);
+  - the Industrial camp's Bell (the Riveter's Shatter, which the levy copies);
+  - `line_ball` in Full, within the noise of its +5 allowance;
+  - the Square's breaker rows, which read the Square's brace against the scenario's charger in a scenario where the
+    Square itself is worth 0.
+- **X2 at HP 410 is drop 2's final matrix** for SIG-CONTENT's renames.
+- **Release run 2 (F2e)** plays all 58 release batches on five machines (`tools/gates/release-run-d2-2.json`).
