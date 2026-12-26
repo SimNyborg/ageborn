@@ -9,7 +9,7 @@ panel, cabled to an oversized twin-rail cannon held at the hip: two long white p
 apart, a magenta channel between them, three team coil rings round the breech.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    the cannon at the hip, the capacitor pack vents a puff of steam, a blink
+  idle    moves.idle_v3 (item 57 C4): two breaths, the cannon at the hip; the pack vents on the second exhale
   walk    walk v3 jog at ground speed (ANIM_SPEC G1, 81.25 lu/s): heavy and a little bow-legged,
           the cannon carried up on the near shoulder, bobbing a frame late, planted feet
   attack  KNEEL AND RAIL SNAP: drops to one knee and levels the cannon on his thigh, the rails
@@ -20,8 +20,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_b  STANDING SHOULDER SHOT: plants his feet wide and snaps the cannon up to his shoulder,
           level at eye height, the rails spread and crackle (the held extreme), one snap; the
           recoil shoves him back a hop with the muzzle kicked high, then the rails clack shut
-  hit     light: the head snaps back, the cannon kicks up, eyes > <
-  die     D1 fling and spin, X eyes, the cannon flung wide
+  hit     moves.hit_v2 light (item 57 C3): knocked back and down, the cannon kicks up, eyes > <
+  die     D3 v2 "wobble" (C9): the cannon drags him round, he sits down hard and slumps over the breech, the pack
+          venting; X eyes
 """
 import math
 
@@ -30,6 +31,7 @@ from ageborn_art import face as FC
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -337,12 +339,13 @@ STANCE = hold(*PORT)
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two breaths with the cannon low at the hip, its muzzle riding the breath a beat
+    # late; on the second exhale the backpack vents its heat in a puff (keys 4-5)
     def extra(ctx):
-        return {}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.2, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, {"gun": {"r": 1.5 * math.cos(2 * math.pi * (f - 1) / 6)}})
-    if f in (3, 4):
-        pose["pack_steam"] = {"show": True, "s": 0.8 if f == 3 else 1.1, "z": 0.0 if f == 3 else 2.5}
+        return {"gun": {"r": 1.5 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.2, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
+        pose["pack_steam"] = {"show": True, "s": 0.8 if f == 4 else 1.1, "z": 0.0 if f == 4 else 2.5}
     return pose
 
 
@@ -505,26 +508,34 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cannon kicks up
     def recoil(a):
         up = max(a, 0)
-        return merge(hold(PORT[0] - 2 * up, PORT[1] + 2 * up, PORT[2] + 16 * a),
-                     {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                      "thigh_r": {"r": 18 * up}, "shin_r": {"r": -22 * up}})
-    return M.hit_light(k, {}, recoil, face_hurt=KF.glyph("g_hurt"),
-                       face_back=KF.glyph("g_angry") if k == 2 else None)
+        return hold(PORT[0] - 2 * up, PORT[1] + 2 * up, PORT[2] + 16 * a)
+    return K2.hit_v2(k, {}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D3 v2 "wobble" (C9): the heavy cannon drags him round; he wobbles away and back under it and sits down hard, the
+# muzzle sinking until it rests on the ground in front of him, and slumps over the breech; the pack vents on the sit
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 29.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    landed = [0, 0, 0, 0, 0.8, 1, 1, 1, 1, 1][k]
-    pose = merge(hold(PORT[0] + 2, PORT[1] + 4 * flail - 3 * landed, PORT[2] + 36 * flail - 80 * landed),
-                 M.die_d1(k, center_z=29.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        s = ctx["sit"]
+        out = hold(PORT[0] + 2 * s, PORT[1] - 3 * s, PORT[2] + [8, 14, 4, -10, -22, -25, -27, -27][kk])
+        if kk in (4, 5):
+            out["pack_steam"] = {"show": True, "s": 1.2 if kk == 4 else 1.5, "z": 0.0 if kk == 4 else 3.0}
+        return out
+    return K2.die_d3v2(k, "wobble", {}, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False, face=KF.death_face)
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=123, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -539,12 +550,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl, attack_ms=832, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=832, attack_impact_at=0.5))

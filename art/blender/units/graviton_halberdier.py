@@ -11,7 +11,7 @@ cue: a long void shaft with star-white fittings, a broad violet crescent blade w
 edge, a back spike and, between two forked prongs, a floating violet gravity orb in a mint ring.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    braced, the gravity orb bobs and pulses in its prongs, weight shift, a blink
+  idle    moves.idle_v3 (item 57 C4): two breaths, braced; the orb bobs a beat late and flares on the second
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 87.5 lu/s): the halberd sloped back over
           the shoulder, planted feet, the shortened tabard and the cape swinging
   attack  HEAVE AND DIAGONAL CHOP: braces low with the head of the halberd down, heaves it up in
@@ -25,8 +25,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_c  ORB THRUST: draws the halberd back level at the hip, leaning back on the rear leg while the
           gravity orb charges (the held extreme), then drives it straight forward in a long lunge; the
           orb bursts in a ring pulse at the tip
-  hit     armoured: a dip behind the shaft, the helm clanks down, eyes > <
-  die     D2 plank topple onto the back, the halberd falls away, the orb fizzles, X eyes
+  hit     armoured (C3 medium): a dip behind the shaft, the helm clanks down, eyes > <
+  die     D1 v2 "back" (C10): lifted off his feet onto his back, the halberd swinging up and down across him,
+          the orb flaring and fizzling out, X eyes
+  ready   (C6) squared up, the halberd levelled at the foe, the orb glowing
   spear_set  (items 51/52, Brace's pose; the extras sheet) SET AGAINST THE CHARGE: down on the far knee with the
           near foot planted forward, the halberd's butt grounded behind, the crescent and the orb levelled up at a
           horse's chest (about 28 degrees); a held loop that breathes, the orb pulsing
@@ -40,6 +42,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -301,11 +304,12 @@ STANCE = merge(hold(5.0, 25.0, 28.0), {"torso": {"r": -2}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two breaths, braced; the gravity orb bobs in its prongs a beat behind the breath and
+    # flares once on the second (key 4)
     def extra(ctx):
-        return {"pole": {"r": 1.2 * ctx["lag"]}, "orb": {"z": 1.3 * ctx["c"], "s": 1.0 + 0.05 * ctx["lag"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.1, chest=0.035, extra=extra, blink=4,
-                     face_blink=KF.glyph("g_blink"))
-    if f == 1:
+        return {"pole": {"r": 1.2 * ctx["lag"]}, "orb": {"z": 1.3 * ctx["lag"], "s": 1.0 + 0.05 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.1, chest=0.035, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f == 4:
         pose["orb_hot"] = {"show": True, "s": 0.85}
     return pose
 
@@ -375,8 +379,9 @@ def _attack_clip():
             {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 4, "spread": 0.9,
              "color": "#DCD6E8"}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- variants: A's 680 ms, impact at 290 ms, in 10 steps (pre-impact 40+60+115+45+30 = 290) --------
@@ -478,30 +483,49 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): a dip behind the shaft, the helm clanks down
     def recoil(a):
         up = max(a, 0)
-        return merge(hold(5.0 - 3.0 * up, 25.0 + 7.0 * up, 28.0 + 30.0 * up),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    return KM.hit_armoured(k, {"torso": {"r": -2}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                           face_back=KF.glyph("g_angry"), helm="head", clank=1.6)
+        return merge(hold(5.0 - 3.0 * up, 25.0 + 7.0 * up, 28.0 + 30.0 * up), {"head": {"z": -1.2 * up}})
+    return K2.hit_v2(k, {"torso": {"r": -2}}, extra=recoil, mass="medium", arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "back" (C10): the blow lifts him off his feet in one arc onto his back; the halberd stays in his hands,
+# swinging up over him and coming down across his body, and the gravity orb flares once and fizzles out
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 16.0
+POLE_DEG = [24, -14, -48, -78, -100, -95, -92, -92]   # (torso space: the pole near level on screen as he flies)
+DIE_ORB_S = [1.2, 1.3, 0.9, 0.7, 0.5, 0.4, 0.35, 0.3]
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, KM.die_d2(k, toe_x=7.0, heel_x=-6.0, lie_lift=8.0, back=True), {
-        "pole": {"r": 40.0 * flail + 20.0 * stiff, "x": 4.0 * stiff, "z": -6.0 * stiff},
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "arm_r": {"r": 50 * stiff - 20 * flail}, "fore_r": {"r": 20 * flail},
-        "arm_l": {"r": 30 * flail + 20 * stiff}, "fore_l": {"r": 30 * flail - 10 * stiff},
-        "thigh_r": {"r": 6 * flail + 24 * stiff}, "shin_r": {"r": -4 * flail - 20 * stiff},
-        "thigh_l": {"r": -6 * flail - 8 * stiff}, "shin_l": {"r": -4 * flail},
-        "orb": {"s": [1.0, 1.2, 0.9, 0.7, 0.5, 0.4, 0.35, 0.3, 0.3, 0.3][k]},
-    })
-    if k == 1:
-        pose["orb_hot"] = {"show": True}
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        out = merge(hold(5.0, 25.0 + 3 * ctx["flail"], POLE_DEG[kk]), {"orb": {"s": DIE_ORB_S[kk] - 1.0},
+                    "body": {"z": [0, 0, 0, 0, 3.2, 2.6, 4.4, 4.9][kk]}})   # the helm, cape and shaft on the ground
+        if kk == 0:
+            out["orb_hot"] = {"show": True}
+        return out
+    return K2.die_d1v2(k, "back", {"torso": {"r": -2}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       skip=("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l"), face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU)
+    ov = {4: [M.ground_dust(land, size_lu=10.0, seed=211, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up with the halberd levelled at the foe, the crescent forward and the orb glowing, rocking
+def _ready(f):
+    def extra(ctx):
+        return merge(hold(6.0 + ctx["rock"], 27.0 + ctx["lift"], 14.0 - 4 * ctx["lift"]), {"orb": {"s": 0.04 * ctx["lift"]}})
+    stance = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.3, rock=1.2, extra=extra)
+    if f == 1:
+        pose["orb_hot"] = {"show": True, "s": 0.8}
+    return pose
 
 
 # -- items 51/52 pose: spear_set (Brace: the halberd set against a charge) -------------------------------------------
@@ -522,14 +546,14 @@ def _set_pose(f):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         M.clip("spear_set", [_set_pose(f) for f in range(4)], [200, 180, 200, 180], loop=True),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

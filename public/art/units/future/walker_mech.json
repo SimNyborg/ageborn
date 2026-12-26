@@ -2,18 +2,18 @@
  "frames": {
   "walker_mech_idle_00": {
    "frame": {
-    "x": 531,
+    "x": 1444,
     "y": 2,
-    "w": 87,
-    "h": 169
+    "w": 85,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
-    "y": 85,
-    "w": 87,
-    "h": 169
+    "y": 88,
+    "w": 85,
+    "h": 166
    },
    "sourceSize": {
     "w": 335,
@@ -26,18 +26,18 @@
   },
   "walker_mech_idle_00_team": {
    "frame": {
-    "x": 90,
-    "y": 839,
-    "w": 83,
-    "h": 140
+    "x": 1050,
+    "y": 512,
+    "w": 80,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 91,
-    "w": 83,
-    "h": 140
+    "x": 103,
+    "y": 94,
+    "w": 80,
+    "h": 137
    },
    "sourceSize": {
     "w": 335,
@@ -50,7 +50,55 @@
   },
   "walker_mech_idle_01": {
    "frame": {
-    "x": 723,
+    "x": 971,
+    "y": 2,
+    "w": 85,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 104,
+    "y": 87,
+    "w": 85,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.43582,
+    "y": 0.89591
+   }
+  },
+  "walker_mech_idle_01_team": {
+   "frame": {
+    "x": 877,
+    "y": 512,
+    "w": 80,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 103,
+    "y": 93,
+    "w": 80,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.43582,
+    "y": 0.89591
+   }
+  },
+  "walker_mech_idle_02": {
+   "frame": {
+    "x": 420,
     "y": 2,
     "w": 87,
     "h": 168
@@ -72,11 +120,11 @@
     "y": 0.89591
    }
   },
-  "walker_mech_idle_01_team": {
+  "walker_mech_idle_02_team": {
    "frame": {
-    "x": 2,
-    "y": 839,
-    "w": 84,
+    "x": 1223,
+    "y": 350,
+    "w": 82,
     "h": 140
    },
    "rotated": false,
@@ -84,56 +132,8 @@
    "spriteSourceSize": {
     "x": 102,
     "y": 91,
-    "w": 84,
+    "w": 82,
     "h": 140
-   },
-   "sourceSize": {
-    "w": 335,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.43582,
-    "y": 0.89591
-   }
-  },
-  "walker_mech_idle_02": {
-   "frame": {
-    "x": 369,
-    "y": 188,
-    "w": 86,
-    "h": 166
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 104,
-    "y": 88,
-    "w": 86,
-    "h": 166
-   },
-   "sourceSize": {
-    "w": 335,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.43582,
-    "y": 0.89591
-   }
-  },
-  "walker_mech_idle_02_team": {
-   "frame": {
-    "x": 770,
-    "y": 689,
-    "w": 80,
-    "h": 141
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 105,
-    "y": 90,
-    "w": 80,
-    "h": 141
    },
    "sourceSize": {
     "w": 335,
@@ -146,18 +146,18 @@
   },
   "walker_mech_idle_03": {
    "frame": {
-    "x": 459,
-    "y": 188,
-    "w": 85,
-    "h": 166
+    "x": 699,
+    "y": 2,
+    "w": 87,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
-    "y": 88,
-    "w": 85,
-    "h": 166
+    "y": 87,
+    "w": 87,
+    "h": 167
    },
    "sourceSize": {
     "w": 335,
@@ -170,18 +170,18 @@
   },
   "walker_mech_idle_03_team": {
    "frame": {
-    "x": 2,
-    "y": 983,
-    "w": 81,
-    "h": 136
+    "x": 1309,
+    "y": 350,
+    "w": 80,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 95,
-    "w": 81,
-    "h": 136
+    "x": 105,
+    "y": 91,
+    "w": 80,
+    "h": 140
    },
    "sourceSize": {
     "w": 335,
@@ -194,18 +194,18 @@
   },
   "walker_mech_idle_04": {
    "frame": {
-    "x": 548,
-    "y": 188,
-    "w": 85,
-    "h": 166
+    "x": 316,
+    "y": 2,
+    "w": 100,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 88,
-    "w": 85,
-    "h": 166
+    "x": 91,
+    "y": 86,
+    "w": 100,
+    "h": 168
    },
    "sourceSize": {
     "w": 335,
@@ -218,18 +218,18 @@
   },
   "walker_mech_idle_04_team": {
    "frame": {
-    "x": 768,
-    "y": 839,
-    "w": 79,
-    "h": 137
+    "x": 102,
+    "y": 512,
+    "w": 84,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 94,
-    "w": 79,
-    "h": 137
+    "x": 100,
+    "y": 92,
+    "w": 84,
+    "h": 139
    },
    "sourceSize": {
     "w": 335,
@@ -242,9 +242,9 @@
   },
   "walker_mech_idle_05": {
    "frame": {
-    "x": 2,
-    "y": 188,
-    "w": 86,
+    "x": 790,
+    "y": 2,
+    "w": 87,
     "h": 167
    },
    "rotated": false,
@@ -252,7 +252,7 @@
    "spriteSourceSize": {
     "x": 104,
     "y": 87,
-    "w": 86,
+    "w": 87,
     "h": 167
    },
    "sourceSize": {
@@ -266,18 +266,18 @@
   },
   "walker_mech_idle_05_team": {
    "frame": {
-    "x": 256,
-    "y": 839,
+    "x": 533,
+    "y": 512,
     "w": 82,
-    "h": 139
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 92,
+    "x": 103,
+    "y": 93,
     "w": 82,
-    "h": 139
+    "h": 138
    },
    "sourceSize": {
     "w": 335,
@@ -290,8 +290,8 @@
   },
   "walker_mech_walk_00": {
    "frame": {
-    "x": 223,
-    "y": 359,
+    "x": 602,
+    "y": 180,
     "w": 96,
     "h": 163
    },
@@ -314,8 +314,8 @@
   },
   "walker_mech_walk_00_team": {
    "frame": {
-    "x": 428,
-    "y": 839,
+    "x": 276,
+    "y": 512,
     "w": 78,
     "h": 139
    },
@@ -338,8 +338,8 @@
   },
   "walker_mech_walk_01": {
    "frame": {
-    "x": 432,
-    "y": 359,
+    "x": 811,
+    "y": 180,
     "w": 100,
     "h": 162
    },
@@ -362,8 +362,8 @@
   },
   "walker_mech_walk_01_team": {
    "frame": {
-    "x": 169,
-    "y": 983,
+    "x": 1310,
+    "y": 512,
     "w": 76,
     "h": 136
    },
@@ -386,8 +386,8 @@
   },
   "walker_mech_walk_02": {
    "frame": {
-    "x": 278,
-    "y": 188,
+    "x": 1262,
+    "y": 2,
     "w": 87,
     "h": 166
    },
@@ -410,8 +410,8 @@
   },
   "walker_mech_walk_02_team": {
    "frame": {
-    "x": 107,
-    "y": 689,
+    "x": 738,
+    "y": 350,
     "w": 73,
     "h": 146
    },
@@ -434,7 +434,7 @@
   },
   "walker_mech_walk_03": {
    "frame": {
-    "x": 814,
+    "x": 511,
     "y": 2,
     "w": 85,
     "h": 168
@@ -458,8 +458,8 @@
   },
   "walker_mech_walk_03_team": {
    "frame": {
-    "x": 941,
-    "y": 526,
+    "x": 658,
+    "y": 350,
     "w": 76,
     "h": 147
    },
@@ -482,8 +482,8 @@
   },
   "walker_mech_walk_04": {
    "frame": {
-    "x": 182,
-    "y": 188,
+    "x": 1166,
+    "y": 2,
     "w": 92,
     "h": 166
    },
@@ -506,8 +506,8 @@
   },
   "walker_mech_walk_04_team": {
    "frame": {
-    "x": 510,
-    "y": 839,
+    "x": 619,
+    "y": 512,
     "w": 82,
     "h": 138
    },
@@ -530,8 +530,8 @@
   },
   "walker_mech_walk_05": {
    "frame": {
-    "x": 323,
-    "y": 359,
+    "x": 702,
+    "y": 180,
     "w": 105,
     "h": 162
    },
@@ -554,8 +554,8 @@
   },
   "walker_mech_walk_05_team": {
    "frame": {
-    "x": 343,
-    "y": 983,
+    "x": 97,
+    "y": 655,
     "w": 83,
     "h": 134
    },
@@ -578,8 +578,8 @@
   },
   "walker_mech_walk_06": {
    "frame": {
-    "x": 801,
-    "y": 359,
+    "x": 1282,
+    "y": 180,
     "w": 101,
     "h": 159
    },
@@ -602,8 +602,8 @@
   },
   "walker_mech_walk_06_team": {
    "frame": {
-    "x": 711,
-    "y": 983,
+    "x": 365,
+    "y": 655,
     "w": 83,
     "h": 130
    },
@@ -626,8 +626,8 @@
   },
   "walker_mech_walk_07": {
    "frame": {
-    "x": 2,
-    "y": 526,
+    "x": 1387,
+    "y": 180,
     "w": 89,
     "h": 159
    },
@@ -650,8 +650,8 @@
   },
   "walker_mech_walk_07_team": {
    "frame": {
-    "x": 596,
-    "y": 839,
+    "x": 705,
+    "y": 512,
     "w": 82,
     "h": 138
    },
@@ -674,8 +674,8 @@
   },
   "walker_mech_walk_08": {
    "frame": {
-    "x": 536,
-    "y": 359,
+    "x": 1017,
+    "y": 180,
     "w": 85,
     "h": 161
    },
@@ -698,8 +698,8 @@
   },
   "walker_mech_walk_08_team": {
    "frame": {
-    "x": 177,
-    "y": 839,
+    "x": 1393,
+    "y": 350,
     "w": 75,
     "h": 140
    },
@@ -722,8 +722,8 @@
   },
   "walker_mech_walk_09": {
    "frame": {
-    "x": 711,
-    "y": 359,
+    "x": 1192,
+    "y": 180,
     "w": 86,
     "h": 160
    },
@@ -746,8 +746,8 @@
   },
   "walker_mech_walk_09_team": {
    "frame": {
-    "x": 87,
-    "y": 983,
+    "x": 1228,
+    "y": 512,
     "w": 78,
     "h": 136
    },
@@ -770,8 +770,8 @@
   },
   "walker_mech_attack_00": {
    "frame": {
-    "x": 725,
-    "y": 188,
+    "x": 183,
+    "y": 180,
     "w": 86,
     "h": 165
    },
@@ -794,8 +794,8 @@
   },
   "walker_mech_attack_00_team": {
    "frame": {
-    "x": 682,
-    "y": 839,
+    "x": 791,
+    "y": 512,
     "w": 82,
     "h": 138
    },
@@ -818,8 +818,8 @@
   },
   "walker_mech_attack_01": {
    "frame": {
-    "x": 625,
-    "y": 359,
+    "x": 1106,
+    "y": 180,
     "w": 82,
     "h": 161
    },
@@ -842,8 +842,8 @@
   },
   "walker_mech_attack_01_team": {
    "frame": {
-    "x": 430,
-    "y": 983,
+    "x": 184,
+    "y": 655,
     "w": 82,
     "h": 133
    },
@@ -866,18 +866,18 @@
   },
   "walker_mech_attack_02": {
    "frame": {
-    "x": 2,
+    "x": 110,
     "y": 2,
     "w": 82,
-    "h": 182
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 72,
+    "y": 80,
     "w": 82,
-    "h": 182
+    "h": 174
    },
    "sourceSize": {
     "w": 335,
@@ -890,8 +890,8 @@
   },
   "walker_mech_attack_02_team": {
    "frame": {
-    "x": 665,
-    "y": 526,
+    "x": 469,
+    "y": 350,
     "w": 84,
     "h": 152
    },
@@ -914,18 +914,18 @@
   },
   "walker_mech_attack_03": {
    "frame": {
-    "x": 88,
+    "x": 600,
     "y": 2,
     "w": 95,
-    "h": 177
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 86,
-    "y": 77,
+    "y": 87,
     "w": 95,
-    "h": 177
+    "h": 167
    },
    "sourceSize": {
     "w": 335,
@@ -938,18 +938,18 @@
   },
   "walker_mech_attack_03_team": {
    "frame": {
-    "x": 363,
-    "y": 689,
+    "x": 2,
+    "y": 512,
     "w": 96,
-    "h": 144
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 81,
-    "y": 87,
+    "y": 92,
     "w": 96,
-    "h": 144
+    "h": 139
    },
    "sourceSize": {
     "w": 335,
@@ -962,9 +962,9 @@
   },
   "walker_mech_attack_04": {
    "frame": {
-    "x": 187,
+    "x": 2,
     "y": 2,
-    "w": 116,
+    "w": 104,
     "h": 174
    },
    "rotated": false,
@@ -972,7 +972,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 80,
-    "w": 116,
+    "w": 104,
     "h": 174
    },
    "sourceSize": {
@@ -986,8 +986,8 @@
   },
   "walker_mech_attack_04_team": {
    "frame": {
-    "x": 576,
-    "y": 526,
+    "x": 380,
+    "y": 350,
     "w": 85,
     "h": 155
    },
@@ -1010,7 +1010,7 @@
   },
   "walker_mech_attack_05": {
    "frame": {
-    "x": 411,
+    "x": 196,
     "y": 2,
     "w": 116,
     "h": 171
@@ -1034,8 +1034,8 @@
   },
   "walker_mech_attack_05_team": {
    "frame": {
-    "x": 550,
-    "y": 689,
+    "x": 999,
+    "y": 350,
     "w": 119,
     "h": 141
    },
@@ -1058,8 +1058,8 @@
   },
   "walker_mech_attack_06": {
    "frame": {
-    "x": 240,
-    "y": 526,
+    "x": 147,
+    "y": 350,
     "w": 130,
     "h": 158
    },
@@ -1082,8 +1082,8 @@
   },
   "walker_mech_attack_06_team": {
    "frame": {
-    "x": 184,
-    "y": 689,
+    "x": 815,
+    "y": 350,
     "w": 94,
     "h": 145
    },
@@ -1106,8 +1106,8 @@
   },
   "walker_mech_attack_07": {
    "frame": {
-    "x": 95,
-    "y": 526,
+    "x": 2,
+    "y": 350,
     "w": 141,
     "h": 158
    },
@@ -1130,17 +1130,17 @@
   },
   "walker_mech_attack_07_team": {
    "frame": {
-    "x": 839,
-    "y": 526,
-    "w": 98,
+    "x": 557,
+    "y": 350,
+    "w": 97,
     "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 116,
     "y": 93,
-    "w": 98,
+    "w": 97,
     "h": 147
    },
    "sourceSize": {
@@ -1154,8 +1154,8 @@
   },
   "walker_mech_attack_08": {
    "frame": {
-    "x": 2,
-    "y": 359,
+    "x": 381,
+    "y": 180,
     "w": 113,
     "h": 163
    },
@@ -1178,8 +1178,8 @@
   },
   "walker_mech_attack_08_team": {
    "frame": {
-    "x": 854,
-    "y": 689,
+    "x": 1122,
+    "y": 350,
     "w": 97,
     "h": 140
    },
@@ -1202,8 +1202,8 @@
   },
   "walker_mech_attack_09": {
    "frame": {
-    "x": 637,
-    "y": 188,
+    "x": 2,
+    "y": 180,
     "w": 84,
     "h": 166
    },
@@ -1226,8 +1226,8 @@
   },
   "walker_mech_attack_09_team": {
    "frame": {
-    "x": 342,
-    "y": 839,
+    "x": 190,
+    "y": 512,
     "w": 82,
     "h": 139
    },
@@ -1250,18 +1250,18 @@
   },
   "walker_mech_hit_00": {
    "frame": {
-    "x": 906,
-    "y": 359,
-    "w": 96,
-    "h": 159
+    "x": 1353,
+    "y": 2,
+    "w": 87,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 93,
-    "w": 96,
-    "h": 159
+    "x": 104,
+    "y": 88,
+    "w": 87,
+    "h": 166
    },
    "sourceSize": {
     "w": 335,
@@ -1274,18 +1274,18 @@
   },
   "walker_mech_hit_00_team": {
    "frame": {
-    "x": 516,
-    "y": 983,
-    "w": 96,
-    "h": 132
+    "x": 358,
+    "y": 512,
+    "w": 84,
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 99,
-    "w": 96,
-    "h": 132
+    "x": 101,
+    "y": 93,
+    "w": 84,
+    "h": 138
    },
    "sourceSize": {
     "w": 335,
@@ -1298,18 +1298,18 @@
   },
   "walker_mech_hit_01": {
    "frame": {
-    "x": 473,
-    "y": 526,
-    "w": 99,
-    "h": 155
+    "x": 90,
+    "y": 180,
+    "w": 89,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 96,
-    "w": 99,
-    "h": 155
+    "x": 103,
+    "y": 89,
+    "w": 89,
+    "h": 165
    },
    "sourceSize": {
     "w": 335,
@@ -1322,18 +1322,18 @@
   },
   "walker_mech_hit_01_team": {
    "frame": {
-    "x": 798,
-    "y": 983,
-    "w": 101,
-    "h": 127
+    "x": 1390,
+    "y": 512,
+    "w": 91,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 104,
-    "w": 101,
-    "h": 127
+    "x": 98,
+    "y": 96,
+    "w": 91,
+    "h": 135
    },
    "sourceSize": {
     "w": 335,
@@ -1346,16 +1346,16 @@
   },
   "walker_mech_hit_02": {
    "frame": {
-    "x": 894,
-    "y": 188,
+    "x": 273,
+    "y": 180,
     "w": 104,
     "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 89,
+    "x": 89,
+    "y": 90,
     "w": 104,
     "h": 164
    },
@@ -1370,18 +1370,18 @@
   },
   "walker_mech_hit_02_team": {
    "frame": {
-    "x": 249,
-    "y": 983,
-    "w": 90,
-    "h": 135
+    "x": 2,
+    "y": 655,
+    "w": 91,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 96,
-    "w": 90,
-    "h": 135
+    "x": 99,
+    "y": 97,
+    "w": 91,
+    "h": 134
    },
    "sourceSize": {
     "w": 335,
@@ -1394,18 +1394,18 @@
   },
   "walker_mech_hit_03": {
    "frame": {
-    "x": 622,
+    "x": 1060,
     "y": 2,
-    "w": 97,
-    "h": 168
+    "w": 102,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 87,
-    "w": 97,
-    "h": 168
+    "x": 90,
+    "y": 88,
+    "w": 102,
+    "h": 166
    },
    "sourceSize": {
     "w": 335,
@@ -1418,18 +1418,18 @@
   },
   "walker_mech_hit_03_team": {
    "frame": {
-    "x": 282,
-    "y": 689,
-    "w": 77,
-    "h": 145
+    "x": 961,
+    "y": 512,
+    "w": 85,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 86,
-    "w": 77,
-    "h": 145
+    "x": 101,
+    "y": 94,
+    "w": 85,
+    "h": 137
    },
    "sourceSize": {
     "w": 335,
@@ -1442,8 +1442,8 @@
   },
   "walker_mech_hit_04": {
    "frame": {
-    "x": 92,
-    "y": 188,
+    "x": 881,
+    "y": 2,
     "w": 86,
     "h": 167
    },
@@ -1466,18 +1466,18 @@
   },
   "walker_mech_hit_04_team": {
    "frame": {
-    "x": 463,
-    "y": 689,
+    "x": 446,
+    "y": 512,
     "w": 83,
-    "h": 143
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 102,
-    "y": 88,
+    "y": 93,
     "w": 83,
-    "h": 143
+    "h": 138
    },
    "sourceSize": {
     "w": 335,
@@ -1490,8 +1490,8 @@
   },
   "walker_mech_die_00": {
    "frame": {
-    "x": 119,
-    "y": 359,
+    "x": 498,
+    "y": 180,
     "w": 100,
     "h": 163
    },
@@ -1514,8 +1514,8 @@
   },
   "walker_mech_die_00_team": {
    "frame": {
-    "x": 851,
-    "y": 839,
+    "x": 1134,
+    "y": 512,
     "w": 90,
     "h": 136
    },
@@ -1538,8 +1538,8 @@
   },
   "walker_mech_die_01": {
    "frame": {
-    "x": 374,
-    "y": 526,
+    "x": 281,
+    "y": 350,
     "w": 95,
     "h": 157
    },
@@ -1562,8 +1562,8 @@
   },
   "walker_mech_die_01_team": {
    "frame": {
-    "x": 616,
-    "y": 983,
+    "x": 270,
+    "y": 655,
     "w": 91,
     "h": 131
    },
@@ -1586,18 +1586,18 @@
   },
   "walker_mech_die_02": {
    "frame": {
-    "x": 903,
-    "y": 2,
+    "x": 915,
+    "y": 180,
     "w": 98,
-    "h": 167
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 87,
+    "y": 92,
     "w": 98,
-    "h": 167
+    "h": 162
    },
    "sourceSize": {
     "w": 335,
@@ -1610,18 +1610,18 @@
   },
   "walker_mech_die_02_team": {
    "frame": {
-    "x": 753,
-    "y": 526,
+    "x": 913,
+    "y": 350,
     "w": 82,
-    "h": 149
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
-    "y": 87,
+    "y": 92,
     "w": 82,
-    "h": 149
+    "h": 144
    },
    "sourceSize": {
     "w": 335,
@@ -1634,18 +1634,18 @@
   },
   "walker_mech_die_03": {
    "frame": {
-    "x": 307,
-    "y": 2,
+    "x": 452,
+    "y": 655,
     "w": 100,
-    "h": 173
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 105,
-    "y": 82,
+    "y": 132,
     "w": 100,
-    "h": 173
+    "h": 123
    },
    "sourceSize": {
     "w": 335,
@@ -1658,18 +1658,18 @@
   },
   "walker_mech_die_03_team": {
    "frame": {
-    "x": 815,
-    "y": 188,
-    "w": 75,
-    "h": 165
+    "x": 899,
+    "y": 655,
+    "w": 82,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 110,
-    "y": 78,
-    "w": 75,
-    "h": 165
+    "y": 132,
+    "w": 82,
+    "h": 111
    },
    "sourceSize": {
     "w": 335,
@@ -1682,18 +1682,18 @@
   },
   "walker_mech_die_04": {
    "frame": {
-    "x": 2,
-    "y": 689,
-    "w": 101,
-    "h": 146
+    "x": 1194,
+    "y": 655,
+    "w": 105,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 109,
-    "w": 101,
-    "h": 146
+    "x": 109,
+    "y": 147,
+    "w": 105,
+    "h": 108
    },
    "sourceSize": {
     "w": 335,
@@ -1706,18 +1706,18 @@
   },
   "walker_mech_die_04_team": {
    "frame": {
-    "x": 673,
-    "y": 689,
-    "w": 93,
-    "h": 141
+    "x": 1398,
+    "y": 655,
+    "w": 86,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 109,
-    "w": 93,
-    "h": 141
+    "x": 117,
+    "y": 149,
+    "w": 86,
+    "h": 99
    },
    "sourceSize": {
     "w": 335,
@@ -1730,18 +1730,18 @@
   },
   "walker_mech_die_05": {
    "frame": {
-    "x": 115,
-    "y": 1123,
-    "w": 107,
-    "h": 113
+    "x": 985,
+    "y": 655,
+    "w": 105,
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 147,
-    "w": 107,
-    "h": 113
+    "x": 109,
+    "y": 145,
+    "w": 105,
+    "h": 110
    },
    "sourceSize": {
     "w": 335,
@@ -1754,18 +1754,18 @@
   },
   "walker_mech_die_05_team": {
    "frame": {
-    "x": 430,
-    "y": 1123,
-    "w": 99,
-    "h": 112
+    "x": 1303,
+    "y": 655,
+    "w": 91,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 149,
-    "w": 99,
-    "h": 112
+    "y": 146,
+    "w": 91,
+    "h": 102
    },
    "sourceSize": {
     "w": 335,
@@ -1778,17 +1778,17 @@
   },
   "walker_mech_die_06": {
    "frame": {
-    "x": 2,
-    "y": 1123,
-    "w": 109,
+    "x": 556,
+    "y": 655,
+    "w": 132,
     "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 146,
-    "w": 109,
+    "x": 97,
+    "y": 148,
+    "w": 132,
     "h": 114
    },
    "sourceSize": {
@@ -1802,18 +1802,18 @@
   },
   "walker_mech_die_06_team": {
    "frame": {
-    "x": 330,
-    "y": 1123,
-    "w": 96,
-    "h": 113
+    "x": 803,
+    "y": 655,
+    "w": 92,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 148,
-    "w": 96,
-    "h": 113
+    "y": 150,
+    "w": 92,
+    "h": 112
    },
    "sourceSize": {
     "w": 335,
@@ -1826,18 +1826,18 @@
   },
   "walker_mech_die_07": {
    "frame": {
-    "x": 903,
-    "y": 983,
-    "w": 109,
-    "h": 115
+    "x": 692,
+    "y": 655,
+    "w": 107,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 107,
     "y": 148,
-    "w": 109,
-    "h": 115
+    "w": 107,
+    "h": 113
    },
    "sourceSize": {
     "w": 335,
@@ -1850,18 +1850,18 @@
   },
   "walker_mech_die_07_team": {
    "frame": {
-    "x": 226,
-    "y": 1123,
-    "w": 100,
-    "h": 113
+    "x": 1094,
+    "y": 655,
+    "w": 96,
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 118,
     "y": 151,
-    "w": 100,
-    "h": 113
+    "w": 96,
+    "h": 110
    },
    "sourceSize": {
     "w": 335,
@@ -1878,17 +1878,23 @@
    "walker_mech_idle_00",
    "walker_mech_idle_01",
    "walker_mech_idle_02",
+   "walker_mech_idle_01",
+   "walker_mech_idle_00",
    "walker_mech_idle_03",
    "walker_mech_idle_04",
-   "walker_mech_idle_05"
+   "walker_mech_idle_05",
+   "walker_mech_idle_03"
   ],
   "idle_team": [
    "walker_mech_idle_00_team",
    "walker_mech_idle_01_team",
    "walker_mech_idle_02_team",
+   "walker_mech_idle_01_team",
+   "walker_mech_idle_00_team",
    "walker_mech_idle_03_team",
    "walker_mech_idle_04_team",
-   "walker_mech_idle_05_team"
+   "walker_mech_idle_05_team",
+   "walker_mech_idle_03_team"
   ],
   "walk": [
    "walker_mech_walk_00",
@@ -1958,30 +1964,30 @@
   ],
   "die": [
    "walker_mech_die_00",
+   "walker_mech_die_00",
    "walker_mech_die_01",
-   "walker_mech_die_01",
+   "walker_mech_die_02",
    "walker_mech_die_02",
    "walker_mech_die_03",
    "walker_mech_die_04",
-   "walker_mech_die_04",
-   "walker_mech_die_05",
    "walker_mech_die_05",
    "walker_mech_die_06",
    "walker_mech_die_06",
+   "walker_mech_die_07",
    "walker_mech_die_07"
   ],
   "die_team": [
    "walker_mech_die_00_team",
+   "walker_mech_die_00_team",
    "walker_mech_die_01_team",
-   "walker_mech_die_01_team",
+   "walker_mech_die_02_team",
    "walker_mech_die_02_team",
    "walker_mech_die_03_team",
    "walker_mech_die_04_team",
-   "walker_mech_die_04_team",
-   "walker_mech_die_05_team",
    "walker_mech_die_05_team",
    "walker_mech_die_06_team",
    "walker_mech_die_06_team",
+   "walker_mech_die_07_team",
    "walker_mech_die_07_team"
   ]
  },
@@ -1991,15 +1997,15 @@
   "image": "walker_mech.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 1240
+   "w": 1536,
+   "h": 792
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.walker_mech",
    "name": "Walker Mech",
    "heightLu": 120,
-   "widthLu": 65.9,
+   "widthLu": 63.0,
    "pxPerLu": 1.23,
    "feetPx": [
     146.0,
@@ -2026,43 +2032,51 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      594,
+      403,
+      732,
+      509,
+      573,
+      403,
+      668,
+      382,
+      531
      ],
-     "durationMs": 900,
+     "durationMs": 4795,
+     "timing": "idle.large",
+     "tempo": 1.061,
      "anchorsLu": {
       "fist": [
        [
+        13.7,
+        48.5
+       ],
+       [
+        13.6,
+        49.7
+       ],
+       [
+        15.3,
+        52.6
+       ],
+       [
+        16.1,
+        52.0
+       ],
+       [
+        15.2,
+        52.5
+       ],
+       [
         15.9,
-        53.2
-       ],
-       [
-        16.4,
-        53.0
-       ],
-       [
-        15.4,
-        50.6
-       ],
-       [
-        13.9,
-        48.6
-       ],
-       [
-        13.4,
-        48.8
-       ],
-       [
-        14.5,
         51.1
        ]
       ]
@@ -2257,34 +2271,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      54,
+      98,
+      108,
+      108,
+      123
      ],
-     "durationMs": 310,
+     "durationMs": 491,
+     "timing": "hit.heavy",
+     "tempo": 0.983,
      "anchorsLu": {
       "fist": [
        [
-        16.3,
-        58.3
+        16.2,
+        51.6
        ],
        [
-        15.8,
-        61.9
+        19.0,
+        53.4
        ],
        [
-        16.7,
-        54.4
+        20.7,
+        54.5
        ],
        [
-        13.9,
-        48.9
+        16.5,
+        52.1
        ],
        [
-        15.2,
-        51.0
+        15.4,
+        51.1
        ]
       ]
      }
@@ -2294,55 +2310,60 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
-      1,
+      2,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
       6,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
-      90,
-      90,
-      100,
-      100,
-      110
+      67,
+      87,
+      106,
+      135,
+      106,
+      106,
+      67,
+      96,
+      115,
+      125,
+      135,
+      154
      ],
-     "durationMs": 990,
+     "durationMs": 1299,
+     "timing": "die.heavy.l",
+     "tempo": 0.962,
+     "contactStep": 6,
+     "maxTurnDeg": 14.0,
+     "groundAtMs": 607,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 607,
        "offsetLu": [
-        0,
-        43.2
+        6.0,
+        16.8
        ],
-       "scale": 0.824
+       "scale": 0.788
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 810,
        "offsetLu": [
-        0,
-        66.0
+        6.0,
+        36.0
        ],
        "loops": 2,
-       "scale": 0.908
+       "scale": 0.887
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 1299,
      "anchorsLu": {
       "fist": [
        [
@@ -2358,20 +2379,20 @@
         44.8
        ],
        [
-        -14.9,
-        24.2
-       ],
-       [
-        -16.3,
-        17.9
+        -15.9,
+        24.6
        ],
        [
         -17.5,
         12.1
        ],
        [
-        -15.5,
-        12.9
+        -15.0,
+        13.6
+       ],
+       [
+        -17.0,
+        11.3
        ],
        [
         -17.9,

@@ -28,15 +28,15 @@
    "frame": {
     "x": 183,
     "y": 350,
-    "w": 93,
+    "w": 94,
     "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 255,
+    "x": 254,
     "y": 258,
-    "w": 93,
+    "w": 94,
     "h": 120
    },
    "sourceSize": {
@@ -53,15 +53,15 @@
     "x": 858,
     "y": 2,
     "w": 187,
-    "h": 153
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 177,
-    "y": 273,
+    "y": 272,
     "w": 187,
-    "h": 153
+    "h": 154
    },
    "sourceSize": {
     "w": 582,
@@ -99,7 +99,7 @@
   "powder_monkey_attack_b_03": {
    "frame": {
     "x": 869,
-    "y": 159,
+    "y": 160,
     "w": 185,
     "h": 152
    },
@@ -147,7 +147,7 @@
   "powder_monkey_attack_b_04": {
    "frame": {
     "x": 2,
-    "y": 235,
+    "y": 236,
     "w": 177,
     "h": 220
    },
@@ -172,16 +172,16 @@
    "frame": {
     "x": 646,
     "y": 331,
-    "w": 81,
-    "h": 135
+    "w": 82,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 269,
-    "y": 250,
-    "w": 81,
-    "h": 135
+    "x": 268,
+    "y": 249,
+    "w": 82,
+    "h": 136
    },
    "sourceSize": {
     "w": 582,
@@ -197,15 +197,15 @@
     "x": 2,
     "y": 2,
     "w": 177,
-    "h": 229
+    "h": 230
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 238,
-    "y": 259,
+    "y": 258,
     "w": 177,
-    "h": 229
+    "h": 230
    },
    "sourceSize": {
     "w": 582,
@@ -243,17 +243,17 @@
   "powder_monkey_attack_b_06": {
    "frame": {
     "x": 1018,
-    "y": 315,
+    "y": 316,
     "w": 182,
-    "h": 141
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 262,
-    "y": 292,
+    "y": 291,
     "w": 182,
-    "h": 141
+    "h": 142
    },
    "sourceSize": {
     "w": 582,
@@ -314,7 +314,7 @@
   },
   "powder_monkey_attack_b_07_team": {
    "frame": {
-    "x": 1397,
+    "x": 1398,
     "y": 2,
     "w": 89,
     "h": 117
@@ -365,15 +365,15 @@
     "x": 415,
     "y": 346,
     "w": 85,
-    "h": 121
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 273,
-    "y": 254,
+    "y": 255,
     "w": 85,
-    "h": 121
+    "h": 120
    },
    "sourceSize": {
     "w": 582,
@@ -554,7 +554,7 @@
   },
   "powder_monkey_attack_c_04_team": {
    "frame": {
-    "x": 731,
+    "x": 732,
     "y": 331,
     "w": 87,
     "h": 127
@@ -629,15 +629,15 @@
     "x": 1058,
     "y": 155,
     "w": 162,
-    "h": 134
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 269,
-    "y": 293,
+    "y": 294,
     "w": 162,
-    "h": 134
+    "h": 133
    },
    "sourceSize": {
     "w": 582,
@@ -652,15 +652,15 @@
    "frame": {
     "x": 1294,
     "y": 2,
-    "w": 99,
+    "w": 100,
     "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 297,
+    "x": 296,
     "y": 286,
-    "w": 99,
+    "w": 100,
     "h": 117
    },
    "sourceSize": {
@@ -675,7 +675,7 @@
   "powder_monkey_attack_c_07": {
    "frame": {
     "x": 869,
-    "y": 315,
+    "y": 316,
     "w": 145,
     "h": 144
    },
@@ -747,7 +747,7 @@
   "powder_monkey_attack_c_08_team": {
    "frame": {
     "x": 1204,
-    "y": 293,
+    "y": 292,
     "w": 83,
     "h": 126
    },
@@ -875,23 +875,25 @@
       0
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
@@ -956,22 +958,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [

@@ -94,8 +94,6 @@ export function sourceHint(x: CosmeticItemDef): { key: string; params?: Record<s
       return { key: 'cosmetic.ui.source.arena', params: { n: s.arena } };
     case 'codexLevel':
       return { key: 'cosmetic.ui.source.codex', params: { n: s.level } };
-    case 'warPath':
-      return { key: 'cosmetic.ui.source.warPath' };
     case 'warPathBoss':
       // `age` is the age id: the caller shows `age.<id>.name`
       return { key: 'cosmetic.ui.source.warPathBoss', params: { age: s.age } };

@@ -428,9 +428,10 @@ export const economy: EconomyRules = {
   emoteCooldownMs: 3000,
   // A2.10 Final Bell: a gap ≤ 0.5% is a draw
   drawGapBp: 50,
-  // A5.1 +5% per level, max level 10. Item 58 change 5 (owner yes, 2026-12-25): +3.5% once DEPTH_B_LIVE is on
-  // (`src/core/depthB.ts`); the tools measure it with tools/patches/item58-change5.json.
-  levelStepBp: DEPTH_B_LIVE ? 350 : 500,
+  // A5.1 +5% per level, max level 10. Item 58 change 5 (owner yes, 2026-12-25): a smaller step once DEPTH_B_LIVE is on
+  // (`src/core/depthB.ts`): +3% (depth-b round 4; +3.5% missed SK10's 70% by 7.6 points in Standard, +3% by 4.9 in
+  // Short); the tools measure it with tools/patches/item58-change5.json (+3.5%: item58-change5-350.json).
+  levelStepBp: DEPTH_B_LIVE ? 300 : 500,
   maxLevel: 10,
 };
 

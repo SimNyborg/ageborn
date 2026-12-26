@@ -2,7 +2,7 @@
  "frames": {
   "nova_thrower_attack_b_01": {
    "frame": {
-    "x": 325,
+    "x": 649,
     "y": 2,
     "w": 97,
     "h": 177
@@ -26,18 +26,18 @@
   },
   "nova_thrower_attack_b_01_team": {
    "frame": {
-    "x": 93,
-    "y": 363,
+    "x": 335,
+    "y": 179,
     "w": 91,
-    "h": 165
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 194,
+    "y": 193,
     "w": 91,
-    "h": 165
+    "h": 166
    },
    "sourceSize": {
     "w": 514,
@@ -50,7 +50,7 @@
   },
   "nova_thrower_attack_b_02": {
    "frame": {
-    "x": 217,
+    "x": 117,
     "y": 2,
     "w": 104,
     "h": 177
@@ -74,18 +74,18 @@
   },
   "nova_thrower_attack_b_02_team": {
    "frame": {
-    "x": 188,
-    "y": 363,
+    "x": 750,
+    "y": 172,
     "w": 84,
-    "h": 165
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 204,
-    "y": 194,
+    "y": 193,
     "w": 84,
-    "h": 165
+    "h": 166
    },
    "sourceSize": {
     "w": 514,
@@ -98,7 +98,7 @@
   },
   "nova_thrower_attack_b_03": {
    "frame": {
-    "x": 102,
+    "x": 2,
     "y": 2,
     "w": 111,
     "h": 177
@@ -122,8 +122,8 @@
   },
   "nova_thrower_attack_b_03_team": {
    "frame": {
-    "x": 2,
-    "y": 363,
+    "x": 750,
+    "y": 2,
     "w": 87,
     "h": 166
    },
@@ -146,7 +146,7 @@
   },
   "nova_thrower_attack_b_04": {
    "frame": {
-    "x": 2,
+    "x": 549,
     "y": 2,
     "w": 96,
     "h": 179
@@ -170,18 +170,18 @@
   },
   "nova_thrower_attack_b_04_team": {
    "frame": {
-    "x": 276,
-    "y": 363,
-    "w": 88,
-    "h": 164
+    "x": 430,
+    "y": 181,
+    "w": 89,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 210,
-    "y": 193,
-    "w": 88,
-    "h": 164
+    "y": 192,
+    "w": 89,
+    "h": 165
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "nova_thrower_attack_b_05": {
    "frame": {
-    "x": 107,
-    "y": 185,
+    "x": 337,
+    "y": 2,
     "w": 103,
-    "h": 172
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 220,
-    "y": 209,
+    "y": 208,
     "w": 103,
-    "h": 172
+    "h": 173
    },
    "sourceSize": {
     "w": 514,
@@ -218,18 +218,18 @@
   },
   "nova_thrower_attack_b_05_team": {
    "frame": {
-    "x": 100,
-    "y": 533,
-    "w": 96,
-    "h": 160
+    "x": 94,
+    "y": 183,
+    "w": 87,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 227,
-    "y": 199,
-    "w": 96,
-    "h": 160
+    "y": 198,
+    "w": 87,
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -242,18 +242,18 @@
   },
   "nova_thrower_attack_b_06": {
    "frame": {
-    "x": 324,
-    "y": 185,
+    "x": 225,
+    "y": 2,
     "w": 108,
-    "h": 167
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 230,
-    "y": 215,
+    "y": 214,
     "w": 108,
-    "h": 167
+    "h": 168
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "nova_thrower_attack_b_06_team": {
    "frame": {
-    "x": 302,
-    "y": 533,
-    "w": 97,
-    "h": 154
+    "x": 523,
+    "y": 185,
+    "w": 92,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 239,
-    "y": 205,
-    "w": 97,
-    "h": 154
+    "y": 204,
+    "w": 92,
+    "h": 155
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "nova_thrower_attack_b_07": {
    "frame": {
-    "x": 214,
-    "y": 185,
+    "x": 225,
+    "y": 174,
     "w": 106,
     "h": 169
    },
@@ -314,9 +314,9 @@
   },
   "nova_thrower_attack_b_07_team": {
    "frame": {
-    "x": 200,
-    "y": 533,
-    "w": 98,
+    "x": 619,
+    "y": 185,
+    "w": 91,
     "h": 156
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 237,
     "y": 203,
-    "w": 98,
+    "w": 91,
     "h": 156
    },
    "sourceSize": {
@@ -338,18 +338,18 @@
   },
   "nova_thrower_attack_b_08": {
    "frame": {
-    "x": 2,
-    "y": 185,
+    "x": 444,
+    "y": 2,
     "w": 101,
-    "h": 174
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 218,
-    "y": 207,
+    "y": 206,
     "w": 101,
-    "h": 174
+    "h": 175
    },
    "sourceSize": {
     "w": 514,
@@ -363,17 +363,17 @@
   "nova_thrower_attack_b_08_team": {
    "frame": {
     "x": 2,
-    "y": 533,
-    "w": 94,
-    "h": 161
+    "y": 183,
+    "w": 88,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 197,
-    "w": 94,
-    "h": 161
+    "y": 196,
+    "w": 88,
+    "h": 162
    },
    "sourceSize": {
     "w": 514,
@@ -417,15 +417,15 @@
   "image": "nova_thrower.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 448,
-   "h": 696
+   "w": 896,
+   "h": 348
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.nova_thrower",
    "name": "Nova Thrower",
    "heightLu": 68,
-   "widthLu": 35.4,
+   "widthLu": 35.0,
    "pxPerLu": 2.46,
    "feetPx": [
     260,

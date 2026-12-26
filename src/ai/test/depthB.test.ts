@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { BotController, Side } from '@/contracts';
 import { DEPTH_B_LIVE } from '@/core';
 import { createSim } from '@/sim';
-import { COUNTER_DEPTH_ALL, createBot, createBotWithRules, depthBRules, depthBTier, liveBot, parseRules, runHeadless, step4aCounterSpan, STEP_4A_COUNTER, tierParams, tierWithSwitchesOff } from '@/ai';
+import { COUNTER_DEPTH_ALL, createBot, createBotWithRules, depthBRules, depthBTier, isDepthBMatch, liveBot, parseRules, runHeadless, step4aCounterSpan, STEP_4A_COUNTER, tierParams, tierWithSwitchesOff } from '@/ai';
 import { balanced, content, matchConfig } from './helpers';
 
 function play(make: (tier: number, side: Side) => BotController, tiers: [number, number], seed: number, ticks = 6000) {
@@ -85,6 +85,16 @@ describe('item 58 phase B: step 4a tiers, the phase-in floor and the switch', ()
     // and it is a different bot from today's (tier II draws its counter depth, both play the floor)
     const today = play((t, side) => createBot(balanced(t), side, seed, content), [2, 6], seed);
     expect(on.hash).not.toBe(today.hash);
+  });
+
+  it('switch on: a profile without arena (every mode but the Ladder) plays today\'s bot', () => {
+    const seed = 58_104;
+    const on = play((t, side) => liveBot(balanced(t), side, seed, content, true), [2, 6], seed);
+    const today = play((t, side) => createBot(balanced(t), side, seed, content), [2, 6], seed);
+    expect(on.hash).toBe(today.hash);
+    expect(on.r.commands).toEqual(today.r.commands);
+    expect(isDepthBMatch(balanced(2))).toBe(false);
+    expect(isDepthBMatch({ ...balanced(2), arena: 1 })).toBe(true);
   });
 
   it('a new player\'s first two matches get Arena 1\'s step 4a without the floor', () => {

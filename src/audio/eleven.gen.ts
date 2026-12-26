@@ -6,8 +6,8 @@
  * - `ELEVEN_SFX_SHEETS` / `ELEVEN_SFX_FILES`: one extra sprite sheet and the sound ids it replaces.
  * - `ELEVEN_MUSIC_FILES`: the cues it replaces, with their loop windows; `ELEVEN_MUSIC_GAIN_DB`: their level trims
  *   (in place of `FILE_GAIN_DB`), set so each plays as loud in the game as the cue it stands in for.
- * - `ELEVEN_MENU_TAKES`: every paid take of the menu cue, whole and without a loop window (`master_music.py --whole`),
- *   kept in the repository for the menu pool (item 55 audit 2, P7). Nothing plays them yet.
+ * - The paid whole takes of the menu cue are not shipped: `install.py --menu-take` keeps them in
+ *   `tools/audio/eleven/takes/` until a menu pool plays them (release review F13).
  * - `ELEVEN_ANNOUNCER`: the announcer's lines in the owner's voice B (P7), each with its text and language; the audio
  *   service plays them on the voice bus (`announce`), where the countdown, the result and the reveal ask for them.
  */
@@ -46,13 +46,6 @@ export const ELEVEN_MUSIC_FILES: Readonly<Record<string, MusicFile>> = {
 
 export const ELEVEN_MUSIC_GAIN_DB: Readonly<Record<string, number>> = {
   "music.menu": 0.0,
-};
-
-export const ELEVEN_MENU_TAKES: Readonly<Record<string, MusicFile>> = {
-  "music.menu.take1": { src: "audio/eleven/music.menu.take1.26750a33.ogg", bytes: 486203, seconds: 79.323625, alt: "audio/eleven/music.menu.take1.d30bc52e.m4a" },
-  "music.menu.take2": { src: "audio/eleven/music.menu.take2.ce32807c.ogg", bytes: 481563, seconds: 78.560083, alt: "audio/eleven/music.menu.take2.cdb8ba58.m4a" },
-  "music.menu.take3": { src: "audio/eleven/music.menu.take3.20a39eea.ogg", bytes: 490113, seconds: 80.0, alt: "audio/eleven/music.menu.take3.c563eeb0.m4a" },
-  "music.menu.take4": { src: "audio/eleven/music.menu.take4.514f9a9f.ogg", bytes: 488713, seconds: 79.739917, alt: "audio/eleven/music.menu.take4.fb164bca.m4a" },
 };
 
 export const ELEVEN_ANNOUNCER: Readonly<Record<string, AnnouncerFile>> = {
