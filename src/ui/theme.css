@@ -1667,8 +1667,11 @@ button.ui-chip {
   height: 34px;
   border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 17px;
-  background: #10141b;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  /* Off, the track is a mid slate inside the ink rim, about 3.4:1 on the panels (#191d27), so an off switch still
+     reads as a switch (WCAG 1.4.11; R5 review R10: the dark well was 1.1:1 and left a lone knob). A fill, not an
+     edge: the frame stays the ink rim. The top shade is the well's cel shadow. */
+  background: #66708a;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.22);
   transition: background-color var(--ui-dur-micro) var(--ui-ease-standard);
 }
 .ui-toggle__knob {
