@@ -1,6 +1,6 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW 7cf93113 (D13; D12 at 0c7074e2, D14 at 23f4b20e)
+READY FOR REVIEW 1bacbad8 (the R5 follow-up, drop 3's view code; D13 at 7cf93113, D12 at 0c7074e2, D14 at 23f4b20e)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -208,12 +208,67 @@ four ages at both sizes, before over after, show the same clouds.
 In the memory spec's G7 war (which ends in Industrial) the image peak comes before the bank set is baked, so `bake` at
 the peak moves only from 40 to 39 MB; the table above is the case the fix is for.
 
+## R5 follow-up: drop 3's view code out of the boot bundle
+
+Asked in `docs/feedback/polish-perf.md` (orchestrator, 2026-12-26): the R5 review found that about 82% of R5's
+first-load growth is drop 3's view code, switched off for every player. Done after D13 with D14's pattern. Before
+starting I merged `main-ipy06f` (4869106c) into the branch (one conflict in `docs/decisions.md`, both sides kept).
+
+### What changed
+
+- **Effect players** (`src/visuals/effects/signatureRecipes3.ts`, new): the drop-3 section of `signatureRecipes.ts`
+  (the custom players for the fuse, dive, strafe, hardlight, EMP and primed effects, their plain recipes and the
+  colour-rule variants) moved here unchanged. `signatureRecipes.ts` keeps the drop's recipes as data (`DROP3_FX_HEADS`:
+  id, duration, loops, in their old order), its parts (`fx.sig.p.charge` and the rest), `SIGNATURE_FX_IDS_3`,
+  `SIGNATURE_PARTS_3`, `STRIP_Y_LU` and the glass limits, so `FX_RECIPES`, `FX_RECIPE_BY_ID` and the manifest are the
+  same with or without the drop. Each recipe's `custom` plays the loaded player; before the load it plays nothing.
+  `loadDrop3Fx`, `installDrop3Fx`, `drop3FxLoaded`; the helpers the players share are exported and marked.
+- **Tells on the lane** (`src/render/signatureFeel3.ts`, new): the overlay's drop-3 state and methods (charges, dive
+  marks and pitch, hardlight walls and dead screens, boot-ups, primed glints) moved into a `Drop3Overlay` class, with
+  the held-screen helpers and `hardlightScreens.ts` (14.9 kB of measured frames). `SignatureOverlay` makes one in its
+  constructor when the view is loaded and calls it at the same point of its frame, for `gatherOf` (a diver's shift),
+  `destroy` and `primedShown`. `screenFrameOf` stays exported from `signatureFeel.ts` and asks the loaded module.
+  `loadDrop3Feel`, `installDrop3Feel`, `drop3FeelLoaded`.
+- **Loading** (`src/app/lazyPacks.ts`): `needsDrop3View(content)` (the D14 predicate, plus a sandbag Cover:
+  `drop3.sandCovers` with a Cover ability, which only drop 3 gives) and `loadDrop3View()` (beats, tells and players
+  together). The app awaits it before the first screen as before; the test setup loads it up front; the sigfx dev page
+  loads it at start (it always shows drop 3).
+- **Tests:** `src/visuals/test/signatureFxLazy.test.ts` (fresh module graph: the drop-3 heads equal the players'
+  recipes, `FX_RECIPES` order and the manifest's drop-3 entries are the same before and after the load, a drop-3
+  recipe plays nothing before and its player after, the colour-rule variants gain the drop's 88 after the load);
+  `src/render/test/signatureFeelLazy.test.ts` (an overlay made before the load has no drop-3 tells, after it a
+  `Drop3Overlay`; `screenFrameOf` matches only once loaded); `src/app/test/lazyPacks.test.ts` (`needsDrop3View` false
+  for live, drop 1 and drop 2, true for drop 3 and its showcase; the three parts load together).
+- **One VIEW-3 test touched, assertions unchanged:** `src/render/test/signatures3.test.ts` reached into the overlay's
+  private maps (`screens`, `boots`, `glints`, `charges`); its three accessor lines now read them from the overlay's
+  `d3`. The sigfx page's dev probe `held()` reads the dead screens the same way.
+
+### Measured (production build, Chromium)
+
+| | before (d7ae3679) | after |
+|---|---|---|
+| Eager JS, raw | 5,283.0 kB | 5,231.4 kB (-51.6) |
+| Eager JS, gzip | 1,554.1 kB | 1,540.7 kB (-13.4) |
+| Eager files | 61 | 63 |
+| JS decoded before Home | 5,556,497 B | 5,503,687 B |
+| Time to Home, CPU 4x, 21 runs interleaved: median / mean | 2,488 / 2,553 ms | 2,540 / 2,549 ms |
+
+The two extra eager files are `signatureRecipes` and `signatureFeel`, which the bundler now emits as chunks of their
+own because the lazy chunks import from them; their code was in the boot bundle before too. The lazy chunks:
+`signatureRecipes3` 31.4 kB (9.9 kB gzip), `signatureFeel3` 25.1 kB (8.9 kB gzip). Time to Home shows no change
+beyond the noise (as with D14). A Standard War on the live content with autopilot downloads none of the drop-3 chunks
+and logs no error (checked from the network log).
+
+**Look.** The sigfx dev page (drop 3 on) in the five drop-3 scenes (fuse, dive, hardlight, sandbag, primed), each
+stepped frame-exact to 0.6, 1.4, 2.4 and 3.6 s, at 1280x720 and 844x390, before (a worktree at d7ae3679) against
+after: all 40 screenshots identical to the pixel, and the page's `held()` probe reports the same frames.
+
 ## Checks before the final push
 
-- `npm run typecheck`, `npm run lint`, `npm run build`: clean.
-- The whole Vitest suite: 581 files, 11,435 tests passed (3 skipped), goldens included. No file under `src/sim`,
-  `src/ai`, `src/meta`, `src/core`, `src/content` or `src/save` changed in D12 or D13; `SIM_VERSION` and the goldens
-  are untouched, so the sim and AI hashes cannot move.
+- `npm run typecheck`, `npm run lint`, `npm run build`: clean (on the R5 follow-up, after the merge of 4869106c).
+- The whole Vitest suite: 583 files, 11,445 tests passed (3 skipped), goldens included. No file under `src/sim`,
+  `src/ai`, `src/meta`, `src/core`, `src/content` or `src/save` changed in D12, D13 or the R5 follow-up; `SIM_VERSION`
+  and the goldens are untouched, so the sim and AI hashes cannot move.
 - `tests/e2e/memory.spec.ts` in Chromium: all four tests pass (D12), and G7 again on the D13 build.
 
 ## Not done
