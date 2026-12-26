@@ -6052,3 +6052,35 @@ PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. Th
 - **Not built yet:** the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are
   scouted (tier VII and up). Both act on `ready`, which the sim does not report while the kind is inert; they come
   with or after SIM-C3's cut, where matches can measure them (the `strength` rows with and without the hints).
+
+## Item 15 phase 4a-4b, corrected (push 19 FIX; MERGE15; WP12 tools; 2026-12-26)
+
+This replaces three statements of "Item 15 phase 4a-4b" above; the rest of that entry stands.
+
+- **The proxies change only the Samurai Age.** `draw_hold` changes only ages with a First Cut troop and `spot_ball`
+  only ages with a spotter (a Ranged marker that is not the Long range card); every other age plays the baseline plan
+  unchanged. Push 19 claimed this but swapped the Cover troop (`draw_hold`) and added the Long range and siege range
+  cards (`spot_ball`) in every age, so a G5 row over a mixed format read other ages' builds too. A test now checks all
+  three proxies over every age of the content.
+- **The bait check's set-up.** The four Foot Samurai charge (no flag held) and meet the attackers, so in the bait arm
+  they fight the Pike Pair first. Held at 450 with range 18, they stood under the range-70 pikes and never swung at
+  them: the 50-gold pair beat the whole hold untouched, and the check judged the hold's weakness against reach, not
+  the First Cut's counterplay. The gap is 4.10's `cut_bait` 1.5 s (`BAIT_GAP_MS`, which 4c's `cut_bait` takes too), not
+  2 s. A sanity test holds that the Pike Pair alone loses to the four samurai. Unheld and inert, the order already
+  matters: the bait arm scores 72.8% against the plain arm's 51.9% (12 seeds), a 21-point gain the `draw.off` pair
+  shows equally, so the gate's difference is 0 until the cut fires.
+- **The verdict** is a pure function of the two pairs of arms (`baitVerdict`), in integer bp (≥ 1500). It reads `inert`
+  when no cut fires with the cut on, and `invalid` when a cut fires in the `draw.off` arms. `exploits --shogun` prints
+  the check as an info row beside the G5 rows.
+- **Delayed groups** (`LaneGroup.delayMs`) spawn at their own `p` when the delay ends, wherever the fight has moved; a
+  group still to come when the run ends counts with its full HP, fielded and untouched.
+- **The control rows compare whole wars.** `draw_hold`'s weights (`[3, 1, 0, 3, 1, 4, 0]`) and `flag_ball`'s
+  (`[2, 4, 3, 1, 3]`) differ in every age, and so do `spot_ball`'s and `longrange_ball`'s, so "within + 2 of the
+  control" compares two scripts over the whole war, not only the Samurai Age's cards.
+- **Measured again** (100 matches a row vs tier VII, `--signatures 2 --shogun`; `short.bronze` / `short.medieval` /
+  `standard`): `mono_draw` 2.0 / 1.0 / 4.0% (passes); `draw_hold` 51.0 / 60.0 / 29.0% (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 71.0 / 59.0 / 26.0% (fails ≤ 45% twice, passes its control row). The controls
+  are unchanged (`flag_ball` 40.0 / 53.5 / 24.0%, `longrange_ball` 86.0 / 83.0 / 65.0%). With the other ages on the
+  baseline, both held balls drop in `standard` (32 → 29%, 47 → 26%), and `spot_ball` rises in `short.bronze`
+  (62 → 71%): the Samurai Age's spotted ball is stronger than push 19 read, and the age's windows stay 4e's tuning
+  input once the cut fires.
