@@ -58,8 +58,15 @@ export function Tabs<V extends string>(p: {
     const instant = first.current;
     first.current = false;
     if (!box || !tab || box.scrollWidth <= box.clientWidth + 1) return;
-    const pad = 24;
-    const left = tab.offsetLeft - box.offsetLeft;
+    // Clears the 40 px edge fade (theme.css), so a selected tab is never under the mask.
+    const pad = 44;
+    // The strip is the tabs' offsetParent (.ui-tabs is position: relative), so offsetLeft is already strip-relative
+    // and untouched by an entrance scale; subtracting the strip's own offset threw every target off (REVIEW round 1,
+    // FIX 1). The rects are the fallback should the strip ever stop being the offsetParent.
+    const left =
+      tab.offsetParent === box
+        ? tab.offsetLeft
+        : tab.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft;
     const right = left + tab.offsetWidth;
     let to = box.scrollLeft;
     if (left - pad < box.scrollLeft) to = left - pad;

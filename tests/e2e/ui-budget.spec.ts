@@ -498,6 +498,57 @@ test.describe("item 55: Home's tabs stay clear of the mode button on notched pho
 });
 
 /**
+ * Item 55 P3, REVIEW round 1 FIX 1: the selected tab scrolls fully into its strip, clear of the 40 px edge fade, also
+ * where the strip sits deep inside its parent (Customize > Backdrops' age strip, 293 px in) and with a notch. The
+ * scroll target used to be off by the strip's own offset, so Cosmic Age stayed 19 px (79 px with the notch) past the end.
+ */
+test.describe('item 55: the selected tab scrolls clear of the strip edges', () => {
+  const CASES = [
+    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End'] },
+    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End', 'ArrowLeft'] },
+    { screen: 'customize-emotes', strip: '.ui-tabs--folder', keys: [] },
+  ] as const;
+  for (const inset of [0, 47]) {
+    for (const c of CASES) {
+      test(`${c.screen} ${c.keys.join('+') || 'opened'} 844x390${inset ? ' (notch)' : ''}`, async ({ page, browserName }) => {
+        if (inset) {
+          test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+          const cdp = await page.context().newCDPSession(page);
+          try {
+            await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+          } catch {
+            test.skip(true, 'this Chromium cannot set safe-area insets');
+          }
+        }
+        await open(page, `screens/${c.screen}/mid/{vp}`, '844x390');
+        if (c.keys.length > 0) {
+          await page.locator(`${c.strip} [aria-selected="true"]`).focus();
+          for (const k of c.keys) await page.keyboard.press(k);
+          await settle(page);
+          // the smooth scroll has no Web Animation for settle() to wait on
+          await page.waitForTimeout(800);
+        }
+        const r = await page.evaluate((sel) => {
+          const box = document.querySelector<HTMLElement>(sel)!;
+          const on = box.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          const max = box.scrollWidth - box.clientWidth;
+          return {
+            name: box.querySelector('[aria-selected="true"]')!.textContent?.trim() ?? '',
+            start: Math.round(on.left - b.left),
+            end: Math.round(b.right - on.right),
+            fadeStart: max > 1 && box.scrollLeft > 1,
+            fadeEnd: max > 1 && box.scrollLeft < max - 1,
+          };
+        }, c.strip);
+        expect(r.start, `${r.name} starts inside the strip`).toBeGreaterThanOrEqual(r.fadeStart ? 40 : 0);
+        expect(r.end, `${r.name} ends inside the strip`).toBeGreaterThanOrEqual(r.fadeEnd ? 40 : 0);
+      });
+    }
+  }
+});
+
+/**
  * Queue item 41's review (item 5): the Leaderboard's side panel keeps every line in view on short phones. The held
  * state's "Not listed" line was cut at 844 x 390; every side-panel state must now fit inside the panel, unscrolled.
  */
