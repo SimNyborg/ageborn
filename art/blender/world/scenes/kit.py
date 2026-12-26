@@ -511,19 +511,33 @@ def spruce(g_green, g_snow, gt, x, y, h, r, seed=0, z=0.0, tiers=4, snow=True):
 
 
 def hide_tent(P, x, y, z, r, h, hide=0xA88A6A, pole=0x6E5A48, dark=0x3A302A, seed=0, yaw=0.0):
-    """A hide tent: a cone of stitched hides with the poles crossing above its tip and a dark door flap."""
+    """A hide tent: a cone of stitched hides, a dark door flap, its top bound with a thong round the pole ends under a
+    smoke hole, and stones weighting its foot. (item 55 audit 2, art-9: the poles crossing above the tip were the
+    Plains tipi's, not an Ice Age camp's)"""
     rnd = random.Random(seed)
     gh = P.g(hide, outline=0.5)
     gp = P.g(pole, outline=0.3)
     gd = P.g(dark, outline=0.0, highlight=False)
-    gh.lathe([(0, 0), (r, 0), (r * 0.55, h * 0.45), (r * 0.12, h * 0.92), (0, h * 0.94)], (x, y, z), (x, y, z + h * 0.94), segs=10,
-             rot=(0, 0, yaw))
-    for k in range(4):
-        a = math.radians(yaw + 45 + k * 90 + rnd.uniform(-10, 10))
-        gp.capsule((x + math.cos(a) * r * 0.1, y + math.sin(a) * r * 0.1, z + h * 0.86),
-                   (x - math.cos(a) * r * 0.22, y - math.sin(a) * r * 0.22, z + h * 1.18), 0.7)
+    gs = P.g(0x8C8476, outline=0.3)
+    gh.lathe([(0, 0), (r, 0), (r * 0.55, h * 0.45), (r * 0.14, h * 0.88), (r * 0.1, h * 0.93), (0, h * 0.94)], (x, y, z), (x, y, z + h * 0.94),
+             segs=10, rot=(0, 0, yaw))
+    # the binding at the top: a thong wound round the gathered pole ends, their cut stubs just showing, the smoke hole
+    gp.lathe([(r * 0.15, 0), (r * 0.16, h * 0.02), (r * 0.13, h * 0.05), (r * 0.12, h * 0.06)], (x, y, z + h * 0.84), (x, y, z + h * 0.9),
+             segs=10)
+    for k in range(3):
+        a = math.radians(yaw + 30 + k * 120 + rnd.uniform(-12, 12))
+        gp.capsule((x + math.cos(a) * r * 0.05, y + math.sin(a) * r * 0.05, z + h * 0.9), (x + math.cos(a) * r * 0.07, y + math.sin(a) * r * 0.07,
+                   z + h * 0.98), 0.6, 0.5)
+    gd.blob((x, y - r * 0.05, z + h * 0.935), (r * 0.07, r * 0.05, h * 0.012), p=2.0, cuts=1)
     # the door: a dark triangle on the camera side
     gd.slab([(x - r * 0.2, z + 0.4), (x + r * 0.24, z + 0.4), (x + 0.6, z + h * 0.42)], y - r * 0.8, 1.2)
+    # stones holding the hides down round the foot (the door's gap left clear)
+    for k in range(9):
+        a = math.radians(200 + k * 17 + rnd.uniform(-5, 5))
+        if abs(math.degrees(a) - 270) < 12:
+            continue
+        sr = r * rnd.uniform(0.07, 0.11)
+        gs.blob((x + math.cos(a) * r * 1.02, y + math.sin(a) * r * 1.02, z + sr * 0.45), (sr, sr * 0.85, sr * 0.6), p=2.0, cuts=1)
     return (x, y - r * 0.8, z + h * 0.2)
 
 

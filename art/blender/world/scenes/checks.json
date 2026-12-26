@@ -20,18 +20,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0003,
-   "mid.webp": 0.0044,
-   "thumb.webp": 0.0013
+   "mid.webp": 0.0068,
+   "thumb.webp": 0.0012
   },
   "sizes": {
    "back.webp": 13660,
    "far.webp": 38404,
    "layers.json": 2413,
-   "mid.webp": 33978,
+   "mid.webp": 37508,
    "props.webp": 11264,
-   "thumb.webp": 5144
+   "thumb.webp": 5460
   },
-  "total": 104863
+  "total": 108709
  },
  "bronze.classic": {
   "rule": {
@@ -59,30 +59,30 @@
   },
   "sizes": {
    "back.webp": 9910,
-   "far.webp": 19772,
-   "layers.json": 2404,
+   "far.webp": 20344,
+   "layers.json": 2440,
    "mid.webp": 22424,
    "props.webp": 6784,
-   "thumb.webp": 4258
+   "thumb.webp": 4352
   },
-  "total": 65552
+  "total": 66254
  },
  "cosmic.nebula_shipyard": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0002,
-   "mid.webp": 0.0006,
-   "thumb.webp": 0.0001
+   "far.webp": 0.004,
+   "mid.webp": 0.0015,
+   "thumb.webp": 0.0012
   },
   "sizes": {
-   "back.webp": 5798,
-   "far.webp": 37890,
-   "layers.json": 2649,
-   "mid.webp": 24662,
-   "props.webp": 4890,
-   "thumb.webp": 5672
+   "back.webp": 5786,
+   "far.webp": 37552,
+   "layers.json": 2650,
+   "mid.webp": 27986,
+   "props.webp": 4902,
+   "thumb.webp": 6400
   },
-  "total": 81561
+  "total": 85276
  },
  "cosmic.ringed_giant": {
   "rule": {
@@ -92,14 +92,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 8696,
-   "far.webp": 21212,
+   "back.webp": 9062,
+   "far.webp": 21282,
    "layers.json": 2642,
-   "mid.webp": 26770,
-   "props.webp": 3576,
-   "thumb.webp": 4460
+   "mid.webp": 27164,
+   "props.webp": 3542,
+   "thumb.webp": 4698
   },
-  "total": 67356
+  "total": 68390
  },
  "future.classic": {
   "rule": {
@@ -109,14 +109,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 13406,
-   "far.webp": 34212,
+   "back.webp": 13786,
+   "far.webp": 34892,
    "layers.json": 2563,
-   "mid.webp": 28930,
+   "mid.webp": 29944,
    "props.webp": 732,
-   "thumb.webp": 5518
+   "thumb.webp": 5928
   },
-  "total": 85361
+  "total": 87845
  },
  "future.skyway_metropolis": {
   "rule": {
@@ -126,14 +126,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 11394,
-   "far.webp": 36426,
-   "layers.json": 2015,
+   "back.webp": 12532,
+   "far.webp": 38026,
+   "layers.json": 2184,
    "mid.webp": 26938,
    "props.webp": 1662,
-   "thumb.webp": 5710
+   "thumb.webp": 5768
   },
-  "total": 84145
+  "total": 87110
  },
  "future.terraformed_gardens": {
   "rule": {
@@ -143,14 +143,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 5344,
+   "back.webp": 5432,
    "far.webp": 31514,
    "layers.json": 1950,
    "mid.webp": 48246,
    "props.webp": 3558,
-   "thumb.webp": 4498
+   "thumb.webp": 4514
   },
-  "total": 95110
+  "total": 95214
  },
  "gunpowder.classic": {
   "rule": {
@@ -160,14 +160,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 12366,
+   "back.webp": 12740,
    "far.webp": 27830,
    "layers.json": 2448,
    "mid.webp": 37310,
    "props.webp": 6050,
-   "thumb.webp": 4366
+   "thumb.webp": 4384
   },
-  "total": 90370
+  "total": 90762
  },
  "gunpowder.treasure_cove": {
   "rule": {
@@ -177,14 +177,14 @@
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 13892,
+   "back.webp": 13518,
    "far.webp": 23400,
    "layers.json": 2422,
    "mid.webp": 49136,
    "props.webp": 13196,
-   "thumb.webp": 6032
+   "thumb.webp": 6038
   },
-  "total": 108078
+  "total": 107710
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -194,14 +194,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 14334,
+   "back.webp": 13410,
    "far.webp": 29430,
    "layers.json": 2938,
    "mid.webp": 43700,
    "props.webp": 14304,
-   "thumb.webp": 6158
+   "thumb.webp": 6162
   },
-  "total": 110864
+  "total": 109944
  },
  "industrial.classic": {
   "rule": {
@@ -225,17 +225,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0003,
-   "thumb.webp": 0.0
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 12394,
+   "back.webp": 11914,
    "far.webp": 36288,
    "layers.json": 2414,
    "mid.webp": 47250,
    "props.webp": 4234,
-   "thumb.webp": 7652
+   "thumb.webp": 7660
   },
-  "total": 110232
+  "total": 109760
  },
  "industrial.zeppelin_docks": {
   "rule": {
@@ -245,14 +245,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 14264,
+   "back.webp": 13850,
    "far.webp": 27808,
    "layers.json": 1777,
    "mid.webp": 38412,
    "props.webp": 3488,
-   "thumb.webp": 6198
+   "thumb.webp": 5758
   },
-  "total": 91947
+  "total": 91093
  },
  "medieval.classic": {
   "rule": {
@@ -262,14 +262,14 @@
    "thumb.webp": 0.0014
   },
   "sizes": {
-   "back.webp": 14320,
+   "back.webp": 14022,
    "far.webp": 29760,
    "layers.json": 3060,
    "mid.webp": 35246,
    "props.webp": 13278,
-   "thumb.webp": 6550
+   "thumb.webp": 6608
   },
-  "total": 102214
+  "total": 101974
  },
  "medieval.harbour_town": {
   "rule": {
@@ -279,65 +279,65 @@
    "thumb.webp": 0.0005
   },
   "sizes": {
-   "back.webp": 10358,
+   "back.webp": 11320,
    "far.webp": 27808,
    "layers.json": 2980,
    "mid.webp": 45416,
    "props.webp": 13974,
-   "thumb.webp": 5930
+   "thumb.webp": 5958
   },
-  "total": 106466
+  "total": 107456
  },
  "medieval.misty_moor": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0001,
+   "mid.webp": 0.0002,
    "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 14138,
-   "far.webp": 23842,
-   "layers.json": 2110,
-   "mid.webp": 38292,
+   "far.webp": 23832,
+   "layers.json": 2109,
+   "mid.webp": 38220,
    "props.webp": 5230,
-   "thumb.webp": 4746
+   "thumb.webp": 4732
   },
-  "total": 88358
+  "total": 88261
  },
  "modern.classic": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0047,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0031,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 9616,
-   "far.webp": 30134,
+   "back.webp": 9190,
+   "far.webp": 30030,
    "layers.json": 2668,
-   "mid.webp": 44444,
+   "mid.webp": 48580,
    "props.webp": 3322,
-   "thumb.webp": 4646
+   "thumb.webp": 4670
   },
-  "total": 94830
+  "total": 98460
  },
  "modern.desert_airbase": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0012,
    "mid.webp": 0.0,
-   "thumb.webp": 0.001
+   "thumb.webp": 0.0015
   },
   "sizes": {
-   "back.webp": 12182,
+   "back.webp": 11060,
    "far.webp": 34448,
    "layers.json": 2659,
    "mid.webp": 44522,
    "props.webp": 5402,
-   "thumb.webp": 6178
+   "thumb.webp": 5956
   },
-  "total": 105391
+  "total": 104047
  },
  "modern.monsoon_river": {
   "rule": {
@@ -347,31 +347,31 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 13678,
+   "back.webp": 13138,
    "far.webp": 32628,
    "layers.json": 2170,
    "mid.webp": 45702,
    "props.webp": 5760,
-   "thumb.webp": 5866
+   "thumb.webp": 5736
   },
-  "total": 105804
+  "total": 105134
  },
  "stone.classic": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0014,
-   "thumb.webp": 0.0014
+   "mid.webp": 0.0015,
+   "thumb.webp": 0.0011
   },
   "sizes": {
    "back.webp": 13530,
-   "far.webp": 30192,
+   "far.webp": 30080,
    "layers.json": 3069,
-   "mid.webp": 47032,
+   "mid.webp": 46572,
    "props.webp": 10690,
-   "thumb.webp": 6304
+   "thumb.webp": 6154
   },
-  "total": 110817
+  "total": 110095
  },
  "stone.glacier_valley": {
   "rule": {
@@ -384,28 +384,28 @@
    "back.webp": 12710,
    "far.webp": 38844,
    "layers.json": 2773,
-   "mid.webp": 35620,
+   "mid.webp": 35090,
    "props.webp": 9240,
    "thumb.webp": 7390
   },
-  "total": 106577
+  "total": 106047
  },
  "stone.sabre_savanna": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0028,
-   "mid.webp": 0.017,
-   "thumb.webp": 0.0055
+   "far.webp": 0.0029,
+   "mid.webp": 0.0168,
+   "thumb.webp": 0.0056
   },
   "signatureAlpha": 0.373,
   "sizes": {
    "back.webp": 13302,
-   "far.webp": 21610,
+   "far.webp": 21596,
    "layers.json": 3069,
-   "mid.webp": 46560,
+   "mid.webp": 46934,
    "props.webp": 14100,
-   "thumb.webp": 4838
+   "thumb.webp": 4860
   },
-  "total": 103479
+  "total": 103861
  }
 }
