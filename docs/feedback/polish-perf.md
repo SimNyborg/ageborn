@@ -123,3 +123,135 @@ None.
 
 ### Orchestrator (2026-12-26)
 D14 is merged on main-ipy06f. Take nits 1 and 2 (the floating pack promise, the two comments) with your next push; nit 3 (a guard against top-level await) is welcome if cheap.
+
+## polish-perf D12 (0c7074e2) (REVIEW, orchestrator's local review, 2026-12-26): FIX
+
+One FIX: the half-rate path does not check that a bed is low-passed, and POLISH-ART's A2 is about to add a bright layer
+to the Future bed. Everything else holds. Today's four beds sound the same through the half-rate path, every loop seam
+is as clean as before, the old era's sheet goes 3.0 s after the cross-fade starts, the full decoded sheets are really
+freed, and the new memory gate fails on the base build and passes on this branch.
+
+Worktrees of 0c7074e2 and origin/main-ipy06f (no audio change between f95ca19b and main-ipy06f). Chromium
+/opt/pw-browsers/chromium. Captures, scripts and logs: /tmp/claude-0/s/448263306536/scratchpad/rev7/pp-d12/
+(`snd/` for the sound comparison, `timeline-*.json`, `gc-*.json`, `memspec-*.log`, `trace-g7-*.txt`).
+
+### FIX items
+
+**1. Halving is applied to any looped bed, whatever its content.**
+- Where: `src/audio/files.ts` `compactSheet` (and its header comment), `src/audio/halfRate.ts`.
+- Problem: a sheet is compacted whenever its looped beds come after its one-shots. Nothing checks that the bed is
+  low-passed; that is only a comment ("more than 99% of their energy under 2 kHz"). The brief asked that the halving
+  apply only where the content is low-passed, and that it keep working with new bed files of the same ids. The half
+  path changes the top of every bed: in Chromium, -1.0 to -1.6 dB at 4-8 kHz, -3 to -4 dB at 8-10 kHz, -5 to -8 dB at
+  10-12 kHz, and nothing above 12 kHz. Most of that is the browser's linear interpolation when it plays a 22.05 or
+  24 kHz buffer, not the filter. WebKit's AudioBufferSourceNode interpolates the same way (checked in its source).
+  Today that is inaudible, because those bands sit 33 to 57 dB under each bed. POLISH-ART's A2
+  (`tools/audio/eleven/remaster_eras.py` on polish-art acd281e9; A2 not committed yet) adds "bright electrical
+  crackle" to the Future bed (shaped 1.7-11 kHz) and high-passed crackle grains to the Gunpowder bed.
+- Evidence: I ran that script in A2 mode for era_powder and era_future into scratch (it wrote both beds, then stopped
+  in its zap step) and played the beds through both paths in Chromium. Future bed: energy above 4 kHz is -21.6 dB
+  (shipped bed: -49.7). The half path takes 1.0 dB off its 4-8 kHz band, 2.9 dB off 8-10 kHz and 5.3 dB off 10-12 kHz
+  at 48 kHz (1.2, 3.6 and 6.6 dB at 44.1 kHz). The residual is -35.6 dB overall and -39.4 dB under 16 kHz, against
+  -54.5 dB for today's Future bed. That is exactly the layer A2 adds for brightness, dulled without anyone being told.
+  Numbers: `snd/out-a2/table.txt`.
+- Fix: make the halving depend on the bed itself. Measure the bed's share of energy above about 4 kHz (a cheap
+  high-pass in the same sliced loop as `halveRate`, or before it) and keep the full-rate bed when the share is over a
+  limit. Measured shares above 4 kHz: today's beds -33.5 (Ancient AAC) to -57 dB, POLISH-ART's A3 beds -49.5 to -57 dB,
+  the A2 Future bed -21.6 dB, so a limit near -30 dB separates them. Add a unit test where a bright bed stays whole.
+  (An opt-in per bed in the manifest, written by the audio tool that measures the master, would also do.) Note in the
+  report that A2's beds need the same Chromium comparison when they land.
+
+### What I checked and found right
+
+- **The filter.** 47 taps, Blackman-windowed half-band. Computed response: within 0.02 dB to 0.2 of the input rate,
+  -6.0 dB at the new Nyquist, -55 dB from 0.30 and -76 dB from 0.31. Only 0.25-0.30 of the rate can fold back, and
+  the beds hold -49 to -81 dB there. Zero phase: output j is centred on input 2j, so the bed is not delayed (lag 0
+  against the full-rate render at 48 kHz).
+- **Only the era beds.** The battle sheet's bed sits among its sounds and stays whole. The one-shots are copied, not
+  filtered: the copied head matched the full decode sample for sample in all 24 decodes (4 sheets, Ogg and AAC,
+  44.1 and 48 kHz, plus A3's two sheets in both formats). Their clip offsets are unchanged, and the head runs 10 ms
+  past the last one-shot.
+- **Loop points.** The loop window keeps its seconds: 720,000 frames at 24 kHz and 661,500 at 22.05 kHz, exact. At
+  22.05 kHz the window starts on a half frame (0.25 s is 5,512.5 frames). Chromium and WebKit both keep fractional loop
+  points and wrap with the sub-sample position, and both read past the loop end into the 0.25 s margin, which holds
+  the wrap's own samples. So the seam cannot click from the halving. The half path's start sat one full-rate sample
+  off at 44.1 kHz (start-offset rounding); harmless, since the service starts a bed at a random place.
+- **WebKit.** `BaseAudioContext::isSupportedSampleRate` in current WebKit is 3,000-384,000 Hz, so `createBuffer` at
+  22,050 or 24,000 Hz is allowed (old webkitAudioContext had 22,050-96,000, still fine). No OfflineAudioContext is
+  needed. If `copyToChannel` or `createBuffer` throws (Safari before 14.1), the rejection handler keeps the whole sheet.
+- **Release timing.** `stopSilentAmbience` releases only after `stopVoice` on the faded bed (3 s at a 0.6 s time
+  constant, about -43 dB), so never while it is audible. A one-shot already playing keeps its buffer through its
+  source node, and no old-era one-shot starts after the cue changes (`ambientEvent` uses the cue's era).
+- **Memory really freed.** `done` drops the `fileLoads` entry, `settled` is a WeakMap, and release clears the clip
+  cache. After driving the service through four eras, CDP `Runtime.queryObjects(AudioBuffer)` (which collects garbage
+  first) found no whole era sheet alive on head and one on base (its current sheet). On head only one 22,050 Hz buffer
+  was alive (the Future bed). Head: 20 live buffers, 172.5 MB, the service holds 17 (156.9 MB). Base: 19 live,
+  175.2 MB, the service holds 16 (159.6 MB). The 3 extra buffers are the same in both.
+
+### Sound (all four beds, plus A3's re-masters)
+
+Each bed decoded by Chromium at 48 and at 44.1 kHz, compacted by the branch's own `compactSheet` (bundled from
+src/audio/files.ts), then looped by an OfflineAudioContext exactly as `loopOf` loops it, against the full-rate sheet
+looped the same way. 32 s renders, the wrap at 30 s. Lag taken out before the residual.
+
+| bed (Ogg, 48 kHz) | level change | residual | seam step full / half (loop p99.9) | seam 1 ms RMS > 3 kHz full / half (loop p99.9) |
+|---|---|---|---|---|
+| ancient | -0.027 dB | -42.0 dB | 0.0047 / 0.0045 (0.0049) | -61.6 / -62.1 dB (-54.9) |
+| powder | -0.004 dB | -46.3 dB | 0.0010 / 0.0009 (0.0054) | -68.2 / -69.1 dB (-54.4) |
+| machine | -0.003 dB | -54.6 dB | 0.0252 / 0.0134 (0.0038) | -46.0 / -47.5 dB (-64.7) |
+| future | -0.005 dB | -54.5 dB | 0.0066 / 0.0039 (0.0023) | -54.6 / -57.3 dB (-75.8) |
+| machine, A3 file | -0.003 dB | -55.7 dB | 0.0016 / 0.0016 (0.0038) | -75.8 / -75.7 dB (-64.9) |
+| future, A3 file | -0.004 dB | -54.9 dB | 0.0026 / 0.0016 (0.0022) | -69.1 / -72.2 dB (-77.1) |
+
+AAC and 44.1 kHz give the same picture (residual -40.0 to -53.0 dB). In 24 renders the half path's seam is never
+worse than the full path's (at most 0.0001 higher: the Ancient AAC step at 44.1 kHz, 0.0058 half against 0.0057 full, already
+over its own p99.9 of 0.0053 on main, as A3's report noted). The machine and Future clicks above are main's known A3 clicks; they are softer on the half
+path, and A3's files remove them on both. The residual sits in bands 33 dB or more under the bed and is mostly the
+interpolation images at 12-24 kHz (-45 to -58 dB relative, about -83 dBFS before the ambience gain). Not audible in my
+judgement, for today's beds and for A3's. No person listened on speakers here.
+
+### Measurements (Chromium, 1280x720, DPR 2, context at 44.1 kHz)
+
+- **Three era changes, driven directly** (`era-timeline.mjs`: the service's own `music.setCue` stone, medieval,
+  industrial, future, ambience at full level, sampled every 100 ms): era sheets held at most **11.0 MB on head,
+  16.4 MB on base**. The old sheet went 3.0, 3.0 and 3.0 s after the cross-fade started on head, and 6.8, 5.4 and
+  5.0 s after on base (the next 5 s idle check). The new sheet was ready 0.7-1.3 s after the cue on head and
+  0.8-1.2 s on base.
+- **Standard War** (memory.spec G7, mirror, to tick 12,822: Stone, Bronze, Medieval, Gunpowder, Industrial, so four
+  evolves and two era-sheet changes, ancient to powder and powder to machine; a Standard War never reaches the Future,
+  hence the direct run above): era sheets at most **11.0 MB on head, 16.4 MB on base**. Head held two sheets for one
+  100-tick step at each change; base held two for one step at Medieval and three steps at Industrial. Decoded audio at
+  most: head 148 MB (G7) and 189 MB (round 3, review 2); base 174 MB (G7). Those peaks are set by when two 34 MB music
+  loops overlap, so they move from run to run. The like-for-like saving is the era part: 5.4 MB at 44.1 kHz (5.9 MB at
+  48 kHz), and 2.7 MB less held for as long as one era plays.
+- **The gate.** Head's memory.spec.ts run against the base build: G7 fails on the new era limit ("Expected: <= 13,
+  Received: 16.4"). On head all four tests pass: G7 (5.1 min), review 2 (3.7 min), the forced upgrade stage (59 s) and
+  round 3 (2.7 min). Round 3 lost its renderer once ("Target crashed" at tick 6,083) while three browsers ran on this
+  loaded machine and passed when run alone. The base build lost its renderer the same way in its first G7 run, so this
+  is the environment, not D12. I ran the spec with a trace line added behind an env switch (`memspec-trace.patch`);
+  no assertion changed.
+
+### Gates
+
+`npm run typecheck` exit 0, `npm run lint` exit 0, `npx vitest run src/audio` 15 files, 235 tests passed.
+
+### Nits
+
+1. Compact only when the context runs at 44.1 kHz or more. At a 16 or 32 kHz context (an iPhone with a Bluetooth
+   headset in call mode, some Android outputs) the halved bed would lose its 3-8 kHz band. WebKit accepts the rate, so
+   nothing throws; it would just sound duller. Rare, but a one-line guard.
+2. The report and decisions.md say the difference lies "in bands that are already 36 dB or more below the bed". The
+   Ancient bed's 4-8 kHz band is at -34 to -35 dB and loses about 1 dB, and most of the difference is the browser's
+   interpolation, not the filter. Say which bands move and by how much, so A2's reviewer can judge its beds.
+3. Battle start: an era sheet now stays `loading` through its compaction too, so the battle bed can start and
+   cross-fade away within a moment (seen once in the head timeline, for 0.1 s). The same could happen before D12 while
+   the sheet decoded; on a slow phone the window is a little longer. Consider not starting the fallback bed at a
+   battle's start while the cue's era sheet is still loading. Optional.
+4. The builder's question: AUDIO_BUDGET_MB 240 at 48 kHz is right. My three wars peaked at 148-189 MB at 44.1 kHz
+   (at most 206 at 48 kHz); the headroom is about one music loop. The era limit has 1.0 MB of headroom at 48 kHz (two
+   compacted sheets are 12.0 MB). No run held a third era sheet, and the full sheet held in `fileLoads` during
+   compaction is keyed by its file path, so it never counts toward the era limit.
+5. `withAudio` is printed but not gated. Fine as is, since audio has its own two limits.
+
+### Orchestrator (2026-12-26)
+Fix the one item: halve a bed only when its energy share above about 4 kHz is under a limit (today's beds measure -33.5 to -57 dB, POLISH-ART's new Future bed -21.6 dB; put the limit near -30 dB and say why), decide it per sheet at decode time, and add a test where a bright bed stays whole. Test it against POLISH-ART's new beds too: they are on origin/polish-art (A2 at 0b9cebe9; its A3 fix for era_future is coming), so fetch that branch and check your rule keeps the bright Future bed whole and still halves the dark ones. Take the cheap nits (compact only at 44.1 kHz or more, the report's wording). Then D13 is in review and R17 (drop 3's view code out of the boot bundle) is next.
