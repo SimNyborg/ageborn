@@ -105,3 +105,34 @@ Nits:
 3. The landing dust is the row of equal round discs again (shared tool, noted on motion-lib push 11).
 
 Evidence: `docs/reviews/rev-motion/d3art-p3-board-hop-vs-walk.jpg` (walk above, `board_hop` below, x2).
+
+## d3-art push 4 (b847f904) (REV-MOTION): PASS
+
+The Dive Bomber's optional `dive` (drop-only, `modern/dive_bomber.sig3.x`) and its timing to the sim's strike.
+
+What I checked:
+
+- Scope. The new `.sig3.x` sheets (core and HD), the Dive Bomber's script, `dive` in the pose lists (pipeline,
+  manifest generator, sheet test, integrity test), the generated tables, and one line in `signatureFeel.ts` with its
+  test. The marks and damage files only gain `dive` rows (I walked both JSON trees: three keys added, nothing changed
+  or removed). The live `dive_bomber.json` and `.png` are not touched. No sim or content file.
+- Code. The view now plays `dive` with `impactAtMs` set to the time left to the strike, through the atlas's existing
+  attack timeline, so the drop lands on the strike tick whatever the telegraph is. The test checks one play and an
+  impact of 1900 to 2000 ms for a 40-tick telegraph.
+- Checks. check_timing passes (892 sheets). typecheck 0, lint 0. vitest `src/visuals src/render tests/integrity
+  src/dev/sigfx`: 151 files, 5567 pass, 1 skipped.
+- Motion. `sigfx/dive` at 844x390, a shot every 150 ms from the telegraph to after the blast. The climb, the roll onto
+  its back, the steep dive held over the target with a small wobble, the drop and the pull-up all read at game scale.
+  It reads as a real dive, not a tilted sprite. The plane, its shadow and the blast meet at one point, and it levels out
+  after. Reusing the attack's frames for the climb, drop and pull-up is a good way to stay under the size budget, and
+  the joins do not show.
+
+Nits:
+
+1. If a view first sees the telegraph late (a unit scrolled into view, a resumed game), `left` can be a few hundred ms
+   and the 11 steps then squeeze into it, which would strobe. Consider starting the clip at the hold step when `left` is
+   shorter than the authored time to the drop, instead of compressing all of it.
+2. The plane's nose comes within a few pixels of the target's head in the held dive at 844x390. It reads as
+   dramatic, but check it over a tall target (a mech or a tank turret) so the nose does not sink into it.
+
+Evidence: `docs/reviews/rev-motion/d3art-p4-dive-844.jpg` (12 shots, 150 ms apart, cropped at game scale).
