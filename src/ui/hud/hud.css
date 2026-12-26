@@ -105,10 +105,8 @@
     --hud-card-ar: 0.738;
     --hud-card-gap: 5px;
     --hud-cluster-w: 100px;
-    /* the gold counter and the round buttons under it kept 2 px apart and their tap areas overlapped by 3-4 px
-       (item 59): 6 px apart, the counter 40 tall (its two lines take 37) */
-    --hud-cluster-gap: 6px;
-    --hud-gold-h: 40px;
+    --hud-cluster-gap: 2px;
+    --hud-gold-h: 44px;
     --hud-round: 48px;
     --hud-stance: 56px;
     --hud-btn: 36px;
@@ -1319,7 +1317,8 @@
   bottom: calc(100% - 3px);
   z-index: 1;
   translate: -50% 0;
-  padding: 0 7px;
+  /* the 2 px ink rim (item 59) takes no room: the badge keeps its size on the stance */
+  padding: 0 6px;
   border: 2px solid var(--hud-edge);
   border-radius: 99px;
   background: var(--hud-panel);
@@ -1327,7 +1326,7 @@
   color: var(--hud-dim);
   font-size: 12px;
   font-weight: 800;
-  line-height: 15px;
+  line-height: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
