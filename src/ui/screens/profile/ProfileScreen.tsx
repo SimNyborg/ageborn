@@ -34,8 +34,8 @@ import { rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { RankSeat } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { RankCard } from './RankCard';
-import { FounderCard } from '../founder/FounderCard';
-import { isFounderTitle, wornFrame } from '../model/founder';
+import { isFounderTitle, wornFrame } from '../founder/lazy';
+import { FounderCardSlot } from '../founder/slots';
 
 const RESULT_KEYS = { win: 'ui.profile.win', loss: 'ui.profile.loss', draw: 'ui.profile.draw' } as const;
 
@@ -224,7 +224,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
           </Panel>
           {rank ? <RankCard /> : null}
           {/* Queue item 35: the Founders' Wall, only for a Founder while the switch is on */}
-          <FounderCard />
+          <FounderCardSlot />
           {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
           <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
           <More label={t('ui.profile.moreStats')} lessLabel={t('ui.common.less')} testid="profile-more" class="prof-more">

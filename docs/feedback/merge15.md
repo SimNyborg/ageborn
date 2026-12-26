@@ -520,3 +520,124 @@ I grepped `src`, `tools` and `tests` for "Kaede" and found none, and no ninja or
 - **`WORLD_TURRET_SHEETS` is now `Partial` for every age.** A missing live row is no longer a type error; only the on-disk test guards it. `Record<AgeId, …> & Partial<Record<PendingAgeId, …>>` would keep the guard.
 
 My captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev6/shots3/`.
+
+## merge15 phase 3 round 2 (efcbdeb6) (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+I checked 537a00b9..efcbdeb6 on origin/merge15 (push 16; report 56570b63):
+- f8f8dd6e: main-ipy06f 31d11552 merged in;
+- d2c358c3: round 1's FIX items (the re-pin, the matrix, the copy test's type);
+- 4f703940: the three rulings;
+- 03d17a77: the nits;
+- efcbdeb6: the sky test, two preview variants, decisions.md, screenshots.
+
+I checked them on a trial merge of efcbdeb6 into origin/main-ipy06f f95ca19b.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections (main's "R4 follow-up" and this branch's round 2). I kept both. Nothing else conflicts. f8f8dd6e's resolution of `src/dev/screens/page.tsx` is the one asked for: `founderPreview` imported beside `SHOGUN` and `shogunStep`, then `base` from the Samurai/merge chain, then `withRanks`, then `FOUNDER_PREVIEW`.
+
+**Verdict.** Both FIX items are done, and so are rulings 1 and 2 and every nit. Ruling 3 is built the right way (a tagged stand-in with its own release gate, and on "What remains"), but the face itself breaks one of 7.1's written guards: she wears a bun, and 7.1 says "no bun". That is the one FIX item below. It is a one-line data change plus a test line.
+
+### Round 1's FIX items (both done)
+
+1. **Main merged; pins and matrix follow it.** `shogun.test.ts` pins drop 2 at `30643b66` (as `merge15.test.ts` and `signatures.drop3.test.ts` do) and merged drop 2 at `49d39cb0`. `counters.shogun.sig2.json` reads `shogun-sig2-2444d793`, and its stale check passes. No stale pin (`4119d438`, `8fd22de2`, `a1d929f7`) is left in `src`, `tests` or `tools`; the old values survive only in history text (report, gate notes).
+2. **`npm run typecheck` is clean on both configs.** The copy test reads `c.units[id]?.signature`; `TurretDef` has no `signature`, so nothing is skipped by it. I ran `tsc -p tsconfig.json` and `tsc -p tsconfig.node.json` separately: both exit 0. The report now says plainly that pushes 14 and 15 had run only the first config.
+
+### The rulings
+
+1. **Lady Angler's quote is her own key (done).** `GeneralDef.quoteKey` is optional, in the schema (`v.optional(key)`) and in both `referencedKeys` lists in `strings.test.ts`. Only she has one: `general.angler.quote`, "Ah, a nibble.". Her level sheet shows it under her name, on boss levels only (`level.role === 'boss'`). The VS screen shows it under her line, smaller. The capsule item `a_nibble` and its two strings are gone, and `shogunPreview.test.ts` checks that the Samurai build's cosmetics list is as long as live's. The float on her fan is left to her portrait, as the ruling allows. Live content gets no new field (an absent optional key), so the live hash holds.
+2. **The Samurai sky has no disc (done).** `SUN.shogun.glowOnly` takes a separate branch: one radial gradient from radius 0 out to 7 × r, fading from 0.42 alpha to 0, and no `arc` at all. I painted the bare sky layer of the Samurai Age, Medieval and Gunpowder in the browser (`skylayer-*.png`):
+   - Samurai shows a soft haze at the top right with no edge;
+   - Gunpowder keeps its disc.
+
+   `shogunSky.test.ts` records the arcs near each age's sun and catches the flag's removal.
+3. **A tagged stand-in face (mechanism done; the face breaks 7.1).**
+   - `PLACEHOLDER_GENERAL_LOOKS.angler` is tagged `placeholder: true`, and `generalLook` uses it everywhere: lair node, level sheet, Skirmish row, VS, result.
+   - `placeholderLooks.test.ts` fails while `SHOGUN_LIVE` is on and a stand-in stands. It also checks that every part is a starter part in its own slot, that tints are in range, and that she has no sun field.
+   - It lives in the UI layer, so `content/raw/avatar.ts` and the live hash do not move. That is reasonable and recorded.
+   - Her portrait is on "What remains" in the report.
+   - The look is `hair_bun`, though, which 7.1 bans by name: FIX 1.
+
+### The nits (all done or answered)
+
+- **F1 test gaps:** done. Melee, ground, raise, the draw tick and the sheathe tick are now one finding each, with three new cases: draw under a tick, sheathe under a tick, no ground tag. I mutated the draw-tick check and the ground check to `true`. Each failed its own case (2 failed, 16 passed), then I restored the file.
+- **F2 lint scope:** done.
+  - `warPath.teach.firstCut` counts as the age's, for the word lint and all four faces.
+  - Her quote is in `ANGLER_STRINGS`.
+  - The cultural list reads `names.player` (titles, bynames) and `names.online` (adjectives, nouns, titles, every given name), over 100 words in all.
+  - The presence tests assert both new keys.
+- **Her face in `AVATAR.generals`:** answered by ruling 3 (the stand-in above).
+- **Terraces on a slope fed by a stream:** answered. Per the ruling, they are on the art round's list in decisions.md and in the report's "What remains".
+- **6.1's exact colours:** done. #312C2A, #5A5F6B and #666B72 are in the age, zone and backdrop palettes, the capsule and icon colours, the glyph, rubble and the collapse profile. A grep finds none of the old values in a Samurai row. `#4a4e58` remains only in shared art outside the Samurai rows: avatar parts, the victory art and a Stone ground detail.
+- **The neighbour's shift past Gunpowder:** answered. decisions.md and "What remains" give the War Path tool a re-read of every region after Samurai. The design text still names only Gunpowder: see the nits.
+- **`WORLD_TURRET_SHEETS`:** done. It is `Record<AgeId, …> & Partial<Record<PendingAgeId, …>>`, so a live row is required again.
+- **The victory scene's rayed sun:** the builder found it and listed it for the art round. See the nits.
+
+### Off means unchanged
+
+- `SHOGUN_LIVE` and `MERGE15_LIVE` are false.
+- The pin tests pass on the trial merge: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 0 e5483d3d, merged drop 2 49d39cb0.
+- Against main, the trial merge changes nothing in `src/sim`, `src/contracts` or `src/core`.
+- In `src/ai` and `src/meta` it carries only phase 3d's `ambush` code and the `offLadder` line. Both were reviewed last round, and this push does not touch them.
+- The goldens pass in the full run.
+
+### Checks (trial merge)
+
+- `npm run typecheck`: both configs exit 0.
+- `npx eslint src tools tests` and `npx eslint .` (`npm run lint`) exit 0.
+- vitest over `src/content`, `tests/integrity`, `src/ui/components/avatar`, `src/ui/screens/vs`, `src/ui/screens/warPath`, `shogunSky.test.ts` and `shogunPreview.test.ts`: 67 files, 1,278 tests passed and 1 skipped.
+  - Three tests hit the 5 s timeout while the machine was loaded: `determinism`, `counters` "mirror duel" and `signatures.summons`. Rerun alone, all 24 of those files' tests pass.
+- Full vitest once (`heavy.sh M15`): 585 files (584 passed, 1 skipped), 11,501 tests passed and 3 skipped. This matches the report's numbers.
+
+### The previews (dev server on 5431, Playwright chromium at 844x390 and 1280x720, no console errors)
+
+Captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev7/shots/`.
+
+- **Skirmish** (`?dev=1&shogun=1#screens/modeSelect`, Set up): she sits before Echo with the AI badge, the stand-in face and the slate field. Selected, the detail reads "Lady Angler · Lure and ambush". She reads as a placeholder beside the drawn Generals, as she should. But the topknot-like bun on a plain robe reads at 56 px as a young man's chonmage, not 7.1's older castle keeper with long hair (FIX 1).
+- **Level sheet** (`#screens/warPath-shogun-boss`, tap L10): this is Lady Angler's Moat, with "Ah, a nibble." in quiet italic under her name and "AI strength V" below it. It fits at both sizes.
+- **VS** (`#screens/vs-angler`): the quote sits under the "After you." bubble at 12 to 13 px. In the gallery the VS stage passes to the result within about a second, so I measured on the builder's 1280 capture: about 2.8:1 against the backdrop (nits).
+- **Her boss node:** the portrait is in the DOM (a 71 px `ui-general` inside `.wp-node__face`), but a stretched "BOSS" tag (43 × 138 px) covers it whenever the boss is the current level. This is main's CSS, not this branch's (nits, pre-existing).
+- **Battle backdrop:** the classic backdrop picture (`backdropPreviewUrl`, `backdrops-*.png`) shows the Samurai sky with its haze and no disc. Under it there is only a flat hill line: `paintFar` and `paintMid` have no `shogun` case. Medieval shows its castle and woods, and Gunpowder its harbour (nits).
+- **The app** boots in `?dev=1&shogun=1` on the training match.
+
+### FIX items
+
+1. **Lady Angler's stand-in wears the bun 7.1 bans (S2, cultural).**
+   - **Where:** `src/ui/components/avatar/look.ts`, `PLACEHOLDER_GENERAL_LOOKS.angler`: `hair: 'hair_bun'`.
+   - **Problem:** 7.1's guards for her look say: "Her hair is long, worn straight or tied low at the back: no bun, no ornamental hairpins, no white face (Edo looks and the geisha cliché)."
+     - The stand-in draws a bun on top of the head.
+     - The code comment says the look "follows her brief's guards", and the test checks the sun field but not the hair.
+     - On her Skirmish row, level sheet, VS and result, the top bun with a plain robe reads as a topknot or an Edo look. That is the cliché the brief guards against, on the age's only Japanese character with a face.
+     - The placeholder tag keeps it out of a release, but every preview and capture shows it, and the cultural rules apply to stand-ins too.
+   - **Evidence:** `skirmish-angler-on-844.png` and `-1280.png`, `wp-sheet-844.png`, the builder's own `samurai-angler-level-1280.webp` and `samurai-vs-angler-1280.webp`.
+   - **Fix:**
+     - Use `hair_long` or `hair_tiedback`, both starter parts and both what 7.1 describes.
+     - Add a line to `placeholderLooks.test.ts` that refuses `hair_bun` and `hair_topknot` for her.
+     - While there, consider a plum cloth tint for 7.1's "plum cloth" (tint 6 is the old indigo-grey `#4a4e58`). Optional.
+     - Re-capture her rows.
+
+### Nits
+
+- **The VS quote's contrast.**
+  - **Where:** `.vs__quote` in `vs.css`.
+  - **Problem:** it is cream (#fff3dc at opacity 0.9), 12 to 13 px italic, with no stroke or shadow. On the builder's 1280 capture it measures about 2.8:1 against the backdrop, and less on a pale sky. This is the case release review F7 fixed for `.vs__personality`.
+  - **Fix:** give it the personality's ink stroke and drop (`paint-order: stroke fill; -webkit-text-stroke: 3px var(--ui-ink); text-shadow: 0 2px 0 var(--ui-ink)`), and keep it quieter by size and weight, not by opacity.
+- **The victory scene's rayed sun has no gate.**
+  - **Problem:** the shared victory art paints a filled sun with rays in the foe's half, right where Lady Angler pops up (`vs-early-1280-400.png`, then the SPLAT frame). 6.10 bans that pairing.
+  - **Status:** the builder listed it for the art round, but nothing fails if the switch goes on first.
+  - **Fix:** add it to the placeholder gate (a test that fails while `SHOGUN_LIVE` is on and the victory scene would draw its rayed sun beside a Samurai General), or give the scene the sky's glow-only sun for her now.
+- **The Samurai battle backdrop is empty above the ground.**
+  - **Problem:** `paintFar` and `paintMid` (`silhouettes.ts`, `ground.ts`) have no `shogun` case, so the classic backdrop is sky and a hill line, beside Medieval's castle and Gunpowder's harbour. This predates this push, but push 15's list of stand-ins does not name it.
+  - **Fix:** name it on "What remains" and the art round's list (the region's keep, pines and terraces in the far layer). Or paint a plain far layer in the region's vocabulary.
+- **The design text still says only Gunpowder.** `item15-samurai-age.md` 1.3 (line 149), the 4.10 gate row (line 675) and the "DESIGN text to add" name only the Gunpowder region's shifted windows. decisions.md and the report are right; fix the design text when it moves into DESIGN.
+- **Pre-existing on main, for the UI owner:**
+  - **Problem:** `.wp-node--current .wp-node__tag { top: -30px }` (two classes) beats `.wp-node__tag--boss { top: auto }` (one class). A current boss node's tag therefore gets both `top: -30px` and `bottom: -12px`, stretches to about 138 px, and hides the General's portrait in the lair. This happens on every region's boss when it is the next level, Lady Angler's included (`face-probe.png`, `wp-boss-1280.png`). It has been in main's `warPath.css` since before this branch, which adds only `.lv-head__quote` there.
+  - **Fix:** `.wp-node--current .wp-node__tag--boss { top: auto; }`.
+- **The `vs-angler` variant passes the VS stage in about a second.** On the screens page, the VS screen and its quote are hard to capture. A held variant (or a `?step` hold) would help the next review. Optional.
+
+### Verification (orchestrator's verifier, 2026-12-26)
+F1 CONFIRMED in a trial merge on main-ipy06f 6b8839a3: `PLACEHOLDER_GENERAL_LOOKS.angler` uses `hair_bun`, drawn on the crown. `hair_long` reads as long, straight hair and matches 7.1; `hair_tiedback` still leaves a small knot at the crown, so take `hair_long`.
+
+### Orchestrator (2026-12-26)
+- Fix F1 with `hair_long` and the test line refusing `hair_bun` and `hair_topknot` for her; a plum cloth tint if one fits.
+- Take the nits: the VS quote gets the personality line's ink stroke and drop (quieter by size or weight, not opacity); a SHOGUN_LIVE-gated check or a glow-only sun for the victory scene; the empty Samurai battle backdrop goes on "What remains" and the art round's list (or a plain far layer now); the design text on the regions' shift.
+- **Also fix the pre-existing boss tag bug** (approved for you, it shows on your screens): `.wp-node--current .wp-node__tag { top: -30px }` beats `.wp-node__tag--boss { top: auto }`, so a current boss node's tag stretches over the General's portrait in every region. Add `.wp-node--current .wp-node__tag--boss { top: auto; }` (or the fix that reads best), with a capture of a current boss node at 844x390 and 1280x720 before and after.
+- A held `vs-angler` screens variant for the next review would help (optional).

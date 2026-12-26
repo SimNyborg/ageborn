@@ -82,13 +82,23 @@ test.describe('test profile', () => {
       }, id);
       expect(hit, id).toBe(true);
     }
-    // Portrait tab: a troop tile's picture has a real box (it measured 0 x 0 before the fix).
+    // Portrait tab: a troop tile's picture has a real box (it measured 0 x 0 before the fix). The box is read in the
+    // same poll as the element: on a slow engine the tiles' portraits arrive and sharpen while the test reads, and a
+    // box read once, a call after the visibility, could name an img that had gone in between (CI's WebKit, 0 wide). A
+    // tile whose picture really has no box still fails here, after the poll's time (30 s, as the test's other waits: one
+    // read takes seconds on a loaded runner).
     await page.getByTestId('gen-tab-portrait').click();
     const img = page.locator('[data-testid^="portrait-"]:not([data-testid="portrait-face"]) img').first();
     await expect(img).toBeVisible({ timeout: 20_000 });
-    const box = await img.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThan(20);
-    expect(box?.height ?? 0).toBeGreaterThan(20);
+    await expect
+      .poll(
+        async () => {
+          const box = await img.boundingBox();
+          return Math.min(box?.width ?? 0, box?.height ?? 0);
+        },
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(20);
     expect(problems.errors).toEqual([]);
   });
 });
