@@ -55,3 +55,50 @@ Belfry), `b45-p1-deaths-844.jpg` (deaths in a crowd at 844x390).
 
 ### Orchestrator (2026-12-26)
 Fix F1 (the Siege Belfry attack_alt must be byte-identical to main) and take the nits with it, then carry on with Gunpowder. I merge push 1 together with the fix once REV-MOTION passes it.
+
+## motion-b45 push 2 (d47aeb8d) (REV-MOTION): PASS
+
+Gunpowder (8344ae90: Drummer Boy, Bagpiper, Mesmerist, Hussar, Grand Marshal, Bronze Cannon, Rocket Cart, Balloon
+Admiral and the Pufferfish skin) and the fix for push 1 (d47aeb8d).
+
+Push 1 F1 is fixed. The Siege Belfry's `attack_alt` clip meta (muzzle anchors, release, aimDeg) is identical to main
+again, and the frames differ from main only by render noise (8 or 9 pixels a frame, less than the untouched
+`attack_b` frames of the same render). The Ursa Paladin's banner now leans with the slump, and the Friar's retiming
+is listed in the report.
+
+What I checked:
+
+- Scope. Only the Gunpowder and Medieval troops of batch 4, their marks and damage files, the generated tables and
+  the scenarios file. No sim, content or src code beyond the generated tables.
+- Clip contract, per clip against main-ipy06f, on all 38 base and `.x` sheets: no clip removed, every walk unchanged,
+  every attack keeps durationMs, impactAt, its sequence and its anchors. The Rocket Cart keeps its death, as the
+  report says.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 91 files, 4384 pass, 1
+  skipped.
+- Motion. Die and hit strips for all eight, and every death played at 844x390 in a scratch `sigfx` scene (seven
+  Gunpowder troops killed 100 ms apart; my scene was local only and is not committed). The Balloon Admiral is the one
+  to watch: the runtime drops it for about 1.4 s, the envelope tilts and sags on the way, and the basket lands in dust
+  on the ground with the envelope over it. No float, and it ends on the ground. The Drummer Boy rocks back behind his
+  drum, the Bagpiper sags as the bag empties, the Mesmerist heaps down with the hat over his eyes, the Bronze Cannon
+  hops and drops nose down while the gunner is thrown on his back. The Hussar's horse rolls onto its side with the
+  rider pitched over the neck; the Grand Marshal is thrown off backwards. Heavy hits land a step late. No AI tells:
+  each death uses the troop's own prop (drum, bag, watch and hat, wheel, envelope).
+
+Nits:
+
+1. **Merge before it can land.** d47aeb8d no longer merges cleanly into main-ipy06f, because motion-lib push 13 is
+   merged there now. The conflicts are in `public/art/marks/{gunpowder,medieval}.json`,
+   `public/art/damage/{gunpowder,medieval}.json` and `src/visuals/unitSheetPixels.gen.ts`, all adjacent one-line
+   entries in generated files. Merge main-ipy06f, rerun `anchors_only.py --marks` for both ages and regenerate the
+   pixel table, then check that the Fusilier's, Grenadier's, Footman's and Pikeman's entries are motion-lib's.
+2. The Hussar and the Grand Marshal both end with a white horse flat on its side. The riders fall in opposite
+   directions, so it passes the variety rule, but two of them dying next to each other look close at game scale. If
+   there is room, let the Grand Marshal's charger end on its chest with the legs folded (as the bear does) instead.
+3. The balloon's landing dust is the row of equal discs again (shared tool).
+
+Evidence: `docs/reviews/rev-motion/b45-p2-die-strips-a.jpg` (Drummer Boy, Bagpiper, Mesmerist, Rocket Cart; die then
+hit), `b45-p2-die-strips-b.jpg` (Hussar, Grand Marshal, Bronze Cannon, Balloon Admiral, and the Ursa Paladin's new
+banner lean), `b45-p2-gunpowder-deaths-844.jpg` (the deaths at game scale, 133 ms apart).
+
+### Orchestrator (2026-12-26)
+PASS. Before it can land, do nit 1: merge main-ipy06f into motion-b45, rerun anchors_only.py --marks for gunpowder and medieval, regenerate src/visuals/unitSheetPixels.gen.ts, and check that the Fusilier, Grenadier, Footman and Pikeman entries are motion-lib's. Take nit 2 (the Grand Marshal's charger ends on its chest, legs folded) in the same push if it fits; nit 3 is the shared dust tool (MOTION-LIB's). Push, write READY in your report, and I merge on a clean check.
