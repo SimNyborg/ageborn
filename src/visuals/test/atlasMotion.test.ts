@@ -25,10 +25,13 @@ import {
   loopStepAt,
   mergeExtras,
   pickAttackVariant,
+  RETREAT_TURN_MS,
+  RETREAT_UNTURN_MS,
   spawnPop,
   SPAWN_POP,
   timelineImpactMs,
   timelineStepAt,
+  TURN_MS,
   walkDirection,
 } from '../adapters/atlasMotion';
 import { MANIFEST } from '../manifest';
@@ -709,6 +712,56 @@ describe('atlas unit view: review fixes (B1, M1, M2, M4, N2, N4)', () => {
     v.setGait({ speedLuPerS: 0 });
     for (let k = 0; k < 40; k++) v.update(10);
     expect(body(v).scale.x).toBeGreaterThan(0);
+  });
+
+  it('bodyXformNow (drop 3, d3-view-atlas-body-xform) reports the body as drawn: sx flips after a long retreat, holds otherwise', () => {
+    // REVIEW-D3V round 5 N1: the hardlight overlay's contract on the real view, so it cannot drift from it
+    type Xf = { x: number; y: number; rotation: number; sx: number; sy: number };
+    for (const facing of [1, -1] as const) {
+      const s = sheet();
+      const v = view('unit.bonker', s, facing === 1 ? 0 : 1) as unknown as Gaited & { bodyXformNow(): Readonly<Xf> | null; destroy(): void };
+      const xf = (): Readonly<Xf> => v.bodyXformNow() as Readonly<Xf>;
+      const same = (): void => {
+        // the body's own transform: its facing, and its scale x against y (the squash, the turn's narrowing)
+        expect(Math.sign(xf().sx)).toBe(Math.sign(body(v).scale.x));
+        expect(xf().sx / xf().sy).toBeCloseTo(body(v).scale.x / body(v).scale.y, 6);
+        expect(xf().rotation).toBe(body(v).rotation);
+      };
+      v.setPose(pose(100, facing));
+      v.setGait({ speedLuPerS: -60 });
+      v.play('walk', { loop: true });
+      // backing off for less than RETREAT_TURN_MS: it still faces the enemy on every frame
+      for (let t = 10; t < RETREAT_TURN_MS - 40; t += 10) {
+        v.update(10);
+        expect(Math.sign(xf().sx), `facing ${facing} at ${t} ms`).toBe(facing);
+        same();
+      }
+      // a short retreat that stops never turns: standing, it keeps its sign
+      v.setGait({ speedLuPerS: 0 });
+      for (let t = 0; t < 400; t += 10) {
+        v.update(10);
+        expect(Math.sign(xf().sx), `facing ${facing}, stopped`).toBe(facing);
+      }
+      // a retreat longer than RETREAT_TURN_MS: through the 140 ms turn (narrower in the middle) it faces home
+      v.setGait({ speedLuPerS: -60 });
+      let narrowest = Infinity;
+      for (let t = 0; t < RETREAT_TURN_MS + TURN_MS + 40; t += 10) {
+        v.update(10);
+        narrowest = Math.min(narrowest, Math.abs(xf().sx / xf().sy));
+        same();
+      }
+      expect(Math.sign(xf().sx), `facing ${facing}, turned`).toBe(-facing);
+      expect(narrowest).toBeLessThan(0.75);
+      // allocation-free: the same object each call
+      expect(v.bodyXformNow()).toBe(v.bodyXformNow());
+      // standing again: it turns back to face the enemy
+      v.setGait({ speedLuPerS: 0 });
+      for (let t = 0; t < RETREAT_UNTURN_MS + TURN_MS + 40; t += 10) v.update(10);
+      expect(Math.sign(xf().sx), `facing ${facing}, turned back`).toBe(facing);
+      same();
+      v.destroy();
+      expect(v.bodyXformNow()).toBeNull();
+    }
   });
 
   it('a led troop (queue item 28) backing up backpedals facing the enemy: no turn for home', () => {
