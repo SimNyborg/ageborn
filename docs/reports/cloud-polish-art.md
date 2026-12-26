@@ -1,11 +1,13 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 653a21d2 (D9)
+
 Branch `polish-art`, from `main-ipy06f` at f95ca19b. The brief is D8, D9, A2 and A3 of
 `docs/reviews/r4-followups-open.md`, one item per commit in the order D9, D8, A3, A2.
 
 ## D9: the avatar's Hoplite Helm
 
-READY FOR REVIEW: see the commit list at the end of this report.
+READY FOR REVIEW 653a21d2
 
 **What changed.** `src/ui/components/avatar/starter.ts`, `hat_horned_helm` only (the id stays for old saves; the
 name "Hoplite Helm" in `src/i18n/avatar.en.json` is unchanged, the art now supports it). The old art was an ochre dome,
@@ -46,4 +48,4 @@ Not started yet (they follow in this order).
 
 | item | commit | status |
 |---|---|---|
-| D9 | (this commit) | READY FOR REVIEW |
+| D9 | 653a21d2 | READY FOR REVIEW |
