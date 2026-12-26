@@ -264,3 +264,122 @@ Screenshots (`d3-view-shots/r4-*.jpg`): `emp-off-844-3x`, `emp-off-844`, `emp-of
 
 Question for the lead (replaces round 3's question 2): a per-frame screen anchor or an "off" frame from ART-3 would make
 the generated table unnecessary; until then the generator and its test keep the table true to the sheets.
+
+## Round 5 (REVIEW-D3V round 4 FIX)
+
+Status: item 4 is fixed on VIEW-3's side, and it needs one additive hook in `src/visuals/adapters/atlas.ts`, which is
+not VIEW-3's path. That hook is requested in `docs/requests/d3-view-atlas-body-xform.md`, with the patch beside it, for
+the lead to rule on. Nits N1, N2 and N3 are done; N4 stays the lead's. All the game-scale checks below ran with the
+patch applied locally, and it is not in the commit.
+
+**4. A switched-off trooper that falls back: the dead glass follows the facing the view draws.** The atlas view turns
+any unit that retreats for longer than 0.7 s (plus up to 180 ms by id) and draws it facing home. The overlay took its
+facing from the side, so after the turn the lit screen showed on the home side and the dark glass lay on the trooper's
+torso until the boot-up.
+
+- The hook: `bodyXformNow()` on the atlas view returns the body's transform as `place()` set it: offset, rotation, and
+  x and y scale per lu, where the x scale carries the drawn facing and the turn's narrowing, and both scales carry the
+  squash, pop and cheer. It is one public method over the private `bodyXform()` that `aimNow` and `damageFx` already
+  use. It allocates nothing and changes no behaviour. `aimNow` could not serve: it reports angles relative to the drawn
+  facing, so the facing cancels out.
+- `bodyNow` and `heldScreen` read the body's place, turn and scale from the hook. The face sits on the side the body is
+  drawn facing, and the turn narrows it with the body, down to half width over 140 ms. The face flips at the turn's
+  middle, in the same frame as the body, because the overlay updates after the views. The glass, its static, the
+  emitter, the flicker-out and the boot-up all ride it (`placeOnFace`). The face's root takes the root's weave scale and
+  the body's scale (N3). A view without the hook (the stand-ins and the procedural views) keeps round 4's reading: the
+  side's facing, and `aimNow` less the manifest muzzle.
+- The same turn moved two other body-anchored marks. They now use the drawn facing too (`drawnFacingOf`): the primed
+  glint (a Saboteur falling back keeps it on its backpack coil) and the Fuse charges on a hull that falls back (their
+  slots mirror, and a charge made facing one way is mirrored while its hull faces the other).
+- Correction: the EMP stuns mechs only, and the Barrier Trooper is light bio. Round 3 and round 4 scripted a 1.5 s stun
+  on it, in the scene and in the cadence test, and round 4's text said so. Both scripted stuns are gone.
+- The `hardlight` scene: the near wall fights through the window at its own cadence (swings at 54, 74 and 94, 8-tick
+  wind-ups). The far wall falls back from tick 52 to 88, out of the Saboteur's reach. It backpedals, turns for home at
+  about t071-t073, walks home with its screen dead, stops, turns back at about t091 and boots up facing the enemy at 104.
+- `__sigfx.held(id)` now also reports `bodySx` (the view's body x scale) and `glass.sx`, so a facing mismatch shows.
+- Tests (`signatures3.test.ts`):
+  - The fake Barrier Trooper view plays the walk and the turn as `atlas.ts` does, with the same constants from
+    `atlasMotion.ts` (`RETREAT_TURN_MS`, `RETREAT_UNTURN_MS`, `TURN_MS`, `turnScale`, `turnHop`, and the 180 ms spread
+    by `loopPhase`). A swing faces the enemy at once, and Reduce motion flips at once. Its `bodyXformNow` carries a frame
+    lock, a lean and a breath of squash.
+  - The cadence test has no stun and swings at ticks 12, 32 and 52. It runs on a view with the hook and on one without
+    it (`aimNow` only). On every frame, the glass's scale is the body's.
+  - A new fall-back test covers four runs: a wall that walks home and stops while off, then boots up facing the enemy,
+    and one that walks home through the boot-up, each with and without Reduce motion. On every frame of the switch-off,
+    the glass is on the body as drawn, including its sign and the narrowing. Out of a turn it faces +x once turned for
+    home and -x otherwise. The emitter sits on the face's centre, at least 7 lu ahead of the feet along the drawn facing.
+    After the switch, the boot-up rides the face the same way. The test counts the turned frames, the narrowed frames
+    (none under Reduce motion) and the walking frames.
+  - Without the hook, the round 4 behaviour fails both tests.
+  - A new test turns a primed Saboteur and a charged Walker Mech for home and back, and checks that the glint and the
+    charges mirror with them.
+- At game scale, with the patch applied, I stepped the `hardlight` scene frame by frame from t40 to t112 and read
+  `held()` for both walls on every frame:
+  - At 844 x 390, 1280 x 720, and in Lite with Reduce motion, each wall had 179-180 switched-off frames. None of them
+    had the glass against the drawn facing, a missing match or an invisible glass.
+  - The falling wall was turned for home on 61-62 of its switched-off frames and narrowed on 14 (0 under Reduce motion,
+    which flips at once).
+  - Judged at 844 x 390 at 6x (`r5-emp-fallback-844-6x.jpg`): the backpedal from t058 to t070, the turn at t073, home
+    from t076 to t088, the turn back at t091, and facing the enemy from t094 to t103.
+  - Also judged at scale 1 (`r5-emp-fallback-844.jpg`, t080), at 1280 x 720 (`r5-emp-fallback-1280-4x.jpg`), in Lite
+    and Reduce (`r5-emp-lite-reduce-844-4x.jpg`), and on the near wall fighting through the window at 844 x 390
+    (`r5-emp-fights-844-4x.jpg`).
+
+Nits:
+- N1, the rim: the dead glass's edge is now a darker rim. It is a 1.2 lu stroke over the glass fill (miter joins,
+  limit 2), which also covers the lit fringe that the art's filtering leaves just past the face. On the shield bash's
+  two frames the bezel's own lit rim lights up, and it is now covered (see N2). Round joins cost 3 draws on average on
+  `stress3` (the glass's vertex count left the batch); miter joins cost none.
+- N2, the wedge by the fist: the walk polygons did stop short. A pale highlight past the mint's hull, between the fist
+  and the glass, was left lit. The generator now adds the face's light that joins the face within 6 px of its parts, as
+  thin extra parts (`lit_edge`). It never adds the blade's saturated mint (red under 128), so a blade in front stays in
+  front; I checked all 47 frames, the blade crossings included. Fourteen of the table's rows gained parts: the walk's
+  contact (`walk_00`, which `walk_04` repeats), the three flinch frames, three wind-up frames (`attack_01`, `_02`,
+  `_04`), the bash's two frames with their lit rim, a sliver beside the blade on `attack_b_06`, and the four pulse
+  frames. Specks under 4 lu square are dropped. The effect now reads up to 8 parts of up to 64 points, and the table test checks both caps.
+  Before and after at 1280 x 720: `r5-emp-wedge-rim-1280-6x.jpg`.
+- N3: the glass takes the root's weave scale into its size, and it takes the body's turn, squash and pop through the
+  hook.
+- N4: the two files outside PLAN-3's VIEW-3 list stay the lead's to accept, with round 1 N4. So do the earlier two
+  questions.
+
+Decisions:
+- The overlay reads the facing from the view that draws it, through a duck-typed hook, rather than copying the
+  retreat rule. A copy would drift from `updateRetreat` (its speed threshold, `led`, an action, a stun), and the turn's
+  narrowing and hop are only in the view.
+- Until the hook lands, the overlay falls back to round 4's reading. Live play never reaches it (drop 3 is behind
+  `cover.hardlight`), but the hook has to land before drop 3's switch-on.
+- The rim is a mitered stroke, not grown polygons: grown polygons would reach over the blade by as much as they reach
+  past the rim.
+
+G9 (`__sigfx.measure(600)` at 844 x 390, headless Chromium, with the hook applied, load average 7-9 on 4 cores, two runs
+each):
+- `stress3` High: 1.05-1.76 ms a frame on average, 24.6 draws (max 55-56).
+- `stress3` Lite: 1.73-1.96 ms a frame on average, 14.0-14.1 draws (max 35).
+- Both: 27 particles at most, nothing dropped.
+
+The draw counts match round 4's (24.6 with max 56, and 14.1 with max 35) and are inside the budgets (80 High, 40 Lite).
+
+AI-tells pass (Part 8):
+- 1, specific: yes. The trooper's own screen stays dead as it turns for home.
+- 2, seen in its set: yes. Both walls, both sizes, Lite and Reduce, beside the Saboteur, on the Future's paving.
+- 3, no residue: yes. The table is regenerated and tested, and the hook's patch and request are named.
+- 4-6, one look, purpose, things work: yes. Under a fall-back nothing floats on the body and no lit screen shows on the
+  home side. The blade stays in front, and the rim reads as off.
+- 7-12: not applicable. No UI, copy or sound changed.
+
+Checks, on the committed tree (without the hook):
+- Both tsc configs are clean, and eslint is clean on `src/render`, `src/visuals/effects` and `src/dev/sigfx`.
+- vitest over `src/render`, `src/visuals`, `src/dev`, `golden.test.ts` and `tests/integrity`: 148 files, 5,733 passed,
+  1 skipped.
+- With the patch applied: tsc and eslint are clean, and the atlas tests (4 files, 108 tests) and `signatures3.test.ts`
+  pass.
+- No `sim`, `ai`, `meta`, `core` or `content` file changed, and no clock or `Math.random` was added.
+
+Screenshots (`d3-view-shots/r5-*.jpg`): `emp-fallback-844-6x`, `emp-fallback-844`, `emp-fallback-1280-4x`,
+`emp-lite-reduce-844-4x`, `emp-fights-844-4x`, `emp-wedge-rim-1280-6x`.
+
+Question for the lead: please rule on `docs/requests/d3-view-atlas-body-xform.md`. It is one additive method on the
+atlas view (WP4's file, and no drop-3 track owns it), and it is needed before drop 3's switch-on. To verify:
+`git apply docs/requests/d3-view-atlas-body-xform.patch`, then step `?dev=1#sigfx/hardlight` and read
+`__sigfx.held(7)`.

@@ -3412,6 +3412,12 @@ class HardlightDeadFx implements CustomFx {
 
 /** A dead glass's failed boot lasts this long (ms). */
 const BOOT_TRY_MS = 140;
+/** The most parts a face is drawn as (its glass, a blade or an arm splitting it, the lit rim's and highlight's parts). */
+export const GLASS_MAX_PARTS = 8;
+/** The most points a part of a face has. */
+export const GLASS_MAX_POINTS = 64;
+/** The dead glass's darker rim (lu, half of it past the face's edge). */
+const GLASS_RIM_LU = 1.2;
 
 /**
  * `fx.hardlight_dead` `{ part: 1, pn, pc0.., p0.., rx, ry, rw, rh, rl, t0, phase }`: a held screen's dead glass on the
@@ -3421,8 +3427,8 @@ const BOOT_TRY_MS = 140;
  * was. Charcoal glass that goes dead over the flicker-out (300-650 ms) and holds; static across it, along the face's
  * lean (`rl`, degrees) inside its rect (`rx`, `ry`, `rw`, `rh`), cut to the face; a failed boot every 1.1 s on its own
  * beat (`phase`): a line of mint that climbs from the emitter and dies, while the glass stays dark. It stops at
- * whatever the art draws in front of the face (a blade, an arm), since the face's polygons do. Lite: one still line of
- * static; Reduce motion: still static, no failed boot.
+ * whatever the art draws in front of the face (a blade, an arm), since the face's polygons do; its edge is a darker rim
+ * (`GLASS_RIM_LU`). Lite: one still line of static; Reduce motion: still static, no failed boot.
  */
 class HardlightGlassFx implements CustomFx {
   private t: number;
@@ -3446,8 +3452,8 @@ class HardlightGlassFx implements CustomFx {
     this.t = Math.max(0, o['t0'] ?? 0);
     this.phase = o['phase'] ?? 0;
     let k = 0;
-    for (let i = 0; i < Math.min(4, o['pn'] ?? 0); i++) {
-      const n = Math.min(64, o[`pc${i}`] ?? 0);
+    for (let i = 0; i < Math.min(GLASS_MAX_PARTS, o['pn'] ?? 0); i++) {
+      const n = Math.min(GLASS_MAX_POINTS, o[`pc${i}`] ?? 0);
       const poly: number[] = [];
       // (y up in the table, down on the layer)
       for (let j = 0; j < n; j++, k++) poly.push(o[`p${2 * k}`] ?? 0, -(o[`p${2 * k + 1}`] ?? 0));
@@ -3456,7 +3462,9 @@ class HardlightGlassFx implements CustomFx {
     const lean = ((o['rl'] ?? 0) * Math.PI) / 180;
     this.rect = { x: o['rx'] ?? 0, y: -(o['ry'] ?? 0), w: o['rw'] ?? 16, h: o['rh'] ?? 28, c: Math.cos(lean), s: Math.sin(lean) };
     for (const p of this.polys) {
-      this.glass.poly(p).fill(0xffffff);
+      // a darker rim on the glass's edge (its stroke over its fill), which also swallows the lit fringe the art's own
+      // filtering leaves just past the face (REVIEW-D3V round 4 N1)
+      this.glass.poly(p).fill(0xffffff).stroke({ width: GLASS_RIM_LU, color: 0xffffff, alignment: 0.5, join: 'miter', miterLimit: 2 });
       this.ghost.poly(p).fill(0xffffff);
     }
     this.glass.tint = GLASS_DEAD;

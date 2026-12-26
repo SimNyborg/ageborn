@@ -8,7 +8,9 @@ How: the face is the screen's pale mint (and its pale highlights where they touc
 scan lines; components that are thin, ragged or small (the blade's highlight, a smear arc) are dropped; each kept part
 is grown 3 px (hd) and traced, then simplified by 2.5 px, so the polygon always covers the drawn face (by 0.2-1.2 lu)
 and stops at a blade or an arm in front of it. On the idle's and the lock's pulse frames the bezel's lit rim is added
-(it is the hardlight too). Run it again whenever ART-3 re-renders the card, then `npx vitest run
+(it is the hardlight too); on every frame, the face's light joined to it past the traced parts (a pale highlight by
+the fist, the bezel's lit rim on the bash frames) is added as thin parts, never the blade's saturated mint (REVIEW-D3V
+round 4 N1, N2). Run it again whenever ART-3 re-renders the card, then `npx vitest run
 src/render/test/hardlightScreens.test.ts` (it checks the extents against the sheets of both densities).
 
 Usage (Python 3 with Pillow and numpy; from the repository root):
@@ -275,6 +277,31 @@ def traced(blob, grow, eps):
     return simplify(contour(dilate(blob, grow)), eps)
 
 
+def flood(seed, allowed):
+    out = seed & allowed
+    while True:
+        nxt = dilate(out, 1) & allowed
+        if (nxt == out).all():
+            return out
+        out = nxt
+
+
+def lit_edge(f, polys):
+    """The face's light past its traced parts (REVIEW-D3V round 4 N1, N2): a pale highlight the mint's hull leaves out
+    (the wedge between the fist and the glass on the walk) and the bezel's lit rim where it touches the face (the bash
+    frames). The screen's light, joined to the face within 6 px of its parts, as thin extra parts; never the blade's
+    saturated mint (red under 128), so a blade in front stays in front."""
+    a = np.asarray(f).astype(int)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    lit = (al > 140) & (g >= 190) & (b >= 160) & (g - r >= 10)
+    cov = poly_mask(lit.shape, polys)
+    reach = flood(cov & lit, lit & (r >= 128) & dilate(cov, 6))
+    lab, cs = comps(reach & ~cov)
+    parts = [traced(lab == n, 1, 1.0) for n, pts in cs if len(pts) >= 4]
+    # (a speck under 4 lu square does not show at game scale)
+    return [p for p in parts if abs(area(p)) >= 25]
+
+
 def measure(sheets, name):
     d, img = find(sheets, name)
     f = source(d, img, name)
@@ -312,6 +339,7 @@ def measure(sheets, name):
     vs = [-x * sn + y * c for x, y in pts]
     cu, cv = (min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2
     cx, cy, w, h = cu * c - cv * sn, cu * sn + cv * c, max(us) - min(us), max(vs) - min(vs)
+    polys += lit_edge(f, polys)
     lu = lambda x, y: ((x - fx) * k, (fy - y) * k)
     return {
         'e': extent(d, name),
@@ -362,8 +390,9 @@ HEADER = '''/**
  * `extentLu()` and the overlay matches to know the frame on screen; `r` the lit face's rect (centre x along the facing
  * and y up from the feet, width, height; lu) and its lean (degrees, toward the facing); `p` the face as drawn, as
  * polygons (x along the facing, y up; lu): one part, or two or three where a blade or an arm crosses in front of it,
- * and on the idle's and the lock's pulse frames the bezel's lit rim too. Each polygon covers its part by 0.2-1.2 lu and
- * stops at what is in front of it, so the dead glass leaves the blade and the arm in front.
+ * on the idle's and the lock's pulse frames the bezel's lit rim too, and thin parts where the face's light runs past
+ * them (a pale highlight by the fist, the bezel's lit rim on the bash frames; outside the rect). Each polygon covers
+ * its part by 0.2-1.2 lu and stops at what is in front of it, so the dead glass leaves the blade and the arm in front.
  */
 export interface ScreenFrame {
   readonly f: string;

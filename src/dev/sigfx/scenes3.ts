@@ -112,7 +112,7 @@ export const SCENES_3: Record<string, Scene> = {
     age: 'modern',
   },
   hardlight: {
-    title: 'Hardlight Cover: the wall glances lasers; the EMP switches it off with an arc, it sputters, boots back up',
+    title: 'Hardlight Cover: the wall glances lasers; the EMP switches it off with an arc, it sputters, falls back, boots back up',
     events: [
       spawn(1, 1, 'barrier_trooper', 700),
       spawn(2, 1, 'ion_ranger', 740),
@@ -122,21 +122,23 @@ export const SCENES_3: Record<string, Scene> = {
       spawn(5, 0, 'pulse_trooper', 515),
       ...shoot(6, { from: 3, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 6, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
       ...shoot(22, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
-      // the EMP switches off both walls for 3 s and stuns the near one for 1.5 s (A18.17.18)
+      // the EMP switches off both walls for 3 s (A18.17.18; it stuns mechs only, and the troopers are light bio)
       ...emp(44, { id: 4, x: 640, walls: [1, 7], until: 104 }),
-      ev(44, { e: 'statusApplied', id: 1, kind: 'stun', ms: 1500, frozen: false }),
       // with the wall off the shot goes through, full
       ...shoot(56, { from: 3, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 6, visual: 'proj.plasma', dmg: 4800, type: 'laser' }),
-      // out of the stun the trooper fights at its own cadence with its screen dead: a swing every 20 ticks, 8 of wind-up
+      // the near trooper fights on at its own cadence with its screen dead: a swing every 20 ticks, 8 of wind-up
+      ev(54, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 8, attackIndex: 0 }),
+      hit(62, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
       ev(74, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 8, attackIndex: 0 }),
       hit(82, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
       ev(94, { e: 'attackStarted', id: 1, targetId: 4, windupTicks: 8, attackIndex: 0 }),
       hit(102, 4, 1, 'barrier_trooper', 900, 640, 'slash'),
       ...shoot(112, { from: 5, card: 'pulse_trooper', to: 2, toX: 740, windup: 6, travel: 7, visual: 'proj.plasma', dmg: 1200, type: 'laser', glance: 1 }),
     ],
-    // the far wall walks up with its screen dead (the dead glass rides the walk)
-    moves: { 7: [[60, 100, -1.4]] },
-    beats: { up: 10, glance: 19, switch: 46, off: 60, through: 68, windup: 79, strike: 83, walk: 90, bash: 101, boot: 106, again: 125 },
+    // the far wall falls back out of the Saboteur's reach with its screen dead: after 0.7 s it turns for home (its dead
+    // glass turns with it), walks home, stops and turns back to face the enemy before it boots up
+    moves: { 7: [[52, 88, 2]] },
+    beats: { up: 10, glance: 19, switch: 46, off: 54, back: 62, through: 68, turn: 70, home: 80, strike: 83, faces: 95, bash: 101, boot: 106, again: 125 },
     age: 'future',
   },
   sandbag: {

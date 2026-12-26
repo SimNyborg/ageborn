@@ -5,6 +5,7 @@
  * overlay can read the body's place from `aimNow` less the manifest's muzzle).
  */
 import { describe, expect, it } from 'vitest';
+import { GLASS_MAX_PARTS, GLASS_MAX_POINTS } from '@/visuals/effects/signatureRecipes';
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from '../hardlightScreens';
 import { SCREEN_MATCH_LU, screenFrameOf } from '../signatureFeel';
 
@@ -95,9 +96,12 @@ describe('the hardlight Cover held screen (REVIEW-D3V 4)', () => {
   it('draws each face as polygons on its frame, with a rect around them', () => {
     for (const f of table) {
       expect(f.p.length, f.f).toBeGreaterThanOrEqual(1);
+      // the dead glass draws every part (`HardlightGlassFx` reads at most these)
+      expect(f.p.length, f.f).toBeLessThanOrEqual(GLASS_MAX_PARTS);
       for (const p of f.p) {
         expect(p.length % 2, f.f).toBe(0);
         expect(p.length, f.f).toBeGreaterThanOrEqual(6);
+        expect(p.length / 2, f.f).toBeLessThanOrEqual(GLASS_MAX_POINTS);
         let area = 0;
         for (let i = 0; i < p.length; i += 2) {
           const x = p[i] as number;

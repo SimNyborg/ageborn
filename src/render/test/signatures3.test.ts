@@ -13,6 +13,7 @@ import { FakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
 import type { EffectView } from '@/contracts/art';
 import { mulberry32 } from '@/core';
 import { withDrop3Preview } from '@/dev/sigfx/drop3Preview';
+import { loopPhase, RETREAT_TURN_MS, RETREAT_UNTURN_MS, TURN_MS, turnHop, turnScale } from '@/visuals/adapters/atlasMotion';
 import { effectColorRule } from '@/visuals/checks';
 import { signatureFxVariants } from '@/visuals/effects/recipes';
 import { SIGNATURE_FX_IDS_3, SIGNATURE_PARTS_3, STRIP_Y_LU } from '@/visuals/effects/signatureRecipes';
@@ -440,7 +441,7 @@ class SpyArt extends FakeArtProvider {
   readonly views = new Map<string, FakeUnit>();
   constructor(
     private readonly clips: readonly string[] = [],
-    private readonly trooper = false,
+    private readonly trooper: false | 'hook' | 'aim' = false,
   ) {
     super();
   }
@@ -448,10 +449,16 @@ class SpyArt extends FakeArtProvider {
     const v = super.createUnit(o) as FakeUnit & Record<string, unknown>;
     v['hasPose'] = (name: string) => this.clips.includes(name);
     v['setPoses'] = (p: { stand: string | null }) => (v['stand'] = p.stand);
-    if (this.trooper && o.visualId === 'unit.barrier_trooper') v['trooper'] = new TrooperView(v);
+    if (this.trooper && o.visualId === 'unit.barrier_trooper') {
+      const t = new TrooperView(v, this.trooper === 'hook');
+      v['trooper'] = t;
+      (this.troopers ??= []).push(t);
+    }
     this.views.set(o.visualId, v);
     return v;
   }
+  /** The trooper views made, in order. */
+  troopers?: TrooperView[];
   effects(id: string): Record<string, number>[] {
     return this.calls.filter((c) => c.method === 'createEffect' && c.args[0] === id).map((c) => (c.args[1] ?? {}) as Record<string, number>);
   }
@@ -484,29 +491,64 @@ const ATTACK_FRAMES: Record<string, string[]> = {
 };
 const CYCLE = ['attack', 'attack_b', 'attack', 'attack_c'];
 
+const IDLE_LOOP = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
+/** Its walk as the sheet plays it (step 4 draws the same as step 0, which the table keeps once). */
+const WALK_LOOP = { frames: ['walk_00', 'walk_01', 'walk_02', 'walk_03', 'walk_00', 'walk_05', 'walk_06', 'walk_07'], ms: [77, 77, 77, 77, 77, 77, 77, 77] };
+/** The walk's natural speed in its sheet (lu/s): a retreat faster than `MOVING_SHARE` of it counts (`atlas.ts`). */
+const WALK_NATURAL = 86.7;
+const MOVING_SHARE = 0.3;
+const TURN_SPREAD_MS = 180;
+
 /**
- * The Barrier Trooper's view as the atlas view plays it, on a fake: its idle, its flinch looped while stunned and its
- * swings (the variant cycle, the wind-up held to the sim's impact), the frame on screen by its measured extent
- * (`extentLu`), and a body its frame lock carries and its lean turns (`aimNow`, the manifest muzzle through the body).
+ * The Barrier Trooper's view as the atlas view plays it, on a fake: its idle, its walk and its swings (the variant
+ * cycle, the wind-up held to the sim's impact), the frame on screen by its measured extent (`extentLu`), and its body as
+ * placed (`bodyXformNow`): a frame lock that slides, a little lean, a breath of squash, and the facing it is drawn with.
+ * A retreat longer than `RETREAT_TURN_MS` (plus up to 180 ms by id) turns it for home through the 140 ms turn (it narrows
+ * to half its width and flips at the middle, a little hop); 150 ms without retreating turns it back; a swing turns it
+ * back at once; Reduce motion flips at once. `hook: false` takes `bodyXformNow` away (a view that has only `aimNow`).
  */
 class TrooperView {
   frame = 'idle_00';
   action: { frames: string[]; ms: number[]; t: number } | null = null;
-  private loop: { frames: string[]; ms: number[] } = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
+  private loop: { frames: string[]; ms: number[] } = IDLE_LOOP;
   private loopT = 0;
-  private stunLeft = 0;
   private plays = 0;
   private clock = 0;
-  constructor(private readonly v: FakeUnit & Record<string, unknown>) {
+  private id = 0;
+  private reduce = false;
+  private gaitV = 0;
+  private poseFacing: 1 | -1 = 1;
+  private facing: 1 | -1 = 1;
+  private turned = false;
+  private retreatMs = 0;
+  private calmMs = 0;
+  turnT = -1;
+  constructor(
+    private readonly v: FakeUnit & Record<string, unknown>,
+    private readonly hook = true,
+  ) {
     const root = v.root;
-    v['setPose'] = (p: { x: number; y: number; alpha: number }) => {
-      // the atlas view turns its body, not its root
+    v['setIdentity'] = (o: { id: number }) => (this.id = o.id);
+    v['setMotion'] = (m: { reduce: boolean }) => (this.reduce = m.reduce);
+    v['setGait'] = (o: { speedLuPerS: number }) => (this.gaitV = o.speedLuPerS);
+    v['setPose'] = (p: { x: number; y: number; alpha: number; facing: 1 | -1 }) => {
+      // the atlas view turns and mirrors its body, not its root
       root.position.set(p.x, p.y);
       root.alpha = p.alpha;
+      this.poseFacing = p.facing;
+      if (this.turnT < 0) this.facing = this.drawnFacing();
     };
     v['play'] = (clip: string, o?: { impactAtMs?: number }) => {
-      if (clip === 'stun') this.stunLeft = 1500;
+      if (clip === 'walk' || clip === 'idle') {
+        const want = clip === 'walk' ? WALK_LOOP : IDLE_LOOP;
+        if (want !== this.loop) {
+          this.loop = want;
+          this.loopT = 0;
+        }
+      }
       if (clip !== 'attack') return;
+      // an attack faces the enemy at once
+      this.setTurned(false, true);
       const anim = CYCLE[(5 + this.plays++) % CYCLE.length] as string;
       const ms = [...ATTACK_MS];
       ms[3] = (ms[3] ?? 0) + Math.max(0, (o?.impactAtMs ?? 290) - 290);
@@ -517,47 +559,90 @@ class TrooperView {
       const e = EXTENT.get(this.frame);
       return e ? { front: e[0], back: e[1], top: e[2] } : null;
     };
+    if (this.hook) v['bodyXformNow'] = () => {
+      const b = this.body();
+      return { x: b.x, y: b.y, rotation: b.r, sx: b.sx, sy: b.sy };
+    };
     v['muzzleNow'] = () => null;
+    // the manifest muzzle through the body (`throughBody`), the weapon's angle with the body's turn (`angleThroughBody`)
     v['aimNow'] = () => {
       const b = this.body();
       const m = v.anchors.muzzle;
       const c = Math.cos(b.r);
       const s = Math.sin(b.r);
-      return { x: b.x + (-m.x * c - m.y * s), y: b.y + (-m.x * s + m.y * c), deg: (b.r * 180) / Math.PI, drawnDeg: 0, leanDeg: 0, omni: false };
+      const lx = m.x * b.sx;
+      const ly = m.y * b.sy;
+      const wx = b.sx * c;
+      const wy = b.sx * s;
+      return { x: b.x + lx * c - ly * s, y: b.y + lx * s + ly * c, deg: (Math.atan2(-wy, wx * this.facing) * 180) / Math.PI, drawnDeg: 0, leanDeg: 0, omni: false };
     };
   }
-  /** The body's offset in its root (lu, y down) and turn (radians): a frame lock that slides and a little lean. */
-  body(): { x: number; y: number; r: number } {
-    return { x: 6 * Math.sin(this.clock / 170), y: -1.5 * Math.sin(this.clock / 90), r: 0.06 * Math.sin(this.clock / 230) };
+  /**
+   * The body as placed in its root: offset (lu, y down), turn (radians) and scale per lu, x signed by the drawn facing
+   * and narrowed by the turn, both breathing a little (squash).
+   */
+  body(): { x: number; y: number; r: number; sx: number; sy: number } {
+    // (a view without the hook shows no squash the overlay could miss)
+    const sq = this.hook ? 1 + 0.04 * Math.sin(this.clock / 130) : 1;
+    const hop = this.turnT >= 0 ? turnHop(this.turnT, 'light') : 0;
+    const turn = this.turnT >= 0 ? turnScale(this.turnT) : 1;
+    return { x: 6 * Math.sin(this.clock / 170), y: -1.5 * Math.sin(this.clock / 90) - hop, r: 0.06 * Math.sin(this.clock / 230), sx: this.facing * turn * sq, sy: 2 - sq };
   }
-  /** Where the body's feet and the face of a frame are on the lane for this body (side 1 faces -x). */
-  faceAt(f: ScreenFrame): { x: number; y: number; r: number; ox: number; oy: number; rot: number } {
+  /** Where the body's feet and the face of a frame are on the lane for this body as drawn. */
+  faceAt(f: ScreenFrame): { x: number; y: number; r: number; ox: number; oy: number; rot: number; sx: number; sy: number } {
     const b = this.body();
     const root = this.v.root;
     const ox = root.x + b.x;
     const oy = root.y + b.y;
     const c = Math.cos(b.r);
     const s = Math.sin(b.r);
-    const lx = -f.r[0];
-    const ly = -f.r[1];
-    return { x: ox + lx * c - ly * s, y: oy + lx * s + ly * c, r: b.r - (f.r[4] * Math.PI) / 180, ox, oy, rot: b.r };
+    const lx = b.sx * f.r[0];
+    const ly = -b.sy * f.r[1];
+    return { x: ox + lx * c - ly * s, y: oy + lx * s + ly * c, r: b.r + (Math.sign(b.sx) * f.r[4] * Math.PI) / 180, ox, oy, rot: b.r, sx: b.sx, sy: b.sy };
+  }
+  /** The facing the body is drawn with: toward the enemy, or toward home while turned. */
+  drawnFacing(): 1 | -1 {
+    return this.turned ? (-this.poseFacing as 1 | -1) : this.poseFacing;
+  }
+  get isTurned(): boolean {
+    return this.turned;
+  }
+  private setTurned(on: boolean, instant = false): void {
+    if (this.turned === on) return;
+    this.turned = on;
+    this.retreatMs = 0;
+    this.calmMs = 0;
+    if (instant || this.reduce) {
+      this.turnT = -1;
+      this.facing = this.drawnFacing();
+    } else this.turnT = 0;
+  }
+  /** `atlas.ts` `updateRetreat`. */
+  private updateRetreat(dt: number): void {
+    if (this.gaitV < -MOVING_SHARE * WALK_NATURAL && !this.action) {
+      this.retreatMs += dt;
+      this.calmMs = 0;
+      if (!this.turned && this.retreatMs >= RETREAT_TURN_MS + (this.id > 0 ? Math.floor(loopPhase(this.id, 'turn') * TURN_SPREAD_MS) : 0)) this.setTurned(true);
+    } else {
+      this.calmMs += dt;
+      if (this.calmMs >= RETREAT_UNTURN_MS) this.retreatMs = 0;
+      if (this.turned && this.calmMs >= RETREAT_UNTURN_MS) this.setTurned(false);
+    }
+    if (this.turnT >= 0) {
+      this.turnT += dt;
+      if (this.turnT >= TURN_MS / 2 && this.facing !== this.drawnFacing()) this.facing = this.drawnFacing();
+      if (this.turnT >= TURN_MS) this.turnT = -1;
+    }
   }
   private update(dt: number): void {
     this.clock += dt;
-    this.stunLeft = Math.max(0, this.stunLeft - dt);
-    const hit = { frames: ['hit_00', 'hit_01', 'hit_02', 'hit_03', 'hit_04'], ms: [45, 75, 60, 60, 70] };
-    const idle = { frames: ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'], ms: [153, 154, 153, 153, 154, 153] };
-    const want = this.stunLeft > 0 ? hit : idle;
-    if (want.frames[0] !== this.loop.frames[0]) {
-      this.loop = want;
-      this.loopT = 0;
-    }
     this.loopT += dt;
     if (this.action) {
       this.action.t += dt;
       const total = this.action.ms.reduce((a, b) => a + b, 0);
       if (this.action.t >= total) this.action = null;
     }
+    this.updateRetreat(dt);
     const tr = this.action ?? { ...this.loop, t: this.loopT % this.loop.ms.reduce((a, b) => a + b, 0) };
     let acc = 0;
     for (let i = 0; i < tr.ms.length; i++) {
@@ -571,12 +656,34 @@ class TrooperView {
   }
 }
 
-function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; panel?: boolean; trooper?: boolean } = {}) {
+/** A fake sim that also walks units by script (lu per tick from tick `from` to `to`), as the dev page's `ScriptSim`. */
+class MovingSim extends FakeSim {
+  constructor(
+    o: { events: readonly SimEvent[]; config: MatchConfig },
+    private readonly moves: Record<number, [from: number, to: number, luPerTick: number][]>,
+  ) {
+    super(o);
+  }
+  override step(cmds: Parameters<FakeSim['step']>[0]): ReturnType<FakeSim['step']> {
+    const out = super.step(cmds);
+    const t = this.state.tick;
+    for (const u of this.state.units) {
+      const list = this.moves[u.id];
+      if (!list) continue;
+      const move = list.find(([a, b]) => t >= a && t < b);
+      if (move) u.x += move[2] * 1000;
+    }
+    return out;
+  }
+}
+
+function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; panel?: boolean; trooper?: false | 'hook' | 'aim'; moves?: Record<number, [number, number, number][]> } = {}) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: DROP3 };
   const feel = cloneFeelConfig(defaultFeelConfig);
   if (o.panel) feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), drop3: { ...signatureTuning(defaultFeelConfig).drop3, hardlightPanel: true } };
-  const sim = new FakeSim({ events: [...events, { tick: 400, e: 'queueChanged', side: 0 } as SimEvent], config });
-  const spy = new SpyArt(o.clips ?? [], o.trooper === true);
+  const all = { events: [...events, { tick: 400, e: 'queueChanged', side: 0 } as SimEvent], config };
+  const sim = o.moves ? new MovingSim(all, o.moves) : new FakeSim(all);
+  const spy = new SpyArt(o.clips ?? [], o.trooper ?? false);
   const view = new BattleView({ sim, art: spy, audio: new FakeAudio(), labelFactory: labels, feel, settings: { graphics: 'high', ...(o.reduce ? { reduceMotion: true } : {}) } });
   view.resize(1280, 720);
   return { sim, art: spy, view };
@@ -695,60 +802,176 @@ describe('drop 3 in the battle view: the overlay', () => {
     s.view.destroy();
   });
 
-  it('the off look holds on every frame of the switch-off while the trooper is stunned, then fights at its real cadence', () => {
-    // the Barrier Trooper's own cadence after the EMP's 1.5 s stun: a swing every 20 ticks, 8 of them its wind-up
+  it('the off look holds on every frame of the switch-off while the trooper fights at its real cadence', () => {
+    // the EMP stuns mechs only (A18.17.18): the light-bio trooper fights on through the window, a swing every 20 ticks,
+    // 8 of them its wind-up; on a view without `bodyXformNow` the overlay reads the body from `aimNow` (the side's facing)
+    for (const trooper of ['hook', 'aim'] as const) {
+      const s = setup([
+        spawn(5, 1, 'barrier_trooper', 700),
+        spawn(6, 0, 'emp_saboteur', 640),
+        ev('hardlight', { id: 5, on: false, by: 6, untilTick: 70 }, 10),
+        ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 12),
+        ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 32),
+        ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 52),
+        ev('hardlight', { id: 5, on: true }, 70),
+      ], { trooper });
+      runTo(s, 10);
+      const v = s.art.troopers?.[0] as TrooperView;
+      const seen = new Set<string>();
+      let frames = 0;
+      let fighting = 0;
+      runTo(s, 70, (tick) => {
+        if (tick <= 10 || tick >= 70) return;
+        const d = screensOf(s.view).get(5);
+        expect(d, `${trooper} tick ${tick}`).toBeDefined();
+        if (!d) return;
+        frames++;
+        if (v.action) fighting++;
+        seen.add(v.frame);
+        // the dead screen shows the frame the view shows, on every frame: it never steps back
+        const f = d.frame as ScreenFrame;
+        expect(f.f, `${trooper} tick ${tick}`).toBe(v.frame);
+        expect(d.drawn, `${trooper} tick ${tick}`).toBe(f);
+        expect(d.glass.root.visible && d.emit.root.visible, `${trooper} tick ${tick}`).toBe(true);
+        expect(d.glass.root.alpha, `${trooper} tick ${tick}`).toBe(1);
+        // the glass is that frame's face: its polygons, on the body's feet through its frame lock and lean, scaled and
+        // facing with the body as drawn
+        const played = d.glass.played ?? {};
+        expect(played['part'], `${trooper} tick ${tick}`).toBe(1);
+        expect(played['pn'], `${trooper} tick ${tick}`).toBe(f.p.length);
+        expect(played['pc0'], `${trooper} tick ${tick}`).toBe((f.p[0]?.length ?? 0) / 2);
+        expect(played['p1'], `${trooper} tick ${tick}`).toBe(f.p[0]?.[1]);
+        expect(played['rl'], `${trooper} tick ${tick}`).toBe(f.r[4]);
+        const want = v.faceAt(f);
+        expect(d.glass.root.x, `${trooper} tick ${tick}`).toBeCloseTo(want.ox, 6);
+        expect(d.glass.root.y, `${trooper} tick ${tick}`).toBeCloseTo(want.oy, 6);
+        expect(d.glass.root.rotation, `${trooper} tick ${tick}`).toBeCloseTo(want.rot, 6);
+        expect(d.glass.root.scale.x, `${trooper} tick ${tick}`).toBeCloseTo(want.sx, 6);
+        expect(d.glass.root.scale.y, `${trooper} tick ${tick}`).toBeCloseTo(want.sy, 6);
+        expect(want.sx, `${trooper} tick ${tick}`).toBeLessThan(0);
+        // its emitter on the face's foot, turned and scaled with the face
+        expect(d.emit.root.x, `${trooper} tick ${tick}`).toBeCloseTo(want.x, 6);
+        expect(d.emit.root.y, `${trooper} tick ${tick}`).toBeCloseTo(want.y, 6);
+        expect(d.emit.root.rotation, `${trooper} tick ${tick}`).toBeCloseTo(want.r, 6);
+        expect(d.emit.root.scale.y, `${trooper} tick ${tick}`).toBeCloseTo((f.r[3] / 32) * want.sy, 6);
+      });
+      // 60 ticks at 60 fps: three swings, two of the kinds the cycle starts with
+      expect(frames).toBeGreaterThan(170);
+      expect(fighting).toBeGreaterThan(90);
+      for (const f of ['attack_b_06', 'attack_b_07', 'attack_05', 'attack_06', 'attack_c_06']) expect([...seen], trooper).toContain(f);
+      runTo(s, 74);
+      expect(screensOf(s.view).size).toBe(0);
+      expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
+      s.view.destroy();
+    }
+  });
+
+  it('a switched-off wall that falls back turns for home, and its dead glass, emitter and boot-up turn with the body as drawn', () => {
+    // pulled back out of the Saboteur's reach (Fall back, or a Hold flag behind it): after 0.7 s (and up to 180 ms by
+    // id) the atlas view turns it for home through its 140 ms turn, and back 150 ms after it stops; it walks home either
+    // until it stops while still off (and boots up facing the enemy), or through the boot-up
+    const boots = (view: BattleView): Map<number, EffectView> => (overlayOf(view) as unknown as { boots: Map<number, EffectView> }).boots;
+    const frameOf = (name: string): ScreenFrame | undefined => HARDLIGHT_SCREEN_FRAMES['barrier_trooper']?.find((f) => f.f === name);
+    for (const [stop, reduce] of [[54, false], [54, true], [84, false], [84, true]] as const) {
+      const label = `stop ${stop}${reduce ? ' reduce' : ''}`;
+      const s = setup([
+        spawn(5, 1, 'barrier_trooper', 700),
+        spawn(6, 0, 'emp_saboteur', 640),
+        ev('hardlight', { id: 5, on: false, by: 6, untilTick: 70 }, 10),
+        ev('hardlight', { id: 5, on: true }, 70),
+      ], { trooper: 'hook', reduce, moves: { 5: [[14, stop, 2]] } });
+      runTo(s, 10);
+      const v = s.art.troopers?.[0] as TrooperView;
+      let off = 0;
+      let home = 0;
+      let narrow = 0;
+      let walking = 0;
+      let booted = 0;
+      let bootHome = 0;
+      runTo(s, 78, (tick) => {
+        if (tick <= 10) return;
+        const want = (f: ScreenFrame): ReturnType<TrooperView['faceAt']> => v.faceAt(f);
+        if (tick < 70) {
+          const d = screensOf(s.view).get(5);
+          expect(d, `${label} tick ${tick}`).toBeDefined();
+          if (!d) return;
+          off++;
+          if (v.frame.startsWith('walk')) walking++;
+          if (v.isTurned) home++;
+          const f = d.frame as ScreenFrame;
+          expect(f.f, `${label} tick ${tick}`).toBe(v.frame);
+          const w = want(f);
+          // the glass on the body as drawn: its facing (toward home once turned), the turn's narrowing and flip
+          expect(d.glass.root.scale.x, `${label} tick ${tick}`).toBeCloseTo(w.sx, 6);
+          expect(d.glass.root.scale.y, `${label} tick ${tick}`).toBeCloseTo(w.sy, 6);
+          // out of a turn, a side-1 trooper turned for home faces +x, and so does its glass; facing the enemy, -x
+          if (v.turnT < 0) expect(Math.sign(d.glass.root.scale.x), `${label} tick ${tick}`).toBe(v.isTurned ? 1 : -1);
+          if (Math.abs(w.sx) < 0.9) narrow++;
+          expect(d.glass.root.x, `${label} tick ${tick}`).toBeCloseTo(w.ox, 6);
+          expect(d.glass.root.y, `${label} tick ${tick}`).toBeCloseTo(w.oy, 6);
+          expect(d.glass.root.rotation, `${label} tick ${tick}`).toBeCloseTo(w.rot, 6);
+          // the face (the emitter at its centre) sits ahead of the feet along the facing drawn now, never on the back
+          expect(d.emit.root.x, `${label} tick ${tick}`).toBeCloseTo(w.x, 6);
+          expect(d.emit.root.y, `${label} tick ${tick}`).toBeCloseTo(w.y, 6);
+          expect(d.emit.root.rotation, `${label} tick ${tick}`).toBeCloseTo(w.r, 6);
+          expect((d.emit.root.x - d.glass.root.x) * Math.sign(w.sx), `${label} tick ${tick}`).toBeGreaterThan(7);
+          expect(d.emit.root.scale.x, `${label} tick ${tick}`).toBeCloseTo((f.r[2] / 20) * Math.abs(w.sx), 6);
+          expect(d.glass.root.visible && d.glass.root.alpha === 1, `${label} tick ${tick}`).toBe(true);
+          return;
+        }
+        // the boot-up rides the face as drawn, through the walk home and any turn
+        const b = boots(s.view).get(5);
+        const f = frameOf(v.frame);
+        if (!b || !f) return;
+        booted++;
+        if (v.isTurned) bootHome++;
+        const w = want(f);
+        expect(b.root.x, `${label} tick ${tick}`).toBeCloseTo(w.x, 6);
+        expect(b.root.y, `${label} tick ${tick}`).toBeCloseTo(w.y, 6);
+        expect(b.root.rotation, `${label} tick ${tick}`).toBeCloseTo(w.r, 6);
+        expect(b.root.scale.x, `${label} tick ${tick}`).toBeCloseTo(Math.abs(w.sx), 6);
+        expect((b.root.x - w.ox) * Math.sign(w.sx), `${label} tick ${tick}`).toBeGreaterThan(7);
+      });
+      expect(off, label).toBeGreaterThan(170);
+      expect(walking, label).toBeGreaterThan(90);
+      // turned for home for most of the walk (from about 0.9 s on), and back before the boot when it stopped
+      expect(home, label).toBeGreaterThan(stop === 54 ? 50 : 100);
+      expect(narrow > 0, label).toBe(!reduce);
+      expect(booted, label).toBeGreaterThan(10);
+      if (stop === 54) expect(bootHome, label).toBe(0);
+      else expect(bootHome, label).toBeGreaterThan(10);
+      s.view.destroy();
+    }
+  });
+
+  it('the primed glint and the charges ride the body as drawn: a unit turned for home carries them to its other side', () => {
     const s = setup([
-      spawn(5, 1, 'barrier_trooper', 700),
-      spawn(6, 0, 'emp_saboteur', 640),
-      ev('hardlight', { id: 5, on: false, by: 6, untilTick: 70 }, 10),
-      ev('statusApplied', { id: 5, kind: 'stun', ms: 1500, frozen: false }, 10),
-      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 40),
-      ev('attackStarted', { id: 5, targetId: 6, windupTicks: 8, attackIndex: 0 }, 60),
-      ev('hardlight', { id: 5, on: true }, 70),
-    ], { trooper: true });
+      spawn(6, 1, 'emp_saboteur', 700),
+      spawn(2, 1, 'walker_mech', 760),
+      spawn(1, 0, 'sticky_bomber', 720),
+      ev('primed', { id: 6, on: true }, 3),
+      ev('fuse', { id: 2, by: 1, phase: 'stuck', x: 760_000, blastTick: 90 }, 4),
+      ev('fuse', { id: 2, by: 1, phase: 'stuck', x: 760_000, blastTick: 92 }, 5),
+    ]);
+    runTo(s, 8);
+    const ov = overlayOf(s.view) as unknown as { glints: Map<number, EffectView>; charges: Map<string, { fx: EffectView }> };
+    const sab = s.art.views.get('unit.emp_saboteur') as FakeUnit & Record<string, unknown>;
+    const mech = s.art.views.get('unit.walker_mech') as FakeUnit & Record<string, unknown>;
+    const glintX = (): number => (ov.glints.get(6)?.root.x ?? NaN) - sab.root.x;
+    const chargeX = (): number[] => [...ov.charges.values()].map((c) => c.fx.root.x - mech.root.x);
+    const before = { glint: glintX(), charges: chargeX() };
+    expect(before.charges).toHaveLength(2);
+    // side 1 faces -x; turned for home, the atlas view draws both facing +x
+    for (const v of [sab, mech]) v['bodyXformNow'] = () => ({ x: 0, y: 0, rotation: 0, sx: 1, sy: 1 });
     runTo(s, 10);
-    const v = (s.art.views.get('unit.barrier_trooper') as unknown as { trooper: TrooperView }).trooper;
-    const seen = new Set<string>();
-    let frames = 0;
-    let fighting = 0;
-    runTo(s, 70, (tick) => {
-      if (tick <= 10 || tick >= 70) return;
-      const d = screensOf(s.view).get(5);
-      expect(d, `tick ${tick}`).toBeDefined();
-      if (!d) return;
-      frames++;
-      if (v.action) fighting++;
-      seen.add(v.frame);
-      // the dead screen shows the frame the view shows, on every frame: it never steps back
-      const f = d.frame as ScreenFrame;
-      expect(f.f, `tick ${tick}`).toBe(v.frame);
-      expect(d.drawn, `tick ${tick}`).toBe(f);
-      expect(d.glass.root.visible && d.emit.root.visible, `tick ${tick}`).toBe(true);
-      expect(d.glass.root.alpha, `tick ${tick}`).toBe(1);
-      // the glass is that frame's face: its polygons, on the body's feet through its frame lock and lean (aimNow), facing
-      const played = d.glass.played ?? {};
-      expect(played['part'], `tick ${tick}`).toBe(1);
-      expect(played['pn'], `tick ${tick}`).toBe(f.p.length);
-      expect(played['pc0'], `tick ${tick}`).toBe((f.p[0]?.length ?? 0) / 2);
-      expect(played['p1'], `tick ${tick}`).toBe(f.p[0]?.[1]);
-      expect(played['rl'], `tick ${tick}`).toBe(f.r[4]);
-      const want = v.faceAt(f);
-      expect(d.glass.root.x, `tick ${tick}`).toBeCloseTo(want.ox, 6);
-      expect(d.glass.root.y, `tick ${tick}`).toBeCloseTo(want.oy, 6);
-      expect(d.glass.root.rotation, `tick ${tick}`).toBeCloseTo(want.rot, 6);
-      expect(d.glass.root.scale.x).toBe(-1);
-      // its emitter on the face's foot, turned with the face
-      expect(d.emit.root.x, `tick ${tick}`).toBeCloseTo(want.x, 6);
-      expect(d.emit.root.y, `tick ${tick}`).toBeCloseTo(want.y, 6);
-      expect(d.emit.root.rotation, `tick ${tick}`).toBeCloseTo(want.r, 6);
-    });
-    // 60 ticks at 60 fps; stunned in its flinch, then two swings of each kind the cycle starts with
-    expect(frames).toBeGreaterThan(170);
-    expect(fighting).toBeGreaterThan(60);
-    for (const f of ['hit_00', 'hit_01', 'attack_b_06', 'attack_b_07', 'attack_05', 'attack_06']) expect([...seen]).toContain(f);
-    runTo(s, 74);
-    expect(screensOf(s.view).size).toBe(0);
-    expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
+    expect(glintX()).toBeCloseTo(-before.glint, 6);
+    chargeX().forEach((x, i) => expect(x).toBeCloseTo(-(before.charges[i] as number), 6));
+    for (const c of ov.charges.values()) expect(c.fx.root.scale.x).toBe(-1);
+    // and back, facing the enemy
+    for (const v of [sab, mech]) v['bodyXformNow'] = () => ({ x: 0, y: 0, rotation: 0, sx: -1, sy: 1 });
+    runTo(s, 12);
+    expect(glintX()).toBeCloseTo(before.glint, 6);
+    for (const c of ov.charges.values()) expect(c.fx.root.scale.x).toBe(1);
     s.view.destroy();
   });
 
