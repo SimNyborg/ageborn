@@ -903,7 +903,6 @@ export type CosmeticSource =
   | { kind: 'feat'; feat: string }
   | { kind: 'arena'; arena: number }
   | { kind: 'codexLevel'; level: number }
-  | { kind: 'warPath' }
   /**
    * Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. Item
    * 15's merged build: `chapter` names the chapter of the age's region whose boss (or stars) count (the Moon's).

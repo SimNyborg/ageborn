@@ -296,20 +296,6 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               onChange={(mutedEmotes) => set({ mutedEmotes })}
               testid="set-mute-emotes"
             />
-            <div class="set-row">
-              <span>{t('ui.settings.language')}</span>
-              <Segmented
-                label={t('ui.settings.language')}
-                value={st.locale}
-                onChange={(l) => set({ locale: l })}
-                size="sm"
-                testid="set-language"
-                options={[
-                  { value: 'en', label: t('ui.settings.langEn') },
-                  { value: 'da', label: t('ui.settings.langDa'), disabled: true, hint: t('ui.settings.langSoon') },
-                ]}
-              />
-            </div>
           </Panel>
 
           {services.board ? <BoardSettings board={services.board} /> : null}

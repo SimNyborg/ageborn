@@ -5488,3 +5488,18 @@ screenshots in `docs/reports/cloud-founder35.md`.
 - **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
   name where the pick button was.
 - **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).
+
+## Item 55 P3: UI, icons, clipping and the last stubs (FIX55-UI; WP9 screens, WP4 visuals; 2026-12-26)
+
+- **Settings loses the whole Language row**, not just its disabled "Dansk" choice: a control with one choice says
+  nothing. It returns with the Danish strings in v1.1. Its strings, the Field's "coming soon" pair and the bare
+  `warPath` cosmetic source went with their code, since `strings.test` refuses unused keys.
+- **The New tag is green with ink text** (`.ui-tag--new`): red is the destructive colour. The live markers
+  (`.ui-card__new`, `.cos-tile__new`) belong to other files and are still red.
+- **Powder Bay's far ship became a lighthouse on a headland**, left of the battle panel; the ship itself moved into a
+  lagoon on the island's top. The lantern's glow is allowed because the lantern is a light source.
+- **The two redrawn hats keep their ids** (`hat_horned_helm`, `hat_tin_crown`); the ids are historical, and the names
+  ("Hoplite Helm", "General's Crown") are a request to the copy owner (`docs/requests/fix55-ui-hat-names.md`).
+- **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
+  floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
+- **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.

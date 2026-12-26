@@ -17,7 +17,8 @@ import { FX_ZONES } from '../effects/sprites';
 import '../effects/powerSprites';
 import { paintTroopPart } from '../iconLook';
 import type { Palette } from '../palette';
-import { blob, circle, ellipse, join, limb, matMul, poly, rect, rrect, type Mat } from '../svg';
+import type { LayerDef } from '../types';
+import { arcBand, blob, circle, ellipse, join, limb, matMul, poly, rect, rrect, type Mat } from '../svg';
 import { getPart, part } from './registry';
 import { ICON_ZONES } from './icons';
 
@@ -55,26 +56,12 @@ export interface Vignette {
 const G = 78;
 
 // Props a few powers need that the battle draws only as small glyphs (centred on the origin, lu).
-/** Great Bell: a bronze bell on its yoke, the clapper swinging out. */
-part('vig.bell', [
-  { d: join(rrect(-15, -21, 30, 5, 2), rect(-2, -17, 4, 4)), zone: 'wood' },
-  { d: 'M-11 -14C-11 -16 -6 -17 0 -17C6 -17 11 -16 11 -14L13 6C16 8 17 11 17 13L-17 13C-17 11 -16 8 -13 6Z', zone: 'bronze' },
-  { d: rrect(-18, 10, 36, 5, 2.4), zone: 'bronze2', light: false },
-  { d: join(limb(4, 12, 1.2, 9, 19, 1.2), circle(9.4, 20, 3)), zone: 'iron' },
-]);
 /** Boiling Oil: an iron cauldron tipped over the battlements, its rim toward the lane (+x). */
 part('vig.cauldron', [
   { d: join(rect(-4, -20, 3, 9), rect(14, -20, 3, 9), rrect(-6, -23, 25, 4, 2)), zone: 'wood' },
   { d: 'M-14 -10C-14 4 -6 12 4 12C14 12 20 4 20 -10Z', zone: 'iron' },
   { d: rrect(-16, -13, 38, 5, 2.4), zone: 'metal' },
   { d: ellipse(3, -11, 16, 2.6), zone: 'coal', line: 0, shade: false, light: false },
-]);
-/** Royal Decree: an unrolled parchment between two rollers, ruled lines and a wax seal (no words: A11). */
-part('vig.scroll', [
-  { d: rect(-12, -14, 24, 30), zone: 'canopy' },
-  { d: join(rect(-8, -8, 16, 1.6), rect(-8, -3.6, 16, 1.6), rect(-8, 0.8, 16, 1.6), rect(-8, 5.2, 10, 1.6)), zone: 'wood', line: 0, shade: false, light: false },
-  { d: join(rrect(-15, -18, 30, 5, 2.5), rrect(-15, 14, 30, 5, 2.5)), zone: 'wood' },
-  { d: blob([4, 8, 8, 6, 12, 9, 11, 14, 6, 15, 3, 12], 0.8), zone: 'wine' },
 ]);
 /** Orbital Lance: the satellite at the top of its beam. */
 part('vig.lance', [
@@ -89,6 +76,135 @@ part('vig.pod', [
   { d: 'M0 -16C7 -16 10 -8 10 0L9 10C9 12 7 13 5 13H-5C-7 13 -9 12 -9 10L-10 0C-10 -8 -7 -16 0 -16Z', zone: 'silver' },
   { d: ellipse(0, -4, 4.4, 5.4), zone: 'mint' },
   { d: rrect(-6, 9, 12, 4, 1.6), zone: 'silver2', light: false },
+]);
+
+// Item 55 audit 2, art-8: about ten cards were a stock symbol (a shield glyph, a scroll, a bell with notes, plus
+// signs, a horseshoe magnet, a tinted blob). They now show their battle moment, built from the age's own props.
+
+/** Stampede: a charging aurochs, the Ice Age wild bull (black-brown, a pale muzzle and back stripe, horns forward). Feet at y 0, facing +x. */
+part('vig.aurochs', [
+  { d: join(limb(-18, -13, 3.6, -30, -3, 2.4), limb(12, -12, 3.4, 23, -1, 2.2)), zone: '#33251c' },
+  { d: join(limb(-27, -18, 1.1, -36, -27, 0.7), blob([-39, -31, -35, -28, -36, -25, -39.5, -27], 0.8)), zone: '#33251c', light: false },
+  {
+    d: blob([-29, -16, -26, -28, -12, -31, 2, -38, 14, -37, 22, -30, 28, -26, 35, -18, 38, -10, 34, -6, 27, -10, 18, -11, 10, -9, -2, -10, -14, -10, -24, -11, -29, -12], 0.85),
+    zone: '#5b3e2b',
+  },
+  { d: blob([-18, -29.6, -6, -31.6, 4, -37.4, 12, -36.4, 4, -35, -8, -30], 0.9), zone: '#a88660', line: 0, shade: false, light: false },
+  { d: ellipse(35.4, -9.4, 3.6, 3), zone: '#cdb595', line: 0.6, shade: false },
+  { d: join(limb(-21, -13, 4, -34, -5, 2.6), limb(-9, -11, 3.6, -3, -1, 2.4), limb(19, -11, 3.8, 32, -3, 2.4)), zone: '#4c3324' },
+  { d: join(circle(-34.6, -4.4, 2.4), circle(-2.6, -0.4, 2.2), circle(32.6, -2.6, 2.3)), zone: '#241913', light: false },
+  { d: 'M25 -24C27 -30 32 -33 39 -33C36 -30 32 -28 30 -23Z M28 -22C32 -26 37 -27 43 -26C39 -24 35 -22 33 -19Z', zone: '#ede3c8', shade: false },
+  { d: circle(31, -17.4, 1.1), zone: '#140e0a', line: 0, shade: false, light: false },
+]);
+/** Aegis: a hoplite's round shield seen from the front, a bronze rim round a painted face (`vig.aspis.<n>`: three blazons). */
+const aspis = (field: string, motif: string, motifZone: string): LayerDef[] => [
+  { d: circle(0, 0, 16), zone: '#b8863b' },
+  { d: circle(0, 0, 12.6), zone: field, line: 0.6 },
+  { d: motif, zone: motifZone, line: 0, shade: false, light: false },
+  { d: arcBand(0, 0, 13.4, 15.2, 200, 260), zone: '#f4dca0', line: 0, shade: false, light: false },
+];
+part('vig.aspis.a', aspis('#e9dcbc', 'M-6 -7C2 -9 8 -3 7 4C6 9 0 11 -5 9C1 7 3 3 2 -1C1 -4 -2 -6 -6 -7Z', '#8e2a4a'));
+// The centre shield carries a bold lambda, the Spartan blazon: a ring and dot read as an archery target with the
+// glancing arrow on it (REVIEW round 1, FIX 2).
+part('vig.aspis.b', aspis('#8e2a4a', poly([-7.2, 7.4, -3.4, 7.4, 0, -2.2, 3.4, 7.4, 7.2, 7.4, 1.9, -8.2, -1.9, -8.2]), '#d9a650'));
+part('vig.aspis.c', aspis('#2f2a2b', join(blob([-8, 0, -3, -4.4, 3, -4.4, 8, 0, 3, 4.4, -3, 4.4], 0.7)), '#e9dcbc'));
+/** A hoplite's spear (dory): an ash shaft and a bronze leaf blade, pointing up (+y is down). Butt at 0. */
+part('vig.dory', [
+  { d: limb(0, 0, 1.3, 0, -46, 1.1), zone: '#8a6d52' },
+  { d: blob([0, -58, 2.6, -50, 1.4, -45, -1.4, -45, -2.6, -50], 0.8), zone: '#c9974a' },
+]);
+/** Rockslide: the slope's edge at the box's left, a Stone Age crag with a grass lip (box units, origin at the box corner). */
+part('vig.crag', [
+  { d: poly([-4, 24, 18, 18, 30, 22, 36, 30, 33, 36, 42, 46, 40, 54, 50, 64, 56, 82, -4, 82]), zone: '#8c7b68' },
+  { d: join(poly([8, 34, 18, 38, 14, 44]), poly([22, 52, 32, 56, 26, 62]), poly([6, 60, 14, 64, 8, 70]), poly([34, 66, 42, 70, 38, 76])), zone: '#6e6254', line: 0, shade: false, light: false },
+  { d: blob([-4, 22, 6, 17, 18, 15.6, 28, 18, 32, 22, 22, 21, 10, 22], 0.8), zone: '#6f8a4a', light: false },
+]);
+/** The arc a tumbling boulder leaves (light, drawn flat): a curved streak, its head at the origin. */
+part('vig.tumble', [{ d: 'M0 0C-6 -10 -16 -15 -28 -16C-17 -12 -9 -7 -3 2Z', zone: 'white', line: 0, alpha: 0.6, shade: false, light: false }]);
+/** Field Hospital: an army bell tent (canvas, a dark door flap, guy ropes and a pennant on the pole). Ground at y 0. */
+part('vig.tent', [
+  { d: join(limb(-30, 0, 0.5, -16, -22, 0.5), limb(30, 0, 0.5, 16, -22, 0.5)), zone: '#5e4d3f', light: false, shade: false },
+  { d: limb(0, -34, 0.9, 0, -46, 0.9), zone: '#5e4d3f', light: false },
+  { d: poly([0, -46, 12, -43, 0, -40]), zone: '#b0306a', light: false },
+  { d: 'M-24 0C-20 -12 -10 -28 0 -36C10 -28 20 -12 24 0Z', zone: '#e2d6b8' },
+  { d: 'M-24 0C-22 -6 -19 -12 -16 -16L-14 0Z M24 0C22 -6 19 -12 16 -16L14 0Z', zone: '#c4b693', line: 0, shade: false, light: false },
+  { d: 'M-6 0C-6 -10 -3 -18 0 -22C3 -18 6 -10 6 0Z', zone: '#3e3328', line: 0.6, shade: false, light: false },
+  { d: 'M0 -22C3 -18 6 -10 6 0L10 0C8 -9 4 -18 0 -22Z', zone: '#d0c29e', line: 0.6, shade: false },
+]);
+/** A canvas stretcher on two poles, a folded olive blanket at its head (ground at y 0, 46 lu long). */
+part('vig.stretcher', [
+  { d: join(limb(-24, -4, 1.3, 24, -4, 1.3), limb(-20, -4, 1, -20, 0, 1), limb(20, -4, 1, 20, 0, 1)), zone: '#7a6552' },
+  { d: rrect(-18, -7.6, 36, 4.4, 1.2), zone: '#e8dfc8' },
+  { d: rrect(8, -11.6, 10, 5, 2), zone: '#62664a' },
+]);
+/** A medic's leather satchel with a brass clasp and a strap (ground at y 0). */
+part('vig.satchel', [
+  { d: 'M-9 0V-9C-9 -11 -8 -12 -6 -12H6C8 -12 9 -11 9 -9V0Z', zone: '#7a4a2c' },
+  { d: 'M-9 -9C-9 -11 -8 -12 -6 -12H6C8 -12 9 -11 9 -9L8 -5H-8Z', zone: '#8e5a36' },
+  { d: rrect(-1.6, -6.6, 3.2, 3.2, 0.8), zone: '#d9a650', light: false },
+  { d: 'M-7 -12C-6 -18 6 -18 7 -12L5.4 -12C5 -16 -5 -16 -5.4 -12Z', zone: '#5e3a22', light: false },
+]);
+/** Royal Decree: the herald's long trumpet, its banner unrolling below (wine, a gold crown, a fringe). Mouthpiece at x -30, bell at +x. */
+part('vig.trumpet', [
+  { d: 'M-24 0.8V14C-24 20 -22 24 -18 26L-8 30L2 26C6 24 8 20 8 14V0.8Z', zone: '#8e2a4a' },
+  { d: 'M-21 4H5', zone: '#d9a650', line: 0 },
+  { d: join(poly([-14, 11, -12, 6, -9, 9, -6, 4, -3, 9, 0, 6, 2, 11]), rect(-14, 11, 16, 3)), zone: '#e6c45c', line: 0.6, shade: false },
+  { d: rrect(-25, 25.6, 34, 5.2, 2.6), zone: '#6f1f39', light: false },
+  { d: join(rrect(-31, -1.6, 6, 3.2, 1.6), rect(-26, -1.2, 42, 2.4)), zone: '#d9a83a' },
+  { d: 'M14 -1.2C20 -2 26 -6 30 -9V9C26 6 20 2 14 1.2Z', zone: '#e6b84a' },
+  { d: join(circle(-12, 0, 2), circle(4, 0, 2)), zone: '#c9902a', light: false },
+]);
+/** The call: three short sound arcs off a horn's bell (light, drawn flat), centred on the bell. */
+part('vig.call', [{ d: join(arcBand(0, 0, 6, 8, -40, 40), arcBand(0, 0, 12, 14.2, -34, 34), arcBand(0, 0, 18, 20.4, -28, 28)), zone: 'white', line: 0, shade: false, light: false }]);
+/** Great Magnet: an industrial lifting magnet, an iron drum wound with copper on its crane chain. The drum's face at y 0. */
+part('vig.liftmag', [
+  { d: join(...[-40, -32, -24, -16].map((y) => ellipse(0, y, 2.4, 4.4))), zone: '#4a4f55', light: false, shade: false },
+  { d: join(poly([-4, -12, 4, -12, 2, -16, -2, -16]), rect(-1, -18, 2, 6)), zone: '#3e3b3a' },
+  { d: 'M-20 -2V-8C-20 -11 -16 -13 -10 -13H10C16 -13 20 -11 20 -8V-2Z', zone: '#555a60' },
+  { d: rrect(-21, -7, 42, 4.4, 1.6), zone: '#b06a3b' },
+  { d: rrect(-22, -2, 44, 4, 1.4), zone: '#3e3b3a' },
+  { d: rrect(10, -15, 7, 4, 1), zone: '#2f2b2a', light: false },
+]);
+/** A soldier's rifle in flight: a walnut stock and an iron barrel, muzzle at +x (48 lu long, centred). */
+part('vig.rifle', [
+  { d: 'M-24 -1.4L-6 -2.2V2.2C-10 2.4 -14 3 -18 5.4C-21 7 -24 6 -24 3Z', zone: '#8a5a34' },
+  { d: join(rect(-8, -2.6, 32, 2.2), rect(22, -4, 1.4, 1.6)), zone: '#4a4f55' },
+  { d: rect(-6, -0.6, 22, 2.4), zone: '#7a4e2c' },
+  { d: 'M-5 2.4C-5 5 -2 5.6 -1 3.6', zone: '#3e3b3a', light: false, shade: false },
+]);
+/** Sharpshooter: the rifle's muzzle reaching into the card from the left (iron barrel, front sight, walnut fore-end). Muzzle at 0. */
+part('vig.barrel', [
+  { d: 'M-60 1.4H-22C-20 1.4 -18 3.6 -20 5H-60Z', zone: '#7a4e2c' },
+  { d: join(rect(-60, -2, 60, 3.4), rect(-4, -4.4, 1.6, 2.6)), zone: '#4a4f55' },
+  { d: join(rect(-36, -2.4, 2, 4.2), rect(-12, -2.4, 2, 4.2)), zone: '#c9a227', light: false },
+]);
+/** A shako knocked flying: a tall dark-blue cap, a brass plate, a red pompom and a black peak (centred). */
+part('vig.shako', [
+  { d: poly([-7, 9, -8, -9, 8, -9, 7, 9]), zone: '#283a5e' },
+  { d: 'M-9 8C-4 10 4 10 11 8L10 12C3 13 -4 12 -9 10Z', zone: '#1f1d1d', light: false },
+  { d: rect(-8.4, -10, 16.8, 2.2), zone: '#c9a227', light: false },
+  { d: blob([0, -1.6, 3.6, 0.6, 2.6, 5, -2.6, 5, -3.6, 0.6], 0.8), zone: '#d9b347', line: 0.6 },
+  { d: circle(0, -13.4, 3.4), zone: '#c0392b' },
+]);
+/** Smoke Screen: a cannon's bronze muzzle poking out of the smoke (+x), the swell and the muzzle ring. */
+part('vig.muzzle', [
+  { d: 'M-30 -5.6H8C10 -5.6 11 -7 13 -7H16V7H13C11 7 10 5.6 8 5.6H-30Z', zone: '#a57a3c' },
+  { d: rect(-6, -6.8, 3, 13.6), zone: '#8a6230', light: false },
+  { d: ellipse(16, 0, 1.6, 5.2), zone: '#2a2522', line: 0.6, shade: false, light: false },
+]);
+/** Great Bell: the belfry (box units): two oak posts, a crossbeam and a shingled ridge, open below. */
+part('vig.belfry', [
+  { d: join(rect(18, 26, 6, 54), rect(76, 26, 6, 54), poly([16, 78, 26, 78, 21, 66]), poly([74, 78, 84, 78, 79, 66])), zone: '#7a5a3e' },
+  { d: rrect(14, 22, 72, 7, 2), zone: '#6a4c34' },
+  { d: poly([10, 23, 50, 8, 90, 23]), zone: '#8e4a36' },
+  { d: join(...[24, 36, 50, 64, 76].map((x) => limb(x, 23 - (x < 50 ? (x - 10) * 0.37 : (90 - x) * 0.37) + 2, 0.5, x, 22.4, 0.5))), zone: '#6e382a', line: 0, shade: false, light: false },
+]);
+/** The bell hung by its yoke (origin at the yoke, so it can swing): bronze, its lip and the clapper. */
+part('vig.bellHung', [
+  { d: join(rrect(-12, -2, 24, 4.4, 2), rect(-2, 1, 4, 4)), zone: '#5e4d3f' },
+  { d: 'M-10 6C-10 4 -5 3 0 3C5 3 10 4 10 6L12 24C15 26 16 29 16 31L-16 31C-16 29 -15 26 -12 24Z', zone: '#b07a52' },
+  { d: rrect(-17, 28, 34, 5, 2.4), zone: '#7d5238', light: false },
+  { d: join(limb(0, 22, 1.2, 3, 36, 1.2), circle(3.4, 37, 3)), zone: '#4a4f55' },
 ]);
 
 const it = (p: string, x: number, y: number, s = 1, r = 0, o: Partial<VignetteItem> = {}): VignetteItem => ({ p, x, y, s, r, ...o });
@@ -121,7 +237,19 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   // ---- Stone ----
   rockslide: {
     age: 'stone',
-    items: [shadow(58, 76), ...dust(14, 2.0), it('fx.p.slab', 32, G - 12, 1.5, -20), it('fx.p.slab', 70, G - 17, 2.1, 15), it('fx.p.slab', 50, G - 34, 1.3, 40), it('proj.rock', 88, G - 6, 1.3, 0), it('proj.rock', 20, G - 30, 1.1, 30)],
+    items: [
+      it('vig.crag', 0, 0, 1),
+      it('fx.p.dust', 38, 30, 1.1, 0, { a: 0.85 }),
+      light('vig.tumble', 52, 38, 0.9, 10),
+      it('fx.p.slab', 52, 38, 1.35, 35),
+      light('vig.tumble', 74, 60, 1.1, 30),
+      it('fx.p.slab', 74, 60, 1.8, -20),
+      it('proj.rock', 64, 30, 1.2, 40),
+      it('proj.rock', 88, 46, 1.0, 0),
+      shadow(78, 30, 0.28),
+      ...dust(88, 1.3),
+      it('proj.rock', 90, G - 3, 1.3, 20),
+    ],
   },
   meteor_shower: {
     age: 'stone',
@@ -170,7 +298,16 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   stampede: {
     age: 'stone',
-    items: [shadow(56, 70, 0.36), ...dust(14, 2.2), it('fx.p.aurochs', 46, 66, 1.6, 0, { a: 1.35, tint: 0x5e4230, tintAmount: 0.78 })],
+    items: [
+      shadow(36, 40, 0.26),
+      ...dust(12, 1.3, 0.85),
+      it('vig.aurochs', 34, G - 14, 0.7, 0, { tint: 0x2a2018, tintAmount: 0.25 }),
+      shadow(58, 56, 0.36),
+      ...dust(22, 1.8),
+      it('fx.p.clod', 26, G - 20, 1.1, 20),
+      it('fx.p.clod', 16, G - 12, 0.9, -30),
+      it('vig.aurochs', 56, G, 1.0),
+    ],
   },
   // ---- Bronze ----
   tidal_wave: {
@@ -205,7 +342,20 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   aegis: {
     age: 'bronze',
-    items: [light('fx.p.groundRing', 50, G - 1, 0.8, 0, { sy: 0.3, a: 0.6, tint: 0xb8863b, tintAmount: 0.7 }), it('fx.p.aegis', 50, 50, 2.6)],
+    items: [
+      shadow(50, 84, 0.3),
+      it('vig.dory', 24, 46, 1.0, 14),
+      it('vig.dory', 48, 44, 1.0, 14),
+      it('vig.dory', 72, 46, 1.0, 14),
+      it('vig.aspis.a', 25, 56, 1.3),
+      it('vig.aspis.c', 75, 56, 1.3),
+      it('vig.aspis.b', 50, 54, 1.4),
+      it('proj.arrow', 76, 22, 1.3, 150),
+      light('fx.p.flash', 58, 40, 1.05),
+      it('fx.p.spark', 66, 34, 1.3, -40),
+      it('fx.p.spark', 64, 46, 1.1, 20),
+      it('fx.p.spark', 54, 30, 1.0, -100),
+    ],
   },
   sandstorm: {
     age: 'bronze',
@@ -254,11 +404,12 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   great_bell: {
     age: 'medieval',
     items: [
-      light('fx.p.ring', 50, 46, 4.2, 0, { a: 0.45, tint: 0xd4a437, tintAmount: 0.8 }),
-      light('fx.p.ring', 50, 46, 3.0, 0, { a: 0.7, tint: 0xd4a437, tintAmount: 0.8 }),
-      it('vig.bell', 50, 46, 1.55, 0, { pal: 'icon' }),
-      it('fx.p.note', 22, 30, 1.6, -12),
-      it('fx.p.note', 79, 36, 1.4, 12),
+      it('vig.belfry', 0, 0, 1),
+      light('vig.call', 64, 58, 1.3, -10, { a: 0.85, tint: 0xd4a437, tintAmount: 0.6 }),
+      light('vig.call', 36, 58, 1.3, 190, { a: 0.6, tint: 0xd4a437, tintAmount: 0.6 }),
+      it('vig.bellHung', 50, 30, 1.15, -18),
+      it('fx.p.dust', 30, 34, 0.7, 0, { a: 0.8 }),
+      it('fx.p.dust', 70, 36, 0.6, 0, { a: 0.7 }),
     ],
   },
   knights_charge: {
@@ -271,7 +422,7 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   royal_decree: {
     age: 'medieval',
-    items: [light('fx.p.groundRing', 50, G - 1, 0.8, 0, { sy: 0.3, a: 0.6, tint: 0xd4a437, tintAmount: 0.7 }), it('vig.scroll', 50, 50, 1.8, -6, { pal: 'icon' })],
+    items: [light('vig.call', 82, 28, 1.1, -14, { a: 0.9, tint: 0xd4a437, tintAmount: 0.55 }), it('vig.trumpet', 46, 42, 1.22, -14)],
   },
   undermine: {
     age: 'medieval',
@@ -291,7 +442,17 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   smoke_screen: {
     age: 'gunpowder',
-    items: [it('fx.p.smokeLobe', 22, G - 10, 1.8), it('fx.p.smokeLobe', 46, G - 16, 2.4), it('fx.p.smokeLobe', 72, G - 11, 2.0), it('fx.p.smokeLobe', 34, G - 34, 1.9), it('fx.p.smokeLobe', 60, G - 38, 2.1)],
+    items: [
+      it('fx.p.smokeLobe', 34, G - 34, 1.9),
+      it('fx.p.smokeLobe', 62, G - 40, 2.1),
+      it('fx.p.smokeLobe', 82, G - 18, 1.7, 0, { a: 0.9 }),
+      it('fx.p.smokeLobe', 22, G - 10, 1.8),
+      it('fx.p.smokeLobe', 44, G - 12, 2.2),
+      it('vig.muzzle', 62, 44, 1.45),
+      it('fx.p.smokeLobe', 24, 42, 1.7),
+      it('fx.p.smokeLobe', 40, 52, 1.5, 0, { a: 0.95 }),
+      it('fx.p.smokeLobe', 74, G - 6, 1.4, 0, { a: 0.95 }),
+    ],
   },
   boarding_nets: {
     age: 'gunpowder',
@@ -318,7 +479,18 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   sharpshooter: {
     age: 'gunpowder',
-    items: [light('fx.p.beam', 10, 50, 7.2, 0, { sy: 0.5, a: 0.55 }), it('fx.p.reticle', 66, 50, 1.9), light('fx.p.glint', 66, 50, 1.6), it('proj.musket', 48, 50, 1.8)],
+    items: [
+      it('vig.barrel', 30, 62, 1.1, -8),
+      it('fx.p.smokeLobe', 40, 54, 1.0, 0, { a: 0.85 }),
+      it('fx.p.smoke', 34, 58, 1.0, 0, { a: 0.9 }),
+      light('fx.p.muzzleFlash', 31, 60, 1.1, -8),
+      light('fx.p.beam', 40, 57, 3.4, -10, { sy: 0.35, a: 0.6 }),
+      light('fx.p.flash', 72, 46, 0.9),
+      it('fx.p.spark', 78, 42, 1.1, -30),
+      it('fx.p.spark', 76, 52, 0.9, 30),
+      it('vig.shako', 74, 30, 1.25, 28),
+      shadow(74, 18, 0.22),
+    ],
   },
   volley_fire: {
     age: 'gunpowder',
@@ -341,11 +513,21 @@ export const POWER_VIGNETTES: Readonly<Record<string, Vignette>> = {
   },
   field_hospital: {
     age: 'industrial',
-    items: [light('fx.p.groundRing', 50, G - 1, 0.8, 0, { sy: 0.3, a: 0.5, tint: 0xdcd6c8, tintAmount: 0.7 }), it('fx.p.bandage', 50, 58, 2.4, -12), it('fx.p.plus', 28, 34, 1.5), it('fx.p.plus', 70, 28, 1.9), it('fx.p.plus', 76, 56, 1.2)],
+    items: [shadow(38, 60, 0.3), it('vig.tent', 38, G - 2, 1.25), shadow(64, 52, 0.32), it('vig.stretcher', 64, G, 1.1), it('fx.p.bandage', 58, G - 11, 1.3, -6), it('vig.satchel', 86, G, 1.0)],
   },
   great_magnet: {
     age: 'industrial',
-    items: [shadow(50, 40), it('fx.p.magnet', 50, 44, 1.75), it('fx.p.chunk', 22, 66, 1.3, 30, { tint: 0x8d9398, tintAmount: 0.7 }), it('fx.p.chunk', 80, 70, 1.2, -20, { tint: 0x8d9398, tintAmount: 0.7 }), it('fx.p.chunk', 34, 80, 1.0, 60, { tint: 0x8d9398, tintAmount: 0.7 })],
+    items: [
+      it('vig.liftmag', 50, 30, 1.05),
+      light('fx.p.streak', 30, 72, 0.22, 24, { a: 0.6 }),
+      light('fx.p.streak', 68, 66, 0.2, -22, { a: 0.6 }),
+      light('fx.p.streak', 50, 80, 0.2, 0, { a: 0.5 }),
+      it('vig.rifle', 34, 54, 1.0, -36),
+      it('fx.bit.helmBrodie', 66, 50, 2.3, 24),
+      it('fx.p.chunk', 50, 62, 1.1, 30, { tint: 0x8d9398, tintAmount: 0.7 }),
+      it('fx.p.chunk', 44, 40, 0.9, -20, { tint: 0x8d9398, tintAmount: 0.7 }),
+      it('fx.p.chunk', 58, 38, 0.8, 60, { tint: 0x8d9398, tintAmount: 0.7 }),
+    ],
   },
   gun_line: {
     age: 'industrial',

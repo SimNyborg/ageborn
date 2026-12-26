@@ -1364,9 +1364,10 @@ button.ui-chip {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* New is good news, never the destructive red (item 55 ui-11): the unlock kicker's green. */
 .ui-tag--new {
-  background: var(--ui-destructive);
-  color: #fff;
+  background: var(--ui-good);
+  color: var(--ui-ink);
 }
 .ui-tag--gold {
   background: var(--ui-primary);
@@ -1795,6 +1796,19 @@ button.ui-chip {
 }
 .ui-tabs::-webkit-scrollbar {
   display: none;
+}
+/* A strip with more tabs off to a side fades out on that side (item 55 audit 2, ui-6; set by Tabs.tsx). */
+.ui-tabs[data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+.ui-tabs[data-fade-start] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px);
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+.ui-tabs[data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
 }
 .ui-tab {
   position: relative;

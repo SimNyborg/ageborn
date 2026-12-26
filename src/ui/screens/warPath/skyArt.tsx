@@ -28,6 +28,22 @@ const CLOUDS: readonly (readonly [number, number, number][])[] = [
     [20, -17, 14],
     [36, -9, 10],
   ],
+  // a long, low bank that drags its tail
+  [
+    [-42, -5, 7],
+    [-27, -9, 11],
+    [-8, -14, 16],
+    [12, -9, 10],
+    [25, -11, 11],
+    [42, -5, 7],
+  ],
+  // a lopsided tower, still building
+  [
+    [-20, -8, 11],
+    [-4, -19, 16],
+    [5, -30, 14],
+    [19, -13, 12],
+  ],
 ];
 
 let cloudN = 0;

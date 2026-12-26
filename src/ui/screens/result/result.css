@@ -208,7 +208,6 @@
   display: flex;
   gap: 16px;
   min-height: 0;
-  overflow: auto;
 }
 .result__mvp {
   display: flex;
@@ -657,6 +656,17 @@
     display: none;
   }
 }
+/*
+ * Phones (item 55 audit 2, ui-6): the recap shows the four stats that tell the story (time, units trained,
+ * units defeated, base damage); turret kills and evolves step aside, so no row is cut and nothing scrolls inside
+ * the box (4.9). The full six show from 421 px of height.
+ */
+@container ui-root (max-height: 420px) {
+  .result__recap [data-testid='recap-turretKills'],
+  .result__recap [data-testid='recap-evolves'] {
+    display: none;
+  }
+}
 @container ui-root (max-height: 380px) {
   .result__stats {
     gap: 3px;
@@ -714,6 +724,15 @@
 }
 @container ui-root (max-height: 380px) {
   /* The badge, then the four stats that tell the story; turret kills and evolves step aside. */
+  /* Two compact rows of two stats fit the box without running into its padding (ui-6 clip check at 844 x 340). */
+  .result__left:has(.result-level) .result__recap {
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .result__left:has(.result-level) .result__stats li {
+    padding: 0 5px;
+    line-height: 17px;
+  }
   .result__left:has(.result-level) [data-testid='recap-turretKills'],
   .result__left:has(.result-level) [data-testid='recap-evolves'] {
     display: none;
