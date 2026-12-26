@@ -166,7 +166,27 @@ describe('the odds sheet for the longer ladder', () => {
     expect(m.legacyBag).toBe(true);
     const el = show(<OddsSheet model={m} />);
     expect(text(el.querySelector('[data-testid="odds-bag-left"]')!)).toBe('5 of 100 left in your current bag');
-    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('filled before the five tiers');
+    // Release review D4: the size line explains the 100; a bag with no Jade or Platinum slot gets no retired-slot line
+    expect(m.bagOldSize).toBe(true);
+    expect(m.bagRetired).toEqual([]);
+    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toBe(
+      'Your current bag was started when a bag held 100 capsules, so it finishes with that mix. The next bag holds 200.',
+    );
+    expect(el.querySelector('[data-testid="odds-bag-retired-jade"]')).toBeNull();
+    expect(el.querySelector('[data-testid="odds-bag-retired-platinum"]')).toBeNull();
+  });
+
+  it('a 100 bag that still holds a Jade slot says both, each in its own line (release review D4)', () => {
+    const s = midGameSave(content);
+    const legacy = { ...s, capsules: { ...s.capsules, bag: [0, 3, 6], bagSize: 100 } };
+    const m = oddsModel(content.capsules, content.rarities, legacy, true);
+    expect(m.bagRetired).toEqual([{ tier: 'jade', grants: 'silver' }]);
+    const el = show(<OddsSheet model={m} />);
+    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('held 100 capsules');
+    expect(text(el.querySelector('[data-testid="odds-bag-retired-jade"]')!)).toBe(
+      'Your current bag still has Jade slots from before the five tiers. They open as Silver, and the counts above include them.',
+    );
+    expect(el.querySelector('[data-testid="odds-bag-retired-platinum"]')).toBeNull();
   });
 
   it('says so while a 200 bag from before the five tiers still holds a Jade or Platinum slot (item 55 P1)', () => {
@@ -174,10 +194,16 @@ describe('the odds sheet for the longer ladder', () => {
     const old = { ...s, capsules: { ...s.capsules, bag: [0, 2, 3, 5], bagSize: 200 } };
     const m = oddsModel(content.capsules, content.rarities, old, true);
     expect(m.legacyBag).toBe(true);
+    expect(m.bagOldSize).toBe(false);
     expect(m.bag.map((r) => [r.tier, r.leftInBag])).toEqual([['clay', 1], ['bronze', 0], ['silver', 2], ['gold', 0], ['aeon', 1]]);
     const el = show(<OddsSheet model={m} />);
-    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toBe(
-      "Your current bag was filled before the five tiers. Its Jade slots open as Silver and its Platinum slots as Aeon; the counts above include them.",
+    // no size line for a 200 bag; one line per retired tier it still holds
+    expect(el.querySelector('[data-testid="odds-bag-legacy"]')).toBeNull();
+    expect(text(el.querySelector('[data-testid="odds-bag-retired-jade"]')!)).toBe(
+      'Your current bag still has Jade slots from before the five tiers. They open as Silver, and the counts above include them.',
+    );
+    expect(text(el.querySelector('[data-testid="odds-bag-retired-platinum"]')!)).toBe(
+      'Your current bag still has Platinum slots from before the five tiers. They open as Aeon, and the counts above include them.',
     );
   });
 
@@ -214,7 +240,9 @@ describe('the odds sheet for the longer ladder', () => {
     let el = show(<LadderNotice tiers={tiers} onClose={() => (closed += 1)} />);
     // Item 55 P1: the card now says what the five-tier ladder changed for this save, in one line.
     expect(text(el.querySelector('#cap-notice-title')!)).toBe('Five capsule tiers');
-    expect(text(el)).toContain('Jade and Platinum are retired. Unopened ones open as Silver and Gold with every card.');
+    // Release review D11: a capsule already earned keeps every card; the retired tiers' rewards come as Silver and Aeon
+    expect(text(el)).toContain('Jade and Platinum are retired. Yours show as Silver and Gold now, with the same cards inside, so you lose nothing.');
+    expect(text(el)).toContain('New Jade rewards come as Silver, Platinum ones as Aeon.');
     expect(el.querySelectorAll('svg').length).toBeGreaterThanOrEqual(5);
     expect(el.querySelector('[data-testid="capsule-ladder-legacy"]')).toBeNull();
     act(() => (el.querySelector('[data-testid="capsule-ladder-notice-close"]') as FakeElement).click());

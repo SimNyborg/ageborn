@@ -32,6 +32,13 @@ export interface BotProfile {
    */
   arena?: number;
   matchesPlayed?: number;
+  /**
+   * A procedural AI Commander (a labelled one, or a found player): it plays a ladder General's brain
+   * (`generalId` is that General) but is not that General, so a General's own touches stay off (Ada & Ivo's weight
+   * swap at every evolve, item 55 design-4). Set by `botProfile` for a `personalityOf` profile; absent otherwise.
+   * Not part of any hash (release review D5).
+   */
+  commander?: boolean;
 }
 
 /**

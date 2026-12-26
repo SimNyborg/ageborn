@@ -8,10 +8,10 @@
  * It counts as a blocking overlay while it is up, so Home's Battle loses its pulse and its ceremonies wait (U1, U13).
  */
 import { createPortal } from 'preact/compat';
-import { useContext, useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CloseIcon } from '../../components/icons';
-import { PortalContext, useKit } from '../../components/kit';
+import { usePortalHost, useKit } from '../../components/kit';
 import { trapTab } from '../../components/keys';
 import { useBlockingOverlay } from '../../components/overlay';
 import { pushBackHandler } from '../../history';
@@ -22,13 +22,16 @@ import { FounderWall } from './FounderWall';
 export function FounderWelcome(p: { onClose: () => void }) {
   const { content, t } = useUi();
   const kit = useKit();
-  const portal = useContext(PortalContext);
+  // Mounts once, straight into the UI root, even in the app's first render (release review D7)
+  const host = usePortalHost();
+  const ready = host !== undefined;
   const card = useRef<HTMLDivElement>(null);
   const onClose = useRef(p.onClose);
   onClose.current = p.onClose;
   useBlockingOverlay(true);
 
   useEffect(() => {
+    if (!ready) return undefined;
     const before = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
     card.current?.querySelector<HTMLElement>('[data-testid="founder-welcome-play"]')?.focus();
     const off = pushBackHandler(() => {
@@ -39,7 +42,7 @@ export function FounderWelcome(p: { onClose: () => void }) {
       off();
       if (before && typeof before.focus === 'function') before.focus();
     };
-  }, []);
+  }, [ready]);
 
   const total = content.founder.hands.length;
   const layer = (
@@ -83,5 +86,6 @@ export function FounderWelcome(p: { onClose: () => void }) {
     </div>
   );
   // Over the tab bar too, like every modal (the same portal layer)
-  return portal.current ? createPortal(layer, portal.current) : layer;
+  if (!ready) return null;
+  return host ? createPortal(layer, host) : layer;
 }

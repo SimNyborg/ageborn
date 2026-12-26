@@ -802,6 +802,7 @@
       "conquestFold": {
         "title": "Conquest is part of the War Path now",
         "body": "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+        "bodyWithWins": "Your Conquest stars moved to each General's level on the map. With the stars you won there, they count toward the Conqueror chests.",
         "chestTitle": "Conqueror chest",
         "chestBody": "Your stars on the nine Conqueror levels of the War Path have already filled this chest.",
         "chestBodyMany": "Your stars on the nine Conqueror levels of the War Path have already filled these chests.",

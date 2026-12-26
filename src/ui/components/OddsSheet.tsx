@@ -147,11 +147,16 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           <p class="ui-odds__note" data-testid="odds-bag-left">
             {t('ui.odds.bagLeftTotal', { n: m.bagLeftTotal, size: m.bagTotal })}
           </p>
-          {m.legacyBag ? (
+          {m.bagOldSize ? (
             <p class="ui-odds__note" data-testid="odds-bag-legacy">
-              {t('campaign.odds.bagLegacy')}
+              {t('campaign.odds.bagOldSize', { n: m.bagTotal, size: m.bagSize })}
             </p>
           ) : null}
+          {m.bagRetired.map((r) => (
+            <p key={r.tier} class="ui-odds__note" data-testid={`odds-bag-retired-${r.tier}`}>
+              {t('campaign.odds.bagRetired', { old: t(capsuleTierShortKey(r.tier)), now: t(capsuleTierShortKey(r.grants)) })}
+            </p>
+          ))}
 
           <h3>{t('ui.odds.pityTitle')}</h3>
           <ul class="ui-odds__pity">

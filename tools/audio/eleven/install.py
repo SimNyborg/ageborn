@@ -13,8 +13,11 @@ has heard it, so it does not touch the shipped manifest (`src/audio/assets.gen.t
   without a loop window. They stay out of `public/` and the manifest (nothing plays them, so they would only be deploy
   weight; release review F13) until a menu pool (`music.ts`) plays them;
 - each announcer line (`--announcer`, P7: the owner's voice B; `three`, `two`, `one`, `fight`, `victory`, `defeat`,
-  `legendary`) becomes `public/audio/eleven/announce_<line>.<hash>.ogg` (mono Opus 64 kbps, as the narrator's lines)
-  and `.m4a` (AAC 48 kbps), with its text and language (`<line>.json` beside the master);
+  `legendary`) becomes `announce_<line>.<hash>.ogg` (mono Opus 64 kbps, as the narrator's lines) and `.m4a` (AAC
+  48 kbps), with its text and language (`<line>.json` beside the master). Until a hook says them
+  (docs/requests/p7-announcer-hooks.md) they wait in `tools/audio/eleven/announcer/` with an `announcer.json` index
+  and stay out of `public/` and the manifest, as the menu takes do (audio release pass A6). `--ship-announcer` puts
+  them in `public/audio/eleven/` and `ELEVEN_ANNOUNCER`, for the change that lands the hooks;
 - `src/audio/eleven.gen.ts` lists them in the shipped manifest's shapes, plus each cue's level trim (dB, in place of
   `FILE_GAIN_DB`) so the new cue plays as loud in the game as the one it stands in for.
 
@@ -22,7 +25,7 @@ has heard it, so it does not touch the shipped manifest (`src/audio/assets.gen.t
 these files. Stale files of this script (an earlier hash) are deleted.
 
 Usage: python install.py --sfx <masters/sfx> --music <cue=master.wav[:gainDb]> ... [--menu-take <name=take.wav> ...]
-       [--announcer <line=line.wav> ...] [--root <repo>]
+       [--announcer <line=line.wav> ...] [--ship-announcer] [--root <repo>]
 """
 from __future__ import annotations
 
@@ -148,6 +151,19 @@ def install_announcer(specs: list[str], out_dir: Path) -> dict:
     return files
 
 
+def hold_announcer(specs: list[str], out_dir: Path) -> None:
+    """The announcer lines while no hook says them: next to the tools with an index, stale hashes pruned (A6)."""
+    if not specs:
+        return
+    out_dir.mkdir(parents=True, exist_ok=True)
+    old = {p.name for p in out_dir.glob("announce_*")}
+    files = install_announcer(specs, out_dir)
+    index = {line: {**f, "src": Path(f["src"]).name, "alt": Path(f["alt"]).name} for line, f in files.items()}
+    (out_dir / "announcer.json").write_text(json.dumps(index, indent=2) + "\n")
+    for name in old - {f["src"] for f in index.values()} - {f["alt"] for f in index.values()}:
+        (out_dir / name).unlink()
+
+
 def ts(v) -> str:
     return json.dumps(v)
 
@@ -166,6 +182,8 @@ def write_manifest(path: Path, sheets: dict, entries: dict, music: dict, gains: 
         " *   `tools/audio/eleven/takes/` until a menu pool plays them (release review F13).",
         " * - `ELEVEN_ANNOUNCER`: the announcer's lines in the owner's voice B (P7), each with its text and language; the audio",
         " *   service plays them on the voice bus (`announce`), where the countdown, the result and the reveal ask for them.",
+        " *   Empty until those hooks land: the lines wait in `tools/audio/eleven/announcer/` (`install.py --ship-announcer`",
+        " *   lists them here and puts them in `public/`; audio release pass A6).",
         " */",
         "import type { MusicFile, SfxFileEntry, SfxSheetFile } from './assets.gen';",
         "",
@@ -206,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--music", nargs="*", default=[], help="cue=path/to/master.wav[:gainDb]")
     ap.add_argument("--menu-take", nargs="*", default=[], help="name=path/to/whole_take.wav (master_music.py --whole)")
     ap.add_argument("--announcer", nargs="*", default=[], help="line=path/to/line.wav (a line.json beside it: seconds, text, lang)")
+    ap.add_argument("--ship-announcer", action="store_true", help="ship the announcer lines (public/ and the manifest) once a hook says them")
     ap.add_argument("--root", type=Path, default=ROOT)
     args = ap.parse_args(argv)
     out_dir = args.root / "public" / "audio" / "eleven"
@@ -214,7 +233,12 @@ def main(argv: list[str] | None = None) -> int:
     music, gains = install_music(args.music, out_dir)
     # The whole takes go next to the tools, not into public/: nothing plays them yet (release review F13).
     install_takes(args.menu_take, args.root / "tools" / "audio" / "eleven" / "takes")
-    announcer = install_announcer(args.announcer, out_dir)
+    # The announcer lines ship only with the hooks that say them (A6); until then they wait next to the tools.
+    if args.ship_announcer:
+        announcer = install_announcer(args.announcer, out_dir)
+    else:
+        hold_announcer(args.announcer, args.root / "tools" / "audio" / "eleven" / "announcer")
+        announcer = {}
     keep = {Path(s["src"]).name for s in sheets.values()} | {Path(s["alt"]).name for s in sheets.values()}
     keep |= {Path(m["src"]).name for m in music.values()} | {Path(m["alt"]).name for m in music.values()}
     keep |= {Path(m["src"]).name for m in announcer.values()} | {Path(m["alt"]).name for m in announcer.values()}

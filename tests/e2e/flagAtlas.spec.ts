@@ -239,7 +239,10 @@ test.describe('Flag Atlas', () => {
     await expect(page.getByTestId('home-profile').first()).toBeVisible({ timeout: 30_000 });
     // the v13 save holds Conquest stars, so the first Home after the fold explains it once (release review F5)
     await expect(page.getByTestId('fold-notice')).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId('fold-notice').locator('.ui-modal__close').click();
+    // It mounts once with focus on its primary, so the keyboard closes it: Escape (release review D7)
+    await expect(page.getByTestId('fold-notice')).toHaveCount(1);
+    await expect(page.getByTestId('fold-notice-open')).toBeFocused();
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('fold-notice')).toHaveCount(0);
     const s = await saveOf(page);
     expect(s.foldNotice?.due).toBe(false);
