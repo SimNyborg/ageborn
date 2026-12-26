@@ -378,7 +378,8 @@ A ground can be rendered denser than the 1x frame's 1.3 px per lu (`grounds.py` 
 ground's density from its width, `groundPxPerLu`, so nothing else changes) and can take a painted pass over the render
 (`GROUND_PAINT`). The Bronze road uses both (D8 of the R4 review): its Cyclopean retaining wall, the largest flat area
 of every Bronze battle, is painted in numpy at 2.0 px per lu (a retina desktop shows the lane at about 1.8 device px
-per lu, a 3x phone at about 2.7; 3440 px stays under the 4096 px texture limit) by `paint_cyclopean_wall`: a power
+per lu, and so does a 3x phone, because the renderer caps the device pixel ratio at 2; 3440 px stays under the 4096 px
+texture limit) by `paint_cyclopean_wall`: a power
 diagram of big block centres with bent joints, chinking stones at the corners, the troops' ink edge on every stone, a
 lit top arris, cel shadow bands, ambient occlusion and an uneven foot, drawn at three times the density and averaged.
 It is seeded like the rest, so a rerun gives the same bytes. Render it alone with

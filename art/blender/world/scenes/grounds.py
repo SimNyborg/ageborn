@@ -1150,7 +1150,8 @@ ARENA_DECOR = {"tar_pits": decor_tar_pits, "frostfang": decor_frostfang, "kingsm
 # -- painted passes over a rendered ground -------------------------------------------------------------------------
 # (D8 of the R4 review) A ground that needs more than the 1x frame's 1.3 px per lu: the Bronze road's Cyclopean wall is
 # the largest flat area in every Bronze battle, so it is rendered at the density a dense screen shows it at (a retina
-# desktop draws the lane at about 1.8 device px per lu, a 3x phone at about 2.7). 2.0 keeps the image 3440 px wide,
+# desktop draws the lane at about 1.8 device px per lu, and so does a 3x phone, since the renderer caps the device pixel
+# ratio at 2: src/app/pixiHost.ts, `maxDpr` in src/render/presets.ts). 2.0 keeps the image 3440 px wide,
 # under the 4096 px texture limit every GPU the game supports has. The game reads a ground's px per lu from its width
 # (`src/visuals/adapters/procedural/backdropView.ts` groundPxPerLu), so the other grounds stay at 1.3 untouched.
 GROUND_PPL = {"bronze_road": 2.0}
@@ -1315,7 +1316,7 @@ def paint_cyclopean_wall(arr, f, G, seed=6210):
     e = np.where((e_foot < rt) & (e < rt), rt - np.sqrt((rt - e_foot) ** 2 + (rt - e) ** 2), np.minimum(e, e_foot))
     nx_ = np.where(use_foot, 0.0, nx_)
     ny_ = np.where(use_foot, 1.0, ny_)
-    # every joint its own width (0.8 to 2.4 lu), wider at the chinks' corners where the blocks don't quite meet
+    # every joint its own width: 0.45 to 1.4 lu by the pair of blocks it parts, then up to 0.25 lu either way by noise
     pair = (np.minimum(i1, i2) * 7919 + np.maximum(i1, i2) * 104729) % 1000
     gap = 0.45 + 0.95 * (pair.astype(np.float32) / 1000.0)
     gap = np.where(use_top | use_foot, 0.35, gap) + (_value_noise(xs, ys, 5.0, seed + 6) - 0.5) * 0.5
