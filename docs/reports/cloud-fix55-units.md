@@ -1,5 +1,9 @@
 # FIX55-UNITS: P2 UNITS, faces to the camera and a head per unit
 
+DONE. Round 2 passed (merge-ready `86988cd920cf1380d7a33ef5bc052a6b752a7de9`); the reviewer's nit is answered in
+`b3086783`. Nothing new on the review or feedback file in the 4 hours after the last push. Left for MOTION-LIB: the
+eight Fleet/Future sheets and the 16 handover stills in `art/blender/handover/fix55-units/portraits/`.
+
 Builder: FIX55-UNITS (cloud), branch `fix55-units` from `origin/main-ipy06f` (`b4be0cc0`). Brief: section 5.2 of
 `docs/design-history/item55-audit-2.md` (art-2 S1, art-7 S2), rules in section 5.0. Sections are added newest first.
 
