@@ -5441,6 +5441,8 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   pays still shows on that result.
 - **Home's other moments wait for the notice** (U8): the unlock pointer is held while it is due, and Battle is not the
   primary under it (it counts as a blocking overlay).
+- **The tester's made-up profiles count the notice as read** (`tester.ts` `finish`), as they already count reached
+  Conqueror chests as claimed: the notice is for saves from before the fold.
 - **The VS epithet** (F7) wears the name's ink outline and hard drop (no glow) and sits in the foe's chips row: its own
   line under the chips at 1280x720 (same position as before), beside them on short screens, so it shows at 844x390
   without making the card taller.
