@@ -7,7 +7,7 @@
  * not import `src/content` (DESIGN B2), so it reads the General table through the contract's untyped
  * `CompiledContent.generals` slot with a runtime shape check, and falls back to the Balanced brain.
  */
-import type { BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
+import type { AgeId, BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
 import { BP } from '@/core';
 import type { SigStyle } from './signatures';
 
@@ -236,6 +236,8 @@ export interface GeneralInfo {
   signatureCards: CardId[];
   neverEvolves: boolean;
   scripted: boolean;
+  /** Item 55 design-4: the weights of the age's twin (Ada & Ivo), by age id; empty for every other General. */
+  ageWeights: Partial<Record<AgeId, Weights>>;
 }
 
 const WEIGHT_KEYS: readonly (keyof Weights)[] = ['aggr', 'turret', 'economy', 'greed', 'patience', 'legendary', 'hold'];
@@ -251,6 +253,17 @@ function readWeights(v: unknown): Weights | null {
     const w = o[k];
     if (typeof w !== 'number' || !Number.isFinite(w)) return null;
     out[k] = w;
+  }
+  return out;
+}
+
+/** A General's per-age weights (item 55 design-4), skipping any age whose set is not seven numbers. */
+function readAgeWeights(v: unknown): Partial<Record<AgeId, Weights>> {
+  if (!v || typeof v !== 'object') return {};
+  const out: Partial<Record<AgeId, Weights>> = {};
+  for (const [age, w] of Object.entries(v as Record<string, unknown>)) {
+    const read = readWeights(w);
+    if (read) out[age as AgeId] = read;
   }
   return out;
 }
@@ -275,6 +288,7 @@ export function readGeneral(content: CompiledContent, id: string): GeneralInfo |
     signatureCards: cards,
     neverEvolves: g.neverEvolves === true,
     scripted: g.scripted === true,
+    ageWeights: readAgeWeights(g.ageWeights),
   };
 }
 
@@ -339,6 +353,9 @@ export interface BotProfileOptions {
   stanceLocked?: boolean;
   /** Last Stand is automatic-only for this side (`training.manualLastStand`), so the bot never fires it. */
   autoLastStand?: boolean;
+  /** Item 58 phase B's floor phase-in (`BotProfile.arena`, `matchesPlayed`): the player's arena and matches played. */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**
@@ -360,5 +377,7 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
     mistakeBonusBp: Math.max(0, Math.trunc(o.mistakeBonusBp ?? 0)),
     weights: g ? { ...g.weights } : { ...BALANCED_WEIGHTS },
     openings,
+    ...(o.arena !== undefined ? { arena: Math.max(1, Math.trunc(o.arena)) } : {}),
+    ...(o.matchesPlayed !== undefined ? { matchesPlayed: Math.max(0, Math.trunc(o.matchesPlayed)) } : {}),
   };
 }

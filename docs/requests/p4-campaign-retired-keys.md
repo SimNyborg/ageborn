@@ -6,6 +6,11 @@ take them out of that set:
 
 - `ui.modesPanel.friendSoon` ("Coming with online play"): ui-12 removed the locked Friend Duel card from the Modes
   panel (`src/ui/screens/warPath/ModesSheet.tsx`); Friend Duel shows only in the online dev mock, where it has no lock.
+- `ui.notice.capsuleLadder.title` and `.body` ("Two new capsule tiers" and its body), `ui.odds.bagLegacy` and
+  `ui.odds.summitRule`: P1 (five capsule tiers, Jade and Platinum retired) replaced them with
+  `campaign.notice.tiers.title`/`.body`, `campaign.odds.bagLegacy` and `campaign.odds.summitRule`. Keep
+  `ui.notice.capsuleLadder.legacy` and `.legacyOne`: the notice card still uses them. Jade and Platinum still have their
+  names in `content.en.json` (`capsuleTier.jade.name`, `capsuleTier.platinum.name`): keep those, the notice names them.
 
 Keys that go quiet while Conquest is folded into the War Path (design-8, `CONQUEST_FOLD_LIVE` on). They stay, because
 the code still uses them with the switch off; please do not delete them, only note them:

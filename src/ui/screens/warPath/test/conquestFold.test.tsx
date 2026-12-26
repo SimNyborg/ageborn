@@ -36,7 +36,7 @@ describe('Conquest folded into the War Path (design-8)', () => {
     expect(CONQUEST_FOLD_LIVE).toBe(true);
   });
 
-  it('a Conqueror level not beaten yet shows the track and its carried stars; the map shows them dull', () => {
+  it('a Conqueror level not beaten yet shows the track and its carried stars; the map shows them outlined', () => {
     // Stone L1-L9 beaten, so the Stone boss (Pip: 3 Conquest stars) is the current node and on screen.
     const s = atStoneBoss();
     expect(carriedStars(s, content)[PIP]).toBe(3);

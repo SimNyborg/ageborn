@@ -31,6 +31,7 @@ import { duplicateDustOf, firstOfTierFlag, grantOpened } from '../cosmetics';
 import { unlockTitles } from '../titles';
 import { betterFoil } from './foil';
 import { advancePity } from './pity';
+import { heldCapsule } from './retire';
 import { scriptFor } from './script';
 import { fillEmptySlot } from '../warplan';
 import { copiesStillNeeded } from '../economy';
@@ -59,8 +60,11 @@ export function strikeCounts(t: Pick<Content, 'capsules'>, start: CapsuleTier, t
 }
 
 export function openCapsuleWith(s: SaveDoc, id: string, t: Content): { save: SaveDoc; reveal: CapsuleReveal } {
-  const cap = s.capsules.pending.find((p) => p.id === id);
-  if (!cap) throw new Error(`meta: no pending capsule "${id}"`);
+  const found = s.capsules.pending.find((p) => p.id === id);
+  if (!found) throw new Error(`meta: no pending capsule "${id}"`);
+  // Item 55 P1: a capsule of a retired tier opens as the live tier it holds (the tick relabels the tray
+  // once; this covers a save opened before that tick).
+  const cap = heldCapsule(t, found);
   const maxLevel = t.economy.maxLevel;
   const pool = poolOf(t, arenaOf(s, t).dropAges, s.arenaIndex);
   // As in the roll: a card already inside an unopened capsule is on its way, so it needs no

@@ -22,7 +22,7 @@
  * item plus `exclusiveCompleteDust` (the cosmetic stream, `cosmetics.ts`).
  */
 import type { AgeId, CapsuleContents, CapsuleStack, CapsuleTier, CardId, PendingCapsule, SaveDoc, SkinId } from '@/contracts';
-import { ageCapsuleStacksFor, capsuleTierFor, type CapsuleTierDef, type Content } from '@/content';
+import { ageCapsuleStacksFor, capsuleTierFor, grantedTier, type CapsuleTierDef, type Content } from '@/content';
 import { chanceBp, cloneSfc32, pickWeighted, rngId, type Sfc32State } from '@/core';
 import { AGE_UNLOCK_TIER } from '../rules';
 import { ageCards, arenaOf, cardRarity, isOwned, poolOf, tierIndex, tierOrder } from '../tables';
@@ -174,7 +174,7 @@ export function grantCapsuleAt(
 
   if (kind === 'ageUnlock') {
     age = o.age ?? arena.dropAges[arena.dropAges.length - 1] ?? 'stone';
-    tier = o.tier ?? AGE_UNLOCK_TIER;
+    tier = grantedTier(caps, o.tier ?? AGE_UNLOCK_TIER);
     contents = { stacks: ageUnlockStacks(t, age, owned), amber: 0, dust: 0, skin: null };
   } else if (script) {
     tier = script.tier;
@@ -202,7 +202,8 @@ export function grantCapsuleAt(
     );
     contents = { stacks, amber: copiesTier.amber, dust: 0, skin: null };
   } else {
-    if (o.tier) tier = o.tier;
+    // Item 55 P1: a fixed reward of a retired tier (Jade, Platinum) rolls as the live tier above it.
+    if (o.tier) tier = grantedTier(caps, o.tier);
     else if (kind === 'win') {
       const d = drawFromBag(bag, caps, rng, bagSize);
       tier = d.tier;

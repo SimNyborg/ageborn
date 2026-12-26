@@ -24,7 +24,7 @@ import type {
   SignatureFamily,
   UnitDef,
 } from '@/contracts/content';
-import type { AgeId, CardId, Rarity, RoleGroup } from '@/contracts/ids';
+import type { AgeId, CapsuleTier, CardId, Rarity, RoleGroup } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import { BP, LANE_MLU, MILLI, TICK_MS } from '@/core/fixed';
 import { skinnedVisualId } from '@/core/ids';
@@ -577,6 +577,8 @@ const RaritiesSchema = v.strictObject({
 
 const CapsulesSchema = v.strictObject({
   tierOrder: v.array(TIER),
+  bagCodes: v.array(TIER),
+  retired: v.record(TIER, v.strictObject({ holds: TIER, grants: TIER })),
   tiers: perTier(
     v.strictObject({
       id: TIER, index: nonNeg, stacks: pos, copies: perRarity(pos), guaranteed: v.array(RARITY), rareToLegendaryBp: bp,
@@ -688,6 +690,10 @@ const LoadoutSchema = v.strictObject({
   powers: v.strictObject({ home: v.nullable(id), field: v.nullable(id) }),
 });
 
+const WeightsSchema = v.strictObject({
+  aggr: pct, turret: pct, economy: pct, greed: pct, patience: pct, legendary: pct, hold: pct,
+});
+
 const GeneralsSchema = v.strictObject({
   order: v.array(GENERAL),
   list: byKeys(
@@ -698,9 +704,9 @@ const GeneralsSchema = v.strictObject({
         'tutorial', 'balanced', 'rusher', 'turtle', 'greedy', 'artillery', 'counters', 'counterPicker', 'powerTiming', 'boss', 'mirror',
       ]),
       tiers: v.nullable(v.tuple([nonNeg, nonNeg])),
-      weights: v.strictObject({
-        aggr: pct, turret: pct, economy: pct, greed: pct, patience: pct, legendary: pct, hold: pct,
-      }),
+      weights: WeightsSchema,
+      // Item 55 design-4: the weights of the twin in charge of each age (Ada & Ivo; absent elsewhere)
+      ageWeights: v.optional(perAge(WeightsSchema)),
       scripted: v.boolean(),
       mirror: v.boolean(),
       warPlan: v.nullable(perAge(LoadoutSchema)),
@@ -796,6 +802,32 @@ const RanksSchema = v.strictObject({
     }),
   ),
   armyKeys: v.record(AGE, key),
+});
+
+// Queue item 35 (design item35 7.1): the founder reward and its switch
+const FounderLookSchema = v.strictObject({ id, nameKey: key });
+const FounderSchema = v.strictObject({
+  phase: v.picklist(['off', 'open', 'closed']),
+  closesAt: v.nullable(v.pipe(v.number(), v.integer())),
+  banner: FounderLookSchema,
+  frame: FounderLookSchema,
+  title: FounderLookSchema,
+  hands: v.pipe(
+    v.array(
+      v.strictObject({
+        wins: pos,
+        amber: nonNeg,
+        banner: v.optional(v.boolean()),
+        title: v.optional(v.boolean()),
+        frame: v.optional(v.boolean()),
+        skinPick: v.optional(v.boolean()),
+      }),
+    ),
+    v.minLength(1),
+  ),
+  skinRarity: v.picklist(['rare', 'epic', 'legendary']),
+  allOwnedDust: nonNeg,
+  placeholderArt: v.boolean(),
 });
 
 const QuestRewardSchema = v.variant('kind', [
@@ -1112,6 +1144,7 @@ export const ContentSchema = v.strictObject({
   cosmetics: CosmeticsSchema,
   feats: FeatsSchema,
   ranks: RanksSchema,
+  founder: FounderSchema,
   warPath: WarPathSchema,
   rosterShape: perAge(
     v.strictObject({
@@ -1919,7 +1952,37 @@ function checkMeta(issues: Issues, c: Content): void {
       issues.check((['common', 'rare', 'epic', 'legendary'] as const).every((r) => w.copies[r] >= prev.copies[r]), p, 'copies rise up the ladder');
     }
   });
-  issues.check(new Set(cap.tierOrder).size === cap.tierOrder.length && cap.tierOrder.length === Object.keys(cap.tiers).length, 'capsules.tierOrder', 'lists every tier once');
+  // Item 55 P1: every tier is either on the ladder or retired, never both; a retired tier's capsule opens as
+  // a live tier its own guarantees cover (it keeps every card), and its fixed rewards and bag slots roll as a
+  // live tier at least that high that still makes the old tier's guarantees.
+  const retired = Object.entries(cap.retired) as [CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }][];
+  issues.check(
+    new Set(cap.tierOrder).size === cap.tierOrder.length &&
+      cap.tierOrder.length + retired.length === Object.keys(cap.tiers).length &&
+      retired.every(([t]) => !cap.tierOrder.includes(t)),
+    'capsules.tierOrder',
+    'lists every tier once (retired tiers outside it)',
+  );
+  const covers = (big: readonly Rarity[], small: readonly Rarity[]): boolean =>
+    (['common', 'rare', 'epic', 'legendary'] as const).every((r) => big.filter((x) => x === r).length >= small.filter((x) => x === r).length);
+  for (const [t, m] of retired) {
+    const p = `capsules.retired.${t}`;
+    const old = cap.tiers[t];
+    const holds = cap.tiers[m.holds];
+    issues.check(cap.tierOrder.includes(m.holds) && cap.tierOrder.includes(m.grants), p, 'maps to live tiers');
+    issues.check(covers(old.guaranteed, holds.guaranteed) && old.stacks >= holds.stacks, p, 'holds: a tier the old contents already meet');
+    issues.check(
+      cap.tierOrder.indexOf(m.grants) >= cap.tierOrder.indexOf(m.holds) && covers(cap.tiers[m.grants].guaranteed, old.guaranteed),
+      p,
+      'grants: a live tier at or above the one it holds, with the old guarantees',
+    );
+    issues.check(cap.bag[t] === 0 && cap.dailyOddsBp[t] === 0, p, 'out of the bag and the Supply odds');
+  }
+  issues.check(
+    new Set(cap.bagCodes).size === cap.bagCodes.length && Object.keys(cap.tiers).every((t) => cap.bagCodes.includes(t as CapsuleTier)),
+    'capsules.bagCodes',
+    'codes every tier once',
+  );
   issues.check(cap.tierOrder.includes(cap.summitAbove), 'capsules.summitAbove', 'is a tier of the ladder');
   cap.script.forEach((s, i) => {
     const p = `capsules.script.${i}`;
@@ -2020,6 +2083,15 @@ function checkMeta(issues: Issues, c: Content): void {
   const serviceFrames = cos.frames.filter((f) => f.rank !== undefined);
   issues.check(cos.banners.length === 8 && codexFrames.length === 8, 'cosmetics', '8 banners and 8 Codex frames (A5.8)');
   issues.check(serviceFrames.length === 9 && serviceFrames.length + codexFrames.length === cos.frames.length, 'cosmetics.frames', '9 service frames (item 9), each frame either Codex or service');
+  // Queue item 35: the founder looks are their own ids, the hands climb, each look is granted once, and the switch
+  // never turns on without a close date or with placeholder art
+  const fo = c.founder;
+  issues.check(!cos.banners.some((b) => b.id === fo.banner.id) && !cos.frames.some((f) => f.id === fo.frame.id) && !cos.titles.some((t) => t.id === fo.title.id), 'founder', 'founder looks are not cosmetics rows');
+  unique(issues, 'founder.looks', [fo.banner.id, fo.frame.id, fo.title.id, ...cos.banners.map((b) => b.id), ...cos.frames.map((f) => f.id), ...cos.titles.map((t) => t.id)]);
+  fo.hands.forEach((h, i) => issues.check(i === 0 || h.wins > fo.hands[i - 1]!.wins, `founder.hands.${i}`, 'wins strictly rise'));
+  for (const look of ['banner', 'title', 'frame', 'skinPick'] as const) issues.check(fo.hands.filter((h) => h[look]).length === 1, 'founder.hands', `exactly one hand grants the ${look}`);
+  issues.check(fo.phase === 'off' || fo.closesAt !== null, 'founder.closesAt', 'set before the switch goes on');
+  issues.check(fo.phase === 'off' || !fo.placeholderArt, 'founder.placeholderArt', 'no placeholder art with the switch on (ai-tells rule 3)');
   // Queue item 9: every service frame is the frame of its rank, and the ranks climb
   const rl = c.ranks.list;
   issues.check(rl.length === 40, 'ranks', '40 ranks (item 9, design 6.2)');

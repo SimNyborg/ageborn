@@ -1466,7 +1466,7 @@ Ladder results:
 | 5 | Iron Front | 1,300 | All | All | IV-VI | 5 | Barbed banner, Jade Capsule |
 | 6 | Neon Harbor | 1,900 | All | All | V-VII | 6 | Neon banner, Jade Capsule |
 | 7 | Orbital Ring | 2,600 | All | All | VI-VIII | 7 | Starfield banner, Gold Capsule (the old Aeon's contents; was Aeon until 2026-09-29) |
-| 8 | Chrono Rift | 3,400 | All | All | VIII-X | 8 | Rift banner, Platinum Capsule (was Aeon until 2026-09-29), Crystal Spire skin; The Warden joins the ladder |
+| 8 | Chrono Rift | 3,400 | All | All | VIII-X | 8 | Rift banner, Platinum Capsule (was Aeon until 2026-09-29), Crystal Spire skin; The Warden joins the Ladder vs AI (Ranked never finds him) |
 
 - An arena changes the ground and weather layer. Skyline layers still follow each player's age.
 - **Age Unlock Capsule:** that age's Support Rare (the Anti-heavy Rare is in the starter kit since build phase H3), plus 4 copies of each of that age's 3 common units.

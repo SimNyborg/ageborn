@@ -79,6 +79,10 @@ describe.each(TESTER_PROFILES)('test profile %s', (kind: TesterProfile) => {
     for (const f of UNLOCK_ORDER) expect(featureOpen(save, t, f), f).toBe(true);
     expect(pendingUnlock(save, t)).toBeNull();
     expect(firstUpgradePending(save)).toBe(false);
+    // its Conquest stars are made up: the fold's Home notice counts as read, and a later tick never brings it back
+    expect(save.conquest.stars).not.toEqual({});
+    expect(save.foldNotice?.due).toBe(false);
+    expect(meta.tickTimers(save, clockAt(NOW)).foldNotice?.due).toBe(false);
   });
 
   it('is marked as a test profile', () => {

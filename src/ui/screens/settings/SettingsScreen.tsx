@@ -40,6 +40,7 @@ import { useUi } from '../context';
 import { arenaOf } from '../model/progress';
 import { isTesterProfile } from '../model/tester';
 import { BoardSettings } from '../board/BoardSettings';
+import { founderCloseDate, founderOf, founderShown } from '../model/founder';
 import { SettingsLiveContext, type SettingsLiveMatch } from './liveMatch';
 
 const BUSES: { bus: Bus; key: string }[] = [
@@ -89,7 +90,7 @@ function LiveBar(p: { live: SettingsLiveMatch; t: (key: string, params?: Record<
 }
 
 export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
-  const { save, content, t, router, services, toasts, now } = useUi();
+  const { save, content, t, locale, router, services, toasts, now } = useUi();
   const s = save.value;
   const st = s.settings;
   // a live match runs under this screen: the bar, and no Import or Reset until it is over
@@ -229,6 +230,8 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               <li>{t('ui.ai.adapts')}</li>
               <li>{t('ui.settings.offline')}</li>
               {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
+              {/* Queue item 35: the founder rule, for everyone, only while the switch is on (design 4.4) */}
+              {founderShown(content) ? <li data-testid="about-founder">{t('founder.about', { date: founderCloseDate(content, locale) })}</li> : null}
             </ul>
             <div class="set-buttons">
               {/* Settings has no primary action (bug hunt 2026-10-01 #27): For parents is a secondary like its neighbours. */}
@@ -467,6 +470,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           }
         >
           <p>{t('ui.settings.resetBody2')}</p>
+          {founderOf(save.value, content) ? <p data-testid="reset-founder">{t('founder.reset.kept')}</p> : null}
           {services.board?.state.value.joined ? <p data-testid="reset-board">{t('ui.board.resetLeave')}</p> : null}
         </Modal>
       ) : null}

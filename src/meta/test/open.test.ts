@@ -170,8 +170,13 @@ describe('openCapsule', () => {
       else expect(cap.startTier).toBe('clay');
       s = o.save;
     }
-    const road = M.grantCapsule(s, 'road', C, clock(), { tier: 'jade' });
-    expect(lastPending(road)).toMatchObject({ tier: 'jade', startTier: 'jade' });
+    const road = M.grantCapsule(s, 'road', C, clock(), { tier: 'silver' });
+    expect(lastPending(road)).toMatchObject({ tier: 'silver', startTier: 'silver' });
+    // Item 55 P1: a fixed reward naming a retired tier rolls as its live tier (Jade as Silver, Platinum as Aeon).
+    const jade = M.grantCapsule(s, 'road', C, clock(), { tier: 'jade' });
+    expect(lastPending(jade)).toMatchObject({ tier: 'silver', startTier: 'silver' });
+    const plat = M.grantCapsule(s, 'road', C, clock(), { tier: 'platinum' });
+    expect(lastPending(plat)).toMatchObject({ tier: 'aeon', startTier: 'aeon' });
   });
 
   it('pity before and after are the counters around this opening (A6.5)', () => {

@@ -1,11 +1,36 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** phases 1-4 pushed, and every FIX section answered up to fix round 2 (a banner that comes up over a caption
-now cuts it; the bubble's edge slots keep inside a notch's safe area; the three nits). Branch `d3-ui` from
-`main-ipy06f` at 6159b8b (M0), with `main-ipy06f` merged in six times (9f9bc0c; ab0539ad with the lead's rulings round
-1; b4be0cc0; f2ba3e4e with C3a; b02b03f6; 63e2e18e).
+**Status:** phases 1-4 pushed; fix round 3 passed (REVIEW-D3V), and both `src/app` requests are applied on
+`main-ipy06f`. This push: the PASS's nit N1, and the War Path's Dive teaching node as a dev patch, with a finding that
+blocks it (Boomsworth never fields the Dive Bomber). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with
+`main-ipy06f` brought in seven times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a;
+b02b03f6; 63e2e18e; e698c8bf, a fast-forward that carries the applied requests).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
+
+## Fix round 3 (REVIEW-D3V): PASS; N1 and the next phase
+
+**N1: the inset probe left the render path.** `TutorialBubble.tsx` (on `main-ipy06f` since the bubble request was
+applied, so this edit is the orchestrator's ask in the PASS note) now reads `readSideInsets` in a `useLayoutEffect`
+keyed on the caption, kept in state; the render only passes the state to `placeFree`. The effect runs before paint, so a
+caption's first placement already has the insets. Checked by mounting the real bubble in the browser over a fake view
+whose subject sits at one edge: with a 47 px notch the left slot starts at x = 55 and the right slot ends at 789 (8 and
+836 without one), and no probe stays in the DOM (`d3-ui/n1-insets-effect-844.webp`). `src/app/test` and
+`src/tutorial` pass (502 tests); typecheck and lint are clean.
+
+**The next PLAN-3 phase: the War Path teaching nodes.** The Future's node (the EMP switch in the City half) waits for
+item 15's region rework, as 6.8 says. The Modern one is written as a dev patch in
+`docs/requests/d3-ui-warpath-dive-node.md` (my reading of question 3, still unanswered): `wp.modern.l02`, Sgt.
+Boomsworth's first Modern level, teaches `dive`, with the tip "The Dive Bomber marks a shadow: move off it, or shoot it
+down." (one line on the phone; `d3-ui/warpath-dive-tip-844.webp`, `-1280.webp`). With the patch applied, typecheck is
+clean and 1,440 tests pass in `src/content`, `src/i18n`, `src/meta` and the War Path UI; it is not committed, since the
+War Path rows stay frozen until the switch-on commit.
+
+**A finding that blocks the node.** In 16 headless matches on drop-3 content (8 seeds each on `wp.modern.l02` and
+`wp.modern.l09`, Boomsworth's own plan at the level's tier and bot level) Boomsworth reached Modern every time and
+never trained the Dive Bomber; a `signatureCards` bias changed nothing in 6 more. A tip about a plane the player never
+meets would mislead, so the request asks the lead to choose: the AI fields it on that level (recommended, then checked
+with the same count), or the node is cut (item 2 of the cut list; the caption and the Info preview still teach Dive).
 
 ## Fix round 2 (REVIEW-D3V): FIX answered
 
@@ -328,6 +353,9 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
   cuts one on screen (fix round 2).
 - Both diffs were regenerated in fix round 2 (the bubble's safe-area insets; the moment's comments) and apply on
   `d3-ui` after the merge of `main-ipy06f` 63e2e18e, alone or together in either order.
+- Both are applied on `main-ipy06f` (fix round 3's PASS note).
+- `docs/requests/d3-ui-warpath-dive-node.md` to the lead, for the switch-on commit: the Dive teaching node on
+  `wp.modern.l02` (a diff for `warPath.ts` and `warpath.en.json`), and the finding that Boomsworth never fields the plane.
 - `docs/requests/sig3-ui-variant-keys.md` to CONTENT-3: `signatureStringKeys` should list the variant keys (a proposed
   diff for `keys.ts` and `drops.ts`), and the `kw.fuse`, `kw.dive` and four variant strings are CONTENT-3's.
 
@@ -338,8 +366,8 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - **The strings** `kw.heal.repair`, `kw.heal.mend`, `kw.summon.decoys`, `kw.summon.brood` (name and rule): CONTENT-3,
   with C3b. Until then a variant chip would show its key; no live screen shows one.
 - **The effects** (the charge, the shadow, the strip, the wall's flicker, the glint): VIEW-3.
-- **The War Path teaching nodes:** not started. They stay a dev patch until the switch-on commit. C3a is on
-  `main-ipy06f` now, so the Fuse and Dive node can be written (the Hermit's needs C3b); question 3 asks the form.
+- **The War Path teaching nodes:** the Dive node is a dev patch in `docs/requests/d3-ui-warpath-dive-node.md`, blocked
+  until Boomsworth fields the Dive Bomber (or cut). The Future's EMP node waits for item 15's region rework.
 
 ## Questions for the lead
 
@@ -347,8 +375,9 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 2. The Fuse beat stages the charge on the Tankette (the age's first armored mech troop), which widens the showcase's
    stage while it plays (the hull is long). The alternative is the training dummy, which keeps the frame but hides the
    ×3 against hulls the card is about. I kept the tank; say if the frame matters more.
-3. The War Path nodes: one Modern node for Fuse and Dive, one Future node for the Hermit's pulse, as PLAN-3 6.8 lists.
-   Confirm I should write them as a patch file in `docs/requests/` (my reading of "a dev patch"), not on a branch.
+3. The War Path nodes (PLAN-3 6.8: Dive in early Modern; the EMP switch in the Future's City half). I wrote the Dive
+   node as a patch file in `docs/requests/` (my reading of "a dev patch"), not on a branch; say if you want it
+   otherwise. It also needs your choice in that request: the AI fields the Dive Bomber on that level, or the node goes.
 4. Drop 1's Stagger line says "Big troops shrug it off", but the sim's size and Brace resist only the push, never the
    spoiled swing (`stagger` in the sim). Drop 1's text must not change here, so I only flag it: should a later drop
    reword it?
@@ -374,6 +403,8 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - the merge of `main-ipy06f` b02b03f6 (clean; both requests still apply).
 - the merge of `main-ipy06f` 63e2e18e (clean) and fix round 2: a moment cuts a caption on screen, the safe-area
   insets in the bubble request, the "ability" and shell lines, the Fuse class note.
+- `c591d9b3` fix round 3's N1: the safe-area insets read in a layout effect; then this report, the Dive node request
+  and three screenshots.
 
 Note for the orchestrator's 18:56 check-in: every item it lists is on `d3-ui` (the Repair glyph and the captions in
 `1bc9237e`, both requests in `0e0fa34b`); the review it quotes was made on 1b699f3, before those were pushed.
@@ -391,5 +422,8 @@ orchestrator. Live play, drop 1, drop 2 and every golden are unchanged (hash-pro
 The phases 3-4 nits are done too (the Reduce Fuse still keeps its tank; no empty "Strong vs"), and the chips now take
 their variant from `kwChipKeys`. Fix round 2 is answered: a banner that comes up over a caption cuts it (checked in a
 running battle), the bubble's edge slots keep clear of a notch (checked with a 47 px safe area), and the three nits are
-done. Remaining: the review of this push; the live check of the bubble once the request is
-applied; the War Path teaching nodes (C3a is in, so they can start); the Future's checks on C3b.
+done. Fix round 3 passed, and both requests are on `main-ipy06f`. This push takes N1 (the inset probe moved into a
+layout effect, checked in the browser) and writes the Dive teaching node as a dev patch, but the node is blocked: in 16
+headless matches Boomsworth never fields the Dive Bomber, so the lead must choose between an AI change and the cut.
+Remaining: the review of this push; the lead's answer on the Dive node; the Future's node after item 15's region
+rework; the Future's checks on C3b.

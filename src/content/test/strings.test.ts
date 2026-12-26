@@ -63,7 +63,8 @@ function referencedKeys(): string[] {
   for (const r of ROLES) keys.push(roleNameKey(r));
   for (const g of GROUPS) keys.push(groupNameKey(g));
   for (const t of TAGS) keys.push(tagNameKey(t));
-  for (const t of c.capsules.tierOrder as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
+  // Item 55 P1: the retired tiers (Jade, Platinum) keep their names for the capsules saves still hold.
+  for (const t of Object.keys(c.capsules.tiers) as CapsuleTier[]) keys.push(c.capsules.tiers[t].nameKey, capsuleTierNameKey(t), capsuleTierShortKey(t));
   for (const k of Object.values(c.capsules.kinds)) keys.push(k.nameKey, capsuleKindNameKey(k.kind));
   for (const a of c.arenas.list) keys.push(a.nameKey);
   for (const id of c.generals.order) {

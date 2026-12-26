@@ -1,7 +1,7 @@
 /**
  * Item 55 P5 (docs/design-history/item55-audit-2.md section 5.5): the VS card of a found player (Ranked, owner
  * decision 2026-10-07). Disclosures name a labelled AI's rule, so a found player shows none (design-2), even when
- * the spec it is handed still carries one.
+ * the spec it is handed still carries one. ui-7's VS call site: a labelled AI's tier pill names tier 0 "Rookie".
  */
 import { content } from '@/content';
 import { i18n } from '@/i18n';
@@ -28,5 +28,17 @@ describe('VS for a found player (item 55 P5)', () => {
     m.unmount();
     m = mount({ routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('warden'), opponent: warden }] });
     expect(text(m.q('[data-testid="vs-disclosures"]')!)).toBe(i18n.t('general.warden.disclosure'));
+  });
+
+  it('ui-7: the tier pill of a labelled AI reads "Rookie" at tier 0 and "Tier IV" at tier 4, never "Tier 0"', () => {
+    const kettle = fixtureOpponent(content, 'general');
+    for (const [tier, want] of [[0, i18n.t('ui.vs.tierRookie')], [4, i18n.t('ui.vs.tier', { tier: 'IV' })]] as const) {
+      m = mount({ routes: [{ id: 'home' }, { id: 'vs', request: fixtureRequest('general'), opponent: { ...kettle, tier } }] });
+      const foe = text(m.q('[data-testid="vs-foe"]')!);
+      expect(foe).toContain(want);
+      expect(foe).not.toContain(i18n.t('ui.vs.tier', { tier: '0' }));
+      m.unmount();
+      m = null;
+    }
   });
 });

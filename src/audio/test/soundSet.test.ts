@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ELEVEN_MENU_TAKES, ELEVEN_MUSIC_FILES, ELEVEN_MUSIC_GAIN_DB, ELEVEN_SFX_FILES, ELEVEN_SFX_SHEETS } from '../eleven.gen';
+import { ELEVEN_ANNOUNCER, ELEVEN_MUSIC_FILES, ELEVEN_MUSIC_GAIN_DB, ELEVEN_SFX_FILES, ELEVEN_SFX_SHEETS } from '../eleven.gen';
 import { altSource, sfxFiles } from '../files';
 import { fileMusic, MUSIC_CUES } from '../music';
 import { createWebAudioService } from '../service';
@@ -133,26 +133,17 @@ describe("the owner's picks from the test batch, for every player (item 55 audit
 // Node's fs, kept out of the browser bundle's import graph (as in `visuals/test/worldHd.test.ts`).
 const nodeMod = async <T>(name: string): Promise<T> => (await import(/* @vite-ignore */ ['node', name].join(':'))) as T;
 
-describe('the paid menu takes, kept in the repository (item 55 audit 2, P7 step 1)', () => {
-  it('holds all four takes whole: no loop window, about 80 s, Opus with an AAC copy, the bytes on disk', async () => {
-    const fs = await nodeMod<{ statSync(path: URL): { size: number } }>('fs');
+describe('the batch ships only what its manifest lists (release review F13)', () => {
+  it('every file in public/audio/eleven is a sheet, cue or announcer line of eleven.gen.ts, and each listed file is there', async () => {
+    const fs = await nodeMod<{ readdirSync(path: URL): string[]; statSync(path: URL): { size: number } }>('fs');
     const root = new URL('../../../', import.meta.url);
-    expect(Object.keys(ELEVEN_MENU_TAKES)).toEqual(['music.menu.take1', 'music.menu.take2', 'music.menu.take3', 'music.menu.take4']);
-    for (const [name, f] of Object.entries(ELEVEN_MENU_TAKES)) {
-      expect(f.src, name).toMatch(new RegExp(`^audio/eleven/${name.replace(/\./g, '\\.')}\\.[0-9a-f]{8}\\.ogg$`));
-      expect(f.alt, name).toMatch(/^audio\/eleven\/.+\.m4a$/);
-      // played through once by the menu pool, so no loop window
-      expect(f.loopStart, name).toBeUndefined();
-      expect(f.loopLength, name).toBeUndefined();
-      expect(f.seconds, name).toBeGreaterThan(75);
-      expect(f.seconds, name).toBeLessThanOrEqual(80);
-      expect(fs.statSync(new URL(`public/${f.src}`, root)).size, name).toBe(f.bytes);
-      expect(fs.statSync(new URL(`public/${f.alt!}`, root)).size, name).toBeGreaterThan(0);
-      // stereo Opus at 48 kbps: about 6 KB a second
-      expect(f.bytes / f.seconds, name).toBeLessThan(7 * 1024);
-    }
-    // nothing in the shipped music points at them yet: the pool comes with the music step
-    const shipped = new Set(Object.values(fileMusic).flatMap((d) => (d.kind === 'file' ? [d.src] : [])));
-    for (const f of Object.values(ELEVEN_MENU_TAKES)) expect(shipped.has(f.src)).toBe(false);
+    const listed = new Set(
+      [...Object.values(ELEVEN_SFX_SHEETS), ...Object.values(ELEVEN_MUSIC_FILES), ...Object.values(ELEVEN_ANNOUNCER)].flatMap((f) => [f.src, ...(f.alt ? [f.alt] : [])]),
+    );
+    const shipped = fs.readdirSync(new URL('public/audio/eleven/', root)).map((n) => `audio/eleven/${n}`);
+    // nothing deploys to Pages that no code can play
+    expect(shipped.filter((f) => !listed.has(f))).toEqual([]);
+    for (const f of listed) expect(fs.statSync(new URL(`public/${f}`, root)).size, f).toBeGreaterThan(0);
   });
 });
+

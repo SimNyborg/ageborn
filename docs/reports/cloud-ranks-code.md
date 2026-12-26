@@ -1,5 +1,9 @@
 # Cloud builder RANKS-CODE: items 9 and 1 (ranks and rating), phases P0-P2
 
+**DONE** (2026-12-25). The switched-on pass round 2 passed (REVIEW-3) and 3cac3b4 is merged into main-ipy06f. The last
+commit fixes the carried copy nit ("New frame · Helm Frame" said frame twice; the label is now "Earned"). The ranks stay
+behind the switch; the switch-on waits for the orchestrator, with item 58's P0 criterion 3 for the rating.
+
 Branch `ranks-code`, from `origin/main-ipy06f` at `03d0b5f6`. Design: `docs/design-history/item9-item1-ranks-and-rating.md`.
 Owner answers of 2026-12-24: the design's recommendation on all five questions.
 
@@ -464,7 +468,7 @@ Design 7.1's P3 ends with "the frames are released and the switch goes on in one
    the release block passes with the switch on.
 2. **Design 6.9's copy pass** on the forty rank names and lines, still the design's drafts (the lead's or the
    owner's call; "Lieutenant" also names War Path's mini-boss role and stays allow-listed until then). REVIEW-3's copy
-   nit belongs here too: "New frame · Helm Frame" says "frame" twice.
+   nit is fixed: the Promoted step's label `ui.rank.newFrame` now reads "Earned", so the row says "Earned · Helm Frame".
 3. **The release itself, as one data change:** `content.ranks.enabled = true` in `src/content/ranks.ts` and `released`
    removed from the nine service frames in `src/content/cosmetics.ts`. Nothing else: the whole suite passes with exactly
    that change (checked in the switched-on round 2 above). Players' counts have run since save v17; on their first load

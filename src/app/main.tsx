@@ -135,7 +135,7 @@ async function start(root: HTMLElement): Promise<void> {
       timeScaleHost: true,
       settings: viewSettings(),
       isMobile,
-      arena,
+      arena: arenas?.list?.[controller.save.peek()?.arenaIndex ?? -1]?.id ?? arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
       autoStart: autoVerdict.start,
       stakes: stakesOn(window.location.search),

@@ -41,6 +41,8 @@ export interface PunishOptions {
   parts: readonly PunishPart[];
   /** Matches per trace cell (two per seed). */
   traceMatches: number;
+  /** The tiers the trace runs on (default 0-II, where the floor's Home defence is new). */
+  traceTiers?: readonly number[];
   /** Matches per guard and Last Stand cell. */
   guardMatches: number;
   /** Matches per A/B cell (the design's 800 detects 3-5 points). */
@@ -96,7 +98,7 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
   const want = new Set(o.parts);
   const withTrace = (r: readonly string[]): string[] => [...new Set([...r, 'trace'])];
   if (want.has('trace')) {
-    for (const t of [0, 1, 2]) {
+    for (const t of o.traceTiers ?? [0, 1, 2]) {
       for (const p of ['new_player', 'cheap_spam'] as const) {
         cells.push({ tag: `trace.live.${p}.${t}`, a: proxy(p), b: bot(t, ['trace']), matches: o.traceMatches, level: o.floorLevel });
         if (o.rules.length > 0) cells.push({ tag: `trace.rules.${p}.${t}`, a: proxy(p), b: bot(t, withTrace(o.rules)), matches: o.traceMatches, level: o.floorLevel });
