@@ -54,6 +54,29 @@ const flag = (o: Opts, key: string): boolean => (o[key] ?? 0) > 0;
 /** A custom player that has nothing left to draw itself (its nested recipe plays as the view's sub-effect). */
 const NOTHING: CustomFx = { update: () => {}, done: true, destroy: () => {} };
 
+/** Plays a nested recipe once `delayMs` has passed, then has nothing left to draw itself. */
+class LaterFx implements CustomFx {
+  private t = 0;
+  done = false;
+
+  constructor(
+    private readonly ctx: CustomFxContext,
+    private readonly recipe: FxRecipe,
+    private readonly delayMs: number,
+  ) {}
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    if (this.t >= this.delayMs) {
+      this.done = true;
+      this.ctx.play(this.recipe, 0, 0);
+    }
+  }
+
+  destroy(): void {}
+}
+
 // ---------------------------------------------------------------------------------------------
 // fx.contact_spark
 
@@ -672,7 +695,11 @@ export function combatFxRecipes(k: FxKit): FxRecipe[] {
         const size = code(ctx.o, 'size', FX_SIZES.length);
         const lite = flag(ctx.o, 'lite');
         const reduce = flag(ctx.o, 'reduce');
-        ctx.play(cached(lands, `${size}|${lite}|${reduce}`, () => landDustRecipe(k, size, lite, reduce)), 0, 0);
+        const recipe = cached(lands, `${size}|${lite}|${reduce}`, () => landDustRecipe(k, size, lite, reduce));
+        // `delayMs` (0-200): a formation's lock dust lands on the slam of its lock-in pose, after the pose's dip
+        const delayMs = Math.max(0, Math.min(200, ctx.o['delayMs'] ?? 0));
+        if (delayMs > 0) return new LaterFx(ctx, recipe, delayMs);
+        ctx.play(recipe, 0, 0);
         return NOTHING;
       },
     },

@@ -7,7 +7,7 @@
  * Settings (hitstop off, reduce motion, shake slider, damage-number mode) are applied by the view when
  * it executes the actions, so the mapper output does not depend on them.
  */
-import type { AbilityDef, AttackDef, CardId, CompiledContent, DmgType, EffectId, PowerDef, SimEvent, Side, SoundId, UnitDef } from '@/contracts';
+import type { AbilityDef, AttackDef, CardId, CompiledContent, DmgType, EffectId, FormationKind, PowerDef, SimEvent, Side, SoundId, UnitDef } from '@/contracts';
 import { msToTicks, ticksToMs, type CosmeticRng } from '@/core';
 import { ClashDetector, clashWidth, countNear, type ClashUnit } from './clash';
 import { bitsMat, blowTier, bodySizeOf, heavyBody, hitTier, hitstopFor, LEAP_DEFAULTS, matchSeed, materialOf, shareBp, SIZE_CODE, sparkKind, stuckKindOf, TIER_CODE } from './combatFeel';
@@ -198,6 +198,9 @@ interface Subs {
   fanfare?: SoundId;
 }
 
+/** The formations whose stance pose locks with a dip before its slam (the shield lock, the spear set, the kneel, the square). */
+const SLAM_FORMATIONS: ReadonlySet<FormationKind> = new Set<FormationKind>(['shieldWall', 'phalanx', 'firingLine', 'square']);
+
 interface RuleTarget {
   at: Anchor;
   victim?: number;
@@ -225,6 +228,11 @@ interface RuleTarget {
   pitchBp?: Readonly<Record<string, number>>;
   /** The blow's contact (A5): the rule's particles at the anchor unit play where the blow lands on it. */
   contact?: { from?: number; dir?: 1 | -1 };
+  /**
+   * The rule's particles and sounds start this much later (ms): a formation's lock dust and clack wait for the slam of
+   * the lock-in pose, which opens with a dip (ART-3, REV-MOTION nit 1). Particles read it as the `delayMs` option.
+   */
+  delayMs?: number;
   /**
    * False: the rule plays without its screen kick (review A, S5: a small unit's kill or death kicks only when it is the
    * player's own kill; a big fight's dozens of kills otherwise jitter the screen).
@@ -472,7 +480,7 @@ export class EventMapper {
         count,
         priority: p.priority,
         ...(t.spreadLu !== undefined ? { spreadLu: t.spreadLu } : count > 1 ? { spreadLu: 10 } : {}),
-        ...(t.opts ? { opts: t.opts } : {}),
+        ...(t.opts || t.delayMs ? { opts: { ...(t.opts ?? {}), ...(t.delayMs ? { delayMs: t.delayMs } : {}) } } : {}),
         ...(t.follow ? { follow: true } : {}),
         ...(t.contact && !p.at ? { contact: t.contact } : {}),
       });
@@ -491,6 +499,7 @@ export class EventMapper {
           ...(t.x !== undefined ? { x: t.x, ...(t.noFade ? { noFade: true } : {}) } : {}),
           ...(pitch !== undefined ? { pitchBp: pitch } : {}),
           ...(r.soundVolumeDb ? { volumeDb: r.soundVolumeDb } : {}),
+          ...(t.delayMs ? { delayMs: t.delayMs } : {}),
         });
       }
     }
@@ -1343,11 +1352,13 @@ export class EventMapper {
       case 'formed': {
         // a formation that only changed its membership keeps its band and glyph and does not lock again
         if (!this.sig.formed(ev.side, ev.kind, ev.ids, ev.tick).fresh) return;
-        // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`
+        // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`.
+        // A locking stance's pose opens with a dip, so the dust and the clack land on its slam (REV-MOTION, d3-art nit 1)
         const front = ev.ids[0];
         const u = front !== undefined ? unit(front) : undefined;
         const key = `sig.formed.${ev.kind}`;
-        if (u && front !== undefined && this.has(key)) this.rule(key, { at: { k: 'unit', id: front, part: 'feet' }, opts: { dir: dirOf(ev.side), size: 0, side: ev.side, radius: 50 }, x: u.x, gapKey: String(ev.side) }, out);
+        const delayMs = SLAM_FORMATIONS.has(ev.kind) ? signatureTuning(this.feel).formedSlamMs : 0;
+        if (u && front !== undefined && this.has(key)) this.rule(key, { at: { k: 'unit', id: front, part: 'feet' }, opts: { dir: dirOf(ev.side), size: 0, side: ev.side, radius: 50 }, x: u.x, gapKey: String(ev.side), ...(delayMs > 0 ? { delayMs } : {}) }, out);
         return;
       }
       case 'unformed':

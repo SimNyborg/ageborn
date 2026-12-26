@@ -1,12 +1,59 @@
-READY FOR REVIEW 4e8a421a
+READY FOR REVIEW 8d265da5
 
 # Cloud builder ART-3: report
+
+## Push 3 (8d265da5): the Board Bandit and the Hover Tank
+
+Merged `origin/main-ipy06f` at `17476237` first (MOTION-LIB push 11, the machines' death dust on the contact frame).
+With this push every required item of the brief is done.
+
+| Item | What I did |
+|---|---|
+| Board Bandit (`void_skimmer`) `board_hop` | Rendered from MOTION-LIB's fixed script and installed: `cosmic/void_skimmer.sig.x` (no drop owns it yet; C3b), 123,927 bytes = 121.0 KB, under ART-2's 150.1 KB. 7 frames, [50, 70, 80, 90, 90, 100, 110] ms = 590 ms, one-shot, `impactAt` 0.339 (frame 3, the kick). Crouch, the board pops about 22 lu, the back foot kicks out at the top with a streak and a burst, a squash and dust on landing, ride-out. No clipped frames. Core and `.x` sheets byte-identical after the re-render; the damage file gains only the `board_hop` rows (checked by parsing both sides); `rider` family kept. A trample is instant in the sim, so the length is the view's own, as with `hop_back`. Evidence: `docs/reports/d3-art/board-bandit-board-hop-preview.png` (full and game scale, both teams, silhouettes). |
+| The board hop's view wiring (answer 4) | `SignatureState.trampled` queues the trampler (`kicks`); `updateKicks` plays `board_hop` on it when its view has the pose, once per pass: a trample within `KICK_GAP_MS` (600 ms, the clip's length) of its last kick is the same pass. `board_hop` joins the atlas `CUT_IN_POSES`. Test in `signatures2.test.ts`: two tramples in one pass are one kick and a third a second later is another (fails with the gap at 0); a view without the clip only tramples. The Board Bandit is not in drop 3's content yet, so no scene plays it in a battle. |
+| Hover Tank `charge` | Re-rendered from the fixed script. Core, `.x` and the charge sheet come out the same as installed (the charge PNG differs in 497 of 1,560,576 px, PNG encode noise), so I installed nothing and the live files stay byte-identical. Judged frame by frame: the hull noses down 11 degrees, the rear jets flare in a pulse, a pale dust trail under the rear pads; it reads clearly apart from the walk at game scale. Its speed is the Momentum default (1.5x its walk) because drop 3's content has no Hover Tank timing yet (C3b); when C3b sets one, the clip follows it. The sheet is 268 KB, over ART-2's average, like the Tankette's: per answer 2 I leave it until a size budget fails. A cut to 4 unique frames is possible (the hull bob, the jet pulse and the dust repeat every 4 frames), but the odometer that measures its ground speed runs over 8, so I would not do it without a request. Evidence: `docs/reports/d3-art/hover-tank-charge-preview.png`. |
+| Nit 1 of push 2 (the relock dust beside two or three carriers) | I staged three Sandbag Carriers with a Mortar Team against three rifle troops in a temporary local copy of `r.sandbag` (not committed) at 844x390. In the brawl the hit puffs and the mortar's ring and cloud are far bigger than the carriers' slam dust, which reads as part of each relock, not as noise. I kept the relock dust. |
+
+**Checks:** typecheck and lint clean; the whole suite 581 files, 11438 passed, 3 skipped; `npm run build` clean.
+
+**Not done (optional, only after this set is reviewed):** Dive Bomber `dive`, Ghillie Sniper `aim`, Sticky Bomber
+`detonate`, Strafer `strafe`, Dish Crawler `aim`, Moonlings `hop_back`, the Drone Carrier `deck` anchor.
+
+## Push 2 (854ba452): the answers and nits on push 1
+
+Merged `origin/main-ipy06f` at `6b8839a3` first. MOTION-LIB's ground-dust push is still not on it, so the Board Bandit
+and the Hover Tank still wait (and with them the board hop request, which I now apply myself once the clip exists).
+
+| Item | What I did |
+|---|---|
+| Answer 1, primed anchors (route 1) | `primed_anchors.py` writes `src/render/primedAnchors.gen.ts`; the `visuals` copy is gone. `signatureFeel.ts` imports it and `PRIMED_ANCHORS` is now that table (the export stays: `signatures3.test.ts` reads it). `--check` passes. At game scale the glint sits on the bomb, the coil, the halo hub, the Strafer's nose and the Sky Hermit's orb: `docs/reports/d3-art/primed-glints-844.png`, `primed-glints-1280-zoom.png`. |
+| Answers 2 and 3 | Tankette sheets left as shipped; no Lite PNG. |
+| Nit 1, lock dust on the slam | `formedSlamMs` (80 ms, signature tuning, validated) delays a locking formation's dust and clack (`shieldWall`, `phalanx`, `firingLine`, `square`; the pack's howl does not wait). The mapper passes it as `RuleTarget.delayMs` (sounds get `delayMs`, particles the `delayMs` option) and `fx.land_dust` honours it (0-200 ms). The atlas view now cuts into a pose while its lock plays instead of dissolving the last frame over the dip and the slam; a hold taken back after an action still dissolves. Tests: `signatures.test.ts` (the delay, and none for the pack), `combatFx.test.ts` (the dust waits), `kneelShot.test.ts` (no ghost over a lock; the test fails without the change). |
+| Nit 2, the Sandbag Carrier's sack jump | A stance sheet can say `relock: true` in its clip meta, and the atlas view then locks it again after an action, as it already did for the kneel and the Square. The Sandbag Carrier's `shield_lock` says so: after each shot he lifts the sack and sets it down again (dip, slam with its dust, hold) instead of popping back behind it in two frames. Only the sheet JSON changed; the pose PNGs are byte-identical. Test in `kneelShot.test.ts`, both with and without the flag. Evidence: `docs/reports/d3-art/sandbag-relock-after-shot-844.png` (`r.sandbag`, 50 ms apart). |
+| Nit 3, the Can Opener's drop | The drop now stops at the ground line (blade bottom on the foot line, measured on the preview) and the hold sits level just above it; I kept the overshoot in the body and the orb flash. Sheet 117,004 bytes (114.3 KB). Evidence: `docs/reports/d3-art/can-opener-spear-set-ground-line.png`. |
+
+**One correction to REV-MOTION's nit 1 evidence.** In the `hardlight` dev scene the early dust at the Barrier Trooper's
+feet is the spawn's landing dust (the scene spawns every troop at tick 0 and the cover stance starts at tick 4; the dust
+shows on every spawned troop, the Pulse Troopers too). A Cover troop's stance emits no `formed` event. The `formed` fix
+still applies to every formation's front member, drops 1 and 2 included, which is where the double puff would show in a
+battle.
+
+**Cross-track hunks (approved in the answers):** `src/render/eventMapper.ts`, `feel.config.json`, `feelConfig.ts`,
+`signatureFeel.ts` (tuning default and the anchor table), `src/visuals/adapters/atlas.ts` (cut-in, `relock`),
+`src/visuals/effects/combat.ts` (`fx.land_dust` `delayMs`), and the drop-2 pin in `signatures3.hash.test.ts`: drop 2's
+view digest moves because the clack now carries an 80 ms delay. With `formedSlamMs` 0 the old pin passes unchanged; the
+live pin and both effects digests are unchanged.
+
+**Checks:** typecheck and lint clean; the whole suite 577 files, 11423 passed, 3 skipped; `npm run build` clean. Core
+and `.x` sheets of both re-rendered units byte-identical to the installed ones.
+
+## Push 1 (4e8a421a)
 
 Branch `d3-art`, cut from `origin/main-ipy06f` at `f95ca19b`. Scope: drop 3's pose clips and anchors, PLAN-3 milestone W3
 (`docs/signatures/PLAN-3.md` §6.9, DESIGN A18.17.18). Everything is behind drop 3's switch (off by default): no live clip,
 live sheet, golden, `SIM_VERSION` or save changed.
 
-## Status by item
+### Status by item
 
 | Item | State |
 |---|---|

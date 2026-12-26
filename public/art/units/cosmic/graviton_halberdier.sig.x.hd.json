@@ -3,7 +3,7 @@
   "graviton_halberdier_spear_set_00": {
    "frame": {
     "x": 2,
-    "y": 2,
+    "y": 190,
     "w": 170,
     "h": 291
    },
@@ -26,8 +26,8 @@
   },
   "graviton_halberdier_spear_set_00_team": {
    "frame": {
-    "x": 290,
-    "y": 213,
+    "x": 728,
+    "y": 366,
     "w": 122,
     "h": 200
    },
@@ -51,17 +51,17 @@
   "graviton_halberdier_spear_set_01": {
    "frame": {
     "x": 2,
-    "y": 297,
-    "w": 284,
-    "h": 228
+    "y": 2,
+    "w": 296,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 276,
     "y": 256,
-    "w": 284,
-    "h": 228
+    "w": 296,
+    "h": 184
    },
    "sourceSize": {
     "w": 684,
@@ -74,18 +74,18 @@
   },
   "graviton_halberdier_spear_set_01_team": {
    "frame": {
-    "x": 449,
+    "x": 302,
     "y": 2,
-    "w": 222,
-    "h": 191
+    "w": 228,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 269,
     "y": 246,
-    "w": 222,
-    "h": 191
+    "w": 228,
+    "h": 167
    },
    "sourceSize": {
     "w": 684,
@@ -98,18 +98,18 @@
   },
   "graviton_halberdier_spear_set_02": {
    "frame": {
-    "x": 176,
-    "y": 2,
-    "w": 269,
-    "h": 207
+    "x": 453,
+    "y": 393,
+    "w": 271,
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 275,
     "y": 245,
-    "w": 269,
-    "h": 207
+    "w": 271,
+    "h": 192
    },
    "sourceSize": {
     "w": 684,
@@ -122,18 +122,18 @@
   },
   "graviton_halberdier_spear_set_02_team": {
    "frame": {
-    "x": 552,
-    "y": 569,
-    "w": 205,
-    "h": 180
+    "x": 667,
+    "y": 184,
+    "w": 206,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 271,
     "y": 236,
-    "w": 205,
-    "h": 180
+    "w": 206,
+    "h": 178
    },
    "sourceSize": {
     "w": 684,
@@ -146,18 +146,18 @@
   },
   "graviton_halberdier_spear_set_03": {
    "frame": {
-    "x": 278,
-    "y": 529,
-    "w": 270,
-    "h": 211
+    "x": 176,
+    "y": 393,
+    "w": 273,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 275,
     "y": 245,
-    "w": 270,
-    "h": 211
+    "w": 273,
+    "h": 195
    },
    "sourceSize": {
     "w": 684,
@@ -170,10 +170,10 @@
   },
   "graviton_halberdier_spear_set_03_team": {
    "frame": {
-    "x": 552,
-    "y": 383,
+    "x": 667,
+    "y": 2,
     "w": 207,
-    "h": 182
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +181,7 @@
     "x": 271,
     "y": 236,
     "w": 207,
-    "h": 182
+    "h": 178
    },
    "sourceSize": {
     "w": 684,
@@ -194,18 +194,18 @@
   },
   "graviton_halberdier_spear_set_04": {
    "frame": {
-    "x": 2,
-    "y": 529,
-    "w": 272,
-    "h": 215
+    "x": 176,
+    "y": 190,
+    "w": 274,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 275,
     "y": 245,
-    "w": 272,
-    "h": 215
+    "w": 274,
+    "h": 199
    },
    "sourceSize": {
     "w": 684,
@@ -218,8 +218,8 @@
   },
   "graviton_halberdier_spear_set_04_team": {
    "frame": {
-    "x": 552,
-    "y": 197,
+    "x": 454,
+    "y": 173,
     "w": 209,
     "h": 182
    },
@@ -267,8 +267,8 @@
   "image": "graviton_halberdier.sig.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 768,
-   "h": 752
+   "w": 896,
+   "h": 592
   },
   "scale": "3",
   "ageborn": {
@@ -328,20 +328,20 @@
         106.4
        ],
        [
-        95.6,
-        -7.6
+        100.6,
+        13.6
        ],
        [
-        90.6,
-        9.0
+        91.6,
+        16.4
        ],
        [
-        91.1,
-        7.5
+        92.2,
+        14.8
        ],
        [
-        91.5,
-        5.9
+        92.7,
+        13.3
        ]
       ]
      }

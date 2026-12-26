@@ -31,6 +31,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from './hardlightScreens';
 import { facingOf, gateX } from './layout';
+import { PRIMED_ANCHORS_ART } from './primedAnchors.gen';
 
 // ---------------------------------------------------------------------------------------------
 // Option codes (mirrored from src/visuals/effects/signatureRecipes.ts)
@@ -83,6 +84,11 @@ export interface SignatureTuning {
   chargeLeanDeg: number;
   /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
   lockRippleMs: number;
+  /**
+   * A formation's lock dust and clack wait this long after the stance starts (ms): the lock-in poses open with a dip
+   * (80 ms in every shield lock, spear set and square, 90 ms in the kneel) and slam on their second step.
+   */
+  formedSlamMs: number;
   /**
    * A closed legionary's scutum shudders under a glance (`glance_<role>`, 130 ms, the shield alone; item 45 4.1), at
    * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
@@ -145,6 +151,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
+  formedSlamMs: 80,
   glanceShudder: { on: true, gapMs: 260 },
   formationShow: { afterMs: 250, lingerMs: 500 },
   warCryMuteMs: 600,
@@ -328,6 +335,8 @@ export class SignatureState {
   readonly spots: SigSpot[] = [];
   /** Troops that backstepped since the view last looked (a `hop_back` clip when the view has one). */
   readonly hops = new Set<number>();
+  /** Overrun troops that ran over a troop since the view last looked (a `board_hop` clip when the view has one). */
+  readonly kicks = new Set<number>();
 
   // Drop 3 (A18.17.18): only drop-3 events fill these
 
@@ -388,6 +397,7 @@ export class SignatureState {
 
   trampled(id: number, by: number, tick: number): void {
     this.tumbles.set(id, { tick, by });
+    this.kicks.add(by);
   }
 
   rampaged(id: number, stacks: number, tick: number): void {
@@ -537,6 +547,7 @@ export class SignatureState {
     this.tumbles.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
+    this.kicks.delete(id);
     // drop 3: a carrier that falls takes its charges with it; a fallen diver's mark goes with the sim's `spoiled`
     this.fuses.delete(id);
     this.hands.delete(id);
@@ -702,6 +713,8 @@ export class SignatureOverlay {
   /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
   private clockMs = 0;
+  /** When each Overrun troop last kicked (`clockMs`): one `board_hop` per pass. */
+  private readonly kickedAt = new Map<number, number>();
   private marchPx = 0;
   // Drop 2 (A18.17.17)
   private readonly spotG = new Graphics();
@@ -773,6 +786,7 @@ export class SignatureOverlay {
     this.updateTunnels(gameDt);
     this.updateRampage();
     this.updateHops();
+    this.updateKicks();
     this.drawSpots();
     // drop 3
     this.updateFuses(gameDt);
@@ -1688,6 +1702,25 @@ export class SignatureOverlay {
     }
   }
 
+  /**
+   * Overrun: a view with a `board_hop` clip (the Board Bandit's hop and kick, ART-3) plays it on the trampler, once per
+   * pass: a pass over a packed group tramples several troops within a few ticks, and a restart on each would stutter
+   * the board, so a kick within `KICK_GAP_MS` of the last one is skipped.
+   */
+  private updateKicks(): void {
+    if (this.state.kicks.size === 0) return;
+    for (const [id, at] of this.kickedAt) if (this.clockMs - at >= KICK_GAP_MS) this.kickedAt.delete(id);
+    for (const id of this.state.kicks) {
+      const u = this.host.unit(id);
+      const v = u?.view as (UnitView & PoseView) | undefined;
+      const last = this.kickedAt.get(id);
+      if (!u || u.dying || v?.hasPose?.('board_hop') !== true || (last !== undefined && this.clockMs - last < KICK_GAP_MS)) continue;
+      u.view.play('board_hop');
+      this.kickedAt.set(id, this.clockMs);
+    }
+    this.state.kicks.clear();
+  }
+
   /** Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). */
   private updateHops(): void {
     if (this.state.hops.size === 0) return;
@@ -2035,7 +2068,7 @@ export class SignatureOverlay {
 
   /**
    * Primed (A18.17.18): one shared glint at the card's anchor while its cycle is ready, kept at `primedPx` on screen.
-   * The anchors are the view's own table until ART-3's (`PRIMED_ANCHORS`).
+   * The anchors are ART-3's, measured on the rigs (`PRIMED_ANCHORS`).
    */
   private updatePrimed(gameDt: number): void {
     if (this.state.primed.size === 0 && this.glints.size === 0) return;
@@ -2069,6 +2102,9 @@ export class SignatureOverlay {
   }
 }
 
+/** The Board Bandit's `board_hop` is 590 ms (ART-3): a trample within this long of its last kick is the same pass. */
+const KICK_GAP_MS = 600;
+
 /** Where a second and third charge sit on a hull beside the first (lu, facing +x; the first sits at the hit centre). */
 const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -2077,18 +2113,12 @@ const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
 ];
 
 /**
- * The primed glint's anchor per card (A18.17.18: one anchor per primed card), until ART-3's anchors exist: from the
- * view's hit centre, as shares of the body height (x along its facing, y up). The bomb under the Dive Bomber's belly,
- * the Strafer's nose guns, the EMP Saboteur's backpack coil, the Clock Titan's chest dial, the Sky Hermit's staff tip
- * (and the Grandfather Clock skin's dial, the Clock Titan's own row).
+ * The primed glint's anchor per card (A18.17.18: one anchor per primed card), measured on each card's rig by ART-3
+ * (`art/blender/primed_anchors.py`): from the view's hit centre, as shares of the body height (x along its drawn
+ * facing, y up). The bomb under the Dive Bomber's belly, the Strafer's nose guns, the EMP Saboteur's backpack coil,
+ * the Clock Titan's halo hub (the Grandfather Clock skin's too), the orb the Sky Hermit holds out.
  */
-export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = {
-  dive_bomber: [0.04, -0.2],
-  star_fighter: [0.34, -0.02],
-  emp_saboteur: [-0.24, 0.26],
-  chrono_titan: [0.08, 0.12],
-  gravity_sage: [0.36, 0.56],
-};
+export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = PRIMED_ANCHORS_ART;
 
 /** The dead screen's emitter is made at this size (lu) and scaled to each frame's face. */
 const SCREEN_NOMINAL_W = 20;

@@ -5948,6 +5948,48 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
   (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
 
+## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
+
+PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. The decisions:
+- **Drop 1's rename rule, on X2's final matrix (sig2-745cfbe2).**
+  - A named counter that loses gives way to a same-age card that scores ≥ 60 against the card, by theme and then cost.
+  - G2's own scenario stands in only where the matrix has no winner (the Grand Marshal: the Coehorn Crew and the
+    Rocket Cart behind a front).
+  - Where no card fits, the name is dropped.
+  - Never named: a card that names the card back, or a Legendary against a Common.
+  - 22 of the 25 failing names changed.
+- **The Hussar keeps its three names.** No Gunpowder card beats it, on drop 1's matrix too. SIG-CONTENT reads it as
+  live debt, beside the Matriarch's two, with its names as the tuning target; the ruling is the lead's.
+- **The held-back raiders' counters are judged by X2, since they fight what they meet.** Both raiders now name the
+  heavies that beat them, and both pairs stand within melee reach, so the names hold if the raids ship.
+- **Strong lines that named a card that beats them were rewritten,** as drop 1 did: nine lines, each naming only
+  cards it beats on X2 (the Bagpiper names a partner, in the slows' form). A line says "supports" only where no support
+  of its age beats the card; the Carbineer, which loses to the Clockwork Tinker, names the two supports it beats.
+- **No Cover or stagger card's counters changed,** so the bots play as F2e measured. Named counters are presentation:
+  X2's inputs id and drop 2's content hash (`30643b66`) stay, and no hash pin moves.
+- **G3 and G4 are read against drop 1's current matrix (sig1-b0c59377),** not run 1's stale one. On it, the Iron
+  Mantlet–Riveter pair reads 0.918, so on X2's 0.940 drop 2 causes it. It goes back to the lead, with the suggestion to
+  report it with the look-alike pairs.
+- **F2 closes on PLAN-2 8.9's exit once the lead confirms two readings as reported:** the Iron Mantlet–Riveter G4
+  pair (drop-caused, so by item 13 the lead's deviation to make) and the Hussar's G3 row. The owner's list (8.9 step
+  3) waits for that ruling. A number for the pair instead is SIG-CONTENT's suggestion for the first balance window,
+  not a decision.
+
+- **The avatar's Hoplite Helm is an Attic helmet, not a Corinthian** (D9, POLISH-ART): an Attic helmet leaves the eyes,
+  brows, nose and mouth open, so every expression and emote of the General still reads; the face-covering Corinthian
+  goes to the Epic Bronze boss hat instead. The neck guard was drawn and dropped: at 30-44 px its flare under the
+  cheek pieces read as a bob haircut again. The crest's top stays under y 9 so the Profile and Customize rings do
+  not cut it.
+- **The Epic Crested Bronze Helm (`hat_crest_helm`) is the general's Corinthian** (D9 follow-up, POLISH-ART), so an Epic
+  clearly outranks the free starter of its age: a redder bronze that covers the face but for the T of the eyes and
+  a mouth slot wide enough for every mouth, tinned brow arches, a gold palmette inlay and an officer's transverse
+  crest that fans across the head in tufts. The openings were tightened round the eyes and left without a tin edge,
+  which read as spectacles.
+- **The era beds are remastered from their shipped sheets** (A2, A3, POLISH-ART), since the raw takes are not in the
+  repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
+  the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
+  layer of its own; likeness is measured as the correlation of third-octave dB levels.
+
 ## Item 15 phase 3 round 3: Lady Angler's hair, the VS quote, the victory sun gate, the boss tag (MERGE15, 2026-12-26)
 
 - **Her stand-in has long hair** (FIX 1): `hair_long`, as 7.1 asks ("long, worn straight or tied low at the back: no

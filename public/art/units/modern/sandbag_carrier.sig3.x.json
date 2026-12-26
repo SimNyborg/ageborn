@@ -417,6 +417,7 @@
      ],
      "durationMs": 1060,
      "loopFrom": 3,
+     "relock": true,
      "anchorsLu": {
       "clubHead": [
        [

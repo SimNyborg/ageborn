@@ -641,3 +641,108 @@ F1 CONFIRMED in a trial merge on main-ipy06f 6b8839a3: `PLACEHOLDER_GENERAL_LOOK
 - Take the nits: the VS quote gets the personality line's ink stroke and drop (quieter by size or weight, not opacity); a SHOGUN_LIVE-gated check or a glow-only sun for the victory scene; the empty Samurai battle backdrop goes on "What remains" and the art round's list (or a plain far layer now); the design text on the regions' shift.
 - **Also fix the pre-existing boss tag bug** (approved for you, it shows on your screens): `.wp-node--current .wp-node__tag { top: -30px }` beats `.wp-node__tag--boss { top: auto }`, so a current boss node's tag stretches over the General's portrait in every region. Add `.wp-node--current .wp-node__tag--boss { top: auto; }` (or the fix that reads best), with a capture of a current boss node at 844x390 and 1280x720 before and after.
 - A held `vs-angler` screens variant for the next review would help (optional).
+
+## merge15 phase 3 round 3 (c6461e5f) (REVIEW-M15, orchestrator's local review, 2026-12-26): PASS
+
+I checked efcbdeb6..c6461e5f on origin/merge15 (push 17; report 276132ba). That is two commits:
+- 99c81622: main-ipy06f merged on its own;
+- c6461e5f: the fixes.
+
+I checked them on a trial merge of c6461e5f into origin/main-ipy06f 00a05d6e.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections (main's "Signatures drop 2" and this branch's round 3). I kept both. Nothing else conflicts. 99c81622's resolution of `src/dev/screens/page.tsx` is right. Main dropped the top-level await (D14), and the Samurai build now loads inside main's `ready` block, ahead of the merged build. The chain is the same: base, then ranks, then founder. The file has no top-level await.
+
+**Verdict.** FIX 1 is done as asked. So is every nit, each fixed or answered. The approved boss tag fix works in a production build in three regions at both sizes, and nothing else on the map moves. No FIX items. Two small nits follow.
+
+### FIX 1, Lady Angler's hair (done)
+
+- `PLACEHOLDER_GENERAL_LOOKS.angler` now wears `hair_long`.
+- `placeholderLooks.test.ts` refuses `hair_bun` and `hair_topknot` for her and expects `hair_long`. I mutated the hair back to `hair_bun`, and that case failed. Then I restored the file.
+- At every size she shows long, straight black hair worn down, with no bun, no knot at the crown and no pins. I checked her War Path lair node, her level sheet, the Skirmish row (selected and not), VS and the result scene.
+- The plum cloth tint was optional, and the builder answered it correctly. The one purple in `CLOTH` is `#7a4aa8`, far brighter than 7.1's plum, so charcoal stays until her portrait.
+
+### The nits
+
+- **The VS quote (done).**
+  - `.vs__quote` now uses the personality line's `paint-order: stroke fill`, its 3 px ink stroke and its 0 2px ink drop, at opacity 1.
+  - It stays quieter by size and weight:
+
+    | Line | 1280x720 | phone height |
+    |---|---|---|
+    | Quote | 12 px, 700 | 11 px, 700 |
+    | Personality | 13 px, 800 | 12 px, 800 |
+    | VS line | 16 px, 800 | 13 px, 800 |
+
+  - At 2x zoom, "Ah, a nibble." reads cleanly on the sky and the hill at both sizes (`vs-card-zoom-*.png`).
+- **The victory sun (done, as a gate).**
+  - `result/victory/test/samuraiSun.test.ts` fails while `SHOGUN_LIVE` is on and `sun()` still draws its rays. I flipped `SHOGUN_LIVE` to true: that case failed, and so did the stand-in gate. Then I restored the file.
+  - The preview still shows the rayed sun behind her head in the result scene (`vs-angler-1280-2500.png`). That is expected: the switch is off, and the fix belongs to the art round. See nit 1.
+- **The empty Samurai battle backdrop (answered).** It is now on "What remains" and the art round's list: the far and mid layers, with the keep, pines and terraces. It is also in decisions.md.
+- **The design text on the regions' shift (answered).** "What remains" and decisions.md say that 1.3, the 4.10 gate row and "DESIGN text to add" must name every region after Samurai when the text moves into DESIGN. That is what the nit asked.
+- **The held `vs-angler` variant (left out, optional).** That is acceptable. I captured VS by polling for `vs-quote`.
+
+### The boss tag fix (live code; checked in production builds)
+
+- **The rule.** `.wp-node--current .wp-node__tag--boss { top: auto; }` has the same weight as `.wp-node--current .wp-node__tag { top: -30px }` (two classes each). It comes later in `warPath.css` (line 770 against 759), so it wins. A current boss's tag goes back to `bottom: -12px` and its natural height.
+  - The only element with `wp-node__tag--boss` is the boss tag in `WarPathMap.tsx`.
+  - The HARD tag (`.wp-node__tag` alone, on elite nodes) still takes `top: -30px` when current.
+  - No other screen uses these classes.
+- **How I checked it.** I made two `vite build`s: main-ipy06f 00a05d6e (before) and the trial merge (after). I served each by route interception at `/ageborn/`. Each one opened with saves seeded through the game's own `LocalSaveStore`, and the run tapped Home's campaign button into the War Path. It covered seven cases at 844x390 and at 1280x720:
+  - the current node a boss in three regions (Stone L10, Medieval L10, Industrial L10);
+  - the current node a normal level in two (Stone L04, Medieval L06);
+  - the current node HARD in two (Stone L05, Medieval L09).
+- **Before.** The boss tag measured 40 x 114 at 844 and 43 x 138 at 1280. `elementFromPoint` at the portrait's centre returned the tag in all three regions at both sizes. The General was hidden behind a long gold bar (`before-*-boss-*.png`).
+- **After.**
+  - The tag measures 40 x 16 and 43 x 18, under the lair, the same place as a boss that is not current.
+  - The portrait's box is unchanged (72 px and 96 px), and the point at its centre is now the avatar.
+  - The marker, ring and stars are unchanged (`after-*-boss-*.png`).
+- **Nothing else moved.**
+  - Every War Path node's box and every tag's box is identical before and after, except the current boss's tag.
+  - The scroll position is the same.
+  - The pixel diff is empty for the normal and HARD cases. For the boss cases it stays inside the tag's old and new rectangles (one stray antialias pixel at 844 on the Stone map).
+  - No console errors.
+- **Lady Angler's lair** in the Samurai preview shows the same: her portrait in the lair and the BOSS tag under it, at both sizes (`wp-boss-*.png`, `wp-boss-node-*.png`).
+
+### Off means unchanged
+
+- `SHOGUN_LIVE` and `MERGE15_LIVE` are false.
+- Against main, the trial merge changes nothing in `src/sim`, `src/contracts` or `src/core`. `src/ai` and `src/meta` carry only the reviewed `ambush` code and the `offLadder` line, and this push touches neither.
+- The pin and golden tests pass: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0. I ran `compile`, `shogun`, `merge15`, `signatures`, `signatures.drop2`, `signatures.drop3` and `sim/test/golden`: 7 files, 191 tests. No pin moves in this push.
+
+### Checks (trial merge)
+
+- `npm run typecheck`: `tsc -p tsconfig.json` and `tsc -p tsconfig.node.json` both exit 0.
+- `npx eslint .` (`npm run lint`) exits 0.
+- vitest over `src/content`, `tests/integrity` and `src/ui`, which includes both new tests: 147 files, 2,442 passed and 1 skipped.
+- Full vitest once (`heavy.sh M15`): 591 files (588 passed, 2 failed, 1 skipped); 11,530 tests passed, 2 failed and 3 skipped.
+  - Both failures are 5 s timeouts at load average 25 to 39: `sim/test/replay.test.ts` "same seed, same hashes" and `ui/screens/test/army.test.ts` "earned Field slot".
+  - `army.test.ts` passed in the targeted run and again alone. `replay.test.ts` passes alone with a 60 s timeout (5 of 5).
+  - `src/sim` is identical to main. This is machine load, not the branch.
+- `vite build` of the trial merge passes.
+
+### The previews (dev server on 5433, Playwright Chromium at 844x390 and 1280x720, no console errors)
+
+Captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev7/m15r5-prev/`. The production before and after captures are in `/tmp/claude-0/s/448263306536/scratchpad/rev7/m15r5-shots/`.
+
+- **War Path, Lady Angler next** (`?dev=1&shogun=1#screens/warPath-shogun-boss`): her lair shows her long-haired stand-in with the BOSS tag under it.
+- **Her level sheet** (tap L10): "Lady Angler's Moat", "Ah, a nibble." under her name. It fits at 844.
+- **Skirmish** (`#screens/modeSelect`, Set up): her row sits before Echo with the AI badge and the long hair, selected and not.
+- **VS** (`#screens/vs-angler`): "After you." in the bubble, and the stroked quote under it, readable at both sizes.
+- **Result:** "VICTORY vs Lady Angler". She pops up in the scene with long hair, and the shared rayed sun sits behind her (gated, nit 1).
+- **The app** boots in `?dev=1&shogun=1`.
+- **The cultural rules hold in what this push touches.** There is no bun or topknot, the Samurai sky has no disc, and the one rayed sun (victory) is gated. There are no crests, no decorative kanji and no ninja or geisha cue.
+
+### FIX items
+
+None.
+
+### Nits
+
+1. **The victory sun gate leaves out the loss moon.**
+   - **Where:** `src/ui/screens/result/victory/test/samuraiSun.test.ts`.
+   - **Problem:** `rayed()` checks `sun('win')` and `sun('draw')` only. The loss stage draws its moon with the same `sun('loss')`: 12 rays, in the foe's half (`scenes.ts:100`). Today the gate still catches it, because `sun()` draws rays in every mood. But if the art round makes only the win and draw sun glow-only, the gate passes while the loss moon keeps its rays beside her.
+   - **Fix:** add `'loss'` to the list. Also say in the docstring that the first case ("today the stage sun has rays") is to be deleted with the gate once the rays go, so the art round's fix is not mistaken for a break.
+2. **The VS rules line has no stroke (pre-existing on main, for the UI owner).** `.vs__rules` ("Plays by the same rules as you", 12 px, cream) has no stroke or drop. Now that the quote has one, it is the lowest-contrast line on the card, on a pale sky in particular. The same ink stroke and drop would fix it. This is not this branch's code.
+
+### Orchestrator (2026-12-26)
+Push 17 is merged on main-ipy06f (7759b57d). Take the loss-moon nit into your next phase (the gate should cover sun(loss) too). Next for item 15, per your plan: the phases that remain before the switch-on (the report's "What remains"), each with a READY line.

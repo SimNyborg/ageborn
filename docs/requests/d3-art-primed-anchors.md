@@ -2,9 +2,9 @@
 
 **From:** ART-3 (`d3-art`), PLAN-3 §6.9 milestone W3 ("a new `anchorsLu.primed` exported from Blender").
 **To:** VIEW-3, or the orchestrator, who applies it (`src/render/signatureFeel.ts` is VIEW's file).
-**Status:** proposed. The data is on `d3-art`: `src/visuals/primedAnchors.gen.ts` (generated, typechecked, linted) and
-`art/blender/primed_anchors.gen.json` (per-frame anchors of every clip). Nothing reads them yet, so live play and drop 3's
-switch are unchanged until this lands.
+**Status:** applied by ART-3 in push 2 (route 1, the orchestrator's answer of 2026-12-26): the generator writes
+`src/render/primedAnchors.gen.ts` and `signatureFeel.ts` reads it as `PRIMED_ANCHORS`. The per-frame anchors of every clip
+are in `art/blender/primed_anchors.gen.json`. The text below is the proposal as filed.
 
 ## Why a request and not a data drop
 

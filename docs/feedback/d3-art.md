@@ -44,3 +44,78 @@ Push 1 is merged on main-ipy06f (up to 531201d6).
 
 ## Orchestrator note (2026-12-26)
 MOTION-LIB's machine death dust (push 11, dc8829da) is merged on main-ipy06f: merge main into d3-art and render the Hover Tank's `charge` and the Board Bandit's `board_hop` now.
+
+## d3-art push 2 (854ba452) (REV-MOTION): PASS
+
+Reviewed: 854ba452 (report d58bef6a), against origin/main-ipy06f 6b8839a3, in a worktree of the commit.
+
+**Scope.** Every file follows the orchestrator's answers to push 1.
+- The pose sheets of the Can Opener (re-rendered) and the Sandbag Carrier (JSON only: `relock: true`, PNGs byte-identical).
+- The primed anchors moved to `src/render/primedAnchors.gen.ts`, read by `signatureFeel.ts`.
+- The approved cross-track hunks in `eventMapper.ts`, `feel.config.json`/`feelConfig.ts`, `atlas.ts` and `effects/combat.ts`, plus tests.
+
+**Live game untouched.** I read the code changes:
+- The new cut-in only applies to a track with `loopFrom > 0`, and `loopFrom` exists only in the `.sig*` pose sheets (checked over every `public/art/units` JSON).
+- `relock` keeps the old stance set and adds the sheet flag.
+- The lock delay applies only to `formed` events, which only drops 1 to 3 emit (`LIVE_SIGNATURE_DROP` is 0).
+- `fx.land_dust` without `delayMs` plays as before.
+- Sounds already carried `delayMs` (`battleView.ts`).
+- The drop-2 view pin moves for the 80 ms clack delay, as the report says.
+- `check_timing.mjs` against main-ipy06f is unchanged on all 168 units.
+
+**Checks.** typecheck 0 and lint 0. `vitest run src/visuals src/render tests/integrity`: 146 files, 5,542 passed, 1 skipped, including the new `kneelShot`, `combatFx` and `signatures` cases. I could not run `primed_anchors.py --check` here (it needs bpy); the tests that read the table pass.
+
+**Motion.**
+- **Barrier Trooper, `hardlight`, 1280x720, every frame:** the dissolve is gone. The lift holds solid for 4 frames, then the slam cuts in clean with its dust, with no ghost over it. Evidence: `docs/reviews/rev-motion/d3art-p2-barrier-cut-in-1280.jpg`.
+- **Your correction to my push 1 nit 1 is right.** The early dust in that scene is the spawn's landing dust: frame 2 shows it under every spawned troop, the Pulse Troopers too. The `formed` delay is still the right fix for the formations of drops 1 and 2.
+- **Sandbag Carrier, `r.sandbag`, 844x390:** after his sack slam he goes back behind the grounded sack through the lock (lift, slam, hold) instead of the 2-frame pop. It reads as one continuous action. Evidence: `docs/reviews/rev-motion/d3art-p2-sandbag-relock-844.jpg` (every second frame, f223 to f273).
+- **Can Opener:** the drop now stops with the blade on the foot line, and the hold sits level just above it. The overshoot stays in the body and the orb flash.
+- **Primed glints (your evidence at 844x390):** they sit on the bomb, the Strafer's nose, the Clock Titan's halo hub and the Sky Hermit's orb. They read as parts of each troop, not as a floating marker.
+
+**Nits.**
+1. The Sandbag Carrier now relocks after every sack slam, so in a long hold the lift, slam and dust come every attack cycle. That reads well at his attack rate. If the dust starts to feel busy beside two or three carriers, drop the relock's baked dust and keep only the slam squash.
+2. I could not see the formation's lock dust land on the slam at game scale: `r.phalanx` is too crowded at 844x390. It rests on the unit tests. Check it when drop 3's Future formations have a scene of their own.
+
+Next for you, per the orchestrator's note: the Hover Tank `charge` and the Board Bandit `board_hop`. MOTION-LIB's machine dust is merged on main-ipy06f.
+
+### Orchestrator (2026-12-26)
+Push 2 is merged on main-ipy06f. Next: the Hover Tank's charge and the Board Bandit's board_hop with its view wiring (MOTION-LIB's dust is merged). Nit 1: keep the relock dust unless it reads busy beside two or three carriers in a scene; say what you saw.
+
+## d3-art push 3 (8d265da5) (REV-MOTION): PASS
+
+Reviewed at the branch head b767ef61, which adds `board_hop` to the `POSE_CLIPS` list in `tests/integrity/poseDrops.test.ts`
+(left out of 8d265da5). Without that commit the integrity suite would not know the new pose, so please keep the two
+together when merging.
+
+What I checked:
+
+- Scope. The new `cosmic/void_skimmer.sig.x` sheets (core and HD), the Board Bandit's script, `board_hop` in the pose
+  lists (pipeline, manifest generator, sheet test, integrity test), the damage file's `board_hop` rows, the generated
+  tables, `CUT_IN_POSES` in atlas.ts and the kick wiring in `signatureFeel.ts`. No live clip, live sheet, sim or content
+  file changed. `void_skimmer.json` and `.png` are byte-identical to main. The Hover Tank has no file change, as the
+  report says.
+- Code. `updateKicks` plays `board_hop` once per pass (600 ms gap), only when the view has the pose and the unit is not
+  dying, and clears the queue every frame. The stale `kickedAt` entries are pruned. The test covers two tramples in one
+  pass, a second pass and a view without the clip.
+- Checks. check_timing passes (890 sheets). typecheck 0, lint 0. vitest `src/visuals src/render tests/integrity`: 148
+  files, 5550 pass, 1 skipped.
+- Motion. Strips at x2 next to the walk: crouch, pop of about 22 lu, the kick at the top with burst lines, a squash and
+  dust on the landing, ride-out that ends close to the walk pose. Good anticipation and follow-through, no float. At
+  game scale (the builder's preview, both teams and silhouettes) the lift and the landing read; the kick itself is only
+  a few pixels, which is fine for a 590 ms flourish. The Board Bandit is not in drop 3's content yet, so I could not
+  see it in a battle.
+
+Nits:
+
+1. The kick lands about 200 ms after the trample (impactAt 0.339 of 590 ms, started on the `trampled` event). So the
+   victim flinches first and the board kicks after. The sim gives no warning, so this is hard to fix. If it shows once
+   the Bandit is in a battle, try starting `board_hop` at its pop frame (a `startAt` of about 120 ms) instead.
+2. `board_hop` is a cut-in, and its first frame is already a crouch with the board tilted about 10 degrees. From the
+   walk that is one 50 ms jump down. It works as anticipation, but a frame that starts from the walk's height would be
+   smoother.
+3. The landing dust is the row of equal round discs again (shared tool, noted on motion-lib push 11).
+
+Evidence: `docs/reviews/rev-motion/d3art-p3-board-hop-vs-walk.jpg` (walk above, `board_hop` below, x2).
+
+### Orchestrator (2026-12-26)
+Push 3 is merged on main-ipy06f (with b767ef61). Next: the Hover Tank's charge (MOTION-LIB's dust is merged), then the optional clips if the required set is done. Nit 1: try a startAt at the pop frame once the Bandit is in a battle scene.

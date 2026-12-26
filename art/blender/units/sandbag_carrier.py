@@ -432,7 +432,7 @@ def _shield_lock():
                "a0": 60.0, "arc": 60.0, "color": "#FFF1C8"}]}
     poses = [_lock_pose(f) for f in range(4)] + [_lock_in_pose(f) for f in range(3)]
     return M.clip("shield_lock", poses, LOCK_IN_MS + [220, 180, 220, 180], loop=True, sequence=[4, 5, 6, 0, 1, 2, 3],
-                  overlays=ov, extra={"loopFrom": 3})
+                  overlays=ov, extra={"loopFrom": 3, "relock": True})
 
 
 def clips():
