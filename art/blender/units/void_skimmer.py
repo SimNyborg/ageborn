@@ -294,6 +294,53 @@ def _a_clip():
                   overlays=ov, sequence=list(range(10)) + [0], extra={"holdStep": 3})
 
 
+# -- board_hop (drop 3's Overrun, the Board Bandit, A18.17.18; a drop-only pose sheet) -------------------------------
+# Drop 3 (ART-3): the Board Bandit skates its board OVER small troops and kicks each one it passes (Overrun "small";
+# the Hover Biker, its twin, runs past as a Raider and never leaves the ground). The view plays this one-shot on each
+# troop it tramples (`trampled`, `docs/requests/d3-art-board-hop.md`), from its carve: he sinks onto the deck (the load),
+# POPS it nose-up, rides it high over the troop with his knees tucked and the board kept under him, stamps the near
+# foot down at the troop below (the kick: a star-white streak and burst under the deck, impact step 3, 200 ms in),
+# tucks it back, lands on the pads with a squash, the pads flaring and a puff of dust, and settles into the carve. It
+# starts and ends on the walk's carving stance, so it cuts in from the walk and hands back to it. The sim owns no time
+# here (a trample is instant), so its length is the view's: 590 ms, shorter than the trample's 2 s per troop.
+HOP_MS = [50, 70, 80, 90, 90, 100, 110]
+HOP_IMPACT = 3
+#        load   POP    air    KICK   over   land   settle
+H_Z = [-4.0, -1.0, -4.0, -2.0, -3.0, -5.0, -2.0]   # the rider's crouch on the deck (hips, from the walk's)
+H_BZ = [-1.0, 8.0, 21.0, 23.0, 17.0, 0.0, 0.0]     # the board off the ground
+H_BR = [-6.0, 16.0, 4.0, -2.0, -6.0, -8.0, -5.0]   # board pitch (nose up = +)
+H_T = [-24, -10, -8, 2, -12, -24, -20]           # torso lean
+H_TR = [50, 46, 72, 56, 66, 44, 36]                # near thigh
+H_SR = [-96, -86, -118, -8, -96, -88, -60]        # near shin: tucked, then stamped straight down on the kick
+H_FR = [30, 24, 40, -12, 34, 34, 20]               # near foot
+H_FL = [(10, -60), (8, -54), (40, -110), (44, -112), (36, -100), (14, -66), (4, -44)]   # far thigh, shin
+H_HAND = [((10.0, 22.0), -10.0, (-14.0, 22.0)), ((6.0, 34.0), 40.0, (-12.0, 36.0)), ((8.0, 36.0), 50.0, (-14.0, 38.0)),
+          ((10.0, 32.0), 30.0, (-16.0, 34.0)), ((9.0, 30.0), 20.0, (-14.0, 32.0)), ((9.0, 24.0), 0.0, (-12.0, 26.0)),
+          ((8.0, 26.0), 10.0, (-10.0, 30.0))]
+H_CONE = [0.8, 1.4, 1.0, 1.0, 0.9, 1.45, 1.1]
+
+
+def _hop_pose(f):
+    hand, w, far = H_HAND[f]
+    pose = merge(STAND, arms(hand, w, far), cones(H_CONE[f], H_CONE[f] * 0.92), {
+        "board": {"r": H_BR[f], "z": H_BZ[f]}, "hips": {"z": BOARD_Z - 2.5 + H_Z[f] + H_BZ[f], "x": 1.0},
+        "thigh_r": {"r": H_TR[f]}, "shin_r": {"r": H_SR[f]}, "foot_r": {"r": H_FR[f]},
+        "thigh_l": {"r": H_FL[f][0]}, "shin_l": {"r": H_FL[f][1]},
+        "torso": {"r": H_T[f]}, "head": {"r": 10.0 - 0.3 * H_T[f] - 6.0}, "scarf": {"r": [0, -10, -18, -14, -10, 4, 0][f]},
+    })
+    if f == 5:
+        pose["body"] = squash(-0.10)
+    return merge(pose, KF.glyph("g_angry" if f in (1, 2, 3) else ("g_squint" if f == 5 else "eyes")))
+
+
+def _board_hop():
+    kick = dict(KICK, **{"white": 0.5})
+    ov = {3: [dict(kick, **{"from": 2})] + [{"kind": "burst", "joint": "foot_r", "point": FOOT_TIP, "r0_lu": 6.0,
+                                            "r1_lu": 12.0, "n": 5, "a0": -150.0, "arc": 120.0, "color": CW.STAR}],
+          5: CW.dust_fx(0.0, 384, size=6.0, puffs=4, spread=1.4)}
+    return M.clip("board_hop", [_hop_pose(f) for f in range(7)], HOP_MS, impact=HOP_IMPACT, overlays=ov)
+
+
 def _hit(k):
     # item 57 C3 light (moves.HIT_V2 timing): the board bounces down on its pads, he is knocked back and ducks,
     # no stretch
@@ -357,5 +404,6 @@ def clips():
         FW.melee_clip("attack_c", _c_pose, SLASH, _fx("knife", TIP, 383, -120.0), rr),
         M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
         _die_clip(),
+        _board_hop(),
     ]
     return M.check_variants(M.check_contract_v2(cl))
