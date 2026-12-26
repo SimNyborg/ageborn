@@ -1,8 +1,9 @@
 name: E2E probe
 
 # A short, targeted e2e run for debugging one engine without the 2-hour full suite: a chosen project and grep,
-# repeated, no retries. Runs on demand (workflow_dispatch), and on every push to a debugging branch (fix-album,
-# probe/**) with the defaults below. The full suite stays in ci.yml.
+# repeated, no retries. Runs on every pull request push and every push to a debugging branch (fix-album, probe/**)
+# with the defaults below, and on demand (workflow_dispatch, once this file is on the default branch). The full
+# suite stays in ci.yml.
 on:
   workflow_dispatch:
     inputs:
@@ -15,6 +16,7 @@ on:
       repeat:
         description: Repeat each test this many times
         default: '3'
+  pull_request:
   push:
     branches: [fix-album, 'probe/**']
 
