@@ -10,6 +10,8 @@
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
 import { content as liveContent, founderPreview, ranksPreview } from '@/content';
+import { SHOGUN } from '@/content/ages';
+import { shogunStep } from '@/save/shogun/step';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -29,7 +31,7 @@ import { onlineMock, type OnlineMock } from '@/ui/screens/home/online';
 import { rankedPreview } from '@/ui/screens/home/ranked';
 import { momentPreview, VICTORY_MOVES, type VictoryMoveDef } from '@/ui/screens/result/victory/moves';
 import { shellTabs, TAB_ROOTS } from '@/ui/screens/warPath/shell';
-import type { OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
+import type { CardId, OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
 import { setFortSlotPreview } from '@/ui/screens/model/plan';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { providerDropPortrait } from '@/ui/components/kit';
@@ -56,6 +58,11 @@ const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(windo
  * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
  */
 const MERGE15_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+/**
+ * Item 15 phase 3: `&shogun=1` (dev and owner preview builds only) previews every screen with the Samurai Age, on
+ * the merge and signature drop 2 (`contentFor({ signatures: 2, merge15: true, shogun: true })`). The live game never builds it.
+ */
+const SHOGUN_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
 // loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
 let base: typeof liveContent = liveContent;
 /**
@@ -69,17 +76,35 @@ const previewOf = (b: typeof liveContent): typeof liveContent => {
 };
 let content = previewOf(base);
 /**
- * Resolves once the merged content (with `merge=1`) and the packs the content needs are in: the founder screens and
+ * Resolves once the merged content (with `merge=1`, or the Samurai build with `shogun=1`) and the packs the content needs are in: the founder screens and
  * drop 3's beats load for the content shown, as the app loads them (R4 follow-up D14). The page renders after it. No
  * top-level await here: a module with one anywhere in the build turns off Rolldown's chunk merging for every chunk.
  */
 const ready: Promise<void> = (async () => {
-  if (MERGE15_PREVIEW) {
+  if (SHOGUN_PREVIEW) {
+    base = (await import('@/content/drops')).contentFor({ signatures: 2, merge15: true, shogun: true });
+    content = previewOf(base);
+  } else if (MERGE15_PREVIEW) {
     base = (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true });
     content = previewOf(base);
   }
   await loadLazyPacks(content);
 })();
+
+/**
+ * The fixture save as a player's would read after the Samurai Age's switch-on: the planned save step
+ * (`save/shogun/step.ts`) grants the starter kit, writes the starter loadouts and catches up the Road items. The
+ * fixture's own Samurai loadouts (built before it owned the kit) are dropped first, so the step writes them.
+ */
+function withShogunKit(s: SaveDoc): SaveDoc {
+  const plans = s.warPlans.map((p) => {
+    const loadouts = { ...p.loadouts } as Partial<Record<string, unknown>>;
+    delete loadouts[SHOGUN];
+    return { ...p, loadouts };
+  });
+  const stepped = shogunStep.up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
+  return { ...stepped, v: s.v };
+}
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -405,6 +430,30 @@ const VARIANTS: Variant[] = [
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
     prime: ceremony('wp.future.l10', 0),
   },
+  // Item 15 phase 3 (with &shogun=1): the Samurai region between the Medieval and Gunpowder regions
+  {
+    id: 'warPath-shogun',
+    label: 'War Path: the Samurai region (with &shogun=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l03') } }),
+  },
+  {
+    // the region's boss is next: tap Lady Angler's lair to see her level sheet (her stand-in face and her quote)
+    id: 'warPath-shogun-boss',
+    label: 'War Path: Lady Angler next (with &shogun=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l09') } }),
+  },
+  {
+    // Item 15 7.1 (with &shogun=1): Lady Angler on the VS screen, her line and her quote, her tagged stand-in face
+    id: 'vs-angler',
+    label: 'VS: Lady Angler (with &shogun=1)',
+    route: () => {
+      const o = fixtureOpponent(content, 'general');
+      const name = content.generals.list['angler' as 'pip']?.nameKey ?? 'angler';
+      return [{ id: 'home' }, { id: 'vs', request: fixtureRequest('general'), opponent: { ...o, generalId: 'angler', displayName: name, tier: 6, level: 4, side: { ...o.side, label: name } } }];
+    },
+  },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
   { id: 'capsules-tab', label: 'Capsules tab: in the tab shell', tab: 'capsules', route: () => [{ id: 'capsules' }] },
@@ -489,6 +538,8 @@ const VARIANTS: Variant[] = [
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },
   { id: 'army-bronze', label: 'Army tab: Bronze', tab: 'army', route: () => [{ id: 'warPlan', age: 'bronze' }] },
   { id: 'army-future', label: 'Army tab: Future (with &merge=1: the merged age)', tab: 'army', route: () => [{ id: 'warPlan', age: 'future' }] },
+  { id: 'army-shogun', label: 'Army tab: Samurai (with &shogun=1)', tab: 'army', route: () => [{ id: 'warPlan', age: SHOGUN }] },
+  { id: 'card-shogun', label: 'Card detail: Foot Samurai (with &shogun=1)', route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: 'foot_samurai' as CardId }] },
   {
     id: 'army-warn',
     label: 'Army tab: advice and a gap',
@@ -624,7 +675,7 @@ function ScreensPageReady() {
   const v = VARIANTS.find((x) => x.id === variant) ?? VARIANTS[0]!;
   const env = useMemo(() => {
     setFortSlotPreview(v.forts === true);
-    const base = fixtureSave(content, state);
+    const base = SHOGUN_PREVIEW ? withShogunKit(fixtureSave(content, state)) : fixtureSave(content, state);
     const initial = v.save ? v.save(base) : base;
     primeWarPathSeen(null);
     onlineMock.value = null;

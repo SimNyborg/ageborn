@@ -9,7 +9,7 @@ parchment bear paw that streams in the wind. He stands braced, feet wide.
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
   idle    moves.idle_v3 (item 57 C4): braced breathing; regrips the shaft on the second breath
   ready   (C6) sunk lower into the brace, the pike levelled at the foe's chest
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the pike sloped back over his
+  walk    C8 march (G2, no flight): the pike sloped back over his
           shoulder, the free arm pumping, planted feet, the pennon and plume late
   attack_b  OVERHEAD DOWNWARD PUSH: both hands high over his head, the pike angled down (the
           held extreme), then a driving downward push
@@ -318,7 +318,10 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
 SPEED = 87.5
 LEGS = K.legs_ik()
-GAIT = K.jog_gait(LEGS, SPEED)
+# C8 (no flight). His short legs in long kit: on the double-support frames the back toe met the front heel at
+# phone scale and the boots read as one shape, so he glided (REV-MOTION push 12 F1). The back foot rolls further
+# onto its toe and the front lands heel first, toe well up, so a gap shows between them on every plant.
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED), lift=1.0, drag=0.3, toe_off=52.0, heel_strike=26.0)
 CARRY_PIKE = (-52, 28, 146)     # near hand at the chest, the pike sloped back over his shoulder
 
 
@@ -327,12 +330,11 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = -math.cos(ctx["lag_p"])
         a, fo, w = CARRY_PIKE
-        w = w + 4 * lag
-        pose = merge(B.arm("r", a + 6 * c, fo + 4 * c, w, w_rest=0.0), {"plume": {"r": 5 * lag}})
+        w = w + 2.5 * lag                    # the pike settles a frame late on the plant
+        pose = merge(B.arm("r", a + 2 * c, fo + 1.5 * c, w, w_rest=0.0), {"plume": {"r": 5 * lag}})
         return _pennon(pose, w)
-    return M.walk_v3(RIG, f, {"torso": {"r": -3}}, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
-                     arms={"l": K.ArmChain("l")}, arm=32.0, elbow=(50.0, 80.0), extra=extra,
-                     report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -3}}, GAIT, legs=LEGS, lean=-4.5,
+                      arms={"l": K.ArmChain("l")}, arm=20.0, elbow=(50.0, 70.0), extra=extra, report=report)
 
 
 # 11 unique frames, moves.SMALL_MELEE_MS

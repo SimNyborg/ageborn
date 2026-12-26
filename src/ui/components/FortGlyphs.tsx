@@ -5,7 +5,7 @@
  * gabions and sandbags, energy panels). The illustration is the fort's card face until F3 delivers the
  * fort rigs' portraits through the art service (`FORT_PORTRAITS`); it never stands in for battle art.
  */
-import type { AgeId, FortKind } from '@/contracts';
+import type { AgeId, PendingAgeId, FortKind } from '@/contracts';
 import { useState } from 'preact/hooks';
 import './fortGlyphs.css';
 import { OUTLINE, type IconProps } from './icons';
@@ -106,7 +106,7 @@ export function PadGlyph(p: IconProps & { color?: string }) {
 /** The building material of an age's forts (A16.14.8 look: palisade to crystal). */
 type Material = 'wood' | 'stone' | 'earth' | 'sandbag' | 'energy';
 
-const AGE_MATERIAL: Readonly<Record<AgeId, Material>> = {
+const AGE_MATERIAL: Readonly<Record<AgeId | PendingAgeId, Material>> = {
   stone: 'wood',
   bronze: 'stone',
   medieval: 'stone',
@@ -115,6 +115,8 @@ const AGE_MATERIAL: Readonly<Record<AgeId, Material>> = {
   modern: 'sandbag',
   future: 'energy',
   cosmic: 'energy',
+  // Samurai: rammed earth and timber (the Earthen Wall, the Horse Fence)
+  shogun: 'earth',
 };
 
 const MAT: Readonly<Record<Material, { face: string; shade: string; light: string; line: string }>> = {

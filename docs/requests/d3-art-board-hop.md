@@ -3,9 +3,8 @@
 **From:** ART-3 (`d3-art`), PLAN-3 §6.9 milestone W3 (Board Bandit, `void_skimmer`, "`board_hop` with its per-pass kick").
 **To:** VIEW-3, or the orchestrator, who applies it (`src/render/signatureFeel.ts` and `src/visuals/adapters/atlas.ts` are
 VIEW's files).
-**Status:** proposed. The clip itself is authored on `d3-art` (`art/blender/units/void_skimmer.py`, `_board_hop`); its
-sheet is rendered once MOTION-LIB's ground-dust fix for Future and Cosmic machines is merged (the brief's order). Until
-the view plays it, the clip is loaded and never shown, so nothing changes.
+**Status:** applied by ART-3 in push 3 (the orchestrator's answer 4 of 2026-12-26), with a guard of 600 ms per trampler
+(`KICK_GAP_MS`) and a test in `src/render/test/signatures2.test.ts`. The text below is the proposal as filed.
 
 ## Why the view must change
 

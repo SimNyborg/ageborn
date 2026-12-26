@@ -15,7 +15,7 @@
  * `volVarDb` (default 3) set the per play variation. Sounds that must keep their pitch (musical,
  * timed or pitched by the caller, see below) use `pitchVarBp: 0`.
  */
-import type { AgeId, SoundId } from '@/contracts';
+import type { AgeId, PendingAgeId, SoundId } from '@/contracts';
 import { at, hz, mixVariants, note, variants, type Zz, type ZzfxNote } from './soundKit';
 import type { ZzfxParams } from './vendor/zzfx';
 
@@ -142,7 +142,7 @@ function motifFanfare(k: number, voice: Zz, extra: ZzfxNote[] = [], shift = 0): 
   return [...out, ...extra];
 }
 
-const FANFARE_VOICES: Record<AgeId, { voice: Zz; extra: (v: number) => ZzfxNote[] }> = {
+const FANFARE_VOICES: Record<AgeId | PendingAgeId, { voice: Zz; extra: (v: number) => ZzfxNote[] }> = {
   // Breathy square flute over hide drums.
   stone: {
     voice: { shape: 'square', curve: 1, attack: 0.02, lowpass: 2200, noise: 0.05 },
@@ -199,6 +199,17 @@ const FANFARE_VOICES: Record<AgeId, { voice: Zz; extra: (v: number) => ZzfxNote[
       note(680, 'C6', { vol: 0.18, shape: 'sin', release: 0.4 }),
       note(740, 'E6', { vol: 0.15, shape: 'sin', release: 0.5 }),
       at(340, { vol: 0.5, freq: 49, attack: 0.02, sustain: 0.35, release: 0.4, shape: 'sin' }),
+    ],
+  },
+  // Samurai (item15-samurai-age.md 1, sound): a breathy bamboo flute over the big war drum and the small tight drum,
+  // and the conch for the evolve. A stand-in arrangement until the audio pass (8).
+  shogun: {
+    voice: { shape: 'tri', curve: 1.2, attack: 0.03, lowpass: 3600, noise: 0.06 },
+    extra: (v) => [
+      thump(0, 62 * (1 + 0.03 * v), 0.7, 0.35),
+      thump(170, 180, 0.35, 0.08),
+      thump(340, 62, 0.7, 0.4),
+      note(340, 'G3', { vol: 0.16, shape: 'saw', attack: 0.09, sustain: 0.4, release: 0.25, lowpass: 900 }),
     ],
   },
 };

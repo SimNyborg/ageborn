@@ -14,13 +14,15 @@
  * turning blades, twinkles, flickers) is CSS animation that the reduce-motion rules still.
  */
 import type { AgeId } from '@/contracts';
+import type { PendingAgeId } from '@/contracts/ids';
 import { fnv1a32, mulberry32 } from '@/core';
+import { SHOGUN } from '@/content/ages';
 import type { ComponentChildren } from 'preact';
 import { GroundDetail, Hills, SetPieces, Water } from './regionScenery';
 import { Cumulus, Mountains } from './skyArt';
 import { mix, shade } from '../../components/tone';
 import { SvgPennant } from '../../components/SvgPennant';
-import { bones, boulder, broadleaf, cannon, chimney, column, cottage, crates, crystal, cypress, dome, Grove, hay, type KitProp, lamp, mast, palm, pine, pylon, sandbags, shroom, tent, whiteHouse, windmill, barrels, block } from './propKit';
+import { bones, boulder, broadleaf, cannon, chimney, column, cottage, crates, crystal, cypress, dome, dryingRack, Grove, hay, type KitProp, lamp, mast, minka, palm, pine, pylon, sandbags, shroom, tent, whiteHouse, windmill, barrels, block } from './propKit';
 
 export interface RegionTheme {
   skyTop: string;
@@ -44,7 +46,7 @@ export interface RegionTheme {
   roadEdge: string;
 }
 
-export const REGION_THEMES: Readonly<Record<AgeId, RegionTheme>> = {
+export const REGION_THEMES: Readonly<Record<AgeId | PendingAgeId, RegionTheme>> = {
   stone: {
     skyTop: '#2c3550', skyBottom: '#d9955a', sun: '#ffc27a', far1: '#6b5a66', far2: '#4a3f4c',
     groundTop: '#5f6b3a', groundBottom: '#2c351d', patchLight: '#7a8646', patchDark: '#3e4826',
@@ -85,6 +87,13 @@ export const REGION_THEMES: Readonly<Record<AgeId, RegionTheme>> = {
     groundTop: '#3b2d5a', groundBottom: '#150f28', patchLight: '#4d3b72', patchDark: '#271d42',
     body: '#4a3a7c', lit: '#9d7cf0', accent: '#f5b82e', road: '#a497c8', roadEdge: '#2a2048',
   },
+  // Samurai (item15-samurai-age.md 6.1, 6.12): a hazy late-summer dusk, cedar and pine greens, rice-green ground,
+  // muted lacquer red for roofs and banners
+  shogun: {
+    skyTop: '#2a3a52', skyBottom: '#d8b98a', sun: '#fff1d0', far1: '#5f6f7c', far2: '#44525e',
+    groundTop: '#5f7a42', groundBottom: '#26361e', patchLight: '#7c9a52', patchDark: '#3a5228',
+    body: '#2f4a38', lit: '#5d8156', accent: '#8f4a3e', road: '#b49e7c', roadEdge: '#56463a',
+  },
 };
 
 type Rng = ReturnType<typeof mulberry32>;
@@ -119,7 +128,7 @@ function Smoke(p: { x: number; y: number; s: number; color: string; n?: number }
 }
 
 /** How far each age's landmark rises above the horizon at scale 1 (px), to keep it under the top bar. */
-const LANDMARK_H: Readonly<Record<AgeId, number>> = { stone: 150, bronze: 92, medieval: 184, gunpowder: 74, industrial: 150, modern: 184, future: 174, cosmic: 150 };
+const LANDMARK_H: Readonly<Record<AgeId | PendingAgeId, number>> = { stone: 150, bronze: 92, medieval: 184, gunpowder: 74, industrial: 150, modern: 184, future: 174, cosmic: 150, shogun: 150 };
 
 function Skyline(p: { age: AgeId; w: number; h: number; hz: number; t: RegionTheme; rng: Rng; ceiling?: number | undefined }): ComponentChildren {
   const { w, hz, t, rng } = p;
@@ -173,6 +182,30 @@ function Skyline(p: { age: AgeId; w: number; h: number; hz: number; t: RegionThe
             <path d="M0 -164 v-16" stroke="#3f4856" stroke-width="2.5" />
             {/* the keep's pennant ripples like the lane's cloth (queue item 37) */}
             <SvgPennant x={1} y={-180} w={16} h={10} notch={4} fill={t.accent} fold={shade(t.accent)} phase={1.1} />
+          </g>,
+        );
+        break;
+      case SHOGUN:
+        // Samurai (6.12, L10): the keep on its battered stone plinth, plaster storeys under dark tile roofs with
+        // their gables, a small pale-gold roof fish at the ridge; no banner with characters, no sun behind it
+        out.push(
+          <g key={key} transform={`translate(${x} ${hz}) scale(${s})`}>
+            <path d="M-150 0 Q-50 -48 40 -44 Q120 -40 160 0 Z" fill={t.far2} />
+            <path d="M-46 -40 L-38 -70 H38 L46 -40 Z" fill="#7d7a74" />
+            <path d="M-40 -48 H40 M-36 -58 H36" stroke="#66635e" stroke-width="2" />
+            <g fill="#e4ded0">
+              <rect x="-30" y="-92" width="60" height="22" />
+              <rect x="-22" y="-114" width="44" height="18" />
+              <rect x="-14" y="-132" width="28" height="14" />
+            </g>
+            <g fill="#3a3c42">
+              <path d="M-40 -90 Q0 -96 40 -90 L34 -98 H-34 Z" />
+              <path d="M-31 -112 Q0 -118 31 -112 L25 -119 H-25 Z" />
+              <path d="M-22 -130 Q0 -136 22 -130 L16 -138 H-16 Z" />
+              <path d="M-10 -98 L0 -106 L10 -98 Z M-7 -119 L0 -125 L7 -119 Z" />
+            </g>
+            <path d="M-26 -82 h8 M-6 -82 h12 M18 -82 h8 M-14 -105 h8 M6 -105 h8 M-6 -125 h12" stroke="#3a3c42" stroke-width="2.4" />
+            <path d="M-16 -138 q-3 -5 -6 -4 M16 -138 q3 -5 6 -4" stroke="#b5a67f" stroke-width="2" fill="none" stroke-linecap="round" />
           </g>,
         );
         break;
@@ -345,7 +378,7 @@ export function RegionFar(p: { age: AgeId; w: number; h: number; horizon: number
 // ---------------------------------------------------------------------------------------------
 
 /** Each age's trees (grown in groves) and its other props (UI art audit #7: the shared prop kit). */
-export const TREES: Readonly<Record<AgeId, readonly KitProp[]>> = {
+export const TREES: Readonly<Record<AgeId | PendingAgeId, readonly KitProp[]>> = {
   stone: [pine, pine, broadleaf],
   bronze: [cypress, broadleaf, palm],
   medieval: [broadleaf, broadleaf, pine],
@@ -354,8 +387,10 @@ export const TREES: Readonly<Record<AgeId, readonly KitProp[]>> = {
   modern: [broadleaf, pine],
   future: [crystal, pylon],
   cosmic: [crystal, shroom],
+  // Samurai: pines and cedars (6.1)
+  shogun: [pine, cypress, pine],
 };
-const PROPS: Readonly<Record<AgeId, readonly KitProp[]>> = {
+const PROPS: Readonly<Record<AgeId | PendingAgeId, readonly KitProp[]>> = {
   stone: [tent, boulder, bones, boulder, tent],
   bronze: [column, whiteHouse, boulder, column, whiteHouse],
   medieval: [cottage, hay, cottage, boulder, hay],
@@ -364,6 +399,8 @@ const PROPS: Readonly<Record<AgeId, readonly KitProp[]>> = {
   modern: [sandbags, mast, block, sandbags, block],
   future: [dome, pylon, dome, crystal],
   cosmic: [crystal, shroom, crystal, boulder],
+  // Samurai: the farm village of L1-L3 and its drying racks (6.12)
+  shogun: [minka, dryingRack, boulder, minka, dryingRack],
 };
 
 /**

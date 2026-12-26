@@ -123,10 +123,41 @@ export function randomStarterLook(seed: number): ResolvedLook {
   return { parts, tints: { skin: rng.int(tn.skin), hair: rng.int(tn.hair), eyes: rng.int(tn.eyes), cloth: rng.int(tn.cloth) } };
 }
 
-/** An AI General's fixed look; a procedural commander gets a seeded starter look. */
+/**
+ * Stand-in looks for Generals whose portrait is not drawn yet, tagged `placeholder` (CLAUDE.md "no AI tells": tagged and
+ * blocked from a release; `test/placeholderLooks.test.ts`). Lady Angler (item 15, 7.1) gets a plain, frank face of
+ * starter parts until the art round draws her, so she never borrows a random Commander's face. The look follows her
+ * brief's guards (7.1): long hair worn straight (no bun, no topknot, no hairpins), a straight mouth, no headwear, no
+ * accessory, a slate field (no sun background). No starter cloth tint is 7.1's plum; charcoal stands in.
+ */
+export const PLACEHOLDER_GENERAL_LOOKS: Readonly<Record<string, { look: ResolvedLook; placeholder: true }>> = {
+  angler: {
+    placeholder: true,
+    look: {
+      parts: {
+        face: 'face_oval',
+        eyes: 'eyes_bright',
+        brows: 'brows_raised',
+        nose: 'nose_small',
+        mouth: 'mouth_flat',
+        hair: 'hair_long',
+        facialHair: 'beard_none',
+        headwear: 'hat_none',
+        top: 'top_robe',
+        accessory: 'acc_none',
+        background: 'bg_slate',
+      },
+      tints: { skin: 2, hair: 6, eyes: 1, cloth: 6 },
+    },
+  },
+};
+
+/** An AI General's fixed look, or its tagged stand-in; a procedural commander gets a seeded starter look. */
 export function generalLook(id: string, seed: number): ResolvedLook {
   const g = AVATAR.generals[id];
-  return g ? { parts: { ...g.look }, tints: { ...g.tints } } : randomStarterLook(seed);
+  if (g) return { parts: { ...g.look }, tints: { ...g.tints } };
+  const stand = PLACEHOLDER_GENERAL_LOOKS[id];
+  return stand ? { parts: { ...stand.look.parts }, tints: { ...stand.look.tints } } : randomStarterLook(seed);
 }
 
 /** A stable hash of a look (cache key). */

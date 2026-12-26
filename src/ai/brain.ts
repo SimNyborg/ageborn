@@ -409,6 +409,22 @@ const LOW_BASE_BP = 2500;
 /** Tempest casts into the burst right after the foe evolves. */
 const FOE_EVOLVE_WINDOW = 5 * TICKS_PER_SECOND;
 /**
+ * Lady Angler (`Personality` `ambush`, the Samurai Age's build; item15-samurai-age.md 7.1). Rule 2, the lure: a foe Heavy,
+ * charger or Legendary within 300 lu of her front makes her fall back for 4 s, then hold again; at most one lure every
+ * 12 s, so she gives ground without running. Rule 4: from 85% of the foe's XP bar she banks (no training or other
+ * spending) for at most 15 s per foe age, and for 20 s after the foe evolves she charges, unless outnumbered two to one.
+ */
+const LURE_REACH = 300 * MILLI;
+const LURE_TICKS = 4 * TICKS_PER_SECOND;
+const LURE_COOLDOWN_TICKS = 12 * TICKS_PER_SECOND;
+const EVOLVE_PUSH_TICKS = 20 * TICKS_PER_SECOND;
+const BANK_FROM_XP_BP = 8500;
+const BANK_MAX_TICKS = 15 * TICKS_PER_SECOND;
+/** Rule 3, the ambush: her drop power waits for the foe's front to pass mid-lane with this many shooters behind it. */
+const AMBUSH_SHOOTERS = 2;
+/** A shooter for the ambush: its first attack reaches 100 lu or more (the coverage rule's ranged line). */
+const AMBUSH_SHOOTER_RANGE = 100 * MILLI;
+/**
  * Stance: Hold when myArmy < 0.7 × m_hold × foeArmy with ≥ 2 turrets, or, on the 2,000 lu lane (A17.13
  * retune), against a one-type army (A16.3 rule 3 factor ≥ ×1.5, a 60% role-group share) with any turrets:
  * falling back to the hold line keeps the defender's short walk, where trickling units one by one across
@@ -681,6 +697,11 @@ export class Brain {
   /** Item 58 `last-stand` rule: when the current hold around the enemy horn began, and when the next may start. */
   private lsHoldSince: number | null = null;
   private lsNextHold = 0;
+  /** Lady Angler (`ambush`): the lure under way and when the next may start; the bank before the foe's evolve. */
+  private lureSince: number | null = null;
+  private lureNext = 0;
+  private bankSince: number | null = null;
+  private bankDoneAge = -1;
   /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
   private ageSeen = 0;
   private ageUpTick = -1000000;
@@ -1136,16 +1157,18 @@ export class Brain {
     // A tier without Hold of its own charges again once the horn is past.
     if (!lsHold && this.lsHoldSince === null && this.cfg.kit?.rules.lastStand === true && !t.hold && !P.holdAnyTier && v.stance === 'hold' && v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
+    // Lady Angler's lure and push (7.1 rules 2 and 4): her stance before the shared rules, past the stance dwell.
+    const amb = stanceTier && !siege && !allIn && (P.lure || P.evolvePush) ? this.ambushStance(v, mem) : null;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
     // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
     const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
-    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
+    if (stanceTier && v.stanceReady && (siege || amb !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
       const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-      const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
+      const want = amb ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
       // lane clear for their run-up. Drop-1 facts only, so live play never waits here.
@@ -1198,6 +1221,13 @@ export class Brain {
         const c = cand[i] as Scored;
         const k = c.action.kind;
         if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'turretRank' || k === 'research' || k === 'fort' || (k === 'train' && c.score !== BAIT_TRAIN_SCORE)) cand.splice(i, 1);
+      }
+    }
+    // Lady Angler banks before the foe's evolve (7.1 rule 4): the same spending stops, casts, stance and Evolve stay.
+    if (P.evolvePush && !siege && !allIn && this.ambushBank(v, foeOnMyHalf)) {
+      for (let i = cand.length - 1; i >= 0; i -= 1) {
+        const k = (cand[i] as Scored).action.kind;
+        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'turretRank' || k === 'research' || k === 'fort' || k === 'train') cand.splice(i, 1);
       }
     }
     cand.sort((a, b) => b.score - a.score);
@@ -2018,6 +2048,60 @@ export class Brain {
     return plan.action;
   }
 
+  /**
+   * Lady Angler's stance (7.1): the push in the 20 s after the foe evolves (rule 4), else the lure (rule 2): Back for 4 s
+   * when a foe Heavy, charger or Legendary comes within 300 lu of her front, then Hold. Null leaves the stance to the
+   * shared rules.
+   */
+  private ambushStance(v: View, mem: BotMemory): 'charge' | 'fallback' | 'hold' | null {
+    const P = this.cfg.persona;
+    if (P.evolvePush && v.now - mem.foeEvolvedTick <= EVOLVE_PUSH_TICKS && v.myArmy > 0 && v.myArmy * 2 >= v.foeArmy) {
+      this.lureSince = null;
+      return 'charge';
+    }
+    if (!P.lure) return null;
+    if (this.lureSince !== null) {
+      if (v.now - this.lureSince < LURE_TICKS) return 'fallback';
+      this.lureSince = null;
+      this.lureNext = v.now + LURE_COOLDOWN_TICKS;
+      return 'hold';
+    }
+    const front = v.myFront;
+    if (v.now < this.lureNext || front === null) return null;
+    const bait = v.foes.some((u) => {
+      const d = u.def;
+      if (!d || u.summoned || u.levy || u.air) return false;
+      return (d.group === 'heavy' || d.legendary || (d.sig?.momentum ?? null) !== null) && u.p >= front && u.p - front <= LURE_REACH;
+    });
+    if (!bait) return null;
+    this.lureSince = v.now;
+    return 'fallback';
+  }
+
+  /** Lady Angler banks from 85% of the foe's XP bar, at most 15 s per foe age, never with foes in her half (7.1 rule 4). */
+  private ambushBank(v: View, foeOnMyHalf: boolean): boolean {
+    const foe = v.obs.foe;
+    if (foeOnMyHalf || foe.xpBp < BANK_FROM_XP_BP || this.bankDoneAge === foe.ageIndex) {
+      this.bankSince = null;
+      return false;
+    }
+    if (this.bankSince === null) this.bankSince = v.now;
+    if (v.now - this.bankSince >= BANK_MAX_TICKS) {
+      this.bankSince = null;
+      this.bankDoneAge = foe.ageIndex;
+      return false;
+    }
+    return true;
+  }
+
+  /** Lady Angler's ambush (7.1 rule 3): the foe's front is past mid-lane with two or more shooters behind it. */
+  private ambushReady(v: View): boolean {
+    const front = v.foeFront;
+    if (front === null || front >= this.cfg.book.econ.midLane) return false;
+    const shooters = v.foes.filter((u) => !u.summoned && !u.levy && u.p > front && (u.def?.range ?? 0) >= AMBUSH_SHOOTER_RANGE).length;
+    return shooters >= AMBUSH_SHOOTERS;
+  }
+
   /** `last-stand`: true while the bot should hold off the enemy's armed or charging horn. */
   private lastStandHold(v: View): boolean {
     const e = this.cfg.book.econ;
@@ -2078,6 +2162,12 @@ export class Brain {
     let onFew: BotAction | null = null;
     for (const sv of v.powerSlots) {
       if (!sv.reloaded || !sv.affordable || (sv.slot === 'field' && !t.fieldSlot)) continue;
+      // Lady Angler's drop waits for the ambush and then goes at once, whatever its value reads (7.1 rule 3).
+      if (P.ambushDrop && sv.info.def.effect.kind === 'paradrop') {
+        if (!this.ambushReady(v)) continue;
+        best = { opt: powerOption(v, sv.slot, sv.info, ctx), sv, net: Number.MAX_SAFE_INTEGER };
+        continue;
+      }
       const opt = powerOption(v, sv.slot, sv.info, ctx);
       if (opt.value <= 0) continue;
       let bar = this.powerBar();

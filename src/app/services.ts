@@ -24,7 +24,7 @@ import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
 import { mintStorage } from './mintSwitch';
 import { pathsStorage } from './pathsSwitch';
-import { isPreview, previewStorage, type Preview } from './sigSwitch';
+import { isPreview, previewStorage, SHOGUN_PREVIEW_MIN_DROP, type Preview } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -231,6 +231,8 @@ export interface BuildServicesOptions {
   signatures?: number;
   /** Item 15's merge preview (`?dev=1&merge=1`, `sigSwitch.ts`): the Future and Cosmic merged, with a save of its own. */
   merge15?: boolean;
+  /** The Samurai Age (`?dev=1&shogun=1`, item 15 phase 3): with the merge, on drop 2 or later. */
+  shogun?: boolean;
   /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
   mint?: boolean;
   /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev and owner preview builds only. */
@@ -256,7 +258,8 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // of its bundle. The test is written out at each use, two build-time literals (not `DEV_SWITCHES` from
   // `devSwitches.ts`): the bundler drops a dynamic import only behind a condition it sees as constant in this module.
   const drop = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const preview: Preview = { drop, merge15: (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.merge15 === true };
+  const shogun = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.shogun === true;
+  const preview: Preview = shogun ? { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun } : { drop, merge15: (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.merge15 === true };
   const sigLoaders = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
   // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders (not with item 15's merge)
   const mint = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.mint === true && !preview.merge15;
@@ -279,7 +282,7 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // sheets load only on content that plays them; fake content carries none, and a preview of a drop this build lacks
   // runs on the live content
   const live = built.content === 'real' ? await import('@/content') : null;
-  const signatureDrop = live === null ? 0 : content === live.content ? live.LIVE_SIGNATURE_DROP : drop;
+  const signatureDrop = live === null ? 0 : content === live.content ? live.LIVE_SIGNATURE_DROP : preview.drop;
   return {
     choice: built,
     content,

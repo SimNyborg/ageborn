@@ -255,3 +255,403 @@ judgement, for today's beds and for A3's. No person listened on speakers here.
 
 ### Orchestrator (2026-12-26)
 Fix the one item: halve a bed only when its energy share above about 4 kHz is under a limit (today's beds measure -33.5 to -57 dB, POLISH-ART's new Future bed -21.6 dB; put the limit near -30 dB and say why), decide it per sheet at decode time, and add a test where a bright bed stays whole. Test it against POLISH-ART's new beds too: they are on origin/polish-art (A2 at 0b9cebe9; its A3 fix for era_future is coming), so fetch that branch and check your rule keeps the bright Future bed whole and still halves the dark ones. Take the cheap nits (compact only at 44.1 kHz or more, the report's wording). Then D13 is in review and R17 (drop 3's view code out of the boot bundle) is next.
+
+## polish-perf D12 fix and D14 nits (7d5f9eb7, 2374a175) (REVIEW, orchestrator's local review, 2026-12-26): PASS
+
+The round 1 FIX is fixed. On the beds main-ipy06f now ships, the new rule keeps the two bright beds whole (Gunpowder and
+Future) and still halves the two dark ones (Ancient and Machine), at 48 and at 44.1 kHz, in Ogg and in AAC. In the real
+app the Future and Gunpowder beds play the exact samples main plays, so they lose nothing. The halved beds keep round 1's
+quality. The new tests fail when the gate is taken out, the era memory gate passes on this branch and fails on main,
+and all three D14 nits are done. Three nits below, none blocking.
+
+Reviewed 59cc217e (7d5f9eb7 and 2374a175 merged with main-ipy06f d0ce3b76; report dc4226a6), against d0ce3b76. Detached
+worktrees under `rev7/`, now removed. The disk was nearly full, so the base worktree was sparse (no `public`, `docs`,
+`art`, `reports`, `assets-src`) with `public` linked to head's (the trees are identical between the two commits). Both
+builds skipped copying `public` and the source maps, and their `dist` linked to `public`'s folders. None of that changes
+what runs. Chromium /opt/pw-browsers/chromium. Scripts, tables and logs: /tmp/claude-0/s/448263306536/scratchpad/rev7/pp-d12f/
+(`snd/out-ogg/table.txt`, `snd/out-m4a/table.txt`, `era-gc-*.log`, `bedclip.log`, `memspec-*.log`).
+
+### FIX items
+
+None.
+
+### 1. The gate on the real merged beds
+
+Each era file was decoded by Chromium (OfflineAudioContext) at 48 and at 44.1 kHz. Head's own `compactSheet` and
+`highShareDbSync` were bundled from `src/audio` and run on it, with the sync shift worked out as `files.ts` does.
+
+| bed (file Ogg / AAC) | share above 4 kHz, head's measure, Ogg / AAC | brick wall at 4 kHz, Ogg / AAC | head, both rates |
+|---|---|---|---|
+| ancient (faecca2f / 3cf5a4f1, unchanged) | -33.4 / -32.2 dB | -34.6 / -33.5 dB | halved |
+| powder (986c25d6 / 6e3d9634) | -28.2 / -27.5 dB | -29.0 / -28.4 dB | **whole** |
+| machine (725857e5 / f0fe82b6) | -35.5 / -34.9 dB | -44.6 / -44.1 dB | halved |
+| future (e5184658 / 4fd0b0ec) | -17.4 / -17.1 dB | -17.9 / -17.5 dB | **whole** |
+
+The two rates agree within 0.05 dB. The builder's numbers match these. All four files are mono, and the AAC files are
+AAC-LC, so every browser's decoder gives the same samples, give or take rounding.
+
+**The bright beds lose nothing.** In the production preview (44.1 kHz context, the service driven through the four
+eras), the Future and Gunpowder bed clips the service plays are the whole decoded sheet at 44,100 Hz, with the
+manifest's offsets (15.81 s and 15.92181 s) and the same frame counts as on main. An FNV hash of each clip's samples is
+the same on head and on main (`975bf99f`, `38884b2d`). Their band levels are therefore the full path's, exactly. What
+the old code (0c7074e2, no gate) would have done to them:
+- Future: -1.1 / -1.2 dB at 4-8 kHz, -2.9 / -3.5 dB at 8-10 kHz, -5.3 / -6.4 dB at 10-12 kHz (48 / 44.1 kHz). Residual
+  -32 / -31 dB.
+- Gunpowder: -0.8 dB at 4-8 kHz, -3.1 dB at 8-10 kHz, -6.0 dB at 10-12 kHz, -8.2 dB at 12-16 kHz (48 kHz).
+
+**The dark beds still halve with round 1's quality.** These are 32 s renders looped as `loopOf` loops them, with the
+wrap at 30 s, half path against full path:
+
+| bed, file, rate | level | residual | seam step full / half (loop p99.9) | seam 1 ms > 3 kHz full / half (loop p99.9) |
+|---|---|---|---|---|
+| ancient Ogg 48 | -0.027 dB | -42.0 dB | 0.0047 / 0.0045 (0.0049) | -61.6 / -62.1 (-54.9) |
+| ancient Ogg 44.1 | -0.032 dB | -40.6 dB | 0.0050 / 0.0047 (0.0053) | -61.6 / -62.1 (-54.9) |
+| ancient AAC 48 | -0.028 dB | -41.4 dB | 0.0057 / 0.0046 (0.0049) | -58.7 / -60.2 (-54.1) |
+| ancient AAC 44.1 | -0.033 dB | -40.0 dB | 0.0057 / 0.0058 (0.0053) | -58.8 / -60.1 (-54.2) |
+| machine Ogg 48 | -0.025 dB | -41.6 dB | 0.0040 / 0.0040 (0.0084) | -65.7 / -65.7 (-48.5) |
+| machine Ogg 44.1 | -0.030 dB | -40.1 dB | 0.0044 / 0.0043 (0.0092) | -65.7 / -65.8 (-48.6) |
+| machine AAC 48 | -0.025 dB | -41.4 dB | 0.0044 / 0.0043 (0.0085) | -65.4 / -65.3 (-48.3) |
+| machine AAC 44.1 | -0.030 dB | -39.9 dB | 0.0048 / 0.0048 (0.0092) | -65.4 / -65.4 (-48.2) |
+
+- Ancient matches round 1 to the digit (same file). The AAC step at 44.1 kHz is again 0.0001 over the full path's, and
+  over its own p99.9 on main too.
+- Machine is A2's new file, the comparison the report left as not done:
+  - At 2-4 kHz, where A2's phone layer sits (-15.6 to -15.9 dB of the bed), the half path takes 0.2 to 0.3 dB.
+  - At 4-8 kHz (-44 dB) it takes 0.8 to 0.9 dB, at 8-10 kHz (-61 dB) 3.0 to 3.8 dB, and it removes what lies above
+    12 kHz (-68 dB and lower).
+  - The residual is -40 to -42 dB, against -55 dB for the old Machine bed, because the new bed carries far more at
+    2-4 kHz, where the browser's interpolation droops a little. Most of the residual is the images at 16-24 kHz.
+  - Not audible in my judgement. No person listened on speakers.
+- The seams are never worse on the half path except that one 0.0001, and they sit under the loop's own p99.9.
+- One-shots: copied sample for sample (largest difference 0) in all 8 halved decodes. The head buffer ends exactly
+  10 ms after the last one-shot, so their offsets are the manifest's. The half bed's loop window is 0.25 to 30.25 s at
+  24 and at 22.05 kHz.
+
+**The threshold and its reason are documented** in three places, with the measured beds:
+- `halfRate.ts` (`BRIGHT_CUT_HZ`, `BRIGHT_LIMIT_DB`, the filter's doc).
+- `decisions.md` ("Only a dark bed is halved").
+- The report ("Why -30 dB": it sits between the brightest dark bed and the darkest bright one).
+
+**Code.**
+- The 8th-order Butterworth is four RBJ high-pass biquads with the right Q values for order 8.
+- It is measured after a 10 ms settle, in the same time-budgeted slices as the filter, per channel and per bed, before
+  any buffer is made.
+- On cancel it returns null, and the bank's `ready` check then drops the stale load.
+- A whole sheet is dropped from `fileLoads` when it is released (`forgetSheetFiles`). The GC census after four eras
+  found only the current Future sheet alive as a whole era sheet. The Gunpowder whole sheet was freed.
+- The gate costs 8 to 26 ms per sheet with no pauses.
+
+**Mutation checks.**
+- With the brightness check taken out (`db > BRIGHT_LIMIT_DB`), both new `files.test.ts` tests fail. On the old code the
+  new `halfRate.test.ts` test cannot even import `highShareDb`.
+- With the 44.1 kHz guard taken out, every test still passes (nit 1).
+
+### 2. Memory
+
+**Three era changes, driven directly** (`era-gc.mjs`: `music.setCue` stone, medieval, industrial, future, ambience at
+full level, 100 ms samples, 44.1 kHz context):
+
+| | era sheets at most | per change | old sheet gone after the new bed starts |
+|---|---|---|---|
+| head | **13.7 MB** (14.9 at 48 kHz) | 5.5 + 8.2 at each change (half Ancient + whole Gunpowder, whole Gunpowder + half Machine, half Machine + whole Future) | 3.0, 3.2, 3.1 s |
+| main d0ce3b76 | 16.4 MB (17.9 at 48 kHz) | 8.2 + 8.2 | 5.4, 10.1, 4.6 s (the idle check) |
+
+- Round 1's head peak was 11.0 MB. The 2.7 MB difference is the whole Gunpowder or Future sheet.
+- Two whole sheets never meet, because Ancient or Machine always sits between Gunpowder and Future.
+- Live AudioBuffers after GC: head 17 (159.5 MB), and the service holds 15 (151.3 MB). Main 19 (175.2 MB), and the
+  service holds 16 (159.6 MB).
+- The load times varied from 4 to 13 s on both builds (load average 25 to 40), so they cannot be attributed.
+
+**memory.spec in Chromium.**
+- On head, all four tests pass (11.1 min):
+  - G7 Standard War: era sheets at most 13.7 MB (14.9 at 48 kHz, limit 15.5), decoded audio at most 181 MB.
+  - Round 3: 8.2 MB and 158 MB.
+  - Review 2: 13.7 MB and 192 MB (209 at 48 kHz, limit 240).
+  - The onboarding stage test passes.
+- Head's spec against main's build: G7 fails on the era limit, "Expected: <= 15.5, Received: 16.4". Main's stats carry
+  no sample rate, so that number is not scaled; at 48 kHz it would be 17.9.
+- The headroom at 48 kHz is now 0.6 MB (one half sheet of 6.0 beside a whole one of 8.9).
+
+### 3. D14 nits
+
+- **Pack promise:** `boot.ts:118` attaches `packs.catch(() => undefined)` when the promise is made. `await packs`
+  further down still rejects, so a failed import fails the boot as before, with no stray unhandled rejection.
+- **Comments:** both are fixed in `signature.ts`, and the same claim is gone from `signatureFeel.ts` and
+  `signatureRecipes3.ts`. grep finds no "drop 3 shares" left in `src`.
+- **Top-level await guard:** `tests/integrity/topLevelAwait.test.ts` parses every non-test `.ts`/`.tsx` under `src` with
+  TypeScript and skips function bodies and static blocks. With an `await` added at the end of `src/dev/sigfx/page.tsx`,
+  it failed and named the line. Restored afterwards.
+
+### 4. Gates (head)
+
+- `npm run typecheck`: exit 0. `npm run lint`: exit 0.
+- `npx vitest run src/audio src/app tests/integrity/topLevelAwait.test.ts tests/integrity/layers.test.ts`: 68 files,
+  683 passed and 1 skipped. Four tests in `artDrop.test.ts` and `session.test.ts` hit the 5 s timeout while the load
+  average was 25 to 40. Those two files rerun with `--testTimeout=60000`: 29 of 29 pass. Alone, the slowest test takes
+  2.7 s on head and 3.2 s on main, so this is the machine, not the branch.
+- memory.spec: as above.
+
+### Nits
+
+1. **The 32 kHz case passes for the wrong reason** (`src/audio/test/files.test.ts:656`).
+   - The fixture copies the 48 kHz sheet's samples into a 32 kHz buffer, so the bed's span holds the one-shots'
+     sawtooth ramp. The brightness gate rejects that (it measures over -30 dB).
+   - With `if (rate < MIN_COMPACT_RATE) return null;` (`files.ts:182`) removed, all 43 tests stay green.
+   - Fix: put the dark 300 Hz tone at the bed's place at 32 kHz (and check that the same layout at 48 kHz compacts),
+     so that only the rate guard can keep it whole.
+2. **Three comments describe the beds from before the merge.**
+   - `halfRate.ts:3`: "more than 99% under 2 kHz; above 4 kHz -32 to -51 dB".
+   - `files.ts:23-24`: "today's beds -32 to -51 dB".
+   - `decisions.md` ("Only a dark bed is halved"): "the shipped beds ... -32.2 to -50.9 dB".
+   - On main-ipy06f the halved beds are Ancient (-33.4 / -32.2 dB) and Machine (-35.5 / -34.9 dB), with about 97 to
+     99 % of their energy under 2 kHz.
+   - The report's "Not done" item on the Machine comparison can point to the numbers above.
+3. **Say what a crossing would cost.** Optional.
+   - The measure is a filter, not a brick wall, so it counts part of the 3-4 kHz band: Machine reads -35.5 dB, but
+     -44.6 dB above a hard 4 kHz cut. That errs toward keeping a bed whole, which is fine.
+   - The margins are 2.2 dB under the limit (Ancient AAC) and 2.5 dB over it (Gunpowder AAC).
+   - If a re-master of Ancient or Machine crossed -30 dB, its sheet would stay whole. A war would then hold two whole
+     sheets at an era change, 17.8 MB at 48 kHz, and memory.spec's era limit would turn red.
+   - The report says such a crossing "would only keep its whole sheet". Add that the memory gate then fails, so the
+     next audio pass knows what that red test means.
+
+### Orchestrator (2026-12-26)
+D12 with its fix and the D14 nits pass. They merge together with D13 and the drop-3 view code once those two reviews finish (they sit before the fix in your branch). Take the three nits (the 32 kHz case, the stale bed comments, the re-master note) with your next push if you have one.
+
+## polish-perf D13 (7cf93113) (REVIEW, orchestrator's local review, 2026-12-26): FIX
+
+One FIX: a released strip stays in the backdrop's cached Pixi batch, and if nothing else in the backdrop changes that
+frame, the next draw binds the destroyed texture and the render loop throws. Today every path that releases a strip
+also changes something else in the backdrop, so the game does not hit it, but that is luck, and the fix is one line.
+Everything else holds. The clouds are the same clouds in the same places at 844x390 and 1280x720, in High, Lite and
+Reduce motion. The report's memory numbers reproduce to the hundredth of a MB. A family change costs about what it did.
+
+Worktrees of 7cf93113 and 0c7074e2, production builds (`vite preview` on 5501 and 5502), Chromium
+/opt/pw-browsers/chromium at DPR 2. Captures, scripts and logs: /tmp/claude-0/s/448263306536/scratchpad/rev7/pp-d13/
+(`look/` sky captures and diffs, `mem/` war and table JSON, `stale*.log` the FIX probe, `frames.log`, `memspec-*.log`).
+
+### FIX items
+
+**1. A released strip can still be bound by the backdrop's cached batch.**
+- Where: `src/visuals/adapters/procedural/backdropView.ts` `releaseCloudStrips` (with `BakedStrip.destroy` in
+  `src/visuals/bake.ts`).
+- Problem: the backdrop root is its own Pixi render group, so its instruction set is kept until something marks it
+  dirty. When a cloud switches from one family's strip to another strip that is already in the same batch, Pixi 8.21
+  does not rebuild (`SpritePipe.validateRenderable` calls `Batcher.checkAndUpdateTexture`, which finds the new source in
+  the batch and patches the sprite in place). The old strip is then destroyed, but the cached batch still lists its
+  source, and `GlBatchAdaptor.execute` binds every source in the batch each frame. Binding a destroyed source makes
+  `GlTextureSystem` create a new GL texture for it and read `source.style`, which `TextureSource.destroy()` set to null.
+  That throws inside the render loop. It happens in the most common mixed case: the halves are Medieval and Industrial
+  (both strips in one batch), then the player's half reaches Industrial and every tower cloud takes the bank strip.
+  Today `rebuildAmbient` also destroys and re-adds every ambient node, and the evolve wipe swaps the half's layer
+  textures, and either change forces a rebuild before the next draw. So the release only works because of those side
+  effects, in a render group whose whole point (its own comment) is to rebuild rarely. A later change that keeps
+  unchanged ambient nodes, or a backdrop with no ambient, turns this into a crash.
+- Evidence: `scripts/stale.mjs` on the head build, halves Medieval|Industrial with the clouds on both sides: one batch
+  holds `bake page strip cloud.tower` and `bake page strip cloud.bank`. Left half set to Industrial and
+  `rebuildAmbient()` called with no ambient nodes: the instruction set then lists
+  `bake page strip cloud.tower [DESTROYED]`, and the next frame throws
+  `Cannot read properties of null (reading 'addressModeU')` (2 of 2 runs). The same steps on 0c7074e2: no error. With
+  the fix below patched in at runtime: the batch is rebuilt without the tower strip, no error. Through the real wipe
+  (with and without ambient nodes) and the texture-version path (High, 48-71 ambient nodes; Lite, 23-50): the batch is
+  rebuilt by the side effects, no error (`stale.log`, `stale2.log`, `stale3.log`).
+- Fix: when `releaseCloudStrips` destroys a strip, make the render group rebuild before its next draw, for example
+  `if (this.root.renderGroup) this.root.renderGroup.structureDidChange = true;` next to `strip.destroy()`. Say why in
+  a comment. A browser check of the Medieval|Industrial to Industrial|Industrial switch with no other change (the probe
+  above as a dev or e2e test) would keep it from coming back; the Node test cannot see it.
+
+### What holds
+
+- **Code.** `bakeStrip` draws each part with the same transform and 2 px padding as `PartBaker` (both use whole-pixel
+  slot offsets, so the same subpixel phase), with the same origin, bounds and frame size, and `cloudLook` uses
+  `fxSprite`'s anchor formula. Lite uses the baker's own scale (strips 188x203, 270x91 and 229x74 instead of 371x392,
+  536x167 and 453x134). Medieval to Gunpowder keeps the same strip. With the halves in two families both strips stay
+  while clouds show both. `destroy()` destroys each texture and the source (Pixi unloads and deletes the GL texture),
+  empties the canvas, and the Map entry goes, so nothing else holds it; it is safe to call twice. The dev hook counts
+  the strips as `bake` by their label and stops counting them once destroyed. The Legendary walkout builds a one-age
+  backdrop (one family) and destroys it at the end (`walkout.ts` 759-762); the showcase diorama builds a view per look
+  and destroys the old one after its fade, each with its own strip. Nothing in the strip path depends on Reduce motion.
+  Only `src/visuals` changed; determinism and layering are untouched (integrity tests pass).
+- **Look.** Every scene's own sky sets the drifting clouds to 0, so in a plain battle no cloud shows in any age: plain
+  captures of both builds match to the pixel at both sizes. To compare the clouds themselves I put a sky skin on each
+  half (golden_dusk, winterfall), set the clouds at fixed places across the view and moved them down into it, in 8 pairs
+  of halves (Stone, Medieval, Gunpowder, Industrial, Future, Cosmic, Medieval|Industrial, Stone|Future), camera home and
+  mid. Every cloud has the same part, position, scale, anchor, texture size, tint and alpha in both builds (0 mismatches
+  in all 96 rows). Pixel differences, all on cloud edges:
+  - 844x390 High: at most 15 px differ, by at most 1/255.
+  - 1280x720 High: up to 1,234 px differ (Gunpowder), at most 4/255, at most 15 px by more than 2/255. At zoom 0.8 the
+    same (at most 6 px over 2/255); at 844 and zoom 0.8 the clouds sit above the view.
+  - 844x390 Lite: up to 1,757 px, at most 8/255, at most 232 px over 2/255 (Lite magnifies the clouds about twice as
+    much).
+  - 844x390 Reduce motion: at most 4/255, at most 22 px over 2/255.
+  At 4x zoom the frames cannot be told apart (`look/zoom-*.png`, `look/pair-*.png`). Not a visible difference. Drift
+  code is untouched, so the motion is the same.
+- **Memory** (dev hook `bake`, CPU plus GPU, 1280x720). The report's table reproduces exactly: before 37.75 / 39.85 /
+  48.23 / 50.33 MB at Bronze, Medieval-Gunpowder, Industrial-Modern and Future-Cosmic, after 37.75 / 38.91 / 38.46 /
+  38.23. In the G7 war, fast-forwarded from Stone to Industrial (heap, tower and bank families): before 37.75, then
+  39.85, then 48.23 at the end; after 37.75, then 38.91, 39.63 while Gunpowder and Industrial share the lane, and 38.46
+  at the end. The war baked the tower strip at tick 3,606 (Bronze|Medieval) and the bank strip at 8,754, released the
+  tower strip at 9,406, and baked nothing twice. Lite at 844: at most 36.15 MB against 37.75. In `memory.spec` G7,
+  `bake` at the image peak is 39 MB, as the report says.
+- **Frame time.** The clouds' share of the backdrop rebuild at a family change, 1280x720: a family's first bake
+  1.2 / 4.9 / 0.5 ms (tower, bank, lens) against 2.6 / 3.1 / 2.4 ms before (no silhouettes now); a family coming back
+  0.5-0.8 ms against 0-0.7 ms before, when it was cached. At 844x390 with the CPU throttled 4x (2 runs): first bakes
+  2.5-11.6 ms against 4.8-14.2 ms before, a family coming back 0.5-5.2 ms against 0-1.9 ms. Frames in this
+  software-GL container run 50-150 ms (median), so a few ms cannot show; no frame spike can be tied to the strips in
+  either build.
+- **Gates.** `npm run typecheck` and `npm run lint`: clean. Vitest `src/visuals`, `src/render` and the integrity tests
+  (layers, determinism, hard rules, lint rules): 129 files, 5,386 tests passed. `tests/e2e/memory.spec.ts` on the
+  head build: both G7 tests pass. Round 3 and review 2 failed in the first run with stand-ins for
+  `unit.hunting_wolves` at the war's start, while the machine's load was 26-35 and the disk was full; round 3 alone
+  then passed (`bake` 38 MB at the peak; the base build's run reached 48 MB, then stopped writing its trace on a full
+  disk). Review 2 alone then passed too (`bake` 39 MB at the peak, no stand-ins). So all four pass on this build;
+  the first-run failures were the busy machine, not this change.
+
+### Nits
+
+1. The release rule is "no drifting cloud shows the family", not "neither half shows its ages", and it is checked on
+   every `rebuildAmbient` (wipe start, wipe end and each arriving texture file), not only "when the halves change" as
+   the report says. So a family can go while its half still shows its ages, when every cloud happens to sit on the
+   other side of the seam (seen in the probe: halves Medieval|Industrial, tower strip released on a texture arrival),
+   and it bakes again at a later rebuild (0.5-0.8 ms at 1280, up to 5 ms at 844 with the CPU throttled 4x). Fine as
+   is; fix the report's wording, or keep a strip while its family is on a half.
+2. Strips bake for clouds no one sees. All 24 scene `layers.json` files set `"clouds": 0`, so in a battle without a
+   sky skin no drifting cloud shows, yet the family's strip still bakes and uploads (0.5-1.2 MB with its GPU copy).
+   This was true before D13 too. Skipping the bake while all of a family's clouds are at alpha 0 would save it; a
+   follow-up, not this brief.
+3. The report says the textures read back as the same pixels for 11 of 12 shapes. On screen the sampled pixels differ
+   a little at cloud edges (at most 4/255 at 1280, 8/255 in Lite), most likely because the same texels sit at another
+   place on a texture of another size. Not visible, but worth one line in the report.
+4. `cloudLook` looks a shape up by its index among the parts that exist (`ids.flatMap` with `getPart`, then
+   `strip.parts[ids.indexOf(id)]`). If one part id were ever missing, the later shapes would shift by one. All nine
+   exist today; keeping a slot (an empty texture) for a missing part would make it safe.
+
+### Orchestrator (2026-12-26)
+Fix the one item (structureDidChange on the backdrop render group when a strip is destroyed, with a test that throws without it, the reviewer's minimal rebuild case), and take the nits that are cheap: release a family only when the halves change (or say why every rebuild is right), skip baking strips for scene skies with clouds 0, the edge-difference note in the report, and a lookup by id instead of index in cloudLook. Then D12, D13, the drop-3 view code and the D14 nits merge together.
+
+## polish-perf R5 follow-up (1bacbad8) (REVIEW, orchestrator's local review, 2026-12-26): FIX
+
+Reviewed `git diff d7ae3679 1bacbad8` only (D12 and D13 are reviewed elsewhere). The split itself is right: drop 3's
+view code now loads with drop 3, the live game no longer downloads it, the drop-3 tells on the sigfx page and in the
+app with `sig=3` draw as before, and all gates pass. One drop-3 dev preview broke: the art gallery's effects section
+now draws empty cells for drop 3's effects. That is a small fix, so the verdict is FIX.
+
+### FIX items
+
+1. **The art gallery's effects section no longer draws drop 3's effects.**
+   - Where: `src/dev/gallery/stage.tsx` (the shared stage that builds every gallery section) and
+     `src/dev/gallery/effects.tsx` (`buildEffects` plays every `FX_RECIPES` entry).
+   - Problem: the gallery plays all recipes, drop 3's included, but nothing on the gallery page loads drop 3's
+     players. Before the load, a drop-3 recipe's `custom` returns `NOTHING` by design, so 16 of the 17 drop-3 cells
+     are now empty (`fx.fuse_hand` is too short to catch in a still on either commit). The sigfx page got
+     `await loadDrop3View()`; the gallery did not. The decisions entry says only drop-3 content could ask for a drop-3
+     recipe, and the gallery is the exception. The task asked to keep the drop-3 dev previews working unchanged.
+   - Evidence: `?dev=1#gallery/section=effects&filter=<id>` on the dev servers, 1280x720. Base d7ae3679 draws the fuse
+     charge, blast and dud, the dive shadow, bomb and spoil, the hardlight glance, panel, off and dead looks and the
+     EMP switch ring. Head 1bacbad8 draws empty cells for all of them, and no drop-3 module is requested. Eight stills
+     350 ms apart on head show the non-drop-3 `fx.fuse_spark` drawing next to empty `fx.fuse_charge`, `fx.fuse_blast`
+     and `fx.fuse_dud` cells in every frame. Captures: `rev7/pp17r/gal/pairs.png` (base row above head row, per
+     filter) and `rev7/pp17r/gal/t-head-fuse-sheet.png`.
+   - Fix: load drop 3's players before the gallery builds a section. For example, in `stage.tsx`, add `loadDrop3Fx()`
+     (from `@/visuals/effects/signatureRecipes`) to the promises the stage already awaits before it calls `build`, or
+     await `loadDrop3View()` there as the sigfx page does. The gallery is dev only, so loading the chunk there costs the
+     live game nothing. Then recheck the five filters above against base. Nit 3 below would have caught this.
+
+### Checks done
+
+**Code.**
+- The moved code is unchanged. Every line removed from `signatureFeel.ts` and `signatureRecipes.ts` turns up again
+  in `signatureFeel3.ts` or `signatureRecipes3.ts`, except the plumbing. Drop 1's and drop 2's recipe code is the same
+  apart from added `export`s on the shared helpers and constants, and the drop-2 tells in the overlay are untouched.
+- `FX_RECIPES` is the same with or without the drop: the 17 drop-3 heads keep their old order, durations, loops and
+  `maxInstances: 1`, and the test compares them against the lazy module's own recipes.
+- The overlay runs `d3.update` where the four drop-3 update calls used to run, and `d3.destroy` where their cleanup
+  used to be. `gatherOf` returns a diver's shift exactly as before. Tuning goes through a closure, so `setTuning`
+  still reaches drop 3. The `leaving` list is shared by reference and is never reassigned.
+- The switch gates the import. `loadLazyPacks` calls `loadDrop3View` only when `needsDrop3View(content)` is true:
+  false for the live content and for drops 1 and 2, true for drop 3 and its showcase (unit test).
+- No race in the app. `boot` awaits the packs before the save step, so before any screen. The sigfx page awaits the
+  view before it makes the battle view. An overlay made before the load has no drop-3 tells, and a drop-3 recipe
+  plays nothing before it. Both are safe, but both are silent (nit 3).
+- Layering holds. `signatureFeel3.ts` imports only contracts, pixi and render, and `app/lazyPacks.ts` is app layer.
+  `layers.test.ts` and `lint-rules.test.ts` pass and lint is clean.
+- Determinism holds. Nothing in sim, ai, meta, core or content changed, and the signatures3 hash test and the
+  eventMapper drop-3 no-op test pass.
+- The primed anchors still read correctly. The ART-3 file is `src/visuals/primedAnchors.gen.ts`, not under
+  `src/render`. It is the same in both commits and the render reads it in neither. The view's own `PRIMED_ANCHORS`
+  table is the same, stays eager in `signatureFeel.ts`, and is read by `signatureFeel3.ts` with the same lookup. The
+  primed scene shows the same glint counts in both commits (5, 5, 4, 3, 4).
+
+**Switch and drawing, in the browser.**
+- Production previews of both commits, 844x390, drop 3 off: no `signatureFeel3`, `signatureRecipes3` or
+  `signatureDrop3` chunk was requested at first launch, at a returning Home, or through a quick battle with the
+  autopilot, fast-forwarded about 8,400 ticks. No console errors.
+- Dev server, head, `?dev=1&game=1`: with `sig` 0, 1 and 2, none of the four drop-3 view modules is requested. With
+  `sig=3`, `signatureDrop3.ts`, `signatureFeel3.ts`, `signatureRecipes3.ts` and `hardlightScreens.ts` load before
+  the title.
+- Sigfx page, `?dev=1&sig=3#sigfx`: scenes fuse, dive, hardlight, sandbag and primed at ticks 12, 28, 48, 72 and 100,
+  on phone and desktop. I dumped the scene graph of the ground, vfx and bars layers, plus the sizes of drop 3's maps
+  (charges, marks, pitch, walls, dead, glints, screens, boots).
+  - The map sizes match in 25 of 25 frames at both sizes.
+  - Apart from particle sprite motion, the structure matches. The page's particles move with wall time, so two base
+    runs also differ: base against base is strict-identical in 13 of 25 frames, base against head in 13 of 25, in the
+    same frames. On desktop, head against base is strict-identical in 22 of 25 frames, and the three differences are
+    twinkle or spark motion only.
+  - The held-screen probe reports the same frames, matched and shown, in both commits (idle_02 and idle_00, ready_00
+    and walk_03, attack_c_03 and idle_00).
+
+**Measurements** (production builds, vite 8.3.1; eager JS means the entry plus its modulepreload links).
+
+| | base d7ae3679 | head 1bacbad8 |
+|---|---|---|
+| Eager JS files | 61 | 63 |
+| Eager JS raw | 5,409,796 B | 5,356,986 B (-52,810 B, -52.8 kB) |
+| Eager JS gzip (level 6) | 1,595,112 B | 1,580,968 B (-14,144 B, -14.1 kB) |
+| Entry's static import closure, raw / gzip 9 | 4,516.8 / 1,331.5 kB | 4,463.9 / 1,317.4 kB |
+| All JS chunks, count / bytes | 112 / 7,792,889 B | 116 / 7,796,975 B (+4,086 B) |
+| Time to Home, CPU 4x, 10 interleaved pairs, median | 1,394 ms | 1,398 ms |
+
+- Chunk changes:
+  - `index`: 2,630,465 B to 2,501,036 B (-129,429).
+  - `inputQuiet`: 149,950 B to 95,517 B (-54,433).
+  - New eager chunks `signatureRecipes` (100,387 B) and `signatureFeel` (30,564 B). The bundler splits them out
+    because the lazy chunks import from them.
+  - New lazy chunks `signatureRecipes3` (31,405 B) and `signatureFeel3` (25,081 B). The latter holds
+    `hardlightScreens.ts`.
+- The sourcemaps confirm where the code went. In base, `signatureRecipes.ts` sat in `index`, and
+  `hardlightScreens.ts` and `signatureFeel.ts` sat in `inputQuiet`. In head, `hardlightScreens.ts` and the two `*3`
+  modules appear only in their lazy chunks. D14's `signatureDrop3` chunk is unchanged.
+- Time to Home: returning profile, cold cache, measured inside the quiet lock with the system load at about 3. An
+  earlier run of 5 pairs at load 3 to 11 gave 1,635 against 1,738 ms with a spread of about 250 ms, too noisy to use.
+  The builder's 21 runs show no change either (medians 2,488 and 2,540 ms, means 2,553 and 2,549 ms). The extra two
+  eager files cost nothing measurable.
+
+**Gates (head).** `npm run typecheck`: exit 0. `npm run lint`: exit 0. `npx vitest run src/render src/visuals
+tests/integrity src/app/test/lazyPacks.test.ts`: 151 files, 5,554 passed, 1 skipped, exit 0. The run includes
+`signatures3.hash`, `signatures3`, `eventMapperDrop3NoOp`, `hardlightScreens`, `signatureFeelLazy`,
+`signatureFxLazy`, `layers`, `lint-rules` and `determinism`.
+
+### Nits
+
+1. The report's table gives -51.6 kB raw and -13.4 kB gzip. Those numbers are KiB: the same report's "JS decoded
+   before Home" row moves by exactly 52,810 B, which is 52.8 kB. Label them KiB, or give kB (-52.8 raw, about -14.1
+   gzip).
+2. The header comment of `src/app/lazyPacks.ts` says drop 3's tells are in `signatureFeel.ts` and its effect players
+   in `signatureRecipes.ts`. They now live in `signatureFeel3.ts` and `signatureRecipes3.ts`, which those modules load.
+3. The fallback before the load is silent: a recipe plays `NOTHING` and an overlay gets no drop-3 tells. That silence
+   hid FIX 1. D14's beats throw instead. A dev-only warning, once per id (`import.meta.env.DEV`), when a drop-3 recipe
+   plays or an overlay is made before the load would flag the next caller that forgets to load drop 3.
+4. In this environment the sigfx page's particles are not pixel-reproducible from run to run, even in base. The
+   report's "identical to the pixel" claim could say what kept time still, so the next reviewer can repeat it.
+
+### Housekeeping
+
+- An earlier, interrupted run of this review had left two worktrees inside `wt-orch-check/rev7/` (made through a
+  relative path). They were clean and on the same two commits, so I removed them, and `wt-orch-check` is clean again.
+  During the review the disk briefly reached 0 bytes free because of other jobs; removing those worktrees freed about
+  900 MB.
+- I stopped the dev servers (ports 5511 and 5512) and preview servers (5513 and 5514) by PID and removed the review
+  worktrees. The evidence stays in `rev7/pp17r/`.
+
+### Orchestrator (2026-12-26)
+Fix the one item (the dev art gallery awaits the drop-3 loaders before it builds, as the sigfx page does) and take the nits, especially the dev-only warning when drop-3 code is used before it loads. Together with the D13 fix this closes your branch; then everything merges in one go.

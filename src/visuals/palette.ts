@@ -8,7 +8,7 @@
  *
  * This module is pure data and math (no Pixi), so tests and the gallery share it.
  */
-import type { AgeId, Side, TeamPreset } from '@/contracts/ids';
+import type { AgeId, PendingAgeId, Side, TeamPreset } from '@/contracts/ids';
 
 export type Rgb = [number, number, number];
 
@@ -173,7 +173,7 @@ export const TEAM_ZONE_GREY: Readonly<Record<string, number>> = {
  * A11 age palettes. Large-area colours respect the colour rule; the accent (last column) may cover
  * at most 10% of a silhouette.
  */
-export const AGE_PALETTES: Readonly<Record<AgeId, { large: readonly number[]; accent: number; names: readonly string[] }>> = {
+export const AGE_PALETTES: Readonly<Record<AgeId | PendingAgeId, { large: readonly number[]; accent: number; names: readonly string[] }>> = {
   stone: { large: [0x8c7b68, 0x6e8b3d, 0xede3c8], accent: 0xc98a3d, names: ['stone brown', 'moss', 'bone', 'ochre'] },
   medieval: { large: [0x6b7682, 0x8e2a4a, 0xe8dfc8], accent: 0xd4a437, names: ['slate', 'wine', 'parchment', 'gold'] },
   gunpowder: { large: [0x2e5e4e, 0xefe6cf, 0x4a3b2e], accent: 0xc9a227, names: ['bottle green', 'cream', 'dark wood', 'brass'] },
@@ -183,6 +183,8 @@ export const AGE_PALETTES: Readonly<Record<AgeId, { large: readonly number[]; ac
   bronze: { large: [0xcdbe9e, 0x4f8f7f, 0x6a5566], accent: 0xb8863b, names: ['sandstone', 'verdigris', 'dusk plum', 'polished bronze'] },
   industrial: { large: [0x5b6168, 0x2b2a2e, 0xdcd6c8, 0x8a6a63], accent: 0xb06a3b, names: ['iron', 'coal', 'smoke cream', 'muted brick', 'copper'] },
   cosmic: { large: [0x1e1830, 0x8e44c8, 0xf2f0ff], accent: 0x3fe0b0, names: ['void', 'nebula violet', 'star white', 'mint'] },
+  // Samurai (item15-samurai-age.md 6.1): the one age with black as a large colour
+  shogun: { large: [0x312c2a, 0x6e5644, 0xc9bfa8, 0x666b72], accent: 0xc9a54a, names: ['lacquer black', 'aged cedar', 'undyed hemp', 'iron grey', 'gold leaf'] },
 };
 
 /**
@@ -204,7 +206,7 @@ export const SHARED_ZONES: Palette = {
 };
 
 /** Base zone colours per age (every puppet of that age starts from these). */
-export const AGE_ZONES: Readonly<Record<AgeId, Palette>> = {
+export const AGE_ZONES: Readonly<Record<AgeId | PendingAgeId, Palette>> = {
   stone: {
     ...SHARED_ZONES,
     skin: 0xcfa98c,
@@ -363,11 +365,35 @@ export const AGE_ZONES: Readonly<Record<AgeId, Palette>> = {
     glow: 0x3fe0b0,
     accent: 0x3fe0b0,
   },
+  // Samurai (item15-samurai-age.md 6.1): lacquer black plates, cedar, hemp cloth, plaster, iron, indigo-grey under
+  // the armor, plum cords, muted lacquer red trim; gold leaf only as the accent
+  shogun: {
+    ...SHARED_ZONES,
+    skin: 0xcfa98c,
+    hair: 0x2e2826,
+    cloth: 0xc9bfa8, // undyed hemp
+    cloth2: 0x5a5f6b, // faded indigo-grey
+    cloth3: 0xece7db, // plaster white
+    leather: 0x6e5644, // aged cedar leather
+    metal: 0x666b72, // iron grey
+    metal2: 0x312c2a, // lacquer black
+    wood: 0x6e5644,
+    wood2: 0x54443a,
+    stone: 0x8f8a84,
+    stone2: 0x6c6862,
+    fur: 0x6e5a4a,
+    fur2: 0x54463b,
+    bone: 0xece7db,
+    lacquer: 0x312c2a,
+    plum: 0x4e3247,
+    trim: 0x6e4a44, // muted lacquer red
+    accent: 0xc9a54a, // gold leaf
+  },
 };
 
 /** Muted sky, silhouette and mid-ground colours per age (backdrops stay desaturated, A11). */
 export const BACKDROP_PALETTES: Readonly<
-  Record<AgeId, { skyTop: number; skyBottom: number; far: number; mid: number; near: number; light: number }>
+  Record<AgeId | PendingAgeId, { skyTop: number; skyBottom: number; far: number; mid: number; near: number; light: number }>
 > = {
   stone: { skyTop: 0x8db3cf, skyBottom: 0xf0e2c4, far: 0x9c98a6, mid: 0x7f8762, near: 0x5f7247, light: 0xfff0cc },
   medieval: { skyTop: 0x92b6d6, skyBottom: 0xeee6d0, far: 0x97a1b3, mid: 0x78886c, near: 0x5a6e4e, light: 0xfff4dc },
@@ -378,6 +404,8 @@ export const BACKDROP_PALETTES: Readonly<
   bronze: { skyTop: 0x94b4c8, skyBottom: 0xf0dcc0, far: 0xa39aa0, mid: 0x8a8a66, near: 0x6a7250, light: 0xfff0cc },
   industrial: { skyTop: 0x8e9aa4, skyBottom: 0xdcd2c0, far: 0x7e7c80, mid: 0x686460, near: 0x4e4a48, light: 0xf2e6cc },
   cosmic: { skyTop: 0x1e1830, skyBottom: 0x6a4a8e, far: 0x4a3e6e, mid: 0x36305a, near: 0x262040, light: 0xe8e4ff },
+  // Samurai: a hazy late-summer sky, cedar hills and rice green (6.1, 6.9)
+  shogun: { skyTop: 0x9ab6c8, skyBottom: 0xeee8d8, far: 0x8f98a2, mid: 0x6e8064, near: 0x3e5b48, light: 0xfff6e4 },
 };
 
 /** Level trims (DESIGN A11: they follow the colour rule, so they stay small accents). */
