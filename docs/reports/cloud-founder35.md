@@ -90,7 +90,7 @@ recognition page in Asteria's founder pack; ours is an in-game wall of hand sten
 
 ## Phase 2, round 1: the REVIEW-3 fixes (2026-12-25, branch `founder35b`)
 
-READY FOR REVIEW: 3054dd4b757096d64d8be0c1a17bbc05d3c1deeb
+Was ready for review at 3054dd4b757096d64d8be0c1a17bbc05d3c1deeb.
 
 `origin/main-ipy06f` (e698c8bf) is merged in. The three conflicts were imports only: `src/app/boot.ts` keeps both
 (`freshSave` and `pathsFromUrl`), `src/dev/screens/page.tsx` keeps main's lazy `drops` import with the founder
@@ -149,3 +149,32 @@ New screenshots in `docs/reports/cloud-founder35/` (the old `result-hand1.jpg` i
 - No Playwright e2e for the founder flow.
 - No profile banners in battle.
 - Registration and switch-on are the orchestrator's.
+
+## Phase 2, round 2: the REVIEW round 6 fix (2026-12-26, branch `founder35b`)
+
+READY FOR REVIEW: 2c383e56e6f388921bae7efd917d4af2292f6a7b
+
+`origin/main-ipy06f` (bebb6b7e) is merged in, with no conflicts and no change to `package.json` or the lockfile.
+
+### FIX 1 (S3): the byte-equality fingerprints
+
+- I ran the test's own season (40 matches with ticks, their rewards, a new save) in a worktree of `main-ipy06f`
+  bebb6b7e with no founder code. It gives `431fb5cb:26308`, `26791ee7:4306` and `0039b292:7183`, the same values the
+  review computed on 50048107. The test now pins those, and its comment names bebb6b7e.
+- If main moves again before the merge, recompute them on the new base with the same code.
+
+### Nits
+
+- **Design doc**: 4.1, 4.4 and the About line say "on or before 1 March 2027", and the copy table's
+  `founder.welcome.wall` row has the shipped text.
+- **Welcome date break**: `founderCloseDate` replaces the spaces with no-break spaces, so the date never splits.
+  At 844x340 with the notch the welcome now reads "March 1, 2027." on one line (`cloud-founder35/welcome-notched-844x340.png`).
+  The model tests check the no-break spaces, and the welcome test checks they reach the DOM.
+- **Decisions log**: `docs/decisions.md` has a new section, "Item 35 phase 2 (FOUNDER-35)", with the switch, the
+  unregistered save step, the UTC-12 close, the step's wall size, the scroll on landing and "Wearing it".
+
+### Checks before push
+
+`npm run typecheck` and `npm run lint` clean; founder meta and UI tests 34 passed; full vitest suite 11,185 passed,
+3 skipped (567 files, 1 skipped); `npm run build` green. The welcome was checked at 844x340 and 844x390 with the
+insets and at 1280x720, 7 s after it opens.
