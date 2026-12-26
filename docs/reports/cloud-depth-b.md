@@ -7,12 +7,13 @@ the row says otherwise, with its 95% interval.
 
 ## Round 5 (2026-12-26)
 
-READY FOR REVIEW: COMMIT_ID round 4's two nits (REV-DEPTH-B round 4 PASS at 8c725699): the level edges read 165 and
+READY FOR REVIEW: f2ee46215b328d0f1075a90f0346ef151a47badc round 4's two nits (REV-DEPTH-B round 4 PASS at 8c725699): the level edges read 165 and
 139 (the fits 165.46 and 139.48; nothing derived changes) in `src/content/levelStep.ts` and round 4's table, and the
 round 4 tests that play whole matches (`src/app/test/matchSetup.test.ts`, `src/ai/test/depthB.test.ts`) have a
 60 s timeout, as main gave its whole-match AI tests. R5 stays with the orchestrator.
 
-Checks: CHECKS.
+Checks after merging main-ipy06f: typecheck, eslint on the changed files, and the two test files, `src/content`,
+the level-step suites, the goldens and `tests/integrity` (56 files, 1,227 tests).
 
 ## Round 4 (2026-12-26)
 
