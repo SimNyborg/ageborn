@@ -53,6 +53,7 @@ import { grantFeats } from './feats';
 import { supplyAfterMatch } from './supply';
 import { addWarChestWin, isCountingWin } from './warChest';
 import { addCountingWin } from './ranks';
+import { addFounderWin } from './founder';
 import type { LocalTime } from './time';
 
 /** The player's result: win, loss (retreat included) or draw. */
@@ -272,6 +273,10 @@ export function applyMatchResultAt(
     const rk = addCountingWin(save, t);
     save = rk.save;
     steps.push(...rk.steps);
+    // Queue item 35: and toward a Founder's wall (a hand is staged only with the founder switch on)
+    const fw = addFounderWin(save, t);
+    save = fw.save;
+    steps.push(...fw.steps);
   }
   if (!retreat) {
     const supply = supplyAfterMatch(save, t, r.mode, now);

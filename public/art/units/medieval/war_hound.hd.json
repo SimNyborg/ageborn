@@ -2,18 +2,18 @@
  "frames": {
   "war_hound_idle_00": {
    "frame": {
-    "x": 556,
-    "y": 153,
-    "w": 181,
-    "h": 142
+    "x": 2,
+    "y": 154,
+    "w": 179,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 136,
-    "w": 181,
-    "h": 142
+    "x": 119,
+    "y": 135,
+    "w": 179,
+    "h": 143
    },
    "sourceSize": {
     "w": 404,
@@ -26,17 +26,17 @@
   },
   "war_hound_idle_00_team": {
    "frame": {
-    "x": 2432,
-    "y": 414,
-    "w": 123,
+    "x": 374,
+    "y": 933,
+    "w": 122,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
+    "x": 131,
     "y": 172,
-    "w": 123,
+    "w": 122,
     "h": 97
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "war_hound_idle_01": {
    "frame": {
-    "x": 1102,
+    "x": 183,
     "y": 2,
-    "w": 175,
-    "h": 144
+    "w": 173,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 123,
-    "y": 134,
-    "w": 175,
-    "h": 144
+    "x": 122,
+    "y": 131,
+    "w": 173,
+    "h": 146
    },
    "sourceSize": {
     "w": 404,
@@ -74,17 +74,17 @@
   },
   "war_hound_idle_01_team": {
    "frame": {
-    "x": 2433,
-    "y": 106,
-    "w": 120,
+    "x": 1139,
+    "y": 829,
+    "w": 118,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 171,
-    "w": 120,
+    "y": 168,
+    "w": 118,
     "h": 99
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "war_hound_idle_02": {
    "frame": {
-    "x": 1464,
-    "y": 165,
-    "w": 169,
-    "h": 146
+    "x": 2,
+    "y": 2,
+    "w": 177,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 131,
-    "w": 169,
-    "h": 146
+    "x": 117,
+    "y": 127,
+    "w": 177,
+    "h": 148
    },
    "sourceSize": {
     "w": 404,
@@ -122,18 +122,18 @@
   },
   "war_hound_idle_02_team": {
    "frame": {
-    "x": 2433,
-    "y": 305,
-    "w": 116,
-    "h": 100
+    "x": 1076,
+    "y": 712,
+    "w": 115,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 136,
-    "y": 168,
-    "w": 116,
-    "h": 100
+    "x": 134,
+    "y": 164,
+    "w": 115,
+    "h": 102
    },
    "sourceSize": {
     "w": 404,
@@ -146,18 +146,18 @@
   },
   "war_hound_idle_03": {
    "frame": {
-    "x": 1289,
-    "y": 286,
-    "w": 171,
-    "h": 146
+    "x": 1085,
+    "y": 2,
+    "w": 176,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 130,
-    "w": 171,
-    "h": 146
+    "x": 121,
+    "y": 133,
+    "w": 176,
+    "h": 144
    },
    "sourceSize": {
     "w": 404,
@@ -170,18 +170,18 @@
   },
   "war_hound_idle_03_team": {
    "frame": {
-    "x": 2311,
-    "y": 202,
+    "x": 394,
+    "y": 829,
     "w": 118,
-    "h": 102
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 132,
-    "y": 165,
+    "x": 134,
+    "y": 169,
     "w": 118,
-    "h": 102
+    "h": 100
    },
    "sourceSize": {
     "w": 404,
@@ -194,18 +194,18 @@
   },
   "war_hound_idle_04": {
    "frame": {
-    "x": 552,
+    "x": 725,
     "y": 2,
-    "w": 175,
-    "h": 147
+    "w": 172,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 128,
-    "w": 175,
-    "h": 147
+    "x": 123,
+    "y": 131,
+    "w": 172,
+    "h": 145
    },
    "sourceSize": {
     "w": 404,
@@ -218,17 +218,17 @@
   },
   "war_hound_idle_04_team": {
    "frame": {
-    "x": 2312,
-    "y": 414,
-    "w": 116,
+    "x": 714,
+    "y": 712,
+    "w": 115,
     "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 164,
-    "w": 116,
+    "x": 135,
+    "y": 165,
+    "w": 115,
     "h": 103
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "war_hound_idle_05": {
    "frame": {
-    "x": 741,
-    "y": 147,
-    "w": 175,
-    "h": 146
+    "x": 185,
+    "y": 154,
+    "w": 180,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 130,
-    "w": 175,
-    "h": 146
+    "x": 119,
+    "y": 136,
+    "w": 180,
+    "h": 142
    },
    "sourceSize": {
     "w": 404,
@@ -266,111 +266,15 @@
   },
   "war_hound_idle_05_team": {
    "frame": {
-    "x": 2678,
-    "y": 404,
-    "w": 111,
-    "h": 102
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 140,
-    "y": 165,
-    "w": 111,
-    "h": 102
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_idle_06": {
-   "frame": {
-    "x": 2,
-    "y": 152,
-    "w": 179,
-    "h": 145
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 118,
-    "y": 132,
-    "w": 179,
-    "h": 145
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_idle_06_team": {
-   "frame": {
-    "x": 2315,
-    "y": 2,
-    "w": 121,
-    "h": 100
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 131,
-    "y": 168,
-    "w": 121,
-    "h": 100
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_idle_07": {
-   "frame": {
-    "x": 185,
-    "y": 294,
-    "w": 179,
-    "h": 144
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 119,
-    "y": 134,
-    "w": 179,
-    "h": 144
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_idle_07_team": {
-   "frame": {
-    "x": 2186,
-    "y": 430,
+    "x": 887,
+    "y": 829,
     "w": 122,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
+    "x": 132,
     "y": 171,
     "w": 122,
     "h": 99
@@ -386,8 +290,8 @@
   },
   "war_hound_walk_00": {
    "frame": {
-    "x": 1624,
-    "y": 2,
+    "x": 909,
+    "y": 301,
     "w": 181,
     "h": 136
    },
@@ -410,8 +314,8 @@
   },
   "war_hound_walk_00_team": {
    "frame": {
-    "x": 2937,
-    "y": 2,
+    "x": 2,
+    "y": 1036,
     "w": 117,
     "h": 93
    },
@@ -434,8 +338,8 @@
   },
   "war_hound_walk_01": {
    "frame": {
-    "x": 1637,
-    "y": 142,
+    "x": 190,
+    "y": 446,
     "w": 181,
     "h": 133
    },
@@ -458,8 +362,8 @@
   },
   "war_hound_walk_01_team": {
    "frame": {
-    "x": 2793,
-    "y": 396,
+    "x": 654,
+    "y": 1036,
     "w": 122,
     "h": 91
    },
@@ -482,8 +386,8 @@
   },
   "war_hound_walk_02": {
    "frame": {
-    "x": 1993,
-    "y": 134,
+    "x": 724,
+    "y": 446,
     "w": 171,
     "h": 129
    },
@@ -506,8 +410,8 @@
   },
   "war_hound_walk_02_team": {
    "frame": {
-    "x": 2824,
-    "y": 189,
+    "x": 150,
+    "y": 1133,
     "w": 126,
     "h": 83
    },
@@ -530,8 +434,8 @@
   },
   "war_hound_walk_03": {
    "frame": {
-    "x": 2003,
-    "y": 267,
+    "x": 1090,
+    "y": 446,
     "w": 169,
     "h": 128
    },
@@ -554,8 +458,8 @@
   },
   "war_hound_walk_03_team": {
    "frame": {
-    "x": 2923,
-    "y": 364,
+    "x": 565,
+    "y": 1133,
     "w": 127,
     "h": 76
    },
@@ -578,8 +482,8 @@
   },
   "war_hound_walk_04": {
    "frame": {
-    "x": 1824,
-    "y": 413,
+    "x": 548,
+    "y": 446,
     "w": 172,
     "h": 132
    },
@@ -602,8 +506,8 @@
   },
   "war_hound_walk_04_team": {
    "frame": {
-    "x": 2937,
-    "y": 99,
+    "x": 428,
+    "y": 1133,
     "w": 133,
     "h": 81
    },
@@ -626,8 +530,8 @@
   },
   "war_hound_walk_05": {
    "frame": {
-    "x": 920,
-    "y": 147,
+    "x": 369,
+    "y": 154,
     "w": 178,
     "h": 142
    },
@@ -650,8 +554,8 @@
   },
   "war_hound_walk_05_team": {
    "frame": {
-    "x": 2433,
-    "y": 209,
+    "x": 261,
+    "y": 1036,
     "w": 128,
     "h": 92
    },
@@ -674,7 +578,7 @@
   },
   "war_hound_walk_06": {
    "frame": {
-    "x": 186,
+    "x": 901,
     "y": 2,
     "w": 180,
     "h": 144
@@ -698,8 +602,8 @@
   },
   "war_hound_walk_06_team": {
    "frame": {
-    "x": 2557,
-    "y": 100,
+    "x": 2,
+    "y": 933,
     "w": 118,
     "h": 99
    },
@@ -722,8 +626,8 @@
   },
   "war_hound_walk_07": {
    "frame": {
-    "x": 924,
-    "y": 293,
+    "x": 551,
+    "y": 154,
     "w": 178,
     "h": 142
    },
@@ -746,8 +650,8 @@
   },
   "war_hound_walk_07_team": {
    "frame": {
-    "x": 2559,
-    "y": 404,
+    "x": 638,
+    "y": 829,
     "w": 115,
     "h": 100
    },
@@ -770,8 +674,8 @@
   },
   "war_hound_attack_00": {
    "frame": {
-    "x": 917,
-    "y": 2,
+    "x": 1093,
+    "y": 154,
     "w": 181,
     "h": 141
    },
@@ -794,8 +698,8 @@
   },
   "war_hound_attack_00_team": {
    "frame": {
-    "x": 2553,
-    "y": 305,
+    "x": 887,
+    "y": 933,
     "w": 122,
     "h": 95
    },
@@ -818,8 +722,8 @@
   },
   "war_hound_attack_01": {
    "frame": {
-    "x": 1809,
-    "y": 2,
+    "x": 899,
+    "y": 446,
     "w": 187,
     "h": 128
    },
@@ -842,8 +746,8 @@
   },
   "war_hound_attack_01_team": {
    "frame": {
-    "x": 2570,
-    "y": 2,
+    "x": 522,
+    "y": 1036,
     "w": 128,
     "h": 91
    },
@@ -866,8 +770,8 @@
   },
   "war_hound_attack_02": {
    "frame": {
-    "x": 2000,
-    "y": 2,
+    "x": 791,
+    "y": 583,
     "w": 185,
     "h": 117
    },
@@ -890,8 +794,8 @@
   },
   "war_hound_attack_02_team": {
    "frame": {
-    "x": 2702,
-    "y": 2,
+    "x": 780,
+    "y": 1036,
     "w": 127,
     "h": 89
    },
@@ -914,8 +818,8 @@
   },
   "war_hound_attack_03": {
    "frame": {
-    "x": 383,
-    "y": 442,
+    "x": 385,
+    "y": 712,
     "w": 186,
     "h": 107
    },
@@ -938,8 +842,8 @@
   },
   "war_hound_attack_03_team": {
    "frame": {
-    "x": 2679,
-    "y": 97,
+    "x": 1034,
+    "y": 1036,
     "w": 129,
     "h": 88
    },
@@ -962,8 +866,8 @@
   },
   "war_hound_attack_04": {
    "frame": {
-    "x": 1822,
-    "y": 134,
+    "x": 2,
+    "y": 301,
     "w": 167,
     "h": 141
    },
@@ -987,7 +891,7 @@
   "war_hound_attack_04_team": {
    "frame": {
     "x": 2,
-    "y": 450,
+    "y": 829,
     "w": 138,
     "h": 100
    },
@@ -1010,8 +914,8 @@
   },
   "war_hound_attack_05": {
    "frame": {
-    "x": 377,
-    "y": 151,
+    "x": 1094,
+    "y": 301,
     "w": 169,
     "h": 135
    },
@@ -1034,8 +938,8 @@
   },
   "war_hound_attack_05_team": {
    "frame": {
-    "x": 573,
-    "y": 442,
+    "x": 575,
+    "y": 712,
     "w": 135,
     "h": 106
    },
@@ -1058,8 +962,8 @@
   },
   "war_hound_attack_06": {
    "frame": {
-    "x": 185,
-    "y": 442,
+    "x": 187,
+    "y": 712,
     "w": 194,
     "h": 108
    },
@@ -1082,8 +986,8 @@
   },
   "war_hound_attack_06_team": {
    "frame": {
-    "x": 853,
-    "y": 445,
+    "x": 123,
+    "y": 1036,
     "w": 134,
     "h": 92
    },
@@ -1106,8 +1010,8 @@
   },
   "war_hound_attack_07": {
    "frame": {
-    "x": 1106,
-    "y": 430,
+    "x": 980,
+    "y": 583,
     "w": 178,
     "h": 117
    },
@@ -1130,8 +1034,8 @@
   },
   "war_hound_attack_07_team": {
    "frame": {
-    "x": 1594,
-    "y": 447,
+    "x": 244,
+    "y": 933,
     "w": 126,
     "h": 98
    },
@@ -1154,8 +1058,8 @@
   },
   "war_hound_attack_08": {
    "frame": {
-    "x": 2000,
-    "y": 413,
+    "x": 204,
+    "y": 583,
     "w": 182,
     "h": 124
    },
@@ -1178,8 +1082,8 @@
   },
   "war_hound_attack_08_team": {
    "frame": {
-    "x": 1464,
-    "y": 447,
+    "x": 757,
+    "y": 829,
     "w": 126,
     "h": 99
    },
@@ -1202,8 +1106,8 @@
   },
   "war_hound_attack_09": {
    "frame": {
-    "x": 1281,
-    "y": 2,
+    "x": 360,
+    "y": 301,
     "w": 179,
     "h": 140
    },
@@ -1226,8 +1130,8 @@
   },
   "war_hound_attack_09_team": {
    "frame": {
-    "x": 2186,
-    "y": 326,
+    "x": 144,
+    "y": 829,
     "w": 121,
     "h": 100
    },
@@ -1250,7 +1154,7 @@
   },
   "war_hound_attack_10": {
    "frame": {
-    "x": 370,
+    "x": 543,
     "y": 2,
     "w": 178,
     "h": 145
@@ -1274,8 +1178,8 @@
   },
   "war_hound_attack_10_team": {
    "frame": {
-    "x": 2311,
-    "y": 308,
+    "x": 833,
+    "y": 712,
     "w": 118,
     "h": 102
    },
@@ -1298,18 +1202,18 @@
   },
   "war_hound_hit_00": {
    "frame": {
-    "x": 185,
-    "y": 152,
-    "w": 188,
-    "h": 138
+    "x": 577,
+    "y": 583,
+    "w": 210,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 137,
-    "w": 188,
-    "h": 138
+    "x": 88,
+    "y": 155,
+    "w": 210,
+    "h": 120
    },
    "sourceSize": {
     "w": 404,
@@ -1322,18 +1226,18 @@
   },
   "war_hound_hit_00_team": {
    "frame": {
-    "x": 2292,
-    "y": 106,
-    "w": 132,
-    "h": 92
+    "x": 280,
+    "y": 1133,
+    "w": 144,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 174,
-    "w": 132,
-    "h": 92
+    "x": 112,
+    "y": 184,
+    "w": 144,
+    "h": 81
    },
    "sourceSize": {
     "w": 404,
@@ -1346,18 +1250,18 @@
   },
   "war_hound_hit_01": {
    "frame": {
-    "x": 1102,
-    "y": 150,
-    "w": 190,
-    "h": 132
+    "x": 2,
+    "y": 583,
+    "w": 198,
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 143,
-    "w": 190,
-    "h": 132
+    "x": 92,
+    "y": 150,
+    "w": 198,
+    "h": 125
    },
    "sourceSize": {
     "w": 404,
@@ -1370,18 +1274,18 @@
   },
   "war_hound_hit_01_team": {
    "frame": {
-    "x": 712,
-    "y": 445,
-    "w": 137,
-    "h": 90
+    "x": 2,
+    "y": 1133,
+    "w": 144,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 176,
-    "w": 137,
-    "h": 90
+    "x": 112,
+    "y": 180,
+    "w": 144,
+    "h": 87
    },
    "sourceSize": {
     "w": 404,
@@ -1394,18 +1298,18 @@
   },
   "war_hound_hit_02": {
    "frame": {
-    "x": 731,
-    "y": 2,
-    "w": 182,
-    "h": 141
+    "x": 173,
+    "y": 301,
+    "w": 183,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 135,
-    "w": 182,
-    "h": 141
+    "x": 112,
+    "y": 136,
+    "w": 183,
+    "h": 140
    },
    "sourceSize": {
     "w": 404,
@@ -1418,18 +1322,18 @@
   },
   "war_hound_hit_02_team": {
    "frame": {
-    "x": 2440,
-    "y": 2,
-    "w": 126,
-    "h": 94
+    "x": 393,
+    "y": 1036,
+    "w": 125,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 123,
-    "y": 171,
-    "w": 126,
-    "h": 94
+    "x": 125,
+    "y": 172,
+    "w": 125,
+    "h": 92
    },
    "sourceSize": {
     "w": 404,
@@ -1442,18 +1346,18 @@
   },
   "war_hound_hit_03": {
    "frame": {
-    "x": 744,
-    "y": 297,
-    "w": 176,
-    "h": 144
+    "x": 733,
+    "y": 154,
+    "w": 178,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 133,
-    "w": 176,
-    "h": 144
+    "x": 120,
+    "y": 135,
+    "w": 178,
+    "h": 142
    },
    "sourceSize": {
     "w": 404,
@@ -1466,18 +1370,18 @@
   },
   "war_hound_hit_03_team": {
    "frame": {
-    "x": 2168,
-    "y": 123,
-    "w": 120,
-    "h": 102
+    "x": 1013,
+    "y": 829,
+    "w": 122,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 168,
-    "w": 120,
-    "h": 102
+    "x": 130,
+    "y": 170,
+    "w": 122,
+    "h": 99
    },
    "sourceSize": {
     "w": 404,
@@ -1490,8 +1394,8 @@
   },
   "war_hound_hit_04": {
    "frame": {
-    "x": 2,
-    "y": 301,
+    "x": 360,
+    "y": 2,
     "w": 179,
     "h": 145
    },
@@ -1514,17 +1418,17 @@
   },
   "war_hound_hit_04_team": {
    "frame": {
-    "x": 2189,
-    "y": 2,
-    "w": 122,
+    "x": 269,
+    "y": 829,
+    "w": 121,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
+    "x": 131,
     "y": 169,
-    "w": 122,
+    "w": 121,
     "h": 100
    },
    "sourceSize": {
@@ -1538,17 +1442,17 @@
   },
   "war_hound_die_00": {
    "frame": {
-    "x": 556,
-    "y": 299,
-    "w": 184,
+    "x": 720,
+    "y": 301,
+    "w": 185,
     "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 132,
-    "w": 184,
+    "x": 108,
+    "y": 133,
+    "w": 185,
     "h": 139
    },
    "sourceSize": {
@@ -1562,18 +1466,18 @@
   },
   "war_hound_die_00_team": {
    "frame": {
-    "x": 2176,
-    "y": 229,
-    "w": 131,
-    "h": 93
+    "x": 1013,
+    "y": 933,
+    "w": 130,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
+    "x": 127,
     "y": 169,
-    "w": 131,
-    "h": 93
+    "w": 130,
+    "h": 94
    },
    "sourceSize": {
     "w": 404,
@@ -1586,18 +1490,18 @@
   },
   "war_hound_die_01": {
    "frame": {
-    "x": 1464,
-    "y": 2,
-    "w": 156,
-    "h": 159
+    "x": 2,
+    "y": 446,
+    "w": 184,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 115,
-    "w": 156,
-    "h": 159
+    "x": 114,
+    "y": 145,
+    "w": 184,
+    "h": 133
    },
    "sourceSize": {
     "w": 404,
@@ -1610,18 +1514,18 @@
   },
   "war_hound_die_01_team": {
    "frame": {
-    "x": 991,
-    "y": 439,
-    "w": 111,
-    "h": 103
+    "x": 1147,
+    "y": 933,
+    "w": 121,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 158,
-    "w": 111,
-    "h": 103
+    "x": 129,
+    "y": 174,
+    "w": 121,
+    "h": 94
    },
    "sourceSize": {
     "w": 404,
@@ -1634,18 +1538,18 @@
   },
   "war_hound_die_02": {
    "frame": {
-    "x": 1296,
-    "y": 146,
-    "w": 162,
-    "h": 125
+    "x": 390,
+    "y": 583,
+    "w": 183,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 122,
-    "w": 162,
-    "h": 125
+    "x": 115,
+    "y": 156,
+    "w": 183,
+    "h": 122
    },
    "sourceSize": {
     "w": 404,
@@ -1658,18 +1562,18 @@
   },
   "war_hound_die_02_team": {
    "frame": {
-    "x": 2954,
-    "y": 184,
-    "w": 113,
-    "h": 86
+    "x": 911,
+    "y": 1036,
+    "w": 119,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 152,
-    "w": 113,
-    "h": 86
+    "x": 132,
+    "y": 180,
+    "w": 119,
+    "h": 89
    },
    "sourceSize": {
     "w": 404,
@@ -1682,18 +1586,18 @@
   },
   "war_hound_die_03": {
    "frame": {
-    "x": 1288,
-    "y": 436,
-    "w": 172,
-    "h": 94
+    "x": 2,
+    "y": 712,
+    "w": 181,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 134,
-    "w": 172,
-    "h": 94
+    "x": 118,
+    "y": 164,
+    "w": 181,
+    "h": 113
    },
    "sourceSize": {
     "w": 404,
@@ -1706,18 +1610,18 @@
   },
   "war_hound_die_03_team": {
    "frame": {
-    "x": 2919,
-    "y": 444,
-    "w": 118,
-    "h": 73
+    "x": 696,
+    "y": 1133,
+    "w": 129,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 145,
-    "w": 118,
-    "h": 73
+    "x": 133,
+    "y": 195,
+    "w": 129,
+    "h": 71
    },
    "sourceSize": {
     "w": 404,
@@ -1730,18 +1634,18 @@
   },
   "war_hound_die_04": {
    "frame": {
-    "x": 1464,
-    "y": 315,
-    "w": 191,
-    "h": 128
+    "x": 689,
+    "y": 933,
+    "w": 194,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 123,
-    "w": 191,
-    "h": 128
+    "x": 114,
+    "y": 178,
+    "w": 194,
+    "h": 95
    },
    "sourceSize": {
     "w": 404,
@@ -1754,18 +1658,18 @@
   },
   "war_hound_die_04_team": {
    "frame": {
-    "x": 2690,
-    "y": 189,
-    "w": 130,
-    "h": 86
+    "x": 970,
+    "y": 1133,
+    "w": 144,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 136,
-    "w": 130,
-    "h": 86
+    "x": 124,
+    "y": 207,
+    "w": 144,
+    "h": 57
    },
    "sourceSize": {
     "w": 404,
@@ -1778,18 +1682,18 @@
   },
   "war_hound_die_05": {
    "frame": {
-    "x": 1659,
-    "y": 279,
-    "w": 161,
-    "h": 148
+    "x": 500,
+    "y": 933,
+    "w": 185,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 111,
-    "w": 161,
-    "h": 148
+    "x": 116,
+    "y": 177,
+    "w": 185,
+    "h": 96
    },
    "sourceSize": {
     "w": 404,
@@ -1802,210 +1706,162 @@
   },
   "war_hound_die_05_team": {
    "frame": {
-    "x": 2808,
-    "y": 279,
-    "w": 111,
-    "h": 97
+    "x": 829,
+    "y": 1133,
+    "w": 137,
+    "h": 59
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 128,
+    "y": 206,
+    "w": 137,
+    "h": 59
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_00": {
+   "frame": {
+    "x": 375,
+    "y": 446,
+    "w": 169,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 128,
+    "y": 147,
+    "w": 169,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_00_team": {
+   "frame": {
+    "x": 124,
+    "y": 933,
+    "w": 116,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 136,
+    "y": 172,
+    "w": 116,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_01": {
+   "frame": {
+    "x": 543,
+    "y": 301,
+    "w": 173,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 122,
-    "y": 124,
-    "w": 111,
-    "h": 97
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_06": {
-   "frame": {
-    "x": 368,
-    "y": 294,
-    "w": 184,
-    "h": 140
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 100,
-    "y": 119,
-    "w": 184,
-    "h": 140
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_06_team": {
-   "frame": {
-    "x": 2679,
-    "y": 302,
-    "w": 125,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 113,
-    "y": 132,
-    "w": 125,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_07": {
-   "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 180,
-    "h": 146
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 116,
-    "w": 180,
-    "h": 146
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_07_team": {
-   "frame": {
-    "x": 2565,
-    "y": 203,
-    "w": 121,
-    "h": 95
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 115,
-    "y": 128,
-    "w": 121,
-    "h": 95
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_08": {
-   "frame": {
-    "x": 1106,
-    "y": 286,
-    "w": 179,
-    "h": 140
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 119,
-    "w": 179,
-    "h": 140
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_08_team": {
-   "frame": {
-    "x": 2812,
-    "y": 95,
-    "w": 121,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 115,
-    "y": 132,
-    "w": 121,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_09": {
-   "frame": {
-    "x": 1824,
-    "y": 279,
-    "w": 175,
-    "h": 130
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 103,
-    "y": 125,
-    "w": 175,
-    "h": 130
-   },
-   "sourceSize": {
-    "w": 404,
-    "h": 296
-   },
-   "anchor": {
-    "x": 0.49505,
-    "y": 0.88514
-   }
-  },
-  "war_hound_die_09_team": {
-   "frame": {
-    "x": 2923,
-    "y": 276,
-    "w": 118,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 117,
     "y": 137,
+    "w": 173,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_01_team": {
+   "frame": {
+    "x": 516,
+    "y": 829,
     "w": 118,
-    "h": 84
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 168,
+    "w": 118,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_02": {
+   "frame": {
+    "x": 915,
+    "y": 154,
+    "w": 174,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 130,
+    "w": 174,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 296
+   },
+   "anchor": {
+    "x": 0.49505,
+    "y": 0.88514
+   }
+  },
+  "war_hound_ready_02_team": {
+   "frame": {
+    "x": 955,
+    "y": 712,
+    "w": 117,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 131,
+    "y": 164,
+    "w": 117,
+    "h": 102
    },
    "sourceSize": {
     "w": 404,
@@ -2022,21 +1878,23 @@
    "war_hound_idle_00",
    "war_hound_idle_01",
    "war_hound_idle_02",
+   "war_hound_idle_01",
+   "war_hound_idle_00",
    "war_hound_idle_03",
    "war_hound_idle_04",
    "war_hound_idle_05",
-   "war_hound_idle_06",
-   "war_hound_idle_07"
+   "war_hound_idle_03"
   ],
   "idle_team": [
    "war_hound_idle_00_team",
    "war_hound_idle_01_team",
    "war_hound_idle_02_team",
+   "war_hound_idle_01_team",
+   "war_hound_idle_00_team",
    "war_hound_idle_03_team",
    "war_hound_idle_04_team",
    "war_hound_idle_05_team",
-   "war_hound_idle_06_team",
-   "war_hound_idle_07_team"
+   "war_hound_idle_03_team"
   ],
   "walk": [
    "war_hound_walk_00",
@@ -2100,27 +1958,43 @@
   ],
   "die": [
    "war_hound_die_00",
+   "war_hound_die_00",
    "war_hound_die_01",
+   "war_hound_die_02",
    "war_hound_die_02",
    "war_hound_die_03",
    "war_hound_die_04",
+   "war_hound_die_04",
    "war_hound_die_05",
-   "war_hound_die_06",
-   "war_hound_die_07",
-   "war_hound_die_08",
-   "war_hound_die_09"
+   "war_hound_die_05",
+   "war_hound_die_05",
+   "war_hound_die_05"
   ],
   "die_team": [
    "war_hound_die_00_team",
+   "war_hound_die_00_team",
    "war_hound_die_01_team",
+   "war_hound_die_02_team",
    "war_hound_die_02_team",
    "war_hound_die_03_team",
    "war_hound_die_04_team",
+   "war_hound_die_04_team",
    "war_hound_die_05_team",
-   "war_hound_die_06_team",
-   "war_hound_die_07_team",
-   "war_hound_die_08_team",
-   "war_hound_die_09_team"
+   "war_hound_die_05_team",
+   "war_hound_die_05_team",
+   "war_hound_die_05_team"
+  ],
+  "ready": [
+   "war_hound_ready_00",
+   "war_hound_ready_01",
+   "war_hound_ready_02",
+   "war_hound_ready_01"
+  ],
+  "ready_team": [
+   "war_hound_ready_00_team",
+   "war_hound_ready_01_team",
+   "war_hound_ready_02_team",
+   "war_hound_ready_01_team"
   ]
  },
  "meta": {
@@ -2129,15 +2003,15 @@
   "image": "war_hound.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3072,
-   "h": 552
+   "w": 1280,
+   "h": 1224
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.war_hound",
    "name": "War Hound",
    "heightLu": 44,
-   "widthLu": 67.5,
+   "widthLu": 66.3,
    "pxPerLu": 2.46,
    "feetPx": [
     200,
@@ -2158,62 +2032,58 @@
    "gait": "quad",
    "clips": {
     "idle": {
-     "frames": 8,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
       5,
-      6,
-      7
+      3
      ],
      "durationsMs": [
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115
+      319,
+      223,
+      393,
+      276,
+      308,
+      223,
+      361,
+      202,
+      287
      ],
-     "durationMs": 920,
+     "durationMs": 2592,
+     "timing": "idle.small",
+     "tempo": 1.063,
      "anchorsLu": {
       "fangTip": [
        [
-        30.4,
+        30.1,
         10.9
        ],
        [
-        30.1,
-        11.2
-       ],
-       [
-        27.7,
-        10.1
-       ],
-       [
-        24.1,
-        8.5
-       ],
-       [
-        26.0,
-        9.9
-       ],
-       [
-        29.2,
+        29.3,
         11.9
        ],
        [
-        29.8,
-        11.4
+        28.7,
+        12.6
        ],
        [
-        30.3,
-        11.0
+        27.6,
+        9.3
+       ],
+       [
+        24.7,
+        8.1
+       ],
+       [
+        29.9,
+        10.4
        ]
       ]
      }
@@ -2414,129 +2284,159 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      53,
+      48,
+      48,
+      58
      ],
-     "durationMs": 310,
+     "durationMs": 241,
+     "timing": "hit.light",
+     "tempo": 0.969,
      "anchorsLu": {
       "fangTip": [
        [
-        33.3,
-        18.0
+        39.4,
+        19.2
        ],
        [
-        35.8,
+        37.6,
         23.3
        ],
        [
         30.1,
-        14.0
+        13.4
        ],
        [
-        28.9,
-        10.5
+        29.4,
+        10.2
        ],
        [
         29.9,
-        11.9
+        11.8
        ]
       ]
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 6,
      "loop": false,
+     "sequence": [
+      0,
+      0,
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5
+     ],
+     "durationsMs": [
+      51,
+      60,
+      77,
+      85,
+      68,
+      68,
+      47,
+      72,
+      85,
+      94,
+      102,
+      119
+     ],
+     "durationMs": 928,
+     "timing": "die.heavy.m",
+     "tempo": 0.85,
+     "contactStep": 6,
+     "maxTurnDeg": 18.9,
+     "groundAtMs": 409,
+     "fx": [
+      {
+       "id": "fx.dust_poof",
+       "atMs": 409,
+       "offsetLu": [
+        4.0,
+        6.2
+       ],
+       "scale": 0.829
+      },
+      {
+       "id": "fx.ko_stars",
+       "atMs": 568,
+       "offsetLu": [
+        4.0,
+        14.1
+       ],
+       "loops": 2,
+       "scale": 0.91
+      }
+     ],
+     "hideUnitAtMs": 928,
+     "anchorsLu": {
+      "fangTip": [
+       [
+        35.6,
+        21.4
+       ],
+       [
+        27.7,
+        6.0
+       ],
+       [
+        26.2,
+        0.6
+       ],
+       [
+        27.7,
+        -1.9
+       ],
+       [
+        30.1,
+        -2.9
+       ],
+       [
+        25.4,
+        -4.3
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
      "sequence": [
       0,
       1,
       2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9
+      1
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      167,
+      137,
+      187,
+      147
      ],
-     "durationMs": 695,
-     "fx": [
-      {
-       "id": "fx.dust_poof",
-       "atMs": 465,
-       "offsetLu": [
-        0,
-        15.8
-       ],
-       "scale": 0.844
-      },
-      {
-       "id": "fx.ko_stars",
-       "atMs": 545,
-       "offsetLu": [
-        0,
-        24.2
-       ],
-       "loops": 2,
-       "scale": 0.919
-      }
-     ],
-     "hideUnitAtMs": 695,
+     "durationMs": 638,
+     "timing": "ready.small",
+     "tempo": 0.982,
      "anchorsLu": {
       "fangTip": [
        [
-        35.7,
-        21.5
+        22.4,
+        4.8
        ],
        [
-        27.7,
-        24.2
+        24.1,
+        7.4
        ],
        [
-        21.7,
-        32.2
-       ],
-       [
-        17.3,
-        41.6
-       ],
-       [
-        22.5,
-        42.4
-       ],
-       [
-        18.1,
-        45.6
-       ],
-       [
-        22.3,
-        41.5
-       ],
-       [
-        21.8,
-        41.1
-       ],
-       [
-        21.7,
-        40.2
-       ],
-       [
-        21.0,
-        39.0
+        25.7,
+        10.3
        ]
       ]
      }

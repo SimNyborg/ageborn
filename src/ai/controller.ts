@@ -101,9 +101,8 @@ export class UtilityController implements AiBotController {
     this.leadSeed = botSeed(seed, streams, 'lead');
     const openings = profile.openings.length > 0 ? profile.openings : this.personality.opening;
     // A Commander (a found player, or a labelled one) copies the Twins' brain, not Ada and Ivo: no swap. Its profile
-    // is the only kind that carries a favourite card (`botProfile`).
-    const commander = openings.some((o) => o.startsWith('favorite:'));
-    this.ageWeights = commander ? {} : (readGeneral(content, profile.generalId)?.ageWeights ?? {});
+    // says so (`BotProfile.commander`); a favourite card is no sign, since a Commander may have none (release review D5).
+    this.ageWeights = profile.commander ? {} : (readGeneral(content, profile.generalId)?.ageWeights ?? {});
     this.brainCfg = {
       book: this.book,
       tier: this.tier,

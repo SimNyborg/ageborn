@@ -70,3 +70,12 @@ const announcer = services.audio as { announce?(line: string): boolean; warmAnno
 - `announce` plays on the voice bus and returns `false` for an unknown line;
 - a first call loads, and the next one speaks;
 - every line is marked `en`.
+
+## Update (R4 follow-up, audio release pass A6)
+
+Until a hook calls `announce`, the 14 files are not deployed: they wait in `tools/audio/eleven/announcer/` with an
+`announcer.json` index, and `ELEVEN_ANNOUNCER` is empty, so `announce` returns `false` and `warmAnnouncer` fetches
+nothing. The change that lands the first hook ships them in the same commit: re-run `tools/audio/eleven/install.py`
+with `--announcer ... --ship-announcer` (it puts them in `public/audio/eleven/` and lists them in `eleven.gen.ts`), or
+move the files back and list them by hand from the index. The guard test in `src/audio/test/soundSet.test.ts` checks
+both places. `decodedStats` now counts the decoded lines (`announce:<line>`).

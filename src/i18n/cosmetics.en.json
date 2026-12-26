@@ -461,7 +461,6 @@
         "feat": "A hidden feat",
         "arena": "Reach Arena {n}",
         "codex": "Codex Level {n}",
-        "warPath": "War Path (coming later)",
         "capsuleTier": "From {tier} Capsules. Craftable after your first.",
         "warPathBoss": "Beat the {age} boss on Normal",
         "warPathStars": "All 3 stars in the {age} region",

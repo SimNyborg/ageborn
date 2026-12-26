@@ -3,7 +3,7 @@ import { MUSIC_FILES, SFX_FILES, SFX_SHEETS } from '../assets.gen';
 import { altSource, assetUrl, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
 import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } from '../music';
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
-import { ERA_BED, ERA_EVENTS, PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
+import { AMBIENCE_STOP_S, ERA_BED, ERA_EVENTS, PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
 import { ERA_SOUND_IDS, MINT_SOUND_IDS, REWARD_SOUND_IDS, SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds, type EraGroup } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
@@ -336,6 +336,44 @@ describe('SfxFileBank', () => {
     expect(bank.failed).toBe(true);
     expect(errors[0]).toContain('synthesized fallback');
   });
+
+  it('an optional sheet that fails once the format works fails on its own and loads again after retryFailed (A1)', async () => {
+    const errors: [string, boolean][] = [];
+    let down = true;
+    const bank = new SfxFileBank(
+      FILES,
+      (src) => (down && src.includes('battle') ? Promise.reject(new Error('aborted')) : Promise.resolve(new FakeBuffer(1, 48000 * 2, 48000) as unknown as AudioBuffer)),
+      (m, global) => errors.push([m, global]),
+      () => 0,
+      (sheet) => sheet === 'battle',
+    );
+    expect(await bank.loadSheet('ui')).toBe(true);
+    expect(await bank.loadSheet('battle')).toBe(false);
+    // only that sheet: the bank keeps its files, and a play does not ask for the failed sheet again and again
+    expect(bank.failed).toBe(false);
+    expect(bank.sheetState('battle')).toBe('failed');
+    expect(errors).toEqual([[expect.stringContaining('until it loads'), false]]);
+    expect(bank.clips('ui_click')).toHaveLength(2);
+    bank.request('hit_blunt');
+    expect(bank.sheetState('battle')).toBe('failed');
+    // the next cue: idle again, and it loads
+    down = false;
+    expect(bank.retryFailed()).toEqual(['battle']);
+    bank.request('hit_blunt');
+    await tick();
+    expect(bank.sheetState('battle')).toBe('ready');
+    expect(bank.clips('hit_blunt')).toHaveLength(3);
+  });
+
+  it('an optional sheet the decoder refuses before any sheet has decoded still switches everything to ZzFX (A1)', async () => {
+    const encoding = Object.assign(new Error('Unable to decode audio data'), { name: 'EncodingError' });
+    const global: boolean[] = [];
+    const bank = new SfxFileBank(FILES, () => Promise.reject(encoding), (_m, g) => global.push(g), () => 0, () => true);
+    expect(await bank.loadSheet('battle')).toBe(false);
+    expect(bank.failed).toBe(true);
+    expect(global).toEqual([true]);
+    expect(bank.retryFailed()).toEqual([]);
+  });
 });
 
 describe('WebAudioService with sound files', () => {
@@ -402,6 +440,109 @@ describe('WebAudioService with sound files', () => {
     svc.music.setCue('music.medieval');
     for (let k = 0; k < 6; k++) await tick();
     expect(fetched).toContain('audio/sfx/gp.ogg');
+  });
+});
+
+/** The two-sheet manifest plus the battle bed and two era sheets (P7), each bed a 1.2 s loop window. */
+const ERA_FILES: SfxFiles = {
+  sheets: {
+    ...FILES.sheets,
+    era_ancient: { src: 'audio/sfx-rec/era_ancient.test.ogg', bytes: 1, seconds: 2 },
+    era_powder: { src: 'audio/sfx-rec/era_powder.test.ogg', bytes: 1, seconds: 2 },
+  },
+  entries: {
+    ...FILES.entries,
+    ambience_battle: { sheet: 'battle', variants: [[0.05, 1.5]], loop: [0, 1.2] },
+    ambience_ancient: { sheet: 'era_ancient', variants: [[0.05, 1.5]], loop: [0, 1.2] },
+    ambience_powder: { sheet: 'era_powder', variants: [[0.05, 1.5]], loop: [0, 1.2] },
+    ...Object.fromEntries(ERA_EVENTS.era_ancient.map((id) => [id, { sheet: 'era_ancient', variants: [[1.6, 0.2]] }])),
+    ...Object.fromEntries(ERA_EVENTS.era_powder.map((id) => [id, { sheet: 'era_powder', variants: [[1.6, 0.2]] }])),
+  },
+};
+
+describe('the era ambience with sound files (audio release pass A1, A4, A5)', () => {
+  const flush = async (n = 6): Promise<void> => {
+    for (let k = 0; k < n; k++) await tick();
+  };
+
+  it('a failed era sheet fails on its own: the battle bed plays, its one-shots wait, other sounds keep their files, the next cue tries again', async () => {
+    let down = true;
+    const fetched: string[] = [];
+    const { svc, ctx, warns } = fileService({
+      sfxFiles: ERA_FILES,
+      fetchFile: (src) => (fetched.push(src), down && src.includes('era_powder') ? Promise.reject(new Error('aborted')) : Promise.resolve(new ArrayBuffer(8))),
+    });
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    await flush();
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_ancient');
+    // the evolve into the black-powder era: its sheet's download is cut off
+    svc.music.setCue('music.medieval');
+    await flush();
+    expect(svc.sheetStates().era_powder).toBe('failed');
+    expect(svc.files!.failed).toBe(false);
+    expect(svc.usesFiles).toBe(true);
+    expect(warns).toEqual([expect.stringContaining('until it loads')]);
+    // the battle's own bed takes over (not the Stone bed in the wrong era), and no far one-shot plays its ZzFX stand-in
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_battle');
+    for (let t = 0; t < 30; t += 0.25) {
+      ctx.advance(0.25);
+      svc.setBattleAmbience(0.6);
+    }
+    expect(svc.lastAmbientOneShot).toBeNull();
+    expect((svc as unknown as { buffers: Map<string, unknown> }).buffers.size).toBe(0);
+    // every other sound still plays its file
+    svc.play('ui_click');
+    expect(ctx.effectSources().at(-1)!.duration).toBeCloseTo(0.1, 6);
+    // the next cue (the same era) tries the sheet again, and its bed cross-fades in
+    down = false;
+    const tries = fetched.filter((f) => f.includes('era_powder')).length;
+    svc.music.setCue('music.gunpowder');
+    await flush();
+    expect(fetched.filter((f) => f.includes('era_powder')).length).toBe(tries + 1);
+    expect(svc.sheetStates().era_powder).toBe('ready');
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_powder');
+    svc.dispose();
+  });
+
+  it('starts a bed at a random place in its loop window, not at its top (A4)', async () => {
+    const { svc, ctx } = fileService({ sfxFiles: ERA_FILES, random: () => 0.25 });
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    await flush();
+    svc.setBattleAmbience(0.5);
+    const bed = ctx.of(FakeBufferSource).filter((s) => s.loop).at(-1)!;
+    expect(bed.loopEnd - bed.loopStart).toBeCloseTo(1.2, 6);
+    expect(bed.offset).toBeCloseTo(bed.loopStart + 0.25 * 1.2, 6);
+    svc.dispose();
+  });
+
+  it("lets go of the last era's sheet once its bed has stopped in the new era, without the idle minute (A5)", async () => {
+    let now = 0;
+    const { svc, ctx } = fileService({ sfxFiles: ERA_FILES, now: () => now });
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    await flush();
+    svc.setBattleAmbience(0.6);
+    svc.music.setCue('music.medieval');
+    await flush();
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_powder');
+    // the Stone bed still fades out: its sheet stays
+    now += 6000;
+    svc.tick();
+    expect(svc.sheetStates().era_ancient).toBe('ready');
+    // stopped: the next idle check lets go of it, long before the idle minute; the battle's era and sheets stay
+    ctx.advance(AMBIENCE_STOP_S + 0.1);
+    svc.setBattleAmbience(0.6);
+    now += 6000;
+    svc.tick();
+    expect(now).toBeLessThan(SFX_SHEET_IDLE_MS);
+    expect(svc.sheetStates()).toMatchObject({ era_ancient: 'idle', era_powder: 'ready', ui: 'ready', battle: 'ready' });
+    svc.dispose();
   });
 });
 

@@ -29,7 +29,7 @@
   flex-direction: column;
   gap: var(--ui-s2);
   padding: var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: linear-gradient(180deg, var(--ui-surface-2), var(--ui-surface-1));
   box-shadow: var(--ui-e2), inset 0 1px 0 var(--ui-highlight);
@@ -130,8 +130,10 @@
   animation: ui-fade var(--ui-dur-medium) var(--ui-ease-out) both;
 }
 .lb-mine--listed {
+  /* item 59: the gold is in the words and the fill, under the ink rim (not a thin translucent gold outline) */
+  background: color-mix(in srgb, var(--ui-gold) 10%, var(--ui-well));
   color: var(--ui-gold-hi);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-gold) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 
 /* ---- the board ------------------------------------------------------------------------------ */
@@ -167,7 +169,7 @@
 .lb-retry {
   min-height: 36px;
   padding: 0 var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-3);
   color: var(--ui-text);
@@ -199,8 +201,8 @@
   gap: var(--ui-s2);
   flex: none;
   min-height: 44px;
-  padding: 4px var(--ui-s3) 4px var(--ui-s2);
-  border: 1px solid var(--ui-edge);
+  padding: 3px calc(var(--ui-s3) - 1px) 3px calc(var(--ui-s2) - 1px);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: linear-gradient(90deg, var(--lb-tint), var(--ui-surface-2) 40%);
   color: var(--ui-text);
@@ -308,6 +310,21 @@
   bottom: 0;
   margin-top: var(--ui-s1);
 }
+/* The rows scrolling under the pinned row never show in the gap above it or the strip below it (item 59): it stands
+   on a mat of the list's own ground. */
+.lb-row.lb-row--pinned {
+  box-shadow:
+    0 calc(-1 * var(--ui-s1) - 2px) 0 2px var(--ui-bg),
+    0 12px 0 2px var(--ui-bg),
+    var(--ui-e2);
+}
+.lb-row.lb-row--mine.lb-row--pinned {
+  box-shadow:
+    0 0 0 1px var(--ui-gold),
+    0 calc(-1 * var(--ui-s1) - 2px) 0 2px var(--ui-bg),
+    0 12px 0 2px var(--ui-bg),
+    var(--ui-e3);
+}
 .lb-row--ghostme {
   z-index: 2;
   border-style: dashed;
@@ -374,7 +391,7 @@
   height: 24px;
   border-radius: 7px;
   background: var(--ui-well);
-  box-shadow: inset 0 0 0 1px var(--ui-edge);
+  box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 .lb-sign--md .lb-sign__emblem {
   width: 30px;
@@ -463,7 +480,7 @@
   align-items: center;
   gap: var(--ui-s2);
   padding: var(--ui-s2) var(--ui-s3) var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background: radial-gradient(ellipse at 50% 0%, var(--ui-surface-3), var(--ui-surface-1) 75%);
   box-shadow: inset 0 1px 0 var(--ui-highlight);
@@ -495,7 +512,7 @@
 .lb-word {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-2);
   box-shadow: var(--ui-e1);
@@ -663,7 +680,7 @@
 .set-board__value {
   align-self: flex-start;
   padding: var(--ui-s1) var(--ui-s3);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: var(--ui-well);
   color: var(--ui-gold-hi);

@@ -7,3 +7,8 @@ Round 3 PASS (aa38e774) is merged on main-ipy06f behind DEPTH_B_LIVE (off). The 
 - **O2: the new bots and the measured skill tier apply to the Ladder only for now.** War Path, Skirmish and the Daily keep today's bots and today's skill-tier mapping with the switch on: drop 1's War Path was just tuned level by level for new players (R2F) and must not move again underneath it. In `botProfileFor` (your R4 request), fill the two profile fields for the Ladder only, and keep `skillTier` as today for War Path, Conquest and the Daily. Add a test that, with the switch on, a War Path, Skirmish and Daily bot profile equals today's.
 
 Base on current main-ipy06f, push to depth-b, mark READY FOR REVIEW: <sha> at the top of your report. REV-DEPTH-B reviews it.
+
+## depth-b round 5 (0013ab91, orchestrator's local review, 2026-12-26): PASS, merged
+- The level-edge comment now matches `tools/rating.ts` (L3 165, L5 139); `levelPoints` is unchanged, so no hash moves.
+- The two whole-match tests carry a 60 s budget (matchSetup's already had it on main, with its comment kept).
+- Merged as 04e9be50 with the DONE report. Nothing open on depth-b; the switch stays off until the owner's switch-on pass.

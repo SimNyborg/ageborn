@@ -12,7 +12,7 @@
 import type { ArtProvider, CardId, Foil, Side, SkinId } from '@/contracts';
 import { i18n } from '@/i18n';
 import { createContext } from 'preact';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { LIST_PORTRAITS_LAZY, PORTRAIT_PREVIEW_PX } from './portraitPx';
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -67,11 +67,32 @@ export function useT(): Translate {
   return useContext(UiKitContext).t;
 }
 
+/** No ScreenHost above (a component test): overlays render in place, at once. */
+const NO_PORTAL: { current: HTMLElement | null } = { current: null };
+
 /**
  * Where modals render: the UI root (set by the ScreenHost). Rendering them there keeps them above
  * every panel, whatever transforms or filters the panels use. Null renders modals in place.
  */
-export const PortalContext = createContext<{ current: HTMLElement | null }>({ current: null });
+export const PortalContext = createContext<{ current: HTMLElement | null }>(NO_PORTAL);
+
+/**
+ * Where an overlay mounts (a Modal, a Sheet, the founder welcome), decided once so that it mounts once. An overlay
+ * in the app's first render (Home's fold notice at boot) runs before the ScreenHost's root has committed: it renders
+ * nothing for that one pass and mounts straight into the root right after, before the frame is painted. Rendering it
+ * in place first and moving it to the root on the next render mounted its contents twice, so the focus it had set
+ * went to a removed button and fell to <body> (release review D7).
+ *
+ * Returns `undefined` while waiting, `null` to render in place (no ScreenHost), or the element to portal into.
+ */
+export function usePortalHost(): HTMLElement | null | undefined {
+  const portal = useContext(PortalContext);
+  const [ready, setReady] = useState(portal === NO_PORTAL || portal.current !== null);
+  useLayoutEffect(() => {
+    if (!ready) setReady(true);
+  }, []);
+  return ready ? portal.current : undefined;
+}
 
 /**
  * Data URLs by key within a byte bound, the least recently used going first. A data URL is ASCII, which the engines

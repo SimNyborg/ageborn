@@ -347,6 +347,11 @@ export interface BotProfileOptions {
   personalityOf?: string;
   /** A Commander's favourite card: it gets a small train bonus (A7.4). */
   favoriteCard?: CardId;
+  /**
+   * Marks the profile as a Commander's (`BotProfile.commander`). A profile with `personalityOf` is one anyway; the
+   * session passes it explicitly for every `commander:` opponent, with or without a favourite card.
+   */
+  commander?: boolean;
   /** Replaces the personality's default opening (for example the tutorial's Old Grogg script). */
   openings?: string[];
   /** The match locks this side's stance (`MatchConfig.training.stanceEnabled`), so the bot never toggles it. */
@@ -379,5 +384,7 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
     openings,
     ...(o.arena !== undefined ? { arena: Math.max(1, Math.trunc(o.arena)) } : {}),
     ...(o.matchesPlayed !== undefined ? { matchesPlayed: Math.max(0, Math.trunc(o.matchesPlayed)) } : {}),
+    // Release review D5: a Commander is told apart by this flag, not by its favourite card (it may have none).
+    ...(o.commander || o.personalityOf !== undefined ? { commander: true } : {}),
   };
 }

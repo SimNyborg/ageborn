@@ -76,7 +76,7 @@
    "frame": {
     "x": 113,
     "y": 235,
-    "w": 41,
+    "w": 40,
     "h": 58
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 83,
     "y": 101,
-    "w": 41,
+    "w": 40,
     "h": 58
    },
    "sourceSize": {
@@ -122,7 +122,7 @@
   },
   "squire_pair_attack_b_04_team": {
    "frame": {
-    "x": 158,
+    "x": 157,
     "y": 235,
     "w": 43,
     "h": 56
@@ -317,7 +317,7 @@
     "x": 487,
     "y": 244,
     "w": 48,
-    "h": 46
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 93,
     "y": 116,
     "w": 48,
-    "h": 46
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -650,7 +650,7 @@
   },
   "squire_pair_attack_c_07_team": {
    "frame": {
-    "x": 205,
+    "x": 204,
     "y": 230,
     "w": 42,
     "h": 53
@@ -789,7 +789,7 @@
    "visualId": "unit.squire_pair",
    "name": "Squires",
    "heightLu": 64,
-   "widthLu": 54.9,
+   "widthLu": 55.3,
    "pxPerLu": 1.23,
    "feetPx": [
     107.0,
@@ -827,23 +827,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "swordTip": [
        [
@@ -891,8 +894,7 @@
         43.6
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,
@@ -911,23 +913,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "swordTip": [
        [
@@ -975,8 +980,7 @@
         43.6
        ]
       ]
-     },
-     "holdStep": 3
+     }
     }
    },
    "team": {

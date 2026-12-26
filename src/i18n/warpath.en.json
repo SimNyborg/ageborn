@@ -164,6 +164,7 @@
     "teach": {
       "basics": "Train troops and destroy the enemy base.",
       "stance": "The enemy rushes: Hold, then Charge.",
+      "runUp": "The enemy rushes: Hold at the flag, then Charge. The run-up builds only on Charge.",
       "turret": "Build a turret on a mount.",
       "power": "Drag your Age Power onto the lane.",
       "council": "Open the War Council for more gold.",

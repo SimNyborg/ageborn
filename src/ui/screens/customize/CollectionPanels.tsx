@@ -155,7 +155,6 @@ export function SourceIcon(p: { source: CosmeticSource; size?: number }) {
       return <TrophyIcon size={size} />;
     case 'feat':
       return <StarIcon filled size={size} />;
-    case 'warPath':
     case 'warPathBoss':
     case 'warPathStars':
       return <FlagIcon size={size} />;

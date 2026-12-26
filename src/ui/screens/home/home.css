@@ -223,80 +223,6 @@
   white-space: nowrap;
 }
 
-.home-battle {
-  position: relative;
-  padding: 0 0 10px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  border-radius: 34px;
-}
-/* The face breathes, not the button, so the button's own box stays still (tests and hit-testing). */
-.home-battle__face {
-  animation: ui-breathe 2.8s ease-in-out infinite;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: clamp(10px, 2.4vh, 20px) clamp(28px, 5vw, 58px);
-  border: 4px solid var(--ui-ink);
-  border-radius: 30px;
-  background: linear-gradient(180deg, #fff1a8 0%, #ffcf3a 38%, #f5a712 72%, #d4780a 100%);
-  box-shadow:
-    0 10px 0 var(--ui-ink),
-    0 0 40px rgba(255, 197, 61, 0.45),
-    inset 0 4px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -6px 0 rgba(160, 80, 0, 0.35);
-  overflow: hidden;
-  transition: transform 100ms var(--ui-ease-out), box-shadow 100ms;
-}
-.home-battle:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-.home-battle:focus-visible .home-battle__face {
-  box-shadow:
-    0 10px 0 var(--ui-ink),
-    0 0 0 5px #fff,
-    0 0 40px rgba(255, 255, 255, 0.6),
-    inset 0 4px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -6px 0 rgba(160, 80, 0, 0.35);
-}
-.home-battle:hover .home-battle__face {
-  filter: brightness(1.05);
-}
-.home-battle:active .home-battle__face {
-  transform: translateY(8px);
-  box-shadow:
-    0 2px 0 var(--ui-ink),
-    0 0 30px rgba(255, 197, 61, 0.35),
-    inset 0 4px 0 rgba(255, 255, 255, 0.6);
-}
-.home-battle__icon {
-  display: flex;
-  filter: drop-shadow(0 3px 0 rgba(10, 13, 18, 0.6));
-}
-.home-battle__text {
-  font-size: clamp(30px, 6.6vh, 50px);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #fff;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 7px var(--ui-ink);
-  text-shadow: 0 4px 0 var(--ui-ink);
-}
-.home-battle__shine {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 26%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  animation: ui-shine 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-
 .home-opp {
   display: flex;
   align-items: center;
@@ -791,23 +717,6 @@
   color: #e6e1d6;
 }
 
-/* The suggested battle under the Battle button (onboarding match 2 vs Pip). */
-.home-battle__next {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: -2px;
-  padding: 4px 12px;
-  border: 3px solid var(--ui-ink);
-  border-radius: 999px;
-  background: rgba(10, 13, 18, 0.78);
-  font-weight: 900;
-  font-size: 15px;
-  color: #fff;
-  box-shadow: 0 3px 0 var(--ui-ink);
-  animation: ui-pop 420ms var(--ui-ease-out) both;
-}
-
 /* Six entries: they share the row and wrap on narrow screens. */
 .home-nav {
   flex-wrap: wrap;
@@ -908,10 +817,6 @@
   }
   .home-center {
     gap: 8px;
-  }
-  .home-battle__icon svg {
-    width: 34px;
-    height: 34px;
   }
   .home-opp .ui-general {
     display: none;

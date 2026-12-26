@@ -712,6 +712,43 @@ Merged main-ipy06f (bebb6b7e) into p3-marks first; the merge was clean.
   crest root first. I would add that to the Blender probe as its own small step if wanted.
 - Checks: typecheck and eslint clean; full vitest 11,128 passed, 3 skipped; the build is clean.
 
+## Round 4 FIX (merge main, re-measure on main's sheets, the sheet hash)
+
+Merged main-ipy06f (1c96c625). The one conflict, the Carbineer's line in `industrial.json`, was not resolved by
+picking a side: I took main's file and re-ran the Carbineer's marks pass on main's re-rendered Carbineer with the nudged
+medal spot (`arm_r -2.5, 36`). Its medal sits on the body in every frame (0.3 lu at most).
+
+- **Re-measure.** `anchors_only.py --marks` for all 40 Future and Cosmic troops on main's sheets, then once more for
+  every unit (168 sheets, so every bundle carries the new hash, below). The data of Stone to Modern came out
+  byte-for-byte the same as main's, so those bundles were already fresh. Star Mortar still fails its anchor self-check
+  in hit, as it did before (pre-existing, not a marks issue).
+- **Seating, measured** with my own version of the reviewer's check (crest root mapped onto the HD sheet frame, distance
+  to the body's opaque pixels; it reproduces the review's numbers on the old bundle: Ion Ranger 7.1 lu in hit, Crystal
+  Guard 71 lu in die). After the re-measure, every Future crest root is within 0.3 lu of the body and every Cosmic one
+  within 0.4 lu, in idle, walk, attack, attack_b, attack_c, hit and die.
+- **N1, done.** Two Cosmic crests still left the body on main's sheets: the Asteroid Golem's spire (4.2 lu in die,
+  2.5 in attack frame 8) and the Graviton Halberdier's shards (3.4 lu in attack_c). The golem's spire moved to
+  `arm_r (3, -2, 48)` (0.4 lu at most, seen in every idle and walk frame; `(2, -2, 46)` seated it too but hid it in 3
+  of 4 idle frames). The shards moved along the haft to `pole (70, -2, 31)`, the socket of the halberd head (0.3 lu at most).
+- **Looked again** at DPR 2 in idle, hit and die: the Crab Mech's vane stands on the shell, the Star Legionnaire's
+  spire rises from the fin tip, and the Ion Ranger's shards and the Crystal Guard's spire stay on the head while the
+  body falls.
+- **A summon wore marks.** The full run found that the Holo Decoy builds itself with the Photon Knight's `build()` and
+  so inherited his mark spots. Main's bundle had no entry for it only because no marks run had reached it. It now
+  clears them after that build, so no entry is written.
+- **N2, the sheet hash.** `levelmarks.merge_entries` stamps every entry with `sheet`: sha256 over the installed
+  `<slug>.json` and `<slug>.x.json`, first 16 hex digits, taken when the entry is merged (a render's install copies the
+  sheet first, so motion-lib's renders stamp it too). `tests/integrity/levelMarksStale.test.ts` fails when a sheet
+  no longer matches its entry, and names the unit and the fix. Checked that it fails on a changed hash. The runtime
+  loader ignores the new field.
+- **Seen, not changed: crests off the body in the older ages.** The same measure on Stone to Modern finds 26 troops
+  whose crest root leaves the body by 1.6 to 9.6 lu, mostly in die (Fusilier 9.3, Grenadier 9.6, Sticky Bomber 7.6,
+  Pikeman 7.7), and in every clip for six crests on poles or machines (Siege Belfry 8.2, Bulldozer 9.6, Lindworm 5.0,
+  Grand Marshal 3.5, Behemoth Tank 3.4, Tankette 1.9). Their data is unchanged from main, so this is not staleness, and
+  those ages passed review by eye. A round like this one fixes it, the same way, if wanted.
+- Checks: typecheck 0 errors, eslint clean, full vitest 11,468 passed (3 skipped) before the test moved to
+  `tests/integrity`, the marks tests 127 of 127 after it, the build clean.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).

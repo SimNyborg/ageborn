@@ -144,9 +144,6 @@
     "age": {
       "picker": "Age"
     },
-    "rotate": {
-      "text": "Rotate your device"
-    },
     "error": {
       "generic": "That didn't work. Try again.",
       "notEnoughAmber": "Not enough Amber",
@@ -194,7 +191,6 @@
     "home": {
       "gameName": "Ageborn",
       "title": "Home",
-      "suggested": "Next: {name}",
       "openProfile": "Open your profile",
       "battle": "Battle",
       "nextOpponent": "Next opponent",
@@ -597,7 +593,7 @@
         "ageUnlock": "{n} Age Unlock Capsules",
         "conquest": "Conquest opens",
         "skin": "Skin: {name}",
-        "warden": "{name} joins the ladder",
+        "warden": "{name} joins the Ladder vs AI",
         "format": "New format: {name}"
       }
     },
@@ -698,10 +694,6 @@
       "defaultSpeed": "Default speed",
       "vibrate": "Vibration",
       "muteEmotes": "Mute opponents in every match",
-      "language": "Language",
-      "langEn": "English",
-      "langDa": "Dansk",
-      "langSoon": "Danish arrives in the next update.",
       "save": "Save",
       "saveLocal": "Saved in this browser. Back it up to keep it safe.",
       "backupReminder": "Back up your progress?",
@@ -807,6 +799,19 @@
         "body": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules, and your Supply allowance still pays out.",
         "bodyNoSupply": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules."
       },
+      "conquestFold": {
+        "title": "Conquest is part of the War Path now",
+        "body": "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+        "bodyWithWins": "Your Conquest stars moved to each General's level on the map. With the stars you won there, they count toward the Conqueror chests.",
+        "chestTitle": "Conqueror chest",
+        "chestBody": "Your stars on the nine Conqueror levels of the War Path have already filled this chest.",
+        "chestBodyMany": "Your stars on the nine Conqueror levels of the War Path have already filled these chests.",
+        "carriedOne": "{name}: 1 star carried over",
+        "carried": "{name}: {n} stars carried over",
+        "chest": "Conqueror chest for {n} stars",
+        "inTray": "{capsule} in your tray",
+        "open": "Go to War Path"
+      },
       "capsuleLadder": {
         "title": "Two new capsule tiers",
         "body": "Gold and Platinum now sit above Jade; your unopened Aeon Capsules became Gold, with 100 Dust more.",
@@ -901,8 +906,6 @@
       },
       "lockedField": "War Path Stone 5 or 150 trophies",
       "lockedFieldShort": "Opens at Stone 5",
-      "fieldSoon": "Field powers join battles in a coming update",
-      "fieldSoonShort": "Coming soon",
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"
@@ -1061,7 +1064,7 @@
       "quick": "Quick",
       "daily": "Daily",
       "skirmish": "Skirmish",
-      "friend": "Friend Duel",
+      "friend": "Duel",
       "online": "Online"
     },
     "modesPanel": {

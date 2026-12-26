@@ -6,6 +6,11 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-26 ~12:00 UTC: cloud round 3 is in (`gates-f2r3-1` to `-5`, measured a89f0b8). All 52 batches are present
+  with round 2's match counts (G5 +400 for `tunnel_stack`), 0 crashes. They are merged into `reports/f2r3` and the
+  table is built on a checkout of a89f0b8. G1 13 of 14: the Iron Mantlet −10.3 against drop 1 is the only row out
+  (round 2 +4.3). G1P 4 of 5: the Carbineer's self probe −3.1. G5's `raider_rush` in `short.medieval` reads 14.0%.
+  The table and the read are in `docs/signatures/reports/f2r3-gates.md`.
 - 2026-12-25 ~20:45 UTC: cloud round 3 prepared.
   - The candidate: f2-lead dd86bede, round 3's numbers (the two late raiders held back, the Steam Golem at today's
     pace, three numbers; drop 2 content 8fd22de2, sig2-902857be).

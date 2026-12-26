@@ -2,18 +2,18 @@
  "frames": {
   "phalangite_idle_00": {
    "frame": {
-    "x": 1512,
-    "y": 120,
+    "x": 671,
+    "y": 119,
     "w": 170,
-    "h": 113
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
-    "y": 84,
+    "y": 85,
     "w": 170,
-    "h": 113
+    "h": 112
    },
    "sourceSize": {
     "w": 386,
@@ -26,9 +26,9 @@
   },
   "phalangite_idle_00_team": {
    "frame": {
-    "x": 3323,
-    "y": 109,
-    "w": 133,
+    "x": 2050,
+    "y": 108,
+    "w": 132,
     "h": 102
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 109,
     "y": 81,
-    "w": 133,
+    "w": 132,
     "h": 102
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "phalangite_idle_01": {
    "frame": {
-    "x": 1557,
-    "y": 2,
-    "w": 167,
-    "h": 113
+    "x": 172,
+    "y": 125,
+    "w": 166,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 83,
-    "w": 167,
-    "h": 113
+    "x": 91,
+    "y": 80,
+    "w": 166,
+    "h": 116
    },
    "sourceSize": {
     "w": 386,
@@ -74,18 +74,18 @@
   },
   "phalangite_idle_01_team": {
    "frame": {
-    "x": 3439,
-    "y": 215,
-    "w": 129,
-    "h": 102
+    "x": 1281,
+    "y": 338,
+    "w": 130,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 80,
-    "w": 129,
-    "h": 102
+    "x": 109,
+    "y": 76,
+    "w": 130,
+    "h": 106
    },
    "sourceSize": {
     "w": 386,
@@ -98,18 +98,18 @@
   },
   "phalangite_idle_02": {
    "frame": {
-    "x": 1078,
+    "x": 2,
     "y": 2,
-    "w": 164,
-    "h": 116
+    "w": 163,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 79,
-    "w": 164,
-    "h": 116
+    "x": 92,
+    "y": 75,
+    "w": 163,
+    "h": 120
    },
    "sourceSize": {
     "w": 386,
@@ -122,18 +122,18 @@
   },
   "phalangite_idle_02_team": {
    "frame": {
-    "x": 2879,
-    "y": 222,
-    "w": 126,
-    "h": 105
+    "x": 1119,
+    "y": 230,
+    "w": 127,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 75,
-    "w": 126,
-    "h": 105
+    "x": 109,
+    "y": 71,
+    "w": 127,
+    "h": 109
    },
    "sourceSize": {
     "w": 386,
@@ -146,18 +146,18 @@
   },
   "phalangite_idle_03": {
    "frame": {
-    "x": 502,
-    "y": 128,
-    "w": 164,
-    "h": 119
+    "x": 325,
+    "y": 245,
+    "w": 167,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 92,
-    "y": 76,
-    "w": 164,
-    "h": 119
+    "y": 81,
+    "w": 167,
+    "h": 115
    },
    "sourceSize": {
     "w": 386,
@@ -170,8 +170,56 @@
   },
   "phalangite_idle_03_team": {
    "frame": {
-    "x": 2625,
-    "y": 228,
+    "x": 1631,
+    "y": 111,
+    "w": 130,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 77,
+    "w": 130,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_idle_04": {
+   "frame": {
+    "x": 169,
+    "y": 2,
+    "w": 163,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 76,
+    "w": 163,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_idle_04_team": {
+   "frame": {
+    "x": 1151,
+    "y": 343,
     "w": 126,
     "h": 108
    },
@@ -192,68 +240,20 @@
     "y": 0.83482
    }
   },
-  "phalangite_idle_04": {
-   "frame": {
-    "x": 670,
-    "y": 125,
-    "w": 166,
-    "h": 118
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 77,
-    "w": 166,
-    "h": 118
-   },
-   "sourceSize": {
-    "w": 386,
-    "h": 224
-   },
-   "anchor": {
-    "x": 0.33938,
-    "y": 0.83482
-   }
-  },
-  "phalangite_idle_04_team": {
-   "frame": {
-    "x": 2492,
-    "y": 228,
-    "w": 129,
-    "h": 108
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 109,
-    "y": 73,
-    "w": 129,
-    "h": 108
-   },
-   "sourceSize": {
-    "w": 386,
-    "h": 224
-   },
-   "anchor": {
-    "x": 0.33938,
-    "y": 0.83482
-   }
-  },
   "phalangite_idle_05": {
    "frame": {
-    "x": 1162,
-    "y": 122,
-    "w": 170,
-    "h": 115
+    "x": 830,
+    "y": 2,
+    "w": 169,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 81,
-    "w": 170,
-    "h": 115
+    "x": 92,
+    "y": 84,
+    "w": 169,
+    "h": 112
    },
    "sourceSize": {
     "w": 386,
@@ -266,16 +266,16 @@
   },
   "phalangite_idle_05_team": {
    "frame": {
-    "x": 3176,
-    "y": 217,
+    "x": 1765,
+    "y": 110,
     "w": 132,
     "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 78,
+    "x": 110,
+    "y": 80,
     "w": 132,
     "h": 103
    },
@@ -290,8 +290,8 @@
   },
   "phalangite_walk_00": {
    "frame": {
-    "x": 2033,
-    "y": 118,
+    "x": 836,
+    "y": 235,
     "w": 143,
     "h": 112
    },
@@ -314,8 +314,8 @@
   },
   "phalangite_walk_00_team": {
    "frame": {
-    "x": 2755,
-    "y": 226,
+    "x": 1413,
+    "y": 448,
     "w": 120,
     "h": 106
    },
@@ -338,8 +338,8 @@
   },
   "phalangite_walk_01": {
    "frame": {
-    "x": 1855,
-    "y": 235,
+    "x": 1250,
+    "y": 227,
     "w": 153,
     "h": 107
    },
@@ -362,8 +362,8 @@
   },
   "phalangite_walk_01_team": {
    "frame": {
-    "x": 3593,
-    "y": 107,
+    "x": 2186,
+    "y": 108,
     "w": 124,
     "h": 101
    },
@@ -386,8 +386,8 @@
   },
   "phalangite_walk_02": {
    "frame": {
-    "x": 1397,
-    "y": 2,
+    "x": 511,
+    "y": 121,
     "w": 156,
     "h": 114
    },
@@ -410,8 +410,8 @@
   },
   "phalangite_walk_02_team": {
    "frame": {
-    "x": 3460,
-    "y": 108,
+    "x": 1915,
+    "y": 432,
     "w": 129,
     "h": 102
    },
@@ -434,8 +434,8 @@
   },
   "phalangite_walk_03": {
    "frame": {
-    "x": 1008,
-    "y": 123,
+    "x": 171,
+    "y": 249,
     "w": 150,
     "h": 117
    },
@@ -458,8 +458,8 @@
   },
   "phalangite_walk_03_team": {
    "frame": {
-    "x": 2913,
-    "y": 111,
+    "x": 1549,
+    "y": 334,
     "w": 125,
     "h": 105
    },
@@ -482,8 +482,8 @@
   },
   "phalangite_walk_04": {
    "frame": {
-    "x": 2245,
-    "y": 2,
+    "x": 871,
+    "y": 351,
     "w": 143,
     "h": 111
    },
@@ -506,8 +506,8 @@
   },
   "phalangite_walk_04_team": {
    "frame": {
-    "x": 3102,
-    "y": 2,
+    "x": 1668,
+    "y": 443,
     "w": 116,
     "h": 104
    },
@@ -530,8 +530,8 @@
   },
   "phalangite_walk_05": {
    "frame": {
-    "x": 3222,
-    "y": 2,
+    "x": 1678,
+    "y": 329,
     "w": 151,
     "h": 103
    },
@@ -554,7 +554,7 @@
   },
   "phalangite_walk_05_team": {
    "frame": {
-    "x": 3700,
+    "x": 2278,
     "y": 2,
     "w": 119,
     "h": 100
@@ -578,7 +578,7 @@
   },
   "phalangite_walk_06": {
    "frame": {
-    "x": 2392,
+    "x": 1174,
     "y": 2,
     "w": 153,
     "h": 109
@@ -602,8 +602,8 @@
   },
   "phalangite_walk_06_team": {
    "frame": {
-    "x": 3312,
-    "y": 217,
+    "x": 1788,
+    "y": 436,
     "w": 123,
     "h": 103
    },
@@ -626,7 +626,7 @@
   },
   "phalangite_walk_07": {
    "frame": {
-    "x": 1246,
+    "x": 510,
     "y": 2,
     "w": 147,
     "h": 115
@@ -650,8 +650,8 @@
   },
   "phalangite_walk_07_team": {
    "frame": {
-    "x": 3042,
-    "y": 110,
+    "x": 1747,
+    "y": 2,
     "w": 121,
     "h": 104
    },
@@ -674,8 +674,8 @@
   },
   "phalangite_attack_00": {
    "frame": {
-    "x": 1893,
-    "y": 2,
+    "x": 698,
+    "y": 355,
     "w": 169,
     "h": 112
    },
@@ -698,7 +698,7 @@
   },
   "phalangite_attack_00_team": {
    "frame": {
-    "x": 3572,
+    "x": 2077,
     "y": 214,
     "w": 130,
     "h": 101
@@ -722,8 +722,8 @@
   },
   "phalangite_attack_01": {
    "frame": {
-    "x": 1336,
-    "y": 121,
+    "x": 344,
+    "y": 364,
     "w": 172,
     "h": 114
    },
@@ -746,17 +746,17 @@
   },
   "phalangite_attack_01_team": {
    "frame": {
-    "x": 1686,
-    "y": 236,
-    "w": 130,
+    "x": 1476,
+    "y": 2,
+    "w": 132,
     "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 113,
     "y": 76,
-    "w": 130,
+    "w": 132,
     "h": 106
    },
    "sourceSize": {
@@ -770,8 +770,8 @@
   },
   "phalangite_attack_02": {
    "frame": {
-    "x": 2066,
-    "y": 2,
+    "x": 845,
+    "y": 118,
     "w": 175,
     "h": 111
    },
@@ -794,9 +794,9 @@
   },
   "phalangite_attack_02_team": {
    "frame": {
-    "x": 3377,
+    "x": 2144,
     "y": 2,
-    "w": 131,
+    "w": 130,
     "h": 102
    },
    "rotated": false,
@@ -804,7 +804,7 @@
    "spriteSourceSize": {
     "x": 93,
     "y": 80,
-    "w": 131,
+    "w": 130,
     "h": 102
    },
    "sourceSize": {
@@ -818,18 +818,18 @@
   },
   "phalangite_attack_03": {
    "frame": {
-    "x": 3512,
-    "y": 2,
+    "x": 1833,
+    "y": 326,
     "w": 184,
-    "h": 101
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 53,
-    "y": 94,
+    "y": 93,
     "w": 184,
-    "h": 101
+    "h": 102
    },
    "sourceSize": {
     "w": 386,
@@ -842,8 +842,8 @@
   },
   "phalangite_attack_03_team": {
    "frame": {
-    "x": 3721,
-    "y": 106,
+    "x": 2235,
+    "y": 419,
     "w": 139,
     "h": 95
    },
@@ -866,8 +866,8 @@
   },
   "phalangite_attack_04": {
    "frame": {
-    "x": 1855,
-    "y": 119,
+    "x": 520,
+    "y": 358,
     "w": 174,
     "h": 112
    },
@@ -890,8 +890,8 @@
   },
   "phalangite_attack_04_team": {
    "frame": {
-    "x": 2351,
-    "y": 117,
+    "x": 983,
+    "y": 233,
     "w": 132,
     "h": 111
    },
@@ -914,8 +914,8 @@
   },
   "phalangite_attack_05": {
    "frame": {
-    "x": 2310,
-    "y": 232,
+    "x": 1024,
+    "y": 117,
     "w": 178,
     "h": 109
    },
@@ -938,8 +938,8 @@
   },
   "phalangite_attack_05_team": {
    "frame": {
-    "x": 2033,
-    "y": 234,
+    "x": 1331,
+    "y": 2,
     "w": 141,
     "h": 108
    },
@@ -962,8 +962,8 @@
   },
   "phalangite_attack_06": {
    "frame": {
-    "x": 3823,
-    "y": 2,
+    "x": 1018,
+    "y": 461,
     "w": 217,
     "h": 93
    },
@@ -986,17 +986,17 @@
   },
   "phalangite_attack_06_team": {
    "frame": {
-    "x": 502,
-    "y": 251,
-    "w": 155,
+    "x": 2365,
+    "y": 205,
+    "w": 160,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
+    "x": 121,
     "y": 99,
-    "w": 155,
+    "w": 160,
     "h": 91
    },
    "sourceSize": {
@@ -1010,18 +1010,18 @@
   },
   "phalangite_attack_07": {
    "frame": {
-    "x": 3706,
-    "y": 212,
+    "x": 2048,
+    "y": 428,
     "w": 183,
-    "h": 95
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
-    "y": 101,
+    "y": 100,
     "w": 183,
-    "h": 95
+    "h": 96
    },
    "sourceSize": {
     "w": 386,
@@ -1034,18 +1034,18 @@
   },
   "phalangite_attack_07_team": {
    "frame": {
-    "x": 840,
-    "y": 245,
+    "x": 2401,
+    "y": 104,
     "w": 153,
-    "h": 96
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 128,
-    "y": 97,
+    "y": 96,
     "w": 153,
-    "h": 96
+    "h": 97
    },
    "sourceSize": {
     "w": 386,
@@ -1058,18 +1058,18 @@
   },
   "phalangite_attack_08": {
    "frame": {
-    "x": 2923,
-    "y": 2,
+    "x": 1407,
+    "y": 225,
     "w": 175,
-    "h": 104
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 106,
-    "y": 92,
+    "y": 91,
     "w": 175,
-    "h": 104
+    "h": 105
    },
    "sourceSize": {
     "w": 386,
@@ -1082,18 +1082,18 @@
   },
   "phalangite_attack_08_team": {
    "frame": {
-    "x": 1162,
-    "y": 241,
+    "x": 1901,
+    "y": 109,
     "w": 145,
-    "h": 101
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 88,
+    "y": 87,
     "w": 145,
-    "h": 101
+    "h": 102
    },
    "sourceSize": {
     "w": 386,
@@ -1106,8 +1106,8 @@
   },
   "phalangite_attack_09": {
    "frame": {
-    "x": 2180,
-    "y": 117,
+    "x": 1003,
+    "y": 2,
     "w": 167,
     "h": 111
    },
@@ -1130,9 +1130,9 @@
   },
   "phalangite_attack_09_team": {
    "frame": {
-    "x": 1512,
-    "y": 237,
-    "w": 132,
+    "x": 1415,
+    "y": 334,
+    "w": 130,
     "h": 105
    },
    "rotated": false,
@@ -1140,7 +1140,7 @@
    "spriteSourceSize": {
     "x": 115,
     "y": 81,
-    "w": 132,
+    "w": 130,
     "h": 105
    },
    "sourceSize": {
@@ -1154,8 +1154,8 @@
   },
   "phalangite_attack_10": {
    "frame": {
-    "x": 1686,
-    "y": 119,
+    "x": 661,
+    "y": 2,
     "w": 165,
     "h": 113
    },
@@ -1178,8 +1178,8 @@
   },
   "phalangite_attack_10_team": {
    "frame": {
-    "x": 2792,
-    "y": 2,
+    "x": 1537,
+    "y": 443,
     "w": 127,
     "h": 105
    },
@@ -1202,17 +1202,17 @@
   },
   "phalangite_hit_00": {
    "frame": {
-    "x": 3009,
-    "y": 220,
-    "w": 163,
+    "x": 1586,
+    "y": 221,
+    "w": 162,
     "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
+    "x": 90,
     "y": 94,
-    "w": 163,
+    "w": 162,
     "h": 104
    },
    "sourceSize": {
@@ -1226,18 +1226,18 @@
   },
   "phalangite_hit_00_team": {
    "frame": {
-    "x": 1008,
-    "y": 244,
+    "x": 2211,
+    "y": 213,
     "w": 150,
-    "h": 96
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
+    "x": 88,
     "y": 90,
     "w": 150,
-    "h": 96
+    "h": 95
    },
    "sourceSize": {
     "w": 386,
@@ -1250,18 +1250,18 @@
   },
   "phalangite_hit_01": {
    "frame": {
-    "x": 3167,
-    "y": 110,
-    "w": 152,
-    "h": 103
+    "x": 1206,
+    "y": 115,
+    "w": 147,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 95,
-    "w": 152,
-    "h": 103
+    "x": 92,
+    "y": 90,
+    "w": 147,
+    "h": 108
    },
    "sourceSize": {
     "w": 386,
@@ -1274,18 +1274,18 @@
   },
   "phalangite_hit_01_team": {
    "frame": {
-    "x": 3864,
-    "y": 99,
-    "w": 141,
-    "h": 93
+    "x": 2401,
+    "y": 2,
+    "w": 136,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 91,
-    "w": 141,
-    "h": 93
+    "x": 88,
+    "y": 86,
+    "w": 136,
+    "h": 98
    },
    "sourceSize": {
     "w": 386,
@@ -1298,18 +1298,18 @@
   },
   "phalangite_hit_02": {
    "frame": {
-    "x": 923,
-    "y": 2,
-    "w": 151,
-    "h": 117
+    "x": 496,
+    "y": 240,
+    "w": 158,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 80,
-    "w": 151,
-    "h": 117
+    "x": 91,
+    "y": 83,
+    "w": 158,
+    "h": 114
    },
    "sourceSize": {
     "w": 386,
@@ -1322,18 +1322,18 @@
   },
   "phalangite_hit_02_team": {
    "frame": {
-    "x": 2780,
-    "y": 113,
-    "w": 129,
-    "h": 105
+    "x": 1752,
+    "y": 219,
+    "w": 134,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 76,
-    "w": 129,
-    "h": 105
+    "x": 97,
+    "y": 79,
+    "w": 134,
+    "h": 103
    },
    "sourceSize": {
     "w": 386,
@@ -1346,18 +1346,18 @@
   },
   "phalangite_hit_03": {
    "frame": {
-    "x": 588,
-    "y": 2,
-    "w": 162,
-    "h": 119
+    "x": 171,
+    "y": 370,
+    "w": 169,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 77,
-    "w": 162,
-    "h": 119
+    "x": 90,
+    "y": 81,
+    "w": 169,
+    "h": 115
    },
    "sourceSize": {
     "w": 386,
@@ -1370,18 +1370,18 @@
   },
   "phalangite_hit_03_team": {
    "frame": {
-    "x": 2661,
+    "x": 1872,
     "y": 2,
-    "w": 127,
-    "h": 107
+    "w": 129,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 73,
-    "w": 127,
-    "h": 107
+    "x": 109,
+    "y": 78,
+    "w": 129,
+    "h": 103
    },
    "sourceSize": {
     "w": 386,
@@ -1394,17 +1394,17 @@
   },
   "phalangite_hit_04": {
    "frame": {
-    "x": 840,
-    "y": 124,
-    "w": 164,
+    "x": 2,
+    "y": 249,
+    "w": 165,
     "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 91,
     "y": 79,
-    "w": 164,
+    "w": 165,
     "h": 117
    },
    "sourceSize": {
@@ -1418,8 +1418,8 @@
   },
   "phalangite_hit_04_team": {
    "frame": {
-    "x": 2641,
-    "y": 115,
+    "x": 1357,
+    "y": 114,
     "w": 135,
     "h": 107
    },
@@ -1442,18 +1442,18 @@
   },
   "phalangite_die_00": {
    "frame": {
-    "x": 1336,
-    "y": 239,
-    "w": 169,
-    "h": 103
+    "x": 1890,
+    "y": 217,
+    "w": 183,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 88,
-    "w": 169,
-    "h": 103
+    "x": 81,
+    "y": 93,
+    "w": 183,
+    "h": 102
    },
    "sourceSize": {
     "w": 386,
@@ -1466,18 +1466,18 @@
   },
   "phalangite_die_00_team": {
    "frame": {
-    "x": 670,
-    "y": 247,
-    "w": 147,
-    "h": 95
+    "x": 2332,
+    "y": 312,
+    "w": 163,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 84,
-    "w": 147,
-    "h": 95
+    "x": 82,
+    "y": 90,
+    "w": 163,
+    "h": 92
    },
    "sourceSize": {
     "w": 386,
@@ -1490,18 +1490,18 @@
   },
   "phalangite_die_01": {
    "frame": {
-    "x": 336,
-    "y": 131,
-    "w": 162,
-    "h": 122
+    "x": 2,
+    "y": 370,
+    "w": 165,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 75,
-    "w": 162,
-    "h": 122
+    "x": 89,
+    "y": 78,
+    "w": 165,
+    "h": 117
    },
    "sourceSize": {
     "w": 386,
@@ -1514,18 +1514,18 @@
   },
   "phalangite_die_01_team": {
    "frame": {
-    "x": 2180,
-    "y": 232,
-    "w": 126,
-    "h": 110
+    "x": 1496,
+    "y": 112,
+    "w": 131,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 71,
-    "w": 126,
-    "h": 110
+    "x": 104,
+    "y": 74,
+    "w": 131,
+    "h": 105
    },
    "sourceSize": {
     "w": 386,
@@ -1538,18 +1538,18 @@
   },
   "phalangite_die_02": {
    "frame": {
-    "x": 754,
-    "y": 2,
+    "x": 342,
+    "y": 121,
     "w": 165,
-    "h": 118
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 75,
+    "x": 101,
+    "y": 81,
     "w": 165,
-    "h": 118
+    "h": 115
    },
    "sourceSize": {
     "w": 386,
@@ -1562,18 +1562,18 @@
   },
   "phalangite_die_02_team": {
    "frame": {
-    "x": 2487,
-    "y": 115,
-    "w": 150,
-    "h": 109
+    "x": 1281,
+    "y": 448,
+    "w": 128,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 71,
-    "w": 150,
-    "h": 109
+    "x": 118,
+    "y": 77,
+    "w": 128,
+    "h": 106
    },
    "sourceSize": {
     "w": 386,
@@ -1586,18 +1586,18 @@
   },
   "phalangite_die_03": {
    "frame": {
-    "x": 285,
-    "y": 2,
-    "w": 171,
-    "h": 125
+    "x": 2021,
+    "y": 323,
+    "w": 167,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 72,
-    "w": 171,
-    "h": 125
+    "x": 115,
+    "y": 98,
+    "w": 167,
+    "h": 101
    },
    "sourceSize": {
     "w": 386,
@@ -1610,18 +1610,18 @@
   },
   "phalangite_die_03_team": {
    "frame": {
-    "x": 152,
-    "y": 2,
-    "w": 129,
-    "h": 133
+    "x": 2192,
+    "y": 319,
+    "w": 136,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 68,
-    "w": 129,
-    "h": 133
+    "x": 124,
+    "y": 94,
+    "w": 136,
+    "h": 96
    },
    "sourceSize": {
     "w": 386,
@@ -1634,18 +1634,18 @@
   },
   "phalangite_die_04": {
    "frame": {
-    "x": 2,
-    "y": 149,
-    "w": 140,
-    "h": 141
+    "x": 698,
+    "y": 471,
+    "w": 168,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 64,
-    "w": 140,
-    "h": 141
+    "x": 124,
+    "y": 126,
+    "w": 168,
+    "h": 71
    },
    "sourceSize": {
     "w": 386,
@@ -1658,18 +1658,18 @@
   },
   "phalangite_die_04_team": {
    "frame": {
-    "x": 2549,
-    "y": 2,
-    "w": 108,
-    "h": 109
+    "x": 871,
+    "y": 466,
+    "w": 137,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 100,
-    "w": 108,
-    "h": 109
+    "x": 132,
+    "y": 122,
+    "w": 137,
+    "h": 74
    },
    "sourceSize": {
     "w": 386,
@@ -1682,18 +1682,18 @@
   },
   "phalangite_die_05": {
    "frame": {
-    "x": 146,
-    "y": 149,
-    "w": 186,
-    "h": 135
+    "x": 131,
+    "y": 491,
+    "w": 184,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 67,
-    "w": 186,
-    "h": 135
+    "x": 124,
+    "y": 144,
+    "w": 184,
+    "h": 59
    },
    "sourceSize": {
     "w": 386,
@@ -1706,18 +1706,18 @@
   },
   "phalangite_die_05_team": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 146,
-    "h": 143
+    "x": 484,
+    "y": 482,
+    "w": 141,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 63,
-    "w": 146,
-    "h": 143
+    "x": 142,
+    "y": 148,
+    "w": 141,
+    "h": 57
    },
    "sourceSize": {
     "w": 386,
@@ -1730,18 +1730,18 @@
   },
   "phalangite_die_06": {
    "frame": {
-    "x": 1728,
-    "y": 2,
+    "x": 319,
+    "y": 489,
     "w": 161,
-    "h": 113
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
-    "y": 90,
+    "x": 126,
+    "y": 135,
     "w": 161,
-    "h": 113
+    "h": 57
    },
    "sourceSize": {
     "w": 386,
@@ -1754,18 +1754,18 @@
   },
   "phalangite_die_06_team": {
    "frame": {
-    "x": 460,
-    "y": 2,
-    "w": 124,
-    "h": 122
+    "x": 2,
+    "y": 491,
+    "w": 125,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 86,
-    "w": 124,
-    "h": 122
+    "x": 140,
+    "y": 133,
+    "w": 125,
+    "h": 63
    },
    "sourceSize": {
     "w": 386,
@@ -1778,18 +1778,18 @@
   },
   "phalangite_die_07": {
    "frame": {
-    "x": 336,
-    "y": 257,
-    "w": 157,
-    "h": 60
+    "x": 2378,
+    "y": 408,
+    "w": 176,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
-    "y": 141,
-    "w": 157,
-    "h": 60
+    "x": 125,
+    "y": 142,
+    "w": 176,
+    "h": 55
    },
    "sourceSize": {
     "w": 386,
@@ -1802,18 +1802,162 @@
   },
   "phalangite_die_07_team": {
    "frame": {
-    "x": 146,
-    "y": 288,
-    "w": 120,
-    "h": 52
+    "x": 2378,
+    "y": 467,
+    "w": 136,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 153,
-    "w": 120,
-    "h": 52
+    "x": 141,
+    "y": 144,
+    "w": 136,
+    "h": 55
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_00": {
+   "frame": {
+    "x": 658,
+    "y": 239,
+    "w": 174,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 86,
+    "w": 174,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_00_team": {
+   "frame": {
+    "x": 2005,
+    "y": 2,
+    "w": 135,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 82,
+    "w": 135,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_01": {
+   "frame": {
+    "x": 336,
+    "y": 2,
+    "w": 170,
+    "h": 115
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 82,
+    "w": 170,
+    "h": 115
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_01_team": {
+   "frame": {
+    "x": 1612,
+    "y": 2,
+    "w": 131,
+    "h": 105
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 78,
+    "w": 131,
+    "h": 105
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_02": {
+   "frame": {
+    "x": 2,
+    "y": 126,
+    "w": 166,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 77,
+    "w": 166,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_ready_02_team": {
+   "frame": {
+    "x": 1018,
+    "y": 348,
+    "w": 129,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 109,
+    "y": 74,
+    "w": 129,
+    "h": 109
    },
    "sourceSize": {
     "w": 386,
@@ -1830,17 +1974,23 @@
    "phalangite_idle_00",
    "phalangite_idle_01",
    "phalangite_idle_02",
+   "phalangite_idle_01",
+   "phalangite_idle_00",
    "phalangite_idle_03",
    "phalangite_idle_04",
-   "phalangite_idle_05"
+   "phalangite_idle_05",
+   "phalangite_idle_03"
   ],
   "idle_team": [
    "phalangite_idle_00_team",
    "phalangite_idle_01_team",
    "phalangite_idle_02_team",
+   "phalangite_idle_01_team",
+   "phalangite_idle_00_team",
    "phalangite_idle_03_team",
    "phalangite_idle_04_team",
-   "phalangite_idle_05_team"
+   "phalangite_idle_05_team",
+   "phalangite_idle_03_team"
   ],
   "walk": [
    "phalangite_walk_00",
@@ -1906,10 +2056,10 @@
    "phalangite_die_00",
    "phalangite_die_01",
    "phalangite_die_02",
+   "phalangite_die_02",
    "phalangite_die_03",
    "phalangite_die_04",
    "phalangite_die_05",
-   "phalangite_die_06",
    "phalangite_die_06",
    "phalangite_die_07",
    "phalangite_die_07"
@@ -1918,13 +2068,25 @@
    "phalangite_die_00_team",
    "phalangite_die_01_team",
    "phalangite_die_02_team",
+   "phalangite_die_02_team",
    "phalangite_die_03_team",
    "phalangite_die_04_team",
    "phalangite_die_05_team",
    "phalangite_die_06_team",
-   "phalangite_die_06_team",
    "phalangite_die_07_team",
    "phalangite_die_07_team"
+  ],
+  "ready": [
+   "phalangite_ready_00",
+   "phalangite_ready_01",
+   "phalangite_ready_02",
+   "phalangite_ready_01"
+  ],
+  "ready_team": [
+   "phalangite_ready_00_team",
+   "phalangite_ready_01_team",
+   "phalangite_ready_02_team",
+   "phalangite_ready_01_team"
   ]
  },
  "meta": {
@@ -1933,15 +2095,15 @@
   "image": "phalangite.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 344
+   "w": 2560,
+   "h": 556
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.phalangite",
    "name": "Phalangite",
    "heightLu": 72,
-   "widthLu": 131.3,
+   "widthLu": 130.9,
    "pxPerLu": 1.23,
    "feetPx": [
     131.0,
@@ -1968,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      284,
+      198,
+      350,
+      246,
+      274,
+      198,
+      321,
+      180,
+      255
      ],
-     "durationMs": 920,
+     "durationMs": 2306,
+     "timing": "idle.small",
+     "tempo": 0.945,
      "anchorsLu": {
       "sarissaTip": [
        [
-        101.1,
-        34.6
+        101.0,
+        35.5
+       ],
+       [
+        98.5,
+        35.7
+       ],
+       [
+        96.4,
+        34.1
        ],
        [
         100.1,
-        35.2
+        30.9
        ],
        [
-        98.3,
-        33.8
+        97.5,
+        30.7
        ],
        [
-        97.2,
-        31.6
-       ],
-       [
-        98.2,
-        31.1
-       ],
-       [
-        100.2,
-        32.7
+        101.2,
+        31.8
        ]
       ]
      }
@@ -2113,22 +2283,25 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "sarissaTip": [
        [
@@ -2176,8 +2349,7 @@
         36.4
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2190,34 +2362,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      41,
+      68,
+      55,
+      55,
+      64
      ],
-     "durationMs": 310,
+     "durationMs": 283,
+     "timing": "hit.medium",
+     "tempo": 0.913,
      "anchorsLu": {
       "sarissaTip": [
        [
-        95.9,
-        53.8
+        93.9,
+        54.2
        ],
        [
-        88.6,
-        62.3
+        83.5,
+        66.0
        ],
        [
-        88.2,
-        57.9
+        92.2,
+        52.1
        ],
        [
-        96.0,
-        37.8
+        99.5,
+        34.9
        ],
        [
-        97.2,
-        40.1
+        97.3,
+        39.8
        ]
       ]
      }
@@ -2229,82 +2403,122 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      61,
+      89,
+      134,
+      100,
+      84,
+      61,
       50,
-      60,
-      70,
-      90,
-      90,
-      100
+      89,
+      106,
+      123
      ],
-     "durationMs": 695,
+     "durationMs": 897,
+     "timing": "die.d1.timber",
+     "tempo": 1.114,
+     "contactStep": 6,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 529,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 529,
        "offsetLu": [
-        0,
-        25.9
+        50.0,
+        10.1
        ],
-       "scale": 1.641
+       "scale": 1.636
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 708,
        "offsetLu": [
-        0,
-        39.6
+        50.0,
+        21.6
        ],
        "loops": 2,
-       "scale": 1.281
+       "scale": 1.279
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 897,
      "anchorsLu": {
       "sarissaTip": [
        [
-        102.9,
-        59.7
+        103.5,
+        35.9
        ],
        [
-        95.7,
-        26.0
+        95.8,
+        39.9
        ],
        [
-        94.4,
-        20.8
+        105.7,
+        35.0
        ],
        [
-        92.0,
-        4.1
+        118.6,
+        23.4
        ],
        [
-        67.6,
+        126.5,
+        1.7
+       ],
+       [
+        139.4,
+        -7.0
+       ],
+       [
+        122.5,
         2.7
        ],
        [
-        95.2,
-        -0.1
+        133.6,
+        -1.8
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      165,
+      136,
+      184,
+      146
+     ],
+     "durationMs": 631,
+     "timing": "ready.small",
+     "tempo": 0.97,
+     "anchorsLu": {
+      "sarissaTip": [
+       [
+        106.1,
+        13.3
        ],
        [
-        79.1,
-        2.4
+        102.7,
+        14.1
        ],
        [
-        77.5,
-        2.7
+        99.7,
+        13.7
        ]
       ]
      }

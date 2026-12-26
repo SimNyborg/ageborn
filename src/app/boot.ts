@@ -17,6 +17,8 @@ import { bootRoute } from './onboarding';
 import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
+import { freshSave } from './founder';
+import { loadLazyPacks } from './lazyPacks';
 import { pathsFromUrl } from './pathsSwitch';
 import { mintFromUrl } from './mintSwitch';
 import { merge15FromUrl, signatureDropFromUrl } from './sigSwitch';
@@ -109,10 +111,14 @@ export async function boot(o: BootOptions): Promise<Booted> {
     o.services ??
     (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), merge15: merge15FromUrl(o.search), mint: mintFromUrl(o.search), paths: pathsFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
+  // The founder screens and drop 3's beats, when the content's switches are on (R4 follow-up D14), load beside the save
+  const packs = loadLazyPacks(services.content);
+
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();
   if (!save && services.meta) {
-    save = services.meta.newSave(services.content, services.clock, o.newSaveSeed ?? services.clock.now() >>> 0);
+    // Queue item 35: a device that held a Founder (a cleared or unreadable save) keeps the mark (`founder.ts`)
+    save = freshSave(services.meta, services.content, services.clock, services.saveStore, o.newSaveSeed ?? services.clock.now() >>> 0);
     await services.saveStore.save(save, { immediate: true });
   } else if (save && services.meta) {
     // Charges, the Supply and Daily banks, quest arrivals and the Daily day move on while away (A6.3).
@@ -126,6 +132,7 @@ export async function boot(o: BootOptions): Promise<Booted> {
     // A Ladder battle left by a reload counts as the Retreat it could have been (bug hunt 2026-10-01 #9).
     save = await settleAbandoned(services, save);
   }
+  await packs;
   steps.push('save');
 
   // P3: the level marks' switch, for the UI's "Before paying" line (the views read it themselves)

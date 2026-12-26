@@ -40,7 +40,7 @@
   white-space: nowrap;
   box-shadow:
     0 0 0 1.5px var(--hud-ink),
-    inset 0 0 0 1px var(--hud-edge),
+    inset 0 0 0 2px var(--hud-edge),
     var(--hud-shadow);
   animation: hud-stakes-chip-in 320ms var(--ui-ease-out, ease-out) both;
 }
@@ -49,7 +49,7 @@
   background: linear-gradient(180deg, #4a2230, #34181f);
   box-shadow:
     0 0 0 1.5px var(--hud-ink),
-    inset 0 0 0 1px rgba(255, 140, 120, 0.35),
+    inset 0 0 0 var(--ui-rim-w) var(--ui-rim),
     var(--hud-shadow);
 }
 
@@ -59,7 +59,7 @@
   background: linear-gradient(180deg, #1f3a4c, #172a38);
   box-shadow:
     0 0 0 1.5px var(--hud-ink),
-    inset 0 0 0 1px rgba(130, 200, 255, 0.32),
+    inset 0 0 0 var(--ui-rim-w) var(--ui-rim),
     var(--hud-shadow);
 }
 

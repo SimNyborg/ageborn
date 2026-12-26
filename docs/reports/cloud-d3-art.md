@@ -1,0 +1,157 @@
+READY FOR REVIEW 854ba452
+
+# Cloud builder ART-3: report
+
+## Push 2 (854ba452): the answers and nits on push 1
+
+Merged `origin/main-ipy06f` at `6b8839a3` first. MOTION-LIB's ground-dust push is still not on it, so the Board Bandit
+and the Hover Tank still wait (and with them the board hop request, which I now apply myself once the clip exists).
+
+| Item | What I did |
+|---|---|
+| Answer 1, primed anchors (route 1) | `primed_anchors.py` writes `src/render/primedAnchors.gen.ts`; the `visuals` copy is gone. `signatureFeel.ts` imports it and `PRIMED_ANCHORS` is now that table (the export stays: `signatures3.test.ts` reads it). `--check` passes. At game scale the glint sits on the bomb, the coil, the halo hub, the Strafer's nose and the Sky Hermit's orb: `docs/reports/d3-art/primed-glints-844.png`, `primed-glints-1280-zoom.png`. |
+| Answers 2 and 3 | Tankette sheets left as shipped; no Lite PNG. |
+| Nit 1, lock dust on the slam | `formedSlamMs` (80 ms, signature tuning, validated) delays a locking formation's dust and clack (`shieldWall`, `phalanx`, `firingLine`, `square`; the pack's howl does not wait). The mapper passes it as `RuleTarget.delayMs` (sounds get `delayMs`, particles the `delayMs` option) and `fx.land_dust` honours it (0-200 ms). The atlas view now cuts into a pose while its lock plays instead of dissolving the last frame over the dip and the slam; a hold taken back after an action still dissolves. Tests: `signatures.test.ts` (the delay, and none for the pack), `combatFx.test.ts` (the dust waits), `kneelShot.test.ts` (no ghost over a lock; the test fails without the change). |
+| Nit 2, the Sandbag Carrier's sack jump | A stance sheet can say `relock: true` in its clip meta, and the atlas view then locks it again after an action, as it already did for the kneel and the Square. The Sandbag Carrier's `shield_lock` says so: after each shot he lifts the sack and sets it down again (dip, slam with its dust, hold) instead of popping back behind it in two frames. Only the sheet JSON changed; the pose PNGs are byte-identical. Test in `kneelShot.test.ts`, both with and without the flag. Evidence: `docs/reports/d3-art/sandbag-relock-after-shot-844.png` (`r.sandbag`, 50 ms apart). |
+| Nit 3, the Can Opener's drop | The drop now stops at the ground line (blade bottom on the foot line, measured on the preview) and the hold sits level just above it; I kept the overshoot in the body and the orb flash. Sheet 117,004 bytes (114.3 KB). Evidence: `docs/reports/d3-art/can-opener-spear-set-ground-line.png`. |
+
+**One correction to REV-MOTION's nit 1 evidence.** In the `hardlight` dev scene the early dust at the Barrier Trooper's
+feet is the spawn's landing dust (the scene spawns every troop at tick 0 and the cover stance starts at tick 4; the dust
+shows on every spawned troop, the Pulse Troopers too). A Cover troop's stance emits no `formed` event. The `formed` fix
+still applies to every formation's front member, drops 1 and 2 included, which is where the double puff would show in a
+battle.
+
+**Cross-track hunks (approved in the answers):** `src/render/eventMapper.ts`, `feel.config.json`, `feelConfig.ts`,
+`signatureFeel.ts` (tuning default and the anchor table), `src/visuals/adapters/atlas.ts` (cut-in, `relock`),
+`src/visuals/effects/combat.ts` (`fx.land_dust` `delayMs`), and the drop-2 pin in `signatures3.hash.test.ts`: drop 2's
+view digest moves because the clack now carries an 80 ms delay. With `formedSlamMs` 0 the old pin passes unchanged; the
+live pin and both effects digests are unchanged.
+
+**Checks:** typecheck and lint clean; the whole suite 577 files, 11423 passed, 3 skipped; `npm run build` clean. Core
+and `.x` sheets of both re-rendered units byte-identical to the installed ones.
+
+## Push 1 (4e8a421a)
+
+Branch `d3-art`, cut from `origin/main-ipy06f` at `f95ca19b`. Scope: drop 3's pose clips and anchors, PLAN-3 milestone W3
+(`docs/signatures/PLAN-3.md` §6.9, DESIGN A18.17.18). Everything is behind drop 3's switch (off by default): no live clip,
+live sheet, golden, `SIM_VERSION` or save changed.
+
+### Status by item
+
+| Item | State |
+|---|---|
+| Tankette `charge` (and the Tin Tankette's) | Already on main from ART-2's pass. Judged frame by frame and in `r.fuse`; kept as shipped. Over the byte budget, see below. |
+| Sandbag Carrier `shield_lock` | **Re-authored and installed** (6473b7ba). |
+| Barrier Trooper `shield_lock` | **Lock-in added and installed** (6473b7ba). |
+| Can Opener (`graviton_halberdier`) `spear_set` | **Re-authored and installed** (574273b2). |
+| Board Bandit (`void_skimmer`) `board_hop` | Authored, **not rendered**: waits for MOTION-LIB's ground-dust fix on `main-ipy06f` (not there at `f95ca19b`). View wiring requested. |
+| Hover Tank `charge` | **Waiting** for the same MOTION-LIB push (the brief's order: last). |
+| Primed anchors | **Measured on the rigs** and generated (6473b7ba); the switch needs VIEW's file, requested. |
+| Lite static glint sprite | Not made: VIEW's code-made glint already holds still in Lite (see the request). |
+| Optional set (Dive Bomber `dive`, Ghillie `aim`, ...) | Not started (only after the required set is reviewed). |
+
+## What was built
+
+### The lock before the hold (Sandbag Carrier, Barrier Trooper)
+
+Both shield locks had only a held loop, so the unit snapped from the walk into the hold. They now follow the drop 1/2
+standard: a lock-in of three poses (dip 80 ms, slam 90 ms with squash, dust and burst lines, rebound 90 ms), then the held
+loop (220/180/220/180 ms), `loopFrom: 3`. The clip grows from 800 ms to 1060 ms (the lock plays once, the view wraps
+to step 3). A `shield_lock` or `spear_set` is a view pose with no sim timing: no content or sim file reads its length
+(checked with grep over `src/content`, `src/sim`, `src/contracts`), the sim only sets the stance, as in drops 1 and 2.
+
+- **Sandbag Carrier**: the old hold had the sack hugged at the chest, the same silhouette as his walk, so the lock did not
+  read at game scale. Now he sets the sack down upright on the ground in front of him and crouches behind it with both
+  hands on its top: low, wide, and clearly not walking. Sand-coloured dust on the slam.
+- **Barrier Trooper**: the shipped hold is kept as it was (frames 0-3 unchanged); the lock-in drives the pane down into
+  the ground with a pulse off its top edge.
+
+VIEW's hardlight screen polygons are measured on the Barrier Trooper's frames, so I re-ran VIEW's own tool
+(`docs/signatures/reports/d3-view-tools/hardlight_screens.py > src/render/hardlightScreens.ts`, whose header asks for a
+rerun when ART-3 re-renders). That is a **cross-track hunk in VIEW's file**: new entries for frames 04-06 and sub-pixel
+changes on 00, 01 and 03. The tool's `PULSE` set does not list the slam frame `_05`; VIEW may want to add it.
+
+### The Can Opener's `spear_set`
+
+The old set was a raised guard that read like its idle. It is now the Phalanx reach: the halberd cocks back, then drops
+level over the front at hip height with the orb glowing on the drop and the held breath, the same structure as the
+Phalangite's set (5 poses, [80, 90, 90, 220, 180, 220, 180] ms, sequence [0,1,2,2,3,4,3], `loopFrom: 3`; 760 ms before,
+1060 ms now). Cosmic family kept.
+
+### The Board Bandit's `board_hop` (authored, not rendered)
+
+7 frames, [50, 70, 80, 90, 90, 100, 110] ms = 590 ms, one-shot, impact on frame 3: crouch, the board pops 21-23 lu, the
+back foot kicks out at the top with a streak and a burst, a squash and dust on landing, ride-out into the walk. A trample
+is instant in the sim (Overrun has no duration or impact time), so the length is the view's own, like `hop_back`. The
+script change and the four `POSE_CLIPS` list hunks (`pipeline.py`, `gen_unit_manifest.mjs`, `unitSheets.test.ts`,
+`poseDrops.test.ts`) are kept out of this push until the sheet exists, so the branch stays green.
+
+### Primed anchors
+
+`art/blender/primed_anchors.py` adds a tracker at the glinting part of each rig, probes it without Cycles, and writes
+`art/blender/primed_anchors.gen.json` (per frame, per clip) and `src/visuals/primedAnchors.gen.ts` (the rest anchor in
+the exact form of VIEW's `PRIMED_ANCHORS`). `--check` fails when either file is out of date. Two rows differ a lot from
+VIEW's hand-placed table, on purpose: the Sky Hermit's point was in empty air (its orb is held at the belly), and the
+Clock Titan's chest dial is edge-on behind the blade, so the glint goes on the halo hub. Evidence:
+`docs/reports/d3-art/primed-anchors-on-rigs.png`.
+
+## Requests filed
+
+- `docs/requests/d3-art-primed-anchors.md`: VIEW reads the measured table. `render` may not import `visuals`
+  (eslint.config.js), so two routes are offered; I recommend that my generator writes `src/render/primedAnchors.gen.ts`
+  (like `hardlightScreens.ts`) on VIEW's go-ahead.
+- `docs/requests/d3-art-board-hop.md`: on each trample, play `board_hop` on the trampler when its view has the pose, not
+  restarted while it plays; add it to atlas `CUT_IN_POSES`.
+
+## Measurements
+
+Byte budget (ART-2's average per pose clip: 150.1 KB; a clip's sheet counts both resolutions, PNG and JSON):
+
+| Sheet | Bytes | Per clip |
+|---|---|---|
+| `modern/sandbag_carrier.sig3.x` | 101,505 | 99.1 KB |
+| `future/barrier_trooper.sig.x` | 103,966 | 101.5 KB |
+| `cosmic/graviton_halberdier.sig.x` | 118,908 | 116.1 KB |
+| **Total, 3 clips** | **324,379** | **105.6 KB average** |
+
+The shipped Tankette (191.8 KB) and Tin Tankette (198.3 KB) charge sheets are over that average. I did not change them;
+I can cut them (fewer unique frames in the 8-frame charge, which repeats its tread cycle) if the reviewer wants.
+
+Decoded size: the three re-rendered sheets add 680,448 px over HD and 1x together (`unitSheetPixels.gen.ts`), about 2.7 MB
+decoded, and a Future sheet loads only on first use. Far inside sheetBudget's 600 MB cap; the governor test passes.
+
+Live sheets are byte-identical: `git diff --stat origin/main-ipy06f...HEAD -- public/art` lists only the three pose sheets
+and the pose rows of `damage/{modern,future,cosmic}.json` and `marks/modern.json`. The core and `.x` sheets of every unit I
+re-rendered came out byte-identical to the installed ones (cmp), so the renders are deterministic.
+
+## Checks
+
+- `npm run typecheck`, `npm run lint`: clean.
+- `npx vitest run src/visuals src/render tests/integrity`: 146 files, 5538 passed, 1 skipped (after regenerating
+  `unitSheetPixels.gen.ts`, which had failed on the new sheet sizes).
+- Whole suite: 577 files, 11415 passed, 3 skipped. `npm run build`: clean.
+- Game scale, item 57's strip check:
+  - `r.sandbag` (real sim, drop-3 content) at 844x390: the carrier walks, locks at tick 62 (dip, slam, crouch behind the
+    upright sack) and holds while the rifles fire. `docs/reports/d3-art/sandbag-lock-in-battle-844.png`.
+  - `hardlight` at 1280x720: both Barrier Troopers slam the pane down with dust and hold; the screen overlay sits on the
+    pane. `docs/reports/d3-art/barrier-lock-in-scene-1280.png`.
+  - The Can Opener is not in drop 3's content yet (C3b), so no scene plays it; checked in the preview at full and game
+    scale, both teams and silhouette. `docs/reports/d3-art/can-opener-spear-set-preview.png`.
+  - `?dev=1&sig=3` loads at both sizes with no console errors. A battle only reaches the Modern age after a long climb from
+    the Stone Age on a fresh save, so the in-battle look is the `r.*` real-sim scenes above, which run the battle's sim
+    and view on drop 3's content.
+- AI-tells pass (ai-tells.md Part 8): each pose belongs to its unit (a sandbag set down as cover, a hardlight pane driven
+  into the ground, a halberd lowered over the front like the Phalangite it echoes); no generic glow or particle added that
+  the unit does not already use; the dust is the age's own ground colour; read beside the neighbours in the scenes, not alone.
+
+## Not done
+
+- Board Bandit render and install, and the Hover Tank, until MOTION-LIB's ground-dust push is on `main-ipy06f`.
+- VIEW's two changes (requests above).
+- The optional set.
+
+## Questions
+
+1. Primed anchors: route 1 (the generator writes under `src/render/`) or route 2 (an `ArtProvider` method)?
+2. Should I cut the shipped Tankette and Tin Tankette charge sheets under the budget?
+3. The brief's "Lite static glint sprites": is VIEW's code-made still glint enough, or do you want a painted PNG?

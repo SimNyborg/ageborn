@@ -229,6 +229,11 @@ export interface AtlasClipMeta {
    * wraps to this step, not to step 0.
    */
   loopFrom?: number;
+  /**
+   * With `loopFrom`: the troop's actions leave this stance (an attack from cover stands him up and lifts the sandbag),
+   * so it locks again once an action ends, as the kneel and the Square do (ART-3, REV-MOTION d3-art nit 2).
+   */
+  relock?: boolean;
   /** Walk only (P2): the steps where a foot plants, and where (x lu from the feet anchor, or [x, y]). */
   contacts?: readonly { step: number; foot?: string; atLu?: number | readonly [number, number] }[];
   /** Die only: shared effects to spawn (the death hand-off) and when the body disappears. */
@@ -1504,6 +1509,8 @@ interface Track {
   impactStep: number | null;
   /** A looping pose's first held step (meta `loopFrom`): the steps before it play once; 0 loops the whole clip. */
   loopFrom: number;
+  /** The stance locks again after an action (meta `relock`, or one of `RELOCK_STANCES`). */
+  relock: boolean;
   /**
    * When a moving unit may drop this one-shot for its walk (ms into the track): an attack once its
    * impact hold has shown, a hit at once (review M1/M2). Infinity never drops it.
@@ -1565,6 +1572,7 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
     impactStep,
     releaseMs,
     loopFrom: loop && own && lf !== undefined && Number.isInteger(lf) && lf > 0 && lf < authored.length ? lf : 0,
+    relock: RELOCK_STANCES.has(anim) || meta.relock === true,
   };
 }
 
@@ -2311,6 +2319,16 @@ class AtlasUnitView implements UnitView {
     return candidates[pickAimedClip(candidates, aimAt, prev === null ? null : aimLevelOf(prev), maxLean)]?.anim ?? base;
   }
 
+  /**
+   * Drop 3 (duck-typed, the hardlight Cover's dead screen; `docs/requests/d3-view-atlas-body-xform.md`): the body's
+   * transform as last placed, in the root's space: offset (lu, y down), rotation (radians) and scale per lu. `sx` carries
+   * the drawn facing (mirrored while a long retreat walks home) and the turn's narrowing; `sx` and `sy` carry the squash,
+   * the pop and the cheer. Valid until the next call; null once destroyed.
+   */
+  bodyXformNow(): Readonly<BodyXform> | null {
+    return this.destroyed ? null : this.bodyXform();
+  }
+
   /** The body's transform as last placed: offset in the root's space, rotation, and scale per lu (x carries the facing). */
   private bodyXform(): BodyXform {
     const b = this.aimXf;
@@ -2941,7 +2959,7 @@ class AtlasUnitView implements UnitView {
       // a stance locked from the guard locks again after an action that starts from the guard; the kneeling shot
       // starts and ends in the kneel, so under it the kneel counts as in
       const b = this.base;
-      if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
+      if (b && b.loopFrom > 0 && b.relock) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
     }
   }
 
@@ -3171,7 +3189,7 @@ class AtlasUnitView implements UnitView {
     this.lvl?.update(this.frozenPose ? 0 : animDt, this.isMoving() ? (this.gaitV ?? 0) : 0);
     if (animDt > 0 && !this.frozenPose) {
       // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
-      const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
+      const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && this.base.relock;
       // item 57 R2: a step-and-stop stands on its contact frame between steps (the walk's clock waits)
       const standing = this.ssOn && !this.ssStepping && this.base?.name === 'walk';
       if (this.base && !held && !standing) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
@@ -3692,7 +3710,9 @@ class AtlasUnitView implements UnitView {
     const prev = this.shownTrack;
     // (only a track change can start or cut a dissolve: the attack test runs then, not every frame)
     const changed = prev !== tr;
-    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability' || CUT_IN_POSES.has(tr.anim));
+    // a pose that locks before it holds cuts in while its lock plays: a dissolve laid the last frame over the dip and
+    // the slam for about four frames (REV-MOTION, d3-art nit 1); taking a hold back after an action still dissolves
+    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability' || CUT_IN_POSES.has(tr.anim) || (tr.loopFrom > 0 && tr.t < lockMs(tr)));
     // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way, and so does a
     // kneeling shot that ends after the line has broken (the kneel gives the guard back)
     const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (isKneelShot(prev.anim) && tr === this.base && tr.anim !== KNEEL_STANCE));

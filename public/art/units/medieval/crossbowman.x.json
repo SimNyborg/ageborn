@@ -1837,7 +1837,7 @@
    "visualId": "unit.crossbowman",
    "name": "Crossbowman",
    "heightLu": 68,
-   "widthLu": 58.1,
+   "widthLu": 58.5,
    "pxPerLu": 1.23,
    "feetPx": [
     113.0,
@@ -2396,9 +2396,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

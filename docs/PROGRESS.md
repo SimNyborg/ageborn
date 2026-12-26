@@ -2,6 +2,82 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-12-26: R4 is live (motion library batch 1, the world fits the age, new sounds and menu theme, five capsule tiers, found players' own armies); items 59 and 60, drop 1's R2F and drop 2's closing tuning merged for R5
+
+**Released.** `main` was fast-forwarded from `84b0d16` to `12182245` at about 16:50 UTC, with CI green including WebKit; Pages deploy run 51977674913 finished. Three checks came first. The R4 release review (on `028d4abd`) passed parity and saves and asked for fixes first (the Conquest fold's notice and rewards, the VS epithet's contrast, and smaller items); r4-fixes made them (R4-REV PASS). A delta review covered everything merged after `028d4abd`. It found that P7's live sounds had not been through the release review, so an audio pass followed. All three said ship. Most of R4 comes from item 55's second audit, built by its seven packages (P1 world to P7 audio). In R4:
+- **Item 57, motion library batch 1:** every Common re-animated on the v2 motion library, with the horse falls, the Pikeman and new card stills; and MOTION-RUNTIME's fixes: dead flyers fall instead of hanging in the air, troops no longer move in lockstep, step-and-stop walking, eased row changes and the cheer hop.
+- **The world fits the age:** each age owns its lane ground (scenes set somewhere else keep theirs, and no snow falls on the Moon or a space deck), and the painted skies take the age's cloud family: towering cumulus for Medieval and Gunpowder, long flat banks for Industrial and Modern, lens clouds for the Future. Nebula Shipyard has its own sky, and the Ringed Giant is a giant again.
+- **Sound:** the ten new battle effects the owner picked; recorded bodies for weapons, impacts, hits, swings and the UI; four era ambience beds with distant one-shots that follow the battle's age; and the menu theme "Ny A". The announcer's lines are recorded but nothing plays them yet.
+- **Campaign and capsules:** Conquest folds into the War Path, with a one-time Home notice, and the first chest is named, so a player whose Conqueror track already stood at 9 or 18 stars knows why a capsule arrived. Five capsule tiers: Clay, Bronze, Silver, Gold and Aeon (Jade and Platinum retired).
+- **Opponents:** a found player has an army and a collection of its own and is never The Warden. The Twins have a new plan: Ada builds and holds, Ivo pushes, and they swap at every evolve.
+- **Copy and names:** a pass over every string (the Generals' epithets in their own voice, the healers' HP per second) and renames, among them the power Pause Button, now Stop Motion.
+- **Looks and UI:** card stills face the camera; new icons, less clipping, the last stubs gone, the notch chip and the Aegis card; a favicon and an iPhone home-screen icon from the Ageborn emblem; the foe's epithet on VS reads at every size.
+- **Fixes:** the Card Album's age-chip jump lands in Safari and on slow engines (a real glide that settles only at the target); phone browsers that force dark mode no longer recolour the game (item 59's first step); lead replays keep their lead; Reset keeps the backups; Home and Customize release their memory; the deep-complexion cards outside batch 1 have the warm eye white.
+- **Off behind switches (no change for players):** ranks phase 3 and the switched-on pass (items 9 and 1), level marks for Stone to Modern (levels you can see), the Mint (item 42), upgrade paths (item 12), the leaderboard client (item 41), the merged Future phases 1 and 2 (item 15), drop 3's sim, AI, content, gates and UI, item 58's "Show the stakes" and phase B round 4 (levels +3% each, deeper bots, the measured skill tier on the Ladder only; `DEPTH_B_LIVE` off), the founder reward phase 2 (item 35), and drop 2's F2 rounds 2 and 3.
+
+**Saves.** R4 writes saves as v18, and R3 cannot use them. If R4 ever has to be pulled, fix forward on top of it (turn the offending switch off). Never move `main` back to `84b0d16`: players who opened R4 would get a fresh game that cannot save, and R3's Reset would delete their save and every backup.
+
+**Owner decisions and queue.** Nothing new today. Of the ten decisions of 2026-12-25, the five capsule tiers (7) and the Conquest fold (9) are live in R4, and music per age (6) starts with the Samurai cue (below).
+
+**Merged on `main-ipy06f` since R4, for R5:**
+- **Items 59 and 60** (FIX59-REV round 4 PASS): an ink rim on every control family instead of the AI-coloured edges, the 22 overlaps fixed, the splash as the one rotate cover and the battle paused while the phone is upright, with tests for the rims and the upright cases. The UI package's round 4: "New" is a paper label with an ink rim.
+- **Signatures drop 1, fix round R2F** (behind its switch; REVIEW spot-check PASS): teaching strings, the War Path's teaching node and bot levels, card tips that share the card detail's rows, captions that see the camera.
+- **Signatures drop 2, F2 closed:** round 3 combined, the Iron Mantlet at HP 410, and release run 2 (F2e) on five cloud machines: 263,480 matches, none crashed; G1 passes 14 of 14 for the first time in drop 2, and G9 passes (-1.0% per unit-tick). SIG-LEAD's reading closes F2 on its numbers (PLAN-2 8.9).
+- **Drop 3, VIEW-3** (behind the switch): the drop-3 tells and effects, after VIEW-3 restarted locally.
+- **The Samurai Age art pilot**, rounds 2-4 (art reviewer PASS), still unreleased: the art is under `art/blender` and nothing is in the manifest. DESIGN now names Lady Angler and drops the fire arrows.
+- **CI:** an e2e probe workflow that runs on PR pushes, and a 90 s budget for the album tests.
+- Item 58's phase B round 4 and the founder reward's phase 2 round 2 were merged before R4 and ride in it switched off.
+
+**In progress:**
+- **r4-followups:** the minors from the three reviews, for example the fold notice's focus and wording, the five-tier card's copy, a Twins Commander edge, two test timeouts, and the audio pass's notes (an era sheet that fails to load sends every recorded sound to its synthesized stand-in for the rest of the session; three era beds nearly vanish on phone speakers).
+- **Portraits on slow engines:** the list portraits' fling guard reads a moving list as resting when frames are slow (fix-album's request).
+- **Item 15, the Samurai Age in code:** MERGE15 built phases 3a to 3e on its branch (the content overlay, the War Path region and Lady Angler, her ambush AI, the save step planned but not registered, the Samurai visuals and UI tables with "8 ages"). 3a's round 1 fixes are pushed; the 3a-3c review is running.
+- **Drop 2:** job 3 (the renames), then the static re-read of G2-G4.
+- **Drop 1:** the owner's video (milestone R, step R3; `docs/signatures/video-1.md`).
+
+**Next.** Drop 2: after job 3 and the re-read, the owner's list with one question (ship the formations), then G10's captures, a War Path check of Gunpowder and Industrial, and REVIEW's three reviews in real play. Drop 1: its R4, M19, the owner's video and the switch-on; drop 2 switches on before drop 1's first balance window. R5 after a release review of everything merged since R4.
+
+**The owner must do:**
+1. Pick a Samurai music take: open https://claude.ai/artifact/H1JeuYi963iaMspahQd49C, play the takes, and tell Claude which one you like.
+2. Check the Samurai art's look: open https://claude.ai/artifact/MrJ3F4yywpp6fmRDBSUiJV and say whether it looks right, or what is off.
+3. Try "lead a troop" on a phone: open https://simnyborg.github.io/ageborn/?dev=1&lead=1 and play any battle except the first training match. Tap one of your troops to lead it, hold the arrows to walk, press Strike for a heavy blow, and tap the troop again to let go. Then tell Claude how it felt.
+4. Choose the leaderboard's contact for the privacy text (a GitHub page is recommended). The board goes live only once that contact and the free Cloudflare account with its two GitHub secrets exist.
+5. Optional: confirm the new, sad Defeat voice. Without an answer, the agent's pick stays.
+
+## 2026-12-25: R3 is live; all 24 backdrops done; owner decisions on item 58, the Samurai Age, drop 3 and the ten open questions; new items 59 and 60; drop 3 and a new cloud wave started
+
+**Released.** `main` was fast-forwarded from `e3b7a78` to `84b0d16` at 12:24 UTC, after the release review passed all five of its dimensions and CI was green; the Pages deploy succeeded. In R3:
+- **Item 56, backdrops that make sense, is complete:** the other 20 scenes, so all 24 have passed review (cloud worker A six, B five plus the Kingsmoat lane, C five, WORLD-D the four space scenes); the lane grounds' rounds 2 and 3, with a clustered pebble field on all eight grounds; the World's Fair pieces and the Future identity pass (the saucer family, boomerang roofs, Basalt Moon's crew module); no mist banks in the Cosmic age.
+- **FACES:** deeper complexions on 17 cards and two skins (the Friar ebony, the Squire Pair umber), and a warm eye white as the kit's default for umber, mahogany and ebony faces.
+- **POLISH jobs 11 and 12:** on notched iPhones the gold counter clears the housing and the army count is a badge on the stance; a late frame no longer eats a tap in the battle tray; the General's avatar uses the troops' head kit; the Collection loads its portraits lazily from small preview sheets (it passed the slow-phone gate); bounded UI caches; backdrops clear the war bar on phones.
+- **Off behind switches (no change for players):** ranks phases 0-2 (items 9 and 1), the leaderboard's server (item 41), the lead-a-troop prototype (item 28, only with `?dev=1&lead=1`; still a no-go at today's tuning until the owner's feel check), item 58's skill board (tools), signatures drop 1's fix round F1e and drop 2's F2 round 1 numbers.
+
+The review's minors (lead replays lost their lead settings, the Ringed Giant looked too small, Pixi cache warnings, the downgrade and Reset edge, the Card Album's first jump) were fixed the same afternoon by POLISH-FIX and cloud worker C, and went out in R4.
+
+**Owner decisions** (all recorded in `docs/owner-queue.md`):
+- **Item 58's four questions:** yes to the recommendations: levels +3.5% each instead of +5%; powers ×1.5 on troops charging or aiming at the cast and -10% against all other troops; computer opponents up to two card levels from the arena's, always shown on VS; doctrines after the owner has played the new age race.
+- **The Samurai Age:** the General is Lady Angler, and the cultural review is written from sources. It was done the same morning: 6 musts and 41 shoulds applied, 72 claims checked against sources; the Naginata Guard becomes the Naginata Sweeper and the Festival Doll the May Doll; no sun discs or rays, no imperial crest, no Korea war.
+- **Drop 3:** start the inert half now, and accept about four weeks of nine look-alike Future card pairs between the merge's release and drop 3.
+- **Pace:** at 12:30 UTC the owner asked for full power with many agents; a new wave of cloud builders and reviewers followed.
+- **The ten open questions,** left to the orchestrator in the evening ("gør det du synes er mest logisk"), taken as recommended: drop 2's late raiders held back; the Mint keeps its approved numbers; drop 1's balance list waits until after its switch-on; burrowing is a family where it fits (the Sapper, the Samurai Wall Miners, a Future drill later); upgrade paths without the bots' double research; each age gets its own music; fewer capsule kinds and tiers; each card gets its own price within its age; Conquest folds into the War Path now; the Herald and the Alchemist stay.
+- **Listening answers:** the ten new battle sounds are "much better" and all went on; the menu theme is "Ny A", the revised take the owner asked for (a softer flute and a hook that comes back); the announcer is voice B, with Defeat re-rendered to sound sad and disappointed.
+
+**New queue items.** 59: everything must look good in dark mode, the AI-coloured edges on boxes and buttons go, and nothing may overlap. 60: the loading screen is skewed when the phone is upright. Three auditors looked first (forced dark mode in phone browsers, the rims and glows, an overlap scan of every screen at several phone sizes and upright). The first fix shipped in R4: the game declares a dark colour scheme, so phone browsers stop recolouring it. FIX59 and its reviewer took the rest.
+
+**The day's work** (behind switches unless said):
+- **Drop 3 started:** the lead design (DESIGN A18.17.18 and PLAN-3: Modern and the merged Future, 43-57 agent-days, after three critics), D3-LEAD's M0 (contracts, shared slots, stubs), then seven cloud tracks at 12:24 UTC. By night SIM-A3 (Fuse and Dive), SIM-B3, AI-3, CONTENT-3 (the Modern overlay), GATES-3 and UI-3 phases 1-4 were merged.
+- **Item 55's second audit:** four cloud auditors (art, UI, audio, design) and a synthesis (`docs/design-history/item55-audit-2.md`), then six builder and reviewer pairs (world, units, UI, copy, opponents, campaign) beside the audio track's P7.
+- **Merged:** the Mint (item 42), upgrade paths (item 12), the leaderboard client (item 41, save v18), ranks phase 3 with its art and sounds, level marks for Stone to Modern (levels you can see), the merged Future phases 1 and 2 (item 15), item 58's "Show the stakes" (only with `?dev=1&stakes=1`) and phase B's go, the founder reward (item 35: design done, phase 2 built on its recommendations), and the burrowing design (item 8).
+- **Item 57, motion:** MOTION-RUNTIME finished (dead flyers fall, troops out of lockstep, crowds spread by their drawn bodies, the cheer hop, step-and-stop, eased row changes); MOTION-LIB started batch 1, every Common.
+- **Signatures drop 1:** release run 3 on five cloud machines confirmed F1e (Hunting Wolves -9.4 against live -11.0, the Brigand -2.4, the Full War first-mover 49.8%, Kettle's Bronze level 2 +2.5). The Full War's length (median 14:13, two seconds under its band) has no lever and goes on the owner's list (PLAN 10.8). R2's three reviews (art, UI, play) found no S1 and seven S2s, which fix round R2F takes (PLAN 10.9).
+- **Signatures drop 2, F2:** cloud rounds 1 and 2, then round 3's numbers (the raiders held back, the Steam Golem at today's pace, the Iron Mantlet 380, the Grand Marshal 7 s, the Armoured Car 11). Only one round 3 shard could start; the session limit refused the other four until the next morning.
+- **Memory:** about 70-78% of CI WebKit's memory gap is an artifact of its WPE build; the real residue on Home and Customize is fixed.
+- **In the night,** until the owner was back at 08:20 UTC, new cloud sessions and timed wake-ups hung on approval prompts after three worker restarts, and the orchestrator wrongly answered "no response requested" three times. Drop 1's run 3 and F2's round 1 started only then; local work went on.
+
+**Next.** The R4 release review on `028d4abd` (started 23:02 UTC), drop 2's round 3, and the item 55 builders' last rounds.
+
+**The owner:** everything asked that day was answered; what is open is listed under 2026-12-26.
+
 ## 2026-12-24 evening: R2 is live; owner decisions on items 4, 6, 9/1, 12, 15, 28, 41, 42 and P3; new items 57 and 58; eleven cloud machines
 
 **Released.** `main` was fast-forwarded to `e3b7a78` at 22:53 UTC (that is `1be7cf8` plus one feedback line; CI's check and e2e both green on it). Besides the R2 content below it carries: the HUD font fix (CI's Chromium hinted glyphs wider than local builds, so `--font-render-hinting=none` in the Playwright config plus a tray fit that re-measures after the font loads), the drops' pose frames in drop-only sheets (about 4.5 MB less for live players on HD screens), the portrait cache, item 56's first four passed scenes (Windmill Polder, Iron Valley, Treasure Cove, Star Fort Coast), the Future lane edge and no flocks in the Cosmic skies.

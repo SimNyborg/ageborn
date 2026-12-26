@@ -183,7 +183,7 @@
   width: var(--lead-rejoin-w);
   height: var(--hud-stance);
   padding: 0;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 12px;
   background: linear-gradient(180deg, #48526a, #2a3141);
   box-shadow:

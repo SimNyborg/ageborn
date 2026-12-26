@@ -1,0 +1,388 @@
+{
+  "tool": "sigrows",
+  "title": "Signature rows: the new-player raid report and the Heavy share (DESIGN A18.17.12, A18.17.14 G8), signatures drop 1",
+  "createdAt": "2026-12-25T23:46:05.798Z",
+  "durationMs": 814187,
+  "params": {
+    "mode": "full",
+    "shortSeeds": 0,
+    "tiers": [
+      2,
+      3,
+      4
+    ],
+    "levelSeeds": 0,
+    "regions": [
+      "stone",
+      "bronze"
+    ],
+    "mirrorMatches": 0,
+    "wpRegions": [
+      "stone",
+      "bronze",
+      "medieval"
+    ],
+    "wpLevels": 5,
+    "wpSeeds": 200,
+    "wpIds": [
+      "wp.bronze.l03",
+      "wp.bronze.l05",
+      "wp.medieval.l01",
+      "wp.medieval.l02"
+    ],
+    "level": 7,
+    "seed": 1,
+    "workers": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 6400",
+      "verdict": "pass"
+    },
+    {
+      "id": "warpath.wp.bronze.l03",
+      "metric": "War Path wp.bronze.l03 (w2.stone, moss at tier 1, level 2): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 40.6% [35.9, 45.5]; live 48.4% [43.5, 53.3]; drop − live -7.8 pts [-14.0, -1.5]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.bronze.l03",
+      "metric": "War Path wp.bronze.l03 (w2.stone, moss at tier 1, level 2): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 37.3% [32.7, 42.1]; live 51.4% [46.5, 56.2]; drop − live -14.1 pts [-20.2, -8.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.bronze.l05",
+      "metric": "War Path wp.bronze.l05 (w2.stone, ledger at tier 2, level 2): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 70.9% [66.2, 75.1]; live 86.5% [82.8, 89.5]; drop − live -15.6 pts [-20.9, -10.3]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.bronze.l05",
+      "metric": "War Path wp.bronze.l05 (w2.stone, ledger at tier 2, level 2): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 70.5% [65.9, 74.8]; live 82.4% [78.3, 85.8]; drop − live -11.9 pts [-17.9, -5.9]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.medieval.l01",
+      "metric": "War Path wp.medieval.l01 (w1.medieval, kettle at tier 1, level 3): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 43.0% [38.2, 47.9]; live 45.4% [40.6, 50.3]; drop − live -2.4 pts [-7.9, 3.2]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.medieval.l01",
+      "metric": "War Path wp.medieval.l01 (w1.medieval, kettle at tier 1, level 3): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 45.5% [40.7, 50.4]; live 52.8% [47.9, 57.6]; drop − live -7.2 pts [-13.2, -1.3]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.medieval.l02",
+      "metric": "War Path wp.medieval.l02 (w2.bronze, ledger at tier 2, level 3): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 76.4% [72.0, 80.3]; live 88.9% [85.4, 91.6]; drop − live -12.5 pts [-17.7, -7.3]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.medieval.l02",
+      "metric": "War Path wp.medieval.l02 (w2.bronze, ledger at tier 2, level 3): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 78.6% [74.3, 82.4]; live 84.8% [80.9, 87.9]; drop − live -6.1 pts [-11.6, -0.6]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "item13.heavyShare.short",
+      "metric": "Heavy share of winning armies, tier VII mirror (short)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    },
+    {
+      "id": "item13.heavyShare.standard",
+      "metric": "Heavy share of winning armies, tier VII mirror (standard)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    }
+  ],
+  "notes": [
+    "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9)."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "raids": [],
+    "warPath": [
+      {
+        "id": "wp.bronze.l03",
+        "deck": "standin",
+        "botLevel": 2,
+        "playerLevel": 2,
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "moss",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 40.625,
+          "lo": 35.92328566977434,
+          "hi": 45.50506984899372,
+          "n": 400
+        },
+        "live": {
+          "value": 48.375,
+          "lo": 43.51645949233243,
+          "hi": 53.264455464254034,
+          "n": 400
+        },
+        "diff": {
+          "value": -7.75,
+          "lo": -14.015614378875842,
+          "hi": -1.484385621124157,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.bronze.l03",
+        "deck": "starter",
+        "botLevel": 2,
+        "playerLevel": 2,
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "moss",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 37.25,
+          "lo": 32.65438629583563,
+          "hi": 42.08817720968893,
+          "n": 400
+        },
+        "live": {
+          "value": 51.375,
+          "lo": 46.48719775957004,
+          "hi": 56.236643431010656,
+          "n": 400
+        },
+        "diff": {
+          "value": -14.124999999999998,
+          "lo": -20.236478044131538,
+          "hi": -8.013521955868459,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.bronze.l05",
+        "deck": "standin",
+        "botLevel": 2,
+        "playerLevel": 2,
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "ledger",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 70.875,
+          "lo": 66.24077592611211,
+          "hi": 75.112085785431,
+          "n": 400
+        },
+        "live": {
+          "value": 86.5,
+          "lo": 82.80190157519688,
+          "hi": 89.50370093839946,
+          "n": 400
+        },
+        "diff": {
+          "value": -15.625,
+          "lo": -20.931972940571022,
+          "hi": -10.318027059428978,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.bronze.l05",
+        "deck": "starter",
+        "botLevel": 2,
+        "playerLevel": 2,
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "ledger",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 70.5,
+          "lo": 65.8528950995276,
+          "hi": 74.75710083276624,
+          "n": 400
+        },
+        "live": {
+          "value": 82.375,
+          "lo": 78.33805121746286,
+          "hi": 85.79602772439144,
+          "n": 400
+        },
+        "diff": {
+          "value": -11.875,
+          "lo": -17.87048258906938,
+          "hi": -5.879517410930622,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l01",
+        "deck": "standin",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w1.medieval",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 43,
+          "lo": 38.23760406443324,
+          "hi": 47.89556805624691,
+          "n": 400
+        },
+        "live": {
+          "value": 45.375,
+          "lo": 40.563152784538026,
+          "hi": 50.27483593805422,
+          "n": 400
+        },
+        "diff": {
+          "value": -2.375,
+          "lo": -7.906387009718906,
+          "hi": 3.156387009718906,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l01",
+        "deck": "starter",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w1.medieval",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 45.5,
+          "lo": 40.68585729397347,
+          "hi": 50.3997533550352,
+          "n": 400
+        },
+        "live": {
+          "value": 52.75,
+          "lo": 47.85460270872868,
+          "hi": 57.59307967243268,
+          "n": 400
+        },
+        "diff": {
+          "value": -7.249999999999999,
+          "lo": -13.241985147395386,
+          "hi": -1.258014852604612,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l02",
+        "deck": "standin",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w2.bronze",
+        "general": "ledger",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 76.375,
+          "lo": 71.97362632239754,
+          "hi": 80.27460015146833,
+          "n": 400
+        },
+        "live": {
+          "value": 88.875,
+          "lo": 85.4162166207903,
+          "hi": 91.59420249471816,
+          "n": 400
+        },
+        "diff": {
+          "value": -12.5,
+          "lo": -17.6519649754061,
+          "hi": -7.3480350245939015,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l02",
+        "deck": "starter",
+        "botLevel": 3,
+        "playerLevel": 3,
+        "region": "medieval",
+        "format": "w2.bronze",
+        "general": "ledger",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 78.625,
+          "lo": 74.34514366106363,
+          "hi": 82.3602774882979,
+          "n": 400
+        },
+        "live": {
+          "value": 84.75,
+          "lo": 80.89761434535727,
+          "hi": 87.94128119840911,
+          "n": 400
+        },
+        "diff": {
+          "value": -6.125,
+          "lo": -11.622474954115884,
+          "hi": -0.6275250458841155,
+          "n": 200
+        }
+      }
+    ],
+    "heavy": [
+      {
+        "format": "short",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      },
+      {
+        "format": "standard",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      }
+    ],
+    "notes": [
+      "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9)."
+    ],
+    "matches": 6400
+  }
+}

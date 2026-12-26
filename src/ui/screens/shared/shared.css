@@ -51,9 +51,11 @@
   text-align: center;
   cursor: pointer;
 }
-.skins__hit:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: -3px;
+:root[data-kbd] .skins__hit:focus-visible {
+  /* the tile clips: the frame is drawn inside it (item 59) */
+  outline: 3px solid var(--ui-primary-light);
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 9px var(--ui-ink);
 }
 .skins__item.is-owned:not(.is-on):hover {
   transform: translateY(-2px);
@@ -117,9 +119,9 @@
   align-self: center;
   margin: -2px 0 8px;
   padding: 2px 12px;
-  border: 2px solid var(--ui-green-hi);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 999px;
-  background: rgba(10, 30, 20, 0.45);
+  background: rgba(10, 30, 20, 0.7);
   color: var(--ui-green-hi);
   font-weight: 900;
   font-size: 13px;
@@ -223,7 +225,6 @@
   flex-wrap: nowrap;
   align-items: center;
   min-width: 0;
-  border-color: rgba(255, 207, 92, 0.45);
 }
 .deck-switch__icon {
   display: grid;
@@ -273,6 +274,19 @@
 .deck-switch--plate .deck-switch__icon {
   width: 24px;
 }
+/* Names too long for the plate together (measured, Decks.tsx): the decks not in use show their number, the lit one
+   its whole name (item 59). */
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on) {
+  flex: none;
+  min-width: 40px;
+}
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on) .deck-switch__name {
+  display: none;
+}
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on)::after {
+  content: attr(data-num);
+  font: 800 var(--ui-fs-label) / 1 var(--ui-font-text);
+}
 /* The one-time hint (U8): a note that never takes a tap. It is drawn in place of the line it would cover, which fades
    while it shows (item 55, T-U6: under the switch it covered Army's In battle title and counts, and over the plate's
    foot Home's length line). */
@@ -285,7 +299,8 @@
   box-sizing: border-box;
   padding: 0 var(--ui-s3);
   pointer-events: none;
-  border: 1px solid rgba(255, 207, 92, 0.55);
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-top: 3px solid var(--ui-primary);
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-1);
   box-shadow: var(--ui-e3);
@@ -295,12 +310,14 @@
   text-wrap: balance;
   animation: deck-hint-in var(--ui-dur-medium) var(--ui-ease-back) both;
 }
-.deck-hint::before {
+.deck-hint::before,
+.deck-hint::after {
   content: '';
   position: absolute;
   border: 6px solid transparent;
 }
-/* Home: over the plate's length line, its pointer down at the deck switch. */
+/* Home: over the plate's length line, its pointer down at the deck switch: a tail of the note itself, its face with
+   the ink rim round it, opening into the ink bottom edge (item 59: one drawn edge, no see-through gold). */
 .deck-hint--plate {
   left: 0;
   right: 0;
@@ -309,12 +326,19 @@
   padding-block: 3px;
 }
 .deck-hint--plate::before {
-  right: 24px;
-  bottom: -6px;
-  border-bottom: 0;
-  border-top-color: rgba(255, 207, 92, 0.55);
+  right: 22px;
+  bottom: -8px;
+  border-width: 8px 8px 0;
+  border-top-color: var(--ui-rim);
 }
-/* Army: over the In battle band's label row, its pointer up at the deck switch (`--caret`, measured). */
+.deck-hint--plate::after {
+  right: 25px;
+  bottom: -5px;
+  border-width: 5px 5px 0;
+  border-top-color: var(--ui-surface-1);
+}
+/* Army: over the In battle band's label row, its pointer up at the deck switch (`--caret`, measured), in the opaque
+   gold of the top band it grows from. */
 .deck-hint--band {
   left: 0;
   top: 1px;
@@ -325,7 +349,10 @@
   left: var(--caret, 24px);
   top: -6px;
   border-top: 0;
-  border-bottom-color: rgba(255, 207, 92, 0.55);
+  border-bottom-color: var(--ui-primary);
+}
+.deck-hint--band::after {
+  display: none;
 }
 @container ui-root (max-height: 480px) {
   .deck-hint--band {
@@ -376,7 +403,7 @@
   align-items: center;
   gap: var(--ui-s2);
   padding: var(--ui-s2) var(--ui-s4);
-  border: 1px solid var(--ui-edge);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-3);
   box-shadow: var(--ui-e4);

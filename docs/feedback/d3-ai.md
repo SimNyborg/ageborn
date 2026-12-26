@@ -56,3 +56,47 @@ Merged (orchestrator): 98f0ef1 is on main-ipy06f (merge 0c723dd8). Your newer pu
 
 ## d3-ai A3 round 3 (2248b57, after the merged 98f0ef1) (REVIEW-D3S): PASS (nothing new to review)
 - It is a merge of main plus 3 report lines. No `src/` change since the merged 98f0ef1. Merging it is optional.
+
+## d3-ai A3 round 4 (46cd8611, real sim on C3a's Modern content) (REVIEW-D3S, orchestrator's local review, 2026-12-26): FIX
+
+Checked origin/d3-ai 616497c7 (46cd8611, two merges of main-ipy06f and a report) as a trial merge on main-ipy06f f6709550. Only `docs/decisions.md` conflicts: two appends, keep both. The branch changes no production code. It adds `signatures3.real.test.ts`, `sig3OffContent` and `stripSig3` in `sig3Helpers.ts`, a decisions entry and the report.
+
+What holds:
+- Live, drop 1 and drop 2 do not move. I ran 36 seeded bot-vs-bot matches on each tree: signatures 0, 1 and 2; Short, Standard, w1.medieval, w1.gunpowder, w1.industrial and w1.modern; Generals on their War Plans, tiers III to IX. The final hash and the command stream match on all 36.
+- `tsc` is clean on both configs. `eslint .` is clean.
+- Tests: the touched and parity set passes (30 files, 285 tests: `signatures3.*`, `signatures.live`, `signatures.matches`, `signatures2.rules`, `golden`, `tests/integrity`). A wider run of src/ai and tools/test was cut off at the time limit (load 40 to 70). Four tests failed there under load, in files the branch does not touch (`parts`, `paths`, `exploits`, `signatures.report`). All four pass when rerun alone.
+- C3a's book carries the fake's drop-3 kinds for the five Modern cards. `sig3OffContent` clears all ten drop-3 facts and keeps drops 1 and 2. It copies the content first, and the AI caches its book per content object, so nothing leaks into the real book.
+- Determinism: 40 General matches on signatures 3 replay to the same hash and command stream. The new code has no `Math.random`, `Date` or floats. Only test files changed, so layering is unchanged.
+- The Fuse rule works on the real sim. I checked each planter train at the decision itself. With the rule on, 6 of 218 trains had no front on the lane or in the queue (5 of the 6 were Rook at VII). With it off, 38 of 238 did.
+- The hold break fires on the real sim (1 to 4 taps per 16 to 24 matches at VII and IX against a diver rush). C3a's 2 s telegraph leaves enough time to walk out.
+- sim-cli smoke: `exploits --signatures 3 --formats w1.modern --mode smoke --matches 8` with 7 proxies (56 matches). Nothing crashed, and every proxy stayed under its cap. The FAIL lines are the 8-sample warning and the turtle band at smoke size.
+
+1. **The dive answers make the bot weaker against divers on C3a's Modern.**
+   - Where: `src/ai/sig3.ts`, `sig3Cell` (III+, anti-air ×1.25 against a scouted diver) and `splitWanted`/`splitGate` (V+, the split wave); and the report's "What moves".
+   - Problem: the report's A/B covers General play only. Divers are rare there, so the report calls the defender's reads "rarely decisive". Against a diver plan the reads do decide, and they hurt the bot.
+   - Evidence: GATES-3's `mono_dive` proxy (`createProxy3`) against the bot, w1.modern, signatures 3, paired seeds, the drop-3 AI on against off (`sig3OffContent` plus `stripSig3`):
+     - Warden on the baseline plan, tiers V, VII and IX, 48 matches per tier and arm over two seed sets: the proxy scores 11.1% with the AI on and 3.5% with it off. Dive damage taken per match goes up 31%, 27% and 4% (seeds 8100 and up) and 15%, 53% and 22% (seeds 7100 and up).
+     - On the Generals' own War Plans (24 matches per cell, seeds 9100 and up): dive damage goes up 33%, 35% and 18% for Warden and 7%, 27% and 18% for Boomsworth. The proxy's score also rises (Warden 13.9% against 11.1%, Boomsworth 2.8% against 1.4%).
+     - Echo on the baseline plan (seeds 8100 and up): the proxy wins nothing either way, but dive damage goes up 16% at V and 13% at VII.
+     - In all, dive damage is higher with the AI on in 16 of 17 cells.
+     - Isolation (Warden, 32 seeds, dive damage per match relative to off, at V and then VII):
+       - every tier rule off except `sig3Active` (the estimate alone): +1%, 0%;
+       - split only (III+ answers off): +5%, +9%;
+       - answers only (V+ plans off, which here means no split): +19%, +14%;
+       - everything on: +31%, +27%.
+       The ×1.25 anti-air cell costs the most, the split adds to it, and the estimate costs nothing. My "all off" arm matched the off content exactly at VII, so the control is sound.
+   - Fix:
+     - Add a real-sim A/B against a diver plan to this phase (`mono_dive`, or a forced Dive Bomber plan), with each dive rule alone, and put the table in the report.
+     - Find the cause. My guess: the ×1.25 trains more standing shooters, and standing troops are what a dive marks; the split leaves half a wave standing at the front (A18.17.18 already says "split waves merge again at the front").
+     - Tune inside the design if you can. For example, apply the ×1.25 only to anti-air that does not stand in a ball, or split only while the diver can reach where the wave will stand.
+     - If the design's own rule is what costs, take the numbers to the lead instead of shipping a rule that helps the diver.
+     - My scripts are in `rev7/d3s/` (`probe-dive.mts`, `probe-split.mts`, `real3.mts`).
+
+Nits:
+- The Generals never train two of the three Modern epics that carry drop-3 rules. In 48 General matches each on drop 3 (tiers III to IX), Ledger fielded the Bulldozer 0 times and Warden the Dive Bomber 0 times. Boomsworth fielded the Dive Bomber 5 times in 36. Live and drop 2 look the same: for Ledger and Warden the epic's train is a candidate in under 2% of decisions and never comes out on top. That is the existing brain, not this branch. But it means the overrun read, the split and the hold break never fire in General play (I saw no `sig3` trace read in 120 General matches). The report says so for dives; add the Bulldozer, and raise it with the lead and CONTENT-3 (plan swaps, lesson 14).
+- `signatures3.real.test.ts` checks only that the command stream changes with drop 3 off, so it would also pass if the rules played badly. Once item 1 has a measure, pin a direction (for example dive damage on against off over a few fixed seeds), or say in the header that the test pins only that the rules act.
+- "What moves" (11 of 16 changed, 0 of 16 on the receiving side, no winner changed) is a narrow sample. Over 240 paired General matches (10 pairs, tiers III to IX, 3 seeds) I see 25 changed streams and 10 winner flips, and receivers change too (Boomsworth 4 of 36). The numbers are not wrong, but the report should name its sample.
+- `sig3OffContent` duplicates GATES-3's `drop3OffBook` and `stripDrop3`. Switch to theirs once the `jobs.ts` hook lands.
+
+### Orchestrator (2026-12-26)
+Do item 1 (the dive answers must not help the diver): the real-sim A/B against mono_dive with each dive rule alone, the cause, a tune inside the design; if the design's own rule is what costs, write the numbers to D3-LEAD in docs/requests/ and keep the rule off behind its tier until the lead rules. Take the nits (a direction pinned in signatures3.real.test.ts once you have a measure; a wider sample in "What moves").
