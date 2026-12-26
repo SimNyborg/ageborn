@@ -255,3 +255,165 @@ judgement, for today's beds and for A3's. No person listened on speakers here.
 
 ### Orchestrator (2026-12-26)
 Fix the one item: halve a bed only when its energy share above about 4 kHz is under a limit (today's beds measure -33.5 to -57 dB, POLISH-ART's new Future bed -21.6 dB; put the limit near -30 dB and say why), decide it per sheet at decode time, and add a test where a bright bed stays whole. Test it against POLISH-ART's new beds too: they are on origin/polish-art (A2 at 0b9cebe9; its A3 fix for era_future is coming), so fetch that branch and check your rule keeps the bright Future bed whole and still halves the dark ones. Take the cheap nits (compact only at 44.1 kHz or more, the report's wording). Then D13 is in review and R17 (drop 3's view code out of the boot bundle) is next.
+
+## polish-perf D12 fix and D14 nits (7d5f9eb7, 2374a175) (REVIEW, orchestrator's local review, 2026-12-26): PASS
+
+The round 1 FIX is fixed. On the beds main-ipy06f now ships, the new rule keeps the two bright beds whole (Gunpowder and
+Future) and still halves the two dark ones (Ancient and Machine), at 48 and at 44.1 kHz, in Ogg and in AAC. In the real
+app the Future and Gunpowder beds play the exact samples main plays, so they lose nothing. The halved beds keep round 1's
+quality. The new tests fail when the gate is taken out, the era memory gate passes on this branch and fails on main,
+and all three D14 nits are done. Three nits below, none blocking.
+
+Reviewed 59cc217e (7d5f9eb7 and 2374a175 merged with main-ipy06f d0ce3b76; report dc4226a6), against d0ce3b76. Detached
+worktrees under `rev7/`, now removed. The disk was nearly full, so the base worktree was sparse (no `public`, `docs`,
+`art`, `reports`, `assets-src`) with `public` linked to head's (the trees are identical between the two commits). Both
+builds skipped copying `public` and the source maps, and their `dist` linked to `public`'s folders. None of that changes
+what runs. Chromium /opt/pw-browsers/chromium. Scripts, tables and logs: /tmp/claude-0/s/448263306536/scratchpad/rev7/pp-d12f/
+(`snd/out-ogg/table.txt`, `snd/out-m4a/table.txt`, `era-gc-*.log`, `bedclip.log`, `memspec-*.log`).
+
+### FIX items
+
+None.
+
+### 1. The gate on the real merged beds
+
+Each era file was decoded by Chromium (OfflineAudioContext) at 48 and at 44.1 kHz. Head's own `compactSheet` and
+`highShareDbSync` were bundled from `src/audio` and run on it, with the sync shift worked out as `files.ts` does.
+
+| bed (file Ogg / AAC) | share above 4 kHz, head's measure, Ogg / AAC | brick wall at 4 kHz, Ogg / AAC | head, both rates |
+|---|---|---|---|
+| ancient (faecca2f / 3cf5a4f1, unchanged) | -33.4 / -32.2 dB | -34.6 / -33.5 dB | halved |
+| powder (986c25d6 / 6e3d9634) | -28.2 / -27.5 dB | -29.0 / -28.4 dB | **whole** |
+| machine (725857e5 / f0fe82b6) | -35.5 / -34.9 dB | -44.6 / -44.1 dB | halved |
+| future (e5184658 / 4fd0b0ec) | -17.4 / -17.1 dB | -17.9 / -17.5 dB | **whole** |
+
+The two rates agree within 0.05 dB. The builder's numbers match these. All four files are mono, and the AAC files are
+AAC-LC, so every browser's decoder gives the same samples, give or take rounding.
+
+**The bright beds lose nothing.** In the production preview (44.1 kHz context, the service driven through the four
+eras), the Future and Gunpowder bed clips the service plays are the whole decoded sheet at 44,100 Hz, with the
+manifest's offsets (15.81 s and 15.92181 s) and the same frame counts as on main. An FNV hash of each clip's samples is
+the same on head and on main (`975bf99f`, `38884b2d`). Their band levels are therefore the full path's, exactly. What
+the old code (0c7074e2, no gate) would have done to them:
+- Future: -1.1 / -1.2 dB at 4-8 kHz, -2.9 / -3.5 dB at 8-10 kHz, -5.3 / -6.4 dB at 10-12 kHz (48 / 44.1 kHz). Residual
+  -32 / -31 dB.
+- Gunpowder: -0.8 dB at 4-8 kHz, -3.1 dB at 8-10 kHz, -6.0 dB at 10-12 kHz, -8.2 dB at 12-16 kHz (48 kHz).
+
+**The dark beds still halve with round 1's quality.** These are 32 s renders looped as `loopOf` loops them, with the
+wrap at 30 s, half path against full path:
+
+| bed, file, rate | level | residual | seam step full / half (loop p99.9) | seam 1 ms > 3 kHz full / half (loop p99.9) |
+|---|---|---|---|---|
+| ancient Ogg 48 | -0.027 dB | -42.0 dB | 0.0047 / 0.0045 (0.0049) | -61.6 / -62.1 (-54.9) |
+| ancient Ogg 44.1 | -0.032 dB | -40.6 dB | 0.0050 / 0.0047 (0.0053) | -61.6 / -62.1 (-54.9) |
+| ancient AAC 48 | -0.028 dB | -41.4 dB | 0.0057 / 0.0046 (0.0049) | -58.7 / -60.2 (-54.1) |
+| ancient AAC 44.1 | -0.033 dB | -40.0 dB | 0.0057 / 0.0058 (0.0053) | -58.8 / -60.1 (-54.2) |
+| machine Ogg 48 | -0.025 dB | -41.6 dB | 0.0040 / 0.0040 (0.0084) | -65.7 / -65.7 (-48.5) |
+| machine Ogg 44.1 | -0.030 dB | -40.1 dB | 0.0044 / 0.0043 (0.0092) | -65.7 / -65.8 (-48.6) |
+| machine AAC 48 | -0.025 dB | -41.4 dB | 0.0044 / 0.0043 (0.0085) | -65.4 / -65.3 (-48.3) |
+| machine AAC 44.1 | -0.030 dB | -39.9 dB | 0.0048 / 0.0048 (0.0092) | -65.4 / -65.4 (-48.2) |
+
+- Ancient matches round 1 to the digit (same file). The AAC step at 44.1 kHz is again 0.0001 over the full path's, and
+  over its own p99.9 on main too.
+- Machine is A2's new file, the comparison the report left as not done:
+  - At 2-4 kHz, where A2's phone layer sits (-15.6 to -15.9 dB of the bed), the half path takes 0.2 to 0.3 dB.
+  - At 4-8 kHz (-44 dB) it takes 0.8 to 0.9 dB, at 8-10 kHz (-61 dB) 3.0 to 3.8 dB, and it removes what lies above
+    12 kHz (-68 dB and lower).
+  - The residual is -40 to -42 dB, against -55 dB for the old Machine bed, because the new bed carries far more at
+    2-4 kHz, where the browser's interpolation droops a little. Most of the residual is the images at 16-24 kHz.
+  - Not audible in my judgement. No person listened on speakers.
+- The seams are never worse on the half path except that one 0.0001, and they sit under the loop's own p99.9.
+- One-shots: copied sample for sample (largest difference 0) in all 8 halved decodes. The head buffer ends exactly
+  10 ms after the last one-shot, so their offsets are the manifest's. The half bed's loop window is 0.25 to 30.25 s at
+  24 and at 22.05 kHz.
+
+**The threshold and its reason are documented** in three places, with the measured beds:
+- `halfRate.ts` (`BRIGHT_CUT_HZ`, `BRIGHT_LIMIT_DB`, the filter's doc).
+- `decisions.md` ("Only a dark bed is halved").
+- The report ("Why -30 dB": it sits between the brightest dark bed and the darkest bright one).
+
+**Code.**
+- The 8th-order Butterworth is four RBJ high-pass biquads with the right Q values for order 8.
+- It is measured after a 10 ms settle, in the same time-budgeted slices as the filter, per channel and per bed, before
+  any buffer is made.
+- On cancel it returns null, and the bank's `ready` check then drops the stale load.
+- A whole sheet is dropped from `fileLoads` when it is released (`forgetSheetFiles`). The GC census after four eras
+  found only the current Future sheet alive as a whole era sheet. The Gunpowder whole sheet was freed.
+- The gate costs 8 to 26 ms per sheet with no pauses.
+
+**Mutation checks.**
+- With the brightness check taken out (`db > BRIGHT_LIMIT_DB`), both new `files.test.ts` tests fail. On the old code the
+  new `halfRate.test.ts` test cannot even import `highShareDb`.
+- With the 44.1 kHz guard taken out, every test still passes (nit 1).
+
+### 2. Memory
+
+**Three era changes, driven directly** (`era-gc.mjs`: `music.setCue` stone, medieval, industrial, future, ambience at
+full level, 100 ms samples, 44.1 kHz context):
+
+| | era sheets at most | per change | old sheet gone after the new bed starts |
+|---|---|---|---|
+| head | **13.7 MB** (14.9 at 48 kHz) | 5.5 + 8.2 at each change (half Ancient + whole Gunpowder, whole Gunpowder + half Machine, half Machine + whole Future) | 3.0, 3.2, 3.1 s |
+| main d0ce3b76 | 16.4 MB (17.9 at 48 kHz) | 8.2 + 8.2 | 5.4, 10.1, 4.6 s (the idle check) |
+
+- Round 1's head peak was 11.0 MB. The 2.7 MB difference is the whole Gunpowder or Future sheet.
+- Two whole sheets never meet, because Ancient or Machine always sits between Gunpowder and Future.
+- Live AudioBuffers after GC: head 17 (159.5 MB), and the service holds 15 (151.3 MB). Main 19 (175.2 MB), and the
+  service holds 16 (159.6 MB).
+- The load times varied from 4 to 13 s on both builds (load average 25 to 40), so they cannot be attributed.
+
+**memory.spec in Chromium.**
+- On head, all four tests pass (11.1 min):
+  - G7 Standard War: era sheets at most 13.7 MB (14.9 at 48 kHz, limit 15.5), decoded audio at most 181 MB.
+  - Round 3: 8.2 MB and 158 MB.
+  - Review 2: 13.7 MB and 192 MB (209 at 48 kHz, limit 240).
+  - The onboarding stage test passes.
+- Head's spec against main's build: G7 fails on the era limit, "Expected: <= 15.5, Received: 16.4". Main's stats carry
+  no sample rate, so that number is not scaled; at 48 kHz it would be 17.9.
+- The headroom at 48 kHz is now 0.6 MB (one half sheet of 6.0 beside a whole one of 8.9).
+
+### 3. D14 nits
+
+- **Pack promise:** `boot.ts:118` attaches `packs.catch(() => undefined)` when the promise is made. `await packs`
+  further down still rejects, so a failed import fails the boot as before, with no stray unhandled rejection.
+- **Comments:** both are fixed in `signature.ts`, and the same claim is gone from `signatureFeel.ts` and
+  `signatureRecipes3.ts`. grep finds no "drop 3 shares" left in `src`.
+- **Top-level await guard:** `tests/integrity/topLevelAwait.test.ts` parses every non-test `.ts`/`.tsx` under `src` with
+  TypeScript and skips function bodies and static blocks. With an `await` added at the end of `src/dev/sigfx/page.tsx`,
+  it failed and named the line. Restored afterwards.
+
+### 4. Gates (head)
+
+- `npm run typecheck`: exit 0. `npm run lint`: exit 0.
+- `npx vitest run src/audio src/app tests/integrity/topLevelAwait.test.ts tests/integrity/layers.test.ts`: 68 files,
+  683 passed and 1 skipped. Four tests in `artDrop.test.ts` and `session.test.ts` hit the 5 s timeout while the load
+  average was 25 to 40. Those two files rerun with `--testTimeout=60000`: 29 of 29 pass. Alone, the slowest test takes
+  2.7 s on head and 3.2 s on main, so this is the machine, not the branch.
+- memory.spec: as above.
+
+### Nits
+
+1. **The 32 kHz case passes for the wrong reason** (`src/audio/test/files.test.ts:656`).
+   - The fixture copies the 48 kHz sheet's samples into a 32 kHz buffer, so the bed's span holds the one-shots'
+     sawtooth ramp. The brightness gate rejects that (it measures over -30 dB).
+   - With `if (rate < MIN_COMPACT_RATE) return null;` (`files.ts:182`) removed, all 43 tests stay green.
+   - Fix: put the dark 300 Hz tone at the bed's place at 32 kHz (and check that the same layout at 48 kHz compacts),
+     so that only the rate guard can keep it whole.
+2. **Three comments describe the beds from before the merge.**
+   - `halfRate.ts:3`: "more than 99% under 2 kHz; above 4 kHz -32 to -51 dB".
+   - `files.ts:23-24`: "today's beds -32 to -51 dB".
+   - `decisions.md` ("Only a dark bed is halved"): "the shipped beds ... -32.2 to -50.9 dB".
+   - On main-ipy06f the halved beds are Ancient (-33.4 / -32.2 dB) and Machine (-35.5 / -34.9 dB), with about 97 to
+     99 % of their energy under 2 kHz.
+   - The report's "Not done" item on the Machine comparison can point to the numbers above.
+3. **Say what a crossing would cost.** Optional.
+   - The measure is a filter, not a brick wall, so it counts part of the 3-4 kHz band: Machine reads -35.5 dB, but
+     -44.6 dB above a hard 4 kHz cut. That errs toward keeping a bed whole, which is fine.
+   - The margins are 2.2 dB under the limit (Ancient AAC) and 2.5 dB over it (Gunpowder AAC).
+   - If a re-master of Ancient or Machine crossed -30 dB, its sheet would stay whole. A war would then hold two whole
+     sheets at an era change, 17.8 MB at 48 kHz, and memory.spec's era limit would turn red.
+   - The report says such a crossing "would only keep its whole sheet". Add that the memory gate then fails, so the
+     next audio pass knows what that red test means.
+
+### Orchestrator (2026-12-26)
+D12 with its fix and the D14 nits pass. They merge together with D13 and the drop-3 view code once those two reviews finish (they sit before the fix in your branch). Take the three nits (the 32 kHz case, the stale bed comments, the re-master note) with your next push if you have one.
