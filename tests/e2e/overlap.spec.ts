@@ -255,7 +255,9 @@ test.describe('the game held upright (item 60)', () => {
   }
 
   test('a battle turned upright shows one cover and pauses; sideways again the pause menu waits and Resume runs it', async ({ browser }) => {
-    test.setTimeout(120_000);
+    // A busy runner (load 44-62 on 4 cores) took over 90 s to get a quick battle running, as the album specs did, so
+    // the start gets 240 s of its own and the whole test 300 s (R5 review R6; release review D2's pattern).
+    test.setTimeout(300_000);
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto('./?dev=1&game=1&quick=short');
@@ -264,7 +266,7 @@ test.describe('the game held upright (item 60)', () => {
       const w = (window as unknown as { __agebornDev?: { controller: { route: { peek(): { id: string; battle?: { session: { status: { peek(): string } } } } } } } }).__agebornDev;
       const r = w?.controller.route.peek();
       return r?.id === 'battle' && r.battle?.session.status.peek() === 'running';
-    }, null, { timeout: 90_000 });
+    }, null, { timeout: 240_000, polling: 500 });
     const covers = () =>
       page.evaluate(() =>
         ['#splash', '.ab-rotate', '.ui-rotate'].flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)]).filter((e) => {
