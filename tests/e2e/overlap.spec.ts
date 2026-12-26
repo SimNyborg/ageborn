@@ -76,6 +76,20 @@ const ALLOW: { variant?: RegExp; size?: RegExp; check: string; match: RegExp; re
   { variant: /^army$/, check: 'overlap', match: /army-slot__tag.*ui-card__gem/, reason: "a power card's Home/Field tag sits on its rarity gem on purpose (overlap audit: not a finding)" },
   { variant: /^army$/, check: 'overlap', match: /ui-card__level.*ui-card__gem/, reason: "the card's Lv line box reaches its gem; the glyphs are clear (overlap audit: not a finding)" },
   { check: 'overlap', match: /ui-tabbar__lv.*ui-tabbar__glyph/, reason: "a locked tab's opening level is a badge on its glyph" },
+  { variant: /^home/, check: 'overlap', match: /wp-unlock__.*hd__|hd__.*wp-unlock__/, reason: "the unlock moment's line floats over Home's island art for its six seconds" },
+  {
+    variant: /^pause/,
+    check: 'overlap',
+    match: /battle \(WP5\/WP11\)/,
+    reason: "the screens gallery's battle placeholder under the Pause overlay (the game draws the battle canvas there)",
+  },
+  {
+    variant: /^profile$/,
+    size: /^667/,
+    check: 'ellipsis',
+    match: /prof-match__name/,
+    reason: "at 667 px a last match's long opponent name takes an ellipsis so its AI chip stays (overlap finding 8)",
+  },
 ];
 
 const describe = (f: Finding): string => `${f.check}: ${[f.a, f.b].filter(Boolean).map((x) => `${x!.path}${x!.text ? ` "${x!.text.slice(0, 24)}"` : ''}`).join(' x ')}${f.detail ? ` (${f.detail})` : ''}`;

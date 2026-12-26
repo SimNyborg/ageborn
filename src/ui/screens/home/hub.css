@@ -563,22 +563,25 @@
   flex: 1;
   min-width: 0;
 }
-/* Item 59: a number is never cut. Where "Next at 1,100" does not fit beside the count (a notched phone's safe width)
-   it wraps onto a second line, far below the clip, and drops out whole; the Trophy Road and the bar's label for screen
-   readers still say it. */
+/* Item 59: a number is never cut. Where "Next at 1,100" does not fit beside the count (under 140 px: a notched phone's
+   safe width; the longest pair, "9,999" and "Next at 10,000", takes 131) it drops out whole; the Trophy Road and the
+   bar's label for screen readers still say it. */
+.hub-road__main {
+  container: hub-road / inline-size;
+}
 .hub-road__row {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  column-gap: var(--ui-s2);
-  row-gap: 100px;
-  height: calc(var(--ui-lh-caption) + 3px);
-  overflow: clip;
-  overflow-clip-margin: 4px;
+  gap: var(--ui-s2);
   white-space: nowrap;
 }
 .hub-road__now {
   flex: none;
+}
+@container hub-road (max-width: 139.98px) {
+  .hub-road__label {
+    display: none;
+  }
 }
 .hub-road__now {
   color: var(--ui-primary-light);

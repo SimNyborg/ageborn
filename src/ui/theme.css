@@ -712,8 +712,10 @@
   height: var(--ui-header-h);
   padding: 0 var(--ui-margin);
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.96), rgba(26, 31, 41, 0.96));
-  border-bottom: var(--ui-rim-w) solid var(--ui-rim);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  /* the ink seam is drawn below the header, so it takes nothing from the title's height (item 59) */
+  box-shadow:
+    0 var(--ui-rim-w) 0 var(--ui-rim),
+    0 2px 8px rgba(0, 0, 0, 0.35);
   position: relative;
   z-index: 2;
 }
@@ -739,6 +741,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* the clip box holds the display face's ascent and descent, a line height that tight cut 2 px off its glyph box
+     (the overlap scanner, item 59); the layout keeps the line height */
+  padding-block: 2px;
+  margin-block: -2px;
 }
 .ui-screen__subtitle {
   color: var(--ui-text-2);
