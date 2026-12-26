@@ -261,7 +261,7 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team loincloth (his cheeks already wear ochre stripes, so none go near the face), the
     crescent tied in the mane in front of the feathers, a tassel hanging from its back horn."""
     rig.mark_spot_at("token", "cloth", -3.5, 19.5, 7.5, 4, "stripes", team=True)
-    rig.mark_spot("crest", "head", (3.0, 0.0, 67.0), 15.0, 7, "crescent", layer="behind", turn=-8)
+    rig.mark_spot("crest", "head", (3.0, 0.0, 67.0), 17.5, 7, "crescent", layer="behind", turn=-8)
     rig.mark_spot("motion", "head", (-4.0, 0.0, 69.5), 20.0, 10, "tassel", turn=-25)
 
 # -- poses ---------------------------------------------------------------------------------

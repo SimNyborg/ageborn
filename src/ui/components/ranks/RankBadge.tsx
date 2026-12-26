@@ -7,7 +7,8 @@
  *   built by the caller through i18n). `stamp` plays the promotion: Medium (at most 2 s) for a rank,
  *   `grand` for rank 40 (a Large moment, about 4 s); a new `stampKey` replays it.
  * - `RankSeat`: an avatar with the badge at its bottom centre at 28% of its width (16 px at least),
- *   hidden on avatars under 44 px, as design 6.3 sets it.
+ *   hidden on avatars under 44 px, as design 6.3 sets it. On a small avatar, where that badge would cover the
+ *   face (more than 30% of the avatar), it moves to the bottom right corner.
  * - `FrameSwap`: the call-up: the old service frame drops away and the new one slams on.
  *
  * Reduce motion keeps every count and replaces movement with fades and glows (ui-plan 5.6).
@@ -79,14 +80,24 @@ export function badgeSizeFor(avatar: number): number {
   return Math.max(16, Math.round(avatar * BADGE_SHARE));
 }
 
+/** Above this share of the avatar the centred badge covers the mouth (the 16 px floor on a 44 px avatar). */
+export const BADGE_CORNER_SHARE = 0.3;
+
+/** Whether the badge sits in the bottom right corner instead of the bottom centre (small avatars). */
+export function badgeInCorner(avatar: number): boolean {
+  const b = badgeSizeFor(avatar);
+  return b > 0 && b > avatar * BADGE_CORNER_SHARE;
+}
+
 /**
  * An avatar (the child) with the rank badge on its bottom centre. The badge sits on the frame's seat
  * and keeps inside the plate, so no layout around the avatar changes.
  */
 export function RankSeat(p: { size: number; badge: BadgeSpec | null; label?: string; stamp?: 'rank' | 'grand'; stampKey?: number; children: ComponentChildren; class?: string; testid?: string }) {
   const b = p.badge ? badgeSizeFor(p.size) : 0;
+  const corner = b > 0 && badgeInCorner(p.size);
   return (
-    <span class={`rk-seat ${p.class ?? ''}`} style={{ width: `${p.size}px`, height: `${p.size}px`, '--rk-badge': `${b}px` }} data-testid={p.testid}>
+    <span class={`rk-seat${corner ? ' rk-seat--corner' : ''} ${p.class ?? ''}`} style={{ width: `${p.size}px`, height: `${p.size}px`, '--rk-badge': `${b}px` }} data-testid={p.testid}>
       {p.children}
       {b > 0 && p.badge ? (
         <RankBadge {...p.badge} size={b} class="rk-seat__badge" {...(p.label ? { label: p.label } : {})} {...(p.stamp ? { stamp: p.stamp } : {})} {...(p.stampKey !== undefined ? { stampKey: p.stampKey } : {})} />

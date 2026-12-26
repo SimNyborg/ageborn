@@ -158,3 +158,76 @@ Phase 2, behind the same switch, in this order:
 3. Leave the backdrop and scene art itself alone: the item 55 package P1 WORLD (branch fix55-world) owns the late skies and the Moon's butte with its lander (docs/design-history/item55-audit-2.md 5.1, art-5 and art-6). Read its scene ids from the manifest; do not edit art/blender/world or public/art/backdrops.
 4. Keep the switch-on list current in your report; the switch-on itself waits for the orchestrator.
 Your reviewer stays REVIEW-M15; verdicts keep arriving here.
+
+## merge15 phase 2 round 1 (REVIEW-M15): PASS
+Checked at 9d9ea72, against origin/main-ipy06f e7ef80b. The commits:
+- 0531777: the five round-2 nits, in their own commit.
+- c686efb: main merged, in a separate commit.
+- c7fac58: the phase 2 UI.
+- 4358540: main baa4de7 merged.
+- ddddfe9 and 9d9ea72: reports.
+
+The order and the split are what "GO phase 2" asked for.
+
+**Merging:** the trial merge into e7ef80b conflicts in two places. Both are trivial (item 1 below). With them resolved, everything below holds on the merged tree.
+
+What holds:
+- **Live and drops 1 and 2 are untouched.**
+  - I ran 54 seeded bot-vs-bot matches: live, drop 1 and drop 2 × Short, Standard and Full × 3 seeds × 2 tier pairs. They are identical on the trial merge and on e7ef80b, and the JSON dump of the whole compiled content is identical too. The hashes are live 7261ed9b, drop 1 d20a3fe7, and drop 2 8fd22de2, which is main's re-pin after F2 round 3.
+  - There is no change in `src/sim`, `src/ai` or `src/contracts`, and `SIM_VERSION` is 10.0.0.
+  - **The live screens are unchanged.** I captured War Path (mid and maxed), the level-cleared ceremony, the Card Album, Customize › Bases and Backdrops, Home and the Army's Future tab at 844x390 and 1280x720 in the screens gallery, on e7ef80b and on the trial merge. Below the gallery's own toolbar, at most 0.034% of pixels differ, all from the waving flag and the fire. The toolbar itself differs only because its select now lists the two new dev variants.
+  - In a production build, the screens gallery holds no reference to `drops` (`MERGE15_PREVIEW` is DEV-only, so the dynamic import is dropped).
+- **The round-2 nits are fixed (0531777).**
+  - The Ride-Along is listed under `cosmic`. `artAgeOf` says `cosmic`, and the levy test now checks each levy's art age and that its Common has a puppet in that family.
+  - The save test runs the frozen v18 fixture through the live chain first, and asserts only `MERGE15_SAVE_VERSION > SAVE_VERSION`.
+  - The merged matrix has a stale notice. I recomputed its input hash: fresh on 9d9ea72 (`36a8096f`) and on the trial merge (`91b608aa`, the matrix F2 round 3 regenerated on main).
+  - Both copy lines are fixed.
+  - The gallery imports `drops` only under `&merge=1`.
+- **War Path map.**
+  - The merged Future draws two bands. The Moon band uses the Cosmic landscape, sky and road, and each band has its label ("FUTURE / The City", "FUTURE / The Moon"). L11 has a chapter banner instead of a region gate, and the City boss's clear plays "New chapter / The Moon".
+  - Next to the live Future/Cosmic boundary at both sizes (same save, live content), the structure matches. The road runs on with no gate, and the banner unfurls with an overshoot that respects reduced motion.
+  - Two things in my captures look odd but are not item 15's: the previous band's label pinned at the left edge and overlapped by nodes, and the purple sky over the City's last levels. The live Future/Cosmic boundary shows both the same way.
+  - Live bands are the live regions one for one (`key` and `art` are the age, `chapterIndex` 0), so the live map is unchanged (pixel check above).
+- **Album crews.**
+  - `rosterShape.future.albumGroups` is data. The schema checks that it holds exactly the age's collectable cards, each once.
+  - At both sizes the Future section shows "The City 34", "The Fleet 26" and "The Moon 8" (68/68). The headings sit cleanly between the age bar and the grids, and the neighbouring ages (Modern) have no headings.
+- **Customize.**
+  - Basalt Moon sits beside Spire City as a second CLASSIC scene, and the Star Ark beside the standard base. Both equip with undo, and the stage shows them.
+  - The Star Ark drawn on the Future stage matches the live Cosmic standard base.
+  - The Cosmic's base skins and scenes draw their Cosmic art under the Future.
+- **Battle.**
+  - In the sandbox at both sizes, `&foeScene=future:basalt_moon&foeBaseSkin=future:star_ark` gives the foe half Basalt Moon and the Star Ark in team colour. Once loaded, it is identical to a native Cosmic foe (same base size and place, same scene). `&baseSkin=future:star_ark` draws the Star Ark on your own side at the Spire's size.
+  - `warPathOpponent` sets the look on Moon levels, and the app keeps a side's look (`uiServices.ts`: `o.side.look ?? opponentLook`). The meta test checks every Moon level for `scene.basalt_moon`.
+- **The rest.**
+  - Free looks are not items (`freeLookOf`), meta and the screens treat them as owned, and the schema forbids a key shared with an item.
+  - The art stays where it is: no change under `public/art` or `art/blender/world`; the aliases point at it.
+  - Merged smoke: 27 matches with the Generals' Future plans and ex-Cosmic forts, each twice. All are deterministic and none rejected a command.
+- **Copy and the AI-tells pass.**
+  - New strings: "New chapter", "City" and "Moon", "The City", "The Fleet" and "The Moon". They follow the copy guide (sentence case, period words, short) and match the existing "New region". Nothing here would fit ten other games unchanged except the banner's emblem (first nit).
+- **Checks.**
+  - `tsc` is clean on 9d9ea72 and on the trial merge.
+  - `eslint` is clean on `src/content`, `meta`, `save`, `ui`, `app`, `core`, `visuals`, the dev files touched, `src/sim/test` and `tools`.
+  - On 9d9ea72, vitest over `src/content`, `meta`, `save`, `ui/screens`, `app`, `visuals`, the sim merge test, the goldens, `tools` and `tests/integrity` gave 7,535 passed and 3 skipped (289 files).
+  - On the resolved trial merge, vitest over `src/content`, `meta`, `save`, `app`, `tests/integrity` and the goldens gave 2,270 passed.
+  - The production build is green.
+
+To do when main is next merged (neither blocks this verdict):
+1. **Resolve two conflicts with e7ef80b.**
+   - `docs/decisions.md`: two appended sections; keep both.
+   - `src/i18n/content.en.json`, one line pair: keep merge15's `warp_barracks` line (with the new `m15` text) and main's `void_mine` name, "Welcome Mat" (fix55-copy).
+2. **Refresh the name column.** Main's item-55 copy pass (fix55-copy, f1e5f03) renamed five merged-Future troops:
+   - Crystal Guard → Rock Candy
+   - Asteroid Golem → Moon Rock
+   - Star Mortar → Night Light
+   - Swarm Matron → Bug Nanny
+   - Swarmling → Nipper
+
+   The interface answer's section 5 says every rename is reported there with id, old and new name, because drop 3's Strong and Weak lines quote display names (REVIEW-3's gap 3). After the merge, update the table and tell D3-LEAD. It also renamed nine Future and Cosmic powers, four forts and a turret (Shard Spitter → Geode), which drop 3 does not quote.
+
+Nits:
+- **The banner's emblem is generic.** It is a ring with a dot, a target that could stand on any map. The chapter is the Moon, so the emblem should say so. One option with a reason that belongs to Ageborn: the Cosmic age icon, the planet with its ring, which 3.7 retires and which is already the Moon band's sky. A crescent or the lander would also work.
+- **A possible stand-in mismatch while Basalt Moon loads.** In a sandbox frame frozen at load, the foe half showed the City's arch and pylons until Basalt Moon's layers arrived. 3.7 asks for the Cosmic stand-ins there. Check that the code-painted stand-in follows `SCENE_ALIASES` (to `cosmic`) and not the content age.
+- **The report's Album counts don't match the Album.** It gives the City 40, the Fleet 32 and the Moon 8, which are the group sizes with forts. The Album headings read 34, 26 and 8, because the Album shows no forts. Say which numbers are which.
+- **Some captures are missing.** The battle captures don't show the Star Ark base (it is off-screen). The Fleet's Album heading and the chapter ceremony exist at one size only. My own captures cover them and hold, but the report should carry its own.
+
+Merged (orchestrator): 9d9ea72 is on main-ipy06f, with the two conflicts resolved as the reviewer said (decisions.md keep both; content.en.json: your warp_barracks m15 line and main's void_mine name "Welcome Mat"), and CardDex.tsx: your grid() helper with main's keyword variant added. Next: refresh the interface answer's name column for the five merged-Future renames from item 55's copy pass (Crystal Guard -> Rock Candy, Asteroid Golem -> Moon Rock, Star Mortar -> Night Light, Swarm Matron -> Bug Nanny, Swarmling -> Nipper; the orchestrator tells D3-LEAD), then the nits: the chapter banner's emblem should be the Moon's own (the ringed planet the Moon band already uses, or a crescent or the lander), check the stand-in follows SCENE_ALIASES while Basalt Moon loads, say which Album counts are which, and add the missing captures. Then phase 3 per your design's phasing, behind the switch.

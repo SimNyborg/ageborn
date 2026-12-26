@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Rarity } from '@/contracts/ids';
 import { cloneSfc32, seedSfc32, sfc32Next } from '@/core/rng';
-import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, playerName, roadAmber } from '../index';
+import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, isCosmeticReleased, playerName, roadAmber } from '../index';
 import { CONQUEST_FOLD_LIVE } from '../conquestFold';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 import contentStrings from '@/i18n/content.en.json';
@@ -507,8 +507,11 @@ describe('Cosmetics and skins (A5.8)', () => {
       expect(arenas.list[b.arena - 1]?.gateRewards).toContainEqual({ kind: 'banner', banner: b.id });
     }
     expect(cosmetics.frames.filter((f) => f.codexLevel !== undefined).map((f) => f.codexLevel)).toEqual([5, 15, 25, 35, 45, 55, 65, 75]);
-    // queue item 9: the nine service frames come after them, unreleased until their art ships
-    expect(cosmetics.frames.filter((f) => f.rank !== undefined).map((f) => [f.rank, f.released])).toEqual([2, 6, 11, 16, 21, 26, 31, 36, 40].map((r) => [r, false]));
+    // queue item 9: the nine service frames come after them, released exactly when the ranks switch is on (the
+    // switch-on is one data change: `enabled` and the nine `released` flags go in the same release)
+    const service = cosmetics.frames.filter((f) => f.rank !== undefined);
+    expect(service.map((f) => f.rank)).toEqual([2, 6, 11, 16, 21, 26, 31, 36, 40]);
+    for (const f of service) expect(isCosmeticReleased(f), f.id).toBe(content.ranks.enabled);
     expect(cosmetics.titles.map((t) => t.id)).toEqual([
       'recruit', 'firestarter', 'evolver', 'mammoth_tamer', 'collector', 'siege_scholar', 'last_stander', 'speedrunner',
       'veteran', 'curator', 'wardens_bane', 'conqueror', 'ageborn', 'card_scout', 'archivist', 'master_smith', 'grand_curator',
