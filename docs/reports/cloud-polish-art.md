@@ -1,5 +1,6 @@
 # Cloud builder POLISH-ART: report
 
+READY FOR REVIEW 0c225106 (D8)
 READY FOR REVIEW 653a21d2 (D9)
 
 Branch `polish-art`, from `main-ipy06f` at f95ca19b. The brief is D8, D9, A2 and A3 of
@@ -42,7 +43,7 @@ avatar-migration tests (84 passed).
 
 ## D8: the Bronze road's Cyclopean wall
 
-READY FOR REVIEW (commit in the table at the end)
+READY FOR REVIEW 0c225106
 
 **What changed.**
 - `art/blender/world/scenes/grounds.py`: the wall is no longer 3D lumps. The 3D pass lays only the shadowed void, and
@@ -95,3 +96,4 @@ Not started yet (they follow in this order).
 | item | commit | status |
 |---|---|---|
 | D9 | 653a21d2 | READY FOR REVIEW |
+| D8 | 0c225106 | READY FOR REVIEW |
