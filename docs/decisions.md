@@ -5474,3 +5474,22 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   power takes, as `lo()` does live.
 - **Not yet:** her emote-wheel quote "Ah, a nibble." (a cosmetics quote item, with the UI tables in 3c) and her
   portrait (the art round).
+
+## Item 15 phase 3d: Lady Angler's AI rules (MERGE15; WP3; 2026-12-26)
+
+- **Three personality flags, `lure`, `ambushDrop` and `evolvePush`**, true only for `ambush` (`ai/personalities.ts`),
+  read in `brain.ts`; no live personality sets them, so live play, the goldens and the replays do not move.
+- **Rule 2, the lure** (`ambushStance`): a foe Heavy, charger (Momentum) or Legendary within 300 lu of her front sends
+  her Back for 4 s, then Hold; at most one lure every 12 s, so she gives ground without running. It passes the stance
+  dwell (a lure that waited 8 s would be no lure).
+- **Rule 3, the ambush** (`ambushReady`, in `powerChoice`): her drop power waits until the foe's front is past
+  mid-lane with two or more shooters (first attack 100 lu or more) behind it, then goes at once whatever its value
+  reads. Before that it is never cast.
+- **Rule 4, bank then push** (`ambushBank`, `ambushStance`): from 85% of the foe's XP bar she spends nothing (no
+  training, turrets, research or forts; casts, stance and Evolve stay), for at most 15 s per foe age and never with
+  foes in her half; for 20 s after the foe evolves she charges, unless outnumbered two to one.
+- **Rule 1 is her plan's order and the Hold at any tier**; the shared opening and research stay. A front-line opening
+  and a defences research bias cost her a third of her wins against Pip at tier VI (w2.medieval, 40 matches each: 5
+  wins against 13 for the Balanced rules on her plan and weights); without them, with all three rules, 12 of 40, and on
+  `w4.stone` against Kettle 11 of 30 against 12 for Balanced. Her tuning against the region's targets comes with the
+  age's balance pass; she stays off the Ladder until then.

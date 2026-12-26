@@ -22,7 +22,8 @@ export type PersonalityId =
   | 'counterPicker'
   | 'powerTiming'
   | 'boss'
-  | 'mirror';
+  | 'mirror'
+  | 'ambush';
 
 export type Weights = BotProfile['weights'];
 
@@ -86,6 +87,16 @@ export interface Personality {
    */
   turretRankBiasBp: number;
   neverRanksTurrets: boolean;
+  /**
+   * Lady Angler's three rules (the Samurai Age's build, item15-samurai-age.md 7.1; `brain.ts` `ambushStance`,
+   * `ambushBank` and the drop check in `powerChoice`). `lure`: when a foe Heavy, charger or Legendary comes near her
+   * front she falls back for a moment, then holds again. `ambushDrop`: her drop power waits for the foe's front to pass
+   * mid-lane with shooters behind it, then goes at once. `evolvePush`: she banks while the foe is about to evolve and
+   * pushes right after it does. False everywhere else, so no live General plays them.
+   */
+  lure: boolean;
+  ambushDrop: boolean;
+  evolvePush: boolean;
 }
 
 /** A7.2: "The bot Charges past mid-lane only when myArmy ≥ 1.3 × D". */
@@ -117,6 +128,9 @@ const BASE: Personality = {
   sigStyle: {},
   turretRankBiasBp: 0,
   neverRanksTurrets: false,
+  lure: false,
+  ambushDrop: false,
+  evolvePush: false,
 };
 
 /** Personality rules by id. Content supplies the weights, counter weight and signature cards. */
@@ -219,6 +233,21 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
   boss: { ...BASE, id: 'boss', opening: ['train:infantry', 'train:ranged', 'train:heavy', 'turret|treasury'], fortPrefer: ['tower', 'wall', 'camp', 'trap'] },
   // Echo of You: "Plays your own active War Plan with the Balanced brain".
   mirror: { ...BASE, id: 'mirror' },
+  // Lady Angler (the Samurai Age's build, item15-samurai-age.md 7.1): "Lure and ambush". She holds at her flag with
+  // pikes and ready swords in front and guns behind (rule 1; her plan's order and the Hold at any tier), gives ground to
+  // a big troop (2), drops her ambush behind the foe's shooters (3) and pushes right after the foe evolves (4). Walls and
+  // traps; covers and shooters. The shared opening and research: a front-line opening and a defences research bias
+  // lost a third of her wins against Pip at tier VI (w2.medieval, 40 matches: 5 against 13 for the Balanced rules).
+  ambush: {
+    ...BASE,
+    id: 'ambush',
+    holdAnyTier: true,
+    fortPrefer: ['wall', 'trap'],
+    sigStyle: { cover: 1500, shooter: 1500 },
+    lure: true,
+    ambushDrop: true,
+    evolvePush: true,
+  },
 };
 
 const PERSONALITY_IDS = Object.keys(RULES) as PersonalityId[];
