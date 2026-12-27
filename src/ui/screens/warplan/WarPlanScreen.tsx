@@ -36,31 +36,32 @@ import type { ClassGlyphId } from '@/core/cardClass';
 import { SlotGlyph } from '../../components/PowerGlyphs';
 import { MOTION_DUR } from '@/core/motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Button, IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { CardArt, CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon, CounterLegend } from '../../components/ClassIcon';
 import { FortKindBadge, FortKindGlyph } from '../../components/FortGlyphs';
 import { beginDrag, cancelDrag, flyCard, snapshot, sparks, type FlightSource } from '../../components/drag';
 import { formatDec } from '../../components/format';
 import { haptic } from '../../components/haptics';
-import { AGE_COLOR, AgeGlyph, CardsIcon, CheckIcon, CloseIcon, CountersIcon, LockIcon, RARITY_COLOR, RefreshIcon, SwordsIcon, TrophyIcon, UndoIcon } from '../../components/icons';
+import { CaretIcon, CardsIcon, CheckIcon, CloseIcon, CopyIcon, CountersIcon, LockIcon, PencilIcon, RARITY_COLOR, RefreshIcon, SwordsIcon, TrophyIcon, UndoIcon } from '../../components/icons';
 import { onGridKeyDown } from '../../components/keys';
 import { ScreenFrame } from '../../components/Layout';
 import { Sheet } from '../../components/Modal';
 import { bezier, bump, ease, flip, MOTION_EASE, reducedMotion } from '../../components/motion';
 import { countDuration } from '@/core/motion';
-import { Tabs } from '../../components/Tabs';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { ageSections, availableGroups, cardSourceShort, type PoolGroupId } from '../model/armyAge';
 import { cardDef, cardTile, isOwned, upgradeState } from '../model/cards';
 import { planIssueText } from '../model/match';
 import { POWER_SLOT_KEY, POWER_SLOT_LONG_KEY, POWER_WRONG_SLOT_KEY } from '../model/powerText';
-import { beatenCount } from '../model/warPath';
+import { beatenCount, onboardingDone } from '../model/warPath';
 import { DeckHint, DeckSheet, DeckSwitch, deckHintDue, useDeckHint } from '../shared/Decks';
+import { AgeStepper } from './AgeStepper';
 import {
   AGE_SHORT_KEY,
   ageStatus,
+  ageSteps,
   ALL_SLOTS,
   assignCard,
   cardAge,
@@ -72,6 +73,7 @@ import {
   equipSlot,
   fieldSlotLockKeys,
   fieldSlotOpen,
+  fillableSlots,
   fitsSlot,
   fortSlotOpen,
   fortSlotShown,
@@ -233,32 +235,6 @@ function useCompact(ref: { current: HTMLElement | null }): boolean {
   return compact;
 }
 
-/**
- * Whether a horizontal strip has more to scroll to at its start and its end (review 10: the age tabs
- * that do not fit fade and show an arrow at that edge). Kept current on scroll and resize.
- */
-function useScrollEdges(ref: { current: HTMLElement | null }): { start: boolean; end: boolean } {
-  const [edges, setEdges] = useState({ start: false, end: false });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || typeof el.addEventListener !== 'function') return;
-    const check = () => {
-      const start = el.scrollLeft > 2;
-      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-      setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
-    };
-    check();
-    el.addEventListener('scroll', check, { passive: true });
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
-    ro?.observe(el);
-    return () => {
-      el.removeEventListener('scroll', check);
-      ro?.disconnect();
-    };
-  }, []);
-  return edges;
-}
-
 /** Room a selection's action bar needs next to its card (title, one 44 px row, gap and arrow). */
 const BAR_ROOM = 96;
 
@@ -309,18 +285,29 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const withDecks = decksOpen(s);
   // The decks' one-time hint, drawn over the In battle band's labels (they fade while it shows) instead of under the
   // switch, where it covered the band's title and counts (item 55, T-U6); its pointer sits under the switch.
-  const deckHint = useDeckHint(withDecks && deckHintDue(s.flags));
   const [hintCaret, setHintCaret] = useState<number | undefined>(undefined);
+  const firstVisit = s.flags['ui-seen.army'] !== true;
+  // Item 61: Army's first open in the onboarding (after match 1, until the first change) shows the board, the new
+  // card with its hint and the tabs. The stepper, decks, Undo, Auto-fill, More and the Album row come after the first
+  // change, or on the next visit (the visit counts as seen when Army closes).
+  const [bare, setBare] = useState(() => firstVisit && !onboardingDone(s));
+  const deckHint = useDeckHint(withDecks && !bare && deckHintDue(s.flags));
+  useEffect(
+    () => () => {
+      if (firstVisit && save.peek().flags['ui-seen.army'] !== true) services.setUiFlags({ 'ui-seen.army': true });
+    },
+    [],
+  );
   const preset = Math.min(PRESETS - 1, s.activePlan);
   const [age, setAgeState] = useState<AgeId>(() => p.route.age ?? currentAge(s, content, ages));
   const [sel, setSel] = useState<Selection>(null);
   const [place, setPlace] = useState<Place>({ v: 'above', h: 'center' });
-  const [sheet, setSheet] = useState<'legend' | 'advice' | null>(null);
+  const [sheet, setSheet] = useState<'more' | 'legend' | 'advice' | null>(null);
+  /** What a choice in the More sheet opens once that sheet has closed (never a sheet on a sheet). */
+  const after = useRef<(() => void) | null>(null);
+  const moreClose = useRef<(() => void) | null>(null);
   /** The deck whose sheet is open (rename, copy from), or null. */
   const [deckSheet, setDeckSheet] = useState<number | null>(null);
-  // Phones: Locked starts as one compact row (count, small silhouettes, the Album) pinned under the
-  // pool, so it is visible without scrolling; a tap opens the full grid (review 1).
-  const [lockedOpen, setLockedOpen] = useState(false);
   const [undo, setUndo] = useState<{ preset: number; plan: WarPlan }[]>([]);
   const [land, setLand] = useState<{ key: string; delay: number; n: number }[]>([]);
   const [deny, setDeny] = useState<{ key: string; n: number } | null>(null);
@@ -389,28 +376,12 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const selSlot = sel?.type === 'slot' ? slotFromKey(sel.key) : null;
   const selCard = sel?.type === 'card' ? sel.id : null;
   const pool = ageSections(s, content, age, inArmy, selSlot ? selSlot.kind : null, selSlot?.kind === 'power' ? selSlot.slot : null);
-  const firstVisit = s.flags['ui-seen.army'] !== true;
 
   function setAge(a: AgeId) {
     if (a === age) return;
     setAgeState(a);
     setSel(null);
     setFresh(true);
-    setLockedOpen(false);
-  }
-  /** Opens (or closes) the Locked grid on phones; opening scrolls the pool to it. */
-  function toggleLocked() {
-    const open = !lockedOpen;
-    setLockedOpen(open);
-    haptic('tick');
-    if (!open || typeof requestAnimationFrame !== 'function') return;
-    requestAnimationFrame(() => {
-      const pool = gridRef.current;
-      const head = pool?.querySelector?.('[data-testid="army-locked-head"]') as HTMLElement | null;
-      if (!pool || !head || typeof pool.scrollTo !== 'function') return;
-      const top = head.getBoundingClientRect().top - pool.getBoundingClientRect().top + pool.scrollTop;
-      pool.scrollTo({ top, behavior: reducedMotion(pool) ? 'auto' : 'smooth' });
-    });
   }
   function select(next: Selection, el?: HTMLElement | null, row0 = false) {
     setSel(next);
@@ -451,23 +422,8 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     if (sel?.type === 'card') barIntoView(gridRef.current);
   }, [sel, place]);
 
-  // The selected age sits centred in its strip (3.6 "Age tabs").
-  const agesRef = useRef<HTMLDivElement>(null);
-  const compact = useCompact(agesRef);
-  const edges = useScrollEdges(agesRef);
-  /** The strip's edge arrows page it by most of its width (a mouse has no swipe). */
-  function scrollAges(dir: 1 | -1) {
-    const box = agesRef.current;
-    if (!box || typeof box.scrollBy !== 'function') return;
-    box.scrollBy({ left: dir * box.clientWidth * 0.7, behavior: reducedMotion(box) ? 'auto' : 'smooth' });
-  }
-  useLayoutEffect(() => {
-    const box = agesRef.current;
-    const on = box?.querySelector?.('.ui-tab.is-on') as HTMLElement | null;
-    if (!box || !on || typeof box.scrollTo !== 'function') return;
-    const left = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
-    box.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-  }, [age]);
+  // Phones (compact UI root) pin a slim Album row under the pool (ui-plan 3.1).
+  const compact = useCompact(root);
 
   // MR-38: the pool moves to its new order with FLIP after an edit moves cards between sections.
   useLayoutEffect(() => {
@@ -526,6 +482,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     }
     services.setWarPlan(preset, next);
     if (firstVisit) services.setUiFlags({ 'ui-seen.army': true });
+    if (bare) setBare(false);
   }
   /** Grid cells that change group after an edit move to their new place (MR-38's FLIP). */
   function regroup() {
@@ -1026,18 +983,9 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   // Only a first visit gets a how-to line (owner request 2026-10-07: no repeated tip lines; glowing
   // slots and the card's own bar say what to do while something is selected).
   const hint = firstVisit && !sel ? t('ui.army.hintFirst') : null;
-  const statusMark = (st: AgeStatus) =>
-    st === 'ok' ? (
-      <i class="army-age__mark is-ok" aria-hidden="true">
-        <CheckIcon size={12} />
-      </i>
-    ) : (
-      <i class={`army-age__mark ui-warndot is-${st}`} aria-hidden="true" />
-    );
-  const locked = content.order.ages.filter((a) => !ages.includes(a));
-  const peek = compact && !lockedOpen && pool.locked.length > 0;
-  const ownedLine =
-    pool.owned >= pool.total ? t('ui.armyAge.lockedNone', { max: pool.total, age: t(AGE_SHORT[age]) }) : t('ui.armyAge.lockedOwned', { n: pool.owned, max: pool.total, age: t(AGE_SHORT[age]) });
+  const peek = compact && pool.locked.length > 0;
+  /** "8/34 found": the Album row's count, of this age (the row opens the Album at this age). */
+  const foundLine = t('ui.army.albumRow', { n: pool.owned, max: pool.total });
   /** How many slots of a group hold a card (a locked Field slot counts as not open). */
   const filled = (g: (typeof BAND_GROUPS)[number]) => g.slots.filter((x) => inArmy.has(slotCard(loadout, x) ?? '')).length;
   const groupMax = (g: (typeof BAND_GROUPS)[number]) => (g.id === 'unit' ? UNIT_SLOTS : g.id === 'turret' ? TURRET_SLOTS : g.id === 'fort' ? (fortOpen ? 1 : 0) : fieldOpen ? 2 : 1);
@@ -1047,97 +995,70 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const full = bandGroups.every((g) => filled(g) >= groupMax(g));
   const bandMark: 'ok' | 'open' | AgeStatus = ageSt !== 'ok' ? ageSt : full ? 'ok' : 'open';
 
-  const header = (
+  // Item 61: the stepper's counts, and Auto-fill only while a slot an owned card could fill is empty (any reached age:
+  // Auto-fill fills them all). Read per render: a handful of ages and a dozen slots.
+  const emptyOf = (a: AgeId): number => fillableSlots(s, content, a, normalizeLoadout(plan.loadouts[a] ?? loadout));
+  const emptyHere = emptyOf(age);
+  const canFill = ages.some((a) => emptyOf(a) > 0);
+  const steps = ageSteps(content, ages, age);
+  const note: { text: string; tone: 'ok' | 'open' | AgeStatus } | null =
+    ageSt === 'error'
+      ? { text: t(STATUS_KEY.error), tone: 'error' }
+      : emptyHere > 0
+        ? { text: emptyHere === 1 ? t('ui.army.ageEmpty.one') : t('ui.army.ageEmpty.other', { n: emptyHere }), tone: 'open' }
+        : ageIssues.length > 0
+          ? { text: t(STATUS_KEY.warn), tone: 'warn' }
+          : full
+            ? { text: t(STATUS_KEY.ok), tone: 'ok' }
+            : null;
+  /** Copy another deck's cards into this one (More › Copy from; Undo puts them back). */
+  function copyFrom(i: number) {
+    const w = s.warPlans[i];
+    if (!w) return;
+    const loadouts = {} as WarPlan['loadouts'];
+    for (const [a, l] of Object.entries(w.loadouts) as [AgeId, Loadout][]) loadouts[a] = { ...l, units: [...l.units], turrets: [...l.turrets], powers: { ...l.powers } };
+    fx.current = { land: changedSlots(loadout, normalizeLoadout(loadouts[age] ?? loadout)).map((x, k) => ({ key: slotKey(x), from: null, delay: k * MOTION_DUR.hold })), back: [] };
+    commit({ ...plan, loadouts });
+    ui.sound?.('card_place');
+    toasts.show(t('ui.decks.copied', { name: w.name }), { tone: 'good' });
+  }
+  /** A choice in the More sheet: the sheet closes with its motion, then the choice opens what it names. */
+  function fromMore(next: () => void) {
+    after.current = next;
+    moreClose.current?.();
+  }
+  const otherDecks = withDecks ? s.warPlans.map((w, i) => ({ w, i })).filter((x) => x.i !== preset && x.i < PRESETS) : [];
+
+  const header = bare ? null : (
     <div class="army-head" data-army-keep="">
-      <span class="army-undo">
-        <Button
-          kind="secondary"
-          size="s"
-          icon={<UndoIcon size={20} />}
-          label={t('ui.army.undo')}
-          testid="army-undo"
-          disabled={undo.length === 0}
-          reason={t('ui.army.undoNone')}
-          class={undo.length ? 'is-live' : ''}
-          key={undo.length > 0 ? 'on' : 'off'}
-          onClick={undoLast}
-        >
-          {t('ui.army.undo')}
-        </Button>
-      </span>
-      {withDecks ? <DeckSwitch variant="army" testid="army-decks" onEdit={(i) => setDeckSheet(i)} /> : null}
-      <div class="army-ages-wrap">
-        <div class={`army-ages${edges.start ? ' has-more-start' : ''}${edges.end ? ' has-more-end' : ''}`} data-testid="army-ages" ref={agesRef}>
-          <Tabs
-            label={t('ui.age.picker')}
-            variant="age"
-            compact={compact}
-            value={age}
-            onChange={setAge}
-            testid="age-picker"
-            idPrefix="wp-age"
-            items={ages.map((a) => {
-              const st = status(a);
-              return {
-                value: a,
-                label: t(AGE_SHORT[a]),
-                icon: (
-                  <span class="ui-agechip army-agechip" style={{ '--age': AGE_COLOR[a].accent }}>
-                    <AgeGlyph age={a} size={20} />
-                  </span>
-                ),
-                badge: (
-                  <span title={t(STATUS_KEY[st])} aria-label={t(STATUS_KEY[st])} role="img">
-                    {statusMark(st)}
-                  </span>
-                ),
-                testid: `age-tab-${a}`,
-              };
-            })}
-          />
-          {locked.length ? (
-            <Button
-              kind="tertiary"
-              size="s"
-              icon={<LockIcon size={16} />}
-              disabled
-              reason={t('ui.army.moreAgesReason')}
-              testid="army-more-ages"
-              class="army-more"
-            >
-              {t('ui.army.moreAges')}
+      <AgeStepper ages={ages} value={age} onChange={setAge} prev={steps.prev} next={steps.next} locked={steps.locked} empty={emptyOf} note={note} />
+      {withDecks ? <DeckSwitch variant="army" testid="army-decks" /> : null}
+      <span class="army-head__end">
+        {undo.length > 0 ? (
+          <span class="army-undo">
+            <Button kind="secondary" size="s" icon={<UndoIcon size={20} />} label={t('ui.army.undo')} testid="army-undo" class="is-live" onClick={undoLast}>
+              {t('ui.army.undo')}
             </Button>
-          ) : null}
-        </div>
-        {edges.start ? (
-          <button type="button" tabIndex={-1} aria-hidden="true" class="army-ages__more army-ages__more--start" onClick={() => scrollAges(-1)} />
-        ) : null}
-        {edges.end ? (
-          <button type="button" tabIndex={-1} aria-hidden="true" class="army-ages__more army-ages__more--end" onClick={() => scrollAges(1)} />
-        ) : null}
-      </div>
-      {seasoned ? (
-        <span class="army-avg" title={t('ui.army.avgLabel', { age: ageName })} aria-label={t('ui.army.avgLabel', { age: ageName })}>
-          <span ref={avgRef} class="ui-num" data-testid="loadout-avg">
-            {t('ui.army.avg', {
-              n: shownAvg === null ? '-' : formatDec(shownAvg / 10, 1, locale),
-            })}
           </span>
-        </span>
-      ) : null}
-      {seasoned ? (
-        <span ref={autoRef} class="army-auto">
-          <Button kind="secondary" size="s" icon={<RefreshIcon size={18} />} testid="auto-fill" label={t('ui.warplan.autoFill')} onClick={autoFill}>
-            {t('ui.warplan.autoFill')}
+        ) : null}
+        {canFill ? (
+          <span ref={autoRef} class="army-auto">
+            <Button kind="secondary" size="s" icon={<RefreshIcon size={18} />} testid="auto-fill" label={t('ui.warplan.autoFill')} onClick={autoFill}>
+              {t('ui.warplan.autoFill')}
+            </Button>
+          </span>
+        ) : null}
+        <span class="army-moreBtn">
+          <Button kind="secondary" size="s" icon={<CaretIcon size={18} />} testid="army-more" onClick={() => setSheet('more')}>
+            {t('ui.army.more')}
           </Button>
         </span>
-      ) : null}
-      <IconButton icon={<CountersIcon size={24} />} label={t('ui.army.counters')} onClick={() => setSheet('legend')} testid="army-legend" />
+      </span>
     </div>
   );
 
   return (
-    <ScreenFrame id="warPlan" title={t('ui.army.title')} onBack={router.showsBack.value ? () => router.back() : undefined} right={header} class="army-screen">
+    <ScreenFrame id="warPlan" title={t('ui.army.title')} onBack={router.showsBack.value ? () => router.back() : undefined} right={header} class={`army-screen${bare ? ' is-bare' : ''}`}>
       <div class={`army${sel ? ' has-sel' : ''}`} ref={root}>
         {/* 1. In battle: the loadout of this age, always in view (owner request 2026-09-30, U4) */}
         <section class="army-battle" data-army-col="" aria-labelledby="army-deck-title" data-testid="army-battle">
@@ -1195,10 +1116,11 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
             {/* The side column: the average level (phones) and the advisor's first warning, or a hint */}
             <div class="army-bandside">
               {seasoned && avg !== null ? (
-                <span class="army-avg army-avg--strip" aria-hidden="true">
-                  <span class="army-avg__long">{t('ui.army.avg', { n: formatDec(avg, 1, locale) })}</span>
-                  {/* With the Fort group the phone band keeps only "Lv 3.9" (A16.14.7: no overflow). */}
-                  <span class="army-avg__short">{t('ui.army.avgShort', { n: formatDec(avg, 1, locale) })}</span>
+                // Item 61: words, not "Lv 3.9"; it counts up to a new value and bumps (MR-20)
+                <span class="army-avg army-avg--strip" title={t('ui.army.avgLabel', { age: ageName })} aria-label={t('ui.army.avgLabel', { age: ageName })}>
+                  <span ref={avgRef} class="ui-num" data-testid="loadout-avg">
+                    {t('ui.army.avgLevel', { n: shownAvg === null ? '-' : formatDec(shownAvg / 10, 1, locale) })}
+                  </span>
                 </span>
               ) : null}
               {/* While a card or slot is selected the column stays quiet: the glowing slots and the
@@ -1216,7 +1138,6 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
                     return (
                       <li key={i.code} class={`army-issue army-issue--${i.severity}${k > 0 ? ' ui-sr' : ''}`} data-testid={`issue-${i.code}`}>
                         <button type="button" class="army-issue__btn" onClick={() => setSheet('advice')} data-army-keep="" aria-label={long} title={long}>
-                          <span class="army-issue__mark" aria-hidden="true" />
                           {icon ? <ClassIcon id={icon} size={18} /> : null}
                           <span class="army-issue__text" aria-hidden="true">
                             {short ? t(short) : long}
@@ -1300,72 +1221,90 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
               </p>
             )}
           </div>
-          {/* Locked: its head sticks to the pool's bottom while the grid is below the fold and to its
-              top while the grid scrolls under it, so it is always in view (review 1). On phones the
-              grid waits behind a compact row of silhouettes until tapped. */}
-          <div class={`army-sec army-sec--locked${peek ? ' is-peek' : ''}`} data-testid="army-group-locked">
-            <div class={`army-sec-head army-sec-head--locked${pool.locked.length ? '' : ' is-done'}`} data-testid="army-locked-head">
-              {peek || (compact && pool.locked.length) ? (
-                <button
-                  type="button"
-                  class="army-peek"
-                  aria-expanded={!peek}
-                  onClick={toggleLocked}
-                  data-army-keep=""
-                  data-testid="army-locked-toggle"
-                  aria-label={`${t('ui.armyAge.locked', { n: pool.locked.length })}. ${ownedLine}`}
-                >
-                  <span class="army-peek__titles">
-                    <span class="army-sec-title">
-                      <LockIcon size={14} />
-                      {t('ui.armyAge.locked', { n: pool.locked.length })}
-                    </span>
-                    <small class="army-sec-sub" data-testid="army-owned-count">
-                      {ownedLine}
-                    </small>
-                  </span>
-                  {peek ? (
-                    <span class="army-peek__cards" aria-hidden="true">
-                      {pool.locked.map((id) => {
-                        const tile = cardTile(s, content, id, t)!;
-                        return (
-                          <span key={id} class="army-peek__card" style={{ '--frame': tile.rarity ? RARITY_COLOR[tile.rarity] : '#f2c14e' }}>
-                            <CardArt card={id} age={tile.age} glyph={tile.glyph} size={44} silhouette />
-                          </span>
-                        );
-                      })}
-                    </span>
-                  ) : null}
-                  <i class={`army-peek__chev${peek ? '' : ' is-open'}`} aria-hidden="true" />
-                </button>
-              ) : (
-                <>
+          {/* Locked (item 61: the Locked strip and the Album link are one "Album · 8/34 found" button): its head sticks
+              to the pool's bottom while the grid is below the fold and to its top while the grid scrolls under it
+              (review 1). Phones show only that row, its silhouettes inside the button; the Album lists every missing
+              card with where it comes from. The onboarding's first open shows none of it. */}
+          {bare ? null : (
+            <div class={`army-sec army-sec--locked${peek ? ' is-peek' : ''}`} data-testid="army-group-locked">
+              <div class={`army-sec-head army-sec-head--locked${pool.locked.length ? '' : ' is-done'}`} data-testid="army-locked-head">
+                {peek ? null : (
                   <span class="army-sec-title">
                     <LockIcon size={14} />
                     {t('ui.armyAge.locked', { n: pool.locked.length })}
                   </span>
-                  <small class="army-sec-sub" data-testid="army-owned-count">
-                    {ownedLine}
-                  </small>
-                </>
-              )}
-              <Button
-                kind="secondary"
-                size="s"
-                icon={<CardsIcon size={18} />}
-                testid="army-album"
-                class="army-album"
-                label={t('ui.armyAge.albumMissing', { age: t(AGE_SHORT[age]) })}
-                onClick={() => router.go({ id: 'collection', tab: 'cards', age, ...(pool.locked.length ? { own: 'missing' as const } : {}) })}
-              >
-                {t('ui.armyAge.albumShort')}
-              </Button>
+                )}
+                <button
+                  type="button"
+                  class={`army-albumrow${peek ? ' is-peek' : ''}`}
+                  data-army-keep=""
+                  data-testid="army-album"
+                  aria-label={`${foundLine}. ${t('ui.armyAge.albumMissing', { age: t(AGE_SHORT[age]) })}`}
+                  onClick={() => router.go({ id: 'collection', tab: 'cards', age, ...(pool.locked.length ? { own: 'missing' as const } : {}) })}
+                >
+                  <span class="army-albumrow__face">
+                    <CardsIcon size={18} />
+                    <span class="army-albumrow__text" data-testid="army-owned-count">
+                      {foundLine}
+                    </span>
+                    {peek ? (
+                      <span class="army-peek__cards" aria-hidden="true">
+                        {pool.locked.map((id) => {
+                          const tile = cardTile(s, content, id, t)!;
+                          return (
+                            <span key={id} class="army-peek__card" style={{ '--frame': tile.rarity ? RARITY_COLOR[tile.rarity] : '#f2c14e' }}>
+                              <CardArt card={id} age={tile.age} glyph={tile.glyph} size={44} silhouette />
+                            </span>
+                          );
+                        })}
+                      </span>
+                    ) : null}
+                    <i class="army-albumrow__chev" aria-hidden="true" />
+                  </span>
+                </button>
+              </div>
+              {pool.locked.length && !peek ? <div class="army-grid army-grid--locked">{pool.locked.map((id) => cell(id, n++, true))}</div> : null}
             </div>
-            {pool.locked.length && !peek ? <div class="army-grid army-grid--locked">{pool.locked.map((id) => cell(id, n++, true))}</div> : null}
-          </div>
+          )}
         </section>
       </div>
 
+      {sheet === 'more' ? (
+        <Sheet
+          title={t('ui.army.more')}
+          closeRef={moreClose}
+          onClose={() => {
+            setSheet(null);
+            const next = after.current;
+            after.current = null;
+            next?.();
+          }}
+          testid="army-more-sheet"
+        >
+          <div class="army-more-list">
+            <Button kind="secondary" wide icon={<CountersIcon size={22} />} testid="army-legend" onClick={() => fromMore(() => setSheet('legend'))}>
+              {t('ui.army.counters')}
+            </Button>
+            {withDecks ? (
+              <Button kind="secondary" wide icon={<PencilIcon size={20} />} testid="army-rename" onClick={() => fromMore(() => setDeckSheet(preset))}>
+                {t('ui.army.renameDeck', { name: plan.name })}
+              </Button>
+            ) : null}
+            {otherDecks.length > 0 ? (
+              <div class="army-more-copy" role="group" aria-label={t('ui.decks.copyFrom')}>
+                <span class="army-more-copy__label">{t('ui.decks.copyFrom')}</span>
+                <div class="army-more-copy__row">
+                  {otherDecks.map(({ w, i }) => (
+                    <Button key={i} kind="secondary" size="m" icon={<CopyIcon size={18} />} testid={`army-copy-${i}`} onClick={() => fromMore(() => copyFrom(i))}>
+                      {w.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </Sheet>
+      ) : null}
       {sheet === 'legend' ? (
         <Sheet title={t('ui.army.counters')} onClose={() => setSheet(null)} testid="army-legend-sheet" icon={<CountersIcon size={24} />}>
           <CounterLegend forts={fortShown} />

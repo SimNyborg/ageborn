@@ -56,7 +56,7 @@
       "weakVs": "Weak vs",
       "nextDelta": "+{n}",
       "maxLevel": "Max level",
-      "craftUnlock": "Craft a copy with Dust to unlock this card.",
+      "craftUnlock": "Unlocks this card",
       "crafted": "Crafted",
       "powerOwned": "Unlocked",
       "powerFromRoad": "Unlocks on the Trophy Road at {n}",
@@ -120,7 +120,8 @@
         "strong": "Strong:",
         "weak": "Weak:"
       },
-      "moreStats": "More stats"
+      "moreStats": "More stats",
+      "foundIn": "Found in {place}"
     },
     "stat": {
       "hp": "HP",
@@ -533,8 +534,19 @@
       "adviceMore": "+{n}",
       "cardsTitle": "Cards",
       "deckTitle": "Your army · {age}",
-      "fortLockedPath": "Bronze 4",
-      "fortLockedOr": "or"
+      "fortLockedPath": "War Path Bronze 4",
+      "fortLockedOr": "or",
+      "more": "More",
+      "ageEmpty": {
+        "one": "1 empty slot",
+        "other": "{n} empty slots"
+      },
+      "avgLevel": "Average level {n}",
+      "albumRow": "Album · {n}/{max} found",
+      "agePrev": "Previous age",
+      "ageNext": "Next age",
+      "ageLocked": "{age} opens as you win War Path levels or climb arenas",
+      "renameDeck": "Rename deck {name}"
     },
     "decks": {
       "title": "Decks",
@@ -998,6 +1010,7 @@
       "percent": "{pct}%",
       "complete": "Complete",
       "ageCount": "{n}/{max}",
+      "agePick": "{age} · {n}/{max}",
       "number": "No. {n}",
       "missing": "Not found yet",
       "jump": "Jump to an age",

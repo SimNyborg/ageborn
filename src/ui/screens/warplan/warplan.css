@@ -27,8 +27,9 @@
     --slot-gap: 5px;
     --band-pad: 50px;
   }
-  /* The lit Army tab says where we are; the header's room goes to the ages. */
-  .army-screen .ui-screen__titles {
+  /* The lit Army tab says where we are; the header's room goes to the stepper. The first open has no header
+     controls (item 61), so its title shows. */
+  .army-screen:not(.is-bare) .ui-screen__titles {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -76,115 +77,104 @@
   width: 28px;
   height: 28px;
 }
-.army-ages {
-  display: flex;
+/* Item 61: the age stepper "‹ Stone Age ›" (two arrows, the name and its slot line between them). */
+.army-step {
+  display: inline-flex;
   align-items: center;
-  height: 44px;
-  margin: -2px 0;
-  gap: var(--ui-s1);
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.army-ages::-webkit-scrollbar {
-  display: none;
-}
-.army-ages .ui-tabs {
-  overflow: visible;
   flex: none;
+  gap: 2px;
 }
-.army-ages .ui-tab {
-  min-height: 44px;
-  /* 8 px each side (was 12 on the right): at 1280 x 720 the fourth age's whole name stays clear of the end fade
-     ("Gunpowder" since REVIEW job 8's S2-1), its mark under the arrow as before. */
-  padding: 0 var(--ui-s2);
-  gap: 6px;
-  border-radius: var(--ui-r-md);
-  scroll-snap-align: center;
+.army-step__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-s2);
+  min-width: 132px;
+  max-width: 190px;
+  padding: 0 2px;
 }
-.army-ages .ui-tab__icon {
-  width: 24px;
-  justify-content: center;
+.army-step__name .army-agechip {
+  flex: none;
+  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back);
 }
-.army-ages .ui-tab__badge {
-  position: static;
+.army-step__text {
   display: flex;
-}
-@container ui-root (max-height: 480px) {
-  /* Only the selected age shows its name on phones (Tabs `compact`); the others keep icon and mark. */
-  .army-ages .ui-tab:not(.is-on) {
-    padding: 0 var(--ui-s2);
-    min-width: 52px;
-  }
-}
-/* Tabs that scroll out of the strip fade at that edge and a small arrow says there are more
-   (review 10); an edge with nothing beyond it stays sharp. */
-.army-ages-wrap {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
+  line-height: 1.1;
 }
-.army-ages.has-more-end {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent 100%);
-}
-.army-ages.has-more-start {
-  mask-image: linear-gradient(90deg, transparent 0, #000 36px);
-}
-.army-ages.has-more-start.has-more-end {
-  mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 32px), transparent 100%);
-}
-.army-ages__more {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  padding: 0;
-  border: 0;
-  background: none;
+.army-step__age {
+  overflow: hidden;
   color: var(--ui-text);
-  cursor: pointer;
+  font-size: var(--ui-fs-label);
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.army-step__sub {
+  overflow: hidden;
+  color: var(--ui-text-2);
+  font-size: var(--ui-fs-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   animation: ui-fade var(--ui-dur-small) var(--ui-ease-out);
 }
-/* the visible dot (24 px) inside the 44 px target */
-.army-ages__more::before {
-  content: '';
-  grid-area: 1 / 1;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+.army-step__sub.is-open,
+.army-step__sub.is-warn {
+  color: var(--ui-warn);
+}
+.army-step__sub.is-error {
+  color: var(--ui-bad);
+}
+.army-step__sub.is-ok {
+  color: var(--ui-good);
+}
+/* The count rides on the arrow's corner; the next arrow at the last reached age carries a padlock. */
+.army-step__arrow .ui-iconbtn__badge {
+  pointer-events: none;
+}
+.army-step__arrow.is-locked .ui-iconbtn__badge {
+  display: grid;
+  place-items: center;
   background: var(--ui-surface-3);
-  box-shadow: 0 0 0 1.5px rgba(8, 10, 14, 0.8);
-  transition: transform var(--ui-dur-micro) var(--ui-ease-back);
+  color: var(--ui-text);
 }
-.army-ages__more:active::before {
-  transform: scale(var(--ui-press-scale));
+.army-head__end {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-s2);
+  flex: none;
+  margin-left: auto;
 }
-.army-ages__more::after {
-  content: '';
-  grid-area: 1 / 1;
-  width: 7px;
-  height: 7px;
-  border-right: 2.5px solid currentColor;
-  border-bottom: 2.5px solid currentColor;
-  rotate: -45deg;
-  translate: -1px 0;
+.army-head__end > * {
+  flex: none;
+  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back);
 }
-.army-ages__more--end {
-  right: -8px;
+/* More: Who beats whom, Rename deck and Copy from (item 61). */
+.army-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-s3);
 }
-.army-ages__more--start {
-  left: -8px;
+.army-more-list .ui-btn--wide .ui-btn__face {
+  justify-content: flex-start;
 }
-.army-ages__more--start::after {
-  rotate: 135deg;
-  translate: 1px 0;
+.army-more-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-s2);
+  padding-top: var(--ui-s2);
+  border-top: var(--ui-rim-w) solid var(--ui-rim);
+}
+.army-more-copy__label {
+  color: var(--ui-text-2);
+  font-size: var(--ui-fs-caption);
+  font-weight: 800;
+}
+.army-more-copy__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-s2);
 }
 /* Status marks (3.6 "Age tabs"): green check = full and valid, amber ! = advice, red ! = not playable. */
 .army-age__mark {
@@ -213,10 +203,6 @@
 }
 .army-age__mark.is-error {
   background: var(--ui-bad);
-}
-.army-more {
-  flex: none;
-  white-space: nowrap;
 }
 .army-avg {
   display: inline-flex;
@@ -914,33 +900,60 @@
 .army-sec-head--locked .army-sec-title {
   color: var(--ui-text-2);
 }
-.army-album {
+/* Item 61: the Locked strip and the Album link are one button, "Album · 8/34 found", that opens the Album at this
+   age (on Missing while cards are left to find). On phones it fills the pinned row and shows small silhouettes. */
+.army-albumrow {
   flex: none;
   margin-left: auto;
-}
-/* Phones: Locked as one compact row (review 1): its count and owned line, small silhouettes of what is
-   still to find, a chevron, and the Album. A tap opens the grid under it. */
-.army-peek {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-s2);
-  flex: 1 1 auto;
-  min-width: 0;
   min-height: 44px;
-  padding: 0;
+  padding: 4px 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
   cursor: pointer;
 }
-.army-peek__titles {
+.army-albumrow__face {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 0 1 auto;
-  max-width: 240px;
+  align-items: center;
+  gap: var(--ui-s2);
+  min-height: 36px;
+  padding: 0 var(--ui-s2) 0 var(--ui-s3);
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+  font-size: var(--ui-fs-label);
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform var(--ui-dur-micro) var(--ui-ease-back), background-color var(--ui-dur-micro) var(--ui-ease-out);
+}
+.army-albumrow:active .army-albumrow__face {
+  transform: scale(var(--ui-press-scale));
+}
+@media (hover: hover) {
+  .army-albumrow:hover .army-albumrow__face {
+    background: var(--ui-surface-3);
+  }
+}
+.army-albumrow__text {
+  flex: none;
+}
+.army-albumrow__chev {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 0 2px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  rotate: -45deg;
+}
+.army-albumrow.is-peek {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 0;
+}
+.army-albumrow.is-peek .army-albumrow__face {
   min-width: 0;
 }
 .army-peek__cards {
@@ -972,31 +985,10 @@
   object-fit: cover;
   object-position: 50% 30%;
 }
-.army-peek__chev {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  margin: 0 6px 0 2px;
-  border-right: 2.5px solid var(--ui-text-2);
-  border-bottom: 2.5px solid var(--ui-text-2);
-  rotate: 45deg;
-  translate: 0 -2px;
-  transition: rotate var(--ui-dur-small) var(--ui-ease-back);
-}
-.army-peek__chev.is-open {
-  rotate: -135deg;
-  translate: 0 3px;
-}
 @media (hover: hover) {
-  .army-peek:hover .army-peek__card {
+  .army-albumrow:hover .army-peek__card {
     border-color: color-mix(in srgb, var(--frame) 80%, #2a303c);
   }
-}
-.army-peek:active .army-peek__cards {
-  transform: scale(var(--ui-press-scale));
-}
-.army-peek__cards {
-  transition: transform var(--ui-dur-micro) var(--ui-ease-back);
 }
 .army-chip {
   position: relative;
@@ -1155,12 +1147,6 @@
   .army-pool .army-sec-head--locked {
     padding: 0 var(--pool-pad-x);
   }
-  .army-pool .army-sec-head--locked .army-album {
-    margin-block: -2px;
-  }
-  .army-peek {
-    min-height: 44px;
-  }
   .army-peek__card {
     width: 27px;
     height: 36px;
@@ -1181,22 +1167,29 @@
     margin-right: -8px;
     letter-spacing: -0.02em;
   }
+  /* Item 61: the band's cards keep their names on phones too, 12 px bold (the plan's 11 px tag fails the budget's
+     12 px floor outside a [data-tag], and the name lives in the shared CardTile); the class word goes. */
   .army-grid .ui-card__classname,
-  .army-slot .ui-card__name,
   .army-slot .ui-card__classname {
     display: none;
+  }
+  .army-slot .ui-card__name {
+    max-width: calc(100% + 4px);
+    margin-inline: -2px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   /* The slot keeps one class mark: the corner glyph stands in for the hidden class word (REVIEW job 8, S2-2). */
   .army-slot .ui-card__class--spare {
     display: inline-flex;
   }
-  .army-head .army-avg {
-    display: none;
-  }
   .army-bandside .army-avg--strip {
-    display: inline-flex;
-    height: 24px;
-    padding: 0 var(--ui-s2);
+    padding: 2px var(--ui-s2);
     font-size: var(--ui-fs-caption);
   }
   .army-bandside {
@@ -1205,7 +1198,7 @@
     gap: 4px;
   }
   .army-bandside .army-issue__btn {
-    min-height: 32px;
+    min-height: 44px;
     margin-top: -2px;
     padding: 3px 6px 3px 4px;
     line-height: 1.1;
@@ -1230,8 +1223,15 @@
     display: none;
   }
 }
+/* "Average level 3.9" in words (item 61), on two short lines when the column is narrow. */
 .army-avg--strip {
-  display: none;
+  height: auto;
+  min-height: 24px;
+  padding: 2px var(--ui-s3);
+  border-radius: var(--ui-r-sm);
+  white-space: normal;
+  line-height: 1.15;
+  text-align: center;
 }
 /* Room under the last row, so a selected card's bar below it can scroll into view. */
 .army-pool.is-selecting {
@@ -1343,10 +1343,18 @@
   align-items: center;
   gap: 2px;
   color: var(--ui-text-2);
-  font-size: min(var(--ui-fs-tag), 11px);
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.2px;
   white-space: nowrap;
+}
+/* "War Path Bronze 4" takes two short lines in a narrow slot (item 61: 12 px, no abbreviation). */
+.army-slot__route:first-child {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 13px;
+  letter-spacing: -0.5px;
 }
 .army-slot__route--trophy {
   color: #f2c230;
@@ -1385,9 +1393,6 @@
    slots and the advisor column in 1206 px. Phones (below 480 px tall): 4 px gaps, and the side column
    keeps "Lv 3.9" and the advisor's mark only (its sentence is the chip's label and the advice sheet);
    the hint goes, since the pool's header says the same. `scrollWidth <= clientWidth` is asserted. */
-.army-avg__short {
-  display: none;
-}
 .army-slots.has-fort {
   --slot-gap: 6px;
   --band-side: 92px;
@@ -1407,23 +1412,16 @@
     min-width: 0;
     align-items: flex-start;
   }
-  .army-slots.has-fort .army-avg__long,
-  .army-slots.has-fort .army-bandside .army-hint,
-  .army-slots.has-fort .army-bandside .army-issue__text {
+  .army-slots.has-fort .army-bandside .army-hint {
     display: none;
   }
-  .army-slots.has-fort .army-avg__short {
-    display: inline;
-  }
   .army-slots.has-fort .army-bandside .army-avg--strip {
-    padding: 0 6px;
+    padding: 1px 6px;
   }
+  /* The advisor keeps its words (item 61: no bare "!"), two short lines, 44 px tall to tap. */
   .army-slots.has-fort .army-bandside .army-issue__btn {
-    width: auto;
-    min-width: 36px;
-    min-height: 36px;
-    justify-content: center;
-    padding: 4px 8px;
+    min-height: 44px;
+    padding: 3px 6px;
   }
 }
 /* The Fort slot's face (A16.14.7): the fort stone frame of the tray button, so it never reads as a
@@ -1484,19 +1482,21 @@
     box-shadow: none;
     background: transparent;
   }
-  .army-pool:has(> .army-sec--locked.is-peek) .army-peek {
-    flex-wrap: wrap;
-    row-gap: 4px;
+  /* The Album button fills the column: its words on top, the silhouettes of what is left to find under them. */
+  .army-pool:has(> .army-sec--locked.is-peek) .army-albumrow {
+    width: 100%;
   }
-  .army-pool:has(> .army-sec--locked.is-peek) .army-peek__titles {
-    flex: 1 1 100%;
-    max-width: none;
+  .army-pool:has(> .army-sec--locked.is-peek) .army-albumrow__face {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px var(--ui-s2) 8px var(--ui-s3);
+    border-radius: var(--ui-r-md);
+  }
+  .army-pool:has(> .army-sec--locked.is-peek) .army-albumrow__text {
+    flex: 1 1 auto;
   }
   .army-pool:has(> .army-sec--locked.is-peek) .army-peek__cards {
-    flex: 1 1 0;
-  }
-  .army-pool:has(> .army-sec--locked.is-peek) .army-sec-head--locked .army-album {
-    margin: 0;
-    align-self: flex-start;
+    order: 3;
+    flex: 1 1 100%;
   }
 }
