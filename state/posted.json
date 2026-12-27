@@ -1226,6 +1226,21 @@
    "pillar": "devlog",
    "hook": "batch2 story",
    "trial": false
+  },
+  {
+   "id": "17977002272962805",
+   "permalink": "https://www.instagram.com/reel/DhdnfAQxjIl/",
+   "timestamp": "2026-12-27T18:54:07+0000",
+   "name": "dv43-crab-or-androids",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2",
+   "trial": false,
+   "length_s": 21.2,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "batch2-variety",
+   "arm": "devlog"
   }
  ]
 }
