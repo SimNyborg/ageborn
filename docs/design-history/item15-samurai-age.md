@@ -65,7 +65,7 @@ generals,names,skins,trophyRoad,dailyModifiers,types}.ts`, `src/content/raw/sign
    curved stone plinth whose timber tiers break away and leave the plinth standing. Scenes: The Stone Haulers
    (classic), Cedar Pass and The Water Siege.
 9. **The General: Lady Angler** (owner decision 2026-12-25), a practical, dry castle keeper who gives ground to lure your Heavies onto her pikes
-   and guns, rises from the grass behind your shooters and pushes right after you evolve. VS line: "After you."
+   and guns, rises from the reeds behind your shooters and pushes right after you evolve. VS line: "After you."
    ("Lady Kaede", the name D4 approved, is the villain of Kurosawa's *Ran*.) She has a War Plan for all eight ages.
 10. **Sound:** the Ageborn theme "Dawn March" on a song-tuned bamboo flute (shinobue) over a big war drum and a small
     tight drum, shaped by jo-ha-kyū (slow, building, sudden), with the Noh flute's piercing high cry rationed to the calm
@@ -115,7 +115,7 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
 | Ranged Common: HP / damage | Longbowman 128 / 24 per 1.4 s, range 230 | **149 / about 20 per s** (Whistle Archer 30 per 1.6 s, range 235) | Fusilier 173 / 47 per 2.0 s, range 240 |
 | Heavy Common: HP / hit per 1.5 s | Destrier Knight 756 / 54 (52 in drop 1, run-up 160) | **879 / 63** (Stirrup Spear 880 / 62, run-up 140) | Cuirassier 1,019 / 74 (run-up 120) |
 | Melee Anti-heavy Rare: HP / hit per 1.2 s | Pikeman 297 / 35, range 70 | **345 / 41** (Naginata Sweeper 340 / 38 and a slow) | (none: the Grenadier lobs, 253 / 55 per 1.8 s) |
-| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 180 HP, 40 per 2.6 s, pierce 2, ×3 to armored, hits air** (the Wall Gunner scaled to P 1.57 would be 181 HP and 34.5 per 2.0 s, ground only: the Teppo pays about 11% of its damage per second for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
+| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 280 HP, 55 per 2.0 s, range 200, pierce 2, ×3 to armored, hits air** (phase 4e's first tuning pass; drafted as 180 HP, 40 per 2.6 s, range 230, when it paid about 11% of the Wall Gunner's damage per second scaled to P 1.57, 181 HP and 34.5 per 2.0 s ground only, for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
 | Support Rare: HP / heal | Friar 175 / 40 HP/s | **204 / 47 HP/s** (Wound Doctor 205 / 47) | Field Surgeon 237 / 55 HP/s |
 | Long range Rare | Yeoman Archer 124 HP, 62 per 2.7 s, range 430 | **Far Shot 160 HP, 72 per 2.8 s, range 435** | Coehorn Crew 210 HP, 80 per 3.0 s, range 440 |
 | Siege-range Epic | Mangonel 450 HP, 82 r50 per 5.0 s, range 580 | **Province Breaker 480 HP, 96 r50 per 5.0 s, range 590** | Bronze Cannon 500 HP, 110 r50 per 5.0 s, range 600 |
@@ -1246,7 +1246,7 @@ on bridges, no kites on the map, and no sunrise or rays behind any node (the L3 
   "treacherous", "sly", "serpent", "spider" or "web" in any string about her (5.2). **Sound:** her cue is stately and
   dry, never sinister (8). The second written pass checks her portrait at the pilot gate.
 - **Lines** (A16.28: friendly, no taunt): personality "Lure and ambush"; signature "Gives ground to lure your Heavies onto
-  her pikes and guns, rises from the grass behind your shooters, and pushes right after you evolve."; VS line
+  her pikes and guns, rises from the reeds behind your shooters, and pushes right after you evolve."; VS line
   **"After you."**; emote-wheel quote **"Ah, a nibble."**, from her own fishing (the float on her fan's cord bobs when
   your troops come close). The age's one tea touch is the L6 level, not her (6.10).
 - **Profile:** a new `Personality` `ambush`; tiers V-VIII; weights aggr 40, turret 60, economy 50, greed 50, patience
@@ -1584,8 +1584,9 @@ lost in the migration.
 **Cross-age look-alikes** (GD-5 across neighbours that share two-age windows):
 
 - **Fixed in this pass:** the Teppo Gunner was Gunpowder's Wall Gunner one age early (Rare Anti-heavy, Aimed Shot, ×3,
-  the same numbers scaled): it pierces now, with no aim, and pays for pierce and air hits with 180 HP and a 2.6 s
-  reload (about 11% under the Wall Gunner's damage per second scaled to P 1.57). The Stone Drop was the Pitch Cauldron
+  the same numbers scaled): it pierces now, with no aim, and pays for pierce and air hits. As drafted it had 180 HP and a
+  2.6 s reload (about 11% under the Wall Gunner's damage per second scaled to P 1.57); phase 4e's first tuning pass
+  gave it 280 HP, 55 per 2.0 s and range 200 for the lane gate (G8), paid for with range. The Stone Drop was the Pitch Cauldron
   scaled by P (14 → 16 per 0.5 s to four): it drops one heavy stone every 2.0 s on at most two leaders, with a 0.3 s
   stun. The Gun Loophole was the Carronade scaled by P (66 → 57 per
   2.5 s): its ball now goes on through. The Rake Hook was the Grapple Crane scaled by P (68 → 79 per 5.0 s, drag 100):
@@ -1595,9 +1596,9 @@ lost in the migration.
 - **Kept as the A5.7 template, each with its own object, sound and numbers:** the siege-range artillery Epic (the
   Mangonel, the Province Breaker's breech-loader on a trestle, the Bronze Cannon on wheels); the arc turret (Trebuchet,
   Bomb Sling, Sea Mortar); the L5 snare, the s1 stun and the L3 lane volley powers (Caltrops and Flooded Paddies; Great
-  Bell, Big Drum and Cannon Salute; Longbow, First Arrows and Rocket Volley); the cloud family (Gunpowder's Common
-  starter Smoke Screen); the Suppress family (Undermine and Power Cut; here the Epic Morning Fog, river fog over the
-  enemy wall, ruled 2026-12-27 in place of a larger cloud).
+  Bell, Big Drum and Cannon Salute; Longbow, First Arrows and Rocket Volley); the Suppress family (Undermine and Power Cut; here the Epic Morning Fog,
+  river fog over the enemy wall). This age keeps no cloud power since the ruling of 2026-12-27, which made Morning
+  Fog a Suppress in place of a larger cloud.
 - **Kept, different job in the same slot:** the Rice Steward and Medieval's Kennel Master are both Rare summoners of
   two: hounds leap the front and hunt in a Pack, Rice Porters march slowly and soak a first cut or an aimed shot. The Pot
   Lobber (a Common anti-clump lob) and Gunpowder's Grenadier (a braced Rare Anti-heavy lob) throw round bombs for
@@ -1717,7 +1718,7 @@ the eight-age Long War and one save version that grants its starter kit."
 
 | Region | Boss | Style | New? |
 |---|---|---|---|
-| Samurai | Lady Angler (owner decision 2026-12-25) | Lure and ambush: gives ground to draw your Heavies onto pikes and guns, rises from the grass behind your shooters, pushes right after your evolve | new (personality `ambush`) |
+| Samurai | Lady Angler (owner decision 2026-12-25) | Lure and ambush: gives ground to draw your Heavies onto pikes and guns, rises from the reeds behind your shooters, pushes right after your evolve | new (personality `ambush`) |
 
 **A18.7 region note (add after A18.7.1).** "The Samurai region (`wp.shogun.l01`-`l10`, `s1`, `s2`) is inserted between
 Medieval and Gunpowder: base tier III, bot level 4, relief Power Hour, ramp Sudden Siege, L3's Rare the Wound Doctor,

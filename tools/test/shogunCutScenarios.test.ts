@@ -9,7 +9,7 @@ import type { CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { cutBraceRowValue, cutChargeRowValue, cutShoot, cutShootRowValue, cutTellInfoChecks } from '../exploits';
+import { cutBraceRowValue, cutChargeRowValue, cutShoot, cutShootRowValue, cutTellInfoChecks, cutTellRows } from '../exploits';
 import {
   BRACE_ATTACK_P,
   BRACE_HOLD_P,
@@ -284,18 +284,19 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   });
 
   it('adds the three tells as info rows to a run with a Samurai proxy, and none elsewhere', () => {
-    // the default 20 seeds for all three rows, where the shares have a remainder digit, so a row rebuilt with a rounded
-    // print goes red (push 28 nit 1, push 29 nit 1; at 2 seeds every share rounds and truncates alike)
-    const rows = cutTellInfoChecks(sh, ['draw_hold']);
-    expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace', 'info.shogun.cut_shoot']);
-    expect(rows.some((r) => String(r.value).startsWith('inert'))).toBe(false);
-    // each row is its pure text over the scenario's own result (push 27 nits 1 and 2)
+    // the default 20 seeds for all three tells, played once: their shares have a remainder digit, so a row rebuilt with a
+    // rounded print goes red (push 28 nit 1, push 29 nit 1; at 2 seeds every share rounds and truncates alike)
     const ch = cutCharge(sh);
     const br = cutBrace(sh);
     const shoot = cutShoot(sh);
     expect(ch).not.toBeNull();
     expect(br).not.toBeNull();
     expect(shoot?.counter).toBe('whistle_archer');
+    expect(shoot?.seeds).toBe(20);
+    const rows = cutTellRows({ ch, br, sh: shoot });
+    expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace', 'info.shogun.cut_shoot']);
+    expect(rows.some((r) => String(r.value).startsWith('inert'))).toBe(false);
+    // each row is its pure text over the scenario's own result (push 27 nits 1 and 2)
     if (ch) expect(rows[0]?.value).toBe(cutChargeRowValue(ch));
     if (br) expect(rows[1]?.value).toBe(cutBraceRowValue(br));
     if (shoot) expect(rows[2]?.value).toBe(cutShootRowValue(shoot));
@@ -303,11 +304,11 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     const rounds = (vs: number[]): boolean => vs.some((v) => v % 10 >= 5);
     expect(rounds(ch ? [ch.heavyOnBp, ch.heavyOffBp] : []) || rounds(br ? [br.braceOnBp, br.braceOffBp] : [])).toBe(true);
     expect(rounds(shoot ? [shoot.value, shoot.offValue ?? 0] : []), `cut_shoot ${shoot?.value} / ${shoot?.offValue}`).toBe(true);
-    // cut_shoot plays at the rows' seeds, not the scenarios' default
-    expect(shoot?.seeds).toBe(20);
+    // the run passes its seeds to every tell: at 2 seeds its rows are the 2-seed results' rows (push 31 nit 1)
+    expect(cutTellInfoChecks(sh, ['draw_hold'], 2)).toEqual(cutTellRows({ ch: cutCharge(sh, 2), br: cutBrace(sh, 2), sh: cutShoot(sh, 2) }));
     expect(cutTellInfoChecks(sh, ['flag_ball'], 2)).toEqual([]);
     expect(cutTellInfoChecks(liveContent, ['draw_hold'], 2)).toEqual([]);
     expect(cutCharge(liveContent)).toBeNull();
     expect(cutBrace(liveContent)).toBeNull();
-  });
+  }, 60_000);
 });
