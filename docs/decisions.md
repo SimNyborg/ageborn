@@ -7084,3 +7084,79 @@ it is numbered 31.
   cuts" targeting rule and widen the score clause. For the bait check, drop the "+15 points over the control" clause
   and keep `cut_bait` ≥ 60 (passes): two pikes can catch only the samurai they hit, so four samurai standing together
   are never all baited. Both are 4.10 text changes, not numbers.
+
+## Item 15: push 34's rulings, rule 2a and the recast tells (MERGE15, push 35, 2026-12-27)
+
+The owner approved the Samurai design and asked for the logical choice on details like these, so the orchestrator ruled
+push 34's questions 1-4 (`docs/feedback/merge15.md`, "merge15 push 34 (1a522984): PASS, merged"); this push builds the
+seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merged first).
+
+- **Rule 2a, spread the cuts (ruling 1), in `draw.ts` (`cutTarget`), called from `startAttack` once `cutStarts` says
+  the swing is a cut.** Candidates: enemy troops alive, not forts, `canHit` by attack 0, edge to edge within `rangeOf`
+  and at least `minRange`. Order: no friendly cut pending on it (a same-side unit's attack 0 with `cutSwing` and
+  `impactTick` later than this tick, aimed at it, so cuts started earlier this tick count and a caught cut, whose
+  `cutSwing` rule 4 clears, does not), attack 0's priority class, the smaller edge distance, the lower id. When every
+  candidate has a pending cut the troop keeps its A2.7 target (it never holds). The pick is written to `st.targetId`
+  (sticky) before the windup, A9a's wait, rule 7 and the second pass. No RNG, no new state, nothing hashed that was not
+  before. The tests: three charging Spears in one rank against three samurai (each samurai cuts a different Spear,
+  every charge spoiled, both spawn orders), a lone troop takes all three cuts, two troops and three samurai (the exact
+  assignment by id, both orders), and a caught cut frees its target (`cutTarget` called directly). Removing the call
+  turns two of them red; a "hold" variant would turn the lone-troop test red.
+- **Finding 1: the one-pass `cutApart` order is tested** on the fixture copy (no signature active): two non-fresh cuts
+  on each other, the lower id keeps the 2-tick windup and the other adapts by A9a's wait (both spawn orders); and a
+  non-fresh cut is never kept apart from a plain swing pending on it (13 offsets, the close cases among them). Making
+  `cutApart` return 0 turns the first red; dropping its `cutSwing` guard turns the second red.
+- **Pins, goldens, parity.** With SHOGUN off nothing moves: the live, drop and merged pins pass in vitest, goldens
+  01-18 and `sig3c-first-cut` are unchanged (the fixture match does not move under rule 2a, so it is not re-recorded),
+  SIM_VERSION stays 10.0.0. A parity batch of 84 matches (14 on each of live, d1, d2, d3, m2 and m3; Short and Standard,
+  Balanced against Rush) is identical between base 3a8f22ee and this push's tip on ticks, the final hash, a digest of
+  every per-second hash and the winner.
+- **The Samurai matrix is regenerated** (`counters.shogun.sig2.json`; its input hash is unchanged because the hash covers
+  content and SIM_VERSION, not code): rule 2a moves 262 of its numbers (cells of Foot Samurai matchups), and the re-duel sample in
+  `shogun.test.ts` caught it (Foot Samurai against the Stirrup Spear 24.2% → 26.0%). G2, G3 and G4 read the same as on
+  base (312 of 319 named counters, 19 of 20 two-answer rows, 2 of 136 twin pairs; the failing rows are the same ones,
+  the Pot Lobber's front scenario against the Rice Steward 30.3% → 30.4% and the Foot Samurai/Bamboo Bearer profile
+  r 0.950 → 0.947).
+- **The held line (ruling 2) and `cut_charge`.** `heldLine` trains one samurai every 400 ms at p 40 into Hold at 450;
+  the Spears (full run-up, p 250) come once the line stands (`LaneGroup.when: 'held'`: every group of the other side
+  spawned and none of its units moved on the last tick). 20 seeds: every charge swing spoiled in 20 of 20 runs (60 of
+  60 swings), the Spear 76.3% with the cut and 81.9% without (5.6 points, within 10): **pass** on both clauses. Today's
+  code without rule 2a (push 34's numbers) spoiled 20 of 60.
+- **The bait check recast (ruling 3).** The bait is read from content (cheapest Common melee troop with a cost and reach
+  no longer than the Draw troop's, not a raider or Draw troop, ties by id): the Bamboo Bearer (`taketaba_bearer`). Bait
+  arm: the bait released on the line standing, the Spear 200 lu behind it on the line's first swing (`when: 'met'`, the
+  first cut with the cut live; in the `draw.off` control the same swing, so the control's Heavy still comes). Plain arm:
+  the Spear first, the bait 200 lu behind it on the Spear's first engagement (`when: { engaged: 0 }`). 20 seeds, paired.
+  **The tell passes:** the charge swing lands unspoiled in 20 of 20 bait-arm runs and is spoiled in 20 of 20 plain-arm
+  runs. **The gain bar is reported, not met:** -26.0 points with the cut (paired 95% CI -26.2 to -25.7), -19.5 without,
+  difference -6.4 (-7.3 to -5.4). Beside it, units idle in contact for 2 s or more: 25 and 0 with the cut, 20 and 40
+  without (bait arm, plain arm), which is the A2.7 hole (below): in the bait arm the charging Spear stands idle behind
+  the Bearer. `BAIT_GAIN_MIN_BP`, `CUT_BAIT_MIN_BP` and `BAIT_GAP_MS` are gone.
+- **`cut_brace`** (unchanged set-up, the idle count added): the Naginata Sweepers 69.0% with the cut and 67.8% without;
+  no idle unit.
+- **The A2.7 hole (ruling 5)** is `docs/requests/wp2-sticky-target-out-of-reach.md`, with the repro (seed 1 of the bait
+  arm: the Spear at x 1,514,000 aiming at a samurai 20,050 mlu edge to edge against its reach of 18,000) and the
+  amendment. Not fixed here. `LaneRun.idle` counts a unit once when it stands 2 s with attack 0 aimed at a live enemy
+  troop beyond its reach, no windup and no movement; the three tell rows print it per arm.
+- **Text (ruling 4).** 4.2 gets rule 2a and its counterplay names a troop that walks into reach (a Bamboo Bearer, a Rice
+  Porter, any Infantry), with the Pike Pair as the reach answer; section 2 (a Bamboo Bearer sent in first), 4.5 (a
+  Bamboo Bearer in front of a Stirrup Spear), G6 ("the First Cut for the Wedge's riders, one cut each"), 4.8 (the AI
+  picks its bait by ruling 3; the AI's bait play is not built yet, so this is text only) and 4.10's `cut_charge`,
+  `cut_bait` and bait-check rows.
+- **Reed Beds stays at one samurai (ruling 6).** With the Foot Samurai two levels up (a patch, HP 240 → 258 and damage
+  27 → 29, the level 7 → 9 step at +5% a level), the w1.shogun lane rows pass at 80 matches: mono Heavy 1.3%, mono
+  Anti-heavy 85.0% (unpatched: 8.8% and 97.5%). Finding 2's count, now an info row (`info.power.ai_casts.<format>`):
+  over 4,200 proxy matches the tier VII bot cast Reed Beds 0 times (Powder Pots 2,249; every other Samurai power 0), as
+  the review computed (value 60 against cost 150). There is still no tool for G7's per-option power row, so Reed Beds'
+  row is not measured; no cost or reload is changed.
+- **Ruling 6's re-reads.** G3 (Spotting, Lob, Long range) reads as on base: the only failing G3 row is the Pike Pair's
+  (its answers are dearer or below 55 at its cost), before and after. Lady Angler's L10 (`wp.shogun.l10`, 40 seeds a
+  side): the new player wins 20.0% (12.7-30.0) with GATES' stand-in and 23.1% (15.2-33.5) with the starter deck, under
+  the Boss band (25-40%) but inside the 10-point margin the War Path check allows; reported.
+- **Ruling 7's rerun.** w1.shogun exploits at 80 lane matches, 6,580 matches: `mono_draw` 33.0% (≤ 35), `draw_hold` 2.0%
+  (≤ 45, within `flag_ball` + 2), `spot_ball` 31.0% (≤ 45, within `longrange_ball` + 2), lane rows 8.8% and 97.5%, every
+  other age's lane rows pass. The same run on base: the only verdict that differs is Mono Long range (36.0% fail → 35.0%
+  pass, within noise). Rows that moved 3 points or more against base, all keeping their verdict: Random spam 16.0 →
+  22.5 (fails on both), Long range ball 64.5 → 71.5 and Legion screen 65.0 → 70.0 (fail on both, the pre-existing
+  long-range family), Economy greed 10.0 → 18.0, Mono First Cut 30.0 → 33.0. No row moved by rule 2a crossed a bar, so
+  `multBp` stays ×2.
