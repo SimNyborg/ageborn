@@ -1470,3 +1470,61 @@ Nits, for your next push:
 3. The header of tests/e2e/determinism/entry.ts says "nothing in src imports it", but goldenFixtures.test.ts now does ("nothing outside tests"); and for sig3c-first-cut the recorded-hash check lives in the draw test, not golden.test.ts.
 
 **Next: 4e with the cut live.** The inputs are push 30's findings, re-read on this build: the bait check (it did not pay), cut_charge (a charge blow lands before the cut and spends it, rule 4), and the lane gate (mono_heavy and mono_antiheavy both fail on w1.shogun since the cut). Tune in SHOGUN data where you can; where a 4.10 claim cannot be met by numbers, say so with the sweeps and propose the change, as you did for push 28.
+
+## merge15 push 34 (1a522984): PASS, merged
+
+Orchestrator, 2026-12-27. Merged onto main-ipy06f as it is (tsc clean; vitest src/sim, src/content, src/ai, tests/integrity: 2,535 passed, 1 skipped). The review's full verdict follows; its rulings are for push 35.
+
+
+Reviewed origin/merge15 at 1a522984: cdc22281 (push 33's nits), 516a15a1 (Reed Beds raises one Foot Samurai, not two), a2aee3cc (decisions) and 1a522984 (report), on base 7032ae7e. It merges cleanly onto origin/main-ipy06f (27972e5d): `git merge-tree` gives tree 24c97fbb with no conflicts, and the base side changes only one owner-queue line.
+Live parity and determinism hold. With SHOGUN off, every pin equals base (live 7261ed9b, d1-d3, m0/m2/m3; SIM_VERSION 10.0.0). 84 of 84 non-Samurai probe matches are identical on final hash, per-second hashes and outcome. `src/sim/test/golden` is byte-identical, and the e2e determinism spec passes in Chromium.
+The combat.ts change is comment-only (esbuild output is byte-identical). `reed_beds` (the count and its string) lives only in the shogun overlay, and `SHOGUN_LIVE = false`. No added line uses Math.random, Date or a float.
+The gates are green: typecheck, eslint and vitest (219 files, 3,122 passed, 1 skipped), and mutations confirm the nit tests bite. The lane gate reproduces at 80 matches a row: mono Heavy 8.8% [4.3, 17.0], mono Anti-heavy 97.5%. The control with two samurai fails 3 rows. Nothing in this push has to change.
+
+### Findings
+1. **The one-pass `cutApart` path is untested (minor, test).** Where: combat.ts `cutApart` and the `ts.cutSwing !== true` guard at :133, on the `rules.sigActive` false path that the fixture copy runs. Why: making `cutApart` always 0, or dropping the guard, turns 0 of 72 tests red. Push 33 made this test optional. Do: add one fixture test of the one-pass order in push 35.
+2. **At one samurai the AI never casts Reed Beds (minor; balance input, not a code bug).** Where: ai `book.ts:807` (dropValue = 50 × count) and `scoring.ts` (×1.2 at most).
+   Why: value 60 against cost 150 gives an ROI of at most 4,000 bp, below every tier's `powerRoiBp` (6,000-18,000), and 60 is below `POWER_MIN_VALUE` (100). So only Lady Angler's `ambushDrop` and `powerAnyWhenLowBase` cast it. Do: print its AI cast count beside the G7 row, plus the ROI after any cost or reload change.
+3. **Stale report text (minor).** The report says main-ipy06f is 7032ae7e (it is now 27972e5d), and "36 matches hash-identical … on 20a797da" is an older run. Do: in push 35, name the base you merged and give parity numbers from that push's own tip.
+4. **The cut has no target rule of its own (design).** draw.ts `cutStarts` uses the sticky A2.7 target. Blocked troops stand at one point, so every ready samurai in reach cuts the same troop, and every spoil after the first is wasted. That contradicts the card, 4.2 and section 2. Do: ruling 1.
+5. **cut_charge and the bait check test the wrong fight (4.10).** The 15 samurai are stacked on one point. The bait is the Pike Pair: the samurai never cut it, and the Spear walks past it. A Spear sent 1.5-4.5 s behind its bait catches up and takes every cut.
+   The +15-point bar cannot be met: (B_on − P_on) − (B_off − P_off) = (P_off − P_on) − (B_off − B_on), and cut_charge's 10-point clause caps that. Do: rulings 2 and 3.
+6. **A pre-existing A2.7 sticky-target hole in live code.** `updateTarget` keeps a melee target that stands beyond reach but within reach + leash (20), and switches only to a candidate at least 60 lu nearer. So a troop blocked in contact neither swings, moves nor retargets.
+   Seen: a Spear whose charge lands idles for 14.5-18 s, in 20 of 20 runs with `draw.off`. This made the control's +21.2. It did not reproduce on two live pairs. Do: ruling 5; do not fix it on this branch.
+7. **The design text names the Pike Pair as the bait.** It does so in section 2's pitch line, 4.2, 4.5 and 4.8's AI bait rule. Do: ruling 4.
+
+### Rulings for push 35 (to the builder)
+These rulings answer your questions 1-4. The owner approved the Samurai design and asked for the logical choice on details like these, so the orchestrator ruled them; say so in the decisions entry. They replace 4.10's cut_charge, cut_bait and bait-check rows. The probe numbers come from a local, uncommitted prototype on 1a522984; measure your own.
+1. **Rule 2a: spread the cuts.** Add it to 4.2 after rule 2, and build it in SIM-C3's code behind the kind.
+   - **Candidates.** When a ready Draw troop's attack 0 is about to start a cut, it first picks the cut's target. A candidate is an enemy troop that is alive, not a fort, `canHit` by attack 0, and edge to edge ≤ `rangeOf` and ≥ `minRange`, in either direction.
+   - **Order.** (1) No friendly cut pending on it: attack 0 of a unit on its own side, with `cutSwing` true and `impactTick` later than this tick, aimed at it. Cuts started earlier this tick count; a caught cut does not. (2) Attack 0's priority class. (3) The smaller edge distance. (4) The lower id.
+   - **Fallback.** When every candidate already has a pending cut, the troop cuts its A2.7 target. It never holds a cut while an enemy troop is in reach, so a lone troop takes every ready cut.
+   - **How it runs.** Units take this step in B3 step 8's id order, and each looks only at its own side's cuts. No RNG, no new state. The pick sits in `startAttack`, before the windup, A9a's wait, rule 7 and the de-phase's second pass, and the new target is sticky.
+   - **What does not change.** Plain swings, swings at a fort or the base, spent or sheathing troops, and cards without the kind. With no Draw card, the live, drop and merged pins, goldens 01-18 and SIM_VERSION do not move. Re-record `sig3c-first-cut` only if it moves, and say why.
+   - **Tests** (the draw file, both spawn orders where order matters): three charging Heavies in one rank against three samurai (each samurai cuts a different Heavy, and all three charges are spoiled); one troop alone in reach of three samurai takes all three cuts; two troops and three samurai (the exact assignment, by id); a caught cut frees its target.
+     Dropping the preference, or holding the cut instead of falling back, must turn a test red.
+   - **Rejected.** "Judge the lead Heavy" teaches "send more Heavies". "One cut each, the rest hold" idles samurai and makes a lone bait draw one cut.
+2. **cut_charge: keep both clauses and fix the set-up.**
+   - Build a shared held-line helper: train samurai one every 400 ms into Hold at 450 (a front of three, a file behind), and release the Spears at full run-up once the line stands.
+   - Probe (20 seeds): today 20/60 swings spoiled, 0/20 runs all spoiled, Spear 77.4% vs 81.0% without the cut. Rule 2a: 60/60, 20/20, 75.7% vs 81.0%. Neither change passes alone.
+   - Print the Heavy's absolute scores.
+3. **The bait check and cut_bait: re-cast them.**
+   - **Bait.** The age's cheapest Common melee troop with a cost and attack-0 reach no longer than the Draw troop's; not a raider and not a Draw troop; ties by id. Today that is the Bamboo Bearer. Read it from content, as `baitCards` does.
+   - **Set-up.** Four ready Foot Samurai in ruling 2's held line. Bait arm: the bait walks in alone, and the Heavy (full run-up) spawns 200 lu behind it on the tick the first cut starts. Plain arm: the Heavy goes first, and the bait is released the same way on the tick the Heavy is first engaged. Equal gold, `draw.off` controls, 20 seeds, paired.
+   - **Tell (`cut_bait`).** With the cut, the charge swing lands unspoiled in ≥ 95% of bait-arm runs and is spoiled in ≥ 95% of plain-arm runs (probe: 20/20 and 20/20).
+   - **Gain bar.** The bait's gain with the cut is above 0 and above its gain with the cut off. Print the paired 95% CI.
+   - **Dropped.** "+15 points" and the old "charger's side ≥ 60" go.
+   - **Until ruling 5's fix lands,** judge the tell bars now, and report the gain bars with the idle count beside them. The probe with the idle removed reads 42.1% vs 34.0% with the cut and 47.5% vs 43.6% without; with the idle, the bait arm reads 8.4%.
+   - **The Pike Pair** stays the reach answer, not a bait.
+4. **Text (item15-samurai-age.md).** 4.2 gets rule 2a, and its counterplay names a troop that walks into reach (a Bamboo Bearer, Rice Porters, any Infantry), with pikes as the reach answer.
+   Section 2: a cheap Bamboo Bearer sent in first. 4.5: a Bamboo Bearer in front of a Stirrup Spear. G6's breaker: "the First Cut for the Wedge's riders, one cut each". 4.10 as above. 4.8: the AI (tier V and up) picks its bait by ruling 3.
+   The card text and the `firstCut` hint stay. Add a decisions entry with the traces.
+5. **The A2.7 hole: report it, do not fix it here.**
+   - Write `docs/requests/wp2-sticky-target-out-of-reach.md` with the repro (seed, set-up, the target's edge distance) and this amendment: "a unit whose target is beyond its reach switches at once to the best candidate within its reach, when it has one". The orchestrator schedules it.
+   - Add a LaneRun count of attackers idle in contact for ≥ 2 s with their target out of reach, per arm in cut_charge, the bait check and cut_brace.
+6. **Reed Beds stays at one samurai.** If G7 reads weak, lower the cost or the reload, never the count. Rerun the lane rows with Foot Samurai two levels up. Re-read the G3 rows (Spotting, Lob, Long range) and Lady Angler's L10 band.
+7. **Rerun after rule 2a.** Rows: cut_charge, the bait check, cut_brace, `mono_draw`, `draw_hold`, `spot_ball`, the lane rows at 80, and G2 (`counters --check` plus the re-duel sample). Also the golden, the live parity batch and the pins.
+   The prototype moved no gate. If a row moves, use `multBp` ×1.75, then ×1.5, then Foot Samurai HP or damage, never the Stirrup Spear.
+
+### Next step
+Merge push 34 as it is. The builder then makes push 35 on merge15: rulings 1-7 and finding 1's test, then reruns ruling 7's rows and reports, with the live pins and goldens unchanged.
