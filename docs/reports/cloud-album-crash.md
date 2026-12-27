@@ -1,6 +1,6 @@
 # ALBUM-CRASH: why CI's WebKit content process crashes in the Card Album
 
-READY FOR REVIEW (see the last commit on probe/album-crash). These are findings, not a proven fix: no game-side cause
+READY FOR REVIEW bd0eb095 (this line names it in the commit after it). These are findings, not a proven fix: no game-side cause
 of the album crash was found, and nothing in the game is shown to change its rate. Read "Questions" first.
 
 ## Short answer
