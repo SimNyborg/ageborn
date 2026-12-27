@@ -1,4 +1,4 @@
-READY FOR REVIEW 24984155 (push 4: Modern, merged with main-ipy06f in dff7bf13)
+READY FOR REVIEW 8247a1dd (push 5: the push 4 FIX, the review nits and the batch 2 deferrals; merged with main-ipy06f in 7180480a, Modern bundles rebuilt in 43bc2955)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
@@ -66,6 +66,10 @@ upright mate on pose 6 widened its sheet to 1.032 (he now starts to fold there),
 loose track dipped below the ground line, where the canvas clipped them and `anchors_only` flagged the silhouette box
 (5.3 lu); the hull now settles on its belly and the track lies on the ground. The Sapper's `sig2.x` files, touched by
 its install, were restored from HEAD. Evidence: `docs/art-round/motion-b45/fixes_death_board.jpg`.
+
+**After the merge.** main-ipy06f's `public/art/damage/modern.json` and `marks/modern.json` held stale entries for the
+push 4 troops (the bundle test failed on the Bulldog Sergeant's clip list), so all 20 Modern units were rebuilt from
+the installed sheets in 43bc2955. Typecheck, lint and `vitest src/visuals tests/integrity` (94 files) pass after it.
 
 **Still open.** The Modern Radio Operator and Combat Medic wait for MOTION-LIB's Modern march; stagger, rock and reel
 are free for them in Modern (the Mortar Team took sag in push 4).
