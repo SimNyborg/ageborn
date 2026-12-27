@@ -1,78 +1,91 @@
 /**
- * Item 15 phase 4 (`docs/design-history/item15-samurai-age.md` 4.10): the scripted bait check and the lane runner's
- * delayed groups it needs.
+ * Item 15 phase 4 (`docs/design-history/item15-samurai-age.md` 4.10, as ruled on push 34's review): the bait check, the
+ * held line and the lane runner's delayed and triggered groups they need.
  */
 import { describe, expect, it } from 'vitest';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, BAIT_SEEDS, baitArmSetup, baitCards, baitCheck, baitVerdict, CUT_BAIT_MIN_BP, cutBaitMet, type BaitArm } from '../signatures/firstCut';
-import { runLane } from '../signatures/scenarios';
+import {
+  BAIT_BEHIND_LU,
+  BAIT_SAMURAI,
+  BAIT_SEEDS,
+  BAIT_TELL_MIN_BP,
+  baitArmOf,
+  baitArmSetup,
+  baitCards,
+  baitCheck,
+  baitGainMet,
+  baitVerdict,
+  CHARGE_HOLD_P,
+  cutBaitTellMet,
+  heldLine,
+  LINE_EVERY_MS,
+  pairedCi,
+  type BaitArm,
+  type BaitRun,
+} from '../signatures/firstCut';
+import { IDLE_TICKS, runLane } from '../signatures/scenarios';
 import { expectEngages } from './engage';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 
-describe('the bait check (4.10)', () => {
-  it('reads its cards from the content: the Pike Pair and the Stirrup Spear against the Foot Samurai', () => {
+describe('the bait check (4.10, ruling 3 on push 34)', () => {
+  it('reads its cards from the content: the Bamboo Bearer as the bait, the Stirrup Spear, the Foot Samurai', () => {
     const c = baitCards(sh);
     expect(c?.age).toBe('shogun');
-    expect([c?.samurai.id, c?.bait.id, c?.heavy.id]).toEqual(['foot_samurai', 'pike_pair', 'stirrup_spear']);
+    expect([c?.samurai.id, c?.bait.id, c?.heavy.id]).toEqual(['foot_samurai', 'taketaba_bearer', 'stirrup_spear']);
+    // the bait reaches no farther than the samurai, is Common and has a cost; the Pike Pair (reach 70) is not one
+    expect(c?.bait.attacks[0]?.range ?? 99).toBeLessThanOrEqual(c?.samurai.attacks[0]?.range ?? 0);
+    expect(c?.bait.rarity).toBe('common');
     expect(baitCards(liveContent)).toBeNull();
     expect(baitCheck(liveContent, 1)).toBeNull();
   });
 
-  it('holds the gold equal: both arms spend what the four samurai cost', () => {
+  it('holds the gold equal: both arms spend the same two cards', () => {
     const r = baitCheck(sh, 2);
-    expect(r?.armGold).toBe(200);
-    expect(r?.samuraiGold).toBe(200);
+    expect(r?.armGold).toBe(r ? sh.units[r.bait]!.cost + sh.units[r.heavy]!.cost : -1);
     expect(BAIT_SAMURAI).toBe(4);
+    expect(BAIT_SEEDS).toBe(20);
   });
 
-  it('judges now that the sim cuts (SIM-C3): cuts fire with the cut on, none with it off, and a verdict', () => {
+  it('sets the arms up: the held line, the first card on the line standing, the second 200 lu behind on its trigger', () => {
+    const bait = baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', true, 1);
+    expect(bait.hold).toEqual([null, CHARGE_HOLD_P]);
+    expect(bait.groups[1]).toEqual(heldLine('foot_samurai', BAIT_SAMURAI));
+    expect(bait.groups[0]).toEqual([
+      { card: 'taketaba_bearer', count: 1, p: 250, when: 'held', charged: false },
+      { card: 'stirrup_spear', count: 1, p: 250, when: 'met', behind: { group: 0, lu: BAIT_BEHIND_LU }, charged: true },
+    ]);
+    const plain = baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', false, 1);
+    expect(plain.groups[0]).toEqual([
+      { card: 'stirrup_spear', count: 1, p: 250, when: 'held', charged: true },
+      { card: 'taketaba_bearer', count: 1, p: 250, when: { engaged: 0 }, behind: { group: 0, lu: BAIT_BEHIND_LU }, charged: false },
+    ]);
+    expect([BAIT_BEHIND_LU, LINE_EVERY_MS]).toEqual([200, 400]);
+  });
+
+  it('meets the tell in every seed: the bait draws the cuts, so the charge lands; first in, the Heavy is cut', () => {
+    const arms = (baitFirst: boolean) => Array.from({ length: 6 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', baitFirst, 1 + k)));
+    const bait = arms(true);
+    const plain = arms(false);
+    // the front of the line opens on the bait; a samurai in the file behind may reach only the Heavy
+    expectEngages(bait, { side: 1, attacker: 'foot_samurai', targets: ['taketaba_bearer'], minOnBp: 7500 }, 'bait arm');
+    for (const r of bait) expect(r.firstTarget[1]).toBe('taketaba_bearer');
+    expectEngages(plain, { side: 1, attacker: 'foot_samurai', targets: ['stirrup_spear'], minOnBp: 10000 }, 'plain arm');
+    for (const r of bait) expect([r.chargeHits, r.chargeSpoiled, r.cuts]).toEqual([1, 0, BAIT_SAMURAI]);
+    for (const r of plain) expect([r.chargeHits, r.chargeSpoiled, r.cuts]).toEqual([1, 1, BAIT_SAMURAI]);
+  });
+
+  it('judges the tell, reports the gain, and plays the control arms (the line\'s first swing releases the Heavy)', () => {
     const r = baitCheck(sh, 2);
     expect(r).not.toBeNull();
     if (!r) return;
     expect(r.on.bait.cuts + r.on.plain.cuts).toBeGreaterThan(0);
     expect(r.off.bait.cuts + r.off.plain.cuts).toBe(0);
-    expect(['pass', 'fail']).toContain(r.verdict);
-    expect(typeof r.pass).toBe('boolean');
-  });
-
-  it('spawns the Heavy 2.5 s after the bait, with neither flag held', () => {
-    expect(BAIT_GAP_MS).toBe(2500);
-    const s = baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', 1);
-    expect(s.hold).toEqual([null, null]);
-    expect(s.groups[0][1]?.delayMs).toBe(2500);
-  });
-
-  it('passes the shared engagement pin: every samurai swings, on the bait in the bait arm and on the Heavy in the plain arm', () => {
-    const arms = (first: string, second: string) => Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', first, second, 1 + k)));
-    expectEngages(arms('pike_pair', 'stirrup_spear'), { side: 1, attacker: 'foot_samurai', targets: ['pike_pair'] }, 'bait arm');
-    expectEngages(arms('stirrup_spear', 'pike_pair'), { side: 1, attacker: 'foot_samurai', targets: ['stirrup_spear'], minOnBp: 10000 }, 'plain arm');
-  });
-
-  it('makes three samurai of four open on the bait in the bait arm and all four on the Heavy in the plain arm, in every seed and at the gap ± 0.5 s (push 21 FIX 1, push 23 FIX 1)', () => {
-    for (const gap of [BAIT_GAP_MS - 500, BAIT_GAP_MS, BAIT_GAP_MS + 500]) {
-      for (let seed = 1; seed <= BAIT_SEEDS; seed += 1) {
-        const bait = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', seed, gap));
-        expect(bait.firstTarget[1], `bait arm, gap ${gap}, seed ${seed}`).toBe('pike_pair');
-        // at the gap itself, three of the four samurai open on the pikes and the fourth reaches the Heavy with its cut
-        // ready (push 23 FIX 1); at ± 0.5 s only more of them on the pikes, since every samurai opens on the pikes from
-        // about 3.3 s, too near the + 0.5 s case to pin its split (push 24 nit 1)
-        if (gap === BAIT_GAP_MS) expect(bait.openedOn[1], `bait arm, gap ${gap}, seed ${seed}`).toEqual({ pike_pair: 3, stirrup_spear: 1 });
-        else expect(bait.openedOn[1]['pike_pair'] ?? 0, `bait arm, gap ${gap}, seed ${seed}`).toBeGreaterThan(bait.openedOn[1]['stirrup_spear'] ?? 0);
-        const plain = runLane(sh, baitArmSetup('foot_samurai', 'stirrup_spear', 'pike_pair', seed, gap));
-        expect(plain.firstTarget[1], `plain arm, gap ${gap}, seed ${seed}`).toBe('stirrup_spear');
-        expect(plain.openedOn[1], `plain arm, gap ${gap}, seed ${seed}`).toEqual({ stirrup_spear: BAIT_SAMURAI });
-      }
-    }
-  }, 60_000);
-
-  it('lets the samurai fight the bait: the Pike Pair alone does not beat the four of them (push 19 FIX 2)', () => {
-    for (const seed of [1, 2, 3]) {
-      const alone = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', null, seed));
-      expect(alone.hpLeftBp[1], `seed ${seed}`).toBeGreaterThan(0);
-      expect(alone.scoreBp, `seed ${seed}`).toBeLessThan(5000);
-    }
+    expect([r.verdict, r.pass]).toEqual(['pass', true]);
+    expect(r.gainVerdict).toBe('reported');
+    // with the cut off, the Heavy still comes in both arms
+    expect([r.off.bait.chargeRuns, r.off.plain.chargeRuns]).toEqual([2, 2]);
   });
 
   it('is deterministic', () => {
@@ -81,37 +94,77 @@ describe('the bait check (4.10)', () => {
 });
 
 describe('the bait verdict (pure)', () => {
-  const arm = (scoreBp: number, cuts: number): BaitArm => ({ scoreBp, cuts });
-  const off = { bait: arm(6000, 0), plain: arm(5000, 0) }; // gain without the cut: 1000 bp
+  const run = (scoreBp: number, chargeHits: number, chargeSpoiled: number, cuts = 4, idle = 0): BaitRun => ({ scoreBp, chargeHits, chargeSpoiled, cuts, idle });
+  const arm = (runs: BaitRun[]): BaitArm => baitArmOf(runs);
 
-  it('passes at 15 points and fails just under', () => {
-    expect(BAIT_GAIN_MIN_BP).toBe(1500);
-    const at = baitVerdict({ bait: arm(7500, 8), plain: arm(5000, 4) }, off);
-    expect([at.gainOnBp, at.gainOffBp, at.pointsBp]).toEqual([2500, 1000, 1500]);
-    expect([at.verdict, at.pass]).toEqual(['pass', true]);
-    const under = baitVerdict({ bait: arm(7499, 8), plain: arm(5000, 4) }, off);
-    expect([under.pointsBp, under.verdict, under.pass]).toEqual([1499, 'fail', false]);
+  it('reads an arm: the mean score, the cuts, the runs unspoiled and spoiled, the idle count and the scores by seed', () => {
+    const a = arm([run(1000, 1, 0, 4, 2), run(3001, 1, 1), run(2000, 0, 0)]);
+    expect(a).toEqual({ scoreBp: 2000, cuts: 12, chargeRuns: 2, unspoiledRuns: 1, spoiledRuns: 1, idle: 2, scores: [1000, 3001, 2000] });
+  });
+
+  it('passes the tell at 95% in each arm and fails just under', () => {
+    expect(BAIT_TELL_MIN_BP).toBe(9500);
+    expect(cutBaitTellMet({ unspoiledRuns: 19 }, { spoiledRuns: 19 }, 20)).toBe(true);
+    expect(cutBaitTellMet({ unspoiledRuns: 18 }, { spoiledRuns: 20 }, 20)).toBe(false);
+    expect(cutBaitTellMet({ unspoiledRuns: 20 }, { spoiledRuns: 18 }, 20)).toBe(false);
+    expect(cutBaitTellMet({ unspoiledRuns: 0 }, { spoiledRuns: 0 }, 0)).toBe(false);
+  });
+
+  it('meets the gain bar only above 0 and above the gain without the cut', () => {
+    expect(baitGainMet(1, 0)).toBe(true);
+    expect(baitGainMet(0, -100)).toBe(false);
+    expect(baitGainMet(500, 500)).toBe(false);
+    expect(baitGainMet(501, 500)).toBe(true);
+  });
+
+  it('pairs the gains by seed and gives a 95% CI', () => {
+    expect(pairedCi([])).toEqual({ meanBp: 0, loBp: 0, hiBp: 0 });
+    expect(pairedCi([700])).toEqual({ meanBp: 700, loBp: 700, hiBp: 700 });
+    expect(pairedCi([100, 100, 100])).toEqual({ meanBp: 100, loBp: 100, hiBp: 100 });
+    // mean 0, sample sd 115.5 over 4 seeds: the standard error is 57.7, so 1.96 of it is 113.2
+    expect(pairedCi([-100, 100, -100, 100])).toEqual({ meanBp: 0, loBp: -113, hiBp: 113 });
+    const on = { bait: arm([run(6000, 1, 0), run(7000, 1, 0)]), plain: arm([run(5000, 1, 1), run(5000, 1, 1)]) };
+    const off = { bait: arm([run(5500, 1, 0, 0), run(5500, 1, 0, 0)]), plain: arm([run(5000, 1, 0, 0), run(5000, 1, 0, 0)]) };
+    const v = baitVerdict(on, off);
+    expect([v.gainOnBp, v.gainOffBp, v.gainOnCi.meanBp, v.gainDiffCi.meanBp]).toEqual([1500, 500, 1500, 1000]);
+    expect([v.verdict, v.pass, v.gainMet, v.gainVerdict, v.baitUnspoiledBp, v.plainSpoiledBp]).toEqual(['pass', true, true, 'reported', 10000, 10000]);
   });
 
   it('cannot judge without cuts, and calls the check invalid when the control arms cut', () => {
-    expect(baitVerdict({ bait: arm(9000, 0), plain: arm(1000, 0) }, off)).toMatchObject({ verdict: 'inert', pass: null });
-    const leaky = { bait: arm(6000, 1), plain: arm(5000, 0) };
-    expect(baitVerdict({ bait: arm(9000, 8), plain: arm(1000, 4) }, leaky)).toMatchObject({ verdict: 'invalid', pass: null });
+    const quiet = { bait: arm([run(6000, 1, 0, 0)]), plain: arm([run(5000, 1, 1, 0)]) };
+    expect(baitVerdict(quiet, quiet)).toMatchObject({ verdict: 'inert', pass: null, gainVerdict: 'inert' });
+    const on = { bait: arm([run(6000, 1, 0)]), plain: arm([run(5000, 1, 1)]) };
+    expect(baitVerdict(on, on)).toMatchObject({ verdict: 'invalid', pass: null, gainVerdict: 'invalid' });
+  });
+});
+
+describe('triggered lane groups and the idle count (rulings 2, 3 and 5 on push 34)', () => {
+  it('releases a `held` group only once the other side\'s line stands', () => {
+    const r = runLane(sh, { groups: [[{ card: 'stirrup_spear', count: 1, p: 250, when: 'held' }], heldLine('foot_samurai', 3)], hold: [null, 450], seconds: 60, seed: 1 });
+    expect(r.fielded[0]['stirrup_spear']).toBe(1);
+    expect(r.openedOn[1]).toEqual({ stirrup_spear: 3 });
   });
 
-  it('judges cut_bait on the bait arm with the cut: 60% passes, just under fails (push 25 FIX 2)', () => {
-    expect(CUT_BAIT_MIN_BP).toBe(6000);
-    expect(cutBaitMet(6000)).toBe(true);
-    expect(cutBaitMet(5999)).toBe(false);
-    const at = baitVerdict({ bait: arm(6000, 8), plain: arm(5000, 4) }, off);
-    expect([at.cutBaitBp, at.cutBaitVerdict]).toEqual([6000, 'pass']);
-    // its own bar: the gain check fails here (1000 - 1000 = 0 points) while cut_bait passes
-    expect(at.verdict).toBe('fail');
-    expect(baitVerdict({ bait: arm(5999, 8), plain: arm(5000, 4) }, off).cutBaitVerdict).toBe('fail');
-    expect(baitVerdict({ bait: arm(9000, 0), plain: arm(1000, 0) }, off).cutBaitVerdict).toBe('inert');
-    expect(baitVerdict({ bait: arm(9000, 8), plain: arm(1000, 4) }, { bait: arm(6000, 1), plain: arm(5000, 0) }).cutBaitVerdict).toBe('invalid');
+  it('counts a group whose trigger never fires as still to come, with its full HP', () => {
+    // nobody on side 1 ever attacks, so `met` never fires: the Heavy is fielded untouched at the end
+    const r = runLane(sh, { groups: [[{ card: 'taketaba_bearer', count: 1, p: 250 }, { card: 'stirrup_spear', count: 1, p: 250, when: 'met' }], []], hold: [450, null], seconds: 5, seed: 1 });
+    expect(r.fielded[0]['stirrup_spear']).toBe(1);
+    expect(r.hpLeftBp[0]).toBe(10000);
   });
 
+  it('spawns a `behind` group that far behind the frontmost unit of its group', () => {
+    const r = runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', true, 1));
+    expect(r.fielded[0]).toEqual({ taketaba_bearer: 1, stirrup_spear: 1 });
+  });
+
+  it('counts a unit idle in contact for 2 s once (the A2.7 sticky-target hole, docs/requests/wp2-sticky-target-out-of-reach.md)', () => {
+    expect(IDLE_TICKS).toBe(40);
+    const off = Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', false, 1 + k)));
+    const on = Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', true, 1 + k)));
+    // the bait arm today: the charging Spear idles in contact behind the bait (finding 6)
+    expect(on.some((r) => r.idle > 0)).toBe(true);
+    for (const r of [...on, ...off]) expect(r.idle).toBeLessThanOrEqual(BAIT_SAMURAI + 2);
+  });
 });
 
 describe('delayed lane groups', () => {

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { CONTROLS, exploitDefaults, baitInfoCheck, baitRowValue, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
+import { aiCastsInfo, CONTROLS, exploitDefaults, baitInfoCheck, baitRowValue, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
 import { agesOf, baselinePlan, formatAges } from '../lib/plans';
 import { proportion } from '../lib/stats';
 import { EXPLOIT_PROXIES, inMonoGroup, SHOGUN_PROXIES, STRATEGIES } from '../proxies';
@@ -120,36 +120,57 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     expect(row?.id).toBe('info.shogun.bait');
     expect(row?.verdict).toBe('info');
     expect(row?.value).not.toContain('inert');
-    // cut_bait's own reading: its verdict and the bait arm's score, truncated (push 26 FIX 1)
+    // cut_bait's tell and the gain bar, as ruled on push 34: the row is baitRowValue's text, not a copy of it
     const b = baitCheck(sh);
-    expect(['pass', 'fail']).toContain(b?.cutBaitVerdict);
-    expect(row?.value).toContain(`cut_bait ${b?.cutBaitVerdict}: the charger's side scores ${bpPctText(b?.cutBaitBp ?? -1)}% in the bait arm`);
-    // the row is baitRowValue's text, not a copy of it (push 27 nit 1)
     expect(b).not.toBeNull();
-    if (b) expect(row?.value).toBe(baitRowValue(b));
-    // the guard can tell: at least one printed share rounds differently from its truncation
-    if (b) expect([b.gainOnBp, b.gainOffBp, b.pointsBp, b.cutBaitBp].some((v) => Math.abs(v) % 10 >= 5)).toBe(true);
+    if (b) {
+      expect(['pass', 'fail']).toContain(b.verdict);
+      expect(b.gainVerdict).toBe('reported');
+      expect(row?.value).toBe(baitRowValue(b));
+      expect(row?.value).toContain(`cut_bait ${b.verdict}: the charge swing lands unspoiled in ${bpPctText(b.baitUnspoiledBp)}%`);
+    }
     expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
     expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
   });
 
-  it('prints cut_bait\'s own verdict and score beside the gain\'s, truncated', () => {
-    const arm = (scoreBp: number, cuts: number) => ({ scoreBp, cuts });
-    // A synthetic pair the code cannot produce (cut_bait passes at 5,999 bp, under its 6,000 bar): it only shows that
-    // the row prints the two verdicts it is given, each from its own field (push 27 nit 4).
-    const b = { verdict: 'fail' as const, gainOnBp: 1000, gainOffBp: 1000, pointsBp: 0, on: { bait: arm(5999, 8), plain: arm(5000, 4) }, cutBaitVerdict: 'pass' as const, cutBaitBp: 5999 };
-    expect(baitRowValue(b)).toBe("fail: gain +10.0 with the cut, +10.0 without (+0.0 points; cuts 12); cut_bait pass: the charger's side scores 59.9% in the bait arm");
+  it('prints cut_bait\'s tell, then the gain reported with its CIs and the idle count, truncated', () => {
+    const arm = (idle: number) => ({ scoreBp: 0, cuts: 4, chargeRuns: 20, unspoiledRuns: 0, spoiledRuns: 0, idle, scores: [] });
+    const ci = (meanBp: number, loBp: number, hiBp: number) => ({ meanBp, loBp, hiBp });
+    const b = {
+      verdict: 'pass' as const,
+      baitUnspoiledBp: 9999,
+      plainSpoiledBp: 9500,
+      gainOnBp: 1499,
+      gainOffBp: -5,
+      gainOnCi: ci(1499, 1005, 1994),
+      gainDiffCi: ci(1504, -150, 3158),
+      gainMet: true,
+      gainVerdict: 'reported' as const,
+      on: { bait: arm(1), plain: arm(2) },
+      off: { bait: arm(3), plain: arm(4) },
+    };
+    expect(baitRowValue(b)).toBe(
+      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5]; idle in contact ≥ 2 s: 1 and 2 with the cut, 3 and 4 without (bait, plain)',
+    );
+    expect(baitRowValue({ ...b, gainMet: false })).toContain('gain reported (not met)');
   });
+});
 
-  it('truncates the gain\'s points, so a gain just under 15 points never prints as 15 (push 27 nit 3)', () => {
-    const arm = (scoreBp: number, cuts: number) => ({ scoreBp, cuts });
-    const row = (pointsBp: number): string =>
-      baitRowValue({ verdict: 'fail', gainOnBp: 1499 + pointsBp, gainOffBp: 1499, pointsBp, on: { bait: arm(6000, 1), plain: arm(5000, 1) }, cutBaitVerdict: 'pass', cutBaitBp: 6000 });
-    expect(row(1499)).toContain('(+14.9 points;');
-    expect(row(1496)).toContain('(+14.9 points;');
-    expect(row(1500)).toContain('(+15.0 points;');
-    expect(row(-5)).toContain('(+0.0 points;');
-    expect(row(-150)).toContain('(-1.5 points;');
-    expect(row(1499)).toContain('gain +29.9 with the cut, +14.9 without');
+describe('the AI casts info row (finding 2 on push 34)', () => {
+  const res = (subject: 0 | 1, botCasts: string[]) => {
+    const sides = [{ power: { casts: [] as unknown[] } }, { power: { casts: [] as unknown[] } }];
+    sides[1 - subject]!.power.casts = botCasts.map((id) => [id, 0, 0]);
+    sides[subject]!.power.casts = [['reed_beds', 0, 0]];
+    return { subject, summary: { sides } } as never;
+  };
+
+  it('counts the bot side\'s casts of the First Cut age\'s powers, never the proxy\'s', () => {
+    const row = aiCastsInfo(sh, 'w1.shogun', [res(0, ['reed_beds', 'flooded_paddies']), res(1, ['flooded_paddies', 'powder_pots'])]);
+    expect(row?.id).toBe('info.power.ai_casts.w1.shogun');
+    expect(row?.value).toContain('reed_beds 1');
+    expect(row?.value).toContain('flooded_paddies 2');
+    expect(row?.value).toContain('in 2 matches');
+    expect(aiCastsInfo(sh, 'w1.shogun', [])).toBeNull();
+    expect(aiCastsInfo(liveContent, 'w1.medieval', [res(0, ['reed_beds'])])).toBeNull();
   });
 });

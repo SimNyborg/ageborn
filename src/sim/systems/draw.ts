@@ -36,10 +36,11 @@
 import { BP } from '@/core';
 import { emit } from '../events';
 import { edgeDist } from '../geometry';
-import type { DrawRules, UnitRules } from '../rules';
+import type { AttackRules, DrawRules, UnitRules } from '../rules';
 import type { AttackRt, Ctx, Impact, UnitRt } from '../state';
 import { isUnder } from '../sig2bRules';
 import { alive, findUnit, unitRules } from '../units';
+import { canHit, priorityClass, rangeOf } from './targeting';
 
 /** Is this troop sheathing (it starts no attack)? False for every troop without the kind. */
 export function sheathing(u: UnitRt): boolean {
@@ -61,6 +62,47 @@ export function cutStarts(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, st: Att
   if (st.targetId <= 0) return false;
   const t = findUnit(ctx, st.targetId);
   return t !== undefined && t.side !== u.side && !t.fort;
+}
+
+/**
+ * Rule 2a (the orchestrator's ruling on push 34's review): spread the cuts. Called once {@link cutStarts} says the swing
+ * is a cut, before its windup, A9a's wait, rule 7 and the de-phase's second pass. The candidates are the enemy troops in
+ * reach of attack 0 (alive, not a fort, `canHit`, edge to edge within `rangeOf` and at least `minRange`, either
+ * direction), ordered by: no friendly cut pending on it (attack 0 of a unit on this side with `cutSwing` and an impact
+ * still to come, aimed at it; cuts started earlier this tick count, a caught cut does not), attack 0's priority class,
+ * the smaller edge distance, the lower id. When every candidate already has a pending cut, the troop keeps its A2.7
+ * target: it never holds a cut while an enemy troop is in reach. The pick is sticky (it becomes `st.targetId`).
+ * Units take it in step 8's id order and read only their own side's cuts: no RNG, no new state.
+ */
+export function cutTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, st: AttackRt): void {
+  const units = ctx.s.units;
+  const tick = ctx.tick;
+  const cutOn = (id: number): boolean => {
+    for (let i = 0; i < units.length; i += 1) {
+      const x = units[i] as UnitRt;
+      const xs = x.attacks[0];
+      if (x.side === u.side && xs !== undefined && xs.cutSwing === true && xs.targetId === id && xs.impactTick > tick && alive(x)) return true;
+    }
+    return false;
+  };
+  const range = rangeOf(ctx, u, a);
+  let best = -1;
+  let bestCls = 0;
+  let bestDist = 0;
+  for (let i = 0; i < units.length; i += 1) {
+    const e = units[i] as UnitRt;
+    if (e.side === u.side || e.fort || !alive(e) || !canHit(a, e)) continue;
+    const er = unitRules(ctx, e);
+    const d = edgeDist(u.x, r.half, e.x, er.half);
+    if (d > range || d < a.minRange || cutOn(e.id)) continue;
+    const cls = priorityClass(a.priority, er);
+    if (best < 0 || cls < bestCls || (cls === bestCls && (d < bestDist || (d === bestDist && e.id < best)))) {
+      best = e.id;
+      bestCls = cls;
+      bestDist = d;
+    }
+  }
+  if (best > 0) st.targetId = best;
 }
 
 /** Rule 2: the cut has started. The phase is spent from the start, so a cut a stun or a stagger cancels is spent. */

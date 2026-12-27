@@ -32,7 +32,7 @@ import { rampageTargets } from './rampage';
 import { spottedShot } from './spotting';
 import { shellShut } from './testudo';
 import { volleyRowX } from '../sig3bRules';
-import { cutBegin, cutBonus, cutStarts, sheathing } from './draw';
+import { cutBegin, cutTarget, cutBonus, cutStarts, sheathing } from './draw';
 
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
@@ -276,6 +276,8 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // The First Cut (item 15 4.2 rule 2): a ready troop's first attack-0 swing at an enemy troop is a cut, its windup
   // `drawTicks` (plus A9a's wait below when the engagement is fresh).
   const cut = cutStarts(ctx, u, r, ai, st);
+  // Rule 2a: spread the cuts over enemy troops in reach with no friendly cut pending on them (sticky).
+  if (cut) cutTarget(ctx, u, r, a, st);
   let windup = cut ? r.draw.drawTicks : roundDiv(interval * a.windupPct, 100);
   // A9a: the first swing of a fresh engagement (attack 0 had no target in range and no windup last tick) waits
   // 0 or `dephaseTicks` more (`firstSwingWait`), on the windup and the interval alike: the clip's held extreme

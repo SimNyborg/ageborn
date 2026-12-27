@@ -74,6 +74,8 @@ import { duelCounts } from '../../src/content/counters/duel';
 import { BP, LANE_MLU, MILLI } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { devPlaceTurret, devSpawn, simCtx } from '../../src/sim/debug';
+import { edgeDist, pOf } from '../../src/sim/geometry';
+import { rangeOf } from '../../src/sim/systems/targeting';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
 import { hasCover, isAimed, isAir, isArc, isBackstep, isBraced, isChaff, isDraw, isFocus, isLarge, isLeaper, isLine, isMelee, isMomentum, isOverrun, isRaider, isShooter, isSiegeRange, isSlow, isTestudo, isTunneler, summonOf } from './roles';
@@ -87,6 +89,8 @@ export const SCENARIO_PASS_BP = 6000;
 export const RAID_KEPT_MAX = 25;
 
 const TICKS_PER_SEC = 20;
+/** `LaneRun.idle`: the idle stretch that counts (2 s). */
+export const IDLE_TICKS = 2 * TICKS_PER_SEC;
 const LANE_LU = LANE_MLU / MILLI;
 
 /** A group of one card: `count` cards (a squad card spawns its members each), at own-side p (whole lu). */
@@ -104,6 +108,17 @@ export interface LaneGroup {
    * still to come when the run ends (the other side wiped, or the time up) counts with its full HP, fielded and untouched.
    */
   delayMs?: number;
+  /**
+   * Item 15's held-line set-ups (the orchestrator's rulings 2 and 3 on push 34's review): spawned on the tick a condition
+   * first holds, instead of after `delayMs`. `held`: every group of the other side has spawned and none of its units
+   * moved on the last tick (the line stands). `met`: the other side has started its first attack (with the First Cut
+   * live, that is the first cut; with `draw.off`, the swing that would have been one). `{ engaged }`: a unit of this
+   * side's group `engaged` has started an attack or been attacked. A group whose condition never holds counts as a group
+   * still to come (see `delayMs`).
+   */
+  when?: 'held' | 'met' | { engaged: number };
+  /** With `when`: spawn `lu` behind the frontmost live unit of this side's group `group` (own-side p), else at `p`. */
+  behind?: { group: number; lu: number };
 }
 
 export interface LaneSetup {
@@ -159,6 +174,13 @@ export interface LaneRun {
   focusMax: number;
   /** Item 15 (4.2): First Cuts started (`attackStarted.draw`), cuts caught by a sheathe-window hit, sheathes begun. */
   cuts: number;
+  /**
+   * Item 15 (ruling 5 on push 34's review): units that stood idle in contact for at least {@link IDLE_TICKS}: attack 0
+   * aims at a live enemy troop beyond its reach, no windup is pending, and the unit did not move (A2.7's sticky target
+   * holds a blocked troop that neither swings nor retargets; `docs/requests/wp2-sticky-target-out-of-reach.md`). Each
+   * unit counts once.
+   */
+  idle: number;
   cutsCaught: number;
   sheathes: number;
   /** Spotting shots (`projectileFired.spotted`), Burn ticks and their damage (centi-HP), and HP healed, per side healed. */
@@ -231,8 +253,15 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const spawnGroup = (side: Side, g: LaneGroup, gi: number): void => {
     const want = s.counted?.[side] ?? null;
     const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
+    let p = g.p;
+    if (g.behind !== undefined) {
+      let front = -1;
+      for (const x of ctx.s.units) if (x.hp > 0 && groupOf.get(x.id) === `${side}:${g.behind.group}`) front = Math.max(front, pOf(x.x, side));
+      if (front >= 0) p = Math.max(0, Math.trunc(front / MILLI) - g.behind.lu);
+    }
     for (let i = 0; i < members; i += 1) {
-      const u = devSpawn(sim, side, g.card, { p: g.p, level });
+      const u = devSpawn(sim, side, g.card, { p, level });
+      groupOf.set(u.id, `${side}:${gi}`);
       fielded[side][u.card] = (fielded[side][u.card] ?? 0) + 1;
       if (g.charged === true) fillRunUp(ctx, u.id);
       if (want === null || want.includes(gi)) {
@@ -241,13 +270,22 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       }
     }
   };
-  /** The groups still to come (a `delayMs`), by side, with the tick they spawn at. */
+  /** The groups still to come (a `delayMs` or a `when`), by side, with the tick they spawn at (`when`: never by time). */
   const pending: { side: Side; g: LaneGroup; gi: number; tick: number }[] = [];
   for (const side of [0, 1] as const) {
     s.groups[side].forEach((g, gi) => {
-      if ((g.delayMs ?? 0) > 0) pending.push({ side, g, gi, tick: Math.ceil(((g.delayMs ?? 0) * TICKS_PER_SEC) / 1000) });
+      if (g.when !== undefined) pending.push({ side, g, gi, tick: Number.MAX_SAFE_INTEGER });
+      else if ((g.delayMs ?? 0) > 0) pending.push({ side, g, gi, tick: Math.ceil(((g.delayMs ?? 0) * TICKS_PER_SEC) / 1000) });
     });
   }
+  /** The `when` conditions seen so far: the sides that attacked; the groups engaged, as `side:group`; the lines standing. */
+  const struck: [boolean, boolean] = [false, false];
+  const engagedGroups = new Set<string>();
+  const standing: [boolean, boolean] = [false, false];
+  const groupOf = new Map<number, string>();
+  const lastX = new Map<number, number>();
+  const idleRun = new Map<number, number>();
+  const idled = new Set<number>();
   for (const side of [0, 1] as const) {
     const st = ctx.s.sides[side];
     st.lastStand = 'used';
@@ -258,7 +296,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     }
     (s.turrets?.[side] ?? []).forEach((card, mount) => devPlaceTurret(sim, side, mount, card, level));
     s.groups[side].forEach((g, gi) => {
-      if ((g.delayMs ?? 0) <= 0) spawnGroup(side, g, gi);
+      if ((g.delayMs ?? 0) <= 0 && g.when === undefined) spawnGroup(side, g, gi);
     });
   }
   const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
@@ -286,6 +324,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     rampages: 0,
     focusMax: 0,
     cuts: 0,
+    idle: 0,
     cutsCaught: 0,
     sheathes: 0,
     spotted: 0,
@@ -304,9 +343,16 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   let riders: { side: Side; card: CardId; left: number } | null = null;
   const max = s.seconds * TICKS_PER_SEC;
   while (sim.state.tick < max && !sim.state.outcome) {
+    const due = (q: { side: Side; g: LaneGroup; tick: number }): boolean => {
+      const w = q.g.when;
+      if (w === undefined) return sim.state.tick >= q.tick;
+      if (w === 'held') return standing[q.side === 0 ? 1 : 0];
+      if (w === 'met') return struck[q.side === 0 ? 1 : 0];
+      return engagedGroups.has(`${q.side}:${w.engaged}`);
+    };
     for (let i = pending.length - 1; i >= 0; i -= 1) {
       const q = pending[i];
-      if (q && sim.state.tick >= q.tick) {
+      if (q && due(q)) {
         spawnGroup(q.side, q.g, q.gi);
         pending.splice(i, 1);
       }
@@ -359,6 +405,11 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           }
           if (e.focus !== undefined && e.focus > run.focusMax) run.focusMax = e.focus;
           if (e.draw === true) run.cuts += 1;
+          if (side !== undefined) struck[side] = true;
+          for (const id of [e.id, e.targetId]) {
+            const gk = groupOf.get(id);
+            if (gk !== undefined) engagedGroups.add(gk);
+          }
           break;
         }
         case 'drawCaught':
@@ -432,6 +483,32 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           break;
       }
     }
+    // the lines that stand (every group spawned, nobody moved) and the units idle in contact (ruling 5)
+    for (const side of [0, 1] as const) {
+      let moved = false;
+      let any = false;
+      for (const u of ctx.s.units) {
+        if (u.side !== side || u.hp <= 0 || u.fort) continue;
+        any = true;
+        if (lastX.get(u.id) !== u.x) moved = true;
+      }
+      standing[side] = any && !moved && !pending.some((q) => q.side === side);
+    }
+    for (const u of ctx.s.units) {
+      if (u.hp <= 0 || u.fort) continue;
+      const st = u.attacks[0];
+      const r = ctx.rules.unitList[u.ci];
+      const t = st !== undefined && st.targetId > 0 ? ctx.s.units.find((x) => x.id === st.targetId) : undefined;
+      const a = r?.attacks[0];
+      const out = r !== undefined && a !== undefined && t !== undefined && t.hp > 0 && !t.fort && st?.impactTick === 0 && edgeDist(u.x, r.half, t.x, ctx.rules.unitList[t.ci]?.half ?? 0) > rangeOf(ctx, u, a);
+      const n = out && lastX.get(u.id) === u.x ? (idleRun.get(u.id) ?? 0) + 1 : 0;
+      idleRun.set(u.id, n);
+      if (n >= IDLE_TICKS && !idled.has(u.id)) {
+        idled.add(u.id);
+        run.idle += 1;
+      }
+    }
+    for (const u of ctx.s.units) lastX.set(u.id, u.x);
     left[0] = 0;
     left[1] = 0;
     for (const u of ctx.s.units) {
