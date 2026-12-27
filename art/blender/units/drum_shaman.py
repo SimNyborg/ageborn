@@ -19,7 +19,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           a new stone on the drum at the end
   hit     moves.hit_v2 light (C3): knocked back and down, never up
   die     deaths_v3 "d3.rock" (C9, C10): sits down hard on his rump, rolls back over the drum with the feet in the
-          air, rocks forward and settles reclined, still hugging the drum; the stick flies off
+          air, rocks a little way forward and sinks back to rest on his back, still hugging the drum; the stick flies off
 Details: a bone spiral painted on the drum shell, bead strings hanging off the drum, belt
 rattles, face kit eyes and mouths.
 """
@@ -484,14 +484,16 @@ def _hit(k):
 
 
 # die (C9, C10): deaths_v3 "d3.rock". The hunched old man sits down hard on his rump, rolls back over the drum (his
-# round middle) with the feet in the air, rocks forward again and settles reclined, both arms round the drum; the
+# round middle) with the feet in the air, rocks a little way forward and sinks back onto his back, both arms round the drum; the
 # stick leaves his fist as he rolls and falls on its own arc. Not the Bolas Thrower's wobble-and-sit: no wobble, a
-# roll and a rock instead of a slump
+# roll and a rock instead of a slump. The rock decays (R5 review): he rolls onto his shoulders, rocks a little way
+# forward and sinks back to rest on his back, his weight on the ground, rather than sitting back up unsupported
 DIE_NAME = "d3.rock"
+DIE_OVER = {6: dict(r=50.0, q=0.02), 7: dict(r=61.0, q=-0.03)}
 DIE_CZ = 24.0
 # his back is long and his cloak hangs below the seat, not the Friar's ball: settle each rolled pose onto the ground
 # (measured: the lowest point of the body per pose, 0 = on the ground)
-DIE_DZ = [0.0, 0.0, 0.0, 2.0, -2.0, -5.6, -2.7, -2.2]
+DIE_DZ = [0.0, 0.0, 0.0, 2.0, -2.0, -5.6, -1.6, -2.0]
 DIE_TEMPO = D3.M.tempo_for(SLUG, "die", DIE_NAME)
 STICK_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-32.0, 30.5), v0=(-40.0, 60.0), floor_z=2.6,
                           r0=140.0, spin_dps=-300.0, g=1500.0, bounce=0.18, lie_at=90.0, lie_every=180.0)
@@ -500,7 +502,7 @@ STICK_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-32.0, 30.5), v0
 def _die(k):
     def extra(kk, ctx):
         sit = ctx["sit"]
-        roll = max(0.0, D3.V3[DIE_NAME]["poses"][kk]["r"] - 10.0) / 52.0
+        roll = max(0.0, D3.pose(DIE_NAME, kk, DIE_OVER)["r"] - 10.0) / 52.0
         out = {
             # the knees ride up as he rolls (legs out straight would widen the sheet past its budget)
             "thigh_r": {"r": 46.0 * roll}, "shin_r": {"r": -64.0 * roll},
@@ -515,7 +517,7 @@ def _die(k):
             out = merge(out, {"stick": {"hide": True}, "stick_loose": {"show": True, "x": x, "z": z, "r": r}})
         return out
     base = {j: v for j, v in stance().items() if j not in ("arm_l", "fore_l")}
-    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_l", "fore_l"),
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_l", "fore_l"), over=DIE_OVER,
                     face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
                                         merge(F.expr("o"), {"brow": {"z": 1.4}}) if kk < c else
                                         F.expr("spiral", "tongue")))
@@ -523,8 +525,9 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {3: [M.ground_dust(land, size_lu=9.0, seed=37, puffs=5, spread=1.4)]}
-    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=37, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                        over=DIE_OVER)
 
 
 def clips():

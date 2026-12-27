@@ -101,21 +101,32 @@ def seq(name):
     return list(V3[name]["seq"])
 
 
-def path(name):
+def pose(name, k, over=None):
+    """Unique pose k of path `name`, with a unit's own per-pose changes `over` ({k: {channel: value}}) laid on top.
+    The override is opt-in per troop and never changes the path's timing table (push 20: the Drum Shaman's rock)."""
+    b = V3[name]["poses"][k]
+    return dict(b, **over[k]) if over and k in over else b
+
+
+def path(name, over=None):
     """The body angles per unique pose (die_meta_v2's strobe measure)."""
-    return [dict(r=p["r"], rx=p.get("rx", 0.0), rz=p.get("rz", 0.0)) for p in V3[name]["poses"]]
+    out = []
+    for k in range(len(V3[name]["poses"])):
+        p = pose(name, k, over)
+        out.append(dict(r=p["r"], rx=p.get("rx", 0.0), rz=p.get("rz", 0.0)))
+    return out
 
 
 def contact_pose(name):
     return V3[name]["seq"][M.table("die", name)["contact"]]
 
 
-def die_v3(k, name, center_z, lie_z, height, kneel_lu=None, seat_z=None, dist=1.0, lift=1.0):
+def die_v3(k, name, center_z, lie_z, height, kneel_lu=None, seat_z=None, dist=1.0, lift=1.0, over=None):
     """The body channels of unique pose k. `center_z`: the belly above the feet (the pivot of the "center" paths);
     `lie_z`: the lying body's centre (a lying "feet" path is lifted onto its thickness by it); `seat_z`: the pivot of
     a sitting body that keels over (default a third of `center_z`); `lift` scales the blast's air, `dist` the travel."""
     v = V3[name]
-    b = v["poses"][k]
+    b = pose(name, k, over)
     sc = M._clamp(height / 68.0, 0.7, 1.4)
     x = b["x"] * sc * dist
     rx, rz = b.get("rx", 0.0), b.get("rz", 0.0)
@@ -148,10 +159,10 @@ def die_v3(k, name, center_z, lie_z, height, kneel_lu=None, seat_z=None, dist=1.
     return M.body_about((0, 0, center_z), x=x, z=z, r=b["r"], rx=rx, rz=rz, q=b["q"], s=b.get("s", 1.0))
 
 
-def land_x(name, center_z, height, dist=1.0):
+def land_x(name, center_z, height, dist=1.0, over=None):
     """Where the landed body's middle lies (lu from the feet), for the dust poof on the contact step."""
     v = V3[name]
-    b = v["poses"][contact_pose(name)]
+    b = pose(name, contact_pose(name), over)
     x = b["x"] * M._clamp(height / 68.0, 0.7, 1.4) * dist
     if v["pivot"] == "feet":
         x -= center_z * math.sin(math.radians(b["r"] + REEL * b.get("rx", 0.0) * (1 if b.get("rz") else 0)))
@@ -160,17 +171,17 @@ def land_x(name, center_z, height, dist=1.0):
     return x
 
 
-def ctx(k, name):
+def ctx(k, name, over=None):
     v = V3[name]
-    b = v["poses"][k]
+    b = pose(name, k, over)
     return {"flail": v["flail"][k], "knees": v["knees"][k], "sit": b.get("sit", 0.0), "pose": b}
 
 
-def limbs(k, name, side=1.0):
+def limbs(k, name, side=1.0, over=None):
     """The limbs of a standard biped (thigh_*, shin_*, arm_*, fore_*, torso, head, hips) through pose k, each path its
     own way. Merge it over the stance; add the props."""
     v = V3[name]
-    b = v["poses"][k]
+    b = pose(name, k, over)
     f, kn, sit = v["flail"][k], v["knees"][k], b.get("sit", 0.0)
     seat = {"hips": {"z": -12.0 * sit}, "thigh_r": {"r": 82 * sit}, "shin_r": {"r": -20 * sit},
             "thigh_l": {"r": 80 * sit}, "shin_l": {"r": -16 * sit}}
@@ -232,14 +243,14 @@ def _death_face(k, contact):
 
 
 def biped(k, name, stance, height, extra=None, center_z=27.0, lie_z=10.0, seat_z=None, kneel_lu=None, dist=1.0,
-          lift=1.0, skip=(), side=1.0, face=None):
+          lift=1.0, skip=(), side=1.0, face=None, over=None):
     """A biped's pose k on path `name`, with the standard limbs and the kit's faces (as biped_v2.die_d1v2 does for
     the D1 v2 paths); `extra(k, ctx)` adds the props, `skip` the limb joints the unit poses itself, `face(k,
     contact)` the kit's own death faces."""
-    lm = {j: val for j, val in limbs(k, name, side).items() if j not in skip}
-    pose = merge(stance, die_v3(k, name, center_z, lie_z, height, kneel_lu=kneel_lu, seat_z=seat_z, dist=dist,
-                                lift=lift), lm, extra(k, ctx(k, name)) if extra else {})
-    return merge(pose, (face or _death_face)(k, contact_pose(name)))
+    lm = {j: val for j, val in limbs(k, name, side, over).items() if j not in skip}
+    out = merge(stance, die_v3(k, name, center_z, lie_z, height, kneel_lu=kneel_lu, seat_z=seat_z, dist=dist,
+                               lift=lift, over=over), lm, extra(k, ctx(k, name, over)) if extra else {})
+    return merge(out, (face or _death_face)(k, contact_pose(name)))
 
 
 def step_times(name, tempo):
@@ -250,7 +261,7 @@ def prop_fall(name, tempo, detach, start, v0, floor_z, **kw):
     return M.prop_fall(name, tempo, detach, start, v0, floor_z, seq=seq(name), **kw)
 
 
-def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, overlays=None, stars_lu=None, tempo=None):
+def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, overlays=None, stars_lu=None, tempo=None, over=None):
     """The `die` Clip on one of these paths (8 unique poses, the path's sequence and strobe measure)."""
-    return M.die_clip(poses, name, slug, height_lu, land_x_lu=land_x_lu, path=path(name), overlays=overlays,
+    return M.die_clip(poses, name, slug, height_lu, land_x_lu=land_x_lu, path=path(name, over), overlays=overlays,
                       stars_lu=stars_lu, seq=seq(name), tempo=tempo)

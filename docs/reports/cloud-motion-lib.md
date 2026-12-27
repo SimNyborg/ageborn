@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 09e056b3** (push 19: the R5 release review's two majors, the Wooden Horse and Matriarch deaths). See "Push 19".
+**READY FOR REVIEW: 1a7373dc** (push 20: the R5 review's batch 3 minors and the push 19 nits). See "Push 20".
 
 
 
@@ -15,6 +15,113 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 20: the R5 review's batch 3 minors and the push 19 nits
+
+One push, as asked. Content commit `1a7373dc`. main-ipy06f merged first (27972e5d) and again before the tests (3a8f22ee, still its head at the push). 13 troops re-rendered
+once each (two in parallel), plus a second render of the Cretan Archer after a ground probe found his bow hand
+under the ground on one key.
+
+**`d1.fell` falling backward (Cretan Archer, Atlatl Thrower).** I checked every `d1.fell` user. The library path is
+the backward felled post (`deaths_v3.py`: "the rigid fall backward ... timber's mirror"), and the Atlatl Thrower, the
+Warhammer Sergeant, the Bulldog Sergeant, the Alpine Climber and the Wall Gunner all say in their own files that they
+go over backward onto the back. They render as specified, so I left them. The Cretan Archer was the real fault: his
+file and my batch 3 report said "forward onto his face", but he used the backward path. He now keeps `d1.fell`'s
+timing table and only his body angles change (a new opt-in `over` argument in `deaths_v3`, see below): he
+jackknifes at the waist, teeters forward and goes over stiff onto his face, the bow arm thrown ahead. It is not the
+Phalangite's `d1.timber`, because the waist fold comes first. Die meta changes, timing does not.
+
+**Drum Shaman (`d3.rock`).** He now rolls onto his shoulders (pose 5, 62 degrees), rocks a little way forward (50)
+and sinks back to rest on his back (61), measured onto the ground on every key. The rock decays; he no longer sits
+back up to 46 degrees on nothing. The Aulos Piper, Bronze's other `d3.rock` troop, is unchanged (the override is per
+troop).
+
+**Rockfall Shaman (`d3.sag`).** The library's -49 degree fold tipped his short round body onto its front edge with
+nothing under it. He now folds only as far as his seat carries him (-33, -36), slumped against the upright staff,
+his seat on the ground; re-measured.
+
+**Elk Chieftain and Amazon Rider.** Each rider now has one key in the air between the mount and the ground. The chief
+is thrown clear of the rack, diving, on the key before he lands (he used to sit on the neck on that key). The
+Amazon's key before the landing has her low in the air ahead of the horse's head instead of at the top of the arc,
+so she comes down over two steps.
+
+**Contact dust.** Sabertooth: only the contact pose carries dust now, so the held last key is clean. On the Stone and
+Bronze Epics and Legendaries (Mammoth Matriarch, Elk Chieftain, Sabertooth, Cave Bear, Hydra, Bronze Colossus,
+Legion, Minotaur, Wooden Horse, Amazon Rider) and on the three re-rendered Rares, the baked contact dust is now a
+soft heap: three or four puffs of clearly different sizes, the big one in front, the small ones behind and to the
+sides, lit tops and a thin light rim instead of the hard dark outline (`M.ground_dust(..., soft=True)`, drawn by
+`smear2._dust_soft`). The runtime's `fx.dust_poof` still fires at `groundAtMs` on top. The old style is the default,
+so no other sheet changed. The bead rows on the ~40 earlier commons are left for a later push. The soft style is
+opt-in, so each of those troops can switch to it when it is next rendered.
+
+**Legion sig1 anchors.** The `break_*` clips end on the borrowed core frame `legion_idle_00`. Their last-frame
+anchors (`gladiusTip`, the three shield anchors) are now the core idle key 0's measured values: (32.9, 36.2) and
+(8.6, 23.1), was (32.8, 36.3) and (8.6, 23.2). This is the only change to a signature sheet, and only to its meta
+(both `legion.sig1.x.json` and `.x.hd.json`); its frames and every other clip are untouched. The contract sweep
+lists exactly these three clips.
+
+**Matriarch nit 1 (the kids' hop).** Not changed, on purpose. The sim spawns both Pebblers at her x on the death
+frame (`deaths.ts`), while die key 0 is still on screen. Kids drawn in front of her legs on that key would show four
+kids for about 170 ms, which is the R5 major again. Hidden behind her near legs, they read as "dropped off" with
+never more than two kids, as the review found. A visible hop belongs to the live Pebblers' spawn (a hop-in on
+summoned riders), which is the runtime's, not the sheet's. The `KID_Y` comment now says what the render shows, and
+so does this report: my push 19 text "on the near side of her legs, in view" was wrong.
+
+**Push 19 nit 2 (wording).** My push 19 report said the other core frames differ "by at most 11 scattered pixels".
+That was a count over a 16-level threshold. The full count is thousands of pixels changed by 1 to 22 levels, from
+re-quantising the palette, none of it visible. The same holds here: in the sheets of this push, the non-die frames
+differ only by palette re-quantisation. The two Colossus extras sheets came out of the render with identical meta
+and only such noise, so I restored them from main byte for byte.
+
+**Contract.** Attack, pose and walk clip meta is identical to main in every changed sheet; the sweep's only
+differences are the three Legion sig1 `break_*` anchor sets above. No extras sheet is in the diff except that sig1
+meta. Die meta changes on the Cretan Archer, Drum Shaman, Rockfall Shaman and Amazon Rider (new body angles); the
+others change only die pixels. `check_timing.mjs`: timing unchanged against main (168 units), impact steps agree.
+
+**Gate and whole texels.** The gate figure (`hdSheetPxVsRef`) and each troop's whole decoded HD texels, core plus
+extras sheets (w x h summed), against main and against the tree before batch 3 (5066ff8d):
+
+| Sheet set | Gate | Before batch 3 | Main | Push 20 | vs main | vs before batch 3 |
+|---|---|---|---|---|---|---|
+| Mammoth Matriarch (and Frost) | 1.0000 | 13,076,480 | 14,039,040 | 14,039,040 | +0.0% | +7.4% |
+| Elk Chieftain | 1.0017 | 9,277,440 | 9,926,656 | 9,940,992 | +0.1% | +7.2% |
+| Elk Chieftain (Aurora) | 1.0017 | 9,207,808 | 9,938,944 | 9,953,280 | +0.1% | +8.1% |
+| Sabertooth | 1.0000 | 3,074,048 | 2,928,640 | 2,928,640 | +0.0% | -4.7% |
+| Sabertooth (Fossil) | 1.0000 | 3,074,048 | 2,893,824 | 2,893,824 | +0.0% | -5.9% |
+| Cave Bear | 1.0000 | 6,515,712 | 6,849,536 | 6,849,536 | +0.0% | +5.1% |
+| Drum Shaman | 0.9963 | 2,093,056 | 1,956,864 | 1,949,696 | -0.4% | -6.8% |
+| Rockfall Shaman | 0.9915 | 2,107,392 | 1,931,264 | 1,914,880 | -0.8% | -9.1% |
+| Hydra | 1.0000 | 23,007,232 | 23,171,072 | 23,171,072 | +0.0% | +0.7% |
+| Bronze Colossus (and Obsidian) | 1.0088 | 11,972,608 | 12,693,504 | 12,808,192 | +0.9% | +7.0% |
+| Legion | 1.0000 | 2,248,704 | 2,406,400 | 2,406,400 | +0.0% | +7.0% |
+| Minotaur | 1.0000 | 4,685,824 | 4,829,184 | 4,829,184 | +0.0% | +3.1% |
+| Wooden Horse | 1.0000 | 7,413,760 | 7,401,472 | 7,401,472 | +0.0% | -0.2% |
+| Amazon Rider | 1.0008 | 6,141,952 | 6,535,168 | 6,545,408 | +0.2% | +6.6% |
+| Cretan Archer | 1.0000 | 2,004,992 | 2,025,472 | 2,025,472 | +0.0% | +1.0% |
+
+The review is right that the gate hides it: the big bodies (Matriarch, Elk, Colossus, Cave Bear, Legion, Amazon)
+grew 5-8% in whole texels over batch 3, mostly in the ready loops and extras the gate leaves out. This push adds at
+most 0.9%.
+
+**Library change (opt-in).** `deaths_v3.pose(name, k, over)` and an `over` argument on `die_v3`, `limbs`, `ctx`,
+`biped`, `path`, `land_x` and `die_clip`: a troop can change a path's body angles per pose without touching the
+path's timing table. With `over=None` every function returns exactly what it did, so no other troop changed.
+`M.ground_dust(soft=True)` is opt-in the same way.
+
+**Not mine, filed.** The fling lift and slide (`src/visuals/adapters/atlas.ts`, `src/render/battleView.ts`): a request
+to WP4 and the battle view's owner, `docs/requests/wp4-death-fling-lift.md`.
+
+**Game scale.** Real battles on the capture page (`tools/art/battleCapture.mjs`, 844x390, DPR 2), each troop at level
+1 against level 10 ranged troops of its age, every eighth sim step from just before the death:
+`docs/art-round/motion-lib/p20_falls_844.jpg` (Cretan Archer, Drum Shaman, Rockfall Shaman),
+`p20_riders_844.jpg` (Elk Chieftain, Amazon Rider, Sabertooth) and `p20_dust_844.jpg` (Matriarch, Colossus, Hydra,
+Minotaur, Wooden Horse, Cave Bear). The Cretan Archer lands face down, the Drum Shaman stays down, the Rockfall
+Shaman sits slumped on his seat, the chief is in the air over the rack before he lands. The melee troops die inside
+the enemy crowd, so the Amazon's and the Sabertooth's frames are partly covered; their sheets show the same keys
+clearly. The Legion is a drop 1 card and is not in the live content, so I judged it on its sheet.
+
+**Checks.** `anchors_only.py --units <the 13> --marks --bundles`: 13 of 13 pass, with sheet hashes.
+`gen_unit_manifest`, `unitSheetPixels` regenerated, portrait previews re-packed. Full vitest: 609 files, 11,753 tests pass (3 skipped). typecheck, lint and build clean.
 
 ## Push 19: the R5 release review's two majors (duplicate troops in two deaths)
 

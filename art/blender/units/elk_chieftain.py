@@ -721,10 +721,11 @@ DIE_LIE_Z = 26.0
 FOLD_KNEEL_F = (-14.0, 14.0)
 SPLAY_F = (12.0, 10.0)          # on the belly the forelegs reach out ahead, the hinds fold back
 SPLAY_H = (-10.0, 10.0)
-# the chief, per unique pose (of 8), in the trunk's space: the dive over the neck and the landing ahead
-CHIEF_X = [0.0, 4.0, 12.0, 24.0, 34.0, 38.0, 39.0, 39.0]
-CHIEF_Z = [0.0, 6.0, 10.0, 4.0, -14.0, -22.0, -24.0, -24.0]
-CHIEF_R = [0.0, -8.0, -30.0, -55.0, -80.0, -88.0, -86.0, -86.0]
+# the chief, per unique pose (of 8), in the trunk's space: the dive over the neck and the landing ahead. Pose 3 has
+# him clear of the rack in the air (R5 review: he went from the neck to the ground in one step)
+CHIEF_X = [0.0, 4.0, 12.0, 42.0, 34.0, 38.0, 39.0, 39.0]
+CHIEF_Z = [0.0, 6.0, 10.0, 22.0, -14.0, -22.0, -24.0, -24.0]
+CHIEF_R = [0.0, -8.0, -30.0, -62.0, -80.0, -88.0, -86.0, -86.0]
 CHIEF_DZ = [0.0, 0.0, 0.0, 0.0, 0.0, 6.0, 8.6, 8.6]   # lands him on the ground (measured)
 DIE_DZ = [0.0] * 8
 HIND_DZ = [0.0, 7.2, 8.4, 0.0, 0.0, 0.0, 0.0, 0.0]  # keeps the planted hinds on the ground while the forehand kneels
@@ -778,8 +779,8 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(10.0, size_lu=20.0, seed=91, puffs=6, spread=2.4),
-              M.ground_dust(70.0, size_lu=10.0, seed=92, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(10.0, size_lu=15.0, seed=91, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(70.0, size_lu=8.0, seed=92, puffs=3, spread=1.0, soft=True)]}   # the chief's landing
     path = M.heavy_path(DIE_END)
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,

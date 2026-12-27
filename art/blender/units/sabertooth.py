@@ -534,9 +534,8 @@ def _die_pose(k):
 
 
 def _die_clip():
-    # the dust ploughs up ahead of the chest on the contact, and again where the slide stops
-    ov = {4: [M.ground_dust(26.0, size_lu=10.0, seed=61, puffs=5, spread=1.8)],
-          5: [M.ground_dust(34.0, size_lu=7.0, seed=62, puffs=3, spread=1.2)]}
+    # the dust ploughs up ahead of the chest on the contact (only there: none baked on the held last key)
+    ov = {4: [M.ground_dust(26.0, size_lu=9.0, seed=61, puffs=3, spread=1.3, soft=True)]}   # contact only (R5 review)
     path = M.heavy_path(DIE_END)
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=18.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,

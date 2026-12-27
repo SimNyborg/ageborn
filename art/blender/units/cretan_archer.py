@@ -23,7 +23,7 @@ Animation (cartoon kit v2, built on the Longbowman's draw-and-nock rig):
           string snaps, a twang ring, the bow arm follows through), then reaches back into
           the quiver. The arrow leaves `muzzle` on the release frame.
   hit     moves.hit_v2 light (C3): head snaps back, the cap tip flicks
-  die     deaths_v3 "d1.fell" (C1, C10): shot through, he folds at the waist and falls forward stiffly onto
+  die     deaths_v3 "d1.fell" turned forward (C1, C10): shot through, he jackknifes at the waist and goes over stiff onto
           his face, the bow still in his hand
 """
 import math
@@ -461,26 +461,33 @@ def _hit(k):
     return K2.hit_v2(k, merge(STANCE, spare()), extra=recoil, face_hurt=F.expr("squeeze", "grit"))
 
 
-# die (C1, C10): deaths_v3 "d1.fell". Shot through, he folds at the waist and falls forward stiffly onto his face,
-# the bow still in his hand; the age's only forward fall
+# die (C1, C10): deaths_v3 "d1.fell" turned round. Shot through, he jackknifes at the waist, teeters forward on his
+# toes and goes over stiff onto his face, the bow arm thrown out ahead. The library's d1.fell falls backward (the
+# Atlatl Thrower's felled post); his timing table stays d1.fell's, only the body angles are his own (R5 review: he
+# fell on his back while the card said onto his face). Not the Phalangite's timber: the fold at the waist comes first
 DIE_NAME = "d1.fell"
+DIE_OVER = {0: dict(x=-1.5, r=8.0), 1: dict(x=0.5, r=-6.0), 2: dict(x=1.0, r=-14.0), 3: dict(x=1.0, r=-34.0),
+            4: dict(x=1.0, r=-60.0), 5: dict(x=1.0, r=-90.0), 6: dict(x=1.0, r=-85.0), 7: dict(x=1.0, r=-89.0)}
+FOLD = [0.0, 30.0, 38.0, 30.0, 18.0, 4.0, 8.0, 4.0]      # the jackknife at the waist, straightening as he lands
 DIE_CZ, DIE_LIE = 28.0, 11.0
-DIE_DZ = [0.2, 0.0, 0.2, 0.9, 0.0, 6.6, 0.8, 5.6]
-BOW_ARM = [0.0, 0.0, 0.0, 0.0, -20.0, -50.0, 30.0, 12.0]   # the bow arm stays clear of the ground as he lands      # settles each pose on the ground (measured)
+DIE_DZ = [0.1, 0.6, 1.4, 3.5, 3.6, 9.2, 8.3, 10.4]      # settles each pose on the ground (measured)
+BOW_ARM = [0.0, -10.0, -20.0, -70.0, -70.0, -110.0, -100.0, -104.0]   # the bow arm thrown out ahead of the fall
 
 
 def _die(k):
     def extra(kk, ctx):
-        # the spare arrow drops from his fingers as he goes over
-        return {"body": {"z": DIE_DZ[kk]}, "tail": {"r": 14 * ctx["flail"]}, "arrow_hand": {"hide": kk >= 3},
-                "arm_r": {"r": BOW_ARM[kk]}}
-    return D3.biped(k, DIE_NAME, merge(STANCE, spare()), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+        # the spare arrow drops from his fingers at the blow
+        return {"body": {"z": DIE_DZ[kk]}, "tail": {"r": 14 * ctx["flail"]}, "arrow_hand": {"hide": kk >= 1},
+                "arm_r": {"r": BOW_ARM[kk]}, "torso": {"r": -FOLD[kk]}, "head": {"r": -0.4 * FOLD[kk]}}
+    return D3.biped(k, DIE_NAME, merge(STANCE, spare()), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    over=DIE_OVER)
 
 
 def _die_clip():
-    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=85, puffs=5, spread=1.4)]}
-    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU, over=DIE_OVER)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=85, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       over=DIE_OVER)
 
 
 def clips():

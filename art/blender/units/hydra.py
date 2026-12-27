@@ -586,8 +586,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(10.0, size_lu=18.0, seed=125, puffs=6, spread=2.4),
-              M.ground_dust(60.0, size_lu=10.0, seed=126, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(10.0, size_lu=14.0, seed=125, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(60.0, size_lu=8.0, seed=126, puffs=3, spread=1.0, soft=True)]}
     # six of the eight keys (HEAVY_KEEP6, as the Mammoth Matriarch): the three-headed body is the biggest in the age
     # and its sheet is 4096 px wide; with the ready loop's three frames the eight keys no longer fit it
     path = [dict(p, rx=p["rx"] * ROLL_K[i]) for i, p in enumerate(M.heavy_path(DIE_END))]

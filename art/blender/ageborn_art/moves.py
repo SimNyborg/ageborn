@@ -898,9 +898,13 @@ def unhorsed_path2():
     return [dict(r=UNHORSED["hr"][h], rx=UNHORSED["rx"][h]) for h in UNHORSED_OF2]
 
 
-def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4):
-    """The ground impact in the art (C2): a dust burst along the ground under the landing body."""
-    return {"kind": "dust", "ground": (x_lu, 0.0), "size_lu": size_lu, "puffs": puffs, "seed": seed, "spread": spread}
+def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4, soft=False):
+    """The ground impact in the art (C2): a dust burst along the ground under the landing body. `soft` (opt-in,
+    push 20) draws three or four puffs of different sizes in a heap instead of the row of equal balls."""
+    d = {"kind": "dust", "ground": (x_lu, 0.0), "size_lu": size_lu, "puffs": puffs, "seed": seed, "spread": spread}
+    if soft:
+        d["soft"] = True
+    return d
 
 
 # -- C11 / C12: flyers and vehicles -----------------------------------------------------------------

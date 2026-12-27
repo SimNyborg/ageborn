@@ -295,9 +295,12 @@ def _hit(k):
 # ahead, then folds forward over them until his head hangs above his knees; the staff stays in his fist and leans
 # with him. Not the Beast Caller's drop: a slow slide and a fold, no bounce
 DIE_NAME = "d3.sag"
+# R5 review: the library's deep fold (-49 degrees) tipped his short round body onto its front edge with nothing
+# under it. He folds only as far as his seat carries him and slumps against the upright staff, his weight on the seat
+DIE_OVER = {6: dict(r=-33.0), 7: dict(r=-36.0)}
 DIE_CZ = 26.0
 STAFF_FOLD = -30.0                                       # the staff stays upright as he folds over
-DIE_DZ = [0.0, 2.4, 2.3, 1.9, 0.0, 0.0, 3.9, 4.2]       # settles each pose on the ground (measured)
+DIE_DZ = [0.0, 2.4, 2.3, 1.9, 0.0, 0.0, 2.9, 3.3]       # settles each pose on the ground (measured)
 
 
 def _die(k):
@@ -305,13 +308,14 @@ def _die(k):
         fold = 1.0 if ctx["pose"].get("fold") else 0.0
         return {"staff": {"r": 40 * ctx["sit"] + STAFF_FOLD * fold}, "beads": {"r": 16 * ctx["flail"]},
                 "cloak": {"r": 8 * ctx["sit"]}, "body": {"z": DIE_DZ[kk]}}
-    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ)
+    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, over=DIE_OVER)
 
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {3: [M.ground_dust(land, size_lu=9.0, seed=57, puffs=5, spread=1.4)]}
-    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=57, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                        over=DIE_OVER)
 
 
 def clips():

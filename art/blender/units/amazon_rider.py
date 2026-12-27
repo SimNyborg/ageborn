@@ -594,12 +594,13 @@ def _hit(k):
 # die (item 57 C2, heavy.m) unhorsed forward: she dies at the charge. The horse stumbles at the blow and pitches her
 # forward over its neck in one arc, without a spin (C10), turning face down as she falls; it drops onto its knees
 # (held), then rolls onto its chest and side as she lands flat ahead of it (the contact step; moves.unhorsed2), the
-# sagaris still in her fist
+# sagaris still in her fist. R5 review: the key before the landing has her low in the air ahead of its head, so
+# she comes down over two steps rather than from the top of the arc to the ground in one
 DIE_NAME = "heavy.m"
 R2 = M.unhorsed_rows2
-D_RWX = R2([3.0, 14.0, 34.0, 56.0, 70.0, 72.0, 72.0, 72.0])
-D_RWZ = R2([1.0, 8.0, 22.0, 14.0, -38.0, -33.0, -40.0, -37.0])
-D_RR = R2([-4, -20, -50, -75, -92, -86, -90, -90])
+D_RWX = R2([3.0, 14.0, 34.0, 62.0, 70.0, 72.0, 72.0, 72.0])
+D_RWZ = R2([1.0, 8.0, 22.0, -12.0, -38.0, -33.0, -40.0, -37.0])
+D_RR = R2([-4, -20, -50, -82, -92, -86, -90, -90])
 D_KAL = R2([20, 60, 120, 140, 150, 150, 150, 150])
 D_KAR = R2([10, 40, 90, 120, 140, 140, 140, 140])
 D_KT = R2([-6, -10, 0, 0, 0, 0, 0, 0])
@@ -623,8 +624,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {5: [M.ground_dust(DUST_X[0], size_lu=16.0, seed=SEED, puffs=6, spread=2.2),
-              M.ground_dust(DUST_X[1], size_lu=10.0, seed=SEED + 1, puffs=4, spread=1.4)]}
+    ov = {5: [M.ground_dust(DUST_X[0], size_lu=13.0, seed=SEED, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(DUST_X[1], size_lu=8.0, seed=SEED + 1, puffs=3, spread=1.0, soft=True)]}   # her landing
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=DUST_X[0],
                       path=M.unhorsed_path2(), overlays=ov, stars_lu=HEIGHT_LU * 0.25, seq=M.UNHORSED_SEQ2)
 

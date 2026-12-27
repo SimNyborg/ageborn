@@ -122,7 +122,7 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_02_team": {
    "frame": {
-    "x": 2239,
+    "x": 2236,
     "y": 2615,
     "w": 218,
     "h": 290
@@ -218,7 +218,7 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_04_team": {
    "frame": {
-    "x": 1390,
+    "x": 1387,
     "y": 2615,
     "w": 214,
     "h": 293
@@ -1082,7 +1082,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_04_team": {
    "frame": {
-    "x": 1787,
+    "x": 1784,
     "y": 2615,
     "w": 217,
     "h": 292
@@ -1130,7 +1130,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_05_team": {
    "frame": {
-    "x": 2008,
+    "x": 2005,
     "y": 2615,
     "w": 227,
     "h": 290
@@ -1178,7 +1178,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_06_team": {
    "frame": {
-    "x": 1157,
+    "x": 1154,
     "y": 2615,
     "w": 229,
     "h": 293
@@ -1658,7 +1658,7 @@
   },
   "mammoth_matriarch@frost_matriarch_die_01_team": {
    "frame": {
-    "x": 939,
+    "x": 936,
     "y": 2615,
     "w": 214,
     "h": 300
@@ -1706,7 +1706,7 @@
   },
   "mammoth_matriarch@frost_matriarch_die_02_team": {
    "frame": {
-    "x": 743,
+    "x": 740,
     "y": 2615,
     "w": 192,
     "h": 304
@@ -1754,7 +1754,7 @@
   },
   "mammoth_matriarch@frost_matriarch_die_03_team": {
    "frame": {
-    "x": 402,
+    "x": 399,
     "y": 2615,
     "w": 165,
     "h": 331
@@ -1780,7 +1780,7 @@
    "frame": {
     "x": 2,
     "y": 2615,
-    "w": 396,
+    "w": 393,
     "h": 349
    },
    "rotated": false,
@@ -1788,7 +1788,7 @@
    "spriteSourceSize": {
     "x": 182,
     "y": 208,
-    "w": 396,
+    "w": 393,
     "h": 349
    },
    "sourceSize": {
@@ -1802,7 +1802,7 @@
   },
   "mammoth_matriarch@frost_matriarch_die_04_team": {
    "frame": {
-    "x": 1608,
+    "x": 1605,
     "y": 2615,
     "w": 175,
     "h": 293
@@ -1850,7 +1850,7 @@
   },
   "mammoth_matriarch@frost_matriarch_die_05_team": {
    "frame": {
-    "x": 571,
+    "x": 568,
     "y": 2615,
     "w": 168,
     "h": 317
