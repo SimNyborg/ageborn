@@ -20,6 +20,8 @@ per 8-step cycle, the road wheels turn the same distance; the sim's 1.75 s wind-
             onto its rear road wheels
   hit       vehicle: the hull bounces on its suspension, sparks
   die       D7 wreck: the dish arm snaps and the dish drops, the hull sags nose-down, smoke, X eyes
+  aim       (signatures drop 3, Aimed Shot; a pose sheet) THE HELD CHARGE: the dish tilted on its target and the
+            ball of light pulsing at the spike, A's held extreme and its partner reused (no new pixels)
 """
 import math
 
@@ -337,4 +339,7 @@ def clips():
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    # aim (signatures drop 3, Aimed Shot: the long hold, as the Ghillie Sniper's; a pose sheet, pipeline.POSE_CLIPS): A's
+    # held charge and its partner frame (the hold loop's two steps), slowed to a calm pulse while it waits on its target
+    aim = M.clip("aim", [_a_pose(2), _a_pose(3)], [260, 200], loop=True, reuse={0: ("attack", 2), 1: ("attack", 3)})
+    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684) + [aim])

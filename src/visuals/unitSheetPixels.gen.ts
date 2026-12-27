@@ -228,6 +228,7 @@ export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, r
   'cosmic/star_fighter': { sig: [81408, 21504] },
   'cosmic/void_skimmer': { sig: [372736, 100352] },
   'future/barrier_trooper': { sig: [402432, 104448] },
+  'future/particle_cannon': { sig: [1024, 1024] },
   'gunpowder/cuirassier': { sig2: [1060864, 271360] },
   'gunpowder/cuirassier@parade_cuirassier': { sig2: [1060864, 271360] },
   'gunpowder/dragoon': { sig2: [749056, 189952] },
