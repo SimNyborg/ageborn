@@ -1,7 +1,7 @@
 # Cloud report: item 61, P4 (Army, Card detail and Album)
 
 **Til ejeren:**
-Army har nu én alderslinje "‹ Stone Age ›" i stedet for en række faner, og Fortryd og Auto-udfyld vises kun, når de kan gøre noget.
+Army har nu én alderslinje "‹ Stone Age ›" i stedet for en række faner, og Fortryd og Auto-udfyld vises kun, når de kan gøre noget (runde 1: kortpuljen på telefon er hel igen, og tekster passer i deres felter).
 Kortsiden viser højst Opgrader, Brug og Lav kopi; "Vis odds" er væk, og et kort, du mangler, viser Lav som hovedknap og hvor det findes.
 Album har én aldersvælger og Filtre i stedet for 16 knapper; alt kan stadig nås, bare med færre knapper på skærmen.
 
@@ -15,7 +15,7 @@ correction (Army returning stays at 19 before, so Undo shows only after a change
   tap says how the next age opens. Ages are read from content (`ageSteps`, `fillableSlots` in `model/plan.ts`). The
   deck switch without the pencil, Undo only after a change, Auto-fill only while an owned card could fill an empty
   slot, and More (Who beats whom, Rename deck, Copy from). Back and "More ages" are gone.
-- **Army board:** slot names on phones (12 px bold, wrapping to two lines), the advisor's warning in words with a 44 px hit, "Average level
+- **Army board:** slot names on desktop only (round 1, see below), the advisor's warning in words with a 44 px hit, "Average level
   3.9", the locked Fort slot as "War Path Bronze 4", "or", trophy, "400" at 12 px, and one "Album · 8/34 found" button
   in place of the Locked line and the Album button.
 - **Army first open** (first visit before the onboarding is done): the board, the hint and the tabs only, until the
@@ -45,7 +45,7 @@ Other screens from the plan's list: q-m12 21 → 14, q-m13 20 → 13, q-m14 3 �
 
 - Counts on the stepper and the line under the name count only slots an owned, unplaced card could fill; empty slots
   are named before advice.
-- Auto-fill shows while any reached age has a fillable slot (it fills every age), not only the shown age.
+- Auto-fill shows only while the age on screen has a fillable slot (round 1; it was any reached age).
 - First open = first visit while `tutorial.step < 4` and `ui-seen.army` unset; the first change or leaving sets it.
 - Copy from runs in place in the More sheet (existing copy, toast and Undo); Rename opens the existing deck sheet.
 - The desktop keeps the locked grid under the Album row (tiles, no chrome); phones show the silhouettes inside it.
@@ -53,8 +53,8 @@ Other screens from the plan's list: q-m12 21 → 14, q-m13 20 → 13, q-m14 3 �
   under Reduce motion and during a signature beat.
 - The Album's glide starts after the age sheet has closed: started at once, the focus returning mid-glide stopped the
   smooth scroll and the landing check finished it instantly (the e2e glide test caught it).
-- Slot names on phones are 12 px, not the plan's 11 px: `ui-budget` allows 11 px only inside a `[data-tag]`, and the
-  name lives in the shared `CardTile` (not mine). At 12 px they wrap to two lines inside the slot.
+- Slot names stay off the band on phones (round 1): 11 px fails `ui-budget` outside a `[data-tag]` (the name lives in
+  the shared `CardTile`), and one 12 px line still made the band 22 px taller and cut the pool's first row.
 - `ui.card.craftUnlock` now reads "Unlocks this card" (it sits under Craft's price).
 
 ## Strings
@@ -109,4 +109,24 @@ album-age-picker (all 844x390, 256 colours).
 
 None.
 
-READY FOR REVIEW 54bd8ab
+
+## Round 1 (feedback FIX on b8e5a2a0)
+
+- **Finding 1 (pool cut at the fold):** slot names are hidden on the band on phones again. Measured at 844x390: band
+  111 px (base 113, my round 0 146), the first pool tile ends at 321 of the pool's 330 (base 323); at 667x375 band 91,
+  tile 301 of 315. No slot name can wrap or clip on phones, since none show.
+- **Finding 2 (advisor "Only..." on desktop):** the advisor chip wraps to two lines on every size; "Average level"
+  takes two lines at most at caption size. At 1280x720 and 844x390 "Only 3 troops" is whole.
+- **Finding 3 (Fort routes over the border):** the locked Fort slot drops its "Fort" label on phones (padlock and the
+  group title name it) and clips to its box; below 720 px wide it keeps the padlock and the trophy route only, and a
+  tap says both routes. Inside the slot at 844x390 and 667x375.
+- **Nit 6:** Auto-fill shows only while the age on screen has a fillable slot.
+- **Nit 5:** request sent: `docs/requests/item61-p4-skin-options-tile.md` (SkinOptions `data-tile`).
+- **Nit 4 (age list from the stepper name)** left for the orchestrator / owner, as the review suggests. **Nit 7**
+  (`flow2.mjs`) is the orchestrator's script.
+- New e2e checks in `simple-army.spec.ts`: the first pool tile inside the pool and no clipped slot name at 844x390 and
+  667x375; the Fort routes inside their slot at both; the advisor text unclipped at 844x390 and 1280x720.
+- Runs: typecheck, lint, the touched unit tests (143), and e2e `simple-army`, `army`, `forts` plus every army, Army
+  and Fort `ui-budget` row: 62 passed. Chrome counts unchanged (Army 12 / 14 in `army-warn`, header 6 / 7).
+
+READY FOR REVIEW 5aee1e0
