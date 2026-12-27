@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
+import { installFirstGuard } from './tools/preview/installFirst';
 
 /**
  * The service packages `src/app/services.ts` imports dynamically at boot (B5 service swap). The browser
@@ -70,17 +71,43 @@ function nonBlockingStyles(): Plugin {
   };
 }
 
+/**
+ * The owner preview (`npx vite build --mode preview`, docs/decisions.md "Owner preview"): the same game with the dev URL
+ * switches on (`src/app/devSwitches.ts`), served from /ageborn/preview/ next to the live game. It builds into
+ * `dist-preview/` (the Pages workflow copies it to `dist/preview/`), without source maps (they would double the
+ * site's size for nothing the owner uses), and its page tells search engines to stay away.
+ */
+const PREVIEW_MODE = 'preview';
+
+function previewNoIndex(): Plugin {
+  return {
+    name: 'ageborn-preview-noindex',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head-prepend' as const }],
+  };
+}
+
 /** GitHub Pages serves the game from /ageborn/ (DESIGN B1). The dev server uses /. */
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview === true ? '/ageborn/' : '/',
-  plugins: [preact(), preloadBootServices(), nonBlockingStyles()],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
-  server: { port: 5173 },
-  preview: { port: 4173 },
-  build: {
-    target: 'es2022',
-    sourcemap: true,
-  },
-}));
+export default defineConfig(({ command, isPreview, mode }) => {
+  const ownerPreview = mode === PREVIEW_MODE && command === 'build';
+  return {
+    base: ownerPreview ? '/ageborn/preview/' : command === 'build' || isPreview === true ? '/ageborn/' : '/',
+    plugins: [preact(), preloadBootServices(), nonBlockingStyles(), ...(ownerPreview ? [previewNoIndex(), installFirstGuard()] : [])],
+    // a build-time constant (src/app/devSwitches.ts): false everywhere but the owner preview, so the branches behind it
+    // fold away in the live build. A bare name, not an `import.meta.env` key: those also land in the env object the
+    // bundle inlines where code reads `import.meta.env` whole, which would change the live build's bytes.
+    define: { __AGEBORN_OWNER_PREVIEW__: JSON.stringify(ownerPreview) },
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    server: { port: 5173 },
+    preview: { port: 4173 },
+    build: {
+      target: 'es2022',
+      sourcemap: !ownerPreview,
+      // The preview's storage install gets a chunk of its own, which the entry imports first, so it runs before every
+      // other module of the game; `installFirstGuard` fails the preview build if it does not (tools/preview/installFirst.ts).
+      ...(ownerPreview ? { outDir: 'dist-preview', rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'ownerPreviewStorage', test: /[\\/]src[\\/]app[\\/]ownerPreviewStorage\.ts$|[\\/]src[\\/]i18n[\\/]preview\.en\.json$/ }] } } } } : {}),
+    },
+  };
+});

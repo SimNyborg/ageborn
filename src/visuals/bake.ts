@@ -300,3 +300,70 @@ export class PartBaker {
     return page;
   }
 }
+
+/** A set of parts baked onto one canvas of its own, sized to fit them (`bakeStrip`). */
+export interface BakedStrip {
+  /** Each part's textures, in the order given (`main` only: no team, over or silhouette textures). */
+  parts: BakedPart[];
+  /** The canvas's bytes (width x height x 4), 0 without a DOM. */
+  bytes: number;
+  /** Lets go of the canvas and its GPU texture. Nothing may draw from the parts afterwards. */
+  destroy(): void;
+}
+
+/**
+ * Bakes parts that come and go together (an age family's drifting clouds; POLISH-PERF D13) onto one canvas of their
+ * own, stacked, the canvas as wide as the widest part: unlike the shared atlas pages it can be let go of on its own, and
+ * it is no bigger than its parts (the bank set's widest cloud, 536 px at DPR 2, took a 1,024 px runtime page, 8 MB with
+ * its CPU copy). Each texture is drawn as `PartBaker` draws a part's `main` (the same transform and padding), so a
+ * sprite shows the same pixels. Parts with team layers draw whole. Without a DOM the textures are empty with the right
+ * bounds.
+ */
+export function bakeStrip(
+  parts: readonly PartDef[],
+  palette: Palette,
+  pxPerLu: number,
+  label: string,
+  canvasFactory: ((w: number, h: number) => HTMLCanvasElement | OffscreenCanvas | null) | undefined = defaultCanvas,
+): BakedStrip {
+  const s = pxPerLu;
+  const sized = parts.map((part) => {
+    const b = partBounds(part);
+    return { part, b, w: Math.ceil((b.maxX - b.minX) * s) + PAD * 2, h: Math.ceil((b.maxY - b.minY) * s) + PAD * 2 };
+  });
+  const width = Math.max(1, ...sized.map((p) => p.w));
+  const height = Math.max(1, sized.reduce((a, p) => a + p.h, 0));
+  const empty = (): BakedStrip => ({
+    parts: sized.map(({ b }) => ({ origin: { x: b.minX - PAD / s, y: b.minY - PAD / s }, bounds: b, main: Texture.EMPTY, team: null, teamStriped: null, over: null, white: Texture.EMPTY })),
+    bytes: 0,
+    destroy: () => undefined,
+  });
+  const canvas = (canvasFactory ?? defaultCanvas)(width, height);
+  const ctx = canvas ? (canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null) : null;
+  if (!canvas || !ctx) return empty();
+  // labelled as a bake page for the dev memory hook (`textureMemory.ts` `memoryKind`)
+  const source = new CanvasSource({ resource: canvas, resolution: 1, label: `bake page strip ${label}` });
+  source.resolution = s;
+  let y = 0;
+  const out = sized.map(({ part, b, w, h }) => {
+    const t = new CanvasTarget(ctx, [s, 0, 0, s, PAD - b.minX * s, y + PAD - b.minY * s]);
+    drawPart(part, t, IDENTITY, { palette, teamColor: null, group: 'all' });
+    const main = new Texture({ source, frame: new Rectangle(0, y / s, w / s, h / s) });
+    y += h;
+    return { origin: { x: b.minX - PAD / s, y: b.minY - PAD / s }, bounds: b, main, team: null, teamStriped: null, over: null, white: Texture.EMPTY };
+  });
+  source.update();
+  let gone = false;
+  return {
+    parts: out,
+    bytes: width * height * 4,
+    destroy: () => {
+      if (gone) return;
+      gone = true;
+      for (const p of out) p.main.destroy(false);
+      source.destroy();
+      canvas.width = 0;
+      canvas.height = 0;
+    },
+  };
+}

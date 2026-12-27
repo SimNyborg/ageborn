@@ -3,8 +3,8 @@
  * Council III and the turret paths on top of whatever the other loaders give (the live content, or a signature
  * drop's), the meta rules bound to it, and a save of the preview's own, started as a copy of the player's.
  *
- * Dev builds only: `buildServices` loads this module behind `import.meta.env.DEV`, so a production build never
- * reaches `@/content/upgradePaths`.
+ * Dev builds and the owner preview only: `buildServices` loads this module behind
+ * `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`, so the live build never reaches `@/content/upgradePaths`.
  */
 import type { CardId, CompiledContent, Side, Sim } from '@/contracts';
 import type { Content } from '@/content/types';

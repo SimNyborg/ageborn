@@ -32,6 +32,21 @@ import { fastForward, pastOnboarding, watchPage, type AgebornDev } from './helpe
 
 /** Decoded image memory a whole Standard War may hold at its peak (MB; 2,484 before G7, about 540 after). */
 const BUDGET_MB = 600;
+/**
+ * Decoded audio a whole Standard War may hold at its most (MB at a 48 kHz context; POLISH-PERF D12): the effect sheets,
+ * the music loops (34 MB a minute of stereo at 44.1 kHz, two at an evolve), the era sheets and the announcer, with the
+ * audio unlocked by a key press at the war's start. Chromium here (44.1 kHz) held at most 192 MB before D12 and 189
+ * after: 206 at 48 kHz. The headroom is for slower machines, where an evolve's two music loops overlap longer.
+ */
+const AUDIO_BUDGET_MB = 240;
+/**
+ * The era sheets (ambience beds and their one-shots) held at once, at most (MB at 48 kHz) while the old era's bed fades:
+ * a compacted sheet (6.0 MB) beside a whole one (8.9 MB), since a bright bed keeps its whole sheet (POLISH-ART's
+ * Gunpowder and Future beds, D12 review). Two whole sheets (17.8 MB, as before D12) do not fit.
+ */
+const ERA_BUDGET_MB = 15.5;
+/** Decoded audio MB at a 48 kHz context (sizes scale with the context's rate). */
+const at48 = (mbAtRate: number, rate: number | null | undefined): number => (rate ? (mbAtRate * 48_000) / rate : mbAtRate);
 
 interface Mem {
   total: number;
@@ -49,7 +64,9 @@ interface Mem {
   /** The memory governor's plan: unit sheets planned HD and 1x, copy changes and the copies it loaded. */
   plan?: { hd: number; sd: number; plannedBytes: number; moves?: number; loads?: { hd: number; sd: number } } | null;
   /** The decoded audio the audio service holds (once a tap unlocked it), outside `total` (MEM follow-up). */
-  audio?: { bytes: number; buffers: number } | null;
+  audio?: { bytes: number; buffers: number; sampleRate?: number | null; bySource?: Record<string, number> } | null;
+  /** Images and audio together (POLISH-PERF D12). */
+  withAudio?: number;
 }
 
 interface Step {
@@ -319,6 +336,10 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   // tens of seconds there (16 s here under load), and Chromium on CI twice found no battle within 60 s while its
   // retry passed (2026-12-22); the war itself has 20 minutes.
   await expect(page.getByTestId('battle')).toBeVisible({ timeout: 180_000 });
+  // A key press unlocks the audio (a gesture; F2 does nothing in the game), so the war's decoded audio counts too
+  // (POLISH-PERF D12): Chromium must report some once the boot sheets have decoded; an engine without audio reports none.
+  await page.keyboard.press('F2');
+  if (test.info().project.name === 'chromium') await expect.poll(async () => (await step(page, 0)).mem.audio?.bytes ?? 0, { timeout: 60_000 }).toBeGreaterThan(0);
   // The opening at real speed: the troops both sides train first draw from their sheets (a slow
   // software-rendered engine plays a few game seconds a minute, hence the long wait).
   await expect.poll(async () => (await step(page, 0)).battle?.units ?? 0, { timeout: 120_000, intervals: [250] }).toBeGreaterThanOrEqual(2);
@@ -341,8 +362,13 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   let webFirst: { rss: number; anon: number; tick: number } | null = null;
   let topSmaps = '';
   let smapsAt = 0;
-  // the decoded audio at the image peak and at most
+  // the decoded audio at the image peak and at most (and what it held then: MB by sheet and file)
   let audioTop = 0;
+  let audioTopBy: Record<string, number> = {};
+  let audioRate: number | null = null;
+  // the era sheets held at once, at most (MB, at the context's rate), and images and audio together at most
+  let eraTop = 0;
+  let withAudioTop = 0;
   const webLine = (): string =>
     web && webTop ? `content process ${Math.round(web.rss)} MB (anon ${Math.round(web.anon)}) at tick ${web.tick}, at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}` : 'content process not seen';
   // (a browser that goes away closes its pages too)
@@ -364,7 +390,13 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
           smapsAt = w.rss;
         }
       }
-      audioTop = Math.max(audioTop, s.mem.audio?.bytes ?? 0);
+      if ((s.mem.audio?.bytes ?? 0) > audioTop) {
+        audioTop = s.mem.audio?.bytes ?? 0;
+        audioTopBy = s.mem.audio?.bySource ?? {};
+      }
+      audioRate = s.mem.audio?.sampleRate ?? audioRate;
+      eraTop = Math.max(eraTop, Object.entries(s.mem.audio?.bySource ?? {}).reduce((a, [k, v]) => (k.startsWith('era_') ? a + v : a), 0));
+      withAudioTop = Math.max(withAudioTop, s.mem.withAudio ?? 0);
       if (i % 10 === 0 || s.battle.phase === 'ended') await warProbe(page, label, s);
       for (const src of [...(s.mem.sheets?.sources ?? []), ...(s.mem.sheets?.sdSources ?? [])]) if (src.includes('@')) skinSheets.add(src);
       top = Math.max(top, ...s.battle.ages);
@@ -389,13 +421,15 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   const first = webFirst ? `${Math.round(webFirst.rss)} MB (anon ${Math.round(webFirst.anon)}) at tick ${webFirst.tick}, ` : '';
   const end = web && web !== webTop ? `, ${Math.round(web.rss)} MB (anon ${Math.round(web.anon)}) at the end` : '';
   const proc = webTop ? `; content process ${first}at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}${topSmaps ? ` (smaps: ${topSmaps})` : ''}${end}` : '';
-  const audio = last?.audio ? `; decoded audio ${mb(peak?.audio?.bytes ?? 0)} MB at the image peak, at most ${mb(audioTop)} MB, ${mb(last.audio.bytes)} MB (${last.audio.buffers} buffers) at the end` : '';
+  const audio = last?.audio ? `; decoded audio ${mb(peak?.audio?.bytes ?? 0)} MB at the image peak, at most ${mb(audioTop)} MB (${Object.entries(audioTopBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.replace(/^.*\//, '')} ${v}`).join(', ')}), ${mb(last.audio.bytes)} MB (${last.audio.buffers} buffers) at the end, at ${audioRate ?? '?'} Hz; era sheets at most ${eraTop.toFixed(1)} MB at once; images and audio at most ${mb(withAudioTop)} MB` : '';
   const note = `${label}: peak ${mb(peak?.total ?? 0)} MB (cpu ${mb(peak?.cpu ?? 0)}, gpu ${mb(peak?.gpu ?? 0)}), ${peak?.sheets?.loaded ?? 0} unit sheets${peak?.sheets?.sd ? ` + ${peak.sheets.sd} 1x` : ''}, last age index ${top}${kinds}${plan}${fallbacks}${loads}${proc}${audio}${skins}`;
   test.info().annotations.push({ type: 'memory', description: note });
   console.log(`[memory] ${test.info().project.name}: ${note}`);
   // the match went through several evolves (Gunpowder or later), so the budget covers them
   expect(top).toBeGreaterThanOrEqual(3);
   expect(mb(peak?.total ?? Infinity)).toBeLessThanOrEqual(BUDGET_MB);
+  expect(at48(mb(audioTop), audioRate)).toBeLessThanOrEqual(AUDIO_BUDGET_MB);
+  expect(at48(eraTop, audioRate)).toBeLessThanOrEqual(ERA_BUDGET_MB);
   // no turret and no base is still drawn by its stand-in at the end (one made before its sheet was in is made again
   // from it once it lands; one still standing in now would have kept it)
   const still = { turrets: fb?.turretsNow ?? 0, bases: fb?.basesNow ?? 0 };

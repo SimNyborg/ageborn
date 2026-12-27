@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 
 /** Unit, integrity and benchmark tests run in Node. Playwright specs (tests/e2e) are excluded. */
 export default defineConfig({
+  // the owner preview's build flag (vite.config.ts, src/app/devSwitches.ts): the tests run as the live game does
+  define: { __AGEBORN_OWNER_PREVIEW__: 'false' },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -14,6 +14,14 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  # The owner preview (docs/decisions.md, "Owner preview"): the release candidate, built with the dev URL switches on and
+  # served at /ageborn/preview/ next to the live game. A manual run of this workflow refreshes it from the branch head.
+  PREVIEW_REF: main-ipy06f
+  # GitHub Pages takes a site of at most 1 GB. The preview joins this deploy only if live plus preview stays under this
+  # budget (in MB; about 340 + 315 today), so neither one growing can push a deploy over the limit. 0 turns it off.
+  SITE_BUDGET_MB: 950
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,6 +39,52 @@ jobs:
             mkdir -p dist
             cp placeholder/index.html dist/index.html
           fi
+
+      # The owner preview. Every step below may fail without failing the job: the live game above deploys either way,
+      # and a failed preview step only leaves /ageborn/preview/ out of this deploy. Each has a timeout, so a step that
+      # hangs counts as failed too instead of holding the job until GitHub's six-hour limit.
+      - name: Check out the owner preview's branch
+        id: preview_checkout
+        if: env.SITE_BUDGET_MB != '0'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PREVIEW_REF }}
+          path: preview-src
+      - name: Build the owner preview
+        id: preview_build
+        if: steps.preview_checkout.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        working-directory: preview-src
+        run: |
+          # an older head without the preview mode would build a second live game under the wrong base: skip it
+          grep -q "mode === PREVIEW_MODE" vite.config.ts || { echo "::warning::$PREVIEW_REF has no preview build mode yet"; exit 1; }
+          npm ci
+          npx vite build --mode preview
+          test -f dist-preview/index.html
+      - name: Add the owner preview to the site
+        if: steps.preview_build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          live_mb=$(du -sm dist | cut -f1)
+          preview_mb=$(du -sm preview-src/dist-preview | cut -f1)
+          echo "Live site: ${live_mb} MB. Owner preview: ${preview_mb} MB. Budget: ${SITE_BUDGET_MB} MB."
+          if [ $((live_mb + preview_mb)) -gt "$SITE_BUDGET_MB" ]; then
+            echo "::warning::Live plus preview is $((live_mb + preview_mb)) MB, over ${SITE_BUDGET_MB} MB; this deploy leaves the preview out."
+            exit 0
+          fi
+          # A move within one file system is a single rename, so dist/ never holds a partial preview, even if this step
+          # fails or times out. Anything else (no rename possible) leaves dist/ as the live build made it.
+          if [ -e dist/preview ] || [ "$(stat -c %d dist)" != "$(stat -c %d preview-src/dist-preview)" ]; then
+            echo "::warning::dist/preview already exists or is on another file system; this deploy leaves the preview out."
+            exit 1
+          fi
+          mv -T preview-src/dist-preview dist/preview
+          echo "Site with the owner preview: $(du -sm dist | cut -f1) MB, $(find dist -type f | wc -l) files."
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

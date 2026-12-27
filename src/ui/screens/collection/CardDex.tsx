@@ -33,6 +33,7 @@ import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
 import { browserEnv, sectionTop, startJump } from './albumJump';
+import { stripScrollFor } from './chipStrip';
 import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
@@ -100,7 +101,12 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     return () => ro.disconnect();
   }, []);
 
-  // The age chip of the section at the top lights up while scrolling (rAF-throttled, passive).
+  // The running age-chip jump, if any: its stop function (see `jump`).
+  const cancelJump = useRef<(() => void) | null>(null);
+
+  // The age chip of the section at the top lights up while scrolling (rAF-throttled, passive). While a chip jump runs,
+  // the tapped chip stays lit: the jump's instant pre-jump lands in the age before the target and its glide crosses
+  // into the target, and lighting each on the way slid the chip strip there and back under the finger (album-hang).
   useLayoutEffect(() => {
     const box = root.current;
     const scroller = box?.closest?.('.ui-screen__body') as HTMLElement | null;
@@ -108,6 +114,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     let raf = 0;
     const check = () => {
       raf = 0;
+      if (cancelJump.current) return;
       const top = (bar.current?.getBoundingClientRect().bottom ?? 0) + 8;
       let cur: AgeId | null = null;
       for (const sec of Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'))) {
@@ -126,13 +133,20 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     };
   }, [f]);
 
-  // Keep the lit chip in view inside its strip.
+  // Keep the lit chip in view inside its strip: the strip moves only when the lit chip is out of view, and then centres
+  // it. Centring it on every change slid every chip whenever the album crossed a section, the one about to be tapped
+  // included (album-hang, chipStrip.ts).
   useLayoutEffect(() => {
     const strip = chips.current;
     const on = strip?.querySelector?.(`[data-dex-chip="${inView}"]`) as HTMLElement | null;
-    if (!strip || !on || typeof strip.scrollTo !== 'function') return;
-    const x = on.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
-    strip.scrollTo({ left: Math.max(0, x - (strip.clientWidth - on.offsetWidth) / 2), behavior: reducedMotion(strip) ? 'auto' : 'smooth' });
+    if (!strip || !on || typeof strip.scrollTo !== 'function' || typeof on.getBoundingClientRect !== 'function') return;
+    const s = strip.getBoundingClientRect();
+    const c = on.getBoundingClientRect();
+    const left = stripScrollFor(
+      { left: s.left, right: s.right, scrollLeft: strip.scrollLeft, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth },
+      { left: c.left, right: c.right },
+    );
+    if (left !== null) strip.scrollTo({ left, behavior: reducedMotion(strip) ? 'auto' : 'smooth' });
   }, [inView]);
 
   // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
@@ -146,7 +160,6 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   // starved CI's WebKit (fix-album round 3). Once measured, the sizes stay known, so only the first jump measures,
   // and again after a filter, a new card or a new width changes the sections (review N2, fix-album FIX 1).
   const measuredFor = useRef<string | null>(null);
-  const cancelJump = useRef<(() => void) | null>(null);
   const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
   useEffect(
     () => () => {

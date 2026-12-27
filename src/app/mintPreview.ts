@@ -3,8 +3,9 @@
  * signatures drop when the URL names one), the meta rules bound to it, and a save of the preview's own, started as a
  * copy of the player's with the Mints among its forts.
  *
- * Dev builds only: `buildServices` loads this module behind `import.meta.env.DEV`, so a production build never
- * reaches it, and the Mint overlay (`@/content/mint`, an entry the live content never imports) stays out of it.
+ * Dev builds and the owner preview only: `buildServices` loads this module behind
+ * `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`, so the live build never reaches it, and the Mint overlay
+ * (`@/content/mint`, an entry the live content never imports) stays out of it.
  */
 import type { CompiledContent, SaveDoc, SaveStore } from '@/contracts';
 import { content } from '@/content';

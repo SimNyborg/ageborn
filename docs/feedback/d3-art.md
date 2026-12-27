@@ -185,3 +185,37 @@ No new evidence image: the change is timing only and is covered by the adapter t
 
 ### Orchestrator (2026-12-26)
 PASS, merged on main-ipy06f as 046e9323. The nit (a 60 ms roll frame) stays as is unless it shows.
+
+## d3-art push 6 (e8354101) (REV-MOTION): PASS
+
+The Sticky Bomber's optional `detonate` (drop-only, `modern/sticky_bomber.sig3.x`). The diff against main-ipy06f also
+carries push 5, which is not merged yet; I reviewed only what is new since 65203f72.
+
+What I checked:
+
+- Scope. The new `.sig3.x` sheets, the script, `detonate` in the pose lists and in `CUT_IN_POSES`, and the generated
+  tables. The marks and damage files only gain `detonate` rows (walked as JSON: four keys added, nothing changed or
+  removed). The live `sticky_bomber.json` and `.png` are not touched.
+- Code. No new wiring: `updateFuses` already played `detonate` on the planter when the sheet had it, and otherwise
+  drew the `fx.fuse_hand` spark. The clip now replaces the spark, which is right, since the clip carries its own rings.
+- Checks. check_timing passes (894 sheets). typecheck 0, lint 0. vitest `src/visuals src/render tests/integrity`: 150
+  files, 5567 pass, 1 skipped.
+- Motion. Strip at x2 next to his attack and walk, and `sigfx/fuse` at 844x390 from the stick to after the blast. The
+  clap, the duck with the lean, the flinch with rings, the peek and the reach for the next charge read in order. The
+  cut-in lands at the attack's impact, where the attack already shows a smaller clap with rings, so it reads as the
+  same reaction made bigger, not as a jump. At game scale the duck and the rings read on both the stick and the blast,
+  even with two bombers overlapping on one hull.
+
+Nits:
+
+1. On the flinch frame the rings are drawn across his face, so for 150 ms the head reads hollow at x2. At game scale
+   it is a flash and fine. If you touch it again, draw the rings behind the helmet brim or a little above the head.
+2. The last two frames sit about 8 px further forward than the first four. The walk's frames sit in the same place, so
+   the clip ends where the walk picks up and nothing jumps. I only mention it because the strip makes it look like a
+   step.
+
+Evidence: `docs/reviews/rev-motion/d3art-p6-detonate-strip.jpg` (attack and walk above, `detonate` below),
+`d3art-p6-detonate-844.jpg` (the fuse scene at game scale, 83 ms apart).
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f (modern.json marks and damage merged per unit with main's re-measured march troops). Nit 1 (rings behind the brim) if you touch it again.

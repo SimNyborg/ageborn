@@ -5947,6 +5947,55 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
 - **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
   chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
   (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+- **An era sheet is compacted once decoded** (D12): its one-shots are copied out at the context's rate and its bed at
+  half that rate (`audio/halfRate.ts`, a half-band filter run in 4 ms slices; `files.ts` `compactSheet`), and the
+  decoded sheet is let go of: 8.9 MB becomes 6.0 MB at 48 kHz. The beds hold more than 99% of their energy under
+  2 kHz, and played back through Chromium the halved bed differs from the original by -40 to -54 dB. The files
+  themselves (Ogg and AAC) are unchanged: their masters are not in the repo, and re-encoding the lossy files would
+  add a generation of loss. A sheet compacts only when its looped beds come after all its one-shots (the era sheets;
+  the battle sheet's bed sits among its sounds and stays whole). An era sheet now also goes the moment its faded bed
+  stops, not at the next 5 s idle check.
+- **The memory budget sees decoded audio** (D12): the dev hook's `memory()` adds `withAudio` and the audio stats
+  carry the context's sample rate; `tests/e2e/memory.spec.ts` unlocks the audio with a key press and checks the war's
+  decoded audio (240 MB at 48 kHz) and the era sheets held at once (13 MB at 48 kHz: two compacted sheets fit, two
+  whole ones do not).
+- **An age family's clouds bake on a strip of their own and go with the family** (D13): the tower, bank and lens sets
+  each bake onto one canvas as wide as their widest shape (`bake.ts` `bakeStrip`, drawn as `PartBaker` draws a part's
+  `main`, so the pixels match), the first time a cloud shows the family, and the strip is destroyed once no drifting
+  cloud shows it. The heap set (Stone and Bronze, where every battle opens) stays on the shared atlas as before. Baked
+  on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
+  took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
+  so that would only cost more.
+- **Only a dark bed is halved, and only at 44.1 kHz or more** (D12 review, FIX 1): played at half the rate, a bed loses
+  about 1-1.6 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the
+  browser's linear interpolation, not the filter). So `compactSheet` first measures each bed's energy above 4 kHz (an
+  8th-order high-pass in the same 4 ms slices) and keeps the whole sheet when that share is over -30 dB
+  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the beds main-ipy06f ships (POLISH-ART's A2 and A3) measure: Ancient
+  -33.4 / -32.2 dB (Ogg / AAC) and Machine -35.5 / -34.9 dB, halved; Gunpowder with its crackle grains -28.2 / -27.5 dB
+  and Future with its bright crackle layer -17.4 / -17.1 dB, whole. The era limit in `memory.spec.ts` is now 15.5 MB
+  at 48 kHz: one compacted sheet beside a whole one fits, two whole ones (17.8 MB) do not. So if a re-master of
+  Ancient or Machine ever crossed -30 dB, its sheet would stay whole, a war would hold two whole sheets at an era
+  change, and that memory test would turn red: lower the bed's top or raise the limit, knowingly.
+- **A released cloud strip marks the backdrop's render group changed, and a strip stays while a half is in its family**
+  (D13 review): Pixi keeps a render group's batches until its structure changes, and a sprite moved to a texture
+  already in the batch is patched in place, so a destroyed strip could stay in the cached batch and be bound on the
+  next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
+  `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
+  (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+- **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
+  `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
+  The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
+  The art gallery's stage awaits `loadDrop3View` like the sigfx page.
+- **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
+  the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
+  (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`
+  whenever `needsDrop3View(content)` (a drop-3 family or field, or a sandbag Cover). The recipes' ids, durations and
+  loops, the parts and the constants stay in `signatureRecipes.ts`, so `FX_RECIPES` and the manifest are the same
+  with or without the drop, and a recipe's `custom` plays the loaded player (nothing before the load, which only
+  drop-3 content could ask for). The overlay hands its drop-3 tells to a `Drop3Overlay` it makes when the view is
+  loaded, in the same place in its frame. Drop 3's AI (`ai/sig3.ts`) and sim code stay where they are: they are not
+  view code, and moving them could move the hashes.
 
 ## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
 
@@ -6046,3 +6095,138 @@ PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
 - **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
   probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
   balance window reads the lever on both cards and does not point it at the aim alone.
+
+## The Card Album's chip strip holds still under a tap (album-hang; WP9 screens; 2026-12-26)
+
+A strip-stability fix for players. During a long chip jump the age-chip strip slid there and back under the finger,
+and any album scroll that crossed a section re-centred it even when the lit chip was already in view, so a tap, or a
+second try after a miss, could meet a chip that had just moved.
+
+- **A chip jump keeps the tapped chip lit until it ends.** The scroll-spy lit every age the jump crossed: the instant
+  pre-jump lands in the age before the target and the glide crosses into it, so a jump to Industrial lit Industrial,
+  Gunpowder, Industrial, and the strip slid there and back (measured at 844 x 390: 131, 53, 131 px). A wheel or touch
+  ends the jump as before, and the scroll-spy follows the hand again.
+- **The strip scrolls only when the lit chip is out of view**, and then centres it as before (`chipStrip.ts`). A chip
+  inside the phone strip's edge fades counts as out, each side by its own fade: 10 px on the left, 14 px on the right
+  (the `.dex-chips` mask). Only the "move only when out of view" part matches the Tabs strip, which scrolls a tab to
+  the nearest edge with padding instead of centring it. A fling now moves the strip once or twice, not at every
+  section.
+- **Guards:** `chipStrip.test.ts` (the rule at the phone strip's real sizes) and `album.spec.ts` "the chip strip does
+  not slide under the finger". Its two "lit during the jump" checks guard the first point (in review, on the old strip,
+  the first of them failed in every run); its strip-scroll and Bronze checks guard the second (the Bronze check failed
+  there in 2 runs of 3); its one-way check is only an extra and never failed there.
+- **The WebKit hang is still open.** This change was found while chasing one CI WebKit repeat of
+  `album-jump-engines` (`no-scrollend`, probe on 00a05d6e) that waited out its 90 s budget on an age-chip click. The
+  hang has not been reproduced, and nothing shows that this change fixes it: in Chromium (CPU 4x and 6x, 20 repeats)
+  Playwright never retried a chip click on the old build either, a forced first-attempt miss retried as often on the
+  new build as on the old, and the only long clicks seen locally were whole-page stalls on a loaded machine (no frame
+  for 47-128 s) that this change does not touch. So the album specs now say where a hang happens
+  (`tests/e2e/albumSteps.ts`): each chip tap and each landing wait is a step named after the case and the age, a tap
+  fails after 20 s with Playwright's call log, and a failure first logs what the page was doing (visibility, frames,
+  the album's and the strip's scroll positions, the lit chip, what the point at the chip's centre hits, the pointer
+  events that reached a chip). Each step also has a timeout kept by the test runner: with tracing on, as on CI, an
+  action on a page whose main thread does not answer waits for the trace's snapshot and never reaches its own timeout
+  (a scratch probe in Chromium: a click on a page kept busy for 70 s ran into the test budget without a call log, and
+  with tracing off failed at 20 s with one). That matches the CI error's form, which hints at a page that stopped
+  answering rather than a chip that kept moving, but it proves nothing about WebKit. The next step is the WebKit e2e
+  probe on the base and on this branch, 15 or more repeats each.
+
+## Owner preview (cloud OWNER-PREVIEW; 2026-12-26)
+
+The release candidate (`main-ipy06f`) built with the dev URL switches on and served at /ageborn/preview/ next to the
+live game, so the owner can try finished features on a phone before they ship. Report:
+`docs/reports/cloud-owner-preview.md`.
+
+- **The flag is a bare `define`, not an `import.meta.env` key.** `vite.config.ts` defines `__AGEBORN_OWNER_PREVIEW__`
+  (true only for `vite build --mode preview`; `vitest.config.ts` defines it false). A `VITE_` key would also land in
+  the env object Vite inlines wherever code reads `import.meta.env` whole (the art modules' `BASE_URL` helpers), which
+  changed 22 bytes in four live chunks. With the bare name the live build is byte for byte the same as before (every
+  file but the source maps).
+- **Constants, never calls; literals where a dynamic import hangs off the test.** `src/app/devSwitches.ts` exports
+  `DEV_SWITCHES` (`import.meta.env.DEV || OWNER_PREVIEW`), which the switch modules use as their default. A helper
+  function was kept as a call in the live bundle. Where a preview chunk is imported (`services.ts`, `main.tsx`, the dev
+  pages) the test is written out as `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`: the bundler decides which
+  chunks exist before it inlines constants across modules, so an imported constant left `sigPreview`, `mintPreview`
+  and `pathsPreview` in the live build's chunk list.
+- **The preview's storage is a namespace over the whole origin, installed before any module runs.**
+  `src/app/ownerPreviewStorage.ts` replaces `window.localStorage` and `sessionStorage` with views that keep every key
+  behind `ageborn.preview/`, and renames IndexedDB databases the same way, as the first import of `main.tsx`. That
+  covers the save (and the settings inside it), replays, the event log, the HUD's and Home's flags, the board cache,
+  the sprite cache and the dev previews' own prefixes (`ageborn.preview/ageborn.sig1/...`) without touching the code
+  that stores them, and anything a later package adds. Wrapping each store instead would have meant edits in five
+  work packages and a gap for every future key.
+- **The first open copies the live save, once.** The two save slots and the small "seen it" flags (`ageborn.hud.*`,
+  `ageborn.home.*`, `ageborn.capsuleShow`, `ageborn.stakes.*`) are copied as they are; replays, the event log,
+  backups, caches and an open-match record are not (large, or only meaningful in the live game). A marker records the
+  copy, so a preview that has its own progress is never overwritten by a newer live save; the dev page list has "Copy
+  my live save again" (two taps) for that. Live keys are only read.
+- **The preview's strings are not in the live tables.** `src/i18n/preview.en.json` sits with the other string files
+  (so the copy and key tests read it) but the i18n glob skips it; the preview's own lazy modules add it. A string file
+  in the glob would have grown the live entry chunk.
+- **The tag is a paper bookmark on the left edge, halfway down.** The top-right corner holds Settings on Home and
+  Pause in battle, and every other corner holds a control on some screen; the left edge's middle holds none. It takes
+  no taps, slides in once (a fade with Reduce motion) and reads "Preview".
+- **The workflow keeps the live steps as they were and adds the preview in steps that cannot fail the job**
+  (`continue-on-error`), skipped when `main-ipy06f` has no preview mode yet or the preview is over 450 MB. Source
+  maps are off in the preview build (about 23 MB the owner never uses).
+
+### Owner preview, review follow-ups (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (review of 7633e683).
+
+- **The storage install fails closed (FIX 1).** If a real `localStorage`, `sessionStorage` or `indexedDB` exists but
+  its view does not take (a browser or an extension that pins Web Storage), `installPreviewStorage` throws
+  `PreviewStorageRefused` before it writes anything: the views go in first and the seed runs only once all of them are
+  in place. `bootPreviewStorage` then puts a one-line notice (`preview.refused`) on the page and throws again. As this
+  module loads first in the entry graph, the throw stops every other module, so the game never runs on the live
+  storage. The notice takes the boot splash's hourglass's place (the splash is opened to screen readers) and reads from
+  `preview.en.json` directly, since the i18n module never runs. The module's one import is that JSON file; the live
+  build stays byte for byte the same (checked). Unit tests cover a pinned `localStorage`, a pinned `sessionStorage`,
+  a frozen `IDBFactory` and the notice; the Playwright verifier pins `localStorage` in a real browser and checks the
+  notice, an empty `#app`, zero raw writes and unchanged live keys.
+- **A preview step that hangs cannot fail the job (FIX 2).** Each preview step has `timeout-minutes` (checkout 5,
+  build 15, add to site 5). A timed-out step counts as failed, `continue-on-error` applies and the live game deploys.
+- **The size guard is a whole-site budget.** `SITE_BUDGET_MB: 950` (replacing `PREVIEW_MAX_MB: 450`) compares live
+  plus preview, so live growth alone can never push a deploy with the preview past the 1 GB Pages limit. 0 turns the
+  preview off (the checkout step is skipped).
+- **No partial preview in a deploy.** The preview moves into `dist/preview` with one `mv` within the workspace's file
+  system (a single rename). If `dist/preview` exists or the two folders are on different file systems, the step stops
+  without touching `dist/`.
+- **The seed copies the founder keepsake** (`ageborn.founder`, read-only, with the slots), so a fresh preview save
+  keeps Founder status when the preview's code cannot read its copy of the live save.
+- **Correction.** The earlier entry says the views cover "the sprite cache". They cover `ageborn.strips.recent` (Web
+  Storage) but not the Cache API store `ageborn-strips-v1`, which the two builds share. Its keys carry the base path,
+  so no art crosses between them; they only share its 40-strip cap. Left as it is.
+- Cheap copy fixes: the link page's intro no longer says "one" feature per link, and the three loaders' headers name
+  the owner preview gate.
+
+### Owner preview, run order (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
+
+- **Correction.** The entries above say the storage install runs before every other module because `main.tsx`
+  imports it first. Import order alone never promised that. After the merge with main-ipy06f 17ebc0e6 the bundler
+  folded the module into the entry chunk's own body, which runs after all 53 chunks the entry imports (content, the
+  sim, i18n, the UI kit, Pixi and more). None of them touched storage while loading, so nothing leaked, but one
+  load-time read or write in any of them would have reached the live save, in a normal browser as well.
+- **The install gets a chunk of its own, in the preview build only.** A rolldown `codeSplitting` group puts
+  `src/app/ownerPreviewStorage.ts` and its string table (`src/i18n/preview.en.json`) in `ownerPreviewStorage-*.js`,
+  which imports nothing and which the entry imports straight after the rolldown runtime. The live build has no such
+  group and stays byte for byte the same (checked against main-ipy06f 9298a254: 0 of 3,842 files differ, source
+  maps aside).
+- **The order is a checked fact, not a heuristic.** `tools/preview/installFirst.ts` is a preview-only plugin that
+  fails the preview build unless exactly one chunk holds the install, holds nothing else and imports nothing, and the
+  entry's import statements (read in code order and matched against the bundler's own import list) put nothing but
+  runtime chunks (only the bundler's virtual helpers, importing nothing) before it. A failed preview build only
+  leaves the preview out of the deploy. Unit tests cover the folded case, a game chunk first, a busy runtime chunk,
+  an install chunk that imports or holds more, and a statement list that does not match the bundler's.
+- **A browser check of the same.** The verifier's step 10 puts a logging getter in front of `localStorage`,
+  `sessionStorage` and `indexedDB` before any script runs and checks, on four preview URLs, that only the install
+  chunk read them before the install replaced them. Proven both ways with the reviewer's mutation (one load-time
+  `setItem` in `src/i18n/index.ts`): with the group the write lands under `ageborn.preview/` and only the install
+  chunk reads the globals first; without it the i18n chunk reads first and the write reaches the live key.
+- **`namespaceIndexedDb` checks the real rename.** It compared the factory's methods with a fresh `bind`, which is
+  never equal, so a factory whose setters ignore writes passed. It now compares them with the new wrappers.
+- **The Samurai Age switch** (`shogun=1`, new on main-ipy06f) is honoured by the owner preview like the other
+  content switches (`sigSwitch.ts`, `services.ts`, the screens page) and has a link of its own, so the link page now
+  lists 18 links.

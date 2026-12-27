@@ -35,7 +35,7 @@
  * Drop 3's beats live in `signatureDrop3.ts` and load with their drop (R4 follow-up D14): the app calls
  * {@link loadDrop3Beats} before the first showcase when its content carries a drop-3 card ({@link needsDrop3Beats}),
  * so a build whose drop is below 3 never downloads them. Until they are loaded, a drop-3 card has no beat (as on
- * content without drop 3); this module's exports that `signatureDrop3.ts` reads are marked "drop 3 shares".
+ * content without drop 3). What `signatureDrop3.ts` takes from this module is the list it imports.
  */
 import type { AbilityDef, CardId, CompiledContent, DiveShape, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
 import { attackBeats, attackShow, ENTER_LU, flightMs, foeBeats, memberIds, memberSpot, type AttackShow, type Beat, type MoveContext, type MoveScript, type SigEvent, type TroopPlan } from './script';
@@ -94,7 +94,7 @@ export const PRIMED_ABILITIES: readonly AbilityDef['kind'][] = ['emp', 'timeStop
 
 let drop3: Drop3Beats | null = null;
 
-/** Installs drop 3's beats (`signatureDrop3.ts` calls it when it loads; dev pages and tests may call it directly). */
+/** Installs drop 3's beats (`loadDrop3Beats` calls it once the chunk has loaded; dev pages and tests may call it directly). */
 export function installDrop3Beats(beats: Drop3Beats): void {
   drop3 = beats;
 }

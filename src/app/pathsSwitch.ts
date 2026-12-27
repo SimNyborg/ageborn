@@ -2,12 +2,14 @@
  * The upgrade paths dev switch (queue item 12 prototype; `docs/design-history/item12-upgrade-paths.md` A.2, A.6):
  * `?dev=1&paths=1` runs the whole app, every screen and battle, on `withUpgradePaths(content)` (War Council III and
  * the turret paths), so the owner and the reviewers can play the prototype. It composes with the signatures
- * preview (`?dev=1&sig=1&paths=1`). Dev only: a production build ignores it and never bundles the overlay.
+ * preview (`?dev=1&sig=1&paths=1`). Dev only (and the owner preview, `devSwitches.ts`): the live production build ignores it and never bundles the
+ * overlay.
  *
  * Like the signatures preview (`sigSwitch.ts`), the preview never touches the player's own progress: its save,
  * replays, event log and open-match record live under keys of their own (`ageborn.paths/` before the usual key,
  * inside a signature preview's prefix when both are on), and its save starts as a copy of the player's.
  */
+import { DEV_SWITCHES } from './devSwitches';
 import type { PreviewableStorage } from './sigSwitch';
 
 /** The URL flag (with `dev=1`). */
@@ -16,8 +18,8 @@ export const PATHS_PARAM = 'paths';
 /** The key prefix of the preview's own storage. */
 export const PATHS_PREFIX = 'ageborn.paths/';
 
-/** Does the URL ask for the paths preview? Never in a production build, never without `dev=1`. */
-export function pathsFromUrl(search: string, dev: boolean = import.meta.env.DEV): boolean {
+/** Does the URL ask for the paths preview? Never in the live build, never without `dev=1`. */
+export function pathsFromUrl(search: string, dev: boolean = DEV_SWITCHES): boolean {
   if (!dev) return false;
   const q = new URLSearchParams(search);
   return q.get('dev') === '1' && q.get(PATHS_PARAM) === '1';

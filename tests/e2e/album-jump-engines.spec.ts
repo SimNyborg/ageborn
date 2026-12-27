@@ -13,8 +13,14 @@
  *   sections near the landing draw in again after it (review FIX 1)
  *
  * Each landing must also still hold a second later.
+ *
+ * Each tap and each landing is a step named after the case and the age. A tap fails after 20 s with Playwright's call
+ * log (after 25 s without one where the page stops answering) and what the page was doing (`albumSteps.ts`): one CI
+ * WebKit repeat of `no-scrollend` waited out the whole 90 s budget on a chip click and said neither (album-hang, still
+ * open).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { landing, tapChip, watchAlbum } from './albumSteps';
 import { pastOnboarding, requireFlow, watchPage } from './helpers';
 
 type Case = 'interrupted' | 'no-smooth-start' | 'instant' | 'no-measure' | 'no-scrollend' | 'forget-sizes';
@@ -102,6 +108,7 @@ for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-
     requireFlow('boot');
     const problems = watchPage(page);
     await install(page, c);
+    await watchAlbum(page);
     await page.setViewportSize({ width: 844, height: 390 });
     await pastOnboarding(page);
     await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
@@ -109,12 +116,14 @@ for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-
     await page.getByTestId('progress-album').click();
     await expect(page.getByTestId('dex')).toBeVisible();
     for (const age of ['industrial', 'bronze', 'future']) {
-      await page.getByTestId(`dex-chip-${age}`).click();
-      await expect.poll(async () => Math.abs(await topOf(page, age)), { timeout: 5_000 }).toBeLessThanOrEqual(24);
-      await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
-      // and it holds: nothing drawing in late moves it away again
-      await page.waitForTimeout(1_000);
-      expect(Math.abs(await topOf(page, age))).toBeLessThanOrEqual(24);
+      await tapChip(page, c, age);
+      await landing(page, c, age, async () => {
+        await expect.poll(async () => Math.abs(await topOf(page, age)), { timeout: 5_000 }).toBeLessThanOrEqual(24);
+        await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
+        // and it holds: nothing drawing in late moves it away again
+        await page.waitForTimeout(1_000);
+        expect(Math.abs(await topOf(page, age))).toBeLessThanOrEqual(24);
+      });
     }
     await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
     expect(problems.errors).toEqual([]);

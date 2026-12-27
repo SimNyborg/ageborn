@@ -37,4 +37,13 @@ test.describe('art gallery', () => {
     const bake = (await info(page))?.bake;
     expect(bake?.pass, `boot bake took ${bake?.bootMs} ms`).toBe(true);
   });
+
+  test("the effects section loads drop 3's effect players before it draws them (R5 review)", async ({ page }) => {
+    test.setTimeout(90_000);
+    // before the load a drop-3 recipe plays nothing (the cells would stay empty); the stage awaits `loadDrop3View`
+    const drop3 = page.waitForRequest((r) => /signatureRecipes3[-.]/.test(r.url()), { timeout: 60_000 });
+    await page.goto('./?dev=1#gallery/section=effects&filter=fx.fuse_blast');
+    await drop3;
+    await expect(page.getByTestId('gallery-effects-host')).toHaveAttribute('data-ready', '1', { timeout: 60_000 });
+  });
 });

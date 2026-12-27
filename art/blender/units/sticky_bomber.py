@@ -264,6 +264,40 @@ def _clip(name, fn, seed, a0, reuse=None):
                   overlays=ov, sequence=list(range(10)) + [0], reuse=reuse, extra={"holdStep": 3})
 
 
+# detonate (signature drop 3, A18.17.18 "Fuse", ART-3): the view plays it when his charge sticks and again when it
+# blows (both sim events, so the clip has no sim timing of its own; like `hop_back` it is the view's). He does what the
+# card says he does: both hands clap over his ears at once, he ducks and flinches, then peeks up with a grin and
+# draws the next charge from the satchel. Frame 0 is already the clap: the event gives no warning.
+#            clap  duck  FLINCH hold  peek  settle
+DET_MS = [70, 90, 150, 140, 130, 110]
+DET_T = [10.0, 20.0, 24.0, 22.0, -6.0, -4.0]        # the lean forward over the hands
+DET_Z = [-3.0, -8.0, -10.0, -9.0, -2.5, 0.0]       # the duck
+DET_X = [-1.5, -4.0, -5.0, -4.6, -1.0, 0.0]
+
+
+def _detonate(k):
+    if k < 5:
+        pose = merge(ears(DET_T[k] * 0.5), {"torso": {"r": DET_T[k]}, "head": {"r": [-2.0, -6.0, -8.0, -7.0, 10.0][k]}})
+    else:
+        pose = merge(STANCE, {})
+    pose = merge(pose, {"charge": {"hide": k < 5}}, M.body_about((0, 0, 22), x=DET_X[k], z=DET_Z[k],
+                                                                  q=[-0.04, -0.07, 0.06, -0.03, 0.03, 0.0][k]))
+    pose = KM.ground_feet(RIG, pose, LEGS)
+    if k in (0, 1):
+        pose = merge(pose, F.expr("squeeze", "grit"))
+    elif k in (2, 3):
+        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": -1.0}})
+    elif k == 4:
+        pose = merge(pose, {"pupils": {"z": 0.6, "x": 0.4}})   # the wide-eyed peek, his own mouth
+    return pose
+
+
+def _detonate_clip():
+    ov = {2: [{"kind": "rings", "joint": "head", "point": (2.0, 0.0, 50.0), "radii_lu": (14.0, 18.0), "a0": -40.0,
+               "a1": 220.0, "color": "#FFF4D6"}]}
+    return M.clip("detonate", [_detonate(k) for k in range(len(DET_MS))], DET_MS, overlays=ov)
+
+
 def _hit(k):
     base = {"torso": {"r": -4.0}} if M.HIT_AMT[k] > 0 else STANCE
     return W.hit_pose(k, base, lambda a: arm_r(-30 + 20 * a, 50 + 30 * a, 80 + 20 * a) if a > 0 else {})
@@ -290,5 +324,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        _detonate_clip(),
     ]
     return M.check_variants(M.check_contract(cl))
