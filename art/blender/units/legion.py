@@ -589,7 +589,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=93, puffs=5, spread=1.4)]}
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=93, puffs=3, spread=1.2, soft=True)]}
     # seven of the eight keys (sheet budget: the reel lies wide, the scutum facing us): the last lying key differs
     # from the one before by 3 degrees of roll, so the settle holds key 6 instead
     return M.die_clip([_die(k) for k in range(7)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land,

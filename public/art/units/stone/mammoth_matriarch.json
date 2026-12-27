@@ -170,7 +170,7 @@
   },
   "mammoth_matriarch_idle_03_team": {
    "frame": {
-    "x": 2296,
+    "x": 2295,
     "y": 437,
     "w": 111,
     "h": 143
@@ -602,7 +602,7 @@
   },
   "mammoth_matriarch_walk_06_team": {
    "frame": {
-    "x": 1947,
+    "x": 1946,
     "y": 442,
     "w": 110,
     "h": 144
@@ -938,7 +938,7 @@
   },
   "mammoth_matriarch_attack_01_team": {
    "frame": {
-    "x": 2061,
+    "x": 2060,
     "y": 442,
     "w": 115,
     "h": 143
@@ -1780,7 +1780,7 @@
    "frame": {
     "x": 1745,
     "y": 442,
-    "w": 198,
+    "w": 197,
     "h": 175
    },
    "rotated": false,
@@ -1788,7 +1788,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 104,
-    "w": 198,
+    "w": 197,
     "h": 175
    },
    "sourceSize": {
@@ -1946,7 +1946,7 @@
   },
   "mammoth_matriarch_ready_01_team": {
    "frame": {
-    "x": 2180,
+    "x": 2179,
     "y": 440,
     "w": 112,
     "h": 143

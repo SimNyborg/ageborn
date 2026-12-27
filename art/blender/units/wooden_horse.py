@@ -603,9 +603,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {1: [M.ground_dust(0.0, size_lu=12.0, seed=119, puffs=3, spread=1.6)],   # where the Hoplites appear
-          4: [M.ground_dust(45.0, size_lu=14.0, seed=117, puffs=5, spread=1.8),
-              M.ground_dust(-10.0, size_lu=8.0, seed=118, puffs=3, spread=1.0)]}
+    ov = {1: [M.ground_dust(0.0, size_lu=11.0, seed=119, puffs=3, spread=1.4, soft=True)],   # where the Hoplites appear
+          4: [M.ground_dust(45.0, size_lu=12.0, seed=117, puffs=4, spread=1.4, soft=True)]}
     path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=path,
                       overlays=ov)

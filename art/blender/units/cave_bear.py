@@ -588,8 +588,7 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(4.0, size_lu=18.0, seed=83, puffs=6, spread=2.4),
-              M.ground_dust(-30.0, size_lu=10.0, seed=84, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(4.0, size_lu=14.0, seed=83, puffs=4, spread=1.5, soft=True)]}
     path = [dict(p, rx=p["rx"] + ROLL_X * M.HEAVY_V2[k]["roll"]) for k, p in enumerate(M.heavy_path(DIE_END))]
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.3,

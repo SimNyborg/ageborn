@@ -2,8 +2,8 @@
  "frames": {
   "cretan_archer_idle_00": {
    "frame": {
-    "x": 414,
-    "y": 2,
+    "x": 504,
+    "y": 101,
     "w": 65,
     "h": 89
    },
@@ -26,8 +26,8 @@
   },
   "cretan_archer_idle_00_team": {
    "frame": {
-    "x": 1058,
-    "y": 2,
+    "x": 96,
+    "y": 457,
     "w": 40,
     "h": 78
    },
@@ -50,7 +50,7 @@
   },
   "cretan_archer_idle_01": {
    "frame": {
-    "x": 140,
+    "x": 359,
     "y": 2,
     "w": 64,
     "h": 92
@@ -74,8 +74,8 @@
   },
   "cretan_archer_idle_01_team": {
    "frame": {
-    "x": 907,
-    "y": 258,
+    "x": 179,
+    "y": 373,
     "w": 39,
     "h": 80
    },
@@ -122,8 +122,8 @@
   },
   "cretan_archer_idle_02_team": {
    "frame": {
-    "x": 802,
-    "y": 88,
+    "x": 304,
+    "y": 287,
     "w": 41,
     "h": 82
    },
@@ -146,8 +146,8 @@
   },
   "cretan_archer_idle_03": {
    "frame": {
-    "x": 224,
-    "y": 98,
+    "x": 2,
+    "y": 101,
     "w": 64,
     "h": 91
    },
@@ -170,8 +170,8 @@
   },
   "cretan_archer_idle_03_team": {
    "frame": {
-    "x": 1011,
-    "y": 2,
+    "x": 2,
+    "y": 457,
     "w": 43,
     "h": 78
    },
@@ -194,8 +194,8 @@
   },
   "cretan_archer_idle_04": {
    "frame": {
-    "x": 72,
-    "y": 198,
+    "x": 218,
+    "y": 2,
     "w": 61,
     "h": 93
    },
@@ -218,8 +218,8 @@
   },
   "cretan_archer_idle_04_team": {
    "frame": {
-    "x": 768,
-    "y": 261,
+    "x": 445,
+    "y": 287,
     "w": 44,
     "h": 81
    },
@@ -242,8 +242,8 @@
   },
   "cretan_archer_idle_05": {
    "frame": {
-    "x": 275,
-    "y": 193,
+    "x": 138,
+    "y": 101,
     "w": 75,
     "h": 90
    },
@@ -266,8 +266,8 @@
   },
   "cretan_archer_idle_05_team": {
    "frame": {
-    "x": 1009,
-    "y": 251,
+    "x": 140,
+    "y": 457,
     "w": 40,
     "h": 78
    },
@@ -290,8 +290,8 @@
   },
   "cretan_archer_walk_00": {
    "frame": {
-    "x": 490,
-    "y": 186,
+    "x": 86,
+    "y": 196,
     "w": 73,
     "h": 85
    },
@@ -314,8 +314,8 @@
   },
   "cretan_archer_walk_00_team": {
    "frame": {
-    "x": 969,
-    "y": 169,
+    "x": 532,
+    "y": 373,
     "w": 50,
     "h": 78
    },
@@ -338,8 +338,8 @@
   },
   "cretan_archer_walk_01": {
    "frame": {
-    "x": 588,
-    "y": 90,
+    "x": 310,
+    "y": 196,
     "w": 74,
     "h": 83
    },
@@ -362,8 +362,8 @@
   },
   "cretan_archer_walk_01_team": {
    "frame": {
-    "x": 917,
-    "y": 172,
+    "x": 275,
+    "y": 373,
     "w": 48,
     "h": 79
    },
@@ -386,8 +386,8 @@
   },
   "cretan_archer_walk_02": {
    "frame": {
-    "x": 292,
-    "y": 97,
+    "x": 217,
+    "y": 101,
     "w": 68,
     "h": 90
    },
@@ -410,8 +410,8 @@
   },
   "cretan_archer_walk_02_team": {
    "frame": {
-    "x": 856,
-    "y": 2,
+    "x": 74,
+    "y": 373,
     "w": 49,
     "h": 80
    },
@@ -434,8 +434,8 @@
   },
   "cretan_archer_walk_03": {
    "frame": {
-    "x": 80,
-    "y": 99,
+    "x": 283,
+    "y": 2,
     "w": 72,
     "h": 92
    },
@@ -458,8 +458,8 @@
   },
   "cretan_archer_walk_03_team": {
    "frame": {
-    "x": 909,
-    "y": 2,
+    "x": 127,
+    "y": 373,
     "w": 48,
     "h": 80
    },
@@ -482,8 +482,8 @@
   },
   "cretan_archer_walk_04": {
    "frame": {
-    "x": 557,
-    "y": 2,
+    "x": 233,
+    "y": 196,
     "w": 73,
     "h": 84
    },
@@ -506,8 +506,8 @@
   },
   "cretan_archer_walk_04_team": {
    "frame": {
-    "x": 1068,
-    "y": 84,
+    "x": 327,
+    "y": 457,
     "w": 46,
     "h": 77
    },
@@ -530,8 +530,8 @@
   },
   "cretan_archer_walk_05": {
    "frame": {
-    "x": 847,
-    "y": 88,
+    "x": 2,
+    "y": 373,
     "w": 68,
     "h": 80
    },
@@ -554,8 +554,8 @@
   },
   "cretan_archer_walk_05_team": {
    "frame": {
-    "x": 971,
-    "y": 85,
+    "x": 586,
+    "y": 373,
     "w": 46,
     "h": 78
    },
@@ -578,8 +578,8 @@
   },
   "cretan_archer_walk_06": {
    "frame": {
-    "x": 518,
-    "y": 92,
+    "x": 163,
+    "y": 196,
     "w": 66,
     "h": 85
    },
@@ -602,8 +602,8 @@
   },
   "cretan_archer_walk_06_team": {
    "frame": {
-    "x": 961,
-    "y": 2,
+    "x": 379,
+    "y": 373,
     "w": 46,
     "h": 79
    },
@@ -626,8 +626,8 @@
   },
   "cretan_archer_walk_07": {
    "frame": {
-    "x": 354,
-    "y": 191,
+    "x": 360,
+    "y": 101,
     "w": 70,
     "h": 89
    },
@@ -650,8 +650,8 @@
   },
   "cretan_archer_walk_07_team": {
    "frame": {
-    "x": 919,
-    "y": 86,
+    "x": 327,
+    "y": 373,
     "w": 48,
     "h": 79
    },
@@ -674,8 +674,8 @@
   },
   "cretan_archer_attack_00": {
    "frame": {
-    "x": 428,
-    "y": 189,
+    "x": 573,
+    "y": 101,
     "w": 58,
     "h": 89
    },
@@ -698,8 +698,8 @@
   },
   "cretan_archer_attack_00_team": {
    "frame": {
-    "x": 784,
-    "y": 174,
+    "x": 258,
+    "y": 287,
     "w": 42,
     "h": 82
    },
@@ -722,8 +722,8 @@
   },
   "cretan_archer_attack_01": {
    "frame": {
-    "x": 620,
-    "y": 177,
+    "x": 439,
+    "y": 196,
     "w": 93,
     "h": 82
    },
@@ -746,8 +746,8 @@
   },
   "cretan_archer_attack_01_team": {
    "frame": {
-    "x": 753,
-    "y": 88,
+    "x": 160,
+    "y": 287,
     "w": 45,
     "h": 82
    },
@@ -770,8 +770,8 @@
   },
   "cretan_archer_attack_02": {
    "frame": {
-    "x": 830,
-    "y": 174,
+    "x": 539,
+    "y": 287,
     "w": 83,
     "h": 80
    },
@@ -794,8 +794,8 @@
   },
   "cretan_archer_attack_02_team": {
    "frame": {
-    "x": 620,
-    "y": 263,
+    "x": 222,
+    "y": 373,
     "w": 49,
     "h": 79
    },
@@ -818,8 +818,8 @@
   },
   "cretan_archer_attack_03": {
    "frame": {
-    "x": 1083,
-    "y": 165,
+    "x": 517,
+    "y": 457,
     "w": 87,
     "h": 75
    },
@@ -842,8 +842,8 @@
   },
   "cretan_archer_attack_03_team": {
    "frame": {
-    "x": 1118,
-    "y": 83,
+    "x": 2,
+    "y": 539,
     "w": 56,
     "h": 75
    },
@@ -866,8 +866,8 @@
   },
   "cretan_archer_attack_04": {
    "frame": {
-    "x": 1053,
-    "y": 247,
+    "x": 427,
+    "y": 457,
     "w": 86,
     "h": 76
    },
@@ -890,8 +890,8 @@
   },
   "cretan_archer_attack_04_team": {
    "frame": {
-    "x": 950,
-    "y": 255,
+    "x": 473,
+    "y": 373,
     "w": 55,
     "h": 78
    },
@@ -914,8 +914,8 @@
   },
   "cretan_archer_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 101,
+    "x": 67,
+    "y": 2,
     "w": 74,
     "h": 93
    },
@@ -938,8 +938,8 @@
   },
   "cretan_archer_attack_05_team": {
    "frame": {
-    "x": 634,
-    "y": 2,
+    "x": 388,
+    "y": 196,
     "w": 47,
     "h": 83
    },
@@ -962,7 +962,7 @@
   },
   "cretan_archer_attack_06": {
    "frame": {
-    "x": 67,
+    "x": 145,
     "y": 2,
     "w": 69,
     "h": 93
@@ -986,8 +986,8 @@
   },
   "cretan_archer_attack_06_team": {
    "frame": {
-    "x": 762,
-    "y": 2,
+    "x": 209,
+    "y": 287,
     "w": 45,
     "h": 82
    },
@@ -1010,8 +1010,8 @@
   },
   "cretan_archer_attack_07": {
    "frame": {
-    "x": 343,
-    "y": 2,
+    "x": 289,
+    "y": 101,
     "w": 67,
     "h": 90
    },
@@ -1034,8 +1034,8 @@
   },
   "cretan_archer_attack_07_team": {
    "frame": {
-    "x": 1021,
-    "y": 84,
+    "x": 49,
+    "y": 457,
     "w": 43,
     "h": 78
    },
@@ -1058,8 +1058,8 @@
   },
   "cretan_archer_attack_08": {
    "frame": {
-    "x": 275,
-    "y": 2,
+    "x": 70,
+    "y": 101,
     "w": 64,
     "h": 91
    },
@@ -1082,8 +1082,8 @@
   },
   "cretan_archer_attack_08_team": {
    "frame": {
-    "x": 811,
-    "y": 2,
+    "x": 349,
+    "y": 287,
     "w": 41,
     "h": 82
    },
@@ -1106,8 +1106,8 @@
   },
   "cretan_archer_attack_09": {
    "frame": {
-    "x": 205,
-    "y": 194,
+    "x": 562,
+    "y": 2,
     "w": 66,
     "h": 91
    },
@@ -1130,8 +1130,8 @@
   },
   "cretan_archer_attack_09_team": {
    "frame": {
-    "x": 816,
-    "y": 260,
+    "x": 493,
+    "y": 287,
     "w": 42,
     "h": 81
    },
@@ -1154,8 +1154,8 @@
   },
   "cretan_archer_hit_00": {
    "frame": {
-    "x": 666,
-    "y": 89,
+    "x": 536,
+    "y": 196,
     "w": 83,
     "h": 82
    },
@@ -1178,8 +1178,8 @@
   },
   "cretan_archer_hit_00_team": {
    "frame": {
-    "x": 1209,
-    "y": 2,
+    "x": 204,
+    "y": 539,
     "w": 59,
     "h": 72
    },
@@ -1202,8 +1202,8 @@
   },
   "cretan_archer_hit_01": {
    "frame": {
-    "x": 434,
-    "y": 95,
+    "x": 2,
+    "y": 196,
     "w": 80,
     "h": 87
    },
@@ -1226,8 +1226,8 @@
   },
   "cretan_archer_hit_01_team": {
    "frame": {
-    "x": 1023,
-    "y": 166,
+    "x": 267,
+    "y": 457,
     "w": 56,
     "h": 77
    },
@@ -1250,8 +1250,8 @@
   },
   "cretan_archer_hit_02": {
    "frame": {
-    "x": 137,
-    "y": 195,
+    "x": 427,
+    "y": 2,
     "w": 64,
     "h": 92
    },
@@ -1274,8 +1274,8 @@
   },
   "cretan_archer_hit_02_team": {
    "frame": {
-    "x": 717,
-    "y": 261,
+    "x": 394,
+    "y": 287,
     "w": 47,
     "h": 81
    },
@@ -1298,8 +1298,8 @@
   },
   "cretan_archer_hit_03": {
    "frame": {
-    "x": 364,
-    "y": 96,
+    "x": 434,
+    "y": 101,
     "w": 66,
     "h": 89
    },
@@ -1322,8 +1322,8 @@
   },
   "cretan_archer_hit_03_team": {
    "frame": {
-    "x": 1102,
-    "y": 2,
+    "x": 377,
+    "y": 457,
     "w": 46,
     "h": 77
    },
@@ -1346,7 +1346,7 @@
   },
   "cretan_archer_hit_04": {
    "frame": {
-    "x": 208,
+    "x": 495,
     "y": 2,
     "w": 63,
     "h": 92
@@ -1370,8 +1370,8 @@
   },
   "cretan_archer_hit_04_team": {
    "frame": {
-    "x": 673,
-    "y": 263,
+    "x": 429,
+    "y": 373,
     "w": 40,
     "h": 79
    },
@@ -1394,15 +1394,15 @@
   },
   "cretan_archer_die_00": {
    "frame": {
-    "x": 685,
-    "y": 2,
+    "x": 83,
+    "y": 287,
     "w": 73,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
+    "x": 76,
     "y": 108,
     "w": 73,
     "h": 82
@@ -1418,17 +1418,17 @@
   },
   "cretan_archer_die_00_team": {
    "frame": {
-    "x": 1152,
-    "y": 2,
-    "w": 53,
+    "x": 62,
+    "y": 539,
+    "w": 52,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
+    "x": 78,
     "y": 104,
-    "w": 53,
+    "w": 52,
     "h": 74
    },
    "sourceSize": {
@@ -1442,18 +1442,18 @@
   },
   "cretan_archer_die_01": {
    "frame": {
-    "x": 156,
-    "y": 98,
-    "w": 64,
-    "h": 92
+    "x": 2,
+    "y": 287,
+    "w": 77,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 98,
-    "w": 64,
-    "h": 92
+    "x": 92,
+    "y": 108,
+    "w": 77,
+    "h": 82
    },
    "sourceSize": {
     "w": 231,
@@ -1466,18 +1466,18 @@
   },
   "cretan_archer_die_01_team": {
    "frame": {
-    "x": 862,
-    "y": 258,
-    "w": 41,
-    "h": 80
+    "x": 370,
+    "y": 539,
+    "w": 75,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 94,
-    "w": 41,
-    "h": 80
+    "x": 95,
+    "y": 112,
+    "w": 75,
+    "h": 65
    },
    "sourceSize": {
     "w": 231,
@@ -1490,18 +1490,18 @@
   },
   "cretan_archer_die_02": {
    "frame": {
-    "x": 2,
-    "y": 198,
-    "w": 66,
-    "h": 93
+    "x": 184,
+    "y": 457,
+    "w": 79,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 97,
-    "w": 66,
-    "h": 93
+    "x": 98,
+    "y": 113,
+    "w": 79,
+    "h": 77
    },
    "sourceSize": {
     "w": 231,
@@ -1514,18 +1514,18 @@
   },
   "cretan_archer_die_02_team": {
    "frame": {
-    "x": 567,
-    "y": 181,
-    "w": 49,
-    "h": 84
+    "x": 271,
+    "y": 618,
+    "w": 82,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 93,
-    "w": 49,
-    "h": 84
+    "x": 99,
+    "y": 122,
+    "w": 82,
+    "h": 51
    },
    "sourceSize": {
     "w": 231,
@@ -1538,18 +1538,18 @@
   },
   "cretan_archer_die_03": {
    "frame": {
-    "x": 483,
-    "y": 2,
-    "w": 70,
-    "h": 86
+    "x": 118,
+    "y": 539,
+    "w": 82,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 54,
-    "y": 103,
-    "w": 70,
-    "h": 86
+    "x": 106,
+    "y": 118,
+    "w": 82,
+    "h": 72
    },
    "sourceSize": {
     "w": 231,
@@ -1562,18 +1562,18 @@
   },
   "cretan_archer_die_03_team": {
    "frame": {
-    "x": 717,
-    "y": 175,
-    "w": 63,
-    "h": 82
+    "x": 181,
+    "y": 618,
+    "w": 86,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 57,
-    "y": 99,
-    "w": 63,
-    "h": 82
+    "x": 106,
+    "y": 130,
+    "w": 86,
+    "h": 51
    },
    "sourceSize": {
     "w": 231,
@@ -1586,18 +1586,18 @@
   },
   "cretan_archer_die_04": {
    "frame": {
-    "x": 1174,
-    "y": 227,
-    "w": 82,
-    "h": 69
+    "x": 539,
+    "y": 539,
+    "w": 90,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 39,
-    "y": 122,
-    "w": 82,
-    "h": 69
+    "x": 106,
+    "y": 131,
+    "w": 90,
+    "h": 59
    },
    "sourceSize": {
     "w": 231,
@@ -1610,18 +1610,18 @@
   },
   "cretan_archer_die_04_team": {
    "frame": {
-    "x": 1178,
-    "y": 80,
-    "w": 73,
-    "h": 70
+    "x": 536,
+    "y": 618,
+    "w": 84,
+    "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 35,
-    "y": 118,
-    "w": 73,
-    "h": 70
+    "x": 117,
+    "y": 144,
+    "w": 84,
+    "h": 43
    },
    "sourceSize": {
     "w": 231,
@@ -1634,18 +1634,18 @@
   },
   "cretan_archer_die_05": {
    "frame": {
-    "x": 354,
-    "y": 284,
-    "w": 101,
-    "h": 57
+    "x": 267,
+    "y": 539,
+    "w": 99,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 18,
-    "y": 133,
-    "w": 101,
-    "h": 57
+    "x": 106,
+    "y": 125,
+    "w": 99,
+    "h": 65
    },
    "sourceSize": {
     "w": 231,
@@ -1658,18 +1658,18 @@
   },
   "cretan_archer_die_05_team": {
    "frame": {
-    "x": 2,
-    "y": 295,
-    "w": 89,
-    "h": 40
+    "x": 445,
+    "y": 618,
+    "w": 87,
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 14,
-    "y": 138,
-    "w": 89,
-    "h": 40
+    "x": 122,
+    "y": 141,
+    "w": 87,
+    "h": 45
    },
    "sourceSize": {
     "w": 231,
@@ -1682,18 +1682,18 @@
   },
   "cretan_archer_die_06": {
    "frame": {
-    "x": 1178,
-    "y": 154,
-    "w": 87,
-    "h": 69
+    "x": 449,
+    "y": 539,
+    "w": 86,
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 32,
-    "y": 116,
-    "w": 87,
-    "h": 69
+    "x": 107,
+    "y": 130,
+    "w": 86,
+    "h": 60
    },
    "sourceSize": {
     "w": 231,
@@ -1706,18 +1706,18 @@
   },
   "cretan_archer_die_06_team": {
    "frame": {
-    "x": 137,
-    "y": 291,
-    "w": 77,
-    "h": 49
+    "x": 101,
+    "y": 618,
+    "w": 76,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 27,
-    "y": 132,
-    "w": 77,
-    "h": 49
+    "x": 121,
+    "y": 133,
+    "w": 76,
+    "h": 52
    },
    "sourceSize": {
     "w": 231,
@@ -1730,18 +1730,18 @@
   },
   "cretan_archer_die_07": {
    "frame": {
-    "x": 490,
-    "y": 275,
+    "x": 2,
+    "y": 618,
     "w": 95,
-    "h": 64
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
-    "y": 121,
+    "x": 106,
+    "y": 135,
     "w": 95,
-    "h": 64
+    "h": 55
    },
    "sourceSize": {
     "w": 231,
@@ -1754,18 +1754,18 @@
   },
   "cretan_archer_die_07_team": {
    "frame": {
-    "x": 1143,
-    "y": 300,
-    "w": 83,
-    "h": 42
+    "x": 357,
+    "y": 618,
+    "w": 84,
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 19,
+    "x": 121,
     "y": 137,
-    "w": 83,
-    "h": 42
+    "w": 84,
+    "h": 48
    },
    "sourceSize": {
     "w": 231,
@@ -1889,8 +1889,8 @@
   "image": "cretan_archer.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 344
+   "w": 640,
+   "h": 676
   },
   "scale": "1.5",
   "ageborn": {
@@ -2232,14 +2232,14 @@
      "timing": "die.d1.fell",
      "tempo": 1.063,
      "contactStep": 6,
-     "maxTurnDeg": 31.0,
+     "maxTurnDeg": 30.0,
      "groundAtMs": 505,
      "fx": [
       {
        "id": "fx.dust_poof",
        "atMs": 505,
        "offsetLu": [
-        -28.5,
+        29.0,
         9.5
        ],
        "scale": 0.59
@@ -2248,7 +2248,7 @@
        "id": "fx.ko_stars",
        "atMs": 678,
        "offsetLu": [
-        -28.5,
+        29.0,
         20.4
        ],
        "loops": 2,
@@ -2259,36 +2259,36 @@
      "anchorsLu": {
       "muzzle": [
        [
-        19.1,
-        14.0
+        19.9,
+        13.1
        ],
        [
-        21.3,
-        17.3
+        18.7,
+        -2.0
+       ],
+       [
+        7.9,
+        -4.2
+       ],
+       [
+        -3.9,
+        27.8
        ],
        [
         15.7,
-        18.3
+        37.3
        ],
        [
-        3.3,
-        13.5
+        58.0,
+        32.1
        ],
        [
-        -15.2,
-        -6.1
+        27.3,
+        46.9
        ],
        [
-        -28.4,
-        -12.1
-       ],
-       [
-        -19.9,
-        37.9
-       ],
-       [
-        -22.4,
-        34.3
+        24.7,
+        39.8
        ]
       ]
      }

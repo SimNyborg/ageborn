@@ -785,7 +785,7 @@ def _ease(t):
 
 
 KID_LAND = [(6.0, -130.4), (24.0, -127.8)]
-KID_Y = 45.0      # landed on the near side of her legs, in view   # howdah-space offsets that put each kid's feet on the ground (measured)
+KID_Y = 45.0       # set behind the near legs: the live Pebblers spawn here on the same frame
 
 
 def _die_pose(k):
@@ -834,8 +834,7 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(20.0, size_lu=26.0, seed=93, puffs=7, spread=2.6),
-              M.ground_dust(-40.0, size_lu=14.0, seed=94, puffs=4, spread=1.6)]}
+    ov = {4: [M.ground_dust(20.0, size_lu=19.0, seed=93, puffs=4, spread=1.6, soft=True)]}
     path = M.heavy_path(DIE_END)
     c = M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
                    path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,

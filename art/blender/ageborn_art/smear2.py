@@ -214,6 +214,9 @@ def _dust(d, rig, pb, spec, lu):
     dark = tuple(int(c * 0.78) for c in col)
     line = _outline_col(spec.get("color", DUST), 0.55, 0.45)
     rng = np.random.default_rng(spec.get("seed", 3))
+    if spec.get("soft"):
+        _dust_soft(d, cx, cy, size, col, spec, rng, lu)
+        return
     n = spec.get("puffs", 5)
     spread = spec.get("spread", 1.0)
     dirx = spec.get("dir", 0.0)
@@ -235,6 +238,34 @@ def _dust(d, rig, pb, spec, lu):
         R = r * SS * 0.86
         d.ellipse((x * SS - R, (y - r * 0.16) * SS - R, x * SS + R, (y - r * 0.16) * SS + R),
                   fill=col + (255,))
+
+
+def _dust_soft(d, cx, cy, size, col, spec, rng, lu):
+    """The soft contact dust (push 20, R5 review: a row of equal hard spheres read as eggs). Three or four puffs of
+    clearly different sizes in a low heap, the biggest in the middle and the small ones tumbling out to the sides
+    and back, lit tops, a thin light rim instead of the hard dark outline."""
+    n = max(2, min(4, spec.get("puffs", 4)))
+    spread = spec.get("spread", 1.0)
+    dirx = spec.get("dir", 0.0)
+    rel = [1.0, 0.66, 0.5, 0.38][:n]
+    side = [0.0, 1.0, -1.0, 1.9][:n]
+    blobs = []
+    for k in range(n):
+        r = size * 0.5 * rel[k] * (0.92 + 0.16 * rng.random())
+        x = cx + side[k] * size * 0.55 * spread * (0.85 + 0.3 * rng.random()) + dirx * size * 0.3
+        y = cy - r * (0.62 + 0.25 * rng.random()) - (size * 0.12 if k == 3 else 0.0)
+        blobs.append((x, y, r))
+    blobs.sort(key=lambda b: b[2])          # the small puffs behind, the big one in front
+    rim = _outline_col(spec.get("color", DUST), 0.8, 0.7)
+    dark = tuple(int(c * 0.88) for c in col)
+    ow = 0.55 * lu
+    for x, y, r in blobs:
+        R = (r + ow) * SS
+        d.ellipse((x * SS - R, y * SS - R, x * SS + R, y * SS + R), fill=rim + (255,))
+        R = r * SS
+        d.ellipse((x * SS - R, y * SS - R, x * SS + R, y * SS + R), fill=dark + (255,))
+        R = r * SS * 0.8
+        d.ellipse((x * SS - R, (y - r * 0.2) * SS - R, x * SS + R, (y - r * 0.2) * SS + R), fill=col + (255,))
 
 
 def _burst(d, rig, pb, spec, lu):
