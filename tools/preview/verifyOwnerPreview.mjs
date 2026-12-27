@@ -248,26 +248,29 @@ if (SHOTS) {
   await pinnedContext.close();
 }
 
-// 10. Run order: until the install replaces them, a getter in front of each storage global logs the script that read
-// it. Only the install chunk may appear (the entry imports it straight after the bundler runtime; vite.config.ts and
-// tools/preview/installFirst.ts). A game chunk here would mean it ran first and could have reached the live save.
+// 10. Run order: a getter in front of each storage global logs the script that read it, until the install has put
+// its view in place of `localStorage`. Only the install chunk may appear (the entry imports it straight after the
+// bundler runtime; vite.config.ts and tools/preview/installFirst.ts). A game chunk here would mean it ran first and
+// could have reached the live save. The install renames the IndexedDB factory's methods but keeps the global, so the
+// `indexedDB` getter stays for the whole page; reads after the install are not logged, or they would look early.
 {
   const orderContext = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   await orderContext.addInitScript(() => {
     window.__storageReads = [];
+    const probes = {};
+    const installed = () => Object.getOwnPropertyDescriptor(window, 'localStorage')?.get !== probes.localStorage;
     for (const name of ['localStorage', 'sessionStorage', 'indexedDB']) {
       const d = Object.getOwnPropertyDescriptor(window, name);
       if (!d?.get) continue;
       const read = d.get;
-      Object.defineProperty(window, name, {
-        configurable: true,
-        enumerable: d.enumerable,
-        get() {
+      probes[name] = function get() {
+        if (!installed()) {
           const frame = (new Error().stack ?? '').split('\n').find((l) => /https?:\/\/\S+\.js/.test(l)) ?? '';
           window.__storageReads.push({ name, script: /https?:\/\/\S+?\.js/.exec(frame)?.[0] ?? '(no script)' });
-          return read.call(window);
-        },
-      });
+        }
+        return read.call(window);
+      };
+      Object.defineProperty(window, name, { configurable: true, enumerable: d.enumerable, get: probes[name] });
     }
   });
   const p = await orderContext.newPage();

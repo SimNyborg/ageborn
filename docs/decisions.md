@@ -6230,3 +6230,24 @@ From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
 - **The Samurai Age switch** (`shogun=1`, new on main-ipy06f) is honoured by the owner preview like the other
   content switches (`sigSwitch.ts`, `services.ts`, the screens page) and has a link of its own, so the link page now
   lists 18 links.
+
+### Owner preview, round 3 follow-ups (cloud OWNER-PREVIEW; 2026-12-27)
+
+From `docs/feedback/owner-preview.md` (round 3, review of eaea7a11: PASS, three nits).
+
+- **The run-order guard is loaded only by the preview build, and never compiled into the live build's config.**
+  The reviewer suggested an `await import()` behind `ownerPreview`. Tried and measured: Vite's default config loader
+  bundles the config with rolldown, which follows a literal `import()` too, so a syntax error in
+  `tools/preview/installFirst.ts` still failed the live build. `vite.config.ts` now imports it with a computed
+  specifier (`new URL('./tools/preview/installFirst.ts', import.meta.url)`), which the bundler leaves alone, and Node
+  loads the file natively when the preview builds (type stripping, on by default in Node 22.18 and later; CI uses
+  Node 22). Checked: with a broken guard file the live build still passes, the "configLoader: 'native'" warning is
+  gone, the preview build still fails without the chunk group, and the live build stays byte for byte the same as
+  main-ipy06f dc77e85c (source maps aside). If an old Node ever failed to load the file, only the preview build would
+  fail, and the workflow leaves the preview out.
+- **Verifier step 10 logs reads only until the install has run.** The install renames the IndexedDB factory's
+  methods but keeps the `indexedDB` global, so the probe's getter stayed for the whole page and a later read by a game
+  chunk would have looked like a read before the install. Reads are now logged only until `localStorage` no longer
+  has the probe's getter.
+- Comment and line-length nits: `boot.ts` says "dev and owner preview builds only" for `previewOptions`, and the long
+  `listView` line in `ownerPreviewStorage.ts` and the preview build options in `vite.config.ts` are wrapped.

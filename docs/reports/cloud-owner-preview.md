@@ -46,6 +46,21 @@ Linksiden åbner du med **https://simnyborg.github.io/ageborn/preview/?dev=1**. 
 automatisk, hver gang `main` får en ny udgave; vil du have det allernyeste fra `main-ipy06f` med det samme, kan man køre
 "Deploy to GitHub Pages" manuelt under Actions på GitHub (knappen "Run workflow").
 
+## Review follow-ups, round 3 (feedback on eaea7a11: PASS, three nits)
+
+- **Nit 1, the guard and the live build.** The suggested `await import()` behind `ownerPreview` did not help: Vite's
+  default config loader bundles the config with rolldown, which follows a literal `import()` as well, so a syntax error
+  planted in `tools/preview/installFirst.ts` still failed the live build (tried). `vite.config.ts` now loads the guard
+  with a computed specifier (`new URL(..., import.meta.url)`), which the bundler leaves alone; Node loads the file
+  natively, and only when the preview builds. With the broken file planted, the live build passes; the
+  "configLoader: 'native'" warning is gone; the live build is byte for byte main-ipy06f dc77e85c's (0 of 3,742 files
+  differ, maps aside); and the preview build still fails when the chunk group is removed ("ownerPreviewStorage.ts is
+  in the entry chunk").
+- **Nit 2, verifier step 10.** Reads are logged only until the install has put its view in place of `localStorage`,
+  so the `indexedDB` getter, which stays for the whole page, can no longer report a later read as an early one.
+- **Nit 3.** `boot.ts` now says "dev and owner preview builds only" for `previewOptions`; the long `listView` line and
+  the preview build options in `vite.config.ts` are wrapped.
+
 ## Review follow-ups, round 2 (feedback on f9e9ec5f)
 
 The one FIX item and nits 1 and 2 are done (`docs/decisions.md`, "Owner preview, run order"):
@@ -196,6 +211,10 @@ Only the live source maps differ (they list the new, empty modules).
 
 ## Checks before this push
 
+- Round 3 (after a fast-forward to main-ipy06f dc77e85c and the three nits): `npm run typecheck` and `npm run lint`
+  clean; full suite 599 files passed and 1 skipped, 11,595 tests passed and 3 skipped; the preview build passes its
+  run-order guard and fails without the chunk group; the verifier passes all 96 checks; the live build is byte for
+  byte main-ipy06f's (0 of 3,742 files differ, maps aside), also with a broken guard file planted.
 - Round 2 (after the merge with 9298a254 and the run-order fix): `npm run typecheck` and `npm run lint` clean; full
   suite 593 files passed and 1 skipped, 11,567 tests passed and 3 skipped; the preview build passes its run-order
   guard; the verifier passes 96 of 96; the live build is byte for byte main-ipy06f's (0 of 3,842 files differ, maps
