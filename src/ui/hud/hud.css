@@ -180,13 +180,15 @@
   animation: hud-pop var(--ui-dur-micro) var(--ui-ease-back);
 }
 
-/* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap to
-   the next card, so it covers the art's margin and not the unit's face (inside the card under the pill it sat on the
+/* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap
+   before the card, so it covers the art's margin and not the unit's face (inside the card under the pill it sat on the
    face of a phone's small card; at the pill's own corner it was hidden). It sits beside the card button in the slot
-   (Tray.tsx), outside the card's clipped box, and reaches across the gap exactly. (Under the card there is no room: a
-   tray leaves 4-9 px below its cards.) Card 1's cap reaches into the tray's gap after the cluster, which is why Evolve's
-   E sits inside its button (below). */
+   (Tray.tsx), outside the card's clipped box, and reaches across the gap exactly. Card 1's cap reaches into the tray's
+   gap after the cluster, which is why Evolve's E sits inside its button (below). Narrow rows hang it under the card
+   instead (further down). `--hud-card-key-h` is the cap's height: its line (15 px, 11 on phones) and the 2 px rim above
+   and below. */
 .hud-card-slot > .hud-key {
+  --hud-card-key-h: 19px;
   top: 24px;
   left: calc(-1 * var(--hud-card-gap));
   z-index: 6;
@@ -203,6 +205,7 @@
 
 @container hud (max-height: 499px) {
   .hud-card-slot > .hud-key {
+    --hud-card-key-h: 15px;
     top: 23px;
   }
 
@@ -212,6 +215,19 @@
     min-width: 7px;
     padding: 0 2px;
     line-height: 11px;
+  }
+}
+
+/* Narrow rows (cards under about 53 px: seven cards on a phone up to 852 px wide or in a 1024 x 600 window, four on a
+   phone up to 740 px wide): a card that narrow has no room beside its wait pill, so on the left edge the key sat on the
+   pill ("14s" read "4s", R5-FIX review K1). There the key hangs under the card's bottom-left corner, in the tray's
+   margin under the cards (12-35 px on these rows; a wide row leaves as little as 6 px, so its key stays on the edge):
+   just under the card where the margin holds the cap, else as low as the tray allows, 1 px above its foot (the cards
+   sit in the middle of the tray's height). On a 12-13 px margin that puts the cap's top 3-4 px up the card's foot, on
+   its border and under the name's line. */
+@container hudcards (max-width: 400px) {
+  .hud-card-slot > .hud-key {
+    top: min(calc(100% + 1px), calc((var(--hud-tray-h) + 100%) / 2 - var(--hud-card-key-h) - 1px));
   }
 }
 

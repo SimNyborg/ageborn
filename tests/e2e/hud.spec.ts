@@ -13,7 +13,8 @@
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
  *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
- * - the keyboard hints: no two key caps touch, and each sits inside the screen (R5-FIX review F1).
+ * - the keyboard hints: no two key caps touch, none touches a card's wait (R5-FIX review K1), and each sits inside
+ *   the screen (R5-FIX review F1).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -146,6 +147,64 @@ async function battle(page: Page, full = false, beforeBattleLoad?: () => void): 
 
 function hudModel(page: Page) {
   return page.evaluate(() => (window as unknown as { __agebornDev: HudDev }).__agebornDev.controller.route.peek().battle?.session.hud.peek() ?? null);
+}
+
+/** The keyboard hints on from the first paint, as for a player who used the keys before (`Hud.tsx`). */
+async function keysOn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('ageborn.hud.keys', '1');
+    } catch {
+      // the badges need the flag; a blocked store fails the key count
+    }
+  });
+}
+
+/** Queues card 1 while it is affordable and the queue is short, so the dearer cards keep counting long waits. */
+async function spendOnCard1(page: Page): Promise<void> {
+  const m = await hudModel(page);
+  const first = m?.me.cards.find((c) => c.slot === 0);
+  const queued = m?.me.cards.reduce((n, c) => n + c.queued, 0) ?? 0;
+  if (first?.state === 'ready' && m && m.me.gold >= first.cost && queued < 4) await page.keyboard.press('1');
+}
+
+/**
+ * The HUD's visible key caps (the plates, not the glyphs) and the cards' visible wait pills: `out` lists every cap off
+ * the screen, every two caps under 1 px apart and every cap under 1 px from a wait.
+ */
+function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: string[] }> {
+  return page.evaluate(() => {
+    const shown = (el: HTMLElement): boolean => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      for (let x: Element | null = el; x; x = x.parentElement) {
+        const cs = getComputedStyle(x);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05) return false;
+      }
+      return true;
+    };
+    const boxes = (sel: string) =>
+      [...document.querySelectorAll<HTMLElement>(`[data-testid="hud"] ${sel}`)].filter(shown).map((el) => ({ t: el.textContent?.trim() ?? '', r: el.getBoundingClientRect() }));
+    const plates = boxes('.hud-key');
+    const waits = boxes('.hud-card-wait');
+    const out: string[] = [];
+    const at = (r: DOMRect) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')}]`;
+    const apart = (a: DOMRect, b: DOMRect) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+    for (let i = 0; i < plates.length; i++) {
+      const a = plates[i]!;
+      if (a.r.left < -0.5 || a.r.top < -0.5 || a.r.right > innerWidth + 0.5 || a.r.bottom > innerHeight + 0.5) out.push(`off-screen ${a.t} ${at(a.r)}`);
+      for (let j = i + 1; j < plates.length; j++) {
+        const b = plates[j]!;
+        const gap = apart(a.r, b.r);
+        if (gap < 1) out.push(`${a.t} ${at(a.r)} / ${b.t} ${at(b.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
+      for (const wt of waits) {
+        const gap = apart(a.r, wt.r);
+        if (gap < 1) out.push(`${a.t} ${at(a.r)} / wait ${wt.t} ${at(wt.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
+    }
+    return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), out };
+  });
 }
 
 /** The 1.3 DOM checks inside the HUD root. */
@@ -430,50 +489,23 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   // Evolve's E key (5 px at 844 x 390, nearly its whole height at 667 x 375: the two caps read "E1"). In the tightest
   // tray (every control's key shows: G, E, 1-7, the powers, the Fort, the stance) no two key caps touch, at every size,
   // and each sits inside the screen. The plates are compared, not the glyphs.
-  test('the keyboard hints: no two key caps touch, at every size', async ({ page, browserName }) => {
+  // R5-FIX review K1: and no key cap touches a card's wait pill (the seconds until the card is affordable): on the
+  // narrow rows a card's key sat on its own card's pill, up to 12 px at 667 x 375, where "14s" read "4s". A card stays
+  // queued and the gold is spent on card 1 at every size, so the rows show two-digit waits, the widest pill.
+  test('the keyboard hints: no two key caps touch, nor a cap and a wait, at every size', async ({ page, browserName }) => {
     test.setTimeout(180_000);
     const problems = watchPage(page);
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem('ageborn.hud.keys', '1');
-      } catch {
-        // the badges need the flag; a blocked store fails the count below
-      }
-    });
+    await keysOn(page);
     await page.setViewportSize({ width: 844, height: 390 });
     await battle(page, true);
     await page.keyboard.press('1');
-    const caps = () =>
-      page.evaluate(() => {
-        const plates = [...document.querySelectorAll<HTMLElement>('[data-testid="hud"] .hud-key')]
-          .filter((k) => {
-            const r = k.getBoundingClientRect();
-            if (r.width < 1 || r.height < 1) return false;
-            for (let x: Element | null = k; x; x = x.parentElement) {
-              const cs = getComputedStyle(x);
-              if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05) return false;
-            }
-            return true;
-          })
-          .map((k) => ({ t: k.textContent?.trim() ?? '', r: k.getBoundingClientRect() }));
-        const out: string[] = [];
-        const at = (r: DOMRect) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')}]`;
-        for (let i = 0; i < plates.length; i++) {
-          const a = plates[i]!;
-          if (a.r.left < -0.5 || a.r.top < -0.5 || a.r.right > innerWidth + 0.5 || a.r.bottom > innerHeight + 0.5) out.push(`off-screen ${a.t} ${at(a.r)}`);
-          for (let j = i + 1; j < plates.length; j++) {
-            const b = plates[j]!;
-            const gap = Math.max(b.r.left - a.r.right, a.r.left - b.r.right, b.r.top - a.r.bottom, a.r.top - b.r.bottom);
-            if (gap < 1) out.push(`${a.t} ${at(a.r)} / ${b.t} ${at(b.r)}: ${Math.round(gap * 10) / 10} px apart`);
-          }
-        }
-        return { n: plates.length, keys: plates.map((p) => p.t), out };
-      });
     for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [932, 430], [1024, 600], [1280, 720]] as const) {
       await page.setViewportSize({ width: w, height: h });
+      await spendOnCard1(page);
       await page.waitForTimeout(400);
-      const got = await caps();
+      const got = await keyCaps(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
       expect(got.out, `${w} x ${h}`).toEqual([]);
     }
     // And a notched iPhone (Chromium sets the insets): the tray's sides move in by 14 px.
@@ -485,9 +517,32 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         .catch(() => false);
       if (set) {
         await page.setViewportSize({ width: 844, height: 390 });
+        await spendOnCard1(page);
         await page.waitForTimeout(400);
-        expect((await caps()).out, '844 x 390, safe area 47 px a side').toEqual([]);
+        const got = await keyCaps(page);
+        expect(got.waits.some((t) => /\d\d/.test(t)), `844 x 390, safe area: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+        expect(got.out, '844 x 390, safe area 47 px a side').toEqual([]);
       }
+    }
+    expect(problems.errors).toEqual([]);
+  });
+
+  // K1 in the starter tray (four cards): at 667 x 375 card 2's key covered its "15s" by 8 px.
+  test('the keyboard hints in a starter tray: no cap touches a wait or another cap', async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchPage(page);
+    await keysOn(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page);
+    await page.keyboard.press('1');
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await spendOnCard1(page);
+      await page.waitForTimeout(400);
+      const got = await keyCaps(page);
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4']));
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+      expect(got.out, `${w} x ${h}`).toEqual([]);
     }
     expect(problems.errors).toEqual([]);
   });
