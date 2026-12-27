@@ -26,7 +26,7 @@ Animation (cartoon kit v2, heavy timing; vehicle rig like the Battering Ram):
   die     wreck on the vehicle table (C12, C10): a hop, the near front wheel pops off and rolls on ahead, the
           horse pitches forward onto its chassis and its neck slumps forward with the head hanging low while the
           hull sags; the
-          hatches burst open and two hoplites leap out (they become the two summoned Hoplites). The War
+          hatches burst open with a puff of dust where the two summoned Hoplites appear. The War
           Chariot tips onto its side; the horse goes nose first
 """
 import math
@@ -562,8 +562,8 @@ def _hit(k):
 
 # die (item 57 C12, the vehicle table; C10): the wreck that goes nose first. A hop, the near front wheel pops off and
 # rolls on ahead, the horse pitches forward about its rear axle onto its chassis (never more than 30 degrees a step)
-# and its neck slumps forward, the head hanging low, while the hull sags on its planks; the hatches burst open and the two hoplites
-# leap out (the two summoned Hoplites). The War Chariot tips onto its side, the Battering Ram (another age) tips back
+# and its neck slumps forward, the head hanging low, while the hull sags on its planks; the hatches burst open with a puff of dust
+# where the two summoned Hoplites appear (the sprite draws no hoplites of its own). The War Chariot tips onto its side, the Battering Ram (another age) tips back
 DIE_NAME = "vehicle"
 D_BODY = [dict(x=-1, z=0, r=1, q=-0.06), dict(x=1, z=5, r=-2, q=0.05), dict(x=3, z=3, r=-7, q=0.02),
           dict(x=4, z=1, r=-11, q=-0.12), dict(x=4, z=1.5, r=-12, q=-0.16), dict(x=4, z=1.5, r=-11.5, q=-0.12),
@@ -575,11 +575,6 @@ D_WHEEL = [(0, 0, 0), (6, 5, -40), (14, 8, -100), (24, 18.4, -170), (32, 26.0, -
            (36, 26.8, -250), (36, 27.8, -250)]
 D_WHEEL_F = [(0, 0, 0), (0, 0, 0), (4, 6, -40), (10, 15.7, -90), (16, 20.3, -130), (18, 18.0, -140),
              (18, 20.6, -140), (18, 21.3, -140)]
-# the two hoplites leap out of the hatches: (x, z, r) per step
-# (they land and lie on the ground at the end: the sim's two Hoplites take over from there; z measured against the
-# hull's pitch so both are flat on the ground from pose 6)
-D_J0 = [None, None, (-4, 14, 20), (-12, 28, 50), (-22, 22, 70), (-30, -14, 80), (-34, -33, 88), (-34, -32.5, 90)]
-D_J1 = [None, None, (6, 16, -20), (16, 30, -40), (26, 22, -60), (34, -14, -70), (38, -33, -84), (38, -32.5, -88)]
 
 
 def _die(k):
@@ -593,10 +588,8 @@ def _die(k):
         "wheel_ff": {"x": D_WHEEL_F[k][0], "z": D_WHEEL_F[k][1], "r": D_WHEEL_F[k][2]},
         "door0": {"rz": -100 if k >= 1 else 0}, "door1": {"rz": -100 if k >= 1 else 0},
     })
-    for name, path in (("jump0", D_J0), ("jump1", D_J1)):
-        if path[k] is not None:
-            x, z, r = path[k]
-            pose[name] = {"show": True, "x": x, "z": z, "r": r}
+    # no hoplite figures: the sim's two summoned Hoplites are the ones who come out (at the wreck's x, on the death
+    # frame), so the hatches burst open on pose 1 with a puff of dust where they appear (R5 review: four hoplites)
     # the pusher stumbles back from the collapsing horse and fades out (he is not one of the riders)
     back = [0, -3, -7, -11, -14, -16, -16, -16][k]
     fade = [1.0, 1.0, 0.85, 0.55, 0.25, 0.0, 0.0, 0.0][k]
@@ -610,7 +603,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(45.0, size_lu=14.0, seed=117, puffs=5, spread=1.8),
+    ov = {1: [M.ground_dust(0.0, size_lu=12.0, seed=119, puffs=3, spread=1.6)],   # where the Hoplites appear
+          4: [M.ground_dust(45.0, size_lu=14.0, seed=117, puffs=5, spread=1.8),
               M.ground_dust(-10.0, size_lu=8.0, seed=118, puffs=3, spread=1.0)]}
     path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=path,

@@ -784,11 +784,14 @@ def _ease(t):
     return t * t * (3.0 - 2.0 * t)
 
 
+KID_LAND = [(6.0, -130.4), (24.0, -127.8)]
+KID_Y = 45.0      # landed on the near side of her legs, in view   # howdah-space offsets that put each kid's feet on the ground (measured)
+
+
 def _die_pose(k):
     c = M.heavy_ctx(k, DIE_END)
     bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
     struck = 1.0 if k == 0 else 0.0
-    off = min(1.0, k / 3.0)
     pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
         "neck": {"r": 10 * struck - 6 * head - 4 * bf},
         "head": {"r": 6 * struck - 8 * head},
@@ -798,11 +801,15 @@ def _die_pose(k):
         "mouth": {"show": k <= 1},
         "ear": {"rz": -20 * struck + 26 * head},
         "howdah": {"r": -26 * gr, "x": 6 * gr},    # lurches forward on its straps, the banner pole swings down
-        # the riders leap clear before the contact (one forward, one back) and are gone from it on
-        "kid_f": {"z": 24 * off, "x": 22 * off, "r": -40 * off, "hide": k >= 4},
-        "kid_b": {"z": 22 * off, "x": -18 * off, "r": 40 * off, "hide": k >= 4},
-        "kid_f_arm": {"r": 120 * off}, "kid_b_arm": {"r": 150 * off},
     })
+    # the riders hop down at the blow: on the first key they land crouched at her feet, where the sim puts the two
+    # Pebblers (deaths.ts: both at the unit's x), and from the next key on they are the live Pebblers (R5 review)
+    if k == 0:
+        pose = merge(pose, {"kid_f": {"x": KID_LAND[0][0], "z": KID_LAND[0][1], "y": KID_Y, "r": -8.0},
+                            "kid_b": {"x": KID_LAND[1][0], "z": KID_LAND[1][1], "y": KID_Y, "r": 6.0},
+                            "kid_f_arm": {"r": 70.0}, "kid_b_arm": {"r": 90.0}})
+    else:
+        pose = merge(pose, {"kid_f": {"hide": True}, "kid_b": {"hide": True}})
     targets = {}
     for n in ("fr", "fl", "br", "bl"):
         leg = LEGS[n]
@@ -833,8 +840,7 @@ def _die_clip():
     c = M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
                    path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
                    seq=M.HEAVY_SEQ6)
-    c.reuse = {0: ("hit", 1)}       # the death opens on the hit's flinch (its peak frame), the same pixels
-    return c
+    return c        # key 0 is its own frame now (the kids hop down on it), no longer the hit's flinch
 
 
 # ready (C6, moves.ready_quad_v1): the head low with the tusks levelled at the foe, the trunk curled up out of the
