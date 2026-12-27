@@ -26,6 +26,10 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      # What the deploy job publishes: the live game with the owner preview when the preview made it into the site,
+      # else the live game alone.
+      site: ${{ steps.upload_full.outcome == 'success' && 'github-pages' || 'live-site' }}
     steps:
       # The live game. A push builds the pushed commit (main, or a claude/** branch); a manual run builds main, whichever
       # branch "Use workflow from" names, so a run started from the candidate's branch can never put the candidate live
@@ -45,6 +49,13 @@ jobs:
             mkdir -p dist
             cp placeholder/index.html dist/index.html
           fi
+      # The live game alone, uploaded before the preview joins dist/: the deploy publishes it when the preview stays out,
+      # and the fallback deploy at the end publishes it when the deploy with the preview fails.
+      - name: Upload the live site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: live-site
+          path: dist
 
       # The owner preview. Every step below may fail without failing the job: the live game above deploys either way,
       # and a failed preview step only leaves /ageborn/preview/ out of this deploy. Each has a timeout, so a step that
@@ -71,6 +82,7 @@ jobs:
           npx vite build --mode preview
           test -f dist-preview/index.html
       - name: Add the owner preview to the site
+        id: preview_add
         if: steps.preview_build.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 5
@@ -89,9 +101,15 @@ jobs:
             exit 1
           fi
           mv -T preview-src/dist-preview dist/preview
+          echo "added=true" >> "$GITHUB_OUTPUT"
           echo "Site with the owner preview: $(du -sm dist | cut -f1) MB, $(find dist -type f | wc -l) files."
-
-      - uses: actions/upload-pages-artifact@v5
+      # The default artifact name. If this upload fails, the deploy publishes the live site alone.
+      - name: Upload the site with the owner preview
+        id: upload_full
+        if: steps.preview_add.outputs.added == 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -105,6 +123,25 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
         with:
-          # 2026-11-10: two deploys of a 222 MB, 3,200-file site sat in "syncing_files" past the action's default 10
-          # minutes (c717114's took about 2); give Pages half an hour before giving up
-          timeout: 1800000
+          artifact_name: ${{ needs.build.outputs.site }}
+          # 2026-11-10: two deploys of a 222 MB, 3,200-file site sat in "syncing_files" past 10 minutes (c717114's took
+          # about 2). Ten minutes is the most deploy-pages waits (a longer timeout is cut to it, with a warning); a
+          # deploy that runs out is cancelled, and if it held the preview, the job below publishes the live site alone.
+          timeout: 600000
+
+  # The fallback: when the deploy of the live game plus the owner preview fails (the preview roughly doubles the site,
+  # and Pages has stalled syncing big sites before), the live game deploys alone, so a preview problem never holds back a
+  # release. The run still ends red, so the failure shows; if this deploy fails too, Pages keeps serving the last site.
+  deploy-live:
+    needs: [build, deploy]
+    if: failure() && needs.build.result == 'success' && needs.deploy.result == 'failure' && needs.build.outputs.site == 'github-pages'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: live-site
+          timeout: 600000

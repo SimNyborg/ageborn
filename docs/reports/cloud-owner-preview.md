@@ -51,7 +51,8 @@ automatisk, hver gang `main` får en ny udgave. Vil du have det allernyeste fra 
 4. Tryk på den grønne knap "Run workflow".
 
 En kørsel, du starter sådan, bygger altid det rigtige spil fra `main` og previewet fra `main-ipy06f`, så den nye udgave
-kan ikke komme ud til spillerne ved en fejl. Efter nogle minutter er begge opdateret.
+kan ikke komme ud til spillerne ved en fejl. Efter nogle minutter er begge opdateret. Går udgivelsen med previewet galt,
+udgiver den det rigtige spil alene; kørslen står så med et rødt kryds, og previewet mangler, til en kørsel lykkes.
 
 ## Review follow-ups, round 3 (feedback on eaea7a11: PASS, three nits)
 
