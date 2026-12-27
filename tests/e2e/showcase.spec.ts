@@ -73,6 +73,20 @@ test('a tap plays the next move and pauses the loop; play resumes it', async ({ 
   await expect(play).toHaveAttribute('aria-pressed', 'true');
 });
 
+// item 61: at rest the showcase plays on its own with nothing over it; a tap on the stage brings the caption and
+// play/pause up (SHOWCASE_CONTROLS_MS), and they stay while the loop is paused.
+test('at rest the controls are hidden; a tap on the stage brings them up', async ({ page }) => {
+  await openCard(page, 'bonker', '844x390');
+  const controls = page.getByTestId('showcase-controls');
+  await expect(page.getByTestId('showcase-play')).toHaveAttribute('aria-pressed', 'true');
+  await expect(controls).toHaveClass(/is-hidden/);
+  await expect.poll(() => controls.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeLessThan(0.05);
+  const box = (await page.locator('[data-testid="card-stage"]').first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.5);
+  await expect(controls).not.toHaveClass(/is-hidden/);
+  await expect.poll(() => controls.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
+});
+
 test('Reduce motion idles until tapped', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();

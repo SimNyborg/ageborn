@@ -50,6 +50,17 @@ describe('ui.en.json', () => {
       'ui.notice.capsuleLadder.body',
       'ui.odds.bagLegacy',
       'ui.odds.summitRule',
+      // Item 61 P4 (Army, Card detail, Album with fewer buttons): kept for the copy track to delete, as the brief asks
+      'ui.army.avg',
+      'ui.army.avgShort',
+      'ui.army.moreAges',
+      'ui.army.moreAgesReason',
+      'ui.army.undoNone',
+      'ui.armyAge.albumShort',
+      'ui.armyAge.lockedNone',
+      'ui.armyAge.lockedOwned',
+      'ui.card.oddsTitle',
+      'ui.card.showOdds',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);

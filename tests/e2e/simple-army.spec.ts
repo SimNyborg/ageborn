@@ -1,0 +1,112 @@
+/**
+ * Item 61, P4 (simplicity plan; owner rule 2026-12-27: fewer buttons): caps the chrome controls of Army, Card detail
+ * and the Card Album at the phone reference 844 x 390 and the desktop 1280 x 720, with the counter of
+ * `controls.ts` (cards, slots and album tiles are tiles and do not count). Also checks the Army header's behaviour in
+ * the real page: the stepper walks the ages, Undo appears only after a change, and More holds Who beats whom.
+ *
+ * Caps, from the plan's targets (Step 0 corrections applied):
+ * - Army returning (a mid save): at most 14 in all, its header (age stepper, decks, Undo, Auto-fill, More) at most 8;
+ * - Army on first open (before onboarding is done): at most 5, the tabs;
+ * - Card detail at rest: at most 4 on a phone (Back, More stats, Upgrade, and Craft copy while copies are short); the
+ *   desktop also shows the card's skin options beside the stage, so at most 6 there;
+ * - a card not found yet: at most 3;
+ * - the Card Album: at most 6 (tabs Cards / Skins / Feats, the age picker, Filters, Back).
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { controlsOf } from './controls';
+import { watchPage } from './helpers';
+
+const VIEWPORTS = [
+  { name: '844x390', width: 844, height: 390, phone: true },
+  { name: '1280x720', width: 1280, height: 720, phone: false },
+] as const;
+
+async function open(page: Page, vp: (typeof VIEWPORTS)[number], hash: string): Promise<void> {
+  await page.setViewportSize({ width: vp.width, height: vp.height });
+  // a fresh load per screen: a hash change alone does not remount the gallery's screen
+  await page.goto('about:blank');
+  await page.goto(`./?dev=1&hold=1#screens/${hash}/fill`);
+  await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
+  await page.locator('[data-screen]').first().waitFor({ state: 'visible', timeout: 30_000 });
+  // entrance motion and the count-ups settle
+  await page.waitForTimeout(1500);
+}
+
+test.describe.configure({ timeout: 60_000 });
+
+for (const vp of VIEWPORTS) {
+  test.describe(`at ${vp.name}`, () => {
+    test('Army returning: at most 14 chrome controls, the header at most 8', async ({ page }) => {
+      const problems = watchPage(page);
+      for (const hash of ['army/mid', 'army-warn/mid', 'army-fort/mid']) {
+        await open(page, vp, hash);
+        const all = await controlsOf(page);
+        const head = await controlsOf(page, '.army-head');
+        expect(head.found, hash).toBe(true);
+        expect(all.chrome, `${hash}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(14);
+        expect(head.chrome, `${hash} header: ${head.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(8);
+        // no Back on a tab root, no odds, and no age strip
+        expect(all.chromeLabels).not.toContain('Back');
+        await expect(page.locator('[data-testid^="age-tab-"]')).toHaveCount(0);
+      }
+      expect(problems.errors).toEqual([]);
+    });
+
+    test('Army on first open: the board, the hint and the tabs only', async ({ page }) => {
+      await open(page, vp, 'army-first-open/mid');
+      const all = await controlsOf(page);
+      expect(all.chrome, all.chromeLabels.join(' | ')).toBeLessThanOrEqual(5);
+      await expect(page.getByTestId('age-stepper')).toHaveCount(0);
+      await expect(page.getByTestId('wp-board')).toBeVisible();
+    });
+
+    test('Card detail: at most 4 chrome controls at rest on a phone, a card not found yet at most 3', async ({ page }) => {
+      for (const card of ['card-bonker', 'card-meteor_shower', 'card-pikeman']) {
+        await open(page, vp, `${card}/mid`);
+        const all = await controlsOf(page);
+        expect(all.chrome, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(vp.phone ? 4 : 6);
+        await expect(page.getByTestId('card-odds')).toHaveCount(0);
+      }
+      await open(page, vp, 'card-unowned/mid');
+      const unowned = await controlsOf(page);
+      expect(unowned.chrome, unowned.chromeLabels.join(' | ')).toBeLessThanOrEqual(3);
+      await expect(page.getByTestId('card-craft')).toHaveAttribute('data-primary', '');
+      await expect(page.getByTestId('card-source-bar')).toBeVisible();
+    });
+
+    test('the Card Album: at most 6 chrome controls', async ({ page }) => {
+      await open(page, vp, 'collection/mid');
+      const all = await controlsOf(page);
+      expect(all.chrome, all.chromeLabels.join(' | ')).toBeLessThanOrEqual(6);
+      await expect(page.locator('[data-testid^="dex-chip-"]')).toHaveCount(0);
+      await expect(page.getByTestId('dex-agepick')).toBeVisible();
+    });
+  });
+}
+
+test('the Army header in use: the stepper walks the ages, Undo comes with a change, More holds Who beats whom', async ({ page }) => {
+  const problems = watchPage(page);
+  await open(page, VIEWPORTS[0], 'army-warn/mid');
+  const stepper = page.getByTestId('age-stepper');
+  await expect(stepper).toHaveAttribute('data-age', 'stone');
+  await page.getByTestId('age-next').click();
+  await expect(stepper).toHaveAttribute('data-age', 'bronze');
+  await page.getByTestId('age-prev').click();
+  await expect(stepper).toHaveAttribute('data-age', 'stone');
+  // every arrow is a real touch target
+  for (const id of ['age-prev', 'age-next', 'army-more']) {
+    const b = (await page.getByTestId(id).boundingBox())!;
+    expect(b.width, id).toBeGreaterThanOrEqual(44);
+    expect(b.height, id).toBeGreaterThanOrEqual(44);
+  }
+  await expect(page.getByTestId('army-undo')).toHaveCount(0);
+  await page.getByTestId('cand-mammoth_matriarch').click();
+  await page.getByTestId('card-use').click();
+  await expect(page.getByTestId('army-undo')).toBeVisible();
+  await page.getByTestId('army-undo').click();
+  await expect(page.getByTestId('army-undo')).toHaveCount(0);
+  await page.getByTestId('army-more').click();
+  await page.getByTestId('army-legend').click();
+  await expect(page.getByTestId('army-legend-sheet')).toBeVisible();
+  expect(problems.errors).toEqual([]);
+});
