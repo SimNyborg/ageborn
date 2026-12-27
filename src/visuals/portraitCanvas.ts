@@ -4,10 +4,10 @@
  * the {@link SCRATCH_SIZES_KEPT} sizes used last kept.
  *
  * - **No canvas per portrait** (album-crash, 2026-12-27). A full size used to get a fresh pair, left to the garbage
- *   collector: one pass over the Card Album's age chips made about 420 canvases at 1280 x 720, and WebKit, which counts
- *   a canvas's pixels late in its collector's planning, held them until memory pressure (CI's WebKit content process
- *   grew about 130 MB a visit to 2.4-2.6 GB, where Chromium stayed level). Its Skia painting also had to make and later
- *   free a GPU surface for each one on the main thread, where CI's WebKit crashed with no GL context current.
+ *   collector: one pass over the Card Album's age chips made about 420 canvases at 1280 x 720. Reusing a pair per size
+ *   draws the same pixels (every album portrait's data URL is byte-identical before and after, in both engines) with
+ *   eight live canvases instead. It did not change CI WebKit's album memory, and it is not the album crash's cause:
+ *   that hunt found only faults of CI's WPE WebKit build (`docs/reports/cloud-album-crash.md`). It stays as hygiene.
  * - **A CPU-backed context** (`willReadFrequently`, as the menus' sprite strips, `spriteStripDraw.ts` `CPU_2D`): a
  *   portrait is a few blits and one PNG encode, which reads every pixel back; on a GPU canvas that is a readback per
  *   portrait and GPU resources that live until the canvas is collected.

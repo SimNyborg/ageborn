@@ -4,9 +4,6 @@ name: E2E probe
 # repeated, no retries. Runs on every pull request push and every push to a debugging branch (fix-album, probe/**)
 # with the defaults below, and on demand (workflow_dispatch, once this file is on the default branch). The full
 # suite stays in ci.yml.
-#
-# TEMPORARY (probe/album-crash): core dumps with gdb backtraces, a /proc sampler of every content process, WebKit's own
-# logs, the album memory probe on both engines, and the traces uploaded. Restored before the fix is handed in.
 on:
   workflow_dispatch:
     inputs:
@@ -15,10 +12,10 @@ on:
         default: webkit
       grep:
         description: Test title regex
-        default: 'age-chip jump|troop portraits drawn|album memory probe'
+        default: 'age-chip jump|troop portraits drawn'
       repeat:
         description: Repeat each test this many times
-        default: '4'
+        default: '3'
   pull_request:
   push:
     branches: [fix-album, 'probe/**']
@@ -26,77 +23,17 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
-    strategy:
-      fail-fast: false
-      matrix:
-        src: [fix]
-        shard: [1, 2, 3]
-        project: [webkit]
-        grep: ['reload probe (title|nopush|plainpush)']
-        repeat: ['2']
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
-      - name: The game's code before the fix (the branch point), for the comparison jobs
-        if: matrix.src == 'base'
-        run: git fetch --depth=1 origin 6f5bd1ed570363428350ae6ea01c527d1e0ad542 && git checkout FETCH_HEAD -- src && git status --short | head
       - run: npx playwright install --with-deps chromium webkit
-      - name: Core dumps and gdb
-        run: |
-          sudo apt-get install -y gdb > /dev/null
-          mkdir -p /tmp/cores && chmod 777 /tmp/cores
-          sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%e.%p.%t
-          free -m; nproc
       - name: Probe
         env:
-          PROJECT: ${{ inputs.project || matrix.project }}
-          GREP: ${{ inputs.grep || matrix.grep }}
-          REPEAT: ${{ inputs.repeat || matrix.repeat }}
-          DEBUG: pw:browser
-          WEBKIT_DEBUG: Process,MemoryPressure,PerformanceLogging
-        run: |
-          ulimit -c unlimited
-          tools/probe-tmp/corewatch.sh > /tmp/corewatch.log 2>&1 &
-          (while true; do
-            ts=$(date +%s.%N | cut -c1-14)
-            avail=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
-            for p in $(pgrep -x 'WPEWebProcess|chrome|headless_shell'); do
-              m=$(awk '/VmRSS|RssAnon/{printf "%d ", $2/1024}' /proc/$p/status 2>/dev/null)
-              [ -n "$m" ] && echo "$ts $p $m$avail"
-            done
-            sleep 0.5
-          done) > /tmp/mem-sampler.log 2>&1 &
-          npx playwright test --project="$PROJECT" --grep "$GREP" --repeat-each="$REPEAT" --retries=0 --reporter=list 2>&1 | tee /tmp/probe.log
-      - name: Crash forensics
-        if: always()
-        run: |
-          echo "== content processes (pid, first and last sample time, peak rss MB, last rss/anon MB, MemAvailable at last sample) =="
-          awk '{ if (!($2 in first)) first[$2]=$1; last[$2]=$1; if ($3>peak[$2]) peak[$2]=$3; lr[$2]=$3; la[$2]=$4; av[$2]=$5 }
-               END { for (p in first) printf "%s %s..%s peak %d last %d/%d avail %d\n", p, first[p], last[p], peak[p], lr[p], la[p], av[p] }' /tmp/mem-sampler.log | sort -k2 || true
-          echo "== dmesg =="
-          sudo dmesg | grep -i -E "oom|killed|segfault|trap|WPE|signal" | tail -40 || true
-          echo "== journal (WebKit) =="
-          sudo journalctl --since "-90 min" 2>/dev/null | grep -i -E "webkit|WPE|memory" | tail -60 || true
-          echo "== browser stderr lines about crashes or memory =="
-          grep -i -E "crash|memory|signal|abort|assert|killed|terminat|exceed" /tmp/probe.log | grep -v "albummem" | head -80 || true
-          echo "== cores =="
-          sleep 20
-          cat /tmp/cores-mid/exit-cores.txt 2>/dev/null || echo "no cores"
-          ls -la /tmp/cores /tmp/cores-mid || true
-          for f in /tmp/cores-mid/*.bt; do [ -f "$f" ] && { echo "==== $f"; head -900 "$f"; }; done
-          cat /tmp/corewatch.log || true
-      - name: Upload logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: album-crash-${{ matrix.src }}-${{ matrix.shard }}
-          path: |
-            /tmp/mem-sampler.log
-            /tmp/cores-mid/**
-            /tmp/probe.log
-            test-results/**/trace.zip
-          retention-days: 5
+          PROJECT: ${{ inputs.project || 'webkit' }}
+          GREP: ${{ inputs.grep || 'age-chip jump|troop portraits drawn' }}
+          REPEAT: ${{ inputs.repeat || '3' }}
+        run: npx playwright test --project="$PROJECT" --grep "$GREP" --repeat-each="$REPEAT" --retries=0 --reporter=list
