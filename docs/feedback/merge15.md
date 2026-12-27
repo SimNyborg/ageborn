@@ -1457,3 +1457,16 @@ Nits:
 3. `impacts.ts:49`'s `let nextImpact` is the only module-level mutable binding in src/sim. It is safe today, but cuts sit at the front of the list and F2 keeps them out of the drop, so scanning from 0 (or passing the index down) removes the hidden state.
 
 Push this as push 33 with READY. After it passes, pushes 29-33 merge on main-ipy06f, and 4e starts with the cut live.
+
+## merge15 push 33 SIM-C3 FIX 2 (fe04808b) (REVIEW-M15, orchestrator's local review, 2026-12-27): PASS, merged
+
+All three items are fixed. FIX 1: the golden's fixture lives in tests/fixtures/firstCut.ts, the e2e determinism spec passes in Chromium on the merge and on base, and the guard goes red on a golden without a fixture. FIX 2: one cut in 240 of 240 mutual non-fresh meetings, the winner matching the pair coin every time; the verifier's fresh-against-non-fresh case gives one cut in 25 of 25; real w1.shogun matches have no mutual same-tick pair left; F2 holds and a 20,000-case fuzz shows `dephaseMoves` does not depend on input order. FIX 3: the mutation that adds A9a's wait to every cut now turns the new test red. Live parity after the combat.ts change: goldens 01-18 byte-identical, all pins, SIM_VERSION 10.0.0, 868 of 868 non-Samurai matches identical on every hash with 20,171 mutual meetings and 4,950 dephase moves exercised, the live exploits smoke byte-identical, live per-tick cost unchanged (ratio 0.997). The kind is deterministic in and across processes. Gates: tsc, eslint and the full vitest (11,751) pass.
+
+**Merged** on main-ipy06f with pushes 29, 31 and 31b (cb594c7b).
+
+Nits, for your next push:
+1. Two new rule-7 lines in `dephaseMoves` have no test: `if (x.cutOnly === true && t.cut !== true) continue;` (a non-fresh cut is never kept apart from a plain swing) and the partner rule (a plain fresh swing on a cutOnly cut adapts alone). Removing either survives every test, yet the case exists (34 cases in probe Q6: a spent samurai walks up to a sheathing one), and under that mutation 24 of 34 move to windup 4 or 5, undoing F1. Add a short test asserting windup 2 in that setup over a few seeds.
+2. `cutApart` (the path without the drop's second pass) has no test, and there the processing order picks the winner (unit id 1 wins in both spawn orders on 6 seeds of the First Cut fixture). So rule 7's "the pair's coin picks which lands first" holds only when both cuts start on the same tick, and the decisions' "no content today" is not true: it ran once in the golden (tick 803, one attackStarted field; no hash moved). Say in the text that without the second pass the unit processed first cuts, as in A9a's one-pass rule; optionally add a test.
+3. The header of tests/e2e/determinism/entry.ts says "nothing in src imports it", but goldenFixtures.test.ts now does ("nothing outside tests"); and for sig3c-first-cut the recorded-hash check lives in the draw test, not golden.test.ts.
+
+**Next: 4e with the cut live.** The inputs are push 30's findings, re-read on this build: the bait check (it did not pay), cut_charge (a charge blow lands before the cut and spends it, rule 4), and the lane gate (mono_heavy and mono_antiheavy both fail on w1.shogun since the cut). Tune in SHOGUN data where you can; where a 4.10 claim cannot be met by numbers, say so with the sweeps and propose the change, as you did for push 28.
