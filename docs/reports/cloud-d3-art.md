@@ -1,6 +1,29 @@
-READY FOR REVIEW bf4027fe
+READY FOR REVIEW 1aa7301d
 
 # Cloud builder ART-3: report
+
+## Push 8 (1aa7301d): the Drone Carrier `deck` anchor and the Dish Crawler's `aim`
+
+This closes the optional set. Push 7 is not reviewed yet, so the diff carries it too; only what is new since
+`bf4027fe` is described here.
+
+| Item | What I did |
+|---|---|
+| Drone Carrier `deck` | New `art/blender/deck_anchors.py`, built on `primed_anchors.py`'s probe (its `measure()` now takes other trackers; nothing else in it changed): two berths on the hull joint, measured on the carrier's rig without Cycles, so no sheet is touched. It writes `src/render/deckAnchors.gen.ts` (`DECK_ANCHORS_ART`, the primed anchors' convention: shares from the hit centre) and `art/blender/deck_anchors.gen.json` (every frame of every clip). A first try put both drones 6 lu over the deck, either side of the hatch: they hid each other and the island, as the deck is only about two drones wide. The berths are now stepped: aft high in front of the island (-17.6, 82.4 lu from the feet), fore low by the turret (23.5, 59.1). Evidence `docs/reports/d3-art/drone-carrier-deck-berths.jpg` draws the Attack Drone's idle at both berths on the carrier's idle and walk. The view does not draw the hovering drones yet, so nothing in the game changes; `docs/requests/d3-art-aim-deck.md` part 1 says how to read them. |
+| Dish Crawler `aim` | As the Ghillie Sniper's: a loop of the attack's held charge and its partner frame, [260, 200] ms, all reused, so `future/particle_cannon.sig.x` holds no pixels (1.1 KB). The re-render's core PNGs differed by render noise (JSON identical), so I kept the live PNGs and the live damage rows; the new `aim` damage rows equal the live attack frames 2 and 3. |
+| The `aim` poses | No code plays an `aim` pose (the Ghillie Sniper's included): the aimed shot shows the attack's own held step. The request's part 2 leaves the choice to VIEW. |
+| Primed anchors JSON | `primed_anchors.py --check` failed on `main-ipy06f` already: the JSON lacked the Dive Bomber's `dive` (push 4) and the Strafer's `strafe`. Regenerated; only those two clip keys are added, and `primedAnchors.gen.ts` is unchanged. |
+
+Live sheets byte-identical; check_timing passes (900 sheets). Nothing visible changed in the game, so no new screenshots
+beyond the berth composite.
+
+**Checks:** typecheck and lint clean; the whole suite 600 files, 11601 passed, 3 skipped; `npm run build` clean.
+
+**Budget, the optional set:** `dive_bomber.sig3.x` 108.6 KB, `sticky_bomber.sig3.x` 87.8 KB, `moonlings.sig.x` 17.7 KB,
+`star_fighter.sig.x` 6.8 KB, `particle_cannon.sig.x` 1.1 KB, all under ART-2's 150.1 KB per pose clip.
+
+**All required and optional items are done.** Next: the reviews' nits, the Sticky Bomber's rings behind the brim
+(push 6, nit 1) if I touch him again, and the Moonlings' `hop_back` retimed if C3b gives them a `hopMs` other than 300.
 
 ## Push 7 (bf4027fe): the Moonlings' `hop_back` and the Strafer's `strafe`
 
