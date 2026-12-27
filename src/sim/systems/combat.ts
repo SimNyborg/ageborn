@@ -123,7 +123,11 @@ function firstSwingWait(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: 
   return keepApart(impact, d, ts.impactTick, max);
 }
 
-/** A non-fresh cut's wait without the drop's second pass: 0, or what keeps it `max` from a pending cut on it. */
+/**
+ * A non-fresh cut's wait without the drop's second pass (content where `rules.sigActive` is false, such as the First
+ * Cut fixture copy): 0, or what keeps it `max` from a pending cut already on it. As in A9a's one-pass rule, the unit
+ * processed first keeps its wait and the second adapts, so there the processing order, not a coin, picks who cuts.
+ */
 function cutApart(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: number): number {
   const ts = st.targetId > 0 ? findUnit(ctx, st.targetId)?.attacks[0] : undefined;
   if (!ts || ts.targetId !== u.id || ts.impactTick === 0 || ts.cutSwing !== true) return 0;
@@ -286,7 +290,8 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     interval += d;
     if (dephased !== null) drawn = d;
   } else if (wait > 0 && cut && dephased === null) {
-    // Rule 7 without the drop's second pass: a non-fresh cut keeps apart from a pending cut on it (drawn wait 0)
+    // Rule 7 without the drop's second pass: a non-fresh cut keeps apart from a pending cut on it (drawn wait 0);
+    // the unit processed first keeps its timing, as in A9a's one-pass rule
     const d = cutApart(ctx, u, st, tick + windup, wait);
     windup += d;
     interval += d;

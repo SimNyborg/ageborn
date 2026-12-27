@@ -7041,3 +7041,46 @@ it is numbered 31.
      `hit.draw`, no spoil). A mutation that refuses the cut only on a fort turns it red.
   3. `cutSpoil` scans the impact list from 0 and `impacts.ts` has no module-level index any more. That is the same
      scan: the cuts sit at the front of the list and are never dropped.
+
+## Item 15: push 33's nits and phase 4e's second pass, with the cut live (MERGE15, push 34, 2026-12-27)
+
+- **Nits.** (1) A spent samurai walking up to a sheathing one: the sheathing samurai's cut, not fresh, keeps windup 2
+  on 36 cases, many with the plain blow pending within 3 ticks; a pure `dephaseMoves` test pins that a plain fresh
+  swing on a non-fresh cut adapts alone. Removing either rule-7 line turns a test red. (2) `cutApart` and rule 7 say
+  that without the drop's second pass (content with no signatures active, such as the fixture copy, where it ran once
+  in the golden) the unit processed first keeps its timing, as in A9a's one-pass rule; push 33's "no content today"
+  was wrong. (3) `entry.ts`'s header: nothing outside the tests imports it, and the draw test checks
+  `sig3c-first-cut`'s recorded hash.
+- **The lane gate (G8): Reed Beds drops one Foot Samurai, not two.** Traced with patches on the Samurai build
+  (`exploits --proxies mono_heavy,mono_antiheavy`, 40 matches a row): with the Draw kind off, mono Heavy 23.8% and
+  mono Anti-heavy 95.0%; with the cut, 91.3% and 30.0%; with the cut at ×1.5, 88.8% and 30.0%; with the cut and
+  Reed Beds at one, 12.5% and 100%. So the failure is the two ready samurai that Reed Beds drops behind the Teppo
+  line (mono Heavy has Reed Beds in its kit), not the cut's multiplier. At release size (80 matches a row) with one:
+  mono Heavy 8.8% (≤ 35%) and mono Anti-heavy 97.5% (≥ 70%); every other age passes both rows in the same run. The
+  Samurai window's exploit rows (`--formats w1.shogun`, 6,580 matches) with one against two: Long range ball 64.5%
+  (was 85.5%), Legion screen 65.0% (was 83.5%), Mono Long range 36.0% (was 30.0%, inside each other's CI), Random spam
+  16.0% (15.5%), No power 63.0% (63.0%), the bait-wave row +5.5 points (+6.0). `mono_draw` 30.0%, `draw_hold` 3.0%
+  and `spot_ball` 31.0% pass. Reed Beds' G7 power row is still not measured; with one samurai for 150 gold it may now
+  read weak next to Paratroopers (three Riflemen), and that row decides it.
+- **`cut_charge` cannot be met by numbers: the samurai all cut the front Spear.** A trace of three seeds: the five
+  Spears' three charge swings start on one tick, and all 15 held samurai start their cuts on the same tick, every one
+  on the front Spear (the nearest target). That Spear's swing is spoiled; the two behind it land on spent samurai. No
+  cut is caught (no `drawCaught`), so rule 4 is not the cause, as push 30 guessed. A sweep over the Samurai data
+  (`multBp` 12,000 and 15,000, `drawMs` 50 and 200, the Spear's charge pace +25%, Pike Pair speed 90 and 110, Foot
+  Samurai HP 200) leaves it at 20 of 60 swings and 0 of 20 runs every time. The second clause holds today: the Spear
+  scores 31.3% with the cut against 40.5% without, 9.2 points (≤ 10). A prototype that is not committed, where a
+  ready samurai prefers an enemy troop in reach with no friendly cut already on it, spoils 60 of 60 swings in 20 of 20
+  runs, but the Spear then scores 20.9% against 40.5% (19.6 points), which fails the second clause.
+- **The bait check cannot be met by numbers either.** A trace: the Pike Pair stops at its reach (70) and catches only
+  the front samurai (one `drawCaught`); the Spear, charging at +50% pace, catches up and arrives one tick after the
+  pikes' first blow, so the other three samurai still cut it. In the plain arm the Spear takes the same cuts first. The
+  gain without the cut (+21.2) is the pikes' reach screening the Spear, which the cut does not change. The sweep above:
+  points -23.0 now; -23.8 and -24.5 at ×1.5 and ×1.2; -23.6 and -23.0 at `drawMs` 50 and 200; +1.0 with the Spear's
+  charge pace +25% (but `cut_bait` 24.6%); -21.3 and +27.0 at Pike Pair speed 90 and 110 (but `cut_bait` 38.5% and
+  32.8%, and the control arm's gain -6.0 and -59.4, so the pikes simply outrun the Spear); -6.6 at Foot Samurai HP
+  200. `cut_bait` passes today at 62.0%.
+- **Proposals (for the orchestrator to rule):** for `cut_charge`, judge the lead Heavy's charge swing, the one the
+  samurai meet (spoiled in 20 of 20 runs today), and keep the 10-point clause (holds at 9.2); or rule the "spread the
+  cuts" targeting rule and widen the score clause. For the bait check, drop the "+15 points over the control" clause
+  and keep `cut_bait` ≥ 60 (passes): two pikes can catch only the samurai they hit, so four samurai standing together
+  are never all baited. Both are 4.10 text changes, not numbers.

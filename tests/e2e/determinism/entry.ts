@@ -11,8 +11,10 @@
  * 4.9, MERGE15's request `docs/requests/item15-golden-fixture.md`). `goldenContents` lists them, and
  * `src/sim/test/goldenFixtures.test.ts` checks that every golden file replays on one of them.
  *
- * Whether the replays still match their recorded hashes is `src/sim/test/golden.test.ts`'s job (WP2);
- * this spec only proves that the engines agree. Test code only: nothing in `src` imports it.
+ * Whether the replays still match their recorded hashes is `src/sim/test/golden.test.ts`'s job (WP2), and for
+ * `sig3c-first-cut` the draw test's (`src/sim/test/signatures3c.draw.test.ts`); this spec only proves that the engines
+ * agree. Test code only: nothing outside the tests imports it (`src/sim/test/goldenFixtures.test.ts` reads
+ * `goldenContents`).
  */
 import type { MatchOutcome, ReplayDoc } from '../../../src/contracts';
 import { compileForSim, replayMatch, SIM_VERSION } from '../../../src/sim';
