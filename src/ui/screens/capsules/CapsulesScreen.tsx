@@ -2,13 +2,13 @@
  * The Capsules tab (S8, ui-plan 2.2, 4.6): everything that is opened, in one place.
  *
  * Left: the stage with the best capsule large (its name and where it came from), "Odds" one tap away
- * (task 2.8: odds in 2 taps) and the one primary, Open (gold, bottom-right of the stage). Every
- * capsule can be opened now: the Sundial never blocks opening. Right: the shelf, one tile per capsule
- * or Wardrobe Crate with its name and source; tapping a tile opens that one. Under the shelf the
- * Sundial card (A6.3, 2026-09-30: the dial, "12 of 34 ready" and the local clock time of the next one,
- * never a countdown) and the other banks, each only after its first progress (2.6), each with its
- * A15.3 cap line ("Holds up to N. When full, it stops filling."). "Open all" (secondary) when 2 or
- * more capsules wait.
+ * (task 2.8: odds in 2 taps; item 61: the tab's only Odds entry) and the one primary, Open (gold,
+ * bottom-right of the stage). Every capsule can be opened now: the Sundial never blocks opening. Right:
+ * the shelf, one tile per capsule or Wardrobe Crate with its name; tapping a tile opens that one. At most
+ * SHELF_TILES whole tiles show, the last a "+N" that shows the rest (item 61). Under the shelf the
+ * Sundial card (A6.3: the dial and one sentence, "Your next 12 battles each bring a capsule, win or
+ * lose.", never a countdown) and the other banks, each only after its first progress (2.6): the old
+ * Supply allowance and the Clay row in words. "Open all" (secondary) when 2 or more capsules wait.
  *
  * A Sundial, Supply or Clay meter capsule shows its start tier and kind name until it is opened; a
  * fixed-tier capsule its tier, name and Legendary crests (the 2026-09-29 ladder, A10). The one-time

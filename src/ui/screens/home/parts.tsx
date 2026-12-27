@@ -219,7 +219,7 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm:
         // Item 61 (finding 13): a word, not a bare arrow, and the spend pattern (rule 14): the first tap arms
         // it in place and says what it costs ("Swap? 1 left today"), the second swaps.
         <Button
-          kind={p.armed ? 'progress' : 'secondary'}
+          kind="secondary"
           size="s"
           class={`home-quest__swap${p.armed ? ' is-armed' : ''}`}
           testid={`quest-reroll-${q.slot}`}

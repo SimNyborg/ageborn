@@ -7280,3 +7280,32 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61 P5: Capsules tab, Progress and Settings (I61-P5, 2026-12-27)
+
+- **One Odds entry on the Capsules tab** (finding 7): the stage's Odds button beside Open stays; the header "i" goes.
+  Settings › About keeps Capsule odds (pillar 4: the odds are always one place away, also before the tab opens).
+- **The Sundial in one sentence.** n = free capsules left + ready capsules (A6.3: every finished match but the
+  tutorial and a Retreat claims one, win or lose; free ones go first and need no Sundial): "Your next {n} battles each
+  bring a capsule, win or lose." (`sundialBattlesOne` for one). At 0: "Next capsule at {time}." and, when the time is
+  not today, "Next capsule {day} at {time}." (`sundialNextAtDay`, added: the plan's one key could not name a weekday
+  without reading "at Tue 03:10"). A full Sundial reads "Your next 34 battles ...", which is true, so "Full" goes. The
+  exceptions stay in the info panel.
+- **The Clay row in words**, over smaller pips; the row still shows only after the first pip (2.6). The capsule
+  screen keeps `ClayMeter` (Meters.tsx is not P5's) for the Result.
+- **The shelf's "+N" tile.** `SHELF_TILES = 5` tiles at most, the fifth a "+N" ("Show all", label "Show 3 more")
+  when more wait; a tap shows every tile in place (the row scrolls on phones, wraps on desktop). Tiles share the
+  shelf's width in fifths (at most 108 px), so five whole tiles fit beside the stage from 800 px wide. Chosen over a
+  tile that opens the next capsule: "+N" that opens something would be a second Open.
+- **Swap** is a text button: the first tap arms it in place (gold label, still a secondary, "Swap? 1 left today"), the second swaps; an
+  unanswered arm lapses after `SWAP_ARM_MS` (4 s). One quest armed at a time. No meta change (one free swap a day).
+- **Progress** drops the War Path stars and Card Album rows and the quests' "i" (the queue rule is the caption under
+  the list). The album e2e specs now reach the Album through Feats › Cards.
+- **Settings** in four panels (five with the leaderboard): Sound, Game (play rows, a rule, the graphics rows), Save,
+  (Leaderboard), About. Save, the leaderboard and About share one column (`.set-stack`) so the tall Game panel leaves
+  no gaps: from 700 px Sound and that stack on the left, Game on the right; from 1100 px three columns. Edge scroll
+  shows only with a hovering fine pointer (ui-plan 4.10, UA-27). The divider is an ink rule (the rims gate forbids a
+  translucent hairline).
+- **Retired keys** (listed in `strings.test.ts` for the orchestrator's one deletion pass): `ui.capsules.clayNote`,
+  `sundialFull`, `sundialNext`, `sundialNextDay`, `sundialReady`, `ui.quest.queueInfo`, `ui.settings.gameplay`,
+  `ui.settings.graphics`. `ui.home.freeCapsules` and `ui.clay.progress` stay in use (Mode select, `ClayMeter`).

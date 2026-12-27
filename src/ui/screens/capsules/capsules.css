@@ -237,8 +237,8 @@
   gap: 4px;
 }
 .caps-clay__pips .ui-clay__pip {
-  width: 20px;
-  height: 12px;
+  width: 22px;
+  height: 14px;
 }
 /* The "+N" tile (item 61): the rest of the shelf, one tap away. Same tile, the count in place of a capsule. */
 .caps-tile__more {

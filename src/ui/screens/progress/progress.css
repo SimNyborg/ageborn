@@ -77,11 +77,12 @@
   font-weight: 700;
   line-height: 1.3;
 }
-/* Swap is a word; armed, it says what it costs and grows in place (rule 14), without pushing the row. */
+/* Swap is a word; armed, its label turns gold and says what it costs (rule 14). It stays a secondary, so the
+   row's Claim remains the one gold-or-green action. */
 .home-quest__swap {
   flex: none;
   min-width: 72px;
 }
 .home-quest__swap.is-armed {
-  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back) both;
+  --label: rgb(255, 227, 154);
 }
