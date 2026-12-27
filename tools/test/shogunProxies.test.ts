@@ -49,11 +49,10 @@ describe("the Samurai Age's proxies (4.10 G5)", () => {
     for (const id of SHOGUN_PROXIES) {
       const plan = STRATEGIES[id].plan(sh);
       for (const age of ages) {
-        const want = (base[age as never] as Loadout).units;
         // mono_draw's plan is the baseline's in the Samurai Age too (it already fields the samurai); the mono rule does the rest
         if ((age as string) === 'shogun') {
           if (id !== 'mono_draw') expect(plan[age as never], `${id} ${age}`).not.toEqual(base[age as never]);
-        } else expect((plan[age as never] as Loadout).units, `${id} ${age}`).toEqual(want);
+        } else expect(plan[age as never], `${id} ${age}`).toEqual(base[age as never]);
       }
     }
   });
@@ -114,11 +113,11 @@ describe("the Samurai Age's proxies (4.10 G5)", () => {
 
 describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
   it('reports it as an info row beside the G5 rows, and only on a --shogun run', () => {
-    const row = baitInfoCheck(sh, ['draw_hold']);
+    const row = baitInfoCheck(sh, ['draw_hold'], 2);
     expect(row?.id).toBe('info.shogun.bait');
     expect(row?.verdict).toBe('info');
     expect(row?.value).toContain('inert');
-    expect(baitInfoCheck(sh, ['flag_ball'])).toBeNull();
-    expect(baitInfoCheck(liveContent, ['draw_hold'])).toBeNull();
+    expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
+    expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
   });
 });

@@ -150,6 +150,12 @@ export interface LaneRun {
   burnTicks: number;
   burnDamage: number;
   healed: [number, number];
+  /**
+   * The card of the target of each side's first attack (null if the side never attacked), and per side how many of its
+   * units opened on each target card (each unit's first `attackStarted`): the bait check's "who meets whom first".
+   */
+  firstTarget: [CardId | null, CardId | null];
+  openedOn: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
 }
 
 /** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
@@ -233,7 +239,10 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     burnTicks: 0,
     burnDamage: 0,
     healed: [0, 0],
+    firstTarget: [null, null],
+    openedOn: [{}, {}],
   };
+  const opened = new Set<number>();
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
   const left: [number, number] = [start[0], start[1]];
   /** The riders of a counted carrier that just fell, still to spawn. */
@@ -274,12 +283,21 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           }
           break;
         }
-        case 'attackStarted':
+        case 'attackStarted': {
+          // a delayed group's units may not be in the maps yet: read them off the state
+          const side = sideOf.get(e.id) ?? ctx.s.units.find((x) => x.id === e.id)?.side;
+          const tc = cardOf.get(e.targetId) ?? ctx.s.units.find((x) => x.id === e.targetId)?.card;
+          if (side !== undefined && tc !== undefined && !opened.has(e.id)) {
+            opened.add(e.id);
+            if (run.firstTarget[side] === null) run.firstTarget[side] = tc;
+            run.openedOn[side][tc] = (run.openedOn[side][tc] ?? 0) + 1;
+          }
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
           if (e.charge === true) run.chargeHits += 1;
           if (e.focus !== undefined && e.focus > run.focusMax) run.focusMax = e.focus;
           if (e.draw === true) run.cuts += 1;
           break;
+        }
         case 'drawCaught':
           run.cutsCaught += 1;
           break;

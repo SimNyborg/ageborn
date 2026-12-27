@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, baitArmSetup, baitCards, baitCheck, baitVerdict, type BaitArm } from '../signatures/firstCut';
+import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, BAIT_SEEDS, baitArmSetup, baitCards, baitCheck, baitVerdict, type BaitArm } from '../signatures/firstCut';
 import { runLane } from '../signatures/scenarios';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
@@ -37,12 +37,25 @@ describe('the bait check (4.10)', () => {
     expect(r.pass).toBeNull();
   });
 
-  it('plays 4.10 cut_bait\'s 1.5 s gap, with neither flag held', () => {
-    expect(BAIT_GAP_MS).toBe(1500);
+  it('spawns the Heavy 2.5 s after the bait, with neither flag held', () => {
+    expect(BAIT_GAP_MS).toBe(2500);
     const s = baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', 1);
     expect(s.hold).toEqual([null, null]);
-    expect(s.groups[0][1]?.delayMs).toBe(1500);
+    expect(s.groups[0][1]?.delayMs).toBe(2500);
   });
+
+  it('makes the samurai open on the bait in the bait arm and on the Heavy in the plain arm, in every seed and at the gap ± 0.5 s (push 21 FIX 1)', () => {
+    for (const gap of [BAIT_GAP_MS - 500, BAIT_GAP_MS, BAIT_GAP_MS + 500]) {
+      for (let seed = 1; seed <= BAIT_SEEDS; seed += 1) {
+        const bait = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', seed, gap));
+        expect(bait.firstTarget[1], `bait arm, gap ${gap}, seed ${seed}`).toBe('pike_pair');
+        expect(bait.openedOn[1]['pike_pair'] ?? 0, `bait arm, gap ${gap}, seed ${seed}`).toBeGreaterThan(bait.openedOn[1]['stirrup_spear'] ?? 0);
+        const plain = runLane(sh, baitArmSetup('foot_samurai', 'stirrup_spear', 'pike_pair', seed, gap));
+        expect(plain.firstTarget[1], `plain arm, gap ${gap}, seed ${seed}`).toBe('stirrup_spear');
+        expect(plain.openedOn[1]['pike_pair'] ?? 0, `plain arm, gap ${gap}, seed ${seed}`).toBe(0);
+      }
+    }
+  }, 60_000);
 
   it('lets the samurai fight the bait: the Pike Pair alone does not beat the four of them (push 19 FIX 2)', () => {
     for (const seed of [1, 2, 3]) {

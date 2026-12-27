@@ -659,8 +659,9 @@ function lineBallPlan(content: CompiledContent): Plan {
  * Item 15 phase 4 (`item15-samurai-age.md` 4.10 G5), roles from content fields: `mono_draw` and `draw_hold` put the
  * age's First Cut troop (the `draw` ability) in the sixth troop slot where the age has one; `draw_hold` adds its Cover
  * troop in front (the Infantry slot) and keeps the Anti-heavy slot (the Teppo Gunner in the Samurai Age). Both change
- * only ages that hold a First Cut troop; every other age plays the baseline plan unchanged, so a G5 row over a mixed
- * format reads the Samurai Age's build against the baseline elsewhere (push 19 FIX 1).
+ * only ages that hold a First Cut troop; every other age keeps the baseline plan's cards (push 19 FIX 1), played with
+ * this proxy's own weights and stance, so a G5 row over a mixed format reads the Samurai Age's build and, elsewhere,
+ * the baseline cards with this proxy's weights.
  */
 function drawPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));
@@ -693,7 +694,7 @@ const isSpotter = (u: UnitDef): boolean => u.group === 'ranged' && isMarker(u) &
  * `spot_ball`: the spotted long-range ball: the age's spotter (the Whistle Archer) in the Ranged slot, its Long range
  * Rare (the Far Shot) in the seventh slot and its siege range Epic (the Province Breaker) in the sixth, held at the
  * flag. Read from fields: `isSpotter`, `isLongRange`, `isSiegeRange`. Only ages with a spotter change; every other age
- * plays the baseline plan unchanged (push 19 FIX 1).
+ * keeps the baseline plan's cards, played with this proxy's weights (push 19 FIX 1).
  */
 function spotBallPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));

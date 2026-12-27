@@ -3,9 +3,11 @@
  *
  * Four ready Foot Samurai march (Charge, not held) into two arms that spend the same gold on the same cards, a Pike
  * Pair and a Stirrup Spear, in the opposite order: the **bait** arm sends the Pike Pair first and the Stirrup Spear
- * {@link BAIT_GAP_MS} later, so the samurai meet the cheap pair first and spend their cuts on it, and the Heavy meets
- * drawn blades; the **plain** arm sends the Heavy first. Unheld, the samurai walk into the pikes' reach and fight them
- * (held at the flag with range 18, they would stand under the range-70 pikes and never swing at them: push 19 FIX 2).
+ * {@link BAIT_GAP_MS} later, so the samurai open on the cheap pair (in every seed, tested: their first swing and most
+ * samurai's first swing target it) and the Heavy meets drawn blades; the **plain** arm sends the Heavy first, and every
+ * samurai opens on it. Unheld, the samurai walk into the pikes' reach and fight them (held at the flag with range 18,
+ * they would stand under the range-70 pikes and never swing at them: push 19 FIX 2). The gap is a spawn gap, not 4.10's
+ * 1.5 s: see {@link BAIT_GAP_MS}.
  * The bait's gain is the bait arm's score minus the plain arm's. A control pair plays the same two arms with the Draw
  * kind off (`draw.off`), where order alone and gold alone are all that is left. The gate: the gain with the cut minus
  * the gain without it is at least {@link BAIT_GAIN_MIN_BP} (15 points), so the gain is the counterplay's.
@@ -29,10 +31,14 @@ export const BAIT_GAIN_MIN_BP = 1500;
 /** The samurai the arms attack (4.10: "four ready Foot Samurai"). */
 export const BAIT_SAMURAI = 4;
 /**
- * How long after the first card the second one comes (ms): 4.10's `cut_bait` ("a Pike Pair 1.5 s ahead of a Stirrup
- * Spear"). Phase 4c's `cut_bait` scenario plays the same arms and takes this constant.
+ * How long after the first card the second one spawns (ms), at the same `p`. 4.10's `cut_bait` says "a Pike Pair 1.5 s
+ * ahead of a Stirrup Spear", but a 1.5 s spawn gap does not put the pikes ahead: they halt at their reach (70) to poke,
+ * the faster, wider Heavy walks past them and reaches the samurai first (in 12 of 12 seeds every samurai opened on the
+ * Spear; push 21 FIX 1). From 1.75 s the samurai open on the pikes in every seed, and so on to 3 s. 2.5 s sits 0.75 s
+ * clear of that threshold, so a small speed change cannot flip the order unnoticed (a test plays the gap ± 0.5 s).
+ * Phase 4c's `cut_bait` scenario plays the same arms and takes this constant.
  */
-export const BAIT_GAP_MS = 1500;
+export const BAIT_GAP_MS = 2500;
 /** Seeds per arm. */
 export const BAIT_SEEDS = 12;
 
@@ -92,11 +98,11 @@ export function baitCards(content: CompiledContent): { age: AgeId; samurai: Unit
   return { age: samurai.age, samurai, bait, heavy };
 }
 
-/** One arm: `first` at the start, `second` {@link BAIT_GAP_MS} later; both sides charge (no flag held). */
-export function baitArmSetup(samurai: CardId, first: CardId | null, second: CardId | null, seed: number): LaneSetup {
+/** One arm: `first` at the start, `second` `gapMs` later ({@link BAIT_GAP_MS}); both sides charge (no flag held). */
+export function baitArmSetup(samurai: CardId, first: CardId | null, second: CardId | null, seed: number, gapMs: number = BAIT_GAP_MS): LaneSetup {
   const attackers = [
     ...(first !== null ? [{ card: first, count: 1, p: 250 }] : []),
-    ...(second !== null ? [{ card: second, count: 1, p: 250, delayMs: BAIT_GAP_MS }] : []),
+    ...(second !== null ? [{ card: second, count: 1, p: 250, delayMs: gapMs }] : []),
   ];
   return {
     groups: [attackers, [{ card: samurai, count: BAIT_SAMURAI, p: 450 }]],
