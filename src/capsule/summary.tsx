@@ -114,14 +114,23 @@ export function tileArmMs(index: number): number {
   return tileDelayMs(index) + FOUND_LAND_MS;
 }
 
+/** Where a tap landed (client px). */
+export interface TapSpot {
+  x: number;
+  y: number;
+}
+
 /** The taps that hurried the show, as the summary meets them (see {@link tapRunOf}). */
 export interface TapRun {
   /** How long before the summary came up the stage was last pressed. */
   agoMs: number;
   /** How far apart those taps came: the run keeps going while taps keep this pace (see {@link tapRunWindowMs}). */
   windowMs: number;
-  /** Where the last of them landed (client px), or null when it was a key: a tap elsewhere was aimed (see {@link pressInRun}). */
-  spot: { x: number; y: number } | null;
+  /**
+   * Where the run's last taps landed (up to {@link TAP_RUN_SPOTS}, one per thumb when two thumbs take turns; keys add
+   * none). A tap far from every one of them was aimed (see {@link pressInRun}); empty when the run came from keys.
+   */
+  spots: readonly TapSpot[];
 }
 
 /** A run of taps is at least this patient: a mash at any faster pace, and the pace when only one tap is known. */
@@ -132,17 +141,26 @@ export const TAP_RUN_MAX_MS = 1200;
 const TAP_RUN_GAP_MS = 1500;
 /** In the summary's first moment every press still belongs to the run: no one re-aims that fast after the screen changed. */
 export const TAP_RUN_AIM_MS = 400;
-/** A press farther than this from where the show's taps landed was aimed at something (a tile), not part of the run. */
+/** A press farther than this from each place the show's last taps landed was aimed at something, not part of the run. */
 export const TAP_RUN_SPOT_PX = 48;
-/** Presses closer together than this are a mash, which never aims: it stays the run for as long as it goes on. */
+/**
+ * How many of the show's last taps give the run its places (item 61 review F4): three, so that two thumbs taking turns
+ * (left, right, left) both count, and a press under either thumb is not read as aimed.
+ */
+export const TAP_RUN_SPOTS = 3;
+/**
+ * A press closer than this to the run's last press is a mash, wherever it lands (item 61 review F4): nobody looks and
+ * aims in under half a second, and two thumbs taking turns land far apart at mash pace. It stays the run for as long
+ * as the mash goes on.
+ */
 export const TAP_RUN_MASH_MS = 450;
 /**
- * The ceiling (item 61 review F2): this long after the summary came up, a press on the run's own spot at the run's own
- * pace is the player's own. Carry-over taps stop well within it; without it a player who keeps a one-tap-a-second
- * rhythm on the tile under the show's spot would never get that card open. It only matters there: an aimed tap is the
- * player's own from {@link TAP_RUN_AIM_MS}, and any pause longer than the run's window wakes the tiles. 3 s, not less:
- * a run that goes on unseen at the show's pace (0.6 s taps 2.5 s into the summary, measured) must still not open the
- * tile it lands on.
+ * The ceiling (item 61 review F2): this long after the summary came up, a press on one of the run's own spots at a pace
+ * slower than a mash is the player's own. Carry-over taps stop well within it; without it a player who keeps a
+ * one-tap-a-second rhythm on the tile under the show's spot would never get that card open. It only matters there: an
+ * aimed tap is the player's own from {@link TAP_RUN_AIM_MS}, and any pause longer than the run's window wakes the tiles.
+ * 3 s, not less: a run that goes on unseen at the show's pace (0.6 s taps 2.5 s into the summary, measured) must still
+ * not open the tile it lands on.
  */
 export const TAP_RUN_CEILING_MS = 3000;
 
@@ -153,39 +171,50 @@ export function tapRunWindowMs(gapMs: number | null): number {
 
 /**
  * The run of taps the summary comes up in (item 61 review F1), from the stage's last presses (oldest first, in ms),
- * where the last one landed, and the time now; null when the stage was not pressed lately. Players hurry the show by
- * tapping the stage, at their own pace: a mash, or one tap per card. While those taps go on the card tiles stay asleep,
- * so a tap meant for the show never opens a card; the first pause wakes them, and so does a tap of the player's own
- * ({@link pressInRun}).
+ * where they landed (oldest first, null for a key; matched to the presses from the newest back), and the time now;
+ * null when the stage was not pressed lately. Players hurry the show by tapping the stage, at their own pace and with
+ * one thumb or two: a mash, or one tap per card. While those taps go on the card tiles and the buttons stay asleep; the
+ * first pause wakes them, and so does a press of the player's own ({@link pressInRun}).
  */
-export function tapRunOf(presses: readonly number[], now: number, spot: { x: number; y: number } | null = null): TapRun | null {
+export function tapRunOf(presses: readonly number[], now: number, spots: readonly (TapSpot | null)[] = []): TapRun | null {
   const last = presses[presses.length - 1];
   if (last === undefined) return null;
   const gaps: number[] = [];
-  for (let i = presses.length - 1; i > 0 && gaps.length < 3; i--) {
+  let members = 1;
+  for (let i = presses.length - 1; i > 0; i--) {
     const g = presses[i]! - presses[i - 1]!;
     if (g > TAP_RUN_GAP_MS) break;
-    gaps.push(g);
+    members++;
+    if (gaps.length < 3) gaps.push(g);
   }
   const windowMs = tapRunWindowMs(gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null);
   const agoMs = Math.max(0, now - last);
-  return agoMs < windowMs ? { agoMs, windowMs, spot } : null;
+  const places = spots.slice(-Math.min(members, TAP_RUN_SPOTS)).filter((s): s is TapSpot => s !== null);
+  return agoMs < windowMs ? { agoMs, windowMs, spots: places } : null;
+}
+
+/** How far a press at (x, y) landed from the nearest of the run's spots; null for a key, or when the run has none. */
+export function tapRunDistance(spots: readonly TapSpot[], x: number | null, y: number | null): number | null {
+  if (x === null || y === null || spots.length === 0) return null;
+  return Math.min(...spots.map((s) => Math.hypot(x - s.x, y - s.y)));
 }
 
 /**
  * Whether a press on the summary, while the run of taps has not paused, still belongs to that run (it keeps the tiles
- * asleep and does nothing) or is the player's own (it wakes the tiles at once, and the tile under it opens its card).
- * Item 61 review F1 and F2:
+ * and buttons asleep and does nothing) or is the player's own (it wakes them at once, and the tile or button under it
+ * acts). Item 61 review F1, F2 and F4, in this order:
  * - in the summary's first {@link TAP_RUN_AIM_MS}: the run (the tap that hurried the show, landing on a tile in flight);
- * - farther than {@link TAP_RUN_SPOT_PX} from where the show's taps landed: aimed, the player's own;
- * - presses under {@link TAP_RUN_MASH_MS} apart: a mash, the run for as long as it goes on;
- * - the same spot at a slower pace: the run until {@link TAP_RUN_CEILING_MS}, then the player's own.
- * `movedPx` is null for a key, or when the show's taps came from keys.
+ * - under {@link TAP_RUN_MASH_MS} after the run's last press: a mash, the run wherever it lands (two thumbs taking
+ *   turns land far apart), for as long as it goes on;
+ * - farther than {@link TAP_RUN_SPOT_PX} from each of the run's spots: aimed, the player's own;
+ * - on one of them at a slower pace: the run until {@link TAP_RUN_CEILING_MS}, then the player's own.
+ * `movedPx` is the distance to the nearest spot ({@link tapRunDistance}): null for a key, or when the show's taps came
+ * from keys.
  */
 export function pressInRun(p: { sinceMs: number; gapMs: number; movedPx: number | null }): boolean {
   if (p.sinceMs < TAP_RUN_AIM_MS) return true;
-  if (p.movedPx !== null && p.movedPx > TAP_RUN_SPOT_PX) return false;
   if (p.gapMs < TAP_RUN_MASH_MS) return true;
+  if (p.movedPx !== null && p.movedPx > TAP_RUN_SPOT_PX) return false;
   return p.sinceMs < TAP_RUN_CEILING_MS;
 }
 
@@ -524,11 +553,11 @@ export function SummaryPanel(p: {
   const stop = (e: Event) => e.stopPropagation();
   // The run of taps that hurried the show (tapRunOf, pressInRun): calm once it has paused, or at the first press of the
   // player's own. A press in the run (on a sleeping tile it lands on the panel's empty look) keeps it going.
-  const gate = useRef<{ mountAt: number; run: { windowMs: number; spot: TapRun['spot']; lastAt: number } | null } & PressGate>();
+  const gate = useRef<{ mountAt: number; run: { windowMs: number; spots: readonly TapSpot[]; lastAt: number } | null } & PressGate>();
   if (!gate.current) {
     const now = performance.now();
     const r = p.tapRun ?? null;
-    gate.current = { mountAt: now, run: r ? { windowMs: r.windowMs, spot: r.spot ?? null, lastAt: now - r.agoMs } : null, calm: !r, own: true };
+    gate.current = { mountAt: now, run: r ? { windowMs: r.windowMs, spots: r.spots, lastAt: now - r.agoMs } : null, calm: !r, own: true };
   }
   const [calm, setCalm] = useState(gate.current.calm);
   const calmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -548,19 +577,18 @@ export function SummaryPanel(p: {
     if (r) waitCalm(r.windowMs - (performance.now() - r.lastAt));
     return () => clearTimeout(calmTimer.current);
   }, []);
-  /** A press (a tap at x, y, or a key with no place): true when it still belongs to the run, which it keeps going. */
+  /**
+   * A press (a tap at x, y, or a key with no place): true when it still belongs to the run, which it keeps going. The
+   * run ends when its pause has been seen (the timer above fired), not by sums at the press: a page too busy to run the
+   * timer (a slow phone building the summary) holds back the next tap as well, and that wait is not a pause the player
+   * made (review P1).
+   */
   const pressRun = (x: number | null, y: number | null): boolean => {
     const g = gate.current!;
     const r = g.run;
     if (!r) return false;
     const now = performance.now();
-    const gapMs = now - r.lastAt;
-    if (gapMs >= r.windowMs) {
-      wake();
-      return false;
-    }
-    const movedPx = x !== null && y !== null && r.spot ? Math.hypot(x - r.spot.x, y - r.spot.y) : null;
-    if (pressInRun({ sinceMs: now - g.mountAt, gapMs, movedPx })) {
+    if (pressInRun({ sinceMs: now - g.mountAt, gapMs: now - r.lastAt, movedPx: tapRunDistance(r.spots, x, y) })) {
       r.lastAt = now;
       waitCalm(r.windowMs);
       return true;
@@ -585,6 +613,22 @@ export function SummaryPanel(p: {
     else if (k === 'alt') actions.onAlt?.();
     else actions.onDone();
   };
+  // The buttons take the tiles' gate (review P1): a press in the run of taps that hurried the show does nothing, so a
+  // carry-over tap cannot press Open next (the next show would start and this summary go by unseen) or Done. A press
+  // of the player's own (aimed away from where the show's taps landed, or after a pause) acts at once. A tap counts
+  // only when its press began on that button and was the player's own; a click from the keyboard is a press of its own.
+  const btnPress = useRef<SummaryButton | null>(null);
+  const btnProps = (k: SummaryButton) => ({
+    onPointerDown: () => {
+      btnPress.current = gate.current!.own ? k : null;
+    },
+    onClick: (e: MouseEvent) => {
+      // `detail` is 0 for a click from the keyboard (Enter, Space on the focused button), which has no press to check
+      const ok = e.detail ? btnPress.current === k : !pressRun(null, null);
+      btnPress.current = null;
+      if (ok) choose(k);
+    },
+  });
   const backKey = summaryBack({ back: actions.back, fromResult: !!actions.doneLabel, secondary: buttons.secondary });
   // Keys (ui-plan U7, H7): Esc is the way back (Done; from a Result, Home: review F3), Enter on the panel presses the
   // primary. Esc, Space and Enter also skip and hurry the show, so on the summary a key acts only once it has been seen
@@ -682,19 +726,19 @@ export function SummaryPanel(p: {
               switch (k) {
                 case 'openNext':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-open-next" {...extra}>
+                    <button key={k} class={cls} type="button" {...btnProps(k)} data-testid="capsule-open-next" {...extra}>
                       {t('capsule.summary.openNext', { n: pending })}
                     </button>
                   );
                 case 'alt':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-alt" {...extra}>
+                    <button key={k} class={cls} type="button" {...btnProps(k)} data-testid="capsule-alt" {...extra}>
                       {actions.altLabel}
                     </button>
                   );
                 case 'done':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-done" {...extra}>
+                    <button key={k} class={cls} type="button" {...btnProps(k)} data-testid="capsule-done" {...extra}>
                       {primary && actions.doneLabel ? actions.doneLabel : t('capsule.summary.done')}
                     </button>
                   );

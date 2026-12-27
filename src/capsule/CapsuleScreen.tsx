@@ -21,7 +21,7 @@ import { RARITY_COLORS, TIER_COLORS, cssHex } from './palette';
 import { planOpenAll, planWardrobeShow, SHOW_TIMING, type Cue, type ShowPlan, type ShowStep } from './plan';
 import { ShowRunner, type RunnerState, type StrikeHit } from './runner';
 import { windowForOutputLatency } from './strikeTiming';
-import { CurrencyGem, SummaryPanel, tapRunOf, type SummaryActions } from './summary';
+import { CurrencyGem, SummaryPanel, TAP_RUN_SPOTS, tapRunOf, type SummaryActions, type TapSpot } from './summary';
 import { pityLines, wardrobePityLines, type PityLine } from './summaryModel';
 import {
   DEFAULT_PITY_RULES,
@@ -187,15 +187,18 @@ interface Controls {
   frameMs: number;
   /** When the stage was last pressed (`performance.now`, the last four): the summary keeps its tiles asleep through a run of taps. */
   presses: number[];
-  /** Where the last press landed (client px), null for a key: a tap on the summary elsewhere was aimed (`pressInRun`). */
-  spot: { x: number; y: number } | null;
+  /**
+   * Where the last presses landed (client px, oldest first, null for a key; one per thumb when two take turns): a tap on
+   * the summary far from all of them was aimed (`pressInRun`).
+   */
+  spots: (TapSpot | null)[];
 }
 
 function ShowScreen(p: ShowScreenProps) {
   const i18n = p.i18n ?? appI18n;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const [state, setState] = useState<RunnerState | null>(null);
-  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [], spot: null });
+  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [], spots: [] });
   const cbs = useRef({ onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner });
   cbs.current = { onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner };
   const settings: ShowSettings = { ...DEFAULT_SHOW_SETTINGS, ...p.settings };
@@ -255,12 +258,12 @@ function ShowScreen(p: ShowScreenProps) {
   // until it is released. Skip is its own button.
   const hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; held: boolean }>({ timer: null, held: false });
   /** Notes a press for the summary's run of taps (`tapRunOf`): taps, Space and Enter, and the keys that skip. */
-  const note = (spot: { x: number; y: number } | null) => {
+  const note = (spot: TapSpot | null) => {
     const c = ctl.current;
     c.presses = [...c.presses.slice(-3), performance.now()];
-    c.spot = spot;
+    c.spots = [...c.spots.slice(1 - TAP_RUN_SPOTS), spot];
   };
-  const press = (at?: number, spot: { x: number; y: number } | null = null) => {
+  const press = (at?: number, spot: TapSpot | null = null) => {
     const h = hold.current;
     if (h.timer) clearTimeout(h.timer);
     h.held = false;
@@ -434,7 +437,7 @@ function ShowScreen(p: ShowScreenProps) {
           i18n={i18n}
           catalog={p.catalog}
           title={p.title}
-          tapRun={tapRunOf(ctl.current.presses, performance.now(), ctl.current.spot)}
+          tapRun={tapRunOf(ctl.current.presses, performance.now(), ctl.current.spots)}
           actions={{
             onDone: p.onDone,
             ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),

@@ -7171,3 +7171,64 @@ ladder capsule started matchmaking for the next ranked battle.
   - Esc from a Result presses Home, not the Result's path;
   - an Enter mash and an Enter rhythm.
   A mutation of each rule fails at least one test.
+
+### Item 61, review round 3: two thumbs, and the buttons (2026-12-27)
+
+The reviewer found two more ways the taps that hurried the show could act on the summary. F4, a regression of round 2:
+two thumbs mashing in turns opened a card. `pressInRun` asked about the place before the pace, and the run knew only
+where the show's last tap landed, so the other thumb's tap, about 500 px away, read as aimed (in their probe, taps
+every 140 ms at two points on a phone, a card opened 1.3 s after the summary came up). P1, older than item 61 and ruled
+to be fixed now: the carry-over taps pressed the summary's buttons. "Open next" was pressed 556 ms after the summary
+came up, so the next show started and that summary went by unseen.
+
+- **The pace decides before the place** (`pressInRun`). A press that comes before the run has paused is now sorted
+  like this:
+  - in the summary's first 400 ms: the run (as before);
+  - under 450 ms after the run's last press: a mash, the run wherever it lands, for as long as it goes on. Nobody
+    looks and aims that fast, and two thumbs taking turns land far apart at mash pace;
+  - more than 48 px from each place where the run's last taps landed: aimed, the player's own;
+  - on one of those places at a slower pace: the run until the 3 s ceiling, then the player's own (as before).
+- **The run knows where its last three taps landed** (`TapRun.spots`, `TAP_RUN_SPOTS`): one per thumb when two take
+  turns, so a slower tap under either thumb is not read as aimed. The stage keeps the place of each of its last three
+  presses (none for a key), and `tapRunOf` keeps those that belong to the run (not those before a pause longer than
+  1.5 s).
+- **The buttons take the same gate**: Open next and Done, and from a Result its path and Home. A press in the run does
+  nothing. A press of the player's own acts at once: one aimed away from where the show's taps landed (after the first
+  400 ms, and 450 ms or more after the last tap), or any press after the run's pause. A tap counts only when its press
+  began on that button as the player's own. A click from the keyboard (Enter or Space on the focused button) passes the
+  gate as a key, like Enter on the panel.
+- **A busy page is not a pause.** The run now ends only when its pause timer fires; the press no longer also ends it
+  by comparing the time since the last tap with the run's window. In the reviewer's probe the page was busy as the
+  summary came up (software WebGL), so the next tap arrived 575 ms after the one before, past the mash's 500 ms window:
+  it read as a pause and pressed Open next. The page had been too busy to run the timer as well. A tap that arrives
+  before the timer could run is judged by its pace, its place and the ceiling like any other.
+- **Correction.** Round 2 above says "a tap meant for the show still never opens a card". That held for one thumb
+  only: two thumbs taking turns opened a card (F4), and no carry-over tap was kept off the buttons (P1). Both are fixed
+  as described here. What stays by design is the ceiling: from 3 s after the summary came up, a tap under one of the
+  run's thumbs at a pace slower than a mash (450 ms or more after the one before) is the player's own and acts.
+- **The trade-off**: a tap under 450 ms after the run's last press is the run even when it is aimed. A player who
+  re-aims that fast taps again, and that tap, if it is aimed, acts at once; any pause as long as the run's window
+  (0.5-1.2 s) wakes everything.
+- **Measured** on the production build with the reviewer's probes (Chromium, software WebGL, DPR 2). The test machine
+  was loaded: the page drew 3-5 frames a second at 844 x 390 and 2-4 at 1280 x 720, so the in-page tapper's nominal
+  140 ms came out as 150-600 ms between taps at 844 x 390 (up to 1 s while other jobs ran) and 340-1,100 ms at
+  1280 x 720.
+  - Two thumbs and taps on the buttons' places at 844 x 390: the summary stayed up with no card and no button pressed in
+    6 of 7 runs. In one (Open next alone, 250 ms nominal) the taps went on to 3.08 s, the last 520 ms after the one
+    before, and pressed Open next by the ceiling rule.
+  - At 1280 x 720 the taps came about once a second and went on 3.1-4.0 s into the summary (the probe noticed the
+    summary late). Nothing acted before 3 s; after it, the next tap under a thumb opened its card or pressed Open next,
+    by the ceiling rule, in all 7 runs.
+  - With the page itself stopping the taps 2 s or 2.5 s after the summary came up (last taps 1.8-2.8 s in): 8 of 8 at
+    each size kept the summary up with no card and no button pressed, and one tile tap after the pause opened its card.
+  - A single-spot mash (140 ms to 0.7 s and 2.5 s, 300 and 600 ms to 2.5 s) opened nothing at either size. The
+    impatient player's first aimed tile tap, 0.6-2.1 s after the last show tap, opened its card at once in 10 of 10.
+- Tests in `summaryTiles.test.tsx`: two thumbs 500 px apart taking turns every 150 ms through the show and 2 s into the
+  summary open no card, then a pause or an aimed tap opens one; the other thumb's mash stays the run even when the
+  show's last taps all came from one thumb; thumbs taking turns every 500 ms stay the run until the ceiling; carry-over
+  taps on Open next and Done (one thumb or two, a press begun elsewhere, a keyboard click) press nothing, and act after
+  the pause; an aimed press on Done acts at once half a second in, but not in the first moment and not on the show's own
+  place; a tap that a busy page held back past the run's window is still the run; `tapRunOf`'s places and
+  `tapRunDistance`. A mutation of each rule (the order, the three places, the places before a pause, the buttons' gate,
+  their keyboard click, the press's own check, the busy page, the mash, the ceiling, the first moment) fails at least
+  one test.
