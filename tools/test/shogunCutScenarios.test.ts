@@ -15,6 +15,7 @@ import {
   BRACE_HOLD_P,
   BRACE_SCREEN,
   braceCounts,
+  bpPctText,
   CHARGE_HOLD_P,
   CHARGE_START_P,
   CUT_CHARGE_SPOIL_MIN_BP,
@@ -24,9 +25,13 @@ import {
   cutCharge,
   cutChargeMet,
   cutChargeSetup,
+  judgeCutCharge,
+  spoiledRunsOf,
   tellVerdict,
+  type CutChargeRun,
 } from '../signatures/firstCut';
-import { cutShootSetup, DRAW_REACH_P, DRAW_SCENARIOS, drawKind, drawReachSetup, engagement, engages, lostWhileInert, runLane, runScenario, scenarioKind } from '../signatures/scenarios';
+import { contentVariant } from '../signatures/variants';
+import { cutShootSetup, DRAW_REACH_P, DRAW_SCENARIOS, drawKind, drawReachSetup, engagement, engages, lostWhileInert, runLane, runScenario, scenarioKind, type LaneSetup } from '../signatures/scenarios';
 import { scenarioRowVerdict } from '../signatures/static';
 import { expectEngages } from './engage';
 
@@ -163,6 +168,40 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(cutChargeMet(0, 0, 9000)).toBe(false);
   });
 
+  it('cut_charge\'s runs: a run counts only with every charge swing spoiled, and the share is over runs (push 26 FIX 1)', () => {
+    const run = (chargeHits: number, chargeSpoiled: number, scoreBp = 6000, cuts = chargeSpoiled): CutChargeRun => ({ chargeHits, chargeSpoiled, scoreBp, cuts });
+    const runs = (full: number, partial: number): CutChargeRun[] => [...Array.from({ length: full }, () => run(3, 3)), ...Array.from({ length: partial }, () => run(3, 2))];
+    expect(spoiledRunsOf(runs(19, 1))).toEqual({ runs: 20, spoiledRuns: 19 });
+    // 2 of 3 spoiled does not count, nor does a run with no charge swing
+    expect(spoiledRunsOf([run(3, 2)])).toEqual({ runs: 1, spoiledRuns: 0 });
+    expect(spoiledRunsOf([run(0, 0)])).toEqual({ runs: 1, spoiledRuns: 0 });
+    expect(spoiledRunsOf([run(1, 1), run(3, 3)])).toEqual({ runs: 2, spoiledRuns: 2 });
+    const off = Array.from({ length: 20 }, () => run(3, 0, 4000, 0));
+    const pass = judgeCutCharge(runs(19, 1), off);
+    expect([pass.runs, pass.spoiledRuns, pass.spoiledRunsBp, pass.verdict]).toEqual([20, 19, 9500, 'pass']);
+    // per swing that is 59 of 60 (9,833 bp), per run 19 of 20: the bar reads runs
+    expect([pass.chargeSwings, pass.spoiled, pass.spoiledBp]).toEqual([60, 59, 9833]);
+    const fail = judgeCutCharge(runs(18, 2), off);
+    expect([fail.spoiledRuns, fail.spoiledRunsBp, fail.verdict]).toEqual([18, 9000, 'fail']);
+    // 17 full runs and 3 at 2 of 3 is 57 of 60 swings, 95% per swing, but 85% per run: fails
+    const perSwing = judgeCutCharge(runs(17, 3), off);
+    expect([perSwing.spoiledBp, perSwing.spoiledRunsBp, perSwing.verdict]).toEqual([9500, 8500, 'fail']);
+    // the Heavy must still win, and the controls read as in tellVerdict
+    expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, scoreBp: 5000 })), off).verdict).toBe('fail');
+    expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, cuts: 0 })), off).verdict).toBe('inert');
+    expect(judgeCutCharge(runs(20, 0), [run(3, 0, 4000, 1)]).verdict).toBe('invalid');
+    expect([pass.heavyOnBp, pass.heavyOffBp, pass.cutsOn, pass.cutsOff]).toEqual([6000, 4000, 59, 0]);
+  });
+
+  it('prints a share truncated to one decimal, so a value under a bar never reads as the bar', () => {
+    expect(bpPctText(5999)).toBe('59.9');
+    expect(bpPctText(6000)).toBe('60.0');
+    expect(bpPctText(6476)).toBe('64.7');
+    expect(bpPctText(9500)).toBe('95.0');
+    expect(bpPctText(0)).toBe('0.0');
+    expect(bpPctText(-150)).toBe('-1.5');
+  });
+
   it('cut_charge: the samurai held at the flag, the Heavies charged, every samurai opening on a Heavy', () => {
     const s = cutChargeSetup('foot_samurai', 15, 'stirrup_spear', 5, 1);
     expect(s.hold).toEqual([null, CHARGE_HOLD_P]);
@@ -186,6 +225,9 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(r.heavyOnBp).toBe(r.heavyOffBp);
     expect(r.verdict).toBe('inert');
     expect(cutCharge(sh, 2)).toEqual(r);
+    // cutCharge's reading is judgeCutCharge over its own runs
+    const play = (c: CompiledContent) => seeds(2).map((k) => runLane(c, cutChargeSetup('foot_samurai', r.counts.samurai, 'stirrup_spear', r.counts.heavy, k)));
+    expect(r).toEqual({ samurai: r.samurai, heavy: r.heavy, counts: r.counts, ...judgeCutCharge(play(sh), play(contentVariant(sh, 'draw.off'))) });
   });
 
   it('cut_brace: the Brace troops held, the Heavies charging in behind their samurai, every samurai on a Brace troop (push 25 FIX 1)', () => {
@@ -198,6 +240,21 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     ]);
     const runs = seeds(3).map((k) => runLane(sh, cutBraceSetup('foot_samurai', 'stirrup_spear', 2, 'naginata_sweeper', 5, k)));
     expectEngages(runs, { side: 1, attacker: 'foot_samurai', targets: ['naginata_sweeper'], minOnBp: 10000 }, 'cut_brace');
+  });
+
+  it('the shared pin itself fails push 25\'s cut_brace hold, where half the samurai never swung (push 26 nit 9)', () => {
+    // push 25's set-up: the Brace troops attacking from p 300 into the samurai and Heavies held at the flag
+    const held = (seed: number): LaneSetup => ({
+      groups: [[{ card: 'naginata_sweeper', count: 5, p: 300 }], [{ card: 'foot_samurai', count: 2 * BRACE_SCREEN, p: 450 }, { card: 'stirrup_spear', count: 2, p: 420 }]],
+      hold: [null, 450],
+      seconds: 60,
+      seed,
+    });
+    for (const seed of seeds(3)) {
+      const e = engagement(runLane(sh, held(seed)), 1, 'foot_samurai');
+      expect(e.fielded, `seed ${seed}`).toBe(4);
+      expect(engages(e, ['naginata_sweeper'], 10000, 10000), `seed ${seed}: ${JSON.stringify(e)}`).toBe(false);
+    }
   });
 
   it('cut_brace: the Brace Anti-heavy at equal gold against the Heavy behind ready samurai, inert today', () => {

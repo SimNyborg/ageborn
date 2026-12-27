@@ -6,13 +6,14 @@ import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { CONTROLS, exploitDefaults, baitInfoCheck, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
+import { CONTROLS, exploitDefaults, baitInfoCheck, baitRowValue, heldControlCheck, proxyChecks, SHOGUN_FORMATS, withControls } from '../exploits';
 import { agesOf, baselinePlan, formatAges } from '../lib/plans';
 import { proportion } from '../lib/stats';
 import { EXPLOIT_PROXIES, inMonoGroup, SHOGUN_PROXIES, STRATEGIES } from '../proxies';
 import { gateOf } from '../signatures/report';
 import { isDraw } from '../signatures/roles';
 import { contentVariant, isVariantId } from '../signatures/variants';
+import { baitCheck, bpPctText } from '../signatures/firstCut';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 const units = (id: (typeof SHOGUN_PROXIES)[number] | 'flag_ball', age: string, c = sh): (string | null)[] => (STRATEGIES[id].plan(c)[age as never] as Loadout).units;
@@ -117,7 +118,17 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     expect(row?.id).toBe('info.shogun.bait');
     expect(row?.verdict).toBe('info');
     expect(row?.value).toContain('inert');
+    // cut_bait's own reading: its verdict and the bait arm's score, truncated (push 26 FIX 1)
+    const b = baitCheck(sh, 2);
+    expect(b?.cutBaitVerdict).toBe('inert');
+    expect(row?.value).toContain(`cut_bait inert: the charger's side scores ${bpPctText(b?.cutBaitBp ?? -1)}% in the bait arm`);
     expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
     expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
+  });
+
+  it('prints cut_bait\'s own verdict and score beside the gain\'s, truncated', () => {
+    const arm = (scoreBp: number, cuts: number) => ({ scoreBp, cuts });
+    const b = { verdict: 'fail' as const, gainOnBp: 1000, gainOffBp: 1000, pointsBp: 0, on: { bait: arm(5999, 8), plain: arm(5000, 4) }, cutBaitVerdict: 'pass' as const, cutBaitBp: 5999 };
+    expect(baitRowValue(b)).toBe("fail: gain +10.0 with the cut, +10.0 without (+0.0 points; cuts 12); cut_bait pass: the charger's side scores 59.9% in the bait arm");
   });
 });

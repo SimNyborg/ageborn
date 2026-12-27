@@ -25,7 +25,8 @@
  * Phase 4c adds the First Cut's two other tell scenarios (4.10 G2), reported, not counter rows, each with the same
  * `draw.off` control and the same `inert` and `invalid` readings ({@link tellVerdict}):
  * - `cut_charge` ({@link cutCharge}): Foot Samurai holding at the flag against the starter Heavy at full run-up, equal
- *   gold. Bar: a cut spoils ≥ 95% of the charge swings (`LaneRun.chargeSpoiled`) while the Heavy still wins.
+ *   gold. Bar: a cut spoils every charge swing (`LaneRun.chargeSpoiled`) in ≥ 95% of the runs while the Heavy still
+ *   wins ({@link cutChargeMet}, over {@link spoiledRunsOf}).
  * - `cut_brace` ({@link cutBrace}): the age's Brace Anti-heavy against the Heavy behind ready samurai, equal gold.
  *   Reported: the Anti-heavy lane gate (G8) is where it must hold.
  * The same arms give 4.10 G2's `cut_bait`, with its own bar: the bait arm (the charger's side) with the cut ≥ 60%
@@ -249,11 +250,62 @@ export interface CutCharge {
 }
 
 /**
+ * `cut_charge`'s input: the runs, and the runs in which a cut spoiled every charge swing. A run with no charge swing, or
+ * with any charge swing unspoiled, does not count; the share is over runs, not swings. Pure.
+ */
+export function spoiledRunsOf(runs: readonly Pick<LaneRun, 'chargeHits' | 'chargeSpoiled'>[]): { runs: number; spoiledRuns: number } {
+  return { runs: runs.length, spoiledRuns: runs.filter((r) => r.chargeHits > 0 && r.chargeSpoiled >= r.chargeHits).length };
+}
+
+/**
+ * A bp share as a percentage with one decimal, truncated, so a value under a bar never prints as the bar (5,999 bp is
+ * "59.9", not "60.0"). Pure.
+ */
+export function bpPctText(bp: number): string {
+  const t = Math.trunc(bp / 10);
+  return `${t < 0 ? '-' : ''}${Math.trunc(Math.abs(t) / 10)}.${Math.abs(t) % 10}`;
+}
+
+/**
  * `cut_charge`'s bar (4.10): a cut spoiled every charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, and
  * the Heavy still wins the fight (its side's score above 50%). Integer bp. Pure.
  */
 export function cutChargeMet(spoiledRuns: number, runs: number, heavyBp: number): boolean {
   return runs > 0 && spoiledRuns * BP >= CUT_CHARGE_SPOIL_MIN_BP * runs && heavyBp > BP / 2;
+}
+
+/** The lane-run fields `cut_charge` reads. */
+export type CutChargeRun = Pick<LaneRun, 'chargeHits' | 'chargeSpoiled' | 'scoreBp' | 'cuts'>;
+
+/**
+ * `cut_charge`'s whole reading from its runs (with the cut, and with `draw.off`): the swing and run counts, the Heavy's
+ * scores, the cuts and the verdict ({@link spoiledRunsOf} into {@link cutChargeMet}, read by {@link tellVerdict}). Pure,
+ * so the judgement is tested on synthetic runs while the sim builds the cut inert (push 26 FIX 1).
+ */
+export function judgeCutCharge(on: readonly CutChargeRun[], off: readonly CutChargeRun[]): Omit<CutCharge, 'samurai' | 'heavy' | 'counts'> {
+  const sum = (rs: readonly CutChargeRun[], f: (r: CutChargeRun) => number): number => rs.reduce((a, r) => a + f(r), 0);
+  const chargeSwings = sum(on, (r) => r.chargeHits);
+  const spoiled = sum(on, (r) => r.chargeSpoiled);
+  const spoiledBp = chargeSwings > 0 ? Math.trunc((spoiled * BP) / chargeSwings) : 0;
+  const { runs, spoiledRuns } = spoiledRunsOf(on);
+  const spoiledRunsBp = runs > 0 ? Math.trunc((spoiledRuns * BP) / runs) : 0;
+  const heavyOnBp = Math.trunc(sum(on, (r) => r.scoreBp) / Math.max(1, on.length));
+  const heavyOffBp = Math.trunc(sum(off, (r) => r.scoreBp) / Math.max(1, off.length));
+  const cutsOn = sum(on, (r) => r.cuts);
+  const cutsOff = sum(off, (r) => r.cuts);
+  return {
+    chargeSwings,
+    spoiled,
+    spoiledBp,
+    runs,
+    spoiledRuns,
+    spoiledRunsBp,
+    heavyOnBp,
+    heavyOffBp,
+    cutsOn,
+    cutsOff,
+    verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, runs, heavyOnBp)),
+  };
 }
 
 /** `cut_charge`: where the Heavies start at full run-up, and where the Foot Samurai hold. */
@@ -290,32 +342,7 @@ export function cutCharge(content: CompiledContent, seeds: number = CUT_TELL_SEE
   const play = (c: CompiledContent): LaneRun[] => Array.from({ length: seeds }, (_, k) => runLane(c, cutChargeSetup(samurai.id, nSamurai, heavy.id, nHeavy, 1 + k)));
   const on = play(content);
   const off = play(contentVariant(content, 'draw.off'));
-  const sum = (rs: readonly LaneRun[], f: (r: LaneRun) => number): number => rs.reduce((a, r) => a + f(r), 0);
-  const chargeSwings = sum(on, (r) => r.chargeHits);
-  const spoiled = sum(on, (r) => r.chargeSpoiled);
-  const spoiledBp = chargeSwings > 0 ? Math.trunc((spoiled * BP) / chargeSwings) : 0;
-  const spoiledRuns = on.filter((r) => r.chargeHits > 0 && r.chargeSpoiled >= r.chargeHits).length;
-  const spoiledRunsBp = on.length > 0 ? Math.trunc((spoiledRuns * BP) / on.length) : 0;
-  const heavyOnBp = Math.trunc(sum(on, (r) => r.scoreBp) / Math.max(1, on.length));
-  const heavyOffBp = Math.trunc(sum(off, (r) => r.scoreBp) / Math.max(1, off.length));
-  const cutsOn = sum(on, (r) => r.cuts);
-  const cutsOff = sum(off, (r) => r.cuts);
-  return {
-    samurai: samurai.id,
-    heavy: heavy.id,
-    counts: { samurai: nSamurai, heavy: nHeavy },
-    chargeSwings,
-    spoiled,
-    spoiledBp,
-    runs: on.length,
-    spoiledRuns,
-    spoiledRunsBp,
-    heavyOnBp,
-    heavyOffBp,
-    cutsOn,
-    cutsOff,
-    verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, on.length, heavyOnBp)),
-  };
+  return { samurai: samurai.id, heavy: heavy.id, counts: { samurai: nSamurai, heavy: nHeavy }, ...judgeCutCharge(on, off) };
 }
 
 /** The age's melee Anti-heavy troop with Brace (the Naginata Sweeper), or null. */
@@ -352,7 +379,10 @@ export const BRACE_HOLD_P = 450;
  * `cut_brace`: the Brace troops (side 0) held at the flag ({@link BRACE_HOLD_P}); `nHeavy` Heavies (side 1) charge in
  * behind {@link BRACE_SCREEN} ready Foot Samurai each, from {@link BRACE_ATTACK_P}. The Heavy side walks into the Brace
  * troops, so every samurai swings at one (push 25 FIX 1: held under the Naginata Sweepers' range 30 with their own 18,
- * half the samurai never swung, and the row measured the hold's weakness against reach).
+ * half the samurai never swung, and the row measured the hold's weakness against reach). About half the Stirrup Spears
+ * die to the sweepers without a swing and none makes a charge swing (20 of 40 swing over 20 seeds): that is the Brace
+ * Anti-heavy's reach (30 against 18) and sweep against a Heavy walking in, not a hold, so the row still asks 4.10's
+ * question.
  */
 export function cutBraceSetup(samurai: CardId, heavy: CardId, nHeavy: number, brace: CardId, nBrace: number, seed: number): LaneSetup {
   return {
