@@ -5982,7 +5982,9 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
   `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
   (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
-  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip, and a half whose
+  scene sky hides its clouds does not hold its family's strip (D13 review 2, nit 1: a scene file that arrives after
+  its half changed, as after a big jump, let the strip bake and then kept it while every cloud was hidden).
 - **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
   `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
   The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
