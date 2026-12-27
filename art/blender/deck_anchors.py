@@ -35,8 +35,8 @@ OUT_TS = os.path.join(REPO, "src", "render", "deckAnchors.gen.ts")
 
 # a hovering drone's feet over the deck plate (lu): the aft berth high, the fore berth low; and along the deck from
 # the launch hatch (lu): aft behind it, fore toward the turret
-AFT_UP, FORE_UP = 32.0, 10.0
-AFT_DX, FORE_DX = -16.0, 26.0
+AFT_UP, FORE_UP = 34.0, 7.0
+AFT_DX, FORE_DX = -24.0, 28.0
 
 
 def berths(mod):

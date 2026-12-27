@@ -8,5 +8,5 @@
  * per-frame berths of every clip are in art/blender/deck_anchors.gen.json.
  */
 export const DECK_ANCHORS_ART: Readonly<Record<string, readonly (readonly [x: number, y: number])[]>> = {
-  drone_carrier: [[-0.147, 0.27], [0.196, 0.076]], // stepped over the flight deck: aft high by the island, fore low by the turret
+  drone_carrier: [[-0.212, 0.289], [0.212, 0.051]], // stepped over the flight deck: aft high by the island, fore low by the turret
 };

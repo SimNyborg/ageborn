@@ -12,8 +12,8 @@ anchors:
 
 - `src/render/deckAnchors.gen.ts`: `DECK_ANCHORS_ART.drone_carrier`, two points, aft berth first, in
   `PRIMED_ANCHORS_ART`'s convention (from the hit centre, as shares of the body height measured from the head anchor,
-  x along the drawn facing, y up). A point is where a hovering drone's feet go. At rest: aft (-17.6, 82.4) lu from the
-  feet, fore (23.5, 59.1).
+  x along the drawn facing, y up). A point is where a hovering drone's feet go. At rest: aft (-25.5, 84.7) lu from the
+  feet, fore (25.5, 56.1) (push 9: a few lu further apart, per push 8's review nit).
 - `art/blender/deck_anchors.gen.json`: the same berths on every unique frame of every clip (they ride the hull, so they
   sway and bob with it on the walk, the attack and the hit).
 

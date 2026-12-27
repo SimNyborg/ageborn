@@ -48,6 +48,8 @@ export class Drop3Overlay {
   /** Each diver's pitch (degrees) and drawn shift over its point (lu), eased; the clip beat it last played. */
   private readonly pitch = new Map<number, { deg: number; shift: number; toward: number }>();
   private readonly diveBeat = new Map<number, number>();
+  /** Whether a dive's plane plays its own clip, fixed at the telegraph (a sheet that lands mid-dive keeps the pitch). */
+  private readonly diveOwn = new Map<number, boolean>();
   /** Each hardlight Cover troop's wall while it is up, and its dead emitter while it is switched off. */
   private readonly walls = new Map<number, EffectView>();
   private readonly dead = new Map<number, EffectView>();
@@ -108,6 +110,7 @@ export class Drop3Overlay {
     this.boots.clear();
     this.pitch.clear();
     this.diveBeat.clear();
+    this.diveOwn.clear();
     this.offShown.clear();
   }
 
@@ -197,12 +200,15 @@ export class Drop3Overlay {
       const v = u.view as UnitView & PoseView;
       // the bomber's `dive`, the Strafer's `strafe` (its run): the clip of the dive's shape
       const clip = d.shape === 'strafe' ? 'strafe' : 'dive';
-      const own = v.hasPose?.(clip) === true;
       if (this.diveBeat.get(id) !== d.tick) {
         this.diveBeat.set(id, d.tick);
+        // fixed for the whole dive: a pose sheet that lands mid-dive must not drop the fallback pitch
+        const has = v.hasPose?.(clip) === true;
+        this.diveOwn.set(id, has);
         // the clip's drop (its impact step) lands on the sim's strike tick: the telegraph is the sim's, never the clip's
-        if (own && !reduce) u.view.play(clip, { impactAtMs: Math.max(50, left) });
+        if (has && !reduce) u.view.play(clip, { impactAtMs: Math.max(50, left) });
       }
+      const own = this.diveOwn.get(id) === true;
       const span = Math.max(1, (d.impactTick - d.tick) * 50);
       // 0 until the last `diveDrawShare` of the telegraph, then eases to 1 at the drop
       const q = Math.max(0, Math.min(1, 1 - left / (span * d3.diveDrawShare)));
@@ -232,6 +238,7 @@ export class Drop3Overlay {
       if (!u || (p.deg === 0 && p.shift === 0)) {
         this.pitch.delete(id);
         this.diveBeat.delete(id);
+        this.diveOwn.delete(id);
       }
     }
   }
