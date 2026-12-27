@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 22571ea9** (push 17: the push 16 FIX and batch 3 Bronze). See "Push 17".
+**READY FOR REVIEW: 6dea7400** (push 18: the push 17 FIX, the Wooden Horse). See "Push 18".
 
 
 
@@ -15,6 +15,45 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 18: the push 17 FIX (Wooden Horse)
+
+Content commit `517fba5a`, then main-ipy06f 5066ff8d merged (cleanly).
+
+**FIX 1: the hatch jab is back on the shipped rest pose.** Same cause as the Matriarch: `_alt_pose` started from
+the v2 idle. It now starts from `_idle_v1(0)`, a frozen copy of main's idle. A first try gave the jab its own frame 0
+and went to 1.033 of the sheet gate (the extras sheet packed wider), so, as with the Matriarch, the v2 idle's key 0
+is now that rest pose and the jab reuses it (`reuse={0: ("idle", 0)}`, which stores no pixels in the extras sheet).
+On this vehicle the hull moves under a lu between the two poses; the idle's breath reads from the neck, the tail and
+the hatch, as before. Result: all four extras files (`wooden_horse.x.json`, `.x.png`, `.x.hd.json`, `.x.hd.png`) are
+byte-identical to main's and drop out of the diff, with the `nose` tip at (52.0, 76.3) on every frame. Gate 1.0014.
+
+**FIX 2: nothing hangs in the air.** The floating piece was the rear hoplite who leaps out of the hatch (the sim's
+summoned Hoplites take over from there). His path stopped at z +33 lu in the tilted hull's space. Both hoplites now
+come down on pose 5 and lie flat on the ground from pose 6: the rear one behind the wheels, the near one ahead of
+the hull (body probe: -0.1 lu on poses 6 and 7). The Bronze death board is redrawn.
+
+**The sweep the orchestrator asked for.** Every attack and pose clip of every sheet this branch changes, against
+main, by script: meta (anchors, release, timing, frame lists) of every clip that is not idle, walk, hit, die or
+ready. 44 sheets, 0 differences now (the Wooden Horse was the only one). The `.x` frames by pixel as well: the
+largest differences are at most 39 of 255 on scattered pixels, with identical frame sizes and anchors (Drum Shaman,
+Legion, Colossus), so palette noise from the 8-bit encoding, not moved poses.
+
+Two notes for later batches, not changed here:
+
+- The Legion's pose sheet (sig1, drop 1) ends its `break_*` clips on the core frame `legion_idle_00` by name. That
+  frame is the v2 idle's key 0 now, so the break's last frame shows the new rest pose, the same frame the idle then
+  starts on. The pose sheet's own files and meta are untouched (restored after each render). I left it: changing it
+  would mean touching the signature sheet.
+- Troops not yet on the v2 idle whose extra clips reuse an idle frame or start from `_idle(0)`: the Foot Samurai
+  and the Star Leviathan build poses on `_idle(0)`, and about 30 troops (most of them Future and Cosmic) reuse `("idle", n)` frames
+  (`grep -l '("idle", ' art/blender/units/*.py`). When MOTION-B45 moves them to the v2 idle, those clips need the
+  frozen-idle treatment too, or their extras sheets move. A check like the one above (attack and pose clip meta
+  against main) catches it before review.
+
+**Checks.** `anchors_only.py --units wooden_horse --marks --bundles`: pass, with its sheet hash. vitest 607 files, 11,685 passed, 3 skipped (with `levelMarksStale`). typecheck,
+lint and build clean. `check_timing.mjs`: timing unchanged against main, 168 units. No signature sheet changed.
+`gen_unit_manifest`, `unitSheetPixels` regenerated, the portrait previews re-packed (unchanged).
 
 ## Push 17: the push 16 FIX, and batch 3 Bronze
 
