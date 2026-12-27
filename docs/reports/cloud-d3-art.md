@@ -1,6 +1,18 @@
-READY FOR REVIEW 65203f72
+READY FOR REVIEW e8354101
 
 # Cloud builder ART-3: report
+
+## Push 6 (e8354101): the Sticky Bomber's `detonate`
+
+| Item | What I did |
+|---|---|
+| Sticky Bomber `detonate` | 6 frames, [70, 90, 150, 140, 130, 110] ms = 690 ms, one-shot, no impact. He does what his card text and his attack already promise: both hands clap over his ears on frame 0 (the sim gives no warning, so there is no anticipation to show), he ducks about 10 lu and leans in over his hands, flinches with rings round his head, peeks up wide-eyed and draws the next charge. The view already played it, if the sheet had it, when his charge sticks and when it blows; both are instant sim events, so the length is the view's own, as with `hop_back`. A first version with a 5 lu duck read as a still pose at game scale; the second doubles the duck and lean, and the silhouettes now change. Sheet `modern/sticky_bomber.sig3.x`, 89,859 bytes = 87.8 KB, no clipped frames. Core and `.x` sheets byte-identical after the re-render; damage and marks files only gain the `detonate` rows. `detonate` joins the atlas `CUT_IN_POSES`, so it does not dissolve in over the walk. |
+| Seen at game scale | `sigfx/fuse` at 844x390 from the first stick to after the blast: the clap and the duck read at the stick and again at the blast, beside the fireball. With two bombers on one hull they overlap, as in the scene. Evidence: `docs/reports/d3-art/sticky-bomber-detonate-scene-844.png`, preview with silhouettes `sticky-bomber-detonate-preview.png`. |
+
+**Checks:** typecheck and lint clean; the whole suite 591 files, 11535 passed, 3 skipped; `npm run build` clean.
+
+**Next, unless told otherwise:** the Strafer's `strafe`, the Dish Crawler's `aim`, the Moonlings' `hop_back`, the Drone
+Carrier `deck` anchor (the Future cards, which are not in drop 3's content yet, so preview only).
 
 ## Push 5 (65203f72): push 4's nits
 
