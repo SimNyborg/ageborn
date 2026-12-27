@@ -215,3 +215,31 @@ Nit:
 Evidence: `docs/reviews/rev-motion/b45-p5-fix-strips.jpg` (Bulldozer, Behemoth, Land Dreadnought, Mortar Team, Sapper,
 Spark Scientist), `b45-p5-new-strips.jpg` (the six deferrals), `b45-p5-deaths-844.jpg` (Industrial, Gunpowder and
 Modern deaths at game scale).
+
+## motion-b45 push 6 (0046f1cb) (REV-MOTION): PASS
+
+The last two batch 2 deferrals, the Radio Operator and the Combat Medic, and the merge of main-ipy06f (bde41d05).
+Reviewed at the branch head 978b7096.
+
+What I checked:
+
+- Scope and merge. Only batch 4 and 5 troops' scripts and sheets, their marks and damage files, the generated tables,
+  the timing tables and the scenarios file. No `.sig*` sheet differs from main-ipy06f, and `sticky_bomber.py` keeps
+  ART-3's `detonate` code (the same five mentions as on main) next to the new hit, death and ready loop. Merges cleanly
+  into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on every changed base and `.x` sheet: no clip removed, walks unchanged,
+  every attack keeps durationMs, impactAt, its frames and its anchors.
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 97 files, 4415 pass, 1
+  skipped.
+- Motion. Idle, hit and death strips, and both deaths at 1280x720 in a scratch `sigfx` scene (local only) next to the
+  Bulldog Sergeant. The Radio Operator's idle chat is alive and his rock onto the set, with the antenna whipping up,
+  is his own. The Medic's reel reads clearly. Both end on the ground, and no Modern biped shares a death family now.
+
+Nit:
+
+1. The Combat Medic's helmet pops up on the spin and rides above his head as a block for two frames (poses 3 and 4)
+   before it tips back. It reads as a deliberate gag, not a lost helmet, so I accept it. A little tilt on the lift
+   would make it look less like a hat stacked on top.
+
+Evidence: `docs/reviews/rev-motion/b45-p6-support-strips.jpg` (Radio Operator and Combat Medic; idle, hit, die),
+`b45-p6-support-1280.jpg` (the deaths at game scale).
