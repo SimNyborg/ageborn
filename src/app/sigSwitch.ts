@@ -2,8 +2,10 @@
  * The signatures dev switch (DESIGN A18.17.13, docs/signatures/PLAN.md section 6): `?dev=1&sig=<drop>` runs the
  * whole app, every screen and battle, on `contentFor({ signatures: <drop> })`, so the tracks and the owner can watch a
  * drop before it ships. Dev only: a dev build (the Vite dev server, `tools/art/serveTree.mjs`) and the owner preview
- * build (`devSwitches.ts`, served at /ageborn/preview/) honour it with `dev=1`; the live production build ignores it and
- * never bundles a drop's content.
+ * build (`devSwitches.ts`, served at /ageborn/preview/) honour it with `dev=1`; the live production build ignores it, and
+ * the live game never loads a drop's content. That build still emits the content as an inert `drops` chunk, because
+ * dev pages that `?dev=1` reaches there too import `@/content/drops` (the signature effects page, `src/dev/sigfx`, and
+ * the sandbox's pages through `@/content/mint`); no game screen or battle fetches it.
  *
  * A preview never touches the player's own progress. Its save, replays, event log and open-match record live under
  * keys of their own (`ageborn.sig<drop>/` before the usual key), and its save starts as a copy of the player's, so
@@ -78,8 +80,8 @@ export function isPreview(p: PreviewLike): boolean {
 
 /**
  * The signature drop a URL asks for: `?dev=1&sig=1` is drop 1; anything else (no `dev=1`, no number) is 0, and so is
- * every URL in the live build (the preview is for dev and owner preview builds only, so its content never enters the
- * live bundle).
+ * every URL in the live build (the preview is for dev and owner preview builds only, so the live game never loads its
+ * content).
  */
 export function signatureDropFromUrl(search: string, dev: boolean = DEV_SWITCHES): number {
   if (!dev) return 0;

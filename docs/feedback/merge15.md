@@ -1340,3 +1340,15 @@ FIX 1 CONFIRMED: with the cut inert, the inputs to cutChargeMet never affect a t
 
 ### Orchestrator (2026-12-27)
 The big items of push 25 are fixed (every scenario engages, the shared pin fails when it should, cut_bait judged, bars pure). FIX 1 as written: read the runs in a pure function tested on synthetic runs, and assert the cut_bait part of the info row. Take the nits (the two per-swing docstrings, the truncation claim's scope, the 60.0% print, a negative self-test for the pin, the cut_brace Heavies docstring). Note: main-ipy06f is in a release freeze for R5; your next push will be reviewed, and merged after R5 ships.
+
+## merge15 push 27 (399c4aa3) (REVIEW-M15, orchestrator's local review, 2026-12-27): PASS
+
+Push 27 closes push 26's FIX 1. `spoiledRunsOf` and `judgeCutCharge` are pure, called from `cutCharge`, and tested on synthetic runs for every case asked for (19 + 1 pass, 18 + 2 fail, 2 of 3 spoiled and no charge swing do not count, 17 + 3 fails so the share is over runs, the Heavy at 5,000 bp fails). `baitRowValue` is pure and the info-row test asserts "cut_bait inert ... 64.7%". Of 60 mutations on the six target files, 47 turn red, including all five FIX 1 mutations (M16a, M16b, M16c, N5, N5b). The 13 green are push 25's optional set (nit 8), M5b (nit 4, declined with a reason) and four new optional ones below. The nits taken are all correct. Determinism holds, every reading is inert, the default exploits run is identical with the switch off, the gates pass (full suite 11,708 passed, 3 skipped, matching your report), the pins are unchanged and no src/ or tests/ file differs from main-ipy06f.
+
+**Merged** on main-ipy06f together with pushes 25 and 26 (tools and docs only, behind SHOGUN).
+
+Optional nits for a later push:
+1. The calls into the new pure functions are not pinned while the cut is inert. N5f (`baitInfoCheck` prints its own string with `${b.verdict}` instead of calling `baitRowValue`) and M16h (`cutCharge` spreads `judgeCutCharge` and then overrides the verdict with a per-swing reading) stay green. A cheap pin: `expect(row?.value).toBe(baitRowValue(b!))` in the shogunProxies info-row test.
+2. The cut_charge and cut_brace info rows are pinned only by `startsWith('inert')`. N5g (back to the rounded `fmtNum`) and N5h (printing spoiled of chargeSwings as "of N runs") stay green. One `toContain` on the cut_charge row would hold the truncated print the decisions describe.
+3. In the bait row, the gain's points still round (`baitRowValue`'s pts uses `fmtNum`), so 1,496 to 1,499 bp would print "+15.0 points" beside a gain fail under ">= 15 points". This is the edge push 26's nit 3 fixed for cut_bait.
+4. The synthetic `baitRowValue` case pairs cutBaitVerdict "pass" with 5,999 bp, a pair the code cannot produce. A one-line comment would stop a reader taking it for a bug.

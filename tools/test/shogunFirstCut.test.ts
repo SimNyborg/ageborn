@@ -5,8 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, BAIT_SEEDS, baitArmSetup, baitCards, baitCheck, baitVerdict, type BaitArm } from '../signatures/firstCut';
+import { BAIT_GAIN_MIN_BP, BAIT_GAP_MS, BAIT_SAMURAI, BAIT_SEEDS, baitArmSetup, baitCards, baitCheck, baitVerdict, CUT_BAIT_MIN_BP, cutBaitMet, type BaitArm } from '../signatures/firstCut';
 import { runLane } from '../signatures/scenarios';
+import { expectEngages } from './engage';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 
@@ -44,13 +45,22 @@ describe('the bait check (4.10)', () => {
     expect(s.groups[0][1]?.delayMs).toBe(2500);
   });
 
+  it('passes the shared engagement pin: every samurai swings, on the bait in the bait arm and on the Heavy in the plain arm', () => {
+    const arms = (first: string, second: string) => Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', first, second, 1 + k)));
+    expectEngages(arms('pike_pair', 'stirrup_spear'), { side: 1, attacker: 'foot_samurai', targets: ['pike_pair'] }, 'bait arm');
+    expectEngages(arms('stirrup_spear', 'pike_pair'), { side: 1, attacker: 'foot_samurai', targets: ['stirrup_spear'], minOnBp: 10000 }, 'plain arm');
+  });
+
   it('makes three samurai of four open on the bait in the bait arm and all four on the Heavy in the plain arm, in every seed and at the gap ± 0.5 s (push 21 FIX 1, push 23 FIX 1)', () => {
     for (const gap of [BAIT_GAP_MS - 500, BAIT_GAP_MS, BAIT_GAP_MS + 500]) {
       for (let seed = 1; seed <= BAIT_SEEDS; seed += 1) {
         const bait = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', seed, gap));
         expect(bait.firstTarget[1], `bait arm, gap ${gap}, seed ${seed}`).toBe('pike_pair');
-        // three of the four samurai open on the pikes; the fourth reaches the Heavy with its cut ready (push 23 FIX 1)
-        expect(bait.openedOn[1], `bait arm, gap ${gap}, seed ${seed}`).toEqual({ pike_pair: 3, stirrup_spear: 1 });
+        // at the gap itself, three of the four samurai open on the pikes and the fourth reaches the Heavy with its cut
+        // ready (push 23 FIX 1); at ± 0.5 s only more of them on the pikes, since every samurai opens on the pikes from
+        // about 3.3 s, too near the + 0.5 s case to pin its split (push 24 nit 1)
+        if (gap === BAIT_GAP_MS) expect(bait.openedOn[1], `bait arm, gap ${gap}, seed ${seed}`).toEqual({ pike_pair: 3, stirrup_spear: 1 });
+        else expect(bait.openedOn[1]['pike_pair'] ?? 0, `bait arm, gap ${gap}, seed ${seed}`).toBeGreaterThan(bait.openedOn[1]['stirrup_spear'] ?? 0);
         const plain = runLane(sh, baitArmSetup('foot_samurai', 'stirrup_spear', 'pike_pair', seed, gap));
         expect(plain.firstTarget[1], `plain arm, gap ${gap}, seed ${seed}`).toBe('stirrup_spear');
         expect(plain.openedOn[1], `plain arm, gap ${gap}, seed ${seed}`).toEqual({ stirrup_spear: BAIT_SAMURAI });
@@ -88,6 +98,19 @@ describe('the bait verdict (pure)', () => {
     expect(baitVerdict({ bait: arm(9000, 0), plain: arm(1000, 0) }, off)).toMatchObject({ verdict: 'inert', pass: null });
     const leaky = { bait: arm(6000, 1), plain: arm(5000, 0) };
     expect(baitVerdict({ bait: arm(9000, 8), plain: arm(1000, 4) }, leaky)).toMatchObject({ verdict: 'invalid', pass: null });
+  });
+
+  it('judges cut_bait on the bait arm with the cut: 60% passes, just under fails (push 25 FIX 2)', () => {
+    expect(CUT_BAIT_MIN_BP).toBe(6000);
+    expect(cutBaitMet(6000)).toBe(true);
+    expect(cutBaitMet(5999)).toBe(false);
+    const at = baitVerdict({ bait: arm(6000, 8), plain: arm(5000, 4) }, off);
+    expect([at.cutBaitBp, at.cutBaitVerdict]).toEqual([6000, 'pass']);
+    // its own bar: the gain check fails here (1000 - 1000 = 0 points) while cut_bait passes
+    expect(at.verdict).toBe('fail');
+    expect(baitVerdict({ bait: arm(5999, 8), plain: arm(5000, 4) }, off).cutBaitVerdict).toBe('fail');
+    expect(baitVerdict({ bait: arm(9000, 0), plain: arm(1000, 0) }, off).cutBaitVerdict).toBe('inert');
+    expect(baitVerdict({ bait: arm(9000, 8), plain: arm(1000, 4) }, { bait: arm(6000, 1), plain: arm(5000, 0) }).cutBaitVerdict).toBe('invalid');
   });
 
 });

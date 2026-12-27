@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 20a797da (push 24: push 23's FIX 1 and the nits of pushes 22 and 23, code dbd03cc8)
+READY FOR REVIEW: 003e282b (push 27: push 26's FIX 1 and nits, code 399c4aa3, decisions 6f025aa5; main merged)
 
-Earlier: 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -739,6 +739,102 @@ origin/main-ipy06f 9e6d3e7d merged first: a fast-forward (main held all of merge
   exit 0. Parity: 36 matches identical to origin/main-ipy06f 9e6d3e7d (the `src/ai` change moves no score: `drawCell`
   acts only on a ready Draw troop, which the sim never reports, and forts were never `melee`).
 
+## Push 25 (phase 4c: the First Cut scenarios)
+
+Tools and docs only (no `src/` file changes since push 24, so no hash, golden or live match can move).
+
+- **0879f899** (code and tests):
+  - **G2 kinds** `draw_reach` and `cut_shoot` on the lane runner, chosen from the fields for a threat with the `draw`
+    ability (`drawKind`; tested: no pair on live, drop 1, drop 2 or the merge gets one). Each reports the score with
+    `draw.off` and fires when a cut starts. `draw_reach` starts 300 lu apart, the counter duel's distance (from p 440
+    the Pike Pair scored about 52%, from 300 lu about 80%, the matrix's 80.7%). `cut_shoot` is the `front` set-up
+    behind the age's first Infantry Common without the cut (the Pike Pair), since the plain `front` screen here is
+    the Foot Samurai itself and would cut for the counter's side too.
+  - **G2 rule:** in those two kinds only the threat's side has First Cut troops and the cut only strengthens them, so
+    a counter that loses while no cut fires fails (`lostWhileInert`); a win waits for the cut. Without this, the two
+    failing rows below would have read "skipped" under drop 2's not-fired rule.
+  - **Tell scenarios, reported** beside the bait check in a `--shogun` exploits run: `cut_charge` (Foot Samurai held
+    at the flag against the Stirrup Spear at full run-up, equal gold, 20 seeds; bar ≥ 95% of the charge swings
+    spoiled while the Heavy still wins) and `cut_brace` (the Naginata Sweeper against Stirrup Spears behind two ready
+    samurai each, equal gold, 500 a side; reported). Both read `inert` or `invalid` like the bait check.
+  - `LaneRun.chargeSpoiled` counts charge swings a spoiling knock cancels inside their windup.
+  - Tests: `tools/test/shogunCutScenarios.test.ts`, 11 tests. Mutations: dropping the reach condition, never counting
+    a spoiled swing, and changing `cut_shoot`'s screen each turn one test red.
+- **a04268e7**: `docs/decisions.md`, "Item 15 phase 4c: the First Cut scenarios", appended.
+- **Today's numbers (inert cut):** the Samurai Age's G2, 50 rows pass and 8 fail; for the Foot Samurai the Pike Pair
+  passes on the matrix (80.7%), the Whistle Archer scores 33.0% and the Pot Lobber 44.2% in `cut_shoot` (both fail; 44.1% after push 26's
+  truncation, 4,415 bp).
+  `cut_charge`: 0 of 60 charge swings spoiled, the Stirrup Spear scores 40.5% (it loses at equal gold, where 4.10 wants
+  it to win even with its charge spoiled). `cut_brace`: the Naginata Sweeper scores 81.0% (push 26: withdrawn, the held samurai could not fight; 67.9% with the
+  new set-up). These are 4e's inputs.
+- **Not built:** 4d (the golden plays cuts; the `strength` rows with and without the hints need the AI's bait and Hold
+  rules, which act on `units[].ready`): both wait for SIM-C3's First Cut.
+- Checks on a04268e7: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; `vitest run tools/test` 47
+  files, 573 tests pass; full vitest 606 files (605 passed, 1 skipped), 11,675 tests passed and 3 skipped; `npm run
+  build` exit 0.
+
+## Push 26 (push 25's FIX 1-3 and nits; push 24's nits)
+
+origin/main-ipy06f merged first (acfc0a90, no conflict). Push 24's optional nits (2d677e69, 06c2d4cd) ride with this
+push: the 3:1 pin only at `BAIT_GAP_MS`, the `mono_draw` wording, the 11 of 48.
+
+- **c0e862bf** (tools only):
+  - **FIX 1, `cut_brace`.** The Naginata Sweepers now hold at the flag and the Heavy side charges in from p 300, samurai
+    in front. Every samurai swings and opens on a Brace troop (pinned). Re-measured (20 seeds, inert): the Naginata
+    Sweeper scores 67.9%, with and without the cut. Push 25's 81.0% measured the hold's weakness against reach and is
+    withdrawn in the decisions.
+  - **The shared engagement pin** the orchestrator asked for: `LaneRun.openedBy` (first targets by attacker card) and
+    `LaneRun.fielded`, read by `engagement` and judged by the pure `engages`; `tools/test/engage.ts`'s `expectEngages` is
+    used in every First Cut scenario's test (bait and plain arms, `cut_charge`, `cut_brace`, `draw_reach`, `cut_shoot`).
+    Measured over 5 seeds: bait arm 4 of 4 swing (3 on the pikes), plain arm 4 of 4 on the Spear, `cut_charge` 15 of 15
+    on a Heavy, `cut_brace` 4 of 4 on a Brace troop, `draw_reach` 14 of 14 on the pikes, `cut_shoot` 12 or 13 of 15
+    swing, 7 or 8 on an archer.
+  - **FIX 2, `cut_bait`.** `baitVerdict` also judges 4.10 G2's `cut_bait` on the bait arm with the cut (`cutBaitMet`,
+    ≥ 6,000 bp; `inert` and `invalid` as the gain), and the info row prints it: "cut_bait inert: the charger's side
+    scores 64.8% in the bait arm".
+  - **FIX 3, the bars.** Pure and tested at their thresholds: `cutChargeMet` (19 of 20 runs pass, 18 fail; the Heavy at
+    5,001 passes, 5,000 fails), `cutBaitMet` (6,000 and 5,999), `engages`, `tellVerdict(0, 1, …)` `invalid`, and
+    `scenarioRowVerdict` (the G2 row's verdict, now a pure helper `g2Rows` calls). The set-ups' holds, `charged` flags
+    and screens are pinned. I reran nine of the review's surviving mutations (the G2 rule off, no Heavy clause, the bar
+    at 950, `inert` before `invalid`, `cut_charge` unheld, not charged, `cut_brace`'s old hold, no screen, a strict
+    `cut_bait` bar): each turns a test red.
+  - **Nits.** (1) `cut_charge` is judged per run, as 4.10 reads; the per-swing share is still reported, and
+    `CUT_TELL_SEEDS`' comment is now true. (2) The docstring says two of five Spears are blocked and swing plainly. (3)
+    `counterScore` truncates to whole bp (draw_reach now 7975, cut_shoot 3302 and 4415). (4) `braceCounts` rounds in
+    integers. (5) `draw_reach`'s docstring states what the trace shows, not the design's hope.
+- **6a830755**: `docs/decisions.md`, "Item 15 phase 4c, corrected", appended.
+- Checks on acfc0a90 (after the merge): `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; `vitest run
+  tools/test` 47 files, 581 tests pass; full vitest 606 files (605 passed, 1 skipped), 11,688 tests passed and 3
+  skipped; `npm run build` exit 0. No `src/` file changed in this push, so no live match can move.
+
+## Push 27 (push 26's FIX 1 and nits)
+
+origin/main-ipy06f merged after the code (003e282b). The only conflict was `docs/decisions.md`, where main's "R5
+release review fixes" and item 15's entries were both appended at the end; I kept both, and the merge loses no line
+against either parent.
+
+- **399c4aa3** (tools only):
+  - **FIX 1.** `cut_charge`'s whole judgement is now the pure `judgeCutCharge(on, off)`, with `spoiledRunsOf` reading
+    which runs count and over how many. `cutCharge` plays the runs and calls it, and a test pins that its result equals
+    `judgeCutCharge` over its own runs. Synthetic runs test it: 19 full runs and one at 2 of 3 pass; 18 and 2 fail;
+    17 and 3 (95% per swing, 85% per run) fail; a run at 2 of 3 or with no charge swing does not count; the Heavy at
+    5,000 bp fails; `inert` and `invalid` as `tellVerdict`. The bait row's text is the pure `baitRowValue`, tested
+    with a gain verdict (`fail`) and a `cut_bait` verdict (`pass`) that differ, and the info-row test asserts
+    "cut_bait inert" and the bait arm's score. The review's five green mutations (M16a, M16b, M16c, N5, N5b) and a
+    rounded print each turn a test red. The control arm replaced by the cut arm stays green while the cut is inert (the
+    review's nit 8).
+  - **Nits.** (1) The module doc and `cutTellInfoChecks`' doc state the per-run bar. (2) The decisions state the
+    truncation claim's scope (exact for a single value against an integer bar; the take rows can move by 1 bp). (3)
+    `bpPctText` prints shares truncated in the three info rows: `cut_bait` now prints 64.7%, the Heavy in `cut_charge`
+    40.4% and the Naginata Sweeper 67.8%; the bp values are unchanged. (5) The decisions give `cut_shoot`'s 20-seed
+    range. (6) `cutBraceSetup`'s docstring explains the Heavies that die without a swing. (7) The Pot Lobber reads
+    44.1% above. (9) A test plays push 25's `cut_brace` hold and checks that `engages` fails it. Not taken: nit 4 (a
+    `g2Rows` row to pin its call, optional, 8 to 13 s) and nit 8 (invisible while inert).
+- **6f025aa5**: `docs/decisions.md`, "Item 15 phase 4c, push 26's FIX 1 and nits", appended.
+- Checks on 003e282b (after the merge): `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; `vitest run
+  tools/test` 47 files, 585 tests pass; full vitest 608 files (607 passed, 1 skipped), 11,708 tests passed and 3
+  skipped; `npm run build` exit 0. No `src/` file changed in this push.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -754,9 +850,12 @@ with main merged; the current boss node's tag on every region. Phase 4a-4b (tool
 with their G5 gates and a first measurement of their rows, `draw.off`, and the bait check, which reads `inert` until
 the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut in the book and
 the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction). Pushes
-19-23 are merged on main-ipy06f; push 24 corrects the bait check's text and takes the last nits.
+19-23 are merged on main-ipy06f; push 24 corrects the bait check's text and takes the last nits. Phase 4c (tools,
+push 25, corrected in pushes 26 and 27): the First Cut scenarios, the G2 kinds `draw_reach` and `cut_shoot` and the reported
+`cut_charge`, `cut_brace` and `cut_bait`, all reading inert until the sim plays the cut, each pinned by a shared
+engagement check.
 
-**Last commit:** 20a797da (push 24), plus this report.
+**Last commit:** 003e282b (push 27), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
@@ -790,10 +889,11 @@ the counter term, where a ready samurai lowers a big hitter's score (push 22 cor
 - At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
   `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
-- Phase 4, still to come (tools): 4c, the First Cut scenarios (`cut_charge` reported, `cut_brace`, `cut_shoot`,
-  `draw_reach`) on the lane runner, which judge only once the sim plays the cut; 4d, the golden on a fixture copy and
-  the `strength` rows with and without the First Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G5 and
-  G8 rows. 4b's bait check and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks.
+- Phase 4, still to come (tools): 4d, the golden on a fixture copy and the `strength` rows with and without the First
+  Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G2, G5 and G8 rows (inputs from push 25: the Whistle
+  Archer and Pot Lobber lose to the Foot Samurai, and the Stirrup Spear loses to held samurai at equal gold). The bait
+  check, the 4c scenarios and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks; 4d needs it
+  too (the golden plays cuts, the hints act on `units[].ready`).
 - The AI's First Cut rules (4.8, WP3): the book's `draw` fact and the ×1.5 estimate are in (push 20). Left: the bait
   before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted (tier VII and up). They
   act on `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so they come with or after
