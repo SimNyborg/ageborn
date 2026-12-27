@@ -244,3 +244,36 @@ Nit:
 
 Evidence: `docs/reviews/rev-motion/d3art-p7-strafe-first-vs-second-844.jpg`, `d3art-p7-hop-first-vs-second-844.jpg`,
 `d3art-p7-hop-back-strip.jpg` (the six hop frames at x2).
+
+## d3-art push 8 (1aa7301d) (REV-MOTION): FIX
+
+The Drone Carrier's `deck` berths and the Dish Crawler's `aim`. Reviewed at the branch head d7299d94. Push 8 was built
+before my push 7 verdict, so it carries push 7 unchanged.
+
+What I checked:
+
+- Scope and merge. A new berth probe (`deck_anchors.py`, which writes `src/render/deckAnchors.gen.ts` and a JSON), a
+  regenerated `primed_anchors.gen.json` (only the `dive` and `strafe` keys are added), the Dish Crawler's script, a new
+  `particle_cannon.sig.x` with no pixels of its own, one damage row, the generated tables and a request to VIEW. No
+  core or `.x` sheet changed. Nothing imports `deckAnchors.gen.ts` yet, so nothing in the game changes. Merges cleanly
+  into main-ipy06f.
+- Checks. typecheck 0, lint 0, check_timing passes (900 sheets), vitest `src/visuals src/render tests/integrity`: 154
+  files, 5581 pass, 1 skipped. I could not run `primed_anchors.py --check` here (it needs Blender's `bpy`).
+- The `aim` clip reuses attack frames 2 and 3 as a 460 ms loop, and it is unplayed data until VIEW decides. The
+  request says so plainly, which is right.
+- The berth composite reads. Stepping the two drones (aft high by the island, fore low by the turret) is better than
+  placing them side by side.
+
+### Fixes
+
+1. **Push 7 fix 1 is still open.** A pose clip is not played on its first use: the first strafe slides level, and the
+   first backstep is the generic leap. Push 8 does not touch this. See the push 7 section for the evidence and the
+   fix.
+
+Nit:
+
+1. On the berth composite the fore drone's tail covers the aft drone's nose, and the aft drone hides the top of the
+   island. At game scale the two will read as one orange blob over the deck. A few lu more between them, or the aft
+   berth a touch further back, would separate them.
+
+Evidence: `docs/reports/d3-art/drone-carrier-deck-berths.jpg` (ART-3's) and the push 7 evidence.
