@@ -6099,3 +6099,28 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
 - **Customize and General's New labels take the kit tag's ring, weight and size** (theme.css `.ui-tag--new`: a 1.5 px
   inset ink ring, weight 800, `--ui-fs-tag` on `--ui-lh-tag`), as card tiles and Home's "Unlocked" do; they had a 2 px
   border, weight 900 and 11 px type.
+
+### Round 5 (the R5-FIX review's K1b and nits)
+
+- **At desktop heights a card's key also hangs under cards narrower than 56 px** (a HUD 500 px tall or more, the cards'
+  container 440 px or narrower: seven cards in windows up to about 1110 px wide, four up to about 1000 px). Round 4's
+  400 px threshold was sized for the phone's 15 px cap and 4-5 px gap; with desktop's 19 px cap and 8 px gap it meant
+  50 px cards, so from 50.6 to 55 px the cap on the card's edge touched or covered a two-digit wait ("310s" at
+  1076x720) and the first letters of the name. The phone threshold is unchanged. The 128 px tray leaves 27 px or more
+  under cards that narrow, so the cap hangs 1 px under the card, clear of the name. Written as a nested container
+  query (`@container hud (min-height: 500px)` around `@container hudcards (max-width: 440px)`), the hung top shared by
+  both thresholds through `--hud-card-key-hung`; the build keeps the nesting.
+- **On narrow cards the wait pill is 4 px a side, not 6** (the cards' container 455 px or narrower, where the cost pill
+  already drops to 3 px): "88s" is 26 px wide, not 30. The rows just past each threshold keep the key on the card's
+  edge, and there the cap kept only 1-2 px from a two-digit wait on phones (seven cards at 868-899 px wide, four at
+  800-812 and 824-836), where "3 18s" nearly read "318s". They now keep 2.8 px or more, desktop rows 3 px or more.
+  Rejected: a higher phone threshold (the hung cap then rises into the name's letters on 54-56 px cards, whose margin
+  is 9-10 px under a 15 px cap) and moving the edge cap left (it would sit on the neighbouring card's border).
+- **hud.spec's key tests** now fail a cap within 2 px of a wait (was 1 px) and add 880x390 and 1080x720 to the tightest
+  tray and 980x600 to the four-card tray. On round 4's CSS they fail at 880x390 (1.6 px) and 800x360 (1.5 px); with
+  only the new desktop sizes, at 1080x720 (-0.3 px) and 980x600 (0.1 px).
+- **Customize and General's New labels match the card tile's label to the pixel**: 16 px tall, 5 px a side and the
+  same soft drop shadow, besides the ring, weight and type size round 4 gave them (they were 14 px tall on phones with
+  6 px sides). Round 4's entry wrongly said card tiles use `--ui-lh-tag`; theirs is a fixed 16 px.
+- **Left for another round:** desktop-height windows narrower than about 860 px squeeze the tray's cards to 9-19 px
+  (800x600), where caps, waits and costs overlap with or without keys; the review lists it as pre-existing.
