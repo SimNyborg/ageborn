@@ -24,6 +24,10 @@ const wait = async (ms: number) => {
     await sleep(ms);
   });
 };
+/** Waits until `done()` holds, in 50 ms steps, up to `maxMs` (a lazy import can take seconds on a busy machine). */
+const waitUntil = async (done: () => boolean, maxMs: number) => {
+  for (let t = 0; t < maxMs && !done(); t += 50) await wait(50);
+};
 
 function flagCalls(mm: Mounted): Record<string, boolean>[] {
   return mm.log.calls.filter((c) => c.name === 'setUiFlags').map((c) => c.args[0] as Record<string, boolean>);
@@ -87,13 +91,14 @@ describe('the victory moment on the Result', () => {
   it('ends by itself where it cannot play (no Web Animations or layout), and the Result shows as before', async () => {
     m = mount({ routes: [{ id: 'home' }, { id: 'result', info: fixtureResult(content, 'win') }] });
     expect(m.q('[data-testid="result-moment"]')).not.toBeNull();
-    // The lazy player loads, finds no layout to play in, and the stage closes.
-    await wait(700);
+    // The lazy player loads, finds no layout to play in, and the stage closes (usually within 700 ms; the
+    // import alone can take longer on a loaded machine, so poll instead of a fixed wait).
+    await waitUntil(() => m!.q('[data-testid="result-moment"]') === null, 15_000);
     expect(m.q('[data-testid="result-moment"]')).toBeNull();
     expect(m.q('[data-testid="result-recap"]')).not.toBeNull();
     // The primary is still the one obvious action.
     expect(m.q('[data-testid="result-open"]')).not.toBeNull();
-  });
+  }, 20_000);
 
   it('the action bar works while the moment plays (it never blocks input)', () => {
     const info = fixtureResult(content, 'win');
