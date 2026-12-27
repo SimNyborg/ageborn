@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 03e5c496 (push 31b: push 31's FIX 1 and nits; code 3915bbd1, decisions 03e5c496; main merged after). Push 30's FIX (SIM-C3) follows as push 32
+READY FOR REVIEW: 68ea55aa (push 32: push 30's FIX for SIM-C3, F1-F4, items 5 and 6, nits 1-5; sim 10f39065, matrix da973ee4, decisions 68ea55aa; main 419d1a61 merged)
 
-Earlier: 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1030,6 +1030,50 @@ first; `docs/decisions.md` had an append-only conflict, and main's ALBUM-CRASH e
 - **Checks:** typecheck (both configs) and eslint clean. The touched tests are green: the cut scenarios, proxies, the
   copy lints, strings, `shogun.test.ts` and `src/ai` (549 tests). Nothing in `src/sim` moved.
 
+## Push 32 (push 30's FIX for SIM-C3: F1-F4, items 5 and 6, nits 1-5)
+
+Push 31b passed. `origin/main-ipy06f` (419d1a61, the feedback file only) is merged before the docs.
+
+1. **10f39065, the sim.**
+   - **F1 (ruled):** a ready troop's first attack-0 swing at an enemy troop is the cut, fresh engagement or not; A9a's
+     wait is added only when the engagement is fresh. Rule 2 in 4.2 and its DESIGN row are amended. Tests E1 (the
+     sheathe ends with a foe in reach: a cut on the `drawReady` tick, windup 2 ticks) and E2 (from the base to a
+     troop walking up); the sheathe test now asserts that the first swing after `drawReady` is a cut.
+   - **F2:** a cut never drops another cut. E7 (A cuts B while C cuts A on one tick) gives both cuts in both spawn
+     orders.
+   - **F3:** a cut whose troop dies in the windup lands plain on A9b's repick. E3 uses a real earthen wall from
+     `devPlaceFort`.
+   - **F4:** first-hit research with the cut gives ×2 at +50% and ×2.5 at +150%, never the sum; a spent samurai past
+     `readyTicks` does not sheathe while attack 0's windup is pending.
+   - **Nits:** `observe()` sets `ready` without a spread; `cutSpoil` takes the impact loop's index; the M0 comment
+     names `signatures3c.draw.test.ts`; the inert test covers drop 3 and merged drop 3; 4.2 and the draw.ts header pin
+     `drawCaught.by`'s order and a stun through the sheathe's end. **The golden** is a replay file,
+     `src/sim/test/golden/sig3c-first-cut.json`, on the fixture copy with a 1.5 s freeze on the Footman: 19 cuts, 8
+     spoils, 6 catches, 14 stuns on ready troops, 12 sheathes, 12 readies, level at tick 7200, final hash 2762120447.
+     The draw test re-simulates it and has its own `UPDATE_GOLDEN=1` writer; `golden.test.ts` keeps its 18 files.
+   - Each new test was checked red against its fix reverted (F4: the sum, and no pending-windup guard).
+2. **da973ee4, the matrix and item 6.** The Samurai matrix is regenerated on the new cut: 18 Foot Samurai pairs move (largest:
+   Carbineer 5396 to 5104 bp, Voltigeurs 3000 to 3167). `shogun.test.ts` re-duels nine Foot Samurai pairs both ways
+   (Stirrup Spear, Pike Pair, Horo Rider, Carbineer, Voltigeurs, Kennel Master) and compares them with the file; it
+   fails on push 31's matrix and on the one from before push 30.
+3. **68ea55aa, decisions**, then this report.
+
+**What the live cut reads now** (inputs for 4e, not tuned here):
+
+| Row | Before SIM-C3 | Push 30 | Now (push 32) |
+|---|---|---|---|
+| `exploit.lane.mono_heavy` w1.shogun (≤ 35%) | 23.8% | 70.0% (reviewer) | **91.3%, fail** (40 matches) |
+| `exploit.lane.mono_antiheavy` w1.shogun (≥ 70%) | 95% | 50% (reviewer) | **30.0%, fail** (40 matches) |
+| Bait check | inert | fail: -1.7 with the cut, +21.2 without | the same (gain -175 bp with the cut, +2,121 without; `cut_bait` pass at 6,205 bp) |
+| `cut_charge` | inert | fail: 20 of 60 swings spoiled | the same: 20 of 60, Stirrup Spear 31.2% with the cut, 40.4% without |
+| `cut_brace` | inert | 68.8% / 67.8% | the same |
+| `cut_shoot` | inert | 29.2% / 33.0% | 29.5% with the cut, 32.3% without |
+
+Every other age passes both lane rows in the same run. The lane gate is the largest of 4e's inputs. F1 makes the cut
+fire more often, and both rows moved further the same way; the cause inside the matches is not traced yet.
+
+**Checks:** `npm run typecheck` (both configs) clean, `npx eslint .` clean, the full vitest with `--testTimeout=120000` after the merge (608 files passed, 1 skipped; 11,747 tests), and `npm run build` (exit 0). The lane rows ran with `AGEBORN_SHOGUN=1 npx tsx tools/sim-cli.ts exploits --signatures 2 --proxies mono_heavy,mono_antiheavy --no-a18 --no-power-rows --lane-matches 40`.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1054,8 +1098,10 @@ Commanders Zenbei and Masa and web-checks every drafted name. Push 29 applies th
 charge, Morning Fog a Suppress, the three G2 claims, Reed Beds) and push 28's nits; G2 56 of 58. Push 30 builds
 SIM-C3: the First Cut plays in the sim behind the Samurai content, with its own golden on a frozen fixture copy.
 Push 31 (with 31b) takes push 29's FIX and nits and adds the Castle Lord as the Pike Pair's third counter; G2 57 of 59.
+Push 32 takes push 30's FIX: the cut on any first swing at a troop, cut against cut, the repick, the golden as a
+replay file with a stun, and a re-duel guard on the Samurai matrix; the lane gate fails with the cut live.
 
-**Last commit:** 03e5c496 (push 31b), plus this report.
+**Last commit:** 68ea55aa (push 32), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
@@ -1099,6 +1145,9 @@ Push 31 (with 31b) takes push 29's FIX and nits and adds the Castle Lord as the 
 1. *The live cut's readings* (push 30): the bait check and `cut_charge` fail with the cut playing as 4.2 writes it.
    Should the next pass tune the numbers (for example a shorter `drawMs`, or the Spear's reach) or change a rule
    (for example a charge blow that does not catch a ready cut)? I would start with numbers.
+2. *The lane gate with the cut live* (push 32): mono Heavy wins 91.3% against tier VII in w1.shogun and mono
+   Anti-heavy 30.0% against mono Heavy. Is the 4e pass free to weaken the cut itself (`multBp` below ×2, or a
+   longer `readyMs`) besides the Foot Samurai's stats, or is ×2 fixed by 4.2?
 
 Earlier, answered: the Pike Pair's counters (push 29: the Far Shot confirmed, the Castle Lord added in push 31); A5.7's Field powers (push 10: War Fan a charge, Morning Fog a Suppress, done in push 29); phase 4's
 order (push 19: no tuning before the cut); push 28's three G2 claims and the copy pass's echoes (done in push 29).
