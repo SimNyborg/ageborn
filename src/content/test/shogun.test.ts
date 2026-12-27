@@ -373,7 +373,7 @@ describe('the committed Samurai matrix is today\'s sim (push 30 item 6)', () => 
     const c = { units: duelUnitTable(t.ages.flatMap((x) => x.units)), economy: t.economy, battle: t.battle };
     const duel = counterDuelFor(contentFor({ signatures: 2, merge15: true, shogun: true }), 2);
     const file = shogunSig2Json as { matrixBp: Record<string, Record<string, number>> };
-    // the last three moved when push 32 let a non-fresh first swing cut
+    // the last three moved with push 32 (all 18 moved cells came from F3, the plain repick)
     for (const b of ['stirrup_spear', 'pike_pair', 'horo_rider', 'carbineer', 'voltigeurs', 'kennel_master']) {
       for (const [x, y] of [['foot_samurai', b], [b, 'foot_samurai']] as const) {
         expect(matrixBpOf(duelPair(c, x, y, duel)).ab, `${x} vs ${y}`).toBe(file.matrixBp[x]?.[y]);

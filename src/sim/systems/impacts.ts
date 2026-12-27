@@ -37,16 +37,11 @@ export function impactSystem(ctx: Ctx): void {
     const imp = list[i] as Impact;
     // A swing a cut spoiled this tick, before its impact resolved, is lost.
     if (cutDropped(imp)) continue;
-    nextImpact = i + 1;
     resolveImpact(ctx, imp);
   }
-  nextImpact = 0;
   list.length = 0;
   applyKnocks(ctx);
 }
-
-/** Step 13's list index after the impact resolving now (where a cut's drop scan starts); 0 outside the loop. */
-let nextImpact = 0;
 
 /**
  * Can this impact hit that unit (enemy, alive, air/ground, leaping units dodge melee)? Forts only by
@@ -217,7 +212,7 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   dealDamage(ctx, imp, t, dmg, modBp);
   // The First Cut (item 15 4.2 rules 3 and 4): a melee hit on a ready troop spends its cut; a cut spoils its target.
   if (t.draw !== undefined) drawCaught(ctx, imp, t);
-  if (primary && imp.draw === true) cutSpoil(ctx, ctx.impacts, nextImpact, t);
+  if (primary && imp.draw === true) cutSpoil(ctx, ctx.impacts, t);
   // Lead (queue item 28): the strike landed (the view's impact beat).
   if (primary && imp.strikeBp !== undefined && !t.fort) emit(ctx, { e: 'struck', side: imp.side, id: imp.sourceId, targetId: t.id, x: t.x });
   // A shield stopped part of the shot (A18.17.4): the glance for the view.

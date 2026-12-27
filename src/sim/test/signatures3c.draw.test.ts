@@ -6,7 +6,7 @@
  * build; and a recorded Samurai match of its own (the kind's golden).
  */
 import { describe, expect, it } from 'vitest';
-import type { AbilityDef, CompiledContent, FormatId, ReplayDoc, Sim, SimEvent, UnitDef } from '@/contracts';
+import type { CompiledContent, FormatId, ReplayDoc, Sim, SimEvent, UnitDef } from '@/contracts';
 import { contentFor } from '@/content/drops';
 import { content as liveContent } from '@/content';
 import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
@@ -17,11 +17,12 @@ import { rulesFor } from '../rules';
 import { cutStarts } from '../systems/draw';
 import { unitRules } from '../units';
 import { arena, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, STRATEGIES, stun } from './helpers';
-import { rt, sigFixture } from './sigHelpers';
+import { rt } from './sigHelpers';
+import { compileForSim } from '../shim';
+import { rawFirstCut, rawFirstCutStunOnly } from '../../../tests/fixtures/firstCut';
 
 const C = contentFor({ signatures: 2, merge15: true, shogun: true });
 /** The Foot Samurai's First Cut as 4.2 first set it, frozen here for the fixture golden. */
-const FIRST_CUT: AbilityDef = { kind: 'draw', readyMs: 6000, sheatheMs: 400, multBp: 20000, drawMs: 100, clearLu: 60 };
 const lane = (c: CompiledContent = C): Sim => arena({ content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true })] });
 /** Own-side progress of a lane position `x` (lu from side 0's gate). */
 const pAt = (side: 0 | 1, x: number): number => (side === 0 ? x : 2000 - x);
@@ -401,6 +402,26 @@ describe('push 30\'s review: the cut without A9a\'s fresh test, cut against cut,
     expect(onWall[0]?.damage).toBe(onWall[1]?.damage);
   });
 
+  it('E3b: a cut whose troop dies in its windup lands plain on a repicked troop (no ×2, no hit.draw, no spoil)', () => {
+    const sim = lane(variant({ taketaba_bearer: post }));
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 1, 'taketaba_bearer', 925);
+    const d = spawn(sim, 1, 'stirrup_spear', 930);
+    const u = rt(sim, s);
+    u.draw = { phase: 'spent', tick: sim.state.tick };
+    const st = u.attacks[0]!;
+    st.targetId = b;
+    st.cutSwing = true;
+    st.impactTick = sim.state.tick + 2;
+    rt(sim, b).hp = 0;
+    const ev = stepN(sim, 2);
+    const onD = by(ev, s).hitsBy.filter((h) => h.targetId === d);
+    expect(onD.length).toBe(1);
+    expect(onD[0]?.draw).toBeUndefined();
+    expect(onD[0]?.damage).toBe(1890);
+    expect(by(ev, d).knocks.some((k) => k.spoiled)).toBe(false);
+  });
+
   it('first-hit research and the cut: the larger multiplier, never the sum (×2 below, ×2.5 above)', () => {
     const ratio = (firstHitBp: number): [number, number] => {
       const sim = lane();
@@ -434,6 +455,54 @@ describe('push 30\'s review: the cut without A9a\'s fresh test, cut against cut,
   });
 });
 
+describe('push 32\'s review: rule 7 for non-fresh cuts, and A9a\'s wait only when fresh', () => {
+  const seeded = (seed: number, c: CompiledContent = C): Sim => arena({ seed, content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true })] });
+
+  it('FIX 2: two ready samurai that cut each other without a fresh engagement: exactly one cut lands, by A9a\'s coin', () => {
+    const winners: string[] = [];
+    for (let seed = 1; seed <= 12; seed += 1) {
+      for (const swap of [false, true]) {
+        const sim = seeded(seed, variant({ foot_samurai: still }));
+        const ids: Record<string, number> = {};
+        const order: [string, 0 | 1, number][] = [['A', 0, 900], ['B', 1, 930]];
+        for (const [k, side, x] of swap ? [...order].reverse() : order) ids[k] = spawn(sim, side, 'foot_samurai', x);
+        // both sheathe in reach of each other (engaged on every tick), so both cuts start on one tick, not fresh
+        for (const k of ['A', 'B']) rt(sim, ids[k]!).draw = { phase: 'sheathing', tick: sim.state.tick };
+        const ev = stepN(sim, 30);
+        const starts = ofKind(ev, 'attackStarted').filter((e) => e.draw);
+        expect(starts.length, `seed ${seed}`).toBe(2);
+        expect(starts[0]!.tick).toBe(starts[1]!.tick);
+        expect(starts.map((e) => e.windupTicks).sort()).toEqual([2, 5]);
+        const cuts = ofKind(ev, 'hit').filter((h) => h.draw);
+        expect(cuts.length, `seed ${seed} swap ${swap}`).toBe(1);
+        const name = Object.keys(ids).find((k) => ids[k] === cuts[0]!.sourceId)!;
+        winners.push(`${name}${ids[name]! < ids[name === 'A' ? 'B' : 'A']! ? '<' : '>'}`);
+      }
+    }
+    // the coin, not the unit order, picks: both cards and both id orders win somewhere
+    expect(new Set(winners.map((w) => w[0]))).toEqual(new Set(['A', 'B']));
+    expect(new Set(winners.map((w) => w[1]))).toEqual(new Set(['<', '>']));
+  });
+
+  it('FIX 3: a non-fresh cut never takes A9a\'s wait, and the same samurai walking in fresh sometimes does', () => {
+    const nonFresh = new Set<number>();
+    const freshW = new Set<number>();
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const sim = seeded(seed, variant({ foot_samurai: still, taketaba_bearer: post }));
+      const s = spawn(sim, 0, 'foot_samurai', 900);
+      spawn(sim, 1, 'taketaba_bearer', 925);
+      rt(sim, s).draw = { phase: 'sheathing', tick: sim.state.tick };
+      nonFresh.add(by(stepN(sim, 30), s).starts[0]!.windupTicks);
+      const sim2 = seeded(seed, variant({ taketaba_bearer: post }));
+      const s2 = spawn(sim2, 0, 'foot_samurai', 860);
+      spawn(sim2, 1, 'taketaba_bearer', 960);
+      freshW.add(by(stepN(sim2, 120), s2).starts[0]!.windupTicks);
+    }
+    expect([...nonFresh]).toEqual([2]);
+    expect([...freshW].sort()).toEqual([2, 5]);
+  });
+});
+
 describe('the hash covers the cut', () => {
   it('a pending cut and the phase change the state hash', () => {
     const sim = lane();
@@ -450,11 +519,8 @@ describe('the hash covers the cut', () => {
 });
 
 describe('the kind\'s golden: a recorded match on a frozen fixture copy (golden/sig3c-first-cut.json)', () => {
-  /** A stun source for the golden (4.9 lists a stun spending a ready cut): the Footman pulses a 1.5 s freeze. */
-  const STUN: AbilityDef = { kind: 'timeStop', everyMs: 8000, radius: 150, freezeMs: 1500, legendaryFreezeMs: 750 };
-  const withStun = { footman: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, STUN] }) };
-  /** The frozen fixture with the First Cut on the Bonker and the freeze on the Footman (Samurai tuning never moves it). */
-  const F = sigFixture({ units: { ...withStun, bonker: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, FIRST_CUT] }) } });
+  /** The shared fixture copy (`tests/fixtures/firstCut.ts`): the First Cut on the Bonker, a 1.5 s freeze on the Footman. */
+  const F = compileForSim(rawFirstCut);
   const play = (c: CompiledContent, seed: number, format: FormatId = 'short') => {
     const cfg = matchConfig({ seed, format, content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true, label: 'AI Golden' })] });
     // stuns that land on a ready troop (its draw phase was ready after the tick before)
@@ -490,7 +556,7 @@ describe('the kind\'s golden: a recorded match on a frozen fixture copy (golden/
   });
 
   it('the same match without the cut plays none of it (the kind is the only change)', () => {
-    const { events } = play(sigFixture({ units: withStun }), 1915);
+    const { events } = play(compileForSim(rawFirstCutStunOnly), 1915);
     expect(count(events)).toEqual({ cuts: 0, spoiled: 0, caught: 0, sheathes: 0, ready: 0 });
   });
 

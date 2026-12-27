@@ -455,7 +455,10 @@ opener (a samurai never sheathes with an enemy at arm's length).
    cut stays an opener, never a ×2 and a spoil every 6 s.
 7. **Mirrors.** Two ready Foot Samurai meeting: A9a puts one cut at +2 ticks and the other at +5, and the first cut
    spoils the second's pending windup, so exactly one cuts, chosen by A9a's hash of unit id and tick, the same on every
-   replay. No double KO.
+   replay. No double KO. This holds when the cuts are not fresh first swings too (two samurai that end a sheathe in
+   reach of each other): a cut whose target already has a pending cut on it takes A9a's keep-apart with a drawn wait of
+   0, so the pair's coin picks which lands first (the orchestrator's ruling on push 32's review). A non-fresh cut is
+   never kept apart from a plain swing.
 
 **Schema checks** (`schema.ts`): a Draw troop is a melee ground troop (attack 0 has no projectile and a range under
 100) with no squad and no formation role; attack 0 has no cleave, splash, pierce or follow-behind; 10,000 < `multBp` ≤
@@ -654,11 +657,12 @@ Same commands and public information (A7.1); every General labelled AI.
   version; there `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId`. `Personality` `ambush` (the
   content union and the AI's `PersonalityId` with its rules row) lands with the AI work: no live General names it, so it
   is inert.
-- **Versions and golden:** goldens keep their hashes; a new golden (the next free number after drop 3's, `21-draw.json`
-  if drop 3 takes 20) plays a cut on a charge swing, a spoiled shot windup, two ready samurai meeting, a caught cut, a
-  stun spending readiness, a brawl in which the samurai stays drawn, and the sheathe, plus the first-time combinations,
-  on a fixture copy (`tests/fixtures/shogun.ts`). A sim test plays the mirror many times: exactly one cuts first, the
-  same on every replay. `SIM_VERSION` steps by the drop policy (minor unless a golden moves).
+- **Versions and golden:** goldens keep their hashes; the kind's golden is `src/sim/test/golden/sig3c-first-cut.json`
+  (as built in SIM-C3, push 32-33): a short match on the fixture copy `tests/fixtures/firstCut.ts` (the First Cut on the
+  Bonker, a 1.5 s freeze on the Footman) with cuts, spoils, caught cuts, stuns spending readiness, brawls in which the
+  samurai stays drawn, and sheathes. The draw test re-simulates it; the cross-engine determinism spec
+  (`tests/e2e/determinism/entry.ts`) imports the same fixture, and a guard checks that every golden file replays on one
+  of the spec's contents. Sim tests play the mirror on many seeds: exactly one cuts first, the same on every replay. `SIM_VERSION` steps by the drop policy (minor unless a golden moves).
 
 ### 4.10 Gates (A18.17.14, plus item 15 5.10's format rows)
 
@@ -1800,8 +1804,8 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 Wedge). **Coverage:** a new material row, green bamboo, stops `bullet` and `pierce` (the steel set). **Tells:** the
 pose is the state (sheathed: no blade showing; spent: a bright blade line), no state icon (a hilt glyph is the G10
 fallback lever), the cut a crescent with a heavy-tier hit-stop and a 2 px kick for the player's own cuts, the sheathe a
-true 400 ms clip. **Versions:** inert until used; a golden after drop 3's plays the kind on a fixture copy
-(`tests/fixtures/shogun.ts`); `SIM_VERSION` by the drop policy. **Gates:** G1-G10 on the age's roster in `w1.shogun`,
+true 400 ms clip. **Versions:** inert until used; a golden plays the kind on a fixture copy
+(`tests/fixtures/firstCut.ts`, `src/sim/test/golden/sig3c-first-cut.json`); `SIM_VERSION` by the drop policy. **Gates:** G1-G10 on the age's roster in `w1.shogun`,
 with the scenarios `draw_reach`, `cut_shoot`, `cut_bait` (at equal gold) and `cut_brace`, the reported tell scenario
 `cut_charge` (the charge swing spoiled in ≥ 95% of runs), the proxies `mono_draw` ≤ 35%, `draw_hold` within `flag_ball`
 + 2, `spot_ball` within +2 of `longrange_ball`, and the bait check (gold equal in both arms, into four ready Foot

@@ -123,6 +123,13 @@ function firstSwingWait(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: 
   return keepApart(impact, d, ts.impactTick, max);
 }
 
+/** A non-fresh cut's wait without the drop's second pass: 0, or what keeps it `max` from a pending cut on it. */
+function cutApart(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: number): number {
+  const ts = st.targetId > 0 ? findUnit(ctx, st.targetId)?.attacks[0] : undefined;
+  if (!ts || ts.targetId !== u.id || ts.impactTick === 0 || ts.cutSwing !== true) return 0;
+  return keepApart(impact, 0, ts.impactTick, max);
+}
+
 /** The drawn wait of a fresh first swing: 0 or `max`, by a hash of the unit id and the tick. */
 function coinWait(id: number, tick: number, max: number): number {
   return (phaseHash(id, tick) & 1) === 1 ? max : 0;
@@ -166,6 +173,8 @@ interface Dephased {
   st: AttackRt;
   d: number;
   ev: { windupTicks: number };
+  /** A First Cut that is not a fresh first swing: kept apart only from a pending cut on it (push 32's review, FIX 2). */
+  cutOnly?: boolean;
 }
 
 /** A fresh first swing as the de-phase's second pass reads it: unit id, drawn wait, impact tick, target id. */
@@ -174,6 +183,8 @@ export interface FreshSwing {
   d: number;
   impact: number;
   target: number;
+  /** A First Cut that is not a fresh first swing (drawn wait 0): it takes part only against a pending cut on it. */
+  cutOnly?: boolean;
 }
 
 /**
@@ -186,7 +197,13 @@ export interface FreshSwing {
  *   `salt`, {@link dephaseSalt}) picks the one that keeps them apart, once per pair.
  * The result does not depend on the order of `fresh` (the old one-pass rule let the unit processed second adapt).
  */
-export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number) => { target: number; impact: number } | null, tick: number, max: number, salt = 0): Map<number, number> {
+export function dephaseMoves(
+  fresh: readonly FreshSwing[],
+  pending: (id: number) => { target: number; impact: number; cut?: boolean } | null,
+  tick: number,
+  max: number,
+  salt = 0,
+): Map<number, number> {
   const byId = new Map<number, FreshSwing>();
   for (const x of fresh) byId.set(x.id, x);
   const moves = new Map<number, number>();
@@ -194,7 +211,12 @@ export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number)
     if (x.target <= 0) continue;
     const t = pending(x.target);
     if (!t || t.target !== x.id || t.impact === 0) continue;
-    const y = byId.get(x.target);
+    // The First Cut (rule 7): a non-fresh cut is kept apart only from a cut on it; against a plain swing it stays
+    if (x.cutOnly === true && t.cut !== true) continue;
+    const own = pending(x.id);
+    const yy = byId.get(x.target);
+    // ...and a non-fresh cut on a plain fresh swing is not that swing's partner: the fresh swing adapts alone
+    const y = yy !== undefined && yy.cutOnly === true && own?.cut !== true ? undefined : yy;
     let ad = x;
     let other = t.impact;
     if (y) {
@@ -217,10 +239,12 @@ export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number)
  * 50.2% with no de-phase at all.
  */
 function settleDephase(ctx: Ctx, list: readonly Dephased[], max: number): void {
-  const fresh: FreshSwing[] = list.filter((x) => x.st.impactTick !== 0).map((x) => ({ id: x.u.id, d: x.d, impact: x.st.impactTick, target: x.st.targetId }));
-  const pending = (id: number): { target: number; impact: number } | null => {
+  const fresh: FreshSwing[] = list
+    .filter((x) => x.st.impactTick !== 0)
+    .map((x) => ({ id: x.u.id, d: x.d, impact: x.st.impactTick, target: x.st.targetId, ...(x.cutOnly === true ? { cutOnly: true } : {}) }));
+  const pending = (id: number): { target: number; impact: number; cut?: boolean } | null => {
     const st = findUnit(ctx, id)?.attacks[0];
-    return st && st.impactTick !== 0 ? { target: st.targetId, impact: st.impactTick } : null;
+    return st && st.impactTick !== 0 ? { target: st.targetId, impact: st.impactTick, ...(st.cutSwing === true ? { cut: true } : {}) } : null;
   };
   const moves = dephaseMoves(fresh, pending, ctx.tick, max, dephaseSalt(ctx.cfg.seed));
   if (moves.size === 0) return;
@@ -254,12 +278,18 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // absorbs it (B5: the view scales the clip to `windupTicks`) and the swings after it keep the unit's rate.
   const wait = ctx.econ.dephaseTicks;
   let drawn = -1;
-  if (wait > 0 && ai === 0 && u.lastEngagedTick < tick - 1) {
+  const fresh = u.lastEngagedTick < tick - 1;
+  if (wait > 0 && ai === 0 && fresh) {
     // Drop content: the drawn wait only; `settleDephase` keeps the impacts apart once every unit has started
     const d = dephased !== null ? coinWait(u.id ^ dephaseSalt(ctx.cfg.seed), tick, wait) : firstSwingWait(ctx, u, st, tick + windup, wait);
     windup += d;
     interval += d;
     if (dephased !== null) drawn = d;
+  } else if (wait > 0 && cut && dephased === null) {
+    // Rule 7 without the drop's second pass: a non-fresh cut keeps apart from a pending cut on it (drawn wait 0)
+    const d = cutApart(ctx, u, st, tick + windup, wait);
+    windup += d;
+    interval += d;
   }
   // A18.4.2: the first hit of an engagement is the first attack after 4 s with no target in range.
   st.firstHit = ai === 0 && tick - u.lastEngagedTick >= ctx.econ.freshTicks && hasFirstHit(ctx, u, r);
@@ -297,7 +327,13 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     ...(strike ? { strike: true as const } : {}),
     ...(cut ? { draw: true as const } : {}),
   });
-  if (dephased !== null && drawn >= 0 && windup > 0) dephased.push({ u, st, d: drawn, ev: ctx.ev[ctx.ev.length - 1] as { windupTicks: number } });
+  if (dephased !== null && windup > 0) {
+    const ev = ctx.ev[ctx.ev.length - 1] as { windupTicks: number };
+    if (drawn >= 0) dephased.push({ u, st, d: drawn, ev });
+    // The First Cut, rule 7 (push 32's review, FIX 2): a non-fresh cut joins the second pass with a drawn wait of 0,
+    // so two cuts on each other land `dephaseTicks` apart, the pair's coin picking which; exactly one cuts.
+    else if (cut) dephased.push({ u, st, d: 0, ev, cutOnly: true });
+  }
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
 

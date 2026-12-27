@@ -22,7 +22,8 @@
  *   ({@link cutSpoil}): a windup is cancelled, and a melee impact of that troop's attack 0 still due this tick is
  *   dropped ({@link cutDropped}), so a cut and an enemy impact on the same tick resolve the cut first. A cut never
  *   drops another cut: when samurai A cuts B while samurai C cuts A on the same tick, both cuts land, whatever the
- *   collection order. A melee impact
+ *   collection order. Two cuts on each other never land on one tick (rule 7): a non-fresh cut whose target has a
+ *   pending cut on it joins A9a's keep-apart with a drawn wait of 0 (`combat.ts`), so exactly one cuts. A melee impact
  *   (its attack's range under `formation.meleeRangeLu`) that lands on a ready troop, or on one whose cut is still in its
  *   windup, spends the cut: the pending cut lands as a plain swing (`drawCaught`, {@link drawCaught}; when two melee
  *   hits land on one tick, `by` names the first in the list's order, deterministically).
@@ -102,15 +103,16 @@ export function cutsFirst(list: Impact[]): void {
 
 /**
  * Rule 3, after the cut's damage: its target's attack-0 swing is lost. A melee impact of that troop's attack 0 still to
- * resolve this tick (from index `from` on) is dropped. Returns true when one was, so the stagger reports a spoiled
+ * resolve this tick is dropped. The scan starts at 0 with no index to carry: the cuts sit at the front of the list
+ * ({@link cutsFirst}) and are never dropped, so every impact it can drop is still to resolve. Returns true when one was, so the stagger reports a spoiled
  * swing although no windup is pending any more. The stagger itself (Shove's path) cancels a pending windup.
  */
-export function cutSpoil(ctx: Ctx, list: Impact[], from: number, t: UnitRt): boolean {
+export function cutSpoil(ctx: Ctx, list: Impact[], t: UnitRt): boolean {
   if (t.fort) return false;
   const a0 = unitRules(ctx, t).attacks[0];
   let dropped = false;
   if (a0 && a0.melee) {
-    for (let i = from; i < list.length; i += 1) {
+    for (let i = 0; i < list.length; i += 1) {
       const x = list[i] as Impact;
       // a cut never drops another cut: two cuts landing on one tick both resolve (cuts resolve first, in order)
       if (x.sourceId === t.id && x.side === t.side && x.atk === a0 && x.dropped !== true && x.draw !== true) {
