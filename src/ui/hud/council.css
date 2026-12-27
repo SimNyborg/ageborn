@@ -169,11 +169,12 @@
   opacity: 0;
 }
 
-/* On the button's shoulder like Evolve's E (hud.css), so the twin buttons' keys match. */
+/* On the button's outer shoulder, the mirror of Evolve's E on its own (hud.css), so the twin buttons' keys match and
+   the green "upgrade ready" dot keeps the top-right shoulder to itself (on that shoulder the G covered 8-12 px of the
+   dot's 18, R5-FIX review nit). */
 .hud-cbtn .hud-key {
   top: -6px;
-  left: auto;
-  right: 2px;
+  left: 2px;
 }
 
 .hud-cbtn.is-denied .hud-cbtn-ring {
