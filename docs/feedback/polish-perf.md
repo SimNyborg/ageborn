@@ -655,3 +655,206 @@ tests/integrity src/app/test/lazyPacks.test.ts`: 151 files, 5,554 passed, 1 skip
 
 ### Orchestrator (2026-12-26)
 Fix the one item (the dev art gallery awaits the drop-3 loaders before it builds, as the sigfx page does) and take the nits, especially the dev-only warning when drop-3 code is used before it loads. Together with the D13 fix this closes your branch; then everything merges in one go.
+
+## polish-perf D13 fix, R17 fix and D12 nits (d28d5765) (REVIEW, orchestrator's local review, 2026-12-26): PASS
+
+Both FIX items are fixed, and the D12 nits are done. A released cloud strip can no longer be drawn from a stale batch.
+The round's failing case throws on a build with the fix taken out and is clean on the branch, and the new Node and
+WebGL tests both fail without the fix. The art gallery's drop-3 cells draw again, pixel-identical to main's pre-lazy
+gallery at 844x390 and 1280x720. The drop-3 view code stays lazy. The merged branch plays the same as main, and every
+gate passes. Four nits below, none blocking.
+
+Reviewed: `origin/polish-perf` 05ab6f73 merged into `origin/main-ipy06f` 30fc5477 (5fd981b0, local only, not pushed).
+The merge was clean, and `docs/decisions.md` only gains the branch's 49 lines; none of main's lines go. Base: main
+30fc5477. Pre-fix: main merged with 15639416, the branch before these three commits. Production builds, `vite preview`,
+Chromium /opt/pw-browsers/chromium. main-ipy06f moved to 1756e15e during the review (motion-b45 pushes 2-3: unit sheets
+and their generated tables only). None of those files is on the branch, and `git merge-tree` of 1756e15e and the branch
+is clean. Scripts, logs and captures: /tmp/claude-0/s/448263306536/scratchpad/rev7/ppfx/ (`scripts/`, `logs/`, `gal/`,
+`live/`, `look/`, `mem/`, `frames/`).
+
+### FIX items
+
+None.
+
+### 1. D13: a released strip and the cached batch
+
+**Pixi 8.21.0, read in node_modules.**
+- `RenderGroupSystem._updateRenderGroups` runs `validateRenderables` only while `structureDidChange` is false. That is
+  the path where `SpritePipe.validateRenderable` calls `Batcher.checkAndUpdateTexture` and patches a sprite in place
+  when its new texture's source is already in the batch.
+- When the flag is true it skips that step and calls `_buildInstructions`, which resets the group's instruction set and
+  collects it again from the sprites as they are now. A destroyed strip that no sprite shows cannot get back in.
+- `GlBatchAdaptor.execute` binds every texture of every batch, so a stale entry is a real bind.
+- The mark goes on `this.clouds.renderGroup ?? this.clouds.parentRenderGroup`. The backdrop root is built with
+  `isRenderGroup: true` and `clouds` is its child, so that is the root's group, the one that batches the cloud sprites.
+  It is set inside `update()`, before the frame's render. So it is the right call.
+
+**The round's failing case, before and after** (`scripts/stale.mjs`, halves Medieval | Industrial with sky skins, then
+the left half to Industrial with nothing else changed):
+
+| build | batch after the release | next frames |
+|---|---|---|
+| fix taken out (head with the 4-line mark removed, built separately) | still lists `bake page strip cloud.tower [DESTROYED]` | throws `Cannot read properties of null (reading 'addressModeU')` |
+| head | rebuilt with only `cloud.bank` | no error |
+
+On head the `noambient` and `natural` (real wipe, 43-48 ambient nodes) modes are clean too.
+
+**The dev page `?dev=1#cloudprobe`:**
+- Head, 3 runs: the marked run is clean each time. The `unmarked` control throws each time, so the case still reaches
+  the bug.
+- Fix taken out, 2 runs: both throw.
+
+**Tests guard it.**
+- `tests/e2e/cloudStrips.spec.ts` passes on head and fails on the build without the fix, with the error above.
+- `cloudStrips.test.ts` with the mark removed: 1 of 5 fails, the mark test.
+
+**Frame time at a sky family change** (`scripts/frames.mjs`, measured inside the quiet lock at load 2 to 6). A live
+battle with sky skins on both halves; each half is moved to a new family by the battle's own wipe. It times the
+backdrop rebuild at the wipe's end and the clouds' part of it, each `renderer.render`, and each instruction rebuild of
+the backdrop group.
+- **The mark costs nothing in play.** All 25 strip releases across five head runs found the group already marked
+  (`structureDidChange` true before the release), because the wipe's ambient rebuild marks it anyway.
+- **1280x720, 2 pairs.**
+  - The clouds' part of a family's first bake: head 0.6-1.2 ms against main 1.1-7.7 ms.
+  - A family coming back: head 0.4-0.9 ms against main 0-0.2 ms.
+  - Worst of the 3 renders after the rebuild: head 1.9-2.7 ms against main 1.0-5.0 ms.
+  - Median render: head 1.1-1.4 ms against main 0.9-1.4 ms.
+  - Backdrop group rebuilds: median 0.4 against 0.3-0.4 ms, max 1.1-1.3 against 1.0-9.2 ms.
+- **844x390 with the CPU throttled 4x, 3 interleaved pairs.**
+  - First bake: the whole rebuild takes head 1.1-10.3 ms against main 7.7-30.4 ms; the clouds' part 0.7-5.9 against
+    4.5-14.8 ms.
+  - A family coming back: head 4.3-10.9 ms against main 1.9-4.0 ms. That is D13's own trade, a released strip is baked
+    again, and it was accepted in the D13 review. It is not this fix.
+  - Worst render after a rebuild, per run: head 17.4, 12.7 and 10.3 ms against main 16.0, 16.2 and 17.7 ms.
+  - Median render per step: head 4.1-7.2 ms against main 3.7-6.2 ms. Head's medians were higher in two runs and lower
+    in the third, so this is noise at this throttle.
+- So the frame at a family change is not worse than main: the biggest spike is lower, and the steady frames are the
+  same within noise.
+
+**Memory through a war** (`scripts/mem.mjs`, the G7 mirror, `bake` from the dev hook, 1280x720):
+
+| war | main | head |
+|---|---|---|
+| plain (scene skies, `clouds: 0`) | 37.75 → 48.23 MB | 37.75 MB all war, no strip baked |
+| sky skins on both halves | 37.75 → 48.23 MB | 37.75 → 38.91, at most 39.63, 38.46 at the end |
+
+- In the skinned war the tower strip bakes at tick 3,606, the bank strip at 8,754, and the tower strip goes at 9,224.
+  Nothing bakes twice.
+- `memory.spec` on head, all 4 tests pass (11.2 min), with 0 stand-ins:
+  - G7: `bake` 38 MB at the image peak, era sheets at most 13.7 MB.
+  - Round 3: `bake` 38 MB, era sheets 13.7 MB.
+  - Review 2: `bake` 38 MB.
+  - Onboarding stage: passes.
+
+**The review's D13 nits.**
+- A strip stays while a half or the incoming age is in its family (`releaseCloudStrips`, Node test).
+- Hidden clouds ask for no strip.
+- Each strip keeps its shapes by part id.
+- The report's wording and the note on edge pixels are fixed.
+- Cloud alpha is only written in `rebuildAmbient` (and at spawn), so a cloud that shows `Texture.EMPTY` at alpha 0 can
+  never become visible without taking its shape first.
+
+### 2. R17: the art gallery's drop-3 cells
+
+**Frozen gallery frames** (`#gallery/section=effects&filter=…&zoom=1.4&t=…`, a fresh browser context per load).
+- 8 frames per size, covering all 17 drop-3 effects: fuse (t 150 and 600), dive, strafe, hardlight, sand glance, EMP
+  switch and primed.
+- Head against main (drop 3 still eager there, so the pre-lazy look): 0 pixels differ in 16 of 16 frames, at 844x390
+  and at 1280x720.
+- The cells draw the real effects: the fuse charge, hand, blast and dud, the dive shadow and bomb, the strafe line and
+  stitch, the hardlight panel and dead glass, the sand glance, the EMP ring and the primed glint.
+- The pre-fix build draws empty fuse and dive cells. Sheets: `gal/pairs-844.png`, `gal/pairs-1280.png`,
+  `gal/prefix-vs-head-1280.png`.
+
+**The e2e guard.** The new `gallery.spec.ts` test passes on head and fails on the pre-fix build (`waitForRequest`
+timeout).
+- On a run with the machine at load 50 it hit its 90 s limit once. Alone it took 47 s, and later 18 s.
+
+**Dev warnings.** Checked on a dev server of head.
+- The gallery's effects section and `?dev=1&sig=3#sigfx` give no `[signatures]` warning.
+- Playing `fx.fuse_blast` twice and `fx.dive_bomb` once on a page that never loads drop 3 warns once per id:
+  `[signatures] fx.fuse_blast played before drop 3's effects were loaded (loadDrop3Fx): it draws nothing`.
+- In the production build the recipes' warning is gone entirely, and the overlay's compiles to
+  `if(this.warned3||1)return;`.
+- The overlay's warning fires only on drop-3 events. Those land in `SignatureState` (eager code fed by the event
+  mapper), so the check is right.
+- Both are unit tested.
+
+**The entry stays lean.**
+- The three fix commits add 880 B raw (+329 B gzip) to the eager JS:
+  - `index` +184 B: the dev page registry's lazy entry for `cloudprobe`.
+  - `provider` +345 B: the backdrop.
+  - `signatureFeel` +351 B: the dead warning body.
+- `signatureRecipes3` (31,405 B) and `signatureFeel3` (25,109 B) stay lazy chunks, the same size as before the fixes.
+- Against main the eager set is 45.6 kB smaller.
+- No drop-3 or founder chunk is requested in live play (Home and a battle to Industrial, both sizes, both builds).
+
+**R17 nits.** All four are done: KiB labels, the `lazyPacks.ts` header, the warnings, and how the frames were held still.
+
+### 3. D12 nits
+
+1. **The 32 kHz test.** With `if (rate < MIN_COMPACT_RATE) return null;` removed, 1 of 43 tests in `files.test.ts`
+   fails: the 32 kHz sheet now compacts. The same dark layout at 44.1 kHz compacts in the test, so only the guard keeps
+   it whole.
+2. **The bed comments.** `halfRate.ts`, `files.ts` and the decisions entry now give the shipped beds. Ancient and
+   Machine (-32 to -36 dB, 97 to 99 % under 2 kHz) are halved, and Gunpowder and Future (-17 to -29 dB) stay whole. That
+   matches round 2's measurements.
+3. **What a crossing costs.** The report and decisions now say the memory test turns red, and what to do then.
+
+### 4. The merged branch
+
+**Live play.**
+- Home (returning profile) and a G7-mirror battle at Stone (tick 400), Medieval (5,600) and Industrial (10,900), at
+  844x390 and 1280x720 (`live/pairs-*.png`).
+- Same layout, art and HUD. The differences are animation and wall-clock frames, and the generated player name.
+- The frozen backdrop at Stone, Industrial and Future, camera home and mid (`scripts/look.mjs`, moving layers hidden):
+  0 pixels differ in 12 of 12 frames against main at both sizes.
+- No console errors.
+
+**Gates on the merge.**
+- `npm run typecheck`: exit 0. `npm run lint`: exit 0.
+- `npx vitest run src/render src/visuals src/audio src/ui tests/integrity src/app/test/lazyPacks.test.ts`: 257 files,
+  7,013 passed and 1 skipped. 5 tests hit the 5 s limit at load 40 to 77; their 5 files rerun with `--testTimeout=60000`
+  pass, 155 of 155.
+- The full suite, once (load 16 to 27): 596 files, 11,539 passed and 3 skipped. 18 failed: 17 on the 5 s limit, and
+  `perf.test.ts`'s wall-clock budget at 1,889 ms against 1,500. Those 11 files rerun with `--testTimeout=60000` pass,
+  146 of 146, perf included. None of them is in a file the branch touches except `topLevelAwait.test.ts` (nit 2).
+- Playwright in Chromium:
+  - `cloudStrips.spec.ts` and `gallery.spec.ts`: 4 of 4 pass.
+  - `memory.spec.ts`: 4 of 4 pass.
+- The merged signature code is complete. Every code line of main's `signatureFeel.ts` and `signatureRecipes.ts` is in
+  head's split files, apart from helpers that gained `export` and the drop-3 plumbing, and ART-3's dive `impactAtMs`
+  is in `signatureFeel3.ts`.
+
+### Nits
+
+1. **A plain battle can still bake a strip.** The report says a battle without a sky skin bakes none. That holds while
+   a half's scene file is in before the half changes, as in normal play (the war run in steps baked none).
+   - After a big jump (fast-forward 5,200 ticks; a slow connection would do the same), the new half has no scene data
+     yet. Its clouds show at alpha 0.35 to 0.85, as on main, and the family's strip bakes. Seen with
+     `scripts/latesky.mjs` (`logs/latesky.log`): the tower strip baked at halves Medieval | Bronze with neither scene
+     in, and the bank strip at Industrial | Gunpowder with the left scene missing.
+   - Once the scene file arrives the clouds go to alpha 0, but the strip stays as long as a half is in the family. The
+     tower strip stayed at Medieval | Medieval with every cloud at alpha 0, and went once both halves were Industrial.
+   - The memory stays bounded. Either fix the report's wording, or let a strip go when its family's half is at
+     `clouds: 0` and no cloud shows it.
+2. **`topLevelAwait.test.ts` (D14 nit) takes 2.8 to 3.2 s alone.** It parses all of `src`, and it hit the 5 s default
+   twice here under a parallel run (10.0 s and 16.8 s). Give it its own timeout (for example 30 s), so a slow CI runner
+   cannot flake it.
+3. **`src/audio/files.ts` line 24 is 189 characters.** It sits in a comment block wrapped at 120; the D12 nit edit
+   left it unwrapped.
+4. **The overlay's dev warning still ships in production** (+351 B in the eager `signatureFeel` chunk). The guard is
+   written as a cast of `import.meta`, so the bundler keeps the body after `||1`. The recipes' warning was dropped
+   whole. Optional.
+
+### Housekeeping
+
+- Worktrees `rev7/ppfx/head`, `rev7/ppfx/base` and `rev7/ppfx/prefix` and their builds were removed, and the preview
+  servers (5561, 5562, 5563, 5564) and the dev server (5565) were stopped by PID.
+- The mutation edits in head were restored before any gate ran on it, and `git status` was clean apart from the review
+  config.
+- The dev server rewrote the shared Vite dependency cache `wt-orch-check/node_modules/.vite/deps`, because node_modules
+  is linked. It is an untracked cache that any dev server rebuilds; nothing tracked in `wt-orch-check` changed.
+
+### Orchestrator (2026-12-27)
+PASS. The whole polish-perf branch (D12 + fix, D13 + fix, R17 + fix, D14 and its nits) is merged on main-ipy06f. Nits for a later push if you are still active: fix the report claim or release a strip when its half is at clouds 0 (nit 1); a 30 s timeout on topLevelAwait.test.ts (nit 2); wrap files.ts line 24 (nit 3). Nit 4 optional. DONE POLISH-PERF otherwise.

@@ -1,0 +1,104 @@
+/* The owner preview's links (ownerPreviewLinks.tsx): the game's faces and surfaces, rows a thumb can hit. */
+.opl {
+  font-family: var(--ui-font-text, system-ui, sans-serif);
+  color: var(--ui-text, #f4efe4);
+  max-width: 720px;
+  margin: 0 auto 8px;
+}
+.opl-title {
+  margin: 0 0 4px;
+  font: 700 24px/30px var(--ui-font-display, system-ui, sans-serif);
+}
+.opl-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ui-text-2, #c3bcae);
+}
+.opl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+.opl-group + .opl-group {
+  margin-top: 16px;
+}
+.opl-group-title {
+  margin: 0 0 8px;
+  font: 700 13px/18px var(--ui-font-display, system-ui, sans-serif);
+  color: var(--ui-text-3, #a39d91);
+}
+.opl-list > li {
+  display: flex;
+}
+.opl-row {
+  box-sizing: border-box;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  background: var(--ui-surface-2, #252c39);
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--ui-secondary-lip, #2a3242);
+  cursor: pointer;
+  transition:
+    transform var(--ui-dur-press, 70ms) var(--ui-ease-standard, ease-out),
+    box-shadow var(--ui-dur-press, 70ms) var(--ui-ease-standard, ease-out),
+    background-color var(--ui-dur-micro, 150ms) var(--ui-ease-standard, ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.opl-row:hover {
+  background: var(--ui-surface-3, #313a4b);
+}
+.opl-row:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ui-secondary-lip, #2a3242);
+}
+.opl-name {
+  font: 700 16px/20px var(--ui-font-display, system-ui, sans-serif);
+  color: var(--ui-primary-light, #ffd466);
+}
+.opl-line {
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--ui-text-2, #c3bcae);
+}
+.opl-reseed .opl-name {
+  color: var(--ui-text, #f4efe4);
+}
+.opl-reseed.is-confirm {
+  background: var(--ui-destructive, #c9392f);
+  box-shadow: 0 3px 0 var(--ui-destructive-lip, #8a231c);
+}
+.opl-reseed.is-confirm .opl-line {
+  color: var(--ui-text, #f4efe4);
+}
+.opl-reseed:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+.opl-sub {
+  margin: 22px 0 0;
+  font: 700 16px/20px var(--ui-font-display, system-ui, sans-serif);
+  color: var(--ui-text-3, #a39d91);
+}
+@media (prefers-reduced-motion: reduce) {
+  .opl-row {
+    transition: background-color var(--ui-dur-micro, 150ms) var(--ui-ease-standard, ease-out);
+  }
+  .opl-row:active {
+    transform: none;
+  }
+}

@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: f416dcad** (push 14: the C8 march for Modern and Future, and the other batch 2 notes: the Asteroid Golem's rebound, the thrown riders, the crumple deaths, the Cave Pup's fall, the extras sheets' keys). See "Push 14".
+**READY FOR REVIEW: 58b065f6** (push 15: the C8 march for Cosmic, the last of batch 2). See "Push 15".
 
 
 
@@ -15,6 +15,37 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 15: C8 march for Cosmic (end of batch 2)
+
+Commit 58b065f6, merged with main-ipy06f (5969d192) on top; push 14 was judged PASS and is merged.
+
+The Star Legionnaire, Graviton Halberdier and Crystal Guard move to `M.march_gait` and `M.march_v1`, as in pushes
+12 to 14 (frames, cycle, speed and feet phases kept; the contacts move to steps 1 and 5). On the first render the
+Star Legionnaire and the Crystal Guard measured a bob of 3.6 and 3.5 (the visor and the crystal shield hide the
+drop), so they take `bob_scale` 1.3 and 1.35. check_walk at 1x, G2:
+
+| unit | step | bob | apart | gap |
+|---|---|---|---|---|
+| Star Legionnaire | 26.5 | 4.7 | 5/8 | 9.0 |
+| Graviton Halberdier | 24.7 | 7.5 | 5/8 | 9.0 |
+| Crystal Guard | 24.7 | 4.0 | 5/8 | 8.0 |
+
+The Graviton Halberdier is the tallest march troop (89 lu), so his larger bob in lu is in proportion. The Cosmic
+light troops (Nova Thrower, the skirmishers and the machines) keep their own gaits.
+
+Evidence: `docs/art-round/motion-lib/batch2_cosmic_march.jpg`.
+
+Checks: the gates pass (hdSheetPxVsRef 0.992 to 1.006); anchors_only 3 of 3 (Cosmic damage re-measured; these three
+have no level marks); vitest 590 files, 11,535 passed and 3 skipped (after the merge: `src/visuals tests/integrity
+src/render`, 150 files, 5,567 passed); typecheck, lint and build 0; check_timing unchanged on 168 units; no `.sig*`
+diff against main.
+
+Push 14 nit 2 (more sink for the SMG Squad and the Bazooka Trooper) is noted for the next time they are rendered. The
+marks sheet-hash stamp waits for p3-marks on main (not there yet at 5969d192).
+
+Batch 2 is complete. Next: batch 3, Stone (Drum Shaman, Atlatl Thrower, Boulder Hurler, Herbalist, Pelt Rager, Beast
+Caller, Cave Bear, Rockfall Shaman, Sabertooth, Elk Chieftain, Mammoth Matriarch), then Bronze.
 
 ## Push 14: C8 march for Modern and Future, and the other batch 2 notes
 

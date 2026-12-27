@@ -113,7 +113,11 @@ export function buildTables(
   return tables;
 }
 
-const files = import.meta.glob<unknown>('./*.*.json', { eager: true });
+/**
+ * Every string file but the owner preview's (`preview.en.json`): the preview build adds that one at its start
+ * (`src/app/ownerPreviewStrings.ts`), so the live build carries none of its strings.
+ */
+const files = import.meta.glob<unknown>(['./*.*.json', '!./preview.*.json'], { eager: true });
 
 /** All string tables found in `src/i18n`. */
 export const stringTables: StringTables = buildTables(files, (key, loc, file) => {

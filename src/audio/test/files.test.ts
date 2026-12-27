@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS } from '../assets.gen';
-import { altSource, assetUrl, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
+import { altSource, assetUrl, compactSheet, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
 import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } from '../music';
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
 import { AMBIENCE_STOP_S, ERA_BED, ERA_EVENTS, PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
@@ -531,17 +531,148 @@ describe('the era ambience with sound files (audio release pass A1, A4, A5)', ()
     await flush();
     svc.setBattleAmbience(0.6);
     expect(svc.ambienceBed).toBe('ambience_powder');
-    // the Stone bed still fades out: its sheet stays
+    // the Stone bed still fades out: its sheet stays (also through an idle check)
     now += 6000;
     svc.tick();
+    now += 1;
     expect(svc.sheetStates().era_ancient).toBe('ready');
-    // stopped: the next idle check lets go of it, long before the idle minute; the battle's era and sheets stay
+    // stopped: it goes at once, not at the next idle check (POLISH-PERF D12); the battle's era and sheets stay
     ctx.advance(AMBIENCE_STOP_S + 0.1);
     svc.setBattleAmbience(0.6);
-    now += 6000;
     svc.tick();
     expect(now).toBeLessThan(SFX_SHEET_IDLE_MS);
     expect(svc.sheetStates()).toMatchObject({ era_ancient: 'idle', era_powder: 'ready', ui: 'ready', battle: 'ready' });
+    svc.dispose();
+  });
+});
+
+/**
+ * An era sheet at real size (POLISH-PERF D12): a sync burst 10 ms late, three one-shots (two variants each) at
+ * 0.15-6.2 s, then the bed at 6.5-9.9 s, a 300 Hz tone with a 3 s loop window.
+ */
+const BIG_ERA: SfxFiles = {
+  sheets: { ...FILES.sheets, era_ancient: { src: 'audio/sfx-rec/era_ancient.big.ogg', bytes: 1, seconds: 10, sync: 0.02 } },
+  entries: {
+    ...FILES.entries,
+    ...Object.fromEntries(ERA_EVENTS.era_ancient.map((id, k) => [id, { sheet: 'era_ancient', variants: [[0.15 + 2 * k, 1], [1.2 + 2 * k, 1]] }])),
+    ambience_ancient: { sheet: 'era_ancient', variants: [[6.5, 3.4]], loop: [0.25, 3.0] },
+  },
+};
+const RATE = 48_000;
+/** The decoded era sheet: the burst at 30 ms, a ramp in the one-shots, the bed's tone. */
+function bigEraBuffer(rate: number = RATE): FakeBuffer {
+  const b = new FakeBuffer(1, rate * 10, rate);
+  const d = b.getChannelData(0);
+  d[Math.round(0.03 * rate)] = 1;
+  for (let i = Math.round(0.15 * rate); i < Math.round(6.21 * rate); i++) d[i] = ((i % 480) - 240) / 1000;
+  for (let i = Math.round(6.51 * rate); i < Math.round(9.91 * rate); i++) d[i] = 0.4 * Math.sin((2 * Math.PI * 300 * i) / rate);
+  return b;
+}
+
+describe('compacted era sheets (POLISH-PERF D12)', () => {
+  const flush = async (n = 40): Promise<void> => {
+    for (let k = 0; k < n; k++) await tick();
+  };
+  const service = () => {
+    // the era sheet's bytes are 16 long, every other file's 8
+    const made = fileService({ sfxFiles: BIG_ERA, fetchFile: (src) => Promise.resolve(new ArrayBuffer(src.includes('era_') ? 16 : 8)) });
+    const big = bigEraBuffer();
+    made.ctx.decodeAudioData = (d: ArrayBuffer) => Promise.resolve(d.byteLength === 16 ? big : new FakeBuffer(1, RATE, RATE));
+    return { ...made, big };
+  };
+
+  it('keeps the one-shots at the decoded rate and the bed at half of it, and lets go of the decoded sheet', async () => {
+    const { svc, ctx, big } = service();
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    await flush();
+    expect(svc.sheetStates().era_ancient).toBe('ready');
+    expect(svc.files!.sheetShift('era_ancient')).toBeCloseTo(0.01, 6);
+    const held = svc.files!.decodedSheets().filter((s) => s.sheet === 'era_ancient').map((s) => s.buffer);
+    expect(held).toHaveLength(2);
+    const [head, bed] = held as [FakeBuffer & AudioBuffer, FakeBuffer & AudioBuffer];
+    expect(held).not.toContain(big);
+    // the one-shots: up to the last one's end (6.2 s + the shift + 10 ms), at 48 kHz, sample for sample
+    expect(head.sampleRate).toBe(RATE);
+    expect(head.length).toBe(Math.round(6.22 * RATE));
+    const src = big.getChannelData(0);
+    expect(head.getChannelData(0).every((x, i) => x === src[i])).toBe(true);
+    const shot = svc.files!.clips('amb_ancient_drums')!;
+    for (const c of shot) expect(c.buffer).toBe(head);
+    expect(shot.map((c) => [c.offset, c.duration])).toEqual([[expect.closeTo(4.16, 6), 1], [expect.closeTo(5.21, 6), 1]]);
+    // the bed: its variant from 6.51 s, at 24 kHz, the same tone
+    expect(bed.sampleRate).toBe(RATE / 2);
+    expect(bed.length).toBe(Math.ceil((3.4 * RATE) / 2));
+    const d = bed.getChannelData(0);
+    for (let j = 1000; j < bed.length - 1000; j += 997) expect(d[j]).toBeCloseTo(0.4 * Math.sin((2 * Math.PI * 300 * (2 * j + Math.round(6.51 * RATE))) / RATE), 3);
+    const bedClip = svc.files!.clips('ambience_ancient')!;
+    expect(bedClip).toHaveLength(1);
+    expect(bedClip[0]!.buffer).toBe(bed);
+    expect([bedClip[0]!.offset, bedClip[0]!.duration]).toEqual([0, 3.4]);
+    // memory: the two copies (about 1.2 + 0.33 MB), not the 1.9 MB sheet, and the loader no longer holds it
+    const stats = svc.decodedStats();
+    expect(stats.bySource.era_ancient).toBeCloseTo(Math.round(((head.length + bed.length) * 4) / 1e5) / 10, 6);
+    expect([...(svc as unknown as { fileLoads: Map<string, unknown> }).fileLoads.keys()]).not.toContain('audio/sfx-rec/era_ancient.big.ogg');
+    // the bed loops its window (seconds, as before) from its own buffer
+    svc.setBattleAmbience(0.5);
+    const loop = ctx.of(FakeBufferSource).filter((s) => s.loop).at(-1)!;
+    expect(loop.buffer).toBe(bed);
+    expect([loop.loopStart, loop.loopEnd]).toEqual([0.25, 3.25]);
+    svc.dispose();
+  });
+
+  it('yields to the page while it filters a bed, and stops when cancelled; leaves sheets without a bed (or a bed among the one-shots) whole', async () => {
+    const make = (ch: number, len: number, rate: number) => new FakeBuffer(ch, len, rate) as unknown as AudioBuffer;
+    const big = bigEraBuffer() as unknown as AudioBuffer;
+    let pauses = 0;
+    // with no time budget it yields after every chunk: measuring the bed's brightness takes its 163,200 samples at 48 kHz
+    // in chunks of 16,384 (9 pauses), and filtering its 81,600 at 24 kHz in chunks of 8,192 (9 more)
+    const done0 = await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => void pauses++, budgetMs: 0 });
+    expect(done0).not.toBeNull();
+    expect(pauses).toBe(18);
+    pauses = 0;
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => void pauses++, budgetMs: 0 }, () => pauses >= 2)).toBeNull();
+    expect(pauses).toBe(2);
+    expect(await compactSheet('battle', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => undefined })).toBeNull();
+    const late = { ...BIG_ERA.entries, amb_ancient_horn: { sheet: 'era_ancient', variants: [[8, 1]] as [number, number][] } };
+    expect(await compactSheet('era_ancient', late, big, 0, { makeBuffer: make, pause: async () => undefined })).toBeNull();
+    const done = await compactSheet('era_ancient', BIG_ERA.entries, big, 0, { makeBuffer: make, pause: async () => undefined });
+    expect(done && [done.head.length, [...done.beds.keys()]]).toEqual([Math.round(6.21 * RATE), ['ambience_ancient']]);
+  });
+
+  it('leaves a sheet whole when its bed is bright (energy above 4 kHz over -30 dB), and at a context under 44.1 kHz', async () => {
+    const make = (ch: number, len: number, rate: number) => new FakeBuffer(ch, len, rate) as unknown as AudioBuffer;
+    const c = { makeBuffer: make, pause: async () => undefined };
+    // the dark bed with a crackle layer: an 8 kHz tone 20 dB under its 300 Hz body (energy above 4 kHz: -20 dB)
+    const withLayer = (level: number): AudioBuffer => {
+      const b = bigEraBuffer();
+      const d = b.getChannelData(0);
+      for (let i = Math.round(6.51 * RATE); i < Math.round(9.91 * RATE); i++) d[i] = (d[i] as number) + level * 0.4 * Math.sin((2 * Math.PI * 8000 * i) / RATE);
+      return b as unknown as AudioBuffer;
+    };
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.1), 0, c)).toBeNull();
+    // the same layer 40 dB under the body (-40 dB) is dark enough: halved
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, withLayer(0.01), 0, c)).not.toBeNull();
+    // a 32 kHz context: the half-rate bed would stop at 8 kHz, so the sheet stays whole, though its bed is as dark as
+    // at 44.1 kHz, where the same sheet compacts (only the rate keeps it whole; D12 review 2, nit 1)
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, bigEraBuffer(44_100) as unknown as AudioBuffer, 0, c)).not.toBeNull();
+    expect(await compactSheet('era_ancient', BIG_ERA.entries, bigEraBuffer(32_000) as unknown as AudioBuffer, 0, c)).toBeNull();
+  });
+
+  it('keeps a bright bed whole in the service: the era sheet stays decoded as it is', async () => {
+    const made = fileService({ sfxFiles: BIG_ERA, fetchFile: (src) => Promise.resolve(new ArrayBuffer(src.includes('era_') ? 16 : 8)) });
+    const big = bigEraBuffer();
+    const d = big.getChannelData(0);
+    for (let i = Math.round(6.51 * RATE); i < Math.round(9.91 * RATE); i++) d[i] = (d[i] as number) + 0.1 * Math.sin((2 * Math.PI * 9000 * i) / RATE);
+    made.ctx.decodeAudioData = (b: ArrayBuffer) => Promise.resolve(b.byteLength === 16 ? big : new FakeBuffer(1, RATE, RATE));
+    const { svc } = made;
+    await svc.unlock();
+    svc.music.setCue('music.stone');
+    for (let k = 0; k < 40; k++) await tick();
+    expect(svc.sheetStates().era_ancient).toBe('ready');
+    const held = svc.files!.decodedSheets().filter((s) => s.sheet === 'era_ancient').map((s) => s.buffer);
+    expect(held).toEqual([big]);
+    expect(svc.files!.clips('ambience_ancient')![0]!.buffer).toBe(big);
     svc.dispose();
   });
 });

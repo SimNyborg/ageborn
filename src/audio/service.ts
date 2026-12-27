@@ -250,6 +250,8 @@ const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'br
 export interface DecodedAudioStats {
   bytes: number;
   buffers: number;
+  /** The context's sample rate (decoded sizes scale with it), or null while locked. */
+  sampleRate: number | null;
   sheets: { count: number; bytes: number };
   /** Music and the other decoded files (sound ids that point to a file, the announcer's lines). */
   files: { count: number; bytes: number };
@@ -355,6 +357,15 @@ export class WebAudioService implements AudioService {
           // Audio release pass A1: only the boot sheets (and the dev batch that boots with them) switch every sound to
           // ZzFX when they fail; an era's or an age's sheet in mid-battle fails on its own and loads again on the next cue.
           (sheet) => !BOOT_SHEETS.includes(sheet) && (SOUND_GROUPS as readonly string[]).includes(sheet),
+          // POLISH-PERF D12: an era sheet keeps its one-shots at the context's rate and its bed at half of it, and the
+          // decoded sheet is let go of (here too: `fileLoads` would otherwise keep it)
+          {
+            makeBuffer: (channels, length, rate) => {
+              if (!this.ctx) throw new Error('audio is locked');
+              return this.ctx.createBuffer(channels, length, rate);
+            },
+            done: (src) => this.fileLoads.delete(src),
+          },
         )
       : null;
   }
@@ -365,7 +376,7 @@ export class WebAudioService implements AudioService {
    */
   decodedStats(): DecodedAudioStats {
     const seen = new Set<AudioBuffer>();
-    const out: DecodedAudioStats = { bytes: 0, buffers: 0, sheets: { count: 0, bytes: 0 }, files: { count: 0, bytes: 0 }, fallback: { count: 0, bytes: 0 }, bySource: {} };
+    const out: DecodedAudioStats = { bytes: 0, buffers: 0, sampleRate: this.ctx?.sampleRate ?? null, sheets: { count: 0, bytes: 0 }, files: { count: 0, bytes: 0 }, fallback: { count: 0, bytes: 0 }, bySource: {} };
     const add = (b: AudioBuffer, to: { count: number; bytes: number }, source?: string): void => {
       if (seen.has(b)) return;
       seen.add(b);
@@ -568,15 +579,31 @@ export class WebAudioService implements AudioService {
     const cue = this.engine ? this.engine.cue : null;
     const keep = new Set<string>([...KEPT_SHEETS, ...this.extraSheets(), ...this.warmed, ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
     const gone = files.releaseIdle(keep, SFX_SHEET_IDLE_MS, now);
-    // An era's sheet goes as soon as its bed has stopped and the cue is another era's (audio release pass A5): eras only
-    // move forward in a battle, so waiting the idle time only held two era sheets (about 8 MB each) after every evolve.
+    this.forgetSheetFiles(gone);
+    return [...gone, ...this.releaseFinishedEras(now)];
+  }
+
+  /**
+   * Lets go of every era sheet whose bed has stopped while the cue is another era's (audio release pass A5): eras only
+   * move forward in a battle, so waiting the idle time only held two era sheets after every evolve. Called on the idle
+   * check and the moment a faded bed stops (POLISH-PERF D12), so the old era's sheet goes with its bed.
+   */
+  private releaseFinishedEras(now: number = this.now()): string[] {
+    const files = this.files;
+    if (!files || files.failed) return [];
     const done = new Set<string>(this.finishedEraSheets());
-    if (done.size > 0) gone.push(...files.releaseIdle(new Set(files.sheets().filter((x) => !done.has(x))), 0, now));
-    for (const sheet of gone) {
-      const src = files.files.sheets[sheet]?.src;
+    if (done.size === 0) return [];
+    const gone = files.releaseIdle(new Set(files.sheets().filter((x) => !done.has(x))), 0, now);
+    this.forgetSheetFiles(gone);
+    return gone;
+  }
+
+  /** Drops released sheets' decoded files from `fileLoads` too (a sheet not compacted is held there as well). */
+  private forgetSheetFiles(sheets: readonly string[]): void {
+    for (const sheet of sheets) {
+      const src = this.files?.files.sheets[sheet]?.src;
       if (src) this.fileLoads.delete(src);
     }
-    return gone;
   }
 
   /** The era sheets neither the cue's era nor a bed still playing (or fading out) needs (A5). */
@@ -810,12 +837,17 @@ export class WebAudioService implements AudioService {
     const ctx = this.ctx;
     if (!ctx) return;
     const done = (a: AmbienceVoice): boolean => a.silentSince !== null && ctx.currentTime - a.silentSince >= AMBIENCE_STOP_S;
-    for (const a of this.ambienceFading.filter(done)) stopVoice(a);
+    const faded = this.ambienceFading.filter(done);
+    for (const a of faded) stopVoice(a);
     this.ambienceFading = this.ambienceFading.filter((a) => !done(a));
     const a = this.ambience;
-    if (!a || !done(a)) return;
-    this.ambience = null;
-    stopVoice(a);
+    const stopped = a !== null && done(a);
+    if (stopped) {
+      this.ambience = null;
+      stopVoice(a);
+    }
+    // an era's bed has faded out: its sheet goes now, not at the next idle check (POLISH-PERF D12)
+    if (faded.length > 0 || stopped) this.releaseFinishedEras();
   }
 
   /**

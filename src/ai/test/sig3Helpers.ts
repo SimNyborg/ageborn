@@ -92,3 +92,24 @@ export function sig3Unit(
     ...(o.primed ? { primed: true as const } : {}),
   };
 }
+
+/**
+ * A content object whose card book has drop 3's AI switched off (the strip list in `docs/signatures/reports/d3-ai.md`):
+ * `sig3Active` false and every card's drop-3 facts cleared, drop-1 and drop-2 facts kept. The sim plays the content it
+ * was given; pair it with {@link stripSig3} on the observation. A copy, since the AI caches its book per content object.
+ */
+export function sig3OffContent(content: CompiledContent): CompiledContent {
+  const c = Object.freeze({ ...content });
+  const book = cardBook(c) as { -readonly [K in keyof CardBook]: CardBook[K] };
+  book.sig3Active = false;
+  for (const u of Object.values(book.units)) {
+    if (!u.sig) continue;
+    (u as { sig: unknown }).sig = { ...u.sig, fuse: false, dive: null, hardlight: false, empSwitch: null, healTags: null, deathBlast: false, overrunSize: null, primed: false, timeStop: false, pulse: null };
+  }
+  return c;
+}
+
+/** An observation without drop 3's fields (`fuse`, `diving`, `coverOff`, `primed`). */
+export function stripSig3(o: Observation): Observation {
+  return { ...o, units: o.units.map(({ fuse: _f, diving: _d, coverOff: _c, primed: _p, ...u }) => u) };
+}

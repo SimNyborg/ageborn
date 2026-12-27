@@ -105,14 +105,20 @@ export function sig3SampleFlags(def: UnitCard | undefined): Pick<CounterSample, 
   return { ...(s.dive !== null ? { diver: true as const } : {}), ...(s.hardlight ? { hardlight: true as const } : {}) };
 }
 
-/** A counter cell with the drop-3 answers (III+), capped at 1: anti-air against divers, the EMP switch against hardlight. */
+/**
+ * A counter cell with the drop-3 answers (III+): anti-air against divers, the EMP switch against hardlight, ×1.25 each.
+ * The product is not capped at 1 (A3 round 4): a cap gave the best answer nothing (the Bazooka Trooper's cell against
+ * the Dive Bomber is already 1) and the weaker one the whole factor (the Rifleman 0.79 → 0.99), so the bot swapped its
+ * best anti-air for standing shooters the dive then hit (dive damage +40% against `mono_dive` at V and VII). Uncapped,
+ * the answers keep their order; `counterScore` and the train score read a value above 1 as it is.
+ */
 export function sig3Cell(book: CardBook, card: CardId, s: CounterSample, cell: number): number {
   const c = book.units[card];
   if (!c) return cell;
   let out = cell;
   if (s.diver === true && c.hitsAir) out = Math.trunc((out * DIVE_AA_BP) / BP);
   if (s.hardlight === true && c.sig?.empSwitch) out = Math.trunc((out * EMP_VS_HARDLIGHT_BP) / BP);
-  return Math.min(BP, out);
+  return out;
 }
 
 /** An enemy diver is on the lane and no own unit that hits air is out (V+: no Hold to form up then). */
@@ -311,12 +317,19 @@ export function sweeperCards(book: CardBook): ReadonlySet<CardId> {
 }
 
 /**
- * A banked wave should go in two halves (V+): an enemy diver or Clock Titan whose cycle reads ready, or a Moon Whale,
- * is on the lane. One ball would eat the whole dive, freeze or cone.
+ * A banked wave should go in two halves (V+): an enemy Clock Titan whose cycle reads ready, or a Moon Whale, is on the
+ * lane. One ball would eat the whole freeze or cone.
+ *
+ * A18.17.18 also names a ready diver, and A3 rounds 4 and 5 switched that trigger off. On any ready diver on the lane,
+ * dive damage against GATES-3's `mono_dive` rose (+5% to +34% in 8 of 9 cells); narrowed to a diver that reaches the
+ * own front, dive damage was flat but the proxy still won more often (2.64% to 3.09% on 2,880 paired matches, 18
+ * against 5; pooled with fresh seeds 22 against 7). The likely cause: the troops at the front stand either way, as
+ * A18.17.18 says split waves merge again at the front, so holding half back only thins the push. The numbers are with
+ * the lead (`docs/requests/sig3-ai-split-wave.md`); the trigger comes back only with a measured gain.
  */
 export function splitWanted(v: Pick<View, 'foes'>, book: CardBook): boolean {
   const sweep = sweeperCards(book);
-  return v.foes.some((u) => sweep.has(u.card) || ((u.def?.sig?.dive != null || u.def?.sig?.timeStop === true) && cycleReady(u)));
+  return v.foes.some((u) => sweep.has(u.card) || (u.def?.sig?.timeStop === true && cycleReady(u)));
 }
 
 /** A chosen tap that the lane does not show after this long (the command never landed) is dropped. */

@@ -104,3 +104,76 @@ One FIX item. Commit 8008916c fixed both round 1 items as asked, and in a real b
 
 ### Orchestrator (2026-12-26)
 Fix the one item: give the storage install its own preview-only chunk that runs before every other module (a codeSplitting group or an inline entry), add a build-time guard that fails if any chunk runs before it (and a test like the reviewer's load-time setItem probe), and correct the header, decisions and report. Take nit 1 (namespaceIndexedDb must check the real rename) and nit 2.
+
+## owner-preview round 3 (eaea7a11) (REVIEW, orchestrator's local review, 2026-12-26): PASS
+
+No FIX items. Commit eaea7a11 fixes round 2's FIX 1 as asked. The storage install runs first again, and the preview build now fails if it does not. The live build is the same as main-ipy06f's, byte for byte. Nits 1 and 2 from round 2 are done. Three small new nits are below. Report commit 45c44564 only changes the status line.
+
+### What I checked and found
+
+Builds: `vite build` and `vite build --mode preview` on eaea7a11, plus live builds of main-ipy06f as merged (9298a254), of current origin/main-ipy06f (30fc5477), and of a local test merge of eaea7a11 with 30fc5477 (clean, no conflicts). All ran in my own worktrees under `rev7/op4-*`, with the lockfile identical to `wt-orch-check`'s. I served them on one origin, port 5535 (live at /ageborn/, preview at /ageborn/preview/). Logs are `rev7/op4-*.log` and the scripts are in `rev7/op4-scripts/`.
+
+1. **FIX 1 (run order), as built.**
+   - The preview entry `index-9g55FEeZ.js` statically imports 54 chunks. The first is `rolldown-runtime-hePW80VL.js` (716 bytes: bundler helpers only, no imports). The second is `ownerPreviewStorage-DdBFruBq.js` (5,689 bytes: the install and its strings, no import statements). That chunk runs the install at top level (`typeof window<'u'&&y(window,document)`), not behind a lazy init function. index.html has no other script.
+   - Order probe (`op4-order-probe.log`). I tried five URLs (plain, `?dev=1`, `sig=1&game=1`, `merge=1&sig=3`, `shogun=1`), each pinned and normal. In every run the first redefine of the storage globals comes from the install chunk. The only access before it is the install reading the global. Pinned: the notice shows and there are 0 raw writes. Normal: 0 writes outside `ageborn.preview/`. The three seeded live keys (including another project's key) stay byte-identical.
+   - Load-time mutation (`op4-order-mutation.log`; review only, never committed). In `src/i18n/index.ts` I added a load-time `setItem`, plus a module-scope `localStorage` reference written 2.5 s later. In `src/core/rng.ts` (the `ids-*.js` chunk) I added a load-time `setItem`. Pinned: every page refuses, with 0 raw writes. Normal: all three keys land as `ageborn.preview/ageborn.reviewprobe*`, and no live key changes. That includes the write through the kept reference.
+   - Control (`op4-step10.log`): the same tree without the codeSplitting group and without the guard plugin, plus the i18n write. The install is back inside the entry chunk. The verifier's step 10 (copied unchanged) fails 8 checks and names `i18n-*.js` and the entry. My probe shows the unprefixed `ageborn.reviewprobe` written to the live storage. On the real build, the same step 10 passes. So both checks catch the round 2 failure.
+   - **Breaking the order on purpose.** Each case makes the preview build exit 1 with the guard's message:
+     - A: the install import moved below `@/dev/router` in `main.tsx`. Message: "assets/hooks.module-... runs before the install chunk", and two more lines like it.
+     - B: the install imports `@/core/assert`. Message: "the install chunk ... also holds src/core/assert.ts".
+     - C: the group removed, which is the round 2 state. Message: "src/app/ownerPreviewStorage.ts is in the entry chunk ..., not in a chunk of its own".
+     - On tree A, the live `vite build` still exits 0 and matches eaea7a11's live build (0 files differ, maps aside).
+   - **A failed preview build cannot fail or change the live deploy.**
+     - The guard plugin is only added when `ownerPreview` is set.
+     - I ran the workflow's "Build the owner preview" script under `bash -eo pipefail` on tree C (with `npm ci` left out). It exits 1, so the step's outcome is failure, and the "Add the owner preview" step is skipped by its `if`. No `dist-preview/index.html` is left behind. A copy of the live `dist` hashes the same before and after.
+     - `.github/workflows/pages.yml` has not changed since round 2. That round checked `continue-on-error`, the timeouts and the outcome gating.
+   - Against current main: the test merge with 30fc5477 also passes the guard. The entry's first two imports are the same, the install chunk has the same hash, and the size is 346 + 322 = 668 MB of the 950 MB budget.
+2. **Round 2 nits.**
+   - Nit 1 (`op4-idbcheck.log`, `namespaceIndexedDb` on stubbed factories):
+     - A plain factory returns true, and the page's opens and deletes get the prefix.
+     - A prototype accessor that ignores writes returns false. So does a factory where only `databases` or only `deleteDatabase` ignores writes.
+     - A non-writable or frozen factory throws, and the installer treats that as a refusal.
+     - `installPreviewStorage` with the ignoring factory throws `PreviewStorageRefused('indexedDB')`.
+     - In the browser, the `idb-noop-setter` case now refuses on every preview page with 0 raw writes. In round 2 the preview started in this case.
+     - The new unit test covers the case.
+   - Nit 2: the `sigSwitch.ts` comments were fixed in the merge commit (637d5d1d), along with `mintSwitch.ts` and `pathsSwitch.ts`. `mintPreview.ts` line 7 is wrapped.
+   - The header of `ownerPreviewStorage.ts`, the new decisions entry "Owner preview, run order" (additions only) and the report now describe the real mechanism. Their claims match what I measured.
+3. **Live build** (`op4-build.out`).
+   - eaea7a11 against 9298a254: `diff -rq -x '*.map'` finds 0 differences in 3,842 files, and only 4 source maps differ.
+   - The test merge against 30fc5477: also 0 differences, maps aside.
+   - Chunk list: 113 JS chunks in all four builds.
+   - Entry: `index-BQpCsHLQ.js` for eaea7a11 and 9298a254, and `index-CUpmOqK6.js` for 30fc5477 and the merge.
+   - Eager JS (the entry's static-import closure): 59 files and 4,541,780 bytes in all four.
+   - eaea7a11 against 30fc5477 directly: the only differences are 36 renamed chunks and index.html. Since the merge equals 30fc5477, all of them come from main's own six files since 9298a254.
+4. **The normal preview path.**
+   - My full proof (`op4-proof-all.log`, round 2's script on port 5535, with screenshot timeouts made non-fatal): 99 checks, 0 failed.
+     - The seed copied 7 keys, including the founder keepsake.
+     - The link page lists 18 links. Every link opens with 0 page errors, the new `shogun=1` link among them (it loads `sigPreview` and `drops`). The live keys stay byte-identical after each one.
+     - The reseed button works.
+     - The write log shows 0 unprefixed local, session or IndexedDB writes from preview pages.
+     - The v17, v19 and corrupt live-slot cases and every pinned, frozen and throwing mode pass.
+   - The two battles in that proof run on the veteran save and stop at the title, as in round 2 (a capsule waits to be opened; the live game does the same).
+   - So I ran preview battles in a fresh profile (`op4-battle.log`). Plain `?dev=1&autopilot=1` starts in 3.7 s and runs to the result screen (2,528 ticks). `sig=1` starts in 4.8 s and finishes after 2,858 ticks. Each makes 35 prefixed writes, 0 unprefixed writes and 0 page errors.
+   - The committed verifier (`tools/preview/verifyOwnerPreview.mjs --base http://127.0.0.1:5535`) passes 96 of 96 checks (`op4-verify.log`).
+5. **Gates.**
+   - `npm run typecheck` and `npm run lint` are clean.
+   - The branch's tests pass: `ownerPreview`, `ownerPreviewStrings` and `installFirst`, 3 files and 34 tests.
+   - `npx vitest run src/app src/save src/i18n src/dev tests/integrity tools/preview`: 108 files passed and 3 timed out at 5 s with the load at 40 to 58 (`controller`, `session`, `damageBundles`). Rerun alone with `--testTimeout=60000`, all 3 pass (60 tests).
+   - In all: 111 files and 1,175 tests passed, with 1 file and 2 tests skipped.
+   - The save tests in `src/meta` (`newSave`, `saveSchema`) pass: 2 files, 12 tests.
+
+### Nits
+
+1. `vite.config.ts` imports the guard at top level, so the live build now loads `tools/preview/installFirst.ts` too.
+   - It also prints a new warning on every live build: "uses features that are unsupported by `configLoader: 'native'` ... import ... without a file extension".
+   - If that file ever failed to load, the live build would fail, not just the preview.
+   - Suggested fix: load it only when building the preview (an async config with `await import(...)` behind `ownerPreview`).
+2. Verifier step 10 puts a logging getter on `indexedDB`, but the install renames the factory's methods and never replaces the global. So the getter stays for the whole page. If a game chunk ever read `indexedDB` after the install, step 10 would report it as "before the install". That would be a false alarm, not a leak. Record reads only until `localStorage` is redefined.
+3. Comments and line length.
+   - `src/app/boot.ts` line 81 still says "(dev builds only)" for `previewOptions`, which the owner preview uses too. The branch does not touch this file, so it is a one-line follow-up.
+   - The new `listView` line in `ownerPreviewStorage.ts` (line 145) is 186 characters, the same kind of long line as round 2's nit.
+
+Housekeeping: I stopped my server on port 5535 (PID 26356) and removed my worktrees `rev7/op4-{head,base,main,mrg,mut}` and their builds. Logs and scripts stay in `rev7/`.
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f. Take nit 1 (load installFirst.ts only when building the preview, so a failure there can never fail the live build) in a small follow-up push; nits 2 and 3 in the same push. The owner gets the preview link once the next Pages deploy carries it.
