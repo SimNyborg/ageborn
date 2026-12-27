@@ -6458,3 +6458,12 @@ This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" ab
 - **Not built yet:** 4d's golden on a fixture copy (it plays cuts, so it needs the sim's First Cut, SIM-C3) and the
   `strength` rows with and without the First Cut hints (the AI's bait and Hold rules act on `units[].ready`, which the
   sim does not fill yet).
+
+## Item 15 bait check, two small corrections (push 24 nits; MERGE15; 2026-12-27)
+
+- In "Item 15 bait check and First Cut rule, corrected", "the 12 of 48 that a pike hits first" counts hits by the
+  time of the samurai's first swing landing. By the start of the swing it is 11 of 48 over seeds 1-12 (20 of 96 over
+  1-24). Either way they open on the pikes, and the samurai that opens on the Heavy is untouched.
+- The first-target test pins the 3:1 split at `BAIT_GAP_MS` only. At ± 0.5 s it checks that the first swing is at the
+  pikes and more samurai open on them: every samurai opens on the pikes from about 3.3 s, too near 3.0 s to pin the
+  split there.
