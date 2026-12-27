@@ -1414,7 +1414,8 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
 
   it('renames the profile', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'profile' }] });
-    m.click('[data-testid="edit-name-btn"]');
+    // item 61: one Edit opens the name field and Change look
+    m.click('[data-testid="profile-edit"]');
     flush(() => input(m!.q('[data-testid="edit-name"] input')!, 'Chief Bonk'));
     m.click('[data-testid="name-save"]');
     expect(text(m.q('[data-testid="profile-name"]')!)).toBe('Chief Bonk');

@@ -3,6 +3,12 @@
  * frame, title), stats (trophies and arena, wins and losses by AI tier, favourite card, collection,
  * foils, Codex Level, Conquest stars, fastest win, Future Age reached, Legendaries) and the history
  * of the last 20 matches, each with a replay and an "AI" marker (A7.1). No login, no account.
+ *
+ * Item 61 (owner 2026-12-27: fewer buttons, as simple as possible): one "Edit" opens a small panel with the name
+ * field and "Change look" (both pencils went); a playable match row is the button that opens its replay (a chevron at
+ * its end); the favourite card, results by AI tier and the collection milestones sit in the "More stats" panel, so at
+ * phone landscape the page shows identity, key stats and the match list without scrolling (the list scrolls inside
+ * its own panel).
  */
 import './profile.css';
 import { formatNameKey, titleNameKey, titleUnlockKey } from '@/content/keys';
@@ -15,12 +21,12 @@ import { AvatarItemArt, useCosmeticImage } from '../../components/cosmeticArt';
 import { ClothFlag } from '../../components/ClothFlag';
 import { useKit } from '../../components/kit';
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
-import { Button, IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge, Pill } from '../../components/Chips';
 import { formatClock, formatInt, tierLabel, tierWord, withoutAiPrefix } from '../../components/format';
-import { CardsIcon, CastleIcon, CheckIcon, CrownIcon, PencilIcon, ReplayIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
-import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
+import { CardsIcon, CastleIcon, CheckIcon, ChevronIcon, CrownIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
+import { KeyStats, type KeyStat } from '../../components/KeyStats';
 import { Empty, Panel, ScreenFrame } from '../../components/Layout';
 import { ProgressBar } from '../../components/Meters';
 import { Modal } from '../../components/Modal';
@@ -28,7 +34,7 @@ import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { cardTile } from '../model/cards';
 import { findItem } from '../model/cosmetics';
-import { collectionMilestones, historyRows, profileView } from '../model/profile';
+import { collectionMilestones, historyRows, profileView, type HistoryRow } from '../model/profile';
 import { isTesterProfile } from '../model/tester';
 import { rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { RankSeat } from '../../components/ranks/RankBadge';
@@ -44,13 +50,17 @@ function milestoneWearable(title: string): { id: string; nameKey: string } | und
   return avatarTables.parts.find((x) => x.source.kind === 'title' && x.source.title === title);
 }
 
-function NameModal(p: { name: string; onSave: (n: string) => void; onClose: () => void }) {
+/**
+ * "Edit" (item 61): the name field and "Change look", a jump to Customize › General. A name typed before the jump is
+ * kept; an empty one is not saved.
+ */
+function EditModal(p: { name: string; onSave: (n: string) => void; onLook: (n: string) => void; onClose: () => void }) {
   const { t } = useUi();
   const [v, setV] = useState(p.name);
   const trimmed = v.trim();
   return (
     <Modal
-      title={t('ui.profile.editName')}
+      title={t('ui.profile.editTitle')}
       size="sm"
       onClose={p.onClose}
       testid="edit-name"
@@ -73,6 +83,9 @@ function NameModal(p: { name: string; onSave: (n: string) => void; onClose: () =
           }}
         />
       </label>
+      <Button kind="secondary" wide testid="edit-look" class="prof-edit__look" onClick={() => p.onLook(trimmed)}>
+        {t('ui.profile.changeLook')}
+      </Button>
     </Modal>
   );
 }
@@ -115,6 +128,26 @@ function ProfileFlag(p: { reduce: boolean }) {
   );
 }
 
+/** A match row's result, opponent (with the AI chip, A7.1), format and length. */
+function MatchRowBody(p: { r: HistoryRow; name: string }) {
+  const { t } = useUi();
+  const { r } = p;
+  return (
+    <>
+      <span class="prof-match__result">{t(RESULT_KEYS[r.result])}</span>
+      <span class="prof-match__main">
+        <span class="prof-match__opp">
+          <span class="prof-match__name">{p.name}</span>
+          {r.isAI ? <AiBadge size="sm" /> : null}
+        </span>
+        <span class="prof-match__meta">
+          {t(formatNameKey(r.format))} · {formatClock(r.durationMs)}
+        </span>
+      </span>
+    </>
+  );
+}
+
 /** One row of "More stats": the label, then the figure; the icon only where the game has one for it. */
 function Stat(p: { label: string; value: string; icon?: ComponentChildren; testid?: string }) {
   return (
@@ -133,7 +166,9 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const s = save.value;
   const v = profileView(s, content);
   const rows = historyRows(services.matchHistory(), content.hash);
-  const [editName, setEditName] = useState(false);
+  const rowName = (r: HistoryRow) => (r.isAI ? withoutAiPrefix(t(r.opponent)) : t(r.opponent));
+  const [editing, setEditing] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const fav = v.favourite ? cardTile(s, content, v.favourite, t) : null;
   const winRate = v.matches > 0 ? Math.round((v.wins * 100) / v.matches) : 0;
   // Queue item 35: the founder frame is worn too (not a `cosmetics.frames` row)
@@ -169,30 +204,18 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
           <Panel class="prof-card" tone="default">
             <ProfileFlag reduce={s.settings.reduceMotion} />
             <div class="prof-id">
-              <button
-                type="button"
-                class="prof-avatar"
-                onClick={() => router.go({ id: 'customize', tab: 'general' })}
-                aria-label={t('avatar.ui.edit')}
-                data-testid="edit-look"
-              >
+              <span class="prof-avatar" data-testid="profile-avatar">
                 <BannerArt id={s.profile.banner} backer class="prof-avatar__banner" />
                 <RankSeat size={104} badge={rank ? badgeForRank(rank.index) : null} {...(rank ? { label: rankLabel(t, content, rank) } : {})}>
                   <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={ring} frameColor={FRAME_COLORS[ring] ?? 'var(--ui-gold)'} />
                 </RankSeat>
-                <span class="prof-avatar__edit">
-                  <PencilIcon size={18} />
-                </span>
-              </button>
+              </span>
               <div class="prof-id__text">
                 <div class="prof-id__name" style={{ '--len': Math.max(8, [...s.profile.name].length) }}>
                   <span data-testid="profile-name">{s.profile.name}</span>
-                  <IconButton
-                    icon={<PencilIcon size={20} />}
-                    label={t('ui.profile.editName')}
-                    onClick={() => setEditName(true)}
-                    testid="edit-name-btn"
-                  />
+                  <Button kind="secondary" size="s" testid="profile-edit" class="prof-edit" onClick={() => setEditing(true)}>
+                    {t('ui.profile.edit')}
+                  </Button>
                 </div>
                 {/* the ribbon shows how the title was earned (PLAN 2a: parchment, metal caps, wax seal, gold leaf) */}
                 {s.profile.title ? (
@@ -227,7 +250,62 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
           <FounderCardSlot />
           {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
           <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
-          <More label={t('ui.profile.moreStats')} lessLabel={t('ui.common.less')} testid="profile-more" class="prof-more">
+          {/* the "More" family's quiet toggle (item 55, T-U7), now opening a panel one tap deeper (item 61) */}
+          <button type="button" class="ui-more__toggle prof-more" aria-haspopup="dialog" data-testid="profile-more-toggle" onClick={() => setMoreOpen(true)}>
+            <span>{t('ui.profile.moreStats')}</span>
+            <ChevronIcon size={18} />
+          </button>
+        </div>
+        <Panel title={t('ui.profile.history')} class="prof-history" testid="profile-history" labelledBy="prof-history-title">
+          {rows.length === 0 ? <Empty>{t('ui.profile.noMatches')}</Empty> : null}
+          <ol class="prof-matches">
+            {rows.map((r) => (
+              <li key={r.index} class={`prof-match prof-match--${r.result}${r.playable ? ' is-playable' : ''}`} data-testid={`history-${r.index}`} data-tile="">
+                {r.playable ? (
+                  // Item 61: the row itself opens its replay (the per-row play button went), a chevron at its end
+                  <button
+                    type="button"
+                    class="prof-match__btn"
+                    aria-label={t('ui.profile.watchRow', { result: t(RESULT_KEYS[r.result]), name: rowName(r), format: t(formatNameKey(r.format)) })}
+                    data-testid={`watch-${r.index}`}
+                    onClick={() => services.watchReplay(r.index)}
+                  >
+                    <MatchRowBody r={r} name={rowName(r)} />
+                    <span class="prof-match__go" aria-hidden="true">
+                      <ChevronIcon size={22} />
+                    </span>
+                  </button>
+                ) : (
+                  <div class="prof-match__btn is-old">
+                    <MatchRowBody r={r} name={rowName(r)} />
+                    <span class="prof-match__old" title={t('ui.profile.oldReplay')}>
+                      {t('ui.profile.oldReplayShort')}
+                    </span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      </div>
+      {editing ? (
+        <EditModal
+          name={s.profile.name}
+          onClose={() => setEditing(false)}
+          onSave={(name) => {
+            services.setProfile({ name });
+            setEditing(false);
+          }}
+          onLook={(name) => {
+            if (name.length > 0 && name !== s.profile.name) services.setProfile({ name });
+            setEditing(false);
+            router.go({ id: 'customize', tab: 'general' });
+          }}
+        />
+      ) : null}
+      {moreOpen ? (
+        <Modal title={t('ui.profile.moreStats')} size="lg" onClose={() => setMoreOpen(false)} testid="profile-more">
+          <div class="prof-morebody">
             <div class="prof-stats" data-testid="profile-stats">
               <Stat
                 testid="stat-peak"
@@ -260,101 +338,60 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
               <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
             </div>
-          </More>
-          <div class="prof-row">
-            {fav ? (
-              <div class="prof-fav" data-testid="profile-favourite">
-                <span class="prof-sub">{t('ui.profile.favourite')}</span>
-                <CardTile card={fav} size="sm" onClick={() => router.go({ id: 'cardDetail', card: fav.id })} />
+            <div class="prof-row">
+              {fav ? (
+                <div class="prof-fav" data-testid="profile-favourite">
+                  <span class="prof-sub">{t('ui.profile.favourite')}</span>
+                  <CardTile card={fav} size="sm" onClick={() => router.go({ id: 'cardDetail', card: fav.id })} />
+                </div>
+              ) : null}
+              <div class="prof-tiers" data-testid="profile-tiers">
+                <span class="prof-sub">{t('ui.profile.byTier')}</span>
+                {v.byTier.length === 0 ? <p class="ui-muted">{t('ui.profile.noMatches')}</p> : null}
+                {v.byTier.map((r) => (
+                  <div key={r.tier} class="prof-tier">
+                    <span class="prof-tier__name">
+                      <AiBadge size="sm" /> {tierLabel(r.tier, t)}
+                    </span>
+                    <ProgressBar
+                      value={r.wins}
+                      max={Math.max(1, r.wins + r.losses)}
+                      tone="green"
+                      thin
+                      label={tierLabel(r.tier, t)}
+                    />
+                    <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
+                      {t('ui.profile.wl', { w: r.wins, l: r.losses })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {milestones.length > 0 ? (
+              <div class="prof-goals" data-testid="profile-milestones">
+                <span class="prof-sub">{t('ui.profile.milestones')}</span>
+                {milestones.map((m) => (
+                  <div key={m.id} class={`prof-goal${m.done ? ' is-done' : ''}`} data-testid={`milestone-${m.id}`}>
+                    <span class="prof-goal__mark" aria-hidden="true">
+                      {m.done ? <CheckIcon size={16} /> : <CardsIcon size={18} />}
+                    </span>
+                    <span class="prof-goal__text">
+                      <b>{t(titleNameKey(m.id))}</b>
+                      <small>{t(titleUnlockKey(m.id))}</small>
+                    </span>
+                    <ProgressBar value={m.n} max={m.max} tone={m.done ? 'green' : 'gold'} thin label={t(titleNameKey(m.id))} />
+                    {milestoneWearable(m.id) ? (
+                      <span class={`prof-goal__reward${m.done ? ' is-done' : ''}`} title={t(milestoneWearable(m.id)!.nameKey)}>
+                        <AvatarItemArt item={`avatar.${milestoneWearable(m.id)!.id}`} size={40} />
+                      </span>
+                    ) : null}
+                    <span class="prof-goal__n ui-num">{t('ui.common.progress', { n: formatInt(m.n, locale), max: formatInt(m.max, locale) })}</span>
+                  </div>
+                ))}
               </div>
             ) : null}
-            <div class="prof-tiers" data-testid="profile-tiers">
-              <span class="prof-sub">{t('ui.profile.byTier')}</span>
-              {v.byTier.length === 0 ? <p class="ui-muted">{t('ui.profile.noMatches')}</p> : null}
-              {v.byTier.map((r) => (
-                <div key={r.tier} class="prof-tier">
-                  <span class="prof-tier__name">
-                    <AiBadge size="sm" /> {tierLabel(r.tier, t)}
-                  </span>
-                  <ProgressBar
-                    value={r.wins}
-                    max={Math.max(1, r.wins + r.losses)}
-                    tone="green"
-                    thin
-                    label={tierLabel(r.tier, t)}
-                  />
-                  <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
-                    {t('ui.profile.wl', { w: r.wins, l: r.losses })}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
-          {milestones.length > 0 ? (
-            <div class="prof-goals" data-testid="profile-milestones">
-              <span class="prof-sub">{t('ui.profile.milestones')}</span>
-              {milestones.map((m) => (
-                <div key={m.id} class={`prof-goal${m.done ? ' is-done' : ''}`} data-testid={`milestone-${m.id}`}>
-                  <span class="prof-goal__mark" aria-hidden="true">
-                    {m.done ? <CheckIcon size={16} /> : <CardsIcon size={18} />}
-                  </span>
-                  <span class="prof-goal__text">
-                    <b>{t(titleNameKey(m.id))}</b>
-                    <small>{t(titleUnlockKey(m.id))}</small>
-                  </span>
-                  <ProgressBar value={m.n} max={m.max} tone={m.done ? 'green' : 'gold'} thin label={t(titleNameKey(m.id))} />
-                  {milestoneWearable(m.id) ? (
-                    <span class={`prof-goal__reward${m.done ? ' is-done' : ''}`} title={t(milestoneWearable(m.id)!.nameKey)}>
-                      <AvatarItemArt item={`avatar.${milestoneWearable(m.id)!.id}`} size={40} />
-                    </span>
-                  ) : null}
-                  <span class="prof-goal__n ui-num">{t('ui.common.progress', { n: formatInt(m.n, locale), max: formatInt(m.max, locale) })}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <Panel title={t('ui.profile.history')} class="prof-history" testid="profile-history" labelledBy="prof-history-title">
-          {rows.length === 0 ? <Empty>{t('ui.profile.noMatches')}</Empty> : null}
-          <ol class="prof-matches">
-            {rows.map((r) => (
-              <li key={r.index} class={`prof-match prof-match--${r.result}`} data-testid={`history-${r.index}`} data-tile="">
-                <span class="prof-match__result">{t(RESULT_KEYS[r.result])}</span>
-                <span class="prof-match__main">
-                  <span class="prof-match__opp">
-                    <span class="prof-match__name">{r.isAI ? withoutAiPrefix(t(r.opponent)) : t(r.opponent)}</span>
-                    {r.isAI ? <AiBadge size="sm" /> : null}
-                  </span>
-                  <span class="prof-match__meta">
-                    {t(formatNameKey(r.format))} · {formatClock(r.durationMs)}
-                  </span>
-                </span>
-                {r.playable ? (
-                  <IconButton
-                    icon={<ReplayIcon size={26} />}
-                    label={t('ui.profile.watch')}
-                    onClick={() => services.watchReplay(r.index)}
-                    testid={`replay-${r.index}`}
-                  />
-                ) : (
-                  <span class="prof-match__old" title={t('ui.profile.oldReplay')}>
-                    {t('ui.profile.oldReplayShort')}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      </div>
-      {editName ? (
-        <NameModal
-          name={s.profile.name}
-          onClose={() => setEditName(false)}
-          onSave={(name) => {
-            services.setProfile({ name });
-            setEditName(false);
-          }}
-        />
+        </Modal>
       ) : null}
     </ScreenFrame>
   );

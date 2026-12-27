@@ -911,6 +911,8 @@ Owner directions: seven troops per battle (owner request 2026-10-07; six before)
 
 Kept (the audit found no major issue). Changes: it starts by itself after 2 s (U2: no extra tap), "Tap to start now" replaces "Tap to start"; the "VS" slam gets MR-15; boss disclosures and modifiers use the icons of the level preview so the player recognises them.
 
+Item 61 (owner 2026-12-27: as simple as possible; finding 15): VS cuts text lines only, it has no controls. The timed wars' crumble banner ("Push past the middle.") is gone: the battle's clock schedule and the Siege call carry the rule; Last Base Standing keeps its row. Mode and length share one pill ("Ladder · Medium War", "Ranked · Short War", "War Path · Level 3 · name"; the training match keeps its single format pill). The AI's tier and level share one plate ("Tier III · Level 4", "Level 1" for a scripted General) on every AI VS (owner item 58 Q3); where an arena level applies (Ladder vs AI, Quick Battle) a level off the arena's says by how much ("Tier II · Level 6 · 2 above the arena"). "Plan Lv 3.4" reads "Average level 3.4" on your side and on the found player's. Everything else stays: portraits, names, the AI and Player chips, trophies and arena, flags, connection bars, rank seats, the epithet, the General's line and boss quote, Daily modifiers, Standard levels, Warm-up, the leaderboard chip, disclosures, "Plays by the same rules as you".
+
 ### 4.9 Result and rewards (S6)
 
 One Result design for every mode (training included; fixes UA-10). The app's onboarding Result (`src/app/ui/ResultScreen.tsx`) is replaced by the WP9 screen with an onboarding variant.
@@ -943,6 +945,7 @@ Staging: MR-90 (victory) or MR-91 (defeat), then the rewards (MR-21, MR-22), the
 
 - **Trophy Road (S13a, inside Progress):** a horizontal road like the War Path (A9 #12 said vertical; changed in 2.9) (same node, star and claim visuals, G4), opening on "You"; claim buttons always on the same side of the road (UA audit note); nodes show the reward icon and the trophy threshold with a trophy icon so "50" and "110" are not confused (UA-17).
 - **Profile (S14):** name, banner and match history; its numbers are the same model as Progress's Record tab, consistent numbers from one model (UA-20: wins and "no matches yet" never together); the banner and arena chips deduplicated; "All opponents in this version are AI." kept.
+- **Profile, item 61 (finding 16):** four controls: Back, the flag, one "Edit" and "More stats". "Edit" opens a small panel with the name field and "Change look" (a jump to Customize › General); the avatar is no longer a button and both pencils are gone. A playable match row is one button that opens its replay (a chevron at its end, hover lift and press dip); a row from an older build is not a button and keeps "Older version". The favourite card, results by AI tier and the collection milestones sit in the "More stats" panel with the other figures, so at 844x390 the page shows identity, the three key figures and the match list without scrolling; the list scrolls inside its own panel.
 
 ---
 

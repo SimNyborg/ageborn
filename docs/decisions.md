@@ -7280,3 +7280,24 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61 P3a: VS and Profile, fewer lines and buttons (I61-P3A, 2026-12-27)
+
+- **VS keeps only text cuts (finding 15).** The timed wars' crumble banner (`vs-rope`) is gone; Last Base Standing keeps
+  `vs-last`. Mode and length share one pill (`ui.vs.matchPill`). On the War Path the pill reads "War Path · Level 3 ·
+  name" rather than the level pill alone, because "Level 3" next to the AI's new "Level 4" plate would read as the same
+  kind of level. The training match keeps its single format pill. The board chip now follows the match pill.
+- **The AI's level on every AI VS** (owner item 58 Q3), the training match included ("Level 1"; a scripted General has
+  no tier). The arena gap shows only where the arena sets the bot level: Ladder vs AI and Quick Battle
+  (`arenaOf(save).botLevel`, matchmaking's "bot level follows the arena"), never with Standard levels. Conquest, the
+  Daily, War Path, a picked Skirmish and the tutorial have their own levels and show none. The gap is one string per
+  direction with one/other forms (`ui.vs.levelAbove`, `levelAboveOne`, ...), joined to the tier by `ui.vs.tierGap`.
+- **"Average level"** replaces "Plan Lv" on both sides; Standard levels' "Both sides: every card Lv {n}" stays as the
+  plan keeps it.
+- **Profile (finding 16).** One "Edit" (`Button` size s) opens a small Modal ("Edit profile") with the name field and
+  "Change look"; a name typed before Change look is saved first, an emptied one is not. The avatar is no longer a
+  button. "More stats" keeps the "More" family's quiet toggle look (`ui-more__toggle`) but opens a Modal one tap deeper
+  (an inline expander would make the page scroll at 844 x 390); the favourite card, results by AI tier and the
+  collection milestones moved into it. A playable match row is one button (`watch-<n>`, aria "Watch replay: Win vs
+  name, Short War"; the plan's `{when}` became the result, since a replay has no date) with a chevron; an older row is a
+  plain row with "Older version". The match list fills its column (`100dvh - 140px`), so only it scrolls.
