@@ -1,6 +1,65 @@
-READY FOR REVIEW e8354101
+READY FOR REVIEW eb87c8d9
 
 # Cloud builder ART-3: report
+
+## Push 9 (eb87c8d9): pushes 7 and 8's FIX, the first use of a pose clip
+
+Merged `origin/main-ipy06f` at `5906a24b` first (the FIX verdicts).
+
+| Item | What I did |
+|---|---|
+| Fix: warm the pose sheets | `signatureClips(def)` in `signatureFeel.ts` names a card's signature one-shots (Dive `dive`/`strafe`, Backstep `hop_back`, Overrun `board_hop`, a fuse `detonate`); `updatePoses` asks `hasPose` for them once per unit when it first sees it, as `setPoses` does for the Kneel. These are VIEW's files: I applied it as the orchestrator's note asked and filed `docs/requests/d3-art-pose-warmup.md` (status: applied) so VIEW has the record. |
+| Fix: latch the dive's clip | `updateDives` decides at the telegraph whether the plane plays its own clip and keeps it for the whole dive (`diveOwn`), so a sheet that lands mid-dive keeps that dive's fallback pitch. |
+| Tests | `signatures3.test.ts`: `hasPose` false at the telegraph and true a tick later: that dive keeps its pitch and plays no clip, the next dive plays `strafe` at its telegraph (fails without the latch); the view asks for `dive` and `detonate` once each when it first sees a Dive Bomber and a Sticky Bomber (fails without the warm-up); `signatureClips` for each signature. |
+| Re-shot, one use each | I read the view's one-shot in the real atlas with a local dev hook (not committed), and checked the frames against the clip strip. `sigfx/dive`: the first strafe plays `strafe` from tick 69 to 117; the frames show the belly-up roll, then the nose down over the strip (`docs/reports/d3-art/strafer-first-strafe-844.jpg`, ticks 70 to 98, 150 ms apart). With the warm-up switched off it plays nothing, as the review found. The first Dive Bomber dive (tick 7), the first Sticky Bomber stick (tick 13) and the first Voltigeurs backstep (tick 13) play their clips. I removed push 7's `strafer-strafe-scene-844.jpg`: it showed the level plane and did not back what I wrote (the nit; my mistake). |
+| The Moonlings | The warm-up reads the card's abilities, and the Moonlings get Backstep only with C3b. In a scene that swaps a Moonling into the backstep events, its first hop is still the generic leap and its second plays `hop_back`. It is warmed like the Voltigeurs once the content carries Backstep. The request says so. |
+| Push 8 nit: the berths | The aft berth moved 8 lu back and 2 up, the fore 2 lu forward and 3 down: aft (-25.5, 84.7) lu from the feet, fore (25.5, 56.1). The composite now shows a clear gap between the drones on the idle and the walk (`drone-carrier-deck-berths.jpg`). |
+
+**Checks:** typecheck and lint clean; the whole suite 601 files, 11636 passed, 3 skipped; `npm run build` clean.
+
+## Push 8 (1aa7301d): the Drone Carrier `deck` anchor and the Dish Crawler's `aim`
+
+This closes the optional set. Push 7 is not reviewed yet, so the diff carries it too; only what is new since
+`bf4027fe` is described here.
+
+| Item | What I did |
+|---|---|
+| Drone Carrier `deck` | New `art/blender/deck_anchors.py`, built on `primed_anchors.py`'s probe (its `measure()` now takes other trackers; nothing else in it changed): two berths on the hull joint, measured on the carrier's rig without Cycles, so no sheet is touched. It writes `src/render/deckAnchors.gen.ts` (`DECK_ANCHORS_ART`, the primed anchors' convention: shares from the hit centre) and `art/blender/deck_anchors.gen.json` (every frame of every clip). A first try put both drones 6 lu over the deck, either side of the hatch: they hid each other and the island, as the deck is only about two drones wide. The berths are now stepped: aft high in front of the island (-17.6, 82.4 lu from the feet), fore low by the turret (23.5, 59.1). Evidence `docs/reports/d3-art/drone-carrier-deck-berths.jpg` draws the Attack Drone's idle at both berths on the carrier's idle and walk. The view does not draw the hovering drones yet, so nothing in the game changes; `docs/requests/d3-art-aim-deck.md` part 1 says how to read them. |
+| Dish Crawler `aim` | As the Ghillie Sniper's: a loop of the attack's held charge and its partner frame, [260, 200] ms, all reused, so `future/particle_cannon.sig.x` holds no pixels (1.1 KB). The re-render's core PNGs differed by render noise (JSON identical), so I kept the live PNGs and the live damage rows; the new `aim` damage rows equal the live attack frames 2 and 3. |
+| The `aim` poses | No code plays an `aim` pose (the Ghillie Sniper's included): the aimed shot shows the attack's own held step. The request's part 2 leaves the choice to VIEW. |
+| Primed anchors JSON | `primed_anchors.py --check` failed before this push: the JSON lacked the Dive Bomber's `dive` (push 4, already so on `main-ipy06f`) and the Strafer's `strafe` (push 7). Regenerated; only those two clip keys are added, and `primedAnchors.gen.ts` is unchanged. |
+
+Live sheets byte-identical; check_timing passes (900 sheets). Nothing visible changed in the game, so no new screenshots
+beyond the berth composite.
+
+**Checks:** typecheck and lint clean; the whole suite 600 files, 11601 passed, 3 skipped; `npm run build` clean.
+
+**Budget, the optional set:** `dive_bomber.sig3.x` 108.6 KB, `sticky_bomber.sig3.x` 87.8 KB, `moonlings.sig.x` 17.7 KB,
+`star_fighter.sig.x` 6.8 KB, `particle_cannon.sig.x` 1.1 KB, all under ART-2's 150.1 KB per pose clip.
+
+**All required and optional items are done.** Next: the reviews' nits, the Sticky Bomber's rings behind the brim
+(push 6, nit 1) if I touch him again, and the Moonlings' `hop_back` retimed if C3b gives them a `hopMs` other than 300.
+
+## Push 7 (bf4027fe): the Moonlings' `hop_back` and the Strafer's `strafe`
+
+Merged `origin/main-ipy06f` at `6f5bd1ed` first (push 6's PASS). Both cards are Cosmic and no drop gives them a
+signature in the content yet (drop 3's Future part is not in `drop3.ts`), so both clips go on `<slug>.sig.x`, the
+sheet for poses no drop owns, and keep the `cosmic` family.
+
+| Item | What I did |
+|---|---|
+| Moonlings `hop_back` | 6 frames, [40, 50, 70, 70, 60, 60] ms = 350 ms, a cut-in like the Voltigeurs' (the view plays it on the sim's `backstep`; the arc, stretch, squash and dust are the view's `unitLeap`). A startled hop: a deep squat with the eyes wide, the legs whip straight, the knees come up under the round belly with the arms out front for balance (the antennae trail on their own springs), the legs reach down and it lands in a squat with the cheeks puffed, ready to spit. Timed for the only Backstep hop the content has, drop 2's 300 ms (landing frame at 290 ms); if C3b gives the Moonlings another `hopMs`, I retime it. A first version flung the arms up over the face and barely lifted the knees; the second keeps the face clear and tucks the knees so the silhouette changes. Sheet `cosmic/moonlings.sig.x`, 18,079 bytes = 17.7 KB (HD 44.6 KB). |
+| Strafer `strafe` | 13 steps, [150, 200, 200, 200, 300, 350, 350, 250, 90, 60, 90, 90, 80] ms, impact on step 8 at 2000 ms (the Dive's `telegraphMs`), `holdStep` 5. It is the Dive Bomber's `dive` for the strafe shape: the view plays it with `impactAtMs` = the time left to the sim's strike, so the first burst lands on the strike tick, and `poseTimeline` (push 5) handles a late start. The lock, the barrel roll in (attack B's roll frames), the held dip, two bursts of the twin lasers and the kick are the attacks' own frames; only the roll-out and the wobbling dive are new pixels. Sheet `cosmic/star_fighter.sig.x`, 6,923 bytes = 6.8 KB (HD 15.9 KB). |
+| View | `signatureFeel3.updateDives` picks the clip by the dive's shape (`strafe` or `dive`), so a strafer never plays a bomber's `dive`; without its own clip it keeps the fallback pitch. `strafe` joins the four pose lists. Tests: `signatures3.test.ts` (a Strafer with `strafe` plays it once, timed to the strike, and does not pitch; a bomb plays `dive`; a strafe with only `dive` plays nothing and pitches; both fail without the change) and `kneelShot.test.ts` (the installed `strafe` through the real adapter: on time it opens on the lock and bursts at 2000 ms, 500 ms late it opens on the held dive and still bursts on time). |
+| Seen at game scale | `sigfx/dive` at 844x390 and 1280x720: the roll and the nose-down read as the Strafer slides over its strip, the stitch follows the burst. The Moonlings in a local copy of `sigfx/backstep` with the Voltigeurs swapped for a Moonling (not committed), 844x390: the tuck in the air and the squat landing read. Evidence: `docs/reports/d3-art/strafer-strafe-scene-844.jpg`, `strafer-strafe-preview.jpg` (attack 0 and 4, then the clip), `moonlings-hop-back-scene-844.jpg`, `moonlings-hop-back-preview.jpg`. |
+
+Core and `.x` sheets of both units are byte-identical after the re-render; `cosmic.json` only gains the `hop_back` and
+`strafe` rows (walked as JSON). check_timing passes (898 sheets).
+
+**Checks:** typecheck and lint clean; the whole suite 600 files, 11601 passed, 3 skipped; `npm run build` clean.
+
+**Next, unless told otherwise:** the Drone Carrier `deck` anchor, then the Dish Crawler's `aim` with a request to VIEW:
+I found no code that plays an `aim` pose (the Ghillie Sniper's on its pose sheet is not played either; the aimed shot's wind-up today is the attack's own held step).
 
 ## Push 6 (e8354101): the Sticky Bomber's `detonate`
 

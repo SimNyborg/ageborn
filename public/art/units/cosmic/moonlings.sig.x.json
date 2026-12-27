@@ -1,0 +1,408 @@
+{
+ "frames": {
+  "moonlings_hop_back_00": {
+   "frame": {
+    "x": 108,
+    "y": 2,
+    "w": 55,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 89,
+    "w": 55,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_00_team": {
+   "frame": {
+    "x": 205,
+    "y": 95,
+    "w": 42,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 125,
+    "w": 42,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_01": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 48,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 70,
+    "w": 48,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_01_team": {
+   "frame": {
+    "x": 167,
+    "y": 95,
+    "w": 34,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 110,
+    "w": 34,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_02": {
+   "frame": {
+    "x": 2,
+    "y": 116,
+    "w": 52,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 65,
+    "w": 52,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_02_team": {
+   "frame": {
+    "x": 115,
+    "y": 156,
+    "w": 33,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 104,
+    "w": 33,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_03": {
+   "frame": {
+    "x": 58,
+    "y": 114,
+    "w": 53,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 67,
+    "w": 53,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_03_team": {
+   "frame": {
+    "x": 205,
+    "y": 149,
+    "w": 34,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 107,
+    "w": 34,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_04": {
+   "frame": {
+    "x": 54,
+    "y": 2,
+    "w": 50,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 95,
+    "y": 70,
+    "w": 50,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_04_team": {
+   "frame": {
+    "x": 115,
+    "y": 97,
+    "w": 38,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 113,
+    "w": 38,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_05": {
+   "frame": {
+    "x": 167,
+    "y": 2,
+    "w": 59,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 91,
+    "w": 59,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  },
+  "moonlings_hop_back_05_team": {
+   "frame": {
+    "x": 152,
+    "y": 156,
+    "w": 43,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 127,
+    "w": 43,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 201
+   },
+   "anchor": {
+    "x": 0.49791,
+    "y": 0.85572
+   }
+  }
+ },
+ "animations": {
+  "hop_back": [
+   "moonlings_hop_back_00",
+   "moonlings_hop_back_01",
+   "moonlings_hop_back_02",
+   "moonlings_hop_back_03",
+   "moonlings_hop_back_04",
+   "moonlings_hop_back_05"
+  ],
+  "hop_back_team": [
+   "moonlings_hop_back_00_team",
+   "moonlings_hop_back_01_team",
+   "moonlings_hop_back_02_team",
+   "moonlings_hop_back_03_team",
+   "moonlings_hop_back_04_team",
+   "moonlings_hop_back_05_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "moonlings.sig.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 224
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.moonlings",
+   "name": "Moonling",
+   "heightLu": 64,
+   "widthLu": 34.6,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    119.0,
+    172.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     62
+    ],
+    "hitCenter": [
+     0,
+     30
+    ],
+    "muzzle": [
+     16,
+     44
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "moonlings",
+   "poseSheet": "sig",
+   "drop": null,
+   "clips": {
+    "hop_back": {
+     "frames": 6,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      40,
+      50,
+      70,
+      70,
+      60,
+      60
+     ],
+     "durationMs": 350,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        21.2,
+        33.4
+       ],
+       [
+        9.6,
+        48.0
+       ],
+       [
+        11.2,
+        50.0
+       ],
+       [
+        12.8,
+        47.6
+       ],
+       [
+        15.0,
+        43.4
+       ],
+       [
+        22.2,
+        31.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   }
+  }
+ }
+}
