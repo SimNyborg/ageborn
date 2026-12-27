@@ -87,21 +87,43 @@
   }
 }
 
-/* A narrow tile: the icon steps aside so the figure has the whole width, and a gain drops under the figure instead
-   of running into the next tile; a number is never cut. */
-@container keystat (max-width: 120px) {
+/* A narrow tile (an 844 x 390 phone, with or without a notch: 100-120 px inside the padding; the query reads the
+   content box): the figure takes the whole width and the icon steps down beside the label, smaller, so the stat keeps
+   its picture and a number is never cut; a gain drops under the figure instead of running into the next tile. */
+@container keystat (max-width: 134px) {
+  .ui-keystat__icon {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    padding-top: 1px;
+  }
+
+  .ui-keystat__icon .ui-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ui-keystat__value {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .ui-keystat__label {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+
+/* The narrowest tile (a 667 px phone: about 86 px inside the padding): the label needs the whole width too, so the
+   icon steps aside. */
+@container keystat (max-width: 96px) {
   .ui-keystat__icon {
     display: none;
   }
 
-  .ui-keystat__value,
   .ui-keystat__label {
     grid-column: 1 / -1;
-  }
-
-  .ui-keystat__value {
-    flex-wrap: wrap;
-    row-gap: 0;
   }
 }
 

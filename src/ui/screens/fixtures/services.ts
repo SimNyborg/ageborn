@@ -55,6 +55,8 @@ export function createPreviewServices(o: {
   log?: PreviewLog;
   /** The leaderboard switched on, with a fixture board (queue item 41). */
   board?: BoardUi;
+  /** The battle never begins, so a VS stays up to be looked at or shot (the screens page's `&hold=1`, darkMode.spec). */
+  hold?: boolean;
 }): UiServices {
   const { save, content, router } = o;
   const store = new InMemorySaveStore();
@@ -136,6 +138,7 @@ export function createPreviewServices(o: {
     },
     beginBattle(req, opponent) {
       log('beginBattle', req, opponent);
+      if (o.hold) return;
       const r = fixtureResult(content, 'win');
       router.reset({ id: 'home' });
       router.go({ id: 'result', info: { ...r, request: req, input: { ...r.input, opponent } } });

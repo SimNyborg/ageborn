@@ -11,6 +11,9 @@ import { midGameSave, newPlayerSave } from '../fixtures/saves';
 import { searchDelayMs } from '../home/ranked';
 import { VS_MS } from '../vs/VsScreen';
 import { REWARD_STEP_MS } from '../model/result';
+import { createRouter } from '../../router';
+import { createPreviewServices } from '../fixtures/services';
+import { signal } from '@preact/signals';
 import { input, keydown, text, type FakeElement } from './dom';
 import { flush, mount, type Mounted } from './harness';
 import { act } from 'preact/test-utils';
@@ -808,6 +811,16 @@ describe('VS (2 s, skippable)', () => {
     m.click('[data-screen="vs"]');
     flush(() => vi.advanceTimersByTime(VS_MS * 2));
     expect(calls('beginBattle')).toHaveLength(1);
+  });
+
+  it("the preview's `hold` keeps the VS up (the screens page's &hold=1, darkMode.spec)", () => {
+    const vs = { id: 'vs' as const, request: fixtureRequest('player'), opponent: fixtureOpponent(content, 'player') };
+    for (const hold of [true, false]) {
+      const router = createRouter({ id: 'home' });
+      router.go(vs);
+      createPreviewServices({ save: signal(midGameSave(content)), content, router, hold }).beginBattle(vs.request, vs.opponent);
+      expect(router.current.value.id).toBe(hold ? 'vs' : 'result');
+    }
   });
 });
 

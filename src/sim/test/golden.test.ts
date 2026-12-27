@@ -442,7 +442,9 @@ describe('golden replays (B13)', () => {
       });
     }
     expect(have).toEqual({ creditedDecay: true, uncreditedDecay: true, towerSilenced: true, heavyBreaksFort: true, scaffoldDestroyed: true, contactCapped: true, siegeSwitch: true });
-  });
+    // Three whole matches: under 5 s alone, 7 s and more on a busy runner (R5 review R7), so a budget of its own as
+    // release review D2 gave the other whole-match tests (it overrides --testTimeout).
+  }, 120_000);
 
   it('15-last-base covers Last Base Standing (A2.10.1): every step, the rope on one side, an end with no Bell', () => {
     const sc = SCENARIOS.find((x) => x.name === '15-last-base');
@@ -455,7 +457,8 @@ describe('golden replays (B13)', () => {
     expect(crumbled.some((e) => e.side === 0)).toBe(true);
     expect(sim.state.outcome?.reason).toBe('baseDestroyed');
     expect(events.some((e) => e.e === 'phaseChanged' && e.phase === 'siege')).toBe(true);
-  });
+    // A whole match to the last base: 6-8 s on a busy runner against vitest's 5 s default (R5 review R7; as D2).
+  }, 120_000);
 
   it('16-squad-summon-lane covers the X0 kinds: squad spawns, summons, a dizzy roar and lane casts on both sides', () => {
     const sc = SCENARIOS.find((x) => x.name === '16-squad-summon-lane');

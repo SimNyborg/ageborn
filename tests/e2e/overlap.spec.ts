@@ -12,7 +12,8 @@
  * page and size where it shows; that test fails when the entry no longer matches there, so a fixed finding leaves the
  * list.
  *
- * Item 60: the splash is centred and fits an upright phone, and a battle turned upright shows one cover and pauses.
+ * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
+ * fits (R5 review R1), and a battle turned upright shows one cover and pauses.
  */
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
@@ -202,7 +203,8 @@ test.describe('the game held upright (item 60)', () => {
         const sp = box('#splash .sp');
         const word = box('#splash .sp-word');
         const turn = box('#splash .sp-turn');
-        return { left: sp.left, right: sp.right, centre: (word.left + word.right) / 2, wl: word.left, wr: word.right, turnW: turn.width, vw: innerWidth };
+        const turnDisplay = getComputedStyle(document.querySelector('#splash .sp-turn')!).display;
+        return { left: sp.left, right: sp.right, centre: (word.left + word.right) / 2, wl: word.left, wr: word.right, turnW: turn.width, turnDisplay, vw: innerWidth };
       });
       await ctx.close();
       expect(Math.abs(r.centre - r.vw / 2), 'the wordmark is centred').toBeLessThanOrEqual(2);
@@ -210,12 +212,52 @@ test.describe('the game held upright (item 60)', () => {
       expect(r.wr, 'the wordmark ends on screen').toBeLessThanOrEqual(r.vw);
       expect(r.left, 'the lockup is not pushed off to one side').toBeGreaterThanOrEqual(-1);
       expect(r.right).toBeLessThanOrEqual(r.vw + 1);
+      expect(r.turnDisplay, 'the turn-your-phone glyph shows upright').toBe('block');
       expect(r.turnW, 'the turn-your-phone glyph shows').toBeGreaterThan(40);
     });
   }
 
+  // R5 review R1: `#splash svg` outranked the rule that hides the glyph, so every sideways load showed a giant upright
+  // phone and pushed the emblem off the top. Sideways, the splash is the lockup and the march only.
+  for (const [w, h, phone] of [
+    [844, 390, true],
+    [1280, 720, false],
+  ] as const) {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      test(`sideways at ${w}x${h} (${reducedMotion}) the splash has no turn-your-phone glyph and fits`, async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, reducedMotion });
+        const page = await ctx.newPage();
+        await page.route('**/*.js', (r) => r.abort());
+        await page.route('**/*.tsx', (r) => r.abort());
+        await page.goto('./', { waitUntil: 'load' });
+        const r = await page.evaluate(() => {
+          const el = (sel: string) => document.querySelector(sel)!;
+          const box = (sel: string) => el(sel).getBoundingClientRect();
+          const sp = box('#splash .sp');
+          const emblem = box('#splash .sp-emblem');
+          return {
+            turn: getComputedStyle(el('#splash .sp-turn')).display,
+            line: getComputedStyle(el('#splash .sp-line')).display,
+            spTop: sp.top,
+            spBottom: sp.bottom,
+            emblemTop: emblem.top,
+            vh: innerHeight,
+          };
+        });
+        await ctx.close();
+        expect(r.turn, 'the turn-your-phone glyph is hidden sideways').toBe('none');
+        expect(r.line, 'the turn line is hidden sideways').toBe('none');
+        expect(r.emblemTop, 'the emblem starts on screen').toBeGreaterThanOrEqual(0);
+        expect(r.spTop, 'the lockup starts on screen').toBeGreaterThanOrEqual(0);
+        expect(r.spBottom, 'the lockup ends on screen').toBeLessThanOrEqual(r.vh);
+      });
+    }
+  }
+
   test('a battle turned upright shows one cover and pauses; sideways again the pause menu waits and Resume runs it', async ({ browser }) => {
-    test.setTimeout(120_000);
+    // A busy runner (load 44-62 on 4 cores) took over 90 s to get a quick battle running, as the album specs did, so
+    // the start gets 240 s of its own and the whole test 300 s (R5 review R6; release review D2's pattern).
+    test.setTimeout(300_000);
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto('./?dev=1&game=1&quick=short');
@@ -224,7 +266,7 @@ test.describe('the game held upright (item 60)', () => {
       const w = (window as unknown as { __agebornDev?: { controller: { route: { peek(): { id: string; battle?: { session: { status: { peek(): string } } } } } } } }).__agebornDev;
       const r = w?.controller.route.peek();
       return r?.id === 'battle' && r.battle?.session.status.peek() === 'running';
-    }, null, { timeout: 90_000 });
+    }, null, { timeout: 240_000, polling: 500 });
     const covers = () =>
       page.evaluate(() =>
         ['#splash', '.ab-rotate', '.ui-rotate'].flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)]).filter((e) => {
@@ -233,14 +275,22 @@ test.describe('the game held upright (item 60)', () => {
         }).length,
       );
     expect(await covers(), 'no cover while sideways').toBe(0);
+    // the cover's line is an alert (as the RotateOverlay it replaced), empty while sideways (R5 review R5)
+    const line = () => page.evaluate(() => {
+      const el = document.querySelector('#splash .sp-line');
+      return { role: el?.getAttribute('role') ?? null, text: el?.textContent ?? '' };
+    });
+    expect(await line()).toEqual({ role: 'alert', text: '' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(covers, { message: 'exactly one cover upright' }).toBe(1);
+    await expect.poll(line, { message: 'upright, the alert says why' }).toEqual({ role: 'alert', text: 'Turn your screen sideways' });
     await expect.poll(() => dev('return r.battle.session.status.peek();')).toBe('paused');
     const tick = await dev('return r.battle.session.sim.state.tick;');
     await page.waitForTimeout(1500);
     expect(await dev('return r.battle.session.sim.state.tick;'), 'the battle does not run under the cover').toBe(tick);
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(covers).toBe(0);
+    expect((await line()).text, 'sideways again, the line empties for the next turn').toBe('');
     expect(await dev('return r.battle.session.status.peek();'), 'sideways again, the battle stays paused').toBe('paused');
     await expect(page.getByTestId('pause'), 'the pause menu waits for Resume').toBeVisible({ timeout: 15_000 });
     const held = await dev('return r.battle.session.sim.state.tick;');

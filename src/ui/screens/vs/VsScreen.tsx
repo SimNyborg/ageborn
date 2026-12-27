@@ -253,7 +253,7 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           ) : null}
           {/* 2.6: trophies only once the Ladder is open; no plan level in the scripted first matches. */}
           {featureOpen(s, content, 'ladder') ? (
-            <span class="vs__row">
+            <span class="vs__row vs__row--stat">
               <TrophyIcon size={20} />
               {formatInt(s.trophies.current, locale)}
               {online ? (
@@ -299,7 +299,7 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
                 {t(foeRank.nameKey)}
               </span>
             ) : null}
-            <span class="vs__row">
+            <span class="vs__row vs__row--stat">
               <TrophyIcon size={20} />
               {formatInt(online.trophies, locale)}
               <span class={`vs__arena${foeRank ? ' vs__arena--ranked' : ''}`}>{t('ui.home.arenaN', { n: online.arena })}</span>

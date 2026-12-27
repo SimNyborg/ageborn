@@ -6425,3 +6425,119 @@ This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" ab
   is gone. Tests now hold the Momentum arm with a synthetic charger that is nothing else, and the direction loop adds
   the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
 - **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.
+
+## R5 release review fixes (R5-FIX; 2026-12-26)
+
+R1/R8, R2-R7, R10-R14 and R16 of the R5 review; details in each commit's message. R15 (the overlap gate never sees
+the battle flow) and R17 (drop 3's view code in the eager bundle) are left to other work.
+
+- **Splash rules that hide or show a part of the lockup name `#splash`**, so they outrank `#splash svg`; the turn
+  glyph and its line show only in the upright query, and overlap.spec checks the sideways splash at 844x390 and
+  1280x720 with and without reduced motion.
+- **One New label everywhere** (docs/requests/fix55-ui-new-markers.md applied): paper `--ui-new`, ink text, the ink
+  rim, sentence case, on card tiles, Customize and General tiles, the tab dot and Home's "Unlocked". The Capsule
+  show's stamps stay in capitals.
+- **A switch's off track is a mid slate fill (#66708a) inside the ink rim**, about 3.4:1 on the panels (WCAG 1.4.11):
+  a fill, not an edge, so the frame stays the one ink rim.
+- **A narrow key-stat tile keeps its icon beside the label** (content box up to 134 px: the 844x390 phones), so the
+  figure has the whole width and is never cut; only the 667 px phones' tiles (about 86 px) drop the icon. The
+  container query reads the content box, so its thresholds are content widths.
+- **The odds sheet says the retired tiers in one note**, the names joined by the locale's list format through the
+  one `campaign.odds.bagRetired` string ("Jade and Platinum slots ... open as Silver and Aeon").
+- **The upright cover's line is an alert written each time the screen turns upright** (src/app/coverLine.ts), 180 ms
+  after the cover shows and emptied while sideways, so readers that skip a hidden-to-shown flip still announce it; it
+  follows `i18n.onChange`.
+- **The plate's deck switch measures in the names layout without painting it** (`deckNamesCut`), on names, lit deck,
+  variant and plate size (ResizeObserver) and once the faces are ready.
+- **A tray card's number key sits under its cost**, and **the Council's narrow layout starts under 760 px of safe
+  width** (was 740), so 844x390 with a notch (750 px) keeps the close button inside the safe area.
+- **The VS trophies rows wear the epithet's ink outline** (F7's treatment), through a `vs__row--stat` class, so the
+  AI foe's chips row keeps its plates as they are.
+- **The rims gate also catches the padding-box/border-box gradient rim** under a see-through border (shorthand or
+  `background-clip` list, the border colour read in the rule or its base rule).
+- **Whole-match tests carry their own budgets** (the upright battle e2e 300 s with 240 s to start; three sim tests
+  120 s), as release review D2 set for the others; no golden file moved.
+
+### Round 2 (the R5-FIX review's FIX item and nits)
+
+- **The rims gate works out each background layer's clip as the browser does**: the layer's own box keyword in the
+  `background` shorthand (the second of two), else the matching entry of a later `background-clip` (or
+  `-webkit-background-clip`; one before the shorthand is reset by it), else border-box. It refuses a gradient layer
+  clipped to the border box under a drawn layer clipped to the padding or content box, or a gradient clipped to
+  `border-area`, under a see-through border; a state rule is read over its plain base rule (paint, clip and border may
+  sit in either). Rings cut by a mask (fort.css's scaffold progress ring) are outside this gate.
+- **A tray card's number key is a narrow cap on the card's left edge under the cost pill**, half in the gap to the next
+  card, at every size. It sits beside the card button in the slot (outside the card's clipped box), is aria-hidden (the
+  card's label names the card) and carries `data-badge`, so the overlap collector reads it as a corner badge (F3).
+  Hanging it under the card was tried and dropped: a tray leaves 4-9 px below its cards, and the cap ran 2-3 px off the
+  screen at 932x430 and 1280x720.
+- **darkMode.spec holds the online VS** (its 2.6 s start timer never fires in that page) and checks the VS is still up
+  when it is shot, so both runs compare the VS and not the Result.
+- **The deck switch's re-measure is tested in the component** (the lit deck changing, and the plate's ResizeObserver),
+  with the fake DOM given a layout; the dead `column-gap` rule in keyStats.css's container query is gone (a container
+  query never styles the container itself).
+
+### Round 3 (the R5-FIX review's F1 and nits)
+
+- **The tray's one-letter keys share one narrow cap** (the cards' 1-7, Council's G, Evolve's E): 19 px square, 15 px on
+  phones, still 11 px type (the round-2 card cap was 10 px, under the HUD's floor). G and E sit on their buttons'
+  shoulders, 2 px inside the box, instead of hanging 6-8 px past it: card 1's key reaches into the tray's gap after the
+  cluster, and the 27 px E hung over it there ("E1": 4-5 px wide at 844x390 with and without a notch, 667x375 and
+  740x360, and 4 px at 1024x600, which the review did not measure). The cards' keys stay where round 2 put them, so card
+  1 matches its row and keeps its clearance from the wait pill; the caps now keep 3 px or more apart at every size.
+  Rejected: moving only card 1's key inside its card (it then sat on the wait pill at 844x390) and widening the tray's
+  gap (a pixel off every card, at the name box's floor on a notched iPhone). hud.spec checks every visible key cap in
+  the tightest tray at eight sizes and a notch: no two touch, each inside the screen.
+- **The rims gate judges a state rule against its base rule in any sheet** (the sheets share one document), with the
+  rules looked up by class so the whole run stays linear.
+- **The screens page's `&hold=1` keeps the preview's battle from beginning**, so a VS stays up; darkMode.spec uses it
+  instead of stopping every 2.6 s timer in the page.
+- **Every New label has the kit tag's corner** (`--ui-r-tag`, 6 px): card tiles, Customize and General tiles (they
+  were pills) and Home's "Unlocked".
+
+### Round 4 (the R5-FIX review's K1 and nits)
+
+- **On narrow rows a card's key hangs under the card's bottom-left corner** (the cards' container 400 px or narrower,
+  cards under about 53 px: seven cards on phones up to 852 px wide and in a 1024x600 window, four on phones up to 740 px
+  wide). Round 3's entry missed that on these rows the key on the card's left edge sat on its own card's wait pill:
+  5-8 px with four cards at 667x375, up to 12 px with seven, where the cap hid the first digit ("14s" read "4s"), 1-4 px
+  at 1024x600 and 1-2 px at 844x390 with seven. The key stays half in the gap before the card: just under it where the
+  tray's margin under the cards holds the cap (12-35 px on these rows), else as low as the tray allows, 1 px above its
+  foot, which at 844x390 and 852x393 with seven cards puts the cap's top 3-4 px up the card's foot, on its border and
+  under the name's line. Wider rows keep the round-2 spot beside the pill (1.5-3.5 px from a two-digit wait on phones
+  and at 1024x600, 14 px or more at 1280x720): their margin can be 6 px, which is why round 2 dropped "under the card"
+  everywhere. Rejected: pushing the pill aside while keys show (a 29-48 px card has no room beside a 30 px pill) and
+  drawing the pill over the cap (the two would still merge). hud.spec checks every key cap against every visible wait
+  pill as well as every other cap, with a card queued and the gold spent on card 1 at each size so a two-digit wait
+  shows: the tightest tray at eight sizes and a notch, and a four-card tray at 667x375, 740x360, 800x360 and 844x390.
+  On round 3's CSS both tests fail at 667x375 (-11.7 px and -8 px).
+- **Council's G sits on the button's outer (top-left) shoulder**, the mirror of Evolve's E, so the green "upgrade
+  ready" dot keeps the top-right shoulder to itself (there the G covered 8-12 px of its 18).
+- **Customize and General's New labels take the kit tag's ring, weight and size** (theme.css `.ui-tag--new`: a 1.5 px
+  inset ink ring, weight 800, `--ui-fs-tag` on `--ui-lh-tag`), as card tiles and Home's "Unlocked" do; they had a 2 px
+  border, weight 900 and 11 px type.
+
+### Round 5 (the R5-FIX review's K1b and nits)
+
+- **At desktop heights a card's key also hangs under cards narrower than 56 px** (a HUD 500 px tall or more, the cards'
+  container 440 px or narrower: seven cards in windows up to about 1110 px wide, four up to about 1000 px). Round 4's
+  400 px threshold was sized for the phone's 15 px cap and 4-5 px gap; with desktop's 19 px cap and 8 px gap it meant
+  50 px cards, so from 50.6 to 55 px the cap on the card's edge touched or covered a two-digit wait ("310s" at
+  1076x720) and the first letters of the name. The phone threshold is unchanged. The 128 px tray leaves 27 px or more
+  under cards that narrow, so the cap hangs 1 px under the card, clear of the name. Written as a nested container
+  query (`@container hud (min-height: 500px)` around `@container hudcards (max-width: 440px)`), the hung top shared by
+  both thresholds through `--hud-card-key-hung`; the build keeps the nesting.
+- **On narrow cards the wait pill is 4 px a side, not 6** (the cards' container 455 px or narrower, where the cost pill
+  already drops to 3 px): "88s" is 26 px wide, not 30. The rows just past each threshold keep the key on the card's
+  edge, and there the cap kept only 1-2 px from a two-digit wait on phones (seven cards at 868-899 px wide, four at
+  800-812 and 824-836), where "3 18s" nearly read "318s". They now keep 2.8 px or more, desktop rows 3 px or more.
+  Rejected: a higher phone threshold (the hung cap then rises into the name's letters on 54-56 px cards, whose margin
+  is 9-10 px under a 15 px cap) and moving the edge cap left (it would sit on the neighbouring card's border).
+- **hud.spec's key tests** now fail a cap within 2 px of a wait (was 1 px) and add 880x390 and 1080x720 to the tightest
+  tray and 980x600 to the four-card tray. On round 4's CSS they fail at 880x390 (1.6 px) and 800x360 (1.5 px); with
+  only the new desktop sizes, at 1080x720 (-0.3 px) and 980x600 (0.1 px).
+- **Customize and General's New labels match the card tile's label to the pixel**: 16 px tall, 5 px a side and the
+  same soft drop shadow, besides the ring, weight and type size round 4 gave them (they were 14 px tall on phones with
+  6 px sides). Round 4's entry wrongly said card tiles use `--ui-lh-tag`; theirs is a fixed 16 px.
+- **Left for another round:** desktop-height windows narrower than about 860 px squeeze the tray's cards to 9-19 px
+  (800x600), where caps, waits and costs overlap with or without keys; the review lists it as pre-existing.

@@ -180,6 +180,76 @@
   animation: hud-pop var(--ui-dur-micro) var(--ui-ease-back);
 }
 
+/* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap
+   before the card, so it covers the art's margin and not the unit's face (inside the card under the pill it sat on the
+   face of a phone's small card; at the pill's own corner it was hidden). It sits beside the card button in the slot
+   (Tray.tsx), outside the card's clipped box, and reaches across the gap exactly. Card 1's cap reaches into the tray's
+   gap after the cluster, which is why Evolve's E sits inside its button (below). Narrow rows hang it under the card
+   instead (further down). `--hud-card-key-h` is the cap's height: its line (15 px, 11 on phones) and the 2 px rim above
+   and below. */
+.hud-card-slot > .hud-key {
+  --hud-card-key-h: 19px;
+  top: 24px;
+  left: calc(-1 * var(--hud-card-gap));
+  z-index: 6;
+}
+
+/* The tray's one-letter keys (the cards' 1-7, Council's G, Evolve's E) share one narrow cap, 19 px square, 15 px on
+   phones: a 7 px glyph needs no 27 px plate, and a wide E hung 6 px past Evolve over card 1's key ("E1", R5-FIX review
+   F1). Still 11 px, the HUD's floor and every key's size. */
+.hud-card-slot > .hud-key,
+.hud-cbtn .hud-key,
+.hud-evolve .hud-key {
+  min-width: 9px;
+}
+
+@container hud (max-height: 499px) {
+  .hud-card-slot > .hud-key {
+    --hud-card-key-h: 15px;
+    top: 23px;
+  }
+
+  .hud-card-slot > .hud-key,
+  .hud-cbtn .hud-key,
+  .hud-evolve .hud-key {
+    min-width: 7px;
+    padding: 0 2px;
+    line-height: 11px;
+  }
+}
+
+/* Narrow rows: a card too narrow for its key beside its wait pill (the pill is centred) put the key on the pill on the
+   left edge ("14s" read "4s", R5-FIX review K1). There the key hangs under the card's bottom-left corner, in the
+   tray's margin under the cards: just under the card where the margin holds the cap, else as low as the tray allows,
+   1 px above its foot (the cards sit in the middle of the tray's height). A wide row leaves as little as 6 px of margin
+   on a phone, so its key stays on the edge. `--hud-card-key-hung` is that top; the two thresholds below choose it.
+   - Any HUD, sized for phones: cards under about 53 px, a 400 px row (seven cards on a phone up to 868 px wide, four
+     on one up to about 800 px). The margin is 10-35 px; where that is too little for the 15 px cap, its top sits
+     1-6 px up the card's foot (3 at 844 x 390, 5.4 at 868 x 390), on its border, below the name's letters. Past
+     400 px the cap on the edge keeps 2.8 px or more from a two-digit wait (the narrow pill, further down).
+   - Desktop heights (a HUD 500 px tall or more): the cap is 19 px and the gap 8 px, so a 400 px row still meant 50 px
+     cards, and up to 55 px the cap on the edge sat on the wait and on the name's first letters ("310s" at 1076 x 720,
+     R5-FIX review K1b). There cards under 56 px hang the key, a 440 px row (seven cards in a window up to about 1110 px
+     wide, four up to about 1000 px): the 128 px tray leaves 27 px or more under cards that narrow, so the cap hangs
+     1 px under the card, clear of its name. Past 440 px the cap on the edge keeps 3 px or more from the wait. */
+.hud-card-slot > .hud-key {
+  --hud-card-key-hung: min(calc(100% + 1px), calc((var(--hud-tray-h) + 100%) / 2 - var(--hud-card-key-h) - 1px));
+}
+
+@container hudcards (max-width: 400px) {
+  .hud-card-slot > .hud-key {
+    top: var(--hud-card-key-hung);
+  }
+}
+
+@container hud (min-height: 500px) {
+  @container hudcards (max-width: 440px) {
+    .hud-card-slot > .hud-key {
+      top: var(--hud-card-key-hung);
+    }
+  }
+}
+
 /* ---------------------------------------------------------------- denied press (MR-03) */
 
 /* A red flash on the face (120 ms) and a ±4 px shake (the shake runs from the components). */
@@ -1533,6 +1603,13 @@
     width: 14px;
     height: 14px;
   }
+
+  /* and the wait pill is nearly as tight as the cost pill, 4 px a side ("88s" 26 px wide, not 30): where the row is too
+     wide to hang the keys, a key on the card's left edge keeps 2.8 px or more from it, not 1-2 (R5-FIX review of K1).
+     The card's class raises the rule over the base rule further down. */
+  .hud-card .hud-card-wait {
+    padding: 0 4px;
+  }
 }
 
 /* Very narrow cards (under about 50 px, 800 px phones with the Fort button): the class icon sits under
@@ -2262,10 +2339,12 @@
   box-shadow: 0 0 0 1.5px var(--hud-ink);
 }
 
+/* On the button's shoulder, inside its box: card 1's key reaches into the gap on its right, so the E stops 2 px short of
+   the edge and the two caps keep 2 px or more between them at every size (R5-FIX review F1; they met at 6 px out). */
 .hud-evolve .hud-key {
   top: -4px;
   left: auto;
-  right: -6px;
+  right: 2px;
 }
 
 .hud-evolve:active .hud-evolve-disc,
