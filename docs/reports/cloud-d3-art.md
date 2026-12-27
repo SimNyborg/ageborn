@@ -1,6 +1,21 @@
-READY FOR REVIEW 1aa7301d
+READY FOR REVIEW eb87c8d9
 
 # Cloud builder ART-3: report
+
+## Push 9 (eb87c8d9): pushes 7 and 8's FIX, the first use of a pose clip
+
+Merged `origin/main-ipy06f` at `5906a24b` first (the FIX verdicts).
+
+| Item | What I did |
+|---|---|
+| Fix: warm the pose sheets | `signatureClips(def)` in `signatureFeel.ts` names a card's signature one-shots (Dive `dive`/`strafe`, Backstep `hop_back`, Overrun `board_hop`, a fuse `detonate`); `updatePoses` asks `hasPose` for them once per unit when it first sees it, as `setPoses` does for the Kneel. These are VIEW's files: I applied it as the orchestrator's note asked and filed `docs/requests/d3-art-pose-warmup.md` (status: applied) so VIEW has the record. |
+| Fix: latch the dive's clip | `updateDives` decides at the telegraph whether the plane plays its own clip and keeps it for the whole dive (`diveOwn`), so a sheet that lands mid-dive keeps that dive's fallback pitch. |
+| Tests | `signatures3.test.ts`: `hasPose` false at the telegraph and true a tick later: that dive keeps its pitch and plays no clip, the next dive plays `strafe` at its telegraph (fails without the latch); the view asks for `dive` and `detonate` once each when it first sees a Dive Bomber and a Sticky Bomber (fails without the warm-up); `signatureClips` for each signature. |
+| Re-shot, one use each | I read the view's one-shot in the real atlas with a local dev hook (not committed), and checked the frames against the clip strip. `sigfx/dive`: the first strafe plays `strafe` from tick 69 to 117; the frames show the belly-up roll, then the nose down over the strip (`docs/reports/d3-art/strafer-first-strafe-844.jpg`, ticks 70 to 98, 150 ms apart). With the warm-up switched off it plays nothing, as the review found. The first Dive Bomber dive (tick 7), the first Sticky Bomber stick (tick 13) and the first Voltigeurs backstep (tick 13) play their clips. I removed push 7's `strafer-strafe-scene-844.jpg`: it showed the level plane and did not back what I wrote (the nit; my mistake). |
+| The Moonlings | The warm-up reads the card's abilities, and the Moonlings get Backstep only with C3b. In a scene that swaps a Moonling into the backstep events, its first hop is still the generic leap and its second plays `hop_back`. It is warmed like the Voltigeurs once the content carries Backstep. The request says so. |
+| Push 8 nit: the berths | The aft berth moved 8 lu back and 2 up, the fore 2 lu forward and 3 down: aft (-25.5, 84.7) lu from the feet, fore (25.5, 56.1). The composite now shows a clear gap between the drones on the idle and the walk (`drone-carrier-deck-berths.jpg`). |
+
+**Checks:** typecheck and lint clean; the whole suite 601 files, 11636 passed, 3 skipped; `npm run build` clean.
 
 ## Push 8 (1aa7301d): the Drone Carrier `deck` anchor and the Dish Crawler's `aim`
 
