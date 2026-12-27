@@ -207,6 +207,22 @@ export function abilityOf<K extends UnitDef['abilities'][number]['kind']>(def: U
   return undefined;
 }
 
+/**
+ * The one-shot pose clips a card's signature plays on a sim event (drop 2's Backstep `hop_back`, drop 3's Dive `dive`
+ * or `strafe`, Fuse `detonate`, Overrun `board_hop`). Drop-only pose sheets load on a pose's first use, and these clips
+ * start on an instant event, so the view asks for them when it first sees the unit: the sheet is in by the first event.
+ */
+export function signatureClips(def: UnitDef | undefined): string[] {
+  if (!def) return [];
+  const out: string[] = [];
+  const dive = abilityOf(def, 'dive');
+  if (dive) out.push(dive.shape === 'strafe' ? 'strafe' : 'dive');
+  if (abilityOf(def, 'backstep')) out.push('hop_back');
+  if (abilityOf(def, 'overrun')) out.push('board_hop');
+  if (def.attacks.some((a) => a.fuse !== undefined)) out.push('detonate');
+  return out;
+}
+
 /** A War Cry crier (A18.17.3): a drop-1 signature, or a periodic aura that gives statuses. Live content has neither. */
 export function isWarCry(def: UnitDef | undefined): boolean {
   if (!def) return false;
@@ -711,6 +727,8 @@ export class SignatureOverlay {
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
   private readonly poseSent = new Map<number, { stand: string | null; move: string | null }>();
+  /** Units whose signature pose clips the view has asked for (`signatureClips`: warmed when first seen). */
+  private readonly warmed = new Set<number>();
   /** The game ms each charging unit last re-emitted its trail. */
   private readonly trailAt = new Map<number, number>();
   /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
@@ -793,7 +811,7 @@ export class SignatureOverlay {
    * nit 3).
    */
   private warnUnloaded3(): void {
-    if (this.warned3 || (import.meta as { env?: { DEV?: boolean } }).env?.DEV !== true) return;
+    if (!import.meta.env.DEV || this.warned3) return;
     const s = this.state;
     if (s.fuses.size === 0 && s.hands.size === 0 && s.dives.size === 0 && s.coverOff.size === 0 && s.primed.size === 0) return;
     this.warned3 = true;
@@ -1028,6 +1046,10 @@ export class SignatureOverlay {
     for (const u of this.host.units()) {
       if (u.dying) continue;
       const v = u.view as UnitView & PoseView;
+      if (!this.warmed.has(u.id)) {
+        this.warmed.add(u.id);
+        for (const clip of signatureClips(u.def)) v.hasPose?.(clip);
+      }
       let stand: string | null = null;
       let move: string | null = null;
       const role: FormationRole | undefined = u.def?.formation;
@@ -1073,6 +1095,7 @@ export class SignatureOverlay {
       u.view.root.skew.x = next === 0 ? 0 : (-facingOf(u.side) * next * Math.PI) / 180;
     }
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
+    for (const id of this.warmed) if (!this.host.unit(id)) this.warmed.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
     for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
     for (const id of this.lastRoles.keys()) if (!this.host.unit(id)) this.lastRoles.delete(id);

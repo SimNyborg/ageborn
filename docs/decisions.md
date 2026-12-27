@@ -5982,7 +5982,9 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
   `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
   (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
-  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip, and a half whose
+  scene sky hides its clouds does not hold its family's strip (D13 review 2, nit 1: a scene file that arrives after
+  its half changed, as after a big jump, let the strip bake and then kept it while every cloud was hidden).
 - **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
   `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
   The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
@@ -6269,3 +6271,157 @@ From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
   it leaves, and it comes back only with a measured gain.
 - **The direction test allows two Bazookas of slack** (`on.bazooka >= off.bazooka - 2` over 8 seeds), so an unrelated
   content or brain change does not break it; the capped cell still fails it (40 against 46).
+
+### Owner preview, round 3 follow-ups (cloud OWNER-PREVIEW; 2026-12-27)
+
+From `docs/feedback/owner-preview.md` (round 3, review of eaea7a11: PASS, three nits).
+
+- **The run-order guard is loaded only by the preview build, and never compiled into the live build's config.**
+  The reviewer suggested an `await import()` behind `ownerPreview`. Tried and measured: Vite's default config loader
+  bundles the config with rolldown, which follows a literal `import()` too, so a syntax error in
+  `tools/preview/installFirst.ts` still failed the live build. `vite.config.ts` now imports it with a computed
+  specifier (`new URL('./tools/preview/installFirst.ts', import.meta.url)`), which the bundler leaves alone, and Node
+  loads the file natively when the preview builds (type stripping, on by default in Node 22.18 and later; CI uses
+  Node 22). Checked: with a broken guard file the live build still passes, the "configLoader: 'native'" warning is
+  gone, the preview build still fails without the chunk group, and the live build stays byte for byte the same as
+  main-ipy06f dc77e85c (source maps aside). If an old Node ever failed to load the file, only the preview build would
+  fail, and the workflow leaves the preview out.
+- **Verifier step 10 logs reads only until the install has run.** The install renames the IndexedDB factory's
+  methods but keeps the `indexedDB` global, so the probe's getter stayed for the whole page and a later read by a game
+  chunk would have looked like a read before the install. Reads are now logged only until `localStorage` no longer
+  has the probe's getter.
+- Comment and line-length nits: `boot.ts` says "dev and owner preview builds only" for `previewOptions`, and the long
+  `listView` line in `ownerPreviewStorage.ts` and the preview build options in `vite.config.ts` are wrapped.
+
+## Item 15 phase 4a-4b: the Samurai Age's exploit proxies and the bait check harness (MERGE15; WP12 tools; 2026-12-26)
+
+- **Three proxies, roles from fields** (4.10 G5): `mono_draw` (the mono pattern with `draw` troops), `draw_hold` (the
+  Cover troop in front, the First Cut troop in the sixth slot, the Anti-heavy slot kept, held at 800 like `flag_ball`)
+  and `spot_ball` (a Ranged marker, the Long range Rare and the siege range Epic, held at 800). In ages without the
+  cards each plays its baseline-shaped plan. They join only an `exploits --shogun` run (`SHOGUN_PROXIES`), which also
+  adds `short.bronze` and `short.medieval`: plain Short War never reaches the age. Their rows are G5.
+- **Gates:** `mono_draw` the mono row (≤ 35%); `draw_hold` ≤ 45% and within + 2 points of `flag_ball`; `spot_ball`
+  ≤ 45% and within + 2 points of `longrange_ball`, both controls riding along. 4.10 says "in the turtle band" for the
+  two held balls; read as the held balls are since PLAN 10.1 decision 4, a ceiling with no floor.
+- **`draw.off`** joins the kind-off variants (`draw.off`, `draw.off.<card>`): the `draw` ability removed, nothing else.
+  It is the bait check's control arm.
+- **The bait check** (`tools/signatures/firstCut.ts`): four Foot Samurai hold at 450; a Pike Pair, then a Stirrup Spear
+  two seconds later (the bait arm), against the same two in the other order (the plain arm), 200 gold each, the same
+  as the samurai; the same pair on `draw.off`. Gate: (bait − plain with the cut) − (bait − plain without it) ≥ 15
+  points. Cards are read from fields (the First Cut troop, the starter Heavy, the cheapest Common melee Infantry squad
+  with a cost, so never the camp's free levy). The lane runner gained `LaneGroup.delayMs` (a side is not wiped while
+  a group is still to come) and counts cuts, caught cuts and sheathes; set-ups without a delay play as before.
+- **The First Cut does not fire yet.** The sim builds the kind inert (item 15 9.1 step 2: `UnitState.draw` is set at
+  spawn and nothing reads it), so the bait check reports "cannot judge" (`pass: null`) and the exploit rows measure
+  the age with the Foot Samurai as a plain troop: `draw.off` gives the same numbers to the match. The sim's First Cut
+  is item 15's WP2 line (3-4 agent-days, with its goldens and `SIM_VERSION`), not built on this branch.
+- **First measurement** (100 matches a row against tier VII, `--signatures 2 --shogun`): `mono_draw` 1-4% (passes);
+  `draw_hold` 49.5 / 60.0 / 32.0% in `short.bronze` / `short.medieval` / `standard` (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 62 / 67 / 47% (fails ≤ 45%, passes its control row). The controls are high
+  themselves on this content: `flag_ball` 40 / 53.5 / 24% and `longrange_ball` 86 / 83 / 65%, against 33.5 / 28 / 11%
+  and 72 / 71 / 39% on the same drop merged without the age (formats of the same name, but not the same ages).
+  `marks.off` moves no row past its noise, so the Whistle Archer's marks are not the cause. Held balls gain in the
+  age's windows across the board; this is 4e's tuning input, read with the real First Cut in the sim.
+
+## Item 15 phase 4f: the AI's First Cut, book and estimates (MERGE15; WP3; 2026-12-26)
+
+- **The book reads the cut from the ability** (4.8): `SigCard.draw` from the `draw` ability, never an id, and
+  `CardBook.drawActive` when any card has it. A card with the cut alone is a signature card (its `sig` is no longer
+  null); every rule reads named fields, so nothing else keys on that. No content without the age has a Draw card.
+- **The view carries the sim's public `ready`** (`SeenUnit.ready`, from `Observation.units[].ready`), and the counter
+  sample flags a ready Draw troop (`CounterSample.ready`: the flag and the card's `draw` fact both).
+- **A ready Draw troop weighs ×1.5** (`READY_DRAW_WEIGHT_BP`) when the bot scores a big hitter: a melee Heavy, a
+  charger (Momentum), a leaper (a diver), an Epic or a Legendary; other cards score as before, and army totals keep card
+  values (4.8). All tiers, like the charging ×2 it copies.
+- **Not built yet:** the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are
+  scouted (tier VII and up). Both act on `ready`, which the sim does not report while the kind is inert; they come
+  with or after SIM-C3's cut, where matches can measure them (the `strength` rows with and without the hints).
+
+## Item 15 phase 4a-4b, corrected (push 19 FIX; MERGE15; WP12 tools; 2026-12-26)
+
+This replaces three statements of "Item 15 phase 4a-4b" above; the rest of that entry stands.
+
+- **The proxies change only the Samurai Age.** `draw_hold` changes only ages with a First Cut troop and `spot_ball`
+  only ages with a spotter (a Ranged marker that is not the Long range card); every other age plays the baseline plan
+  unchanged. Push 19 claimed this but swapped the Cover troop (`draw_hold`) and added the Long range and siege range
+  cards (`spot_ball`) in every age, so a G5 row over a mixed format read other ages' builds too. A test now checks all
+  three proxies over every age of the content.
+- **The bait check's set-up.** The four Foot Samurai charge (no flag held) and meet the attackers, so in the bait arm
+  they fight the Pike Pair first. Held at 450 with range 18, they stood under the range-70 pikes and never swung at
+  them: the 50-gold pair beat the whole hold untouched, and the check judged the hold's weakness against reach, not
+  the First Cut's counterplay. The gap is 4.10's `cut_bait` 1.5 s (`BAIT_GAP_MS`, which 4c's `cut_bait` takes too), not
+  2 s. A sanity test holds that the Pike Pair alone loses to the four samurai. Unheld and inert, the order already
+  matters: the bait arm scores 72.8% against the plain arm's 51.9% (12 seeds), a 21-point gain the `draw.off` pair
+  shows equally, so the gate's difference is 0 until the cut fires.
+- **The verdict** is a pure function of the two pairs of arms (`baitVerdict`), in integer bp (≥ 1500). It reads `inert`
+  when no cut fires with the cut on, and `invalid` when a cut fires in the `draw.off` arms. `exploits --shogun` prints
+  the check as an info row beside the G5 rows.
+- **Delayed groups** (`LaneGroup.delayMs`) spawn at their own `p` when the delay ends, wherever the fight has moved; a
+  group still to come when the run ends counts with its full HP, fielded and untouched.
+- **The control rows compare whole wars.** `draw_hold`'s weights (`[3, 1, 0, 3, 1, 4, 0]`) and `flag_ball`'s
+  (`[2, 4, 3, 1, 3]`) differ in every age, and so do `spot_ball`'s and `longrange_ball`'s, so "within + 2 of the
+  control" compares two scripts over the whole war, not only the Samurai Age's cards.
+- **Measured again** (100 matches a row vs tier VII, `--signatures 2 --shogun`; `short.bronze` / `short.medieval` /
+  `standard`): `mono_draw` 2.0 / 1.0 / 4.0% (passes); `draw_hold` 51.0 / 60.0 / 29.0% (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 71.0 / 59.0 / 26.0% (fails ≤ 45% twice, passes its control row). The controls
+  are unchanged (`flag_ball` 40.0 / 53.5 / 24.0%, `longrange_ball` 86.0 / 83.0 / 65.0%). With the other ages on the
+  baseline, both held balls drop in `standard` (32 → 29%, 47 → 26%), and `spot_ball` rises in `short.bronze`
+  (62 → 71%): the Samurai Age's spotted ball is stronger than push 19 read, and the age's windows stay 4e's tuning
+  input once the cut fires.
+
+## Item 15 phase 4f, corrected (push 20 FIX; MERGE15; WP3; 2026-12-26)
+
+This replaces the "A ready Draw troop weighs ×1.5" line of "Item 15 phase 4f" above; the rest of that entry stands.
+
+- **A ready Draw troop counts ×1.5 as strong against a big hitter**, read as a discount on the big hitter's counter
+  cell, not as a sample weight: `counterScore` divides a big hitter's cell against a ready Draw troop by 1.5
+  (`drawCell`, `READY_DRAW_WEIGHT_BP` 15,000), and the sample keeps the troop's threat value. f_counter is a weighted
+  mean, so the push 20 weight only pulled a big hitter toward its own cell against the Foot Samurai, which is high for
+  most of them (a Heavy beats Infantry), and raised its score: the opposite of 4.8. Now, with three ready Foot Samurai
+  and a Pike Pair in front, the Stirrup Spear falls from 6,538 to 4,631, the Banner Taker from 6,733 to 4,846, the Gate
+  Mallet from 5,920 to 4,214 and the Lineage Reciter from 6,073 to 4,277, while the Pike Pair, the named answer, stays
+  at 7,195. A test holds the direction.
+- **Big hitters are ground melee troops** (4.8's "Heavy, charger, leaper or Legendary"): a melee Heavy, a charger, a
+  leaper, or a melee Epic or Legendary. Ranged, siege and air troops never step into a samurai's reach, so the Province
+  Breaker, the War Kite and the Mothership do not count (`melee` already leaves out air and support followers).
+
+## Item 15 bait check, the gap (push 21 FIX; MERGE15; WP12 tools; 2026-12-27)
+
+This replaces the gap and the "they fight the Pike Pair first" claim of "Item 15 phase 4a-4b, corrected" above.
+
+- **The bait check spawns the Stirrup Spear 2.5 s after the Pike Pair** (`BAIT_GAP_MS`, which 4c's `cut_bait` takes
+  too), not 4.10's 1.5 s. Unheld, the Pike Pair halts at its reach (70) to poke, and with a 1.5 s spawn gap the faster,
+  wider Heavy walks past it and reaches the samurai first: in 12 of 12 seeds every samurai opened on the Spear, so the
+  bait arm was the plain arm again. From 1.75 s the samurai open on the pikes in every seed (36 of 48 samurai; the
+  other 12 are hit by a pike first and open on the Heavy when it comes), and the same holds to 3 s. 2.5 s sits 0.75 s
+  clear of the threshold; 4.10's "1.5 s ahead" is read as the intent (the pikes meet the samurai first), which a 1.5 s
+  spawn gap does not deliver.
+- **A test pins the order:** the lane runner records each side's first target card and each unit's opening target
+  (`LaneRun.firstTarget`, `openedOn`). In the bait arm the samurai's first swing targets the Pike Pair, and more
+  samurai open on it than on the Heavy, in all 12 seeds at 2.0, 2.5 and 3.0 s; in the plain arm they open on the Spear
+  and none on the pikes.
+- **Inert gain re-measured** (12 seeds): bait arm 64.8% against the plain arm's 43.6%, a 21.2-point gain the `draw.off`
+  pair shows equally, so the gate's difference stays 0 (`inert`) until the cut fires.
+
+## Item 15 bait check and First Cut rule, corrected (push 23 FIX 1, push 22 and 23 nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" above.
+
+- **Which samurai open on the Heavy.** In the bait arm three of the four samurai open on the Pike Pair and the fourth
+  opens on the Stirrup Spear, in every seed at 2.5 s (72 of 96 and 24 of 96 over seeds 1-24). The 12 of 48 that a
+  pike hits first are among those that open on the pikes; the samurai that opens on the Heavy takes no hit before its
+  swing. So once the cut fires, one ready cut a seed still reaches the Heavy in the bait arm, and the bait takes three
+  of the four cuts off it, not all four. That is still a fair bait (the opening is the pikes'), and the test now pins
+  the split: `openedOn` is `{ pike_pair: 3, stirrup_spear: 1 }` in the bait arm and `{ stirrup_spear: 4 }` in the plain
+  arm, in all 12 seeds at 2.0, 2.5 and 3.0 s.
+- **The threshold is between 1.60 and 1.65 s**, not at 1.75 s (1.75 s was a sampled step). Measured over seeds 1-24:
+  at 1.60 s all 96 samurai open on the Spear, at 1.65 s 72 open on the pikes. 2.5 s sits about 0.85 s clear. Every
+  samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens on the Heavy in 23 of 24 seeds); the gap stays
+  at 2.5 s and does not chase that second threshold.
+- **Big hitters: ranged and air, not siege.** `bigHitter` needs `melee`, which leaves out forts, air, support
+  followers and attacks from `meleeRangeLu`. Melee siege troops count, the `siegeOnly` Wall Miners and Battering Ram
+  among them: a siege troop still swings at a troop that blocks it (`targeting.ts`), so a samurai in its way meets its
+  first swing with the cut. The fort check in `bigHitter` was dead (the book already sets `melee` false for forts) and
+  is gone. Tests now hold the Momentum arm with a synthetic charger that is nothing else, and the direction loop adds
+  the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
+- **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.

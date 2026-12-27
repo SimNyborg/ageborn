@@ -20,6 +20,8 @@ per 8-step cycle, the road wheels turn the same distance; the sim's 1.75 s wind-
             onto its rear road wheels
   hit       vehicle: the hull bounces on its suspension, sparks
   die       D7 wreck: the dish arm snaps and the dish drops, the hull sags nose-down, smoke, X eyes
+  aim       (signatures drop 3, Aimed Shot; a pose sheet) THE HELD CHARGE: the dish tilted on its target and the
+            ball of light pulsing at the spike, A's held extreme and its partner reused (no new pixels)
 """
 import math
 
@@ -151,6 +153,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -185,6 +188,15 @@ def _detail(rig):
         g.lathe([(0, -0.5), (3.15, -0.45), (3.15, 0.45), (0, 0.5)], tuple(ci - 0.5 * di for ci, di in zip(c, d)),
                 tuple(ci + 0.5 * di for ci, di in zip(c, d)), segs=16)
     rig.part("arm", g, FW.GUN_LT, finish="metal", outline=0.4)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the hull side; the hardlight vane on the deck behind the dish as its finial; the hardlight ribbons
+    from the back of the hull"""
+    rig.mark_spot_at("token", "hull", -10.0, 24.0, 12.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (-14.0, -2.0, 35.0), 21.0, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -34.0, 32.0, 20.0, 10, "hardlight", turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -337,4 +349,7 @@ def clips():
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    # aim (signatures drop 3, Aimed Shot: the long hold, as the Ghillie Sniper's; a pose sheet, pipeline.POSE_CLIPS): A's
+    # held charge and its partner frame (the hold loop's two steps), slowed to a calm pulse while it waits on its target
+    aim = M.clip("aim", [_a_pose(2), _a_pose(3)], [260, 200], loop=True, reuse={0: ("attack", 2), 1: ("attack", 3)})
+    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684) + [aim])

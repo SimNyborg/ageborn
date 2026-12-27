@@ -110,6 +110,9 @@ export const isBackstep = (u: UnitDef): boolean => u.abilities.some((a) => a.kin
 /** Tunnel (A18.17.17): spawned on Charge it travels underground and surfaces at the enemy gate. */
 export const isTunneler = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'tunnel');
 
+/** A First Cut troop (item 15 4.2, the Samurai Age's Foot Samurai): the `draw` ability. */
+export const isDraw = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'draw');
+
 /** Overrun (A18.17.17): small and medium unbraced enemies do not block it; it tramples them. */
 export const isOverrun = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'overrun');
 

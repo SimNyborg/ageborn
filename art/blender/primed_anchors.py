@@ -51,16 +51,22 @@ def _point(mod, slug, spec):
     return joint, p
 
 
-def measure(slug):
-    """{clip: [[x, y] per unique frame]} of the anchor, and the unit's ANCHORS and HEIGHT_LU."""
+def measure(slug, points=None):
+    """{clip: [[x, y] per unique frame]} of the anchor, and the unit's ANCHORS and HEIGHT_LU. With `points`
+    ({tracker: (joint, point)}) it measures those instead and returns {tracker: clips} (`deck_anchors.py`)."""
     from ageborn_art import skins
     mod = skins.load(slug)
-    joint, point = _point(mod, slug, PRIMED[slug])
+    if points is None:
+        joint, point = _point(mod, slug, PRIMED[slug])
+        want = {"primed": (joint, point)}
+    else:
+        want = points
     base_build = mod.build
 
     def build(rig):
         base_build(rig)
-        rig.track("primed", joint, point)
+        for name, (j, pt) in want.items():
+            rig.track(name, j, pt)
     mod.build = build
     # anchors_only.probe_unit imports `units.<slug>`: hand it the (skin) module directly
     from ageborn_art import pipeline, render
@@ -75,8 +81,10 @@ def measure(slug):
         finally:
             render.PROBE_ONLY = False
             mod.build = base_build
-    clips = {name: [[round(v[0], 2), round(v[1], 2)] for v in t["primed"]] for name, t in tracks.items() if "primed" in t}
-    return clips, dict(mod.ANCHORS), mod.HEIGHT_LU, joint, point
+    by = {k: {name: [[round(v[0], 2), round(v[1], 2)] for v in t[k]] for name, t in tracks.items() if k in t} for k in want}
+    if points is not None:
+        return by, dict(mod.ANCHORS), mod.HEIGHT_LU
+    return by["primed"], dict(mod.ANCHORS), mod.HEIGHT_LU, joint, point
 
 
 def build_data():

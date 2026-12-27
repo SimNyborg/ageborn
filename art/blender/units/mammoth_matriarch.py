@@ -757,7 +757,10 @@ def _hit(k):
 
 
 def _hit_clip():
+    # the hit's last step, the settle back into the stance, is the idle's first key, where the idle picks up again
+    # (Clip.reuse: the same pixels; the core sheet still stores the frame under both names)
     c = M.hit_clip([_hit(k) for k in range(4)] + [_hit(4)], "heavy", SLUG)
+    c.reuse = {4: ("idle", 0)}
     return c
 
 
@@ -830,6 +833,7 @@ def _die_clip():
     c = M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
                    path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
                    seq=M.HEAVY_SEQ6)
+    c.reuse = {0: ("hit", 1)}       # the death opens on the hit's flinch (its peak frame), the same pixels
     return c
 
 

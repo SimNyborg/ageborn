@@ -10,7 +10,7 @@ waistcoat and carries a smoking linstock.
 duck; and the two to jog with it slung between them."
 
 Animation (ANIM_SPEC G1 jog for both men, appendix B for artillery: aimed shot, quick shot):
-  idle      the mortar rests between them; the gunner peers at the range, the mate blows on the match
+  idle      moves.idle_v3 medium (item 57 C4): the gunner peers at the range, the mate blows on the match
   walk      walk v3 bounce jog at ground speed (card 60 x 1.25 = 75 lu/s), both men's feet planted by
             IK on one gait (the mate half a step behind), the mortar swinging on its poles
   attack    AIMED SHOT: they set the mortar down, the gunner kneels and tips it to the range while the
@@ -19,12 +19,15 @@ Animation (ANIM_SPEC G1 jog for both men, appendix B for artillery: aimed shot, 
             the gunner drops in a new shell
   attack_b  QUICK SHOT: the mate touches it off at arm's length while the gunner simply turns away
             and covers his ears, standing (a tall silhouette against A's kneel)
-  hit       light: the gunner's head snaps back, the mate flinches
-  die       D1 fling: the gunner is flung back, his cap pops off; the mate tumbles beside him
+  hit       biped_v2 light (C3): the gunner is knocked back, the mate flinches
+  die       d1.blast timing (C1, C10): the charge cooks off in the bed; both men are popped up and land on
+            their seats, then keel over backward, the mortar hopping and tipping between them
 """
 import math
 
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import gait as GT
 from ageborn_art import heads as H
@@ -274,14 +277,17 @@ STANCE = merge(CARRY_MAIN, _mate_arms(), {"mortar": {"z": -14.0}})
 
 
 def _idle(f):
-    peer = [0.0, 0.3, 1.0, 1.0, 0.5, 0.0][f]
-    blow = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
+    # item 57 C4 (moves.idle_v3, medium): the mortar rests between them. On the first breath the gunner shades his
+    # eyes and peers down the range (keys 1-3), on the second the mate blows on the linstock's slow match (keys 3-5)
+    peer = [0.0, 0.4, 1.0, 0.8, 0.2, 0.0][f]
+    blow = [0.0, 0.0, 0.0, 0.5, 1.0, 0.4][f]
 
     def extra(ctx):
-        return merge(_mate_arms(ra=-30 + 30 * blow, rf=60 + 40 * blow, link=-20 * blow, mz=0.6 * ctx["lag"]),
+        return merge(_mate_arms(ra=-30 + 30 * blow, rf=60 + 40 * blow, link=-20 * blow, mz=0.6 * ctx["lag"],
+                                lean=2 * ctx["c"]),
                      {"head": {"r": -4 * peer}, "pupils": {"x": 0.8 * peer}, "arm_l": {"r": 60 * peer},
-                      "fore_l": {"r": 70 * peer}, "m_head": {"r": -8 * blow}, "mortar": {"z": -14.0}})
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                      "fore_l": {"r": 70 * peer}, "m_head": {"r": -8 * blow + 2 * ctx["lag"]}, "mortar": {"z": -14.0}})
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 SPEED = 75.0
@@ -376,54 +382,70 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): the gunner is knocked back, his cap lifts; the mate flinches behind him
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "hat": {"z": 3.0 * max(a, 0), "r": 8 * a}, "brow": {"z": 1.6 * max(a, 0)},
-                "m_torso": {"r": 10 * a}, "m_head": {"r": 12 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 3.0 * max(a, 0), "r": 8 * a}, "m_torso": {"r": 9 * a}, "m_head": {"r": 12 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, arms=False)
 
 
-HAT_PATH = {1: (3.0, 7.0, 30.0), 2: (8.0, 14.0, 110.0), 3: (14.0, 17.0, 200.0), 4: (20.0, 12.0, 280.0),
-            5: (25.0, 0.0, 330.0), 6: (29.0, -24.0, 355.0), 7: (32.0, -50.0, 372.0), 8: (33.0, -53.0, 366.0),
-            9: (33.0, -53.0, 366.0)}
+# die (C1, C10; deaths_v3 "d1.blast" timing, unused by the other Gunpowder troops): the charge cooks off in the bed.
+# The flash, both men flinch; they are popped up off their feet, the gunner higher (he is over the bed), come down on
+# their seats with the legs out (the contact step, dust), bounce and keel over backward, the gunner's cap tipped over
+# his eyes. The mortar hops on its bed and tips back. (The rig's two men share one body root, so the poses are the
+# unit's own on the path's timing; `DIE_PATH` is the gunner's turn for the strobe.)
+DIE_NAME = "d1.blast"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+#        flash  pop   top   down  SEAT  bounce keel  back
+G_HZ = [-2.0, 5.0, 9.0, 4.0, -9.0, -8.0, -10.0, -11.0]
+G_HX = [0.0, -2.0, -4.0, -6.0, -7.0, -7.0, -7.0, -7.0]
+G_HR = [-4.0, 10.0, 18.0, 26.0, 30.0, 24.0, 54.0, 80.0]
+M_HZ = [-1.0, 3.0, 5.0, 2.0, -8.0, -7.0, -9.0, -10.0]
+M_HR = [-2.0, 8.0, 14.0, 22.0, 28.0, 22.0, 48.0, 74.0]
+SIT = [0.0, 0.2, 0.3, 0.6, 1.0, 1.0, 1.0, 1.0]
+FL = [0.3, 1.0, 0.9, 0.6, 0.2, 0.4, 0.15, 0.0]
+MORT_Z = [0.0, 3.0, 5.0, 2.0, 0.0, 0.5, 0.0, 0.0]
+MORT_R = [0.0, 8.0, 14.0, 18.0, 16.0, 18.0, 17.0, 17.0]
+DIE_PATH = [dict(r=r, rx=0.0, rz=0.0) for r in G_HR]
 
 
 def _die(k):
-    fl = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    # The crew shares one "body" root with the mortar and the mate, so the gunner topples
-    # about his own hips (a stiff cartoon timber-fall) instead of the whole-rig D1 flip.
+    sit, fl = SIT[k], FL[k]
+    msit = SIT[max(0, k - 1)]
     pose = merge(STANCE, {
-        "hips": {"r": [0, 8, 22, 50, 78, 94, 88, 91, 90, 90][k], "x": [0, -1, -2, -4, -6, -7, -7, -7, -7, -7][k],
-                 "z": [0, 4, 5, 2, -3, -9, -8, -10, -10, -10][k]},
-        "torso": {"r": 10 * fl}, "head": {"r": 14 * fl - 6},
-        "arm_r": {"r": 70 * fl + 30}, "arm_l": {"r": 110 * fl + 30},
-        "thigh_r": {"r": 40 * fl + 20}, "thigh_l": {"r": -20 * fl + 10},
-        "m_hips": {"r": [0, 10, 30, 60, 80, 88, 90, 90, 90, 90][k], "z": [0, 2, 3, 0, -4, -8, -10, -10, -10, -10][k]},
-        "mortar": {"z": -14.0, "r": [0, 6, 12, 20, 24, 24, 24, 24, 24, 24][k]},
+        "hips": {"z": G_HZ[k], "x": G_HX[k], "r": G_HR[k]},
+        "thigh_r": {"r": -70 * sit + 20 * fl}, "shin_r": {"r": 30 * sit}, "thigh_l": {"r": -60 * sit - 10 * fl},
+        "shin_l": {"r": 36 * sit},
+        "torso": {"r": 8 * fl}, "head": {"r": 12 * fl - 4},
+        "arm_r": {"r": 70 * fl + 30}, "fore_r": {"r": 20 * fl}, "arm_l": {"r": 100 * fl + 30}, "fore_l": {"r": 30 * fl},
+        "hat": {"r": -14 * sit, "z": -1.5 * sit},
+        "m_hips": {"z": M_HZ[k], "r": M_HR[k]},
+        "m_thigh_r": {"r": -70 * msit}, "m_shin_r": {"r": 30 * msit}, "m_thigh_l": {"r": -60 * msit},
+        "m_shin_l": {"r": 40 * msit},
+        "m_torso": {"r": 10 * fl}, "m_head": {"r": 10 * fl - 6 * msit},
+        "m_arm_r": {"r": 40 * fl - 20 * msit}, "m_arm_l": {"r": 50 * fl - 30 * msit},
+        "linstock": {"r": -40 * msit},
+        "mortar": {"z": -14.0 + MORT_Z[k], "r": MORT_R[k]},
     })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    return merge(pose, F.expr("squeeze", "yell") if k == 0 else
+                 merge(F.expr("o"), {"brow": {"z": 2.0}}) if k < 4 else F.expr("x", "tongue"))
+
+
+def _die_clip():
+    ov = {0: [{"kind": "burst", "joint": "mortar", "point": MOUTH, "r0_lu": 5.0, "r1_lu": 14.0, "n": 9, "a0": 0.0,
+               "arc": 360.0, "color": "#F2C27A"}],
+          4: [M.ground_dust(-12.0, size_lu=8.0, seed=167, puffs=4, spread=1.3),
+              M.ground_dust(MATE_X - 12.0, size_lu=7.0, seed=168, puffs=4, spread=1.2)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=DIE_PATH,
+                      overlays=ov, seq=D3.seq(DIE_NAME), tempo=DIE_TEMPO)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 2, 3, 4, 5, 5, 6, 6], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -1,10 +1,160 @@
-READY FOR REVIEW 6693bdab (push 3: Industrial, the merge of main-ipy06f a6e2af05 and the push 2 nits)
+READY FOR REVIEW 0046f1cb (push 6: Radio Operator and Combat Medic; push 5 merged with main-ipy06f in bde41d05, the Sticky Bomber script keeps both)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
 Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial and Modern (batch 5) on the motion
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
+
+## Push 6: the last two batch 2 deferrals (Modern Radio Operator and Combat Medic)
+
+MOTION-LIB's Modern march is merged on main-ipy06f (push 14, PASS). It keeps both troops on the jog on purpose, so their
+walks are untouched here too (`walk`, `attack*` and `aim` compared against HEAD: no sequence or meta differs).
+
+| Troop | Idle / hit | Death (C10) | Ready (C6) | Look gate |
+|---|---|---|---|---|
+| Radio Operator | idle.small: talks into the handset, nodding along, then listens head cocked and eyes up, and laughs at the answer; hit light, the handset kept at his ear | `d3.rock`: totters back, sits down hard (dust), rolls back onto the big radio set boots up, rocks forward and settles reclined against it; the handset drops onto its cord, the antenna whips up on the roll and flops | no (support) | 1.016 |
+| Combat Medic | idle.small: rummages in the satchel, then glances to the front; hit light, the helmet lifts | `d1.reel`: spun round on his heels, he staggers a half turn and drops on his side (dust); the helmet pops up off his head on the spin and tips back behind it | no (support) | 0.971 |
+
+**C10.** Modern had stagger, rock and reel left. The Radio Operator takes rock because the radio set on his back is
+what he rolls onto; the Combat Medic takes reel, the heavier version of his old fling and spin. Every Modern troop now
+has its own death family (the three vehicles share the `vehicle` table but each has its own poses, as REV-MOTION asked
+for the Bulldozer).
+
+**Reworked before render.** The Radio Operator's antenna dipped below the ground line on the roll (pose 5); it now
+whips up instead. The Medic's helmet first spun over his face on the turn, which read as a faceless head; it now lifts
+clear and tips back.
+
+**Checks:** both look gates pass with no clipped frames, `anchors_only` 2 of 2 (check and `--marks --bundles`),
+`check_timing` unchanged, `pack_portrait_previews.py --check`, typecheck 0, lint 0, `vitest src/visuals
+tests/integrity` (94 files), then the whole vitest suite and `npm run build` (see below). Playwright:
+`b45_modern_support_phone` and `_desktop` (844x390 and 1280x720; both sides' Radio Operator, Combat Medic and
+Rifleman, the idles at game scale). No sig files were touched. AI tells pass: each death uses the troop's own kit
+(the radio set and antenna, the helmet and satchel). Evidence: `docs/art-round/motion-b45/support_death_board.jpg`.
+
+**Merge for push 5's landing** (REV-MOTION push 5 PASS note): main-ipy06f (7473cfb4) merged in bde41d05. In
+`sticky_bomber.py` both are kept: my hit, `d1.blast` death and ready loop, and ART-3's `detonate` clip. The Modern marks
+and damage bundles (all 20 units) and both generated tables were rebuilt on the merged tree; `sticky_bomber.sig3.x.*`
+is byte-identical to main and its `detonate` row (690 ms, sig3) is unchanged. After the merge: check_timing passes,
+typecheck 0, lint 0, the whole vitest suite (600 files, 11599 pass, 3 skipped) and `npm run build`.
+
+Batches 4 and 5 are now complete: every Rare, Epic and Legendary of Medieval, Gunpowder, Industrial and Modern is done.
+
+## Push 5: push 4's FIX, push 3's nits and the batch 2 deferrals (Gunpowder and Industrial)
+
+### Answers to push 4 (FIX) and push 3's nits
+
+- **FIX 1, the Bulldozer.** It no longer shares the Behemoth's ending. On its own kit now: struck, the blade drops and
+  bites into the ground with a wave of dirt, the dozer pitches over the blade and its rear rears up about 20 degrees
+  and hangs, the driver thrown against his levers; the rear drops back hard (contact, dust under the tracks), rocks
+  once, the stack coughs one last puff on the step after and dies, and the driver slumps over the levers. No smoke
+  cloud, no snapped track, nobody bails. The dust is on the blade's bite (pose 1) and the contact (pose 4), none on the
+  held last pose. Still the `vehicle` table at tempo 1.3.
+- **Push 4 nit 2, the Mortar Team.** The mate is now a full beat behind the gunner: he bounces up as the gunner folds
+  over the tube, then folds himself on the last step.
+- **Push 3 nit 1, the Land Dreadnought.** It used to hang nose down with its tail in the air and never settle. Now the
+  blast heaves it up on its nose, the snapped track runs off the front, and the hull drops back down hard onto the
+  bare side (contact on pose 4, a squash), rebounds a touch and settles low, nose down and listing about 9 degrees
+  toward the viewer. Its smoke and the bailing gunners stay. Its steps and 1100 ms are unchanged (it is not on a v2
+  table).
+- **Push 3 nit 2, the Sapper.** The blast is a sooty orange burst with a ring of soot inside it, so it reads apart from
+  the Spark Scientist's white spark.
+
+### The batch 2 deferrals
+
+MOTION-LIB's batch 2 marches for Gunpowder and Industrial are merged on main-ipy06f, so the six troops the brief held
+back are done here, last. None of them marches in batch 2 for its walk, so walks are untouched (`walk`, `attack*` and
+`aim` compared frame by frame against HEAD: no sequence or meta differs, render noise only).
+
+| Troop | Idle / hit | Death (C10) | Ready (C6) | Look gate |
+|---|---|---|---|---|
+| Field Surgeon | idle.small: pushes his spectacles up, then peers over them down the line; hit light | `d1.reel`: reels round on his heels, the bag swinging out, drops on his side, spectacles skewed | no (support) | 0.996 |
+| Coehorn Crew | idle.medium: the gunner peers at the range, the mate blows on the match; hit light | `d1.blast` timing, two men: the charge cooks off in the bed, both pop up, land on their seats and keel over | no (ranged) | 0.990 |
+| Wall Gunner | idle.small: checks the pan, then settles the long gun on his shoulder; hit light | `d1.fell`: the gun's weight takes him over, rigid, his boots skidding out; slaps down with the gun across him | no (ranged) | 1.016 |
+| Flare Spotter | idle.small: binoculars up and held, then lowered while he scans; hit light | `d3.rock`: totters back, sits hard, rolls onto his shoulders boots up, rocks forward and settles reclined | no (ranged) | 0.975 |
+| Steam Driller | idle.small: revs the drill (a puff from the vent), then checks the gauge; hit light | `d1.reel`: the drill's torque spins him round, he sways and goes over on his side, the drill still in his hands | yes: the drill levelled low, bouncing in his guard | 0.961 |
+| Bandmaster | idle.small: beats time with the baton, two beats a breath; hit light | `heavy.m` timing with his own poses: puffs up affronted, kneels a beat, topples onto his round belly, bounces once | no (support) | 0.963 |
+
+**C10.** Gunpowder had blast, reel and fell left, one each for the three. Industrial had only rock and reel left for
+three troops (the Trench Mortar already runs on the heap's timing). The Flare Spotter takes rock and the Steam Driller
+reel (the drill's torque turning him is the reason). The round Bandmaster goes on `heavy.m`'s timing, which no other
+Industrial troop uses: its held kneel and slow settle suit his weight, and the belly flop with a bounce is a pose no
+one else in the age has. No two Industrial or Gunpowder troops share a death family now.
+
+**Dropped idea.** The Flare Spotter was first to fire a last flare skyward as he fell; at game scale the flash sat on
+his face, so it is gone.
+
+**Checks** (rerun on all ten after the fixes)**:** `anchors_only` 10 of 10 (check and `--marks --bundles`), `check_timing` ("timing unchanged against HEAD
+(168 units) ... 1172 clips follow the v2 timing tables"), `pack_portrait_previews.py --check`, typecheck 0, lint 0,
+the whole vitest suite (590 files, 11535 pass, 3 skipped) and `npm run build`. Playwright: `b45_late_gunpowder_*`
+and `b45_late_industrial_*` at 844x390 and 1280x720 (the Steam Drillers meet in melee and fall in their own reel), and `b45_modern_*` again after the
+Bulldozer and Mortar Team fixes.
+The Wall Gunner's `sig2.x` files, touched by its install, were restored from HEAD. AI tells pass: each death comes
+from the troop's own kit (bag and spectacles, mortar bed, long gun, binoculars, drill and vent, belly and cornet).
+Evidence: `docs/art-round/motion-b45/late_death_board.jpg`, `late_battle_phone.jpg`.
+
+**The four fixes** (push 4 FIX 1 and nit 2, push 3's two nits) were rendered after the six above and went through
+the same gates: Bulldozer 1.004, Mortar Team 1.000, Land Dreadnought 1.000, Sapper 1.000; `walk`, `attack*` and `aim`
+show no sequence or meta difference against HEAD. Two first tries failed a gate and were reworked: the Mortar Team's
+upright mate on pose 6 widened its sheet to 1.032 (he now starts to fold there), and the Land Dreadnought's nose and
+loose track dipped below the ground line, where the canvas clipped them and `anchors_only` flagged the silhouette box
+(5.3 lu); the hull now settles on its belly and the track lies on the ground. The Sapper's `sig2.x` files, touched by
+its install, were restored from HEAD. Evidence: `docs/art-round/motion-b45/fixes_death_board.jpg`.
+
+**After the merge.** main-ipy06f's `public/art/damage/modern.json` and `marks/modern.json` held stale entries for the
+push 4 troops (the bundle test failed on the Bulldog Sergeant's clip list), so all 20 Modern units were rebuilt from
+the installed sheets in 43bc2955. Typecheck, lint and `vitest src/visuals tests/integrity` (94 files) pass after it.
+
+**Still open.** The Modern Radio Operator and Combat Medic wait for MOTION-LIB's Modern march; stagger, rock and reel
+are free for them in Modern (the Mortar Team took sag in push 4).
+
+## Push 4: Modern (batch 5b)
+
+Feedback file on main-ipy06f before this push: no review of push 3 yet; main-ipy06f (d3-art push 5) is merged in, no
+conflicts.
+
+| Troop | Idle / hit | Death (C10: no two alike) | Ready (C6) | Look gate |
+|---|---|---|---|---|
+| Mortar Team | idle.medium: the gunner squints down the range, the mate weighs the bomb; hit light | `d3.sag` timing, two men: both slide down onto their seats, sit up on the bounce and fold forward, the gunner over the tube | no (ranged) | 0.936 |
+| Sticky Bomber | idle.small: bouncing on his toes, he peeks at the charge and taps it warily; hit light | `d1.blast`: the charge goes off in his fist, popped up, on his seat, onto his back | yes | 0.978 |
+| Bulldog Sergeant | idle.small: a boxer's guard, rolls his shoulders, flicks his nose; hit light | `d1.fell`: the knockout, stiff over backward like a plank | yes | 0.977 |
+| Ghillie Sniper | idle.small: on one knee, scope to the eye, then he tests the wind; hit light | `d1.heap`: sags where he kneels and slumps into a heap, a bush again | no (ranged) | 0.949 |
+| Gyrocopter (and Shark Mouth) | idle.flyer_rotor: two eased bobs, the pod a beat behind the rotor, the pilot leans out and scans; hit medium | `fall.d8` (C11): sputters, noses over and rolls as it drops, crashes nose first, the rotor shears off | - | 1.011 |
+| Dive Bomber | idle.flyer: an eased climb and settle, the roll behind the pitch, the pilot cranes over the side; hit medium | `fall.d8` (C11): the prop stutters to a stop, stalls, pancakes on its belly and ploughs in | - | 0.992 |
+| Behemoth Tank | idle.large: the hull settles behind the engine, the turret follows the commander's gaze, both stacks puff; hit heavy | kept (wreck and bail, already on the heavy table) | - | 0.999 |
+| Bulldozer | idle.medium: the hull rides the idle, the driver looks round, the stack belches; hit heavy | `vehicle` (C12): hops, drops back tilted on a snapped track, the driver scrambles out | - | 0.976 |
+| Sky Fortress (and Origami Fortress) | idle.flyer_heavy: a slow small rise and settle, the gunners scan the sky; hit heavy | `fall.d8` (C11): an engine bursts, a nose-low glide, a belly landing, the tail slams down | - | 1.011 |
+
+The Modern Commons die by back, trip, slump, timber, crumple, kneel and wobble; with the four above (sag, blast, fell,
+heap) no Modern biped shares a family. Stagger, rock and reel stay free for the Radio Operator and the Combat Medic,
+which still wait for MOTION-LIB's Modern march.
+
+**Flyer idle tables (shared data, opt-in).** A flyer's rotor or propeller steps round on every step, so it cannot
+play the breath's back-and-forth (`idle.small/medium/large` replay poses 1 and 3). The three aircraft keep their own
+uneven loops, and I added three idle tables to `timing_tables.json` with exactly those steps and tempo 1:
+`flyer_rotor` (890 ms, the Gyrocopter), `flyer` (900 ms, the Dive Bomber) and `flyer_heavy` (1340 ms, the Sky
+Fortress). Nothing else names them, so no other troop moves; `check_timing` now holds the three idles to a table like
+every other changed idle.
+
+**Gyrocopter, gate.** The first render was 1.029 over its reference; the idle now has seven poses (the eighth step
+replays pose 3), 1.011.
+
+**Dust on the last pose.** The runtime holds a death's last pose, so dust drawn on it hangs frozen. The Dive Bomber's
+and the Sky Fortress's skid dust moved from pose 7 to pose 6.
+
+**Attack anchors.** `walk`, `attack*` and `aim` of all nine compared against main-ipy06f frame by frame: no sequence,
+frame meta or clip meta differs, and the pixels differ by render noise only (at most 216 pixels a frame off by more
+than 8 of 255, the largest by 47, on the big Sky Fortress sheet). The Sky Fortress's `attack_alt` builds on
+`_idle_v1(0)` since push 3.
+
+**Checks:** `anchors_only` 9 of 9 (check and `--marks --bundles`), `check_timing` ("timing unchanged against HEAD
+(168 units) ... 1134 clips follow the v2 timing tables"), `pack_portrait_previews.py --check`, typecheck 0, lint 0,
+vitest `src/visuals tests/integrity` 94 files, 4403 pass, 1 skipped. Look gates in the table (all within 1.02).
+Playwright: the `b45_modern_phone` and `b45_modern_desktop` battles (844x390 and 1280x720); no Modern Rare, Epic or
+Legendary is on the dev card list, so no card stage shot. The drop 3 `sig3` sheets (Dive Bomber) were restored from
+HEAD after each render. AI tells pass (Part 8): every idle beat and death uses the troop's own kit (mortar tube,
+charge, boxer's guard, scope, rotor, prop, turret, blade, gunners). Evidence: `docs/art-round/motion-b45/modern_death_board.jpg`,
+`modern_battle_phone.jpg`.
 
 ## Push 3: Industrial (batch 5a)
 

@@ -8,7 +8,7 @@ fights with his bare fists.
 "A viewer expects a boxer: jabs, hooks and uppercuts, and a barrel-chested swagger."
 
 Animation (ANIM_SPEC G1 swagger jog at card 75 x 1.25 = 93.75 lu/s, appendix B brawler):
-  idle      fists up in a boxer's guard, he bobs and rolls his shoulders, a scowl and a blink
+  idle      moves.idle_v3 (item 57 C4): a boxer's guard, he rolls his shoulders, then flicks his nose
   walk      walk v3 swagger jog: chest out, fists pumping, the cap tipped
   attack    RIGHT HOOK: he winds the near fist back by his ear, the torso twisted away (the held extreme),
             then hooks it round flat through the enemy's jaw (a horizontal hit)
@@ -16,11 +16,14 @@ Animation (ANIM_SPEC G1 swagger jog at card 75 x 1.25 = 93.75 lu/s, appendix B b
             up under the chin (a rising hit)
   attack_c  STRAIGHT JAB: he tucks his chin behind the far fist and pulls the near fist back to his chest
             (the held extreme), then snaps a straight jab with a lunge (a thrust)
-  hit       light: the head snaps back, the cap lifts, eyes squeezed
-  die       D1 fling and spin: the cap pops off; X eyes and tongue
+  hit       biped_v2 light (C3): the head snaps back, the guard knocked open
+  die       deaths_v3 d1.fell (C1, C10): the knockout: stiff, over backward like a plank, slaps down
+  ready     moves.ready_v1 (C6): chin tucked, guard high, rocking on the balls of his feet
 
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40). A melee unit: no aimed clips.
 """
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -134,13 +137,18 @@ STANCE = merge(guard(), {"torso": {"r": -6.0}})
 
 
 def _idle(f):
-    bob = [0.0, 1.0, 0.4, -0.4, 0.6, 0.0][f]
-    roll = [0.0, 0.5, 1.0, 0.5, 0.0, -0.4][f]
+    # item 57 C4 (moves.idle_v3): fists up in a boxer's guard, bobbing on the breath; on the first breath he rolls his
+    # shoulders (keys 1-3), on the second he snorts and gives his nose a quick thumb-flick (key 4), then back up
+    bob = [0.0, 0.8, 0.3, -0.3, 0.4, 0.0][f]
+    roll = [0.0, 0.6, 1.0, 0.4, 0.0, 0.0][f]
+    flick = [0.0, 0.0, 0.0, 0.0, 1.0, 0.2][f]
 
     def extra(ctx):
-        return merge(guard(near=(9.0 - roll, 39.0 + bob), far=(11.0 + roll, 42.0 - 0.5 * bob)),
-                     {"torso": {"rz": 6 * roll}, "hips": {"z": -1.0 + 0.6 * bob}, "head": {"r": 3 * bob}})
-    pose = M.idle_v2(f, {"torso": {"r": -6.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=3)
+        return merge(guard(near=(9.0 - roll + 2.0 * flick, 39.0 + bob + 6.0 * flick), far=(11.0 + roll, 42.0 - 0.5 * bob)),
+                     {"torso": {"rz": 6 * roll}, "hips": {"z": -1.0 + 0.6 * bob}, "head": {"r": 3 * bob - 4 * flick}})
+    pose = M.idle_v3(f, {"torso": {"r": -6.0}}, extra=extra, face_blink=F.expr("blink"), blink=2)
+    if flick:
+        pose = merge(pose, F.expr("squeeze"))
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -241,24 +249,52 @@ def _clip(name, fn, smear, seed, a0, reuse=None):
 
 
 def _hit(k):
-    base = {"torso": {"r": -6.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: guard(near=(8.0 - 3 * a, 39.0 + 3 * a)) if a > 0 else {})
+    # item 57 C3 light: the head snaps back, the guard knocked open, the cap lifts
+    def recoil(a):
+        return merge(guard(near=(8.0 - 3 * max(a, 0), 39.0 + 3 * max(a, 0))), {"hat": {"z": 2.5 * max(a, 0)}})
+    return K2.hit_v2(k, {"torso": {"r": -6.0}}, extra=recoil, arms=False)
+
+
+# die (C1, C10; deaths_v3 "d1.fell"): the knockout. He takes it on the chin, locks up stiff, teeters back on his heels
+# and goes over backward like a plank, the gloves rising, and slaps down flat; the cap stays jammed on (C7)
+DIE_NAME = "d1.fell"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 30.0
+FEET_SLIP = [0.0, 0.0, 1.0, 3.0, 6.0, 9.0, 9.0, 9.0]   # the boots skid out ahead (his head stays on the canvas)
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, hat_land=58.0)
+    def extra(kk, ctx):
+        return {"body": {"x": FEET_SLIP[kk]}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU) + FEET_SLIP[5]
+    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=177, puffs=5, spread=1.6)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       tempo=DIE_TEMPO)
+
+
+# ready (C6): in the clinch: chin tucked, the guard tighter and higher, rocking on the balls of his feet
+def _ready(f):
+    def extra(ctx):
+        return guard(near=(10.0 + 1.0 * ctx["rock"], 43.0 + 1.0 * ctx["lift"]), far=(12.0, 45.0))
+    g = merge({"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 14}, "shin_r": {"r": -12},
+               "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.8}}, F.expr("grit"), {"brow": {"z": -0.8}})
+    return KM.ground_feet(RIG, M.ready_v1(f, g, bob=1.4, rock=1.6, extra=extra), LEGS)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _clip("attack", _a_pose, HOOK, 111, -40.0),
         _clip("attack_b", _b_pose, HOOK, 112, -110.0, rr),
         _clip("attack_c", _c_pose, JAB, 113, -60.0, rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

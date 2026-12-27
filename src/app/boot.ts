@@ -78,7 +78,7 @@ export function bootFlags(search: string): BootFlags {
 
 const BUSES: readonly Bus[] = ['master', 'music', 'sfx', 'ui', 'voice'];
 
-/** The preview options of a URL: the signature drop, item 15's merge and the Samurai Age (dev builds only). */
+/** The preview options of a URL: the signature drop, item 15's merge and the Samurai Age (dev and owner preview builds only). */
 function previewOptions(search: string): { signatures: number; merge15: boolean; shogun: boolean } {
   const p = previewFromUrl(search);
   return { signatures: p.drop, merge15: p.merge15, shogun: p.shogun === true };

@@ -436,5 +436,449 @@
     12
    ]
   ]
+ },
+ "b45_modern_phone": {
+  "query": "left=modern&right=modern&seed=48",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bulldog_sergeant",
+    780,
+    0
+   ],
+   [
+    0,
+    "ghillie_sniper",
+    770,
+    4
+   ],
+   [
+    0,
+    "gyrocopter",
+    790,
+    8
+   ],
+   [
+    0,
+    "bulldozer",
+    740,
+    12
+   ],
+   [
+    0,
+    "sky_fortress",
+    800,
+    16
+   ],
+   [
+    1,
+    "mortar_team",
+    780,
+    0
+   ],
+   [
+    1,
+    "sticky_bomber",
+    760,
+    4
+   ],
+   [
+    1,
+    "dive_bomber",
+    790,
+    8
+   ],
+   [
+    1,
+    "behemoth_tank",
+    815,
+    12
+   ]
+  ]
+ },
+ "b45_modern_desktop": {
+  "query": "left=modern&right=modern&seed=48",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bulldog_sergeant",
+    780,
+    0
+   ],
+   [
+    0,
+    "ghillie_sniper",
+    770,
+    4
+   ],
+   [
+    0,
+    "gyrocopter",
+    790,
+    8
+   ],
+   [
+    0,
+    "bulldozer",
+    740,
+    12
+   ],
+   [
+    0,
+    "sky_fortress",
+    800,
+    16
+   ],
+   [
+    1,
+    "mortar_team",
+    780,
+    0
+   ],
+   [
+    1,
+    "sticky_bomber",
+    760,
+    4
+   ],
+   [
+    1,
+    "dive_bomber",
+    790,
+    8
+   ],
+   [
+    1,
+    "behemoth_tank",
+    815,
+    12
+   ]
+  ]
+ },
+ "b45_late_gunpowder_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=49",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "wall_gunner",
+    830,
+    0
+   ],
+   [
+    1,
+    "wall_gunner",
+    830,
+    2
+   ],
+   [
+    0,
+    "field_surgeon",
+    815,
+    4
+   ],
+   [
+    1,
+    "field_surgeon",
+    815,
+    6
+   ],
+   [
+    0,
+    "coehorn_crew",
+    800,
+    8
+   ],
+   [
+    1,
+    "coehorn_crew",
+    800,
+    10
+   ]
+  ]
+ },
+ "b45_late_industrial_phone": {
+  "query": "left=industrial&right=industrial&seed=50",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "steam_driller",
+    830,
+    0
+   ],
+   [
+    1,
+    "steam_driller",
+    830,
+    2
+   ],
+   [
+    0,
+    "flare_spotter",
+    815,
+    4
+   ],
+   [
+    1,
+    "flare_spotter",
+    815,
+    6
+   ],
+   [
+    0,
+    "bandmaster",
+    800,
+    8
+   ],
+   [
+    1,
+    "bandmaster",
+    800,
+    10
+   ]
+  ]
+ },
+ "b45_late_gunpowder_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=49",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "wall_gunner",
+    830,
+    0
+   ],
+   [
+    1,
+    "wall_gunner",
+    830,
+    2
+   ],
+   [
+    0,
+    "field_surgeon",
+    815,
+    4
+   ],
+   [
+    1,
+    "field_surgeon",
+    815,
+    6
+   ],
+   [
+    0,
+    "coehorn_crew",
+    800,
+    8
+   ],
+   [
+    1,
+    "coehorn_crew",
+    800,
+    10
+   ]
+  ]
+ },
+ "b45_late_industrial_desktop": {
+  "query": "left=industrial&right=industrial&seed=50",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "steam_driller",
+    830,
+    0
+   ],
+   [
+    1,
+    "steam_driller",
+    830,
+    2
+   ],
+   [
+    0,
+    "flare_spotter",
+    815,
+    4
+   ],
+   [
+    1,
+    "flare_spotter",
+    815,
+    6
+   ],
+   [
+    0,
+    "bandmaster",
+    800,
+    8
+   ],
+   [
+    1,
+    "bandmaster",
+    800,
+    10
+   ]
+  ]
+ },
+ "b45_modern_support_phone": {
+  "query": "left=modern&right=modern&seed=51",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    0,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    0,
+    "rifleman",
+    760,
+    8
+   ],
+   [
+    1,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    1,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    1,
+    "rifleman",
+    760,
+    8
+   ]
+  ]
+ },
+ "b45_modern_support_desktop": {
+  "query": "left=modern&right=modern&seed=51",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    0,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    0,
+    "rifleman",
+    760,
+    8
+   ],
+   [
+    1,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    1,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    1,
+    "rifleman",
+    760,
+    8
+   ]
+  ]
  }
 }

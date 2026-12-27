@@ -2,18 +2,18 @@
  "frames": {
   "behemoth_tank_idle_00": {
    "frame": {
-    "x": 266,
-    "y": 413,
-    "w": 255,
-    "h": 201
+    "x": 1682,
+    "y": 407,
+    "w": 258,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 131,
-    "y": 120,
-    "w": 255,
-    "h": 201
+    "y": 124,
+    "w": 258,
+    "h": 197
    },
    "sourceSize": {
     "w": 471,
@@ -26,18 +26,18 @@
   },
   "behemoth_tank_idle_00_team": {
    "frame": {
-    "x": 2820,
-    "y": 338,
-    "w": 168,
-    "h": 161
+    "x": 3539,
+    "y": 164,
+    "w": 171,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 122,
-    "w": 168,
-    "h": 161
+    "x": 139,
+    "y": 128,
+    "w": 171,
+    "h": 156
    },
    "sourceSize": {
     "w": 471,
@@ -50,7 +50,103 @@
   },
   "behemoth_tank_idle_01": {
    "frame": {
-    "x": 1874,
+    "x": 1030,
+    "y": 2,
+    "w": 257,
+    "h": 199
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 131,
+    "y": 122,
+    "w": 257,
+    "h": 199
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 336
+   },
+   "anchor": {
+    "x": 0.49682,
+    "y": 0.90179
+   }
+  },
+  "behemoth_tank_idle_01_team": {
+   "frame": {
+    "x": 3217,
+    "y": 328,
+    "w": 169,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 140,
+    "y": 126,
+    "w": 169,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 336
+   },
+   "anchor": {
+    "x": 0.49682,
+    "y": 0.90179
+   }
+  },
+  "behemoth_tank_idle_02": {
+   "frame": {
+    "x": 516,
+    "y": 2,
+    "w": 257,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 131,
+    "y": 120,
+    "w": 257,
+    "h": 201
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 336
+   },
+   "anchor": {
+    "x": 0.49682,
+    "y": 0.90179
+   }
+  },
+  "behemoth_tank_idle_02_team": {
+   "frame": {
+    "x": 3194,
+    "y": 165,
+    "w": 168,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 140,
+    "y": 124,
+    "w": 168,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 336
+   },
+   "anchor": {
+    "x": 0.49682,
+    "y": 0.90179
+   }
+  },
+  "behemoth_tank_idle_03": {
+   "frame": {
+    "x": 1825,
     "y": 2,
     "w": 257,
     "h": 198
@@ -72,10 +168,10 @@
     "y": 0.90179
    }
   },
-  "behemoth_tank_idle_01_team": {
+  "behemoth_tank_idle_03_team": {
    "frame": {
-    "x": 3560,
-    "y": 2,
+    "x": 3188,
+    "y": 653,
     "w": 170,
     "h": 157
    },
@@ -96,116 +192,20 @@
     "y": 0.90179
    }
   },
-  "behemoth_tank_idle_02": {
-   "frame": {
-    "x": 1872,
-    "y": 204,
-    "w": 258,
-    "h": 198
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 131,
-    "y": 123,
-    "w": 258,
-    "h": 198
-   },
-   "sourceSize": {
-    "w": 471,
-    "h": 336
-   },
-   "anchor": {
-    "x": 0.49682,
-    "y": 0.90179
-   }
-  },
-  "behemoth_tank_idle_02_team": {
-   "frame": {
-    "x": 3734,
-    "y": 2,
-    "w": 170,
-    "h": 156
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 139,
-    "y": 128,
-    "w": 170,
-    "h": 156
-   },
-   "sourceSize": {
-    "w": 471,
-    "h": 336
-   },
-   "anchor": {
-    "x": 0.49682,
-    "y": 0.90179
-   }
-  },
-  "behemoth_tank_idle_03": {
-   "frame": {
-    "x": 525,
-    "y": 413,
-    "w": 255,
-    "h": 201
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 131,
-    "y": 120,
-    "w": 255,
-    "h": 201
-   },
-   "sourceSize": {
-    "w": 471,
-    "h": 336
-   },
-   "anchor": {
-    "x": 0.49682,
-    "y": 0.90179
-   }
-  },
-  "behemoth_tank_idle_03_team": {
-   "frame": {
-    "x": 2863,
-    "y": 168,
-    "w": 168,
-    "h": 161
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 140,
-    "y": 122,
-    "w": 168,
-    "h": 161
-   },
-   "sourceSize": {
-    "w": 471,
-    "h": 336
-   },
-   "anchor": {
-    "x": 0.49682,
-    "y": 0.90179
-   }
-  },
   "behemoth_tank_idle_04": {
    "frame": {
-    "x": 1848,
-    "y": 608,
-    "w": 257,
-    "h": 198
+    "x": 2,
+    "y": 2,
+    "w": 252,
+    "h": 206
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 131,
-    "y": 123,
-    "w": 257,
-    "h": 198
+    "y": 115,
+    "w": 252,
+    "h": 206
    },
    "sourceSize": {
     "w": 471,
@@ -218,18 +218,18 @@
   },
   "behemoth_tank_idle_04_team": {
    "frame": {
-    "x": 3337,
-    "y": 327,
-    "w": 170,
-    "h": 158
+    "x": 2701,
+    "y": 343,
+    "w": 165,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 126,
-    "w": 170,
-    "h": 158
+    "x": 142,
+    "y": 119,
+    "w": 165,
+    "h": 163
    },
    "sourceSize": {
     "w": 471,
@@ -242,8 +242,8 @@
   },
   "behemoth_tank_idle_05": {
    "frame": {
-    "x": 1327,
-    "y": 2,
+    "x": 1135,
+    "y": 408,
     "w": 256,
     "h": 199
    },
@@ -266,17 +266,17 @@
   },
   "behemoth_tank_idle_05_team": {
    "frame": {
-    "x": 3410,
+    "x": 3366,
     "y": 164,
-    "w": 170,
+    "w": 169,
     "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
+    "x": 140,
     "y": 126,
-    "w": 170,
+    "w": 169,
     "h": 158
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "behemoth_tank_walk_00": {
    "frame": {
-    "x": 2,
-    "y": 211,
+    "x": 258,
+    "y": 2,
     "w": 254,
     "h": 204
    },
@@ -314,8 +314,8 @@
   },
   "behemoth_tank_walk_00_team": {
    "frame": {
-    "x": 2992,
-    "y": 333,
+    "x": 2834,
+    "y": 2,
     "w": 167,
     "h": 161
    },
@@ -338,8 +338,8 @@
   },
   "behemoth_tank_walk_01": {
    "frame": {
-    "x": 2109,
-    "y": 608,
+    "x": 1395,
+    "y": 610,
     "w": 255,
     "h": 198
    },
@@ -362,8 +362,8 @@
   },
   "behemoth_tank_walk_01_team": {
    "frame": {
-    "x": 3008,
-    "y": 498,
+    "x": 2870,
+    "y": 339,
     "w": 170,
     "h": 159
    },
@@ -386,8 +386,8 @@
   },
   "behemoth_tank_walk_02": {
    "frame": {
-    "x": 1045,
-    "y": 612,
+    "x": 2106,
+    "y": 202,
     "w": 266,
     "h": 194
    },
@@ -410,8 +410,8 @@
   },
   "behemoth_tank_walk_02_team": {
    "frame": {
-    "x": 3541,
-    "y": 646,
+    "x": 3536,
+    "y": 645,
     "w": 172,
     "h": 153
    },
@@ -434,7 +434,7 @@
   },
   "behemoth_tank_walk_03": {
    "frame": {
-    "x": 1339,
+    "x": 1291,
     "y": 205,
     "w": 255,
     "h": 199
@@ -458,8 +458,8 @@
   },
   "behemoth_tank_walk_03_team": {
    "frame": {
-    "x": 3681,
-    "y": 324,
+    "x": 3534,
+    "y": 486,
     "w": 170,
     "h": 155
    },
@@ -483,7 +483,7 @@
   "behemoth_tank_walk_04": {
    "frame": {
     "x": 2,
-    "y": 2,
+    "y": 212,
     "w": 254,
     "h": 205
    },
@@ -506,8 +506,8 @@
   },
   "behemoth_tank_walk_04_team": {
    "frame": {
-    "x": 2692,
-    "y": 171,
+    "x": 2668,
+    "y": 558,
     "w": 167,
     "h": 163
    },
@@ -531,7 +531,7 @@
   "behemoth_tank_walk_05": {
    "frame": {
     "x": 507,
-    "y": 2,
+    "y": 210,
     "w": 258,
     "h": 201
    },
@@ -554,8 +554,8 @@
   },
   "behemoth_tank_walk_05_team": {
    "frame": {
-    "x": 2639,
-    "y": 600,
+    "x": 2651,
+    "y": 174,
     "w": 169,
     "h": 165
    },
@@ -578,8 +578,8 @@
   },
   "behemoth_tank_walk_06": {
    "frame": {
-    "x": 1565,
-    "y": 610,
+    "x": 1833,
+    "y": 204,
     "w": 269,
     "h": 196
    },
@@ -602,8 +602,8 @@
   },
   "behemoth_tank_walk_06_team": {
    "frame": {
-    "x": 3035,
-    "y": 168,
+    "x": 3005,
+    "y": 2,
     "w": 172,
     "h": 159
    },
@@ -626,8 +626,8 @@
   },
   "behemoth_tank_walk_07": {
    "frame": {
-    "x": 784,
-    "y": 412,
+    "x": 769,
+    "y": 207,
     "w": 257,
     "h": 200
    },
@@ -650,8 +650,8 @@
   },
   "behemoth_tank_walk_07_team": {
    "frame": {
-    "x": 3211,
-    "y": 2,
+    "x": 3044,
+    "y": 328,
     "w": 169,
     "h": 159
    },
@@ -674,8 +674,8 @@
   },
   "behemoth_tank_attack_00": {
    "frame": {
-    "x": 1045,
-    "y": 409,
+    "x": 1135,
+    "y": 611,
     "w": 256,
     "h": 199
    },
@@ -698,8 +698,8 @@
   },
   "behemoth_tank_attack_00_team": {
    "frame": {
-    "x": 3163,
-    "y": 331,
+    "x": 3020,
+    "y": 165,
     "w": 170,
     "h": 159
    },
@@ -722,7 +722,7 @@
   },
   "behemoth_tank_attack_01": {
    "frame": {
-    "x": 2135,
+    "x": 2086,
     "y": 2,
     "w": 262,
     "h": 196
@@ -746,8 +746,8 @@
   },
   "behemoth_tank_attack_01_team": {
    "frame": {
-    "x": 3384,
-    "y": 2,
+    "x": 3188,
+    "y": 491,
     "w": 172,
     "h": 158
    },
@@ -770,8 +770,8 @@
   },
   "behemoth_tank_attack_02": {
    "frame": {
-    "x": 2368,
-    "y": 607,
+    "x": 2352,
+    "y": 2,
     "w": 267,
     "h": 192
    },
@@ -794,8 +794,8 @@
   },
   "behemoth_tank_attack_02_team": {
    "frame": {
-    "x": 3754,
-    "y": 162,
+    "x": 3575,
+    "y": 324,
     "w": 175,
     "h": 154
    },
@@ -818,8 +818,8 @@
   },
   "behemoth_tank_attack_03": {
    "frame": {
-    "x": 2375,
-    "y": 404,
+    "x": 2178,
+    "y": 603,
     "w": 266,
     "h": 192
    },
@@ -842,8 +842,8 @@
   },
   "behemoth_tank_attack_03_team": {
    "frame": {
-    "x": 3717,
-    "y": 646,
+    "x": 3708,
+    "y": 482,
     "w": 175,
     "h": 152
    },
@@ -866,8 +866,8 @@
   },
   "behemoth_tank_attack_04": {
    "frame": {
-    "x": 1044,
-    "y": 206,
+    "x": 840,
+    "y": 411,
     "w": 291,
     "h": 199
    },
@@ -890,8 +890,8 @@
   },
   "behemoth_tank_attack_04_team": {
    "frame": {
-    "x": 3908,
-    "y": 2,
+    "x": 3714,
+    "y": 161,
     "w": 171,
     "h": 154
    },
@@ -914,8 +914,8 @@
   },
   "behemoth_tank_attack_05": {
    "frame": {
-    "x": 2401,
-    "y": 2,
+    "x": 1944,
+    "y": 404,
     "w": 269,
     "h": 195
    },
@@ -938,8 +938,8 @@
   },
   "behemoth_tank_attack_05_team": {
    "frame": {
-    "x": 3356,
-    "y": 650,
+    "x": 3390,
+    "y": 326,
     "w": 181,
     "h": 156
    },
@@ -962,8 +962,8 @@
   },
   "behemoth_tank_attack_06": {
    "frame": {
-    "x": 266,
-    "y": 618,
+    "x": 2217,
+    "y": 400,
     "w": 292,
     "h": 187
    },
@@ -986,8 +986,8 @@
   },
   "behemoth_tank_attack_06_team": {
    "frame": {
-    "x": 3738,
-    "y": 483,
+    "x": 3754,
+    "y": 319,
     "w": 182,
     "h": 150
    },
@@ -1010,8 +1010,8 @@
   },
   "behemoth_tank_attack_07": {
    "frame": {
-    "x": 769,
-    "y": 2,
+    "x": 543,
+    "y": 415,
     "w": 293,
     "h": 200
    },
@@ -1034,8 +1034,8 @@
   },
   "behemoth_tank_attack_07_team": {
    "frame": {
-    "x": 3511,
-    "y": 326,
+    "x": 3364,
+    "y": 490,
     "w": 166,
     "h": 157
    },
@@ -1058,8 +1058,8 @@
   },
   "behemoth_tank_attack_08": {
    "frame": {
-    "x": 2112,
-    "y": 406,
+    "x": 1654,
+    "y": 610,
     "w": 259,
     "h": 197
    },
@@ -1082,8 +1082,8 @@
   },
   "behemoth_tank_attack_08_team": {
    "frame": {
-    "x": 3036,
-    "y": 2,
+    "x": 2839,
+    "y": 510,
     "w": 171,
     "h": 159
    },
@@ -1106,8 +1106,8 @@
   },
   "behemoth_tank_attack_09": {
    "frame": {
-    "x": 1305,
-    "y": 409,
+    "x": 1291,
+    "y": 2,
     "w": 256,
     "h": 199
    },
@@ -1130,8 +1130,8 @@
   },
   "behemoth_tank_attack_09_team": {
    "frame": {
-    "x": 3182,
-    "y": 494,
+    "x": 3181,
+    "y": 2,
     "w": 170,
     "h": 159
    },
@@ -1154,17 +1154,17 @@
   },
   "behemoth_tank_hit_00": {
    "frame": {
-    "x": 562,
-    "y": 618,
-    "w": 267,
+    "x": 2376,
+    "y": 198,
+    "w": 271,
     "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
+    "x": 123,
     "y": 134,
-    "w": 267,
+    "w": 271,
     "h": 187
    },
    "sourceSize": {
@@ -1178,18 +1178,18 @@
   },
   "behemoth_tank_hit_00_team": {
    "frame": {
-    "x": 3855,
-    "y": 320,
-    "w": 181,
-    "h": 147
+    "x": 3889,
+    "y": 160,
+    "w": 180,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
+    "x": 132,
     "y": 138,
-    "w": 181,
-    "h": 147
+    "w": 180,
+    "h": 148
    },
    "sourceSize": {
     "w": 471,
@@ -1202,18 +1202,18 @@
   },
   "behemoth_tank_hit_01": {
    "frame": {
-    "x": 2427,
-    "y": 201,
-    "w": 261,
-    "h": 189
+    "x": 266,
+    "y": 621,
+    "w": 264,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 123,
-    "y": 132,
-    "w": 261,
-    "h": 189
+    "y": 133,
+    "w": 264,
+    "h": 188
    },
    "sourceSize": {
     "w": 471,
@@ -1226,18 +1226,18 @@
   },
   "behemoth_tank_hit_01_team": {
    "frame": {
-    "x": 3896,
-    "y": 637,
+    "x": 3887,
+    "y": 473,
     "w": 180,
-    "h": 146
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
+    "x": 129,
     "y": 137,
     "w": 180,
-    "h": 146
+    "h": 147
    },
    "sourceSize": {
     "w": 471,
@@ -1250,18 +1250,18 @@
   },
   "behemoth_tank_hit_02": {
    "frame": {
-    "x": 537,
-    "y": 207,
-    "w": 250,
-    "h": 201
+    "x": 543,
+    "y": 619,
+    "w": 258,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 120,
-    "w": 250,
-    "h": 201
+    "x": 124,
+    "y": 130,
+    "w": 258,
+    "h": 191
    },
    "sourceSize": {
     "w": 471,
@@ -1274,18 +1274,18 @@
   },
   "behemoth_tank_hit_02_team": {
    "frame": {
-    "x": 3584,
-    "y": 163,
-    "w": 166,
-    "h": 157
+    "x": 3712,
+    "y": 638,
+    "w": 179,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 125,
-    "w": 166,
-    "h": 157
+    "x": 127,
+    "y": 135,
+    "w": 179,
+    "h": 148
    },
    "sourceSize": {
     "w": 471,
@@ -1298,18 +1298,18 @@
   },
   "behemoth_tank_hit_03": {
    "frame": {
-    "x": 1848,
-    "y": 406,
-    "w": 260,
-    "h": 198
+    "x": 1917,
+    "y": 608,
+    "w": 257,
+    "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 123,
-    "w": 260,
-    "h": 198
+    "x": 128,
+    "y": 125,
+    "w": 257,
+    "h": 196
    },
    "sourceSize": {
     "w": 471,
@@ -1322,18 +1322,18 @@
   },
   "behemoth_tank_hit_03_team": {
    "frame": {
-    "x": 2645,
-    "y": 394,
+    "x": 3762,
+    "y": 2,
     "w": 171,
-    "h": 163
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 122,
+    "x": 137,
+    "y": 129,
     "w": 171,
-    "h": 163
+    "h": 154
    },
    "sourceSize": {
     "w": 471,
@@ -1346,8 +1346,8 @@
   },
   "behemoth_tank_hit_04": {
    "frame": {
-    "x": 1066,
-    "y": 2,
+    "x": 1030,
+    "y": 205,
     "w": 257,
     "h": 199
    },
@@ -1370,18 +1370,18 @@
   },
   "behemoth_tank_hit_04_team": {
    "frame": {
-    "x": 2862,
-    "y": 2,
+    "x": 3014,
+    "y": 502,
     "w": 170,
-    "h": 162
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 139,
-    "y": 122,
+    "y": 125,
     "w": 170,
-    "h": 162
+    "h": 159
    },
    "sourceSize": {
     "w": 471,
@@ -1395,7 +1395,7 @@
   "behemoth_tank_die_00": {
    "frame": {
     "x": 260,
-    "y": 2,
+    "y": 210,
     "w": 243,
     "h": 202
    },
@@ -1418,8 +1418,8 @@
   },
   "behemoth_tank_die_00_team": {
    "frame": {
-    "x": 3356,
-    "y": 489,
+    "x": 3362,
+    "y": 653,
     "w": 170,
     "h": 157
    },
@@ -1442,8 +1442,8 @@
   },
   "behemoth_tank_die_01": {
    "frame": {
-    "x": 791,
-    "y": 206,
+    "x": 777,
+    "y": 2,
     "w": 249,
     "h": 200
    },
@@ -1466,8 +1466,8 @@
   },
   "behemoth_tank_die_01_team": {
    "frame": {
-    "x": 3211,
-    "y": 165,
+    "x": 3355,
+    "y": 2,
     "w": 195,
     "h": 158
    },
@@ -1490,8 +1490,8 @@
   },
   "behemoth_tank_die_02": {
    "frame": {
-    "x": 1587,
-    "y": 2,
+    "x": 1395,
+    "y": 408,
     "w": 283,
     "h": 198
    },
@@ -1514,8 +1514,8 @@
   },
   "behemoth_tank_die_02_team": {
    "frame": {
-    "x": 3530,
-    "y": 487,
+    "x": 3554,
+    "y": 2,
     "w": 204,
     "h": 155
    },
@@ -1539,7 +1539,7 @@
   "behemoth_tank_die_03": {
    "frame": {
     "x": 2,
-    "y": 419,
+    "y": 421,
     "w": 260,
     "h": 203
    },
@@ -1562,8 +1562,8 @@
   },
   "behemoth_tank_die_03_team": {
    "frame": {
-    "x": 2674,
-    "y": 2,
+    "x": 2513,
+    "y": 389,
     "w": 184,
     "h": 165
    },
@@ -1586,8 +1586,8 @@
   },
   "behemoth_tank_die_04": {
    "frame": {
-    "x": 1598,
-    "y": 204,
+    "x": 1551,
+    "y": 2,
     "w": 270,
     "h": 198
    },
@@ -1610,8 +1610,8 @@
   },
   "behemoth_tank_die_04_team": {
    "frame": {
-    "x": 2812,
-    "y": 561,
+    "x": 2824,
+    "y": 174,
     "w": 192,
     "h": 161
    },
@@ -1634,8 +1634,8 @@
   },
   "behemoth_tank_die_05": {
    "frame": {
-    "x": 260,
-    "y": 208,
+    "x": 266,
+    "y": 416,
     "w": 273,
     "h": 201
    },
@@ -1659,7 +1659,7 @@
   "behemoth_tank_die_05_team": {
    "frame": {
     "x": 2,
-    "y": 626,
+    "y": 628,
     "w": 201,
     "h": 174
    },
@@ -1682,8 +1682,8 @@
   },
   "behemoth_tank_die_06": {
    "frame": {
-    "x": 1565,
-    "y": 408,
+    "x": 1550,
+    "y": 205,
     "w": 279,
     "h": 198
    },
@@ -1706,8 +1706,8 @@
   },
   "behemoth_tank_die_06_team": {
    "frame": {
-    "x": 833,
-    "y": 616,
+    "x": 2623,
+    "y": 2,
     "w": 207,
     "h": 168
    },
@@ -1730,8 +1730,8 @@
   },
   "behemoth_tank_die_07": {
    "frame": {
-    "x": 2134,
-    "y": 204,
+    "x": 840,
+    "y": 614,
     "w": 289,
     "h": 196
    },
@@ -1754,8 +1754,8 @@
   },
   "behemoth_tank_die_07_team": {
    "frame": {
-    "x": 1315,
-    "y": 612,
+    "x": 2448,
+    "y": 591,
     "w": 216,
     "h": 167
    },
@@ -1782,17 +1782,23 @@
    "behemoth_tank_idle_00",
    "behemoth_tank_idle_01",
    "behemoth_tank_idle_02",
+   "behemoth_tank_idle_01",
+   "behemoth_tank_idle_00",
    "behemoth_tank_idle_03",
    "behemoth_tank_idle_04",
-   "behemoth_tank_idle_05"
+   "behemoth_tank_idle_05",
+   "behemoth_tank_idle_03"
   ],
   "idle_team": [
    "behemoth_tank_idle_00_team",
    "behemoth_tank_idle_01_team",
    "behemoth_tank_idle_02_team",
+   "behemoth_tank_idle_01_team",
+   "behemoth_tank_idle_00_team",
    "behemoth_tank_idle_03_team",
    "behemoth_tank_idle_04_team",
-   "behemoth_tank_idle_05_team"
+   "behemoth_tank_idle_05_team",
+   "behemoth_tank_idle_03_team"
   ],
   "walk": [
    "behemoth_tank_walk_00",
@@ -1888,14 +1894,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 808
+   "h": 812
   },
   "scale": "1.25",
   "ageborn": {
    "visualId": "unit.behemoth_tank",
    "name": "Behemoth Tank",
    "heightLu": 172,
-   "widthLu": 242.0,
+   "widthLu": 244.9,
    "pxPerLu": 1.025,
    "feetPx": [
     234.0,
@@ -1927,70 +1933,78 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      608,
+      413,
+      749,
+      521,
+      586,
+      413,
+      684,
+      391,
+      543
      ],
-     "durationMs": 900,
+     "durationMs": 4908,
+     "timing": "idle.large",
+     "tempo": 1.086,
      "anchorsLu": {
       "muzzle": [
        [
-        142.8,
-        90.3
-       ],
-       [
-        145.4,
-        90.4
-       ],
-       [
         145.8,
-        91.1
+        89.1
        ],
        [
-        143.7,
-        91.6
+        145.6,
+        90.2
        ],
        [
-        145.0,
-        87.5
+        145.1,
+        91.7
        ],
        [
-        144.5,
-        86.8
+        145.5,
+        92.1
+       ],
+       [
+        140.8,
+        92.7
+       ],
+       [
+        144.2,
+        90.4
        ]
       ],
       "mgMuzzle": [
        [
-        -2.8,
-        136.0
-       ],
-       [
-        -3.5,
-        134.3
-       ],
-       [
-        -4.1,
-        135.3
-       ],
-       [
-        -4.1,
-        138.0
-       ],
-       [
-        -3.5,
-        134.7
-       ],
-       [
-        -2.9,
+        -3.8,
         133.7
+       ],
+       [
+        -2.8,
+        135.4
+       ],
+       [
+        -2.1,
+        137.1
+       ],
+       [
+        -3.5,
+        135.4
+       ],
+       [
+        -3.1,
+        141.7
+       ],
+       [
+        -3.3,
+        134.9
        ]
       ]
      }
@@ -2239,56 +2253,58 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      63,
+      114,
+      125,
+      125,
+      142
      ],
-     "durationMs": 310,
+     "durationMs": 569,
+     "timing": "hit.heavy",
+     "tempo": 1.137,
      "anchorsLu": {
       "muzzle": [
        [
-        145.7,
-        91.7
+        151.5,
+        85.1
        ],
        [
-        140.9,
-        96.8
+        144.4,
+        92.9
        ],
        [
-        138.2,
-        97.1
+        139.6,
+        97.9
        ],
        [
-        146.6,
-        86.0
+        142.3,
+        93.5
        ],
        [
-        144.2,
-        90.1
+        143.9,
+        90.6
        ]
       ],
       "mgMuzzle": [
        [
-        -14.9,
-        129.5
+        -7.4,
+        126.5
        ],
        [
-        -18.5,
-        133.0
+        -14.8,
+        130.9
        ],
        [
-        -9.7,
-        139.8
+        -18.4,
+        134.4
        ],
        [
-        -1.5,
-        133.1
-       ],
-       [
-        -4.0,
+        -9.5,
         135.5
+       ],
+       [
+        -4.6,
+        135.6
        ]
       ]
      }
@@ -2333,7 +2349,7 @@
         0,
         61.9
        ],
-       "scale": 3.025
+       "scale": 3.061
       },
       {
        "id": "fx.ko_stars",
@@ -2343,7 +2359,7 @@
         94.6
        ],
        "loops": 2,
-       "scale": 1.739
+       "scale": 1.75
       }
      ],
      "hideUnitAtMs": 990,
