@@ -18,7 +18,8 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
 | DESIGN A2.7, decisions.md, this report | done | this push |
 | Balance smoke, exploits smoke, gates drop 1 and 2 (base and after) | running | |
-| Cost timing on a quiet machine, e2e determinism in Chromium | pending (after the batch) | |
+| e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | this push |
+| Cost timing on a quiet machine | pending (after the batch) | |
 
 ## The rule
 
@@ -170,6 +171,8 @@ new hashes and their tests only inform.
   than the existing id tie-break). The balance smoke's mirror row below is the real test.
 - **Suites:** vitest on `src/sim`, `src/content`, `src/ai`, `tests/integrity`: 173 files, 2,554 passed, 1 skipped.
   `tsc` clean, eslint clean on touched paths.
+- **e2e determinism** (`tests/e2e/determinism.spec.ts`, Chromium, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`): 1
+  passed; its golden list includes golden 19's content. The spec's web server ran `npm run build` cleanly.
 
 ## Balance, exploits and gates (running)
 
