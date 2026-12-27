@@ -12,7 +12,8 @@
  * - a denied press says why next to the card (MR-03, MR-67);
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
- *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11).
+ *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
+ * - the keyboard hints: no two key caps touch, and each sits inside the screen (R5-FIX review F1).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -424,6 +425,72 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       });
     }
   }
+
+  // R5-FIX review F1: with the keyboard hints on, card 1's key hung into the tray's gap after the cluster and over
+  // Evolve's E key (5 px at 844 x 390, nearly its whole height at 667 x 375: the two caps read "E1"). In the tightest
+  // tray (every control's key shows: G, E, 1-7, the powers, the Fort, the stance) no two key caps touch, at every size,
+  // and each sits inside the screen. The plates are compared, not the glyphs.
+  test('the keyboard hints: no two key caps touch, at every size', async ({ page, browserName }) => {
+    test.setTimeout(180_000);
+    const problems = watchPage(page);
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('ageborn.hud.keys', '1');
+      } catch {
+        // the badges need the flag; a blocked store fails the count below
+      }
+    });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page, true);
+    await page.keyboard.press('1');
+    const caps = () =>
+      page.evaluate(() => {
+        const plates = [...document.querySelectorAll<HTMLElement>('[data-testid="hud"] .hud-key')]
+          .filter((k) => {
+            const r = k.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) return false;
+            for (let x: Element | null = k; x; x = x.parentElement) {
+              const cs = getComputedStyle(x);
+              if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05) return false;
+            }
+            return true;
+          })
+          .map((k) => ({ t: k.textContent?.trim() ?? '', r: k.getBoundingClientRect() }));
+        const out: string[] = [];
+        const at = (r: DOMRect) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')}]`;
+        for (let i = 0; i < plates.length; i++) {
+          const a = plates[i]!;
+          if (a.r.left < -0.5 || a.r.top < -0.5 || a.r.right > innerWidth + 0.5 || a.r.bottom > innerHeight + 0.5) out.push(`off-screen ${a.t} ${at(a.r)}`);
+          for (let j = i + 1; j < plates.length; j++) {
+            const b = plates[j]!;
+            const gap = Math.max(b.r.left - a.r.right, a.r.left - b.r.right, b.r.top - a.r.bottom, a.r.top - b.r.bottom);
+            if (gap < 1) out.push(`${a.t} ${at(a.r)} / ${b.t} ${at(b.r)}: ${Math.round(gap * 10) / 10} px apart`);
+          }
+        }
+        return { n: plates.length, keys: plates.map((p) => p.t), out };
+      });
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [932, 430], [1024, 600], [1280, 720]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(400);
+      const got = await caps();
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
+      expect(got.out, `${w} x ${h}`).toEqual([]);
+    }
+    // And a notched iPhone (Chromium sets the insets): the tray's sides move in by 14 px.
+    if (browserName === 'chromium') {
+      const cdp = await page.context().newCDPSession(page);
+      const set = await cdp
+        .send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 47, right: 47, top: 0, bottom: 21 } })
+        .then(() => true)
+        .catch(() => false);
+      if (set) {
+        await page.setViewportSize({ width: 844, height: 390 });
+        await page.waitForTimeout(400);
+        expect((await caps()).out, '844 x 390, safe area 47 px a side').toEqual([]);
+      }
+    }
+    expect(problems.errors).toEqual([]);
+  });
 
   test('a tap trains on release; a held press opens the tip and never trains (U10)', async ({ page }) => {
     test.setTimeout(120_000);

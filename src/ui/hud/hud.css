@@ -181,23 +181,36 @@
 }
 
 /* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap to
-   the next card like the G and E keys on Council and Evolve, so it covers the art's margin and not the unit's face
-   (inside the card under the pill it sat on the face of a phone's small card; at the pill's own corner it was hidden).
-   It sits beside the card button in the slot (Tray.tsx), outside the card's clipped box, and reaches across the gap
-   exactly. (Under the card there is no room: a tray leaves 4-9 px below its cards.) */
+   the next card, so it covers the art's margin and not the unit's face (inside the card under the pill it sat on the
+   face of a phone's small card; at the pill's own corner it was hidden). It sits beside the card button in the slot
+   (Tray.tsx), outside the card's clipped box, and reaches across the gap exactly. (Under the card there is no room: a
+   tray leaves 4-9 px below its cards.) Card 1's cap reaches into the tray's gap after the cluster, which is why Evolve's
+   E sits inside its button (below). */
 .hud-card-slot > .hud-key {
   top: 24px;
   left: calc(-1 * var(--hud-card-gap));
-  min-width: 9px;
   z-index: 6;
+}
+
+/* The tray's one-letter keys (the cards' 1-7, Council's G, Evolve's E) share one narrow cap, 19 px square, 15 px on
+   phones: a 7 px glyph needs no 27 px plate, and a wide E hung 6 px past Evolve over card 1's key ("E1", R5-FIX review
+   F1). Still 11 px, the HUD's floor and every key's size. */
+.hud-card-slot > .hud-key,
+.hud-cbtn .hud-key,
+.hud-evolve .hud-key {
+  min-width: 9px;
 }
 
 @container hud (max-height: 499px) {
   .hud-card-slot > .hud-key {
     top: 23px;
+  }
+
+  .hud-card-slot > .hud-key,
+  .hud-cbtn .hud-key,
+  .hud-evolve .hud-key {
     min-width: 7px;
     padding: 0 2px;
-    font-size: 10px;
     line-height: 11px;
   }
 }
@@ -2284,10 +2297,12 @@
   box-shadow: 0 0 0 1.5px var(--hud-ink);
 }
 
+/* On the button's shoulder, inside its box: card 1's key reaches into the gap on its right, so the E stops 2 px short of
+   the edge and the two caps keep 2 px or more between them at every size (R5-FIX review F1; they met at 6 px out). */
 .hud-evolve .hud-key {
   top: -4px;
   left: auto;
-  right: -6px;
+  right: 2px;
 }
 
 .hud-evolve:active .hud-evolve-disc,
