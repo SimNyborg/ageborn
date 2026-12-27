@@ -11,7 +11,8 @@ bracers, furry legs ending in dark cloven hooves, a tufted tail. He swings a lab
 with two crescent bronze blades.
 
 Animation (cartoon kit v2, heavy timing):
-  idle    snorts (steam puffs from the nostrils), shifts his weight, the axe on his shoulder
+  idle    moves.idle_v3 (item 57 C4, idle.medium): two heavy breaths, the weight rolling between his feet, the axe on
+          his shoulder; on the second he snorts (steam puffs from the nostrils) and tosses his horns
   walk    walk v3 heavy stomp at ground speed (ANIM_SPEC G3, card 60 x 1.25 = 75 lu/s, 10 frames in
           1100 ms): hard hoof contact, a deep DOWN, the head low and the horns forward, the labrys
           sloped back over the shoulder, the cape and tail a frame late
@@ -24,8 +25,10 @@ Animation (cartoon kit v2, heavy timing):
           forward), then rears up with the labrys raised high behind his head in both hands
           (held extreme, snorting), and chops it down overhead into the target (a wide arc
           smear, impact lines, a crack of dust), the head still low behind the blow
-  hit     armoured: a grunt and a shake of the horns
-  die     D2 heavy topple backwards, the labrys spins away, X eyes and tongue
+  hit     moves.hit_v2 medium (C3): a grunt and a shake of the horns
+  die     D1 v2 "trip" (C1, C10): even dying he charges on; he stumbles, the labrys flies on ahead of him and
+          he crashes face first, horns into the dirt; X eyes and tongue
+  ready   (C6) head down behind the horns, the labrys held low across his body, pawing and snorting
 """
 import math
 
@@ -35,6 +38,7 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -248,13 +252,14 @@ STANCE = merge(wield(-40, 40, 120, lean=6), {"torso": {"r": -6}, "head": {"r": -
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    snort = [0.0, 0.0, 1.0, 0.6, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3, idle.medium): two heavy breaths, the weight rolling between his feet; on the second
+    # he snorts (key 4: the steam puffs) and tosses his horns (keys 4 and 5)
+    snort = [0.0, 0.0, 0.0, 0.3, 1.0, 0.4][f]
 
     def extra(ctx):
-        return {"head": {"r": 4 * snort}, "steam": {"show": snort > 0.5, "s": 0.8 + 0.4 * snort}}
-    return M.idle_v2(f, STANCE, frames=n, extra=extra, face_blink=F.expr("blink"), blink=4, bob=1.6)
-
+        return {"head": {"r": 5 * snort, "rx": [0, 0, 0, 0, 6, -4][f]},
+                "steam": {"show": snort > 0.5, "s": 0.8 + 0.4 * snort}}
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=2, bob=1.6)
 
 # -- walk v3: G3 heavy stomp at ground speed (card 60 x 1.25 = 75 lu/s), 10 x 110 ms ----------------
 RIG = None
@@ -430,49 +435,62 @@ def _attack_c():
 def _hit(k):
     def recoil(a):
         return merge(wield(-40 + 10 * a, 40 + 16 * a, 120 + 10 * a, lean=6 + 10 * a),
-                     {"head": {"r": 10 * a, "rx": 10 * [0, 1, -0.8, 0.4, 0][k]},
-                      "brow": {"z": 1.2 * max(a, 0)}})
+                     {"head": {"rx": 10 * [0, 1, -0.8, 0.4, 0][k]}})
     base = {k2: v for k2, v in STANCE.items() if not k2.startswith(("arm_", "fore_", "hand_"))}
-    return B.hit_armoured(k, base, recoil, face_hurt=F.expr("squeeze", "grit"), helm=None)
+    return K2.hit_v2(k, base, extra=recoil, mass="medium", arms=False, face_hurt=F.expr("squeeze", "grit"))
 
 
-DIE_KEEP = [0, 1, 2, 3, 4, 5, 7, 9]
-LOOSE = [None, (6, 10, 30), (12, 30, 120), (18, 40, 230), (24, 30, 330), (28, 10, 420), (30, -6, 470),
-         (30, -6, 470), (30, -6, 470), (30, -6, 470)]
+# die (C1, C10): D1 v2 "trip". Even dying he is still charging: he stumbles, the labrys flies on ahead of him in one
+# arc (C7) and he crashes face first, horns into the dirt. The rig is the medieval biped at 1.38x, so the path is
+# measured at the base biped's size (DIE_H) and the root scale does the rest
+DIE_NAME = "d1.trip"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_H = 68.0
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_DZ = [0.0, 0.0, 0.0, 0.0, 0.2, 7.5, 7.0, 9.7]        # settles the lying poses on the ground (measured)
+HEAD_UP = [0.0, 0.0, 0.0, 0.0, 30.0, 60.0, 60.0, 60.0]    # the bull head lands chin up, the horns clear of the dirt
+AXE_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(34.0, 53.0), v0=(230.0, 10.0), floor_z=10.6, r0=-230.0,
+                       spin_dps=-400.0, g=2600.0, bounce=0.15, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, B.die_d2(k, center_z=28.0, lie_z=11.0, height=68.0), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail},
-        "arm_r": {"r": 60 * flail + 40 * stiff}, "fore_r": {"r": 20 * flail},
-        "arm_l": {"r": 90 * flail + 40 * stiff}, "fore_l": {"r": 30 * flail},
-        "thigh_r": {"r": 10 * flail}, "thigh_l": {"r": -10 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, z, r = LOOSE[k]
-        pose["axe"] = dict(pose.get("axe", {}), hide=True)
-        pose["axe_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}, "head": {"r": HEAD_UP[kk]}}
+        if AXE_FALL[kk] is not None:
+            x, z, r = AXE_FALL[kk]
+            out.update({"axe": {"hide": True}, "axe_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "trip", STANCE, DIE_H, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, DIE_H) * 1.38
+    ov = {5: [M.ground_dust(land, size_lu=13.0, seed=89, puffs=6, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): head down behind the horns, the labrys held low across his body (it meets the foe's weapon, not its
+# face), rocking and pawing on bent knees, the steam puffing on the rise
+def _ready(f):
+    def extra(ctx):
+        return merge(wield(-56 + 5 * ctx["lift"], 30 + 6 * ctx["lift"], 70 + 6 * ctx["lift"], lean=10),
+                     {"steam": {"show": f == 2, "s": 1.0}})
+    guard = merge({k2: v for k2, v in STANCE.items() if not k2.startswith(("arm_", "fore_", "hand_"))},
+                  {"torso": {"r": -14}, "head": {"r": -16}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -12}, "hips": {"z": -1.6}},
+                  F.expr("grit"))
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "heavy"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(DIE_KEEP[i]) for i in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "medium", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

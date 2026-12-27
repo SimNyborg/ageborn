@@ -2,18 +2,18 @@
  "frames": {
   "drum_shaman_idle_00": {
    "frame": {
-    "x": 1541,
-    "y": 222,
-    "w": 120,
-    "h": 216
+    "x": 1001,
+    "y": 245,
+    "w": 123,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 146,
-    "w": 120,
-    "h": 216
+    "x": 186,
+    "y": 147,
+    "w": 123,
+    "h": 215
    },
    "sourceSize": {
     "w": 438,
@@ -26,18 +26,18 @@
   },
   "drum_shaman_idle_00_team": {
    "frame": {
-    "x": 3916,
-    "y": 2,
+    "x": 342,
+    "y": 1237,
     "w": 108,
-    "h": 100
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 241,
+    "y": 242,
     "w": 108,
-    "h": 100
+    "h": 99
    },
    "sourceSize": {
     "w": 438,
@@ -50,18 +50,18 @@
   },
   "drum_shaman_idle_01": {
    "frame": {
-    "x": 532,
-    "y": 234,
-    "w": 122,
-    "h": 216
+    "x": 1033,
+    "y": 2,
+    "w": 119,
+    "h": 220
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 145,
-    "w": 122,
-    "h": 216
+    "x": 186,
+    "y": 140,
+    "w": 119,
+    "h": 220
    },
    "sourceSize": {
     "w": 438,
@@ -74,18 +74,18 @@
   },
   "drum_shaman_idle_01_team": {
    "frame": {
-    "x": 3890,
-    "y": 211,
-    "w": 108,
-    "h": 99
+    "x": 540,
+    "y": 1129,
+    "w": 106,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 241,
-    "w": 108,
-    "h": 99
+    "x": 186,
+    "y": 237,
+    "w": 106,
+    "h": 102
    },
    "sourceSize": {
     "w": 438,
@@ -98,18 +98,18 @@
   },
   "drum_shaman_idle_02": {
    "frame": {
-    "x": 1275,
+    "x": 662,
     "y": 2,
-    "w": 120,
-    "h": 218
+    "w": 117,
+    "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 142,
-    "w": 120,
-    "h": 218
+    "x": 188,
+    "y": 132,
+    "w": 117,
+    "h": 226
    },
    "sourceSize": {
     "w": 438,
@@ -122,18 +122,18 @@
   },
   "drum_shaman_idle_02_team": {
    "frame": {
-    "x": 3675,
-    "y": 216,
-    "w": 107,
-    "h": 101
+    "x": 1110,
+    "y": 1018,
+    "w": 103,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 238,
-    "w": 107,
-    "h": 101
+    "x": 187,
+    "y": 232,
+    "w": 103,
+    "h": 105
    },
    "sourceSize": {
     "w": 438,
@@ -146,18 +146,18 @@
   },
   "drum_shaman_idle_03": {
    "frame": {
-    "x": 781,
-    "y": 2,
-    "w": 118,
-    "h": 224
+    "x": 365,
+    "y": 245,
+    "w": 122,
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 135,
-    "w": 118,
-    "h": 224
+    "x": 187,
+    "y": 142,
+    "w": 122,
+    "h": 218
    },
    "sourceSize": {
     "w": 438,
@@ -170,18 +170,18 @@
   },
   "drum_shaman_idle_03_team": {
    "frame": {
-    "x": 3456,
-    "y": 331,
-    "w": 105,
-    "h": 104
+    "x": 650,
+    "y": 1129,
+    "w": 106,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 188,
-    "y": 234,
-    "w": 105,
-    "h": 104
+    "y": 238,
+    "w": 106,
+    "h": 102
    },
    "sourceSize": {
     "w": 438,
@@ -196,16 +196,16 @@
    "frame": {
     "x": 538,
     "y": 2,
-    "w": 116,
-    "h": 227
+    "w": 120,
+    "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 131,
-    "w": 116,
-    "h": 227
+    "x": 196,
+    "y": 132,
+    "w": 120,
+    "h": 226
    },
    "sourceSize": {
     "w": 438,
@@ -218,63 +218,15 @@
   },
   "drum_shaman_idle_04_team": {
    "frame": {
-    "x": 3347,
-    "y": 223,
-    "w": 104,
-    "h": 106
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 188,
-    "y": 232,
-    "w": 104,
-    "h": 106
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_idle_05": {
-   "frame": {
-    "x": 658,
-    "y": 2,
-    "w": 119,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 187,
-    "y": 135,
-    "w": 119,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_idle_05_team": {
-   "frame": {
-    "x": 3455,
-    "y": 222,
+    "x": 894,
+    "y": 1018,
     "w": 104,
     "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
+    "x": 189,
     "y": 233,
     "w": 104,
     "h": 105
@@ -288,20 +240,20 @@
     "y": 0.86869
    }
   },
-  "drum_shaman_idle_06": {
+  "drum_shaman_idle_05": {
    "frame": {
-    "x": 1149,
-    "y": 2,
+    "x": 875,
+    "y": 245,
     "w": 122,
-    "h": 219
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 141,
+    "x": 192,
+    "y": 145,
     "w": 122,
-    "h": 219
+    "h": 216
    },
    "sourceSize": {
     "w": 438,
@@ -312,67 +264,19 @@
     "y": 0.86869
    }
   },
-  "drum_shaman_idle_06_team": {
+  "drum_shaman_idle_05_team": {
    "frame": {
-    "x": 3565,
-    "y": 326,
-    "w": 105,
-    "h": 102
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 186,
-    "y": 237,
-    "w": 105,
-    "h": 102
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_idle_07": {
-   "frame": {
-    "x": 1399,
-    "y": 2,
-    "w": 123,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 185,
-    "y": 144,
-    "w": 123,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_idle_07_team": {
-   "frame": {
-    "x": 3698,
-    "y": 108,
-    "w": 107,
+    "x": 984,
+    "y": 1129,
+    "w": 108,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
+    "x": 187,
     "y": 240,
-    "w": 107,
+    "w": 108,
     "h": 101
    },
    "sourceSize": {
@@ -386,8 +290,8 @@
   },
   "drum_shaman_walk_00": {
    "frame": {
-    "x": 135,
-    "y": 236,
+    "x": 1128,
+    "y": 245,
     "w": 122,
     "h": 214
    },
@@ -410,8 +314,8 @@
   },
   "drum_shaman_walk_00_team": {
    "frame": {
-    "x": 3261,
-    "y": 113,
+    "x": 455,
+    "y": 1018,
     "w": 107,
     "h": 106
    },
@@ -434,8 +338,8 @@
   },
   "drum_shaman_walk_01": {
    "frame": {
-    "x": 2,
-    "y": 245,
+    "x": 663,
+    "y": 469,
     "w": 125,
     "h": 205
    },
@@ -458,8 +362,8 @@
   },
   "drum_shaman_walk_01_team": {
    "frame": {
-    "x": 3358,
-    "y": 2,
+    "x": 566,
+    "y": 1018,
     "w": 106,
     "h": 106
    },
@@ -482,8 +386,8 @@
   },
   "drum_shaman_walk_02": {
    "frame": {
-    "x": 1415,
-    "y": 223,
+    "x": 616,
+    "y": 245,
     "w": 122,
     "h": 217
    },
@@ -506,8 +410,8 @@
   },
   "drum_shaman_walk_02_team": {
    "frame": {
-    "x": 3238,
-    "y": 231,
+    "x": 2,
+    "y": 1018,
     "w": 105,
     "h": 107
    },
@@ -530,8 +434,8 @@
   },
   "drum_shaman_walk_03": {
    "frame": {
-    "x": 908,
-    "y": 226,
+    "x": 1156,
+    "y": 2,
     "w": 119,
     "h": 220
    },
@@ -554,8 +458,8 @@
   },
   "drum_shaman_walk_03_team": {
    "frame": {
-    "x": 3468,
-    "y": 2,
+    "x": 783,
+    "y": 1018,
     "w": 107,
     "h": 105
    },
@@ -578,8 +482,8 @@
   },
   "drum_shaman_walk_04": {
    "frame": {
-    "x": 1651,
-    "y": 2,
+    "x": 273,
+    "y": 469,
     "w": 127,
     "h": 211
    },
@@ -602,8 +506,8 @@
   },
   "drum_shaman_walk_04_team": {
    "frame": {
-    "x": 3247,
-    "y": 2,
+    "x": 1080,
+    "y": 880,
     "w": 107,
     "h": 107
    },
@@ -626,8 +530,8 @@
   },
   "drum_shaman_walk_05": {
    "frame": {
-    "x": 2095,
-    "y": 2,
+    "x": 951,
+    "y": 469,
     "w": 121,
     "h": 201
    },
@@ -650,8 +554,8 @@
   },
   "drum_shaman_walk_05_team": {
    "frame": {
-    "x": 3372,
-    "y": 112,
+    "x": 676,
+    "y": 1018,
     "w": 103,
     "h": 106
    },
@@ -674,8 +578,8 @@
   },
   "drum_shaman_walk_06": {
    "frame": {
-    "x": 1665,
-    "y": 217,
+    "x": 404,
+    "y": 469,
     "w": 117,
     "h": 211
    },
@@ -698,8 +602,8 @@
   },
   "drum_shaman_walk_06_team": {
    "frame": {
-    "x": 3238,
-    "y": 342,
+    "x": 111,
+    "y": 1018,
     "w": 102,
     "h": 107
    },
@@ -722,8 +626,8 @@
   },
   "drum_shaman_walk_07": {
    "frame": {
-    "x": 1161,
-    "y": 225,
+    "x": 248,
+    "y": 245,
     "w": 113,
     "h": 219
    },
@@ -746,8 +650,8 @@
   },
   "drum_shaman_walk_07_team": {
    "frame": {
-    "x": 3479,
-    "y": 111,
+    "x": 1002,
+    "y": 1018,
     "w": 104,
     "h": 105
    },
@@ -770,8 +674,8 @@
   },
   "drum_shaman_attack_00": {
    "frame": {
-    "x": 658,
-    "y": 230,
+    "x": 783,
+    "y": 2,
     "w": 121,
     "h": 220
    },
@@ -794,8 +698,8 @@
   },
   "drum_shaman_attack_00_team": {
    "frame": {
-    "x": 3697,
-    "y": 2,
+    "x": 760,
+    "y": 1129,
     "w": 106,
     "h": 102
    },
@@ -818,8 +722,8 @@
   },
   "drum_shaman_attack_01": {
    "frame": {
-    "x": 1786,
-    "y": 216,
+    "x": 525,
+    "y": 469,
     "w": 134,
     "h": 209
    },
@@ -842,8 +746,8 @@
   },
   "drum_shaman_attack_01_team": {
    "frame": {
-    "x": 3809,
-    "y": 107,
+    "x": 2,
+    "y": 1237,
     "w": 113,
     "h": 100
    },
@@ -890,8 +794,8 @@
   },
   "drum_shaman_attack_02_team": {
    "frame": {
-    "x": 2902,
-    "y": 2,
+    "x": 301,
+    "y": 880,
     "w": 100,
     "h": 126
    },
@@ -938,8 +842,8 @@
   },
   "drum_shaman_attack_03_team": {
    "frame": {
-    "x": 2821,
-    "y": 147,
+    "x": 201,
+    "y": 880,
     "w": 96,
     "h": 130
    },
@@ -986,8 +890,8 @@
   },
   "drum_shaman_attack_04_team": {
    "frame": {
-    "x": 2934,
-    "y": 257,
+    "x": 644,
+    "y": 880,
     "w": 101,
     "h": 117
    },
@@ -1010,8 +914,8 @@
   },
   "drum_shaman_attack_05": {
    "frame": {
-    "x": 399,
-    "y": 234,
+    "x": 742,
+    "y": 245,
     "w": 129,
     "h": 216
    },
@@ -1034,8 +938,8 @@
   },
   "drum_shaman_attack_05_team": {
    "frame": {
-    "x": 3344,
-    "y": 342,
+    "x": 343,
+    "y": 1018,
     "w": 108,
     "h": 106
    },
@@ -1058,8 +962,8 @@
   },
   "drum_shaman_attack_06": {
    "frame": {
-    "x": 2334,
-    "y": 196,
+    "x": 171,
+    "y": 686,
     "w": 146,
     "h": 189
    },
@@ -1082,8 +986,8 @@
   },
   "drum_shaman_attack_06_team": {
    "frame": {
-    "x": 3926,
-    "y": 106,
+    "x": 581,
+    "y": 1237,
     "w": 116,
     "h": 97
    },
@@ -1130,8 +1034,8 @@
   },
   "drum_shaman_attack_07_team": {
    "frame": {
-    "x": 3039,
-    "y": 243,
+    "x": 868,
+    "y": 880,
     "w": 98,
     "h": 112
    },
@@ -1154,8 +1058,8 @@
   },
   "drum_shaman_attack_08": {
    "frame": {
-    "x": 261,
-    "y": 235,
+    "x": 140,
+    "y": 469,
     "w": 129,
     "h": 212
    },
@@ -1178,8 +1082,8 @@
   },
   "drum_shaman_attack_08_team": {
    "frame": {
-    "x": 3674,
-    "y": 326,
+    "x": 870,
+    "y": 1129,
     "w": 110,
     "h": 101
    },
@@ -1202,8 +1106,8 @@
   },
   "drum_shaman_attack_09": {
    "frame": {
-    "x": 1028,
-    "y": 2,
+    "x": 2,
+    "y": 245,
     "w": 117,
     "h": 220
    },
@@ -1226,8 +1130,8 @@
   },
   "drum_shaman_attack_09_team": {
    "frame": {
-    "x": 3151,
-    "y": 118,
+    "x": 970,
+    "y": 880,
     "w": 106,
     "h": 109
    },
@@ -1250,8 +1154,8 @@
   },
   "drum_shaman_attack_10": {
    "frame": {
-    "x": 783,
-    "y": 230,
+    "x": 908,
+    "y": 2,
     "w": 121,
     "h": 220
    },
@@ -1274,8 +1178,8 @@
   },
   "drum_shaman_attack_10_team": {
    "frame": {
-    "x": 3587,
-    "y": 110,
+    "x": 429,
+    "y": 1129,
     "w": 107,
     "h": 102
    },
@@ -1298,18 +1202,18 @@
   },
   "drum_shaman_hit_00": {
    "frame": {
-    "x": 2173,
-    "y": 207,
-    "w": 157,
-    "h": 191
+    "x": 485,
+    "y": 686,
+    "w": 171,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 169,
-    "w": 157,
-    "h": 191
+    "x": 125,
+    "y": 182,
+    "w": 171,
+    "h": 182
    },
    "sourceSize": {
     "w": 438,
@@ -1322,18 +1226,18 @@
   },
   "drum_shaman_hit_00_team": {
    "frame": {
-    "x": 3039,
-    "y": 359,
-    "w": 114,
-    "h": 91
+    "x": 938,
+    "y": 1237,
+    "w": 116,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 247,
-    "w": 114,
-    "h": 91
+    "x": 169,
+    "y": 253,
+    "w": 116,
+    "h": 89
    },
    "sourceSize": {
     "w": 438,
@@ -1346,18 +1250,18 @@
   },
   "drum_shaman_hit_01": {
    "frame": {
-    "x": 1782,
-    "y": 2,
-    "w": 146,
-    "h": 210
+    "x": 2,
+    "y": 686,
+    "w": 165,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 149,
-    "w": 146,
-    "h": 210
+    "x": 125,
+    "y": 175,
+    "w": 165,
+    "h": 190
    },
    "sourceSize": {
     "w": 438,
@@ -1370,18 +1274,18 @@
   },
   "drum_shaman_hit_01_team": {
    "frame": {
-    "x": 3786,
-    "y": 213,
-    "w": 100,
-    "h": 101
+    "x": 701,
+    "y": 1237,
+    "w": 112,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 231,
-    "w": 100,
-    "h": 101
+    "x": 168,
+    "y": 247,
+    "w": 112,
+    "h": 93
    },
    "sourceSize": {
     "w": 438,
@@ -1394,18 +1298,18 @@
   },
   "drum_shaman_hit_02": {
    "frame": {
-    "x": 1278,
-    "y": 224,
-    "w": 133,
-    "h": 217
+    "x": 2,
+    "y": 469,
+    "w": 134,
+    "h": 213
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 143,
-    "w": 133,
-    "h": 217
+    "x": 165,
+    "y": 149,
+    "w": 134,
+    "h": 213
    },
    "sourceSize": {
     "w": 438,
@@ -1418,18 +1322,18 @@
   },
   "drum_shaman_hit_02_team": {
    "frame": {
-    "x": 3788,
-    "y": 318,
-    "w": 106,
-    "h": 100
+    "x": 229,
+    "y": 1237,
+    "w": 109,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 236,
-    "w": 106,
-    "h": 100
+    "x": 179,
+    "y": 240,
+    "w": 109,
+    "h": 99
    },
    "sourceSize": {
     "w": 438,
@@ -1442,18 +1346,18 @@
   },
   "drum_shaman_hit_03": {
    "frame": {
-    "x": 1526,
-    "y": 2,
+    "x": 491,
+    "y": 245,
     "w": 121,
-    "h": 216
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 144,
+    "x": 192,
+    "y": 142,
     "w": 121,
-    "h": 216
+    "h": 218
    },
    "sourceSize": {
     "w": 438,
@@ -1466,18 +1370,18 @@
   },
   "drum_shaman_hit_03_team": {
    "frame": {
-    "x": 3563,
-    "y": 220,
-    "w": 108,
-    "h": 102
+    "x": 205,
+    "y": 1129,
+    "w": 109,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 239,
-    "w": 108,
-    "h": 102
+    "x": 185,
+    "y": 238,
+    "w": 109,
+    "h": 103
    },
    "sourceSize": {
     "w": 438,
@@ -1490,18 +1394,18 @@
   },
   "drum_shaman_hit_04": {
    "frame": {
-    "x": 903,
-    "y": 2,
+    "x": 123,
+    "y": 245,
     "w": 121,
-    "h": 220
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 140,
+    "y": 141,
     "w": 121,
-    "h": 220
+    "h": 219
    },
    "sourceSize": {
     "w": 438,
@@ -1514,17 +1418,17 @@
   },
   "drum_shaman_hit_04_team": {
    "frame": {
-    "x": 3807,
-    "y": 2,
-    "w": 105,
+    "x": 1096,
+    "y": 1129,
+    "w": 106,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
+    "x": 187,
     "y": 238,
-    "w": 105,
+    "w": 106,
     "h": 101
    },
    "sourceSize": {
@@ -1538,18 +1442,18 @@
   },
   "drum_shaman_die_00": {
    "frame": {
-    "x": 2220,
-    "y": 2,
-    "w": 151,
-    "h": 190
+    "x": 1076,
+    "y": 469,
+    "w": 145,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 162,
-    "w": 151,
-    "h": 190
+    "x": 161,
+    "y": 167,
+    "w": 145,
+    "h": 193
    },
    "sourceSize": {
     "w": 438,
@@ -1562,18 +1466,18 @@
   },
   "drum_shaman_die_00_team": {
    "frame": {
-    "x": 2484,
-    "y": 361,
-    "w": 111,
-    "h": 89
+    "x": 817,
+    "y": 1237,
+    "w": 117,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 184,
-    "y": 240,
-    "w": 111,
-    "h": 89
+    "x": 178,
+    "y": 248,
+    "w": 117,
+    "h": 90
    },
    "sourceSize": {
     "w": 438,
@@ -1586,18 +1490,18 @@
   },
   "drum_shaman_die_01": {
    "frame": {
-    "x": 1924,
-    "y": 216,
-    "w": 97,
-    "h": 209
+    "x": 792,
+    "y": 469,
+    "w": 155,
+    "h": 202
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
-    "y": 146,
-    "w": 97,
-    "h": 209
+    "x": 141,
+    "y": 159,
+    "w": 155,
+    "h": 202
    },
    "sourceSize": {
     "w": 438,
@@ -1610,18 +1514,18 @@
   },
   "drum_shaman_die_01_team": {
    "frame": {
-    "x": 3141,
-    "y": 243,
-    "w": 93,
-    "h": 112
+    "x": 119,
+    "y": 1237,
+    "w": 106,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 182,
-    "y": 208,
-    "w": 93,
-    "h": 112
+    "y": 243,
+    "w": 106,
+    "h": 100
    },
    "sourceSize": {
     "w": 438,
@@ -1634,18 +1538,18 @@
   },
   "drum_shaman_die_02": {
    "frame": {
-    "x": 1932,
-    "y": 2,
-    "w": 159,
-    "h": 205
+    "x": 321,
+    "y": 686,
+    "w": 160,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 147,
-    "w": 159,
-    "h": 205
+    "x": 137,
+    "y": 176,
+    "w": 160,
+    "h": 185
    },
    "sourceSize": {
     "w": 438,
@@ -1658,18 +1562,18 @@
   },
   "drum_shaman_die_02_team": {
    "frame": {
-    "x": 2921,
-    "y": 132,
-    "w": 109,
-    "h": 121
+    "x": 318,
+    "y": 1129,
+    "w": 107,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 204,
-    "w": 109,
-    "h": 121
+    "x": 180,
+    "y": 255,
+    "w": 107,
+    "h": 103
    },
    "sourceSize": {
     "w": 438,
@@ -1682,18 +1586,18 @@
   },
   "drum_shaman_die_03": {
    "frame": {
-    "x": 1031,
-    "y": 226,
-    "w": 126,
-    "h": 219
+    "x": 660,
+    "y": 686,
+    "w": 171,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 151,
-    "y": 141,
-    "w": 126,
-    "h": 219
+    "x": 132,
+    "y": 196,
+    "w": 171,
+    "h": 159
    },
    "sourceSize": {
     "w": 438,
@@ -1706,18 +1610,18 @@
   },
   "drum_shaman_die_03_team": {
    "frame": {
-    "x": 3006,
-    "y": 2,
-    "w": 102,
-    "h": 120
+    "x": 454,
+    "y": 1237,
+    "w": 123,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 221,
-    "w": 102,
-    "h": 120
+    "x": 169,
+    "y": 263,
+    "w": 123,
+    "h": 97
    },
    "sourceSize": {
     "w": 438,
@@ -1730,18 +1634,18 @@
   },
   "drum_shaman_die_04": {
    "frame": {
-    "x": 2702,
-    "y": 2,
-    "w": 196,
-    "h": 141
+    "x": 1030,
+    "y": 686,
+    "w": 194,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 211,
-    "w": 196,
-    "h": 141
+    "x": 74,
+    "y": 205,
+    "w": 194,
+    "h": 139
    },
    "sourceSize": {
     "w": 438,
@@ -1754,18 +1658,18 @@
   },
   "drum_shaman_die_04_team": {
    "frame": {
-    "x": 3112,
-    "y": 2,
-    "w": 131,
-    "h": 112
+    "x": 525,
+    "y": 880,
+    "w": 115,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
-    "y": 248,
-    "w": 131,
-    "h": 112
+    "x": 155,
+    "y": 239,
+    "w": 115,
+    "h": 117
    },
    "sourceSize": {
     "w": 438,
@@ -1778,18 +1682,18 @@
   },
   "drum_shaman_die_05": {
    "frame": {
-    "x": 2025,
-    "y": 211,
-    "w": 144,
-    "h": 202
+    "x": 2,
+    "y": 1129,
+    "w": 199,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 171,
-    "w": 144,
-    "h": 202
+    "x": 46,
+    "y": 234,
+    "w": 199,
+    "h": 104
    },
    "sourceSize": {
     "w": 438,
@@ -1802,18 +1706,18 @@
   },
   "drum_shaman_die_05_team": {
    "frame": {
-    "x": 2821,
-    "y": 281,
-    "w": 109,
-    "h": 122
+    "x": 217,
+    "y": 1018,
+    "w": 122,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 245,
-    "w": 109,
-    "h": 122
+    "x": 131,
+    "y": 247,
+    "w": 122,
+    "h": 106
    },
    "sourceSize": {
     "w": 438,
@@ -1826,18 +1730,18 @@
   },
   "drum_shaman_die_06": {
    "frame": {
-    "x": 2484,
-    "y": 188,
-    "w": 173,
-    "h": 169
+    "x": 835,
+    "y": 686,
+    "w": 191,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 192,
-    "w": 173,
-    "h": 169
+    "x": 79,
+    "y": 203,
+    "w": 191,
+    "h": 157
    },
    "sourceSize": {
     "w": 438,
@@ -1850,18 +1754,18 @@
   },
   "drum_shaman_die_06_team": {
    "frame": {
-    "x": 2661,
-    "y": 334,
-    "w": 120,
-    "h": 116
+    "x": 405,
+    "y": 880,
+    "w": 116,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
-    "y": 250,
-    "w": 120,
-    "h": 116
+    "x": 155,
+    "y": 242,
+    "w": 116,
+    "h": 117
    },
    "sourceSize": {
     "w": 438,
@@ -1874,18 +1778,18 @@
   },
   "drum_shaman_die_07": {
    "frame": {
-    "x": 2375,
-    "y": 2,
-    "w": 160,
-    "h": 182
+    "x": 2,
+    "y": 880,
+    "w": 195,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 184,
-    "w": 160,
-    "h": 182
+    "x": 65,
+    "y": 223,
+    "w": 195,
+    "h": 134
    },
    "sourceSize": {
     "w": 438,
@@ -1898,114 +1802,18 @@
   },
   "drum_shaman_die_07_team": {
    "frame": {
-    "x": 3034,
-    "y": 126,
-    "w": 113,
-    "h": 113
+    "x": 749,
+    "y": 880,
+    "w": 115,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 167,
-    "y": 254,
-    "w": 113,
-    "h": 113
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_die_08": {
-   "frame": {
-    "x": 2539,
-    "y": 2,
-    "w": 159,
-    "h": 169
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 130,
-    "y": 191,
-    "w": 159,
-    "h": 169
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_die_08_team": {
-   "frame": {
-    "x": 3579,
-    "y": 2,
-    "w": 114,
-    "h": 104
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 165,
-    "y": 255,
-    "w": 114,
-    "h": 104
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_die_09": {
-   "frame": {
-    "x": 2661,
-    "y": 175,
-    "w": 156,
-    "h": 155
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 132,
-    "y": 199,
-    "w": 156,
-    "h": 155
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 396
-   },
-   "anchor": {
-    "x": 0.53425,
-    "y": 0.86869
-   }
-  },
-  "drum_shaman_die_09_team": {
-   "frame": {
-    "x": 3898,
-    "y": 314,
-    "w": 108,
-    "h": 95
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 169,
-    "y": 258,
-    "w": 108,
-    "h": 95
+    "x": 150,
+    "y": 240,
+    "w": 115,
+    "h": 115
    },
    "sourceSize": {
     "w": 438,
@@ -2022,21 +1830,23 @@
    "drum_shaman_idle_00",
    "drum_shaman_idle_01",
    "drum_shaman_idle_02",
+   "drum_shaman_idle_01",
+   "drum_shaman_idle_00",
    "drum_shaman_idle_03",
    "drum_shaman_idle_04",
    "drum_shaman_idle_05",
-   "drum_shaman_idle_06",
-   "drum_shaman_idle_07"
+   "drum_shaman_idle_03"
   ],
   "idle_team": [
    "drum_shaman_idle_00_team",
    "drum_shaman_idle_01_team",
    "drum_shaman_idle_02_team",
+   "drum_shaman_idle_01_team",
+   "drum_shaman_idle_00_team",
    "drum_shaman_idle_03_team",
    "drum_shaman_idle_04_team",
    "drum_shaman_idle_05_team",
-   "drum_shaman_idle_06_team",
-   "drum_shaman_idle_07_team"
+   "drum_shaman_idle_03_team"
   ],
   "walk": [
    "drum_shaman_walk_00",
@@ -2107,8 +1917,8 @@
    "drum_shaman_die_05",
    "drum_shaman_die_06",
    "drum_shaman_die_07",
-   "drum_shaman_die_08",
-   "drum_shaman_die_09"
+   "drum_shaman_die_07",
+   "drum_shaman_die_07"
   ],
   "die_team": [
    "drum_shaman_die_00_team",
@@ -2119,8 +1929,8 @@
    "drum_shaman_die_05_team",
    "drum_shaman_die_06_team",
    "drum_shaman_die_07_team",
-   "drum_shaman_die_08_team",
-   "drum_shaman_die_09_team"
+   "drum_shaman_die_07_team",
+   "drum_shaman_die_07_team"
   ]
  },
  "meta": {
@@ -2129,15 +1939,15 @@
   "image": "drum_shaman.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 452
+   "w": 1280,
+   "h": 1340
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.drum_shaman",
    "name": "Drum Shaman",
    "heightLu": 66,
-   "widthLu": 45.5,
+   "widthLu": 44.3,
    "pxPerLu": 2.46,
    "feetPx": [
     234,
@@ -2158,29 +1968,33 @@
    "gait": "biped",
    "clips": {
     "idle": {
-     "frames": 8,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
       5,
-      6,
-      7
+      3
      ],
      "durationsMs": [
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115
+      288,
+      201,
+      355,
+      249,
+      278,
+      201,
+      326,
+      182,
+      259
      ],
-     "durationMs": 920,
+     "durationMs": 2339,
+     "timing": "idle.small",
+     "tempo": 0.959,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2188,32 +2002,24 @@
         20.3
        ],
        [
-        16.4,
-        20.6
-       ],
-       [
-        16.4,
-        21.3
-       ],
-       [
-        16.0,
-        22.1
-       ],
-       [
-        15.4,
-        22.4
-       ],
-       [
         14.9,
-        22.1
+        21.7
        ],
        [
-        14.9,
-        21.4
+        14.4,
+        23.0
        ],
        [
-        15.3,
-        20.6
+        16.4,
+        21.0
+       ],
+       [
+        16.3,
+        22.0
+       ],
+       [
+        16.7,
+        20.3
        ]
       ]
      }
@@ -2414,40 +2220,42 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
+      38,
       60,
-      60,
-      70
+      55,
+      55,
+      66
      ],
-     "durationMs": 310,
+     "durationMs": 274,
+     "timing": "hit.light",
+     "tempo": 1.097,
      "anchorsLu": {
       "muzzle": [
        [
-        12.6,
-        20.8
+        10.7,
+        19.2
        ],
        [
-        8.9,
-        26.1
+        9.1,
+        21.2
        ],
        [
-        12.8,
-        23.3
-       ],
-       [
-        16.1,
-        20.0
-       ],
-       [
-        15.4,
+        13.4,
         21.5
+       ],
+       [
+        16.0,
+        20.2
+       ],
+       [
+        15.5,
+        21.4
        ]
       ]
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -2458,85 +2266,82 @@
       5,
       6,
       7,
-      8,
-      9
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
+      51,
       70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      74,
+      42,
+      88,
+      111,
+      97,
+      102,
+      111,
+      121
      ],
-     "durationMs": 695,
+     "durationMs": 867,
+     "timing": "die.d3.rock",
+     "tempo": 0.927,
+     "contactStep": 3,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 195,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 195,
        "offsetLu": [
-        0,
-        23.8
+        -5.6,
+        9.2
        ],
-       "scale": 0.569
+       "scale": 0.554
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 365,
        "offsetLu": [
-        0,
-        36.3
+        -5.6,
+        19.8
        ],
        "loops": 2,
-       "scale": 0.754
+       "scale": 0.744
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 867,
      "anchorsLu": {
       "muzzle": [
        [
-        15.0,
-        24.4
+        15.1,
+        20.8
        ],
        [
-        4.9,
-        31.1
+        12.0,
+        23.5
        ],
        [
-        -20.7,
-        33.3
+        12.2,
+        18.0
        ],
        [
-        3.9,
-        20.3
-       ],
-       [
-        11.5,
-        18.1
-       ],
-       [
-        7.7,
+        13.6,
         14.6
        ],
        [
-        10.2,
-        16.1
+        0.1,
+        28.0
        ],
        [
-        9.5,
-        14.8
+        -11.5,
+        30.3
        ],
        [
-        9.4,
-        15.4
+        0.9,
+        26.3
        ],
        [
-        8.9,
-        16.3
+        -3.5,
+        30.1
        ]
       ]
      }

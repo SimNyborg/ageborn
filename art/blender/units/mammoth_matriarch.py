@@ -10,7 +10,8 @@ the howdah (A11: heavies and ground Legendaries carry a pennant). The tail and b
 follow through. The attack is a tusk gore (owner direction 2026-09-30).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
-  idle    the ears flap, the trunk sways, the riders fidget, a blink
+  idle    moves.idle_quad_v3 (item 57 C4, idle.large): two slow breaths, the weight rocking fore and aft, the
+          trunk swaying a beat late; on the second she flaps an ear and the front kid tosses his rock, a blink
   walk    walk v3 four-beat walk at ground speed (ANIM_SPEC G4): 12 frames, three feet down,
           the trunk swinging and the riders swaying a beat late
   attack  TUSK GORE: she paws once and stomps (anticipation), drops her head low with the
@@ -22,9 +23,12 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
   attack_c  sideways tusk sweep
   attack_alt  the riders' own sim attack (12 every 1.4 s): the front kid winds up and throws
           his rock while the body stands (extras sheet; the rock leaves `muzzle` on its impact)
-  hit     beast: the head shakes, the riders grab on
-  die     D4 heavy: the riders leap clear, the howdah tips away, she topples onto her side
-          with the legs in the air, X eye and tongue out (no rug flatten)
+  hit     moves.hit_beast_v2 heavy (C3): the blow lands a step late, the head shakes, the riders grab on
+  die     moves.die_heavy "head" (C2, heavy.xl, C10): the riders leap clear first (they become two Pebblers),
+          then her forelegs fold, she kneels (held), and the hinds give; she settles onto her knees and chest
+          with the tusks propping the head and the trunk flopping out ahead, the howdah lurching forward on her
+          back and the banner swinging down; X eye
+  ready   (C6, moves.ready_quad_v1) the head low with the tusks levelled, the trunk curled up, pawing
 Details: carved dark bands on the tusks, layered shaggy locks on the dome and shoulders,
 bone totems on the howdah posts, toenails.
 """
@@ -454,6 +458,25 @@ def _riders(lag, throw=None):
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_quad_v3, idle.large): two slow breaths, the weight rocking fore and aft, the trunk
+    # swaying a beat behind it, the kids riding it a beat late; on the second breath she flaps an ear (keys 3 and 4)
+    # and the front kid tosses his rock and catches it (keys 3 to 5)
+    def extra(ctx):
+        c = ctx["c"]
+        return merge({"trunk1": {"r": -4 * c + 3 * ctx["sh"]}, "trunk2": {"r": -6 * c}, "trunk3": {"r": -10 * c},
+                      "ear": {"rz": [0, 0, 6, 30, 12, -4][f]}},
+                     _riders(-c, throw=[0, 0, 10, 60, 30, 0][f]))
+    if f == 0:
+        # key 0 (exhaled, low) is the shipped rest pose: it is the same breath phase, and the riders' throw opens
+        # on it, so the throw shares its pixels instead of rendering its own copy (sheet budget; push 16 fix 1)
+        return _idle_v1(0)
+    return M.idle_quad_v3(f, bob=1.6, extra=extra, face_blink=F.expr("blink", mouth=None), blink=2)
+
+
+def _idle_v1(f):
+    """The idle before item 57 (frozen): the riders' throw (attack_alt and its aimed variants) opens on its first
+    pose and is built on it, so the throw's anchors, release point and pixels stay exactly as shipped (REV-MOTION
+    push 16 fix 1, as the Siege Belfry)."""
     n = M.IDLE_FRAMES_HEAVY
     c = math.cos(2 * math.pi * f / n)
     lag = math.cos(2 * math.pi * (f - 1) / n)
@@ -697,8 +720,8 @@ ALT_RISE = [0, 1.0, 2.0, 4.0, 2.5]
 
 def _alt_pose(i, t=0.0):
     """Frame i of the riders' throw; `t` throws it t degrees higher (the aimed variants, item 44): the front kid
-    whips his arm further up and leans back instead of into the throw."""
-    pose = _idle(0)
+    whips his arm further up and leans back instead of into the throw. Built on the frozen pre-item-57 idle pose."""
+    pose = _idle_v1(0)
     if i == 0:
         return pose
     pose["kid_f_arm"] = {"r": ALT_THROW[i] + t}
@@ -730,52 +753,112 @@ def _hit(k):
                       "neck": {"r": 6 * a}, "head": {"r": 5 * a + 5 * shake, "rx": 8 * shake},
                       "trunk1": {"r": 14 * a}, "trunk2": {"r": 10 * a},
                       "ear": {"rz": -20 * max(a, 0)}}, _riders(-2.5 * a))
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
 
 
-def _die(k):
-    kick = [0.0, 0.2, 0.5, 0.9, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    off = min(1.0, k / 2.0)
-    pose = merge(M.die_d4(k, center_z=90.0, back_z=44.0, height=HEIGHT_LU, heavy=True, roll=-0.62), {
-        "neck": {"r": [10, 14, 10, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [6, -4, -8, -10, -10, -8, -8, -8, -8, -8][k]},
-        "trunk1": {"r": 40 * kick + 10}, "trunk2": {"r": 30 * kick}, "trunk3": {"r": 30 * kick},
+def _hit_clip():
+    # the hit's last step, the settle back into the stance, is the idle's first key, where the idle picks up again
+    # (Clip.reuse: the same pixels; the core sheet still stores the frame under both names)
+    c = M.hit_clip([_hit(k) for k in range(4)] + [_hit(4)], "heavy", SLUG)
+    c.reuse = {4: ("idle", 0)}
+    return c
+
+
+# die: moves.die_heavy "head" (C2) on heavy.xl (C10). The riders leap clear first, one over each end, and are gone
+# by the contact (the sim makes them two Pebblers, A5.2); then her forelegs fold, she kneels (held), the hinds give
+# and she settles onto her knees and chest, the tusks propping the head off the ground and the trunk flopping out
+# ahead of her; the howdah lurches forward on its straps and the banner swings down. The Woolly Rhino also goes
+# down onto its chest, but it keeps its rump high and ploughs a furrow; she folds all the way and lies still
+DIE_NAME = "heavy.xl"
+DIE_END = "head"
+DIE_LIE_Z = 51.0
+CENTER = (0, 0, 90.0)
+FOLD_KNEEL_F = (-18.0, 18.0)
+FOLD_LIE_F = (6.0, 12.0)
+FOLD_LIE_H = (-14.0, 12.0)
+HIND_DZ = [0.0, 5.0, 8.4, 0.0, 0.0, 0.0, 0.0, 0.0]  # keeps the planted hinds on the ground while she kneels
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _die_pose(k):
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    off = min(1.0, k / 3.0)
+    pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
+        "neck": {"r": 10 * struck - 6 * head - 4 * bf},
+        "head": {"r": 6 * struck - 8 * head},
+        # the trunk is flung up at the blow, then flops out along the ground ahead of her
+        "trunk1": {"r": 10 + 20 * struck - 40 * head}, "trunk2": {"r": 10 * struck - 22 * head - 8 * bf},
+        "trunk3": {"r": 20 * struck + 46 * bf + 20 * head + (16 if k == 4 else 0)},
         "mouth": {"show": k <= 1},
-        "leg_fr": {"r": 24 * kick - 8}, "leg_fr2": {"r": -20 * kick},
-        "leg_fl": {"r": -16 * kick + 8}, "leg_fl2": {"r": -16 * kick},
-        "leg_br": {"r": -20 * kick}, "leg_br2": {"r": 16 * kick},
-        "leg_bl": {"r": 16 * kick}, "leg_bl2": {"r": 14 * kick},
-        # the riders jump off (they become two summoned Pebblers, A5.2); the howdah tips away
-        "kid_f": {"z": 34 * off, "x": 30 * off, "r": -40 * off, "hide": k >= 4},
-        "kid_b": {"z": 30 * off, "x": -26 * off, "r": 40 * off, "hide": k >= 4},
+        "ear": {"rz": -20 * struck + 26 * head},
+        "howdah": {"r": -26 * gr, "x": 6 * gr},    # lurches forward on its straps, the banner pole swings down
+        # the riders leap clear before the contact (one forward, one back) and are gone from it on
+        "kid_f": {"z": 24 * off, "x": 22 * off, "r": -40 * off, "hide": k >= 4},
+        "kid_b": {"z": 22 * off, "x": -18 * off, "r": 40 * off, "hide": k >= 4},
         "kid_f_arm": {"r": 120 * off}, "kid_b_arm": {"r": 150 * off},
-        "howdah": {"r": 30 * off, "x": -20 * off, "hide": k >= 4},
     })
-    if k >= 4:
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x, leg.end.z
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (FOLD_LIE_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (FOLD_LIE_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = FOLD_LIE_H
+            rz += HIND_DZ[k]
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
+    if k == 0:
+        pose = merge(pose, F.expr("squeeze", mouth=None))
+    elif k >= 3:
         pose = merge(pose, F.expr("x", mouth=None))
     return pose
 
 
-# the heavy side topple passes edge-on at D4 step 3 (a flat pill at game size): skip it
-DIE_KEEP = [0, 1, 2, 4, 5, 7, 8, 9]
+def _die_clip():
+    ov = {4: [M.ground_dust(20.0, size_lu=26.0, seed=93, puffs=7, spread=2.6),
+              M.ground_dust(-40.0, size_lu=14.0, seed=94, puffs=4, spread=1.6)]}
+    path = M.heavy_path(DIE_END)
+    c = M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
+                   path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
+                   seq=M.HEAVY_SEQ6)
+    c.reuse = {0: ("hit", 1)}       # the death opens on the hit's flinch (its peak frame), the same pixels
+    return c
+
+
+# ready (C6, moves.ready_quad_v1): the head low with the tusks levelled at the foe, the trunk curled up out of the
+# way, the ears spread, rocking onto the forehand and pawing; the kids lean in and the front one cocks his rock
+def _ready(f):
+    def extra(ctx):
+        return merge({"ear": {"rz": 30.0}, "trunk1": {"r": 20.0 + 4 * ctx["lift"]}, "trunk2": {"r": 24.0},
+                      "trunk3": {"r": 30.0}}, _riders(ctx["down"], throw=40.0))
+    return M.ready_quad_v1(f, extra=extra)
 
 
 def clips():
-    keep = DIE_KEEP
     cl = [
-        # 4 unique idle poses played 0-1-2-3-2-1 in the same 900 ms (pays for the 12-frame walk)
-        M.clip("idle", [_idle(f) for f in range(4)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True,
-               sequence=[0, 1, 2, 3, 2, 1]),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
         alt := _attack_alt(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
-               sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        _hit_clip(),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    cl = M.check_variants(M.check_contract(cl, heavy=True))
+    cl = M.check_variants(M.check_contract_v2(cl, heavy=True))
     # W1 (item 44): the riders' throw up at flyers about 45 and 70 degrees (the extras sheet): the hold (the release
     # frame, the rock behind the kid's head) is cocked higher, the throw and its follow-through go up
     return cl + W1.authored_variants(alt, _alt_pose, AIM_W_ALT, -20.0)

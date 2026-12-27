@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 58b065f6** (push 15: the C8 march for Cosmic, the last of batch 2). See "Push 15".
+**READY FOR REVIEW: 6dea7400** (push 18: the push 17 FIX, the Wooden Horse). See "Push 18".
 
 
 
@@ -15,6 +15,195 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 18: the push 17 FIX (Wooden Horse)
+
+Content commit `517fba5a`, then main-ipy06f 5066ff8d merged (cleanly).
+
+**FIX 1: the hatch jab is back on the shipped rest pose.** Same cause as the Matriarch: `_alt_pose` started from
+the v2 idle. It now starts from `_idle_v1(0)`, a frozen copy of main's idle. A first try gave the jab its own frame 0
+and went to 1.033 of the sheet gate (the extras sheet packed wider), so, as with the Matriarch, the v2 idle's key 0
+is now that rest pose and the jab reuses it (`reuse={0: ("idle", 0)}`, which stores no pixels in the extras sheet).
+On this vehicle the hull moves under a lu between the two poses; the idle's breath reads from the neck, the tail and
+the hatch, as before. Result: all four extras files (`wooden_horse.x.json`, `.x.png`, `.x.hd.json`, `.x.hd.png`) are
+byte-identical to main's and drop out of the diff, with the `nose` tip at (52.0, 76.3) on every frame. Gate 1.0014.
+
+**FIX 2: nothing hangs in the air.** The floating piece was the rear hoplite who leaps out of the hatch (the sim's
+summoned Hoplites take over from there). His path stopped at z +33 lu in the tilted hull's space. Both hoplites now
+come down on pose 5 and lie flat on the ground from pose 6: the rear one behind the wheels, the near one ahead of
+the hull (body probe: -0.1 lu on poses 6 and 7). The Bronze death board is redrawn.
+
+**The sweep the orchestrator asked for.** Every attack and pose clip of every sheet this branch changes, against
+main, by script: meta (anchors, release, timing, frame lists) of every clip that is not idle, walk, hit, die or
+ready. 44 sheets, 0 differences now (the Wooden Horse was the only one). The `.x` frames by pixel as well: the
+largest differences are at most 39 of 255 on scattered pixels, with identical frame sizes and anchors (Drum Shaman,
+Legion, Colossus), so palette noise from the 8-bit encoding, not moved poses.
+
+Two notes for later batches, not changed here:
+
+- The Legion's pose sheet (sig1, drop 1) ends its `break_*` clips on the core frame `legion_idle_00` by name. That
+  frame is the v2 idle's key 0 now, so the break's last frame shows the new rest pose, the same frame the idle then
+  starts on. The pose sheet's own files and meta are untouched (restored after each render). I left it: changing it
+  would mean touching the signature sheet.
+- Troops not yet on the v2 idle whose extra clips reuse an idle frame or start from `_idle(0)`: the Foot Samurai
+  and the Star Leviathan build poses on `_idle(0)`, and about 30 troops (most of them Future and Cosmic) reuse `("idle", n)` frames
+  (`grep -l '("idle", ' art/blender/units/*.py`). When MOTION-B45 moves them to the v2 idle, those clips need the
+  frozen-idle treatment too, or their extras sheets move. A check like the one above (attack and pose clip meta
+  against main) catches it before review.
+
+**Checks.** `anchors_only.py --units wooden_horse --marks --bundles`: pass, with its sheet hash. vitest 607 files, 11,685 passed, 3 skipped (with `levelMarksStale`). typecheck,
+lint and build clean. `check_timing.mjs`: timing unchanged against main, 168 units. No signature sheet changed.
+`gen_unit_manifest`, `unitSheetPixels` regenerated, the portrait previews re-packed (unchanged).
+
+## Push 17: the push 16 FIX, and batch 3 Bronze
+
+Two content commits, then main-ipy06f fe9e9615 merged in `22571ea9` (marks conflicts taken from main, then re-measured):
+`ddc14370` answers push 16's FIX, `e193e065` carries the Bronze Rares, Epics and Legendaries.
+
+### FIX 1: the Matriarch's throw is back on the shipped rest pose
+
+`_idle_v1(f)` is a frozen copy of main's idle. The riders' throw (`attack_alt`) builds its poses and its opening frame
+on `_idle_v1(0)`, as the Belfry does. To stay inside the sheet budget, the v2 idle's key 0 (exhaled, low: the same
+breath phase) is now that shipped rest pose itself, and the throw reuses it (`reuse={0: ("idle", 0)}` in the extras
+sheet, where reuse stores no pixels); keys 1-5 are the v2 idle. Checked against main for both `.x` sheets
+(Matriarch and Frost Matriarch): the `attack_alt`, `attack_alt_up45` and `attack_alt_up70` animation lists, team
+lists and frame rects are identical; the 20 throw frames differ from main's by 12 pixels each, at most 26 of 255
+(render noise), team frames by at most 1. The only meta key that moves is `widthLu` (163.9 to 164.4), which is
+measured on the first core frame (the idle), as before. Gate 1.0016 (was 1.018).
+
+**A correction to push 16's report.** It said the hit's settle frame and the death's first frame "are reused instead
+of rendered twice" to save budget. They are rendered once, but the core sheet stores the frame under both names
+(`build_atlas` only drops pixels for reuse in the extras sheets), so that saved nothing. What brought her under the
+gate then was the howdah change; now it is the shared rest frame in the extras sheet. The two core reuse lines stay,
+since the sheet was rendered with them, with the comment corrected.
+
+**Nit 1: the Cave Bear rolls onto its side.** `ROLL_X=-24` on top of the table's side roll (-66 in all): belly and
+paws to the camera (the positive sign showed the back). `DIE_LIE_Z` 26.4 keeps it on the ground; the death path's
+`rx` matches. Gate 1.0055. Nit 2 (the Matriarch at 1.018) is answered above.
+
+### Batch 3 Bronze
+
+Ten troops on the v2 library: C4 idle (`idle_v3` / `idle_quad_v3`), C3 hit (`hit_v2` / `hit_beast_v2`), a death of
+their own, C6 `ready` loops for the melee troops, `check_contract_v2`. Attacks untouched (`check_timing.mjs`: timing
+unchanged against main, 168 units). No signature clip changed (`git diff FETCH_HEAD -- '*.sig*'` is empty; the
+Legion's sig1 sheets are restored after each render).
+
+**Deaths, no two alike in the age.** The Commons from batch 1 hold d1.back (Hoplite), d1.stagger (Javelineer),
+d1.timber (Phalangite), d3.slump (Rhodian Slingers), d1.crumple (Shield Bearer), d1.kneel (Thracian Raider), d3.wobble
+(Discus Thrower), the vehicle tip (War Chariot) and heavy.l belly (War Elephant).
+
+| troop | death | what makes it its own |
+|---|---|---|
+| Aulos Piper | d3.rock | rocks back onto his seat hugging the pipes, rocks forward and back again and topples sideways with them clutched |
+| Belly Bowman | d1.heap | the belly-bow drops on the first step and bounces flat; he sinks onto his heels and slumps over his belly |
+| Cretan Archer | d1.fell | folds at the waist and falls forward stiffly onto his face, the bow still in hand (the age's only forward fall) |
+| Tragic Chorus | d3.sag | a theatrical swoon: the arms go up and back, he sags onto his seat and folds over |
+| Minotaur | d1v2 trip | the bull stumbles mid-charge and dives head first; the labrys wheels on ahead and lands flat |
+| Legion | d1.reel | spins round and falls across the screen, the scutum turned to face us, the galea dropping off beside him |
+| Amazon Rider | heavy.m unhorsed, forward | the horse stumbles and pitches her over its neck in one arc; it drops onto its knees and rolls onto its chest and side as she lands flat ahead, the sagaris in her fist |
+| Wooden Horse | vehicle, nose first | a hop, both front wheels pop off and roll on, the horse pitches forward about its rear axle, the head hanging low; the hatches burst and the two hoplites leap out |
+| Bronze Colossus | heavy.xl kneeling heap | the knees buckle, down on the near knee (held), the Molten Heart burst as it tips on (`burstAtMs`, plates flying), then onto both knees and slumped forward over them |
+| Hydra | heavy.l side | the forelegs fold, the three necks drop one after another, it rolls 29 degrees onto its side |
+
+The Wooden Horse and the War Chariot use the same vehicle table but not the same motion (the chariot tips sideways
+onto its wheel, the horse pitches forward onto its nose), as with the battering ram in Medieval.
+Every pose was checked against the ground with the body probe (within about -1.5 to +1 lu on the contact and lying
+poses; per-pose `DIE_DZ` where the table's drop did not fit the rig). Evidence:
+`docs/art-round/motion-lib/batch3_bronze_deaths.jpg` (installed sheets, 110 ms a column); the Stone board is redrawn
+with the new Cave Bear.
+
+**Ready loops (C6):** Minotaur (head down, labrys low), Legion (crouched behind the scutum, gladius drawn back at
+the hip), Amazon Rider (the horse's head down, pawing; she leans in with the sagaris raised), Bronze Colossus (it fights at 20 lu: sunk behind the shield,
+sword cocked over the shoulder, the heart pulsing), Hydra (the three heads low and swaying in turn). The Piper,
+Bowman, Archer and Chorus are ranged or support; the Wooden Horse is siege.
+
+**Sheet budget.**
+
+| troop | gate | note |
+|---|---|---|
+| Aulos Piper | 1.010 | |
+| Belly Bowman | 0.978 | |
+| Cretan Archer | 1.010 | |
+| Tragic Chorus | 1.000 | d1.reel failed the team fill (under 18% on six frames), so it sags and the Legion reels |
+| Minotaur | 0.978 | |
+| Legion | 1.016 | the reel lies wide with the scutum facing us: seven unique death keys (the last lying key held, it differed by 3 degrees), the settled scutum a touch flatter |
+| Amazon Rider | 1.006 | |
+| Wooden Horse | 0.998 | |
+| Bronze Colossus | 0.992 | |
+| Hydra | 0.946 | see below |
+
+**The Hydra and the 4096 sheet.** The Hydra's core sheet was already 4096 x 4048 on main. With the ready loop it
+would not pack. It now has six death keys (`HEAVY_KEEP6`, as the Matriarch) and three hit poses played back the way
+they came (recoil 0.25, 0.75, 1.0, 0.75, 0.25 for the table's 0.25, 0.75, 1.0, 0.42, 0.08; the durations follow the
+table). Even then the frames did not fit: the shelf packer raised "do not fit" inside `look2d.maxrects`, which uses
+it as a fallback, although MaxRects itself fits them. `maxrects` now ignores a failed shelf fallback. That only
+changes sheets which failed to pack before, so no shipped sheet moves. The side roll is 0.7 of the table's (0.4 on
+the way down), so the caparison and the back frills stay in view (team fill 18.3%).
+
+### Checks
+
+- main-ipy06f fe9e9615 merged; marks and damage conflicts taken from main, then
+  `anchors_only.py --units <the 21 batch 3 troops> --marks --bundles`: 21 of 21 pass, with sheet hashes.
+- vitest 605 files, 11,669 passed, 3 skipped (with `tests/integrity/levelMarksStale.test.ts`). typecheck, lint and build clean.
+- `gen_unit_manifest`, `unitSheetPixels` regenerated; the portrait previews re-packed (unchanged).
+- `check_walk.py` on the twelve rendered troops: Belly Bowman "apart 3 < 4" and Wooden Horse "energy 0.26 < 0.3"
+  report exactly the same numbers on main's sheets (`--dir` on FETCH_HEAD's), so they are not from this push; the
+  walks are not changed.
+
+Next: waiting for REV-MOTION. Batch 3 is complete with this push (Stone in push 16, Bronze here).
+
+## Push 16: batch 3, the Stone Rares, Epics and Legendaries
+
+Content commit `482c7bbc` (main-ipy06f 0110d484 merged first, cleanly). Eleven troops on the v2 library: C4 idle
+(`idle_v3`, or `idle_quad_v3` for the beasts), C3 hit (`hit_v2` / `hit_beast_v2`), a death of their own (C1, C2, C9,
+C10), C6 `ready` loops for the melee troops, `check_contract_v2`. Attacks are untouched (`check_timing.mjs`: timing
+unchanged against main, 168 units). No signature clip changed (`git diff FETCH_HEAD -- '*.sig*'` is empty).
+
+**Deaths, no two alike in the age.** The Commons from batch 1 hold d1.back, d1.crumple, d1.kneel, d1.timber,
+d1.stagger, d3.wobble and heavy.m (Tuskback belly, Hunting Wolves side, Cave Pup belly, Woolly Rhino head).
+
+| troop | death | what makes it its own |
+|---|---|---|
+| Drum Shaman | d3.rock | rocks back hugging the drum, the stick flies off and bounces (`prop_fall`) |
+| Atlatl Thrower | d1.fell | falls forward onto the quiver, the dart drops from his hand |
+| Boulder Hurler | d1.heap | drops the boulder on the first step, sinks onto his heels and slumps on it, the far arm folded in |
+| Herbalist | d1.reel | spins round to face us and falls sideways across the screen, the herb bundle flopping |
+| Pelt Rager | d1.trip | still charging: stumbles and dives face first, the near club flung on ahead in one arc |
+| Beast Caller | d3.slump | drops into a hard sit and keels over onto her back, the staff tipping away |
+| Rockfall Shaman | d3.sag | slides down his staff onto his seat and folds forward over his knees, the staff upright |
+| Sabertooth | heavy.m belly | struck mid-stride, ploughs 17 lu on along the ground on its chest, the tail lashing once |
+| Cave Bear | heavy.l side | throws its head up with a last roar, kneels, rolls onto its side, the head stretched out clear of the hump |
+| Elk Chieftain | heavy.l belly | the forelegs buckle and the chief is pitched over the antlers; he lands face down ahead of the elk |
+| Mammoth Matriarch | heavy.xl head | the two kids leap clear first (they become the Pebblers); she folds onto knees and chest, the trunk flopping out ahead, the howdah lurching forward |
+
+Each pose was checked against the ground with the body probe (every part within about -1.5 to +1 lu of it on the
+contact and lying poses, per-pose `DIE_DZ` / `HIND_DZ` where the table's drop did not fit the rig).
+Evidence: `docs/art-round/motion-lib/batch3_stone_deaths.jpg` (the installed sheets, 110 ms a column).
+
+**Ready loops (C6):** Pelt Rager (hunched behind both clubs, crossed low), Beast Caller (low behind the staff, the
+fetish end out), Sabertooth (crouched, sabres bared, tail lashing), Cave Bear (head low and swinging, paw up to swat),
+Elk Chieftain (rack lowered, the chief leaning in with the horn up), Mammoth Matriarch (tusks levelled, trunk curled,
+the front kid cocking his rock). Atlatl, Boulder Hurler, Drum, Herbalist and Rockfall are ranged or support (no ready).
+
+**Sheet budget.** Ten troops fit at 0.83-1.013 of their shipped sheets. The Mammoth Matriarch went to 1.060: her old
+idle had 4 keys (the v2 idle needs 6) and her new lying frames are taller (on her chest, not the old legs-up flop). Two
+frames are now reused instead of rendered twice (`Clip.reuse`, as the attack variants do): the hit's settle step is
+the idle's first key, where the idle picks up again, and the death opens on the hit's flinch (its peak frame). With
+the howdah lurching further forward on the lie (the banner pole swings lower) she is at 1.018.
+
+**Checks.** `anchors_only.py --marks --bundles`: 11 of 11 pass. vitest 600 files, 11,599 passed, 3 skipped.
+typecheck, lint and build clean. `gen_unit_manifest`, `unitSheetPixels`, the portrait previews regenerated.
+`check_walk.py` on the eleven: the walks are not changed; Atlatl Thrower, Boulder Hurler and Pelt Rager report
+"apart 3 < 4" with exactly the same numbers on the sheets already on main (checked with `--dir` on HEAD's sheets), so
+that is a known G1 sole-band case from before, not this push. The Cave Bear (0.83 lu) and Cave Pup (0.6 lu) planted
+drift is under the 1 lu limit; I left those walks alone so no other sheet moves in this push.
+
+**Not in scope, noted.** The Matriarch's white hit flash is drawn by the runtime (`atlas.ts`), not the sheet.
+p3-marks has not landed on main yet (no sheet hash in `anchors_only.py`), so there is nothing to stamp; I will stamp
+it on every marks entry I re-measure once it is there.
+
+Next: batch 3 Bronze (Aulos Piper, Belly Bowman, Cretan Archer, Tragic Chorus, Minotaur, Legion, Amazon Rider, Wooden
+Horse, Bronze Colossus, Hydra).
 
 ## Push 15: C8 march for Cosmic (end of batch 2)
 

@@ -9,14 +9,18 @@ bound bone fetish and feathers. Sharp eyes, a sly grin.
 "A viewer expects it to poke with its staff, howl with cupped hands to call beasts, and to sneak."
 
 Animation (ANIM_SPEC G1 sneak, appendix B staff: a poke, an overhead swat, a low sweep):
-  idle      cups both hands at her mouth and howls (the summon beat as a character beat), blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; on the second she cups her hand at her mouth and howls
+            (the summon beat as a character beat), blink
   walk      walk v3 sneaking jog (card 65 x 1.25 = 81.25 lu/s): low and long, the staff held
             across the body, the hood's pelt flapping
   attack    STAFF POKE: draws the staff back along the forearm (held extreme) and jabs the fetish
             end forward
   attack_b  OVERHEAD SWAT: lifts the staff high in both hands and swats it down
   attack_c  LOW SWEEP: crouches and sweeps the staff's foot round at ankle height
-  hit       light;  die  D3 dizzy spin, sits down, the hood slips over her eyes
+  hit       moves.hit_v2 light (C3)
+  die       D3 v2 "slump" (C9): no wobble; her legs go and she drops straight down into a hard sit, sways back and
+            keels over onto her back, the staff toppling away in her hand
+  ready     (C6) low behind the staff held across her body, the fetish end toward the foe, swaying on bent knees
 """
 import math
 
@@ -219,14 +223,17 @@ def stance():
 
 
 def _idle(f):
-    howl = [0.0, 0.3, 0.8, 1.0, 1.0, 0.7, 0.2, 0.0][f]
+    # item 57 C4: through the first breath she watches; on the second she cups her hand at her mouth (key 3) and howls,
+    # head thrown back (key 4), then lowers it (key 5), the hood tail swinging a key late
+    howl = [0.0, 0.0, 0.2, 0.8, 1.0, 0.3][f]
+    lag = [0.0, 0.0, 0.0, 0.3, 0.6, 1.0][f]
 
     def extra(ctx):
         return merge(off(-60 + 130 * howl, -10 + 140 * howl), staff(-40, 10, 80),
-                     {"head": {"r": 22 * howl}, "torso": {"r": 8 * howl}, "hoodtail": {"r": 4 * ctx["lag"]}},
+                     {"head": {"r": 22 * howl}, "torso": {"r": 8 * howl}, "hoodtail": {"r": 5 * lag}},
                      F.expr("o", "squeeze") if howl > 0.9 else {})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "staff", "arm_l", "fore_l"), extra=extra,
-                     face_blink=F.expr("blink"), blink=6)
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "staff", "arm_l", "fore_l"), extra=extra,
+                     face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -349,24 +356,56 @@ def _attack_c():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"staff": {"r": 16 * a}, "hoodtail": {"r": 12 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"staff": {"r": 12 * a}, "hoodtail": {"r": 12 * a}})
+
+
+# die (C9): D3 v2 "slump". No dizzy wobble: her legs go and she drops straight into a hard sit, sways back on the
+# rebound and keels over onto her back, the staff tipping away in her hand. The Rockfall Shaman sits too, but slides
+# down his staff and folds forward; she drops and goes over backward
+DIE_NAME = "d3.slump"
+DIE_CZ, DIE_SEAT = 26.0, 22.0
+DIE_DZ = [0.0, 2.0, 1.6, 0.0, 0.0, -1.6, -3.8, 0.0]      # settles each pose on the ground (measured)
 
 
 def _die(k):
-    return K.die_d3(k, stance(), HEIGHT_LU, extra=lambda kk, sit: {"staff": {"r": 50 * sit}}, center_z=26.0)
+    def extra(kk, ctx):
+        sit = ctx["sit"]
+        return {"staff": {"r": 60 * sit - 16 * ctx["pose"].get("lie", 0.0)}, "hoodtail": {"r": 14 * sit},
+                "body": {"z": DIE_DZ[kk]}}
+    return K.die_d3v2(k, "slump", stance(), HEIGHT_LU, center_z=DIE_CZ, seat_z=DIE_SEAT, extra=extra)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][M.table("die", DIE_NAME)["contact"]]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=53, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
+
+
+# ready (C6): low behind the staff held across her body, the fetish end out toward the foe (it meets the foe's weapon,
+# not its face), the free hand up; she sways on bent knees and the fetish bobs with her
+def _ready(f):
+    def extra(ctx):
+        return merge(staff(-58 + 5 * ctx["lift"], 0 + 6 * ctx["lift"], 70 + 6 * ctx["lift"]), off(-30, 30),
+                     {"hoodtail": {"r": -5 * ctx["rock"]}})
+    guard = merge(K.strip(stance(), "arm_r", "fore_r", "staff", "arm_l", "fore_l"),
+                  {"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -12}, "hips": {"z": -1.6}},
+                  F.expr("grit"))
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
 
 
 # -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera, and the rig lint found the face

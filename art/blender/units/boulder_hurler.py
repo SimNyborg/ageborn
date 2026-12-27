@@ -9,7 +9,8 @@ belt, bow legs; he carries a round grey boulder (cracked, with a pale chalk ring
 along bow-legged with the rock held at his belly."
 
 Animation (ANIM_SPEC G1 stomp, appendix B throwers: overhead and chest put):
-  idle      shifts the boulder on his belly, rolls his shoulders, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths with the boulder on his belly; on the second he hitches
+            it up and lets it settle, blink
   walk      walk v3 bounce jog with a bow-legged stomp (card 65 x 1.25 = 81.25 lu/s), the boulder at
             his belly in both hands, the shoulders rolling
   attack    OVERHEAD HURL: squats, heaves the boulder up and over his head (stretch; the held
@@ -18,13 +19,16 @@ Animation (ANIM_SPEC G1 stomp, appendix B throwers: overhead and chest put):
             picks up another rock
   attack_b  CHEST PUT: crouches with the boulder at his chest, then drives it straight out with
             both arms from a lunge
-  hit       light, heavy stagger;  die  D3 dizzy spin, sits down hard, the rock lands on his foot
+  hit       moves.hit_v2 medium (C3): the boulder's weight makes the flinch slower and lower
+  die       deaths_v3 "d1.heap" (C1, C10): the knees give under the boulder, which drops and thuds down in front of
+            him (C7); he sinks onto his heels, the hips slide out and he slumps over sideways into a heap
 """
 from ageborn_art import colors as CC
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
 from ageborn_art import look
@@ -178,11 +182,15 @@ def stance():
 
 
 def _idle(f):
-    sh = [0.0, 0.4, 1.0, 0.6, 0.0, -0.4, -0.6, -0.3][f]
+    # item 57 C4: the boulder rides the breath on his belly; on the second breath he hitches it up (key 3) with a grunt
+    # and lets it settle back (keys 4, 5), the rag tail swinging a key late
+    sh = [0.0, 0.0, -0.2, 1.0, 0.3, -0.3][f]
+    lag = [0.0, 0.0, 0.0, -0.3, 1.0, 0.2][f]
 
     def extra(ctx):
-        return merge(arms(-60 + 6 * sh, 10 + 8 * sh), {"rock": {"r": 4 * sh}})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "arm_l", "fore_l"), extra=extra, face_blink=F.expr("blink"), blink=4)
+        return merge(arms(-60 + 6 * sh, 10 + 8 * sh), {"rock": {"r": 4 * sh}, "ragtail": {"r": 6 * lag}})
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "arm_l", "fore_l"), extra=extra,
+                     face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -270,29 +278,52 @@ def _attack_b():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"rock": {"r": 8 * a}, "ragtail": {"r": 12 * a}})
+    return K.hit_v2(k, stance(), mass="medium", arms=False,
+                    extra=lambda a: {"rock": {"r": 6 * a}, "ragtail": {"r": 12 * a}})
+
+
+# die (C1, C10): deaths_v3 "d1.heap". The knees give under the boulder's weight; it slips from his arms and thuds down
+# in front of his feet (it is a boulder: no spin, a short hop); he sinks onto his heels, the hips slide out and he
+# slumps over sideways into a heap beside it. The lowest end pose of the age's deaths
+DIE_NAME = "d1.heap"
+DIE_CZ, DIE_LIE = 27.0, 14.0
+KNEEL_LU = 5.5          # his short bowed legs: the drop onto the heels is shallow
+DIE_DZ = [0.0, 0.0, -3.2, 0.3, 2.4, 1.0, 1.9, 1.1]      # settles each pose on the ground (measured)
+ARM_L_FOLD, FORE_L_FOLD = -60.0, -40.0
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+ROCK_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(1.0, 19.5), v0=(25.0, -20.0), floor_z=0.0, r0=0.0,
+                        spin_dps=0.0, g=1700.0, bounce=0.10, lie_at=0.0, lie_every=360.0, seq=D3.seq(DIE_NAME))
 
 
 def _die(k):
-    def extra(kk, sit):
-        out = {}
-        if kk >= 2:
-            out["rock"] = {"hide": True}
-            out["spare"] = {"show": True, "x": 14.0 - 2 * min(kk, 5), "z": max(0.0, 20 - 6 * kk)}
+    def extra(kk, ctx):
+        lie = ctx["pose"].get("lie", 0.0)
+        out = {"ragtail": {"r": 14 * ctx["flail"]}, "body": {"z": DIE_DZ[kk]},
+               # the far arm folds in against the chest as he slumps onto that side (it went through the ground)
+               "arm_l": {"r": ARM_L_FOLD * lie}, "fore_l": {"r": FORE_L_FOLD * lie}}
+        if ROCK_FALL[kk] is not None:
+            x, z, r = ROCK_FALL[kk]
+            out.update({"rock": {"hide": True}, "spare": {"show": True, "x": x, "z": z, "r": r}})
         return out
-    return K.die_d3(k, stance(), HEIGHT_LU, extra=extra, center_z=27.0)
+    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=KNEEL_LU)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=43, puffs=5, spread=1.4)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
 
 
 # -- the card still (item 55 audit 2, art-2): turned 7 degrees further than the other cards, since at 25 its far eye
