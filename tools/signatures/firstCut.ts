@@ -3,9 +3,10 @@
  *
  * Four ready Foot Samurai march (Charge, not held) into two arms that spend the same gold on the same cards, a Pike
  * Pair and a Stirrup Spear, in the opposite order: the **bait** arm sends the Pike Pair first and the Stirrup Spear
- * {@link BAIT_GAP_MS} later, so the samurai open on the cheap pair (in every seed, tested: their first swing and most
- * samurai's first swing target it) and the Heavy meets drawn blades; the **plain** arm sends the Heavy first, and every
- * samurai opens on it. Unheld, the samurai walk into the pikes' reach and fight them (held at the flag with range 18,
+ * {@link BAIT_GAP_MS} later, so the samurai open on the cheap pair: in every seed (tested) their first swing targets
+ * it, three of the four samurai open on the pikes and the fourth opens on the Heavy with its cut ready, so once the cut
+ * fires, one ready cut a seed still reaches the Heavy (push 23 FIX 1). The **plain** arm sends the Heavy first, and
+ * every samurai opens on it. Unheld, the samurai walk into the pikes' reach and fight them (held at the flag with range 18,
  * they would stand under the range-70 pikes and never swing at them: push 19 FIX 2). The gap is a spawn gap, not 4.10's
  * 1.5 s: see {@link BAIT_GAP_MS}.
  * The bait's gain is the bait arm's score minus the plain arm's. A control pair plays the same two arms with the Draw
@@ -34,8 +35,11 @@ export const BAIT_SAMURAI = 4;
  * How long after the first card the second one spawns (ms), at the same `p`. 4.10's `cut_bait` says "a Pike Pair 1.5 s
  * ahead of a Stirrup Spear", but a 1.5 s spawn gap does not put the pikes ahead: they halt at their reach (70) to poke,
  * the faster, wider Heavy walks past them and reaches the samurai first (in 12 of 12 seeds every samurai opened on the
- * Spear; push 21 FIX 1). From 1.75 s the samurai open on the pikes in every seed, and so on to 3 s. 2.5 s sits 0.75 s
- * clear of that threshold, so a small speed change cannot flip the order unnoticed (a test plays the gap ± 0.5 s).
+ * Spear; push 21 FIX 1). From 1.65 s the samurai open on the pikes in every seed (1.60 s still opens on the Spear),
+ * and so on past 3 s. 2.5 s sits about 0.85 s clear of that threshold, so a small speed change cannot flip the order
+ * unnoticed (a test plays the gap ± 0.5 s). Every samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens
+ * on the Heavy in 23 of 24 seeds); that second threshold is not needed, so the gap stays at 2.5 s, where one samurai a
+ * seed opens on the Heavy.
  * Phase 4c's `cut_bait` scenario plays the same arms and takes this constant.
  */
 export const BAIT_GAP_MS = 2500;

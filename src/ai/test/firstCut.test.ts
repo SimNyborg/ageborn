@@ -10,7 +10,7 @@ import { contentFor } from '@/content/drops';
 import { cardBook } from '../book';
 import { counterScore, sampleOfUnits, type CounterSample } from '../counters';
 import type { UnitCard } from '../book';
-import { bigHitter, drawCell, drawOn, READY_DRAW_WEIGHT_BP, readyDraw } from '../firstCut';
+import { bigHitter, drawCell, drawOn, READY_DRAW_CUT_BP, readyDraw } from '../firstCut';
 import { observation, unit } from './helpers';
 import { viewOf } from './sigHelpers';
 
@@ -46,7 +46,18 @@ describe('the First Cut in the book (4.8)', () => {
     const plainHeavy: UnitCard = { ...spear, sig: spear.sig ? { ...spear.sig, momentum: null } : null };
     expect(bigHitter(plainHeavy)).toBe(true);
     expect(bigHitter({ ...plainHeavy, melee: false })).toBe(false);
-    // ranged, siege and air Epics and Legendaries never meet the cut
+    // a charger that is nothing else (every charger in the content is also a Heavy): the Momentum arm alone
+    const pike = u['pike_pair'] as UnitCard;
+    expect(pike.group === 'heavy' || pike.diver || pike.epic || pike.legendary).toBe(false);
+    const momentum = spear.sig?.momentum ?? null;
+    expect(momentum).not.toBeNull();
+    const plainCharger: UnitCard = { ...pike, sig: { ...(spear.sig as NonNullable<UnitCard['sig']>), momentum } };
+    expect(bigHitter(plainCharger)).toBe(true);
+    expect(bigHitter({ ...plainCharger, sig: { ...(plainCharger.sig as NonNullable<UnitCard['sig']>), momentum: null } })).toBe(false);
+    // melee siege Epics count: a siegeOnly troop still swings at a samurai that blocks it
+    expect(bigHitter(u['wall_miners'])).toBe(true);
+    expect(bigHitter(u['battering_ram'])).toBe(true);
+    // ranged and air Epics and Legendaries never meet the cut
     expect(bigHitter(u['province_breaker'])).toBe(false);
     expect(bigHitter(u['war_kite'])).toBe(false);
     expect(bigHitter(u['mothership'])).toBe(false);
@@ -74,7 +85,7 @@ describe('ready in the view and the counter sample (4.8)', () => {
   });
 
   it('divides a big hitter\'s cell against a ready Draw troop by 1.5, and leaves other cards as they were', () => {
-    expect(READY_DRAW_WEIGHT_BP).toBe(15000);
+    expect(READY_DRAW_CUT_BP).toBe(15000);
     expect(drawCell(8005, true, book.units['stirrup_spear'])).toBe(5336);
     expect(drawCell(8005, true, book.units['pike_pair'])).toBe(8005);
     expect(drawCell(8005, false, book.units['stirrup_spear'])).toBe(8005);
@@ -85,7 +96,7 @@ describe('ready in the view and the counter sample (4.8)', () => {
     const plain = sample.map(({ ready: _r, ...s }) => s);
     const cell = (a: string, b: string) => counterScore(book, a, [{ card: b, weight: 1 }]);
     // the Heavy: the samurai's cell ÷ 1.5, the weights as given
-    const heavy = Math.trunc((Math.trunc((cell('stirrup_spear', 'foot_samurai') * BP) / READY_DRAW_WEIGHT_BP) * 50 + cell('stirrup_spear', 'whistle_archer') * 75) / 125);
+    const heavy = Math.trunc((Math.trunc((cell('stirrup_spear', 'foot_samurai') * BP) / READY_DRAW_CUT_BP) * 50 + cell('stirrup_spear', 'whistle_archer') * 75) / 125);
     expect(counterScore(book, 'stirrup_spear', sample)).toBe(heavy);
     expect(counterScore(book, 'pike_pair', sample)).toBe(counterScore(book, 'pike_pair', plain));
   });
@@ -99,7 +110,7 @@ describe('ready in the view and the counter sample (4.8)', () => {
       { card: 'pike_pair', weight: 60 },
     ];
     const sheathed = front.map(({ ready: _r, ...s }) => s);
-    for (const big of ['stirrup_spear', 'banner_taker', 'gate_mallet', 'castle_lord']) {
+    for (const big of ['stirrup_spear', 'banner_taker', 'gate_mallet', 'lineage_reciter', 'castle_lord', 'wall_miners']) {
       expect(bigHitter(book.units[big]), big).toBe(true);
       expect(counterScore(book, big, front), big).toBeLessThan(counterScore(book, big, sheathed));
     }

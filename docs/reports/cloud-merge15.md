@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 757649d5 (push 23: push 21's FIX 1 and nits, code b23ae2c4; with push 22, ebfe6c66, push 20's FIX 1 and nits)
+READY FOR REVIEW: 20a797da (push 24: push 23's FIX 1 and the nits of pushes 22 and 23, code dbd03cc8)
 
-Earlier: ebfe6c66 (push 22: push 20's FIX 1 and nits; with push 23 for review); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -633,7 +633,7 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
     Stone).
   - **FIX 2.** The bait check's samurai charge (`hold: [null, null]`), so they meet the Pike Pair first in the bait arm
     (push 23: wrong at 1.5 s, where the Heavy overtakes the pikes; now 2.5 s and tested);
-    the gap is 4.10 `cut_bait`'s 1.5 s (`BAIT_GAP_MS`, for 4c's `cut_bait` too). Sanity test: the Pike Pair alone loses
+    the gap was 4.10 `cut_bait`'s 1.5 s (`BAIT_GAP_MS`, for 4c's `cut_bait` too). Sanity test: the Pike Pair alone loses
     to the four samurai (seeds 1-3). Docstring and decisions describe what the set-up does.
   - **FIX 3.** A wipe-rule guard: unheld, the samurai kill the Pike Pair before 30 s, and with the Heavy at 30 s the run
     still lasts past 600 ticks. The verdict is a pure `baitVerdict` over the two pairs of arms, tested at 1500 bp (pass)
@@ -693,7 +693,8 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
 - **b23ae2c4** (tools only; no `src/` file changes, so no hash, golden or live match can move):
   - **FIX 1.** At a 1.5 s spawn gap the Pike Pair halts at its reach to poke and the faster, wider Stirrup Spear walks
     past it: every samurai opened on the Heavy in both arms (I reproduced the review's 48 of 48). From 1.75 s they open
-    on the pikes in every seed, to 3 s. `BAIT_GAP_MS` is now 2.5 s (0.75 s clear), shared with 4c's `cut_bait`, with
+    on the pikes in every seed, to 3 s (push 24: from 1.65 s; 1.60 s still opens on the Spear). `BAIT_GAP_MS` is now
+    2.5 s (0.75 s clear; push 24: about 0.85 s), shared with 4c's `cut_bait`, with
     the reason in its docblock and in decisions.md. `LaneRun` records each side's first target card and each unit's
     opening target (`firstTarget`, `openedOn`). New test, 12 seeds at 2.0, 2.5 and 3.0 s: in the bait arm the samurai's
     first swing targets the Pike Pair and more samurai open on it than on the Heavy; in the plain arm they open on the
@@ -707,6 +708,36 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
 - Checks on 757649d5: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; the two touched test files
   24 tests pass; full vitest 594 files (593 passed, 1 skipped), 11,566 tests passed and 3 skipped; `npm run build`
   exit 0.
+
+## Push 24 (push 23's FIX 1 and the nits of pushes 22 and 23)
+
+origin/main-ipy06f 9e6d3e7d merged first: a fast-forward (main held all of merge15), so no merge commit.
+
+- **dbd03cc8** (code and tests):
+  - **FIX 1 (text).** The bait check's docstring now says what the set-up does: in every seed the samurai's first swing
+    targets the Pike Pair, three of the four samurai open on the pikes and the fourth opens on the Heavy with its cut
+    ready, so once the cut fires one ready cut a seed still reaches the Heavy. The first-target test pins the split:
+    `openedOn` is `{ pike_pair: 3, stirrup_spear: 1 }` in the bait arm and `{ stirrup_spear: 4 }` in the plain arm, in
+    all 12 seeds at 2.0, 2.5 and 3.0 s.
+  - **Threshold, re-measured** (seeds 1-24, bait arm): 1.60 s, all 96 samurai open on the Spear; 1.65 s, 72 on the
+    pikes and 24 on the Spear; 3.2 s, 73 and 23; 3.3 s, all 96 on the pikes. The docblock says "from 1.65 s (1.60 s
+    still opens on the Spear)", about 0.85 s clear, and names the second threshold at 3.3 s, which the gap does not
+    chase.
+  - **Push 22 nits.** (1) `bigHitter`'s docstring says "ranged and air" and why melee siege troops count: a `siegeOnly`
+    troop still swings at a troop that blocks it. (2) A synthetic charger that is nothing else (the Pike Pair with the
+    Spear's Momentum) holds the Momentum arm, and the dead fort check is gone (the book sets `melee` false for forts).
+    (3) The direction loop adds the Lineage Reciter and the Wall Miners; the test also checks the Wall Miners and the
+    Battering Ram are big hitters. (4) `READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`.
+  - **Push 23 nits.** (1) The threshold, above. (2) The push 21 FIX 2 line in this report says "the gap was". (3) The
+    info row reads "pike_pair spawned 2.5 s ahead of stirrup_spear". (4) The `drawPlan` docblock says `mono_draw` plays
+    by the mono rule, `draw_hold` with its own weights and stance.
+  - Mutations: removing the Momentum arm turns the charger test red; leaving the Lineage Reciter out of the Heavy and
+    Epic arms turns 2 tests red.
+- **20a797da**: `docs/decisions.md`, "Item 15 bait check and First Cut rule, corrected", appended.
+- Checks on 20a797da: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; the three touched test files
+  30 tests pass; full vitest 605 files (604 passed, 1 skipped), 11,664 tests passed and 3 skipped; `npm run build`
+  exit 0. Parity: 36 matches identical to origin/main-ipy06f 9e6d3e7d (the `src/ai` change moves no score: `drawCell`
+  acts only on a ready Draw troop, which the sim never reports, and forts were never `melee`).
 
 ## Summary
 
@@ -722,13 +753,14 @@ Age's content overlay (3a), its War Path region and Lady Angler (3b), the visual
 with main merged; the current boss node's tag on every region. Phase 4a-4b (tools): the age's three exploit proxies
 with their G5 gates and a first measurement of their rows, `draw.off`, and the bait check, which reads `inert` until
 the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut in the book and
-the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction).
+the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction). Pushes
+19-23 are merged on main-ipy06f; push 24 corrects the bait check's text and takes the last nits.
 
-**Last commit:** 757649d5 (push 23), plus this report.
+**Last commit:** 20a797da (push 24), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
-d03d9cb0, against e5565853).
+20a797da, against 9e6d3e7d).
 
 **What remains (later phases or the switch-on):**
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray

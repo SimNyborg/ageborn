@@ -6402,3 +6402,26 @@ This replaces the gap and the "they fight the Pike Pair first" claim of "Item 15
   and none on the pikes.
 - **Inert gain re-measured** (12 seeds): bait arm 64.8% against the plain arm's 43.6%, a 21.2-point gain the `draw.off`
   pair shows equally, so the gate's difference stays 0 (`inert`) until the cut fires.
+
+## Item 15 bait check and First Cut rule, corrected (push 23 FIX 1, push 22 and 23 nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" above.
+
+- **Which samurai open on the Heavy.** In the bait arm three of the four samurai open on the Pike Pair and the fourth
+  opens on the Stirrup Spear, in every seed at 2.5 s (72 of 96 and 24 of 96 over seeds 1-24). The 12 of 48 that a
+  pike hits first are among those that open on the pikes; the samurai that opens on the Heavy takes no hit before its
+  swing. So once the cut fires, one ready cut a seed still reaches the Heavy in the bait arm, and the bait takes three
+  of the four cuts off it, not all four. That is still a fair bait (the opening is the pikes'), and the test now pins
+  the split: `openedOn` is `{ pike_pair: 3, stirrup_spear: 1 }` in the bait arm and `{ stirrup_spear: 4 }` in the plain
+  arm, in all 12 seeds at 2.0, 2.5 and 3.0 s.
+- **The threshold is between 1.60 and 1.65 s**, not at 1.75 s (1.75 s was a sampled step). Measured over seeds 1-24:
+  at 1.60 s all 96 samurai open on the Spear, at 1.65 s 72 open on the pikes. 2.5 s sits about 0.85 s clear. Every
+  samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens on the Heavy in 23 of 24 seeds); the gap stays
+  at 2.5 s and does not chase that second threshold.
+- **Big hitters: ranged and air, not siege.** `bigHitter` needs `melee`, which leaves out forts, air, support
+  followers and attacks from `meleeRangeLu`. Melee siege troops count, the `siegeOnly` Wall Miners and Battering Ram
+  among them: a siege troop still swings at a troop that blocks it (`targeting.ts`), so a samurai in its way meets its
+  first swing with the cut. The fort check in `bigHitter` was dead (the book already sets `melee` false for forts) and
+  is gone. Tests now hold the Momentum arm with a synthetic charger that is nothing else, and the direction loop adds
+  the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
+- **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.
