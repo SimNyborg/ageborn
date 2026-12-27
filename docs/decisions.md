@@ -6980,3 +6980,36 @@ it is numbered 31.
 - **Nit 5, a correction to push 31's entry above:** Reed Beds' two samurai were fixed in "0, Summary" (line 57) and in
   the DESIGN text's A5.7 power block (line 1867), not in "1.3 and the 5.x power table". The report's push 28 section
   now names the samples behind 27.5% and 28.1%, and its Summary covers push 31.
+
+## Item 15: push 30's FIX for SIM-C3 (MERGE15, push 32, 2026-12-27)
+
+- **F1, as the orchestrator ruled: a ready troop's first attack-0 swing at an enemy troop is the cut**, whether or not
+  the engagement is fresh. `cutStarts` no longer reads A9a's fresh test; `combat.ts` still adds A9a's wait only when
+  the engagement is fresh. So a samurai whose sheathe ends with a foe in reach, or that turns from the base or a fort
+  to a troop walking up, cuts, and the pose stays the state. Rule 2 in the design file's 4.2 and its DESIGN row say
+  so. Tests E1 and E2, and the sheathe test now asserts that the first swing after `drawReady` is a cut.
+- **F2: a cut never drops another cut.** `cutSpoil` skips impacts with `draw`. When samurai A cuts B while samurai C
+  cuts A on the same tick, both land in either spawn order (E7). The draw.ts header and 4.2 rule 2 name the case.
+- **F3: a repicked cut lands plain.** `resolveWindup` keeps the target from before A9b's repick and clears
+  `cutSwing` if the repick changed it. E3 uses a real earthen wall placed with `devPlaceFort`: the wall's first hit
+  equals its second, and neither carries `hit.draw`.
+- **F4.** First-hit research with the cut: at +50% the first hit is ×2 the second, at +150% it is ×2.5, never the
+  sum. A spent samurai past `readyTicks` with attack 0's windup pending does not sheathe until the swing lands. Each
+  new test was checked red with its fix reverted, or for F4 with the sum and without the pending-windup guard.
+- **Item 5, the lane gate with the cut live, as inputs for 4e** (40 matches a row; not tuned in this push):
+  `exploit.lane.mono_heavy` w1.shogun 23.8% before SIM-C3, 70.0% on push 30 (the reviewer's run), 91.3% now;
+  `exploit.lane.mono_antiheavy` 95% before, 50% on push 30, 30.0% now. Both fail. They sit beside the bait check
+  (fail: gain -1.7 points with the cut, +21.2 without) and `cut_charge` (fail: 20 of 60 charge swings spoiled),
+  which F1 did not move. `cut_shoot` reads 29.5% with the cut and 32.3% without.
+- **Item 6.** `shogun.test.ts` re-duels nine Foot Samurai pairs both ways as `tools/counters.ts --shogun
+  --signatures 2` does and compares them with the committed matrix. Stirrup Spear, Pike Pair and Horo Rider catch
+  the matrix from before push 30; Carbineer, Voltigeurs and Kennel Master moved with F1 and catch push 31's. The
+  matrix is regenerated: 18 Foot Samurai pairs move, the largest Carbineer 5396 to 5104 bp.
+- **Nits.** `observe()` sets `ready` only on a ready Draw troop, without a spread. `cutSpoil` takes the impact loop's
+  index (`nextImpact` in impacts.ts) instead of `indexOf`. The M0 test's comment names `signatures3c.draw.test.ts`.
+  The inert test covers drop 3 and merged drop 3. The kind's golden is now a replay file,
+  `src/sim/test/golden/sig3c-first-cut.json`, re-simulated by the draw test with its own `UPDATE_GOLDEN=1` writer; it
+  stays out of `golden.test.ts`, whose 18 files are recorded on their own scenario list. The fixture copy gives the
+  Footman a 1.5 s freeze pulse, so the match plays 14 stuns that land on ready troops (19 cuts, 8 spoils, 6 catches,
+  12 sheathes, 12 readies, a level end at tick 7200). 4.2 now says that `drawCaught.by` names the first melee hit in
+  the impact list's order, and that a troop stunned through the sheathe's end comes out ready while still stunned.
