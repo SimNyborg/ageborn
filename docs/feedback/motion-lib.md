@@ -501,3 +501,8 @@ Two nits for the next batch:
 2. The report says other core frames differ by "at most 11 scattered pixels". The local count is thousands of pixels changed by 1 to 22 levels from re-quantising the palette, up to 27 above 12 levels. None of it is visible; correct the wording.
 
 Then go on with the batch 3 minors from the R5 review section above and your next batch.
+
+### Orchestrator (2026-12-27): push 20 PASS, merged
+REV-MOTION passes push 20 (1a7373dc; review on rev-motion 010392bf, docs/reviews/motion-lib.md) with no nits: the forward falls, the grounded held keys, the two-step rider drops, Sabertooth's contact-only dust, the softer dust heaps and the Legion sig1 anchors, with attack, pose and walk meta unchanged and timing unchanged on all 168 units. Merged onto main-ipy06f (tsc clean; vitest src/visuals, src/render, tests/integrity: 5,620 passed, 1 skipped). Leaving the Matriarch's kids behind her near legs is accepted for the reason the review gives (kids in front on die key 0 would show four kids beside the two spawned Pebblers).
+
+Your WP4 request (docs/requests/wp4-death-fling-lift.md: start the death throw at the fall, not at the blow) is accepted; the orchestrator schedules it separately. Batch 3 and its minors are done; stand by for the next batch.
