@@ -120,6 +120,8 @@ export interface TapRun {
   agoMs: number;
   /** How far apart those taps came: the run keeps going while taps keep this pace (see {@link tapRunWindowMs}). */
   windowMs: number;
+  /** Where the last of them landed (client px), or null when it was a key: a tap elsewhere was aimed (see {@link pressInRun}). */
+  spot: { x: number; y: number } | null;
 }
 
 /** A run of taps is at least this patient: a mash at any faster pace, and the pace when only one tap is known. */
@@ -128,6 +130,21 @@ export const TAP_RUN_MIN_MS = 500;
 export const TAP_RUN_MAX_MS = 1200;
 /** Gaps longer than this between stage presses are pauses, not a run. */
 const TAP_RUN_GAP_MS = 1500;
+/** In the summary's first moment every press still belongs to the run: no one re-aims that fast after the screen changed. */
+export const TAP_RUN_AIM_MS = 400;
+/** A press farther than this from where the show's taps landed was aimed at something (a tile), not part of the run. */
+export const TAP_RUN_SPOT_PX = 48;
+/** Presses closer together than this are a mash, which never aims: it stays the run for as long as it goes on. */
+export const TAP_RUN_MASH_MS = 450;
+/**
+ * The ceiling (item 61 review F2): this long after the summary came up, a press on the run's own spot at the run's own
+ * pace is the player's own. Carry-over taps stop well within it; without it a player who keeps a one-tap-a-second
+ * rhythm on the tile under the show's spot would never get that card open. It only matters there: an aimed tap is the
+ * player's own from {@link TAP_RUN_AIM_MS}, and any pause longer than the run's window wakes the tiles. 3 s, not less:
+ * a run that goes on unseen at the show's pace (0.6 s taps 2.5 s into the summary, measured) must still not open the
+ * tile it lands on.
+ */
+export const TAP_RUN_CEILING_MS = 3000;
 
 /** The pause that ends a run of taps `gapMs` apart: half a beat more than its pace, within the bounds above. */
 export function tapRunWindowMs(gapMs: number | null): number {
@@ -135,12 +152,13 @@ export function tapRunWindowMs(gapMs: number | null): number {
 }
 
 /**
- * The run of taps the summary comes up in (item 61 review F1), from the stage's last presses (oldest first, in ms)
- * and the time now; null when the stage was not pressed lately. Players hurry the show by tapping the stage, at their
- * own pace: a mash, or one tap per card. While taps keep that pace the card tiles stay asleep, however long it goes on, so
- * a tap meant for the show never opens a card; the first pause wakes them. A tap after a look is never held back.
+ * The run of taps the summary comes up in (item 61 review F1), from the stage's last presses (oldest first, in ms),
+ * where the last one landed, and the time now; null when the stage was not pressed lately. Players hurry the show by
+ * tapping the stage, at their own pace: a mash, or one tap per card. While those taps go on the card tiles stay asleep,
+ * so a tap meant for the show never opens a card; the first pause wakes them, and so does a tap of the player's own
+ * ({@link pressInRun}).
  */
-export function tapRunOf(presses: readonly number[], now: number): TapRun | null {
+export function tapRunOf(presses: readonly number[], now: number, spot: { x: number; y: number } | null = null): TapRun | null {
   const last = presses[presses.length - 1];
   if (last === undefined) return null;
   const gaps: number[] = [];
@@ -151,10 +169,27 @@ export function tapRunOf(presses: readonly number[], now: number): TapRun | null
   }
   const windowMs = tapRunWindowMs(gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null);
   const agoMs = Math.max(0, now - last);
-  return agoMs < windowMs ? { agoMs, windowMs } : null;
+  return agoMs < windowMs ? { agoMs, windowMs, spot } : null;
 }
 
-/** Esc closes the summary (Done) only after this, so a second Esc that skipped the show does not close it unseen. */
+/**
+ * Whether a press on the summary, while the run of taps has not paused, still belongs to that run (it keeps the tiles
+ * asleep and does nothing) or is the player's own (it wakes the tiles at once, and the tile under it opens its card).
+ * Item 61 review F1 and F2:
+ * - in the summary's first {@link TAP_RUN_AIM_MS}: the run (the tap that hurried the show, landing on a tile in flight);
+ * - farther than {@link TAP_RUN_SPOT_PX} from where the show's taps landed: aimed, the player's own;
+ * - presses under {@link TAP_RUN_MASH_MS} apart: a mash, the run for as long as it goes on;
+ * - the same spot at a slower pace: the run until {@link TAP_RUN_CEILING_MS}, then the player's own.
+ * `movedPx` is null for a key, or when the show's taps came from keys.
+ */
+export function pressInRun(p: { sinceMs: number; gapMs: number; movedPx: number | null }): boolean {
+  if (p.sinceMs < TAP_RUN_AIM_MS) return true;
+  if (p.movedPx !== null && p.movedPx > TAP_RUN_SPOT_PX) return false;
+  if (p.gapMs < TAP_RUN_MASH_MS) return true;
+  return p.sinceMs < TAP_RUN_CEILING_MS;
+}
+
+/** Esc and Enter act on the summary only after this, so a second Esc that skipped the show does not close it unseen. */
 export const SUMMARY_ARM_MS = FOUND_LAND_MS;
 
 /** When a found tile's burst pops, from the summary's start: its landing, the beat, then the windup. */
@@ -185,9 +220,22 @@ export interface SummaryActions {
    */
   altLabel?: string;
   onAlt?: () => void;
+  /**
+   * The button Esc presses (ui-plan U7 and H7: Esc is the way back or the close, never the way on; item 61 review F3).
+   * From the Capsules tab and the onboarding: Done (the default). From the Result: whichever button is Home, the quiet
+   * one, or the primary while a Home unlock waits; never the Result's own path (the next ranked battle, Try again).
+   * Opened from the Result without it, Esc does nothing.
+   */
+  back?: 'done' | 'alt';
 }
 
 export type SummaryButton = 'openNext' | 'done' | 'alt';
+
+/** The button Esc presses on the summary, or null for none (see {@link SummaryActions.back}). */
+export function summaryBack(o: { back?: 'done' | 'alt' | undefined; fromResult: boolean; secondary: SummaryButton | null }): SummaryButton | null {
+  const back = o.back ?? (o.fromResult ? null : 'done');
+  return back === 'alt' && o.secondary !== 'alt' ? null : back;
+}
 
 /**
  * The summary's buttons (item 61, ui-plan 4.6, U1): exactly one primary and at most one quiet text button.
@@ -245,7 +293,24 @@ export function barFull(item: Pick<SummaryItem, 'progress' | 'upgradeReady'>): b
   return pr !== null && pr.need !== null && (item.upgradeReady || copiesText(pr.after, pr.need) === null);
 }
 
-function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18n; catalog: CapsuleCatalog; actions: SummaryActions; calm: boolean }) {
+/** The run gate as a tile reads it at the moment of a press (see the panel). */
+interface PressGate {
+  /** The run of taps has paused (or there was none): awake tiles take taps. */
+  calm: boolean;
+  /** The press going on now is the player's own, decided on its way down to the tile (capture phase). */
+  own: boolean;
+}
+
+function Item(p: {
+  item: SummaryItem;
+  index: number;
+  art: ArtProvider;
+  i18n: I18n;
+  catalog: CapsuleCatalog;
+  actions: SummaryActions;
+  calm: boolean;
+  gate: { readonly current: PressGate };
+}) {
   const { item, i18n, catalog } = p;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const url = usePortrait(p.art, item.card, item.skin, item.foil);
@@ -257,15 +322,20 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
   const ready = full && p.actions.upgradesTaught !== false;
   const openCard = p.actions.onOpenCard;
   const tap = item.kind === 'card' && openCard ? () => openCard(item.card) : null;
-  // The tile takes taps once it has landed and the taps that hurried the show have paused (review F1, tileArmMs,
-  // tapRunOf): until then it lets taps through to the panel (`.itemWait`), and a click counts only when its press
-  // began on the armed tile (or came from the keyboard).
+  // The tile takes taps once it has landed and the run of taps that hurried the show is over (review F1 and F2,
+  // tileArmMs, pressInRun): until then it has no look of its own (`.itemWait`) and a press on it does nothing, unless
+  // the panel found that very press to be the player's own. A click counts only when its press began on the tile in
+  // that state (or came from the keyboard), so a press that started while the tile slept cannot finish on it.
   const [landed, setLanded] = useState(false);
+  const landedNow = useRef(false);
   const armed = landed && p.calm;
   const pressed = useRef(false);
   useEffect(() => {
     if (!tap) return undefined;
-    const id = setTimeout(() => setLanded(true), tileArmMs(p.index));
+    const id = setTimeout(() => {
+      landedNow.current = true;
+      setLanded(true);
+    }, tileArmMs(p.index));
     return () => clearTimeout(id);
   }, [!!tap]);
   const style = {
@@ -332,11 +402,11 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
         style={style}
         aria-label={label}
         onPointerDown={() => {
-          pressed.current = armed;
+          pressed.current = landedNow.current && p.gate.current.own;
         }}
         onClick={(e) => {
           // `detail` is 0 for a click from the keyboard (Enter, Space), which has no press to check
-          const ok = armed && (!e.detail || pressed.current);
+          const ok = e.detail ? pressed.current : landedNow.current && p.gate.current.calm;
           pressed.current = false;
           if (ok) tap();
         }}
@@ -452,22 +522,57 @@ export function SummaryPanel(p: {
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const pending = actions.pendingCount ?? 0;
   const stop = (e: Event) => e.stopPropagation();
-  // The run of taps that hurried the show (tapRunOf): calm once it has paused. Each press on the panel at its pace
-  // (on a sleeping tile it lands on the panel) keeps it going.
-  const run = useRef(p.tapRun ?? null);
-  const [calm, setCalm] = useState(run.current === null);
+  // The run of taps that hurried the show (tapRunOf, pressInRun): calm once it has paused, or at the first press of the
+  // player's own. A press in the run (on a sleeping tile it lands on the panel's empty look) keeps it going.
+  const gate = useRef<{ mountAt: number; run: { windowMs: number; spot: TapRun['spot']; lastAt: number } | null } & PressGate>();
+  if (!gate.current) {
+    const now = performance.now();
+    const r = p.tapRun ?? null;
+    gate.current = { mountAt: now, run: r ? { windowMs: r.windowMs, spot: r.spot ?? null, lastAt: now - r.agoMs } : null, calm: !r, own: true };
+  }
+  const [calm, setCalm] = useState(gate.current.calm);
   const calmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const wake = (): void => {
+    const g = gate.current!;
+    clearTimeout(calmTimer.current);
+    g.run = null;
+    g.calm = true;
+    setCalm(true);
+  };
   const waitCalm = (ms: number): void => {
     clearTimeout(calmTimer.current);
-    calmTimer.current = setTimeout(() => setCalm(true), ms);
+    calmTimer.current = setTimeout(wake, ms);
   };
   useEffect(() => {
-    if (run.current) waitCalm(run.current.windowMs - run.current.agoMs);
+    const r = gate.current!.run;
+    if (r) waitCalm(r.windowMs - (performance.now() - r.lastAt));
     return () => clearTimeout(calmTimer.current);
   }, []);
-  const onPress = (e: Event): void => {
-    e.stopPropagation();
-    if (!calm && run.current) waitCalm(run.current.windowMs);
+  /** A press (a tap at x, y, or a key with no place): true when it still belongs to the run, which it keeps going. */
+  const pressRun = (x: number | null, y: number | null): boolean => {
+    const g = gate.current!;
+    const r = g.run;
+    if (!r) return false;
+    const now = performance.now();
+    const gapMs = now - r.lastAt;
+    if (gapMs >= r.windowMs) {
+      wake();
+      return false;
+    }
+    const movedPx = x !== null && y !== null && r.spot ? Math.hypot(x - r.spot.x, y - r.spot.y) : null;
+    if (pressInRun({ sinceMs: now - g.mountAt, gapMs, movedPx })) {
+      r.lastAt = now;
+      waitCalm(r.windowMs);
+      return true;
+    }
+    wake();
+    return false;
+  };
+  // On its way down (capture), before a tile hears it: is this press the player's own?
+  const onPressDown = (e: PointerEvent): void => {
+    const x = typeof e.clientX === 'number' ? e.clientX : null;
+    const y = typeof e.clientY === 'number' ? e.clientY : null;
+    gate.current!.own = !pressRun(x, y);
   };
   const buttons = summaryButtons({
     pending,
@@ -480,9 +585,11 @@ export function SummaryPanel(p: {
     else if (k === 'alt') actions.onAlt?.();
     else actions.onDone();
   };
-  // Keys (ui-plan U7, H7): Esc closes the summary like Done, Enter on the panel presses the primary, once the summary
-  // has been seen (SUMMARY_ARM_MS) and never on a held key: Esc, Space and Enter also skip and hurry the show, and a
-  // second press must not leave the summary before the player has looked at it.
+  const backKey = summaryBack({ back: actions.back, fromResult: !!actions.doneLabel, secondary: buttons.secondary });
+  // Keys (ui-plan U7, H7): Esc is the way back (Done; from a Result, Home: review F3), Enter on the panel presses the
+  // primary. Esc, Space and Enter also skip and hurry the show, so on the summary a key acts only once it has been seen
+  // (SUMMARY_ARM_MS), never on a held key, and not while it belongs to the run of presses that hurried the show
+  // (pressInRun, as for the tiles: review N5).
   const [keysArmed, setKeysArmed] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setKeysArmed(true), SUMMARY_ARM_MS);
@@ -490,12 +597,15 @@ export function SummaryPanel(p: {
   }, []);
   const onKeyDown = (e: KeyboardEvent) => {
     const esc = e.key === 'Escape';
-    // Enter on a tile or a button is that control's own
-    if (!esc && !(e.key === 'Enter' && e.target === e.currentTarget)) return;
+    // Enter or Space on a tile or a button is that control's own
+    if (!esc && !((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget)) return;
     // the screen's own keys skip and hurry the show; on the summary there is nothing left to skip
     e.stopPropagation();
     e.preventDefault();
-    if (keysArmed && !e.repeat) choose(esc ? 'done' : buttons.primary);
+    if (e.repeat || pressRun(null, null) || !keysArmed) return;
+    if (esc) {
+      if (backKey) choose(backKey);
+    } else if (e.key === 'Enter') choose(buttons.primary);
   };
   // The keyboard's focus moves into the summary (the stage it came from has nothing left to press), unless the player
   // has put it somewhere else. The panel itself, not the primary: a held Space or Enter from the show must not press it.
@@ -524,7 +634,17 @@ export function SummaryPanel(p: {
   }, [model]);
   return (
     // tabIndex -1: a click on the panel's empty space keeps the focus (and so Esc) inside the summary
-    <div ref={wrapRef} class={css.summaryWrap} tabIndex={-1} onPointerDown={onPress} onPointerUp={stop} onKeyDown={onKeyDown} data-testid="capsule-summary" data-calm={calm ? 'true' : 'false'}>
+    <div
+      ref={wrapRef}
+      class={css.summaryWrap}
+      tabIndex={-1}
+      onPointerDownCapture={onPressDown}
+      onPointerDown={stop}
+      onPointerUp={stop}
+      onKeyDown={onKeyDown}
+      data-testid="capsule-summary"
+      data-calm={calm ? 'true' : 'false'}
+    >
       <div class={css.summary} role="dialog" aria-label={p.title}>
         <div class={css.summaryHead}>
           <h2 class={css.summaryTitle}>{p.title}</h2>
@@ -548,7 +668,7 @@ export function SummaryPanel(p: {
             <FoundTile key={`f:${f.key}`} found={f} view={view} index={i} i18n={i18n} sound={env?.sound} />
           ))}
           {model.items.map((it, i) => (
-            <Item key={it.key} item={it} index={found.length + i} art={p.art} i18n={i18n} catalog={p.catalog} actions={actions} calm={calm} />
+            <Item key={it.key} item={it} index={found.length + i} art={p.art} i18n={i18n} catalog={p.catalog} actions={actions} calm={calm} gate={gate as { current: PressGate }} />
           ))}
         </div>
         <div class={css.actions}>

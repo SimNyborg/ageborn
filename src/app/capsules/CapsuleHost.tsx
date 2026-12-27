@@ -48,6 +48,11 @@ export interface CapsuleHostProps {
   altLabel?: string;
   /** Runs before the show closes; the host then closes it like Done. */
   onAlt?: () => void;
+  /**
+   * The summary's button that Esc presses (U7, H7: the way back, never the way on; item 61 review F3): from the Result,
+   * whichever is Home. Done when absent and the capsule did not come from the Result.
+   */
+  back?: 'done' | 'alt';
   /** The narrator (queue item 39): the onboarding capsule's guided tap and the first Legendary's moment. */
   narration?: Narration;
 }
@@ -107,6 +112,7 @@ export function CapsuleHost(p: CapsuleHostProps) {
         }
       : {}),
     ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
+    ...(p.back ? { back: p.back } : {}),
   };
   if (r.kind === 'wardrobe') {
     return (

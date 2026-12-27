@@ -187,13 +187,15 @@ interface Controls {
   frameMs: number;
   /** When the stage was last pressed (`performance.now`, the last four): the summary keeps its tiles asleep through a run of taps. */
   presses: number[];
+  /** Where the last press landed (client px), null for a key: a tap on the summary elsewhere was aimed (`pressInRun`). */
+  spot: { x: number; y: number } | null;
 }
 
 function ShowScreen(p: ShowScreenProps) {
   const i18n = p.i18n ?? appI18n;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const [state, setState] = useState<RunnerState | null>(null);
-  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [] });
+  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [], spot: null });
   const cbs = useRef({ onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner });
   cbs.current = { onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner };
   const settings: ShowSettings = { ...DEFAULT_SHOW_SETTINGS, ...p.settings };
@@ -252,14 +254,20 @@ function ShowScreen(p: ShowScreenProps) {
   // the event's own time stamp, a flip hurries), and a press held past HOLD_MS also fast-forwards
   // until it is released. Skip is its own button.
   const hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; held: boolean }>({ timer: null, held: false });
-  const press = (at?: number) => {
+  /** Notes a press for the summary's run of taps (`tapRunOf`): taps, Space and Enter, and the keys that skip. */
+  const note = (spot: { x: number; y: number } | null) => {
+    const c = ctl.current;
+    c.presses = [...c.presses.slice(-3), performance.now()];
+    c.spot = spot;
+  };
+  const press = (at?: number, spot: { x: number; y: number } | null = null) => {
     const h = hold.current;
     if (h.timer) clearTimeout(h.timer);
     h.held = false;
     // How long after the last frame the finger landed (a tap between frames is judged where it was),
     // at most one frame: the next frame advances the show by the rest.
     const c = ctl.current;
-    c.presses = [...c.presses.slice(-3), performance.now()];
+    note(spot);
     const now = at !== undefined && at > 0 ? at : performance.now();
     c.runner?.tap(Math.max(0, Math.min(now - c.frameAt, c.frameMs)));
     h.timer = setTimeout(() => {
@@ -285,6 +293,8 @@ function ShowScreen(p: ShowScreenProps) {
       e.preventDefault();
       if (!e.repeat) press(e.timeStamp);
     } else if (e.key === 'Escape' || e.key === 's' || e.key === 'S') {
+      // a key held or pressed again after the skip must not act on the summary at once (review F3, N5)
+      if (!e.repeat) note(null);
       ctl.current.runner?.skip();
     }
   };
@@ -343,7 +353,7 @@ function ShowScreen(p: ShowScreenProps) {
       data-phase={state?.phase ?? ''}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        press(e.timeStamp);
+        press(e.timeStamp, { x: e.clientX, y: e.clientY });
       }}
       onPointerUp={() => release()}
       onPointerCancel={() => release()}
@@ -424,7 +434,7 @@ function ShowScreen(p: ShowScreenProps) {
           i18n={i18n}
           catalog={p.catalog}
           title={p.title}
-          tapRun={tapRunOf(ctl.current.presses, performance.now())}
+          tapRun={tapRunOf(ctl.current.presses, performance.now(), ctl.current.spot)}
           actions={{
             onDone: p.onDone,
             ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
@@ -433,6 +443,7 @@ function ShowScreen(p: ShowScreenProps) {
             ...(p.upgradesTaught !== undefined ? { upgradesTaught: p.upgradesTaught } : {}),
             ...(p.doneLabel ? { doneLabel: p.doneLabel } : {}),
             ...(p.altLabel && p.onAlt ? { altLabel: p.altLabel, onAlt: p.onAlt } : {}),
+            ...(p.back ? { back: p.back } : {}),
           }}
         />
       ) : null}

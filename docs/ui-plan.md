@@ -158,7 +158,7 @@ Why this set: the research (ui-benchmarks B-rank 3) and both reviews found Army 
 | **Panels** | On compact screens a side panel slides in from the right, about 58% of the width (min 440 px), full height inside the safe areas, and the screen stays visible and dimmed on the left; on regular screens a centred panel up to 720 wide | Level preview, Modes, odds, info panels | × top-right, tap the scrim, swipe right (compact) or down (regular), Esc |
 | **Tray sheets** (battle only) | A sheet that replaces the tray from below | War Council | its button, Esc |
 | **Modals** | Small centred dialogs that need an answer | Confirm a reset, Age Capsule picker, Retreat | The two buttons, Esc (= cancel) |
-| **Flows** | Full-screen sequences owned by the app | VS, Battle, Pause, Result, Capsule show | Their own buttons; Esc in battle = Pause; Esc in the capsule show = skip to summary |
+| **Flows** | Full-screen sequences owned by the app | VS, Battle, Pause, Result, Capsule show | Their own buttons; Esc in battle = Pause; Esc in the capsule show = skip to summary, then the summary's way back (Done, or Home when it came from a Result) |
 
 Rules:
 
@@ -240,7 +240,7 @@ Type: T tab, S sub-screen, P panel, M modal, F flow. "Back" is where Back, Esc a
 | S4b | Mount popover | popover | Build, Modernise or Sell a turret | the build option (green) | tap outside | tap a mount |
 | S5 | Pause | M (card under the minimap) | Stop and look around | Resume (gold) | Resume | pause button, Esc, back, tab hidden |
 | S6 | Result | F | See what happened and what you earned, then go on | by the table in 4.9 (gold) | Home | battle end |
-| S7 | Capsule show and summary | F | Open a capsule | Tap (strikes); summary: by the table in 4.6 (gold) | skip to summary, then Done (from a Result: its path) | Result, Capsules tab |
+| S7 | Capsule show and summary | F | Open a capsule | Tap (strikes); summary: by the table in 4.6 (gold) | skip to summary, then Done (from a Result: Home, never the Result's way on) | Result, Capsules tab |
 | S8 | **Capsules** | T | See and open what you earned | Open (gold) on the selected capsule when it can be opened | Home | tab |
 | S9 | **Army** (loadouts and the troop collection) | T | Choose the troops for each age, see and upgrade every card | none: edits apply at once (one Undo in the header) | Home | tab, Level preview "Edit army" (Back returns to the preview) |
 | S11 | Card detail | S | Understand a card and upgrade it | conditional: Upgrade · price (green), then Confirm · price; when not possible the button keeps its place, disabled, saying what is missing | where it came from (Army, or the Result or summary that jumped here) | Info on a card in Army, "Upgrade" on the Result, a card tile on the capsule summary |

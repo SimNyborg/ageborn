@@ -10,7 +10,23 @@ import { render, type ComponentChildren } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeEvent, installDom, keydown, text, type FakeElement } from '../../ui/screens/test/dom';
-import { barFull, SUMMARY_ARM_MS, SummaryPanel, TAP_RUN_MAX_MS, TAP_RUN_MIN_MS, tapRunOf, tileArmMs, type SummaryActions, type TapRun } from '../summary';
+import {
+  barFull,
+  pressInRun,
+  SUMMARY_ARM_MS,
+  summaryBack,
+  SummaryPanel,
+  TAP_RUN_AIM_MS,
+  TAP_RUN_CEILING_MS,
+  TAP_RUN_MASH_MS,
+  TAP_RUN_MAX_MS,
+  TAP_RUN_MIN_MS,
+  TAP_RUN_SPOT_PX,
+  tapRunOf,
+  tileArmMs,
+  type SummaryActions,
+  type TapRun,
+} from '../summary';
 import { buildSummary, revealCards } from '../summaryModel';
 import type { CardProgress } from '../types';
 import { reveal, stack, testCatalog } from './fixtures';
@@ -156,62 +172,127 @@ describe('the capsule summary, simplified (item 61)', () => {
   });
 
   it('reads the run of taps the summary comes up in at the player\'s own pace (review F1)', () => {
-    // a mash: taps 200 ms apart, the last 100 ms ago
-    expect(tapRunOf([1000, 1200, 1400, 1600], 1700)).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS });
-    // one tap per card, 600 ms apart: the run lasts until a pause of half a beat more
-    expect(tapRunOf([0, 600, 1200, 1800], 1900)).toEqual({ agoMs: 100, windowMs: 900 });
+    // a mash: taps 200 ms apart, the last 100 ms ago, where it landed
+    expect(tapRunOf([1000, 1200, 1400, 1600], 1700, { x: 400, y: 200 })).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS, spot: { x: 400, y: 200 } });
+    // one tap per card, 600 ms apart: the run lasts until a pause of half a beat more (keys: no spot)
+    expect(tapRunOf([0, 600, 1200, 1800], 1900)).toEqual({ agoMs: 100, windowMs: 900, spot: null });
     // slow taps 900 ms apart: as patient as it gets, no more
-    expect(tapRunOf([0, 900, 1800, 2700], 2750)).toEqual({ agoMs: 50, windowMs: TAP_RUN_MAX_MS });
+    expect(tapRunOf([0, 900, 1800, 2700], 2750)).toEqual({ agoMs: 50, windowMs: TAP_RUN_MAX_MS, spot: null });
     // one press only: the plain window
-    expect(tapRunOf([5000], 5100)).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS });
+    expect(tapRunOf([5000], 5100)).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS, spot: null });
     // a pause before the summary, never pressed, or a long gap: no run
     expect(tapRunOf([1000, 1200, 1400], 1400 + TAP_RUN_MIN_MS)).toBeNull();
     expect(tapRunOf([], 100)).toBeNull();
-    expect(tapRunOf([0, 3000], 3100)).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS });
+    expect(tapRunOf([0, 3000], 3100)).toEqual({ agoMs: 100, windowMs: TAP_RUN_MIN_MS, spot: null });
   });
 
-  it('keeps the tiles asleep while the taps that hurried the show go on, however long (review F1)', () => {
-    const opened: string[] = [];
+  it('tells a press of the run from the player\'s own: aimed, after the ceiling, but never a mash (review F2)', () => {
+    const at = (sinceMs: number, gapMs: number, movedPx: number | null) => pressInRun({ sinceMs, gapMs, movedPx });
+    // the first moment: always the run, even far from the show's spot
+    expect(at(TAP_RUN_AIM_MS - 1, 900, 200)).toBe(true);
+    // aimed: away from where the show's taps landed, at any pace
+    expect(at(TAP_RUN_AIM_MS, 900, TAP_RUN_SPOT_PX + 1)).toBe(false);
+    expect(at(TAP_RUN_AIM_MS, 200, 120)).toBe(false);
+    // the same spot: a mash stays the run however long; a slower pace until the ceiling
+    expect(at(10_000, TAP_RUN_MASH_MS - 1, 0)).toBe(true);
+    expect(at(TAP_RUN_CEILING_MS - 1, 900, TAP_RUN_SPOT_PX)).toBe(true);
+    expect(at(TAP_RUN_CEILING_MS, 900, TAP_RUN_SPOT_PX)).toBe(false);
+    // a key (no place): the same by its pace
+    expect(at(1000, 600, null)).toBe(true);
+    expect(at(TAP_RUN_CEILING_MS, 600, null)).toBe(false);
+    expect(at(TAP_RUN_CEILING_MS * 3, 250, null)).toBe(true);
+  });
+
+  describe('the run of taps that hurried the show (review F1, F2)', () => {
+    const SPOT = { x: 400, y: 200 };
     const wait = (ms: number): void => {
       act(() => {
         vi.advanceTimersByTime(ms);
       });
     };
     const wrap = () => container.querySelector('[data-testid="capsule-summary"]')!;
-    const tapPanel = (): void => {
+    /** A tap: the press at `at` (the show's spot unless aimed), then the click, as a finger makes them. */
+    const tapOn = (el: () => FakeElement, at: { x: number; y: number } = SPOT): void => {
       act(() => {
-        wrap().dispatchEvent(new FakeEvent('pointerdown'));
+        el().dispatchEvent(Object.assign(new FakeEvent('pointerdown'), { clientX: at.x, clientY: at.y }));
+      });
+      act(() => {
+        el().dispatchEvent(Object.assign(new FakeEvent('click'), { detail: 1 }));
       });
     };
-    for (const pace of [200, 900]) {
+    const grid = () => container.querySelector('[data-testid="capsule-summary"] [role="dialog"]')!;
+    /** The summary, up 50 ms after the last of the show's taps at SPOT, `pace` ms apart. */
+    const up = (opened: string[], pace: number): void => {
       show(null);
       opened.length = 0;
-      const windowMs = pace === 200 ? TAP_RUN_MIN_MS : TAP_RUN_MAX_MS;
-      // the summary came up 50 ms after a tap, in a run of taps `pace` apart
-      show(panel({ onDone: () => undefined, onOpenCard: (c) => opened.push(c) }, { agoMs: 50, windowMs }));
+      show(panel({ onDone: () => undefined, onOpenCard: (c) => opened.push(c) }, tapRunOf([0, pace, pace * 2, pace * 3], pace * 3 + 50, SPOT)));
+    };
+
+    it('after a 900 ms run, a tile tapped every second opens: at once when aimed, by the ceiling on the show\'s own spot', () => {
+      const opened: string[] = [];
+      const other = { x: SPOT.x + 120, y: SPOT.y };
+      // aimed: the first tap on the tile, 0.94 s after the last show tap, opens it
+      up(opened, 900);
       expect(wrap().getAttribute('data-calm')).toBe('false');
-      // taps keep the pace, well past every tile's landing: the tiles stay asleep, a click does nothing
-      for (let ms = 0; ms < 4000; ms += pace) {
-        tapPanel();
-        wait(pace);
+      wait(890);
+      tapOn(() => tile('tuskback'), other);
+      expect(opened).toEqual(['tuskback']);
+      // the show's own spot (the tile lay under the taps that hurried the show): its first tap after the ceiling opens it
+      up(opened, 900);
+      let taps = 0;
+      wait(890);
+      for (let t = 890; opened.length === 0 && t < 10_000; t += 1000) {
+        tapOn(() => tile('tuskback'));
+        taps++;
+        if (opened.length === 0) wait(1000);
+      }
+      expect(opened).toEqual(['tuskback']);
+      // the taps before the ceiling kept the run's rhythm on its spot; the first one past it opened the card
+      expect(890 + (taps - 1) * 1000).toBeGreaterThanOrEqual(TAP_RUN_CEILING_MS);
+      expect(890 + (taps - 1) * 1000).toBeLessThan(TAP_RUN_CEILING_MS + 1000);
+    });
+
+    it('keeps the tiles asleep through a mash however long it goes on, and through the run\'s rhythm until the ceiling', () => {
+      const opened: string[] = [];
+      // a mash on the show's spot, well past every landing and the ceiling: the tiles sleep, a tap does nothing
+      up(opened, 200);
+      for (let ms = 0; ms < 4000; ms += 200) {
+        tapOn(() => tile('tuskback'));
+        wait(200);
       }
       expect(wrap().getAttribute('data-calm')).toBe('false');
       expect(tile('tuskback').getAttribute('data-armed')).toBe('false');
-      act(() => tile('tuskback').click());
       expect(opened).toEqual([]);
-      // the run pauses: the tiles wake and the next tap opens the card
-      wait(windowMs - pace - 1);
-      expect(tile('tuskback').getAttribute('data-armed')).toBe('false');
-      wait(1);
+      // the mash pauses: the tiles wake (a press on the panel's empty space wakes nothing by itself)
+      wait(TAP_RUN_MIN_MS - 200);
       expect(wrap().getAttribute('data-calm')).toBe('true');
       expect(tile('tuskback').getAttribute('data-armed')).toBe('true');
-      act(() => tile('tuskback').click());
+      tapOn(() => tile('tuskback'));
       expect(opened).toEqual(['tuskback']);
-    }
-    // no run (a Skip, a pause first): the tiles wake as they land
-    show(null);
-    show(panel({ onDone: () => undefined, onOpenCard: (c) => opened.push(c) }, null));
-    expect(wrap().getAttribute('data-calm')).toBe('true');
+
+      // the show's rhythm (600 ms) on its spot, on the panel: the run until the ceiling, then the next press wakes the tiles
+      up(opened, 600);
+      let t = 0;
+      for (; t < TAP_RUN_CEILING_MS; t += 600) {
+        tapOn(grid);
+        wait(600);
+      }
+      expect(wrap().getAttribute('data-calm')).toBe('false');
+      tapOn(grid);
+      expect(wrap().getAttribute('data-calm')).toBe('true');
+      expect(opened).toEqual([]);
+
+      // a tap aimed at a tile in the first moment is still the run (it hurried the show onto a tile in flight)
+      up(opened, 900);
+      wait(TAP_RUN_AIM_MS - 100);
+      tapOn(() => tile('tuskback'), { x: SPOT.x + 200, y: SPOT.y });
+      expect(opened).toEqual([]);
+      expect(wrap().getAttribute('data-calm')).toBe('false');
+      // no run (a Skip, a pause first): the tiles wake as they land
+      show(null);
+      show(panel({ onDone: () => undefined, onOpenCard: (c) => opened.push(c) }, null));
+      expect(wrap().getAttribute('data-calm')).toBe('true');
+    });
   });
 
   it('takes the keyboard: Esc is Done and Enter the primary, but not on the key that skipped the show', () => {
@@ -240,6 +321,69 @@ describe('the capsule summary, simplified (item 61)', () => {
       keydown(actionButtons()[1]!, 'Escape');
     });
     expect(calls).toEqual(['next', 'done']);
+  });
+
+  it('makes Esc the way back from a Result: Home, never the Result\'s way on (review F3)', () => {
+    const calls: string[] = [];
+    const fromResult = (back: SummaryActions['back']) => {
+      show(null);
+      calls.length = 0;
+      show(panel({ onDone: () => calls.push('path'), doneLabel: 'Next battle', altLabel: 'Home', onAlt: () => calls.push('home'), ...(back ? { back } : {}) }));
+      act(() => {
+        vi.advanceTimersByTime(SUMMARY_ARM_MS);
+      });
+      act(() => {
+        keydown(container.querySelector('[data-testid="capsule-summary"]')!, 'Escape');
+      });
+      return [...calls];
+    };
+    // Home is the quiet button: Esc presses it, not "Next battle"
+    expect(fromResult('alt')).toEqual(['home']);
+    // while a Home unlock waits the app makes the primary Home: Esc presses that
+    expect(fromResult('done')).toEqual(['path']);
+    // the app did not say which is Home: Esc does nothing rather than start a battle
+    expect(fromResult(undefined)).toEqual([]);
+    expect(summaryBack({ back: undefined, fromResult: false, secondary: null })).toBe('done');
+    expect(summaryBack({ back: 'alt', fromResult: true, secondary: 'alt' })).toBe('alt');
+    expect(summaryBack({ back: 'alt', fromResult: true, secondary: null })).toBeNull();
+    expect(summaryBack({ back: undefined, fromResult: true, secondary: 'alt' })).toBeNull();
+  });
+
+  it('gives Enter the tiles\' run gate: a rhythm of Enter from the show does not leave the summary (review N5)', () => {
+    const calls: string[] = [];
+    const key = (k: string): void => {
+      act(() => {
+        keydown(container.querySelector('[data-testid="capsule-summary"]')!, k);
+      });
+    };
+    const wait = (ms: number): void => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+    // Enter mashed (250 ms) from the show, 3 s into the summary: still the run
+    show(panel({ onDone: () => calls.push('done') }, tapRunOf([0, 250, 500, 750], 800)));
+    for (let ms = 0; ms < 3000; ms += 250) {
+      key('Enter');
+      wait(250);
+    }
+    expect(calls).toEqual([]);
+    // the mash pauses: the next Enter presses the primary
+    wait(TAP_RUN_MIN_MS);
+    key('Enter');
+    expect(calls).toEqual(['done']);
+    // a slower rhythm (600 ms) holds until the ceiling, then Enter is the player's own
+    show(null);
+    calls.length = 0;
+    show(panel({ onDone: () => calls.push('done') }, tapRunOf([0, 600, 1200, 1800], 1850)));
+    let t = 0;
+    for (; t < TAP_RUN_CEILING_MS; t += 600) {
+      key('Enter');
+      wait(600);
+    }
+    expect(calls).toEqual([]);
+    key('Enter');
+    expect(calls).toEqual(['done']);
   });
 
   it('has one primary and one quiet Done while capsules wait; Done alone for the last one', () => {

@@ -7126,3 +7126,48 @@ Amber, no pity counters, no Open next). Base had no such jump because its tiles 
   longer runs (taps going on 1.5 s past the summary, about 0.9 s apart in this software-rendered browser, then a
   pause) the tiles slept through every tap, and a deliberate tap afterwards opened the card. Tests: `summaryTiles.test.tsx` (a tap right after mount, a press begun before the tile woke, runs
   at 200 ms and 900 ms paces, `tapRunOf`, Esc).
+
+### Item 61, review round 2: a ceiling on the run, and Esc as the way back (2026-12-27)
+
+The reviewer found two problems in the round-1 fix. First (F2), every press on the summary restarted the run's pause
+window, so a player who kept a steady rhythm never got a card open. That included a tap on a sleeping tile, which fell
+through to the panel. Show taps 0.9 s apart, then a tile tapped every 0.7 s or every 1 s, gave 9 to 13 taps and no
+card. Second (F3), Esc pressed Done, and from a Result Done is the Result's way on, so one Esc on the summary of a
+ladder capsule started matchmaking for the next ranked battle.
+
+- **A press of the player's own ends the run at once** (`pressInRun` in `summary.tsx`). A press that comes before the
+  run has paused is sorted like this:
+  - In the summary's first 400 ms it is still the run. Nobody re-aims that fast after the screen changes, so this is
+    the round-1 case: the tap that hurried the show landing on a tile still in flight.
+  - More than 48 px from where the show's last tap landed, it was aimed: the player's own. The stage now notes that
+    spot (`TapRun.spot`; null for a key).
+  - Presses under 450 ms apart are a mash, which never aims. A mash stays the run for as long as it goes on.
+  - The same spot at a slower pace is the run only until the ceiling, 3 s after the summary came up. After that it is
+    the player's own.
+  A press of the player's own wakes the tiles there and then, and the tile under it opens its card on that same tap.
+  The panel decides on the press's way down (capture phase), before the tile hears it. So a sleeping tile no longer
+  lets taps through (`.itemWait` keeps only "no hover or press look"). A deliberate tap is never lost, and a tap meant
+  for the show still never opens a card.
+  - Why not only the reviewer's plain time ceiling (1.5-2 s): their own stress probe (taps going on 2.5 s past the
+    summary at the screen's centre) and their F2 probe (a tile tapped every 0.7-1 s) use the same rhythm. With time
+    alone, one of the two had to fail. With a 2 s ceiling the probe's 0.6 s run opened the tile under it at 844 x 390.
+    Where the tap lands tells them apart. The ceiling is left for the case where the two really are the same input,
+    the tile under the show's own spot: 3 s, so the stress probe passes, and that tile opens by its first tap after 3 s
+    at the latest. Any pause longer than the run's window (0.5-1.2 s) wakes the tiles sooner.
+- **Esc is the way back** (ui-plan U7 and H7; S7's Back column now reads "Done (from a Result: Home, never the
+  Result's way on)"). `SummaryActions.back` names the button Esc presses. From the Capsules tab and the onboarding it
+  is Done. From a Result it is whichever button is Home: the quiet "Home", or the primary while a Home unlock waits
+  (`homeFirst`). Without it, a summary opened from a Result ignores Esc rather than start a battle.
+- **Keys get the same run gate** (review N5). Enter and Space on the panel, and Esc anywhere in it, count as presses
+  of the run: a rhythm of Enter from the show no longer presses the primary 560 ms after the summary shows. The
+  stage's skip keys (Esc, S) now count as presses too, so a second Esc right after the skip stays a press of the run.
+  The 560 ms arm and the held-key check stay.
+- Tests in `summaryTiles.test.tsx`:
+  - the reviewer's case: after a 900 ms run, a tile tapped every second opens on the first tap when aimed, and on the
+    first tap past the ceiling on the show's own spot;
+  - a mash going on for 4 s keeps every tile asleep;
+  - a 600 ms rhythm on the panel lasts until the ceiling;
+  - `pressInRun` and `summaryBack`;
+  - Esc from a Result presses Home, not the Result's path;
+  - an Enter mash and an Enter rhythm.
+  A mutation of each rule fails at least one test.

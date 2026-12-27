@@ -73,6 +73,9 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const altLabel = path && path !== 'home' ? (homeFirst ? pathLabel : homeLabel) : undefined;
     // Which way Done goes: Home (homeFirst), or the Result's path; the alt button takes the other.
     const choice = { home: homeFirst };
+    // Esc is the way back (U7, H7; item 61 review F3): from the Result, whichever button is Home, never the Result's
+    // own path (the next ranked battle, Try again); the onboarding's Continue and the Capsules tab's Done close.
+    const back: 'done' | 'alt' = altLabel && !homeFirst ? 'alt' : 'done';
     const goHome = () => p.meta?.router.reset({ id: 'home' });
     return (
       <ShowGuard
@@ -93,6 +96,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
           t={ui.t}
           {...(ui.narration ? { narration: ui.narration } : {})}
           allowMore={!onboarding}
+          back={back}
           {...(doneLabel ? { doneLabel } : {})}
           {...(altLabel
             ? {

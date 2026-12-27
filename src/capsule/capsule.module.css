@@ -614,21 +614,21 @@
   transition: translate 160ms var(--ui-ease-out, ease-out), scale 90ms var(--ui-ease-standard, ease-out), filter 160ms ease-out;
 }
 
-.itemTap:hover {
+.itemTap:not(.itemWait):hover {
   translate: 0 -3px;
   filter: brightness(1.08);
 }
 
-.itemTap:active {
+.itemTap:not(.itemWait):active {
   scale: 0.95;
   filter: brightness(1.12);
 }
 
-/* Until a tile has landed, and while the taps that hurried the show go on, it lets taps through to the panel (review F1,
-   tileArmMs and tapRunOf): a tap meant for the show must not open a card. No look of its own: the tile is still flying
-   in, or the player is still tapping. */
+/* Until a tile has landed, and while the taps that hurried the show go on, a press on it does nothing (review F1 and
+   F2, tileArmMs and pressInRun): a tap meant for the show must not open a card. No look of its own: the tile is still
+   flying in, or the player is still tapping. A press of the player's own wakes it at once and gets the press look. */
 .itemWait {
-  pointer-events: none;
+  cursor: default;
 }
 
 :global(:root[data-kbd] .ab-root) .itemTap:focus-visible {
@@ -1125,7 +1125,7 @@
   .item, .summary, .badge, .barUp, .itemNew::after, .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
   .itemNew { animation: none; }
   .itemTap { transition: filter 150ms ease-out; }
-  .itemTap:hover { translate: none; }
+  .itemTap:not(.itemWait):hover { translate: none; }
   /* a found item's burst: only a calm glow in its rarity colour */
   .found, .foundNew, .foundBursting, .foundNew::after { animation: none; }
   .burstRays, .burstRing, .burstSpark, .burstStar, .burstEmber { display: none; }
@@ -1149,7 +1149,7 @@
 .screen[data-reduce-motion] .itemNew::after,
 .screen[data-reduce-motion] .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
 .screen[data-reduce-motion] .itemTap { transition: filter 150ms ease-out; }
-.screen[data-reduce-motion] .itemTap:hover { translate: none; }
+.screen[data-reduce-motion] .itemTap:not(.itemWait):hover { translate: none; }
 .screen[data-reduce-motion] .itemNew { animation: none; }
 .screen[data-reduce-motion] .found,
 .screen[data-reduce-motion] .foundNew,
