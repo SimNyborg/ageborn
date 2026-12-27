@@ -2,18 +2,18 @@
  "frames": {
   "mammoth_matriarch@frost_matriarch_idle_00": {
    "frame": {
-    "x": 1075,
-    "y": 903,
-    "w": 342,
-    "h": 431
+    "x": 1055,
+    "y": 1341,
+    "w": 346,
+    "h": 427
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 130,
-    "w": 342,
-    "h": 431
+    "x": 209,
+    "y": 133,
+    "w": 346,
+    "h": 427
    },
    "sourceSize": {
     "w": 680,
@@ -26,18 +26,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_00_team": {
    "frame": {
-    "x": 704,
-    "y": 2782,
-    "w": 226,
-    "h": 280
+    "x": 480,
+    "y": 3545,
+    "w": 230,
+    "h": 277
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 147,
-    "w": 226,
-    "h": 280
+    "x": 201,
+    "y": 150,
+    "w": 230,
+    "h": 277
    },
    "sourceSize": {
     "w": 680,
@@ -50,18 +50,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_01": {
    "frame": {
-    "x": 1786,
+    "x": 1028,
     "y": 460,
-    "w": 339,
-    "h": 434
+    "w": 338,
+    "h": 438
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 125,
-    "w": 339,
-    "h": 434
+    "x": 212,
+    "y": 119,
+    "w": 338,
+    "h": 438
    },
    "sourceSize": {
     "w": 680,
@@ -74,18 +74,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_01_team": {
    "frame": {
-    "x": 2060,
-    "y": 2493,
-    "w": 224,
-    "h": 282
+    "x": 232,
+    "y": 3257,
+    "w": 225,
+    "h": 284
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
-    "y": 142,
-    "w": 224,
-    "h": 282
+    "x": 204,
+    "y": 136,
+    "w": 225,
+    "h": 284
    },
    "sourceSize": {
     "w": 680,
@@ -98,18 +98,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_02": {
    "frame": {
-    "x": 1456,
+    "x": 1459,
     "y": 2,
-    "w": 334,
-    "h": 442
+    "w": 329,
+    "h": 449
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 114,
-    "w": 334,
-    "h": 442
+    "x": 217,
+    "y": 106,
+    "w": 329,
+    "h": 449
    },
    "sourceSize": {
     "w": 680,
@@ -122,18 +122,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_02_team": {
    "frame": {
-    "x": 911,
-    "y": 2196,
-    "w": 222,
-    "h": 288
+    "x": 2315,
+    "y": 2613,
+    "w": 218,
+    "h": 290
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 130,
-    "w": 222,
-    "h": 288
+    "x": 209,
+    "y": 124,
+    "w": 218,
+    "h": 290
    },
    "sourceSize": {
     "w": 680,
@@ -146,18 +146,18 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_03": {
    "frame": {
-    "x": 1121,
-    "y": 2,
-    "w": 331,
-    "h": 447
+    "x": 346,
+    "y": 460,
+    "w": 337,
+    "h": 439
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 217,
-    "y": 108,
-    "w": 331,
-    "h": 447
+    "y": 119,
+    "w": 337,
+    "h": 439
    },
    "sourceSize": {
     "w": 680,
@@ -170,18 +170,114 @@
   },
   "mammoth_matriarch@frost_matriarch_idle_03_team": {
    "frame": {
-    "x": 456,
-    "y": 2196,
-    "w": 220,
-    "h": 291
+    "x": 1585,
+    "y": 2966,
+    "w": 221,
+    "h": 285
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 124,
-    "w": 220,
-    "h": 291
+    "x": 210,
+    "y": 136,
+    "w": 221,
+    "h": 285
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_idle_04": {
+   "frame": {
+    "x": 394,
+    "y": 2,
+    "w": 334,
+    "h": 451
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 225,
+    "y": 105,
+    "w": 334,
+    "h": 451
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_idle_04_team": {
+   "frame": {
+    "x": 1466,
+    "y": 2613,
+    "w": 214,
+    "h": 293
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 217,
+    "y": 122,
+    "w": 214,
+    "h": 293
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_idle_05": {
+   "frame": {
+    "x": 704,
+    "y": 903,
+    "w": 341,
+    "h": 433
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 215,
+    "y": 127,
+    "w": 341,
+    "h": 433
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_idle_05_team": {
+   "frame": {
+    "x": 1603,
+    "y": 3257,
+    "w": 226,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 207,
+    "y": 143,
+    "w": 226,
+    "h": 282
    },
    "sourceSize": {
     "w": 680,
@@ -194,8 +290,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_00": {
    "frame": {
-    "x": 1767,
-    "y": 903,
+    "x": 2,
+    "y": 1341,
     "w": 335,
     "h": 429
    },
@@ -218,8 +314,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_00_team": {
    "frame": {
-    "x": 1592,
-    "y": 2196,
+    "x": 683,
+    "y": 2966,
     "w": 220,
     "h": 287
    },
@@ -242,8 +338,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_01": {
    "frame": {
-    "x": 1856,
-    "y": 1340,
+    "x": 347,
+    "y": 1774,
     "w": 339,
     "h": 423
    },
@@ -266,8 +362,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_01_team": {
    "frame": {
-    "x": 2267,
-    "y": 2196,
+    "x": 1810,
+    "y": 2966,
     "w": 221,
     "h": 285
    },
@@ -290,8 +386,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_02": {
    "frame": {
-    "x": 2,
-    "y": 1771,
+    "x": 1038,
+    "y": 1774,
     "w": 347,
     "h": 421
    },
@@ -314,8 +410,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_02_team": {
    "frame": {
-    "x": 1602,
-    "y": 2493,
+    "x": 919,
+    "y": 3257,
     "w": 225,
     "h": 283
    },
@@ -338,8 +434,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_03": {
    "frame": {
-    "x": 462,
-    "y": 1340,
+    "x": 691,
+    "y": 1341,
     "w": 360,
     "h": 427
    },
@@ -362,8 +458,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_03_team": {
    "frame": {
-    "x": 1372,
-    "y": 2493,
+    "x": 689,
+    "y": 3257,
     "w": 226,
     "h": 283
    },
@@ -386,8 +482,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_04": {
    "frame": {
-    "x": 2129,
-    "y": 460,
+    "x": 347,
+    "y": 903,
     "w": 353,
     "h": 433
    },
@@ -410,8 +506,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_04_team": {
    "frame": {
-    "x": 684,
-    "y": 2493,
+    "x": 2,
+    "y": 3257,
     "w": 226,
     "h": 284
    },
@@ -434,7 +530,7 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_05": {
    "frame": {
-    "x": 1095,
+    "x": 1779,
     "y": 460,
     "w": 342,
     "h": 435
@@ -458,8 +554,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_05_team": {
    "frame": {
-    "x": 1137,
-    "y": 2196,
+    "x": 2,
+    "y": 2966,
     "w": 224,
     "h": 287
    },
@@ -482,7 +578,7 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_06": {
    "frame": {
-    "x": 343,
+    "x": 1390,
     "y": 903,
     "w": 335,
     "h": 432
@@ -506,8 +602,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_06_team": {
    "frame": {
-    "x": 1816,
-    "y": 2196,
+    "x": 907,
+    "y": 2966,
     "w": 220,
     "h": 287
    },
@@ -530,8 +626,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_07": {
    "frame": {
-    "x": 1511,
-    "y": 1340,
+    "x": 2,
+    "y": 1774,
     "w": 341,
     "h": 423
    },
@@ -554,8 +650,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_07_team": {
    "frame": {
-    "x": 227,
-    "y": 2493,
+    "x": 2035,
+    "y": 2966,
     "w": 220,
     "h": 285
    },
@@ -578,8 +674,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_08": {
    "frame": {
-    "x": 2199,
-    "y": 1340,
+    "x": 690,
+    "y": 1774,
     "w": 344,
     "h": 422
    },
@@ -602,8 +698,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_08_team": {
    "frame": {
-    "x": 2288,
-    "y": 2493,
+    "x": 1833,
+    "y": 3257,
     "w": 223,
     "h": 282
    },
@@ -626,8 +722,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_09": {
    "frame": {
-    "x": 826,
-    "y": 1340,
+    "x": 1755,
+    "y": 1341,
     "w": 347,
     "h": 426
    },
@@ -650,8 +746,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_09_team": {
    "frame": {
-    "x": 1831,
-    "y": 2493,
+    "x": 1148,
+    "y": 3257,
     "w": 225,
     "h": 283
    },
@@ -674,8 +770,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_10": {
    "frame": {
-    "x": 1441,
-    "y": 460,
+    "x": 2,
+    "y": 903,
     "w": 341,
     "h": 434
    },
@@ -698,8 +794,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_10_team": {
    "frame": {
-    "x": 1144,
-    "y": 2493,
+    "x": 461,
+    "y": 3257,
     "w": 224,
     "h": 284
    },
@@ -722,7 +818,7 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_11": {
    "frame": {
-    "x": 2,
+    "x": 1049,
     "y": 903,
     "w": 337,
     "h": 433
@@ -746,8 +842,8 @@
   },
   "mammoth_matriarch@frost_matriarch_walk_11_team": {
    "frame": {
-    "x": 1365,
-    "y": 2196,
+    "x": 230,
+    "y": 2966,
     "w": 223,
     "h": 287
    },
@@ -770,7 +866,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_00": {
    "frame": {
-    "x": 1421,
+    "x": 2122,
     "y": 903,
     "w": 342,
     "h": 431
@@ -794,8 +890,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_00_team": {
    "frame": {
-    "x": 2,
-    "y": 2782,
+    "x": 2060,
+    "y": 3257,
     "w": 226,
     "h": 281
    },
@@ -818,8 +914,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_01": {
    "frame": {
-    "x": 2133,
-    "y": 2,
+    "x": 2,
+    "y": 460,
     "w": 340,
     "h": 439
    },
@@ -842,8 +938,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_01_team": {
    "frame": {
-    "x": 451,
-    "y": 2493,
+    "x": 2259,
+    "y": 2966,
     "w": 229,
     "h": 284
    },
@@ -866,8 +962,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_02": {
    "frame": {
-    "x": 1177,
-    "y": 1340,
+    "x": 2106,
+    "y": 1341,
     "w": 330,
     "h": 424
    },
@@ -890,8 +986,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_02_team": {
    "frame": {
-    "x": 232,
-    "y": 2782,
+    "x": 2290,
+    "y": 3257,
     "w": 226,
     "h": 281
    },
@@ -914,8 +1010,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_03": {
    "frame": {
-    "x": 747,
-    "y": 1771,
+    "x": 1389,
+    "y": 1774,
     "w": 308,
     "h": 419
    },
@@ -938,8 +1034,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_03_team": {
    "frame": {
-    "x": 1405,
-    "y": 2782,
+    "x": 1182,
+    "y": 3545,
     "w": 218,
     "h": 276
    },
@@ -962,7 +1058,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_04": {
    "frame": {
-    "x": 394,
+    "x": 732,
     "y": 2,
     "w": 325,
     "h": 450
@@ -986,8 +1082,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_04_team": {
    "frame": {
-    "x": 235,
-    "y": 2196,
+    "x": 1863,
+    "y": 2613,
     "w": 217,
     "h": 292
    },
@@ -1010,7 +1106,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_05": {
    "frame": {
-    "x": 723,
+    "x": 1061,
     "y": 2,
     "w": 394,
     "h": 449
@@ -1034,8 +1130,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_05_team": {
    "frame": {
-    "x": 680,
-    "y": 2196,
+    "x": 2084,
+    "y": 2613,
     "w": 227,
     "h": 290
    },
@@ -1082,8 +1178,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_06_team": {
    "frame": {
-    "x": 2,
-    "y": 2196,
+    "x": 1233,
+    "y": 2613,
     "w": 229,
     "h": 293
    },
@@ -1106,7 +1202,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_07": {
    "frame": {
-    "x": 686,
+    "x": 1370,
     "y": 460,
     "w": 405,
     "h": 437
@@ -1130,8 +1226,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_07_team": {
    "frame": {
-    "x": 462,
-    "y": 2782,
+    "x": 2,
+    "y": 3545,
     "w": 238,
     "h": 280
    },
@@ -1154,7 +1250,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_08": {
    "frame": {
-    "x": 682,
+    "x": 1729,
     "y": 903,
     "w": 389,
     "h": 431
@@ -1178,8 +1274,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_08_team": {
    "frame": {
-    "x": 934,
-    "y": 2782,
+    "x": 244,
+    "y": 3545,
     "w": 232,
     "h": 278
    },
@@ -1202,7 +1298,7 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_09": {
    "frame": {
-    "x": 2,
+    "x": 687,
     "y": 460,
     "w": 337,
     "h": 439
@@ -1226,8 +1322,8 @@
   },
   "mammoth_matriarch@frost_matriarch_attack_09_team": {
    "frame": {
-    "x": 2040,
-    "y": 2196,
+    "x": 1131,
+    "y": 2966,
     "w": 223,
     "h": 286
    },
@@ -1250,18 +1346,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_00": {
    "frame": {
-    "x": 353,
-    "y": 1771,
-    "w": 390,
-    "h": 420
+    "x": 790,
+    "y": 2201,
+    "w": 361,
+    "h": 408
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 136,
-    "w": 390,
-    "h": 420
+    "x": 202,
+    "y": 150,
+    "w": 361,
+    "h": 408
    },
    "sourceSize": {
     "w": 680,
@@ -1274,18 +1370,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_00_team": {
    "frame": {
-    "x": 1627,
-    "y": 2782,
-    "w": 239,
-    "h": 271
+    "x": 2143,
+    "y": 3545,
+    "w": 240,
+    "h": 265
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 153,
-    "w": 239,
-    "h": 271
+    "x": 193,
+    "y": 166,
+    "w": 240,
+    "h": 265
    },
    "sourceSize": {
     "w": 680,
@@ -1298,18 +1394,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_01": {
    "frame": {
-    "x": 1059,
-    "y": 1771,
-    "w": 421,
-    "h": 413
+    "x": 2,
+    "y": 2201,
+    "w": 390,
+    "h": 408
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 142,
-    "w": 421,
-    "h": 413
+    "x": 195,
+    "y": 149,
+    "w": 390,
+    "h": 408
    },
    "sourceSize": {
     "w": 680,
@@ -1322,18 +1418,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_01_team": {
    "frame": {
-    "x": 1870,
-    "y": 2782,
+    "x": 1649,
+    "y": 3545,
     "w": 243,
-    "h": 266
+    "h": 265
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
-    "y": 159,
+    "x": 187,
+    "y": 165,
     "w": 243,
-    "h": 266
+    "h": 265
    },
    "sourceSize": {
     "w": 680,
@@ -1346,18 +1442,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_02": {
    "frame": {
-    "x": 2106,
-    "y": 903,
-    "w": 350,
-    "h": 428
+    "x": 2036,
+    "y": 1774,
+    "w": 404,
+    "h": 411
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 129,
-    "w": 350,
-    "h": 428
+    "x": 194,
+    "y": 145,
+    "w": 404,
+    "h": 411
    },
    "sourceSize": {
     "w": 680,
@@ -1370,18 +1466,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_02_team": {
    "frame": {
-    "x": 1170,
-    "y": 2782,
-    "w": 231,
-    "h": 276
+    "x": 1404,
+    "y": 3545,
+    "w": 241,
+    "h": 266
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 147,
-    "w": 231,
-    "h": 276
+    "x": 186,
+    "y": 162,
+    "w": 241,
+    "h": 266
    },
    "sourceSize": {
     "w": 680,
@@ -1394,18 +1490,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_03": {
    "frame": {
-    "x": 1794,
-    "y": 2,
-    "w": 335,
-    "h": 440
+    "x": 341,
+    "y": 1341,
+    "w": 346,
+    "h": 428
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 118,
-    "w": 335,
-    "h": 440
+    "x": 206,
+    "y": 129,
+    "w": 346,
+    "h": 428
    },
    "sourceSize": {
     "w": 680,
@@ -1418,18 +1514,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_03_team": {
    "frame": {
-    "x": 2,
-    "y": 2493,
-    "w": 221,
-    "h": 285
+    "x": 714,
+    "y": 3545,
+    "w": 230,
+    "h": 277
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 136,
-    "w": 221,
-    "h": 285
+    "x": 199,
+    "y": 146,
+    "w": 230,
+    "h": 277
    },
    "sourceSize": {
     "w": 680,
@@ -1442,18 +1538,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_04": {
    "frame": {
-    "x": 343,
-    "y": 460,
-    "w": 339,
-    "h": 438
+    "x": 1405,
+    "y": 1341,
+    "w": 346,
+    "h": 427
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
-    "y": 120,
-    "w": 339,
-    "h": 438
+    "x": 209,
+    "y": 133,
+    "w": 346,
+    "h": 427
    },
    "sourceSize": {
     "w": 680,
@@ -1466,18 +1562,18 @@
   },
   "mammoth_matriarch@frost_matriarch_hit_04_team": {
    "frame": {
-    "x": 914,
-    "y": 2493,
-    "w": 226,
-    "h": 284
+    "x": 948,
+    "y": 3545,
+    "w": 230,
+    "h": 277
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 136,
-    "w": 226,
-    "h": 284
+    "x": 201,
+    "y": 150,
+    "w": 230,
+    "h": 277
    },
    "sourceSize": {
     "w": 680,
@@ -1490,18 +1586,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_00": {
    "frame": {
-    "x": 1484,
-    "y": 1771,
-    "w": 416,
-    "h": 400
+    "x": 396,
+    "y": 2201,
+    "w": 390,
+    "h": 408
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 142,
-    "w": 416,
-    "h": 400
+    "x": 195,
+    "y": 149,
+    "w": 390,
+    "h": 408
    },
    "sourceSize": {
     "w": 680,
@@ -1514,18 +1610,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_00_team": {
    "frame": {
-    "x": 2117,
-    "y": 2782,
-    "w": 251,
-    "h": 259
+    "x": 1896,
+    "y": 3545,
+    "w": 243,
+    "h": 265
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 158,
-    "w": 251,
-    "h": 259
+    "x": 187,
+    "y": 165,
+    "w": 243,
+    "h": 265
    },
    "sourceSize": {
     "w": 680,
@@ -1538,18 +1634,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_01": {
    "frame": {
-    "x": 2,
-    "y": 1340,
-    "w": 456,
-    "h": 427
+    "x": 1701,
+    "y": 1774,
+    "w": 331,
+    "h": 414
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 132,
-    "w": 456,
-    "h": 427
+    "x": 224,
+    "y": 137,
+    "w": 331,
+    "h": 414
    },
    "sourceSize": {
     "w": 680,
@@ -1562,18 +1658,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_01_team": {
    "frame": {
-    "x": 2,
-    "y": 3067,
-    "w": 297,
-    "h": 253
+    "x": 1015,
+    "y": 2613,
+    "w": 214,
+    "h": 300
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 172,
-    "w": 297,
-    "h": 253
+    "x": 216,
+    "y": 144,
+    "w": 214,
+    "h": 300
    },
    "sourceSize": {
     "w": 680,
@@ -1586,18 +1682,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_02": {
    "frame": {
-    "x": 1904,
-    "y": 1771,
-    "w": 525,
-    "h": 312
+    "x": 1518,
+    "y": 2201,
+    "w": 347,
+    "h": 391
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 69,
-    "y": 209,
-    "w": 525,
-    "h": 312
+    "x": 210,
+    "y": 156,
+    "w": 347,
+    "h": 391
    },
    "sourceSize": {
     "w": 680,
@@ -1610,18 +1706,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_02_team": {
    "frame": {
-    "x": 2022,
-    "y": 3067,
-    "w": 346,
-    "h": 203
+    "x": 798,
+    "y": 2613,
+    "w": 213,
+    "h": 304
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 242,
-    "w": 346,
-    "h": 203
+    "x": 245,
+    "y": 167,
+    "w": 213,
+    "h": 304
    },
    "sourceSize": {
     "w": 680,
@@ -1634,18 +1730,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_03": {
    "frame": {
-    "x": 1624,
-    "y": 3067,
-    "w": 394,
-    "h": 222
+    "x": 1155,
+    "y": 2201,
+    "w": 359,
+    "h": 398
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 292,
-    "w": 394,
-    "h": 222
+    "x": 199,
+    "y": 153,
+    "w": 359,
+    "h": 398
    },
    "sourceSize": {
     "w": 680,
@@ -1658,18 +1754,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_03_team": {
    "frame": {
-    "x": 2372,
-    "y": 3067,
-    "w": 179,
-    "h": 134
+    "x": 402,
+    "y": 2613,
+    "w": 220,
+    "h": 331
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 240,
-    "y": 382,
-    "w": 179,
-    "h": 134
+    "x": 274,
+    "y": 146,
+    "w": 220,
+    "h": 331
    },
    "sourceSize": {
     "w": 680,
@@ -1682,18 +1778,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_04": {
    "frame": {
-    "x": 653,
-    "y": 3067,
-    "w": 341,
-    "h": 243
+    "x": 2,
+    "y": 2613,
+    "w": 396,
+    "h": 349
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 240,
-    "y": 277,
-    "w": 341,
-    "h": 243
+    "x": 182,
+    "y": 208,
+    "w": 396,
+    "h": 349
    },
    "sourceSize": {
     "w": 680,
@@ -1706,18 +1802,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_04_team": {
    "frame": {
-    "x": 170,
-    "y": 3324,
-    "w": 156,
-    "h": 127
+    "x": 1684,
+    "y": 2613,
+    "w": 175,
+    "h": 293
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 387,
-    "w": 156,
-    "h": 127
+    "x": 270,
+    "y": 202,
+    "w": 175,
+    "h": 293
    },
    "sourceSize": {
     "w": 680,
@@ -1730,18 +1826,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_05": {
    "frame": {
-    "x": 303,
-    "y": 3067,
-    "w": 346,
-    "h": 249
+    "x": 1869,
+    "y": 2201,
+    "w": 371,
+    "h": 368
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 281,
-    "w": 346,
-    "h": 249
+    "x": 190,
+    "y": 186,
+    "w": 371,
+    "h": 368
    },
    "sourceSize": {
     "w": 680,
@@ -1754,18 +1850,18 @@
   },
   "mammoth_matriarch@frost_matriarch_die_05_team": {
    "frame": {
-    "x": 2,
-    "y": 3324,
-    "w": 164,
-    "h": 129
+    "x": 626,
+    "y": 2613,
+    "w": 168,
+    "h": 317
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 245,
-    "y": 389,
-    "w": 164,
-    "h": 129
+    "x": 274,
+    "y": 180,
+    "w": 168,
+    "h": 317
    },
    "sourceSize": {
     "w": 680,
@@ -1776,20 +1872,20 @@
     "y": 0.85531
    }
   },
-  "mammoth_matriarch@frost_matriarch_die_06": {
+  "mammoth_matriarch@frost_matriarch_ready_00": {
    "frame": {
-    "x": 998,
-    "y": 3067,
-    "w": 321,
-    "h": 240
+    "x": 2125,
+    "y": 460,
+    "w": 343,
+    "h": 434
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
-    "y": 287,
-    "w": 321,
-    "h": 240
+    "x": 221,
+    "y": 128,
+    "w": 343,
+    "h": 434
    },
    "sourceSize": {
     "w": 680,
@@ -1800,20 +1896,20 @@
     "y": 0.85531
    }
   },
-  "mammoth_matriarch@frost_matriarch_die_06_team": {
+  "mammoth_matriarch@frost_matriarch_ready_00_team": {
    "frame": {
-    "x": 330,
-    "y": 3324,
-    "w": 162,
-    "h": 126
+    "x": 1377,
+    "y": 3257,
+    "w": 222,
+    "h": 283
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 246,
-    "y": 390,
-    "w": 162,
-    "h": 126
+    "x": 213,
+    "y": 145,
+    "w": 222,
+    "h": 283
    },
    "sourceSize": {
     "w": 680,
@@ -1824,20 +1920,20 @@
     "y": 0.85531
    }
   },
-  "mammoth_matriarch@frost_matriarch_die_07": {
+  "mammoth_matriarch@frost_matriarch_ready_01": {
    "frame": {
-    "x": 1323,
-    "y": 3067,
-    "w": 297,
-    "h": 226
+    "x": 2175,
+    "y": 2,
+    "w": 364,
+    "h": 439
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
-    "y": 297,
-    "w": 297,
-    "h": 226
+    "x": 215,
+    "y": 119,
+    "w": 364,
+    "h": 439
    },
    "sourceSize": {
     "w": 680,
@@ -1848,20 +1944,68 @@
     "y": 0.85531
    }
   },
-  "mammoth_matriarch@frost_matriarch_die_07_team": {
+  "mammoth_matriarch@frost_matriarch_ready_01_team": {
    "frame": {
-    "x": 496,
-    "y": 3324,
-    "w": 158,
-    "h": 121
+    "x": 1358,
+    "y": 2966,
+    "w": 223,
+    "h": 285
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 392,
-    "w": 158,
-    "h": 121
+    "x": 207,
+    "y": 136,
+    "w": 223,
+    "h": 285
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_ready_02": {
+   "frame": {
+    "x": 1792,
+    "y": 2,
+    "w": 379,
+    "h": 441
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 212,
+    "y": 109,
+    "w": 379,
+    "h": 441
+   },
+   "sourceSize": {
+    "w": 680,
+    "h": 622
+   },
+   "anchor": {
+    "x": 0.52941,
+    "y": 0.85531
+   }
+  },
+  "mammoth_matriarch@frost_matriarch_ready_02_team": {
+   "frame": {
+    "x": 457,
+    "y": 2966,
+    "w": 222,
+    "h": 287
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 205,
+    "y": 127,
+    "w": 222,
+    "h": 287
    },
    "sourceSize": {
     "w": 680,
@@ -1878,17 +2022,23 @@
    "mammoth_matriarch@frost_matriarch_idle_00",
    "mammoth_matriarch@frost_matriarch_idle_01",
    "mammoth_matriarch@frost_matriarch_idle_02",
+   "mammoth_matriarch@frost_matriarch_idle_01",
+   "mammoth_matriarch@frost_matriarch_idle_00",
    "mammoth_matriarch@frost_matriarch_idle_03",
-   "mammoth_matriarch@frost_matriarch_idle_02",
-   "mammoth_matriarch@frost_matriarch_idle_01"
+   "mammoth_matriarch@frost_matriarch_idle_04",
+   "mammoth_matriarch@frost_matriarch_idle_05",
+   "mammoth_matriarch@frost_matriarch_idle_03"
   ],
   "idle_team": [
    "mammoth_matriarch@frost_matriarch_idle_00_team",
    "mammoth_matriarch@frost_matriarch_idle_01_team",
    "mammoth_matriarch@frost_matriarch_idle_02_team",
+   "mammoth_matriarch@frost_matriarch_idle_01_team",
+   "mammoth_matriarch@frost_matriarch_idle_00_team",
    "mammoth_matriarch@frost_matriarch_idle_03_team",
-   "mammoth_matriarch@frost_matriarch_idle_02_team",
-   "mammoth_matriarch@frost_matriarch_idle_01_team"
+   "mammoth_matriarch@frost_matriarch_idle_04_team",
+   "mammoth_matriarch@frost_matriarch_idle_05_team",
+   "mammoth_matriarch@frost_matriarch_idle_03_team"
   ],
   "walk": [
    "mammoth_matriarch@frost_matriarch_walk_00",
@@ -1962,31 +2112,43 @@
   ],
   "die": [
    "mammoth_matriarch@frost_matriarch_die_00",
+   "mammoth_matriarch@frost_matriarch_die_00",
    "mammoth_matriarch@frost_matriarch_die_01",
-   "mammoth_matriarch@frost_matriarch_die_01",
+   "mammoth_matriarch@frost_matriarch_die_02",
    "mammoth_matriarch@frost_matriarch_die_02",
    "mammoth_matriarch@frost_matriarch_die_03",
    "mammoth_matriarch@frost_matriarch_die_04",
    "mammoth_matriarch@frost_matriarch_die_04",
    "mammoth_matriarch@frost_matriarch_die_05",
    "mammoth_matriarch@frost_matriarch_die_05",
-   "mammoth_matriarch@frost_matriarch_die_06",
-   "mammoth_matriarch@frost_matriarch_die_06",
-   "mammoth_matriarch@frost_matriarch_die_07"
+   "mammoth_matriarch@frost_matriarch_die_05",
+   "mammoth_matriarch@frost_matriarch_die_05"
   ],
   "die_team": [
    "mammoth_matriarch@frost_matriarch_die_00_team",
+   "mammoth_matriarch@frost_matriarch_die_00_team",
    "mammoth_matriarch@frost_matriarch_die_01_team",
-   "mammoth_matriarch@frost_matriarch_die_01_team",
+   "mammoth_matriarch@frost_matriarch_die_02_team",
    "mammoth_matriarch@frost_matriarch_die_02_team",
    "mammoth_matriarch@frost_matriarch_die_03_team",
    "mammoth_matriarch@frost_matriarch_die_04_team",
    "mammoth_matriarch@frost_matriarch_die_04_team",
    "mammoth_matriarch@frost_matriarch_die_05_team",
    "mammoth_matriarch@frost_matriarch_die_05_team",
-   "mammoth_matriarch@frost_matriarch_die_06_team",
-   "mammoth_matriarch@frost_matriarch_die_06_team",
-   "mammoth_matriarch@frost_matriarch_die_07_team"
+   "mammoth_matriarch@frost_matriarch_die_05_team",
+   "mammoth_matriarch@frost_matriarch_die_05_team"
+  ],
+  "ready": [
+   "mammoth_matriarch@frost_matriarch_ready_00",
+   "mammoth_matriarch@frost_matriarch_ready_01",
+   "mammoth_matriarch@frost_matriarch_ready_02",
+   "mammoth_matriarch@frost_matriarch_ready_01"
+  ],
+  "ready_team": [
+   "mammoth_matriarch@frost_matriarch_ready_00_team",
+   "mammoth_matriarch@frost_matriarch_ready_01_team",
+   "mammoth_matriarch@frost_matriarch_ready_02_team",
+   "mammoth_matriarch@frost_matriarch_ready_01_team"
   ]
  },
  "meta": {
@@ -1996,14 +2158,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 3456
+   "h": 3828
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.mammoth_matriarch@frost_matriarch",
    "name": "Mammoth Matriarch",
    "heightLu": 196,
-   "widthLu": 163.9,
+   "widthLu": 165.9,
    "pxPerLu": 2.05,
    "feetPx": [
     360,
@@ -2026,78 +2188,110 @@
    "skin": "frost_matriarch",
    "clips": {
     "idle": {
-     "frames": 4,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
-      2,
-      1
+      4,
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      582,
+      395,
+      718,
+      499,
+      562,
+      395,
+      655,
+      374,
+      520
      ],
-     "durationMs": 900,
+     "durationMs": 4700,
+     "timing": "idle.large",
+     "tempo": 1.04,
      "anchorsLu": {
       "muzzle": [
        [
-        11.5,
-        120.8
+        11.0,
+        119.6
        ],
        [
-        13.2,
-        125.5
+        10.3,
+        125.8
        ],
        [
-        13.1,
-        136.1
+        11.3,
+        133.6
        ],
        [
-        11.4,
-        143.3
+        13.7,
+        135.9
+       ],
+       [
+        15.2,
+        136.8
+       ],
+       [
+        12.3,
+        121.8
        ]
       ],
       "riderMuzzle": [
        [
-        11.5,
-        120.8
+        11.0,
+        119.6
        ],
        [
-        13.2,
-        125.5
+        10.3,
+        125.8
        ],
        [
-        13.1,
-        136.1
+        11.3,
+        133.6
        ],
        [
-        11.4,
-        143.3
+        13.7,
+        135.9
+       ],
+       [
+        15.2,
+        136.8
+       ],
+       [
+        12.3,
+        121.8
        ]
       ],
       "tuskTip": [
        [
         85.6,
-        88.5
+        88.7
        ],
        [
-        84.8,
-        90.5
+        83.3,
+        92.8
        ],
        [
-        83.4,
-        94.0
+        81.7,
+        96.4
        ],
        [
-        82.8,
-        95.5
+        85.2,
+        91.0
+       ],
+       [
+        84.0,
+        94.1
+       ],
+       [
+        86.1,
+        89.1
        ]
       ]
      }
@@ -2504,237 +2698,283 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
       60,
-      60,
-      70
+      108,
+      119,
+      119,
+      136
      ],
-     "durationMs": 310,
+     "durationMs": 542,
+     "timing": "hit.heavy",
+     "tempo": 1.084,
      "anchorsLu": {
       "muzzle": [
        [
-        6.5,
-        118.9
+        11.0,
+        114.9
        ],
        [
-        4.9,
-        116.7
+        8.6,
+        114.8
        ],
        [
-        8.4,
-        121.6
+        7.4,
+        116.0
        ],
        [
-        11.8,
-        126.2
+        9.7,
+        121.9
        ],
        [
-        11.1,
-        125.3
+        11.0,
+        119.6
        ]
       ],
       "riderMuzzle": [
        [
-        6.5,
-        118.9
+        11.0,
+        114.9
        ],
        [
-        4.9,
-        116.7
+        8.6,
+        114.8
        ],
        [
-        8.4,
-        121.6
+        7.4,
+        116.0
        ],
        [
-        11.8,
-        126.2
+        9.7,
+        121.9
        ],
        [
-        11.1,
-        125.3
+        11.0,
+        119.6
        ]
       ],
       "tuskTip": [
        [
-        81.7,
-        97.9
+        89.2,
+        85.7
        ],
        [
-        80.0,
-        101.4
-       ],
-       [
-        83.1,
-        94.2
-       ],
-       [
-        84.4,
-        89.8
+        86.5,
+        91.1
        ],
        [
         84.1,
-        92.3
+        95.5
+       ],
+       [
+        84.3,
+        92.4
+       ],
+       [
+        85.6,
+        88.7
        ]
       ]
      }
     },
     "die": {
-     "frames": 8,
+     "frames": 6,
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
-      1,
+      2,
       2,
       3,
       4,
       4,
       5,
       5,
-      6,
-      6,
-      7
+      5,
+      5
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
-      90,
-      90,
+      73,
       100,
-      100,
-      110
+      128,
+      182,
+      155,
+      146,
+      82,
+      109,
+      128,
+      146,
+      155,
+      182
      ],
-     "durationMs": 990,
+     "durationMs": 1586,
+     "timing": "die.heavy.xl",
+     "tempo": 0.911,
+     "contactStep": 6,
+     "maxTurnDeg": 10.0,
+     "groundAtMs": 784,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 784,
        "offsetLu": [
-        0,
-        70.6
+        10.0,
+        27.4
        ],
-       "scale": 2.049
+       "scale": 2.074
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 1015,
        "offsetLu": [
-        0,
-        107.8
+        10.0,
+        49.0
        ],
        "loops": 2,
-       "scale": 1.431
+       "scale": 1.44
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 1586,
      "anchorsLu": {
       "muzzle": [
        [
-        6.9,
-        123.0
+        8.6,
+        114.8
        ],
        [
-        -8.1,
-        161.8
+        29.9,
+        121.6
        ],
        [
-        -43.1,
-        129.8
+        49.7,
+        115.5
        ],
        [
-        -23.1,
-        -21.8
+        67.7,
+        107.2
        ],
        [
-        -27.2,
-        -36.8
+        78.7,
+        79.1
        ],
        [
-        -29.8,
-        -34.2
-       ],
-       [
-        -28.7,
-        -30.2
-       ],
-       [
-        -27.3,
-        -24.8
+        75.8,
+        82.9
        ]
       ],
       "riderMuzzle": [
        [
-        6.9,
-        123.0
+        8.6,
+        114.8
        ],
        [
-        -8.1,
-        161.8
+        29.9,
+        121.6
        ],
        [
-        -43.1,
-        129.8
+        49.7,
+        115.5
        ],
        [
-        -23.1,
-        -21.8
+        67.7,
+        107.2
        ],
        [
-        -27.2,
-        -36.8
+        78.7,
+        79.1
        ],
        [
-        -29.8,
-        -34.2
-       ],
-       [
-        -28.7,
-        -30.2
-       ],
-       [
-        -27.3,
-        -24.8
+        75.8,
+        82.9
        ]
       ],
       "tuskTip": [
        [
-        82.9,
-        108.9
+        86.5,
+        91.1
        ],
        [
-        66.9,
-        117.1
+        85.6,
+        69.3
        ],
        [
-        68.9,
-        96.1
+        86.8,
+        48.0
        ],
        [
-        88.4,
-        32.8
+        87.5,
+        49.6
        ],
        [
-        72.7,
-        30.5
+        95.5,
+        35.9
        ],
        [
-        77.4,
-        22.5
+        89.0,
+        31.0
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      274,
+      215,
+      293,
+      234
+     ],
+     "durationMs": 1016,
+     "timing": "ready.large",
+     "tempo": 0.977,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        16.7,
+        129.1
        ],
        [
-        77.1,
-        22.9
+        13.5,
+        132.7
        ],
        [
-        74.8,
-        23.6
+        11.5,
+        136.0
+       ]
+      ],
+      "riderMuzzle": [
+       [
+        16.7,
+        129.1
+       ],
+       [
+        13.5,
+        132.7
+       ],
+       [
+        11.5,
+        136.0
+       ]
+      ],
+      "tuskTip": [
+       [
+        85.8,
+        70.8
+       ],
+       [
+        84.0,
+        81.8
+       ],
+       [
+        82.0,
+        92.4
        ]
       ]
      }
