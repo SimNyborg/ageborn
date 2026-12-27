@@ -277,3 +277,31 @@ Nit:
    berth a touch further back, would separate them.
 
 Evidence: `docs/reports/d3-art/drone-carrier-deck-berths.jpg` (ART-3's) and the push 7 evidence.
+
+## d3-art push 9 (eb87c8d9) (REV-MOTION): PASS
+
+The fix for push 7 and 8's FIX: a pose clip now plays on its first use. Also the berths move apart. Reviewed at the
+branch head 1e51e7f8. main-ipy06f was merged in 7ee27dc6, and the rest of the diff since push 8 comes from that merge.
+
+What I checked:
+
+- The change (eb87c8d9). `signatureClips(def)` names a card's signature one-shots from its abilities. `updatePoses`
+  asks `hasPose` for each of them once, when it first sees a unit, and forgets units that are gone. `updateDives` now
+  fixes the clip-or-pitch choice at the telegraph (`diveOwn`) and keeps it for the whole dive. Both are what I asked
+  for. The change to VIEW's files is recorded in `docs/requests/d3-art-pose-warmup.md`.
+- Live safety. The abilities come from the drop overlays, which the live content (`LIVE_SIGNATURE_DROP` 0) does not
+  apply. So `signatureClips` is empty live, and no pose sheet starts to load in a live battle. `src/app/test/
+  artDrop.test.ts` still passes.
+- Merge. Merges cleanly into main-ipy06f.
+- Checks. typecheck 0, lint 0, vitest `src/render src/visuals src/app tests/integrity`: 208 files, 6088 pass, 2
+  skipped. The new tests in `signatures3.test.ts` cover the late sheet (that dive keeps its pitch, the next one plays
+  `strafe`) and the warm-up.
+- At game scale, with one use each, at 844x390. In `sigfx/dive`, unchanged, the first strafe now shows the belly-up roll
+  and then the nose-down over the strip. In `sigfx/backstep` the Voltigeurs' first hop plays its own clip. The
+  Moonlings still need Backstep in the content (C3b) before they are warmed, and the report and the request say so.
+- Berths. There is now a clear gap between the two drones on the composite, so push 8's nit is done.
+
+No nits.
+
+Evidence: `docs/reviews/rev-motion/d3art-p9-first-strafe-844.jpg` (the only strafe in the scene, ticks 67 to 113),
+`d3art-p9-first-backstep-844.jpg` (the Voltigeurs' first hop).
