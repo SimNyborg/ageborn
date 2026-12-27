@@ -739,6 +739,36 @@ origin/main-ipy06f 9e6d3e7d merged first: a fast-forward (main held all of merge
   exit 0. Parity: 36 matches identical to origin/main-ipy06f 9e6d3e7d (the `src/ai` change moves no score: `drawCell`
   acts only on a ready Draw troop, which the sim never reports, and forts were never `melee`).
 
+## Push 25 (phase 4c: the First Cut scenarios)
+
+Tools and docs only (no `src/` file changes since push 24, so no hash, golden or live match can move).
+
+- **0879f899** (code and tests):
+  - **G2 kinds** `draw_reach` and `cut_shoot` on the lane runner, chosen from the fields for a threat with the `draw`
+    ability (`drawKind`; tested: no pair on live, drop 1, drop 2 or the merge gets one). Each reports the score with
+    `draw.off` and fires when a cut starts. `draw_reach` starts 300 lu apart, the counter duel's distance (from p 440
+    the Pike Pair scored about 52%, from 300 lu about 80%, the matrix's 80.7%). `cut_shoot` is the `front` set-up
+    behind the age's first Infantry Common without the cut (the Pike Pair), since the plain `front` screen here is
+    the Foot Samurai itself and would cut for the counter's side too.
+  - **G2 rule:** in those two kinds only the threat's side has First Cut troops and the cut only strengthens them, so
+    a counter that loses while no cut fires fails (`lostWhileInert`); a win waits for the cut. Without this, the two
+    failing rows below would have read "skipped" under drop 2's not-fired rule.
+  - **Tell scenarios, reported** beside the bait check in a `--shogun` exploits run: `cut_charge` (Foot Samurai held
+    at the flag against the Stirrup Spear at full run-up, equal gold, 20 seeds; bar ≥ 95% of the charge swings
+    spoiled while the Heavy still wins) and `cut_brace` (the Naginata Sweeper against Stirrup Spears behind two ready
+    samurai each, equal gold, 500 a side; reported). Both read `inert` or `invalid` like the bait check.
+  - `LaneRun.chargeSpoiled` counts charge swings a spoiling knock cancels inside their windup.
+  - Tests: `tools/test/shogunCutScenarios.test.ts`, 11 tests. Mutations: dropping the reach condition, never counting
+    a spoiled swing, and changing `cut_shoot`'s screen each turn one test red.
+- **a04268e7**: `docs/decisions.md`, "Item 15 phase 4c: the First Cut scenarios", appended.
+- **Today's numbers (inert cut):** the Samurai Age's G2, 50 rows pass and 8 fail; for the Foot Samurai the Pike Pair
+  passes on the matrix (80.7%), the Whistle Archer scores 33.0% and the Pot Lobber 44.2% in `cut_shoot` (both fail).
+  `cut_charge`: 0 of 60 charge swings spoiled, the Stirrup Spear scores 40.5% (it loses at equal gold, where 4.10 wants
+  it to win even with its charge spoiled). `cut_brace`: the Naginata Sweeper scores 81.0%. These are 4e's inputs.
+- **Not built:** 4d (the golden plays cuts; the `strength` rows with and without the hints need the AI's bait and Hold
+  rules, which act on `units[].ready`): both wait for SIM-C3's First Cut.
+- Checks on a04268e7: CHECKS25
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -754,9 +784,11 @@ with main merged; the current boss node's tag on every region. Phase 4a-4b (tool
 with their G5 gates and a first measurement of their rows, `draw.off`, and the bait check, which reads `inert` until
 the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut in the book and
 the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction). Pushes
-19-23 are merged on main-ipy06f; push 24 corrects the bait check's text and takes the last nits.
+19-23 are merged on main-ipy06f; push 24 corrects the bait check's text and takes the last nits. Phase 4c (tools,
+push 25): the First Cut scenarios, the G2 kinds `draw_reach` and `cut_shoot` and the reported `cut_charge` and
+`cut_brace`, all reading inert until the sim plays the cut.
 
-**Last commit:** 20a797da (push 24), plus this report.
+**Last commit:** a04268e7 (push 25), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
@@ -790,10 +822,11 @@ the counter term, where a ready samurai lowers a big hitter's score (push 22 cor
 - At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
   `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
-- Phase 4, still to come (tools): 4c, the First Cut scenarios (`cut_charge` reported, `cut_brace`, `cut_shoot`,
-  `draw_reach`) on the lane runner, which judge only once the sim plays the cut; 4d, the golden on a fixture copy and
-  the `strength` rows with and without the First Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G5 and
-  G8 rows. 4b's bait check and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks.
+- Phase 4, still to come (tools): 4d, the golden on a fixture copy and the `strength` rows with and without the First
+  Cut hints; 4e, the first tuning pass in `SHOGUN` data on the G2, G5 and G8 rows (inputs from push 25: the Whistle
+  Archer and Pot Lobber lose to the Foot Samurai, and the Stirrup Spear loses to held samurai at equal gold). The bait
+  check, the 4c scenarios and the G5 rows wait for the sim's First Cut (SIM-C3) to mean what 4.10 asks; 4d needs it
+  too (the golden plays cuts, the hints act on `units[].ready`).
 - The AI's First Cut rules (4.8, WP3): the book's `draw` fact and the ×1.5 estimate are in (push 20). Left: the bait
   before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted (tier VII and up). They
   act on `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so they come with or after
