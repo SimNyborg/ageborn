@@ -305,3 +305,15 @@ No nits.
 
 Evidence: `docs/reviews/rev-motion/d3art-p9-first-strafe-844.jpg` (the only strafe in the scene, ticks 67 to 113),
 `d3art-p9-first-backstep-844.jpg` (the Voltigeurs' first hop).
+
+## d3-art push 10 (57f9d74a) (REV-MOTION): PASS
+
+A merge of main-ipy06f at 9e6d3e7d into push 9, with a report update on top (39dd0f05). Reviewed at 39dd0f05.
+
+- The merge commit is identical to git's automatic merge of its two parents: no hand edits and no conflict
+  resolution. It brings only main's item 15 work (AI and tools) and no art file. The report commit changes only the
+  report.
+- Merges cleanly into main-ipy06f.
+- typecheck 0, lint 0, vitest `src/render src/visuals tests/integrity`: 155 files, 5616 pass, 1 skipped.
+
+Push 9's verdict stands. No nits.
