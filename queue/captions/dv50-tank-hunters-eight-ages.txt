@@ -1,4 +1,7 @@
-Devlog #50: tank hunters, eight ages 🎯
-Every age in my game has something big, and someone to bring it down: Spear Hunter, Phalangite, Pikeman, Grenadier, Harpoon Gunner, Bazooka Trooper, Rail Gunner and Graviton Halberdier. Which one would you trust? 👇
+Every age has something big. So every age also needs someone to bring it down.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Spear hunter, phalangite, pikeman, grenadier, harpoon gunner, bazooka trooper, rail gunner, and a graviton halberdier for the Cosmic Age.
+
+Which one would you trust against a tank?
+
+#gamedev #indiegame #pixelart

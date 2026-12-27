@@ -1,4 +1,7 @@
-Devlog #52: a minotaur, or four shields? 🐂
-Same 200 gold against two Javelineers and a Hoplite, run on the game's own simulation. Both win. Option A: the Minotaur, on 38%. Option B: four Shield Bearers, three left. Which win would you take? 👇
+Minotaur or four shield bearers? 200 gold either way.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Both win again. The minotaur ends on 38%, the shields keep three alive. I go back and forth on which one I'd actually play.
+
+Which would you take?
+
+#gamedev #indiegame #gamedesign

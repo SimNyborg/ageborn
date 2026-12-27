@@ -99,7 +99,11 @@ def publish(container):
 def reel(path, caption_file, trial=False, cover=None):
     caption = open(caption_file, encoding="utf-8").read().strip()
     params = {"media_type": "REELS", "video_url": RAW + path,
-              "caption": caption, "share_to_feed": "true"}
+              "caption": caption, "share_to_feed": "true",
+              # Every Reel has an AI voiceover. Meta requires realistic AI audio to carry the "AI info"
+              # label (stricter from 2026-12-02: unlabeled posts can lose recommendations). The label
+              # cannot be added after publishing, so it is set on the container.
+              "is_ai_generated": "true"}
     if cover:
         params["cover_url"] = RAW + cover
     if trial:

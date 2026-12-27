@@ -383,3 +383,10 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-26 12:35: DV42 and story-dv42 posted.
 - 2026-12-26 evening: DV42 (Sat, how many?) 125 at 9 h with 39 % skip and 62 % watch, the best start of batch 2 (like DV33/DV34 at the same age). DV41 (showcase, posted 2 h late) 104 at 24 h, 55 % skip. Christmas framing did not help; the plain how-many on a weekend did. Followers 163, no new comments. No plan change yet.
 - 2026-12-27: daily run (batch 2 active: no new content). Token OK.
+- 2026-12-27: owner asked for a content analysis and an anti-AI-slop strategy. Findings: weekend is the biggest
+  lever (weekend median ~260 vs weekday 117), one-big-vs-a-group is the shared type of every breakout, Christmas
+  framing and later showcases did not work. Found that Meta requires the "AI info" label on Reels with a realistic
+  AI voice (unlabeled content can lose recommendations since 12-02): ig.py now labels every Reel. Rewrote captions
+  DV43-DV57 by hand. Swapped DV54 (big vs group) onto Sun 01-03 and DV50 (showcase) onto Thu 01-07. New rules in
+  docs/anti-slop.md; batch 3 planned in docs/content-plan-2027-01.md (production from 01-06).
+

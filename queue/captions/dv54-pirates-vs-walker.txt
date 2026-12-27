@@ -1,4 +1,7 @@
-Devlog #54: how many pirates beat a war machine? 🏴‍☠️
-Gunpowder against the Future, run on the game's own simulation. Five Corsairs: the Walker Mech survives on 12%. Six: they win with three left. How many would you send? 👇
+How many pirates does it take to beat a walking war machine?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Five corsairs got it down to 12% and then lost. Six won with three left.
+
+How many would you send?
+
+#gamedev #indiegame #devlog

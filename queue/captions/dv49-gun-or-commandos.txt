@@ -1,4 +1,7 @@
-Devlog #49: an assault gun, or three commandos? 💥
-Same 150 gold against two Riflemen and a Trench Raider, run on the game's own simulation. Option A: the Assault Gun wins on 11%. Option B: three Commandos win too, with two left. Which win do you like more? A or B? 👇
+Small confession about this one: my first script for it said option B ended in a draw. Then I watched the actual fight and two commandos were still standing. So I fixed it.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+The assault gun wins on 11%. Three commandos win too, with two left.
+
+Which win do you like more?
+
+#gamedev #indiegame #devlog

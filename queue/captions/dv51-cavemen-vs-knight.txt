@@ -1,4 +1,7 @@
-Devlog #51: how many cavemen beat a knight? 🐴
-Stone Age against Medieval, run on the game's own simulation. Five Bonkers: the Destrier Knight survives on 17%. Six: they win with two left. How many would you send? 👇
+How many cavemen to beat one knight on a horse?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Five got close. The knight survived on 17%. Six won with two left.
+
+How many would you have sent?
+
+#gamedev #indiegame #devlog

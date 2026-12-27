@@ -1,4 +1,7 @@
-Devlog #46: swords against guns ⚔️
-Medieval against Modern, run on the game's own simulation. One Footman loses to a Rifleman. Two Footmen win, and both survive. Is that fair? 👇
+Can a medieval footman beat a modern rifleman?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+One can't. He gets shot before he arrives. Two can, and both of them survived, which surprised me more than it should have.
+
+Is that fair, or should guns win harder?
+
+#gamedev #indiegame #gamedesign

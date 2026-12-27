@@ -1,4 +1,7 @@
-Devlog #53: a space soldier against a mammoth 🦣
-Cosmic against the Stone Age, run on the game's own simulation. One Star Legionnaire loses to the Mammoth Matriarch. Two are enough. Did you think one would do it? 👇
+Space soldier against a mammoth from the Stone Age.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+One wasn't enough, the mammoth won. Two were, and both lived.
+
+Did you think one would do it?
+
+#gamedev #indiegame #devlog

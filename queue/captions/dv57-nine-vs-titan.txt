@@ -1,4 +1,7 @@
-Devlog #57: how many soldiers beat a titan? 🌌
-Cosmic against the Future, run on the game's own simulation. Eight Star Legionnaires: the Chrono Titan survives on 5%. Nine: they win with two left. How many would you send? 👇
+Last one of this run: how many space soldiers to take down a Chrono Titan?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Eight got it to 5% and lost. Nine won with two left.
+
+Thanks for watching these over the holidays. What should I test next?
+
+#gamedev #indiegame #devlog

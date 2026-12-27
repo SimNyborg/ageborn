@@ -50,11 +50,11 @@ state/posted.json shows the item already went out.
 | 2026-12-31 19:52 | dv47-golem-or-throwers |  |
 | 2027-01-01 12:34 | dv48-eleven-riveters | story-dv48 |
 | 2027-01-02 19:52 | dv49-gun-or-commandos |  |
-| 2027-01-03 12:34 | dv50-tank-hunters-eight-ages |  |
+| 2027-01-03 12:34 | dv54-pirates-vs-walker (swapped 12-27: weekend gets the big-vs-many type) | story-dv54 |
 | 2027-01-04 19:52 | dv51-cavemen-vs-knight | story-dv51 |
 | 2027-01-05 12:34 | dv52-minotaur-or-shields |  |
 | 2027-01-06 19:52 | dv53-future-vs-mammoth | story-dv53 |
-| 2027-01-07 12:34 | dv54-pirates-vs-walker | story-dv54 |
+| 2027-01-07 12:34 | dv50-tank-hunters-eight-ages (swapped 12-27) |  |
 | 2027-01-08 19:52 | dv55-sword-or-archers |  |
 | 2027-01-09 12:34 | dv56-swords-vs-tank | story-dv56 |
 | 2027-01-10 19:52 | dv57-nine-vs-titan | story-dv57 |

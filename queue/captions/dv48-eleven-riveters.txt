@@ -1,4 +1,7 @@
-Devlog #48: how many riveters beat a hover tank? 🎆
-Industrial against Cosmic, run on the game's own simulation. Ten Riveters: the Hover Tank survives on 5%. Eleven: they win with two left. Happy new year! Was your guess close? 👇
+Happy new year! First question of 2027: how many riveters does it take to beat one hover tank?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Ten wasn't enough. The tank lived on 5%. Eleven did it with two left.
+
+Was your guess close?
+
+#gamedev #indiegame #devlog

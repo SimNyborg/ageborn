@@ -1,4 +1,7 @@
-Devlog #45: a rhino, or three shields? 🦏
-Same 150 gold against two Atlatl Throwers and a Bonker, run on the game's own simulation. Both win this time. Option A: the Woolly Rhino, on 35%. Option B: three Hide Shields, two left. Which win do you like more? 👇
+Rhino or three shield cavemen? This time it didn't matter.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Both won against two atlatl throwers and a club guy. The rhino finished on 35% health, the shields kept two alive. When both options win, I usually look at what's left standing after.
+
+Which win would you rather have?
+
+#gamedev #indiegame #devlog

@@ -1,4 +1,7 @@
-Devlog #44: one archer, eight ages 🏹
-Every age in my game has a ranged soldier, each with the weapon of its time: Pebbler, Javelineer, Longbowman, Fusilier, Carbineer, Rifleman, Pulse Trooper and Ion Ranger. Which one would you pick? 👇
+Every age in the game gets its own archer, and I wanted each one to feel like its century.
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Stone Age throws pebbles. Bronze Age throws javelins. Then longbow, musket, carbine, rifle, a pulse gun, and finally an ion rifle in the Cosmic Age.
+
+Which one would you put in your army?
+
+#gamedev #indiegame #pixelart

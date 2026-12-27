@@ -1,4 +1,7 @@
-Devlog #56: how many swords beat a tank? 🛡️
-Medieval against Modern, run on the game's own simulation. Six Footmen: the Tankette survives on 16%. Seven: they win. How many would you send? 👇
+How many medieval footmen does it take to beat a tank?
 
-#gamedev #indiedev #indiegame #devlog #gamedesign
+Six wasn't enough. The tank lived on 16%. Seven did it, and one footman walked away.
+
+How many would you send?
+
+#gamedev #indiegame #devlog
