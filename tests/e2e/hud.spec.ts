@@ -39,7 +39,7 @@ interface HudDev {
         id: string;
         battle?: {
           session: {
-            hud: { peek(): { me: { gold: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } };
+            hud: { peek(): { me: { gold: number; goldPerSec: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } };
             mySide: number;
             sim: { state: { sides: { baseHp: number; baseMaxHp: number }[] } };
           };
@@ -172,14 +172,6 @@ async function keysOn(page: Page): Promise<void> {
   });
 }
 
-/** Queues card 1 while it is affordable and the queue is short, so the dearer cards keep counting long waits. */
-async function spendOnCard1(page: Page): Promise<void> {
-  const m = await hudModel(page);
-  const first = m?.me.cards.find((c) => c.slot === 0);
-  const queued = m?.me.cards.reduce((n, c) => n + c.queued, 0) ?? 0;
-  if (first?.state === 'ready' && m && m.me.gold >= first.cost && queued < 4) await page.keyboard.press('1');
-}
-
 /**
  * The HUD's visible key caps (the plates, not the glyphs), the cards' visible wait pills and every other visible tag
  * (`[data-tag]` but the cards' names: Council's sale tag and research time, the rim labels, the stance's label, the
@@ -228,6 +220,50 @@ function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; tags: s
     }
     return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), tags: tags.map((x) => `${x.el.classList[0] ?? ''} "${x.t}"`), out };
   });
+}
+
+/** The wait the spending aims for: whole seconds, so a two-digit pill stays on screen for 2 s or more after it. */
+const LONG_WAIT_S = 12;
+
+/**
+ * The key caps measured (`keyCaps`) on a frame that shows a two-digit wait, the widest pill. A card's wait is the
+ * seconds until its cost is in (`secondsUntilAffordable`), so it depends on the gold, and on a slow runner the gold
+ * piled up while the sizes changed and every wait fell under 10 s (R5 CI). So this reads the HUD model and queues the
+ * cheapest affordable card, one press at a time while the queue has room (5, `economy.queueMax`; one short of it, so
+ * no press is denied), until the dearest card waits `LONG_WAIT_S` or more; then it measures, once a press's pop has
+ * settled (400 ms, as after a resize), until the measure shows a two-digit wait. After 20 s it gives up and returns the
+ * last measure; `economy` (the gold, the income, the queue and the cards) goes into the failure message.
+ */
+async function capsWithLongWait(page: Page): Promise<{ got: Awaited<ReturnType<typeof keyCaps>>; economy: string }> {
+  const deadline = Date.now() + 20_000;
+  let settled = Date.now() + 400;
+  let economy = 'no HUD model';
+  while (Date.now() < deadline) {
+    const m = await hudModel(page);
+    if (m) {
+      const cards = m.me.cards.filter((c) => c.card !== null);
+      const queued = cards.reduce((n, c) => n + c.queued, 0);
+      // Only these two states show a wait (`Tray.tsx`): an "ARMY FULL" or "IN FIELD" card shows its tag instead.
+      const dearest = Math.max(0, ...cards.filter((c) => c.state === 'ready' || c.state === 'unaffordable').map((c) => c.cost));
+      const wait = m.me.gold >= dearest ? 0 : m.me.goldPerSec > 0 ? Math.ceil((dearest - m.me.gold) / m.me.goldPerSec) : Infinity;
+      economy = `gold ${m.me.gold} at ${m.me.goldPerSec}/s, ${queued} queued, cards ${cards.map((c) => `${c.slot + 1}: ${c.cost} ${c.state}`).join(', ')}`;
+      const buy = cards.filter((c) => c.state === 'ready' && c.cost <= m.me.gold).sort((a, b) => a.cost - b.cost || a.slot - b.slot)[0];
+      if (wait < LONG_WAIT_S && buy && queued < 4) {
+        await page.keyboard.press(String(buy.slot + 1));
+        // The model shows the spend within a tick or two (15 Hz); waiting for it keeps one decision to one press.
+        const by = Date.now() + 2_000;
+        while (Date.now() < by && ((await hudModel(page))?.me.gold ?? 0) >= m.me.gold) await page.waitForTimeout(50);
+        settled = Date.now() + 400;
+        continue;
+      }
+      if (wait >= 10 && Date.now() >= settled) {
+        const got = await keyCaps(page);
+        if (got.waits.some((t) => /\d\d/.test(t))) return { got, economy };
+      }
+    }
+    await page.waitForTimeout(100);
+  }
+  return { got: await keyCaps(page), economy };
 }
 
 /** The 1.3 DOM checks inside the HUD root. */
@@ -513,8 +549,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   // tray (every control's key shows: G, E, 1-7, the powers, the Fort, the stance) no two key caps touch, at every size,
   // and each sits inside the screen. The plates are compared, not the glyphs.
   // R5-FIX review K1: and no key cap touches a card's wait pill (the seconds until the card is affordable): on the
-  // narrow rows a card's key sat on its own card's pill, up to 12 px at 667 x 375, where "14s" read "4s". A card stays
-  // queued and the gold is spent on card 1 at every size, so the rows show two-digit waits, the widest pill.
+  // narrow rows a card's key sat on its own card's pill, up to 12 px at 667 x 375, where "14s" read "4s". At every size
+  // gold is spent until a card waits 12 s or more, and the caps are measured on a frame with a two-digit wait, the widest
+  // pill (`capsWithLongWait`: on CI's slower runners the gold piled up and every wait fell under 10 s).
   // R5-FIX review K1b: the rows just past each narrow-row threshold, where the key stays on the card's edge: 880 x 390
   // (a phone row of 54-56 px cards, where the cap kept only 1-2 px from a two-digit wait) and 1080 x 720 (desktop
   // heights' 52 px cards, where the cap sat on the wait: "310s" at 1076 x 720).
@@ -527,11 +564,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.keyboard.press('1');
     for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [880, 390], [932, 430], [1024, 600], [1080, 720], [1280, 720]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await spendOnCard1(page);
-      await page.waitForTimeout(400);
-      const got = await keyCaps(page);
+      const { got, economy } = await capsWithLongWait(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
-      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
       expect(got.out, `${w} x ${h}`).toEqual([]);
     }
     // And a notched iPhone (Chromium sets the insets): the tray's sides move in by 14 px.
@@ -543,10 +578,8 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         .catch(() => false);
       if (set) {
         await page.setViewportSize({ width: 844, height: 390 });
-        await spendOnCard1(page);
-        await page.waitForTimeout(400);
-        const got = await keyCaps(page);
-        expect(got.waits.some((t) => /\d\d/.test(t)), `844 x 390, safe area: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+        const { got, economy } = await capsWithLongWait(page);
+        expect(got.waits.some((t) => /\d\d/.test(t)), `844 x 390, safe area: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
         expect(got.out, '844 x 390, safe area 47 px a side').toEqual([]);
       }
     }
@@ -564,11 +597,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.keyboard.press('1');
     for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390], [980, 600]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await spendOnCard1(page);
-      await page.waitForTimeout(400);
-      const got = await keyCaps(page);
+      const { got, economy } = await capsWithLongWait(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4']));
-      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
       expect(got.out, `${w} x ${h}`).toEqual([]);
     }
     expect(problems.errors).toEqual([]);
