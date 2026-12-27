@@ -6100,3 +6100,21 @@ This replaces the "A ready Draw troop weighs ×1.5" line of "Item 15 phase 4f" a
 - **Big hitters are ground melee troops** (4.8's "Heavy, charger, leaper or Legendary"): a melee Heavy, a charger, a
   leaper, or a melee Epic or Legendary. Ranged, siege and air troops never step into a samurai's reach, so the Province
   Breaker, the War Kite and the Mothership do not count (`melee` already leaves out air and support followers).
+
+## Item 15 bait check, the gap (push 21 FIX; MERGE15; WP12 tools; 2026-12-27)
+
+This replaces the gap and the "they fight the Pike Pair first" claim of "Item 15 phase 4a-4b, corrected" above.
+
+- **The bait check spawns the Stirrup Spear 2.5 s after the Pike Pair** (`BAIT_GAP_MS`, which 4c's `cut_bait` takes
+  too), not 4.10's 1.5 s. Unheld, the Pike Pair halts at its reach (70) to poke, and with a 1.5 s spawn gap the faster,
+  wider Heavy walks past it and reaches the samurai first: in 12 of 12 seeds every samurai opened on the Spear, so the
+  bait arm was the plain arm again. From 1.75 s the samurai open on the pikes in every seed (36 of 48 samurai; the
+  other 12 are hit by a pike first and open on the Heavy when it comes), and the same holds to 3 s. 2.5 s sits 0.75 s
+  clear of the threshold; 4.10's "1.5 s ahead" is read as the intent (the pikes meet the samurai first), which a 1.5 s
+  spawn gap does not deliver.
+- **A test pins the order:** the lane runner records each side's first target card and each unit's opening target
+  (`LaneRun.firstTarget`, `openedOn`). In the bait arm the samurai's first swing targets the Pike Pair, and more
+  samurai open on it than on the Heavy, in all 12 seeds at 2.0, 2.5 and 3.0 s; in the plain arm they open on the Spear
+  and none on the pikes.
+- **Inert gain re-measured** (12 seeds): bait arm 64.8% against the plain arm's 43.6%, a 21.2-point gain the `draw.off`
+  pair shows equally, so the gate's difference stays 0 (`inert`) until the cut fires.
