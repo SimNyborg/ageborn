@@ -101,3 +101,5 @@ Committed under `docs/design-history/item61/p6/` (844 x 390, quantised PNG): `be
 
 1. Bases and Backdrops: keep the age row (one tap to any age, 21 controls) or use an age stepper like P4's Army
    (15 controls, more taps)? I kept the row.
+
+READY FOR REVIEW f21affd
