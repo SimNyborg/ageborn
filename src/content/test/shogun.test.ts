@@ -28,7 +28,8 @@ import {
 import { WINDOW_XP } from '../raw/economy';
 import { roadAmber } from '../trophyRoad';
 import { validateContent } from '../schema';
-import { counterInputHash } from '../counters/matrix';
+import { counterInputHash, duelPair, duelUnitTable, matrixBpOf } from '../counters/matrix';
+import { counterDuelFor } from '../../../tools/counterDuel';
 import { SIM_VERSION } from '@/sim/replay';
 import shogunSig2Json from '../generated/counters.shogun.sig2.json';
 import { ladderGenerals } from '@/meta/matchmaking';
@@ -362,4 +363,21 @@ describe('Lady Angler (7.1)', () => {
     expect(g?.warPlan?.['modern']?.powers).toEqual({ home: 'concussion_shells', field: 'paratroopers' });
     expect(g?.warPlan?.['future']?.powers).toEqual({ home: 'nano_mesh', field: 'warp_strike' });
   });
+});
+
+describe('the committed Samurai matrix is today\'s sim (push 30 item 6)', () => {
+  it('matches a fresh duel for a sample of Foot Samurai pairs, both ways', () => {
+    // The matrix is built as tools/counters.ts --shogun --signatures 2 builds it: drop 2's duel on the compiled build.
+    // A sim-only change (the First Cut's rules) moves no input hash, so this sample is what catches a stale file.
+    const t = buildTables({ signatures: 2, merge15: true, shogun: true }).raw;
+    const c = { units: duelUnitTable(t.ages.flatMap((x) => x.units)), economy: t.economy, battle: t.battle };
+    const duel = counterDuelFor(contentFor({ signatures: 2, merge15: true, shogun: true }), 2);
+    const file = shogunSig2Json as { matrixBp: Record<string, Record<string, number>> };
+    // the last three moved when push 32 let a non-fresh first swing cut
+    for (const b of ['stirrup_spear', 'pike_pair', 'horo_rider', 'carbineer', 'voltigeurs', 'kennel_master']) {
+      for (const [x, y] of [['foot_samurai', b], [b, 'foot_samurai']] as const) {
+        expect(matrixBpOf(duelPair(c, x, y, duel)).ab, `${x} vs ${y}`).toBe(file.matrixBp[x]?.[y]);
+      }
+    }
+  }, 120_000);
 });
