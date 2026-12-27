@@ -2,8 +2,8 @@
  "frames": {
   "star_legionnaire@starlight_legionnaire_idle_00": {
    "frame": {
-    "x": 1595,
-    "y": 429,
+    "x": 1592,
+    "y": 215,
     "w": 158,
     "h": 209
    },
@@ -26,7 +26,7 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_00_team": {
    "frame": {
-    "x": 2813,
+    "x": 2733,
     "y": 2,
     "w": 107,
     "h": 155
@@ -74,7 +74,7 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_01_team": {
    "frame": {
-    "x": 2589,
+    "x": 2516,
     "y": 2,
     "w": 105,
     "h": 160
@@ -122,8 +122,8 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_02_team": {
    "frame": {
-    "x": 2279,
-    "y": 171,
+    "x": 2220,
+    "y": 174,
     "w": 102,
     "h": 165
    },
@@ -170,7 +170,7 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_03_team": {
    "frame": {
-    "x": 2593,
+    "x": 2541,
     "y": 166,
     "w": 105,
     "h": 159
@@ -218,8 +218,8 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_04_team": {
    "frame": {
-    "x": 2167,
-    "y": 361,
+    "x": 2191,
+    "y": 2,
     "w": 102,
     "h": 168
    },
@@ -242,8 +242,8 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_05": {
    "frame": {
-    "x": 1432,
-    "y": 217,
+    "x": 1382,
+    "y": 2,
     "w": 159,
     "h": 210
    },
@@ -266,8 +266,8 @@
   },
   "star_legionnaire@starlight_legionnaire_idle_05_team": {
    "frame": {
-    "x": 2720,
-    "y": 321,
+    "x": 2738,
+    "y": 324,
     "w": 106,
     "h": 155
    },
@@ -290,18 +290,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_00": {
    "frame": {
-    "x": 1322,
-    "y": 434,
-    "w": 115,
-    "h": 204
+    "x": 829,
+    "y": 440,
+    "w": 111,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 176,
-    "w": 115,
-    "h": 204
+    "x": 199,
+    "y": 179,
+    "w": 111,
+    "h": 197
    },
    "sourceSize": {
     "w": 514,
@@ -314,18 +314,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_00_team": {
    "frame": {
-    "x": 2827,
-    "y": 480,
-    "w": 112,
-    "h": 154
+    "x": 2848,
+    "y": 317,
+    "w": 106,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 204,
-    "w": 112,
-    "h": 154
+    "y": 211,
+    "w": 106,
+    "h": 151
    },
    "sourceSize": {
     "w": 514,
@@ -338,18 +338,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_01": {
    "frame": {
-    "x": 1156,
-    "y": 438,
-    "w": 113,
-    "h": 199
+    "x": 1730,
+    "y": 2,
+    "w": 115,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 182,
-    "w": 113,
-    "h": 199
+    "x": 199,
+    "y": 176,
+    "w": 115,
+    "h": 205
    },
    "sourceSize": {
     "w": 514,
@@ -362,18 +362,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_01_team": {
    "frame": {
-    "x": 2611,
+    "x": 2629,
     "y": 489,
-    "w": 103,
-    "h": 143
+    "w": 102,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 217,
-    "w": 103,
-    "h": 143
+    "x": 203,
+    "y": 212,
+    "w": 102,
+    "h": 146
    },
    "sourceSize": {
     "w": 514,
@@ -386,18 +386,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_02": {
    "frame": {
-    "x": 1322,
-    "y": 218,
-    "w": 106,
-    "h": 212
+    "x": 1156,
+    "y": 220,
+    "w": 107,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 168,
-    "w": 106,
-    "h": 212
+    "x": 205,
+    "y": 165,
+    "w": 107,
+    "h": 214
    },
    "sourceSize": {
     "w": 514,
@@ -410,16 +410,16 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_02_team": {
    "frame": {
-    "x": 2720,
-    "y": 480,
+    "x": 2738,
+    "y": 483,
     "w": 103,
     "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 204,
+    "x": 204,
+    "y": 201,
     "w": 103,
     "h": 155
    },
@@ -436,16 +436,16 @@
    "frame": {
     "x": 1101,
     "y": 2,
-    "w": 113,
-    "h": 215
+    "w": 111,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 158,
-    "w": 113,
-    "h": 215
+    "x": 199,
+    "y": 161,
+    "w": 111,
+    "h": 214
    },
    "sourceSize": {
     "w": 514,
@@ -458,18 +458,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_03_team": {
    "frame": {
-    "x": 2257,
-    "y": 2,
-    "w": 109,
-    "h": 165
+    "x": 2429,
+    "y": 168,
+    "w": 108,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 190,
-    "w": 109,
-    "h": 165
+    "x": 198,
+    "y": 194,
+    "w": 108,
+    "h": 160
    },
    "sourceSize": {
     "w": 514,
@@ -482,18 +482,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_04": {
    "frame": {
-    "x": 1780,
-    "y": 207,
-    "w": 115,
-    "h": 201
+    "x": 1849,
+    "y": 2,
+    "w": 112,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 176,
-    "w": 115,
-    "h": 201
+    "x": 199,
+    "y": 179,
+    "w": 112,
+    "h": 199
    },
    "sourceSize": {
     "w": 514,
@@ -506,17 +506,17 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_04_team": {
    "frame": {
-    "x": 2495,
-    "y": 334,
-    "w": 112,
+    "x": 2519,
+    "y": 332,
+    "w": 106,
     "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 204,
-    "w": 112,
+    "y": 211,
+    "w": 106,
     "h": 159
    },
    "sourceSize": {
@@ -530,18 +530,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_05": {
    "frame": {
-    "x": 800,
-    "y": 444,
+    "x": 1754,
+    "y": 211,
     "w": 113,
-    "h": 191
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
-    "y": 182,
+    "x": 194,
+    "y": 176,
     "w": 113,
-    "h": 191
+    "h": 199
    },
    "sourceSize": {
     "w": 514,
@@ -554,18 +554,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_05_team": {
    "frame": {
-    "x": 2495,
-    "y": 497,
-    "w": 105,
-    "h": 141
+    "x": 2889,
+    "y": 158,
+    "w": 101,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 203,
-    "y": 217,
-    "w": 105,
-    "h": 141
+    "y": 212,
+    "w": 101,
+    "h": 150
    },
    "sourceSize": {
     "w": 514,
@@ -578,18 +578,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_06": {
    "frame": {
-    "x": 1441,
-    "y": 431,
-    "w": 109,
-    "h": 204
+    "x": 1548,
+    "y": 430,
+    "w": 106,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 204,
-    "y": 168,
-    "w": 109,
-    "h": 204
+    "y": 165,
+    "w": 106,
+    "h": 207
    },
    "sourceSize": {
     "w": 514,
@@ -602,18 +602,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_06_team": {
    "frame": {
-    "x": 2814,
-    "y": 161,
-    "w": 106,
-    "h": 155
+    "x": 2625,
+    "y": 2,
+    "w": 104,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 203,
-    "w": 106,
-    "h": 155
+    "x": 203,
+    "y": 197,
+    "w": 104,
+    "h": 159
    },
    "sourceSize": {
     "w": 514,
@@ -626,18 +626,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_07": {
    "frame": {
-    "x": 1384,
-    "y": 2,
-    "w": 114,
-    "h": 211
+    "x": 1433,
+    "y": 430,
+    "w": 111,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 159,
-    "w": 114,
-    "h": 211
+    "y": 161,
+    "w": 111,
+    "h": 208
    },
    "sourceSize": {
     "w": 514,
@@ -650,18 +650,18 @@
   },
   "star_legionnaire@starlight_legionnaire_walk_07_team": {
    "frame": {
-    "x": 2698,
-    "y": 2,
-    "w": 111,
-    "h": 156
+    "x": 2845,
+    "y": 483,
+    "w": 108,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 191,
-    "w": 111,
-    "h": 156
+    "y": 193,
+    "w": 108,
+    "h": 154
    },
    "sourceSize": {
     "w": 514,
@@ -698,8 +698,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_00_team": {
    "frame": {
-    "x": 2059,
-    "y": 361,
+    "x": 2083,
+    "y": 2,
     "w": 104,
     "h": 168
    },
@@ -722,8 +722,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_01": {
    "frame": {
-    "x": 1757,
-    "y": 429,
+    "x": 1658,
+    "y": 428,
     "w": 172,
     "h": 201
    },
@@ -746,8 +746,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_01_team": {
    "frame": {
-    "x": 2943,
-    "y": 476,
+    "x": 2844,
+    "y": 2,
     "w": 113,
     "h": 152
    },
@@ -794,8 +794,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_02_team": {
    "frame": {
-    "x": 2058,
-    "y": 186,
+    "x": 1150,
+    "y": 440,
     "w": 109,
     "h": 171
    },
@@ -842,8 +842,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_03_team": {
    "frame": {
-    "x": 3060,
-    "y": 453,
+    "x": 3101,
+    "y": 460,
     "w": 120,
     "h": 140
    },
@@ -890,7 +890,7 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_04_team": {
    "frame": {
-    "x": 1949,
+    "x": 1965,
     "y": 2,
     "w": 114,
     "h": 180
@@ -938,8 +938,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_05_team": {
    "frame": {
-    "x": 1933,
-    "y": 377,
+    "x": 1958,
+    "y": 392,
     "w": 122,
     "h": 175
    },
@@ -986,8 +986,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_06_team": {
    "frame": {
-    "x": 2957,
-    "y": 305,
+    "x": 2994,
+    "y": 155,
     "w": 138,
     "h": 144
    },
@@ -1010,7 +1010,7 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_07": {
    "frame": {
-    "x": 917,
+    "x": 944,
     "y": 440,
     "w": 202,
     "h": 186
@@ -1034,7 +1034,7 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_07_team": {
    "frame": {
-    "x": 2924,
+    "x": 2961,
     "y": 2,
     "w": 119,
     "h": 149
@@ -1058,8 +1058,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_08": {
    "frame": {
-    "x": 1156,
-    "y": 221,
+    "x": 1216,
+    "y": 2,
     "w": 162,
     "h": 213
    },
@@ -1082,8 +1082,8 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_08_team": {
    "frame": {
-    "x": 2488,
-    "y": 168,
+    "x": 2414,
+    "y": 337,
     "w": 101,
     "h": 162
    },
@@ -1130,7 +1130,7 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_09_team": {
    "frame": {
-    "x": 2385,
+    "x": 2326,
     "y": 170,
     "w": 99,
     "h": 163
@@ -1178,7 +1178,7 @@
   },
   "star_legionnaire@starlight_legionnaire_attack_10_team": {
    "frame": {
-    "x": 2370,
+    "x": 2297,
     "y": 2,
     "w": 107,
     "h": 164
@@ -1226,8 +1226,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_00_team": {
    "frame": {
-    "x": 3188,
-    "y": 150,
+    "x": 3124,
+    "y": 303,
     "w": 113,
     "h": 135
    },
@@ -1274,8 +1274,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_01_team": {
    "frame": {
-    "x": 3068,
-    "y": 150,
+    "x": 3084,
+    "y": 2,
     "w": 116,
     "h": 144
    },
@@ -1298,8 +1298,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_02": {
    "frame": {
-    "x": 1502,
-    "y": 2,
+    "x": 1433,
+    "y": 216,
     "w": 155,
     "h": 210
    },
@@ -1322,8 +1322,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_02_team": {
    "frame": {
-    "x": 2702,
-    "y": 162,
+    "x": 2650,
+    "y": 165,
     "w": 108,
     "h": 155
    },
@@ -1346,8 +1346,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_03": {
    "frame": {
-    "x": 1218,
-    "y": 2,
+    "x": 1267,
+    "y": 219,
     "w": 162,
     "h": 212
    },
@@ -1370,8 +1370,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_03_team": {
    "frame": {
-    "x": 2273,
-    "y": 345,
+    "x": 2192,
+    "y": 359,
     "w": 107,
     "h": 165
    },
@@ -1418,8 +1418,8 @@
   },
   "star_legionnaire@starlight_legionnaire_hit_04_team": {
    "frame": {
-    "x": 2384,
-    "y": 340,
+    "x": 2303,
+    "y": 343,
     "w": 107,
     "h": 163
    },
@@ -1442,8 +1442,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_00": {
    "frame": {
-    "x": 1825,
-    "y": 2,
+    "x": 1834,
+    "y": 414,
     "w": 120,
     "h": 184
    },
@@ -1466,8 +1466,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_00_team": {
    "frame": {
-    "x": 3213,
-    "y": 2,
+    "x": 3136,
+    "y": 150,
     "w": 111,
     "h": 133
    },
@@ -1490,8 +1490,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_01": {
    "frame": {
-    "x": 1661,
-    "y": 2,
+    "x": 1267,
+    "y": 435,
     "w": 160,
     "h": 201
    },
@@ -1514,8 +1514,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_01_team": {
    "frame": {
-    "x": 2830,
-    "y": 320,
+    "x": 2762,
+    "y": 161,
     "w": 123,
     "h": 152
    },
@@ -1538,8 +1538,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_02": {
    "frame": {
-    "x": 1899,
-    "y": 190,
+    "x": 1871,
+    "y": 205,
     "w": 155,
     "h": 183
    },
@@ -1562,8 +1562,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_02_team": {
    "frame": {
-    "x": 2924,
-    "y": 155,
+    "x": 2957,
+    "y": 472,
     "w": 140,
     "h": 146
    },
@@ -1586,8 +1586,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_03": {
    "frame": {
-    "x": 2067,
-    "y": 2,
+    "x": 2030,
+    "y": 186,
     "w": 186,
     "h": 169
    },
@@ -1610,8 +1610,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_03_team": {
    "frame": {
-    "x": 3047,
-    "y": 2,
+    "x": 2958,
+    "y": 312,
     "w": 162,
     "h": 144
    },
@@ -1634,8 +1634,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_04": {
    "frame": {
-    "x": 3099,
-    "y": 298,
+    "x": 2414,
+    "y": 503,
     "w": 211,
     "h": 135
    },
@@ -1658,8 +1658,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_04_team": {
    "frame": {
-    "x": 3305,
-    "y": 139,
+    "x": 3204,
+    "y": 2,
     "w": 168,
     "h": 131
    },
@@ -1682,8 +1682,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_05": {
    "frame": {
-    "x": 3328,
-    "y": 2,
+    "x": 2084,
+    "y": 529,
     "w": 234,
     "h": 109
    },
@@ -1706,8 +1706,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_05_team": {
    "frame": {
-    "x": 2059,
-    "y": 533,
+    "x": 3401,
+    "y": 245,
     "w": 177,
     "h": 99
    },
@@ -1730,8 +1730,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_06": {
    "frame": {
-    "x": 2273,
-    "y": 514,
+    "x": 3225,
+    "y": 442,
     "w": 207,
     "h": 124
    },
@@ -1754,8 +1754,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_06_team": {
    "frame": {
-    "x": 3184,
-    "y": 437,
+    "x": 3241,
+    "y": 287,
     "w": 156,
     "h": 109
    },
@@ -1778,8 +1778,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_07": {
    "frame": {
-    "x": 3344,
-    "y": 274,
+    "x": 3251,
+    "y": 137,
     "w": 225,
     "h": 104
    },
@@ -1802,8 +1802,8 @@
   },
   "star_legionnaire@starlight_legionnaire_die_07_team": {
    "frame": {
-    "x": 3344,
-    "y": 382,
+    "x": 3376,
+    "y": 2,
     "w": 171,
     "h": 98
    },
@@ -1826,8 +1826,8 @@
   },
   "star_legionnaire@starlight_legionnaire_ready_00": {
    "frame": {
-    "x": 1595,
-    "y": 216,
+    "x": 1545,
+    "y": 2,
     "w": 181,
     "h": 209
    },
@@ -1850,7 +1850,7 @@
   },
   "star_legionnaire@starlight_legionnaire_ready_00_team": {
    "frame": {
-    "x": 2611,
+    "x": 2629,
     "y": 329,
     "w": 105,
     "h": 156
@@ -1898,7 +1898,7 @@
   },
   "star_legionnaire@starlight_legionnaire_ready_01_team": {
    "frame": {
-    "x": 2481,
+    "x": 2408,
     "y": 2,
     "w": 104,
     "h": 162
@@ -1946,8 +1946,8 @@
   },
   "star_legionnaire@starlight_legionnaire_ready_02_team": {
    "frame": {
-    "x": 2171,
-    "y": 175,
+    "x": 2084,
+    "y": 359,
     "w": 104,
     "h": 166
    },
@@ -2212,57 +2212,57 @@
      "anchorsLu": {
       "bladeTip": [
        [
-        -8.9,
-        66.0
+        -12.5,
+        63.9
        ],
        [
-        -11.1,
-        60.7
+        -15.5,
+        61.5
        ],
        [
-        -9.8,
-        66.2
+        -13.3,
+        67.0
        ],
        [
-        -8.9,
-        71.7
+        -11.4,
+        70.7
        ],
        [
-        -8.9,
-        66.0
+        -12.5,
+        63.9
        ],
        [
-        -12.9,
-        61.2
+        -16.3,
+        61.8
+       ],
+       [
+        -14.4,
+        67.4
        ],
        [
         -12.3,
-        66.9
-       ],
-       [
-        -10.7,
-        72.1
+        70.9
        ]
       ]
      },
-     "naturalSpeedLuPerS": 91.6,
-     "strideLu": 56.4,
-     "plantedDriftLu": 0.15,
+     "naturalSpeedLuPerS": 94.2,
+     "strideLu": 58.0,
+     "plantedDriftLu": 0.05,
      "contacts": [
       {
-       "step": 0,
+       "step": 1,
        "foot": "r",
        "atLu": [
-        11.0,
-        -1.5
+        9.3,
+        -2.1
        ]
       },
       {
-       "step": 4,
+       "step": 5,
        "foot": "l",
        "atLu": [
-        13.1,
-        1.8
+        11.4,
+        1.1
        ]
       }
      ]
