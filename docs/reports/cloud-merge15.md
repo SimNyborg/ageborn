@@ -4,7 +4,7 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: SHA_PLACEHOLDER (push 22: push 20's FIX 1 and nits, code d03d9cb0; with push 21, 08a5bcb8, push 19's FIX 1-3 and nits; both reviews answered in one push)
+READY FOR REVIEW: ebfe6c66 (push 22: push 20's FIX 1 and nits, code d03d9cb0; with push 21, 08a5bcb8, push 19's FIX 1-3 and nits; both reviews answered in one push)
 
 Earlier: 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
@@ -679,9 +679,13 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
     that is nothing else (Lineage Reciter), a plain melee Heavy and the same card at range. Removing the Legendary, the
     leaper, the Epic or the melee arm each turns a test red; I restored each.
   - **Nit 4.** The `counters.ts` header (the f_counter formula) and `counterScore`'s docstring name the rule.
-- **Nit 3, live parity:** PARITY_PLACEHOLDER
+- **Nit 3, live parity:** rerun on d03d9cb0 (2026-12-27): the 36 matches (live content and drops 1 and 2; Short,
+  Standard and Full, plus `last`, `w1.future` and `w2.modern` on live; seeds 1-3) print identical result, base HP,
+  evolve, kill and research lines and hashes on this branch and on `origin/main-ipy06f` e5565853. Before this, the
+  last run was in phase 2 (push 8).
 - `docs/decisions.md`: "Item 15 phase 4f, corrected", appended; it replaces the ×1.5 line.
-- Checks: CHECKS_PLACEHOLDER
+- Checks on ebfe6c66: `npm run typecheck` (both configs) 0 errors; `npx eslint .` clean; `src/ai/test/firstCut.test.ts`
+  6 tests pass; full vitest 594 files (593 passed, 1 skipped), 11,565 tests passed and 3 skipped; `npm run build` exit 0.
 
 ## Summary
 
@@ -699,10 +703,11 @@ with their G5 gates and a first measurement of their rows, `draw.off`, and the b
 the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut in the book and
 the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction).
 
-**Last commit:** SHA_PLACEHOLDER (push 22), plus this report.
+**Last commit:** ebfe6c66 (push 22), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
-`SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
+`SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
+d03d9cb0, against e5565853).
 
 **What remains (later phases or the switch-on):**
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
