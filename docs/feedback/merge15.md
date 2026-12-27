@@ -941,3 +941,92 @@ FIX 1 CONFIRMED: at 1500 ms no Foot Samurai swings at the Pike Pair in any of th
 
 ### Orchestrator (2026-12-27)
 FIX 1 as written: make the bait arm's samurai open on the bait with margin (read 4.10's 1.5 s as arrival time, or a gap well clear of the threshold such as 2.5 s, reason recorded), keep cut_bait on the same constant, add the first-target test for both arms in every seed, correct the docstring, decisions and report, re-measure. Take the nits (whole-loadout compare, a seed count or longer timeout for the info-row test, the drawPlan docblock wording). Ship it with push 20's FIX (the ready weight) in one push.
+
+## merge15 push 22 (d03d9cb0) (REVIEW-M15B, orchestrator's local review, 2026-12-27): PASS
+
+**Scope.** Push 22 only: the code commit d03d9cb0 (`src/ai/counters.ts`, `src/ai/firstCut.ts`, `src/ai/test/firstCut.test.ts`), the decision ebfe6c66 and the report commits aeca65de and e2797478. It answers the push 20 verdict (F1 and nits 1 to 4). Push 21 and push 23 under and over it are reviewed elsewhere; push 23 touches only `tools/` and docs, and `src/ai` is byte-identical between d03d9cb0 and the branch head 0753a891.
+
+**Setup.** A trial merge of 0753a891 into origin/main-ipy06f 6f5bd1ed, node_modules linked from the orchestrator's check tree (same lockfile). One conflict, `docs/decisions.md` (two appended blocks); I kept both, and every line of each side is in the result. Nothing else conflicted. While I worked, origin/main-ipy06f moved to 0110d484, which adds only `docs/feedback/album-crash.md`; the base tree for parity is 0110d484, code-identical to 6f5bd1ed.
+
+**What holds.**
+
+- **F1, the direction.** `counterScore` keeps each sample's weight at the threat value and divides a big hitter's cell against a ready Draw troop by 1.5 (`drawCell`, `trunc(cell × 10000 / 15000)`), the form the orchestrator accepted. I scored every card in the Samurai build's book (`contentFor({ signatures: 2, merge15: true, shogun: true })`, 242 units) against three ready Foot Samurai (weight 50 each) and a Pike Pair (60), and against the same sample sheathed. All 47 big hitters fall and all 195 other cards are unchanged, to the bp. The named ones: Stirrup Spear 6,538 to 4,631, Banner Taker 6,733 to 4,846, Gate Mallet 5,920 to 4,214, Lineage Reciter 6,073 to 4,277, Castle Lord 7,108 to 5,414; the Pike Pair stays at 7,195, the Foot Samurai at 4,122 and the Whistle Archer at 2,970. The Province Breaker (1,926) and the War Kite (3,730) do not move, because `bigHitter` now needs `melee`, as the decision says. The plain numbers match push 20's review, and the decision and report numbers match mine.
+- **Nit 1 applied, and nothing lost by it.** Over live, drop 1, drop 2, the merge and the Samurai build, no Heavy, charger or leaper is non-melee, so the new `!c.melee` gate removes only ranged and air Epics and Legendaries (the Province Breaker, War Kite, Mothership, Bronze Cannon, Rocket Cart and the rest), exactly what nit 1 asked for.
+- **No divide by zero, integer math.** The divisor is the constant 15,000. The weights and therefore `den` are the pre-push-20 values, so `den > 0` exactly when it always was. `drawCell` never raises a cell (it is `trunc` of a nonnegative cell times 2/3), so it can only lower a score; `cell × 10,000` stays far inside safe integers. No float, `Math.random` or `Date` enters `src/ai`; the test computes its expected value with `Math.trunc` too.
+- **The tests bite.** I broke the code 14 ways, one at a time, and restored each file (`git status` clean after). These turn `firstCut.test.ts` red: the direction flipped (×1.5 on the cell, capped or not), `drawCell` a no-op, push 20's sample weight put back, the discount on every card, `counterScore` ignoring `ready`, the sample never flagging it, and each `bigHitter` arm the push 20 verdict named: no `c.legendary`, no `c.diver`, no melee gate; also no Heavy arm and no Epic arm. Two survive (nit 2).
+- **Live parity.** 48 headless matches through `sim-cli match`, the same list on the trial merge and on origin/main-ipy06f 0110d484, and the outputs diff equal, every line and hash (221 plus 21 lines each): live, drop 1 and drop 2, each on Short, Standard and Full, seeds 1 to 4, with four seat pairs (Echo T5 mirror, Twins T8 against Rook T9, Warden T10 against the `mono_heavy` proxy, Kettle T4 against Ledger T6); merged drop 2 and the Samurai build on Short, seeds 1 to 4; and four Samurai-build matches that reach the age (Standard seeds 1, 2 and 4, Full seed 3 through all eight ages). Headers show drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 and the Samurai build f4f0ebbb. That fits the code: `s.ready` is set only by `readyDraw` (a card with `draw` and an observed `ready`), and `sim/observe.ts` still never fills `units[].ready`, so every live sample takes the unchanged path, and the rule is still inert in every match.
+- **Gates on the trial merge.** `npm run typecheck`: both configs exit 0. `npx eslint .`: exit 0, no output. `src/ai/test/firstCut.test.ts`: 6 tests pass. The full suite once (`vitest run --testTimeout=120000`, load 14 to 34 on 4 cores): 604 files, 602 passed and 1 skipped; 11,631 tests passed and 3 skipped. The one failure was the replay budget in `sim/test/perf.test.ts` (best of three 1,622 ms against 1,500, under load); alone at load 14 it passes. That run covers `src/ai`, `tools/test`, the sim goldens (`golden.test.ts`), `tests/integrity` (the import graph in `layers.test.ts`, `determinism.test.ts`, `hard-rules.test.ts`) and the content pins. The counts are higher than the report's 11,565 because the trial merge also holds push 23 and main's newer work (the d3-ai merge among it).
+- **The report.** The push 22 section and the Summary are honest: the fix, its numbers, the tests and the mutations it names (inverting the discount; removing the Legendary, leaper, Epic or melee arm) all check out. The parity line is rerun and dated (2026-12-27, on d03d9cb0, against e5565853), and the Summary says when it last ran. Its check counts fit (6 tests in the file; 11,565 in the full suite, one more than push 21's report). aeca65de carried placeholders, and e2797478 fills them 21 seconds later and says so in its message; both reached the branch together.
+
+**FIX items.** None.
+
+**Nits.**
+
+1. **"Siege" in the docstring and decision is wider than the code.** `bigHitter`'s docstring and the decision say ranged, siege and air troops never step into a samurai's reach, "so no Epic or Legendary of theirs counts". Melee siege Epics do count: the two `siegeOnly` cards, the Samurai Age's own Wall Miners (Tunnel; 5,000 to 3,809 in the sample above) and the Medieval Battering Ram (834 to 584), and melee Epics with a siege role such as the Siege Belfry. That is defensible (a `siegeOnly` troop still swings at a blocker, `targeting.ts`, so the cut meets it), but say "ranged and air", or leave `siegeOnly` troops out with a reason.
+2. **Two arms of `bigHitter` still survive removal.** The Momentum arm: every charger in every content is also a melee Heavy, so removing it leaves all 6 tests green; a synthetic non-Heavy charger in the test (like the `plainHeavy` trick) would hold it. The `c.fort !== null` check is now dead: the book already sets `melee` false for forts. Neither was among the three branches push 20 named, which are now covered.
+3. **The direction test's four are not the report's four.** The report lists the Stirrup Spear, Banner Taker, Gate Mallet and Lineage Reciter and says "the four big hitters fall"; the test loops over the Stirrup Spear, Banner Taker, Gate Mallet and Castle Lord. Add the Lineage Reciter (an Epic and nothing else, so the loop would also hold the Epic arm) to it, and the Wall Miners if they stay in.
+4. **`READY_DRAW_WEIGHT_BP` is no longer a weight.** It is now the divisor on the cell; the docstring explains it, but the name still reads as push 20's rule. A rename (say `READY_DRAW_CUT_BP`) when the bait and Hold rules land would help.
+
+## merge15 push 23 (b23ae2c4) (REVIEW-M15, orchestrator's local review, 2026-12-27): FIX
+
+I checked e2797478..0753a891 on origin/merge15: b23ae2c4 (the code), 757649d5 (decisions) and 0753a891 (the report). I checked them on a trial merge of 0753a891 into origin/main-ipy06f 6f5bd1ed.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections. I kept both (every line of each side is in the result: main's 6,272 lines and the push's 6,121, none missing). Nothing else conflicts.
+
+**src/.** This push touches no file under `src/` (b23ae2c4's diff from ebfe6c66 is `tools/` only). The trial merge's `src/` diff from main is merge15's earlier `src/ai` work, reviewed separately; `src/content` and `src/sim` are unchanged.
+
+**What holds.**
+
+- **FIX 1 (the bait arm opens on the bait) is fixed in the set-up, and a test pins it.**
+  - Probe: a copy of `runLane` that only adds an event hook. Every run's result is JSON-identical to `runLane`'s, and the new `LaneRun.firstTarget` and `openedOn` agree with the hook in every run I made (24 of 24 per gap and seed set).
+  - At 2.5 s, seeds 1 to 12 and 13 to 24: in the bait arm the samurai's first swing is at tick 151, at the Pike Pair, in 24 of 24 seeds. Their first swing at the Stirrup Spear comes 31 to 32 ticks (about 1.6 s) later; the Spear's own first swing at a samurai is at tick 169. In the plain arm the first swing is at the Spear at tick 133 in 24 of 24 seeds, all 96 samurai open on it, and none open on the pikes.
+  - 250 ms either side: 2.25 s and 2.75 s give the same result in 24 of 24 seeds for both arms. The first swing at the Heavy comes at least 27 ticks (2.25 s) and 36 ticks (2.75 s) after the first swing at the pikes.
+  - Threshold, in one-tick (50 ms) steps over both seed sets: 1.50, 1.55 and 1.60 s open on the Spear in 0 of 24 seeds. 1.65 s and every step to 2.0 s, then 2.25, 2.5, 2.75, 3.0, 3.5 and 4.0 s, open on the pikes in 24 of 24 (3.1 to 3.4 s also, on seeds 1 to 12). So the flip is between 1.60 and 1.65 s, and 2.5 s is about 0.85 s clear. The ± 0.5 s test holds for any constant from 2.15 s.
+  - `cut_bait`: there is no `cut_bait` scenario yet (phase 4c). `baitCheck` gets `BAIT_GAP_MS` through `baitArmSetup`'s default, the info row prints it, and no other gap is hard-coded.
+- **The new test catches the old gap.** With `BAIT_GAP_MS` back at 1500, the first-target test fails ("bait arm, gap 1000, seed 1: expected 'stirrup_spear' to be 'pike_pair'"), and so does the constant's own test. At 2000 it fails at gap 1500, seed 1; at 2200 it passes, as the sweep predicts. I restored the file.
+- **The re-measured numbers are right.** `baitCheck`: bait arm 6476 bp, plain arm 4355 bp, the same with `draw.off`, gain 2121 bp both ways, 0 points, `inert`, 0 cuts. That is the report's and the decisions entry's "64.8% against 43.6%, +21.2 points". `baitCheck` run twice gives identical output. The info row reads "inert: gain +21.2 with the cut, +21.2 without (+0.0 points; cuts 0)". (Seeds 13 to 24, not claimed: 6463 against 4436.)
+- **"The faster, wider Heavy" holds.** On its run-up the Stirrup Spear covers about 113 lu/s against the Pike Pair's 88 (speed 60 plus the charge's +50%), and its body is large.
+- **Other claims that hold:**
+  - The `BAIT_GAP_MS` docblock: at 1.5 s, "in 12 of 12 seeds every samurai opened on the Spear" (48 of 48 by first swing), and "from 1.75 s ... to 3 s" (see nit 1).
+  - The report's push 23 section: the 48 of 48, the test's three gaps and conditions, red at 1.5 s, the numbers, 24 tests in the two touched files.
+  - The docstring: "their first swing and most samurai's first swing target it", and in the plain arm "every samurai opens on it".
+- **The nits.**
+  1. The every-age test compares whole loadouts. I set Stone's powers to empty in `draw_hold`'s plan and the test failed at "draw_hold stone"; the old `.units` compare would have passed. Restored. Done.
+  2. `baitInfoCheck` takes a seed count, and its test plays 2 seeds: 574 ms in my run (it was 5.3 s). Done.
+  3. The `drawPlan` and `spotBallPlan` docblocks now say the other ages keep the baseline cards with the proxy's own weights. Done (nit 4 below covers `mono_draw`).
+- **Gates on the trial merge** (every mutation restored, probe files kept outside the tree):
+  - `npm run typecheck`: both configs exit 0. `npx eslint .`: exit 0, clean.
+  - Determinism: I ran `exploits --signatures 2 --shogun` twice with the same seeds (`short.bronze`, 10 matches, `draw_hold`, `spot_ball` and `mono_draw`; 800 matches in all). The two JSON files are identical apart from `createdAt` and `durationMs`.
+  - `vitest run tools/test src/content` at load 30 on 4 cores: 81 files, 1,607 of 1,609 tests passed. The 2 failures were 5-second timeouts (`mint.switch`, and `signatures3.scenarios`'s "are deterministic"). Both pass alone with `--testTimeout=60000` (2.5 s and 0.7 s), and so do the two touched files (13 + 11 = 24 tests, as the report says).
+  - The full suite once, with `--testTimeout=60000`: 604 files (603 passed, 1 skipped), 11,632 tests passed, 3 skipped, 0 failed. That is more than the report's 594 files and 11,566 tests because my base, 6f5bd1ed, is newer than the builder's.
+  - The live content hash and the drop pins are unchanged: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0. I printed them, and `shogun.test.ts`, `merge15.test.ts` and `signatures.drop3.test.ts` passed.
+
+### FIX 1: the decisions entry says the wrong samurai open on the Heavy, and the docstring says the Heavy meets only drawn blades (S3, text only)
+
+- **Where.**
+  - `docs/decisions.md`, "Item 15 bait check, the gap", first bullet: "(36 of 48 samurai; the other 12 are hit by a pike first and open on the Heavy when it comes)".
+  - `tools/signatures/firstCut.ts`, module docstring lines 6 to 7: "and the Heavy meets drawn blades".
+- **Problem.**
+  - Per samurai, at 2.5 s and at every gap I tried from 1.65 to 3.2 s: 36 of 48 samurai open on the pikes, 24 of them untouched and 12 after a pike hit. The other 12 open on the Heavy, and none of them takes a hit before its swing.
+  - So the 12 that a pike hits first are among the 36. They are not the 12 that open on the Heavy.
+  - Seed 1 trace: samurai 3 takes a pike hit at tick 149 and swings at the pikes at 151. Samurai 4 and 5 swing at the pikes at 151, untouched. Samurai 6 makes no swing until tick 183, at the Stirrup Spear, and takes no hit before it.
+  - So in every seed, one samurai meets the Heavy with its cut ready. Once the cut fires, the bait arm takes three of the four cuts off the Heavy, not all four: two cuts land on the pikes, and one is caught by a pike hit (the pikes' range 70 is under `meleeRangeLu` 100).
+  - That is still a fair bait. The FIX asked for the opening, and the opening holds. But the decisions entry explains the 12 the wrong way round, and the docstring's "the Heavy meets drawn blades" is true of three samurai out of four. Whoever reads the gain once cuts fire needs to know that one ready cut per seed still reaches the Heavy in the bait arm.
+- **Fix.**
+  - Append a correction to `decisions.md`: the 12 that open on the Heavy are untouched, so one ready cut per seed reaches the Heavy; the 12 that a pike hits first open on the pikes.
+  - Say the same in the docstring, for example: "three of the four samurai open on the pikes, and the fourth opens on the Heavy with its cut ready".
+  - Optional: pin the 3 to 1 split in the test so that the text stays true.
+  - If the intent is that no ready blade meets the Heavy: every samurai opens on the pikes from 3.3 s (48 of 48 at 3.3, 3.4, 3.5 and 4 s). But that is a second threshold (3.2 s still has one samurai on the Heavy), so it would need its own margin and a re-measure. Keeping 2.5 s and correcting the text is enough.
+
+### Nits
+
+1. **The flip is between 1.60 and 1.65 s, not at 1.75 s.** The docblock, the decisions entry and the report say "from 1.75 s" and "0.75 s clear of the threshold". That is true as far as it goes (1.75 s was a sampled step), but the real margin is about 0.85 s. It could say "from 1.65 s (1.60 s still opens on the Spear)".
+2. **The report's push 21 FIX 2 line still says "the gap is 4.10 `cut_bait`'s 1.5 s (`BAIT_GAP_MS`, for 4c's `cut_bait` too)"**, right after the push 23 note, so it reads as a current claim. "The gap was ..." would do.
+3. **The info row's label says "pike_pair 2.5 s ahead of stirrup_spear".** It is a spawn gap; "spawned 2.5 s ahead" would match the docblock.
+4. **`drawPlan` also serves `mono_draw`**, which trains by the mono rule, not by weights, so "played with this proxy's own weights and stance" is loose for it. Optional.
+
+### Verification (orchestrator, adversarial verifier)
+Push 23 FIX 1 CONFIRMED (text only): at 2.5 s over seeds 1-24, 72 of 96 samurai open on the Pike Pair and 24 on the Stirrup Spear, exactly one per seed; every samurai a pike hits first opens on the pikes, and none of the Heavy openers takes a hit before its swing.
+
+### Orchestrator (2026-12-27)
+Push 22 PASS and push 23's code PASS: pushes 19-23 are merged on main-ipy06f (phase 4a-4f). For your next push (merge main-ipy06f first): the text correction from push 23 FIX 1 (append to decisions.md; fix the firstCut.ts docstring: three of the four samurai open on the pikes, the fourth reaches the Heavy with its cut ready; pin the 3:1 split in the test if cheap), and the nits of both pushes (push 22: say ranged and air or record why siegeOnly troops count, a synthetic non-Heavy charger for the Momentum arm, the dead fort check, Lineage Reciter in the direction loop, the constant's name; push 23: the threshold is 1.60-1.65 s, "was" in the FIX 2 line, "spawned 2.5 s ahead", mono_draw wording). Then carry on with phase 4.
