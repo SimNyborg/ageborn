@@ -303,3 +303,33 @@ and 18: I checked the deaths on the sheets and in a battle, but not against the 
 No nits. The R5 minors the report defers to the next batch are fine to defer, since none of them is a contract break.
 
 Evidence: the builder's two captures named above. My frame strips of the three die clips matched them.
+
+## motion-lib push 20 (1a7373dc) (REV-MOTION): PASS
+
+The R5 review's batch 3 minors and the push 19 nits. Reviewed at the report head 3ebf69a1, as a focused pass.
+
+- Scope. The 17 batch 3 sheet sets named in the report, their marks and damage entries, `unitSheetPixels.gen.ts`,
+  the opt-in library changes (`deaths_v3.py`, `moves.py`, `smear2.py`) and a request to WP4. The Legion's sig1
+  `.x` meta is the only change to a signature sheet.
+- Contract. My sweep against main-ipy06f: attack, pose and walk meta is unchanged in every changed sheet. Only
+  `die` changes, plus the three Legion sig1 `break_*` anchor sets, which move by 0.1 lu to the measured idle key 0.
+  That matches the report. `check_timing.mjs origin/main-ipy06f`: timing unchanged, 168 units.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity` (with `levelMarksStale`): 155 files,
+  5620 pass, 1 skipped. Merges cleanly into main-ipy06f.
+- The minors, on the installed die strips (`ml-p20-die-strips.jpg`). The Cretan Archer folds at the waist and goes
+  over onto his face. The Drum Shaman rolls onto his shoulders, rocks once and settles on his back, and his
+  drumstick drops. The Rockfall Shaman slumps on his seat against the staff instead of tipping onto his front
+  edge. The Elk Chieftain's rider dives clear of the rack before he lands, and the Amazon comes down over two steps.
+  Sabertooth's dust shows on the contact pose only. The soft dust heaps read as dust, not beads.
+- Game scale at 844x390, both sides (`ml-p20-stone-left-844.jpg`: Stone troops dying on the left;
+  `ml-p20-bronze-right-844.jpg`: Bronze troops dying on the right). The falls land and settle, and nothing looks
+  worse than at push 19.
+- The Matriarch's kids. I agree with leaving them behind her near legs. Kids in front on die key 0 would show four
+  kids beside the two Pebblers the sim spawns on that frame, which is the R5 major again.
+- The WP4 request (start the death throw at the fall, not at the blow) is a fair, pre-existing runtime issue. It is
+  not this branch's to fix.
+
+No nits.
+
+Evidence: `docs/reviews/rev-motion/ml-p20-die-strips.jpg`, `ml-p20-stone-left-844.jpg`,
+`ml-p20-bronze-right-844.jpg`.
