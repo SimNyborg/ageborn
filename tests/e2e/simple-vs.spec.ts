@@ -22,14 +22,15 @@ const CASES = [
 for (const [i, vp] of VIEWPORTS.entries()) {
   test.describe(`VS text at ${vp.name} (item 61)`, () => {
     for (const c of CASES) {
-      test(`${c.variant}: at most ${c.base[i] - c.cut} text lines, no controls, no crumble banner`, async ({ page }) => {
+      const cap = c.base[i]! - c.cut;
+      test(`${c.variant}: at most ${cap} text lines, no controls, no crumble banner`, async ({ page }) => {
         await page.setViewportSize(vp);
         await page.goto(`./?dev=1&hold=1#screens/${c.variant}/mid/fill`);
         await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
         await page.getByTestId('vs-foe').waitFor({ state: 'visible', timeout: 30_000 });
         await page.waitForTimeout(1500);
         const r = await controlsOf(page);
-        expect(r.text).toBeLessThanOrEqual(c.base[i]! - c.cut);
+        expect(r.text).toBeLessThanOrEqual(cap);
         expect(r.chrome).toBe(0);
         await expect(page.getByTestId('vs-rope')).toHaveCount(0);
         await expect(page.locator('[data-screen="vs"]')).not.toContainText('Plan Lv');

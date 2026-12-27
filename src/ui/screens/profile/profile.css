@@ -27,9 +27,18 @@
 .prof-avatar .ui-avatar {
   border-radius: 22px;
 }
-/* "Edit" beside the name (item 61: one Edit for the name and the look, both pencils went) */
+/* "Edit" beside the name (item 61: one Edit for the name and the look, both pencils went); 64 px wide, 44 px tall */
 .prof-edit {
+  --minw: 64px;
   flex: none;
+}
+/* where the card is narrow (667 x 375) the name takes the whole line and Edit sits under it */
+@container prof-id (max-width: 220px) {
+  .prof-id__name {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    font-size: max(15px, min(clamp(22px, 4vh, 30px), calc(100cqi / (var(--len, 12) * 0.6))));
+  }
 }
 .prof-edit__look {
   margin-top: var(--ui-s3);
@@ -47,8 +56,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* one line: the size fits the name's length (--len, set by the screen) into the width left of the pencil */
-  font-size: max(15px, min(clamp(22px, 4vh, 30px), calc((100cqi - 56px) / (var(--len, 12) * 0.6))));
+  /* one line: the size fits the name's length (--len, set by the screen) into the width left of "Edit" (item 61: the
+     button is 64 px wide plus the 8 px gap, where the pencil was 48) */
+  font-size: max(15px, min(clamp(22px, 4vh, 30px), calc((100cqi - 76px) / (var(--len, 12) * 0.6))));
   font-weight: 900;
   white-space: nowrap;
   paint-order: stroke fill;
@@ -193,10 +203,6 @@ button.prof-match__btn {
   transition:
     background-color 160ms var(--ui-ease-out),
     transform 160ms var(--ui-ease-out);
-}
-button.prof-match__btn:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 2px;
 }
 .prof-match__go {
   display: grid;

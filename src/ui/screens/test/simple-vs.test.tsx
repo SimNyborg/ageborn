@@ -5,7 +5,8 @@
  * from the arena's says by how much (owner item 58 Q3).
  */
 import { content } from '@/content';
-import type { MatchRequest, OpponentSpec, SaveDoc } from '@/contracts';
+import type { OpponentSpec, SaveDoc } from '@/contracts';
+import type { MatchRequest } from '../../router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { i18n } from '@/i18n';
 import { fixtureOpponent, fixtureRequest } from '../fixtures/matches';
