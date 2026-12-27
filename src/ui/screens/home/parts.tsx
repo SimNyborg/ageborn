@@ -7,7 +7,7 @@ import { arenaNameKey, capsuleKindNameKey, questNameKey } from '@/content/keys';
 import type { QuestReward } from '@/content/types';
 import type { OpponentSpec } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, Badge, CurrencyChip } from '../../components/Chips';
@@ -26,7 +26,6 @@ import {
   GearIcon,
   InfoIcon,
   LockIcon,
-  RefreshIcon,
   RoadIcon,
   ScrollIcon,
   SundialIcon,
@@ -155,7 +154,7 @@ export function RewardIcon(p: { reward: QuestReward; size?: number }) {
   }
 }
 
-function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
+function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm: (on: boolean) => void }) {
   const { t, locale, services, toasts, save } = useUi();
   const collect = useCollect();
   const rowRef = useRef<HTMLLIElement>(null);
@@ -217,16 +216,26 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
           {t('ui.quest.claim')}
         </Button>
       ) : typeof q.slot === 'number' && p.rerollLeft ? (
-        <IconButton
-          icon={<RefreshIcon size={22} />}
-          label={t('ui.quest.reroll')}
-          kind="secondary"
+        // Item 61 (finding 13): a word, not a bare arrow, and the spend pattern (rule 14): the first tap arms
+        // it in place and says what it costs ("Swap? 1 left today"), the second swaps.
+        <Button
+          kind={p.armed ? 'progress' : 'secondary'}
+          size="s"
+          class={`home-quest__swap${p.armed ? ' is-armed' : ''}`}
           testid={`quest-reroll-${q.slot}`}
+          {...(p.armed ? {} : { label: t('ui.quest.reroll') })}
           onClick={() => {
+            if (!p.armed) {
+              p.onArm(true);
+              return;
+            }
+            p.onArm(false);
             const r = services.rerollQuest(q.slot as number);
             if (!r.ok) toasts.show(t('ui.error.generic'), { tone: 'bad' });
           }}
-        />
+        >
+          {p.armed ? t('ui.quest.swapConfirm', { n: formatInt(1, locale) }) : t('ui.quest.swap')}
+        </Button>
       ) : (
         <span class="home-quest__spacer" />
       )}
@@ -234,25 +243,37 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
   );
 }
 
+/** How long an armed Swap waits for its second tap before it quietly disarms (item 61). */
+export const SWAP_ARM_MS = 4000;
+
 export function QuestsPanel() {
-  const { save, content, t, toasts } = useUi();
+  const { save, content, t } = useUi();
   const qv = questViews(save.value, content);
+  // One Swap armed at a time; it disarms by itself after SWAP_ARM_MS.
+  const [armed, setArmed] = useState<number | null>(null);
+  useEffect(() => {
+    if (armed === null) return;
+    const id = setTimeout(() => setArmed(null), SWAP_ARM_MS);
+    return () => clearTimeout(id);
+  }, [armed]);
   return (
-    <Panel
-      title={t('ui.home.quests')}
-      icon={<CalendarIcon size={24} />}
-      class="home-quests"
-      testid="home-quests"
-      labelledBy="home-quests-title"
-      // The queue rule (A15.3) is one tap away on the "i"; no caption under the list (owner request 2026-10-07).
-      actions={<IconButton kind="tertiary" icon={<InfoIcon size={22} />} label={t('ui.quest.queueInfo')} testid="quest-info" onClick={() => toasts.show(t('ui.quest.queueLine'))} />}
-    >
+    <Panel title={t('ui.home.quests')} icon={<CalendarIcon size={24} />} class="home-quests" testid="home-quests" labelledBy="home-quests-title">
       {qv.daily.length === 0 && !qv.weekly ? <p class="ui-muted">{t('ui.quest.none')}</p> : null}
       <ul class="home-quests__list">
         {qv.daily.map((q) => (
-          <QuestRow key={String(q.slot)} q={q} rerollLeft={qv.rerollLeft} />
+          <QuestRow
+            key={String(q.slot)}
+            q={q}
+            rerollLeft={qv.rerollLeft}
+            armed={armed !== null && armed === q.slot}
+            onArm={(on) => setArmed(on && typeof q.slot === 'number' ? q.slot : null)}
+          />
         ))}
       </ul>
+      {/* Item 61 (finding 13): the queue rule (A15.3) is a caption under the list, not an icon to find. */}
+      <p class="home-quests__rule" data-testid="quest-rule">
+        {t('ui.quest.queueLine')}
+      </p>
       <WarChestBar />
     </Panel>
   );

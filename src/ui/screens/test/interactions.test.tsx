@@ -101,9 +101,10 @@ describe('keyboard navigation', () => {
 
   it('a modal traps Tab, closes on Escape without leaving the screen, and restores focus', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    const info = m.q('[data-testid="odds-open"]')!;
+    // Item 61: the stage's Odds button is the tab's one Odds entry.
+    const info = m.q('[data-testid="odds-open-stage"]')!;
     flush(() => info.focus());
-    m.click('[data-testid="odds-open"]');
+    m.click('[data-testid="odds-open-stage"]');
     const modal = m.q('[data-testid="odds-modal"]')!;
     expect(modal).not.toBeNull();
     const close = modal.querySelector('.ui-modal__close')!;
@@ -596,6 +597,10 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
     m.click('[data-testid="quest-claim-0"]');
     expect(m.save.value.quests.daily[0]!.claimed).toBe(true);
+    // Item 61: Swap takes two taps (the first arms it and says what it costs, rule 14).
+    m.click('[data-testid="quest-reroll-1"]');
+    expect(m.save.value.quests.rerollUsed).toBe(false);
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap? 1 left today');
     m.click('[data-testid="quest-reroll-1"]');
     expect(m.save.value.quests.rerollUsed).toBe(true);
     expect(m.q('[data-testid="quest-reroll-1"]')).toBeNull();
@@ -615,21 +620,20 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     expect(m.q('[data-testid="home-road-next"] .road-rw--power')!.getAttribute('title')).toBe('Boarding Nets');
   });
 
-  it('the Sundial card shows "n of 34 ready" and the next one as a clock time, never a countdown (A6.3, A15.3)', () => {
+  it('the Sundial card says in one sentence how many battles bring a capsule (item 61; A6.3, A15.3)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('5 of 34 ready');
-    const next = text(m.q('[data-testid="sundial-next"]')!);
-    expect(next).toMatch(/^Next one (\S+ )?at \d{1,2}[:.]\d{2}|^Next one \S+ \d{1,2}[:.]\d{2}/);
-    expect(next).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
+    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('Your next 5 battles each bring a capsule, win or lose.');
+    expect(m.q('[data-testid="sundial-next"]')).toBeNull();
     // Owner request 2026-10-07: no rule line under the count (the info panel has it).
     expect(text(m.q('[data-testid="sundial"]')!)).not.toContain('Finish any battle');
   });
 
-  it('a full Sundial says "Full" and shows no next time', () => {
+  it('an empty Sundial says when the next capsule comes, as a clock time, never a countdown', () => {
     const mid = midGameSave(content);
-    m = mount({ save: { ...mid, capsules: { ...mid.capsules, charges: 34 } }, routes: [{ id: 'capsules' }] });
-    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('34 of 34 ready');
-    expect(text(m.q('[data-testid="sundial-next"]')!)).toBe('Full');
+    m = mount({ save: { ...mid, capsules: { ...mid.capsules, charges: 0, freeCapsulesLeft: 0 } }, routes: [{ id: 'capsules' }] });
+    const line = text(m.q('[data-testid="sundial-status"]')!);
+    expect(line).toMatch(/^Next capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
+    expect(line).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
   });
 
   it('Home has no Sundial mark and no time; the Capsules tab in the menu carries the ready count (A15.13, queue item 49)', () => {
@@ -673,15 +677,14 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     expect(text(m.q('[data-testid="war-chest"]')!)).toContain(`War Chest 13/${content.quests.weekly.target}`);
     expect(m.qa('[data-testid^="quest-"][data-testid$="0"], [data-testid="quest-1"], [data-testid="quest-2"]').length).toBeGreaterThan(0);
     expect(m.q('[data-testid="quest-3"]')).toBeNull();
-    // The queue rule (A15.3) is behind the panel's "i" (owner request 2026-10-07: no caption lines).
-    expect(text(m.q('[data-testid="home-quests"]')!)).not.toContain('Up to 21');
-    m.click('[data-testid="quest-info"]');
-    expect(text(m.q('[data-testid="toast"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
+    // Item 61 (finding 13): the queue rule (A15.3) is the caption under the list, not an "i" to find.
+    expect(m.q('[data-testid="quest-info"]')).toBeNull();
+    expect(text(m.q('[data-testid="quest-rule"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
   });
 
   it('the capsule info panel states each bank cap (A15.3)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    m.click('[data-testid="odds-open"]');
+    m.click('[data-testid="odds-open-stage"]');
     const info = text(m.q('[data-testid="capsule-info"]')!);
     expect(info).toContain('When full, it stops filling.');
     // Owner request 2026-10-07: no reassurance slogans; the caps and odds say what is true.
@@ -1295,11 +1298,11 @@ describe('Collection and card detail', () => {
     expect(cards()).toBe(content.order.turrets.length);
   });
 
-  it('the Progress tab has a Card Album row with the found count (review 2)', () => {
+  it('the Progress tab has no Card Album or War Path stars row: each has its own home (item 61, finding 13)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
-    expect(text(m.q('[data-testid="progress-album"]')!)).toMatch(new RegExp(`Card Album\\s*\\d+/${ALBUM_TOTAL}`));
-    m.click('[data-testid="progress-album"]');
-    expect(m.router.current.value).toEqual({ id: 'collection', tab: 'cards' });
+    expect(m.q('[data-testid="progress-album"]')).toBeNull();
+    expect(m.q('[data-testid="progress-warpath"]')).toBeNull();
+    expect(m.q('[data-testid="progress-feats"]')).not.toBeNull();
   });
 
   it('the Card Album opens at an age, on Missing, when Army asks (review 2)', () => {

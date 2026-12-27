@@ -24,7 +24,6 @@ import { Button, IconButton } from '../../components/Button';
 import { formatInt } from '../../components/format';
 import { CapsuleIcon, CloseIcon, CrateIcon, InfoIcon, SundialIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
-import { ClayMeter } from '../../components/Meters';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { StonePedestal } from './Pedestal';
@@ -32,6 +31,9 @@ import { CapsuleInfo } from '../home/parts';
 import { chargesView, supplyView, trayCapsules } from '../model/progress';
 import { featureOpen } from '../model/warPath';
 import { SundialCard } from './SundialCard';
+
+/** Tiles on the shelf, the "+N" tile included (item 61: whole tiles that fit beside the stage at 844x390). */
+export const SHELF_TILES = 5;
 
 type ShelfItem = { kind: 'capsule'; c: PendingCapsule } | { kind: 'crate'; c: PendingCrate };
 
@@ -60,9 +62,13 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
   const { save, content, t, router, services, locale, now } = useUi();
   const s = save.value;
   const [info, setInfo] = useState(false);
+  const [allShown, setAllShown] = useState(false);
   const pending = trayCapsules(s, content);
   const items: ShelfItem[] = [...pending.map((c) => ({ kind: 'capsule' as const, c })), ...s.capsules.wardrobe.map((c) => ({ kind: 'crate' as const, c }))];
   const best = items[0] ?? null;
+  // Item 61: the shelf shows whole tiles only, at most SHELF_TILES, the last one a "+N" for the rest.
+  const cut = !allShown && items.length > SHELF_TILES;
+  const onShelf = cut ? items.slice(0, SHELF_TILES - 1) : items;
   const charges = chargesView(s, content, now());
   const supply = supplyView(s, content);
   const ladder = featureOpen(s, content, 'ladder');
@@ -105,7 +111,6 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
       id="capsules"
       title={t('warPath.ui.capsulesTitle')}
       onBack={router.showsBack.value ? () => router.back() : undefined}
-      right={<IconButton icon={<InfoIcon size={24} />} label={t('ui.capsules.odds')} onClick={() => setInfo(true)} testid="odds-open" />}
     >
       <div class={`caps${best ? '' : ' is-empty'}`} data-testid="capsules-tab">
         <section class="caps-stage" aria-label={best ? name(best) : t('ui.home.capsules')} data-testid="caps-stage">
@@ -180,7 +185,7 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                 ) : null}
               </header>
               <ul class="caps-shelf__list" data-testid="tray-drums">
-                {items.map((x, i) => (
+                {onShelf.map((x, i) => (
                   <li key={x.c.id} style={{ '--i': Math.min(i, 10) }}>
                     <button
                       type="button"
@@ -195,6 +200,23 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                     </button>
                   </li>
                 ))}
+                {cut ? (
+                  <li key="more" style={{ '--i': SHELF_TILES - 1 }}>
+                    <button
+                      type="button"
+                      class="caps-tile caps-tile--more"
+                      data-testid="shelf-more"
+                      data-tile=""
+                      aria-label={t('ui.capsules.moreLabel', { n: formatInt(items.length - onShelf.length, locale) })}
+                      onClick={() => setAllShown(true)}
+                    >
+                      <span class="caps-tile__icon caps-tile__more ui-num" aria-hidden="true">
+                        {t('ui.capsules.more', { n: formatInt(items.length - onShelf.length, locale) })}
+                      </span>
+                      <span class="caps-tile__name">{t('ui.capsules.showAll')}</span>
+                    </button>
+                  </li>
+                ) : null}
               </ul>
             </section>
           ) : null}
@@ -213,18 +235,38 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                   </span>
                 </div>
               ))}
-              {clay > 0 ? (
-                // The meter says "Clay meter 1/2" itself; its rule is the tooltip and in the info panel (2026-10-07).
-                <div class="caps-bank caps-bank--clay" data-testid="clay" title={t('ui.capsules.clayNote', { n: content.capsules.clayMeterPips })}>
-                  <ClayMeter pips={clay} max={content.capsules.clayMeterPips} />
-                </div>
-              ) : null}
+              {clay > 0 ? <ClayRow pips={clay} max={content.capsules.clayMeterPips} /> : null}
             </section>
           ) : null}
         </div>
       </div>
       {info ? <CapsuleInfo onClose={() => setInfo(false)} /> : null}
     </ScreenFrame>
+  );
+}
+
+/**
+ * The Clay meter in plain words (item 61, finding 11): its pips and "1 more trophy battle without a capsule
+ * makes a Clay Capsule." The rule's long form stays in the info panel.
+ */
+function ClayRow(p: { pips: number; max: number }) {
+  const { t, locale } = useUi();
+  const left = Math.max(1, p.max - p.pips);
+  const line = left === 1 ? t('ui.clay.leftOne') : t('ui.clay.left', { n: formatInt(left, locale) });
+  return (
+    <div class="caps-bank caps-bank--clay" data-testid="clay" role="meter" aria-label={t('ui.clay.label')} aria-valuemin={0} aria-valuemax={p.max} aria-valuenow={p.pips} aria-valuetext={line}>
+      <span class="caps-bank__icon" aria-hidden="true">
+        <CapsuleIcon tier="clay" size={30} />
+      </span>
+      <span class="caps-bank__text">
+        <b data-testid="clay-line">{line}</b>
+        <span class="ui-clay__pips caps-clay__pips" aria-hidden="true">
+          {Array.from({ length: p.max }, (_, i) => (
+            <i key={i} class={`ui-clay__pip${i < p.pips ? ' is-on' : ''}`} />
+          ))}
+        </span>
+      </span>
+    </div>
   );
 }
 

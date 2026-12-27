@@ -54,6 +54,9 @@ describe('unopened capsules show only what is already true', () => {
 
   it('fixed-tier capsules show their tier, name and Legendary crests; Win Capsules stay hidden', () => {
     m = mount({ save: maxedSave(content), routes: [{ id: 'capsules' }] });
+    // Item 61: the shelf shows 4 tiles and a "+N"; one tap shows them all.
+    expect(m.qa('[data-testid^="drum-cap-max-"]')).toHaveLength(4);
+    m.click('[data-testid="shelf-more"]');
     const tile = (id: string) => m!.q(`[data-testid="drum-${id}"]`)!;
     expect(text(tile('cap-max-1'))).toContain('Aeon Capsule');
     expect(tile('cap-max-1').querySelectorAll('.ui-capicon__crestmark').length).toBe(3);

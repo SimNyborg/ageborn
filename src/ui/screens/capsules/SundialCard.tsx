@@ -6,10 +6,10 @@
  * - The dial: a stone face with a bronze gnomon. Its five hour marks light up as the current 5 h period
  *   runs, and the gnomon's shadow sweeps from the first mark to the last. A full Sundial lights every
  *   mark and drops the shadow.
- * - Text: "12 of 34 ready" (or "None ready yet") and "Next one at 17:40" (with the short weekday when it
- *   is not today; the weekday in the app's language), or, when full, "Full". No rule line (owner
- *   request 2026-10-07: the info panel has the rule). While free capsules are left, their line is the
- *   card's only text.
+ * - Text (item 61, finding 7): one sentence, "Your next 12 battles each bring a capsule, win or lose."
+ *   (free capsules and ready ones together), or at 0 "Next capsule at 17:40." (with the short weekday in
+ *   the app's language when it is not today). No rule line (owner request 2026-10-07: the info panel has
+ *   the rule and its exceptions).
  * - Motion: the shadow eases in once over 400 ms when the card mounts; after that the card re-renders
  *   only at minute boundaries. When a capsule becomes ready while the tab is open, the ready gem pops
  *   once. Reduce motion turns both off (CSS).
@@ -54,15 +54,19 @@ function sameDay(a: number, b: number): boolean {
 }
 
 /**
- * "Next one at 17:40", or "Next one Tue 03:10" when it is not today. The time keeps the device's own
- * clock format (12 or 24 h); the weekday is a word inside the sentence, so it uses the app's language
- * (`locale`), never the device's (a Danish device would otherwise put "tir." into English text).
+ * The Sundial in one sentence (item 61, finding 7; A6.3: every finished match but the tutorial and a Retreat
+ * claims a ready capsule, win or lose, and the first capsules of a save need no Sundial). With n = free
+ * capsules left + ready capsules: "Your next {n} battles each bring a capsule, win or lose." At 0: "Next
+ * capsule at 17:40." (a local clock time, never a countdown, A15.3 rule 4).
  */
-export function sundialNextLine(at: number, now: number, t: Translate, locale: string): string {
-  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(at);
-  if (sameDay(at, now)) return t('ui.capsules.sundialNext', { time });
-  const day = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(at);
-  return t('ui.capsules.sundialNextDay', { day, time });
+export function sundialLine(v: { charges: number; free: number; nextAt: number | null }, now: number, t: Translate, locale: string): string {
+  const n = v.charges + v.free;
+  if (n > 0) return t(n === 1 ? 'ui.capsules.sundialBattlesOne' : 'ui.capsules.sundialBattles', { n: formatInt(n, locale) });
+  if (v.nextAt === null) return t('ui.capsules.sundialNone');
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(v.nextAt);
+  if (sameDay(v.nextAt, now)) return t('ui.capsules.sundialNextAt', { time });
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(v.nextAt);
+  return t('ui.capsules.sundialNextAtDay', { day, time });
 }
 
 /**
@@ -149,9 +153,7 @@ export function SundialCard(p: { save: SaveDoc; content: Content; t: Translate; 
     return () => clearTimeout(id);
   }, [v.charges]);
   const ready = v.charges > 0;
-  const status = ready ? t('ui.capsules.sundialReady', { n: formatInt(v.charges, locale), max: formatInt(v.max, locale) }) : t('ui.capsules.sundialNone');
-  // A15.3: a full bank says that it is full ("Full"; the info panel says it stops filling).
-  const when = v.full || v.nextAt === null ? t('ui.capsules.sundialFull') : sundialNextLine(v.nextAt, now, t, locale);
+  const line = sundialLine(v, now, t, locale);
   return (
     <section class={`sundial-card${ready ? ' is-ready' : ''}${v.full ? ' is-full' : ''}`} data-testid="sundial" aria-labelledby="sundial-title">
       <div class="sundial-card__art">
@@ -164,20 +166,11 @@ export function SundialCard(p: { save: SaveDoc; content: Content; t: Translate; 
         <h2 id="sundial-title" class="sundial-card__title">
           {t('ui.capsules.sundialTitle')}
         </h2>
-        {/* FTUE audit 2026-10-01 #12: while free capsules are left, "12 of 34 ready" beside capsules the
-            Sundial does not open read like a bug; the card then says only that the next ones are free. */}
-        {v.free > 0 ? null : (
-          <>
-            <b class="sundial-card__status" data-testid="sundial-status">
-              {status}
-            </b>
-            <span class="sundial-card__when" data-testid="sundial-next">
-              {when}
-            </span>
-          </>
-        )}
-        {/* Owner request 2026-10-07: no rule line under the count (the info panel has the rule). */}
-        {v.free > 0 ? <small class="sundial-card__rule">{t('ui.home.freeCapsules', { n: formatInt(v.free, locale) })}</small> : null}
+        {/* Item 61 (finding 7): one true sentence instead of "5 of 34 ready", "Next one at" and the free line.
+            The rule and its exceptions (tutorial, Retreat) stay in the info panel. */}
+        <b class="sundial-card__status" data-testid="sundial-status">
+          {line}
+        </b>
       </div>
     </section>
   );

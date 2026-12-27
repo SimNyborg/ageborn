@@ -139,7 +139,9 @@
     },
     "clay": {
       "label": "Clay meter",
-      "progress": "Clay meter {n}/{max}"
+      "progress": "Clay meter {n}/{max}",
+      "left": "{n} more trophy battles without a capsule make a Clay Capsule.",
+      "leftOne": "1 more trophy battle without a capsule makes a Clay Capsule."
     },
     "age": {
       "picker": "Age"
@@ -219,7 +221,9 @@
       "reroll": "Swap quest (once a day)",
       "none": "New quests arrive at 04:00",
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
-      "queueInfo": "How quests arrive"
+      "queueInfo": "How quests arrive",
+      "swap": "Swap",
+      "swapConfirm": "Swap? {n} left today"
     },
     "odds": {
       "title": "Odds and pity",
@@ -331,6 +335,13 @@
       "sundialNext": "Next one at {time}",
       "sundialNextDay": "Next one {day} {time}",
       "sundialFull": "Full",
+      "sundialBattles": "Your next {n} battles each bring a capsule, win or lose.",
+      "sundialBattlesOne": "Your next battle brings a capsule, win or lose.",
+      "sundialNextAt": "Next capsule at {time}.",
+      "sundialNextAtDay": "Next capsule {day} at {time}.",
+      "more": "+{n}",
+      "moreLabel": "Show {n} more",
+      "showAll": "Show all",
       "supplyLegacy": "Supply allowance left: {n} · {m} more matches",
       "supplyLegacyOne": "Supply allowance left: {n} · 1 more match",
       "clayNote": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
@@ -692,6 +703,7 @@
       "teamBlueYellow": "Blue/Yellow",
       "teamHighContrast": "High contrast",
       "gameplay": "Gameplay",
+      "game": "Game",
       "defaultSpeed": "Default speed",
       "vibrate": "Vibration",
       "muteEmotes": "Mute opponents in every match",

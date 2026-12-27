@@ -50,6 +50,16 @@ describe('ui.en.json', () => {
       'ui.notice.capsuleLadder.body',
       'ui.odds.bagLegacy',
       'ui.odds.summitRule',
+      // Item 61 P5: retired by the Sundial sentence, the Clay line, the quest caption and the Game panel; the
+      // orchestrator deletes them once after the last item 61 merge (plan: "Do not delete keys").
+      'ui.capsules.clayNote',
+      'ui.capsules.sundialFull',
+      'ui.capsules.sundialNext',
+      'ui.capsules.sundialNextDay',
+      'ui.capsules.sundialReady',
+      'ui.quest.queueInfo',
+      'ui.settings.gameplay',
+      'ui.settings.graphics',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);
