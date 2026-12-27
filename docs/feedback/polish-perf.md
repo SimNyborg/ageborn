@@ -858,3 +858,185 @@ timeout).
 
 ### Orchestrator (2026-12-27)
 PASS. The whole polish-perf branch (D12 + fix, D13 + fix, R17 + fix, D14 and its nits) is merged on main-ipy06f. Nits for a later push if you are still active: fix the report claim or release a strip when its half is at clouds 0 (nit 1); a 30 s timeout on topLevelAwait.test.ts (nit 2); wrap files.ts line 24 (nit 3). Nit 4 optional. DONE POLISH-PERF otherwise.
+
+## polish-perf review-2 nits (dccaf169) (REVIEW, orchestrator's local review, 2026-12-27): PASS
+
+All four nits are done, and nothing in the change needs fixing. A strip whose halves' scene skies hide every cloud now
+goes, and the batch is rebuilt when it does: no stale batch, no `addressModeU` error, and no frame differs from main
+across the release. The new unit test fails without the change. The overlay's dev warning is gone from the production
+chunk and still fires once in dev on misuse. The top-level-await scan has its 30 s limit, and the `files.ts` comment
+is wrapped. Battles and Home look the same as main. Every gate passes. Three small nits below, none blocking.
+
+Reviewed: `git diff 05ab6f73 dccaf169` (7 files), merged into `origin/main-ipy06f` 6f5bd1ed as 9d993736 (local only,
+not pushed). The merge was clean. `docs/decisions.md` changes only the branch's own entry (one line becomes three), and
+none of main's lines go. `package.json` and the lockfile match `wt-orch-check`, so `node_modules` is linked. Base: main
+6f5bd1ed, which already holds 05ab6f73. That makes main the "before" for every check. Production builds, `vite
+preview`, Chromium at /opt/pw-browsers/chromium. Scripts, logs and captures: /tmp/claude-0/s/448263306536/scratchpad/rev7/ppn2/
+(`scripts/`, `logs/`, `shots/`, `look/`, `live/`, `mem/`, `frames/`).
+
+### FIX items
+
+None.
+
+### 1. The strip release (0e6ca31f)
+
+**The code.**
+- `rebuildAmbient` works out, per half, whether its clouds show at all (`seenOn`): a theme's always do, and a scene
+  sky's do unless it sets `clouds: 0`. A half whose scene is not loaded yet still counts. `releaseCloudStrips` then
+  leaves a hidden half out of the families that hold a strip. The evolve's incoming age always counts.
+- `seenOn` follows the same rule as the cloud's alpha (`own ? sky.clouds ?? 1 : 1`, with every base alpha at 0.35 or
+  more), so a hidden half's clouds are exactly the ones set to `Texture.EMPTY`.
+- A strip still never goes while a cloud shows one of its parts (the `shown` check), so the worst a future mismatch
+  could do is an extra bake or a kept strip, never a missing cloud. A released strip bakes again on demand in
+  `cloudLook`.
+- The release is in `releaseCloudStrips`, so it sets `structureDidChange` on the backdrop's render group like any
+  other release (the D13 fix). Pixi then rebuilds the group's instructions from the sprites as they are now instead of
+  patching the cached batch.
+
+**The round's latesky case, before and after** (`scripts/latesky2.mjs`, 844x390, plain G7 mirror, fast-forwards to
+tick 5,600 and 10,900, every frame checked for a destroyed texture in the backdrop group's batches):
+
+| moment | main 6f5bd1ed | merge 9d993736 |
+|---|---|---|
+| tick 5,600, Medieval \| Bronze, no scene in | tower strip baked, clouds show | the same |
+| 8 s later, Medieval \| Medieval, scenes in, every cloud at alpha 0 | tower strip kept | tower strip released |
+| tick 10,900, Industrial \| Gunpowder, left scene missing | tower and bank strips | bank strip only |
+| 8 s later, Industrial \| Industrial, every cloud at alpha 0 | bank strip kept (tower goes) | bank strip released |
+
+- On the merge, both releases found the group already marked (the ambient rebuild marks it too), and it was marked
+  after them.
+- Main baked twice and released once. The merge baked twice and released twice.
+- Batches listing a destroyed texture: 0 of about 900 frames on main and 0 of about 760 on the merge. Page errors:
+  0 in each.
+
+**Baked again when a cloud shows** (the same run, then the sky skins put on and taken off):
+- Both skins on: the bank strip bakes again, and the clouds show the bank shapes at alpha up to 0.85.
+- Skins off: it goes again.
+- Left skin only: it bakes again, and only the left clouds show it.
+- Off again: it goes.
+- Main keeps the strip through all four. No stale frame and no error in either build.
+
+**The release as the group's only change** (`scripts/noamb.mjs`, 844x390, ambient life and scene props patched out,
+the battle view frozen):
+- Variant A, Industrial \| Industrial, both skins off: the group was unmarked before the release and marked after it.
+  One frame later the batch is rebuilt without the strip.
+- Variant B, Medieval \| Industrial, tower and bank in the same batch, left skin off: the tower strip goes. The next
+  frame's batch lists only the bank strip.
+- The same two variants with the mark undone at runtime are clean too: the clouds' switch to `Texture.EMPTY` makes
+  Pixi rebuild the batch anyway. So this path does not depend on the mark, but it has it.
+- No `addressModeU` error in any of the six runs.
+
+**No flicker at a family change** (`scripts/flick.mjs`, 844x390, the battle frozen, the backdrop stepped by hand in
+16 ms frames, moving layers hidden, the clouds lifted into view, the scene data held back and then let in):
+- 41 frames per build: 3 with no scene, a 24-frame wipe from Bronze to Medieval, 6 after the scenes arrive (where the
+  merge releases the tower strip), 4 with sky skins (it bakes again) and 4 with them off (it goes again).
+- Merge against main: 41 of 41 frames are pixel-identical. Sheet: `shots/flick-sheet.png`.
+
+**Frame time at the release** (`scripts/reltime.mjs`, inside the quiet lock, load 3.1 falling to 1.6). This was a live
+battle at Industrial \| Industrial. Each cycle held the scene data back, then let it in the way a late scene file
+does: the texture version changes, so the frame's update runs the rebuild, which is where the merge lets the strip go.
+There were 8 cycles per run and 2 interleaved runs per build and size, so 32 releases on the merge.
+
+| | main | merge |
+|---|---|---|
+| 1280x720: the rebuild in the release frame, median (max) | 0.5 / 0.5 ms (0.6 / 1.0) | 0.7 / 0.6 ms (0.8 / 0.8) |
+| 1280x720: worst of the next 3 renders, median (max) | 0.7 / 0.9 ms (1.1 / 1.2) | 0.9 / 0.9 ms (1.0 / 1.0) |
+| 1280x720: steady render, median | 0.6 / 0.7 ms | 0.7 / 0.7 ms |
+| 844x390, CPU 4x: the rebuild, median (max) | 2.2 / 2.2 ms (4.6 / 7.1) | 2.2 / 2.9 ms (4.8 / 4.0) |
+| 844x390, CPU 4x: worst of the next 3 renders, median (max) | 3.3 / 3.8 ms (4.4 / 5.3) | 3.3 / 4.0 ms (4.7 / 5.3) |
+| 844x390, CPU 4x: steady render, median | 2.7 / 3.0 ms | 2.7 / 3.1 ms |
+
+- Backdrop group instruction rebuilds after the release: medians 0 to 0.5 ms in both builds.
+- All 32 releases found the group already marked.
+- The release frame is at most 0.2 ms dearer at 1280x720 and the same within noise at 4x. The worst frame is not
+  worse than main.
+- The held-back step rebakes the strip on the merge each cycle: 0.9 to 1.0 ms against main's 0.4 ms at 1280x720, and
+  3.3 to 3.5 ms against 1.4 to 1.8 ms at 4x. That is D13's accepted trade. In play it comes only when a released
+  family's clouds show again (a sky skin, or a half that changes before its scene is in), not every frame.
+
+**Memory through a war** (`scripts/mem.mjs`, the G7 mirror, `bake` from the dev hook, 1280x720):
+
+| war | main | merge |
+|---|---|---|
+| plain, steps of 100 ticks | 37.75 MB all war, no strip | 37.75 MB all war, no strip |
+| jumps of 5,200 ticks (the latesky case) | tower baked at 3,606, bank at 8,754, tower released at 10,596; both strips held at Industrial \| Industrial; 57.34 MB at the end | tower baked at 3,606 and released at 5,308; bank baked at 8,754 and released at 10,588; no strip at the end; 56.62 MB at the end |
+| jumps of 2,600 ticks | no strip; 48.23 MB at the end | no strip; 46.14 MB at the end |
+
+- The rest of the jump wars' growth (about 19 to 20 MB at 5,200, 8 to 11 MB at 2,600) is runtime bake pages from the
+  jumps. It is the same kind in both builds and is not cloud strips, and those pages bake at slightly different moments,
+  so the end totals differ by more than the strips.
+- Memory stays bounded, and the merge holds less.
+- The frozen-backdrop runs show the same thing: after `look.mjs`'s one-frame wipes, main keeps the lens strip with
+  every cloud hidden (`bake` 38.23 MB) and the merge holds none (37.75 MB).
+
+**The new test guards it.** `cloudStrips.test.ts` passes on the merge (6 of 6). With main's `backdropView.ts` put back,
+the new case fails (`expected [ 'bank' ] to deeply equal []`) and the other 5 pass. The file was restored before any
+gate ran.
+
+### 2. The overlay's dev warning (23959abb)
+
+- **Production.** In the merge's `signatureFeel` chunk the method compiles to `warnUnloaded3(){}`. On main it is
+  `if(this.warned3||1)return;` followed by the whole body.
+- The chunk drops from 31,411 B to 31,116 B. Neither its text nor `[signatures]` is in any JS chunk under
+  `dist/assets`. The recipes' warning was already gone.
+- **Dev.** On a dev server of the merge (with its own Vite cache, so `wt-orch-check/node_modules/.vite` was not
+  touched), on `#cloudprobe`, which never loads drop 3: a `SignatureOverlay` given a primed unit warns once over three
+  `update()` calls: `[signatures] drop-3 events reached an overlay made before drop 3's view was loaded (loadDrop3Feel):
+  its tells draw nothing`. An overlay with no drop-3 event stays silent. `signatureFeelLazy.test.ts` passes.
+- `!import.meta.env.DEV` is how `src` writes this everywhere else (`boot.ts`, `i18n`, `CapsuleScreen`), and it is
+  typed through `vite/client`.
+
+### 3. Nits 2 and 3
+
+- **Nit 2.** `topLevelAwait.test.ts`'s scan of `src` now has a 30 s limit. Alone at load 22 it took 8.0 s, so the old
+  5 s default would have failed it. It passed inside the full run at load 34.
+- **Nit 3.** The 189-character line in `files.ts`'s header and the 121-character line in `compactSheet`'s doc are
+  wrapped. No comment line in the header block is over 120 now.
+
+### 4. The look against main
+
+- **Frozen backdrop** (`scripts/look.mjs`): Stone, Industrial and Future, camera home and mid, moving layers hidden. It
+  ran at 844x390 and 1280x720, plain and with sky skins and the clouds lifted into view. 24 of 24 frames are
+  pixel-identical to main.
+- **Live** (`scripts/live.mjs`): Home (returning profile) and the G7 mirror at Stone (tick 400), Medieval (5,600) and
+  Industrial (10,900), at both sizes. Sheets: `shots/live-pairs-844.png` and `shots/live-pairs-1280.png`.
+  - Same layout, art and HUD.
+  - The differences are the camera's place and animation from wall-clock frames, and the generated player name.
+  - No console errors. No drop-3 or founder chunk requested.
+
+### 5. Gates on the merge
+
+- `npm run typecheck`: exit 0. `npm run lint`: exit 0.
+- `npx vitest run src/render src/visuals src/audio tests/integrity` (load 34): 169 files, 5,813 passed and 1 skipped.
+  - 5 tests hit the 5 s limit: `damageBundles`, `determinism`, `layers`, `lint-rules` and `stakes`.
+  - Those 5 files rerun with `--testTimeout=60000` pass, 34 of 34. None is a file the branch touches.
+- Playwright in Chromium against the merge's preview:
+  - `cloudStrips.spec.ts`: 1 of 1 passes.
+  - `memory.spec.ts`: 4 of 4 pass (12.1 min), with 0 stand-ins. G7: `bake` 38 MB at the image peak, era sheets at
+    most 8.2 MB. Round 3: `bake` 38 MB, era sheets 13.7 MB. Review 2: `bake` 38 MB. The onboarding stage passes.
+
+### Nits
+
+1. **Two lines in the report are inaccurate.**
+   - The rewritten "Nit 2, no strip for hidden clouds" bullet in `docs/reports/cloud-polish-perf.md` has a
+     169-character line, in a file otherwise wrapped at 120. This is the same kind of slip as nit 3.
+   - "The warning's text is in no file under `dist/assets`" is true of the JS chunks only. The source map
+     `signatureFeel-*.js.map` carries it in its `sourcesContent`, as every map carries its source. "In no chunk" would
+     be exact.
+2. **The two drop-3 dev warnings use two different guards.** `signatureRecipes.ts` still writes
+   `(import.meta as { env?: { DEV?: boolean } }).env?.DEV !== true`. It is dropped from the build too, so nothing
+   ships, but the overlay's is now the plain `import.meta.env.DEV` that the rest of `src` uses. Optional: align them.
+3. **`seenOn` restates the cloud alpha rule.** It is not derived from the alpha `rebuildAmbient` sets just below it. As
+   section 1 shows, a mismatch can only cost a bake or keep a strip, never hide a visible cloud. A short note at the
+   alpha line, or deriving both from one helper, would keep them together. Optional.
+
+### Housekeeping
+
+- Worktrees `rev7/ppn2/mrg` and `rev7/ppn2/main` and their builds were removed. The preview servers (5571, 5572) and
+  the dev server (5573) were stopped by PID.
+- The mutation edit and the review's untracked config files were removed before the gates or at the end. `git status`
+  in the merge was clean apart from them.
+- Nothing was written in `wt-orch-check`. The dev server used its own Vite cache under `rev7/ppn2/vitecache` (removed).
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f. The three remaining nits are optional. DONE POLISH-PERF.
