@@ -581,6 +581,8 @@ async function reviewTwo(page: Page): Promise<void> {
   // each age's preview stage goes live (the diorama leases the age's base, turrets, scene and ground)
   const live = (testid: string, age: string) =>
     expect.poll(async () => page.evaluate(([t, a]) => document.querySelector(`[data-testid="${t}"][data-age="${a}"][data-live="true"]`) !== null, [testid, age] as const), { timeout: 45_000, intervals: [250] }).toBe(true);
+  // item 61: Bases and Backdrops are segments of the Battlefield group
+  await page.getByTestId('group-battlefield').first().click();
   await page.getByTestId('tab-bases').first().click();
   for (const age of AGES) {
     await page.getByTestId(`age-tab-${age}`).first().click();

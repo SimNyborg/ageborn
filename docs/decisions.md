@@ -7280,3 +7280,23 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61: Customize in four groups (I61-P6, 2026-12-27)
+
+- **Groups and segments.** Customize's eight tabs become four groups: General, Troops, Battlefield (Bases, Backdrops,
+  Flags, Decorations) and Emotes (Emotes, Quotes). The segments use the existing pill `Tabs`, not `Segmented`, because
+  the NEW dot (a tab badge) and a test id per option are needed and `Segmented` has neither. The map lives in
+  `customize/groups.ts`; the router's `CustomizeTab` ids are unchanged, so every deep link lands on its segment.
+- **Where the segment row sits.** First built as a full-width row under the group tabs, it pushed the preview stage and
+  the emote wheel under the tab bar at 844 x 390. It now heads the list column (`MockLayout`, through
+  `SegmentContext`), so the preview keeps the height it had; only the list column is 56 px shorter, and it already
+  scrolled in Backdrops, Emotes and Quotes. Under 760 px the segments drop their icons and keep their words, so all
+  four fit at 667 px.
+- **Which segment opens.** A group opens on the segment it showed last on this visit, else on the first segment with
+  NEW items (so a dot leads to its item in one tap), else on its first.
+- **General.** Part tabs are compact (icon over a 12 px label) in a strip with edge fades like the shared `Tabs`; the
+  selected tab of a deep link ("Banner & title") scrolls into view. Undo shows only after a change. Shuffle shows its
+  word, icon over label, so it stays clear of the portrait frame at 844 and 667 px.
+- **Not changed: the age row in Bases and Backdrops.** Those two segments keep their age tabs, so their chrome stays 21
+  at 844 x 390 (plan target 13 counted groups, segments and tab bar only). A stepper like P4's Army stepper would cut 6
+  controls but take up to seven taps to reach the Cosmic Age while browsing skins; left as a question for the lead.

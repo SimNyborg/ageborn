@@ -19,9 +19,15 @@ const calls = (name: string) => m!.log.calls.filter((c) => c.name === name).map(
 const cust = (tab: string) => mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
 describe('Customize: collections (A18.9.4)', () => {
-  it('shows every tab and the completion over skins and collections', () => {
+  it('shows the four groups, the segments of each group, and the completion over skins and collections', () => {
     m = cust('troops');
-    for (const tab of ['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes']) expect(m.q(`[data-testid="tab-${tab}"]`), tab).not.toBeNull();
+    // item 61 (finding 10): four groups in place of eight tabs
+    expect(m.qa('[data-testid="cust-groups"] [role="tab"]').map((e) => e.getAttribute('data-testid'))).toEqual(['group-general', 'group-troops', 'group-battlefield', 'group-emotes']);
+    expect(m.q('[data-testid="cust-seg"]')).toBeNull();
+    m.click('[data-testid="group-battlefield"]');
+    for (const tab of ['bases', 'backdrops', 'flags', 'decorations']) expect(m.q(`[data-testid="tab-${tab}"]`), tab).not.toBeNull();
+    m.click('[data-testid="group-emotes"]');
+    for (const tab of ['emotes', 'quotes']) expect(m.q(`[data-testid="tab-${tab}"]`), tab).not.toBeNull();
     expect(text(m.q('[data-testid="cust-total"]')!)).toMatch(/^\d+\/\d+ found$/);
     // The per-collection counts live on each collection's own tab (review 9: not on Troops).
     expect(m.q('[data-testid="cosmetic-completion"]')).toBeNull();
@@ -351,24 +357,56 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
   };
   const open = (tab: string, ...keys: string[]) => mount({ save: withFresh(...keys), routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
-  it('a tab holding NEW items wears a dot; opening it marks them seen, and the cards keep their pip for this visit', () => {
+  it('a group and the segment holding NEW items wear a dot; opening the segment marks them seen, and the cards keep their pip for this visit', () => {
     m = open('troops', 'emote.clap', 'baseSkin.rose_keep');
-    expect(m.q('[data-testid="tab-new-emotes"]')).not.toBeNull();
-    expect(m.q('[data-testid="tab-new-bases"]')).not.toBeNull();
-    expect(m.q('[data-testid="tab-new-flags"]')).toBeNull();
+    expect(m.q('[data-testid="group-new-emotes"]')).not.toBeNull();
+    expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
+    expect(m.q('[data-testid="group-new-general"]')).toBeNull();
     expect(calls('markCosmeticsSeen')).toEqual([]);
-    m.click('[data-testid="tab-emotes"]');
+    // the Emotes group opens on its segment with NEW items, which marks them seen
+    m.click('[data-testid="group-emotes"]');
+    expect(m.q('[data-testid="tab-emotes"]')!.getAttribute('aria-selected')).toBe('true');
     expect(calls('markCosmeticsSeen')).toEqual([['emote.clap']]);
     expect(m.save.value.cosmetics.fresh).toEqual(['baseSkin.rose_keep']);
+    expect(m.q('[data-testid="group-new-emotes"]')).toBeNull();
     expect(m.q('[data-testid="tab-new-emotes"]')).toBeNull();
     expect(m.q('[data-testid="new-emote.clap"]')).not.toBeNull();
     expect(m.q('[data-testid="new-emote.heart"]')).toBeNull();
     // away and back: still NEW for this visit, and nothing more to mark
-    m.click('[data-testid="tab-flags"]');
+    m.click('[data-testid="tab-quotes"]');
     m.click('[data-testid="tab-emotes"]');
     expect(m.q('[data-testid="new-emote.clap"]')).not.toBeNull();
     expect(calls('markCosmeticsSeen')).toHaveLength(1);
-    expect(m.q('[data-testid="tab-new-bases"]')).not.toBeNull();
+    // Battlefield still holds the NEW base: its group dot, and in the group the Bases segment's dot
+    expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
+    m.click('[data-testid="group-battlefield"]');
+    expect(m.q('[data-testid="tab-bases"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="tab-new-flags"]')).toBeNull();
+  });
+
+  it('a group opens on the segment it showed last on this visit; a deep link opens its segment inside its group', () => {
+    m = cust('flags');
+    expect(m.q('[data-testid="group-battlefield"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="tab-flags"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="cust-flags"]')).not.toBeNull();
+    m.click('[data-testid="tab-decorations"]');
+    m.click('[data-testid="group-troops"]');
+    expect(m.q('[data-testid="cust-troops"]')).not.toBeNull();
+    m.click('[data-testid="group-battlefield"]');
+    expect(m.q('[data-testid="tab-decorations"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="cust-decorations"]')).not.toBeNull();
+    // a group never opened on this visit starts on its first segment
+    m.click('[data-testid="group-emotes"]');
+    expect(m.q('[data-testid="tab-emotes"]')!.getAttribute('aria-selected')).toBe('true');
+    m.unmount();
+    m = cust('quotes');
+    expect(m.q('[data-testid="group-emotes"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="tab-quotes"]')!.getAttribute('aria-selected')).toBe('true');
+    m.unmount();
+    // the old "Banner & title" id opens General on the Banner slot
+    m = cust('look');
+    expect(m.q('[data-testid="group-general"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(m.q('[data-testid="gen-tab-banner"]')!.getAttribute('aria-selected')).toBe('true');
   });
 
   it('a NEW base skin opens the Bases tab on its age', () => {
@@ -383,6 +421,8 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     const save = withFresh('scene.bronze_city_siege', 'scene.zeppelin_docks');
     save.cosmetics.owned = [...save.cosmetics.owned, 'scene.bronze_city_siege', 'scene.zeppelin_docks'];
     m = mount({ save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
+    expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
+    m.click('[data-testid="group-battlefield"]');
     expect(m.q('[data-testid="tab-new-backdrops"]')).not.toBeNull();
     m.click('[data-testid="tab-backdrops"]');
     // the tab opens on the newest NEW scene's age and marks only that page seen
@@ -412,7 +452,8 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     const save = withFresh(`backdrop.${sky.id}`);
     save.cosmetics.owned = [...save.cosmetics.owned, `backdrop.${sky.id}`];
     m = mount({ save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
-    m.click('[data-testid="tab-backdrops"]');
+    // the Battlefield group opens on Backdrops, its one segment with NEW items
+    m.click('[data-testid="group-battlefield"]');
     expect(calls('markCosmeticsSeen')).toEqual([[`backdrop.${sky.id}`]]);
     expect(m.q('[data-testid="tab-new-backdrops"]')).toBeNull();
     expect(m.q('[data-testid^="age-new-"]')).toBeNull();
@@ -420,8 +461,9 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
 
   it('a key the save does not own or the content does not know lights no dot and is never marked', () => {
     m = open('troops', 'emote.wow', 'emote.not_in_any_content');
+    expect(m.q('[data-testid="group-new-emotes"]')).toBeNull();
+    m.click('[data-testid="group-emotes"]');
     expect(m.q('[data-testid="tab-new-emotes"]')).toBeNull();
-    m.click('[data-testid="tab-emotes"]');
     expect(calls('markCosmeticsSeen')).toEqual([]);
     expect(m.q('[data-testid="new-emote.wow"]')).toBeNull();
   });

@@ -27,6 +27,7 @@ import type { ActionResult, CosmeticEquipPatch } from '../services';
 import { DamageToggle, type CrumbleStage } from './DamageToggle';
 import { EmoteFace, EmoteStage, WheelEmote } from './EmotePreview';
 import { freshAge, freshAges, freshKeysOfAge, useFresh } from './fresh';
+import { useSegmentRow } from './groups';
 import { BaseMock, PreviewStage, shownBaseKey } from './PreviewStage';
 
 export { BaseMock };
@@ -467,13 +468,22 @@ function PlainCard(p: { on: boolean; testid: string; name: string; onClick: () =
  * stage shows (the desktop layout pass: the column under the preview was empty).
  */
 function MockLayout(p: { mock: ComponentChildren; info?: ComponentChildren; children: ComponentChildren; testid: string; wide?: boolean }) {
+  // item 61: the group's segment row (Bases ... Decorations, Emotes and Quotes) heads the list column
+  const seg = useSegmentRow();
   return (
     <div class={`cos-split${p.wide ? ' cos-split--wide' : ''}`} data-testid={p.testid}>
       <div class="cos-split__mock">
         {p.mock}
         {p.info ? <div class="cos-split__info">{p.info}</div> : null}
       </div>
-      <div class="cos-split__list">{p.children}</div>
+      <div class="cos-split__list">
+        {seg ? (
+          <div class="cust-seg" data-testid="cust-seg">
+            {seg}
+          </div>
+        ) : null}
+        {p.children}
+      </div>
     </div>
   );
 }

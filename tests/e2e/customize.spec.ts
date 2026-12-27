@@ -85,9 +85,19 @@ async function ready(page: Page): Promise<void> {
   await expect(page.getByTestId('play').first()).toBeVisible({ timeout: 30_000 });
 }
 
+/** Item 61: the eight collections sit in four groups; a collection of Battlefield or Emotes is a segment in its group. */
+const GROUP: Record<string, string> = { general: 'general', troops: 'troops', bases: 'battlefield', backdrops: 'battlefield', flags: 'battlefield', decorations: 'battlefield', emotes: 'emotes', quotes: 'emotes' };
+
+/** Opens a Customize collection: its group, then its segment when the group has several. */
+async function pickTab(page: Page, tab: string): Promise<void> {
+  const group = GROUP[tab] ?? tab;
+  await page.getByTestId(`group-${group}`).click();
+  if (group !== tab || group === 'emotes') await page.getByTestId(`tab-${tab}`).click();
+}
+
 async function openCustomize(page: Page, tab: string): Promise<void> {
   await page.getByTestId('tab-customize').first().click();
-  await page.getByTestId(`tab-${tab}`).click();
+  await pickTab(page, tab);
   await expect(page.locator('#cust-panel')).toBeVisible({ timeout: 30_000 });
 }
 
@@ -228,7 +238,7 @@ test.describe('Customize item detail', () => {
     await page.waitForTimeout(600);
     expect(await loops()).toEqual([]);
     for (const tab of ['decorations', 'quotes', 'general']) {
-      await page.getByTestId(`tab-${tab}`).click();
+      await pickTab(page, tab);
       await page.waitForTimeout(600);
       expect(await loops(), tab).toEqual([]);
     }

@@ -130,6 +130,26 @@
   animation: ui-fade 200ms var(--ui-ease-out) both;
 }
 
+/* Item 61 (finding 10): a group of several collections (Battlefield, Emotes) shows them as a segment row, the
+   existing pill tabs with icon and label, at the top of the list column; the preview beside it keeps its height. */
+.cust-seg {
+  margin: 0 0 8px;
+}
+.cust-seg .ui-tab__badge {
+  top: -2px;
+  right: -2px;
+}
+/* Narrow phones (under 760 px): the list column is too narrow for four icons and labels, so the segments keep their
+   words and drop the icon (U9's label is the part that carries the meaning). */
+@container ui-root (max-width: 759px) {
+  .cust-seg .ui-tab__icon {
+    display: none;
+  }
+  .cust-seg .ui-tab {
+    padding: 0 10px;
+  }
+}
+
 .cos-img {
   display: block;
   width: 100%;

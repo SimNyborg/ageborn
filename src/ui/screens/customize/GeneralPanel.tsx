@@ -3,10 +3,11 @@
  * a cartoon General and picks the profile frame, banner and title, all as picture tiles.
  *
  * - Left: the live preview (blinks and breathes) on the chosen banner, with the name and title ribbon.
- * - Right: slot tabs (icon plus label), a colour row for tinted slots and a grid of tiles. An owned
- *   part shows on the General and equips at once (U14: Undo puts the last look back). A locked
- *   wearable shows its rarity and how it is earned; tapping it tries it on in the preview only. No
- *   price and no buy (owner request 2026-10-07: no "never sold" slogan either).
+ * - Right: slot tabs (icon over a short label, item 61), a colour row for tinted slots and a grid of
+ *   tiles. An owned part shows on the General and equips at once (U14: Undo, shown after a change,
+ *   puts the last look back). A locked wearable shows its rarity and how it is earned; tapping it
+ *   tries it on in the preview only. No price and no buy (owner request 2026-10-07: no "never sold"
+ *   slogan either). Shuffle keeps its word on the stage.
  * - The same panel opens from Profile's pencil (a cross-tab jump; Back returns to Profile, U4).
  */
 import './general.css';
@@ -14,12 +15,12 @@ import { bannerNameKey, frameNameKey, rarityNameKey, titleNameKey } from '@/cont
 import type { AvatarPartDef, Content } from '@/content/types';
 import type { AvatarSlot, AvatarTint, CardId } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { accessoryCrop, AvatarLookView, loadWearableArt, randomStarterLook, resolveLook, type AvatarCrop, type ResolvedLook } from '../../components/Avatar';
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
 import { founderSpecial, isFounderTitle } from '../founder/lazy';
 import { TINTS } from '../../components/avatar/palette';
-import { IconButton } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
 import { CardArt } from '../../components/CardTile';
 import { CheckIcon, LockIcon, RARITY_COLOR, RarityGem, RefreshIcon, UndoIcon } from '../../components/icons';
 import { useUi } from '../context';
@@ -125,6 +126,8 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
     apply({ ...next.parts, ...keep }, next.tints);
   };
 
+  const { strip, fade } = useEdgeFade();
+
   const frame = s.profile.frame;
   const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
   const avatar = (
@@ -178,12 +181,15 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
           </p>
         )}
         <div class="gen-stage__tools">
-          <IconButton icon={<UndoIcon size={22} />} label={t('avatar.ui.undo')} onClick={undo} disabled={history.length === 0} testid="gen-undo" />
-          <IconButton icon={<RefreshIcon size={22} />} label={t('avatar.ui.shuffle')} onClick={shuffle} testid="gen-shuffle" />
+          {/* Item 61: Undo shows once there is something to undo; Shuffle keeps its word (U9). */}
+          {history.length > 0 ? <IconButton icon={<UndoIcon size={22} />} label={t('avatar.ui.undo')} onClick={undo} class="gen-undo" testid="gen-undo" /> : <span />}
+          <Button kind="secondary" size="s" icon={<RefreshIcon size={20} />} onClick={shuffle} class="gen-shuffle" testid="gen-shuffle">
+            {t('avatar.ui.shuffle')}
+          </Button>
         </div>
       </div>
       <div class="gen-edit">
-        <div class="gen-tabs" role="tablist" aria-label={t('avatar.ui.look')}>
+        <div ref={strip} class="gen-tabs" role="tablist" aria-label={t('avatar.ui.look')} data-testid="gen-tabs" data-fade-start={fade.start ? '' : undefined} data-fade-end={fade.end ? '' : undefined}>
           {[...LOOK_TABS, ...PROFILE_TABS].map((x) => (
             <button
               key={x}
@@ -233,6 +239,34 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
       </div>
     </div>
   );
+}
+
+/** The part strip's edge fades (item 61): each side that has more tabs fades out, as the shared Tabs strip does. */
+function useEdgeFade() {
+  const strip = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  useLayoutEffect(() => {
+    const box = strip.current;
+    if (!box) return;
+    const update = () => {
+      const max = box.scrollWidth - box.clientWidth;
+      const start = max > 1 && box.scrollLeft > 1;
+      const end = max > 1 && box.scrollLeft < max - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+    };
+    // a deep link to a later tab (Profile's "Banner & title") opens with that tab in view, clear of the fade
+    const on = box.querySelector<HTMLElement>('.gen-tab.is-on');
+    if (on && on.offsetLeft + on.offsetWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - 36;
+    update();
+    box.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    ro?.observe(box);
+    return () => {
+      box.removeEventListener('scroll', update);
+      ro?.disconnect();
+    };
+  }, []);
+  return { strip, fade };
 }
 
 function Tile(p: { on: boolean; locked: boolean; trying?: boolean; label: string; rarity?: string; onClick: () => void; testid: string; children: ComponentChildren; wide?: boolean }) {
