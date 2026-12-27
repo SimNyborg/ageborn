@@ -2,7 +2,7 @@
  "frames": {
   "wooden_horse_attack_b_01": {
    "frame": {
-    "x": 2,
+    "x": 588,
     "y": 296,
     "w": 298,
     "h": 275
@@ -26,8 +26,8 @@
   },
   "wooden_horse_attack_b_01_team": {
    "frame": {
-    "x": 930,
-    "y": 575,
+    "x": 476,
+    "y": 851,
     "w": 227,
     "h": 236
    },
@@ -50,7 +50,7 @@
   },
   "wooden_horse_attack_b_02": {
    "frame": {
-    "x": 668,
+    "x": 1254,
     "y": 296,
     "w": 279,
     "h": 272
@@ -74,8 +74,8 @@
   },
   "wooden_horse_attack_b_02_team": {
    "frame": {
-    "x": 1161,
-    "y": 575,
+    "x": 707,
+    "y": 851,
     "w": 219,
     "h": 236
    },
@@ -98,8 +98,8 @@
   },
   "wooden_horse_attack_b_03": {
    "frame": {
-    "x": 951,
-    "y": 296,
+    "x": 2,
+    "y": 576,
     "w": 264,
     "h": 271
    },
@@ -122,8 +122,8 @@
   },
   "wooden_horse_attack_b_03_team": {
    "frame": {
-    "x": 1384,
-    "y": 575,
+    "x": 930,
+    "y": 851,
     "w": 220,
     "h": 234
    },
@@ -170,8 +170,8 @@
   },
   "wooden_horse_attack_b_04_team": {
    "frame": {
-    "x": 1730,
-    "y": 296,
+    "x": 781,
+    "y": 576,
     "w": 208,
     "h": 245
    },
@@ -218,8 +218,8 @@
   },
   "wooden_horse_attack_b_05_team": {
    "frame": {
-    "x": 1219,
-    "y": 296,
+    "x": 270,
+    "y": 576,
     "w": 241,
     "h": 253
    },
@@ -242,7 +242,7 @@
   },
   "wooden_horse_attack_b_06": {
    "frame": {
-    "x": 304,
+    "x": 890,
     "y": 296,
     "w": 360,
     "h": 272
@@ -266,8 +266,8 @@
   },
   "wooden_horse_attack_b_06_team": {
    "frame": {
-    "x": 1608,
-    "y": 575,
+    "x": 1154,
+    "y": 851,
     "w": 292,
     "h": 233
    },
@@ -314,8 +314,8 @@
   },
   "wooden_horse_attack_b_07_team": {
    "frame": {
-    "x": 1464,
-    "y": 296,
+    "x": 515,
+    "y": 576,
     "w": 262,
     "h": 249
    },
@@ -340,16 +340,16 @@
    "frame": {
     "x": 895,
     "y": 2,
-    "w": 282,
-    "h": 283
+    "w": 289,
+    "h": 276
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 197,
-    "w": 282,
-    "h": 283
+    "y": 204,
+    "w": 289,
+    "h": 276
    },
    "sourceSize": {
     "w": 684,
@@ -362,18 +362,18 @@
   },
   "wooden_horse_attack_alt_01_team": {
    "frame": {
-    "x": 2,
-    "y": 575,
-    "w": 228,
-    "h": 244
+    "x": 993,
+    "y": 576,
+    "w": 233,
+    "h": 238
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 244,
-    "y": 212,
-    "w": 228,
-    "h": 244
+    "y": 218,
+    "w": 233,
+    "h": 238
    },
    "sourceSize": {
     "w": 684,
@@ -386,18 +386,18 @@
   },
   "wooden_horse_attack_alt_02": {
    "frame": {
-    "x": 1181,
+    "x": 1188,
     "y": 2,
-    "w": 282,
-    "h": 283
+    "w": 289,
+    "h": 276
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 197,
-    "w": 282,
-    "h": 283
+    "y": 204,
+    "w": 289,
+    "h": 276
    },
    "sourceSize": {
     "w": 684,
@@ -410,18 +410,18 @@
   },
   "wooden_horse_attack_alt_02_team": {
    "frame": {
-    "x": 234,
-    "y": 575,
-    "w": 228,
-    "h": 244
+    "x": 1230,
+    "y": 576,
+    "w": 233,
+    "h": 238
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 244,
-    "y": 212,
-    "w": 228,
-    "h": 244
+    "y": 218,
+    "w": 233,
+    "h": 238
    },
    "sourceSize": {
     "w": 684,
@@ -434,18 +434,18 @@
   },
   "wooden_horse_attack_alt_03": {
    "frame": {
-    "x": 1467,
-    "y": 2,
-    "w": 282,
-    "h": 283
+    "x": 2,
+    "y": 296,
+    "w": 289,
+    "h": 276
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 197,
-    "w": 282,
-    "h": 283
+    "y": 204,
+    "w": 289,
+    "h": 276
    },
    "sourceSize": {
     "w": 684,
@@ -458,18 +458,18 @@
   },
   "wooden_horse_attack_alt_03_team": {
    "frame": {
-    "x": 466,
-    "y": 575,
-    "w": 228,
-    "h": 244
+    "x": 2,
+    "y": 851,
+    "w": 233,
+    "h": 238
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 244,
-    "y": 212,
-    "w": 228,
-    "h": 244
+    "y": 218,
+    "w": 233,
+    "h": 238
    },
    "sourceSize": {
     "w": 684,
@@ -482,18 +482,18 @@
   },
   "wooden_horse_attack_alt_04": {
    "frame": {
-    "x": 1753,
-    "y": 2,
-    "w": 282,
-    "h": 283
+    "x": 295,
+    "y": 296,
+    "w": 289,
+    "h": 276
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 197,
-    "w": 282,
-    "h": 283
+    "y": 204,
+    "w": 289,
+    "h": 276
    },
    "sourceSize": {
     "w": 684,
@@ -506,18 +506,18 @@
   },
   "wooden_horse_attack_alt_04_team": {
    "frame": {
-    "x": 698,
-    "y": 575,
-    "w": 228,
-    "h": 244
+    "x": 239,
+    "y": 851,
+    "w": 233,
+    "h": 238
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 244,
-    "y": 212,
-    "w": 228,
-    "h": 244
+    "y": 218,
+    "w": 233,
+    "h": 238
    },
    "sourceSize": {
     "w": 684,
@@ -581,15 +581,15 @@
   "image": "wooden_horse.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 824
+   "w": 1536,
+   "h": 1092
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.wooden_horse",
    "name": "Wooden Horse",
    "heightLu": 104,
-   "widthLu": 108.5,
+   "widthLu": 111.0,
    "pxPerLu": 2.46,
    "feetPx": [
     384,
@@ -717,24 +717,24 @@
      "anchorsLu": {
       "nose": [
        [
-        52.0,
-        76.3
+        54.4,
+        72.6
        ],
        [
-        52.0,
-        76.3
+        54.4,
+        72.6
        ],
        [
-        52.0,
-        76.3
+        54.4,
+        72.6
        ],
        [
-        52.0,
-        76.3
+        54.4,
+        72.6
        ],
        [
-        52.0,
-        76.3
+        54.4,
+        72.6
        ]
       ]
      },

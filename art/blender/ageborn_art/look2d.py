@@ -319,8 +319,11 @@ def maxrects(images, pad=2, shelf=None):
             if best is None or score(width, height) < best[0]:
                 best = (score(width, height), width, height, _maxrects(sizes, width, height, pad, key))
     if shelf is not None:
-        sh, spos = shelf(images)
-        if best is None or score(*sh.size) <= best[0]:
+        try:
+            sh, spos = shelf(images)
+        except ValueError:      # the shelf packer cannot fit them in 4096 x 4096 but MaxRects may (item 57: Hydra)
+            sh = None
+        if sh is not None and (best is None or score(*sh.size) <= best[0]):
             return sh, spos
     if best is None:
         raise ValueError(f"frames do not fit a 4096 x 4096 sheet ({len(images)} frames)")

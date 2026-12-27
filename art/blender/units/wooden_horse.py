@@ -10,7 +10,8 @@ sandstone lambda, a bronze-capped nose (the ram), a big painted eye with a carto
 tail. Two hatches in its flank open to show helmeted spearmen with team crests.
 
 Animation (cartoon kit v2, heavy timing; vehicle rig like the Battering Ram):
-  idle    a hatch creaks open and a spearman peeks out and blinks, the tail sways
+  idle    moves.idle_v3 keys (item 57 C4, idle.medium): the hull settles on its axles, the neck nodding a beat
+          late; on the second breath a hatch creaks open and a spearman peeks out and blinks, the tail sways
   walk    walk v3 at ground speed (ANIM_SPEC G6 wheeled, card 45 x 1.25 = 56.25 lu/s): four-spoked
           wheels turning 2 spoke spacings per 614 ms cycle (22.5 degrees a frame), one bump per cycle
           with a pitch, the head nodding a frame late, dust kicked up behind the rear wheels
@@ -21,9 +22,12 @@ Animation (cartoon kit v2, heavy timing; vehicle rig like the Battering Ram):
   attack  ROCK AND BUTT: the horse rocks back onto its rear wheels (the front wheels lift, the
           head rears, held extreme), then lurches forward and slams its bronze nose into the
           target (impact lines, dust, the planks rattle); the hatch spearmen hold on
-  hit     vehicle: a bounce, the hatches slam shut
-  die     wreck: a front wheel pops off, the hull sags and splits, the hatches burst open and
-          two hoplites leap out (they become the two summoned Hoplites)
+  hit     vehicle, heavy (C3): a bounce a step late, the hatches slam shut
+  die     wreck on the vehicle table (C12, C10): a hop, the near front wheel pops off and rolls on ahead, the
+          horse pitches forward onto its chassis and its neck slumps forward with the head hanging low while the
+          hull sags; the
+          hatches burst open and two hoplites leap out (they become the two summoned Hoplites). The War
+          Chariot tips onto its side; the horse goes nose first
 """
 import math
 
@@ -389,12 +393,15 @@ def _crew(step=None, brace=0.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    op = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][f]
-    pose = merge({"hull": dict(squash(0.012 * c), z=0.4 * c), "neck": {"r": 1.5 * c}},
-                 _hatch(1, op, 0.0, op), _hatch(0), _crew(brace=0.2))
-    if f == 3:
+    # item 57 C4 (the idle_v3 keys on the idle.medium table): the hull settles on its axles with the crew's breath,
+    # the neck nodding a beat behind; on the second breath a hatch creaks open (keys 3-4) and the spearman peeks out
+    # and blinks (key 4), the tail swaying a beat behind
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    op = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
+    pose = merge({"hull": dict(squash(-0.012 * c), z=-0.5 * c, r=0.4 * sh), "neck": {"r": -1.5 * c + 1.0 * sh},
+                  "head": {"r": 1.0 * c}, "tail": {"r": [0, 3, 5, -2, 3, -1][f]}},
+                 _hatch(1, op, 0.0, op), _hatch(0), _crew(brace=0.2 + 0.1 * sh))
+    if f == 4:
         pose = merge(pose, {"man1": {"z": 0.6}})
     return pose
 
@@ -524,22 +531,33 @@ def _attack_alt():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the hull takes the blow on its axles a step late and settles slowly (moves.HIT_V2)
+    a = M.HIT_V2["heavy"]["amt"][k]
     pose = merge(_wheels(-8 * a), {
-        "body": dict(squash([-0.08, 0.05, 0.02, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
+        "body": dict(squash(M.HIT_V2["heavy"]["q"][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
         "hull": {"r": 3 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]},
         "neck": {"r": 6 * a}, "head": {"r": 4 * a},
     }, _hatch(0), _hatch(1))
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", mouth=None))
     return pose
 
 
-D_BODY = [dict(x=-2, z=0, r=2, q=-0.06), dict(x=-4, z=5, r=6, q=0.05), dict(x=-6, z=3, r=9, q=0.02),
-          dict(x=-7, z=0, r=10, q=-0.12), dict(x=-7, z=-3, r=11, q=-0.16), dict(x=-7, z=-4, r=11, q=-0.14),
-          dict(x=-7, z=-4, r=11, q=-0.15), dict(x=-7, z=-4, r=11, q=-0.18, s=0.95)]
-D_WHEEL = [(0, 0, 0), (4, 5, -40), (10, 8, -90), (16, 3, -150), (20, -2, -200), (21, -2, -205),
-           (21, -2, -205), (21, -2, -205)]
+# die (item 57 C12, the vehicle table; C10): the wreck that goes nose first. A hop, the near front wheel pops off and
+# rolls on ahead, the horse pitches forward about its rear axle onto its chassis (never more than 30 degrees a step)
+# and its neck slumps forward, the head hanging low, while the hull sags on its planks; the hatches burst open and the two hoplites
+# leap out (the two summoned Hoplites). The War Chariot tips onto its side, the Battering Ram (another age) tips back
+DIE_NAME = "vehicle"
+D_BODY = [dict(x=-1, z=0, r=1, q=-0.06), dict(x=1, z=5, r=-2, q=0.05), dict(x=3, z=3, r=-7, q=0.02),
+          dict(x=4, z=1, r=-11, q=-0.12), dict(x=4, z=1.5, r=-12, q=-0.16), dict(x=4, z=1.5, r=-11.5, q=-0.12),
+          dict(x=4, z=1.5, r=-12, q=-0.15), dict(x=4, z=1.8, r=-12, q=-0.18, s=0.96)]
+D_NECK = [(0, 0), (6, 4), (-4, 0), (-30, -14), (-62, -30), (-56, -26), (-60, -30), (-60, -30)]
+# the front axle snaps: the near wheel pops off and rolls on ahead, the far one a step behind it (body space, so the
+# z rows carry the hull's pitch back out: measured to keep both rims on the ground)
+D_WHEEL = [(0, 0, 0), (6, 5, -40), (14, 8, -100), (24, 18.4, -170), (32, 26.0, -230), (35, 23.2, -245),
+           (36, 26.8, -250), (36, 27.8, -250)]
+D_WHEEL_F = [(0, 0, 0), (0, 0, 0), (4, 6, -40), (10, 15.7, -90), (16, 20.3, -130), (18, 18.0, -140),
+             (18, 20.6, -140), (18, 21.3, -140)]
 # the two hoplites leap out of the hatches: (x, z, r) per step
 D_J0 = [None, None, (-4, 14, 20), (-12, 28, 50), (-22, 22, 70), (-30, 6, 80), (-34, -2, 80), (-34, -2, 80)]
 D_J1 = [None, None, (6, 16, -20), (16, 30, -40), (26, 22, -60), (34, 6, -60), (38, -2, -60), (38, -2, -60)]
@@ -548,10 +566,12 @@ D_J1 = [None, None, (6, 16, -20), (16, 30, -40), (26, 22, -60), (34, 6, -60), (3
 def _die(k):
     b = D_BODY[k]
     wx, wz, wr = D_WHEEL[k]
+    nk, hd = D_NECK[k]
     pose = merge(M.body_about((AXLES[0], 0, 0), x=b["x"], z=b["z"], r=b["r"], q=b["q"], s=b.get("s", 1.0)), {
-        "hull": {"r": [0, 2, 4, 5, 6, 6, 6, 6][k], "z": [0, 0, -1, -3, -5, -5, -5, -5][k]},
-        "neck": {"r": [0, 6, 2, -14, -24, -26, -26, -26][k]}, "head": {"r": [0, 4, 0, -8, -10, -10, -10, -10][k]},
+        "hull": {"z": [0, 0, -1, -3, -5, -5, -5, -5][k]},
+        "neck": {"r": nk}, "head": {"r": hd}, "tail": {"r": [0, 10, 18, 12, -6, -2, -4, -4][k]},
         "wheel_fn": {"x": wx, "z": wz, "r": wr},
+        "wheel_ff": {"x": D_WHEEL_F[k][0], "z": D_WHEEL_F[k][1], "r": D_WHEEL_F[k][2]},
         "door0": {"rz": -100 if k >= 1 else 0}, "door1": {"rz": -100 if k >= 1 else 0},
     })
     for name, path in (("jump0", D_J0), ("jump1", D_J1)):
@@ -570,16 +590,22 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(45.0, size_lu=14.0, seed=117, puffs=5, spread=1.8),
+              M.ground_dust(-10.0, size_lu=8.0, seed=118, puffs=3, spread=1.0)]}
+    path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
         _attack_alt(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))
