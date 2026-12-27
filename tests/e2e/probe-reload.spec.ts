@@ -1,23 +1,36 @@
 /**
- * TEMPORARY probe (album-crash): CI's WPE WebKit aborts on the second reload of the game page, with or without
- * WebGL, workers or audio. Is it the page at all? Controls: a plain HTML page (routed), the favicon SVG, the game's
- * first screen on a fresh profile, Home reloaded, Home re-visited with goto. Removed before hand-in.
+ * TEMPORARY probe (album-crash): CI's WPE WebKit aborts on the second reload of the game page (fresh profile too),
+ * while a plain page, the favicon and goto of the same URL never do. Which part of the page? Variants serve a changed
+ * index.html, or change the requests. Removed before hand-in.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { pastOnboarding } from './helpers';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 test.describe.configure({ timeout: 300_000 });
 
-const PLAIN = '<!doctype html><html><head><title>plain</title></head><body><h1 id="ok">plain page</h1><script>document.body.append(String(Date.now()))</script></body></html>';
-
-async function settle(page: Page, variant: string): Promise<void> {
-  if (variant === 'home' || variant === 'goto') await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 30_000 });
-  else if (variant === 'plain') await expect(page.locator('#ok')).toBeVisible({ timeout: 30_000 });
-  else await page.waitForLoadState('load');
+async function serveIndex(page: Page, edit: (html: string) => string): Promise<void> {
+  await page.route(/\/ageborn\/(\?.*)?$/, async (r: Route) => {
+    const res = await r.fetch({ headers: { ...r.request().headers(), 'if-none-match': '', 'if-modified-since': '' } });
+    await r.fulfill({ response: res, body: edit(await res.text()), headers: { ...res.headers(), 'cache-control': 'no-store' } });
+  });
 }
 
-for (const variant of ['plain', 'svg', 'title', 'home', 'goto'] as const) {
-  test(`reload probe ${variant}`, async ({ page, baseURL }) => {
+const VARIANTS: Record<string, (page: Page) => Promise<void>> = {
+  title: async () => {},
+  nojs: (p) => serveIndex(p, (h) => h.replace(/<script type="module"[^>]*><\/script>/g, '').replace(/<link rel="modulepreload"[^>]*>/g, '')),
+  nopreload: (p) => serveIndex(p, (h) => h.replace(/<link rel="modulepreload"[^>]*>/g, '')),
+  indexonly: (p) => serveIndex(p, (h) => h),
+  no304: (p) =>
+    p.route('**/ageborn/**', async (r) => {
+      const h = { ...r.request().headers() };
+      delete h['if-none-match'];
+      delete h['if-modified-since'];
+      await r.continue({ headers: h });
+    }),
+  nocaches: (p) => p.addInitScript('try { Object.defineProperty(window, "caches", { value: undefined, configurable: true }); } catch {}'),
+};
+
+for (const [variant, setup] of Object.entries(VARIANTS)) {
+  test(`reload probe ${variant}`, async ({ page }) => {
     const name = `${variant} r${test.info().repeatEachIndex}`;
     let crashed = -1;
     let i = 0;
@@ -26,19 +39,15 @@ for (const variant of ['plain', 'svg', 'title', 'home', 'goto'] as const) {
       console.log(`[reload] ${name} CRASH on reload ${i}`);
     });
     await page.setViewportSize({ width: 844, height: 390 });
-    if (variant === 'plain') {
-      await page.route('**/plain.html', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: PLAIN }));
-      await page.goto(`${baseURL}plain.html`);
-    } else if (variant === 'svg') await page.goto('./favicon.svg');
-    else if (variant === 'title') await page.goto('./');
-    else await pastOnboarding(page);
-    await settle(page, variant);
-    for (i = 1; i <= 6 && crashed < 0; i++) {
-      await page.waitForTimeout(1_500);
+    await setup(page);
+    await page.goto('./');
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(3_000);
+    for (i = 1; i <= 4 && crashed < 0; i++) {
       try {
-        if (variant === 'goto') await page.goto('./');
-        else await page.reload();
-        await settle(page, variant);
+        await page.reload();
+        await page.waitForLoadState('load');
+        await page.waitForTimeout(3_000);
       } catch (e) {
         console.log(`[reload] ${name} step ${i} threw ${String(e).slice(0, 100)}`);
         break;
