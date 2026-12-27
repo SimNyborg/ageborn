@@ -323,6 +323,38 @@ describe('A4 deaths with weight', () => {
     s.view.render(1, 1000 / 60);
     expect(vb.destroyed).toBe(true);
   });
+
+  it("settles the body back in depth only as the view's die clip falls (WP4 request death-fling-lift), the x travel at once", () => {
+    const s = setup();
+    const { b, vb } = duel(s);
+    let share: number | null = 0;
+    (vb as unknown as { settleShare(): number | null }).settleShare = () => share;
+    const drawn = (): number => (vb.lastPose?.x ?? 0) + (vb.offsets.at(-1) ?? 0);
+    const before = drawn();
+    const rowY = (): number => (vb.lastPose?.y ?? 0) - (s.art.views[0]!.lastPose?.y ?? 0);
+    const y0 = rowY();
+    b.hp = 0;
+    b.mode = 'dying';
+    s.view.onEvents([hitEv({ damage: 40_000 }), { e: 'died', tick: 10, id: 2, side: 1, card: 'bonker', killerId: 1, killerCard: 'bonker', killerKind: 'unit', killerSide: 0, bountyGold: 0, bountyXp: 0, x: 517_000 } as SimEvent]);
+    for (let i = 0; i < 30; i++) s.view.render(1, 1000 / 60);
+    // still in its stagger: the blow's travel along x has happened, the depth settle waits
+    expect(drawn() - before).toBeGreaterThan(18);
+    expect(rowY() - y0).toBeCloseTo(0, 6);
+    // into its fall: the settle eases in and out (a smoothstep: a quarter in, 1.25 of its 8 lu; halfway, 4)
+    share = 0.25;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-1.25, 6);
+    share = 0.5;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-4, 6);
+    share = 1;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-8, 6);
+    // a view with no fall to wait for (null) settles on the battle view's own ease, as before
+    share = null;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-8, 1);
+  });
 });
 
 describe('item 57 C11: a dead flyer falls and crashes', () => {

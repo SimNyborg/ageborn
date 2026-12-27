@@ -127,7 +127,11 @@ import {
   crashRock,
   crashTip,
   deathFade,
+  deathFallMs,
   deathGroundMs,
+  DEATH_SETTLE_MIN_MS,
+  deathOwnAir,
+  deathThrowLift,
   deathLanding,
   deathStyle,
   fallShape,
@@ -242,6 +246,11 @@ export interface AtlasClipMeta {
   hideUnitAtMs?: number;
   /** Die only (optional, a later art pass): when the body meets the ground (ms); else `deathGroundMs` estimates it. */
   groundAtMs?: number;
+  /** Die only (motion v2): the step that meets the ground (its start is `groundAtMs`). */
+  contactStep?: number;
+  /** Die only (the D8 flyer table, optional elsewhere): the first falling step and its start (ms); `deathFallMs` reads them. */
+  fallFromStep?: number;
+  fallFromMs?: number;
 }
 
 /** The `meta.ageborn` block written by the art pipeline. */
@@ -1879,8 +1888,9 @@ class AtlasUnitView implements UnitView {
   /**
    * A4: the weighted death (`dieWith`), or null on the old path (`play('die')`: the cartoon poof hides the body).
    * Times are the die track's (animation ms); `sq` and `alpha` persist through a hitstop like the other offsets.
+   * `fallAt`: where the body leaves its stand (`deathFallMs`); a throw's arc and the depth settle run from it to `landAt`.
    */
-  private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean; fall: FlyerFall | null; tip: boolean } | null = null;
+  private death: { dir: 1 | -1; style: DeathStyle; fallAt: number; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean; fall: FlyerFall | null; tip: boolean } | null = null;
   /** Item 57 C11: a crashed wreck's tip about its nose (radians, world; about the feet, after the other rotations). */
   private feetRot = 0;
   /** C11: the death clip ends nose-down (by the list, `endsNoseDown`). */
@@ -2657,7 +2667,11 @@ class AtlasUnitView implements UnitView {
 
   /**
    * A4 (duck-typed): death with weight. The die clip plays (a thrown body a little faster, a heavy one slower); a light
-   * or medium body under a heavy blow is thrown up along the fall before it lands, everything else crumples; on the
+   * or medium body under a heavy blow is thrown up along the fall before it lands, everything else crumples. The throw
+   * starts where the clip's body leaves its stand (`deathFallMs`, from its contact and step times), not at the blow, so
+   * the troop is not lifted upright through its stagger and the arc lands on the sheet's own contact; a short arc lifts
+   * less (`deathThrowLift`: one gravity), and a clip that draws its own air (`deathOwnAir`: the blast, the back fall's
+   * launch) keeps the arc's lean but gets no lift on top. On the
    * ground frame (`deathGroundMs`) the body squashes, bounces a little (heavy bodies thud instead) and `onLand` fires;
    * then it lies `lieMs` and sinks and fades over `fadeMs`, and `finished` turns true. Ring, glyph and trim go at
    * once; the contact shadow stays under the body and fades with it. The x travel is the battle view's
@@ -2682,12 +2696,24 @@ class AtlasUnitView implements UnitView {
     if (fall) style = { ...style, fling: false, liftLu: 0, speed: 1, bounceLu: this.reduceMotion ? 0 : CRASH_BOUNCE_LU, squash: CRASH_SQUASH * (this.reduceMotion ? 0.5 : 1) };
     const authored = tr.steps.reduce((a, b) => a + b, 0);
     tr.durationMs = Math.max(1, authored / style.speed);
-    const landAt = fall ? fall.delayMs + fall.ms : deathGroundMs(tr.steps, this.sheet.clips[tr.anim]?.groundAtMs) / style.speed;
+    const meta = this.sheet.clips[tr.anim];
+    const groundMs = deathGroundMs(tr.steps, meta?.groundAtMs, meta?.contactStep);
+    const landAt = fall ? fall.delayMs + fall.ms : groundMs / style.speed;
+    // WP4 request death-fling-lift: the throw and the depth settle wait for the clip's fall (a crash keeps its own timing);
+    // the throw lifts by its airtime (one gravity) and not at all where the clip draws its own air
+    const fallMs = fall ? 0 : deathFallMs(tr.steps, groundMs, meta);
+    const fallAt = Math.min(landAt, fallMs / style.speed);
+    if (style.fling && style.liftLu > 0) {
+      const heightUnits = (this.sheet.heightLu ?? this.def.heightLu) / (this.sheet.luPerUnit || 1);
+      const own = deathOwnAir(tr.frames.map((f) => textureBox(f)), tr.steps, groundMs, heightUnits);
+      style = { ...style, liftLu: own ? 0 : deathThrowLift(style.liftLu, groundMs - fallMs) };
+    }
     this.deathFx = this.deathFx.filter((f) => f.id === 'fx.ko_stars').map((f) => ({ ...f, atMs: f.atMs / style.speed }));
     this.hideAtMs = -1;
     this.death = {
       dir: o.dir < 0 ? -1 : 1,
       style,
+      fallAt,
       landAt,
       lieMs: Math.max(0, Number.isFinite(o.lieMs) ? o.lieMs : 0),
       fadeMs: Math.max(1, Number.isFinite(o.fadeMs) ? o.fadeMs : 300),
@@ -2726,6 +2752,21 @@ class AtlasUnitView implements UnitView {
     return fallShape((tr.t - d.fall.delayMs) / Math.max(1, d.fall.ms));
   }
 
+  /**
+   * WP4 request death-fling-lift (duck-typed, the battle view): how far a dying ground body has settled back in depth,
+   * 0..1 on the view's animation clock: 0 while the die clip still stands (its stagger), rising to 1 from the clip's
+   * fall step (`deathFallMs`) over its fall to the contact, but over at least `DEATH_SETTLE_MIN_MS` (a quick fall
+   * finishes its settle as a short skid after the contact). The battle view settles the body back by it (eased), so a
+   * troop does not glide back upright before it falls. Null without a weighted ground death, or for one that falls at
+   * once (a clip that does not say when it lands): the battle view then eases the settle from the blow, as before.
+   */
+  settleShare(): number | null {
+    const d = this.death;
+    const tr = this.action;
+    if (!d || d.fall || !tr || !(d.fallAt > 0)) return null;
+    return Math.max(0, Math.min(1, (tr.t - d.fallAt) / Math.max(DEATH_SETTLE_MIN_MS, d.landAt - d.fallAt)));
+  }
+
   /** A4: the weighted death at track time `t`: lift and lean of a throw, the landing beat, then lie, sink and fade. */
   private stepDeath(t: number): { y: number; rot: number } {
     const d = this.death;
@@ -2738,7 +2779,9 @@ class AtlasUnitView implements UnitView {
     let rot = 0;
     d.sq = 0;
     if (t < d.landAt) {
-      const u = d.landAt > 0 ? t / d.landAt : 1;
+      // the throw's arc runs from the clip's fall step to its contact (from the blow when the clip falls at once)
+      const span = d.landAt - d.fallAt;
+      const u = span > 0 ? Math.max(0, (t - d.fallAt) / span) : 1;
       if (d.fall) {
         // C11: the nose drops further as the craft gains speed (on top of the die clip's nose-over)
         const f = Math.max(0, Math.min(1, (t - d.fall.delayMs) / Math.max(1, d.fall.ms)));
