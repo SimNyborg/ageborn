@@ -6935,3 +6935,32 @@ Taken as a separate WP2 job on `merge15`, as the orchestrator ruled on push 28, 
   Spear scores 31.2% with the cut against 40.4% without. A likely cause, not yet traced: the charging Spear's reach
   lets its blow land on many ready samurai before their cut does, which spends the cut (rule 4). `cut_brace` reads 68.8% with the cut and 67.8% without, and `cut_shoot` 29.2%
   against 33.0%. These are design findings for the next tuning pass. The sim follows 4.2 as written.
+
+## Item 15: push 29's FIX 1-3 and nits (MERGE15, push 31, 2026-12-27)
+
+The orchestrator's push 29b. It comes after push 30 (SIM-C3), which was already pushed when the review arrived, so
+it is numbered 31.
+- **FIX 1, a correction to the entry "the orchestrator's rulings on push 28" (nit 5).** The samples quoted there were
+  wrong. With `--lane-matches 80` and the default `--matches`, the proxy row "Mono Heavy spam vs tier VII" plays 100
+  matches: 27 wins and 1 draw, 27.5%. The lane row "Mono Heavy vs tier 7" plays 80: 22.5 points, 28.1%.
+- **FIX 2.** `item15-samurai-age.md` follows the rulings outside 4.1 and 4.10 as well: Reed Beds' two samurai (1.3 and
+  the 5.x power table), the Teppo Gunner's range 200 in the roster's range column, 3.3's "Trophy Road charge", 4.6's
+  First Cut and Reach rows and its "no dominant plan" line (which G3 reads), Morning Fog in the Suppress family, the
+  War Fan's riders and `pw_knights` sound, and the named-counters table of the DESIGN text to add.
+- **FIX 3.** `card.foot_samurai.weak` now reads "Reach that strikes first, Heavies that outlast the cut, and a blade that
+  keeps cutting: ..." Each phrase points at a counter's own mechanic: the Pike Pair's reach, the Heavies' HP, and the
+  Lineage Reciter's Focus.
+- **The Pike Pair's third counter is the Castle Lord** (70.9% in the matrix). Overrun walks through small troops
+  without Brace, which is what pikes are, so it reads right. The Rice Steward (62.5%) beats it only by summoning
+  porters, which does not read as a counter. The weak line names all three. G2 on the Samurai age: 57 of 59, with
+  the cut live. The two rows left are the Rice Steward against the Pot Lobber (`front` 30.5% at G2's default 5
+  seeds) and the Castle Lord against the Gate Mallet (Overrun's plain matchup).
+- **Nits.**
+  1. `cutShoot` takes the tell rows' seeds (20 by default), and the test guards each row's shares for a remainder
+     digit on its own.
+  2. `shogunCopy` gains a retired list (Tall Grass, sacred), checked over the age's strings and ids. Setting the
+     shown name back to "Tall Grass" turns it red.
+  3. The stale docs in `tools/exploits.ts`, `tools/signatures/scenarios.ts` and `tools/signatures/firstCut.ts` now
+     call `cut_shoot` a reported tell. The SIM-C3 request is marked as answered and built.
+  4. The report names the Rice Steward row's sample.
+  5. The War Fan's text uses a straight apostrophe.
