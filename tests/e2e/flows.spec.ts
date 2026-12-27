@@ -10,7 +10,10 @@
  * 6. a Skirmish starts and ends via dev fast-forward (6a: the Quick Battle dev route until Skirmish is
  *    wired, docs/requests/wp11-e2e-hooks.md)
  *
- * Plus the visibility pause (C5 #20), which needs a running battle.
+ * Plus the visibility pause (C5 #20), which needs a running battle, and the back trap (ui-plan 2.2, U7): armed on
+ * the first tap, it turns a browser back at Home into "Press back again to leave"; before any tap there is no trap
+ * entry, so two reloads in a row cannot hit CI WebKit's `pushState` reload abort (ALBUM-FU,
+ * `docs/reports/cloud-album-crash.md`).
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fastForward, pastOnboarding, requireFlow, watchPage } from './helpers';
@@ -229,5 +232,86 @@ test.describe('B13 flows', () => {
     if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
     await page.getByTestId('result-home').click();
     await expect(page.locator('[data-screen="home"]')).toBeVisible();
+  });
+});
+
+/** The history's length and whether its current entry is the back trap (`src/ui/history.ts`). */
+function historyNow(page: Page): Promise<{ length: number; trap: boolean }> {
+  return page.evaluate(() => ({ length: history.length, trap: (history.state as { agebornTrap?: boolean } | null)?.agebornTrap === true }));
+}
+
+/** Taps (clicks, without touch) a spot of Home's hub with no control on it, so the tap is only a gesture. */
+async function tapNothing(page: Page, touch: boolean): Promise<void> {
+  const at = await page.evaluate(() => {
+    const hub = document.querySelector('[data-screen="home"]');
+    if (!hub) return null;
+    const r = hub.getBoundingClientRect();
+    for (let fy = 0.1; fy < 0.6; fy += 0.05)
+      for (let fx = 0.3; fx <= 0.7; fx += 0.05) {
+        const x = r.left + r.width * fx;
+        const y = r.top + r.height * fy;
+        if (document.elementFromPoint(x, y) === hub) return { x, y };
+      }
+    return null;
+  });
+  if (!at) throw new Error('no spot on Home without a control on it');
+  if (touch) await page.touchscreen.tap(at.x, at.y);
+  else await page.mouse.click(at.x, at.y);
+}
+
+test.describe('the back trap (ui-plan 2.2, U7; ALBUM-FU)', () => {
+  test('after a tap, a browser back at Home shows "Press back again to leave" and stays', async ({ page, hasTouch }) => {
+    requireFlow('home');
+    test.setTimeout(60_000);
+    const problems = watchPage(page);
+    await pastOnboarding(page);
+    const home = page.locator('[data-screen="home"]');
+    await expect(home).toBeVisible({ timeout: 20_000 });
+    // no trap entry before the first gesture
+    const before = await historyNow(page);
+    expect(before.trap).toBe(false);
+    // the first tap arms it: one entry more; a second tap adds none
+    await tapNothing(page, hasTouch);
+    await expect.poll(() => historyNow(page)).toEqual({ length: before.length + 1, trap: true });
+    await tapNothing(page, hasTouch);
+    expect(await historyNow(page)).toEqual({ length: before.length + 1, trap: true });
+    await expect(home).toBeVisible();
+    await expect(page.getByTestId('meta-ui')).toHaveAttribute('data-base', 'home');
+    const url = page.url();
+    await page.goBack();
+    // a software-rendered WebKit under load can take seconds to run the popstate (G3)
+    await expect(page.getByTestId('toast').filter({ hasText: 'Press back again to leave' })).toBeVisible({ timeout: 15_000 }).catch(async (e: unknown) => {
+      const state = await page
+        .evaluate(() => `base ${document.querySelector<HTMLElement>('[data-testid="meta-ui"]')?.dataset['base'] ?? '?'}, dialogs ${document.querySelectorAll('[role="dialog"]').length}, state ${JSON.stringify(history.state)}, length ${history.length}`)
+        .catch(() => 'page unreadable');
+      throw new Error(`no leave toast after a back at Home (${state})`, { cause: e });
+    });
+    await expect(home).toBeVisible();
+    expect(page.url()).toBe(url);
+    // the trap is armed again, still one entry
+    await expect.poll(() => historyNow(page)).toEqual({ length: before.length + 1, trap: true });
+    expect(problems.errors).toEqual([]);
+  });
+
+  test('two reloads in a row before any tap leave the page alive (no trap entry yet; CI WebKit, ALBUM-CRASH)', async ({ page }) => {
+    requireFlow('home');
+    // three page loads: a software-rendered WebKit under load needs more than the default 30 s (G3)
+    test.setTimeout(90_000);
+    const problems = watchPage(page);
+    let crashed = false;
+    page.on('crash', () => {
+      crashed = true;
+    });
+    await pastOnboarding(page);
+    const home = page.locator('[data-screen="home"]');
+    await expect(home).toBeVisible({ timeout: 20_000 });
+    expect((await historyNow(page)).trap).toBe(false);
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await expect(home).toBeVisible({ timeout: 30_000 });
+    }
+    expect(crashed).toBe(false);
+    expect((await historyNow(page)).trap).toBe(false);
+    expect(problems.errors).toEqual([]);
   });
 });

@@ -84,16 +84,32 @@ describe('a preview from the sheets', () => {
     [48 * 0.04, 48 * 0.04, 48 * 0.92, 48 * 0.92].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
   });
 
-  it("a list's previews draw on one pair of scratch canvases; a full size on its own", async () => {
-    const made: unknown[] = [];
+  it("every portrait draws on the scratch pair of its size: no canvas per portrait (album-crash)", async () => {
+    const made: { width: number; height: number; opts: unknown }[] = [];
     const doc = fakeDocument([]);
-    vi.stubGlobal('document', { createElement: (k: string) => (made.push(k), doc.createElement()) });
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const c = doc.createElement();
+        const get = c.getContext;
+        const rec = { ...c, opts: undefined as unknown, getContext: (_k: string, o?: unknown) => ((rec.opts = o), get()) };
+        made.push(rec);
+        return rec;
+      },
+    });
     stubLoads();
     const sheets = new PreviewSheets(SMALL, (p) => p);
     for (const still of ['art/portraits/a', 'art/portraits/f', 'art/portraits/a']) expect(await renderPreviewPortrait(sheets, still, O)).toBe('data:image/png;base64,PREVIEW');
     expect(made).toHaveLength(2);
-    await renderPreviewPortrait(sheets, 'art/portraits/a', { ...O, size: 256 });
+    // a full size gets a pair of its own once, and every later portrait of that size reuses it
+    for (const still of ['art/portraits/a', 'art/portraits/f', 'art/portraits/a']) await renderPreviewPortrait(sheets, still, { ...O, size: 256 });
     expect(made).toHaveLength(4);
+    // CPU-backed contexts: each portrait ends in a full readback (its PNG encode)
+    expect(made.every((c) => (c.opts as { willReadFrequently?: boolean } | undefined)?.willReadFrequently === true)).toBe(true);
+    // past the sizes kept, the least recently used size's pair lets its pixels go
+    for (const size of [64, 96, 128]) await renderPreviewPortrait(sheets, 'art/portraits/a', { ...O, size });
+    expect(made).toHaveLength(10);
+    expect(made.slice(0, 2).every((c) => c.width === 0 && c.height === 0)).toBe(true);
+    expect(made.slice(2, 4).every((c) => c.width === 256)).toBe(true);
   });
 
   it('loads the sheets once for many previews, lets them go when idle, and loads them again for the next list', async () => {
