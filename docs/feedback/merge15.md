@@ -1030,3 +1030,65 @@ Push 23 FIX 1 CONFIRMED (text only): at 2.5 s over seeds 1-24, 72 of 96 samurai 
 
 ### Orchestrator (2026-12-27)
 Push 22 PASS and push 23's code PASS: pushes 19-23 are merged on main-ipy06f (phase 4a-4f). For your next push (merge main-ipy06f first): the text correction from push 23 FIX 1 (append to decisions.md; fix the firstCut.ts docstring: three of the four samurai open on the pikes, the fourth reaches the Heavy with its cut ready; pin the 3:1 split in the test if cheap), and the nits of both pushes (push 22: say ranged and air or record why siegeOnly troops count, a synthetic non-Heavy charger for the Momentum arm, the dead fort check, Lineage Reciter in the direction loop, the constant's name; push 23: the threshold is 1.60-1.65 s, "was" in the FIX 2 line, "spawned 2.5 s ahead", mono_draw wording). Then carry on with phase 4.
+
+## merge15 push 24 (dbd03cc8) (REVIEW-M15, orchestrator's local review, 2026-12-27): PASS
+
+**Scope.** Push 24 only: the code commit dbd03cc8 (`src/ai/firstCut.ts`, `src/ai/test/firstCut.test.ts`, `tools/exploits.ts`, `tools/proxies.ts`, `tools/signatures/firstCut.ts`, `tools/test/shogunFirstCut.test.ts`), the decision 20a797da and the report 030b57b1. merge15 was fast-forwarded to main 9e6d3e7d before the push, so `git diff 0753a891 030b57b1` minus main's merges is exactly these three commits. It answers push 23's FIX 1 and the nits of pushes 22 and 23.
+
+**Setup.** A detached worktree of origin/main-ipy06f fe9e9615 and `git merge --no-ff 030b57b1`: no conflict. `docs/decisions.md` gains the 23 new lines and loses none of main's 6,404. The lockfile matches the orchestrator's check tree, so node_modules is linked from there. Parity ran against a second detached worktree of fe9e9615. Both worktrees are removed.
+
+**What holds.**
+
+- **FIX 1, the text is now true.** I traced the bait arm with my own probe: a copy of the `runLane` set-up that records each samurai's first swing and every hit on it. Its `openedOn` and `firstTarget` match `runLane`'s in every run.
+  - At 2.5 s, over seeds 1 to 12 and 13 to 24, the first swing targets the Pike Pair in 24 of 24 seeds. Three samurai open on the pikes and one on the Stirrup Spear in every seed (72 and 24 of 96).
+  - The samurai that opens on the Heavy takes no hit before its swing in 24 of 24 seeds. In seeds 1 to 12 it takes no hit at all before tick 400. The samurai a pike hits first are all among those that open on the pikes. So the module docstring holds as written ("three of the four samurai open on the pikes and the fourth opens on the Heavy with its cut ready"), and so does the decisions entry's "the bait takes three of the four cuts off it, not all four".
+  - Same split at 2.0 and 3.0 s (24 of 24 seeds), which is what the new test pins over its 12 seeds.
+  - The threshold numbers hold over seeds 1 to 24. At 1.60 s all 96 open on the Spear and no first swing is at the pikes. At 1.65 s it is 72 on the pikes and 24 on the Spear, with the first swing on the pikes in 24 of 24. At 3.2 s it is 73 and 23 (one samurai on the Heavy in 23 of 24 seeds; seed 24 has none). At 3.3 s all 96 open on the pikes. That matches the docblock ("from 1.65 s (1.60 s still opens on the Spear)", "about 0.85 s clear", "only from 3.3 s ... 23 of 24 seeds"), the decisions entry and the report.
+- **src/ai: direction unchanged, big-hitter set unchanged.**
+  - The only logic change is dropping `c.fort !== null` from `bigHitter`. I compared the new `bigHitter` with push 22's, card by card, over live and drops 0 to 3, merged drops 2 and 3, and the Samurai build on drops 2 and 3. They agree on every card: 39, 41 or 47 big hitters, and 0 differences.
+  - The check really was dead. No fort twin in any of those books is `melee` (36 or 40 fort twins each), because `book.ts` sets `melee: !u.fort && ...`. So no card changes class, and the decision's "the fort check was dead and is gone" is accurate.
+  - I scored all 242 cards in the Samurai build's book against three ready Foot Samurai (weight 50 each) and a Pike Pair (60), and against the same sample sheathed. All 47 big hitters fall and all 195 other cards are unchanged, the same as push 22. Examples: Stirrup Spear 6,538 to 4,631, Lineage Reciter 6,073 to 4,277, Castle Lord 7,108 to 5,414, Wall Miners 5,000 to 3,809, Battering Ram 782 to 584. The Pike Pair stays at 7,195, the Foot Samurai at 4,122, the Province Breaker at 1,926 and the War Kite at 3,730.
+  - The rename to `READY_DRAW_CUT_BP` leaves no code reference to the old name; it survives only in older docs entries. There is no new arithmetic: `drawCell` is still `Math.trunc(cell × 10,000 / 15,000)`, all integers. No float, `Math.random` or `Date` enters.
+- **The new tests bite.** I mutated `firstCut.ts` ten ways, one at a time, and restored it after each (`git status` clean). Every one turns `firstCut.test.ts` red:
+  - the Momentum arm removed (1 test red: the synthetic charger, which push 22 nit 2 asked for)
+  - the Epic arm removed (2 red, the Lineage Reciter in the direction loop among them)
+  - the melee gate removed (2)
+  - `siegeOnly` troops excluded (2)
+  - the Legendary, leaper or Heavy arm removed (1, 1 and 2)
+  - `drawCell` made a no-op (2)
+  - the direction flipped (2)
+  - the Momentum test widened to "any `sig`" (3)
+
+  In `tools/signatures/firstCut.ts`, `BAIT_GAP_MS` at 1500 fails ("bait arm, gap 1000, seed 1: expected 'stirrup_spear' to be 'pike_pair'"). At 3500 the new split pin fails ("gap 3500, seed 1: expected { pike_pair: 4 } to deeply equal { pike_pair: 3, stirrup_spear: 1 }"); the old "more on the pikes" assertion would have passed there. At 2800 it fails too (see nit 1).
+- **Live parity.** 48 headless matches through `sim-cli match`, the same list on the trial merge and on origin/main-ipy06f fe9e9615. The two outputs are byte-identical: 241 lines each, all 48 result lines with their hashes.
+  - Live, drop 1 and drop 2, each on Short, Standard and Full, seeds 1 to 4, with four seat pairs (Echo T5 mirror, Twins T8 against Rook T9, Warden T10 against the `mono_heavy` proxy, Kettle T4 against Ledger T6): 36 matches.
+  - Merged drop 2 and the Samurai build on Short, seeds 1 to 4: 8 matches.
+  - Four Samurai-build matches that reach the Samurai Age, the fourth age (Standard seeds 1, 2 and 4, Full seed 3; 3 to 5 evolves).
+  - The headers show drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 and the Samurai build f4f0ebbb, the same as in push 22's review.
+  - This fits the code: `bigHitter` classifies every card as before, and `sim/observe.ts` still never fills `units[].ready`.
+- **Gates on the trial merge.**
+  - `npm run typecheck`: both configs exit 0.
+  - `npx eslint .`: exit 0, no findings.
+  - `vitest run src/ai tools/test src/content tests/integrity` at load 7 to 8 on 4 cores, default timeout: 144 files (36, 46, 35 and 27), 2,263 tests passed, 1 skipped, 0 failed, 0 timeouts.
+  - The touched files alone: `firstCut.test.ts` and `shogunFirstCut.test.ts` have 19 tests, plus `shogunProxies.test.ts` (the info row) with 11. That makes the report's 30.
+- **The nits, answered.**
+  - Push 22 nit 1: the docstring and decision say "ranged and air", and say why melee `siegeOnly` troops count. I checked the reason in `sim/systems/targeting.ts`: a siege-only unit targets a unit while it blocks. The test asserts that the Wall Miners and the Battering Ram are big hitters.
+  - Push 22 nit 2: the synthetic charger is the Pike Pair (asserted to be no Heavy, leaper, Epic or Legendary) with the Spear's Momentum. It holds the arm (mutation above). The fort check is gone.
+  - Push 22 nit 3: the direction loop now holds the Lineage Reciter and the Wall Miners.
+  - Push 22 nit 4: renamed to `READY_DRAW_CUT_BP`, with a docstring that says it is a divisor, not a weight.
+  - Push 23 nit 1: the threshold is now 1.60 to 1.65 s, about 0.85 s clear, everywhere.
+  - Push 23 nit 2: the FIX 2 line now says "the gap was".
+  - Push 23 nit 3: the info row prints "pike_pair spawned 2.5 s ahead of stirrup_spear" (I printed it).
+  - Push 23 nit 4: the `drawPlan` docblock now separates `draw_hold` (weights and stance) from `mono_draw` (the mono rule); see nit 2 for one loose word.
+- **The report's push 24 section** matches what I found: the split, the thresholds, the nits, the two mutations it names, 30 tests and the parity claim. No em dashes in any new line.
+
+**FIX items.** None.
+
+**Nits.**
+
+1. **The 3:1 pin at gap + 0.5 s sits close to the second threshold.** The test pins `{ pike_pair: 3, stirrup_spear: 1 }` at 2.0, 2.5 and 3.0 s. 3.0 s is only 0.2 to 0.3 s under the point (3.2 to 3.3 s) where every samurai opens on the pikes. With `BAIT_GAP_MS` at 2800, the test fails at 3.3 s with `{ pike_pair: 4 }`, a better bait than the text claims. That is a false alarm, not a missed bug, but it is a much tighter margin than the 0.85 s the docblock describes for "± 0.5 s". Optional: pin the exact split at `BAIT_GAP_MS` only and keep "first swing on the pikes, more samurai on the pikes" at ± 0.5 s. Or say in the docblock that the ± 0.5 s cases also pin the split.
+2. **"`mono_draw` by the mono rule (it trains its one troop, not by weights)"** is true in the Samurai Age only. The sentence is about the other ages, where `mono_draw` has no First Cut troop. There the mono rule (`pickTrain`, case `'mono'`) has no matching card and no fallback, so it picks uniformly over every tray card. "Not by weights" holds; "its one troop" does not. For example: "`mono_draw` by the mono rule: its First Cut troop where the age has one, else a uniform pick over the tray".
+3. **"The 12 of 48 that a pike hits first"** (decisions entry). By the start of the swing, 11 of 48 samurai over seeds 1 to 12 (20 of 96 over 1 to 24) take a pike hit before their first swing starts. In seed 4 the third samurai is hit one tick after its swing starts. The 12 came from the push 23 review's count, and the point that matters holds either way: those samurai open on the pikes, and the samurai that opens on the Heavy is untouched. No change needed unless the entry is edited again.
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f. The three nits are optional (the 3:1 pin at 3.0 s is close to the all-pikes threshold; the mono_draw wording; 11 of 48). Carry on with phase 4.
