@@ -1,7 +1,7 @@
 # POLISH-PERF: memory and load-time follow-ups D12, D13 and D14 (cloud report)
 
-READY FOR REVIEW d28d5765 (the D13 review fix at dec3006a, the R5 review fix at 96892acf and the D12 review-2 nits at
-d28d5765, after a merge of main-ipy06f 9298a254 at 15639416; D12's fix and the D14 nits passed at 7d5f9eb7 and 2374a175)
+READY FOR REVIEW 23959abb (the D13/D12/D14/R5 review-2 nits at ac64f139..23959abb; the review fixes passed at
+d28d5765 and are merged on main-ipy06f)
 
 Branch `polish-perf`, from `main-ipy06f` at f95ca19b. One fix per commit: D14, then D12, then D13. Base numbers are
 from a production build of f95ca19b in a separate worktree; head numbers from the same commands on this branch.
@@ -227,8 +227,10 @@ is not done: the window existed before D12 and is a fraction of a second.
   happened to drift across the seam. The check still runs on every ambient rebuild, which is right: the halves only
   change there.
 - **Nit 2, no strip for hidden clouds:** a cloud at alpha 0 (a scene sky with `clouds: 0`, which all 24 scenes have)
-  shows an empty texture and asks for no strip, so a battle without a sky skin bakes no cloud strip at all (0.5 to
-  1.2 MB each with the GPU copy). It takes its shape again when a skin shows it. The heap set is on the shared atlas
+  shows an empty texture and asks for no strip, so a battle without a sky skin bakes no cloud strip while its halves'
+  scene files are in before the halves change, as in normal play (0.5 to 1.2 MB each with the GPU copy). After a big
+  jump a half can change before its scene arrives; its clouds show until then and its family's strip bakes, and since
+  review 2's nit 1 the strip goes again once the scene arrives and hides every cloud. It takes its shape again when a skin shows it. The heap set is on the shared atlas
   and baked at the start either way, so it keeps its shape. Tested in `cloudStrips.test.ts`.
 - **Nit 4, lookup by id:** each strip keeps its shapes in a map by part id, so a missing part could never shift the
   shapes after it.
@@ -253,6 +255,23 @@ is not done: the window existed before D12 and is a fraction of a second.
 - The comments in `halfRate.ts`, `files.ts` and the decisions entry describe the beds main-ipy06f ships (Ancient and
   Machine halved, Gunpowder and Future whole).
 - The "Why -30 dB" note says what a crossing would cost: the memory test turns red.
+
+## Review 2 nits (after the PASS at d28d5765)
+
+- **Nit 1, a plain battle can still bake a strip** (0e6ca31f): fixed in code rather than in wording. A half whose
+  scene sky hides its clouds (`clouds: 0`) no longer counts toward keeping its family's strip, so after a big jump the
+  strip that baked before the scene arrived goes as soon as it does. A half whose scene has not loaded, or that shows a
+  theme's clouds, still counts. The new `cloudStrips.test.ts` case (halves change with no scene, the scene then
+  arrives at `clouds: 0`) fails without the change and passes with it. No look can change: a strip only goes when no
+  cloud shows it, as before.
+- **Nit 2** (ac64f139): `topLevelAwait.test.ts`'s scan of `src` has a 30 s timeout.
+- **Nit 3** (d10b37bd): the 189-character comment line in `files.ts`, and one at 121 in `compactSheet`'s doc, are
+  wrapped at 120.
+- **Nit 4** (23959abb): the overlay's dev warning is guarded by `import.meta.env.DEV`, checked first, so the production
+  build drops it: the warning's text is in no file under `dist/assets`.
+- Checks: typecheck, lint, `src/visuals` and `src/render` (128 files, 5,378 tests), `files.test.ts`,
+  `topLevelAwait.test.ts`, `signatureFeelLazy.test.ts`, `tests/e2e/cloudStrips.spec.ts` in Chromium, and the build:
+  all pass.
 
 ## D13: per-family cloud sets
 

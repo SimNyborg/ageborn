@@ -793,7 +793,7 @@ export class SignatureOverlay {
    * nit 3).
    */
   private warnUnloaded3(): void {
-    if (this.warned3 || (import.meta as { env?: { DEV?: boolean } }).env?.DEV !== true) return;
+    if (!import.meta.env.DEV || this.warned3) return;
     const s = this.state;
     if (s.fuses.size === 0 && s.hands.size === 0 && s.dives.size === 0 && s.coverOff.size === 0 && s.primed.size === 0) return;
     this.warned3 = true;

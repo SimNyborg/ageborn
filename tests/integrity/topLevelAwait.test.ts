@@ -31,5 +31,6 @@ describe('no top-level await', () => {
       .filter((f) => !isTestFile(f))
       .flatMap((f) => topLevelAwaits(parse(f)).map((line) => `${rel(f)}:${line}`));
     expect(found).toEqual([]);
-  });
+    // Parsing all of src takes about 3 s alone and far more on a busy runner; the 5 s default would flake.
+  }, 30_000);
 });
