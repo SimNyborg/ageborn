@@ -1,10 +1,10 @@
-READY FOR REVIEW eb87c8d9
+READY FOR REVIEW 57f9d74a
 
 # Cloud builder ART-3: report
 
 ## Push 9 (eb87c8d9): pushes 7 and 8's FIX, the first use of a pose clip
 
-Merged `origin/main-ipy06f` at `5906a24b` first (the FIX verdicts).
+Merged `origin/main-ipy06f` at `5906a24b` first (the FIX verdicts). After the push, merged it again at `9e6d3e7d` (item 15's pushes 19-23, no ART files) as 57f9d74a; typecheck, lint and `src/visuals src/render tests/integrity` (155 files, 5616 passed) still pass.
 
 | Item | What I did |
 |---|---|
