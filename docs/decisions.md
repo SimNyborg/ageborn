@@ -6059,3 +6059,21 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
 - **The deck switch's re-measure is tested in the component** (the lit deck changing, and the plate's ResizeObserver),
   with the fake DOM given a layout; the dead `column-gap` rule in keyStats.css's container query is gone (a container
   query never styles the container itself).
+
+### Round 3 (the R5-FIX review's F1 and nits)
+
+- **The tray's one-letter keys share one narrow cap** (the cards' 1-7, Council's G, Evolve's E): 19 px square, 15 px on
+  phones, still 11 px type (the round-2 card cap was 10 px, under the HUD's floor). G and E sit on their buttons'
+  shoulders, 2 px inside the box, instead of hanging 6-8 px past it: card 1's key reaches into the tray's gap after the
+  cluster, and the 27 px E hung over it there ("E1": 4-5 px wide at 844x390 with and without a notch, 667x375 and
+  740x360, and 4 px at 1024x600, which the review did not measure). The cards' keys stay where round 2 put them, so card
+  1 matches its row and keeps its clearance from the wait pill; the caps now keep 3 px or more apart at every size.
+  Rejected: moving only card 1's key inside its card (it then sat on the wait pill at 844x390) and widening the tray's
+  gap (a pixel off every card, at the name box's floor on a notched iPhone). hud.spec checks every visible key cap in
+  the tightest tray at eight sizes and a notch: no two touch, each inside the screen.
+- **The rims gate judges a state rule against its base rule in any sheet** (the sheets share one document), with the
+  rules looked up by class so the whole run stays linear.
+- **The screens page's `&hold=1` keeps the preview's battle from beginning**, so a VS stays up; darkMode.spec uses it
+  instead of stopping every 2.6 s timer in the page.
+- **Every New label has the kit tag's corner** (`--ui-r-tag`, 6 px): card tiles, Customize and General tiles (they
+  were pills) and Home's "Unlocked".
