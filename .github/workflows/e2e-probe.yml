@@ -32,11 +32,8 @@ jobs:
       matrix:
         include:
           - project: webkit
-            grep: 'age-chip jump|troop portraits drawn|album memory probe'
-            repeat: '4'
-          - project: chromium
-            grep: 'album memory probe'
-            repeat: '1'
+            grep: 'age-chip jump|troop portraits drawn'
+            repeat: '10'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -59,6 +56,7 @@ jobs:
           WEBKIT_DEBUG: Process,MemoryPressure,PerformanceLogging
         run: |
           ulimit -c unlimited
+          tools/probe-tmp/corewatch.sh > /tmp/corewatch.log 2>&1 &
           (while true; do
             ts=$(date +%s.%N | cut -c1-14)
             avail=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
@@ -82,16 +80,11 @@ jobs:
           echo "== browser stderr lines about crashes or memory =="
           grep -i -E "crash|memory|signal|abort|assert|killed|terminat|exceed" /tmp/probe.log | grep -v "albummem" | head -80 || true
           echo "== cores =="
-          ls -la /tmp/cores || true
-          WPE=$(find ~/.cache/ms-playwright -name WPEWebProcess -type f | head -1)
-          LIBS=$(find ~/.cache/ms-playwright/webkit-* -name '*.so*' -printf '%h\n' | sort -u | tr '\n' ':')
-          echo "WPEWebProcess: $WPE"
-          for c in $(ls /tmp/cores/core.* 2>/dev/null | head -4); do
-            echo "==== $c"
-            exe=$WPE
-            case "$c" in *pw_run*|*playwright*|*MiniBrowser*) exe=$(find ~/.cache/ms-playwright/webkit-* -name 'MiniBrowser' -o -name 'playwright' -type f | head -1);; esac
-            gdb -batch -nx -ex "set solib-search-path $LIBS" -ex "info signals SIGSEGV" -ex "p \$_siginfo" -ex "bt 60" -ex "thread apply all bt 12" "$exe" "$c" 2>&1 | grep -v "^warning: Could not load\|New LWP" | head -400
-          done
+          sleep 20
+          cat /tmp/cores-mid/exit-cores.txt 2>/dev/null || echo "no cores"
+          ls -la /tmp/cores /tmp/cores-mid || true
+          for f in /tmp/cores-mid/*.bt; do [ -f "$f" ] && { echo "==== $f"; head -900 "$f"; }; done
+          cat /tmp/corewatch.log || true
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,6 +92,7 @@ jobs:
           name: album-crash-${{ matrix.project }}
           path: |
             /tmp/mem-sampler.log
+            /tmp/cores-mid/**
             /tmp/probe.log
             test-results/**/trace.zip
           retention-days: 5
