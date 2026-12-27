@@ -796,6 +796,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
             onClick={() => tapSlot(slot, slotEl(key))}
             aria-label={`${t(POWER_SLOT_LONG_KEY.field)}: ${t(fieldLock.line)}`}
             data-testid={`slot-${key}`}
+            data-tile=""
           >
             <span class="army-slot__watermark" aria-hidden="true">
               <SlotGlyph slot="field" size={34} />
@@ -821,6 +822,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
             onClick={() => tapSlot(slot, slotEl(key))}
             aria-label={`${t('ui.army.slot.fort')}: ${t('army.fortSlot.locked')}`}
             data-testid={`slot-${key}`}
+            data-tile=""
           >
             <span class="army-slot__watermark" aria-hidden="true">
               <FortKindGlyph kind="wall" size={40} />
@@ -883,6 +885,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
             slot: t(slotLabelKey(slot)),
           })}
           data-testid={`slot-${key}`}
+          data-tile=""
         >
           {slot.kind === 'power' ? (
             <span class="army-slot__watermark" aria-hidden="true">
@@ -1134,7 +1137,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   );
 
   return (
-    <ScreenFrame id="warPlan" title={t('ui.army.title')} onBack={() => router.back()} right={header} class="army-screen">
+    <ScreenFrame id="warPlan" title={t('ui.army.title')} onBack={router.showsBack.value ? () => router.back() : undefined} right={header} class="army-screen">
       <div class={`army${sel ? ' has-sel' : ''}`} ref={root}>
         {/* 1. In battle: the loadout of this age, always in view (owner request 2026-09-30, U4) */}
         <section class="army-battle" data-army-col="" aria-labelledby="army-deck-title" data-testid="army-battle">

@@ -299,6 +299,7 @@ export function CapsuleSlots() {
               class={`hub-slot is-full${tier ? ` hub-slot--${tier}` : ' hub-slot--crate'}`}
               style={{ '--i': i }}
               data-testid={it.kind === 'capsule' ? `drum-${it.c.id}` : `crate-${it.c.id}`}
+              data-tile=""
               aria-label={t('ui.home.openOne', { name })}
               onClick={() => (it.kind === 'capsule' ? services.openCapsule(it.c.id) : services.openWardrobe(it.c.id))}
             >
@@ -310,7 +311,7 @@ export function CapsuleSlots() {
         }
         if (i === SLOTS - 1 && extra > 0)
           return (
-            <button key="more" type="button" class="hub-slot is-more" data-testid="tray-more" aria-label={t('ui.nav.capsules')} onClick={() => router.switchTab('capsules', { id: 'capsules' })}>
+            <button key="more" type="button" class="hub-slot is-more" data-testid="tray-more" data-tile="" aria-label={t('ui.nav.capsules')} onClick={() => router.switchTab('capsules', { id: 'capsules' })}>
               <b class="ui-num">{t('ui.home.more', { n: extra + 1 })}</b>
             </button>
           );

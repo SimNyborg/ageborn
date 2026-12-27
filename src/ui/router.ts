@@ -245,6 +245,13 @@ export interface Router {
   /** The top route. */
   readonly current: ReadonlySignal<Route>;
   readonly canGoBack: ReadonlySignal<boolean>;
+  /**
+   * Whether the top screen shows a Back button (item 61, finding 8): the stack within the tab is deeper than one, or
+   * the top entry came from a cross-tab jump ("Edit army", "Upgrade", "Try it on"), whose Back returns to the origin.
+   * False on a tab root, where the tab bar is the way to move; {@link canGoBack} is unchanged there, so Esc, the
+   * browser and hardware back on a tab root still go to Battle.
+   */
+  readonly showsBack: ReadonlySignal<boolean>;
   /** Pushes a route. Overlay by default only for screens marked so in {@link SCREENS}. */
   go(route: Route, o?: { overlay?: boolean }): void;
   /** Replaces the top entry, keeping its overlay flag unless given. */
@@ -296,6 +303,7 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
   const tab = signal<TabId | null>(null);
   const kept = new Map<TabId, readonly RouteEntry[]>();
   const canGoBack = computed(() => stack.value.length > 1 || (tab.value !== null && tab.value !== HOME_TAB));
+  const showsBack = computed(() => stack.value.length > 1 || stack.value[stack.value.length - 1]!.origin !== undefined);
 
   function trim(list: RouteEntry[]): RouteEntry[] {
     if (list.length <= MAX_STACK) return list;
@@ -306,6 +314,7 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
     stack,
     current,
     canGoBack,
+    showsBack,
     go(route, o) {
       const overlay = o?.overlay ?? SCREENS[route.id].overlay;
       stack.value = trim([...stack.value, entry(route, overlay)]);

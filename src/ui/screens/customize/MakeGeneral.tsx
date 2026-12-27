@@ -98,6 +98,7 @@ export function MakeGeneral(p: { onDone?: () => void }) {
                 aria-checked={look.tints.skin === w.i}
                 aria-label={`${t('avatar.tint.skin')} ${w.i + 1}`}
                 class={`gen-swatch${look.tints.skin === w.i ? ' is-on' : ''}`}
+                data-tile=""
                 style={{ '--sw': w.hex }}
                 onClick={() => {
                   setLook({ ...look, tints: { ...look.tints, skin: w.i } });

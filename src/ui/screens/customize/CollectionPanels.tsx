@@ -260,6 +260,7 @@ export function ItemTile(p: {
       <button
         type="button"
         class="cos-tile__hit"
+        data-tile=""
         aria-pressed={p.on || !!p.trying}
         aria-label={`${t(p.item.nameKey)}. ${rated ? `${t(rarityNameKey(rarity))}. ` : ''}${have ? (p.on ? (p.onLabel ?? t('cosmetic.ui.equipped')) : (p.pickLabel ?? t('cosmetic.ui.equip'))) : `${p.onPreview ? `${t('cosmetic.ui.tryOn')}. ` : ''}${hintText}`}`}
         title={have ? undefined : hintText}
@@ -421,6 +422,7 @@ function PlainCard(p: { on: boolean; testid: string; name: string; onClick: () =
       class={`cos-tile cos-tile--plain cos-card cos-card--plain${p.extra ? ` ${p.extra}` : ''}${p.on ? ' is-on' : ''}${p.trying ? ' is-trying' : ''}`}
       aria-pressed={p.on || !!p.trying}
       data-testid={p.testid}
+      data-tile=""
       onClick={p.onClick}
     >
       <span class="cos-card__window">
@@ -1026,7 +1028,7 @@ function Wheel(p: { keys: readonly string[]; max: number; onRemove: (k: string) 
         const starter = content.cosmetics.emotes.some((e) => e.id === k);
         const label = starter ? t(emoteNameKey(k as BaseEmoteId)) : t(cosmeticNameKey('emote', k.slice(6)));
         return (
-          <button key={k} type="button" class={`cos-wheel__slot${starter ? ' is-head' : ''}`} style={style} aria-label={`${t('cosmetic.ui.remove')}: ${label}`} data-testid={`wheel-${k}`} onClick={() => p.onRemove(k)}>
+          <button key={k} type="button" class={`cos-wheel__slot${starter ? ' is-head' : ''}`} style={style} aria-label={`${t('cosmetic.ui.remove')}: ${label}`} data-testid={`wheel-${k}`} data-tile="" onClick={() => p.onRemove(k)}>
             <WheelEmote emote={k} size={44} />
           </button>
         );
@@ -1116,7 +1118,7 @@ function QuoteWheel(p: { keys: readonly string[]; max: number; look: ResolvedLoo
         const item = findItem(content, k);
         const line = t(quoteTextKey(k.slice(6)));
         return (
-          <button key={k} type="button" class={`cos-qwheel__slot cos-qwheel__slot--${i}`} onClick={() => p.onRemove(k)} aria-label={`${t('cosmetic.ui.remove')}: ${line}`} data-testid={`qwheel-${k}`}>
+          <button key={k} type="button" class={`cos-qwheel__slot cos-qwheel__slot--${i}`} onClick={() => p.onRemove(k)} aria-label={`${t('cosmetic.ui.remove')}: ${line}`} data-testid={`qwheel-${k}`} data-tile="">
             <QuoteBubble text={line} rarity={item?.rarity ?? 'common'} tail={tail} small pop />
           </button>
         );

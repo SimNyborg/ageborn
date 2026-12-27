@@ -242,7 +242,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                 const keywords = cardKeywords(content, e.id);
                 const tile = { ...cardTile(s, content, e.id, t)!, keywords };
                 return (
-                  <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
+                  <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`} data-tile="">
                     <span class="dex-tile__no" data-tag="">
                       {t('ui.dex.number', { n: String(e.no).padStart(3, '0') })}
                     </span>
