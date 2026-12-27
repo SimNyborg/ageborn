@@ -85,6 +85,14 @@ export interface LaneGroup {
   p: number;
   /** A Momentum card starts with its run-up full (the `charge` scenario). */
   charged?: boolean;
+  /**
+   * Spawned this long after the start (ms), as a card trained after another (item 15's bait check, 4.10); 0 or unset
+   * spawns it at the start. The group spawns at its own `p` on the tick the delay ends, wherever the fight has moved by
+   * then, so with a long delay it can spawn behind enemies that have walked past `p` (it then walks on, the way it
+   * faces, and may never meet them). A side is not counted as wiped while one of its groups is still to come; a group
+   * still to come when the run ends (the other side wiped, or the time up) counts with its full HP, fielded and untouched.
+   */
+  delayMs?: number;
 }
 
 export interface LaneSetup {
@@ -133,11 +141,21 @@ export interface LaneRun {
   trampled: number;
   rampages: number;
   focusMax: number;
+  /** Item 15 (4.2): First Cuts started (`attackStarted.draw`), cuts caught by a sheathe-window hit, sheathes begun. */
+  cuts: number;
+  cutsCaught: number;
+  sheathes: number;
   /** Spotting shots (`projectileFired.spotted`), Burn ticks and their damage (centi-HP), and HP healed, per side healed. */
   spotted: number;
   burnTicks: number;
   burnDamage: number;
   healed: [number, number];
+  /**
+   * The card of the target of each side's first attack (null if the side never attacked), and per side how many of its
+   * units opened on each target card (each unit's first `attackStarted`): the bait check's "who meets whom first".
+   */
+  firstTarget: [CardId | null, CardId | null];
+  openedOn: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
 }
 
 /** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
@@ -161,6 +179,25 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const ctx = simCtx(sim);
   const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
   const start: [number, number] = [0, 0];
+  const spawnGroup = (side: Side, g: LaneGroup, gi: number): void => {
+    const want = s.counted?.[side] ?? null;
+    const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
+    for (let i = 0; i < members; i += 1) {
+      const u = devSpawn(sim, side, g.card, { p: g.p, level });
+      if (g.charged === true) fillRunUp(ctx, u.id);
+      if (want === null || want.includes(gi)) {
+        counted[side].add(u.id);
+        start[side] += u.maxHp;
+      }
+    }
+  };
+  /** The groups still to come (a `delayMs`), by side, with the tick they spawn at. */
+  const pending: { side: Side; g: LaneGroup; gi: number; tick: number }[] = [];
+  for (const side of [0, 1] as const) {
+    s.groups[side].forEach((g, gi) => {
+      if ((g.delayMs ?? 0) > 0) pending.push({ side, g, gi, tick: Math.ceil(((g.delayMs ?? 0) * TICKS_PER_SEC) / 1000) });
+    });
+  }
   for (const side of [0, 1] as const) {
     const st = ctx.s.sides[side];
     st.lastStand = 'used';
@@ -170,17 +207,8 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       st.holdP = flag * MILLI;
     }
     (s.turrets?.[side] ?? []).forEach((card, mount) => devPlaceTurret(sim, side, mount, card, level));
-    const want = s.counted?.[side] ?? null;
     s.groups[side].forEach((g, gi) => {
-      const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
-      for (let i = 0; i < members; i += 1) {
-        const u = devSpawn(sim, side, g.card, { p: g.p, level });
-        if (g.charged === true) fillRunUp(ctx, u.id);
-        if (want === null || want.includes(gi)) {
-          counted[side].add(u.id);
-          start[side] += u.maxHp;
-        }
-      }
+      if ((g.delayMs ?? 0) <= 0) spawnGroup(side, g, gi);
     });
   }
   const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
@@ -204,17 +232,30 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     trampled: 0,
     rampages: 0,
     focusMax: 0,
+    cuts: 0,
+    cutsCaught: 0,
+    sheathes: 0,
     spotted: 0,
     burnTicks: 0,
     burnDamage: 0,
     healed: [0, 0],
+    firstTarget: [null, null],
+    openedOn: [{}, {}],
   };
+  const opened = new Set<number>();
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
   const left: [number, number] = [start[0], start[1]];
   /** The riders of a counted carrier that just fell, still to spawn. */
   let riders: { side: Side; card: CardId; left: number } | null = null;
   const max = s.seconds * TICKS_PER_SEC;
   while (sim.state.tick < max && !sim.state.outcome) {
+    for (let i = pending.length - 1; i >= 0; i -= 1) {
+      const q = pending[i];
+      if (q && sim.state.tick >= q.tick) {
+        spawnGroup(q.side, q.g, q.gi);
+        pending.splice(i, 1);
+      }
+    }
     for (const e of sim.step([])) {
       switch (e.e) {
         case 'died': {
@@ -242,10 +283,26 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           }
           break;
         }
-        case 'attackStarted':
+        case 'attackStarted': {
+          // a delayed group's units may not be in the maps yet: read them off the state
+          const side = sideOf.get(e.id) ?? ctx.s.units.find((x) => x.id === e.id)?.side;
+          const tc = cardOf.get(e.targetId) ?? ctx.s.units.find((x) => x.id === e.targetId)?.card;
+          if (side !== undefined && tc !== undefined && !opened.has(e.id)) {
+            opened.add(e.id);
+            if (run.firstTarget[side] === null) run.firstTarget[side] = tc;
+            run.openedOn[side][tc] = (run.openedOn[side][tc] ?? 0) + 1;
+          }
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
           if (e.charge === true) run.chargeHits += 1;
           if (e.focus !== undefined && e.focus > run.focusMax) run.focusMax = e.focus;
+          if (e.draw === true) run.cuts += 1;
+          break;
+        }
+        case 'drawCaught':
+          run.cutsCaught += 1;
+          break;
+        case 'drawSheathe':
+          run.sheathes += 1;
           break;
         case 'projectileFired':
           aiming.delete(e.from);
@@ -312,7 +369,15 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     for (const u of ctx.s.units) {
       if (u.hp > 0 && counted[u.side].has(u.id)) left[u.side] += u.hp;
     }
-    if ((s.until ?? 'wiped') === 'wiped' ? left[0] === 0 || left[1] === 0 : left[0] === 0) break;
+    // a side with a group still to come is not wiped yet
+    const gone = (side: Side): boolean => left[side] === 0 && !pending.some((q) => q.side === side);
+    if ((s.until ?? 'wiped') === 'wiped' ? gone(0) || gone(1) : gone(0)) break;
+  }
+  // a counted group still to come when the run ends is fielded untouched: its HP joins both the start and what is left
+  for (const q of pending) {
+    const before = start[q.side];
+    spawnGroup(q.side, q.g, q.gi);
+    left[q.side] += start[q.side] - before;
   }
   const bp = (side: Side): number => (start[side] > 0 ? Math.trunc((left[side] * BP) / start[side]) : 0);
   run.hpLeftBp = [bp(0), bp(1)];
