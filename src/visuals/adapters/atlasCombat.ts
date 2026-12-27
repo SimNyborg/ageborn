@@ -410,13 +410,17 @@ export interface DeathClipMeta {
   /** The art pipeline's own mark of the first falling step (the D8 flyer table writes it; any die clip may). */
   fallFromMs?: number;
   fallFromStep?: number;
+  /** The unique frame each step shows (a step that repeats the one before holds its pose). */
+  sequence?: readonly number[];
 }
 
 /**
  * The shortest throw arc (authored ms): the fall starts at the latest step that leaves at least this long before the
- * ground. On the shipped v2 tables that is the first step out of the upright stagger: the timber's and the fell's
- * "going over" (step 4 of 6), the crumple's "tipping forward" (4), the kneel's fold and the heap's slump (5), the
- * trip's dive (3); the steps after it fall faster each step (gravity), so the arc lasts about 75-200 ms.
+ * ground, moved on past a step that only holds the pose before it (`deathFallMs`). On the shipped v2 tables that is
+ * the first step out of the upright stagger: the timber's, the fell's, the crumple's and the stagger's "going over"
+ * (step 4), the kneel's fold and the heap's slump (5), the trip's, the back fall's and the blast's (3), the reel's
+ * (6), the beasts' heavy fall (5) and the vehicles' (4); the steps after it fall faster each step (gravity), so the
+ * arc lasts about 65-200 ms.
  */
 export const DEATH_THROW_MIN_MS = 75;
 
@@ -425,8 +429,10 @@ export const DEATH_THROW_MIN_MS = 75;
  * ms, before `groundMs`). A thrown death's arc and the lying body's settle back in depth start here instead of at the
  * blow, so the troop no longer floats upright above its own landing dust through the clip's stagger, and the arc lands
  * on the sheet's own contact. The sheet's `fallFromMs` / `fallFromStep` win; else, on a clip that says when it lands
- * (`groundAtMs` or `contactStep`), the latest step start at least `DEATH_THROW_MIN_MS` before the ground. A clip that
- * says neither falls from 0, as before (its ground is only the shipped tables' estimate).
+ * (`groundAtMs` or `contactStep`), the latest step start at least `DEATH_THROW_MIN_MS` before the ground; a step there
+ * that repeats the frame before it (`sequence`: the reel's held sway, a beast's held kneel, a vehicle's held hang) is
+ * still the stand, so the fall moves on to the next step that still starts before the ground. A clip that says
+ * neither falls from 0, as before (its ground is only the shipped tables' estimate).
  */
 export function deathFallMs(steps: readonly number[], groundMs: number, meta?: DeathClipMeta): number {
   const ground = Number.isFinite(groundMs) ? Math.max(0, groundMs) : 0;
@@ -438,11 +444,21 @@ export function deathFallMs(steps: readonly number[], groundMs: number, meta?: D
   const says = (g !== undefined && Number.isFinite(g) && g > 0) || stepIndex(steps, meta?.contactStep) !== null;
   if (!says) return 0;
   let fall = 0;
+  let fi = 0;
   let acc = 0;
-  for (const ms of steps) {
+  for (let i = 0; i < steps.length; i++) {
     if (acc >= ground) break;
-    if (ground - acc >= DEATH_THROW_MIN_MS) fall = acc;
-    acc += ms;
+    if (ground - acc >= DEATH_THROW_MIN_MS) {
+      fall = acc;
+      fi = i;
+    }
+    acc += steps[i] ?? 0;
+  }
+  // a step that holds the previous step's pose (the reel's sway, a beast's kneel, a vehicle's hang) is still the stand
+  const seq = meta?.sequence;
+  while (seq && fi > 0 && seq[fi] !== undefined && seq[fi] === seq[fi - 1] && stepStart(steps, fi + 1) < ground) {
+    fi++;
+    fall = stepStart(steps, fi);
   }
   return fall;
 }
@@ -451,7 +467,7 @@ export function deathFallMs(steps: readonly number[], groundMs: number, meta?: D
  * The arc (authored ms, from the fall step to the contact) that gets a throw's whole lift. A shorter arc lifts less, by
  * the square of its time (one gravity for every throw: h = g t^2 / 8), so a fall of one quick step does not jerk the body
  * 10 lu up and down in four frames. The timber, the fell, the crumple and the stagger (125-200 ms) keep the whole lift;
- * the Herald's reel (75 ms) rises about 4 lu of a light body's 10.
+ * a reel's one step over (64-76 ms) rises about 3-4 lu of a light body's 10.
  */
 export const DEATH_THROW_FULL_MS = 120;
 
@@ -460,6 +476,13 @@ export function deathThrowLift(liftLu: number, arcMs: number): number {
   const k = Math.min(1, Math.max(0, Number.isFinite(arcMs) ? arcMs : 0) / DEATH_THROW_FULL_MS);
   return liftLu * k * k;
 }
+
+/**
+ * The shortest settle back in depth (view ms, `settleShare`): it starts at the fall step and lasts the fall, but at
+ * least this long, so a quick fall (a reel's one step, a wreck's slump) does not jump the body 8 lu in four frames; on
+ * such a fall the lying body slides the last few lu after its contact, as a thrown body skids.
+ */
+export const DEATH_SETTLE_MIN_MS = 150;
 
 /**
  * A die clip draws its own throw when its frames before the contact lift the body's lowest point off the ground by

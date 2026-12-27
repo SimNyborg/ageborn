@@ -6,7 +6,7 @@ import { Rectangle, Texture, type Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
-import { airShape, compFromStep, computeReach, deathFade, deathFallMs, deathGroundMs, deathLanding, deathOwnAir, deathStyle, deathThrowLift, DEATH_OWN_AIR_SHARE, HIT_TIERS, idleBody, jitterRecovery, lungeCompLu, lungeCurve, meleeTipAt, REACTION, reactionShape, recoveryScale, strikeTip, textureBox, type Reach, type ReachSheet } from '../adapters/atlasCombat';
+import { airShape, compFromStep, computeReach, deathFade, deathFallMs, deathGroundMs, deathLanding, deathOwnAir, deathStyle, deathThrowLift, DEATH_OWN_AIR_SHARE, DEATH_SETTLE_MIN_MS, HIT_TIERS, idleBody, jitterRecovery, lungeCompLu, lungeCurve, meleeTipAt, REACTION, reactionShape, recoveryScale, strikeTip, textureBox, type Reach, type ReachSheet } from '../adapters/atlasCombat';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -119,7 +119,7 @@ describe('reach and lunge from a sheet (A1)', () => {
 // The shipped sheets (the survey of all 167 is in the Phase A report; these pin a few known values)
 
 /** The pinned sheets' JSON (core and extras), read as text. */
-const SHEETS = import.meta.glob<string>('/public/art/units/{stone/bonker,medieval/footman,stone/woolly_rhino,modern/rifleman,medieval/herald,medieval/alchemist}{,.x}.json', { query: '?raw', import: 'default', eager: true });
+const SHEETS = import.meta.glob<string>('/public/art/units/{stone/bonker,medieval/footman,stone/woolly_rhino,modern/rifleman,medieval/herald,medieval/alchemist,modern/combat_medic,medieval/war_hound}{,.x}.json', { query: '?raw', import: 'default', eager: true });
 
 interface SheetJson {
   frames: Record<string, { spriteSourceSize: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; anchor?: { x: number; y: number } }>;
@@ -714,7 +714,7 @@ type Settling = Dying & { settleShare(): number | null; setMotion(m: { reduce: b
 /** The shipped die clip of a sheet: its step times and the meta that says when the body falls and lands. */
 const dieOf = (path: string) => {
   const s = shipped(path);
-  const meta = s.clips['die'] as { durationsMs: number[]; groundAtMs?: number; contactStep?: number };
+  const meta = s.clips['die'] as { durationsMs: number[]; groundAtMs?: number; contactStep?: number; sequence?: number[] };
   return { s, meta, steps: meta.durationsMs, ground: deathGroundMs(meta.durationsMs, meta.groundAtMs, meta.contactStep) };
 };
 
@@ -733,6 +733,28 @@ describe('the death throw starts at the fall (WP4 request death-fling-lift)', ()
     // the Alchemist's blast: the top of his own pop (step 3), down on the seat at 300 ms
     const alchemist = dieOf('medieval/alchemist');
     expect(deathFallMs(alchemist.steps, alchemist.ground, alchemist.meta)).toBe(163);
+    // the Combat Medic's reel holds its kneeling sway (steps 4 and 5 show one frame): the fall is step 6, "going over"
+    // (461 ms), not the held step 5 that the 75 ms rule alone lands on (380 ms)
+    const medic = dieOf('modern/combat_medic');
+    expect(medic.ground).toBe(532);
+    expect(deathFallMs(medic.steps, medic.ground, medic.meta)).toBe(461);
+    expect(deathFallMs(medic.steps, medic.ground, { ...medic.meta, sequence: undefined })).toBe(380);
+    // the War Hound's heavy fall holds its kneel (steps 3 and 4): it falls from step 5 (341 ms)
+    const hound = dieOf('medieval/war_hound');
+    expect(deathFallMs(hound.steps, hound.ground, hound.meta)).toBe(341);
+  });
+
+  it('a step that holds the pose before it is still the stand: the fall moves on to the next step before the ground', () => {
+    // step 3 repeats step 2's frame: the fall is step 4 (360 ms), 40 ms before the contact
+    expect(deathFallMs([100, 100, 100, 60, 40, 100], 400, { groundAtMs: 400, sequence: [0, 1, 2, 2, 3, 4] })).toBe(360);
+    expect(deathFallMs([100, 100, 100, 60, 40, 100], 400, { groundAtMs: 400 })).toBe(300);
+    // two held steps in a row (2 and 3 repeat step 1's frame) are both passed: the fall is step 4 (280 ms)
+    expect(deathFallMs([100, 100, 50, 30, 40, 100], 320, { groundAtMs: 320, contactStep: 5, sequence: [0, 1, 1, 1, 2, 3] })).toBe(280);
+    expect(deathFallMs([100, 100, 50, 30, 40, 100], 320, { groundAtMs: 320, contactStep: 5 })).toBe(200);
+    // but never into the contact: a hold just before the ground stays the fall
+    expect(deathFallMs([100, 100, 100, 100], 300, { contactStep: 3, sequence: [0, 1, 1, 2] })).toBe(200);
+    // the sheet's own fall mark still wins over the hold
+    expect(deathFallMs([100, 100, 100, 60, 40, 100], 400, { groundAtMs: 400, fallFromStep: 3, sequence: [0, 1, 2, 2, 3, 4] })).toBe(300);
   });
 
   it("the sheet's own fall mark wins; a clip that does not say when it lands falls from the blow, as before", () => {
@@ -810,12 +832,31 @@ describe('the death throw starts at the fall (WP4 request death-fling-lift)', ()
     v.update(FALL - 200 + (LAND - FALL) / 2);
     // the top of the throw (a light body: 10 lu) halfway from the fall step to the contact
     expect(body(v).y).toBeCloseTo(-10, 1);
-    expect(v.settleShare()).toBeCloseTo(0.5, 2);
+    // the settle runs from the fall step over the fall, but over at least DEATH_SETTLE_MIN_MS (this fall is 130 ms)
+    expect(LAND - FALL).toBeLessThan(DEATH_SETTLE_MIN_MS);
+    expect(v.settleShare()).toBeCloseTo((LAND - FALL) / 2 / DEATH_SETTLE_MIN_MS, 2);
     v.update((LAND - FALL) / 2 - 1);
     expect(lands).toBe(0);
     v.update(2);
     expect(lands).toBe(1);
+    // landed, it finishes the last of its settle as a short skid
+    expect(v.settleShare()).toBeCloseTo((LAND - FALL + 1) / DEATH_SETTLE_MIN_MS, 2);
+    v.update(DEATH_SETTLE_MIN_MS - (LAND - FALL));
     expect(v.settleShare()).toBe(1);
+  });
+
+  it('a quick fall lifts by its airtime: a 60 ms fall after a held step rises a quarter of the 10 lu', () => {
+    // step 2 holds step 1's frame (the stand), so the fall is step 3 (300 ms) and the contact step 4 (360 ms): 60 ms
+    const v = settling(throwSheet(undefined, { durationsMs: [100, 100, 100, 60, 100], groundAtMs: 360, contactStep: 4, sequence: [0, 1, 1, 2, 3] }));
+    v.dieWith({ dir: -1, tier: 'heavy', heavy: false, lieMs: 2000, fadeMs: 600 });
+    let peak = 0;
+    for (let t = 0; t < 400; t += 4) {
+      v.update(4);
+      peak = Math.min(peak, body(v).y);
+      // on its feet through the stand and the held step
+      if (t + 4 < 300 / 1.15) expect(body(v).y).toBeCloseTo(0, 6);
+    }
+    expect(peak).toBeCloseTo(-10 * (60 / 120) ** 2, 1);
   });
 
   it('a die clip that draws its own air (the Alchemist) gets no lift on top, only the lean of the throw', () => {
@@ -854,7 +895,7 @@ describe('the death throw starts at the fall (WP4 request death-fling-lift)', ()
     expect(r.settleShare()).toBe(0);
     r.update(FALL - 200 + (LAND - FALL) / 2);
     expect(body(r).y).toBeCloseTo(0, 6);
-    expect(r.settleShare()).toBeCloseTo(0.5, 2);
+    expect(r.settleShare()).toBeCloseTo((LAND - FALL) / 2 / DEATH_SETTLE_MIN_MS, 2);
     const l = settling(throwSheet(), { quality: 'lite' });
     l.dieWith({ dir: -1, tier: 'heavy', heavy: false, lieMs: 2000, fadeMs: 600 });
     l.update(200);

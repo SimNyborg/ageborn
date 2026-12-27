@@ -340,10 +340,13 @@ describe('A4 deaths with weight', () => {
     // still in its stagger: the blow's travel along x has happened, the depth settle waits
     expect(drawn() - before).toBeGreaterThan(18);
     expect(rowY() - y0).toBeCloseTo(0, 6);
-    // halfway through its fall: the settle eased (out-cubic) to 7 of its 8 lu
+    // into its fall: the settle eases in and out (a smoothstep: a quarter in, 1.25 of its 8 lu; halfway, 4)
+    share = 0.25;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-1.25, 6);
     share = 0.5;
     s.view.render(1, 1000 / 60);
-    expect(rowY() - y0).toBeCloseTo(-7, 6);
+    expect(rowY() - y0).toBeCloseTo(-4, 6);
     share = 1;
     s.view.render(1, 1000 / 60);
     expect(rowY() - y0).toBeCloseTo(-8, 6);

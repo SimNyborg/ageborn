@@ -5,7 +5,7 @@
   (`unitDie`, the `-LYING_BACK_LU` slide).
 - Status: **done** (WP4, branch `fling-fix`, 2026-12-27): option 1. The throw's arc and the depth settle start at the
   clip's fall step (`deathFallMs`: the sheet's `fallFromMs` / `fallFromStep`, else the latest step at least 75 ms before
-  `groundAtMs` / `contactStep`) and land on the contact; a short arc lifts by its airtime squared (`deathThrowLift`), and
+  `groundAtMs` / `contactStep`, moved past a step that holds the frame before it) and land on the contact; a short arc lifts by its airtime squared (`deathThrowLift`), and
   a clip whose own frames leave the ground (`deathOwnAir`: the Alchemist's blast, the back fall's launch) gets no lift on
   top. See `docs/decisions.md` (WP4, 2026-12-27). Writing `fallFromStep` on every die clip would make the fall step
   exact with no code change.

@@ -129,6 +129,7 @@ import {
   deathFade,
   deathFallMs,
   deathGroundMs,
+  DEATH_SETTLE_MIN_MS,
   deathOwnAir,
   deathThrowLift,
   deathLanding,
@@ -2752,18 +2753,18 @@ class AtlasUnitView implements UnitView {
   }
 
   /**
-   * WP4 request death-fling-lift (duck-typed, the battle view): how far a dying ground body is into its fall, 0..1 on
-   * the view's animation clock: 0 while the die clip still stands (its stagger), rising to 1 from the clip's fall step
-   * (`deathFallMs`) to its contact, 1 once landed. The battle view settles the body back in depth by it, so a troop
-   * does not glide back upright before it falls. Null without a weighted ground death, or for one that falls at once
-   * (a clip that does not say when it lands): the battle view then eases the settle from the blow, as before.
+   * WP4 request death-fling-lift (duck-typed, the battle view): how far a dying ground body has settled back in depth,
+   * 0..1 on the view's animation clock: 0 while the die clip still stands (its stagger), rising to 1 from the clip's
+   * fall step (`deathFallMs`) over its fall to the contact, but over at least `DEATH_SETTLE_MIN_MS` (a quick fall
+   * finishes its settle as a short skid after the contact). The battle view settles the body back by it (eased), so a
+   * troop does not glide back upright before it falls. Null without a weighted ground death, or for one that falls at
+   * once (a clip that does not say when it lands): the battle view then eases the settle from the blow, as before.
    */
   settleShare(): number | null {
     const d = this.death;
     const tr = this.action;
     if (!d || d.fall || !tr || !(d.fallAt > 0)) return null;
-    if (d.landed) return 1;
-    return Math.max(0, Math.min(1, (tr.t - d.fallAt) / Math.max(1, d.landAt - d.fallAt)));
+    return Math.max(0, Math.min(1, (tr.t - d.fallAt) / Math.max(DEATH_SETTLE_MIN_MS, d.landAt - d.fallAt)));
   }
 
   /** A4: the weighted death at track time `t`: lift and lean of a throw, the landing beat, then lie, sink and fade. */

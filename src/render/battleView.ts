@@ -3578,9 +3578,10 @@ export class BattleView {
         e.y = sl.y0 + sl.dy * Math.max(0, Math.min(1, e.crashed ? 1 : share));
       } else if (sl.dy !== 0) {
         // the settle back in depth waits for the body's fall (a view that says when it falls), so an upright troop does
-        // not glide back through its stagger above its own landing dust (WP4 request death-fling-lift)
+        // not glide back through its stagger above its own landing dust (WP4 request death-fling-lift); a smoothstep,
+        // so a quick fall still eases in and out (its peak is half an out-cubic's)
         const fallen = (e.view as FallView).settleShare?.();
-        e.y = sl.y0 + sl.dy * (fallen === null || fallen === undefined ? k : easeOut3(fallen));
+        e.y = sl.y0 + sl.dy * (fallen === null || fallen === undefined ? k : smoothstep(fallen));
       }
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
@@ -4380,8 +4381,8 @@ export class BattleView {
 interface FallView {
   fallShare?(): number;
   /**
-   * WP4 request death-fling-lift (atlas unit views): how far a dying ground body is into its fall (0 while its die clip
-   * still stands, 1 at its contact), or null to settle from the blow.
+   * WP4 request death-fling-lift (atlas unit views): how far a dying ground body has settled back in depth (0 while its
+   * die clip still stands, rising over its fall to 1), or null to settle from the blow.
    */
   settleShare?(): number | null;
 }
@@ -4609,6 +4610,12 @@ const AMBIENCE_FULL_UNITS = 12;
 function easeOut3(t: number): number {
   const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return 1 - (1 - c) * (1 - c) * (1 - c);
+}
+
+/** Smoothstep (0..1): soft start and soft landing (a falling body's settle back in depth). */
+function smoothstep(t: number): number {
+  const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  return c * c * (3 - 2 * c);
 }
 
 /** Optional motion hooks of the world views (WP4 atlas views; the art contract stays unchanged). */
