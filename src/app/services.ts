@@ -256,7 +256,8 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // The preview is dev only (PLAN section 6), and the owner preview build's (`devSwitches.ts`): the live production
   // build leaves `sigPreview.ts` out, so the live game never loads `contentFor` or the drops' data (their overlay and
   // counter matrix). The live build still emits those as an inert `drops` chunk, which only dev pages reached with
-  // `?dev=1` import (the signature effects page, and the sandbox's through `@/content/mint`). The test is written out at
+  // `?dev=1` import (the signature effects page, and the sandbox, capture and feel pages through the sandbox's
+  // `viewBattle`, `viewSources` and `@/content/mint`). The test is written out at
   // each use, two build-time literals (not `DEV_SWITCHES` from `devSwitches.ts`): the bundler drops a dynamic import
   // only behind a condition it sees as constant in this module.
   const drop = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? (o.signatures ?? 0) : 0;
