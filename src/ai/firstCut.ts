@@ -20,19 +20,22 @@ export function drawOn(book: CardBook): boolean {
 }
 
 /**
- * 4.8: a ready enemy Draw troop counts this much as strong against a big hitter: the big hitter's counter cell against
- * it is divided by it (×1.5, so 8,005 becomes 5,336 for the Stirrup Spear).
+ * 4.8: a ready enemy Draw troop counts ×1.5 as strong against a big hitter. This is the divisor on the big hitter's
+ * counter cell against it (not a sample weight: the weight stays the threat value), so 8,005 becomes 5,336 for the
+ * Stirrup Spear.
  */
-export const READY_DRAW_WEIGHT_BP = 15000;
+export const READY_DRAW_CUT_BP = 15000;
 
 /**
  * A big hitter the First Cut punishes (4.8: "Heavy, charger, leaper or Legendary"): a ground melee troop that is a
- * Heavy, a charger (Momentum), a leaper (a diver), an Epic or a Legendary. Its fresh first swing meets the cut. Ranged,
- * siege and air troops never step into a samurai's reach, so no Epic or Legendary of theirs counts (`melee` already
- * leaves out air and support followers).
+ * Heavy, a charger (Momentum), a leaper (a diver), an Epic or a Legendary. Its fresh first swing meets the cut. Ranged
+ * and air troops never step into a samurai's reach, so no Epic or Legendary of theirs counts (`melee` leaves out forts,
+ * air, support followers and attacks with range from `meleeRangeLu`). Melee siege troops do count, `siegeOnly` ones
+ * (the Wall Miners, the Battering Ram) among them: a siege troop still swings at a troop that blocks it (`targeting.ts`),
+ * so a samurai in its way meets its first swing with the cut.
  */
 export function bigHitter(c: UnitCard | undefined): boolean {
-  if (!c || c.fort !== null || !c.melee) return false;
+  if (!c || !c.melee) return false;
   return c.group === 'heavy' || (c.sig?.momentum ?? null) !== null || c.diver || c.epic || c.legendary;
 }
 
@@ -42,10 +45,10 @@ export function readyDraw(u: Pick<SeenUnit, 'ready' | 'def'>): boolean {
 }
 
 /**
- * The counter cell of `card` against a sampled enemy, bp: divided by 1.5 ({@link READY_DRAW_WEIGHT_BP}) against a ready
+ * The counter cell of `card` against a sampled enemy, bp: divided by 1.5 ({@link READY_DRAW_CUT_BP}) against a ready
  * Draw troop when `card` is a big hitter, else as given. The sample's weight stays the troop's threat value, so the
  * score of a big hitter falls with ready samurai in front, and every other card's is unchanged.
  */
 export function drawCell(cell: number, ready: boolean, card: UnitCard | undefined): number {
-  return ready && bigHitter(card) ? Math.trunc((cell * BP) / READY_DRAW_WEIGHT_BP) : cell;
+  return ready && bigHitter(card) ? Math.trunc((cell * BP) / READY_DRAW_CUT_BP) : cell;
 }

@@ -44,15 +44,16 @@ describe('the bait check (4.10)', () => {
     expect(s.groups[0][1]?.delayMs).toBe(2500);
   });
 
-  it('makes the samurai open on the bait in the bait arm and on the Heavy in the plain arm, in every seed and at the gap ± 0.5 s (push 21 FIX 1)', () => {
+  it('makes three samurai of four open on the bait in the bait arm and all four on the Heavy in the plain arm, in every seed and at the gap ± 0.5 s (push 21 FIX 1, push 23 FIX 1)', () => {
     for (const gap of [BAIT_GAP_MS - 500, BAIT_GAP_MS, BAIT_GAP_MS + 500]) {
       for (let seed = 1; seed <= BAIT_SEEDS; seed += 1) {
         const bait = runLane(sh, baitArmSetup('foot_samurai', 'pike_pair', 'stirrup_spear', seed, gap));
         expect(bait.firstTarget[1], `bait arm, gap ${gap}, seed ${seed}`).toBe('pike_pair');
-        expect(bait.openedOn[1]['pike_pair'] ?? 0, `bait arm, gap ${gap}, seed ${seed}`).toBeGreaterThan(bait.openedOn[1]['stirrup_spear'] ?? 0);
+        // three of the four samurai open on the pikes; the fourth reaches the Heavy with its cut ready (push 23 FIX 1)
+        expect(bait.openedOn[1], `bait arm, gap ${gap}, seed ${seed}`).toEqual({ pike_pair: 3, stirrup_spear: 1 });
         const plain = runLane(sh, baitArmSetup('foot_samurai', 'stirrup_spear', 'pike_pair', seed, gap));
         expect(plain.firstTarget[1], `plain arm, gap ${gap}, seed ${seed}`).toBe('stirrup_spear');
-        expect(plain.openedOn[1]['pike_pair'] ?? 0, `plain arm, gap ${gap}, seed ${seed}`).toBe(0);
+        expect(plain.openedOn[1], `plain arm, gap ${gap}, seed ${seed}`).toEqual({ stirrup_spear: BAIT_SAMURAI });
       }
     }
   }, 60_000);
