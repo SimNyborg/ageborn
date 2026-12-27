@@ -7161,3 +7161,6 @@ seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merge
   22.5 (fails on both), Long range ball 64.5 → 71.5 and Legion screen 65.0 → 70.0 (fail on both, the pre-existing
   long-range family), Economy greed 10.0 → 18.0, Mono First Cut 30.0 → 33.0. No row moved by rule 2a crossed a bar, so
   `multBp` stays ×2.
+
+### WP4 death fling: correction to the rule's wording (orchestrator, 2026-12-27)
+The entry above says the rule picks the first non-upright step on all 203 shipped sheets. The review (fling-fix round 2, PASS) found that is not exact: the sit deaths fall from their own sit steps (rock 1-2, sag 2, slump 2-3, wobble 4-5), the trip and the back fall start one step after their launch, and the 37 sheets still on the old 695 ms tables, like any clip whose contact comes sooner than 75 ms, fall from the blow as before. The `DEATH_THROW_MIN_MS` comment now says so. Two follow-ups: Drum Shaman and Drummer Boy (d3.rock, step 2 lasts 74 ms) still take a full throw from a near-upright pose, as on base; MOTION-LIB is asked to write `fallFromStep: 2` on the d3.rock die clips, which the code already honours. The killing blow's knockback hop (Herald, Friar: 10-15 lu for about 200 ms before the die clip) is unchanged and out of this fix's scope.

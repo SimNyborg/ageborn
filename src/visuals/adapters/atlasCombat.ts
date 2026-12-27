@@ -420,7 +420,9 @@ export interface DeathClipMeta {
  * the first step out of the upright stagger: the timber's, the fell's, the crumple's and the stagger's "going over"
  * (step 4), the kneel's fold and the heap's slump (5), the trip's, the back fall's and the blast's (3), the reel's
  * (6), the beasts' heavy fall (5) and the vehicles' (4); the steps after it fall faster each step (gravity), so the
- * arc lasts about 65-200 ms.
+ * arc lasts about 65-200 ms. Exceptions: the sit deaths fall from their own sit steps (rock 1-2, sag 2, slump 2-3,
+ * wobble 4-5); the trip and the back fall start one step after their launch; the 37 sheets still on the old 695 ms
+ * tables, and any clip whose contact comes sooner than this, fall from the blow as before.
  */
 export const DEATH_THROW_MIN_MS = 75;
 
