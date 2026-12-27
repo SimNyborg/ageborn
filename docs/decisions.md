@@ -7013,3 +7013,31 @@ it is numbered 31.
   Footman a 1.5 s freeze pulse, so the match plays 14 stuns that land on ready troops (19 cuts, 8 spoils, 6 catches,
   12 sheathes, 12 readies, a level end at tick 7200). 4.2 now says that `drawCaught.by` names the first melee hit in
   the impact list's order, and that a troop stunned through the sheathe's end comes out ready while still stunned.
+
+## Item 15: push 32's FIX for SIM-C3 (MERGE15, push 33, 2026-12-27)
+
+- **FIX 1: the kind's golden in the cross-engine determinism spec.** The fixture copy now has one home,
+  `tests/fixtures/firstCut.ts` (`rawFirstCut`, and `rawFirstCutStunOnly` for the match without the cut), imported by
+  the draw test and by `tests/e2e/determinism/entry.ts`, which lists its contents in a new `goldenContents()`. The
+  content hash is the same (c32bae7c), so the golden file is unchanged. `src/sim/test/goldenFixtures.test.ts` checks
+  that every golden file's content hash is among `goldenContents()`; it fails with the fixture left out.
+  `determinism.spec.ts` passes in Chromium. `tests/e2e` is WP12's: the change is test-only and made on this branch as
+  the orchestrator asked, recorded in `docs/requests/item15-golden-fixture.md`. 4.9's golden paragraph and the DESIGN
+  row name the file and the fixture.
+- **FIX 2, as the orchestrator ruled: exactly one cut, as rule 7 says.** A cut that is not a fresh first swing joins
+  A9a's second pass (`settleDephase`) with a drawn wait of 0, marked `cutOnly`: `dephaseMoves` keeps it apart only
+  from a pending cut on it, and a plain fresh swing on it adapts alone as before. Two samurai that end a sheathe in
+  reach of each other now land their cuts 3 ticks apart and exactly one cuts, the pair's coin picking which. Without
+  the drop's second pass (no content today), `cutApart` does the same against a pending cut. F2 still holds for cuts
+  that are not on each other. Test: 12 seeds in both spawn orders, exactly one cut each time, and both cards and both
+  id orders win somewhere. Rule 7 says so. The golden does not move.
+- **FIX 3.** A test over 12 seeds: a non-fresh cut always winds up 2 ticks, and the same samurai walking in fresh
+  winds up 2 or 5. Adding the wait to every cut turns it red.
+- **Nits.**
+  1. A correction to push 32's entry: the 18 matrix cells that moved came from F3 (the plain repick), not F1, as the
+     reviewer found by re-duelling with each fix reverted. The re-duel test samples six pairs both ways (12 duels),
+     not nine pairs. The test comment says so.
+  2. E3b: when the cut's troop dies in the windup and A9b repicks another troop, the swing lands plain (1,890, no
+     `hit.draw`, no spoil). A mutation that refuses the cut only on a fort turns it red.
+  3. `cutSpoil` scans the impact list from 0 and `impacts.ts` has no module-level index any more. That is the same
+     scan: the cuts sit at the front of the list and are never dropped.
