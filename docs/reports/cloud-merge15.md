@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 68ea55aa (push 32: push 30's FIX for SIM-C3, F1-F4, items 5 and 6, nits 1-5; sim 10f39065, matrix da973ee4, decisions 68ea55aa; main 419d1a61 merged)
+READY FOR REVIEW: e10e8a14 (push 33: push 32's FIX for SIM-C3, FIX 1-3 and three nits; code fe04808b, decisions e10e8a14; main e35f3b02 merged)
 
-Earlier: 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1074,6 +1074,31 @@ fire more often, and both rows moved further the same way; the cause inside the 
 
 **Checks:** `npm run typecheck` (both configs) clean, `npx eslint .` clean, the full vitest with `--testTimeout=120000` after the merge (608 files passed, 1 skipped; 11,747 tests), and `npm run build` (exit 0). The lane rows ran with `AGEBORN_SHOGUN=1 npx tsx tools/sim-cli.ts exploits --signatures 2 --proxies mono_heavy,mono_antiheavy --no-a18 --no-power-rows --lane-matches 40`.
 
+## Push 33 (push 32's FIX for SIM-C3: FIX 1-3 and three nits)
+
+`origin/main-ipy06f` (e35f3b02, the feedback file only) is merged first.
+
+1. **fe04808b, the code.**
+   - **FIX 1:** the fixture copy lives in `tests/fixtures/firstCut.ts`, shared by the draw test and
+     `tests/e2e/determinism/entry.ts` (new `goldenContents()`); `src/sim/test/goldenFixtures.test.ts` guards that every
+     golden file replays on one of the spec's contents. `determinism.spec.ts` passes in Chromium (it failed on push 32).
+     The golden file and its hash are unchanged. 4.9 is amended; `docs/requests/item15-golden-fixture.md` records the
+     test-only change to WP12's `tests/e2e`.
+   - **FIX 2 (ruled):** a non-fresh cut joins A9a's second pass with a drawn wait of 0 and is kept apart only from a
+     pending cut on it. Two samurai ending a sheathe in reach of each other: exactly one cut, by the pair's coin, on 12
+     seeds in both spawn orders. Rule 7 is amended.
+   - **FIX 3:** over 12 seeds a non-fresh cut always winds up 2 ticks; walking in fresh gives 2 or 5.
+   - **Nits:** E3b (a repick onto another troop lands plain, 1,890, no spoil); `cutSpoil` scans from 0 and the
+     module-level index is gone; the matrix test comment credits F3.
+   - Each new test was checked red against its fix (FIX 2 without the `cutOnly` entry, FIX 3 with the wait on every
+     cut, E3b with the cut refused only on a fort, the guard without the fixture).
+2. **e10e8a14, decisions**, with a correction of push 32's: the 18 moved matrix cells came from F3, and the sample is six pairs
+   both ways. The matrix is unchanged in this push (FIX 2 only touches two Draw troops on each other, and the mirror
+   cell is fixed at 50%); the re-duel sample passes.
+3. This report.
+
+**Checks:** `npm run typecheck` (both configs) clean, `npx eslint .` clean, the full vitest with `--testTimeout=120000` (609 files passed, 1 skipped; 11,751 tests), `npm run build` (exit 0), and `determinism.spec.ts` in Chromium (`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test tests/e2e/determinism --project chromium`, 1 passed). WebKit and Firefox are not installed here; CI runs them.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1100,8 +1125,10 @@ SIM-C3: the First Cut plays in the sim behind the Samurai content, with its own 
 Push 31 (with 31b) takes push 29's FIX and nits and adds the Castle Lord as the Pike Pair's third counter; G2 57 of 59.
 Push 32 takes push 30's FIX: the cut on any first swing at a troop, cut against cut, the repick, the golden as a
 replay file with a stun, and a re-duel guard on the Samurai matrix; the lane gate fails with the cut live.
+Push 33 takes push 32's FIX: the golden's fixture shared with the e2e determinism spec, exactly one cut when two
+non-fresh cuts meet, and a fresh-wait test that can fail.
 
-**Last commit:** 68ea55aa (push 32), plus this report.
+**Last commit:** e10e8a14 (push 33), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
