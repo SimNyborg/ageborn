@@ -47,6 +47,8 @@ export function spawnUnit(
     const st = attackRt();
     // Signatures (A18.17.3): the per-attack state is set only where a rule uses it (hashed only then).
     if (momentum && i === 0) st.chargeSwing = false;
+    // The First Cut (item 15 4.2): attack 0 of Draw troops only.
+    if (r.draw && i === 0) st.cutSwing = false;
     if (a.shove) {
       st.swings = 0;
       st.shoveSwing = false;

@@ -32,6 +32,7 @@ import { rampageTargets } from './rampage';
 import { spottedShot } from './spotting';
 import { shellShut } from './testudo';
 import { volleyRowX } from '../sig3bRules';
+import { cutBegin, cutBonus, cutStarts, sheathing } from './draw';
 
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
@@ -61,7 +62,8 @@ export function combatSystem(ctx: Ctx): void {
       if (st.impactTick === 0) updateTarget(ctx, u, r, ai);
       const inRange = targetInRange(ctx, u, r, ai);
       // The Legion's testudo (A18.17.6): a legionary starts no attack while its shell closes, stands closed or opens.
-      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u) && !backing) {
+      // The First Cut (item 15 4.2 rule 6): a sheathing troop starts no attack.
+      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u) && !backing && !sheathing(u)) {
         startAttack(ctx, u, r, ai, a, st, dephased);
       }
       if (ai === 0 && (inRange || st.impactTick !== 0)) engaged = true;
@@ -243,7 +245,9 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     const rate = ctx.econ.links?.square?.fireRateBp ?? BP;
     if (rate > 0 && rate !== BP) interval = Math.max(1, roundDiv(interval * BP, rate));
   }
-  let windup = roundDiv(interval * a.windupPct, 100);
+  // The First Cut (item 15 4.2 rule 2): a ready troop's fresh first swing at an enemy troop is a cut, its windup `drawTicks`.
+  const cut = cutStarts(ctx, u, r, ai, st, u.lastEngagedTick < tick - 1);
+  let windup = cut ? r.draw.drawTicks : roundDiv(interval * a.windupPct, 100);
   // A9a: the first swing of a fresh engagement (attack 0 had no target in range and no windup last tick) waits
   // 0 or `dephaseTicks` more (`firstSwingWait`), on the windup and the interval alike: the clip's held extreme
   // absorbs it (B5: the view scales the clip to `windupTicks`) and the swings after it keep the unit's rate.
@@ -276,6 +280,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // Lead (queue item 28): an armed strike rides the led troop's next attack-0 swing at a troop.
   const strike = ai === 0 && ctx.lead !== null && takeStrike(ctx, u, st);
   if (strike || st.strikeSwing !== undefined) st.strikeSwing = strike;
+  if (cut) cutBegin(ctx, u, st);
   st.lastAttackTick = tick;
   st.nextAttackTick = tick + interval;
   st.impactTick = tick + windup;
@@ -289,6 +294,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     ...(st.shoveSwing === true ? { shove: true as const } : {}),
     ...(focus > 0 ? { focus } : {}),
     ...(strike ? { strike: true as const } : {}),
+    ...(cut ? { draw: true as const } : {}),
   });
   if (dephased !== null && drawn >= 0 && windup > 0) dephased.push({ u, st, d: drawn, ev: ctx.ev[ctx.ev.length - 1] as { windupTicks: number } });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
@@ -308,6 +314,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   // Lead (queue item 28): a strike swing hits ×strikeBp (`damage.ts`) and staggers its target like a shove.
   const strikeBp = st.strikeSwing === true && ctx.lead !== null ? ctx.lead.strikeBp : 0;
   if (st.strikeSwing) st.strikeSwing = false;
+  // The First Cut (item 15 4.2 rule 3): a cut that was not caught lands × the draw multiplier, then spoils.
+  const cut = st.cutSwing === true;
+  if (cut) st.cutSwing = false;
   st.impactTick = 0;
   st.firstHit = false;
   if (charge) st.chargeSwing = false;
@@ -322,7 +331,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const vsBase = u.vsBase[ai] ?? 0;
   const buff = unitDamageBonusBp(ctx, u);
   // A charge hit (Momentum, A18.17.3) uses the first-hit path: ×multBp and its knockback, ignored by Brace.
-  const fh = charge ? chargeBonus(u, r) : firstHit ? firstHitBonus(ctx, u, r) : null;
+  const fh0 = charge ? chargeBonus(u, r) : firstHit ? firstHitBonus(ctx, u, r) : null;
+  const fh = cut ? cutBonus(r, fh0) : fh0;
   // A wedge's charge (A18.17.5) knocks back further; a melee one also hits the enemy behind its target (`impacts.ts`).
   if (fh && wedge) fh.kb += wedge.extraKb;
   // A Square's shot at a charging or leaping foe deals more (A18.17.5), on the first-hit path (Brace ignores it).
@@ -366,6 +376,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     if (wedge) imp.wedgeBp = wedge.behindBp;
     if (focusBp !== undefined && focusBp > BP) imp.focusBp = focusBp;
     if (extra > 0) imp.extraTargets = extra;
+    if (cut) imp.draw = true;
     ctx.impacts.push(imp);
     return;
   }

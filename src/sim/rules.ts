@@ -365,7 +365,7 @@ export interface UnitRules {
   /*
    * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compiled from content. `dive` is read by its rule
    * (`systems/dive.ts`, SIM-A3); SIM-B3's K3b rules read `hardlight`, `healTags`, `pulseStatuses` and `primed`
-   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` is used by no rule yet (SIM-C3). Every card without
+   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` by the First Cut (`systems/draw.ts`, SIM-C3). Every card without
    * the fields compiles to null, 0, an empty list or false, so they are inert on it.
    */
   /** Dive (A18.17.18); null when the card has none. */
@@ -729,7 +729,7 @@ export interface SimRules {
    * carries `diveLockTick`; `hardlightOff`: some EMP switches hardlight off, so hardlight Cover troops carry
    * `coverOffUntil`. Both false on every content before drop 3.
    */
-  sig3: { dive: boolean; hardlightOff: boolean };
+  sig3: { dive: boolean; hardlightOff: boolean; draw: boolean };
 }
 
 /** The six starter emotes (B15 `BaseEmoteId`). */
@@ -1569,7 +1569,7 @@ function compileRules(content: CompiledContent): SimRules {
     forts,
     sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
     turretPaths: turretPathRules(content, tagMask),
-    sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0) },
+    sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0), draw: unitList.some((u) => u.draw !== null) },
   };
 }
 

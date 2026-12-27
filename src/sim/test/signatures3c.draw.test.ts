@@ -1,0 +1,376 @@
+/**
+ * The First Cut, sim kind `draw` (the Samurai Age, `docs/design-history/item15-samurai-age.md` 4.2; SIM-C3), on the
+ * Samurai build's content (`contentFor({ signatures: 2, merge15: true, shogun: true })`, behind `SHOGUN_LIVE`). One
+ * case per rule: ready at spawn, the cut and its spoil, never on a fort or the base, caught, stuns, the sheathe, the
+ * same-tick order in both spawn orders, the mirror, Brace, the observation and the hash; the kind inert on every other
+ * build; and a recorded Samurai match of its own (the kind's golden).
+ */
+import { describe, expect, it } from 'vitest';
+import type { AbilityDef, CompiledContent, FormatId, Sim, SimEvent, UnitDef } from '@/contracts';
+import { contentFor } from '@/content/drops';
+import { content as liveContent } from '@/content';
+import { devSpawn, simCtx, stepN } from '../debug';
+import { hashState } from '../hashState';
+import { buildReplay, verifyReplay } from '../replay';
+import { rulesFor } from '../rules';
+import { cutStarts } from '../systems/draw';
+import { unitRules } from '../units';
+import { arena, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, STRATEGIES, stun } from './helpers';
+import { rt, sigFixture } from './sigHelpers';
+
+const C = contentFor({ signatures: 2, merge15: true, shogun: true });
+/** The Foot Samurai's First Cut as 4.2 first set it, frozen here for the fixture golden. */
+const FIRST_CUT: AbilityDef = { kind: 'draw', readyMs: 6000, sheatheMs: 400, multBp: 20000, drawMs: 100, clearLu: 60 };
+const lane = (c: CompiledContent = C): Sim => arena({ content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true })] });
+/** Own-side progress of a lane position `x` (lu from side 0's gate). */
+const pAt = (side: 0 | 1, x: number): number => (side === 0 ? x : 2000 - x);
+const spawn = (sim: Sim, side: 0 | 1, card: string, x: number): number => devSpawn(sim, side, card, { p: pAt(side, x) }).id;
+const phase = (sim: Sim, id: number): string | undefined => rt(sim, id).draw?.phase;
+/** The Samurai content with some cards changed (test data: its own object, so its own rules cache). */
+function variant(mods: Record<string, (u: UnitDef) => UnitDef>): CompiledContent {
+  const units = { ...C.units };
+  for (const [id, f] of Object.entries(mods)) units[id] = f(units[id]!);
+  return { ...C, units };
+}
+const still = (u: UnitDef): UnitDef => ({ ...u, speed: 0 });
+/** A still foe that never swings. */
+const post = (u: UnitDef): UnitDef => ({ ...u, speed: 0, attacks: [], abilities: [] });
+const by = (ev: readonly SimEvent[], id: number) => ({
+  starts: ofKind(ev, 'attackStarted').filter((e) => e.id === id),
+  hitsOn: ofKind(ev, 'hit').filter((e) => e.targetId === id),
+  hitsBy: ofKind(ev, 'hit').filter((e) => e.sourceId === id),
+  knocks: ofKind(ev, 'knockback').filter((e) => e.id === id),
+});
+
+describe('the kind is inert on every build without a Draw card', () => {
+  it('compiles no draw rule on the live game, drops 1 and 2 and the merged build', () => {
+    for (const c of [liveContent, contentFor({ signatures: 1 }), contentFor({ signatures: 2 }), contentFor({ signatures: 2, merge15: true })]) {
+      expect(rulesFor(c).sig3.draw).toBe(false);
+    }
+    expect(rulesFor(C).sig3.draw).toBe(true);
+  });
+});
+
+describe('rule 1 and the observation: ready at spawn, public', () => {
+  it('spawns ready, shows `ready` to both sides, and only on the Draw troop', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 400);
+    const o = spawn(sim, 1, 'stirrup_spear', 1600);
+    expect(rt(sim, s).draw).toEqual({ phase: 'ready', tick: 0 });
+    expect(rt(sim, s).attacks[0]?.cutSwing).toBe(false);
+    expect(rt(sim, o).draw).toBeUndefined();
+    expect(rt(sim, o).attacks[0]?.cutSwing).toBeUndefined();
+    for (const side of [0, 1] as const) {
+      const us = sim.observe(side).units;
+      expect(us.find((u) => u.id === s)?.ready).toBe(true);
+      expect(us.find((u) => u.id === o)?.ready).toBeUndefined();
+    }
+  });
+});
+
+describe('rules 2 and 3: the cut', () => {
+  /** A Foot Samurai and a Stirrup Spear walking into each other (no run-up: the Spear does not charge). */
+  const duel = (): { sim: Sim; s: number; o: number; ev: SimEvent[] } => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const o = spawn(sim, 1, 'stirrup_spear', 1000);
+    return { sim, s, o, ev: stepN(sim, 120) };
+  };
+
+  it('is the fresh first swing: windup 2 ticks plus A9a\'s wait, spent from the start, ×2 on the first-hit path', () => {
+    const { sim, s, ev } = duel();
+    const first = by(ev, s).starts[0]!;
+    expect(first.draw).toBe(true);
+    expect([2, 3, 4, 5]).toContain(first.windupTicks);
+    const hits = by(ev, s).hitsBy;
+    expect(hits[0]?.draw).toBe(true);
+    expect(hits[0]?.tick).toBe(first.tick + first.windupTicks);
+    expect(hits[0]?.damage).toBe(2 * (hits[1]?.damage ?? 0));
+    expect(hits.slice(1).every((h) => h.draw === undefined)).toBe(true);
+    // one cut per fight: the later swings of the engagement are plain
+    expect(by(ev, s).starts.slice(1).every((e) => e.draw === undefined)).toBe(true);
+    expect(rt(sim, s).draw?.phase).toBe('spent');
+    expect(rt(sim, s).draw?.tick).toBe(first.tick);
+  });
+
+  it('spoils the target\'s pending swing through Shove\'s stagger: a zero-length knockback, spoiled, and no hit from it', () => {
+    const { s, o, ev } = duel();
+    const cut = by(ev, s).hitsBy[0]!;
+    const spoil = by(ev, o).knocks[0]!;
+    expect(spoil).toMatchObject({ spoiled: true, tick: cut.tick });
+    expect(spoil.fromX).toBe(spoil.toX);
+    // the Spear's first swing started before the cut landed, and never lands
+    const spearFirst = by(ev, o).starts[0]!;
+    expect(spearFirst.tick).toBeLessThan(cut.tick);
+    expect(spearFirst.tick + spearFirst.windupTicks).toBeGreaterThan(cut.tick);
+    expect(by(ev, s).hitsOn.every((h) => h.tick > spearFirst.tick + spearFirst.windupTicks)).toBe(true);
+  });
+
+  it('never fires at the base: a plain swing, and the troop stays ready', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 1960);
+    const ev = stepN(sim, 60);
+    const starts = by(ev, s).starts;
+    expect(starts.length).toBeGreaterThan(0);
+    expect(starts.every((e) => e.targetId === -1 && e.draw === undefined)).toBe(true);
+    expect(phase(sim, s)).toBe('ready');
+  });
+
+  it('never fires at a fort: the start test refuses a fort target, so the swing is plain and the troop stays ready', () => {
+    const sim = lane();
+    const ctx = simCtx(sim);
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const o = spawn(sim, 1, 'stirrup_spear', 960);
+    const u = rt(sim, s);
+    const st = u.attacks[0]!;
+    st.targetId = o;
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(true);
+    // the same target as a fort (the rule reads `fort` and nothing else), attack 1, a stale engagement, a spent troop
+    const t = rt(sim, o);
+    t.fort = {} as never;
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+    t.fort = null as never;
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 1, st, true)).toBe(false);
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, false)).toBe(false);
+    u.draw = { phase: 'spent', tick: 0 };
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+    // the base (no unit target)
+    u.draw = { phase: 'ready', tick: 0 };
+    st.targetId = -1;
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+  });
+});
+
+describe('rule 4: caught', () => {
+  it('a pike that hits first spends the cut: drawCaught, and the samurai\'s first swing is plain', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const p = spawn(sim, 1, 'pike_pair', 1000);
+    const ev = stepN(sim, 120);
+    const caught = ofKind(ev, 'drawCaught');
+    expect(caught.length).toBe(1);
+    expect(caught[0]?.id).toBe(s);
+    const pikeIds = new Set(ofKind(ev, 'hit').filter((h) => h.targetId === s).map((h) => h.sourceId));
+    expect(pikeIds.has(caught[0]!.by)).toBe(true);
+    // the pike outreaches the samurai: it is caught before its cut starts or while it winds up, and it lands plain
+    expect(ofKind(ev, 'hit').some((h) => h.draw === true)).toBe(false);
+    expect(by(ev, p).knocks.filter((k) => k.spoiled)).toEqual([]);
+    expect(rt(sim, s).attacks[0]?.cutSwing ?? false).toBe(false);
+  });
+
+  it('a ranged hit does not: a still samurai under arrows stays ready', () => {
+    const sim = lane(variant({ foot_samurai: still }));
+    const s = spawn(sim, 0, 'foot_samurai', 400);
+    spawn(sim, 1, 'whistle_archer', 560);
+    const ev = stepN(sim, 120);
+    expect(by(ev, s).hitsOn.length).toBeGreaterThan(0);
+    expect(ofKind(ev, 'drawCaught')).toEqual([]);
+    expect(phase(sim, s)).toBe('ready');
+  });
+
+  it('a melee hit on a cut still in its windup makes it land plain: no ×2, no spoil', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const o = spawn(sim, 1, 'stirrup_spear', 1000);
+    let ev: SimEvent[] = [];
+    while (!by(ev, s).starts.some((e) => e.draw)) ev = [...ev, ...stepN(sim, 1)];
+    // the cut is pending: land a Spear blow on the samurai first
+    const st = rt(sim, s).attacks[0]!;
+    expect(st.cutSwing).toBe(true);
+    const sp = rt(sim, o).attacks[0]!;
+    sp.impactTick = sim.state.tick + 1;
+    sp.targetId = s;
+    st.impactTick = sim.state.tick + 2;
+    const more = stepN(sim, 2);
+    expect(ofKind(more, 'drawCaught').map((e) => e.id)).toEqual([s]);
+    const cut = by(more, s).hitsBy[0]!;
+    expect(cut.draw).toBeUndefined();
+    expect(by(more, o).knocks.filter((k) => k.spoiled)).toEqual([]);
+  });
+});
+
+describe('rule 5: stuns', () => {
+  it('a stun on a ready troop spends the cut; a stun on a sheathing troop does not pause the sheathe', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 300);
+    stepN(sim, 2);
+    stun(sim, s, 10);
+    expect(rt(sim, s).draw).toEqual({ phase: 'spent', tick: sim.state.tick });
+    const sh = spawn(sim, 0, 'foot_samurai', 200);
+    rt(sim, sh).draw = { phase: 'sheathing', tick: sim.state.tick };
+    stun(sim, sh, 4);
+    expect(phase(sim, sh)).toBe('sheathing');
+    const ev = stepN(sim, 8);
+    expect(ofKind(ev, 'drawReady').map((e) => e.id)).toEqual([sh]);
+  });
+});
+
+describe('rule 6: the sheathe', () => {
+  it('sheathes 6 s after the cut once no enemy ground troop is within 60 lu, starts nothing for 400 ms, then is ready', () => {
+    // a still, weak foe the cut kills: nothing is near afterwards
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: (u) => ({ ...post(u), hp: 10 }) }));
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    spawn(sim, 1, 'taketaba_bearer', 930);
+    const ev = stepN(sim, 200);
+    const cutTick = by(ev, s).starts.find((e) => e.draw)!.tick;
+    const sheathe = ofKind(ev, 'drawSheathe').filter((e) => e.id === s);
+    const ready = ofKind(ev, 'drawReady').filter((e) => e.id === s);
+    expect(sheathe.map((e) => e.tick)).toEqual([cutTick + 120]);
+    expect(ready.map((e) => e.tick)).toEqual([cutTick + 128]);
+    expect(phase(sim, s)).toBe('ready');
+  });
+
+  it('waits while an enemy ground troop is within 60 lu, and starts no attack while it sheathes', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    rt(sim, s).draw = { phase: 'spent', tick: 0 };
+    // edge to edge within 60 lu and beyond the samurai's 18 lu reach
+    const near = spawn(sim, 1, 'taketaba_bearer', 960);
+    const gap = (): number => {
+      const ctx = simCtx(sim);
+      return Math.abs(rt(sim, near).x - rt(sim, s).x) - unitRules(ctx, rt(sim, s)).half - unitRules(ctx, rt(sim, near)).half;
+    };
+    expect(gap()).toBeGreaterThan(18000);
+    expect(gap()).toBeLessThanOrEqual(60000);
+    const ev = stepN(sim, 200);
+    expect(ofKind(ev, 'drawSheathe').filter((e) => e.id === s)).toEqual([]);
+    expect(by(ev, s).starts).toEqual([]);
+    // the foe goes: the sheathe starts on the next status pass; a foe in reach then gets no swing until it ends
+    rt(sim, near).hp = 0;
+    stepN(sim, 2);
+    stepN(sim, 1);
+    expect(phase(sim, s)).toBe('sheathing');
+    const st = rt(sim, s).draw!.tick;
+    spawn(sim, 1, 'taketaba_bearer', 910);
+    const during = stepN(sim, st + 8 - sim.state.tick - 1);
+    expect(by(during, s).starts).toEqual([]);
+    const after = stepN(sim, 3);
+    expect(ofKind(after, 'drawReady').map((e) => [e.id, e.tick])).toEqual([[s, st + 8]]);
+    expect(by(after, s).starts.length).toBeGreaterThan(0);
+  });
+});
+
+describe('rule 2: a cut and an enemy melee impact on the same tick resolve the cut first', () => {
+  /** Both swings land on the next tick; `spearFirst` spawns the Spear first, so its impact is collected first. */
+  const run = (spearFirst: boolean): { cut: SimEvent | undefined; onSamurai: number; spoiled: boolean } => {
+    const sim = lane();
+    const o0 = spearFirst ? spawn(sim, 1, 'stirrup_spear', 1000) : 0;
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const o = spearFirst ? o0 : spawn(sim, 1, 'stirrup_spear', 1000);
+    let ev: SimEvent[] = [];
+    while (!by(ev, s).starts.some((e) => e.draw)) ev = [...ev, ...stepN(sim, 1)];
+    const t = sim.state.tick + 1;
+    rt(sim, s).attacks[0]!.impactTick = t;
+    const sp = rt(sim, o).attacks[0]!;
+    sp.impactTick = t;
+    sp.targetId = s;
+    const land = stepN(sim, 1);
+    return {
+      cut: by(land, s).hitsBy.find((h) => h.draw),
+      onSamurai: by(land, s).hitsOn.length,
+      spoiled: by(land, o).knocks.some((k) => k.spoiled === true),
+    };
+  };
+
+  it('in both collection orders: the cut lands ×2, the Spear\'s blow is lost, and the spoil is reported', () => {
+    for (const first of [false, true]) {
+      const r = run(first);
+      expect(r.cut, `spear first: ${first}`).toBeDefined();
+      expect(r.onSamurai, `spear first: ${first}`).toBe(0);
+      expect(r.spoiled, `spear first: ${first}`).toBe(true);
+    }
+  });
+});
+
+describe('rule 7: mirrors', () => {
+  const meet = (): { ev: SimEvent[]; a: number; b: number; hash: number } => {
+    const sim = lane();
+    const a = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 1, 'foot_samurai', 1000);
+    const ev = stepN(sim, 60);
+    return { ev, a, b, hash: hashState(simCtx(sim).s) };
+  };
+
+  it('two ready Foot Samurai: exactly one cut lands, and the other is spoiled; the same on every replay', () => {
+    const r = meet();
+    const cuts = ofKind(r.ev, 'hit').filter((h) => h.draw);
+    expect(cuts.length).toBe(1);
+    const loser = cuts[0]!.targetId;
+    expect([r.a, r.b]).toContain(loser);
+    expect(by(r.ev, loser).knocks.some((k) => k.spoiled)).toBe(true);
+    expect(ofKind(r.ev, 'attackStarted').filter((e) => e.draw).length).toBe(2);
+    const again = meet();
+    expect(again.ev).toEqual(r.ev);
+    expect(again.hash).toBe(r.hash);
+  });
+});
+
+describe('Brace ignores the multiplier, never the spoil', () => {
+  it('a cut on a braced Teppo Gunner deals a plain blow and still staggers it', () => {
+    const sim = lane(variant({ teppo_gunner: still }));
+    const ctx = simCtx(sim);
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const t = spawn(sim, 1, 'teppo_gunner', 1000);
+    expect(unitRules(ctx, rt(sim, t)).brace).toBeTruthy();
+    const ev = stepN(sim, 120);
+    const hits = by(ev, s).hitsBy;
+    expect(hits[0]?.draw).toBe(true);
+    expect(hits[0]?.damage).toBe(hits[1]?.damage);
+    expect(by(ev, t).knocks.some((k) => k.tick === hits[0]?.tick && k.fromX === k.toX)).toBe(true);
+  });
+});
+
+describe('the hash covers the cut', () => {
+  it('a pending cut and the phase change the state hash', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 400);
+    const s0 = simCtx(sim).s;
+    const h0 = hashState(s0);
+    rt(sim, s).attacks[0]!.cutSwing = true;
+    expect(hashState(s0)).not.toBe(h0);
+    rt(sim, s).attacks[0]!.cutSwing = false;
+    expect(hashState(s0)).toBe(h0);
+    rt(sim, s).draw = { phase: 'sheathing', tick: 0 };
+    expect(hashState(s0)).not.toBe(h0);
+  });
+});
+
+describe('the kind\'s golden: a recorded match on a frozen fixture copy', () => {
+  /** The frozen fixture with the Foot Samurai's First Cut on the Bonker (test data: Samurai tuning never moves it). */
+  const F = sigFixture({ units: { bonker: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, FIRST_CUT] }) } });
+  const play = (c: CompiledContent, seed: number, format: FormatId = 'short') => {
+    const cfg = matchConfig({ seed, format, content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true, label: 'AI Golden' })] });
+    return runMatch(cfg, [scriptedPlayer(c, 0, seed, STRATEGIES.balanced!), scriptedPlayer(c, 1, seed + 1, STRATEGIES.rush!)], { maxTicks: 30000, keepEvents: true });
+  };
+  const count = (events: readonly SimEvent[]) => ({
+    cuts: ofKind(events, 'hit').filter((h) => h.draw).length,
+    spoiled: ofKind(events, 'knockback').filter((k) => k.spoiled).length,
+    caught: ofKind(events, 'drawCaught').length,
+    sheathes: ofKind(events, 'drawSheathe').length,
+    ready: ofKind(events, 'drawReady').length,
+  });
+
+  it('plays cuts, spoils, catches and sheathes, replays to the same hashes, and keeps its recorded final hash', () => {
+    const { sim, events } = play(F, 1915);
+    expect(sim.state.outcome).not.toBeNull();
+    const n = count(events);
+    for (const [k, v] of Object.entries(n)) expect(v, k).toBeGreaterThan(0);
+    expect(verifyReplay(buildReplay(sim), F).ok).toBe(true);
+    expect({ tick: sim.state.tick, hash: sim.state.hashes[sim.state.hashes.length - 1], winner: sim.state.outcome?.winner, ...n }).toEqual(GOLDEN);
+  });
+
+  it('the same match without the cut plays none of it (the kind is the only change)', () => {
+    const { events } = play(sigFixture(), 1915);
+    expect(count(events)).toEqual({ cuts: 0, spoiled: 0, caught: 0, sheathes: 0, ready: 0 });
+  });
+
+  it('a whole Samurai match plays the cut on the Samurai build too, and replays', () => {
+    const { sim, events } = play(C, 1915, 'w1.shogun' as FormatId);
+    expect(sim.state.outcome).not.toBeNull();
+    expect(count(events).cuts).toBeGreaterThan(0);
+    expect(verifyReplay(buildReplay(sim), C).ok).toBe(true);
+  });
+});
+
+/** Recorded on SIM-C3's first build (2026-12-27); a change to the rule moves it on purpose. */
+const GOLDEN = { tick: 6000, hash: 1678403176, winner: 1, cuts: 24, spoiled: 10, caught: 8, sheathes: 12, ready: 12 };

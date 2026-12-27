@@ -16,6 +16,7 @@ import type { UnitRules } from '../rules';
 import type { Ctx, UnitRt } from '../state';
 import { alive, unitRules } from '../units';
 import { burnPulse } from './burn';
+import { drawStatusPass } from './draw';
 import { fortStatusSystem } from './forts';
 
 export function statusSystem(ctx: Ctx): void {
@@ -134,6 +135,8 @@ export function statusSystem(ctx: Ctx): void {
   }
   // Forts: the Hardlight regen and the Sandbag cover (A16.14.3).
   fortStatusSystem(ctx);
+  // The First Cut (item 15 4.2 rule 6): the sheathe's end and the sheathe test (Draw troops only).
+  drawStatusPass(ctx);
 }
 
 /**

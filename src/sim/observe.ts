@@ -12,6 +12,7 @@ import { TRAY_SLOTS } from './commands';
 import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
 import { sig3bView } from './primed';
+import { drawReadyNow } from './systems/draw';
 import { ringMs } from './lead';
 import { observedTurret } from './paths';
 import { ranksOpen, researchProgressBp } from './research';
@@ -220,6 +221,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ...sig3bView(ctx, u),
       // Signatures drop 3 (A18.17.18): a carried Fuse charge and a diver's locked point.
       ...(s.delayed !== undefined || u.diveAt !== undefined ? sig3aView(ctx, u, side) : {}),
+      // The First Cut (item 15 4.2): a ready Draw troop, public (the pose shows it).
+      ...(drawReadyNow(u) ? { ready: true as const } : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

@@ -75,6 +75,8 @@ export interface AttackRt extends AttackState {
   focusTick?: number;
   /** Lead a troop (queue item 28 prototype): the pending swing is a strike swing (attack 0 of a led troop; hashed when present). */
   strikeSwing?: boolean;
+  /** The First Cut (item 15 4.2, `systems/draw.ts`): the pending swing is a cut (attack 0 of Draw troops only; hashed when present). */
+  cutSwing?: boolean;
 }
 
 export interface UnitRt extends UnitState {
@@ -359,6 +361,10 @@ export interface Impact {
   path?: ShotPath;
   /** Signatures drop 3 (A18.17.18, SIM-A3): a delayed impact's arrival (a Fuse blast, a dive landing); `delayedImpact.ts` resolves it. */
   delayed?: DelayedRt;
+  /** The First Cut (item 15 4.2, `systems/draw.ts`): a cut's hit (× the draw multiplier, then the spoil); absent otherwise. */
+  draw?: true;
+  /** The First Cut: dropped by a cut that landed first on its source this tick (rule 2's same-tick order). */
+  dropped?: true;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -373,6 +379,8 @@ export interface Knock {
    * (a zero-length `knockback` then tells the view). Set only by shove swings.
    */
   spoil?: boolean;
+  /** The First Cut (`systems/draw.ts`): the cut dropped the target's swing due this tick, so the stagger reports it spoiled. */
+  cutDropped?: true;
 }
 
 /** Per-match context shared by all systems. Created once by `createSim`. */
