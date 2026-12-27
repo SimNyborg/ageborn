@@ -678,7 +678,8 @@ describe('the kind\'s golden: a recorded match on a frozen fixture copy (golden/
     const recorded = GOLDEN_FILE ?? doc;
     // the recorded file re-simulates to its own hashes, and today's match is that match
     expect(verifyReplay(recorded, F).ok).toBe(true);
-    expect(doc).toEqual(recorded);
+    // a minor SIM_VERSION bump that keeps every hash (10.1.0, the 7.4.0 precedent) leaves the file as recorded
+    expect({ ...doc, simVersion: recorded.simVersion }).toEqual(recorded);
     expect({ tick: sim.state.tick, hash: sim.state.hashes[sim.state.hashes.length - 1], winner: sim.state.outcome?.winner, ...n }).toEqual(GOLDEN);
   });
 

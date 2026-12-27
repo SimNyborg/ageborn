@@ -131,7 +131,9 @@ const ORIGIN: Record<string, number[]> = {
 describe('SIM-A3 is inert without its content', () => {
   for (const d of [0, 1, 2]) {
     it(`plays drop ${d} hash-identical to origin`, () => {
-      const content = contentFor({ signatures: d }) as CompiledContent;
+      // with the A2.7 reach retarget off (SIM_VERSION 10.1.0 switched it on in live and the drops, after this record)
+      const c = contentFor({ signatures: d });
+      const content = { ...c, battle: { ...c.battle, reachRetarget: 0 } } as CompiledContent;
       expect(war(content, 31 + d, 'standard')).toEqual(ORIGIN[`drop${d}`]);
     });
   }

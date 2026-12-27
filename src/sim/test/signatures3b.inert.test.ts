@@ -3,7 +3,8 @@
  * content no `hardlight` or `primed` event, no `coverOff` or `primed` observation field, no `coverOffUntil` slot and
  * no `ctx.primedOn` set ever appears. Live matches and wars also keep pinned digests, recorded on 6159b8b (the M0
  * merge) before any K3b line; if a live number change lands on `main-ipy06f`, re-record them on the merge base (run
- * the same code there without K3b) when merging, and say so in the commit. Drop-1 and drop-2 content changes often,
+ * the same code there without K3b) when merging, and say so in the commit. SIM_VERSION 10.1.0 (the A2.7 reach retarget,
+ * on in live) re-recorded the live digests that moved; the 10.0.0 ones still hold with that switch off. Drop-1 and drop-2 content changes often,
  * so those runs carry no digest: the goldens and the reviewers' bot-vs-bot comparison cover their byte identity. The wars spawn the live Modern, Future and Cosmic cards whose cycles K3b
  * hooks into (the EMP Saboteur, the Clock Titan, the healers, the Gravity Sage, the Star Mortar), so those paths run.
  */
@@ -72,10 +73,12 @@ const MIX = 'modern+future+cosmic+industrial+gunpowder';
 
 /** signatures, ages, digest (live only; `undefined` = structural checks only). */
 const WARS: [number, string, number | undefined][] = [
-  [0, 'modern', -1186723751],
+  // re-recorded for SIM_VERSION 10.1.0 (the A2.7 reach retarget, on in live): modern and the mix moved, future and
+  // cosmic kept theirs; the 10.0.0 values hold with the switch off (`REACH_OFF` below)
+  [0, 'modern', -1135535379],
   [0, 'future', -1554272920],
   [0, 'cosmic', 1190592147],
-  [0, MIX, -1729698247],
+  [0, MIX, 983052984],
   [1, 'modern', undefined],
   [1, 'future', undefined],
   [1, 'cosmic', undefined],
@@ -88,8 +91,9 @@ const WARS: [number, string, number | undefined][] = [
 
 /** signatures, seed, then for live only the ticks and the digest of every state hash. */
 const MATCHES: [number, number, [number, number] | undefined][] = [
-  [0, 11, [14128, 1888163515]],
-  [0, 12, [8193, -1749367405]],
+  // re-recorded for SIM_VERSION 10.1.0 (the A2.7 reach retarget): 10.0.0 had [14128, 1888163515] and [8193, -1749367405]
+  [0, 11, [9593, -1728910673]],
+  [0, 12, [9358, -557237266]],
   [1, 11, undefined],
   [1, 12, undefined],
   [2, 11, undefined],
@@ -116,6 +120,25 @@ describe('K3b is inert on live, drop-1 and drop-2 content (no K3b state; live ha
       expect(r.seen.counts.healed).toBeGreaterThan(100);
     });
   }
+
+  // The live pins of SIM_VERSION 10.0.0 (6159b8b) still hold with the A2.7 reach retarget switched off: the 10.1.0 change
+  // is that switch alone.
+  const REACH_OFF: [string, number][] = [
+    ['modern', -1186723751],
+    [MIX, -1729698247],
+  ];
+  const live0 = contentFor({ signatures: 0 });
+  const liveOff = { ...live0, battle: { ...live0.battle, reachRetarget: 0 } } as CompiledContent;
+  for (const [ages, want] of REACH_OFF) {
+    it(`a live war of ${ages} with the reach retarget off keeps its 10.0.0 digest`, () => {
+      expect(war(liveOff, ages.split('+')).d).toBe(want);
+    });
+  }
+  it('a live match, seed 11, with the reach retarget off keeps its 10.0.0 ticks and digest', () => {
+    const cfg = matchConfig({ seed: 11, format: 'full', content: liveOff, sides: [sideConfig(liveOff), sideConfig(liveOff, { label: 'AI Test', isBot: true })] });
+    const r = runMatch(cfg, [scriptedPlayer(liveOff, 0, 11, STRATEGIES.balanced!), scriptedPlayer(liveOff, 1, 12, STRATEGIES.rush!)], { maxTicks: 20000 });
+    expect([r.ticks, digest(r.sim.state.hashes)]).toEqual([14128, 1888163515]);
+  }, 60000);
 
   for (const [sig, seed, want] of MATCHES) {
     it(`a ${['live', 'drop-1', 'drop-2'][sig]} match, seed ${seed}`, () => {

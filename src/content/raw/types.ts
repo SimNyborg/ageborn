@@ -87,6 +87,11 @@ export interface RawBattleRules {
     arc: number;
     plasma: number;
   };
+  /**
+   * A2.7 reach retarget (SIM_VERSION 10.1.0): 1 = a unit whose target stands beyond its reach switches at once to the
+   * best candidate within its reach. Absent or 0 = off (the sim's default, so older content keeps the old stickiness).
+   */
+  reachRetarget?: 0 | 1;
 }
 
 /** Everything in `src/content/raw`, aggregated by `raw/index.ts`. */

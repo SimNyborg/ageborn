@@ -56,11 +56,13 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
   it('keeps the live game and every other build as they were', () => {
     expect(SHOGUN_LIVE).toBe(false);
     expect(content.order.ages).toEqual([...AGE_ORDER]);
-    expect(content.hash).toBe('7261ed9b');
-    expect(contentFor({ signatures: 1 }).hash).toBe('d20a3fe7');
-    expect(contentFor({ signatures: 2 }).hash).toBe('30643b66');
-    expect(merged2.hash).toBe('49d39cb0');
-    expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('e5483d3d');
+    // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0: `battle.reachRetarget`; before: 7261ed9b, d20a3fe7,
+    // 30643b66, 49d39cb0, e5483d3d)
+    expect(content.hash).toBe('ae96420f');
+    expect(contentFor({ signatures: 1 }).hash).toBe('d4973043');
+    expect(contentFor({ signatures: 2 }).hash).toBe('401860da');
+    expect(merged2.hash).toBe('5bda8648');
+    expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('05fd3905');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 

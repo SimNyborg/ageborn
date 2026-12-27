@@ -57,8 +57,14 @@ import { SimImpl } from './createSim';
  * whiffing (`battle.retargetWhiffs`, default on; a target alive but out of reach still whiffs). No RNG draw, no new
  * state field. A major bump: every golden changed its hash (all 17 re-recorded); 12, 13 and 14 moved to seeds 1213,
  * 1363 and 1407 so the fort goldens still cover every listed fort case.
+ * 10.1.0 (A2.7 reach retarget, docs/requests/wp2-sticky-target-out-of-reach.md, 2026-12-27): a unit whose target stands
+ * beyond its reach (inside the leash) switches at once to the best candidate within its reach, when it has one, and
+ * not during a windup (`battle.reachRetarget`: on in the live and drop content, off by default and so on the frozen
+ * fixture). No RNG draw, no new state field. A minor bump by the 7.4.0 precedent: goldens 01-18 and sig3c-first-cut
+ * keep their files and hashes (the fixture has the rule off); golden 19 plays it on a fixture copy with the flag on.
+ * The live content hash moves (7261ed9b → ae96420f), since the flag is a battle field.
  */
-export const SIM_VERSION = '10.0.0';
+export const SIM_VERSION = '10.1.0';
 
 /** Thrown when a replay was recorded on different content (B3: "from an older version"). */
 export class ReplayContentMismatchError extends Error {

@@ -107,8 +107,17 @@ function diversOnly(side: Side): BotController {
   };
 }
 
+/**
+ * C3a's content with the A2.7 reach retarget off (SIM_VERSION 10.1.0 switched it on in every drop). The divers bar below
+ * compares the bots' drop-3 rules on and off over 8 fixed seeds; the sim rule re-rolls those seeds' dive damage (on: +18%
+ * on 8100-8107, but +2.1% over 48 seeds 8100-8147; off: -0.6% over the same 48), so the bar keeps the 10.0.0 sim rules it
+ * was set on. Reported in docs/reports/cloud-a2-7-retarget.md.
+ */
+const realReachOff = { ...real, battle: { ...real.battle, reachRetarget: 0 } } as typeof real;
+
 /** Warden at VII on the baseline plan against {@link diversOnly} (w1.modern): its trains and the dive damage it took. */
 function againstDivers(seed: number, off: boolean): { trains: Record<string, number>; diveDamage: number } {
+  const real = realReachOff;
   const base = baselineLoadout(real, 'modern');
   const tray = ['dive_bomber', ...base.units.filter((id) => id !== 'dive_bomber')].slice(0, base.units.length) as typeof base.units;
   const sim = createSim({ seed, format: 'w1.modern', content: real, sides: [{ ...botSide(real, 7, { modern: { ...base, units: tray } }), label: 'Divers', isBot: false }, botSide(real, 7, null)] });

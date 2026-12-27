@@ -493,7 +493,8 @@ describe('the drop-2 strings (A18.17.9)', () => {
 
 describe('drop 2 moves neither the live content nor drop 1 (A18.17.13, PLAN-2 rule 2)', () => {
   it('keeps the live content hash and plays no drop live', () => {
-    expect(content.hash).toBe('7261ed9b');
+    // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0; it was 7261ed9b)
+    expect(content.hash).toBe('ae96420f');
     expect(compileContent({ raw, meta: baseMetaTables, skins: skinList, counters: counterFile }).hash).toBe(content.hash);
   });
 
