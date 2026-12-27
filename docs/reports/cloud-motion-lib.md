@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 58b065f6** (push 15: the C8 march for Cosmic, the last of batch 2). See "Push 15".
+**READY FOR REVIEW: 482c7bbc** (push 16: batch 3, the Stone Rares, Epics and Legendaries). See "Push 16".
 
 
 
@@ -15,6 +15,59 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 16: batch 3, the Stone Rares, Epics and Legendaries
+
+Content commit `482c7bbc` (main-ipy06f 0110d484 merged first, cleanly). Eleven troops on the v2 library: C4 idle
+(`idle_v3`, or `idle_quad_v3` for the beasts), C3 hit (`hit_v2` / `hit_beast_v2`), a death of their own (C1, C2, C9,
+C10), C6 `ready` loops for the melee troops, `check_contract_v2`. Attacks are untouched (`check_timing.mjs`: timing
+unchanged against main, 168 units). No signature clip changed (`git diff FETCH_HEAD -- '*.sig*'` is empty).
+
+**Deaths, no two alike in the age.** The Commons from batch 1 hold d1.back, d1.crumple, d1.kneel, d1.timber,
+d1.stagger, d3.wobble and heavy.m (Tuskback belly, Hunting Wolves side, Cave Pup belly, Woolly Rhino head).
+
+| troop | death | what makes it its own |
+|---|---|---|
+| Drum Shaman | d3.rock | rocks back hugging the drum, the stick flies off and bounces (`prop_fall`) |
+| Atlatl Thrower | d1.fell | falls forward onto the quiver, the dart drops from his hand |
+| Boulder Hurler | d1.heap | drops the boulder on the first step, sinks onto his heels and slumps on it, the far arm folded in |
+| Herbalist | d1.reel | spins round to face us and falls sideways across the screen, the herb bundle flopping |
+| Pelt Rager | d1.trip | still charging: stumbles and dives face first, the near club flung on ahead in one arc |
+| Beast Caller | d3.slump | drops into a hard sit and keels over onto her back, the staff tipping away |
+| Rockfall Shaman | d3.sag | slides down his staff onto his seat and folds forward over his knees, the staff upright |
+| Sabertooth | heavy.m belly | struck mid-stride, ploughs 17 lu on along the ground on its chest, the tail lashing once |
+| Cave Bear | heavy.l side | throws its head up with a last roar, kneels, rolls onto its side, the head stretched out clear of the hump |
+| Elk Chieftain | heavy.l belly | the forelegs buckle and the chief is pitched over the antlers; he lands face down ahead of the elk |
+| Mammoth Matriarch | heavy.xl head | the two kids leap clear first (they become the Pebblers); she folds onto knees and chest, the trunk flopping out ahead, the howdah lurching forward |
+
+Each pose was checked against the ground with the body probe (every part within about -1.5 to +1 lu of it on the
+contact and lying poses, per-pose `DIE_DZ` / `HIND_DZ` where the table's drop did not fit the rig).
+Evidence: `docs/art-round/motion-lib/batch3_stone_deaths.jpg` (the installed sheets, 110 ms a column).
+
+**Ready loops (C6):** Pelt Rager (hunched behind both clubs, crossed low), Beast Caller (low behind the staff, the
+fetish end out), Sabertooth (crouched, sabres bared, tail lashing), Cave Bear (head low and swinging, paw up to swat),
+Elk Chieftain (rack lowered, the chief leaning in with the horn up), Mammoth Matriarch (tusks levelled, trunk curled,
+the front kid cocking his rock). Atlatl, Boulder Hurler, Drum, Herbalist and Rockfall are ranged or support (no ready).
+
+**Sheet budget.** Ten troops fit at 0.83-1.013 of their shipped sheets. The Mammoth Matriarch went to 1.060: her old
+idle had 4 keys (the v2 idle needs 6) and her new lying frames are taller (on her chest, not the old legs-up flop). Two
+frames are now reused instead of rendered twice (`Clip.reuse`, as the attack variants do): the hit's settle step is
+the idle's first key, where the idle picks up again, and the death opens on the hit's flinch (its peak frame). With
+the howdah lurching further forward on the lie (the banner pole swings lower) she is at 1.018.
+
+**Checks.** `anchors_only.py --marks --bundles`: 11 of 11 pass. vitest 600 files, 11,599 passed, 3 skipped.
+typecheck, lint and build clean. `gen_unit_manifest`, `unitSheetPixels`, the portrait previews regenerated.
+`check_walk.py` on the eleven: the walks are not changed; Atlatl Thrower, Boulder Hurler and Pelt Rager report
+"apart 3 < 4" with exactly the same numbers on the sheets already on main (checked with `--dir` on HEAD's sheets), so
+that is a known G1 sole-band case from before, not this push. The Cave Bear (0.83 lu) and Cave Pup (0.6 lu) planted
+drift is under the 1 lu limit; I left those walks alone so no other sheet moves in this push.
+
+**Not in scope, noted.** The Matriarch's white hit flash is drawn by the runtime (`atlas.ts`), not the sheet.
+p3-marks has not landed on main yet (no sheet hash in `anchors_only.py`), so there is nothing to stamp; I will stamp
+it on every marks entry I re-measure once it is there.
+
+Next: batch 3 Bronze (Aulos Piper, Belly Bowman, Cretan Archer, Tragic Chorus, Minotaur, Legion, Amazon Rider, Wooden
+Horse, Bronze Colossus, Hydra).
 
 ## Push 15: C8 march for Cosmic (end of batch 2)
 
