@@ -252,6 +252,23 @@
   }
 }
 
+/* Card 1's hung key sits under the card's own corner, not half in the gap before it: that gap is the tray's gap after
+   the cluster, where the hung cap came within 1.8 px of Evolve's label at 667 x 375 (found by hud.spec once its key check
+   measured every tag, R5 delta review). */
+@container hudcards (max-width: 400px) {
+  .hud-card-flip:first-child > .hud-card-slot > .hud-key {
+    left: 0;
+  }
+}
+
+@container hud (min-height: 500px) {
+  @container hudcards (max-width: 440px) {
+    .hud-card-flip:first-child > .hud-card-slot > .hud-key {
+      left: 0;
+    }
+  }
+}
+
 /* ---------------------------------------------------------------- denied press (MR-03) */
 
 /* A red flash on the face (120 ms) and a ±4 px shake (the shake runs from the components). */
