@@ -6541,3 +6541,16 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
   6 px sides). Round 4's entry wrongly said card tiles use `--ui-lh-tag`; theirs is a fixed 16 px.
 - **Left for another round:** desktop-height windows narrower than about 860 px squeeze the tray's cards to 9-19 px
   (800x600), where caps, waits and costs overlap with or without keys; the review lists it as pre-existing.
+
+## ALBUM-CRASH: portraits on scratch canvases; the crashes are CI WebKit's (2026-12-27)
+
+`docs/reports/cloud-album-crash.md` holds the evidence.
+- **Every portrait draws on a reused, CPU-backed scratch canvas pair per size** (`src/visuals/portraitCanvas.ts`, four
+  sizes kept) instead of a fresh pair per full size. Pixel-identical (all 958 album portrait data URLs unchanged), 8
+  live canvases instead of ~420 per album pass. It did not change CI WebKit's album memory and is kept as hygiene, not
+  as the crash fix.
+- **No game-side cause of the album crash was found.** Memory is not it: no OOM, and WebKit's pressure relief bounds the
+  process at 1.4-2.6 GB of ~11 GB free. The mid-test crashes caught are WPE build faults: an epoxy "no current GL
+  context" abort on navigation (WebKit bug 277696), and a libstdc++ `std::optional` assertion on the second reload of
+  any page whose history entry came from `pushState` (reproduced with a 1-line plain page; the game's back trap
+  triggers it).
