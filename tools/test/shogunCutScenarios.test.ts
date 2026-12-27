@@ -26,6 +26,8 @@ import {
   cutChargeMet,
   CUT_CHARGE_HEAVY_DROP_MAX_BP,
   cutChargeSetup,
+  heldLine,
+  LINE_EVERY_MS,
   judgeCutCharge,
   spoiledRunsOf,
   tellVerdict,
@@ -207,15 +209,17 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(bpPctText(-150)).toBe('-1.5');
   });
 
-  it('cut_charge: the samurai held at the flag, the Heavies charged, every samurai opening on a Heavy', () => {
+  it('cut_charge: a held line trained one every 400 ms, the Heavies released charged once it stands, every samurai opening on a Heavy (ruling 2)', () => {
     const s = cutChargeSetup('foot_samurai', 15, 'stirrup_spear', 5, 1);
     expect(s.hold).toEqual([null, CHARGE_HOLD_P]);
-    expect([CHARGE_START_P, CHARGE_HOLD_P]).toEqual([250, 450]);
-    expect(s.groups[0]).toEqual([{ card: 'stirrup_spear', count: 5, p: CHARGE_START_P, charged: true }]);
-    expect(s.groups[1]).toEqual([{ card: 'foot_samurai', count: 15, p: CHARGE_HOLD_P }]);
+    expect([CHARGE_START_P, CHARGE_HOLD_P, LINE_EVERY_MS]).toEqual([250, 450, 400]);
+    expect(s.groups[0]).toEqual([{ card: 'stirrup_spear', count: 5, p: CHARGE_START_P, charged: true, when: 'held' }]);
+    expect(s.groups[1]).toEqual(heldLine('foot_samurai', 15));
+    expect(s.groups[1].map((g) => g.delayMs)).toEqual(Array.from({ length: 15 }, (_, k) => k * 400));
     const runs = seeds(3).map((k) => runLane(sh, cutChargeSetup('foot_samurai', 15, 'stirrup_spear', 5, k)));
     expectEngages(runs, { side: 1, attacker: 'foot_samurai', targets: ['stirrup_spear'], minOnBp: 10000 }, 'cut_charge');
-    for (const r of runs) expect(r.chargeHits).toBeGreaterThan(0);
+    // rule 2a: the three charge swings are each spoiled, not one of them
+    for (const r of runs) expect([r.chargeHits, r.chargeSpoiled]).toEqual([3, 3]);
   });
 
   it('cut_charge: equal gold, samurai held at the flag, charge swings counted and spoiled since SIM-C3', () => {
@@ -278,9 +282,9 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   });
 
   it('prints cut_charge per run with the per-swing share beside it, every share truncated (push 27 nit 2)', () => {
-    const v = cutChargeRowValue({ verdict: 'fail', spoiledRuns: 18, runs: 20, spoiledRunsBp: 9499, spoiled: 57, chargeSwings: 60, heavy: 'stirrup_spear', heavyOnBp: 5009, heavyOffBp: 4049, cutsOn: 40 });
-    expect(v).toBe('fail: every charge swing spoiled in 18 of 20 runs (94.9%; 57 of 60 swings); stirrup_spear scores 50.0% with the cut, 40.4% without (cuts 40)');
-    expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3)');
+    const v = cutChargeRowValue({ verdict: 'fail', spoiledRuns: 18, runs: 20, spoiledRunsBp: 9499, spoiled: 57, chargeSwings: 60, heavy: 'stirrup_spear', heavyOnBp: 5009, heavyOffBp: 4049, cutsOn: 40, idleOn: 2, idleOff: 7 });
+    expect(v).toBe('fail: every charge swing spoiled in 18 of 20 runs (94.9%; 57 of 60 swings); stirrup_spear scores 50.0% with the cut, 40.4% without (cuts 40; idle in contact ≥ 2 s: 2 with the cut, 7 without)');
+    expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3, idleOn: 0, idleOff: 1 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3; idle in contact ≥ 2 s: 0 with the cut, 1 without)');
   });
 
   it('adds the three tells as info rows to a run with a Samurai proxy, and none elsewhere', () => {

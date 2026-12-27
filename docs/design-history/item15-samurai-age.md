@@ -193,7 +193,7 @@ bringing the modern world to a Japan that stood still.
   to a cut, so the audio never stages the film standoff (stillness, one cut, a delayed fall).
 - **Places:** places of waiting and of the moment it breaks: a castle above its paddies, a toll barrier on a mountain
   road, a siege that waits for the water to rise.
-- **Counterplay is the idea turned round:** bait the cut with something cheap, then hit; or never come close (bows,
+- **Counterplay is the idea turned round:** bait the cut with something cheap (a Bamboo Bearer sent in first), then hit; or never come close (bows,
   matchlocks, fire pots from above, the great gun).
 
 **The fantastical touches**, each grounded in the period's own stories or craft:
@@ -432,6 +432,17 @@ opener (a samurai never sheathes with an enemy at arm's length).
      this case;
    - its phase becomes spent at the start (`tick` = the start), so a cut that a stun cancels is spent; `attackStarted`
      carries `draw: true`.
+2a. **Spread the cuts** (the orchestrator's ruling on push 34's review). When a ready troop's attack 0 is about to start
+   a cut, it first picks the cut's target among the enemy troops in reach of attack 0 (alive, not a fort, `canHit`,
+   edge to edge within `rangeOf` and at least `minRange`, in either direction), in this order: (1) no friendly cut
+   pending on it (attack 0 of a unit on its own side, with `cutSwing` true and an impact still to come, aimed at it;
+   cuts started earlier this tick count, a caught cut does not); (2) attack 0's priority class; (3) the smaller edge
+   distance; (4) the lower id. When every candidate already has a pending cut, the troop cuts its A2.7 target: it
+   never holds a cut while an enemy troop is in reach, so a lone troop takes every ready cut. Units take the step in
+   B3 step 8's id order and read only their own side's cuts: no RNG, no new state. The pick comes before the windup,
+   A9a's wait, rule 7 and the de-phase's second pass, and the new target is sticky. Plain swings, swings at a fort or
+   the base, spent or sheathing troops and cards without the kind are unchanged. Without it, blocked troops standing
+   at one point all cut the same troop and every spoil after the first is wasted.
 3. **On landing** (B3 step 13): the primary takes × `multBp` / 10,000 on the first-hit path (`bonusBp`, outside the
    +35% damage cap, like a charge's ×2). Brace ignores the multiplier, as it ignores every charge bonus. First-hit
    research (the Infantry's Rush, the Anti-heavy's Ambush) never adds to it: the larger applies (A18.17.1). After all
@@ -503,9 +514,9 @@ wave rows** (`draw_hold`, `mono_draw`, G5), where a samurai re-readies between w
 `clearLu` 60 → 100. If weak: `sheatheMs` 400 → 300, then HP. The spoil is not a lever: without it the family is a
 plain first-hit bonus.
 
-**Counterplay, in the player's words:** "Send a cheap troop in first" (a Pike Pair, a Rice Porter or any Infantry eats the
-cut, and the samurai stays drawn while the fight goes on); "keep it at pike's length" (a pike that hits first spends
-it); "shoot it" (every shooter, the Pot Lobber's arcs); "stun it" (the Big Drum, the Fence Volley, the Stone Drop at
+**Counterplay, in the player's words:** "Send a cheap troop in first" (a troop that walks into reach, such as a Bamboo
+Bearer, a Rice Porter or any Infantry, eats the cut, and the samurai stays drawn while the fight goes on); "keep it at
+pike's length" (the Pike Pair is the reach answer, not a bait: a pike that hits first spends it); "shoot it" (every shooter, the Pot Lobber's arcs); "stun it" (the Big Drum, the Fence Volley, the Stone Drop at
 your gate); "hit it while it
 sheathes". Every one is in the age's own roster.
 
@@ -562,7 +573,7 @@ The rule (A18.17.4) is unchanged; the age adds one material and two readings pla
   (`draw_hold`, 4.10).
 
 Combos without a rule: Bamboo Bearers in front of Teppo Gunners; Whistle Archers spotting for the Far Shot; the Conch
-into a Stirrup Spear charge; a Pike Pair as the bait in front of a Stirrup Spear (the age's lesson in its own deck);
+into a Stirrup Spear charge; a Bamboo Bearer in front of a Stirrup Spear (the age's lesson in its own deck);
 Flooded Paddies under a Bomb Sling; Reed Beds behind a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
 War Kite burning a healed push.
 
@@ -613,8 +624,9 @@ Same commands and public information (A7.1); every General labelled AI.
 - **Against the First Cut: bait before the hit** (tier V and up, as item 15 5.1 approved it). Everything goes through
   the player's command set: stance is side-wide (`{ t: 'stance'; side; mode; holdP? }`, no per-unit order), and a bot
   sees only the Observation, no sim events. When the bot's next Heavy, charger, leaper or Legendary would meet ready
-  enemy Draw troops (`units[].ready` on the troops in front of it), it trains its cheapest melee troop, squad or summoner
-  first and delays that big hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3
+  enemy Draw troops (`units[].ready` on the troops in front of it), it trains its bait first, picked as the bait check
+  picks it (4.10, the orchestrator's ruling 3 on push 34's review: the cheapest Common melee troop with a cost and an
+  attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id), and delays that big hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3
   s pass. With the big hitter already on the lane, it sets Hold (side-wide) with the bait already queued ahead, then
   Charge once it saw `ready` turn false, inside the 4 s while the samurai is drawn. Tiers 0-IV never bait: their Heavies
   are cut, which is what War Path L1 shows a new player, and L2-L9 (bots at tier II to IV) stay in their A18.7.2 bands
@@ -675,14 +687,14 @@ within the bound, its 95% CI within twice the bound).
 | Gate | This age |
 |---|---|
 | G1 per-card rows | all 20 troops and 6 turrets in `w1.shogun` (tier V Balanced, L7), against 0 (they are new); `w2.medieval` and `w2.shogun` reported |
-| G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (a reported tell, not a counter row since the orchestrator's ruling of 2026-12-27: the age's starter shooter against Foot Samurai behind a screen, the `front` kind, where the cut is wasted on the screen); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai holding at the flag against a Stirrup Spear at full run-up, the `charge` kind; the charge swing is spoiled in ≥ 95% of runs, and the Heavy's score with the cut is within 10 points of its score without it; ruled 2026-12-27, replacing "the Heavy still wins the fight at equal gold", which a charge into held Infantry meets in no age); **`cut_bait`** (at equal gold, 200 a side: a Pike Pair 1.5 s ahead of a Stirrup Spear against four ready Foot Samurai, the charger's side ≥ 60; its control arm trains the same Pike Pair after the Stirrup Spear); **`cut_brace`** (Naginata Sweepers against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppo Gunner's pierce against a Wedge |
+| G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (a reported tell, not a counter row since the orchestrator's ruling of 2026-12-27: the age's starter shooter against Foot Samurai behind a screen, the `front` kind, where the cut is wasted on the screen); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai at equal gold trained one every 400 ms into Hold at 450, a held line, and the Stirrup Spears released at full run-up once the line stands; every charge swing is spoiled in ≥ 95% of runs, and the Heavy's score with the cut is within 10 points of its score without it, printed with both absolute scores; ruled 2026-12-27 and on push 34's review); **`cut_bait`** (the bait check's tell, below: with the cut, the charge swing lands unspoiled in ≥ 95% of bait-arm runs and is spoiled in ≥ 95% of plain-arm runs); **`cut_brace`** (Naginata Sweepers against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppo Gunner's pierce against a Wedge |
 | G3 two answers | every card, from 4.1 and 4.6 |
 | G4 distinctness | no same-age fighting pair ≥ 0.92; watch the Stirrup Spear and the Gate Mallet, the Teppo Gunner and the Naginata Sweeper, the Foot Samurai and the Bamboo Bearer, the Castle Lord and the Banner Taker (one hits once and walks through, one cleaves and snowballs: apart on purpose); across the evolve, the Stone Drop against the Pitch Cauldron in `w2.medieval` |
 | G5 exploit proxies | `mono_draw` ≤ 35% against tier VII; **`draw_hold`** (ready Foot Samurai behind Bamboo Bearers at the flag, Teppo Gunners behind) within `flag_ball` + 2 and in the turtle band; `raider_rush` ≤ 25% (Short from Medieval, and Medium); `tunnel_rush` ≤ 25%; `mono_momentum` ≤ 35%; `cover_ball` ≤ 45% with its Bell share ≤ the baseline + 2; `formation_ball` ≤ 50%; `siege_turtle` (the Province Breaker behind Bamboo Bearers) in the turtle band; a new **`spot_ball`** (Whistle Archers, Far Shots and Province Breakers held at the flag) in the turtle band and within +2 of the live `longrange_ball` row (G5's reading) |
-| G6 formations | the Shield Wall, the Phalanx and the Wedge each +2 to +8 to their cards, with their breakers (arcs and Shatter for the wall, a cleave or pierce through the pike file, the First Cut for the Wedge's lead rider) |
+| G6 formations | the Shield Wall, the Phalanx and the Wedge each +2 to +8 to their cards, with their breakers (arcs and Shatter for the wall, a cleave or pierce through the pike file, the First Cut for the Wedge's riders, one cut each) |
 | G7 unchanged rows | Final Bell and medians, first-mover 47-53% (paired seeds), spam and mono rows, the held balls (`flag_ball`, `shield_ball`, `longrange_ball`) within +5 of their live rows in the Samurai windows, power rows (each option within ±3 of its slot's first starter, the slot within ±5) |
 | G8 Heavies | mono Heavy ≤ 35% against tier VII in `w1.shogun`; Heavy beats Infantry ≥ 65 with the First Cut in the matrix (its lever is the per-fight burst, `multBp`, then Foot Samurai HP or damage: 4.2); the Anti-heavy lane gate (mono Anti-heavy ≥ 70% against mono Heavy) |
-| Scripted bait check (item 15) | gold held equal in both arms (a Pike Pair, then a Stirrup Spear, against the same Pike Pair trained after the Stirrup Spear, both into four ready Foot Samurai), plus a control pair of arms with the Draw kind off: the bait's gain with the cut minus its gain without it is at least 15 points, so the gain comes from the counterplay, not from gold or order alone |
+| Scripted bait check (item 15, recast on push 34's review) | four ready Foot Samurai in `cut_charge`'s held line. The bait is the age's cheapest Common melee troop with a cost and an attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id (the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Stirrup Spear (full run-up) spawns 200 lu behind it on the tick the first cut starts. Plain arm: the Spear goes first, and the bait is released the same way on the tick the Spear is first engaged. Equal gold, `draw.off` controls, 20 seeds, paired. The tell (`cut_bait`) as in G2; the gain bar: the bait's gain with the cut is above 0 and above its gain with the cut off, printed with the paired 95% CI. Until the A2.7 sticky-target fix (`docs/requests/wp2-sticky-target-out-of-reach.md`) lands, the tell is judged and the gain reported with the count of units idle in contact beside it. The Pike Pair stays the reach answer, not a bait |
 | Formats | the eight-age Long War (median 15:00, 80% within 12:00-17:00, Final Bell ≤ 5%, no age after the first under 75 s); the Medium War with the age (median about 10:30, Final Bell ≤ 8%); the B3 time per Long War within 850 ms |
 | War Path | all 12 nodes in their A18.7.2 bands with the tool; the Gunpowder region's shifted windows re-read |
 | G9, G10 | performance as A18.17.14; Playwright captures of the ready pose, the cut, the spoiled swing, the spent blade, a caught cut, the sheathe, the kite and its line, the horo and the Banner Taker's banners at 844 × 390 and 1280 × 720; the owner's video check |

@@ -1,95 +1,93 @@
 /**
- * Item 15 phase 4 (`docs/design-history/item15-samurai-age.md` 4.10): the scripted bait check of the First Cut.
+ * Item 15 phase 4 (`docs/design-history/item15-samurai-age.md` 4.10): the First Cut's tell scenarios, recast by the
+ * orchestrator's rulings 2 and 3 on push 34's review.
  *
- * Four ready Foot Samurai march (Charge, not held) into two arms that spend the same gold on the same cards, a Pike
- * Pair and a Stirrup Spear, in the opposite order: the **bait** arm sends the Pike Pair first and the Stirrup Spear
- * {@link BAIT_GAP_MS} later, so the samurai open on the cheap pair: in every seed (tested) their first swing targets
- * it, three of the four samurai open on the pikes and the fourth opens on the Heavy with its cut ready, so once the cut
- * fires, one ready cut a seed still reaches the Heavy (push 23 FIX 1). The **plain** arm sends the Heavy first, and
- * every samurai opens on it. Unheld, the samurai walk into the pikes' reach and fight them (held at the flag with range 18,
- * they would stand under the range-70 pikes and never swing at them: push 19 FIX 2). The gap is a spawn gap, not 4.10's
- * 1.5 s: see {@link BAIT_GAP_MS}.
- * The bait's gain is the bait arm's score minus the plain arm's. A control pair plays the same two arms with the Draw
- * kind off (`draw.off`), where order alone and gold alone are all that is left. The gate: the gain with the cut minus
- * the gain without it is at least {@link BAIT_GAIN_MIN_BP} (15 points), so the gain is the counterplay's.
+ * Every scenario fights a **held line** ({@link heldLine}): the samurai are trained one every {@link LINE_EVERY_MS} at
+ * their gate and walk into Hold at {@link CHARGE_HOLD_P} (a front, a file behind), and the attackers are released at
+ * full run-up once the line stands (`LaneGroup.when: 'held'`). Push 34 stacked them all on one point, where every
+ * ready samurai cut the same troop.
  *
- * The cards are read from the content: the age's First Cut troop (`isDraw`), its starter Heavy and its cheapest
- * Common melee Infantry squad with a cost (the Pike Pair; never the camp's free levy), all of the same age. Pure,
- * deterministic and in integer bp, like the other scenarios.
+ * The **bait check** ({@link baitCheck}): four ready Foot Samurai in the held line. The bait is the age's cheapest Common
+ * melee troop with a cost whose attack-0 reach is no longer than the Draw troop's, neither a raider nor a Draw troop,
+ * ties by id ({@link baitCards}: the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Heavy (full run-up)
+ * spawns {@link BAIT_BEHIND_LU} behind it on the tick the first cut starts (in the control, the line's first swing). Plain arm: the Heavy goes first, and the
+ * bait is released the same way on the tick the Heavy is first engaged. Equal gold (the same two cards), `draw.off`
+ * controls, {@link BAIT_SEEDS} seeds, paired by seed.
+ * - The tell (`cut_bait`, judged): with the cut, the charge swing lands unspoiled in at least {@link BAIT_TELL_MIN_BP} of the
+ *   bait-arm runs and is spoiled in at least that share of the plain-arm runs ({@link cutBaitTellMet}).
+ * - The gain bar (reported until the A2.7 sticky-target fix lands, ruling 5): the bait's gain with the cut (bait arm
+ *   minus plain arm) is above 0 and above its gain with the cut off ({@link baitGainMet}), printed with the paired 95% CI
+ *   and the idle count (`LaneRun.idle`) beside it.
+ * The Pike Pair stays the reach answer, not a bait.
  *
- * The check needs the cut to fire. Until the sim plays the First Cut (item 15 9.1: the kind is built inert, its state
- * only), no cut starts in either arm, the two pairs score the same, and the check reports that it cannot judge yet
- * (`verdict: 'inert'`) rather than a failure. A cut in the control arms means `draw.off` did not remove the kind, and
- * the check reports itself `invalid`.
- *
- * Phase 4c adds the First Cut's two other tell scenarios (4.10 G2), reported, not counter rows, each with the same
- * `draw.off` control and the same `inert` and `invalid` readings ({@link tellVerdict}):
- * - `cut_charge` ({@link cutCharge}): Foot Samurai holding at the flag against the starter Heavy at full run-up, equal
- *   gold. Bar: a cut spoils every charge swing (`LaneRun.chargeSpoiled`) in ≥ 95% of the runs while the Heavy's score
- *   stays within 10 points of its score without the cut ({@link cutChargeMet}, over {@link spoiledRunsOf}).
- * - `cut_brace` ({@link cutBrace}): the age's Brace Anti-heavy against the Heavy behind ready samurai, equal gold.
- *   Reported: the Anti-heavy lane gate (G8) is where it must hold.
- * The same arms give 4.10 G2's `cut_bait`, with its own bar: the bait arm (the charger's side) with the cut ≥ 60%
- * ({@link cutBaitMet}), read beside the bait check's gain. The counter row `draw_reach` is a lane scenario in `scenarios.ts`,
- * played by G2 where the matrix does not pass; `cut_shoot`, also there, is a reported tell since the ruling on push 28.
+ * `cut_charge` ({@link cutCharge}) and `cut_brace` ({@link cutBrace}) are the other two tells (4.10 G2), each with the
+ * same `draw.off` control and the same `inert` and `invalid` readings ({@link tellVerdict}). The counter row `draw_reach`
+ * is a lane scenario in `scenarios.ts`, played by G2 where the matrix does not pass; `cut_shoot`, also there, is a
+ * reported tell since the ruling on push 28. Pure, deterministic and in integer bp, like the other scenarios.
  */
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { BP } from '../../src/core';
-import { isBraced, isDraw, isMelee } from './roles';
-import { runLane, type LaneRun, type LaneSetup } from './scenarios';
+import { isBraced, isDraw, isMelee, isRaider } from './roles';
+import { runLane, type LaneGroup, type LaneRun, type LaneSetup } from './scenarios';
 import { contentVariant } from './variants';
 
-/** 4.10: the bait's gain with the cut minus its gain without it, at least this much (bp: 15 points). */
-export const BAIT_GAIN_MIN_BP = 1500;
-/** 4.10 G2's `cut_bait`: the charger's side, in the bait arm with the cut, scores at least this (bp: 60%). */
-export const CUT_BAIT_MIN_BP = 6000;
-/** The samurai the arms attack (4.10: "four ready Foot Samurai"). */
+/** The samurai the bait check's line holds (4.10: "four ready Foot Samurai"). */
 export const BAIT_SAMURAI = 4;
-/**
- * How long after the first card the second one spawns (ms), at the same `p`. 4.10's `cut_bait` says "a Pike Pair 1.5 s
- * ahead of a Stirrup Spear", but a 1.5 s spawn gap does not put the pikes ahead: they halt at their reach (70) to poke,
- * the faster, wider Heavy walks past them and reaches the samurai first (in 12 of 12 seeds every samurai opened on the
- * Spear; push 21 FIX 1). From 1.65 s the samurai open on the pikes in every seed (1.60 s still opens on the Spear),
- * and so on past 3 s. 2.5 s sits about 0.85 s clear of that threshold, so a small speed change cannot flip the order
- * unnoticed (a test plays the gap ± 0.5 s). Every samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens
- * on the Heavy in 23 of 24 seeds); that second threshold is not needed, so the gap stays at 2.5 s, where one samurai a
- * seed opens on the Heavy.
- * 4.10 G2's `cut_bait` reads the same arms (`cutBaitVerdict`).
- */
-export const BAIT_GAP_MS = 2500;
-/** Seeds per arm. */
-export const BAIT_SEEDS = 12;
+/** The held line: one samurai trained this often (ms), as a player trains them. */
+export const LINE_EVERY_MS = 400;
+/** The held line: where the samurai spawn (own-side p, their gate). */
+export const LINE_SPAWN_P = 40;
+/** The bait check: the second card spawns this far behind the first (lu). */
+export const BAIT_BEHIND_LU = 200;
+/** Seeds per arm (paired). */
+export const BAIT_SEEDS = 20;
+/** `cut_bait`'s tell: the share of runs the charge swing must land unspoiled (bait arm) and be spoiled (plain arm) in (bp). */
+export const BAIT_TELL_MIN_BP = 9500;
+
+/** One run of a bait arm, as the check reads it. */
+export type BaitRun = Pick<LaneRun, 'scoreBp' | 'cuts' | 'chargeHits' | 'chargeSpoiled' | 'idle'>;
 
 export interface BaitArm {
   /** The attackers' mean score (bp, the duel formula over HP left). */
   scoreBp: number;
   /** First Cuts started, summed over the arm's runs. */
   cuts: number;
+  /** Runs with a charge swing, and those in which every charge swing landed unspoiled, or was spoiled. */
+  chargeRuns: number;
+  unspoiledRuns: number;
+  spoiledRuns: number;
+  /** Units idle in contact (`LaneRun.idle`), summed over the runs. */
+  idle: number;
+  /** Each run's score (bp), by seed. */
+  scores: number[];
 }
 
-export type BaitVerdict = 'pass' | 'fail' | 'inert' | 'invalid';
+export type BaitVerdict = 'pass' | 'fail' | 'inert' | 'invalid' | 'reported';
+
+/** A paired mean and its 95% CI (bp), over per-seed differences. */
+export interface PairedCi {
+  meanBp: number;
+  loBp: number;
+  hiBp: number;
+}
 
 export interface BaitJudgement {
-  /** The bait's gain with the cut, without it, and their difference (bp). */
+  /** The bait's gain with the cut and without it (bait arm minus plain arm; bp), and their paired CIs. */
   gainOnBp: number;
   gainOffBp: number;
-  pointsBp: number;
-  /** `inert`: no cut fired with the cut on (the sim builds the kind inert); `invalid`: a cut fired with it off. */
+  gainOnCi: PairedCi;
+  /** The gain with the cut minus the gain without it, paired by seed. */
+  gainDiffCi: PairedCi;
+  /** The gain bar: met or not ({@link baitGainMet}); reported, not judged, until ruling 5's fix lands. */
+  gainMet: boolean;
+  gainVerdict: BaitVerdict;
+  /** `cut_bait`'s tell: bait-arm runs unspoiled and plain-arm runs spoiled, with the cut (bp of the runs with a charge swing). */
+  baitUnspoiledBp: number;
+  plainSpoiledBp: number;
+  /** `inert`: no cut fired with the cut on; `invalid`: a cut fired with it off. */
   verdict: BaitVerdict;
-  /** True or false when judged; null when `inert` or `invalid`. */
   pass: boolean | null;
-  /**
-   * 4.10 G2's `cut_bait` bar, a second reading of the same arms: the bait arm's score with the cut (the charger's side)
-   * against {@link CUT_BAIT_MIN_BP}, `inert` and `invalid` as above (push 25 FIX 2).
-   */
-  cutBaitBp: number;
-  cutBaitVerdict: BaitVerdict;
-}
-
-/** 4.10 G2's `cut_bait`: the charger's side meets the bar. Pure. */
-export function cutBaitMet(baitArmBp: number): boolean {
-  return baitArmBp >= CUT_BAIT_MIN_BP;
 }
 
 export interface BaitCheck extends BaitJudgement {
@@ -97,65 +95,127 @@ export interface BaitCheck extends BaitJudgement {
   samurai: CardId;
   bait: CardId;
   heavy: CardId;
-  /** The gold each arm spends, and the samurai's (reported: 4.10 holds the arms equal to each other). */
+  /** The gold each arm spends, and the samurai's (reported: the arms are equal to each other). */
   armGold: number;
   samuraiGold: number;
   on: { bait: BaitArm; plain: BaitArm };
   off: { bait: BaitArm; plain: BaitArm };
 }
 
-/** The verdict from the two pairs of arms, with the cut (`on`) and with the Draw kind off (`off`). Pure. */
-export function baitVerdict(on: { bait: BaitArm; plain: BaitArm }, off: { bait: BaitArm; plain: BaitArm }): BaitJudgement {
-  const gainOnBp = on.bait.scoreBp - on.plain.scoreBp;
-  const gainOffBp = off.bait.scoreBp - off.plain.scoreBp;
-  const pointsBp = gainOnBp - gainOffBp;
-  const judge = (met: boolean): BaitVerdict => (off.bait.cuts + off.plain.cuts > 0 ? 'invalid' : on.bait.cuts + on.plain.cuts === 0 ? 'inert' : met ? 'pass' : 'fail');
-  const verdict = judge(pointsBp >= BAIT_GAIN_MIN_BP);
+/** An arm's reading from its runs (in seed order). Pure. */
+export function baitArmOf(runs: readonly BaitRun[]): BaitArm {
+  const n = Math.max(1, runs.length);
+  const charged = runs.filter((r) => r.chargeHits > 0);
   return {
-    gainOnBp,
-    gainOffBp,
-    pointsBp,
-    verdict,
-    pass: verdict === 'pass' ? true : verdict === 'fail' ? false : null,
-    cutBaitBp: on.bait.scoreBp,
-    cutBaitVerdict: judge(cutBaitMet(on.bait.scoreBp)),
+    scoreBp: Math.trunc(runs.reduce((a, r) => a + r.scoreBp, 0) / n),
+    cuts: runs.reduce((a, r) => a + r.cuts, 0),
+    chargeRuns: charged.length,
+    unspoiledRuns: charged.filter((r) => r.chargeSpoiled === 0).length,
+    spoiledRuns: charged.filter((r) => r.chargeSpoiled >= r.chargeHits).length,
+    idle: runs.reduce((a, r) => a + r.idle, 0),
+    scores: runs.map((r) => r.scoreBp),
   };
 }
 
-/** The cards of the bait check in `content`'s First Cut age, or null when the content has no First Cut troop. */
+/** The integer square root (floor). Pure. */
+function isqrt(n: number): number {
+  if (n <= 0) return 0;
+  let x = Math.trunc(Math.sqrt(n));
+  while (x * x > n) x -= 1;
+  while ((x + 1) * (x + 1) <= n) x += 1;
+  return x;
+}
+
+/** The mean of per-seed differences and its 95% CI (normal, 1.96 standard errors), in integer bp. Pure. */
+export function pairedCi(diffs: readonly number[]): PairedCi {
+  const n = diffs.length;
+  if (n === 0) return { meanBp: 0, loBp: 0, hiBp: 0 };
+  const sum = diffs.reduce((a, d) => a + d, 0);
+  const meanBp = Math.trunc(sum / n);
+  if (n < 2) return { meanBp, loBp: meanBp, hiBp: meanBp };
+  // the sample variance times n(n − 1), kept in integers: n·Σd² − (Σd)²
+  const ss = n * diffs.reduce((a, d) => a + d * d, 0) - sum * sum;
+  // the standard error is sqrt(ss / (n²(n − 1))); 1.96 of it is sqrt(196² · ss / (n − 1)) / (100 n), the root taken last
+  const half = Math.trunc(isqrt(Math.trunc((196 * 196 * ss) / (n - 1))) / (100 * n));
+  return { meanBp, loBp: meanBp - half, hiBp: meanBp + half };
+}
+
+/** `cut_bait`'s tell: unspoiled in the bait arm and spoiled in the plain arm, each in at least {@link BAIT_TELL_MIN_BP} of the runs. Pure. */
+export function cutBaitTellMet(bait: Pick<BaitArm, 'unspoiledRuns'>, plain: Pick<BaitArm, 'spoiledRuns'>, runs: number): boolean {
+  return runs > 0 && bait.unspoiledRuns * BP >= BAIT_TELL_MIN_BP * runs && plain.spoiledRuns * BP >= BAIT_TELL_MIN_BP * runs;
+}
+
+/** The gain bar: the bait's gain with the cut is above 0 and above its gain without the cut. Pure. */
+export function baitGainMet(gainOnBp: number, gainOffBp: number): boolean {
+  return gainOnBp > 0 && gainOnBp > gainOffBp;
+}
+
+/** The verdict from the two pairs of arms, with the cut (`on`) and with the Draw kind off (`off`), paired by seed. Pure. */
+export function baitVerdict(on: { bait: BaitArm; plain: BaitArm }, off: { bait: BaitArm; plain: BaitArm }): BaitJudgement {
+  const gainOnBp = on.bait.scoreBp - on.plain.scoreBp;
+  const gainOffBp = off.bait.scoreBp - off.plain.scoreBp;
+  const diff = (a: readonly number[], b: readonly number[]): number[] => a.map((x, i) => x - (b[i] ?? 0));
+  const gOn = diff(on.bait.scores, on.plain.scores);
+  const gOff = diff(off.bait.scores, off.plain.scores);
+  const runs = on.bait.scores.length;
+  const pct = (k: number): number => (runs > 0 ? Math.trunc((k * BP) / runs) : 0);
+  const cutsOff = off.bait.cuts + off.plain.cuts;
+  const cutsOn = on.bait.cuts + on.plain.cuts;
+  const verdict = tellVerdict(cutsOn, cutsOff, cutBaitTellMet(on.bait, on.plain, runs));
+  const gainMet = baitGainMet(gainOnBp, gainOffBp);
+  return {
+    gainOnBp,
+    gainOffBp,
+    gainOnCi: pairedCi(gOn),
+    gainDiffCi: pairedCi(diff(gOn, gOff)),
+    gainMet,
+    gainVerdict: verdict === 'pass' || verdict === 'fail' ? 'reported' : verdict,
+    baitUnspoiledBp: pct(on.bait.unspoiledRuns),
+    plainSpoiledBp: pct(on.plain.spoiledRuns),
+    verdict,
+    pass: verdict === 'pass' ? true : verdict === 'fail' ? false : null,
+  };
+}
+
+/**
+ * The cards of the bait check in `content`'s First Cut age, or null when the content has no First Cut troop. The bait
+ * (ruling 3): the cheapest Common melee troop with a cost and an attack-0 reach no longer than the Draw troop's, neither
+ * a raider nor a Draw troop, ties by id. The Heavy: the age's starter Heavy.
+ */
 export function baitCards(content: CompiledContent): { age: AgeId; samurai: UnitDef; bait: UnitDef; heavy: UnitDef } | null {
   const samurai = Object.values(content.units).find(isDraw);
   if (!samurai) return null;
   const same = Object.values(content.units).filter((u) => u.age === samurai.age && u.id !== samurai.id && isMelee(u) && !u.tags.includes('air'));
-  const squads = (u: UnitDef): number => ((u.squad?.count ?? 1) >= 2 ? 0 : 1);
+  const reach = samurai.attacks[0]?.range ?? 0;
   const bait = same
-    .filter((u) => u.group === 'infantry' && u.rarity === 'common' && u.cost > 0)
-    .sort((a, b) => squads(a) - squads(b) || a.cost - b.cost || a.id.localeCompare(b.id))[0];
+    .filter((u) => u.rarity === 'common' && u.cost > 0 && (u.attacks[0]?.range ?? 0) <= reach && !isRaider(u) && !isDraw(u))
+    .sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))[0];
   const heavy = same.filter((u) => u.group === 'heavy' && u.starter === true)[0] ?? same.find((u) => u.group === 'heavy');
   if (!bait || !heavy) return null;
   return { age: samurai.age, samurai, bait, heavy };
 }
 
-/** One arm: `first` at the start, `second` `gapMs` later ({@link BAIT_GAP_MS}); both sides charge (no flag held). */
-export function baitArmSetup(samurai: CardId, first: CardId | null, second: CardId | null, seed: number, gapMs: number = BAIT_GAP_MS): LaneSetup {
-  const attackers = [
-    ...(first !== null ? [{ card: first, count: 1, p: 250 }] : []),
-    ...(second !== null ? [{ card: second, count: 1, p: 250, delayMs: gapMs }] : []),
-  ];
-  return {
-    groups: [attackers, [{ card: samurai, count: BAIT_SAMURAI, p: 450 }]],
-    hold: [null, null],
-    seconds: 60,
-    seed,
-  };
+/**
+ * The held line (rulings 2 and 3): `n` samurai trained one every {@link LINE_EVERY_MS} at {@link LINE_SPAWN_P}, held at
+ * {@link CHARGE_HOLD_P}. Groups of one card each, so a squad card would spawn its members together.
+ */
+export function heldLine(samurai: CardId, n: number): LaneGroup[] {
+  return Array.from({ length: n }, (_, k) => ({ card: samurai, count: 1, p: LINE_SPAWN_P, delayMs: k * LINE_EVERY_MS }));
 }
 
-function arm(content: CompiledContent, samurai: CardId, first: CardId, second: CardId, seeds: number): BaitArm {
-  const runs: LaneRun[] = Array.from({ length: seeds }, (_, k) => runLane(content, baitArmSetup(samurai, first, second, 1 + k)));
-  const n = Math.max(1, runs.length);
+/**
+ * One bait-check arm: the held line on side 1; on side 0, `first` released once the line stands and `second` spawned
+ * {@link BAIT_BEHIND_LU} behind it on the tick of `second`'s trigger: the line's first swing in the bait arm
+ * (`baitFirst`; the first cut, with the cut live), the Heavy's first engagement in the plain arm. The Heavy always starts at full run-up.
+ */
+export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitFirst: boolean, seed: number): LaneSetup {
+  const first: LaneGroup = { card: baitFirst ? bait : heavy, count: 1, p: CHARGE_START_P, when: 'held', charged: !baitFirst };
+  const second: LaneGroup = { card: baitFirst ? heavy : bait, count: 1, p: CHARGE_START_P, when: baitFirst ? 'met' : { engaged: 0 }, behind: { group: 0, lu: BAIT_BEHIND_LU }, charged: baitFirst };
   return {
-    scoreBp: Math.trunc(runs.reduce((a, r) => a + r.scoreBp, 0) / n),
-    cuts: runs.reduce((a, r) => a + r.cuts, 0),
+    groups: [[first, second], heldLine(samurai, BAIT_SAMURAI)],
+    hold: [null, CHARGE_HOLD_P],
+    seconds: 60,
+    seed,
   };
 }
 
@@ -165,10 +225,8 @@ export function baitCheck(content: CompiledContent, seeds: number = BAIT_SEEDS):
   if (!cards) return null;
   const { age, samurai, bait, heavy } = cards;
   const off = contentVariant(content, 'draw.off');
-  const pair = (c: CompiledContent): { bait: BaitArm; plain: BaitArm } => ({
-    bait: arm(c, samurai.id, bait.id, heavy.id, seeds),
-    plain: arm(c, samurai.id, heavy.id, bait.id, seeds),
-  });
+  const arm = (c: CompiledContent, baitFirst: boolean): BaitArm => baitArmOf(Array.from({ length: seeds }, (_, k) => runLane(c, baitArmSetup(samurai.id, bait.id, heavy.id, baitFirst, 1 + k))));
+  const pair = (c: CompiledContent): { bait: BaitArm; plain: BaitArm } => ({ bait: arm(c, true), plain: arm(c, false) });
   const on = pair(content);
   const offPair = pair(off);
   return {
@@ -252,6 +310,9 @@ export interface CutCharge {
   heavyOffBp: number;
   cutsOn: number;
   cutsOff: number;
+  /** Units idle in contact (`LaneRun.idle`), summed over the runs, with the cut and without (ruling 5). */
+  idleOn: number;
+  idleOff: number;
   verdict: TellVerdict;
 }
 
@@ -282,7 +343,7 @@ export function cutChargeMet(spoiledRuns: number, runs: number, heavyOnBp: numbe
 }
 
 /** The lane-run fields `cut_charge` reads. */
-export type CutChargeRun = Pick<LaneRun, 'chargeHits' | 'chargeSpoiled' | 'scoreBp' | 'cuts'>;
+export type CutChargeRun = Pick<LaneRun, 'chargeHits' | 'chargeSpoiled' | 'scoreBp' | 'cuts'> & Partial<Pick<LaneRun, 'idle'>>;
 
 /**
  * `cut_charge`'s whole reading from its runs (with the cut, and with `draw.off`): the swing and run counts, the Heavy's
@@ -311,6 +372,8 @@ export function judgeCutCharge(on: readonly CutChargeRun[], off: readonly CutCha
     heavyOffBp,
     cutsOn,
     cutsOff,
+    idleOn: sum(on, (r) => r.idle ?? 0),
+    idleOff: sum(off, (r) => r.idle ?? 0),
     verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, runs, heavyOnBp, heavyOffBp)),
   };
 }
@@ -320,15 +383,13 @@ export const CHARGE_START_P = 250;
 export const CHARGE_HOLD_P = 450;
 
 /**
- * `cut_charge`: Foot Samurai holding at the flag ({@link CHARGE_HOLD_P}) against the Stirrup Spears charging in at full
- * run-up from {@link CHARGE_START_P} (the `charge` kind's set-up). The samurai's reach equals the Spear's (18), so held
- * at the flag they still meet it: every samurai opens on a Heavy (tested). With five Spears, the first three make the
- * charge swings and the two behind are blocked and swing plainly later, so the spoil reads the front Heavies and the
- * Heavy's score all five.
+ * `cut_charge` (ruling 2 on push 34's review): the held line ({@link heldLine}) of Foot Samurai at {@link CHARGE_HOLD_P},
+ * and the Stirrup Spears released at full run-up from {@link CHARGE_START_P} once the line stands. The samurai's reach
+ * equals the Spear's (18), so held at the flag they still meet it.
  */
 export function cutChargeSetup(samurai: CardId, nSamurai: number, heavy: CardId, nHeavy: number, seed: number): LaneSetup {
   return {
-    groups: [[{ card: heavy, count: nHeavy, p: CHARGE_START_P, charged: true }], [{ card: samurai, count: nSamurai, p: CHARGE_HOLD_P }]],
+    groups: [[{ card: heavy, count: nHeavy, p: CHARGE_START_P, charged: true, when: 'held' }], heldLine(samurai, nSamurai)],
     hold: [null, CHARGE_HOLD_P],
     seconds: 60,
     seed,
@@ -376,6 +437,9 @@ export interface CutBrace {
   braceOffBp: number;
   cutsOn: number;
   cutsOff: number;
+  /** Units idle in contact (`LaneRun.idle`), with the cut and without (ruling 5). */
+  idleOn: number;
+  idleOff: number;
   verdict: TellVerdict;
 }
 
@@ -431,6 +495,8 @@ export function cutBrace(content: CompiledContent, seeds: number = CUT_TELL_SEED
     braceOffBp: mean(off),
     cutsOn,
     cutsOff,
+    idleOn: on.reduce((a, r) => a + r.idle, 0),
+    idleOff: off.reduce((a, r) => a + r.idle, 0),
     verdict: tellVerdict(cutsOn, cutsOff, null),
   };
 }

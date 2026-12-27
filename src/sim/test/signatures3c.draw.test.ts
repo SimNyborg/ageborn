@@ -14,7 +14,7 @@ import { emptyUnitFx } from '../researchRules';
 import { hashState } from '../hashState';
 import { buildReplay, verifyReplay } from '../replay';
 import { rulesFor } from '../rules';
-import { cutStarts } from '../systems/draw';
+import { cutStarts, cutTarget } from '../systems/draw';
 import { unitRules } from '../units';
 import { dephaseMoves, type FreshSwing } from '../systems/combat';
 import { arena, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, STRATEGIES, stun } from './helpers';
@@ -545,6 +545,91 @@ describe('push 32\'s review: rule 7 for non-fresh cuts, and A9a\'s wait only whe
   });
 });
 
+describe('rule 2a: spread the cuts (the orchestrator\'s ruling on push 34\'s review)', () => {
+  /** Fills a Momentum troop's run-up, so its next swing is a charge swing. */
+  const charged = (sim: Sim, id: number): void => {
+    const u = rt(sim, id);
+    const m = simCtx(sim).rules.unitList[u.ci]?.sig?.momentum;
+    if (m && u.runUp !== undefined) u.runUp = m.runUp;
+  };
+
+  it('three charging Heavies in one rank against three samurai: each samurai cuts a different one, all three spoiled', () => {
+    for (const spearsFirst of [false, true]) {
+      const sim = lane(variant({ foot_samurai: still }));
+      const ids: number[] = [];
+      const spears: number[] = [];
+      const add = (): void => {
+        for (let i = 0; i < 3; i += 1) ids.push(spawn(sim, 0, 'foot_samurai', 900));
+      };
+      if (!spearsFirst) add();
+      for (let i = 0; i < 3; i += 1) spears.push(spawn(sim, 1, 'stirrup_spear', 1060));
+      for (const id of spears) charged(sim, id);
+      if (spearsFirst) add();
+      const ev = stepN(sim, 120);
+      const cuts = ofKind(ev, 'attackStarted').filter((e) => e.draw);
+      expect(cuts.map((e) => e.id).sort()).toEqual([...ids].sort());
+      expect(new Set(cuts.map((e) => e.targetId))).toEqual(new Set(spears));
+      const chargeSwings = ofKind(ev, 'attackStarted').filter((e) => e.charge && spears.includes(e.id));
+      expect(chargeSwings.length).toBe(3);
+      for (const sp of spears) expect(by(ev, sp).knocks.some((k) => k.spoiled), `spear ${sp}`).toBe(true);
+    }
+  });
+
+  it('one troop alone in reach of three samurai takes all three cuts (the cut never waits)', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const ids = [0, 1, 2].map(() => spawn(sim, 0, 'foot_samurai', 900));
+    const t = spawn(sim, 1, 'taketaba_bearer', 925);
+    const cuts = ofKind(stepN(sim, 30), 'attackStarted').filter((e) => e.draw);
+    expect(cuts.map((e) => e.id).sort()).toEqual([...ids].sort());
+    expect(cuts.every((e) => e.targetId === t)).toBe(true);
+  });
+
+  it('two troops and three samurai: by id, the first two take one each and the third falls back to its A2.7 target', () => {
+    for (const troopsFirst of [false, true]) {
+      const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+      let ids: number[] = [];
+      const sam = (): void => {
+        ids = [0, 1, 2].map(() => spawn(sim, 0, 'foot_samurai', 900));
+      };
+      if (!troopsFirst) sam();
+      const ts = [0, 1].map(() => spawn(sim, 1, 'taketaba_bearer', 925));
+      if (troopsFirst) sam();
+      const cuts = ofKind(stepN(sim, 30), 'attackStarted').filter((e) => e.draw);
+      const of = (id: number): number => cuts.find((e) => e.id === id)!.targetId;
+      const [lo, hi] = [Math.min(...ts), Math.max(...ts)];
+      // equal class and distance: the lower id first
+      expect(of(ids[0]!)).toBe(lo);
+      expect(of(ids[1]!)).toBe(hi);
+      // both have a cut pending: A2.7's own pick (equal distance, the lower id)
+      expect(of(ids[2]!)).toBe(lo);
+    }
+  });
+
+  it('a caught cut frees its target; a pending cut on it steers the next samurai away', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const a = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const near = spawn(sim, 1, 'taketaba_bearer', 920);
+    const far = spawn(sim, 1, 'taketaba_bearer', 930);
+    const ctx = simCtx(sim);
+    const sa = rt(sim, a).attacks[0]!;
+    sa.targetId = near;
+    sa.cutSwing = true;
+    sa.impactTick = ctx.tick + 2;
+    const ub = rt(sim, b);
+    const r = unitRules(ctx, ub);
+    const st = ub.attacks[0]!;
+    st.targetId = near;
+    cutTarget(ctx, ub, r, r.attacks[0]!, st);
+    expect(st.targetId).toBe(far);
+    // caught (rule 4 clears `cutSwing`): the nearer troop is free again
+    sa.cutSwing = false;
+    st.targetId = near;
+    cutTarget(ctx, ub, r, r.attacks[0]!, st);
+    expect(st.targetId).toBe(near);
+  });
+});
+
 describe('the hash covers the cut', () => {
   it('a pending cut and the phase change the state hash', () => {
     const sim = lane();
@@ -595,6 +680,50 @@ describe('the kind\'s golden: a recorded match on a frozen fixture copy (golden/
     expect(verifyReplay(recorded, F).ok).toBe(true);
     expect(doc).toEqual(recorded);
     expect({ tick: sim.state.tick, hash: sim.state.hashes[sim.state.hashes.length - 1], winner: sim.state.outcome?.winner, ...n }).toEqual(GOLDEN);
+  });
+
+  it('without the drop\'s second pass, two non-fresh cuts on each other: the unit processed first keeps its timing (finding 1)', () => {
+    // The fixture copy has no signature active, so rule 7 runs once, in step 8's id order (`cutApart`).
+    for (const first of [0, 1] as const) {
+      const sim = lane(F);
+      const a = spawn(sim, first, 'bonker', 980);
+      const b = spawn(sim, first === 0 ? 1 : 0, 'bonker', 1020);
+      const ctx = simCtx(sim);
+      expect(rulesFor(F).sigActive).toBe(false);
+      for (const id of [a, b]) rt(sim, id).lastEngagedTick = ctx.tick;
+      const cuts = ofKind(stepN(sim, 3), 'attackStarted').filter((e) => e.draw);
+      const of = (id: number) => cuts.find((e) => e.id === id)!;
+      expect(cuts.length).toBe(2);
+      expect(of(a).tick).toBe(of(b).tick);
+      // the lower id (processed first) keeps the draw's windup; the other adapts by A9a's wait
+      expect(of(a).windupTicks).toBe(rulesFor(F).unitList[rt(sim, a).ci]!.draw!.drawTicks);
+      expect(Math.abs(of(b).windupTicks - of(a).windupTicks)).toBeGreaterThanOrEqual(ctx.econ.dephaseTicks);
+    }
+  });
+
+  it('without the second pass, a non-fresh cut is never kept apart from a plain swing on it (the guard in `cutApart`)', () => {
+    let close = 0;
+    for (let k = -8; k <= 4; k += 1) {
+      const sim = lane(F);
+      const a = spawn(sim, 0, 'bonker', 980);
+      const b = spawn(sim, 1, 'bonker', 1020);
+      rt(sim, a).draw = { phase: 'spent', tick: sim.state.tick };
+      // b's sheathe (8 ticks) ends k ticks after a's plain swing would land; b stays engaged, so its cut is not fresh
+      rt(sim, b).draw = { phase: 'sheathing', tick: sim.state.tick + k };
+      const ev: SimEvent[] = [];
+      for (let i = 0; i < 40; i += 1) {
+        rt(sim, b).lastEngagedTick = sim.state.tick;
+        ev.push(...stepN(sim, 1));
+      }
+      const plain = by(ev, a).starts[0]!;
+      const cut = by(ev, b).starts.find((e) => e.draw)!;
+      expect(plain.draw).toBeUndefined();
+      expect(cut.windupTicks, `k ${k}`).toBe(rulesFor(F).unitList[rt(sim, b).ci]!.draw!.drawTicks);
+      const landed = plain.tick + plain.windupTicks;
+      if (cut.tick < landed && Math.abs(cut.tick + cut.windupTicks - landed) < simCtx(sim).econ.dephaseTicks) close += 1;
+    }
+    // the cases where keep-apart would have moved the cut (a's blow pending, the impacts within the wait) are among them
+    expect(close).toBeGreaterThan(1);
   });
 
   it('the same match without the cut plays none of it (the kind is the only change)', () => {
