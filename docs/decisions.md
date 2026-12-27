@@ -7280,3 +7280,31 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61, P4: Army, Card detail and the Album with fewer buttons (I61-P4, 2026-12-27)
+
+- **Age stepper.** "‹ Stone Age ›" replaces the age tabs and "More ages". The counts on the arrows and the line under
+  the name count only slots an owned, unplaced card of that age could fill (`fillableSlots`), so a slot nothing can
+  fill never nags. The next locked age comes from content order (`ageSteps`), so Samurai Age (merge15) or any later age
+  needs no change. The note under the name says empty slots before advice: an empty slot is the more direct next step.
+- **Undo and Auto-fill appear only when they do something.** Undo shows after a change and goes once every change of
+  the visit is undone. Auto-fill shows while any reached age has a fillable slot (not only the shown one), since it
+  fills every age at once.
+- **First open** is the first visit while the onboarding is not done (`tutorial.step < 4`) and `ui-seen.army` is unset:
+  the board, the hint and the tabs. The first change (or leaving Army) sets the flag, so the full header shows from
+  then on. A mid-game save without the flag is not treated as a first open.
+- **More** holds Who beats whom, Rename deck (the existing deck sheet) and Copy from, done in place from the More sheet
+  with the existing copy, toast and Undo. The deck switch drops its pencil (`DeckSwitch` without `onEdit`, P2's file
+  untouched).
+- **Album row.** The Locked section's title and the Card Album button merge into one button "Album · 8/34 found". On
+  phones the locked silhouettes sit inside it; the desktop keeps the locked grid with sources under it, which teaches
+  where cards come from and costs no chrome (the tiles are tiles).
+- **Card detail.** Show odds goes everywhere (the Capsules tab keeps the full odds panel). Craft copy shows only while
+  copies are what the next level waits for. A card not found yet: Craft is the primary ("Unlocks this card" under the
+  price) and the tertiary slot names where it is found with the existing Album source strings.
+- **Showcase controls.** The plan's "caption and play/pause appear 3 s after a stage tap" is built as: a tap brings
+  them up and they fade after `SHOWCASE_CONTROLS_MS` (3,000 ms). They stay while the loop is paused (play must be
+  findable), under Reduce motion (the loop does not run on its own there) and during a signature beat (its caption
+  names the keyword). Keyboard focus shows them too.
+- **Album picker.** One button names the age in view and opens a sheet with every age; the glide (`albumJump`) and the
+  lit-age rules are unchanged. Have / Missing moved into Filters. `chipStrip.ts` and its test went with the chips.
