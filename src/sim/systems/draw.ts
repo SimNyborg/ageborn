@@ -71,7 +71,8 @@ export function cutStarts(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, st: Att
  * direction), ordered by: no friendly cut pending on it (attack 0 of a unit on this side with `cutSwing` and an impact
  * still to come, aimed at it; cuts started earlier this tick count, a caught cut does not), attack 0's priority class,
  * the smaller edge distance, the lower id. When every candidate already has a pending cut, the troop keeps its A2.7
- * target: it never holds a cut while an enemy troop is in reach. The pick is sticky (it becomes `st.targetId`).
+ * target: it never holds a cut while its target is an enemy troop in reach (a fort target is no cut: {@link cutStarts}).
+ * The pick is sticky (it becomes `st.targetId`).
  * Units take it in step 8's id order and read only their own side's cuts: no RNG, no new state.
  */
 export function cutTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, st: AttackRt): void {

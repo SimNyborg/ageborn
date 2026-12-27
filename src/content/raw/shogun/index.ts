@@ -218,6 +218,14 @@ export const SHOGUN_REGION: RegionRow = {
 const SHOGUN_TEACHES: Readonly<Record<string, string>> = { 'wp.shogun.l01': 'firstCut' };
 
 /**
+ * Bot levels that differ from the region row's rule (boss = the region's level + 1). Lady Angler's L10 read under the
+ * Boss band (25-40%) with both decks at 80 seeds a side on push 36 (GATES' stand-in 15.6% [10.8, 22.0], the starter deck
+ * 22.5% [16.7, 29.6]), so the orchestrator's ruling 5 on push 35's review lowers her from level 5 to 4. Here only, never
+ * in `raw/warPath.ts`, which holds the live region rows.
+ */
+const SHOGUN_BOT_LEVELS: Readonly<Record<string, number>> = { 'wp.shogun.l10': 4 };
+
+/**
  * The War Path with the Samurai region after the Medieval one. The regions after it play windows one age later (their
  * neighbour's shift: Gunpowder's practice levels are `w2.shogun`, not `w2.medieval`); every level keeps its id, so
  * progress stays where it is (the save step maps nothing). The Moon chapter stays the Future's second chapter.
@@ -228,6 +236,10 @@ function shogunWarPath(w: MetaTables['warPath']): MetaTables['warPath'] {
   for (const [id, teach] of Object.entries(SHOGUN_TEACHES)) {
     const l = out.levels[id];
     if (l) l.teaches = teach;
+  }
+  for (const [id, level] of Object.entries(SHOGUN_BOT_LEVELS)) {
+    const l = out.levels[id];
+    if (l) l.botLevel = level;
   }
   return out;
 }

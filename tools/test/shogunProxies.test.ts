@@ -116,12 +116,12 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
   it('reports it as an info row beside the G5 rows, and only on a --shogun run', () => {
     // the default 12 seeds, where a printed share has a remainder digit, so a row rebuilt with a rounded print goes red
     // (push 28 nit 1; at 2 seeds every share rounds and truncates alike)
-    const row = baitInfoCheck(sh, ['draw_hold']);
+    const row = baitInfoCheck(sh, ['draw_hold'], 20);
     expect(row?.id).toBe('info.shogun.bait');
     expect(row?.verdict).toBe('info');
     expect(row?.value).not.toContain('inert');
     // cut_bait's tell and the gain bar, as ruled on push 34: the row is baitRowValue's text, not a copy of it
-    const b = baitCheck(sh);
+    const b = baitCheck(sh, 20);
     expect(b).not.toBeNull();
     if (b) {
       expect(['pass', 'fail']).toContain(b.verdict);
@@ -134,7 +134,7 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
   });
 
   it('prints cut_bait\'s tell, then the gain reported with its CIs and the idle count, truncated', () => {
-    const arm = (idle: number) => ({ scoreBp: 0, cuts: 4, chargeRuns: 20, unspoiledRuns: 0, spoiledRuns: 0, idle, scores: [] });
+    const arm = (idle: number) => ({ scoreBp: 0, cuts: 4, chargeRuns: 20, unspoiledRuns: 0, spoiledRuns: 0, idle, idleAlt: idle - 1, scores: [] });
     const ci = (meanBp: number, loBp: number, hiBp: number) => ({ meanBp, loBp, hiBp });
     const b = {
       verdict: 'pass' as const,
@@ -150,7 +150,7 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
       off: { bait: arm(3), plain: arm(4) },
     };
     expect(baitRowValue(b)).toBe(
-      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5]; idle in contact ≥ 2 s: 1 and 2 with the cut, 3 and 4 without (bait, plain)',
+      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5]; idle in contact ≥ 2 s (another troop in reach/nothing in reach): bait 0/1, plain 1/1 with the cut; bait 2/1, plain 3/1 without',
     );
     expect(baitRowValue({ ...b, gainMet: false })).toContain('gain reported (not met)');
   });

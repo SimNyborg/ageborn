@@ -804,7 +804,14 @@ export function cardBook(content: CompiledContent): CardBook {
     const p = content.powers[id];
     if (!p) continue;
     const info = powerInfo(p);
-    if (p.effect.kind === 'paradrop') info.dropValue = (units[p.effect.card]?.value ?? 0) * p.effect.count;
+    if (p.effect.kind === 'paradrop') {
+      const card = p.effect.card;
+      const value = (units[card]?.value ?? 0) * p.effect.count;
+      // A Draw troop lands ready, so its first swing is a cut (item 15 4.8; the orchestrator's ruling 3 on push 35's
+      // review): value × count × the cut's multBp / BP. Only the Samurai Age has the `draw` ability.
+      const draw = content.units[card]?.abilities?.find((ab) => ab.kind === 'draw');
+      info.dropValue = draw?.kind === 'draw' ? Math.trunc((value * draw.multBp) / BP) : value;
+    }
     infos[id] = info;
   }
 

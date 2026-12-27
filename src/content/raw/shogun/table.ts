@@ -343,7 +343,11 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. 3.3 drafted three; phase 4e's first
     // pass made it two (melee bodies dropped behind a line of shooters decided the age's lane gate, G8), and with the
     // First Cut live two ready samurai behind the Teppo line broke G8 again (mono Heavy 91.3%, mono Anti-heavy 30.0%;
-    // with one: 12.5% and 100%, 40 matches a row), so phase 4e's second pass makes it one
+    // with one: 12.5% and 100%, 40 matches a row), so phase 4e's second pass makes it one. At 150 gold the AI never cast it (0 in 4,200
+    // matches); since push 36 the AI values a ready Draw troop's drop at its cut (`book.ts`, ruling 3 on push 35's
+    // review) and casts it. The ruled 75 gold, and every lever after it (75 s reload, 100 gold, readyMs 8,000), broke
+    // the lane gate (the mono Heavy proxy drops samurai too: mono Anti-heavy vs mono Heavy 43.8-62.5%), so it stays at
+    // 150 until the orchestrator rules again
     id: 'reed_beds', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
     source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
     effect: { kind: 'paradrop', card: 'foot_samurai', count: 1, beyondFront: 150, fallbackP: 1000 },

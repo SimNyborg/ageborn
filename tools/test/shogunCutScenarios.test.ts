@@ -162,7 +162,7 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   it('cut_charge\'s bar: every swing spoiled in 95% of the runs, and the Heavy within 10 points of its score without the cut', () => {
     expect(CUT_CHARGE_SPOIL_MIN_BP).toBe(9500);
     expect(CUT_CHARGE_HEAVY_DROP_MAX_BP).toBe(1000);
-    expect(CUT_TELL_SEEDS).toBe(20);
+    expect(CUT_TELL_SEEDS).toBe(80);
     expect(cutChargeMet(19, 20, 4000, 4000)).toBe(true);
     expect(cutChargeMet(18, 20, 4000, 4000)).toBe(false);
     expect(cutChargeMet(95, 100, 4000, 4000)).toBe(true);
@@ -282,17 +282,17 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   });
 
   it('prints cut_charge per run with the per-swing share beside it, every share truncated (push 27 nit 2)', () => {
-    const v = cutChargeRowValue({ verdict: 'fail', spoiledRuns: 18, runs: 20, spoiledRunsBp: 9499, spoiled: 57, chargeSwings: 60, heavy: 'stirrup_spear', heavyOnBp: 5009, heavyOffBp: 4049, cutsOn: 40, idleOn: 2, idleOff: 7 });
-    expect(v).toBe('fail: every charge swing spoiled in 18 of 20 runs (94.9%; 57 of 60 swings); stirrup_spear scores 50.0% with the cut, 40.4% without (cuts 40; idle in contact ≥ 2 s: 2 with the cut, 7 without)');
-    expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3, idleOn: 0, idleOff: 1 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3; idle in contact ≥ 2 s: 0 with the cut, 1 without)');
+    const v = cutChargeRowValue({ verdict: 'fail', spoiledRuns: 18, runs: 20, spoiledRunsBp: 9499, spoiled: 57, chargeSwings: 60, heavy: 'stirrup_spear', heavyOnBp: 5009, heavyOffBp: 4049, cutsOn: 40, idleOn: 2, idleOff: 7, idleAltOn: 1, idleAltOff: 7 });
+    expect(v).toBe('fail: every charge swing spoiled in 18 of 20 runs (94.9%; 57 of 60 swings); stirrup_spear scores 50.0% with the cut, 40.4% without (cuts 40; idle in contact ≥ 2 s (another troop in reach/nothing in reach): 1/1 with the cut, 7/0 without)');
+    expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3, idleOn: 0, idleOff: 1, idleAltOn: 0, idleAltOff: 0 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3; idle in contact ≥ 2 s (another troop in reach/nothing in reach): 0/0 with the cut, 0/1 without)');
   });
 
   it('adds the three tells as info rows to a run with a Samurai proxy, and none elsewhere', () => {
     // the default 20 seeds for all three tells, played once: their shares have a remainder digit, so a row rebuilt with a
     // rounded print goes red (push 28 nit 1, push 29 nit 1; at 2 seeds every share rounds and truncates alike)
-    const ch = cutCharge(sh);
-    const br = cutBrace(sh);
-    const shoot = cutShoot(sh);
+    const ch = cutCharge(sh, 20);
+    const br = cutBrace(sh, 20);
+    const shoot = cutShoot(sh, 20);
     expect(ch).not.toBeNull();
     expect(br).not.toBeNull();
     expect(shoot?.counter).toBe('whistle_archer');

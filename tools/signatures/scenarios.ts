@@ -75,7 +75,7 @@ import { BP, LANE_MLU, MILLI } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { devPlaceTurret, devSpawn, simCtx } from '../../src/sim/debug';
 import { edgeDist, pOf } from '../../src/sim/geometry';
-import { rangeOf } from '../../src/sim/systems/targeting';
+import { canHit, rangeOf } from '../../src/sim/systems/targeting';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
 import { hasCover, isAimed, isAir, isArc, isBackstep, isBraced, isChaff, isDraw, isFocus, isLarge, isLeaper, isLine, isMelee, isMomentum, isOverrun, isRaider, isShooter, isSiegeRange, isSlow, isTestudo, isTunneler, summonOf } from './roles';
@@ -178,9 +178,13 @@ export interface LaneRun {
    * Item 15 (ruling 5 on push 34's review): units that stood idle in contact for at least {@link IDLE_TICKS}: attack 0
    * aims at a live enemy troop beyond its reach, no windup is pending, and the unit did not move (A2.7's sticky target
    * holds a blocked troop that neither swings nor retargets; `docs/requests/wp2-sticky-target-out-of-reach.md`). Each
-   * unit counts once.
+   * unit counts once. Split (ruling 6 on push 35's review) by what stood in reach when it crossed 2 s:
+   * {@link LaneRun.idleAlt} another live enemy troop within attack 0's reach (`canHit`, `minRange` to `rangeOf`; the case
+   * the A2.7 amendment switches), {@link LaneRun.idleNone} nothing in reach; `idle` is their sum.
    */
   idle: number;
+  idleAlt: number;
+  idleNone: number;
   cutsCaught: number;
   sheathes: number;
   /** Spotting shots (`projectileFired.spotted`), Burn ticks and their damage (centi-HP), and HP healed, per side healed. */
@@ -325,6 +329,8 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     focusMax: 0,
     cuts: 0,
     idle: 0,
+    idleAlt: 0,
+    idleNone: 0,
     cutsCaught: 0,
     sheathes: 0,
     spotted: 0,
@@ -494,6 +500,16 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       }
       standing[side] = any && !moved && !pending.some((q) => q.side === side);
     }
+    /** Another live enemy troop within attack 0's reach of `u` (the A2.7 amendment's case). */
+    const altInReach = (u: (typeof ctx.s.units)[number], half: number, a: NonNullable<(typeof ctx.rules.unitList)[number]>['attacks'][number]): boolean => {
+      const range = rangeOf(ctx, u, a);
+      for (const e of ctx.s.units) {
+        if (e.side === u.side || e.hp <= 0 || e.fort || !canHit(a, e)) continue;
+        const d = edgeDist(u.x, half, e.x, ctx.rules.unitList[e.ci]?.half ?? 0);
+        if (d <= range && d >= a.minRange) return true;
+      }
+      return false;
+    };
     for (const u of ctx.s.units) {
       if (u.hp <= 0 || u.fort) continue;
       const st = u.attacks[0];
@@ -506,6 +522,8 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       if (n >= IDLE_TICKS && !idled.has(u.id)) {
         idled.add(u.id);
         run.idle += 1;
+        if (a !== undefined && r !== undefined && altInReach(u, r.half, a)) run.idleAlt += 1;
+        else run.idleNone += 1;
       }
     }
     for (const u of ctx.s.units) lastX.set(u.id, u.x);

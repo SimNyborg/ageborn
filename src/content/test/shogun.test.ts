@@ -291,7 +291,9 @@ describe('the War Path region (7.2)', () => {
     expect(level('wp.shogun.l06').modifiers).toEqual(['power_hour']);
     expect(level('wp.shogun.l07').modifiers).toEqual(['sudden_siege']);
     const boss = level('wp.shogun.l10');
-    expect(boss).toMatchObject({ role: 'boss', botLevel: 5, reward: { amber: 60, capsule: 'silver', card: 'war_kite' }, boss: { baseHpBp: 5000, extraTurret: 'arrow_slit' } });
+    // her level is an override (ruling 5 on push 35's review): the region rule gives a boss its region's level + 1 (5)
+    expect(level('wp.shogun.l09').botLevel).toBe(4);
+    expect(boss).toMatchObject({ role: 'boss', botLevel: 4, reward: { amber: 60, capsule: 'silver', card: 'war_kite' }, boss: { baseHpBp: 5000, extraTurret: 'arrow_slit' } });
     expect([level('wp.shogun.s1').general, level('wp.shogun.s2').general]).toEqual(['tempest', 'moss']);
     expect(level('wp.shogun.s1').format).toBe('w2.medieval');
     for (const id of [...(r?.levels ?? []), ...(r?.sides ?? [])]) expect(s2.formats[level(id).format], id).toBeDefined();
