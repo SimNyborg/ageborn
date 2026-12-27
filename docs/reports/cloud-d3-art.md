@@ -21,7 +21,7 @@ Core and `.x` sheets of both units are byte-identical after the re-render; `cosm
 **Checks:** typecheck and lint clean; the whole suite 600 files, 11601 passed, 3 skipped; `npm run build` clean.
 
 **Next, unless told otherwise:** the Drone Carrier `deck` anchor, then the Dish Crawler's `aim` with a request to VIEW:
-no code plays an `aim` pose yet (the Ghillie Sniper's has sat unplayed on its sheet since drop 1).
+I found no code that plays an `aim` pose (the Ghillie Sniper's on its pose sheet is not played either; the aimed shot's wind-up today is the attack's own held step).
 
 ## Push 6 (e8354101): the Sticky Bomber's `detonate`
 
