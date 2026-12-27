@@ -53,7 +53,9 @@ cycle reads ready. Those two cannot be measured before C3b. AI-3's own A/B after
   name what the split should do against divers instead. Narrowed or not, it costs wins, so AI-3 brings it back only
   with a measured gain.
 - **The SK3 lever `split_wave`** (A18.17.18's Gates, +3 to +12 expected) will most likely read below +3 on Modern for
-  the same reason, and with the diver trigger off it does not fire on Modern at all. It is worth knowing before the
-  SK run, because its row decides whether the decision claims go back to the lead.
+  the same reason. That lever is GATES-3's scripted SplitWaveDriver (script against script), so the bot's diver
+  trigger has no part in it and it still fires on Modern. What the trigger change does mean is that the bot's own
+  split cannot fire on Modern now, nor anywhere until C3b adds the sweeper and time-stop cards. It is worth knowing
+  before the SK run, because its row decides whether the decision claims go back to the lead.
 
 Owner of any change: AI-3 (`src/ai/sig3.ts` `splitWanted` and its test in `signatures3.rules.test.ts`).
