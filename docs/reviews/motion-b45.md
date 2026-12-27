@@ -180,3 +180,38 @@ What I checked:
 Evidence: `docs/reviews/rev-motion/b45-p4-bulldozer-vs-behemoth.jpg`, `b45-p4-die-strips-a.jpg` (Mortar Team, Sticky
 Bomber, Bulldog Sergeant, Ghillie Sniper, Bulldozer), `b45-p4-die-strips-b.jpg` (Gyrocopter, Dive Bomber, Sky
 Fortress, Behemoth Tank), `b45-p4-modern-deaths-1280.jpg` (the deaths at game scale, 167 ms apart).
+
+## motion-b45 push 5 (8247a1dd) (REV-MOTION): PASS
+
+Push 4's FIX, push 3's and push 4's nits, and the six batch 2 deferrals (Field Surgeon, Coehorn Crew, Wall Gunner,
+Flare Spotter, Steam Driller, Bandmaster). Reviewed at the branch head 19424c9b (main-ipy06f merged in 7180480a, Modern
+bundles rebuilt in 43bc2955).
+
+What I checked:
+
+- Scope and merge. Only batch 4 and 5 troops' scripts and sheets, their marks and damage files, the generated tables,
+  the timing tables and the scenarios file. No `.sig*` file. Merges cleanly into main-ipy06f, so the Modern conflict with
+  motion-lib from push 4 is resolved.
+- Clip contract, per clip against main-ipy06f on all 32 changed base and `.x` sheets: no clip removed, walks unchanged,
+  every attack keeps durationMs, impactAt, its frames and its anchors. The Sapper changed in pixels only (the new
+  blast colour inside `die`).
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 94 files, 4405 pass, 1
+  skipped.
+- FIX 1, the Bulldozer: fixed. The blade bites, the rear rears up and drops back hard, one last puff, the driver slumps
+  over his levers. No smoke cloud, no snapped track, nobody bails, so it no longer reads like the Behemoth. Dust sits on
+  the bite and the contact, not on the held last pose.
+- The nits: the Mortar Team's mate now folds a beat after the gunner; the Land Dreadnought heaves up and drops back
+  listing on its side instead of hanging; the Sapper's sooty orange burst reads apart from the Spark Scientist's white
+  spark. All done.
+- The six new deaths, in strips and at 844x390 in scratch `sigfx` scenes (local only, not committed). Each uses the
+  troop's own kit (the bag, the mortar bed, the long gun, the binoculars, the drill, the baton) and ends on the ground.
+  No two troops of one age share a death family now. The Bandmaster's belly flop is a welcome new shape.
+
+Nit:
+
+1. The Field Surgeon (Gunpowder) and the Steam Driller (Industrial) both run `d1.reel`, and both spin to face the camera
+   before going over on their side. Different ages, so it is allowed; the Driller's drill makes the reason clear.
+
+Evidence: `docs/reviews/rev-motion/b45-p5-fix-strips.jpg` (Bulldozer, Behemoth, Land Dreadnought, Mortar Team, Sapper,
+Spark Scientist), `b45-p5-new-strips.jpg` (the six deferrals), `b45-p5-deaths-844.jpg` (Industrial, Gunpowder and
+Modern deaths at game scale).
