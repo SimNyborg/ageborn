@@ -163,6 +163,24 @@
   align-items: center;
   gap: 4px;
 }
+/* Review round 1: the history panel runs the column's height, so an empty list ("No matches yet") is not a short box */
+.prof-history {
+  align-self: stretch;
+}
+/* Review round 1: on a tall desktop the favourite card and results by AI tier also sit under the key figures */
+.prof-glance {
+  display: none;
+}
+@media (min-height: 600px) and (min-width: 1000px) {
+  .prof-glance {
+    display: block;
+    padding: var(--ui-s3);
+    border-radius: var(--ui-r-md);
+    background: var(--ui-surface-1);
+    box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
+    animation: ui-enter 300ms var(--ui-ease-out) both;
+  }
+}
 .prof-history .ui-panel__body {
   /* the visible height: iOS Safari's 100vh is the height with its bars hidden, about 50 px more */
   /* item 61: the list fills the column, so the page itself never scrolls at 844 x 390 */
@@ -201,8 +219,8 @@
 button.prof-match__btn {
   cursor: pointer;
   transition:
-    background-color 160ms var(--ui-ease-out),
-    transform 160ms var(--ui-ease-out);
+    background-color var(--ui-dur-small-out) var(--ui-ease-out),
+    transform var(--ui-dur-small-out) var(--ui-ease-out);
 }
 .prof-match__go {
   display: grid;
@@ -212,8 +230,8 @@ button.prof-match__btn {
   height: 32px;
   color: var(--ui-text-2);
   transition:
-    transform 160ms var(--ui-ease-out),
-    color 160ms var(--ui-ease-out);
+    transform var(--ui-dur-small-out) var(--ui-ease-out),
+    color var(--ui-dur-small-out) var(--ui-ease-out);
 }
 @media (hover: hover) {
   button.prof-match__btn:hover {
@@ -634,8 +652,8 @@ button.prof-match__btn:active {
   line-height: 0;
   border-radius: 12px;
   transition:
-    transform 160ms var(--ui-ease-out),
-    filter 160ms var(--ui-ease-out);
+    transform var(--ui-dur-small-out) var(--ui-ease-out),
+    filter var(--ui-dur-small-out) var(--ui-ease-out);
 }
 .prof-rank__frame:not(.is-owned) {
   filter: grayscale(1) brightness(0.55);

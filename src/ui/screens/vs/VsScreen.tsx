@@ -7,7 +7,7 @@
  * Item 61 (owner 2026-12-27: as simple as possible): text lines only, VS has no controls. The timed wars' crumble
  * banner is gone (the battle's clock schedule and the Siege call carry the rule; Last Base Standing keeps its row),
  * mode and length share one pill, the AI's tier and level share one, and "Plan Lv" reads "Average level". The AI's
- * level shows on every AI VS; where an arena level applies (Ladder vs AI, Quick Battle) a level that differs from the
+ * level shows on every AI VS but the training matches (no level on either side there); where an arena level applies (Ladder vs AI, Quick Battle) a level that differs from the
  * arena's says by how much (owner item 58 Q3: "may differ ... by up to two levels, always shown on VS").
  *
  * The ranked Ladder from Home's Battle (owner decision 2026-10-07): the opponent is the online player
@@ -344,10 +344,13 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <AiBadge general />
             <span class="vs__name">{name}</span>
             <span class="vs__row">
-              {/* Item 61: tier and level in one plate, on every AI VS (owner item 58 Q3), with the gap to the arena's level */}
-              <span class="vs__level" data-testid="vs-ai-level">
-                {aiLevelLine(t, general?.scripted ? null : tierLabel(o.tier, t), o.level, arenaLevel)}
-              </span>
+              {/* Item 61: tier and level in one plate, on every AI VS but the training matches (owner item 58 Q3), with the gap
+                  to the arena's level; the training matches show no level on either side, before levels are taught */}
+              {tutorial ? null : (
+                <span class="vs__level" data-testid="vs-ai-level">
+                  {aiLevelLine(t, general?.scripted ? null : tierLabel(o.tier, t), o.level, arenaLevel)}
+                </span>
+              )}
               {/* Release review F7: the epithet wraps to its own line under the chips, or sits beside them where
                   the screen is short (phones), so it shows at every size without making the card taller. */}
               {persona ? (

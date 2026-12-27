@@ -128,4 +128,26 @@ Committed under `docs/design-history/item61/p3a/` (phone, 844x390): `before-vs-l
 `after-vs-arena-gap.png`, `after-vs-ranked.png`, `before-profile.png`, `after-profile.png`, `after-profile-edit.png`,
 `after-profile-more.png`.
 
-READY FOR REVIEW a3a469d1
+
+## Round 1 (review of ca20279d: FIX 1, nits)
+
+- **FIX 1 (training VS gained a line): fixed.** The AI's level plate is hidden on both training matches, like the
+  player's own level there; every other AI VS keeps it. `simple-vs.test.tsx` asserts no `vs-ai-level` on matches 1 and
+  2 and the plate on general, commander, warm-up, Warden, Daily and Echo. ui-plan 4.8 and the decisions entry say so.
+  Counts: `g-vs-grogg` 10 / 10 (its baseline), `r-16-vs-match2` (flow) in the table below.
+- **Nit 2 (bare desktop column): taken.** From 1000x600 up the favourite card and results by AI tier also sit under the
+  key figures in a quiet panel (read-only figures and one tile; chrome stays 4). Below 600 px high it is hidden, so the
+  phone page still does not scroll. More stats keeps the full set.
+- **Nit 3 (empty list): taken.** The history panel stretches to the column's height, empty or not.
+- **Nit 4 (literal durations): taken.** The row transitions use `var(--ui-dur-small-out)`.
+- **Nit 5 ("Lv" beside "Level" on the Daily):** left as the plan says; flagged for the words pass.
+- **Nit 6 (pre-existing):** browser back with a Profile panel open leaves Profile, and the tier rows show the robot icon
+  with the AI chip; both as on base, not changed here (the first is the shared Modal's back handling, not my files).
+
+| Row | Baseline | Round 1 |
+|---|---|---|
+| `g-vs-grogg` text | 10 / 10 | 10 / 10 |
+| `r-16-vs-match2` text (flow, phone) | 12 | 9 |
+| `g-vs-general` text | 14 / 15 | 11 / 11 |
+| `g-profile-mid` chrome | 5 / 5 | 4 / 4 (tiles 5 / 12, the desktop glance adds the favourite tile) |
+| `g-profile-new` chrome | | 4 / 4 |

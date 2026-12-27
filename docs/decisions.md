@@ -7287,8 +7287,9 @@ first.
   `vs-last`. Mode and length share one pill (`ui.vs.matchPill`). On the War Path the pill reads "War Path · Level 3 ·
   name" rather than the level pill alone, because "Level 3" next to the AI's new "Level 4" plate would read as the same
   kind of level. The training match keeps its single format pill. The board chip now follows the match pill.
-- **The AI's level on every AI VS** (owner item 58 Q3), the training match included ("Level 1"; a scripted General has
-  no tier). The arena gap shows only where the arena sets the bot level: Ladder vs AI and Quick Battle
+- **The AI's level on every AI VS** (owner item 58 Q3) but the two training matches, which show no level on either
+  side before levels are taught (review round 1; the player's side was already hidden there). A scripted General
+  elsewhere would show only its level, with no tier. The arena gap shows only where the arena sets the bot level: Ladder vs AI and Quick Battle
   (`arenaOf(save).botLevel`, matchmaking's "bot level follows the arena"), never with Standard levels. Conquest, the
   Daily, War Path, a picked Skirmish and the tutorial have their own levels and show none. The gap is one string per
   direction with one/other forms (`ui.vs.levelAbove`, `levelAboveOne`, ...), joined to the tier by `ui.vs.tierGap`.

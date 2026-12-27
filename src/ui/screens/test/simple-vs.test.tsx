@@ -76,12 +76,20 @@ describe('the AI level line (item 61; owner item 58 Q3)', () => {
     expect(line()).toBe(`Tier III · Level ${arenaLevel + 2}`);
   });
 
-  it('shows on every AI VS, the scripted training match included ("Level 1", no tier)', () => {
+  it('shows on every AI VS but the training matches, which show no level on either side', () => {
+    for (const which of ['general', 'commander', 'warmUp', 'warden', 'daily', 'echo'] as const) {
+      m = vs(fixtureRequest(which), fixtureOpponent(content, which));
+      expect(m.q('[data-testid="vs-ai-level"]'), which).not.toBeNull();
+      m.unmount();
+    }
     m = vs(fixtureRequest('grogg'), fixtureOpponent(content, 'grogg'));
-    expect(line()).toBe('Level 1');
-    // the training match keeps its single format pill; no mode, no player level
-    expect(pills()).toEqual([i18n.t('format.tutorial.name')]);
+    expect(m.q('[data-testid="vs-ai-level"]')).toBeNull();
     expect(m.q('[data-testid="vs-plan-level"]')).toBeNull();
+    // the training match keeps its single format pill; no mode
+    expect(pills()).toEqual([i18n.t('format.tutorial.name')]);
+    m.unmount();
+    m = vs({ mode: 'tutorial', match: 2 }, { ...fixtureOpponent(content, 'commander'), generalId: 'pip', tier: 0, level: 1 });
+    expect(m.q('[data-testid="vs-ai-level"]')).toBeNull();
   });
 });
 

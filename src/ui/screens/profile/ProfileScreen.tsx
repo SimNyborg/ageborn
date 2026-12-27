@@ -179,6 +179,38 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const conqueror = CONQUEST_FOLD_LIVE ? conquerorTrack(s, content) : null;
   // Queue item 9: the service rank, only while the ranks switch is on
   const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
+  /** The favourite card and results by AI tier: in More stats, and on a tall desktop also under the key figures. */
+  const favAndTiers = (glance: boolean) => (
+    <div class="prof-row">
+      {fav ? (
+        <div class="prof-fav" data-testid={glance ? undefined : 'profile-favourite'}>
+          <span class="prof-sub">{t('ui.profile.favourite')}</span>
+          <CardTile card={fav} size="sm" onClick={() => router.go({ id: 'cardDetail', card: fav.id })} />
+        </div>
+      ) : null}
+      <div class="prof-tiers" data-testid={glance ? undefined : 'profile-tiers'}>
+        <span class="prof-sub">{t('ui.profile.byTier')}</span>
+        {v.byTier.length === 0 ? <p class="ui-muted">{t('ui.profile.noMatches')}</p> : null}
+        {v.byTier.map((r) => (
+          <div key={r.tier} class="prof-tier">
+            <span class="prof-tier__name">
+              <AiBadge size="sm" /> {tierLabel(r.tier, t)}
+            </span>
+            <ProgressBar
+              value={r.wins}
+              max={Math.max(1, r.wins + r.losses)}
+              tone="green"
+              thin
+              label={tierLabel(r.tier, t)}
+            />
+            <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
+              {t('ui.profile.wl', { w: r.wins, l: r.losses })}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
   const keyItems: KeyStat[] = [
     { id: 'best', icon: <TrophyIcon size={30} />, label: t('ui.profile.best'), value: formatInt(v.best, locale), testid: 'stat-best' },
     {
@@ -250,6 +282,11 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
           <FounderCardSlot />
           {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
           <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
+          {/* Review round 1: on a tall desktop the favourite card and results by AI tier also show here, read-only figures
+              and one tile, so the column is not left bare; CSS hides it below 600 px high (the phone page never scrolls) */}
+          <div class="prof-glance" data-testid="profile-glance">
+            {favAndTiers(true)}
+          </div>
           {/* the "More" family's quiet toggle (item 55, T-U7), now opening a panel one tap deeper (item 61) */}
           <button type="button" class="ui-more__toggle prof-more" aria-haspopup="dialog" data-testid="profile-more-toggle" onClick={() => setMoreOpen(true)}>
             <span>{t('ui.profile.moreStats')}</span>
@@ -338,35 +375,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
               <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
             </div>
-            <div class="prof-row">
-              {fav ? (
-                <div class="prof-fav" data-testid="profile-favourite">
-                  <span class="prof-sub">{t('ui.profile.favourite')}</span>
-                  <CardTile card={fav} size="sm" onClick={() => router.go({ id: 'cardDetail', card: fav.id })} />
-                </div>
-              ) : null}
-              <div class="prof-tiers" data-testid="profile-tiers">
-                <span class="prof-sub">{t('ui.profile.byTier')}</span>
-                {v.byTier.length === 0 ? <p class="ui-muted">{t('ui.profile.noMatches')}</p> : null}
-                {v.byTier.map((r) => (
-                  <div key={r.tier} class="prof-tier">
-                    <span class="prof-tier__name">
-                      <AiBadge size="sm" /> {tierLabel(r.tier, t)}
-                    </span>
-                    <ProgressBar
-                      value={r.wins}
-                      max={Math.max(1, r.wins + r.losses)}
-                      tone="green"
-                      thin
-                      label={tierLabel(r.tier, t)}
-                    />
-                    <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
-                      {t('ui.profile.wl', { w: r.wins, l: r.losses })}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {favAndTiers(false)}
             {milestones.length > 0 ? (
               <div class="prof-goals" data-testid="profile-milestones">
                 <span class="prof-sub">{t('ui.profile.milestones')}</span>
