@@ -6842,3 +6842,202 @@ The follow-up to ALBUM-CRASH (`docs/reports/cloud-album-crash.md`, question 1 an
   sheet image 0.60 ms against 0.76, from a bitmap 0.12 against 0.39). The album pass's draw-and-encode time swung up
   to 3.5 times between runs of one build on this loaded machine (median 4,247 ms new against 4,861 old at 1280x720,
   2,134 against 2,347 at 844x390; paired ratios 0.61-1.31): no reliable difference either way.
+
+## Item 15: the orchestrator's rulings on push 28, and push 28's nits (MERGE15; 2026-12-27)
+
+The orchestrator ruled on push 28's four questions (feedback 4ea3e99b). The owner approved the Samurai design and asked
+for the logical choice on details like these, so these are the orchestrator's rulings, not the owner's. All behind
+`SHOGUN_LIVE`; the live, drop-1, drop-2 and merged hashes do not move.
+
+- **A5.7's Field template holds (question 1).** The War Fan is now the kit's assault: a `stampede` charge (three
+  riders, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only, cap 5; 100 gold,
+  40 s). That is Knights' Charge's shape one age on: per unit at most 200, 83% of the Foot Samurai and 22% of the
+  Stirrup Spear (Knights' Charge: 90, 83% and 24%). Morning Fog is now the precision tool: a Suppress (every enemy mount
+  starts no turret attack for 5 s; the front must be at p 1,370 or further), with Undermine's numbers (125 gold, 60 s)
+  until a tuning pass measures it. 3.3's names and themes stay: the fan signals the charge, and the river fog blinds the
+  wall. Morning Fog's text keeps "as the chronicles tell it". The schema's findings for the age are now none, and the
+  test that expected the three A5.7 findings expects an empty list. The War Fan uses `pw_knights` until the audio
+  round makes `pw_war_fan`. Not measured yet: the two powers' G7 rows.
+- **The three G2 claims (question 3).**
+  - (a) The Foot Samurai's named counters are what beats it: the Pike Pair (`draw_reach`, 79.7%), the Stirrup Spear
+    (80.0%), the Gate Mallet (71.6%) and the Lineage Reciter (75.4%), measured with the cut inert. The two Heavies will
+    lose some of that once the cut fires; 4.2 sized the cut so that a Heavy still wins at equal gold. `cut_shoot` is
+    now a reported info row (`info.shogun.cut_shoot`, the age's starter shooter, the Whistle Archer, behind a screen),
+    not a G2 row.
+  - (b) `cut_charge` passes when every charge swing is spoiled in at least 95% of the runs and the Heavy's score with
+    the cut is at least its score without the cut minus 10 points (`CUT_CHARGE_HEAVY_DROP_MAX_BP`, 1,000 bp). It no
+    longer needs the Heavy above 50%.
+  - (c) **The ruling's Teppo Gunner is replaced by the Far Shot, and this corrects push 28.** Push 28's question said
+    the Teppo Gunner and the Pot Lobber "already beat" the Pike Pair. That was wrong for the Teppo: on the tuned matrix
+    it scores 35.1% against the Pike Pair (pierce 2 meets a two-body squad, but at half damage to light troops). The
+    cards that beat the Pike Pair at equal gold are the Wound Doctor (a support, not a counter), the Far Shot (88.9%),
+    the Castle Lord (70.9%), the Pot Lobber (62.7%) and the Rice Steward (62.5%). The Pike Pair's counters are
+    therefore the Pot Lobber and the Far Shot. Both hit the pair from afar, which is how a player answers pikes. Naming
+    the Teppo would have left a G2 row failing at 35%. The orchestrator can still rule otherwise.
+  - The cards' weak lines say the same, and 4.1 and 4.10 of `item15-samurai-age.md` are edited to match.
+- **Tall Grass is renamed Reed Beds (question 4).** The id moves from `tall_grass` to `reed_beds` too (save step, AI
+  plans, Lady Angler's plan, tests), so that no identifier carries the old name. Nothing live ever held it. The card
+  text now reads "rise from the reeds". War Kite and Paid in Rice stay.
+- **Push 28's nits.**
+  1. The info-row equality tests now run at the default seeds (12 for the bait row, 20 for `cut_charge` and
+     `cut_brace`), where a printed share has a remainder digit. Each test also asserts that at least one printed share
+     rounds differently from its truncation, so the test can tell a rounded print from the truncated one.
+  2. The two stale test titles in `shogun.test.ts` now say what they pin.
+  3. The `SHOGUN_COMMANDERS` comment names the real decisions entry.
+  4. `item15-samurai-age.md` gives the Teppo Gunner's tuned numbers (280 HP, 55 per 2.0 s, range 200) and Reed Beds'
+     two Foot Samurai, with the drafted values named.
+  5. **A correction to push 28's entry above:** the lane rows' samples. With `--lane-matches 80` (and the default
+     `--matches`), "Mono Heavy spam vs tier VII" read 27.5% (22 of 80 matches) and "Mono Heavy vs tier 7" 28.1% (18
+     of 64). The review's run with `--matches 80 --lane-matches 80` plays both rows on the
+     same jobs, and both read 28.1%.
+  6. The SIM-C3 request now follows 4.2: `DrawPhase` is ready, spent or sheathing; a stun on a ready troop spends the
+     cut; the cut resolves first on the same tick; it never fires at a fort or the base.
+
+## Item 15 SIM-C3: the First Cut in the sim (MERGE15, push 30, 2026-12-27)
+
+Taken as a separate WP2 job on `merge15`, as the orchestrator ruled on push 28, following
+`item15-samurai-age.md` 4.2 itself.
+
+- **One module, one hook per shared file.** Every rule lives in `src/sim/systems/draw.ts`. The shared files get one
+  call or one flag each: `combat.ts` (the cut test at the start, the multiplier at the windup's end, no start while
+  sheathing), `impacts.ts` (cuts first, dropped impacts skipped, the catch and the spoil after a hit), `damage.ts`
+  (a stun spends a ready cut, `hit.draw`, a cancelled cut is cleared), `status.ts` (the sheathe pass), `observe.ts`
+  (`ready`), `units.ts` and `hashState.ts` (the `cutSwing` slot and its hash, on Draw troops only), `state.ts` and
+  `rules.ts` (the fields and `sig3.draw`). No `sig3cRules.ts`: `DrawRules` already compiles in `rules.ts` (M0), and
+  nothing else needed compiling.
+- **Inert without the kind.** `rules.sig3.draw` is false on every content without a Draw card, and every hook returns
+  at once on a troop without `draw`. Goldens 01-18 replay unchanged, and so do the live, drop-1, drop-2 and merged
+  pins. SIM_VERSION stays 10.0.0: the counter matrices hash it, and no recorded match moves. The M0 test's
+  `sig3` shape gains `draw`, and its "the draw slot never moves" check is dropped, as PLAN-3 section 14 asks of the
+  commit that builds the rule.
+- **The same-tick order (rule 2).** Step 13 moves the tick's cut impacts to the front, in their collection order,
+  before anything resolves. After a cut's damage, the cut marks any melee impact of its target's attack 0 still due
+  this tick as dropped and queues Shove's zero-length stagger (`spoil: true`). The stagger cancels a pending windup;
+  a `cutDropped` flag makes it report `spoiled: true` also when the dropped impact's windup had already resolved. The
+  test runs the case in both collection orders.
+- **Caught (rule 4)** is tested after the hit's damage: a unit's melee impact (attack range under
+  `formation.meleeRangeLu`, not a power) on a living ready troop spends it; on a spent troop whose `cutSwing` is still
+  pending, it clears the flag, so the cut lands plain. A sheathing troop is never caught. Cleave secondaries count,
+  since 4.2 says "lands on", not "targets".
+- **The cut's bonus** is `max(multBp, the first-hit research bp)`, with the research knockback kept, so the larger
+  multiplier applies and they never stack. It rides the first-hit path, so Brace ignores it and the spoil still
+  happens.
+- **The golden of its own** runs on a frozen fixture copy, not on the Samurai content: the frozen fixture with
+  4.2's First Cut on the Bonker, a short match, seed 1915 (`signatures3c.draw.test.ts`). It pins the final hash, the
+  winner and the counts of cuts, spoils, catches, sheathes and readies, and checks that the same match without the
+  kind plays none of them. Samurai tuning never moves it. The rule tests run on the Samurai build itself, since they
+  name its cards; one more test plays a whole Samurai match and checks that it cuts and replays.
+- **MERGE15's own files, in a second commit.** The cut tools now fire, so their tests assert the fired state instead
+  of "inert". The `cut_shoot` set-up's opened-share pin goes from 75% to 70% (one run opens 11 of 15 samurai, since
+  cut pikes fall sooner). The Samurai matrix is regenerated: only the 314 cells with the Foot Samurai move.
+- **What the live cut reads (for phase 4c-4e, not fixed here):** the bait check fails (gain -1.7 points with the cut,
+  +21.2 without; `cut_bait` passes at 62.0%). `cut_charge` fails: 20 of 60 charge swings are spoiled, and the Stirrup
+  Spear scores 31.2% with the cut against 40.4% without. A likely cause, not yet traced: the charging Spear's reach
+  lets its blow land on many ready samurai before their cut does, which spends the cut (rule 4). `cut_brace` reads 68.8% with the cut and 67.8% without, and `cut_shoot` 29.2%
+  against 33.0%. These are design findings for the next tuning pass. The sim follows 4.2 as written.
+
+## Item 15: push 29's FIX 1-3 and nits (MERGE15, push 31, 2026-12-27)
+
+The orchestrator's push 29b. It comes after push 30 (SIM-C3), which was already pushed when the review arrived, so
+it is numbered 31.
+- **FIX 1, a correction to the entry "the orchestrator's rulings on push 28" (nit 5).** The samples quoted there were
+  wrong. With `--lane-matches 80` and the default `--matches`, the proxy row "Mono Heavy spam vs tier VII" plays 100
+  matches: 27 wins and 1 draw, 27.5%. The lane row "Mono Heavy vs tier 7" plays 80: 22.5 points, 28.1%.
+- **FIX 2.** `item15-samurai-age.md` follows the rulings outside 4.1 and 4.10 as well: Reed Beds' two samurai (1.3 and
+  the 5.x power table), the Teppo Gunner's range 200 in the roster's range column, 3.3's "Trophy Road charge", 4.6's
+  First Cut and Reach rows and its "no dominant plan" line (which G3 reads), Morning Fog in the Suppress family, the
+  War Fan's riders and `pw_knights` sound, and the named-counters table of the DESIGN text to add.
+- **FIX 3.** `card.foot_samurai.weak` now reads "Reach that strikes first, Heavies that outlast the cut, and a blade that
+  keeps cutting: ..." Each phrase points at a counter's own mechanic: the Pike Pair's reach, the Heavies' HP, and the
+  Lineage Reciter's Focus.
+- **The Pike Pair's third counter is the Castle Lord** (70.9% in the matrix). Overrun walks through small troops
+  without Brace, which is what pikes are, so it reads right. The Rice Steward (62.5%) beats it only by summoning
+  porters, which does not read as a counter. The weak line names all three. G2 on the Samurai age: 57 of 59, with
+  the cut live. The two rows left are the Rice Steward against the Pot Lobber (`front` 30.5% at G2's default 5
+  seeds) and the Castle Lord against the Gate Mallet (Overrun's plain matchup).
+- **Nits.**
+  1. `cutShoot` takes the tell rows' seeds (20 by default), and the test guards each row's shares for a remainder
+     digit on its own.
+  2. `shogunCopy` gains a retired list (Tall Grass, sacred), checked over the age's strings and ids. Setting the
+     shown name back to "Tall Grass" turns it red.
+  3. The stale docs in `tools/exploits.ts`, `tools/signatures/scenarios.ts` and `tools/signatures/firstCut.ts` now
+     call `cut_shoot` a reported tell. The SIM-C3 request is marked as answered and built.
+  4. The report names the Rice Steward row's sample.
+  5. The War Fan's text uses a straight apostrophe.
+
+## Item 15: push 31's FIX 1 and nits (MERGE15, push 31b, 2026-12-27)
+
+- **FIX 1.** The tells test in `tools/test/shogunCutScenarios.test.ts` plays each tell once at 20 seeds and builds the
+  rows from those results with the new pure `cutTellRows` (the run's `cutTellInfoChecks` plays the tells, then calls
+  it). It also has an explicit 60 s timeout, like the other scenario tests. It takes 4.1 s alone.
+- **Nit 1.** The test checks that the run passes its seeds to every tell: at 2 seeds, `cutTellInfoChecks` gives the
+  rows of the 2-seed results. Dropping the seeds from `cutShoot` turns it red.
+- **Nit 2.** Lady Angler rises "from the reeds" (`general.angler.signature`, and the design file's lines 68, 1249 and
+  1720).
+- **Nit 3.** The design file's A5.7 template list drops the cloud family: this age keeps no cloud since the ruling.
+- **Nit 4.** The design file's lines 118 and 1587 give the Teppo Gunner's tuned numbers and mark 180 HP and 40 per 2.6
+  s as drafted.
+- **Nit 5, a correction to push 31's entry above:** Reed Beds' two samurai were fixed in "0, Summary" (line 57) and in
+  the DESIGN text's A5.7 power block (line 1867), not in "1.3 and the 5.x power table". The report's push 28 section
+  now names the samples behind 27.5% and 28.1%, and its Summary covers push 31.
+
+## Item 15: push 30's FIX for SIM-C3 (MERGE15, push 32, 2026-12-27)
+
+- **F1, as the orchestrator ruled: a ready troop's first attack-0 swing at an enemy troop is the cut**, whether or not
+  the engagement is fresh. `cutStarts` no longer reads A9a's fresh test; `combat.ts` still adds A9a's wait only when
+  the engagement is fresh. So a samurai whose sheathe ends with a foe in reach, or that turns from the base or a fort
+  to a troop walking up, cuts, and the pose stays the state. Rule 2 in the design file's 4.2 and its DESIGN row say
+  so. Tests E1 and E2, and the sheathe test now asserts that the first swing after `drawReady` is a cut.
+- **F2: a cut never drops another cut.** `cutSpoil` skips impacts with `draw`. When samurai A cuts B while samurai C
+  cuts A on the same tick, both land in either spawn order (E7). The draw.ts header and 4.2 rule 2 name the case.
+- **F3: a repicked cut lands plain.** `resolveWindup` keeps the target from before A9b's repick and clears
+  `cutSwing` if the repick changed it. E3 uses a real earthen wall placed with `devPlaceFort`: the wall's first hit
+  equals its second, and neither carries `hit.draw`.
+- **F4.** First-hit research with the cut: at +50% the first hit is ×2 the second, at +150% it is ×2.5, never the
+  sum. A spent samurai past `readyTicks` with attack 0's windup pending does not sheathe until the swing lands. Each
+  new test was checked red with its fix reverted, or for F4 with the sum and without the pending-windup guard.
+- **Item 5, the lane gate with the cut live, as inputs for 4e** (40 matches a row; not tuned in this push):
+  `exploit.lane.mono_heavy` w1.shogun 23.8% before SIM-C3, 70.0% on push 30 (the reviewer's run), 91.3% now;
+  `exploit.lane.mono_antiheavy` 95% before, 50% on push 30, 30.0% now. Both fail. They sit beside the bait check
+  (fail: gain -1.7 points with the cut, +21.2 without) and `cut_charge` (fail: 20 of 60 charge swings spoiled),
+  which F1 did not move. `cut_shoot` reads 29.5% with the cut and 32.3% without.
+- **Item 6.** `shogun.test.ts` re-duels nine Foot Samurai pairs both ways as `tools/counters.ts --shogun
+  --signatures 2` does and compares them with the committed matrix. Stirrup Spear, Pike Pair and Horo Rider catch
+  the matrix from before push 30; Carbineer, Voltigeurs and Kennel Master moved with F1 and catch push 31's. The
+  matrix is regenerated: 18 Foot Samurai pairs move, the largest Carbineer 5396 to 5104 bp.
+- **Nits.** `observe()` sets `ready` only on a ready Draw troop, without a spread. `cutSpoil` takes the impact loop's
+  index (`nextImpact` in impacts.ts) instead of `indexOf`. The M0 test's comment names `signatures3c.draw.test.ts`.
+  The inert test covers drop 3 and merged drop 3. The kind's golden is now a replay file,
+  `src/sim/test/golden/sig3c-first-cut.json`, re-simulated by the draw test with its own `UPDATE_GOLDEN=1` writer; it
+  stays out of `golden.test.ts`, whose 18 files are recorded on their own scenario list. The fixture copy gives the
+  Footman a 1.5 s freeze pulse, so the match plays 14 stuns that land on ready troops (19 cuts, 8 spoils, 6 catches,
+  12 sheathes, 12 readies, a level end at tick 7200). 4.2 now says that `drawCaught.by` names the first melee hit in
+  the impact list's order, and that a troop stunned through the sheathe's end comes out ready while still stunned.
+
+## Item 15: push 32's FIX for SIM-C3 (MERGE15, push 33, 2026-12-27)
+
+- **FIX 1: the kind's golden in the cross-engine determinism spec.** The fixture copy now has one home,
+  `tests/fixtures/firstCut.ts` (`rawFirstCut`, and `rawFirstCutStunOnly` for the match without the cut), imported by
+  the draw test and by `tests/e2e/determinism/entry.ts`, which lists its contents in a new `goldenContents()`. The
+  content hash is the same (c32bae7c), so the golden file is unchanged. `src/sim/test/goldenFixtures.test.ts` checks
+  that every golden file's content hash is among `goldenContents()`; it fails with the fixture left out.
+  `determinism.spec.ts` passes in Chromium. `tests/e2e` is WP12's: the change is test-only and made on this branch as
+  the orchestrator asked, recorded in `docs/requests/item15-golden-fixture.md`. 4.9's golden paragraph and the DESIGN
+  row name the file and the fixture.
+- **FIX 2, as the orchestrator ruled: exactly one cut, as rule 7 says.** A cut that is not a fresh first swing joins
+  A9a's second pass (`settleDephase`) with a drawn wait of 0, marked `cutOnly`: `dephaseMoves` keeps it apart only
+  from a pending cut on it, and a plain fresh swing on it adapts alone as before. Two samurai that end a sheathe in
+  reach of each other now land their cuts 3 ticks apart and exactly one cuts, the pair's coin picking which. Without
+  the drop's second pass (no content today), `cutApart` does the same against a pending cut. F2 still holds for cuts
+  that are not on each other. Test: 12 seeds in both spawn orders, exactly one cut each time, and both cards and both
+  id orders win somewhere. Rule 7 says so. The golden does not move.
+- **FIX 3.** A test over 12 seeds: a non-fresh cut always winds up 2 ticks, and the same samurai walking in fresh
+  winds up 2 or 5. Adding the wait to every cut turns it red.
+- **Nits.**
+  1. A correction to push 32's entry: the 18 matrix cells that moved came from F3 (the plain repick), not F1, as the
+     reviewer found by re-duelling with each fix reverted. The re-duel test samples six pairs both ways (12 duels),
+     not nine pairs. The test comment says so.
+  2. E3b: when the cut's troop dies in the windup and A9b repicks another troop, the swing lands plain (1,890, no
+     `hit.draw`, no spoil). A mutation that refuses the cut only on a fort turns it red.
+  3. `cutSpoil` scans the impact list from 0 and `impacts.ts` has no module-level index any more. That is the same
+     scan: the cuts sit at the front of the list and are never dropped.

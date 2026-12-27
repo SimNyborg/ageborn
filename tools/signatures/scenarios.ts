@@ -825,7 +825,8 @@ function drawReachScenario(content: CompiledContent, x: UnitDef, c: UnitDef, see
 }
 
 /**
- * `cut_shoot` (item 15 4.10 G2: Whistle Archers against Foot Samurai, the `front` kind, ≥ 60): the `front` set-up, with
+ * `cut_shoot` (item 15 4.10 G2, a reported tell since the ruling on push 28, not a counter row: Whistle Archers against
+ * Foot Samurai behind a screen; `tools/exploits.ts` `cutShoot` reads it): the `front` set-up, with
  * the First Cut off (`draw.off`) and the cuts reported. Its screen is the age's first Infantry Common without the cut
  * (in the Samurai Age the first Infantry Common is the Foot Samurai itself, whose cuts would help the counter's side
  * too), so only the threat's side cuts.

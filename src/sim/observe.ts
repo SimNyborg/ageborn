@@ -12,6 +12,7 @@ import { TRAY_SLOTS } from './commands';
 import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
 import { sig3bView } from './primed';
+import { drawReadyNow } from './systems/draw';
 import { ringMs } from './lead';
 import { observedTurret } from './paths';
 import { ranksOpen, researchProgressBp } from './research';
@@ -195,32 +196,38 @@ export function observe(ctx: Ctx, side: Side): Observation {
     telegraphs: s.casts
       .filter((c) => s.tick < c.telegraphEnd)
       .map((c) => ({ side: c.side, slot: c.slot, power: c.power, p: pOf(c.x, side), zone: c.zone, impactTick: c.telegraphEnd, targetId: c.targetId })),
-    units: s.units.map((u) => ({
-      id: u.id,
-      side: u.side,
-      card: u.card,
-      level: u.level,
-      p: pOf(u.x, side),
-      hp: u.hp,
-      maxHp: u.maxHp,
-      shield: u.shield + u.innateShield,
-      air: u.air,
-      summoned: u.summoned,
-      ...(u.fort ? { fort: u.fort.kind, scaffold: !u.fort.done } : {}),
-      // A Mint's purse (queue item 42), public; absent on every other unit.
-      ...(u.fort?.mintLeft !== undefined ? { mintLeft: u.fort.mintLeft, mintInTicks: u.fort.done ? Math.max(0, (u.fort.mintNextTick ?? 0) - ctx.tick) : 0 } : {}),
-      // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
-      ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
-      ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
-      // The Legion's shell (A18.17.6): its phase while not open, and the Testudo formation while it closes or stands closed.
-      ...(u.testudo !== undefined ? shellView(u) : {}),
-      // Tunnel (A18.17.17): digging in, underground or surfacing, public like its trail on the lane.
-      ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
-      // Signatures drop 3, track B (A18.17.18): a hardlight wall the EMP switched off, a primed cycle that is ready.
-      ...sig3bView(ctx, u),
-      // Signatures drop 3 (A18.17.18): a carried Fuse charge and a diver's locked point.
-      ...(s.delayed !== undefined || u.diveAt !== undefined ? sig3aView(ctx, u, side) : {}),
-    })),
+    units: s.units.map((u) => {
+      const o: Observation['units'][number] = {
+        id: u.id,
+        side: u.side,
+        card: u.card,
+        level: u.level,
+        p: pOf(u.x, side),
+        hp: u.hp,
+        maxHp: u.maxHp,
+        shield: u.shield + u.innateShield,
+        air: u.air,
+        summoned: u.summoned,
+        ...(u.fort ? { fort: u.fort.kind, scaffold: !u.fort.done } : {}),
+        // A Mint's purse (queue item 42), public; absent on every other unit.
+        ...(u.fort?.mintLeft !== undefined ? { mintLeft: u.fort.mintLeft, mintInTicks: u.fort.done ? Math.max(0, (u.fort.mintNextTick ?? 0) - ctx.tick) : 0 } : {}),
+        // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
+        ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
+        ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
+        // The Legion's shell (A18.17.6): its phase while not open, and the Testudo formation while it closes or stands closed.
+        ...(u.testudo !== undefined ? shellView(u) : {}),
+        // Tunnel (A18.17.17): digging in, underground or surfacing, public like its trail on the lane.
+        ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
+        // Signatures drop 3, track B (A18.17.18): a hardlight wall the EMP switched off, a primed cycle that is ready.
+        ...sig3bView(ctx, u),
+        // Signatures drop 3 (A18.17.18): a carried Fuse charge and a diver's locked point.
+        ...(s.delayed !== undefined || u.diveAt !== undefined ? sig3aView(ctx, u, side) : {}),
+      };
+      // The First Cut (item 15 4.2): a ready Draw troop, public (the pose shows it); set, not spread, so the live game
+      // pays nothing for it (push 30 nit 1).
+      if (u.draw !== undefined && drawReadyNow(u)) o.ready = true;
+      return o;
+    }),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(
       (t): ObservedTrap => ({ id: t.id, side: t.side, card: t.card, p: pOf(xOf(t.p, t.side), side), armed: s.tick >= t.armTick, charges: t.charges }),

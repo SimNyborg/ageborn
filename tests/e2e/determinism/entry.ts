@@ -6,8 +6,10 @@
  * fixture content, and the per-second hashes, final hash and result must be identical everywhere. Each
  * replay runs on the fixture whose content hash it was recorded on: the frozen fixture (01-14) or the
  * fixture plus a Last Base Standing format (15, `tests/fixtures/lastBase.ts`), the X0 fixture (16) or the
- * Bronze wave fixture (17, `tests/fixtures/bronzeWave.ts`) or the signatures drop 1 fixture (18,
- * `tests/fixtures/signatures1.ts`).
+ * Bronze wave fixture (17, `tests/fixtures/bronzeWave.ts`), the signatures drop 1 fixture (18,
+ * `tests/fixtures/signatures1.ts`) or the First Cut fixture (`sig3c-first-cut`, `tests/fixtures/firstCut.ts`; item 15
+ * 4.9, MERGE15's request `docs/requests/item15-golden-fixture.md`). `goldenContents` lists them, and
+ * `src/sim/test/goldenFixtures.test.ts` checks that every golden file replays on one of them.
  *
  * Whether the replays still match their recorded hashes is `src/sim/test/golden.test.ts`'s job (WP2);
  * this spec only proves that the engines agree. Test code only: nothing in `src` imports it.
@@ -19,6 +21,7 @@ import { rawLast } from '../../fixtures/lastBase';
 import { rawBronzeWave } from '../../fixtures/bronzeWave';
 import { rawX0 } from '../../fixtures/x0';
 import { rawSignatures1 } from '../../fixtures/signatures1';
+import { rawFirstCut } from '../../fixtures/firstCut';
 
 const FILES = import.meta.glob<ReplayDoc>('../../../src/sim/test/golden/*.json', { eager: true, import: 'default' });
 
@@ -33,9 +36,14 @@ export interface EngineResult {
   error: string | null;
 }
 
+/** The frozen contents the golden replays were recorded on (the first is the default). */
+export function goldenContents() {
+  return [compileForSim(raw), compileForSim(rawLast), compileForSim(rawX0), compileForSim(rawBronzeWave), compileForSim(rawSignatures1), compileForSim(rawFirstCut)];
+}
+
 /** Re-simulates every golden replay in this JavaScript engine. */
 export function runGolden(): { simVersion: string; results: EngineResult[] } {
-  const contents = [compileForSim(raw), compileForSim(rawLast), compileForSim(rawX0), compileForSim(rawBronzeWave), compileForSim(rawSignatures1)];
+  const contents = goldenContents();
   const byHash = new Map(contents.map((c) => [c.hash, c]));
   const results = Object.entries(FILES)
     .sort(([a], [b]) => a.localeCompare(b))

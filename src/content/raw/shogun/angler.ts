@@ -32,7 +32,7 @@ export const ANGLER_PLANS: Readonly<Record<string, PlanRow>> = {
   stone: { units: ['hunting_wolves', 'bonker', 'pebbler', 'spear_hunter', 'boulder_hurler', 'bolas_thrower', 'herbalist'], turrets: ['rock_tosser', 'log_roller'], powers: ['sticky_tar'] },
   bronze: { units: ['rhodian_slingers', 'hoplite', 'javelineer', 'phalangite', 'belly_bowman', 'tragic_chorus', 'shield_bearer'], turrets: ['archer_tower', 'net_caster'], powers: ['charybdis'] },
   medieval: { units: ['squire_pair', 'longbowman', 'greatsword_knight', 'pikeman', 'warhammer_sergeant', 'crossbowman', 'footman'], turrets: ['grapple_crane', 'crossbow_nest'], powers: ['caltrops'] },
-  [SHOGUN]: { units: ['pike_pair', 'foot_samurai', 'whistle_archer', 'teppo_gunner', 'naginata_sweeper', 'rice_steward', 'taketaba_bearer'], turrets: ['arrow_slit', 'long_gallery'], powers: ['flooded_paddies', 'tall_grass'] },
+  [SHOGUN]: { units: ['pike_pair', 'foot_samurai', 'whistle_archer', 'teppo_gunner', 'naginata_sweeper', 'rice_steward', 'taketaba_bearer'], turrets: ['arrow_slit', 'long_gallery'], powers: ['flooded_paddies', 'reed_beds'] },
   gunpowder: { units: ['voltigeurs', 'corsair', 'dragoon', 'grenadier', 'wall_gunner', 'bagpiper', 'fusilier'], turrets: ['swivel_gun', 'carronade'], powers: ['boarding_nets'] },
   industrial: { units: ['coal_miners', 'riveter', 'carbineer', 'harpoon_gunner', 'steam_driller', 'iron_mantlet', 'flare_spotter'], turrets: ['gatling_gun', 'mortar_pit'], powers: ['barbed_wire'] },
   modern: { units: ['smg_squad', 'trench_raider', 'rifleman', 'bazooka_trooper', 'sticky_bomber', 'sandbag_carrier', 'combat_medic'], turrets: ['mg_nest', 'anti_tank_gun'], powers: ['concussion_shells', 'paratroopers'] },

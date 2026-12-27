@@ -69,6 +69,7 @@ export function hashState(s: SimStateRt): number {
       // Drop 2 (A18.17.17): Focus, on focus attacks only.
       if (a.focusStep !== undefined) h.int(-31).int(a.focusId ?? 0).int(a.focusStep).int(a.focusTick ?? 0);
       if (a.strikeSwing !== undefined) h.int(-72).bool(a.strikeSwing);
+      if (a.cutSwing !== undefined) h.int(-92).bool(a.cutSwing);
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
     if (u.squareUntil !== undefined) h.int(-22).int(u.squareUntil);

@@ -20,6 +20,7 @@ import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
 import { burnHealBp } from './systems/burn';
+import { stunSpendsCut } from './systems/draw';
 import { rampageBp } from './systems/rampage';
 import { dropShell, shellBp } from './systems/testudo';
 import { underPowerBp } from './systems/tunnel';
@@ -134,6 +135,8 @@ export function cancelWindups(u: UnitRt): void {
     if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
+    // The First Cut (item 15 4.2): a cancelled cut is lost (its phase is already spent).
+    if (a.cutSwing) a.cutSwing = false;
     // Focus (A18.17.17): a stun or a stagger breaks the run of hits.
     if (a.focusStep) a.focusStep = 0;
   }
@@ -159,7 +162,11 @@ export function applyStatus(ctx: Ctx, u: UnitRt, st: StatusRules, sourceId: numb
     u.statuses.push({ kind: st.kind, magnitudeBp: st.magnitudeBp, untilTick: until, amount, frozen: st.frozen, sourceId });
   }
   if (st.kind === 'shield' && amount > u.shield) u.shield = amount;
-  if (st.kind === 'stun') cancelWindups(u);
+  if (st.kind === 'stun') {
+    cancelWindups(u);
+    // The First Cut (item 15 4.2 rule 5): a stun on a ready troop spends the cut.
+    stunSpendsCut(ctx, u);
+  }
   emit(ctx, { e: 'statusApplied', id: u.id, kind: st.kind, ms: st.ticks * 50, frozen: st.frozen });
   // The Legion's testudo (A18.17.6): a stun drops the shell open; the relock wait starts when the stun ends.
   if (st.kind === 'stun' && u.testudo !== undefined) dropShell(ctx, u);
@@ -355,6 +362,7 @@ export function dealDamage(ctx: Ctx, imp: Impact, target: UnitRt, dmg: number, m
     x: target.x,
     dmgType: imp.dmgType,
     ...(burn ? { burn: true as const } : {}),
+    ...(imp.draw === true ? { draw: true as const } : {}),
   });
 }
 

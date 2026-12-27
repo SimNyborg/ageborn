@@ -25,13 +25,13 @@
  * Phase 4c adds the First Cut's two other tell scenarios (4.10 G2), reported, not counter rows, each with the same
  * `draw.off` control and the same `inert` and `invalid` readings ({@link tellVerdict}):
  * - `cut_charge` ({@link cutCharge}): Foot Samurai holding at the flag against the starter Heavy at full run-up, equal
- *   gold. Bar: a cut spoils every charge swing (`LaneRun.chargeSpoiled`) in ≥ 95% of the runs while the Heavy still
- *   wins ({@link cutChargeMet}, over {@link spoiledRunsOf}).
+ *   gold. Bar: a cut spoils every charge swing (`LaneRun.chargeSpoiled`) in ≥ 95% of the runs while the Heavy's score
+ *   stays within 10 points of its score without the cut ({@link cutChargeMet}, over {@link spoiledRunsOf}).
  * - `cut_brace` ({@link cutBrace}): the age's Brace Anti-heavy against the Heavy behind ready samurai, equal gold.
  *   Reported: the Anti-heavy lane gate (G8) is where it must hold.
  * The same arms give 4.10 G2's `cut_bait`, with its own bar: the bait arm (the charger's side) with the cut ≥ 60%
- * ({@link cutBaitMet}), read beside the bait check's gain. The counter rows `draw_reach` and `cut_shoot` are lane scenarios in
- * `scenarios.ts`, played by G2 where the matrix does not pass.
+ * ({@link cutBaitMet}), read beside the bait check's gain. The counter row `draw_reach` is a lane scenario in `scenarios.ts`,
+ * played by G2 where the matrix does not pass; `cut_shoot`, also there, is a reported tell since the ruling on push 28.
  */
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
@@ -189,6 +189,12 @@ export function baitCheck(content: CompiledContent, seeds: number = BAIT_SEEDS):
  * in ≥ 95% of runs"). Judged per run, not per swing: per swing, three unspoiled swings in three runs would still pass.
  */
 export const CUT_CHARGE_SPOIL_MIN_BP = 9500;
+/**
+ * `cut_charge`: how far the cut may pull the Heavy's score below its score without the cut (bp; the orchestrator's ruling
+ * on push 28's question 3b: "within 10 points"). A charge into held Infantry loses in every age, so 4.10's old "the
+ * Heavy still wins at equal gold" (above 50%) could never hold.
+ */
+export const CUT_CHARGE_HEAVY_DROP_MAX_BP = 1000;
 /** Seeds for `cut_charge` and `cut_brace` (20, so one run is 5% of the share `cut_charge` judges: 19 of 20 pass). */
 export const CUT_TELL_SEEDS = 20;
 /** `cut_brace`: the Foot Samurai screening each Stirrup Spear. */
@@ -268,10 +274,11 @@ export function bpPctText(bp: number): string {
 
 /**
  * `cut_charge`'s bar (4.10): a cut spoiled every charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, and
- * the Heavy still wins the fight (its side's score above 50%). Integer bp. Pure.
+ * the Heavy's score with the cut is within {@link CUT_CHARGE_HEAVY_DROP_MAX_BP} of its score without it (the cut spoils
+ * the charge's first swing; it must not decide the fight). Integer bp. Pure.
  */
-export function cutChargeMet(spoiledRuns: number, runs: number, heavyBp: number): boolean {
-  return runs > 0 && spoiledRuns * BP >= CUT_CHARGE_SPOIL_MIN_BP * runs && heavyBp > BP / 2;
+export function cutChargeMet(spoiledRuns: number, runs: number, heavyOnBp: number, heavyOffBp: number): boolean {
+  return runs > 0 && spoiledRuns * BP >= CUT_CHARGE_SPOIL_MIN_BP * runs && heavyOnBp >= heavyOffBp - CUT_CHARGE_HEAVY_DROP_MAX_BP;
 }
 
 /** The lane-run fields `cut_charge` reads. */
@@ -304,7 +311,7 @@ export function judgeCutCharge(on: readonly CutChargeRun[], off: readonly CutCha
     heavyOffBp,
     cutsOn,
     cutsOff,
-    verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, runs, heavyOnBp)),
+    verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, runs, heavyOnBp, heavyOffBp)),
   };
 }
 
@@ -317,7 +324,7 @@ export const CHARGE_HOLD_P = 450;
  * run-up from {@link CHARGE_START_P} (the `charge` kind's set-up). The samurai's reach equals the Spear's (18), so held
  * at the flag they still meet it: every samurai opens on a Heavy (tested). With five Spears, the first three make the
  * charge swings and the two behind are blocked and swing plainly later, so the spoil reads the front Heavies and the
- * Heavy-wins clause all five.
+ * Heavy's score all five.
  */
 export function cutChargeSetup(samurai: CardId, nSamurai: number, heavy: CardId, nHeavy: number, seed: number): LaneSetup {
   return {
@@ -331,7 +338,8 @@ export function cutChargeSetup(samurai: CardId, nSamurai: number, heavy: CardId,
 /**
  * `cut_charge` (item 15 4.10 G2, a reported tell, not a counter row): at equal gold, Foot Samurai holding at the flag
  * against the age's starter Heavy (the Stirrup Spear) at full run-up. Pass ({@link cutChargeMet}): a cut spoils every
- * charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, while the Heavy still wins the fight.
+ * charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, and the Heavy's score drops at most
+ * {@link CUT_CHARGE_HEAVY_DROP_MAX_BP} below its score with the Draw kind off.
  * Null without a First Cut troop.
  */
 export function cutCharge(content: CompiledContent, seeds: number = CUT_TELL_SEEDS): CutCharge | null {

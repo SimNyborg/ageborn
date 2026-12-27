@@ -111,7 +111,7 @@ describe('rule 4: bank, then push', () => {
 });
 
 describe('rule 3: the ambush drop', () => {
-  const field = { home: null, field: { card: 'tall_grass', ppm: 1000000, cost: 150, reloadMs: 60000, rateBp: 10000 } };
+  const field = { home: null, field: { card: 'reed_beds', ppm: 1000000, cost: 150, reloadMs: 60000, rateBp: 10000 } };
   const mine = [unit(1, 'pike_pair', 300), unit(1, 'teppo_gunner', 250)];
 
   it('waits while the foe\'s front is in its own half or has fewer than two shooters behind it', () => {

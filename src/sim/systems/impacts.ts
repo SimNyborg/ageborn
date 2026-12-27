@@ -27,10 +27,18 @@ import { breakFocus } from './focus';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit, rangeOf } from './targeting';
 import { dropShell } from './testudo';
+import { cutDropped, cutsFirst, cutSpoil, drawCaught } from './draw';
 
 export function impactSystem(ctx: Ctx): void {
   const list = ctx.impacts;
-  for (let i = 0; i < list.length; i += 1) resolveImpact(ctx, list[i] as Impact);
+  // The First Cut (item 15 4.2 rule 2): the cuts resolve before every other impact of the tick (no change without one).
+  if (ctx.rules.sig3.draw) cutsFirst(list);
+  for (let i = 0; i < list.length; i += 1) {
+    const imp = list[i] as Impact;
+    // A swing a cut spoiled this tick, before its impact resolved, is lost.
+    if (cutDropped(imp)) continue;
+    resolveImpact(ctx, imp);
+  }
   list.length = 0;
   applyKnocks(ctx);
 }
@@ -202,6 +210,9 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   }
   const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
+  // The First Cut (item 15 4.2 rules 3 and 4): a melee hit on a ready troop spends its cut; a cut spoils its target.
+  if (t.draw !== undefined) drawCaught(ctx, imp, t);
+  if (primary && imp.draw === true) cutSpoil(ctx, ctx.impacts, t);
   // Lead (queue item 28): the strike landed (the view's impact beat).
   if (primary && imp.strikeBp !== undefined && !t.fort) emit(ctx, { e: 'struck', side: imp.side, id: imp.sourceId, targetId: t.id, x: t.x });
   // A shield stopped part of the shot (A18.17.4): the glance for the view.
@@ -350,6 +361,7 @@ function applyKnock(ctx: Ctx, k: Knock): void {
     if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
+    if (a.cutSwing) a.cutSwing = false;
   }
   // Focus (A18.17.17): a knockback, pull or drag ends the attacker's runs of hits.
   breakFocus(u.attacks);
@@ -366,7 +378,8 @@ function applyKnock(ctx: Ctx, k: Knock): void {
  */
 function stagger(ctx: Ctx, u: UnitRt, k: Knock): void {
   if (!k.spoil) return;
-  const spoiled = windupPending(u);
+  // The First Cut: a swing the cut dropped this tick counts as spoiled although no windup is pending any more.
+  const spoiled = windupPending(u) || k.cutDropped === true;
   cancelWindups(u);
   emit(ctx, spoiled ? { e: 'knockback', id: u.id, fromX: u.x, toX: u.x, spoiled: true } : { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
 }

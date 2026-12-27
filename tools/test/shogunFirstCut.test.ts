@@ -27,15 +27,14 @@ describe('the bait check (4.10)', () => {
     expect(BAIT_SAMURAI).toBe(4);
   });
 
-  it('cannot judge while the sim builds the First Cut inert: no cut fires, the control pair scores the same', () => {
+  it('judges now that the sim cuts (SIM-C3): cuts fire with the cut on, none with it off, and a verdict', () => {
     const r = baitCheck(sh, 2);
     expect(r).not.toBeNull();
     if (!r) return;
-    expect(r.on.bait.cuts + r.on.plain.cuts).toBe(0);
-    expect(r.on).toEqual(r.off);
-    expect(r.pointsBp).toBe(0);
-    expect(r.verdict).toBe('inert');
-    expect(r.pass).toBeNull();
+    expect(r.on.bait.cuts + r.on.plain.cuts).toBeGreaterThan(0);
+    expect(r.off.bait.cuts + r.off.plain.cuts).toBe(0);
+    expect(['pass', 'fail']).toContain(r.verdict);
+    expect(typeof r.pass).toBe('boolean');
   });
 
   it('spawns the Heavy 2.5 s after the bait, with neither flag held', () => {

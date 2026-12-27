@@ -69,6 +69,11 @@ const CULTURAL = [
 ];
 /** The glossary's words (5.2) and the review's additions, for the age's player strings. */
 const GLOSSARY = ['free', 'draw', 'bait', 'hangs', 'ashigaru', 'the japanese', 'honour', 'honor'];
+/**
+ * Retired names and words the reviews took out (push 29's ruling 4: Tall Grass became Reed Beds; push 29's FIX 3:
+ * "sacred" had nothing behind it). They may not come back in the age's strings or ids.
+ */
+const RETIRED = ['tall grass', 'sacred'];
 /** Lady Angler's list (5.2). */
 const ANGLER_WORDS = ['cunning', 'treacherous', 'sly', 'serpent', 'spider', 'web'];
 
@@ -100,6 +105,14 @@ describe('the Samurai Age\'s word lint (5.2)', () => {
   it('no banned word in any string keyed to the age', () => {
     const bad = AGE_STRINGS.flatMap(([k, v]) => hits(v, [...CULTURAL, ...GLOSSARY]).map((w) => `${k}: "${w}" in "${v}"`));
     expect(bad).toEqual([]);
+  });
+
+  it('no retired name or word in the age\'s strings or ids (push 29 ruling 4 and FIX 3)', () => {
+    const bad = AGE_STRINGS.flatMap(([k, v]) => hits(v, RETIRED).map((w) => `${k}: "${w}" in "${v}"`));
+    const badIds = CARD_IDS.flatMap((id) => hits(id.replace(/_/g, ' '), RETIRED).map((w) => `${id}: "${w}"`));
+    expect([...bad, ...badIds]).toEqual([]);
+    expect(CARD_IDS).toContain('reed_beds');
+    expect(hits('Tall Grass drops two Foot Samurai.', RETIRED)).toEqual(['tall grass']);
   });
 
   it('no banned word in any string about Lady Angler', () => {
