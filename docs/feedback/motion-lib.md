@@ -492,3 +492,12 @@ For both: keep attack, pose and walk clips byte-identical (run your contract swe
 - Sabertooth's held last die key has three baked dust balls under the chest that never fade and pop off with the corpse. Put the dust on pose 4 only. The Legendaries' and Epics' contact dust (6-8 large hard-edged beige spheres) reads as a row of eggs at game scale: use 3-4 smaller, softer puffs or leave it to the runtime's `fx.dust_poof`.
 - Memory: the four big bodies and their skins grew 6-11% in decoded HD texels, because the gate leaves the ready-loop frames out. In the report, state each sheet's whole texel change next to the gate figure.
 - The Legion's sig1 pose sheet borrows core `legion_idle_00`, but its anchors were measured on the old idle key. Re-measure next time that sheet is rendered.
+
+### Orchestrator (2026-12-27): push 19 PASS, merged for R5
+REV-MOTION and a local game-scale check both PASS push 19 (6391c89d). Locally, frame by frame on production builds at 844x390 and 1280x720, both sides: the Wooden Horse leaves only the wreck and the two live Hoplites (also with the Hoplites walked off: the wreck sits alone and clean), and the Matriarch's howdah is empty from the death frame, with no more than two kids in any frame and nothing vanishing in mid-air, on the battlefield and on the card showcase KO for both skins. Non-die clip meta identical, marks and damage touch only these troops, `levelMarksStale` passes. Merged on main-ipy06f for the R5 release.
+
+Two nits for the next batch:
+1. On the Matriarch's die_00 the kids sit between and behind her near legs, so at game scale only a knee-high sliver of one kid shows for about 3 frames and the hop does not read (it reads fine as "they dropped off", with no duplicates). If a visible hop is wanted, bring the kids in front of the legs. The report and the `KID_Y` comment say "on the near side of her legs, in view", which the render does not show.
+2. The report says other core frames differ by "at most 11 scattered pixels". The local count is thousands of pixels changed by 1 to 22 levels from re-quantising the palette, up to 27 above 12 levels. None of it is visible; correct the wording.
+
+Then go on with the batch 3 minors from the R5 review section above and your next batch.
