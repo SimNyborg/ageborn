@@ -26,6 +26,15 @@ const VARIANTS: Record<string, (page: Page) => Promise<void>> = {
       delete h['if-modified-since'];
       await r.continue({ headers: h });
     }),
+  nopush: (p) => p.addInitScript('history.pushState = function () {}; history.replaceState = function () {};'),
+  plainpush: (p) =>
+    p.route(/\/ageborn\/(\?.*)?$/, (r) =>
+      r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>p</title><h1>plain</h1><script>if (!(history.state && history.state.t)) history.pushState({ t: 1 }, "");</script>' }),
+    ),
+  plainpush2: (p) =>
+    p.route(/\/ageborn\/(\?.*)?$/, (r) =>
+      r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>p</title><h1>plain</h1><script>history.pushState({ t: 1 }, "");</script>' }),
+    ),
   nocaches: (p) => p.addInitScript('try { Object.defineProperty(window, "caches", { value: undefined, configurable: true }); } catch {}'),
 };
 

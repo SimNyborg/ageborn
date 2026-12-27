@@ -33,7 +33,7 @@ jobs:
         src: [fix]
         shard: [1, 2, 3]
         project: [webkit]
-        grep: ['reload probe']
+        grep: ['reload probe (title|nopush|plainpush)']
         repeat: ['2']
     steps:
       - uses: actions/checkout@v7
