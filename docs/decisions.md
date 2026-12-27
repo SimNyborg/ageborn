@@ -5997,6 +5997,34 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   loaded, in the same place in its frame. Drop 3's AI (`ai/sig3.ts`) and sim code stay where they are: they are not
   view code, and moving them could move the hashes.
 
+
+
+## Signatures drop 3 (AI-3): the real-sim phase on Modern (2026-12-25)
+
+- **No hash pinned on drop 3.** `signatures3.real.test.ts` checks C3a's fact kinds, the records reaching the bots,
+  replay and that the AI with drop 3 off plays differently, not a hash: C3a's numbers are still tuned, and a pinned
+  row would break in CONTENT-3's commits in a file it cannot edit.
+- **The test's AI-off** (`sig3OffContent`, `stripSig3` in `sig3Helpers.ts`) clears only drop 3 (`sig3Active` and the
+  drop-3 card facts, the four observation fields) and keeps drops 1 and 2, so an A/B measures drop 3 alone.
+
+## Signatures drop 3 (AI-3): round 4, the dive answers against divers (2026-12-26)
+
+- **The anti-air ×1.25 is not capped at 1** (`sig3Cell`, also the EMP switch's ×1.25). Capped, it gave the best answer
+  nothing and the weaker one the whole factor: on C3a the Bazooka Trooper's cell against the Dive Bomber is 10,000,
+  the Rifleman's 7,933 → 9,916, so the bot swapped Bazookas for Riflemen and took 40% more dive damage from
+  GATES-3's `mono_dive` at V and VII. Uncapped, the answers keep their order (−4% dive damage on average over 15
+  cells). Capping the summed score instead, or weighting the diver ×1.25 in an anti-air card's sample, changed nothing
+  against divers only.
+- **The split fires on a diver only where the diver reaches the own front** (`splitWanted`: the diver's `searchLu`,
+  now in the book's dive fact as `search`, from the own front-most ground troop, the own gate when none is out). As
+  written in the tier table it raised dive damage in 8 of 9 cells (+5% to +34%); narrowed, +0.5% on average and no
+  measurable gain. Narrowing is inside the design (it only adds a condition); the lead decides whether to drop the
+  diver trigger (`docs/requests/sig3-ai-split-wave.md`). The Clock Titan and Moon Whale triggers are unchanged.
+- **One direction is pinned on the real sim.** `signatures3.real.test.ts` plays a divers-only side (kept in src, not
+  GATES-3's `mono_dive`, so the app's typecheck does not reach `tools/`) against Warden VII on 8 seeds and asserts at
+  least as many Bazooka Troopers with the rules on as off, and at most 5% more dive damage (the fix: 47 against 46,
+  equal damage; the capped cell fails it: 41 against 46, +18%).
+
 ## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
 
 PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. The decisions:
@@ -6230,3 +6258,14 @@ From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
 - **The Samurai Age switch** (`shogun=1`, new on main-ipy06f) is honoured by the owner preview like the other
   content switches (`sigSwitch.ts`, `services.ts`, the screens page) and has a link of its own, so the link page now
   lists 18 links.
+
+## Signatures drop 3 (AI-3): round 5, the split's diver trigger is off (2026-12-26)
+
+`docs/signatures/reports/d3-ai.md` ("Round 5 FIX") and `docs/requests/sig3-ai-split-wave.md` hold the details.
+- **The split wave no longer fires on a diver** (`splitWanted` keeps the Moon Whale and the ready Clock Titan). Narrowed
+  to the diver's reach in round 4, it left dive damage flat but still let GATES-3's `mono_dive` win more often
+  (REVIEW-D3S and the orchestrator's verifier, pooled: the split's own cost 22 against 7 flipped matches, p = 0.008;
+  with the trigger off, no measurable cost). A18.17.18's tier table names the diver; the lead is asked to confirm that
+  it leaves, and it comes back only with a measured gain.
+- **The direction test allows two Bazookas of slack** (`on.bazooka >= off.bazooka - 2` over 8 seeds), so an unrelated
+  content or brain change does not break it; the capped cell still fails it (40 against 46).

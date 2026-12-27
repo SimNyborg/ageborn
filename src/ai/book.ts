@@ -113,8 +113,8 @@ export interface SigCard {
    * that blows later (`AttackDef.fuse`); it duds if the planter is stopped first.
    */
   fuse: boolean;
-  /** Dive: its `dive` ability (shape, half width in milli-lu, telegraph in ticks), or null. */
-  dive: { shape: DiveShape; half: number; telegraphTicks: number } | null;
+  /** Dive: its `dive` ability (shape, half width and search reach in milli-lu, telegraph in ticks), or null. */
+  dive: { shape: DiveShape; half: number; search: number; telegraphTicks: number } | null;
   /** Hardlight Cover (`cover.hardlight`): an enemy EMP switch turns it off for a while. */
   hardlight: boolean;
   /** The EMP switch (`emp.hardlightOffMs`): its pulse radius (milli-lu) and how long a wall stays off (ticks), or null. */
@@ -515,7 +515,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         rampage = true;
         break;
       case 'dive':
-        dive = { shape: ab.shape, half: ab.halfLu * MILLI, telegraphTicks: msToTicks(ab.telegraphMs) };
+        dive = { shape: ab.shape, half: ab.halfLu * MILLI, search: ab.searchLu * MILLI, telegraphTicks: msToTicks(ab.telegraphMs) };
         break;
       case 'emp':
         if ((ab.hardlightOffMs ?? 0) > 0) empSwitch = { radius: ab.radius * MILLI, offTicks: msToTicks(ab.hardlightOffMs ?? 0) };
