@@ -783,6 +783,50 @@ describe('rule 2a\'s clauses, one mutation each (push 35 review, finding 2; port
     expect(pick(sim, b, near)).toBe(near);
   });
 
+  it('an underground Wall Miner in reach is never a candidate: with the troop pending, the cut stays on it (mutation: `canHit` dropped)', () => {
+    const sim = posts();
+    const a = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const t = spawn(sim, 1, 'taketaba_bearer', 930);
+    const m = spawn(sim, 1, 'wall_miners', 905);
+    const ctx = simCtx(sim);
+    const ub = rt(sim, b);
+    const range = rangeOf(ctx, ub, unitRules(ctx, ub).attacks[0]!);
+    placeAt(sim, b, m, 0, 1);
+    placeAt(sim, b, t, range, 1);
+    rt(sim, m).tunnel = { ...(rt(sim, m).tunnel ?? { untilTick: 0 }), phase: 'under', untilTick: 0 } as NonNullable<ReturnType<typeof rt>['tunnel']>;
+    pend(sim, a, t);
+    expect(pick(sim, b, t)).toBe(t);
+  });
+
+  it('an enemy brought to 0 HP before step 8 is not a candidate (mutation: `alive(e)` dropped)', () => {
+    const sim = posts();
+    const a = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const near = spawn(sim, 1, 'taketaba_bearer', 905);
+    const far = spawn(sim, 1, 'taketaba_bearer', 905);
+    placeAt(sim, b, near, 1000, 1);
+    placeAt(sim, b, far, 6000, 1);
+    pend(sim, a, far);
+    // Burn (step 6) or a called strike (step 7) can leave it at 0 HP until step 14 compacts it
+    rt(sim, near).hp = 0;
+    expect(pick(sim, b, far)).toBe(far);
+  });
+
+  it('a friendly at 0 HP with a cut pending does not hold its target (mutation: `alive(x)` dropped in `cutOn`)', () => {
+    const sim = posts();
+    const a = spawn(sim, 0, 'foot_samurai', 900);
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const near = spawn(sim, 1, 'taketaba_bearer', 905);
+    const far = spawn(sim, 1, 'taketaba_bearer', 905);
+    placeAt(sim, b, near, 1000, 1);
+    placeAt(sim, b, far, 6000, 1);
+    pend(sim, a, near);
+    expect(pick(sim, b, far)).toBe(far);
+    rt(sim, a).hp = 0;
+    expect(pick(sim, b, far)).toBe(near);
+  });
+
   for (const samSide of [0, 1] as const) {
     for (const order of ['ssTT', 'TTss', 'sTsT', 'TsTs']) {
       it(`the full sim, two samurai and two troops: by id, side ${samSide}, spawn order ${order} (mutation: rule 2a dropped)`, () => {

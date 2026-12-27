@@ -345,9 +345,10 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     // First Cut live two ready samurai behind the Teppo line broke G8 again (mono Heavy 91.3%, mono Anti-heavy 30.0%;
     // with one: 12.5% and 100%, 40 matches a row), so phase 4e's second pass makes it one. At 150 gold the AI never cast it (0 in 4,200
     // matches); since push 36 the AI values a ready Draw troop's drop at its cut (`book.ts`, ruling 3 on push 35's
-    // review) and casts it. The ruled 75 gold, and every lever after it (75 s reload, 100 gold, readyMs 8,000), broke
-    // the lane gate (the mono Heavy proxy drops samurai too: mono Anti-heavy vs mono Heavy 43.8-62.5%), so it stays at
-    // 150 until the orchestrator rules again
+    // review) and casts it. It stays at 150 gold by the orchestrator's ruling 5 on push 36's review: every cheaper price
+    // fails the lane gate, since a cheap drop serves the player too (w1.shogun lane rows, 40 a row: mono Heavy 12.5% at
+    // 150, 60.0% at 112, 55.0% at 75; mono Anti-heavy vs mono Heavy 100%, 95.0%, 52.5%). Rerun the w1.shogun lane rows
+    // after any change to its price, the Stirrup Spear's cost or the Foot Samurai's stats (3.3)
     id: 'reed_beds', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
     source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
     effect: { kind: 'paradrop', card: 'foot_samurai', count: 1, beyondFront: 150, fallbackP: 1000 },

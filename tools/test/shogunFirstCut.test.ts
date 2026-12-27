@@ -8,6 +8,11 @@ import { contentFor } from '../../src/content/drops';
 import {
   BAIT_BEHIND_LU,
   baitJitter,
+  baitWindow,
+  BAIT_WINDOW_FROM_LU,
+  BAIT_WINDOW_SEEDS,
+  BAIT_WINDOW_STEP_LU,
+  distinctScores,
   BAIT_SAMURAI,
   BAIT_SEEDS,
   BAIT_TELL_MIN_BP,
@@ -106,6 +111,20 @@ describe('the bait check (4.10, ruling 3 on push 34)', () => {
 
   it('is deterministic', () => {
     expect(baitCheck(sh, 2)).toEqual(baitCheck(sh, 2));
+  });
+
+  it('reads the bait window: the bait arm passes up to 700 lu behind, and fails one step on (push 36\'s review, finding 3)', () => {
+    expect([BAIT_WINDOW_FROM_LU, BAIT_WINDOW_STEP_LU, BAIT_WINDOW_SEEDS]).toEqual([150, 50, 5]);
+    expect(baitWindow(sh)).toBe(700);
+    const arm = (lu: number) => baitArmOf(Array.from({ length: BAIT_WINDOW_SEEDS }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', true, 1 + k, lu))));
+    expect(arm(700).unspoiledRuns).toBe(BAIT_WINDOW_SEEDS);
+    expect(arm(750).unspoiledRuns).toBeLessThan(BAIT_WINDOW_SEEDS);
+    expect(baitWindow(liveContent)).toBeNull();
+  });
+
+  it('counts the distinct bait-arm scores', () => {
+    expect(distinctScores({ scores: [1, 1, 2] })).toBe(2);
+    expect(distinctScores({ scores: [] })).toBe(0);
   });
 });
 

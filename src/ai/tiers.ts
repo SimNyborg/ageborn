@@ -182,6 +182,16 @@ export interface TierParams {
   sig3Answers: boolean;
   sig3Plans: boolean;
   sig3Timing: boolean;
+  /**
+   * The First Cut (the Samurai Age, item15-samurai-age.md 4.8; `firstCut.ts`). They act only on the `draw` ability and
+   * the sim's `ready` report, so every content without the age is unchanged at every tier.
+   *
+   * - `cutBait` (V+): bait before the hit. The next big hitter waits for a cheap bait to take the ready cuts (the Hold of a
+   *   big hitter already on the lane was built and withdrawn on push 37: it cost the bot 45-55 points on G5 rows).
+   * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
+   */
+  cutBait: boolean;
+  cutHold: boolean;
 }
 
 interface Row {
@@ -237,6 +247,9 @@ const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
+/** The First Cut's rules (item 15 4.8): bait before the hit from tier V, Hold against scouted chargers from tier VII. */
+const CUT_BAIT_FROM = 5;
+const CUT_HOLD_FROM = 7;
 const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
@@ -336,6 +349,8 @@ export function tierParams(tier: number): TierParams {
     sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
+    cutBait: t >= CUT_BAIT_FROM * 100,
+    cutHold: t >= CUT_HOLD_FROM * 100,
   };
 }
 
