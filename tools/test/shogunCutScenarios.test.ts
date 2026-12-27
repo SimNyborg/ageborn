@@ -9,7 +9,7 @@ import type { CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { cutTellInfoChecks } from '../exploits';
+import { cutBraceRowValue, cutChargeRowValue, cutTellInfoChecks } from '../exploits';
 import {
   BRACE_ATTACK_P,
   BRACE_HOLD_P,
@@ -271,10 +271,23 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(r.verdict).toBe('inert');
   });
 
+  it('prints cut_charge per run with the per-swing share beside it, every share truncated (push 27 nit 2)', () => {
+    const v = cutChargeRowValue({ verdict: 'fail', spoiledRuns: 18, runs: 20, spoiledRunsBp: 9499, spoiled: 57, chargeSwings: 60, heavy: 'stirrup_spear', heavyOnBp: 5009, heavyOffBp: 4049, cutsOn: 40 });
+    expect(v).toBe('fail: every charge swing spoiled in 18 of 20 runs (94.9%; 57 of 60 swings); stirrup_spear scores 50.0% with the cut, 40.4% without (cuts 40)');
+    expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3)');
+  });
+
   it('adds both as info rows to a run with a Samurai proxy, and none elsewhere', () => {
     const rows = cutTellInfoChecks(sh, ['draw_hold'], 2);
     expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace']);
     expect(rows.every((r) => String(r.value).startsWith('inert'))).toBe(true);
+    // each row is its pure text over the scenario's own result (push 27 nits 1 and 2)
+    const ch = cutCharge(sh, 2);
+    const br = cutBrace(sh, 2);
+    expect(ch).not.toBeNull();
+    expect(br).not.toBeNull();
+    if (ch) expect(rows[0]?.value).toBe(cutChargeRowValue(ch));
+    if (br) expect(rows[1]?.value).toBe(cutBraceRowValue(br));
     expect(cutTellInfoChecks(sh, ['flag_ball'], 2)).toEqual([]);
     expect(cutTellInfoChecks(liveContent, ['draw_hold'], 2)).toEqual([]);
     expect(cutCharge(liveContent)).toBeNull();
