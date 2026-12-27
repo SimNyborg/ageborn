@@ -12,7 +12,8 @@ spear in a saddle socket (ground Legendaries carry a pennant, A11).
 the chief to blow his horn, and the elk to move in a high-stepping trot."
 
 Animation (ANIM_SPEC G5 rider on a mount; the chief has no sim attack of his own, so no attack_alt):
-  idle      the elk breathes and flicks an ear, the chief scans and rests the horn on his knee
+  idle      moves.idle_quad_v3 (item 57 C4, idle.large): two slow breaths, the weight rocking fore and aft; on the
+            second the elk flicks an ear and the chief turns his head to scan the field, blink
   walk      walk v3 trot at ground speed (card 50 x 1.25 = 62.5 lu/s), 10 frames in 900 ms,
             high-stepping, the antlers bobbing a frame late, the chief posting, the cape flapping
   attack    ANTLER SWEEP: the elk lowers its rack to one side (held extreme) and sweeps it across
@@ -20,7 +21,11 @@ Animation (ANIM_SPEC G5 rider on a mount; the chief has no sim attack of his own
   attack_b  REARING STRIKE: rears up on its hind legs (hind hooves planted by IK) and strikes down
             with both forehooves; the chief hangs on and points the horn ahead
   attack_c  ANTLER THRUST: a lunge with the rack lowered straight ahead
-  hit       beast: head shake, the chief ducks;  die  D4 heavy topple, the chief tumbles off, X eyes
+  hit       moves.hit_beast_v2 heavy (C3): head shake, the chief ducks
+  die       moves.die_heavy "belly" (C2, heavy.l) with the chief thrown clear (C10): the forelegs buckle and the
+            head and rack swing down, which pitches the chief over the antlers; he dives forward and lands face
+            down ahead of the elk, the horn flying from his hand, while the elk folds onto its belly; X eyes
+  ready     (C6, moves.ready_quad_v1) the rack lowered at the foe, pawing; the chief leans in with the horn raised
 """
 import math
 
@@ -554,19 +559,13 @@ def _chief_pose(lag=0.0, horn=0.0, duck=0.0, point=0.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    pose = merge({
-        "trunk": {"z": -1.2 * c, "r": 0.6 * c},
-        "body": squash(-0.02 * c),
-        "neck": {"r": 2.0 * lag}, "head": {"r": -2.4 * lag},
-        "ears": {"r": [0, 0, 14, -6, 0, 0][f]},
-        "tail": {"r": 10 * math.sin(2 * math.pi * f / n)},
-    }, _chief_pose(0.6 * lag), {"chief_head": {"rz": [0, 10, 20, 10, -10, 0][f]}})
-    if f == 4:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.large): two slow breaths, the weight rocking fore and aft, the chief riding
+    # it a beat late; on the second breath the elk flicks an ear (key 3) and the chief turns his head to scan the
+    # field (keys 3 to 5)
+    def extra(ctx):
+        return merge({"ears": {"r": [0, 0, 0, 14, -6, 0][f]}},
+                     _chief_pose(0.6 * ctx["c"]), {"chief_head": {"rz": [0, 0, 6, 18, 8, -6][f]}})
+    return M.idle_quad_v3(f, bob=1.2, extra=extra, face_blink=F.expr("blink"), blink=4)
 
 
 def _walk(f, report=None):
@@ -708,24 +707,69 @@ def _hit(k):
                       "leg_br": {"r": -10 * max(a, 0)}, "leg_bl": {"r": -8 * max(a, 0)},
                       "leg_br2": {"r": 14 * max(a, 0)}, "leg_bl2": {"r": 12 * max(a, 0)}},
                      _chief_pose(0.0, duck=max(a, 0)))
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze"))
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze"))
+
+
+# die: moves.die_heavy "belly" (C2) on heavy.l with the chief thrown clear (C10). The forelegs buckle and the head
+# and rack swing down; that pitches the chief forward over the antlers. He dives (never more than 30 degrees a
+# step), lands face down ahead of the elk with the horn flung from his hand, while the elk folds its long legs and
+# settles onto its belly. The age's only death with a rider: the Tuskback, the Cave Pup and the Sabertooth also end
+# on the belly, but alone
+DIE_NAME = "heavy.l"
+DIE_END = "belly"
+DIE_LIE_Z = 26.0
+FOLD_KNEEL_F = (-14.0, 14.0)
+SPLAY_F = (12.0, 10.0)          # on the belly the forelegs reach out ahead, the hinds fold back
+SPLAY_H = (-10.0, 10.0)
+# the chief, per unique pose (of 8), in the trunk's space: the dive over the neck and the landing ahead
+CHIEF_X = [0.0, 4.0, 12.0, 24.0, 34.0, 38.0, 39.0, 39.0]
+CHIEF_Z = [0.0, 6.0, 10.0, 4.0, -14.0, -22.0, -24.0, -24.0]
+CHIEF_R = [0.0, -8.0, -30.0, -55.0, -80.0, -88.0, -86.0, -86.0]
+CHIEF_DZ = [0.0, 0.0, 0.0, 0.0, 0.0, 6.0, 8.6, 8.6]   # lands him on the ground (measured)
+DIE_DZ = [0.0] * 8
+HIND_DZ = [0.0, 7.2, 8.4, 0.0, 0.0, 0.0, 0.0, 0.0]  # keeps the planted hinds on the ground while the forehand kneels
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
 
 
 def _die_pose(k):
-    kick = [0.0, 0.3, 0.7, 1.0, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    pose = merge(M.die_d4(k, center_z=58.0, back_z=40.0, height=HEIGHT_LU, heavy=True, roll=-0.62), {
-        "neck": {"r": [10, 16, 12, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [8, -6, -10, -14, -12, -10, -8, -8, -8, -8][k]},
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    fly = min(1.0, k / 3.0)
+    pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
+        "neck": {"r": 10 * struck - 14 * head - 8 * bf},
+        "head": {"r": 6 * struck - 10 * head - 6 * bf},
         "jaw": {"r": -14},
-        "leg_fr": {"r": 30 * kick - 10}, "leg_fr2": {"r": -30 * kick},
-        "leg_fl": {"r": -20 * kick + 10}, "leg_fl2": {"r": -20 * kick},
-        "leg_br": {"r": -26 * kick}, "leg_br2": {"r": 26 * kick},
-        "leg_bl": {"r": 20 * kick}, "leg_bl2": {"r": 20 * kick},
-        "ears": {"r": -20},
-        "pole": {"hide": k >= 3, "r": 25 * min(1.0, k)},
-        "chief": {"x": [0, -4, -10, -18, -24, -28, -30, -30, -30, -30][k], "z": [0, 8, 14, 10, 0, -10, -16, -18, -18, -18][k],
-                  "r": [0, 20, 60, 110, 150, 170, 180, 180, 180, 180][k], "hide": k >= 7},
+        "ears": {"r": -20 + 10 * head},
+        "tail": {"r": 10 * struck - 16 * gr},
+        "pole": {"r": 18 * gr},
+        "body": {"z": DIE_DZ[k]},
+        "chief": {"x": CHIEF_X[k], "z": CHIEF_Z[k] + CHIEF_DZ[k], "r": CHIEF_R[k]},
+        "chief_head": {"r": 10 * fly},
+        "chief_arm": {"r": 30 + 120 * fly}, "chief_arm_l": {"r": 140 * fly},
+        "horn": {"r": -80 * fly},
+        "cape": {"r": 30 * fly},
     })
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x, leg.end.z
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (SPLAY_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (SPLAY_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = SPLAY_H
+            rz += HIND_DZ[k]
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k == 0:
         pose = merge(pose, F.expr("squeeze", mouth=None))
     elif k >= 3:
@@ -733,16 +777,33 @@ def _die_pose(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(10.0, size_lu=20.0, seed=91, puffs=6, spread=2.4),
+              M.ground_dust(70.0, size_lu=10.0, seed=92, puffs=4, spread=1.4)]}
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
+                      seq=M.HEAVY_SEQ6)
+
+
+# ready (C6, moves.ready_quad_v1): the rack lowered at the foe, the ears back, rocking onto the forehand and pawing;
+# the chief leans in over the withers with the horn raised to blow
+def _ready(f):
+    def extra(ctx):
+        return merge({"ears": {"r": -16.0}, "neck": {"r": -6.0}, "pole": {"r": 3.0 * ctx["rock"]}},
+                     _chief_pose(ctx["down"], horn=0.3, duck=0.4))
+    return M.ready_quad_v1(f, extra=extra)
+
+
 def clips():
-    keep = M.HEAVY_DIE_KEEP
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die_pose(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
-               sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

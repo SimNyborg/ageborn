@@ -2,18 +2,18 @@
  "frames": {
   "sabertooth_idle_00": {
    "frame": {
-    "x": 1330,
-    "y": 190,
-    "w": 225,
-    "h": 183
+    "x": 451,
+    "y": 382,
+    "w": 224,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 156,
-    "w": 225,
-    "h": 183
+    "x": 150,
+    "y": 155,
+    "w": 224,
+    "h": 185
    },
    "sourceSize": {
     "w": 506,
@@ -26,17 +26,17 @@
   },
   "sabertooth_idle_00_team": {
    "frame": {
-    "x": 3142,
-    "y": 107,
-    "w": 132,
+    "x": 2392,
+    "y": 417,
+    "w": 131,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 192,
-    "y": 197,
-    "w": 132,
+    "y": 196,
+    "w": 131,
     "h": 99
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "sabertooth_idle_01": {
    "frame": {
-    "x": 888,
-    "y": 382,
-    "w": 224,
-    "h": 185
+    "x": 431,
+    "y": 192,
+    "w": 220,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 154,
-    "w": 224,
-    "h": 185
+    "x": 150,
+    "y": 150,
+    "w": 220,
+    "h": 186
    },
    "sourceSize": {
     "w": 506,
@@ -74,18 +74,18 @@
   },
   "sabertooth_idle_01_team": {
    "frame": {
-    "x": 3016,
-    "y": 384,
-    "w": 131,
-    "h": 100
+    "x": 2152,
+    "y": 2,
+    "w": 129,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 195,
-    "w": 131,
-    "h": 100
+    "x": 191,
+    "y": 191,
+    "w": 129,
+    "h": 101
    },
    "sourceSize": {
     "w": 506,
@@ -98,18 +98,18 @@
   },
   "sabertooth_idle_02": {
    "frame": {
-    "x": 639,
-    "y": 2,
-    "w": 221,
-    "h": 187
+    "x": 2,
+    "y": 488,
+    "w": 217,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 150,
-    "w": 221,
-    "h": 187
+    "y": 144,
+    "w": 217,
+    "h": 190
    },
    "sourceSize": {
     "w": 506,
@@ -122,18 +122,18 @@
   },
   "sabertooth_idle_02_team": {
    "frame": {
-    "x": 2866,
-    "y": 280,
-    "w": 129,
-    "h": 101
+    "x": 1867,
+    "y": 609,
+    "w": 126,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 191,
-    "w": 129,
-    "h": 101
+    "x": 192,
+    "y": 185,
+    "w": 126,
+    "h": 103
    },
    "sourceSize": {
     "w": 506,
@@ -147,17 +147,17 @@
   "sabertooth_idle_03": {
    "frame": {
     "x": 880,
-    "y": 192,
-    "w": 218,
-    "h": 186
+    "y": 190,
+    "w": 223,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 147,
-    "w": 218,
-    "h": 186
+    "x": 153,
+    "y": 152,
+    "w": 223,
+    "h": 182
    },
    "sourceSize": {
     "w": 506,
@@ -170,17 +170,17 @@
   },
   "sabertooth_idle_03_team": {
    "frame": {
-    "x": 2755,
-    "y": 456,
-    "w": 124,
+    "x": 2000,
+    "y": 319,
+    "w": 126,
     "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 194,
-    "y": 187,
-    "w": 124,
+    "y": 190,
+    "w": 126,
     "h": 102
    },
    "sourceSize": {
@@ -194,18 +194,18 @@
   },
   "sabertooth_idle_04": {
    "frame": {
-    "x": 1116,
-    "y": 380,
-    "w": 214,
-    "h": 184
+    "x": 1089,
+    "y": 2,
+    "w": 217,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 156,
-    "y": 148,
-    "w": 214,
-    "h": 184
+    "y": 150,
+    "w": 217,
+    "h": 182
    },
    "sourceSize": {
     "w": 506,
@@ -218,18 +218,18 @@
   },
   "sabertooth_idle_04_team": {
    "frame": {
-    "x": 1025,
-    "y": 571,
+    "x": 1731,
+    "y": 795,
     "w": 121,
-    "h": 107
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 181,
+    "x": 196,
+    "y": 182,
     "w": 121,
-    "h": 107
+    "h": 106
    },
    "sourceSize": {
     "w": 506,
@@ -242,18 +242,18 @@
   },
   "sabertooth_idle_05": {
    "frame": {
-    "x": 1537,
+    "x": 412,
     "y": 2,
-    "w": 218,
-    "h": 183
+    "w": 225,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 150,
-    "w": 218,
-    "h": 183
+    "x": 152,
+    "y": 154,
+    "w": 225,
+    "h": 186
    },
    "sourceSize": {
     "w": 506,
@@ -266,113 +266,17 @@
   },
   "sabertooth_idle_05_team": {
    "frame": {
-    "x": 1411,
-    "y": 563,
-    "w": 121,
-    "h": 105
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 194,
-    "y": 184,
-    "w": 121,
-    "h": 105
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_idle_06": {
-   "frame": {
-    "x": 1310,
+    "x": 2285,
     "y": 2,
-    "w": 223,
-    "h": 184
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 151,
-    "y": 151,
-    "w": 223,
-    "h": 184
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_idle_06_team": {
-   "frame": {
-    "x": 2891,
-    "y": 490,
-    "w": 126,
-    "h": 101
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 193,
-    "y": 191,
-    "w": 126,
-    "h": 101
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_idle_07": {
-   "frame": {
-    "x": 1102,
-    "y": 192,
-    "w": 224,
-    "h": 184
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 150,
-    "y": 155,
-    "w": 224,
-    "h": 184
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_idle_07_team": {
-   "frame": {
-    "x": 2891,
-    "y": 595,
-    "w": 131,
+    "w": 130,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 195,
-    "w": 131,
+    "x": 194,
+    "y": 194,
+    "w": 130,
     "h": 100
    },
    "sourceSize": {
@@ -386,8 +290,8 @@
   },
   "sabertooth_walk_00": {
    "frame": {
-    "x": 1759,
-    "y": 2,
+    "x": 898,
+    "y": 567,
     "w": 218,
     "h": 181
    },
@@ -410,8 +314,8 @@
   },
   "sabertooth_walk_00_team": {
    "frame": {
-    "x": 3270,
-    "y": 210,
+    "x": 2360,
+    "y": 520,
     "w": 128,
     "h": 99
    },
@@ -434,8 +338,8 @@
   },
   "sabertooth_walk_01": {
    "frame": {
-    "x": 2298,
-    "y": 356,
+    "x": 1542,
+    "y": 2,
     "w": 221,
     "h": 172
    },
@@ -458,8 +362,8 @@
   },
   "sabertooth_walk_01_team": {
    "frame": {
-    "x": 3026,
-    "y": 592,
+    "x": 2369,
+    "y": 210,
     "w": 127,
     "h": 100
    },
@@ -482,8 +386,8 @@
   },
   "sabertooth_walk_02": {
    "frame": {
-    "x": 2041,
-    "y": 539,
+    "x": 1132,
+    "y": 733,
     "w": 227,
     "h": 170
    },
@@ -506,8 +410,8 @@
   },
   "sabertooth_walk_02_team": {
    "frame": {
-    "x": 2746,
-    "y": 174,
+    "x": 1962,
+    "y": 425,
     "w": 127,
     "h": 102
    },
@@ -530,8 +434,8 @@
   },
   "sabertooth_walk_03": {
    "frame": {
-    "x": 2525,
-    "y": 522,
+    "x": 1374,
+    "y": 358,
     "w": 226,
     "h": 166
    },
@@ -554,8 +458,8 @@
   },
   "sabertooth_walk_03_team": {
    "frame": {
-    "x": 1825,
-    "y": 550,
+    "x": 1830,
+    "y": 502,
     "w": 128,
     "h": 103
    },
@@ -578,8 +482,8 @@
   },
   "sabertooth_walk_04": {
    "frame": {
-    "x": 2263,
-    "y": 180,
+    "x": 1120,
+    "y": 557,
     "w": 228,
     "h": 172
    },
@@ -602,8 +506,8 @@
   },
   "sabertooth_walk_04_team": {
    "frame": {
-    "x": 2733,
-    "y": 350,
+    "x": 1867,
+    "y": 319,
     "w": 129,
     "h": 102
    },
@@ -626,8 +530,8 @@
   },
   "sabertooth_walk_05": {
    "frame": {
-    "x": 1791,
-    "y": 187,
+    "x": 671,
+    "y": 758,
     "w": 226,
     "h": 179
    },
@@ -650,8 +554,8 @@
   },
   "sabertooth_walk_05_team": {
    "frame": {
-    "x": 2877,
-    "y": 174,
+    "x": 1989,
+    "y": 716,
     "w": 129,
     "h": 101
    },
@@ -674,8 +578,8 @@
   },
   "sabertooth_walk_06": {
    "frame": {
-    "x": 652,
-    "y": 193,
+    "x": 223,
+    "y": 408,
     "w": 224,
     "h": 186
    },
@@ -698,8 +602,8 @@
   },
   "sabertooth_walk_06_team": {
    "frame": {
-    "x": 2914,
-    "y": 2,
+    "x": 1989,
+    "y": 821,
     "w": 129,
     "h": 101
    },
@@ -722,8 +626,8 @@
   },
   "sabertooth_walk_07": {
    "frame": {
-    "x": 434,
-    "y": 195,
+    "x": 213,
+    "y": 216,
     "w": 214,
     "h": 188
    },
@@ -746,8 +650,8 @@
   },
   "sabertooth_walk_07_team": {
    "frame": {
-    "x": 3021,
-    "y": 488,
+    "x": 2369,
+    "y": 106,
     "w": 129,
     "h": 100
    },
@@ -770,8 +674,8 @@
   },
   "sabertooth_attack_00": {
    "frame": {
-    "x": 1559,
-    "y": 189,
+    "x": 679,
+    "y": 381,
     "w": 228,
     "h": 182
    },
@@ -794,8 +698,8 @@
   },
   "sabertooth_attack_00_team": {
    "frame": {
-    "x": 3178,
-    "y": 2,
+    "x": 2392,
+    "y": 314,
     "w": 132,
     "h": 99
    },
@@ -818,8 +722,8 @@
   },
   "sabertooth_attack_01": {
    "frame": {
-    "x": 2495,
-    "y": 178,
+    "x": 1352,
+    "y": 544,
     "w": 247,
     "h": 168
    },
@@ -842,8 +746,8 @@
   },
   "sabertooth_attack_01_team": {
    "frame": {
-    "x": 3301,
-    "y": 617,
+    "x": 2266,
+    "y": 719,
     "w": 144,
     "h": 92
    },
@@ -866,8 +770,8 @@
   },
   "sabertooth_attack_02": {
    "frame": {
-    "x": 2,
-    "y": 488,
+    "x": 196,
+    "y": 2,
     "w": 212,
     "h": 210
    },
@@ -890,8 +794,8 @@
   },
   "sabertooth_attack_02_team": {
    "frame": {
-    "x": 1150,
-    "y": 568,
+    "x": 1604,
+    "y": 795,
     "w": 123,
     "h": 106
    },
@@ -938,8 +842,8 @@
   },
   "sabertooth_attack_03_team": {
    "frame": {
-    "x": 442,
-    "y": 578,
+    "x": 474,
+    "y": 788,
     "w": 107,
     "h": 128
    },
@@ -986,8 +890,8 @@
   },
   "sabertooth_attack_04_team": {
    "frame": {
-    "x": 902,
-    "y": 571,
+    "x": 2029,
+    "y": 2,
     "w": 119,
     "h": 120
    },
@@ -1010,8 +914,8 @@
   },
   "sabertooth_attack_05": {
    "frame": {
-    "x": 218,
-    "y": 404,
+    "x": 2,
+    "y": 682,
     "w": 220,
     "h": 188
    },
@@ -1034,8 +938,8 @@
   },
   "sabertooth_attack_05_team": {
    "frame": {
-    "x": 218,
-    "y": 596,
+    "x": 1604,
+    "y": 684,
     "w": 124,
     "h": 107
    },
@@ -1058,8 +962,8 @@
   },
   "sabertooth_attack_06": {
    "frame": {
-    "x": 1577,
-    "y": 559,
+    "x": 226,
+    "y": 788,
     "w": 244,
     "h": 150
    },
@@ -1082,8 +986,8 @@
   },
   "sabertooth_attack_06_team": {
    "frame": {
-    "x": 3157,
-    "y": 617,
+    "x": 2414,
+    "y": 623,
     "w": 140,
     "h": 93
    },
@@ -1106,8 +1010,8 @@
   },
   "sabertooth_attack_07": {
    "frame": {
-    "x": 2457,
-    "y": 2,
+    "x": 1143,
+    "y": 368,
     "w": 227,
     "h": 172
    },
@@ -1130,8 +1034,8 @@
   },
   "sabertooth_attack_07_team": {
    "frame": {
-    "x": 3314,
-    "y": 2,
+    "x": 2225,
+    "y": 521,
     "w": 131,
     "h": 98
    },
@@ -1154,8 +1058,8 @@
   },
   "sabertooth_attack_08": {
    "frame": {
-    "x": 1809,
-    "y": 370,
+    "x": 1310,
+    "y": 2,
     "w": 228,
     "h": 176
    },
@@ -1178,8 +1082,8 @@
   },
   "sabertooth_attack_08_team": {
    "frame": {
-    "x": 3151,
-    "y": 315,
+    "x": 2225,
+    "y": 418,
     "w": 131,
     "h": 99
    },
@@ -1202,8 +1106,8 @@
   },
   "sabertooth_attack_09": {
    "frame": {
-    "x": 665,
-    "y": 383,
+    "x": 226,
+    "y": 598,
     "w": 219,
     "h": 186
    },
@@ -1226,8 +1130,8 @@
   },
   "sabertooth_attack_09_team": {
    "frame": {
-    "x": 3047,
-    "y": 2,
+    "x": 2130,
+    "y": 232,
     "w": 127,
     "h": 101
    },
@@ -1250,7 +1154,7 @@
   },
   "sabertooth_attack_10": {
    "frame": {
-    "x": 864,
+    "x": 641,
     "y": 2,
     "w": 220,
     "h": 186
@@ -1274,8 +1178,8 @@
   },
   "sabertooth_attack_10_team": {
    "frame": {
-    "x": 2883,
-    "y": 385,
+    "x": 1997,
+    "y": 531,
     "w": 129,
     "h": 101
    },
@@ -1298,18 +1202,18 @@
   },
   "sabertooth_hit_00": {
    "frame": {
-    "x": 2021,
-    "y": 184,
-    "w": 238,
-    "h": 175
+    "x": 1767,
+    "y": 2,
+    "w": 258,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 161,
-    "w": 238,
-    "h": 175
+    "x": 128,
+    "y": 174,
+    "w": 258,
+    "h": 163
    },
    "sourceSize": {
     "w": 506,
@@ -1322,18 +1226,18 @@
   },
   "sabertooth_hit_00_team": {
    "frame": {
-    "x": 3154,
-    "y": 418,
-    "w": 140,
-    "h": 96
+    "x": 2253,
+    "y": 623,
+    "w": 152,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 199,
-    "w": 140,
-    "h": 96
+    "x": 177,
+    "y": 208,
+    "w": 152,
+    "h": 92
    },
    "sourceSize": {
     "w": 506,
@@ -1346,18 +1250,18 @@
   },
   "sabertooth_hit_01": {
    "frame": {
-    "x": 2272,
-    "y": 539,
-    "w": 249,
-    "h": 169
+    "x": 1580,
+    "y": 178,
+    "w": 257,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 166,
-    "w": 249,
-    "h": 169
+    "x": 130,
+    "y": 171,
+    "w": 257,
+    "h": 165
    },
    "sourceSize": {
     "w": 506,
@@ -1370,18 +1274,18 @@
   },
   "sabertooth_hit_01_team": {
    "frame": {
-    "x": 3157,
-    "y": 518,
-    "w": 145,
-    "h": 95
+    "x": 2261,
+    "y": 839,
+    "w": 149,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 201,
-    "w": 145,
-    "h": 95
+    "x": 176,
+    "y": 205,
+    "w": 149,
+    "h": 93
    },
    "sourceSize": {
     "w": 506,
@@ -1394,18 +1298,18 @@
   },
   "sabertooth_hit_02": {
    "frame": {
-    "x": 1981,
-    "y": 2,
-    "w": 227,
-    "h": 178
+    "x": 911,
+    "y": 376,
+    "w": 228,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 142,
-    "y": 158,
-    "w": 227,
-    "h": 178
+    "y": 160,
+    "w": 228,
+    "h": 177
    },
    "sourceSize": {
     "w": 506,
@@ -1418,18 +1322,18 @@
   },
   "sabertooth_hit_02_team": {
    "frame": {
-    "x": 3278,
-    "y": 105,
-    "w": 134,
-    "h": 98
+    "x": 2122,
+    "y": 839,
+    "w": 135,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 196,
-    "w": 134,
-    "h": 98
+    "y": 197,
+    "w": 135,
+    "h": 97
    },
    "sourceSize": {
     "w": 506,
@@ -1442,18 +1346,18 @@
   },
   "sabertooth_hit_03": {
    "frame": {
-    "x": 442,
-    "y": 387,
-    "w": 219,
-    "h": 187
+    "x": 655,
+    "y": 192,
+    "w": 221,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 154,
-    "y": 151,
-    "w": 219,
-    "h": 187
+    "y": 153,
+    "w": 221,
+    "h": 185
    },
    "sourceSize": {
     "w": 506,
@@ -1466,18 +1370,18 @@
   },
   "sabertooth_hit_03_team": {
    "frame": {
-    "x": 2999,
-    "y": 279,
-    "w": 128,
-    "h": 101
+    "x": 2419,
+    "y": 2,
+    "w": 130,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 191,
-    "w": 128,
-    "h": 101
+    "x": 192,
+    "y": 193,
+    "w": 130,
+    "h": 100
    },
    "sourceSize": {
     "w": 506,
@@ -1490,8 +1394,8 @@
   },
   "sabertooth_hit_04": {
    "frame": {
-    "x": 1088,
-    "y": 2,
+    "x": 449,
+    "y": 598,
     "w": 218,
     "h": 186
    },
@@ -1514,8 +1418,8 @@
   },
   "sabertooth_hit_04_team": {
    "frame": {
-    "x": 3010,
-    "y": 107,
+    "x": 2093,
+    "y": 425,
     "w": 128,
     "h": 101
    },
@@ -1538,18 +1442,18 @@
   },
   "sabertooth_die_00": {
    "frame": {
-    "x": 2212,
-    "y": 2,
-    "w": 241,
-    "h": 174
+    "x": 1107,
+    "y": 188,
+    "w": 238,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
+    "x": 142,
     "y": 157,
-    "w": 241,
-    "h": 174
+    "w": 238,
+    "h": 176
    },
    "sourceSize": {
     "w": 506,
@@ -1562,18 +1466,18 @@
   },
   "sabertooth_die_00_team": {
    "frame": {
-    "x": 3402,
-    "y": 307,
-    "w": 143,
-    "h": 96
+    "x": 2122,
+    "y": 738,
+    "w": 140,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 184,
-    "y": 194,
-    "w": 143,
-    "h": 96
+    "x": 186,
+    "y": 193,
+    "w": 140,
+    "h": 97
    },
    "sourceSize": {
     "w": 506,
@@ -1586,18 +1490,18 @@
   },
   "sabertooth_die_01": {
    "frame": {
-    "x": 196,
-    "y": 2,
-    "w": 206,
-    "h": 200
+    "x": 1349,
+    "y": 182,
+    "w": 227,
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 131,
-    "w": 206,
-    "h": 200
+    "x": 155,
+    "y": 168,
+    "w": 227,
+    "h": 172
    },
    "sourceSize": {
     "w": 506,
@@ -1610,18 +1514,18 @@
   },
   "sabertooth_die_01_team": {
    "frame": {
-    "x": 3298,
-    "y": 407,
-    "w": 128,
-    "h": 95
+    "x": 1732,
+    "y": 684,
+    "w": 131,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 182,
-    "w": 128,
-    "h": 95
+    "x": 194,
+    "y": 197,
+    "w": 131,
+    "h": 103
    },
    "sourceSize": {
     "w": 506,
@@ -1634,18 +1538,18 @@
   },
   "sabertooth_die_02": {
    "frame": {
-    "x": 2523,
-    "y": 350,
-    "w": 206,
-    "h": 168
+    "x": 1603,
+    "y": 528,
+    "w": 223,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 140,
-    "w": 206,
-    "h": 168
+    "x": 170,
+    "y": 183,
+    "w": 223,
+    "h": 152
    },
    "sourceSize": {
     "w": 506,
@@ -1658,18 +1562,18 @@
   },
   "sabertooth_die_02_team": {
    "frame": {
-    "x": 3416,
-    "y": 104,
+    "x": 1856,
+    "y": 791,
     "w": 129,
-    "h": 98
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 172,
+    "x": 205,
+    "y": 204,
     "w": 129,
-    "h": 98
+    "h": 103
    },
    "sourceSize": {
     "w": 506,
@@ -1682,18 +1586,18 @@
   },
   "sabertooth_die_03": {
    "frame": {
-    "x": 665,
-    "y": 573,
-    "w": 233,
-    "h": 135
+    "x": 1363,
+    "y": 716,
+    "w": 237,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 166,
-    "w": 233,
-    "h": 135
+    "x": 166,
+    "y": 177,
+    "w": 237,
+    "h": 159
    },
    "sourceSize": {
     "w": 506,
@@ -1706,18 +1610,18 @@
   },
   "sabertooth_die_03_team": {
    "frame": {
-    "x": 1277,
-    "y": 568,
-    "w": 130,
-    "h": 105
+    "x": 2122,
+    "y": 636,
+    "w": 127,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 184,
-    "w": 130,
-    "h": 105
+    "x": 219,
+    "y": 209,
+    "w": 127,
+    "h": 98
    },
    "sourceSize": {
     "w": 506,
@@ -1730,18 +1634,18 @@
   },
   "sabertooth_die_04": {
    "frame": {
-    "x": 2041,
-    "y": 363,
-    "w": 253,
-    "h": 172
+    "x": 1841,
+    "y": 169,
+    "w": 267,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 155,
-    "w": 253,
-    "h": 172
+    "x": 159,
+    "y": 192,
+    "w": 267,
+    "h": 146
    },
    "sourceSize": {
     "w": 506,
@@ -1754,18 +1658,18 @@
   },
   "sabertooth_die_04_team": {
    "frame": {
-    "x": 3430,
-    "y": 503,
-    "w": 145,
-    "h": 91
+    "x": 2414,
+    "y": 815,
+    "w": 137,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
-    "y": 201,
-    "w": 145,
-    "h": 91
+    "x": 227,
+    "y": 222,
+    "w": 137,
+    "h": 88
    },
    "sourceSize": {
     "w": 506,
@@ -1778,18 +1682,18 @@
   },
   "sabertooth_die_05": {
    "frame": {
-    "x": 213,
-    "y": 206,
-    "w": 217,
-    "h": 194
+    "x": 1604,
+    "y": 347,
+    "w": 259,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 145,
-    "w": 217,
-    "h": 194
+    "x": 166,
+    "y": 189,
+    "w": 259,
+    "h": 151
    },
    "sourceSize": {
     "w": 506,
@@ -1802,18 +1706,18 @@
   },
   "sabertooth_die_05_team": {
    "frame": {
-    "x": 3416,
-    "y": 206,
-    "w": 123,
-    "h": 97
+    "x": 2414,
+    "y": 720,
+    "w": 129,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 197,
-    "w": 123,
-    "h": 97
+    "x": 237,
+    "y": 220,
+    "w": 129,
+    "h": 91
    },
    "sourceSize": {
     "w": 506,
@@ -1824,20 +1728,20 @@
     "y": 0.89326
    }
   },
-  "sabertooth_die_06": {
+  "sabertooth_ready_00": {
    "frame": {
-    "x": 1334,
-    "y": 377,
-    "w": 239,
-    "h": 182
+    "x": 901,
+    "y": 752,
+    "w": 227,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 154,
-    "w": 239,
-    "h": 182
+    "x": 153,
+    "y": 164,
+    "w": 227,
+    "h": 178
    },
    "sourceSize": {
     "w": 506,
@@ -1848,116 +1752,20 @@
     "y": 0.89326
    }
   },
-  "sabertooth_die_06_team": {
+  "sabertooth_ready_00_team": {
    "frame": {
-    "x": 3131,
-    "y": 212,
-    "w": 135,
-    "h": 99
+    "x": 2261,
+    "y": 314,
+    "w": 127,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 195,
-    "w": 135,
-    "h": 99
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_die_07": {
-   "frame": {
-    "x": 406,
-    "y": 2,
-    "w": 229,
-    "h": 189
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 133,
-    "y": 152,
-    "w": 229,
-    "h": 189
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_die_07_team": {
-   "frame": {
-    "x": 2755,
-    "y": 562,
-    "w": 132,
-    "h": 101
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 173,
-    "y": 194,
-    "w": 132,
-    "h": 101
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_die_08": {
-   "frame": {
-    "x": 1577,
-    "y": 375,
-    "w": 228,
-    "h": 180
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 134,
-    "y": 156,
-    "w": 228,
-    "h": 180
-   },
-   "sourceSize": {
-    "w": 506,
-    "h": 356
-   },
-   "anchor": {
-    "x": 0.48617,
-    "y": 0.89326
-   }
-  },
-  "sabertooth_die_08_team": {
-   "frame": {
-    "x": 3449,
-    "y": 2,
-    "w": 131,
-    "h": 98
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 173,
+    "x": 195,
     "y": 196,
-    "w": 131,
-    "h": 98
+    "w": 127,
+    "h": 100
    },
    "sourceSize": {
     "w": 506,
@@ -1968,20 +1776,68 @@
     "y": 0.89326
    }
   },
-  "sabertooth_die_09": {
+  "sabertooth_ready_01": {
    "frame": {
-    "x": 2688,
+    "x": 671,
+    "y": 571,
+    "w": 223,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 152,
+    "y": 154,
+    "w": 223,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 356
+   },
+   "anchor": {
+    "x": 0.48617,
+    "y": 0.89326
+   }
+  },
+  "sabertooth_ready_01_team": {
+   "frame": {
+    "x": 2239,
+    "y": 107,
+    "w": 126,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 193,
+    "y": 191,
+    "w": 126,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 356
+   },
+   "anchor": {
+    "x": 0.48617,
+    "y": 0.89326
+   }
+  },
+  "sabertooth_ready_02": {
+   "frame": {
+    "x": 865,
     "y": 2,
-    "w": 222,
-    "h": 168
+    "w": 220,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 136,
-    "y": 161,
-    "w": 222,
-    "h": 168
+    "x": 151,
+    "y": 146,
+    "w": 220,
+    "h": 184
    },
    "sourceSize": {
     "w": 506,
@@ -1992,20 +1848,20 @@
     "y": 0.89326
    }
   },
-  "sabertooth_die_09_team": {
+  "sabertooth_ready_02_team": {
    "frame": {
-    "x": 3449,
-    "y": 407,
-    "w": 127,
-    "h": 92
+    "x": 2112,
+    "y": 126,
+    "w": 123,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 198,
-    "w": 127,
-    "h": 92
+    "x": 193,
+    "y": 185,
+    "w": 123,
+    "h": 102
    },
    "sourceSize": {
     "w": 506,
@@ -2022,21 +1878,23 @@
    "sabertooth_idle_00",
    "sabertooth_idle_01",
    "sabertooth_idle_02",
+   "sabertooth_idle_01",
+   "sabertooth_idle_00",
    "sabertooth_idle_03",
    "sabertooth_idle_04",
    "sabertooth_idle_05",
-   "sabertooth_idle_06",
-   "sabertooth_idle_07"
+   "sabertooth_idle_03"
   ],
   "idle_team": [
    "sabertooth_idle_00_team",
    "sabertooth_idle_01_team",
    "sabertooth_idle_02_team",
+   "sabertooth_idle_01_team",
+   "sabertooth_idle_00_team",
    "sabertooth_idle_03_team",
    "sabertooth_idle_04_team",
    "sabertooth_idle_05_team",
-   "sabertooth_idle_06_team",
-   "sabertooth_idle_07_team"
+   "sabertooth_idle_03_team"
   ],
   "walk": [
    "sabertooth_walk_00",
@@ -2100,27 +1958,43 @@
   ],
   "die": [
    "sabertooth_die_00",
+   "sabertooth_die_00",
    "sabertooth_die_01",
+   "sabertooth_die_02",
    "sabertooth_die_02",
    "sabertooth_die_03",
    "sabertooth_die_04",
+   "sabertooth_die_04",
    "sabertooth_die_05",
-   "sabertooth_die_06",
-   "sabertooth_die_07",
-   "sabertooth_die_08",
-   "sabertooth_die_09"
+   "sabertooth_die_05",
+   "sabertooth_die_05",
+   "sabertooth_die_05"
   ],
   "die_team": [
    "sabertooth_die_00_team",
+   "sabertooth_die_00_team",
    "sabertooth_die_01_team",
+   "sabertooth_die_02_team",
    "sabertooth_die_02_team",
    "sabertooth_die_03_team",
    "sabertooth_die_04_team",
+   "sabertooth_die_04_team",
    "sabertooth_die_05_team",
-   "sabertooth_die_06_team",
-   "sabertooth_die_07_team",
-   "sabertooth_die_08_team",
-   "sabertooth_die_09_team"
+   "sabertooth_die_05_team",
+   "sabertooth_die_05_team",
+   "sabertooth_die_05_team"
+  ],
+  "ready": [
+   "sabertooth_ready_00",
+   "sabertooth_ready_01",
+   "sabertooth_ready_02",
+   "sabertooth_ready_01"
+  ],
+  "ready_team": [
+   "sabertooth_ready_00_team",
+   "sabertooth_ready_01_team",
+   "sabertooth_ready_02_team",
+   "sabertooth_ready_01_team"
   ]
  },
  "meta": {
@@ -2129,15 +2003,15 @@
   "image": "sabertooth.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 712
+   "w": 2560,
+   "h": 940
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.sabertooth",
    "name": "Sabertooth",
    "heightLu": 60,
-   "widthLu": 85.4,
+   "widthLu": 84.6,
    "pxPerLu": 2.46,
    "feetPx": [
     246,
@@ -2158,62 +2032,58 @@
    "gait": "quad",
    "clips": {
     "idle": {
-     "frames": 8,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
       5,
-      6,
-      7
+      3
      ],
      "durationsMs": [
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115
+      426,
+      298,
+      533,
+      373,
+      415,
+      298,
+      490,
+      277,
+      383
      ],
-     "durationMs": 920,
+     "durationMs": 3493,
+     "timing": "idle.medium",
+     "tempo": 1.065,
      "anchorsLu": {
       "fangTip": [
        [
-        41.1,
-        14.3
+        40.8,
+        14.4
        ],
        [
-        40.6,
-        14.7
+        39.6,
+        15.8
        ],
        [
-        39.9,
-        15.5
+        38.9,
+        16.9
        ],
        [
         31.8,
-        12.6
+        11.0
        ],
        [
-        26.4,
-        11.6
+        27.3,
+        11.1
        ],
        [
-        26.8,
-        11.2
-       ],
-       [
-        34.3,
-        12.1
-       ],
-       [
-        41.1,
-        14.5
+        37.5,
+        12.3
        ]
       ]
      }
@@ -2415,29 +2285,31 @@
      ],
      "durationsMs": [
       45,
-      75,
+      74,
       60,
       60,
-      70
+      69
      ],
-     "durationMs": 310,
+     "durationMs": 308,
+     "timing": "hit.medium",
+     "tempo": 0.992,
      "anchorsLu": {
       "fangTip": [
        [
-        46.1,
-        21.7
+        50.5,
+        18.9
        ],
        [
-        50.9,
-        28.0
+        52.8,
+        26.7
        ],
        [
-        40.8,
-        17.6
+        41.2,
+        17.3
        ],
        [
-        39.7,
-        14.3
+        40.4,
+        13.9
        ],
        [
         40.6,
@@ -2447,96 +2319,124 @@
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 6,
      "loop": false,
+     "sequence": [
+      0,
+      0,
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5
+     ],
+     "durationsMs": [
+      66,
+      77,
+      99,
+      110,
+      88,
+      88,
+      60,
+      93,
+      110,
+      121,
+      132,
+      154
+     ],
+     "durationMs": 1198,
+     "timing": "die.heavy.m",
+     "tempo": 1.099,
+     "contactStep": 6,
+     "maxTurnDeg": 10.0,
+     "groundAtMs": 528,
+     "fx": [
+      {
+       "id": "fx.dust_poof",
+       "atMs": 528,
+       "offsetLu": [
+        18.0,
+        8.4
+       ],
+       "scale": 1.057
+      },
+      {
+       "id": "fx.ko_stars",
+       "atMs": 721,
+       "offsetLu": [
+        18.0,
+        19.2
+       ],
+       "loops": 2,
+       "scale": 1.028
+      }
+     ],
+     "hideUnitAtMs": 1198,
+     "anchorsLu": {
+      "fangTip": [
+       [
+        48.7,
+        26.7
+       ],
+       [
+        39.8,
+        7.1
+       ],
+       [
+        40.6,
+        -0.7
+       ],
+       [
+        46.7,
+        2.3
+       ],
+       [
+        54.2,
+        1.5
+       ],
+       [
+        49.7,
+        -0.7
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
      "sequence": [
       0,
       1,
       2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9
+      1
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      193,
+      156,
+      211,
+      165
      ],
-     "durationMs": 695,
-     "fx": [
-      {
-       "id": "fx.dust_poof",
-       "atMs": 465,
-       "offsetLu": [
-        0,
-        21.6
-       ],
-       "scale": 1.068
-      },
-      {
-       "id": "fx.ko_stars",
-       "atMs": 545,
-       "offsetLu": [
-        0,
-        33.0
-       ],
-       "loops": 2,
-       "scale": 1.033
-      }
-     ],
-     "hideUnitAtMs": 695,
+     "durationMs": 725,
+     "timing": "ready.medium",
+     "tempo": 0.919,
      "anchorsLu": {
       "fangTip": [
        [
-        49.2,
-        27.6
+        29.9,
+        7.2
        ],
        [
-        37.4,
-        32.6
+        32.3,
+        10.4
        ],
        [
-        31.2,
-        41.2
-       ],
-       [
-        27.1,
-        47.2
-       ],
-       [
-        33.1,
-        46.3
-       ],
-       [
-        27.0,
-        48.4
-       ],
-       [
-        32.4,
-        44.3
-       ],
-       [
-        31.4,
-        43.4
-       ],
-       [
-        31.2,
-        42.7
-       ],
-       [
-        30.2,
-        41.8
+        34.7,
+        14.0
        ]
       ]
      }

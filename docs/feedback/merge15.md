@@ -1220,3 +1220,123 @@ All three FIX items CONFIRMED. FIX 1: 40 of 80 held samurai never swing under th
 
 ### Orchestrator (2026-12-27)
 FIX 1-3 as written. This is the third time a held set-up has kept the samurai from fighting (push 19, push 21, now cut_brace), so add one shared helper for every scenario: a first-swing or openedOn pin that fails when the samurai do not engage the unit the scenario is about, and use it in each scenario's test. Put every bar in a pure function and test it just under and at its threshold. Take the nits. Your push 24 nits (2d677e69, 06c2d4cd) ride with this push. Push and write READY.
+
+## merge15 push 26 (c0e862bf, with push 25 0879f899) (REVIEW-M15, orchestrator's local review, 2026-12-27): FIX
+
+**Scope.** The merge15 commits not yet on main-ipy06f: push 25 (0879f899, decision a04268e7, reports 1ca9bac8 and a8e416fe), push 24's optional nits (2d677e69, 06c2d4cd) and push 26 (c0e862bf, decision 6a830755, report 12280a36). Main's merges into merge15 (acfc0a90 and earlier) are not reviewed again.
+
+**Setup.** A detached worktree of origin/main-ipy06f 5066ff8d and `git merge --no-ff 12280a36`. The only conflict was `docs/decisions.md` (main's "R5 release review fixes" against item 15's two new entries, both appended at the end). I kept both sides: the merge loses no line against either parent (+68 against main, +105 against merge15, 0 removed). Nothing else conflicted. The lockfile matches the orchestrator's check tree, so `node_modules` is linked entry by entry from the shared install. Probes live outside the tree. Every mutation was restored (`git status` clean after each run). The base for the default exploit run is the same worktree with `tools/` checked out at the merge's first parent and then restored, because the orchestrator's check tree had moved on to 9f443b3a. The worktree is removed.
+
+**What holds.**
+
+- **Every scenario's samurai now engage the unit the scenario is about.** My probe re-plays each set-up with `runLane`'s spawn logic and a read-only event hook. It records the first swing in the run, each samurai's first swing and target, and whether that swing would be a cut: it starts at a unit before any melee hit (range under 100) or stun lands on the samurai. Over seeds 1 to 20 its openings and fielded counts match `runLane`'s `openedBy` and `fielded` in every run of every scenario.
+
+  | Scenario | First swing in the run (seeds 1-3) | Samurai that swing | Open on the scenario's unit | Would cut | Die without a swing |
+  |---|---|---|---|---|---|
+  | bait arm | pike_pair on a samurai, tick 138 (samurai 150) | 80 of 80 | 60 on the pikes (3 a seed), 20 on the Spear | 63 | 0 |
+  | plain arm | stirrup_spear on a samurai, tick 132 (samurai 132) | 80 of 80 | 80 on the Spear | 80 | 0 |
+  | cut_charge (15 vs 5) | stirrup_spear, tick 222 (samurai 222) | 300 of 300 | 300 on a Spear | 300 | 0 |
+  | cut_brace (new) | naginata_sweeper, tick 273 (samurai 276) | 80 of 80 | 80 on a sweeper | 80 | 0 |
+  | cut_brace, push 25's hold | naginata_sweeper, tick 273 (samurai 476-551) | 40 of 80 | 40 | 37 | 40 |
+  | draw_reach | pike_pair, tick 24 (samurai 35) | 280 of 280 | 280 on the pikes | 263 | 0 |
+  | cut_shoot, Whistle Archer | whistle_archer on a pike, tick 95 (samurai 128-129) | 248 of 300 | 140 on an archer | 248 | 0 |
+  | cut_shoot, Pot Lobber | pot_lobber on a pike, tick 103 (samurai 129) | 288 of 300 | 191 on a lobber | 288 | 0 |
+
+  The pin each test uses (`tools/test/engage.ts`) passes in all 20 runs of every new set-up and fails in all 20 of push 25's `cut_brace` hold.
+- **The shared pin fails when the samurai cannot fight.** I mutated each set-up so its samurai could not engage, and each turns its scenario test red:
+  - `cutBraceSetup` back to push 25's hold turns the set-up pin red. With the test's set-up equality removed, `expectEngages` alone fails it: "cut_brace, run 1: foot_samurai engaged {"fielded":4,"opened":2,...}".
+  - `draw_reach` with the samurai held at p 850: "{"fielded":14,"opened":0}".
+  - `cut_shoot` with the samurai held at 440: "{"fielded":15,"opened":0}".
+  - The bait arms with the samurai held at 450: four tests red, the shared pin among them.
+  - `cut_charge` with both sides held: red.
+  - Also red: `engages` without the opened share, `openedBy` never counted (five tests) and `fielded` counted once a group.
+- **cut_bait is judged and printed in integer bp.** `cutBaitMet(on.bait.scoreBp)` compares the bait arm's truncated mean with 6,000. `baitVerdict` reads it with the gain's `inert` and `invalid` rules, and the tests cover 6,000, 5,999, `inert` and `invalid`. Today it reads 6,476 bp, `inert`, and the info row prints "cut_bait inert: the charger's side scores 64.8% in the bait arm" (nit 3 is about the display edge). The mutations `>` for `>=`, the plain arm's score and the off arm's score each turn a test red.
+- **The bars are pure functions, tested just under and at their thresholds.**
+  - `cutChargeMet`: 19 of 20 runs pass and 18 fail; 95 of 100 pass and 94 fail; the Heavy at 5,001 passes and 5,000 fails.
+  - `cutBaitMet`: 6,000 passes and 5,999 fails.
+  - `engages`: 7,500 against 7,501 and 6,666 against 6,667.
+  - `tellVerdict(0, 1, …)` is `invalid`.
+  - `scenarioRowVerdict` is the general branch of `g2Rows`, unchanged in behaviour: the old inline expression and the helper agree on every combination of `lostWhileInert`, `fired` and `pass`, suffix included.
+- **Push 25's mutations, repeated.** These are the same 29 changes, carried to the new code. For M5 the change now sits in `scenarioRowVerdict`. M16 is the bar's denominator in three readings (FIX 1). Each ran against six files: `shogunCutScenarios`, `shogunFirstCut`, `signatures.static`, `signatures2.job3`, `scenarios` and `shogunProxies` (58 tests).
+  - **20 turn red:** M1 to M10, M12 to M14, M22 and M24 to M29.
+  - **9 stay green:** M11, M15, M16, M17, M18, M19, M20, M21 and M23.
+  - Push 25 left 16 green. Seven of them now turn red: the G2 rule (M5), the Heavy-wins clause (M6), the bar at 950 (M7), `inert` before `invalid` (M9), `cut_charge` unheld (M8) and not charged (M27), and `cut_brace` without its screen (M14). Of push 25's "these matter" list, only the denominator (M16) is still green.
+  - The other eight green ones are the ones push 25 already called optional (nit 8).
+  - The report's nine named re-runs each turn a test red, as it says.
+- **Determinism and the inert state.**
+  - `cutCharge`, `cutBrace`, `baitCheck` and `runScenario` for `draw_reach`, `cut_shoot` with the Whistle Archer and `cut_shoot` with the Pot Lobber each give JSON-identical results twice.
+  - Two `exploits --signatures 2 --shogun` runs (`draw_hold` and `mono_draw`, `short.bronze`, 2 matches) are identical apart from the timing fields.
+  - No sim file emits `draw: true`, `drawCaught` or `drawSheathe`.
+  - Every reading is `inert` or not fired, and says so.
+  - Values are integers: `cutBaitBp`, `spoiledRunsBp` and the means are truncated, `braceCounts` rounds half up in integers (the same results as `Math.round` for positive values), and `counterScore` truncates (see nit 2).
+- **Switch off, nothing moves.**
+  - The default `exploits --mode smoke --matches 2` on the merge and on its base: identical JSON, 149 checks (17 pass, 76 fail, 56 info on both).
+  - `--signatures 2 --proxies flag_ball` has no `shogun` row.
+  - `--shogun` adds `info.shogun.bait`, `info.shogun.cut_charge` and `info.shogun.cut_brace` with the texts the report quotes.
+  - No file under `src/` or `tests/` changes.
+- **Gates on the merge.**
+  - `npm run typecheck`: both configs exit 0.
+  - `npx eslint .`: exit 0.
+  - `vitest run tools/test src/content`: 82 files, 1,628 tests passed.
+  - The full suite once, default timeout: 608 files. 606 passed and 1 was skipped. `src/sim/test/paths.test.ts` hit the 5 s timeout in one test, and it passes alone with `--testTimeout=60000` (33 of 33), so it is not a failure. That makes 11,704 tests passed and 3 skipped. The report's 11,688 is on acfc0a90; my base 5066ff8d has main's R5 fixes on top.
+  - `tools/test`: 47 files and 581 tests, as the report says. `shogunCutScenarios` has 17 tests and `shogunFirstCut` 15.
+  - Pins: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 and the Samurai build f4f0ebbb, unchanged.
+- **The report's and the decisions' numbers match my runs.**
+  - `cut_brace` 6,788 bp (67.9%) on both arms; push 25's hold 40 of 80 samurai swinging.
+  - `cut_charge` 0 of 20 runs and 0 of 60 swings, with the Heavy at 40.5% on both arms.
+  - `cut_bait` 64.8%.
+  - `draw_reach` 7,975; `cut_shoot` 3,302 and 4,415.
+  - The Samurai Age's G2: 58 rows, 50 pass and 8 fail, as before the truncation.
+  - Over 5 seeds: bait 4 of 4 swing (3 on the pikes), plain 4 of 4 on the Spear, `cut_charge` 15 of 15, `cut_brace` 4 of 4, `draw_reach` 14 of 14, and `cut_shoot` 12 or 13 of 15 swinging with 7 or 8 on an archer.
+  - No em dashes in any new line.
+
+### FIX 1: what feeds `cut_charge`'s bar, and `cut_bait`'s printed reading, can still break with every test green (S3)
+
+- **Where.**
+  - `cutCharge` in `tools/signatures/firstCut.ts`: the `spoiledRuns` filter (`r.chargeHits > 0 && r.chargeSpoiled >= r.chargeHits`) and the call `cutChargeMet(spoiledRuns, on.length, heavyOnBp)`.
+  - `baitInfoCheck` in `tools/exploits.ts`.
+  - The tests `tools/test/shogunCutScenarios.test.ts` and `tools/test/shogunProxies.test.ts`.
+- **Problem.**
+  - Push 25 FIX 3 named the bar's denominator as a guard that could not fail (M16, "the share over seeds instead of charge swings"). The orchestrator listed "the 95% threshold and its denominator" among the items to close.
+  - Push 26 made `cutChargeMet` pure and tested its threshold. But its inputs, which runs count as spoiled and over how many, are still computed inline in `cutCharge`. While the cut is inert, `cutCharge` only ever sees zero spoils, so nothing exercises them.
+  - Push 25 FIX 2 asked for `cut_bait` to be printed in the info row. It is printed, but the only info-row test checks `toContain('inert')`, and the gain part of the row already contains that.
+- **Evidence.** Each of these stays green on the six files above:
+  - M16a: `cutChargeMet(spoiledRuns, Math.max(1, chargeSwings), heavyOnBp)`. Once the cut fires, 20 runs over 60 charge swings can never reach 95%, so the row could never pass.
+  - M16b: a run counts as spoiled with any one spoil (`r.chargeSpoiled > 0`).
+  - M16c: judged on the per-swing share again (`cutChargeMet(spoiled, chargeSwings, heavyOnBp)`). This silently undoes push 26's own nit 1, the per-run reading.
+  - N5: the info row drops `cut_bait`'s verdict and score.
+  - N5b: the row prints the gain's verdict as `cut_bait`'s.
+- **Fix.**
+  - Read the runs in a pure function, for example `spoiledRunsOf(runs: Pick<LaneRun, 'chargeHits' | 'chargeSpoiled'>[])`, or let `cutChargeMet` take the runs. Call it from `cutCharge`.
+  - Test it on synthetic runs:
+    - 19 runs of 3 of 3 and one of 2 of 3 pass;
+    - 18 and 2 fail;
+    - a run with 2 of 3 spoiled does not count;
+    - a run with no charge swing does not count;
+    - the share is over runs, not over swings.
+  - In the bait info-row test, check that the row contains `cut_bait inert` and the bait arm's score (`64.8%`, or `fmtNum(b.cutBaitBp / 100, 1)` from `baitCheck`).
+
+### Nits
+
+1. **Two docstrings still describe the per-swing bar.** The `firstCut.ts` module doc says "Bar: a cut spoils ≥ 95% of the charge swings (`LaneRun.chargeSpoiled`) while the Heavy still wins". The `cutTellInfoChecks` doc in `exploits.ts` says "bar: ≥ 95% of the charge swings spoiled". The code, the info row and the decisions judge per run.
+2. **The `counterScore` truncation reaches every lane kind, not only the First Cut kinds.** For example `front` goes from 3,067.2 to 3,067 and `overrun` from 7,182.8 to 7,182. The decisions' "truncation cannot move a verdict across the bar" holds for a single value against an integer bar (`>= 6000`). It does not strictly hold for the take rows (`kindTake`: Overrun's ≤ 2 points, Focus), where the difference of two truncated means can move by 1 bp at the bar. No verdict moves today: the Samurai G2 is 50 pass and 8 fail as before, and the default exploit run is identical. A sentence in the decisions would make the claim exact.
+3. **The print can contradict the verdict at the edge.** `fmtNum(bp / 100, 1)` prints 5,995 to 5,999 bp as "60.0%", which would sit beside "cut_bait fail" under "≥ 60%". Truncating the printed value to one decimal avoids that. Optional.
+4. **`g2Rows` could stop calling `scenarioRowVerdict` without a test noticing.** I inlined drop 2's rule in its place (M5b) and every test stayed green. Push 25 accepted the pure helper as the fix, so this is optional: one `g2Rows` row on the Samurai Age (8 to 13 s here) would pin the call.
+5. **`cut_shoot` over 20 seeds.** The decisions' "12 or 13 of 15 swing and 7 or 8 open on an archer in the inert trace" is seeds 1 to 5. Over seeds 1 to 20 it is 12 or 13 swinging and 6 to 8 on an archer (seeds 16 and 18: 6 of 12). The pin's 40% still holds with room: the lowest share is 50%.
+6. **`cut_brace`'s Heavies.**
+   - 20 of the 40 Stirrup Spears swing, all at a sweeper. The other 20 die to the sweepers at ticks 380 to 383 without a swing, and no charge swing happens.
+   - The cause is the Anti-heavy's reach (30 against 18) and sweep against a Heavy walking in, not a hold. So the row still asks 4.10's question.
+   - A line in the docstring would stop the next reader from taking it for push 25's mistake.
+7. **The Pot Lobber's G2 row now prints 44.1%** (4,415 bp after truncation). The report's push 25 section still says 44.2%. Trivial.
+8. **Still green and invisible while the cut is inert, as in push 25 (optional).**
+   - M11, M17, M18 and M19: the spoil counting details.
+   - M20 and M21: the control arms without `draw.off`. They would read `invalid` once the cut fires.
+   - M15: `draw_reach`'s p as a literal.
+   - M23: `cut_shoot` scoring the screens.
+9. **Optional: a negative self-test for the shared pin.** For example, push 25's `cut_brace` hold must fail `engages`, so the guard itself is guarded. My N1b run shows it fails today.
+
+### Verification (orchestrator, adversarial verifier)
+FIX 1 CONFIRMED: with the cut inert, the inputs to cutChargeMet never affect a tested value; mutations (a)-(e) of the spoiled-run count and the cut_bait print all stay green.
+
+### Orchestrator (2026-12-27)
+The big items of push 25 are fixed (every scenario engages, the shared pin fails when it should, cut_bait judged, bars pure). FIX 1 as written: read the runs in a pure function tested on synthetic runs, and assert the cut_bait part of the info row. Take the nits (the two per-swing docstrings, the truncation claim's scope, the 60.0% print, a negative self-test for the pin, the cut_brace Heavies docstring). Note: main-ipy06f is in a release freeze for R5; your next push will be reviewed, and merged after R5 ships.

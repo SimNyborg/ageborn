@@ -2,18 +2,18 @@
  "frames": {
   "minotaur_idle_00": {
    "frame": {
-    "x": 738,
-    "y": 137,
-    "w": 89,
-    "h": 130
+    "x": 920,
+    "y": 273,
+    "w": 90,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 148,
-    "y": 140,
-    "w": 89,
-    "h": 130
+    "y": 141,
+    "w": 90,
+    "h": 129
    },
    "sourceSize": {
     "w": 359,
@@ -26,17 +26,17 @@
   },
   "minotaur_idle_00_team": {
    "frame": {
-    "x": 1808,
-    "y": 223,
-    "w": 63,
+    "x": 1837,
+    "y": 369,
+    "w": 64,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
+    "x": 155,
     "y": 181,
-    "w": 63,
+    "w": 64,
     "h": 69
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "minotaur_idle_01": {
    "frame": {
-    "x": 727,
-    "y": 278,
-    "w": 90,
-    "h": 130
+    "x": 743,
+    "y": 2,
+    "w": 88,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 140,
-    "w": 90,
-    "h": 130
+    "x": 148,
+    "y": 136,
+    "w": 88,
+    "h": 133
    },
    "sourceSize": {
     "w": 359,
@@ -74,16 +74,16 @@
   },
   "minotaur_idle_01_team": {
    "frame": {
-    "x": 1668,
-    "y": 77,
+    "x": 1683,
+    "y": 118,
     "w": 63,
     "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 179,
+    "x": 155,
+    "y": 178,
     "w": 63,
     "h": 70
    },
@@ -98,18 +98,18 @@
   },
   "minotaur_idle_02": {
    "frame": {
-    "x": 572,
+    "x": 560,
     "y": 2,
-    "w": 106,
-    "h": 135
+    "w": 86,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 133,
-    "w": 106,
-    "h": 135
+    "y": 131,
+    "w": 86,
+    "h": 137
    },
    "sourceSize": {
     "w": 359,
@@ -122,16 +122,16 @@
   },
   "minotaur_idle_02_team": {
    "frame": {
-    "x": 1666,
-    "y": 185,
+    "x": 1272,
+    "y": 2,
     "w": 61,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 176,
+    "x": 156,
+    "y": 175,
     "w": 61,
     "h": 71
    },
@@ -146,18 +146,18 @@
   },
   "minotaur_idle_03": {
    "frame": {
-    "x": 448,
-    "y": 146,
-    "w": 102,
-    "h": 138
+    "x": 824,
+    "y": 139,
+    "w": 88,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 130,
-    "w": 102,
-    "h": 138
+    "y": 136,
+    "w": 88,
+    "h": 133
    },
    "sourceSize": {
     "w": 359,
@@ -170,15 +170,63 @@
   },
   "minotaur_idle_03_team": {
    "frame": {
-    "x": 68,
-    "y": 333,
+    "x": 1689,
+    "y": 266,
+    "w": 62,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 178,
+    "w": 62,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_idle_04": {
+   "frame": {
+    "x": 456,
+    "y": 147,
+    "w": 105,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 150,
+    "y": 128,
+    "w": 105,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_idle_04_team": {
+   "frame": {
+    "x": 310,
+    "y": 355,
     "w": 61,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
+    "x": 157,
     "y": 174,
     "w": 61,
     "h": 72
@@ -192,68 +240,20 @@
     "y": 0.85479
    }
   },
-  "minotaur_idle_04": {
-   "frame": {
-    "x": 554,
-    "y": 142,
-    "w": 87,
-    "h": 136
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 148,
-    "y": 132,
-    "w": 87,
-    "h": 136
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 303
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.85479
-   }
-  },
-  "minotaur_idle_04_team": {
-   "frame": {
-    "x": 1663,
-    "y": 2,
-    "w": 62,
-    "h": 71
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 155,
-    "y": 176,
-    "w": 62,
-    "h": 71
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 303
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.85479
-   }
-  },
   "minotaur_idle_05": {
    "frame": {
-    "x": 645,
-    "y": 141,
-    "w": 89,
-    "h": 133
+    "x": 916,
+    "y": 138,
+    "w": 88,
+    "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 137,
-    "w": 89,
-    "h": 133
+    "x": 149,
+    "y": 139,
+    "w": 88,
+    "h": 131
    },
    "sourceSize": {
     "w": 359,
@@ -266,15 +266,15 @@
   },
   "minotaur_idle_05_team": {
    "frame": {
-    "x": 1868,
-    "y": 148,
+    "x": 1891,
+    "y": 221,
     "w": 63,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
+    "x": 156,
     "y": 180,
     "w": 63,
     "h": 69
@@ -290,8 +290,8 @@
   },
   "minotaur_walk_00": {
    "frame": {
-    "x": 1269,
-    "y": 241,
+    "x": 1595,
+    "y": 2,
     "w": 105,
     "h": 112
    },
@@ -314,8 +314,8 @@
   },
   "minotaur_walk_00_team": {
    "frame": {
-    "x": 1729,
-    "y": 2,
+    "x": 1705,
+    "y": 340,
     "w": 62,
     "h": 70
    },
@@ -338,8 +338,8 @@
   },
   "minotaur_walk_01": {
    "frame": {
-    "x": 1270,
-    "y": 2,
+    "x": 1578,
+    "y": 123,
     "w": 101,
     "h": 115
    },
@@ -362,8 +362,8 @@
   },
   "minotaur_walk_01_team": {
    "frame": {
-    "x": 1938,
-    "y": 75,
+    "x": 1906,
+    "y": 294,
     "w": 62,
     "h": 69
    },
@@ -386,8 +386,8 @@
   },
   "minotaur_walk_02": {
    "frame": {
-    "x": 831,
-    "y": 135,
+    "x": 1242,
+    "y": 243,
     "w": 104,
     "h": 123
    },
@@ -410,8 +410,8 @@
   },
   "minotaur_walk_02_team": {
    "frame": {
-    "x": 1737,
-    "y": 225,
+    "x": 1756,
+    "y": 150,
     "w": 67,
     "h": 69
    },
@@ -434,8 +434,8 @@
   },
   "minotaur_walk_03": {
    "frame": {
-    "x": 934,
-    "y": 262,
+    "x": 1254,
+    "y": 116,
     "w": 103,
     "h": 122
    },
@@ -458,8 +458,8 @@
   },
   "minotaur_walk_03_team": {
    "frame": {
-    "x": 1937,
-    "y": 2,
+    "x": 1960,
+    "y": 75,
     "w": 65,
     "h": 69
    },
@@ -482,8 +482,8 @@
   },
   "minotaur_walk_04": {
    "frame": {
-    "x": 271,
-    "y": 299,
+    "x": 1145,
+    "y": 116,
     "w": 105,
     "h": 123
    },
@@ -506,8 +506,8 @@
   },
   "minotaur_walk_04_team": {
    "frame": {
-    "x": 1801,
-    "y": 75,
+    "x": 1821,
+    "y": 223,
     "w": 66,
     "h": 69
    },
@@ -530,8 +530,8 @@
   },
   "minotaur_walk_05": {
    "frame": {
-    "x": 1160,
-    "y": 244,
+    "x": 1469,
+    "y": 241,
     "w": 105,
     "h": 116
    },
@@ -554,8 +554,8 @@
   },
   "minotaur_walk_05_team": {
    "frame": {
-    "x": 1731,
-    "y": 151,
+    "x": 1755,
+    "y": 266,
     "w": 62,
     "h": 70
    },
@@ -578,8 +578,8 @@
   },
   "minotaur_walk_06": {
    "frame": {
-    "x": 1378,
-    "y": 241,
+    "x": 1578,
+    "y": 242,
     "w": 107,
     "h": 111
    },
@@ -602,8 +602,8 @@
   },
   "minotaur_walk_06_team": {
    "frame": {
-    "x": 1935,
-    "y": 148,
+    "x": 1958,
+    "y": 221,
     "w": 62,
     "h": 69
    },
@@ -626,8 +626,8 @@
   },
   "minotaur_walk_07": {
    "frame": {
-    "x": 1014,
-    "y": 2,
+    "x": 1350,
+    "y": 242,
     "w": 115,
     "h": 117
    },
@@ -650,7 +650,7 @@
   },
   "minotaur_walk_07_team": {
    "frame": {
-    "x": 1795,
+    "x": 1771,
     "y": 2,
     "w": 68,
     "h": 69
@@ -674,8 +674,8 @@
   },
   "minotaur_walk_08": {
    "frame": {
-    "x": 1041,
-    "y": 250,
+    "x": 1361,
+    "y": 2,
     "w": 115,
     "h": 117
    },
@@ -698,8 +698,8 @@
   },
   "minotaur_walk_08_team": {
    "frame": {
-    "x": 1797,
-    "y": 150,
+    "x": 1816,
+    "y": 75,
     "w": 67,
     "h": 69
    },
@@ -722,8 +722,8 @@
   },
   "minotaur_walk_09": {
    "frame": {
-    "x": 1112,
-    "y": 123,
+    "x": 1480,
+    "y": 2,
     "w": 111,
     "h": 117
    },
@@ -746,8 +746,8 @@
   },
   "minotaur_walk_09_team": {
    "frame": {
-    "x": 1766,
-    "y": 298,
+    "x": 1837,
+    "y": 296,
     "w": 65,
     "h": 69
    },
@@ -770,8 +770,8 @@
   },
   "minotaur_attack_00": {
    "frame": {
-    "x": 682,
-    "y": 2,
+    "x": 824,
+    "y": 276,
     "w": 92,
     "h": 131
    },
@@ -794,8 +794,8 @@
   },
   "minotaur_attack_00_team": {
    "frame": {
-    "x": 1871,
-    "y": 75,
+    "x": 1897,
+    "y": 148,
     "w": 63,
     "h": 69
    },
@@ -818,8 +818,8 @@
   },
   "minotaur_attack_01": {
    "frame": {
-    "x": 1375,
-    "y": 2,
+    "x": 1115,
+    "y": 246,
     "w": 123,
     "h": 114
    },
@@ -842,8 +842,8 @@
   },
   "minotaur_attack_01_team": {
    "frame": {
-    "x": 1875,
-    "y": 221,
+    "x": 1972,
+    "y": 294,
     "w": 68,
     "h": 68
    },
@@ -866,8 +866,8 @@
   },
   "minotaur_attack_02": {
    "frame": {
-    "x": 152,
-    "y": 159,
+    "x": 265,
+    "y": 2,
     "w": 115,
     "h": 150
    },
@@ -890,8 +890,8 @@
   },
   "minotaur_attack_02_team": {
    "frame": {
-    "x": 1534,
-    "y": 110,
+    "x": 687,
+    "y": 352,
     "w": 63,
     "h": 71
    },
@@ -938,8 +938,8 @@
   },
   "minotaur_attack_03_team": {
    "frame": {
-    "x": 1632,
-    "y": 335,
+    "x": 1506,
+    "y": 361,
     "w": 62,
     "h": 73
    },
@@ -986,8 +986,8 @@
   },
   "minotaur_attack_04_team": {
    "frame": {
-    "x": 1735,
-    "y": 76,
+    "x": 1771,
+    "y": 340,
     "w": 62,
     "h": 70
    },
@@ -1010,8 +1010,8 @@
   },
   "minotaur_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 176,
+    "x": 160,
+    "y": 284,
     "w": 146,
     "h": 153
    },
@@ -1034,8 +1034,8 @@
   },
   "minotaur_attack_05_team": {
    "frame": {
-    "x": 197,
-    "y": 313,
+    "x": 375,
+    "y": 355,
     "w": 67,
     "h": 71
    },
@@ -1058,8 +1058,8 @@
   },
   "minotaur_attack_06": {
    "frame": {
-    "x": 1502,
-    "y": 2,
+    "x": 2,
+    "y": 176,
     "w": 157,
     "h": 104
    },
@@ -1082,8 +1082,8 @@
   },
   "minotaur_attack_06_team": {
    "frame": {
-    "x": 1269,
-    "y": 357,
+    "x": 1180,
+    "y": 370,
     "w": 71,
     "h": 65
    },
@@ -1106,8 +1106,8 @@
   },
   "minotaur_attack_07": {
    "frame": {
-    "x": 1388,
-    "y": 120,
+    "x": 310,
+    "y": 242,
     "w": 142,
     "h": 109
    },
@@ -1130,8 +1130,8 @@
   },
   "minotaur_attack_07_team": {
    "frame": {
-    "x": 1867,
-    "y": 2,
+    "x": 1827,
+    "y": 148,
     "w": 66,
     "h": 69
    },
@@ -1154,8 +1154,8 @@
   },
   "minotaur_attack_08": {
    "frame": {
-    "x": 874,
-    "y": 2,
+    "x": 456,
+    "y": 291,
     "w": 136,
     "h": 122
    },
@@ -1178,8 +1178,8 @@
   },
   "minotaur_attack_08_team": {
    "frame": {
-    "x": 1601,
-    "y": 110,
+    "x": 754,
+    "y": 352,
     "w": 63,
     "h": 71
    },
@@ -1202,8 +1202,8 @@
   },
   "minotaur_attack_09": {
    "frame": {
-    "x": 448,
-    "y": 288,
+    "x": 650,
+    "y": 2,
     "w": 89,
     "h": 134
    },
@@ -1226,8 +1226,8 @@
   },
   "minotaur_attack_09_team": {
    "frame": {
-    "x": 1835,
-    "y": 296,
+    "x": 1964,
+    "y": 148,
     "w": 62,
     "h": 69
    },
@@ -1250,18 +1250,18 @@
   },
   "minotaur_hit_00": {
    "frame": {
-    "x": 778,
+    "x": 835,
     "y": 2,
-    "w": 92,
-    "h": 129
+    "w": 87,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 142,
-    "y": 143,
-    "w": 92,
-    "h": 129
+    "y": 139,
+    "w": 87,
+    "h": 132
    },
    "sourceSize": {
     "w": 359,
@@ -1274,18 +1274,18 @@
   },
   "minotaur_hit_00_team": {
    "frame": {
-    "x": 1344,
-    "y": 357,
+    "x": 1887,
+    "y": 73,
     "w": 69,
-    "h": 65
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 188,
+    "x": 148,
+    "y": 186,
     "w": 69,
-    "h": 65
+    "h": 66
    },
    "sourceSize": {
     "w": 359,
@@ -1298,18 +1298,18 @@
   },
   "minotaur_hit_01": {
    "frame": {
-    "x": 480,
+    "x": 384,
     "y": 2,
-    "w": 88,
-    "h": 136
+    "w": 82,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 143,
-    "y": 137,
-    "w": 88,
-    "h": 136
+    "x": 140,
+    "y": 131,
+    "w": 82,
+    "h": 141
    },
    "sourceSize": {
     "w": 359,
@@ -1322,18 +1322,18 @@
   },
   "minotaur_hit_01_team": {
    "frame": {
-    "x": 1947,
-    "y": 221,
+    "x": 1960,
+    "y": 2,
     "w": 66,
-    "h": 67
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 151,
-    "y": 186,
+    "x": 147,
+    "y": 183,
     "w": 66,
-    "h": 67
+    "h": 69
    },
    "sourceSize": {
     "w": 359,
@@ -1346,18 +1346,18 @@
   },
   "minotaur_hit_02": {
    "frame": {
-    "x": 361,
-    "y": 151,
-    "w": 83,
-    "h": 141
+    "x": 470,
+    "y": 2,
+    "w": 86,
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 130,
-    "w": 83,
-    "h": 141
+    "x": 145,
+    "y": 133,
+    "w": 86,
+    "h": 138
    },
    "sourceSize": {
     "w": 359,
@@ -1370,18 +1370,18 @@
   },
   "minotaur_hit_02_team": {
    "frame": {
-    "x": 133,
-    "y": 333,
-    "w": 60,
-    "h": 72
+    "x": 1750,
+    "y": 76,
+    "w": 62,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 178,
-    "w": 60,
-    "h": 72
+    "x": 153,
+    "y": 180,
+    "w": 62,
+    "h": 70
    },
    "sourceSize": {
     "w": 359,
@@ -1394,18 +1394,18 @@
   },
   "minotaur_hit_03": {
    "frame": {
-    "x": 633,
-    "y": 282,
-    "w": 90,
-    "h": 133
+    "x": 1014,
+    "y": 246,
+    "w": 97,
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 136,
-    "w": 90,
-    "h": 133
+    "x": 147,
+    "y": 142,
+    "w": 97,
+    "h": 127
    },
    "sourceSize": {
     "w": 359,
@@ -1418,18 +1418,18 @@
   },
   "minotaur_hit_03_team": {
    "frame": {
-    "x": 2,
-    "y": 333,
-    "w": 62,
-    "h": 72
+    "x": 1704,
+    "y": 2,
+    "w": 63,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 155,
-    "y": 176,
-    "w": 62,
-    "h": 72
+    "y": 179,
+    "w": 63,
+    "h": 70
    },
    "sourceSize": {
     "w": 359,
@@ -1442,17 +1442,17 @@
   },
   "minotaur_hit_04": {
    "frame": {
-    "x": 541,
-    "y": 288,
-    "w": 88,
+    "x": 596,
+    "y": 237,
+    "w": 87,
     "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
+    "x": 149,
     "y": 135,
-    "w": 88,
+    "w": 87,
     "h": 134
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "minotaur_hit_04_team": {
    "frame": {
-    "x": 1698,
-    "y": 334,
-    "w": 64,
+    "x": 1689,
+    "y": 192,
+    "w": 63,
     "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
+    "x": 155,
     "y": 178,
-    "w": 64,
+    "w": 63,
     "h": 70
    },
    "sourceSize": {
@@ -1490,18 +1490,18 @@
   },
   "minotaur_die_00": {
    "frame": {
-    "x": 821,
-    "y": 271,
-    "w": 109,
-    "h": 126
+    "x": 926,
+    "y": 2,
+    "w": 103,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
+    "x": 123,
     "y": 138,
-    "w": 109,
-    "h": 126
+    "w": 103,
+    "h": 130
    },
    "sourceSize": {
     "w": 359,
@@ -1514,18 +1514,18 @@
   },
   "minotaur_die_00_team": {
    "frame": {
-    "x": 1417,
-    "y": 356,
-    "w": 67,
-    "h": 65
+    "x": 1255,
+    "y": 370,
+    "w": 71,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 182,
-    "w": 67,
-    "h": 65
+    "x": 149,
+    "y": 187,
+    "w": 71,
+    "h": 63
    },
    "sourceSize": {
     "w": 359,
@@ -1538,18 +1538,18 @@
   },
   "minotaur_die_01": {
    "frame": {
-    "x": 265,
+    "x": 1033,
     "y": 2,
-    "w": 98,
-    "h": 145
+    "w": 108,
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
-    "y": 137,
-    "w": 98,
-    "h": 145
+    "x": 153,
+    "y": 141,
+    "w": 108,
+    "h": 127
    },
    "sourceSize": {
     "w": 359,
@@ -1562,18 +1562,18 @@
   },
   "minotaur_die_01_team": {
    "frame": {
-    "x": 1567,
-    "y": 335,
-    "w": 61,
-    "h": 75
+    "x": 1638,
+    "y": 357,
+    "w": 63,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 175,
-    "w": 61,
-    "h": 75
+    "x": 159,
+    "y": 178,
+    "w": 63,
+    "h": 72
    },
    "sourceSize": {
     "w": 359,
@@ -1586,18 +1586,18 @@
   },
   "minotaur_die_02": {
    "frame": {
-    "x": 271,
-    "y": 151,
-    "w": 86,
-    "h": 144
+    "x": 687,
+    "y": 237,
+    "w": 133,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 122,
-    "w": 86,
-    "h": 144
+    "x": 151,
+    "y": 151,
+    "w": 133,
+    "h": 111
    },
    "sourceSize": {
     "w": 359,
@@ -1610,18 +1610,18 @@
   },
   "minotaur_die_02_team": {
    "frame": {
-    "x": 1666,
-    "y": 260,
-    "w": 67,
-    "h": 70
+    "x": 1350,
+    "y": 363,
+    "w": 76,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 177,
-    "w": 67,
-    "h": 70
+    "x": 162,
+    "y": 178,
+    "w": 76,
+    "h": 75
    },
    "sourceSize": {
     "w": 359,
@@ -1634,18 +1634,18 @@
   },
   "minotaur_die_03": {
    "frame": {
-    "x": 367,
-    "y": 2,
-    "w": 109,
-    "h": 140
+    "x": 163,
+    "y": 159,
+    "w": 144,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 133,
-    "w": 109,
-    "h": 140
+    "x": 160,
+    "y": 178,
+    "w": 144,
+    "h": 79
    },
    "sourceSize": {
     "w": 359,
@@ -1658,18 +1658,18 @@
   },
   "minotaur_die_03_team": {
    "frame": {
-    "x": 1489,
-    "y": 335,
-    "w": 74,
-    "h": 77
+    "x": 1430,
+    "y": 363,
+    "w": 72,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 185,
-    "w": 74,
-    "h": 77
+    "x": 177,
+    "y": 182,
+    "w": 72,
+    "h": 73
    },
    "sourceSize": {
     "w": 359,
@@ -1682,18 +1682,18 @@
   },
   "minotaur_die_04": {
    "frame": {
-    "x": 1133,
-    "y": 2,
-    "w": 133,
-    "h": 116
+    "x": 311,
+    "y": 156,
+    "w": 136,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 178,
-    "w": 133,
-    "h": 116
+    "x": 164,
+    "y": 197,
+    "w": 136,
+    "h": 72
    },
    "sourceSize": {
     "w": 359,
@@ -1706,18 +1706,18 @@
   },
   "minotaur_die_04_team": {
    "frame": {
-    "x": 380,
-    "y": 296,
-    "w": 61,
-    "h": 77
+    "x": 1482,
+    "y": 123,
+    "w": 65,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 211,
-    "w": 61,
-    "h": 77
+    "x": 186,
+    "y": 199,
+    "w": 65,
+    "h": 70
    },
    "sourceSize": {
     "w": 359,
@@ -1730,18 +1730,18 @@
   },
   "minotaur_die_05": {
    "frame": {
-    "x": 1489,
-    "y": 233,
-    "w": 173,
-    "h": 98
+    "x": 2,
+    "y": 284,
+    "w": 154,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 80,
-    "y": 178,
-    "w": 173,
-    "h": 98
+    "x": 160,
+    "y": 203,
+    "w": 154,
+    "h": 70
    },
    "sourceSize": {
     "w": 359,
@@ -1754,18 +1754,18 @@
   },
   "minotaur_die_05_team": {
    "frame": {
-    "x": 1964,
-    "y": 361,
-    "w": 77,
-    "h": 59
+    "x": 596,
+    "y": 375,
+    "w": 79,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 210,
-    "w": 77,
-    "h": 59
+    "x": 185,
+    "y": 209,
+    "w": 79,
+    "h": 63
    },
    "sourceSize": {
     "w": 359,
@@ -1778,18 +1778,18 @@
   },
   "minotaur_die_06": {
    "frame": {
-    "x": 939,
-    "y": 128,
-    "w": 169,
-    "h": 118
+    "x": 565,
+    "y": 143,
+    "w": 135,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 183,
-    "w": 169,
-    "h": 118
+    "x": 173,
+    "y": 185,
+    "w": 135,
+    "h": 90
    },
    "sourceSize": {
     "w": 359,
@@ -1802,18 +1802,18 @@
   },
   "minotaur_die_06_team": {
    "frame": {
-    "x": 1947,
-    "y": 292,
-    "w": 69,
-    "h": 65
+    "x": 1905,
+    "y": 369,
+    "w": 64,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 214,
-    "w": 69,
-    "h": 65
+    "x": 192,
+    "y": 202,
+    "w": 64,
+    "h": 69
    },
    "sourceSize": {
     "w": 359,
@@ -1826,18 +1826,18 @@
   },
   "minotaur_die_07": {
    "frame": {
-    "x": 1227,
-    "y": 122,
-    "w": 157,
-    "h": 115
+    "x": 2,
+    "y": 358,
+    "w": 145,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 186,
-    "w": 157,
-    "h": 115
+    "x": 171,
+    "y": 193,
+    "w": 145,
+    "h": 80
    },
    "sourceSize": {
     "w": 359,
@@ -1850,18 +1850,162 @@
   },
   "minotaur_die_07_team": {
    "frame": {
-    "x": 1901,
-    "y": 361,
-    "w": 59,
-    "h": 61
+    "x": 1843,
+    "y": 2,
+    "w": 69,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 215,
-    "w": 59,
-    "h": 61
+    "x": 193,
+    "y": 205,
+    "w": 69,
+    "h": 67
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_00": {
+   "frame": {
+    "x": 1008,
+    "y": 136,
+    "w": 128,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 149,
+    "y": 166,
+    "w": 128,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_00_team": {
+   "frame": {
+    "x": 743,
+    "y": 139,
+    "w": 64,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 158,
+    "y": 181,
+    "w": 64,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_01": {
+   "frame": {
+    "x": 1145,
+    "y": 2,
+    "w": 123,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 148,
+    "y": 161,
+    "w": 123,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_01_team": {
+   "frame": {
+    "x": 1572,
+    "y": 361,
+    "w": 62,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 157,
+    "y": 178,
+    "w": 62,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_02": {
+   "frame": {
+    "x": 1361,
+    "y": 123,
+    "w": 117,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 148,
+    "y": 156,
+    "w": 117,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 303
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.85479
+   }
+  },
+  "minotaur_ready_02_team": {
+   "frame": {
+    "x": 1115,
+    "y": 364,
+    "w": 61,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 175,
+    "w": 61,
+    "h": 74
    },
    "sourceSize": {
     "w": 359,
@@ -1878,17 +2022,23 @@
    "minotaur_idle_00",
    "minotaur_idle_01",
    "minotaur_idle_02",
+   "minotaur_idle_01",
+   "minotaur_idle_00",
    "minotaur_idle_03",
    "minotaur_idle_04",
-   "minotaur_idle_05"
+   "minotaur_idle_05",
+   "minotaur_idle_03"
   ],
   "idle_team": [
    "minotaur_idle_00_team",
    "minotaur_idle_01_team",
    "minotaur_idle_02_team",
+   "minotaur_idle_01_team",
+   "minotaur_idle_00_team",
    "minotaur_idle_03_team",
    "minotaur_idle_04_team",
-   "minotaur_idle_05_team"
+   "minotaur_idle_05_team",
+   "minotaur_idle_03_team"
   ],
   "walk": [
    "minotaur_walk_00",
@@ -1959,30 +2109,38 @@
   "die": [
    "minotaur_die_00",
    "minotaur_die_01",
-   "minotaur_die_01",
    "minotaur_die_02",
    "minotaur_die_03",
    "minotaur_die_04",
-   "minotaur_die_04",
-   "minotaur_die_05",
    "minotaur_die_05",
    "minotaur_die_06",
-   "minotaur_die_06",
+   "minotaur_die_07",
+   "minotaur_die_07",
    "minotaur_die_07"
   ],
   "die_team": [
    "minotaur_die_00_team",
    "minotaur_die_01_team",
-   "minotaur_die_01_team",
    "minotaur_die_02_team",
    "minotaur_die_03_team",
    "minotaur_die_04_team",
-   "minotaur_die_04_team",
-   "minotaur_die_05_team",
    "minotaur_die_05_team",
    "minotaur_die_06_team",
-   "minotaur_die_06_team",
+   "minotaur_die_07_team",
+   "minotaur_die_07_team",
    "minotaur_die_07_team"
+  ],
+  "ready": [
+   "minotaur_ready_00",
+   "minotaur_ready_01",
+   "minotaur_ready_02",
+   "minotaur_ready_01"
+  ],
+  "ready_team": [
+   "minotaur_ready_00_team",
+   "minotaur_ready_01_team",
+   "minotaur_ready_02_team",
+   "minotaur_ready_01_team"
   ]
  },
  "meta": {
@@ -1992,14 +2150,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2048,
-   "h": 424
+   "h": 440
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.minotaur",
    "name": "Minotaur",
    "heightLu": 94,
-   "widthLu": 65.9,
+   "widthLu": 67.1,
    "pxPerLu": 1.23,
    "feetPx": [
     187.0,
@@ -2026,44 +2184,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      367,
+      257,
+      459,
+      321,
+      358,
+      257,
+      422,
+      238,
+      330
      ],
-     "durationMs": 900,
+     "durationMs": 3009,
+     "timing": "idle.medium",
+     "tempo": 0.917,
      "anchorsLu": {
       "axeTip": [
        [
-        17.0,
+        17.3,
         79.7
        ],
        [
-        17.7,
-        80.5
+        16.6,
+        84.1
        ],
        [
-        18.9,
-        83.8
+        17.1,
+        87.9
        ],
        [
-        19.3,
-        86.4
+        19.7,
+        81.8
        ],
        [
-        18.7,
-        85.6
+        21.0,
+        84.9
        ],
        [
-        17.5,
-        82.2
+        19.4,
+        79.8
        ]
       ]
      }
@@ -2258,34 +2424,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      46,
+      77,
+      61,
+      61,
+      72
      ],
-     "durationMs": 310,
+     "durationMs": 317,
+     "timing": "hit.medium",
+     "tempo": 1.022,
      "anchorsLu": {
       "axeTip": [
        [
-        11.4,
-        72.0
+        4.3,
+        75.3
        ],
        [
-        8.8,
-        75.7
+        -1.2,
+        81.2
        ],
        [
-        12.3,
-        86.1
+        9.7,
+        83.4
        ],
        [
-        18.9,
-        84.4
+        21.5,
+        79.8
        ],
        [
-        17.7,
-        83.1
+        17.5,
+        83.2
        ]
       ]
      }
@@ -2296,87 +2464,123 @@
      "sequence": [
       0,
       1,
-      1,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
-      6,
+      7,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
-      90,
-      90,
-      100,
-      100,
-      110
+      59,
+      75,
+      86,
+      75,
+      64,
+      54,
+      48,
+      91,
+      107,
+      123
      ],
-     "durationMs": 990,
+     "durationMs": 782,
+     "timing": "die.d1.trip",
+     "tempo": 1.073,
+     "contactStep": 5,
+     "maxTurnDeg": 24.0,
+     "groundAtMs": 359,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 359,
        "offsetLu": [
-        0,
-        33.8
+        26.2,
+        13.2
        ],
-       "scale": 0.824
+       "scale": 0.839
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 501,
        "offsetLu": [
-        0,
-        51.7
+        26.2,
+        28.2
        ],
        "loops": 2,
-       "scale": 0.908
+       "scale": 0.916
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 782,
      "anchorsLu": {
       "axeTip": [
        [
-        -16.1,
-        77.9
+        -17.7,
+        74.8
        ],
        [
-        -0.7,
-        89.7
+        8.0,
+        86.2
        ],
        [
-        -49.5,
-        50.0
+        14.1,
+        79.8
        ],
        [
-        -49.6,
-        8.8
+        27.1,
+        71.9
        ],
        [
-        -61.6,
-        -16.2
+        38.3,
+        54.2
        ],
        [
-        -64.7,
-        -11.4
+        60.4,
+        36.1
        ],
        [
-        -80.1,
-        5.4
+        52.8,
+        53.0
        ],
        [
-        -69.2,
-        5.2
+        61.6,
+        47.2
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      225,
+      182,
+      246,
+      193
+     ],
+     "durationMs": 846,
+     "timing": "ready.medium",
+     "tempo": 1.07,
+     "anchorsLu": {
+      "axeTip": [
+       [
+        61.4,
+        30.7
+       ],
+       [
+        58.4,
+        40.8
+       ],
+       [
+        55.0,
+        50.7
        ]
       ]
      }

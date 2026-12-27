@@ -10,7 +10,9 @@ cream fangs), team-coloured fin frills running down every neck and the back, a s
 brand on the shoulder, a long tail with a team fin at the tip.
 
 Animation (cartoon kit v2, heavy timing):
-  idle    the three heads weave out of phase, tongues flick, one blinks
+  idle    moves.idle_v3 keys (item 57 C4, idle.large): two slow breaths, the body swelling with each; the three
+          heads weave out of phase a beat behind, tongues flick in turn, one blinks; on the second breath the
+          centre head rises to look round
   walk    walk v3 at ground speed (ANIM_SPEC G4 trot, card 45 x 1.25 = 56.25 lu/s, 8 frames in 800 ms):
           the stubby legs trot with planted, IK-solved feet, the body sways, the tail S-curves, the
           necks bob in turn
@@ -21,9 +23,11 @@ Animation (cartoon kit v2, heavy timing):
   attack  STRIKE IN TURN: the near head lunges and bites, then the far head, while the centre
           head coils back high (held extreme, jaws open); then the centre head shoots forward
           and bites low (impact: jaws snap, impact lines; it is the attack that stops the hydra)
-  hit     beast: the heads recoil and shake
-  die     the heads droop one after another and the body topples onto its side (no edge-on
-          frame), X eyes on every head
+  hit     C3 heavy beast: the blow lands a step late, the heads recoil and shake
+  die     heavy.l side (C2, C10): the near head droops first, the legs give and the body goes down, then the far
+          and centre heads fall one after another as it rolls onto its side (never edge-on), X eyes on every
+          head (the War Elephant goes down on its belly)
+  ready   (C6) the three heads low and swaying at the foe in turn, the jaws working, the body rocking on its legs
 """
 import math
 
@@ -325,17 +329,22 @@ def head(n, s1=0.0, s2=0.0, h=0.0, jaw=0.0, tongue=False):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    pose = {"trunk": {"z": -1.0 * math.cos(2 * math.pi * f / n)}, "body": squash(-0.015 * math.cos(2 * math.pi * f / n))}
+    # item 57 C4 (the idle_v3 keys on the idle.large table): two slow breaths, the body swelling with each; the three
+    # heads weave out of phase a beat behind the breath and flick their tongues in turn; on the second breath the
+    # centre head rises to look round (keys 3-4)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    rise = [0.0, 0.0, 0.0, 0.7, 1.0, 0.3][f]
+    pose = {"trunk": {"z": -1.0 * c, "r": 0.6 * sh}, "body": squash(-0.015 * c)}
     for k, nm in enumerate("abc"):
-        ph = 2 * math.pi * (f / n + k / 3)
-        pose = merge(pose, head(nm, 5 * math.sin(ph), 7 * math.sin(ph - 0.8), -6 * math.sin(ph - 1.4),
-                                jaw=6 if (f + k) % 3 == 0 else 0, tongue=(f + k) % 3 == 0))
-    pose = merge(pose, {"tail2": {"r": 6 * math.sin(2 * math.pi * f / n)}, "tail3": {"r": 10 * math.sin(2 * math.pi * f / n - 1)}})
-    if f == 4:
+        ph = 2 * math.pi * (f / 6 + k / 3)
+        up = rise if nm == "b" else 0.0
+        pose = merge(pose, head(nm, 5 * math.sin(ph) - 10 * up, 7 * math.sin(ph - 0.8) - 8 * up,
+                                -6 * math.sin(ph - 1.4) + 12 * up, jaw=6 if (f + k) % 3 == 0 else 0,
+                                tongue=(f + k) % 3 == 0))
+    pose = merge(pose, {"tail2": {"r": 6 * sh}, "tail3": {"r": 10 * M.IDLE_V3_KEYS[(f - 1) % 6][1]}})
+    if f == 2:
         pose = merge(pose, F.expr("blink", mouth=None, pupils="pb"))
     return pose
-
 
 # -- walk v3: G4 trot at ground speed (card 45 x 1.25 = 56.25 lu/s), 8 x 100 ms ----------------------
 SPEED = 56.25
@@ -503,29 +512,71 @@ def _hit(k):
             pose = merge(pose, head(nm, 10 * a, 8 * a, -6 * a + 8 * shake, jaw=10 * max(a, 0)))
             pose = merge(pose, {f"n{nm}h": {"rx": 10 * shake}})
         return pose
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze", mouth=None, pupils="pb"))
+    # item 57 C3 heavy beast: the blow lands a step late, the heads recoil and shake
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze", mouth=None, pupils="pb"))
 
 
-DIE_KEEP = [0, 1, 2, 4, 5, 7, 8, 9]
+# die (item 57 C2, heavy.l, end "side"; C10): the near head droops first at the blow, the legs give and the body goes
+# down, then the far and the centre heads fall one after another as it rolls onto its side (never edge-on), the
+# heads lying on the ground in front of it
+DIE_NAME = "heavy.l"
+DIE_END = "side"
+CENTER = (0.0, 0.0, 30.0)
+DIE_LIE_Z = 22.0
+DIE_DZ = [0.0, 6.3, 13.6, 0.0, 0.0, 0.0, 0.0, 0.0]   # the stubby legs kneel shallow: the body stays up (measured)
+DIE_T = [0.0, 0.25, 0.45, 0.65, 0.85, 0.9, 1.0, 1.0]       # the necks' fall, per pose
+FALLS = {"a": (-67, 41, 26), "c": (-125, 55, 70), "b": (-101, 43, 58)}
+FOLD_F = (-6.0, 13.0)         # kneeling: the fore feet tucked back under the chest
+SPLAY_F = (14.0, 8.0)         # on its side: limp, out toward the viewer
+SPLAY_H = (-12.0, 8.0)
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+# it rolls 29 degrees onto its side, not the table's 42, and later on the way down: the caparison and the back
+# frills stay in view (the team fill)
+ROLL_K = [0.7, 0.7, 0.7, 0.4, 0.7, 0.7, 0.7, 0.7]
+
+
+def _body(k):
+    """moves.die_heavy (heavy.l "side") with the roll scaled by ROLL_K."""
+    b, e = M.HEAVY_V2[k], M.HEAVY_END[DIE_END]
+    sc = max(0.7, min(1.8, HEIGHT_LU / 104.0))
+    land = -(CENTER[2] - DIE_LIE_Z) * b["ground"]
+    return M.body_about(CENTER, x=b["x"] * sc, z=b["z"] * HEIGHT_LU * (1.0 - b["ground"]) + land
+                        + (0.02 * HEIGHT_LU if k == 5 else 0.0), r=b["r"] + e["r"] * b["roll"],
+                        rx=e["rx"] * b["roll"] * ROLL_K[k], q=b["q"])
 
 
 def _die(k):
-    droop = [0.0, 0.3, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    # a slump, not a roll: the body sinks onto its belly with the legs splayed, and the necks
-    # fall one after another until the heads lie flat on the ground in front
-    sink = [0.0, 0.2, 0.5, 0.8, 1.0, 0.92, 1.0, 1.0, 1.0, 1.0][k]
-    pose = M.body_about((0, 0, 30), x=-2.0 * sink, z=-14.0 * sink, q=[-0.06, 0.04, 0.02, -0.08, -0.12, 0.04, -0.06,
-                                                                       -0.03, -0.05, -0.08][k], s=[1, 1, 1, 1, 1, 1, 1, 1, 0.97, 0.92][k])
-    falls = {"a": (-67, 41, 26), "c": (-125, 55, 70), "b": (-101, 43, 58)}
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, gr = c["bf"], c["bh"], c["ground"]
+    pose = _body(k)
     for i, nm in enumerate("acb"):
-        d = max(0.0, min(1.0, droop * 1.6 - 0.25 * i))
-        f1, f2, fh = falls[nm]
+        d = max(0.0, min(1.0, DIE_T[k] * 1.6 - 0.3 * i))
+        f1, f2, fh = FALLS[nm]
         pose = merge(pose, head(nm, f1 * d, f2 * d, fh * d, jaw=14 * d, tongue=d > 0.8))
-    pose = merge(pose, {"tail2": {"r": -8 * sink}, "tail3": {"r": -10 * sink},
-                        "leg_fr": {"r": 50 * sink}, "leg_fr2": {"r": -30 * sink},
-                        "leg_fl": {"r": 46 * sink}, "leg_fl2": {"r": -28 * sink},
-                        "leg_br": {"r": -50 * sink}, "leg_br2": {"r": 30 * sink},
-                        "leg_bl": {"r": -46 * sink}, "leg_bl2": {"r": 28 * sink}})
+    pose = merge(pose, {"tail2": {"r": -8 * gr}, "tail3": {"r": -10 * gr + 12 * (k == 4)},
+                        "trunk": {"z": DIE_DZ[k]}})
+    # the stubby legs fold by IK (the fores first, then the hinds) and splay limp toward the viewer on the side
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x, leg.end.z
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_F[0] + (SPLAY_F[0] - FOLD_F[0]) * gr
+            fz = FOLD_F[1] + (SPLAY_F[1] - FOLD_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = SPLAY_H
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k >= 4:
         pose = merge(pose, F.expr("x", mouth=None, pupils="pb"), {"xa": {"show": True}, "xc": {"show": True},
                                                                  "pa": {"hide": True}, "pc": {"hide": True}})
@@ -534,16 +585,47 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(10.0, size_lu=18.0, seed=125, puffs=6, spread=2.4),
+              M.ground_dust(60.0, size_lu=10.0, seed=126, puffs=4, spread=1.4)]}
+    # six of the eight keys (HEAVY_KEEP6, as the Mammoth Matriarch): the three-headed body is the biggest in the age
+    # and its sheet is 4096 px wide; with the ready loop's three frames the eight keys no longer fit it
+    path = [dict(p, rx=p["rx"] * ROLL_K[i]) for i, p in enumerate(M.heavy_path(DIE_END))]
+    return M.die_clip([_die(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
+                      seq=M.HEAVY_SEQ6)
+
+
+def _hit_clip():
+    # three unique poses played back the way they came (recoil 0.25, 0.75, 1.0, 0.75, 0.25 for the table's 0.25, 0.75,
+    # 1.0, 0.42, 0.08): the heavy body sinks back out of the blow as slowly as it took it, and the sheet (4096 px wide,
+    # the biggest body in the age) still fits with the ready loop's three frames
+    tempo = M.tempo_for(SLUG, "hit", "heavy")
+    return M.clip("hit", [_hit(k) for k in range(3)], M.timed("hit", "heavy", tempo), sequence=[0, 1, 2, 1, 0],
+                  extra=M.timing_meta("hit", "heavy", tempo))
+
+
+# ready (C6): the three heads low and swaying at the foe in turn, the jaws working, the body rocking on its legs
+def _ready(f):
+    d, r, w = M.READY_KEYS[f]
+    pose = {"trunk": {"z": -1.6 * d, "x": 1.2 * r, "r": -1.2 * r}, "body": squash(-0.02 * d),
+            "tail2": {"r": 6 * r}, "tail3": {"r": -8 * r}}
+    for k, nm in enumerate("abc"):
+        ph = 2 * math.pi * (f / 3 + k / 3)
+        pose = merge(pose, head(nm, -14 + 6 * math.sin(ph), -10 + 6 * math.sin(ph - 0.8), 16 - 6 * math.sin(ph),
+                                jaw=10 + 8 * max(0.0, math.sin(ph))))
+    return pose
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _variant("attack_b", _b_pose, -120.0),
         _variant("attack_c", _c_pose, -40.0),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(DIE_KEEP[i]) for i in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        _hit_clip(),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

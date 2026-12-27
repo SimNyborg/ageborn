@@ -152,11 +152,16 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
               {t('campaign.odds.bagOldSize', { n: m.bagTotal, size: m.bagSize })}
             </p>
           ) : null}
-          {m.bagRetired.map((r) => (
-            <p key={r.tier} class="ui-odds__note" data-testid={`odds-bag-retired-${r.tier}`}>
-              {t('campaign.odds.bagRetired', { old: t(capsuleTierShortKey(r.tier)), now: t(capsuleTierShortKey(r.grants)) })}
+          {/* One note for every retired tier the bag still holds (R5 review R12): "Jade and Platinum slots ... open as
+              Silver and Aeon", never the same sentence twice in a row. */}
+          {m.bagRetired.length > 0 ? (
+            <p class="ui-odds__note" data-testid="odds-bag-retired" data-tiers={m.bagRetired.map((r) => r.tier).join(' ')}>
+              {t('campaign.odds.bagRetired', {
+                old: listFormat(m.bagRetired.map((r) => t(capsuleTierShortKey(r.tier))), locale),
+                now: listFormat([...new Set(m.bagRetired.map((r) => t(capsuleTierShortKey(r.grants))))], locale),
+              })}
             </p>
-          ))}
+          ) : null}
 
           <h3>{t('ui.odds.pityTitle')}</h3>
           <ul class="ui-odds__pity">

@@ -1,5 +1,7 @@
 # Request from FIX55-UI (item 55 P3, ui-11): one look for every "New" marker
 
+**Status: applied (R5 review R3/R9, 2026-12-26).** All four files changed as requested; `ui.card.new` reads "New" with its pin updated. The card tile's label keeps its drop shadow under the 1.5 px inset ink rim, and the Customize and General labels keep their 2 px ink border (the ink rim already). `.ui-tag--new` is in sentence case too.
+
 To: the owners of `src/ui/components/cardTile.css`, `src/i18n/ui.en.json` (with its pin in
 `src/ui/components/test/components.test.tsx`), `src/ui/screens/customize/customize.css` and
 `src/ui/screens/customize/general.css`.

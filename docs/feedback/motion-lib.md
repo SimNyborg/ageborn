@@ -441,3 +441,38 @@ Evidence: `docs/reviews/rev-motion/ml-p17-wooden-horse-die-end.jpg`.
 
 ### Orchestrator (2026-12-27)
 FIX 1 and 2 as written: build the Wooden Horse's `_alt_pose` on the frozen v1 idle so its `.x` anchors and frames match main again (the `nose` melee tip moves the strike point, so this one matters), and let the thrown hatch lid land behind the wheels (or stay on its hinge) in `die`. While you are in the batch, check every other troop whose `.x` clips start from `_idle(0)` the same way, so this class of change does not come back a third time. Re-measure the marks of the units you re-render (levelMarksStale must pass), push and write READY.
+
+## motion-lib push 18 (6dea7400) (REV-MOTION): PASS
+
+The fix for push 17's FIX (the Wooden Horse), then a clean merge of main-ipy06f. Reviewed at the report head e8871fac.
+
+- FIX 1 is done. The jab is built on the frozen rest pose again. All four Wooden Horse extras files (`.x.json`,
+  `.x.png`, `.x.hd.json`, `.x.hd.png`) are byte-identical to main-ipy06f. My contract script finds no attack, pose
+  or walk change in any sheet this branch touches. That matches the builder's own sweep of 44 sheets.
+- FIX 2 is done. Both hoplites come down and lie on the ground from pose 6: the rear one behind the wheels, the near
+  one ahead of the hull. Nothing hangs in the air on the held last frame.
+- Game scale, which push 17 lacked. Battle captures at 844x390 (and the Wooden Horse at 1280x720): the Wooden Horse
+  wreck settles on the ground and the summoned Hoplites take over, and the Amazon Rider pitches over the neck and
+  lies flat. The live content has no Legion (it is a drop 1 card), so I judged it on the sheet in push 17.
+- Scope unchanged since push 17. Merges cleanly into main-ipy06f. typecheck 0, lint 0, `check_timing.mjs
+  origin/main-ipy06f` timing unchanged (168 units), vitest `src/visuals src/render tests/integrity`: 155 files, 5619
+  pass, 1 skipped.
+
+The builder's two notes for later batches are right. The Legion's sig1 `break_*` clips now end on the new idle key 0,
+the same frame the idle starts on, so the hand-off is still seamless. The troops that build or reuse frames from
+`_idle(0)` must get the frozen-idle treatment when they move to the v2 idle. MOTION-B45 should run the same
+attack-and-pose meta sweep against main before each push.
+
+No nits. Batch 3 is complete.
+
+Evidence: `docs/reviews/rev-motion/ml-p18-wooden-horse-die-end.jpg` (sheet frames 4 to 8),
+`ml-p18-wooden-horse-death-844.jpg`, `ml-p18-amazon-death-844.jpg`.
+
+### Orchestrator (2026-12-27)
+PASS, batch 3 (pushes 16-18) merged on main-ipy06f; levelMarksStale passes on the merge. Carry the frozen-idle sweep into every later batch. Next batch when ready.
+
+
+### Orchestrator (2026-12-27): from the R5 release review (look-motion, minor, for a later push)
+- **src/visuals/adapters/atlas.ts dieWith/stepDeath (fling lift) + src/render/battleView.ts unitDie slide (dy -LYING_BACK_LU); new die clips of Herald, Warhammer Sergeant, Kennel Master, Alchemist and the other motion-v2 Rares/Epics**: A thrown death (light or medium body, heavy or kill blow) lifts the body along a throw arc and shifts it 8 lu back, starting at once. Meanwhile the die clip is still in its upright stagger. The troop therefore stands upright in the air, feet together, 10-15 lu above its own landing dust for about 200-400 ms before it buckles. This is pre-existing: the unchanged Footman in R4 does the same, frame-identical in both builds. The new Rare/Epic clips copy the commons' long upright stagger (groundAtMs about 470-570 ms), so many more cards now float. The Alchemist is the worst: his authored self-blast lift adds to the throw arc, so in head he rises about half his height and peaks at +330 ms, against +198 ms in base, with the dust far below. Evidence: /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/pair-herald.png (base row over head row, every 66 ms from the death), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/herald-d2.png (head at native DPR 2: boots about 14 CSS px above the alive feet line at frames 272-276), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/pair-footman.png (unchanged common, identical in both builds), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/pair-alchemist.png. Groundings: Herald groundAtMs 564, Alchemist 300 plus authored airborne frames h2-h3, liftLu 6 (medium) or 10 (light), LYING_BACK_LU 8. Fix: Start the throw arc and the LYING_BACK slide at the clip's fall step (contactStep or the first non-upright step) rather than at t=0, or set liftLu to 0 when the die clip carries its own airborne frames (Alchemist) or an upright stagger longer than about 250 ms. This can ship as is because it is pre-existing behaviour; worth a polish pass.
+- **Baked landing dust in the new die frames (public/art/units/*/*.png die clips; e.g. medieval/friar h3, herald h7, kennel_master h6, warhammer_sergeant h6-h7, ursa_paladin, modern/bulldozer h5)**: The ground-contact dust baked into the motion-v2 die frames is a row of identical flat cream circles. The same frames also fire the shared fx.dust_poof at groundAtMs, so the landing gets two dusts. On the big new deaths it reads as a string of beads, not dust: about 10 equal spheres in a row under the Ursa Paladin and 7 under the Bulldozer. That is the kind of generator residue the AI-tells rule asks to redo. Pre-existing on the commons (the base Rifleman die frame b6 has it), but the batch puts it on about 40 more cards, at much larger size. Evidence: /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/ursa-death.png (frame 948), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/bulldozer-death.png (+594 ms), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/die-medieval.png and /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/die-commons.png (sheet frames). The die meta lists fx.dust_poof atMs == groundAtMs on the same clips. Fix: Drop the baked bead row from the die renders and rely on fx.dust_poof, which already fires at groundAtMs and scales with the body. Or render the contact dust as overlapping puffs of varied size and opacity that soften out.
+The fling lift is in src/visuals/adapters/atlas.ts and src/render/battleView.ts: if those are not your files, say so and file a request to their owner.

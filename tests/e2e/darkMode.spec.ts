@@ -24,10 +24,15 @@ test.describe('dark mode (item 59)', () => {
     const shoot = async (b: Browser, s: string, scheme: 'light' | 'dark'): Promise<Buffer> => {
       const ctx = await b.newContext({ viewport: { width: 1000, height: 600 }, colorScheme: scheme, reducedMotion: 'reduce' });
       const p = await ctx.newPage();
-      await p.goto(`${baseURL}?dev=1#screens/${s}/mid/844x390`);
+      // An online VS starts the match by itself after VS_ONLINE_MS (2.6 s, VsScreen.tsx), and the preview then shows the
+      // Result, so under load both runs shot the Result instead. `&hold=1` keeps the preview's battle from beginning, so
+      // the VS stays up (only that start: every other timer runs as usual).
+      await p.goto(`${baseURL}?dev=1${s === 'vs-player' ? '&hold=1' : ''}#screens/${s}/mid/844x390`);
       await p.getByTestId('screens-toolbar').waitFor();
+      if (s === 'vs-player') await p.locator('.vs__row').first().waitFor();
       await p.waitForTimeout(2500);
       const shot = await p.locator('[data-testid=screens-toolbar] + div').screenshot({ animations: 'disabled' });
+      if (s === 'vs-player') expect(await p.locator('.vs__row').count(), 'vs-player: the VS is still up when it is shot').toBeGreaterThan(0);
       await ctx.close();
       return shot;
     };

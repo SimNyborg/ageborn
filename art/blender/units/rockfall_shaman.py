@@ -10,7 +10,8 @@ up), stone-bead necklaces, and a long bone-and-wood staff ending in a leather sl
 rockfall, and to waddle under the bead headdress."
 
 Animation (ANIM_SPEC G2 brisk waddle, appendix B casters: two releases):
-  idle      leans on the staff, the beads swing, he mutters and taps it, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths leaning on the staff; on the second he taps it on the
+            ground and mutters, the beads swinging a key late, blink
   walk      walk v3 brisk waddle (card 60 x 1.25 = 75 lu/s), the staff planted as a walking stick on
             each contact, the headdress beads bouncing a frame late
   attack    STAFF SLING: raises the staff back over his shoulder (the cup loaded; the held extreme
@@ -18,7 +19,9 @@ Animation (ANIM_SPEC G2 brisk waddle, appendix B casters: two releases):
             the cup on the impact frame
   attack_b  GROUND SLAM: lifts the staff in both hands and slams its foot into the ground (rings and
             dust); a pebble pops up off the ground toward the foe
-  hit       light;  die  D3 dizzy spin, sits down, the headdress tumbles over his eyes
+  hit       moves.hit_v2 light (C3)
+  die       deaths_v3 "d3.sag" (C9, C10): his weight goes onto the staff and he slides down it onto his seat, the legs
+            out ahead, then folds forward over them until his head hangs above his knees, the staff still in his fist
 """
 import math
 
@@ -27,6 +30,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
 from ageborn_art import look
@@ -191,13 +195,16 @@ def stance():
 
 
 def _idle(f):
-    tap = [0.0, 0.0, 0.6, 1.0, 0.2, 0.0, 0.0, 0.0][f]
+    # item 57 C4: he leans on the staff through the first breath; on the second he lifts it a little (key 2) and taps
+    # it on the ground with a mutter (key 3), the beads swinging a key late
+    tap = [0.0, 0.0, 0.6, 1.0, 0.2, 0.0][f]
+    lag = [0.0, 0.0, 0.0, 0.4, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(staff(-50, 20 + 8 * tap, 92), off(-60, -10 + 10 * tap), {"beads": {"r": 8 * ctx["lag"]}},
+        return merge(staff(-50, 20 + 8 * tap, 92), off(-60, -10 + 10 * tap), {"beads": {"r": 8 * lag}},
                      F.expr("grit") if tap > 0.5 else {})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "staff", "arm_l", "fore_l"), extra=extra,
-                     face_blink=F.expr("blink"), blink=6)
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "staff", "arm_l", "fore_l"), extra=extra,
+                     face_blink=F.expr("blink"), blink=5)
 
 
 def _walk(f, report=None):
@@ -280,20 +287,40 @@ def _attack_b():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"staff": {"r": 14 * a}, "beads": {"r": 14 * a}, "cloak": {"r": 10 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"staff": {"r": 12 * a}, "beads": {"r": 14 * a},
+                                                  "cloak": {"r": 10 * a}})
+
+
+# die (C9, C10): deaths_v3 "d3.sag". His weight goes onto the staff and he slides down it onto his seat, the legs out
+# ahead, then folds forward over them until his head hangs above his knees; the staff stays in his fist and leans
+# with him. Not the Beast Caller's drop: a slow slide and a fold, no bounce
+DIE_NAME = "d3.sag"
+DIE_CZ = 26.0
+STAFF_FOLD = -30.0                                       # the staff stays upright as he folds over
+DIE_DZ = [0.0, 2.4, 2.3, 1.9, 0.0, 0.0, 3.9, 4.2]       # settles each pose on the ground (measured)
 
 
 def _die(k):
-    return K.die_d3(k, stance(), HEIGHT_LU, extra=lambda kk, sit: {"staff": {"r": 50 * sit}}, center_z=26.0)
+    def extra(kk, ctx):
+        fold = 1.0 if ctx["pose"].get("fold") else 0.0
+        return {"staff": {"r": 40 * ctx["sit"] + STAFF_FOLD * fold}, "beads": {"r": 16 * ctx["flail"]},
+                "cloak": {"r": 8 * ctx["sit"]}, "body": {"z": DIE_DZ[kk]}}
+    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=9.0, seed=57, puffs=5, spread=1.4)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

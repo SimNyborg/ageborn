@@ -2121,23 +2121,26 @@ button.cos-qwheel__slot:active .cos-qb__body {
   height: auto !important;
 }
 
-/* ---- NEW until seen (save v15) --------------------------------------------------------------------- */
+/* ---- New until seen (save v15): the one New label (item 55 ui-11; theme.css --ui-new), paper inside the ink rim */
 .cos-tile__new {
   position: absolute;
   top: 2px;
   left: 50%;
   z-index: 3;
-  padding: 0 7px;
-  border: 2px solid var(--ui-ink);
-  border-radius: 99px;
-  background: linear-gradient(180deg, #ff7a6a, #e5413a);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.45;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--ui-r-tag);
+  background: var(--ui-new);
+  color: var(--ui-ink);
+  /* the card tile's New label (cardTile.css .ui-card__new) to the pixel: 16 px tall, 5 px a side, the kit tag's 1.5 px
+     inset ink ring, weight and type size, and the same soft drop shadow */
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-ink),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  font-size: var(--ui-fs-tag);
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   transform: translateX(-50%);
   animation: cos-new-in 420ms var(--ui-ease-back) both;
@@ -2156,14 +2159,14 @@ button.cos-qwheel__slot:active .cos-qb__body {
   }
 }
 
-/* the tab's dot: something NEW waits in it (a pulse that settles, then stays) */
+/* the tab's dot: something new waits in it (a pulse that settles, then stays); the New label's paper in the ink rim */
 .cust-newdot {
   display: block;
   width: 12px;
   height: 12px;
   border: 2px solid var(--ui-ink);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffb3a8 0 22%, #ff6a5a 23% 60%, #d93a33 61%);
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, var(--ui-new) 23%);
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
   animation: cust-newdot-in 520ms var(--ui-ease-back) both, cust-newdot-pulse 1.8s ease-in-out 600ms 3;
 }

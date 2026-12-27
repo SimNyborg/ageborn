@@ -30,6 +30,7 @@ import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { coveredVisibility, documentVisibility, type SessionView } from './session';
 import { UPRIGHT_QUERY } from '@/ui/components/upright';
+import { keepCoverLine } from './coverLine';
 import { mintFromUrl, mintStorage } from './mintSwitch';
 import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
 import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
@@ -288,7 +289,12 @@ async function start(root: HTMLElement): Promise<void> {
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
-  hideSplash(ui.t('app.rotate'));
+  hideSplash(true);
+  // the cover's line, an alert written each time the screen turns upright and in the current language (R5 review R5)
+  const coverLineEl = document.querySelector<HTMLElement>('#splash .sp-line');
+  if (coverLineEl && typeof window.matchMedia === 'function') {
+    keepCoverLine({ line: coverLineEl, query: window.matchMedia(UPRIGHT_QUERY), text: () => ui.t('app.rotate'), onLocale: (cb) => services.i18n.onChange(cb) });
+  }
   // the cover follows Settings › Reduce motion as the game does (it is outside the app's root)
   effect(() => {
     const reduce = controller.save.value?.settings.reduceMotion ?? false;
@@ -315,22 +321,18 @@ function stylesReady(): Promise<void> {
 
 /**
  * Fades out the static splash of index.html once the first screen has painted (two frames later). The game keeps it
- * as its one "turn your screen" cover (item 60): with `coverLine` the splash stays in the page, hidden while the
- * screen is sideways, and index.html's upright rule shows it, with this line under the turning phone, whenever the
- * phone or tablet is held upright (`UPRIGHT_QUERY`). Dev pages remove it.
+ * as its one "turn your screen" cover (item 60): with `cover` the splash stays in the page, hidden while the screen
+ * is sideways, and index.html's upright rule shows it, with its line under the turning phone (`keepCoverLine`),
+ * whenever the phone or tablet is held upright (`UPRIGHT_QUERY`). Dev pages remove it.
  */
-function hideSplash(coverLine?: string): void {
+function hideSplash(cover = false): void {
   const el = document.getElementById('splash');
   if (!el) return;
-  if (coverLine !== undefined) {
-    const line = el.querySelector('.sp-line');
-    if (line) line.textContent = coverLine;
-    el.removeAttribute('aria-hidden');
-  }
+  if (cover) el.removeAttribute('aria-hidden');
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       el.classList.add('is-out');
-      setTimeout(() => (coverLine !== undefined ? el.classList.add('is-gone') : el.remove()), 400);
+      setTimeout(() => (cover ? el.classList.add('is-gone') : el.remove()), 400);
     }),
   );
 }

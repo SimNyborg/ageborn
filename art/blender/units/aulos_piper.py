@@ -9,7 +9,8 @@ aulos: two reed pipes that spread from the lips, polished bronze rings and flare
 each hand.
 
 Animation (cartoon kit v2):
-  idle    taps a foot and wiggles the fingers on the pipes, a little puff of the cheeks, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths with a foot tapping the beat; on the second he puffs
+          his cheeks and his fingers run over the pipes, blink
   walk    walk v3 brisk strut at ground speed (ANIM_SPEC G2, 81.25 lu/s): knees high, the shortened
           chiton kicking with the knees, playing the march on the pipes
   attack_b  CROUCH AND TRILL: ducks low with the head down and the pipes pointing at the ground (held
@@ -18,8 +19,9 @@ Animation (cartoon kit v2):
           extreme: puffed cheeks, the pipes raised), then he bends forward and blasts a note
           (sound rings burst from the bells on the impact frame), eyes squeezed
           A and B hold the breath with a cheek wobble while the sim wind-up lasts (holdLoop)
-  hit     light: the cheeks deflate with a squeak face, head snaps back
-  die     D3 dizzy sit (supports), the pipes drop in his lap
+  hit     moves.hit_v2 light (C3): the cheeks deflate, head snaps back
+  die     deaths_v3 "d3.rock" (C9, C10): he rocks back onto his seat hugging the pipes to his chest, rocks
+          forward and back again and topples over sideways with them still clutched
 """
 import math
 
@@ -30,6 +32,8 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -210,13 +214,16 @@ STANCE = merge(_hands(), {"torso": {"r": -2}})
 
 
 def _idle(f):
-    tap = [0.0, 1.0, 0.0, 1.0, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths, a foot tapping the beat; on the second breath he puffs his cheeks
+    # (key 3) and his fingers run over the pipes (keys 3 and 4)
+    tap = [0.0, 1.0, 0.0, 1.0, 0.0, 0.5][f]
+    run = [0.0, 0.0, 0.0, 1.0, -1.0, 0.0][f]
 
     def extra(ctx):
-        return merge(_hands(head_r=-2.2 * ctx["lag"]), {
+        return merge(_hands(head_r=-2.2 * ctx["c"]), {
             "shin_l": {"r": -12 * tap}, "thigh_l": {"r": 6 * tap},
-            "cheeks": {"show": f == 2}, "hand_r": {"r": 8 * tap}, "hand_l": {"r": -8 * tap}})
-    return M.idle_v2(f, {"torso": {"r": -2}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+            "cheeks": {"show": f == 3}, "hand_r": {"r": 8 * run}, "hand_l": {"r": -8 * run}})
+    return M.idle_v3(f, {"torso": {"r": -2}}, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G2 brisk strut at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms, knees high -----
@@ -335,41 +342,38 @@ def _attack_b():
 
 def _hit(k):
     def recoil(a):
-        return merge(_hands(head_r=14 * a), {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                                            "thigh_r": {"r": 20 * max(a, 0)}, "shin_r": {"r": -24 * max(a, 0)},
-                                            "brow": {"z": 1.4 * max(a, 0)}})
-    return M.hit_light(k, {"torso": {"r": -2}}, recoil, face_hurt=F.expr("squeeze", "o"))
+        return merge(_hands(head_r=10 * a), {"brow": {"z": 1.4 * max(a, 0)}})
+    return K2.hit_v2(k, STANCE, extra=recoil, arms=False, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.rock". He rocks back onto his seat hugging the pipes to his chest, rocks forward and
+# back again and topples over sideways with them still clutched. The Rhodian Slingers also sit (d3.slump) but drop
+# and keel over; he rocks
+DIE_NAME = "d3.rock"
+DIE_CZ = 28.0
+DIE_DZ = [0.0, 0.5, 3.5, 1.8, -0.8, -6.9, -0.6, -3.7]   # settles each pose on the ground (measured)
 
 
 def _die(k):
-    # D3 dizzy sit (supports): the silhouette changes, the pipes drop into the lap
-    sit = min(1.0, max(0.0, (k - 2) / 2.0))
-    pose = merge(M.die_d3(k, center_z=30.0, height=HEIGHT_LU), {
-        "hips": {"z": -12.5 * sit},
-        "thigh_r": {"r": 82 * sit}, "shin_r": {"r": -30 * sit},
-        "thigh_l": {"r": 84 * sit}, "shin_l": {"r": -28 * sit},
-        "torso": {"r": 28 * sit}, "head": {"r": -6 * sit, "rx": 14 * sit},
-        "arm_r": {"r": 40 * sit + 20}, "fore_r": {"r": -10 * sit},
-        "arm_l": {"r": -40 * sit + 10}, "fore_l": {"r": 10 * sit},
-        "pipes": {"r": -60 * sit, "x": 4 * sit, "z": -10 * sit},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("spiral", "o"))
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        return merge(_hands(head_r=6 * ctx["sit"]), {"body": {"z": DIE_DZ[kk]}})
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=8.0, seed=81, puffs=5, spread=1.4)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

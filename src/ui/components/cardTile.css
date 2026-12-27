@@ -206,15 +206,19 @@
   z-index: 4;
   height: 16px;
   padding: 0 5px;
-  border-radius: 5px;
-  background: var(--ui-destructive);
-  color: #fff;
+  border-radius: var(--ui-r-tag);
+  /* the one New label (item 55 ui-11; theme.css --ui-new): paper, ink text, the ink rim */
+  background: var(--ui-new);
+  color: var(--ui-ink);
   font-size: var(--ui-fs-tag);
   line-height: 16px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   transform: translateX(-50%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-ink),
+    0 2px 4px rgba(0, 0, 0, 0.5);
 }
 .ui-card__corner {
   position: absolute;

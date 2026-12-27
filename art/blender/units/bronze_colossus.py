@@ -12,7 +12,8 @@ short polished leaf sword; the far arm carries a big round team shield in front 
 
 Motion (cartoon kit v2; a viewer expects a walking giant whose ability is Stomp to stamp the
 ground so hard it shakes, with a slow, heavy wind-up):
-  idle    breathes (the chest rises, steam-like heat pulses in the heart, the crest sways)
+  idle    moves.idle_v3 keys (item 57 C4, idle.large): two slow breaths (the chest rises, the heat pulses in the
+          heart, the crest sways a beat late); on the second the head turns to scan the field and the eyes flare
   walk    walk v3 heavy walk (ANIM_SPEC G3) at the ground speed: 10 frames, 1.25 s, a hard contact
           with a jolt, a deep down, a slow passing; planted feet by IK with a heel-toe roll, the
           shoulders rolling and the arms swinging, the crest trailing
@@ -24,9 +25,11 @@ ground so hard it shakes, with a slow, heavy wind-up):
           raised high and the sword held out for balance (the long held extreme), then stamps
           the foot down and slams the shield rim into the ground: a deep crouch, a dust ring,
           ground-crack lines, sparks and the heart flaring
-  hit     mech: a hard jolt without squash, every seam flashes white, a plate pops out and back
-  die     staggers, crumples onto one knee and bursts (the seams flare white, plates fly off),
-          which sets up the game's Molten Heart burst, then slumps for the dust hand-off
+  hit     mech on the heavy table (C3): a hard jolt a step late without squash, every seam flashes white, a plate
+          pops out and back
+  die     heavy.xl (C2, C10): staggers, crumples onto one knee (held), bursts as it goes down (the seams flare
+          white, plates fly off: the game's Molten Heart burst), then crashes down onto both knees and slumps forward
+          over them, the sword arm flung out
 """
 import math
 
@@ -36,7 +39,7 @@ from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art import rigs_future as F
-from ageborn_art.anim import Clip, merge, pick, squash
+from ageborn_art.anim import merge, squash
 from ageborn_art.geometry import Geo
 
 
@@ -532,17 +535,18 @@ def _flare(pose):
 
 
 def _idle(f):
-    # 6 poses x 150 ms: breathing (the chest rises and widens, the head and crest sway >= 3 lu)
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    return merge(stand(2.4 * c), REST, _glow(f), {
-        "torso": dict(squash(0.025 * c), r=1.6 * c),
-        "head": {"r": -3.5 * lag, "x": 1.6 * lag, "z": 1.2 * c},
-        "crest": {"r": 5.0 * lag},
-        "arm_r": {"r": 2.5 * lag}, "arm_l": {"r": 2.0 * lag}, "hand_r": {"r": -3.0 * lag},
-        "eyes": {"s": 1.0 + 0.08 * (f == 3)},
+    # item 57 C4 (the idle_v3 keys on the idle.large table): two slow breaths, the chest rising and widening, the head
+    # and crest a beat behind; on the second breath the head turns to scan the field (keys 3-4) and the eyes flare
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    scan = [0.0, 0.0, 0.0, 0.6, 1.0, 0.3][f]
+    return merge(stand(-2.4 * c), REST, _glow(f), {
+        "torso": dict(squash(-0.025 * c), r=-1.6 * c + 1.0 * sh),
+        "head": {"r": 3.5 * lag - 3.0 * scan, "x": -1.6 * lag, "z": -1.2 * c, "rz": 12.0 * scan},
+        "crest": {"r": -5.0 * lag + 4.0 * scan},
+        "arm_r": {"r": -2.5 * lag}, "arm_l": {"r": -2.0 * lag}, "hand_r": {"r": 3.0 * lag},
+        "eyes": {"s": 1.0 + 0.1 * scan},
     })
-
 
 # -- walk v3: G3 heavy walk at ground speed (card 40 x 1.25 = 50 lu/s), 10 x 125 ms ----------------
 # the statue is turned 46 degrees to the camera, so a planted foot moves 50 / cos 46 = 72 lu/s in
@@ -749,91 +753,102 @@ def _attack_c():
 
 
 def _hit(k):
-    # mech: a hard jolt back with no squash, every seam flashes white on the contact, the near
-    # chest plate pops out and snaps back, the crest whips
-    a = [1.0, 0.8, 0.35, -0.12, 0.0][k]
+    # item 57 C3 on the heavy table: a hard jolt back a step late with no squash, every seam flashes white on the
+    # contact, the near chest plate pops out and snaps back, the crest whips
+    a = M.HIT_V2["heavy"]["amt"][k]
     pose = merge(stand(-2.0 * max(a, 0), -4.0 * a), REST, _glow(0), {
         "torso": {"r": 7 * a}, "head": {"r": 9 * a},
         "arm_r": {"r": 10 * a}, "arm_l": {"r": 8 * a},
         "heart": {"s": 1.0 + 0.7 * max(a, 0)},
         "crest": {"r": -10 * a},
     })
-    if k <= 1:
+    if a >= 0.6:
         _flare(pose)
-    if k in (1, 2):
-        pose["plate_0"] = {"show": True, "x": 6.0 if k == 1 else 2.0, "y": -3.0, "z": 3.0 if k == 1 else 1.0,
-                           "r": 18 if k == 1 else 6}
+    if 0.2 < a < 0.95:
+        big = a >= 0.6
+        pose["plate_0"] = {"show": True, "x": 6.0 if big else 2.0, "y": -3.0, "z": 3.0 if big else 1.0,
+                           "r": 18 if big else 6}
     return pose
 
 
-# death: 8 unique poses, 12 steps (about 1.05 s). 0 struck (recoil, heart flares), 1 stagger,
-# 2 knees buckle and the body pitches forward, 3 crumple onto the near knee, 4 BURST (every
-# seam flares white, the chest bursts, plates fly off), 5 plates falling, the body slumping,
-# 6 slumped forward on the ground, 7 hand-off (the dust poof covers it)
-DIE_SEQ = [0, 1, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7]
-DIE_MS = [70, 80, 90, 80, 70, 60, 70, 90, 100, 110, 110, 120]
-PLATE_PATH = {  # (dx, dz, spin) per die frame for each plate, lu in torso space
-    4: [(26, 16, 40), (-14, 28, -50), (30, -4, 60), (-26, 10, -70)],
-    5: [(52, 6, 110), (-30, 34, -120), (58, -40, 150), (-52, -16, -150)],
+# die (item 57 C2, heavy.xl; C10): 8 unique poses in the heavy sequence (contact on pose 4). 0 struck (recoil, the
+# heart flares, held), 1 the knees buckle and the body pitches forward, 2 down on the near knee (held), 3 BURST as it
+# tips on (every seam flares white, the chest bursts, plates fly off: the game's Molten Heart burst), 4 CONTACT: it
+# crashes down onto both knees and slumps forward over them, plates falling, 5 the rebound, 6 the head drops, 7 still.
+# A statue does not lie down: it ends as a heap of bronze on its knees (the War Elephant lies on its belly)
+DIE_NAME = "heavy.xl"
+PLATE_PATH = {  # (dx, dz, spin) per die pose for each plate, lu in torso space
+    3: [(26, 16, 40), (-14, 28, -50), (30, -4, 60), (-26, 10, -70)],
+    4: [(10, 40, 110), (-30, 40, -120), (6, 10, 150), (-52, 6, -150)],
 }
+D_KNEEL = [0, 8, 20, 24, 30, 29, 30, 30]
+D_DX = [-3, -4, 4, 8, 12, 12, 12, 12]
+D_TORSO = [8, -12, -26, -40, -62, -58, -64, -66]
+D_BODY_R = [4, -2, -6, -8, -12, -11, -12, -12]
+D_DZ = [2.8, 2.4, 10.6, 11.2, 17.6, 16.0, 17.6, 17.6]    # the planted knee and shin rest on the ground (measured)
 
 
 def _die(f):
-    kneel = pick(f, [0, 0, 8, 18, 20, 24, 28, 28])
-    dx = pick(f, [-3, -6, -4, 4, 6, 8, 10, 10])
-    torso = pick(f, [8, 12, -12, -30, -26, -38, -48, -52])
-    foot_r = pick(f, [(STANCE_X["r"], 0), (STANCE_X["r"] - 2, 4), (STANCE_X["r"] + 6, 0), (STANCE_X["r"] + 14, 0),
-                      (STANCE_X["r"] + 14, 0), (STANCE_X["r"] + 16, 0), (STANCE_X["r"] + 18, 0), (STANCE_X["r"] + 18, 0)])
-    pose = merge(legs(foot_r, (STANCE_X["l"] - 4, 0.0), (dx, LIFT - kneel * 1.4)),
-                 arms(pick(f, [-40, -20, -70, -100, -90, -110, -120, -120]),
-                      pick(f, [10, 30, -30, -80, -70, -95, -100, -100]),
-                      pick(f, [90, 110, 30, -40, -30, -60, -80, -80]),
-                      pick(f, [-20, -10, -50, -70, -60, -76, -80, -80]),
-                      pick(f, [10, 20, -20, -40, -30, -50, -56, -56])), {
-        "body": {"r": pick(f, [4, 6, -2, -6, -6, -8, -10, -10]),
-                 "s": pick(f, [1, 1, 1, 1, 1.02, 1, 0.98, 0.9])},
-        "torso": dict(squash(pick(f, [0, 0, -0.02, -0.04, 0.05, -0.03, -0.05, -0.08])), r=torso),
-        "head": {"r": pick(f, [10, 14, -8, -14, -4, -16, -20, -22])},
-        "heart": {"s": pick(f, [1.6, 1.9, 2.1, 2.4, 3.2, 2.0, 1.2, 0.9])},
-        "crest": {"r": pick(f, [-6, -10, 8, 14, 6, 10, 12, 12])},
+    kneel = D_KNEEL[f]
+    foot_r = (STANCE_X["r"] + [0, 6, 14, 16, 18, 18, 18, 18][f], [0, 1, 4, 6, 9, 8, 9, 9][f])   # up on its toes
+    pose = merge(legs(foot_r, (STANCE_X["l"] - 4, 0.0), (D_DX[f], LIFT - kneel * 1.4 + D_DZ[f])),
+                 arms([-40, -70, -90, -110, -130, -126, -130, -130][f],
+                      [10, -30, -70, -95, -110, -106, -110, -110][f],
+                      [90, 30, -30, -60, -90, -86, -90, -90][f],
+                      [-20, -50, -60, -76, -90, -86, -90, -90][f],
+                      [10, -20, -30, -50, -60, -58, -60, -60][f]), {
+        "body": {"r": D_BODY_R[f]},
+        "torso": dict(squash([0, -0.02, -0.04, 0.05, -0.08, 0.03, -0.04, -0.03][f]), r=D_TORSO[f]),
+        "head": {"r": [10, -8, -4, -16, -24, -22, -26, -26][f]},
+        "heart": {"s": [1.6, 2.1, 2.4, 3.2, 2.0, 1.6, 1.2, 0.9][f]},
+        "crest": {"r": [-6, 8, 6, 10, 14, 10, 12, 12][f]},
     })
-    if f in (0, 3, 4):
+    if f in (0, 2, 3):
         _flare(pose)
-    if f in (4, 5):
-        pose["burst"] = {"show": True, "s": 1.0 if f == 4 else 0.55}
+    if f in (3, 4):
+        pose["burst"] = {"show": True, "s": 1.0 if f == 3 else 0.55}
         for i, (px_, pz, spin) in enumerate(PLATE_PATH[f]):
             pose[f"plate_{i}"] = {"show": True, "x": px_, "z": pz, "r": spin}
-    if f in (0, 4):
+    if f in (0, 3):
         pose["sparks"] = {"show": True}
     return pose
 
 
-def _die_extra():
-    total = sum(DIE_MS)
-    handoff = sum(DIE_MS[:len(DIE_MS) - 2])
-    burst = sum(DIE_MS[:DIE_SEQ.index(4)])
-    h = HEIGHT_LU
-    return {
-        "fx": [
-            {"id": "fx.dust_poof", "atMs": handoff - 40, "offsetLu": [0, round(h * 0.36, 1)]},
-            {"id": "fx.ko_stars", "atMs": handoff + 40, "offsetLu": [0, round(h * 0.55, 1)],
-             "loops": 2, "scalePow": 0.5},
-        ],
-        "burstAtMs": burst,
-        "hideUnitAtMs": total,
-    }
+def _die_clip():
+    ov = {4: [M.ground_dust(30.0, size_lu=22.0, seed=121, puffs=7, spread=2.6),
+              M.ground_dust(-10.0, size_lu=12.0, seed=122, puffs=4, spread=1.4)]}
+    path = [dict(r=D_BODY_R[k] + 0.3 * D_TORSO[k], rx=0.0) for k in range(8)]
+    c = M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=path, overlays=ov,
+                   stars_lu=HEIGHT_LU * 0.3)
+    c.extra["burstAtMs"] = sum(c.durations[:c.sequence.index(3)])
+    return c
+
+
+# ready (C6): it fights at 20 lu, in contact. The statue sinks into its knees behind the shield pushed out at the
+# foe, the sword cocked high over its shoulder, the head down; the weight grinds forward and back and the heart
+# pulses with each settle
+def _ready(f):
+    d, r, w = M.READY_KEYS[f]
+    return merge(stand(-3.0 - 2.0 * d, 1.5 * r), arms(-104 - 6 * w, 58 + 4 * w, 138 + 6 * w, la=-28.0, lf=-4.0),
+                 _glow(f), {
+        "torso": dict(squash(-0.02 * d), r=5.0 + 1.5 * r),
+        "head": {"r": -4.0 + 1.5 * d, "x": 1.0 * r},
+        "crest": {"r": 4.0 * r},
+        "heart": {"s": 1.0 + 0.12 * d},
+        "eyes": {"s": 1.1},
+    })
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "heavy"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        Clip("die", 8, _die, sequence=DIE_SEQ, durations=DIE_MS, extra=_die_extra()),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    M.check_contract([c for c in cl if c.name != "die"], heavy=True)
-    assert cl[-1].total_ms() == 1050
+    M.check_contract_v2(cl, heavy=True)
     return M.check_variants(cl)

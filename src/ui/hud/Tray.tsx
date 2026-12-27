@@ -539,8 +539,13 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
             <circle cx="20" cy="20" r="17" pathLength="100" />
           </svg>
         ) : null}
-        {c.keys ? <kbd class="hud-key">{card.slot + 1}</kbd> : null}
       </button>
+      {/* Outside the card's clipped box, so it can rest on the corner (R5 review R13); the card's label names the card. */}
+      {c.keys ? (
+        <kbd class="hud-key" aria-hidden="true" data-badge="key">
+          {card.slot + 1}
+        </kbd>
+      ) : null}
       {card.queued > 0 ? (
         // On the card's top-left corner, above it: never over the name, the cost or the wait (item 55, T-U8).
         <span key={`q${card.queued}`} class="hud-card-queue" data-testid={`hud-card-${card.slot}-queued`} aria-label={t('hud.queued', { n: card.queued })}>
