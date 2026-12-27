@@ -7280,3 +7280,73 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 15: push 36's review rulings 1-6 (MERGE15, push 37, 2026-12-28)
+
+The orchestrator ruled these on its review of push 36 (`docs/feedback/merge15.md`, "merge15 push 36 (a420a24a): PASS,
+merged"), since the owner asked for the logical choice on details. Base 83ce7d50 (`origin/main-ipy06f`, with WP4's
+death-fling fix and motion-lib push 20) was merged first.
+
+- **Tests (ruling 1).** Three more rule 2a tests in `signatures3c.draw.test.ts`, each named for its mutation, and each
+  mutation turns its test red:
+  - drop `canHit` from `cutTarget`'s filter (an underground Wall Miner in reach is never a candidate);
+  - drop `alive(e)` on candidates (an enemy at 0 HP before step 8);
+  - drop `alive(x)` on the friendly cutter in `cutOn` (a friendly at 0 HP with a pending cut).
+- **Text (ruling 2).**
+  - 4.10's bait row: 150-250 lu by seed, the 350-450 ms cadence, 80 seeds, the distinct scores and the bait window.
+  - 4.8's drop-value line: the cast value is 120 with soft targets and 60 otherwise, a return of 8,000 bp at 150
+    gold, under the bars of tier III and up, which cast it through the overrides (they read 100 as `POWER_MIN_VALUE`).
+  - 3.3, 4.8 and `table.ts`: Reed Beds stays at 150 by ruling 5, with finding 4's price ladder as the reason and the
+    rows to rerun after a change.
+- **Tools (ruling 3).**
+  - The bait row prints the distinct bait-arm scores (9 in 80 seeds) next to the gain's CI.
+  - `baitWindow` reports the largest `behind` (50 lu steps from 150 lu, 5 seeds) at which the bait arm still passes:
+    700 lu. A test pins 700 and that 750 fails.
+  - The tell stays judged and the gain reported.
+- **Pins (ruling 4).**
+  - `shogun.test.ts` pins d3 5cd5e2f4, m3 0157082c, sh2 070ecbec and sh3 e0d234fc.
+  - A new test checks that every non-Samurai War Path region in sh2/sh3 equals the merged build's, and that every level
+    equals it but for its format.
+  - The 13 levels whose format moves (the regions after the age play windows one age later in the order with it) are
+    counted and checked to move by exactly one age.
+  - `wp.shogun.l10` has botLevel 4.
+- **Reed Beds (ruling 5):** kept at 150 gold as ruled. No other lever pulled.
+- **4f's two AI rules (ruling 6), built with one half withdrawn.** In `firstCut.ts` and `brain.ts`, behind the tier
+  flags `cutBait` (V+) and `cutHold` (VII+); every rule reads the `draw` ability or the sim's `ready`.
+  - *Bait before the hit, the train half (V+), built.*
+    - The bait is picked as the bait check picks it. The book's new `UnitCard.common` flag is set only where the First
+      Cut is in play. The pick also leaves out big hitters, because the Stirrup Spear is a Common melee troop within the
+      cut's reach, and a Heavy as its own bait gains nothing.
+    - When the best train is a big hitter while enemy Draw troops are ready, the bot trains the bait first and drops
+      every big hitter's train. This lasts until a remembered Draw troop is seen drawn, none is ready, or 3 s pass;
+      then the rule rests 6 s.
+    - 11 mutations each turn a test of `firstCutRules.test.ts` red: the rule off, the tier gate, `ready` ignored, a
+      drawn cut ignored, an unbounded wait, rarity, reach, raiders, Draw troops or big hitters let in as bait, and
+      VII+'s count.
+    - The rule fires only for a bot whose tray holds a bait. The baseline Samurai loadout holds none, and among the
+      Generals' plans only Mama Moss's and Lady Angler's carry the Bamboo Bearer. So a tier VII bot on the baseline plan
+      opened no bait episode in the 420 matches of a
+      `mono_draw` run.
+  - *Bait before the hit, the Hold half (V+), built, measured and withdrawn.* An own big hitter with a ready Draw troop
+    within 300 lu ahead made the bot Hold until one was seen drawn (at most 4 s), then Charge. On w1.shogun at 80 lane
+    matches, against tier VII:
+    - Mono First Cut went from 33.0% to 88.0%, Random spam from 24.0% to 71.5% and Mono Hardened from 9.0% to 41.5%.
+    - Three repairs, each tried, left Mono First Cut at 84.0%, 78.0% and 77.0%: asking for the Charge until the stance
+      had moved (a stance cooldown dropped it), holding only with a troop of the bot's ahead of the big hitter, and
+      holding in place instead of at the flag.
+    - The cause is in the command set: a side-wide Hold stops the bait as well as the big hitter, so the bait cannot
+      walk in first.
+    - The half is not in this push. It is reported as a question.
+  - *Playing the First Cut (VII+), built.* Hold while the bot fields a Draw troop (on the lane or in its tray) and two
+    or more enemy chargers or leapers are scouted. After Lady Angler's stance, before the shared rules.
+  - *Measured on the committed state:*
+    - w1.shogun exploits at 80 lane matches: 66 pass and 14 fail, the same verdicts as push 36. Mono First Cut 33.0%,
+      Draw hold 5.0%, Random spam 24.0%.
+    - The tier VII bot's casts: Reed Beds 3,021 and Powder Pots 2,287 in 4,200 matches.
+    - L10 (Lady Angler at tier V, level 4, her plan with the Bamboo Bearer): stand-in 20.6% (15.1-27.5), starter deck
+      23.8% (17.8-30.9), against 20.0% and 25.6% on push 36. The starter deck reads under 25%, but its upper CI end is
+      above 30%, so ruling 5's lowering rule does not apply.
+  - *Parity:* the non-Samurai batch on push 37's final tip against base 83ce7d50 is identical in all 84 matches (live,
+    d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII). It compares the ticks,
+    the winner, the command count, a hash of the command stream and the final sim hash. The live pins, goldens and
+    SIM_VERSION 10.0.0 are unchanged.
