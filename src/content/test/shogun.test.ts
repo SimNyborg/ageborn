@@ -182,7 +182,8 @@ describe('the roster (3.1-3.5)', () => {
   });
 
   it('scales a template card between its neighbours: base HP, the Teppo\'s pierce and the levy (1.2, 3.1)', () => {
-    expect(unit('teppo_gunner').attacks[0]).toMatchObject({ damage: 40, intervalMs: 2600, pierce: { count: 2, length: 60 }, hitsAir: true, priority: 'armored' });
+    expect(unit('teppo_gunner').attacks[0]).toMatchObject({ damage: 55, intervalMs: 2000, range: 200, pierce: { count: 2, length: 60 }, hitsAir: true, priority: 'armored' });
+    expect(unit('teppo_gunner').hp).toBe(280);
     expect(unit('rice_porter')).toMatchObject({ hidden: true, summon: true, cost: 0, hp: 120 });
     const levy = s2.units['ashigaru_levy'];
     expect(levy?.levy).toBe(true);
@@ -191,7 +192,7 @@ describe('the roster (3.1-3.5)', () => {
   });
 
   it('Tall Grass drops three Foot Samurai (3.3)', () => {
-    expect(s2.powers['tall_grass']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 3 });
+    expect(s2.powers['tall_grass']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 2 });
   });
 });
 
@@ -247,7 +248,10 @@ describe('the meta rows (5.5, 7.3, 7.4, item 15 5.6)', () => {
 
   it('names the age\'s AI Commanders within 21 letters with the space (5.5)', () => {
     const t = s2.names.commanders[SHOGUN];
-    expect(t?.given.length).toBeGreaterThanOrEqual(8);
+    expect(t?.given.length).toBe(10);
+    // the copy pass's two sourced names; never Gonbei (the Japanese "John Doe"), Kanbei, Hanbei or Tome (5.5)
+    expect(t?.given).toEqual(expect.arrayContaining(['Zenbei', 'Masa']));
+    for (const no of ['Gonbei', 'Kanbei', 'Hanbei', 'Tome']) expect(t?.given).not.toContain(no);
     for (const g of t?.given ?? []) for (const s of t?.surnames ?? []) expect(`${g} ${s}`.length).toBeLessThanOrEqual(21);
   });
 

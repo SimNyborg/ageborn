@@ -1153,7 +1153,7 @@
     "flooded_paddies": { "name": "Flooded Paddies", "desc": "The paddies in your half flood and snare up to 6 ground enemies for 8 s: they move and attack slower." },
     "pikes_down": { "name": "Pikes Down", "desc": "A hidden line of pikemen rises and beats their pikes down across a short stretch of your half, hitting up to 2 ground enemies once." },
     "big_drum": { "name": "Big Drum", "desc": "The war drum booms once in your half: up to 5 ground enemies in the zone are hurt, dazed and stop for 2 s (Legendaries 1 s)." },
-    "tall_grass": { "name": "Tall Grass", "desc": "Lure and ambush: three ready Foot Samurai rise from the grass just behind the enemy front line." },
+    "tall_grass": { "name": "Tall Grass", "desc": "Lure and ambush: two ready Foot Samurai rise from the grass just behind the enemy front line." },
     "war_fan": { "name": "War Fan", "desc": "Your 8 frontmost units deal 30% more damage, attack 15% faster and move 20% faster for 12 s." },
     "first_arrows": { "name": "First Arrows", "desc": "Whole lane, no aim: one whistling arrow, then the volley that opens the battle falls on up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "morning_fog": { "name": "Morning Fog", "desc": "River fog rolls over your army, as the chronicles tell it: enemy ranged and turret shots from or into it miss half the time." },
