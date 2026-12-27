@@ -16,6 +16,7 @@ import { buildReplay, verifyReplay } from '../replay';
 import { rulesFor } from '../rules';
 import { cutStarts } from '../systems/draw';
 import { unitRules } from '../units';
+import { dephaseMoves, type FreshSwing } from '../systems/combat';
 import { arena, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, STRATEGIES, stun } from './helpers';
 import { rt } from './sigHelpers';
 import { compileForSim } from '../shim';
@@ -482,6 +483,47 @@ describe('push 32\'s review: rule 7 for non-fresh cuts, and A9a\'s wait only whe
     // the coin, not the unit order, picks: both cards and both id orders win somewhere
     expect(new Set(winners.map((w) => w[0]))).toEqual(new Set(['A', 'B']));
     expect(new Set(winners.map((w) => w[1]))).toEqual(new Set(['<', '>']));
+  });
+
+  it('a non-fresh cut is never kept apart from a plain swing on it: a spent samurai walks up to a sheathing one', () => {
+    let close = 0;
+    for (let seed = 1; seed <= 6; seed += 1) {
+      for (let k = 1; k <= 6; k += 1) {
+        const sim = seeded(seed);
+        const a = spawn(sim, 0, 'foot_samurai', 860);
+        const b = spawn(sim, 1, 'foot_samurai', 930);
+        rt(sim, a).draw = { phase: 'spent', tick: sim.state.tick };
+        // b's sheathe ends k ticks after a's plain swing starts, so its cut is not fresh and a's blow is pending on it
+        rt(sim, b).draw = { phase: 'sheathing', tick: sim.state.tick + k };
+        const ev = stepN(sim, 40);
+        const plain = by(ev, a).starts[0]!;
+        const cut = by(ev, b).starts.find((e) => e.draw)!;
+        expect(plain.draw).toBeUndefined();
+        expect(cut.tick, `seed ${seed} k ${k}`).toBeGreaterThan(plain.tick);
+        expect(cut.windupTicks, `seed ${seed} k ${k}`).toBe(2);
+        if (Math.abs(cut.tick + 2 - (plain.tick + plain.windupTicks)) < 3) close += 1;
+      }
+    }
+    // the cases where keep-apart would have moved the cut (the impacts within 3 ticks) are among them
+    expect(close).toBeGreaterThan(5);
+  });
+
+  it('dephaseMoves: a plain fresh swing on a non-fresh cut adapts alone; the cut never moves for a plain swing', () => {
+    for (let tick = 0; tick < 64; tick += 1) {
+      for (const salt of [0, 1, 0x9e3779b1]) {
+        // 1's fresh plain swing and 2's non-fresh cut start on one tick, on each other, landing together
+        const fresh: FreshSwing[] = [
+          { id: 1, d: 0, impact: tick + 10, target: 2 },
+          { id: 2, d: 0, impact: tick + 10, target: 1, cutOnly: true },
+        ];
+        const pending = (id: number) => (id === 1 ? { target: 2, impact: tick + 10 } : { target: 1, impact: tick + 10, cut: true });
+        const moves = dephaseMoves(fresh, pending, tick, 3, salt);
+        expect(moves.has(2), `tick ${tick} salt ${salt}`).toBe(false);
+        expect(moves.get(1)).toBe(3);
+        // and alone: a non-fresh cut against a plain pending swing stays put
+        expect(dephaseMoves([fresh[1]!], (id) => (id === 1 ? { target: 2, impact: tick + 10 } : null), tick, 3, salt).size).toBe(0);
+      }
+    }
   });
 
   it('FIX 3: a non-fresh cut never takes A9a\'s wait, and the same samurai walking in fresh sometimes does', () => {

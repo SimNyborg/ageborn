@@ -457,8 +457,10 @@ opener (a samurai never sheathes with an enemy at arm's length).
    spoils the second's pending windup, so exactly one cuts, chosen by A9a's hash of unit id and tick, the same on every
    replay. No double KO. This holds when the cuts are not fresh first swings too (two samurai that end a sheathe in
    reach of each other): a cut whose target already has a pending cut on it takes A9a's keep-apart with a drawn wait of
-   0, so the pair's coin picks which lands first (the orchestrator's ruling on push 32's review). A non-fresh cut is
-   never kept apart from a plain swing.
+   0, so the pair's coin picks which lands first when both start on the same tick (the orchestrator's ruling on push
+   32's review). Without the drop's second pass (content with no signatures active, such as the fixture copy), the
+   unit processed first keeps its timing and the other adapts, as in A9a's one-pass rule. A non-fresh cut is never
+   kept apart from a plain swing.
 
 **Schema checks** (`schema.ts`): a Draw troop is a melee ground troop (attack 0 has no projectile and a range under
 100) with no squad and no formation role; attack 0 has no cleave, splash, pierce or follow-behind; 10,000 < `multBp` ≤
