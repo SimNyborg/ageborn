@@ -46,19 +46,10 @@ function unit(id: string): UnitDef {
 
 const TROOPS = SHOGUN_TABLES.units.filter((u) => !u.hidden);
 
-/**
- * The schema findings a build with the age still has, waiting on a named answer (the report's question): 3.3's Field
- * powers break A5.7's template, a drop, a rally and a cloud (three supports) and no assault or precision tool (the
- * design's own text says it follows Medieval's template, whose Field holds a charge and a Suppress).
- */
+/** The schema findings a build with the age has: none since the ruling on push 28's question 1 (a charge and a Suppress). */
 function openFindings(c: typeof s2): string[] {
   return validateContent(c).map((x) => `${x.path} | ${x.message}`);
 }
-const A57 = [
-  'ages.shogun | Field: one assault (charge or front barrage) per kit (A5.7)',
-  'ages.shogun | Field: one precision or siege tool (strike or Suppress) per kit (A5.7)',
-  'ages.shogun | Field: one support (buff, cloud or drop) per kit (A5.7)',
-];
 
 describe('the switch is off, and nothing outside a build with the age moves', () => {
   it('keeps the live game and every other build as they were', () => {
@@ -100,9 +91,9 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
 });
 
 describe('the age in the content (1.1, 1.3)', () => {
-  it('validates at drops 2 and 3 but for the open A5.7 question, with its own counter matrix', () => {
-    expect(openFindings(s2)).toEqual(A57);
-    expect(openFindings(s3)).toEqual(A57);
+  it('validates at drops 2 and 3, A5.7\'s Field template included, with its own counter matrix', () => {
+    expect(openFindings(s2)).toEqual([]);
+    expect(openFindings(s3)).toEqual([]);
     expect(shogunCounterDrop(2)).toBe(2);
     expect(shogunCounterDrop(3)).toBe(2);
     for (const u of TROOPS) expect(s2.counters[u.id]?.['footman'], u.id).toBeTypeOf('number');
@@ -177,11 +168,11 @@ describe('the roster (3.1-3.5)', () => {
   it('gives the starter kit of 3.5: four troops, two turrets, two powers and the Earthen Wall', () => {
     expect(TROOPS.filter((u) => u.starter).map((u) => u.id)).toEqual(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner']);
     expect(SHOGUN_TABLES.turrets.filter((t) => t.starter).map((t) => t.id)).toEqual(['arrow_slit', 'stone_drop']);
-    expect(Object.values(s2.powers).filter((p) => p.age === SHOGUN && p.source === 'starter').map((p) => p.id).sort()).toEqual(['powder_pots', 'tall_grass']);
+    expect(Object.values(s2.powers).filter((p) => p.age === SHOGUN && p.source === 'starter').map((p) => p.id).sort()).toEqual(['powder_pots', 'reed_beds']);
     expect(s2.forts['earthen_wall']?.source).toBe('starter');
   });
 
-  it('scales a template card between its neighbours: base HP, the Teppo\'s pierce and the levy (1.2, 3.1)', () => {
+  it('pins the tuned Teppo Gunner (above its template since phase 4e), its pierce and the levy (1.2, 3.1)', () => {
     expect(unit('teppo_gunner').attacks[0]).toMatchObject({ damage: 55, intervalMs: 2000, range: 200, pierce: { count: 2, length: 60 }, hitsAir: true, priority: 'armored' });
     expect(unit('teppo_gunner').hp).toBe(280);
     expect(unit('rice_porter')).toMatchObject({ hidden: true, summon: true, cost: 0, hp: 120 });
@@ -191,8 +182,18 @@ describe('the roster (3.1-3.5)', () => {
     expect(levy?.abilities).toEqual([]);
   });
 
-  it('Tall Grass drops three Foot Samurai (3.3)', () => {
-    expect(s2.powers['tall_grass']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 2 });
+  it('fills A5.7\'s Field with an assault and a precision tool: the War Fan charges, Morning Fog suppresses (ruling on push 28)', () => {
+    expect(s2.powers['war_fan']).toMatchObject({ family: 'charge', reach: 'front', effect: { kind: 'stampede', runners: 3, damage: 100, maxHitsPerEnemy: 2 } });
+    expect(s2.powers['morning_fog']).toMatchObject({ family: 'suppress', reach: 'front', effect: { kind: 'suppress', durationMs: 5000 } });
+  });
+
+  it('names the counters the rulings on push 28 chose: what beats the Foot Samurai, and the Pike Pair\'s from afar', () => {
+    expect(s2.units['foot_samurai']?.signature?.counters).toEqual(['pike_pair', 'stirrup_spear', 'gate_mallet', 'lineage_reciter']);
+    expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot']);
+  });
+
+  it('Reed Beds drops two Foot Samurai (3.3, two since phase 4e\'s first tuning pass)', () => {
+    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 2 });
   });
 });
 
@@ -357,7 +358,7 @@ describe('Lady Angler (7.1)', () => {
       expect(p?.powers.home, age).not.toBeNull();
       expect(p?.powers.field, age).not.toBeNull();
     }
-    expect(g?.warPlan?.[SHOGUN]?.powers).toEqual({ home: 'flooded_paddies', field: 'tall_grass' });
+    expect(g?.warPlan?.[SHOGUN]?.powers).toEqual({ home: 'flooded_paddies', field: 'reed_beds' });
     expect(g?.warPlan?.['modern']?.powers).toEqual({ home: 'concussion_shells', field: 'paratroopers' });
     expect(g?.warPlan?.['future']?.powers).toEqual({ home: 'nano_mesh', field: 'warp_strike' });
   });

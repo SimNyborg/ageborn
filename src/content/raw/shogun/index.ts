@@ -46,8 +46,8 @@ export const SHOGUN_MIN_DROP = 2;
 export const WINDOW_XP_8: readonly number[] = [620, 1200, 1350, 1500, 1600, 1650, 1700];
 
 /**
- * The AI Commanders' names of the age (5.5). The copy pass (phase 4, decisions "Item 15 copy pass") added Zenbei, a
- * commoner man's -bei name in place of Gonbei (common in Issendai's Edo merchant data of the 1820s; the -bei form is
+ * The AI Commanders' names of the age (5.5). The copy pass (decisions, "Item 15 phase 4e: the first tuning pass, the
+ * copy pass and SIM-C3") added Zenbei, a commoner man's -bei name in place of Gonbei (common in Issendai's Edo merchant data of the 1820s; the -bei form is
  * attested in the period, but Issendai has no men's list for it), and Masa, from Issendai's Azuchi-Momoyama women's
  * list (1568-1600), in place of Tome. Kame and Haru are on that list; Ume is on the early-Edo list (the
  * Azuchi-Momoyama list spells it Mume).
@@ -69,21 +69,21 @@ function plan(units: readonly CardId[], turrets: readonly [CardId, CardId], home
  */
 export const SHOGUN_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>> = {
   // No Anti-heavy (A8 match 2's rule, kept in every age)
-  pip: plan(['whistle_archer', 'foot_samurai', 'stirrup_spear', 'gate_mallet', 'wound_doctor', 'pike_pair', 'pot_lobber'], ['arrow_slit', 'stone_drop'], 'powder_pots', 'tall_grass'),
+  pip: plan(['whistle_archer', 'foot_samurai', 'stirrup_spear', 'gate_mallet', 'wound_doctor', 'pike_pair', 'pot_lobber'], ['arrow_slit', 'stone_drop'], 'powder_pots', 'reed_beds'),
   // Raids and charges
-  kettle: plan(['pike_pair', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'lineage_reciter', 'horo_rider', 'foot_samurai'], ['stone_drop', 'arrow_slit'], 'powder_pots', 'tall_grass'),
+  kettle: plan(['pike_pair', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'lineage_reciter', 'horo_rider', 'foot_samurai'], ['stone_drop', 'arrow_slit'], 'powder_pots', 'reed_beds'),
   // Walls and shooters
-  moss: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'conch_signaller', 'taketaba_bearer', 'far_shot'], ['bomb_sling', 'stone_drop'], 'powder_pots', 'tall_grass'),
+  moss: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'conch_signaller', 'taketaba_bearer', 'far_shot'], ['bomb_sling', 'stone_drop'], 'powder_pots', 'reed_beds'),
   ledger: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'rice_steward', 'province_breaker', 'gate_mallet'], ['arrow_slit', 'fence_volley'], 'powder_pots', 'war_fan'),
   // Artillery
-  boomsworth: plan(['foot_samurai', 'far_shot', 'stirrup_spear', 'teppo_gunner', 'province_breaker', 'war_kite', 'whistle_archer'], ['bomb_sling', 'arrow_slit'], 'powder_pots', 'tall_grass'),
-  twins: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'wound_doctor', 'naginata_sweeper', 'pot_lobber'], ['arrow_slit', 'fence_volley'], 'powder_pots', 'tall_grass'),
+  boomsworth: plan(['foot_samurai', 'far_shot', 'stirrup_spear', 'teppo_gunner', 'province_breaker', 'war_kite', 'whistle_archer'], ['bomb_sling', 'arrow_slit'], 'powder_pots', 'reed_beds'),
+  twins: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'wound_doctor', 'naginata_sweeper', 'pot_lobber'], ['arrow_slit', 'fence_volley'], 'powder_pots', 'reed_beds'),
   // Shatter and braced answers
-  rook: plan(['foot_samurai', 'whistle_archer', 'gate_mallet', 'teppo_gunner', 'province_breaker', 'pike_pair', 'naginata_sweeper'], ['gun_loophole', 'bomb_sling'], 'powder_pots', 'tall_grass'),
+  rook: plan(['foot_samurai', 'whistle_archer', 'gate_mallet', 'teppo_gunner', 'province_breaker', 'pike_pair', 'naginata_sweeper'], ['gun_loophole', 'bomb_sling'], 'powder_pots', 'reed_beds'),
   // Two powers
   tempest: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'wound_doctor', 'war_kite', 'conch_signaller'], ['arrow_slit', 'fence_volley'], 'big_drum', 'first_arrows'),
   // Legendaries (L9)
-  warden: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'castle_lord', 'province_breaker', 'lineage_reciter'], ['arrow_slit', 'fence_volley'], 'powder_pots', 'tall_grass'),
+  warden: plan(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'castle_lord', 'province_breaker', 'lineage_reciter'], ['arrow_slit', 'fence_volley'], 'powder_pots', 'reed_beds'),
 };
 
 /** The Generals whose `signatureCards` gain a Samurai card (7.3). */

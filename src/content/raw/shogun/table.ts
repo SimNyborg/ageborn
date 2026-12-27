@@ -68,7 +68,7 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     cost: 50, trainMs: 1500, pop: 2, hp: 240, speed: 70, size: 'small', tags: [...LIGHT_MELEE],
     attacks: [melee(27, 1000, 18, 'slash', 'sabre_slash', { mods: damageMods.blunt })],
     abilities: [{ ...FIRST_CUT }],
-    signature: sig('foot_samurai', 'draw', ['pike_pair', 'whistle_archer', 'pot_lobber']),
+    signature: sig('foot_samurai', 'draw', ['pike_pair', 'stirrup_spear', 'gate_mallet', 'lineage_reciter']),
   }),
   unit({
     // Spotting: the mark is half the Flare Spotter's (10% for 2 s), since it is a Common that shoots every 1.6 s (4.3)
@@ -112,7 +112,7 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     abilities: [],
     squad: { count: 2 },
     formation: 'reach',
-    signature: sig('pike_pair', 'reach', ['pot_lobber', 'gate_mallet', 'stirrup_spear']),
+    signature: sig('pike_pair', 'reach', ['pot_lobber', 'far_shot']),
   }),
   unit({
     // Lob: clay powder pots over the front, splash r35
@@ -134,7 +134,7 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     // Pierce 2 within 60 lu on a ranged Anti-heavy (ranged Anti-heavy mods, armored first, Brace); hits air (1.2).
     // Phase 4e's first tuning pass (decisions, "Item 15 phase 4e"): 280 HP and 55 per 2.0 s (was 180 and 40 per
     // 2.6 s), paid for with range 200 (was 230), so the bows outrange it; the age's lane gate (G8) needs the starter
-    // Anti-heavy to win against mono Heavy with Tall Grass in the Heavy's kit. Both numbers sit on a breakpoint: 55
+    // Anti-heavy to win against mono Heavy with Reed Beds in the Heavy's kit. Both numbers sit on a breakpoint: 55
     // (27 to light) fells a Foot Samurai in nine shots, not ten, and 280 takes eleven of its hits, not ten.
     id: 'teppo_gunner', rarity: 'rare', role: 'antiArmor', group: 'antiArmor', starter: true,
     cost: 100, trainMs: 2500, pop: 4, hp: 280, speed: 65, size: 'medium', tags: [...LIGHT_RANGED],
@@ -303,7 +303,8 @@ function power(p: Omit<PowerDef, 'kind' | 'age' | 'visualId' | 'nameKey' | 'desc
 }
 
 /**
- * The 8 powers (3.3), the A5.7 template as Medieval fills it. Road values are the fallbacks of 7.4: the War Fan on 300,
+ * The 8 powers (3.3), the A5.7 template as Medieval fills it (a charge and a Suppress in the Field since the ruling on
+ * push 28's question 1). Road values are the fallbacks of 7.4: the War Fan on 300,
  * Flooded Paddies, Morning Fog and Pikes Down on 1,100, 1,150 and 1,200, First Arrows on 3,600, the Big Drum on the
  * region set tile at 4,350.
  */
@@ -338,27 +339,23 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     sfx: 'pw_bell',
   }),
   power({
-    // Starter. Two ready Foot Samurai at your Foot Samurai level rise from the grass 150 lu beyond the enemy's
+    // Starter. Two ready Foot Samurai at your Foot Samurai level rise from the reeds 150 lu beyond the enemy's
     // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. Two, not 3.3's three (phase 4e's
     // first tuning pass): melee bodies dropped behind a line of shooters decided the age's lane gate (G8)
-    id: 'tall_grass', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
+    id: 'reed_beds', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
     source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
     effect: { kind: 'paradrop', card: 'foot_samurai', count: 2, beyondFront: 150, fallbackP: 1000 },
     sfx: 'pw_paratroop',
   }),
   power({
-    // Trophy Road 300. Your 8 frontmost troops: +30% damage, +15% attack speed and +20% pace for 12 s
-    id: 'war_fan', slot: 'field', reach: 'army', family: 'rally', rarity: 'rare',
-    source: 'road', road: 300, cost: 75, reloadMs: 30000, telegraphMs: 500, maxTargets: 8, aiValueBp: 7000,
-    effect: {
-      kind: 'buffAll', maxTargets: 8,
-      statuses: [
-        { kind: 'damageBuff', magnitudeBp: 3000, durationMs: 12000 },
-        { kind: 'speedBuff', magnitudeBp: 2000, durationMs: 12000 },
-        { kind: 'attackSpeedBuff', magnitudeBp: 1500, durationMs: 12000 },
-      ],
-    },
-    sfx: 'pw_decree',
+    // Trophy Road 300, the kit's assault (A5.7; orchestrator's ruling on push 28's question 1: 3.3 had a rally here).
+    // At the fan's signal three riders charge 450 lu at 420 lu/s from your front, 0.5 s apart; 100 and 40 lu
+    // knockback; max 2 hits; ground only. Per unit ≤ 200: 83% of the Foot Samurai, 22% of the Stirrup Spear
+    // (Knights' Charge: 90, 83% / 24%)
+    id: 'war_fan', slot: 'field', reach: 'front', family: 'charge', rarity: 'rare',
+    source: 'road', road: 300, cost: 100, reloadMs: 40000, telegraphMs: 1000, maxTargets: 5,
+    effect: { kind: 'stampede', runners: 3, spacingMs: 500, distance: 450, speed: 420, damage: 100, knockback: 40, maxHitsPerEnemy: 2 },
+    sfx: 'pw_knights',
   }),
   power({
     // War Path L3, the lane volley: 72 to the 8 hittable enemies nearest your gate, ground and air (29% of the Infantry)
@@ -368,10 +365,12 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     sfx: 'pw_longbow',
   }),
   power({
-    // War Path L7. A 450 lu fog for 8 s: enemy ranged and turret attacks from or into it miss 50%; no damage boon; cap 8
-    id: 'morning_fog', slot: 'field', reach: 'front', family: 'cloud', rarity: 'epic',
-    source: 'warPath', warPathLevel: 7, road: 1150, cost: 100, reloadMs: 40000, telegraphMs: 1000, maxTargets: 8,
-    effect: { kind: 'cloud', width: 450, durationMs: 8000, enemyMissBp: 5000, allyDamageBp: 0 },
+    // War Path L7, the kit's precision tool (A5.7; orchestrator's ruling on push 28's question 1: 3.3 had a cloud
+    // here). River fog rolls over the enemy wall: every enemy mount starts no turret attack for 5 s; needs your front
+    // ≥ p 1,370, as Undermine, whose numbers it takes until a tuning pass measures it
+    id: 'morning_fog', slot: 'field', reach: 'front', family: 'suppress', rarity: 'epic',
+    source: 'warPath', warPathLevel: 7, road: 1150, cost: 125, reloadMs: 60000, telegraphMs: 1500,
+    effect: { kind: 'suppress', durationMs: 5000 },
     sfx: 'pw_smoke',
   }),
 ];

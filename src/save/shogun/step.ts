@@ -8,7 +8,7 @@
  * Additive and idempotent, nothing owned is lost (A15.1):
  *
  * - **The starter kit at L1** (save v2's pattern): the Foot Samurai, Whistle Archer, Stirrup Spear and Teppo Gunner,
- *   the Arrow Slit and Stone Drop, Powder Pots and Tall Grass, and the Earthen Wall where the Fort slot is open.
+ *   the Arrow Slit and Stone Drop, Powder Pots and Reed Beds, and the Earthen Wall where the Fort slot is open.
  * - **The starter loadout in every preset**: a preset that has no Samurai loadout gets the age's starter loadout, its
  *   Fort slot holding the Earthen Wall where the slot is open (save v11's pattern). A preset that has one keeps it.
  * - **The Road catch-up** (save v7's pattern): `trophies.roadClaimed` stores whole node values, so a node already
@@ -36,14 +36,14 @@ export const SHOGUN_SAVE_AGE = 'shogun';
 
 /** The starter kit (3.5): troops and turrets into the collection, powers and the wall into their owned lists. */
 export const SHOGUN_STARTER_CARDS: readonly string[] = Object.freeze(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', 'arrow_slit', 'stone_drop']);
-export const SHOGUN_STARTER_POWERS: readonly string[] = Object.freeze(['powder_pots', 'tall_grass']);
+export const SHOGUN_STARTER_POWERS: readonly string[] = Object.freeze(['powder_pots', 'reed_beds']);
 export const SHOGUN_STARTER_WALL = 'earthen_wall';
 
 /** The age's starter loadout (meta's `starterLoadout`: the starter Commons, then the Anti-heavy Rare), frozen. */
 export const SHOGUN_STARTER_LOADOUT = Object.freeze({
   units: Object.freeze(['foot_samurai', 'whistle_archer', 'stirrup_spear', 'teppo_gunner', null, null, null]),
   turrets: Object.freeze(['arrow_slit', 'stone_drop']),
-  powers: Object.freeze({ home: 'powder_pots', field: 'tall_grass' }),
+  powers: Object.freeze({ home: 'powder_pots', field: 'reed_beds' }),
 });
 
 /** New Road items on nodes saves may have claimed: [node, card, kind] (7.4). */

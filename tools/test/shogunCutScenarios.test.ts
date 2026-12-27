@@ -9,7 +9,7 @@ import type { CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { cutBraceRowValue, cutChargeRowValue, cutTellInfoChecks } from '../exploits';
+import { cutBraceRowValue, cutChargeRowValue, cutShoot, cutShootRowValue, cutTellInfoChecks } from '../exploits';
 import {
   BRACE_ATTACK_P,
   BRACE_HOLD_P,
@@ -24,6 +24,7 @@ import {
   cutBraceSetup,
   cutCharge,
   cutChargeMet,
+  CUT_CHARGE_HEAVY_DROP_MAX_BP,
   cutChargeSetup,
   judgeCutCharge,
   spoiledRunsOf,
@@ -157,15 +158,19 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(tellVerdict(3, 0, null)).toBe('reported');
   });
 
-  it('cut_charge\'s bar: every swing spoiled in 95% of the runs, and the Heavy above 50%', () => {
+  it('cut_charge\'s bar: every swing spoiled in 95% of the runs, and the Heavy within 10 points of its score without the cut', () => {
     expect(CUT_CHARGE_SPOIL_MIN_BP).toBe(9500);
+    expect(CUT_CHARGE_HEAVY_DROP_MAX_BP).toBe(1000);
     expect(CUT_TELL_SEEDS).toBe(20);
-    expect(cutChargeMet(19, 20, 5001)).toBe(true);
-    expect(cutChargeMet(18, 20, 5001)).toBe(false);
-    expect(cutChargeMet(19, 20, 5000)).toBe(false);
-    expect(cutChargeMet(95, 100, 5001)).toBe(true);
-    expect(cutChargeMet(94, 100, 5001)).toBe(false);
-    expect(cutChargeMet(0, 0, 9000)).toBe(false);
+    expect(cutChargeMet(19, 20, 4000, 4000)).toBe(true);
+    expect(cutChargeMet(18, 20, 4000, 4000)).toBe(false);
+    expect(cutChargeMet(95, 100, 4000, 4000)).toBe(true);
+    expect(cutChargeMet(94, 100, 4000, 4000)).toBe(false);
+    expect(cutChargeMet(0, 0, 9000, 0)).toBe(false);
+    // a charge into held Infantry loses in every age: below 50% is no fail; more than 10 points under the control is
+    expect(cutChargeMet(19, 20, 3000, 4000)).toBe(true);
+    expect(cutChargeMet(19, 20, 2999, 4000)).toBe(false);
+    expect(cutChargeMet(19, 20, 6000, 4000)).toBe(true);
   });
 
   it('cut_charge\'s runs: a run counts only with every charge swing spoiled, and the share is over runs (push 26 FIX 1)', () => {
@@ -186,8 +191,9 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     // 17 full runs and 3 at 2 of 3 is 57 of 60 swings, 95% per swing, but 85% per run: fails
     const perSwing = judgeCutCharge(runs(17, 3), off);
     expect([perSwing.spoiledBp, perSwing.spoiledRunsBp, perSwing.verdict]).toEqual([9500, 8500, 'fail']);
-    // the Heavy must still win, and the controls read as in tellVerdict
-    expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, scoreBp: 5000 })), off).verdict).toBe('fail');
+    // the Heavy may lose, but the cut may pull it at most 10 points under the control; the controls read as in tellVerdict
+    expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, scoreBp: 3000 })), off).verdict).toBe('pass');
+    expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, scoreBp: 2999 })), off).verdict).toBe('fail');
     expect(judgeCutCharge(runs(20, 0).map((r) => ({ ...r, cuts: 0 })), off).verdict).toBe('inert');
     expect(judgeCutCharge(runs(20, 0), [run(3, 0, 4000, 1)]).verdict).toBe('invalid');
     expect([pass.heavyOnBp, pass.heavyOffBp, pass.cutsOn, pass.cutsOff]).toEqual([6000, 4000, 59, 0]);
@@ -277,17 +283,24 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(cutBraceRowValue({ verdict: 'reported', brace: 'naginata_sweeper', braceOnBp: 6999, braceOffBp: 6789, cutsOn: 3 })).toBe('reported: naginata_sweeper scores 69.9% with the cut, 67.8% without (cuts 3)');
   });
 
-  it('adds both as info rows to a run with a Samurai proxy, and none elsewhere', () => {
-    const rows = cutTellInfoChecks(sh, ['draw_hold'], 2);
-    expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace']);
+  it('adds the three tells as info rows to a run with a Samurai proxy, and none elsewhere', () => {
+    // the default 20 seeds, where the shares have a remainder digit (cut_charge 4,047 bp, cut_brace 6,788), so a row
+    // rebuilt with a rounded print goes red (push 28 nit 1; at 2 seeds every share rounds and truncates alike)
+    const rows = cutTellInfoChecks(sh, ['draw_hold']);
+    expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace', 'info.shogun.cut_shoot']);
     expect(rows.every((r) => String(r.value).startsWith('inert'))).toBe(true);
     // each row is its pure text over the scenario's own result (push 27 nits 1 and 2)
-    const ch = cutCharge(sh, 2);
-    const br = cutBrace(sh, 2);
+    const ch = cutCharge(sh);
+    const br = cutBrace(sh);
+    const shoot = cutShoot(sh);
     expect(ch).not.toBeNull();
     expect(br).not.toBeNull();
+    expect(shoot?.counter).toBe('whistle_archer');
     if (ch) expect(rows[0]?.value).toBe(cutChargeRowValue(ch));
     if (br) expect(rows[1]?.value).toBe(cutBraceRowValue(br));
+    if (shoot) expect(rows[2]?.value).toBe(cutShootRowValue(shoot));
+    // the guard can tell: a printed share rounds differently from its truncation
+    if (ch && br) expect([ch.heavyOnBp, ch.heavyOffBp, br.braceOnBp, br.braceOffBp].some((v) => v % 10 >= 5)).toBe(true);
     expect(cutTellInfoChecks(sh, ['flag_ball'], 2)).toEqual([]);
     expect(cutTellInfoChecks(liveContent, ['draw_hold'], 2)).toEqual([]);
     expect(cutCharge(liveContent)).toBeNull();

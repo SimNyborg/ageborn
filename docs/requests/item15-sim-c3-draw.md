@@ -20,12 +20,15 @@ Its preconditions hold on `main-ipy06f` (41b9c34b):
   Samurai `FIRST_CUT` (`src/content/raw/shogun/table.ts`); live, drop 1, drop 2 and the merged build never compile a
   `draw` rule, so the kind can be built and stay inert on every live hash.
 
-## The work (from `item15-samurai-age.md` 4.2, B15.5)
+## The work (from `item15-samurai-age.md` 4.2, B15.5; follow 4.2 itself where this summary is shorter)
 
 In its own modules (`src/sim/systems/draw.ts`, `src/sim/sig3cRules.ts`) with one hook per shared file, as PLAN-3 5:
-the ready, drawing, spent and sheathing phases on `UnitState.draw`; the cut (windup `drawMs`, the first hit ×
-`multBp`) when an enemy ground troop steps into reach; the spoil of that troop's swing (the `charge` swing included);
-"a melee hit that lands first spends the cut"; the sheathe after `readyMs` with no enemy ground troop within `clearLu`;
+`UnitState.draw.phase` ready | spent | sheathing (no "drawing" phase: a cut in its windup is already spent, 4.2 rule
+2); the cut (windup `drawMs`, the first hit × `multBp`) when a ready troop's attack 0 starts the first swing of a fresh
+engagement at an enemy troop, never at a fort or the base (they get a plain swing and the troop stays ready); a cut and
+an enemy melee impact on its troop on the same tick resolve the cut first; the spoil of that troop's swing (the
+`charge` swing included); "a melee hit that lands first spends the cut"; a stun on a ready troop spends the cut (rule
+5); the sheathe after `readyMs` with no enemy ground troop within `clearLu`;
 `attackStarted.draw` and the age's three events; `Observation.units[].ready` from `UnitState.draw.phase === 'ready'`
 (the AI review of push 20 asked for exactly that source). Tests on a fixture copy (4.2's list); every golden
 byte-identical; its own golden after drop 3's.
