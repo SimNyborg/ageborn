@@ -25,9 +25,9 @@ test.describe('dark mode (item 59)', () => {
       const ctx = await b.newContext({ viewport: { width: 1000, height: 600 }, colorScheme: scheme, reducedMotion: 'reduce' });
       const p = await ctx.newPage();
       // An online VS starts the match by itself after VS_ONLINE_MS (2.6 s, VsScreen.tsx), and the preview then shows the
-      // Result, so under load both runs shot the Result instead. Its start timer is held here, so the VS stays up.
-      if (s === 'vs-player') await p.addInitScript(holdVs);
-      await p.goto(`${baseURL}?dev=1#screens/${s}/mid/844x390`);
+      // Result, so under load both runs shot the Result instead. `&hold=1` keeps the preview's battle from beginning, so
+      // the VS stays up (only that start: every other timer runs as usual).
+      await p.goto(`${baseURL}?dev=1${s === 'vs-player' ? '&hold=1' : ''}#screens/${s}/mid/844x390`);
       await p.getByTestId('screens-toolbar').waitFor();
       if (s === 'vs-player') await p.locator('.vs__row').first().waitFor();
       await p.waitForTimeout(2500);
@@ -51,12 +51,6 @@ test.describe('dark mode (item 59)', () => {
     }
   });
 });
-
-/** Runs in the page before its scripts: a 2.6 s timer (the online VS's start, VS_ONLINE_MS) never fires. */
-function holdVs(): void {
-  const start = window.setTimeout.bind(window);
-  window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => (ms === 2600 ? 0 : start(fn, ms, ...args))) as typeof window.setTimeout;
-}
 
 /** Share of pixels whose largest channel difference exceeds 32 (compared in a page, no image library needed). */
 async function diffShare(b: Browser, a: Buffer, c: Buffer): Promise<number> {

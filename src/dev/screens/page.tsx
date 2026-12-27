@@ -637,6 +637,8 @@ const showcase: ShowcaseMount = (host, req) => {
  * showcase's hits and swings can then be checked from Playwright; the dev page has no audio).
  */
 const logSounds = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sfx') === 'log';
+/** `&hold=1`: no battle begins, so a VS stays up instead of starting the match (darkMode.spec shoots it). */
+const holdBattle = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hold') === '1';
 const soundLog = (id: string, o?: { pitchBp?: number; volumeDb?: number }): void => {
   const w = window as Window & { __uiSounds?: { id: string; volumeDb?: number; t: number }[] };
   const list = (w.__uiSounds ??= []);
@@ -684,7 +686,7 @@ function ScreensPageReady() {
     v.prime?.(initial);
     const save = signal(initial);
     const router = createRouter({ id: 'home' });
-    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}) });
+    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}), ...(holdBattle ? { hold: true } : {}) });
     applyRoutes(router, v.route(), v.tab);
     return {
       save,
