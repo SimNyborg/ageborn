@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 8479af16 (push 31, the orchestrator's 29b: push 29's FIX 1-3 and nits, the Castle Lord as the Pike Pair's third counter; code 99554c25, decisions 8479af16; main d7ac97d8 merged first). Push 30 (SIM-C3, c719cd96) is also ready and not yet reviewed
+READY FOR REVIEW: 03e5c496 (push 31b: push 31's FIX 1 and nits; code 3915bbd1, decisions 03e5c496; main merged after). Push 30's FIX (SIM-C3) follows as push 32
 
-Earlier: c719cd96 (push 30: SIM-C3, the First Cut in the sim; ready, not yet reviewed); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -861,7 +861,8 @@ only the Samurai build's content and its counter matrix change.
   - **The changes:** Tall Grass drops **two**. The Teppo Gunner has **280 HP and 55 per 2.0 s at range 200** (was
     180, 40 per 2.6 s, 230). Both numbers sit on breakpoints. The shorter range keeps the Whistle Archer's counter
     cell at 66.1%.
-  - **Now (80 matches):** mono Heavy 27.5% and 28.1% against tier VII, and mono Anti-heavy 92.5% against mono Heavy.
+  - **Now (`--lane-matches 80`):** mono Heavy 27.5% (the proxy row: 100 matches, 27 wins and 1 draw) and 28.1% (the
+    lane row: 80 matches, 22.5 points) against tier VII, and mono Anti-heavy 92.5% against mono Heavy.
     Static G8 holds: the Stirrup Spear 80.0% and the Gate Mallet 71.6% against the Foot Samurai, an upper bound until
     the cut fires.
   - **G2:** 52 of 58 pass (was 50); the Castle Lord's and the Banner Taker's Teppo rows join. The Samurai counter
@@ -1014,6 +1015,21 @@ first; `docs/decisions.md` had an append-only conflict, and main's ALBUM-CRASH e
 - **Checks:** typecheck (both configs) and eslint clean; `src/content`, `tools`, `tests/integrity`, `src/ai` and
   `src/i18n` all green (148 files, 2,317 tests); build exit 0. The sim is untouched since push 30's full run.
 
+## Push 31b (push 31's FIX 1 and nits)
+
+- **FIX 1:** the tells test plays each tell once at 20 seeds and builds the rows from those results with the new pure
+  `cutTellRows`. It has an explicit 60 s timeout and takes 4.1 s alone.
+- **Nit 1:** at 2 seeds, `cutTellInfoChecks` must give the rows of the 2-seed results. Dropping the seeds from
+  `cutShoot` turns it red (checked).
+- **Nit 2:** Lady Angler rises "from the reeds" in her signature string and on the design file's lines 68, 1249 and
+  1720.
+- **Nit 3:** the design file's A5.7 template list drops the cloud family.
+- **Nit 4:** lines 118 and 1587 give the Teppo Gunner's tuned numbers and mark the drafted ones.
+- **Nit 5:** the decisions correct where Reed Beds' two samurai were fixed. The push 28 section names its samples,
+  and the Summary covers push 31.
+- **Checks:** typecheck (both configs) and eslint clean. The touched tests are green: the cut scenarios, proxies, the
+  copy lints, strings, `shogun.test.ts` and `src/ai` (549 tests). Nothing in `src/sim` moved.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1037,8 +1053,9 @@ Foot Samurai and the Teppo Gunner is rebuilt (280 HP, 55 per 2.0 s, range 200); 
 Commanders Zenbei and Masa and web-checks every drafted name. Push 29 applies the orchestrator's rulings (War Fan a
 charge, Morning Fog a Suppress, the three G2 claims, Reed Beds) and push 28's nits; G2 56 of 58. Push 30 builds
 SIM-C3: the First Cut plays in the sim behind the Samurai content, with its own golden on a frozen fixture copy.
+Push 31 (with 31b) takes push 29's FIX and nits and adds the Castle Lord as the Pike Pair's third counter; G2 57 of 59.
 
-**Last commit:** 8479af16 (push 31), plus this report.
+**Last commit:** 03e5c496 (push 31b), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
