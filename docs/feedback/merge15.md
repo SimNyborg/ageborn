@@ -1400,3 +1400,18 @@ Nits (take them with the FIX push):
 5. The War Fan's description uses a typographic apostrophe ("fan’s"); every other description uses a straight one.
 
 Order: push the FIX and nits as a small push 29b first, then go on with SIM-C3 (push 30).
+
+## merge15 push 31 (99554c25) (REVIEW-M15, orchestrator's local review, 2026-12-27): FIX (one test timeout)
+
+Everything push 29 asked for is done: the samples (100 matches, 27 wins and 1 draw: 27.5%; 80 matches, 22.5 points: 28.1%), all eleven design-file lines, and the new weak line, which fits the template and the strong line (all four counters win with the cut live: Pike Pair 78.6%, Stirrup Spear 75.8%, Gate Mallet 67.3%, Lineage Reciter 68.4%). The Castle Lord passes as the Pike Pair's third counter (57 of 59 Samurai G2 rows; 7,090 bp, and with Overrun off the duel drops to 24.4%, so Overrun is why he wins). The mutations go red (a rounded cut_shoot print, "Tall Grass" as the shown name, "sacred" put back, the Castle Lord dropped). Nothing live moves.
+
+1. **FIX 1, a test that times out under load.** The tells test in tools/test/shogunCutScenarios.test.ts (line 286, "adds the three tells as info rows ...") now plays cut_shoot at 20 seeds and every tell twice, with only vitest's 5 s default: 4.4 s alone (3.1 s before push 31), 10.7 s under load, where it failed. CI runs the full suite, so it would go red at random. Give it an explicit timeout like the other scenario tests (`}, 60_000);`), or better, build the comparison from one set of scenario results instead of playing every tell twice.
+
+Nits:
+1. Nothing pins that `cutTellInfoChecks` passes its seeds to `cutShoot` (or to `cutCharge` and `cutBrace`): `cutShoot(content)` without seeds keeps all 45 tests green. Compare the 2-seed rows with the 2-seed scenarios.
+2. Lady Angler still rises "from the grass": `general.angler.signature` ("rises from the grass behind your shooters") and design-file lines 68, 1249 and 1720. Her ambush is Reed Beds: "from the reeds".
+3. Design-file lines 1595-1600 ("Kept as the A5.7 template") still list the cloud family; this age keeps no cloud since the ruling.
+4. Design-file lines 118 and 1587 still give the Teppo Gunner 180 HP and 40 per 2.6 s, and 1587 says it pays "about 11% under" the Wall Gunner; mark both as drafted, as line 237 is.
+5. Text slips: the decisions put Reed Beds' two samurai in "1.3 and the 5.x power table" (line 57 is in 0, Summary; the power table is the DESIGN text's A5.7 block); the report's push 28 section (line 864) still prints the two rows without their samples; the report's Summary stops at push 30.
+
+Push 30 (SIM-C3) is still under review; its verdict follows in this file. Push the FIX and nits as push 31b now.
