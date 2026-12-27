@@ -13,8 +13,9 @@
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
  *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
- * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b),
- *   and each sits inside the screen (R5-FIX review F1).
+ * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b) or
+ *   of any other tag, such as the underdog's sale tag on Council (R5 delta review), and each sits inside the screen
+ *   (R5-FIX review F1).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -33,7 +34,18 @@ interface HudDev {
   controller: {
     save: { peek(): { tutorial: { step: number; hintsShown?: Record<string, number> }; matchesPlayed: number; flags: Record<string, boolean> } };
     setSave(s: unknown, o?: object): void;
-    route: { peek(): { id: string; battle?: { session: { hud: { peek(): { me: { gold: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } } } } } };
+    route: {
+      peek(): {
+        id: string;
+        battle?: {
+          session: {
+            hud: { peek(): { me: { gold: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } };
+            mySide: number;
+            sim: { state: { sides: { baseHp: number; baseMaxHp: number }[] } };
+          };
+        };
+      };
+    };
   };
   view(): { camera: { layout: { groundY: number; scale: number } } } | null;
 }
@@ -169,11 +181,13 @@ async function spendOnCard1(page: Page): Promise<void> {
 }
 
 /**
- * The HUD's visible key caps (the plates, not the glyphs) and the cards' visible wait pills: `out` lists every cap off
- * the screen, every two caps under 1 px apart and every cap under 2 px from a wait (at 1-2 px a dark cap and a dark
- * pill read as one: "3 18s" as "318s").
+ * The HUD's visible key caps (the plates, not the glyphs), the cards' visible wait pills and every other visible tag
+ * (`[data-tag]` but the cards' names: Council's sale tag and research time, the rim labels, the stance's label, the
+ * Fort button's tags): `out` lists every cap off the screen, every two caps under 1 px apart and every cap under 2 px
+ * from a wait or a tag (at 1-2 px a dark cap and a dark pill read as one: "3 18s" as "318s"; on Council's underdog tag
+ * the G read "−G%", R5 delta review). `tags` names the tags it measured.
  */
-function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: string[] }> {
+function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; tags: string[]; out: string[] }> {
   return page.evaluate(() => {
     const shown = (el: HTMLElement): boolean => {
       const r = el.getBoundingClientRect();
@@ -185,9 +199,12 @@ function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: st
       return true;
     };
     const boxes = (sel: string) =>
-      [...document.querySelectorAll<HTMLElement>(`[data-testid="hud"] ${sel}`)].filter(shown).map((el) => ({ t: el.textContent?.trim() ?? '', r: el.getBoundingClientRect() }));
+      [...document.querySelectorAll<HTMLElement>(`[data-testid="hud"] ${sel}`)].filter(shown).map((el) => ({ el, t: el.textContent?.trim() ?? '', r: el.getBoundingClientRect() }));
     const plates = boxes('.hud-key');
     const waits = boxes('.hud-card-wait');
+    // Not the cards' names: a name is the card's own text block, its box the card's full width down to its border, and
+    // the card's key sits on that border below the letters by design (K1, K1b); the names have their own checks above.
+    const tags = boxes('[data-tag]').filter((x) => !x.el.classList.contains('hud-card-name'));
     const out: string[] = [];
     const at = (r: DOMRect) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')}]`;
     const apart = (a: DOMRect, b: DOMRect) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
@@ -203,8 +220,13 @@ function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: st
         const gap = apart(a.r, wt.r);
         if (gap < 2) out.push(`${a.t} ${at(a.r)} / wait ${wt.t} ${at(wt.r)}: ${Math.round(gap * 10) / 10} px apart`);
       }
+      for (const tg of tags) {
+        if (tg.el.contains(a.el) || a.el.contains(tg.el)) continue;
+        const gap = apart(a.r, tg.r);
+        if (gap < 2) out.push(`${a.t} ${at(a.r)} / tag ${tg.el.classList[0] ?? ''} "${tg.t}" ${at(tg.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
     }
-    return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), out };
+    return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), tags: tags.map((x) => `${x.el.classList[0] ?? ''} "${x.t}"`), out };
   });
 }
 
@@ -547,6 +569,37 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       const got = await keyCaps(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4']));
       expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')})`).toBe(true);
+      expect(got.out, `${w} x ${h}`).toEqual([]);
+    }
+    expect(problems.errors).toEqual([]);
+  });
+
+  // R5 delta review: the underdog's sale tag ("−20%") sits on Council's top-left shoulder, at desktop heights only (a HUD
+  // under 500 px hides it), and the G moved onto that shoulder sat inside it ("−G%"). Our base 40 points below the
+  // foe's makes us the underdog (A18.5.1: 20 points or more), so the tag shows; every cap keeps 2 px from it.
+  test('the keyboard hints on the underdog: no cap touches the sale tag or another tag', async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchPage(page);
+    await keysOn(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await battle(page, true);
+    await page.evaluate(() => {
+      const session = (window as unknown as { __agebornDev: HudDev }).__agebornDev.controller.route.peek().battle!.session;
+      const sides = session.sim.state.sides;
+      const me = sides[session.mySide]!;
+      const foe = sides[1 - session.mySide]!;
+      foe.baseHp = foe.baseMaxHp;
+      me.baseHp = Math.trunc((me.baseMaxHp * 60) / 100);
+    });
+    expect(await fastForward(page, 5)).toBeGreaterThanOrEqual(0);
+    const sale = page.locator('[data-testid="hud-council"] .hud-cbtn-sale');
+    for (const [w, h] of [[1280, 720], [1024, 600]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await expect(sale, `${w} x ${h}: the underdog's sale tag shows`).toBeVisible();
+      await page.waitForTimeout(400);
+      const got = await keyCaps(page);
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
+      expect(got.tags.some((t) => t.startsWith('hud-cbtn-sale')), `${w} x ${h}: the sale tag is measured (${got.tags.join(', ')})`).toBe(true);
       expect(got.out, `${w} x ${h}`).toEqual([]);
     }
     expect(problems.errors).toEqual([]);

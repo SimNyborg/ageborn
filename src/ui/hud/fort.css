@@ -432,7 +432,8 @@
 }
 
 .hud-fort .hud-key {
-  /* On the pad plinth under the button, clear of the seconds, the pop and the pips. */
+  /* On the pad plinth under the button, clear of the seconds, the pop and the pips (on phones just under the button,
+     further down). */
   top: auto;
   bottom: -9px;
   left: 50%;
@@ -587,6 +588,14 @@
   .hud-fort-pips {
     right: 3px;
     bottom: 4px;
+  }
+
+  /* A phone's 52-60 px button leaves no room beside the pop: on the plinth the D sat on the pop's number ("6" under
+     the D, found by hud.spec once its key check measured every tag, R5 delta review). Just under the button it keeps
+     3 px from the pop and stays inside the tray. */
+  .hud-fort .hud-key {
+    top: calc(100% + 1px);
+    bottom: auto;
   }
 
   .hud-fort-siege {
