@@ -194,12 +194,13 @@
   z-index: 6;
 }
 
-/* The tray's one-letter keys (the cards' 1-7, Council's G, Evolve's E) share one narrow cap, 19 px square, 15 px on
-   phones: a 7 px glyph needs no 27 px plate, and a wide E hung 6 px past Evolve over card 1's key ("E1", R5-FIX review
-   F1). Still 11 px, the HUD's floor and every key's size. */
+/* The tray's one-letter keys (the cards' 1-7, Council's G, Evolve's E, the Fort button's D) share one narrow cap, 19 px
+   square, 15 px on phones: a 7 px glyph needs no 27 px plate, and a wide E hung 6 px past Evolve over card 1's key
+   ("E1", R5-FIX review F1). Still 11 px, the HUD's floor and every key's size. */
 .hud-card-slot > .hud-key,
 .hud-cbtn .hud-key,
-.hud-evolve .hud-key {
+.hud-evolve .hud-key,
+.hud-fort .hud-key {
   min-width: 9px;
 }
 
@@ -211,7 +212,8 @@
 
   .hud-card-slot > .hud-key,
   .hud-cbtn .hud-key,
-  .hud-evolve .hud-key {
+  .hud-evolve .hud-key,
+  .hud-fort .hud-key {
     min-width: 7px;
     padding: 0 2px;
     line-height: 11px;
