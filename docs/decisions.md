@@ -6541,3 +6541,57 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
   6 px sides). Round 4's entry wrongly said card tiles use `--ui-lh-tag`; theirs is a fixed 16 px.
 - **Left for another round:** desktop-height windows narrower than about 860 px squeeze the tray's cards to 9-19 px
   (800x600), where caps, waits and costs overlap with or without keys; the review lists it as pre-existing.
+
+## R5 delta review fixes (R5-FINAL; 2026-12-27)
+
+The delta release review of candidate 5066ff8d found two majors (Council's G on the underdog sale tag; a manual Pages
+run deploying the candidate live) and some minors.
+
+- **Council's G sits on the button's outer rim, 3 px above the label** (`bottom: 18px; left: -4px`, half across the
+  ring like a card's number on its card's edge). Round 4's top-left shoulder put it inside the underdog sale tag, which
+  shows there at desktop heights whenever the player is behind: "−20%" read "−G%". Now it keeps 8 px from the sale tag,
+  3 px from the label or the research time (same line) at every size, and stays clear of the green dot. On a notched
+  iPhone it starts 56-58 px below the tray's top edge, past the sensor housing (`--hud-notch`: the housing ends at
+  most 40 px below that edge); the button itself has always sat inside the 47 px inset band, which the notch rule allows
+  below the housing. Rejected: the top right (the dot), the top centre (the gold counter's foot), the right side
+  (between the dot and the label there are 12-14 px for a 15 px cap), moving the G only while the tag shows (the key
+  would jump between states) and moving the tag (no room above the button).
+- **hud.spec checks every key cap against every visible `[data-tag]`**, not only the cards' waits, 2 px or more apart:
+  the sale tag, the research time, the rim labels, the stance label and the Fort button's tags. The cards' names stay
+  out: a name's box is the card's whole text block down to its border, and K1/K1b put the key on that border below the
+  letters by design (those keys come within 0.9-1.9 px of the name's line boxes at 844x390, and the captures show them
+  below the letters). A new test makes us the underdog (our base 40 points below the foe's, A18.5.1's rule is 20) and checks
+  1280x720 and 1024x600. On the candidate's CSS the three key tests fail: the G inside the sale tag (-20.9 px at
+  1280x720), the Fort's D on its pop badge, card 1's hung key 1.8 px from Evolve's label.
+- **The widened check found two older contacts, both fixed.** The Fort button's D sat on the pop badge's number at
+  every phone size (667x375 to 932x430): it now takes the tray's narrow one-letter cap and on phones hangs just under
+  the button, 3 px from the pop (desktop keeps it on the plinth, 10 px from the pop). Card 1's hung key (narrow rows)
+  sat half in the gap before the card, which is the tray's gap after the cluster, 1.8 px from Evolve's label at 667x375
+  with four cards: card 1's hung key now sits at the card's own left edge.
+- **A manual Pages run builds the live game from main only.** The live checkout takes `refs/heads/main` on a
+  `workflow_dispatch`, whichever branch "Use workflow from" names (an empty ref elsewhere keeps checkout's default, the
+  pushed commit); the preview still builds from `PREVIEW_REF`. The owner's Danish steps say to leave "Use workflow
+  from" on main (a branch with an older pages.yml would still build itself). Rejected: skipping a dispatch that is not
+  on main (it would also skip the preview refresh the owner asked for).
+- **The live game deploys alone when the deploy with the preview fails.** The build uploads the live site as
+  `live-site` before the preview joins `dist/`, then the site with the preview as `github-pages` only when the preview
+  made it in (that upload may fail without failing the job). The deploy job publishes whichever the build reports; a
+  new `deploy-live` job publishes `live-site` when a deploy with the preview failed (not when the run was cancelled).
+  The run still ends red, and the preview is missing until a run succeeds; if the fallback fails too, Pages keeps
+  serving the last site. deploy-pages caps its timeout at 10 minutes (it cut our 30 to 10 with a warning, and cancels
+  the deployment when it runs out), so both deploy jobs now say 600000. Rejected: building the preview in a parallel
+  job (the deploy still waits for both, and a combined deploy can still fail on size). Paths: push to main or
+  claude/** (live from the pushed commit, preview from PREVIEW_REF), dispatch on main or another branch (live from
+  main), preview failing or over budget (live alone, no fallback needed), combined deploy failing (fallback).
+- **Minors.** The sigSwitch and services comments now say the live build emits an inert `drops` chunk that the live
+  game never loads (in the live build only the signature effects dev page and the sandbox's pages, through
+  `@/content/mint`, import it). chipStrip.test reads the `.dex-chips` mask stops from
+  collection.css (through `node:fs`: vitest empties CSS imports, even `?raw`).
+- **Not done: a Cache API namespace for the owner preview** (optional). The strip worker opens Cache Storage in its own
+  scope, which the preview's main-thread install cannot wrap; wrapping only the main thread would split the preview's
+  strips between two caches. A correct fix names the cache at build time in the visuals package (main thread and worker),
+  live code at release time, for a speed-only cost on the owner's device that "Owner preview" already accepts.
+- **Left as the review left them:** the Profile stat label wrap (minor); the tab badge clip and the album filter offset
+  (pre-existing); the motion minors (fling lift, baked dust beads, the Bulldozer's parked look, the Friar's last frame
+  3 lu high), which go to the motion builders; the album memory growth (under investigation elsewhere); the unreleased
+  Samurai tables in the inert drops chunk.
