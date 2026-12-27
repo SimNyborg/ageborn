@@ -6827,3 +6827,46 @@ for the logical choice on details like these, so these are the orchestrator's ru
      same jobs, and both read 28.1%.
   6. The SIM-C3 request now follows 4.2: `DrawPhase` is ready, spent or sheathing; a stun on a ready troop spends the
      cut; the cut resolves first on the same tick; it never fires at a fort or the base.
+
+## Item 15 SIM-C3: the First Cut in the sim (MERGE15, push 30, 2026-12-27)
+
+Taken as a separate WP2 job on `merge15`, as the orchestrator ruled on push 28, following
+`item15-samurai-age.md` 4.2 itself.
+
+- **One module, one hook per shared file.** Every rule lives in `src/sim/systems/draw.ts`. The shared files get one
+  call or one flag each: `combat.ts` (the cut test at the start, the multiplier at the windup's end, no start while
+  sheathing), `impacts.ts` (cuts first, dropped impacts skipped, the catch and the spoil after a hit), `damage.ts`
+  (a stun spends a ready cut, `hit.draw`, a cancelled cut is cleared), `status.ts` (the sheathe pass), `observe.ts`
+  (`ready`), `units.ts` and `hashState.ts` (the `cutSwing` slot and its hash, on Draw troops only), `state.ts` and
+  `rules.ts` (the fields and `sig3.draw`). No `sig3cRules.ts`: `DrawRules` already compiles in `rules.ts` (M0), and
+  nothing else needed compiling.
+- **Inert without the kind.** `rules.sig3.draw` is false on every content without a Draw card, and every hook returns
+  at once on a troop without `draw`. Goldens 01-18 replay unchanged, and so do the live, drop-1, drop-2 and merged
+  pins. SIM_VERSION stays 10.0.0: the counter matrices hash it, and no recorded match moves. The M0 test's
+  `sig3` shape gains `draw`, and its "the draw slot never moves" check is dropped, as PLAN-3 section 14 asks of the
+  commit that builds the rule.
+- **The same-tick order (rule 2).** Step 13 moves the tick's cut impacts to the front, in their collection order,
+  before anything resolves. After a cut's damage, the cut marks any melee impact of its target's attack 0 still due
+  this tick as dropped and queues Shove's zero-length stagger (`spoil: true`). The stagger cancels a pending windup;
+  a `cutDropped` flag makes it report `spoiled: true` also when the dropped impact's windup had already resolved. The
+  test runs the case in both collection orders.
+- **Caught (rule 4)** is tested after the hit's damage: a unit's melee impact (attack range under
+  `formation.meleeRangeLu`, not a power) on a living ready troop spends it; on a spent troop whose `cutSwing` is still
+  pending, it clears the flag, so the cut lands plain. A sheathing troop is never caught. Cleave secondaries count,
+  since 4.2 says "lands on", not "targets".
+- **The cut's bonus** is `max(multBp, the first-hit research bp)`, with the research knockback kept, so the larger
+  multiplier applies and they never stack. It rides the first-hit path, so Brace ignores it and the spoil still
+  happens.
+- **The golden of its own** runs on a frozen fixture copy, not on the Samurai content: the frozen fixture with
+  4.2's First Cut on the Bonker, a short match, seed 1915 (`signatures3c.draw.test.ts`). It pins the final hash, the
+  winner and the counts of cuts, spoils, catches, sheathes and readies, and checks that the same match without the
+  kind plays none of them. Samurai tuning never moves it. The rule tests run on the Samurai build itself, since they
+  name its cards; one more test plays a whole Samurai match and checks that it cuts and replays.
+- **MERGE15's own files, in a second commit.** The cut tools now fire, so their tests assert the fired state instead
+  of "inert". The `cut_shoot` set-up's opened-share pin goes from 75% to 70% (one run opens 11 of 15 samurai, since
+  cut pikes fall sooner). The Samurai matrix is regenerated: only the 314 cells with the Foot Samurai move.
+- **What the live cut reads (for phase 4c-4e, not fixed here):** the bait check fails (gain -1.7 points with the cut,
+  +21.2 without; `cut_bait` passes at 62.0%). `cut_charge` fails: 20 of 60 charge swings are spoiled, and the Stirrup
+  Spear scores 31.2% with the cut against 40.4% without. A likely cause, not yet traced: the charging Spear's reach
+  lets its blow land on many ready samurai before their cut does, which spends the cut (rule 4). `cut_brace` reads 68.8% with the cut and 67.8% without, and `cut_shoot` 29.2%
+  against 33.0%. These are design findings for the next tuning pass. The sim follows 4.2 as written.
