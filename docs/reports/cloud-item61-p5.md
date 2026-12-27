@@ -127,3 +127,5 @@ Committed (phone, 844x390): `docs/design-history/item61/p5/capsules-tab_after_ph
 ## Not done
 
 - Nothing in the P5 section is left open. Owner decisions: none in this section.
+
+READY FOR REVIEW 440285f
