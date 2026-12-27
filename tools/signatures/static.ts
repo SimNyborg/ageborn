@@ -23,7 +23,7 @@ import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contract
 import { unitsOfAge } from '../lib/plans';
 import { breakerCut, type BreakerCut } from './formations';
 import { familyOf, hasCover, isAir, isCoverBreaker, isRaider, isSupport, isTestudo, isTunneler, signatureAges, summonOf } from './roles';
-import { GATE_GUARD, RAID_KEPT_MAX, runScenario, SCENARIO_SEEDS, scenarioKind, tunnelKept, tunnelOpen, type ScenarioResult } from './scenarios';
+import { GATE_GUARD, lostWhileInert, RAID_KEPT_MAX, runScenario, SCENARIO_SEEDS, scenarioKind, tunnelKept, tunnelOpen, type ScenarioResult } from './scenarios';
 
 /** G2: a named counter scores at least this against its card (bp). */
 export const G2_MIN_BP = 6000;
@@ -124,8 +124,17 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
               row.verdict = m === null ? 'skipped' : 'fail';
               row.note = `below 60 in the matrix: the plain matchup (PLAN-2 8.1 item 11); scenario overrun: ${sc.shown} (${sc.target}: ${sc.pass ? 'not Overrun\'s doing' : 'Overrun\'s doing'}); ${sc.note}`;
             } else {
-              row.verdict = sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
-              row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${sc.fired === false ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)' : ''}`;
+              // Item 15's First Cut kinds: the cut only strengthens the First Cut troop (the threat), so a counter that
+              // loses while no cut fired loses with it too; that row fails, and only a win waits for the cut to fire
+              const lostInert = lostWhileInert(sc);
+              row.verdict = lostInert ? 'fail' : sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
+              row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${
+                lostInert
+                  ? '; no First Cut fired (the sim builds it inert), and the cut only strengthens the threat, so the loss stands'
+                  : sc.fired === false
+                    ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)'
+                    : ''
+              }`;
             }
           }
         }
