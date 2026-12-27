@@ -151,3 +151,5 @@ Committed under `docs/design-history/item61/p3a/` (phone, 844x390): `before-vs-l
 | `g-vs-general` text | 14 / 15 | 11 / 11 |
 | `g-profile-mid` chrome | 5 / 5 | 4 / 4 (tiles 5 / 12, the desktop glance adds the favourite tile) |
 | `g-profile-new` chrome | | 4 / 4 |
+
+READY FOR REVIEW a5427352
