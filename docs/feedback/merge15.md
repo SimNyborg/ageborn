@@ -1606,3 +1606,69 @@ I read `cutTarget` (draw.ts:76-105) myself against ruling 1. It matches every cl
 
 ### Next step
 Merge push 35 as it is: fast-forward main-ipy06f to e856b293. Then start push 36 on merge15 and the WP2 A2.7 fix on its own branch, in parallel. merge15 merges main in the push after the fix lands, and judges the bait gain bar there.
+
+## merge15 push 36 (a420a24a): PASS, merged
+
+Orchestrator, 2026-12-27. Merged onto main-ipy06f (tsc clean; vitest src/sim, src/content, src/ai, tests/integrity: 2,562 passed, 1 skipped). Your question 1 is answered in ruling 5: Reed Beds stays at 150 gold. The review's full verdict follows; its rulings are for push 37.
+
+
+Push 36 (origin/merge15 a420a24a) sits directly on origin/main-ipy06f (01189a3e, also the merge-base), so it fast-forwards: `git merge-tree` gives tree 4fbfb2a3, merge15's own tree, with no conflicts. The code changes are src/ai/book.ts (the Draw drop value), the shogun overlay (Reed Beds' drop, the L10 override) and a 3-line comment in draw.ts. No sim code moved.
+- **Gates green:** both tsc configs and eslint on the 13 changed files pass. Vitest: 3,153 passed and 1 skipped. The one failure, perf.test.ts at 1,899 ms against 1,500, came from a machine at load 12-15, and the test passes when rerun alone.
+- **Live parity exact with SHOGUN off:** the 19 goldens are blob-identical and SIM_VERSION stays 10.0.0. All nine content hashes match base, and the card book is byte-identical except `reed_beds` in sh2/sh3. An AI-vs-AI batch gave 120 of 120 identical matches, 60 of them with paradrop casts. e2e determinism passes in Chromium. No live card can reach the new `draw` branch, and warPath.ts is untouched.
+- **Rulings built:** all 14 named mutations turn the draw test red, removing the drop rule turns firstCut.test.ts red, and push 35's findings 1-2 are fixed. Not keeping ruling 3's 75 gold was the right call (finding 4). Nothing has to change before merging.
+
+### Findings
+1. **Three clauses of rule 2a are still unpinned (minor, test; src/sim/systems/draw.ts and signatures3c.draw.test.ts).** These three mutations leave all 56 tests green:
+   - drop `canHit` from cutTarget's filter (an underground Wall Miner in reach fails `canHit`);
+   - drop `alive(e)` on candidates;
+   - drop `alive(x)` on the friendly cutter in `cutOn`.
+   The `alive` cases are reachable: Burn (step 6) or a called strike (step 7) can bring HP to 0 before step 8, and compaction runs only at step 14. Placement and stickiness are pinned only by the golden. Do: ruling 1.
+2. **Stale or loose text (minor, text).** (a) 4.10's bait-check row still says "spawns 200 lu behind" and "20 seeds". (b) 4.8 calls 100 "the AI's floor for a power". 100 is `POWER_MIN_VALUE`, which only the "base hit" override uses. The cast value is 120 with soft targets (×1.2) and 60 otherwise, so at 150 gold the ROI is 8,000 bp, below the bars of tier III and up (10,000-18,000). Tier VII therefore casts only through the overrides. (c) 3.3, 4.8 and table.ts never say why Reed Beds stays at 150. Do: ruling 2.
+3. **The bait check passes by construction (design input; tools).**
+   - Why it cannot fail: the Heavy is released on the first cut's tick, the lone bait takes all four cuts on one tick (rule 2a), and readyMs (6 s) outlasts the Spear's approach.
+   - It passes 5/5 at every `behind` from 150 to 700 lu and every cadence from 350 to 3,000 ms. It breaks at 750 lu, where the samurai re-ready. So the cadence jitter changes nothing.
+   - Seeds 1-20 give 19 distinct bait-arm traces but only 5 distinct scores. `baitJitter` reaches 5 of the 11 `behind` values on those seeds; 80 seeds reach all 11, and a test pins that.
+   - The tell confirms the rule but says nothing about how robust it is. Do: ruling 3.
+4. **Reed Beds at 150 gold is right, and only just (balance; answers your question 1).** Reproduced on the w1.shogun lane rows, 40 matches a row, tier VII:
+
+   | Price | mono Heavy vs tier VII (bar ≤ 35%) | mono Anti-heavy vs Heavy (bar ≥ 70%) |
+   |---|---|---|
+   | 150 | 12.5% | 100% |
+   | 112 | 60.0% | 95.0% |
+   | 75 | 55.0% | 52.5% |
+
+   - In the Heavy row the bot casts it 0 times at both 75 and 150. The player's own cheap drop breaks the gate, and a real player can do the same, so the gate is right to fail at 75.
+   - The bot casts it 3,017 times in 4,200 matches, so ruling 3's aim is met.
+   - The row falls off a cliff between 150 and 112.
+5. **L10 at level 4 holds (balance).** Readings at 80 seeds a side: stand-in 20.0% [14.5, 26.9], inside the War Path check's 10-point margin; starter deck 25.6% [19.5, 32.9], in the 25-40% band. Level 3 would put the boss below L9's level 4. The override lives only in raw/shogun/index.ts:226.
+6. **Coverage gaps (minor, tests).** The content hash does not cover War Path meta, so the L10 change leaves sh2/sh3 unchanged. No committed test pins d3, m3, sh2 or sh3; the gates reviewer compared them by hand.
+7. **The perf budget fails under machine load (environment, no push change).** Rerun perf.test.ts alone when reading a full-suite result.
+
+### Rulings for push 37 (to the builder; live stays byte-identical; merge main-ipy06f first if it has moved)
+1. **Tests (signatures3c.draw.test.ts), each named for its mutation:**
+   - An underground Wall Miner in reach is never a candidate: with the visible troop's cut pending, the samurai keeps its A2.7 target. Mutation: drop `canHit`.
+   - An enemy brought to 0 HP before step 8 is not a candidate. Mutation: drop `alive(e)`.
+   - A friendly at 0 HP with a pending cut does not count as pending. Mutation: drop `alive(x)` in `cutOn`.
+   List the three mutations in the decisions entry.
+2. **Text (item15-samurai-age.md, table.ts):**
+   - 4.10's bait row: "150-250 lu behind it by seed (10 lu steps), the line trained every 350-450 ms, 80 seeds", plus the bait-window reading from ruling 3.
+   - 4.8's drop-value line: the plain reading from finding 2(b), replacing "the AI's floor for a power".
+   - 3.3, 4.8 and the table.ts comment: Reed Beds stays at 150 by the orchestrator's ruling on push 36, with finding 4's price ladder as the reason. Rerun the w1.shogun lane rows after any change to its price, the Stirrup Spear's cost or the Foot Samurai's stats.
+   - Add a decisions entry that cites this verdict.
+3. **Tools:**
+   - `info.shogun.bait` prints the number of distinct bait-arm scores next to the gain's CI.
+   - Add a reported "bait window": the largest `behind`, in 50 lu steps over 5 seeds, at which the bait arm still passes (700 lu today).
+   - The tell stays judged, and the gain stays reported, until merge15 takes the A2.7 fix.
+4. **Pins:** pin the d3, m3, sh2 (070ecbec) and sh3 (e0d234fc) hashes next to the existing pins. Add a test that every non-Samurai War Path region and level in sh2/sh3 equals the base build's, and that `wp.shogun.l10` has botLevel 4.
+5. **Question 1, Reed Beds' price:** keep 150 gold, with count 1, reload 60 s, readyMs 6,000 and the Draw drop value. Every cheaper price fails G8, and each ordered lever either fails a row or stops the bot's casts. Push 34's ruling 6 (never change the count) stands. Do not pull any other lever now, including `beyondFront`. G7's per-option power row will judge whether the power is worth its price to players; the AI's ROI does not.
+6. **Next in the Samurai plan** (9.1 step 5's remainder; phase 4a-4c and the golden are done): build 4f's two remaining AI rules from 4.8 in src/ai, behind SHOGUN, with unit tests:
+   - (a) Tier V and up: bait before the hit. Pick the bait the way the bait check does, delay the Heavy's train until `ready` turns false or 3 s pass, then Hold and Charge.
+   - (b) Tier VII and up: Hold while two or more enemy chargers or leapers are scouted.
+   Because src/ai changes, rerun the 84-match non-Samurai parity batch on push 37's own tip, and report the pins, goldens, SIM_VERSION and the e2e spec.
+7. **Later pushes:**
+   - Push 38: 4d's `strength` rows with and without the First Cut hints. Judge them only after merge15 has the A2.7 fix, because the bait gain reads -12.8 today from the A2.7 idle.
+   - Push 39: the rest of 4e's second pass. That covers G4's two pairs above 0.92, the Teppo's budget, the Rice Steward's Pot Lobber row, and a G7 per-option power-row tool for the War Fan, Morning Fog and Reed Beds at 150.
+   - When A2.7 lands on main: merge it into merge15, judge the gain bar, and re-read L10, the bait check and the lane rows.
+
+### Next step
+Merge push 36 as it is: fast-forward main-ipy06f from 01189a3e to a420a24a. Then the builder makes push 37 on merge15. WP2's `a2-7-retarget` (873c240c) is not on main yet; it keeps its own review and merge path, and merge15 takes it in the push after it lands.
