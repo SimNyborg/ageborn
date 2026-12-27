@@ -339,12 +339,14 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     sfx: 'pw_bell',
   }),
   power({
-    // Starter. Two ready Foot Samurai at your Foot Samurai level rise from the reeds 150 lu beyond the enemy's
-    // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. Two, not 3.3's three (phase 4e's
-    // first tuning pass): melee bodies dropped behind a line of shooters decided the age's lane gate (G8)
+    // Starter. One ready Foot Samurai at your Foot Samurai level rises from the reeds 150 lu beyond the enemy's
+    // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. 3.3 drafted three; phase 4e's first
+    // pass made it two (melee bodies dropped behind a line of shooters decided the age's lane gate, G8), and with the
+    // First Cut live two ready samurai behind the Teppo line broke G8 again (mono Heavy 91.3%, mono Anti-heavy 30.0%;
+    // with one: 12.5% and 100%, 40 matches a row), so phase 4e's second pass makes it one
     id: 'reed_beds', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
     source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
-    effect: { kind: 'paradrop', card: 'foot_samurai', count: 2, beyondFront: 150, fallbackP: 1000 },
+    effect: { kind: 'paradrop', card: 'foot_samurai', count: 1, beyondFront: 150, fallbackP: 1000 },
     sfx: 'pw_paratroop',
   }),
   power({

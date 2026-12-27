@@ -193,8 +193,8 @@ describe('the roster (3.1-3.5)', () => {
     expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot', 'castle_lord']);
   });
 
-  it('Reed Beds drops two Foot Samurai (3.3, two since phase 4e\'s first tuning pass)', () => {
-    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 2 });
+  it('Reed Beds drops one Foot Samurai (3.3 drafted three; two after phase 4e\'s first pass, one after its second)', () => {
+    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 1 });
   });
 });
 
