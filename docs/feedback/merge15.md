@@ -1352,3 +1352,18 @@ Optional nits for a later push:
 2. The cut_charge and cut_brace info rows are pinned only by `startsWith('inert')`. N5g (back to the rounded `fmtNum`) and N5h (printing spoiled of chargeSwings as "of N runs") stay green. One `toContain` on the cut_charge row would hold the truncated print the decisions describe.
 3. In the bait row, the gain's points still round (`baitRowValue`'s pts uses `fmtNum`), so 1,496 to 1,499 bp would print "+15.0 points" beside a gain fail under ">= 15 points". This is the edge push 26's nit 3 fixed for cut_bait.
 4. The synthetic `baitRowValue` case pairs cutBaitVerdict "pass" with 5,999 bp, a pair the code cannot produce. A one-line comment would stop a reader taking it for a bug.
+
+## Orchestrator rulings on push 28's questions (2026-12-27)
+
+Push 28 itself is under local review (verdict to follow in this file). These answers do not wait for it.
+
+1. **War Fan and Morning Fog vs A5.7: your proposal.** War Fan becomes an assault (a charge, like Medieval's) and Morning Fog a precision tool (a Suppress), so the kit has one of each and the schema's rule stands. Keep 3.3's names and themes; only the effect families change.
+2. (Answered earlier: no tuning that the cut would redo.)
+3. **The three G2 claims that numbers cannot meet: all three proposals.**
+   - (a) Name the Foot Samurai's counters by what beats it (the Pike Pair, the Heavies, the Lineage Reciter). Keep `cut_shoot` as a reported tell of the wasted cut, not a G2 counter row.
+   - (b) Judge `cut_charge`'s Heavy against its own share without the cut (within 10 points), not against 50%. A charge into held Infantry loses in every age, so 50% was the wrong bar.
+   - (c) Give the Pike Pair the Teppo Gunner and the Pot Lobber as its counters, and drop the Heavies.
+   Change 4.1 and 4.10 of docs/design-history/item15-samurai-age.md accordingly, say in the decisions that the orchestrator ruled it (the owner approved the Samurai design and asked for the logical choice on details like these), and update the gates and tests to the new claims.
+4. **The copy pass's echoes:** rename **Tall Grass to Reed Beds**. The card is an ambush, and reeds by the terraces' stream hide standing men, which fits the scene the art round paints (6.8, 6.12). "Tall grass" is the term a player knows from another game, and our rule is that a name must belong to Ageborn. Keep War Kite and Paid in Rice.
+
+**SIM-C3 (the Draw sim kind): yours, as a separate WP2 job on this branch.** Your request (docs/requests/item15-sim-c3-draw.md) is complete enough to start. Build it behind SHOGUN in `src/sim` with integer math and seeded RNG only, the live, drop-1, drop-2 and merged hash pins and goldens unchanged with the switch off, and a sim golden of its own for the cut. Keep it in its own commits so it can be reviewed as a sim change. Once it plays, 4c, 4d and the rest of 4e can judge for real. Mind the weekly usage limit (it resets Tuesday 29 December 21:00 UTC): work in focused pushes and do not idle-poll.
