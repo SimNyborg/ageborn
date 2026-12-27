@@ -520,16 +520,31 @@ def _hit(k):
 
 
 # die: moves.die_heavy "side" (C2) on heavy.l (C10: the bear's own beat). At the blow it throws its head up with a
-# last roar, the forelegs give and it kneels (held), then the hump rolls it over onto its side with the paws out
-# toward the viewer and the pennant pole swinging down with the body. The Hunting Wolves also end on the side, but
+# last roar, the forelegs give and it kneels (held), then the hump rolls it over onto its side (66 degrees, past the library's 42) with the
+# belly and the paws out toward the viewer and the pennant pole swinging down with the body. The Hunting Wolves also end on the side, but
 # light and quick; this is the age's only big beast that rolls
 DIE_NAME = "heavy.l"
 DIE_END = "side"
-DIE_LIE_Z = 24.0
+DIE_LIE_Z = 26.4          # on its side the far legs lie under the body (raised from 24.0 with the deeper roll)
 FOLD_KNEEL_F = (-12.0, 14.5)
 SPLAY_F = (24.0, 10.0)        # on its side: the paws stick out toward the viewer, limp
 SPLAY_H = (-20.0, 10.0)
 ROAR = [1.0, 0.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+# REV-MOTION push 16 nit 1: the library's "side" end tips a body 42 degrees, which on the bear's deep round body still
+# read as a belly flop in profile. The bear rolls further, 66 degrees (opt-in here, the library is unchanged), so its
+# belly and paws turn toward the viewer; the roll is spread over the hinds giving and the contact (30 a step at most)
+ROLL_X = -24.0
+
+
+def _body(k):
+    """moves.die_heavy "side" with the deeper roll (the same pitch, drop and squash)."""
+    b = M.HEAVY_V2[k]
+    e = M.HEAVY_END[DIE_END]
+    sc = max(0.7, min(1.8, HEIGHT_LU / 104.0))
+    land = -(CENTER[2] - DIE_LIE_Z) * BODY_SCALE * b["ground"]
+    return M.body_about(CENTER, x=b["x"] * sc, z=b["z"] * HEIGHT_LU * (1.0 - b["ground"]) + land
+                        + (0.02 * HEIGHT_LU if k == 5 else 0.0), r=b["r"] + e["r"] * b["roll"],
+                        rx=(e["rx"] + ROLL_X) * b["roll"], q=b["q"])
 
 
 def _ease(t):
@@ -541,7 +556,7 @@ def _die_pose(k):
     c = M.heavy_ctx(k, DIE_END)
     bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
     roar = ROAR[k]
-    pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END, scale=BODY_SCALE), {
+    pose = merge(_body(k), {
         # on its side the neck stretches out ahead so the head lies clear of the hump, the muzzle on the dirt
         "neck": {"r": 18 * roar + 14 * head - 4 * bf, "x": 6 * gr},
         "head": {"r": 14 * roar - 16 * head + 3 * bf},
@@ -575,7 +590,7 @@ def _die_pose(k):
 def _die_clip():
     ov = {4: [M.ground_dust(4.0, size_lu=18.0, seed=83, puffs=6, spread=2.4),
               M.ground_dust(-30.0, size_lu=10.0, seed=84, puffs=4, spread=1.4)]}
-    path = M.heavy_path(DIE_END)
+    path = [dict(p, rx=p["rx"] + ROLL_X * M.HEAVY_V2[k]["roll"]) for k, p in enumerate(M.heavy_path(DIE_END))]
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.3,
                       seq=M.HEAVY_SEQ6)

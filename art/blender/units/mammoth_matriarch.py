@@ -466,7 +466,30 @@ def _idle(f):
         return merge({"trunk1": {"r": -4 * c + 3 * ctx["sh"]}, "trunk2": {"r": -6 * c}, "trunk3": {"r": -10 * c},
                       "ear": {"rz": [0, 0, 6, 30, 12, -4][f]}},
                      _riders(-c, throw=[0, 0, 10, 60, 30, 0][f]))
+    if f == 0:
+        # key 0 (exhaled, low) is the shipped rest pose: it is the same breath phase, and the riders' throw opens
+        # on it, so the throw shares its pixels instead of rendering its own copy (sheet budget; push 16 fix 1)
+        return _idle_v1(0)
     return M.idle_quad_v3(f, bob=1.6, extra=extra, face_blink=F.expr("blink", mouth=None), blink=2)
+
+
+def _idle_v1(f):
+    """The idle before item 57 (frozen): the riders' throw (attack_alt and its aimed variants) opens on its first
+    pose and is built on it, so the throw's anchors, release point and pixels stay exactly as shipped (REV-MOTION
+    push 16 fix 1, as the Siege Belfry)."""
+    n = M.IDLE_FRAMES_HEAVY
+    c = math.cos(2 * math.pi * f / n)
+    lag = math.cos(2 * math.pi * (f - 1) / n)
+    pose = merge({
+        "trunk": {"z": -1.6 * c},
+        "body": squash(-0.02 * c),
+        "neck": {"r": 2.0 * lag}, "head": {"r": -2.0 * lag},
+        "trunk1": {"r": -4 * lag}, "trunk2": {"r": -6 * lag}, "trunk3": {"r": -10 * lag},
+        "ear": {"rz": [0, 18, 30, 10, -6, 0][f]},
+    }, _riders(-lag, throw=[0, 20, 50, 70, 40, 10][f]))
+    if f == 3:
+        pose = merge(pose, F.expr("blink", mouth=None))
+    return pose
 
 
 # -- walk v3: G4 four-beat walk (always three feet down), card 40 x 1.25 = 50 lu/s ---------------
@@ -697,8 +720,8 @@ ALT_RISE = [0, 1.0, 2.0, 4.0, 2.5]
 
 def _alt_pose(i, t=0.0):
     """Frame i of the riders' throw; `t` throws it t degrees higher (the aimed variants, item 44): the front kid
-    whips his arm further up and leans back instead of into the throw."""
-    pose = _idle(0)
+    whips his arm further up and leans back instead of into the throw. Built on the frozen pre-item-57 idle pose."""
+    pose = _idle_v1(0)
     if i == 0:
         return pose
     pose["kid_f_arm"] = {"r": ALT_THROW[i] + t}
@@ -734,10 +757,7 @@ def _hit(k):
 
 
 def _hit_clip():
-    # the sheet budget (+2%): the hit's last step, the settle back into the stance, is the idle's first key (where the
-    # idle picks up again), so it is not rendered twice; the six idle keys cost more than the old four
     c = M.hit_clip([_hit(k) for k in range(4)] + [_hit(4)], "heavy", SLUG)
-    c.reuse = {4: ("idle", 0)}
     return c
 
 
@@ -810,8 +830,6 @@ def _die_clip():
     c = M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0,
                    path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.25,
                    seq=M.HEAVY_SEQ6)
-    # the sheet budget (+2%): the death opens on the hit's flinch (its peak frame), so that frame is not rendered twice
-    c.reuse = {0: ("hit", 1)}
     return c
 
 

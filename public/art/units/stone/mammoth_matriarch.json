@@ -2,18 +2,18 @@
  "frames": {
   "mammoth_matriarch_idle_00": {
    "frame": {
-    "x": 2094,
-    "y": 220,
-    "w": 174,
-    "h": 214
+    "x": 1745,
+    "y": 222,
+    "w": 172,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 66,
-    "w": 174,
-    "h": 214
+    "x": 106,
+    "y": 65,
+    "w": 172,
+    "h": 216
    },
    "sourceSize": {
     "w": 340,
@@ -26,18 +26,18 @@
   },
   "mammoth_matriarch_idle_00_team": {
    "frame": {
-    "x": 3970,
-    "y": 2,
-    "w": 116,
-    "h": 139
+    "x": 3657,
+    "y": 148,
+    "w": 114,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 75,
-    "w": 116,
-    "h": 139
+    "x": 102,
+    "y": 73,
+    "w": 114,
+    "h": 141
    },
    "sourceSize": {
     "w": 340,
@@ -74,7 +74,7 @@
   },
   "mammoth_matriarch_idle_01_team": {
    "frame": {
-    "x": 3337,
+    "x": 3334,
     "y": 420,
     "w": 113,
     "h": 142
@@ -146,17 +146,17 @@
   },
   "mammoth_matriarch_idle_03": {
    "frame": {
-    "x": 770,
-    "y": 2,
-    "w": 169,
+    "x": 870,
+    "y": 226,
+    "w": 168,
     "h": 220
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
+    "x": 109,
     "y": 59,
-    "w": 169,
+    "w": 168,
     "h": 220
    },
    "sourceSize": {
@@ -170,7 +170,7 @@
   },
   "mammoth_matriarch_idle_03_team": {
    "frame": {
-    "x": 2297,
+    "x": 2296,
     "y": 437,
     "w": 111,
     "h": 143
@@ -242,7 +242,7 @@
   },
   "mammoth_matriarch_idle_05": {
    "frame": {
-    "x": 1399,
+    "x": 1398,
     "y": 223,
     "w": 171,
     "h": 217
@@ -266,7 +266,7 @@
   },
   "mammoth_matriarch_idle_05_team": {
    "frame": {
-    "x": 2869,
+    "x": 2866,
     "y": 431,
     "w": 114,
     "h": 142
@@ -290,7 +290,7 @@
   },
   "mammoth_matriarch_walk_00": {
    "frame": {
-    "x": 1922,
+    "x": 2097,
     "y": 221,
     "w": 168,
     "h": 215
@@ -338,7 +338,7 @@
   },
   "mammoth_matriarch_walk_01": {
    "frame": {
-    "x": 2589,
+    "x": 2587,
     "y": 2,
     "w": 170,
     "h": 212
@@ -362,7 +362,7 @@
   },
   "mammoth_matriarch_walk_01_team": {
    "frame": {
-    "x": 2640,
+    "x": 2637,
     "y": 434,
     "w": 111,
     "h": 143
@@ -386,7 +386,7 @@
   },
   "mammoth_matriarch_walk_02": {
    "frame": {
-    "x": 2763,
+    "x": 2761,
     "y": 2,
     "w": 174,
     "h": 211
@@ -410,7 +410,7 @@
   },
   "mammoth_matriarch_walk_02_team": {
    "frame": {
-    "x": 3496,
+    "x": 3494,
     "y": 2,
     "w": 113,
     "h": 142
@@ -434,7 +434,7 @@
   },
   "mammoth_matriarch_walk_03": {
    "frame": {
-    "x": 2050,
+    "x": 2226,
     "y": 2,
     "w": 180,
     "h": 214
@@ -458,7 +458,7 @@
   },
   "mammoth_matriarch_walk_03_team": {
    "frame": {
-    "x": 2987,
+    "x": 2984,
     "y": 424,
     "w": 114,
     "h": 142
@@ -482,7 +482,7 @@
   },
   "mammoth_matriarch_walk_04": {
    "frame": {
-    "x": 1218,
+    "x": 1217,
     "y": 224,
     "w": 177,
     "h": 217
@@ -506,7 +506,7 @@
   },
   "mammoth_matriarch_walk_04_team": {
    "frame": {
-    "x": 3454,
+    "x": 3451,
     "y": 414,
     "w": 113,
     "h": 142
@@ -530,7 +530,7 @@
   },
   "mammoth_matriarch_walk_05": {
    "frame": {
-    "x": 1043,
+    "x": 1042,
     "y": 225,
     "w": 171,
     "h": 218
@@ -578,7 +578,7 @@
   },
   "mammoth_matriarch_walk_06": {
    "frame": {
-    "x": 1574,
+    "x": 1573,
     "y": 223,
     "w": 168,
     "h": 217
@@ -602,8 +602,8 @@
   },
   "mammoth_matriarch_walk_06_team": {
    "frame": {
-    "x": 1948,
-    "y": 440,
+    "x": 1947,
+    "y": 442,
     "w": 110,
     "h": 144
    },
@@ -626,7 +626,7 @@
   },
   "mammoth_matriarch_walk_07": {
    "frame": {
-    "x": 2450,
+    "x": 2447,
     "y": 218,
     "w": 171,
     "h": 212
@@ -650,7 +650,7 @@
   },
   "mammoth_matriarch_walk_07_team": {
    "frame": {
-    "x": 2755,
+    "x": 2752,
     "y": 434,
     "w": 110,
     "h": 143
@@ -674,7 +674,7 @@
   },
   "mammoth_matriarch_walk_08": {
    "frame": {
-    "x": 2412,
+    "x": 2410,
     "y": 2,
     "w": 173,
     "h": 212
@@ -698,8 +698,8 @@
   },
   "mammoth_matriarch_walk_08_team": {
    "frame": {
-    "x": 3571,
-    "y": 440,
+    "x": 3775,
+    "y": 147,
     "w": 112,
     "h": 141
    },
@@ -722,7 +722,7 @@
   },
   "mammoth_matriarch_walk_09": {
    "frame": {
-    "x": 2272,
+    "x": 2269,
     "y": 220,
     "w": 174,
     "h": 213
@@ -746,7 +746,7 @@
   },
   "mammoth_matriarch_walk_09_team": {
    "frame": {
-    "x": 3543,
+    "x": 3540,
     "y": 148,
     "w": 113,
     "h": 142
@@ -794,7 +794,7 @@
   },
   "mammoth_matriarch_walk_10_team": {
    "frame": {
-    "x": 3613,
+    "x": 3611,
     "y": 2,
     "w": 112,
     "h": 142
@@ -866,8 +866,8 @@
   },
   "mammoth_matriarch_attack_00": {
    "frame": {
-    "x": 1746,
-    "y": 222,
+    "x": 1873,
+    "y": 2,
     "w": 172,
     "h": 216
    },
@@ -890,8 +890,8 @@
   },
   "mammoth_matriarch_attack_00_team": {
    "frame": {
-    "x": 3660,
-    "y": 148,
+    "x": 3727,
+    "y": 2,
     "w": 114,
     "h": 141
    },
@@ -938,8 +938,8 @@
   },
   "mammoth_matriarch_attack_01_team": {
    "frame": {
-    "x": 2062,
-    "y": 440,
+    "x": 2061,
+    "y": 442,
     "w": 115,
     "h": 143
    },
@@ -962,7 +962,7 @@
   },
   "mammoth_matriarch_attack_02": {
    "frame": {
-    "x": 2625,
+    "x": 2622,
     "y": 218,
     "w": 166,
     "h": 212
@@ -986,8 +986,8 @@
   },
   "mammoth_matriarch_attack_02_team": {
    "frame": {
-    "x": 3729,
-    "y": 2,
+    "x": 3568,
+    "y": 440,
     "w": 114,
     "h": 141
    },
@@ -1010,7 +1010,7 @@
   },
   "mammoth_matriarch_attack_03": {
    "frame": {
-    "x": 2795,
+    "x": 2792,
     "y": 217,
     "w": 154,
     "h": 210
@@ -1034,8 +1034,8 @@
   },
   "mammoth_matriarch_attack_03_team": {
    "frame": {
-    "x": 3687,
-    "y": 431,
+    "x": 3686,
+    "y": 438,
     "w": 109,
     "h": 139
    },
@@ -1226,7 +1226,7 @@
   },
   "mammoth_matriarch_attack_07_team": {
    "frame": {
-    "x": 3847,
+    "x": 3845,
     "y": 2,
     "w": 119,
     "h": 140
@@ -1274,8 +1274,8 @@
   },
   "mammoth_matriarch_attack_08_team": {
    "frame": {
-    "x": 3970,
-    "y": 145,
+    "x": 3968,
+    "y": 2,
     "w": 116,
     "h": 139
    },
@@ -1298,8 +1298,8 @@
   },
   "mammoth_matriarch_attack_09": {
    "frame": {
-    "x": 870,
-    "y": 226,
+    "x": 770,
+    "y": 2,
     "w": 169,
     "h": 220
    },
@@ -1346,7 +1346,7 @@
   },
   "mammoth_matriarch_hit_00": {
    "frame": {
-    "x": 3311,
+    "x": 3309,
     "y": 2,
     "w": 181,
     "h": 204
@@ -1370,8 +1370,8 @@
   },
   "mammoth_matriarch_hit_00_team": {
    "frame": {
-    "x": 3813,
-    "y": 426,
+    "x": 3928,
+    "y": 288,
     "w": 121,
     "h": 133
    },
@@ -1394,7 +1394,7 @@
   },
   "mammoth_matriarch_hit_01": {
    "frame": {
-    "x": 3111,
+    "x": 3109,
     "y": 2,
     "w": 196,
     "h": 205
@@ -1418,8 +1418,8 @@
   },
   "mammoth_matriarch_hit_01_team": {
    "frame": {
-    "x": 3687,
-    "y": 293,
+    "x": 3799,
+    "y": 438,
     "w": 122,
     "h": 133
    },
@@ -1442,7 +1442,7 @@
   },
   "mammoth_matriarch_hit_02": {
    "frame": {
-    "x": 2953,
+    "x": 2950,
     "y": 214,
     "w": 202,
     "h": 206
@@ -1466,8 +1466,8 @@
   },
   "mammoth_matriarch_hit_02_team": {
    "frame": {
-    "x": 3938,
-    "y": 431,
+    "x": 3928,
+    "y": 425,
     "w": 121,
     "h": 133
    },
@@ -1490,7 +1490,7 @@
   },
   "mammoth_matriarch_hit_03": {
    "frame": {
-    "x": 1873,
+    "x": 2049,
     "y": 2,
     "w": 173,
     "h": 215
@@ -1514,8 +1514,8 @@
   },
   "mammoth_matriarch_hit_03_team": {
    "frame": {
-    "x": 3847,
-    "y": 146,
+    "x": 3968,
+    "y": 145,
     "w": 116,
     "h": 139
    },
@@ -1538,18 +1538,18 @@
   },
   "mammoth_matriarch_hit_04": {
    "frame": {
-    "x": 2234,
-    "y": 2,
-    "w": 174,
-    "h": 214
+    "x": 1921,
+    "y": 222,
+    "w": 172,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 66,
-    "w": 174,
-    "h": 214
+    "x": 106,
+    "y": 65,
+    "w": 172,
+    "h": 216
    },
    "sourceSize": {
     "w": 340,
@@ -1562,18 +1562,18 @@
   },
   "mammoth_matriarch_hit_04_team": {
    "frame": {
-    "x": 3967,
-    "y": 288,
-    "w": 116,
-    "h": 139
+    "x": 3684,
+    "y": 293,
+    "w": 114,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 75,
-    "w": 116,
-    "h": 139
+    "x": 102,
+    "y": 73,
+    "w": 114,
+    "h": 141
    },
    "sourceSize": {
     "w": 340,
@@ -1586,7 +1586,7 @@
   },
   "mammoth_matriarch_die_00": {
    "frame": {
-    "x": 3159,
+    "x": 3156,
     "y": 211,
     "w": 196,
     "h": 205
@@ -1610,8 +1610,8 @@
   },
   "mammoth_matriarch_die_00_team": {
    "frame": {
-    "x": 3813,
-    "y": 289,
+    "x": 3802,
+    "y": 292,
     "w": 122,
     "h": 133
    },
@@ -1634,7 +1634,7 @@
   },
   "mammoth_matriarch_die_01": {
    "frame": {
-    "x": 2941,
+    "x": 2939,
     "y": 2,
     "w": 166,
     "h": 208
@@ -1682,7 +1682,7 @@
   },
   "mammoth_matriarch_die_02": {
    "frame": {
-    "x": 3159,
+    "x": 3156,
     "y": 420,
     "w": 174,
     "h": 196
@@ -1730,7 +1730,7 @@
   },
   "mammoth_matriarch_die_03": {
    "frame": {
-    "x": 3359,
+    "x": 3356,
     "y": 210,
     "w": 180,
     "h": 200
@@ -1778,7 +1778,7 @@
   },
   "mammoth_matriarch_die_04": {
    "frame": {
-    "x": 1746,
+    "x": 1745,
     "y": 442,
     "w": 198,
     "h": 175
@@ -1826,7 +1826,7 @@
   },
   "mammoth_matriarch_die_05": {
    "frame": {
-    "x": 2450,
+    "x": 2447,
     "y": 434,
     "w": 186,
     "h": 184
@@ -1898,7 +1898,7 @@
   },
   "mammoth_matriarch_ready_00_team": {
    "frame": {
-    "x": 3571,
+    "x": 3568,
     "y": 294,
     "w": 112,
     "h": 142
@@ -1946,8 +1946,8 @@
   },
   "mammoth_matriarch_ready_01_team": {
    "frame": {
-    "x": 2181,
-    "y": 438,
+    "x": 2180,
+    "y": 440,
     "w": 112,
     "h": 143
    },
@@ -2165,7 +2165,7 @@
    "visualId": "unit.mammoth_matriarch",
    "name": "Mammoth Matriarch",
    "heightLu": 196,
-   "widthLu": 165.9,
+   "widthLu": 164.4,
    "pxPerLu": 1.025,
    "feetPx": [
     180.0,
@@ -2216,8 +2216,8 @@
      "anchorsLu": {
       "muzzle": [
        [
-        11.0,
-        119.6
+        11.5,
+        120.8
        ],
        [
         10.3,
@@ -2242,8 +2242,8 @@
       ],
       "riderMuzzle": [
        [
-        11.0,
-        119.6
+        11.5,
+        120.8
        ],
        [
         10.3,
@@ -2269,7 +2269,7 @@
       "tuskTip": [
        [
         85.6,
-        88.7
+        88.5
        ],
        [
         83.3,
@@ -2724,8 +2724,8 @@
         121.9
        ],
        [
-        11.0,
-        119.6
+        11.5,
+        120.8
        ]
       ],
       "riderMuzzle": [
@@ -2746,8 +2746,8 @@
         121.9
        ],
        [
-        11.0,
-        119.6
+        11.5,
+        120.8
        ]
       ],
       "tuskTip": [
@@ -2769,7 +2769,7 @@
        ],
        [
         85.6,
-        88.7
+        88.5
        ]
       ]
      }
@@ -2819,7 +2819,7 @@
         10.0,
         27.4
        ],
-       "scale": 2.074
+       "scale": 2.055
       },
       {
        "id": "fx.ko_stars",
@@ -2829,7 +2829,7 @@
         49.0
        ],
        "loops": 2,
-       "scale": 1.44
+       "scale": 1.434
       }
      ],
      "hideUnitAtMs": 1586,
