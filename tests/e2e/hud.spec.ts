@@ -13,8 +13,8 @@
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
  *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
- * - the keyboard hints: no two key caps touch, none touches a card's wait (R5-FIX review K1), and each sits inside
- *   the screen (R5-FIX review F1).
+ * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b),
+ *   and each sits inside the screen (R5-FIX review F1).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -170,7 +170,8 @@ async function spendOnCard1(page: Page): Promise<void> {
 
 /**
  * The HUD's visible key caps (the plates, not the glyphs) and the cards' visible wait pills: `out` lists every cap off
- * the screen, every two caps under 1 px apart and every cap under 1 px from a wait.
+ * the screen, every two caps under 1 px apart and every cap under 2 px from a wait (at 1-2 px a dark cap and a dark
+ * pill read as one: "3 18s" as "318s").
  */
 function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: string[] }> {
   return page.evaluate(() => {
@@ -200,7 +201,7 @@ function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; out: st
       }
       for (const wt of waits) {
         const gap = apart(a.r, wt.r);
-        if (gap < 1) out.push(`${a.t} ${at(a.r)} / wait ${wt.t} ${at(wt.r)}: ${Math.round(gap * 10) / 10} px apart`);
+        if (gap < 2) out.push(`${a.t} ${at(a.r)} / wait ${wt.t} ${at(wt.r)}: ${Math.round(gap * 10) / 10} px apart`);
       }
     }
     return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), out };
@@ -492,6 +493,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   // R5-FIX review K1: and no key cap touches a card's wait pill (the seconds until the card is affordable): on the
   // narrow rows a card's key sat on its own card's pill, up to 12 px at 667 x 375, where "14s" read "4s". A card stays
   // queued and the gold is spent on card 1 at every size, so the rows show two-digit waits, the widest pill.
+  // R5-FIX review K1b: the rows just past each narrow-row threshold, where the key stays on the card's edge: 880 x 390
+  // (a phone row of 54-56 px cards, where the cap kept only 1-2 px from a two-digit wait) and 1080 x 720 (desktop
+  // heights' 52 px cards, where the cap sat on the wait: "310s" at 1076 x 720).
   test('the keyboard hints: no two key caps touch, nor a cap and a wait, at every size', async ({ page, browserName }) => {
     test.setTimeout(180_000);
     const problems = watchPage(page);
@@ -499,7 +503,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await battle(page, true);
     await page.keyboard.press('1');
-    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [932, 430], [1024, 600], [1280, 720]] as const) {
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [880, 390], [932, 430], [1024, 600], [1080, 720], [1280, 720]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await spendOnCard1(page);
       await page.waitForTimeout(400);
@@ -527,7 +531,8 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     expect(problems.errors).toEqual([]);
   });
 
-  // K1 in the starter tray (four cards): at 667 x 375 card 2's key covered its "15s" by 8 px.
+  // K1 in the starter tray (four cards): at 667 x 375 card 2's key covered its "15s" by 8 px; K1b at 980 x 600, where
+  // desktop heights' 53 px cards kept the key on the edge, on the wait.
   test('the keyboard hints in a starter tray: no cap touches a wait or another cap', async ({ page }) => {
     test.setTimeout(120_000);
     const problems = watchPage(page);
@@ -535,7 +540,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await battle(page);
     await page.keyboard.press('1');
-    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390]] as const) {
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390], [980, 600]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await spendOnCard1(page);
       await page.waitForTimeout(400);
