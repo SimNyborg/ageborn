@@ -119,11 +119,11 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     const row = baitInfoCheck(sh, ['draw_hold']);
     expect(row?.id).toBe('info.shogun.bait');
     expect(row?.verdict).toBe('info');
-    expect(row?.value).toContain('inert');
+    expect(row?.value).not.toContain('inert');
     // cut_bait's own reading: its verdict and the bait arm's score, truncated (push 26 FIX 1)
     const b = baitCheck(sh);
-    expect(b?.cutBaitVerdict).toBe('inert');
-    expect(row?.value).toContain(`cut_bait inert: the charger's side scores ${bpPctText(b?.cutBaitBp ?? -1)}% in the bait arm`);
+    expect(['pass', 'fail']).toContain(b?.cutBaitVerdict);
+    expect(row?.value).toContain(`cut_bait ${b?.cutBaitVerdict}: the charger's side scores ${bpPctText(b?.cutBaitBp ?? -1)}% in the bait arm`);
     // the row is baitRowValue's text, not a copy of it (push 27 nit 1)
     expect(b).not.toBeNull();
     if (b) expect(row?.value).toBe(baitRowValue(b));
