@@ -32,10 +32,10 @@ jobs:
       matrix:
         include:
           - project: webkit
-            grep: 'album memory probe'
-            repeat: '2'
+            grep: 'canvas stress'
+            repeat: '6'
           - project: chromium
-            grep: 'album memory probe'
+            grep: 'canvas stress'
             repeat: '1'
     steps:
       - uses: actions/checkout@v7
