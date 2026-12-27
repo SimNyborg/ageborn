@@ -6467,3 +6467,36 @@ This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" ab
 - The first-target test pins the 3:1 split at `BAIT_GAP_MS` only. At ± 0.5 s it checks that the first swing is at the
   pikes and more samurai open on them: every samurai opens on the pikes from about 3.3 s, too near 3.0 s to pin the
   split there.
+
+## Item 15 phase 4c, corrected (push 25 FIX 1-3 and nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 phase 4c: the First Cut scenarios" above.
+
+- **`cut_brace` now lets the samurai fight.** Held at the flag with range 18 under the Naginata Sweepers' 30, half the
+  samurai never swung (40 of 80 over 20 seeds), so the 81.0% measured the hold's weakness against reach. The Brace
+  troops now hold at the flag (450) and the Heavy side charges in from p 300, samurai in front, the Heavies 30 lu
+  behind. Every samurai swings and opens on a Naginata Sweeper (tested). Re-measured, 20 seeds, inert cut: the
+  Naginata Sweeper scores **67.9%**, with and without the cut. The 81.0% in the entry above is withdrawn.
+- **One shared engagement pin for every scripted scenario.** This was the third set-up that held the samurai where they
+  could not fight (push 19, push 21, push 25). The lane runner records each unit's first target by attacker card
+  (`LaneRun.openedBy`) and the units fielded (`LaneRun.fielded`); `engagement` reads a side's troop off a run and the pure
+  `engages` checks it against a scenario's pin (a share that attacks, a share of those on the target, in bp). Every
+  First Cut scenario's test pins it through `tools/test/engage.ts`: the bait arm (every samurai swings, most on the Pike
+  Pair) and the plain arm (all on the Heavy), `cut_charge` (all on a Heavy), `cut_brace` (all on a Brace troop),
+  `draw_reach` (all on the pikes) and `cut_shoot` (at least 75% swing and at least 40% of them on the archers; 12 or 13
+  of 15 swing and 7 or 8 open on an archer in the inert trace).
+- **`cut_bait` keeps its own bar.** 4.10 G2's `cut_bait` ("the charger's side ≥ 60") and the scripted bait check (the
+  gain with the cut minus the gain without ≥ 15 points) read the same arms but are two rows. `baitVerdict` now also
+  judges `cut_bait` on the bait arm with the cut (`cutBaitMet`, ≥ 6,000 bp; `inert` and `invalid` as for the gain), and
+  the info row prints it. Today: 64.8%, inert.
+- **Every bar is a pure function, tested at its threshold.** `cutChargeMet` (every charge swing spoiled in ≥ 95% of the
+  runs, and the Heavy above 50%; 19 of 20 runs pass, 18 fail; 5,001 bp passes, 5,000 fails), `cutBaitMet` (6,000 and
+  5,999), `engages`, `tellVerdict` (a cut with the kind off is `invalid` even with none on) and the G2 row verdict
+  (`scenarioRowVerdict`, the general branch of `g2Rows`). The set-ups' holds, charge flags and screens are pinned.
+- **`cut_charge` is judged per run**, as 4.10 reads ("spoiled in ≥ 95% of runs"): a run counts when every one of its
+  charge swings was spoiled. Per swing, three unspoiled swings in three runs would still pass. The per-swing share is
+  still reported. With five Spears, the first three make the charge swings and the two behind swing plainly later.
+- **Integers.** `counterScore` truncates the mean to whole bp (the G2 kinds compared a float with 6,000; truncation
+  cannot move a verdict across the bar). `braceCounts` rounds half up in integers.
+- **`draw_reach`'s docstring** no longer says the reach strikes before the cut: in the inert trace 13 or 14 of 14
+  samurai start their first swing untouched, so most will cut once the cut fires.
