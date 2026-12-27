@@ -43,8 +43,15 @@ Linksiden åbner du med **https://simnyborg.github.io/ageborn/preview/?dev=1**. 
 | The live game | Dit rigtige spil |
 
 **Det skal du gøre:** ingenting, før ændringen er flettet ind. Derefter: åbn linket på telefonen. Previewet opdateres
-automatisk, hver gang `main` får en ny udgave; vil du have det allernyeste fra `main-ipy06f` med det samme, kan man køre
-"Deploy to GitHub Pages" manuelt under Actions på GitHub (knappen "Run workflow").
+automatisk, hver gang `main` får en ny udgave. Vil du have det allernyeste fra `main-ipy06f` med det samme:
+
+1. Åbn https://github.com/SimNyborg/ageborn/actions/workflows/pages.yml (log ind på GitHub, hvis du bliver bedt om det).
+2. Tryk på knappen "Run workflow" til højre.
+3. Lad feltet "Use workflow from" stå på `main`. Vælg ikke `main-ipy06f` eller en anden gren.
+4. Tryk på den grønne knap "Run workflow".
+
+En kørsel, du starter sådan, bygger altid det rigtige spil fra `main` og previewet fra `main-ipy06f`, så den nye udgave
+kan ikke komme ud til spillerne ved en fejl. Efter nogle minutter er begge opdateret.
 
 ## Review follow-ups, round 3 (feedback on eaea7a11: PASS, three nits)
 

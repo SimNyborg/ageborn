@@ -16,7 +16,8 @@ concurrency:
 
 env:
   # The owner preview (docs/decisions.md, "Owner preview"): the release candidate, built with the dev URL switches on and
-  # served at /ageborn/preview/ next to the live game. A manual run of this workflow refreshes it from the branch head.
+  # served at /ageborn/preview/ next to the live game. A manual run ("Run workflow", "Use workflow from" left on main)
+  # refreshes it from this branch's head and rebuilds the live game from main (the first checkout below).
   PREVIEW_REF: main-ipy06f
   # GitHub Pages takes a site of at most 1 GB. The preview joins this deploy only if live plus preview stays under this
   # budget (in MB; about 340 + 315 today), so neither one growing can push a deploy over the limit. 0 turns it off.
@@ -26,7 +27,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # The live game. A push builds the pushed commit (main, or a claude/** branch); a manual run builds main, whichever
+      # branch "Use workflow from" names, so a run started from the candidate's branch can never put the candidate live
+      # (R5 delta review). An empty ref is checkout's default: the commit that triggered the run.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'refs/heads/main' || '' }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
