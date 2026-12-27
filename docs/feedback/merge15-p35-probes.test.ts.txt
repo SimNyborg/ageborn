@@ -1,0 +1,297 @@
+/** Reviewer's throwaway probes for rule 2a (not committed). */
+import { describe, expect, it } from 'vitest';
+import type { CompiledContent, Sim, SimEvent, UnitDef } from '@/contracts';
+import { contentFor } from '@/content/drops';
+import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
+import { cutTarget } from '../systems/draw';
+import { rangeOf } from '../systems/targeting';
+import { edgeDist } from '../geometry';
+import { unitRules } from '../units';
+import { arena, ofKind, sideConfig } from './helpers';
+import { rt } from './sigHelpers';
+
+const C = contentFor({ signatures: 2, merge15: true, shogun: true });
+const lane = (c: CompiledContent = C): Sim => arena({ content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true })] });
+const pAt = (side: 0 | 1, x: number): number => (side === 0 ? x : 2000 - x);
+const spawn = (sim: Sim, side: 0 | 1, card: string, x: number): number => devSpawn(sim, side, card, { p: pAt(side, x) }).id;
+function variant(mods: Record<string, (u: UnitDef) => UnitDef>): CompiledContent {
+  const units = { ...C.units };
+  for (const [id, f] of Object.entries(mods)) units[id] = f(units[id]!);
+  return { ...C, units };
+}
+const still = (u: UnitDef): UnitDef => ({ ...u, speed: 0 });
+const post = (u: UnitDef): UnitDef => ({ ...u, speed: 0, attacks: [], abilities: [] });
+const cutsOf = (ev: readonly SimEvent[]) => ofKind(ev, 'attackStarted').filter((e) => e.draw);
+
+/** Places unit `id` so its edge distance to `from` is exactly `d` mlu, on the far side (dir +1) or near side (dir -1). */
+function placeAt(sim: Sim, from: number, id: number, d: number, dir: 1 | -1): void {
+  const ctx = simCtx(sim);
+  const a = rt(sim, from);
+  const b = rt(sim, id);
+  const ra = unitRules(ctx, a);
+  const rb = unitRules(ctx, b);
+  b.x = a.x + dir * (ra.half + rb.half + d);
+  b.prevX = b.x;
+  expect(edgeDist(a.x, ra.half, b.x, rb.half)).toBe(d);
+}
+
+/** Puts a fake pending cut of friendly `by` on `target`. */
+function pend(sim: Sim, by: number, target: number): void {
+  const st = rt(sim, by).attacks[0]!;
+  st.targetId = target;
+  st.cutSwing = true;
+  st.impactTick = simCtx(sim).tick + 3;
+}
+
+describe('probe P1: the reach boundaries', () => {
+  it('a candidate exactly at rangeOf is taken, one mlu beyond is not (fallback)', () => {
+    for (const extra of [0, 1]) {
+      const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+      const a = spawn(sim, 0, 'foot_samurai', 900);
+      const b = spawn(sim, 0, 'foot_samurai', 900);
+      const t1 = spawn(sim, 1, 'taketaba_bearer', 905);
+      const t2 = spawn(sim, 1, 'taketaba_bearer', 930);
+      const ctx = simCtx(sim);
+      const ub = rt(sim, b);
+      const r = unitRules(ctx, ub);
+      const range = rangeOf(ctx, ub, r.attacks[0]!);
+      placeAt(sim, b, t1, 0, 1);
+      placeAt(sim, b, t2, range + extra, 1);
+      pend(sim, a, t1);
+      const st = ub.attacks[0]!;
+      st.targetId = t1;
+      cutTarget(ctx, ub, r, r.attacks[0]!, st);
+      expect(st.targetId, `extra ${extra}`).toBe(extra === 0 ? t2 : t1);
+    }
+  });
+
+  it('minRange: a candidate exactly at minRange is taken, one mlu inside it is not (variant minRange 5)', () => {
+    const withMin = (u: UnitDef): UnitDef => ({ ...u, speed: 0, attacks: [{ ...u.attacks[0]!, minRange: 5 }] });
+    for (const inside of [0, 1]) {
+      const sim = lane(variant({ foot_samurai: withMin, taketaba_bearer: post }));
+      const a = spawn(sim, 0, 'foot_samurai', 900);
+      const b = spawn(sim, 0, 'foot_samurai', 900);
+      const t1 = spawn(sim, 1, 'taketaba_bearer', 905);
+      const t2 = spawn(sim, 1, 'taketaba_bearer', 930);
+      const ctx = simCtx(sim);
+      const ub = rt(sim, b);
+      const r = unitRules(ctx, ub);
+      const a0 = r.attacks[0]!;
+      expect(a0.minRange).toBe(5000);
+      placeAt(sim, b, t1, 10000, 1);
+      placeAt(sim, b, t2, a0.minRange - inside, -1);
+      pend(sim, a, t1);
+      const st = ub.attacks[0]!;
+      st.targetId = t1;
+      cutTarget(ctx, ub, r, a0, st);
+      expect(st.targetId, `inside ${inside}`).toBe(inside === 0 ? t2 : t1);
+    }
+  });
+});
+
+describe('probe P2: either direction, id tie', () => {
+  it('equal distance ahead and behind: the lower id; with it pending, the one behind', () => {
+    for (const behindFirst of [false, true]) {
+      const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+      const a = spawn(sim, 0, 'foot_samurai', 900);
+      const b = spawn(sim, 0, 'foot_samurai', 900);
+      const x1 = spawn(sim, 1, 'taketaba_bearer', 905);
+      const x2 = spawn(sim, 1, 'taketaba_bearer', 905);
+      const [ahead, behind] = behindFirst ? [x2, x1] : [x1, x2];
+      placeAt(sim, b, ahead, 3000, 1);
+      placeAt(sim, b, behind, 3000, -1);
+      const ctx = simCtx(sim);
+      const ub = rt(sim, b);
+      const r = unitRules(ctx, ub);
+      const st = ub.attacks[0]!;
+      st.targetId = ahead;
+      cutTarget(ctx, ub, r, r.attacks[0]!, st);
+      expect(st.targetId).toBe(Math.min(x1, x2));
+      pend(sim, a, Math.min(x1, x2));
+      st.targetId = ahead;
+      cutTarget(ctx, ub, r, r.attacks[0]!, st);
+      expect(st.targetId).toBe(Math.max(x1, x2));
+    }
+  });
+
+  it('distance before id: the nearer candidate with the higher id wins (order 3 before 4)', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const lo = spawn(sim, 1, 'taketaba_bearer', 905);
+    const hi = spawn(sim, 1, 'taketaba_bearer', 905);
+    placeAt(sim, b, lo, 6000, 1);
+    placeAt(sim, b, hi, 2000, 1);
+    const ctx = simCtx(sim);
+    const ub = rt(sim, b);
+    const r = unitRules(ctx, ub);
+    const st = ub.attacks[0]!;
+    st.targetId = lo;
+    cutTarget(ctx, ub, r, r.attacks[0]!, st);
+    expect(st.targetId).toBe(hi);
+  });
+
+  it('class before distance: armored priority picks the farther armored troop (variant priority)', () => {
+    const arm = (u: UnitDef): UnitDef => ({ ...u, speed: 0, attacks: [{ ...u.attacks[0]!, priority: 'armored' }] });
+    const sim = lane(variant({ foot_samurai: arm, taketaba_bearer: post, stirrup_spear: post }));
+    const b = spawn(sim, 0, 'foot_samurai', 900);
+    const near = spawn(sim, 1, 'taketaba_bearer', 905);
+    const heavy = spawn(sim, 1, 'stirrup_spear', 905);
+    placeAt(sim, b, near, 1000, 1);
+    placeAt(sim, b, heavy, 8000, 1);
+    const ctx = simCtx(sim);
+    const ub = rt(sim, b);
+    const r = unitRules(ctx, ub);
+    const st = ub.attacks[0]!;
+    st.targetId = near;
+    cutTarget(ctx, ub, r, r.attacks[0]!, st);
+    expect(st.targetId).toBe(heavy);
+  });
+});
+
+describe('probe P2b: the full sim, two samurai, two targets, interleaved ids, both sides', () => {
+  for (const samSide of [0, 1] as const) {
+    for (const order of ['ssTT', 'TTss', 'sTsT', 'TsTs']) {
+      it(`samurai on side ${samSide}, spawn order ${order}`, () => {
+        const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+        const sams: number[] = [];
+        const ts: number[] = [];
+        const foe = samSide === 0 ? 1 : 0;
+        for (const ch of order) {
+          if (ch === 's') sams.push(spawn(sim, samSide, 'foot_samurai', samSide === 0 ? 900 : 1100));
+          else ts.push(spawn(sim, foe, 'taketaba_bearer', samSide === 0 ? 925 : 1075));
+        }
+        const cuts = cutsOf(stepN(sim, 30));
+        const of = (id: number): number => cuts.find((e) => e.id === id)!.targetId;
+        expect(cuts.length).toBe(2);
+        const [s0, s1] = [...sams].sort((x, y) => x - y);
+        const [t0, t1] = [...ts].sort((x, y) => x - y);
+        expect(of(s0!)).toBe(t0);
+        expect(of(s1!)).toBe(t1);
+      });
+    }
+  }
+});
+
+describe('probe P3: A2.7 target a fort while a troop is in reach', () => {
+  it('reports what the samurai does', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const wall = devPlaceFort(sim, 1, 'earthen_wall', { p: 2000 - 920, done: true });
+    const ctx = simCtx(sim);
+    const t = spawn(sim, 1, 'taketaba_bearer', 930);
+    const us = rt(sim, s);
+    const r = unitRules(ctx, us);
+    const tw = rt(sim, wall);
+    const range = rangeOf(ctx, us, r.attacks[0]!);
+    // put the troop in reach, farther than the wall
+    placeAt(sim, s, t, range - 1000, 1);
+    const dWall = edgeDist(us.x, r.half, tw.x, unitRules(ctx, tw).half);
+    const ev = stepN(sim, 40);
+    const starts = ofKind(ev, 'attackStarted').filter((e) => e.id === s);
+    // eslint-disable-next-line no-console
+    console.log('P3 wall', wall, 'troop', t, 'dWall', dWall, 'range', range, 'contact', ctx.contact.get(s), 'starts', starts.map((e) => `${e.tick}:${e.targetId}${e.draw ? ':cut' : ''}`).join(' '), 'phase', us.draw?.phase);
+    expect(starts.length).toBeGreaterThan(0);
+  });
+});
+
+describe('probe P4: a caught cut frees its target in the sim (a real catch, not a flag set by hand)', () => {
+  it('A cuts X, X catches it in the windup, B (later id) cuts X on its next start', () => {
+    // X: a still melee troop whose swing will land on A during A's cut windup.
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: still }));
+    const A = spawn(sim, 0, 'foot_samurai', 900);
+    const B = spawn(sim, 0, 'foot_samurai', 900);
+    const X = spawn(sim, 1, 'taketaba_bearer', 925);
+    const Y = spawn(sim, 1, 'taketaba_bearer', 940);
+    const ctx = simCtx(sim);
+    placeAt(sim, A, X, 1000, 1);
+    placeAt(sim, A, Y, 9000, 1);
+    // B is held off for a while (cooldown), so A starts alone
+    const sb = rt(sim, B).attacks[0]!;
+    sb.nextAttackTick = ctx.tick + 1000;
+    const sx = rt(sim, X).attacks[0]!;
+    // X will not start its own swing; we drive the catching impact by hand
+    sx.nextAttackTick = ctx.tick + 100000;
+    rt(sim, Y).attacks[0]!.nextAttackTick = ctx.tick + 100000;
+    const ev: SimEvent[] = [];
+    let started = -1;
+    for (let i = 0; i < 40 && started < 0; i += 1) {
+      ev.push(...stepN(sim, 1));
+      const c = cutsOf(ev).find((e) => e.id === A);
+      if (c) started = c.tick;
+    }
+    expect(started).toBeGreaterThanOrEqual(0);
+    const sa = rt(sim, A).attacks[0]!;
+    expect(sa.targetId).toBe(X);
+    // lengthen A's windup so the catch lands inside it
+    sa.impactTick = ctx.tick + 6;
+    // X swings on A: impact due next tick (step 8 pushes it, step 13 resolves it)
+    sx.targetId = A;
+    sx.impactTick = ctx.tick + 1;
+    const ev2 = stepN(sim, 1);
+    const caught = ofKind(ev2, 'drawCaught');
+    expect(caught.map((e) => e.id)).toEqual([A]);
+    expect(sa.cutSwing).toBe(false);
+    expect(sa.impactTick).toBeGreaterThan(ctx.tick);
+    // B is let loose on the next tick: X is free again (nearer), so B cuts X
+    sb.nextAttackTick = ctx.tick + 1;
+    const ev3 = stepN(sim, 2);
+    const bc = cutsOf(ev3).find((e) => e.id === B);
+    // eslint-disable-next-line no-console
+    console.log('P4 caught at', caught[0]?.tick, 'B cut', bc?.tick, '->', bc?.targetId, 'X', X, 'Y', Y);
+    expect(bc?.targetId).toBe(X);
+  });
+
+  it('control: without the catch, B steers to Y', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: still }));
+    const A = spawn(sim, 0, 'foot_samurai', 900);
+    const B = spawn(sim, 0, 'foot_samurai', 900);
+    const X = spawn(sim, 1, 'taketaba_bearer', 925);
+    const Y = spawn(sim, 1, 'taketaba_bearer', 940);
+    const ctx = simCtx(sim);
+    placeAt(sim, A, X, 1000, 1);
+    placeAt(sim, A, Y, 9000, 1);
+    const sb = rt(sim, B).attacks[0]!;
+    sb.nextAttackTick = ctx.tick + 1000;
+    rt(sim, X).attacks[0]!.nextAttackTick = ctx.tick + 100000;
+    rt(sim, Y).attacks[0]!.nextAttackTick = ctx.tick + 100000;
+    const ev: SimEvent[] = [];
+    let started = -1;
+    for (let i = 0; i < 40 && started < 0; i += 1) {
+      ev.push(...stepN(sim, 1));
+      const c = cutsOf(ev).find((e) => e.id === A);
+      if (c) started = c.tick;
+    }
+    const sa = rt(sim, A).attacks[0]!;
+    sa.impactTick = ctx.tick + 6;
+    stepN(sim, 1);
+    sb.nextAttackTick = ctx.tick + 1;
+    const bc = cutsOf(stepN(sim, 2)).find((e) => e.id === B);
+    expect(bc?.targetId).toBe(Y);
+  });
+});
+
+describe('probe P5: the chosen target dies in the windup', () => {
+  it('A9b repicks, the swing lands plain, and the repick is not counted as a pending cut', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const A = spawn(sim, 0, 'foot_samurai', 900);
+    const B = spawn(sim, 0, 'foot_samurai', 900);
+    const X = spawn(sim, 1, 'taketaba_bearer', 925);
+    const Y = spawn(sim, 1, 'taketaba_bearer', 925);
+    const ctx = simCtx(sim);
+    const ev = stepN(sim, 1);
+    // both start this tick: A on X, B on Y (2a)
+    const cuts = cutsOf(ev);
+    // eslint-disable-next-line no-console
+    console.log('P5 cuts', cuts.map((e) => `${e.id}->${e.targetId} w${e.windupTicks}`).join(' '), 'X', X, 'Y', Y);
+    const sa = rt(sim, A).attacks[0]!;
+    expect(sa.targetId).toBe(X);
+    rt(sim, X).hp = 0;
+    const land = stepN(sim, 8);
+    const hits = ofKind(land, 'hit').filter((h) => h.sourceId === A);
+    // eslint-disable-next-line no-console
+    console.log('P5 A hits', hits.map((h) => `${h.tick}:${h.targetId}${h.draw ? ':cut' : ''}:${h.damage}`).join(' '));
+    expect(hits[0]?.targetId).toBe(Y);
+    expect(hits[0]?.draw).toBeUndefined();
+    void ctx;
+  });
+});

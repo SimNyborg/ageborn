@@ -1528,3 +1528,81 @@ These rulings answer your questions 1-4. The owner approved the Samurai design a
 
 ### Next step
 Merge push 34 as it is. The builder then makes push 35 on merge15: rulings 1-7 and finding 1's test, then reruns ruling 7's rows and reports, with the live pins and goldens unchanged.
+
+## merge15 push 35 (e856b293): PASS, merged
+
+Orchestrator, 2026-12-27. Merged onto main-ipy06f as it is (tsc clean; vitest src/sim, src/content, src/ai, tests/integrity: 2,541 passed, 1 skipped). The reviewer's rule 2a probes (finding 2) are copied into this commit as docs/feedback/merge15-p35-probes.test.ts.txt for you to port. The A2.7 fix will be built on its own WP2 branch, not on merge15 (see the verdict's last section); merge main into merge15 in the push after it lands. The review's full verdict follows; its rulings are for push 36.
+
+
+Push 35 (origin/merge15 e856b293; code 00310afa, decisions c772d320) fast-forwards origin/main-ipy06f (3a8f22ee) with no conflicts; the merged tree 67ee7b19 equals merge15's own tree. All gates are green: both tsc configs, eslint on the changed files, and vitest over sim, content, ai, tools and integrity (3,132 passed, 1 skipped).
+
+Live parity holds exactly with the Samurai switch off:
+- goldens 01-18 and `sig3c-first-cut` are byte-identical, and SIM_VERSION stays 10.0.0;
+- every content hash matches push 34's pins (live, d1-d3, m0, m2, m3, sh2, sh3);
+- an independent batch gave 112 of 112 identical matches over 7 builds, 8 formats and 2 seeds, and the Samurai builds gave 36 of 36 in formats that never reach the age;
+- the e2e determinism spec passes in Chromium on the 19-cut golden.
+
+I read `cutTarget` (draw.ts:76-105) myself against ruling 1. It matches every clause: candidates, the pending test, the order, the fallback, id order, no RNG and no new state, the placement before the windup, and stickiness. The tests turn red when the preference is dropped or when this tick's cuts stop counting. Holding instead of falling back also turns tests red, though not the test the decisions entry names. The regenerated Samurai matrix is complete: a full 360-cell re-duel matches it, and all 262 changed cells involve the Foot Samurai. Nothing in this push has to change before merging; the findings below go into push 36.
+
+### Findings
+1. **The hold clause is caught only by incidental guards, and the decisions entry says otherwise (minor, test and text).**
+   - Where: the lone-troop test in signatures3c.draw.test.ts, and decisions.md, which claims "a 'hold' variant would turn the lone-troop test red".
+   - Why: under "hold until free" the cuts start at t1, t6 and t8; under "hold and swing plain" they start at t1, t21 and t24. The test checks only who cut what within 30 ticks, so it stays green in both cases. Ruling 1 is met only through the fixture golden, the re-duel sample and the bait-check tool test, and those guards are lost if the golden is ever re-recorded.
+   - Do: assert that all three cuts start on one tick, and append a correction to decisions.md (the file is append-only).
+2. **Mutations of several ruled clauses survive (minor, test; the draw test file).**
+   - Seven mutations that today's content can show leave every test green: distance ignored; a caught cut still counts (the test sets `cutSwing` by hand instead of driving a real catch); candidates ahead only; `rangeOf` exclusive; forts counted as candidates; a cut landing this tick counted as pending; and the fallback going to the best pending candidate instead of the A2.7 target.
+   - The behaviour is correct today (the rule 2a reviewer's probes confirm each case), but nothing pins it.
+   - Do: port the probes in docs/feedback/merge15-p35-probes.test.ts.txt.
+3. **`counters --check` proves nothing about this regeneration (minor, report).** Its input hash covers content and SIM_VERSION, not sim code, so base's stale file also reads "up to date". Do: cite the re-duel as the proof.
+4. **The design text overclaims in one place and misses a line in another (minor, text).**
+   - 4.2 and the `cutTarget` doc comment say "never holds a cut while an enemy troop is in reach". That is true only when the A2.7 target is a troop: with a fort targeted and a troop 17 lu away, the samurai swings plain at the wall. This behaviour is older than the push and out of scope; only the wording needs fixing.
+   - Section 2's pitch line (about line 162) still says "two cheap pikemen first", although ruling 4 asked for this change.
+5. **The bait gain of -26 comes from the A2.7 idle, not from rule 2a (design input).** In the seed-1 trace, the Spear's unspoiled charge knocks samurai 1 to 20.05 lu, beyond the Spear's reach of 18 but inside its leash, and the Spear then stands idle for 15.1 s. With the amendment prototyped, the gain reads +8.7 with the cut and +5.6 without, a difference of +3.1 [+2.4, +3.8]. The 20 seeds give only two distinct fights, so these intervals are not real spreads.
+6. **Reed Beds is never cast (balance input).** It was cast 0 times in 4,200 matches. At 150 gold its best value of 60 gives an ROI of 4,000 bp, below every tier's bar, and even the schema floor of 75 cannot fix that alone.
+7. **Latent nit.** `cutTarget` omits A2.7's `raidPassable` skip and `spotClass`. It follows ruling 1's list, and neither check applies to the Foot Samurai. Extend the rule if a future Draw troop has a raider signature or Spotting.
+
+**Where the reviews differ.** The gates review calls finding 7 a nit, while the rule 2a review calls the filter OK; I trust the ruling text, which the code follows. Only the rule 2a review shows that the decisions claim is false. I accept that from its traced cut ticks. It does not conflict with the gates review's mutation, which removed the preference instead of adding a hold.
+
+### Rulings for push 36 (to the builder; live stays byte-identical)
+1. **Tests:** fix findings 1 and 2, and name the mutation that turns each new test red.
+2. **Text (item15-samurai-age.md):**
+   - Section 2: "The next time they send a cheap Bamboo Bearer in first, and the charge lands."
+   - 4.2: "eats the cut" becomes "eats the cut of every ready samurai it walks into". In 4.2 and the doc comment, use "never holds a cut while its target is an enemy troop in reach".
+   - 4.10 gains a precondition: SHOGUN_LIVE stays false until the A2.7 amendment is live on main and the bait gain bar passes as a judged bar.
+   - Add a decisions entry that cites this verdict.
+3. **Reed Beds (Samurai overlay only):**
+   - Cost goes from 150 to 75; the reload stays 60 s and the count stays 1.
+   - src/ai/book.ts values a paradrop of a Draw troop at value × count × multBp / BP.
+   - Tests: Reed Beds' dropValue is 100, Paratroopers' is unchanged, and removing the rule turns a test red.
+   - `info.power.ai_casts` for Reed Beds must be above 0 (the probe reads about 1.5 per match).
+   - Re-pin sh2 and sh3, and regenerate any Samurai counter file that `--check` calls stale.
+4. **Rerun at 80 seeds a side:** `mono_draw`, `draw_hold`, `spot_ball`, the lane rows (plain and with Foot Samurai two levels up), G3, the three tells, and L10 with both the stand-in and the starter deck. If a row crosses its bar, apply these levers in order and stop at the first that clears it:
+   1. Reed Beds' reload from 60 to 75 s.
+   2. Its cost from 75 to 100 (the probe still reads 20 casts).
+   3. `readyMs` from 6,000 to 8,000.
+
+   Never change the count or the Stirrup Spear.
+5. **L10:** if it reads under 25% and the CI's upper end is under 30% in both decks, lower her bot level from 5 to 4. Do it only as a `wp.shogun.l10` override in raw/shogun/index.ts, the way SHOGUN_TEACHES works, and never in raw/warPath.ts, which holds the live region rows. Otherwise keep the level and report the reading.
+6. **Tools:**
+   - Split `LaneRun.idle` per arm into "another enemy troop in reach" and "nothing in reach". Jitter the bait check by seed (`behind` 150-250 lu in 10 lu steps, cadence 350-450 ms) and re-judge the tells under the jitter.
+   - Keep the gain bar reported, not judged, until merge15 merges the A2.7 fix.
+7. **Parity:** on push 36's own tip, run the non-Samurai batch (84 matches or more), because book.ts changes, and report the pins, goldens, SIM_VERSION and the e2e determinism spec. Push 34's rulings 1-7 stand.
+
+### A2.7 fix (recommendation to the orchestrator)
+- **Who:** a WP2 sim builder (the owner of targeting.ts), on its own branch from main-ipy06f, starting now in parallel with push 36. Not on merge15.
+- **Why now:** the idle shows in 21 of 32 live bot matches, 39 times with another enemy in reach. The fix is a hard prerequisite for SHOGUN_LIVE and must land before drop 2's switch-on release run and drop 1's R4/M19 runs.
+- **Rule:** a unit whose target is beyond its reach switches at once to the best candidate within its reach, when it has one. Three precisions apply:
+  - (a) "Beyond reach" means `!targetInRange`.
+  - (b) The rule applies only when no windup is pending.
+  - (c) Candidates follow `bestUnitCandidate`'s order and forts follow A16.14.2. The switch resets the 1 s re-check. The base, bomber, siege-only and self-defence branches stay as they are.
+- **Flag and version:**
+  - Use the flag `battle.reachRetarget`: on in the live and drop economies, off on the frozen golden fixture, so goldens 01-18 and `sig3c-first-cut` stay byte-identical. Add golden 19 on a copy of the fixture with the flag on.
+  - Take SIM_VERSION 10.1.0, following the 7.4.0 precedent (a minor bump when every golden keeps its hash). The live hash and pins move, so tell the owner in plain words.
+- **Tests:** the knockback-into-leash repro; the Cuirassier and Footmen pair; with nothing in reach, the unit keeps its target and walks to it; no switch during a windup; the switch back at the 1 s re-check. Mutating the switch, the windup guard or spotExtra must turn a test red.
+- **Review (a dedicated pass):**
+  - gates, replay-verify, e2e determinism, cost within 2%, and the live balance and exploits smokes with the mirror side-bias row;
+  - counter files regenerated for live, d1-d3 and merge15, proven by re-duel, plus drop 1 and drop 2 gate rows at smoke size;
+  - the idle probe: episodes with an alternative in reach at 0, total switches within ±5%, class downgrades at most 2%.
+
+### Next step
+Merge push 35 as it is: fast-forward main-ipy06f to e856b293. Then start push 36 on merge15 and the WP2 A2.7 fix on its own branch, in parallel. merge15 merges main in the push after the fix lands, and judges the bait gain bar there.
