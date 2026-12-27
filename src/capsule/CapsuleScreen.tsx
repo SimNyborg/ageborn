@@ -21,7 +21,7 @@ import { RARITY_COLORS, TIER_COLORS, cssHex } from './palette';
 import { planOpenAll, planWardrobeShow, SHOW_TIMING, type Cue, type ShowPlan, type ShowStep } from './plan';
 import { ShowRunner, type RunnerState, type StrikeHit } from './runner';
 import { windowForOutputLatency } from './strikeTiming';
-import { CurrencyGem, SummaryPanel, TAP_RUN_SPOTS, tapRunOf, type SummaryActions, type TapSpot } from './summary';
+import { CurrencyGem, noteTapSpot, SummaryPanel, tapRunOf, type SummaryActions, type TapSpot } from './summary';
 import { pityLines, wardrobePityLines, type PityLine } from './summaryModel';
 import {
   DEFAULT_PITY_RULES,
@@ -261,7 +261,7 @@ function ShowScreen(p: ShowScreenProps) {
   const note = (spot: TapSpot | null) => {
     const c = ctl.current;
     c.presses = [...c.presses.slice(-3), performance.now()];
-    c.spots = [...c.spots.slice(1 - TAP_RUN_SPOTS), spot];
+    c.spots = noteTapSpot(c.spots, spot);
   };
   const press = (at?: number, spot: TapSpot | null = null) => {
     const h = hold.current;

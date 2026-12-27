@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeEvent, installDom, keydown, text, type FakeElement } from '../../ui/screens/test/dom';
 import {
   barFull,
+  noteTapSpot,
   pressInRun,
   SUMMARY_ARM_MS,
   summaryBack,
@@ -27,6 +28,7 @@ import {
   tileArmMs,
   type SummaryActions,
   type TapRun,
+  type TapSpot,
 } from '../summary';
 import { buildSummary, revealCards } from '../summaryModel';
 import type { CardProgress } from '../types';
@@ -207,6 +209,27 @@ describe('the capsule summary, simplified (item 61)', () => {
     expect(tapRunDistance([A, B], 400, 230)).toBe(250);
     expect(tapRunDistance([A, B], null, null)).toBeNull();
     expect(tapRunDistance([], 400, 230)).toBeNull();
+  });
+
+  it('keeps where the stage\'s last three presses landed, one per thumb, a key as none (review F4)', () => {
+    const L = { x: 150, y: 230 };
+    const R = { x: 650, y: 230 };
+    /** What the stage keeps after these presses (`noteTapSpot` is its bookkeeping): a place per tap, null per key. */
+    const noted = (...presses: (TapSpot | null)[]) => presses.reduce<(TapSpot | null)[]>((spots, at) => noteTapSpot(spots, at), []);
+    // two thumbs taking turns: the last three, so both thumbs count
+    expect(noted(L)).toEqual([L]);
+    expect(noted(L, R, L, R)).toEqual([R, L, R]);
+    // a key keeps its own slot, in step with the presses
+    expect(noted(L, null, R)).toEqual([L, null, R]);
+    expect(noted(L, R, null)).toEqual([L, R, null]);
+    // the record it was given is left as it was
+    const before = [L, R];
+    noteTapSpot(before, L);
+    expect(before).toEqual([L, R]);
+    // fed to the summary's run: both thumbs are its places
+    expect(tapRunOf([0, 150, 300, 450], 500, noted(L, R, L, R))!.spots).toEqual([R, L, R]);
+    // and a key matches its own press: after a pause only the right thumb's tap and the key are the run's
+    expect(tapRunOf([0, 2000, 2150], 2200, noted(L, R, null))!.spots).toEqual([R]);
   });
 
   it('tells a press of the run from the player\'s own: aimed, after the ceiling, but never a mash (review F2, F4)', () => {
@@ -434,6 +457,24 @@ describe('the capsule summary, simplified (item 61)', () => {
       wait(TAP_RUN_MIN_MS);
       act(() => done().click());
       expect(calls).toEqual(['done']);
+
+      // from a Result: a mash on Home (the quiet button) presses nothing, nor a keyboard click on it in the run; one tap
+      // after the pause presses Home once
+      const alt = () => container.querySelector('[data-testid="capsule-alt"]')!;
+      show(null);
+      calls.length = 0;
+      show(panel({ onDone: () => calls.push('path'), doneLabel: 'Next battle', altLabel: 'Home', onAlt: () => calls.push('home') }, tapRunOf([0, 150, 300, 450], 500, [SPOT, SPOT, SPOT])));
+      expect(text(alt())).toBe('Home');
+      wait(100);
+      for (let ms = 0; ms < 2000; ms += 150) {
+        tapOn(alt);
+        wait(150);
+      }
+      act(() => alt().click());
+      expect(calls).toEqual([]);
+      wait(TAP_RUN_MIN_MS);
+      tapOn(alt);
+      expect(calls).toEqual(['home']);
     });
 
     it('presses a button the player looked for at once: aimed away from the show\'s taps, it is never slowed (review P1)', () => {
@@ -509,6 +550,17 @@ describe('the capsule summary, simplified (item 61)', () => {
       keydown(actionButtons()[1]!, 'Escape');
     });
     expect(calls).toEqual(['next', 'done']);
+  });
+
+  it('takes the keyboard\'s focus as it first shows, before a key in that frame can reach the stage (review FIX-2)', () => {
+    const doc = (globalThis as unknown as { document: { activeElement: unknown } }).document;
+    // rendered outside act, so nothing that waits for the next paint has run: the focus is already in the panel, where
+    // the run's gate hears the next Enter (an effect after the paint left that key to the stage)
+    render(panel({ onDone: () => undefined }, tapRunOf([0, 600, 1200, 1800], 1850)), container as unknown as HTMLElement);
+    expect(doc.activeElement).toBe(container.querySelector('[data-testid="capsule-summary"]'));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
   });
 
   it('makes Esc the way back from a Result: Home, never the Result\'s way on (review F3)', () => {

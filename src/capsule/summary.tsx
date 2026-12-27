@@ -16,7 +16,7 @@
  * never teases it (A15.1 red line 7). The app draws the art ({@link FoundItemsContext}).
  */
 import { createContext, type ComponentChildren } from 'preact';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ArtProvider, CardId, I18n, Rarity, SkinId } from '@/contracts';
 import css from './capsule.module.css';
 import { RARITY_COLORS, cssHex, shade } from './palette';
@@ -191,6 +191,15 @@ export function tapRunOf(presses: readonly number[], now: number, spots: readonl
   const agoMs = Math.max(0, now - last);
   const places = spots.slice(-Math.min(members, TAP_RUN_SPOTS)).filter((s): s is TapSpot => s !== null);
   return agoMs < windowMs ? { agoMs, windowMs, spots: places } : null;
+}
+
+/**
+ * The stage's record of where its last presses landed, with one more press noted (review F4): the last
+ * {@link TAP_RUN_SPOTS}, oldest first, so two thumbs taking turns both count; a key adds null, which keeps the places in
+ * step with the presses {@link tapRunOf} matches them to.
+ */
+export function noteTapSpot(spots: readonly (TapSpot | null)[], spot: TapSpot | null): (TapSpot | null)[] {
+  return [...spots.slice(1 - TAP_RUN_SPOTS), spot];
 }
 
 /** How far a press at (x, y) landed from the nearest of the run's spots; null for a key, or when the run has none. */
@@ -653,8 +662,10 @@ export function SummaryPanel(p: {
   };
   // The keyboard's focus moves into the summary (the stage it came from has nothing left to press), unless the player
   // has put it somewhere else. The panel itself, not the primary: a held Space or Enter from the show must not press it.
+  // Before the first paint (a layout effect, not an effect): a key in the frame the summary first shows would otherwise
+  // reach the stage, not the panel's gate, and a rhythm of Enter from the show could press the primary (review FIX-2).
   const wrapRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const w = wrapRef.current;
     const a = document.activeElement;
     if (w && (!a || a === document.body || (a as Node).contains(w))) w.focus({ preventScroll: true });

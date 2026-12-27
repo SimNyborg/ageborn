@@ -7232,3 +7232,31 @@ came up, so the next show started and that summary went by unseen.
   `tapRunDistance`. A mutation of each rule (the order, the three places, the places before a pause, the buttons' gate,
   their keyboard click, the press's own check, the busy page, the mash, the ceiling, the first moment) fails at least
   one test.
+
+### Item 61, review round 4: the tests reach the stage, and the focus moves before the paint (2026-12-27)
+
+The round-4 review passed F4 and P1 in the real build and found two small things. FIX-1: four mutations of round 3's
+code passed every test (Home from a Result without the gate, the stage keeping one place, the stage passing no place,
+the stage dropping the null a key adds). FIX-2, older than item 61 and the keyboard version of P1: a steady Enter from
+the show could press the primary. The panel moved the keyboard's focus in an effect that runs after the first paint,
+so a key in that frame went to the stage, past the panel's gate; the run's pause timer, set from the show's last key,
+then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of 7 runs at 844 x 390, Enter every
+600 ms).
+
+- **The focus moves at the commit** (`useLayoutEffect`), before the summary is first painted, so every key after the
+  summary comes up meets the gate. A key held or tapped through the change still belongs to the run as before.
+- **The stage's record of its tap places is a pure helper** (`noteTapSpot` in `summary.tsx`): the last three places,
+  a key as null, so a key keeps its slot in step with the presses `tapRunOf` matches the places to.
+- **Tests**: Home from a Result takes the gate (a mash on it and a keyboard click in the run press nothing; one tap
+  after the pause presses it once); `noteTapSpot` (left, right, left, right leave right, left, right; a key leaves its
+  null; fed to `tapRunOf` both thumbs are the run's); the focus is in the panel at the commit (rendered outside `act`).
+  A new stage-level test (`showTapRun.test.tsx`) renders the capsule screen with stand-ins for the Pixi stage and the
+  runner, taps the stage and brings up the summary as the runner would: after two thumbs taking turns every 400 ms a
+  press under the left thumb stays the run and one aimed away from both presses Done at once; after a tap, a pause, a
+  tap and Enter, the place from before the pause is not the run's. Each of these mutations now fails at least one
+  test: Home without the gate, or its keyboard click without it; one place kept, in the helper or in the stage; no
+  place passed by the stage, or no places passed to the summary; a key's null dropped, in the helper or in the stage;
+  the focus moved in an effect.
+- **Unchanged by design**: an impatient player's aimed tile tap under 450 ms after the show's last tap is part of the
+  run (the trade-off in round 3); it opens on the next tap. And from 3 s in, a tap under one of the run's thumbs at a
+  pace slower than a mash acts (the ceiling).
