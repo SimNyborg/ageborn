@@ -1,4 +1,4 @@
-READY FOR REVIEW 8247a1dd (push 5: the push 4 FIX, the review nits and the batch 2 deferrals; merged with main-ipy06f in 7180480a, Modern bundles rebuilt in 43bc2955)
+READY FOR REVIEW 0046f1cb (push 6: Radio Operator and Combat Medic; push 5 merged with main-ipy06f in bde41d05, the Sticky Bomber script keeps both)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
@@ -31,6 +31,12 @@ tests/integrity` (94 files), then the whole vitest suite and `npm run build` (se
 `b45_modern_support_phone` and `_desktop` (844x390 and 1280x720; both sides' Radio Operator, Combat Medic and
 Rifleman, the idles at game scale). No sig files were touched. AI tells pass: each death uses the troop's own kit
 (the radio set and antenna, the helmet and satchel). Evidence: `docs/art-round/motion-b45/support_death_board.jpg`.
+
+**Merge for push 5's landing** (REV-MOTION push 5 PASS note): main-ipy06f (7473cfb4) merged in bde41d05. In
+`sticky_bomber.py` both are kept: my hit, `d1.blast` death and ready loop, and ART-3's `detonate` clip. The Modern marks
+and damage bundles (all 20 units) and both generated tables were rebuilt on the merged tree; `sticky_bomber.sig3.x.*`
+is byte-identical to main and its `detonate` row (690 ms, sig3) is unchanged. After the merge: check_timing passes,
+typecheck 0, lint 0, the whole vitest suite (600 files, 11599 pass, 3 skipped) and `npm run build`.
 
 Batches 4 and 5 are now complete: every Rare, Epic and Legendary of Medieval, Gunpowder, Industrial and Modern is done.
 
