@@ -6077,3 +6077,25 @@ the battle flow) and R17 (drop 3's view code in the eager bundle) are left to ot
   instead of stopping every 2.6 s timer in the page.
 - **Every New label has the kit tag's corner** (`--ui-r-tag`, 6 px): card tiles, Customize and General tiles (they
   were pills) and Home's "Unlocked".
+
+### Round 4 (the R5-FIX review's K1 and nits)
+
+- **On narrow rows a card's key hangs under the card's bottom-left corner** (the cards' container 400 px or narrower,
+  cards under about 53 px: seven cards on phones up to 852 px wide and in a 1024x600 window, four on phones up to 740 px
+  wide). Round 3's entry missed that on these rows the key on the card's left edge sat on its own card's wait pill:
+  5-8 px with four cards at 667x375, up to 12 px with seven, where the cap hid the first digit ("14s" read "4s"), 1-4 px
+  at 1024x600 and 1-2 px at 844x390 with seven. The key stays half in the gap before the card: just under it where the
+  tray's margin under the cards holds the cap (12-35 px on these rows), else as low as the tray allows, 1 px above its
+  foot, which at 844x390 and 852x393 with seven cards puts the cap's top 3-4 px up the card's foot, on its border and
+  under the name's line. Wider rows keep the round-2 spot beside the pill (1.5-3.5 px from a two-digit wait on phones
+  and at 1024x600, 14 px or more at 1280x720): their margin can be 6 px, which is why round 2 dropped "under the card"
+  everywhere. Rejected: pushing the pill aside while keys show (a 29-48 px card has no room beside a 30 px pill) and
+  drawing the pill over the cap (the two would still merge). hud.spec checks every key cap against every visible wait
+  pill as well as every other cap, with a card queued and the gold spent on card 1 at each size so a two-digit wait
+  shows: the tightest tray at eight sizes and a notch, and a four-card tray at 667x375, 740x360, 800x360 and 844x390.
+  On round 3's CSS both tests fail at 667x375 (-11.7 px and -8 px).
+- **Council's G sits on the button's outer (top-left) shoulder**, the mirror of Evolve's E, so the green "upgrade
+  ready" dot keeps the top-right shoulder to itself (there the G covered 8-12 px of its 18).
+- **Customize and General's New labels take the kit tag's ring, weight and size** (theme.css `.ui-tag--new`: a 1.5 px
+  inset ink ring, weight 800, `--ui-fs-tag` on `--ui-lh-tag`), as card tiles and Home's "Unlocked" do; they had a 2 px
+  border, weight 900 and 11 px type.
