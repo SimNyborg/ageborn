@@ -1438,3 +1438,7 @@ Nits (take them with the FIX):
 5. `drawCaught.by` names the first melee hit in collection order when two land on a ready troop on the same tick (deterministic, event only); a troop stunned through the sheathe's end comes out ready while still stunned (rule 5 spends only on a stun that lands on a ready troop): say so in 4.2 or pin it; `cutSpoil` finds the cut with `indexOf`, an O(n) scan per cut (pass the loop index).
 
 Order: push 31b first if it is not out yet, then this as push 32. After it, the bait, cut_charge and lane-gate findings become 4e's first tuning inputs with the cut live.
+
+## merge15 push 31b (3915bbd1) (orchestrator's check, 2026-12-27): PASS
+
+The tells test plays the three tells once at 20 seeds, checks the seeds threading at 2 seeds and has an explicit 60 s timeout (2.5 s alone now). Lady Angler rises "from the reeds", the cloud clause and the drafted Teppo numbers are fixed. shogunCutScenarios, shogunProxies and shogunCopy pass (46 tests). Pushes 29, 31 and 31b merge on main-ipy06f together with push 32 once SIM-C3's FIX passes (push 30 sits under them).
