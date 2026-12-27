@@ -32,8 +32,11 @@ jobs:
       matrix:
         include:
           - project: webkit
-            grep: 'age-chip jump|troop portraits drawn'
-            repeat: '10'
+            grep: 'album memory probe'
+            repeat: '2'
+          - project: chromium
+            grep: 'album memory probe'
+            repeat: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

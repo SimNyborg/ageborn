@@ -129,90 +129,109 @@ async function pageFacts(page: Page): Promise<string> {
 
 test.describe.configure({ timeout: 900_000 });
 
-for (const vp of [
-  { width: 844, height: 390 },
-  { width: 1280, height: 720 },
-]) {
-  test(`album memory probe ${vp.width}x${vp.height}`, async ({ page }) => {
-    const name = `${test.info().project.name} ${vp.width}x${vp.height} r${test.info().repeatEachIndex}`;
-    const samples: string[] = [];
-    let peak = 0;
-    const t0 = Date.now();
-    const timer = setInterval(() => {
-      const t = top();
-      if (!t) return;
-      peak = Math.max(peak, t.rss);
-      samples.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${Math.round(t.rss)}/${Math.round(t.anon)}`);
-      if (samples.length > 40) samples.shift();
-    }, 250);
-    page.on('crash', () => console.log(`[albummem] ${name} CRASH; last samples (s rss/anon MB): ${samples.join(', ')}`));
-    const log = async (step: string): Promise<void> => {
-      const t = top();
-      console.log(
-        `[albummem] ${name} ${step}: content ${t ? `${Math.round(t.rss)} MB (anon ${Math.round(t.anon)}) peak ${Math.round(peak)}; ${smaps(t.pid)}` : 'n/a'}; ${await pageFacts(page)}`,
-      );
-    };
+/** CSS overrides that switch one album feature off, to see what each costs in the content process. */
+const VARIANTS: Record<string, string> = {
+  base: '',
+  'no-anim': '.dex-tile, .dex-tile * { animation: none !important; transition: none !important }',
+  'no-filter': '.dex *, .dex *::before, .dex *::after { filter: none !important }',
+  'no-img': '.dex img { display: none !important }',
+  'all-off': '.dex-tile, .dex-tile * { animation: none !important; transition: none !important } .dex *, .dex *::before, .dex *::after { filter: none !important } .dex img { display: none !important }',
+};
+
+function sampler(name: string): { stop: () => void; peak: () => number } {
+  const samples: string[] = [];
+  let peak = 0;
+  const t0 = Date.now();
+  const timer = setInterval(() => {
+    const t = top();
+    if (!t) return;
+    peak = Math.max(peak, t.rss);
+    samples.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${Math.round(t.rss)}/${Math.round(t.anon)}`);
+    if (samples.length > 40) samples.shift();
+  }, 250);
+  return {
+    peak: () => peak,
+    stop: () => {
+      clearInterval(timer);
+      console.log(`[albummem] ${name} end; peak ${Math.round(peak)} MB; last samples: ${samples.slice(-6).join(', ')}`);
+    },
+  };
+}
+
+async function logStep(page: Page, name: string, step: string, peak: number): Promise<void> {
+  const t = top();
+  console.log(`[albummem] ${name} ${step}: content ${t ? `${Math.round(t.rss)} MB (anon ${Math.round(t.anon)}) peak ${Math.round(peak)}; ${smaps(t.pid)}` : 'n/a'}; ${await pageFacts(page)}`);
+}
+
+async function openAlbum(page: Page): Promise<void> {
+  await page.getByTestId('tab-progress').click();
+  await page.getByTestId('progress-album').click();
+  await expect(page.getByTestId('dex')).toBeVisible();
+}
+
+async function goHome(page: Page): Promise<void> {
+  const back = page.getByRole('button', { name: 'Back' }).first();
+  if (await back.isVisible()) await back.click();
+  await page.getByTestId('tab-battle').first().click();
+  await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
+}
+
+for (const [variant, css] of Object.entries(VARIANTS)) {
+  test(`album memory probe variant ${variant}`, async ({ page }) => {
+    const name = `${test.info().project.name} ${variant} r${test.info().repeatEachIndex}`;
+    if (css) await page.addInitScript((c: string) => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = c; document.head.appendChild(st); }), css);
+    page.on('crash', () => console.log(`[albummem] ${name} CRASH`));
+    const s = sampler(name);
     try {
-      await page.setViewportSize(vp);
+      await page.setViewportSize({ width: 844, height: 390 });
       await pastOnboarding(page);
       await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
-      await page.waitForTimeout(2_000);
-      await log('home');
-      await page.getByTestId('tab-progress').click();
-      await page.getByTestId('progress-album').click();
-      await expect(page.getByTestId('dex')).toBeVisible();
-      await log('album open');
+      await page.waitForTimeout(3_000);
+      await logStep(page, name, 'home', s.peak());
+      await openAlbum(page);
       await page.waitForTimeout(4_000);
-      await log('album open +4s');
+      await logStep(page, name, 'album open +4s', s.peak());
       const ages = await page.locator('[data-dex-chip]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset['dexChip']!));
-      for (const age of ages) {
-        await page.getByTestId(`dex-chip-${age}`).click({ timeout: 30_000 });
-        await page.waitForTimeout(2_500);
-        await log(`jump ${age}`);
-      }
-      for (const age of [...ages].reverse()) {
+      for (const age of [...ages, ...[...ages].reverse()]) {
         await page.getByTestId(`dex-chip-${age}`).click({ timeout: 30_000 });
         await page.waitForTimeout(1_500);
       }
-      await log('jumps back to start');
-      await page.getByTestId('dex-own').getByText('Missing').click();
-      await page.waitForTimeout(2_000);
-      await log('filter missing');
-      await page.getByTestId('dex-own').getByText('All').click();
-      await page.waitForTimeout(2_000);
-      await log('filter all');
-      // scroll the whole list down and back by mouse wheel, one view a step
-      await page.mouse.move(vp.width / 2, vp.height / 2);
-      for (let dir = 1; dir >= -1; dir -= 2) {
-        for (let i = 0; i < 80; i++) {
-          await page.mouse.wheel(0, dir * vp.height * 0.8);
-          await page.waitForTimeout(150);
-          const end = await page.evaluate((d) => {
-            const b = document.querySelector('[data-testid="dex"]')?.closest('.ui-screen__body') as HTMLElement | null;
-            if (!b) return true;
-            return d > 0 ? b.scrollTop + b.clientHeight >= b.scrollHeight - 2 : b.scrollTop <= 0;
-          }, dir);
-          if (i % 10 === 9) await log(`scroll ${dir > 0 ? 'down' : 'up'} step ${i + 1}`);
-          if (end) break;
-        }
-        await page.waitForTimeout(2_000);
-        await log(`scroll ${dir > 0 ? 'down' : 'up'} done`);
-      }
-      // a few more rounds of jumps, to see whether it levels off
-      for (let r = 0; r < 2; r++) {
-        for (const age of ['industrial', 'bronze', 'future', 'stone', 'cosmic']) {
-          if (!ages.includes(age)) continue;
-          await page.getByTestId(`dex-chip-${age}`).click({ timeout: 30_000 });
-          await page.waitForTimeout(1_200);
-        }
-        await log(`jump round ${r + 1}`);
-      }
-      await page.getByTestId('tab-home').click({ timeout: 10_000 }).catch(() => undefined);
+      await logStep(page, name, 'jumps there and back', s.peak());
+      await goHome(page);
       await page.waitForTimeout(4_000);
-      await log('back home +4s');
+      await logStep(page, name, 'home again +4s', s.peak());
     } finally {
-      clearInterval(timer);
-      console.log(`[albummem] ${name} end; peak ${Math.round(peak)} MB; last samples: ${samples.slice(-8).join(', ')}`);
+      s.stop();
     }
   });
 }
+
+test('album memory probe visits', async ({ page }) => {
+  const name = `${test.info().project.name} visits r${test.info().repeatEachIndex}`;
+  page.on('crash', () => console.log(`[albummem] ${name} CRASH`));
+  const s = sampler(name);
+  try {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await pastOnboarding(page);
+    await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(3_000);
+    await logStep(page, name, 'home', s.peak());
+    for (let v = 1; v <= 8; v++) {
+      await openAlbum(page);
+      await page.waitForTimeout(1_500);
+      for (const age of ['industrial', 'bronze', 'future', 'medieval']) {
+        await page.getByTestId(`dex-chip-${age}`).click({ timeout: 30_000 });
+        await page.waitForTimeout(1_200);
+      }
+      await logStep(page, name, `visit ${v} in album`, s.peak());
+      await goHome(page);
+      await page.getByTestId('tab-customize').first().click();
+      await page.waitForTimeout(2_500);
+      await goHome(page);
+      await page.waitForTimeout(2_000);
+      await logStep(page, name, `visit ${v} home after customize`, s.peak());
+    }
+  } finally {
+    s.stop();
+  }
+});
