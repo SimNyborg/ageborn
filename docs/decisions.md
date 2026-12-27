@@ -6425,3 +6425,36 @@ This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" ab
   is gone. Tests now hold the Momentum arm with a synthetic charger that is nothing else, and the direction loop adds
   the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
 - **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.
+
+## Item 15 phase 4c: the First Cut scenarios (MERGE15; WP12 tools; 2026-12-27)
+
+- **Two G2 counter kinds on the lane runner** (`tools/signatures/scenarios.ts`), chosen from the fields for a threat
+  with the `draw` ability (`drawKind`; no card without the age has it, tested over live, drop 1, drop 2 and the
+  merge): `draw_reach` for a melee counter that outreaches it (the Pike Pair) and `cut_shoot` for a shooter (the
+  Whistle Archer, the Pot Lobber). Each reports the score with the First Cut off (`draw.off`) on the same seeds and
+  fires when a cut starts. They play only where the matrix does not pass, like every G2 scenario.
+- **`draw_reach` starts 300 lu apart** (p 850 a side), the counter duel's distance. The squads string out on a long
+  walk: from p 440 (1,120 lu apart) the Pike Pair scored about 52% against the Foot Samurai, from 300 lu about 80%,
+  the matrix's 80.7% (10 seeds, inert cut).
+- **`cut_shoot` screens with a troop without the cut.** The `front` kind screens with the age's first Infantry Common,
+  which here is the Foot Samurai itself, so the counter's side would cut too. `cut_shoot` takes the first Infantry
+  Common without the cut (the Pike Pair). Then only the threat's side has First Cut troops, and the cut only
+  strengthens them, so **a counter that loses while no cut fires loses with it too: G2 fails that row** (`lostWhileInert`)
+  instead of drop 2's "not fired, not judged". A win waits for the cut. Today: Whistle Archer 33.0% and Pot Lobber
+  44.2% against the Foot Samurai (5 seeds), both failing; the Pike Pair passes on the matrix. The Samurai Age's G2:
+  50 rows pass, 8 fail.
+- **Two tell scenarios, reported** (`tools/signatures/firstCut.ts`, info rows beside the bait check in a `--shogun`
+  exploits run): `cut_charge`, Foot Samurai held at the flag against the Stirrup Spear at full run-up, equal gold
+  (15 against 5), 20 seeds, bar ≥ 95% of the charge swings spoiled by a cut while the Heavy still wins; and
+  `cut_brace`, the Naginata Sweeper against the Stirrup Spear behind two ready samurai each, equal gold (5 against 2
+  Heavies and 4 samurai, 500 gold a side), no bar of its own (G8's Anti-heavy lane gate is where it must hold). Both
+  read `inert` while no cut fires and `invalid` if one fires with `draw.off`. The bait check is 4.10's `cut_bait`.
+- **The lane runner counts spoiled charge swings** (`LaneRun.chargeSpoiled`): a charge swing whose windup a spoiling
+  knock (`knockback { spoiled }`, which a First Cut and a Shove's stagger both report) cancels before it lands. Tested
+  with a Shove on every swing (5 of 5 spoiled) and on every third (0).
+- **Findings for 4e (inert cut):** the Stirrup Spear loses to the held samurai at equal gold (40.5%, 60 charge
+  swings, none spoiled), where 4.10 wants the Heavy to win even with its charge spoiled; the cut will widen that. The
+  Naginata Sweeper scores 81.0% in `cut_brace`.
+- **Not built yet:** 4d's golden on a fixture copy (it plays cuts, so it needs the sim's First Cut, SIM-C3) and the
+  `strength` rows with and without the First Cut hints (the AI's bait and Hold rules act on `units[].ready`, which the
+  sim does not fill yet).
