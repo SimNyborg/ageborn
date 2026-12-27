@@ -1025,7 +1025,7 @@
       "name": "Foot Samurai",
       "sig": { "desc": "First Cut: while its sword is sheathed, it strikes first when an enemy troop steps into reach, for double damage, and spoils that troop's swing. It sheathes again 6 s later, once no enemy is near. A melee hit that lands first spends the cut: longer reach beats it." },
       "strong": "The first swing of chargers, leapers and big hitters walking in, and raiders it blocks and cuts.",
-      "weak": "Reach that strikes first, and the heavy and the sacred it cannot stop: the Pike Pair, the Stirrup Spear, the Gate Mallet and the Lineage Reciter."
+      "weak": "Reach that strikes first, Heavies that outlast the cut, and a blade that keeps cutting: the Pike Pair, the Stirrup Spear, the Gate Mallet and the Lineage Reciter."
     },
     "whistle_archer": {
       "name": "Whistle Archer",
@@ -1055,7 +1055,7 @@
       "name": "Pike Pair",
       "sig": { "desc": "Squad ×2: one card trains two pikemen with long pikes. They strike from 70 away, before a sword can reach them. Each is weak alone; splash and sweeps hit them all." },
       "strong": "Swordsmen, whose cut it spends by hitting first, and lone melee walking in.",
-      "weak": "Pots and long bows that hit the pair from afar: the Pot Lobber and the Far Shot."
+      "weak": "Pots and long bows that hit the pair from afar, and a lord its pikes cannot stop: the Pot Lobber, the Far Shot and the Castle Lord."
     },
     "pot_lobber": {
       "name": "Pot Lobber",
@@ -1154,7 +1154,7 @@
     "pikes_down": { "name": "Pikes Down", "desc": "A hidden line of pikemen rises and beats their pikes down across a short stretch of your half, hitting up to 2 ground enemies once." },
     "big_drum": { "name": "Big Drum", "desc": "The war drum booms once in your half: up to 5 ground enemies in the zone are hurt, dazed and stop for 2 s (Legendaries 1 s)." },
     "reed_beds": { "name": "Reed Beds", "desc": "Lure and ambush: two ready Foot Samurai rise from the reeds just behind the enemy front line." },
-    "war_fan": { "name": "War Fan", "desc": "At the fan’s signal, three riders charge from your front, cutting down and knocking back up to 5 ground enemies." },
+    "war_fan": { "name": "War Fan", "desc": "At the fan's signal, three riders charge from your front, cutting down and knocking back up to 5 ground enemies." },
     "first_arrows": { "name": "First Arrows", "desc": "Whole lane, no aim: one whistling arrow, then the volley that opens the battle falls on up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "morning_fog": { "name": "Morning Fog", "desc": "River fog rolls over the enemy wall, as the chronicles tell it: its turrets fire nothing for 5 s. Your front must be close to their wall." },
     "earthen_wall": { "name": "Earthen Wall", "desc": "A wall of rammed earth under a tile cap. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast." },

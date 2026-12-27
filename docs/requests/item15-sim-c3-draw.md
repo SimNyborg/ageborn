@@ -1,6 +1,9 @@
 # Request (MERGE15 to the orchestrator and the drop-3 lead): start SIM-C3, the Samurai's Draw sim kind
 
 **Asked by:** MERGE15 (queue item 15, phase 4, branch `merge15`), 2026-12-27.
+**Status: answered and built.** The orchestrator gave SIM-C3 to MERGE15 as a separate WP2 job on `merge15` (its
+ruling on push 28); push 30 builds it (`src/sim/systems/draw.ts`). The text below is the request as asked, kept for
+the record, with the G2 list corrected to the ruling.
 **Owner of the work:** SIM-C3, the Samurai's own sim track (`docs/signatures/PLAN-3.md` section 5 and 6.3b). It is not
 started: no branch, brief, report or feedback file exists for it, and no earlier request asks for it. PLAN-3 orders it
 ("after K3a and K3b have merged") and leaves its brief, effort and report to the Samurai's plan
@@ -37,8 +40,8 @@ byte-identical; its own golden after drop 3's.
 
 Everything below is built behind `SHOGUN_LIVE = false` and reads `inert` or "not fired" today:
 - **The scripted bait check** (4.10) and **`cut_bait`**: cannot judge (`pass: null`).
-- **The tell scenarios** `cut_charge` (no swing is spoiled) and `cut_brace`; the G2 rows **`draw_reach`** and
-  **`cut_shoot`** can fail but cannot pass (`lostWhileInert`).
+- **The tell scenarios** `cut_charge` (no swing is spoiled), `cut_brace` and `cut_shoot` (a tell since the ruling on
+  push 28); the G2 row **`draw_reach`** can fail but cannot pass (`lostWhileInert`).
 - **G5's `mono_draw` and `draw_hold`** mean what 4.10 asks only once samurai cut.
 - **G8's "Heavy beats Infantry ≥ 65 with the First Cut in the matrix"**: today's cells are an upper bound.
 - **4d:** the Samurai golden on a fixture copy (it plays cuts) and the `strength` rows with and without the AI's

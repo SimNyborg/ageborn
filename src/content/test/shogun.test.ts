@@ -189,7 +189,7 @@ describe('the roster (3.1-3.5)', () => {
 
   it('names the counters the rulings on push 28 chose: what beats the Foot Samurai, and the Pike Pair\'s from afar', () => {
     expect(s2.units['foot_samurai']?.signature?.counters).toEqual(['pike_pair', 'stirrup_spear', 'gate_mallet', 'lineage_reciter']);
-    expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot']);
+    expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot', 'castle_lord']);
   });
 
   it('Reed Beds drops two Foot Samurai (3.3, two since phase 4e\'s first tuning pass)', () => {

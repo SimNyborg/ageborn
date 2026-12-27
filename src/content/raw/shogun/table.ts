@@ -112,7 +112,7 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     abilities: [],
     squad: { count: 2 },
     formation: 'reach',
-    signature: sig('pike_pair', 'reach', ['pot_lobber', 'far_shot']),
+    signature: sig('pike_pair', 'reach', ['pot_lobber', 'far_shot', 'castle_lord']),
   }),
   unit({
     // Lob: clay powder pots over the front, splash r35

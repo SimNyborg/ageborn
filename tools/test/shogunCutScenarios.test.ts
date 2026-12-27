@@ -284,8 +284,8 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   });
 
   it('adds the three tells as info rows to a run with a Samurai proxy, and none elsewhere', () => {
-    // the default 20 seeds, where the shares have a remainder digit (cut_charge 4,047 bp, cut_brace 6,788), so a row
-    // rebuilt with a rounded print goes red (push 28 nit 1; at 2 seeds every share rounds and truncates alike)
+    // the default 20 seeds for all three rows, where the shares have a remainder digit, so a row rebuilt with a rounded
+    // print goes red (push 28 nit 1, push 29 nit 1; at 2 seeds every share rounds and truncates alike)
     const rows = cutTellInfoChecks(sh, ['draw_hold']);
     expect(rows.map((r) => r.id)).toEqual(['info.shogun.cut_charge', 'info.shogun.cut_brace', 'info.shogun.cut_shoot']);
     expect(rows.some((r) => String(r.value).startsWith('inert'))).toBe(false);
@@ -299,8 +299,12 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     if (ch) expect(rows[0]?.value).toBe(cutChargeRowValue(ch));
     if (br) expect(rows[1]?.value).toBe(cutBraceRowValue(br));
     if (shoot) expect(rows[2]?.value).toBe(cutShootRowValue(shoot));
-    // the guard can tell: a printed share rounds differently from its truncation
-    if (ch && br) expect([ch.heavyOnBp, ch.heavyOffBp, br.braceOnBp, br.braceOffBp].some((v) => v % 10 >= 5)).toBe(true);
+    // the guard can tell, row by row: a printed share rounds differently from its truncation (push 29 nit 1)
+    const rounds = (vs: number[]): boolean => vs.some((v) => v % 10 >= 5);
+    expect(rounds(ch ? [ch.heavyOnBp, ch.heavyOffBp] : []) || rounds(br ? [br.braceOnBp, br.braceOffBp] : [])).toBe(true);
+    expect(rounds(shoot ? [shoot.value, shoot.offValue ?? 0] : []), `cut_shoot ${shoot?.value} / ${shoot?.offValue}`).toBe(true);
+    // cut_shoot plays at the rows' seeds, not the scenarios' default
+    expect(shoot?.seeds).toBe(20);
     expect(cutTellInfoChecks(sh, ['flag_ball'], 2)).toEqual([]);
     expect(cutTellInfoChecks(liveContent, ['draw_hold'], 2)).toEqual([]);
     expect(cutCharge(liveContent)).toBeNull();

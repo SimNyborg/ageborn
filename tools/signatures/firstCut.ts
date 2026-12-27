@@ -30,8 +30,8 @@
  * - `cut_brace` ({@link cutBrace}): the age's Brace Anti-heavy against the Heavy behind ready samurai, equal gold.
  *   Reported: the Anti-heavy lane gate (G8) is where it must hold.
  * The same arms give 4.10 G2's `cut_bait`, with its own bar: the bait arm (the charger's side) with the cut ≥ 60%
- * ({@link cutBaitMet}), read beside the bait check's gain. The counter rows `draw_reach` and `cut_shoot` are lane scenarios in
- * `scenarios.ts`, played by G2 where the matrix does not pass.
+ * ({@link cutBaitMet}), read beside the bait check's gain. The counter row `draw_reach` is a lane scenario in `scenarios.ts`,
+ * played by G2 where the matrix does not pass; `cut_shoot`, also there, is a reported tell since the ruling on push 28.
  */
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';

@@ -54,7 +54,7 @@ generals,names,skins,trophyRoad,dailyModifiers,types}.ts`, `src/content/raw/sign
    forts (walls 2, tower 1, camp 1, traps 2).
 6. **Starters:** Foot Samurai, Whistle Archer, Stirrup Spear and the Teppo Gunner (the starter Anti-heavy, a matchlock
    whose ball goes through armor into the troop behind); Arrow Slit and Stone Drop; Powder Pots (Home) and Reed Beds
-   (Field, three ready samurai rise from the grass behind the enemy front); the Earthen Wall.
+   (Field, two ready Foot Samurai rise from the reeds behind the enemy front); the Earthen Wall.
 7. **No air unit.** The war kite flies above its own ground crew on a line; it is ground artillery, and the Gunpowder
    balloon stays the game's first flyer (A2.5). The age's summoner, the provisions officer (Rice Steward), sends rice
    porters forward (men of the army's baggage train, never village conscripts), and they are the bait its own lesson
@@ -234,7 +234,7 @@ Every number is a starting value; G1 sets the final ones.
 | 6 | **Pike Pair** (`pike_pair`) | C Infantry, squad ×2 | 50 (25 each), 1.5 s, 2 (1 each) | 140 each | 17 pierce per 1.2 s each, Blunt | **70** | 70, small | **Reach** | Two pikemen: their long pikes hit a swordsman before it reaches them; behind a Bamboo Bearer they form a Phalanx |
 | 7 | **Pot Lobber** (`pot_lobber`) | C Ranged | 75, 2.0 s, 3 | 150 | 34 blast, splash r35, per 2.2 s, an arc | 170, ground | 65, small | **Lob** | Throws clay powder pots (hōroku) over the front into clumps; arcs pass every shield |
 | 8 | **Gate Mallet** (`gate_mallet`) | C Heavy | 150, 4.0 s, 6 | 840 | 58 blunt per 1.6 s | 20 | 55, large | **Shatter** | An oak siege mallet: its blows strip shields and ignore Cover and armor cuts |
-| 9 | **Teppo Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 280 | 55 bullet per 2.0 s, range 200 (phase 4e's first tuning pass; drafted as 180 HP, 40 per 2.6 s, range 230) (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 230, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
+| 9 | **Teppo Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 280 | 55 bullet per 2.0 s, range 200 (phase 4e's first tuning pass; drafted as 180 HP, 40 per 2.6 s, range 230) (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 200, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
 | 10 | **Naginata Sweeper** (`naginata_sweeper`) | R Anti-heavy | 100, 2.5 s, 4 | 340 | 38 slash per 1.2 s, melee Anti-heavy mods, slow 30% for 2 s on hit; Brace; armored first | 30 | 70, medium | **Snag** | A castle defender's sweep at the legs: the target slows and cannot charge |
 | 11 | **Wound Doctor** (`wound_doctor`) | R Support | 110, 3.0 s, 4 | 205 | 13 pierce per 1.2 s (a half-bow) | 150, G+A | 65, small | **Heal** | Heals the two most hurt allies within 160 lu, 47 HP/s between them; stays behind the front |
 | 12 | **Conch Signaller** (`conch_signaller`) | R Support | 110, 3.0 s, 4 | 205 | 13 blunt per 1.2 s (the conch's blast) | 150, G+A | 65, small | **War Cry** | Every 11 s the conch sounds the advance: up to 8 allies within 190 lu +20% pace and +15% damage for 4 s |
@@ -275,7 +275,7 @@ crew on a cart). The Legendaries `armored bio melee legendary ground`. The three
 ### 3.3 Powers (8)
 
 The A5.7 template as Medieval fills it: Home holds a starter bombard, a War Path control (L5), a War Path sweep (L9)
-and a side-node stun (s1); Field holds a starter, a Trophy Road rally, a War Path lane volley (L3) and a War Path Epic
+and a side-node stun (s1); Field holds a starter, a Trophy Road charge, a War Path lane volley (L3) and a War Path Epic
 (L7). Rarities 2 Common, 3 Rare, 3 Epic, as both neighbours. Per-unit numbers against the age's template Infantry (251)
 and Heavy (879), A2.9.6.
 
@@ -362,7 +362,7 @@ three, so one may fail on the measured matrix without a rename.
 | Stirrup Spear | **Momentum**: run-up 140 lu (its own: the Destrier runs 160, the Cuirassier 120), +50% pace, ×2, knockback 30 | shooters in an open lane; a Wedge with a second Stirrup Spear | **Naginata Sweeper, Teppo Gunner, Pike Pair** | "After a clear run on Charge it charges: it moves faster, and its spear's first hit deals double damage and knocks the target back. A slow ends the charge, and a ready samurai spoils its swing." | charger |
 | Bamboo Bearer | **Cover**: 60 lu, 2,500 bp, stops `bullet` and `pierce` (bamboo) | matchlocks and straight arrows, the Fusilier's bullets one age up | **Pot Lobber, Gate Mallet, Far Shot** | "Carries a bundle of green bamboo and plants it under fire: it and the troops just behind take 25% less from bullets and arrows shot straight at them. Arcs, splash and melee pass." | cover |
 | Horo Rider | **Raider** | all-ranged armies, turtles | **Foot Samurai, Pike Pair, Bamboo Bearer** | "Raider on a horse: rides past shooters and supports for the base, where it deals double. Anything that blocks it wins." | |
-| Pike Pair | **Reach** (range 70); squad ×2 as kit | swordsmen (it hits first and spends the cut), lone melee walking in | **Pot Lobber, Far Shot** (ruled 2026-12-27: a Reach Common hits a Heavy first with two bodies at equal gold; the ruling named the Teppo Gunner beside the Pot Lobber, but the Teppo scores 35% against it, so the Far Shot, 88.9%, takes its place) | "Squad ×2: one card trains two pikemen with long pikes. They strike from 70 away, before a sword can reach them. Each is weak alone; splash and sweeps hit them all." | reach |
+| Pike Pair | **Reach** (range 70); squad ×2 as kit | swordsmen (it hits first and spends the cut), lone melee walking in | **Pot Lobber, Far Shot, Castle Lord** (ruled 2026-12-27: a Reach Common hits a Heavy first with two bodies at equal gold; the ruling named the Teppo Gunner beside the Pot Lobber, but the Teppo scores 35% against it, so the Far Shot, 88.9%, takes its place, confirmed on push 29's review; the Castle Lord, 70.9%, is the third: Overrun walks through pikes without Brace) | "Squad ×2: one card trains two pikemen with long pikes. They strike from 70 away, before a sword can reach them. Each is weak alone; splash and sweeps hit them all." | reach |
 | Pot Lobber | **Lob** | clumps, pike files, Bamboo Bearer walls (arcs pass) | **Stirrup Spear, Far Shot, Whistle Archer** | "Lobs clay powder pots over the front for splash. Arcs fall behind shields. Cannot hit air." | |
 | Gate Mallet | **Shatter** | Bamboo Bearer walls; the Hardened, Barrier and War Cry shields of other ages | **Teppo Gunner, Naginata Sweeper, Lineage Reciter** | "Its oak siege mallet smashes through: hits ignore cover and armor, and break shields." | |
 | Teppo Gunner | **Pierce**: count 2, length 60 | Stirrup Spears (and their Wedge: the ball goes on into the second rider), Gate Mallets, Destriers and Cuirassiers | **Bamboo Bearer, Foot Samurai, Whistle Archer** | "Fires one heavy matchlock ball that goes through its target into the enemy behind it. Deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses. Hits ground and air." | |
@@ -559,11 +559,11 @@ War Kite burning a healed push.
 
 | Threat | Beaten by (same age) | Why |
 |---|---|---|
-| First Cut (Foot Samurai) | Pike Pair; Whistle Archer, Pot Lobber; Rice Porters or any cheap troop sent first; Big Drum, Fence Volley, Stone Drop | a pike that hits first spends it; shooters never step in; the cut takes one body and the samurai stays drawn; stuns spend it |
+| First Cut (Foot Samurai) | Pike Pair; Stirrup Spear, Gate Mallet; Lineage Reciter; Rice Porters or any cheap troop sent first; Big Drum, Fence Volley, Stone Drop | a pike that hits first spends it; Heavies outlast the cut; Focus keeps cutting once the samurai is drawn; the cut takes one body and the samurai stays drawn; stuns spend it |
 | Momentum (Stirrup Spear) | Naginata Sweeper; Teppo Gunner; Pike Pair; Flooded Paddies | Brace and a slow; ×3 and the ball into the second rider; a squad spends the charge's ×2 on one body; a snare empties the run-up. A ready Foot Samurai spoils the charge swing but loses the fight at equal gold: a tell, not a counter |
 | Cover (Bamboo Bearer) | Pot Lobber, Far Shot, War Kite, Province Breaker; Gate Mallet; any melee | arcs; Shatter; bamboo stops shots only |
 | Raider (Horo Rider) | Foot Samurai, Pike Pair, Bamboo Bearer; Stone Drop; any fort; Flooded Paddies | melee and structures stop it; a slow holds it for a blocker |
-| Reach (Pike Pair) | Pot Lobber, War Kite; Gate Mallet, Stirrup Spear; Teppo Gunner (pierce through the file); Banner Taker; Castle Lord | splash and burn on two small bodies; Heavies beat Infantry; pierce and cleave; trample |
+| Reach (Pike Pair) | Pot Lobber, Far Shot; Castle Lord | splash on two small bodies; long arcs from beyond their reach; Overrun walks through pikes without Brace |
 | Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot; Reed Beds | bamboo stops its arrows; it is a light shooter at the back |
 | Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer; Reed Beds | it stands in the open behind its front, out-ranged |
 | Shatter (Gate Mallet) | Teppo Gunner, Naginata Sweeper; Lineage Reciter | ×3 on armored; Focus on one big target |
@@ -578,7 +578,7 @@ War Kite burning a healed push.
 | Overrun (Castle Lord) | Naginata Sweeper, Teppo Gunner (braced); Stirrup Spear, Gate Mallet (large); forts; a ready Foot Samurai spoils his swing | Brace and size stop him |
 | Rampage (Banner Taker) | Teppo Gunner, Naginata Sweeper (×2 on Legendary, braced); Lineage Reciter | early burst before the stacks; do not feed it squads |
 
-No dominant plan: mono First Cut loses to pikes and pots, mono Momentum to naginatas and Teppo Gunners (and its first
+No dominant plan: mono First Cut loses to pikes, Heavies and the Lineage Reciter, mono Momentum to naginatas and Teppo Gunners (and its first
 swings to ready samurai), mono Cover with
 shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane and Reed Beds, mono summons
 to splash.
@@ -1596,7 +1596,8 @@ lost in the migration.
   Mangonel, the Province Breaker's breech-loader on a trestle, the Bronze Cannon on wheels); the arc turret (Trebuchet,
   Bomb Sling, Sea Mortar); the L5 snare, the s1 stun and the L3 lane volley powers (Caltrops and Flooded Paddies; Great
   Bell, Big Drum and Cannon Salute; Longbow, First Arrows and Rocket Volley); the cloud family (Gunpowder's Common
-  starter Smoke Screen; here the larger, longer Epic Morning Fog with no damage boon).
+  starter Smoke Screen); the Suppress family (Undermine and Power Cut; here the Epic Morning Fog, river fog over the
+  enemy wall, ruled 2026-12-27 in place of a larger cloud).
 - **Kept, different job in the same slot:** the Rice Steward and Medieval's Kennel Master are both Rare summoners of
   two: hounds leap the front and hunt in a Pack, Rice Porters march slowly and soak a first cut or an aimed shot. The Pot
   Lobber (a Common anti-clump lob) and Gunpowder's Grenadier (a braced Rare Anti-heavy lob) throw round bombs for
@@ -1767,12 +1768,12 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 
 | Card | Family and numbers | Named counters |
 |---|---|---|
-| Foot Samurai (C Infantry, starter; 240 HP, 27 per 1.0 s) | First Cut | Pike Pair, Whistle Archer, Pot Lobber |
+| Foot Samurai (C Infantry, starter; 240 HP, 27 per 1.0 s) | First Cut | Pike Pair, Stirrup Spear, Gate Mallet, Lineage Reciter |
 | Whistle Archer (C Ranged, starter) | Spotting: mark 1,000 bp for 2 s | Bamboo Bearer, Stirrup Spear, Far Shot |
 | Stirrup Spear (C Heavy, starter) | Momentum: run-up 140, +50% pace, ×2, knockback 30 | Naginata Sweeper, Teppo Gunner, Pike Pair (a ready Foot Samurai spoils the charge swing but loses the fight: a tell, not a counter) |
 | Bamboo Bearer (C Infantry) | Cover (bamboo: `bullet`, `pierce`), 60 lu, 2,500 bp | Pot Lobber, Gate Mallet, Far Shot |
 | Horo Rider (C Infantry) | Raider | Foot Samurai, Pike Pair, Bamboo Bearer |
-| Pike Pair (C Infantry, squad ×2) | Reach: range 70 | Pot Lobber, Gate Mallet, Stirrup Spear |
+| Pike Pair (C Infantry, squad ×2) | Reach: range 70 | Pot Lobber, Far Shot, Castle Lord |
 | Pot Lobber (C Ranged) | Lob | Stirrup Spear, Far Shot, Whistle Archer |
 | Gate Mallet (C Heavy) | Shatter | Teppo Gunner, Naginata Sweeper, Lineage Reciter |
 | Teppo Gunner (R Anti-heavy, starter; 280 HP, 55 per 2.0 s, range 200 since phase 4e) | Pierce: 2 within 60 lu; Brace, ×3; hits air | Bamboo Bearer, Foot Samurai, Whistle Archer |
@@ -1864,8 +1865,8 @@ Barracks Row levy: 35% of the Foot Samurai, 84 HP and 9 / 1.0 s, no abilities).
 | `flooded_paddies` | **Flooded Paddies** | Home · snare | R | WP L5 (Road 1,100) | 75 · 30 s · 1.0 s | 6 | field: zone 300, 8 s (16 pulses), ground only; each pulse 6 damage and snare 40% for 1.0 s | 96: 38% of Infantry | `fx.paddy_water` · `pw_paddies` |
 | `pikes_down` | **Pikes Down** | Home · sweep | E | WP L9 (Road 1,200) | 125 · 40 s · 1.0 s | 2 | sweep: zone 250 over 1.0 s, 233 once per ground enemy touched, ground only | 233: 93% / 26% | `fx.pikes_down` · `pw_pikes_down` |
 | `big_drum` | **Big Drum** | Home · stun | E | WP s1 (Road 4,350) | 75 · 35 s · 1.0 s | 5 | field: zone 350, one pulse, ground only: 60 and a 2.0 s stun | 60 and 10 d·s at the cap | `fx.drum_ring` · `pw_big_drum` |
-| `reed_beds` | **Reed Beds** | Field · drop | C | S | 150 · 60 s · 1.0 s | - | paradrop: two ready Foot Samurai (three as drafted; phase 4e) at the player's Foot Samurai level, 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one); summoned, no pop, no bounty | three troops | `fx.grass_rise` · `pw_reed_beds` |
-| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 100 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the rally glow · `pw_war_fan` |
+| `reed_beds` | **Reed Beds** | Field · drop | C | S | 150 · 60 s · 1.0 s | - | paradrop: two ready Foot Samurai (three as drafted; phase 4e) at the player's Foot Samurai level, 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one); summoned, no pop, no bounty | two troops | `fx.grass_rise` · `pw_reed_beds` |
+| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 100 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the stampede's riders · `pw_knights` |
 | `first_arrows` | **First Arrows** | Field · lane volley | R | WP L3 (Road 3,600) | 50 · 25 s · 1.0 s | 8 | field: one pulse, zone L, 72 to the 8 hittable enemies nearest your gate, ground and air | 72: 29% of Infantry | arrows from the `power.fx.<id>.hit` rule · `pw_first_arrows` |
 | `morning_fog` | **Morning Fog** | Field · suppress | E | WP L7 (Road 1,150) | 125 · 60 s · 1.5 s | - | suppress: 5 s, front ≥ p 1,370 (ruled 2026-12-27; drafted as a cloud) | no damage | `fx.fog_bank` · `pw_fog` |
 "
