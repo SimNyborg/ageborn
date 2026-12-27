@@ -96,6 +96,13 @@ function customProps(texts: Iterable<string>): Defs {
 }
 const DEFS = customProps(css.values());
 
+/**
+ * Every sheet's rules, parsed once, and all of them together: the stylesheets share one document, so a state rule in
+ * one sheet restyles a base rule in another (`.chip.is-on` here over `.chip` there) and is judged against it.
+ */
+const RULES = new Map([...css].map(([f, text]) => [f, rules(text)] as const));
+const ALL_RULES = [...RULES.values()].flat();
+
 /** The innermost-first `var(--name)` or `var(--name, fallback)` in a value, with its span. */
 function firstVar(value: string): { start: number; end: number; name: string; fallback: string | null } | null {
   const at = value.search(/var\(\s*--/);
@@ -323,10 +330,39 @@ function baseClass(sel: string): string | null {
 }
 
 /**
+ * A rule list looked up by class: `base` holds the rules each class is the base of (`baseClass`), `plain` the rules
+ * whose selector (one of its top-level parts) ends in that class alone (`.hud-card`). Built once per list, so judging
+ * every rule against every sheet's rules stays linear.
+ */
+interface ByClass {
+  base: Map<string, Rule[]>;
+  plain: Map<string, Rule[]>;
+}
+const byClassCache = new WeakMap<readonly Rule[], ByClass>();
+function byClass(list: readonly Rule[]): ByClass {
+  let ix = byClassCache.get(list);
+  if (ix) return ix;
+  ix = { base: new Map(), plain: new Map() };
+  const add = (m: Map<string, Rule[]>, k: string, r: Rule) => {
+    const l = m.get(k);
+    if (l) {
+      if (l[l.length - 1] !== r) l.push(r);
+    } else m.set(k, [r]);
+  };
+  for (const r of list) {
+    const b = baseClass(r.sel);
+    if (b) add(ix.base, b, r);
+    for (const c of lastCompounds(r.sel)) if (/^\.[\w-]+$/.test(c)) add(ix.plain, c.slice(1), r);
+  }
+  byClassCache.set(list, ix);
+  return ix;
+}
+
+/**
  * Thin frames in a translucent colour that is not ink-dark: a border, outline or ring under 2 px, or of exactly 2 px in
  * a colour at about 30 % alpha or less.
- * `siblings` are the other rules of the same sheet: a `border-color` in a state rule is judged against the width its
- * base rule sets.
+ * `siblings` are the other rules of every sheet: a `border-color` in a state rule is judged against the width its
+ * base rule sets, wherever that rule is.
  */
 function thinTranslucent(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[] = []): string[] {
   const bad: string[] = [];
@@ -359,7 +395,7 @@ function thinTranslucent(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[
     const base = baseClass(rule.sel);
     const thin = setsWidth
       ? thinWidth(rule.body, kind, defs, colour)
-      : !!base && siblings.some((s) => s !== rule && baseClass(s.sel) === base && thinWidth(s.body, kind, defs, colour));
+      : !!base && (byClass(siblings).base.get(base) ?? []).some((s) => s !== rule && thinWidth(s.body, kind, defs, colour));
     if (thin) bad.push(`${d.prop}: ${d.value}`);
   }
   return bad;
@@ -485,10 +521,10 @@ function gradientRim(rule: Rule, defs: Defs = DEFS, siblings: readonly Rule[] = 
   const base = baseClass(rule.sel);
   // the plain base rule paints the same element; a pseudo-element is an element of its own
   const onElement = !lastCompounds(rule.sel).some((c) => /::|:(?:before|after)\b/.test(c));
-  const under = base && onElement ? siblings.filter((o) => o !== rule && lastCompounds(o.sel).includes(`.${base}`)) : [];
+  const under = base && onElement ? (byClass(siblings).plain.get(base) ?? []).filter((o) => o !== rule) : [];
   if (!paints([...under.flatMap((o) => decls(o.body)), ...own], defs).some(paintsRim)) return [];
   const border = seeThroughBorder(rule.body, defs);
-  const see = border ?? (!!base && siblings.some((o) => o !== rule && baseClass(o.sel) === base && seeThroughBorder(o.body, defs) === true));
+  const see = border ?? (!!base && (byClass(siblings).base.get(base) ?? []).some((o) => o !== rule && seeThroughBorder(o.body, defs) === true));
   return see ? [set.map((d) => `${d.prop}: ${d.value}`).join('; ')] : [];
 }
 
@@ -636,10 +672,9 @@ describe('one drawn edge (item 59)', () => {
   it('no thin translucent frame (a frame is the ink rim; a state rim is opaque)', () => {
     const bad: string[] = [];
     const used = new Set<string>();
-    for (const [f, text] of css) {
-      const all = rules(text);
+    for (const [f, all] of RULES) {
       for (const r of all) {
-        const found = thinTranslucent(r, DEFS, all);
+        const found = thinTranslucent(r, DEFS, ALL_RULES);
         if (!found.length) continue;
         const key = `${rel(f)} ${r.sel}`;
         if (THIN_ALLOWED.has(key)) {
@@ -652,6 +687,21 @@ describe('one drawn edge (item 59)', () => {
     expect(bad).toEqual([]);
     // the list stays honest: an entry that no longer matches anything goes
     expect([...THIN_ALLOWED].filter((k) => !used.has(k))).toEqual([]);
+  });
+
+  it('reads a state rule over its base rule in another sheet', () => {
+    const base = rules('.chip { border: 1px solid #0f131b; }');
+    const state = rules('.chip.is-on { border-color: rgba(255, 255, 255, 0.4); }');
+    // its own sheet says nothing of the width; with every sheet's rules it restyles a 1 px border
+    expect(thinTranslucent(state[0]!, DEFS, state)).toEqual([]);
+    expect(thinTranslucent(state[0]!, DEFS, [...base, ...state])).toEqual(['border-color: rgba(255, 255, 255, 0.4)']);
+    // and a gradient rim whose see-through border is set in another sheet
+    const tile = rules('.tile { border: 2px solid transparent; }');
+    const foil = rules('.tile.is-foil { background: linear-gradient(#222, #222) padding-box, conic-gradient(red, blue) border-box; }');
+    expect(gradientRim(foil[0]!, DEFS, foil)).toEqual([]);
+    expect(gradientRim(foil[0]!, DEFS, [...tile, ...foil])).toHaveLength(1);
+    // the gate runs over every sheet's rules at once
+    expect(ALL_RULES.length).toBe([...RULES.values()].reduce((n, r) => n + r.length, 0));
   });
 
   it('reads each background layer\'s clip', () => {
@@ -721,11 +771,11 @@ describe('one drawn edge (item 59)', () => {
 
   it('no gradient border and no hue-cycling foil', () => {
     const bad: string[] = [];
-    for (const [f, text] of css) {
-      const all = rules(text);
+    for (const [f, all] of RULES) {
+      const text = css.get(f)!;
       for (const r of all) {
         if (/border-image\s*:\s*(?!none)[^;]*gradient/.test(r.body)) bad.push(`${rel(f)}:${r.line} ${r.sel}: border-image`);
-        for (const d of gradientRim(r, DEFS, all)) bad.push(`${rel(f)}:${r.line} ${r.sel}: ${d}`);
+        for (const d of gradientRim(r, DEFS, ALL_RULES)) bad.push(`${rel(f)}:${r.line} ${r.sel}: ${d}`);
       }
       for (const m of text.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?)\n\}/g)) {
         if (/hue-rotate/.test(m[2]!)) {
