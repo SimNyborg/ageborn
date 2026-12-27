@@ -20,9 +20,9 @@ LAYERS = ("front", "behind")
 # the spot's size), named for what they are: Stone's clay, ivory and hide, Bronze's olive, palm and wool.
 KIT_PIECES = {
     4: ("stripes", "stripes_long", "dots", "wreath", "wreath_long", "sprig", "favour", "favour_long",
-        "gorget", "belt_plate", "medal", "patch"),
-    7: ("crescent", "pins", "cap", "palm", "palm_bronze", "crest", "hackle", "anchor", "goggles", "cog", "scrim", "foliage"),
-    10: ("tassel", "ribbons", "mantling", "sash", "aiguillette", "scarf", "cape"),
+        "gorget", "belt_plate", "medal", "patch", "stripe", "stud"),
+    7: ("crescent", "pins", "cap", "palm", "palm_bronze", "crest", "hackle", "anchor", "goggles", "cog", "scrim", "foliage", "fin", "vane", "shards", "spire"),
+    10: ("tassel", "ribbons", "mantling", "sash", "aiguillette", "scarf", "cape", "hardlight", "chimes"),
 }
 # the grammar's floors (design 2.5): a token 5-8 lu (a beast's or a Legendary's up to 14), a crest at least 10 lu
 # (a cap on an antler tine is one of several: at least 5), a moving piece at least 12 lu
@@ -115,11 +115,33 @@ def write_bundle(age, units):
     return p
 
 
+UNITS_DIR = os.path.join(REPO, "public", "art", "units")
+SHEET_FILES = ("{slug}.json", "{slug}.x.json")   # the core sheet and its extras, the frames the probe measured
+
+
+def sheet_hash(age, slug):
+    """The installed sheet a marks entry was measured against: sha256 over the bytes of the unit's 1x core sheet JSON
+    and, when it has one, its extras sheet JSON, first 16 hex digits. A re-render rewrites them, so a test
+    (`tests/integrity/levelMarksStale.test.ts`) fails when a sheet changes and its marks are not measured again."""
+    import hashlib
+    h = hashlib.sha256()
+    for name in SHEET_FILES:
+        p = os.path.join(UNITS_DIR, age, name.format(slug=slug))
+        if os.path.exists(p):
+            with open(p, "rb") as fh:
+                h.update(fh.read())
+        elif name == SHEET_FILES[0]:
+            raise FileNotFoundError(f"{p}: no installed sheet to measure the marks of {slug} against")
+    return h.hexdigest()[:16]
+
+
 def merge_entries(age, entries):
-    """Replaces (or adds) these units' entries in the age's marks bundle; the other units stay."""
+    """Replaces (or adds) these units' entries in the age's marks bundle, each stamped with the hash of the installed
+    sheet it was measured against (the install copies the sheet first); the other units stay."""
     b = read_bundle(age)
     units = dict(b["units"])
-    units.update(entries)
+    for slug, e in entries.items():
+        units[slug] = {**{k: v for k, v in e.items() if k != "sheet"}, "sheet": sheet_hash(age, slug)}
     return write_bundle(age, units)
 
 

@@ -51,7 +51,7 @@ def choose(doc, piece, size):
             continue
         r = abs(math.log(size / p["lu"]))
         if best is None or r < best[0]:
-            best = (r, key.split(".")[0], size / p["lu"])
+            best = (r, key.rsplit(".", 1)[0] if "seg" in p else key, size / p["lu"])   # "chimes@19.0" -> "chimes@19"
     return best[1], best[2]
 
 
@@ -89,7 +89,7 @@ def draw_marks(canvas, entry, clip, idx, tier, layer, doc, page, feet, k_draw):
         key, cls = choose(doc, s["piece"], s["size"])
         turn = rot + s.get("turn", 0)
         f = max(0.3, sc / 100)
-        if s["piece"] == "tassel":
+        if s["tier"] == 10:
             # hangs from its spot under gravity, leaning `turn` degrees (counter-clockwise), each segment a little
             # further toward straight down (the runtime's spring at rest)
             at = P(x, y)

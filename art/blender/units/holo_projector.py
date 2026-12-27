@@ -119,6 +119,17 @@ def build(rig):
     rig.damage_spot_at("lens", "mast", -12.0, 77.0, 5.0, "glass", fill=FW.TROOPER_WHITE)
     rig.damage_spot_at("thigh", "thigh_r", -1.0, 14.0, 5.0, "metal", team=True)
     rig.damage_spot("motes", "mast", (-9.5, -9.0, 76.0), 4.0, "motes", kind="emit", normal=(0, 0, 1))
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -13, 32, 7.5, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 60.5), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _loose_mast(rig, j):

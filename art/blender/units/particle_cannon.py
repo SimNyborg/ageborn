@@ -151,6 +151,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -185,6 +186,15 @@ def _detail(rig):
         g.lathe([(0, -0.5), (3.15, -0.45), (3.15, 0.45), (0, 0.5)], tuple(ci - 0.5 * di for ci, di in zip(c, d)),
                 tuple(ci + 0.5 * di for ci, di in zip(c, d)), segs=16)
     rig.part("arm", g, FW.GUN_LT, finish="metal", outline=0.4)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the hull side; the hardlight vane on the deck behind the dish as its finial; the hardlight ribbons
+    from the back of the hull"""
+    rig.mark_spot_at("token", "hull", -10.0, 24.0, 12.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (-14.0, -2.0, 35.0), 21.0, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -34.0, 32.0, 20.0, 10, "hardlight", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

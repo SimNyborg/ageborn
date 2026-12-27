@@ -176,6 +176,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -203,6 +204,15 @@ def _detail(rig):
     tx, ty, tz = TURRET
     FW.band(rig, "turret", (tx, ty, tz + 6.0), (11.0, 10.0, 7.0), 2.4, tz + 3.0, tz + 3.8, fill=FW.LINE_ON_WHITE,
             taper=(1.0, 0.8))
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe, large, on the hull side; the hardlight vane on the deck as its finial; the hardlight ribbons from the
+    back of the hull"""
+    rig.mark_spot_at("token", "hull", -21.0, 58.3, 13.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (-40.0, -2.0, 97.0), 24.0, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -44.0, 92.0, 24.0, 10, "hardlight", team=True, turn=-50)
 
 
 def _damage_spots(rig):
