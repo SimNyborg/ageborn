@@ -217,6 +217,9 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
             <Toggle label={t('ui.settings.vibrate')} checked={st.vibrate} onChange={(vibrate) => set({ vibrate })} testid="set-vibrate" />
             {/* the graphics rows follow the play rows, after a rule (item 61: one Game panel instead of two) */}
             <hr class="set-rule" aria-hidden="true" />
+            <h3 class="set-sub" data-testid="set-graphics-head">
+              {t('ui.settings.graphics')}
+            </h3>
             <div class="set-row">
               <span>{t('ui.settings.preset')}</span>
               <Segmented

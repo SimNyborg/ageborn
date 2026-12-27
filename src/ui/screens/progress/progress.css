@@ -69,20 +69,51 @@
   min-width: 0;
 }
 
-/* Item 61 (finding 13): the queue rule is a caption under the quest list, not an "i" to find. */
-.home-quests__rule {
-  margin: 2px 0 var(--ui-s2);
-  color: var(--ui-text-3);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
+/* Item 61 (finding 13): the Quests title is the one tap to the queue rule (A15.3; owner 2026-10-07: no caption
+   under the list). It reads as the title with a small info mark; the hit area is the whole title. */
+.home-quests__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-/* Swap is a word; armed, its label turns gold and says what it costs (rule 14). It stays a secondary, so the
-   row's Claim remains the one gold-or-green action. */
+.home-quests__title svg {
+  color: var(--ui-text-3);
+}
+@media (hover: hover) {
+  .home-quests__title:hover svg {
+    color: var(--ui-text);
+  }
+}
+/* Swap is a word, a text button until armed; armed, it takes a face and says what it costs on two lines
+   (rule 14). Its width never changes, so the row never reflows. */
 .home-quest__swap {
   flex: none;
-  min-width: 72px;
+  --minw: 96px;
+  width: 96px;
 }
-.home-quest__swap.is-armed {
-  --label: rgb(255, 227, 154);
+.home-quest__swap .ui-btn__face {
+  padding: 0 4px;
+}
+.home-quest__swap-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+.home-quest__swap-ask b {
+  color: var(--ui-primary-light);
+  font-weight: 900;
+}
+.home-quest__swap-ask small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ui-text-2);
 }

@@ -5,17 +5,20 @@
  */
 import { content } from '@/content';
 import type { SaveDoc } from '@/contracts';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHELF_TILES } from '../capsules/CapsulesScreen';
 import { sundialLine } from '../capsules/SundialCard';
 import { midGameSave, maxedSave } from '../fixtures/saves';
 import { text } from './dom';
-import { EN, mount, type Mounted } from './harness';
+import { SWAP_ARM_MS } from '../home/parts';
+import { EN, flush, mount, type Mounted } from './harness';
 
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function withCapsules(o: Partial<SaveDoc['capsules']>): SaveDoc {
@@ -48,16 +51,21 @@ describe('the Sundial in one sentence (finding 7)', () => {
 
   it('at 0 gives the clock time of the next capsule, never a countdown', () => {
     m = mount({ save: withCapsules({ charges: 0, freeCapsulesLeft: 0 }), routes: [{ id: 'capsules' }] });
-    expect(sundial()).toMatch(/^Next capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
+    expect(sundial()).toMatch(/^Next Sundial capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
     expect(sundial()).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
     // the old count lines are gone
     expect(text(m.q('[data-testid="sundial"]')!)).not.toMatch(/of 34 ready|don't use the Sundial/);
   });
 
+  it('a full Sundial says "Full" first (A15.3: the copy says when a bank is full)', () => {
+    m = mount({ save: withCapsules({ charges: content.capsules.charges.max, freeCapsulesLeft: 0 }), routes: [{ id: 'capsules' }] });
+    expect(sundial()).toBe(`Full: your next ${content.capsules.charges.max} battles each bring a capsule, win or lose.`);
+  });
+
   it('names the weekday when the next capsule is not today', () => {
     const now = new Date(2026, 11, 27, 22, 0).getTime();
     const at = new Date(2026, 11, 28, 3, 10).getTime();
-    expect(sundialLine({ charges: 0, free: 0, nextAt: at }, now, EN, 'en')).toMatch(/^Next capsule Mon at \d{1,2}[:.]10/);
+    expect(sundialLine({ charges: 0, free: 0, nextAt: at, full: false }, now, EN, 'en')).toMatch(/^Next Sundial capsule Mon at \d{1,2}[:.]10/);
   });
 });
 
@@ -87,19 +95,21 @@ describe('the Capsules tab (finding 7)', () => {
     expect(m.q('[data-testid="odds-modal"]')).not.toBeNull();
   });
 
-  it('shows at most SHELF_TILES tiles, the last a "+N" that shows the rest', () => {
+  it('marks the shelf capped with a "+N" past SHELF_TILES (CSS hides the rest on phones), and shows all on a tap', () => {
     const s = maxedSave(content);
     m = mount({ save: s, routes: [{ id: 'capsules' }] });
-    const tiles = () => m!.qa('[data-testid="tray-drums"] [data-tile]');
-    expect(tiles()).toHaveLength(SHELF_TILES);
-    const more = m.q('[data-testid="shelf-more"]')!;
-    const shown = SHELF_TILES - 1;
     const all = s.capsules.pending.length + s.capsules.wardrobe.length;
-    expect(text(more)).toContain(`+${all - shown}`);
-    expect(more.getAttribute('aria-label')).toBe(`Show ${all - shown} more`);
+    const list = m.q('[data-testid="tray-drums"]')!;
+    expect(list.getAttribute('class')).toContain('is-capped');
+    // every capsule stays in the DOM; the "+N" is the last item
+    expect(m.qa('[data-testid="tray-drums"] [data-testid^="drum-"], [data-testid="tray-drums"] [data-testid^="crate-"]')).toHaveLength(all);
+    const more = m.q('[data-testid="shelf-more"]')!;
+    const hidden = all - (SHELF_TILES - 1);
+    expect(text(more)).toContain(`+${hidden}`);
+    expect(more.getAttribute('aria-label')).toBe(`Show ${hidden} more`);
     m.click('[data-testid="shelf-more"]');
     expect(m.q('[data-testid="shelf-more"]')).toBeNull();
-    expect(tiles()).toHaveLength(all);
+    expect(m.q('[data-testid="tray-drums"]')!.getAttribute('class')).toContain('is-all');
   });
 
   it('has no "+N" tile when everything fits', () => {
@@ -113,8 +123,8 @@ describe('the Capsules tab (finding 7)', () => {
 describe('Progress (finding 13)', () => {
   it('keeps Quests, War Chest, Trophy Road, Feats and Record, without the album, stars or the "i"', () => {
     m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
-    for (const id of ['home-quests', 'war-chest', 'home-road', 'progress-feats', 'progress-record', 'quest-rule']) expect(m.q(`[data-testid="${id}"]`), id).not.toBeNull();
-    for (const id of ['progress-album', 'progress-warpath', 'quest-info']) expect(m.q(`[data-testid="${id}"]`), id).toBeNull();
+    for (const id of ['home-quests', 'war-chest', 'home-road', 'progress-feats', 'progress-record', 'quest-info']) expect(m.q(`[data-testid="${id}"]`), id).not.toBeNull();
+    for (const id of ['progress-album', 'progress-warpath', 'quest-rule']) expect(m.q(`[data-testid="${id}"]`), id).toBeNull();
   });
 
   it('Swap is a word; the first tap arms it, the second swaps', () => {
@@ -122,15 +132,45 @@ describe('Progress (finding 13)', () => {
     const swap = () => m!.q('[data-testid="quest-reroll-1"]');
     expect(text(swap()!)).toBe('Swap');
     m.click('[data-testid="quest-reroll-1"]');
-    expect(text(swap()!)).toBe('Swap? 1 left today');
+    expect(text(swap()!)).toBe('Swap?1 left today');
     expect(m.save.value.quests.rerollUsed).toBe(false);
     m.click('[data-testid="quest-reroll-1"]');
     expect(m.save.value.quests.rerollUsed).toBe(true);
     expect(swap()).toBeNull();
   });
+
+  it('an armed Swap lapses by itself after SWAP_ARM_MS', () => {
+    vi.useFakeTimers();
+    m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
+    m.click('[data-testid="quest-reroll-1"]');
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap?1 left today');
+    flush(() => vi.advanceTimersByTime(SWAP_ARM_MS - 100));
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap?1 left today');
+    flush(() => vi.advanceTimersByTime(200));
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap');
+    expect(m.save.value.quests.rerollUsed).toBe(false);
+  });
+
+  it('the Quests title is the tap to the queue rule, with no caption under the list', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
+    expect(text(m.q('[data-testid="home-quests"]')!)).not.toContain('Up to 21');
+    m.click('[data-testid="quest-info"]');
+    expect(text(m.q('[data-testid="toast"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
+  });
 });
 
 describe('Settings (finding 19)', () => {
+  it('shows Edge scroll only with a hovering fine pointer', () => {
+    for (const fine of [true, false]) {
+      vi.stubGlobal('matchMedia', (q: string) => ({ matches: fine && q.includes('pointer: fine'), media: q }));
+      m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'settings' }] });
+      expect(m.q('[data-testid="set-edge-scroll"]') !== null, `fine=${fine}`).toBe(fine);
+      m.unmount();
+      m = null;
+      vi.unstubAllGlobals();
+    }
+  });
+
   const panels = () => m!.qa('.set-grid .ui-panel').map((p) => p.getAttribute('data-testid'));
 
   it('has four panels in order: Sound, Game, Save, About', () => {

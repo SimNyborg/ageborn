@@ -56,13 +56,16 @@ function sameDay(a: number, b: number): boolean {
 /**
  * The Sundial in one sentence (item 61, finding 7; A6.3: every finished match but the tutorial and a Retreat
  * claims a ready capsule, win or lose, and the first capsules of a save need no Sundial). With n = free
- * capsules left + ready capsules: "Your next {n} battles each bring a capsule, win or lose." At 0: "Next
- * capsule at 17:40." (a local clock time, never a countdown, A15.3 rule 4).
+ * capsules left + ready capsules: "Your next {n} battles each bring a capsule, win or lose."; full, "Full: your
+ * next 34 battles ..." (A15.3: the copy says when a bank is full). At 0: "Next Sundial capsule at 17:40." (a
+ * local clock time, never a countdown, A15.3 rule 4; "Sundial" because the Clay meter may bring one sooner).
  */
-export function sundialLine(v: { charges: number; free: number; nextAt: number | null }, now: number, t: Translate, locale: string): string {
+export function sundialLine(v: { charges: number; free: number; nextAt: number | null; full: boolean }, now: number, t: Translate, locale: string): string {
   const n = v.charges + v.free;
+  // A15.3: the copy says when a bank is full (a safeguard for minors), so a full Sundial leads with "Full".
+  // A full Sundial is the only state without a next time.
+  if (v.full || v.nextAt === null) return t('ui.capsules.sundialFullBattles', { n: formatInt(n, locale) });
   if (n > 0) return t(n === 1 ? 'ui.capsules.sundialBattlesOne' : 'ui.capsules.sundialBattles', { n: formatInt(n, locale) });
-  if (v.nextAt === null) return t('ui.capsules.sundialNone');
   const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(v.nextAt);
   if (sameDay(v.nextAt, now)) return t('ui.capsules.sundialNextAt', { time });
   const day = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(v.nextAt);

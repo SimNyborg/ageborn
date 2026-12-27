@@ -243,7 +243,7 @@
 /* The "+N" tile (item 61): the rest of the shelf, one tap away. Same tile, the count in place of a capsule. */
 .caps-tile__more {
   min-width: 44px;
-  color: rgb(255, 227, 154);
+  color: var(--ui-primary-light);
   font-size: 26px;
   font-weight: 900;
   line-height: 1;
@@ -252,6 +252,21 @@
 /* Regular screens have the height for the whole shelf. */
 @container ui-root (min-height: 481px) {
   .caps-shelf__list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  /* item 61: room to wrap, so every tile shows and the "+N" is not needed */
+  .caps-shelf__more {
+    display: none;
+  }
+}
+/* Item 61, phones: one row of whole tiles; past the fourth the "+N" stands for the rest. Shown all, the row
+   wraps onto more lines (a sideways scroll would hide them with no sign on touch). */
+@container ui-root (max-height: 480px) {
+  .caps-shelf__list.is-capped > li:nth-child(n + 5):not(.caps-shelf__more) {
+    display: none;
+  }
+  .caps-shelf__list.is-all {
     flex-wrap: wrap;
     overflow-x: visible;
   }

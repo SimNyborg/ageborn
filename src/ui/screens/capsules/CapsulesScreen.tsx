@@ -66,9 +66,10 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
   const pending = trayCapsules(s, content);
   const items: ShelfItem[] = [...pending.map((c) => ({ kind: 'capsule' as const, c })), ...s.capsules.wardrobe.map((c) => ({ kind: 'crate' as const, c }))];
   const best = items[0] ?? null;
-  // Item 61: the shelf shows whole tiles only, at most SHELF_TILES, the last one a "+N" for the rest.
+  // Item 61: on a phone the shelf is one row of whole tiles, at most SHELF_TILES, the last one a "+N" for the
+  // rest (CSS hides the tiles past it); taller screens wrap the row and show every tile, so "+N" is hidden there.
   const cut = !allShown && items.length > SHELF_TILES;
-  const onShelf = cut ? items.slice(0, SHELF_TILES - 1) : items;
+  const hidden = items.length - (SHELF_TILES - 1);
   const charges = chargesView(s, content, now());
   const supply = supplyView(s, content);
   const ladder = featureOpen(s, content, 'ladder');
@@ -184,8 +185,8 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                   </Button>
                 ) : null}
               </header>
-              <ul class="caps-shelf__list" data-testid="tray-drums">
-                {onShelf.map((x, i) => (
+              <ul class={`caps-shelf__list${cut ? ' is-capped' : ''}${allShown ? ' is-all' : ''}`} data-testid="tray-drums">
+                {items.map((x, i) => (
                   <li key={x.c.id} style={{ '--i': Math.min(i, 10) }}>
                     <button
                       type="button"
@@ -201,17 +202,17 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                   </li>
                 ))}
                 {cut ? (
-                  <li key="more" style={{ '--i': SHELF_TILES - 1 }}>
+                  <li key="more" class="caps-shelf__more" style={{ '--i': SHELF_TILES - 1 }}>
                     <button
                       type="button"
                       class="caps-tile caps-tile--more"
                       data-testid="shelf-more"
                       data-tile=""
-                      aria-label={t('ui.capsules.moreLabel', { n: formatInt(items.length - onShelf.length, locale) })}
+                      aria-label={t('ui.capsules.moreLabel', { n: formatInt(hidden, locale) })}
                       onClick={() => setAllShown(true)}
                     >
                       <span class="caps-tile__icon caps-tile__more ui-num" aria-hidden="true">
-                        {t('ui.capsules.more', { n: formatInt(items.length - onShelf.length, locale) })}
+                        {t('ui.capsules.more', { n: formatInt(hidden, locale) })}
                       </span>
                       <span class="caps-tile__name">{t('ui.capsules.showAll')}</span>
                     </button>

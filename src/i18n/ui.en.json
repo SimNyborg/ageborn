@@ -223,7 +223,8 @@
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
       "queueInfo": "How quests arrive",
       "swap": "Swap",
-      "swapConfirm": "Swap? {n} left today"
+      "swapAsk": "Swap?",
+      "swapLeft": "{n} left today"
     },
     "odds": {
       "title": "Odds and pity",
@@ -337,8 +338,9 @@
       "sundialFull": "Full",
       "sundialBattles": "Your next {n} battles each bring a capsule, win or lose.",
       "sundialBattlesOne": "Your next battle brings a capsule, win or lose.",
-      "sundialNextAt": "Next capsule at {time}.",
-      "sundialNextAtDay": "Next capsule {day} at {time}.",
+      "sundialFullBattles": "Full: your next {n} battles each bring a capsule, win or lose.",
+      "sundialNextAt": "Next Sundial capsule at {time}.",
+      "sundialNextAtDay": "Next Sundial capsule {day} at {time}.",
       "more": "+{n}",
       "moreLabel": "Show {n} more",
       "showAll": "Show all",

@@ -83,14 +83,14 @@
   align-items: start;
 }
 /* Item 61 (finding 19): Game is the long panel, so it gets a column of its own; Save, the leaderboard and
-   About stack in one column. On a phone in landscape Sound and the start of Game show above the fold. */
+   About stack in one column (two columns from 640 px, so 667x375 keeps them). On a phone in landscape Sound and the start of Game show above the fold. */
 .set-stack {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
 }
-@container ui-root (min-width: 700px) {
+@container ui-root (min-width: 640px) {
   .set-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: min-content 1fr;
@@ -204,4 +204,12 @@
   margin: 6px 0;
   border: 0;
   border-top: 2px solid var(--ui-ink);
+}
+/* The graphics rows' small heading under the rule (review round 1). */
+.set-sub {
+  margin: 0 0 2px;
+  color: var(--ui-text-2);
+  font-size: var(--ui-fs-caption);
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }

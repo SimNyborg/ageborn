@@ -217,10 +217,11 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm:
         </Button>
       ) : typeof q.slot === 'number' && p.rerollLeft ? (
         // Item 61 (finding 13): a word, not a bare arrow, and the spend pattern (rule 14): the first tap arms
-        // it in place and says what it costs ("Swap? 1 left today"), the second swaps.
+        // it in place and says what it costs ("Swap?" over "1 left today"), the second swaps. A text button
+        // (tertiary) until armed, so Claim stays the row's one emphasised action; its width never changes.
         <Button
-          kind="secondary"
-          size="s"
+          kind={p.armed ? 'secondary' : 'tertiary'}
+          size="m"
           class={`home-quest__swap${p.armed ? ' is-armed' : ''}`}
           testid={`quest-reroll-${q.slot}`}
           {...(p.armed ? {} : { label: t('ui.quest.reroll') })}
@@ -234,7 +235,14 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm:
             if (!r.ok) toasts.show(t('ui.error.generic'), { tone: 'bad' });
           }}
         >
-          {p.armed ? t('ui.quest.swapConfirm', { n: formatInt(1, locale) }) : t('ui.quest.swap')}
+          {p.armed ? (
+            <span class="home-quest__swap-ask" data-swap-armed="">
+              <b>{t('ui.quest.swapAsk')}</b>
+              <small>{t('ui.quest.swapLeft', { n: formatInt(1, locale) })}</small>
+            </span>
+          ) : (
+            t('ui.quest.swap')
+          )}
         </Button>
       ) : (
         <span class="home-quest__spacer" />
@@ -247,17 +255,34 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm:
 export const SWAP_ARM_MS = 4000;
 
 export function QuestsPanel() {
-  const { save, content, t } = useUi();
+  const { save, content, t, toasts } = useUi();
   const qv = questViews(save.value, content);
-  // One Swap armed at a time; it disarms by itself after SWAP_ARM_MS.
+  // One Swap armed at a time; it disarms by itself after SWAP_ARM_MS, or on a tap anywhere else.
   const [armed, setArmed] = useState<number | null>(null);
   useEffect(() => {
     if (armed === null) return;
     const id = setTimeout(() => setArmed(null), SWAP_ARM_MS);
-    return () => clearTimeout(id);
+    const doc = typeof document !== 'undefined' && typeof document.addEventListener === 'function' ? document : null;
+    const away = (e: Event) => {
+      const el = e.target as Element | null;
+      if (!el || typeof el.closest !== 'function' || !el.closest('.home-quest__swap.is-armed')) setArmed(null);
+    };
+    doc?.addEventListener('pointerdown', away, true);
+    return () => {
+      clearTimeout(id);
+      doc?.removeEventListener('pointerdown', away, true);
+    };
   }, [armed]);
+  // The queue rule (A15.3) stays one tap away (owner 2026-10-07: no caption under the list): the panel's
+  // title is that tap (item 61: no separate "i"), with a small info mark so it reads as tappable.
+  const title = (
+    <button type="button" class="home-quests__title" data-testid="quest-info" aria-label={t('ui.quest.queueInfo')} onClick={() => toasts.show(t('ui.quest.queueLine'))}>
+      <span>{t('ui.home.quests')}</span>
+      <InfoIcon size={18} />
+    </button>
+  );
   return (
-    <Panel title={t('ui.home.quests')} icon={<CalendarIcon size={24} />} class="home-quests" testid="home-quests" labelledBy="home-quests-title">
+    <Panel title={title} icon={<CalendarIcon size={24} />} class="home-quests" testid="home-quests" labelledBy="home-quests-title">
       {qv.daily.length === 0 && !qv.weekly ? <p class="ui-muted">{t('ui.quest.none')}</p> : null}
       <ul class="home-quests__list">
         {qv.daily.map((q) => (
@@ -270,10 +295,6 @@ export function QuestsPanel() {
           />
         ))}
       </ul>
-      {/* Item 61 (finding 13): the queue rule (A15.3) is a caption under the list, not an icon to find. */}
-      <p class="home-quests__rule" data-testid="quest-rule">
-        {t('ui.quest.queueLine')}
-      </p>
       <WarChestBar />
     </Panel>
   );

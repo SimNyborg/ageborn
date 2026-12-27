@@ -7309,3 +7309,24 @@ first.
 - **Retired keys** (listed in `strings.test.ts` for the orchestrator's one deletion pass): `ui.capsules.clayNote`,
   `sundialFull`, `sundialNext`, `sundialNextDay`, `sundialReady`, `ui.quest.queueInfo`, `ui.settings.gameplay`,
   `ui.settings.graphics`. `ui.home.freeCapsules` and `ui.clay.progress` stay in use (Mode select, `ClayMeter`).
+
+### Item 61 P5, review round 1 (2026-12-27)
+
+- **A full Sundial says "Full" first**: "Full: your next 34 battles each bring a capsule, win or lose."
+  (`sundialFullBattles`), because DESIGN A15.3 has the copy say when a bank is full (a safeguard for minors). The
+  empty-state line reads "Next Sundial capsule at 17:40.", since the Clay row may bring a capsule sooner.
+  `sundialNone` is retired (a Sundial with no next time is full).
+- **The queue rule stays one tap away, with no caption** (owner 2026-10-07, DESIGN A15.3 line 2639): the Quests panel's
+  title is the tap ("Quests" with a small info mark; the same toast). DESIGN edit: "behind the panel title" instead of
+  "the panel's i". The title is a button, so the control counter counts it: Progress is 12 with the tab bar on
+  q-m09, one over the plan's 11. The review's premise that the title adds no chrome does not hold with
+  `controls.ts`; the alternatives (the "i" back, or the caption) cost the same or break the owner rule.
+- **Swap arms in place**: a tertiary text button (96 x 52 px) until armed; armed, a secondary face with "Swap?" over
+  "1 left today" (12 px) at the same width, so the row and its bar never reflow (checked at 667x375). It disarms
+  after 4 s or on a tap anywhere else.
+- **Shelf**: the 5-tile cap and "+N" apply only on phones (container height 480 or less), where the row cannot wrap;
+  "Show all" wraps the row there. Taller screens show every tile. Done in CSS, so every tile stays in the DOM.
+- **Settings**: a small "Graphics" heading under the rule (`ui.settings.graphics` stays in use); two columns from
+  640 px instead of 700, so 667x375 keeps Sound and Game side by side.
+- The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
+  locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.

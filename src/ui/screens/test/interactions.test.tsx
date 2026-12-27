@@ -600,7 +600,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     // Item 61: Swap takes two taps (the first arms it and says what it costs, rule 14).
     m.click('[data-testid="quest-reroll-1"]');
     expect(m.save.value.quests.rerollUsed).toBe(false);
-    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap? 1 left today');
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap?1 left today');
     m.click('[data-testid="quest-reroll-1"]');
     expect(m.save.value.quests.rerollUsed).toBe(true);
     expect(m.q('[data-testid="quest-reroll-1"]')).toBeNull();
@@ -632,7 +632,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     const mid = midGameSave(content);
     m = mount({ save: { ...mid, capsules: { ...mid.capsules, charges: 0, freeCapsulesLeft: 0 } }, routes: [{ id: 'capsules' }] });
     const line = text(m.q('[data-testid="sundial-status"]')!);
-    expect(line).toMatch(/^Next capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
+    expect(line).toMatch(/^Next Sundial capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
     expect(line).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
   });
 
@@ -677,9 +677,11 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     expect(text(m.q('[data-testid="war-chest"]')!)).toContain(`War Chest 13/${content.quests.weekly.target}`);
     expect(m.qa('[data-testid^="quest-"][data-testid$="0"], [data-testid="quest-1"], [data-testid="quest-2"]').length).toBeGreaterThan(0);
     expect(m.q('[data-testid="quest-3"]')).toBeNull();
-    // Item 61 (finding 13): the queue rule (A15.3) is the caption under the list, not an "i" to find.
-    expect(m.q('[data-testid="quest-info"]')).toBeNull();
-    expect(text(m.q('[data-testid="quest-rule"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
+    // The queue rule (A15.3) stays one tap away (owner 2026-10-07: no caption lines); item 61 made the
+    // panel's title that tap instead of a separate "i".
+    expect(text(m.q('[data-testid="home-quests"]')!)).not.toContain('Up to 21');
+    m.click('[data-testid="quest-info"]');
+    expect(text(m.q('[data-testid="toast"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
   });
 
   it('the capsule info panel states each bank cap (A15.3)', () => {
