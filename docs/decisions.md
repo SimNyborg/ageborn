@@ -7164,3 +7164,98 @@ seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merge
 
 ### WP4 death fling: correction to the rule's wording (orchestrator, 2026-12-27)
 The entry above says the rule picks the first non-upright step on all 203 shipped sheets. The review (fling-fix round 2, PASS) found that is not exact: the sit deaths fall from their own sit steps (rock 1-2, sag 2, slump 2-3, wobble 4-5), the trip and the back fall start one step after their launch, and the 37 sheets still on the old 695 ms tables, like any clip whose contact comes sooner than 75 ms, fall from the blow as before. The `DEATH_THROW_MIN_MS` comment now says so. Two follow-ups: Drum Shaman and Drummer Boy (d3.rock, step 2 lasts 74 ms) still take a full throw from a near-upright pose, as on base; MOTION-LIB is asked to write `fallFromStep: 2` on the d3.rock die clips, which the code already honours. The killing blow's knockback hop (Herald, Friar: 10-15 lu for about 200 ms before the die clip) is unchanged and out of this fix's scope.
+
+## Item 15: correction to push 35's rule 2a entry (MERGE15, push 36, 2026-12-27)
+
+Push 35's entry says "a 'hold' variant would turn the lone-troop test red". That was wrong (the orchestrator's review of
+push 35, finding 1): under "hold until free" the three cuts start on ticks 1, 6 and 8, and under "hold and swing plain"
+the samurai cut on tick 1 and swing plain on ticks 21 and 24. The test checked only who cut what within 30 ticks, so it
+stayed green in both cases. Since push 36 the test also asserts that all three cuts start on one tick, and both hold
+variants, built as mutations, turn it red (below).
+
+## Item 15: push 35's review rulings 1-7 (MERGE15, push 36, 2026-12-27)
+
+The orchestrator ruled these on its review of push 35 (`docs/feedback/merge15.md`, "merge15 push 35 (e856b293): PASS,
+merged"), since the owner asked for the logical choice on details. Base 01189a3e (`origin/main-ipy06f`) was merged
+first.
+
+- **Tests (ruling 1).** The reviewer's probes (`docs/feedback/merge15-p35-probes.test.ts.txt`) are ported into
+  `signatures3c.draw.test.ts` as asserting tests, and each test's name gives the mutation that turns it red. Each
+  mutation was applied to `draw.ts` or `combat.ts` and the rule 2a tests rerun; every one turned at least one test red:
+  - distance ignored;
+  - a caught cut still counts (driven by a real catch in the sim, not a flag set by hand);
+  - candidates ahead only;
+  - `rangeOf` exclusive;
+  - `minRange` exclusive;
+  - forts counted;
+  - a cut landing this tick counted as pending;
+  - the fallback to the best pending candidate;
+  - hold until free;
+  - hold and swing plain;
+  - class ignored;
+  - a repicked cut stays a cut;
+  - a cut on a fort target;
+  - rule 2a dropped (11 tests red).
+- **Text (ruling 2).**
+  - Section 2: "a cheap Bamboo Bearer in first".
+  - 4.2: "eats the cut of every ready samurai it walks into", and "never holds a cut while its target is an enemy troop
+    in reach" (a fort target swings plain), also in `cutTarget`'s doc comment.
+  - 4.10: the switch precondition (the A2.7 amendment live on main, and the bait gain bar passing as a judged bar).
+  - 4.8: the drop value.
+- **Reed Beds and the AI's drop value (ruling 3), with a deviation.**
+  - `book.ts`: a paradrop of a Draw troop is valued at value × count × `multBp` / BP. Reed Beds reads 100 (50 × 1 ×
+    2); Paratroopers (225) and the Warp Strike are unchanged. A test pins it, and removing the rule turns it red.
+  - The ruled cost of 75 broke the lane gate on the first full run (w1.shogun, 80 lane matches): mono Heavy vs tier 7
+    50.0%, mono Anti-heavy vs mono Heavy 43.8%, Mono Heavy spam and Mono Momentum 56.0%. The tier VII bot cast Reed
+    Beds 8,907 times in 4,200 matches.
+  - Ruling 4's levers, tried in order and stacked, on the rows that failed (`--proxies mono_heavy,mono_antiheavy,
+    mono_momentum`, 80 lane matches):
+
+    | Lever | mono Heavy vs tier 7 | mono Anti-heavy vs mono Heavy | Mono Heavy spam | Bot casts of Reed Beds |
+    |---|---|---|---|---|
+    | 75 s reload | 61.9% | 85.0% | 63.5% | 231 |
+    | then 100 gold | 37.5% | 62.5% | 37.0% | 7 |
+    | then `readyMs` 8,000 | 22.5% | 62.5% | 23.0% | 2 |
+
+    None clears every row.
+  - The diagnostic: with Reed Beds at 150 gold, the rows read the same with the new drop value and without it (8.8%,
+    97.5%, 12.0%), and the bot casts Reed Beds 3 times against 0. The proxy-against-proxy row (mono Anti-heavy vs mono
+    Heavy, no tier VII bot in it) falls whenever the price falls. So the cheap price breaks the gate through the
+    players' own drops (the mono Heavy proxy drops ready samurai behind the Anti-heavy front), not through the AI.
+  - **Push 36 therefore keeps Reed Beds at 150 gold**, with a 60 s reload, readyMs 6,000 and the count at 1, and adds
+    the drop value. Every gate reads as on push 35, and the bot casts Reed Beds (3,017 times in 4,200 matches, about
+    0.7 a match). This departs from ruling 3's 75 gold; it is reported as a question.
+  - The counter files read up to date: the input hash does not cover powers or AI code, and the matrix is duels only.
+  - No committed test pins the Samurai builds' content hashes (the review's sh2 and sh3 pins are its own). With Reed
+    Beds back at 150, the drop 2 Samurai build's hash is push 35's (070ecbec; the drop 3 Samurai build reads
+    e0d234fc), since Lady Angler's L10 level is meta, which the hash does not cover.
+- **Rerun at 80 (ruling 4), on the committed state.**
+  - w1.shogun exploits at 80 lane matches (6,580 matches): 66 pass and 14 fail, the same verdicts as push 35. The
+    rows: `mono_draw` 33.0%, `draw_hold` 5.0%, `spot_ball` 30.0%, lane rows 8.8% and 97.5%; every other age's lane rows
+    pass.
+  - Lane rows with the Foot Samurai two levels up: 1.3% and 85.0%.
+  - G3 is unchanged: 19 of 20, and the Pike Pair's row is the only fail, as on base.
+  - The tells at 80 seeds:
+    - `cut_charge` passes: 80 of 80 runs spoiled, 240 of 240 swings; the Spear 76.0% with the cut and 81.4% without.
+    - `cut_bait` passes under the jitter: 100% unspoiled in the bait arm and 100% spoiled in the plain arm.
+    - The bait gain is reported, not met: -12.8 points with the cut (-16.5 to -9.1), -5.4 without, difference -7.3
+      (-8.0 to -6.6).
+    - `cut_brace`: 69.6% with the cut and 67.8% without.
+- **L10 (ruling 5).** At level 5 the new player won 15.6% (10.8-22.0) with GATES' stand-in and 22.5% (16.7-29.6) with
+  the starter deck, both under 25% with an upper CI end under 30%. So `raw/shogun/index.ts` lowers her to level 4 as a
+  `wp.shogun.l10` override (`SHOGUN_BOT_LEVELS`, the `SHOGUN_TEACHES` pattern), never in `raw/warPath.ts`. At level 4:
+  20.0% (14.5-26.9) and 25.6% (19.5-32.9).
+- **Tools (ruling 6).**
+  - `LaneRun.idle` splits into `idleAlt` (another live enemy troop within attack 0's reach: the case the A2.7
+    amendment switches) and `idleNone` (nothing in reach). The tell rows print "another troop in reach/nothing in
+    reach" per arm. In the bait check, the bait arm with the cut reads 50 idle units with another troop in reach and
+    21 with nothing in reach.
+  - The bait check is jittered by seed: `behind` 150-250 lu and the line's cadence 350-450 ms, both in steps of 10,
+    from an integer hash of the seed (`baitJitter`).
+  - The tells default to 80 seeds. The gain bar stays reported until merge15 merges WP2's A2.7 fix (branch
+    `a2-7-retarget`).
+- **Parity (ruling 7).** The non-Samurai batch on push 36's tip against base 01189a3e is identical in all 84 matches
+  (live, d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII, so `book.ts` is in
+  play). It compares the ticks, the final hash, a digest of every per-second hash, the winner and the bot command
+  count. The live, drop and merged pins, goldens 01-18 and `sig3c-first-cut` are unchanged, and SIM_VERSION stays
+  10.0.0.

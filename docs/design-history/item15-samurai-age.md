@@ -159,7 +159,7 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
 **In the Samurai Age whatever is ready strikes first: a sword with a thumb on its guard, a levelled pike, a horse at
 full gallop. So the side that wins is the one that makes the other spend its first strike.** A player feels it in the
 first fight: their Stirrup Spear charges into two samurai, a white crescent, and its charge swing breaks off before it
-lands. The next time they send two cheap pikemen first, and the charge lands.
+lands. The next time they send a cheap Bamboo Bearer in first, and the charge lands.
 
 **Why this idea and no other.** It is something Ageborn's lane can show that no other age does: an exchange decided
 before it starts. It is grounded in the period, said honestly. The Sengoku battle had an order. It opened with an
@@ -438,7 +438,8 @@ opener (a samurai never sheathes with an enemy at arm's length).
    pending on it (attack 0 of a unit on its own side, with `cutSwing` true and an impact still to come, aimed at it;
    cuts started earlier this tick count, a caught cut does not); (2) attack 0's priority class; (3) the smaller edge
    distance; (4) the lower id. When every candidate already has a pending cut, the troop cuts its A2.7 target: it
-   never holds a cut while an enemy troop is in reach, so a lone troop takes every ready cut. Units take the step in
+   never holds a cut while its target is an enemy troop in reach, so a lone troop takes every ready cut on one tick (a
+   samurai whose A2.7 target is a fort swings plain at the fort, as rule 2 says). Units take the step in
    B3 step 8's id order and read only their own side's cuts: no RNG, no new state. The pick comes before the windup,
    A9a's wait, rule 7 and the de-phase's second pass, and the new target is sticky. Plain swings, swings at a fort or
    the base, spent or sheathing troops and cards without the kind are unchanged. Without it, blocked troops standing
@@ -515,7 +516,7 @@ wave rows** (`draw_hold`, `mono_draw`, G5), where a samurai re-readies between w
 plain first-hit bonus.
 
 **Counterplay, in the player's words:** "Send a cheap troop in first" (a troop that walks into reach, such as a Bamboo
-Bearer, a Rice Porter or any Infantry, eats the cut, and the samurai stays drawn while the fight goes on); "keep it at
+Bearer, a Rice Porter or any Infantry, eats the cut of every ready samurai it walks into, and the samurai stays drawn while the fight goes on); "keep it at
 pike's length" (the Pike Pair is the reach answer, not a bait: a pike that hits first spends it); "shoot it" (every shooter, the Pot Lobber's arcs); "stun it" (the Big Drum, the Fence Volley, the Stone Drop at
 your gate); "hit it while it
 sheathes". Every one is in the age's own roster.
@@ -618,6 +619,9 @@ Same commands and public information (A7.1); every General labelled AI.
 
 - **Book:** a per-card `draw` flag read from the content's ability (never an id); the counter matrix regenerated with
   the age (190 pairs inside it, and its pairs with the neighbours).
+- **Drop value:** a drop power that lands a Draw troop is valued at the troop's value × count × the cut's `multBp` /
+  10,000, because the troop lands ready and its first swing is a cut (Reed Beds: 50 × 1 × 2 = 100, the AI's floor for a
+  power; the orchestrator's ruling 3 on push 35's review). Every other drop keeps value × count.
 - **Estimates:** a ready enemy Draw troop counts ×1.5 against the bot's melee Heavies, chargers, leapers, Epics and
   Legendaries in the counter sample (the charger's ×2 pattern); army totals keep card values, so the balance levers stay
   put.
@@ -683,6 +687,11 @@ Same commands and public information (A7.1); every General labelled AI.
 Measured on the overlay with `npx tsx tools/sim-cli.ts balance | exploits | strength` (`--shogun`), smoke size on every
 run and release size before the switch, after the last counter regeneration, judged by the F1-TUNE 2 rule (the estimate
 within the bound, its 95% CI within twice the bound).
+
+**Precondition for the switch** (the orchestrator's ruling on push 35's review): `SHOGUN_LIVE` stays false until the A2.7
+amendment (a unit whose target is beyond its reach switches at once to the best candidate within its reach,
+`docs/requests/wp2-sticky-target-out-of-reach.md`) is live on main and the scripted bait check's gain bar passes as a
+judged bar, not a reported one.
 
 | Gate | This age |
 |---|---|
@@ -1327,7 +1336,7 @@ forever (`wp.shogun.l01`-`l10`, `s1`, `s2`).
 | L7 | ramp, 0, Sudden Siege | Captain Kettle | `w2.medieval` | 40 Amber; Morning Fog | **Fog on the River** (the river fog of the Kawanakajima story, 1561, as the chronicles tell it) |
 | L8 | counter puzzle, +1 (punishes Heavies) | Rook (pikes, naginatas and Teppo Gunners behind his Earthen Wall: bots bring the age's first wall by id, `botFortCard`, so the Horse Fence is no bot pick) | `w2.medieval` | 40 Amber (the puzzle is not Hard-marked); the Corner Tower | **Pikes Before Horses** |
 | L9 | **spike**, +1 | Madame Tempest | `w2.medieval` | 60 Amber; Pikes Down | **Badges, Not Banners** (on a night attack the back banner stayed behind, and men wore small shoulder and helmet badges to know each other) |
-| L10 | **boss**, +2 | **Lady Angler** (bot level 5) | `w4.stone` | 60 Amber; Silver Capsule; the War Kite | **Lady Angler's Moat** |
+| L10 | **boss**, +2 | **Lady Angler** (bot level 4: the region rule gives 5, lowered on push 36 by the orchestrator's ruling 5 on push 35's review) | `w4.stone` | 60 Amber; Silver Capsule; the War Kite | **Lady Angler's Moat** |
 | s1 | side (after L5) | Madame Tempest (rings the Big Drum) | `w2.medieval` | 40 Amber; the Big Drum | **The Gate Drum** (the castle drum that beat the opening and closing of the gates) |
 | s2 | side (after L8), +1 | Mama Moss (Bamboo Bearers in front of her shooters, behind her Earthen Wall) | `w2.medieval` | 60 Amber; the Horse Fence | **The Horse Fence** (named for its reward and its place on the map, as Industrial's s2 "The Rail Barricade") |
 

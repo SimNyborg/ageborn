@@ -10,7 +10,7 @@
  * The **bait check** ({@link baitCheck}): four ready Foot Samurai in the held line. The bait is the age's cheapest Common
  * melee troop with a cost whose attack-0 reach is no longer than the Draw troop's, neither a raider nor a Draw troop,
  * ties by id ({@link baitCards}: the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Heavy (full run-up)
- * spawns {@link BAIT_BEHIND_LU} behind it on the tick the first cut starts (in the control, the line's first swing). Plain arm: the Heavy goes first, and the
+ * spawns 150-250 lu behind it (by seed, {@link baitJitter}; {@link BAIT_BEHIND_LU} is the middle) on the tick the first cut starts (in the control, the line's first swing). Plain arm: the Heavy goes first, and the
  * bait is released the same way on the tick the Heavy is first engaged. Equal gold (the same two cards), `draw.off`
  * controls, {@link BAIT_SEEDS} seeds, paired by seed.
  * - The tell (`cut_bait`, judged): with the cut, the charge swing lands unspoiled in at least {@link BAIT_TELL_MIN_BP} of the
@@ -41,12 +41,12 @@ export const LINE_SPAWN_P = 40;
 /** The bait check: the second card spawns this far behind the first (lu). */
 export const BAIT_BEHIND_LU = 200;
 /** Seeds per arm (paired). */
-export const BAIT_SEEDS = 20;
+export const BAIT_SEEDS = 80;
 /** `cut_bait`'s tell: the share of runs the charge swing must land unspoiled (bait arm) and be spoiled (plain arm) in (bp). */
 export const BAIT_TELL_MIN_BP = 9500;
 
 /** One run of a bait arm, as the check reads it. */
-export type BaitRun = Pick<LaneRun, 'scoreBp' | 'cuts' | 'chargeHits' | 'chargeSpoiled' | 'idle'>;
+export type BaitRun = Pick<LaneRun, 'scoreBp' | 'cuts' | 'chargeHits' | 'chargeSpoiled' | 'idle'> & Partial<Pick<LaneRun, 'idleAlt'>>;
 
 export interface BaitArm {
   /** The attackers' mean score (bp, the duel formula over HP left). */
@@ -57,8 +57,9 @@ export interface BaitArm {
   chargeRuns: number;
   unspoiledRuns: number;
   spoiledRuns: number;
-  /** Units idle in contact (`LaneRun.idle`), summed over the runs. */
+  /** Units idle in contact (`LaneRun.idle`), summed over the runs, and those with another enemy troop in reach. */
   idle: number;
+  idleAlt: number;
   /** Each run's score (bp), by seed. */
   scores: number[];
 }
@@ -113,6 +114,7 @@ export function baitArmOf(runs: readonly BaitRun[]): BaitArm {
     unspoiledRuns: charged.filter((r) => r.chargeSpoiled === 0).length,
     spoiledRuns: charged.filter((r) => r.chargeSpoiled >= r.chargeHits).length,
     idle: runs.reduce((a, r) => a + r.idle, 0),
+    idleAlt: runs.reduce((a, r) => a + (r.idleAlt ?? 0), 0),
     scores: runs.map((r) => r.scoreBp),
   };
 }
@@ -199,8 +201,18 @@ export function baitCards(content: CompiledContent): { age: AgeId; samurai: Unit
  * The held line (rulings 2 and 3): `n` samurai trained one every {@link LINE_EVERY_MS} at {@link LINE_SPAWN_P}, held at
  * {@link CHARGE_HOLD_P}. Groups of one card each, so a squad card would spawn its members together.
  */
-export function heldLine(samurai: CardId, n: number): LaneGroup[] {
-  return Array.from({ length: n }, (_, k) => ({ card: samurai, count: 1, p: LINE_SPAWN_P, delayMs: k * LINE_EVERY_MS }));
+export function heldLine(samurai: CardId, n: number, everyMs: number = LINE_EVERY_MS): LaneGroup[] {
+  return Array.from({ length: n }, (_, k) => ({ card: samurai, count: 1, p: LINE_SPAWN_P, delayMs: k * everyMs }));
+}
+
+/**
+ * The bait check's jitter (ruling 6 on push 35's review): per seed, the second card spawns 150-250 lu behind the first
+ * (10 lu steps) and the line trains one samurai every 350-450 ms (10 ms steps), from an integer hash of the seed, so 20
+ * seeds no longer play two distinct fights. Pure.
+ */
+export function baitJitter(seed: number): { behindLu: number; everyMs: number } {
+  const h = Math.imul(seed, 0x9e3779b1) >>> 0;
+  return { behindLu: 150 + 10 * (h % 11), everyMs: 350 + 10 * ((h >>> 8) % 11) };
 }
 
 /**
@@ -209,10 +221,11 @@ export function heldLine(samurai: CardId, n: number): LaneGroup[] {
  * (`baitFirst`; the first cut, with the cut live), the Heavy's first engagement in the plain arm. The Heavy always starts at full run-up.
  */
 export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitFirst: boolean, seed: number): LaneSetup {
+  const j = baitJitter(seed);
   const first: LaneGroup = { card: baitFirst ? bait : heavy, count: 1, p: CHARGE_START_P, when: 'held', charged: !baitFirst };
-  const second: LaneGroup = { card: baitFirst ? heavy : bait, count: 1, p: CHARGE_START_P, when: baitFirst ? 'met' : { engaged: 0 }, behind: { group: 0, lu: BAIT_BEHIND_LU }, charged: baitFirst };
+  const second: LaneGroup = { card: baitFirst ? heavy : bait, count: 1, p: CHARGE_START_P, when: baitFirst ? 'met' : { engaged: 0 }, behind: { group: 0, lu: j.behindLu }, charged: baitFirst };
   return {
-    groups: [[first, second], heldLine(samurai, BAIT_SAMURAI)],
+    groups: [[first, second], heldLine(samurai, BAIT_SAMURAI, j.everyMs)],
     hold: [null, CHARGE_HOLD_P],
     seconds: 60,
     seed,
@@ -254,7 +267,7 @@ export const CUT_CHARGE_SPOIL_MIN_BP = 9500;
  */
 export const CUT_CHARGE_HEAVY_DROP_MAX_BP = 1000;
 /** Seeds for `cut_charge` and `cut_brace` (20, so one run is 5% of the share `cut_charge` judges: 19 of 20 pass). */
-export const CUT_TELL_SEEDS = 20;
+export const CUT_TELL_SEEDS = 80;
 /** `cut_brace`: the Foot Samurai screening each Stirrup Spear. */
 export const BRACE_SCREEN = 2;
 
@@ -310,9 +323,11 @@ export interface CutCharge {
   heavyOffBp: number;
   cutsOn: number;
   cutsOff: number;
-  /** Units idle in contact (`LaneRun.idle`), summed over the runs, with the cut and without (ruling 5). */
+  /** Units idle in contact (`LaneRun.idle`), summed over the runs, with the cut and without (ruling 5), and those of them with another enemy troop in reach (ruling 6 on push 35's review). */
   idleOn: number;
   idleOff: number;
+  idleAltOn: number;
+  idleAltOff: number;
   verdict: TellVerdict;
 }
 
@@ -343,7 +358,7 @@ export function cutChargeMet(spoiledRuns: number, runs: number, heavyOnBp: numbe
 }
 
 /** The lane-run fields `cut_charge` reads. */
-export type CutChargeRun = Pick<LaneRun, 'chargeHits' | 'chargeSpoiled' | 'scoreBp' | 'cuts'> & Partial<Pick<LaneRun, 'idle'>>;
+export type CutChargeRun = Pick<LaneRun, 'chargeHits' | 'chargeSpoiled' | 'scoreBp' | 'cuts'> & Partial<Pick<LaneRun, 'idle' | 'idleAlt'>>;
 
 /**
  * `cut_charge`'s whole reading from its runs (with the cut, and with `draw.off`): the swing and run counts, the Heavy's
@@ -374,6 +389,8 @@ export function judgeCutCharge(on: readonly CutChargeRun[], off: readonly CutCha
     cutsOff,
     idleOn: sum(on, (r) => r.idle ?? 0),
     idleOff: sum(off, (r) => r.idle ?? 0),
+    idleAltOn: sum(on, (r) => r.idleAlt ?? 0),
+    idleAltOff: sum(off, (r) => r.idleAlt ?? 0),
     verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, runs, heavyOnBp, heavyOffBp)),
   };
 }
@@ -437,9 +454,11 @@ export interface CutBrace {
   braceOffBp: number;
   cutsOn: number;
   cutsOff: number;
-  /** Units idle in contact (`LaneRun.idle`), with the cut and without (ruling 5). */
+  /** Units idle in contact (`LaneRun.idle`), with the cut and without (ruling 5), and those of them with another enemy troop in reach. */
   idleOn: number;
   idleOff: number;
+  idleAltOn: number;
+  idleAltOff: number;
   verdict: TellVerdict;
 }
 
@@ -497,6 +516,8 @@ export function cutBrace(content: CompiledContent, seeds: number = CUT_TELL_SEED
     cutsOff,
     idleOn: on.reduce((a, r) => a + r.idle, 0),
     idleOff: off.reduce((a, r) => a + r.idle, 0),
+    idleAltOn: on.reduce((a, r) => a + r.idleAlt, 0),
+    idleAltOff: off.reduce((a, r) => a + r.idleAlt, 0),
     verdict: tellVerdict(cutsOn, cutsOff, null),
   };
 }
