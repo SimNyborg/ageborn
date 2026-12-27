@@ -254,9 +254,11 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const built: ServiceChoice = { ...want };
   const warn = o.warn ?? (() => undefined);
   // The preview is dev only (PLAN section 6), and the owner preview build's (`devSwitches.ts`): the live production
-  // build never loads `sigPreview.ts`, so `contentFor` and the drops' data (their overlay and counter matrix) stay out
-  // of its bundle. The test is written out at each use, two build-time literals (not `DEV_SWITCHES` from
-  // `devSwitches.ts`): the bundler drops a dynamic import only behind a condition it sees as constant in this module.
+  // build leaves `sigPreview.ts` out, so the live game never loads `contentFor` or the drops' data (their overlay and
+  // counter matrix). The live build still emits those as an inert `drops` chunk, which only dev pages reached with
+  // `?dev=1` import (the signature effects page, and the sandbox's through `@/content/mint`). The test is written out at
+  // each use, two build-time literals (not `DEV_SWITCHES` from `devSwitches.ts`): the bundler drops a dynamic import
+  // only behind a condition it sees as constant in this module.
   const drop = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? (o.signatures ?? 0) : 0;
   const shogun = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.shogun === true;
   const preview: Preview = shogun ? { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun } : { drop, merge15: (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.merge15 === true };

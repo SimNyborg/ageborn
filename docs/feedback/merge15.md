@@ -1352,3 +1352,32 @@ Optional nits for a later push:
 2. The cut_charge and cut_brace info rows are pinned only by `startsWith('inert')`. N5g (back to the rounded `fmtNum`) and N5h (printing spoiled of chargeSwings as "of N runs") stay green. One `toContain` on the cut_charge row would hold the truncated print the decisions describe.
 3. In the bait row, the gain's points still round (`baitRowValue`'s pts uses `fmtNum`), so 1,496 to 1,499 bp would print "+15.0 points" beside a gain fail under ">= 15 points". This is the edge push 26's nit 3 fixed for cut_bait.
 4. The synthetic `baitRowValue` case pairs cutBaitVerdict "pass" with 5,999 bp, a pair the code cannot produce. A one-line comment would stop a reader taking it for a bug.
+
+## Orchestrator rulings on push 28's questions (2026-12-27)
+
+Push 28 itself is under local review (verdict to follow in this file). These answers do not wait for it.
+
+1. **War Fan and Morning Fog vs A5.7: your proposal.** War Fan becomes an assault (a charge, like Medieval's) and Morning Fog a precision tool (a Suppress), so the kit has one of each and the schema's rule stands. Keep 3.3's names and themes; only the effect families change.
+2. (Answered earlier: no tuning that the cut would redo.)
+3. **The three G2 claims that numbers cannot meet: all three proposals.**
+   - (a) Name the Foot Samurai's counters by what beats it (the Pike Pair, the Heavies, the Lineage Reciter). Keep `cut_shoot` as a reported tell of the wasted cut, not a G2 counter row.
+   - (b) Judge `cut_charge`'s Heavy against its own share without the cut (within 10 points), not against 50%. A charge into held Infantry loses in every age, so 50% was the wrong bar.
+   - (c) Give the Pike Pair the Teppo Gunner and the Pot Lobber as its counters, and drop the Heavies.
+   Change 4.1 and 4.10 of docs/design-history/item15-samurai-age.md accordingly, say in the decisions that the orchestrator ruled it (the owner approved the Samurai design and asked for the logical choice on details like these), and update the gates and tests to the new claims.
+4. **The copy pass's echoes:** rename **Tall Grass to Reed Beds**. The card is an ambush, and reeds by the terraces' stream hide standing men, which fits the scene the art round paints (6.8, 6.12). "Tall grass" is the term a player knows from another game, and our rule is that a name must belong to Ageborn. Keep War Kite and Paid in Rice.
+
+**SIM-C3 (the Draw sim kind): yours, as a separate WP2 job on this branch.** Your request (docs/requests/item15-sim-c3-draw.md) is complete enough to start. Build it behind SHOGUN in `src/sim` with integer math and seeded RNG only, the live, drop-1, drop-2 and merged hash pins and goldens unchanged with the switch off, and a sim golden of its own for the cut. Keep it in its own commits so it can be reviewed as a sim change. Once it plays, 4c, 4d and the rest of 4e can judge for real. Mind the weekly usage limit (it resets Tuesday 29 December 21:00 UTC): work in focused pushes and do not idle-poll.
+
+## merge15 push 28 (8b748f6e) (REVIEW-M15, orchestrator's local review, 2026-12-27): PASS
+
+Behind the switch: live, drop-1, drop-2 and merged pins unchanged (only the Samurai build moves, f4f0ebbb to e18fd636); the default exploits smoke is identical on the merge and its base; the only i18n change is Tall Grass's description, which no live screen shows. The tuning numbers are integers and match the decisions, and their breakpoints hold. G8 at 80 matches: mono Heavy 28.1% (base 71.3%), mono Anti-heavy 92.5% (base 0%); G2 52 of 58; `counters --check` passes and a full regeneration is byte-identical to the committed matrix. The copy pass's ten given names are within 21 letters and pinned. The SIM-C3 request is clear enough to start. Gates: both typechecks, eslint, tools/test plus src/content (1,634 tests), the full suite (11,711 tests).
+
+**Merge:** after R5 ships (it touches the bundled i18n file, and R5's candidate is in CI now).
+
+Nits, take them with your next push:
+1. The row pins depend on the values: the equality tests in shogunCutScenarios.test.ts (281-290) and shogunProxies.test.ts (117-127) run 2 seeds, where every share rounds and truncates alike, so a row rebuilt inline with the rounded print stays green. At 20 seeds (cut_charge 4,047 bp, cut_brace 6,788 bp) or 4-12 seeds for the bait row the rounded rows go red. Raise the seed count there, or pin one share that has a remainder digit.
+2. Two stale test titles in src/content/test/shogun.test.ts: line 194 "Tall Grass drops three Foot Samurai (3.3)" now asserts 2 (and the card is Reed Beds after the rename), and line 184 "scales a template card between its neighbours" now pins a Teppo the decisions call above its template.
+3. The `SHOGUN_COMMANDERS` doc comment (src/content/raw/shogun/index.ts line 49) cites a decisions entry "Item 15 copy pass" that does not exist; the entry is "Item 15 phase 4e: the first tuning pass, the copy pass and SIM-C3".
+4. docs/design-history/item15-samurai-age.md still gives the Teppo Gunner 180 HP, 40 per 2.6 s, range 230 (lines 237, 1830) and Tall Grass three Foot Samurai (lines 57, 288, 1867). Fix them with the 4.1/4.10 edit the rulings ask for.
+5. The report and decisions quote mono Heavy at "27.5% and 28.1% (the two rows)" over 80 matches. With `--matches 80 --lane-matches 80` both rows play identical jobs and read 28.1%; name each row's sample.
+6. The SIM-C3 request lists a "drawing" phase, but `DrawPhase` is ready | spent | sheathing; its summary leaves out 4.2's rule 5 (a stun on a ready troop spends the cut), the same-tick order where the cut resolves first, and "never on a fort or the base". Follow 4.2 itself when you build it.

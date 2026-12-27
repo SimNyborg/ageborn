@@ -26,7 +26,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'bronze/war_chariot': [7815168, 2635776, 1982464, 675840],
   'bronze/war_chariot@sun_chariot': [7979008, 2703360, 2031616, 694272],
   'bronze/war_elephant': [4702208, 1566720, 1220608, 401920],
-  'bronze/wooden_horse': [5720064, 1687552, 1541120, 442880],
+  'bronze/wooden_horse': [5713920, 1687552, 1456128, 442880],
   'cosmic/antimatter_rifler': [1892352, 376320, 503808, 99328],
   'cosmic/asteroid_golem': [2752512, 1265664, 727040, 326144],
   'cosmic/bio_weaver': [1388544, 322560, 384000, 86016],
