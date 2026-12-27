@@ -6964,3 +6964,19 @@ it is numbered 31.
      call `cut_shoot` a reported tell. The SIM-C3 request is marked as answered and built.
   4. The report names the Rice Steward row's sample.
   5. The War Fan's text uses a straight apostrophe.
+
+## Item 15: push 31's FIX 1 and nits (MERGE15, push 31b, 2026-12-27)
+
+- **FIX 1.** The tells test in `tools/test/shogunCutScenarios.test.ts` plays each tell once at 20 seeds and builds the
+  rows from those results with the new pure `cutTellRows` (the run's `cutTellInfoChecks` plays the tells, then calls
+  it). It also has an explicit 60 s timeout, like the other scenario tests. It takes 4.1 s alone.
+- **Nit 1.** The test checks that the run passes its seeds to every tell: at 2 seeds, `cutTellInfoChecks` gives the
+  rows of the 2-seed results. Dropping the seeds from `cutShoot` turns it red.
+- **Nit 2.** Lady Angler rises "from the reeds" (`general.angler.signature`, and the design file's lines 68, 1249 and
+  1720).
+- **Nit 3.** The design file's A5.7 template list drops the cloud family: this age keeps no cloud since the ruling.
+- **Nit 4.** The design file's lines 118 and 1587 give the Teppo Gunner's tuned numbers and mark 180 HP and 40 per 2.6
+  s as drafted.
+- **Nit 5, a correction to push 31's entry above:** Reed Beds' two samurai were fixed in "0, Summary" (line 57) and in
+  the DESIGN text's A5.7 power block (line 1867), not in "1.3 and the 5.x power table". The report's push 28 section
+  now names the samples behind 27.5% and 28.1%, and its Summary covers push 31.
