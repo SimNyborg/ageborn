@@ -6,12 +6,10 @@ import {
   buildWardrobeSummary,
   crateCard,
   foundItems,
-  pickBestUpgrade,
   pityLines,
   progressFromCollections,
   revealCards,
   wardrobePityLines,
-  type SummaryItem,
 } from '../summaryModel';
 import { DEFAULT_PITY_RULES } from '../types';
 import { crate, PITY, reveal, stack, testCatalog } from './fixtures';
@@ -53,27 +51,6 @@ describe('summary (DESIGN A10 step 8)', () => {
     expect(s.newCards).toEqual(['c']);
     expect(s.pityBefore).toEqual(r.pityBefore);
     expect(s.pityAfter).toEqual(r.pityAfter);
-  });
-
-  it('picks the best ready upgrade: rarest, then lowest level', () => {
-    const item = (card: string, rarity: SummaryItem['rarity'], level: number, ready: boolean, slot: number): SummaryItem => ({
-      key: card,
-      slot,
-      kind: 'card',
-      card,
-      skin: null,
-      rarity,
-      copies: 1,
-      foil: 'none',
-      isNew: false,
-      dust: 0,
-      firstLegendary: false,
-      sources: [0],
-      progress: { level, before: 0, after: 5, need: ready ? 5 : 9 },
-      upgradeReady: ready,
-    });
-    expect(pickBestUpgrade([item('a', 'common', 1, true, 0), item('b', 'rare', 5, true, 1), item('c', 'rare', 3, true, 2)])).toBe('c');
-    expect(pickBestUpgrade([item('a', 'epic', 1, false, 0)])).toBeNull();
   });
 
   it('computes copies bars from the collection before and after opening', () => {
@@ -122,21 +99,21 @@ describe('catalog', () => {
 });
 
 describe('summary buttons (ui-plan 4.6, UA-18)', () => {
-  it('has exactly one primary: Open next while more wait, else Done', () => {
-    expect(summaryButtons({ pending: 2, openNext: true, openAll: true, upgrade: true, fromResult: false })).toEqual({
-      primary: 'openNext',
-      secondary: ['upgrade', 'openAll', 'done'],
-    });
-    expect(summaryButtons({ pending: 0, openNext: true, openAll: true, upgrade: false, fromResult: false })).toEqual({ primary: 'done', secondary: [] });
+  it('has exactly one primary and at most one quiet button: Open next with Done while more wait, else Done alone (item 61)', () => {
+    expect(summaryButtons({ pending: 2, openNext: true, fromResult: false })).toEqual({ primary: 'openNext', secondary: 'done' });
+    expect(summaryButtons({ pending: 1, openNext: true, fromResult: false })).toEqual({ primary: 'openNext', secondary: 'done' });
+    expect(summaryButtons({ pending: 0, openNext: true, fromResult: false })).toEqual({ primary: 'done', secondary: null });
+    // no way to open more (onboarding): Done alone, whatever waits
+    expect(summaryButtons({ pending: 3, openNext: false, fromResult: false })).toEqual({ primary: 'done', secondary: null });
   });
 
-  it('opened from the Result, the primary continues the Result path and never offers more capsules', () => {
-    expect(summaryButtons({ pending: 3, openNext: true, openAll: true, upgrade: true, fromResult: true })).toEqual({ primary: 'done', secondary: ['upgrade'] });
-    // Bug hunt 2026-10-01: from the Result, the other way on (Home) is a secondary.
-    expect(summaryButtons({ pending: 0, openNext: false, openAll: false, upgrade: true, fromResult: true, alt: true })).toEqual({ primary: 'done', secondary: ['upgrade', 'alt'] });
+  it('opened from the Result, the primary continues the Result path, Home is the one quiet button, and no more capsules are offered', () => {
+    expect(summaryButtons({ pending: 3, openNext: true, fromResult: true })).toEqual({ primary: 'done', secondary: null });
+    expect(summaryButtons({ pending: 0, openNext: false, fromResult: true, alt: true })).toEqual({ primary: 'done', secondary: 'alt' });
+    expect(summaryButtons({ pending: 4, openNext: true, fromResult: true, alt: true })).toEqual({ primary: 'done', secondary: 'alt' });
   });
 
-  it('copies never read over-full: a full bar says Upgrade ready', () => {
+  it('copies never read over-full: a full bar caps and turns ready', () => {
     expect(copiesText(8, 10)).toBe('8/10');
     expect(copiesText(10, 10)).toBeNull();
     expect(copiesText(5, 2)).toBeNull();

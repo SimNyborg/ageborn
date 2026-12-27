@@ -19,7 +19,7 @@ import { boardUrlFromBuild } from '../board/config';
 import { attachActivity } from '../stopping';
 import { takeAbandonNotice } from '../abandon';
 import { ReplayScreen } from '../screens/replay/ReplayScreen';
-import { resultActionKey, resultPathAfterCapsule } from '@/ui/screens/result/ResultScreen';
+import { resultActionKey, resultPathAfterCapsule, resultStaysAfterCapsule } from '@/ui/screens/result/ResultScreen';
 import { firstUpgradePending, pendingUnlock } from '@/ui/screens/model/warPath';
 import { isMetaRules } from '../uiServices';
 import { AgeDialog } from './AgeDialog';
@@ -57,7 +57,6 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const ui = p.ui;
     const shows = p.shows;
     const content = ui.services.content;
-    const commit = (next: typeof save) => ui.controller.setSave(next, { immediate: true });
     const onboarding = show.kind === 'capsules' && show.onboarding !== null;
     const onboardingStep = show.kind === 'capsules' ? show.onboarding : null;
     // Opened from the Result: the summary's primary continues the Result's path (ui-plan 2.5).
@@ -103,21 +102,15 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
                 },
               }
             : {})}
-          onEquip={(card) => {
-            const s = ui.controller.save.peek();
-            if (s) commit(m.equipNow(s, card, content));
-          }}
-          onEquipSkin={(skin) => {
-            const s = ui.controller.save.peek();
-            const target = asContent(content).skins[skin]?.target;
-            if (!s || !target) return;
-            const res = m.equipSkin(s, target, skin, content);
-            if (res.ok) commit(res.value);
-          }}
           {...(p.meta && !onboarding
             ? {
-                onUpgrade: (card) => {
+                // Item 61: a card's tile in the summary opens its card detail, where Upgrade and Use live. Coming
+                // back from it shows the Result again when the capsule came from one, instead of the Result going
+                // on to its next battle by itself.
+                onOpenCard: (card) => {
+                  if (path !== null && top?.id === 'result') resultStaysAfterCapsule(top.info);
                   shows.done();
+                  ui.services.audio.music.setCue('music.menu', { fadeMs: 600 });
                   p.meta?.router.go({ id: 'cardDetail', card });
                 },
               }

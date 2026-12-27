@@ -174,6 +174,14 @@ export function LevelBadgeView(p: {
  */
 const OPENED_HERE = new WeakSet<object>();
 
+/**
+ * The capsule summary was left for a card's detail (item 61: a tap on a card's tile) instead of being closed: when
+ * the player comes back, the Result shows again (its next battle one tap away) instead of going on by itself.
+ */
+export function resultStaysAfterCapsule(info: object): void {
+  OPENED_HERE.delete(info);
+}
+
 /** The Result's path after its capsule: what the summary's primary does and says (2.5, 4.9). */
 export function resultPathAfterCapsule(info: { input: { mode: string; outcome: { winner: 0 | 1 | null }; mySide: 0 | 1 }; daily?: unknown; card?: unknown }): ResultActionId {
   const outcome = info.input.outcome.winner === null ? 'draw' : info.input.outcome.winner === info.input.mySide ? 'win' : 'loss';

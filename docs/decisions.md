@@ -7041,3 +7041,52 @@ it is numbered 31.
      `hit.draw`, no spoil). A mutation that refuses the cut only on a fort turns it red.
   3. `cutSpoil` scans the impact list from 0 and `impacts.ts` has no module-level index any more. That is the same
      scan: the cuts sit at the front of the list and are never dropped.
+
+## Item 61: the capsule summary, simplified (2026-12-27)
+
+The owner, on a phone screenshot of a Silver Capsule's summary (five tiles with NEW, a count, a copies bar, an
+"UPGRADE READY" pill and on three of them "Equip now" or "Equipped", and four buttons under them: Upgrade, Open all (2),
+Done, Open next (2)): "I denne menu skal der ikke være så mange knapper, det er for kompliceret. Husk nu at alt
+interface skal være så simpelt og brugervenlige som muligt." (There should not be so many buttons in this menu, it is
+too complicated. Remember that all interface must be as simple and user-friendly as possible.) This replaces DESIGN
+A3's "the summary offers Equip now for a new card" and the Upgrade and Open all actions of A10 step 8 and ui-plan 4.6.
+
+- **One primary, at most one quiet button** (`summaryButtons`). From the Capsules tab: "Open next (N)" while capsules
+  wait, with "Done" as a quiet text button beside it; the last capsule shows "Done" alone. From the Result: the Result's
+  own path ("Continue", "Next battle") with "Home" as the quiet one, as before. The quiet button is plain parchment
+  text (`.btnText`): no face and no rim, a full 48 px target with a soft plate on press, so the gold primary is the only
+  thing in the row that reads as a button.
+- **Upgrade and Open all left the summary.** Opening many capsules stays quick: the Capsules tab keeps "Open all (N)"
+  (one show, one summary), and the show's Skip is there from its first step. Measured on the production build
+  (Chromium, software WebGL, 844 x 390): 30 Gold capsules that climb from Clay, opened one by one with Open next and
+  Skip, took 1.05 s each on average (Skip showed 0.63-0.90 s after Open next, the summary 0.3 s after Skip; 33 s and
+  2 taps a capsule for all 30); Open all on the tab took 3.1 s to its summary ("30 capsules opened"). So Open next does
+  not skip the reveal on its own: the reveal is the point of a capsule, and the fast ways exist.
+- **No buttons or pills on the tiles.** "Equip now", "Equipped" and the "UPGRADE READY" ribbon are gone. The tile keeps
+  what the reveal is about: the portrait, the name, NEW, the count, the foil note and the copies bar. A full bar turns
+  green and, once upgrades have been taught (2.6), a small green up arrow (the ink rim, a white arrow; `role="img"`
+  with the "Upgrade ready" label for screen readers) pops onto its end after the tile lands; no words. The bars of a
+  row line up at the tiles' feet. The tiles grew a little (92 px portraits on desktop, 64 px on phones; five still fit
+  one row beside the pity panel at 844 x 390).
+- **A card's tile opens its card detail** (`onOpenCard`, the old Upgrade jump), where Upgrade and Use live; the whole
+  tile is the target (a `<button>`, lift on hover, press on tap, the keyboard frame under `data-kbd`). Skin tiles and
+  found items stay pictures, and onboarding capsules have no jump (as before for Upgrade). The jump now also sets the
+  menu music (the capsule room music used to play on into the card detail). From a Result, the Result no longer goes
+  on by itself when the player comes back from the card (`resultStaysAfterCapsule`): it shows again with its next
+  battle one tap away. Before, Back from the summary's Upgrade continued the Result's path at once (Home or the next
+  battle) without showing it.
+- **New cards still reach the player.** Opening already puts a new card into an empty slot of its age (FTUE audit #7,
+  `fillEmptySlot`), and every new card carries `collection[card].isNew`, which Army shows as the New label on its tile
+  in the loadout row and in the pool (NEW cards first within a group) until its card detail is opened (`markSeen`). Checked in the production build: after a capsule with Sabertooth, Boulder Hurler and Scorpion, the Army tab
+  showed New on the first two in Stone and on Scorpion in Bronze. Equip now's other job, replacing a card when no slot
+  is empty, is Use on the card detail (the same A3 rule).
+- **The Guarantees panel stays** (pillar 4: pity counters are always visible; A6.5: the summary shows the updated
+  counters, and the changed ones pulse). It carries no buttons on the summary: its Odds chip sat under the summary's
+  scrim there and could not be pressed, so it is hidden while the summary shows (the odds stay one tap away during the
+  show and on the Capsules tab). It does not move behind the chip on phones: the counters are the honest part of the
+  reveal, it is already dimmed by the scrim, and it does not crowd the grid (five tiles fit one row beside it).
+- **Code.** `SummaryActions` loses `onEquip`, `onEquipSkin`, `onUpgrade`, `onOpenAll`, `isEquipped` and
+  `equippedNote` and gains `onOpenCard`; `summaryButtons` returns one secondary or null; `barFull` names the full bar;
+  the summary model loses `bestUpgrade` (`pickBestUpgrade`). Strings removed: `capsule.summary.equip`, `.upgrade`,
+  `.equipped`, `.openAll`, and `app.equippedFor`. Tests: `summaryTiles.test.tsx` (no buttons or pills on the tiles, the
+  arrow and its taught gate, the tile jump, one primary and at most one quiet button in each case), `summaryModel.test.ts`.

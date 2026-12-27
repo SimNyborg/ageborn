@@ -1,11 +1,13 @@
 /**
- * The summary (DESIGN A10 step 8, ui-plan 4.6; fixes UA-18): a grid of everything, new items
- * highlighted, the Amber total, the updated pity counters (in the panel above), Equip now per new
- * card ("Equipped" is a flat state pill, not a grey button), copies bars that never read "5/2" (an
- * over-full bar caps and says "Upgrade ready"), and exactly one primary at the right
- * ({@link summaryButtons}): the Result's own path when the capsule was opened from the Result
- * (`doneLabel`: "Continue" or "Next battle"), else "Open next (N)" while more wait, else "Done".
- * Upgrade, Open all and Done (when it is not the primary) are secondary.
+ * The summary (DESIGN A10 step 8, ui-plan 4.6; fixes UA-18; simplified by owner item 61): a grid of everything,
+ * new items highlighted, the Amber total, the updated pity counters (in the panel beside it), and copies bars that
+ * never read "5/2" (an over-full bar caps, turns the ready green and grows a small up arrow at its end once upgrades
+ * have been taught). The tiles carry no buttons (item 61: "not so many buttons, as simple as possible"): a card's
+ * tile is itself the way to its card detail, where Upgrade and Use live, when the app offers that
+ * ({@link SummaryActions.onOpenCard}). Under the grid sits exactly one primary at the right and at most one quiet
+ * text button beside it ({@link summaryButtons}): the Result's own path when the capsule was opened from the Result
+ * (`doneLabel`: "Continue" or "Next battle", with "Home" as the quiet one), else "Open next (N)" while more wait
+ * (with "Done" as the quiet one), else "Done" alone.
  *
  * Found collection items (A18.9.4, PLAN 2a) land first, before the cards, as picture tiles: the item's art on
  * its rarity frame, its name, what it is ("Sky", "Base skin · Stone Age") and NEW, or the Dust a
@@ -103,23 +105,16 @@ export function foundBurstAt(delayMs: number, level: Exclude<BurstLevel, 'rare'>
 }
 
 export interface SummaryActions {
-  onEquip?: (card: CardId) => void;
-  onEquipSkin?: (skin: SkinId) => void;
-  onUpgrade?: (card: CardId) => void;
+  /**
+   * Tapping a card's tile opens that card's detail, where Upgrade and Use live (item 61: the tiles carry no
+   * buttons of their own). Without it (onboarding, tests) the tiles are pictures only.
+   */
+  onOpenCard?: (card: CardId) => void;
   onOpenNext?: () => void;
-  /** "Open all (N)": every waiting capsule at once (A10 Rules). Shown when 2 or more wait. */
-  onOpenAll?: () => void;
   onDone: () => void;
   /** Capsules still waiting after this one ("Open next (N)"). */
   pendingCount?: number;
-  /** Already in the active War Plan (the first Starter Capsule equips its NEW card, A8): shows "Equipped". */
-  isEquipped?: (card: CardId) => boolean;
-  /**
-   * When an equipped card sits in the army of an age the player has not reached yet, the honest
-   * label for it ("In the Bronze Age army"); null keeps "Equipped".
-   */
-  equippedNote?: (card: CardId) => string | null;
-  /** False until upgrades have been taught (2.6): no "Upgrade ready" ribbons before that. Default true. */
+  /** False until upgrades have been taught (2.6): no up arrow on a full bar before that. Default true. */
   upgradesTaught?: boolean;
   /**
    * Set when the capsule was opened from the Result: the label of the Result's own path ("Continue",
@@ -127,31 +122,31 @@ export interface SummaryActions {
    */
   doneLabel?: string;
   /**
-   * Opened from the Result: the other way on, as a secondary (bug hunt 2026-10-01: Home was missing).
+   * Opened from the Result: the other way on, as the quiet button (bug hunt 2026-10-01: Home was missing).
    * Normally "Home" beside "Next battle"; while a Home unlock waits the app swaps them (FTUE audit #3).
    */
   altLabel?: string;
   onAlt?: () => void;
 }
 
-export type SummaryButton = 'upgrade' | 'openNext' | 'openAll' | 'done' | 'alt';
+export type SummaryButton = 'openNext' | 'done' | 'alt';
 
-/** The summary's buttons: exactly one primary (ui-plan 4.6, U1), the rest secondary. */
-export function summaryButtons(o: { pending: number; openNext: boolean; openAll: boolean; upgrade: boolean; fromResult: boolean; alt?: boolean }): {
+/**
+ * The summary's buttons (item 61, ui-plan 4.6, U1): exactly one primary and at most one quiet text button.
+ * Opened from the Result: the Result's path, with its other way on ("Home") as the quiet one. From the Capsules
+ * tab: "Open next (N)" while capsules wait, with "Done" as the quiet one, else "Done" alone. Opening many at once
+ * stays one tap away on the Capsules tab ("Open all"), not here.
+ */
+export function summaryButtons(o: { pending: number; openNext: boolean; fromResult: boolean; alt?: boolean }): {
   primary: SummaryButton;
-  secondary: SummaryButton[];
+  secondary: SummaryButton | null;
 } {
-  const canNext = o.pending > 0 && o.openNext && !o.fromResult;
-  const primary: SummaryButton = canNext ? 'openNext' : 'done';
-  const secondary: SummaryButton[] = [];
-  if (o.upgrade) secondary.push('upgrade');
-  if (o.pending > 1 && o.openAll && !o.fromResult) secondary.push('openAll');
-  if (o.fromResult && o.alt) secondary.push('alt');
-  if (primary !== 'done') secondary.push('done');
-  return { primary, secondary };
+  if (o.fromResult) return { primary: 'done', secondary: o.alt ? 'alt' : null };
+  if (o.pending > 0 && o.openNext) return { primary: 'openNext', secondary: 'done' };
+  return { primary: 'done', secondary: null };
 }
 
-/** Copies text that never over-fills: "8/10", or null when the bar is full (it then caps at "10/10" and "Upgrade ready" shows). */
+/** Copies text that never over-fills: "8/10", or null when the bar is full (it then caps at "10/10" and turns ready). */
 export function copiesText(after: number, need: number): string | null {
   return after >= need ? null : `${after}/${need}`;
 }
@@ -186,29 +181,32 @@ function initials(name: string): string {
   return ((w[0]?.[0] ?? '?') + (w[1]?.[0] ?? '')).toUpperCase();
 }
 
+/** A card's copies bar is full: the card can level up with what it holds (A10 step 7). */
+export function barFull(item: Pick<SummaryItem, 'progress' | 'upgradeReady'>): boolean {
+  const pr = item.progress;
+  return pr !== null && pr.need !== null && (item.upgradeReady || copiesText(pr.after, pr.need) === null);
+}
+
 function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18n; catalog: CapsuleCatalog; actions: SummaryActions }) {
   const { item, i18n, catalog } = p;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const url = usePortrait(p.art, item.card, item.skin, item.foil);
-  const [equipped, setEquipped] = useState(() => item.kind === 'card' && p.actions.isEquipped?.(item.card) === true);
   const name = item.kind === 'skin' && item.skin ? t(catalog.skin(item.skin).nameKey) : t(catalog.card(item.card).nameKey);
   const color = RARITY_COLORS[item.rarity];
   const pr = item.progress;
-  const note = item.kind === 'card' ? (p.actions.equippedNote?.(item.card) ?? null) : null;
-  const canEquip = item.isNew && ((item.kind === 'card' && p.actions.onEquip) || (item.kind === 'skin' && item.skin && p.actions.onEquipSkin));
+  const full = barFull(item);
+  // The up arrow says "this card can level up" once upgrades have been taught (2.6); before that the bar is only full.
+  const ready = full && p.actions.upgradesTaught !== false;
+  const openCard = p.actions.onOpenCard;
+  const tap = item.kind === 'card' && openCard ? () => openCard(item.card) : null;
   const style = {
     '--rarity': cssHex(color),
     '--rarity-dim': cssHex(shade(color, -0.55)),
     '--delay': `${Math.min(900, p.index * 45)}ms`,
   } as Record<string, string>;
-  const equip = () => {
-    if (item.kind === 'card') p.actions.onEquip?.(item.card);
-    else if (item.skin) p.actions.onEquipSkin?.(item.skin);
-    setEquipped(true);
-  };
-  return (
-    <div class={`${css.item} ${item.isNew ? css.itemNew : ''}`} style={style} data-testid="capsule-summary-item" data-card={item.card}>
-      <div class={css.badges}>
+  const body = (
+    <>
+      <span class={css.badges}>
         {item.isNew ? (
           <span class={css.badge} data-tag="">
             {t('capsule.new')}
@@ -221,39 +219,43 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
           <span />
         )}
         {item.kind === 'card' && item.copies > 0 ? <span class={css.badgeCount} data-tag="">{t('capsule.copiesTimes', { n: item.copies })}</span> : null}
-      </div>
-      <div class={css.portrait}>{url ? <img src={url} alt="" draggable={false} /> : initials(name)}</div>
-      <div class={css.itemName}>{name}</div>
-      {item.kind === 'skin' && item.skin ? <div class={css.itemSub}>{skinTarget(catalog, item.skin, t)}</div> : null}
+      </span>
+      <span class={css.portrait}>{url ? <img src={url} alt="" draggable={false} /> : initials(name)}</span>
+      <span class={css.itemName}>{name}</span>
+      {item.kind === 'skin' && item.skin ? <span class={css.itemSub}>{skinTarget(catalog, item.skin, t)}</span> : null}
       {item.foil !== 'none' ? <span class={css.foil} data-tag="">{t('capsule.foilUnlocked', { foil: t(`foil.${item.foil}.name`) })}</span> : null}
       {item.dust > 0 ? (
         // A6.6 surplus rule: copies beyond what max level needs turned into Dust; the bar shows the copies kept.
         <span class={css.dust}>{t(item.kind === 'card' && pr && pr.need !== null ? 'capsule.dustSpare' : 'capsule.dustPlus', { n: item.dust })}</span>
       ) : null}
       {pr && pr.need !== null ? (
-        <div class={`${css.bar} ${item.upgradeReady || pr.after >= pr.need ? css.barReady : ''}`}>
-          <div class={css.barFill} style={{ width: `${Math.min(100, Math.round((pr.after / Math.max(1, pr.need)) * 100))}%` }} />
-          <div class={css.barText} data-tag="">{t('capsule.copiesOf', { have: Math.min(pr.after, pr.need), need: pr.need })}</div>
-        </div>
+        <span class={`${css.bar} ${full ? css.barReady : ''}`} data-testid="capsule-summary-bar">
+          <span class={css.barTrack}>
+            <span class={css.barFill} style={{ width: `${Math.min(100, Math.round((pr.after / Math.max(1, pr.need)) * 100))}%` }} />
+            <span class={css.barText} data-tag="">
+              {t('capsule.copiesOf', { have: Math.min(pr.after, pr.need), need: pr.need })}
+            </span>
+          </span>
+          {ready ? <span class={css.barUp} role="img" aria-label={t('capsule.upgradeReady')} data-testid="capsule-ready" /> : null}
+        </span>
       ) : pr && pr.need === null ? (
-        <div class={css.bar}>
-          <div class={css.barText}>{t('capsule.max')}</div>
-        </div>
-      ) : null}
-      {p.actions.upgradesTaught !== false && (item.upgradeReady || (pr && pr.need !== null && copiesText(pr.after, pr.need) === null)) ? (
-        <span class={css.ready} data-tag="">
-          {t('capsule.upgradeReady')}
+        <span class={css.bar}>
+          <span class={css.barTrack}>
+            <span class={css.barText}>{t('capsule.max')}</span>
+          </span>
         </span>
       ) : null}
-      {canEquip && equipped ? (
-        <span class={`${css.equippedPill} ${note ? css.equippedLater : ''}`} data-testid="capsule-equipped">
-          {note ?? t('capsule.summary.equipped')}
-        </span>
-      ) : canEquip ? (
-        <button class={css.equip} type="button" onClick={equip} data-testid="capsule-equip">
-          {t('capsule.summary.equip')}
-        </button>
-      ) : null}
+    </>
+  );
+  const cls = `${css.item} ${item.isNew ? css.itemNew : ''}`;
+  // A card's tile is the way to its card detail (item 61): the whole tile is the target, so no button sits on it.
+  return tap ? (
+    <button type="button" class={`${cls} ${css.itemTap}`} style={style} onClick={tap} data-testid="capsule-summary-item" data-card={item.card}>
+      {body}
+    </button>
+  ) : (
+    <div class={cls} style={style} data-testid="capsule-summary-item" data-card={item.card}>
+      {body}
     </div>
   );
 }
@@ -396,31 +398,18 @@ export function SummaryPanel(p: { model: SummaryModel; art: ArtProvider; i18n: I
             const b = summaryButtons({
               pending,
               openNext: !!actions.onOpenNext,
-              openAll: !!actions.onOpenAll,
-              upgrade: !!(model.bestUpgrade && actions.onUpgrade),
               fromResult: !!actions.doneLabel,
               alt: !!(actions.altLabel && actions.onAlt),
             });
             const one = (k: SummaryButton, primary: boolean) => {
-              const cls = primary ? css.btn : css.btnGhost;
+              // The one primary is the gold button; the other way on is a quiet text button (item 61).
+              const cls = primary ? css.btn : css.btnText;
               const extra = primary ? { 'data-primary': '', autoFocus: true } : {};
               switch (k) {
-                case 'upgrade':
-                  return (
-                    <button key={k} class={cls} type="button" onClick={() => model.bestUpgrade && actions.onUpgrade?.(model.bestUpgrade)} data-testid="capsule-upgrade" {...extra}>
-                      {t('capsule.summary.upgrade')}
-                    </button>
-                  );
                 case 'openNext':
                   return (
                     <button key={k} class={cls} type="button" onClick={() => actions.onOpenNext?.()} data-testid="capsule-open-next" {...extra}>
                       {t('capsule.summary.openNext', { n: pending })}
-                    </button>
-                  );
-                case 'openAll':
-                  return (
-                    <button key={k} class={cls} type="button" onClick={() => actions.onOpenAll?.()} data-testid="capsule-open-all" {...extra}>
-                      {t('capsule.summary.openAll', { n: pending })}
                     </button>
                   );
                 case 'alt':
@@ -439,7 +428,7 @@ export function SummaryPanel(p: { model: SummaryModel; art: ArtProvider; i18n: I
             };
             return (
               <>
-                {b.secondary.map((k) => one(k, false))}
+                {b.secondary ? one(b.secondary, false) : null}
                 {one(b.primary, true)}
               </>
             );

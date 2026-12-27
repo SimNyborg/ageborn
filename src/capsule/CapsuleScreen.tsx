@@ -352,7 +352,10 @@ function ShowScreen(p: ShowScreenProps) {
         {/* A Starter Capsule keeps to its cards (review: the guarantees box competed with them; FTUE audit
             2026-10-01 #8: during the show too, where only the Odds button stays, A15.3). Its contents are
             scripted; the guarantees show on every later capsule and in the Capsules tab. */}
-        {pity.length > 0 && !(inSummary && p.scripted) ? <PityPanel lines={p.scripted ? [] : pity} t={t} onShowOdds={showOdds} oddsOnly={p.scripted} /> : <span />}
+        {/* Item 61: on the summary the panel keeps its updated counters (A6.5, pillar 4) but not its Odds chip, which sat
+            under the summary's scrim there and could not be pressed; the odds stay one tap away during the show and on
+            the Capsules tab. */}
+        {pity.length > 0 && !(inSummary && p.scripted) ? <PityPanel lines={p.scripted ? [] : pity} t={t} onShowOdds={inSummary ? undefined : showOdds} oddsOnly={p.scripted} /> : <span />}
         {opened && !inSummary && (amber > 0 || (dust > 0 && p.plan.mode === 'wardrobe')) ? <Counter value={amber > 0 ? amber : dust} dust={amber === 0} run={opened} delayMs={pourDelay} label={t(amber > 0 ? 'capsule.amber' : 'capsule.dust')} /> : null}
       </div>
       {p.kindLabel && !inSummary ? (
@@ -419,14 +422,9 @@ function ShowScreen(p: ShowScreenProps) {
           title={p.title}
           actions={{
             onDone: p.onDone,
-            ...(p.onEquip ? { onEquip: p.onEquip } : {}),
-            ...(p.onEquipSkin ? { onEquipSkin: p.onEquipSkin } : {}),
-            ...(p.onUpgrade ? { onUpgrade: p.onUpgrade } : {}),
+            ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
             ...(p.onOpenNext ? { onOpenNext: p.onOpenNext } : {}),
-            ...(p.onOpenAll ? { onOpenAll: p.onOpenAll } : {}),
             ...(p.pendingCount !== undefined ? { pendingCount: p.pendingCount } : {}),
-            ...(p.isEquipped ? { isEquipped: p.isEquipped } : {}),
-            ...(p.equippedNote ? { equippedNote: p.equippedNote } : {}),
             ...(p.upgradesTaught !== undefined ? { upgradesTaught: p.upgradesTaught } : {}),
             ...(p.doneLabel ? { doneLabel: p.doneLabel } : {}),
             ...(p.altLabel && p.onAlt ? { altLabel: p.altLabel, onAlt: p.onAlt } : {}),

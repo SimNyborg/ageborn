@@ -8,13 +8,12 @@
  */
 import type { Application } from 'pixi.js';
 import { useEffect, useMemo } from 'preact/hooks';
-import type { CardId, CompiledContent, SaveDoc, SkinId } from '@/contracts';
+import type { CardId, CompiledContent, SaveDoc } from '@/contracts';
 import { CapsuleScreen, WardrobeScreen, createCatalog, type ShowSettings } from '@/capsule';
 import { asContent } from '@/content';
 import { OddsSheet } from '@/ui/components/OddsSheet';
 import { oddsModel } from '@/ui/components/oddsModel';
 import { UiKitContext, type UiKit } from '@/ui/components/kit';
-import { reachedAges } from '@/ui/screens/model/plan';
 import { upgradesTaught } from '@/ui/screens/model/warPath';
 import type { ArtProvider, AudioService } from '@/contracts';
 import '@/ui/theme.css';
@@ -31,14 +30,14 @@ export interface CapsuleHostProps {
   content: CompiledContent;
   save: SaveDoc;
   t: (key: string, params?: Record<string, string | number>) => string;
-  /** Equip now (A3): the card into its age's loadout of the active plan. */
-  onEquip?: (card: CardId) => void;
-  onEquipSkin?: (skin: SkinId) => void;
-  /** Upgrade: opens the best ready upgrade (the card detail). Hidden when absent. */
-  onUpgrade?: (card: CardId) => void;
+  /**
+   * A card's tile in the summary opens its card detail, where Upgrade and Use live (item 61: the summary's tiles
+   * carry no buttons). The tiles are pictures only when absent (onboarding).
+   */
+  onOpenCard?: (card: CardId) => void;
   /** The summary was closed. */
   onDone: (record: ShowRecord) => void;
-  /** Offer "Open next" and "Open all" (not during onboarding). */
+  /** Offer "Open next" (not during onboarding). "Open all" lives on the Capsules tab (item 61). */
   allowMore: boolean;
   /**
    * Opened from the Result: the label of the Result's own path ("Continue", "Next battle"); the
@@ -83,16 +82,7 @@ export function CapsuleHost(p: CapsuleHostProps) {
   // The narrator (queue item 39) hears the show's states and cues (the guided tap, a first Legendary); it stops with the show.
   const voice = useMemo(() => p.narration?.capsule(r, p.save) ?? null, [r]);
   useEffect(() => () => voice?.end(), [voice]);
-  const plan = p.save.warPlans[p.save.activePlan];
-  const isEquipped = (card: CardId) =>
-    !!plan && Object.values(plan.loadouts).some((l) => l.units.includes(card) || l.turrets.includes(card) || l.powers.home === card || l.powers.field === card);
-  // Equipped into the army of an age not reached yet: say where, never a plain "Equipped" (U15).
-  const reached = new Set(reachedAges(p.save, c));
-  const equippedNote = (card: CardId): string | null => {
-    const age = (c.units[card] ?? c.turrets[card])?.age;
-    return age && !reached.has(age) ? p.t('app.equippedFor', { age: p.t(`warPath.regionShort.${age}`) }) : null;
-  };
-  // 2.6: "Upgrade ready" appears once the onboarding's forced upgrade has taught upgrades.
+  // 2.6: a full bar's up arrow appears once the onboarding's forced upgrade has taught upgrades.
   const taught = upgradesTaught(p.save);
   const pending = p.allowMore ? p.save.capsules.pending.length : 0;
   const common = {
@@ -104,8 +94,6 @@ export function CapsuleHost(p: CapsuleHostProps) {
     settings: showSettings(p.save),
     oddsSheet,
     ...(voice ? { onState: voice.state, onCue: voice.cue } : {}),
-    isEquipped,
-    equippedNote,
     upgradesTaught: taught,
     onDone: done,
     ...(p.doneLabel ? { doneLabel: p.doneLabel } : {}),
@@ -118,9 +106,7 @@ export function CapsuleHost(p: CapsuleHostProps) {
           },
         }
       : {}),
-    ...(p.onEquip ? { onEquip: p.onEquip } : {}),
-    ...(p.onEquipSkin ? { onEquipSkin: p.onEquipSkin } : {}),
-    ...(p.onUpgrade ? { onUpgrade: p.onUpgrade } : {}),
+    ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
   };
   if (r.kind === 'wardrobe') {
     return (
@@ -144,10 +130,6 @@ export function CapsuleHost(p: CapsuleHostProps) {
               onOpenNext: () => {
                 p.shows.done();
                 p.shows.openNext();
-              },
-              onOpenAll: () => {
-                p.shows.done();
-                p.shows.openAll();
               },
             }
           : {})}
