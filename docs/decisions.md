@@ -6777,3 +6777,53 @@ picked where the cut can only make things worse for the counter side, or does no
 - **SIM-C3** (the Draw sim kind) has no request, track or brief. Its preconditions hold on `main-ipy06f`: M0's slots
   and the `draw` contract, and SIM-A3's and SIM-B3's modules (K3a, K3b). `docs/requests/item15-sim-c3-draw.md` asks
   the orchestrator to start it, or to give it to this branch as a separate WP2 job, and lists what waits on it.
+
+## Item 15: the orchestrator's rulings on push 28, and push 28's nits (MERGE15; 2026-12-27)
+
+The orchestrator ruled on push 28's four questions (feedback 4ea3e99b). The owner approved the Samurai design and asked
+for the logical choice on details like these, so these are the orchestrator's rulings, not the owner's. All behind
+`SHOGUN_LIVE`; the live, drop-1, drop-2 and merged hashes do not move.
+
+- **A5.7's Field template holds (question 1).** The War Fan is now the kit's assault: a `stampede` charge (three
+  riders, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only, cap 5; 100 gold,
+  40 s). That is Knights' Charge's shape one age on: per unit at most 200, 83% of the Foot Samurai and 22% of the
+  Stirrup Spear (Knights' Charge: 90, 83% and 24%). Morning Fog is now the precision tool: a Suppress (every enemy mount
+  starts no turret attack for 5 s; the front must be at p 1,370 or further), with Undermine's numbers (125 gold, 60 s)
+  until a tuning pass measures it. 3.3's names and themes stay: the fan signals the charge, and the river fog blinds the
+  wall. Morning Fog's text keeps "as the chronicles tell it". The schema's findings for the age are now none, and the
+  test that expected the three A5.7 findings expects an empty list. The War Fan uses `pw_knights` until the audio
+  round makes `pw_war_fan`. Not measured yet: the two powers' G7 rows.
+- **The three G2 claims (question 3).**
+  - (a) The Foot Samurai's named counters are what beats it: the Pike Pair (`draw_reach`, 79.7%), the Stirrup Spear
+    (80.0%), the Gate Mallet (71.6%) and the Lineage Reciter (75.4%), measured with the cut inert. The two Heavies will
+    lose some of that once the cut fires; 4.2 sized the cut so that a Heavy still wins at equal gold. `cut_shoot` is
+    now a reported info row (`info.shogun.cut_shoot`, the age's starter shooter, the Whistle Archer, behind a screen),
+    not a G2 row.
+  - (b) `cut_charge` passes when every charge swing is spoiled in at least 95% of the runs and the Heavy's score with
+    the cut is at least its score without the cut minus 10 points (`CUT_CHARGE_HEAVY_DROP_MAX_BP`, 1,000 bp). It no
+    longer needs the Heavy above 50%.
+  - (c) **The ruling's Teppo Gunner is replaced by the Far Shot, and this corrects push 28.** Push 28's question said
+    the Teppo Gunner and the Pot Lobber "already beat" the Pike Pair. That was wrong for the Teppo: on the tuned matrix
+    it scores 35.1% against the Pike Pair (pierce 2 meets a two-body squad, but at half damage to light troops). The
+    cards that beat the Pike Pair at equal gold are the Wound Doctor (a support, not a counter), the Far Shot (88.9%),
+    the Castle Lord (70.9%), the Pot Lobber (62.7%) and the Rice Steward (62.5%). The Pike Pair's counters are
+    therefore the Pot Lobber and the Far Shot. Both hit the pair from afar, which is how a player answers pikes. Naming
+    the Teppo would have left a G2 row failing at 35%. The orchestrator can still rule otherwise.
+  - The cards' weak lines say the same, and 4.1 and 4.10 of `item15-samurai-age.md` are edited to match.
+- **Tall Grass is renamed Reed Beds (question 4).** The id moves from `tall_grass` to `reed_beds` too (save step, AI
+  plans, Lady Angler's plan, tests), so that no identifier carries the old name. Nothing live ever held it. The card
+  text now reads "rise from the reeds". War Kite and Paid in Rice stay.
+- **Push 28's nits.**
+  1. The info-row equality tests now run at the default seeds (12 for the bait row, 20 for `cut_charge` and
+     `cut_brace`), where a printed share has a remainder digit. Each test also asserts that at least one printed share
+     rounds differently from its truncation, so the test can tell a rounded print from the truncated one.
+  2. The two stale test titles in `shogun.test.ts` now say what they pin.
+  3. The `SHOGUN_COMMANDERS` comment names the real decisions entry.
+  4. `item15-samurai-age.md` gives the Teppo Gunner's tuned numbers (280 HP, 55 per 2.0 s, range 200) and Reed Beds'
+     two Foot Samurai, with the drafted values named.
+  5. **A correction to push 28's entry above:** the lane rows' samples. With `--lane-matches 80` (and the default
+     `--matches`), "Mono Heavy spam vs tier VII" read 27.5% (22 of 80 matches) and "Mono Heavy vs tier 7" 28.1% (18
+     of 64). The review's run with `--matches 80 --lane-matches 80` plays both rows on the
+     same jobs, and both read 28.1%.
+  6. The SIM-C3 request now follows 4.2: `DrawPhase` is ready, spent or sheathing; a stun on a ready troop spends the
+     cut; the cut resolves first on the same tick; it never fires at a fort or the base.
