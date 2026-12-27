@@ -396,6 +396,11 @@ def _idle(f):
     # item 57 C4 (the idle_v3 keys on the idle.medium table): the hull settles on its axles with the crew's breath,
     # the neck nodding a beat behind; on the second breath a hatch creaks open (keys 3-4) and the spearman peeks out
     # and blinks (key 4), the tail swaying a beat behind
+    if f == 0:
+        # key 0 is the shipped rest pose: the hatch spearmen's jab opens on it and shares its pixels, so the jab keeps
+        # its shipped frames and `nose` tip (push 17 fix 1); the hull moves under a lu between the two, the breath
+        # reads from the neck, the tail and the hatch
+        return _idle_v1(0)
     c, sh, _ = M.IDLE_V3_KEYS[f]
     op = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
     pose = merge({"hull": dict(squash(-0.012 * c), z=-0.5 * c, r=0.4 * sh), "neck": {"r": -1.5 * c + 1.0 * sh},
@@ -510,15 +515,27 @@ def _attack_b():
 
 
 # -- attack_alt: the hatch spearmen's own attack (ANIM_SPEC R3), played while the horse stands -------
-# the horse holds idle pose 0; both hatches swing open and the spearmen draw back and jab out
+# the horse holds the shipped idle pose 0 (_idle_v1); both hatches swing open and the spearmen draw back and jab out
 ALT_MS = [100, 140, 200, 160, 200, 200]       # 1000 ms, the jab at 440 ms (warped to the rider wind-up)
 ALT_SEQ = [0, 1, 2, 3, 4, 0]
 ALT_OPEN = [0.0, 0.8, 1.0, 1.0, 0.7]
 ALT_POKE = [0.0, -0.4, -0.6, 1.0, 0.5]
 
 
+def _idle_v1(f):
+    """main's idle before item 57 (frozen): attack_alt is built on its key 0, so the hatch spearmen's jab keeps its
+    shipped frames and its `nose` melee tip (push 17 fix 1)."""
+    c = math.cos(2 * math.pi * f / 6)
+    op = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][f]
+    pose = merge({"hull": dict(squash(0.012 * c), z=0.4 * c), "neck": {"r": 1.5 * c}},
+                 _hatch(1, op, 0.0, op), _hatch(0), _crew(brace=0.2))
+    if f == 3:
+        pose = merge(pose, {"man1": {"z": 0.6}})
+    return pose
+
+
 def _alt_pose(i):
-    pose = _idle(0)
+    pose = _idle_v1(0)
     if i == 0:
         return pose
     return merge(pose, _hatch(0, ALT_OPEN[i], ALT_POKE[i], ALT_OPEN[i]),
@@ -559,8 +576,10 @@ D_WHEEL = [(0, 0, 0), (6, 5, -40), (14, 8, -100), (24, 18.4, -170), (32, 26.0, -
 D_WHEEL_F = [(0, 0, 0), (0, 0, 0), (4, 6, -40), (10, 15.7, -90), (16, 20.3, -130), (18, 18.0, -140),
              (18, 20.6, -140), (18, 21.3, -140)]
 # the two hoplites leap out of the hatches: (x, z, r) per step
-D_J0 = [None, None, (-4, 14, 20), (-12, 28, 50), (-22, 22, 70), (-30, 6, 80), (-34, -2, 80), (-34, -2, 80)]
-D_J1 = [None, None, (6, 16, -20), (16, 30, -40), (26, 22, -60), (34, 6, -60), (38, -2, -60), (38, -2, -60)]
+# (they land and lie on the ground at the end: the sim's two Hoplites take over from there; z measured against the
+# hull's pitch so both are flat on the ground from pose 6)
+D_J0 = [None, None, (-4, 14, 20), (-12, 28, 50), (-22, 22, 70), (-30, -14, 80), (-34, -33, 88), (-34, -32.5, 90)]
+D_J1 = [None, None, (6, 16, -20), (16, 30, -40), (26, 22, -60), (34, -14, -70), (38, -33, -84), (38, -32.5, -88)]
 
 
 def _die(k):
