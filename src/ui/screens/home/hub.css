@@ -641,7 +641,7 @@
 }
 
 /* ---------------------------------------------------------------------------------------------- */
-/* Left column: the Campaign card and the capsule slots                                           */
+/* Left column: the Campaign card (item 61: the capsule slots left Home for the Capsules tab)      */
 /* ---------------------------------------------------------------------------------------------- */
 
 .hub-left {
@@ -897,81 +897,6 @@
   min-height: 18px;
 }
 
-.hub-slots {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--ui-s2);
-  animation: hub-in-left var(--ui-dur-large) var(--ui-ease-enter) 80ms both;
-}
-.hub-slot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 48px;
-  height: 52px;
-  padding: 0;
-  border: var(--ui-rim-w) solid var(--ui-rim);
-  border-radius: var(--ui-r-md);
-  background: radial-gradient(ellipse at 50% 80%, rgba(0, 0, 0, 0.55), rgba(13, 16, 22, 0.82));
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  color: var(--ui-text);
-}
-/* Narrow phones (under 820 px wide; review 2): four 44 px slots fit the 196 px column, so the last one no
-   longer covers the trophy bar's edge. */
-@container ui-root (max-height: 480px) and (max-width: 819px) {
-  .hub-slots {
-    gap: 4px;
-  }
-  .hub-slot {
-    min-width: 44px;
-  }
-}
-.hub-slot.is-full,
-.hub-slot.is-more {
-  cursor: pointer;
-  background: radial-gradient(ellipse at 50% 30%, rgba(255, 212, 102, 0.22), rgba(13, 16, 22, 0.86) 70%);
-  /* the gold ring marks a slot with something in it: a state, so an opaque rim (item 59) */
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 2px color-mix(in srgb, var(--ui-primary-light) 55%, #0d1016);
-  transition: transform var(--ui-dur-press) var(--ui-ease-standard);
-}
-.hub-slot.is-full:active,
-.hub-slot.is-more:active {
-  transform: scale(0.92);
-}
-.hub-slot__drum {
-  display: grid;
-  place-items: center;
-  animation:
-    hub-drum-in var(--ui-dur-medium) var(--ui-ease-back) calc(var(--i, 0) * var(--ui-dur-stagger) + 200ms) both,
-    hub-drum-bob 2400ms ease-in-out calc(var(--i, 0) * -600ms) infinite;
-  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5));
-}
-@keyframes hub-drum-in {
-  from {
-    opacity: 0;
-    transform: translateY(-14px) scale(0.6);
-  }
-}
-@keyframes hub-drum-bob {
-  50% {
-    transform: translateY(-2px) rotate(-2deg);
-  }
-}
-.hub-slot.is-empty {
-  opacity: 0.55;
-  border-style: dashed;
-}
-.hub-slot.is-empty svg {
-  opacity: 0.18;
-  filter: grayscale(1);
-}
-.hub-slot.is-more b {
-  color: var(--ui-primary-light);
-  font: 800 var(--ui-fs-label) / 1 var(--ui-font-display);
-}
-
 /* ---------------------------------------------------------------------------------------------- */
 /* Right: the match plate over Battle                                                             */
 /* ---------------------------------------------------------------------------------------------- */
@@ -1032,7 +957,8 @@
 }
 .hub-plate__over {
   color: var(--ui-text-2);
-  font: 700 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
+  /* item 61: "Opponent" and "Training match" at 12 px on phones too (the tag size is 11 there) */
+  font: 700 max(12px, var(--ui-fs-tag)) / var(--ui-lh-tag) var(--ui-font-text);
   letter-spacing: 0.01em;
 }
 .hub-plate__name {
@@ -1271,10 +1197,10 @@
 }
 
 /* ---- reduce motion: ambient loops still; entrances become fades (U14) ---- */
-.ui-root[data-reduce-motion='true'] .hub :is(.hd__bob, .hd__unitStrip, .hd__art, .hd__base, .hd__base img, .hd-clash, .hd-smoke__puff, .hd-sway, .hd-shimmer, .hd-ship, .hd-glow, .hd-bubble, .hd-snow circle, .hd-neon, .hd-blink, .hd-twinkle, .hd-orbit, .hd-rift, .hd-windows rect, .hd-chunk, .hd-root, .hd-win, .hub-slot__drum, .hub-camp__node, .hub-camp__flag::after, .hub-road__shine, .home-scene__layer, .home-scene__motes i) {
+.ui-root[data-reduce-motion='true'] .hub :is(.hd__bob, .hd__unitStrip, .hd__art, .hd__base, .hd__base img, .hd-clash, .hd-smoke__puff, .hd-sway, .hd-shimmer, .hd-ship, .hd-glow, .hd-bubble, .hd-snow circle, .hd-neon, .hd-blink, .hd-twinkle, .hd-orbit, .hd-rift, .hd-windows rect, .hd-chunk, .hd-root, .hd-win, .hub-camp__node, .hub-camp__flag::after, .hub-road__shine, .home-scene__layer, .home-scene__motes i) {
   animation: none !important;
 }
-.ui-root[data-reduce-motion='true'] .hub :is(.hd__float, .hub-camp, .hub-slots, .hub-stage__caption, .hub-plate) {
+.ui-root[data-reduce-motion='true'] .hub :is(.hd__float, .hub-camp, .hub-stage__caption, .hub-plate) {
   animation-name: ui-fade-in !important;
   animation-duration: var(--ui-dur-reduced) !important;
 }

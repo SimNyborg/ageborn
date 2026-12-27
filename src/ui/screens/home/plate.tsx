@@ -8,11 +8,12 @@
  * |---|---|---|---|
  * | P1 Training | the onboarding General, AI | none | none |
  * | P2 Ladder, one length | online ranked play (owner decision 2026-10-07): a neutral silhouette, "Opponent · ● Online", "A player" | none | "Short War · 3 ages · up to 8½ min" |
- * | P3 Ladder, several lengths (every arena since 2026-10-03) | as P2 | the length picker (Short, Medium, Long, No clock; locked ones name their arena) | "3 ages · up to 8½ min · win +30 🏆" |
- * | P4 Last Base Standing | as P2 | as P3, No clock lit | "7 ages · no clock · win +48 🏆" and an info button; a first-time caption (queued behind a currency caption) |
+ * | P3 Ladder, several lengths (every arena since 2026-10-03) | as P2 | the length chip ("Short War ▾"); its popover lists Short, Medium, Long and Last Base Standing in words | "3 ages · up to 8½ min · win +30 🏆" |
+ * | P4 Last Base Standing | as P2 | as P3, the chip reads "No clock"; the rules open from the popover row's info button | "7 ages · no clock · win +48 🏆"; a first-time caption (queued behind a currency caption) |
+ * | Ladder · vs AI (item 61) | the next AI General, AI chip and tier | as P3 | as P3 |
  * | Ladder searching and found | `ranked.tsx`: the radar and the time counting up, then the found player with the Player chip | the trophy window, then their trophies | a tip, then the length |
- * | P5 Quick Battle | the Quick General for the difficulty | a difficulty stepper | "Short War · 5 Amber per win" |
- * | P6 Daily | today's challenge, AI, its tier | Recruit / Veteran / Warlord | "Today: <modifier> · Medium War" |
+ * | P5 Quick Battle | the Quick General for the difficulty | the difficulty chip ("Normal ▾", five rows) | "Short War · 5 Amber per win" |
+ * | P6 Daily | today's challenge, AI, its tier | the difficulty chip ("Veteran ▾", three rows) | "Today: <modifier> · Medium War" |
  * | P7 Skirmish | the set-up General, AI | the summary and Change | the reward |
  *
  * Under the line, once the saved decks are open (right after the onboarding), the deck switch: the deck
@@ -28,13 +29,16 @@ import { formatNameKey, modifierNameKey } from '@/content/keys';
 import type { Difficulty } from '@/content/types';
 import type { FormatId } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge } from '../../components/Chips';
-import { Segmented, Toggle } from '../../components/Controls';
+import { Toggle } from '../../components/Controls';
 import { formatInt, tierLabel, withoutAiPrefix } from '../../components/format';
-import { CalendarIcon, ChevronIcon, InfoIcon, LastBaseIcon, LockIcon, TrophyIcon } from '../../components/icons';
+import { CalendarIcon, CaretIcon, CheckIcon, InfoIcon, LastBaseIcon, LockIcon, TrophyIcon } from '../../components/icons';
+import { PortalContext } from '../../components/kit';
+import { pushBackHandler } from '../../history';
 import { rovingNextIndex } from '../../components/keys';
 import { Modal } from '../../components/Modal';
 import { useUi } from '../context';
@@ -245,6 +249,228 @@ export function LengthPicker(p: { value: FormatId; options: readonly LengthOptio
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// The plate's one setting chip and its popover (item 61, finding 3)
+// ---------------------------------------------------------------------------------------------
+
+/** One row of a chip's popover: the choice's name, a line of what it means, and an optional readout or info button. */
+export interface ChoiceRow<V extends string> {
+  value: V;
+  name: string;
+  /** What the choice means in words ("3 ages · up to 8½ min", "Tier IV · Kettle"). */
+  detail?: string;
+  /** A readout at the row's end (what a win pays). */
+  aside?: ComponentChildren;
+  /** Locked: the row keeps its place with a padlock; a tap says why (`onLocked`). */
+  locked?: boolean;
+  /** An info button at the row's end (Last Base Standing's rules). */
+  info?: { label: string; onOpen(): void; testid?: string };
+}
+
+const POP_W = 272;
+const POP_EDGE = 8;
+const POP_GAP = 12;
+
+/** Where the popover sits: left of the chip (the plate is at the right edge), else above or below it; never off screen. */
+interface PopAt {
+  left: number;
+  top: number;
+  side: 'left' | 'above' | 'below';
+  /** The arrow's offset along the popover's edge that faces the chip. */
+  arrow: number;
+}
+
+export function placeChoicePopover(chip: { left: number; right: number; top: number; bottom: number; width: number; height: number }, h: number, vw: number, vh: number): PopAt {
+  const w = Math.min(POP_W, vw - POP_EDGE * 2);
+  const cy = chip.top + chip.height / 2;
+  if (chip.left - POP_GAP - w >= POP_EDGE) {
+    const top = Math.max(POP_EDGE, Math.min(vh - h - POP_EDGE, cy - h / 2));
+    return { left: chip.left - POP_GAP - w, top, side: 'left', arrow: Math.max(16, Math.min(h - 16, cy - top)) };
+  }
+  const cx = chip.left + chip.width / 2;
+  const left = Math.max(POP_EDGE, Math.min(vw - w - POP_EDGE, cx - w / 2));
+  const above = chip.top - POP_GAP - h >= POP_EDGE || chip.top > vh - chip.bottom;
+  const top = above ? Math.max(POP_EDGE, chip.top - POP_GAP - h) : Math.min(vh - h - POP_EDGE, chip.bottom + POP_GAP);
+  return { left, top, side: above ? 'above' : 'below', arrow: Math.max(16, Math.min(w - 16, cx - left)) };
+}
+
+/**
+ * The plate's one setting (item 61): a chip that names the current choice ("Short War", "Normal", "Veteran") and opens a
+ * small popover anchored to it with one row per choice, each in words. A tap on a row picks it and closes the popover;
+ * a tap elsewhere, Escape, back or Tab closes it with nothing changed. Rows are ≥ 52 px; the chip is ≥ 44 px tall.
+ */
+export function ChoiceChip<V extends string>(p: {
+  /** The popover's title and the chip's aria name ("War length", "Difficulty"). */
+  title: string;
+  value: V;
+  /** The chip's text: the current choice in words. */
+  display: string;
+  rows: readonly ChoiceRow<V>[];
+  onPick(v: V): void;
+  onLocked?(v: V, el: Element): void;
+  testid: string;
+}) {
+  const { t, sound } = useUi();
+  const portal = useContext(PortalContext);
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState<PopAt | null>(null);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const chipEl = (): HTMLElement | null => wrap.current?.querySelector<HTMLElement>('button') ?? null;
+  const close = (refocus: boolean): void => {
+    setOpen(false);
+    setAt(null);
+    if (refocus) chipEl()?.focus?.();
+  };
+  // the chip's own button says it opens a menu and whether it is open (Button takes no aria-expanded)
+  useLayoutEffect(() => {
+    const b = chipEl();
+    if (!b || typeof b.setAttribute !== 'function') return;
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const place = (): void => {
+      const b = chipEl();
+      if (!b || typeof window === 'undefined') return;
+      const h = pop.current?.offsetHeight || p.rows.length * 56 + 48;
+      setAt(placeChoicePopover(b.getBoundingClientRect(), h, window.innerWidth, window.innerHeight));
+    };
+    place();
+    // once drawn, place again with its real height
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(place) : 0;
+    const win = typeof window !== 'undefined' ? window : null;
+    win?.addEventListener('resize', place);
+    return () => {
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+      win?.removeEventListener('resize', place);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    // focus goes to the current choice (keyboard and screen readers land where they are)
+    const i = Math.max(0, p.rows.findIndex((r) => r.value === p.value));
+    rowRefs.current[i]?.focus?.({ preventScroll: true });
+    const down = (e: PointerEvent): void => {
+      const tgt = e.target as Node | null;
+      if (tgt && (pop.current?.contains(tgt) || wrap.current?.contains(tgt))) return;
+      close(false);
+    };
+    document.addEventListener('pointerdown', down, true);
+    const offBack = pushBackHandler(() => close(true));
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      offBack();
+    };
+  }, [open]);
+  function onKey(e: KeyboardEvent, i: number) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      close(false);
+      return;
+    }
+    const next = rovingNextIndex(e.key, i, p.rows.length, 'vertical');
+    if (next === null) return;
+    e.preventDefault();
+    rowRefs.current[next]?.focus?.();
+  }
+  function pick(r: ChoiceRow<V>, el: Element) {
+    if (r.locked) {
+      p.onLocked?.(r.value, el);
+      return;
+    }
+    sound?.('ui_toggle');
+    if (r.value !== p.value) p.onPick(r.value);
+    close(true);
+  }
+  const style = at ? { left: `${at.left}px`, top: `${at.top}px`, '--pop-arrow': `${at.arrow}px` } : { left: '-9999px', top: '0px' };
+  const menu = open ? (
+    <div ref={pop} class={`hub-pop is-${at?.side ?? 'left'}${at ? ' is-placed' : ''}`} role="menu" aria-label={p.title} data-testid={`${p.testid}-menu`} style={style}>
+      <div class="hub-pop__title" data-tag="">
+        {p.title}
+      </div>
+      <ul class="hub-pop__list">
+        {p.rows.map((r, i) => {
+          const on = r.value === p.value;
+          return (
+            <li key={r.value} class={`hub-pop__row${on ? ' is-on' : ''}${r.locked ? ' is-locked' : ''}`}>
+              <button
+                ref={(el) => {
+                  rowRefs.current[i] = el;
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={on}
+                aria-disabled={r.locked ? 'true' : undefined}
+                class="hub-pop__opt"
+                data-value={r.value}
+                data-testid={`${p.testid}-${r.value}`}
+                tabIndex={on ? 0 : -1}
+                onClick={(e) => pick(r, e.currentTarget)}
+                onKeyDown={(e) => onKey(e, i)}
+              >
+                <span class="hub-pop__check" aria-hidden="true">
+                  {on ? <CheckIcon size={18} /> : r.locked ? <LockIcon size={15} /> : null}
+                </span>
+                <span class="hub-pop__text">
+                  <b class="hub-pop__name">{r.name}</b>
+                  {r.detail ? <span class="hub-pop__detail">{r.detail}</span> : null}
+                </span>
+                {r.aside ? <span class="hub-pop__aside">{r.aside}</span> : null}
+              </button>
+              {r.info ? (
+                <IconButton
+                  icon={<InfoIcon size={22} />}
+                  label={r.info.label}
+                  kind="tertiary"
+                  class="hub-pop__info"
+                  testid={r.info.testid}
+                  onClick={() => {
+                    close(false);
+                    r.info!.onOpen();
+                  }}
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ) : null;
+  return (
+    <span class="hub-chip" ref={wrap}>
+      <Button
+        kind="secondary"
+        size="s"
+        class={`hub-chip__btn${open ? ' is-open' : ''}`}
+        testid={p.testid}
+        label={t('ui.home.choiceChip', { title: p.title, value: p.display })}
+        sound={null}
+        onClick={() => {
+          sound?.('ui_toggle');
+          if (open) close(false);
+          else setOpen(true);
+        }}
+      >
+        <span class="hub-chip__text" data-clip-check="">
+          {p.display}
+        </span>
+        <span class="hub-chip__caret" aria-hidden="true">
+          <CaretIcon size={16} />
+        </span>
+      </Button>
+      {menu && portal.current ? createPortal(menu, portal.current) : menu}
+    </span>
+  );
+}
+
 /** The Last Base Standing info panel (S17): the rule in plain words, the rewards, the void rule. */
 export function LastBaseInfo(p: { onClose(): void }) {
   const { t, content, save, locale } = useUi();
@@ -302,6 +528,8 @@ export function MatchPlate(p: {
       return <DailyPlate aside={p.aside} deck={p.deck} />;
     case 'skirmish':
       return <SkirmishPlate aside={p.aside} onChange={p.onSkirmish} deck={p.deck} />;
+    case 'ladderAi':
+      return <LadderPlate {...p} ai />;
     default:
       return <LadderPlate {...p} />;
   }
@@ -318,16 +546,72 @@ function TrainingPlate(p: { training: 1 | 2; aside?: boolean | undefined }) {
   );
 }
 
+/** "+30" and the trophy: what a win pays in a length (A15.8). */
+function WinChip(p: { trophies: number; testid?: string }) {
+  const { t, locale } = useUi();
+  const n = formatInt(p.trophies, locale);
+  return (
+    <span class="hub-plate__win" data-testid={p.testid} title={t('ui.hub.winTrophies', { n })} aria-label={t('ui.hub.winTrophies', { n })}>
+      +{n}
+      <TrophyIcon size={14} />
+    </span>
+  );
+}
+
 /**
- * P2-P4, the Ladder as online ranked play (owner decision 2026-10-07): before Battle the opponent is not
- * known, so the plate shows the neutral silhouette, "Opponent · ● Online" and "A player" (no General, no
- * AI chip); Battle starts the simulated search (`ranked.tsx`), which fills this plate with the radar and
- * then the found player.
+ * The length chip (item 61): "Short War ▾" opens the four lengths as rows in words, each with its ages and minutes and
+ * what a win pays (A9 #2's fallback, now always: the cracked-tower glyph is gone). Last Base Standing's rules open from
+ * its row's info button. A locked length keeps its row with a padlock and says on tap which arena opens it (U12).
  */
-function LadderPlate(p: { format: FormatId; onFormat(f: FormatId): void; aside?: boolean | undefined; quiet?: boolean | undefined; deck?: ComponentChildren }) {
-  const { t, content, save, services, locale } = useUi();
+function LengthChip(p: { format: FormatId; onFormat(f: FormatId): void; onInfo(): void }) {
+  const { t, content, save, toasts, locale } = useUi();
   const s = save.value;
-  const options = lengthOptions(s, content);
+  const rows: ChoiceRow<FormatId>[] = lengthOptions(s, content).map((o) => {
+    const last = untimed(content, o.format);
+    const win = ladderWin(s, content, o.format);
+    return {
+      value: o.format,
+      name: formatName(content, t, o.format),
+      detail: o.open || !o.opensAt ? lengthLine(content, t, o.format) : t('ui.lock.arena', { n: o.opensAt.arena }),
+      aside: o.open && win.trophies > 0 ? <WinChip trophies={win.trophies} /> : undefined,
+      locked: !o.open,
+      ...(last ? { info: { label: t('ui.hub.lastInfo'), onOpen: p.onInfo, testid: 'home-last-info' } } : {}),
+    };
+  });
+  return (
+    <ChoiceChip
+      title={t('ui.home.lengthTitle')}
+      value={p.format}
+      display={untimed(content, p.format) ? t('ui.hub.format.last') : formatName(content, t, p.format)}
+      rows={rows}
+      onPick={p.onFormat}
+      onLocked={(f, el) => {
+        const at = lengthOptions(s, content).find((o) => o.format === f)?.opensAt;
+        if (!at) return;
+        toasts.show(t('ui.hub.lengthLocked', { name: formatName(content, t, f), n: at.arena, trophies: formatInt(at.trophies, locale) }), {
+          tone: 'info',
+          icon: <LockIcon size={20} />,
+          anchor: el,
+        });
+      }}
+      testid="home-format"
+    />
+  );
+}
+
+/**
+ * P2-P4, the Ladder. Ranked (owner decision 2026-10-07): before Battle the opponent is not known, so the plate shows the
+ * neutral silhouette, "Opponent · ● Online" and "A player" (no General, no AI chip); Battle starts the simulated search
+ * (`ranked.tsx`), which fills this plate with the radar and then the found player. Ladder · vs AI (`ai`, item 61): the
+ * same Ladder with no search, so the plate shows the next AI General with the AI chip and tier, the General
+ * `prepareMatch` will give (`previewOpponent`).
+ *
+ * Item 61: the plate holds the opponent row, the length chip, one line (the length and what a win pays) and the deck
+ * switch.
+ */
+function LadderPlate(p: { format: FormatId; onFormat(f: FormatId): void; aside?: boolean | undefined; quiet?: boolean | undefined; deck?: ComponentChildren; ai?: boolean }) {
+  const { t, content, save, services } = useUi();
+  const s = save.value;
   const picker = unlocks(s, content).ladderFormats.length > 1;
   const last = untimed(content, p.format);
   const win = ladderWin(s, content, p.format);
@@ -343,28 +627,53 @@ function LadderPlate(p: { format: FormatId; onFormat(f: FormatId): void; aside?:
     }, 5000);
     return () => clearTimeout(id);
   }, [last, p.quiet]);
+  const foe = useMemo(() => (p.ai ? services.previewOpponent(p.format) : null), [s, p.ai, p.format]);
+  const foeName = foe ? opponentName(foe, content, t) : '';
   // What a win pays here (A15.8), in every length since 2026-10-03 (No clock is ranked too).
-  const showWin = picker && win.trophies > 0;
-  const winChip = showWin ? (
-    <span class="hub-plate__win" data-testid="home-format-win" title={t('ui.hub.winTrophies', { n: formatInt(win.trophies, locale) })} aria-label={t('ui.hub.winTrophies', { n: formatInt(win.trophies, locale) })}>
-      +{formatInt(win.trophies, locale)}
-      <TrophyIcon size={14} />
-    </span>
+  const winChip = win.trophies > 0 ? <WinChip trophies={win.trophies} testid="home-format-win" /> : null;
+  const choice = picker ? (
+    <div class="hub-plate__choice">
+      <LengthChip format={p.format} onFormat={p.onFormat} onInfo={() => setInfo(true)} />
+    </div>
   ) : null;
-  const line = last ? (
-    <span class="hub-plate__line">
-      <span class={`hub-plate__desc${showWin ? ' has-win' : ''}`} data-testid="home-format-desc">
-        <span>{lengthLine(content, t, p.format)}</span>
-        {winChip}
-      </span>
-      <IconButton icon={<InfoIcon size={22} />} label={t('ui.hub.lastInfo')} kind="tertiary" class="hub-plate__info" testid="home-last-info" onClick={() => setInfo(true)} />
-    </span>
-  ) : (
-    <span class={`hub-plate__desc${showWin ? ' has-win' : ''}`} data-testid="home-format-desc">
+  // One line of what the length means and what a win pays (the deck hint stands over it while it shows).
+  const line = (
+    <span class={`hub-plate__desc${winChip ? ' has-win' : ''}`} data-testid="home-format-desc">
       <span>{picker ? lengthLine(content, t, p.format) : `${formatName(content, t, p.format)} · ${lengthLine(content, t, p.format)}`}</span>
       {winChip}
     </span>
   );
+  const extra = (
+    <>
+      {caption ? (
+        <span class="hub-plate__caption wp-caption" role="note" data-testid="caption-last">
+          {t('ui.hub.lastCaption', { end: minutesText(content.formats[p.format]?.endByMs ?? 0) })}
+        </span>
+      ) : null}
+      {info ? <LastBaseInfo onClose={() => setInfo(false)} /> : null}
+    </>
+  );
+  if (p.ai)
+    return (
+      <PlateFrame
+        state={last ? 'ladderAi-last' : 'ladderAi'}
+        swapKey="ladderAi"
+        aside={p.aside}
+        ai
+        portrait={<Portrait generalId={foe?.generalId ?? null} label={foeName} />}
+        over={
+          <>
+            {t('ui.hub.opponent')}
+            {foe ? <TierPill tier={foe.tier} testid="home-opponent-tier" /> : null}
+          </>
+        }
+        name={foeName}
+        choice={choice}
+        line={line}
+        foot={p.deck}
+        extra={extra}
+      />
+    );
   return (
     <PlateFrame
       state={last ? 'ladder-last' : picker ? 'ladder' : 'ladder-one'}
@@ -379,24 +688,15 @@ function LadderPlate(p: { format: FormatId; onFormat(f: FormatId): void; aside?:
         </>
       }
       name={t('ui.online.unknown')}
-      choice={picker ? <LengthPicker value={p.format} options={options} onChange={p.onFormat} testid="home-format" /> : null}
+      choice={choice}
       line={line}
       foot={p.deck}
-      extra={
-        <>
-          {caption ? (
-            <span class="hub-plate__caption wp-caption" role="note" data-testid="caption-last">
-              {t('ui.hub.lastCaption', { end: minutesText(content.formats[p.format]?.endByMs ?? 0) })}
-            </span>
-          ) : null}
-          {info ? <LastBaseInfo onClose={() => setInfo(false)} /> : null}
-        </>
-      }
+      extra={extra}
     />
   );
 }
 
-/** P5: the Quick Battle General for the difficulty; a stepper picks the difficulty. */
+/** P5: the Quick Battle General for the difficulty; the difficulty chip opens the five difficulties (item 61). */
 function QuickPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }) {
   const { t, content, save, services, locale } = useUi();
   const d = lastDifficulty(save.value, content);
@@ -404,12 +704,11 @@ function QuickPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
   const gid = quickGeneralFor(content, d);
   const tier = content.generals.difficulty.tiers[d];
   const name = t(content.generals.list[gid].nameKey);
-  const step = (dir: -1 | 1) => {
-    const i = order.indexOf(d) + dir;
-    const next = order[i] as Difficulty | undefined;
-    if (next) services.setUiFlags(difficultyFlags(next, content));
-  };
-  const i = order.indexOf(d);
+  const rows: ChoiceRow<Difficulty>[] = order.map((x) => ({
+    value: x,
+    name: t(DIFFICULTY_NAME_KEYS[x]),
+    detail: t('ui.home.difficultyRow', { tier: tierLabel(content.generals.difficulty.tiers[x], t), general: t(content.generals.list[quickGeneralFor(content, x)].nameKey) }),
+  }));
   return (
     <PlateFrame
       state="quick"
@@ -425,12 +724,15 @@ function QuickPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
       }
       name={name}
       choice={
-        <div class="hub-step" role="group" aria-label={t('ui.hub.difficulty')} data-testid="home-difficulty">
-          <IconButton icon={<ChevronIcon size={22} left />} label={t('ui.hub.easier')} disabled={i <= 0} reason={t(DIFFICULTY_NAME_KEYS[d])} testid="home-diff-prev" onClick={() => step(-1)} />
-          <span class="hub-step__value" aria-live="polite" key={d}>
-            <b>{t(DIFFICULTY_NAME_KEYS[d])}</b>
-          </span>
-          <IconButton icon={<ChevronIcon size={22} />} label={t('ui.hub.harder')} disabled={i >= order.length - 1} reason={t(DIFFICULTY_NAME_KEYS[d])} testid="home-diff-next" onClick={() => step(1)} />
+        <div class="hub-plate__choice">
+          <ChoiceChip
+            title={t('ui.home.difficultyTitle')}
+            value={d}
+            display={t(DIFFICULTY_NAME_KEYS[d])}
+            rows={rows}
+            onPick={(next) => services.setUiFlags(difficultyFlags(next, content))}
+            testid="home-difficulty"
+          />
         </div>
       }
       line={
@@ -443,7 +745,7 @@ function QuickPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
   );
 }
 
-/** P6: today's Daily Challenge; Recruit / Veteran / Warlord on the plate. */
+/** P6: today's Daily Challenge; the difficulty chip opens Recruit, Veteran and Warlord (item 61). */
 function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }) {
   const { t, content, save, services, locale } = useUi();
   const s = save.value;
@@ -454,6 +756,7 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
   // Bug hunt 2026-10-01 #22: the plate names today's AI General, as the VS screen does.
   const foe = useMemo(() => services.previewDaily?.(d) ?? null, [s, d]);
   const foeName = foe ? opponentName(foe, content, t) : null;
+  const rows: ChoiceRow<DailyDifficulty>[] = DAILY_DIFFICULTIES.map((x) => ({ value: x, name: t(DAILY_KEY[x]!), detail: tierLabel(ch.difficulties[x], t) }));
   return (
     <PlateFrame
       state="daily"
@@ -477,14 +780,16 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
       }
       name={foeName ?? t('ui.mode.daily.title')}
       choice={
-        <Segmented
-          label={t('ui.mode.daily.difficulty')}
-          value={d}
-          onChange={(v) => services.setUiFlags(dailyDifficultyFlags(v))}
-          options={DAILY_DIFFICULTIES.map((x) => ({ value: x, label: t(DAILY_KEY[x]!) }))}
-          testid="home-daily-difficulty"
-          size="sm"
-        />
+        <div class="hub-plate__choice">
+          <ChoiceChip
+            title={t('ui.home.difficultyTitle')}
+            value={d}
+            display={t(DAILY_KEY[d]!)}
+            rows={rows}
+            onPick={(v) => services.setUiFlags(dailyDifficultyFlags(v))}
+            testid="home-daily-difficulty"
+          />
+        </div>
       }
       line={
         services.board ? (

@@ -5,9 +5,10 @@
  * with a gold rim when active), Progress, Customize. 88 x 56 per tab on compact phones (80 below 820 px
  * wide), 120 x 72 on regular screens; icon 28 over a 12 px label. The active tab sits on a lit plate
  * that slides under it (220, standard) and its icon pops (1.15 -> 1). Ready badges (at most 2 on
- * Home, by the priority in 2.2) and NEW dots come from the caller. A locked tab is greyed; the next
- * one to unlock shows "5 wins" on its icon and a tap shows "Unlocks at 5 wins" above it (U8; wins in
- * any mode count, owner decision 2026-09-30). Keys 1-5 switch tabs on desktop (the shell binds them).
+ * Home, by the priority in 2.2) and NEW dots come from the caller. A locked tab is greyed with a padlock;
+ * the next one to unlock shows the player's progress on its icon, "2/4 wins" (item 61: a bare "4 wins"
+ * read like a record), and a tap shows "Unlocks at 4 wins" above it (U8; wins in any mode count, owner
+ * decision 2026-09-30). Keys 1-5 switch tabs on desktop (the shell binds them).
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TabId } from '../router';
@@ -22,9 +23,11 @@ export interface NavTab {
    * (an upgrade can be made now; a count would read as a backlog, U11), 'dot' for a NEW dot, or null.
    */
   badge?: number | 'ready' | 'dot' | null;
-  /** Locked until this many wins (any mode); `showLevel` marks the next one to unlock ("5 wins"). */
+  /** Locked until this many wins (any mode); `showLevel` marks the next one to unlock ("2/4 wins"). */
   lockedUntil?: number | null;
   showLevel?: boolean;
+  /** The wins so far (any mode), for the next tab's progress ("2/4 wins"); without it the tag reads "4 wins". */
+  wins?: number;
   /** Not shown at all yet (first launch shows no tabs, 2.6). */
   hidden?: boolean;
 }
@@ -112,10 +115,12 @@ export function TabBar(p: { tabs: readonly NavTab[]; active: TabId | null; onSel
                 </span>
               ) : null}
               {locked ? <LockMark /> : null}
-              {/* 2.6: the next tab to unlock keeps its name and adds "Lv N" as a tag on its icon. */}
+              {/* 2.6: the next tab to unlock keeps its name and adds its progress as a tag on its icon (item 61). */}
               {locked && tab.showLevel ? (
-                <span class="ui-tabbar__lv" data-tag="">
-                  {t('ui.nav.lockedLv', { n: tab.lockedUntil! })}
+                <span class="ui-tabbar__lv" data-tag="" data-testid={`tab-${tab.id}-progress`}>
+                  {tab.wins !== undefined
+                    ? t('ui.lock.winsProgress', { n: Math.min(tab.wins, tab.lockedUntil!), max: tab.lockedUntil! })
+                    : t('ui.nav.lockedLv', { n: tab.lockedUntil! })}
                 </span>
               ) : null}
             </span>

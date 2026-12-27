@@ -603,6 +603,8 @@ const VARIANTS: Variant[] = [
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
+  // Item 61, P2: the Ladder against the labelled AI (no search), selected in the Modes panel.
+  { id: 'home-ladderAi', label: 'Home: Ladder vs AI selected', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.ladderAi': true }) },
 ];
 
 const VIEWPORTS = ['fill', '1280x720', '1920x1080', '844x390', '667x375', '1024x768', '390x844'] as const;

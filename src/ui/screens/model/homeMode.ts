@@ -4,7 +4,7 @@
  * over (save, content) like the other UI view models; the choice lives in UI flags, so there is no
  * save change:
  *
- * - `ui-homeMode.<id>`: the selected mode (Ladder by default).
+ * - `ui-homeMode.<id>`: the selected mode (Ranked by default; `ladderAi` is the Ladder vs AI, item 61).
  * - `ui-ladderFormat.<id>`: the Ladder length (the shortest open timed length by default).
  * - `ui-dailyDiff.<d>`: the Daily difficulty picked on the plate (else the one nearest the skill tier).
  * - `ui-skirmish.*`: the last Skirmish setup that was played (`set`, `g.<general>`, `f.<format>`, `std`).
@@ -15,9 +15,13 @@ import type { DailyDifficulty, MatchRequest } from '../../router';
 import { arenaOf, DAILY_DIFFICULTIES, defaultDailyDifficulty, lastDifficulty, unlocks } from './progress';
 import { featureOpen } from './warPath';
 
-/** The modes Battle can play today, vs labelled AI (the online modes join at M2/M4/M5). */
-export type HomeMode = 'ladder' | 'quick' | 'daily' | 'skirmish';
-export const HOME_MODES: readonly HomeMode[] = ['ladder', 'quick', 'daily', 'skirmish'];
+/**
+ * The modes Battle can play today (the online modes join at M2/M4/M5). `ladder` is Ranked, the Ladder as
+ * simulated online play (owner decision 2026-10-07); `ladderAi` is the same Ladder against the labelled AI
+ * General with no search (item 61): it counts for trophies by AI tier, and the Warden can appear from Arena 8.
+ */
+export type HomeMode = 'ladder' | 'ladderAi' | 'quick' | 'daily' | 'skirmish';
+export const HOME_MODES: readonly HomeMode[] = ['ladder', 'ladderAi', 'quick', 'daily', 'skirmish'];
 
 export const HOME_MODE_FLAG = 'ui-homeMode.';
 export const LADDER_FORMAT_FLAG = 'ui-ladderFormat.';
@@ -32,6 +36,7 @@ export function modeOpen(save: SaveDoc, content: Content, m: HomeMode): boolean 
   switch (m) {
     case 'ladder':
       return true;
+    case 'ladderAi':
     case 'quick':
       return featureOpen(save, content, 'modes');
     case 'daily':
@@ -166,6 +171,9 @@ export function battleRequest(save: SaveDoc, content: Content, speed: 1 | 1.5 | 
   switch (m) {
     case 'ladder':
       return { mode: 'ladder', format: ladderFormat(save, content), online: true };
+    case 'ladderAi':
+      // The labelled AI ladder: no `online`, so Home never searches and VS shows the General with its AI chip.
+      return { mode: 'ladder', format: ladderFormat(save, content) };
     case 'quick': {
       const d = lastDifficulty(save, content);
       return { mode: 'skirmish', options: { generalId: quickGeneralFor(content, d), tier: content.generals.difficulty.tiers[d], format: 'short', standardLevels: false }, speed, quick: true };

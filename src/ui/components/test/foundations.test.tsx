@@ -169,6 +169,19 @@ describe('TabBar and the ready-badge rule (2.2, 2.3)', () => {
     expect(picked).toEqual(['army']);
     expect(text(tab('progress'))).toContain('Unlocks at 5 wins');
   });
+
+  it('shows the wins so far on the next locked tab when the shell passes them (item 61)', () => {
+    const d = show(
+      <TabBar
+        active="battle"
+        onSelect={() => undefined}
+        tabs={[{ id: 'battle' }, { id: 'customize', lockedUntil: 4, showLevel: true, wins: 2 }]}
+      />,
+      kit,
+    );
+    const tag = d.container.querySelector('[data-testid="tab-customize-progress"]')!;
+    expect(text(tag)).toBe('2/4 wins');
+  });
 });
 
 describe('router tabs, stacks and cross-tab jumps (2.2, U7)', () => {

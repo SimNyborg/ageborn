@@ -269,9 +269,14 @@ describe('AI labeling on every surface (A7.1)', () => {
     expect(text(m.q('[data-testid="about-ai"]')!)).toBe('All opponents in this version are AI.');
   });
 
-  it('Mode select carries the difficulty help text', () => {
-    m = mount({ routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="mode-ladder"]')!)).toContain('Opponent difficulty adapts to your recent results.');
+  it('Ladder · vs AI carries the AI badge in the Modes panel and on the plate (item 61)', () => {
+    const s = saveFor('mid');
+    m = mount({ save: { ...s, flags: { ...s.flags, 'ui-homeMode.ladderAi': true } } });
+    expect(m.q('[data-testid="home-opponent"] [data-testid="ai-badge"]')).not.toBeNull();
+    expect(text(m.q('[data-testid="home-modes"]')!)).toContain('vs AI');
+    m.click('[data-testid="home-modes"]');
+    expect(m.q('[data-testid="mode-ladderAi"] [data-testid="ai-badge"]')).not.toBeNull();
+    expect(m.q('[data-testid="mode-ladder"] [data-testid="ai-badge"]')).toBeNull();
   });
 });
 

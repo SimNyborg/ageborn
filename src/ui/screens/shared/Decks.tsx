@@ -10,9 +10,9 @@
  *   for the next battle is one tap away.
  *
  * A deck that was never saved starts as a copy of the deck in use, so every deck is playable. One
- * hint, once (`ui-seen.decks`), points at the switch wherever it is first seen, like the other
- * first-seen captions (MR-28): it shows for {@link DECK_HINT_MS}, counts as seen once it has shown in
- * full or a deck was tapped, and steps aside while an unlock moment or another caption is on screen.
+ * hint points at the switch wherever it is first seen, like the other first-seen captions (MR-28): it
+ * shows for {@link DECK_HINT_MS} on at most three visits, ends for good with the first deck switch
+ * (`ui-seen.decks`), and steps aside while an unlock moment or another caption is on screen (item 61).
  */
 import './shared.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -25,29 +25,45 @@ import { useUi } from '../context';
 import { DECK_NAMES, DECKS, deckList, emptyPlan } from '../model/plan';
 import type { WarPlan } from '../services';
 
-/** The one-time hint's flag (`SaveDoc.flags`; UI keys start with `ui-`). */
+/** The one-time hint's flag (`SaveDoc.flags`; UI keys start with `ui-`): set by the first deck switch. */
 export const DECK_HINT_FLAG = 'ui-seen.decks';
 /** How long the hint stays up unless tapped (as the No clock caption; the currency captions take 4 s). */
 export const DECK_HINT_MS = 5000;
+/** Item 61: the visits the hint shows on at most (Home or Army), unless a deck switch ends it sooner. */
+export const DECK_HINT_VISITS = 3;
+/** The visit marks: `ui-seen.decks.v1` to `.v3` (flags hold booleans only). */
+const DECK_HINT_VISIT = 'ui-seen.decks.v';
+
+/** How many visits the hint has shown on. */
+export function deckHintVisits(flags: Readonly<Record<string, boolean>>): number {
+  let n = 0;
+  while (n < DECK_HINT_VISITS && flags[`${DECK_HINT_VISIT}${n + 1}`] === true) n++;
+  return n;
+}
 
 /**
- * The one-time hint's life: once `due` (the hint has not been seen and nothing else is on screen) it shows for
- * {@link DECK_HINT_MS} and then counts as seen; a deck tap sets the flag at once (`useDecks`), which ends it. If it has
- * to step aside first (`due` false), it comes back the next time.
+ * The hint's life (item 61: it repeated on every visit until it had shown for its full 5 s): once `due` (no deck switch
+ * yet and nothing else on screen) it shows for {@link DECK_HINT_MS}, on at most {@link DECK_HINT_VISITS} visits (a
+ * visit counts when the hint first shows; the count is read when the screen opens, so the visit that reaches it still
+ * shows in full). A deck tap sets the flag at once (`useDecks`), which ends it for good. If it has to step aside (`due`
+ * false), it comes back later in the same visit or the next.
  */
 export function useDeckHint(due: boolean): boolean {
-  const { services } = useUi();
+  const { services, save } = useUi();
   const [show, setShow] = useState(false);
+  const [left] = useState(() => deckHintVisits(save.peek().flags) < DECK_HINT_VISITS);
+  const counted = useRef(false);
   useEffect(() => {
-    if (!due) {
+    if (!due || !left) {
       setShow(false);
       return;
     }
     setShow(true);
-    const id = setTimeout(() => {
-      setShow(false);
-      services.setUiFlags({ [DECK_HINT_FLAG]: true });
-    }, DECK_HINT_MS);
+    if (!counted.current) {
+      counted.current = true;
+      services.setUiFlags({ [`${DECK_HINT_VISIT}${deckHintVisits(save.peek().flags) + 1}`]: true });
+    }
+    const id = setTimeout(() => setShow(false), DECK_HINT_MS);
     return () => clearTimeout(id);
   }, [due]);
   return show;
