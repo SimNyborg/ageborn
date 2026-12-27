@@ -20,7 +20,9 @@ describe('determinism and replays (B3, B13)', () => {
     expect(a.sim.state.outcome).toEqual(b.sim.state.outcome);
     const c = play(12);
     expect(c.sim.hash()).not.toBe(a.sim.hash());
-  });
+    // Three whole matches: 6 s and more on a busy runner against vitest's 5 s default (R5 review R7; as release
+    // review D2 gave the other whole-match tests).
+  }, 120_000);
 
   it('a recorded replay re-simulates to the same final hash', () => {
     const { sim } = play(21);

@@ -172,8 +172,7 @@ describe('the odds sheet for the longer ladder', () => {
     expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toBe(
       'Your current bag was started when a bag held 100 capsules, so it finishes with that mix. The next bag holds 200.',
     );
-    expect(el.querySelector('[data-testid="odds-bag-retired-jade"]')).toBeNull();
-    expect(el.querySelector('[data-testid="odds-bag-retired-platinum"]')).toBeNull();
+    expect(el.querySelector('[data-testid="odds-bag-retired"]')).toBeNull();
   });
 
   it('a 100 bag that still holds a Jade slot says both, each in its own line (release review D4)', () => {
@@ -183,10 +182,10 @@ describe('the odds sheet for the longer ladder', () => {
     expect(m.bagRetired).toEqual([{ tier: 'jade', grants: 'silver' }]);
     const el = show(<OddsSheet model={m} />);
     expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('held 100 capsules');
-    expect(text(el.querySelector('[data-testid="odds-bag-retired-jade"]')!)).toBe(
+    expect(text(el.querySelector('[data-testid="odds-bag-retired"]')!)).toBe(
       'Your current bag still has Jade slots from before the five tiers. They open as Silver, and the counts above include them.',
     );
-    expect(el.querySelector('[data-testid="odds-bag-retired-platinum"]')).toBeNull();
+    expect(el.querySelector('[data-testid="odds-bag-retired"]')!.getAttribute('data-tiers')).toBe('jade');
   });
 
   it('says so while a 200 bag from before the five tiers still holds a Jade or Platinum slot (item 55 P1)', () => {
@@ -197,13 +196,11 @@ describe('the odds sheet for the longer ladder', () => {
     expect(m.bagOldSize).toBe(false);
     expect(m.bag.map((r) => [r.tier, r.leftInBag])).toEqual([['clay', 1], ['bronze', 0], ['silver', 2], ['gold', 0], ['aeon', 1]]);
     const el = show(<OddsSheet model={m} />);
-    // no size line for a 200 bag; one line per retired tier it still holds
+    // no size line for a 200 bag; one note for both retired tiers it still holds, not the same sentence twice (R5 review R12)
     expect(el.querySelector('[data-testid="odds-bag-legacy"]')).toBeNull();
-    expect(text(el.querySelector('[data-testid="odds-bag-retired-jade"]')!)).toBe(
-      'Your current bag still has Jade slots from before the five tiers. They open as Silver, and the counts above include them.',
-    );
-    expect(text(el.querySelector('[data-testid="odds-bag-retired-platinum"]')!)).toBe(
-      'Your current bag still has Platinum slots from before the five tiers. They open as Aeon, and the counts above include them.',
+    expect(el.querySelectorAll('[data-testid="odds-bag-retired"]')).toHaveLength(1);
+    expect(text(el.querySelector('[data-testid="odds-bag-retired"]')!)).toBe(
+      'Your current bag still has Jade and Platinum slots from before the five tiers. They open as Silver and Aeon, and the counts above include them.',
     );
   });
 

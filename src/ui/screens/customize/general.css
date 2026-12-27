@@ -585,14 +585,22 @@
   top: -6px;
   left: 50%;
   z-index: 3;
-  padding: 0 7px;
-  border: 2px solid var(--ui-ink);
-  border-radius: 99px;
-  background: linear-gradient(180deg, #ff7a6a, #e5413a);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.45;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--ui-r-tag);
+  /* the one New label (item 55 ui-11; theme.css --ui-new): paper inside the ink rim */
+  background: var(--ui-new);
+  color: var(--ui-ink);
+  /* the card tile's New label (cardTile.css .ui-card__new) to the pixel: 16 px tall, 5 px a side, the kit tag's 1.5 px
+     inset ink ring, weight and type size, and the same soft drop shadow */
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-ink),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  font-size: var(--ui-fs-tag);
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 
