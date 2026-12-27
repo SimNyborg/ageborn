@@ -281,3 +281,25 @@ No nits. Batch 3 is complete.
 
 Evidence: `docs/reviews/rev-motion/ml-p18-wooden-horse-die-end.jpg` (sheet frames 4 to 8),
 `ml-p18-wooden-horse-death-844.jpg`, `ml-p18-amazon-death-844.jpg`.
+
+## motion-lib push 19 (09e056b3) (REV-MOTION): PASS
+
+The R5 release review's two majors: the Wooden Horse and Matriarch deaths drew their own copies of the troops the sim
+summons on death, so four showed instead of two. Reviewed at the report head 6eb04dcb. I missed this at pushes 17
+and 18: I checked the deaths on the sheets and in a battle, but not against the summons that appear on the same frame.
+
+- Scope. Only the two troops' core sheets, both Matriarch skins, their marks and damage entries, and
+  `unitSheetPixels.gen.ts`. The extras sheets are byte-identical to main and not in the diff. In my contract script
+  only `die` changes (on the Matriarch sheets), with no attack, pose or walk change.
+- Wooden Horse. The die sheet draws no hoplites now. The hatches burst with a puff, and the pusher stumbles back and
+  fades out. In the builder's battle capture (`docs/art-round/motion-lib/r5_wooden_horse_death_844.jpg`) only the
+  two live Hoplites stand by the wreck.
+- Matriarch and Frost Matriarch. On key 0 the two kids crouch on the ground between her legs. From key 1 on the
+  howdah is empty as it falls, and nothing vanishes in mid-air. In `r5_matriarch_death_844.jpg` the two live
+  Pebblers are the only kids.
+- Merges cleanly into main-ipy06f. typecheck 0, lint 0, `check_timing.mjs origin/main-ipy06f` timing unchanged (168
+  units), vitest `src/visuals src/render tests/integrity`: 155 files, 5619 pass, 1 skipped.
+
+No nits. The R5 minors the report defers to the next batch are fine to defer, since none of them is a contract break.
+
+Evidence: the builder's two captures named above. My frame strips of the three die clips matched them.
