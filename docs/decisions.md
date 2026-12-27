@@ -6777,3 +6777,68 @@ picked where the cut can only make things worse for the counter side, or does no
 - **SIM-C3** (the Draw sim kind) has no request, track or brief. Its preconditions hold on `main-ipy06f`: M0's slots
   and the `draw` contract, and SIM-A3's and SIM-B3's modules (K3a, K3b). `docs/requests/item15-sim-c3-draw.md` asks
   the orchestrator to start it, or to give it to this branch as a separate WP2 job, and lists what waits on it.
+
+## ALBUM-CRASH: portraits on scratch canvases; the crashes are CI WebKit's (2026-12-27)
+
+`docs/reports/cloud-album-crash.md` holds the evidence.
+- **Every portrait draws on a reused, CPU-backed scratch canvas pair per size** (`src/visuals/portraitCanvas.ts`, four
+  sizes kept) instead of a fresh pair per full size. Pixel-identical (all 958 album portrait data URLs unchanged), 8
+  live canvases instead of ~420 per album pass. It did not change CI WebKit's album memory and is kept as hygiene, not
+  as the crash fix.
+- **No game-side cause of the album crash was found.** Memory is not it: no OOM, and WebKit's pressure relief bounds the
+  process at 1.4-2.6 GB of ~11 GB free. The mid-test crashes caught are WPE build faults: an epoxy "no current GL
+  context" abort on navigation (WebKit bug 277696), and a libstdc++ `std::optional` assertion on the second reload of
+  any page whose history entry came from `pushState` (reproduced with a 1-line plain page; the game's back trap
+  triggers it).
+
+## ALBUM-FU: back trap armed on the first gesture (2026-12-27)
+
+The follow-up to ALBUM-CRASH (`docs/reports/cloud-album-crash.md`, question 1 and 2).
+- **The back trap is armed on the player's first gesture, not at load** (`src/ui/history.ts` `bindHistory`). Until the
+  first input event that gives the page a user activation (`pointerup`, `touchend`, or `keydown` other than Esc;
+  capture phase, then the listeners go) no trap entry exists and a back leaves as on any page. After it, everything
+  is as before: one app back per browser back, re-armed after each, and Home's 2 s "Press back again to leave". A page
+  already standing on its trap entry (a reload after a gesture, a binding made again) is armed at once and pushes
+  nothing, so entries never stack; the unbind removes the gesture listeners too.
+- **What the primary sources say** (read 2026-12-27):
+  - Chromium `docs/history_manipulation_intervention.md` (main, via the GitHub mirror; chromium.googlesource.com was
+    not reachable from the session): when a document adds an entry without a user activation, all its same-document
+    entries are skipped by the back and forward buttons (not by `history.back()`); a user activation "before or after
+    creating history entries" un-marks them; after a same-document back or forward the old activation no longer counts
+    for new entries until a new one comes (crbug.com/1248529); on Android, with every entry skipped, back closes the
+    tab. So the brief's reason 2 holds only for a back made before any tap: the trap pushed at load was un-marked by
+    the player's first tap and caught backs from then on. Arming on the first gesture changes nothing in Chrome.
+  - WebKit (main, via the GitHub mirror; bugs.webkit.org was not reachable): `HistoryController::pushState` flags an
+    entry when `Document::hasRecentUserInteractionForNavigationFromJS()` is false (no user gesture being handled and
+    no activation in the last 10 s), nothing clears the flag later, and `WebBackForwardList.cpp` makes the back button
+    and swipe skip flagged entries and then the entry under them (unless that is the first). This is WebKit bug
+    248303 ("popstate events are not fired for swipe-back gesture", iOS 16). So in Safari the trap pushed at load
+    was likely skipped for good once the page had an entry before it: the first back left the game. Not tested on a
+    device.
+  - HTML, activation triggering input events: `keydown` (not Esc), `mousedown`, `pointerdown` of a mouse, `pointerup`
+    of anything else, `touchend`. A touch's `pointerdown` and `touchstart`, which the brief suggested, come before
+    its activation, so a push there could be flagged in WebKit; the trap arms on `pointerup`, `touchend` and
+    `keydown` instead (a mouse's `pointerup` comes right after its activating `pointerdown`).
+  - The CI reason stands: CI's WPE WebKit aborts on the second reload of a page whose current entry came from
+    `pushState` (ALBUM-CRASH). Before a tap there is no such entry now.
+- **A browser limit left as it is:** the trap re-armed after a back is pushed with no new activation, which Chrome
+  marks skippable until the next tap and WebKit flags if the last activation is over 10 s old. Two backs in a row
+  with no tap between may therefore leave from a sub-screen instead of going back twice (at Home the second back
+  leaves anyway).
+- **ui-plan 2.2 and U7 stay:** they say Home keeps one sentinel entry but not when it is armed, so no change request.
+- **ALBUM-CRASH's scratch canvases are kept** (`src/visuals/portraitCanvas.ts`). Every caller (`portraits.ts`,
+  `mintPortrait.ts`, `worldPortrait.ts`, `atlasPortrait.ts` `composeStillPortrait`, `portraitPreview.ts`) takes the
+  pair after its last `await`, draws and returns `toDataURL` in one synchronous run, and keeps no reference; none hands
+  a canvas to Pixi or WebGL, and no helper it calls (plate, foil, puppet, vignette, cloth) draws another portrait.
+  Eviction happens only when a new size is asked for, which cannot happen inside a draw, so no pair is let go while
+  in use. In an album pass (every age chip there and back) the probe made 4 canvases instead of 816 at 1280x720 and
+  422 at 844x390, and the pixels were the same in both builds: the hash over every portrait data URL matched in the
+  15 of 18 runs that drew the same set (the other 3 drew 2-4 more portraits, a timing matter), and the hash over the
+  album's 272 images matched in all 18. This session's headless Chromium has no GPU canvas ("Canvas: Software only"),
+  so `willReadFrequently` cannot change its pixels or raster path here; on a phone with a GPU canvas it trades the old
+  full sizes' GPU raster and readback per PNG for CPU raster, as the sprite strips' `CPU_2D` does (not measured on a
+  device). A micro-benchmark of a portrait draw gave identical PNGs for fresh or reused canvases with or without it;
+  the reused CPU pair was within 0.1 ms of the old path for 48 px previews and faster for full sizes (128 px from a
+  sheet image 0.60 ms against 0.76, from a bitmap 0.12 against 0.39). The album pass's draw-and-encode time swung up
+  to 3.5 times between runs of one build on this loaded machine (median 4,247 ms new against 4,861 old at 1280x720,
+  2,134 against 2,347 at 844x390; paired ratios 0.61-1.31): no reliable difference either way.
