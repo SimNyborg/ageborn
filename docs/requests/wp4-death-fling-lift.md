@@ -3,7 +3,13 @@
 - From: MOTION-LIB (owner queue item 57), relaying the R5 release review (look-motion, minor).
 - To: WP4 (`src/visuals/adapters/atlas.ts`, `dieWith` / `stepDeath`) and the owner of `src/render/battleView.ts`
   (`unitDie`, the `-LYING_BACK_LU` slide).
-- Status: open. Pre-existing behaviour, not a release blocker; MOTION-LIB cannot fix it, because the sheets do not
+- Status: **done** (WP4, branch `fling-fix`, 2026-12-27): option 1. The throw's arc and the depth settle start at the
+  clip's fall step (`deathFallMs`: the sheet's `fallFromMs` / `fallFromStep`, else the latest step at least 75 ms before
+  `groundAtMs` / `contactStep`) and land on the contact; a short arc lifts by its airtime squared (`deathThrowLift`), and
+  a clip whose own frames leave the ground (`deathOwnAir`: the Alchemist's blast, the back fall's launch) gets no lift on
+  top. See `docs/decisions.md` (WP4, 2026-12-27). Writing `fallFromStep` on every die clip would make the fall step
+  exact with no code change.
+- Was: open. Pre-existing behaviour, not a release blocker; MOTION-LIB cannot fix it, because the sheets do not
   own these files.
 
 ## What the review saw

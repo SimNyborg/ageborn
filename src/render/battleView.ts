@@ -3576,7 +3576,12 @@ export class BattleView {
         // C11: the fall follows the view's own clock (gravity, the impact beat); a view without one drops on an ease-in
         const share = (e.view as FallView).fallShare?.() ?? (sl.t / sl.ms) ** 2;
         e.y = sl.y0 + sl.dy * Math.max(0, Math.min(1, e.crashed ? 1 : share));
-      } else if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
+      } else if (sl.dy !== 0) {
+        // the settle back in depth waits for the body's fall (a view that says when it falls), so an upright troop does
+        // not glide back through its stagger above its own landing dust (WP4 request death-fling-lift)
+        const fallen = (e.view as FallView).settleShare?.();
+        e.y = sl.y0 + sl.dy * (fallen === null || fallen === undefined ? k : easeOut3(fallen));
+      }
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
     e.drawX = e.x + off + e.spread + this.sigOverlay.gatherOf(e.id);
@@ -4374,6 +4379,11 @@ export class BattleView {
 /** Item 57 C11 (atlas unit views): how far a crashing flyer has fallen (0 in the air, 1 on the ground). */
 interface FallView {
   fallShare?(): number;
+  /**
+   * WP4 request death-fling-lift (atlas unit views): how far a dying ground body is into its fall (0 while its die clip
+   * still stands, 1 at its contact), or null to settle from the blow.
+   */
+  settleShare?(): number | null;
 }
 
 interface GaitView {
@@ -4506,8 +4516,9 @@ const ENGAGED_Z_LU = 5;
 /** A falling or lying body sorts this much (lu of depth) behind the living (review A, N7). */
 const LYING_Z_LU = 8;
 /**
- * And it settles this far back in depth as it falls (lu, over its slide), so a winner walking on in the duel's row
- * passes in front of the body instead of standing in it (review A, N7).
+ * And it settles this far back in depth as it falls (lu: over its fall when the view says when that is, `settleShare`,
+ * else over its slide), so a winner walking on in the duel's row passes in front of the body instead of standing in it
+ * (review A, N7).
  */
 const LYING_BACK_LU = 8;
 /** Item 57 C11: a falling flyer drifts along the killing blow this much longer and further than a falling body. */
