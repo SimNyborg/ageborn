@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 6dea7400** (push 18: the push 17 FIX, the Wooden Horse). See "Push 18".
+**READY FOR REVIEW: 09e056b3** (push 19: the R5 release review's two majors, the Wooden Horse and Matriarch deaths). See "Push 19".
 
 
 
@@ -15,6 +15,47 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 19: the R5 release review's two majors (duplicate troops in two deaths)
+
+A small push of its own, as asked: only these two deaths change. Content commit `6391c89d`, main-ipy06f merged
+first (98a80536) and again before pushing (c1540daf, merge 09e056b3: other packages' files only; typecheck and the touched suites green again).
+
+**Wooden Horse: four hoplites.** The sim spawns the two summoned Hoplites at the wreck's x on the death frame
+(`deaths.ts`: `spawnUnit(..., u.x)`), and the die sprite drew its own two `_jumper` hoplites as well, lying beside
+the wreck since push 18. The death now draws no hoplite figures at all. The hatches still burst open on pose 1, with
+a small puff of dust at the wreck's x, where the live Hoplites appear. The pusher behind the horse (the crew, not a
+hoplite) still stumbles back and fades out by pose 5, as before. `D_J0`/`D_J1` are gone; the hidden `_jumper`
+parts stay in the rig, so no other clip changes.
+
+**Mammoth Matriarch and Frost Matriarch: four kids.** The kids rode the falling howdah on keys 1-3 and vanished in
+mid-air on key 4, while the two Pebblers already fought below. Now on the first death key (which is its own frame;
+it used to reuse the hit's flinch) both kids have hopped down: they stand crouched on the ground at her feet, on the
+near side of her legs, at the x where the sim puts the Pebblers (body probe: feet at +0.1 lu). From key 1 on the
+sprite draws no kids, so the live Pebblers are the kids who jumped. On the card showcase KO, where nobody spawns, the
+kids land and then are gone from the ground, never in mid-air. Both sheets (base and Frost) re-rendered.
+
+**Contract.** Attack, pose and walk clips unchanged: every extras file of both troops is byte-identical to main and
+not in the diff. In the core sheets only the `die` clip's meta changes (the Matriarch's: its key 0 is new; the
+Wooden Horse's die meta is unchanged, the change is in its pixels). Every other core frame differs from main by at
+most 11 scattered pixels (palette noise from the 8-bit encoding). The script sweep of attack and pose clip meta
+against main: 0 differences. `check_timing.mjs`: timing unchanged, 168 units. No signature sheet changed. Gates:
+Wooden Horse 0.9992, both Matriarchs 1.0001.
+
+**Game scale.** Real battles on the capture page (`tools/art/battleCapture.mjs`, 844x390, DPR 2, one sim step a
+frame, every eighth shown), each troop at level 1 against level 10 enemies:
+`docs/art-round/motion-lib/r5_wooden_horse_death_844.jpg` (frames 206-262: the horse dies at about 220; from then on
+the wreck and exactly two Hoplites, the live ones; the small figure flung out at 230 is the fading pusher) and
+`r5_matriarch_death_844.jpg` (frames 216-272: she dies at about 226; the howdah is empty from the death on and only
+the two Pebblers stand below).
+
+**Checks.** `anchors_only.py --units wooden_horse,mammoth_matriarch --marks --bundles`: 2 of 2 pass, with sheet
+hashes. Full vitest: 606 files and 11,685 tests pass. typecheck, lint and build clean. `gen_unit_manifest`, `unitSheetPixels` regenerated; the portrait
+previews re-packed (unchanged).
+
+The minors in the same feedback section (d1.fell reading as a backward fall, the Drum Shaman and Rockfall Shaman
+held keys, the riders' one-step landing, the baked dust balls, the whole-sheet texel figures, the Legion's sig1
+anchors) are noted for the next batch, not in this push.
 
 ## Push 18: the push 17 FIX (Wooden Horse)
 
