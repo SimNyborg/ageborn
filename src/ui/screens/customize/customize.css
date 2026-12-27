@@ -2127,15 +2127,19 @@ button.cos-qwheel__slot:active .cos-qb__body {
   top: 2px;
   left: 50%;
   z-index: 3;
-  padding: 0 6px;
+  height: 16px;
+  padding: 0 5px;
   border-radius: var(--ui-r-tag);
   background: var(--ui-new);
   color: var(--ui-ink);
-  /* the kit's New tag (theme.css .ui-tag--new): its 1.5 px inset ink ring, weight and size, as on card tiles */
-  box-shadow: inset 0 0 0 1.5px var(--ui-ink);
+  /* the card tile's New label (cardTile.css .ui-card__new) to the pixel: 16 px tall, 5 px a side, the kit tag's 1.5 px
+     inset ink ring, weight and type size, and the same soft drop shadow */
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-ink),
+    0 2px 4px rgba(0, 0, 0, 0.5);
   font-size: var(--ui-fs-tag);
   font-weight: 800;
-  line-height: var(--ui-lh-tag);
+  line-height: 16px;
   letter-spacing: 0.01em;
   white-space: nowrap;
   transform: translateX(-50%);
