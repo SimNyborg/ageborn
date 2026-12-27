@@ -6426,6 +6426,109 @@ This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" ab
   the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
 - **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.
 
+## Item 15 phase 4c: the First Cut scenarios (MERGE15; WP12 tools; 2026-12-27)
+
+- **Two G2 counter kinds on the lane runner** (`tools/signatures/scenarios.ts`), chosen from the fields for a threat
+  with the `draw` ability (`drawKind`; no card without the age has it, tested over live, drop 1, drop 2 and the
+  merge): `draw_reach` for a melee counter that outreaches it (the Pike Pair) and `cut_shoot` for a shooter (the
+  Whistle Archer, the Pot Lobber). Each reports the score with the First Cut off (`draw.off`) on the same seeds and
+  fires when a cut starts. They play only where the matrix does not pass, like every G2 scenario.
+- **`draw_reach` starts 300 lu apart** (p 850 a side), the counter duel's distance. The squads string out on a long
+  walk: from p 440 (1,120 lu apart) the Pike Pair scored about 52% against the Foot Samurai, from 300 lu about 80%,
+  the matrix's 80.7% (10 seeds, inert cut).
+- **`cut_shoot` screens with a troop without the cut.** The `front` kind screens with the age's first Infantry Common,
+  which here is the Foot Samurai itself, so the counter's side would cut too. `cut_shoot` takes the first Infantry
+  Common without the cut (the Pike Pair). Then only the threat's side has First Cut troops, and the cut only
+  strengthens them, so **a counter that loses while no cut fires loses with it too: G2 fails that row** (`lostWhileInert`)
+  instead of drop 2's "not fired, not judged". A win waits for the cut. Today: Whistle Archer 33.0% and Pot Lobber
+  44.2% against the Foot Samurai (5 seeds), both failing; the Pike Pair passes on the matrix. The Samurai Age's G2:
+  50 rows pass, 8 fail.
+- **Two tell scenarios, reported** (`tools/signatures/firstCut.ts`, info rows beside the bait check in a `--shogun`
+  exploits run): `cut_charge`, Foot Samurai held at the flag against the Stirrup Spear at full run-up, equal gold
+  (15 against 5), 20 seeds, bar ≥ 95% of the charge swings spoiled by a cut while the Heavy still wins; and
+  `cut_brace`, the Naginata Sweeper against the Stirrup Spear behind two ready samurai each, equal gold (5 against 2
+  Heavies and 4 samurai, 500 gold a side), no bar of its own (G8's Anti-heavy lane gate is where it must hold). Both
+  read `inert` while no cut fires and `invalid` if one fires with `draw.off`. The bait check is 4.10's `cut_bait`.
+- **The lane runner counts spoiled charge swings** (`LaneRun.chargeSpoiled`): a charge swing whose windup a spoiling
+  knock (`knockback { spoiled }`, which a First Cut and a Shove's stagger both report) cancels before it lands. Tested
+  with a Shove on every swing (5 of 5 spoiled) and on every third (0).
+- **Findings for 4e (inert cut):** the Stirrup Spear loses to the held samurai at equal gold (40.5%, 60 charge
+  swings, none spoiled), where 4.10 wants the Heavy to win even with its charge spoiled; the cut will widen that. The
+  Naginata Sweeper scores 81.0% in `cut_brace`.
+- **Not built yet:** 4d's golden on a fixture copy (it plays cuts, so it needs the sim's First Cut, SIM-C3) and the
+  `strength` rows with and without the First Cut hints (the AI's bait and Hold rules act on `units[].ready`, which the
+  sim does not fill yet).
+
+## Item 15 bait check, two small corrections (push 24 nits; MERGE15; 2026-12-27)
+
+- In "Item 15 bait check and First Cut rule, corrected", "the 12 of 48 that a pike hits first" counts hits by the
+  time of the samurai's first swing landing. By the start of the swing it is 11 of 48 over seeds 1-12 (20 of 96 over
+  1-24). Either way they open on the pikes, and the samurai that opens on the Heavy is untouched.
+- The first-target test pins the 3:1 split at `BAIT_GAP_MS` only. At ± 0.5 s it checks that the first swing is at the
+  pikes and more samurai open on them: every samurai opens on the pikes from about 3.3 s, too near 3.0 s to pin the
+  split there.
+
+## Item 15 phase 4c, corrected (push 25 FIX 1-3 and nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 phase 4c: the First Cut scenarios" above.
+
+- **`cut_brace` now lets the samurai fight.** Held at the flag with range 18 under the Naginata Sweepers' 30, half the
+  samurai never swung (40 of 80 over 20 seeds), so the 81.0% measured the hold's weakness against reach. The Brace
+  troops now hold at the flag (450) and the Heavy side charges in from p 300, samurai in front, the Heavies 30 lu
+  behind. Every samurai swings and opens on a Naginata Sweeper (tested). Re-measured, 20 seeds, inert cut: the
+  Naginata Sweeper scores **67.9%**, with and without the cut. The 81.0% in the entry above is withdrawn.
+- **One shared engagement pin for every scripted scenario.** This was the third set-up that held the samurai where they
+  could not fight (push 19, push 21, push 25). The lane runner records each unit's first target by attacker card
+  (`LaneRun.openedBy`) and the units fielded (`LaneRun.fielded`); `engagement` reads a side's troop off a run and the pure
+  `engages` checks it against a scenario's pin (a share that attacks, a share of those on the target, in bp). Every
+  First Cut scenario's test pins it through `tools/test/engage.ts`: the bait arm (every samurai swings, most on the Pike
+  Pair) and the plain arm (all on the Heavy), `cut_charge` (all on a Heavy), `cut_brace` (all on a Brace troop),
+  `draw_reach` (all on the pikes) and `cut_shoot` (at least 75% swing and at least 40% of them on the archers; 12 or 13
+  of 15 swing and 7 or 8 open on an archer in the inert trace).
+- **`cut_bait` keeps its own bar.** 4.10 G2's `cut_bait` ("the charger's side ≥ 60") and the scripted bait check (the
+  gain with the cut minus the gain without ≥ 15 points) read the same arms but are two rows. `baitVerdict` now also
+  judges `cut_bait` on the bait arm with the cut (`cutBaitMet`, ≥ 6,000 bp; `inert` and `invalid` as for the gain), and
+  the info row prints it. Today: 64.8%, inert.
+- **Every bar is a pure function, tested at its threshold.** `cutChargeMet` (every charge swing spoiled in ≥ 95% of the
+  runs, and the Heavy above 50%; 19 of 20 runs pass, 18 fail; 5,001 bp passes, 5,000 fails), `cutBaitMet` (6,000 and
+  5,999), `engages`, `tellVerdict` (a cut with the kind off is `invalid` even with none on) and the G2 row verdict
+  (`scenarioRowVerdict`, the general branch of `g2Rows`). The set-ups' holds, charge flags and screens are pinned.
+- **`cut_charge` is judged per run**, as 4.10 reads ("spoiled in ≥ 95% of runs"): a run counts when every one of its
+  charge swings was spoiled. Per swing, three unspoiled swings in three runs would still pass. The per-swing share is
+  still reported. With five Spears, the first three make the charge swings and the two behind swing plainly later.
+- **Integers.** `counterScore` truncates the mean to whole bp (the G2 kinds compared a float with 6,000; truncation
+  cannot move a verdict across the bar). `braceCounts` rounds half up in integers.
+- **`draw_reach`'s docstring** no longer says the reach strikes before the cut: in the inert trace 13 or 14 of 14
+  samurai start their first swing untouched, so most will cut once the cut fires.
+
+## Item 15 phase 4c, push 26's FIX 1 and nits (MERGE15; 2026-12-27)
+
+- **`cut_charge`'s judgement is one pure function over its runs.** `judgeCutCharge(on, off)` takes the runs with the cut
+  and with `draw.off` and returns every count, score and the verdict; `spoiledRunsOf` reads which runs count (every
+  charge swing spoiled; a run with no charge swing does not count) and over how many (runs, not swings). `cutCharge`
+  only plays the runs and calls it, and a test pins that its result equals `judgeCutCharge` over its own runs. Synthetic
+  runs test the judgement while the sim builds the cut inert: 19 full runs and one at 2 of 3 pass, 18 and 2 fail, and
+  17 and 3 (95% per swing, 85% per run) fail.
+- **The bait info row's text is a pure function**, `baitRowValue`, tested on a synthetic result whose gain verdict
+  (`fail`) and `cut_bait` verdict (`pass`) differ, so the row cannot print one for the other.
+- **Shares print truncated to one decimal** (`bpPctText`), in the bait row and the two tell rows, so a value under a bar
+  never prints as the bar (5,999 bp is 59.9%). The printed readings move by a tenth where they had rounded up:
+  `cut_bait` 64.7% (6,476 bp), the Heavy in `cut_charge` 40.4%, the Naginata Sweeper in `cut_brace` 67.8% (6,788 bp).
+  The bp values are unchanged.
+- **The scope of the truncation claim.** `counterScore` truncation reaches every lane kind (`front`, `overrun` and the
+  rest), not only the First Cut kinds. For a single value against an integer bar (`>= 6000`) it cannot move a verdict.
+  For the take rows (`kindTake`: Overrun's ≤ 2 points, Focus), which compare the difference of two truncated means, the
+  difference can move by 1 bp at the bar. No verdict moves today (the Samurai Age's G2 is 50 pass and 8 fail, and the
+  default exploit run is identical).
+- **`cut_shoot` over 20 seeds:** 12 or 13 of 15 samurai swing and 6 to 8 open on an archer (seeds 16 and 18: 6 of 12).
+  The pin's 40% holds with room; the lowest share is 50%.
+- **`cut_brace`'s Heavies:** 20 of 40 Stirrup Spears swing, all at a sweeper; the other 20 die to the sweepers without a
+  swing, and none makes a charge swing. That is the Brace Anti-heavy's reach and sweep against a Heavy walking in, not
+  a hold; the docstring says so.
+- **The shared pin is guarded:** a test plays push 25's `cut_brace` hold and checks that `engages` fails it.
+- **Not taken:** a `g2Rows` row on the Samurai Age to pin its call to `scenarioRowVerdict` (review nit 4, optional;
+  8 to 13 s a run). The control arms with the cut (`draw.off` dropped) stay invisible while the cut is inert (nit 8).
+
 ## R5 release review fixes (R5-FIX; 2026-12-26)
 
 R1/R8, R2-R7, R10-R14 and R16 of the R5 review; details in each commit's message. R15 (the overlap gate never sees
