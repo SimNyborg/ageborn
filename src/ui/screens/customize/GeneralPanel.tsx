@@ -245,6 +245,7 @@ function Tile(p: { on: boolean; locked: boolean; trying?: boolean; label: string
       aria-label={p.label}
       title={p.label}
       data-testid={p.testid}
+      data-tile=""
       data-rarity={p.rarity}
       onClick={p.onClick}
     >
@@ -301,6 +302,7 @@ function PartGrid(p: {
               class={`gen-swatch${p.look.tints[tint] === i ? ' is-on' : ''}`}
               style={{ '--sw': hex }}
               data-testid={`gen-swatch-${tint}-${i}`}
+              data-tile=""
               onClick={() => {
                 if (p.look.tints[tint] !== i) p.onTint(tint, i);
               }}
@@ -496,6 +498,7 @@ function TitleGrid() {
             aria-pressed={s.profile.title === special}
             aria-label={t(titleNameKey(special))}
             data-testid={`title-${special}`}
+            data-tile=""
             onClick={() => {
               if (s.profile.title !== special) services.setProfile({ title: special });
             }}
@@ -516,6 +519,7 @@ function TitleGrid() {
               aria-disabled={locked ? 'true' : undefined}
               aria-label={locked ? `${t(titleNameKey(x.id))}. ${t('avatar.ui.titleLocked')}` : t(titleNameKey(x.id))}
               data-testid={`title-${x.id}`}
+              data-tile=""
               onClick={() => {
                 if (!locked && !on) services.setProfile({ title: x.id });
               }}

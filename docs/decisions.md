@@ -7160,3 +7160,24 @@ seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merge
   22.5 (fails on both), Long range ball 64.5 → 71.5 and Legion screen 65.0 → 70.0 (fail on both, the pre-existing
   long-range family), Economy greed 10.0 → 18.0, Mono First Cut 30.0 → 33.0. No row moved by rule 2a crossed a bar, so
   `multBp` stays ×2.
+
+## Item 61: Step 0, the control counter, content tiles and Back on tab roots (I61-STEP0, 2026-12-27)
+
+- **Back on tab roots (finding 8).** `router.showsBack` is true when the stack within the tab is deeper than one or the
+  top entry came from a cross-tab jump (its `origin`). Army, Capsules, Progress and Customize pass `onBack` only then,
+  so a tab root shows no Back button next to the tab bar, while "Edit army" (a jump from the War Path or the Result) and
+  Customize opened from the Profile or the Album keep theirs. `router.canGoBack` is unchanged: Esc, the browser and
+  hardware back on a tab root still go to Battle (`foundations.test.tsx`). Without the Back button the Army header at
+  844 x 390 has room for one more age tab (Industrial), so the header's count stays 12 there; in the advice state
+  (`army-warn`) it goes from 12 to 13, as Industrial and the More ages arrow now both fit. P4's age stepper replaces
+  that strip.
+- **The counter** is `tests/e2e/controls.ts` (`countControls`, `controlsOf`): chrome, tiles and text as the item 61
+  plan defines them, with the audit's visibility and hit rules. It is self-contained, so Playwright specs and the audit
+  scripts (Node's type stripping) run the same function.
+- **`data-tile`** marks the content tiles: `CardTile` (so Army candidates, filled slots, Album cards and the Profile's
+  favourite card), the HUD tray card, Army's empty and locked slots, the Capsules shelf tile, Home's capsule slots and its
+  "+n" slot, the Album tile and skin tile, the Customize item and plain cards, emote and quote wheel slots, decoration
+  spots, the General's shapes, swatches (also Make your General's) and titles, the Profile match row and the Skirmish
+  setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
+  popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
+  (a locked skin's Craft, a match row's Watch replay) counts with its tile.

@@ -53,7 +53,7 @@ export function ProgressScreen(_p: { route: RouteOf<'progress'> }) {
   // Queue item 41: the Leaderboard card, with the Daily (6 wins), only while the leaderboard is switched on
   const board = services.board && featureOpen(s, content, 'daily') ? services.board : null;
   return (
-    <ScreenFrame id="progress" title={t('warPath.ui.progressTitle')} onBack={() => router.back()}>
+    <ScreenFrame id="progress" title={t('warPath.ui.progressTitle')} onBack={router.showsBack.value ? () => router.back() : undefined}>
       <div class="prog" data-testid="progress-tab">
         <div class="prog__goals">
           <QuestsPanel />

@@ -427,6 +427,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           card.beatsHeavy && 'is-counter',
         )}
         data-testid={`hud-card-${card.slot}`}
+        data-tile=""
         data-state={card.state}
         data-counter={card.beatsHeavy ? 'heavy' : undefined}
         aria-label={card.beatsHeavy ? `${t('hud.cardLabel', { name, cost: card.cost })}. ${t('hud.beatsHeavyLabel', { name })}` : t('hud.cardLabel', { name, cost: card.cost })}

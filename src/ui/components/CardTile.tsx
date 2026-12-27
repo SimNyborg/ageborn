@@ -414,7 +414,7 @@ export function CardTile(p: {
     ) : null;
   if (!p.onClick) {
     return (
-      <div class={cls} data-testid={p.testid} data-card={c.id} role="img" aria-label={aria} {...tip.handlers}>
+      <div class={cls} data-testid={p.testid} data-card={c.id} data-tile="" role="img" aria-label={aria} {...tip.handlers}>
         {body}
         {tipView}
       </div>
@@ -427,6 +427,7 @@ export function CardTile(p: {
       class={cls}
       data-testid={p.testid}
       data-card={c.id}
+      data-tile=""
       data-grid-item={p.grid ? '' : undefined}
       aria-label={aria}
       aria-pressed={p.selected === undefined ? undefined : p.selected}

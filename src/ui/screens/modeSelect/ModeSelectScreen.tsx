@@ -248,6 +248,7 @@ function SkirmishSetup(p: {
                 class={`skirmish__gen${on ? " is-on" : ""}`}
                 onClick={() => setGeneral(id)}
                 data-testid={`skirmish-general-${id}`}
+                data-tile=""
               >
                 <span class="skirmish__portrait">
                   <GeneralPortrait generalId={id} size={56} />

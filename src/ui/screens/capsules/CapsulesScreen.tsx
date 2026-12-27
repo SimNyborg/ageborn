@@ -104,7 +104,7 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
     <ScreenFrame
       id="capsules"
       title={t('warPath.ui.capsulesTitle')}
-      onBack={() => router.back()}
+      onBack={router.showsBack.value ? () => router.back() : undefined}
       right={<IconButton icon={<InfoIcon size={24} />} label={t('ui.capsules.odds')} onClick={() => setInfo(true)} testid="odds-open" />}
     >
       <div class={`caps${best ? '' : ' is-empty'}`} data-testid="capsules-tab">
@@ -186,6 +186,7 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                       type="button"
                       class={`caps-tile${i === 0 ? ' is-best' : ''} caps-tile--${shown(x)}`}
                       data-testid={x.kind === 'crate' ? `crate-${x.c.id}` : `drum-${x.c.id}`}
+                      data-tile=""
                       aria-label={t('ui.home.openOne', { name: name(x) })}
                       onClick={() => open(x)}
                     >

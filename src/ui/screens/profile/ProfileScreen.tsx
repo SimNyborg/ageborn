@@ -318,7 +318,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
           {rows.length === 0 ? <Empty>{t('ui.profile.noMatches')}</Empty> : null}
           <ol class="prof-matches">
             {rows.map((r) => (
-              <li key={r.index} class={`prof-match prof-match--${r.result}`} data-testid={`history-${r.index}`}>
+              <li key={r.index} class={`prof-match prof-match--${r.result}`} data-testid={`history-${r.index}`} data-tile="">
                 <span class="prof-match__result">{t(RESULT_KEYS[r.result])}</span>
                 <span class="prof-match__main">
                   <span class="prof-match__opp">
