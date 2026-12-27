@@ -391,3 +391,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   docs/anti-slop.md; batch 3 planned in docs/content-plan-2027-01.md (production from 01-06).
 
 - 2026-12-27 19:54: DV43 posted, first Reel with the AI info label and a hand-written caption.
+- 2026-12-27 evening: DV42 (Sat, how-many, 40 % skip) stalled at 147 by 33 h, so weekend plus a low skip did not break out this time; weekend stays the best lever but is not enough alone. DV43 (first labeled Reel) 18 at 2 h with 75 % skip, too early to judge the label. Followers 163, no new comments.

@@ -445,3 +445,15 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 {"id": "18205079812393117", "permalink": "https://www.instagram.com/stories/ageborn_game/4060630680480356470", "timestamp": "2026-12-26T11:35:24+0000", "media_type": "IMAGE"}
 done
+=== 2026-12-27T18:52:39Z reel dv43-crab-or-androids
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "17977002272962805", "permalink": "https://www.instagram.com/reel/DhdnfAQxjIl/", "timestamp": "2026-12-27T18:54:07+0000"}
+done
