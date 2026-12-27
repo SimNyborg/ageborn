@@ -10,7 +10,7 @@ flared muzzle with a magenta ring.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   idle    moves.idle_v3 (item 57 C4): two breaths at low ready; taps the side of his visor on the second
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s): the rifle carried at port
+  walk    C8 march (G2, no flight, 81.25 lu/s): the rifle carried at port
           across the chest and bobbing a frame late, planted feet, the antenna and cable swinging
   attack  SHOULDER, CHARGE, SNAP AND CELL SWAP: snaps the rifle to his shoulder, the coils heat
           up ring by ring while a charge ball grows at the muzzle (the held extreme, angry eyes),
@@ -349,7 +349,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms -------------
 SPEED = 81.25
 LEGS = KF.legs_ik()
-GAIT = KF.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KF.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 # walk carry: the rifle at port, slanted up across the chest, the far hand on the receiver
 PORT = (1.0, 23.0, 34.0)
 PORT_FORE = 9.5
@@ -364,7 +364,7 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return merge(carry(PORT[0], PORT[1] + 1.0 * lag, PORT[2] - 4.0 * lag),
                      {"antenna": {"r": 0.0}, "head": {"r": 4.0 - 2.0 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-10.0, twist=6.0, nod=3.0,
+    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.15,
                      extra=extra, report=report)
 
 

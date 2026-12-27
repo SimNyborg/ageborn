@@ -632,27 +632,30 @@ def _hit(k):
 #        struck rear  buckle KNEEL FLOP bounce settle lie
 DIE_NAME = "heavy.m"
 # the cuirassier in world space (moves.unhorsed): thrown back off the saddle in one arc, onto his back behind the horse
-D_RWX = [-7.0, -35.6, -43.0, -40.0, -33.0, -33.0, -34.0, -34.0]
-D_RWZ = [1.0, 2.6, 10.0, 5.0, -20.9, -14.0, -19.0, -18.5]
-D_RR = [4, 25, 55, 80, 96, 88, 92, 90]
-D_KAL = [20, 60, 120, 90, 40, 50, 40, 40]
-D_KAR = [10, 40, 90, 70, 30, 36, 30, 30]
-D_KT = [6, 10, 0, 0, 0, 0, 0, 0]
-D_KH = [0, 0, 0, 0, 0, 0, 0, 0]
-D_SABRE = [IDLE_SABRE + 8, IDLE_SABRE + 20, 165, 185, 214, 220, 226, 228]
+# (rows per HEAVY_SEQ pose, re-laid by moves.unhorsed_rows2 for UNHORSED_SEQ2: the rider keeps moving along the arc
+# through the horse's held buckle; REV-MOTION batch 2 note)
+R2 = M.unhorsed_rows2
+D_RWX = R2([-7.0, -35.6, -43.0, -40.0, -33.0, -33.0, -34.0, -34.0])
+D_RWZ = R2([1.0, 2.6, 10.0, 5.0, -20.9, -14.0, -19.0, -18.5])
+D_RR = R2([4, 25, 55, 80, 96, 88, 92, 90])
+D_KAL = R2([20, 60, 120, 90, 40, 50, 40, 40])
+D_KAR = R2([10, 40, 90, 70, 30, 36, 30, 30])
+D_KT = R2([6, 10, 0, 0, 0, 0, 0, 0])
+D_KH = R2([0, 0, 0, 0, 0, 0, 0, 0])
+D_SABRE = R2([IDLE_SABRE + 8, IDLE_SABRE + 20, 165, 185, 214, 220, 226, 228])
 DUST_X = (10.0, -50.0)
 SEED = 95
 
 
 def _die(k):
-    pose = merge(STANCE, M.unhorsed(k, HOOF_B, (D_RWX[k], D_RWZ[k]), D_RR[k]), {
+    pose = merge(STANCE, M.unhorsed2(k, HOOF_B, (D_RWX[k], D_RWZ[k]), D_RR[k]), {
         "karm_l": {"r": D_KAL[k]}, "karm_r": {"r": D_KAR[k]},
         "ktorso": {"r": D_KT[k]}, "khead": {"r": D_KH[k]},
     })
     pose = sabre_at(pose, D_SABRE[k])
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"), H_BLINK)
-    elif k < 4:
+    elif k < 5:
         pose = merge(pose, F.expr("o"))
     else:
         pose = merge(pose, F.expr("x", "tongue"), H_BLINK)
@@ -660,10 +663,10 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(DUST_X[0], size_lu=16.0, seed=SEED, puffs=6, spread=2.2),
+    ov = {5: [M.ground_dust(DUST_X[0], size_lu=16.0, seed=SEED, puffs=6, spread=2.2),
               M.ground_dust(DUST_X[1], size_lu=10.0, seed=SEED + 1, puffs=4, spread=1.4)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=DUST_X[0],
-                      path=M.unhorsed_path(), overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+                      path=M.unhorsed_path2(), overlays=ov, stars_lu=HEIGHT_LU * 0.25, seq=M.UNHORSED_SEQ2)
 
 
 def clips():

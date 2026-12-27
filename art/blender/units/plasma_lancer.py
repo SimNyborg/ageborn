@@ -11,7 +11,7 @@ magenta emitter collar and a long crackling mint spear blade.
 
 Animation (ANIM_SPEC G1 march jog at card 70 x 1.25 = 87.5 lu/s, appendix B spear):
   idle      the lance held upright like a guard, the tip crackles, a blink
-  walk      walk v3 march jog with the lance sloped back at 45 degrees
+  walk      C8 march (G2, no flight) with the lance sloped back at 45 degrees
   attack    LUNGE THRUST: draws the lance back level at the hip, turned away (the held extreme), then a
             long straight lunge, the blade level at the target (a streak, sparks)
   attack_b  OVERHEAD DRIVE: the lance raised high over the head, point forward and down (the held
@@ -143,7 +143,7 @@ def _idle(f):
 
 SPEED = 87.5
 LEGS = KF.legs_ik()
-GAIT = KF.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KF.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 
 
 def _walk(f, report=None):
@@ -151,7 +151,7 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         a, fo = F.ik2(F.SH, (5.0, 30.0 + 0.8 * lag))
         return F.arm("r", a, fo, 132.0 - 5 * lag, 90.0)
-    return M.walk_v3(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
+    return M.march_v1(RIG, f, {"torso": {"r": -3.0}}, GAIT, legs=LEGS, lean=-5.0,
                      arms={"l": KF.ArmChain("l")}, arm=30.0, extra=extra, report=report)
 
 

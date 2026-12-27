@@ -10,7 +10,7 @@ seated in it.
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns and throwers):
   idle      moves.idle_v3 (item 57 C4): two breaths, the rifle grounded; twirls his moustache, taps the grenade
-  walk      walk v3 bounce jog, the rifle sloped on his shoulder, the grenade bag bouncing
+  walk      C8 march (G2, no flight), the rifle sloped on his shoulder, the grenade bag bouncing
   attack    GROUNDED LOB: he drops to one knee, plants the butt on the ground and tilts the rifle up at 50
             degrees (the held extreme), THOOMP: a smoke ring, the rifle kicks into the dirt, a fresh grenade
             goes into the cup
@@ -183,7 +183,7 @@ def _idle(f):
 
 SPEED = 81.25
 LEGS = KM.legs_ik()
-GAIT = KM.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KM.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 SHOULDER = (4.0, 33.0, 132.0)    # sloped back on his shoulder
 
 
@@ -192,10 +192,10 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         a, fo = R.ik2(R.SH, (SHOULDER[0], SHOULDER[1] + 0.8 * lag))
         p = merge(R.arm("r", a, fo), {"gun": {"x": SHOULDER[0] - G0[0], "z": SHOULDER[1] + 0.8 * lag - G0[2],
-                                               "r": SHOULDER[2] - 6 * lag}})
+                                               "r": SHOULDER[2] - 3.5 * lag}})
         return merge(p, {"hat": {"r": -1.4 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-9.0, twist=7.0, nod=3.0,
-                     arms={"l": KI.ArmChain("l")}, arm=34.0, extra=extra, report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0,
+                      arms={"l": KI.ArmChain("l")}, arm=22.0, extra=extra, report=report)
 
 
 # 10 unique frames in 760 ms; the shot on frame 4 at 330 ms (impactAt 0.4342)

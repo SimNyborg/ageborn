@@ -476,16 +476,23 @@ def _ease(t):
     return t * t * (3.0 - 2.0 * t)
 
 
-def _die_pose(k):
-    c = M.heavy_ctx(k, DIE_END)
+def _die_pose(k, end=None, lie_z=None, splay_f=None, splay_h=None, tuck=0.0):
+    """Unique death pose k. The defaults are the wolf's fall onto its side; `end`, `lie_z` and the paw targets on the
+    ground (`splay_f`, `splay_h`) let a rig that reuses this one fall its own way (the Cave Pup collapses onto its
+    belly); `tuck` curls the tail under as it goes down."""
+    end = end or DIE_END
+    lie_z = DIE_LIE_Z if lie_z is None else lie_z
+    splay_f = splay_f or SPLAY_F
+    splay_h = splay_h or SPLAY_H
+    c = M.heavy_ctx(k, end)
     bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
     struck = 1.0 if k == 0 else 0.0
-    pose = merge(M.die_heavy(k, (0, 0, 29.0), lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END, scale=CFG["scale"]), {
+    pose = merge(M.die_heavy(k, (0, 0, 29.0), lie_z=lie_z, height=HEIGHT_LU, end=end, scale=CFG["scale"]), {
         "neck": {"r": 14 * struck - 8 * head - 4 * bf},
         "head": {"r": 10 * struck - 6 * head + 3 * bf},
         "jaw": {"r": -18 - 6 * struck + 8 * head},
         "ears": {"r": -24 + 10 * head},
-        "tail": {"r": -30 * struck + 10 * bh - 20 * gr},
+        "tail": {"r": -30 * struck + 10 * bh - 20 * gr - tuck * 40 * bh},
     })
     targets = {}
     sc = CFG["scale"]
@@ -494,11 +501,11 @@ def _die_pose(k):
         rx, rz = leg.end.x * sc, leg.end.z * sc
         if n[0] == "f":
             t = _ease(bf)
-            dx = FOLD_KNEEL_F[0] + (SPLAY_F[0] - FOLD_KNEEL_F[0]) * gr
-            fz = FOLD_KNEEL_F[1] + (SPLAY_F[1] - FOLD_KNEEL_F[1]) * gr
+            dx = FOLD_KNEEL_F[0] + (splay_f[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (splay_f[1] - FOLD_KNEEL_F[1]) * gr
         else:
             t = _ease((bh - 0.2) / 0.8)
-            dx, fz = SPLAY_H
+            dx, fz = splay_h
         if n in ("fl", "bl"):
             dx *= 0.7
         targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
@@ -510,10 +517,11 @@ def _die_pose(k):
     return pose
 
 
-def _die_clip():
+def _die_clip(**kw):
+    """The death clip (`kw` as _die_pose: a reusing rig's own fall)."""
     ov = {4: [M.ground_dust(6.0, size_lu=9.0, seed=71, puffs=5, spread=1.6)]}
-    path = M.heavy_path(DIE_END)
-    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
+    path = M.heavy_path(kw.get("end") or DIE_END)
+    return M.die_clip([_die_pose(k, **kw) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,
                       seq=M.HEAVY_SEQ6, tempo=DIE_TEMPO)
 
@@ -526,7 +534,8 @@ def _ready(f):
     return M.ready_quad_v1(f, bob=1.2, rock=1.0, extra=extra)
 
 
-def clips():
+def clips(die=None):
+    """The clips; `die` replaces the death (a rig that reuses this one with its own fall)."""
     cl = [
         M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
@@ -534,7 +543,7 @@ def clips():
         _attack_b(),
         _attack_c(),
         M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
-        _die_clip(),
+        die or _die_clip(),
         M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
     return M.check_variants(M.check_contract_v2(cl))

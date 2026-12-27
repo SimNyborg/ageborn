@@ -441,8 +441,17 @@ def _die(k):
         fall = min(1.0, kk / 4.0)
         return {"orbit": {"z": -22 * fall, "rz": 40 * kk, "s": 1.0 + 0.2 * fall},     # (smaller rocks, the arms flung
                 "arm_r": {"r": 60 * ctx["sit"]}, "arm_l": {"r": 70 * ctx["sit"]}}       # up and out: the team chest shows)
-    return K2.die_d3v2(k, "slump", STANCE, HEIGHT_LU, center_z=DIE_CZ, seat_z=DIE_SEAT, extra=extra, arms=False,
+    pose = K2.die_d3v2(k, "slump", STANCE, HEIGHT_LU, center_z=DIE_CZ, seat_z=DIE_SEAT, extra=extra, arms=False,
                        face=KF.death_face)
+    if k == 5:
+        # the rebound of a body of rock: no stretch (the table's q 0.05 lifted the seated golem above its standing
+        # height and its feet off the ground); it rocks back on the seat, below its pre-sit height (REV-MOTION note)
+        b = M.D3_V2["slump"]["poses"][5]
+        sc = max(0.7, min(1.4, HEIGHT_LU / 68.0))
+        q = -0.10                                            # half the contact's squash: it rocks, never springs
+        z = -DIE_CZ * (1.0 - M.squash(q)["sz"])              # the seat stays on the ground
+        pose["body"] = M.body_about((0, 0, DIE_CZ), x=b["x"] * sc, z=z, r=b["r"], rz=b["rz"], q=q)["body"]
+    return pose
 
 
 def _die_clip():

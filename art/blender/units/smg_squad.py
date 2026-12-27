@@ -10,7 +10,7 @@ each on its own phase, so the three read as a loose file.
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns):
   idle      moves.idle_v3 (item 57 C4): two breaths, the gun across his chest; checks the magazine, glances round
-  walk      walk v3 bounce jog, the gun at port across his chest, the helmet and pouches lagging
+  walk      C8 march (G2, no flight), the gun at port across his chest, the helmet and pouches lagging
   attack    HIP BURST: he leans in with the gun low at the hip (the held extreme), a burst flash,
             the muzzle climbs, three brass casings spray out
   attack_b  KNEELING BURST: he drops to one knee with the stock at his shoulder and squints along it
@@ -173,16 +173,15 @@ def _idle(f):
 
 SPEED = 81.25
 LEGS = KM.legs_ik()
-GAIT = KM.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KM.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 WALK_PORT = (5.0, 27.0, 44.0)
 
 
 def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
-        return merge(hold(WALK_PORT[0], WALK_PORT[1] + 0.9 * lag, WALK_PORT[2] - 4.0 * lag), {"hat": {"r": -1.5 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-9.0, twist=7.0, nod=3.0, extra=extra,
-                     report=report)
+        return merge(hold(WALK_PORT[0], WALK_PORT[1] + 0.5 * lag, WALK_PORT[2] - 2.5 * lag), {"hat": {"r": -1.5 * lag}})
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0, extra=extra, report=report)
 
 
 # 8 unique frames in 520 ms; the burst on frame 3 at 250 ms (impactAt 0.4808)
