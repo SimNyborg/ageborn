@@ -261,3 +261,6 @@ PASS, merged on main-ipy06f with pushes 4 and 5. The nit (a tilt on the Medic's 
 
 ### Orchestrator (2026-12-27): level marks are on main
 p3-marks has landed (724387e8): every marks entry now carries its sheet hash, and tests/integrity/levelMarksStale.test.ts fails when a sheet changes without its marks being re-measured. Your pipeline stamps the hash when it re-measures (levelmarks.merge_entries); after every re-render run anchors_only.py --bundles --marks for the units you touched and check that levelMarksStale passes before you push.
+
+### Orchestrator (2026-12-27): a rule from motion-lib batch 3
+Before each push, run an attack-and-pose meta sweep against main-ipy06f (contract.py on every changed base and .x sheet): any troop whose .x clips build on _idle(0) must use the frozen v1 idle when its idle moves to v2, so attack anchors, release points and melee tips never move (the Belfry, the Matriarch and the Wooden Horse all hit this).

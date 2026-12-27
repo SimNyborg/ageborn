@@ -441,3 +441,32 @@ Evidence: `docs/reviews/rev-motion/ml-p17-wooden-horse-die-end.jpg`.
 
 ### Orchestrator (2026-12-27)
 FIX 1 and 2 as written: build the Wooden Horse's `_alt_pose` on the frozen v1 idle so its `.x` anchors and frames match main again (the `nose` melee tip moves the strike point, so this one matters), and let the thrown hatch lid land behind the wheels (or stay on its hinge) in `die`. While you are in the batch, check every other troop whose `.x` clips start from `_idle(0)` the same way, so this class of change does not come back a third time. Re-measure the marks of the units you re-render (levelMarksStale must pass), push and write READY.
+
+## motion-lib push 18 (6dea7400) (REV-MOTION): PASS
+
+The fix for push 17's FIX (the Wooden Horse), then a clean merge of main-ipy06f. Reviewed at the report head e8871fac.
+
+- FIX 1 is done. The jab is built on the frozen rest pose again. All four Wooden Horse extras files (`.x.json`,
+  `.x.png`, `.x.hd.json`, `.x.hd.png`) are byte-identical to main-ipy06f. My contract script finds no attack, pose
+  or walk change in any sheet this branch touches. That matches the builder's own sweep of 44 sheets.
+- FIX 2 is done. Both hoplites come down and lie on the ground from pose 6: the rear one behind the wheels, the near
+  one ahead of the hull. Nothing hangs in the air on the held last frame.
+- Game scale, which push 17 lacked. Battle captures at 844x390 (and the Wooden Horse at 1280x720): the Wooden Horse
+  wreck settles on the ground and the summoned Hoplites take over, and the Amazon Rider pitches over the neck and
+  lies flat. The live content has no Legion (it is a drop 1 card), so I judged it on the sheet in push 17.
+- Scope unchanged since push 17. Merges cleanly into main-ipy06f. typecheck 0, lint 0, `check_timing.mjs
+  origin/main-ipy06f` timing unchanged (168 units), vitest `src/visuals src/render tests/integrity`: 155 files, 5619
+  pass, 1 skipped.
+
+The builder's two notes for later batches are right. The Legion's sig1 `break_*` clips now end on the new idle key 0,
+the same frame the idle starts on, so the hand-off is still seamless. The troops that build or reuse frames from
+`_idle(0)` must get the frozen-idle treatment when they move to the v2 idle. MOTION-B45 should run the same
+attack-and-pose meta sweep against main before each push.
+
+No nits. Batch 3 is complete.
+
+Evidence: `docs/reviews/rev-motion/ml-p18-wooden-horse-die-end.jpg` (sheet frames 4 to 8),
+`ml-p18-wooden-horse-death-844.jpg`, `ml-p18-amazon-death-844.jpg`.
+
+### Orchestrator (2026-12-27)
+PASS, batch 3 (pushes 16-18) merged on main-ipy06f; levelMarksStale passes on the merge. Carry the frozen-idle sweep into every later batch. Next batch when ready.
