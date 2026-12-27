@@ -7160,3 +7160,40 @@ seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merge
   22.5 (fails on both), Long range ball 64.5 → 71.5 and Legion screen 65.0 → 70.0 (fail on both, the pre-existing
   long-range family), Economy greed 10.0 → 18.0, Mono First Cut 30.0 → 33.0. No row moved by rule 2a crossed a bar, so
   `multBp` stays ×2.
+
+## A2.7 reach retarget (A27-RETARGET, 2026-12-27)
+
+Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origin/main-ipy06f`). Report and numbers:
+`docs/reports/cloud-a2-7-retarget.md`.
+
+- **The rule** sits in `updateTarget` (`src/sim/systems/targeting.ts`) after the dead-or-invalid branch and before the
+  1 s re-check: when `battle.reachRetarget` is on, no windup is pending (`impactTick === 0`) and the current target is
+  not `targetInRange`, the unit takes `freshPick` and keeps it only if it differs from the current target. `freshPick`
+  is the same order the first pick uses (A2.7 classes, distance, id; forts by A16.14.2; base last), so a switch can
+  never pick something the unit would not have picked fresh. The re-check timer restarts on a switch, so the unit does
+  not flip back on the next due tick. No new per-unit state and no allocation: `freshPick` already scans in place.
+- **Every generic-path attacker gets it, ranged included.** The request names melee, but a ranged unit whose target
+  drifts out of range while another enemy stands in range has the same hole; over 128 live matches ranged units make 218 of the 2,325 beyond-reach switches (73 of 765 before, at the 1 s re-check). The
+  base, bomber, siege-only and self-defence branches return before the new block and are unchanged.
+- **A flag, not a version gate.** `battle.reachRetarget` (0 or 1, default 0) is a content switch, as `dephaseTicks` and
+  the whiff retarget are: the frozen golden fixture keeps the old stickiness, so goldens 01-18 and `sig3c-first-cut`
+  keep their bytes, and golden 19 plays the rule on `tests/fixtures/reachRetarget.ts`. `SIM_VERSION` 10.1.0 is a
+  minor bump on the 7.4.0 precedent (fixture outcomes unchanged); live replays recorded on 10.0.0 no longer reproduce,
+  which the content hash (7261ed9b → ae96420f) already says.
+- **`sig3c-first-cut` compares with `simVersion` normalised.** Its file stores the whole doc, so the version string
+  moved while every number stayed; the test now compares the doc with the recorded `simVersion` put back. Re-recording
+  the file would have hidden whether the numbers moved.
+- **Pins re-recorded, old values kept as proof.** The live AI identity, fuzz and 3b digests moved because live combat
+  changed. Each pin carries its old value in a comment, and the 3b test also asserts the old 10.0.0 values with the
+  switch off, so the move is shown to come from this rule alone. Four AI pin winners flipped (moss III vs ledger V,
+  warden X vs echo V, fuzz 1, fuzz 5).
+- **The 3a ORIGIN check and the divers bar run with the switch off.** 3a compares drops 0-2 with the frozen origin
+  recording, which predates the rule. The divers bar in `signatures3.real.test.ts` sat at its edge on an 8-seed window:
+  it reads +18% with the rule on and passes off; over 48 seeds it is +2.1% on and -0.6% off, so the 8-seed bar is noise
+  and the test pins the bar's own question (the AI's divers counter) on reach-off content rather than retuning.
+- **Counter matrices regenerated for live, drop 1 and drop 2** and proven by re-duel: with the switch on the duel
+  reproduces every changed cell of the new file, with it off every cell of the old file. Merge15's and the Shogun's
+  `.sig2` files are left alone, as the brief says; they are stale against the new hashes and their tests only inform.
+- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 lasting 2 ticks or
+  more. All target changes rise 2.5%, but switches away from a live target rise 159%, because every knockback that
+  throws a target out of reach now hands the unit a new target. Downgrades fall from 7.6% to 4.3% of those switches.
