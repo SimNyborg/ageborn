@@ -20,9 +20,10 @@
  *   audio release pass A1).
  * - A sheet with a looped bed (an era's ambience; an entry with a `loop` window) is compacted once decoded
  *   (POLISH-PERF D12): its one-shots are copied out at the decoded rate and each bed at half that rate, and the
- *   decoded sheet is let go of. Only a dark bed is halved (its energy above 4 kHz under -30 dB of the whole: the Ancient
- *   and Machine beds, -32 to -36 dB; the Gunpowder and Future beds, -17 to -29 dB, stay whole), and only at 44.1 kHz or more: played at half the rate it loses about 1 dB at 4-8 kHz, 3-4 dB
- *   at 8-10 kHz, 5-8 dB at 10-12 kHz and what lies above 12 kHz, all far under such a bed. That takes an era sheet
+ *   decoded sheet is let go of. Only a dark bed is halved (its energy above 4 kHz under -30 dB of the whole: the
+ *   Ancient and Machine beds, -32 to -36 dB; the Gunpowder and Future beds, -17 to -29 dB, stay whole), and only at
+ *   44.1 kHz or more: played at half the rate it loses about 1 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at
+ *   10-12 kHz and what lies above 12 kHz, all far under such a bed. That takes an era sheet
  *   from 8.9 MB to 6.0 MB at 48 kHz (`compactSheet`); a bright bed keeps its whole sheet.
  */
 import type { SoundId } from '@/contracts';
@@ -165,9 +166,9 @@ function macrotask(): Promise<void> {
  * The compacted copy of a decoded sheet whose entries include looped beds (an era sheet: three one-shots, two variants
  * each, then the bed): the one-shots' span copied at the decoded rate, from 0 s so their offsets stay the manifest's,
  * and each bed's variant at half the rate (`halveRate`), so its loop window (seconds) is unchanged. Null when there is
- * nothing to gain (no bed, a bed too short, a buffer that cannot be read), when a bed is bright (more energy above 4 kHz
- * than `BRIGHT_LIMIT_DB`: halving would dull it), when the context runs under 44.1 kHz, or when `cancelled()` says so
- * midway.
+ * nothing to gain (no bed, a bed too short, a buffer that cannot be read), when a bed is bright (more energy above
+ * 4 kHz than `BRIGHT_LIMIT_DB`: halving would dull it), when the context runs under 44.1 kHz, or when `cancelled()`
+ * says so midway.
  */
 export async function compactSheet(
   sheet: string,
