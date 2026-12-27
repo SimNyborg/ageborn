@@ -488,4 +488,22 @@ describe('a timed pose played late (drop 3: the Dive Bomber\'s `dive`)', () => {
     expect((drop + 1) * 16).toBeGreaterThanOrEqual(400);
     expect((drop + 1) * 16).toBeLessThan(400 + 16);
   });
+
+  it("the Strafer's installed `strafe`: on time it opens on the lock, late on the held dive; the first burst lands on time", () => {
+    const s = installed('cosmic', 'star_fighter');
+    const v = view(s, 'unit.star_fighter');
+    v.play('strafe', { impactAtMs: 2000 });
+    const onTime = run(s, v, 2100);
+    expect(onTime[0]).toEqual({ anim: 'strafe', step: 0 });
+    const burst = onTime.findIndex((f) => f.anim === 'strafe' && f.step === 8);
+    expect((burst + 1) * 16).toBeGreaterThanOrEqual(2000);
+    expect((burst + 1) * 16).toBeLessThan(2000 + 16);
+    const late = view(s, 'unit.star_fighter');
+    late.play('strafe', { impactAtMs: 500 });
+    const seen = run(s, late, 700);
+    expect(seen[0]).toEqual({ anim: 'strafe', step: 5 });
+    const b2 = seen.findIndex((f) => f.anim === 'strafe' && f.step === 8);
+    expect((b2 + 1) * 16).toBeGreaterThanOrEqual(500);
+    expect((b2 + 1) * 16).toBeLessThan(500 + 16);
+  });
 });

@@ -1030,3 +1030,193 @@ Push 23 FIX 1 CONFIRMED (text only): at 2.5 s over seeds 1-24, 72 of 96 samurai 
 
 ### Orchestrator (2026-12-27)
 Push 22 PASS and push 23's code PASS: pushes 19-23 are merged on main-ipy06f (phase 4a-4f). For your next push (merge main-ipy06f first): the text correction from push 23 FIX 1 (append to decisions.md; fix the firstCut.ts docstring: three of the four samurai open on the pikes, the fourth reaches the Heavy with its cut ready; pin the 3:1 split in the test if cheap), and the nits of both pushes (push 22: say ranged and air or record why siegeOnly troops count, a synthetic non-Heavy charger for the Momentum arm, the dead fort check, Lineage Reciter in the direction loop, the constant's name; push 23: the threshold is 1.60-1.65 s, "was" in the FIX 2 line, "spawned 2.5 s ahead", mono_draw wording). Then carry on with phase 4.
+
+## merge15 push 24 (dbd03cc8) (REVIEW-M15, orchestrator's local review, 2026-12-27): PASS
+
+**Scope.** Push 24 only: the code commit dbd03cc8 (`src/ai/firstCut.ts`, `src/ai/test/firstCut.test.ts`, `tools/exploits.ts`, `tools/proxies.ts`, `tools/signatures/firstCut.ts`, `tools/test/shogunFirstCut.test.ts`), the decision 20a797da and the report 030b57b1. merge15 was fast-forwarded to main 9e6d3e7d before the push, so `git diff 0753a891 030b57b1` minus main's merges is exactly these three commits. It answers push 23's FIX 1 and the nits of pushes 22 and 23.
+
+**Setup.** A detached worktree of origin/main-ipy06f fe9e9615 and `git merge --no-ff 030b57b1`: no conflict. `docs/decisions.md` gains the 23 new lines and loses none of main's 6,404. The lockfile matches the orchestrator's check tree, so node_modules is linked from there. Parity ran against a second detached worktree of fe9e9615. Both worktrees are removed.
+
+**What holds.**
+
+- **FIX 1, the text is now true.** I traced the bait arm with my own probe: a copy of the `runLane` set-up that records each samurai's first swing and every hit on it. Its `openedOn` and `firstTarget` match `runLane`'s in every run.
+  - At 2.5 s, over seeds 1 to 12 and 13 to 24, the first swing targets the Pike Pair in 24 of 24 seeds. Three samurai open on the pikes and one on the Stirrup Spear in every seed (72 and 24 of 96).
+  - The samurai that opens on the Heavy takes no hit before its swing in 24 of 24 seeds. In seeds 1 to 12 it takes no hit at all before tick 400. The samurai a pike hits first are all among those that open on the pikes. So the module docstring holds as written ("three of the four samurai open on the pikes and the fourth opens on the Heavy with its cut ready"), and so does the decisions entry's "the bait takes three of the four cuts off it, not all four".
+  - Same split at 2.0 and 3.0 s (24 of 24 seeds), which is what the new test pins over its 12 seeds.
+  - The threshold numbers hold over seeds 1 to 24. At 1.60 s all 96 open on the Spear and no first swing is at the pikes. At 1.65 s it is 72 on the pikes and 24 on the Spear, with the first swing on the pikes in 24 of 24. At 3.2 s it is 73 and 23 (one samurai on the Heavy in 23 of 24 seeds; seed 24 has none). At 3.3 s all 96 open on the pikes. That matches the docblock ("from 1.65 s (1.60 s still opens on the Spear)", "about 0.85 s clear", "only from 3.3 s ... 23 of 24 seeds"), the decisions entry and the report.
+- **src/ai: direction unchanged, big-hitter set unchanged.**
+  - The only logic change is dropping `c.fort !== null` from `bigHitter`. I compared the new `bigHitter` with push 22's, card by card, over live and drops 0 to 3, merged drops 2 and 3, and the Samurai build on drops 2 and 3. They agree on every card: 39, 41 or 47 big hitters, and 0 differences.
+  - The check really was dead. No fort twin in any of those books is `melee` (36 or 40 fort twins each), because `book.ts` sets `melee: !u.fort && ...`. So no card changes class, and the decision's "the fort check was dead and is gone" is accurate.
+  - I scored all 242 cards in the Samurai build's book against three ready Foot Samurai (weight 50 each) and a Pike Pair (60), and against the same sample sheathed. All 47 big hitters fall and all 195 other cards are unchanged, the same as push 22. Examples: Stirrup Spear 6,538 to 4,631, Lineage Reciter 6,073 to 4,277, Castle Lord 7,108 to 5,414, Wall Miners 5,000 to 3,809, Battering Ram 782 to 584. The Pike Pair stays at 7,195, the Foot Samurai at 4,122, the Province Breaker at 1,926 and the War Kite at 3,730.
+  - The rename to `READY_DRAW_CUT_BP` leaves no code reference to the old name; it survives only in older docs entries. There is no new arithmetic: `drawCell` is still `Math.trunc(cell × 10,000 / 15,000)`, all integers. No float, `Math.random` or `Date` enters.
+- **The new tests bite.** I mutated `firstCut.ts` ten ways, one at a time, and restored it after each (`git status` clean). Every one turns `firstCut.test.ts` red:
+  - the Momentum arm removed (1 test red: the synthetic charger, which push 22 nit 2 asked for)
+  - the Epic arm removed (2 red, the Lineage Reciter in the direction loop among them)
+  - the melee gate removed (2)
+  - `siegeOnly` troops excluded (2)
+  - the Legendary, leaper or Heavy arm removed (1, 1 and 2)
+  - `drawCell` made a no-op (2)
+  - the direction flipped (2)
+  - the Momentum test widened to "any `sig`" (3)
+
+  In `tools/signatures/firstCut.ts`, `BAIT_GAP_MS` at 1500 fails ("bait arm, gap 1000, seed 1: expected 'stirrup_spear' to be 'pike_pair'"). At 3500 the new split pin fails ("gap 3500, seed 1: expected { pike_pair: 4 } to deeply equal { pike_pair: 3, stirrup_spear: 1 }"); the old "more on the pikes" assertion would have passed there. At 2800 it fails too (see nit 1).
+- **Live parity.** 48 headless matches through `sim-cli match`, the same list on the trial merge and on origin/main-ipy06f fe9e9615. The two outputs are byte-identical: 241 lines each, all 48 result lines with their hashes.
+  - Live, drop 1 and drop 2, each on Short, Standard and Full, seeds 1 to 4, with four seat pairs (Echo T5 mirror, Twins T8 against Rook T9, Warden T10 against the `mono_heavy` proxy, Kettle T4 against Ledger T6): 36 matches.
+  - Merged drop 2 and the Samurai build on Short, seeds 1 to 4: 8 matches.
+  - Four Samurai-build matches that reach the Samurai Age, the fourth age (Standard seeds 1, 2 and 4, Full seed 3; 3 to 5 evolves).
+  - The headers show drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 and the Samurai build f4f0ebbb, the same as in push 22's review.
+  - This fits the code: `bigHitter` classifies every card as before, and `sim/observe.ts` still never fills `units[].ready`.
+- **Gates on the trial merge.**
+  - `npm run typecheck`: both configs exit 0.
+  - `npx eslint .`: exit 0, no findings.
+  - `vitest run src/ai tools/test src/content tests/integrity` at load 7 to 8 on 4 cores, default timeout: 144 files (36, 46, 35 and 27), 2,263 tests passed, 1 skipped, 0 failed, 0 timeouts.
+  - The touched files alone: `firstCut.test.ts` and `shogunFirstCut.test.ts` have 19 tests, plus `shogunProxies.test.ts` (the info row) with 11. That makes the report's 30.
+- **The nits, answered.**
+  - Push 22 nit 1: the docstring and decision say "ranged and air", and say why melee `siegeOnly` troops count. I checked the reason in `sim/systems/targeting.ts`: a siege-only unit targets a unit while it blocks. The test asserts that the Wall Miners and the Battering Ram are big hitters.
+  - Push 22 nit 2: the synthetic charger is the Pike Pair (asserted to be no Heavy, leaper, Epic or Legendary) with the Spear's Momentum. It holds the arm (mutation above). The fort check is gone.
+  - Push 22 nit 3: the direction loop now holds the Lineage Reciter and the Wall Miners.
+  - Push 22 nit 4: renamed to `READY_DRAW_CUT_BP`, with a docstring that says it is a divisor, not a weight.
+  - Push 23 nit 1: the threshold is now 1.60 to 1.65 s, about 0.85 s clear, everywhere.
+  - Push 23 nit 2: the FIX 2 line now says "the gap was".
+  - Push 23 nit 3: the info row prints "pike_pair spawned 2.5 s ahead of stirrup_spear" (I printed it).
+  - Push 23 nit 4: the `drawPlan` docblock now separates `draw_hold` (weights and stance) from `mono_draw` (the mono rule); see nit 2 for one loose word.
+- **The report's push 24 section** matches what I found: the split, the thresholds, the nits, the two mutations it names, 30 tests and the parity claim. No em dashes in any new line.
+
+**FIX items.** None.
+
+**Nits.**
+
+1. **The 3:1 pin at gap + 0.5 s sits close to the second threshold.** The test pins `{ pike_pair: 3, stirrup_spear: 1 }` at 2.0, 2.5 and 3.0 s. 3.0 s is only 0.2 to 0.3 s under the point (3.2 to 3.3 s) where every samurai opens on the pikes. With `BAIT_GAP_MS` at 2800, the test fails at 3.3 s with `{ pike_pair: 4 }`, a better bait than the text claims. That is a false alarm, not a missed bug, but it is a much tighter margin than the 0.85 s the docblock describes for "± 0.5 s". Optional: pin the exact split at `BAIT_GAP_MS` only and keep "first swing on the pikes, more samurai on the pikes" at ± 0.5 s. Or say in the docblock that the ± 0.5 s cases also pin the split.
+2. **"`mono_draw` by the mono rule (it trains its one troop, not by weights)"** is true in the Samurai Age only. The sentence is about the other ages, where `mono_draw` has no First Cut troop. There the mono rule (`pickTrain`, case `'mono'`) has no matching card and no fallback, so it picks uniformly over every tray card. "Not by weights" holds; "its one troop" does not. For example: "`mono_draw` by the mono rule: its First Cut troop where the age has one, else a uniform pick over the tray".
+3. **"The 12 of 48 that a pike hits first"** (decisions entry). By the start of the swing, 11 of 48 samurai over seeds 1 to 12 (20 of 96 over 1 to 24) take a pike hit before their first swing starts. In seed 4 the third samurai is hit one tick after its swing starts. The 12 came from the push 23 review's count, and the point that matters holds either way: those samurai open on the pikes, and the samurai that opens on the Heavy is untouched. No change needed unless the entry is edited again.
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f. The three nits are optional (the 3:1 pin at 3.0 s is close to the all-pikes threshold; the mono_draw wording; 11 of 48). Carry on with phase 4.
+
+## merge15 push 25 (0879f899) (REVIEW-M15, orchestrator's local review, 2026-12-27): FIX
+
+**Scope.** Push 25 only: the code commit 0879f899 (`tools/exploits.ts`, `tools/signatures/firstCut.ts`, `tools/signatures/scenarios.ts`, `tools/signatures/static.ts`, `tools/test/shogunCutScenarios.test.ts`), the decision a04268e7 and the report commits 1ca9bac8 and a8e416fe. Push 24 is already merged on main-ipy06f. The pushes after a8e416fe on merge15 (2d677e69, 06c2d4cd) are not part of this review.
+
+**Setup.** A detached worktree of origin/main-ipy06f d844bd9f and `git merge --no-ff a8e416fe`. No conflict at all: the merge base is 030b57b1, and main has only merges and feedback files since. `docs/decisions.md` gains the 33 new lines and loses none. The lockfile matches the orchestrator's check tree, so node_modules is linked from there. The default exploit run's base is the orchestrator's check tree at d844bd9f, which I did not change. Probes live outside the tree, and every mutation was restored (`git status` clean). The worktree is removed.
+
+**What holds.**
+
+- **The inert state is honest.** `sim/rules.ts` says `draw` "is used by no rule yet (SIM-C3)", and no sim file emits `attackStarted.draw`. Every new reading is `inert` or "not fired" today, and the verdict code says so rather than failing a tell.
+- **`draw_reach` measures 4.10's row and its arms are fair.** My probe is a read-only copy of the `runLane` set-up with an event hook. Its opening and scores match `runLane` in every run. At p 850 (300 lu apart): 14 Pike Pair cards (28 pikes) against 14 Foot Samurai at 700 gold each. The pikes start swinging at tick 24 and the samurai at tick 35 (seeds 1 to 5). The on and off arms differ only in `draw.off`, on the same seeds. The distance claim holds over 10 seeds: 51.6% from p 440, 52.8% from p 600, 68.2% from p 750 and 79.8% from p 850. The matrix cell is 8073.
+- **`cut_shoot` measures the `front` kind with a fair screen.** Both sides get the same 2 × Pike Pair screen at p 500, and only group 0 is scored. The plain `front` screen would be the Foot Samurai itself (the test pins both). The cut matters there: 13 of 15 samurai would start a cut (seeds 1 to 3), 7 or 8 of them on an archer. The `lostWhileInert` reasoning holds. Only the threat's side has the cut, and the counter loses by a wide margin (Whistle Archer 33.0%, Pot Lobber 44.2%, 5 seeds), so failing those rows now is fair.
+- **`cut_charge` is the `charge` kind's set-up exactly, and it can fail.** It uses 5 Stirrup Spears at p 250 `charged` against 15 Foot Samurai held at 450 (750 gold each). The reach is equal (18 and 18). All 15 samurai open on the Heavy at tick 222, the same tick the charge swings start. Every would-be cut lands at tick 224 or 227, inside the windups (222 to 234 or 237), in seeds 1 to 6. So the bar can be met once the cut fires, and the Heavy-wins clause can fail it (the Heavy scores 40.5% today).
+- **Numbers, integer bp, determinism.**
+  - `cutCharge`: 0 of 60 charge swings spoiled, the Heavy at 4047 bp on both arms, `inert`.
+  - `cutBrace`: 5 Naginata Sweepers against 2 Stirrup Spears and 4 samurai (500 gold each), 8103 bp on both arms, `inert`.
+  - Each gives JSON-identical output when run twice. `runScenario` for `draw_reach` and both `cut_shoot` rows is identical twice.
+  - `spoiledBp`, `heavyOnBp` and the Brace means are `Math.trunc` integers, and the bars compare integers. Floats appear only in the info rows' text, apart from nit 3.
+  - Two `exploits --signatures 2 --shogun` runs (`short.bronze`, `draw_hold` and `mono_draw`, 2 matches each) give identical JSON apart from the timing fields.
+- **Switch off, nothing moves.**
+  - The default `exploits --mode smoke --matches 2` on the trial merge and on d844bd9f: identical JSON (149 checks).
+  - `--signatures 2` without `--shogun` has no `info.shogun` row. `--shogun` adds `info.shogun.bait`, `info.shogun.cut_charge` and `info.shogun.cut_brace`, with the texts the report quotes.
+  - No pair on live, drop 1, drop 2 or the merge gets a `drawKind` (tested).
+  - The push touches no file under `src/` or `tests/`.
+- **The lane runner's spoil count works.** With a Hoplite shove on every swing, 5 of 5 War Chariot charge swings are counted as spoiled (seeds 1 to 5). On every third swing it is 0 of 5.
+- **Gates on the trial merge.**
+  - `npm run typecheck`: both configs exit 0.
+  - `npx eslint .`: exit 0, clean.
+  - `vitest run tools/test src/content` at load 11 to 14 on 4 cores, default timeout: 82 files (47 + 35), 1,620 tests passed.
+  - The full suite once (`--testTimeout=60000`, load 3 to 14 on 4 cores): 606 files (605 passed, 1 skipped), 11,680 tests passed, 3 skipped, 0 failed, exit 0. That covers the sim goldens, `tests/integrity` and the content pins. It is 5 tests above the report's 11,675; my base, d844bd9f, has main's newer work.
+  - Pins: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 and the Samurai build f4f0ebbb, unchanged.
+- **The report's push 25 section mostly holds.**
+  - G2 on the Samurai Age: I get 58 rows, 50 pass and 8 fail.
+  - 33.0% and 44.2%; 0 of 60 swings and 40.5%; 52% against 80% and the matrix's 80.7%.
+  - 11 tests in the new file.
+  - Its three named mutations each turn one test red (I repeated them).
+  - "Without this, the two failing rows would have read skipped" is true.
+  - 47 `tools/test` files.
+  - No em dashes in any new line.
+  - The exceptions are the `cut_brace` reading (FIX 1) and the `cut_bait` claim (FIX 2).
+
+### FIX 1: `cut_brace` holds the samurai under the Naginata Sweepers' reach, so half of them never swing (S2)
+
+- **Where.**
+  - `cutBraceSetup` in `tools/signatures/firstCut.ts` (`hold: [null, 450]`, Brace troops from p 300).
+  - The `cutBraceSetup` docstring ("held at 450").
+  - The decisions entry's "Findings for 4e" ("The Naginata Sweeper scores 81.0% in `cut_brace`").
+  - The report's push 25 "Today's numbers" ("These are 4e's inputs").
+- **Problem.**
+  - The Foot Samurai's attack has range 18, and the Naginata Sweeper's has range 30. Held at the flag, the samurai stand still while the sweepers stop at their reach and cut them down. This is push 19 FIX 2's lesson again (held with range 18 under the range-70 pikes).
+  - 4.10's `cut_brace` asks whether the Anti-heavy lane gate holds when the samurai's cut meets the Brace troop: Brace ignores the ×2, but not the spoil. A samurai that never swings never cuts. So once the sim plays the cut, the two arms will differ by about half the samurai's cuts, whatever the cut does to a Brace troop.
+  - The 81.0% handed to 4e measures the hold's weakness against reach, not the Anti-heavy against Heavies behind ready samurai.
+- **Evidence.** The same read-only probe, seeds 1 to 20 (80 samurai):
+  - As built: only 40 samurai ever swing, and 40 die without a swing; 37 would start a cut. Seed 1: the sweepers' first swing at a samurai is at tick 273, and the first samurai swing is at tick 479 (476 to 551 over seeds 1 to 5). Two of the four samurai never swing. The Brace side scores 8103 bp.
+  - The same positions, unheld: 80 of 80 swing, 80 would cut, and the Brace side scores 4705 bp.
+  - Both sides on Charge, 300 lu apart (draw_reach's distance): 80 of 80 swing and would cut; 4613 bp.
+  - The Brace side held at 450, the Heavy side charging in from p 300: 80 of 80 swing and would cut; 6788 bp.
+- **Fix.**
+  - Use a set-up in which the samurai meet the Brace troops: for example, the Heavy side on Charge into the Brace side held at the flag, or both sides on Charge from 300 lu.
+  - Show it with a first-swing check: every samurai swings, and most open on a Brace troop. A sanity test like the bait check's `openedOn` pin would keep it true.
+  - Re-measure, and correct the docstring, the decisions entry and the report's 81.0%.
+
+### FIX 2: 4.10's `cut_bait` bar ("the charger's side ≥ 60") is neither judged nor reported (S3)
+
+- **Where.**
+  - `tools/signatures/firstCut.ts`: the module docstring and the `BAIT_GAP_MS` docblock ("The bait check is 4.10's `cut_bait`").
+  - The decisions entry, end of its tell-scenario bullet.
+  - `baitVerdict` and `baitInfoCheck` (`tools/exploits.ts`).
+- **Problem.**
+  - 4.10 lists `cut_bait` among G2's scenarios with its own bar: the Pike Pair ahead of the Stirrup Spear against four ready samurai, "the charger's side ≥ 60", with the control arm reported.
+  - The scripted bait check is a separate 4.10 row with a different bar: the gain with the cut minus the gain without it ≥ 15 points.
+  - Push 25 declares the two the same and closes `cut_bait`, which push 18's plan lists in 4c, without its bar. Nothing records why.
+- **Evidence.**
+  - `baitVerdict` reads only `pointsBp`.
+  - The info row prints only the gains ("inert: gain +21.2 with the cut, +21.2 without (+0.0 points; cuts 0)"), never the bait arm's own score.
+  - With the cut inert, the bait arm scores 6476 bp (64.8%). That would pass today, and it is the number the cut will move.
+- **Fix.**
+  - Judge `cut_bait`'s bar on the bait arm with the cut (`on.bait.scoreBp >= 6000`, integer bp, `inert` and `invalid` as for the gain). Print it in the info row, and test it just under and at 60.
+  - Or record in `decisions.md` why `cut_bait`'s ≥ 60 is dropped.
+
+### FIX 3: several of the new guards stay green when the code they guard breaks (S3)
+
+- **Where.**
+  - `tools/test/shogunCutScenarios.test.ts`.
+  - The G2 row verdict in `tools/signatures/static.ts`.
+  - The bar in `cutCharge`, `tellVerdict`, and the tell set-ups.
+- **Evidence.** I ran 29 mutations, one at a time, each against five test files: `shogunCutScenarios`, `shogunFirstCut`, `signatures.static`, `signatures2.job3` and `scenarios` (39 tests). I restored the file after each.
+  - These 13 turn tests red:
+    - the reach condition dropped
+    - the spoil never counted
+    - `cut_shoot`'s screen
+    - `lostWhileInert` for every kind, or failing wins too
+    - `cut_brace`'s gold without the screens
+    - the tell rows without the proxy guard
+    - `draw_reach` or `cut_shoot` always fired
+    - `braceCounts` with one group
+    - `reported` read as `pass`
+    - `cut_charge` counts off by one
+    - `draw_reach`'s off arm on another variant
+  - These stay green:
+    - **The push's G2 rule where G2 uses it.** `const lostInert = lostWhileInert(sc) && false;` in `g2Rows` (back to drop 2's "skipped"): green. The rule is tested only as a pure function.
+    - **`cut_charge`'s bar.** Each stays green: dropping `&& heavyOnBp > BP / 2`, setting `CUT_CHARGE_SPOIL_MIN_BP` to 950, and taking the share over seeds instead of charge swings. Nothing exercises the judged branch, the lesson push 19 FIX 3 drew for the bait verdict.
+    - **`tellVerdict`'s order.** Checking `inert` before `invalid` stays green: no case has 0 cuts on and cuts off.
+    - **The set-ups.** Each stays green: `cut_charge`'s samurai not held (`hold: [null, null]`, which moves the Heavy from 40.5% to 81.4%), the Heavy not `charged` (40.5% to 38.3%), and `cut_brace` without its samurai screen.
+- **Fix.**
+  - Put `cut_charge`'s bar in a pure function of the spoiled swings, the charge swings and the Heavy's score. Test it just under and at 95%, and with the Heavy at 5000 and 5001 bp.
+  - Add `tellVerdict(0, 1, …) === 'invalid'`.
+  - Test the G2 row verdict: a pure helper for it, or one `g2Rows` row on the age with a longer timeout.
+  - Pin the set-ups: `cutChargeSetup`'s hold and `charged`, and `cutBraceSetup`'s screen (or whatever FIX 1 makes it). A property of the runs also works, for example "every samurai opens on the Heavy" in `cut_charge`.
+  - Optional, lower value: these also survive, but are redundant or cannot be seen while the cut is inert:
+    - `chargeSpoiled` without `spoiled === true`, with a strict window (`<`), without the window check, or without the delete on landing (the last two cover each other)
+    - `draw_reach`'s p hard-coded (only the constant is pinned)
+    - `cut_shoot` scoring the screens too
+    - either tell's control arm played without `draw.off`
+
+### Nits
+
+1. **`CUT_TELL_SEEDS`'s comment, "20, so one run is 5% of the share `cut_charge` judges", does not fit the code.** The share is over charge swings: 60 over 20 seeds, so one swing is about 1.7%. 4.10 reads "spoiled in ≥ 95% of runs". The decisions entry records the per-swing reading, which is looser: three unspoiled swings in three different runs still pass at 95%. Either judge per run (a run counts when all its charge swings are spoiled), or fix the comment and say why per swing.
+2. **Two of the five Stirrup Spears in `cut_charge` never make a charge swing.** They are blocked behind the first three, and their first swing is plain, at ticks 296 to 380. The spoil share reads three Heavies a run and the Heavy-wins clause reads all five. A line in the docstring would help (the `charge` kind has the same set-up).
+3. **The G2 kinds' values are float means** (`draw_reach` 7975.8, `cut_shoot` 4415.4), so the verdict compares a float with 6000. This comes from the shared `counterScore` and predates the push (the `front` rows show 3067.2), but the new kinds inherit it. A `Math.trunc` in `counterScore` would match the rest of the path. Optional.
+4. **`braceCounts` rounds float quotients** (`Math.round(unit / c)`). It is deterministic, but the docstring says "compared in integers". `Math.trunc((2 * k * unit + c) / (2 * c))` keeps it integer.
+5. **`draw_reach`'s docstring says "the counter's reach should strike before the samurai's cut can".** In the inert trace, the pikes start swinging first (tick 24), but their first impacts land on one samurai. 13 of 14 samurai start their first swing (tick 35) untouched in seeds 1, 2, 3 and 5, and 14 of 14 in seed 4. So once the cut fires, most samurai will cut. That is 4e's to measure, but the docstring states the design's hope, not what the set-up shows.
+
+### Verification (orchestrator, adversarial verifier)
+All three FIX items CONFIRMED. FIX 1: 40 of 80 held samurai never swing under the range-30 sweepers; with no hold, both on Charge, or Brace held and the Heavy side charging in, 80 of 80 swing (4705, 4613, 6788 bp). FIX 2: cut_bait's >= 60 bar is neither judged nor printed (the bait arm reads 6476 bp today, inert). FIX 3: every mutation the review names stays green; no test runs a judged branch.
+
+### Orchestrator (2026-12-27)
+FIX 1-3 as written. This is the third time a held set-up has kept the samurai from fighting (push 19, push 21, now cut_brace), so add one shared helper for every scenario: a first-swing or openedOn pin that fails when the samurai do not engage the unit the scenario is about, and use it in each scenario's test. Put every bar in a pure function and test it just under and at its threshold. Take the nits. Your push 24 nits (2d677e69, 06c2d4cd) ride with this push. Push and write READY.

@@ -27,7 +27,7 @@ import { EventMapper, type UnitInfo } from '../eventMapper';
 import { cloneFeelConfig, defaultFeelConfig, signatureTuning } from '../feelConfig';
 import type { LabelFactory } from '../feel/numbers';
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from '../hardlightScreens';
-import { glanceMatOf, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
+import { glanceMatOf, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, signatureClips, type SignatureOverlay } from '../signatureFeel';
 import type { ViewAction } from '../types';
 import { A14_EFFECT_IDS } from './designIds';
 
@@ -439,6 +439,8 @@ type FakeUnit = ReturnType<FakeArtProvider['createUnit']>;
 /** Fake art that records the effects made and answers `hasPose` (the clips named in `clips`). */
 class SpyArt extends FakeArtProvider {
   readonly views = new Map<string, FakeUnit>();
+  /** Every `hasPose` question, in order: [visual id, clip]. */
+  readonly asked: [string, string][] = [];
   constructor(
     private readonly clips: readonly string[] = [],
     private readonly trooper: false | 'hook' | 'aim' = false,
@@ -447,7 +449,7 @@ class SpyArt extends FakeArtProvider {
   }
   override createUnit(o: Parameters<FakeArtProvider['createUnit']>[0]): FakeUnit {
     const v = super.createUnit(o) as FakeUnit & Record<string, unknown>;
-    v['hasPose'] = (name: string) => this.clips.includes(name);
+    v['hasPose'] = (name: string) => (this.asked.push([o.visualId, name]), this.clips.includes(name));
     v['setPoses'] = (p: { stand: string | null }) => (v['stand'] = p.stand);
     if (this.trooper && o.visualId === 'unit.barrier_trooper') {
       const t = new TrooperView(v, this.trooper === 'hook');
@@ -807,8 +809,8 @@ describe('drop 3 in the battle view: the overlay', () => {
     s.view.destroy();
   });
 
-  it('a strafe shows its strip; a diver with a `dive` clip plays it and does not pitch', () => {
-    const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['dive'] });
+  it('a strafe shows its strip; a Strafer with a `strafe` clip plays it and does not pitch', () => {
+    const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['strafe'] });
     runTo(s, 3);
     const played: string[] = [];
     const impacts: (number | undefined)[] = [];
@@ -816,19 +818,103 @@ describe('drop 3 in the battle view: the overlay', () => {
     const orig = view.play.bind(view);
     view.play = (c, o?: { impactAtMs?: number }) => {
       played.push(String(c));
-      if (c === 'dive') impacts.push(o?.impactAtMs);
+      if (c === 'strafe') impacts.push(o?.impactAtMs);
       orig(c);
     };
     runTo(s, 40);
     expect(s.art.effects('fx.strafe_line')).toHaveLength(1);
     const v = s.art.views.get('unit.star_fighter') as FakeUnit;
     expect(v.root.rotation).toBe(0);
-    expect(played).toContain('dive');
-    // played once, its drop timed to the sim's strike (impact tick 45 from the telegraph at tick 5: 40 ticks, 2 s)
+    expect(played).toContain('strafe');
+    expect(played).not.toContain('dive');
+    // played once, its first burst timed to the sim's strike (impact tick 45 from the telegraph at tick 5: 40 ticks, 2 s)
     expect(impacts).toHaveLength(1);
     expect(impacts[0]).toBeGreaterThan(1900);
     expect(impacts[0]).toBeLessThanOrEqual(2000);
     s.view.destroy();
+  });
+
+  it('a pose sheet that lands mid-dive keeps that dive\'s fallback pitch; the next dive plays the clip', () => {
+    // the Strafer's pose sheet is not in at its first telegraph (it loads on first use) and arrives a tick later
+    const s = setup([
+      spawn(4, 1, 'star_fighter', 900),
+      ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5),
+      ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 140 }, 100),
+    ]);
+    runTo(s, 3);
+    const view = s.art.views.get('unit.star_fighter') as FakeUnit & Record<string, unknown>;
+    let loaded = false;
+    view['hasPose'] = (name: string) => loaded && name === 'strafe';
+    const played: { clip: string; tick: number }[] = [];
+    const orig = view.play.bind(view);
+    view.play = (c) => {
+      played.push({ clip: String(c), tick: s.sim.state.tick });
+      orig(c);
+    };
+    let pitched = false;
+    runTo(s, 44, (tick) => {
+      if (tick >= 6) loaded = true;
+      if (view.root.rotation !== 0) pitched = true;
+    });
+    expect(loaded).toBe(true);
+    expect(played.filter((p) => p.clip === 'strafe')).toEqual([]);
+    expect(pitched).toBe(true);
+    runTo(s, 139);
+    expect(played.filter((p) => p.clip === 'strafe').map((p) => p.tick)).toEqual([100]);
+    s.view.destroy();
+  });
+
+  it('the view asks for a card\'s signature clips when it first sees the unit, before any event needs them', () => {
+    const s = setup([spawn(1, 0, 'dive_bomber', 470), spawn(2, 0, 'sticky_bomber', 520)]);
+    runTo(s, 6);
+    const asked = (id: string) => s.art.asked.filter(([v]) => v === id).map(([, n]) => n);
+    expect(asked('unit.dive_bomber')).toContain('dive');
+    expect(asked('unit.sticky_bomber')).toContain('detonate');
+    // once per unit, not every frame
+    expect(asked('unit.dive_bomber').filter((n) => n === 'dive')).toHaveLength(1);
+    s.view.destroy();
+  });
+
+  it('signatureClips names the one-shot clip of each signature that starts on an instant event', () => {
+    const def = (id: string) => DROP3.units[id as keyof typeof DROP3.units];
+    expect(signatureClips(def('dive_bomber'))).toEqual(['dive']);
+    expect(signatureClips(def('sticky_bomber'))).toEqual(['detonate']);
+    const strafer = def('dive_bomber');
+    if (!strafer) throw new Error('dive_bomber');
+    const strafe = { ...strafer, abilities: strafer.abilities.map((a) => (a.kind === 'dive' ? { ...a, shape: 'strafe' as const } : a)) };
+    expect(signatureClips(strafe)).toEqual(['strafe']);
+    expect(signatureClips(def('rifleman'))).toEqual([]);
+    const rifleman = def('rifleman');
+    if (!rifleman) throw new Error('rifleman');
+    expect(signatureClips({ ...rifleman, abilities: [{ kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }] })).toEqual(['hop_back']);
+    expect(signatureClips({ ...rifleman, abilities: [{ kind: 'overrun', maxSize: 'small', trampleBp: 5000, everyMs: 2000 }] })).toEqual(['board_hop']);
+    expect(signatureClips(undefined)).toEqual([]);
+  });
+
+  it("a bomb dive plays a `dive` clip, and a strafe never plays the bomber's clip (it pitches instead)", () => {
+    for (const shape of ['bomb', 'strafe'] as const) {
+      const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape, x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['dive'] });
+      runTo(s, 3);
+      const played: string[] = [];
+      const view = s.art.views.get('unit.star_fighter') as FakeUnit;
+      const orig = view.play.bind(view);
+      view.play = (c) => {
+        played.push(String(c));
+        orig(c);
+      };
+      runTo(s, 40);
+      const v = s.art.views.get('unit.star_fighter') as FakeUnit;
+      if (shape === 'bomb') {
+        expect(played).toContain('dive');
+        expect(v.root.rotation).toBe(0);
+      } else {
+        expect(played).not.toContain('dive');
+        expect(played).not.toContain('strafe');
+        // the fallback: the sprite pitches nose down near the strike
+        expect(v.root.rotation).not.toBe(0);
+      }
+      s.view.destroy();
+    }
   });
 
   it('a hardlight Cover holds its guard while up; the EMP switch flickers it out with its arc, it sputters, and boots up again', () => {

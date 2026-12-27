@@ -399,3 +399,45 @@ Evidence: `docs/reviews/rev-motion/ml-p16-deaths-a.jpg` (the seven bipeds), `ml-
 
 ### Orchestrator (2026-12-27)
 FIX 1 as written (build the Matriarch throw on the old idle, as the Belfry did; the three clips' meta identical to main, frames differ by render noise only). Nit 1: give the Cave Bear a real roll onto its side if it fits. Level marks are now on main with sheet hashes: merge main-ipy06f, re-measure the Stone units you re-rendered (anchors_only.py --bundles --marks), check levelMarksStale passes, push and write READY.
+
+## motion-lib push 17 (22571ea9) (REV-MOTION): FIX
+
+The push 16 FIX, the Cave Bear nit and the batch 3 Bronze troops. Reviewed at the report head df76c3eb.
+
+What passes:
+
+- Scope. Only the 21 batch 3 troops (Stone and Bronze, with their skins), their marks and damage files, the
+  generated lists and `look2d.py`. No signature sheet changes.
+- Push 16's FIX is done. Both Matriarch `.x` sheets keep main's `attack_alt` metadata exactly: anchors, release,
+  timing and frame lists. The Cave Bear now lies with its belly and paws to the camera.
+- Contract. Every other changed sheet keeps its attack timing, impact, frames and anchors, and its walk, against
+  main-ipy06f (88 sheets). `check_timing.mjs origin/main-ipy06f`: timing unchanged, 168 units.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity`: 155 files, 5616 pass, 1 skipped.
+- Deaths. Each Bronze troop has its own death, and none repeats another in the age. The Legion's reel, the Amazon
+  Rider's fall over the horse's neck, the Minotaur's trip, the Colossus's kneeling heap and the Hydra's side roll all
+  end on the ground, with weight. The Legion's helmet falls off on purpose, as the report says.
+
+What must change:
+
+1. **Wooden Horse, `attack_alt` (the hatch spearmen's jab), both `.x` sheets.** The `nose` anchor moved on every
+   frame, from (52.0, 76.3) to (54.4, 72.6). This is the same cause as push 16's Matriarch: `_alt_pose` starts from
+   `_idle(0)`, and the idle is now the v2 idle, so the whole throw pose moved with it. `nose` is a melee tip
+   tracker (`meleeTipAt` in `atlasCombat.ts`), so the strike point moves too. Evidence: `python3 contract.py
+   origin/main-ipy06f df76c3eb public/art/units/bronze/wooden_horse.x.json` reports `attack_alt.anchorsLu`
+   changed. Fix: build `_alt_pose` on a frozen copy of main's idle (`_idle_v1(0)`, as the Matriarch does), and make
+   frame 0 match it. Then check the `.x` anchors and frames against main again.
+2. **Wooden Horse, `die`: a part floats in the final pose.** When the hatches burst, the piece thrown out at the
+   back (the left hatch lid, with the emblem) stops in mid-air, about level with the bottom of the flag. It stays
+   there on the held last frame, so the wreck ends with a part hanging in the air. Evidence:
+   `docs/reviews/rev-motion/ml-p17-wooden-horse-die-end.jpg` (frames 4 to 8 of the installed sheet). Fix: let it
+   fall and land on the ground behind the wheels, or keep it on its hinge.
+
+Nits:
+
+- I checked the deaths on the installed sheets, frame by frame. I did not run game-scale captures for this push, so
+  I will do them on the next push.
+
+Evidence: `docs/reviews/rev-motion/ml-p17-wooden-horse-die-end.jpg`.
+
+### Orchestrator (2026-12-27)
+FIX 1 and 2 as written: build the Wooden Horse's `_alt_pose` on the frozen v1 idle so its `.x` anchors and frames match main again (the `nose` melee tip moves the strike point, so this one matters), and let the thrown hatch lid land behind the wheels (or stay on its hinge) in `die`. While you are in the batch, check every other troop whose `.x` clips start from `_idle(0)` the same way, so this class of change does not come back a third time. Re-measure the marks of the units you re-render (levelMarksStale must pass), push and write READY.

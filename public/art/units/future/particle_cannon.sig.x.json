@@ -1,0 +1,108 @@
+{
+ "frames": {
+  "particle_cannon_particle_cannon.sig.x_empty": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 1
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 278
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.88129
+   }
+  }
+ },
+ "animations": {
+  "aim": [
+   "particle_cannon_attack_02",
+   "particle_cannon_attack_03"
+  ],
+  "aim_team": [
+   "particle_cannon_attack_02_team",
+   "particle_cannon_attack_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "particle_cannon.sig.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 128,
+   "h": 8
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.particle_cannon",
+   "name": "Particle Cannon",
+   "heightLu": 92,
+   "widthLu": 84.1,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    187.0,
+    245.0
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     88
+    ],
+    "hitCenter": [
+     0,
+     34
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "tracked",
+   "extrasOf": "particle_cannon",
+   "poseSheet": "sig",
+   "drop": null,
+   "clips": {
+    "aim": {
+     "frames": 2,
+     "loop": true,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      260,
+      200
+     ],
+     "durationMs": 460,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        24.3,
+        56.6
+       ],
+       [
+        24.9,
+        56.6
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   }
+  }
+ }
+}

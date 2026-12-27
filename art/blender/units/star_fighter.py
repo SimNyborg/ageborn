@@ -15,6 +15,9 @@ Animation (ANIM_SPEC G8 fly, the odometer at 85 x 1.25 = 106.25 lu/s; the hover 
   attack_b  BARREL ROLL SHOT: rolls over (a full roll in the wind-up), comes level and fires, sliding back
   hit       flyer: a tilt and a 4 lu drop, a wobble back up
   die       D8 spiral down, sparks, the engine sputters out, a bounce, X eyes
+  strafe    (signatures drop 3, Dive `strafe`; a pose sheet) THE STRAFING RUN over the whole telegraph: it barrel-rolls
+            into the run, noses down and wobbles in on the strip, then rakes it with two twin-laser bursts and kicks
+            back up
 
 W4 (the detail standard): the fuselage in plates (seams round it, a seam along the belly) with chipped edges, the
 team wings' flap lines and the side stripe's joints (team-dark), the fin's stripe, a seam round the violet nose and
@@ -277,6 +280,42 @@ def _die(k):
     return merge(pose, KF.glyph(g))
 
 
+# strafe (signatures drop 3, A18.17.18 "Dive", shape `strafe`, ART-3): the whole telegraph, from the lock to the run,
+# then the rake. The view starts it when the dive is called (the sim's `dive` event) with `impactAtMs` set to the time
+# left to the sim's strike, so the frames before the first burst stretch or shrink to the sim's telegraph and the burst
+# (step 8) lands on the strike tick. As authored it sits at 2000 ms, the Dive Bomber's `telegraphMs` (the Strafer's
+# shares the ability), so nothing stretches. The view moves the plane over the strip, so the clip never travels. The
+# lock, the barrel roll in, the hold, both bursts and the kick are the attacks' own frames (no new pixels); only the
+# roll-out and the wobbling dive are new.
+#          lock roll  roll  roll  out   dive  wob   HOLD  FIRE  aim  FIRE  kick  settle
+STRAFE_MS = [150, 200, 200, 200, 300, 350, 350, 250, 90, 60, 90, 90, 80]
+STRAFE_IMPACT = 8
+S_R = [None, None, None, None, -14.0, -26.0, -30.0]
+S_RX = [None, None, None, None, -12.0, 4.0, -5.0]
+S_Z = [None, None, None, None, 0.8, -0.6, -1.2]
+S_X = [None, None, None, None, -0.5, 0.8, 1.2]
+
+
+def _strafe(i):
+    if i < 4:
+        return _a_pose(0) if i == 0 else _b_pose(i)
+    if i == 7:
+        return _a_pose(2)
+    if i >= 8:
+        return _a_pose({8: 4, 9: 3, 10: 4, 11: 5, 12: 6}[i])
+    pose = merge(jets(i, [1.2, 1.25, 1.3][i - 4], sweep=-6.0), {
+        "body": dict(squash([0.0, -0.03, 0.02][i - 4]), x=S_X[i], z=S_Z[i]),
+        "hull": {"r": S_R[i], "rx": S_RX[i]}})
+    return merge(TILT, pose, KF.glyph(["g_angry", "g_squint", "g_squint"][i - 4]))
+
+
+def _strafe_clip():
+    reuse = {0: ("attack", 0), 1: ("attack_b", 1), 2: ("attack_b", 2), 3: ("attack_b", 3), 7: ("attack", 2),
+             8: ("attack", 4), 9: ("attack", 3), 10: ("attack", 4), 11: ("attack", 5), 12: ("attack", 6)}
+    return M.clip("strafe", [_strafe(i) for i in range(len(STRAFE_MS))], STRAFE_MS, impact=STRAFE_IMPACT, reuse=reuse,
+                  extra={"holdStep": 5})
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
@@ -294,4 +333,4 @@ def clips():
              AIMED.variants(RIG, attack_b, _b_pose, AIM_W_B, aims=("down",)))
     for v in aimed:
         AIMED.check_timing(attack_b if v.name.startswith("attack_b_") else attack, v)
-    return M.check_variants(M.check_contract(cl + aimed, attack_ms=500, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract(cl + aimed, attack_ms=500, attack_impact_at=0.5) + [_strafe_clip()])
