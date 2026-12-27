@@ -6500,3 +6500,31 @@ This corrects "Item 15 phase 4c: the First Cut scenarios" above.
   cannot move a verdict across the bar). `braceCounts` rounds half up in integers.
 - **`draw_reach`'s docstring** no longer says the reach strikes before the cut: in the inert trace 13 or 14 of 14
   samurai start their first swing untouched, so most will cut once the cut fires.
+
+## Item 15 phase 4c, push 26's FIX 1 and nits (MERGE15; 2026-12-27)
+
+- **`cut_charge`'s judgement is one pure function over its runs.** `judgeCutCharge(on, off)` takes the runs with the cut
+  and with `draw.off` and returns every count, score and the verdict; `spoiledRunsOf` reads which runs count (every
+  charge swing spoiled; a run with no charge swing does not count) and over how many (runs, not swings). `cutCharge`
+  only plays the runs and calls it, and a test pins that its result equals `judgeCutCharge` over its own runs. Synthetic
+  runs test the judgement while the sim builds the cut inert: 19 full runs and one at 2 of 3 pass, 18 and 2 fail, and
+  17 and 3 (95% per swing, 85% per run) fail.
+- **The bait info row's text is a pure function**, `baitRowValue`, tested on a synthetic result whose gain verdict
+  (`fail`) and `cut_bait` verdict (`pass`) differ, so the row cannot print one for the other.
+- **Shares print truncated to one decimal** (`bpPctText`), in the bait row and the two tell rows, so a value under a bar
+  never prints as the bar (5,999 bp is 59.9%). The printed readings move by a tenth where they had rounded up:
+  `cut_bait` 64.7% (6,476 bp), the Heavy in `cut_charge` 40.4%, the Naginata Sweeper in `cut_brace` 67.8% (6,788 bp).
+  The bp values are unchanged.
+- **The scope of the truncation claim.** `counterScore` truncation reaches every lane kind (`front`, `overrun` and the
+  rest), not only the First Cut kinds. For a single value against an integer bar (`>= 6000`) it cannot move a verdict.
+  For the take rows (`kindTake`: Overrun's ≤ 2 points, Focus), which compare the difference of two truncated means, the
+  difference can move by 1 bp at the bar. No verdict moves today (the Samurai Age's G2 is 50 pass and 8 fail, and the
+  default exploit run is identical).
+- **`cut_shoot` over 20 seeds:** 12 or 13 of 15 samurai swing and 6 to 8 open on an archer (seeds 16 and 18: 6 of 12).
+  The pin's 40% holds with room; the lowest share is 50%.
+- **`cut_brace`'s Heavies:** 20 of 40 Stirrup Spears swing, all at a sweeper; the other 20 die to the sweepers without a
+  swing, and none makes a charge swing. That is the Brace Anti-heavy's reach and sweep against a Heavy walking in, not
+  a hold; the docstring says so.
+- **The shared pin is guarded:** a test plays push 25's `cut_brace` hold and checks that `engages` fails it.
+- **Not taken:** a `g2Rows` row on the Samurai Age to pin its call to `scenarioRowVerdict` (review nit 4, optional;
+  8 to 13 s a run). The control arms with the cut (`draw.off` dropped) stay invisible while the cut is inert (nit 8).
