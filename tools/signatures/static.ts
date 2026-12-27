@@ -63,6 +63,18 @@ export interface G2Row {
 }
 
 /**
+ * The G2 verdict of a scenario row (the general branch of {@link g2Rows}) and the note's tail. A kind that never fired
+ * is not judged (drop 2's rule, its sim rule not merged yet), except item 15's First Cut kinds: there the cut only
+ * strengthens the threat, so a counter that lost while no cut fired fails ({@link lostWhileInert}). Pure.
+ */
+export function scenarioRowVerdict(sc: Pick<ScenarioResult, 'kind' | 'pass' | 'fired'>): { verdict: Verdict; suffix: string } {
+  if (lostWhileInert(sc)) return { verdict: 'fail', suffix: '; no First Cut fired (the sim builds it inert), and the cut only strengthens the threat, so the loss stands' };
+  if (sc.fired === false) return { verdict: 'skipped', suffix: '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)' };
+  if (sc.pass === null) return { verdict: 'skipped', suffix: '' };
+  return { verdict: sc.pass ? 'pass' : 'fail', suffix: '' };
+}
+
+/**
  * G2 rows for every named counter of every card of the drop's ages. `scenarios` plays the scenario of each pair the
  * matrix does not show (off: those pairs fail on the matrix alone, noted).
  */
@@ -124,17 +136,9 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
               row.verdict = m === null ? 'skipped' : 'fail';
               row.note = `below 60 in the matrix: the plain matchup (PLAN-2 8.1 item 11); scenario overrun: ${sc.shown} (${sc.target}: ${sc.pass ? 'not Overrun\'s doing' : 'Overrun\'s doing'}); ${sc.note}`;
             } else {
-              // Item 15's First Cut kinds: the cut only strengthens the First Cut troop (the threat), so a counter that
-              // loses while no cut fired loses with it too; that row fails, and only a win waits for the cut to fire
-              const lostInert = lostWhileInert(sc);
-              row.verdict = lostInert ? 'fail' : sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
-              row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${
-                lostInert
-                  ? '; no First Cut fired (the sim builds it inert), and the cut only strengthens the threat, so the loss stands'
-                  : sc.fired === false
-                    ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)'
-                    : ''
-              }`;
+              const v = scenarioRowVerdict(sc);
+              row.verdict = v.verdict;
+              row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${v.suffix}`;
             }
           }
         }

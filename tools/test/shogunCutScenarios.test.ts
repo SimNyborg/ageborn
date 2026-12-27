@@ -6,14 +6,52 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, UnitDef } from '../../src/contracts';
+import { duelCounts } from '../../src/content/counters/duel';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { cutTellInfoChecks } from '../exploits';
-import { BRACE_SCREEN, braceCounts, cutBrace, cutCharge, tellVerdict } from '../signatures/firstCut';
-import { DRAW_REACH_P, DRAW_SCENARIOS, drawKind, lostWhileInert, runLane, runScenario, scenarioKind } from '../signatures/scenarios';
+import {
+  BRACE_ATTACK_P,
+  BRACE_HOLD_P,
+  BRACE_SCREEN,
+  braceCounts,
+  CHARGE_HOLD_P,
+  CHARGE_START_P,
+  CUT_CHARGE_SPOIL_MIN_BP,
+  CUT_TELL_SEEDS,
+  cutBrace,
+  cutBraceSetup,
+  cutCharge,
+  cutChargeMet,
+  cutChargeSetup,
+  tellVerdict,
+} from '../signatures/firstCut';
+import { cutShootSetup, DRAW_REACH_P, DRAW_SCENARIOS, drawKind, drawReachSetup, engagement, engages, lostWhileInert, runLane, runScenario, scenarioKind } from '../signatures/scenarios';
+import { scenarioRowVerdict } from '../signatures/static';
+import { expectEngages } from './engage';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 const u = (id: string): UnitDef => sh.units[id] as UnitDef;
+const seeds = (n: number): number[] => Array.from({ length: n }, (_, k) => 1 + k);
+
+describe('the shared engagement pin', () => {
+  it('needs the share of the fielded troops to attack and the share of those to open on a target, at the bar', () => {
+    const e = { fielded: 4, opened: 3, on: { pike_pair: 2, stirrup_spear: 1 } };
+    expect(engages(e, ['pike_pair'], 7500, 6666)).toBe(true);
+    expect(engages(e, ['pike_pair'], 7501, 6666)).toBe(false);
+    expect(engages(e, ['pike_pair'], 7500, 6667)).toBe(false);
+    expect(engages(e, ['pike_pair', 'stirrup_spear'], 7500, 10000)).toBe(true);
+    expect(engages({ fielded: 0, opened: 0, on: {} }, ['pike_pair'], 0, 0)).toBe(false);
+    expect(engages({ fielded: 4, opened: 0, on: {} }, ['pike_pair'], 0, 0)).toBe(false);
+  });
+
+  it('reads the fielded troops and their openings off a run', () => {
+    const r = runLane(sh, drawReachSetup(u('foot_samurai'), u('pike_pair'), 1));
+    const e = engagement(r, 1, 'foot_samurai');
+    expect(e.fielded).toBe(duelCounts(u('foot_samurai').cost, u('pike_pair').cost)[0]);
+    expect(e.opened).toBeLessThanOrEqual(e.fielded);
+  });
+});
 
 describe('the First Cut counter kinds (4.10 G2)', () => {
   it('sends the reach troops to draw_reach and the shooters to cut_shoot, from the fields', () => {
@@ -41,6 +79,8 @@ describe('the First Cut counter kinds (4.10 G2)', () => {
     expect(r.fired).toBe(false);
     expect(r.offValue).toBe(r.value);
     expect(r.note).toContain('0 First Cuts');
+    // every samurai meets the pikes
+    expectEngages(seeds(3).map((k) => runLane(sh, drawReachSetup(u('foot_samurai'), u('pike_pair'), k))), { side: 1, attacker: 'foot_samurai', targets: ['pike_pair'], minOnBp: 10000 }, 'draw_reach');
   });
 
   it('plays cut_shoot on the front set-up behind a screen without the cut, with the cut off beside it', () => {
@@ -50,6 +90,20 @@ describe('the First Cut counter kinds (4.10 G2)', () => {
     expect(shoot.note).toContain('front of 2 × pike_pair');
     expect(shoot.fired).toBe(false);
     expect(shoot.offValue).toBe(shoot.value);
+    // most samurai swing (12 or 13 of 15 in the inert trace), and a good share of them open on the archers, past the screen
+    expectEngages(seeds(3).map((k) => runLane(sh, cutShootSetup(sh, u('foot_samurai'), u('whistle_archer'), k))), { side: 1, attacker: 'foot_samurai', targets: ['whistle_archer'], minOpenedBp: 7500, minOnBp: 4000 }, 'cut_shoot');
+  });
+
+  it('gives a G2 row its verdict: a First Cut loss while inert fails, other kinds not fired are not judged', () => {
+    expect(scenarioRowVerdict({ kind: 'cut_shoot', pass: false, fired: false }).verdict).toBe('fail');
+    expect(scenarioRowVerdict({ kind: 'cut_shoot', pass: false, fired: false }).suffix).toContain('the loss stands');
+    expect(scenarioRowVerdict({ kind: 'draw_reach', pass: true, fired: false }).verdict).toBe('skipped');
+    expect(scenarioRowVerdict({ kind: 'draw_reach', pass: true, fired: false }).suffix).toContain('never fired');
+    expect(scenarioRowVerdict({ kind: 'focus', pass: false, fired: false }).verdict).toBe('skipped');
+    expect(scenarioRowVerdict({ kind: 'cut_shoot', pass: true, fired: true })).toEqual({ verdict: 'pass', suffix: '' });
+    expect(scenarioRowVerdict({ kind: 'cut_shoot', pass: false, fired: true })).toEqual({ verdict: 'fail', suffix: '' });
+    expect(scenarioRowVerdict({ kind: 'front', pass: null })).toEqual({ verdict: 'skipped', suffix: '' });
+    expect(scenarioRowVerdict({ kind: 'front', pass: true })).toEqual({ verdict: 'pass', suffix: '' });
   });
 
   it('fails a First Cut row whose counter lost while no cut fired, and waits on a win', () => {
@@ -91,9 +145,33 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
   it('judges a tell only when the cut fired with it on and never with it off', () => {
     expect(tellVerdict(0, 0, true)).toBe('inert');
     expect(tellVerdict(3, 1, true)).toBe('invalid');
+    // a cut with the kind off is invalid even when none fired with it on
+    expect(tellVerdict(0, 1, true)).toBe('invalid');
     expect(tellVerdict(3, 0, true)).toBe('pass');
     expect(tellVerdict(3, 0, false)).toBe('fail');
     expect(tellVerdict(3, 0, null)).toBe('reported');
+  });
+
+  it('cut_charge\'s bar: every swing spoiled in 95% of the runs, and the Heavy above 50%', () => {
+    expect(CUT_CHARGE_SPOIL_MIN_BP).toBe(9500);
+    expect(CUT_TELL_SEEDS).toBe(20);
+    expect(cutChargeMet(19, 20, 5001)).toBe(true);
+    expect(cutChargeMet(18, 20, 5001)).toBe(false);
+    expect(cutChargeMet(19, 20, 5000)).toBe(false);
+    expect(cutChargeMet(95, 100, 5001)).toBe(true);
+    expect(cutChargeMet(94, 100, 5001)).toBe(false);
+    expect(cutChargeMet(0, 0, 9000)).toBe(false);
+  });
+
+  it('cut_charge: the samurai held at the flag, the Heavies charged, every samurai opening on a Heavy', () => {
+    const s = cutChargeSetup('foot_samurai', 15, 'stirrup_spear', 5, 1);
+    expect(s.hold).toEqual([null, CHARGE_HOLD_P]);
+    expect([CHARGE_START_P, CHARGE_HOLD_P]).toEqual([250, 450]);
+    expect(s.groups[0]).toEqual([{ card: 'stirrup_spear', count: 5, p: CHARGE_START_P, charged: true }]);
+    expect(s.groups[1]).toEqual([{ card: 'foot_samurai', count: 15, p: CHARGE_HOLD_P }]);
+    const runs = seeds(3).map((k) => runLane(sh, cutChargeSetup('foot_samurai', 15, 'stirrup_spear', 5, k)));
+    expectEngages(runs, { side: 1, attacker: 'foot_samurai', targets: ['stirrup_spear'], minOnBp: 10000 }, 'cut_charge');
+    for (const r of runs) expect(r.chargeHits).toBeGreaterThan(0);
   });
 
   it('cut_charge: equal gold, samurai held at the flag, charge swings counted, inert today', () => {
@@ -104,9 +182,22 @@ describe('the First Cut tell scenarios (4.10 G2, reported)', () => {
     expect(r.counts.samurai * u('foot_samurai').cost).toBe(r.counts.heavy * u('stirrup_spear').cost);
     expect(r.chargeSwings).toBeGreaterThan(0);
     expect(r.spoiled).toBe(0);
+    expect([r.runs, r.spoiledRuns, r.spoiledRunsBp]).toEqual([2, 0, 0]);
     expect(r.heavyOnBp).toBe(r.heavyOffBp);
     expect(r.verdict).toBe('inert');
     expect(cutCharge(sh, 2)).toEqual(r);
+  });
+
+  it('cut_brace: the Brace troops held, the Heavies charging in behind their samurai, every samurai on a Brace troop (push 25 FIX 1)', () => {
+    const s = cutBraceSetup('foot_samurai', 'stirrup_spear', 2, 'naginata_sweeper', 5, 1);
+    expect(s.hold).toEqual([BRACE_HOLD_P, null]);
+    expect(s.groups[0]).toEqual([{ card: 'naginata_sweeper', count: 5, p: BRACE_HOLD_P }]);
+    expect(s.groups[1]).toEqual([
+      { card: 'foot_samurai', count: 2 * BRACE_SCREEN, p: BRACE_ATTACK_P },
+      { card: 'stirrup_spear', count: 2, p: BRACE_ATTACK_P - 30 },
+    ]);
+    const runs = seeds(3).map((k) => runLane(sh, cutBraceSetup('foot_samurai', 'stirrup_spear', 2, 'naginata_sweeper', 5, k)));
+    expectEngages(runs, { side: 1, attacker: 'foot_samurai', targets: ['naginata_sweeper'], minOnBp: 10000 }, 'cut_brace');
   });
 
   it('cut_brace: the Brace Anti-heavy at equal gold against the Heavy behind ready samurai, inert today', () => {

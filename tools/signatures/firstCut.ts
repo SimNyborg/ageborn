@@ -28,7 +28,8 @@
  *   gold. Bar: a cut spoils ≥ 95% of the charge swings (`LaneRun.chargeSpoiled`) while the Heavy still wins.
  * - `cut_brace` ({@link cutBrace}): the age's Brace Anti-heavy against the Heavy behind ready samurai, equal gold.
  *   Reported: the Anti-heavy lane gate (G8) is where it must hold.
- * The bait check is 4.10's `cut_bait`. The counter rows `draw_reach` and `cut_shoot` are lane scenarios in
+ * The same arms give 4.10 G2's `cut_bait`, with its own bar: the bait arm (the charger's side) with the cut ≥ 60%
+ * ({@link cutBaitMet}), read beside the bait check's gain. The counter rows `draw_reach` and `cut_shoot` are lane scenarios in
  * `scenarios.ts`, played by G2 where the matrix does not pass.
  */
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
@@ -40,6 +41,8 @@ import { contentVariant } from './variants';
 
 /** 4.10: the bait's gain with the cut minus its gain without it, at least this much (bp: 15 points). */
 export const BAIT_GAIN_MIN_BP = 1500;
+/** 4.10 G2's `cut_bait`: the charger's side, in the bait arm with the cut, scores at least this (bp: 60%). */
+export const CUT_BAIT_MIN_BP = 6000;
 /** The samurai the arms attack (4.10: "four ready Foot Samurai"). */
 export const BAIT_SAMURAI = 4;
 /**
@@ -51,7 +54,7 @@ export const BAIT_SAMURAI = 4;
  * unnoticed (a test plays the gap ± 0.5 s). Every samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens
  * on the Heavy in 23 of 24 seeds); that second threshold is not needed, so the gap stays at 2.5 s, where one samurai a
  * seed opens on the Heavy.
- * The bait check is 4.10's `cut_bait` (phase 4c).
+ * 4.10 G2's `cut_bait` reads the same arms (`cutBaitVerdict`).
  */
 export const BAIT_GAP_MS = 2500;
 /** Seeds per arm. */
@@ -75,6 +78,17 @@ export interface BaitJudgement {
   verdict: BaitVerdict;
   /** True or false when judged; null when `inert` or `invalid`. */
   pass: boolean | null;
+  /**
+   * 4.10 G2's `cut_bait` bar, a second reading of the same arms: the bait arm's score with the cut (the charger's side)
+   * against {@link CUT_BAIT_MIN_BP}, `inert` and `invalid` as above (push 25 FIX 2).
+   */
+  cutBaitBp: number;
+  cutBaitVerdict: BaitVerdict;
+}
+
+/** 4.10 G2's `cut_bait`: the charger's side meets the bar. Pure. */
+export function cutBaitMet(baitArmBp: number): boolean {
+  return baitArmBp >= CUT_BAIT_MIN_BP;
 }
 
 export interface BaitCheck extends BaitJudgement {
@@ -94,9 +108,17 @@ export function baitVerdict(on: { bait: BaitArm; plain: BaitArm }, off: { bait: 
   const gainOnBp = on.bait.scoreBp - on.plain.scoreBp;
   const gainOffBp = off.bait.scoreBp - off.plain.scoreBp;
   const pointsBp = gainOnBp - gainOffBp;
-  const verdict: BaitVerdict =
-    off.bait.cuts + off.plain.cuts > 0 ? 'invalid' : on.bait.cuts + on.plain.cuts === 0 ? 'inert' : pointsBp >= BAIT_GAIN_MIN_BP ? 'pass' : 'fail';
-  return { gainOnBp, gainOffBp, pointsBp, verdict, pass: verdict === 'pass' ? true : verdict === 'fail' ? false : null };
+  const judge = (met: boolean): BaitVerdict => (off.bait.cuts + off.plain.cuts > 0 ? 'invalid' : on.bait.cuts + on.plain.cuts === 0 ? 'inert' : met ? 'pass' : 'fail');
+  const verdict = judge(pointsBp >= BAIT_GAIN_MIN_BP);
+  return {
+    gainOnBp,
+    gainOffBp,
+    pointsBp,
+    verdict,
+    pass: verdict === 'pass' ? true : verdict === 'fail' ? false : null,
+    cutBaitBp: on.bait.scoreBp,
+    cutBaitVerdict: judge(cutBaitMet(on.bait.scoreBp)),
+  };
 }
 
 /** The cards of the bait check in `content`'s First Cut age, or null when the content has no First Cut troop. */
@@ -161,9 +183,12 @@ export function baitCheck(content: CompiledContent, seeds: number = BAIT_SEEDS):
   };
 }
 
-/** `cut_charge`: the share of the Heavy's charge swings a First Cut must spoil (bp; 4.10: "in ≥ 95% of runs"). */
+/**
+ * `cut_charge`: the share of runs in which a First Cut spoils every charge swing (bp; 4.10: "the charge swing is spoiled
+ * in ≥ 95% of runs"). Judged per run, not per swing: per swing, three unspoiled swings in three runs would still pass.
+ */
 export const CUT_CHARGE_SPOIL_MIN_BP = 9500;
-/** Seeds for `cut_charge` and `cut_brace` (20, so one run is 5% of the share `cut_charge` judges). */
+/** Seeds for `cut_charge` and `cut_brace` (20, so one run is 5% of the share `cut_charge` judges: 19 of 20 pass). */
 export const CUT_TELL_SEEDS = 20;
 /** `cut_brace`: the Foot Samurai screening each Stirrup Spear. */
 export const BRACE_SCREEN = 2;
@@ -174,11 +199,13 @@ export const BRACE_SCREEN = 2;
  */
 export function braceCounts(unit: number, cost: number): { groups: number; troops: number; gold: [number, number] } {
   const c = Math.max(1, cost);
-  let best = { groups: 1, troops: Math.max(1, Math.round(unit / c)) };
+  // the troops nearest k·unit gold, rounded half up in integers
+  const near = (k: number): number => Math.max(1, Math.trunc((2 * k * unit + c) / (2 * c)));
+  let best = { groups: 1, troops: near(1) };
   // the gap |k·unit − t·cost| over max(k·unit, t·cost), kept as a fraction
   const gapOf = (k: number, t: number): [number, number] => [Math.abs(k * unit - t * c), Math.max(1, k * unit, t * c)];
   for (let k = 2; k <= 4; k += 1) {
-    const t = Math.max(1, Math.round((k * unit) / c));
+    const t = near(k);
     const [n, d] = gapOf(k, t);
     const [bn, bd] = gapOf(best.groups, best.troops);
     if (n * bd < bn * d) best = { groups: k, troops: t };
@@ -206,8 +233,13 @@ export interface CutCharge {
   /** Charge swings started, and spoiled by a cut inside their windup, over the runs. */
   chargeSwings: number;
   spoiled: number;
-  /** The share of charge swings spoiled (bp; 0 when none started). */
+  /** The share of charge swings spoiled (bp; 0 when none started; reported). */
   spoiledBp: number;
+  /** Runs, and runs in which every charge swing was spoiled (a run with no charge swing does not count as spoiled). */
+  runs: number;
+  spoiledRuns: number;
+  /** The share of runs with every charge swing spoiled (bp), the share {@link CUT_CHARGE_SPOIL_MIN_BP} judges. */
+  spoiledRunsBp: number;
   /** The Heavy's mean score (bp) with the cut and with the Draw kind off. */
   heavyOnBp: number;
   heavyOffBp: number;
@@ -216,11 +248,29 @@ export interface CutCharge {
   verdict: TellVerdict;
 }
 
-/** `cut_charge`: Foot Samurai holding at the flag (450) against the Stirrup Spear charging in at full run-up from p 250. */
+/**
+ * `cut_charge`'s bar (4.10): a cut spoiled every charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, and
+ * the Heavy still wins the fight (its side's score above 50%). Integer bp. Pure.
+ */
+export function cutChargeMet(spoiledRuns: number, runs: number, heavyBp: number): boolean {
+  return runs > 0 && spoiledRuns * BP >= CUT_CHARGE_SPOIL_MIN_BP * runs && heavyBp > BP / 2;
+}
+
+/** `cut_charge`: where the Heavies start at full run-up, and where the Foot Samurai hold. */
+export const CHARGE_START_P = 250;
+export const CHARGE_HOLD_P = 450;
+
+/**
+ * `cut_charge`: Foot Samurai holding at the flag ({@link CHARGE_HOLD_P}) against the Stirrup Spears charging in at full
+ * run-up from {@link CHARGE_START_P} (the `charge` kind's set-up). The samurai's reach equals the Spear's (18), so held
+ * at the flag they still meet it: every samurai opens on a Heavy (tested). With five Spears, the first three make the
+ * charge swings and the two behind are blocked and swing plainly later, so the spoil reads the front Heavies and the
+ * Heavy-wins clause all five.
+ */
 export function cutChargeSetup(samurai: CardId, nSamurai: number, heavy: CardId, nHeavy: number, seed: number): LaneSetup {
   return {
-    groups: [[{ card: heavy, count: nHeavy, p: 250, charged: true }], [{ card: samurai, count: nSamurai, p: 450 }]],
-    hold: [null, 450],
+    groups: [[{ card: heavy, count: nHeavy, p: CHARGE_START_P, charged: true }], [{ card: samurai, count: nSamurai, p: CHARGE_HOLD_P }]],
+    hold: [null, CHARGE_HOLD_P],
     seconds: 60,
     seed,
   };
@@ -228,8 +278,8 @@ export function cutChargeSetup(samurai: CardId, nSamurai: number, heavy: CardId,
 
 /**
  * `cut_charge` (item 15 4.10 G2, a reported tell, not a counter row): at equal gold, Foot Samurai holding at the flag
- * against the age's starter Heavy (the Stirrup Spear) at full run-up. Pass: a cut spoils at least
- * {@link CUT_CHARGE_SPOIL_MIN_BP} of the charge swings, while the Heavy still wins the fight (its score above 50%).
+ * against the age's starter Heavy (the Stirrup Spear) at full run-up. Pass ({@link cutChargeMet}): a cut spoils every
+ * charge swing in at least {@link CUT_CHARGE_SPOIL_MIN_BP} of the runs, while the Heavy still wins the fight.
  * Null without a First Cut troop.
  */
 export function cutCharge(content: CompiledContent, seeds: number = CUT_TELL_SEEDS): CutCharge | null {
@@ -244,6 +294,8 @@ export function cutCharge(content: CompiledContent, seeds: number = CUT_TELL_SEE
   const chargeSwings = sum(on, (r) => r.chargeHits);
   const spoiled = sum(on, (r) => r.chargeSpoiled);
   const spoiledBp = chargeSwings > 0 ? Math.trunc((spoiled * BP) / chargeSwings) : 0;
+  const spoiledRuns = on.filter((r) => r.chargeHits > 0 && r.chargeSpoiled >= r.chargeHits).length;
+  const spoiledRunsBp = on.length > 0 ? Math.trunc((spoiledRuns * BP) / on.length) : 0;
   const heavyOnBp = Math.trunc(sum(on, (r) => r.scoreBp) / Math.max(1, on.length));
   const heavyOffBp = Math.trunc(sum(off, (r) => r.scoreBp) / Math.max(1, off.length));
   const cutsOn = sum(on, (r) => r.cuts);
@@ -255,11 +307,14 @@ export function cutCharge(content: CompiledContent, seeds: number = CUT_TELL_SEE
     chargeSwings,
     spoiled,
     spoiledBp,
+    runs: on.length,
+    spoiledRuns,
+    spoiledRunsBp,
     heavyOnBp,
     heavyOffBp,
     cutsOn,
     cutsOff,
-    verdict: tellVerdict(cutsOn, cutsOff, spoiledBp >= CUT_CHARGE_SPOIL_MIN_BP && heavyOnBp > BP / 2),
+    verdict: tellVerdict(cutsOn, cutsOff, cutChargeMet(spoiledRuns, on.length, heavyOnBp)),
   };
 }
 
@@ -289,14 +344,20 @@ export interface CutBrace {
   verdict: TellVerdict;
 }
 
+/** `cut_brace`: where the Heavy side starts (its samurai; the Heavies 30 lu behind) and where the Brace side holds. */
+export const BRACE_ATTACK_P = 300;
+export const BRACE_HOLD_P = 450;
+
 /**
- * `cut_brace`: `nHeavy` Heavies behind {@link BRACE_SCREEN} ready Foot Samurai each, held at 450; the Brace troops charge
- * in from p 300.
+ * `cut_brace`: the Brace troops (side 0) held at the flag ({@link BRACE_HOLD_P}); `nHeavy` Heavies (side 1) charge in
+ * behind {@link BRACE_SCREEN} ready Foot Samurai each, from {@link BRACE_ATTACK_P}. The Heavy side walks into the Brace
+ * troops, so every samurai swings at one (push 25 FIX 1: held under the Naginata Sweepers' range 30 with their own 18,
+ * half the samurai never swung, and the row measured the hold's weakness against reach).
  */
 export function cutBraceSetup(samurai: CardId, heavy: CardId, nHeavy: number, brace: CardId, nBrace: number, seed: number): LaneSetup {
   return {
-    groups: [[{ card: brace, count: nBrace, p: 300 }], [{ card: samurai, count: BRACE_SCREEN * nHeavy, p: 450 }, { card: heavy, count: nHeavy, p: 420 }]],
-    hold: [null, 450],
+    groups: [[{ card: brace, count: nBrace, p: BRACE_HOLD_P }], [{ card: samurai, count: BRACE_SCREEN * nHeavy, p: BRACE_ATTACK_P }, { card: heavy, count: nHeavy, p: BRACE_ATTACK_P - 30 }]],
+    hold: [BRACE_HOLD_P, null],
     seconds: 60,
     seed,
   };

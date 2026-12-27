@@ -172,6 +172,38 @@ export interface LaneRun {
    */
   firstTarget: [CardId | null, CardId | null];
   openedOn: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
+  /** The same openings by attacker card: `openedBy[side][attacker][target]` units (see {@link engagement}). */
+  openedBy: [Partial<Record<CardId, Partial<Record<CardId, number>>>>, Partial<Record<CardId, Partial<Record<CardId, number>>>>];
+  /** Units spawned per side and card (a squad card counts its members; a delayed group once it spawns). */
+  fielded: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
+}
+
+/** How a side's units of one card engaged: how many were fielded, how many attacked at all, and their first targets. */
+export interface Engagement {
+  fielded: number;
+  opened: number;
+  on: Partial<Record<CardId, number>>;
+}
+
+/**
+ * The engagement of `side`'s `attacker` units in a run (from `fielded` and `openedBy`). The scenario tests pin it, so a
+ * set-up in which the troop under test never meets the unit the scenario is about fails its test (item 15: three set-ups
+ * held the samurai where they could not fight, push 19, push 21 and push 25). Pure.
+ */
+export function engagement(run: Pick<LaneRun, 'fielded' | 'openedBy'>, side: Side, attacker: CardId): Engagement {
+  const on = { ...(run.openedBy[side][attacker] ?? {}) };
+  const opened = Object.values(on).reduce<number>((a, n) => a + (n ?? 0), 0);
+  return { fielded: run.fielded[side][attacker] ?? 0, opened, on };
+}
+
+/**
+ * Whether an engagement meets a scenario's pin: at least `minOpenedBp` of the fielded units attacked, and at least
+ * `minOnBp` of those that attacked opened on one of `targets`. Integer bp; false when none was fielded. Pure.
+ */
+export function engages(e: Engagement, targets: readonly CardId[], minOpenedBp: number, minOnBp: number): boolean {
+  if (e.fielded <= 0) return false;
+  const on = targets.reduce((a, t) => a + (e.on[t] ?? 0), 0);
+  return e.opened * BP >= minOpenedBp * e.fielded && on * BP >= minOnBp * Math.max(1, e.opened) && e.opened > 0;
 }
 
 /** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
@@ -195,11 +227,13 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const ctx = simCtx(sim);
   const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
   const start: [number, number] = [0, 0];
+  const fielded: LaneRun['fielded'] = [{}, {}];
   const spawnGroup = (side: Side, g: LaneGroup, gi: number): void => {
     const want = s.counted?.[side] ?? null;
     const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
     for (let i = 0; i < members; i += 1) {
       const u = devSpawn(sim, side, g.card, { p: g.p, level });
+      fielded[side][u.card] = (fielded[side][u.card] ?? 0) + 1;
       if (g.charged === true) fillRunUp(ctx, u.id);
       if (want === null || want.includes(gi)) {
         counted[side].add(u.id);
@@ -260,6 +294,8 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     healed: [0, 0],
     firstTarget: [null, null],
     openedOn: [{}, {}],
+    openedBy: [{}, {}],
+    fielded,
   };
   const opened = new Set<number>();
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
@@ -310,6 +346,11 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
             opened.add(e.id);
             if (run.firstTarget[side] === null) run.firstTarget[side] = tc;
             run.openedOn[side][tc] = (run.openedOn[side][tc] ?? 0) + 1;
+            const ac = cardOf.get(e.id) ?? ctx.s.units.find((x) => x.id === e.id)?.card;
+            if (ac !== undefined) {
+              const by = (run.openedBy[side][ac] ??= {});
+              by[tc] = (by[tc] ?? 0) + 1;
+            }
           }
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
           if (e.charge === true) {
@@ -540,9 +581,10 @@ function seeded(content: CompiledContent, seeds: number, setup: (seed: number) =
   return Array.from({ length: seeds }, (_, k) => runLane(content, setup(1 + k)));
 }
 
-/** The counter's mean score over the runs (`counterSide` is the side the counter plays). */
+/** The counter's mean score over the runs (`counterSide` is the side the counter plays), truncated to whole bp. */
 function counterScore(runs: readonly LaneRun[], counterSide: Side): number {
-  return mean(runs.map((r) => (counterSide === 0 ? r.scoreBp : BP - r.scoreBp)));
+  const m = mean(runs.map((r) => (counterSide === 0 ? r.scoreBp : BP - r.scoreBp)));
+  return Number.isFinite(m) ? Math.trunc(m) : m;
 }
 
 function judged(kind: ScenarioKind, threat: UnitDef, counter: UnitDef, scoreBp: number, seeds: number, note: string): ScenarioResult {
@@ -756,19 +798,26 @@ export const DRAW_REACH_P = 850;
 
 /**
  * `draw_reach` (item 15 4.10 G2: Pike Pairs against Foot Samurai at equal gold, ≥ 60): both sides on Charge from
- * {@link DRAW_REACH_P}, 300 lu apart, as the counter duel. The counter's reach should strike before the samurai's cut
- * can; reported beside it, the score with the First Cut off (`draw.off`) and the cuts. The distance matters: the
+ * {@link DRAW_REACH_P}, 300 lu apart, as the counter duel; reported beside it, the score with the First Cut off
+ * (`draw.off`) and the cuts. The pikes start swinging first (about tick 24 against 35), but their first blows fall on
+ * one samurai, and 13 or 14 of the 14 start their first swing untouched (inert trace, seeds 1-5), so once the cut fires
+ * most samurai will cut: the row measures whether the reach still wins, not that it pre-empts the cut. The distance matters: the
  * squads string out on a long walk, and from p 440 (1,120 lu apart) the Pike Pair scores about 52% where it scores
  * about 80% from 300 lu, the matrix's reading (2026-12-27, 10 seeds).
  */
-function drawReachScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+export function drawReachSetup(x: UnitDef, c: UnitDef, seed: number): LaneSetup {
   const [nx, nc] = duelCounts(x.cost, c.cost);
-  const setup = (seed: number): LaneSetup => ({
+  return {
     groups: [[{ card: c.id, count: nc, p: DRAW_REACH_P }], [{ card: x.id, count: nx, p: DRAW_REACH_P }]],
     hold: [null, null],
     seconds: 60,
     seed,
-  });
+  };
+}
+
+function drawReachScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const setup = (seed: number): LaneSetup => drawReachSetup(x, c, seed);
   const runs = seeded(content, seeds, setup);
   const cuts = cutsOf(runs);
   const off = offScore(content, 'draw.off', seeds, setup, 0);
@@ -781,11 +830,17 @@ function drawReachScenario(content: CompiledContent, x: UnitDef, c: UnitDef, see
  * (in the Samurai Age the first Infantry Common is the Foot Samurai itself, whose cuts would help the counter's side
  * too), so only the threat's side cuts.
  */
-function cutShootScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+/** `cut_shoot`'s screen: the age's first Infantry Common without the First Cut (the Pike Pair in the Samurai Age). */
+export function cutShootScreen(content: CompiledContent, age: AgeId): UnitDef {
+  const screen = unitsOfAge(content, age).find((u) => u.group === 'infantry' && u.rarity === 'common' && !hasCover(u) && !isRaider(u) && !isDraw(u));
+  if (!screen) throw new Error(`scenarios: ${age} has no Infantry Common without the First Cut`);
+  return screen;
+}
+
+export function cutShootSetup(content: CompiledContent, x: UnitDef, c: UnitDef, seed: number): LaneSetup {
   const [nx, nc] = duelCounts(x.cost, c.cost);
-  const screen = unitsOfAge(content, x.age).find((u) => u.group === 'infantry' && u.rarity === 'common' && !hasCover(u) && !isRaider(u) && !isDraw(u));
-  if (!screen) throw new Error(`scenarios: ${x.age} has no Infantry Common without the First Cut`);
-  const setup = (seed: number): LaneSetup => ({
+  const screen = cutShootScreen(content, x.age);
+  return {
     groups: [
       [{ card: c.id, count: nc, p: 440 }, { card: screen.id, count: 2, p: 500 }],
       [{ card: x.id, count: nx, p: 440 }, { card: screen.id, count: 2, p: 500 }],
@@ -794,7 +849,13 @@ function cutShootScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seed
     counted: [[0], [0]],
     seconds: 90,
     seed,
-  });
+  };
+}
+
+function cutShootScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = cutShootScreen(content, x.age);
+  const setup = (seed: number): LaneSetup => cutShootSetup(content, x, c, seed);
   const runs = seeded(content, seeds, setup);
   const cuts = cutsOf(runs);
   const off = offScore(content, 'draw.off', seeds, setup, 0);
