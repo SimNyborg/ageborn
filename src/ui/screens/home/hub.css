@@ -1073,6 +1073,13 @@
   .hub .hub-plate__chip {
     min-height: 34px;
   }
+  /* Item 61: the choice chip takes the same step down as the rows it replaced (38 px; 36 px below 300 px). */
+  .hub .hub-chip__btn.ui-btn {
+    min-height: 38px;
+  }
+  .hub .hub-plate__choice {
+    min-height: 0;
+  }
   .hub .hub-sum {
     min-height: 40px;
   }
@@ -1105,6 +1112,9 @@
   }
 }
 @container ui-root (max-height: 299px) {
+  .hub .hub-chip__btn.ui-btn {
+    min-height: 36px;
+  }
   .hub .hub-plate {
     --ui-btn-icon-hit: 30px;
     --ui-btn-icon-vis: 28px;

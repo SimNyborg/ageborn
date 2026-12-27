@@ -7280,3 +7280,32 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61 P2: Home, the modes and the navigation (ITEM61-P2, 2026-12-27)
+
+- **One choice chip per plate.** The length segments (Ladder), Quick Battle's difficulty stepper and Daily's tier
+  segments are each one `ChoiceChip` (`home/plate.tsx`): a 44 px button with the current value and a caret that opens a
+  small menu beside it (left of the plate when there is room, else above or below, clamped to the window). Rows are
+  `menuitemradio` with a check, the option's detail line and a padlock for a locked one; arrows move, Escape closes and
+  gives the focus back, a pick plays the toggle sound. The chip reads the option's name ("Short War", "Normal"), not
+  "Normal IV": the tier already sits on the opponent row above it. `ui.home.lengthChip` was not added: the chip shows
+  the format's name, and `ui.home.choiceChip` ("{title}: {value}. Change") is its label for screen readers. Below 340
+  px of height the chip takes the same step down as the rows it replaced (38 px, 36 below 300), as item 43 needs.
+- **Ladder · vs AI** is a fifth `HomeMode` (`ladderAi`), stored in the existing `ui-homeMode.<id>` flags, so the save
+  does not change. Its request is the Ladder's without `online`; the plate shows `previewOpponent(format)`, which is the
+  General `prepareMatch` picks, so the plate never promises one opponent and plays another.
+- **The Modes panel only selects.** No "All options", no "Set up" and no "Open board" side buttons. Skirmish's row
+  opens the setup on its first tap (nothing to select yet); afterwards it selects, and the plate's Change opens the
+  setup. `modeSelect` is the Skirmish setup alone (no mode cards; `ModeArt.tsx` and the card CSS are deleted). The setup
+  dropped its speed row: the match uses `settings.defaultSpeed`. Its chrome count is measured on the setup's own root,
+  so Play (in the action bar) is not part of it.
+- **One unlock per visit.** The War Path card moved to its own moment right after the Ladder (`UNLOCK_ORDER`:
+  army, ladder, campaign, capsules, …), and the "also" pointer that showed it on the Ladder's visit is gone. The card
+  shows when it is the visit's moment, once its flag is set, or when nothing else is pending (old saves).
+- **No capsule slots on Home.** The Capsules tab's ready badge and the Result's open button are the ways in.
+- **The deck hint** shows on the first three visits (`ui-seen.decks.v1..v3`) and then rests, unless a deck tap ends it
+  sooner (`ui-seen.decks`, as before). The visits count across Home and Army, since both show the same hint.
+- **Locked tab progress.** `NavTab.wins` makes the next locked tab read "2/4 wins"; the shell has to pass it
+  (`docs/requests/i61-p2-shell-wins.md`), until then the tag reads "4 wins" as before.
+- **Router.** Tapping the active tab after a jump that landed as its only entry now returns it to its root (the Step 0
+  note): the jump's origin no longer keeps a Back on what looks like the root.

@@ -91,7 +91,7 @@ export function ModesSheet(p: {
             ai: true,
             reward: (
               <>
-                <TrophyIcon size={16} /> {t('ui.switcher.ladderAi')}
+                <TrophyIcon size={16} /> {t('ui.modesPanel.ladderReward')}
               </>
             ),
           },
