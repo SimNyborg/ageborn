@@ -7308,3 +7308,9 @@ first.
   names the keyword). Keyboard focus shows them too.
 - **Album picker.** One button names the age in view and opens a sheet with every age; the glide (`albumJump`) and the
   lit-age rules are unchanged. Have / Missing moved into Filters. `chipStrip.ts` and its test went with the chips.
+- **Review round 1 (I61-P4).** Slot names stay off the band on phones, as before item 61: one 12 px line still made
+  the band 22 px taller and cut the pool's first row at 844 x 390 (the plan's 11 px tag cannot sit in a `[data-tag]`,
+  since the name lives in the shared `CardTile`). Auto-fill shows only while the age on screen has a fillable slot; the
+  arrows' counts point to the other ages. The advisor chip wraps to two lines on every size, and "Average level" takes
+  two lines at most. The locked Fort slot drops its "Fort" label on phones, and below 720 px wide keeps only the
+  padlock and the trophy icon and "400" (a tap says both routes).

@@ -77,9 +77,8 @@ describe('Army header (item 61)', () => {
   it('shows Undo only after a change and Auto-fill only while a slot could be filled', () => {
     m = army();
     expect(m.q('[data-testid="army-undo"]')).toBeNull();
-    const fillable = reachedAges(m.save.value, content).some(
-      (a) => fillableSlots(m!.save.value, content, a, normalizeLoadout(m!.save.value.warPlans[0]!.loadouts[a]!)) > 0,
-    );
+    // only the age on screen counts (review round 1: a tap must not change only ages out of view)
+    const fillable = fillableSlots(m.save.value, content, 'stone', normalizeLoadout(stone())) > 0;
     expect(m.q('[data-testid="auto-fill"]') !== null).toBe(fillable);
     m.click('[data-testid="slot-unit-0"] .ui-card');
     m.click('[data-testid="remove-unit-0"]');

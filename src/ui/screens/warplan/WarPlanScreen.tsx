@@ -995,11 +995,12 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const full = bandGroups.every((g) => filled(g) >= groupMax(g));
   const bandMark: 'ok' | 'open' | AgeStatus = ageSt !== 'ok' ? ageSt : full ? 'ok' : 'open';
 
-  // Item 61: the stepper's counts, and Auto-fill only while a slot an owned card could fill is empty (any reached age:
-  // Auto-fill fills them all). Read per render: a handful of ages and a dozen slots.
+  // Item 61: the stepper's counts, and Auto-fill only while the age on screen has a slot an owned card could fill
+  // (review: a tap must not change only ages out of view; the arrows' counts point to those). Read per render: a
+  // handful of ages and a dozen slots.
   const emptyOf = (a: AgeId): number => fillableSlots(s, content, a, normalizeLoadout(plan.loadouts[a] ?? loadout));
   const emptyHere = emptyOf(age);
-  const canFill = ages.some((a) => emptyOf(a) > 0);
+  const canFill = emptyHere > 0;
   const steps = ageSteps(content, ages, age);
   const note: { text: string; tone: 'ok' | 'open' | AgeStatus } | null =
     ageSt === 'error'

@@ -21,7 +21,7 @@ const VIEWPORTS = [
   { name: '1280x720', width: 1280, height: 720, phone: false },
 ] as const;
 
-async function open(page: Page, vp: (typeof VIEWPORTS)[number], hash: string): Promise<void> {
+async function open(page: Page, vp: { width: number; height: number }, hash: string): Promise<void> {
   await page.setViewportSize({ width: vp.width, height: vp.height });
   // a fresh load per screen: a hash change alone does not remount the gallery's screen
   await page.goto('about:blank');
@@ -81,6 +81,42 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator('[data-testid^="dex-chip-"]')).toHaveCount(0);
       await expect(page.getByTestId('dex-agepick')).toBeVisible();
     });
+  });
+}
+
+// Review round 1 (findings 1-3): the band stays one card tall on phones, so the pool's first row is whole; the
+// advisor's words and the locked Fort slot's routes fit their boxes.
+const SMALL = [
+  { name: '844x390', width: 844, height: 390, phone: true },
+  { name: '667x375', width: 667, height: 375, phone: true },
+] as const;
+for (const vp of SMALL) {
+  test(`at ${vp.name} the pool's first row is whole and the Fort routes sit inside their slot`, async ({ page }) => {
+    await open(page, vp, 'army/mid');
+    const fit = await page.evaluate(() => {
+      const cell = document.querySelector('[data-testid^="cand-"]')!.closest('.army-cell')!.getBoundingClientRect();
+      const box = document.querySelector('[data-testid="wp-cards"]')!.getBoundingClientRect();
+      const names = [...document.querySelectorAll<HTMLElement>('.army-slot .ui-card__name')].filter((e) => e.getBoundingClientRect().width > 0);
+      return { cell: Math.round(cell.bottom), box: Math.round(box.bottom), clipped: names.filter((e) => e.scrollWidth > e.clientWidth + 1).length };
+    });
+    expect(fit.cell, 'first pool tile bottom inside the pool').toBeLessThanOrEqual(fit.box);
+    expect(fit.clipped).toBe(0);
+    await open(page, vp, 'army-fort-locked/mid');
+    const fort = await page.evaluate(() => {
+      const r = document.querySelector('.army-slot__routes')!.getBoundingClientRect();
+      const s = document.querySelector('.army-slot__routes')!.closest('.army-slot__locked')!.getBoundingClientRect();
+      return r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.top >= s.top - 0.5 && r.bottom <= s.bottom + 0.5;
+    });
+    expect(fort, 'Fort routes inside the slot').toBe(true);
+  });
+}
+
+for (const vp of [VIEWPORTS[0], VIEWPORTS[1]]) {
+  test(`at ${vp.name} the advisor's words are not clipped`, async ({ page }) => {
+    await open(page, vp, 'army-warn/mid');
+    const text = page.locator('.army-bandside .army-issue__text').first();
+    await expect(text).toBeVisible();
+    expect(await text.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   });
 }
 
