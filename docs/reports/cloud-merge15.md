@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 08a5bcb8 (push 21: push 19's FIX 1-3 and nits, code 8ea981c5; on top of push 20, 33d6bda6, which is under review)
+READY FOR REVIEW: SHA_PLACEHOLDER (push 22: push 20's FIX 1 and nits, code d03d9cb0; with push 21, 08a5bcb8, push 19's FIX 1-3 and nits; both reviews answered in one push)
 
-Earlier: 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; under review); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -613,7 +613,7 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
   - `ai/book.ts`: `SigCard.draw` from the `draw` ability (never an id) and `CardBook.drawActive`.
   - `ai/view.ts`: `SeenUnit.ready` from the sim's public `Observation.units[].ready`.
   - `ai/counters.ts` with the new `ai/firstCut.ts`: the counter sample flags a ready Draw troop, and it weighs ×1.5
-    (`READY_DRAW_WEIGHT_BP`) when the bot scores a big hitter (a melee Heavy, a charger, a leaper, an Epic, a
+    (`READY_DRAW_WEIGHT_BP`; push 22: wrong direction, now a ÷1.5 on the big hitter's cell) when the bot scores a big hitter (a melee Heavy, a charger, a leaper, an Epic, a
     Legendary), 4.8's "Estimates"; other cards score as before; army totals keep card values.
   - `ai/test/firstCut.test.ts` (5): the fact from the ability and only the Foot Samurai has it; `drawActive` false on
     live, drop 1, drop 2 and the merge; the big hitters; `ready` into the view and the sample, only for Draw troops;
@@ -664,6 +664,25 @@ round, and tuning runs on what phase 4 measures). Each step is pushed with its o
   23 tests pass; full vitest 594 files (593 passed, 1 skipped), 11,564 tests passed and 3 skipped; `npm run build`
   exit 0.
 
+## Push 22 (push 20's FIX 1 and nits)
+
+- **d03d9cb0** (`src/ai` only):
+  - **FIX 1.** A ready Draw troop now lowers a big hitter's score. `counterScore` is a weighted mean, so push 20's ×1.5
+    sample weight pulled a big hitter toward its own high cell against the Foot Samurai and raised it. Now the weight
+    stays the threat value and the big hitter's cell against a ready Draw troop is divided by 1.5 (`drawCell` in
+    `ai/firstCut.ts`; 8,005 becomes 5,336 for the Stirrup Spear), the reviewer's form. With three ready Foot Samurai and
+    a Pike Pair in front: Stirrup Spear 6,538 → 4,631, Banner Taker 6,733 → 4,846, Gate Mallet 5,920 → 4,214, Lineage
+    Reciter 6,073 → 4,277; the Pike Pair stays at 7,195 (the plain numbers match the review's). New test: the four big
+    hitters fall, the Pike Pair, Whistle Archer and Province Breaker do not move. Inverting the discount turns it red.
+  - **Nit 1.** `bigHitter` takes ground melee troops only: the Province Breaker, War Kite and Mothership no longer count.
+  - **Nit 2.** The test covers a melee Legendary (Castle Lord), a leaper that is nothing else (War Hound), a melee Epic
+    that is nothing else (Lineage Reciter), a plain melee Heavy and the same card at range. Removing the Legendary, the
+    leaper, the Epic or the melee arm each turns a test red; I restored each.
+  - **Nit 4.** The `counters.ts` header (the f_counter formula) and `counterScore`'s docstring name the rule.
+- **Nit 3, live parity:** PARITY_PLACEHOLDER
+- `docs/decisions.md`: "Item 15 phase 4f, corrected", appended; it replaces the ×1.5 line.
+- Checks: CHECKS_PLACEHOLDER
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -677,10 +696,10 @@ Age's content overlay (3a), its War Path region and Lady Angler (3b), the visual
 `?dev=1&shogun=1` preview (3c), her `ambush` AI rules (3d) and the planned save step (3e); round 2's and round 3's fixes,
 with main merged; the current boss node's tag on every region. Phase 4a-4b (tools): the age's three exploit proxies
 with their G5 gates and a first measurement of their rows, `draw.off`, and the bait check, which reads `inert` until
-the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut
-in the book and the counter sample.
+the sim plays the cut; push 19's three FIX items and nits (push 21). Phase 4f (AI): the First Cut in the book and
+the counter term, where a ready samurai lowers a big hitter's score (push 22 corrects push 20's direction).
 
-**Last commit:** 08a5bcb8 (push 21), plus this report.
+**Last commit:** SHA_PLACEHOLDER (push 22), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
