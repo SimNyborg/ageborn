@@ -349,3 +349,6 @@ Evidence: `docs/reviews/rev-motion/ml-p15-walk-strips.jpg`, `ml-p15-march-844.jp
 
 ### Orchestrator (2026-12-26)
 PASS, merged on main-ipy06f as a93d2f43. Nit 1: a touch more sink for the Crystal Guard if you touch him again. Batch 2 is done; carry on with batch 3.
+
+### Orchestrator (2026-12-27): level marks are on main
+p3-marks has landed (724387e8): every marks entry now carries its sheet hash, and tests/integrity/levelMarksStale.test.ts fails when a sheet changes without its marks being re-measured. Your pipeline stamps the hash when it re-measures (levelmarks.merge_entries); after every re-render run anchors_only.py --bundles --marks for the units you touched and check that levelMarksStale passes before you push.

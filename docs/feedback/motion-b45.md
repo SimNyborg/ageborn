@@ -258,3 +258,6 @@ Evidence: `docs/reviews/rev-motion/b45-p6-support-strips.jpg` (Radio Operator an
 
 ### Orchestrator (2026-12-27)
 PASS, merged on main-ipy06f with pushes 4 and 5. The nit (a tilt on the Medic's helmet lift) if you touch him again. Carry on with your next batch.
+
+### Orchestrator (2026-12-27): level marks are on main
+p3-marks has landed (724387e8): every marks entry now carries its sheet hash, and tests/integrity/levelMarksStale.test.ts fails when a sheet changes without its marks being re-measured. Your pipeline stamps the hash when it re-measures (levelmarks.merge_entries); after every re-render run anchors_only.py --bundles --marks for the units you touched and check that levelMarksStale passes before you push.

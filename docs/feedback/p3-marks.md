@@ -175,3 +175,53 @@ Both round 3 items are fixed. The verdict is FIX for one reason only: the branch
 
 ### Orchestrator (2026-12-26)
 Do item 1 now: merge origin/main-ipy06f, rerun the Carbineer on main's sheet with the nudged medal, and rerun the anchors pass for all 40 Future and Cosmic troops on main's sheets. MOTION-LIB is re-rendering more troops in batches 2 and 3 now, so speed matters: push as soon as the re-measure is clean. Take N2 (the sheet-hash staleness test); it protects every later re-render. N1 is optional.
+
+## p3-marks landing (round 5 + merge) (REVIEW, orchestrator's local review, 2026-12-27): PASS
+
+PASS. p3-land 0bdb9c3a can land on main-ipy06f now.
+
+Merge and scope:
+- `git merge-tree --write-tree 6f5bd1ed 0bdb9c3a` is clean (tree d21afd62). The merged tree equals p3-land in public/, art/, src/visuals, src/render and tests/integrity.
+- Against main, nothing changes under src/sim, src/content, src/ai, src/meta, src/core, public/art/units or public/art/damage. All eight damage bundles are byte-identical to main.
+- Against the merge base 498b2ff4, the 42 unit scripts only gain _mark_spots, plus the Carbineer's medal move and the Holo Decoy's clear.
+
+Seating:
+- Measured with seat4.py (seat2 extended to every age and every bundle clip including pose clips, all three spots, hidden frames skipped, and the runtime's sequence-based frame index): 3,837 clip-spot rows.
+- Future: 0.0 lu everywhere. Cosmic: 0.42 lu at most (Asteroid Golem's spire). Industrial: 0.0. The Carbineer's medal is 0.0 in all 15 clips. Sticky Bomber detonate and Void Skimmer board_hop are 0.
+- The re-rendered Medieval, Gunpowder and Industrial march and motion-b45 troops are not stale: every entry's sheet hash matches, and the older-age data is byte-for-byte main's.
+
+Staleness guard:
+- Mutating star_legionnaire.json and carbineer.x.json made levelMarksStale.test.ts fail and name both units. After restoring it passes 9 of 9.
+- It misses pose sheets (N1).
+
+Gates:
+- typecheck and lint exit 0.
+- vitest on tests/integrity, src/visuals, src/render and cardDetail, plus the content pin tests: 162 files, 5,753 passed, 1 skipped.
+- The marks tests: 129 of 129.
+- The pins hold: 7261ed9b, d20a3fe7, 30643b66 and 49d39cb0.
+
+Seen:
+- Dev marks page at zoom 4, L7 and L10, both teams: Cosmic die and hit, Carbineer, Pikeman, Fusilier, Sticky Bomber detonate, Void Skimmer board_hop, Barrier Trooper shield_lock. Zoom 1.5 contact sheets of Cosmic hit and Future die.
+- Two real battles at 844x390 DPR 2: Future against Cosmic, and Medieval against Gunpowder, with L7 and L10 on re-rendered troops. Marks stay seated. One placement rule per kit, and no team colour on any mark.
+
+Follow-up:
+- Eleven older-age troops (Scorpion, Bulldozer, Siege Belfry, Minotaur, Lindworm, Boulder Hurler, Herbalist, Grand Marshal, Behemoth Tank, Tankette) have marks off the body by 1.5 to 15 lu.
+- Their data and sheets are identical on main, with the same numbers. I count them as an S2 follow-up before LEVEL_MARKS_LIVE turns on, not a landing blocker: holding the landing cannot fix them, and it lets motion-lib's next re-renders leave Future and Cosmic stale again.
+- If check 1 is applied strictly, they are the only FIX items.
+
+Files and cleanup:
+- Verdict file: /tmp/claude-0/s/448263306536/scratchpad/rev7/p3-marks-land.md.
+- Evidence and tools: /tmp/claude-0/s/448263306536/scratchpad/rev7/land5-tools/ (seat4.py, overlay.py, ovpick.py, battle2.mjs, seat4-all.jsonl, seat4-main-older.jsonl, z4/, s/, ov/, bt/).
+- The review worktree is removed, the dev server was stopped by PID, and nothing was pushed.
+
+### Nits and follow-ups
+- FOLLOW-UP (S2, pre-existing on main, fix before LEVEL_MARKS_LIVE turns on; not a landing blocker). Eleven older-age troops have mark roots more than 1.5 lu off the body outside fast frames. Their bundles, scripts and sheets are byte-identical on main 6f5bd1ed, and seat4 run on main's own files gives the same numbers for all 2,895 older-age rows. The troops: Scorpion L10 ribbons (scorpion.py:281, bow_f (37,-6,64): 10-15 lu in every clip, hanging in the air ahead of the bow arm) and its L7 palm (scorpion.py:280: 4-6 lu in attack frames 1-4, 2-3.9 in die); Bulldozer L7 foliage (bulldozer.py:231: 7-9.7 lu in every clip, in the air left of the flag pole); Siege Belfry crest and mantling (siege_belfry.py:245-246: 2-5 lu in idle, walk and attack, 7.1 hit, 8.8-8.9 die); Minotaur L10 ribbons (minotaur.py:229: up to 6.2 in die, 5.3-5.8 in attack); Lindworm L7 crest (lindworm.py:477: 2.1-2.8 in idle and walk, up to 5.0 in attack); Boulder Hurler tassel (boulder_hurler.py:149: 2.5-4.1); Herbalist tassel and crescent (herbalist.py:174-175: 2.1-3.0 and 1.2-1.8); Grand Marshal hackle (grand_marshal.py:351: 1.6-2.7, 3.4 in die); Behemoth Tank foliage (behemoth_tank.py:370: 2.0-3.4); Tankette foliage (tankette.py:339: 1.4-1.9). Evidence: rev7/land5-tools/ov/pre-existing-{a,b,c}.png, s/bulldozer-idle-z2.png, s/scorpion-idle-z3-t300.png, seat4-all.jsonl and seat4-main-older.jsonl. Fix: move each root onto the part it should be tied to, rerun anchors_only.py --units <slugs> --marks, and require seat4 to read 1.5 lu or less. If check 1 is read strictly, the verdict becomes FIX with exactly these items and nothing else.
+- N1. The staleness guard does not hash the pose sheets (<slug>.sig*.x.json). 33 marked units carry marks on pose-sheet clips. When I mutated void_skimmer.sig.x.json, levelMarksStale.test.ts stayed green, while it named star_legionnaire (core sheet) and carbineer (extras) correctly. Fix: add a glob of {slug}.sig*.x.json to SHEET_FILES/sheet_hash in art/blender/ageborn_art/levelmarks.py and to sheetHash in tests/integrity/levelMarksStale.test.ts, then restamp. The pose clips measure fresh today, so the restamp is safe. Do this in the first follow-up.
+- N2. For the orchestrator, reported by the merger and not verified here: main still has five stale damage entries (antimatter_rifler, chrono_titan, jetpack_trooper, particle_cannon, repair_drone), and Holo Decoy's sheet predates the Photon Knight walk it builds from. Neither changes with this landing, since its damage bundles are byte-identical to main.
+- N3. The review tools seat2.py and seat3.py map bundle rows to sheet frames by animation order. The runtime uses the unique-frame index (uf = meta.clips[clip].sequence[step], atlas.ts show()). On the five clips whose sequence is out of order, this reports false floats of 4.3 to 8.7 lu where the true value is 0: shield_lock on the Iron Mantlet, Barrier Trooper and Sandbag Carrier ([4,5,6,0,1,2,3]), and the Yeoman Archer's attack and attack_b ([0,1,2,3,9,4,5,6,7,8]). Use rev7/land5-tools/seat4.py from now on. It also skips frames the runtime hides (vis 36 or less) and reads pose sheets.
+- N4. The Star Mortar still fails its anchor self-check in hit (pre-existing). Its marks entry is stamped and measures 0 lu.
+- N5. Optional: the Amazon Rider's crest is at 1.5 lu in attack_c and hit, which is borderline.
+- N6. Not run: the e2e suite and the production build. The landing changes only marks data, the two kits and four small runtime and copy files, and all of them are typechecked and tested.
+
+### Orchestrator (2026-12-27)
+PASS, landed on main-ipy06f as 724387e8 (the landing merged main four times, and the orchestrator re-measured the 18 troops motion-b45 pushes 4-6 re-rendered at the final merge; damage bundles byte-identical to main). Follow-ups for your next push, in this order: N1 (hash the pose sheets <slug>.sig*.x.json in the stamp and in levelMarksStale.test.ts, then restamp); the eleven older-age troops whose marks sit off the body (Scorpion, Bulldozer, Siege Belfry, Minotaur, Lindworm, Boulder Hurler, Herbalist, Grand Marshal, Behemoth Tank, Tankette and the rest the reviewer lists) before LEVEL_MARKS_LIVE turns on; use rev7's seat4.py approach (runtime frame index, hidden frames skipped, pose sheets) for your own measures. Merge main-ipy06f first.
