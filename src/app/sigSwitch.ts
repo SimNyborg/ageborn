@@ -5,7 +5,8 @@
  * build (`devSwitches.ts`, served at /ageborn/preview/) honour it with `dev=1`; the live production build ignores it, and
  * the live game never loads a drop's content. That build still emits the content as an inert `drops` chunk, because
  * dev pages that `?dev=1` reaches there too import `@/content/drops` (the signature effects page, `src/dev/sigfx`, and
- * the sandbox's pages through `@/content/mint`); no game screen or battle fetches it.
+ * the sandbox, capture and feel pages through the sandbox's `viewBattle` and `viewSources` and `@/content/mint`); no game
+ * screen or battle fetches it.
  *
  * A preview never touches the player's own progress. Its save, replays, event log and open-match record live under
  * keys of their own (`ageborn.sig<drop>/` before the usual key), and its save starts as a copy of the player's, so

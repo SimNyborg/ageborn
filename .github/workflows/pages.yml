@@ -17,7 +17,7 @@ concurrency:
 env:
   # The owner preview (docs/decisions.md, "Owner preview"): the release candidate, built with the dev URL switches on and
   # served at /ageborn/preview/ next to the live game. A manual run ("Run workflow", "Use workflow from" left on main)
-  # refreshes it from this branch's head and rebuilds the live game from main (the first checkout below).
+  # refreshes it from PREVIEW_REF's head and rebuilds the live game from main (the first checkout below).
   PREVIEW_REF: main-ipy06f
   # GitHub Pages takes a site of at most 1 GB. The preview joins this deploy only if live plus preview stays under this
   # budget (in MB; about 340 + 315 today), so neither one growing can push a deploy over the limit. 0 turns it off.
