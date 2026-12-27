@@ -143,7 +143,10 @@ test.describe('Flag Atlas', () => {
     expect(s.currencies.dust).toBe(740);
     expect(s.cosmetics.owned.filter((k) => k === 'nationalFlag.es')).toHaveLength(1);
     await expect(atlasScreen(page).getByTestId('atlas-count')).toContainText('2/195');
-    await expect(page.getByTestId('atlas-dust')).toContainText('740');
+    // The chip's accessible name gives the save's value at once; the shown number can still be counting out a
+    // collect moment (`counterValue`, queue item 48), which a software-rendered WebKit under load plays slowly.
+    await expect(page.getByTestId('atlas-dust').locator('.ui-chip__value')).toHaveAttribute('aria-label', /: 740$/);
+    await expect(page.getByTestId('atlas-dust')).toContainText('740', { timeout: 20_000 });
 
     await page.getByTestId('atlas-fly').click();
     await expect(page.getByTestId('atlas-flying')).toBeVisible();
