@@ -390,3 +390,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   DV43-DV57 by hand. Swapped DV54 (big vs group) onto Sun 01-03 and DV50 (showcase) onto Thu 01-07. New rules in
   docs/anti-slop.md; batch 3 planned in docs/content-plan-2027-01.md (production from 01-06).
 
+- 2026-12-27 19:54: DV43 posted, first Reel with the AI info label and a hand-written caption.
