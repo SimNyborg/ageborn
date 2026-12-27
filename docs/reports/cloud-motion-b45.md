@@ -6,6 +6,34 @@ Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial 
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
 
+## Push 6: the last two batch 2 deferrals (Modern Radio Operator and Combat Medic)
+
+MOTION-LIB's Modern march is merged on main-ipy06f (push 14, PASS). It keeps both troops on the jog on purpose, so their
+walks are untouched here too (`walk`, `attack*` and `aim` compared against HEAD: no sequence or meta differs).
+
+| Troop | Idle / hit | Death (C10) | Ready (C6) | Look gate |
+|---|---|---|---|---|
+| Radio Operator | idle.small: talks into the handset, nodding along, then listens head cocked and eyes up, and laughs at the answer; hit light, the handset kept at his ear | `d3.rock`: totters back, sits down hard (dust), rolls back onto the big radio set boots up, rocks forward and settles reclined against it; the handset drops onto its cord, the antenna whips up on the roll and flops | no (support) | 1.016 |
+| Combat Medic | idle.small: rummages in the satchel, then glances to the front; hit light, the helmet lifts | `d1.reel`: spun round on his heels, he staggers a half turn and drops on his side (dust); the helmet pops up off his head on the spin and tips back behind it | no (support) | 0.971 |
+
+**C10.** Modern had stagger, rock and reel left. The Radio Operator takes rock because the radio set on his back is
+what he rolls onto; the Combat Medic takes reel, the heavier version of his old fling and spin. Every Modern troop now
+has its own death family (the three vehicles share the `vehicle` table but each has its own poses, as REV-MOTION asked
+for the Bulldozer).
+
+**Reworked before render.** The Radio Operator's antenna dipped below the ground line on the roll (pose 5); it now
+whips up instead. The Medic's helmet first spun over his face on the turn, which read as a faceless head; it now lifts
+clear and tips back.
+
+**Checks:** both look gates pass with no clipped frames, `anchors_only` 2 of 2 (check and `--marks --bundles`),
+`check_timing` unchanged, `pack_portrait_previews.py --check`, typecheck 0, lint 0, `vitest src/visuals
+tests/integrity` (94 files), then the whole vitest suite and `npm run build` (see below). Playwright:
+`b45_modern_support_phone` and `_desktop` (844x390 and 1280x720; both sides' Radio Operator, Combat Medic and
+Rifleman, the idles at game scale). No sig files were touched. AI tells pass: each death uses the troop's own kit
+(the radio set and antenna, the helmet and satchel). Evidence: `docs/art-round/motion-b45/support_death_board.jpg`.
+
+Batches 4 and 5 are now complete: every Rare, Epic and Legendary of Medieval, Gunpowder, Industrial and Modern is done.
+
 ## Push 5: push 4's FIX, push 3's nits and the batch 2 deferrals (Gunpowder and Industrial)
 
 ### Answers to push 4 (FIX) and push 3's nits

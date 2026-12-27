@@ -778,5 +778,107 @@
     10
    ]
   ]
+ },
+ "b45_modern_support_phone": {
+  "query": "left=modern&right=modern&seed=51",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    0,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    0,
+    "rifleman",
+    760,
+    8
+   ],
+   [
+    1,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    1,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    1,
+    "rifleman",
+    760,
+    8
+   ]
+  ]
+ },
+ "b45_modern_support_desktop": {
+  "query": "left=modern&right=modern&seed=51",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   60,
+   420
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    0,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    0,
+    "rifleman",
+    760,
+    8
+   ],
+   [
+    1,
+    "radio_operator",
+    780,
+    0
+   ],
+   [
+    1,
+    "combat_medic",
+    770,
+    4
+   ],
+   [
+    1,
+    "rifleman",
+    760,
+    8
+   ]
+  ]
  }
 }

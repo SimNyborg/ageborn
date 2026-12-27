@@ -14,8 +14,9 @@ Animation (ANIM_SPEC G1 crouched jog at card 65 x 1.25 = 81.25 lu/s, appendix B 
             and a small flash, the wrist flicks up
   attack_b  CROUCHED SNAP SHOT: he ducks low with both hands on the pistol close to his chest (the held
             extreme) and snaps off a shot from the crouch
-  hit       light: the head snaps back, the helmet lifts, eyes squeezed
-  die       D1 fling and spin: the helmet pops off and the pistol flies; X eyes and tongue
+  hit       light (item 57 C3, biped_v2): knocked back, the helmet lifts, the pistol arm flies up
+  die       d1.reel (item 57 C10): spun round by the hit, the satchel swinging out on its strap, he staggers
+            a half turn and drops on his side; the helmet pops off his head and rolls to rest
 
 Art round W3 (the detail standard): both shots aimed up about 45 and 70 degrees at flyers (item 44) and damage
 spots measured in posed frames (item 40).
@@ -23,6 +24,8 @@ spots measured in posed frames (item 40).
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -142,6 +145,8 @@ STANCE = merge(gun_arm(-60, 30, 60), R.arm("l", -80, -30), {"torso": {"r": -5.0}
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): on the first breath he rummages in the satchel; on the second he glances to the
+    # front, then back at the bandage roll in his hand
     rummage = [0.0, 0.6, 1.0, 1.0, 0.5, 0.0][f]
     look = [0.0, 0.0, 0.0, 0.3, 1.0, 0.4][f]
 
@@ -149,7 +154,7 @@ def _idle(f):
         a, fo = R.ik2(R.SH, (-2.0 - 2.0 * rummage, 22.0 - 2.0 * rummage))
         return merge(R.arm("l", a, fo), {"head": {"r": -10 * rummage + 6 * look, "rz": -8 * rummage},
                                          "pupils": {"z": -0.8 * rummage}, "arm_r": {"r": 2 * ctx["lag"]}})
-    pose = M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    pose = M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=5)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -234,12 +239,40 @@ def _burst():
 
 
 def _hit(k):
-    base = {"torso": {"r": -5.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: gun_arm(-60 + 20 * a, 30 + 30 * a, 60 + 30 * a) if a > 0 else {})
+    # item 57 C3 light (biped_v2): knocked back, the helmet lifts, the pistol arm flies up
+    def recoil(a):
+        b = max(a, 0)
+        return merge(gun_arm(-60 + 20 * b, 30 + 30 * b, 60 + 30 * b), {"hat": {"z": 3.0 * b, "r": 10 * a}})
+    pose = K2.hit_v2(k, {"torso": {"r": -5.0}}, extra=recoil, arms=False)
+    return KM.ground_feet(RIG, pose, LEGS)
+
+
+# die (C1, C10; deaths_v3 "d1.reel", unused by the other Modern troops): the hit spins him round on his heels, the
+# satchel swinging out, he staggers a half turn and drops on his side; the helmet pops up off his head on the spin and
+# tips back, coming to rest on its rim behind his head (his old fling-and-spin, now a fall with weight)
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 26.0, 10.0
+HAT_X = [0.0, -1.0, -2.5, -4.0, -5.0, -5.0, -4.0, -4.0]
+HAT_Z = [0.0, 4.0, 8.0, 9.0, 6.0, 1.0, -1.0, -1.0]
+HAT_R = [0.0, -15.0, -35.0, -60.0, -80.0, -90.0, -90.0, -90.0]
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="pistol", prop_path=W.PROP_PATH)
+    def extra(kk, ctx):
+        fl = ctx["flail"]
+        return merge(gun_arm(-60 + 70 * fl, 30 + 40 * fl, 60 + 40 * fl), R.arm("l", -80 + 60 * fl, -30 + 50 * fl),
+                     {"hat": {"x": HAT_X[kk], "z": HAT_Z[kk], "r": HAT_R[kk]}})
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 2.0}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=189, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -251,16 +284,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _a_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=560, attack_impact_at=0.4643))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=560, attack_impact_at=0.4643))

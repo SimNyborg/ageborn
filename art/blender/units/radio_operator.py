@@ -16,9 +16,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           lines), the kick flips the pistol up, and he shouts the fire mission into the handset
           (the antenna whips) before the pistol comes back down. The bullet leaves the per-frame
           `muzzle` anchor on the fire frame.
-  hit     light: the head snaps back, the cap lifts, eyes squeezed, overshoot forward
-  die     D3 dizzy sit: spins, sits down hard with the legs out, spiral eyes, the handset dangling
-          on its cord and the antenna flopping
+  hit     light (item 57 C3, biped_v2): knocked back, the cap lifts, the handset kept at his ear
+  die     d3.rock (item 57 C10): totters back, sits down hard, rolls back onto the radio set with his boots
+          up, rocks forward and settles reclined against it; the handset drops onto its cord and the
+          antenna whips and flops
 
 Animation standard (ANIM_SPEC 2026-10-02):
   walk      walk v3 bounce jog at ground speed (G1, 65 x 1.25 = 81.25 lu/s), still chatting: the
@@ -35,6 +36,8 @@ spots measured in posed frames (item 40).
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
@@ -254,14 +257,20 @@ AIM_W = [0.0, 0.5, 1.0, 1.0, 1.0, 0.8, 0.5, 0.2, 0.0, 0.0, 0.0]   # per unique f
 
 LOW = (-80.0, -62.0, -40.0)      # the pistol hangs low at his side
 STANCE = merge(talk(), pistol(*LOW), {"torso": {"r": -2.0}})
-MOUTH = [None, "o", None, "o", "yell", None]
+MOUTH = [None, "o", None, None, None, "yell"]   # talk, talk, listen, listen, laugh
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): on the first breath he talks into the handset, nodding along; on the second he
+    # listens, head cocked and eyes up while the far side answers, then laughs at what he hears
+    listen = [0.0, 0.0, 0.0, 0.7, 1.0, 0.3][f]
+
     def extra(ctx):
         return merge(talk(0.8 * ctx["c"]), pistol(LOW[0] + 3 * ctx["lag"], LOW[1] + 4 * ctx["lag"], LOW[2] + 4 * ctx["lag"]),
-                     {"head": {"r": [0, 3, -2, 4, 7, 1][f]}, "brow": {"z": [0, 0.4, 0, 0.6, 1.0, 0][f]}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=2)
+                     {"head": {"r": [0, 3, -2, -3, -5, 6][f], "rz": 7 * listen},
+                      "pupils": {"z": 0.7 * listen, "x": -0.3 * listen},
+                      "brow": {"z": [0, 0.4, 0, 0.8, 1.2, 0.6][f]}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=2)
     if MOUTH[f]:
         pose = merge(pose, F.expr(MOUTH[f]))
     return KM.ground_feet(RIG, pose, LEGS)
@@ -410,35 +419,45 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): knocked back, the cap lifts, the pistol arm flies up, the handset kept at his ear
     def recoil(a):
-        return merge(pistol(LOW[0] + 30 * a, LOW[1] + 40 * a, LOW[2] + 40 * a) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = merge({"torso": {"r": -2.0}}, talk()) if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(talk(), pistol(LOW[0] + 30 * max(a, 0), LOW[1] + 40 * max(a, 0), LOW[2] + 40 * max(a, 0)),
+                     {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}})
+    pose = K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False)
+    return KM.ground_feet(RIG, pose, LEGS)
+
+
+# die (C1, C10; deaths_v3 "d3.rock", unused by the other Modern troops): struck, he totters back and sits down hard
+# (the contact step, dust), rolls back onto the big radio set with his boots up, rocks forward again and settles
+# reclined against it; the handset drops onto its cord, the antenna whips on the roll and flops, the cap tips over
+DIE_NAME = "d3.rock"
+DIE_CZ, DIE_LIE = 28.0, 11.0
 
 
 def _die(k):
-    sit = K.d3_sit(k)
-    pose = merge({"torso": {"r": -2.0}}, M.die_d3(k, center_z=28.0, height=HEIGHT_LU), sit)
-    if k < 3:
-        pose = merge(pose, talk(-2.0), pistol(40.0, 80.0, 120.0))
-    else:
-        # the handset drops onto its cord, the pistol hand flops into his lap
-        pose = merge(pose, R.arm("r", -60.0, -40.0), pistol(-70.0 + 40.0, -80.0 + 40.0, -60.0 + 40.0))
-        pose["handset"] = {"hide": True}
-        pose["handset_hang"] = {"show": True, "r": [0, 0, 0, -20, 10, -6, 3, 0, 0, 0][k]}
-        pose["ant1"] = {"r": [0, 0, 0, 20, -10, 14, 10, 12, 12, 12][k]}
-    pose["hat"] = {"r": [0, 6, -8, 10, 18, 14, 16, 16, 16, 16][k], "z": [0, 1, 2, 1, 0, 0, 0, 0, 0, 0][k]}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        tip = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0][kk]
+        fl = ctx["flail"]
+        out = merge(pistol(-60.0 + 50 * fl, -40.0 + 60 * fl, -40.0 + 60 * fl),
+                    {"hat": {"r": 18 * tip, "z": 1.0 - 1.5 * tip, "x": -1.0 * tip},
+                     "ant1": {"r": [0, -6, 10, 22, -14, -26, 6, 10][kk]}})
+        if kk == 0:
+            return merge(out, talk(-1.0))
+        out = merge(out, R.arm("r", -60.0 + 30 * fl, -40.0 + 30 * fl))
+        out["handset"] = {"hide": True}
+        out["handset_hang"] = {"show": True, "r": [0, 14, -18, 12, -8, 5, -2, 0][kk]}
+        return out
+    return D3.biped(k, DIE_NAME, {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    lift=0.2, skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 2.0}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=9.0, seed=188, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -447,16 +466,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.3684))
