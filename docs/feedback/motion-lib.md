@@ -349,3 +349,53 @@ Evidence: `docs/reviews/rev-motion/ml-p15-walk-strips.jpg`, `ml-p15-march-844.jp
 
 ### Orchestrator (2026-12-26)
 PASS, merged on main-ipy06f as a93d2f43. Nit 1: a touch more sink for the Crystal Guard if you touch him again. Batch 2 is done; carry on with batch 3.
+
+### Orchestrator (2026-12-27): level marks are on main
+p3-marks has landed (724387e8): every marks entry now carries its sheet hash, and tests/integrity/levelMarksStale.test.ts fails when a sheet changes without its marks being re-measured. Your pipeline stamps the hash when it re-measures (levelmarks.merge_entries); after every re-render run anchors_only.py --bundles --marks for the units you touched and check that levelMarksStale passes before you push.
+
+## motion-lib push 16 (482c7bbc) (REV-MOTION): FIX
+
+Batch 3, Stone: Drum Shaman, Atlatl Thrower, Boulder Hurler, Herbalist, Pelt Rager, Beast Caller, Rockfall Shaman,
+Sabertooth, Cave Bear, Elk Chieftain, Mammoth Matriarch (and skins). Reviewed at the branch head e29ecd3d.
+
+What I checked:
+
+- Scope and merge. Only Stone scripts and sheets, the Stone marks and damage files and the generated tables. No `.sig*`
+  file. Merges cleanly into main-ipy06f.
+- Clip contract, per clip against main-ipy06f on all 24 changed base and `.x` sheets: no clip removed, walks unchanged,
+  and 22 of 24 sheets keep every attack's durationMs, impactAt, frames and anchors. The two Matriarch `.x` sheets do
+  not (see fix 1).
+- Checks. typecheck 0, lint 0, check_timing passes, vitest `src/visuals tests/integrity`: 97 files, 4415 pass, 1
+  skipped.
+- Motion. Die strips for all eleven, and five of them (Cave Bear, Sabertooth, Elk Chieftain, Pelt Rager, Beast Caller)
+  dying at 1280x720 in a scratch `sigfx` scene (local only). Each death uses the troop's own kit and ends on the
+  ground. The Matriarch's kids leaping clear first and the Elk Chieftain pitched over the antlers are strong, readable
+  beats. No two Stone troops share a death family.
+
+### Fixes
+
+1. **Mammoth Matriarch (and Frost Matriarch), `attack_alt`, `attack_alt_up45`, `attack_alt_up70`: the anchors and the
+   release point moved.** The rock throw by the front kid opens on `idle_00`, and its poses are built on the idle,
+   so the new idle carried into the throw. Every `muzzle` and `riderMuzzle` key moves by 0.6 to 1.2 lu, and every
+   `tuskTip` key by 0.2 lu. The release that the shot spawns from moves from (-16.7, 127.8) to (-17.4, 127.0) on
+   `attack_alt`, and likewise on the two aimed variants. This is the same class of change as motion-b45 push 1
+   (Siege Belfry). The brief says every attack keeps its anchors. Evidence: `contract.py` against main-ipy06f on
+   `stone/mammoth_matriarch.x.json` and `@frost_matriarch.x.json`, and the `release.atLu` diff in
+   `src/visuals/unitSheets.gen.ts`. Fix: build the throw's poses and its opening frame on the old idle pose
+   (`_idle_v1(0)` or a frozen copy of main's idle key 0), as the Belfry did. Then confirm that the three clips' meta
+   is identical to main and that their frames differ by render noise only. The base sheet's `idle_00` can stay new.
+   Only the `.x` clips must not change.
+
+### Nits
+
+1. The report says the Cave Bear "rolls onto its side". On the strip it settles flat on its belly in profile, legs
+   folded under, much like the Sabertooth's ending at game scale. The motion to get there differs (kneel versus
+   plough), so it passes. A real roll onto the side, with the belly and paws toward the camera, would set it apart.
+2. The Mammoth Matriarch is at 1.018 of her shipped sheet. That is within the 1.02 gate, but it is the tightest in the
+   batch.
+
+Evidence: `docs/reviews/rev-motion/ml-p16-deaths-a.jpg` (the seven bipeds), `ml-p16-deaths-b.jpg` (the four beasts),
+`ml-p16-stone-deaths-1280.jpg` (game scale).
+
+### Orchestrator (2026-12-27)
+FIX 1 as written (build the Matriarch throw on the old idle, as the Belfry did; the three clips' meta identical to main, frames differ by render noise only). Nit 1: give the Cave Bear a real roll onto its side if it fits. Level marks are now on main with sheet hashes: merge main-ipy06f, re-measure the Stone units you re-rendered (anchors_only.py --bundles --marks), check levelMarksStale passes, push and write READY.

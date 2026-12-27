@@ -150,6 +150,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -180,6 +181,15 @@ def _detail(rig):
     FW.panel_lines(rig, "head", hf, [[FW.on_blob(hf, HEAD, hr, x, z, p=2.3) for x, z in
                                       ((hx - 2.0, hz + 6.6), (hx - 3.4, hz), (hx - 2.0, hz - 6.0))]],
                    fill=FW.LINE_ON_VIOLET, w=0.9)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the flank of the egg sac; the crystal shards on the brow; the crystal chimes hanging from the harness behind
+    the head"""
+    rig.mark_spot_at("token", "sac", -22.0, 42.0, 8.5, 4, "stud")
+    rig.mark_spot("crest", "head", (22.0, -2.0, 52.0), 16.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", 16.0, 46.0, 18.0, 10, "chimes", turn=-40, surface=False)
 
 
 def _damage_spots(rig):

@@ -826,19 +826,23 @@ DIE_MS = [70, 70, 80, 80, 80, 90, 90, 100, 100, 110, 110, 120]
 
 
 def _die(f):
-    tilt = pick(f, [2.0, -3.0, -6.0, -7.5, -8.2, -8.8, -9.3, -9.6])
+    # item 57 (REV-MOTION push 3 nit 1): the hull used to hang nose-down with its tail in the air and never settle.
+    # Now the blast heaves it up on the nose (0-2), the snapped track runs off the front, and the hull drops back
+    # down hard onto the broken side (contact on 4, a squash), rebounds a touch and settles low, nose down and
+    # listing toward the viewer on the side that lost its track. The steps and the 1100 ms are unchanged.
+    tilt = pick(f, [2.0, -3.0, -6.0, -4.0, -2.0, -2.6, -2.8, -3.0])
     pose = merge(_tracks(0, False), {
-        "body": dict(squash(pick(f, [0.0, 0.03, 0.0, -0.05, -0.02, -0.01, -0.01, -0.012])),
-                     x=pick(f, [-3, -1, 2, 3, 3.5, 4, 4.2, 4.4]), r=tilt,
-                     z=pick(f, [1.5, 5.5, 11.0, 12.6, 13.6, 14.6, 15.4, 15.8]),       # pivot on the nose
-                     rx=pick(f, [0, 0, 0.5, 1.5, 2.8, 4.0, 5.0, 5.6])),               # the slow list
+        "body": dict(squash(pick(f, [0.0, 0.03, 0.0, 0.02, -0.07, 0.02, -0.02, -0.015])),
+                     x=pick(f, [-3, -1, 2, 3, 3.5, 3.8, 4.0, 4.0]), r=tilt,
+                     z=pick(f, [1.5, 5.5, 11.0, 13.0, 10.6, 12.2, 10.4, 10.2]),       # up on the nose, down hard
+                     rx=pick(f, [0, 0, 0.5, 2.5, 5.0, 5.8, 6.4, 6.6])),               # the list onto the bare side
 
         "hull": {"r": pick(f, [0, 0.8, -0.6, 0.3, 0, 0, 0, 0])},
         "casemate": {"rz": pick(f, [0, 12, 22, 27, 26, 27, 28, 28]), "r": pick(f, [0, 6, 10, 12, 11, 12, 13, 13]),
                      "x": pick(f, [0, -1, -3, -4, -4, -4, -4, -4]), "z": pick(f, [0, 6, 3, 0.5, 0, 0.3, 0.2, 0.2])},
         "barrel": {"r": pick(f, [-4, -12, -20, -26, -24, -28, -31, -33])},      # the gun keeps sagging
         "boom": {"show": f in (1, 2), "s": pick(f, [1, 1.0, 1.25, 1, 1, 1, 1, 1])},
-        "broken": {"show": f >= 2},
+        "broken": {"show": f >= 2, "z": 8.0},   # lies on the ground, not through it (else the canvas clips it)
         "wsmoke0": {"show": f >= 2, "s": pick(f, [1, 1, 0.6, 0.85, 1.05, 1.25, 1.45, 1.6]),
                     "z": pick(f, [0, 0, 0, 4, 9, 14, 19, 24]), "r": pick(f, [0, 0, 0, 3, 6, 9, 12, 14])},
         "wsmoke1": {"show": f >= 3, "s": pick(f, [1, 1, 1, 0.6, 0.9, 1.15, 1.35, 1.5]),

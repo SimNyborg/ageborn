@@ -448,8 +448,13 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {0: [{"kind": "burst", "joint": "hand_r", "point": (HR[0], HR[1] - 2.0, HR[2] + STICK), "r0_lu": 6.0,
-               "r1_lu": 16.0, "n": 9, "a0": 0.0, "arc": 360.0, "color": "#F2C27A"}],
+    # a sooty orange blast with a ring of soot inside it (REV-MOTION push 3 nit 2: the old pale burst read like the
+    # Spark Scientist's white spark in a crowd)
+    pt = (HR[0], HR[1] - 2.0, HR[2] + STICK)
+    ov = {0: [{"kind": "burst", "joint": "hand_r", "point": pt, "r0_lu": 6.0, "r1_lu": 16.0, "n": 9, "a0": 0.0,
+               "arc": 360.0, "color": "#E8782E"},
+              {"kind": "burst", "joint": "hand_r", "point": pt, "r0_lu": 3.0, "r1_lu": 9.0, "n": 7, "a0": 20.0,
+               "arc": 360.0, "color": "#4E4640"}],
           4: [M.ground_dust(land, size_lu=9.0, seed=161, puffs=5, spread=1.5)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 

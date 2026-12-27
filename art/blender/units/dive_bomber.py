@@ -11,16 +11,17 @@ with the origin at their lowest point; the battle view lifts air units to their 
 with a gentle bob."
 
 Animation (ANIM_SPEC G8 fly, appendix B air):
-  idle      cruising: a slow pitch and roll, the propeller spinning, the scarf and the pilot's head lagging
+  idle      cruising on 8 uneven steps (item 57 C4): an eased climb and settle, the roll a beat behind the
+            pitch, the pilot cranes over the side looking for a target
   walk      forward flight at the ground speed (80 x 1.25 = 100 lu/s): nose down 6 degrees, the propeller
             blur, the scarf streaming; the game adds the hover bob (R8)
   attack    WHISTLING DIVE: it noses over steeply with the dive brakes out (the held extreme, holdLoop),
             the bomb drops away from the belly, then it pulls up hard (a stretch) and levels off
   attack_b  SIDE-SLIP DROP: it rolls toward the camera so both wings show (the held extreme, holdLoop),
             lets the bomb go from the bank, the wings rock and it rolls level
-  hit       flyer: a tilt and a 4 lu drop, the pilot's eyes squeezed, then a wobble back up
-  die       D8 spiral down: smoke pours out, the propeller slows, it noses over and spins down with the
-            pilot's spiral eyes, a crash bounce
+  hit       moves.HIT_V2 medium (C3): knocked back and down a step late, a wobble back up
+  die       fall.d8 (C11, C12): the prop stutters to a stop, it stalls and wallows while the runtime drops
+            it, pancakes onto its belly, bounces and skids with the nose ploughing in
 
 Art round W3 (the detail standard): damage spots and the smoke place (item 40).
 """
@@ -257,11 +258,19 @@ def _body(x=0.0, z=0.0, r=0.0, rx=0.0, rz=0.0, q=0.0):
     return {"body": dict(M.body_about((0, 0, FUS_Z), x=x, z=z, r=r, rx=rx, rz=rz, q=q)["body"])}
 
 
+IDLE_MS = [115, 100, 135, 95, 120, 90, 145, 100]   # item 57 C4: uneven steps, one 900 ms loop (no metronome)
+
+
 def _idle(f):
-    b = math.sin(2 * math.pi * f / 4)
-    c = math.cos(2 * math.pi * f / 4)
-    pose = merge(_prop(f), _body(z=1.6 * b, r=1.8 * c, rx=2.0 * b), {
-        "p_head": {"r": 3.0 * math.sin(2 * math.pi * (f - 1) / 4)}})
+    # item 57 C4 (a flyer's own idle: the propeller steps round every step): cruising on 8 uneven steps, an eased
+    # climb and settle with the roll a beat behind the pitch; on the second half the pilot cranes over the side to
+    # look down for a target (steps 4-6), the plane dipping a wing toward it
+    rise = [0.0, 0.55, 0.95, 1.0, 0.75, 0.35, 0.05, -0.15][f]
+    lag = [0.3, -0.1, -0.5, -0.8, -0.6, -0.1, 0.4, 0.5][f]
+    look = [0.0, 0.0, 0.0, 0.0, 0.6, 1.0, 0.7, 0.0][f]
+    pose = merge(_prop(f), _body(z=1.8 * rise, r=1.6 * lag, rx=1.8 * lag + 5.0 * look), {
+        "pilot": {"r": 7 * look},
+        "p_head": {"r": 2.5 * lag + 12 * look, "rz": -6 * look}})
     if f == 2:
         pose = merge(pose, F.expr("blink"))
     return pose
@@ -373,28 +382,36 @@ def _dive_clip():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    pose = merge(_prop(k), _body(x=-3.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0), r=10 * a,
-                                 q=[-0.08, -0.04, 0.02, -0.01, 0][k]), {"pilot": {"r": 10 * a}, "p_head": {"r": 8 * a}})
+    # item 57 C3 medium (a light plane): knocked back and down a step late, a wobble back up
+    h = M.HIT_V2["medium"]
+    a = h["amt"][k]
+    pose = merge(_prop(k), _body(x=-3.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0), r=10 * a, q=h["q"][k]),
+                 {"pilot": {"r": 10 * a}, "p_head": {"r": 8 * a}})
     if k <= 1:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-D_R = [-8, -18, -30, -42, -55, -64, -58, -62, -62, -62]
-D_RZ = [0, 10, -12, 14, -10, 6, 0, 0, 0, 0]
-D_RX = [0, 20, -30, 40, -20, 10, 0, 0, 0, 0]
-D_Z = [2, 0, -4, -10, -16, -20, -17, -20, -20, -20]
-D_X = [-2, -4, -5, -6, -7, -8, -8, -8, -8, -8]
-D_Q = [0.04, 0, 0, 0, 0, -0.14, 0.05, -0.06, -0.04, -0.08]
+# die (C11, C12; the "fall.d8" table; unlike the Gyrocopter's nose-in, C10): the runtime holds the dead plane for a
+# beat and drops it. The engine coughs and the prop stutters to a stop, the nose rears up into a stall, it wallows
+# with the wings rocking as it falls, then pancakes onto its belly with a hard squash, bounces, and skids on with the
+# nose ploughing into the dirt; it lies tail-up, smoking
+DIE_NAME = "fall.d8"
+#       cough stall wallow wallow flat  CRASH bounce plough
+D_R = [-4.0, 20.0, 24.0, 12.0, 4.0, 0.0, -6.0, -14.0]
+D_RX = [0.0, 6.0, -12.0, 14.0, -8.0, 3.0, -2.0, 0.0]
+D_RZ = [0.0, 4.0, -6.0, 6.0, -3.0, 0.0, 0.0, 0.0]
+D_X = [0.0, -2.0, -3.0, -3.0, -3.0, -2.0, 4.0, 9.0]    # the skid along the ground after the crash
+D_Z = [1.0, 2.0, 1.0, 0.0, 0.0, -3.0, 2.0, -1.0]
+D_Q = [0.03, 0.0, 0.0, 0.0, 0.0, -0.16, 0.06, -0.05]
 
 
 def _die(k):
-    pose = merge(_prop(k, slow=2 if k > 3 else 1, blur=k < 4),
+    pose = merge(_prop(k, slow=[1, 2, 3, 3, 3, 0, 0, 0][k] or 99, blur=k < 2),
                  _body(x=D_X[k], z=D_Z[k], r=D_R[k], rz=D_RZ[k], rx=D_RX[k], q=D_Q[k]), {
-        "pilot": {"r": [10, 16, -8, 12, -10, 14, 8, 10, 10, 10][k]},
-        "smoke": {"show": True, "s": [0.7, 0.85, 0.95, 1.0, 1.05, 1.1, 1.1, 1.15, 1.15, 1.2][k],
-                  "x": [0, -1, -2, -3, -4, -5, -6, -7, -8, -9][k]},
+        "pilot": {"r": [10, -8, 12, -10, 6, 16, 8, 10][k]},
+        "smoke": {"show": True, "s": [0.6, 0.8, 0.9, 1.0, 1.05, 1.15, 1.2, 1.3][k],
+                  "x": [0, -1, -2, -3, -4, -5, -6, -7][k]},
         "bomb": {"hide": True},
     })
     if k == 0:
@@ -406,16 +423,26 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {5: [M.ground_dust(0.0, size_lu=12.0, seed=183, puffs=6, spread=2.0)],
+          # the skid (pose 6); none on the last pose, which the runtime holds (frozen dust)
+          6: [M.ground_dust(14.0, size_lu=7.0, seed=184, puffs=3, spread=1.2)]}
+    path = [dict(r=r, rx=rx, rz=rz) for r, rx, rz in zip(D_R, D_RX, D_RZ)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(4)], [100, 100, 100, 100], loop=True),
+        M.idle_clip([_idle(f) for f in range(8)], "flyer", SLUG),   # the IDLE_MS table
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
         _dive_clip(),
     ]
     by = {c.name: c for c in cl}
-    assert by["hit"].total_ms() == 310 and by["die"].total_ms() == 695
-    return M.check_contract([by["attack"]], attack_ms=760, attack_impact_at=0.4737) and M.check_variants(cl)
+    assert by["idle"].total_ms() == sum(IDLE_MS) == 900
+    return M.check_contract_v2([by["attack"], by["hit"], by["die"]], attack_ms=760, attack_impact_at=0.4737) and \
+        M.check_variants(cl)

@@ -177,3 +177,105 @@ Housekeeping: I stopped my server on port 5535 (PID 26356) and removed my worktr
 
 ### Orchestrator (2026-12-27)
 PASS, merged on main-ipy06f. Take nit 1 (load installFirst.ts only when building the preview, so a failure there can never fail the live build) in a small follow-up push; nits 2 and 3 in the same push. The owner gets the preview link once the next Pages deploy carries it.
+
+## owner-preview round 3 nits (42008868) (REVIEW, orchestrator's local review, 2026-12-27): PASS
+
+No FIX items. Commit 42008868 does all three round 3 nits.
+
+- The live build no longer reads `tools/preview/installFirst.ts` at all. A broken guard file cannot fail it or change it.
+- The live build is byte for byte the same as current main-ipy06f's (maps aside).
+- The "configLoader: 'native'" warning is gone, and no new message appears.
+- The preview build still passes the guard, and the order probe still holds.
+
+Report commit c29117db only changes the status line. I reviewed `git diff dc77e85c 42008868` only.
+
+### Setup
+
+I made two detached worktrees under `rev7/`:
+
+- `op5-main`: origin/main-ipy06f at 6f5bd1ed.
+- `op5-mrg`: the same commit, merged with 42008868 using `--no-ff` (local commit 6d85ad67, never pushed).
+
+`docs/decisions.md` conflicted with main's new "Signatures drop 3 (AI-3): round 5" entry. Both sides touched the same spot at the end of the file. I kept both, with the branch's `###` section first so it stays under "## Owner preview" and main's `##` entry after it. Do the same when this lands.
+
+`package.json` and `package-lock.json` match `wt-orch-check`'s, so I linked its node_modules. Logs and scripts are `rev7/op5-*` and `rev7/op5-scripts/`.
+
+### What I checked and found
+
+1. **The live build is byte-identical to main's** (`op5-build.out`, `op5-build-{main,mrg}.log`).
+   - `diff -rq -x '*.map'` finds 0 differences in 3,856 files. Only `index-BIgoqHn5.js.map` differs, from the `boot.ts` comment.
+   - Both builds have:
+     - the same 118 JS chunks (the chunk lists match);
+     - the entry `index-BIgoqHn5.js`;
+     - an eager closure of 61 files and 4,489,968 bytes;
+     - 63 modulepreload links;
+     - an identical `index.html`.
+   - Messages: the merge's live log matches main's, line for line, with one difference. Main's three-line "Your Vite config uses features that are unsupported by `configLoader: 'native'`" warning is gone. There is nothing new.
+   - The report's "0 of 3,742 files differ" counts files without maps. That count is right: 3,742.
+
+2. **Breaking the guard file on purpose** (`op5-break.out`, `op5-break2.out`, `op5-brk*-{live,prev}.log`).
+   - I tried five cases in my merge worktree, restoring the files after each:
+     - A: a syntax error in `installFirst.ts`.
+     - B: a `throw` at load in `installFirst.ts`.
+     - C: the file removed.
+     - D: Node run with `--no-experimental-strip-types`. This stands in for a Node 22 older than 22.18.
+     - E: the chunk group removed from `vite.config.ts`.
+   - The live `vite build` passes in all five cases: it exits 0, its output matches the clean merge's `dist` (0 files differ, maps aside), and its messages are the same.
+   - The preview build exits 1 in all five, with a clear message:
+     - A: "failed to load config from .../vite.config.ts", then `SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]` with the file, line 110 and a caret under the bad token.
+     - B: "failed to load config", then "Error: installFirst broken on purpose (review) at .../tools/preview/installFirst.ts:18:7", called from `loadInstallFirstGuard`.
+     - C: `ERR_MODULE_NOT_FOUND` with the full path. The computed `new URL(..., import.meta.url)` resolves against the real config file, not Vite's temp copy.
+     - D: `ERR_UNKNOWN_FILE_EXTENSION ".ts"` for the guard file.
+     - E: the guard's own "owner preview: the storage install does not run first. src/app/ownerPreviewStorage.ts is in the entry chunk ..., not in a chunk of its own". This proves the guard still loads and runs through the new path.
+   - No preview build left an output folder behind.
+   - The workflow's preview step still finds `mode === PREVIEW_MODE` in `vite.config.ts`.
+   - With the async config, `vite` (dev, port 5541) still serves `/` with 200, and `vite preview` (port 5542) still serves `/ageborn/` with 200.
+
+3. **The preview build and the run order** (`op5-build-prev.log`, `op5-order-probe.log`).
+   - The preview build exits 0, so the guard passed.
+   - The entry `index-DMVZ8FDR.js` has 56 static imports:
+     - first, `rolldown-runtime-hePW80VL.js` (716 bytes);
+     - second, `ownerPreviewStorage-DdBFruBq.js` (5,689 bytes, no imports, and the install runs at top level: `typeof window<\`u\`&&y(window,document)`).
+   - The install chunk has the same hash as in round 3. The wrapped `listView` line minifies to the same code.
+   - Size: 347 MB live plus 323 MB preview is 670 MB, under the 950 MB budget.
+   - Order probe: I served live and preview on one origin (port 5536) and ran round 3's probe on five URLs (plain, `?dev=1`, `?sig=1&game=1`, `?merge=1&sig=3`, `?shogun=1`), each pinned and normal.
+     - In all 10 runs, the first redefine of the storage globals comes from the install chunk. The only access before it is the install's own read of `localStorage`.
+     - Normal runs: 0 writes outside `ageborn.preview/` (11 raw writes on most pages, 1 on `?dev=1`) and 0 page errors.
+     - Pinned runs: 0 raw writes, and the refusal notice shows.
+     - The three seeded live keys stay byte-identical in every run. One of them belongs to another project.
+
+4. **Nits 2 and 3, and the verifier.**
+   - The committed verifier (`--base http://127.0.0.1:5536`) passes 96 of 96 checks (`op5-verify.log`). Step 10 now records one read per page: the install's.
+   - Nit 2 (`op5-step10.log`; I ran the old and new step 10 alone, each copied unchanged from the verifier):
+     - N2: the real config, plus a read of `window.indexedDB` from the i18n chunk 1.5 s after load. This is review code only, never committed. The round 3 step 10 fails 4 checks, naming `i18n-*.js`. That is the false alarm the nit described. The new step 10 passes.
+     - Control: no chunk group, no guard, and a load-time `localStorage.setItem` in the i18n chunk. This is round 2's failure. The new step 10 still fails 8 checks, naming `i18n-*.js` and the entry `index-*.js`.
+     - The real build passes both versions.
+     - The new code stops logging once `localStorage` no longer has the probe's getter. A read by a game chunk before the install is still logged.
+   - Nit 3:
+     - `boot.ts` now says "dev and owner preview builds only".
+     - The 186-character `listView` line is wrapped.
+     - The longest added lines are now 156 characters (the chunk-group regex in `vite.config.ts`) and 129 (the `boot.ts` comment).
+
+5. **Gates** (`op5-gates.out`).
+   - `npm run typecheck` (both `tsconfig.json` and `tsconfig.node.json`) and `npm run lint` are clean.
+   - `npx vitest run src/app src/save tools/preview`: 82 files. On the first run, 77 passed, 1 was skipped and 4 failed (7 tests) while the machine load was 28 to 34. Six of the seven were 5 s timeouts. The seventh was a follow-on null `click` in `firstUpgradeRace`.
+   - I reran those 4 files alone with `--testTimeout=60000`: all 77 tests pass (`op5-vitest-rerun.log`).
+   - In all: 784 tests passed and 1 was skipped. The branch's `installFirst` tests are among them.
+
+### Nits
+
+1. `package.json` says `"node": ">=22.12.0"`, but Node strips types by default only from 22.18.
+   - On a local Node 22.12 to 22.17, the preview build fails with `ERR_UNKNOWN_FILE_EXTENSION` (case D). The live build is unaffected, and CI uses the latest Node 22.
+   - The decisions entry already names 22.18. A short note in the `loadInstallFirstGuard` comment would help, or a request to raise `engines`. Both are optional.
+2. The new `boot.ts` comment line is 129 characters, a little over the 120 that the wrapped comments around it use. If someone touches the file again, this is a one-line fix.
+
+### Housekeeping
+
+- I stopped my servers by exact PID: 3606 (port 5536), 16965 and 16967 (ports 5537 and 5538), and 3110 and 3112 (the dev and `vite preview` servers).
+- I removed the worktrees `rev7/op5-main` and `rev7/op5-mrg` and all their builds.
+- The quick dev-server start re-optimized the shared Vite dependency cache, `/home/user/ageborn/node_modules/.vite/deps`, because its config hash differs. That folder is only a cache, and the next dev start rebuilds it.
+- Vite's temporary bundled configs in `node_modules/.vite-temp` were cleaned up, and the folder is empty.
+- I wrote nothing in `wt-orch-check`. Its staged art files belong to another session.
+
+### Orchestrator (2026-12-27)
+PASS, merged on main-ipy06f. The engines note (Node 22.18 for native type stripping) is optional. DONE OWNER-PREVIEW.

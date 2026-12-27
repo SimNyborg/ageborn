@@ -8,7 +8,7 @@ tacky coat on a short wooden handle.
 "A viewer expects him to run up, slap the sticky charge onto the tank hull and hop back covering his ears."
 
 Animation (ANIM_SPEC G1 jog at card 70 x 1.25 = 87.5 lu/s, appendix B: overhand, underhand, overhead):
-  idle      bouncing on his toes, he pats the satchel and peeks at the charge, blink
+  idle      moves.idle_v3 (item 57 C4): bouncing on his toes, he peeks at the charge and taps it warily
   walk      walk v3 crouched jog, the charge held up by his ear, the satchel bouncing a frame late
   attack    OVERHAND SLAP: he winds the charge back over his shoulder (the held extreme), slaps it onto the
             hull at chest height (thunk, a small pop), then hops back with both hands over his ears
@@ -16,11 +16,14 @@ Animation (ANIM_SPEC G1 jog at card 70 x 1.25 = 87.5 lu/s, appendix B: overhand,
             the hull's belly (a rising slap) and hops back
   attack_c  OVERHEAD SLAM: both hands raise the charge high over his helmet (the held extreme), slam it
             straight down onto the hull top and duck
-  hit       light: the head snaps back, the helmet lifts, eyes squeezed
-  die       D1 fling and spin: the helmet pops off and the charge flies; X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the charge held away, the helmet lifts
+  die       deaths_v3 d1.blast (C1, C10): the charge goes off in his fist; popped up, seat, onto his back
+  ready     moves.ready_v1 (C6): crouched, the charge drawn back at the shoulder
 
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40). A melee unit: no aimed clips.
 """
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -147,13 +150,17 @@ STANCE = merge(arm_r(-30, 50, 80), R.arm("l", -80, -20), {"torso": {"r": -4.0}})
 
 
 def _idle(f):
-    bounce = [0.0, 1.0, 0.3, 0.0, 1.0, 0.3][f]
-    peek = [0.0, 0.0, 0.6, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): bouncing on his toes on the breath; on the second breath he peeks at the charge in
+    # his fist (keys 3-4) and gives the sticky side a wary tap with a fingertip, as if it might bite (key 4)
+    bounce = [0.0, 0.7, 0.2, 0.0, 0.5, 0.2][f]
+    peek = [0.0, 0.0, 0.3, 1.0, 0.8, 0.0][f]
 
     def extra(ctx):
-        return {"hips": {"z": 0.8 * bounce}, "head": {"r": -8 * peek, "rz": 10 * peek},
-                "pupils": {"z": 0.6 * peek, "x": 0.4 * peek}, "arm_r": {"r": 3 * ctx["lag"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        return merge(R.arm("l", -80 + 50 * peek, -20 + 70 * peek),
+                     {"hips": {"z": 0.8 * bounce}, "head": {"r": -8 * peek, "rz": 10 * peek},
+                      "pupils": {"z": 0.6 * peek, "x": 0.4 * peek}, "arm_r": {"r": 3 * ctx["lag"] + 6 * peek}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_l", "fore_l", "hand_l")}
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -299,31 +306,53 @@ def _detonate_clip():
 
 
 def _hit(k):
-    base = {"torso": {"r": -4.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: arm_r(-30 + 20 * a, 50 + 30 * a, 80 + 20 * a) if a > 0 else {})
+    # item 57 C3 light: knocked back, the charge held up and away from him, the helmet lifts
+    def recoil(a):
+        return {"hat": {"z": 2.5 * max(a, 0), "r": 10 * a}, "hand_r": {"r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
+
+
+# die (C1, C10; deaths_v3 "d1.blast"): the sticky charge goes off in his fist before he can plant it. A flash, he is
+# popped up off his feet splayed, the helmet jolted over his eyes, lands on his seat, bounces and keels over onto his
+# back. (The game's own blast fx plays at the target; this is the bomber's own end.)
+DIE_NAME = "d1.blast"
+DIE_CZ, DIE_LIE = 26.0, 11.0
 
 
 def _die(k):
-    pose = W.die_d1_pose(k, STANCE, HEIGHT_LU)
-    path = W.PROP_PATH[k]
-    if path is not None:
-        x, z, r = path
-        pose["charge"] = {"hide": True}
-        pose["charge_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    return pose
+    def extra(kk, ctx):
+        return {"charge": {"hide": kk >= 1}, "hat": {"r": 12 * ctx["flail"], "z": -1.5 if kk >= 1 else 0.0}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, seat_z=14.0)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {0: [{"kind": "burst", "joint": "hand_r", "point": HR, "r0_lu": 6.0, "r1_lu": 16.0, "n": 9, "a0": 0.0,
+               "arc": 360.0, "color": "#F2C27A"}],
+          4: [M.ground_dust(land, size_lu=9.0, seed=173, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched to dart in, the charge drawn back at the shoulder, the far hand out ahead to aim the slap
+def _ready(f):
+    def extra(ctx):
+        return merge(arm_r(50 + 6 * ctx["rock"], 110 + 6 * ctx["lift"], 130), R.arm("l", -40, -10))
+    guard = merge({"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 16}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, F.expr("grit"))
+    return KM.ground_feet(RIG, M.ready_v1(f, guard, bob=1.6, rock=1.4, extra=extra), LEGS)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _clip("attack", _a_pose, 101, -60.0),
         _clip("attack_b", _b_pose, 102, -20.0, rr),
         _clip("attack_c", _c_pose, 103, -110.0, rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         _detonate_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

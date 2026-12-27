@@ -200,3 +200,6 @@ FIX 1 CONFIRMED (doc only): the SK3 split_wave lever is GATES-3's scripted Split
 
 ### Orchestrator (2026-12-27)
 The code passes on fresh seeds, so the branch is merged on main-ipy06f, and I fixed the one sentence in docs/requests/sig3-ai-split-wave.md myself (the lever still fires on Modern; only the bot's own split cannot, until C3b). Nits for your next push: alternating sides as the probe's default, name the split arm in the SPLITV line, the two overlong report lines and the broken wrap in the Summary. Merge main-ipy06f before your next push.
+
+### Orchestrator (2026-12-27, round 6 nits)
+The report nits (3fe70a80) are merged on main-ipy06f. Nothing open on AI-3's side for drop 3's A3 track until C3b; DONE AI-3 unless D3-LEAD gives you new work.

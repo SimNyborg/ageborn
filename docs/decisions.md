@@ -5982,7 +5982,9 @@ The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; det
   next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
   `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
   (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
-  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip.
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip, and a half whose
+  scene sky hides its clouds does not hold its family's strip (D13 review 2, nit 1: a scene file that arrives after
+  its half changed, as after a big jump, let the strip bake and then kept it while every cloud was hidden).
 - **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
   `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
   The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
@@ -6269,3 +6271,24 @@ From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
   it leaves, and it comes back only with a measured gain.
 - **The direction test allows two Bazookas of slack** (`on.bazooka >= off.bazooka - 2` over 8 seeds), so an unrelated
   content or brain change does not break it; the capped cell still fails it (40 against 46).
+
+### Owner preview, round 3 follow-ups (cloud OWNER-PREVIEW; 2026-12-27)
+
+From `docs/feedback/owner-preview.md` (round 3, review of eaea7a11: PASS, three nits).
+
+- **The run-order guard is loaded only by the preview build, and never compiled into the live build's config.**
+  The reviewer suggested an `await import()` behind `ownerPreview`. Tried and measured: Vite's default config loader
+  bundles the config with rolldown, which follows a literal `import()` too, so a syntax error in
+  `tools/preview/installFirst.ts` still failed the live build. `vite.config.ts` now imports it with a computed
+  specifier (`new URL('./tools/preview/installFirst.ts', import.meta.url)`), which the bundler leaves alone, and Node
+  loads the file natively when the preview builds (type stripping, on by default in Node 22.18 and later; CI uses
+  Node 22). Checked: with a broken guard file the live build still passes, the "configLoader: 'native'" warning is
+  gone, the preview build still fails without the chunk group, and the live build stays byte for byte the same as
+  main-ipy06f dc77e85c (source maps aside). If an old Node ever failed to load the file, only the preview build would
+  fail, and the workflow leaves the preview out.
+- **Verifier step 10 logs reads only until the install has run.** The install renames the IndexedDB factory's
+  methods but keeps the `indexedDB` global, so the probe's getter stayed for the whole page and a later read by a game
+  chunk would have looked like a read before the install. Reads are now logged only until `localStorage` no longer
+  has the probe's getter.
+- Comment and line-length nits: `boot.ts` says "dev and owner preview builds only" for `previewOptions`, and the long
+  `listView` line in `ownerPreviewStorage.ts` and the preview build options in `vite.config.ts` are wrapped.

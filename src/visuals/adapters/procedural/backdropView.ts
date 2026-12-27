@@ -1660,11 +1660,14 @@ export class ProceduralBackdropView implements BackdropView {
 
   /**
    * Lets go of the cloud strips that no drifting cloud shows and whose family is on neither half (nor the evolve's
-   * incoming age), so a family is not baked again each time its clouds drift to the other side of the seam.
+   * incoming age), so a family is not baked again each time its clouds drift to the other side of the seam. A half
+   * whose clouds show nothing (`seen` false: a scene sky with `clouds: 0`) keeps no strip, since a cloud drifting
+   * into it shows nothing either; one whose scene has not loaded yet still counts, as its clouds show until it does.
    */
-  private releaseCloudStrips(): void {
+  private releaseCloudStrips(seen: readonly [boolean, boolean] = [true, true]): void {
     const shown = new Set(this.cloudParts);
-    const onHalf = new Set<CloudSet>([this.left, this.right, ...(this.wipeState ? [this.wipeState.age] : [])].map((a) => CLOUD_SET[a] ?? 'heap'));
+    const halves = [...(seen[0] ? [this.left] : []), ...(seen[1] ? [this.right] : []), ...(this.wipeState ? [this.wipeState.age] : [])];
+    const onHalf = new Set<CloudSet>(halves.map((a) => CLOUD_SET[a] ?? 'heap'));
     let released = false;
     for (const [set, baked] of this.cloudStrips) {
       if (onHalf.has(set) || [0, 1, 2].some((i) => shown.has(cloudPart(set, i)))) continue;
@@ -1742,6 +1745,8 @@ export class ProceduralBackdropView implements BackdropView {
     const rt = this.skins.right ? BACKDROP_THEMES[this.skins.right.slice(9)] : undefined;
     const ld = this.sceneData(this.left, this.sceneOf(0, this.left));
     const rd = this.sceneData(this.right, this.sceneOf(1, this.right));
+    // whether a half's clouds show at all: a theme's do, a scene sky's unless it sets `clouds: 0` (none loaded: they do)
+    const seenOn = (theme: unknown, data: typeof ld): boolean => (!theme || data?.hints.weather === 'space' ? (data?.sky?.clouds ?? 1) > 0 : true);
     this.clouds.children.forEach((c, i) => {
       if (!(c instanceof Sprite)) return;
       const leftSide = c.x < this.seam;
@@ -1763,7 +1768,7 @@ export class ProceduralBackdropView implements BackdropView {
         this.cloudParts[i] = id;
       }
     });
-    this.releaseCloudStrips();
+    this.releaseCloudStrips([seenOn(lt, ld), seenOn(rt, rd)]);
   }
 
   /** A scene's moving props and night lights (PLAN 2b), within the per-half limits. */

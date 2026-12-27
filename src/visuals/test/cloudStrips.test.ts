@@ -157,4 +157,21 @@ describe('cloud strips (POLISH-PERF D13)', () => {
     expect(v.cloudParts.every((id) => id.startsWith('bd.cloud.bank.'))).toBe(true);
     view.destroy();
   });
+
+  it('lets a strip go once the scene of a half in its family arrives with clouds: 0 (D13 review 2, nit 1)', () => {
+    // a big jump: the halves change before their scene files are in, so their clouds show and the family's strip bakes
+    let loaded = false;
+    const { view, v, sets } = battle(() => (loaded ? { sky: { clouds: 0, cloudTint: 0xffffff }, hints: {}, lights: [], props: null, layers: {} } : null));
+    for (const side of [0, 1] as const) {
+      view.wipe(side, 'industrial', 10);
+      view.update(20);
+    }
+    expect(sets()).toEqual(['bank']);
+    // the scene file comes in: every cloud hides, and the strip goes though both halves are still in its family
+    loaded = true;
+    v.rebuildAmbient();
+    expect(v.cloudParts.every((id) => id === '')).toBe(true);
+    expect(sets()).toEqual([]);
+    view.destroy();
+  });
 });

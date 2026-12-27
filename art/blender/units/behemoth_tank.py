@@ -13,8 +13,8 @@ deck, twin exhaust stacks, a headlight, and a tall antenna with a team pennant. 
 is added in game.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    the engine rumbles, the turret scans slowly, the commander looks round and blinks, the
-          exhaust stacks puff
+  idle    moves.idle_v3 keys on idle.large (item 57 C4): the hull settles a beat behind the engine, the
+          turret swings slowly with the commander's gaze, then the engine heaves and both stacks puff
   walk    roll: both tracks scroll with the ground, the hull heaves slowly, the commander sways a
           step late, the pennant whips
   attack  MAIN GUN BLAST AND HULL REAR: the turret settles and the commander ducks behind the
@@ -24,7 +24,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           The main shell leaves the per-frame `muzzle` anchor on the fire frame; the machine gun is
           a second, independent attack, so its muzzle is exported per frame for every clip as
           `mgMuzzle` (the game fires the bullets and their flashes; no fake MG flash is baked in).
-  hit     vehicle: a suspension bounce, the commander ducks with his eyes squeezed, the pennant whips
+  hit     vehicle, heavy (C3): a suspension bounce a step late, the commander ducks, the pennant whips
   die     D7 wreck and bail (heavy): a blast lifts the turret askew, the hull drops on a snapped
           track, black smoke pours out; the commander leaps out of the cupola and runs
 
@@ -391,16 +391,21 @@ def _tracks(step, moving=True):
 
 
 def _idle(f):
-    t = 2 * math.pi * f / 6
+    # item 57 C4 (the idle_v3 keys on the idle.large table: the slow breath of a 170 lu machine): the hull settles on its
+    # springs a beat behind the big engine. On the first breath the turret swings slowly across the field and the
+    # commander follows it with his head (keys 1-3); on the second the engine heaves, both stacks puff and the hull
+    # shudders (key 4), the machine gun nodding after it
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    heave = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
     pose = merge(_tracks(0, False), {
-        "hull": dict(squash(0.01 * math.cos(2 * t)), z=0.5 * math.cos(2 * t)),
-        "turret": {"r": 0.4 * math.sin(t), "rz": 1.5 * math.sin(t - 0.6)},
-        "cmdr": {"z": 0.5 * math.sin(t - 1.0), "r": 2.0 * math.sin(t - 1.0)},
-        "c_head": {"rz": [0, 6, 10, 4, -8, -4][f]},
-        "mg": {"r": 3.0 * math.sin(t - 1.4)},
-        "exhaust": {"show": f in (1, 4), "s": [1, 0.85, 1, 1, 0.95, 1][f], "z": [0, 0, 0, 0, 2.5, 0][f]},
+        "hull": dict(squash(-0.01 * c + 0.025 * heave), z=-0.5 * c + 0.9 * heave, r=0.3 * sh - 0.6 * heave),
+        "turret": {"r": 0.3 * c, "rz": [0.0, 1.5, 3.0, 2.5, 0.5, 0.0][f]},
+        "cmdr": {"z": -0.4 * c + 0.3 * heave},
+        "c_head": {"rz": [0, 4, 10, 12, 2, -2][f]},
+        "mg": {"r": [0.0, 0.0, 0.0, 0.0, 3.0, -2.0][f]},
+        "exhaust": {"show": f in (4, 5), "s": [1, 1, 1, 1, 1.2, 0.9][f], "z": [0, 0, 0, 0, 1.0, 3.5][f]},
     })
-    if f == 3:
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -541,15 +546,17 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the huge hull takes it a step late on its suspension, the commander ducks
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_tracks(0, False), {
-        "body": dict(squash([-0.06, -0.04, 0.02, -0.01, 0.0][k]), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
+        "body": dict(squash(h["q"][k]), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
         "hull": {"r": 3.0 * a},
         "cmdr": {"z": -5.0 * max(a, 0), "r": 12 * a},
         "turret": {"r": 1.5 * a},
         "mg": {"r": 10 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
@@ -592,14 +599,14 @@ def _die(k):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
                extra=M.die_meta(HEIGHT_LU, heavy=True)),
     ]
     by = {c.name: c for c in cl}
     assert by["walk"].total_ms() == 8 * WALK_MS
-    return M.check_variants(M.check_contract(cl, heavy=True, attack_ms=933, attack_impact_at=0.3751))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=933, attack_impact_at=0.3751))

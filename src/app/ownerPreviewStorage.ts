@@ -142,7 +142,12 @@ export function namespaceIndexedDb(idb: IdbFactoryLike, prefix: string = PREVIEW
   const list = idb.databases?.bind(idb);
   const openView = (name: string, version?: number) => (version === undefined ? open(prefix + String(name)) : open(prefix + String(name), version));
   const delView = (name: string) => del(prefix + String(name));
-  const listView = list ? async () => (await list()).filter((d) => d.name?.startsWith(prefix) === true).map((d) => ({ ...d, name: (d.name as string).slice(prefix.length) })) : undefined;
+  const listView = list
+    ? async () =>
+        (await list())
+          .filter((d) => d.name?.startsWith(prefix) === true)
+          .map((d) => ({ ...d, name: (d.name as string).slice(prefix.length) }))
+    : undefined;
   idb.open = openView;
   idb.deleteDatabase = delView;
   if (listView) idb.databases = listView;
