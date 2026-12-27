@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request and push 27's nits; nits a634b3f5, code 8b748f6e, decisions c9c8e316; main 85ee4ad8 merged first)
+READY FOR REVIEW: 0a0c97c3 (push 29: the rulings on push 28 and its six nits; code 709db75e, decisions 0a0c97c3; main 81a8eb12 merged first. SIM-C3 follows as push 30)
 
-Earlier: 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -895,6 +895,44 @@ only the Samurai build's content and its counter matrix change.
     rules, and the switch-on.
 - Checks: `npm run typecheck` (both configs) and `npx eslint .` clean; the touched tests green (content, `tools/test/shogun*`, ambush, shogunCopy: 39 files, 1,103 tests); full vitest with `--testTimeout=120000` 607 files passed, 1 skipped (11,710 tests, 3 skipped); `npm run build` exit 0. The live, drop-1, drop-2 and merged hash pins hold (7261ed9b, d20a3fe7, 30643b66, 49d39cb0); the Samurai build moves from f4f0ebbb to e18fd636. The Samurai matrix was regenerated after the last number change (`--check` not rerun).
 
+## Push 29 (the rulings on push 28, and its nits)
+
+origin/main-ipy06f (81a8eb12: the rulings and push 28's PASS) merged into `merge15` first. `docs/decisions.md` had an
+append-only conflict (R5-FINAL's entry beside push 28's); both are kept, main's first. Kept apart from the sim work, as
+asked. All behind `SHOGUN_LIVE`.
+
+- **709db75e, the rulings.**
+  - **Question 1.** The War Fan is now a `stampede` charge: three riders, 100 damage, max 2 hits, 100 gold, 40 s
+    (Knights' Charge's shape one age on). Morning Fog is now a Suppress (5 s, front ≥ p 1,370, Undermine's numbers).
+    The age now validates with no schema findings. Morning Fog's text keeps "as the chronicles tell it".
+  - **Question 3.**
+    - (a) The Foot Samurai's named counters are the Pike Pair, the Stirrup Spear, the Gate Mallet and the Lineage
+      Reciter. `cut_shoot` is now an info row (`info.shogun.cut_shoot`, the Whistle Archer behind a screen).
+    - (b) `cut_charge` passes with the Heavy within 10 points of its score without the cut
+      (`CUT_CHARGE_HEAVY_DROP_MAX_BP`).
+    - (c) **One change from the ruling, because my push 28 question was wrong:** the Teppo Gunner scores 35.1% against
+      the Pike Pair, not above 60, so the Pike Pair names the Pot Lobber (62.7%) and the Far Shot (88.9%). Question 1
+      below asks the orchestrator to confirm or overrule this.
+    - The weak lines and 4.1 and 4.10 of the design doc follow.
+  - **Question 4.** Tall Grass is renamed Reed Beds, id included (`reed_beds`; nothing live held it).
+  - **G2 is now 56 of 58.** The two rows left are the Rice Steward against the Pot Lobber (`front` 30.4%) and the
+    Castle Lord against the Gate Mallet (Overrun's plain matchup). The Samurai matrix regenerated byte-identical
+    (signature counters are no duel input), and the Samurai content hash is now 657df3f3.
+- **709db75e, push 28's nits.**
+  1. The info-row tests now run at the default seeds (12 and 20), and each asserts that a printed share has a
+     remainder digit, so a rounded print goes red.
+  2. The two test titles are fixed.
+  3. The commander comment names the real decisions entry.
+  4. The design doc gives the Teppo's and Reed Beds' tuned numbers, with the drafted ones named.
+  5. The decisions correct the lane rows' samples: 27.5% is 22 of 80, 28.1% is 18 of 64.
+  6. The SIM-C3 request follows 4.2 (ready, spent and sheathing; stuns; the same-tick order; never a fort or the
+     base).
+- **0a0c97c3**: `docs/decisions.md`, "Item 15: the orchestrator's rulings on push 28, and push 28's nits", appended.
+- Not measured yet: the War Fan's and Morning Fog's G7 power rows.
+- Checks: `npm run typecheck` (both configs) and `npx eslint .` clean; the touched tests green; full vitest with
+  `--testTimeout=120000` 607 files passed, 1 skipped (11,713 tests, 3 skipped); `npm run build` exit 0. The live,
+  drop-1, drop-2 and merged pins hold.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -915,9 +953,11 @@ push 25, corrected in pushes 26 and 27): the First Cut scenarios, the G2 kinds `
 `cut_charge`, `cut_brace` and `cut_bait`, all reading inert until the sim plays the cut, each pinned by a shared
 engagement check. Phase 4e's first tuning pass (push 28): the age's lane gate (G8) passes after Tall Grass drops two
 Foot Samurai and the Teppo Gunner is rebuilt (280 HP, 55 per 2.0 s, range 200); G2 52 of 58. The copy pass gives the
-Commanders Zenbei and Masa and web-checks every drafted name. A request asks for SIM-C3.
+Commanders Zenbei and Masa and web-checks every drafted name. Push 29 applies the orchestrator's rulings (War Fan a
+charge, Morning Fog a Suppress, the three G2 claims, Reed Beds) and push 28's nits; G2 56 of 58. SIM-C3 is mine now
+and comes as push 30.
 
-**Last commit:** c9c8e316 (push 28), plus this report.
+**Last commit:** 0a0c97c3 (push 29), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f` (last rerun 2026-12-27 on
@@ -945,16 +985,14 @@ Commanders Zenbei and Masa and web-checks every drafted name. A request asks for
   battle backdrop's far and mid layers (the keep, pines and terraces; today it is sky and a hill line). The War Path
   tool re-reads every region after Samurai (the shift past Gunpowder), and the design text (1.3, the 4.10 gate row,
   "DESIGN text to add") names every region after Samurai when it moves into DESIGN.
-- The copy pass (push 28) is done except a by-eye check of Issendai's two women's lists (the host is blocked here)
-  and the owner's call on the echoes it lists (Tall Grass, War Kite, Paid in Rice; question 4).
+- The copy pass is done except a by-eye check of Issendai's two women's lists (the host is blocked here).
 - At the age's switch-on: register the save step after the merge's, `AGE_IDS` and the save schema's loadouts gain
   `shogun`, `PendingAgeId` and `PendingGeneralId` fold into `AgeId` and `GeneralId` (4.9). Also the tray names (5.6) for the long
   Samurai names, once the cards can be put in a tray. The Draw sim kind (SIM-C3) and the art are not mine.
-- Phase 4, still to come: 4e's second pass (G4's two new pairs, the Teppo's budget, the Rice Steward's Pot Lobber row
-  and Tall Grass's G7 power row), then the rulings of question 3; 4d, the golden on a fixture copy and the `strength`
-  rows with and without the First Cut hints. **Blocked on SIM-C3, which the orchestrator has to start**
-  (`docs/requests/item15-sim-c3-draw.md`): the bait check, the 4c scenarios, the G5 rows `mono_draw` and `draw_hold`,
-  G8 with the cut, and 4d (the golden plays cuts, the hints act on `units[].ready`).
+- Phase 4, still to come: **SIM-C3, the Draw sim kind (push 30, mine since the ruling)**; then 4c, 4d and the rest of
+  4e can judge with the cut playing: the bait check, the 4c scenarios, G5's `mono_draw` and `draw_hold`, G8 with the
+  cut, the golden and the `strength` rows; 4e's second pass (G4's two new pairs, the Teppo's budget, the Rice
+  Steward's Pot Lobber row, the War Fan's, Morning Fog's and Reed Beds' G7 rows).
 - The AI's First Cut rules (4.8, WP3): the book's `draw` fact and the ×1.5 estimate are in (push 20). Left: the bait
   before the hit (tier V and up) and the Hold while two or more chargers or leapers are scouted (tier VII and up). They
   act on `Observation.units[].ready`, which the sim does not fill yet (the kind is inert), so they come with or after
@@ -962,29 +1000,12 @@ Commanders Zenbei and Masa and web-checks every drafted name. A request asks for
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
-1. *Samurai Field powers vs A5.7* (push 10): should War Fan become an assault (a charge, like Medieval's) and Morning
-   Fog a precision tool (a Suppress), so the kit has one of each, or should A5.7 allow this age's three supports?
-   My proposal is the first: it keeps 3.3's names and themes and the schema's rule, and only the effect families change.
-2. *Phase 4's order* (push 19; **answered**: the orchestrator agrees with (a), no tuning before the cut exists): the bait check and the First Cut rows cannot judge until the sim plays the cut, and
-   the held balls already gain in the age's windows without it. Should I (a) build 4c and 4d now and leave tuning
-   (4e) until SIM-C3's First Cut lands, or (b) start 4e on today's inert sim? My proposal is (a): tuning before the cut
-   exists would be redone, since the cut is the age's main lever against held lines (9.3). If SIM-C3 is free, the cut
-   could also come to this branch as a separate WP2 job; I have not touched `src/sim`. Under (a) I built the AI's book
-   and estimate part (push 20); its bait and Hold rules and the `strength` rows with and without them follow the cut.
+1. *The Pike Pair's counters* (push 29): the ruling named the Teppo Gunner and the Pot Lobber, from my push 28
+   question, which said both already beat it. The Teppo does not: 35.1% on the tuned matrix. I named the Pot Lobber
+   and the Far Shot (88.9%). Keep that, or name the Teppo anyway and accept a failing G2 row?
 
-3. *Three G2 claims that numbers cannot meet* (push 28, with the sweeps in the decisions): (a) `cut_shoot`, the Whistle
-   Archer and the Pot Lobber as the Foot Samurai's counters behind a screen (32.4% and 44.0%; no age has a ranged
-   Common that does this); (b) `cut_charge`'s "the Heavy still wins at equal gold" (a charge into held Infantry loses
-   in every age, the Spear does best at 40.4%); (c) the Gate Mallet and the Stirrup Spear as the Pike Pair's counters
-   (28.0% and 28.7%). My proposal: (a) name the Foot Samurai's counters by what beats it (the Pike Pair, the Heavies,
-   the Lineage Reciter) and keep `cut_shoot` as a reported tell of the wasted cut; (b) judge `cut_charge`'s Heavy
-   against its own share without the cut (within 10 points), not against 50%; (c) give the Pike Pair the Teppo Gunner
-   and the Pot Lobber, which already beat it, as its counters, and drop the Heavies. All three change 4.1 or 4.10,
-   so they need the owner or the orchestrator.
-4. *The copy pass's echoes* (push 28): Tall Grass is the Pokémon term (Pokémon UNITE hides in it), War Kite the
-   exact name of an air unit in *Empires: Dawn of the Modern World* (2003), Paid in Rice near Assassin's Creed
-   Shadows' "The Price of Rice". None is a clash; keep them, or rename Tall Grass ("Reed Beds" or "Standing Rice")?
-   My proposal: keep all three; Tall Grass names the ambush the card is about.
+Earlier, answered: A5.7's Field powers (push 10: War Fan a charge, Morning Fog a Suppress, done in push 29); phase 4's
+order (push 19: no tuning before the cut); push 28's three G2 claims and the copy pass's echoes (done in push 29).
 
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
