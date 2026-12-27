@@ -2,17 +2,17 @@
  "frames": {
   "wall_gunner_idle_00": {
    "frame": {
-    "x": 624,
-    "y": 205,
-    "w": 86,
+    "x": 835,
+    "y": 102,
+    "w": 85,
     "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 93,
     "y": 93,
-    "w": 86,
+    "w": 85,
     "h": 96
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "wall_gunner_idle_00_team": {
    "frame": {
-    "x": 1035,
+    "x": 1282,
     "y": 261,
-    "w": 48,
+    "w": 49,
     "h": 81
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 95,
     "y": 93,
-    "w": 48,
+    "w": 49,
     "h": 81
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "wall_gunner_idle_01": {
    "frame": {
-    "x": 436,
-    "y": 209,
+    "x": 624,
+    "y": 2,
     "w": 84,
-    "h": 98
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 95,
-    "y": 91,
+    "y": 89,
     "w": 84,
-    "h": 98
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -74,18 +74,18 @@
   },
   "wall_gunner_idle_01_team": {
    "frame": {
-    "x": 1024,
-    "y": 175,
-    "w": 48,
-    "h": 82
+    "x": 1180,
+    "y": 89,
+    "w": 47,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 97,
-    "y": 91,
-    "w": 48,
-    "h": 82
+    "y": 89,
+    "w": 47,
+    "h": 83
    },
    "sourceSize": {
     "w": 308,
@@ -98,18 +98,18 @@
   },
   "wall_gunner_idle_02": {
    "frame": {
-    "x": 310,
+    "x": 295,
     "y": 108,
-    "w": 86,
-    "h": 100
+    "w": 85,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 88,
-    "w": 86,
-    "h": 100
+    "y": 85,
+    "w": 85,
+    "h": 102
    },
    "sourceSize": {
     "w": 308,
@@ -122,18 +122,18 @@
   },
   "wall_gunner_idle_02_team": {
    "frame": {
-    "x": 893,
-    "y": 91,
-    "w": 46,
-    "h": 84
+    "x": 1015,
+    "y": 100,
+    "w": 48,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 88,
-    "w": 46,
-    "h": 84
+    "x": 97,
+    "y": 85,
+    "w": 48,
+    "h": 86
    },
    "sourceSize": {
     "w": 308,
@@ -146,18 +146,18 @@
   },
   "wall_gunner_idle_03": {
    "frame": {
-    "x": 165,
-    "y": 220,
+    "x": 543,
+    "y": 209,
     "w": 86,
-    "h": 101
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 86,
+    "y": 90,
     "w": 86,
-    "h": 101
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -170,18 +170,18 @@
   },
   "wall_gunner_idle_03_team": {
    "frame": {
-    "x": 803,
-    "y": 293,
-    "w": 46,
-    "h": 85
+    "x": 1230,
+    "y": 262,
+    "w": 48,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 86,
-    "w": 46,
-    "h": 85
+    "x": 98,
+    "y": 90,
+    "w": 48,
+    "h": 82
    },
    "sourceSize": {
     "w": 308,
@@ -194,18 +194,18 @@
   },
   "wall_gunner_idle_04": {
    "frame": {
-    "x": 255,
-    "y": 220,
-    "w": 86,
-    "h": 101
+    "x": 431,
+    "y": 2,
+    "w": 87,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 94,
     "y": 87,
-    "w": 86,
-    "h": 101
+    "w": 87,
+    "h": 100
    },
    "sourceSize": {
     "w": 308,
@@ -218,18 +218,18 @@
   },
   "wall_gunner_idle_04_team": {
    "frame": {
-    "x": 903,
-    "y": 2,
-    "w": 46,
-    "h": 84
+    "x": 1084,
+    "y": 189,
+    "w": 45,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 87,
-    "w": 46,
-    "h": 84
+    "x": 97,
+    "y": 86,
+    "w": 45,
+    "h": 85
    },
    "sourceSize": {
     "w": 308,
@@ -242,18 +242,18 @@
   },
   "wall_gunner_idle_05": {
    "frame": {
-    "x": 345,
-    "y": 212,
-    "w": 87,
-    "h": 99
+    "x": 745,
+    "y": 105,
+    "w": 86,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 90,
-    "w": 87,
-    "h": 99
+    "x": 94,
+    "y": 92,
+    "w": 86,
+    "h": 97
    },
    "sourceSize": {
     "w": 308,
@@ -266,18 +266,18 @@
   },
   "wall_gunner_idle_05_team": {
    "frame": {
-    "x": 974,
-    "y": 366,
-    "w": 49,
-    "h": 83
+    "x": 1338,
+    "y": 87,
+    "w": 48,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 90,
-    "w": 49,
-    "h": 83
+    "x": 96,
+    "y": 92,
+    "w": 48,
+    "h": 81
    },
    "sourceSize": {
     "w": 308,
@@ -290,7 +290,7 @@
   },
   "wall_gunner_walk_00": {
    "frame": {
-    "x": 285,
+    "x": 347,
     "y": 2,
     "w": 80,
     "h": 102
@@ -314,8 +314,8 @@
   },
   "wall_gunner_walk_00_team": {
    "frame": {
-    "x": 1005,
-    "y": 2,
+    "x": 1185,
+    "y": 176,
     "w": 51,
     "h": 82
    },
@@ -338,8 +338,8 @@
   },
   "wall_gunner_walk_01": {
    "frame": {
-    "x": 211,
-    "y": 2,
+    "x": 221,
+    "y": 110,
     "w": 70,
     "h": 103
    },
@@ -362,8 +362,8 @@
   },
   "wall_gunner_walk_01_team": {
    "frame": {
-    "x": 1080,
-    "y": 346,
+    "x": 1390,
+    "y": 87,
     "w": 48,
     "h": 79
    },
@@ -386,8 +386,8 @@
   },
   "wall_gunner_walk_02": {
    "frame": {
-    "x": 67,
-    "y": 2,
+    "x": 2,
+    "y": 235,
     "w": 67,
     "h": 110
    },
@@ -410,8 +410,8 @@
   },
   "wall_gunner_walk_02_team": {
    "frame": {
-    "x": 848,
-    "y": 2,
+    "x": 1067,
+    "y": 100,
     "w": 51,
     "h": 85
    },
@@ -434,8 +434,8 @@
   },
   "wall_gunner_walk_03": {
    "frame": {
-    "x": 76,
-    "y": 116,
+    "x": 84,
+    "y": 2,
     "w": 74,
     "h": 108
    },
@@ -458,8 +458,8 @@
   },
   "wall_gunner_walk_03_team": {
    "frame": {
-    "x": 995,
-    "y": 89,
+    "x": 1174,
+    "y": 275,
     "w": 52,
     "h": 82
    },
@@ -482,8 +482,8 @@
   },
   "wall_gunner_walk_04": {
    "frame": {
-    "x": 454,
-    "y": 2,
+    "x": 661,
+    "y": 105,
     "w": 80,
     "h": 99
    },
@@ -506,8 +506,8 @@
   },
   "wall_gunner_walk_04_team": {
    "frame": {
-    "x": 1051,
-    "y": 88,
+    "x": 1240,
+    "y": 175,
     "w": 48,
     "h": 82
    },
@@ -530,8 +530,8 @@
   },
   "wall_gunner_walk_05": {
    "frame": {
-    "x": 360,
-    "y": 315,
+    "x": 712,
+    "y": 2,
     "w": 71,
     "h": 99
    },
@@ -554,8 +554,8 @@
   },
   "wall_gunner_walk_05_team": {
    "frame": {
-    "x": 1087,
-    "y": 258,
+    "x": 871,
+    "y": 306,
     "w": 46,
     "h": 79
    },
@@ -578,8 +578,8 @@
   },
   "wall_gunner_walk_06": {
    "frame": {
-    "x": 138,
-    "y": 2,
+    "x": 148,
+    "y": 114,
     "w": 69,
     "h": 107
    },
@@ -602,8 +602,8 @@
   },
   "wall_gunner_walk_06_team": {
    "frame": {
-    "x": 1027,
-    "y": 350,
+    "x": 1292,
+    "y": 174,
     "w": 49,
     "h": 81
    },
@@ -626,8 +626,8 @@
   },
   "wall_gunner_walk_07": {
    "frame": {
-    "x": 2,
-    "y": 244,
+    "x": 69,
+    "y": 119,
     "w": 75,
     "h": 108
    },
@@ -650,8 +650,8 @@
   },
   "wall_gunner_walk_07_team": {
    "frame": {
-    "x": 980,
-    "y": 264,
+    "x": 1231,
+    "y": 89,
     "w": 51,
     "h": 82
    },
@@ -674,8 +674,8 @@
   },
   "wall_gunner_attack_00": {
    "frame": {
-    "x": 258,
-    "y": 325,
+    "x": 470,
+    "y": 106,
     "w": 98,
     "h": 99
    },
@@ -698,8 +698,8 @@
   },
   "wall_gunner_attack_00_team": {
    "frame": {
-    "x": 920,
-    "y": 179,
+    "x": 1122,
+    "y": 278,
     "w": 48,
     "h": 83
    },
@@ -722,8 +722,8 @@
   },
   "wall_gunner_attack_01": {
    "frame": {
-    "x": 639,
-    "y": 305,
+    "x": 1013,
+    "y": 2,
     "w": 108,
     "h": 94
    },
@@ -746,8 +746,8 @@
   },
   "wall_gunner_attack_01_team": {
    "frame": {
-    "x": 1076,
-    "y": 174,
+    "x": 1335,
+    "y": 259,
     "w": 51,
     "h": 80
    },
@@ -770,7 +770,7 @@
   },
   "wall_gunner_attack_02": {
    "frame": {
-    "x": 623,
+    "x": 787,
     "y": 2,
     "w": 108,
     "h": 96
@@ -794,8 +794,8 @@
   },
   "wall_gunner_attack_02_team": {
    "frame": {
-    "x": 1114,
-    "y": 2,
+    "x": 633,
+    "y": 311,
     "w": 55,
     "h": 79
    },
@@ -818,8 +818,8 @@
   },
   "wall_gunner_attack_03": {
    "frame": {
-    "x": 735,
-    "y": 2,
+    "x": 921,
+    "y": 202,
     "w": 109,
     "h": 95
    },
@@ -842,8 +842,8 @@
   },
   "wall_gunner_attack_03_team": {
    "frame": {
-    "x": 1131,
-    "y": 171,
+    "x": 1395,
+    "y": 2,
     "w": 58,
     "h": 78
    },
@@ -866,8 +866,8 @@
   },
   "wall_gunner_attack_04": {
    "frame": {
-    "x": 665,
-    "y": 102,
+    "x": 899,
+    "y": 2,
     "w": 110,
     "h": 95
    },
@@ -890,8 +890,8 @@
   },
   "wall_gunner_attack_04_team": {
    "frame": {
-    "x": 1157,
-    "y": 85,
+    "x": 1457,
+    "y": 2,
     "w": 58,
     "h": 78
    },
@@ -914,8 +914,8 @@
   },
   "wall_gunner_attack_05": {
    "frame": {
-    "x": 110,
-    "y": 337,
+    "x": 307,
+    "y": 214,
     "w": 144,
     "h": 101
    },
@@ -938,8 +938,8 @@
   },
   "wall_gunner_attack_05_team": {
    "frame": {
-    "x": 916,
-    "y": 366,
+    "x": 1177,
+    "y": 2,
     "w": 54,
     "h": 83
    },
@@ -962,8 +962,8 @@
   },
   "wall_gunner_attack_06": {
    "frame": {
-    "x": 714,
-    "y": 201,
+    "x": 921,
+    "y": 301,
     "w": 145,
     "h": 88
    },
@@ -986,8 +986,8 @@
   },
   "wall_gunner_attack_06_team": {
    "frame": {
-    "x": 819,
-    "y": 382,
+    "x": 1390,
+    "y": 256,
     "w": 53,
     "h": 74
    },
@@ -1010,8 +1010,8 @@
   },
   "wall_gunner_attack_07": {
    "frame": {
-    "x": 154,
-    "y": 113,
+    "x": 151,
+    "y": 225,
     "w": 152,
     "h": 103
    },
@@ -1034,8 +1034,8 @@
   },
   "wall_gunner_attack_07_team": {
    "frame": {
-    "x": 843,
-    "y": 101,
+    "x": 1034,
+    "y": 190,
     "w": 46,
     "h": 86
    },
@@ -1058,8 +1058,8 @@
   },
   "wall_gunner_attack_08": {
    "frame": {
-    "x": 528,
-    "y": 308,
+    "x": 810,
+    "y": 206,
     "w": 107,
     "h": 96
    },
@@ -1082,8 +1082,8 @@
   },
   "wall_gunner_attack_08_team": {
    "frame": {
-    "x": 1103,
-    "y": 87,
+    "x": 1345,
+    "y": 172,
     "w": 50,
     "h": 80
    },
@@ -1106,8 +1106,8 @@
   },
   "wall_gunner_attack_09": {
    "frame": {
-    "x": 2,
-    "y": 356,
+    "x": 239,
+    "y": 2,
     "w": 104,
     "h": 102
    },
@@ -1130,8 +1130,8 @@
   },
   "wall_gunner_attack_09_team": {
    "frame": {
-    "x": 751,
-    "y": 293,
+    "x": 1070,
+    "y": 280,
     "w": 48,
     "h": 85
    },
@@ -1154,8 +1154,8 @@
   },
   "wall_gunner_attack_10": {
    "frame": {
-    "x": 400,
-    "y": 106,
+    "x": 572,
+    "y": 105,
     "w": 85,
     "h": 99
    },
@@ -1178,8 +1178,8 @@
   },
   "wall_gunner_attack_10_team": {
    "frame": {
-    "x": 943,
-    "y": 90,
+    "x": 1133,
+    "y": 188,
     "w": 48,
     "h": 83
    },
@@ -1202,18 +1202,18 @@
   },
   "wall_gunner_hit_00": {
    "frame": {
-    "x": 577,
-    "y": 104,
-    "w": 84,
-    "h": 97
+    "x": 633,
+    "y": 208,
+    "w": 81,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 91,
-    "w": 84,
-    "h": 97
+    "x": 63,
+    "y": 92,
+    "w": 81,
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -1226,17 +1226,17 @@
   },
   "wall_gunner_hit_00_team": {
    "frame": {
-    "x": 751,
-    "y": 382,
-    "w": 64,
+    "x": 1442,
+    "y": 84,
+    "w": 70,
     "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 98,
-    "w": 64,
+    "x": 67,
+    "y": 101,
+    "w": 70,
     "h": 76
    },
    "sourceSize": {
@@ -1250,18 +1250,18 @@
   },
   "wall_gunner_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 124,
-    "w": 70,
-    "h": 116
+    "x": 73,
+    "y": 231,
+    "w": 74,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 71,
-    "w": 70,
-    "h": 116
+    "x": 64,
+    "y": 84,
+    "w": 74,
+    "h": 107
    },
    "sourceSize": {
     "w": 308,
@@ -1274,18 +1274,18 @@
   },
   "wall_gunner_hit_01_team": {
    "frame": {
-    "x": 779,
-    "y": 101,
-    "w": 60,
-    "h": 88
+    "x": 718,
+    "y": 310,
+    "w": 68,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 83,
-    "w": 60,
-    "h": 88
+    "x": 67,
+    "y": 96,
+    "w": 68,
+    "h": 80
    },
    "sourceSize": {
     "w": 308,
@@ -1298,18 +1298,18 @@
   },
   "wall_gunner_hit_02": {
    "frame": {
-    "x": 81,
-    "y": 228,
-    "w": 80,
-    "h": 105
+    "x": 384,
+    "y": 108,
+    "w": 82,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 82,
-    "y": 83,
-    "w": 80,
-    "h": 105
+    "y": 88,
+    "w": 82,
+    "h": 101
    },
    "sourceSize": {
     "w": 308,
@@ -1322,17 +1322,17 @@
   },
   "wall_gunner_hit_02_team": {
    "frame": {
-    "x": 863,
-    "y": 191,
-    "w": 53,
+    "x": 1122,
+    "y": 100,
+    "w": 54,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 85,
-    "y": 88,
-    "w": 53,
+    "y": 90,
+    "w": 54,
     "h": 84
    },
    "sourceSize": {
@@ -1346,17 +1346,17 @@
   },
   "wall_gunner_hit_03": {
    "frame": {
-    "x": 435,
-    "y": 315,
-    "w": 89,
+    "x": 718,
+    "y": 208,
+    "w": 88,
     "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 95,
-    "y": 91,
-    "w": 89,
+    "y": 90,
+    "w": 88,
     "h": 98
    },
    "sourceSize": {
@@ -1370,18 +1370,18 @@
   },
   "wall_gunner_hit_03_team": {
    "frame": {
-    "x": 1060,
-    "y": 2,
-    "w": 50,
-    "h": 81
+    "x": 1286,
+    "y": 88,
+    "w": 48,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 92,
-    "w": 50,
-    "h": 81
+    "x": 98,
+    "y": 91,
+    "w": 48,
+    "h": 82
    },
    "sourceSize": {
     "w": 308,
@@ -1394,18 +1394,18 @@
   },
   "wall_gunner_hit_04": {
    "frame": {
-    "x": 489,
-    "y": 105,
+    "x": 455,
+    "y": 213,
     "w": 84,
-    "h": 98
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 92,
-    "y": 90,
+    "y": 89,
     "w": 84,
-    "h": 98
+    "h": 100
    },
    "sourceSize": {
     "w": 308,
@@ -1418,10 +1418,10 @@
   },
   "wall_gunner_hit_04_team": {
    "frame": {
-    "x": 953,
+    "x": 1125,
     "y": 2,
     "w": 48,
-    "h": 83
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
@@ -1429,7 +1429,7 @@
     "x": 94,
     "y": 89,
     "w": 48,
-    "h": 83
+    "h": 84
    },
    "sourceSize": {
     "w": 308,
@@ -1442,18 +1442,18 @@
   },
   "wall_gunner_die_00": {
    "frame": {
-    "x": 538,
-    "y": 2,
-    "w": 81,
-    "h": 98
+    "x": 924,
+    "y": 101,
+    "w": 87,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 69,
-    "y": 89,
-    "w": 81,
-    "h": 98
+    "x": 73,
+    "y": 93,
+    "w": 87,
+    "h": 95
    },
    "sourceSize": {
     "w": 308,
@@ -1466,18 +1466,18 @@
   },
   "wall_gunner_die_00_team": {
    "frame": {
-    "x": 1173,
-    "y": 2,
-    "w": 65,
-    "h": 72
+    "x": 307,
+    "y": 319,
+    "w": 62,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 102,
-    "w": 65,
-    "h": 72
+    "x": 76,
+    "y": 103,
+    "w": 62,
+    "h": 71
    },
    "sourceSize": {
     "w": 308,
@@ -1490,18 +1490,18 @@
   },
   "wall_gunner_die_01": {
    "frame": {
-    "x": 2,
+    "x": 162,
     "y": 2,
-    "w": 61,
-    "h": 118
+    "w": 73,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 67,
-    "w": 61,
-    "h": 118
+    "x": 89,
+    "y": 84,
+    "w": 73,
+    "h": 104
    },
    "sourceSize": {
     "w": 308,
@@ -1514,18 +1514,18 @@
   },
   "wall_gunner_die_01_team": {
    "frame": {
-    "x": 853,
-    "y": 293,
-    "w": 59,
-    "h": 84
+    "x": 1235,
+    "y": 2,
+    "w": 49,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 85,
-    "w": 59,
-    "h": 84
+    "x": 91,
+    "y": 89,
+    "w": 49,
+    "h": 82
    },
    "sourceSize": {
     "w": 308,
@@ -1538,18 +1538,18 @@
   },
   "wall_gunner_die_02": {
    "frame": {
-    "x": 369,
-    "y": 2,
-    "w": 81,
-    "h": 100
+    "x": 2,
+    "y": 119,
+    "w": 63,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 87,
-    "w": 81,
-    "h": 100
+    "x": 80,
+    "y": 76,
+    "w": 63,
+    "h": 112
    },
    "sourceSize": {
     "w": 308,
@@ -1562,18 +1562,18 @@
   },
   "wall_gunner_die_02_team": {
    "frame": {
-    "x": 972,
-    "y": 177,
-    "w": 48,
-    "h": 83
+    "x": 810,
+    "y": 306,
+    "w": 57,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 87,
-    "w": 48,
-    "h": 83
+    "x": 83,
+    "y": 90,
+    "w": 57,
+    "h": 84
    },
    "sourceSize": {
     "w": 308,
@@ -1586,18 +1586,18 @@
   },
   "wall_gunner_die_03": {
    "frame": {
-    "x": 524,
-    "y": 207,
-    "w": 96,
-    "h": 97
+    "x": 2,
+    "y": 2,
+    "w": 78,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 88,
-    "w": 96,
-    "h": 97
+    "x": 64,
+    "y": 75,
+    "w": 78,
+    "h": 113
    },
    "sourceSize": {
     "w": 308,
@@ -1610,18 +1610,18 @@
   },
   "wall_gunner_die_03_team": {
    "frame": {
-    "x": 916,
-    "y": 279,
-    "w": 60,
-    "h": 83
+    "x": 543,
+    "y": 312,
+    "w": 72,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 91,
-    "w": 60,
-    "h": 83
+    "x": 67,
+    "y": 100,
+    "w": 72,
+    "h": 78
    },
    "sourceSize": {
     "w": 308,
@@ -1634,18 +1634,18 @@
   },
   "wall_gunner_die_04": {
    "frame": {
-    "x": 1137,
-    "y": 253,
-    "w": 113,
-    "h": 74
+    "x": 522,
+    "y": 2,
+    "w": 98,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 108,
-    "w": 113,
-    "h": 74
+    "x": 52,
+    "y": 91,
+    "w": 98,
+    "h": 99
    },
    "sourceSize": {
     "w": 308,
@@ -1658,17 +1658,17 @@
   },
   "wall_gunner_die_04_team": {
    "frame": {
-    "x": 1193,
-    "y": 167,
-    "w": 78,
+    "x": 1447,
+    "y": 248,
+    "w": 83,
     "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 111,
-    "w": 78,
+    "x": 56,
+    "y": 119,
+    "w": 83,
     "h": 65
    },
    "sourceSize": {
@@ -1682,18 +1682,18 @@
   },
   "wall_gunner_die_05": {
    "frame": {
-    "x": 1137,
-    "y": 331,
-    "w": 99,
-    "h": 63
+    "x": 1399,
+    "y": 170,
+    "w": 116,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 138,
-    "w": 99,
-    "h": 63
+    "x": 41,
+    "y": 118,
+    "w": 116,
+    "h": 74
    },
    "sourceSize": {
     "w": 308,
@@ -1706,18 +1706,18 @@
   },
   "wall_gunner_die_05_team": {
    "frame": {
-    "x": 528,
-    "y": 408,
-    "w": 52,
-    "h": 50
+    "x": 1230,
+    "y": 348,
+    "w": 86,
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 142,
-    "w": 52,
-    "h": 50
+    "x": 52,
+    "y": 146,
+    "w": 86,
+    "h": 42
    },
    "sourceSize": {
     "w": 308,
@@ -1730,18 +1730,18 @@
   },
   "wall_gunner_die_06": {
    "frame": {
-    "x": 1132,
-    "y": 398,
-    "w": 124,
-    "h": 48
+    "x": 1288,
+    "y": 2,
+    "w": 103,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 137,
-    "w": 124,
-    "h": 48
+    "x": 54,
+    "y": 106,
+    "w": 103,
+    "h": 81
    },
    "sourceSize": {
     "w": 308,
@@ -1754,18 +1754,18 @@
   },
   "wall_gunner_die_06_team": {
    "frame": {
-    "x": 441,
-    "y": 417,
-    "w": 65,
-    "h": 39
+    "x": 1390,
+    "y": 334,
+    "w": 76,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 139,
-    "w": 65,
-    "h": 39
+    "x": 66,
+    "y": 133,
+    "w": 76,
+    "h": 52
    },
    "sourceSize": {
     "w": 308,
@@ -1778,18 +1778,18 @@
   },
   "wall_gunner_die_07": {
    "frame": {
-    "x": 639,
-    "y": 403,
-    "w": 101,
-    "h": 52
+    "x": 373,
+    "y": 319,
+    "w": 116,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 142,
-    "w": 101,
-    "h": 52
+    "x": 41,
+    "y": 122,
+    "w": 116,
+    "h": 70
    },
    "sourceSize": {
     "w": 308,
@@ -1802,18 +1802,18 @@
   },
   "wall_gunner_die_07_team": {
    "frame": {
-    "x": 360,
-    "y": 418,
-    "w": 77,
-    "h": 40
+    "x": 73,
+    "y": 342,
+    "w": 82,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 144,
-    "w": 77,
-    "h": 40
+    "x": 58,
+    "y": 143,
+    "w": 82,
+    "h": 46
    },
    "sourceSize": {
     "w": 308,
@@ -1830,17 +1830,23 @@
    "wall_gunner_idle_00",
    "wall_gunner_idle_01",
    "wall_gunner_idle_02",
+   "wall_gunner_idle_01",
+   "wall_gunner_idle_00",
    "wall_gunner_idle_03",
    "wall_gunner_idle_04",
-   "wall_gunner_idle_05"
+   "wall_gunner_idle_05",
+   "wall_gunner_idle_03"
   ],
   "idle_team": [
    "wall_gunner_idle_00_team",
    "wall_gunner_idle_01_team",
    "wall_gunner_idle_02_team",
+   "wall_gunner_idle_01_team",
+   "wall_gunner_idle_00_team",
    "wall_gunner_idle_03_team",
    "wall_gunner_idle_04_team",
-   "wall_gunner_idle_05_team"
+   "wall_gunner_idle_05_team",
+   "wall_gunner_idle_03_team"
   ],
   "walk": [
    "wall_gunner_walk_00",
@@ -1908,10 +1914,10 @@
    "wall_gunner_die_00",
    "wall_gunner_die_01",
    "wall_gunner_die_02",
+   "wall_gunner_die_02",
    "wall_gunner_die_03",
    "wall_gunner_die_04",
    "wall_gunner_die_05",
-   "wall_gunner_die_06",
    "wall_gunner_die_06",
    "wall_gunner_die_07",
    "wall_gunner_die_07"
@@ -1920,10 +1926,10 @@
    "wall_gunner_die_00_team",
    "wall_gunner_die_01_team",
    "wall_gunner_die_02_team",
+   "wall_gunner_die_02_team",
    "wall_gunner_die_03_team",
    "wall_gunner_die_04_team",
    "wall_gunner_die_05_team",
-   "wall_gunner_die_06_team",
    "wall_gunner_die_06_team",
    "wall_gunner_die_07_team",
    "wall_gunner_die_07_team"
@@ -1935,15 +1941,15 @@
   "image": "wall_gunner.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 460
+   "w": 1536,
+   "h": 392
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.wall_gunner",
    "name": "Wall Gunner",
    "heightLu": 70,
-   "widthLu": 63.0,
+   "widthLu": 62.2,
    "pxPerLu": 1.23,
    "feetPx": [
     119.0,
@@ -1974,44 +1980,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      305,
+      214,
+      377,
+      265,
+      295,
+      214,
+      346,
+      193,
+      275
      ],
-     "durationMs": 920,
+     "durationMs": 2484,
+     "timing": "idle.small",
+     "tempo": 1.018,
      "anchorsLu": {
       "muzzle": [
        [
-        42.6,
-        62.7
-       ],
-       [
-        43.4,
-        62.9
-       ],
-       [
-        46.0,
-        61.8
-       ],
-       [
-        46.0,
+        42.4,
         63.3
        ],
        [
-        44.5,
-        63.4
+        43.5,
+        63.8
        ],
        [
-        43.4,
-        62.7
+        45.2,
+        62.9
+       ],
+       [
+        46.2,
+        60.5
+       ],
+       [
+        45.4,
+        63.3
+       ],
+       [
+        44.2,
+        62.3
        ]
       ]
      }
@@ -2213,34 +2227,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
+      38,
       60,
-      60,
-      70
+      55,
+      55,
+      66
      ],
-     "durationMs": 310,
+     "durationMs": 274,
+     "timing": "hit.light",
+     "tempo": 1.093,
      "anchorsLu": {
       "muzzle": [
        [
-        23.7,
-        67.3
+        14.4,
+        66.5
        ],
        [
-        12.9,
-        83.8
+        9.6,
+        73.2
        ],
        [
-        29.6,
-        73.6
+        31.7,
+        69.7
        ],
        [
-        47.7,
-        58.2
+        47.1,
+        59.2
        ],
        [
-        41.3,
-        65.3
+        41.4,
+        65.1
        ]
       ]
      }
@@ -2252,82 +2268,87 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      58,
+      85,
+      127,
+      95,
+      80,
+      58,
+      48,
+      85,
+      101,
+      117
      ],
-     "durationMs": 695,
+     "durationMs": 854,
+     "timing": "die.d1.fell",
+     "tempo": 1.06,
+     "contactStep": 6,
+     "maxTurnDeg": 31.0,
+     "groundAtMs": 503,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 503,
        "offsetLu": [
-        0,
-        25.2
+        -3.5,
+        9.8
        ],
-       "scale": 0.788
+       "scale": 0.778
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 676,
        "offsetLu": [
-        0,
-        38.5
+        -3.5,
+        21.0
        ],
        "loops": 2,
-       "scale": 0.887
+       "scale": 0.882
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 854,
      "anchorsLu": {
       "muzzle": [
        [
-        19.1,
-        68.9
+        27.6,
+        66.1
        ],
        [
-        2.0,
-        87.0
+        29.2,
+        72.8
        ],
        [
-        34.7,
-        69.8
+        13.4,
+        79.7
        ],
        [
-        61.0,
-        54.9
+        -14.8,
+        80.3
        ],
        [
-        85.3,
-        26.6
+        -40.1,
+        67.2
        ],
        [
-        77.7,
-        -5.8
+        -58.5,
+        45.8
        ],
        [
-        96.8,
-        10.6
+        -47.8,
+        55.2
        ],
        [
-        78.7,
-        -2.5
+        -58.7,
+        42.3
        ]
       ]
      }

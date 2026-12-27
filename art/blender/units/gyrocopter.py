@@ -9,16 +9,16 @@ two-blade rotor on a mast whose blades strobe round in four phase steps. Flyers 
 (the skids); the battle view lifts air units to their flight altitude.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    hover: a bob and a gentle pitch, the rotor spinning, the scarf and the pilot's head
-          lagging, a blink
+  idle    hover on 8 uneven steps (item 57 C4): an eased rise and settle, the pod a beat behind the rotor,
+          the pilot leans out and scans the ground, a blink
   walk    forward flight: nose down, the rotor tilted into the wind, a porpoising bob
   attack  STRAFING DIP: the nose dips onto the target (the pilot squints), both guns fire together
           (one flash per gun on the shot frame, impact lines), the recoil bumps the pod back, two
           brass casings tumble out under the guns and it bounces back level. The bullets leave
           the per-frame `muzzle` anchor on the fire frame; the clip repeats for the rapid fire.
-  hit     flyer: a tilt and a 4 lu drop, the pilot's eyes squeezed, then a wobble back up
-  die     D8 spiral down: smoke pours out, the rotor slows and tilts, the gyrocopter noses over and
-          spins down with the pilot's spiral eyes, a crash bounce
+  hit     moves.HIT_V2 medium (C3): knocked back and down a step late, a wobble back up
+  die     fall.d8 (C11, C12): a sputter, the nose over and a roll while the runtime drops it, a nose-first
+          crash with a squash, the rotor shears off and spins away; the wreck lies smoking
 
 Animation standard (ANIM_SPEC 2026-10-02, G8 fly):
   rotor     never static: one blade shape steps round 45 degrees a frame over three alternating
@@ -359,14 +359,24 @@ def _rotor(step, slow=1, blur=True):
     return pose
 
 
+IDLE_MS = [120, 95, 130, 105, 115, 90, 140, 95]   # item 57 C4: uneven steps, one 890 ms loop (no metronome)
+IDLE_SEQ = [0, 1, 2, 3, 4, 5, 6, 3]               # 7 poses: the last step replays pose 3 (the same bob, no scan)
+
+
 def _idle(f):
-    b = math.sin(2 * math.pi * f / 4)
-    c = math.cos(2 * math.pi * f / 4)
+    # item 57 C4 (a flyer's own idle: the rotor steps round on every step, so it cannot play the idle table's back-
+    # and-forth sequence): hover on 8 uneven steps, two bobs to the loop, the pod hanging a beat behind the rotor's
+    # lift (a slow rise and a quicker settle); on the second bob the pilot leans over the side and scans the ground
+    # (poses 4-6). Poses 4-6 repeat the bob of 0-2 and step 7 replays pose 3, so the rotor still steps round every
+    # step while the sheet keeps 7 poses (8 took it past the +2% budget)
+    rise = [0.0, 0.6, 1.0, 0.45, 0.0, 0.6, 1.0][f]
+    lag = [0.4, -0.2, -0.7, -0.3, 0.4, -0.2, -0.7][f]
+    scan = [0.0, 0.0, 0.0, 0.0, 0.6, 1.0, 0.5][f]
     pose = merge(_rotor(f), {
-        "body": {"z": 2.0 * b},
-        "pod": {"r": 1.8 * c},
-        "pilot": {"r": -2.5 * b},
-        "p_head": {"r": 3.0 * math.sin(2 * math.pi * (f - 1) / 4)},
+        "body": {"z": 2.2 * rise},
+        "pod": {"r": 1.8 * lag},
+        "pilot": {"r": -2.0 * lag + 8 * scan},
+        "p_head": {"r": 2.5 * lag + 12 * scan, "rz": -8 * scan},
     })
     if f == 2:
         pose = merge(pose, F.expr("blink"))
@@ -469,38 +479,41 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    pose = merge(_rotor(k), {"body": dict(squash([-0.08, -0.04, 0.02, -0.01, 0][k]), x=-3.0 * max(a, 0),
-                                          z=-4.0 * max(a, 0) + 1.5 * min(a, 0)),
+    # item 57 C3 medium (a light craft): knocked back and down a step late, a wobble back up, the pilot squeezes
+    h = M.HIT_V2["medium"]
+    a = h["amt"][k]
+    pose = merge(_rotor(k), {"body": dict(squash(h["q"][k]), x=-3.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0)),
                              "pod": {"r": 12 * a}, "pilot": {"r": 10 * a}, "p_head": {"r": 8 * a}})
     if k <= 1:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-# D8 spiral down: the nose drops, it wobbles and rolls as it falls, crashes nose first with a
-# squash and the rotor flies off
-D_R = [-8, -18, -30, -42, -55, -64, -58, -62, -62, -62]
-D_RZ = [0, 10, -12, 14, -10, 6, 0, 0, 0, 0]
-D_RX = [0, 8, -6, 10, -4, 4, 0, 0, 0, 0]
-D_Z = [2, 0, -4, -10, -16, -22, -19, -22, -22, -22]
-D_X = [-2, -4, -5, -6, -7, -8, -8, -8, -8, -8]
-D_Q = [0.04, 0, 0, 0, 0, -0.14, 0.05, -0.06, -0.04, -0.08]
-ROTOR_OFF = [None, None, None, None, None, (4, 8, 40), (10, 16, 90), (16, 18, 140), (22, 14, 190),
-             (26, 8, 240)]
+# die (C11, C12; the "fall.d8" table): the runtime holds the dead craft for a beat, then drops it with gravity and
+# lands it on the contact step, so the clip carries the tumble and the crash, not the drop. A jolt and a cough of
+# smoke, the rotor sputters and slows, the nose drops and it rolls as it falls, smoking; it hits nose first with a
+# squash, bounces, and the rotor shears off its mast and spins away; the wreck lies on its nose, smoking
+DIE_NAME = "fall.d8"
+#       jolt sputt  over  roll  fast  CRASH bounce lies
+D_R = [-6.0, 4.0, -16.0, -30.0, -42.0, -52.0, -44.0, -48.0]
+D_RZ = [0.0, 8.0, -8.0, 10.0, -6.0, 4.0, 0.0, 0.0]
+D_RX = [0.0, 6.0, -6.0, 8.0, -4.0, 3.0, 0.0, 0.0]
+D_Z = [1.0, 0.0, 0.0, 0.0, 0.0, 7.0, 10.0, 8.0]      # on the ground from the crash: the nose on the line
+D_Q = [0.04, 0.0, 0.0, 0.0, 0.0, -0.14, 0.05, -0.05]
+ROTOR_OFF = [None, None, None, None, None, None, (14.0, 22.0, 120.0), (36.0, -27.0, 212.0)]
 
 
 def _die(k):
-    pose = merge(_rotor(k, slow=2 if k > 3 else 1, blur=k < 4), {
-        "body": dict(M.body_about((0, 0, 24), x=D_X[k], z=D_Z[k], r=D_R[k], rz=D_RZ[k], rx=D_RX[k],
+    pose = merge(_rotor(k, slow=2 if k > 2 else 1, blur=k < 3), {
+        "body": dict(M.body_about((0, 0, 24), x=-1.0 * min(k, 4), z=D_Z[k], r=D_R[k], rz=D_RZ[k], rx=D_RX[k],
                                   q=D_Q[k])["body"]),
-        "pilot": {"r": [10, 16, -8, 12, -10, 14, 8, 10, 10, 10][k]},
-        "smoke": {"show": True, "s": [0.7, 0.85, 0.95, 1.0, 1.05, 1.1, 1.1, 1.15, 1.15, 1.2][k],
-                  "x": [0, -1, -2, -3, -4, -5, -6, -7, -8, -9][k]},
+        "pilot": {"r": [10, 16, -8, 12, -10, 14, 8, 10][k]},
+        "smoke": {"show": True, "s": [0.7, 0.85, 0.95, 1.0, 1.05, 1.15, 1.2, 1.3][k],
+                  "x": [0, -1, -2, -3, -4, -5, -6, -7][k]},
     })
     ro = ROTOR_OFF[k]
     if ro is None:
-        pose["rotor"] = {"r": [0, 6, 10, 14, 18][k]}
+        pose["rotor"] = {"r": [0, 6, 10, 14, 18, 22][k]}
     else:
         x, z, r = ro
         pose["rotor"] = {"x": x, "z": z, "r": r}
@@ -513,23 +526,31 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {5: [M.ground_dust(10.0, size_lu=12.0, seed=181, puffs=5, spread=1.8)]}
+    path = [dict(r=r, rx=rx, rz=rz) for r, rx, rz in zip(D_R, D_RX, D_RZ)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     attack, attack_b = _attack_clip(), _attack_b()
     # aimed down at the ground row (both strafes; the extras sheet)
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack(u, turn=t), AIM_W, aims=("down",))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("down",))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(4)], [100, 100, 100, 100], loop=True),
+        M.idle_clip([_idle(f) for f in range(7)], "flyer_rotor", SLUG),   # the IDLE_MS and IDLE_SEQ table
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     by = {c.name: c for c in cl}
-    assert by["idle"].total_ms() == 400 and by["hit"].total_ms() == 310 and by["die"].total_ms() == 695
-    return M.check_contract([by["attack"]], attack_ms=250, attack_impact_at=0.24) and M.check_variants(cl)
+    assert by["idle"].total_ms() == sum(IDLE_MS) == 890
+    return M.check_contract_v2([by["attack"], by["hit"], by["die"]], attack_ms=250, attack_impact_at=0.24) and \
+        M.check_variants(cl)

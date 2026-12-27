@@ -7,7 +7,7 @@ chest to a big team doctor's bag with a cream cross on his near hip (so 'healer'
 56 px) and a bone saw hanging at the back of his belt. He carries a stubby flintlock pistol.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    pushes his spectacles up his nose with a finger (a glint), breathing, blink
+  idle    moves.idle_v3 (item 57 C4): pushes his spectacles up his nose, then peers over them down the line
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the pistol held up by his shoulder,
           barrel to the sky (not the hanging guard), the free arm pumping, planted feet, the bag
           bouncing on his hip, the apron and coat tails flapping late
@@ -18,14 +18,16 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           snaps it level at the hip and squints (the held aim), cocks it, fires from the hip
           without aiming (one flash; the ball leaves the per-frame `muzzle` anchor), the kick
           flips it up, and he raises it to his lips and blows the smoke off the barrel
-  hit     light: head snaps back, the bicorne lifts, the spectacles bounce
-  die     D3 dizzy sit: spins in place and sits down hard, legs out, leaning back, arms wide,
-          the bag in his lap, spiral eyes
+  hit     biped_v2 light (C3): knocked back, the bicorne lifts, the spectacles bounce
+  die     deaths_v3 d1.reel (C1, C10): reels round on his heels, the bag swinging out, and drops on his side,
+          the spectacles skewed
 """
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
 from ageborn_art import heads as H
@@ -277,16 +279,20 @@ SH = (0.0, B.SHOULDER_Z)
 
 
 def _idle(f):
-    # breathing; the far hand comes up and pushes the spectacles up his nose (2-3), blink
-    push = [0.0, 0.4, 1.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the first breath the far hand comes up and pushes the spectacles up his nose
+    # (keys 1-3); on the second he dips his head and peers over the top of them down the line (keys 4-5), the
+    # pistol hand easing a beat behind the breath
+    push = [0.0, 0.6, 1.0, 0.5, 0.0, 0.0][f]
+    peer = [0.0, 0.0, 0.0, 0.0, 1.0, 0.6][f]
 
     def extra(ctx):
         a, fo = B.ik2(SH, (12.0, 48.0), elbow_down=True)
         p = free(-84 + (a + 84) * push, -60 + (fo + 60) * push)
         return merge(p, {"arm_r": {"r": 2 * ctx["lag"]}, "hand_r": {"r": 4 * ctx["lag"]},
-                         "specs": {"z": 0.8 * push}, "head": {"r": 3 * push}})
+                         "specs": {"z": 0.8 * push - 0.9 * peer}, "head": {"r": 3 * push + 7 * peer},
+                         "pupils": {"z": 0.9 * peer}, "brow": {"z": 0.8 * peer}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    return M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms -------------
@@ -436,33 +442,35 @@ def _b_turned(u, t):
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back, the bicorne lifts, the spectacles bounce on his nose
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 8 * a}, "specs": {"z": 1.2 * a},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"arm_r": {"r": 14 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 8 * a}, "specs": {"z": 1.2 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
+
+
+# die (C1, C10; deaths_v3 "d1.reel", unused by the other Gunpowder troops): struck, he reels round on his heels with
+# the bag swinging out on its strap, staggers a half turn and drops on his side; the bicorne tips over his ear and
+# the spectacles end skewed across his face (the dizzy end of his old sit, now a fall)
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 26.0, 10.0
 
 
 def _die(k):
-    sit = K.d3_sit(k)
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=26.0, height=HEIGHT_LU), sit, {
-        "arm_r": {"r": 10 * t}, "hand_r": {"r": 40 * t},
-        "arm_l": {"r": -10 * t},
-        "hat": {"r": [0, 6, -6, 10, 22, 26, 24, 24, 24, 24][k], "x": 3.0 * t, "z": -1.5 * t},
-        "specs": {"z": -1.2 * t, "r": 12 * t},
-        "bag": {"x": 6.0 * t, "z": 8.0 * t},
-    })
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k <= 3:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        f = ctx["flail"]
+        tip = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0][kk]
+        return {"bag": {"x": 4.0 * f, "z": 3.0 * f}, "hat": {"r": 20 * tip, "x": 1.5 * tip, "z": -1.0 * tip},
+                "specs": {"z": -1.0 * tip, "r": 14 * tip}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 2.0}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=147, puffs=5, spread=1.5)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -471,16 +479,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, _attack_pose, AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, _b_turned, AIM_W_B, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=832, attack_impact_at=0.4002))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=832, attack_impact_at=0.4002))
