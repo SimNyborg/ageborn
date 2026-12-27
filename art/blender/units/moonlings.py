@@ -20,6 +20,9 @@ every 1.0 s):
   hit       moves.hit_v2 light (C3): knocked back and down, eyes squeezed, the antennae whip
   die       D3 v2 "wobble" (C9): dazed, it wobbles away and back, arms flapping, and sits down hard; spiral eyes
             and the tongue out
+  hop_back  (signatures drop 3, Backstep; a pose sheet) A STARTLED HOP BACK: it squats with its eyes gone wide, springs
+            off both feet with the little arms flung up, tucks its knees under the round belly (the antennae whip a
+            beat late), reaches down and lands in a squat, cheeks puffed and ready to spit again
 
 W4 (the detail standard): the moon head as stone with more craters and their lit rims, the team suit's seams
 (team-dark), a buckle on the belt, the air pack's bands, the pads' ridges, the legs' creases, team shin bands and boot
@@ -306,6 +309,38 @@ def _die_clip():
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
+# -- hop_back (signatures drop 3, Backstep: A18.17.17; pipeline.POSE_CLIPS, a pose sheet) ------------------------------
+# The view plays it over the sim's hop (`unitLeap`: the arc, the take-off stretch, the landing squash and dust are the
+# view's), so the body stays over its feet here and the clip draws the legs, arms and face. Timed like the Voltigeurs'
+# (drop 2's 300 ms hop, the only Backstep hop the content has): 6 unique frames, 350 ms, the landing frame at 290 ms.
+HOP_MS = [40, 50, 70, 70, 60, 60]
+#       body (x, z, q), torso, head, arms (r, l), legs (thigh, shin) or None for planted feet
+HOP = [((1.0, -6.0, -0.10), -12, 10, ((-120, -90), (-130, -100)), None),        # spring: a deep squat, arms back
+       ((-1.0, 3.0, 0.08), 6, -4, ((-50, -20), (-60, -30)), (-6, -4)),           # push: legs whip straight
+       ((-2.0, 8.0, 0.04), 2, -8, ((-25, 15), (-35, 5)), (64, -96)),             # tuck: knees under the belly,
+       ((-2.5, 7.0, 0.0), -2, -6, ((-30, 10), (-40, 0)), (58, -88)),             #   the arms out front for balance
+       ((-1.5, 2.5, 0.02), -6, -2, ((-60, -30), (-70, -40)), (16, -22)),         # reach for the ground
+       ((0.5, -6.5, -0.12), -14, 8, ((-110, -80), (-120, -90)), None)]           # land: the squat, cheeks puffed
+
+
+def _hop_pose(f):
+    (bx, bz, q), lean, head, (ar, al), legs = HOP[f]
+    pose = merge(arms(ar, al), {"torso": {"r": lean}, "head": {"r": head}, "cheeks": {"show": f == 5}},
+                 M.body_about((0, 0, 24), x=bx, z=bz, q=q))
+    if legs is None:
+        pose = KI.ground_feet(RIG, pose, LEGS)
+    else:
+        th, sh = legs
+        pose = merge(pose, {"thigh_r": {"r": th}, "shin_r": {"r": sh}, "thigh_l": {"r": th - 6}, "shin_l": {"r": sh + 4}})
+    if f in (1, 2, 3):
+        return merge(pose, FC.expr("o"))
+    return merge(pose, FC.expr("squeeze" if f == 5 else "o"))
+
+
+def _hop_back():
+    return M.clip("hop_back", [_hop_pose(f) for f in range(len(HOP_MS))], HOP_MS)
+
+
 def clips():
     attack, attack_b = _attack_clip(), _attack_b()
     # aimed up about 45 and 70 degrees at flyers (the extras sheet); a spit has no measured weapon, so the turn is
@@ -321,5 +356,5 @@ def clips():
         attack_b,
         M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
         _die_clip(),
-    ] + aimed
+    ] + aimed + [_hop_back()]
     return M.check_variants(M.check_contract_v2(cl, attack_ms=700, attack_impact_at=0.5))

@@ -807,8 +807,8 @@ describe('drop 3 in the battle view: the overlay', () => {
     s.view.destroy();
   });
 
-  it('a strafe shows its strip; a diver with a `dive` clip plays it and does not pitch', () => {
-    const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['dive'] });
+  it('a strafe shows its strip; a Strafer with a `strafe` clip plays it and does not pitch', () => {
+    const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape: 'strafe', x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['strafe'] });
     runTo(s, 3);
     const played: string[] = [];
     const impacts: (number | undefined)[] = [];
@@ -816,19 +816,46 @@ describe('drop 3 in the battle view: the overlay', () => {
     const orig = view.play.bind(view);
     view.play = (c, o?: { impactAtMs?: number }) => {
       played.push(String(c));
-      if (c === 'dive') impacts.push(o?.impactAtMs);
+      if (c === 'strafe') impacts.push(o?.impactAtMs);
       orig(c);
     };
     runTo(s, 40);
     expect(s.art.effects('fx.strafe_line')).toHaveLength(1);
     const v = s.art.views.get('unit.star_fighter') as FakeUnit;
     expect(v.root.rotation).toBe(0);
-    expect(played).toContain('dive');
-    // played once, its drop timed to the sim's strike (impact tick 45 from the telegraph at tick 5: 40 ticks, 2 s)
+    expect(played).toContain('strafe');
+    expect(played).not.toContain('dive');
+    // played once, its first burst timed to the sim's strike (impact tick 45 from the telegraph at tick 5: 40 ticks, 2 s)
     expect(impacts).toHaveLength(1);
     expect(impacts[0]).toBeGreaterThan(1900);
     expect(impacts[0]).toBeLessThanOrEqual(2000);
     s.view.destroy();
+  });
+
+  it("a bomb dive plays a `dive` clip, and a strafe never plays the bomber's clip (it pitches instead)", () => {
+    for (const shape of ['bomb', 'strafe'] as const) {
+      const s = setup([spawn(4, 1, 'star_fighter', 900), ev('dive', { id: 4, phase: 'telegraph', shape, x: 700_000, halfLu: 60, impactTick: 45 }, 5)], { clips: ['dive'] });
+      runTo(s, 3);
+      const played: string[] = [];
+      const view = s.art.views.get('unit.star_fighter') as FakeUnit;
+      const orig = view.play.bind(view);
+      view.play = (c) => {
+        played.push(String(c));
+        orig(c);
+      };
+      runTo(s, 40);
+      const v = s.art.views.get('unit.star_fighter') as FakeUnit;
+      if (shape === 'bomb') {
+        expect(played).toContain('dive');
+        expect(v.root.rotation).toBe(0);
+      } else {
+        expect(played).not.toContain('dive');
+        expect(played).not.toContain('strafe');
+        // the fallback: the sprite pitches nose down near the strike
+        expect(v.root.rotation).not.toBe(0);
+      }
+      s.view.destroy();
+    }
   });
 
   it('a hardlight Cover holds its guard while up; the EMP switch flickers it out with its arc, it sputters, and boots up again', () => {

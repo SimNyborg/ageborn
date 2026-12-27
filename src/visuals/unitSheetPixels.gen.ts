@@ -224,6 +224,8 @@ export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, r
   'cosmic/crystal_guard': { sig: [151552, 48640] },
   'cosmic/graviton_halberdier': { sig: [530432, 136192] },
   'cosmic/hover_tank': { sig: [1560576, 397312] },
+  'cosmic/moonlings': { sig: [200704, 57344] },
+  'cosmic/star_fighter': { sig: [81408, 21504] },
   'cosmic/void_skimmer': { sig: [372736, 100352] },
   'future/barrier_trooper': { sig: [402432, 104448] },
   'gunpowder/cuirassier': { sig2: [1060864, 271360] },

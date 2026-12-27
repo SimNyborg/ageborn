@@ -195,10 +195,13 @@ export class Drop3Overlay {
       m.update(gameDt);
       if (!u || u.dying) continue;
       const v = u.view as UnitView & PoseView;
+      // the bomber's `dive`, the Strafer's `strafe` (its run): the clip of the dive's shape
+      const clip = d.shape === 'strafe' ? 'strafe' : 'dive';
+      const own = v.hasPose?.(clip) === true;
       if (this.diveBeat.get(id) !== d.tick) {
         this.diveBeat.set(id, d.tick);
         // the clip's drop (its impact step) lands on the sim's strike tick: the telegraph is the sim's, never the clip's
-        if (v.hasPose?.('dive') === true && !reduce) u.view.play('dive', { impactAtMs: Math.max(50, left) });
+        if (own && !reduce) u.view.play(clip, { impactAtMs: Math.max(50, left) });
       }
       const span = Math.max(1, (d.impactTick - d.tick) * 50);
       // 0 until the last `diveDrawShare` of the telegraph, then eases to 1 at the drop
@@ -208,7 +211,7 @@ export class Drop3Overlay {
       // the shift is measured from where the sim has the plane now (it keeps flying its own path)
       p.toward = d.x - u.x;
       p.shift = p.toward * k;
-      p.deg = v.hasPose?.('dive') === true ? 0 : d3.diveTiltDeg * (reduce ? 0.45 : 1) * k;
+      p.deg = own ? 0 : d3.diveTiltDeg * (reduce ? 0.45 : 1) * k;
       this.pitch.set(id, p);
       u.view.root.rotation = (facingOf(u.side) * p.deg * Math.PI) / 180;
     }
