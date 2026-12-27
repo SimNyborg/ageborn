@@ -196,7 +196,7 @@ describe('drop 3 M0: the stubs read the fields, the slots are set at spawn and h
     );
     expect(r.ticks).toBeGreaterThan(1000);
     // Nothing changes a slot before its kind is built. The dive is live since SIM-A3's K3a (its own tests cover
-    // `diveAt` and `diveLockTick`), and the First Cut since SIM-C3 (`signatures3.draw.test.ts`), so only the hardlight
+    // `diveAt` and `diveLockTick`), and the First Cut since SIM-C3 (`signatures3c.draw.test.ts`), so only the hardlight
     // slot is checked here; SIM-B3 drops it in the commit that builds the rule (the lead's ruling, PLAN-3 section 14).
     for (const u of simCtx(r.sim).s.units) {
       if (u.coverOffUntil !== undefined) expect(u.coverOffUntil).toBe(0);

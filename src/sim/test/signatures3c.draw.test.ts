@@ -6,10 +6,11 @@
  * build; and a recorded Samurai match of its own (the kind's golden).
  */
 import { describe, expect, it } from 'vitest';
-import type { AbilityDef, CompiledContent, FormatId, Sim, SimEvent, UnitDef } from '@/contracts';
+import type { AbilityDef, CompiledContent, FormatId, ReplayDoc, Sim, SimEvent, UnitDef } from '@/contracts';
 import { contentFor } from '@/content/drops';
 import { content as liveContent } from '@/content';
-import { devSpawn, simCtx, stepN } from '../debug';
+import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
+import { emptyUnitFx } from '../researchRules';
 import { hashState } from '../hashState';
 import { buildReplay, verifyReplay } from '../replay';
 import { rulesFor } from '../rules';
@@ -43,8 +44,11 @@ const by = (ev: readonly SimEvent[], id: number) => ({
 });
 
 describe('the kind is inert on every build without a Draw card', () => {
-  it('compiles no draw rule on the live game, drops 1 and 2 and the merged build', () => {
-    for (const c of [liveContent, contentFor({ signatures: 1 }), contentFor({ signatures: 2 }), contentFor({ signatures: 2, merge15: true })]) {
+  it('compiles no draw rule on the live game, drops 1 to 3 and the merged builds', () => {
+    const builds = [liveContent, contentFor({ signatures: 1 }), contentFor({ signatures: 2 }), contentFor({ signatures: 2, merge15: true }), contentFor({ signatures: 3 }), contentFor({ signatures: 3, merge15: true })];
+    // drops 3 and merged 3 have other drop-3 flags on (push 30 nit 3)
+    expect(rulesFor(builds[4]!).sig3.dive || rulesFor(builds[4]!).sig3.hardlightOff).toBe(true);
+    for (const c of builds) {
       expect(rulesFor(c).sig3.draw).toBe(false);
     }
     expect(rulesFor(C).sig3.draw).toBe(true);
@@ -124,20 +128,19 @@ describe('rules 2 and 3: the cut', () => {
     const u = rt(sim, s);
     const st = u.attacks[0]!;
     st.targetId = o;
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(true);
-    // the same target as a fort (the rule reads `fort` and nothing else), attack 1, a stale engagement, a spent troop
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st)).toBe(true);
+    // the same target as a fort (the rule reads `fort` and nothing else), attack 1, a spent troop
     const t = rt(sim, o);
     t.fort = {} as never;
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st)).toBe(false);
     t.fort = null as never;
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 1, st, true)).toBe(false);
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, false)).toBe(false);
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 1, st)).toBe(false);
     u.draw = { phase: 'spent', tick: 0 };
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st)).toBe(false);
     // the base (no unit target)
     u.draw = { phase: 'ready', tick: 0 };
     st.targetId = -1;
-    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st, true)).toBe(false);
+    expect(cutStarts(ctx, u, unitRules(ctx, u), 0, st)).toBe(false);
   });
 });
 
@@ -247,6 +250,8 @@ describe('rule 6: the sheathe', () => {
     const after = stepN(sim, 3);
     expect(ofKind(after, 'drawReady').map((e) => [e.id, e.tick])).toEqual([[s, st + 8]]);
     expect(by(after, s).starts.length).toBeGreaterThan(0);
+    // the first swing after the sheathe, at a foe already in reach, is a cut (push 30 F1)
+    expect(by(after, s).starts[0]?.draw).toBe(true);
   });
 });
 
@@ -320,6 +325,115 @@ describe('Brace ignores the multiplier, never the spoil', () => {
   });
 });
 
+describe('push 30\'s review: the cut without A9a\'s fresh test, cut against cut, the repick, research and the sheathe', () => {
+  it('E1: a sheathe that ends with a foe already in reach: the first swing is a cut, without A9a\'s wait', () => {
+    const sim = lane(variant({ foot_samurai: still, taketaba_bearer: post }));
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    spawn(sim, 1, 'taketaba_bearer', 925);
+    rt(sim, s).draw = { phase: 'sheathing', tick: sim.state.tick };
+    const ev = stepN(sim, 30);
+    const ready = ofKind(ev, 'drawReady').find((e) => e.id === s)!;
+    const first = by(ev, s).starts[0]!;
+    expect(first.draw).toBe(true);
+    expect(first.tick).toBe(ready.tick);
+    // engaged on every tick of the sheathe, so not fresh: no A9a wait on the cut's windup
+    expect(first.windupTicks).toBe(2);
+    expect(by(ev, s).hitsBy[0]?.draw).toBe(true);
+  });
+
+  it('E2: from the base to a troop walking up: the swing at the troop is a cut', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 1960);
+    const pre = stepN(sim, 40);
+    expect(by(pre, s).starts.every((e) => e.targetId === -1 && e.draw === undefined)).toBe(true);
+    const o = spawn(sim, 1, 'taketaba_bearer', 1990);
+    const ev = stepN(sim, 80);
+    const atTroop = by(ev, s).starts.find((e) => e.targetId === o);
+    expect(atTroop?.draw).toBe(true);
+    expect(by(ev, s).hitsBy.find((h) => h.targetId === o)?.draw).toBe(true);
+  });
+
+  it('E7: a cut never drops another cut: A cuts B while C cuts A on one tick, in both spawn orders', () => {
+    const run = (cFirst: boolean): string[] => {
+      const sim = lane();
+      const ids: Record<string, number> = {};
+      const order: [string, 0 | 1, string, number][] = [
+        ['A', 0, 'foot_samurai', 900],
+        ['B', 1, 'stirrup_spear', 920],
+        ['C', 1, 'foot_samurai', 920],
+      ];
+      for (const [k, side, card, x] of cFirst ? [...order].reverse() : order) ids[k] = spawn(sim, side, card, x);
+      const t = sim.state.tick + 1;
+      const arm = (who: string, target: string): void => {
+        const u = rt(sim, ids[who]!);
+        u.draw = { phase: 'spent', tick: sim.state.tick };
+        const st = u.attacks[0]!;
+        st.targetId = ids[target]!;
+        st.cutSwing = true;
+        st.impactTick = t;
+      };
+      arm('A', 'B');
+      arm('C', 'A');
+      const land = stepN(sim, 1);
+      const name = (id: number): string => Object.keys(ids).find((k) => ids[k] === id) ?? '?';
+      return ofKind(land, 'hit').filter((h) => h.draw).map((h) => `${name(h.sourceId)}>${name(h.targetId)}`).sort();
+    };
+    expect(run(false)).toEqual(['A>B', 'C>A']);
+    expect(run(true)).toEqual(['A>B', 'C>A']);
+  });
+
+  it('E3: a cut whose troop dies in its windup lands plain on the repicked fort (no ×2, no hit.draw)', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 900);
+    const wall = devPlaceFort(sim, 1, 'earthen_wall', { p: 2000 - 925, done: true });
+    const o = spawn(sim, 1, 'taketaba_bearer', 925);
+    const u = rt(sim, s);
+    u.draw = { phase: 'spent', tick: sim.state.tick };
+    const st = u.attacks[0]!;
+    st.targetId = o;
+    st.cutSwing = true;
+    st.impactTick = sim.state.tick + 2;
+    rt(sim, o).hp = 0;
+    const ev = stepN(sim, 60);
+    const onWall = by(ev, s).hitsBy.filter((h) => h.targetId === wall);
+    expect(onWall.length).toBeGreaterThan(1);
+    expect(onWall[0]?.draw).toBeUndefined();
+    expect(onWall[0]?.damage).toBe(onWall[1]?.damage);
+  });
+
+  it('first-hit research and the cut: the larger multiplier, never the sum (×2 below, ×2.5 above)', () => {
+    const ratio = (firstHitBp: number): [number, number] => {
+      const sim = lane();
+      const s = spawn(sim, 0, 'foot_samurai', 900);
+      rt(sim, s).fx = { ...emptyUnitFx(), firstHitBp };
+      spawn(sim, 1, 'stirrup_spear', 1000);
+      const hits = by(stepN(sim, 120), s).hitsBy;
+      expect(hits[0]?.draw).toBe(true);
+      return [hits[0]!.damage, hits[1]!.damage];
+    };
+    const [a1, a2] = ratio(5000);
+    expect(a1).toBe(2 * a2);
+    const [b1, b2] = ratio(15000);
+    expect(2 * b1).toBe(5 * b2);
+  });
+
+  it('a spent troop past readyTicks with attack 0\'s windup pending does not sheathe until it lands', () => {
+    const sim = lane();
+    const s = spawn(sim, 0, 'foot_samurai', 1960);
+    const pre = stepN(sim, 1);
+    void pre;
+    const u = rt(sim, s);
+    u.draw = { phase: 'spent', tick: sim.state.tick - 500 };
+    const st = u.attacks[0]!;
+    st.impactTick = sim.state.tick + 6;
+    st.targetId = -1;
+    const during = stepN(sim, 5);
+    expect(ofKind(during, 'drawSheathe')).toEqual([]);
+    const after = stepN(sim, 40);
+    expect(ofKind(after, 'drawSheathe').map((e) => e.id)).toEqual([s]);
+  });
+});
+
 describe('the hash covers the cut', () => {
   it('a pending cut and the phase change the state hash', () => {
     const sim = lane();
@@ -335,12 +449,23 @@ describe('the hash covers the cut', () => {
   });
 });
 
-describe('the kind\'s golden: a recorded match on a frozen fixture copy', () => {
-  /** The frozen fixture with the Foot Samurai's First Cut on the Bonker (test data: Samurai tuning never moves it). */
-  const F = sigFixture({ units: { bonker: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, FIRST_CUT] }) } });
+describe('the kind\'s golden: a recorded match on a frozen fixture copy (golden/sig3c-first-cut.json)', () => {
+  /** A stun source for the golden (4.9 lists a stun spending a ready cut): the Footman pulses a 1.5 s freeze. */
+  const STUN: AbilityDef = { kind: 'timeStop', everyMs: 8000, radius: 150, freezeMs: 1500, legendaryFreezeMs: 750 };
+  const withStun = { footman: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, STUN] }) };
+  /** The frozen fixture with the First Cut on the Bonker and the freeze on the Footman (Samurai tuning never moves it). */
+  const F = sigFixture({ units: { ...withStun, bonker: (u: UnitDef) => ({ ...u, abilities: [...u.abilities, FIRST_CUT] }) } });
   const play = (c: CompiledContent, seed: number, format: FormatId = 'short') => {
     const cfg = matchConfig({ seed, format, content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true, label: 'AI Golden' })] });
-    return runMatch(cfg, [scriptedPlayer(c, 0, seed, STRATEGIES.balanced!), scriptedPlayer(c, 1, seed + 1, STRATEGIES.rush!)], { maxTicks: 30000, keepEvents: true });
+    // stuns that land on a ready troop (its draw phase was ready after the tick before)
+    let ready = new Set<number>();
+    let stunOnReady = 0;
+    const onTick = (sim: Sim, ev: readonly SimEvent[]): void => {
+      for (const e of ofKind(ev, 'statusApplied')) if (e.kind === 'stun' && ready.has(e.id)) stunOnReady += 1;
+      ready = new Set(simCtx(sim).s.units.filter((u) => u.draw?.phase === 'ready').map((u) => u.id));
+    };
+    const r = runMatch(cfg, [scriptedPlayer(c, 0, seed, STRATEGIES.balanced!), scriptedPlayer(c, 1, seed + 1, STRATEGIES.rush!)], { maxTicks: 30000, keepEvents: true, onTick });
+    return { ...r, stunOnReady };
   };
   const count = (events: readonly SimEvent[]) => ({
     cuts: ofKind(events, 'hit').filter((h) => h.draw).length,
@@ -350,17 +475,22 @@ describe('the kind\'s golden: a recorded match on a frozen fixture copy', () => 
     ready: ofKind(events, 'drawReady').length,
   });
 
-  it('plays cuts, spoils, catches and sheathes, replays to the same hashes, and keeps its recorded final hash', () => {
-    const { sim, events } = play(F, 1915);
+  it('plays cuts, spoils, catches, stuns on ready troops and sheathes, and replays the recorded file', async () => {
+    const { sim, events, stunOnReady } = play(F, 1915);
     expect(sim.state.outcome).not.toBeNull();
-    const n = count(events);
+    const n = { ...count(events), stunOnReady };
     for (const [k, v] of Object.entries(n)) expect(v, k).toBeGreaterThan(0);
-    expect(verifyReplay(buildReplay(sim), F).ok).toBe(true);
+    const doc = buildReplay(sim);
+    if (env.UPDATE_GOLDEN === '1') await writeGoldenFile(doc);
+    const recorded = GOLDEN_FILE ?? doc;
+    // the recorded file re-simulates to its own hashes, and today's match is that match
+    expect(verifyReplay(recorded, F).ok).toBe(true);
+    expect(doc).toEqual(recorded);
     expect({ tick: sim.state.tick, hash: sim.state.hashes[sim.state.hashes.length - 1], winner: sim.state.outcome?.winner, ...n }).toEqual(GOLDEN);
   });
 
   it('the same match without the cut plays none of it (the kind is the only change)', () => {
-    const { events } = play(sigFixture(), 1915);
+    const { events } = play(sigFixture({ units: withStun }), 1915);
     expect(count(events)).toEqual({ cuts: 0, spoiled: 0, caught: 0, sheathes: 0, ready: 0 });
   });
 
@@ -372,5 +502,15 @@ describe('the kind\'s golden: a recorded match on a frozen fixture copy', () => 
   });
 });
 
-/** Recorded on SIM-C3's first build (2026-12-27); a change to the rule moves it on purpose. */
-const GOLDEN = { tick: 6000, hash: 1678403176, winner: 1, cuts: 24, spoiled: 10, caught: 8, sheathes: 12, ready: 12 };
+/** The recorded replay (re-record with UPDATE_GOLDEN=1 after an intended rule change). */
+const GOLDEN_FILE = import.meta.glob<ReplayDoc>('./golden/sig3c-first-cut.json', { eager: true, import: 'default' })['./golden/sig3c-first-cut.json'];
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+
+/** Writes the kind's golden replay (Node only; the module name is computed so src needs no Node types, as golden.test.ts). */
+async function writeGoldenFile(doc: ReplayDoc): Promise<void> {
+  const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as { writeFileSync(path: string, data: string): void };
+  fs.writeFileSync(new URL('./golden/sig3c-first-cut.json', import.meta.url).pathname, `${JSON.stringify(doc)}\n`);
+}
+
+/** Recorded on push 32 (2026-12-27; the cut without A9a's fresh test, cut against cut, the repick), a short match that ends level at the time limit; a rule change moves it on purpose. */
+const GOLDEN = { tick: 7200, hash: 2762120447, winner: null, cuts: 19, spoiled: 8, caught: 6, sheathes: 12, ready: 12, stunOnReady: 14 };

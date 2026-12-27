@@ -412,19 +412,23 @@ opener (a samurai never sheathes with an enemy at arm's length).
 **The rule** (integer ticks of 50 ms; no RNG; the B3 order below):
 
 1. **Ready at spawn.** A Draw troop is ready when it enters the lane: trained, a Vanguard, or raised by Reed Beds.
-2. **The cut.** When a ready troop's attack 0 starts a swing at an enemy troop (a unit, summon or levy; never a fort or
-   the base, which get a plain swing while the troop stays ready) as the **first swing of a fresh engagement** (A9a's
-   test: attack 0 had no target in range and no windup on the tick before), the swing is a cut:
-   - its windup is `drawMs` (2 ticks) instead of its `windupPct`, plus A9a's de-phase wait as for every first swing (0
-     or `battle.dephaseTicks`, 3, chosen by `firstSwingWait` so that two impacts on each other land at least 3 ticks
-     apart); its interval is unchanged. The cut lands 2 to 5 ticks after it starts, so it lands before any fresh melee
+2. **The cut.** When a ready troop's attack 0 starts its **first swing at an enemy troop** (a unit, summon or levy;
+   never a fort or the base, which get a plain swing while the troop stays ready), the swing is a cut, whether or not
+   the engagement is fresh (the orchestrator's ruling on push 30's review: a samurai whose sheathe ends with a foe in
+   reach, or that turns from the base or a fort to a troop walking up, cuts; "the pose is the state"):
+   - its windup is `drawMs` (2 ticks) instead of its `windupPct`, plus A9a's de-phase wait when the engagement is fresh
+     (A9a's test: attack 0 had no target in range and no windup on the tick before; 0 or `battle.dephaseTicks`, 3,
+     chosen by `firstSwingWait` so that two impacts on each other land at least 3 ticks apart); its interval is
+     unchanged. If its troop dies in the windup and A9b repicks another target (a fort included), it lands as a plain
+     swing. The cut lands 2 to 5 ticks after it starts, so it lands before any fresh melee
      swing started on the same tick: the fastest melee windup in the content is 6 ticks (0.8 s at 40%), 5 at the +25%
      attack-speed cap, and A9a's rule keeps two fresh first swings 3 ticks apart. A9a's wait does not cover one case: an
      enemy already engaged elsewhere that retargets the samurai takes no first-swing wait (`combat.ts` applies it only
      to a unit's own fresh engagement), and `firstSwingWait` cannot see a swing started later in the same tick, so a
      samurai processed first that drew the 3-tick wait can tie with that enemy's 5-tick windup at the cap. So the rule
      adds: **a cut and an enemy melee impact on its own troop that fall on the same tick resolve the cut first** (the
-     impact pass takes cuts before other impacts), and the cut's spoil then cancels the enemy's swing. The golden plays
+     impact pass takes cuts before other impacts), and the cut's spoil then cancels the enemy's swing. A cut never
+     cancels another cut: when samurai A cuts B while samurai C cuts A on the same tick, both land. The golden plays
      this case;
    - its phase becomes spent at the start (`tick` = the start), so a cut that a stun cancels is spent; `attackStarted`
      carries `draw: true`.
@@ -437,7 +441,8 @@ opener (a samurai never sheathes with an enemy at arm's length).
    `knockback` with `spoiled: true` (`impacts.ts`, `stagger`), so there is one tell channel and no new `hit` field.
 4. **Caught.** A melee impact (its attack's range under `formation.meleeRangeLu`, 100) that lands on a Draw troop
    while it is ready, or while its cut is still in its windup, **spends the cut**: a ready troop becomes spent from that
-   tick, and a pending cut lands as a plain swing (no ×2, no spoil). Event `drawCaught { unit, by }`. Ranged hits,
+   tick, and a pending cut lands as a plain swing (no ×2, no spoil). Event `drawCaught { unit, by }` (when two melee hits
+   land on one tick, `by` is the first in the impact list's order). Ranged hits,
    turret shots, powers, called strikes, death blasts, tramples and Burn ticks never do. So a pike (range 70) that hits
    the samurai while it walks its last 52 lu wins the exchange, and a samurai standing under arrows stays ready.
 5. **Stuns.** A stun that lands on a ready troop spends the cut (the hand leaves the hilt). Knockbacks, pulls and drags
@@ -445,7 +450,8 @@ opener (a samurai never sheathes with an enemy at arm's length).
 6. **The sheathe.** A spent troop sheathes once `readyMs` has passed since its phase tick, its attack 0 has no pending
    windup and starts nothing this tick, and no enemy ground troop is within `clearLu` (60 lu, edge to edge). For
    `sheatheMs` (8 ticks) it starts no attack (it may walk); event `drawSheathe` at the start; then it is ready (event
-   `drawReady`). A stun does not pause the sheathe. So a samurai in a brawl stays drawn until the brawl is over, and the
+   `drawReady`). A stun does not pause the sheathe, and a troop stunned through its end comes out ready while still
+   stunned (rule 5 spends the cut only for a stun that lands on a ready troop). So a samurai in a brawl stays drawn until the brawl is over, and the
    cut stays an opener, never a ×2 and a spoil every 6 s.
 7. **Mirrors.** Two ready Foot Samurai meeting: A9a puts one cut at +2 ticks and the other at +5, and the first cut
    spoils the second's pending windup, so exactly one cuts, chosen by A9a's hash of unit id and tick, the same on every
@@ -1763,7 +1769,7 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 
 | Kind | Data | Rule | B3 place |
 |---|---|---|---|
-| **First Cut** | `AbilityDef` `draw { readyMs: 6,000, sheatheMs: 400, multBp: 20,000, drawMs: 100, clearLu: 60 }`; `UnitState.draw { phase, tick }`; `Observation.units[].ready`; events `drawCaught`, `drawSheathe`, `drawReady`, and `draw` on `attackStarted` and `hit` | ready at spawn; a ready troop's attack 0, starting as the first swing of a fresh engagement (A9a's test) on an enemy troop (never a fort or the base), is a cut: windup `drawMs` plus A9a's de-phase wait, interval unchanged, spent from its start; it lands × `multBp` on the first-hit path (Brace ignores it; first-hit research never adds) and, after all damage, spoils the target's pending windup by Shove's path; a cut and an enemy melee impact on its troop that fall on the same tick resolve the cut first; the spoil reports as Shove's zero-length `knockback { spoiled: true }`; a melee impact (range under `meleeRangeLu`) on a ready troop or a pending cut spends it (a pending cut lands plain); a stun on a ready troop spends it; knockback, pull and drag do not touch it; a spent troop sheathes once `readyMs` has passed, with no pending windup and no enemy ground troop within `clearLu`, for `sheatheMs` (no attack), then is ready; two ready troops meeting: one cuts first, by A9a's hash; a Draw troop is a melee ground troop with no squad, formation role, cleave, splash or pierce; 10,000 < `multBp` ≤ 20,000; a camp levy never has it (`levyUnit` builds levies with `abilities: []`) | the sheathe in step 6; the cut test and windup in step 8; the bonus, the spoil and the caught test in step 13 |
+| **First Cut** | `AbilityDef` `draw { readyMs: 6,000, sheatheMs: 400, multBp: 20,000, drawMs: 100, clearLu: 60 }`; `UnitState.draw { phase, tick }`; `Observation.units[].ready`; events `drawCaught`, `drawSheathe`, `drawReady`, and `draw` on `attackStarted` and `hit` | ready at spawn; a ready troop's first attack-0 swing at an enemy troop (never a fort or the base), fresh engagement or not, is a cut: windup `drawMs` plus A9a's de-phase wait when the engagement is fresh, interval unchanged, plain if A9b repicks another target, spent from its start; it lands × `multBp` on the first-hit path (Brace ignores it; first-hit research never adds) and, after all damage, spoils the target's pending windup by Shove's path; a cut and an enemy melee impact on its troop that fall on the same tick resolve the cut first, and a cut never drops another cut; the spoil reports as Shove's zero-length `knockback { spoiled: true }`; a melee impact (range under `meleeRangeLu`) on a ready troop or a pending cut spends it (a pending cut lands plain); a stun on a ready troop spends it; knockback, pull and drag do not touch it; a spent troop sheathes once `readyMs` has passed, with no pending windup and no enemy ground troop within `clearLu`, for `sheatheMs` (no attack), then is ready; two ready troops meeting: one cuts first, by A9a's hash; a Draw troop is a melee ground troop with no squad, formation role, cleave, splash or pierce; 10,000 < `multBp` ≤ 20,000; a camp levy never has it (`levyUnit` builds levies with `abilities: []`) | the sheathe in step 6; the cut test and windup in step 8; the bonus, the spoil and the caught test in step 13 |
 
 **The roster** (starting values; G1 sets the final ones):
 

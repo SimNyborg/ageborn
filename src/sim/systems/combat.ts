@@ -245,8 +245,9 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     const rate = ctx.econ.links?.square?.fireRateBp ?? BP;
     if (rate > 0 && rate !== BP) interval = Math.max(1, roundDiv(interval * BP, rate));
   }
-  // The First Cut (item 15 4.2 rule 2): a ready troop's fresh first swing at an enemy troop is a cut, its windup `drawTicks`.
-  const cut = cutStarts(ctx, u, r, ai, st, u.lastEngagedTick < tick - 1);
+  // The First Cut (item 15 4.2 rule 2): a ready troop's first attack-0 swing at an enemy troop is a cut, its windup
+  // `drawTicks` (plus A9a's wait below when the engagement is fresh).
+  const cut = cutStarts(ctx, u, r, ai, st);
   let windup = cut ? r.draw.drawTicks : roundDiv(interval * a.windupPct, 100);
   // A9a: the first swing of a fresh engagement (attack 0 had no target in range and no windup last tick) waits
   // 0 or `dephaseTicks` more (`firstSwingWait`), on the windup and the interval alike: the clip's held extreme
@@ -303,8 +304,11 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
 /** The windup ends: deliver the attack or whiff. */
 function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRules, st: AttackRt): void {
   let valid = targetValidForImpact(ctx, u, r, ai);
+  const picked = st.targetId;
   // A9b: a melee swing whose target died before the impact lands on a fresh pick in range instead of the air.
   if (!valid && ctx.econ.retargetWhiffs && repickForImpact(ctx, u, r, ai)) valid = targetValidForImpact(ctx, u, r, ai);
+  // The First Cut: a cut belongs to the troop it was drawn on; on a repicked target (a fort included) it lands plain.
+  if (st.cutSwing && st.targetId !== picked) st.cutSwing = false;
   const firstHit = st.firstHit;
   const bite = st.bite;
   const charge = st.chargeSwing === true;

@@ -8,19 +8,24 @@
  * - **Step 6, the status pass** ({@link drawStatusPass}, rule 6): a spent troop sheathes once `readyTicks` have passed
  *   since its phase tick, attack 0 has no pending windup, and no enemy ground troop is within `clear` (edge to edge):
  *   `drawSheathe`, then for `sheatheTicks` it starts no attack (it may walk), then it is ready (`drawReady`). A stun
- *   does not pause the sheathe.
- * - **Step 8, attack start** ({@link cutStarts}, rule 2): a ready troop's attack-0 swing at an enemy troop (a unit,
- *   summon or levy; never a fort or the base, which get a plain swing while the troop stays ready) that is the first
- *   swing of a fresh engagement (A9a's test) is a cut: its windup is `drawTicks` plus A9a's de-phase wait, the phase
- *   becomes spent at the start, and `attackStarted` carries `draw: true`. A sheathing troop starts no attack
- *   ({@link sheathing}).
+ *   does not pause the sheathe, and a troop stunned through the sheathe's end comes out ready while still stunned
+ *   (rule 5 spends the cut only for a stun that lands on a ready troop).
+ * - **Step 8, attack start** ({@link cutStarts}, rule 2 as ruled on push 30's review): a ready troop's first attack-0
+ *   swing at an enemy troop (a unit, summon or levy; never a fort or the base, which get a plain swing while the troop
+ *   stays ready) is a cut, fresh engagement or not: its windup is `drawTicks`, plus A9a's de-phase wait only when the
+ *   engagement is fresh; the phase becomes spent at the start, and `attackStarted` carries `draw: true`. A sheathing
+ *   troop starts no attack ({@link sheathing}). If the cut's troop dies in the windup and A9b repicks another target
+ *   (a fort included), the swing lands plain (`combat.ts`).
  * - **Step 13, impacts** (rules 3 and 4): cuts resolve before every other impact of the tick ({@link cutsFirst}). A cut
  *   lands × `multBp` on the first-hit path (Brace ignores it; first-hit research never adds, the larger applies) and
  *   carries `hit.draw`. After all damage it spoils its target's attack-0 swing through Shove's stagger
  *   ({@link cutSpoil}): a windup is cancelled, and a melee impact of that troop's attack 0 still due this tick is
- *   dropped ({@link cutDropped}), so a cut and an enemy impact on the same tick resolve the cut first. A melee impact
+ *   dropped ({@link cutDropped}), so a cut and an enemy impact on the same tick resolve the cut first. A cut never
+ *   drops another cut: when samurai A cuts B while samurai C cuts A on the same tick, both cuts land, whatever the
+ *   collection order. A melee impact
  *   (its attack's range under `formation.meleeRangeLu`) that lands on a ready troop, or on one whose cut is still in its
- *   windup, spends the cut: the pending cut lands as a plain swing (`drawCaught`, {@link drawCaught}).
+ *   windup, spends the cut: the pending cut lands as a plain swing (`drawCaught`, {@link drawCaught}; when two melee
+ *   hits land on one tick, `by` names the first in the list's order, deterministically).
  * - **Stuns** (`damage.ts` `applyStatus`, rule 5): a stun that lands on a ready troop spends the cut
  *   ({@link stunSpendsCut}). Knockbacks, pulls and drags do not touch readiness.
  *
@@ -46,11 +51,12 @@ export function drawReadyNow(u: UnitRt): boolean {
 }
 
 /**
- * Rule 2: is the attack-0 swing `u` starts now at `st.targetId` a cut? `fresh` is A9a's test (attack 0 had no target in
- * range and no windup on the tick before). A cut needs a ready troop and an enemy troop target: never a fort or the base.
+ * Rule 2 (as ruled on push 30's review): is the attack-0 swing `u` starts now at `st.targetId` a cut? Any first swing of a
+ * ready troop at an enemy troop is, whether or not the engagement is fresh (A9a's wait is added only when it is): a troop
+ * whose sheathe ends with a foe in reach, or that turns from the base or a fort to a troop, cuts. Never at a fort or the base.
  */
-export function cutStarts(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, st: AttackRt, fresh: boolean): r is UnitRules & { draw: DrawRules } {
-  if (ai !== 0 || r.draw === null || u.draw === undefined || u.draw.phase !== 'ready' || !fresh) return false;
+export function cutStarts(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, st: AttackRt): r is UnitRules & { draw: DrawRules } {
+  if (ai !== 0 || r.draw === null || u.draw === undefined || u.draw.phase !== 'ready') return false;
   if (st.targetId <= 0) return false;
   const t = findUnit(ctx, st.targetId);
   return t !== undefined && t.side !== u.side && !t.fort;
@@ -106,7 +112,8 @@ export function cutSpoil(ctx: Ctx, list: Impact[], from: number, t: UnitRt): boo
   if (a0 && a0.melee) {
     for (let i = from; i < list.length; i += 1) {
       const x = list[i] as Impact;
-      if (x.sourceId === t.id && x.side === t.side && x.atk === a0 && x.dropped !== true) {
+      // a cut never drops another cut: two cuts landing on one tick both resolve (cuts resolve first, in order)
+      if (x.sourceId === t.id && x.side === t.side && x.atk === a0 && x.dropped !== true && x.draw !== true) {
         x.dropped = true;
         dropped = true;
       }
