@@ -240,7 +240,7 @@ Type: T tab, S sub-screen, P panel, M modal, F flow. "Back" is where Back, Esc a
 | S4b | Mount popover | popover | Build, Modernise or Sell a turret | the build option (green) | tap outside | tap a mount |
 | S5 | Pause | M (card under the minimap) | Stop and look around | Resume (gold) | Resume | pause button, Esc, back, tab hidden |
 | S6 | Result | F | See what happened and what you earned, then go on | by the table in 4.9 (gold) | Home | battle end |
-| S7 | Capsule show and summary | F | Open a capsule | Tap (strikes); summary: by the table in 4.6 (gold) | skip to summary, then its primary | Result, Capsules tab |
+| S7 | Capsule show and summary | F | Open a capsule | Tap (strikes); summary: by the table in 4.6 (gold) | skip to summary, then Done (from a Result: its path) | Result, Capsules tab |
 | S8 | **Capsules** | T | See and open what you earned | Open (gold) on the selected capsule when it can be opened | Home | tab |
 | S9 | **Army** (loadouts and the troop collection) | T | Choose the troops for each age, see and upgrade every card | none: edits apply at once (one Undo in the header) | Home | tab, Level preview "Edit army" (Back returns to the preview) |
 | S11 | Card detail | S | Understand a card and upgrade it | conditional: Upgrade · price (green), then Confirm · price; when not possible the button keeps its place, disabled, saying what is missing | where it came from (Army, or the Result or summary that jumped here) | Info on a card in Army, "Upgrade" on the Result, a card tile on the capsule summary |

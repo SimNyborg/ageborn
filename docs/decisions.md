@@ -7090,3 +7090,39 @@ A3's "the summary offers Equip now for a new card" and the Upgrade and Open all 
   the summary model loses `bestUpgrade` (`pickBestUpgrade`). Strings removed: `capsule.summary.equip`, `.upgrade`,
   `.equipped`, `.openAll`, and `app.equippedFor`. Tests: `summaryTiles.test.tsx` (no buttons or pills on the tiles, the
   arrow and its taught gate, the tile jump, one primary and at most one quiet button in each case), `summaryModel.test.ts`.
+
+### Item 61, review round 1: the tap that hurried the show (2026-12-27)
+
+The reviewer found that a card tile, now a `<button>` from the moment the summary mounts, caught the taps players use
+to hurry the show ("Tap to strike", taps rush the reveals): the first tap after the summary came up landed on a tile
+that was still flying in (opacity 0) and jumped to its card detail, so the summary closed before it was seen (no
+Amber, no pity counters, no Open next). Base had no such jump because its tiles were divs.
+
+- **A tile wakes when it has landed and the taps have paused.** Two gates, both in `summary.tsx`:
+  - *Landed*: a tile takes taps only after its own landing (`tileArmMs`: its stagger plus the 560 ms `land`), kept
+    under reduce motion because the stray tap comes from the player's rhythm, not from the animation.
+  - *The run of taps*: when the summary comes up in a run of stage taps (`tapRunOf`, from the stage's last four
+    presses), the tiles stay asleep while taps keep that run's pace, however long it goes on, and wake at the first
+    pause. The pause is half a beat more than the run's own pace (the mean of its last gaps × 1.5), at least 500 ms (a
+    mash, or one known tap) and at most 1.2 s (so a deliberate tap is never held back long). A fixed window failed
+    one way or the other: 500 ms let a one-tap-per-card rhythm (about 0.9 s a tap in the reviewer's probe) through on its
+    second tap, and a long fixed window would hold back a deliberate tap. A summary reached through Skip, or after a
+    pause, has no run, so its tiles wake as they land.
+  - A sleeping tile lets taps through to the panel (`.itemWait`, `pointer-events: none`; no look of its own, since it
+    is still flying in or the player is still tapping), and a click counts only when its press began on the awake tile
+    (or it came from the keyboard), so a press that started before the tile woke cannot finish on it.
+- **The keyboard on the summary** (ui-plan U7 and H7; S7's Back now reads "skip to summary, then Done"): Esc closes
+  it like Done and Enter on the panel presses the primary, but not in its first 560 ms and not on a held key, so a
+  second Esc that skipped the show, or a held Space or Enter that hurried it, does not leave the summary unseen. When
+  the summary comes up the focus moves from the stage into the panel itself (the primary no longer carries
+  `autoFocus`, which a dynamically added button mostly ignores anyway and which a key held from the show would have
+  pressed), so Esc works after the keyboard's own Esc-to-skip, and Tab goes to the tiles, then Done and Open next. The
+  stage leaves the Tab order while the summary shows, and a click on the panel's empty space keeps the focus inside it.
+- **Screen readers**: the arrow's label is the sentence-case `ui.card.upgradeReady`, and a tile's name says what it is
+  and what it does ("Tuskback, new, copies 2 of 2, upgrade ready. Open card", `capsule.tile.*`) instead of a run-on
+  of its tags.
+- Measured with the reviewer's probe (taps at the stage centre until 0.7 s or 0.3 s after the summary shows, on the
+  production build): the summary stayed up in every run, 9 of 9 at 844 x 390 with touch and 6 of 6 at 1280 x 720. In 4
+  longer runs (taps going on 1.5 s past the summary, about 0.9 s apart in this software-rendered browser, then a
+  pause) the tiles slept through every tap, and a deliberate tap afterwards opened the card. Tests: `summaryTiles.test.tsx` (a tap right after mount, a press begun before the tile woke, runs
+  at 200 ms and 900 ms paces, `tapRunOf`, Esc).

@@ -99,6 +99,64 @@ export const FOUND_LAND_MS = 560;
 /** The beat between the landing and the burst's windup: the item is seen before it is celebrated. */
 export const FOUND_SEEN_MS = 220;
 
+/** A tile's landing starts after this stagger (`--delay`): 45 ms a tile, capped at 900 ms. */
+export function tileDelayMs(index: number): number {
+  return Math.min(900, index * 45);
+}
+
+/**
+ * When a card tile can first take taps, from the summary's start: once it has landed (item 61 review F1). Players
+ * hurry the show by tapping the stage, and the tap that falls just after the summary mounts would otherwise hit a
+ * tile that is still invisible and jump to its card detail before the summary was ever seen. Kept under reduce
+ * motion too: the stray tap comes from the player's rhythm, not from the animation.
+ */
+export function tileArmMs(index: number): number {
+  return tileDelayMs(index) + FOUND_LAND_MS;
+}
+
+/** The taps that hurried the show, as the summary meets them (see {@link tapRunOf}). */
+export interface TapRun {
+  /** How long before the summary came up the stage was last pressed. */
+  agoMs: number;
+  /** How far apart those taps came: the run keeps going while taps keep this pace (see {@link tapRunWindowMs}). */
+  windowMs: number;
+}
+
+/** A run of taps is at least this patient: a mash at any faster pace, and the pace when only one tap is known. */
+export const TAP_RUN_MIN_MS = 500;
+/** And at most this patient: the longest pause the tiles wait for, so a slow, deliberate tap is never held back long. */
+export const TAP_RUN_MAX_MS = 1200;
+/** Gaps longer than this between stage presses are pauses, not a run. */
+const TAP_RUN_GAP_MS = 1500;
+
+/** The pause that ends a run of taps `gapMs` apart: half a beat more than its pace, within the bounds above. */
+export function tapRunWindowMs(gapMs: number | null): number {
+  return gapMs === null ? TAP_RUN_MIN_MS : Math.min(TAP_RUN_MAX_MS, Math.max(TAP_RUN_MIN_MS, Math.round(gapMs * 1.5)));
+}
+
+/**
+ * The run of taps the summary comes up in (item 61 review F1), from the stage's last presses (oldest first, in ms)
+ * and the time now; null when the stage was not pressed lately. Players hurry the show by tapping the stage, at their
+ * own pace: a mash, or one tap per card. While taps keep that pace the card tiles stay asleep, however long it goes on, so
+ * a tap meant for the show never opens a card; the first pause wakes them. A tap after a look is never held back.
+ */
+export function tapRunOf(presses: readonly number[], now: number): TapRun | null {
+  const last = presses[presses.length - 1];
+  if (last === undefined) return null;
+  const gaps: number[] = [];
+  for (let i = presses.length - 1; i > 0 && gaps.length < 3; i--) {
+    const g = presses[i]! - presses[i - 1]!;
+    if (g > TAP_RUN_GAP_MS) break;
+    gaps.push(g);
+  }
+  const windowMs = tapRunWindowMs(gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null);
+  const agoMs = Math.max(0, now - last);
+  return agoMs < windowMs ? { agoMs, windowMs } : null;
+}
+
+/** Esc closes the summary (Done) only after this, so a second Esc that skipped the show does not close it unseen. */
+export const SUMMARY_ARM_MS = FOUND_LAND_MS;
+
 /** When a found tile's burst pops, from the summary's start: its landing, the beat, then the windup. */
 export function foundBurstAt(delayMs: number, level: Exclude<BurstLevel, 'rare'>): number {
   return delayMs + FOUND_LAND_MS + FOUND_SEEN_MS + RARITY_BURST[level].popMs;
@@ -187,7 +245,7 @@ export function barFull(item: Pick<SummaryItem, 'progress' | 'upgradeReady'>): b
   return pr !== null && pr.need !== null && (item.upgradeReady || copiesText(pr.after, pr.need) === null);
 }
 
-function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18n; catalog: CapsuleCatalog; actions: SummaryActions }) {
+function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18n; catalog: CapsuleCatalog; actions: SummaryActions; calm: boolean }) {
   const { item, i18n, catalog } = p;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const url = usePortrait(p.art, item.card, item.skin, item.foil);
@@ -199,10 +257,21 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
   const ready = full && p.actions.upgradesTaught !== false;
   const openCard = p.actions.onOpenCard;
   const tap = item.kind === 'card' && openCard ? () => openCard(item.card) : null;
+  // The tile takes taps once it has landed and the taps that hurried the show have paused (review F1, tileArmMs,
+  // tapRunOf): until then it lets taps through to the panel (`.itemWait`), and a click counts only when its press
+  // began on the armed tile (or came from the keyboard).
+  const [landed, setLanded] = useState(false);
+  const armed = landed && p.calm;
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!tap) return undefined;
+    const id = setTimeout(() => setLanded(true), tileArmMs(p.index));
+    return () => clearTimeout(id);
+  }, [!!tap]);
   const style = {
     '--rarity': cssHex(color),
     '--rarity-dim': cssHex(shade(color, -0.55)),
-    '--delay': `${Math.min(900, p.index * 45)}ms`,
+    '--delay': `${tileDelayMs(p.index)}ms`,
   } as Record<string, string>;
   const body = (
     <>
@@ -236,7 +305,7 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
               {t('capsule.copiesOf', { have: Math.min(pr.after, pr.need), need: pr.need })}
             </span>
           </span>
-          {ready ? <span class={css.barUp} role="img" aria-label={t('capsule.upgradeReady')} data-testid="capsule-ready" /> : null}
+          {ready ? <span class={css.barUp} role="img" aria-label={t('ui.card.upgradeReady')} data-testid="capsule-ready" /> : null}
         </span>
       ) : pr && pr.need === null ? (
         <span class={css.bar}>
@@ -249,11 +318,37 @@ function Item(p: { item: SummaryItem; index: number; art: ArtProvider; i18n: I18
   );
   const cls = `${css.item} ${item.isNew ? css.itemNew : ''}`;
   // A card's tile is the way to its card detail (item 61): the whole tile is the target, so no button sits on it.
-  return tap ? (
-    <button type="button" class={`${cls} ${css.itemTap}`} style={style} onClick={tap} data-testid="capsule-summary-item" data-card={item.card}>
-      {body}
-    </button>
-  ) : (
+  if (tap) {
+    const details = [
+      ...(item.isNew ? [t('capsule.tile.new')] : []),
+      ...(pr && pr.need !== null ? [t('capsule.tile.copies', { have: Math.min(pr.after, pr.need), need: pr.need })] : pr ? [t('capsule.tile.max')] : []),
+      ...(ready ? [t('capsule.tile.ready')] : []),
+    ];
+    const label = details.length ? t('capsule.tile.label', { name, details: details.join(', ') }) : t('capsule.tile.labelPlain', { name });
+    return (
+      <button
+        type="button"
+        class={`${cls} ${css.itemTap} ${armed ? '' : css.itemWait}`}
+        style={style}
+        aria-label={label}
+        onPointerDown={() => {
+          pressed.current = armed;
+        }}
+        onClick={(e) => {
+          // `detail` is 0 for a click from the keyboard (Enter, Space), which has no press to check
+          const ok = armed && (!e.detail || pressed.current);
+          pressed.current = false;
+          if (ok) tap();
+        }}
+        data-testid="capsule-summary-item"
+        data-card={item.card}
+        data-armed={armed ? 'true' : 'false'}
+      >
+        {body}
+      </button>
+    );
+  }
+  return (
     <div class={cls} style={style} data-testid="capsule-summary-item" data-card={item.card}>
       {body}
     </div>
@@ -297,7 +392,7 @@ function FoundTile(p: { found: FoundItem; view: FoundItemView; index: number; i1
   const { view } = p;
   const t = (k: string, o?: Record<string, string | number>) => p.i18n.t(k, o);
   const color = RARITY_COLORS[view.rarity];
-  const delayMs = Math.min(900, p.index * 45);
+  const delayMs = tileDelayMs(p.index);
   const level = foundBurstLevel(view.rarity);
   const at = level ? foundBurstAt(delayMs, level) : 0;
   useEffect(() => {
@@ -341,13 +436,75 @@ function FoundTile(p: { found: FoundItem; view: FoundItemView; index: number; i1
   );
 }
 
-export function SummaryPanel(p: { model: SummaryModel; art: ArtProvider; i18n: I18n; catalog: CapsuleCatalog; actions: SummaryActions; title: string }) {
+export function SummaryPanel(p: {
+  model: SummaryModel;
+  art: ArtProvider;
+  i18n: I18n;
+  catalog: CapsuleCatalog;
+  actions: SummaryActions;
+  title: string;
+  /** The run of taps that hurried the show, when the summary came up in one ({@link tapRunOf}). */
+  tapRun?: TapRun | null | undefined;
+}) {
   const { model, i18n, actions } = p;
   const env = useContext(FoundItemsContext);
   const found = env ? model.found.map((f) => ({ f, view: env.view(f.key) })).filter((x): x is { f: FoundItem; view: FoundItemView } => x.view !== null) : [];
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const pending = actions.pendingCount ?? 0;
   const stop = (e: Event) => e.stopPropagation();
+  // The run of taps that hurried the show (tapRunOf): calm once it has paused. Each press on the panel at its pace
+  // (on a sleeping tile it lands on the panel) keeps it going.
+  const run = useRef(p.tapRun ?? null);
+  const [calm, setCalm] = useState(run.current === null);
+  const calmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const waitCalm = (ms: number): void => {
+    clearTimeout(calmTimer.current);
+    calmTimer.current = setTimeout(() => setCalm(true), ms);
+  };
+  useEffect(() => {
+    if (run.current) waitCalm(run.current.windowMs - run.current.agoMs);
+    return () => clearTimeout(calmTimer.current);
+  }, []);
+  const onPress = (e: Event): void => {
+    e.stopPropagation();
+    if (!calm && run.current) waitCalm(run.current.windowMs);
+  };
+  const buttons = summaryButtons({
+    pending,
+    openNext: !!actions.onOpenNext,
+    fromResult: !!actions.doneLabel,
+    alt: !!(actions.altLabel && actions.onAlt),
+  });
+  const choose = (k: SummaryButton): void => {
+    if (k === 'openNext') actions.onOpenNext?.();
+    else if (k === 'alt') actions.onAlt?.();
+    else actions.onDone();
+  };
+  // Keys (ui-plan U7, H7): Esc closes the summary like Done, Enter on the panel presses the primary, once the summary
+  // has been seen (SUMMARY_ARM_MS) and never on a held key: Esc, Space and Enter also skip and hurry the show, and a
+  // second press must not leave the summary before the player has looked at it.
+  const [keysArmed, setKeysArmed] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setKeysArmed(true), SUMMARY_ARM_MS);
+    return () => clearTimeout(id);
+  }, []);
+  const onKeyDown = (e: KeyboardEvent) => {
+    const esc = e.key === 'Escape';
+    // Enter on a tile or a button is that control's own
+    if (!esc && !(e.key === 'Enter' && e.target === e.currentTarget)) return;
+    // the screen's own keys skip and hurry the show; on the summary there is nothing left to skip
+    e.stopPropagation();
+    e.preventDefault();
+    if (keysArmed && !e.repeat) choose(esc ? 'done' : buttons.primary);
+  };
+  // The keyboard's focus moves into the summary (the stage it came from has nothing left to press), unless the player
+  // has put it somewhere else. The panel itself, not the primary: a held Space or Enter from the show must not press it.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const w = wrapRef.current;
+    const a = document.activeElement;
+    if (w && (!a || a === document.body || (a as Node).contains(w))) w.focus({ preventScroll: true });
+  }, []);
   // Queue item 48: once the panel has risen, the totals fly into the wallet (presentation only).
   const currency = useContext(CurrencyContext);
   const amberRef = useRef<HTMLSpanElement>(null);
@@ -366,7 +523,8 @@ export function SummaryPanel(p: { model: SummaryModel; art: ArtProvider; i18n: I
     return () => clearTimeout(id);
   }, [model]);
   return (
-    <div class={css.summaryWrap} onPointerDown={stop} onPointerUp={stop} data-testid="capsule-summary">
+    // tabIndex -1: a click on the panel's empty space keeps the focus (and so Esc) inside the summary
+    <div ref={wrapRef} class={css.summaryWrap} tabIndex={-1} onPointerDown={onPress} onPointerUp={stop} onKeyDown={onKeyDown} data-testid="capsule-summary" data-calm={calm ? 'true' : 'false'}>
       <div class={css.summary} role="dialog" aria-label={p.title}>
         <div class={css.summaryHead}>
           <h2 class={css.summaryTitle}>{p.title}</h2>
@@ -390,37 +548,33 @@ export function SummaryPanel(p: { model: SummaryModel; art: ArtProvider; i18n: I
             <FoundTile key={`f:${f.key}`} found={f} view={view} index={i} i18n={i18n} sound={env?.sound} />
           ))}
           {model.items.map((it, i) => (
-            <Item key={it.key} item={it} index={found.length + i} art={p.art} i18n={i18n} catalog={p.catalog} actions={actions} />
+            <Item key={it.key} item={it} index={found.length + i} art={p.art} i18n={i18n} catalog={p.catalog} actions={actions} calm={calm} />
           ))}
         </div>
         <div class={css.actions}>
           {(() => {
-            const b = summaryButtons({
-              pending,
-              openNext: !!actions.onOpenNext,
-              fromResult: !!actions.doneLabel,
-              alt: !!(actions.altLabel && actions.onAlt),
-            });
+            const b = buttons;
             const one = (k: SummaryButton, primary: boolean) => {
               // The one primary is the gold button; the other way on is a quiet text button (item 61).
               const cls = primary ? css.btn : css.btnText;
-              const extra = primary ? { 'data-primary': '', autoFocus: true } : {};
+              // no autofocus: the keyboard's focus goes to the panel (above), so a key held from the show cannot press it
+              const extra = primary ? { 'data-primary': '' } : {};
               switch (k) {
                 case 'openNext':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => actions.onOpenNext?.()} data-testid="capsule-open-next" {...extra}>
+                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-open-next" {...extra}>
                       {t('capsule.summary.openNext', { n: pending })}
                     </button>
                   );
                 case 'alt':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => actions.onAlt?.()} data-testid="capsule-alt" {...extra}>
+                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-alt" {...extra}>
                       {actions.altLabel}
                     </button>
                   );
                 case 'done':
                   return (
-                    <button key={k} class={cls} type="button" onClick={() => actions.onDone()} data-testid="capsule-done" {...extra}>
+                    <button key={k} class={cls} type="button" onClick={() => choose(k)} data-testid="capsule-done" {...extra}>
                       {primary && actions.doneLabel ? actions.doneLabel : t('capsule.summary.done')}
                     </button>
                   );

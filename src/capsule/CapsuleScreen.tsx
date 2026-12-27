@@ -21,7 +21,7 @@ import { RARITY_COLORS, TIER_COLORS, cssHex } from './palette';
 import { planOpenAll, planWardrobeShow, SHOW_TIMING, type Cue, type ShowPlan, type ShowStep } from './plan';
 import { ShowRunner, type RunnerState, type StrikeHit } from './runner';
 import { windowForOutputLatency } from './strikeTiming';
-import { CurrencyGem, SummaryPanel, type SummaryActions } from './summary';
+import { CurrencyGem, SummaryPanel, tapRunOf, type SummaryActions } from './summary';
 import { pityLines, wardrobePityLines, type PityLine } from './summaryModel';
 import {
   DEFAULT_PITY_RULES,
@@ -185,13 +185,15 @@ interface Controls {
   /** When the runner last advanced (`performance.now`) and by how much (real ms). */
   frameAt: number;
   frameMs: number;
+  /** When the stage was last pressed (`performance.now`, the last four): the summary keeps its tiles asleep through a run of taps. */
+  presses: number[];
 }
 
 function ShowScreen(p: ShowScreenProps) {
   const i18n = p.i18n ?? appI18n;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const [state, setState] = useState<RunnerState | null>(null);
-  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16 });
+  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [] });
   const cbs = useRef({ onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner });
   cbs.current = { onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner };
   const settings: ShowSettings = { ...DEFAULT_SHOW_SETTINGS, ...p.settings };
@@ -257,6 +259,7 @@ function ShowScreen(p: ShowScreenProps) {
     // How long after the last frame the finger landed (a tap between frames is judged where it was),
     // at most one frame: the next frame advances the show by the rest.
     const c = ctl.current;
+    c.presses = [...c.presses.slice(-3), performance.now()];
     const now = at !== undefined && at > 0 ? at : performance.now();
     c.runner?.tap(Math.max(0, Math.min(now - c.frameAt, c.frameMs)));
     h.timer = setTimeout(() => {
@@ -331,7 +334,8 @@ function ShowScreen(p: ShowScreenProps) {
       class={css.screen}
       role="application"
       aria-label={p.ariaLabel}
-      tabIndex={0}
+      // on the summary the stage has nothing to press: it leaves the Tab order, and the focus moves into the panel (review N3)
+      tabIndex={inSummary ? -1 : 0}
       data-testid="capsule-screen"
       data-reduce-motion={settings.reduceMotion ? '' : undefined}
       data-step={state?.kind ?? ''}
@@ -420,6 +424,7 @@ function ShowScreen(p: ShowScreenProps) {
           i18n={i18n}
           catalog={p.catalog}
           title={p.title}
+          tapRun={tapRunOf(ctl.current.presses, performance.now())}
           actions={{
             onDone: p.onDone,
             ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),

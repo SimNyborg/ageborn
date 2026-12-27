@@ -497,6 +497,7 @@
 /* Summary */
 
 .summaryWrap {
+  outline: none;
   position: absolute;
   inset: 0;
   display: flex;
@@ -621,6 +622,13 @@
 .itemTap:active {
   scale: 0.95;
   filter: brightness(1.12);
+}
+
+/* Until a tile has landed, and while the taps that hurried the show go on, it lets taps through to the panel (review F1,
+   tileArmMs and tapRunOf): a tap meant for the show must not open a card. No look of its own: the tile is still flying
+   in, or the player is still tapping. */
+.itemWait {
+  pointer-events: none;
 }
 
 :global(:root[data-kbd] .ab-root) .itemTap:focus-visible {
