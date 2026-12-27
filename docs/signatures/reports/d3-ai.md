@@ -5,6 +5,12 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
 
 ## Status (newest first)
 
+- 2026-12-27 ~00:55 UTC, **round 6** (REVIEW-D3S at 03581092): FIX on one sentence of the split request, which the
+  orchestrator fixed; the code passed on fresh seeds and is merged on `main-ipy06f`. Merged `main-ipy06f` again
+  (clean). The nits are taken in the report only: the probe seats the proxy on alternating sides by default
+  (`SIDE0=1` for side 0 only), the `SPLITV` line names its arm, and the overlong lines and the Summary's wrap are
+  fixed. No code changed.
+
 - 2026-12-26 ~23:30 UTC, **round 5 FIX answered** (REVIEW-D3S at bbb13ba0, `docs/feedback/d3-ai.md`): merged
   `main-ipy06f` f9026fc (only `docs/decisions.md` conflicted, both sides kept). The split's diver trigger is off:
   `splitWanted` keeps the Moon Whale and the ready Clock Titan. The win numbers are refiled with the lead
@@ -27,8 +33,8 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
   `drop3Fixture`, CONTENT-3's buildTables order fix). Only `docs/decisions.md` conflicted (both sides kept). No AI
   code changed; src/ai, the goldens, the content signature test and tools/test pass (76 files, 985 tests), the 7
   identity rows and the real-sim tests still hold. GATES-3's `drop3Fixture` is a plumbing fixture with starting
-  values, so the Board Bandit's read stays on my fixture until C3b's real row. C3b is not merged yet. Full vitest: 541 files passed (1 skipped), 10,910
-  tests passed (3 skipped); `npm run build` OK.
+  values, so the Board Bandit's read stays on my fixture until C3b's real row. C3b is not merged yet. Full vitest: 541
+  files passed (1 skipped), 10,910 tests passed (3 skipped); `npm run build` OK.
 - 2026-12-25 ~18:50 UTC, **the real-sim phase on Modern**: merged `main-ipy06f` with K3a, K3b and C3a (db0a46e1 and
   the pose re-file). The rules run on the real sim and C3a's Modern content; see "On the real sim (C3a)" below. New:
   `signatures3.real.test.ts` (3 tests) and `sig3OffContent` / `stripSig3` in `sig3Helpers.ts`. The Future's rules
@@ -44,10 +50,10 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
 - 2026-12-25 ~13:12 UTC, third push: the whole vitest suite (478 files, 10,233 tests, 2 skipped) and `npm run build`
   pass on this branch. The inert half is done; the real-sim half waits for K3a, K3b and C3a in `main-ipy06f`. I poll
   `docs/feedback/d3-ai.md` and `main-ipy06f` every 15 minutes.
-- 2026-12-25 ~13:03 UTC, second push (1b8ab15): the `overrun_rush` smoke read (Modern 20%, the Board Bandit fixture 100%; a
-  request to the lead and CONTENT-3, `docs/requests/sig3-ai-board-bandit.md`).
-- 2026-12-25 ~12:58 UTC, first push (ce192f8): every rule of the tier table is built behind the switch and unit-tested on a fake
-  drop-3 content (`src/ai/test/sig3Helpers.ts`) with synthetic observations. Live, drop-1 and drop-2 play is
+- 2026-12-25 ~13:03 UTC, second push (1b8ab15): the `overrun_rush` smoke read (Modern 20%, the Board Bandit fixture
+  100%; a request to the lead and CONTENT-3, `docs/requests/sig3-ai-board-bandit.md`).
+- 2026-12-25 ~12:58 UTC, first push (ce192f8): every rule of the tier table is built behind the switch and unit-tested
+  on a fake drop-3 content (`src/ai/test/sig3Helpers.ts`) with synthetic observations. Live, drop-1 and drop-2 play is
   hash-identical to `main-ipy06f` 9c12174 (`signatures3.identity.test.ts`, plus the unchanged
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
   C3a) and the `overrun_rush` smoke read (next push, see "Not done yet").
@@ -90,7 +96,9 @@ side 0 only and read dive damage, so it missed this.
   matches the proxy scores 3.89% off and 4.03% on: 6 matches turn its way and 4 the bot's (sign test p = 0.75). The
   anti-air ×1.25 alone also flips 6 and 4; the estimate, no form-up and the hold break alone flip none. The bot's base
   takes less damage in 12 of 15 cells. REVIEW-D3S's arm "every rule but the split" (6 against 4, p = 0.75) and the
-  verifier's "diver trigger off" (12 against 7, p = 0.36) agree: no measurable cost left.
+  verifier's "diver trigger off" (12 against 7, p = 0.36) agree: no significant cost left (round 6 pools the three
+  fresh samples of the shipped behaviour: 24 against 13, p = 0.10, mostly the anti-air cell, with dive and base damage
+  lower in each).
 - *Corrected in "Round 4 FIX" below.* "The proxy never wins more" was wrong (that probe seated it on side 0 only),
   "costs about nothing" was about dive damage only, and "no form-up never fires" was wrong: it reads in every cell
   with V+ plans on (631 reads in REVIEW-D3S's on arms), early in a match before the first anti-air is out, with no
@@ -101,14 +109,16 @@ side 0 only and read dive damage, so it missed this.
 - *The direction test's margin.* `signatures3.real.test.ts` now allows two Bazookas of slack
   (`on.bazooka >= off.bazooka - 2`). With the split's diver trigger off it reads 48 against 46 Bazookas and 1.9% more
   dive damage (limit 5%); with the cap put back it still fails ("expected 40 to be greater than or equal to 44").
-- *Alternating sides.* The probe seats the proxy on side 0 on even seeds and side 1 on odd (`ALT=1`) and counts
-  flipped matches against the off arm. `SPLITV=any` and `SPLITV=reach` replay the removed diver triggers (Warden VII,
-  seeds 8100+, n 16: `any` gives +30% dive damage and doubles the proxy's score, 6.3% → 12.5%).
+- *Alternating sides.* The probe seats the proxy on side 0 on even seeds and side 1 on odd (`ALT=1` in round 5; the
+  default since round 6) and counts flipped matches against the off arm. `SPLITV=any` and `SPLITV=reach` replay the
+  removed diver triggers. With the split arm alone (`ARMS=off,split`, Warden VII, seeds 8100+, n 16), `any` gives
+  +30% dive damage and doubles the proxy's score (6.3% → 12.5%); with all rules on, REVIEW-D3S's round 6 rerun gives
+  +22% and the same scores.
 - *No form-up.* The round 4 line is corrected (above).
 
-**Checks this round:** tsc on both configs and lint clean; src/ai, the goldens, the content signature test and tools/test
-(81 files, 1,017 tests); the full vitest (591 files passed, 1 skipped; 11,539 tests passed, 3 skipped); `npm run
-build` OK.
+**Checks this round:** tsc on both configs and lint clean; src/ai, the goldens, the content signature test and
+tools/test (81 files, 1,017 tests); the full vitest (591 files passed, 1 skipped; 11,539 tests passed, 3 skipped);
+`npm run build` OK.
 
 ## Round 4 FIX (REVIEW-D3S at 46cd8611, real sim on C3a's Modern)
 
@@ -124,22 +134,23 @@ build` OK.
 - *Before the fix* (Warden, baseline plan, seeds 8100+, n 32, dive damage against off): the ×1.25 alone +40%, +40%
   and +6% at V, VII and IX; the split alone +7%, −3%, −6% here, but +5% to +34% in 8 of 9 cells over the other seed
   set and the two War Plans; estimate, no form-up and hold break about 0.
-- *The cause of the ×1.25.* The cell was capped at 1. C3a's Bazooka Trooper scores 10,000 against the Dive Bomber
-  (the cap) and the Rifleman 7,933, so ×1.25 gave the Bazooka nothing and the Rifleman 9,916. The bot swapped its
-  best anti-air for the weaker one: 7.3 Bazookas and 7.6 Riflemen a match with the rule on, against 9.1 and 4.8 off
-  (Warden VII). Riflemen are hit by dives more than twice as often (8.0 against 3.6 hits a match), and divers do not
-  die more (5.6 against 5.5 a match). The Bazooka deals 76% of the damage the bot does to divers (off). Fix: ×1.25 without
-  the cap, so the answers keep their order (`sig3Cell`; the EMP switch's ×1.25 too, for the same reason). The brain
-  reads a counter score above 1 as it is (it only multiplies it). I tried two other forms: capping the summed score
-  instead (no change: a sample of divers only still caps the Bazooka) and weighting the diver ×1.25 in an anti-air
-  card's sample (no change against divers only).
-- *The split.* The design's own rule (V+: split a banked wave while an enemy diver that reads primed is on the
-  lane). Likely cause: a dive marks only standing troops, and the troops at the front stand either way (A18.17.18:
-  "split waves merge again at the front"), so holding half the wave back only weakens the push for a while. Tuned
-  inside the design: the diver trigger now needs the diver to reach the own front (its search reach from the own
-  front-most ground troop, the own gate when none is out). Narrowed, its dive damage is flat (+0.5% on average) and
-  it gains nothing measurable (corrected in round 5: it still cost wins, and its diver trigger is now off). The numbers and a recommendation to drop the diver trigger are with the lead
-  (`docs/requests/sig3-ai-split-wave.md`); the Clock Titan and Moon Whale triggers are unchanged and wait for C3b.
+- *The cause of the ×1.25.* The cell was capped at 1. C3a's Bazooka Trooper scores 10,000 against the Dive Bomber (the
+  cap) and the Rifleman 7,933, so ×1.25 gave the Bazooka nothing and the Rifleman 9,916. The bot swapped its best
+  anti-air for the weaker one: 7.3 Bazookas and 7.6 Riflemen a match with the rule on, against 9.1 and 4.8 off (Warden
+  VII). Riflemen are hit by dives more than twice as often (8.0 against 3.6 hits a match), and divers do not die more
+  (5.6 against 5.5 a match). The Bazooka deals 76% of the damage the bot does to divers (off). Fix: ×1.25 without the
+  cap, so the answers keep their order (`sig3Cell`; the EMP switch's ×1.25 too, for the same reason). The brain reads
+  a counter score above 1 as it is (it only multiplies it). I tried two other forms: capping the summed score instead
+  (no change: a sample of divers only still caps the Bazooka) and weighting the diver ×1.25 in an anti-air card's
+  sample (no change against divers only).
+- *The split.* The design's own rule (V+: split a banked wave while an enemy diver that reads primed is on the lane).
+  Likely cause: a dive marks only standing troops, and the troops at the front stand either way (A18.17.18: "split
+  waves merge again at the front"), so holding half the wave back only weakens the push for a while. Tuned inside the
+  design: the diver trigger now needs the diver to reach the own front (its search reach from the own front-most
+  ground troop, the own gate when none is out). Narrowed, its dive damage is flat (+0.5% on average) and it gains
+  nothing measurable (corrected in round 5: it still cost wins, and its diver trigger is now off). The numbers and a
+  recommendation to drop the diver trigger are with the lead (`docs/requests/sig3-ai-split-wave.md`); the Clock Titan
+  and Moon Whale triggers are unchanged and wait for C3b.
 - *After the fix* (the shipped code; dive damage per match against all five rules off; the two last columns compare
   all rules off with all on):
 
@@ -230,7 +241,7 @@ a signature card on their own, because live and earlier content already have the
 
 ### The book (`book.ts`) and the view (`view.ts`)
 
-- `SigCard` gains `fuse`, `dive { shape, half, telegraphTicks }`, `hardlight`, `empSwitch { radius, offTicks }`,
+- `SigCard` gains `fuse`, `dive { shape, half, search, telegraphTicks }`, `hardlight`, `empSwitch { radius, offTicks }`,
   `healTags`, `pulse { radius, markTicks, markBp }`, `primed`, and the annotations `deathBlast`, `timeStop`,
   `overrunSize`. `UnitCard` gains `tags` and `size` (plain card data, needed for heal tags, mechs and overrun limits).
   `formationBreaker` also counts a dive (the Strafer; the Dive Bomber already counted as a bomber).
@@ -322,8 +333,8 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
   Dive Bomber, `docs/requests/sig3-ai-epic-plans.md`): even with the Dive Bomber forced into the plan, it was trained
   in 1 of 9 matches (8 dives). Every dive hit a side on Charge, so the hold break (a VII+ tap from Hold) never had a
   case; the split (V+, against a primed diver with a banked wave; that trigger is off since round 5) did not trigger
-  either. Neither is a fault: both need a held ball under a bomb, which the Generals' Modern play seldom makes. G6's forced scenario (a held wall on Hold,
-  ruling REVIEW-D3S 1) is where they will show.
+  either. Neither is a fault: both need a held ball under a bomb, which the Generals' Modern play seldom makes. G6's
+  forced scenario (a held wall on Hold, ruling REVIEW-D3S 1) is where they will show.
 - **`overrun_rush` on C3a's Modern** (the same proxy as below, against Echo, n = 20): Bulldozer with Infantry 20% and
   the Bulldozer alone 15% at tier VII; the Bulldozer alone 0% at tier III; 15% at tier VII with the signature rules
   off (GATES' current `sigOff`). Under the 25% bar, at smoke size.
@@ -331,13 +342,13 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
 ### `overrun_rush` at smoke size (the done criterion; details and method in `docs/requests/sig3-ai-board-bandit.md`)
 
 On the fake drop-3 content, against Echo at tier VII, n = 10 each (a scratch script over GATES' `playJob`, the
-`tunnel_rush` mono strategy with a tray of only the rushing cards): Modern's Bulldozer with Infantry 20%, the Bulldozer
-alone 20% (both under the 25% bar, at smoke size). A Future fixture with the Board Bandit at item 15's merge factor:
-**100%** (6 of 6 against tier X, 10 of 10 with the AI's signature rules off); the same Bandit without Overrun 60%; a
-White Knight rush 0%. So the Bandit's row rushes on this fixture with or without the AI's rules, and Overrun takes
-it from 60% to 100%. A stopper train bonus, tried in a scratch copy up to +30,000, did not move it (the bot still trained
-mostly White Knights), so I did not keep it. The request asks the lead to read it again on C3b's
-real row and to use A18.17.18's content levers first.
+`tunnel_rush` mono strategy with a tray of only the rushing cards): Modern's Bulldozer with Infantry 20%, the
+Bulldozer alone 20% (both under the 25% bar, at smoke size). A Future fixture with the Board Bandit at item 15's merge
+factor: **100%** (6 of 6 against tier X, 10 of 10 with the AI's signature rules off); the same Bandit without Overrun
+60%; a White Knight rush 0%. So the Bandit's row rushes on this fixture with or without the AI's rules, and Overrun
+takes it from 60% to 100%. A stopper train bonus, tried in a scratch copy up to +30,000, did not move it (the bot
+still trained mostly White Knights), so I did not keep it. The request asks the lead to read it again on C3b's real
+row and to use A18.17.18's content levers first.
 
 ## What "AI off" must strip (for GATES-3, `tools/lib/jobs.ts`)
 
@@ -374,18 +385,18 @@ acts only against observed formations, which `stripSignatures` already removes.
 
 Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
 (round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
-`overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, a direction pinned);
-review round 5 fixed (the split's diver trigger off). Last pushed commit: 03581092 (READY FOR REVIEW), plus this
-report line. Behind
-the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live game, drops 1 and
-2 are hash-identical). Remaining: the Future's rules on the real sim and the Board Bandit's read, after C3b; the
-lead's confirmation on the split (question 5) and the epics in General plans (`sig3-ai-epic-plans.md`).
+`overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, a direction
+pinned); review round 5 fixed (the split's diver trigger off; round 6 merged it, with three nits taken). Last pushed
+commit: see the Status list. Behind the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({
+signatures: 3 })`; the live game, drops 1 and 2 are hash-identical). Remaining: the Future's rules on the real sim and
+the Board Bandit's read, after C3b; the lead's confirmation on the split (question 5) and the epics in General plans
+(`sig3-ai-epic-plans.md`).
 
 ## Appendix: the `overrun_rush` smoke script
 
 Save it as `docs/signatures/reports/overrun-smoke.ts` (the imports are relative to that folder) and run it from the
-repository root with `npx tsx docs/signatures/reports/overrun-smoke.ts <n> <tier>` (`ONLY=<label part>` picks rows, `SIGOFF=1` turns the
-bot's signature rules off). Kept here because `tools/` is GATES' path.
+repository root with `npx tsx docs/signatures/reports/overrun-smoke.ts <n> <tier>` (`ONLY=<label part>` picks rows,
+`SIGOFF=1` turns the bot's signature rules off). Kept here because `tools/` is GATES' path.
 
 ```ts
 // overrun_rush at smoke size (A18.17.18 G5 proxy, AI-3's done criterion) on the fake drop-3 content.
@@ -465,14 +476,15 @@ async function main(): Promise<void> {
 void main();
 ```
 
-## Appendix: the dive probe (rounds 4 and 5)
+## Appendix: the dive probe (rounds 4 to 6)
 
 Run from the repo root with a vitest config that extends the repo's and includes only the probe (below). Environment:
 `TIERS` (5,7,9), `GENS` (warden), `PLAN` (`base` or `general`), `N`, `SEED`, `ARMS` (off, est, cell, split, noform,
 tap, all), `OUT`; `CARDS=1` adds trains, dive hits per card and damage to divers. `VARIANT` (`nocap`, `scorecap`,
 `weight`) replays the cell forms tried in round 4, and `SPLITV` (`any`, `reach`) the removed diver triggers of the
-split (with the shipped code, leave both unset). `ALT=1` seats the proxy on alternating sides and counts the flipped
-matches against the first arm (round 5's table uses it). Replace
+split (with the shipped code, leave both unset). The proxy sits on alternating sides by default (side 0 on even
+seeds, side 1 on odd), and the flipped matches are counted against the first arm; `SIDE0=1` seats it on side 0 only,
+as round 4's runs did. Replace
 `<repo>` with the checkout's absolute path and `<scratch>` with the probe's folder.
 
 ```ts
@@ -580,7 +592,7 @@ test('dive probe', async () => {
       const owner = new Map<number, string>();
       for (let i = 0; i < n; i++) {
         const seed = seed0 + i;
-        const proxySide: Side = process.env.ALT ? ((i % 2) as Side) : 0; const foe: Side = (1 - proxySide) as Side;
+        const proxySide: Side = process.env.SIDE0 ? 0 : ((i % 2) as Side); const foe: Side = (1 - proxySide) as Side;
         const botPlan: Plan = planKind === 'general' ? ({ ...baselinePlan(content), ...(generalPlan(content, gen) ?? {}) } as Plan) : baselinePlan(content);
         const pc = sideConfig(content, PROXIES3.mono_dive.plan(content), { level: 7, label: 'Proxy', isBot: false });
         const bc = sideConfig(content, botPlan, { level: 7, label: 'AI', isBot: true });
