@@ -871,3 +871,73 @@ F1 CONFIRMED. counterScore is sum(cell*w)/sum(w), so the ready weight only pulls
 
 ### Orchestrator (2026-12-26)
 F1 as written: a ready Draw troop must lower a big hitter's score (the reviewer's cell x BP / READY_DRAW_WEIGHT_BP discount is fine, or another form with the same direction); add the direction test (Stirrup Spear falls, Pike Pair does not move). Take the nits: bigHitter limited to ground melee for the Epic and Legendary arms (or a recorded reason), tests for the three untested branches, the report's parity line dated and rerun for push 20, the counters.ts header and docstring. Do this together with push 19's FIX items, one push, READY when both are done.
+
+## merge15 push 21 (df4666a1, code 8ea981c5) (REVIEW-M15, orchestrator's local review, 2026-12-26): FIX
+
+I checked 8032f81b..df4666a1 on origin/merge15: 8ea981c5 (the code), 08a5bcb8 (decisions) and df4666a1 (the report). I checked them on a trial merge of df4666a1 into origin/main-ipy06f e5565853.
+
+**Merging.** One conflict: `docs/decisions.md`, two appended sections. I kept both (every line of each side is in the result). Nothing else conflicts.
+
+**src/ai.** This push touches no file under `src/`. Its diff is `tools/` and `docs/` only. The trial merge brings in push 20's `src/ai` changes from under it, which are reviewed separately and not judged here.
+
+**What holds.**
+
+- **FIX 1 (the proxies keep other ages) is fixed.**
+  - I dumped every age's whole loadout for all three proxies on `contentFor({ signatures: 2, merge15: true, shogun: true })` and compared it with the baseline plan. `draw_hold` and `spot_ball` differ only in `shogun`. Stone, Bronze, Medieval, Gunpowder, Industrial, Modern and Future are identical to the baseline. `mono_draw`'s plan equals the baseline in every age, the Samurai Age included (the baseline already fields the Foot Samurai; the mono rule does the rest).
+  - The new test covers every age of the content, which contains every age of `SHOGUN_FORMATS` and `standard` (it asserts that). I put push 19's behaviour back two ways: `spot_ball` without the spotter guard, and `draw_hold` without the First Cut guard. Each turned the test red (`spot_ball stone`, `draw_hold stone`). I restored the file.
+  - **The re-measured rows are real.** I reran `short.bronze` at 100 matches a row: `draw_hold` 51.0%, `spot_ball` 71.0%, `flag_ball` 40.0%, `longrange_ball` 86.0%. Every number matches the report. The gates read as the report says: `draw_hold` fails ≤ 45% and its control row (51.0 against 40.0 + 2), `spot_ball` fails ≤ 45% and passes its control row (71.0 against 86.0 + 2). I did not rerun `short.medieval` or `standard`.
+- **FIX 3 (the guards) is fixed.** I broke the code and ran the two test files each time, then restored every file (`git status` clean afterwards):
+  - Removing `&& !pending.some((q) => q.side === side)` from `gone()`: "does not count a side as wiped while its group is still to come" fails.
+  - Replacing the verdict's `pointsBp >= BAIT_GAIN_MIN_BP ? 'pass' : 'fail'` with `'pass'`: "passes at 15 points and fails just under" fails. Changing `>=` to `>` fails the same test.
+  - Removing the `invalid` branch fails the control-arm test. Removing the `inert` branch fails three tests.
+  - Removing the end-of-run fielding of pending groups fails "counts a group still to come at the end with its full HP".
+- **The verdict is integer bp.** `baitVerdict` takes the arms' truncated mean scores (integers) and compares `pointsBp` with 1500. Cuts are summed, not averaged. The only division by 100 is in the info row's text.
+- **The sanity test's claim holds.** In the check's own set-up, the Pike Pair alone loses to the four samurai in all 12 seeds (score 443 to 532 bp, the samurai keep 89.4% to 91.1% of their HP). The test covers seeds 1 to 3.
+- **The bait check's numbers are honest.** `baitCheck` on the Samurai build: bait arm 7284 bp, plain arm 5185 bp, with the cut and with `draw.off` alike, gain 2099 bp, points 0, verdict `inert`, 0 cuts. That is the report's "72.8% against 51.9%" and "+21.0 points". One check takes about 0.23 s on a quiet machine.
+- **Determinism.** Two `exploits --signatures 2 --shogun` runs with the same seeds (`short.bronze`, 10 matches, `draw_hold`, `spot_ball`, `mono_draw`) give identical JSON apart from `createdAt` and `durationMs`. `baitCheck` run twice gives identical output. No `Math.random`, `Date` or clock reads in the new code.
+- **The nits.**
+  1. The `focus_wall` docblock is back above `focusWallPlan`. Done.
+  2. `exploits --shogun` prints `info.shogun.bait`. I saw it in my 100-match run: "inert: gain +21.0 with the cut, +21.0 without (+0.0 points; cuts 0)". It joins only when a Samurai proxy runs and the content has a First Cut troop (tested). Done.
+  3. Points in integer bp, compared to 1500. Done.
+  4. Cuts in the `draw.off` arms make the check `invalid`. Done.
+  5. A group still to come when the run ends is fielded with its full HP. Done and tested.
+  6. `delayMs` is documented. Done.
+  7. The decisions entry says the control rows compare whole wars, and the weights it quotes are right (`spot_ball` `[1, 3, 0, 1, 1, 3, 3]` against `longrange_ball` `[1, 3, 1, 1, 2, 0, 3]` differ too). Done.
+  8. The Summary no longer calls the bait check measured. Done.
+- **Gates on the trial merge** (every mutation restored, probe files removed):
+  - `npm run typecheck`: both configs exit 0. `npx eslint .`: exit 0, clean.
+  - `vitest run tools/test src/content` at load 23 on 4 cores: 81 files, 1604 of 1608 tests passed. The 4 failures were 5-second timeouts: `driver`, `mint.switch`, `counters` and the new info-row test in `shogunProxies` (5333 ms, see nit 2). All four files pass alone with `--testTimeout=60000` (34 tests).
+  - The full suite once, with `--testTimeout=60000`, at load 20 to 24 on 4 cores: 594 files (592 passed, 1 skipped, 1 failed), 11,565 tests passed, 3 skipped, 1 failed. The one failure was `src/sim/test/perf.test.ts`'s wall-clock budget (1717 ms against 1500). It passes alone at load 8. The push changes no file under `src/`, so this is the machine. My count is 2 tests above the report's 11,564 because my base, origin/main-ipy06f e5565853, is newer than the builder's.
+  - The live content hash and the drop pins are unchanged: live 7261ed9b, drop 1 d20a3fe7, drop 2 30643b66, merged drop 2 49d39cb0 (`shogun.test.ts`, `merge15.test.ts` and `signatures.drop3.test.ts` passed). The push changes no file under `src/`, so no golden can move.
+
+### FIX 1: the bait arm still does not make the samurai fight the bait; the Heavy reaches them first in every seed (S2)
+
+- **Where.** `baitArmSetup` (`tools/signatures/firstCut.ts:96`) with `BAIT_GAP_MS` (line 35); the module docstring (lines 4 to 8: "the samurai meet the cheap pair first and spend their cuts on it, and the Heavy meets drawn blades"); the decisions entry "Item 15 phase 4a-4b, corrected", bullet "The bait check's set-up" ("so in the bait arm they fight the Pike Pair first"); the push 21 report's FIX 2 line (`docs/reports/cloud-merge15.md:634`, "so they meet the Pike Pair first in the bait arm"); the sanity test at `tools/test/shogunFirstCut.test.ts:47`.
+- **Problem.**
+  - Unheld, the Pike Pair (range 70) stops at its own reach and pokes. The Stirrup Spear, spawned 1.5 s later at the same `p`, walks on past the halted pikes, and its wider body reaches the samurai first. So in the bait arm the samurai open on the Heavy, just as in the plain arm.
+  - Once the cut fires, three of the four samurai would spend their cut on the Heavy in the bait arm too. The only cut the bait takes is through the catch rule (4.2 rule 4), one samurai a seed. The bait arm's gain would then come from timing (it is already 21 points with the cut off), and the check would again judge something other than the First Cut's counterplay, which is what push 19's FIX 2 asked to stop.
+  - The docstring, the decisions entry and the report say the opposite of what the set-up does.
+- **Evidence.** I probed the arms with a copy of `runLane` that only adds an event hook (its results are identical to `runLane`'s), seeds 1 to 12, reading the samurai's `attackStarted` events:
+  - Bait arm at 1.5 s: the samurai's first swing is at tick 150, at the Stirrup Spear, in 12 of 12 seeds. In seed 1 they never swing at the Pike Pair in the whole 444-tick run.
+  - Seed 1 trace: the pikes start attacking at tick 139 from x 854. At tick 150 the samurai's first target is the Spear at x 848, although the pikes stand nearer by centre (target choice uses edge distance, and the mounted Heavy is wider).
+  - Per samurai (48 = 12 seeds x 4): 36 would open on the Heavy, 12 are hit by a pike first (a catch), 0 open on the Pike Pair.
+  - The plain arm opens on the Spear at tick 133 in every seed, as it should.
+  - With push 19's 2 s gap, the first swing goes to the Pike Pair at tick 151 in 12 of 12 seeds (24 samurai open on the pikes, 12 on the Heavy, 12 are caught). The same holds at 2.5, 3 and 4 s. So at 1.5 s the order is decided by one tick (the Spear at 150 against the pikes at 151), and a small speed change would flip it either way without any test noticing.
+  - The sanity test passes, but it shows only that the samurai beat the pikes alone, not that they meet them first with the Heavy behind.
+- **Fix.**
+  - Make the bait arm's samurai open on the bait. Two ways that fit 4.10: read "a Pike Pair 1.5 s ahead of a Stirrup Spear" as arrival, so the Heavy reaches the samurai about 1.5 s after the Pike Pair engages (a later spawn, or a `p` further back); or use a spawn gap that works (2 s does in every seed here) and record in decisions.md why it is not 1.5 s. Keep `cut_bait` on the same constant either way.
+  - Pin it with a test: in the bait arm the samurai's first swing targets the bait in every seed, and in the plain arm it targets the Heavy. For example, let `LaneRun` record each side's first target card. Without such a test, a one-tick race can flip silently.
+  - Correct the docstring, the decisions entry and the report line so they say what the set-up does, and re-measure the inert gain.
+
+### Nits
+
+1. **The FIX 1 test compares only `.units` in the other ages.** Comparing the whole loadout costs nothing and would catch a changed weight or extra field too. I compared whole loadouts; they are identical today.
+2. **The info-row test runs the full 12-seed bait check** (48 lane runs plus the `draw.off` compile). At load 23 it took 5.3 s and timed out at the 5-second default in my `tools/test` run (it passes alone). Let `baitInfoCheck` take a seed count, or give that test a longer timeout.
+3. **"Every other age plays the baseline plan unchanged" is true of the cards, not of the play.** In those ages `draw_hold` still trains with its own weights, `[3, 1, 0, 3, 1, 4, 0]`, so it never trains the baseline's Heavy (the third slot, the Heavy in every age: the War Chariot, the Destrier Knight, the Cuirassier), and `spot_ball` likewise (`[1, 3, 0, ...]`). The decisions entry covers this for the control rows ("compare whole wars"). The `drawPlan` docblock's "reads the Samurai Age's build against the baseline elsewhere" overstates it a little; say "the baseline cards with this proxy's weights".
+4. **The report's other claims hold.** The push 21 table matches my `short.bronze` rerun, the mutation claims hold (I repeated both and more), the test counts match (23 in the two touched files), and the bait check's "inert" reading and numbers are right. Only the FIX 2 line is wrong (FIX 1 above).
+
+### Verification (orchestrator, adversarial verifier)
+FIX 1 CONFIRMED: at 1500 ms no Foot Samurai swings at the Pike Pair in any of the 12 bait-arm runs; all 48 open on the Stirrup Spear (36 untouched, 12 after a pike hit). The threshold is narrow: 1550 and 1600 ms still open on the Spear, 1750 ms and up open on the pikes in 12 of 12 seeds.
+
+### Orchestrator (2026-12-27)
+FIX 1 as written: make the bait arm's samurai open on the bait with margin (read 4.10's 1.5 s as arrival time, or a gap well clear of the threshold such as 2.5 s, reason recorded), keep cut_bait on the same constant, add the first-target test for both arms in every seed, correct the docstring, decisions and report, re-measure. Take the nits (whole-loadout compare, a seed count or longer timeout for the info-row test, the drawPlan docblock wording). Ship it with push 20's FIX (the ready weight) in one push.
