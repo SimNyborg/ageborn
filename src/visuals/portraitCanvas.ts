@@ -1,12 +1,25 @@
 /**
- * The canvases a portrait draws on. A long list's hundreds of 48 px previews each made two canvases and contexts (about
- * a quarter of the page's JavaScript while a slow phone scrolled the Collection); a portrait draws and encodes in one
- * go, so portraits up to {@link SCRATCH_PORTRAIT_PX} share one pair of scratch canvases for the page (the drawn
- * picture and a team layer). A larger portrait gets fresh ones.
+ * The canvases a portrait draws on. A portrait draws and encodes in one go (`toDataURL`), so it never needs a canvas of
+ * its own: every portrait draws on the page's scratch canvases, a pair (the drawn picture and a team layer) per size,
+ * the {@link SCRATCH_SIZES_KEPT} sizes used last kept.
+ *
+ * - **No canvas per portrait** (album-crash, 2026-12-27). A full size used to get a fresh pair, left to the garbage
+ *   collector: one pass over the Card Album's age chips made about 420 canvases at 1280 x 720, and WebKit, which counts
+ *   a canvas's pixels late in its collector's planning, held them until memory pressure (CI's WebKit content process
+ *   grew about 130 MB a visit to 2.4-2.6 GB, where Chromium stayed level). Its Skia painting also had to make and later
+ *   free a GPU surface for each one on the main thread, where CI's WebKit crashed with no GL context current.
+ * - **A CPU-backed context** (`willReadFrequently`, as the menus' sprite strips, `spriteStripDraw.ts` `CPU_2D`): a
+ *   portrait is a few blits and one PNG encode, which reads every pixel back; on a GPU canvas that is a readback per
+ *   portrait and GPU resources that live until the canvas is collected.
+ *
+ * The scratch pair of a size is the caller's until it returns: draw and encode without awaiting in between.
  */
 
-/** Up to this size (px) a portrait draws on the page's scratch canvases. */
-export const SCRATCH_PORTRAIT_PX = 64;
+/** How many portrait sizes keep their scratch pair (a list uses two: its previews and its full size). */
+export const SCRATCH_SIZES_KEPT = 4;
+
+/** The 2D context a portrait draws with: CPU-backed, since each portrait ends in a full readback (its PNG encode). */
+export const PORTRAIT_2D: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
 export interface PortraitCanvas {
   canvas: HTMLCanvasElement;
@@ -18,7 +31,13 @@ interface Scratch extends PortraitCanvas {
   doc: Document;
 }
 
-const scratches: Partial<Record<'main' | 'team', Scratch>> = {};
+/** The scratch canvases by size and role, the most recently used size last. */
+const scratches = new Map<number, Partial<Record<'main' | 'team', Scratch>>>();
+
+/** Lets a scratch canvas's pixels go now rather than when it is collected. */
+function release(s: Scratch | undefined): void {
+  if (s) s.canvas.width = s.canvas.height = 0;
+}
 
 /**
  * A blank canvas of `size` px for one portrait, or null without a 2D context. Setting a scratch canvas's size, even to
@@ -27,8 +46,22 @@ const scratches: Partial<Record<'main' | 'team', Scratch>> = {};
  * draw and encode without awaiting in between.
  */
 export function portraitCanvas(role: 'main' | 'team', size: number): PortraitCanvas | null {
-  const shared = size <= SCRATCH_PORTRAIT_PX;
-  const s = shared ? scratches[role] : undefined;
+  let pair = scratches.get(size);
+  if (pair) {
+    // most recently used last
+    scratches.delete(size);
+    scratches.set(size, pair);
+  } else {
+    pair = {};
+    scratches.set(size, pair);
+    while (scratches.size > SCRATCH_SIZES_KEPT) {
+      const [oldest, gone] = scratches.entries().next().value as [number, Partial<Record<'main' | 'team', Scratch>>];
+      scratches.delete(oldest);
+      release(gone.main);
+      release(gone.team);
+    }
+  }
+  const s = pair[role];
   if (s && s.doc === document) {
     s.canvas.width = size;
     s.canvas.height = size;
@@ -37,17 +70,17 @@ export function portraitCanvas(role: 'main' | 'team', size: number): PortraitCan
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', PORTRAIT_2D);
   if (!ctx) return null;
-  if (shared) scratches[role] = { canvas, ctx, doc: document };
+  pair[role] = { canvas, ctx, doc: document };
   return { canvas, ctx };
 }
 
 /** Lets the scratch canvases go (the page is going away: the provider's `releaseAll`). */
 export function forgetPortraitCanvases(): void {
-  for (const role of ['main', 'team'] as const) {
-    const s = scratches[role];
-    if (s) s.canvas.width = s.canvas.height = 0;
-    delete scratches[role];
+  for (const pair of scratches.values()) {
+    release(pair.main);
+    release(pair.team);
   }
+  scratches.clear();
 }

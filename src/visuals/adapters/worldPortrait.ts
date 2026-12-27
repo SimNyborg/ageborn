@@ -17,6 +17,7 @@
  * cannot be read (the caller then draws the procedural portrait).
  */
 import type { AgeId, Foil } from '@/contracts/ids';
+import { portraitCanvas } from '../portraitCanvas';
 import { drawPortraitPlate, foilFrame } from '../portraits';
 import { imageLedger } from '../textureMemory';
 
@@ -207,11 +208,10 @@ export async function renderWorldPortrait(o: WorldPortraitOptions): Promise<stri
   if (!bounds) return null;
   const { x0, y0, x1, y1 } = bounds;
   const { size } = o;
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
+  // the page's scratch canvases (`portraitCanvas.ts`): from here on it draws and encodes without awaiting
+  const main = portraitCanvas('main', size);
+  if (!main) return null;
+  const { canvas: c, ctx } = main;
   if (o.plate) drawPortraitPlate(ctx, age, size);
   const inner = size * (o.plate ? (o.foil === 'none' ? 0.8 : 0.7) : 0.96);
   const k = Math.min(inner / (x1 - x0), inner / (y1 - y0));
@@ -234,13 +234,12 @@ export async function renderWorldPortrait(o: WorldPortraitOptions): Promise<stri
   };
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  const tint = document.createElement('canvas');
-  tint.width = size;
-  tint.height = size;
-  const tc = tint.getContext('2d');
+  const layer = portraitCanvas('team', size);
+  const tint = layer?.canvas;
+  const tc = layer?.ctx;
   // frame × colour (multiply), clipped back to the frame's own alpha, drawn onto the portrait
   const multiplied = (f: SheetFrame, color: number): void => {
-    if (!tc) return;
+    if (!tc || !tint) return;
     tc.globalCompositeOperation = 'source-over';
     tc.clearRect(0, 0, size, size);
     tc.imageSmoothingQuality = 'high';

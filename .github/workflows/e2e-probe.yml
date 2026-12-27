@@ -31,18 +31,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - project: webkit
-            grep: 'canvas stress'
-            repeat: '6'
-          - project: chromium
-            grep: 'canvas stress'
-            repeat: '1'
+          - { name: webkit-base, project: webkit, src: base, grep: 'portrait hashes|album memory probe visits', repeat: '2' }
+          - { name: webkit-fix, project: webkit, src: fix, grep: 'portrait hashes|album memory probe visits', repeat: '2' }
+          - { name: chromium-fix, project: chromium, src: fix, grep: 'portrait hashes|album memory probe visits', repeat: '1' }
+          - { name: webkit-fix-album, project: webkit, src: fix, grep: 'age-chip jump|troop portraits drawn', repeat: '10' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
+      - name: The game's code before the fix (the branch point), for the comparison jobs
+        if: matrix.src == 'base'
+        run: git fetch --depth=1 origin 6f5bd1ed570363428350ae6ea01c527d1e0ad542 && git checkout FETCH_HEAD -- src && git status --short | head
       - run: npx playwright install --with-deps chromium webkit
       - name: Core dumps and gdb
         run: |
@@ -92,7 +93,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: album-crash-${{ matrix.project }}
+          name: album-crash-${{ matrix.name }}
           path: |
             /tmp/mem-sampler.log
             /tmp/cores-mid/**

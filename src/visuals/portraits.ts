@@ -115,7 +115,7 @@ export function drawPortrait(ctx: Ctx, o: PortraitOptions): void {
 
 export function renderPortrait(o: PortraitOptions): string {
   if (typeof document === 'undefined') return '';
-  // a list's previews (a power's vignette) share the page's scratch canvas (`portraitCanvas.ts`)
+  // every portrait draws on the page's scratch canvas of its size (`portraitCanvas.ts`)
   const drawn = portraitCanvas('main', o.size);
   if (!drawn) return '';
   drawPortrait(drawn.ctx, o);
