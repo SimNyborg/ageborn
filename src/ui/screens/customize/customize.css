@@ -2129,7 +2129,7 @@ button.cos-qwheel__slot:active .cos-qb__body {
   z-index: 3;
   padding: 0 7px;
   border: 2px solid var(--ui-ink);
-  border-radius: 99px;
+  border-radius: var(--ui-r-tag);
   background: var(--ui-new);
   color: var(--ui-ink);
   font-size: 11px;

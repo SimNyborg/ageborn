@@ -587,7 +587,7 @@
   z-index: 3;
   padding: 0 7px;
   border: 2px solid var(--ui-ink);
-  border-radius: 99px;
+  border-radius: var(--ui-r-tag);
   /* the one New label (item 55 ui-11; theme.css --ui-new): paper inside the ink rim */
   background: var(--ui-new);
   color: var(--ui-ink);

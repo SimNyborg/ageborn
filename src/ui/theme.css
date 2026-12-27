@@ -160,6 +160,8 @@
   --ui-s5: 24px;
   --ui-s6: 32px;
   --ui-s7: 48px;
+  /* A tag's corner: the kit's tags and every New label (card tiles, Customize and General tiles, Home's Unlocked). */
+  --ui-r-tag: 6px;
   --ui-r-sm: 8px;
   --ui-r-md: 12px;
   --ui-r-lg: 16px;
@@ -1411,7 +1413,7 @@ button.ui-chip {
   align-items: center;
   height: calc(var(--ui-lh-tag) + 4px);
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--ui-r-tag);
   background: var(--ui-surface-3);
   color: var(--ui-text);
   font-size: var(--ui-fs-tag);
