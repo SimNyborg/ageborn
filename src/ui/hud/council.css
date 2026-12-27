@@ -169,12 +169,16 @@
   opacity: 0;
 }
 
-/* On the button's outer shoulder, the mirror of Evolve's E on its own (hud.css), so the twin buttons' keys match and
-   the green "upgrade ready" dot keeps the top-right shoulder to itself (on that shoulder the G covered 8-12 px of the
-   dot's 18, R5-FIX review nit). */
+/* On the button's outer rim, half across the ring like a tray card's number on the card's edge, 3 px above the label
+   (or the research time, on the same line). Each shoulder already holds a tag: the green "upgrade ready" dot the top
+   right (there the G covered 8-12 px of the dot's 18, R5-FIX review nit) and the underdog sale tag the top left at
+   desktop heights (there the G sat inside it and "−20%" read "−G%", R5 delta review), which it now clears by 8 px. On
+   a notched iPhone it sits below the sensor housing (`--hud-notch` in hud.css: the housing ends at most 40 px below the
+   tray's top edge; the G starts 56 px or more below it). */
 .hud-cbtn .hud-key {
-  top: -6px;
-  left: 2px;
+  top: auto;
+  bottom: 18px;
+  left: -4px;
 }
 
 .hud-cbtn.is-denied .hud-cbtn-ring {
