@@ -45,9 +45,15 @@ export const SHOGUN_MIN_DROP = 2;
  */
 export const WINDOW_XP_8: readonly number[] = [620, 1200, 1350, 1500, 1600, 1650, 1700];
 
-/** The AI Commanders' names of the age (5.5). The copy pass adds two given names from its sourced lists. */
+/**
+ * The AI Commanders' names of the age (5.5). The copy pass (phase 4, decisions "Item 15 copy pass") added Zenbei, a
+ * commoner man's -bei name in place of Gonbei (common in Issendai's Edo merchant data of the 1820s; the -bei form is
+ * attested in the period, but Issendai has no men's list for it), and Masa, from Issendai's Azuchi-Momoyama women's
+ * list (1568-1600), in place of Tome. Kame and Haru are on that list; Ume is on the early-Edo list (the
+ * Azuchi-Momoyama list spells it Mume).
+ */
 export const SHOGUN_COMMANDERS = {
-  given: ['Kihei', 'Jiro', 'Saburo', 'Yohei', 'Kichibei', 'Ume', 'Kame', 'Haru'],
+  given: ['Kihei', 'Jiro', 'Saburo', 'Yohei', 'Kichibei', 'Zenbei', 'Ume', 'Kame', 'Haru', 'Masa'],
   surnames: ['Saltboiler', 'Strawplaiter', 'Inkgrinder', 'Stonestacker', 'Cordtwister', 'Flagstitcher', 'Kilnstoker', 'Tilelayer', 'Ricepounder', 'Bowstringer'],
 } as const;
 

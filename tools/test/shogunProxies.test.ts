@@ -122,13 +122,30 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     const b = baitCheck(sh, 2);
     expect(b?.cutBaitVerdict).toBe('inert');
     expect(row?.value).toContain(`cut_bait inert: the charger's side scores ${bpPctText(b?.cutBaitBp ?? -1)}% in the bait arm`);
+    // the row is baitRowValue's text, not a copy of it (push 27 nit 1)
+    expect(b).not.toBeNull();
+    if (b) expect(row?.value).toBe(baitRowValue(b));
     expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
     expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
   });
 
   it('prints cut_bait\'s own verdict and score beside the gain\'s, truncated', () => {
     const arm = (scoreBp: number, cuts: number) => ({ scoreBp, cuts });
+    // A synthetic pair the code cannot produce (cut_bait passes at 5,999 bp, under its 6,000 bar): it only shows that
+    // the row prints the two verdicts it is given, each from its own field (push 27 nit 4).
     const b = { verdict: 'fail' as const, gainOnBp: 1000, gainOffBp: 1000, pointsBp: 0, on: { bait: arm(5999, 8), plain: arm(5000, 4) }, cutBaitVerdict: 'pass' as const, cutBaitBp: 5999 };
     expect(baitRowValue(b)).toBe("fail: gain +10.0 with the cut, +10.0 without (+0.0 points; cuts 12); cut_bait pass: the charger's side scores 59.9% in the bait arm");
+  });
+
+  it('truncates the gain\'s points, so a gain just under 15 points never prints as 15 (push 27 nit 3)', () => {
+    const arm = (scoreBp: number, cuts: number) => ({ scoreBp, cuts });
+    const row = (pointsBp: number): string =>
+      baitRowValue({ verdict: 'fail', gainOnBp: 1499 + pointsBp, gainOffBp: 1499, pointsBp, on: { bait: arm(6000, 1), plain: arm(5000, 1) }, cutBaitVerdict: 'pass', cutBaitBp: 6000 });
+    expect(row(1499)).toContain('(+14.9 points;');
+    expect(row(1496)).toContain('(+14.9 points;');
+    expect(row(1500)).toContain('(+15.0 points;');
+    expect(row(-5)).toContain('(+0.0 points;');
+    expect(row(-150)).toContain('(-1.5 points;');
+    expect(row(1499)).toContain('gain +29.9 with the cut, +14.9 without');
   });
 });

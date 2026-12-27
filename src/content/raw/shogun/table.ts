@@ -131,11 +131,15 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     signature: sig('gate_mallet', 'shatter', ['teppo_gunner', 'naginata_sweeper', 'lineage_reciter']),
   }),
   unit({
-    // Pierce 2 within 60 lu on a ranged Anti-heavy (ranged Anti-heavy mods, armored first, Brace); hits air (1.2)
+    // Pierce 2 within 60 lu on a ranged Anti-heavy (ranged Anti-heavy mods, armored first, Brace); hits air (1.2).
+    // Phase 4e's first tuning pass (decisions, "Item 15 phase 4e"): 280 HP and 55 per 2.0 s (was 180 and 40 per
+    // 2.6 s), paid for with range 200 (was 230), so the bows outrange it; the age's lane gate (G8) needs the starter
+    // Anti-heavy to win against mono Heavy with Tall Grass in the Heavy's kit. Both numbers sit on a breakpoint: 55
+    // (27 to light) fells a Foot Samurai in nine shots, not ten, and 280 takes eleven of its hits, not ten.
     id: 'teppo_gunner', rarity: 'rare', role: 'antiArmor', group: 'antiArmor', starter: true,
-    cost: 100, trainMs: 2500, pop: 4, hp: 180, speed: 65, size: 'medium', tags: [...LIGHT_RANGED],
+    cost: 100, trainMs: 2500, pop: 4, hp: 280, speed: 65, size: 'medium', tags: [...LIGHT_RANGED],
     attacks: [
-      shot(40, 2600, 230, 'bullet', 'shot_musket', {
+      shot(55, 2000, 200, 'bullet', 'shot_musket', {
         hitsAir: true, projectile: { speed: 1500, visualId: 'proj.musket' }, pierce: { count: 2, length: 60 }, mods: damageMods.rangedAntiArmor, priority: 'armored',
       }),
     ],
@@ -334,11 +338,12 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     sfx: 'pw_bell',
   }),
   power({
-    // Starter. Three ready Foot Samurai at your Foot Samurai level rise from the grass 150 lu beyond the enemy's
-    // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty
+    // Starter. Two ready Foot Samurai at your Foot Samurai level rise from the grass 150 lu beyond the enemy's
+    // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. Two, not 3.3's three (phase 4e's
+    // first tuning pass): melee bodies dropped behind a line of shooters decided the age's lane gate (G8)
     id: 'tall_grass', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
     source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
-    effect: { kind: 'paradrop', card: 'foot_samurai', count: 3, beyondFront: 150, fallbackP: 1000 },
+    effect: { kind: 'paradrop', card: 'foot_samurai', count: 2, beyondFront: 150, fallbackP: 1000 },
     sfx: 'pw_paratroop',
   }),
   power({

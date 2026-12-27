@@ -6698,3 +6698,82 @@ run deploying the candidate live) and some minors.
   (pre-existing); the motion minors (fling lift, baked dust beads, the Bulldozer's parked look, the Friar's last frame
   3 lu high), which go to the motion builders; the album memory growth (under investigation elsewhere); the unreleased
   Samurai tables in the inert drops chunk.
+
+## Item 15 phase 4e: the first tuning pass, the copy pass and SIM-C3 (MERGE15; 2026-12-27)
+
+Behind `SHOGUN_LIVE`; the live, drop-1, drop-2 and merged content hashes do not move. Measured on
+`contentFor({ signatures: 2, merge15: true, shogun: true })` with the cut inert (SIM-C3 has not started). Rows were
+picked where the cut can only make things worse for the counter side, or does not act at all.
+
+- **Push 27's optional nits.** The bait, `cut_charge` and `cut_brace` info rows are each one pure text function
+  (`baitRowValue`, `cutChargeRowValue`, `cutBraceRowValue`), and each info-row test asserts that the row equals the
+  function's text over the scenario's own result. The bait row's points are truncated like the shares, so 1,496-1,499
+  bp print +14.9, not the 15-point bar. A comment explains that the synthetic pass at 5,999 bp is an impossible pair.
+  Not pinnable while the cut is inert: M16h (`cutCharge` overriding `judgeCutCharge`'s verdict with a per-swing
+  reading), since both read `inert`.
+- **G8, the age's lane gate, was the largest failure.** In `w1.shogun` (40 matches), mono Heavy won 70% against
+  tier VII (bar ≤ 35%) and mono Anti-heavy won 0% against mono Heavy (bar ≥ 70%); every other age passes both rows.
+  Two causes, found by tracing matches and patching one number at a time:
+  - **Tall Grass.** The three ready Foot Samurai land 150 lu behind the enemy front. Against the Teppo Gunner, a
+    light shooter that deals half damage to light troops, they kill the line from behind. With one samurai, mono Heavy
+    against tier VII falls from 70% to 15%, and a Naginata Sweeper version of the lane wins 40 of 40.
+  - **The Teppo Gunner.** Even with one samurai, the 180 HP, 40 per 2.6 s Teppo still won 0 of 40. Its damage to
+    armored per second was 0.05 of the Stirrup Spear's HP; the other ranged Anti-heavies have about 0.116 (Harpoon
+    Gunner, Bazooka Trooper).
+  - **The numbers kept.** Tall Grass drops **two** Foot Samurai. The Teppo Gunner gets **280 HP and 55 per 2.0 s, at
+    range 200** (was 180 HP, 40 per 2.6 s, range 230). The 2.0 s interval is the Wall Gunner's, the template 1.2 names.
+    The range is the Bazooka Trooper's (200) and the Harpoon Gunner's (210), so the bows (235) outrange the matchlock.
+    That keeps the Whistle Archer's named-counter cell above 60: at range 230 a version strong enough for the lane
+    gate dropped it to 38-49%. Both numbers sit on breakpoints: 55 deals 27 to light troops, so nine shots fell a
+    Foot Samurai, not ten; 280 HP takes eleven of its hits, not ten. The lane gate showed how much a breakpoint matters:
+    52 damage and 270 HP won 30%, and 55 and 280 won 92.5%.
+  - **Measured on the regenerated matrix, 80 matches:** mono Heavy 27.5% and 28.1% against tier VII (the two rows) and mono
+    Anti-heavy 92.5% against mono Heavy. Static G8 holds: the Stirrup Spear scores 80.0% against the Foot Samurai and
+    the Gate Mallet 71.6%. These are upper bounds until the cut fires.
+  - **What it costs.** The Teppo is now above its template: Harpoon Gunner-class HP and about the Grenadier's damage
+    per second, a whole age earlier. It beats the age's armored melee 83-91% at equal gold, about the Pikeman's 85.8%
+    against the Destrier Knight. G4 gains two pairs above 0.92: the Stirrup Spear and the Banner Taker (0.936), and
+    the Lineage Reciter and the Banner Taker (0.921). A lower legendary multiplier on the Teppo removes only the second
+    pair. Left for the second pass with the G7 power rows, where Tall Grass at two still has to be measured against its
+    slot.
+- **G2: 52 of 58 rows pass** (50 before). The Castle Lord's and the Banner Taker's Teppo rows now pass. Of the six
+  rows that still fail, four cannot be fixed by tuning numbers:
+  - **`cut_shoot` (the Whistle Archer 32.4%, the Pot Lobber 44.0%).** Wide changes move them by 3-5 points (Foot
+    Samurai HP 240 → 210, damage 27 → 25, the archer's damage +13% or interval 1.4 s, the Lobber's damage +24%). No
+    age has a ranged Common that beats its own Infantry Common behind a screen (the one `front` pass of this kind is
+    Gunpowder's Coehorn Crew, a long-range Rare). The cut only strengthens the samurai. So the named counters, or the
+    scenario, need a design ruling, not numbers.
+  - **The Pike Pair against both Heavies (28.0% and 28.7% in the matrix).** The age's reach Common hits first with six
+    bodies at equal gold. HP 140 → 110 or damage 17 → 15 moves the cells at most 16 points, and a larger cut breaks
+    the Pike Pair's own job against the Foot Samurai. This is a design point about the Reach family on a Common, not a
+    number.
+  - **Left as they were:** the Rice Steward against the Pot Lobber (31.7%; the Lobber at 40 damage reaches 86.5% but
+    leaves the Whistle Archer at 60.4% against it, so a second-pass candidate) and the Castle Lord against the Gate
+    Mallet (34.1%, Overrun's plain matchup, PLAN-2 8.1 item 11).
+- **`cut_charge`'s "the Heavy still wins at equal gold" cannot hold in any age.** Five Heavies at full run-up into
+  fifteen held Infantry at the flag: the Stirrup Spear scores 40.4%, the Destrier Knight 21.3% (Footmen), the
+  Cuirassier 25.6% (Corsairs), the Gate Mallet 33.1%. A held blob of Infantry beats a charge at equal gold everywhere,
+  and the Spear already does best. Raising the Spear to win it would undo G8. The bar needs a ruling, for example "the
+  Heavy's share with the cut within N points of its share without", or a set-up in a line. Until then it reads `inert`.
+- **The copy pass (5.2, 5.5).**
+  - **Commander given names:** **Zenbei** (in place of Gonbei) and **Masa** (in place of Tome). Ume, Kame and Haru
+    stay. Masa is on Issendai's Azuchi-Momoyama women's list (1568-1600), as are Kame and Haru. That list spells the
+    plum name Mume; Ume is on the early-Edo list, so it stays under 5.5's rule. Issendai has no men's list for the
+    period. Zenbei is common in its 1820s Edo merchant data (26 entries), and the -bei form is attested in the period
+    (Nakamura Chōbei, 1582). Rokubei and Kyuemon were the next choices. Ichibei was rejected as a Bleach character.
+    The longest name stays 21 letters with the space.
+  - **Limits.** This session's network blocks issendai.com, so these list facts come from web-search extracts of the
+    pages, not the pages themselves. Someone should check the two women's lists by eye before the switch-on.
+  - **The web checks of the drafted names** (every troop, turret, power, fort, scene, base, skin and level name, the
+    General and the ten surnames) found no clash that needs a rename. The echoes, kept and listed for the owner:
+    - **Tall Grass:** the Pokémon term; Pokémon UNITE uses it for hiding.
+    - **War Kite:** the exact name of the Chinese air unit in *Empires: Dawn of the Modern World* (2003).
+    - **Paid in Rice:** near Assassin's Creed Shadows' quest "The Price of Rice".
+    - **Banner Taker:** near Age of Empires IV's Bannerman units.
+    - **Tenshu:** a tabletop terrain product.
+    - **Scarecrow:** a small itch.io game, "Scarecrow Samurai".
+    - Naginata Sweeper is confirmed unused. Several names were checked in grouped queries, and no Japanese-language
+      or trademark search was made.
+- **SIM-C3** (the Draw sim kind) has no request, track or brief. Its preconditions hold on `main-ipy06f`: M0's slots
+  and the `draw` contract, and SIM-A3's and SIM-B3's modules (K3a, K3b). `docs/requests/item15-sim-c3-draw.md` asks
+  the orchestrator to start it, or to give it to this branch as a separate WP2 job, and lists what waits on it.
