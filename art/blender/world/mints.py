@@ -1538,7 +1538,234 @@ SM_KINDS = {I_IRON: "iron", I_IRON_LT: "iron", I_IRON_DK: "iron", I_STEEL: "iron
 LW.opt_in(STAMP_MILL, SM_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE, STAMP_MILL]
+# ================================================================================== Modern: the Bank Vault
+# A squat concrete bank with a stepped parapet and two square pillars; its round steel vault door is set in the front,
+# and the door's wheel spins on every payout. The team flag flies on the roof (flag clip); a security camera on the
+# corner pans (idle). Bullion stacks on a steel vault trolley.
+V_CONC = "#A6A39A"
+V_CONC_LT = "#BAB7AE"
+V_CONC_DK = "#86837B"
+V_STEEL = "#A9B0B7"
+V_STEEL_LT = "#C8CFD6"
+V_STEEL_DK = "#6E757D"
+V_GUN = "#4A4E54"
+V_GUN_DK = "#35383D"
+V_BRASS = "#B8A570"
+V_BRASS_HI = "#D6C78E"
+V_CREAM = "#E8E0CC"
+V_EARTH = "#8C7D68"
+V_DARK = "#2E3034"
+V_GLASS = "#8FA8B4"
+V_LAMP = "#F6EFC8"
+V_KHAKI = "#B9AC88"
+V_GRASS = "#7C8A5A"
+V_RED = "#8A5A52"
+
+VAULT_C = (-12.0, -6.6, 15.0)
+CAM_C = (8.0, -7.0, 30.0)
+
+
+def _bank_vault(f):
+    f.add(Geo().blob((0, 0, 0), (42, 18, 2.4), p=2.6), V_EARTH, "body", 0, 3)
+    f.add(Geo().blob((0, 0, 0), (43, 19, 2.0), p=2.6), V_EARTH, "rubble")
+    # the steps and plinth
+    X0, X1, Y0, Y1, H = -38.0, 6.0, -4.0, 16.0, 32.0
+    for k in range(3):
+        f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2 - 1.0 - k * 1.4, 1.0 + k * 1.6),
+                         ((X1 - X0) / 2 + 3.0 - k * 1.0, (Y1 - Y0) / 2 + 3.0 - k * 0.8, 1.0), p=6.0),
+              V_CONC_LT if k % 2 else V_CONC, "body", 0, 3)
+    # the block, banded
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H / 2 + 4.0), ((X1 - X0) / 2, (Y1 - Y0) / 2, H / 2), p=6.0),
+          V_CONC, "body", 0, 3)
+    for z in (12.0, 22.0):
+        f.add(Geo().blob(((X0 + X1) / 2, Y0 - 0.2, z), ((X1 - X0) / 2 + 0.4, 0.5, 0.4), p=4.0)
+              .blob((X1 + 0.2, (Y0 + Y1) / 2, z), (0.5, (Y1 - Y0) / 2 + 0.4, 0.4), p=4.0), V_CONC_DK, "body", 0, 2,
+              outline=0)
+    # the cornice and stepped parapet (they crack and fall first)
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H + 4.6), ((X1 - X0) / 2 + 1.6, (Y1 - Y0) / 2 + 1.6, 1.6), p=6.0),
+          V_CONC_LT, "body", 0, 2)
+    def pediment(fallen):
+        if fallen:
+            g = Geo()
+            rock(g, (8, -14, 2.6), (6.0, 3.4, 2.4), seed=301, jag=0.08, p=4.0)
+            return g, V_CONC_LT
+        return Geo().slab([(-33.0, H + 6.0), (-12.0, H + 16.0), (9.0, H + 6.0)], Y0 - 3.0, 6.0), V_CONC_LT
+    f.breakable(pediment, 2)
+    f.add(Geo().slab([(-29.0, H + 6.8), (-12.0, H + 14.2), (5.0, H + 6.8)], Y0 - 6.2, 0.6), V_CONC_DK, "body", 0, 1,
+          outline=0)
+    f.add(Geo().blob((-12.0, Y0 - 3.0, H + 5.4), (21.6, 3.8, 1.2), p=6.0), V_CONC, "body", 0, 2)
+    f.add(Geo().blob(((X0 + X1) / 2, Y0 - 0.4, H + 1.8), ((X1 - X0) / 2 + 0.6, 0.6, 1.0), p=5.0), None, "body", 0, 1,
+          team=True, outline=0.4)
+    # the gilt device over the vault on the parapet: a gold ingot in a ring
+    f.add(Geo().lathe([(2.6, -0.4), (3.4, -0.4), (3.4, 0.4), (2.6, 0.4)], (-12.0, Y0 - 6.4, H + 9.6),
+                      (-12.0, Y0 - 7.4, H + 9.6), segs=24), V_BRASS_HI, "body", 0, 1, finish="metal", outline=0.3)
+    f.add(Geo().blob((-12.0, Y0 - 6.8, H + 9.6), (1.6, 0.5, 0.9), p=4.0, taper=(1.0, 0.7)), GOLD, "body", 0, 1,
+          finish="metal", outline=0.3)
+    # the two square pillars and their lintel, framing the vault
+    for x, st in ((-27.0, 3), (3.0, 2)):
+        def pillar(fallen, x=x):
+            if fallen:
+                return Geo().blob((x + 10, -14, 3.0), (11.0, 3.2, 3.0), p=5.0, rot=(0, 0, 10)), V_CONC_LT
+            g = Geo().lathe([(0.01, 0), (2.8, 0), (2.6, 1.0), (2.3, 24.0), (2.6, 25.0), (0.01, 25.0)],
+                            (x, Y0 - 3.0, 5.6), None, segs=20)
+            return g, V_CONC_LT
+        f.breakable(pillar, st)
+        f.add(Geo().blob((x, Y0 - 3.0, 4.6), (3.8, 3.4, 1.0), p=6.0), V_CONC_DK, "body", 0, st - 1)
+        f.add(Geo().blob((x, Y0 - 3.0, 31.2), (3.6, 3.4, 0.9), p=6.0), V_CONC_DK, "body", 0, st - 1)
+    f.add(Geo().blob((-12.0, Y0 - 3.0, 33.0), (19.0, 3.4, 1.6), p=6.0), V_CONC_LT, "body", 0, 2)
+    # the vault: a deep round frame in the wall and the great steel door, its bolts and hinge
+    vx, vy, vz = VAULT_C
+    f.add(Geo().lathe([(0.01, 0), (12.6, 0), (12.6, 1.6), (0.01, 1.6)], (vx, vy + 2.4, vz), (vx, vy + 1.4, vz), segs=40),
+          V_DARK, "body", 0, 3, outline=0.5)
+    f.add(Geo().lathe([(10.4, -1.2), (12.8, -1.2), (12.8, 1.2), (10.4, 1.2)], (vx, vy + 1.2, vz), (vx, vy + 0.2, vz),
+                      segs=40), V_STEEL_DK, "body", 0, 3, finish="metal", outline=0.5)
+    f.add(Geo().lathe([(0.01, 0), (9.6, 0), (10.2, 0.8), (10.2, 2.2), (9.4, 3.0), (0.01, 3.0)], (vx, vy + 1.4, vz),
+                      (vx, vy, vz), segs=40), V_STEEL, "body", 0, 3, finish="metal", outline=0.5)
+    g = Geo()
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        g.sphere((vx + 8.4 * math.cos(a), vy - 1.8, vz + 8.4 * math.sin(a)), 0.7, cuts=2)
+    f.add(g, V_STEEL_LT, "body", 0, 3, finish="metal", outline=0.3)
+    f.add(Geo().lathe([(0.01, 0), (4.2, 0), (4.4, 0.6), (0.01, 0.8)], (vx, vy - 1.6, vz), (vx, vy - 2.4, vz),
+                      segs=28), V_STEEL_DK, "body", 0, 3, finish="metal", outline=0.4)
+    g = Geo()
+    for z in (vz - 6.0, vz + 6.0):
+        g.blob((vx + 11.6, vy - 0.8, z), (1.6, 1.6, 2.6), p=4.0)
+    f.add(g, V_GUN, "body", 0, 3, finish="metal", outline=0.4)
+    f.add(Geo().blob((vx - 1.0, vy - 1.8, vz + 5.0), (2.0, 0.4, 0.9), p=3.0), V_BRASS_HI, "body", 0, 3,
+          finish="metal", outline=0.3)
+    # vertical team banners on the facade either side of the pillars; brass lamps on the pillars
+    f.add(Geo().slab([(-36.0, 30.0), (-31.0, 30.0), (-31.0, 12.0), (-33.5, 14.4), (-36.0, 12.0)], Y0 - 0.8, 0.8), None,
+          "body", 0, 2, team=True, outline=0.45)
+    f.add(Geo().capsule((-36.6, Y0 - 1.2, 30.4), (-30.4, Y0 - 1.2, 30.4), 0.5), V_BRASS, "body", 0, 2, finish="metal",
+          outline=0.3)
+    f.add(Geo().blob((-33.5, Y0 - 1.4, 22.0), (1.2, 0.4, 1.2), p=2.4, rot=(0, 45, 0)), V_CREAM, "body", 0, 2,
+          outline=0.2)
+    g = Geo()
+    for x in (-27.0, 3.0):
+        g.lathe([(0.01, 0), (1.3, 0.2), (1.5, 2.0), (1.0, 3.0), (0.01, 3.2)], (x, Y0 - 6.2, 22.0), None, segs=14)
+    f.add(g, None, "body", 0, 2, glow=V_LAMP, outline=0.35)
+    g = Geo()
+    for x in (-27.0, 3.0):
+        g.capsule((x, Y0 - 5.6, 21.6), (x, Y0 - 6.4, 21.6), 0.6)
+    f.add(g, V_BRASS, "body", 0, 2, finish="metal", outline=0.3)
+    # a side window with bars on the lane face, roof vents
+    f.add(Geo().blob((X1 + 0.4, 6.0, 20.0), (0.6, 3.0, 4.0), p=4.0), V_GLASS, "body", 0, 2, outline=0.4)
+    g = Geo()
+    for y in (4.0, 6.0, 8.0):
+        g.capsule((X1 + 1.0, y, 16.2), (X1 + 1.0, y, 23.8), 0.3)
+    f.add(g, V_GUN, "body", 0, 2, finish="metal", outline=0)
+    f.add(Geo().blob((-4.0, 10.0, H + 7.4), (2.4, 2.4, 2.0), p=4.0), V_STEEL_DK, "body", 0, 1, finish="metal")
+    # a sandbag-free kerb, a planter and grass
+    f.add(Geo().blob((18.0, 8.0, 2.0), (4.0, 3.0, 2.0), p=5.0), V_CONC_DK, "body", 0, 3, outline=0.4)
+    f.add(Geo().blob((18.0, 8.0, 5.2), (3.6, 2.6, 2.2), p=2.0), "#6E8A4E", "body", 0, 3, outline=0.4)
+    g = Geo()
+    for k, (x, y) in enumerate(((-42, -10), (40, 6), (14, -17), (-44, 10))):
+        for j in range(3):
+            a_ = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.4, y, 1.2), (x + j * 1.4 + 2.2 * math.sin(a_), y - 0.6, 5.0 + j % 2), 0.8, 0.45)
+    f.add(g, V_GRASS, "body", 0, 3, outline=0.4)
+    # rubble: concrete slabs with rebar, the vault door lying on its back
+    g = Geo()
+    for k in range(8):
+        rock(g, (-36 + k * 7.2, -4 + (k % 3) * 5, 2.6), (4.2, 3.2, 2.6), seed=320 + k, jag=0.07, p=4.2)
+    f.add(g, V_CONC, "rubble")
+    g = Geo()
+    for k in range(4):
+        g.capsule((-30 + k * 12, -2, 3.0), (-26 + k * 12, -8, 7.0), 0.4)
+    f.add(g, V_GUN, "rubble", outline=0.3)
+    f.add(Geo().lathe([(0.01, 0), (9.6, 0), (10.0, 1.6), (0.01, 2.0)], (-10, -10, 0.8), None, segs=32), V_STEEL,
+          "rubble", finish="metal")
+    f.add(Geo().blob((14, -10, 1.4), (5, 3, 0.8), p=3.0), None, "rubble", team=True)
+    scaffold(f, -42, 10, -16, 18, 48, wood=V_STEEL_DK, rope=V_KHAKI, levels=3)
+
+    # -- the work part: the vault door's wheel, five spokes with brass knobs, spinning about its hub
+    wheel = f.pivot("work", "wheel", (vx, vy - 3.0, vz))
+    f.on(wheel, Geo().lathe([(0.01, 0), (2.0, 0), (2.2, 1.6), (0.01, 2.4)], (vx, vy - 2.0, vz), (vx, vy - 4.4, vz),
+                            segs=20), V_STEEL_LT, finish="metal", outline=0.4)
+    g = Geo()
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        g.capsule((vx, vy - 3.6, vz), (vx + 6.6 * math.cos(a), vy - 3.6, vz + 6.6 * math.sin(a)), 0.75)
+    f.on(wheel, g, V_STEEL_LT, finish="metal", outline=0.4)
+    g = Geo()
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        g.sphere((vx + 7.2 * math.cos(a), vy - 3.6, vz + 7.2 * math.sin(a)), 1.2, cuts=2)
+    f.on(wheel, g, V_BRASS_HI, finish="metal", outline=0.4)
+
+    # -- the idle loop: the security camera on its corner bracket panning across the yard and back
+    cx, cy, cz = CAM_C
+    f.add(Geo().capsule((X1 - 0.6, cy + 2.0, cz + 2.0), (cx, cy, cz + 2.0), 0.6)
+          .blob((X1 - 0.4, cy + 2.0, cz + 2.0), (0.6, 1.4, 1.6), p=4.0), V_GUN, "idle", 0, IDLE_FRAMES - 1,
+          finish="metal", outline=0.35)
+    cam = f.pivot("idle", "cam", (cx, cy, cz + 2.0))
+    f.on(cam, Geo().blob((cx + 2.0, cy - 0.6, cz + 0.6), (3.2, 1.6, 1.4), p=4.0, rot=(0, -12, 0)), V_CREAM, outline=0.4)
+    f.on(cam, Geo().lathe([(0.01, 0), (1.0, 0), (1.0, 0.8), (0.01, 0.8)], (cx + 5.2, cy - 0.6, cz),
+                          (cx + 6.2, cy - 0.6, cz - 0.2), segs=14), V_DARK, outline=0.3)
+    f.on(cam, Geo().sphere((cx + 3.0, cy - 2.2, cz + 1.4), 0.4, cuts=1), None, glow="#F2A65A", outline=0)
+
+    # -- the heap: bullion stacked on a steel vault trolley (front right)
+    tx, ty = 26.0, -12.0
+    g = Geo()
+    box(g, (tx, ty, 4.8), (8.0, 4.4, 0.7), p=5.0)
+    f.add(g, V_STEEL, "heap", 0, HEAP_FRAMES - 1, finish="metal")
+    g = Geo()
+    for dx in (-7.0, 7.0):
+        g.capsule((tx + dx, ty - 3.8, 1.6), (tx + dx, ty - 3.8, 4.4), 0.5)
+        g.capsule((tx + dx, ty + 3.8, 1.6), (tx + dx, ty + 3.8, 4.4), 0.5)
+    g.capsule((tx + 8.0, ty - 3.6, 5.0), (tx + 10.4, ty - 3.6, 12.0), 0.6)
+    g.capsule((tx + 10.4, ty - 4.0, 12.0), (tx + 10.4, ty + 4.0, 12.0), 0.7)
+    f.add(g, V_STEEL_DK, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.35)
+    g = Geo()
+    for dx in (-6.6, 6.6):
+        g.lathe([(0.01, -0.5), (1.4, -0.5), (1.4, 0.5), (0.01, 0.5)], (tx + dx, ty - 4.0, 1.4), (tx + dx, ty - 5.0, 1.4),
+                segs=12)
+    f.add(g, V_DARK, "heap", 0, HEAP_FRAMES - 1, outline=0.3)
+    bars = []
+    for layer in range(4):
+        n = 4 - layer
+        for k in range(n):
+            bars.append((tx - (n - 1) * 1.8 + k * 3.6, ty, 6.5 + layer * 1.7))
+    counts = [0, 3, 6, 8, 10]
+    for i in range(1, HEAP_FRAMES):
+        g = Geo()
+        for c in bars[:counts[i]]:
+            g.blob(c, (1.6, 3.2, 0.8), p=4.0, taper=(1.0, 0.78))
+        f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.4)
+
+    # -- the shutter: a steel roller shutter down over the vault, between the pillars
+    f.add(Geo().blob((vx, VAULT_C[1] - 4.6, 15.0), (12.4, 0.8, 14.4), p=6.0), V_STEEL_DK, "shutter", 0, 0,
+          finish="metal")
+    g = Geo()
+    for k in range(9):
+        z = 2.0 + k * 3.2
+        g.capsule((vx - 12.0, VAULT_C[1] - 5.6, z), (vx + 12.0, VAULT_C[1] - 5.6, z), 0.35)
+    f.add(g, V_GUN, "shutter", 0, 0, outline=0)
+
+
+def _vault_work():
+    a = [0.0, -24.0, -48.0, -72.0, -150.0]
+    return [{"wheel": {"r": v}} for v in a]
+
+
+def _cam_idle(i):
+    return {"cam": {"rz": (-18.0, -10.0, 4.0, 18.0, 10.0, -4.0)[i]}}
+
+
+BANK_VAULT = make_mint(
+    "bank_vault", "Bank Vault", "modern", _bank_vault, canvas=(300, 250), feet=(150, 216), height=88, hit=(0, 30),
+    material="stone", foot=30.0, work_poses=_vault_work(), idle_pose=_cam_idle, idle_ms=220,
+    coin=(VAULT_C[0], VAULT_C[1] - 5.0, VAULT_C[2]), flag=(-30.0, 10.0, 36.0, 22.0), flag_len=16.0, flag_width=8.0,
+    pole_fill=V_STEEL_DK, tip_fill=V_BRASS_HI, yaw=-22.0)
+BV_KINDS = {V_CONC: "stone", V_CONC_LT: "stone", V_CONC_DK: "stone", V_STEEL: "iron", V_STEEL_LT: "iron",
+            V_STEEL_DK: "iron", V_GUN: "iron", V_GUN_DK: "iron", V_BRASS: "bronze", V_BRASS_HI: "bronze",
+            V_CREAM: "polymer", V_EARTH: "leather", V_DARK: "stone", V_GLASS: "glass", V_KHAKI: "leather",
+            V_GRASS: "fur", "#6E8A4E": "fur", GOLD: "gold", "team": "cloth"}
+LW.opt_in(BANK_VAULT, BV_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE, STAMP_MILL, BANK_VAULT]
 
 
 # ================================================================================== the runner
