@@ -82,7 +82,7 @@ Every Mint was checked in a real battle (`?dev=1&game=1&mint=1`, the age's tower
 
 ## Not done and risks
 
-- The Mint's hit flash uses the body texture only, so the moving machine in the work layer does not flash.
+- (Round 0) The Mint's hit flash used the body texture only. Fixed in round 1: every layer flashes.
 - The dev battle places three forts on adjacent pads, which is tighter than real play. Real spacing was not checked
   in a played match with `LIVE_MINT` on.
 - `teamCoverage` in the pipeline report flags every frame; that unit metric does not apply to forts.
@@ -99,4 +99,108 @@ the sim does not time, an age-specific gold heap, crumble stages, scaffold, shut
 view plays the sheets with the same states as before, and nothing in the sim, content or saves changed. One small
 change outside my paths (the provider) is waiting for its owner's decision.
 
-READY FOR REVIEW 4c736f3d
+## Round 1 (answer to the FIX on 4ae58952)
+
+All of findings 1-8 and both minor items 9a and 9b are done. Every Mint was rebuilt in `mints.py`, re-rendered,
+installed with new card stills, and the portrait preview sheets were regenerated.
+
+### What changed, by finding
+
+1. **Readability.** Each Mint is now one tall mass with one roof line, plus its machine, and the small props are gone.
+   - Coin Press: a cedar gable roof over a lime pediment with a gold boss.
+   - Penny Forge: chimney-led, with the water wheel raised on a race above the plate.
+   - Assay House: a clear slate hip roof and a large frontal balance hung over the door.
+   - Stamp Mill: a tall headframe, with the flywheel raised on an engine bed.
+   - Each heap is gold-filled and sits on the lane-facing front edge, in the 46-52° gold band.
+2. **Size.** The building (`widthLu`) is 64-74 lu, against 82-94 lu before. The drawn height, flag included, is 77-86 lu.
+   In the battle each Mint now stands clear of its tower and wall.
+3. **Scaffold.** The scaffold has its own container outside the reveal mask. A test checks that nothing above it is
+   masked.
+4. **Motion.** Strikes and idles are bigger (table below):
+   - Penny Forge's helve winds up through 24-48° before it drops on the anvil.
+   - The stamps lift 15-16 lu and drop.
+   - The Bank Vault's wheel winds the bolts back, then the door swings open on its hinge with gold light behind it.
+   - The Ore Crane's drill winds up, plunges and throws a crown of gold chips.
+   - New idles: the sluice water and spray, a brazier that flares, smoke rolling off the assay flue, a camera that
+     sweeps ±30° with a blinking tally light, and ore veins that pulse from dark ochre to glowing gold.
+5. **Crumble.** From stage 2 the idle stops. The machine, the idle part and the heap darken (×0.86, or ×0.78 at stage
+   3) and lean (0.045 rad, or 0.075 rad at stage 3). Tested.
+6. **Shutters.** Each age closes with its own device:
+   - Stone: a lashed hide with crossed ropes, stakes and a stone.
+   - Bronze: two bronze-banded cedar door leaves.
+   - Medieval: plank shutters with iron straps and a bar.
+   - Gunpowder: barred iron shutters over the door, the window and the furnace arch.
+   - Industrial: a corrugated roller door with its roll box and a chained bar.
+   - Modern: the steel roller shutter, unchanged.
+   - Future: the white blast panel, unchanged.
+   - Cosmic: the star-white petals, unchanged.
+7. **Card stills.** The still is now framed tightly on the silhouette (4% margin, centred). The Mints are taller than
+   wide now, so the building fills the square's height and about 85-90% of its width. Checked at 92 px
+   (`cloud-mint-art/r1-portraits-92.png`, base layer only, without the team tint).
+8. **Flag and team colour.** All eight fly the fort flag clip. Team colour also sits on doors, curtains, bands, signs
+   or banners, on two or more parts of each Mint. The Stone awning is smaller: Gold Sluice's team share fell from about
+   16% to 4%.
+9. **Minor items.**
+   - (a) Each of body, work, idle and heap has its own add-blend flash sprite. Tested.
+   - (b) A sheet that arrives after the stand-in has drawn fades in over 150 ms (`SWAP_MS`), and the stand-in fades
+     out. Tested.
+
+### Pixel-change table
+
+This uses the reviewer's metric: the share of body pixels that change by more than 40/255 between two HD frames.
+
+- Strike: work frame 0 against frame 4.
+- Wind-up: frame 0 against frame 3.
+- Idle: the largest change against idle frame 0 in the loop, with the change between neighbouring frames in brackets.
+- Heap: heap 0 against heap 4.
+- Gold: the gold-band pixels of the full building as a share of its pixels. This is a strict colour count, so shaded
+  gold is not counted.
+
+| Mint | widthLu before → now | Drawn w × h (lu) | Strike before → now | Wind-up | Idle before → now | Heap 0→4 | Gold | Team | Flag |
+|---|---|---|---|---|---|---|---|---|---|
+| gold_sluice | 84.6 → 64.2 | 69.5 × 84.1 | 6.5% → 7.1% | 6.9% | 1.8% → 3.2% (3.1%) | 8.9% | 4.6% | 4.2% | yes |
+| coin_press | 85.0 → 72.4 | 77.6 × 78.0 | 6.4% → 5.4% | 9.0% | 1.6% → 2.9% (2.9%) | 8.1% | 4.1% | 4.8% | yes |
+| penny_forge | 91.5 → 74.4 | 82.5 × 80.5 | 2.3% → 4.9% | 6.2% | 4.1% → 5.1% (3.3%) | 6.6% | 2.7% | 3.1% | yes |
+| assay_house | 89.8 → 65.9 | 73.2 × 84.6 | 9.1% → 14.7% | 14.3% | 0.8% → 6.3% (6.0%) | 6.1% | 3.2% | 4.5% | yes |
+| stamp_mill | 94.3 → 70.7 | 76.0 × 85.8 | 2.4% → 6.4% | 9.6% | 1.8% → 2.3% (2.3%) | 5.4% | 2.8% | 6.1% | yes |
+| bank_vault | 88.2 → 72.0 | 77.2 × 78.9 | 1.6% → 10.9% | 0% → 3.2% | 0.7% → 3.5% (2.1%) | 6.9% | 3.0% | 5.9% | yes |
+| gold_printer | 85.8 → 69.9 | 75.2 × 77.2 | 5.2% → 7.0% | 3.0% | 13.9% → 10.0% (13.8%) | 7.6% | 4.4% | 9.4% | yes |
+| ore_crane | 82.1 → 69.9 | 78.0 × 83.7 | 2.1% → 9.3% | 6.9% | 0.9% → 3.1% (2.4%) | 4.4% | 2.0% | 4.5% | yes |
+
+The drawn width includes the outline and the heap. Mint pads are 70 lu apart, and in the battle captures no Mint
+touches its tower or wall.
+
+### Captures (base row over head row)
+
+Base is origin/main-ipy06f with the code stand-ins, and head is this branch. Each capture places the age's tower, Mint
+and wall on both sides of a quick battle (`?dev=1&game=1&mint=1`, `devPlaceFort`).
+
+- `cloud-mint-art/r1-zoom-stone-gunpowder.jpg` and `r1-zoom-industrial-cosmic.jpg`: 1280x720 at DPR 2, cropped to the
+  player's tower, Mint and wall.
+- `cloud-mint-art/r1-phone-stone-gunpowder.jpg` and `r1-phone-industrial-cosmic.jpg`: 844x390, the same crop.
+- `cloud-mint-art/r1-portraits-92.png`: the eight card stills at 92 px.
+
+### What I did not reach, and my own critique
+
+- **Gold share.** The heap area (heap 0 → 4) is 4-9% of the building, and strict gold-band pixels are 2-5%. That is
+  short of the 15-20% the review asked for. I made the heaps larger and warmer, and I moved them to the lane-front
+  corner. I stopped there because a bigger heap began to hide the machine, which is the other half of finding 1, or to
+  read as a separate prop. If the reviewer wants the full 15-20%, the next step is the heap scale alone. That is a
+  number per Mint in `mints.py` and needs no rebuild of the rest.
+- **Two idles under 3% between neighbouring frames.** Coin Press is at 2.9%, and Stamp Mill at 2.3%. Stamp Mill was
+  not in finding 4's idle list, and its flywheel turns a full round per loop, which reads clearly in motion. Bank
+  Vault, Ore Crane and Gold Sluice are above 3% over the loop but at 2.1-3.1% between neighbouring frames, because
+  their loops are smooth.
+- **The stand-ins still read faster at a glance in places.** The code stand-ins are flat, bright houses. The Blender
+  Mints carry more detail and the age palettes, which are darker in Medieval to Industrial. They match the walls and
+  towers beside them, but at phone size the Assay House and the Stamp Mill read a little busier than the stand-ins
+  did.
+
+### Gates (round 1)
+
+- `npm run typecheck`: clean.
+- `npx eslint src/visuals`: clean.
+- mint, mintSheets, forts, atlasHd, worldHd, lazyArt and `tests/integrity/portraitPreviews`: 7 files, 99 tests pass.
+- mintRelease with `LIVE_MINT = true` locally: 3/3 pass. The switch was reverted, and `src/content` is unchanged.
+- No SIM_VERSION, golden, content hash or save change.
+

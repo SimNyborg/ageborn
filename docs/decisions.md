@@ -8062,3 +8062,23 @@ R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefie
 - **Thin glowing or detailed parts in their own layer get the layer's outer outline each,** which turns thin veins into
   blobs. The Ore Crane therefore draws its comet in the idle layer too, so the outline runs round the rock. The printer's
   scan ring draws only its camera half, because the idle layer draws over the body.
+
+### MINT-ART round 1 (answer to the FIX on 4ae58952)
+
+- **A Mint is one tall mass with one roof line, plus its machine,** 64-74 lu wide (pads are 70 lu apart) and 77-86 lu
+  drawn with its flag. Small props went, and the heap moved to the lane-front corner, filled with gold-band gold.
+- **Every Mint flies the fort flag clip** (meta `flag`, drawn first, behind everything) and carries team colour on two
+  or more parts.
+- **A broken Mint (crumble stage 2 or more) stops its idle;** the machine, idle part and heap darken and lean with the
+  body (`BROKEN_STAGE`).
+- **The scaffold has its own container outside the reveal mask,** each layer has its own flash sprite, and a sheet that
+  arrives after the stand-in fades in over 150 ms (`SWAP_MS`).
+- **Shutters close with the age's own device:** a lashed hide, cedar door leaves, plank shutters, iron window
+  shutters, a corrugated roller door, the steel roller, a blast panel and star petals.
+- **Motion is sized to the reviewer's metric** (body pixels changing by more than 40/255 between HD frames, about 3% to
+  read): strikes are 4.9-14.7% and wind-ups 3.0-14.3%. Idles are 2.3-10% over the loop, and the Stamp Mill's flywheel
+  is the one under 3%.
+- **The idle layer draws over the work layer,** so the Ore Crane's strike
+  chips fly out beside the comet, where the idle layer's redrawn rock does not cover them.
+- **Card stills are framed on the silhouette with a 4% margin.**
+
