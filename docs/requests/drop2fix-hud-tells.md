@@ -11,9 +11,8 @@ a timer ring that closes over the 1.5 s warning and clods that rise above the gr
 the base. At 844 x 390 the fort button (`FortButton.tsx`, `.hud-fort-*`) still covers the upper left edge of the ring.
 
 Proposal: while a Tunnel warning for the player's gate is live, give the fort button `opacity: 0.4` with a 120 ms
-ease and restore it with a 200 ms ease when the Sapper is up. The signal already exists for the caption ("Tunnel: an
-enemy is coming up at your gate..."): the same mapper event the caption director reads (`sig.tunnel` with the warning
-phase). Taps stay live while faded.
+ease and restore it with a 200 ms ease when the Sapper is up. The signal already exists: the sim's `tunnel` event with `phase: 'surfacing'` on an enemy unit, which the mapper
+turns into `sig.tunnel.surface.threat` (`eventMapper.ts`, `sigTunnel`) and the caption director already teaches from. Taps stay live while faded.
 
 ## 2. A small arrow on the minimap edge at your gate during the warning (S2-3 c)
 
@@ -26,8 +25,8 @@ motion: no pulse, shown steady.
 The player's Hold flag and its white "< >" pill (`HoldFlag.tsx`, `.hud-flag-grip`) draw over the Fusiliers' legs
 when they form a Square at the flag, which is how a Square is usually made, so the formation glyph is hidden.
 
-Proposal: the render overlay can answer "is a formation glyph drawn within N lu of x on this side" from the state it
-already keeps (`SignatureState` formations). The app passes that to the HUD as one boolean on `HudCtx`, polled at the
+Proposal: the render overlay can answer "is a formation glyph drawn within N lu of x on this side" from the formation state the
+mapper already tracks for the glyphs. The app passes that to the HUD as one boolean on `HudCtx`, polled at the
 HUD's normal rate, and the pill fades to 50% (120 ms ease) while it is true. Dragging always shows the pill at full
 opacity. If the HUD owner prefers, a fixed rule works too: fade the pill whenever Hold is set and a line card of the
 player's is within 40 lu of the flag.
