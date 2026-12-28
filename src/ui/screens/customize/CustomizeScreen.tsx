@@ -25,7 +25,8 @@
 import './customize.css';
 import type { SkinDef } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Pill } from '../../components/Chips';
 import { BrushIcon, CastleIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
@@ -37,8 +38,8 @@ import { ALL_COLLECTIONS, progressOf } from '../model/cosmetics';
 import { GeneralPanel } from './GeneralPanel';
 import { BackdropsPanel, BasesPanel, DecorationsPanel, EmotesPanel, FlagsPanel, QuotesPanel } from './CollectionPanels';
 import { AGE_PAGED, FreshContext, freshKeys, TAB_COLLECTIONS } from './fresh';
-import { GROUP_OF, GROUP_SEGMENTS, leavesOf, SegmentContext, type CustomizeGroup } from './groups';
-import { BackdropTabIcon, FlagsTabIcon, QuoteTabIcon, SlotIcon, SmileTabIcon, StatueTabIcon } from './icons';
+import { GROUP_OF, GROUP_SEGMENTS, lastSegment, leavesOf, SegmentContext, type CustomizeGroup } from './groups';
+import { BackdropTabIcon, BattlefieldTabIcon, EmotesGroupIcon, FlagsTabIcon, QuoteTabIcon, SlotIcon, SmileTabIcon, StatueTabIcon } from './icons';
 
 const isBaseSkin = (k: SkinDef): boolean => k.target.startsWith('base.');
 
@@ -70,10 +71,14 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
   const { save, content, t, router, services } = useUi();
   const s = save.value;
   // "Banner & title" moved into General (owner request 2026-10-07); the old tab id opens General.
-  const [tab, setTab] = useState<CustomizeTab>(p.route.tab === 'look' ? 'general' : (p.route.tab ?? 'general'));
+  const [tab, setTabState] = useState<CustomizeTab>(p.route.tab === 'look' ? 'general' : (p.route.tab ?? 'general'));
   const group = GROUP_OF[tab];
-  // The segment each group showed last on this visit, so a group opens where the player left it.
-  const [last, setLast] = useState<Partial<Record<CustomizeGroup, CustomizeTab>>>({});
+  // Every segment shown is remembered for its group for the session (groups.ts `lastSegment`).
+  const setTab = (v: CustomizeTab) => {
+    if (GROUP_SEGMENTS[GROUP_OF[v]]) lastSegment[GROUP_OF[v]] = v;
+    setTabState(v);
+  };
+  if (GROUP_SEGMENTS[group] && lastSegment[group] !== tab) lastSegment[group] = tab;
   // NEW until seen (save v15): the cards keep this visit's pips, and opening a tab marks its items seen;
   // base skins and scenes are marked by their panel, one age page at a time (`AGE_PAGED`, review 3b)
   const [fresh] = useState<ReadonlySet<string>>(() => new Set(s.cosmetics.fresh ?? []));
@@ -88,11 +93,30 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
   const segDot = (v: CustomizeTab) => (hasFresh(v) ? newDot(`tab-new-${v}`) : undefined);
   const pickGroup = (g: CustomizeGroup) => {
     if (g === group) return;
-    setLast((m) => ({ ...m, [group]: tab }));
-    // a group opens on its last segment this visit, else on the first segment with NEW items, else its first
+    // a group opens on the first segment with NEW items, else on its last segment this session, else on its first
     const leaves = leavesOf(g);
-    setTab(last[g] ?? leaves.find(hasFresh) ?? leaves[0]!);
+    setTab(leaves.find(hasFresh) ?? lastSegment[g] ?? leaves[0]!);
   };
+  // The segment row: rendered once into a node the screen owns, which the panel's MockLayout hosts (groups.ts).
+  const [slot] = useState<HTMLElement | null>(() => {
+    if (typeof document === 'undefined') return null;
+    const el = document.createElement('div');
+    el.className = 'cust-seg';
+    el.setAttribute('data-testid', 'cust-seg');
+    return el;
+  });
+  // A keyboard change of segment moves focus with it: the new panel's layout takes the row's node in, and the
+  // focused tab keeps focus (a node that moves loses it, so it is put back).
+  const segFocus = useRef(false);
+  const pickSegment = (v: CustomizeTab) => {
+    segFocus.current = !!slot && slot.contains(document.activeElement);
+    setTab(v);
+  };
+  useLayoutEffect(() => {
+    if (!segFocus.current) return;
+    segFocus.current = false;
+    document.getElementById(`cust-seg-tab-${tab}`)?.focus();
+  }, [tab]);
   const all = content.order.skins.map((id) => content.skins[id]!);
   const troops = all.filter((k) => !isBaseSkin(k));
   // "N/M found" over every skin and every cosmetic collection
@@ -103,8 +127,8 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
   const groups = [
     { value: 'general', label: t('avatar.ui.general'), icon: <SlotIcon slot="face" size={20} />, testid: 'group-general', badge: groupDot('general') },
     { value: 'troops', label: t('ui.customize.troops'), icon: <BrushIcon size={20} />, testid: 'group-troops' },
-    { value: 'battlefield', label: t('ui.customize.groupBattlefield'), icon: <CastleIcon size={20} />, testid: 'group-battlefield', badge: groupDot('battlefield') },
-    { value: 'emotes', label: t('ui.customize.groupEmotes'), icon: <SmileTabIcon size={20} />, testid: 'group-emotes', badge: groupDot('emotes') },
+    { value: 'battlefield', label: t('ui.customize.groupBattlefield'), icon: <BattlefieldTabIcon size={20} />, testid: 'group-battlefield', badge: groupDot('battlefield') },
+    { value: 'emotes', label: t('ui.customize.groupEmotes'), icon: <EmotesGroupIcon size={20} />, testid: 'group-emotes', badge: groupDot('emotes') },
   ] as const;
   // the segments reuse the collections' own names and tab icons
   const SEG: Readonly<Partial<Record<CustomizeTab, { label: string; icon: ComponentChildren }>>> = {
@@ -116,19 +140,22 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
     quotes: { label: t('cosmetic.ui.tab.quotes'), icon: <QuoteTabIcon size={18} /> },
   };
   const segments = GROUP_SEGMENTS[group];
-  // the segment row goes to the top of the panel's list column (MockLayout), beside the preview
-  const segRow = segments ? (
-    <Tabs
-      label={groups.find((g) => g.value === group)!.label}
-      value={tab}
-      onChange={setTab}
-      idPrefix="cust-seg"
-      testid={`cust-seg-${group}`}
-      items={segments.map((v) => ({ value: v, label: SEG[v]!.label, icon: SEG[v]!.icon, testid: `tab-${v}`, badge: segDot(v) }))}
-    />
-  ) : null;
+  const segRow =
+    segments && slot
+      ? createPortal(
+          <Tabs
+            label={groups.find((g) => g.value === group)!.label}
+            value={tab}
+            onChange={pickSegment}
+            idPrefix="cust-seg"
+            testid={`cust-seg-${group}`}
+            items={segments.map((v) => ({ value: v, label: SEG[v]!.label, icon: SEG[v]!.icon, testid: `tab-${v}`, badge: segDot(v) }))}
+          />,
+          slot,
+        )
+      : null;
   const body =
-    tab === 'general' || tab === 'look' ? (
+    tab === 'general' ? (
       <GeneralPanel {...(p.route.tab === 'look' ? { initialTab: 'banner' as const } : {})} />
     ) : tab === 'troops' ? (
       <SkinGrid skins={troops} testid="cust-troops" />
@@ -162,15 +189,8 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
         <Tabs label={t('ui.nav.customize')} value={group} onChange={pickGroup} variant="folder" idPrefix="cust" testid="cust-groups" items={groups} />
         <FreshContext.Provider value={fresh}>
           <div class={`col-panel cust-panel cust-panel--${tab}${segments ? ' cust-panel--seg' : ''}`} role="tabpanel" id="cust-panel" aria-labelledby={`cust-tab-${group}`} key={group}>
-            <SegmentContext.Provider value={segRow}>
-              {segments ? (
-                <div class="cust-body" role="tabpanel" id="cust-seg-panel" aria-labelledby={`cust-seg-tab-${tab}`}>
-                  {body}
-                </div>
-              ) : (
-                body
-              )}
-            </SegmentContext.Provider>
+            {segRow}
+            <SegmentContext.Provider value={segments && slot ? { slot, tab } : null}>{body}</SegmentContext.Provider>
           </div>
         </FreshContext.Provider>
       </div>

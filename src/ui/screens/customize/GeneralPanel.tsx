@@ -20,9 +20,10 @@ import { accessoryCrop, AvatarLookView, loadWearableArt, randomStarterLook, reso
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
 import { founderSpecial, isFounderTitle } from '../founder/lazy';
 import { TINTS } from '../../components/avatar/palette';
-import { Button, IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { CardArt } from '../../components/CardTile';
 import { CheckIcon, LockIcon, RARITY_COLOR, RarityGem, RefreshIcon, UndoIcon } from '../../components/icons';
+import { reducedMotion } from '../../components/motion';
 import { useUi } from '../context';
 import { cardTile, isOwned } from '../model/cards';
 import { findItem, sourceText } from '../model/cosmetics';
@@ -126,7 +127,7 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
     apply({ ...next.parts, ...keep }, next.tints);
   };
 
-  const { strip, fade } = useEdgeFade();
+  const { strip, fade } = useEdgeFade(tab);
 
   const frame = s.profile.frame;
   const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
@@ -181,9 +182,15 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
           </p>
         )}
         <div class="gen-stage__tools">
-          {/* Item 61: Undo shows once there is something to undo; Shuffle keeps its word (U9). */}
-          {history.length > 0 ? <IconButton icon={<UndoIcon size={22} />} label={t('avatar.ui.undo')} onClick={undo} class="gen-undo" testid="gen-undo" /> : <span />}
-          <Button kind="secondary" size="s" icon={<RefreshIcon size={20} />} onClick={shuffle} class="gen-shuffle" testid="gen-shuffle">
+          {/* Item 61: Undo shows once there is something to undo; both keep their word (U9). */}
+          {history.length > 0 ? (
+            <Button kind="secondary" size="s" icon={<UndoIcon size={20} />} onClick={undo} class="gen-tool gen-undo" testid="gen-undo">
+              {t('avatar.ui.undo')}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button kind="secondary" size="s" icon={<RefreshIcon size={20} />} onClick={shuffle} class="gen-tool" testid="gen-shuffle">
             {t('avatar.ui.shuffle')}
           </Button>
         </div>
@@ -241,10 +248,15 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
   );
 }
 
-/** The part strip's edge fades (item 61): each side that has more tabs fades out, as the shared Tabs strip does. */
-function useEdgeFade() {
+/**
+ * The part strip (item 61): each side that has more tabs fades out, as the shared Tabs strip does; the selected tab
+ * scrolls clear of the fade on every change (review round 1, FIX 4: on a desktop the last slots were out of reach),
+ * and a vertical mouse wheel scrolls the strip sideways.
+ */
+function useEdgeFade(selected: string) {
   const strip = useRef<HTMLDivElement>(null);
   const [fade, setFade] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  const first = useRef(true);
   useLayoutEffect(() => {
     const box = strip.current;
     if (!box) return;
@@ -254,18 +266,43 @@ function useEdgeFade() {
       const end = max > 1 && box.scrollLeft < max - 1;
       setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
     };
-    // a deep link to a later tab (Profile's "Banner & title") opens with that tab in view, clear of the fade
-    const on = box.querySelector<HTMLElement>('.gen-tab.is-on');
-    if (on && on.offsetLeft + on.offsetWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - 36;
+    const wheel = (e: WheelEvent) => {
+      const max = box.scrollWidth - box.clientWidth;
+      if (max <= 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const to = Math.max(0, Math.min(max, box.scrollLeft + e.deltaY));
+      if (to === box.scrollLeft) return;
+      e.preventDefault();
+      box.scrollLeft = to;
+    };
     update();
     box.addEventListener('scroll', update, { passive: true });
+    box.addEventListener('wheel', wheel, { passive: false });
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
     ro?.observe(box);
     return () => {
       box.removeEventListener('scroll', update);
+      box.removeEventListener('wheel', wheel);
       ro?.disconnect();
     };
   }, []);
+  useLayoutEffect(() => {
+    const box = strip.current;
+    const on = box?.querySelector<HTMLElement>('.gen-tab.is-on');
+    const instant = first.current;
+    first.current = false;
+    if (!box || !on || box.scrollWidth <= box.clientWidth + 1) return;
+    // clear of the 32 px fade with room to spare (44 px, as the shared Tabs)
+    const pad = 44;
+    const left = on.offsetLeft;
+    const right = left + on.offsetWidth;
+    let to = box.scrollLeft;
+    if (left - pad < box.scrollLeft) to = left - pad;
+    else if (right + pad > box.scrollLeft + box.clientWidth) to = right + pad - box.clientWidth;
+    to = Math.max(0, Math.min(box.scrollWidth - box.clientWidth, to));
+    if (Math.abs(to - box.scrollLeft) < 1) return;
+    if (instant || reducedMotion(box) || typeof box.scrollTo !== 'function') box.scrollLeft = to;
+    else box.scrollTo({ left: to, behavior: 'smooth' });
+  }, [selected]);
   return { strip, fade };
 }
 

@@ -139,20 +139,31 @@
   display: grid;
   gap: 8px;
 }
-/* Item 61 (finding 10): the part tabs are compact, icon over a short label, so more of them fit and none is cut
-   mid-word; the strip scrolls sideways with an edge fade on each side that has more (as the shared Tabs). */
+/* Item 61 (finding 10): the part tabs are compact, icon over a short label. Each is sized from the strip's width so
+   the seven face parts (Face to Beard) show whole and about a third of the next (Hat) peeks out under the edge fade, a
+   cue that the strip scrolls on to Banner and Title (review round 1, FIX 5): 7 tabs, 7 gaps and a third of a tab fill
+   the strip, 46 to 72 px each; a longer label (Backdrop, Portrait) widens its own tab. */
 .gen-tabs {
   position: relative;
+  container-type: inline-size;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
   padding: 2px 2px 6px;
   scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 4px;
 }
 .gen-tabs::-webkit-scrollbar {
   display: none;
+}
+/* With a mouse the strip shows a thin scrollbar, so every slot can be reached without a swipe. */
+@media (pointer: fine) {
+  .gen-tabs {
+    scrollbar-width: thin;
+  }
+  .gen-tabs::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
 }
 .gen-tabs[data-fade-end] {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
@@ -173,9 +184,10 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  min-width: 58px;
+  width: clamp(46px, calc((100cqw - 46px) * 3 / 22), 72px);
+  min-width: max-content;
   min-height: 50px;
-  padding: 3px 7px 4px;
+  padding: 3px 3px 4px;
   border: 2px solid var(--ui-ink);
   border-radius: 14px;
   background: linear-gradient(180deg, #4b5870, #323b4b);
@@ -185,7 +197,6 @@
   font-weight: 900;
   line-height: 1.1;
   white-space: nowrap;
-  scroll-snap-align: start;
   cursor: pointer;
   transition:
     transform 120ms var(--ui-ease-out),
@@ -204,15 +215,16 @@
   margin-left: 10px;
 }
 
-/* Shuffle keeps its word on the stage's top-right corner, icon over label like the part tabs, so it stays clear of
-   the portrait frame on a phone; Undo arrives on the left after a change. */
-.gen-stage__tools .gen-shuffle {
+/* Undo and Shuffle on the stage's top corners, icon over word like the part tabs, so they stay clear of the portrait
+   frame on a phone (a vertical Button look; requested as a components/ Button variant, docs/requests). Undo arrives
+   only after a change. */
+.gen-stage__tools .gen-tool {
   --h: 54px;
   --minw: 0px;
   --lip: 3px;
   min-width: 52px;
 }
-.gen-stage__tools .gen-shuffle .ui-btn__face {
+.gen-stage__tools .gen-tool .ui-btn__face {
   flex-direction: column;
   gap: 0;
   padding: 2px 4px;

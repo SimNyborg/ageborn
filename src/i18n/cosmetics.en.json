@@ -499,6 +499,8 @@
       "damage": "Damage",
       "damageLabel": "Damage preview: stage {n} of {max}",
       "sceneFor": "Scene · {age}",
+      "scene": "Scene",
+      "agePick": "Choose an age",
       "sceneClassic": "Classic",
       "skyAll": "Sky · all ages",
       "skyClassic": "Classic sky",

@@ -10,16 +10,15 @@ import { ageNameKey, cosmeticCollectionKey, cosmeticNameKey, emoteNameKey, quote
 import type { CosmeticCollection, CosmeticItemDef, CosmeticSource } from '@/content/types';
 import type { AgeId, BaseEmoteId, Rarity, SkinDef } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { useCollect } from '../../components/collect';
 import { useConfirmSpend } from '../../components/confirm';
 import { AvatarLookView, resolveLook, type ResolvedLook } from '../../components/Avatar';
 import { BackdropLook, BaseThumb, ClothItem, CosmeticImage, FlagTileImage, QuoteBubble, SceneThumb, useCosmeticImage, useFlagAtlasReady, type BubbleTail } from '../../components/cosmeticArt';
 import { formatInt } from '../../components/format';
-import { AGE_COLOR, AgeGlyph, CapsuleIcon, CheckIcon, ChevronIcon, CrateIcon, CrownIcon, DustIcon, FlagIcon, GlobeIcon, LockIcon, RARITY_COLOR, RarityGem, StarIcon, TrophyIcon } from '../../components/icons';
-import { Modal } from '../../components/Modal';
-import { Tabs } from '../../components/Tabs';
+import { AGE_COLOR, AgeGlyph, CapsuleIcon, CaretIcon, CheckIcon, ChevronIcon, CrateIcon, CrownIcon, DustIcon, FlagIcon, GlobeIcon, LockIcon, RARITY_COLOR, RarityGem, StarIcon, TrophyIcon } from '../../components/icons';
+import { Modal, Sheet } from '../../components/Modal';
 import { useUi } from '../context';
 import { craftLocked, craftPrice, equippedOf, findItem, itemKey, itemsOf, ownedFirst, owns, progressOf, sourceText } from '../model/cosmetics';
 import { playLevelId } from '../model/warPath';
@@ -27,7 +26,7 @@ import type { ActionResult, CosmeticEquipPatch } from '../services';
 import { DamageToggle, type CrumbleStage } from './DamageToggle';
 import { EmoteFace, EmoteStage, WheelEmote } from './EmotePreview';
 import { freshAge, freshAges, freshKeysOfAge, useFresh } from './fresh';
-import { useSegmentRow } from './groups';
+import { useSegmentSlot } from './groups';
 import { BaseMock, PreviewStage, shownBaseKey } from './PreviewStage';
 
 export { BaseMock };
@@ -67,38 +66,77 @@ function useEquipWithUndo() {
 }
 
 /**
- * The age tabs of a collection that shows one age at a time (base skins, scenes; `AGE_PAGED`): the shared
- * age picker's tabs, plus the NEW dot on every age whose page holds NEW items. Opening an age page marks only
- * that page's items seen (review 3b: a NEW scene on an age nobody opened was marked seen with its tab).
+ * The age of a collection that shows one age at a time (base skins, scenes; `AGE_PAGED`). Item 61 (finding 10): one
+ * chip that names the age ("Stone Age ▾") on the list's heading line in place of eight age tabs; a tap opens a sheet
+ * that names every age. The chip wears the NEW dot while another age's page holds NEW items, and each age row its own.
+ * Opening an age page marks only that page's items seen (review 3b: a NEW scene on an age nobody opened was marked seen
+ * with its tab).
  */
-function FreshAgePicker(p: { collection: 'baseSkin' | 'scene'; ages: readonly AgeId[]; value: AgeId; onChange: (a: AgeId) => void; testid: string; idPrefix: string }) {
+function FreshAgePicker(p: { collection: 'baseSkin' | 'scene'; ages: readonly AgeId[]; value: AgeId; onChange: (a: AgeId) => void; testid: string }) {
   const { save, content, services, t } = useUi();
+  const [open, setOpen] = useState(false);
+  const close = useRef<(() => void) | null>(null);
   useEffect(() => {
     const keys = freshKeysOfAge(save.peek(), content, p.collection, p.value);
     if (keys.length > 0) services.markCosmeticsSeen(keys);
   }, [p.value]);
   const fresh = freshAges(save.value, content, p.collection);
+  const others = [...fresh].some((a) => a !== p.value);
+  const dot = (testid: string) => <i class="cust-newdot" role="img" aria-label={t('cosmetic.ui.newItems')} data-testid={testid} />;
+  const name = t(ageNameKey(p.value));
   return (
-    <Tabs
-      label={t('ui.age.picker')}
-      compact
-      variant="age"
-      value={p.value}
-      onChange={p.onChange}
-      testid={p.testid}
-      idPrefix={p.idPrefix}
-      items={p.ages.map((a) => ({
-        value: a,
-        label: t(ageNameKey(a)),
-        icon: (
-          <span class="ui-agechip" style={{ '--age': AGE_COLOR[a].accent }}>
-            <AgeGlyph age={a} size={26} />
+    <>
+      <span class="cos-agepick" style={{ '--age': AGE_COLOR[p.value].accent }}>
+        <Button
+          kind="secondary"
+          size="s"
+          icon={
+            <span class="cos-agepick__glyph" key={p.value}>
+              <AgeGlyph age={p.value} size={18} />
+            </span>
+          }
+          label={`${t('cosmetic.ui.agePick')}: ${name}`}
+          testid={p.testid}
+          onClick={() => setOpen(true)}
+        >
+          <span class="cos-agepick__row">
+            <span key={p.value} class="cos-agepick__text">
+              {name}
+            </span>
+            <CaretIcon size={16} />
           </span>
-        ),
-        badge: fresh.has(a) ? <i class="cust-newdot" role="img" aria-label={t('cosmetic.ui.newItems')} data-testid={`age-new-${a}`} /> : undefined,
-        testid: `age-tab-${a}`,
-      }))}
-    />
+        </Button>
+        {others ? <span class="cos-agepick__badge">{dot(`${p.testid}-new`)}</span> : null}
+      </span>
+      {open ? (
+        <Sheet title={t('cosmetic.ui.agePick')} closeRef={close} onClose={() => setOpen(false)} testid={`${p.testid}-sheet`}>
+          <ul class="cos-agelist" role="list">
+            {p.ages.map((a, i) => (
+              <li key={a}>
+                <button
+                  type="button"
+                  class={`cos-ageopt${a === p.value ? ' is-on' : ''}`}
+                  style={{ '--age': AGE_COLOR[a].accent, '--i': i }}
+                  aria-pressed={a === p.value}
+                  data-testid={`age-tab-${a}`}
+                  onClick={() => {
+                    if (a !== p.value) p.onChange(a);
+                    close.current?.();
+                  }}
+                >
+                  <span class="ui-agechip">
+                    <AgeGlyph age={a} size={26} />
+                  </span>
+                  <span class="cos-ageopt__name">{t(ageNameKey(a))}</span>
+                  {fresh.has(a) ? dot(`age-new-${a}`) : null}
+                  {a === p.value ? <CheckIcon size={18} /> : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      ) : null}
+    </>
   );
 }
 
@@ -468,8 +506,13 @@ function PlainCard(p: { on: boolean; testid: string; name: string; onClick: () =
  * stage shows (the desktop layout pass: the column under the preview was empty).
  */
 function MockLayout(p: { mock: ComponentChildren; info?: ComponentChildren; children: ComponentChildren; testid: string; wide?: boolean }) {
-  // item 61: the group's segment row (Bases ... Decorations, Emotes and Quotes) heads the list column
-  const seg = useSegmentRow();
+  // item 61: the group's segment row (Bases ... Decorations, Emotes and Quotes) heads the list column; the screen owns
+  // the row and this layout only hosts its node, so the row survives a change of segment (groups.ts)
+  const seg = useSegmentSlot();
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (seg && host.current && seg.slot.parentNode !== host.current) host.current.appendChild(seg.slot);
+  }, [seg?.slot]);
   return (
     <div class={`cos-split${p.wide ? ' cos-split--wide' : ''}`} data-testid={p.testid}>
       <div class="cos-split__mock">
@@ -478,11 +521,15 @@ function MockLayout(p: { mock: ComponentChildren; info?: ComponentChildren; chil
       </div>
       <div class="cos-split__list">
         {seg ? (
-          <div class="cust-seg" data-testid="cust-seg">
-            {seg}
-          </div>
-        ) : null}
-        {p.children}
+          <>
+            <div class="cust-seg-host" ref={host} />
+            <div class="cust-seg-panel" role="tabpanel" id="cust-seg-panel" aria-labelledby={`cust-seg-tab-${seg.tab}`}>
+              {p.children}
+            </div>
+          </>
+        ) : (
+          p.children
+        )}
       </div>
     </div>
   );
@@ -630,9 +677,9 @@ export function BasesPanel() {
   );
   return (
     <MockLayout testid="cust-bases" wide mock={stage} info={<StageInfo rows={[info]} />}>
-      <FreshAgePicker collection="baseSkin" ages={ages} value={age} onChange={(a) => { setAge(a); setCrumble(0); }} testid="cust-age" idPrefix="cust-age" />
+      {/* item 61: the age chip names the age on the heading line; the segment row above already says Bases */}
       <div class="cos-head">
-        <h3 class="cust-h">{t('cosmetic.ui.baseSkinOf', { age: t(ageNameKey(age)) })}</h3>
+        <FreshAgePicker collection="baseSkin" ages={ages} value={age} onChange={(a) => { setAge(a); setCrumble(0); }} testid="cust-age" />
         <FoundCount n={setOwned} max={setTotal} testid="found-baseSkin" />
       </div>
       <div class="cos-grid cos-grid--skins" data-testid="cust-base-skins">
@@ -772,9 +819,11 @@ export function BackdropsPanel() {
   );
   return (
     <MockLayout testid="cust-backdrops" wide mock={stage} info={<StageInfo rows={rows} />}>
-      <FreshAgePicker collection="scene" ages={content.order.ages} value={age} onChange={setAge} testid="cust-bd-age" idPrefix="cust-bd-age" />
       <div class="cos-head">
-        <h3 class="cust-h">{t('cosmetic.ui.sceneFor', { age: t(ageNameKey(age)) })}</h3>
+        <span class="cos-head__lead">
+          <h3 class="cust-h">{t('cosmetic.ui.scene')}</h3>
+          <FreshAgePicker collection="scene" ages={content.order.ages} value={age} onChange={setAge} testid="cust-bd-age" />
+        </span>
         {/* no count while no scene is out yet (each ships once its art is in) */}
         {progressOf(s, content, 'scene').total > 0 ? <Found collection="scene" /> : null}
       </div>
