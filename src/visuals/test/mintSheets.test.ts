@@ -146,6 +146,48 @@ describe('the Mint view on its sheet', () => {
     v.destroy();
   });
 
+  it('closes with the sheet\'s own shutter only: the code stand-in\'s plank never shows on a sheet Mint', () => {
+    const { v } = view();
+    const inner = v as unknown as { shutter: Container; sa: { shutter: { c: Container } } };
+    v.setPose(pose({ purseLeft: 1 }));
+    v.update(16);
+    v.setPose(pose({ purseLeft: 0 }));
+    v.play('close');
+    let sheetShutterSeen = false;
+    // through the drop (380 ms) and the fade (to about 1.2 s)
+    for (let t = 0; t < 1400; t += 16) {
+      v.update(16);
+      expect(inner.shutter.visible, `code shutter at ${t} ms`).toBe(false);
+      sheetShutterSeen ||= inner.sa.shutter.c.visible;
+    }
+    expect(sheetShutterSeen).toBe(true);
+    v.destroy();
+  });
+
+  it('still drops the code plank shutter on the stand-in', () => {
+    const art = createArtProvider({ dpr: 1, worldPxPerLu: 1 });
+    const def = MANIFEST['fort.gold_sluice'];
+    if (!def) throw new Error('no manifest entry');
+    const v = new MintFortView({ def, side: 0, age: 'stone', teamColor: 0x2f7df6, decor: art.procedural.baker, seed: 5 });
+    const inner = v as unknown as { shutter: Container };
+    v.setPose(pose({ purseLeft: 0 }));
+    v.play('close');
+    for (let i = 0; i < 30; i++) v.update(16);
+    expect(inner.shutter.visible).toBe(true);
+    expect(inner.shutter.scale.y).toBeGreaterThan(0.9);
+    v.destroy();
+  });
+
+  it('starts on its crumbled body when the view is made mid-match at low HP', () => {
+    const { v, s } = view();
+    const inner = v as unknown as Inner;
+    v.setPose(pose({ hpBp: 2500, crumbleStage: 3 }));
+    expect(inner.sa?.body.base.texture).toBe(s.animations['body']?.[3]);
+    v.update(16);
+    expect(inner.sa?.body.base.texture).toBe(s.animations['body']?.[3]);
+    v.destroy();
+  });
+
   it('keeps the scaffold outside the reveal mask while it builds', () => {
     const { v } = view();
     const inner = v as unknown as { sa: { scaffold: { c: Container }; art: Container } };

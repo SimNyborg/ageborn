@@ -473,6 +473,9 @@ export class MintFortView implements FortView {
       this.built = p.scaffoldBp >= 10000;
       if (p.scaffoldBp < 2500) this.placeT = 0;
       this.crumble = p.crumbleStage;
+      // a view made mid-match at low HP starts on its crumbled body (the sheet may have attached in the constructor)
+      if (this.sa) showFrame(this.sa.body, this.sa.sheet, 'body', this.crumble);
+      else if (this.crumble > 0) this.drawCracks();
     }
     if (!this.built && p.scaffoldBp >= 10000) this.play('build');
     if (p.crumbleStage !== this.crumble) {
@@ -614,7 +617,8 @@ export class MintFortView implements FortView {
   private close(): void {
     if (this.closeT >= 0 || this.collapseT >= 0) return;
     this.closeT = 0;
-    this.shutter.visible = true;
+    // the code plank belongs to the stand-in alone: a sheet Mint closes with its own age's shutter
+    this.shutter.visible = !this.sa;
     this.pips.visible = false;
     const c = this.coinAt;
     const glint = partSprite(this.o.decor, 'fx.p.glint', FX_ZONES);
@@ -833,11 +837,12 @@ export class MintFortView implements FortView {
     if (this.closeT >= 0) {
       this.closeT += dt;
       const u = clamp01(this.closeT / 380);
-      const d = i.door;
-      this.shutter.scale.y = easeOutCubic(u);
-      this.shutter.pivot.y = d.y;
-      this.shutter.y = d.y;
-      if (this.sa) {
+      if (!this.sa) {
+        const d = i.door;
+        this.shutter.scale.y = easeOutCubic(u);
+        this.shutter.pivot.y = d.y;
+        this.shutter.y = d.y;
+      } else {
         const sa = this.sa;
         const k = sa.art.scale.y;
         sa.shutterMask.clear().rect((-this.footLu * 3) / k, sa.shutterTop / k, (this.footLu * 6) / k, (sa.shutterH * easeOutCubic(u)) / k).fill(0xffffff);
