@@ -32,7 +32,8 @@
  * Amber, capsule or Clay pip, stars, quest progress, arenas, titles.
  */
 import type { AgeId, MatchResultInput, RewardStep, SaveDoc } from '@/contracts';
-import type { Content } from '@/content';
+import { LEVEL_STEP_LADDER, type Content } from '@/content';
+import { DEPTH_B_LIVE } from '@/core';
 import { defaultCapsuleAge, grantCapsuleAt } from './capsules/grant';
 import { grantCrateAt } from './capsules/wardrobe';
 import { arenaOf } from './tables';
@@ -42,6 +43,7 @@ import { applyConquest } from './conquest';
 import { applyWarPath, onboardingLevelId } from './warPath';
 import { dailyWin } from './daily';
 import { updateMmr } from './mmr';
+import { opponentRating, updateMmrVsRating } from './levelStep';
 import { addQuestProgress, matchProgress } from './quests';
 import { META_FLAGS } from './rules';
 import { tickTimersAt } from './timers';
@@ -147,7 +149,11 @@ function ladder(s: SaveDoc, t: Content, r: MatchResultInput, result: LadderResul
   arenas.push(...moved.arenas);
   let save: SaveDoc = {
     ...moved.save,
-    mmr: updateMmr(s.mmr, r.opponent.tier, result, rules),
+    // Item 58 step 6 (behind DEPTH_B_LIVE): MMR moves against the opponent's shown rating, its tier's anchor less the
+    // player's card edge over the bot's level. `s` is the save before the match: the plan and arena matchmaking read.
+    mmr: DEPTH_B_LIVE
+      ? updateMmrVsRating(s.mmr, opponentRating(LEVEL_STEP_LADDER, r.opponent.tier, r.opponent.level, planAverageLevelCenti(s, t, format), arenaOf(s, t).botLevel), result, rules)
+      : updateMmr(s.mmr, r.opponent.tier, result, rules),
     lossStreak: result === 'loss' ? s.lossStreak + 1 : 0,
     flags: { ...moved.save.flags, [META_FLAGS.ladderPlayed]: true },
   };
