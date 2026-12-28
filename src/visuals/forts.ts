@@ -145,7 +145,7 @@ export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boole
   { id: 'coin_press', age: 'bronze', placeholder: false, sheet: true },
   { id: 'penny_forge', age: 'medieval', placeholder: false, sheet: true },
   { id: 'assay_house', age: 'gunpowder', placeholder: false, sheet: true },
-  { id: 'stamp_mill', age: 'industrial', placeholder: true, sheet: false },
+  { id: 'stamp_mill', age: 'industrial', placeholder: false, sheet: true },
   { id: 'bank_vault', age: 'modern', placeholder: true, sheet: false },
   { id: 'gold_printer', age: 'future', placeholder: true, sheet: false },
   { id: 'ore_crane', age: 'cosmic', placeholder: true, sheet: false },

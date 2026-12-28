@@ -1285,7 +1285,260 @@ AH_KINDS = {G_BRICK: "ceramic", G_BRICK_DK: "ceramic", G_BRICK_LT: "ceramic", G_
 LW.opt_in(ASSAY_HOUSE, AH_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE]
+# ================================================================================== Industrial: the Stamp Mill
+# A corrugated iron shed under a timber headframe with its sheave wheel, a brick smokestack behind; in front a battery
+# of three iron stamps drops on the mortar box at every payout, and the steam engine's flywheel turns beside it (idle).
+# The crushed gold rides out in a mine tub on a stub of rail.
+I_IRON = "#5B6168"
+I_IRON_LT = "#7E858E"
+I_IRON_DK = "#454A51"
+I_STEEL = "#A3AAB2"
+I_CORR = "#8E959C"
+I_CORR_DK = "#737A82"
+I_RUST = "#8E6A54"
+I_BRICK = "#8E6A62"
+I_BRICK_DK = "#735852"
+I_CREAM = "#E6DFCE"
+I_TIMBER = "#8E7660"
+I_TIMBER_DK = "#6A5848"
+I_BRASS = "#A8976A"
+I_BRASS_LT = "#C2B286"
+I_EARTH = "#8A7A66"
+I_COAL = "#2E2D31"
+I_GREEN = "#5E6E62"
+I_GREEN_DK = "#4A584E"
+I_ROPE = "#C2AE86"
+I_DARK = "#33302E"
+I_GRASS = "#7C8A5A"
+
+BAT_X, BAT_Y, MORTAR_TOP = 13.0, -8.0, 9.0
+STEMS = (7.0, 13.0, 19.0)
+FLY_C = (36.0, 2.0, 13.0)
+
+
+def _stamp_mill(f):
+    f.add(Geo().blob((2, 0, 0), (42, 18, 2.4), p=2.6), I_EARTH, "body", 0, 3)
+    f.add(Geo().blob((2, 0, 0), (43, 19, 2.0), p=2.6), I_EARTH, "rubble")
+    # the smokestack at the back left: banded brick, a cream cap (smoke point)
+    def stack(fallen):
+        if fallen:
+            return Geo().capsule((-44, -10, 3.0), (-24, -14, 3.4), 3.2), I_BRICK_DK
+        return Geo().lathe([(0.01, 0), (4.6, 0), (4.4, 2.0), (3.4, 60.0), (0.01, 60.0)], (-40.0, 12.0, 0.0), None,
+                           segs=18), I_BRICK
+    f.breakable(stack, 2)
+    g = Geo()
+    for z in (18.0, 36.0, 54.0):
+        rr = 4.4 - z / 60.0 * 1.0
+        g.lathe([(rr - 0.1, 0), (rr + 0.4, 0.3), (rr + 0.4, 1.4), (rr - 0.1, 1.7)], (-40.0, 12.0, z), None, segs=18)
+    f.add(g, I_BRICK_DK, "body", 0, 1, outline=0.3)
+    f.add(Geo().lathe([(3.2, 0), (4.2, 0.4), (4.2, 2.2), (3.2, 2.4)], (-40.0, 12.0, 59.0), None, segs=18), I_IRON_DK,
+          "body", 0, 1, finish="metal", outline=0.4)
+    # the shed: corrugated walls on a brick footing, a pitched corrugated roof with its gable to the camera
+    X0, X1, Y0, Y1, H = -36.0, -2.0, -4.0, 16.0, 24.0
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, 2.2), ((X1 - X0) / 2 + 0.8, (Y1 - Y0) / 2 + 0.8, 2.2), p=5.0),
+          I_BRICK, "body", 0, 3)
+
+    def walls(fallen):
+        if fallen:
+            return None, None
+        return Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H / 2 + 3.0), ((X1 - X0) / 2, (Y1 - Y0) / 2, H / 2), p=6.0), \
+            I_CORR
+    f.breakable(walls, 3)
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, 8.0), ((X1 - X0) / 2 - 1, (Y1 - Y0) / 2 - 1, 5.0), p=5.0),
+          I_CORR_DK, "body", 3, 3)
+    for k in range(15):           # the corrugation ridges on the front and the lane side
+        x = X0 + 1.2 + k * 2.3
+        st = 3 if k % 4 else 2
+        f.add(Geo().capsule((x, Y0 - 0.4, 4.6), (x, Y0 - 0.4, H + 2.4), 0.55), I_CORR_DK, "body", 0, st - 1,
+              outline=0)
+    for k in range(8):
+        y = Y0 + 1.2 + k * 2.4
+        f.add(Geo().capsule((X1 + 0.4, y, 4.6), (X1 + 0.4, y, H + 2.4), 0.55), I_CORR_DK, "body", 0, 2, outline=0)
+    g = Geo()                     # rust streaks
+    for x, z in ((-30.0, 14.0), (-8.0, 18.0)):
+        g.blob((x, Y0 - 0.7, z), (1.2, 0.3, 4.0), p=2.2)
+    f.add(g, I_RUST, "body", 0, 2, outline=0)
+    # the sliding door (team), its rail; the company board over it (team, a brass rim, a gold nugget device)
+    f.add(Geo().blob((-24.0, Y0 - 1.0, 9.6), (6.0, 0.7, 7.0), p=5.0), None, "body", 0, 3, team=True, outline=0.5)
+    look.team_part(f.rig, f.group("body", 0, 3), Geo().capsule((-29.6, Y0 - 1.8, 3.4), (-18.4, Y0 - 1.8, 15.6), 0.5)
+                   .capsule((-29.6, Y0 - 1.8, 15.6), (-18.4, Y0 - 1.8, 3.4), 0.5), outline=0)
+    f.add(Geo().capsule((-32.0, Y0 - 1.6, 17.4), (-12.0, Y0 - 1.6, 17.4), 0.6), I_IRON_DK, "body", 0, 3,
+          finish="metal", outline=0.3)
+    f.add(Geo().blob((-12.0, Y0 - 0.9, 11.0), (2.6, 0.5, 3.2), p=4.0), I_DARK, "body", 0, 3)
+
+    def board(fallen):
+        if fallen:
+            return Geo().blob((-6.0, -14.0, 1.4), (7.0, 3.0, 0.8), p=4.0, rot=(0, 0, 15)), None
+        return Geo().blob(((X0 + X1) / 2, Y0 - 1.4, H + 0.6), (13.0, 0.8, 2.6), p=5.0), None
+    f.breakable(board, 2, outline=0.5)
+    f.add(Geo().blob(((X0 + X1) / 2, Y0 - 1.2, H + 0.6), (13.8, 0.6, 3.2), p=5.0), I_BRASS, "body", 0, 1,
+          finish="metal", outline=0.4)
+    f.add(Geo().blob(((X0 + X1) / 2, Y0 - 2.3, H + 0.6), (1.8, 0.5, 1.6), p=2.4), GOLD, "body", 0, 1, finish="metal",
+          outline=0.3)
+
+    def roof(fallen):
+        if fallen:
+            return None, None
+        return Geo().slab([(X0 - 2.6, H + 3.0), ((X0 + X1) / 2, H + 13.0), (X1 + 2.6, H + 3.0), (X1 + 0.6, H + 3.0),
+                           ((X0 + X1) / 2, H + 10.4), (X0 - 0.6, H + 3.0)], (Y0 + Y1) / 2, (Y1 - Y0) + 4.0), I_CORR
+    f.breakable(roof, 2)
+    f.add(Geo().slab([(X0 + 0.4, H + 3.0), ((X0 + X1) / 2, H + 11.0), (X1 - 0.4, H + 3.0)], Y0 - 0.2, 1.4), I_CORR_DK,
+          "body", 0, 1)
+    # the headframe: a timber A-frame over the shed, braced, its sheave wheel at the top and the rope down
+    hx, hy = -14.0, 8.0
+
+    def leg(fallen, s=1):
+        if fallen:
+            return Geo().capsule((hx - 10 + s * 6, -12, 2.0 + s), (hx + 18 + s * 4, -16, 2.4 + s), 1.6), I_TIMBER_DK
+        g = Geo()
+        g.capsule((hx + s * 9.0, hy - 7.0, H + 6.0), (hx + s * 1.6, hy, 64.0), 1.5, 1.2)
+        g.capsule((hx + s * 9.0, hy + 7.0, H + 6.0), (hx + s * 1.6, hy, 64.0), 1.5, 1.2)
+        return g, I_TIMBER
+    f.breakable(lambda fl: leg(fl, -1), 1)
+    f.breakable(lambda fl: leg(fl, 1), 2)
+    g = Geo()
+    for z in (40.0, 52.0):
+        w = 9.0 * (64.0 - z) / (64.0 - H - 6.0)
+        g.capsule((hx - w, hy - 7.0 * w / 9.0, z), (hx + w, hy - 7.0 * w / 9.0, z), 0.8)
+        g.capsule((hx - w, hy - 7.0 * w / 9.0, z), (hx + w * 0.6, hy - 7.0 * w / 9.0, z + 10.0), 0.6)
+    f.add(g, I_TIMBER_DK, "body", 0, 0, outline=0.4)
+    g = Geo()
+    g.lathe([(4.6, -0.9), (5.4, -0.9), (5.4, 0.9), (4.6, 0.9)], (hx, hy - 2.0, 63.0), (hx, hy - 1.0, 63.0), segs=28)
+    for k in range(6):
+        a = math.pi * k / 3
+        g.capsule((hx, hy - 2.0, 63.0), (hx + 4.8 * math.cos(a), hy - 2.0, 63.0 + 4.8 * math.sin(a)), 0.45)
+    f.add(g, I_IRON, "body", 0, 0, finish="metal", outline=0.4)
+    f.add(Geo().capsule((hx + 5.2, hy - 2.0, 63.0), (hx + 5.2, hy - 2.0, H + 12.0), 0.35), I_ROPE, "body", 0, 0,
+          outline=0.2)
+    f.add(Geo().blob((hx, hy - 3.4, 63.0), (1.6, 1.6, 1.6), p=2.4), None, "body", 0, 0, team=True, outline=0.4)
+    # coal heap and a barrel by the shed, grass
+    f.add(Geo().blob((-42.0, -6.0, 0.0), (5.0, 4.0, 4.4), p=1.8), I_COAL, "body", 0, 3, outline=0.4)
+    f.add(Geo().lathe([(0.01, 0), (3.0, 0), (3.4, 3.0), (3.0, 6.0), (0.01, 6.0)], (-2.0, -15.0, 0.0), None, segs=18),
+          I_RUST, "body", 0, 3, outline=0.5)
+    g = Geo()
+    for k, (x, y) in enumerate(((-32, -16), (28, -16), (44, 8), (-46, 6))):
+        for j in range(3):
+            a_ = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.4, y, 1.2), (x + j * 1.4 + 2.2 * math.sin(a_), y - 0.6, 5.0 + j % 2), 0.8, 0.45)
+    f.add(g, I_GRASS, "body", 0, 3, outline=0.4)
+    # rubble
+    g = Geo()
+    for k in range(8):
+        g.blob((-36 + k * 7.0, -4 + (k % 3) * 5, 2.0), (4.0, 3.0, 1.0), p=3.0, rot=(0, 15 * (k % 3) - 15, 20 * k))
+    f.add(g, I_CORR, "rubble")
+    f.add(Geo().capsule((-30, 6, 2.0), (2, -4, 2.4), 1.6), I_TIMBER_DK, "rubble")
+    f.add(Geo().blob((-10, -12, 1.4), (5, 3, 0.8), p=3.0), None, "rubble", team=True)
+    f.add(Geo().blob((14, -8, 3.0), (10, 6, 3.0), p=3.0), I_IRON_DK, "rubble")
+    scaffold(f, -44, 44, -16, 18, 56, wood=I_TIMBER, rope=I_ROPE, levels=3)
+
+    # -- the stamp battery (work layer): iron frame, guide beams, the camshaft and mortar box stand; three stems with
+    # their heads ride their own pivots ("stem0..2")
+    bx, by = BAT_X, BAT_Y
+    g = Geo()
+    box(g, (bx, by, MORTAR_TOP / 2 + 0.6), (10.6, 4.4, MORTAR_TOP / 2), p=4.0)
+    f.add(g, I_IRON_DK, "work", 0, WORK_FRAMES - 1, finish="metal")
+    f.add(Geo().blob((bx, by - 4.4, 4.2), (8.0, 0.4, 1.8), p=4.0), I_DARK, "work", 0, WORK_FRAMES - 1, outline=0)
+    g = Geo()
+    for x in (bx - 11.0, bx + 11.0):
+        box(g, (x, by, 22.0), (1.8, 2.6, 22.0), p=4.0)
+    f.add(g, I_TIMBER, "work", 0, WORK_FRAMES - 1)
+    g = Geo()
+    for z in (24.0, 38.0):
+        box(g, (bx, by, z), (12.6, 2.8, 1.6), p=4.0)
+    f.add(g, I_TIMBER_DK, "work", 0, WORK_FRAMES - 1)
+    f.add(Geo().capsule((bx - 13.0, by - 1.4, 43.0), (bx + 14.0, by - 1.4, 43.0), 1.3), I_IRON, "work", 0,
+          WORK_FRAMES - 1, finish="metal", outline=0.4)
+    g = Geo()
+    for k, x in enumerate(STEMS):
+        g.blob((x + 1.6, by - 3.4, 43.0 + (k - 1) * 0.6), (1.2, 0.8, 2.0), p=3.0, rot=(0, 30 * k, 0))
+    f.add(g, I_STEEL, "work", 0, WORK_FRAMES - 1, finish="metal", outline=0.3)
+    f.add(Geo().lathe([(0.01, -1.0), (4.0, -1.0), (4.0, 1.0), (0.01, 1.0)], (bx + 14.6, by - 1.4, 43.0),
+                      (bx + 15.6, by - 1.4, 43.0), segs=20), I_BRASS_LT, "work", 0, WORK_FRAMES - 1, finish="metal",
+          outline=0.4)
+    f.add(Geo().blob((bx, by - 3.0, 31.0), (6.0, 0.6, 2.0), p=4.0), None, "work", 0, WORK_FRAMES - 1, team=True,
+          outline=0.4)
+    for k, x in enumerate(STEMS):
+        name = f"stem{k}"
+        f.pivot("work", name, (x, by - 1.4, 20.0))
+        f.on(name, Geo().capsule((x, by - 1.4, MORTAR_TOP + 6.0), (x, by - 1.4, 46.0), 0.8), I_STEEL, finish="metal",
+             outline=0.35)
+        f.on(name, Geo().lathe([(0.01, 0), (2.2, 0), (2.4, 0.6), (2.4, 5.0), (1.6, 6.0), (0.01, 6.0)],
+                               (x, by - 1.4, MORTAR_TOP), None, segs=16), I_IRON, finish="metal", outline=0.45)
+        f.on(name, Geo().blob((x, by - 1.4, 40.0), (1.8, 1.8, 1.2), p=3.0), I_IRON_DK, finish="metal", outline=0.3)
+    f.add(coin_face(Geo(), bx + 9.0, by - 5.0, MORTAR_TOP + 0.4, r=1.6, t=0.5, tilt=(10, 0, 0)), GOLD, "work", 0,
+          WORK_FRAMES - 1, finish="metal", outline=0.3)
+
+    # -- the idle loop: the steam engine's flywheel turning (six spokes, 60 degrees a loop) behind the battery, and a
+    # puff off its exhaust
+    fx, fy, fz = FLY_C
+    f.add(Geo().blob((fx + 9.0, fy + 8.0, 5.0), (4.0, 4.0, 5.0), p=5.0), I_GREEN, "idle", 0, IDLE_FRAMES - 1)
+    f.add(Geo().lathe([(0.01, 0), (2.2, 0), (2.0, 8.0), (2.6, 8.6), (0.01, 9.0)], (fx + 9.0, fy + 8.0, 10.0), None,
+                      segs=14), I_GREEN_DK, "idle", 0, IDLE_FRAMES - 1, outline=0.4)
+    wp = f.pivot("idle", "fly", FLY_C)
+    f.on(wp, Geo().lathe([(9.0, -1.8), (11.0, -1.8), (11.0, 1.8), (9.0, 1.8)], (fx, fy, fz), (fx, fy + 1.0, fz),
+                         segs=36), I_IRON, finish="metal", outline=0.5)
+    g = Geo()
+    for k in range(6):
+        a = math.pi * k / 3
+        g.capsule((fx, fy - 0.6, fz), (fx + 9.4 * math.cos(a), fy - 0.6, fz + 9.4 * math.sin(a)), 0.9, 0.7)
+    f.on(wp, g, I_IRON_LT, finish="metal", outline=0.3)
+    f.on(wp, Geo().blob((fx + 10.0, fy - 2.0, fz), (1.0, 0.6, 1.0), p=3.0), I_RUST, outline=0.3)
+    f.on(wp, Geo().sphere((fx, fy - 2.2, fz), 2.0, cuts=2), I_BRASS, finish="metal", outline=0.4)
+    for i in range(IDLE_FRAMES):
+        t = i / IDLE_FRAMES
+        f.add(Geo().blob((fx + 9.0 + t * 2.0, fy + 8.0, 20.0 + t * 6.0), (1.4 + t * 2.0, 1.2 + t * 1.6, 1.2 + t * 1.6),
+                         p=2.0), "#E8E6E0", "idle", i, i, outline=0.3)
+
+    # -- the heap: gold-bearing ore in a mine tub on a stub of rail (front left)
+    tx, ty = -24.0, -15.0
+    g = Geo()
+    for dy in (-2.6, 2.6):
+        g.capsule((tx - 10.0, ty + dy, 0.8), (tx + 10.0, ty + dy, 0.8), 0.5)
+    f.add(g, I_STEEL, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.3)
+    g = Geo()
+    for k in range(4):
+        box(g, (tx - 7.5 + k * 5.0, ty, 0.4), (0.9, 4.2, 0.4), p=3.0)
+    f.add(g, I_TIMBER_DK, "heap", 0, HEAP_FRAMES - 1, outline=0.3)
+    f.add(Geo().blob((tx, ty, 6.6), (6.4, 3.6, 3.8), p=4.0, taper=(0.8, 1.0)), I_RUST, "heap", 0, HEAP_FRAMES - 1)
+    g = Geo()
+    g.blob((tx, ty - 3.7, 7.0), (6.4, 0.3, 0.5), p=4.0)
+    g.blob((tx, ty - 3.7, 4.4), (5.6, 0.3, 0.5), p=4.0)
+    f.add(g, I_IRON_DK, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0)
+    g = Geo()
+    for dx in (-3.6, 3.6):
+        g.lathe([(0.01, -0.5), (1.8, -0.5), (1.8, 0.5), (0.01, 0.5)], (tx + dx, ty - 4.0, 2.2), (tx + dx, ty - 5.0, 2.2),
+                segs=14)
+    f.add(g, I_IRON_DK, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.4)
+    heap_nuggets(f, tx, ty, [0, 5, 10, 15, 22], spread=(5.4, 2.6), z0=9.6, seed=7, r=(1.2, 2.0))
+
+    # -- the shutter: a tarpaulin over the battery, roped to its frame
+    f.add(Geo().blob((bx, by - 1.0, 24.0), (13.0, 6.4, 20.0), p=2.8, taper=(1.0, 0.85)), I_GREEN_DK, "shutter", 0, 0)
+    g = Geo()
+    for z in (12.0, 30.0):
+        g.capsule((bx - 12.6, by - 7.2, z), (bx + 12.6, by - 7.2, z + 1.0), 0.7)
+    f.add(g, I_ROPE, "shutter", 0, 0, outline=0.3)
+
+
+def _stamp_work():
+    # rest (the heads just lifted), the cams lift them in turn, all three drop
+    lift = [(2.0, 1.0, 1.5), (5.0, 3.0, 4.0), (8.0, 6.0, 7.0), (10.0, 9.0, 10.0), (0.0, 0.0, 0.0)]
+    return [{f"stem{k}": {"z": v[k]} for k in range(3)} for v in lift]
+
+
+STAMP_MILL = make_mint(
+    "stamp_mill", "Stamp Mill", "industrial", _stamp_mill, canvas=(300, 250), feet=(150, 216), height=88,
+    hit=(0, 30), material="metal", foot=30.0, work_poses=_stamp_work(), idle_front=False,
+    idle_pose=lambda i: {"fly": {"r": -10.0 * i}}, coin=(BAT_X, BAT_Y - 4.0, MORTAR_TOP + 3.0),
+    smoke=[(-40.0, 12.0, 62.0)], yaw=-22.0)
+SM_KINDS = {I_IRON: "iron", I_IRON_LT: "iron", I_IRON_DK: "iron", I_STEEL: "iron", I_CORR: "iron", I_CORR_DK: "iron",
+            I_RUST: "iron", I_BRICK: "ceramic", I_BRICK_DK: "ceramic", I_CREAM: "stone", I_TIMBER: "wood",
+            I_TIMBER_DK: "wood", I_BRASS: "bronze", I_BRASS_LT: "bronze", I_EARTH: "leather", I_COAL: "stone",
+            I_GREEN: "iron", I_GREEN_DK: "iron", I_ROPE: "leather", I_DARK: "stone", I_GRASS: "fur",
+            "#E8E6E0": "cloth", GOLD: "gold", NUGGET: "gold", "team": "cloth"}
+LW.opt_in(STAMP_MILL, SM_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE, STAMP_MILL]
 
 
 # ================================================================================== the runner
