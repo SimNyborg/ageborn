@@ -169,7 +169,10 @@ interface SheetArt {
   scaffold: Pair;
   rubble: Pair;
   flag: Pair | null;
-  flash: Sprite;
+  /** One add-blend flash copy per drawn layer (body, work, idle, heap), each just above its layer. */
+  flashes: { of: Pair; s: Sprite }[];
+  /** The scaffold's own container: above the art and outside the reveal mask. */
+  scaffoldC: Container;
   idleMs: number;
   /** The shutter's top and height in lu (y down), for its drop. */
   shutterTop: number;
@@ -180,6 +183,34 @@ interface SheetArt {
 /** The work clip's frames: rest, three wind-up steps, the strike. */
 const WORK_STRIKE = 4;
 const IDLE_MS = 130;
+/** From this crumble stage on the Mint is broken: the idle loop stops and the machine and heap lean and darken. */
+export const BROKEN_STAGE = 2;
+/** The crossfade from the code stand-in to the sheet. */
+export const SWAP_MS = 150;
+
+/** The code stand-in's drawn parts (hidden or faded out once the sheet draws). */
+function STAND_IN(v: MintFortView): Container[] {
+  const o = v as unknown as Record<string, Container>;
+  return ['building', 'moverC', 'wheel', 'water', 'heap', 'cracks'].map((k) => o[k] as Container);
+}
+
+/** Leans a layer by `rad` about the bottom centre of its frame (so it tips on its own foot, not the Mint's). */
+function tiltLayer(p: Pair, rad: number): void {
+  if (rad === 0) {
+    if (p.c.rotation !== 0) {
+      p.c.rotation = 0;
+      p.c.pivot.set(0, 0);
+      p.c.position.set(0, 0);
+    }
+    return;
+  }
+  const r = texRect(p.base.texture);
+  const x = r ? r.x + r.w / 2 : 0;
+  const y = r ? r.y + r.h : 0;
+  p.c.pivot.set(x, y);
+  p.c.position.set(x, y);
+  p.c.rotation = rad;
+}
 
 export class MintFortView implements FortView {
   readonly root = new Container();
@@ -240,6 +271,8 @@ export class MintFortView implements FortView {
   private readonly rubbleC = new Container();
   /** The work clip's frame now (0 rest, 1-3 the wind-up, 4 the strike). */
   private workFrame = 0;
+  /** The crossfade from the code stand-in to the sheet (ms since it began; -1 none). */
+  private swapT = -1;
 
   constructor(private readonly o: MintFortViewOptions) {
     const fromSheet = fortSource(o.def.source)?.age;
@@ -294,7 +327,10 @@ export class MintFortView implements FortView {
     const m = sheet.meta as unknown as MintSheetMeta;
     if (!sheet.animations['body'] || !m.mint) return;
     const tint = this.o.teamColor;
-    for (const c of [this.building, this.flashG, this.moverC, this.glow, this.wheel, this.water, this.heap, this.shutter, this.cracks, this.scaffold]) c.visible = false;
+    // a standing, already drawn stand-in crossfades to the sheet (SWAP_MS); otherwise the swap is instant
+    const fade = this.built && this.clockMs > 0 && !this.motion.reduce && this.collapseT < 0 && this.closeT < 0;
+    for (const c of [this.flashG, this.glow, this.shutter, this.scaffold]) c.visible = false;
+    if (!fade) for (const c of STAND_IN(this)) c.visible = false;
     for (const c of [this.building, this.moverC, this.glow, this.wheel, this.water]) c.mask = null;
     this.reveal.clear();
     const art = new Container();
@@ -307,18 +343,27 @@ export class MintFortView implements FortView {
     const scaffold = pair(tint);
     const rubble = pair(tint);
     const flag = sheet.animations['flag'] ? pair(tint) : null;
-    const flash = new Sprite(Texture.EMPTY);
-    flash.blendMode = 'add';
-    flash.visible = false;
+    const flashes: { of: Pair; s: Sprite }[] = [];
+    const lit = (p: Pair): Container[] => {
+      const s = new Sprite(Texture.EMPTY);
+      s.blendMode = 'add';
+      s.visible = false;
+      flashes.push({ of: p, s });
+      return [p.c, s];
+    };
     const layers: Container[] = [];
     if (flag) layers.push(flag.c);
-    if (m.mint.idle === 'back') layers.push(idle.c);
-    if (m.mint.work === 'back') layers.push(work.c);
-    layers.push(body.c);
-    if (m.mint.work === 'front') layers.push(work.c);
-    if (m.mint.idle === 'front') layers.push(idle.c);
-    layers.push(heap.c, shutter.c, flash, scaffold.c);
+    if (m.mint.idle === 'back') layers.push(...lit(idle));
+    if (m.mint.work === 'back') layers.push(...lit(work));
+    layers.push(...lit(body));
+    if (m.mint.work === 'front') layers.push(...lit(work));
+    if (m.mint.idle === 'front') layers.push(...lit(idle));
+    layers.push(...lit(heap), shutter.c);
     art.addChild(...layers);
+    // the scaffold sits above the art in its own container, outside the reveal mask
+    const scaffoldC = new Container();
+    scaffoldC.scale.set(sheet.luPerUnit);
+    scaffoldC.addChild(scaffold.c);
     showFrame(body, sheet, 'body', this.crumble);
     showFrame(work, sheet, 'work', 0);
     showFrame(idle, sheet, 'idle', 0);
@@ -341,10 +386,15 @@ export class MintFortView implements FortView {
     const lu = sheet.luPerUnit;
     const shutterTop = sr ? sr.y * lu : -this.heightLu;
     const shutterH = sr ? sr.h * lu : this.heightLu;
-    // the scaffold reveal masks the art container (the scaffold itself stays outside the mask, on top)
+    // the scaffold reveal masks the art container; the scaffold's own container stays outside the mask, on top
     this.body.addChildAt(art, this.body.getChildIndex(this.building));
+    this.body.addChildAt(scaffoldC, this.body.getChildIndex(this.reveal));
     const idleMs = sheet.meta && m.clips?.['idle']?.durationsMs?.[0] ? (m.clips['idle'].durationsMs[0] as number) : IDLE_MS;
-    this.sa = { sheet, art, body, work, idle, heap, shutter, scaffold, rubble, flag, flash, idleMs, shutterTop, shutterH, shutterMask };
+    this.sa = { sheet, art, body, work, idle, heap, shutter, scaffold, rubble, flag, flashes, scaffoldC, idleMs, shutterTop, shutterH, shutterMask };
+    if (fade) {
+      art.alpha = 0;
+      this.swapT = 0;
+    }
     // the sheet's own size and points
     this.k = 1;
     this.heightLu = m.heightLu || this.heightLu;
@@ -693,7 +743,7 @@ export class MintFortView implements FortView {
       const sc: Container = this.sa ? this.sa.scaffold.c : this.scaffold;
       sc.visible = u < 0.8;
       sc.alpha = 1 - clamp01(u / 0.8);
-      sc.y = (reduce ? 0 : easeInQuad(u) * 20) / (this.sa ? this.sa.art.scale.y : 1);
+      sc.y = (reduce ? 0 : easeInQuad(u) * 20) / (this.sa ? this.sa.scaffoldC.scale.y : 1);
       if (!reduce) {
         const sp = springSettle(u, 2.4, 5);
         sy *= 1 + (u < 0.14 ? -0.1 * (u / 0.14) : 0.12 * (1 - u) * Math.sin(u * 9));
@@ -733,7 +783,7 @@ export class MintFortView implements FortView {
         this.puffs.add(s, { vx: (-5 + this.rng.next() * 4) * this.facing, vy: -15, life: 1700, s0: 0.45, s1: 1.6, a0: 0.4 });
       }
     }
-    if (this.sa) this.poseSheet(live);
+    if (this.sa) this.poseSheet(live && this.crumble < BROKEN_STAGE);
     // the heap catches the light now and then: gold to take (it reads as a prize on the enemy's side too)
     if (live && this.heapShown > 0) {
       this.glintAcc += dt;
@@ -800,15 +850,43 @@ export class MintFortView implements FortView {
     const v = Math.round(255 * (1 - dk));
     this.building.tint = (v << 16) | (v << 8) | v;
     if (this.sa) {
+      const sa = this.sa;
       const tint = (v << 16) | (v << 8) | v;
-      for (const p of [this.sa.body, this.sa.work, this.sa.idle]) p.base.tint = tint;
-      const fl = this.sa.flash;
-      if (this.flashMs > 0) {
-        fl.texture = this.sa.body.base.texture;
-        fl.anchor.copyFrom(this.sa.body.base.anchor);
-        fl.alpha = 0.55 * (this.flashMs / this.flashDur);
-        fl.visible = true;
-      } else fl.visible = false;
+      sa.body.base.tint = tint;
+      // broken (crumble stage 2+): the machine, its idle part and the heap darken a step more and lean with the ruin
+      const broken = this.crumble >= BROKEN_STAGE;
+      const vm = broken ? Math.round(v * (this.crumble >= 3 ? 0.78 : 0.86)) : v;
+      const tm = (vm << 16) | (vm << 8) | vm;
+      const lean = broken ? (this.crumble >= 3 ? 0.075 : 0.045) : 0;
+      for (const [p, dir] of [[sa.work, 1], [sa.idle, -1], [sa.heap, 0.5]] as const) {
+        p.base.tint = tm;
+        tiltLayer(p, lean * dir);
+      }
+      for (const { of, s } of sa.flashes) {
+        if (this.flashMs > 0 && of.c.visible) {
+          s.texture = of.base.texture;
+          s.anchor.copyFrom(of.base.anchor);
+          s.pivot.copyFrom(of.c.pivot);
+          s.position.copyFrom(of.c.position);
+          s.rotation = of.c.rotation;
+          s.alpha = 0.55 * (this.flashMs / this.flashDur);
+          s.visible = true;
+        } else s.visible = false;
+      }
+      // the crossfade from the code stand-in
+      if (this.swapT >= 0) {
+        this.swapT += dt;
+        const u = clamp01(this.swapT / SWAP_MS);
+        sa.art.alpha = u;
+        for (const c of STAND_IN(this)) {
+          c.alpha = 1 - u;
+          if (u >= 1) {
+            c.visible = false;
+            c.alpha = 1;
+          }
+        }
+        if (u >= 1) this.swapT = -1;
+      }
     }
     this.body.position.set(ox, oy);
     this.body.scale.set(this.facing * sx * this.k, sy * this.k);

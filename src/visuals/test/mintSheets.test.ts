@@ -5,12 +5,12 @@
  * draws the sheet once it loads (the code drawing stands in until then), picks its frames from the sim's state (the
  * wind-up, the strike, the heap, the crumble, the rubble) and the provider hands it the sheet.
  */
-import { Texture } from 'pixi.js';
+import { type Container, Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { FortPose } from '@/contracts/art';
 import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
 import { fortSheetSource, MINT_VISUALS } from '../forts';
-import { MINT_WINDUP_MS, MintFortView } from '../fortViews/mintFortView';
+import { BROKEN_STAGE, MINT_WINDUP_MS, MintFortView, SWAP_MS } from '../fortViews/mintFortView';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -143,6 +143,74 @@ describe('the Mint view on its sheet', () => {
     v.play('die');
     for (let i = 0; i < 60; i++) v.update(16);
     expect(inner.sa?.rubble.c.visible).toBe(true);
+    v.destroy();
+  });
+
+  it('keeps the scaffold outside the reveal mask while it builds', () => {
+    const { v } = view();
+    const inner = v as unknown as { sa: { scaffold: { c: Container }; art: Container } };
+    v.setPose(pose({ scaffoldBp: 4000 }));
+    for (let i = 0; i < 5; i++) v.update(16);
+    expect(inner.sa.art.mask).toBeTruthy();
+    expect(inner.sa.scaffold.c.visible).toBe(true);
+    for (let c: Container | null = inner.sa.scaffold.c; c; c = c.parent) expect(c.mask, c.label).toBeFalsy();
+    v.destroy();
+  });
+
+  it('stops the idle loop once broken and leans and darkens the machine and heap with the ruin', () => {
+    const { v, s } = view();
+    const inner = v as unknown as { sa: { work: { c: Container; base: { tint: number } }; heap: { c: Container }; idle: { base: { texture: Texture } }; body: { base: { tint: number } } } };
+    v.setPose(pose({ hpBp: 3000, crumbleStage: BROKEN_STAGE }));
+    const seen = new Set<Texture>();
+    for (let i = 0; i < 60; i++) {
+      v.update(16);
+      seen.add(inner.sa.idle.base.texture);
+    }
+    expect([...seen]).toEqual([s.animations['idle']?.[0]]);
+    expect(inner.sa.work.c.rotation).not.toBe(0);
+    expect(inner.sa.heap.c.rotation).not.toBe(0);
+    expect(inner.sa.work.base.tint & 0xff).toBeLessThan(inner.sa.body.base.tint & 0xff);
+    v.destroy();
+  });
+
+  it('flashes every drawn layer on a hit, not only the body', () => {
+    const { v } = view();
+    const inner = v as unknown as { sa: { flashes: { of: { base: { texture: Texture } }; s: { visible: boolean; texture: Texture } }[] } };
+    v.setPose(pose());
+    v.update(16);
+    v.flash(120);
+    v.update(16);
+    expect(inner.sa.flashes.length).toBe(4);
+    for (const f of inner.sa.flashes) {
+      expect(f.s.visible).toBe(true);
+      expect(f.s.texture).toBe(f.of.base.texture);
+    }
+    v.destroy();
+  });
+
+  it('crossfades from the code stand-in when its sheet arrives late', async () => {
+    const art = createArtProvider({ dpr: 1, worldPxPerLu: 1 });
+    const def = MANIFEST['fort.gold_sluice'];
+    if (!def) throw new Error('no manifest entry');
+    let resolve: (s: WorldSheet) => void = () => undefined;
+    const late = new Promise<WorldSheet>((r) => (resolve = r));
+    const sheets = { get: () => undefined, ensure: () => late } as unknown as WorldAtlas;
+    const v = new MintFortView({ def, side: 0, age: 'stone', teamColor: 0x2f7df6, decor: art.procedural.baker, seed: 5, sheets, source: SRC });
+    v.setPose(pose());
+    v.update(16);
+    resolve(sheet());
+    await late;
+    await Promise.resolve();
+    const inner = v as unknown as { sa: { art: Container } | null; building: Container };
+    expect(inner.sa).not.toBeNull();
+    expect(inner.sa?.art.alpha).toBe(0);
+    expect(inner.building.visible).toBe(true);
+    v.update(SWAP_MS / 2);
+    expect(inner.sa?.art.alpha).toBeGreaterThan(0.2);
+    expect(inner.building.alpha).toBeLessThan(0.8);
+    v.update(SWAP_MS);
+    expect(inner.sa?.art.alpha).toBe(1);
+    expect(inner.building.visible).toBe(false);
     v.destroy();
   });
 
