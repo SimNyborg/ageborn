@@ -18,7 +18,7 @@
  * `strict` pages must pass: the component gallery (the shared Button, CardTile, tabs, chips) and the
  * UI-1 screens (Result, Card detail, Pause). The others report their violations as the backlog for
  * UI-2 to UI-4 (an annotation per page, and the JSON attachment), without failing, until their
- * phase flips them to strict. Mode select also gets the UA-01 hit test of its 11 picker buttons.
+ * phase flips them to strict. Mode select (item 61 P2: the Skirmish setup alone) also gets the UA-01 hit test of its 8 picker buttons.
  *
  * Runs on the dev pages (`?dev=1#components/...`, `?dev=1#screens/...`), which frame a `.ui-root`
  * at the exact viewport size.
@@ -388,20 +388,20 @@ test.describe('UA-01: every Mode select picker button can be hit', () => {
     test(`${vp}`, async ({ page }) => {
       await open(page, 'screens/modeSelect/mid/{vp}', vp);
       const res = await page.evaluate(() => {
-        const out: { seg: string; text: string; hit: boolean; h: number }[] = [];
-        for (const seg of ['quick-difficulty', 'ladder-format', 'daily-difficulty']) {
+        const out: { seg: string; text: string; hit: boolean; h: number; w: number }[] = [];
+        for (const seg of ['skirmish-difficulty', 'skirmish-format']) {
           for (const b of document.querySelectorAll<HTMLElement>(`[data-testid="${seg}"] [role="radio"]`)) {
             b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             const r = b.getBoundingClientRect();
             const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             // the height is the layout's (a parent's entrance scale is not the button's size; G6)
-            out.push({ seg, text: (b.textContent ?? '').trim(), hit: !!el && (el === b || b.contains(el)), h: b.offsetHeight });
+            out.push({ seg, text: (b.textContent ?? '').trim(), hit: !!el && (el === b || b.contains(el)), h: b.offsetHeight, w: b.offsetWidth });
           }
         }
         return out;
       });
-      expect(res.length).toBe(12);
-      expect(res.filter((x) => !x.hit || x.h < 44)).toEqual([]);
+      expect(res.length).toBe(8);
+      expect(res.filter((x) => !x.hit || x.h < 44 || x.w < 44)).toEqual([]);
     });
   }
 });

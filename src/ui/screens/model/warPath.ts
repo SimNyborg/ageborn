@@ -276,9 +276,10 @@ export const TAB_FEATURE: Readonly<Record<Exclude<TabId, 'battle'>, WarPathUnloc
 /**
  * The order in which Home features open (one per return to Home, 2.6). The Ladder (the hub's arena
  * and trophies) and the Campaign card arrive with the end of the onboarding, after Army and before
- * Modes.
+ * Modes. Item 61: each gets its own moment, the Ladder first and the War Path card on the next visit
+ * (before Capsules, which opens with the same wins), so no visit lights two things at once.
  */
-export const UNLOCK_ORDER: readonly HomeUnlock[] = ['army', 'ladder', 'capsules', 'campaign', 'modes', 'customize', 'progress', 'daily'];
+export const UNLOCK_ORDER: readonly HomeUnlock[] = ['army', 'ladder', 'campaign', 'capsules', 'modes', 'customize', 'progress', 'daily'];
 
 /** The flag that records a feature's unlock ceremony as shown (`SaveDoc.flags['ui-unlock.<id>']`). */
 export const unlockFlag = (f: HomeUnlock): string => `ui-unlock.${f}`;

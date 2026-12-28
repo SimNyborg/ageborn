@@ -154,7 +154,8 @@
     },
     "lock": {
       "afterTraining": "Unlocks after the training match",
-      "arena": "Unlocks in Arena {n}"
+      "arena": "Unlocks in Arena {n}",
+      "winsProgress": "{n}/{max} wins"
     },
     "reward": {
       "wardrobe": "Wardrobe Crate"
@@ -213,7 +214,11 @@
       "arenaN": "Arena {n}",
       "warChest": "War Chest {n}/{max}",
       "warChestHint": "Ranked, Ladder and Daily wins fill it. Its progress never expires.",
-      "supply": "Supply Capsule"
+      "supply": "Supply Capsule",
+      "choiceChip": "{title}: {value}. Change",
+      "lengthTitle": "War length",
+      "difficultyTitle": "Difficulty",
+      "difficultyRow": "{tier} · {general}"
     },
     "quest": {
       "claim": "Claim",
@@ -306,7 +311,7 @@
         "general": "Opponent",
         "echo": "AI · Echo of You: an AI playing your War Plan",
         "standardLevels": "Standard levels",
-        "standardLevelsHint": "Every card on both sides at Lv {n}",
+        "standardLevelsHint": "Every card on both sides at level {n}",
         "reward": "{n} Amber per win",
         "threeUnits": "{age} plays with 3 units until you get its Anti-heavy card."
       },
@@ -983,7 +988,7 @@
       "dailyLine": "Today: {modifier} · {format}",
       "dailyDone": "Today's capsule collected · wins pay {n} Amber",
       "skirmishLine": "{difficulty} · {format}",
-      "skirmishStd": "every card Lv {n}",
+      "skirmishStd": "every card at level {n}",
       "change": "Change",
       "difficulty": "Difficulty",
       "createRoom": "Create room",
@@ -1109,7 +1114,8 @@
       "daily": "Daily",
       "skirmish": "Skirmish",
       "friend": "Duel",
-      "online": "Online"
+      "online": "Online",
+      "ladderAi": "Climb the arenas against AI Generals, no waiting."
     },
     "modesPanel": {
       "groupAi": "vs AI",

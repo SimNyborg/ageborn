@@ -208,9 +208,9 @@ describe('Rewards by format and the Daily difficulty (A15.8, A15.7)', () => {
     expect(DAILY_DIFFICULTIES).toEqual(['recruit', 'veteran', 'warlord']);
   });
 
-  it('the ladder card shows what a win pays', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="ladder-reward"]')!)).toContain('+');
+  it('the Ladder plate shows what a win pays (item 61: the "Choose a battle" card is gone)', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }] });
+    expect(text(m.q('[data-testid="home-format-win"]')!)).toContain('+');
   });
 });
 
