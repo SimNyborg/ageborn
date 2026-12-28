@@ -12,3 +12,16 @@ Full verdict: docs/reviews/short-phones-r1.md on origin/rev-short-phones (git fe
 4. WebKit: the orchestrator will check the CI WebKit run of short-phones.spec and ui-budget on the merge; keep at least 6 px margins so WebKit's taller metrics do not flip them.
 
 Merge origin/main-ipy06f, run the gates and the e2e specs, push, end the report with READY FOR REVIEW <commit>, and keep reading this file.
+
+## SHORT-PHONES round 2 (968f2ec4): FIX, with the orchestrator's ruling on the text floor
+
+REV-SHORT-PHONES's verdict: docs/reviews/short-phones-r2.md on origin/rev-short-phones (d6c884ba). The Army work is what round 1 asked for; one blocker: `ui-budget.spec.ts` is red (12 strict Army tests) because the stepped-down pool names render at 10.56 px, under the budget's 11/12 px floor.
+
+**Ruling (orchestrator):** the round 1 ruling stands. A full card name at 10.56 px on a short phone is easier to recognise than 43 names cut to an ellipsis at 12 px (recognition over recall), and the step-down only applies under `@container ui-root (max-height: 480px)`. So `ui-budget.spec.ts` gets one narrow, documented exception, exactly as the reviewer's finding 1 describes:
+- the text check skips an element matching `.army-pool .army-cell--long .ui-card__name` only when its computed size is at least 10.5 px; the comment names this ruling (feedback short-phones round 2) and the decisions line; nothing else loosens (unstepped pool names and every other text keep the 11/12 px rule);
+- `short-phones.spec.ts` asserts that no stepped name renders under 10.5 px at 844x340, 800x360, 667x375 and 844x390, so the exception cannot grow silently;
+- rerun `ui-budget` in full (Chromium) and say the true result in the report; correct the report's earlier claim that Army is not strict and that `ui-budget` passed.
+
+Also take nit 2 (the layout effect: depend on the pool card ids and the age, keep the ResizeObserver and the fonts promise, return early when the UI root is taller than 480 px, and fix the CSS comment) and nit 3 (one clause in the report and decisions line: the side column also costs a card in a single-group pool at 800x360).
+
+Add a decisions entry for the exception. Verify: lint, `npm run typecheck` (both configs; main's tools errors are fixed since 9293499e, so merge main first), vitest src/ui src/app tests/integrity, Playwright short-phones + overlap + ui-budget in Chromium, and say plainly that WebKit was not run. End with READY FOR REVIEW <commit>. Stop re-merging main-ipy06f after you push READY unless you are asked to: each re-merge restarts the review.
