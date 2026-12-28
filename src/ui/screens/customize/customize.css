@@ -2466,3 +2466,41 @@ button.cos-qwheel__slot:active .cos-qb__body {
     padding-top: 4px;
   }
 }
+
+/* SHORT-PHONES (an iPhone held sideways in Safari leaves about 844 x 340; some Androids 800 x 360 or 667 x 375): the
+   head band, the group row, the segment row and the age line left too little for one row of cards, and Bases,
+   Backdrops, Decorations, Emotes and Quotes ran their first row under the tab bar. As a tab root the screen needs no
+   title of its own (the lit Customize tab says where we are, as on Army), so the head band folds away and its found
+   count stands at the right end of the group row. That gives the list 40 px back, enough for the cards to keep the 3:2
+   windows they have at 844 x 390 (the flatter 9:5 windows cropped the bases too small to read). With Back (a sub-screen, no tab bar)
+   or on a narrow phone, where the group row has no room for the count, the head stays. */
+@container ui-root (max-height: 380px) and (min-width: 600px) {
+  .ui-screen--customize.cust-root .ui-screen__head {
+    position: absolute;
+    top: calc(var(--ui-safe-t) + var(--ui-s3));
+    right: calc(var(--ui-safe-r) + var(--ui-margin));
+    height: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .ui-screen--customize.cust-root .ui-screen__titles {
+    flex: none;
+    align-items: center;
+  }
+  /* the title stays for screen readers (and the screen's focus on open), out of sight */
+  .ui-screen--customize.cust-root .ui-screen__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cust-root .cust-seg-panel .cos-tile:not(.cos-tile--quote) .cos-card__window {
+    aspect-ratio: 3 / 2;
+  }
+  .cust-root .cust-seg-panel :is(.cos-tile--backdrop, .cos-tile.cos-tile--scene) .cos-card__window {
+    aspect-ratio: 16 / 9;
+  }
+}
