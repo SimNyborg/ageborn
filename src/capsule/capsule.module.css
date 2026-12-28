@@ -735,7 +735,7 @@
   padding: 2px 7px;
   border-radius: 8px;
   color: #fff;
-  /* 4.7:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
+  /* 4.8:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
   background: #cf3f17;
   border: 2px solid #fff;
   transform: rotate(-6deg);

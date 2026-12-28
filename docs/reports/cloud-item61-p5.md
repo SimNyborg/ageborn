@@ -104,12 +104,13 @@ Notes on the measurements:
 
 - `ui.capsules.sundialNextAtDay` "Next capsule {day} at {time}." added: with only `sundialNextAt` a time on another day
   would read "Next capsule at Tue 03:10."
-- A full Sundial says "Your next 34 battles each bring a capsule, win or lose." (true), so the separate "Full" goes.
+- A full Sundial says "Full: your next 34 battles each bring a capsule, win or lose." (round 1: the "Full" came back,
+  as A15.3 asks the copy to say when a bank is full).
 - "+N" shows the rest in place rather than opening a capsule (a "+N" that opens one would be a second Open).
 - Armed Swap stays a secondary with a gold label (not a green or gold button), so the row's Claim stays the one
   emphasised action.
-- Settings' Game panel separates play rows and graphics rows with an ink rule instead of a "Graphics" sub-heading (the
-  plan retires `ui.settings.graphics`). The rule is opaque ink because the rims gate forbids a translucent hairline.
+- Settings' Game panel separates play rows and graphics rows with a "Graphics" sub-heading (round 1; round 0 used an
+  ink rule, and `ui.settings.graphics` is in use again).
 - Edge scroll is hidden without a hovering fine pointer (`fineMouse()`), per the plan's "(desktop)" and ui-plan 4.10.
 
 ## Files outside the P5 list that I changed (assertions about P5 screens only)

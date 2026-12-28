@@ -19,3 +19,39 @@ Measuring: the "before" build is `4acc4b59` served with `vite preview` on port 8
 
 Each request has a "Done" line at its top. Checks: typecheck, lint, `vitest src/ui tests/integrity` (123 files,
 1,524 passed), e2e `simple-army`, `simple-customize`, `customize` (34 passed).
+
+## Part 2: review nits
+
+Taken means changed on this branch; every change was shot before and after at 844x390, 1280x720 and 667x375 (and
+800x360 for General's strip).
+
+| Package and nit | Taken or left | What, and why |
+|---|---|---|
+| P2 r2 nit 1: Standard levels hidden at 667x375 | taken | On phones under 700 px wide and 480 px high the options column is tighter (gaps 3 px, notes 3 px padding). The toggle's top moved from 315 to 284 px, so 27 px of it show above the action bar (top 311), as the review asked. Chrome on the setup at 667x375: 10 before, 11 after (the toggle is now in view). Every picker keeps its 44 px options. |
+| P2 r2 nit 2: unused `.skirmish__row--diff` class | left | Harmless, says the review; no rule refers to it. |
+| P3b r1 nit 1: two identical "Quest done" chips | taken | Two or more finished quests share one chip, "2 quests done" (new key `ui.result.chip.questsDone`); one stays "Quest done". The chip row no longer wraps at 844x390 on a two-quest win. Unit tests for one and two. |
+| P3b r1 nit 2: Try Easy gone after the capsule | taken | `resultOffersTryEasy` (one rule for the bar and the summary) and `resultPathAfterCapsule(info, tryEasy)`: after 3 War Path losses the capsule summary's primary reads "Try Easy" and runs the same Easy retry. `AppRoot`'s capsule-summary label (not the battle or onboarding part) passes the flag. Unit test. |
+| P3b r1 nit 3: half a reward row above the tilt card | taken | `stopCardScroll` brings the card's bottom to the column's bottom, then hides the row cut at the top edge whole (or shows it whole when the card would not fit); the few pixels this can need past the column's end become room under the card. It runs when the card lands and again after the last reward step's own scroll (1.8 s). Measured in the real page at 844x390: the cut row ends exactly at the column's top (before: 9 px of it showed). |
+| P3b r1 nit 4: cross-component selector on the Clay meter | taken | `ClayMeter` has `caption={false}`; the Result's staged Clay row uses it and the CSS reach into `Meters.tsx` is gone. Unit assertion: no "Clay meter" text in that row. |
+| P3b r1 nit 5: "4.7:1" comment | taken | Now "4.8:1" in `capsule.module.css`. |
+| P3b r1 finding 6: no replay cue on Profile's rows | taken | Each playable row ends in the shared `Pill` with a play glyph and "Replay" (new key `ui.profile.replay`) instead of a bare chevron. Rows from an older version keep "Older version". Profile chrome unchanged (4 at every size; the rows are tiles). |
+| P3a r2 nit 1: tier bars end at different x | taken | `.prof-tier__wl` has a 64 px right-aligned column: all six bars end at the same x at 1280x720. |
+| P3a r2 nit 2: literal 300 ms | taken | `.prof-glance` uses `var(--ui-dur-medium)`. |
+| P3a r2 nit 3: robot and AI chip on all six tier rows | taken | The heading already says "Results by AI tier"; each row shows the robot icon only. Match rows keep their AI badge (A7.1). |
+| P3a r1 nit 5: "Lv" beside "Level" on the Daily VS | taken | `ui.vs.standardLevels` reads "Every card at level {n}", the wording the Home plate already uses for Skirmish. "Both sides: every card at level {n}" was tried first and wrapped the VS foot row to two lines at 667x375; the shorter text fits on one line at every size. |
+| P3a r1 nit 6 / r2: back with a panel open | left | Pre-existing, more than one line (router and panel focus). |
+| P4 r2 nit A: copy bars below the fold in Stone Age states | left | Pre-existing and a layout task by the review's own words. |
+| P4 r2 nit B: Auto-fill toast counts other ages | taken | When slots in more than one age changed the toast says so: "Auto-filled 10 slots across 5 ages" (new key `ui.army.autoFilledAges`). Unit test. |
+| P4 r2 nit C: advisor 80x42 on desktop | taken | 44 px minimum on desktop (80x44 at 1280x720); phones were already 44. The "+1" the review measured as 18x36 is the second, screen-reader-only issue button inside a 1 px clip, not a visible control. |
+| P4 "far age jumps" | left | An owner question, as the brief says. |
+| P5 r2 nit 1: report contradicts itself | taken | `docs/reports/cloud-item61-p5.md` lines on "Full" and the Graphics heading now say what round 1 shipped. |
+| P5 r2 nit 2: Quests title's accessible name | already done | The orchestrator fixed it on merge (`ui.quest.queueInfo` reads "Quests: how quests arrive"). |
+| P5 r2 nit 3: "Show all" pushes the Sundial below the fold | taken | Shown all on a phone, the shelf ends in a "Show less" tile (a tile like "+N", `data-tile`, hidden where the whole shelf fits). Chrome on the tab unchanged (3 own controls plus the tab bar). Unit test. |
+| P6 r2 N1: nothing of Hat shows at 667 | taken | Under 700 px wide the part tabs are 44 px with 5 px gaps and a 16 px fade: Beard shows whole and a sliver of Hat peeks out, while Top stays off screen, so the chrome count stays 14 in the gallery (General's cap of 18 holds). 800x360 and 844x390 are unchanged. |
+| P6 r2 N2: `lastSegment` written during render | taken | Moved into an effect on the tab. |
+| P6 r2 N3: segment row depends on MockLayout | taken | A comment on `MockLayout` and a unit test that every segment panel hosts the row. |
+| P6 r2 N4: Backdrops' "Scene" heading vs Bases | left | Backdrops has two sections (the age's scene and "Sky · all ages"), so its first heading names the first section; Bases has one. I tried removing it: the scene grid then reads as unlabelled next to the labelled skies. |
+| P6 r2 N5: Quotes preview cut by the tab bar | left | Pre-existing (the same before item 61) and not a one-line change. |
+
+Seen on the way, not changed: at 667x375 the VS shield overlaps the left edge of the AI's "Tier IV · Level 7" plate
+(the same on the before build; P3a's layout).

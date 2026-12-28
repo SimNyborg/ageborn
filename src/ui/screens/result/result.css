@@ -499,11 +499,6 @@
 /* ---- A15.6 stopping cards ---- */
 /* The ink rim and a top light (item 59); each kind lays its colour inside the rim as an opaque band, the tone the old
    see-through ring showed over the panel. */
-/* Item 61: the staged Clay row's label already reads "Clay Capsule 1/2"; the meter keeps its capsule and pips only. */
-[data-testid='reward-clay'] .ui-clay__text {
-  display: none;
-}
-
 .result-card {
   --result-card-tone: #3a404c;
   margin-top: 10px;

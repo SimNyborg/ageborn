@@ -110,6 +110,11 @@ describe('the Capsules tab (finding 7)', () => {
     m.click('[data-testid="shelf-more"]');
     expect(m.q('[data-testid="shelf-more"]')).toBeNull();
     expect(m.q('[data-testid="tray-drums"]')!.getAttribute('class')).toContain('is-all');
+    // "Show less" folds it back to one row (P5 r2 nit 3)
+    expect(text(m.q('[data-testid="shelf-less"]')!)).toContain('Show less');
+    m.click('[data-testid="shelf-less"]');
+    expect(m.q('[data-testid="shelf-less"]')).toBeNull();
+    expect(m.q('[data-testid="tray-drums"]')!.getAttribute('class')).toContain('is-capped');
   });
 
   it('has no "+N" tile when everything fits', () => {

@@ -578,8 +578,12 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   function autoFill() {
     const filled = { ...services.autoFill(), name: plan.name };
     let n = 0;
-    for (const a of content.order.ages)
-      n += changedSlots(normalizeLoadout(plan.loadouts[a] ?? loadout), normalizeLoadout(filled.loadouts[a] ?? loadout)).length;
+    let ages = 0;
+    for (const a of content.order.ages) {
+      const c = changedSlots(normalizeLoadout(plan.loadouts[a] ?? loadout), normalizeLoadout(filled.loadouts[a] ?? loadout)).length;
+      n += c;
+      if (c > 0) ages++;
+    }
     const here = changedSlots(loadout, normalizeLoadout(filled.loadouts[age] ?? loadout));
     if (n > 0) {
       fx.current = {
@@ -593,7 +597,10 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
       commit(filled);
     }
     setSel(null);
-    toasts.show(n === 0 ? t('ui.army.autoFilledNone') : n === 1 ? t('ui.army.autoFilledOne') : t('ui.army.autoFilled', { n }), {
+    // Auto-fill fills every reached age: when slots outside the age on screen changed, the toast says so (P4 r2 nit B).
+    const msg =
+      n === 0 ? t('ui.army.autoFilledNone') : n === 1 ? t('ui.army.autoFilledOne') : ages > 1 ? t('ui.army.autoFilledAges', { n, ages }) : t('ui.army.autoFilled', { n });
+    toasts.show(msg, {
       tone: 'good',
       anchor: autoRef.current,
     });

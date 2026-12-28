@@ -19,7 +19,7 @@ import { boardUrlFromBuild } from '../board/config';
 import { attachActivity } from '../stopping';
 import { takeAbandonNotice } from '../abandon';
 import { ReplayScreen } from '../screens/replay/ReplayScreen';
-import { resultActionKey, resultPathAfterCapsule, resultStaysAfterCapsule } from '@/ui/screens/result/ResultScreen';
+import { resultActionKey, resultOffersTryEasy, resultPathAfterCapsule, resultStaysAfterCapsule } from '@/ui/screens/result/ResultScreen';
 import { firstUpgradePending, pendingUnlock } from '@/ui/screens/model/warPath';
 import { isMetaRules } from '../uiServices';
 import { AgeDialog } from './AgeDialog';
@@ -61,7 +61,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const onboardingStep = show.kind === 'capsules' ? show.onboarding : null;
     // Opened from the Result: the summary's primary continues the Result's path (ui-plan 2.5).
     const top = p.meta?.router.current.peek();
-    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info) : null;
+    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info, resultOffersTryEasy(top.info, save, asContent(content))) : null;
     // FTUE audit 2026-10-01 #3: while a Home unlock or the first upgrade waits, the primary is Home and
     // the Result's path ("Next battle") the secondary, so a player who follows the primary sees Home.
     // Otherwise Home is the secondary (bug hunt #8: it was missing).

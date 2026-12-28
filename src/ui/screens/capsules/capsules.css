@@ -248,6 +248,9 @@
   font-weight: 900;
   line-height: 1;
 }
+.caps-tile__less svg {
+  transform: rotate(-90deg);
+}
 
 /* Regular screens have the height for the whole shelf. */
 @container ui-root (min-height: 481px) {
