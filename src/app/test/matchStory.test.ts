@@ -17,6 +17,7 @@ import { buildServices, DEFAULT_CHOICE } from '../services';
 import { quickBattle } from '../matchSetup';
 import { armyLeadOf, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
+import { DefeatCauseTracker } from '../defeatCause';
 
 const T = MATCH_STORY_TUNING;
 /** Two real Stone Age troop cards (one of them a squad if the content has one). */
@@ -165,6 +166,26 @@ describe('the turning point and its moment', () => {
     expect(s.baseGap[s.baseGap.length - 1]).toBe(-10_000);
   });
 
+  it("keeps the winner's change when the loser retakes the army lead after the decisive base lead (a late surge)", () => {
+    const n = 1000;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 takes the army lead from tick 100; its base lead becomes decisive at 400 (side 1's base falls to 60%);
+    // side 1 surges back from 600 and holds the army lead to the end, but side 0 wins at the Bell
+    const armies = (t: number): [number, number, number, number] => [t >= 100 && t < 600 ? 6 * c : c, t >= 600 ? 6 * c : c, 10_000, t < 400 ? 10_000 : 6_000];
+    const s = story(
+      Array.from({ length: n }, () => []),
+      armies,
+      { winner: 0, reason: 'finalBell', tick: n, baseHpBp: [10_000, 6_000] },
+    );
+    // both changes are seen, and the last one of the match is the loser's
+    expect(s.leadChanges).toEqual([
+      { atMs: 100 * 50, side: 0 },
+      { atMs: 600 * 50, side: 1 },
+    ]);
+    // the turning point is the last change at or before the decisive lead: the winner's, not the late surge
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'army', atMs: 100 * 50, decisiveMs: 400 * 50 });
+  });
+
   it('falls back to the decisive base lead when no army lead changed before it', () => {
     const n = 400;
     const s = story(
@@ -210,6 +231,21 @@ describe('idle gold and the economy picks', () => {
     expect(s.idle.ms).toBe(29_000);
   });
 
+  it("counts the idle gold of the recorder's own seat only", () => {
+    const recs = [new MatchStoryRecorder(content, 0), new MatchStoryRecorder(content, 1)] as const;
+    // each seat sees its own gold: side 0 hoards 500, side 1 spends down to 100
+    const sim: StorySimView = { state: { tick: 0 }, observe: (side) => obs({ side, tick: sim.state.tick, gold: side === 0 ? 500 : 100 }) };
+    for (let t = 1; t <= 1000; t += 1) {
+      (sim.state as { tick: number }).tick = t;
+      for (const r of recs) r.update([], sim);
+    }
+    const end: MatchOutcome = { winner: 0, reason: 'finalBell', tick: 1000, baseHpBp: [10_000, 10_000] };
+    const [s0, s1] = [recs[0].finish(end), recs[1].finish(end)];
+    expect(s0.idle.ms).toBeGreaterThanOrEqual(T.idleHoldMs);
+    expect(s0.idle.peakGold).toBe(500);
+    expect(s1.idle).toEqual({ ms: 0, peakGold: 0, stretches: [] });
+  });
+
   it("returns the Granary's income while owned and Bounty Hunters' added share of each bounty", () => {
     const granary = content.research.picks.find((p) => p.id === 'economy.granary')!;
     const hunters = content.research.picks.find((p) => p.id === 'economy.bounty_hunters')!;
@@ -236,26 +272,39 @@ describe('idle gold and the economy picks', () => {
 const GENERALS = ['kettle', 'pip', 'moss', 'rook', 'tempest', 'ledger'];
 
 /** A real AI match with a recorder for each seat; the recorders see only `state.tick` and `observe`. */
-function play(seed: number): { stories: [MatchStory, MatchStory]; outcome: MatchOutcome | null; observes: number; ticks: number } {
+function play(seed: number): { stories: [MatchStory, MatchStory]; outcome: MatchOutcome | null; observes: number; observed: [Side[], Side[]]; ticks: number; rope: [DefeatCauseTracker, DefeatCauseTracker] } {
   const setup = quickBattle(null, content, { generalId: GENERALS[seed % GENERALS.length]!, displayName: 'AI', format: 'short', seed });
   const sim = createSim(setup.config);
   const recs = [new MatchStoryRecorder(setup.config.content, 0), new MatchStoryRecorder(setup.config.content, 1)] as const;
   let observes = 0;
-  // the recorders' view of the sim: the tick and the observation, and nothing else (any other read throws)
-  const view: StorySimView = new Proxy({} as StorySimView, {
-    get(_t, key) {
-      if (key === 'state') return new Proxy({}, { get: (_s, k) => (k === 'tick' ? sim.state.tick : (() => { throw new Error(`story read state.${String(k)}`); })()) });
-      if (key === 'observe') return (side: Side) => ((observes += 1), sim.observe(side));
-      throw new Error(`story read sim.${String(key)}`);
-    },
-  });
+  // the seat each recorder asked to observe, call by call
+  const observed: [Side[], Side[]] = [[], []];
+  // each recorder's view of the sim: the tick and the observation, and nothing else (any other read throws)
+  const viewFor = (seat: Side): StorySimView =>
+    new Proxy({} as StorySimView, {
+      get(_t, key) {
+        if (key === 'state') return new Proxy({}, { get: (_s, k) => (k === 'tick' ? sim.state.tick : (() => { throw new Error(`story read state.${String(k)}`); })()) });
+        if (key === 'observe') return (side: Side) => ((observes += 1), observed[seat].push(side), sim.observe(side));
+        throw new Error(`story read sim.${String(key)}`);
+      },
+    });
+  const views = [viewFor(0), viewFor(1)] as const;
+  // the Result's own rope count, fed the same events, to check the story's rope facts against
+  const rope = [new DefeatCauseTracker(0), new DefeatCauseTracker(1)] as [DefeatCauseTracker, DefeatCauseTracker];
   const seats = [
     { side: 0 as const, controller: createBot(botProfile(content, { generalId: 'pip', tier: 5 + (seed % 3) }), 0, botSeed(seed, 0), content) },
     { side: 1 as const, controller: createBot(botProfile(content, { generalId: setup.opponent.generalId, tier: 5 + ((seed * 2) % 3) }), 1, botSeed(seed, 1), content) },
   ];
-  runHeadless(sim as Sim, seats, { onEvents: (events) => { for (const r of recs) r.update(events, view); } });
+  runHeadless(sim as Sim, seats, {
+    onEvents: (events) => {
+      recs[0].update(events, views[0]);
+      recs[1].update(events, views[1]);
+      rope[0].update(events);
+      rope[1].update(events);
+    },
+  });
   const outcome = sim.state.outcome;
-  return { stories: [recs[0].finish(outcome), recs[1].finish(outcome)], outcome, observes, ticks: sim.state.tick };
+  return { stories: [recs[0].finish(outcome), recs[1].finish(outcome)], outcome, observes, observed, ticks: sim.state.tick, rope };
 }
 
 describe('the match story on real AI matches (Short War)', () => {
@@ -265,6 +314,10 @@ describe('the match story on real AI matches (Short War)', () => {
       const b = play(seed);
       expect(a.stories).toEqual(b.stories);
       expect(a.observes).toBe(2 * Math.floor(a.ticks / T.sampleTicks));
+      // each recorder observes from its own seat only (the other seat's view holds that side's hidden gold and queue)
+      expect(a.observed[0].length).toBe(Math.floor(a.ticks / T.sampleTicks));
+      expect(new Set(a.observed[0])).toEqual(new Set([0]));
+      expect(new Set(a.observed[1])).toEqual(new Set([1]));
       const [s0, s1] = a.stories;
       // both seats see the same public lines and the same turning point
       expect(s0.armyLead).toEqual(s1.armyLead);
@@ -280,6 +333,15 @@ describe('the match story on real AI matches (Short War)', () => {
       expect(s0.killValue[0]).toBeLessThanOrEqual(s0.lostValue[1]);
       expect(s0.killValue[1]).toBeLessThanOrEqual(s0.lostValue[0]);
       expect(s0.markers.filter((m) => m.kind === 'evolve').length).toBeGreaterThan(0);
+      // the rope is a measured fact that matches the Result's own count, and the story names no cause
+      expect(s0.rope).toEqual(s1.rope);
+      for (const side of [0, 1] as const) {
+        const f = a.rope[side].facts();
+        const marker = s0.markers.find((m) => m.kind === 'rope' && m.side === side);
+        if (!marker) expect(s0.rope[side]).toBeNull();
+        else expect(s0.rope[side]).toEqual({ startMs: marker.atMs, damageBp: f.ropeDamageBp, shareBp: f.baseDamageBp > 0 ? Math.floor((Math.min(f.ropeDamageBp, f.baseDamageBp) * 10_000) / f.baseDamageBp) : 0 });
+      }
+      expect(Object.keys(s0)).not.toContain('cause');
     }
   }, 120_000);
 });

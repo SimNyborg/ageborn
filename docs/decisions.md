@@ -7874,3 +7874,17 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
   about 75%; five agree unanimously in 57-62%), and no rule over what the Result knows passes 74%. The 40% rope rule
   stays (it sits on the plateau). Proposed: judge the rope line by calibration against a five-replay ensemble (named:
   63% of replays saved; not named: 25%), or make it a pure fact; the lead decides (`docs/reports/cloud-match-story.md`).
+
+### Item 58 change 6 part a, correction after round 1 (match-story, 2026-12-28)
+
+- **Correction to the entry above: the oracle is stable, the classifier is the limit.** The entry said that two
+  near-identical replays agree in about 75%, so the oracle limits SK14's second half. That was wrong. The 73-76%
+  compared the rope-off replay with the `ropeBlind` replay, which is a different match before the first crumble (the
+  AI stages forward late in Overdrive only when it sees a rope), and five-replay unanimity is not a self-agreement
+  rate. The review measured a real small change (one command batch a tick late after the first crumble): the oracle
+  agrees with itself 88-92%, with a ceiling of 93-96% (`docs/reviews/match-story-r1.md`, finding 7). The bar fails
+  because no rule over the facts the Result has passes about 70-74%. The calibration proposal is withdrawn.
+- **The lead's ruling, option (b).** The match story shows the leader, the turning point, the three numbers and the
+  rope as a measured fact, with no blame sentence. `MatchStory.rope` holds the rope's start, damage and share of the
+  base damage per side, from `DefeatCauseTracker`; the model has no cause field. A future causal line needs new inputs
+  to the classifier, not a new threshold; the SK14 tool can still judge one.

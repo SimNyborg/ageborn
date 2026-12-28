@@ -13,13 +13,21 @@
  *   explains it ("Their Last Stand at 3:17");
  * - three numbers: how long each side held the army lead, the age race (mean evolve gap), gold from trades;
  * - behind a tap: idle gold (gold above 400 held while the whole army stood behind its own flag for 20 s or more) and
- *   what each economy pick returned (Granary, Market, Forage, Bounty Hunters, a Mint).
+ *   what each economy pick returned (Granary, Market, Forage, Bounty Hunters, a Mint);
+ * - the rope as a measured fact per side: when it began and its share of the base damage that side took
+ *   (`DefeatCauseTracker`'s count, so the Result's numbers agree).
+ *
+ * The story names no cause and carries no blame line. SK14's second half showed that no rule over the facts the
+ * Result has names the counterfactual cause of a loss in 80% of cases (about 70%), so the lead ruled for option (b):
+ * the leader, the turning point, the three numbers and the rope as a fact, never "you lost because of the rope"
+ * (`docs/feedback/match-story.md`, round 1).
  *
  * The thresholds are data (`src/content/matchStory.ts`). Pure and deterministic over its inputs (integer math, no
  * clock), so the tools replay it exactly (`tools/matchStory.ts`, SK14). It never feeds anything back into the match.
  */
 import type { CompiledContent, MatchOutcome, Observation, Side, SimEvent } from '@/contracts';
 import { MATCH_STORY_TUNING, type MatchStoryTuning } from '@/content/matchStory';
+import { DefeatCauseTracker } from './defeatCause';
 
 const TICK_MS = 50;
 const MILLI = 1000;
@@ -140,6 +148,16 @@ export interface StoryIdle {
   stretches: { startMs: number; ms: number }[];
 }
 
+/** The Siege rope against one side, as measured: a fact for the card, never a cause. */
+export interface StoryRope {
+  /** When the rope first took this side's base. */
+  startMs: number;
+  /** What it took (bp of max HP, summed over its hits, as `DefeatCauseTracker` counts it). */
+  damageBp: number;
+  /** Its share of all the base damage this side took (bp). */
+  shareBp: number;
+}
+
 export interface MatchStory {
   /** The seat the story was recorded from (its idle gold; the Result reads the rest from this side's view). */
   side: Side;
@@ -169,6 +187,8 @@ export interface MatchStory {
   /** The recorder's own side only (the foe's gold is hidden). */
   idle: StoryIdle;
   economy: StoryEconomyPick[];
+  /** The rope against each side (null when it never took that side's base). Measured facts only: no blame. */
+  rope: [StoryRope | null, StoryRope | null];
 }
 
 interface OpenFight {
@@ -211,7 +231,9 @@ export class MatchStoryRecorder {
   private readonly killValue: [number, number] = [0, 0];
   private readonly lostValue: [number, number] = [0, 0];
   private readonly evolves: [number[], number[]] = [[], []];
-  private readonly ropeSeen: [boolean, boolean] = [false, false];
+  private readonly ropeStart: [number | null, number | null] = [null, null];
+  /** The rope's measured damage per side, counted exactly as the Result's defeat reason counts it. */
+  private readonly ropeFacts = [new DefeatCauseTracker(0), new DefeatCauseTracker(1)] as const;
   /** Last Stand kills: [tick, killer side] per kill, for the moment's count. */
   private readonly lastStandKills: { tick: number; side: Side }[] = [];
   private readonly powerKills: { tick: number; side: Side; value: number }[] = [];
@@ -243,6 +265,8 @@ export class MatchStoryRecorder {
     this.lastTick = tick;
     let contact = false;
     for (const e of events) contact = this.event(e, tick) || contact;
+    this.ropeFacts[0].update(events);
+    this.ropeFacts[1].update(events);
     if (contact) this.contact(tick);
     else this.closeFightIfQuiet(tick);
     if (tick % this.t.sampleTicks === 0 && this.outcome === null) this.sample(sampleFrame(sim.observe(this.side), this.content));
@@ -281,6 +305,7 @@ export class MatchStoryRecorder {
       fights: [...this.fights],
       idle: { ms: this.idleStretches.reduce((a, s) => a + s.ms, 0), peakGold: this.idlePeak, stretches: [...this.idleStretches] },
       economy: this.economy(end),
+      rope: [this.ropeOf(0), this.ropeOf(1)],
     };
     this.outcome = outcome;
     this.result = story;
@@ -290,7 +315,19 @@ export class MatchStoryRecorder {
   // -------------------------------------------------------------------------------------------
   // Events.
 
-  /** Reads one event; true when it is contact (a hit, a kill or base damage). */
+  private ropeOf(side: Side): StoryRope | null {
+    const start = this.ropeStart[side];
+    if (start === null) return null;
+    const f = this.ropeFacts[side].facts();
+    const shareBp = f.baseDamageBp > 0 ? Math.floor((Math.min(f.ropeDamageBp, f.baseDamageBp) * BP) / f.baseDamageBp) : 0;
+    return { startMs: ms(start), damageBp: f.ropeDamageBp, shareBp };
+  }
+
+  /**
+   * Reads one event; true when it is contact (a hit, a kill or base damage). Events are not filtered by side: the
+   * foe's research, bounty and Mint returns are public (research in `foe.research`, the Mint's purse on the lane,
+   * bounty from public kills), but the foe's gold and queue are not, and nothing here reads them.
+   */
   private event(e: SimEvent, tick: number): boolean {
     switch (e.e) {
       case 'unitSpawned':
@@ -323,8 +360,8 @@ export class MatchStoryRecorder {
         if (e.phase === 'overdrive' || e.phase === 'siege') this.markers.push({ kind: e.phase, side: null, atMs: ms(tick) });
         return false;
       case 'crumbled':
-        if (!this.ropeSeen[e.side]) {
-          this.ropeSeen[e.side] = true;
+        if (this.ropeStart[e.side] === null) {
+          this.ropeStart[e.side] = tick;
           this.markers.push({ kind: 'rope', side: e.side, atMs: ms(tick) });
         }
         return false;

@@ -1,5 +1,12 @@
 # SK14: legibility is true (match story and defeat reasons)
 
+> **Correction (round 1 review, 2026-12-28):** the oracle-stability rows below (rope-off against `ropeBlind`, and the
+> five-replay unanimity) do not measure the oracle's noise. The `ropeBlind` replay is a different match before the
+> first crumble (the AI stages only when it sees a rope), and unanimity is not pairwise agreement. Measured with a
+> real small change, the oracle agrees with itself 88-92%. SK14's second half fails because the Result's facts do not
+> carry the answer. See `docs/reports/cloud-match-story.md` (part 2) and the correction in `docs/decisions.md`.
+
+
 Short War at L7, seed 58014; 200 tier VII mirrors, 200 decisive pair matches, 200 replayed losses; 153 s.
 
 ## The story leader

@@ -13,10 +13,12 @@ rebet, kampene, guld der lå stille, og hvad Granary, Market og en Mint gav tilb
 det sted, hvor vinderen tog føringen, og den begivenhed, der forklarer det. Målingen viser, at historien passer: siden,
 der tog føringen ved vendepunktet, vandt 96,5% af kampene mellem to lige stærke AI'er og 99,5% af de skriptede par
 (målet var 75% og 80%). Den anden halvdel, om resultatskærmens forklaring på et nederlag rammer den rigtige årsag,
-klarer ikke målet: den rammer 69% (mål 80%), og rebet nævnes ved 87% af de nederlag, rebet afgjorde (mål 90%). Jeg har
-vist, at målet ikke kan nås med den måling: når man spiller det samme nederlag om uden rebet med en lille forskel,
-giver det et andet udfald hver fjerde gang. Jeg foreslår derfor en anden målestok (se nedenfor). Du skal ikke gøre
-noget nu. Kortet på resultatskærmen kommer i del b.
+klarer ikke målet: den rammer 69% (mål 80%), og rebet nævnes ved 87% af de nederlag, rebet afgjorde (mål 90%).
+Rettelse efter review: målingen selv er stabil (den samme omspilning med en lille forskel giver samme svar i 88-92% af
+tilfældene), så målet kunne godt måles. Det fejler, fordi de fakta, resultatskærmen har, ikke rummer svaret: ingen regel
+over dem kommer over cirka 70-74%. Lederen har derfor besluttet, at historien viser vinderen, vendepunktet, de tre tal
+og rebet som et målt faktum ("rebet tog 62% af dine mure"), uden en sætning om, at du tabte på grund af rebet. Det er
+bygget sådan nu. Du skal ikke gøre noget. Kortet på resultatskærmen kommer i del b.
 
 ## The switch
 
@@ -40,7 +42,8 @@ collects, and `battle.story.finish(outcome)` (called by the session's end) holds
     `finish(outcome)` builds the `MatchStory`: the two lines (one value a second), markers (both sides' evolves, Last
     Stand, Overdrive, Siege, the rope's first bite per side), the army-lead changes and time held, the age race (mean
     evolve gap over the ages both raced), bounty gold, troop value killed and lost, the fights, idle gold (own side),
-    what each economy pick returned, and the turning point.
+    what each economy pick returned, the turning point, and (round 1) the rope per side as a measured fact: its start,
+    the damage it dealt and its share of the base damage, from `DefeatCauseTracker`. No cause, no blame line.
   - The turning point is the last army-lead change at or before the winner's decisive base lead (the first sample of
     the final stretch where the winner leads by 15 points and never falls under 5 again); with no army-lead change
     before it, the decisive base lead itself (`by: 'base'`). Its moment is the first that applies in the window: the
@@ -74,7 +77,7 @@ the decisive pairs (the banking script spends less time ahead and still wins), a
 57% of mirrors. So the card should lead with the turning point, and show "Army lead held 3:40 of 7:05" as a fact, not
 as the reason.
 
-### Part 2: the blame oracle (fails; the oracle itself is the limit)
+### Part 2: the blame oracle (fails; the Result's facts are the limit)
 
 For each of the first 200 decided mirrors, the loss is replayed on the same seed and bots with the rope's crumble at 0
 (when the rope took the loser) and with Last Stand's blast at nothing for both sides (when the winner's horn killed the
@@ -91,24 +94,32 @@ with state hashes once a second that every replay is the same match up to the fi
 
 At 600 losses (1,000 mirrors): 65.5% [61.6, 69.2] and 80.5% [75.4, 84.8] (n = 267), 155 false positives.
 
-Why it fails, and why no threshold fixes it:
+Why it fails, and why no threshold fixes it (corrected in round 1; my first version blamed the oracle, which was wrong):
 
-- **The oracle is unstable.** Two replays that differ only slightly disagree often. The same rope-off replay with the
-  bots seeing the rope as off (instead of as it was) agrees with the first on the outcome in only 73.3% (n = 187;
-  75.8% at n = 566). An ensemble of five rope-off replays (the plain one, and four where one bot's commands land 1 or
-  2 ticks late from the first crumble, so the prefix stays identical) is unanimous in only 56.7% (62.0% at n = 566).
-  Whether a loser survives without the rope is close to a coin flip for a third of the losses, so a deterministic
-  reason cannot agree with a single replay much above about 75%.
-- **No rule over what the Result can know does better.** The sweep (both oracles, in the full output) tries the rope's
+- **The oracle is stable.** The review measured it independently (`docs/reviews/match-story-r1.md` on
+  `rev-match-story`, finding 7, seed 91,000): with the rope off as ruled and one bot command batch landing one tick late
+  from the first crumble, every replay identical to the original up to that crumble, the plain and the nudged replay
+  agree on "saved" in 91.9% [90.0, 93.5] of the replays that diverged (n = 966), pairwise agreement is 88.5%, and the
+  ceiling for any deterministic rule against one replay is 93-96%. So an 80% bar can be measured.
+- **What I measured first was not a small change.** My "73-76% between two near-identical replays" compared the rope-off
+  replay with the `ropeBlind` replay, but the AI stages forward in the last 30 s of Overdrive only when it sees a rope
+  (`src/ai/brain.ts`, `ROPE_STAGE_TICKS`), so the blind replay is a different match before the first crumble (in 68% of
+  rope losses, a median 30 s earlier). And "five replays unanimous in 57-62%" is not a self-agreement rate: the same
+  ensemble's pairwise agreement is about 81% and its ceiling about 89%. Both numbers stay in the output as
+  diagnostics, not as the oracle's noise.
+- **The real limit: no rule over what the Result can know does better.** The sweep (both oracles, in the full output) tries the rope's
   share of all base damage from 10% to 90%, its share of the HP left when it began, and a projection (would the base
   have lasted to the Bell at the troops' own damage rate after the rope began). The best agreement is 72-74% (at 70-75%
   of damage, or the projection at 200%), and recall then drops to 57-77%. Offline grids over share, the army and base
-  gap at the rope's start, the time it ran and the projection also top out at 74% against the majority oracle.
+  gap at the rope's start, the time it ran and the projection also top out at 74% against the majority oracle. The
+  review's cross-validated two-feature rules reach 66% on held-out losses, and on the 169 losses where the oracle is at
+  least 10-to-1 sure the classifier still agrees only 70.4%. The failure is the classifier's information, not the
+  oracle's noise.
 - **The 40% rule is on the plateau.** Agreement is 68-69% from 35% to 50% (65.5-66.7% at n = 600); recall falls from
   89% to 80% across that range. Moving it buys nothing measurable.
-- **The line still carries real information.** When the Result names the rope, the five-replay ensemble saves the
-  loser in 63.0% of replays (59.8% at n = 600); when the rope took the loser but the Result does not name it, in
-  25.1% (26.8%). On the losses where all five replays agree, agreement is 79.8% (n = 119) and rope recall 91.1%.
+- **The line carries some information, but not enough for a sentence.** When the Result names the rope, the five-replay
+  ensemble saves the loser in 63.0% of replays (59.8% at n = 600); when the rope took the loser but the Result does not
+  name it, in 25.1% (26.8%). That still means one named loss in three is wrong.
 - Last Stand: their horn was the measured cause in only 2 of 200 losses (5 of 600) and the classifier named none (its
   rule needs 8 kills); too rare to judge.
 
@@ -140,27 +151,29 @@ recorder timed inside the match costs 0.33 µs a tick, 3.0 ms over a whole 7-min
    is standalone (`npx tsx tools/matchStory.ts`) because `tools/sim-cli.ts` is not mine; it is its own worker entry
    through `tools/lib/worker-boot.mjs`.
 
-## Proposal for SK14's second half (for the lead)
+## SK14's second half: the lead's ruling, option (b)
 
-The single-replay oracle cannot support an 80% bar: its own two-replay agreement is about 75%. Three options, my
-recommendation first:
+The lead ruled in round 1 (`docs/feedback/match-story.md`): the match story shows the leader, the turning point, the
+three numbers and the rope as a measured fact, with no blame sentence. My first proposal (calibration against a
+five-replay ensemble) rested on the instability argument above and is withdrawn. Part a now follows that shape:
 
-1. **Measure calibration against the five-replay ensemble instead of agreement with one replay.** Bar: when the Result
-   names the rope, the rope-off ensemble saves the loser in ≥ 55% of replays, and at least 25 points more often than
-   when the rope took the loser but was not named. Today: 63.0% against 25.1% (59.8% against 26.8% at n = 600): passes.
-   Keep the ≥ 80% agreement bar only on the losses the ensemble is unanimous about (today 79.8%, n = 119; 74.8%,
-   n = 385 at 600, so that part is borderline).
-2. **Make the rope line a pure fact** ("The rope took 62% of your walls", always true and exactly measured) and drop the
-   blame bar. This needs copy work in part b.
-3. Keep the bar and accept that it fails, with the 40% rule as the best available.
+- `MatchStory.rope` holds, for each side the rope took, when it began (`startMs`), what it took (`damageBp`) and its
+  share of all the base damage that side took (`shareBp`), counted by `DefeatCauseTracker` itself so the numbers are
+  the Result's. Part b can say "The rope took 62% of your walls" from it, as a fact.
+- The model has no cause or blame field, and the file's header says why. `defeatCause` and its Result line belong to
+  the stakes package and are untouched; whether part b drops the "Siege began with the fight in your half." line when
+  the card shows is part b's and the lead's call (that line is already worded as a fact).
+- The SK14 tool still measures the classifier against the oracle, so a future causal line (with new inputs) can be
+  judged with it.
 
 ## Tests and checks
 
-- `src/app/test/matchStory.test.ts` (15): the switch; the sampler (valuation, sides, flag, determinism); the army lead
-  and the decisive lead rules; the age race; the turning point with a Last Stand moment, the base fallback, a draw;
-  fight splitting; idle gold; Granary and Bounty Hunters returns; real AI matches (only `state.tick` and `observe`
-  read, once a second, the same story twice, both seats agree); `createBattle` off by default and on with
-  `story: true`, closed by the session's end.
+- `src/app/test/matchStory.test.ts` (17): the switch; the sampler (valuation, sides, flag, determinism); the army lead
+  and the decisive lead rules; the age race; the turning point with a Last Stand moment, a late surge after the
+  decisive lead, the base fallback, a draw; fight splitting; idle gold, and idle gold per seat; Granary and Bounty
+  Hunters returns; real AI matches (only `state.tick` and `observe` read, once a second, each recorder from its own
+  seat, the same story twice, both seats agree, the rope facts equal to `DefeatCauseTracker`'s); `createBattle` off by
+  default and on with `story: true`, closed by the session's end.
 - `tools/test/matchStory.test.ts` (10): jobs, replay content (only the crumble or the blast changes; the live content
   untouched), which losses get replays, the reducers, the projection, and a real loss replayed rope-off and jittered,
   identical up to the first crumble.
@@ -175,7 +188,23 @@ recommendation first:
 
 ## Questions for the orchestrator
 
-1. Which of the three proposals above should SK14's second half use?
-2. Should part b's rope line move to the fact wording (proposal 2), whichever bar is chosen?
+None open. Round 1 answered both (option (b); the rope line as a fact).
 
-READY FOR REVIEW 2c9387a9
+## Round 1 (122c2fc9): FIX, answered
+
+- **FIX 1, the late surge.** New test in `src/app/test/matchStory.test.ts`: side 0 takes the army lead at 0:05, its
+  base lead becomes decisive at 0:20, side 1 retakes the army lead at 0:30 and holds it to the Bell, side 0 wins. The
+  turning point is side 0's change (`leader` 0, `by` `'army'`, 0:05). The mutant that drops the `c.tick <= decisive`
+  bound now turns this test red.
+- **FIX 2, the seat.** The real-match test gives each recorder its own proxy view and records the `side` of every
+  `observe` call: each recorder asks only for its own seat, once a second. A new unit test feeds two recorders on
+  seats 0 and 1 different own gold (500 and 100): only seat 0 reports idle gold. The mutant `observe(other(this.side))`
+  turns both red. I also added the one-line comment in `event()` on why the foe's events are public (finding 5).
+- **FIX 3, the explanation.** "Part 2" above, the Danish summary and the ruling section are rewritten: the oracle is
+  stable (the review's 88-92%), the classifier's information is the limit, and proposal 1 is withdrawn. A correction
+  is appended to `docs/decisions.md` (the earlier entry untouched), and `docs/reports/match-story-sk14.md` has a note at
+  the top pointing to it.
+- **The ruling, option (b).** `MatchStory.rope` carries the rope as a fact per side (start, damage, share), checked in
+  the real-match test against `DefeatCauseTracker` fed the same events; the model has no cause field, and its header
+  says why. Mutants checked by hand, each reverted: the decisive bound dropped (red), the other seat observed (red), the
+  two sides' rope facts swapped (red).
