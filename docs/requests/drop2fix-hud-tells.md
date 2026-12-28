@@ -8,7 +8,8 @@ is needed for the drop-2 fix round to stand: the render side of both findings is
 
 The crack ring is now drawn 48 lu in front of your base (towards the lane), 60-80 lu across, with a beating dust rim,
 a timer ring that closes over the 1.5 s warning and clods that rise above the ground line, so it no longer sits under
-the base. At 844 x 390 the fort button (`FortButton.tsx`, `.hud-fort-*`) still covers the upper left edge of the ring.
+the base. In the after frames (844 x 390 and 1280 x 720) the fort button (`FortButton.tsx`, `.hud-fort-*`) no longer covers the
+ring or the Sapper, but it is the brightest thing next to them and pulls the eye during the 1.5 s that matter.
 
 Proposal: while a Tunnel warning for the player's gate is live, give the fort button `opacity: 0.4` with a 120 ms
 ease and restore it with a 200 ms ease when the Sapper is up. The signal already exists: the sim's `tunnel` event with `phase: 'surfacing'` on an enemy unit, which the mapper

@@ -1564,11 +1564,11 @@ part('fx.sig.p.flame', [
 
 /**
  * A drill bit's heated nose (Focus, DROP2-FIX art review S2-2), about 22 lu long, its tip at the origin and its collar
- * toward -x (the effect flips it to point at the target): a tapered cone with two dark flute grooves, white, tinted
- * with the heat step, so the heat reads on the Steam Driller's own drill rather than on the pile around it.
+ * toward -x (the effect flips it to point at the target): a tapered, inked and cel-shaded cone with two dark flute
+ * grooves, white, tinted with the heat step, so the heat reads on the Steam Driller's own drill rather than on the pile around it.
  */
 part('fx.sig.p.bit', [
-  { d: blob([0.6, 0, -6, -2.4, -16, -4.2, -22, -4.6, -22.6, 0, -22, 4.6, -16, 4.2, -6, 2.4], 0.7), zone: 'white', line: 0, shade: false, light: false },
+  { d: blob([0.6, 0, -6, -2.4, -16, -4.2, -22, -4.6, -22.6, 0, -22, 4.6, -16, 4.2, -6, 2.4], 0.7), zone: 'white', line: 1.4 },
   { d: join(limb(-3, -0.9, 0.45, -10, 2.4, 0.6), limb(-10, -2.6, 0.55, -18, 3.4, 0.7)), zone: '#6A6A6A', alpha: 0.55, line: 0, shade: false, light: false },
 ]);
 
@@ -1815,7 +1815,7 @@ class FocusHeatFx implements CustomFx {
     const pulse = this.reduce ? 0 : 0.06 * Math.sin(this.t / 28);
     // the bit pushes into the bite over the wind-up (a short thrust, not with Reduce motion) and grows with the heat
     const thrust = this.reduce || after > 0 ? 0 : -3 * (1 - u * u);
-    const bk = 0.95 + 0.3 * this.heat;
+    const bk = 1.1 + 0.35 * this.heat;
     this.bit.position.set(thrust * this.dir, 0);
     this.bit.scale.set(bk * this.dir, bk * (1 + pulse * 0.5));
     this.bit.alpha = Math.min(1, this.t / 60) * residual;
