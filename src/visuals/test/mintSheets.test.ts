@@ -1,0 +1,181 @@
+/**
+ * The Mints' Blender sheets (MINT-ART, `art/blender/world/mints.py`): every Mint marked `sheet` has its sheet at both
+ * densities and its card stills, with the clips the lane view plays (body per crumble stage, the five work poses, the
+ * idle loop, the five heap stages, shutter, scaffold, rubble), each with its team layer and the `mint` meta; the view
+ * draws the sheet once it loads (the code drawing stands in until then), picks its frames from the sim's state (the
+ * wind-up, the strike, the heap, the crumble, the rubble) and the provider hands it the sheet.
+ */
+import { Texture } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import type { FortPose } from '@/contracts/art';
+import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
+import { fortSheetSource, MINT_VISUALS } from '../forts';
+import { MINT_WINDUP_MS, MintFortView } from '../fortViews/mintFortView';
+import { MANIFEST } from '../manifest';
+import { createArtProvider } from '../provider';
+
+interface MintJson {
+  animations: Record<string, string[]>;
+  meta: { ageborn: { kind?: string; fortKind?: string; age?: string; material?: string; heightLu: number; footLu?: number; mint?: { work: string; idle: string; coinLu?: number[] } } };
+}
+const SHEETS = import.meta.glob<MintJson>(['/public/art/forts/*/*.json'], { eager: true, import: 'default' });
+const FILES = new Set(Object.keys(import.meta.glob('/public/art/forts/*/*.png', { query: '?url', import: 'default' })));
+const CLIPS: Record<string, number> = { body: 4, work: 5, idle: 6, heap: 5, shutter: 1, scaffold: 1, rubble: 1 };
+
+const pose = (o: Partial<FortPose> = {}): FortPose => ({ x: 0, y: 0, hpBp: 10000, scaffoldBp: 10000, decayBp: 0, crumbleStage: 0, silenced: false, purseLeft: 10, purseMax: 10, ...o });
+
+describe('installed Mint sheets', () => {
+  const withSheet = MINT_VISUALS.filter((m) => m.sheet);
+
+  it('has every Mint sheet at both densities with its card stills', () => {
+    for (const m of withSheet) {
+      const src = `/public/${fortSheetSource(m.age, m.id)}`;
+      expect(SHEETS[src], src).toBeDefined();
+      expect(SHEETS[src.replace(/\.json$/, '.hd.json')], src).toBeDefined();
+      for (const ext of ['.png', '.hd.png', '.portrait.png', '.portrait_team.png']) expect(FILES.has(src.replace(/\.json$/, ext)), `${src} ${ext}`).toBe(true);
+    }
+  });
+
+  it('carries the clips the Mint view plays, each with its team layer, and the mint meta', () => {
+    for (const m of withSheet) {
+      for (const hd of [false, true]) {
+        const src = `/public/${fortSheetSource(m.age, m.id)}`;
+        const j = SHEETS[hd ? src.replace(/\.json$/, '.hd.json') : src];
+        if (!j) continue;
+        const a = j.meta.ageborn;
+        expect(a.kind, m.id).toBe('fort');
+        expect(a.fortKind, m.id).toBe('mint');
+        expect(a.age, m.id).toBe(m.age);
+        expect(['wood', 'stone', 'metal', 'energy'], m.id).toContain(a.material);
+        expect(a.heightLu, m.id).toBeGreaterThanOrEqual(70);
+        expect(a.heightLu, m.id).toBeLessThanOrEqual(104);
+        for (const [c, n] of Object.entries(CLIPS)) {
+          expect(j.animations[c]?.length, `${m.id}.${c}`).toBe(n);
+          expect(j.animations[`${c}_team`]?.length, `${m.id}.${c}_team`).toBe(n);
+        }
+        expect(['front', 'back'], m.id).toContain(a.mint?.work);
+        expect(['front', 'back'], m.id).toContain(a.mint?.idle);
+        expect(a.mint?.coinLu?.length, m.id).toBe(2);
+      }
+    }
+  });
+
+  it('is what the manifest routes each Mint with a sheet to', () => {
+    for (const m of withSheet) expect(MANIFEST[`fort.${m.id}`]?.source, m.id).toBe(fortSheetSource(m.age, m.id));
+  });
+});
+
+describe('the Mint view on its sheet', () => {
+  const SRC = 'art/forts/stone/gold_sluice.json';
+
+  function sheet(): WorldSheet {
+    const t = Texture.WHITE;
+    const animations: Record<string, Texture[]> = {};
+    for (const [c, n] of Object.entries(CLIPS)) {
+      // distinct textures per frame, so the test can tell which frame shows
+      animations[c] = Array.from({ length: n }, () => new Texture({ source: t.source }));
+      animations[`${c}_team`] = Array.from({ length: n }, () => t);
+    }
+    return {
+      animations,
+      luPerUnit: 1,
+      meta: { heightLu: 88, pxPerLu: 1.23, clips: { idle: { durationsMs: [130, 130, 130, 130, 130, 130] } }, ...({ kind: 'fort', fortKind: 'mint', footLu: 30, mint: { work: 'front', idle: 'front', coinLu: [20, 30] } } as object) },
+    };
+  }
+
+  function view(): { v: MintFortView; s: WorldSheet; atlas: WorldAtlas } {
+    const atlas = new WorldAtlas((s) => s, () => Promise.reject(new Error('no fetch in tests')));
+    const s = sheet();
+    atlas.register(SRC, s);
+    const art = createArtProvider({ dpr: 1, worldPxPerLu: 1 });
+    const def = MANIFEST['fort.gold_sluice'];
+    if (!def) throw new Error('no manifest entry');
+    const v = new MintFortView({ def, side: 0, age: 'stone', teamColor: 0x2f7df6, decor: art.procedural.baker, seed: 5, sheets: atlas, source: SRC });
+    return { v, s, atlas };
+  }
+
+  type Inner = { sa: { body: { base: { texture: Texture } }; work: { base: { texture: Texture } }; heap: { base: { texture: Texture } }; idle: { base: { texture: Texture } }; rubble: { c: { visible: boolean } }; shutter: { c: { visible: boolean } } } | null; strikeT: number };
+
+  it('draws the sheet and picks its frames from the state: wind-up, strike, heap, crumble, idle, close', () => {
+    const { v, s } = view();
+    const inner = v as unknown as Inner;
+    expect(v.sheetDrawn).toBe(true);
+    const fr = (c: string, i: number): Texture | undefined => s.animations[c]?.[i];
+    v.setPose(pose());
+    v.update(16);
+    expect(inner.sa?.work.base.texture).toBe(fr('work', 0));
+    expect(inner.sa?.heap.base.texture).toBe(fr('heap', 4));
+    // the wind-up over the last 350 ms, the strike on the payout, then back to rest
+    v.setPose(pose({ nextPayoutInMs: MINT_WINDUP_MS * 0.1 }));
+    v.update(16);
+    expect(inner.sa?.work.base.texture).toBe(fr('work', 3));
+    v.setPose(pose({ purseLeft: 9, nextPayoutInMs: 10000 }));
+    v.update(16);
+    expect(inner.sa?.work.base.texture).toBe(fr('work', 4));
+    for (let i = 0; i < 30; i++) v.update(16);
+    expect(inner.sa?.work.base.texture).toBe(fr('work', 0));
+    // the heap runs down in four stages
+    v.setPose(pose({ purseLeft: 3, nextPayoutInMs: 10000 }));
+    v.update(16);
+    expect(inner.sa?.heap.base.texture).toBe(fr('heap', 2));
+    // the idle loop runs while it stands
+    const seen = new Set<Texture>();
+    for (let i = 0; i < 60; i++) {
+      v.update(16);
+      seen.add(inner.sa?.idle.base.texture as Texture);
+    }
+    expect(seen.size).toBeGreaterThan(3);
+    // crumble stages swap the body frame
+    v.setPose(pose({ purseLeft: 3, hpBp: 3000, crumbleStage: 2 }));
+    expect(inner.sa?.body.base.texture).toBe(fr('body', 2));
+    // the close drops the shutter
+    v.setPose(pose({ purseLeft: 0 }));
+    v.play('close');
+    v.update(16);
+    expect(inner.sa?.shutter.c.visible).toBe(true);
+    v.destroy();
+  });
+
+  it('leaves its rubble when broken', () => {
+    const { v } = view();
+    const inner = v as unknown as Inner;
+    v.setPose(pose({ purseLeft: 6, hpBp: 900, crumbleStage: 3 }));
+    v.play('die');
+    for (let i = 0; i < 60; i++) v.update(16);
+    expect(inner.sa?.rubble.c.visible).toBe(true);
+    v.destroy();
+  });
+
+  it('keeps the tool at rest under Reduce motion', () => {
+    const { v, s } = view();
+    v.setMotion({ reduce: true, lite: false });
+    v.setPose(pose({ nextPayoutInMs: 100 }));
+    v.update(16);
+    expect((v as unknown as Inner).sa?.work.base.texture).toBe(s.animations['work']?.[0]);
+    v.destroy();
+  });
+
+  it('draws the code stand-in until its sheet arrives, and with no sheet at all', () => {
+    const art = createArtProvider({ dpr: 1, worldPxPerLu: 1 });
+    const def = MANIFEST['fort.gold_sluice'];
+    if (!def) throw new Error('no manifest entry');
+    const v = new MintFortView({ def, side: 1, age: 'stone', teamColor: 0xf28a1e, decor: art.procedural.baker, seed: 5 });
+    expect(v.sheetDrawn).toBe(false);
+    v.setPose(pose());
+    v.update(16);
+    v.destroy();
+  });
+});
+
+describe('the provider hands a Mint its sheet', () => {
+  it('builds every Mint with a sheet from it, and lets go of the sheet when the view goes', () => {
+    const art = createArtProvider({ dpr: 1, worldPxPerLu: 1 });
+    for (const m of MINT_VISUALS.filter((x) => x.sheet)) {
+      const v = art.createFort({ visualId: `fort.${m.id}`, side: 0, teamPreset: 'default', kind: 'mint' }) as MintFortView;
+      expect(v, m.id).toBeInstanceOf(MintFortView);
+      expect((v as unknown as { o: { source?: string | null } }).o.source, m.id).toMatch(new RegExp(`art/forts/${m.age}/${m.id}(\\.hd)?\\.json$`));
+      expect(v.root.label).toBe(`fort:mint:${m.age}`);
+      v.destroy();
+    }
+  });
+});
