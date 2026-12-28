@@ -97,6 +97,6 @@ None blocking. One for the owner when convenient: the Ladder · vs AI mode gives
 - Shots `home-sheet_phone`, `skirmish-setup_phone`, `skirmish-setup_desk` and `home-last-open_phone` in `docs/design-history/item61/p2/` show the round 1 state.
 - Checks: typecheck and lint clean; `src/ui` and `tests/integrity` unit tests pass; e2e (Chromium) `simple-home` (24), `modes`, `tester`, `flows`, `darkMode`, `onboarding`, `homeLive` and all of `ui-budget` pass (390 passed, 1 skipped) except UA-01 at four sizes, as listed above.
 
-READY FOR REVIEW 6df9995
+(Round 0 was ready for review at 6df9995.)
 
 READY FOR REVIEW d59a146
