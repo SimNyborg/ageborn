@@ -184,7 +184,9 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     cost: 110, trainMs: 3000, pop: 4, hp: 210, speed: 65, size: 'small', tags: ['light', 'bio', 'support', 'melee', 'ground'],
     attacks: [melee(13, 1200, 40, 'blunt', 'scoop_swing')],
     abilities: [{ kind: 'summon', card: 'rice_porter', firstMs: 2000, everyMs: 8000, maxAlive: 2 }, FOLLOW],
-    signature: sig('rice_steward', 'summon', ['pot_lobber', 'war_kite', 'far_shot']),
+    // Named counters (ruling 3 on push 39 part 2): the Pot Lobber is dropped (it loses the lane behind a front, 30.5%)
+    // and the Banner Taker, whose Rampage feeds on chaff, is the third.
+    signature: sig('rice_steward', 'summon', ['war_kite', 'far_shot', 'banner_taker']),
   }),
   unit({
     // Long range: high arcs from far behind, splash r35, min 90, half to bases

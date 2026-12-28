@@ -209,6 +209,12 @@ describe('the roster (3.1-3.5)', () => {
     expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot', 'castle_lord']);
   });
 
+  it('names the Rice Steward\'s counters as ruling 3 on push 39 part 2 chose: no Pot Lobber, the Banner Taker third', () => {
+    expect(s2.units['rice_steward']?.signature?.counters).toEqual(['war_kite', 'far_shot', 'banner_taker']);
+    // named counters are presentation: the content hash does not cover them, so sh2 and sh3 keep their pins
+    expect(s2.hash).toBe('7c714c7a');
+  });
+
   it('Reed Beds drops one Foot Samurai (3.3 drafted three; two after phase 4e\'s first pass, one after its second)', () => {
     expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 1 });
   });
