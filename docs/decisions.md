@@ -7711,3 +7711,55 @@ death-fling fix and motion-lib push 20) was merged first.
   thin scrollbar (`pointer: fine`), and the selected tab scrolls into view. Undo and Shuffle are both small
   secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
   with exporting the strip's fade from `Tabs`).
+
+## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live
+play does not move: the AI changes need `drawOn(book)`, the tool changes are tool-only, and the 84-match parity batch
+is identical to base.
+
+- **The Hold of a big hitter already on the lane is dropped for good** (ruling 1). The sim's Hold walks every troop of
+  the side except levies back to the flag, so a bait cannot walk in first; train order is the only per-troop order,
+  and that is the train half already built. 4.8 now gives that reason and push 37's rows, and no narrower Hold
+  replaces it. The VII+ Hold against chargers stays.
+- **The bait train is off by default** (ruling 2). `cutBait` is false at every tier and the code stays. The AI rule
+  `first-cut-bait` (`src/ai/rules.ts`) turns it on from tier V for the tools; the tests turn it on with
+  `{ cutBait: true }`.
+- **No bait is added to the deck-5 baseline or to any General's Samurai plan** (ruling 3). Read as "add none": Mama
+  Moss's and Lady Angler's plans keep the Bamboo Bearer they carried as a cover troop, because ruling 6's text
+  describes both plans as they stand (Moss reaches V only on War Path Hard and up; Angler never baits, having no big
+  hitter), and the rule is off anyway. Removing those Bearers would move the sh2 and sh3 pins for no change in play.
+  If the orchestrator meant "remove", it is two plan edits and a pin update.
+- **The firing rows** (ruling 4): `sim-cli cutbait --signatures 2 --shogun`
+  (`tools/signatures/cutBaitRows.ts`). The brain counts its bait episodes and how each ended (`Brain.cutTally`, read
+  by no decision; `MatchSummary.cutBait` carries it out of a match). On the deck-7 baseline, w1.shogun, 200 matches a
+  cell, the bar (on ≤ off + 2 points in every cell, on ≤ off against mono_draw at tier V) fails in four of eight
+  cells: mono_draw at V +36.5 (40.5% to 77.0%), random_spam +11.5 at V and +7.5 at VII, balanced +2.5 at V. It holds
+  for draw_hold at both tiers, mono_draw at VII (−3.0) and balanced at VII (+0.8). It is judged after A2.7; until
+  then the rule stays off. The off cells and the two big rises match the orchestrator's reading to the decimal.
+- **The tests** (ruling 5), in `firstCutRules.test.ts`, each named for its mutation: X1 (the bait added once while it
+  is queued), X7 (no episode when the best train is not a big hitter, with the Pike Pair on top), X9 (the Spear and
+  the Gate Mallet both dropped), X5 (the VII+ Hold with a stance set 1 s earlier), X4 (the War Hound, a leaper with no
+  Momentum, counts) and X3 (a levy Spear is not counted). The tier-gate test is now "off at every tier in the game;
+  `first-cut-bait` turns it on from tier V only" plus a separate drawn-samurai test, so no title claims a content gate
+  its body does not check. Each of the six new mutations, and "on by default" and the switch's tier gate, turns a
+  test red, as do the 11 earlier ones that still apply (push 37's bait tier gate is now the switch's). `firstCut.test.ts` covers d3, m0 and m3 as well.
+- **Push 37's entry listed 11 of its 12 mutations.** The one left out is the VII+ Hold's tier gate (a Hold asked for
+  below tier VII); it was built and red then, and is red now. (This entry corrects that one; push 37's text stays as
+  written, since this file is append only.)
+- **Text** (ruling 6): 4.8's "Where the bait rule would fire", the boss line, the firing-rows table, "off until it
+  passes" and the drop line (only the base-hit override reads `POWER_MIN_VALUE`; the low-base override casts any
+  power) are rewritten. 1.3 and 4.10 name all 13 shifted War Path levels, adding Industrial L5 and L10 and Modern
+  L10. `baitCheck`'s doc comment is back above `baitCheck`.
+- **The War Path rows on a moved level played the reference arm in the wrong window.** `sigrows` played the
+  reference content (the merged drop without the age) in the drop's format, which for `short.shogun` and
+  `w4.shogun` does not exist there: 640 of 1,920 matches crashed. The reference arm now plays the level as the
+  reference has it (`refFormatOf`), and the row names that window. Industrial L5, Industrial L10 and Modern L10, 80
+  seeds, both decks: every drop − live difference is within ±6 points (the finding bar is 10).
+- **The strength rows with and without the hints** (ruling 7): `strength` takes `--ai-rules`, and the AI rule
+  `first-cut-off` turns off the ×1.5 counter weight on ready Draw troops (the counter sample reads them as plain), the
+  Draw drop value (a drop is valued at value × count again, `PowerInfo.plainDropValue`) and the VII+ Hold. Short War,
+  the control, reads identical with and without it (every cell and pair). `strength` plays deck 5, so the bait train
+  never fires in it. Smoke mode, 40 matches a cell: in w1.shogun the bot with the hints reads 2.9-4.2 points lower on
+  the mean at tiers VI-X than without them, within the noise of 40-match cells but in one direction; in standard and
+  full the differences run both ways (−2.9 to +3.8). Reported, not judged, until A2.7.
