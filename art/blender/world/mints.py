@@ -468,7 +468,284 @@ GS_KINDS = {S_BARK: "wood", S_WOOD: "wood", S_WOOD_DK: "wood", S_WOOD_LT: "wood"
 LW.opt_in(GOLD_SLUICE, GS_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE]
+# ================================================================================== Bronze: the Coin Press
+# A whitewashed mud-brick workshop with a cedar roof and a team linen awning over its door; in front of it a cedar
+# screw press: the bronze platen comes down on a gold blank on the stone anvil at every payout. A bronze brazier by the
+# door burns (idle); the struck coins pile in a painted clay krater.
+B_WHITE = "#E8E0CE"
+B_WHITE_DK = "#CFC5B0"
+B_LIME = "#CFC2A6"
+B_LIME_DK = "#B4A88E"
+B_CEDAR = "#8A6A4E"
+B_CEDAR_DK = "#634C38"
+B_CEDAR_LT = "#A88A6A"
+B_SAND = "#CDBE9E"
+B_SAND_DK = "#A99A7A"
+B_EARTH = "#9C8B72"
+B_ROPE = "#C2AE86"
+B_AGED = "#A08C66"
+B_AGED_DK = "#7E6D50"
+B_BRONZE = "#B8863B"
+B_BRONZE_HI = "#D8B26A"
+B_CLAY = "#B9805E"
+B_CLAY_DK = "#8E5E45"
+B_SLIP = "#3E3430"
+B_FIRE = "#FFE3B0"
+B_FIRE_CORE = "#FFF6E0"
+B_EMBER = "#F2B25C"
+B_DARK = "#3E3430"
+B_GRASS = "#7C8A5A"
+
+PRESS_X, PRESS_Y = 15.0, -6.0
+ANVIL_TOP = 15.0
+
+
+def _coin_press(f):
+    # ground: a packed earth yard with flagstones in front of the door
+    f.add(Geo().blob((0, -2, 0), (40, 17, 2.4), p=2.6), B_EARTH, "body", 0, 3)
+    f.add(Geo().blob((0, -2, 0), (42, 18, 2.0), p=2.6), B_EARTH, "rubble")
+    g = Geo()
+    for k, (x, y, r) in enumerate(((-30, -14, 3.4), (-23, -15, 3.0), (-16, -13, 2.8), (-36, -10, 2.6))):
+        box(g, (x, y, 1.4), (r, r * 0.8, 1.0), p=3.0, rot=(0, 0, 12 * k))
+    f.add(g, B_SAND, "body", 0, 3, outline=0.4)
+    # the workshop: a whitewashed block in courses (the top course and the corners crumble first)
+    W0, W1, D0, D1, H = -38.0, -4.0, -6.0, 14.0, 34.0
+    f.add(Geo().blob(((W0 + W1) / 2, (D0 + D1) / 2, H / 2), ((W1 - W0) / 2 - 1, (D1 - D0) / 2 - 1, H / 2), p=5.0),
+          B_WHITE_DK, "body", 0, 3)
+    ch = 8.5
+    rnd = f.rnd
+    for ci in range(4):
+        z = 1.0 + ci * ch + ch / 2
+        for face in ("-y", "+x"):
+            L = (W1 - W0) if face == "-y" else (D1 - D0)
+            n = 4 if face == "-y" else 2
+            for i in range(n):
+                off = (i + 0.5) * L / n - L / 2 + (1.2 if ci % 2 else -1.2)
+                if abs(off) > L / 2 - 1.5:
+                    continue
+                if face == "-y":
+                    c = ((W0 + W1) / 2 + off, D0, z)
+                    r = (L / n / 2 - 0.3, 1.8, ch / 2 - 0.3)
+                else:
+                    c = (W1, (D0 + D1) / 2 + off, z)
+                    r = (1.8, L / n / 2 - 0.3, ch / 2 - 0.3)
+                # the doorway leaves a gap in the front courses
+                if face == "-y" and ci < 3 and abs(c[0] + 25.0) < 6.0:
+                    continue
+                col = B_WHITE if (ci + i) % 3 else B_WHITE_DK
+                stage = f.stage_for((ci + 1) / 4, abs(off) / (L / 2) * 0.6, keep=0.15)
+
+                def make_b(fallen, c=c, r=r, col=col, k=ci * 7 + i):
+                    g = Geo()
+                    if fallen:
+                        rock(g, (c[0] + 6 + (k % 3) * 4, -14 - (k % 2) * 3, 2.4), (3.4, 3.0, 2.4), seed=150 + k,
+                             jag=0.1, p=3.4)
+                    else:
+                        g.blob(c, r, p=4.2)
+                    return g, col
+                f.breakable(make_b, stage)
+                if (ci * 3 + i) % 4 == 1:
+                    def flake(fallen, c=c, r=r, face=face):
+                        g = Geo()
+                        if face == "-y":
+                            g.blob((c[0] + r[0] * 0.3, c[1] - r[1] + 0.35, c[2] - 0.8), (2.4, 0.6, 1.6), p=2.2)
+                        else:
+                            g.blob((c[0] + r[0] - 0.35, c[1] - r[1] * 0.3, c[2] - 0.8), (0.6, 2.4, 1.6), p=2.2)
+                        return g, B_LIME_DK
+                    f.breakable(flake, stage, fall=False, outline=0.3)
+    # the doorway: a dark opening with cedar jambs and lintel
+    f.add(Geo().blob((-25.0, D0 - 0.4, 12.0), (5.0, 1.0, 11.0), p=3.0, taper=(0.92, 1.0)), B_DARK, "body", 0, 3)
+    g = Geo()
+    for x in (-30.4, -19.6):
+        g.capsule((x, D0 - 2.0, 1.0), (x, D0 - 2.0, 24.0), 1.1)
+    f.add(g, B_CEDAR, "body", 0, 2, outline=0.5)
+    f.add(Geo().blob((-25.0, D0 - 2.2, 25.0), (7.6, 1.6, 1.5), p=4.0), B_CEDAR_DK, "body", 0, 2, outline=0.5)
+    # the roof: a cedar deck on beam ends and a parapet lip
+    f.add(Geo().blob(((W0 + W1) / 2, (D0 + D1) / 2, H + 2.4), ((W1 - W0) / 2 + 1.8, (D1 - D0) / 2 + 1.8, 1.8), p=5.0),
+          B_CEDAR, "body", 0, 1)
+    f.add(Geo().blob(((W0 + W1) / 2, (D0 + D1) / 2, H + 2.4), ((W1 - W0) / 2 + 0.6, (D1 - D0) / 2 + 0.6, 1.6), p=5.0),
+          B_CEDAR_DK, "body", 2, 2)
+    g = Geo()
+    for x in (-35.0, -29.0, -21.0, -15.0, -9.0):
+        g.blob((x, D0 - 2.4, H + 0.2), (1.4, 1.4, 1.3), p=4.0)
+    for y in (-1.0, 5.0, 11.0):
+        g.blob((W1 + 2.4, y, H + 0.2), (1.4, 1.4, 1.3), p=4.0)
+    f.add(g, B_CEDAR_DK, "body", 0, 1, outline=0.5)
+    g = Geo()
+    for x in range(5):
+        g.blob((W0 + 3.5 + x * 7.6, D0 - 1.6, H + 5.4), (2.6, 1.6, 1.9), p=4.0)
+    f.add(g, B_WHITE, "body", 0, 0)
+    # the team awning: a linen sheet on two cedar poles, sloping from the wall down toward the camera (team), with a
+    # team-dark fringe on its front edge
+    for x, st in ((-36.0, 2), (-8.0, 3)):
+        f.breakable(lambda fallen, x=x: ((Geo().capsule((x, -18.0, -1), (x, -18.0, 26.0), 1.3, 1.1)
+                                          if not fallen else Geo().capsule((x - 2, -20, 1.6), (x + 18, -22, 2.0), 1.3)),
+                                         B_CEDAR_DK), st)
+    f.add(Geo().blob((-22.0, -12.0, 27.6), (16.4, 7.4, 0.8), p=3.2, rot=(58, 0, 0)), None, "body", 0, 1, team=True,
+          outline=0.6)
+    g = Geo()
+    for k in range(6):
+        g.blob((-35.0 + k * 5.2, -18.2, 22.6), (2.4, 0.9, 1.6), p=2.2)
+    f.team_dark("body", 0, 1, g)
+    f.add(Geo().blob((-24.0, -13.0, 18.0), (12.0, 5.0, 0.8), p=3.0, rot=(30, 20, 0)), None, "body", 2, 2, team=True,
+          outline=0.6)
+    # the brazier's tripod and bowl by the door (the fire is the idle loop)
+    g = Geo()
+    for k in range(3):
+        a = math.radians(90 + k * 120)
+        g.capsule((-6.0 + 3.6 * math.cos(a), -15.0 + 3.0 * math.sin(a), 0.2), (-6.0, -15.0, 10.0), 0.6)
+    f.add(g, B_AGED_DK, "body", 0, 2, finish="metal", outline=0.4)
+    f.add(Geo().lathe([(0.01, 0), (2.6, 0.2), (4.2, 1.8), (4.6, 3.4), (4.0, 3.6), (2.4, 2.2), (0.01, 2.0)],
+                      (-6.0, -15.0, 9.0), None, segs=20), B_BRONZE, "body", 0, 2, finish="bronze", outline=0.5)
+    f.add(Geo().blob((-6.0, -15.0, 12.2), (3.4, 3.0, 0.9), p=2.4), B_EMBER, "body", 0, 2, outline=0)
+    # stacked copper and gold billets by the wall, a water jar, grass
+    g = Geo()
+    for k in range(3):
+        box(g, (-1.0 + k * 0.4, 8.0, 1.4 + k * 2.2), (4.0, 2.6, 1.0), p=4.0, rot=(0, 0, 8 * k))
+    f.add(g, B_AGED, "body", 0, 3, finish="metal", outline=0.4)
+    f.add(Geo().lathe([(0.01, 0), (2.4, 0.3), (3.6, 3.4), (3.4, 6.8), (1.8, 8.6), (2.0, 9.6), (0.01, 9.8)],
+                      (-40.0, -8.0, 0.0), None, segs=20), B_CLAY, "body", 0, 2, outline=0.5)
+    g = Geo()
+    for k, (x, y) in enumerate(((-42, -2), (36, 4), (-12, -17), (40, -2))):
+        for j in range(3):
+            a_ = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.4, y, 1.2), (x + j * 1.4 + 2.2 * math.sin(a_), y - 0.6, 5.0 + j % 2), 0.8, 0.45)
+    f.add(g, B_GRASS, "body", 0, 3, outline=0.4)
+    # rubble: whitewash blocks, a fallen roof beam, the torn awning
+    g = Geo()
+    for k in range(9):
+        rock(g, (-36 + k * 6.5, -6 + (k % 3) * 5, 2.4), (3.6, 3.0, 2.4), seed=170 + k, jag=0.1, p=3.4)
+    f.add(g, B_WHITE_DK, "rubble")
+    f.add(Geo().capsule((-34, -12, 2.2), (-4, -8, 2.6), 1.8), B_CEDAR_DK, "rubble")
+    f.add(Geo().blob((-20, -14, 1.8), (9, 5, 1.2), p=2.4), None, "rubble", team=True)
+    f.add(Geo().capsule((6, -10, 2.0), (26, -6, 2.4), 2.0), B_CEDAR, "rubble")
+    scaffold(f, -40, 28, -18, 16, 44, wood=B_CEDAR, rope=B_ROPE, levels=2)
+
+    # -- the press (the work layer, in front of the workshop): its cedar frame and stone anvil stand in every work
+    # frame; the screw, its capstan bar and the bronze platen ride the "platen" pivot
+    px, py = PRESS_X, PRESS_Y
+    g = Geo()
+    for x in (px - 9.5, px + 9.5):
+        box(g, (x, py, 21.0), (2.2, 2.6, 21.0), p=4.0)
+    f.add(g, B_CEDAR, "work", 0, WORK_FRAMES - 1)
+    g = Geo()
+    box(g, (px, py, 40.6), (13.4, 3.4, 2.8), p=4.0)      # the head beam (the screw's nut)
+    box(g, (px, py, 4.0), (13.4, 4.4, 2.4), p=4.0)       # the bed
+    f.add(g, B_CEDAR_DK, "work", 0, WORK_FRAMES - 1)
+    g = Geo()                                             # pegs through the joints and a bronze nut plate
+    for x in (px - 9.5, px + 9.5):
+        for z in (4.0, 40.6):
+            g.sphere((x, py - 3.6 if z > 10 else py - 4.6, z), 0.9, cuts=2)
+    f.add(g, B_CEDAR_LT, "work", 0, WORK_FRAMES - 1, outline=0.3)
+    f.add(Geo().blob((px, py - 3.5, 40.6), (3.6, 0.5, 2.0), p=3.0), B_BRONZE_HI, "work", 0, WORK_FRAMES - 1,
+          finish="bronze", outline=0.4)
+    f.add(KW.wrap_geo((px - 9.5, py - 2.8, 30.0), (px - 9.5, py - 2.8, 34.0), 2.4, 3, w=0.6), B_ROPE, "work", 0,
+          WORK_FRAMES - 1, outline=0.3)
+    g = Geo()                                             # the anvil: a squared stone block on the bed
+    box(g, (px, py, (6.4 + ANVIL_TOP) / 2), (5.6, 4.4, (ANVIL_TOP - 6.4) / 2), p=4.0)
+    f.add(g, B_SAND_DK, "work", 0, WORK_FRAMES - 1)
+    f.add(Geo().lathe([(0.01, 0), (3.2, 0), (3.4, 0.6), (2.8, 1.2), (0.01, 1.2)], (px, py, ANVIL_TOP), None,
+                      segs=20), B_AGED, "work", 0, WORK_FRAMES - 1, finish="metal", outline=0.4)
+    f.add(coin_face(Geo(), px, py - 0.6, ANVIL_TOP + 1.1, r=2.2, t=0.7), GOLD, "work", 0, WORK_FRAMES - 1,
+          finish="metal", outline=0.4)
+    # the moving screw: a thick threaded post, a bronze platen at its foot, the capstan bar through its head with
+    # team-wrapped grips
+    piv = f.pivot("work", "platen", (px, py, 30.0))
+    prof = [(0.01, 0.0), (2.0, 0.0)]
+    for k in range(9):
+        z = 2.0 + k * 2.6
+        prof += [(2.0, z), (2.6, z + 0.6), (2.6, z + 1.2), (2.0, z + 1.8)]
+    prof += [(2.0, 27.0), (3.0, 27.6), (3.0, 30.4), (0.01, 31.0)]
+    f.on(piv, Geo().lathe(prof, (px, py, 20.0), None, segs=16), B_CEDAR_LT, outline=0.5)
+    f.on(piv, Geo().lathe([(0.01, 0), (5.6, 0), (6.0, 0.6), (6.0, 2.2), (4.6, 3.0), (2.2, 3.6), (0.01, 3.6)],
+                          (px, py, 17.6), None, segs=24), B_BRONZE, finish="bronze", outline=0.5)
+    f.on(piv, Geo().lathe([(0.01, 0), (5.7, 0), (5.9, 0.5), (0.01, 0.5)], (px, py, 17.5), None, segs=24),
+         B_BRONZE_HI, finish="bronze", outline=0.3)
+    f.on(piv, Geo().capsule((px - 15.0, py - 1.0, 48.8), (px + 15.0, py + 1.0, 48.8), 1.3), B_CEDAR, outline=0.5)
+    for s in (-1, 1):
+        f.on(piv, Geo().capsule((px + s * 11.6, py + s * 0.8, 48.8), (px + s * 15.4, py + s * 1.0, 48.8), 1.9),
+             team=True, outline=0.5)
+        f.on(piv, Geo().sphere((px + s * 16.4, py + s * 1.1, 48.8), 1.5, cuts=2), B_BRONZE_HI, finish="bronze",
+             outline=0.4)
+
+    # -- the idle loop: the brazier's flames (three tongues that lick and lean), sparks, warm smoke
+    for i in range(IDLE_FRAMES):
+        ph = 2 * math.pi * i / IDLE_FRAMES
+        g = Geo()
+        for k, (dx, h) in enumerate(((-1.6, 5.0), (0.4, 7.4), (2.0, 4.6))):
+            hh = h * (0.85 + 0.2 * math.sin(ph + k * 2.1))
+            lean = 1.4 * math.sin(ph + k * 1.3)
+            g.blob((-6.0 + dx + lean * 0.4, -15.0, 13.0 + hh * 0.45), (1.9 - 0.2 * k, 1.6, hh * 0.55), p=1.8,
+                   taper=(1.0, 0.25), rot=(0, lean * 6, 0))
+        f.add(g, None, "idle", i, i, glow=B_FIRE, outline=0.4)
+        g = Geo()
+        g.blob((-6.0 + 0.6 * math.sin(ph), -15.6, 14.4), (1.4, 1.0, 2.6 + 0.6 * math.sin(ph * 2)), p=1.8,
+               taper=(1.0, 0.3))
+        f.add(g, None, "idle", i, i, glow=B_FIRE_CORE, outline=0)
+        g = Geo()
+        for k in range(2):
+            t = ((i / IDLE_FRAMES) + k * 0.5) % 1.0
+            g.sphere((-6.0 + 2.0 * math.sin(ph + k * 3) * t, -15.4, 20.0 + t * 12.0), 0.55 * (1 - t) + 0.2, cuts=1)
+        f.add(g, None, "idle", i, i, glow=B_EMBER, outline=0)
+
+    # -- the heap: struck coins in a painted clay krater on the right of the press (frame 0 the empty krater)
+    kx, ky = 36.0, -11.0
+    f.add(Geo().lathe([(0.01, 0), (2.8, 0), (3.2, 1.4), (2.0, 2.4), (3.6, 3.2), (7.4, 6.4), (8.2, 9.4), (8.8, 10.4),
+                       (8.0, 10.6), (7.2, 9.6), (0.01, 9.0)], (kx, ky, 0.0), None, segs=28), B_CLAY, "heap", 0,
+          HEAP_FRAMES - 1, outline=0.5)
+    g = Geo()                 # the krater's black-slip bands and handles
+    g.lathe([(7.55, 0), (7.95, 0.4), (7.95, 1.4), (7.55, 1.8)], (kx, ky, 6.8), None, segs=28)
+    f.add(g, B_SLIP, "heap", 0, HEAP_FRAMES - 1, outline=0)
+    g = Geo()
+    for s in (-1, 1):
+        g.capsule((kx + s * 7.6, ky, 8.4), (kx + s * 10.0, ky, 9.6), 0.9)
+        g.capsule((kx + s * 10.0, ky, 9.6), (kx + s * 8.4, ky, 10.6), 0.9)
+    f.add(g, B_CLAY_DK, "heap", 0, HEAP_FRAMES - 1, outline=0.4)
+    for i, n in enumerate((0, 1, 2, 3, 4)):
+        if not n:
+            continue
+        g = Geo()
+        g.blob((kx, ky, 8.6 + n * 1.1), (6.6, 6.0, 1.4 + n * 0.5), p=2.0)
+        f.add(g, GOLD_DK, "heap", i, i, finish="metal", outline=0.3)
+        g = Geo()
+        for k in range(3 + n * 3):
+            a = k * 2.399
+            rr = 1.2 + 4.6 * ((k * 0.37) % 1.0)
+            coin_face(g, kx + rr * math.cos(a), ky + rr * math.sin(a) * 0.9, 9.0 + n * 1.1 + (2.0 - rr * 0.3) * n * 0.35,
+                      r=1.7, t=0.55, tilt=((k * 23) % 40 - 20, (k * 37) % 50 - 25, 0))
+        if n >= 3:            # coins spilt at the foot
+            for k in range(n - 1):
+                coin_face(g, kx - 9.0 + k * 3.4, ky - 6.0 - (k % 2) * 1.6, 0.4, r=1.7, t=0.55, tilt=(0, 8 * k, 0))
+        f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.35)
+
+    # -- the shutter: a linen sheet thrown over the press and roped
+    f.add(Geo().blob((px, py - 1.0, 28.0), (12.0, 6.6, 22.0), p=2.6, taper=(1.0, 0.8)), B_WHITE_DK, "shutter", 0, 0)
+    g = Geo()
+    for z in (14.0, 30.0):
+        g.capsule((px - 11.6, py - 7.4, z), (px + 11.6, py - 7.4, z + 1.0), 0.7)
+    f.add(g, B_ROPE, "shutter", 0, 0, outline=0.3)
+
+
+def _press_work():
+    # rest (raised), wound up higher with the bar turning, the strike onto the blank
+    z = [0.0, 1.6, 3.2, 4.4, -(17.6 - ANVIL_TOP - 1.7)]
+    rz = [0.0, 25.0, 50.0, 70.0, 95.0]
+    return [{"platen": {"z": a, "rz": b}} for a, b in zip(z, rz)]
+
+
+COIN_PRESS = make_mint(
+    "coin_press", "Coin Press", "bronze", _coin_press, canvas=(300, 250), feet=(150, 216), height=88, hit=(0, 30),
+    material="stone", foot=30.0, work_poses=_press_work(), coin=(PRESS_X, PRESS_Y - 2.0, ANVIL_TOP + 3.0),
+    smoke=[(-6.0, -15.0, 24.0)], glow=((-6.0, -15.0, 15.0), 9.0), yaw=-22.0)
+CP_KINDS = {B_WHITE: "stone", B_WHITE_DK: "stone", B_LIME: "stone", B_LIME_DK: "stone", B_CEDAR: "wood",
+            B_CEDAR_DK: "wood", B_CEDAR_LT: "wood", B_SAND: "stone", B_SAND_DK: "stone", B_EARTH: "leather",
+            B_ROPE: "leather", B_AGED: "bronze", B_AGED_DK: "bronze", B_BRONZE: "bronze", B_BRONZE_HI: "bronze",
+            B_CLAY: "ceramic", B_CLAY_DK: "ceramic", B_SLIP: "ceramic", B_DARK: "stone", B_GRASS: "fur",
+            B_EMBER: "energy", GOLD: "gold", GOLD_LT: "gold", GOLD_DK: "gold", "team": "cloth"}
+LW.opt_in(COIN_PRESS, CP_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS]
 
 
 # ================================================================================== the runner

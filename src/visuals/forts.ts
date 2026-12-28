@@ -142,7 +142,7 @@ export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
  */
 export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boolean; sheet: boolean }[] = [
   { id: 'gold_sluice', age: 'stone', placeholder: false, sheet: true },
-  { id: 'coin_press', age: 'bronze', placeholder: true, sheet: false },
+  { id: 'coin_press', age: 'bronze', placeholder: false, sheet: true },
   { id: 'penny_forge', age: 'medieval', placeholder: true, sheet: false },
   { id: 'assay_house', age: 'gunpowder', placeholder: true, sheet: false },
   { id: 'stamp_mill', age: 'industrial', placeholder: true, sheet: false },
