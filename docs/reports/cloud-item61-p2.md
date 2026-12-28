@@ -3,8 +3,9 @@
 Home har færre knapper: krigslængde og sværhedsgrad er nu én knap, der åbner en lille menu, og kapsel-pladserne er væk fra Home (de ligger under fanen Kapsler).
 Mode-panelet vælger bare en mode med ét tryk, og der er en ny mode, "Ladder mod AI", hvor man stiger i arenaer mod en AI uden at vente på en modspiller.
 Nye ting dukker op én ad gangen: efter træningen ser man kun Ladder, og War Path-kortet kommer ved næste besøg; Skirmish har sin egen enkle opsætningsskærm.
+To ting koster nu ét tryk mere, som planen bestemmer: at skifte krigslængde (knap, så valg) og at åbne en kapsel fra Home (fanen Kapsler, så kapslen).
 
-Branch `item61-p2`, from Step 0's commit `99bd700` (origin/main-ipy06f has not moved since, so no merge was needed).
+Branch `item61-p2`, from Step 0's commit `99bd700`. Round 1 merged `origin/main-ipy06f` (feedback commits only, no conflicts).
 
 ## Targets (chrome controls, `tests/e2e/controls.ts`)
 
@@ -63,7 +64,7 @@ Added: `ui.lock.winsProgress` "{n}/{max} wins", `ui.home.choiceChip`, `ui.home.l
 
 **`ui-budget.spec.ts` rows to change (not edited, as asked):**
 
-1. `UA-01: every Mode select picker button can be hit` fails at all four sizes: it looks for `quick-difficulty`, `ladder-format` and `daily-difficulty` radios (12 of them) on `modeSelect`, which are gone. Replace the segment list with `['skirmish-difficulty', 'skirmish-format']` and `expect(res.length).toBe(8)`. The same check runs green in `simple-home.spec.ts`.
+1. `UA-01: every Mode select picker button can be hit` fails at all four sizes: it looks for `quick-difficulty`, `ladder-format` and `daily-difficulty` radios (12 of them) on `modeSelect`, which are gone. Replace the segment list with `['skirmish-difficulty', 'skirmish-format']`, `expect(res.length).toBe(8)`, push `w: b.offsetWidth` with each result and filter on `!x.hit || x.h < 44 || x.w < 44` (round 1: width as well as height). The same check runs green in `simple-home.spec.ts`.
 2. Item 43 (`home`, `home-last`, `home-quick`, `home-daily` at 745x250) failed on my first build and passes after the short-phone step above; no row change needed.
 3. Optional: add `home-ladderAi` to item 43's `PLATES` list and to the Home rows (`{ name: 'home-ladderAi', hash: 'screens/home-ladderAi/mid/{vp}', strict: true, primary: true, home: true }`); the gallery variant is appended in `src/dev/screens/page.tsx`.
 
@@ -86,4 +87,16 @@ Committed phone shots (844x390) in `docs/design-history/item61/p2/`: `home-len-o
 
 None blocking. One for the owner when convenient: the Ladder · vs AI mode gives trophies like Ranked does (it is the same Ladder). If trophies should later come only from play against people, that is a small rule change in the meta layer, not in P2's files.
 
+## Round 1 (review `docs/reviews/item61-p2-r1.md`, feedback FIX)
+
+- **Finding 1, fixed: Skirmish difficulty buttons under 44 px wide.** Both pickers now fill the options column, every segment sharing the width (`flex: 1 1 0`, at least 48 px). The label stays on the left while the five fit and goes above the picker below 700 px of width. Measured: 65 px wide at 667x375, 67 px at 844x390 and 844x340, 62 px at 800x360, 91 x 52 px at 1280x720. `simple-home.spec.ts` now checks `offsetWidth >= 44` as well as height and hit-testing, also at 667x375. At 667x375 the Standard levels row sits below the fold and needs a short scroll; every other size shows the whole setup.
+- **Nit 2, fixed: one name for Last Base Standing.** The chip shows the row's own name, "Last Base Standing" (`formatName`), which fits the chip at every size; "No clock" stays only in the caption and the line under the chip.
+- **Nit 3, fixed: all five Modes rows show at 844x390 without a scroll.** On short screens the rows are 50 px tall (icons 40) and the group headings are tighter; all five fit down to 375 px of height (667x375 included). Below that (844x340) the last row is cut, which shows that the list scrolls. The spec checks every row is in view and at least 44 px tall.
+- **Nit 4, done: the desktop setup uses the medium size.** At 481 px of height and up the pickers are 52 px tall with 15 px labels, and the labels are 17 px.
+- **Nit 5** is the orchestrator's (the UA-01 row above, now with the width check). Nits 6 and 7 need no change.
+- Shots `home-sheet_phone`, `skirmish-setup_phone`, `skirmish-setup_desk` and `home-last-open_phone` in `docs/design-history/item61/p2/` show the round 1 state.
+- Checks: typecheck and lint clean; `src/ui` and `tests/integrity` unit tests pass; e2e (Chromium) `simple-home` (24), `modes`, `tester`, `flows`, `darkMode`, `onboarding`, `homeLive` and all of `ui-budget` pass (390 passed, 1 skipped) except UA-01 at four sizes, as listed above.
+
 READY FOR REVIEW 6df9995
+
+READY FOR REVIEW d59a146
