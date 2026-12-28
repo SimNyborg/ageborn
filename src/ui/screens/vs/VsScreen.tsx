@@ -22,6 +22,7 @@
 import './vs.css';
 import { modifierDescKey, modifierNameKey } from '@/content/keys';
 import type { AgeId, CardId, OpponentSpec } from '@/contracts';
+import { DEPTH_B_LIVE } from '@/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { RankSeat } from '../../components/ranks/RankBadge';
@@ -117,6 +118,19 @@ export function aiLevelLine(t: Translate, tier: string | null, level: number, ar
 }
 
 /**
+ * A found player's level line (item 55 design-1; item 58 change 3 step 6): "Average level 5.4", and where the level
+ * step put its cards above the arena's level, the gap in the AI card's words ("Average level 5.4 · 1 above the arena").
+ * The gap is the true mean's, rounded, so it never contradicts the decimal beside it; `arenaLevel` null names none.
+ * Only a gap upward is named (item 58 3.3: "a bot whose cards are above the arena's level").
+ */
+export function foundLevelLine(t: Translate, mean: number, arenaLevel: number | null, locale: string): string {
+  const n = formatDec(mean, 1, locale);
+  const d = arenaLevel === null ? 0 : Math.round(mean - arenaLevel);
+  if (d <= 0) return t('ui.vs.avgLevel', { n });
+  return d === 1 ? t('ui.vs.avgLevelAboveOne', { n }) : t('ui.vs.avgLevelAbove', { n, d });
+}
+
+/**
  * The true mean card level of an opponent's plan over the war's ages (item 55 design-1): the levels it plays,
  * the same way the player's own card counts its cards (troops and turrets). A found player's cards spread around
  * its level, so the mean is rarely whole; with no cards, the spec's level.
@@ -193,6 +207,9 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
   // the arena"). Standard levels put every card at one level, so there is no gap to name.
   const arenaApplies = !std && ((request.mode === 'ladder' && !online) || (request.mode === 'skirmish' && request.quick === true));
   const arenaLevel = arenaApplies ? arenaOf(s, content).botLevel : null;
+  // Item 58 step 6 (behind DEPTH_B_LIVE): the level step may lift a found player's cards above the arena's level, and
+  // its card then names the gap as the AI card does (a labelled AI's gap is already in `aiLevelLine`).
+  const foundArenaLevel = DEPTH_B_LIVE && online && request.mode === 'ladder' ? arenaOf(s, content).botLevel : null;
   const modeName = request.mode === 'tutorial' ? null : t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode]);
   const wpDef = request.mode === 'warPath' ? content.warPath.levels[request.level] : undefined;
   const wpLevel = request.mode === 'warPath' && wpDef ? t('ui.vs.level', { n: wpDef.index, name: t(levelNameKey(request.level)) }) : null;
@@ -331,8 +348,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
               </span>
             </span>
             <span class="vs__level" data-testid="vs-foe-level">
-              {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours. */}
-              {t('ui.vs.avgLevel', { n: formatDec(opponentPlanLevel(o, formatAges(content, o.format)), 1, locale) })}
+              {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours; item 58: any lift. */}
+              {foundLevelLine(t, opponentPlanLevel(o, formatAges(content, o.format)), foundArenaLevel, locale)}
             </span>
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>

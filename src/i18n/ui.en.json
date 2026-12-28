@@ -36,6 +36,7 @@
       "sameRules": "Plays by the same rules as you",
       "allAi": "All opponents in this version are AI.",
       "adapts": "Opponent difficulty adapts to your recent results.",
+      "levelStep": "Opponents' card levels can differ from your arena's to keep matches even.",
       "boardReal": "The leaderboard lists real players who joined it. Every opponent you fight is still AI."
     },
     "card": {
@@ -380,6 +381,8 @@
       "levelN": "Level {n}",
       "avgLevel": "Average level {n}",
       "avgLevelNone": "Average level: none yet",
+      "avgLevelAbove": "Average level {n} · {d} above the arena",
+      "avgLevelAboveOne": "Average level {n} · 1 above the arena",
       "levelAbove": "Level {n} · {d} above the arena",
       "levelAboveOne": "Level {n} · 1 above the arena",
       "levelBelow": "Level {n} · {d} below the arena",
