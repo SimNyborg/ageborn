@@ -93,8 +93,9 @@ is keyed by age except the rank windows, `councilThree.unlockAt`, keyed by the w
 2. **Standard on the Samurai list** (Stone, Bronze, Medieval, Samurai, Gunpowder) keeps `'5': [0, 1, 4]`: rank III in
    its last age, as today.
 3. **The Full War pace step** (this package's `fullWar` entry in `src/content/upgradePaths.ts`, see
-   `docs/reports/cloud-econ-measure.md`) is keyed to Full War's format id. On the 8-age list it applies to that
-   Full War too, but its numbers were measured on 7 ages and must be measured again there.
+   `docs/reports/cloud-econ-measure.md`) is keyed to the Full War format kind (`kind: 'full'`), not to a format
+   id, so it moves every Full War format (`full` and `full.bronze` today). On the 8-age list it applies to that
+   Full War too, with no change to the step, but its numbers were measured on 7 ages and must be measured again there.
 4. **The Samurai Age's turrets** get the turret path like every turret (the path is per mount, not per card); no row.
 5. **Tools and app:** `patch.ts` drops the `!merged` on the paths, `sim-cli` stops refusing `--upgrades 1` with
    `--merge15`, and `pathsLoaders` stops switching the preview off under `?merge=1`, all in the commit that adds
