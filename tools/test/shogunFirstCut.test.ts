@@ -194,15 +194,24 @@ describe('triggered lane groups and the idle count (rulings 2, 3 and 5 on push 3
 
   it('counts a unit idle in contact for 2 s once (the A2.7 sticky-target hole, docs/requests/wp2-sticky-target-out-of-reach.md)', () => {
     expect(IDLE_TICKS).toBe(40);
-    const off = Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', false, 1 + k)));
-    const on = Array.from({ length: 4 }, (_, k) => runLane(sh, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', true, 1 + k)));
-    // the bait arm today: the charging Spear idles in contact behind the bait (finding 6)
-    expect(on.some((r) => r.idle > 0)).toBe(true);
-    for (const r of [...on, ...off]) expect(r.idle).toBeLessThanOrEqual(BAIT_SAMURAI + 2);
+    // A2.7 (SIM_VERSION 10.1.0) is on in this content; `noRetarget` is the same content with `battle.reachRetarget`
+    // off, which is the sim this test was written on (push 34/35) and still shows the hole the counter was built for.
+    const noRetarget = { ...sh, battle: { ...sh.battle, reachRetarget: 0 } } as typeof sh;
+    const arms = (c: typeof sh, baitFirst: boolean) =>
+      Array.from({ length: 4 }, (_, k) => runLane(c, baitArmSetup('foot_samurai', 'taketaba_bearer', 'stirrup_spear', baitFirst, 1 + k)));
+    const offOld = arms(noRetarget, false);
+    const onOld = arms(noRetarget, true);
+    const off = arms(sh, false);
+    const on = arms(sh, true);
+    // without the retarget, the bait arm's charging Spear idles in contact behind the bait (finding 6)
+    expect(onOld.some((r) => r.idle > 0)).toBe(true);
+    for (const r of [...onOld, ...offOld, ...on, ...off]) expect(r.idle).toBeLessThanOrEqual(BAIT_SAMURAI + 2);
     // split by what stood in reach (ruling 6 on push 35): the two parts add up to the count
-    for (const r of [...on, ...off]) expect(r.idleAlt + r.idleNone).toBe(r.idle);
-    // the bait arm's idle Spear stands with a samurai of the line inside its reach: the case the A2.7 amendment switches
-    expect(on.some((r) => r.idleAlt > 0)).toBe(true);
+    for (const r of [...onOld, ...offOld, ...on, ...off]) expect(r.idleAlt + r.idleNone).toBe(r.idle);
+    // the idle Spear stands with a samurai of the line inside its reach: the case the A2.7 amendment switches ...
+    expect(onOld.some((r) => r.idleAlt > 0)).toBe(true);
+    // ... and with A2.7 on, no unit idles with an enemy in reach (seeds 1-4: no idle at all in either arm)
+    for (const r of [...on, ...off]) expect(r.idleAlt).toBe(0);
   });
 });
 

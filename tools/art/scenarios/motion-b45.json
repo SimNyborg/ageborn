@@ -880,5 +880,1067 @@
     8
    ]
   ]
+ },
+ "r5_stone_L7_phone": {
+  "query": "left=stone&right=stone&seed=54",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   30,
+   330
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bonker",
+    830,
+    0,
+    7
+   ],
+   [
+    0,
+    "pebbler",
+    818,
+    4,
+    7
+   ],
+   [
+    0,
+    "tuskback",
+    806,
+    8,
+    7
+   ],
+   [
+    0,
+    "spear_hunter",
+    794,
+    12,
+    7
+   ],
+   [
+    0,
+    "drum_shaman",
+    782,
+    16,
+    7
+   ],
+   [
+    1,
+    "hunting_wolves",
+    830,
+    0,
+    7
+   ],
+   [
+    1,
+    "hide_shield",
+    818,
+    4,
+    7
+   ],
+   [
+    1,
+    "boulder_hurler",
+    806,
+    8,
+    7
+   ],
+   [
+    1,
+    "herbalist",
+    794,
+    12,
+    7
+   ],
+   [
+    1,
+    "atlatl_thrower",
+    782,
+    16,
+    7
+   ]
+  ]
+ },
+ "r5_stone_L7_desktop": {
+  "query": "left=stone&right=stone&seed=54",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   30,
+   330
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bonker",
+    830,
+    0,
+    7
+   ],
+   [
+    0,
+    "pebbler",
+    818,
+    4,
+    7
+   ],
+   [
+    0,
+    "tuskback",
+    806,
+    8,
+    7
+   ],
+   [
+    0,
+    "spear_hunter",
+    794,
+    12,
+    7
+   ],
+   [
+    0,
+    "drum_shaman",
+    782,
+    16,
+    7
+   ],
+   [
+    1,
+    "hunting_wolves",
+    830,
+    0,
+    7
+   ],
+   [
+    1,
+    "hide_shield",
+    818,
+    4,
+    7
+   ],
+   [
+    1,
+    "boulder_hurler",
+    806,
+    8,
+    7
+   ],
+   [
+    1,
+    "herbalist",
+    794,
+    12,
+    7
+   ],
+   [
+    1,
+    "atlatl_thrower",
+    782,
+    16,
+    7
+   ]
+  ]
+ },
+ "r5_stone_L10_phone": {
+  "query": "left=stone&right=stone&seed=54",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   30,
+   330
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bonker",
+    830,
+    0,
+    10
+   ],
+   [
+    0,
+    "pebbler",
+    818,
+    4,
+    10
+   ],
+   [
+    0,
+    "tuskback",
+    806,
+    8,
+    10
+   ],
+   [
+    0,
+    "spear_hunter",
+    794,
+    12,
+    10
+   ],
+   [
+    0,
+    "drum_shaman",
+    782,
+    16,
+    10
+   ],
+   [
+    1,
+    "hunting_wolves",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "hide_shield",
+    818,
+    4,
+    10
+   ],
+   [
+    1,
+    "boulder_hurler",
+    806,
+    8,
+    10
+   ],
+   [
+    1,
+    "herbalist",
+    794,
+    12,
+    10
+   ],
+   [
+    1,
+    "atlatl_thrower",
+    782,
+    16,
+    10
+   ]
+  ]
+ },
+ "r5_stone_L10_desktop": {
+  "query": "left=stone&right=stone&seed=54",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   30,
+   330
+  ],
+  "every": 60,
+  "spawns": [
+   [
+    0,
+    "bonker",
+    830,
+    0,
+    10
+   ],
+   [
+    0,
+    "pebbler",
+    818,
+    4,
+    10
+   ],
+   [
+    0,
+    "tuskback",
+    806,
+    8,
+    10
+   ],
+   [
+    0,
+    "spear_hunter",
+    794,
+    12,
+    10
+   ],
+   [
+    0,
+    "drum_shaman",
+    782,
+    16,
+    10
+   ],
+   [
+    1,
+    "hunting_wolves",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "hide_shield",
+    818,
+    4,
+    10
+   ],
+   [
+    1,
+    "boulder_hurler",
+    806,
+    8,
+    10
+   ],
+   [
+    1,
+    "herbalist",
+    794,
+    12,
+    10
+   ],
+   [
+    1,
+    "atlatl_thrower",
+    782,
+    16,
+    10
+   ]
+  ]
+ },
+ "r5_friar_phone": {
+  "query": "left=medieval&right=medieval&seed=52",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   866,
+   950
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "friar",
+    830,
+    0
+   ],
+   [
+    0,
+    "herald",
+    815,
+    4
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    800,
+    8
+   ],
+   [
+    1,
+    "ursa_paladin",
+    830,
+    0
+   ],
+   [
+    1,
+    "kennel_master",
+    815,
+    4
+   ],
+   [
+    1,
+    "pikeman",
+    800,
+    8
+   ]
+  ]
+ },
+ "r5_ursa_phone": {
+  "query": "left=medieval&right=medieval&seed=55",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   426,
+   510
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    1,
+    "ursa_paladin",
+    830,
+    0,
+    1
+   ],
+   [
+    1,
+    "pikeman",
+    815,
+    4,
+    1
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    830,
+    0,
+    10
+   ],
+   [
+    0,
+    "friar",
+    815,
+    4,
+    10
+   ],
+   [
+    0,
+    "yeoman_archer",
+    790,
+    8,
+    10
+   ],
+   [
+    0,
+    "herald",
+    800,
+    12,
+    10
+   ]
+  ]
+ },
+ "r5_bulldozer_phone": {
+  "query": "left=modern&right=modern&seed=53",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   506,
+   600
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    800,
+    0,
+    1
+   ],
+   [
+    0,
+    "rifleman",
+    740,
+    30,
+    1
+   ],
+   [
+    1,
+    "behemoth_tank",
+    800,
+    0,
+    10
+   ]
+  ]
+ },
+ "r5_friar_desktop": {
+  "query": "left=medieval&right=medieval&seed=52",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   866,
+   950
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "friar",
+    830,
+    0
+   ],
+   [
+    0,
+    "herald",
+    815,
+    4
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    800,
+    8
+   ],
+   [
+    1,
+    "ursa_paladin",
+    830,
+    0
+   ],
+   [
+    1,
+    "kennel_master",
+    815,
+    4
+   ],
+   [
+    1,
+    "pikeman",
+    800,
+    8
+   ]
+  ]
+ },
+ "r5_ursa_desktop": {
+  "query": "left=medieval&right=medieval&seed=55",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   426,
+   510
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    1,
+    "ursa_paladin",
+    830,
+    0,
+    1
+   ],
+   [
+    1,
+    "pikeman",
+    815,
+    4,
+    1
+   ],
+   [
+    0,
+    "warhammer_sergeant",
+    830,
+    0,
+    10
+   ],
+   [
+    0,
+    "friar",
+    815,
+    4,
+    10
+   ],
+   [
+    0,
+    "yeoman_archer",
+    790,
+    8,
+    10
+   ],
+   [
+    0,
+    "herald",
+    800,
+    12,
+    10
+   ]
+  ]
+ },
+ "r5_bulldozer_desktop": {
+  "query": "left=modern&right=modern&seed=53",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   506,
+   600
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    800,
+    0,
+    1
+   ],
+   [
+    0,
+    "rifleman",
+    740,
+    30,
+    1
+   ],
+   [
+    1,
+    "behemoth_tank",
+    800,
+    0,
+    10
+   ]
+  ]
+ },
+ "r5c_bronze_phone": {
+  "query": "left=bronze&right=bronze&seed=56",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "scorpion",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "minotaur",
+    600,
+    6,
+    10
+   ],
+   [
+    0,
+    "amazon_rider",
+    560,
+    12,
+    10
+   ],
+   [
+    1,
+    "belly_bowman",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "minotaur",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "scorpion",
+    560,
+    12,
+    10
+   ]
+  ]
+ },
+ "r5c_bronze_desktop": {
+  "query": "left=bronze&right=bronze&seed=56",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "scorpion",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "minotaur",
+    600,
+    6,
+    10
+   ],
+   [
+    0,
+    "amazon_rider",
+    560,
+    12,
+    10
+   ],
+   [
+    1,
+    "belly_bowman",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "minotaur",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "scorpion",
+    560,
+    12,
+    10
+   ]
+  ]
+ },
+ "r5c_medieval_phone": {
+  "query": "left=medieval&right=medieval&seed=56",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "siege_belfry",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "lindworm",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "lindworm",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "siege_belfry",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_medieval_desktop": {
+  "query": "left=medieval&right=medieval&seed=56",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "siege_belfry",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "lindworm",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "lindworm",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "siege_belfry",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_modern_phone": {
+  "query": "left=modern&right=modern&seed=56",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "tankette",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "behemoth_tank",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "bulldozer",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_modern_desktop": {
+  "query": "left=modern&right=modern&seed=56",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "tankette",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "behemoth_tank",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "bulldozer",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_stone_phone": {
+  "query": "left=stone&right=stone&seed=56",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "boulder_hurler",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "herbalist",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "herbalist",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "boulder_hurler",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_stone_desktop": {
+  "query": "left=stone&right=stone&seed=56",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "boulder_hurler",
+    640,
+    0,
+    10
+   ],
+   [
+    0,
+    "herbalist",
+    600,
+    6,
+    10
+   ],
+   [
+    1,
+    "herbalist",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "boulder_hurler",
+    600,
+    6,
+    10
+   ]
+  ]
+ },
+ "r5c_gunpowder_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=56",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "grand_marshal",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "grand_marshal",
+    640,
+    0,
+    10
+   ]
+  ]
+ },
+ "r5c_gunpowder_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=56",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "spawns": [
+   [
+    0,
+    "grand_marshal",
+    640,
+    0,
+    10
+   ],
+   [
+    1,
+    "grand_marshal",
+    640,
+    0,
+    10
+   ]
+  ]
  }
 }

@@ -1636,16 +1636,16 @@
    "frame": {
     "x": 1929,
     "y": 1865,
-    "w": 252,
-    "h": 249
+    "w": 237,
+    "h": 243
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 132,
     "y": 296,
-    "w": 252,
-    "h": 249
+    "w": 237,
+    "h": 243
    },
    "sourceSize": {
     "w": 456,
@@ -1682,7 +1682,7 @@
   },
   "balloon_admiral@pufferfish_balloon_die_06": {
    "frame": {
-    "x": 2185,
+    "x": 2170,
     "y": 1865,
     "w": 248,
     "h": 216
@@ -1707,7 +1707,7 @@
   "balloon_admiral@pufferfish_balloon_die_06_team": {
    "frame": {
     "x": 1929,
-    "y": 2118,
+    "y": 2112,
     "w": 218,
     "h": 153
    },
@@ -1730,7 +1730,7 @@
   },
   "balloon_admiral@pufferfish_balloon_die_07": {
    "frame": {
-    "x": 2185,
+    "x": 2170,
     "y": 2085,
     "w": 244,
     "h": 210

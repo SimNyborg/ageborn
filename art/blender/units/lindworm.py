@@ -474,7 +474,7 @@ def _mark_spots(rig):
     the war caparison, the bear paw on the brow between the horns and the mantling rooted well behind it, back on
     the neck, streaming back along the top of the neck clear of the eye."""
     rig.mark_spot("token", "trunk", (0.0, -20.0, 55.0), 13.0, 4, "favour_long")
-    rig.mark_spot("crest", "nh", (70.0, -3.0, 100.0), 24.0, 7, "crest")
+    rig.mark_spot("crest", "nh", (66.0, -3.0, 95.0), 24.0, 7, "crest")
     rig.mark_spot("motion", "nh", (50.0, 1.0, 97.0), 26.0, 10, "mantling", turn=-60)
 
 

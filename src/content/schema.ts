@@ -1072,6 +1072,8 @@ const BattleSchema = v.strictObject({
   projectileSpeed: v.strictObject({
     rock: pos, arrow: pos, musket: pos, bullet: pos, shell: pos, rocket: pos, arc: pos, plasma: pos,
   }),
+  // A2.7 reach retarget (SIM_VERSION 10.1.0): 1 on, absent or 0 off
+  reachRetarget: v.optional(v.picklist([0, 1])),
 });
 
 /** The War Path (A18.7, ui-plan 6.4). */

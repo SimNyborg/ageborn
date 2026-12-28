@@ -336,7 +336,7 @@ def _mark_spots(rig):
     on the hull side as nose art; the lashed foliage on the engine deck behind the turret, the machine's field
     camouflage; the cape on the commander in the hatch, streaming back over the turret"""
     rig.mark_spot_at("token", "hull", -12.0, 30.0, 12.0, 4, "patch")
-    rig.mark_spot("crest", "hull", (-24.0, -2.0, 44.0), 21.0, 7, "foliage")
+    rig.mark_spot_at("crest", "hull", -20.0, 42.0, 21.0, 7, "foliage", surface=False)
     rig.mark_spot_at("motion", "c_head", -15.0, 76.0, 20.0, 10, "cape", turn=-60, surface=False)
 
 
@@ -615,8 +615,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(0.0, size_lu=14.0, seed=120, puffs=6, spread=2.0)],
-          6: [M.ground_dust(-66.0, size_lu=6.0, seed=121, puffs=3, spread=1.0)]}
+    ov = {4: [M.ground_dust(0.0, size_lu=11, seed=120, puffs=4, spread=1.5, soft=True)],
+          6: [M.ground_dust(-66.0, size_lu=5.5, seed=121, puffs=3, spread=1.2, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], "vehicle", SLUG, HEIGHT_LU, land_x_lu=0.0,
                       path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.3)
 

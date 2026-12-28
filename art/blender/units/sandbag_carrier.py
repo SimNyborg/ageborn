@@ -360,8 +360,8 @@ def _bag_land_x():
 def _die_clip():
     land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU)
     bx = _bag_land_x()
-    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=114, puffs=4, spread=1.5),
-              M.ground_dust(bx, size_lu=10.0, seed=115, puffs=6, spread=2.0)]}
+    ov = {5: [M.ground_dust(land, size_lu=7.5, seed=114, puffs=3, spread=1.2, soft=True),
+              M.ground_dust(bx, size_lu=9.5, seed=115, puffs=3, spread=1, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

@@ -230,7 +230,7 @@ def _mark_spots(rig):
     a festival bull, hanging down the back of the neck clear of the face in every clip."""
     rig.mark_spot_at("token", "axe", -15.0, 66.0, 7.5, 4, "wreath")
     rig.mark_spot("crest", "head", (0.0, 0.0, 63.0), 25.5, 7, "palm", layer="behind", turn=10)
-    rig.mark_spot("motion", "head", (-12.0, -4.0, 63.0), 18.0, 10, "ribbons", turn=-35)
+    rig.mark_spot("motion", "head", (-7.0, -4.0, 62.0), 18.0, 10, "ribbons", turn=-35)
 
 
 def _damage_spots(rig):

@@ -348,7 +348,7 @@ def _mark_spots(rig):
     charger's headstall, and he already wears a cream sash, so the moving piece is the crimson aiguillette looping
     from his near shoulder."""
     rig.mark_spot_at("token", "karm_r", 3.0, 120.0, 11.0, 4, "gorget", team=True)
-    rig.mark_spot("crest", "hhead", (44.0, -2.0, 74.0), 20.0, 7, "hackle")
+    rig.mark_spot("crest", "hhead", (42.0, -2.0, 71.0), 20.0, 7, "hackle")
     rig.mark_spot_at("motion", "karm_r", -6.0, 124.0, 20.0, 10, "aiguillette", team=True, turn=-5, surface=False)
 
 
@@ -705,8 +705,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(DUST_X[0], size_lu=22.0, seed=SEED, puffs=7, spread=2.6),
-              M.ground_dust(DUST_X[1], size_lu=12.0, seed=SEED + 1, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(DUST_X[0], size_lu=17, seed=SEED, puffs=4, spread=1.6, soft=True),
+              M.ground_dust(DUST_X[1], size_lu=9.5, seed=SEED + 1, puffs=3, spread=1, soft=True)]}
     hp = M.heavy_path("side")
     path = [dict(r=D_HR[k], rx=D_RX[k]) for k in range(3)] + hp[3:]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=DUST_X[0], path=path,

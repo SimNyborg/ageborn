@@ -8,7 +8,8 @@
  * fixture plus a Last Base Standing format (15, `tests/fixtures/lastBase.ts`), the X0 fixture (16) or the
  * Bronze wave fixture (17, `tests/fixtures/bronzeWave.ts`), the signatures drop 1 fixture (18,
  * `tests/fixtures/signatures1.ts`) or the First Cut fixture (`sig3c-first-cut`, `tests/fixtures/firstCut.ts`; item 15
- * 4.9, MERGE15's request `docs/requests/item15-golden-fixture.md`). `goldenContents` lists them, and
+ * 4.9, MERGE15's request `docs/requests/item15-golden-fixture.md`) or the reach-retarget fixture (19,
+ * `tests/fixtures/reachRetarget.ts`, SIM_VERSION 10.1.0). `goldenContents` lists them, and
  * `src/sim/test/goldenFixtures.test.ts` checks that every golden file replays on one of them.
  *
  * Whether the replays still match their recorded hashes is `src/sim/test/golden.test.ts`'s job (WP2), and for
@@ -24,6 +25,7 @@ import { rawBronzeWave } from '../../fixtures/bronzeWave';
 import { rawX0 } from '../../fixtures/x0';
 import { rawSignatures1 } from '../../fixtures/signatures1';
 import { rawFirstCut } from '../../fixtures/firstCut';
+import { rawReachRetarget } from '../../fixtures/reachRetarget';
 
 const FILES = import.meta.glob<ReplayDoc>('../../../src/sim/test/golden/*.json', { eager: true, import: 'default' });
 
@@ -40,7 +42,7 @@ export interface EngineResult {
 
 /** The frozen contents the golden replays were recorded on (the first is the default). */
 export function goldenContents() {
-  return [compileForSim(raw), compileForSim(rawLast), compileForSim(rawX0), compileForSim(rawBronzeWave), compileForSim(rawSignatures1), compileForSim(rawFirstCut)];
+  return [compileForSim(raw), compileForSim(rawLast), compileForSim(rawX0), compileForSim(rawBronzeWave), compileForSim(rawSignatures1), compileForSim(rawFirstCut), compileForSim(rawReachRetarget)];
 }
 
 /** Re-simulates every golden replay in this JavaScript engine. */

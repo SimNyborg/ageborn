@@ -20,7 +20,9 @@ async function settled(page: Page, size: (typeof SIZES)[number], variant: string
   await page.getByTestId('result-actions').waitFor({ state: 'visible', timeout: 30_000 });
   // the staged rewards land at once (the same as waiting them out)
   const skip = page.getByTestId('result-skip');
-  if (await skip.isVisible()) await skip.click();
+  // the skip button leaves once the staging ends, so it can vanish between the check and the click (WebKit:
+  // "element is not stable", then detached); the count below still fails if it stays
+  if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
   await expect(skip).toHaveCount(0);
   // the victory moment (a tap skips it) plays out by itself in about 3 s; count once it has
   await expect(page.getByTestId('result-moment')).toHaveCount(0, { timeout: 10_000 });

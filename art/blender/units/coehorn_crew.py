@@ -433,8 +433,8 @@ def _die(k):
 def _die_clip():
     ov = {0: [{"kind": "burst", "joint": "mortar", "point": MOUTH, "r0_lu": 5.0, "r1_lu": 14.0, "n": 9, "a0": 0.0,
                "arc": 360.0, "color": "#F2C27A"}],
-          4: [M.ground_dust(-12.0, size_lu=8.0, seed=167, puffs=4, spread=1.3),
-              M.ground_dust(MATE_X - 12.0, size_lu=7.0, seed=168, puffs=4, spread=1.2)]}
+          4: [M.ground_dust(-12.0, size_lu=7.5, seed=167, puffs=3, spread=1.2, soft=True),
+              M.ground_dust(MATE_X - 12.0, size_lu=6.5, seed=168, puffs=3, spread=1, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=DIE_PATH,
                       overlays=ov, seq=D3.seq(DIE_NAME), tempo=DIE_TEMPO)
 

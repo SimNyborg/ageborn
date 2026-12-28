@@ -175,8 +175,8 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the front of the team
     skirt, low (higher up, the herb pouch and an arm covered them), the crescent pushed through the bun, a tassel from its back horn."""
     rig.mark_spot_at("token", "skirt", 5.0, 15.5, 7.5, 4, "stripes", team=True)
-    rig.mark_spot("crest", "head", (-6.0, 0.0, 68.0), 15.0, 7, "crescent", layer="behind", turn=10)
-    rig.mark_spot("motion", "head", (-12.5, 0.0, 69.5), 20.0, 10, "tassel", turn=-25)
+    rig.mark_spot("crest", "head", (-5.0, 0.0, 66.0), 15.0, 7, "crescent", layer="behind", turn=10)
+    rig.mark_spot("motion", "head", (-9.0, 0.0, 66.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):
@@ -322,7 +322,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=47, puffs=5, spread=1.4)]}
+    ov = {6: [M.ground_dust(land, size_lu=8.5, seed=47, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

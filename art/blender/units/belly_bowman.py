@@ -192,7 +192,7 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
     the team chiton, the palm behind his back (the helmet carries the team plume), the ribbons from its root."""
     rig.mark_spot_at("token", "torso", -5.0, 25.0, 7.5, 4, "wreath", team=True)
-    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 19.5, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("crest", "torso", (-10.0, 0.0, 40.0), 19.5, 7, "palm", layer="behind", turn=40)
     rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 
@@ -377,7 +377,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=83, puffs=5, spread=1.4)]}
+    ov = {5: [M.ground_dust(land, size_lu=8, seed=83, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

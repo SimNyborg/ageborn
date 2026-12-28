@@ -3,7 +3,7 @@
  * jobs and duels. A run without `--lead` plays exactly as before.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import type { MatchConfig, Observation, Side } from '../../src/contracts';
+import type { MatchConfig, Observation, Side, SimEvent } from '../../src/contracts';
 import { content } from '../../src/content';
 import { LEAD_TUNING } from '../../src/content/lead';
 import { createSim } from '../../src/sim';
@@ -13,11 +13,11 @@ import { HeadlessMatch } from '../lib/driver';
 import { withoutLead } from '../lib/jobs';
 import { MatchTally } from '../lib/metrics';
 import { sideConfig } from '../lib/plans';
-import { STRATEGIES, createProxy, type ProxyId } from '../proxies';
+import { PROXY_DELAY_TICKS, STRATEGIES, createProxy, type ProxyId } from '../proxies';
 
 afterEach(() => setLead(false));
 
-function play(a: ProxyId, b: ProxyId, lead: boolean, seconds: number, seed = 5) {
+function play(a: ProxyId, b: ProxyId, lead: boolean, seconds: number, seed = 5, onEvent?: (e: SimEvent) => void) {
   const cfg: MatchConfig = {
     seed,
     format: 'short',
@@ -34,7 +34,13 @@ function play(a: ProxyId, b: ProxyId, lead: boolean, seconds: number, seed = 5) 
     { side: 1, controller: createProxy(b, content, 1, seed, 'short') },
   ]);
   const t = new MatchTally(content);
-  m.run({ maxTicks: seconds * 20, onEvents: (e) => t.push(e) });
+  m.run({
+    maxTicks: seconds * 20,
+    onEvents: (e) => {
+      t.push(e);
+      if (onEvent) for (const x of e) onEvent(x);
+    },
+  });
   return { sim, stats: t.summary({ seed, format: 'short', outcome: sim.state.outcome, ticks: sim.state.tick, hash: sim.hash() }) };
 }
 
@@ -68,13 +74,22 @@ describe('the lead habits', () => {
   });
 
   it('lead_spam leads and strikes; lead_balanced leads only with a reason; balanced never leads', () => {
-    const r = play('lead_spam', 'balanced', true, 240);
+    // the ticks the led troop died, and each `notLeading` rejection's tick
+    const died: number[] = [];
+    const late: number[] = [];
+    const r = play('lead_spam', 'balanced', true, 240, 5, (e) => {
+      if (e.e === 'leadEnded' && e.side === 0 && e.reason === 'died') died.push(e.tick);
+      if (e.e === 'commandRejected' && e.side === 0 && e.reason === 'notLeading') late.push(e.tick);
+    });
     expect(r.stats.sides[0].leads?.starts ?? 0).toBeGreaterThan(3);
     expect(r.stats.sides[0].leads?.strikes ?? 0).toBeGreaterThan(0);
     expect(r.stats.sides[1].leads).toBeUndefined();
-    // every lead command the habit sent was legal on its observation
+    // every lead command the habit sent was legal on its observation: no rejection but `notLeading` for a command that
+    // was already on its way (the proxy's observation delay) when the led troop died (seed 5 has one since the A2.7
+    // reach retarget, SIM_VERSION 10.1.0: a Strike sent 3 ticks after its troop died at 4686)
     const rej = Object.entries(r.stats.sides[0].rejected).filter(([k]) => k.startsWith('lead') || k.startsWith('strike') || k === 'notLeading');
-    expect(rej).toEqual([]);
+    expect(rej.filter(([k]) => k !== 'notLeading')).toEqual([]);
+    for (const t of late) expect(died.some((d) => t >= d && t - d <= PROXY_DELAY_TICKS)).toBe(true);
     const b = play('lead_balanced', 'balanced', true, 240);
     expect(b.stats.sides[0].leads?.starts ?? 0).toBeLessThan(r.stats.sides[0].leads?.starts ?? 0);
   });

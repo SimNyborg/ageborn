@@ -8065,6 +8065,139 @@ R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefie
   1.2 s swing interval and shows the stack as a numeral pip at head height, and a newer heat within 40 lu of an older
   one takes over (a module-level set in the visuals layer: view-only state, outside the deterministic packages). The
   Weak row also drops any class the measured counter table calls a strength.
+## A2.7 reach retarget (A27-RETARGET, 2026-12-27)
+
+Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origin/main-ipy06f`). Report and numbers:
+`docs/reports/cloud-a2-7-retarget.md`.
+
+- **The rule** sits in `updateTarget` (`src/sim/systems/targeting.ts`) after the dead-or-invalid branch and before the
+  1 s re-check: when `battle.reachRetarget` is on, no windup is pending (`impactTick === 0`) and the current target is
+  not `targetInRange`, the unit takes `freshPick` and keeps it only if it differs from the current target. `freshPick`
+  is the same order the first pick uses (A2.7 classes, distance, id; forts by A16.14.2; base last), so a switch can
+  never pick something the unit would not have picked fresh. The re-check timer restarts on a switch, so the unit does
+  not flip back on the next due tick. No new per-unit state and no allocation: `freshPick` already scans in place.
+- **Every generic-path attacker gets it, ranged included.** The request names melee, but a ranged unit whose target
+  drifts out of range while another enemy stands in range has the same hole; over 128 live matches ranged units make 218 of the 2,325 beyond-reach switches (73 of 765 before, at the 1 s re-check). The
+  base, bomber, siege-only and self-defence branches return before the new block and are unchanged.
+- **A flag, not a version gate.** `battle.reachRetarget` (0 or 1, default 0) is a content switch, as `dephaseTicks` and
+  the whiff retarget are: the frozen golden fixture keeps the old stickiness, so goldens 01-18 and `sig3c-first-cut`
+  keep their bytes, and golden 19 plays the rule on `tests/fixtures/reachRetarget.ts`. `SIM_VERSION` 10.1.0 is a
+  minor bump on the 7.4.0 precedent (fixture outcomes unchanged); live replays recorded on 10.0.0 no longer reproduce,
+  which the content hash (7261ed9b → ae96420f) already says.
+- **`sig3c-first-cut` compares with `simVersion` normalised.** Its file stores the whole doc, so the version string
+  moved while every number stayed; the test now compares the doc with the recorded `simVersion` put back. Re-recording
+  the file would have hidden whether the numbers moved.
+- **Pins re-recorded, old values kept as proof.** The live AI identity, fuzz and 3b digests moved because live combat
+  changed. Each pin carries its old value in a comment, and the 3b test also asserts the old 10.0.0 values with the
+  switch off, so the move is shown to come from this rule alone. Four AI pin winners flipped (moss III vs ledger V,
+  warden X vs echo V, fuzz 1, fuzz 5).
+- **The 3a ORIGIN check runs with the switch off**: it compares drops 0-2 with the frozen origin recording, which
+  predates the rule. The divers bar in `signatures3.real.test.ts` first ran reach-off too, since its 8-seed window read
+  +18% dive damage with the rule on; the review's FIX 1 has it play the real drop-3 content over 48 seeds instead
+  (+2.1%, both expects pass), so the bar tests what ships.
+- **Counter matrices regenerated for live, drop 1 and drop 2** and proven by re-duel: with the switch on the duel
+  reproduces every changed cell of the new file, with it off every cell of the old file. Merge15's and the Shogun's
+  `.sig2` files are left alone, as the brief says; they are stale against the new hashes and their tests only inform.
+- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 over 128 live bot
+  matches. All target changes rise 1.7%, but switches away from a live target rise 161%, because every knockback that
+  throws a target out of reach now hands the unit a new target; the review (`docs/reviews/a2-7-r1.md`) finds 87% of
+  them followed by a swing at the new target, so no grace period. Downgrades fall from 7.6% to 3.6% of those switches.
+- **Question 0, the three crossed smoke bars: accepted, no retune, the switch stays on** (orchestrator, round 2,
+  2026-12-28). At 4x the smoke size none of the crossings holds (`docs/reports/a27-confirm-a.md`: standard Final Bell
+  8.5% → 8.25%, standard power armyShare 42.6% → 41.2%, the no-research standard duel 32% → 36.5% with the change's
+  interval -2.1 to +11.1); base already fails those bars at that size, and more standard matches end inside the length
+  window (70.75% → 75.75%). Of the eight cards the smoke flagged, only Mammoth Matriarch moves for real (+4.9, 40.4% →
+  45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%), both toward 50; the other six move under 2 points at full size
+  (`docs/reports/a27-confirm-b.md`).
+
+## Orchestrator, 2026-12-28: two tests follow A2.7 at the merge
+
+- `src/content/test/upgradePaths.test.ts` pins the default upgrade-paths overlay at `8410ad4a` (was `ede96c0d`). The overlay hash derives from the live content hash, which A2.7 moved (`7261ed9b` -> `ae96420f`) by adding `battle.reachRetarget`. The pace-step assertions themselves are unchanged and pass.
+- `tools/test/shogunFirstCut.test.ts` ("the A2.7 sticky-target hole") was written on the sim before A2.7 and asserted that the hole exists. It now runs both sims: with `battle.reachRetarget` off it still shows the hole (the bait arm's Spear idles with a samurai in reach on seeds 2 and 3), which keeps the idle counter tested; with A2.7 on, no run idles with an enemy in reach (seeds 1-4 show no idle at all). Probe: idle/idleAlt/idleNone per seed, off bait arm `0/0/0 1/1/0 1/1/0 0/0/0`, on both arms all `0/0/0`.
+
+## Item 15: phase 4e's second pass and push 39 part 1's nits (MERGE15, push 39 part 2, 2026-12-28)
+
+Behind `SHOGUN_LIVE` and `MERGE15_LIVE`; the live game and the 7 non-Samurai builds do not move. Every number below is
+on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix regenerated after the last change.
+
+- **Nits 9-11 (push 39 part 1's review).** `endCutBait` and its doc block now sit above `cutBaitTrains`' doc block, so
+  each function has its own. The header of `cutBaitRows.ts` says that deck 5 already holds the Stirrup Spear and deck 7
+  adds the Bamboo Bearer and the Horo Rider. Nit 10: the ready strip in `counterFloor` stays and has a test: with three
+  ready Foot Samurai the floor picks the Rice Steward over the Stirrup Spear (the Spear's cell is divided by 1.5), and
+  under `first-cut-off` it picks the Spear; removing the strip turns that test red.
+- **The Teppo Gunner: 250 HP (was 280), 55 per 2.0 s and range 200 kept. The template fails the lane gate.** The
+  ruling asked for its A18.17.1 template and a rerun of the w1.shogun lane rows. Measured on a matrix regenerated for
+  each version (80 matches a row unless noted; bars: mono Heavy ≤ 35% against tier VII, mono Anti-heavy ≥ 70% against
+  mono Heavy):
+
+  | Teppo Gunner | Mono Heavy vs tier VII | Mono Anti-heavy vs mono Heavy |
+  |---|---|---|
+  | 180 HP, 40 per 2.6 s, range 230 (as drafted) | 15.0% | 0.0% |
+  | 181 HP, 35 per 2.0 s, range 230 (the template) | 11.3% | 0.0% |
+  | 200 HP, 44 per 2.0 s, range 200 | 93.8% | 86.3% |
+  | 220 HP, 44 per 2.0 s, range 200 | 80.0% | 88.8% |
+  | 240 HP, 55 per 2.0 s, range 200 (240 matches) | 46.3% | 88.3% |
+  | **250 HP, 55 per 2.0 s, range 200 (240 matches)** | **26.3%** | **87.9%** |
+  | 260 HP, 55 per 2.0 s, range 200 (240 matches) | 27.9% | 86.7% |
+  | 280 HP, 55 per 2.0 s, range 200 (the first pass; 240 matches) | 7.1% | 83.3% |
+
+  The template's Teppo wins no lane match against mono Heavy. Between 200 and 240 HP the matrix rates it well against
+  the Stirrup Spear, so the tier VII bot trains Teppos and Foot Samurai against mono Heavy and loses (at 200 HP it
+  trained 970 Teppos and 1,000 Foot Samurai in 80 matches and lost 75 of them). 250 HP is the lowest tried
+  that passes both rows, and a breakpoint of base hits: five of the Stirrup Spear's 62, not four, and ten of the Foot
+  Samurai's 27, not nine. A sweep measured against a stale matrix gave the opposite reading for 200 HP (10.0%), so
+  every row above was played on a matrix regenerated for its version; a scratch tool that recomputes only one card's
+  pairs reproduced the full regeneration byte for byte. Its matrix row at 250 HP: 83.4 against the Stirrup Spear,
+  91.7 against the Gate Mallet, 83.0 against the Castle Lord, 95.9 against the Banner Taker (the last two name it).
+- **G4: the Banner Taker, cleave 3 and 72 per 1.9 s at 1,500 HP (was cleave 2 and 78 per 1.8 s at 1,550).** Profile r
+  on the final matrix: Stirrup Spear × Banner Taker 0.934 → 0.911, Lineage Reciter × Banner Taker 0.919 → 0.908
+  (already below 0.92 at push 39 part 1's tip: the 0.921 of push 28 came from an older matrix), Castle Lord × Banner
+  Taker 0.789 (kept apart), and Stirrup Spear × Lineage Reciter 0.913 → 0.918 (a cleave 3 at 1,350 HP pushed it to
+  0.921). His named counters against him: Teppo Gunner 95.9, Naginata Sweeper 63.8, Lineage Reciter 63.5. The lever
+  is his own Rampage family: a third foe in the sweep makes him the answer to chaff that the text says he is ("Squads
+  and cheap troops"); the card text now says "hits three". Tried and dropped: cleave 3 at 1,550 HP (Naginata 57,
+  Lineage 59), cleave 3 at 1.9 s and 1,350 HP (Stirrup × Lineage 0.921), a wider cleave reach alone (no change).
+- **G4's other pair: Foot Samurai × Bamboo Bearer, 0.944.** It was 0.947 at push 39 part 1's tip and is outside the
+  ruling's list; question 1 of the report asks for a ruling. Both are 50-gold Infantry Commons, and the cut is the only
+  difference the duels see.
+- **The Rice Steward against the Pot Lobber (G2): not fixed; brought back for a ruling.** The `front` row reads 30.4%
+  at 20 seeds, the matrix 31.7. Three number fixes reach the matrix bar, and none moves the `front` row above 33%:
+
+  | Change | Lobber vs Steward (matrix) | `front` | What else moves |
+  |---|---|---|---|
+  | Rice Porter 100 HP (three pots fell him) | 79.3 | 31.4% | the Steward against the Foot Samurai 65.9 → 35.4, the Pike Pair 62.6 → 20.7, the Far Shot 49.0 → 24.5: the bait role is gone |
+  | Pot Lobber 40 per 2.2 s | 86.5 | 32.8% | the Whistle Archer's named-counter cell on the Lobber 73.0 → 60.5; the Lobber beats the Banner Taker 66.7 and the Gate Mallet 60.6 |
+  | Pot Lobber 38 and Rice Porter 114 HP | 85.7 | 32.5% | the Pike Pair's Pot Lobber row fails (62.7 → 57.7); G4 Stirrup Spear × Banner Taker back to 0.924 |
+
+  The cliff is the porter: four pots fell him at 120 HP, three at 102 or less, and every version that makes it three
+  breaks a row elsewhere. The two choices are in the report (question 2). Nothing is changed.
+- **G7, the per-option power rows (A2.9.12: each option within ±3 of its slot's starter; the options within ±5 of each
+  other), w1.shogun, tier V Balanced, L7, mirrored, 2,000 matches unless noted:**
+  - **War Fan** (Field, 100 gold, 40 s): **+28.4 [24.4, 32.4]** (400 matches). It fails by far. Levers tried, all at
+    400 matches except the last two: 125 gold +15.1; 50 s reload +29.6; 4 targets +23.8; damage 80 +20.9; 125 gold, 50
+    s and 4 targets +6.1; 150 gold +13.4; at 2,000 matches 125 gold, 50 s, 4 targets and damage 90 +8.2 [6.4, 10.0], and
+    150 gold, 50 s, 4 targets and damage 90 +5.9 [4.4, 7.4]. Its value per gold (1.20) is at the bottom of A2.9.6's
+    1.2-2.0 band.
+  - **Reed Beds** (the Field starter, 150 gold, reported only): an empty Field slot scores **+0.7 [-0.2, 1.7]** against
+    it, so Reed Beds is worth about nothing to the bot in this setup. That is why every option that does work scores
+    far above it.
+  - **Morning Fog** (Field, Suppress, 125 gold): in its setup, against the 4-turret Hold opponent, **-0.4 [-0.6, -0.1]**
+    (the control wins 99.3% already); on the baseline, reported, **+0.6 [-0.3, 1.6]**, cast 110 times in 2,000 matches.
+  - Reported, outside the ruling's three (400 matches): First Arrows +6.5 [1.8, 11.2]; Home: Flooded Paddies +11.9
+    [7.4, 16.3], Pikes Down -0.5 [-4.4, 3.4], Big Drum +3.9 [-1.0, 8.7]. For scale, Medieval's options on the same
+    build (400 matches): Royal Decree +0.7, Longbow Volley -6.8, Caltrops +7.5, Boiling Oil +3.1, Great Bell -1.9.
+  - Nothing is changed: with Reed Beds kept at 150 the ±3 bar means a War Fan worth about nothing; question 3 of the
+    report asks which way to go.
+- **Pins.** sh2 070ecbec → e6f8a39a and sh3 e0d234fc → e7b8abba (the Teppo Gunner's and the Banner Taker's numbers).
+  The 7 non-Samurai pins hold. The Samurai matrix is regenerated (shogun-sig2-79f59a21).
+
+## Orchestrator, 2026-12-28: the research table's id index (ECON-MEASURE's think-time request)
+
+- Applied `docs/requests/done/econ-measure-research-index.patch` to `src/core/research.ts`: `researchPick` reads an id index built once per frozen pick table (a `WeakMap`, first pick per id, as `find` gave), and `startablePicks` collects the owned (line, rank) cells in one pass instead of scanning the table per pick. No rule changes; the AI is untouched.
+- Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
+- Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
+- Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
 
 ## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
 

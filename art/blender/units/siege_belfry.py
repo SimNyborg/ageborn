@@ -239,11 +239,12 @@ def build(rig):
 
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a long favour on
-    the tower's side above the hides, the bear paw on the front corner of the parapet and the mantling from it over
-    the top of the drawbridge."""
+    the tower's side above the hides, the bear paw on the front planks under the parapet and the mantling from it.
+    R5-MARKS: both sit on the planks below the crew (they stood 9 lu above the tower, and right under the crew's
+    helmets the crew covered them)."""
     rig.mark_spot("token", "hull", (-10.0, -22.0, 80.0), 12.0, 4, "favour_long")
-    rig.mark_spot("crest", "hull", (20.0, -3.0, 122.0), 21.5, 7, "crest")
-    rig.mark_spot("motion", "hull", (16.0, 1.0, 121.0), 22.0, 10, "mantling", turn=-50)
+    rig.mark_spot_at("crest", "hull", 20.0, 94.0, 21.5, 7, "crest", surface=False)
+    rig.mark_spot_at("motion", "hull", 16.0, 93.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -486,7 +487,7 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(FRONT[0] + 4.0, size_lu=14.0, seed=117, puffs=5, spread=1.8)]}
+    ov = {4: [M.ground_dust(FRONT[0] + 4.0, size_lu=11, seed=117, puffs=4, spread=1.5, soft=True)]}
     path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=FRONT[0], path=path,
                       overlays=ov)

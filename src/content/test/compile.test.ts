@@ -47,7 +47,8 @@ describe('contentHash (B4, B3 replays)', () => {
     // 2026-10-08): the ranks (`economy.formation`, SIM_VERSION 8.0.0), the Short War rope 0.8 / 1.4%/s and ten
     // cards retuned to stay within ±5 (docs/decisions.md). Queue item 38 (2026-10-23): with the combat levers
     // (SIM_VERSION 9.0.0 and 10.0.0, no content change) the Clockwork Tinker winds up a soldier every 7 s (8 s).
-    expect(content.hash).toBe('7261ed9b');
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27): the battle table gains `reachRetarget: 1` (7261ed9b).
+    expect(content.hash).toBe('ae96420f');
   });
 
   it('compiles the frozen fixture tables to a stable hash (golden replays use it, B13)', () => {

@@ -436,7 +436,7 @@ def _die_clip():
     land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU, DIE_DIST)
     ov = {0: [{"kind": "burst", "joint": "gun", "point": (G0[0] + LENGTH, G0[1], G0[2]), "r0_lu": 5.0, "r1_lu": 15.0, "n": 8, "a0": 0.0,
                "arc": 360.0, "color": "#BFE8FF"}],
-          5: [M.ground_dust(land, size_lu=10.0, seed=163, puffs=5, spread=1.8)]}
+          5: [M.ground_dust(land, size_lu=9.5, seed=163, puffs=3, spread=1.2, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

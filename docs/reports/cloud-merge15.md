@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 71f746da (push 39 part 1: push 38's review fixes (a)-(f): the firing-row bar reads "not fired" with no episode (and flags an off cell with episodes and unequal n), the rule-to-tier-flag test, the endings tally tested on a played match, a fourth ending "cut short" so the endings add up, no live arm for a War Path level the reference lacks, the text nits; W-a, W-b and U-a to U-d each red; parity 100 of 100 against main 15f5db83; code b4213652, decisions 71f746da. Part 2, the rest of 4e, follows in a later push)
+READY FOR REVIEW: 08655c3a (push 39 part 2: 4e's second pass and part 1's three nits: the Teppo Gunner at 250 HP, the lowest that passes the lane gate (its template wins no lane match against mono Heavy); the Banner Taker at cleave 3, 72 per 1.9 s and 1,500 HP, so Stirrup Spear × Banner Taker is 0.911 and Lineage Reciter × Banner Taker 0.908; the Rice Steward's Pot Lobber row and the G7 power rows measured and brought back for rulings, nothing changed there; sh2 and sh3 re-pinned; parity 100 of 100 against main fb3e6d20; code b1b13e8f, merges 4f514e0c and 3f70abb7, decisions 08655c3a)
 
-Earlier: ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1509,6 +1509,79 @@ ticks, the winner, the command count, a hash of the command stream and the final
 vitest (620 files passed, 1 skipped; 11,950 tests passed, 3 skipped), `npm run build` (exit 0), and the e2e determinism
 spec in Chromium (passed).
 
+## Push 39, part 2 (4e's second pass, and part 1's nits)
+
+Part 1 (5e188f31) passed and is merged. I merged main twice: e9f7f2d0 (a fast-forward) and, after the code commit,
+d9949cad and fb3e6d20 (render, UI and string changes only; both Samurai and merged matrices stay current). All behind
+`SHOGUN_LIVE`; the 7 non-Samurai pins do not move.
+
+1. **b1b13e8f, the code.** Every number is on the drop 2 build with the age, the matrix regenerated after the last
+   change. A scratch tool that recomputes only one card's pairs reproduced the full regeneration byte for byte, so each
+   version below was measured on its own matrix; the committed file is the full regeneration.
+   - **Nits 9-11.** `endCutBait` and its doc block sit above `cutBaitTrains`' block; the `cutBaitRows.ts` header says
+     deck 5 holds the Stirrup Spear and deck 7 adds the Bamboo Bearer and the Horo Rider. Nit 10: the strip stays and
+     has a test. With three ready Foot Samurai the counter floor picks the Rice Steward over the Stirrup Spear; under
+     `first-cut-off` it picks the Spear. Removing the strip turns it red.
+   - **The Teppo Gunner: 250 HP (was 280); 55 per 2.0 s and range 200 kept.** Its template fails the lane gate. Lane
+     rows on w1.shogun (80 matches; 240 where marked):
+
+     | Teppo Gunner | Mono Heavy vs tier VII (≤ 35%) | Mono Anti-heavy vs mono Heavy (≥ 70%) |
+     |---|---|---|
+     | as drafted: 180 HP, 40 per 2.6 s, range 230 | 15.0% | **0.0%** |
+     | the template: 181 HP, 35 per 2.0 s, range 230 | 11.3% | **0.0%** |
+     | 200 HP, 44 per 2.0 s, range 200 | **93.8%** | 86.3% |
+     | 220 HP, 44 per 2.0 s, range 200 | **80.0%** | 88.8% |
+     | 240 HP, 55 per 2.0 s (240) | **46.3%** | 88.3% |
+     | **250 HP, 55 per 2.0 s (240)** | **26.3%** | **87.9%** |
+     | 280 HP, 55 per 2.0 s, push 38 (240) | 7.1% | 83.3% |
+
+     A weak Teppo loses the lane outright. A middling one fails the other row: the matrix rates it well against the
+     Stirrup Spear, so the tier VII bot trains it against mono Heavy and loses (at 200 HP: 970 Teppos and 1,000 Foot
+     Samurai in 80 matches, 75 lost). 250 HP is the lowest tried that passes both, and a breakpoint of base hits (five
+     of the Spear's 62, ten of the Foot Samurai's 27). Question 1 asks whether that stands in for the template.
+   - **G4: the Banner Taker at cleave 3, 72 per 1.9 s, 1,500 HP** (was cleave 2, 78 per 1.8 s, 1,550). Stirrup Spear ×
+     Banner Taker 0.934 → **0.911**; Lineage Reciter × Banner Taker **0.908** (0.919 at part 1's tip; the 0.921 was an
+     older matrix); Castle Lord × Banner Taker 0.789, kept apart; Stirrup Spear × Lineage Reciter 0.913 → 0.918. His
+     named counters still win: Teppo Gunner 95.9, Naginata Sweeper 63.8, Lineage Reciter 63.5. The card text says
+     "hits three". Cleave 3 at 1,550 HP dropped the Naginata to 57; at 1,350 HP Stirrup × Lineage went to 0.921.
+   - **G4's last pair is not in the ruling:** Foot Samurai × Bamboo Bearer, **0.944** (0.947 before). Question 2.
+   - **Pins:** sh2 070ecbec → e6f8a39a, sh3 e0d234fc → e7b8abba, for the Teppo's and the Banner Taker's numbers. A new
+     test pins the Banner Taker. The Samurai matrix is shogun-sig2-79f59a21.
+2. **The Rice Steward against the Pot Lobber: not changed, brought back with the numbers (question 3).** `front` reads
+   30.4% and the matrix 31.7. Every fix I found reaches the matrix bar by changing how many pots fell a porter (four at
+   120 HP), and each breaks a row elsewhere. None lifts `front` above 33%:
+
+   | Change | Lobber vs Steward (matrix) | `front` | What else moves |
+   |---|---|---|---|
+   | Rice Porter 100 HP | 79.3 | 31.4% | the Steward loses his bait role: vs Foot Samurai 65.9 → 35.4, Pike Pair 62.6 → 20.7, Far Shot 49.0 → 24.5 |
+   | Pot Lobber 40 per 2.2 s | 86.5 | 32.8% | the Whistle Archer's named-counter cell on the Lobber 73.0 → 60.5; the Lobber beats the Banner Taker (66.7) |
+   | Pot Lobber 38, Rice Porter 114 HP | 85.7 | 32.5% | the Pike Pair's Pot Lobber row fails (62.7 → 57.7); Stirrup × Banner back to 0.924 |
+
+3. **G7, the per-option power rows: measured, nothing changed (question 4).** w1.shogun, tier V Balanced, L7,
+   mirrored; 2,000 matches unless marked. Bars: each option within ±3 of the slot's starter, the options within ±5.
+   - **War Fan: +28.4 [24.4, 32.4]** (400). Its value per gold is 1.20, the bottom of A2.9.6's band. The ladder levers
+     at 2,000 matches: 125 gold, 50 s, 4 targets and 90 damage +8.2 [6.4, 10.0]; 150 gold with the same +5.9 [4.4, 7.4].
+   - **Reed Beds (the starter, reported):** an empty Field slot scores +0.7 [-0.2, 1.7] against it. To the bot it is
+     worth about nothing, so any option that does work clears it by far.
+   - **Morning Fog:** in its setup (the 4-turret Hold opponent) -0.4 [-0.6, -0.1], with the control already at 99.3%;
+     on the baseline +0.6 [-0.3, 1.6], cast 110 times in 2,000 matches.
+   - Reported (400): First Arrows +6.5; Home: Flooded Paddies +11.9, Pikes Down -0.5, Big Drum +3.9. For scale,
+     Medieval's on the same build: Royal Decree +0.7, Longbow Volley -6.8, Caltrops +7.5, Boiling Oil +3.1, Great
+     Bell -1.9.
+4. **08655c3a, decisions**: push 39 part 2's entry, with every sweep. Then this report.
+
+**Part 3, on the final tip** (3f70abb7 plus decisions):
+- **Parity against main fb3e6d20:** 100 of 100 non-Samurai matches identical (84 Short and Standard; 16 Full War with
+  Paratroopers and Warp Strike), the same batch as part 1's.
+- **Pins:** the 7 non-Samurai pins, goldens 01-18 and `sig3c-first-cut` unchanged; SIM_VERSION 10.0.0.
+- **Mutations:** W-a 2 red, W-b 1, U-a 3, U-b 2, U-c 2, U-d 1; the cut ending, the three bar branches and the two
+  reference-arm mutations still red as in part 1. The deck-5 run and the rule-removed run (20 a cell) read "bar not
+  fired" in all 8 cells.
+- **Checks:** both tsc configs clean, `npx eslint .` clean; vitest on src/ai, src/content, src/sim, tools/test,
+  src/render and src/ui without `--testTimeout` (355 files, 5,560 tests); the full vitest before the last merge (629
+  files passed, 1 skipped; 12,068 tests passed, 3 skipped); `npm run build` exit 0; the e2e determinism spec passed
+  (Chromium through `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`: this session lacks the pinned headless shell).
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1551,12 +1624,14 @@ window.
 Push 39 part 1 takes push 38's FIX: the firing-row bar no longer passes when the rule never fires, the rule wiring and
 the endings tally are tested, a fourth ending makes the endings add up, and a War Path level the reference lacks has no
 live arm.
+Push 39 part 2 is 4e's second pass: the Teppo Gunner at 250 HP (its template fails the lane gate), the Banner Taker
+reworked for G4, and the Rice Steward's Pot Lobber row and the G7 power rows measured and brought back for rulings.
 
-**Last commit:** 71f746da (push 39 part 1), plus this report.
+**Last commit:** 08655c3a (push 39 part 2), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 100 non-Samurai matches with AI bots (Short, Standard, and Full War with the paradrop
-powers) are identical to `origin/main-ipy06f` (push 39 part 1's tip against 15f5db83, 2026-12-28).
+powers) are identical to `origin/main-ipy06f` (push 39 part 2's tip against fb3e6d20, 2026-12-28).
 
 **What remains (later phases or the switch-on):**
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
@@ -1586,23 +1661,36 @@ powers) are identical to `origin/main-ipy06f` (push 39 part 1's tip against 15f5
   Samurai names, once the cards can be put in a tray. The art is not mine.
 - Phase 4, still to come, now that the cut plays (push 30): 4c, 4d and the rest of 4e can judge: the bait check, the 4c scenarios, G5's `mono_draw` and `draw_hold`, G8 with the
   cut, the golden and the `strength` rows; 4e's second pass (G4's two new pairs, the Teppo's budget, the Rice
-  Steward's Pot Lobber row, the War Fan's, Morning Fog's and Reed Beds' G7 rows).
+  Steward's Pot Lobber row and the G7 rows wait for questions 3 and 4).
 - The AI's First Cut rules (4.8, WP3) are built (pushes 20, 36-38). The bait train is off until its firing rows pass
   after A2.7; the VII+ Hold is on. When A2.7 lands on main: merge it, then judge the gain bar, the firing rows and the
   strength rows, and re-read L10, the bait check and the lane rows (ruling 9).
-- Push 39 part 2: the rest of 4e (the G4 pairs Stirrup Spear × Banner Taker and Lineage Reciter × Banner Taker below
-  0.92, the Teppo Gunner back to its A18.17.1 template with the lane rows rerun, the Rice Steward against the Pot
-  Lobber G2 row, and the G7 per-option power rows for the War Fan, Morning Fog and Reed Beds at 150).
+- After the rulings on questions 1-4: whatever they choose for the Teppo, the Bearer pair, the Rice Steward and the
+  Field options, with the lane rows, G2 and G4 rerun.
 - When A2.7 is on main: also regenerate `counters.m15.sig2.json` and `counters.shogun.sig2.json` with the re-duel
   proof, and re-read all 13 shifted War Path levels with the fixed reference arm.
 - Danish strings (v1.1, as the rest).
 
-**Questions for the orchestrator and the owner:** none new in part 1.
+**Questions for the orchestrator and the owner:**
+1. *The Teppo Gunner's template.* It fails the lane gate (0.0% against mono Heavy), and 200-240 HP fail the other
+   row. I kept 250 HP, 55 per 2.0 s, range 200, the lowest tried that passes both. Does 250 stand, or should the gate
+   change for this age?
+2. *G4's Foot Samurai × Bamboo Bearer (0.944)* is the age's last pair above 0.92 and was not in the ruling. Fix it now
+   (it touches the starter Infantry and the cut's bait), or report it until the cut's rows are judged after A2.7?
+3. *The Rice Steward's Pot Lobber row.* No number fix holds (table in push 39 part 2). Two ways out: drop the Pot
+   Lobber from his named counters (the Kennel Master names one counter; the War Kite and the Far Shot stay and pass),
+   or take the Pot Lobber at 40 and accept the Whistle Archer's cell at 60.5. I recommend the first.
+4. *G7's Field slot.* Reed Beds is worth about nothing to the bot (+0.7 for an empty slot), so the War Fan cannot be
+   within ±3 of it and still do work (+28.4; +5.9 even at 150 gold, 50 s, 4 targets, 90 damage). Judge the Field
+   options against an empty slot, nerf the War Fan to the ladder's end and report the rest, or hold G7 until a
+   player-side reading of Reed Beds exists?
 
-Earlier, answered: push 38's questions (the push 38 review: the Bearers stay, "add none" stands; the gain, firing and
+Earlier, answered: push 39 part 1 had none; push 38's questions (the push 38 review: the Bearers stay, "add none" stands; the gain, firing and
 strength rows stay reported until A2.7); push 37's questions (ruling 1 on push 37's review: the Hold half dropped for good; rulings 2-3:
 the bait rule off, no bait added to plans); push 36's question 1 (Reed Beds stays at 150 gold, the orchestrator's ruling 5 on push 36's review); push 35's questions (the orchestrator's rulings 1-7 on push 35's review, built in push 36; L10 lowered to level 4 by ruling 5); push 34's questions 1-4 (the orchestrator's seven rulings, built in push 35); the Pike Pair's counters (push 29: the Far Shot confirmed, the Castle Lord added in push 31); A5.7's Field powers (push 10: War Fan a charge, Morning Fog a Suppress, done in push 29); phase 4's
 order (push 19: no tuning before the cut); push 28's three G2 claims and the copy pass's echoes (done in push 29).
 
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
+
+READY FOR REVIEW: 08655c3a

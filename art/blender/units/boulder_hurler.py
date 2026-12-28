@@ -150,7 +150,7 @@ def _mark_spots(rig):
     horn."""
     rig.mark_spot_at("token", "torso", -9.0, 25.5, 7.5, 4, "stripes", team=True)
     rig.mark_spot("crest", "head", (2.0, 0.0, 61.5), 15.0, 7, "crescent", layer="behind")
-    rig.mark_spot("motion", "head", (-5.0, 0.0, 63.0), 20.0, 10, "tassel", turn=-25)
+    rig.mark_spot("motion", "head", (-3.0, 0.0, 60.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):
@@ -310,7 +310,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=43, puffs=5, spread=1.4)]}
+    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=43, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

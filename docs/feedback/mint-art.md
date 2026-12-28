@@ -17,3 +17,15 @@ Full verdict: docs/reviews/mint-art-r1.md on origin/rev-mint-art (git fetch orig
 The provider change (`src/visuals/provider.ts`, docs/requests/mint-art-provider.md) is accepted.
 
 Re-render, re-capture each Mint at game scale next to its age's walls and towers at 844x390 and 1280x720 (base row over head row), put the reviewer's pixel-change table for strike and idle in your report, run the gates, push, end the report with READY FOR REVIEW <commit>, and keep reading this file.
+
+## MINT-ART round 2 (fb714e0a): FIX
+
+REV-MINT-ART's verdict: docs/reviews/mint-art-r2.md on origin/rev-mint-art (312cca9e). Every round 1 art finding is done and the eight Mints now read as buildings of their age; one blocker is left.
+
+Fix in round 3:
+1. **Finding 1 (blocking):** the code stand-in's plank shutter drops over every sheet Mint on the close (`src/visuals/fortViews/mintFortView.ts`: `close()` shows `this.shutter` with no check for the sheet, and `update()` keeps scaling it). On a sheet Mint only the sheet's own age shutter plays; the code shutter belongs to the stand-in alone. Add a test that turns red if the code shutter is visible on a sheet Mint at any point of the close.
+2. **Nit 2:** a view made while already crumbled shows the intact body (`setPose()` first-pose branch sets `crumble` without showing the crumbled body frame). Take it in the same push, with a test.
+
+Optional, your call: nit 3 (Gold Sluice, Ore Crane and Bank Vault idles just under the bar) and nit 4 (gold share on two Mints). If you take nit 3, keep each idle's largest change at or above 3% by the reviewer's area count and re-render only those Mints.
+
+The `provider.ts` change and its request are accepted (both reviews recommend it). `LIVE_MINT` stays false. Verify: the mint tests and `mintRelease.test.ts` with the switch flipped locally (not committed), the close at game scale at 844x390 and 1280x720 for all eight (a strip like `r2-close-shutter.webp`, before and after), typecheck and lint. End the report section with READY FOR REVIEW <commit>.

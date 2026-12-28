@@ -688,8 +688,8 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(-6.0, size_lu=16.0, seed=41, puffs=6, spread=2.2),
-              M.ground_dust(22.0, size_lu=11.0, seed=42, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(-6.0, size_lu=12.5, seed=41, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(22.0, size_lu=9, seed=42, puffs=3, spread=1, soft=True)]}
     # 6 unique poses (HEAVY_SEQ6: the contact is held, no rebound; the Woolly Tuskback's sheet budget)
     path = M.heavy_path(DIE_END)
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,

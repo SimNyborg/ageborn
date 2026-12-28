@@ -132,12 +132,14 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
   }),
   unit({
     // Pierce 2 within 60 lu on a ranged Anti-heavy (ranged Anti-heavy mods, armored first, Brace); hits air (1.2).
-    // Phase 4e's first tuning pass (decisions, "Item 15 phase 4e"): 280 HP and 55 per 2.0 s (was 180 and 40 per
-    // 2.6 s), paid for with range 200 (was 230), so the bows outrange it; the age's lane gate (G8) needs the starter
-    // Anti-heavy to win against mono Heavy with Reed Beds in the Heavy's kit. Both numbers sit on a breakpoint: 55
-    // (27 to light) fells a Foot Samurai in nine shots, not ten, and 280 takes eleven of its hits, not ten.
+    // Phase 4e's second pass (push 39 part 2, decisions): 250 HP (the first pass had 280; drafted as 180 HP, 40 per 2.6 s
+    // at range 230). Its template (181 HP, 34.5 per 2.0 s, the Wall Gunner at P 1.57) wins no lane match against mono
+    // Heavy, and at 200-240 HP the tier VII bot builds it against the Stirrup Spear and loses, so the age's lane gate
+    // (G8) fails either way. 250 is the lowest tried that passes (240 fails), and a breakpoint of base hits: five of the
+    // Stirrup Spear's 62, not four, and ten of the Foot Samurai's 27, not nine. 55 per 2.0 s (27 to light: nine shots
+    // fell a Foot Samurai, not ten) and range 200 (the bows outrange it) stay.
     id: 'teppo_gunner', rarity: 'rare', role: 'antiArmor', group: 'antiArmor', starter: true,
-    cost: 100, trainMs: 2500, pop: 4, hp: 280, speed: 65, size: 'medium', tags: [...LIGHT_RANGED],
+    cost: 100, trainMs: 2500, pop: 4, hp: 250, speed: 65, size: 'medium', tags: [...LIGHT_RANGED],
     attacks: [
       shot(55, 2000, 200, 'bullet', 'shot_musket', {
         hitsAir: true, projectile: { speed: 1500, visualId: 'proj.musket' }, pierce: { count: 2, length: 60 }, mods: damageMods.rangedAntiArmor, priority: 'armored',
@@ -237,10 +239,12 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     signature: sig('castle_lord', 'overrun', ['naginata_sweeper', 'teppo_gunner', 'gate_mallet']),
   }),
   unit({
-    // Rampage: +10% damage and one more target a kill, twice (cleave 2 → 4)
+    // Rampage: +10% damage and one more target a kill, twice (cleave 3 → 5). Phase 4e's second pass (push 39 part 2,
+    // decisions): cleave 3 and 72 per 1.9 s at 1,500 HP (was cleave 2 and 78 per 1.8 s at 1,550), so his profile parts
+    // from the Stirrup Spear's and the Lineage Reciter's (G4 below 0.92) while his three named counters keep their 60.
     id: 'banner_taker', rarity: 'legendary', role: 'heavy', group: 'legendary',
-    cost: 350, trainMs: 7000, pop: 14, hp: 1550, speed: 45, size: 'huge', tags: [...LEGEND],
-    attacks: [melee(78, 1800, 24, 'slash', 'greatsword_sweep', { cleave: { count: 2, reach: 35 } })],
+    cost: 350, trainMs: 7000, pop: 14, hp: 1500, speed: 45, size: 'huge', tags: [...LEGEND],
+    attacks: [melee(72, 1900, 24, 'slash', 'greatsword_sweep', { cleave: { count: 3, reach: 35 } })],
     abilities: [{ kind: 'rampage', perKillBp: 1000, maxStacks: 2, targetsPerStack: 1 }],
     signature: sig('banner_taker', 'rampage', ['teppo_gunner', 'naginata_sweeper', 'lineage_reciter']),
   }),
