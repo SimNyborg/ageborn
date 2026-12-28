@@ -3518,7 +3518,7 @@ export class BattleView {
   private stageUnits(gameDt: number): Map<number, number> {
     const r = stage(this.stageInput(true), this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS);
     // items 51/52: linked formation members in neighbouring rows, the Legion's shell in its two (drop-1 content only)
-    this.sigOverlay.stage(r.row, r.pairs, gameDt);
+    this.sigOverlay.stage(r.row, r.pairs, gameDt, r.engaged);
     this.stageRows = r.row;
     for (const e of this.units.values()) {
       // a falling body stays where it was drawn (its slide along the blow is A4's)

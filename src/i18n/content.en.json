@@ -449,8 +449,8 @@
     },
     "steam_tractor": {
       "name": "Steam Tractor",
-      "desc": "Armored mech heavy: its plough blade scoops sideways and hits 2 enemies at once.",
-      "sig": { "desc": "Every third scoop of its plough staggers the target and spoils its swing." },
+      "desc": "Armored mech heavy: its plow blade scoops sideways and hits 2 enemies at once.",
+      "sig": { "desc": "Every third scoop of its plow staggers the target and spoils its swing." },
       "strong": "Holding the front, and spoiling a drill's Focus or an aimed shot.",
       "weak": "The Steam Driller (braced, triple damage), the Harpoon Gunner and the Trench Mortar's shells."
     },
@@ -789,7 +789,7 @@
     "carbineer": {
       "name": "Carbineer",
       "desc": "Quick carbine fire at long range. Hits ground and air.",
-      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder, and against a charge they square up. Quick carbine fire at ground and air." },
+      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder. Against a charge they form a Square. Quick carbine fire at ground and air." },
       "strong": "The Bomb Bowler, the Harpoon Gunner, the Flare Spotter and the Bandmaster, from behind an Iron Mantlet.",
       "weak": "The Trench Mortar's shells, the Alpine Climber's leap and a Steam Golem charge."
     },
