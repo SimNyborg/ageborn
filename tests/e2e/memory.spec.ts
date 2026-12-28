@@ -589,7 +589,9 @@ async function reviewTwo(page: Page): Promise<void> {
     await page.getByTestId(picker).first().click();
     const sheet = page.getByTestId(`${picker}-sheet`);
     await sheet.getByTestId(`age-tab-${age}`).click();
-    await expect(sheet).toHaveCount(0);
+    // the sheet closes on a short timer; deep in this test WebKit's main thread stalls for seconds at a time
+    // (one in three probe runs missed the default 5 s), so it gets the same slack as the other waits here
+    await expect(sheet).toHaveCount(0, { timeout: 20_000 });
   };
   for (const age of AGES) {
     await pickAge('cust-age', age);
