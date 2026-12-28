@@ -170,4 +170,4 @@ Gates: typecheck and lint clean; whole vitest suite 12,098 passed, 3 skipped; `n
 `signatures3.hash.test.ts` pins pass unchanged (the reviewer's point stands: that match does not field these troops,
 so it proves live parity only).
 
-READY FOR REVIEW 14de5420
+READY FOR REVIEW ff9a9a19
