@@ -1,11 +1,12 @@
 /**
  * Item 15 4.8's bait train, the firing rows (the orchestrator's ruling 4 on push 37's review): the Balanced brain on the
- * deck-7 baseline (its Samurai tray holds the Bamboo Bearer and the Stirrup Spear, so the rule can fire) with the
- * `first-cut-bait` rule off and on, at tiers V and VII, against `mono_draw`, `random_spam`, `draw_hold` and `balanced`
- * in w1.shogun. Each cell prints the proxy's win rate off and on, the bot's bait episodes per match and how each ended
- * (a remembered cut seen drawn, none ready, the 3 s wait, cut short by an urgent decision, still open at the end; the
- * five add up to the episodes). A cell whose rule never fired reads "not fired", never "met". Reported: the bar (with the rule on the proxy wins no more
- * than off + 2 points in every cell, and no more than off against `mono_draw` at tier V) is judged after the A2.7 fix.
+ * deck-7 baseline with the `first-cut-bait` rule off and on, at tiers V and VII, against `mono_draw`, `random_spam`,
+ * `draw_hold` and `balanced` in w1.shogun. Deck 5's Samurai tray already holds the Stirrup Spear (a big hitter); deck 7
+ * adds the Bamboo Bearer (the bait) and the Horo Rider, so the rule can fire. Each cell prints the proxy's win rate off
+ * and on, the bot's bait episodes per match and how each ended (a remembered cut seen drawn, none ready, the 3 s wait,
+ * cut short by an urgent decision, still open at the end; the five add up to the episodes). A cell whose rule never
+ * fired reads "not fired", never "met". Reported: the bar (with the rule on the proxy wins no more than off + 2 points
+ * in every cell, and no more than off against `mono_draw` at tier V) is judged after the A2.7 fix.
  */
 import type { CompiledContent, FormatId } from '../../src/contracts';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from '../lib/jobs';

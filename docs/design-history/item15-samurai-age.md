@@ -115,7 +115,7 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
 | Ranged Common: HP / damage | Longbowman 128 / 24 per 1.4 s, range 230 | **149 / about 20 per s** (Whistle Archer 30 per 1.6 s, range 235) | Fusilier 173 / 47 per 2.0 s, range 240 |
 | Heavy Common: HP / hit per 1.5 s | Destrier Knight 756 / 54 (52 in drop 1, run-up 160) | **879 / 63** (Stirrup Spear 880 / 62, run-up 140) | Cuirassier 1,019 / 74 (run-up 120) |
 | Melee Anti-heavy Rare: HP / hit per 1.2 s | Pikeman 297 / 35, range 70 | **345 / 41** (Naginata Sweeper 340 / 38 and a slow) | (none: the Grenadier lobs, 253 / 55 per 1.8 s) |
-| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 280 HP, 55 per 2.0 s, range 200, pierce 2, ×3 to armored, hits air** (phase 4e's first tuning pass; drafted as 180 HP, 40 per 2.6 s, range 230, when it paid about 11% of the Wall Gunner's damage per second scaled to P 1.57, 181 HP and 34.5 per 2.0 s ground only, for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
+| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 250 HP, 55 per 2.0 s, range 200, pierce 2, ×3 to armored, hits air** (phase 4e: 280 HP in the first tuning pass, 250 in the second, where the template failed the lane gate; drafted as 180 HP, 40 per 2.6 s, range 230, when it paid about 11% of the Wall Gunner's damage per second scaled to P 1.57, 181 HP and 34.5 per 2.0 s ground only, for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
 | Support Rare: HP / heal | Friar 175 / 40 HP/s | **204 / 47 HP/s** (Wound Doctor 205 / 47) | Field Surgeon 237 / 55 HP/s |
 | Long range Rare | Yeoman Archer 124 HP, 62 per 2.7 s, range 430 | **Far Shot 160 HP, 72 per 2.8 s, range 435** | Coehorn Crew 210 HP, 80 per 3.0 s, range 440 |
 | Siege-range Epic | Mangonel 450 HP, 82 r50 per 5.0 s, range 580 | **Province Breaker 480 HP, 96 r50 per 5.0 s, range 590** | Bronze Cannon 500 HP, 110 r50 per 5.0 s, range 600 |
@@ -237,7 +237,7 @@ Every number is a starting value; G1 sets the final ones.
 | 6 | **Pike Pair** (`pike_pair`) | C Infantry, squad ×2 | 50 (25 each), 1.5 s, 2 (1 each) | 140 each | 17 pierce per 1.2 s each, Blunt | **70** | 70, small | **Reach** | Two pikemen: their long pikes hit a swordsman before it reaches them; behind a Bamboo Bearer they form a Phalanx |
 | 7 | **Pot Lobber** (`pot_lobber`) | C Ranged | 75, 2.0 s, 3 | 150 | 34 blast, splash r35, per 2.2 s, an arc | 170, ground | 65, small | **Lob** | Throws clay powder pots (hōroku) over the front into clumps; arcs pass every shield |
 | 8 | **Gate Mallet** (`gate_mallet`) | C Heavy | 150, 4.0 s, 6 | 840 | 58 blunt per 1.6 s | 20 | 55, large | **Shatter** | An oak siege mallet: its blows strip shields and ignore Cover and armor cuts |
-| 9 | **Teppo Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 280 | 55 bullet per 2.0 s, range 200 (phase 4e's first tuning pass; drafted as 180 HP, 40 per 2.6 s, range 230) (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 200, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
+| 9 | **Teppo Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 250 | 55 bullet per 2.0 s, range 200 (phase 4e: 280 HP in the first pass, 250 in the second; drafted as 180 HP, 40 per 2.6 s, range 230) (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 200, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
 | 10 | **Naginata Sweeper** (`naginata_sweeper`) | R Anti-heavy | 100, 2.5 s, 4 | 340 | 38 slash per 1.2 s, melee Anti-heavy mods, slow 30% for 2 s on hit; Brace; armored first | 30 | 70, medium | **Snag** | A castle defender's sweep at the legs: the target slows and cannot charge |
 | 11 | **Wound Doctor** (`wound_doctor`) | R Support | 110, 3.0 s, 4 | 205 | 13 pierce per 1.2 s (a half-bow) | 150, G+A | 65, small | **Heal** | Heals the two most hurt allies within 160 lu, 47 HP/s between them; stays behind the front |
 | 12 | **Conch Signaller** (`conch_signaller`) | R Support | 110, 3.0 s, 4 | 205 | 13 blunt per 1.2 s (the conch's blast) | 150, G+A | 65, small | **War Cry** | Every 11 s the conch sounds the advance: up to 8 allies within 190 lu +20% pace and +15% damage for 4 s |
@@ -248,7 +248,7 @@ Every number is a starting value; G1 sets the final ones.
 | 17 | **War Kite** (`war_kite`) | E artillery | 200, 4.0 s, 8 | 420 | 40 blast, splash r40, per 2.0 s, an arc from the kite; Burn 15% per s for 3 s; 20 to bases | 210, min 60, ground | 50, large | **Burn** | Two men winch a great kite from a cart; the lookout in its frame lobs fire pots behind shields; burning troops heal half |
 | 18 | **Lineage Reciter** (`lineage_reciter`) | E skirmisher | 200, 4.0 s, 8 | 760 | 44 slash per 0.9 s, Focus (+30% a hit, up to ×2.5, reset 2 s); armored first | 18 | 75, medium | **Focus** | An old-school warrior who still declares his name and lineage, as in the old war tales, at the armored foe he picks, and keeps cutting that one |
 | 19 | **Castle Lord** (`castle_lord`) | L heavy | 350, 7.0 s, 14 | 1,700 | 95 pierce per 1.5 s, single target | 22 | 55, huge | **Overrun** | A lord on a big native horse (the native breed's short legs, big head and heavy mane, scaled up; never the Destrier's build), a head taller than the Stirrup Spear's, his signal baton raised: small and medium troops without Brace do not stop him; each he passes takes half his blow and loses its swing |
-| 20 | **Banner Taker** (`banner_taker`) | L heavy | 350, 7.0 s, 14 | 1,550 | 78 slash per 1.8 s, cleave 2 (reach 35) | 24 | 45, huge | **Rampage** | A lord in heavy armor with a long-handled blade, a heavy's height under a tall pole: each foe he fells adds its back banner to his pole: +10% damage and one more target, twice (2 → 4) |
+| 20 | **Banner Taker** (`banner_taker`) | L heavy | 350, 7.0 s, 14 | 1,500 | 72 slash per 1.9 s, cleave 3 (reach 35; phase 4e's second pass for G4, drafted as 1,550 HP, 78 per 1.8 s, cleave 2) | 24 | 45, huge | **Rampage** | A lord in heavy armor with a long-handled blade, a heavy's height under a tall pole: each foe he fells adds its back banner to his pole: +10% damage and one more target, twice (3 → 5) |
 
 **Tags.** Foot Samurai, Bamboo Bearer, Horo Rider, Pike Pair: `light bio melee ground`. Whistle Archer, Pot Lobber,
 Far Shot, Teppo Gunner: `light bio ranged ground`; Wound Doctor and Conch Signaller add `support`; Rice Steward
@@ -386,7 +386,7 @@ three, so one may fail on the measured matrix without a rename.
 | War Kite | **Burn** (1,500 bp for 3,000 ms; heals ×0.5) | shield walls and phalanxes (the pot falls behind the shield), healed pushes | **Stirrup Spear, Far Shot, Lineage Reciter** | "Its crew flies a great kite, and the lookout aboard lobs fire pots over shields: splash, and every troop hit burns for 3 s and heals half as much. Kill the crew and the kite comes down. Cannot hit air." | |
 | Lineage Reciter | **Focus** (+3,000 bp a hit, up to 25,000, reset 2 s) | Heavies and Legendaries one at a time | **Pike Pair, Teppo Gunner, Naginata Sweeper** | "Goes for armored foes first and keeps cutting the same one: each hit on it deals 30% more, up to ×2.5. A new foe or a stun starts it over." | |
 | Castle Lord | **Overrun** (`maxSize` medium, 5,000 bp, every 2 s) | squads, files of Infantry and shooters | **Naginata Sweeper, Teppo Gunner, Gate Mallet** | "Rides through small and medium troops without Brace; each he passes takes half his blow and loses its swing. Braced and large troops, forts and the base stop him." | |
-| Banner Taker | **Rampage** (1,000 bp a kill, 2 stacks, +1 target each) | squads and chaff, a broken front | **Teppo Gunner, Naginata Sweeper, Lineage Reciter** | "His long blade hits two. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." | |
+| Banner Taker | **Rampage** (1,000 bp a kill, 2 stacks, +1 target each) | squads and chaff, a broken front | **Teppo Gunner, Naginata Sweeper, Lineage Reciter** | "His long blade hits three. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." | |
 
 Two rows follow the equal-gold rule rather than the theme. The Foot Samurai is no named counter of the Stirrup Spear:
 by the count in 4.2 three samurai (150 gold) lose to one Stirrup Spear (150 gold), which keeps about 85 of its 880 HP,
@@ -1697,7 +1697,9 @@ lost in the migration.
 - **Fixed in this pass:** the Teppo Gunner was Gunpowder's Wall Gunner one age early (Rare Anti-heavy, Aimed Shot, ×3,
   the same numbers scaled): it pierces now, with no aim, and pays for pierce and air hits. As drafted it had 180 HP and a
   2.6 s reload (about 11% under the Wall Gunner's damage per second scaled to P 1.57); phase 4e's first tuning pass
-  gave it 280 HP, 55 per 2.0 s and range 200 for the lane gate (G8), paid for with range. The Stone Drop was the Pitch Cauldron
+  gave it 280 HP, 55 per 2.0 s and range 200 for the lane gate (G8), paid for with range, and the second pass 250 HP:
+  the template wins no lane match against mono Heavy, and at 200-240 HP the tier VII bot builds Teppos against the
+  Stirrup Spear and loses, so 250 is the lowest HP tried that passes both rows. The Stone Drop was the Pitch Cauldron
   scaled by P (14 → 16 per 0.5 s to four): it drops one heavy stone every 2.0 s on at most two leaders, with a 0.3 s
   stun. The Gun Loophole was the Carronade scaled by P (66 → 57 per
   2.5 s): its ball now goes on through. The Rake Hook was the Grapple Crane scaled by P (68 → 79 per 5.0 s, drag 100):
@@ -1888,7 +1890,7 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 | Pike Pair (C Infantry, squad ×2) | Reach: range 70 | Pot Lobber, Far Shot, Castle Lord |
 | Pot Lobber (C Ranged) | Lob | Stirrup Spear, Far Shot, Whistle Archer |
 | Gate Mallet (C Heavy) | Shatter | Teppo Gunner, Naginata Sweeper, Lineage Reciter |
-| Teppo Gunner (R Anti-heavy, starter; 280 HP, 55 per 2.0 s, range 200 since phase 4e) | Pierce: 2 within 60 lu; Brace, ×3; hits air | Bamboo Bearer, Foot Samurai, Whistle Archer |
+| Teppo Gunner (R Anti-heavy, starter; 250 HP, 55 per 2.0 s, range 200 since phase 4e's second pass) | Pierce: 2 within 60 lu; Brace, ×3; hits air | Bamboo Bearer, Foot Samurai, Whistle Archer |
 | Naginata Sweeper (R Anti-heavy) | Snag: slow 3,000 bp for 2 s; Brace, ×3 | Foot Samurai, Whistle Archer, Pot Lobber |
 | Wound Doctor (R Support) | Heal: 47 HP/s, two targets, 160 lu | War Kite, Far Shot, Stirrup Spear |
 | Conch Signaller (R Support) | War Cry: every 11 s, eight allies, 190 lu, +20% pace and +15% damage for 4 s | Far Shot, Province Breaker, War Kite |
@@ -1940,7 +1942,7 @@ gains `ambush` with the AI work (no live General names it). In the switch-on com
 | pike_pair | Pike Pair | C | Infantry | 50 (25 each) | 140 each | 17 / 1.2 s each | 70 | 70 | S | G | light bio melee | Pierce, Blunt. Squad ×2 (1 pop each); Reach; reach formation |
 | pot_lobber | Pot Lobber | C | Ranged | 75 | 150 | 34 splash r35 / 2.2 s | 170 | 65 | S | G | light bio ranged | Blast, arc. Lob |
 | gate_mallet | Gate Mallet | C | Heavy | 150 | 840 | 58 / 1.6 s | 20 | 55 | L | G | armored bio melee | Blunt. Shatter |
-| teppo_gunner | Teppo Gunner | R | Anti-heavy | 100 | 280 | 55 / 2.0 s (windup 50%) | 200 | 65 | M | G+A | light bio ranged | Bullet; Pierce 2 within 60 lu; ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); priority armored; Brace; starter kit |
+| teppo_gunner | Teppo Gunner | R | Anti-heavy | 100 | 250 | 55 / 2.0 s (windup 50%) | 200 | 65 | M | G+A | light bio ranged | Bullet; Pierce 2 within 60 lu; ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); priority armored; Brace; starter kit |
 | naginata_sweeper | Naginata Sweeper | R | Anti-heavy | 100 | 340 | 38 / 1.2 s | 30 | 70 | M | G | light bio melee | Slash; melee Anti-heavy mods; priority armored; Brace. Snag: hits slow 30% for 2 s |
 | wound_doctor | Wound Doctor | R | Support | 110 | 205 | 13 / 1.2 s | 150 | 65 | S | G+A | light bio support ranged | Heals 47 HP/s split between the 2 lowest-HP% allies within 160 lu; followSupport; Age Unlock Rare |
 | conch_signaller | Conch Signaller | R | Support | 110 | 205 | 13 / 1.2 s | 150 | 65 | S | G+A | light bio support ranged | War Cry every 11 s: up to 8 allies within 190 lu +20% move and +15% damage for 4 s; followSupport |
@@ -1951,7 +1953,7 @@ gains `ambush` with the AI work (no live General names it). In the switch-on com
 | war_kite | War Kite | E | Artillery | 200 | 420 | 40 splash r40 / 2.0 s (20 vs base) | 210 (min 60) | 50 | L | G | light bio ranged | Blast, arc from the kite; Burn 15% a second for 3 s, heals ×0.5; the ground crew carries the HP bar and the ring |
 | lineage_reciter | Lineage Reciter | E | Skirmisher | 200 | 760 | 44 / 0.9 s | 18 | 75 | M | G | armored bio melee | Slash; priority armored. Focus: +30% a hit on the same target, up to ×2.5, reset 2 s |
 | castle_lord | Castle Lord | L | Heavy | 350 | 1,700 | 95 / 1.5 s | 22 | 55 | H | G | armored bio melee legendary | Pierce. Overrun: small and medium troops without Brace do not stop him; each he passes takes 50% of his blow (once per 2 s) and loses its windup |
-| banner_taker | Banner Taker | L | Heavy | 350 | 1,550 | 78 / 1.8 s, cleave 2 (reach 35) | 24 | 45 | H | G | armored bio melee legendary | Slash. Rampage: each kill +10% damage and +1 cleave target, two stacks (2 → 4) |
+| banner_taker | Banner Taker | L | Heavy | 350 | 1,500 | 72 / 1.9 s, cleave 3 (reach 35) | 24 | 45 | H | G | armored bio melee legendary | Slash. Rampage: each kill +10% damage and +1 cleave target, two stacks (3 → 5) |
 
 Hidden: `rice_porter` (Rice Porter, the Rice Steward's summon: 120 HP, 12 / 1.0 s blunt, range 24, speed 70, small,
 `light bio melee`, cost 0, no pop, no bounty, always marches, `aiValue` 18) and `ashigaru_levy` (Levy Recruit, the

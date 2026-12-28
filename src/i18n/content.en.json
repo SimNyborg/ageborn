@@ -1137,7 +1137,7 @@
     },
     "banner_taker": {
       "name": "Banner Taker",
-      "sig": { "desc": "His long blade hits two. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." },
+      "sig": { "desc": "His long blade hits three. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." },
       "strong": "Squads and cheap troops, and a front that is already broken.",
       "weak": "Answers that hit armor hard before his pole fills: the Teppo Gunner, the Naginata Sweeper and the Lineage Reciter."
     },
