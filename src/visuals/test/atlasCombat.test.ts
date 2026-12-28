@@ -6,7 +6,7 @@ import { Rectangle, Texture, type Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
-import { airShape, compFromStep, computeReach, deathFade, deathFallMs, deathGroundMs, deathLanding, deathOwnAir, deathStyle, deathThrowLift, DEATH_OWN_AIR_SHARE, DEATH_SETTLE_MIN_MS, HIT_TIERS, idleBody, jitterRecovery, lungeCompLu, lungeCurve, meleeTipAt, REACTION, reactionShape, recoveryScale, strikeTip, textureBox, type Reach, type ReachSheet } from '../adapters/atlasCombat';
+import { airShape, compFromStep, computeReach, deathFade, deathFallMs, deathGroundMs, deathLanding, deathOwnAir, deathStyle, deathThrowLift, DEATH_OWN_AIR_SHARE, DEATH_SETTLE_MIN_MS, HIT_TIERS, idleBody, jitterRecovery, KILL_HOP_SKID_LU, killHopDrop, killHopFold, lungeCompLu, lungeCurve, meleeTipAt, REACTION, reactionShape, recoveryScale, strikeTip, textureBox, type Reach, type ReachSheet } from '../adapters/atlasCombat';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -119,7 +119,7 @@ describe('reach and lunge from a sheet (A1)', () => {
 // The shipped sheets (the survey of all 167 is in the Phase A report; these pin a few known values)
 
 /** The pinned sheets' JSON (core and extras), read as text. */
-const SHEETS = import.meta.glob<string>('/public/art/units/{stone/bonker,medieval/footman,stone/woolly_rhino,modern/rifleman,medieval/herald,medieval/alchemist,modern/combat_medic,medieval/war_hound}{,.x}.json', { query: '?raw', import: 'default', eager: true });
+const SHEETS = import.meta.glob<string>('/public/art/units/{stone/bonker,medieval/footman,stone/woolly_rhino,modern/rifleman,medieval/herald,medieval/alchemist,modern/combat_medic,medieval/war_hound,medieval/friar}{,.x}.json', { query: '?raw', import: 'default', eager: true });
 
 interface SheetJson {
   frames: Record<string, { spriteSourceSize: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; anchor?: { x: number; y: number } }>;
@@ -902,6 +902,131 @@ describe('the death throw starts at the fall (WP4 request death-fling-lift)', ()
     expect(body(l).y).toBeCloseTo(0, 6);
     l.update(FALL - 200 + (LAND - FALL) / 2);
     expect(body(l).y).toBeCloseTo(-10, 1);
+  });
+});
+
+describe('a body that dies under its hop (WP4 kill hop)', () => {
+  it('folds the arc by where it is: a skid before it leaves the ground, a drop from rest while rising, unchanged past the top', () => {
+    expect(killHopFold(0, 12, 220)).toEqual({ mode: 'skid' });
+    // 4 v (1 - v) of 12 lu stays under the skid height for the first frame or so of the arc
+    expect(killHopFold(0.01, 12, 220)).toEqual({ mode: 'skid' });
+    expect(12 * 4 * 0.01 * 0.99).toBeLessThan(KILL_HOP_SKID_LU);
+    // 50 ms into a 220 ms, 12 lu hop: 8.43 lu up and rising; from rest there, the arc's gravity lands it in 92 ms
+    const f = killHopFold(50 / 220, 12, 220);
+    expect(f.mode).toBe('drop');
+    if (f.mode === 'drop') {
+      expect(f.fromLu).toBeCloseTo(12 * 4 * (50 / 220) * (170 / 220), 6);
+      expect(f.ms).toBeCloseTo(220 * Math.sqrt(f.fromLu / 48), 6);
+      expect(f.ms).toBeLessThan(220 - 50);
+    }
+    expect(killHopFold(0.5, 12, 220)).toEqual({ mode: 'keep' });
+    expect(killHopFold(0.8, 12, 220)).toEqual({ mode: 'keep' });
+    // a hop of no height, or nonsense, is a skid
+    expect(killHopFold(0.3, 0, 220)).toEqual({ mode: 'skid' });
+    expect(killHopFold(Number.NaN, 12, 220)).toEqual({ mode: 'skid' });
+    // the drop: a gravity fall from rest (its height only goes down), the turn eased
+    expect(killHopDrop(0)).toEqual({ lift: 1, turn: 0 });
+    expect(killHopDrop(1)).toEqual({ lift: 0, turn: 1 });
+    expect(killHopDrop(0.5).lift).toBeCloseTo(0.75, 6);
+    let last = 1;
+    for (let w = 0; w <= 1; w += 0.05) {
+      expect(killHopDrop(w).lift).toBeLessThanOrEqual(last);
+      last = killHopDrop(w).lift;
+    }
+  });
+
+  const standing = (): Dying => {
+    const v = view(fixture()) as unknown as Dying;
+    v.setPose(pose(0));
+    v.play('idle', { loop: true });
+    v.update(16);
+    return v;
+  };
+
+  it('a killing knockback (the hop and the death in one frame) never lifts the body: no backflip, no stretch, no landing squash; the lean stays', () => {
+    const v = standing();
+    let landed = 0;
+    v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: true, onLand: () => landed++ });
+    v.dieWith({ dir: 1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600 });
+    let lean = 0;
+    for (let t = 0; t < 260; t += 10) {
+      v.update(10);
+      expect(body(v).y).toBeCloseTo(0, 6);
+      // the knockback's lean back (a light body: 14 degrees at most), never a turn
+      expect(Math.abs(body(v).rotation)).toBeLessThanOrEqual((14 * Math.PI) / 180 + 1e-6);
+      expect(Math.abs(body(v).scale.y)).toBeLessThanOrEqual(Math.abs(body(v).scale.x) + 1e-6);
+      lean = Math.min(lean, body(v).rotation);
+    }
+    expect(lean).toBeLessThan(-0.1);
+    // the arc still ends (the battle view's landing beat, which skips a dying body)
+    expect(landed).toBe(1);
+  });
+
+  it('a body killed while rising stops rising and falls from there with the arc\'s gravity, upright again as it lands', () => {
+    const v = standing();
+    v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: true });
+    v.update(50);
+    const y0 = body(v).y;
+    expect(y0).toBeLessThan(-8);
+    v.dieWith({ dir: 1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600 });
+    const dropMs = 220 * Math.sqrt(-y0 / 48);
+    let prevY = y0;
+    for (let t = 0; t < dropMs - 10; t += 10) {
+      v.update(10);
+      // never higher than where it died, and always coming down
+      expect(body(v).y).toBeGreaterThanOrEqual(prevY - 1e-6);
+      prevY = body(v).y;
+    }
+    v.update(20);
+    expect(body(v).y).toBeCloseTo(0, 6);
+    // the backflip, under its half when it died, turned back: upright on the ground, with the landing squash
+    expect(Math.abs(body(v).rotation)).toBeLessThan(1e-6);
+    expect(Math.abs(body(v).scale.y)).toBeLessThan(Math.abs(body(v).scale.x));
+  });
+
+  it('a body killed past the top of its arc falls on as it was; a live hop is unchanged', () => {
+    const live = standing();
+    const dead = standing();
+    for (const v of [live, dead]) {
+      v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: false });
+      v.update(130);
+    }
+    dead.dieWith({ dir: 1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600 });
+    for (let t = 0; t < 80; t += 10) {
+      live.update(10);
+      dead.update(10);
+      expect(body(dead).y).toBeCloseTo(body(live).y, 6);
+    }
+  });
+
+  it('Reduce motion folds the halved hop the same way', () => {
+    const v = standing();
+    v.setMotion({ reduce: true, lite: false });
+    v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: true });
+    v.dieWith({ dir: 1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600 });
+    for (let t = 0; t < 240; t += 10) {
+      v.update(10);
+      expect(body(v).y).toBeCloseTo(0, 6);
+    }
+  });
+
+  it('the shipped Herald and Friar, killed by a knockback, stand on the ground through their stagger', () => {
+    for (const path of ['medieval/herald', 'medieval/friar']) {
+      const d = dieOf(path);
+      // a killing blow throws a light body: its clip runs at 1.15x, and the throw itself starts at the fall step
+      const fallAt = deathFallMs(d.steps, d.ground, d.meta) / 1.15;
+      expect(fallAt, path).toBeGreaterThan(100);
+      const v = view(d.s as unknown as AtlasData) as unknown as Dying;
+      v.setPose(pose(0));
+      v.play('idle', { loop: true });
+      v.update(16);
+      v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: true });
+      v.dieWith({ dir: 1, tier: 'kill', heavy: false, lieMs: 2000, fadeMs: 600 });
+      for (let t = 16; t < fallAt; t += 16) {
+        v.update(16);
+        expect(body(v).y, path).toBeGreaterThan(-0.5);
+      }
+    }
   });
 });
 

@@ -203,7 +203,8 @@ interface UnitEntry {
   /** The tick its last melee swing landed or will land (the sim clears it after the blow): mirror exchanges (A1). */
   impactTick: number;
   /** A2: a sim knockback drawn over `ms` (the jump `dx` lu, the tick it happened, game ms since). */
-  kb: { tick: number; dx: number; t: number; ms: number } | null;
+  /** A2: a knockback's jump being drawn; `toX`: where the sim put the unit (lu), for a body that dies in that tick. */
+  kb: { tick: number; dx: number; t: number; ms: number; toX: number } | null;
   /**
    * A4: the slide of a falling body along the killing blow (lu, signed world x) and its time; it also settles `dy` lu
    * back in depth from the row `y0` it fell in (review A, N7: the winner walking on passes in front of the body).
@@ -2675,7 +2676,11 @@ export class BattleView {
         e.loopClip = null;
         e.bar.shown = false;
         // a knockback still in flight finishes its travel under the falling body (it used to pop by what was left of the
-        // jump, up to about 20 lu, review A N2); the hop's arc lands on its own
+        // jump, up to about 20 lu, review A N2). WP4 kill hop: a body killed in its knockback's own tick is compacted out of
+        // the sim before the view ever takes it at its new x (`syncUnits`), so it is taken there now: the eased jump then
+        // draws it from where it stood (it jumped back toward its killer by the whole knockback and travelled to where it
+        // had stood). Its view folds the hop into the death (`dieWith`): no corpse riding the arc up upright.
+        if (e.kb && e.kb.tick === this.sim.state.tick) e.x = e.kb.toX;
         this.dropAura(e);
         const cv = e.view as UnitView & CombatView & ExtentView;
         if (!e.fort && a.dir !== undefined && typeof cv.dieWith === 'function') {
@@ -2721,12 +2726,12 @@ export class BattleView {
         const slide = this.mapper.sig.shoved.has(a.id);
         const lift = slide ? SHOVE_SLIDE_LIFT_LU : Math.max(k.minLu, Math.min(k.maxLu, Math.abs(a.dx) * k.share));
         if (typeof cv.airborne === 'function') {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
           const size = bodySizeOf(e.def);
           const dir: 1 | -1 = a.dx < 0 ? -1 : 1;
           cv.airborne({ ms: a.ms, liftLu: lift, kind: 'knockback', tumble: !slide && size === 's' && Math.abs(a.dx) >= 20, onLand: () => this.landed(e.id, `knock.land.${size}`, dir) });
         } else if (Math.abs(a.dx) > KNOCK_LOCK_LU) {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
         }
         return;
       }
@@ -3073,6 +3078,15 @@ export class BattleView {
    * A4: a falling body touched the ground (U's `dieWith` `onLand`): the landing beat of its size from the feel
    * config (`death.land.s` / `.m` / `.l`: dust, the thud, a kick for heavy bodies), at its drawn feet.
    */
+  /**
+   * WP4 kill hop: where a knockback put the unit (lu): its sim x now, or, once a death in the same tick has compacted it
+   * out of the sim, where it was drawn from plus the jump.
+   */
+  private knockToX(e: UnitEntry, dx: number): number {
+    const u = this.sim.state.units.find((v) => v.id === e.id);
+    return u ? u.x / MILLI_LU : e.x + dx;
+  }
+
   private bodyLanded(id: number, size: BodySize, dir: 1 | -1): void {
     const e = this.units.get(id);
     if (!e || this.gone) return;
