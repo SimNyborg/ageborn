@@ -1,0 +1,57 @@
+"""A27-CONFIRM-B: compare base and after per-card rows (per-seed pair scores). Usage: python3 analyse.py base.json after.json out.json"""
+import json, math, sys
+
+Z = 1.959963984540054
+SMOKE = {  # from docs/reports/cloud-a2-7-retarget.md (win rate %, base -> after; verdict at smoke)
+    'mammoth_matriarch': (36.4, 47.5), 'squire_pair': (44.5, 52.3), 'antimatter_rifler': (54.0, 46.8),
+    'greatsword_knight': (55.0, 47.9), 'charybdis': (48.5, 55.5), 'elk_chieftain': (41.9, 48.6),
+    'rhodian_slingers': (49.5, 56.0), 'discus_thrower': (50.9, 57.4),
+}
+
+def mean(xs): return sum(xs) / len(xs)
+def sd(xs):
+    m = mean(xs); return math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))
+def est(xs, centre=0.0):
+    v = (mean(xs) - centre) * 100; se = sd(xs) / math.sqrt(len(xs)) * 100
+    return {'value': v, 'lo': v - Z * se, 'hi': v + Z * se, 'n': len(xs)}
+
+b, a = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+out = {'base': {k: b[k] for k in ('contentHash', 'params', 'crashed', 'botSource')}, 'after': {k: a[k] for k in ('contentHash', 'params', 'crashed', 'botSource')}, 'cards': []}
+for cb in b['cards']:
+    ca = next(c for c in a['cards'] if c['card'] == cb['card'])
+    assert cb['seeds'] == ca['seeds'], cb['card']
+    sb, sa = dict(zip(cb['seeds'], cb['pairScores'])), dict(zip(ca['seeds'], ca['pairScores']))
+    seeds = cb['seeds']
+    def window(lo, hi):
+        ss = [s for s in seeds if lo <= s <= hi]
+        if len(ss) < 2: return None
+        xb, xa = [sb[s] for s in ss], [sa[s] for s in ss]
+        d = [sa[s] - sb[s] for s in ss]
+        eb, ea = est(xb, 0.5), est(xa, 0.5)
+        unp_se = math.sqrt(((eb['hi'] - eb['lo']) / (2 * Z)) ** 2 + ((ea['hi'] - ea['lo']) / (2 * Z)) ** 2)
+        diff = est(d)
+        corr = None
+        if sd(xb) > 0 and sd(xa) > 0:
+            mb, ma = mean(xb), mean(xa)
+            corr = sum((x - mb) * (y - ma) for x, y in zip(xb, xa)) / ((len(ss) - 1) * sd(xb) * sd(xa))
+        return {
+            'seeds': [ss[0], ss[-1]], 'matchesPerSide': 2 * len(ss),
+            'baseWinPct': mean(xb) * 100, 'afterWinPct': mean(xa) * 100,
+            'baseDelta': eb, 'afterDelta': ea,
+            'diffPaired': diff, 'diffUnpaired': {'value': diff['value'], 'lo': diff['value'] - Z * unp_se, 'hi': diff['value'] + Z * unp_se},
+            'seedCorrelation': corr,
+        }
+    out['cards'].append({
+        'card': cb['card'], 'age': cb['age'], 'replaces': cb['replaces'],
+        'smokeReport': {'base': SMOKE[cb['card']][0], 'after': SMOKE[cb['card']][1]},
+        'smokeRepro': window(1, 200), 'full': window(1, 1000), 'fresh': window(201, 1000),
+        'toolWinPct': {'base': cb['winRatePct'], 'after': ca['winRatePct']}, 'toolDelta': {'base': cb['delta'], 'after': ca['delta']},
+    })
+json.dump(out, open(sys.argv[3], 'w'), indent=1)
+
+f = lambda e: f"{e['value']:+.1f} [{e['lo']:+.1f}, {e['hi']:+.1f}]"
+for c in out['cards']:
+    s, F, fr = c['smokeRepro'], c['full'], c['fresh']
+    print(f"{c['card']:18} smoke(report) {c['smokeReport']['base']:.1f}->{c['smokeReport']['after']:.1f} | repro {s['baseWinPct']:.1f}->{s['afterWinPct']:.1f}"
+          f" | full {F['baseWinPct']:.1f}->{F['afterWinPct']:.1f} base {f(F['baseDelta'])} after {f(F['afterDelta'])} diff {f(F['diffPaired'])} unp {f(F['diffUnpaired'])} r={F['seedCorrelation']:.2f}"
+          + (f" | fresh diff {f(fr['diffPaired'])}" if fr else ''))

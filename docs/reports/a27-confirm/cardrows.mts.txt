@@ -1,0 +1,79 @@
+/**
+ * Scratch driver (A27-CONFIRM-B): runs the balance tool's per-card rows through the tool's own library
+ * (balanceDefaults, selectTests, balanceJobs, runJobs, playedResults, pairedDelta) and also dumps the per-seed pair
+ * scores, so base and after can be compared seed by seed. It changes nothing in the repository.
+ *
+ * Usage (cwd = a worktree): npx tsx <this file> <worktree> <out.json> <cards,comma> <pairs> <seed> <workers>
+ */
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const [wt, out, cardsArg, pairsArg, seedArg, workersArg] = process.argv.slice(2);
+if (!wt || !out || !cardsArg || !pairsArg || !seedArg || !workersArg) throw new Error('usage: cardrows.ts <worktree> <out.json> <cards> <pairs> <seed> <workers>');
+const imp = (p: string) => import(path.join(wt, p));
+
+const bal = await imp('tools/balance.ts');
+const jobsLib = await imp('tools/lib/jobs.ts');
+const runner = await imp('tools/lib/runner.ts');
+const stats = await imp('tools/lib/stats.ts');
+const { content } = await imp('src/content/index.ts');
+
+const cards = cardsArg.split(',');
+const o = {
+  ...bal.balanceDefaults('full'),
+  cards,
+  pairsPerCard: Number(pairsArg),
+  seed: Number(seedArg),
+  mirror: false,
+  scenarios: false,
+  deck: 5,
+  workers: Number(workersArg),
+};
+const tests = bal.selectTests(content, cards, 5);
+const jobs = bal.balanceJobs(content, o, tests);
+if (jobs.some((j: { tag: string }) => !j.tag.startsWith('card.'))) throw new Error('unexpected non-card job (situational row?)');
+const started = Date.now();
+const run = await runner.runJobs(jobs, { workers: o.workers, onProgress: runner.progressPrinter(path.basename(out)) });
+const played = jobsLib.playedResults(run.results);
+const crashed = run.results.length - played.length;
+
+const rows = tests.map((t: { card: string; age: string; replaces: string; inBaseline: boolean }) => {
+  const rs = played.filter((r: { tag: string }) => r.tag === `card.${t.card}`);
+  const bySeed = new Map<number, number[]>();
+  let wins = 0;
+  for (const r of rs) {
+    const m = r.summary;
+    const score = m.winner === null ? 0.5 : m.winner === r.subject ? 1 : 0;
+    wins += score;
+    const l = bySeed.get(m.seed) ?? [];
+    l.push(score);
+    bySeed.set(m.seed, l);
+  }
+  const seeds = [...bySeed.keys()].sort((a, b) => a - b);
+  const pairs = seeds.map((s) => (bySeed.get(s) as number[]).reduce((a, b) => a + b, 0) / (bySeed.get(s) as number[]).length);
+  const toolPairs = bal.pairScores(rs);
+  if (JSON.stringify(toolPairs) !== JSON.stringify(pairs)) throw new Error(`pair scores differ from the tool's for ${t.card}`);
+  return {
+    card: t.card,
+    age: t.age,
+    replaces: t.replaces,
+    inBaseline: t.inBaseline,
+    matches: rs.length,
+    winRatePct: (wins * 100) / rs.length,
+    delta: stats.pairedDelta(pairs),
+    seeds,
+    pairScores: pairs,
+  };
+});
+
+writeFileSync(out, JSON.stringify({
+  tool: 'balance (per-card rows via runBalance internals)',
+  worktree: wt,
+  contentHash: content.hash,
+  params: { mode: 'full', pairsPerCard: o.pairsPerCard, matchesPerCard: o.pairsPerCard * 2, seed: o.seed, tier: o.tier, level: o.level, deck: 5, bound: o.bound, workers: o.workers },
+  botSource: run.botSource,
+  crashed,
+  durationMs: Date.now() - started,
+  cards: rows,
+}, null, 1));
+console.log(`wrote ${out}: ${rows.map((r: { card: string; winRatePct: number }) => `${r.card} ${r.winRatePct.toFixed(1)}`).join(', ')}; crashed ${crashed}`);
