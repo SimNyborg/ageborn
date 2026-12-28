@@ -183,4 +183,7 @@ Verification (round 2):
   `tools/retargetReduel.ts` and `tools/retargetSides.ts`, which arrive unchanged from `main-ipy06f` (this branch
   differs from it only in my files); not mine to fix, flagged for the orchestrator.
 
-READY FOR REVIEW 009e3334 (round 2: the work, two merges of origin/main-ipy06f and the verification; this report line is the commit on top)
+- A third merge (`src/ai`, `src/content`, one sig line in `content.en.json`; no card name changed): lint and build
+  clean, the same 4 `tools/retarget*` type errors only, vitest on `src/ai src/content src/i18n src/ui/screens
+  tests/integrity` 151 files, 2646 tests passed; `short-phones` 20 passed.
+
