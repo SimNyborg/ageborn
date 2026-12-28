@@ -151,4 +151,4 @@ Retreat confirm; ranked HUD, wheel, menu, the speeds, waiting, 1.5x tag, Council
    at 1. At 2, match 1 has 3 controls (see `match1-stance-from-2_phone.png`); it then needs the seven test updates
    named in the constant's comment and one narrator line.
 
-READY FOR REVIEW COMMIT_SHA
+READY FOR REVIEW 96bba0d0
