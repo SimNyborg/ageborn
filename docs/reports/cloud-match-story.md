@@ -208,3 +208,5 @@ None open. Round 1 answered both (option (b); the rope line as a fact).
   the real-match test against `DefeatCauseTracker` fed the same events; the model has no cause field, and its header
   says why. Mutants checked by hand, each reverted: the decisive bound dropped (red), the other seat observed (red), the
   two sides' rope facts swapped (red).
+
+READY FOR REVIEW 194fb7e9
