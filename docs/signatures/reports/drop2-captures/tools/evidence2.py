@@ -1,0 +1,13 @@
+exec(open('evidence.py').read().split("C='caps/'")[0])
+def frame_sweep(name,src,sweep,cap):
+    im=Image.open(src).resize((844,390),Image.LANCZOS); lab(im,cap)
+    s=Image.open(sweep); s=s.resize((int(s.width*390/s.height),390),Image.LANCZOS); lab(s,'beat frames, zoom')
+    W=Image.new('RGB',(844+6+s.width,390),(20,20,24)); W.paste(im,(0,0)); W.paste(s,(850,0))
+    W.save(f'{OUT}/{name}.webp',quality=68); print(name,os.path.getsize(f'{OUT}/{name}.webp')//1024,'KB')
+C='caps/'; Z=(232,165,380,140)
+frame_sweep('art-burn',C+'burn-dev-844-normal.png','crops/burnsweep.jpg','Burn, dev 844x390')
+frame_sweep('art-focus',C+'focus-dev-844-normal.png','crops/focussweep.jpg','Focus, dev 844x390')
+frame_sweep('art-tunnel-gate',C+'tunnelMine-dev-844-normal.png','crops/tmsweep.jpg','Tunnel at your gate, dev 844x390')
+frame_zoom('art-backstep',C+'backstep-dev-844-normal.png',Z,'Backstep, dev 844x390, t 13.8 s')
+frame_zoom('art-square',C+'square-dev-844-normal.png',Z,'Square, dev 844x390, t 41.85 s')
+frame_zoom('art-rampage',C+'rampage-dev-844-normal.png',Z,'Rampage, dev 844x390, t 72.15 s')
