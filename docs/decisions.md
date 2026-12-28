@@ -7765,6 +7765,15 @@ showed Watch replay, Next battle, Home and Open capsule, and its summary chips w
   NEW tag moves from #ff6a3d to #cf3f17 so its white label reaches 4.8:1 (it was 2.8:1).
 - **No rule, economy or save change**; the Sundial's claim and every reward are as before.
 
+### Orchestrator, 2026-12-28: a 30 s default test timeout
+
+CI's unit run went red twice in one night (9df68050: the shogun bait info test; 4acc4b59: `paths.test.ts`'s Council III
+determinism run and `foundPlayer.test.ts`'s arena plans) with no code fault: tests that play whole matches take 1-3 s on
+a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for the paths run). Fixing one test at a
+time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
+fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
+unchanged.
+
 ## Item 61 P1: first battle, HUD and Pause with fewer buttons (I61-P1, 2026-12-28)
 
 - **The stance in match 1 or 2 is an owner decision** (finding 2). `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts`

@@ -1,0 +1,78 @@
+"""Every age, every marked unit, every spot, every clip in the marks bundle: the mark root's gap (lu) to the body's
+opaque pixels on the unit's HD frame (core, extras and pose sheets; the _team layer unioned in), frame index clamped
+like frameAt. Frames where the runtime hides the mark (vis <= 35, alpha = (vis-35)/45) are skipped and counted.
+Output: one JSON line per unit/spot/clip with per-frame gaps; a summary of anything above the threshold."""
+import json, sys, os, glob
+import numpy as np
+from PIL import Image
+root = sys.argv[1]
+AGES = (sys.argv[2] if len(sys.argv) > 2 else "stone,bronze,medieval,gunpowder,industrial,modern,future,cosmic").split(",")
+out = open(sys.argv[3], "w") if len(sys.argv) > 3 else sys.stdout
+for age in AGES:
+    M = json.load(open(f"{root}/public/art/marks/{age}.json"))["units"]
+    for unit, md in sorted(M.items()):
+        base = f"{root}/public/art/units/{age}/{unit}"
+        paths = [p for p in [f"{base}.hd.json", f"{base}.x.hd.json"] if os.path.exists(p)]
+        paths += sorted(glob.glob(f"{base}.sig*.x.hd.json"))
+        sheets = []
+        for p in paths:
+            j = json.load(open(p)); sheets.append((p, j, None))
+        imgs = {}
+        def img(i):
+            if i not in imgs:
+                imgs[i] = Image.open(sheets[i][0][:-5] + ".png").convert("RGBA")
+            return imgs[i]
+        def find_anim(name):
+            for i, (p, j, _) in enumerate(sheets):
+                if name in j["animations"]:
+                    return i
+            return None
+        cache = {}
+        def mask(i, nm):
+            key = (i, nm)
+            if key in cache: return cache[key]
+            j = sheets[i][1]
+            f = j["frames"].get(nm)
+            if f is None:
+                for k, (p2, j2, _) in enumerate(sheets):
+                    if nm in j2["frames"]:
+                        i, j, f = k, j2, j2["frames"][nm]; break
+            rr = f["frame"]; s = f["spriteSourceSize"]; ss = f["sourceSize"]
+            c = np.zeros((ss["h"], ss["w"]), bool)
+            c[s["y"]:s["y"] + rr["h"], s["x"]:s["x"] + rr["w"]] = np.array(img(i).crop((rr["x"], rr["y"], rr["x"] + rr["w"], rr["y"] + rr["h"])).getchannel("A")) > 128
+            cache[key] = c
+            return c
+        for clip, spots in md["clips"].items():
+            si = find_anim(clip)
+            if si is None:
+                print(json.dumps({"age": age, "unit": unit, "clip": clip, "err": "no sheet anim"}), file=out); continue
+            j = sheets[si][1]
+            meta = j["meta"]["ageborn"]; ppl = meta["pxPerLu"]; fx0, fy0 = meta["feetPx"]
+            # the runtime indexes a clip's marks by unique frame: uf = meta.clips[clip].sequence[step] (atlas.ts)
+            seq = meta.get("clips", {}).get(clip, {}).get("sequence") or list(range(len(j["animations"][clip])))
+            anim = j["animations"][clip]; tanim = j["animations"].get(clip + "_team", [])
+            first = {}
+            for st, k in enumerate(seq):
+                first.setdefault(k, st)
+            ks = sorted(first)
+            names = [anim[first[k]] for k in ks]
+            tnames = [tanim[first[k]] for k in ks] if len(tanim) == len(anim) else []
+            for spot, rows in spots.items():
+                gaps = []; hidden = 0
+                for i, nm in enumerate(names):
+                    r = rows[min(ks[i], len(rows) - 1)]
+                    x, y, vis = r[0], r[1], r[4]
+                    if vis <= 36:
+                        gaps.append(None); hidden += 1; continue
+                    A = mask(si, nm)
+                    if i < len(tnames):
+                        A = A | mask(si, tnames[i])
+                    sx = fx0 + x * ppl; sy = fy0 - y * ppl
+                    ix, iy = int(round(sx)), int(round(sy))
+                    inside = 0 <= iy < A.shape[0] and 0 <= ix < A.shape[1] and A[iy, ix]
+                    if inside: gaps.append(0.0); continue
+                    ys, xs = np.nonzero(A)
+                    gaps.append(round(float(np.sqrt((xs - sx) ** 2 + (ys - sy) ** 2).min() / ppl), 2) if len(xs) else 99)
+                print(json.dumps({"age": age, "unit": unit, "clip": clip, "spot": spot, "n": len(names), "rows": len(rows),
+                                  "hidden": hidden, "gaps": gaps}), file=out)
+        out.flush()

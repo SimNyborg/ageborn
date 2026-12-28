@@ -1736,3 +1736,76 @@ Push 37 (origin/merge15 1d40edf7; code a236d188, decisions ee4cc9d7) builds push
 
 ### Orchestrator note (2026-12-28): CI timeout fixed on main
 CI's check job failed on main-ipy06f 9df68050: `tools/test/shogunProxies.test.ts` "reports it as an info row beside the G5 rows, and only on a --shogun run" (push 37) timed out at vitest's default 5 s, because it runs the bait check at 20 seeds plus the bait window. Local runs pass `--testTimeout=120000`, CI does not. The orchestrator gave that test `120_000` as its timeout on main; merge it with main. From push 38 on, give every test that runs sims or sweeps an explicit timeout as the other tools tests do, and run `npx vitest run tools/test` once without `--testTimeout` before you push.
+
+## merge15 push 38 (3b6f61b9): FIX (tools and tests only), not merged (orchestrator, 2026-12-28)
+
+Review: the local workflow's verdict, copied here. Live play is unchanged; push 39's part 1 gates merging merge15 into main.
+
+
+**Summary.** Live play does not move, and every gate is green. Both reviews ran their own seeds and found the non-Samurai batches identical to base: 96 of 96 AI-vs-AI matches in each, plus 16 of 16 Full War matches with Paratroopers and Warp Strike. The 9 content hashes, goldens 01-18, sig3c-first-cut and SIM_VERSION 10.0.0 are unchanged. Both tsc configs, eslint, vitest (3,184 passed), tools/test without `--testTimeout` (600 passed) and the e2e determinism spec all pass. A tripwire run shows that no live General, tier or plan reaches a changed branch. The rulings are built: the bait train is off by default, the switch reproduces push 37 (168 of 168), and the firing rows, strength rows, the 4.8 rewrite and the War Path re-read are all in.
+It is FIX for tool and test reasons only, which the FIX rule names:
+- the new firing-row bar can pass vacuously;
+- the endings column that ruling 4 asked for is untested and does not add up;
+- the reference-arm fix still crashes on Samurai levels.
+No src behaviour and no live number needs to change. Main has moved to 2dd8521e (a 30 s default test timeout and A2.7 feedback). That move touches no AI, sim, content or tools path, and merge-tree still conflicts only in docs/decisions.md.
+
+### Findings
+1. **FIX: the firing-row bar passes when the rule never fires.** `cutBaitChecks` (tools/signatures/cutBaitRows.ts:110-130) compares the on cell with the off cell and never looks at episodes. When the bait never fires, on equals off, so the row reads "bar met" (at mono_draw V the cap is off itself). The rulings reviewer showed this twice:
+   - with `CUT_BAIT_ROW_DECK = 5`, all 8 cells read "met" at 0.00 episodes;
+   - with `first-cut-bait` removed from `parseRules`' tierOff list, all 8 cells read "met", and all 470 src/ai tests and the rows test stay green.
+   Nothing pins the wiring from rule name to tier flag, for either rule (W-a, W-b).
+2. **FIX: the endings tally is untested.** Both reviews found this on their own. These mutations each leave every test green:
+   - U-a: `cutBaitEnd` (firstCut.ts:123) reports drawn as wait;
+   - U-b and U-c: the `cutTally` counts at brain.ts:2104 and 2120 are removed;
+   - U-d: `playJob` drops `summary.cutBait`.
+   The rows test only feeds made-up summaries.
+3. **FIX (text): the endings do not add up to the episodes, and 4.8 gives the wrong reason.** The gap comes from episodes cut short at brain.ts:1076 (the urgent, siege, all-in and age-uncertain branch). It does not come from episodes still open at match end: 0 were open when measured. In the builder's 200-match rows the gap is 3-30 a cell, for example 1,330 episodes against 1,300 endings for mono_draw at V.
+4. **FIX: `refFormatOf` still crashes on a level the reference lacks.** The fallback is the level's own format. On the w1.shogun levels the live arm fails with "unknown format w1.shogun" (12 of 12), so the crash gate fails. The test pins the fallback with w4.stone, which the reference happens to have.
+5. **Minor text.**
+   - The decisions entry and the report say "the AI changes need drawOn(book)". The `first-cut-off` changes are switched by the rule. They do nothing without Draw troops only because ready samples and `plainDropValue` exist only for draw units.
+   - The mono_draw V target prints "on ≤ off points".
+   - The doc comment at brain.ts:2098 still names `cutBaitOver`.
+6. **Nit.**
+   - `!t.cutHints` and `t.cutHints ? …` read a missing field as off; use `=== false`.
+   - Under `first-cut-off`, `floorCounterPlan` (brain.ts:269) keeps the ready flag. It is reachable only with `floor-counter` or once DEPTH_B goes live.
+7. **Info.**
+   - Live bots now run some shared code paths: the cutHints check, the empty spread in powerCtx, the `plainDrops` conditional in paradrop scoring, the `cutTally` allocation and the new tier-row key. They change no outcome (the tripwire runs were 96 of 96 and 16 of 16), so they are accepted.
+   - The builder's parity base was 9df68050, but both reviews ran on the current main.
+   - The report does not say tools/test ran without `--testTimeout`. The gates reviewer ran it, and it passes.
+
+### Rulings for push 39
+- **Q1, keep the Bearers?** Yes, "add none" stands. Angler's plan has no big hitter, so the rule can never fire for her. The rule is off at every tier, and ruling 6 describes both plans as they stand, so no plan edit and no sh2/sh3 pin change now. If the rule later passes and is turned on, that push must keep Ada & Ivo the only teacher: gate the rule to the teacher, or swap Moss's Bearer (WP Hard and up would fire).
+- **Q2, do the gain, firing and strength rows stay reported until A2.7?** Confirmed. A2.7 is not on main (a2-7-retarget is at round 1 FIX). Fixes (a)-(d) below must land first, or the bar can read "met" without testing anything.
+- **Push 39, in this order (live stays byte-identical):**
+  0. Merge origin/main-ipy06f (2dd8521e or later), with main's block first in docs/decisions.md. Run `npx vitest run tools/test` once without `--testTimeout`. Any new test that plays matches gets an explicit timeout.
+  1. **Fixes. These gate merge15's merge to main.** Push them as their own commit, and push them alone if part 2 is not ready.
+     - (a) `cutBaitChecks` reads "not fired" when the on cell has 0 episodes. It flags an off cell with episodes, and unequal n. Test each case.
+     - (b) Add an end-to-end test: `utilityWithRules(..., ['first-cut-bait'])` gives `cutBait` on at V and off at IV, and `['first-cut-off']` gives `cutHints` and `cutHold` false. W-a and W-b must turn it red.
+     - (c) Add tests of the `cutBaitEnd` labels, of the brain's `cutTally` on a real played match, and of `playJob`'s `summary.cutBait`. U-a to U-d must turn them red.
+     - (d) Add a fourth ending, "cut short", for brain.ts:1076. Pin that the endings add up to the episodes, and correct the 4.8 sentence.
+     - (e) `refFormatOf` skips the live arm when the reference lacks the level, instead of falling back to the level's own format. Test it with a w1.shogun level.
+     - (f) The text in finding 5, `=== false` for cutHints, and the doc comment.
+     - Optional: X6, X10, and stripping `ready` in `floorCounterPlan`.
+  2. **The rest of 4e, per rulings 7 and 9:**
+     - Bring the G4 pairs below 0.92: Stirrup Spear × Banner Taker (0.936) and Lineage Reciter × Banner Taker (0.921). Keep Castle Lord × Banner Taker apart on purpose.
+     - Bring the Teppo Gunner back to its A18.17.1 template. Then rerun the w1.shogun lane rows: mono Heavy at most 35% against tier VII, and mono Anti-heavy at least 70% against mono Heavy.
+     - Rice Steward against the Pot Lobber G2 row (front 30.4%): fix it, or bring the claim for a ruling.
+     - Run the G7 per-option power rows for the War Fan, Morning Fog and Reed Beds at 150 (each option within ±3, the slot within ±5). Reed Beds' price stays; reported only.
+     - Any sh2/sh3 hash change is re-pinned, with the reason given.
+  3. **Checks:**
+     - The non-Samurai parity batch on the final tip against current main: Short and Standard, plus Full War with the paradrop powers.
+     - The 7 non-Samurai pins, goldens 01-18, sig3c-first-cut and SIM_VERSION 10.0.0.
+     - The e2e determinism spec, both tsc configs, eslint, and vitest on src/ai, src/content, src/sim and tools/test.
+     - Show W-a, W-b and U-a to U-d red, and show the deck-5 and rule-removed runs reading "not fired".
+  4. **Not judged yet:** the bait gain bar, the firing rows and the strength rows. They wait for A2.7 on main. Then merge A2.7 into merge15, judge them, and re-read L10, the bait check, the lane rows and all 13 shifted levels, including the 10 Gunpowder levels, with the fixed reference arm.
+
+### Next step
+Send push 39 to the builder with the rulings above, and do not merge merge15 into main until push 39's fixes (part 1) pass review. Live play is unchanged in the meantime.
+
+### Added by the orchestrator
+- **From the A2.7 review (nit 5):** `counters.m15.sig2.json` and `counters.shogun.sig2.json` are now stale against the
+  merge15/Samurai hashes once A2.7 lands. When you merge A2.7 into merge15 (push 39 part 4, after A2.7 is on main),
+  regenerate them with the re-duel proof.
+- Main now sets a 30 s default vitest timeout (`vitest.config.ts`), so you do not need explicit timeouts for tests under
+  30 s; keep explicit ones for longer batch tests.
+- Commit, push to merge15 and end your report with READY FOR REVIEW (part 1 alone is fine if part 2 is not ready).
