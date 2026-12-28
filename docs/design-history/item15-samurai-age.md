@@ -145,8 +145,11 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
   11:30", Conquest's third-star time (345 s today), the Evolver and Speedrunner titles and the Lightspeed feat.
 - **War Path windows** (A18.7.2's sawtooth, region 4): L1 and L6 play `w1.shogun`; L2-L4 and L7-L9 `w2.medieval`
   (Medieval and Samurai); the Lieutenant `short.bronze` (Bronze to Samurai); the boss `w4.stone` (Stone to Samurai).
-  Next door, the Gunpowder region's two-age windows become `w2.shogun` (Samurai and Gunpowder), its Lieutenant
-  `short.medieval` and its boss `w4.bronze`; its ids, stars and crowns stay, and the War Path tool re-reads its bands.
+  Next door, the Gunpowder region's two-age windows (L2-L4, L7-L9, s1, s2) become `w2.shogun` (Samurai and
+  Gunpowder), its Lieutenant (L5) `short.medieval` and its boss (L10) `w4.bronze`. Further on, three more levels whose
+  window starts a fixed number of ages back move one age later: Industrial L5 `short.medieval` to `short.shogun`,
+  Industrial L10 `w4.bronze` to `w4.medieval`, and Modern L10 `w4.medieval` to `w4.shogun`. That is 13 levels in all
+  (`shogun.test.ts` pins the count and the one-age shift); their ids, stars and crowns stay, and the War Path tool re-reads all 13 bands.
 - **Arenas and capsules** (item 15 5.6-5.7): Arena 1 drops Stone, Bronze, Medieval and the Samurai Age; the starter kit
   drops wherever the age drops; the other cards follow `NEW_CARD_ARENA` (Commons from Arena 2, Rares 3, Epics 4,
   Legendaries 5); Arena 2's gate adds a Gunpowder Age Unlock. The capsule pool grows by 26 cards (20 troops, 6 turrets)
@@ -630,8 +633,9 @@ Same commands and public information (A7.1); every General labelled AI.
   10,000, because the troop lands ready and its first swing is a cut (Reed Beds: 50 × 1 × 2 = 100; the orchestrator's
   ruling 3 on push 35's review). Every other drop keeps value × count. The cast value is that number ×1.2 with soft
   targets in its zone (120) and half of it otherwise (60), so at 150 gold its return is 8,000 bp, under the bars of tier
-  III and up (10,000-18,000): those tiers cast it through the overrides (a hit on their base, a low base), which also
-  read 100 as `POWER_MIN_VALUE`. Reed Beds stays at 150 gold by the orchestrator's ruling 5 on push 36's review (3.3).
+  III and up (10,000-18,000): those tiers cast it through the overrides. The base-hit override needs a value of at
+  least `POWER_MIN_VALUE` (100, which Reed Beds now meets); the low-base override casts any power at any value
+  (`brain.ts`, both power passes). Reed Beds stays at 150 gold by the orchestrator's ruling 5 on push 36's review (3.3).
 - **Estimates:** a ready enemy Draw troop counts ×1.5 against the bot's melee Heavies, chargers, leapers, Epics and
   Legendaries in the counter sample (the charger's ×2 pattern); army totals keep card values, so the balance levers stay
   put.
@@ -640,40 +644,82 @@ Same commands and public information (A7.1); every General labelled AI.
   sees only the Observation, no sim events. When the bot's next Heavy, charger, leaper or Legendary would meet ready
   enemy Draw troops (`units[].ready` on the troops in front of it), it trains its bait first, picked as the bait check
   picks it (4.10, the orchestrator's ruling 3 on push 34's review: the cheapest Common melee troop with a cost and an
-  attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id), and delays that big hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3
-  s pass. With the big hitter already on the lane, it sets Hold (side-wide) with the bait already queued ahead, then
-  Charge once it saw `ready` turn false, inside the 4 s while the samurai is drawn. Tiers 0-IV never bait: their Heavies
-  are cut, which is what War Path L1 shows a new player, and L2-L9 (bots at tier II to IV) stay in their A18.7.2 bands
-  without a new bait threat; the boss (tier V) baits.
+  attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id), and delays that big
+  hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3 s pass. There is no Hold
+  for a big hitter already on the lane: the sim's Hold walks every troop of the side except levies back to the flag
+  (`movement.ts`, the stance pass), so a bait cannot walk in first, and train order is the only per-troop order a side
+  has (the orchestrator's ruling 1 on push 37's review; push 37's rows are under "As built"). Tiers 0-IV never bait:
+  their Heavies are cut, which is what War Path L1 shows a new player. **The bait train is off at every tier until it
+  passes its firing rows after the A2.7 fix** (ruling 2 on push 37's review; below).
 - **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. Tier VII
   and up prefer Hold (side-wide) while two or more enemy chargers or leapers are scouted, so their samurai stay ready for
   the charge (A18.4's "Hold, then let them come").
-- **As built (push 37, the orchestrator's ruling 6 on push 36's review; `firstCut.ts`, `brain.ts`, tier flags
-  `cutBait` V+ and `cutHold` VII+):**
+- **As built (push 37, the orchestrator's ruling 6 on push 36's review, and push 38; `firstCut.ts`, `brain.ts`, tier
+  flags `cutBait` (off; V+ under `first-cut-bait`), `cutHold` VII+ and `cutHints`):**
   - *The bait pick* reads a card's rarity (`UnitCard.common`, set only where the First Cut is in play) and also leaves
     out big hitters: the Stirrup Spear is a Common melee troop within the cut's reach, and a Heavy as its own bait gains
     nothing. Against the Foot Samurai the pick is the Bamboo Bearer (the Horo Rider is as cheap, but a raider).
   - *The train:* when the bot's best train is a big hitter while enemy Draw troops are ready, it starts an episode: the
     bait is trained at the top of the train scores, and every big hitter's train is dropped until a remembered Draw
     troop is seen drawn (alive, `ready` gone), none is ready any more, or 3 s pass. Then the rule rests 6 s.
-  - *The Hold of a big hitter already on the lane: built, measured and withdrawn.* Holding when an own big hitter had a
-    ready Draw troop within 300 lu ahead, until one was seen drawn (at most 4 s), cost the tier VII bot 45-55 points on
-    G5 rows (w1.shogun, 80 lane matches: Mono First Cut 33.0% to 88.0%, Random spam 24.0% to 71.5%, Mono Hardened
-    9.0% to 41.5%). Asking for the Charge until the stance moved, holding only with a troop of the bot's ahead of the big
-    hitter, and holding in place instead of at the flag each left Mono First Cut at 77-84%. A side-wide Hold stops the
-    bait as well as the big hitter, so the bait cannot walk in first. Not built until the orchestrator rules.
+  - *The Hold of a big hitter already on the lane: built, measured and dropped for good* (ruling 1 on push 37's
+    review). Holding when an own big hitter had a ready Draw troop within 300 lu ahead, until one was seen drawn (at
+    most 4 s), cost the tier VII bot 45-55 points on G5 rows (w1.shogun, 80 lane matches: Mono First Cut 33.0% to
+    88.0%, Random spam 24.0% to 71.5%, Mono Hardened 9.0% to 41.5%). Asking for the Charge until the stance moved,
+    holding only with a troop of the bot's ahead of the big hitter, and holding in place instead of at the flag each
+    left Mono First Cut at 77-84%. A side-wide Hold stops the bait as well as the big hitter, so the bait cannot walk in
+    first, and it froze a side that held no bait at all: a readable tell that teaches "stack samurai and the AI
+    freezes". No narrower Hold replaces it.
   - *Playing the First Cut:* VII+ asks for Hold while it fields a Draw troop (on the lane or in its tray) and two or more
     enemy chargers or leapers are scouted. The stance comes after Lady Angler's and before the shared rules, and passes
     the stance dwell like hers.
-  - *Where the bait rule fires:* only a bot whose tray holds a bait. The baseline Samurai loadout has none (the Foot
-    Samurai is the Draw troop and the Stirrup Spear a big hitter), nor have most Generals' plans; Mama Moss's and Lady
-    Angler's carry the Bamboo Bearer.
+  - *Off by default (push 38, ruling 2 on push 37's review):* `cutBait` is false at every tier; the code stays, and the
+    tools turn it on with the AI rule `first-cut-bait` (from tier V, as designed). The orchestrator's deck-7 rows on
+    push 37 showed the rule helping the player (mono_draw against tier V 40.5% to 77.0%, 6.65 episodes a match, 77% of
+    them ending on a drawn cut), and the readings held with the 3 s wait at 0: the harm is a Bearer trained in place of
+    a Spear, not the wait.
+  - *Where the bait rule would fire:* any V+ bot whose current-age tray holds a bait and a big hitter. The deck-5
+    baseline (the A2.14 yardstick) has no bait, and no bait is added to it or to any General's Samurai plan for now
+    (ruling 3). Of the plans that carry the Bamboo Bearer as a cover troop, Mama Moss's would reach the rule only on War
+    Path Hard and up (her tiers are II-IV, `personalities.ts`), and Lady Angler's never does in the age: her plan has
+    the Bearer but no big hitter. If the rule shows a gain after A2.7, its one teacher is Ada & Ivo (tiers V-VIII, the
+    "counters" personality, who already carry the Spear), with the Pot Lobber swapped for the Bamboo Bearer.
+  - *The firing rows* (ruling 4; `sim-cli cutbait --signatures 2 --shogun`, reported): the Balanced brain on the deck-7
+    baseline (its Samurai tray adds the Bamboo Bearer and the Horo Rider to deck 5's), w1.shogun, rule off against rule
+    on, 200 matches a cell; each cell prints the proxy's win rate, the bait episodes a match and how they ended (a
+    remembered cut seen drawn, none ready, the 3 s wait, or cut short when an urgent, siege, all-in or age-uncertain
+    decision closes the rule while an episode runs; with an episode still open at the end, the five add up to the
+    episodes). A cell whose rule never fired reads "not fired", never "met"; an off cell with episodes and cells of
+    unequal size are flagged. The bar, judged after A2.7: with the rule on, the proxy wins no
+    more than with it off plus 2 points in every cell, and no more than with it off against mono_draw at tier V. If it
+    fails, the rule goes or the orchestrator rules a new form. Push 38's reading (before A2.7):
+
+    | Tier | Proxy | Off: proxy wins | On: proxy wins | On − off | Episodes a match (on) | Drawn / none ready / 3 s / cut short | Bar |
+    |---|---|---|---|---|---|---|---|
+    | V | mono_draw | 40.5% | 77.0% | +36.5 | 6.65 | 1,018 / 0 / 282 / 30 | not met (≤ off) |
+    | V | random_spam | 16.0% | 27.5% | +11.5 | 4.62 | 679 / 0 / 231 / 14 | not met |
+    | V | draw_hold | 5.0% | 5.0% | 0.0 | 1.21 | 136 / 1 / 101 / 4 | met |
+    | V | balanced | 3.5% | 6.0% | +2.5 | 1.09 | 151 / 2 / 57 / 9 | not met |
+    | VII | mono_draw | 31.0% | 28.0% | −3.0 | 3.91 | 546 / 0 / 229 / 7 | met |
+    | VII | random_spam | 19.0% | 26.5% | +7.5 | 3.10 | 413 / 0 / 199 / 7 | not met |
+    | VII | draw_hold | 5.0% | 5.0% | 0.0 | 0.99 | 104 / 0 / 88 / 6 | met |
+    | VII | balanced | 4.0% | 4.8% | +0.8 | 0.82 | 116 / 2 / 43 / 3 | met |
+
+    200 matches a cell, seeds 1-100 on both sides; the proxy's score counts a draw as half. No episode was open at a
+    match's end, so the four endings add up to the episodes in every cell (push 38's table missed the cut-short ones,
+    3-30 a cell, and gave the gap the wrong reason). The off cells and mono_draw and random_spam on match the
+    orchestrator's push 37 reading to the decimal. Four of eight cells fail the bar, so the rule stays off.
+
+  - *The strength rows with and without the hints* (ruling 7): the AI rule `first-cut-off` turns off the ÷1.5 counter
+    weight on ready Draw troops, the Draw drop value (a drop is valued at value × count again) and the VII+ Hold.
+    `strength` plays deck 5, so its Samurai tray has no bait and the bait train never fires in it. Push 38's rows are in
+    `docs/reports/cloud-merge15.md` (push 38).
   - Content without the age is unchanged: every rule reads the `draw` ability or the sim's `ready`, and 84 non-Samurai
     AI matches are identical before and after.
 - **The rest** is drop 1's and drop 2's AI unchanged: Cover troops before shooters in a banked wave (III+), formations in
   pairs (V+), chargers released only into a clear run-up, Spotting's book entry, the Tunnel's gate threat.
-- **Measured before the switch:** the scripted bait check of 4.10 and the `strength` gates with and without the First
-  Cut hints.
+- **Measured before the switch:** the scripted bait check of 4.10, the bait train's firing rows and the `strength`
+  rows with and without the First Cut hints (`--ai-rules first-cut-off`), all judged after the A2.7 fix.
 - The Generals' Samurai loadouts and Lady Angler are in 7.
 
 ### 4.9 Raider safeguards, the release switch, versions
@@ -737,7 +783,7 @@ judged bar, not a reported one.
 | G8 Heavies | mono Heavy ≤ 35% against tier VII in `w1.shogun`; Heavy beats Infantry ≥ 65 with the First Cut in the matrix (its lever is the per-fight burst, `multBp`, then Foot Samurai HP or damage: 4.2); the Anti-heavy lane gate (mono Anti-heavy ≥ 70% against mono Heavy) |
 | Scripted bait check (item 15, recast on push 34's review) | four ready Foot Samurai in `cut_charge`'s held line. The bait is the age's cheapest Common melee troop with a cost and an attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id (the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Stirrup Spear (full run-up) spawns 150-250 lu behind it by seed (10 lu steps) on the tick the first cut starts, the line trained every 350-450 ms by seed. Plain arm: the Spear goes first, and the bait is released the same way on the tick the Spear is first engaged. Equal gold, `draw.off` controls, 80 seeds, paired. Reported beside it (the orchestrator's ruling 3 on push 36's review): the number of distinct bait-arm scores, and the **bait window**, the largest `behind` in 50 lu steps over 5 seeds at which the bait arm still passes (700 lu on push 37: past it the samurai are ready again when the Spear arrives). The tell (`cut_bait`) as in G2; the gain bar: the bait's gain with the cut is above 0 and above its gain with the cut off, printed with the paired 95% CI. Until the A2.7 sticky-target fix (`docs/requests/wp2-sticky-target-out-of-reach.md`) lands, the tell is judged and the gain reported with the count of units idle in contact beside it. The Pike Pair stays the reach answer, not a bait |
 | Formats | the eight-age Long War (median 15:00, 80% within 12:00-17:00, Final Bell ≤ 5%, no age after the first under 75 s); the Medium War with the age (median about 10:30, Final Bell ≤ 8%); the B3 time per Long War within 850 ms |
-| War Path | all 12 nodes in their A18.7.2 bands with the tool; the Gunpowder region's shifted windows re-read |
+| War Path | all 12 nodes in their A18.7.2 bands with the tool; the 13 shifted levels re-read: Gunpowder L2-L5, L7-L10, s1 and s2, Industrial L5 and L10, and Modern L10 (1.3) |
 | G9, G10 | performance as A18.17.14; Playwright captures of the ready pose, the cut, the spoiled swing, the spent blade, a caught cut, the sheathe, the kite and its line, the horo and the Banner Taker's banners at 844 × 390 and 1280 × 720; the owner's video check |
 
 ### 4.11 UI, teaching and strings
