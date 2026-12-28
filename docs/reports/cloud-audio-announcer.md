@@ -118,3 +118,5 @@ age, level target and what to listen for; about 116 credits. Not run. One open q
 2. AUDIO-3: one telegraph fall for both divers, or a 21st node for the Strafer (about 8 credits)? I recommend the 21st.
 3. Should `app/live/silence.ts` forward `announcerOn` and `announce` later, so every hook can use the duck-typed path?
    Not needed now: the `play` route works and respects the silent catch-up.
+
+READY FOR REVIEW 2405ea95
