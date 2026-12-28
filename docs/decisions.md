@@ -8060,3 +8060,8 @@ R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefie
 - **One word for Square, US plow.** The Carbineer "forms a Square" like the Fusilier and the caption; the Steam
   Tractor's blade is a "plow" in both of its lines. The sound id `plough_scoop` stays: it is a code identifier, and
   renaming it would change the live content hash.
+- **Round 1 (review `drop2-fix-r1.md`).** The surfacing shift reads the staging's engaged set (one-sided melee
+  counts) and eases home over the warning's last 300 ms; the cracks follow it. The Focus heat holds for the whole
+  1.2 s swing interval and shows the stack as a numeral pip at head height, and a newer heat within 40 lu of an older
+  one takes over (a module-level set in the visuals layer: view-only state, outside the deterministic packages). The
+  Weak row also drops any class the measured counter table calls a strength.

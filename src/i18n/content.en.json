@@ -789,7 +789,7 @@
     "carbineer": {
       "name": "Carbineer",
       "desc": "Quick carbine fire at long range. Hits ground and air.",
-      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder, and against a charge they form a Square. Quick carbine fire at ground and air." },
+      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder. Against a charge they form a Square. Quick carbine fire at ground and air." },
       "strong": "The Bomb Bowler, the Harpoon Gunner, the Flare Spotter and the Bandmaster, from behind an Iron Mantlet.",
       "weak": "The Trench Mortar's shells, the Alpine Climber's leap and a Steam Golem charge."
     },
