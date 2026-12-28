@@ -1,10 +1,59 @@
-READY FOR REVIEW b5c2703a (R5-MARKS push B: the R5 death notes, Stone to Modern; scripts in 4e78e476)
+READY FOR REVIEW f0db059a (R5-MARKS push C: the ten older-age marks onto the body, and N5)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
 Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial and Modern (batch 5) on the motion
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
+
+## R5-MARKS push C: the ten older-age marks off the body, and N5
+
+The ten troops of the p3-marks.md "FOLLOW-UP (S2)" list (mark roots 1.5 to 15 lu off the body), N5 (the Amazon
+Rider's crest at 1.5 lu) and one more I found on the same sweep, the Belly Bowman's crest at 2.1 lu. Spots only: marks are empties, so no sheet is re-rendered and no
+pixel changes. Measured with `seat4.py` from the handoff over all six ages, a root's largest gap over every clip and
+frame before and after:
+
+| Troop | Mark | Before | After | Where it sits now |
+|---|---|---|---|---|
+| Scorpion | motion | 15.4 | 0.0 | on the front bow arm's tip (`TIPS["f"]`), not in the air above it |
+| Scorpion | crest | 6.1 | 0.0 | on the housing frame |
+| Bulldozer | crest | 9.9 | 0.0 | the back of the driver's seat (`mark_spot_at`, free piece) |
+| Siege Belfry | crest, motion | 8.8, 8.9 | 0.0, 0.0 | the front planks under the parapet (see below) |
+| Minotaur | motion | 5.8 | 0.0 | on the head, a little further forward and lower |
+| Lindworm | crest | 5.0 | 0.0 | on the neck crest |
+| Boulder Hurler | motion | 3.9 | 0.5 | on the head |
+| Behemoth Tank | crest | 3.4 | 0.0 | on the turret (free piece) |
+| Grand Marshal | crest | 3.4 | 0.0 | on the horse's head |
+| Herbalist | crest, motion | 1.8, 2.8 | 0.0, 0.0 | on the head |
+| Belly Bowman | crest | 2.1 | 0.0 | on the torso |
+| Tankette | crest | 1.9 | 0.0 | on the hull (free piece) |
+| Amazon Rider (N5) | crest | 1.5 | 0.0 | on the horse's head |
+
+After the change no root in Stone to Modern is more than 1.4 lu off its body, except the Bronze Colossus's motion
+ribbons on two die frames at 1.53 lu (unchanged, not on the list). Moving its point along the blade brings that down
+(93 lu: 1.14), but then the ribbons hide behind the body in idle and walk and fail the 70 % visibility floor, so I kept it.
+
+**Visibility.** The first try at the Siege Belfry put the spots at (18, 104) and (14, 103), right behind the crew's
+helmets: seated, but covered in most frames (crest 36 %, motion 0 %). On the front planks just under the crew, at
+(20, 94) and (16, 93), both are seated and seen in every idle and walk frame. The Minotaur's first point (-6, -4, 58)
+was covered by the horns in idle (56 %). (-7, -4, 62) has a 0 lu gap and is seen in 88 % of idle and walk frames. The
+Belfry's docstring says where the marks sit now. The Bronze review's earlier S2 asked for the Minotaur's ribbons to stay off the face. At the new
+point they hang from the crown and the back of the head in walk and through the attack, and never cross the eyes or the
+muzzle (`r5c-minotaur-ribbons-attack.jpg`, L10, game scale, zoomed).
+
+**Checks.** `anchors_only --marks --bundles` for the twelve, then seat4 over the six ages (above). levelMarksAges and
+levelMarksStale: 87 passed. Before this final push: typecheck 0, `npm run lint` clean, the whole vitest suite 619
+files, 11,929 passed, 3 skipped, and `npm run build` rc 0. The damage bundles are unchanged. Clip meta, timing and
+sheets are unchanged, because no sheet was re-rendered.
+
+**Game scale** (`r5c-marks-L10-phone.jpg`, `r5c-marks-L10-desktop.jpg`: the `r5c_*` scenarios at L10 with
+`LEVEL_MARKS_LIVE` flipped locally and put back): Bronze (Scorpion, Minotaur, Amazon Rider, Belly Bowman), Medieval
+(Siege Belfry, Lindworm), Modern (Bulldozer, Tankette, Behemoth), Stone (Boulder Hurler, Herbalist) and Gunpowder
+(Grand Marshal). Every mark reads as worn by its troop: the foliage on the Bulldozer's seat back and the Behemoth's
+turret, the bear paw and mantling on the Belfry's planks. None floats.
+
+**AI-tells pass.** A mark hanging in the air beside a troop read as a sticker laid over the art. Now each one sits on
+a part that would plausibly carry it: a seat back, a turret, a neck crest or a bow tip. No new names or strings.
 
 ## R5-MARKS push B: the R5 death notes, Stone to Modern
 
