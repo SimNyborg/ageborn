@@ -3,8 +3,10 @@
 **Kort på dansk (til ejeren):**
 En enhed, der stod fast foran en fjende, den ikke kunne nå, står ikke længere stille. Den skifter med det samme til den
 bedste fjende inden for rækkevidde, hvis der er en. I 128 testkampe stod enheder før stille ved siden af en mulig fjende
-77 gange (op til 12,6 sekunder ad gangen); nu sker det ikke. Reglen er slået til i det rigtige spil og i drop 1 og 2.
-Balancemålingen viser to grænser, der nu overskrides lidt: lidt flere kampe ender i Final Bell (9,0 % mod højst 8 %), og kræfternes andel af skaden er 40,6 % mod højst 40 %. Kampene bliver 8-20 sekunder længere. Også en exploit-række overskrider sin grænse (kampe uden forskning, standard: 37 % mod højst 30 %), men den samme række i korte kampe forbedres. Som aftalt har jeg stoppet her og ikke ændret kort; orkestratoren afgør, hvad der skal ske. Du skal ikke gøre noget nu.
+77 gange (op til 12,6 sekunder ad gangen); nu sker det ikke. Reglen er slået til i det rigtige spil og i alle drops.
+Review og orkestrator har godkendt den: de små balanceudsving fra de første målinger holdt ikke ved 4 gange flere
+kampe, og ingen kort skal justeres. Reglen gør ikke simulationen langsommere. Den kommer med i release R7, og den
+ændrer, hvordan kampene i spillet forløber. Du skal ikke gøre noget nu.
 
 The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`). Branch `a2-7-retarget`, from
 `origin/main-ipy06f` 01189a3. **Save version: none** (no save change). `SIM_VERSION` 10.0.0 → **10.1.0**.
@@ -16,14 +18,15 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Rule, flag, golden 19, tests, mutations | done | `01e983e` |
 | Pins, content hashes, counter files (live, d1, d2) with re-duel proof | done | `01e983e` |
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
-| DESIGN A2.7, decisions.md, this report | done | this push |
+| DESIGN A2.7, decisions.md, this report | done | `b8411e9` |
 | Push 2: review FIX 1, nits 2-4, probe re-run on head | done (round 2 PASS) | `4cfecee5` |
-| Question 0 ruling recorded | done | this push |
+| Question 0 ruling recorded | done | `fb3741c3` |
 | Balance smoke | done: two bars crossed at smoke size; not confirmed at 4x (question 0) | `4cec2bf` |
 | Exploits smoke | done: one more bar crossed at smoke size; not confirmed at 4x | `9082f0f` |
-| Gates drop 1 and 2 (base and after) | running, for information | |
-| e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | this push |
-| Cost timing on a quiet machine | pending (after the batch) | |
+| Gates drop 1 and 2 (base and after) | done: no gate verdict changes | this push |
+| e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | `873c240` |
+| Cost timing on a quiet machine | done: no cost (-2.0% a tick, +0.4% a match) | this push |
+| Full suite before the final push: three pins outside the earlier scope re-recorded | done | this push |
 
 ## The rule
 
@@ -194,7 +197,8 @@ new hashes and their tests only inform.
 
 ## Balance smoke (live, smoke size, same seeds; base 01189a3 vs after 01e983e)
 
-**Two live bars are crossed. Per the brief I stop here and report; no card is retuned.**
+**Two live bars are crossed at smoke size. Per the brief I stopped and reported; no card is retuned. Not confirmed at
+4x the size (question 0).**
 
 | Row | Bar | Base | After |
 |---|---|---|---|
@@ -293,13 +297,97 @@ points). The no-research rows move in opposite directions in the two formats (+1
 noise. The ball rows are mixed (flag and long range rise, shield rises in short and falls in standard); none crosses
 its bar.
 
-## Gates (running)
+## Gates, drop 1 and drop 2 (smoke size, for information)
 
-Drop 1 and drop 2 at smoke size, base and after, continue for information; results follow in a later push.
+`tools/gates/run.sh` with `GATES_DROP` 1 and 2, `GATES_EXCEPT=bench`, base 01189a3 and head, same seeds. Each run reads
+its own counter matrix (base: sig1-b0c59377 / sig2-745cfbe2; head: sig1-c77c3aea / sig2-4e2b6395; none stale).
+
+**No gate changes verdict.** Drop 1: 3 pass, 8 fail, 2 skipped, 3 info on both. Drop 2: 4 pass, 7 fail, 2 skipped, 3
+info on both. Row counts inside the gates:
+
+| Gate | Drop 1 base → head | Drop 2 base → head |
+|---|---|---|
+| G1 | 19 pass, 4 fail → 20, 3 | 12, 2 → 13, 1 |
+| G1P | 3, 2 → 4, 1 | 5, 0 → 5, 0 |
+| G5 | 21, 3 → 22, 2 | 53, 6 → 55, 4 |
+| G6 | 25, 18 → 23, 20 | 20, 15 → 19, 16 |
+| G7 | 181, 10 → 186, 7 | 190, 5 → 189, 6 |
+| G2, G3, G4, G8, LEG, SIG | unchanged | unchanged |
+
+Rows that change verdict: 19 of 527 in drop 1, 10 of 539 in drop 2, most of them moves of 1-3 points across a bar.
+Drop 1 (format: row, base → head):
+
+| Row | Base | Head |
+|---|---|---|
+| G1 hunting_wolves (drop − live) | fail, 6.1 pts | pass, 4.1 |
+| G1 bolas_thrower (drop − live) | pass, 2.0 | fail, 5.5 |
+| G1 boulder_hurler (drop − live) | fail, 8.0 | pass, 3.1 |
+| G1P greatsword_knight for destrier_knight | fail, -8.4 | pass, -4.0 |
+| G5 Cover ball, Final Bell vs Balanced (standard) | fail, 6% | pass, 2% |
+| G6 pack → kennel_master | pass, 2.5 | fail, 0.0 |
+| G6 phalanx → phalangite | pass, 2.5 | fail, 0.3 |
+| G6 shieldWall → hide_shield | fail, 11.5 | pass, 5.8 |
+| G6 wedge → tuskback | pass, 2.0 | fail, 1.0 |
+| G7 camp vs the wall Bell Δ (stone) | info, -7.5 | fail, -8.5 |
+| G7 camp vs the wall (bronze) | fail, -3.1 | pass, -1.0 |
+| G7 camp vs the wall Bell Δ (medieval) | fail, -8.5 | pass, -2.3 |
+| G7 No power vs Balanced (standard) | pass, 39.0% | fail, 41.0% |
+| G7 No research vs Balanced (standard) | fail, 34.0% | pass, 29.0% |
+| G7 Flag ball vs tier VII (standard) | fail, +7.0 vs live | pass, -4.0 |
+| G7 Line ball vs tier VII (short) | fail, +6.0 vs live | pass, +2.0 |
+| G7 Standard War matches 8:30-12:30 | info, 67.0% | fail, 63.0% |
+| G7 Standard War first-mover (side 0) | info, 53.5% | pass, 50.8% |
+| G7 enemy army touched by one cast (standard) | fail, 40.7% | info, 41.9% |
+
+Drop 2:
+
+| Row | Base | Head |
+|---|---|---|
+| G1 bronze_cannon (drop − live) | fail, 6.3 pts | pass, 4.6 |
+| G5 Legion screen vs tier VII (standard) | fail, +4.0 vs live | pass, +2.0 |
+| G5 Line ball vs Formation ball (short) | fail, 26.0% | pass, 25.0% |
+| G6 firingLine → carbineer | pass, 3.5 | fail, 0.3 |
+| G6 wedge → cuirassier (forced) | fail, 1.0 | pass, 2.8 |
+| G6 square → fusilier | pass, 2.3 | fail, 0.5 |
+| G7 camp vs the wall Bell Δ (gunpowder) | pass, 3.3 | info, 5.5 |
+| G7 No power vs Balanced (standard) | fail, 47.0% | pass, 37.5% |
+| G7 No research vs Balanced (standard) | pass, 30.0% | fail, 31.0% |
+| G7 Standard War first-mover (side 0) | info, 55.8% | fail, 53.5% |
+
+Two rows read oddly: the drop-2 first-mover row moves toward 50% (55.8 → 53.5) yet turns from info to fail, and the
+drop-1 "touched by one cast" row moves 1 point yet turns from fail to info. Their verdicts follow the gate tool's own
+logic for those rows, which I have not traced. The G6 rows that turn to fail
+are signature values (pack, phalanx, wedge, firingLine, square) falling toward 0 by 1-3 points, inside their intervals.
 
 ## Cost
 
-Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure needs a quiet machine and is pending.
+`tools/retargetProbe.ts --seeds 32 --time` on the quiet container after every batch, base and head alternating, three
+runs each:
+
+| Run | Base µs a tick | Head µs a tick |
+|---|---|---|
+| 1 | 33.32 | 32.55 |
+| 2 | 31.96 | 31.51 |
+| 3 | 32.23 | 31.51 |
+| mean | 32.50 | 31.86 (**-2.0%**) |
+
+Per match: base 347.1 ms, head 348.4 ms (+0.4%); head's 32 matches run 2.4% more ticks (349,906 against 341,693), as
+the balance smoke's longer matches showed. Within the 2% bar either way: the rule adds no measurable cost a tick.
+
+## Pins re-recorded in the final push
+
+The full suite before the final push found three tests outside the paths covered earlier, each a live-match pin that
+passes on base:
+- `src/tutorial/test/ui3Inert.test.ts`: the live, drop-1 and drop-2 final hashes (seed 7) re-recorded; a new case asserts
+  the old three with `reachRetarget` 0.
+- `src/render/test/signatures3.hash.test.ts`: the live sim, view and effects digests (seed 11) re-recorded; the old ones
+  are kept as `liveReachOff` and pass with the switch off, so VIEW-3's inertness claim still holds. The drop-2 pin did
+  not move.
+- `tools/test/lead.test.ts`: on seed 5 the `lead_spam` habit now gets one `notLeading` rejection: a Strike it sent from
+  an observation 3 ticks before its led troop died arrives after the death (traced: died at 4686, rejected at 4689).
+  The habit's promise ("never sends what the sim would reject on the observation it has") still holds; the test now
+  accepts a `notLeading` only within the proxy's 6-tick delay after a led troop's death, and still demands zero for
+  every other lead rejection.
 
 ## Questions
 
@@ -309,3 +397,5 @@ Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure ne
    (`docs/reports/a27-confirm-b.md`). Recorded in decisions.md.
 
 1. Answered by the review: the extra switches are the rule doing its job; no grace period.
+
+READY TO MERGE (READY FOR REVIEW: the commit that adds this line, on top of fb3741c3)
