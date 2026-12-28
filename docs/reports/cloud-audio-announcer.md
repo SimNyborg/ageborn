@@ -187,3 +187,5 @@ holds, stinger timing for sequenced and file stingers, the 400 ms fallback), mus
 (tutorial silent, battle warm set), narration (both holds and their releases).
 
 **Still open:** the three requests above; nobody has listened yet; AA-11/12/13/14 as before.
+
+READY FOR REVIEW ae8e1058
