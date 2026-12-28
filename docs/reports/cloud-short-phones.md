@@ -187,3 +187,4 @@ Verification (round 2):
   clean, the same 4 `tools/retarget*` type errors only, vitest on `src/ai src/content src/i18n src/ui/screens
   tests/integrity` 151 files, 2646 tests passed; `short-phones` 20 passed.
 
+READY FOR REVIEW 12ffca50 (round 2: the work, the merges of origin/main-ipy06f and the verification; this report line is the commit on top)
