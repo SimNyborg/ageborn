@@ -208,3 +208,61 @@ and wall on both sides of a quick battle (`?dev=1&game=1&mint=1`, `devPlaceFort`
 - `npm run build`: passes.
 
 READY FOR REVIEW 45b1f6bf
+
+## Round 2 (answer to the FIX on fb714e0a)
+
+### Finding 1: the code plank no longer drops over a sheet Mint
+
+`close()` shows the code shutter only when the Mint has no sheet, and `update()` animates it only in that case. A sheet
+Mint therefore closes with its own age shutter alone. The stand-in still drops its plank as before.
+
+Two tests are new in `mintSheets.test.ts`:
+- "closes with the sheet's own shutter only": the code shutter stays invisible at every 16 ms step through the drop
+  and the fade (1.4 s), and the sheet's shutter shows.
+- "still drops the code plank shutter on the stand-in".
+
+The first test is red on the old code.
+
+### Nit 2: a view made crumbled starts on its crumbled body
+
+The first pose now shows the body frame for the pose's crumble stage. On the stand-in it draws the cracks. The test
+"starts on its crumbled body when the view is made mid-match at low HP" is red on the old code.
+
+### Nits 3 and 4 (taken)
+
+- **Gold Sluice:** six spray droplets instead of four, larger and rising further, plus a splash crown that swells and
+  sinks where the fall lands.
+- **Ore Crane:** the veins pulse further, from thin dark ochre to thick glowing gold with brighter highlights. The
+  gravity cradle's ore is matte gold now, so it no longer reads as ochre.
+- **Assay House:** the ingots are about 20% larger in every direction.
+- **Bank Vault:** its idle is unchanged. The camera sweep changes 3.5% over the loop.
+
+| Mint | Strike | Idle before → now (neighbouring frames) | Heap 0→4 | Gold |
+|---|---|---|---|---|
+| gold_sluice | 6.5% | 3.2% → 4.8% (4.6%) | 8.9% | 4.6% |
+| assay_house | 14.5% | 6.3% → 6.2% (6.0%) | 6.1% → 7.9% | 3.2% → 3.9% |
+| ore_crane | 9.3% | 3.1% → 4.4% (3.1%) | 4.4% → 5.0% | 2.0% → 2.3% |
+
+These use my count from round 1: changed pixels over the body's own pixels. The reviewer's area count is lower.
+
+Only these three Mints were re-rendered and installed, and the portrait previews were regenerated.
+
+### Captures (before over after)
+
+Before is origin/mint-art at fb714e0a, and after is this branch. Each Mint pays its last coin in a quick battle and
+closes (`close.js`: `mintLeft = 1`).
+
+- `cloud-mint-art/r3-close-shutter-1280.webp`: 1280x720 at DPR 2, all eight ages, the frame where the shutter is
+  down. Before, the brown plank lies across every Mint, including the steel vault, the white pod and the gantry. After,
+  only the age's own shutter shows: the hide, the door leaves, the plank shutters, the iron shutters, the roller door,
+  the steel roller, the blast panel and the petals.
+- `cloud-mint-art/r3-close-shutter-844.webp`: 844x390, the same.
+
+### Gates (round 2)
+
+- `npm run typecheck`: clean.
+- `npx eslint src/visuals`: clean.
+- mint, mintSheets, forts, atlasHd, worldHd, lazyArt and `tests/integrity/portraitPreviews`: 7 files, 102 tests pass.
+- mintRelease with `LIVE_MINT = true` locally: 3/3 pass. The switch was reverted.
+- No SIM_VERSION, golden, content hash or save change. `src/content` is untouched.
+
