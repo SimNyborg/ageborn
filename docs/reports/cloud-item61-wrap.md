@@ -97,3 +97,12 @@ P3b, P4 and P5 lists unused, with two exceptions. There is no P6 list.
 Each JSON file was edited line by line and checked against the parsed original minus the deleted keys.
 Checks: typecheck, lint, vitest `src/ui src/capsule`, the two content tests that read `warpath.en.json`,
 `src/app/test`, `src/i18n` and `tests/integrity` (all green).
+
+## Part 2c: R6 flows review extras (feedback file, second round)
+
+| Finding | Done | What, and measured |
+|---|---|---|
+| 3: the NEW dot on a Customize group tab is cut at the top | yes | `[data-testid='cust-groups'] .ui-tab__badge { top: 2px; right: 2px; }` in `customize.css`: the strip scrolls sideways and clips above its top edge. Measured with a dot on Battlefield at 844x390 and 667x375: the dot's top was at y 53 with the strip's clip at 56 (3 px cut), now at 59, whole. |
+| 5: Back from a card opened on the capsule summary lands under it | yes | A tile's tap now parks the show (`CapsuleShows.park`) instead of forgetting it; `follow` watches the router: when the card is left with Back (the stack is back at its depth), the same record shows again and opens on its summary (`atSummary`: the runner's new `startAtSummary` jumps every earlier step to its end state without effects, sounds or music, the first-Legendary walkout too, since it was seen). Any other move from the card (Use, a tab, a jump) forgets the summary, and the Result keeps its "stay" rule for that case. Coming back to a summary opened from the Result, its Done continues the Result's path again. Tests: `capsuleFlow.test.ts` (park, Back, close, a jump elsewhere), `runner.test.ts` (`startAtSummary` silent, even for a first Legendary) and a new e2e `capsule-card-back.spec.ts` in the real app (Capsules tab, open, tap Bonker, Back: the summary with Done, no Skip; Done closes it and clears the stored record). Shot at 844x390 checked. |
+
+The summary's Amber counter plays its collect moment again on the way back (visual only; the save is not touched).

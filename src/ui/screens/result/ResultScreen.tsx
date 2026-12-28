@@ -182,6 +182,11 @@ export function resultStaysAfterCapsule(info: object): void {
   OPENED_HERE.delete(info);
 }
 
+/** The player came back to that summary with Back (item 61): closing it continues the Result's path again. */
+export function resultContinuesAfterCapsule(info: object): void {
+  OPENED_HERE.add(info);
+}
+
 /**
  * Whether a War Path loss offers Try Easy (A8: after `tryEasyAfter` losses in a row, unless already on Easy). The
  * Result's bar and the capsule summary opened from it read the same rule.
