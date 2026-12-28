@@ -1,10 +1,37 @@
-READY FOR REVIEW 0046f1cb (push 6: Radio Operator and Combat Medic; push 5 merged with main-ipy06f in bde41d05, the Sticky Bomber script keeps both)
+READY FOR REVIEW 69f670cc (R5-MARKS push A: N1, pose sheets in the level-mark staleness hash)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
 Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial and Modern (batch 5) on the motion
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
+
+## R5-MARKS push A: N1, the pose sheets join the level-mark staleness hash
+
+Merged origin/main-ipy06f (423ee6eb, a fast-forward) first.
+
+- `art/blender/ageborn_art/levelmarks.py`: `sheet_hash` now hashes, in order, `<slug>.json`, `<slug>.x.json` when
+  present, then the 1x pose sheets `<slug>.sig*.x.json` sorted by file name (`sheet_files`, regex
+  `^<slug>\.sig[0-9]*\.x\.json$`). HD twins (`.x.hd.json`) and skin pose sheets (`<slug>@<skin>.sig*`) stay out: the
+  probe reads neither. Callers are unchanged (`merge_entries` still stamps through `sheet_hash`).
+- `tests/integrity/levelMarksStale.test.ts`: mirrors the same file list and order, plus a self-test that hashes a
+  mutated in-memory copy of `cosmic/void_skimmer.sig.x.json` and expects the hash to change.
+- Restamp: `anchors_only.py --marks` for the 35 units that own a 1x pose sheet, across all eight ages (the units
+  without one keep their hash, since their file list did not change). Spots and clip data are byte-identical for 32
+  of them; only their `sheet` changed. Three were really stale, which is the gap N1 closes: ART-3's drop-only pose
+  clips had never been measured, so the Moonlings' `hop_back`, the Star Fighter's `strafe` (Cosmic) and the Particle
+  Cannon's `aim` (Future) had no marks. They have them now; every other clip of the three is unchanged. No damage
+  bundle, sheet or script changed.
+- Proof the guard catches a pose edit: shifting one frame rect in `void_skimmer.sig.x.json` by 1 px turns
+  levelMarksStale red ("void_skimmer: sheet changed since its marks were measured (bd34df53c6b0975f ->
+  112b8714feba21d9)"), and green again once restored. Main's test with the same mutation and main's Cosmic bundle
+  stays green on Cosmic.
+
+Checks: typecheck 0; eslint clean on the test; `npx vitest run src/visuals tests/integrity` 98 files, 4463 pass, 1
+skipped. No Playwright review: nothing visible changed (marks stay behind `LEVEL_MARKS_LIVE`, and the three new clip
+entries only add marks where none were). AI-tells pass: no strings, names or visuals touched.
+
+Future and Cosmic are motion-lib's from here on; pushes B and C stay in Stone to Modern.
 
 ## Push 6: the last two batch 2 deferrals (Modern Radio Operator and Combat Medic)
 
