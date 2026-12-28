@@ -1232,6 +1232,11 @@ def _assay_house(f):
             t = ((i / IDLE_FRAMES) + k / 2.0) % 1.0
             g.sphere((FURN_X + 3.0 * math.sin(ph + 2 * k) * t, Y0 - 2.4, 9.0 + t * 7.0), 0.8 * (1 - t) + 0.4, cuts=1)
         f.add(g, None, "idle", i, i, glow=G_COAL, outline=0)
+        for k in range(2):    # the assay furnace's smoke rolling off the flue stack, two puffs a loop
+            t = ((i / IDLE_FRAMES) + k / 2.0) % 1.0
+            r = 2.4 + 3.2 * t
+            f.add(Geo().blob((0.4 - 4.0 * t, 10.0, 67.0 + 10.0 * t), (r, r * 0.9, r * 0.8), p=2.0),
+                  _lerp_hex("#D9D5CE", "#B9B4AC", t), "idle", i, i, outline=0.3)
 
     # -- the heap: assayed ingots stacked crosswise in a tall pile on a walnut counting table (front, lane side)
     tx, ty = 21.5, -10.0
@@ -1786,12 +1791,12 @@ def _bank_vault(f):
     for layer in range(5):
         n = 5 - layer
         for k in range(n):
-            bars.append((tx - (n - 1) * 1.9 + k * 3.8, ty - 0.6, 6.6 + layer * 1.9))
+            bars.append((tx - (n - 1) * 2.0 + k * 4.0, ty - 0.6, 6.8 + layer * 2.3))
     counts = [0, 4, 8, 12, 15]
     for i in range(1, HEAP_FRAMES):
         g = Geo()
         for c in bars[:counts[i]]:
-            g.blob(c, (1.75, 3.4, 0.95), p=4.0, taper=(1.0, 0.76))
+            g.blob(c, (1.9, 3.8, 1.2), p=4.0, taper=(1.0, 0.76))
         f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.4)
 
     # -- the shutter: a steel roller shutter down over the vault, between the pillars, its roll box over it
@@ -1961,8 +1966,7 @@ def _gold_printer(f):
     f.add(g, F_WHITE, "heap", 0, HEAP_FRAMES - 1)
     g = Geo()
     for dx in (-7.8, 7.8):
-        g.capsule((hx + dx, hy - 2.8, 2.4), (hx + dx, hy - 2.8, 19.6), 0.55)
-    g.capsule((hx - 7.8, hy - 2.8, 19.6), (hx + 7.8, hy - 2.8, 19.6), 0.55)
+        g.capsule((hx + dx, hy + 2.4, 2.4), (hx + dx, hy + 2.4, 19.6), 0.55)
     f.add(g, F_TRIM, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.3)
     f.add(Geo().blob((hx, hy + 2.2, 19.0), (4.0, 0.3, 0.6), p=3.0), None, "heap", 0, HEAP_FRAMES - 1, glow=F_MINT,
           outline=0)
@@ -1973,7 +1977,7 @@ def _gold_printer(f):
             col, row = k % 3, k // 3
             cx = hx - 5.0 + col * 5.0
             cz = 3.0 + row * 2.3
-            g.lathe([(0.01, 0), (2.5, 0), (2.5, 1.8), (0.01, 1.8)], (cx, hy - 0.4, cz), None, segs=6)
+            g.lathe([(0.01, 0), (2.7, 0), (2.7, 1.9), (0.01, 1.9)], (cx, hy - 0.8, cz), None, segs=6)
         f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.35)
 
     # -- the shutter: the bay's white blast panel down over the bed
@@ -2203,7 +2207,7 @@ def _ore_crane(f):
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(1.0, 6.4) * (1.0 - k / 30.0)
         lumps.append(((hx + rr * math.cos(a), hy + rr * math.sin(a) * 0.6, 6.0 + (k // 5) * 1.8 + rnd.uniform(0, 1.0)),
-                      rnd.uniform(2.1, 3.0), k))
+                      rnd.uniform(2.6, 3.5), k))
     counts = [0, 5, 10, 15, 20]
     for i in range(1, HEAP_FRAMES):
         g = Geo()
@@ -2295,7 +2299,7 @@ def portrait(mod, out, size=256):
     a = np.maximum(canvas[..., 3], tcanvas[..., 3])
     ys, xs = np.nonzero(a > 0.05)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    side = int(max(y1 - y0, x1 - x0) * 1.08) + 8
+    side = int(max(y1 - y0, x1 - x0) * 1.04) + 4
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
 
     def square(arr):
