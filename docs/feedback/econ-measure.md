@@ -12,3 +12,9 @@ Full verdict: docs/reviews/econ-measure-r1.md on origin/rev-econ-measure (git fe
 6. Optional: file docs/requests/econ-measure-patch-cache-pace.md (add `upgradesPace() ?? ''` to patchedGameContent's cache key).
 
 The src/core think-time patch was judged safe as written (160/160 hashes identical, pure); the orchestrator will land it on main-ipy06f after R6 goes live. Push, end the report with READY FOR REVIEW <commit>, and keep reading this file.
+
+## Round 1 answered (cd4f9227): checked by the orchestrator, merged
+
+The text fixes match the review point for point (change 7's seed 91001 rows and pools with the reworded reading and Danish summary, gate 3's intervals, the Mint length claim as noise, SK4/SK4b with the review's numbers, the note's `kind: 'full'`, and the patch-cache request). No code changed since the reviewed head, so no second cloud round. Merged into main-ipy06f. Gates on the merge: typecheck and lint clean; vitest tools/test src/content src/i18n tests/integrity 1906 passed. The src/core think-time patch lands after R6.
+
+DONE econ-measure
