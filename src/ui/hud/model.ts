@@ -145,15 +145,6 @@ export function cancelIntent(m: HudModel, side: Side, slot?: number): HudIntent 
 }
 
 /**
- * The gold counter's tap opens the War Council on the Economy track (A18.5.4: the Treasury became
- * the Economy research; A18.5.7: a spend takes two taps, so the tap no longer buys by itself).
- */
-export function goldIntent(m: HudModel): HudIntent {
-  if (m.phase === 'ended' || !m.me.research) return NONE;
-  return { k: 'council', line: 'economy' };
-}
-
-/**
  * Evolve (A2.4). `config` lets a denied press say how much XP is missing; `rearming` is the 2 s after
  * your own evolve when the button stays dark (UA-07), so a double tap never evolves twice.
  */
@@ -915,6 +906,19 @@ export function clockView(m: HudModel): ClockView {
     marks,
     nextPhase: upcoming && upcoming[1] !== null ? { kind: upcoming[0], inMs: upcoming[1] - m.clockMs } : null,
   };
+}
+
+/** The clock's "Overdrive in 0:25" line shows only this long before a phase (item 61, finding 11). */
+export const NEXT_PHASE_LEAD_MS = 30_000;
+
+/**
+ * The clock's next-phase line, or null: never the Final Bell, only in the last `NEXT_PHASE_LEAD_MS` before the phase,
+ * and not while the Siege call (`depth-stakes`, `Stakes.tsx`) says the same about the Siege.
+ */
+export function nextPhaseShown(next: ClockView['nextPhase'], siegeCall = false): { kind: 'overdrive' | 'siege'; inMs: number } | null {
+  if (!next || next.kind === 'finalBell' || next.inMs > NEXT_PHASE_LEAD_MS) return null;
+  if (next.kind === 'siege' && siegeCall) return null;
+  return { kind: next.kind, inMs: next.inMs };
 }
 
 /** One pip of the Last Base Standing escalation meter (A2.10.1, A9.2). */

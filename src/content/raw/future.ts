@@ -20,7 +20,7 @@ export const future: RawAgeTables = {
       attacks: [
         {
           damage: 66, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false,
-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.blunt,
+          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.blunt,
         },
       ],
       abilities: [{ kind: 'innateShield', amount: 90, regenPerSec: 30, delayMs: 3000 }],
@@ -51,7 +51,7 @@ export const future: RawAgeTables = {
       attacks: [
         {
           damage: 140, intervalMs: 1500, windupPct: 40, range: 60, hitsGround: true, hitsAir: false,
-          dmgType: 'blunt', sfx: 'swing_whoosh',
+          dmgType: 'blunt', sfx: 'swing_servo',
         },
       ],
       abilities: [],
@@ -98,7 +98,7 @@ export const future: RawAgeTables = {
       attacks: [
         {
           damage: 50, intervalMs: 1000, windupPct: 40, range: 12, hitsGround: true, hitsAir: false,
-          dmgType: 'laser', sfx: 'swing_whoosh',
+          dmgType: 'laser', sfx: 'swing_energy',
         },
       ],
       abilities: [{ kind: 'emp', everyMs: 8000, triggerRadius: 120, radius: 120, stunMs: 1500 }],
@@ -114,7 +114,7 @@ export const future: RawAgeTables = {
       attacks: [
         {
           damage: 190, intervalMs: 1600, windupPct: 40, range: 60, hitsGround: true, hitsAir: false,
-          dmgType: 'blunt', sfx: 'swing_whoosh', cleave: { count: 3, reach: 60 },
+          dmgType: 'blunt', sfx: 'swing_servo', cleave: { count: 3, reach: 60 },
         },
       ],
       abilities: [{ kind: 'timeStop', everyMs: 20000, radius: 200, freezeMs: 1500, legendaryFreezeMs: 750 }],

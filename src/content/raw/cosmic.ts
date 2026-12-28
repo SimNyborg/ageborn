@@ -21,7 +21,7 @@ export const cosmic: RawAgeTables = {
       attacks: [
         {
           damage: 90, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false,
-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.blunt,
+          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.blunt,
         },
       ],
       // bp is the share of damage resisted (20%), as Footman's Shield Wall
@@ -69,7 +69,7 @@ export const cosmic: RawAgeTables = {
       attacks: [
         {
           damage: 116, intervalMs: 1200, windupPct: 40, range: 70, hitsGround: true, hitsAir: false,
-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.meleeAntiArmor, priority: 'armored',
+          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.meleeAntiArmor, priority: 'armored',
         },
       ],
       abilities: [{ kind: 'brace' }],
@@ -105,7 +105,7 @@ export const cosmic: RawAgeTables = {
       attacks: [
         {
           damage: 140, intervalMs: 800, windupPct: 40, range: 12, hitsGround: true, hitsAir: false,
-          dmgType: 'slash', sfx: 'swing_whoosh',
+          dmgType: 'slash', sfx: 'swing_energy',
         },
       ],
       abilities: [{ kind: 'pounce', searchRange: 200, cooldownMs: 10000, leapMs: 400, firstBiteBp: 20000 }],

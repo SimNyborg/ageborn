@@ -1,3 +1,5 @@
+**Done (ITEM61-WRAP, 2026-12-28):** each owned skin option's button carries `data-tile`; desktop Card detail counts 4 chrome (was 6) and `simple-army.spec.ts` caps it at 4 on both sizes.
+
 # Request from item 61 P4: mark Card detail's skin options as tiles
 
 **To:** the owner of `src/ui/screens/shared/SkinPicker.tsx` (`SkinOptions`).

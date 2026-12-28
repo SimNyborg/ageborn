@@ -55,6 +55,8 @@ export interface CapsuleHostProps {
   back?: 'done' | 'alt';
   /** The narrator (queue item 39): the onboarding capsule's guided tap and the first Legendary's moment. */
   narration?: Narration;
+  /** Open on the summary: Back from a card's detail opened on it (item 61). */
+  atSummary?: boolean;
 }
 
 /** The show's settings from the save; `lite` is the Lite graphics preset (A10 step 4: half the particles, static starfield and sheen). */
@@ -113,6 +115,7 @@ export function CapsuleHost(p: CapsuleHostProps) {
       : {}),
     ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
     ...(p.back ? { back: p.back } : {}),
+    ...(p.atSummary ? { atSummary: true } : {}),
   };
   if (r.kind === 'wardrobe') {
     return (

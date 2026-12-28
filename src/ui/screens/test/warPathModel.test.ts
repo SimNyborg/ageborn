@@ -92,6 +92,8 @@ describe('the shell tabs (ui-plan 2.2, 2.6)', () => {
     expect(one.find((t) => t.id === 'capsules')).toMatchObject({ lockedUntil: 2, showLevel: true });
     expect(one.find((t) => t.id === 'customize')).toMatchObject({ lockedUntil: 4, showLevel: false });
     expect(one.find((t) => t.id === 'battle')!.lockedUntil).toBeNull();
+    // Item 61: every tab carries the wins so far, so the next locked one reads "1/2 wins".
+    expect(one.find((t) => t.id === 'capsules')!.wins).toBe(1);
   });
 
   it('never more than 2 ready badges, and never on Customize', () => {

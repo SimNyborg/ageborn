@@ -16,6 +16,8 @@ import type { Services } from './services';
 import { DefeatCauseTracker } from './defeatCause';
 import { HeavyGapDetector } from './heavyGap';
 import { LeadHints, pageLeadOn, withLead } from './leadSwitch';
+import { MatchStoryRecorder } from './matchStory';
+import { matchStoryHere } from './matchStorySwitch';
 import { isLiveMatch, LiveMatch, withoutEmotes } from './live/match';
 import { TrickleDetector } from './trickle';
 import { BattleSessionImpl, type BattleSpeed, type FrameScheduler, type SessionBot, type SessionView, type VisibilitySource } from './session';
@@ -35,6 +37,8 @@ export interface BattleOptions {
   captionCarry?: readonly WaitingCaption[];
   /** The "Lead a troop" prototype (queue item 28): default the page's `?dev=1&lead=1` switch. */
   lead?: boolean;
+  /** Record the match story (queue item 58 change 6): default the page's `?dev=1&story=1` switch (off for players). */
+  story?: boolean;
 }
 
 export interface BattleHandle {
@@ -51,6 +55,8 @@ export interface BattleHandle {
   readonly heavyGap: HeavyGapDetector;
   /** Queue item 58 change 2: the facts behind a defeat's real cause (the Siege rope, their Last Stand). */
   readonly cause: DefeatCauseTracker;
+  /** Queue item 58 change 6: the match story's recorder (the Result's war ledger), or null while its switch is off. */
+  readonly story: MatchStoryRecorder | null;
   /** An online match's live layer (queue item 34: tempo proposals, the opponent's talk), or null offline. */
   readonly live: LiveMatch | null;
   /**
@@ -203,6 +209,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const trickle = new TrickleDetector(content, 0);
   const heavyGap = new HeavyGapDetector(setup.config, 0);
   const cause = new DefeatCauseTracker(0);
+  const story = (o.story ?? matchStoryHere()) ? new MatchStoryRecorder(content, 0) : null;
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
     // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)
@@ -227,6 +234,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     }
     heavyGap.update(s.state);
     cause.update(events);
+    story?.update(events, s);
     if (trickle.update(events, s.state)) {
       log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
       // A16.6: onboarding matches show "Save gold, then send them together." (adaptive hints only).
@@ -235,6 +243,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   });
   log.record('matchStart', `match${setup.matchNumber}`, { mode: setup.mode, format: setup.config.format, opponent: setup.opponent.generalId, tier: setup.opponent.tier });
   session.onEnd((r) => {
+    story?.finish(r.outcome);
     log.record('matchEnd', `match${setup.matchNumber}`, {
       winner: r.outcome.winner,
       reason: r.outcome.reason,
@@ -250,6 +259,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     trickle,
     heavyGap,
     cause,
+    story,
     live: liveMatch,
     captions,
     leadHints,

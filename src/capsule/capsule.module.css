@@ -735,7 +735,7 @@
   padding: 2px 7px;
   border-radius: 8px;
   color: #fff;
-  /* 4.7:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
+  /* 4.8:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
   background: #cf3f17;
   border: 2px solid #fff;
   transform: rotate(-6deg);
@@ -978,6 +978,29 @@
   width: 100%;
   height: 100%;
 }
+/* A quote's bubble (R6 screens review, finding 8: "great / invent / ion." in a 56 px square): its picture takes the
+   tile's width, the words wrap whole (a long one may hyphenate) in smaller type, and at most 3 whole lines show. */
+.foundArt:has(:global(.cos-qb)) {
+  width: min(100%, 120px);
+}
+.foundArt :global(.cos-qb) {
+  width: calc(100% - 8px);
+}
+.foundArt :global(.cos-qb__body) {
+  flex: 1;
+  padding: 4px 6px 5px;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.foundArt :global(.cos-qb__text) {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: normal;
+  hyphens: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
 /* the rarity gem in the corner (the cards show their rarity through the frame; an item names it too) */
 .foundGem {
   width: 14px;
@@ -1121,6 +1144,7 @@
   .pity { font-size: 12px; min-width: 150px; }
   .portrait { width: 64px; height: 64px; }
   .foundArt { width: 56px; height: 56px; }
+  .foundArt:has(:global(.cos-qb)) { width: 100%; }
   .foundWide .foundArt { width: min(100%, 132px); height: auto; }
   .item { gap: 4px; padding: 8px 6px 9px; }
   /* five tiles still fit one row beside the pity panel (600 px at 844 x 390) */

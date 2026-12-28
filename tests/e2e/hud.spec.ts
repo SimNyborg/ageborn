@@ -708,4 +708,26 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.getByTestId('hud-stance-hold').click();
     await expect(stance).toHaveAttribute('data-stance', 'hold');
   });
+
+  test('the gold is a readout, not a button; the foe block opens the enemy cards seen (item 61)', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page);
+    const gold = page.getByTestId('hud-gold');
+    await expect(gold).toBeVisible();
+    expect(await gold.evaluate((el) => el.tagName)).toBe('DIV');
+    await expect(page.locator('button[data-testid="hud-gold"], [role="button"][data-testid="hud-gold"]')).toHaveCount(0);
+    // a tap on it opens nothing (the War Council button is the way into research)
+    await gold.click();
+    await expect(page.getByTestId('hud-council-sheet')).toHaveCount(0);
+    const block = page.getByTestId('hud-foe-seen');
+    await expect(block).toHaveAttribute('aria-label', /^Enemy cards seen \(\d+\)$/);
+    const box = await block.boundingBox();
+    expect(box && box.height >= 44 && box.width >= 44, 'the foe block is a 44 px target').toBe(true);
+    await block.click();
+    await expect(page.getByTestId('hud-scouted-list')).toBeVisible();
+    await expect(block).toHaveAttribute('aria-expanded', 'true');
+    // and no separate Scouted chip
+    await expect(page.locator('.hud-scouted-chip')).toHaveCount(0);
+  });
 });

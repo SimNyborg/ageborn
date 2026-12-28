@@ -11,14 +11,25 @@
  *
  * `--upgrades-bot calm|gap` (env `AGEBORN_UPGRADES_BOT`, only with `--upgrades 1`) adds one of the gate 2 bot options
  * of addendum A.7 to the overlay; the title and params name it.
+ *
+ * The env `AGEBORN_UPGRADES_PACE=fullWar` (only with the switch on; ECON-MEASURE) adds a pace step of the overlay
+ * (`UPGRADE_PACE_STEPS`): Full War's Overdrive and Siege 30 s earlier. The title and params name it. sim-cli has no
+ * flag for it yet (its owner may add `--upgrades-pace`); set the env before the command.
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
-import { UPGRADE_BOT_OPTION_IDS, withUpgradePaths, type UpgradeBotOption } from '../../src/content/upgradePaths';
+import {
+  UPGRADE_BOT_OPTION_IDS,
+  UPGRADE_PACE_IDS,
+  withUpgradePaths,
+  type UpgradeBotOption,
+  type UpgradePace,
+} from '../../src/content/upgradePaths';
 import type { Content } from '../../src/content/types';
 
 export const UPGRADES_ENV = 'AGEBORN_UPGRADES';
 export const UPGRADES_BOT_ENV = 'AGEBORN_UPGRADES_BOT';
+export const UPGRADES_PACE_ENV = 'AGEBORN_UPGRADES_PACE';
 
 /** `--upgrades` text: 1 (on) or 0 (off). Throws otherwise. */
 export function parseUpgrades(text: string): boolean {
@@ -58,9 +69,33 @@ export function setUpgradesBot(bot: UpgradeBotOption | null): void {
   else delete process.env[UPGRADES_BOT_ENV];
 }
 
-/** The content with the switch applied (`base` itself when off), with the env's bot option when on. */
-export function withUpgrades(base: CompiledContent, on: boolean = upgradesOn(), bot: UpgradeBotOption | null = on ? upgradesBot() : null): CompiledContent {
-  return on ? (withUpgradePaths(base as Content, bot) as CompiledContent) : base;
+/** A pace step's name (`fullWar`), or `none`. Throws otherwise. */
+export function parseUpgradesPace(text: string): UpgradePace | null {
+  if (text === 'none' || text === '') return null;
+  const id = UPGRADE_PACE_IDS.find((x) => x === text);
+  if (id === undefined) throw new Error(`${UPGRADES_PACE_ENV} wants ${[...UPGRADE_PACE_IDS, 'none'].join(', ')}, got "${text}"`);
+  return id;
+}
+
+/** The pace step the tools play (the env; null when unset or when the switch is off). */
+export function upgradesPace(env: NodeJS.ProcessEnv = process.env): UpgradePace | null {
+  return upgradesOn(env) ? parseUpgradesPace(env[UPGRADES_PACE_ENV] ?? '') : null;
+}
+
+/** Sets the pace step for this process and its worker threads (null clears the env). */
+export function setUpgradesPace(pace: UpgradePace | null): void {
+  if (pace !== null) process.env[UPGRADES_PACE_ENV] = pace;
+  else delete process.env[UPGRADES_PACE_ENV];
+}
+
+/** The content with the switch applied (`base` itself when off), with the env's bot option and pace step when on. */
+export function withUpgrades(
+  base: CompiledContent,
+  on: boolean = upgradesOn(),
+  bot: UpgradeBotOption | null = on ? upgradesBot() : null,
+  pace: UpgradePace | null = on ? upgradesPace() : null,
+): CompiledContent {
+  return on ? (withUpgradePaths(base as Content, bot, pace) as CompiledContent) : base;
 }
 
 /** The reports folder of an upgrade-paths run: `<base>/paths` (`base` when off). */
@@ -71,13 +106,18 @@ export function upgradesReportDir(base: string, on: boolean = upgradesOn()): str
 /** What an upgrade-paths run's report adds to its params (nothing when off). */
 export function upgradesParams(content: CompiledContent, on: boolean = upgradesOn()): Record<string, unknown> {
   const bot = on ? upgradesBot() : null;
-  return on ? { upgradePaths: true, ...(bot !== null ? { upgradesBot: bot } : {}), contentHash: content.hash } : {};
+  const pace = on ? upgradesPace() : null;
+  return on
+    ? { upgradePaths: true, ...(bot !== null ? { upgradesBot: bot } : {}), ...(pace !== null ? { upgradesPace: pace } : {}), contentHash: content.hash }
+    : {};
 }
 
 /** A report title with the switch (unchanged when off). */
 export function upgradesTitle(title: string, on: boolean = upgradesOn()): string {
   const bot = on ? upgradesBot() : null;
-  return on ? `${title}, upgrade paths${bot !== null ? ` (bot option ${bot})` : ''}` : title;
+  const pace = on ? upgradesPace() : null;
+  const extra = [bot !== null ? `bot option ${bot}` : null, pace !== null ? `pace ${pace}` : null].filter((x) => x !== null);
+  return on ? `${title}, upgrade paths${extra.length > 0 ? ` (${extra.join(', ')})` : ''}` : title;
 }
 
 /** One choice of two (a Council pair or the turret fork) and how often tier V took each side of it (A.7 gate 5). */

@@ -38,8 +38,14 @@
   gap: 6px;
   min-width: 0;
   color: var(--ui-text);
-  font: 400 26px / 1.05 var(--ui-font-display);
+  font: 400 var(--ks-fs, 26px) / 1.05 var(--ui-font-display);
   white-space: nowrap;
+}
+
+/* A text figure never runs past its tile (R6 screens review, finding 3: "910-480-" at 667 px): with its length in
+   --chars, the figure takes the smaller of its size and what fits beside the icon (a display digit is about 0.6 em). */
+.ui-keystat__value[style*='--chars'] {
+  font-size: min(var(--ks-fs, 26px), calc((100cqi - 38px) / (var(--chars) * 0.6)));
 }
 
 .ui-keystat__delta {
@@ -83,7 +89,7 @@
   }
 
   .ui-keystat__value {
-    font-size: 22px;
+    --ks-fs: 22px;
   }
 }
 
@@ -107,6 +113,10 @@
     grid-column: 1 / -1;
     flex-wrap: wrap;
     row-gap: 0;
+  }
+
+  .ui-keystat__value[style*='--chars'] {
+    font-size: min(var(--ks-fs, 26px), calc(100cqi / (var(--chars) * 0.6)));
   }
 
   .ui-keystat__label {

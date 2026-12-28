@@ -355,6 +355,41 @@ export function airShape(kind: AirKind, u: number, tumble: boolean): { lift: num
   return { lift, backTilt: -pitch, spin: 0, stretch: v < 0.25 ? Math.sin((v / 0.25) * Math.PI) : 0 };
 }
 
+/**
+ * WP4 kill hop: a lift arc whose body dies under it at `u` (0..1 of the arc, `liftLu` high at its top, `ms` long) must
+ * not carry the corpse up while its die clip still stands upright (a killing blow's knockback lifted the Herald and the
+ * Friar 10-15 lu for about 200 ms before their die clip fell). Below this height the body is still on its feet: the hop
+ * becomes a skid along the blow.
+ */
+export const KILL_HOP_SKID_LU = 0.5;
+
+/**
+ * What a lift arc in flight becomes when its body dies (`killHopFold`):
+ * - `skid`: the body has not left the ground yet (a lethal knockback: the hop and the death arrive in one tick): no lift,
+ *   no stretch, no backflip and no landing squash; the push along the blow and the knockback's lean stay;
+ * - `drop`: it is still rising: it stops rising and falls from where it is with the arc's own gravity (zero vertical
+ *   speed at `fromLu`, on the ground after `ms`), turning back upright (or on to the end of a backflip past a quarter
+ *   turn) as it falls;
+ * - `keep`: it is past the top, already falling with that gravity: the arc carries on unchanged.
+ */
+export type KillHopFold = { mode: 'skid' } | { mode: 'drop'; fromLu: number; ms: number } | { mode: 'keep' };
+
+export function killHopFold(u: number, liftLu: number, ms: number): KillHopFold {
+  const v = Number.isFinite(u) ? Math.max(0, Math.min(1, u)) : 0;
+  const lift = Number.isFinite(liftLu) ? Math.max(0, liftLu) : 0;
+  const h = lift * 4 * v * (1 - v);
+  if (h <= KILL_HOP_SKID_LU) return { mode: 'skid' };
+  if (v >= 0.5) return { mode: 'keep' };
+  // the parabola's gravity is 8 lift / ms²; from rest at h it lands after sqrt(2h / g) = ms sqrt(h / (4 lift))
+  return { mode: 'drop', fromLu: h, ms: Math.max(1, (Number.isFinite(ms) ? ms : 0) * Math.sqrt(h / (4 * lift))) };
+}
+
+/** A `drop` fold at `w` (0..1 of its fall): the share of its start height left (a gravity fall from rest) and of its turn. */
+export function killHopDrop(w: number): { lift: number; turn: number } {
+  const v = Number.isFinite(w) ? Math.max(0, Math.min(1, w)) : 1;
+  return { lift: 1 - v * v, turn: smoothstep01(v) };
+}
+
 /** The landing squash at `t` ms after touch-down (0..1 at its peak, gone by `LAND_SQUASH_MS`). */
 export const LAND_SQUASH_MS = 160;
 export function landSquash(t: number): number {

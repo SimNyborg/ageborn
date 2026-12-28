@@ -185,6 +185,26 @@ export class ShowRunner {
     this.emit();
   }
 
+  /**
+   * Starts at the summary (back from a card's detail opened on it, item 61): every step before it jumps to its end
+   * state without effects or sounds, as a skip does, the unskippable ones too, since they were already seen.
+   */
+  startAtSummary(): void {
+    if (this.i >= 0) return;
+    const steps = this.plan.steps;
+    const at = steps.findIndex((n) => n.kind === 'summary');
+    const last = at < 0 ? steps.length - 1 : at;
+    for (let k = 0; k < last; k++) {
+      const n = steps[k];
+      if (!n) continue;
+      if (OPENING.has(n.kind)) this.opened = true;
+      this.view.enter(n, true);
+      this.view.exit(n);
+    }
+    this.enter(Math.max(0, last));
+    this.emit();
+  }
+
   /** Advances by one frame of real time. */
   update(frameMs: number): void {
     if (this.i < 0) this.start();

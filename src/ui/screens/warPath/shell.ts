@@ -12,7 +12,7 @@ import type { SaveDoc } from '@/contracts';
 import { homeBadges, type NavTab } from '../../components/Nav';
 import type { Route, TabId } from '../../router';
 import { questViews, roadProgress } from '../model/progress';
-import { featureOpen, TAB_FEATURE, upgradesTaught } from '../model/warPath';
+import { featureOpen, TAB_FEATURE, unlockWins, upgradesTaught } from '../model/warPath';
 
 /** Each tab's root screen (Army is the War Plan, 6.4; Battle is Home, the 1v1 hub). */
 export const TAB_ROOTS: Readonly<Record<TabId, Route>> = {
@@ -83,6 +83,8 @@ export function shellTabs(save: SaveDoc, content: Content): NavTab[] {
       hidden: !any,
       lockedUntil,
       showLevel: lockedUntil !== null && lockedUntil === next,
+      // The next locked tab reads "2/4 wins" (item 61): the same count the locks use, so the two agree.
+      wins: unlockWins(save),
       badge: badges[id] ?? null,
     };
   });

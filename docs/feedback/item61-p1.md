@@ -24,3 +24,11 @@ omission. The voice line `tutorial.m2.treasury` is being rendered by another bui
 branch); do not render it yourself. The Army overlap failure is fixed on main-ipy06f (44851fa9): merge main first.
 The owner has not answered the stance question yet; keep `STANCE_FROM_MATCH = 1`.
 Push, update your report and end it with READY FOR REVIEW.
+
+## Round 2 (reviewed 8cda9635): PASS, merged
+
+Verdict: docs/reviews/item61-p1-r2.md on origin/rev-item61-p1. All four round 1 FIX items are fixed with tests that bite; nits 5, 6 and 9 taken. Merged into main-ipy06f together with voice-i61 (736da106) in f35ea7d9 and 1a9e2483 (decisions.md keep-both). Gates on the merge: typecheck and lint clean; vitest src/ui src/app src/tutorial src/audio src/i18n tests/integrity 2360 passed.
+
+The owner's stance question is still open. The build ships STANCE_FROM_MATCH = 1 (today's behaviour). If the owner answers "match 2", the orchestrator flips the value, updates the seven tests your comment lists, points the ring at the stance control and reuses the tutorial.m1.stance voice files for tutorial.m2.stance. Nothing more is needed from you.
+
+DONE item61-p1
