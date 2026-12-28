@@ -815,8 +815,8 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(60.0, size_lu=26.0, seed=111, puffs=7, spread=2.6),
-              M.ground_dust(-30.0, size_lu=14.0, seed=112, puffs=4, spread=1.6)]}
+    ov = {4: [M.ground_dust(60.0, size_lu=20.5, seed=111, puffs=4, spread=1.6, soft=True),
+              M.ground_dust(-30.0, size_lu=11, seed=112, puffs=4, spread=1.5, soft=True)]}
     return M.die_clip([_die_pose(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=20.0,
                       path=M.heavy_path(DIE_END), overlays=ov, stars_lu=HEIGHT_LU * 0.3, seq=M.HEAVY_SEQ)
 

@@ -542,7 +542,7 @@ def _die(k):
 
 def _die_clip():
     x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
-    ov = {4: [M.ground_dust(x, size_lu=8.0, seed=82, puffs=4, spread=1.3)]}
+    ov = {4: [M.ground_dust(x, size_lu=7.5, seed=82, puffs=3, spread=1.2, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 

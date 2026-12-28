@@ -2440,6 +2440,7 @@
       }
      ],
      "hideUnitAtMs": 1036,
+     "fallFromStep": 2,
      "anchorsLu": {
       "antenna": [
        [
