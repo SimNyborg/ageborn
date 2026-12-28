@@ -9,7 +9,7 @@ import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
 import { content } from '../index';
 import { councilThree, turretPaths } from '../raw/upgradePaths';
 import { validateContent } from '../schema';
-import { LIVE_UPGRADE_PATHS, UPGRADE_BOT_OPTION_IDS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
+import { LIVE_UPGRADE_PATHS, UPGRADE_BOT_OPTION_IDS, UPGRADE_PACE_IDS, UPGRADE_PACE_STEPS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
 
 describe('upgradePaths overlay', () => {
   it('is off in the live game; the live content stays without it and still validates', () => {
@@ -76,5 +76,40 @@ describe('upgradePaths overlay', () => {
     expect(hashes.size).toBe(2 + UPGRADE_BOT_OPTION_IDS.length);
     const bad = { ...c, turretPaths: { ...c.turretPaths!, bot: { researchGapBp: 20000 } } };
     expect(validateContent(bad as never).map((i) => i.path).join(' ')).toContain('turretPaths');
+  });
+
+  it('the pace steps (ECON-MEASURE): opt-in, own hash, only Full War clocks move, the default overlay is unchanged', () => {
+    const c = withUpgradePaths(content);
+    expect(c.hash).toBe('ede96c0d');
+    expect(c.formats).toBe(content.formats);
+    expect(UPGRADE_PACE_IDS).toEqual(['fullWar']);
+    const p = withUpgradePaths(content, null, 'fullWar');
+    expect(withUpgradePaths(content, null, 'fullWar')).toBe(p);
+    expect(p.hash).not.toBe(c.hash);
+    expect(withUpgradePaths(content, 'gap', 'fullWar').hash).not.toBe(p.hash);
+    expect(p.research).toEqual(c.research);
+    expect(validateContent(p)).toEqual([]);
+    const shift = UPGRADE_PACE_STEPS.fullWar.kinds.full.shiftMs;
+    expect(shift).toBe(-30_000);
+    let moved = 0;
+    for (const [id, f] of Object.entries(content.formats)) {
+      const g = p.formats[id as keyof typeof p.formats]!;
+      if (f.kind !== 'full') {
+        expect(g).toBe(f);
+        continue;
+      }
+      moved++;
+      expect(g.finalBellMs).toBe(f.finalBellMs);
+      expect(g.overdriveMs).toBe(f.overdriveMs! + shift);
+      expect(g.siegeMs).toBe(f.siegeMs! + shift);
+      expect(g.escalation?.map((e) => e.atMs)).toEqual(f.escalation?.map((e) => e.atMs + shift));
+      expect(g.escalation?.map((e) => e.crumbleBpPerSec)).toEqual(f.escalation?.map((e) => e.crumbleBpPerSec));
+    }
+    expect(moved).toBeGreaterThanOrEqual(1);
+    const full = p.formats.full;
+    expect(full?.overdriveMs).toBe(690_000);
+    expect(full?.siegeMs).toBe(840_000);
+    expect(content.formats.full?.siegeMs).toBe(870_000);
+    expect(Object.isFrozen(full)).toBe(true);
   });
 });

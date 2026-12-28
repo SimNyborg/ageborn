@@ -80,6 +80,8 @@ export interface SkillOptions {
   sk7Tiers?: number[] | null;
   seed: number;
   workers: number;
+  /** Item 12's tree is on (the content carries the turret paths): the paths-only levers play. Set by `runSkill`. */
+  paths?: boolean;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -122,13 +124,16 @@ export const ROBIN: readonly ProxyId[] = [
 ];
 
 /** SK3's levers: the proxy that adds the habit to the reference, its change, and whether the design gates it. */
-export const LEVERS: readonly { id: string; proxy: ProxyId | null; change: string; built: boolean; note: string }[] = [
+export const LEVERS: readonly { id: string; proxy: ProxyId | null; change: string; built: boolean; note: string; ref?: ProxyId; pathsOnly?: boolean }[] = [
   { id: 'age_window', proxy: 'ctrbank_age_window', change: '1', built: false, note: "change 1's age-window lever (≥ +5 with change 1 on)" },
   { id: 'horn_aware', proxy: null, change: '2', built: false, note:
       "excluded until a verb exists (the lead's decisions 3 and 6): `ctrbank_horn_aware` holds at the 800 lu flag, the farthest the sim allows, which on the 2,000 lu lane pulls the army past mid-lane, 750 lu behind the band's edge; it returns with item 28's lead or change 2's band-edge rule" },
   { id: 'siege_aware', proxy: 'ctrbank_siege_aware', change: '2', built: false, note: 'reported; the Siege advice and the Charge glow ship only at ≥ +5' },
   { id: 'cheapest_answer', proxy: 'ctrbank_cheap_answer', change: '4', built: false, note: "change 4's lever (≥ +5)" },
   { id: 'fall_back', proxy: 'ctrbank_fall_back', change: '7', built: false, note: "change 7's gate on item 12 (≥ 50% against the reference with item 12's tree on); the script counts its own turrets before it falls back" },
+  // ECON-MEASURE: the steady scripts never rank a turret (their picks hold no Arsenal), so on item 12's tree the plain
+  // row plays unranked turrets; this twin pair ranks its turret to III (Tar Shot) on both sides, the same habit apart.
+  { id: 'fall_back_ranked', proxy: 'ranked_fall_back', ref: 'ctrbank_ranked', pathsOnly: true, change: '7', built: false, note: "change 7 with ranked turrets: both scripts take their turret to rank III (Tar Shot) on item 12's tree (`--upgrades 1` only)" },
   { id: 'power_read', proxy: null, change: '8', built: false, note: 'needs change 8 (caught committed) and drop 1 states' },
   { id: 'muster_punish', proxy: null, change: '9', built: false, note: 'needs change 9 (the Legendary musters)' },
   { id: 'single_value', proxy: null, change: '11', built: false, note: 'needs change 11 (Single out)' },
@@ -143,6 +148,8 @@ export const SKILL_TARGETS = {
   sk3: { min: 3, max: 12, ceiling: 15 },
   sk4: 70,
   sk4b: 40,
+  /** Change 7 (a gate on item 12): `fall_back` scores ≥ 50% against the reference with item 12's tree on. */
+  change7: 50,
   sk5: { winnerFirst: 70, gapMedian: [5, 15] as const, gapP90: 30, firstWins: [55, 65] as const },
   sk6: { changes: 2, trailed: [10, 30] as const },
   sk6b: { share: 15, timeLeftSec: 90 },
@@ -224,8 +231,8 @@ export function skillCells(o: SkillOptions): CellSpec[] {
   }
   if (want.has('SK3')) {
     for (const lv of LEVERS) {
-      if (!lv.proxy || (o.levers && !o.levers.includes(lv.id))) continue;
-      for (const f of o.formats) add({ tag: `sk3.${lv.id}.${f}`, a: proxy(lv.proxy), b: proxy('steady_ctrbank'), matches: d, format: f, level: L });
+      if (!lv.proxy || (o.levers && !o.levers.includes(lv.id)) || (lv.pathsOnly === true && !o.paths)) continue;
+      for (const f of o.formats) add({ tag: `sk3.${lv.id}.${f}`, a: proxy(lv.proxy), b: proxy(lv.ref ?? 'steady_ctrbank'), matches: d, format: f, level: L });
     }
   }
   if (want.has('SK4')) add({ tag: 'sk4', a: proxy('steady_ctrbank'), b: proxy('greedy_open'), matches: g, format: 'short', level: L });
@@ -559,7 +566,8 @@ export interface SkillData {
   matches: number;
 }
 
-export async function runSkill(o: SkillOptions, content: CompiledContent = gameContent): Promise<Report<SkillData>> {
+export async function runSkill(opts: SkillOptions, content: CompiledContent = gameContent): Promise<Report<SkillData>> {
+  const o: SkillOptions = { ...opts, paths: opts.paths ?? content.turretPaths !== undefined };
   const rep = startReport<SkillData>('skill', 'Ageborn skill board (item 58, change 0): does a better player win more with the same cards?', {
     mode: o.mode,
     rows: o.rows ?? 'all',
@@ -650,6 +658,7 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
   if (want.has('SK3')) {
     for (const lv of LEVERS) {
       if (o.levers && !o.levers.includes(lv.id)) continue;
+      if (lv.pathsOnly === true && !o.paths) continue;
       if (!lv.proxy) {
         row({ row: 'SK3', kind: 'stub', metric: `Lever ${lv.id} (change ${lv.change}) with against without`, value: '-', target: `+${T.sk3.min} to +${T.sk3.max} points`, verdict: 'skipped', note: lv.note });
         continue;
@@ -668,6 +677,17 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
           target: `+${T.sk3.min} to +${T.sk3.max} points, interval excludes 0, none above +${T.sk3.ceiling}`,
           note: `${lv.note}; ${would} (judged when the change is built)`,
         });
+        // Change 7's own gate (design 3.2): on item 12's tree the fall-back script scores at least 50% against its reference.
+        if (lv.change === '7' && o.paths) {
+          row({
+            row: 'SK3',
+            kind: 'report',
+            metric: `Change 7's gate (${lv.id}, ${f}): the fall-back script vs its reference with item 12's tree on, paired seeds`,
+            value: pct(x.rate),
+            target: `≥ ${T.change7}%`,
+            note: M === 'full' ? (x.rate.value >= T.change7 ? 'would pass' : 'would fail') : 'smoke',
+          });
+        }
       }
     }
   }
