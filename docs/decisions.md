@@ -8197,3 +8197,32 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
+## Item 15: the rulings on push 39 part 2 (MERGE15, push 40, 2026-12-28)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first, with A2.7 (SIM_VERSION 10.1.0).
+
+- **Question numbers (finding 1).** Push 39 part 2's decisions entry numbered its questions 1-3 (the Bearer pair, the
+  Rice Steward, the Field slot); the report numbered them 1-4 with the Teppo Gunner first. Decisions 1-3 are report
+  2-4. From here on the report's 1-4 are used: 1 the Teppo, 2 the Bearer pair, 3 the Steward, 4 the Field slot.
+- **The sample label (finding 2).** Push 39 part 2 wrote that the Rice Steward's `front` row against the Pot Lobber
+  reads 30.4% at 20 seeds. At 20 seeds it reads 30.5% (3,054 bp); 30.4% is the gate's 5-seed reading. The report is
+  corrected; the row failed either way.
+- **The Teppo Gunner's breakpoint (finding 3, ruling 1).** 250 HP stands. It passes the lane gate by one HP, as the
+  review measured: four Stirrup Spear hits at L7 deal 32,240 centi-HP (248 × 1.30), so 248 HP fails (41.3% [35.2,
+  47.6]) and 249 passes like 250. A Spear one card level up, or under War Cry, kills in four hits again; the
+  equal-level gate cannot see that. After A2.7 a lane row with the Heavy side one card level up is added; if its
+  Anti-heavy row drops below 70%, the Teppo goes to 262 HP (five hits against a Spear one level up at every level).
+  Item15 1.2 now restates the template as the line of starter ranged Anti-heavies (the Harpoon Gunner, the Bazooka
+  Trooper and the Grenadier at P 1.57: about 212-232 HP and 26-34 damage per second; the Wall Gunner is not the
+  reference), with the breakpoint.
+- **The Rice Steward's named counters (ruling 3):** the War Kite, the Far Shot and the Banner Taker. The Pot Lobber is
+  dropped: it loses the lane behind a front (30.5%), and the number fixes that would make it pass the matrix (push 39
+  part 2) promise players something the lane does not hold. The "weak" string names the three cards only. Item15 4.1,
+  4.6, 4.7's table and the no-dominant-plan line ("mono summons to fire and long arcs") follow.
+- **Pins.** A card's `signature`, named counters included, is presentation (`src/content/util.ts`
+  `PRESENTATION_KEYS`): the content hash does not cover it, so sh2 and sh3 keep the merge's 7c714c7a and dcb51c1a; a
+  test pins the new list and the unchanged hash. The AI reads named counters (`src/ai/balls.ts`, `src/ai/signatures.ts`)
+  only from the content it plays, so the non-Samurai builds see no change: the parity batch is identical.
+- **Rulings 2 and 4 wait for A2.7's order** (the matrix with the re-duel proof, the lane rows with the level-up row,
+  the G7 diagnostics and the Reed Beds decision, the Bearer for G4, G2 and G3, the cut-bait rows, the Home snares).
