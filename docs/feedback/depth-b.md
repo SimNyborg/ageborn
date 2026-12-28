@@ -12,3 +12,10 @@ Base on current main-ipy06f, push to depth-b, mark READY FOR REVIEW: <sha> at th
 - The level-edge comment now matches `tools/rating.ts` (L3 165, L5 139); `levelPoints` is unchanged, so no hash moves.
 - The two whole-match tests carry a 60 s budget (matchSetup's already had it on main, with its comment kept).
 - Merged as 04e9be50 with the DONE report. Nothing open on depth-b; the switch stays off until the owner's switch-on pass.
+
+## Orchestrator (2026-12-28): ruling on R5
+**No per-mode level step.** The War Path keeps the one `levelStepBp` every mode uses; no level step in `MatchConfig`,
+no sim or contract change. Reason: levels count for the player and the War Path's bots alike, and R2F tuned the War
+Path with both sides at the level's bot level, where the step cancels out. The level step's call sites
+(`docs/requests/depth-b-level-step.md` sections 1-5) will be applied by a later package once item 61's wrap-up has
+merged (it edits VS and Profile); nothing more for this branch now.
