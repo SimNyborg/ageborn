@@ -380,71 +380,103 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: width var(--ui-dur-medium) var(--ui-ease-out);
 }
-/* Age chips: jump to an age; the one in view lights up in its age colour. */
-.dex-chips {
-  display: flex;
+/* Item 61: the age picker names the age in view ("Stone Age · 20/34 ▾"); a tap opens every age with its count. */
+.dex-agepick {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+.dex-agepick .ui-btn {
+  max-width: 100%;
+}
+.dex-agepick .ui-btn__face {
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  padding-left: 4px;
 }
-.dex-chips::-webkit-scrollbar {
-  display: none;
-}
-.dex-chip {
+.dex-agepick .ui-btn__text {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ui-text-2);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 900;
-  cursor: pointer;
-  scroll-snap-align: center;
+  gap: 4px;
+  min-width: 0;
 }
-.dex-chip__face {
+.dex-agepick__row {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 2px 10px 2px 3px;
-  border: 2px solid var(--ui-ink);
-  border-radius: 99px;
-  background: rgba(16, 20, 27, 0.55);
-  transition:
-    background-color var(--ui-dur-micro) var(--ui-ease-out),
-    color var(--ui-dur-micro) var(--ui-ease-out),
-    transform var(--ui-dur-micro) var(--ui-ease-back);
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
 }
-.dex-chip:active .dex-chip__face {
-  transform: scale(var(--ui-press-scale, 0.96));
-}
-.dex-chip__glyph {
+.dex-agepick__glyph {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--age) 55%, #1b1330);
+  box-shadow: 0 0 0 2px var(--ui-ink);
+  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back);
 }
-.dex-chip__count {
+.dex-agepick__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: ui-fade var(--ui-dur-small) var(--ui-ease-out);
+}
+.dex-agelist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dex-ageopt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(60px, 120px) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 12px 4px 6px;
+  border: 2px solid var(--ui-ink);
+  border-radius: var(--ui-r-md);
+  background: rgba(16, 20, 27, 0.55);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-fs-label);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-dur-micro) var(--ui-ease-out),
+    transform var(--ui-dur-micro) var(--ui-ease-back);
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) both;
+}
+.dex-ageopt:active {
+  transform: scale(var(--ui-press-scale, 0.96));
+}
+.dex-ageopt.is-on {
+  background: color-mix(in srgb, var(--age) 30%, #1d222d);
+  box-shadow: inset 4px 0 0 var(--age);
+}
+.dex-ageopt:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dex-ageopt__glyph {
+  width: 36px;
+  height: 36px;
+  --age: inherit;
+}
+.dex-ageopt__count {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  color: var(--ui-text-2);
+  font-variant-numeric: tabular-nums;
 }
-.dex-chip.is-on {
-  color: var(--ui-text);
-}
-.dex-chip.is-on .dex-chip__face {
-  background: color-mix(in srgb, var(--age) 30%, #1d222d);
-  box-shadow: inset 0 -3px 0 var(--age);
-}
-.dex-chip.is-done .dex-chip__count {
+.dex-ageopt.is-done .dex-ageopt__count {
   color: #ffe08a;
 }
 /* An age: a sticky header under the bar, then its numbered tiles. */
@@ -590,7 +622,7 @@
   .dex-total__text b {
     font-size: 15px;
   }
-  /* Phones: one bar row (total, Have / Missing, the Filters icon, then the age chips that scroll) */
+  /* Phones: one bar row (total, the age picker, the Filters icon) */
   .dex-bar {
     flex-direction: row;
     align-items: center;
@@ -610,27 +642,9 @@
   .dex-total__text small {
     display: none;
   }
-  .dex-bar__row .ui-btn__text {
-    display: none;
-  }
-  .dex-bar__row .ui-btn {
-    --minw: 44px;
-  }
-  .dex-bar__row .ui-btn__face {
-    padding: 0 var(--ui-s2);
-  }
-  .dex-chips {
+  .dex-bar__row {
     flex: 1 1 auto;
     min-width: 0;
-    mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
-  }
-  .dex-chip__face {
-    min-height: 34px;
-    padding-right: 8px;
-  }
-  .dex-chip__glyph {
-    width: 26px;
-    height: 26px;
   }
   /* A one-row age header: glyph, name, bar, count */
   .dex-age__head {
@@ -686,9 +700,10 @@
 .dex-tile__no {
   margin-bottom: 3px;
   color: var(--ui-text-2);
-  font-size: 11px;
+  /* item 61: 12 px, readable as a caption (it is not a bold tag) */
+  font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 .dex-tile.is-missing .dex-tile__no {

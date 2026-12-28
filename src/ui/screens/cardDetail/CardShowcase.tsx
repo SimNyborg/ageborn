@@ -11,7 +11,8 @@
  * - **In step.** A skin change (the page's skin picker), the level, ownership (silhouette), the team
  *   preset, Reduce motion, Lite graphics and the sound hook reach the live stage at once.
  * - **Controls.** A tap on the stage plays the next move (the ceremony's skip comes first); the caption
- *   names the move and is a button too; play/pause toggles the loop. Reduce motion idles until asked.
+ *   names the move and is a button too; play/pause toggles the loop. Item 61: the two show only for a
+ *   few seconds after a tap (`CardStage`), or while one has keyboard focus. Reduce motion idles until asked.
  */
 import type { CardId, CompiledContent, ShowcaseHandle, ShowcaseMove, ShowcaseRequest, ShowcaseState, SkinId, TeamPreset } from '@/contracts';
 import { MOTION_DUR } from '@/core/motion';
@@ -277,13 +278,13 @@ const MOVE_KEYS: Record<ShowcaseMove, string> = {
  * The move caption (a button: the next move) and the play/pause toggle, over the live stage. A signature beat's
  * caption carries its keyword's badge (or the formation mark), the chip of A18.17.9.
  */
-export function ShowcaseControls(p: { state: ShowcaseState; inset?: number; onNext: () => void; onToggle: () => void; sigParts?: readonly SignaturePart[] }) {
+export function ShowcaseControls(p: { state: ShowcaseState; inset?: number; hidden?: boolean; onNext: () => void; onToggle: () => void; sigParts?: readonly SignaturePart[] }) {
   const { t } = useKit();
   const part = signaturePart(p.state, p.sigParts ?? []);
   const label = moveLabel(t, p.state, p.sigParts);
   const auto = p.state.auto;
   return (
-    <div class="cd-show" style={p.inset ? { left: `${p.inset}px` } : undefined} onClick={(e) => e.stopPropagation()}>
+    <div class={`cd-show${p.hidden ? ' is-hidden' : ''}`} data-testid="showcase-controls" style={p.inset ? { left: `${p.inset}px` } : undefined} onClick={(e) => e.stopPropagation()}>
       <button type="button" class="cd-show__move" data-testid="showcase-next" data-move={p.state.move} aria-label={t('ui.card.showcase.next', { move: label })} onClick={p.onNext}>
         <span class={`cd-show__label${part ? ' is-sig' : ''}`} key={`${p.state.move}${p.state.index}`}>
           {part ? <KeywordBadge {...('family' in part ? { family: part.family, variant: part.variant } : { formation: true })} size={20} class="cd-show__kw" /> : null}

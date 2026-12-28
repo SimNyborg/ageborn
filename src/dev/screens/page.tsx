@@ -603,6 +603,24 @@ const VARIANTS: Variant[] = [
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
+  // Item 61 P4: Army's first open in the onboarding (board, new card and hint only) and a card not found yet.
+  {
+    id: 'army-first-open',
+    label: 'Army tab: first open (onboarding)',
+    tab: 'army',
+    route: () => [{ id: 'warPlan', age: 'stone' }],
+    save: (s) => ({ ...s, tutorial: { ...s.tutorial, step: 2 }, flags: { ...s.flags, 'ui-seen.army': false } }),
+  },
+  {
+    id: 'card-unowned',
+    label: 'Card: not found yet (spear_hunter)',
+    route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: 'spear_hunter' }],
+    save: (s) => {
+      const collection = { ...s.collection };
+      delete collection['spear_hunter'];
+      return { ...s, collection };
+    },
+  },
 ];
 
 const VIEWPORTS = ['fill', '1280x720', '1920x1080', '844x390', '667x375', '1024x768', '390x844'] as const;

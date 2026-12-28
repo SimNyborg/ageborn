@@ -524,3 +524,39 @@ export function candidates(save: SaveDoc, content: Content, age: AgeId, kind: Sl
   const unowned = ids.filter((id) => !isOwned(save, id, content));
   return [...owned, ...unowned];
 }
+
+/**
+ * How many empty, open slots of an age's loadout an owned card of that age, not in the loadout yet, could fill now
+ * (item 61: the Army age stepper's counts and when Auto-fill shows). A slot nothing owned can fill does not count, so
+ * the count never asks for something the player cannot do; a locked Field or Fort slot is not open.
+ */
+export function fillableSlots(save: SaveDoc, content: Content, age: AgeId, l: Loadout): number {
+  const n = normalizeLoadout(l);
+  const inPlan = new Set<CardId>(ALL_SLOTS.map((x) => slotCard(n, x)).filter((c): c is CardId => !!c));
+  const spare = (slot: SlotRef): number =>
+    candidates(save, content, age, slot.kind, slot.kind === 'power' ? slot.slot : undefined).filter((id) => !inPlan.has(id) && fitsSlot(save, content, age, slot, id)).length;
+  let total = 0;
+  const units = n.units.filter((c) => !c).length;
+  if (units) total += Math.min(units, spare({ kind: 'unit', index: 0 }));
+  const turrets = n.turrets.filter((c) => !c).length;
+  if (turrets) total += Math.min(turrets, spare({ kind: 'turret', index: 0 }));
+  if (!n.powers.home && spare({ kind: 'power', slot: 'home' }) > 0) total += 1;
+  if (!n.powers.field && fieldSlotOpen(save) && spare({ kind: 'power', slot: 'field' }) > 0) total += 1;
+  if (!n.fort && fortSlotShown() && fortSlotOpen(save) && spare({ kind: 'fort' }) > 0) total += 1;
+  return total;
+}
+
+/**
+ * The Army age stepper's neighbours (item 61): the reached age before and after `age`, and, at the last reached age,
+ * the next age in content order that is not reached yet (shown read-only with how it opens). Reads the ages from
+ * content, so a new age needs no change here.
+ */
+export function ageSteps(content: Content, reached: readonly AgeId[], age: AgeId): { prev: AgeId | null; next: AgeId | null; locked: AgeId | null } {
+  const i = reached.indexOf(age);
+  const prev = i > 0 ? reached[i - 1]! : null;
+  const next = i >= 0 && i < reached.length - 1 ? reached[i + 1]! : null;
+  const last = reached[reached.length - 1];
+  const order = content.order.ages;
+  const locked = next === null && last !== undefined ? (order.slice(order.indexOf(last) + 1).find((a) => !reached.includes(a)) ?? null) : null;
+  return { prev, next, locked };
+}

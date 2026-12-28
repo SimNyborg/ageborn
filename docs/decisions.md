@@ -7501,3 +7501,37 @@ then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of
   pace slower than a mash acts (the ceiling).
 
 The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).
+
+## Item 61, P4: Army, Card detail and the Album with fewer buttons (I61-P4, 2026-12-27)
+
+- **Age stepper.** "‹ Stone Age ›" replaces the age tabs and "More ages". The counts on the arrows and the line under
+  the name count only slots an owned, unplaced card of that age could fill (`fillableSlots`), so a slot nothing can
+  fill never nags. The next locked age comes from content order (`ageSteps`), so Samurai Age (merge15) or any later age
+  needs no change. The note under the name says empty slots before advice: an empty slot is the more direct next step.
+- **Undo and Auto-fill appear only when they do something.** Undo shows after a change and goes once every change of
+  the visit is undone. Auto-fill shows while any reached age has a fillable slot (not only the shown one), since it
+  fills every age at once.
+- **First open** is the first visit while the onboarding is not done (`tutorial.step < 4`) and `ui-seen.army` is unset:
+  the board, the hint and the tabs. The first change (or leaving Army) sets the flag, so the full header shows from
+  then on. A mid-game save without the flag is not treated as a first open.
+- **More** holds Who beats whom, Rename deck (the existing deck sheet) and Copy from, done in place from the More sheet
+  with the existing copy, toast and Undo. The deck switch drops its pencil (`DeckSwitch` without `onEdit`, P2's file
+  untouched).
+- **Album row.** The Locked section's title and the Card Album button merge into one button "Album · 8/34 found". On
+  phones the locked silhouettes sit inside it; the desktop keeps the locked grid with sources under it, which teaches
+  where cards come from and costs no chrome (the tiles are tiles).
+- **Card detail.** Show odds goes everywhere (the Capsules tab keeps the full odds panel). Craft copy shows only while
+  copies are what the next level waits for. A card not found yet: Craft is the primary ("Unlocks this card" under the
+  price) and the tertiary slot names where it is found with the existing Album source strings.
+- **Showcase controls.** The plan's "caption and play/pause appear 3 s after a stage tap" is built as: a tap brings
+  them up and they fade after `SHOWCASE_CONTROLS_MS` (3,000 ms). They stay while the loop is paused (play must be
+  findable), under Reduce motion (the loop does not run on its own there) and during a signature beat (its caption
+  names the keyword). Keyboard focus shows them too.
+- **Album picker.** One button names the age in view and opens a sheet with every age; the glide (`albumJump`) and the
+  lit-age rules are unchanged. Have / Missing moved into Filters. `chipStrip.ts` and its test went with the chips.
+- **Review round 1 (I61-P4).** Slot names stay off the band on phones, as before item 61: one 12 px line still made
+  the band 22 px taller and cut the pool's first row at 844 x 390 (the plan's 11 px tag cannot sit in a `[data-tag]`,
+  since the name lives in the shared `CardTile`). Auto-fill shows only while the age on screen has a fillable slot; the
+  arrows' counts point to the other ages. The advisor chip wraps to two lines on every size, and "Average level" takes
+  two lines at most. The locked Fort slot drops its "Fort" label on phones, and below 720 px wide keeps only the
+  padlock and the trophy icon and "400" (a tap says both routes).

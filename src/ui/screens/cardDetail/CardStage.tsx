@@ -13,14 +13,16 @@
  * card's real battle art plays on the stage: it idles, walks in, shows every attack variant against a
  * sparring dummy, takes a hit and a KO, and loops (`CardShowcase.tsx`, render's `showcase/`). The still
  * portrait stays until the live art has loaded and cross-fades away; a tap on the stage plays the next
- * move, the caption names it, and play/pause holds the loop. On a level-up the unit cheers.
+ * move, and for {@link SHOWCASE_CONTROLS_MS} after it the caption names the move and play/pause can
+ * hold the loop (item 61: at rest the showcase plays on its own with no controls over it; keyboard
+ * focus shows them too). On a level-up the unit cheers.
  */
 import './cardDetail.css';
 import type { CardId, CompiledContent, FortKind, TeamPreset } from '@/contracts';
 import { MOTION_DUR } from '@/core/motion';
 import { FORT_PORTRAITS, FortArt } from '../../components/FortGlyphs';
 import type { Ref } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CardTile, type CardTileData } from '../../components/CardTile';
 import { BackdropLook } from '../../components/cosmeticArt';
 import { AGE_COLOR, HammerIcon, LockIcon, RoleGlyph } from '../../components/icons';
@@ -52,6 +54,9 @@ function StageArt(p: { card: CardId; glyph: ReturnType<typeof cardGlyph>; skin: 
     </span>
   );
 }
+
+/** How long the showcase's caption and play/pause stay after a tap on the stage (item 61). */
+export const SHOWCASE_CONTROLS_MS = 3000;
 
 export interface CardStageProps {
   tile: CardTileData;
@@ -102,6 +107,20 @@ export function CardStage(p: CardStageProps) {
     enabled: true,
   });
   const live = show.state !== null;
+  // Item 61: the controls come up for a while after a tap on the stage (or a tap on them), then fade.
+  const [controls, setControls] = useState(false);
+  const controlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reveal = (): void => {
+    setControls(true);
+    if (controlsTimer.current) clearTimeout(controlsTimer.current);
+    controlsTimer.current = setTimeout(() => setControls(false), SHOWCASE_CONTROLS_MS);
+  };
+  useEffect(
+    () => () => {
+      if (controlsTimer.current) clearTimeout(controlsTimer.current);
+    },
+    [],
+  );
   // A18.17.9: a signature beat's caption names its keyword or formation (drop-1 content; none on live content)
   const sigParts = p.content ? signatureParts(p.content, tile.id) : [];
   // F1: while a keyword beat plays, a short stage's card shrinks to its corner badge and the level and copies step
@@ -131,7 +150,10 @@ export function CardStage(p: CardStageProps) {
       }}
       onClick={() => {
         if (cer) p.onSkip?.();
-        else if (live) show.next();
+        else if (live) {
+          show.next();
+          reveal();
+        }
       }}
     >
       <i class="cd-stage__sky" aria-hidden="true" />
@@ -173,7 +195,23 @@ export function CardStage(p: CardStageProps) {
         its card); the still above cross-fades out once it is live.
       */}
       <div class="cd-stage__live" ref={host} data-testid="card-showcase" aria-hidden="true" />
-      {live && show.state && !cer ? <ShowcaseControls state={show.state} inset={show.inset} onNext={show.next} onToggle={show.toggle} sigParts={sigParts} /> : null}
+      {live && show.state && !cer ? (
+        <ShowcaseControls
+          state={show.state}
+          inset={show.inset}
+          // a keyword beat keeps its caption: it names the keyword (A18.17.9)
+          hidden={show.state.auto && !controls && show.state.move !== 'signature'}
+          onNext={() => {
+            show.next();
+            reveal();
+          }}
+          onToggle={() => {
+            show.toggle();
+            reveal();
+          }}
+          sigParts={sigParts}
+        />
+      ) : null}
       {cer?.phase === 'impact' ? (
         <>
           <i class="cd-stage__burst" aria-hidden="true" />

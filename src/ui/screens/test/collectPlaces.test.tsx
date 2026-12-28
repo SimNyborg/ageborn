@@ -104,7 +104,8 @@ describe('claims and spends (queue item 48)', () => {
     expect(heard[0]).toBe(A.spend);
     m.unmount();
     heard = [];
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'friar' }] });
+    // a card whose next level waits for copies (item 61: Craft copy shows only then)
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }] });
     m.click('[data-testid="card-craft"]');
     m.click('[data-testid="card-craft"]');
     expect(heard).toEqual([D.spend]);

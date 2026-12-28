@@ -88,6 +88,20 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
   const hits = powerHits(def);
   const label = reachLabel(def);
   const strikeDmg = def.effect.kind === 'strike' ? def.effect.damage * def.effect.shots : null;
+  const perUnit =
+    share && share.infantryPct !== null && share.heavyPct !== null && strikeDmg === null ? (
+        <p class="cd-power__unit" data-testid="power-per-unit">
+          <b>{t('ui.power.perUnit')}</b>{' '}
+          {t('ui.power.perUnitValue', {
+            i: share.infantryPct,
+            h: share.heavyPct,
+          })}
+        </p>
+      ) : strikeDmg !== null ? (
+        <p class="cd-power__unit" data-testid="power-per-unit">
+          <b>{t('ui.power.perUnit')}</b> {t('ui.power.strikeValue', { n: formatInt(strikeDmg, locale) })}
+        </p>
+      ) : null;
   // The three numbers that decide (item 55, T-U7): cost, reload and how many it hits (else its warning time).
   const keyItems: KeyStat[] = [
     { id: 'cost', icon: <CoinIcon size={30} />, value: formatInt(def.cost, locale), label: t('ui.power.cost'), testid: 'stat-power-cost' },
@@ -113,21 +127,10 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
       <PowerLane def={def} t={t} />
       <p class="cd-power__why">{t(POWER_REACH_WHY_KEY[label])}</p>
       <KeyStats items={keyItems} label={t('ui.card.stats')} testid="power-keystats" class="cd-keystats" />
-      {share && share.infantryPct !== null && share.heavyPct !== null && strikeDmg === null ? (
-        <p class="cd-power__unit" data-testid="power-per-unit">
-          <b>{t('ui.power.perUnit')}</b>{' '}
-          {t('ui.power.perUnitValue', {
-            i: share.infantryPct,
-            h: share.heavyPct,
-          })}
-        </p>
-      ) : strikeDmg !== null ? (
-        <p class="cd-power__unit" data-testid="power-per-unit">
-          <b>{t('ui.power.perUnit')}</b> {t('ui.power.strikeValue', { n: formatInt(strikeDmg, locale) })}
-        </p>
-      ) : null}
-      {cap || hits ? (
+      {/* Item 61: "Per enemy ..." sits under More stats with the rest of the detail. */}
+      {cap || hits || perUnit ? (
         <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
+          {perUnit}
           {cap ? (
             <div class="cd-stats">
               <div class="cd-stat">

@@ -1,10 +1,10 @@
 /**
- * The Card Album's age chips (polish-fix 3): the first jump right after the album opens lands on the tapped age.
+ * The Card Album's age jumps (polish-fix 3; the age picker since item 61, once a strip of chips): the first jump right after the album opens lands on the tapped age.
  * The sections render lazily (`content-visibility`), and a never-drawn section counted as its 420 px placeholder,
- * so at 844 x 390 the first tap on Industrial left Medieval lit and Gunpowder at the top. A jump now lays the
+ * so at 844 x 390 the first jump to Industrial left Medieval lit and Gunpowder at the top. A jump now lays the
  * sections out for real first (CardDex, `albumJump`), and again after a filter changes them.
  *
- * Each chip tap and landing is a step named after the test's case and the age. A tap fails after 20 s with
+ * Each age pick and landing is a step named after the test's case and the age. A tap fails after 20 s with
  * Playwright's call log (after 25 s without one where the page stops answering) and what the page was doing
  * (`albumSteps.ts`; album-hang, a WebKit hang still open).
  */
@@ -24,9 +24,9 @@ function sectionTops(page: Page): Promise<Record<string, number>> {
 }
 
 async function expectAt(page: Page, age: string): Promise<void> {
-  // the smooth scroll settles: the tapped age ends right under the bar, and its chip is lit
+  // the smooth scroll settles: the picked age ends right under the bar, and the age picker names it
   await expect.poll(async () => Math.abs((await sectionTops(page))[age] ?? 9999), { timeout: 5_000 }).toBeLessThanOrEqual(24);
-  await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
+  await expect(page.getByTestId('dex-agepick-wrap')).toHaveAttribute('data-dex-in-view', age);
 }
 
 /** Sections whose lazy height differs from their laid-out height by more than 2 px, as `age: lazy/real`. */
@@ -63,7 +63,7 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 1280, height: 720 },
 ]) {
-  test(`the first age-chip jump after the album opens lands on that age (${viewport.width}x${viewport.height})`, async ({ page }) => {
+  test(`the first age jump after the album opens lands on that age (${viewport.width}x${viewport.height})`, async ({ page }) => {
     requireFlow('boot');
     const problems = watchPage(page);
     await openAlbum(page, viewport);
@@ -77,7 +77,7 @@ for (const viewport of [
     expect(problems.errors).toEqual([]);
   });
 
-  test(`after a filter changes the sections, the next age-chip jump measures again and lands (${viewport.width}x${viewport.height})`, async ({ page }) => {
+  test(`after a filter changes the sections, the next age jump measures again and lands (${viewport.width}x${viewport.height})`, async ({ page }) => {
     requireFlow('boot');
     const problems = watchPage(page);
     await openAlbum(page, viewport);
@@ -86,7 +86,11 @@ for (const viewport of [
     await tapChip(page, size, 'industrial');
     await landing(page, size, 'industrial', () => expectAt(page, 'industrial'));
     // a filter changes what the sections hold: the next jump measures again and still lands
+    // Have / Missing sits in the Filters sheet since item 61
+    await page.getByTestId('dex-filters').click();
     await page.getByTestId('dex-own').getByText('Missing').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dex-filter-sheet')).toHaveCount(0);
     for (const age of ['cosmic', 'medieval']) {
       await tapChip(page, `${size} Missing`, age);
       await landing(page, `${size} Missing`, age, () => expectAt(page, age));
@@ -101,7 +105,7 @@ for (const viewport of [
 
 // Review round 3 FIX 1: the instant pre-jump's own `scrollend` was taken as "settled", and the check then replaced
 // the glide with an instant scroll, so every long jump teleported. A long jump must really glide in.
-test('a long age-chip jump glides in: several positions on the way, no instant scroll after the smooth one', async ({ page }) => {
+test('a long age jump glides in: several positions on the way, no instant scroll after the smooth one', async ({ page }) => {
   requireFlow('boot');
   const problems = watchPage(page);
   await page.addInitScript(() => {
@@ -159,79 +163,56 @@ test('a long age-chip jump glides in: several positions on the way, no instant s
   expect(problems.errors).toEqual([]);
 });
 
-// album-hang, a strip-stability fix for players: the chip strip centred the lit chip on every change of the lit age,
-// so each album scroll that crossed a section slid every chip sideways. A long jump moved the strip three times (to
-// the target, back towards the age its instant pre-jump lands in, to the target again), and after Industrial the next
-// chip, Bronze, sat outside the strip under the Filters button, so a tap or a second try could meet a chip that had
-// just moved. Now a jump keeps the tapped chip lit and the strip moves only to bring the lit chip into view. The two
-// "lit during the jump" checks guard the first half, the strip-scroll and Bronze checks the second; the one-way check
-// is only an extra (in review it never failed on the old strip, and the Bronze check failed in 2 runs of 3 there).
-// The WebKit hang this was found next to is still open and not reproduced (`albumSteps.ts`).
-test('the chip strip does not slide under the finger: a jump lights only the tapped age, and an age lit in view moves no chip', async ({ page }) => {
+// album-hang's strip-stability fix, kept for the age picker (item 61): a jump names only the picked age on its way (no
+// age it passes flickers into the picker), the picker and the Filters button do not move under the finger, and a
+// wheel over the album renames the picker to the age that comes into view.
+test('the age picker names only the picked age during a jump, and the bar does not move under the finger', async ({ page }) => {
   requireFlow('boot');
   const problems = watchPage(page);
-  // from the last tap on a chip: `lit`, each age the lit chip changes to; `xs`, the strip's scroll positions. A record
-  // starts at the tap, so Playwright's own scrolls to reach the chip do not count.
-  type Strip = { lit: string[]; xs: number[]; last: string | undefined };
+  // from the last tap on an age in the list: each age the picker changes to
+  type Rec = { lit: string[]; last: string | undefined };
   await page.addInitScript(() => {
-    const w = window as unknown as { __strip: Strip };
-    const fresh = (): Strip => ({ lit: [], xs: [], last: document.querySelector<HTMLElement>('.dex-chip.is-on')?.dataset['dexChip'] });
-    w.__strip = { lit: [], xs: [], last: undefined };
+    const w = window as unknown as { __pick: Rec };
+    const now = () => document.querySelector<HTMLElement>('[data-testid="dex-agepick-wrap"]')?.dataset['dexInView'];
+    w.__pick = { lit: [], last: undefined };
     document.addEventListener(
       'click',
       (e) => {
-        if (e.target instanceof Element && e.target.closest('.dex-chip')) w.__strip = fresh();
+        if (e.target instanceof Element && e.target.closest('[data-testid^="dex-age-opt-"]')) w.__pick = { lit: [], last: now() };
       },
       true,
     );
-    document.addEventListener(
-      'scroll',
-      (e) => {
-        const t = e.target;
-        if (t instanceof HTMLElement && t.classList.contains('dex-chips')) w.__strip.xs.push(Math.round(t.scrollLeft));
-      },
-      { capture: true, passive: true },
-    );
     new MutationObserver(() => {
-      const on = document.querySelector<HTMLElement>('.dex-chip.is-on')?.dataset['dexChip'];
-      if (on && on !== w.__strip.last) w.__strip.lit.push(on);
-      w.__strip.last = on;
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      const on = now();
+      if (on && on !== w.__pick.last) w.__pick.lit.push(on);
+      w.__pick.last = on;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-dex-in-view'] });
   });
-  const record = () => page.evaluate(() => (window as unknown as { __strip: Strip }).__strip);
-  const chipBox = (age: string) =>
-    page.evaluate((a) => {
-      const r = document.querySelector(`[data-dex-chip="${a}"]`)!.getBoundingClientRect();
-      return [Math.round(r.left), Math.round(r.top)];
-    }, age);
-  /** The strip never turns back: its scroll positions run one way (a slide there and back is the old wobble). */
-  const oneWay = (xs: number[]) => xs.every((x, i) => i < 2 || Math.sign(x - xs[i - 1]!) * Math.sign(xs[i - 1]! - xs[i - 2]!) >= 0);
+  const record = () => page.evaluate(() => (window as unknown as { __pick: Rec }).__pick);
+  const boxOf = (testid: string) =>
+    page.evaluate((t) => {
+      const r = document.querySelector(`[data-testid="${t}"]`)!.getBoundingClientRect();
+      return [Math.round(r.left), Math.round(r.top), Math.round(r.width)];
+    }, testid);
   await openAlbum(page, { width: 844, height: 390 });
 
-  // Industrial shows in the strip at the top: the jump lights it and no age on the way, and the strip does not slide
-  await tapChip(page, 'strip', 'industrial');
-  await landing(page, 'strip', 'industrial', () => expectAt(page, 'industrial'));
+  await tapChip(page, 'picker', 'industrial');
+  await landing(page, 'picker', 'industrial', () => expectAt(page, 'industrial'));
   await page.waitForTimeout(500);
-  const jump = await record();
-  expect(jump.lit, 'lit during the jump to Industrial').toEqual(['industrial']);
-  expect(jump.xs, 'strip scrolls during the jump to Industrial').toEqual([]);
+  expect((await record()).lit, 'named during the jump to Industrial').toEqual(['industrial']);
+  // the bar is stuck to the top now; from here on Filters stays put whatever age the picker names
+  const filters = await boxOf('dex-filters');
 
-  // a wheel over the album (a hand: it also ends a jump still checking its landing) lights Gunpowder, which shows in
-  // the strip: Bronze, the next chip to tap, stays where it is
-  const bronze = await chipBox('bronze');
+  // a wheel over the album (a hand: it also ends a jump still checking its landing) names Gunpowder
   await page.mouse.move(422, 300);
   await page.mouse.wheel(0, -300);
-  await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', 'gunpowder');
-  await page.waitForTimeout(500);
-  expect(await chipBox('bronze'), 'Bronze after Gunpowder lit').toEqual(bronze);
+  await expect(page.getByTestId('dex-agepick-wrap')).toHaveAttribute('data-dex-in-view', 'gunpowder');
 
-  // a long jump to an age outside the strip (Playwright brings its chip in first): only the tapped age lights on the
-  // way, and the strip at most finishes bringing the chip in, one way
-  await tapChip(page, 'strip', 'cosmic');
-  await landing(page, 'strip', 'cosmic', () => expectAt(page, 'cosmic'));
+  // a long jump: only the picked age is named on the way
+  await tapChip(page, 'picker', 'cosmic');
+  await landing(page, 'picker', 'cosmic', () => expectAt(page, 'cosmic'));
   await page.waitForTimeout(500);
-  const far = await record();
-  expect(far.lit, 'lit during the jump to Cosmic').toEqual(['cosmic']);
-  expect(oneWay(far.xs), `strip during the jump to Cosmic: ${far.xs.join(' ')}`).toBe(true);
+  expect((await record()).lit, 'named during the jump to Cosmic').toEqual(['cosmic']);
+  expect(await boxOf('dex-filters'), 'Filters after the long jump').toEqual(filters);
   expect(problems.errors).toEqual([]);
 });
