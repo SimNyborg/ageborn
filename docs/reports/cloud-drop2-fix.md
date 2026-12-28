@@ -125,4 +125,4 @@ the Gunpowder level whose general does, or record in PLAN-2 that drop 2 teaches 
    should it wait behind the drop-2 switch? It is UI only, so either is easy.
 2. Do you want the camera proposal tried on a branch with screenshots before you decide?
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW 14de5420
