@@ -8114,3 +8114,79 @@ Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origi
 
 - `src/content/test/upgradePaths.test.ts` pins the default upgrade-paths overlay at `8410ad4a` (was `ede96c0d`). The overlay hash derives from the live content hash, which A2.7 moved (`7261ed9b` -> `ae96420f`) by adding `battle.reachRetarget`. The pace-step assertions themselves are unchanged and pass.
 - `tools/test/shogunFirstCut.test.ts` ("the A2.7 sticky-target hole") was written on the sim before A2.7 and asserted that the hole exists. It now runs both sims: with `battle.reachRetarget` off it still shows the hole (the bait arm's Spear idles with a samurai in reach on seeds 2 and 3), which keeps the idle counter tested; with A2.7 on, no run idles with an enemy in reach (seeds 1-4 show no idle at all). Probe: idle/idleAlt/idleNone per seed, off bait arm `0/0/0 1/1/0 1/1/0 0/0/0`, on both arms all `0/0/0`.
+
+## Item 15: phase 4e's second pass and push 39 part 1's nits (MERGE15, push 39 part 2, 2026-12-28)
+
+Behind `SHOGUN_LIVE` and `MERGE15_LIVE`; the live game and the 7 non-Samurai builds do not move. Every number below is
+on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix regenerated after the last change.
+
+- **Nits 9-11 (push 39 part 1's review).** `endCutBait` and its doc block now sit above `cutBaitTrains`' doc block, so
+  each function has its own. The header of `cutBaitRows.ts` says that deck 5 already holds the Stirrup Spear and deck 7
+  adds the Bamboo Bearer and the Horo Rider. Nit 10: the ready strip in `counterFloor` stays and has a test: with three
+  ready Foot Samurai the floor picks the Rice Steward over the Stirrup Spear (the Spear's cell is divided by 1.5), and
+  under `first-cut-off` it picks the Spear; removing the strip turns that test red.
+- **The Teppo Gunner: 250 HP (was 280), 55 per 2.0 s and range 200 kept. The template fails the lane gate.** The
+  ruling asked for its A18.17.1 template and a rerun of the w1.shogun lane rows. Measured on a matrix regenerated for
+  each version (80 matches a row unless noted; bars: mono Heavy ≤ 35% against tier VII, mono Anti-heavy ≥ 70% against
+  mono Heavy):
+
+  | Teppo Gunner | Mono Heavy vs tier VII | Mono Anti-heavy vs mono Heavy |
+  |---|---|---|
+  | 180 HP, 40 per 2.6 s, range 230 (as drafted) | 15.0% | 0.0% |
+  | 181 HP, 35 per 2.0 s, range 230 (the template) | 11.3% | 0.0% |
+  | 200 HP, 44 per 2.0 s, range 200 | 93.8% | 86.3% |
+  | 220 HP, 44 per 2.0 s, range 200 | 80.0% | 88.8% |
+  | 240 HP, 55 per 2.0 s, range 200 (240 matches) | 46.3% | 88.3% |
+  | **250 HP, 55 per 2.0 s, range 200 (240 matches)** | **26.3%** | **87.9%** |
+  | 260 HP, 55 per 2.0 s, range 200 (240 matches) | 27.9% | 86.7% |
+  | 280 HP, 55 per 2.0 s, range 200 (the first pass; 240 matches) | 7.1% | 83.3% |
+
+  The template's Teppo wins no lane match against mono Heavy. Between 200 and 240 HP the matrix rates it well against
+  the Stirrup Spear, so the tier VII bot trains Teppos and Foot Samurai against mono Heavy and loses (at 200 HP it
+  trained 970 Teppos and 1,000 Foot Samurai in 80 matches and lost 75 of them). 250 HP is the lowest tried
+  that passes both rows, and a breakpoint of base hits: five of the Stirrup Spear's 62, not four, and ten of the Foot
+  Samurai's 27, not nine. A sweep measured against a stale matrix gave the opposite reading for 200 HP (10.0%), so
+  every row above was played on a matrix regenerated for its version; a scratch tool that recomputes only one card's
+  pairs reproduced the full regeneration byte for byte. Its matrix row at 250 HP: 83.4 against the Stirrup Spear,
+  91.7 against the Gate Mallet, 83.0 against the Castle Lord, 95.9 against the Banner Taker (the last two name it).
+- **G4: the Banner Taker, cleave 3 and 72 per 1.9 s at 1,500 HP (was cleave 2 and 78 per 1.8 s at 1,550).** Profile r
+  on the final matrix: Stirrup Spear × Banner Taker 0.934 → 0.911, Lineage Reciter × Banner Taker 0.919 → 0.908
+  (already below 0.92 at push 39 part 1's tip: the 0.921 of push 28 came from an older matrix), Castle Lord × Banner
+  Taker 0.789 (kept apart), and Stirrup Spear × Lineage Reciter 0.913 → 0.918 (a cleave 3 at 1,350 HP pushed it to
+  0.921). His named counters against him: Teppo Gunner 95.9, Naginata Sweeper 63.8, Lineage Reciter 63.5. The lever
+  is his own Rampage family: a third foe in the sweep makes him the answer to chaff that the text says he is ("Squads
+  and cheap troops"); the card text now says "hits three". Tried and dropped: cleave 3 at 1,550 HP (Naginata 57,
+  Lineage 59), cleave 3 at 1.9 s and 1,350 HP (Stirrup × Lineage 0.921), a wider cleave reach alone (no change).
+- **G4's other pair: Foot Samurai × Bamboo Bearer, 0.944.** It was 0.947 at push 39 part 1's tip and is outside the
+  ruling's list; question 1 of the report asks for a ruling. Both are 50-gold Infantry Commons, and the cut is the only
+  difference the duels see.
+- **The Rice Steward against the Pot Lobber (G2): not fixed; brought back for a ruling.** The `front` row reads 30.4%
+  at 20 seeds, the matrix 31.7. Three number fixes reach the matrix bar, and none moves the `front` row above 33%:
+
+  | Change | Lobber vs Steward (matrix) | `front` | What else moves |
+  |---|---|---|---|
+  | Rice Porter 100 HP (three pots fell him) | 79.3 | 31.4% | the Steward against the Foot Samurai 65.9 → 35.4, the Pike Pair 62.6 → 20.7, the Far Shot 49.0 → 24.5: the bait role is gone |
+  | Pot Lobber 40 per 2.2 s | 86.5 | 32.8% | the Whistle Archer's named-counter cell on the Lobber 73.0 → 60.5; the Lobber beats the Banner Taker 66.7 and the Gate Mallet 60.6 |
+  | Pot Lobber 38 and Rice Porter 114 HP | 85.7 | 32.5% | the Pike Pair's Pot Lobber row fails (62.7 → 57.7); G4 Stirrup Spear × Banner Taker back to 0.924 |
+
+  The cliff is the porter: four pots fell him at 120 HP, three at 102 or less, and every version that makes it three
+  breaks a row elsewhere. The two choices are in the report (question 2). Nothing is changed.
+- **G7, the per-option power rows (A2.9.12: each option within ±3 of its slot's starter; the options within ±5 of each
+  other), w1.shogun, tier V Balanced, L7, mirrored, 2,000 matches unless noted:**
+  - **War Fan** (Field, 100 gold, 40 s): **+28.4 [24.4, 32.4]** (400 matches). It fails by far. Levers tried, all at
+    400 matches except the last two: 125 gold +15.1; 50 s reload +29.6; 4 targets +23.8; damage 80 +20.9; 125 gold, 50
+    s and 4 targets +6.1; 150 gold +13.4; at 2,000 matches 125 gold, 50 s, 4 targets and damage 90 +8.2 [6.4, 10.0], and
+    150 gold, 50 s, 4 targets and damage 90 +5.9 [4.4, 7.4]. Its value per gold (1.20) is at the bottom of A2.9.6's
+    1.2-2.0 band.
+  - **Reed Beds** (the Field starter, 150 gold, reported only): an empty Field slot scores **+0.7 [-0.2, 1.7]** against
+    it, so Reed Beds is worth about nothing to the bot in this setup. That is why every option that does work scores
+    far above it.
+  - **Morning Fog** (Field, Suppress, 125 gold): in its setup, against the 4-turret Hold opponent, **-0.4 [-0.6, -0.1]**
+    (the control wins 99.3% already); on the baseline, reported, **+0.6 [-0.3, 1.6]**, cast 110 times in 2,000 matches.
+  - Reported, outside the ruling's three (400 matches): First Arrows +6.5 [1.8, 11.2]; Home: Flooded Paddies +11.9
+    [7.4, 16.3], Pikes Down -0.5 [-4.4, 3.4], Big Drum +3.9 [-1.0, 8.7]. For scale, Medieval's options on the same
+    build (400 matches): Royal Decree +0.7, Longbow Volley -6.8, Caltrops +7.5, Boiling Oil +3.1, Great Bell -1.9.
+  - Nothing is changed: with Reed Beds kept at 150 the ±3 bar means a War Fan worth about nothing; question 3 of the
+    report asks which way to go.
+- **Pins.** sh2 070ecbec → e6f8a39a and sh3 e0d234fc → e7b8abba (the Teppo Gunner's and the Banner Taker's numbers).
+  The 7 non-Samurai pins hold. The Samurai matrix is regenerated (shogun-sig2-79f59a21).
