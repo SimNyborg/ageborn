@@ -5,7 +5,7 @@
  */
 import type { Content } from '@/content/types';
 import type { AgeId, CardId, DamageMod, Foil, FortDef, PowerDef, Rarity, SaveDoc, SkinDef, TurretDef, UnitDef } from '@/contracts';
-import { counterClasses as classCounters, isLegendaryUnit, takesCounterFloor, unitClass, type CardClass, type UnitClass } from '@/core/cardClass';
+import { counterClasses as classCounters, isLegendaryUnit, takesCounterFloor, UNIT_CLASSES, unitClass, type CardClass, type UnitClass } from '@/core/cardClass';
 import type { CardTileData } from '../../components/CardTile';
 import { roleGlyph, type GlyphKind } from '../../components/icons';
 import { reachGlyph, reloadSeconds } from '../../components/powerInfo';
@@ -49,7 +49,8 @@ export function counterClasses(content: Pick<Content, 'units'>, def: AnyCardDef)
  * classes those lines contradict. A class the line calls a strength goes when the Weak line names a card of it (the
  * signature's `counters`), and a class it calls a weakness goes when the Strong line names one (a troop of the card's
  * age whose name the line reads), so "Strong vs Infantry" never sits above "Weak: the Sabertooth", and the tip a
- * player hovers in battle says what the card detail says. The class table (`@/core/cardClass`) stays as it is; a card
+ * player hovers in battle says what the card detail says. The Weak row itself is the classes of the named counters
+ * (DROP2-FIX), so it never names a class the Weak line does not back. The class table (`@/core/cardClass`) stays as it is; a card
  * without a signature (every live card) keeps its rows.
  */
 export function detailCounterClasses(content: Pick<Content, 'units'>, def: AnyCardDef, t: Translate): { strong: UnitClass[]; weak: UnitClass[] } {
@@ -61,7 +62,10 @@ export function detailCounterClasses(content: Pick<Content, 'units'>, def: AnyCa
     if (u) weakNamed.add(unitClass(u));
   }
   const strongNamed = new Set(namedTroops(content, def, t(def.signature.strongKey), t).map((u) => unitClass(u)));
-  return { strong: base.strong.filter((c) => !weakNamed.has(c)), weak: base.weak.filter((c) => !strongNamed.has(c)) };
+  // DROP2-FIX (UI review S2-1, S3-1): the Weak row is built from the named counters' classes, so it agrees with the
+  // Weak line (the Sapper's "Riveter or Coal Miners" read Weak vs Infantry, never the table's Ranged, which cannot reach
+  // it underground); a class the Strong line names stays out of it
+  return { strong: base.strong.filter((c) => !weakNamed.has(c)), weak: UNIT_CLASSES.filter((c) => weakNamed.has(c) && !strongNamed.has(c)) };
 }
 
 /** The troops of a card's age (itself and hidden ones aside) that a line of text names, as one or several. */
