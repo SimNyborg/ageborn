@@ -183,3 +183,4 @@ Verification (round 2):
   `tools/retargetReduel.ts` and `tools/retargetSides.ts`, which arrive unchanged from `main-ipy06f` (this branch
   differs from it only in my files); not mine to fix, flagged for the orchestrator.
 
+READY FOR REVIEW 009e3334 (round 2: the work, two merges of origin/main-ipy06f and the verification; this report line is the commit on top)
