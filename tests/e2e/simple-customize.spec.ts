@@ -6,7 +6,9 @@
  * - no group tab and no segment tab is cut off at 844, 800 or 667 px wide, and every label shows whole;
  * - General's part tabs show whole labels (the strip scrolls; the cut side fades), Undo shows only after a change
  *   and Shuffle keeps its word;
- * - a group remembers its segment on the visit, and NEW items light the group and the segment that holds them.
+ * - a group remembers its segment on the visit, and NEW items light the group and the segment that holds them;
+ * - Bases and Backdrops pick their age with one chip that opens a sheet, and their first row of cards clears the tab bar;
+ * - a keyboard change of segment keeps focus on the segment row, and the segment's panel fades in.
  *
  * Set P6_SHOTS to a folder to keep one screenshot per group and viewport (for the owner's before-and-after page).
  */
@@ -17,14 +19,40 @@ import { pastOnboarding, watchPage } from './helpers';
 const SHOTS = process.env['P6_SHOTS'];
 
 /** The chrome caps per group (plan P6 targets; the tab bar's five tabs included). */
-const CAPS: Record<'general' | 'troops' | 'battlefield' | 'emotes', { phone: number; desk: number }> = {
-  // phone: 4 groups, 7 part tabs, Shuffle, 5 tabs (Undo only after a change); desk shows more part tabs side by side
+const CAPS: Record<'general' | 'generalChanged' | 'troops' | 'battlefield' | 'ageSegments' | 'emotes', { phone: number; desk: number }> = {
+  // phone: 4 groups, the part tabs in view, Shuffle, 5 tabs (Undo only after a change); desk shows more part tabs
   general: { phone: 18, desk: 22 },
+  // after a change Undo joins (review round 1: 19 at 844, 22 at 1280)
+  generalChanged: { phone: 19, desk: 22 },
   troops: { phone: 9, desk: 9 },
-  // Flags and Decorations: 4 groups, 4 segments, 5 tabs. Bases and Backdrops add their age row (reported).
+  // Flags and Decorations: 4 groups, 4 segments, 5 tabs
   battlefield: { phone: 13, desk: 13 },
+  // Bases and Backdrops add the age chip, and the live stage its damage toggle (accepted by the lead: 15)
+  ageSegments: { phone: 15, desk: 15 },
   emotes: { phone: 11, desk: 11 },
 };
+
+/** Waits (softly) for the panel's preview stage to go live, so its damage toggle is counted too. */
+async function stageLive(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.querySelector('#cust-panel .cos-stage[data-live="true"]') !== null, null, { timeout: 20_000 }).catch(() => undefined);
+}
+
+/** Cards of the panel's grids whose box reaches under the tab bar. */
+async function underTabBar(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bar = [...document.querySelectorAll('[data-testid^="tab-"]')].filter((el) => el.closest('nav'));
+    const top = Math.min(...bar.map((el) => el.getBoundingClientRect().top));
+    const cards = [...document.querySelectorAll('#cust-panel .cos-tile, #cust-panel [data-testid="scene-classic"], #cust-panel [data-testid="base-default"]')];
+    // the first row only (later rows scroll inside the list): it must end above the bar
+    const first = Math.min(...cards.map((el) => el.getBoundingClientRect().top));
+    return cards
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < first + 2 && r.bottom > top + 0.5;
+      })
+      .map((el) => el.getAttribute('data-testid') ?? '');
+  });
+}
 
 async function openCustomize(page: Page): Promise<void> {
   await pastOnboarding(page);
@@ -84,6 +112,10 @@ for (const [vpName, vp] of [
 
       await page.getByTestId('group-battlefield').click();
       await expect(page.getByTestId('tab-bases')).toHaveAttribute('aria-selected', 'true');
+      await stageLive(page);
+      const bases = await chrome(page);
+      expect(bases.chrome, `bases: ${bases.labels.join(', ')}`).toBeLessThanOrEqual(CAPS.ageSegments[vpName]);
+      expect(await underTabBar(page), 'bases').toEqual([]);
       await shot(page, `bases_${vpName}`);
       for (const seg of ['flags', 'decorations'] as const) {
         await page.getByTestId(`tab-${seg}`).click();
@@ -92,6 +124,11 @@ for (const [vpName, vp] of [
       }
       await shot(page, `decorations_${vpName}`);
       await page.getByTestId('tab-backdrops').click();
+      await expect(page.getByTestId('cust-bd-age')).toBeVisible();
+      await stageLive(page);
+      const backdrops = await chrome(page);
+      expect(backdrops.chrome, `backdrops: ${backdrops.labels.join(', ')}`).toBeLessThanOrEqual(CAPS.ageSegments[vpName]);
+      expect(await underTabBar(page), 'backdrops').toEqual([]);
       await shot(page, `backdrops_${vpName}`);
 
       await page.getByTestId('group-emotes').click();
@@ -111,8 +148,52 @@ for (const [vpName, vp] of [
       await expect(page.getByTestId('tab-quotes')).toHaveAttribute('aria-selected', 'true');
       expect(problems.errors).toEqual([]);
     });
+
+    test('General after a change stays under its cap, with Undo in words', async ({ page }) => {
+      test.setTimeout(120_000);
+      await openCustomize(page);
+      await page.locator('[data-testid="gen-grid"] [data-testid^="gen-part-"]:not(.is-on):not(.is-locked)').first().click();
+      await expect(page.getByTestId('gen-undo')).toContainText('Undo');
+      const c = await chrome(page);
+      expect(c.chrome, c.labels.join(', ')).toBeLessThanOrEqual(CAPS.generalChanged[vpName]);
+      await shot(page, `general-changed_${vpName}`);
+    });
   });
 }
+
+test.describe('Customize: the segment row and the age chip', () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+
+  test('a keyboard change of segment keeps focus on the row, and the new panel fades in', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openCustomize(page);
+    await page.getByTestId('group-battlefield').click();
+    await page.getByTestId('tab-bases').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('tab-backdrops')).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? '')).toBe('cust-seg-tab-backdrops');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#cust-seg-panel')!).animationName)).not.toBe('none');
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? '')).toBe('cust-seg-tab-flags');
+  });
+
+  test('the age chip opens a sheet of ages; a row picks the age and closes it', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openCustomize(page);
+    await page.getByTestId('group-battlefield').click();
+    const chip = page.getByTestId('cust-age');
+    await expect(chip).toBeVisible();
+    const box = await chip.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    await chip.click();
+    const sheet = page.getByTestId('cust-age-sheet');
+    await expect(sheet.locator('[data-testid^="age-tab-"]').first()).toBeVisible();
+    await expect(sheet.locator('[data-testid^="age-tab-"][aria-pressed="true"]')).toHaveCount(1);
+    await sheet.getByTestId('age-tab-stone').click();
+    await expect(sheet).toHaveCount(0);
+    await expect(chip).toContainText('Stone Age');
+  });
+});
 
 test.describe('Customize on narrow phones', () => {
   test.use({ hasTouch: true });
@@ -147,6 +228,18 @@ test.describe('Customize on narrow phones', () => {
           .map((el) => el.textContent ?? ''),
       );
       expect(cut).toEqual([]);
+      // the first seven part tabs sit whole in view before any scroll (review round 1: none cut at 800 or 667)
+      const outside = await page.evaluate(() => {
+        const strip = document.querySelector('[data-testid="gen-tabs"]')!.getBoundingClientRect();
+        return [...document.querySelectorAll('[data-testid="gen-tabs"] [role=tab]')]
+          .slice(0, 7)
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left < strip.left - 0.5 || r.right > strip.right + 0.5;
+          })
+          .map((el) => (el.textContent ?? '').trim());
+      });
+      expect(outside).toEqual([]);
       // every group, segment and part tab keeps a hit area of at least 44 px
       const small = await page.evaluate(() =>
         [...document.querySelectorAll('[data-testid="cust-groups"] [role=tab], [data-testid="gen-tabs"] [role=tab], [data-testid="gen-shuffle"]')]
@@ -169,6 +262,23 @@ test.describe('Customize › General: Undo after a change', () => {
     const tiles = page.locator('[data-testid="gen-grid"] [data-testid^="gen-part-"]:not(.is-on):not(.is-locked)');
     await tiles.first().click();
     await expect(page.getByTestId('gen-undo')).toBeVisible();
+    // Undo and Shuffle keep a hit area of at least 44 x 44 px and stay clear of the portrait's frame, here and at 667 px
+    for (const width of [844, 667]) {
+      await page.setViewportSize({ width, height: width === 844 ? 390 : 375 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const frame = document.querySelector('.gen-stage__hero svg')!.getBoundingClientRect();
+        return { undo: box('[data-testid="gen-undo"]'), shuffle: box('[data-testid="gen-shuffle"]'), left: frame.left, right: frame.right };
+      });
+      for (const b of [r.undo, r.shuffle]) {
+        expect(b.width, `${width}`).toBeGreaterThanOrEqual(44);
+        expect(b.height, `${width}`).toBeGreaterThanOrEqual(44);
+      }
+      expect(r.undo.right, `${width}`).toBeLessThanOrEqual(r.left);
+      expect(r.shuffle.left, `${width}`).toBeGreaterThanOrEqual(r.right);
+    }
+    await page.setViewportSize({ width: 844, height: 390 });
     await page.getByTestId('gen-undo').click();
     await expect(page.getByTestId('gen-undo')).toHaveCount(0);
   });

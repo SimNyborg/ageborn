@@ -322,10 +322,23 @@ async function vsOf(page: Page, age: string): Promise<VsSeen | null> {
   return seen;
 }
 
-/** The age ids of an age picker, in order. */
+/** The age ids of an age picker, in order (item 61: the picker is a chip that opens a sheet of ages). */
 async function agesOf(page: Page, picker: string): Promise<string[]> {
-  const ids = await page.locator(`[data-testid="${picker}"] [data-testid^="age-tab-"]`).evaluateAll((els) => els.map((e) => e.getAttribute('data-testid') ?? ''));
+  await page.getByTestId(picker).first().click();
+  const sheet = page.getByTestId(`${picker}-sheet`);
+  await expect(sheet.locator('[data-testid^="age-tab-"]').first()).toBeVisible();
+  const ids = await sheet.locator('[data-testid^="age-tab-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid') ?? ''));
+  await sheet.getByTestId('sheet-close').click();
+  await expect(sheet).toHaveCount(0);
   return ids.map((id) => id.slice('age-tab-'.length));
+}
+
+/** Picks an age with the age chip: open its sheet, tap the age's row, wait for the sheet to go. */
+async function pickAge(page: Page, picker: string, age: string): Promise<void> {
+  await page.getByTestId(picker).first().click();
+  const sheet = page.getByTestId(`${picker}-sheet`);
+  await sheet.getByTestId(`age-tab-${age}`).click();
+  await expect(sheet).toHaveCount(0);
 }
 
 test.describe('Customize round 3: scenes and skins on VS, decoration spots on the stage', () => {
@@ -338,7 +351,7 @@ test.describe('Customize round 3: scenes and skins on VS, decoration spots on th
     // the released scenes are the ones Backdrops lists, per age
     const scenes: { age: string; key: string }[] = [];
     for (const age of await agesOf(page, 'cust-bd-age')) {
-      await page.locator(`[data-testid="cust-bd-age"] [data-testid="age-tab-${age}"]`).click();
+      await pickAge(page, 'cust-bd-age', age);
       const keys = await page.locator('[data-testid="scene-grid"] [data-testid^="item-scene."]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').slice('item-'.length)));
       for (const key of keys) scenes.push({ age, key });
     }
@@ -346,7 +359,7 @@ test.describe('Customize round 3: scenes and skins on VS, decoration spots on th
     await patch(page, { add: scenes.map((x) => x.key) });
     for (const { age, key } of scenes) {
       await openCustomize(page, 'backdrops');
-      await page.locator(`[data-testid="cust-bd-age"] [data-testid="age-tab-${age}"]`).click();
+      await pickAge(page, 'cust-bd-age', age);
       await page.locator(`[data-testid="item-${key}"] .cos-tile__hit`).click();
       await expect(page.getByTestId(`state-${key}`)).toBeVisible();
       expect((await saveOf(page)).cosmetics.equipped.scenes[age]).toBe(key);
@@ -370,7 +383,7 @@ test.describe('Customize round 3: scenes and skins on VS, decoration spots on th
       ['cosmic', 'baseSkin.nebula_ark', true],
     ] as const) {
       await openCustomize(page, 'bases');
-      await page.locator(`[data-testid="cust-age"] [data-testid="age-tab-${age}"]`).click();
+      await pickAge(page, 'cust-age', age);
       const tile = page.getByTestId(`item-${key}`);
       await tile.locator('.cos-tile__hit').click();
       await expect(page.getByTestId(`state-${key}`)).toBeVisible();
@@ -429,7 +442,7 @@ test.describe('Customize round 3b: the full set', () => {
     const ages = await agesOf(page, 'cust-age');
     expect(ages.length).toBeGreaterThanOrEqual(7);
     for (const age of ages) {
-      await page.locator(`[data-testid="cust-age"] [data-testid="age-tab-${age}"]`).click();
+      await pickAge(page, 'cust-age', age);
       const grid = page.getByTestId('cust-base-skins');
       await expect(grid.getByTestId('base-default')).toBeVisible();
       // the age's released skins (Future's third is the troop-system Crystal Spire)

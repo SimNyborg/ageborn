@@ -101,7 +101,7 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
   const [slot] = useState<HTMLElement | null>(() => {
     if (typeof document === 'undefined') return null;
     const el = document.createElement('div');
-    el.className = 'cust-seg';
+    el.setAttribute('class', 'cust-seg');
     el.setAttribute('data-testid', 'cust-seg');
     return el;
   });

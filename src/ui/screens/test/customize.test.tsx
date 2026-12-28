@@ -16,6 +16,13 @@ afterEach(() => {
 });
 
 const calls = (name: string) => m!.log.calls.filter((c) => c.name === name).map((c) => c.args[0]);
+/** Item 61: the age is a chip on the heading line; its rows open in a sheet. */
+function pickAge(mm: Mounted, picker: 'cust-age' | 'cust-bd-age', age: string): void {
+  mm.click(`[data-testid="${picker}"]`);
+  flush();
+  mm.click(`[data-testid="${picker}-sheet"] [data-testid="age-tab-${age}"]`);
+  flush();
+}
 const cust = (tab: string) => mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
 describe('Customize: collections (A18.9.4)', () => {
@@ -142,7 +149,7 @@ describe('Customize: collections (A18.9.4)', () => {
   it('bases: a skin equips on its own age', () => {
     m = cust('bases');
     // The tab opens on the age the player is in (Bronze in the fixture); pick Stone.
-    m.click('[data-testid="age-tab-stone"]');
+    pickAge(m, 'cust-age', 'stone');
     m.click('[data-testid="item-baseSkin.frost_cave"] button');
     // already on for Stone in the fixture: nothing to do; the standard base clears it
     m.click('[data-testid="base-default"]');
@@ -159,7 +166,7 @@ describe('Customize: collections (A18.9.4)', () => {
         return Promise.resolve(`data:image/png;base64,${btoa(`${r.card}|${r.skin ?? ''}`)}`);
       },
     });
-    m.click('[data-testid="age-tab-medieval"]');
+    pickAge(m, 'cust-age', 'medieval');
     await new Promise((r) => setTimeout(r, 0));
     flush();
     // the provider draws the skin's own model (or bakes a tint skin's tint): the skin goes with the base
@@ -185,7 +192,7 @@ describe('Customize: collections (A18.9.4)', () => {
 
   it('bases: Crystal Spire sits in the Future grid with the base skins, one skin per age across both systems (PLAN 2f interface 7)', () => {
     m = mount({ state: 'maxed', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
-    m.click('[data-testid="cust-age"] [data-testid="age-tab-future"]');
+    pickAge(m, 'cust-age', 'future');
     const grid = m.q('[data-testid="cust-base-skins"]')!;
     expect(grid.querySelector('[data-testid="item-baseSkin.crystal_spire"]')).not.toBeNull();
     expect(grid.querySelector('[data-testid="item-baseSkin.midnight_neon"]')).not.toBeNull();
@@ -206,7 +213,7 @@ describe('Customize: collections (A18.9.4)', () => {
 
   it('bases: the whole set counts Crystal Spire; a new player sees it locked, tried on with one tap', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
-    m.click('[data-testid="cust-age"] [data-testid="age-tab-future"]');
+    pickAge(m, 'cust-age', 'future');
     expect(text(m.q('[data-testid="found-baseSkin"]')!)).toMatch(/^\d+\/\d+ found$/);
     const tile = '[data-testid="item-baseSkin.crystal_spire"]';
     expect(m.q(tile)!.getAttribute('class')).toContain('is-locked');
@@ -274,10 +281,12 @@ describe('Customize: backdrops per age (owner item 20, PLAN 2b): a scene per age
     expect(calls('equipCosmetic')[1]).toEqual({ slot: 'backdrop', key: null });
   });
 
-  it('names the sections "Scene · <Age>" and "Sky · all ages"; the skies are the Skies collection', () => {
+  it('names the sections "Scene" (with the age chip) and "Sky · all ages"; the skies are the Skies collection', () => {
     m = cust('backdrops');
     const heads = m.qa('.cust-h').map((el) => text(el));
-    expect(heads.some((h) => /^Scene · .+ Age/.test(h))).toBe(true);
+    expect(heads).toContain('Scene');
+    expect(text(m.q('[data-testid="cust-bd-age"]')!)).toMatch(/ Age$/);
+    expect(m.q('[data-testid="cust-bd-age"]')!.getAttribute('aria-label')).toMatch(/^Choose an age: .+ Age$/);
     expect(heads).toContain('Sky · all ages');
     expect(text(m.q('[data-testid="found-backdrop"]')!)).toMatch(/found$/);
   });
@@ -301,7 +310,7 @@ describe('Customize: backdrops per age (owner item 20, PLAN 2b): a scene per age
 
   it('switches the age the preview and the scene list show', () => {
     m = cust('backdrops');
-    m.click('[data-testid="cust-bd-age"] [data-testid="age-tab-cosmic"]');
+    pickAge(m, 'cust-bd-age', 'cosmic');
     expect(m.q('[data-testid="backdrop-look"]')!.getAttribute('data-age')).toBe('cosmic');
     expect(text(m.q('[data-testid="scene-classic"]')!)).toContain('Basalt Moon');
   });
@@ -314,7 +323,7 @@ describe('Customize: backdrops per age (owner item 20, PLAN 2b): a scene per age
     const save = fixtureSave(released, 'mid');
     save.cosmetics.owned = [...save.cosmetics.owned, `scene.${stone[0]!.id}`];
     m = mount({ save, content: released, routes: [{ id: 'home' }, { id: 'customize', tab: 'backdrops' }] });
-    m.click('[data-testid="cust-bd-age"] [data-testid="age-tab-stone"]');
+    pickAge(m, 'cust-bd-age', 'stone');
     const grid = m.q('[data-testid="scene-grid"]')!;
     for (const x of stone) expect(grid.querySelector(`[data-testid="item-scene.${x.id}"]`), x.id).not.toBeNull();
     // other ages' scenes stay out of the Stone list (and unreleased ones everywhere)
@@ -357,58 +366,6 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
   };
   const open = (tab: string, ...keys: string[]) => mount({ save: withFresh(...keys), routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
-  it('a group and the segment holding NEW items wear a dot; opening the segment marks them seen, and the cards keep their pip for this visit', () => {
-    m = open('troops', 'emote.clap', 'baseSkin.rose_keep');
-    expect(m.q('[data-testid="group-new-emotes"]')).not.toBeNull();
-    expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
-    expect(m.q('[data-testid="group-new-general"]')).toBeNull();
-    expect(calls('markCosmeticsSeen')).toEqual([]);
-    // the Emotes group opens on its segment with NEW items, which marks them seen
-    m.click('[data-testid="group-emotes"]');
-    expect(m.q('[data-testid="tab-emotes"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(calls('markCosmeticsSeen')).toEqual([['emote.clap']]);
-    expect(m.save.value.cosmetics.fresh).toEqual(['baseSkin.rose_keep']);
-    expect(m.q('[data-testid="group-new-emotes"]')).toBeNull();
-    expect(m.q('[data-testid="tab-new-emotes"]')).toBeNull();
-    expect(m.q('[data-testid="new-emote.clap"]')).not.toBeNull();
-    expect(m.q('[data-testid="new-emote.heart"]')).toBeNull();
-    // away and back: still NEW for this visit, and nothing more to mark
-    m.click('[data-testid="tab-quotes"]');
-    m.click('[data-testid="tab-emotes"]');
-    expect(m.q('[data-testid="new-emote.clap"]')).not.toBeNull();
-    expect(calls('markCosmeticsSeen')).toHaveLength(1);
-    // Battlefield still holds the NEW base: its group dot, and in the group the Bases segment's dot
-    expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
-    m.click('[data-testid="group-battlefield"]');
-    expect(m.q('[data-testid="tab-bases"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="tab-new-flags"]')).toBeNull();
-  });
-
-  it('a group opens on the segment it showed last on this visit; a deep link opens its segment inside its group', () => {
-    m = cust('flags');
-    expect(m.q('[data-testid="group-battlefield"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="tab-flags"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="cust-flags"]')).not.toBeNull();
-    m.click('[data-testid="tab-decorations"]');
-    m.click('[data-testid="group-troops"]');
-    expect(m.q('[data-testid="cust-troops"]')).not.toBeNull();
-    m.click('[data-testid="group-battlefield"]');
-    expect(m.q('[data-testid="tab-decorations"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="cust-decorations"]')).not.toBeNull();
-    // a group never opened on this visit starts on its first segment
-    m.click('[data-testid="group-emotes"]');
-    expect(m.q('[data-testid="tab-emotes"]')!.getAttribute('aria-selected')).toBe('true');
-    m.unmount();
-    m = cust('quotes');
-    expect(m.q('[data-testid="group-emotes"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="tab-quotes"]')!.getAttribute('aria-selected')).toBe('true');
-    m.unmount();
-    // the old "Banner & title" id opens General on the Banner slot
-    m = cust('look');
-    expect(m.q('[data-testid="group-general"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="gen-tab-banner"]')!.getAttribute('aria-selected')).toBe('true');
-  });
-
   it('a NEW base skin opens the Bases tab on its age', () => {
     m = open('bases', 'baseSkin.rose_keep');
     expect(m.q('[data-testid="base-stage"]')!.getAttribute('data-age')).toBe('medieval');
@@ -430,19 +387,25 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     expect(calls('markCosmeticsSeen')).toEqual([['scene.zeppelin_docks']]);
     expect(m.q('[data-testid="new-scene.zeppelin_docks"]')).not.toBeNull();
     // Bronze still holds one: its age tab and the Backdrops tab keep their dots
-    expect(m.q('[data-testid="cust-bd-age"] [data-testid="age-new-bronze"]')).not.toBeNull();
-    expect(m.q('[data-testid="cust-bd-age"] [data-testid="age-new-industrial"]')).toBeNull();
+    // the age chip wears a dot while another age holds NEW items; its sheet shows which
+    expect(m.q('[data-testid="cust-bd-age-new"]')).not.toBeNull();
+    m.click('[data-testid="cust-bd-age"]');
+    flush();
+    expect(m.q('[data-testid="cust-bd-age-sheet"] [data-testid="age-new-bronze"]')).not.toBeNull();
+    expect(m.q('[data-testid="cust-bd-age-sheet"] [data-testid="age-new-industrial"]')).toBeNull();
+    m.click('[data-testid="sheet-close"]');
+    flush();
     expect(m.q('[data-testid="tab-new-backdrops"]')).not.toBeNull();
     // leaving and coming back marks nothing more while Bronze stays unopened
     m.click('[data-testid="tab-flags"]');
     m.click('[data-testid="tab-backdrops"]');
     expect(calls('markCosmeticsSeen')).toHaveLength(1);
-    expect(m.q('[data-testid="age-new-bronze"]')).not.toBeNull();
+    expect(m.q('[data-testid="cust-bd-age-new"]')).not.toBeNull();
     // opening Bronze shows the pip and marks it; then no dot is left
-    m.click('[data-testid="cust-bd-age"] [data-testid="age-tab-bronze"]');
+    pickAge(m, 'cust-bd-age', 'bronze');
     expect(m.q('[data-testid="new-scene.bronze_city_siege"]')).not.toBeNull();
     expect(calls('markCosmeticsSeen')).toEqual([['scene.zeppelin_docks'], ['scene.bronze_city_siege']]);
-    expect(m.q('[data-testid="age-new-bronze"]')).toBeNull();
+    expect(m.q('[data-testid="cust-bd-age-new"]')).toBeNull();
     expect(m.q('[data-testid="tab-new-backdrops"]')).toBeNull();
     expect(m.save.value.cosmetics.fresh).toEqual([]);
   });
@@ -457,6 +420,7 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     expect(calls('markCosmeticsSeen')).toEqual([[`backdrop.${sky.id}`]]);
     expect(m.q('[data-testid="tab-new-backdrops"]')).toBeNull();
     expect(m.q('[data-testid^="age-new-"]')).toBeNull();
+    expect(m.q('[data-testid="cust-bd-age-new"]')).toBeNull();
   });
 
   it('a key the save does not own or the content does not know lights no dot and is never marked', () => {

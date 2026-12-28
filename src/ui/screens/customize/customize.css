@@ -711,6 +711,28 @@ button.cos-mock__deco.is-picked {
   .cust-seg-panel > .cos-head:first-child {
     margin: 0 0 6px;
   }
+  /* the chip's line takes its visible height only; the 44 px hit area reaches into the gaps above and below */
+  .cos-head .cos-agepick > .ui-btn {
+    margin-block: calc(-1 * var(--vpad));
+  }
+}
+/* the shortest phones (800 x 360, 667 x 375): flatter card windows, so the first row clears the tab bar */
+@media (max-height: 380px) {
+  .cust-panel--seg {
+    padding-top: 6px;
+  }
+  .cust-seg-panel > .cos-head:first-child {
+    margin-bottom: 4px;
+  }
+  .cust-seg-panel .cos-card__window {
+    aspect-ratio: 9 / 5;
+  }
+  .cust-seg-panel .cos-tile--backdrop .cos-card__window {
+    aspect-ratio: 11 / 5;
+  }
+  .cust-seg-panel .cos-card__foot {
+    min-height: 18px;
+  }
 }
 .cos-grid > * {
   animation: ui-enter 300ms var(--ui-ease-out) both;

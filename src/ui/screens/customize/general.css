@@ -220,9 +220,9 @@
    only after a change. */
 .gen-stage__tools .gen-tool {
   --h: 54px;
-  --minw: 0px;
+  /* through the variable: the base rule's min-width (var(--minw)) outranks a plain min-width here */
+  --minw: 52px;
   --lip: 3px;
-  min-width: 52px;
 }
 .gen-stage__tools .gen-tool .ui-btn__face {
   flex-direction: column;
@@ -233,6 +233,20 @@
 }
 .gen-stage__tools .gen-undo {
   animation: ui-fade 180ms var(--ui-ease-out) both;
+}
+/* the narrowest phones (667 px): the stage is narrow, so the pair slims to clear the portrait frame (hit area 46 x 54) */
+@container ui-root (max-width: 700px) {
+  .gen-stage__tools {
+    top: 2px;
+    left: 2px;
+    right: 2px;
+  }
+  .gen-stage__tools .gen-tool {
+    --minw: 46px;
+  }
+  .gen-stage__tools .gen-tool .ui-btn__face {
+    padding: 2px 1px;
+  }
 }
 
 .gen-body {
