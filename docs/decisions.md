@@ -7187,13 +7187,14 @@ Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origi
   changed. Each pin carries its old value in a comment, and the 3b test also asserts the old 10.0.0 values with the
   switch off, so the move is shown to come from this rule alone. Four AI pin winners flipped (moss III vs ledger V,
   warden X vs echo V, fuzz 1, fuzz 5).
-- **The 3a ORIGIN check and the divers bar run with the switch off.** 3a compares drops 0-2 with the frozen origin
-  recording, which predates the rule. The divers bar in `signatures3.real.test.ts` sat at its edge on an 8-seed window:
-  it reads +18% with the rule on and passes off; over 48 seeds it is +2.1% on and -0.6% off, so the 8-seed bar is noise
-  and the test pins the bar's own question (the AI's divers counter) on reach-off content rather than retuning.
+- **The 3a ORIGIN check runs with the switch off**: it compares drops 0-2 with the frozen origin recording, which
+  predates the rule. The divers bar in `signatures3.real.test.ts` first ran reach-off too, since its 8-seed window read
+  +18% dive damage with the rule on; the review's FIX 1 has it play the real drop-3 content over 48 seeds instead
+  (+2.1%, both expects pass), so the bar tests what ships.
 - **Counter matrices regenerated for live, drop 1 and drop 2** and proven by re-duel: with the switch on the duel
   reproduces every changed cell of the new file, with it off every cell of the old file. Merge15's and the Shogun's
   `.sig2` files are left alone, as the brief says; they are stale against the new hashes and their tests only inform.
-- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 lasting 2 ticks or
-  more. All target changes rise 2.5%, but switches away from a live target rise 159%, because every knockback that
-  throws a target out of reach now hands the unit a new target. Downgrades fall from 7.6% to 4.3% of those switches.
+- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 over 128 live bot
+  matches. All target changes rise 1.7%, but switches away from a live target rise 161%, because every knockback that
+  throws a target out of reach now hands the unit a new target; the review (`docs/reviews/a2-7-r1.md`) finds 87% of
+  them followed by a swing at the new target, so no grace period. Downgrades fall from 7.6% to 3.6% of those switches.

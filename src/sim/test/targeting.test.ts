@@ -8,9 +8,10 @@ import { describe, expect, it } from 'vitest';
 import type { CompiledContent, UnitDef } from '@/contracts';
 import { content as liveContent } from '@/content';
 import { applyStatus } from '../damage';
-import { devMove, devSpawn, simCtx, stepN, unitById } from '../debug';
+import { devMove, devPlaceFort, devSpawn, simCtx, stepN, unitById } from '../debug';
 import { compileForSim } from '../shim';
 import { updateTarget } from '../systems/targeting';
+import { BASE_TARGET } from '../state';
 import { unitRules } from '../units';
 import { patchFixture } from '../../../tests/fixtures/firstCut';
 import { arena, fixture, ofKind, stun } from './helpers';
@@ -27,6 +28,14 @@ const off = (c: CompiledContent): CompiledContent => withBattle(c, { reachRetarg
 
 const target = (sim: ReturnType<typeof arena>, id: number): number => unitById(sim, id)?.attacks[0]?.targetId ?? 0;
 const pending = (sim: ReturnType<typeof arena>, id: number): number => unitById(sim, id)?.attacks[0]?.impactTick ?? 0;
+
+/** The side-1 own-frame p (lu) at which an enemy `card` stands `gapLu` edge to edge behind side-0 unit `from`. */
+function pBehind(sim: ReturnType<typeof arena>, from: number, card: string, gapLu: number): number {
+  const ctx = simCtx(sim);
+  const u = rt(sim, from);
+  const half = (ctx.rules.units[card]?.half ?? 0) / 1000;
+  return 2000 - (u.x / 1000 - unitRules(ctx, u).half / 1000 - gapLu - half);
+}
 
 /** Steps until `cond` holds (at most `max` ticks); returns the ticks stepped, or -1. */
 function stepUntil(sim: ReturnType<typeof arena>, cond: () => boolean, max = 200): number {
@@ -245,5 +254,71 @@ describe('reach retarget (A2.7, SIM_VERSION 10.1.0)', () => {
     }
     // 30 lu nearer is under the re-check's 60 lu: the spotter keeps the far marked target
     expect(seen.every((t) => t === far)).toBe(true);
+  });
+  it('the switch goes to the enemy in reach, not to a preferred-class enemy beyond reach inside the leash (review R2)', () => {
+    // the knockback case with a third enemy: the Cuirassier prefers armored targets, and a stunned Tuskback stands
+    // 26 lu away (beyond reach 16, inside reach + leash 36); a pick from reach + leash would take it
+    const armored = (u: UnitDef): UnitDef => ({ ...kb20(u), attacks: u.attacks.map((x) => ({ ...x, priority: 'armored' as const })) });
+    const r = charge(on(compileForSim(patchFixture({ cuirassier: armored }))));
+    const tusk = devSpawn(r.sim, 1, 'tuskback', { p: pAhead(r.sim, r.cu, 'tuskback', 26) }).id;
+    stun(r.sim, tusk, 4000);
+    expect(edgeLu(r.sim, r.cu, r.a)).toBeGreaterThan(16);
+    expect(edgeLu(r.sim, r.cu, r.b)).toBeLessThanOrEqual(16);
+    stepN(r.sim, 1);
+    expect(edgeLu(r.sim, r.cu, tusk)).toBeGreaterThan(16);
+    expect(edgeLu(r.sim, r.cu, tusk)).toBeLessThanOrEqual(36);
+    expect(target(r.sim, r.cu)).toBe(r.b);
+  });
+
+  it("a footman in a wall's contact set beyond its edge range keeps the wall, with an enemy troop in reach (review R1)", () => {
+    const sim = arena({ content: on(fixture) });
+    const wall = devPlaceFort(sim, 1, 'palisade', { pad: 2, done: true });
+    const ids: number[] = [];
+    for (let i = 0; i < 4; i += 1) ids.push(devSpawn(sim, 0, 'footman', { p: 340 + i * 8 }).id);
+    const ctx = simCtx(sim);
+    // march until a footman behind the front rank is in the contact set, aimed at the wall, beyond 16 lu of it
+    let f = -1;
+    for (let t = 0; t < 400 && f < 0; t += 1) {
+      stepN(sim, 1);
+      f = ids.find((id) => unitById(sim, id) && ctx.contact.get(id) === wall && target(sim, id) === wall && edgeLu(sim, id, wall) > 16) ?? -1;
+    }
+    expect(f).toBeGreaterThan(0);
+    // an enemy troop behind it, in reach; with the 1 s re-check held off, one full tick
+    const foe = devSpawn(sim, 1, 'footman', { p: pBehind(sim, f, 'footman', 8) }).id;
+    stun(sim, foe, 4000);
+    const st = rt(sim, f).attacks[0];
+    if (!st) throw new Error('no attack');
+    st.retargetTick = sim.state.tick + 1000;
+    // to a tick whose targeting runs between two swings on the wall (a pending windup keeps any target)
+    expect(stepUntil(sim, () => pending(sim, f) === 0, 40)).toBeGreaterThan(0);
+    expect(edgeLu(sim, f, foe)).toBeLessThanOrEqual(16);
+    expect(edgeLu(sim, f, wall)).toBeGreaterThan(16);
+    expect(ctx.contact.get(f)).toBe(wall);
+    expect(target(sim, f)).toBe(wall);
+  });
+
+  it('with nothing in reach but the enemy gate, the unit turns to the base (review R2)', () => {
+    const play = (c: CompiledContent) => {
+      const sim = arena({ content: c });
+      const f = devSpawn(sim, 0, 'footman', { p: 1950 }).id;
+      const ctx = simCtx(sim);
+      const u = rt(sim, f);
+      const r = unitRules(ctx, u);
+      // the gate 10 lu ahead, an enemy footman 26 lu behind (beyond reach, inside the leash) as its target
+      devMove(sim, f, 2000 - r.half / 1000 - 10);
+      const a = devSpawn(sim, 1, 'footman', { p: pBehind(sim, f, 'footman', 26) }).id;
+      stun(sim, a, 4000);
+      const st = u.attacks[0];
+      if (!st) throw new Error('no attack');
+      st.targetId = a;
+      st.retargetTick = sim.state.tick + 1000; // keep the 1 s re-check out of it
+      stepN(sim, 1);
+      expect(edgeLu(sim, f, a)).toBeGreaterThan(16);
+      expect(edgeLu(sim, f, a)).toBeLessThanOrEqual(36);
+      return { st, a };
+    };
+    expect(play(on(fixture)).st.targetId).toBe(BASE_TARGET);
+    const o = play(off(fixture));
+    expect(o.st.targetId).toBe(o.a);
   });
 });

@@ -17,6 +17,7 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Pins, content hashes, counter files (live, d1, d2) with re-duel proof | done | `01e983e` |
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
 | DESIGN A2.7, decisions.md, this report | done | this push |
+| Push 2: review FIX 1, nits 2-4, probe re-run on head | done | this push |
 | Balance smoke | done: **two live bars crossed** (see below), stopped and reported | this push |
 | Exploits smoke | done: one more bar crossed (`duel.no_research.standard`) | this push |
 | Gates drop 1 and 2 (base and after) | running, for information | |
@@ -87,12 +88,13 @@ Every pin that moved carries its old value in a comment ("A2.7 reach retarget (S
 **AI pins.** Live identity and fuzz pins re-recorded. Winner flips: moss III vs ledger V (1 → 0), warden X vs echo V
 (0 → 1), fuzz 1 (1 → 0), fuzz 5 (1 → 0). All other pins changed ticks and hashes but kept their winner.
 
-**Two tests now play reach-off content**, with the reason in the file:
-- `signatures3a.war.test.ts`: the ORIGIN comparison for drops 0-2 (the origin recording predates the rule).
-- `signatures3.real.test.ts`: the divers bar. On its 8-seed window it reads +18% with the rule on; over 48 seeds it is
-  +2.1% on and -0.6% off. The bar's question is the AI's divers counter, not the targeting rule.
+**One test plays reach-off content**, with the reason in the file: `signatures3a.war.test.ts`'s ORIGIN comparison for
+drops 0-2 (the origin recording predates the rule). **The divers bar** (`signatures3.real.test.ts`) plays the real
+drop-3 content with the rule on since push 2 (review FIX 1): its window is widened from 8 seeds (8100-8107, where the
+rule re-rolled the dive damage to +18%) to 48 (8100-8147), where both expects pass (+2.1% dive damage, Bazookas 267
+against 263), in about 25 s of its 120 s timeout.
 
-## Tests (`src/sim/test/targeting.test.ts`, 8 tests)
+## Tests (`src/sim/test/targeting.test.ts`, 11 tests)
 
 1. Flag off on the fixture, on in live.
 2. **Knockback into the leash.** Fixture Cuirassier patched to knockback 20; it throws Footman A to edge 16-36 (beyond
@@ -107,6 +109,13 @@ Every pin that moved carries its old value in a comment ("A2.7 reach retarget (S
    with `retargetTick = tick + 20`; with the Tuskback back in reach it returns to it between that due tick and +20.
 8. **Spotting:** a mortar with Spotting keeps a marked target inside its spotted reach for 15 ticks while a nearer
    marked target appears (spotExtra counts as in reach).
+9. **The pick is from reach, not the leash** (push 2, review nit 2a): the knockback case with a third enemy, a
+   Tuskback the armored-first Cuirassier prefers, standing 26 lu away (beyond reach, inside the leash): the switch goes
+   to Footman B in reach.
+10. **The contact rule** (nit 2b): a footman in a palisade's contact set, more than 16 lu from it edge to edge, with
+    an enemy footman 8 lu away and the re-check held off, keeps the wall on a tick between two swings.
+11. **The base** (nit 2c): a footman 10 lu from the enemy gate aimed at an enemy 26 lu behind it (beyond reach, inside
+    the leash) turns to the base; with the flag off it keeps the enemy.
 
 **Mutations** (each run, then reverted):
 
@@ -117,36 +126,42 @@ Every pin that moved carries its old value in a comment ("A2.7 reach retarget (S
 | M3 `spotExtra` → 0 in `targetInRange` | 1 (test 8) |
 | M4 no re-check reset on a switch | 1 (test 7) |
 | M5 ignore the flag | 2 |
+| R1 (review) beyond reach as `cur.dist > range` instead of `!targetInRange` | 2 (tests 8 and 10) |
+| R2 (review) pick from reach + leash (`freshPick(..., range + leash)`) | 3 (tests 7, 9 and 11) |
+| M1 again, with the new tests | 7 (tests 2, 3, 5, 6, 7, 9, 11) |
 
 ## Idle probe (`tools/retargetProbe.ts`)
 
 Live bot matches, seeds 1-128 (format and tier from the seed: short/standard, tiers III, V, VII, IX), same seeds
 before (base) and after. First 32 seeds in brackets.
 
-| Measure | Before | After |
-|---|---|---|
-| Idle-with-alternative episodes | 77 in 45 matches [24 in 14] | 2 [0] |
-| of those, alternative in reach 2+ ticks | 77 | **0** |
-| Longest idle beside an alternative | 252 ticks | 2 ticks |
-| Idle with nothing in reach | 74 | 86 |
-| All target changes | 86,516 | 88,664 (**+2.48%**) |
-| Switches away from a live target | 1,285 [309] | 3,326 [829] (**+159%**) |
-| Flips back within 1 s | 30 | 106 |
-| Downgrades among those switches | 97 (7.55%) | 144 (**4.33%**) |
-| Beyond-reach switches, melee / ranged | 692 / 73 | 2,107 / 218 |
-| Downgrades among beyond-reach switches | 22 | 46 of 2,325 (1.98%) |
+**Re-run in push 2.** The first "after" run (the earlier version of this table) was taken before the regenerated
+counter files went in; the bots read those files, so it played other matches than the committed head. The table now
+shows head 01e983e (unchanged since in `src/`) with nit 3's counting fix. Before is unchanged (no episode there had an
+alternative for only one tick, so the fix moves nothing).
 
-The two "after" episodes (seed 96 carbineer → steam golem, seed 123 friar → destrier knight) are the alternative
-arriving on the tick the probe counts; the unit switches the next tick.
+| Measure | Before | After (head) |
+|---|---|---|
+| Idle-with-alternative episodes | 77 in 45 matches [24 in 14] | **0** [0] |
+| Longest idle beside an alternative | 252 ticks | 2 ticks (a one-tick arrival, switched the next tick) |
+| Idle with nothing in reach | 74 | 71 |
+| All target changes | 86,516 [21,722] | 88,000 [21,574] (**+1.7%** [-0.7%]) |
+| Switches away from a live target | 1,285 [309] | 3,355 [842] (**+161%**) |
+| Flips back within 1 s | 30 | 112 |
+| Downgrades among those switches | 97 (7.55%) [25, 8.1%] | 121 (**3.61%**) [17, 2.0%] |
+| Beyond-reach switches, melee / ranged | 692 / 73 | 2,160 / 202 |
+| Downgrades among beyond-reach switches | 22 of 765 | 50 of 2,362 (2.12%) |
+
+The two one-tick episodes the first table listed (seeds 96 and 123) belonged to the stale run and do not occur on
+head; nit 3 would have moved them from "nothing in reach" to neither count.
 
 **Against the brief's bars:**
-- Idle-with-alternative → 0: met (0 episodes lasting more than the one tick it takes).
-- Switches within ±5%: met for all target changes (+2.5%), **not met** for switches away from a live target (+159%).
-  The cause is the rule itself: every knockback or shove that puts the target just out of reach now gives the unit a
-  new target, where before it stood still. I read the brief's bar as "the rule must not churn targets overall"; if it
-  means voluntary switches, this design cannot meet it. A softer variant (switch only after the target has stayed out
-  of reach for N ticks) would cut the count but bring back short idles. Not built; a question below.
-- Class downgrades at most 2%: met for the rule's own switches (1.98%); the share among all voluntary switches fell.
+- Idle-with-alternative → 0: met.
+- Switches within ±5%: met for all target changes (+1.7%; -0.7% on the first 32 seeds), not for switches away from a
+  live target (+161%). The review rules this the rule doing its job (87% are followed by a swing at the new target);
+  no grace period (question 1, answered).
+- Class downgrades at most 2%: the share of downgrades among switches falls from 7.6% to 3.6% (8.1% to 2.0% on the
+  first 32 seeds); among the rule's own beyond-reach switches it is 2.1%.
 
 ## Counter files
 
@@ -291,5 +306,4 @@ Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure ne
    exploits: no-research duel, standard, 37% > 30%). Accept as
    noise/side effect, retune elsewhere, or drop the rule from live (flag to 0 in `economy.ts`)?
 
-1. The ±5% switch bar: met for all target changes, not for switches away from a live target (+159%). Is that reading
-   right, or do you want the grace-period variant measured?
+1. Answered by the review: the extra switches are the rule doing its job; no grace period.

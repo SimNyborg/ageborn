@@ -107,17 +107,8 @@ function diversOnly(side: Side): BotController {
   };
 }
 
-/**
- * C3a's content with the A2.7 reach retarget off (SIM_VERSION 10.1.0 switched it on in every drop). The divers bar below
- * compares the bots' drop-3 rules on and off over 8 fixed seeds; the sim rule re-rolls those seeds' dive damage (on: +18%
- * on 8100-8107, but +2.1% over 48 seeds 8100-8147; off: -0.6% over the same 48), so the bar keeps the 10.0.0 sim rules it
- * was set on. Reported in docs/reports/cloud-a2-7-retarget.md.
- */
-const realReachOff = { ...real, battle: { ...real.battle, reachRetarget: 0 } } as typeof real;
-
 /** Warden at VII on the baseline plan against {@link diversOnly} (w1.modern): its trains and the dive damage it took. */
 function againstDivers(seed: number, off: boolean): { trains: Record<string, number>; diveDamage: number } {
-  const real = realReachOff;
   const base = baselineLoadout(real, 'modern');
   const tray = ['dive_bomber', ...base.units.filter((id) => id !== 'dive_bomber')].slice(0, base.units.length) as typeof base.units;
   const sim = createSim({ seed, format: 'w1.modern', content: real, sides: [{ ...botSide(real, 7, { modern: { ...base, units: tray } }), label: 'Divers', isBot: false }, botSide(real, 7, null)] });
@@ -145,7 +136,9 @@ describe("drop 3's AI against divers on C3a's Modern content", () => {
   it('keeps the best anti-air against divers (the ×1.25 keeps the answers in order)', () => {
     const total = (off: boolean) => {
       const t = { bazooka: 0, rifleman: 0, dive: 0 };
-      for (let seed = 8100; seed < 8108; seed++) {
+      // 48 seeds (A2.7 reach retarget, SIM_VERSION 10.1.0, review a2-7 r1 FIX 1): on the old 8-seed window the sim
+      // rule re-rolled the dive damage to +18%; over 48 seeds it reads +2.1% (Bazookas 267 on, 263 off).
+      for (let seed = 8100; seed < 8148; seed++) {
         const r = againstDivers(seed, off);
         t.bazooka += r.trains.bazooka_trooper ?? 0;
         t.rifleman += r.trains.rifleman ?? 0;
@@ -157,10 +150,10 @@ describe("drop 3's AI against divers on C3a's Modern content", () => {
     const off = total(true);
     expect(off.bazooka).toBeGreaterThan(0);
     expect(off.dive).toBeGreaterThan(0);
-    // A tolerance of two Bazookas over 8 seeds, so an unrelated content or brain change does not break it; the capped
-    // cell gives 40 against 46.
+    // A tolerance of two Bazookas, so an unrelated content or brain change does not break it (set on 8 seeds, where the
+    // capped cell gave 40 against 46; kept at 48 seeds, 267 against 263).
     expect(on.bazooka).toBeGreaterThanOrEqual(off.bazooka - 2);
-    // At most 5% more dive damage with the rules on (1.9% more on these seeds).
+    // At most 5% more dive damage with the rules on (2.1% more on these 48 seeds).
     expect(on.dive * 100).toBeLessThanOrEqual(off.dive * 105);
   }, 120_000);
 });

@@ -167,7 +167,7 @@ async function main(): Promise<void> {
           if (n === IDLE_TICKS) {
             if (alt) p.idleAlt += 1;
             if (alt && m >= 2) p.idleAlt2 += 1;
-            else p.idleNone += 1;
+            if (!alt) p.idleNone += 1;
             if (alt && trace && t && tr) {
               const d = edgeDist(u.x, r.half, t.x, tr.half);
               console.log(
