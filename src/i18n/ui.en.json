@@ -383,7 +383,17 @@
       },
       "lastRow": "No clock · Siege rises every {every} min from {from} · Crumble from {crumble}",
       "ropeTitle": "Push past the middle.",
-      "ropeRow": "From {from}, a base whose army fights in its own half crumbles."
+      "ropeRow": "From {from}, a base whose army fights in its own half crumbles.",
+      "matchPill": "{mode} · {length}",
+      "tierLevel": "{tier} · Level {n}",
+      "tierGap": "{tier} · {level}",
+      "levelN": "Level {n}",
+      "avgLevel": "Average level {n}",
+      "avgLevelNone": "Average level -",
+      "levelAbove": "Level {n} · {d} above the arena",
+      "levelAboveOne": "Level {n} · 1 above the arena",
+      "levelBelow": "Level {n} · {d} below the arena",
+      "levelBelowOne": "Level {n} · 1 below the arena"
     },
     "pause": {
       "title": "Paused",
@@ -674,7 +684,11 @@
       "oldReplayShort": "Older version",
       "highestTier": "Highest AI tier beaten",
       "none": "None yet",
-      "moreStats": "More stats"
+      "moreStats": "More stats",
+      "edit": "Edit",
+      "editTitle": "Edit profile",
+      "changeLook": "Change look",
+      "watchRow": "Watch replay: {result} vs {name}, {format}"
     },
     "settings": {
       "audio": "Sound",

@@ -20,26 +20,28 @@
 }
 .prof-avatar {
   position: relative;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  display: block;
+  flex: none;
   border-radius: 20px;
 }
 .prof-avatar .ui-avatar {
   border-radius: 22px;
 }
-.prof-avatar__edit {
-  position: absolute;
-  right: -8px;
-  bottom: -8px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--ui-ink);
-  border-radius: 50%;
-  background: var(--ui-gold);
+/* "Edit" beside the name (item 61: one Edit for the name and the look, both pencils went); 64 px wide, 44 px tall */
+.prof-edit {
+  --minw: 64px;
+  flex: none;
+}
+/* where the card is narrow (667 x 375) the name takes the whole line and Edit sits under it */
+@container prof-id (max-width: 220px) {
+  .prof-id__name {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    font-size: max(15px, min(clamp(22px, 4vh, 30px), calc(100cqi / (var(--len, 12) * 0.6))));
+  }
+}
+.prof-edit__look {
+  margin-top: var(--ui-s3);
 }
 .prof-id__text {
   display: flex;
@@ -54,8 +56,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* one line: the size fits the name's length (--len, set by the screen) into the width left of the pencil */
-  font-size: max(15px, min(clamp(22px, 4vh, 30px), calc((100cqi - 56px) / (var(--len, 12) * 0.6))));
+  /* one line: the size fits the name's length (--len, set by the screen) into the width left of "Edit" (item 61: the
+     button is 64 px wide plus the 8 px gap, where the pencil was 48) */
+  font-size: max(15px, min(clamp(22px, 4vh, 30px), calc((100cqi - 76px) / (var(--len, 12) * 0.6))));
   font-weight: 900;
   white-space: nowrap;
   paint-order: stroke fill;
@@ -80,9 +83,16 @@
 .prof-keystats {
   animation: ui-enter 300ms var(--ui-ease-out) both;
 }
-/* "More stats" (item 55, T-U7): the rest as quiet rows, label then figure, not a wall of equal tiles. */
+/* "More stats" (item 55, T-U7; item 61: a panel one tap deeper): the rest as quiet rows, label then figure, not a
+   wall of equal tiles, then the favourite card, results by AI tier and the collection milestones. */
 .prof-more {
-  margin-top: -6px;
+  margin-top: -4px;
+}
+.prof-morebody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-s4, 16px);
+  min-width: 0;
 }
 .prof-stats {
   display: grid;
@@ -153,10 +163,29 @@
   align-items: center;
   gap: 4px;
 }
+/* Review round 1: the history panel runs the column's height, so an empty list ("No matches yet") is not a short box */
+.prof-history {
+  align-self: stretch;
+}
+/* Review round 1: on a tall desktop the favourite card and results by AI tier also sit under the key figures */
+.prof-glance {
+  display: none;
+}
+@media (min-height: 600px) and (min-width: 1000px) {
+  .prof-glance {
+    display: block;
+    padding: var(--ui-s3);
+    border-radius: var(--ui-r-md);
+    background: var(--ui-surface-1);
+    box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
+    animation: ui-enter 300ms var(--ui-ease-out) both;
+  }
+}
 .prof-history .ui-panel__body {
   /* the visible height: iOS Safari's 100vh is the height with its bars hidden, about 50 px more */
-  max-height: calc(100vh - 170px);
-  max-height: calc(100dvh - 170px);
+  /* item 61: the list fills the column, so the page itself never scrolls at 844 x 390 */
+  max-height: calc(100vh - 140px);
+  max-height: calc(100dvh - 140px);
   overflow: auto;
 }
 .prof-matches {
@@ -168,12 +197,59 @@
   gap: 6px;
 }
 .prof-match {
+  border-radius: 14px;
+  background: rgba(6, 8, 12, 0.45);
+}
+/* Item 61: a playable row is one button that opens its replay, a chevron at its end; it lifts on hover and dips on
+   press like the game's other tiles. A row from an older build is the same layout, not a button. */
+.prof-match__btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 6px 4px 4px;
-  border-radius: 14px;
-  background: rgba(6, 8, 12, 0.45);
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.prof-match__btn {
+  cursor: pointer;
+  transition:
+    background-color var(--ui-dur-small-out) var(--ui-ease-out),
+    transform var(--ui-dur-small-out) var(--ui-ease-out);
+}
+.prof-match__go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ui-text-2);
+  transition:
+    transform var(--ui-dur-small-out) var(--ui-ease-out),
+    color var(--ui-dur-small-out) var(--ui-ease-out);
+}
+@media (hover: hover) {
+  button.prof-match__btn:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+  button.prof-match__btn:hover .prof-match__go {
+    color: var(--ui-gold-hi);
+    transform: translateX(3px);
+  }
+}
+button.prof-match__btn:active {
+  background: rgb(255 255 255 / 0.1);
+  transform: scale(0.985);
+}
+.ui-root[data-reduce-motion='true'] .prof-match__btn,
+.ui-root[data-reduce-motion='true'] .prof-match__go {
+  transition: none;
+  transform: none;
 }
 .prof-match__result {
   display: grid;
@@ -365,13 +441,6 @@
   /* The bottom margin reserves the banner tails' room inside the header card. */
   margin: 6px 6px 18px;
   isolation: isolate;
-  transition: transform 180ms var(--ui-ease-out);
-}
-.prof-avatar:hover {
-  transform: translateY(-3px);
-}
-.prof-avatar:active {
-  transform: translateY(1px) scale(0.97);
 }
 .prof-avatar .ui-avatar {
   position: relative;
@@ -387,19 +456,12 @@
   z-index: -1;
   transform: translateX(-50%);
 }
-.prof-avatar__edit {
-  z-index: 2;
-}
 .prof-id__title.av-ribbon {
   align-self: flex-start;
   margin-left: 10px;
   color: #3a2a22;
   letter-spacing: 0.04em;
   font-size: 12px;
-}
-.ui-root[data-reduce-motion='true'] .prof-avatar {
-  transition: none;
-  transform: none;
 }
 
 /* Each milestone shows the named Legendary piece for your General it also earns (AUDIT §6.5). */
@@ -590,8 +652,8 @@
   line-height: 0;
   border-radius: 12px;
   transition:
-    transform 160ms var(--ui-ease-out),
-    filter 160ms var(--ui-ease-out);
+    transform var(--ui-dur-small-out) var(--ui-ease-out),
+    filter var(--ui-dur-small-out) var(--ui-ease-out);
 }
 .prof-rank__frame:not(.is-owned) {
   filter: grayscale(1) brightness(0.55);

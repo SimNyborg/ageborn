@@ -621,6 +621,18 @@ const VARIANTS: Variant[] = [
       return { ...s, collection };
     },
   },
+  // Item 61 P3a: Ladder vs AI with the AI's level off the arena's (owner item 58 Q3: the gap shows on VS), in Arena 4.
+  ...([2, -1] as const).map(
+    (gap): Variant => ({
+      id: `vs-ladder-gap${gap > 0 ? 'up' : 'down'}`,
+      label: `VS: Ladder vs AI, level ${gap > 0 ? `+${gap}` : gap} from the arena's`,
+      save: (s) => ({ ...s, arenaIndex: 3 }),
+      route: () => {
+        const o = fixtureOpponent(content, 'commander');
+        return [{ id: 'home' }, { id: 'vs', request: { mode: 'ladder', format: 'short' }, opponent: { ...o, level: (content.arenas.list[3]?.botLevel ?? 1) + gap } }];
+      },
+    }),
+  ),
 ];
 
 const VIEWPORTS = ['fill', '1280x720', '1920x1080', '844x390', '667x375', '1024x768', '390x844'] as const;

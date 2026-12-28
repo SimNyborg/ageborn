@@ -61,6 +61,13 @@ describe('ui.en.json', () => {
       'ui.armyAge.lockedOwned',
       'ui.card.oddsTitle',
       'ui.card.showOdds',
+      // Item 61 P3a: VS and Profile retired these; the orchestrator deletes them once after the last merge
+      'ui.profile.editName',
+      'ui.profile.watch',
+      'ui.vs.planLevel',
+      'ui.vs.planLevelNone',
+      'ui.vs.ropeRow',
+      'ui.vs.ropeTitle',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);

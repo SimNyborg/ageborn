@@ -76,8 +76,10 @@ describe('Customize › General', () => {
     }
   });
 
-  it("Profile's avatar jumps to the General tab", () => {
+  it("Profile's Edit › Change look jumps to the General tab", () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'profile' }] });
+    // item 61: the avatar is no longer a button; one Edit opens the name field and Change look
+    m.click('[data-testid="profile-edit"]');
     m.click('[data-testid="edit-look"]');
     const top = m.router.current.value;
     expect(top.id).toBe('customize');
