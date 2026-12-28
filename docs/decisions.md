@@ -7825,3 +7825,36 @@ is identical to base.
   never fires in it. Smoke mode, 40 matches a cell: in w1.shogun the bot with the hints reads 2.9-4.2 points lower on
   the mean at tiers VI-X than without them, within the noise of 40-match cells but in one direction; in standard and
   full the differences run both ways (−2.9 to +3.8). Reported, not judged, until A2.7.
+
+## Item 15: push 38's review fixes (a)-(f) (MERGE15, push 39 part 1, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 38 (3b6f61b9): FIX (tools and tests only), not merged". No live
+behaviour changes; the non-Samurai batch on the final tip is identical to current main (84 Short and Standard
+matches plus 16 Full War matches with Paratroopers and Warp Strike).
+
+- **(a) The firing-row bar can no longer pass when the rule never fires.** `cutBaitBar` reads, in order: "off cell
+  fired" (the off cell has episodes), "unequal n", "not fired" (the on cell has no episode: on equals off, and "met"
+  would test nothing), then "met" or "not met". With `CUT_BAIT_ROW_DECK = 5`, and with `first-cut-bait` removed from
+  `parseRules`' tierOff list, all 8 cells now read "not fired".
+- **(b) The rule names are pinned to the tier flags end to end.** A test builds a bot through `utilityWithRules` and
+  reads the brain's own tier row: `first-cut-bait` turns `cutBait` on at V and VII and not at IV, and
+  `first-cut-off` turns `cutHints` and `cutHold` off. W-a and W-b each turn it red.
+- **(c) The endings tally is tested.** The `cutBaitEnd` labels (drawn before none ready before the wait), the brain's
+  `cutTally` on decisions, and a real played job's `summary.cutBait` (endings adding up to episodes, at least one
+  drawn, none with the rule off). U-a, U-b, U-c and U-d each turn a test red.
+- **(d) A fourth ending, "cut short".** An episode running when an urgent, siege, all-in or age-uncertain decision
+  closes the rule now ends as `cut` (it was dropped without an ending, which made push 38's endings 3-30 a cell short
+  of the episodes; the reason push 38 gave, episodes still open at the end, was wrong: none were). The summary also
+  carries `open` (still running at the match's end), so the five add up to the episodes, and the rows print both.
+  Dropping the `cut` count turns a test red.
+- **(e) A War Path level the reference lacks has no live arm.** `refFormatOf` returns null for it instead of the
+  level's own format, `rowsJobs` builds no live jobs for that row, and the row prints "live (no such level)". On
+  `wp.shogun.l01` and `l06` (w1.shogun) the crash gate passes (0 of 48).
+- **(f) Text and nits.** Push 38's entry says "the AI changes need `drawOn(book)`". That holds for the bait train and
+  the VII+ Hold; the `first-cut-off` changes are switched by the rule and do nothing without Draw troops only
+  because ready samples and `plainDropValue` exist only for Draw units. The mono_draw V target now prints "on ≤ off".
+  The brain's doc comment names `cutBaitEnd`. `cutHints` reads `=== false`, so a missing field means on. Under
+  `first-cut-off`, `floorCounterPlan` also reads ready Draw troops as plain (the optional strip).
+- **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
+  strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
+  only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
