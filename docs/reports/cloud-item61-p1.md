@@ -4,7 +4,8 @@ Pausekortet er det samme overalt: Fortsæt, Indstillinger og én vej ud (Forlad 
 
 # Item 61 P1: first battle, HUD and Pause (findings 2, 5, 12; HUD words; HUD targets)
 
-Branch `item61-p1`, from `main-ipy06f` at 3a0c5bf, merged with `main-ipy06f` at 12db34f (P5) before building.
+Branch `item61-p1`, from `main-ipy06f` at 3a0c5bf, merged with `main-ipy06f` at 12db34f (P5) before building and at
+4acc4b5 (P2, P3b, P6) before the push; the e2e run after that merge: 460 passed, the one known Army failure, 1 skipped.
 
 ## What I built
 
