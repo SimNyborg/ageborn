@@ -77,3 +77,23 @@ Checks for part 2b: typecheck, lint, vitest `src/ui src/capsule src/i18n` (112 f
 tests/integrity` (81 files, 691 passed), e2e `simple-home`, `simple-profile`, `simple-army`, `simple-capsules`,
 `overlap`, `modes`, `darkMode`, `simple-vs` (126 passed; the two overlap failures of the first run are the two fixes
 above, rerun green).
+
+## Part 3: retired strings
+
+A grep over `src` and `tests` (quoted keys and template prefixes) found every key in `strings.test.ts`'s P2, P3a,
+P3b, P4 and P5 lists unused, with two exceptions. There is no P6 list.
+
+- Deleted from `ui.en.json` (42): the P4 list (10), the P3a list (6), the P5 list without `ui.quest.queueInfo` (7), the
+  P2 list (18) and the P3b list (1). `ui.mode.quick` and `ui.mode.conquest` were left empty and went too.
+- Deleted from `avatar.en.json`: `avatar.ui.edit`. From `warpath.en.json`: `warPath.ui.skirmishSetUp`,
+  `warPath.ui.moreOptions`, `warPath.ui.conquestOpen` and `warPath.ui.warPathStars` (the P2 and P5 reports name them;
+  no reader left). `warPath.ui.unlock.ladderCampaign` stays (the unlock line and the narration test read it).
+- Kept: `ui.quest.queueInfo` is the Quests title's accessible name (`home/parts.tsx`), now "How quests arrive"; it is
+  off the retired list (the R6 code review's nit 2). `ui.capsules.clayNote` was only named in `copyLint.test.ts`'s
+  Ranked list; that list now checks the Clay line that replaced it, `ui.clay.left` and `ui.clay.leftOne`.
+- `strings.test.ts` keeps the older lists (the Friend Duel line and item 55's five tiers), which are not item 61's.
+  There are no other locale files yet (English only).
+
+Each JSON file was edited line by line and checked against the parsed original minus the deleted keys.
+Checks: typecheck, lint, vitest `src/ui src/capsule`, the two content tests that read `warpath.en.json`,
+`src/app/test`, `src/i18n` and `tests/integrity` (all green).
