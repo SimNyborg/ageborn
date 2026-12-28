@@ -176,3 +176,5 @@ Verification (round 2):
 - After merging `origin/main-ipy06f` (431 files, none of mine): typecheck, lint and `npm run build` clean; the whole
   vitest suite 630 files, 12098 tests passed (3 skipped); `short-phones` and `simple-army` 33 passed again.
 - WebKit: still not installed here; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
+
+READY FOR REVIEW 44111c6b (round 2: the work, the merge of origin/main-ipy06f and the verification; this report line is the commit on top)
