@@ -137,3 +137,53 @@ Corrected in round 1: the earlier note 3 sent the owner to the capsule bench, wh
    Not needed now: the `play` route works and respects the silent catch-up.
 
 (Round 0 ended: READY FOR REVIEW 2405ea95.)
+
+## Round 1 (review `docs/reviews/audio-announcer-r1.md`, feedback "Round 1 (a82a825d): FIX")
+
+All three FIX items, should-fixes 4-6 and the orchestrator's rulings 7, 8 and 10, in one push.
+
+- **FIX 1, the guard fails closed.** `documentLocale()` is gone; the service reads its `locale` option first, then the
+  language the last warm named, and with neither says nothing. A warm that names no language (the capsule show's)
+  forgets the battle's, so a game switched to Danish after an English battle cannot hear "Legendary!". Production
+  build with `?dev=1&game=1&announcer=1`: after an English battle, `setLocale('da')` and the capsule cue,
+  `announcerOn` is false for "legendary" and "three". Request: `docs/requests/audio-announcer-services-locale.md` (one
+  line in `services.ts`; until it lands, "Legendary!" stays silent even in English). Unit test: a service with locale
+  'da' says nothing after `warmAnnouncer('en')`, by `play` and `announce`. decisions.md: the order is corrected in an
+  appended section (the file is append-only).
+- **FIX 2, AUDIO-3 ids.** The prompt list uses DESIGN A18.17.18's ids (`strafe_run`, `dive_spoiled`, `pulse_sigh`,
+  `stagger_bash`, `stagger_shell`); `board_trample` stays as a marked proposal, filed as
+  `docs/requests/audio-announcer-board-kick-id.md`. I also took the review's prompt suggestions: `fuse_fizz` renders
+  2.0 s, `dive_bomb` asks for the impact alone, `pulse_sigh` excludes a voiced sigh, `hardlight_up` drops the chime
+  tones, and the geode and the board kick get two differently worded nodes each. Now 22 nodes, 88 takes, about 128
+  credits (136 with the Strafer's fall).
+- **FIX 3, the listen check** is rewritten above: real audio paths only, and a plain statement that "Legendary!" is
+  heard only in a real opening (with the steps, and the services request first). The 400 ms was checked through the
+  plan and the `play` route, not by ear.
+- **4, the AAC peak.** `install.py` keeps every announcer AAC copy at or under -1.5 dBTP (an oversampled peak limiter,
+  the lightest that reaches it); `--retrim-aac defeat` re-encoded the shipped copy from its Ogg file: -0.2 → -2.5 dBTP,
+  -17.5 → -17.6 LUFS, now `announce_defeat.38b18234.m4a` (deterministic: a second run gives the same bytes). All 14
+  files measured: Ogg -1.5 to -4.8 dBTP, AAC -1.7 to -4.6 dBTP.
+- **5, the result line on the stinger.** The music engine now reports when a cue is first heard (`onStart`), and the
+  service schedules the waiting result line for that moment (fallback: said after 400 ms if no stinger begins). E2E in
+  a production build, three runs: 0 ms between the line's and the stinger's scheduled starts (round 0: 112-125 ms
+  early).
+- **6.** `stingerLine` sits above the turret comment again.
+- **Ruling 7, the swings.** The patch is applied: the seven `sfx` fields, the `cards.test.ts` and `raw.test.ts` rows
+  and the A13 row in DESIGN (part of the patch the ruling names). DESIGN A14.2's cells:
+  `docs/requests/audio-announcer-design-a14-swing.md` (it also notes that the A13 row's last sentence is unfinished
+  in the source request). No hash, golden or counter file moved (`git status` after the full suite).
+- **Ruling 8, one voice.** New `holdAnnouncer(line)` in the service. The narration's eager part holds "victory" from
+  the start of a battle that may be the first win until its Result is left, and "legendary" through a show whose NEW
+  Legendary is the player's first (`app/narration/index.ts`; the rules in a new `app/narration/moments.ts`, which the
+  director now imports `firstLegendaryEver` from). **These two files are outside my listed paths**; I edited them
+  because the ruling puts the decision where the narration knows it, and the change is small and tested.
+- **Ruling 10.** A tutorial battle warms nothing and holds its lines until the next battle; a battle warms only
+  `BATTLE_LINES` (no "legendary"); the capsule show warms "legendary" alone.
+
+**Checks (after merging `origin/main-ipy06f` at 7aea4fe1):** typecheck and lint clean; full vitest 623 files, 11,979
+passed, 3 skipped, 0 failed; build OK; e2e `announcer.spec.ts` (3) and `ux.spec.ts` (3) pass on the production build;
+the guard check above on the same build. New tests: service (fail-closed, app language over warm, warm per line set,
+holds, stinger timing for sequenced and file stingers, the 400 ms fallback), music engine `onStart`, controller
+(tutorial silent, battle warm set), narration (both holds and their releases).
+
+**Still open:** the three requests above; nobody has listened yet; AA-11/12/13/14 as before.
