@@ -265,4 +265,6 @@ closes (`close.js`: `mintLeft = 1`).
 - mint, mintSheets, forts, atlasHd, worldHd, lazyArt and `tests/integrity/portraitPreviews`: 7 files, 102 tests pass.
 - mintRelease with `LIVE_MINT = true` locally: 3/3 pass. The switch was reverted.
 - No SIM_VERSION, golden, content hash or save change. `src/content` is untouched.
+- After merging origin/main-ipy06f again, typecheck, lint and the 7 Mint test files (102 tests) pass again.
 
+READY FOR REVIEW 7988c27b

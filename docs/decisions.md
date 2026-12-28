@@ -8251,3 +8251,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   chips fly out beside the comet, where the idle layer's redrawn rock does not cover them.
 - **Card stills are framed on the silhouette with a 4% margin.**
 
+
+### MINT-ART round 2 (answer to the FIX on fb714e0a)
+
+- **The code plank shutter belongs to the stand-in alone.** A sheet Mint closes with its own age shutter, and the code
+  shutter neither shows nor animates once a sheet is drawn.
+- **The first pose shows its crumble stage,** so a Mint view made mid-match at low HP starts on its crumbled body.
