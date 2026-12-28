@@ -533,3 +533,7 @@ with default output byte-identical (your own rule, cloud-motion-lib.md), because
 Verify: the contract sweep, levelMarksStale and the damage tests after the restamp, captures at 844x390 and 1280x720
 in a Future against Cosmic battle and on the card showcase KO, the AI-tells pass. End each push with READY FOR REVIEW
 <commit>; REV-MOTION reviews.
+
+### Orchestrator (2026-12-28): go for the Future and Cosmic restamp
+motion-b45's N1 (the pose sheets in the level-mark staleness hash) is merged on main-ipy06f. Merge main into motion-lib
+before you restamp Future and Cosmic marks; the guard now also hashes `<slug>.sig*.x.json`.
