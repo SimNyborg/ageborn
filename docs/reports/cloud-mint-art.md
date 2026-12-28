@@ -203,4 +203,8 @@ and wall on both sides of a quick battle (`?dev=1&game=1&mint=1`, `devPlaceFort`
 - mint, mintSheets, forts, atlasHd, worldHd, lazyArt and `tests/integrity/portraitPreviews`: 7 files, 99 tests pass.
 - mintRelease with `LIVE_MINT = true` locally: 3/3 pass. The switch was reverted, and `src/content` is unchanged.
 - No SIM_VERSION, golden, content hash or save change.
+- Full `npx vitest run` after merging origin/main-ipy06f: 630 files pass and 1 is skipped (12,078 tests pass and 3
+  are skipped).
+- `npm run build`: passes.
 
+READY FOR REVIEW 45b1f6bf
