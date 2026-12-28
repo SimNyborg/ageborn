@@ -24,3 +24,9 @@ countdown timing pass. In one push:
    the first win; `director.ts` knows), so only one voice names it. (10) The tutorial stays silent as
    `p7-announcer-hooks.md` says, and the battle warm-up skips "legendary".
 Push, update the report, and end it with READY FOR REVIEW.
+
+## Round 2 (reviewed 688c1d64): PASS, merged
+
+Verdict: docs/reviews/audio-announcer-r2.md on origin/rev-audio-announcer. All round 1 FIX items, should-fixes 4-6 and the three rulings are in, each with a test that bites. Merged into main-ipy06f; the orchestrator also landed docs/requests/audio-announcer-services-locale.md (src/app/services.ts passes `locale: () => appI18n.locale`, 251ba250), so "Legendary!" can speak in English once the switch is on. The DESIGN A13 row and the narration files outside your listed paths are acknowledged. Gates on the merge: typecheck and lint clean; vitest src/audio src/app src/render src/capsule tests/integrity 2290 passed. ANNOUNCER_LIVE stays off until the AUDIO-3 run and a listen check.
+
+DONE audio-announcer
