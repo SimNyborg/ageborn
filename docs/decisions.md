@@ -7806,3 +7806,13 @@ showed Watch replay, Next battle, Home and Open capsule, and its summary chips w
 - **Counting:** the clock is a button (a tap opens the schedule, which the plan keeps), so match 2 counts 11 where the
   plan's list says 10, and an offline match 3 on drops by one (the gold); the foe block counts as the chip did, as the
   plan's ranked target counts it.
+
+## VOICE-I61 (narrator line for item 61 P1)
+
+- **Only the changed line is rendered** (`render.py --only tutorial.m2.treasury`). The master and the Ogg Opus files are
+  bit-exact across machines (the new `tutorial.m2.stance` Ogg, rendered here, matches the committed `tutorial.m1.stance`
+  Ogg byte for byte), but ffmpeg's native AAC encoder is not: re-encoding an unchanged line here gives a different
+  `.m4a` (same length within 0.1 %, same `altGain`), and the same bytes on every run in this container. So a
+  `--force` run on another machine rewrites every AAC copy; render only the lines that changed.
+- **`tutorial.m2.stance` is not added** to `lines.json`: at the shipped `STANCE_FROM_MATCH = 1` match 2 never shows it.
+  It is rendered and kept outside the repo, ready if the owner moves the stance to match 2.

@@ -23,8 +23,8 @@ export interface VoiceFile {
 
 export const VOICE_RECIPE = "Kokoro v1.0 int8 (Apache 2.0), 0.7 bm_lewis + 0.3 am_onyx, en-gb, speed 0.88; item 39 mastering chain";
 
-/** 55 lines, 124.3 s: Ogg Opus 1009 KB, AAC 793 KB. */
-export const VOICE_BYTES = { ogg: 1033004, aac: 812182 };
+/** 55 lines, 125.2 s: Ogg Opus 1016 KB, AAC 799 KB. */
+export const VOICE_BYTES = { ogg: 1040132, aac: 817665 };
 
 export const VOICE_LINES: Readonly<Record<string, Readonly<Record<string, VoiceFile>>>> = /* data */ {
   "en": {
@@ -39,7 +39,7 @@ export const VOICE_LINES: Readonly<Record<string, Readonly<Record<string, VoiceF
     "tutorial.m1.charge": {"src": "audio/voice/tutorial.m1.charge.56596d9c.ogg", "alt": "audio/voice/tutorial.m1.charge.7fc7b8c7.m4a", "seconds": 2.274, "bytes": 18992, "altBytes": 15004, "text": "Tap Charge to attack their base.", "hash": "b5d1a9f9f83f601c", "altGain": -0.49},
     "tutorial.m1.future": {"src": "audio/voice/tutorial.m1.future.ece01f60.ogg", "alt": "audio/voice/tutorial.m1.future.c8b77e57.m4a", "seconds": 2.062, "bytes": 17210, "altBytes": 13290, "text": "From clubs to lasers!", "hash": "23079ad7aa609e54"},
     "tutorial.m2.scroll": {"src": "audio/voice/tutorial.m2.scroll.9ba9154e.ogg", "alt": "audio/voice/tutorial.m2.scroll.70213dc8.m4a", "seconds": 2.034, "bytes": 17049, "altBytes": 13613, "text": "Drag the field or tap the map", "hash": "23138dfc1b9cd95e", "altGain": -1.6},
-    "tutorial.m2.treasury": {"src": "audio/voice/tutorial.m2.treasury.3d388023.ogg", "alt": "audio/voice/tutorial.m2.treasury.2dffe861.m4a", "seconds": 3.071, "bytes": 25337, "altBytes": 19642, "text": "Open the Council: research more gold", "hash": "fa33cde92eedeac7"},
+    "tutorial.m2.treasury": {"src": "audio/voice/tutorial.m2.treasury.e4f9a3f3.ogg", "alt": "audio/voice/tutorial.m2.treasury.ac1b9360.m4a", "seconds": 3.951, "bytes": 32465, "altBytes": 25125, "text": "Open the Council: Economy research earns more gold", "hash": "99ed202eb44d5826"},
     "tutorial.m2.secondMount": {"src": "audio/voice/tutorial.m2.secondMount.3a677ca6.ogg", "alt": "audio/voice/tutorial.m2.secondMount.cc8b68b3.m4a", "seconds": 2.114, "bytes": 17697, "altBytes": 13942, "text": "Buy a second turret mount", "hash": "b8e75f6830620c59", "altGain": -0.43},
     "tutorial.m2.lastStand": {"src": "audio/voice/tutorial.m2.lastStand.2204af84.ogg", "alt": "audio/voice/tutorial.m2.lastStand.8aa0910a.m4a", "seconds": 2.201, "bytes": 18344, "altBytes": 14262, "text": "Low base? Tap Last Stand.", "hash": "bf58e48b168428eb", "altGain": -2.89},
     "tutorial.hint.crumbling": {"src": "audio/voice/tutorial.hint.crumbling.ee39a4ba.ogg", "alt": "audio/voice/tutorial.hint.crumbling.687be910.m4a", "seconds": 3.052, "bytes": 25175, "altBytes": 19730, "text": "Your base crumbles. Push past the middle.", "hash": "bc271496ee7ccfc0", "altGain": -1.19},
