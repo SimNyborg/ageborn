@@ -65,7 +65,7 @@ import {
   shieldWallValue,
 } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
-import { baitCountOf, bigHitter, CUT_REST_TICKS, cutBaitOver, cutBaitSlot, cutHoldWanted, drawOn, readyDraws, type CutBaitState } from './firstCut';
+import { baitCountOf, bigHitter, CUT_REST_TICKS, cutBaitEnd, cutBaitSlot, cutHoldWanted, drawOn, readyDraws, type CutBaitState, type CutBaitTally } from './firstCut';
 import {
   COUNTER_RADIUS,
   counterScore,
@@ -706,6 +706,8 @@ export class Brain {
   /** The First Cut (item 15 4.8; `firstCut.ts`): the bait episode under way and when the next may start (V+). */
   private cutBait: CutBaitState | null = null;
   private cutBaitRest = 0;
+  /** The bait episodes opened and how each ended (the tools' firing rows read it; no decision does). */
+  readonly cutTally: CutBaitTally = { episodes: 0, drawn: 0, none: 0, wait: 0 };
   /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
   private ageSeen = 0;
   private ageUpTick = -1000000;
@@ -1888,6 +1890,8 @@ export class Brain {
     const { book, tier: t } = this.cfg;
     const targets = counterTargets(v.foes, v.myFront, t.counterDepth);
     let now = sampleOfUnits(targets, v.mine);
+    // The `first-cut-off` rule (item 15 4.8): no ×1.5 against a ready Draw troop.
+    if (!t.cutHints) now = now.map(({ ready: _ready, ...s }) => s);
     if (now.length === 0 && t.remembersComposition) now = sampleOfMemory(mem.remembered(), book);
     // A16.14.7 answering forts: enemy forts within 500 lu of the bot's front join at 2 × their price with
     // the structure row; Rook answers every fort on the lane and a scouted Fort card before it is built.
@@ -2095,7 +2099,9 @@ export class Brain {
    */
   private cutBaitTrains(v: View, cand: Scored[], add: (a: BotAction, score: number) => void, popCap: number): void {
     const book = this.cfg.book;
-    if (this.cutBait && cutBaitOver(this.cutBait, v.foes, v.now)) {
+    const end = this.cutBait ? cutBaitEnd(this.cutBait, v.foes, v.now) : null;
+    if (end !== null) {
+      this.cutTally[end] += 1;
       this.cutBait = null;
       this.cutBaitRest = v.now + CUT_REST_TICKS;
     }
@@ -2111,6 +2117,7 @@ export class Brain {
       const slot = cutBaitSlot(v.tray.filter((x) => v.popCommitted + x.card.pop <= popCap), reach);
       if (!slot) return;
       this.cutBait = { since: v.now, ids: ready.map((u) => u.id), bait: slot.card.id, baitCount: baitCountOf(v.mine, v.queue, slot.card.id) };
+      this.cutTally.episodes += 1;
     }
     const st = this.cutBait;
     let top = 1;
@@ -2180,6 +2187,7 @@ export class Brain {
     const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
       ...(sig3Bp ? { sig3Bp } : {}),
+      ...(t.cutHints ? {} : { plainDrops: true as const }),
       reach: e.powerReach,
       turretCover: e.turretCover,
       legendaryPowerDamageBp: e.legendaryPowerDamageBp,

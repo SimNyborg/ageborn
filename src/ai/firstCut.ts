@@ -112,11 +112,30 @@ export function baitCountOf(mine: readonly Pick<SeenUnit, 'card'>[], queue: read
   return mine.filter((u) => u.card === bait).length + queue.filter((c) => c === bait).length;
 }
 
+/** How a bait episode ended (the firing rows count each, ruling 4 on push 37's review). */
+export type CutBaitEnd = 'drawn' | 'none' | 'wait';
+
+/**
+ * How the episode ends now, or null while it runs: a remembered Draw troop is seen drawn (`drawn`), else none is ready
+ * (`none`), else the wait ran out (`wait`). Pure.
+ */
+export function cutBaitEnd(st: CutBaitState, foes: readonly Pick<SeenUnit, 'id' | 'ready' | 'def'>[], now: number): CutBaitEnd | null {
+  if (foes.some((u) => st.ids.includes(u.id) && u.ready !== true)) return 'drawn';
+  if (!foes.some(readyDraw)) return 'none';
+  return now - st.since >= CUT_BAIT_WAIT_TICKS ? 'wait' : null;
+}
+
 /** The episode is over: a remembered Draw troop is seen drawn, none is ready, or the wait ran out. Pure. */
 export function cutBaitOver(st: CutBaitState, foes: readonly Pick<SeenUnit, 'id' | 'ready' | 'def'>[], now: number): boolean {
-  if (now - st.since >= CUT_BAIT_WAIT_TICKS) return true;
-  if (!foes.some(readyDraw)) return true;
-  return foes.some((u) => st.ids.includes(u.id) && u.ready !== true);
+  return cutBaitEnd(st, foes, now) !== null;
+}
+
+/** A bot's bait episodes and how they ended, for the tools (behaviour never reads it). */
+export interface CutBaitTally {
+  episodes: number;
+  drawn: number;
+  none: number;
+  wait: number;
 }
 
 /** The enemy chargers and leapers scouted on the lane (4.8 "Playing the First Cut"). Pure. */

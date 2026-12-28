@@ -1,8 +1,8 @@
 /**
  * The bots' two First Cut rules of item 15 4.8 (`firstCut.ts`, `brain.ts`), behind the Samurai Age's content:
- * - bait before the hit (tier V+): with enemy Draw troops ready, the bot's next big hitter waits for a cheap bait,
+ * - bait before the hit (tier V+, only under the `first-cut-bait` rule): with enemy Draw troops ready, the bot's next big hitter waits for a cheap bait,
  *   picked as the bait check picks it, until a cut is seen drawn or 3 s pass (the Hold of a big hitter already on the
- *   lane was withdrawn on push 37, `docs/decisions.md`);
+ *   lane is dropped for good, ruling 1 on push 37's review);
  * - Hold against chargers (tier VII+): with two or more enemy chargers or leapers scouted, a bot that fields the First Cut
  *   holds, so its samurai stay ready.
  * Each test names the mutation that turns it red.
@@ -26,6 +26,8 @@ import {
 import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp } from '../personalities';
+import { tierWithSwitchesOff } from '../rules';
+import { powerOption, type PowerContext } from '../scoring';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
 import { observation, unit } from './helpers';
@@ -39,6 +41,9 @@ const TRAY = ['taketaba_bearer', 'foot_samurai', 'stirrup_spear', 'teppo_gunner'
 
 const ready = (u: Observation['units'][number]): Observation['units'][number] => ({ ...u, ready: true });
 const slotsOf = (ids: readonly string[], b = book) => ids.map((id, slot) => ({ slot, card: b.units[id]! }));
+
+/** Bait before the hit is off in the game (ruling 2 on push 37's review); the tests turn it on as `first-cut-bait` does. */
+const BAIT: Partial<TierParams> = { cutBait: true };
 
 function brainFor(tier: number, over: Partial<TierParams> = {}): Brain {
   return new Brain(
@@ -115,20 +120,58 @@ describe('bait before the hit in the brain (4.8, tier V+)', () => {
   });
 
   it('trains the bait first and drops the big hitter\'s train while the samurai are ready (mutation: the rule off)', () => {
-    const t = decideOn(brainFor(5), obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }));
+    const t = decideOn(brainFor(5, BAIT), obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }));
     const ts = trains(t);
     expect(ts[0]?.card).toBe('taketaba_bearer');
     expect(ts.some((x) => x.card === 'stirrup_spear')).toBe(false);
   });
 
-  it('never baits below tier V, nor against samurai that are drawn, nor on content without the age (mutations: tier gate, ready ignored)', () => {
-    expect(trains(decideOn(brainFor(4), obsOf({ tick: 1200, units: [...front(), ...readySamurai()] })))[0]?.card).toBe('stirrup_spear');
+  it('is off at every tier in the game; `first-cut-bait` turns it on from tier V only (mutations: on by default, tier gate)', () => {
+    for (let tier = 0; tier <= 10; tier += 1) {
+      expect(tierParams(tier).cutBait).toBe(false);
+      expect(tierWithSwitchesOff(tierParams(tier), ['first-cut-bait']).cutBait).toBe(tier >= 5);
+    }
+    // off by default: the game's tier V bot trains the Spear into ready samurai
+    expect(trains(decideOn(brainFor(5), obsOf({ tick: 1200, units: [...front(), ...readySamurai()] })))[0]?.card).toBe('stirrup_spear');
+  });
+
+  it('never baits against samurai that are drawn (mutation: ready ignored)', () => {
     const drawn = [unit(1, 'foot_samurai', 700, { id: 21 }), unit(1, 'foot_samurai', 705, { id: 22 })];
-    expect(trains(decideOn(brainFor(5), obsOf({ tick: 1200, units: [...front(), ...drawn] })))[0]?.card).toBe('stirrup_spear');
+    expect(trains(decideOn(brainFor(5, BAIT), obsOf({ tick: 1200, units: [...front(), ...drawn] })))[0]?.card).toBe('stirrup_spear');
+  });
+
+  it('opens no episode when the best train is not a big hitter (mutation: X7, any best train opens one)', () => {
+    const tray = ['taketaba_bearer', 'pike_pair', 'stirrup_spear', 'teppo_gunner'];
+    const obs = () => obsOf({ tick: 1200, tray, units: [...front(), ...readySamurai()] });
+    const off = trains(decideOn(brainFor(5), obs()));
+    expect(off[0]?.card).toBe('pike_pair');
+    expect(trains(decideOn(brainFor(5, BAIT), obs()))).toEqual(off);
+  });
+
+  it('drops every big hitter\'s train, the Spear and the Gate Mallet alike (mutation: X9, only the top one dropped)', () => {
+    const tray = ['taketaba_bearer', 'stirrup_spear', 'gate_mallet', 'teppo_gunner'];
+    const obs = () => obsOf({ tick: 1200, tray, units: [...front(), ...readySamurai()] });
+    const off = trains(decideOn(brainFor(5), obs())).map((x) => x.card);
+    expect(off.slice(0, 2).sort()).toEqual(['gate_mallet', 'stirrup_spear']);
+    const on = trains(decideOn(brainFor(5, BAIT), obs())).map((x) => x.card);
+    expect(on[0]).toBe('taketaba_bearer');
+    expect(on).not.toContain('stirrup_spear');
+    expect(on).not.toContain('gate_mallet');
+  });
+
+  it('adds the bait once: while it is queued, no second bait and no big hitter (mutation: X1, the bait retrained on every decision)', () => {
+    const brain = brainFor(5, BAIT);
+    const mem = new BotMemory(book);
+    expect(trains(decideOn(brain, obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }), mem))[0]?.card).toBe('taketaba_bearer');
+    const t1 = trains(decideOn(brain, obsOf({ tick: 1206, queue: ['taketaba_bearer'], units: [...front(), ...readySamurai()] }), mem));
+    const bait = t1.find((x) => x.card === 'taketaba_bearer');
+    // the Bearer may still be scored as an ordinary train, but no longer above every other train
+    expect(bait === undefined || bait.score < (t1[0]?.score ?? 0) || t1.length === 1).toBe(true);
+    expect(t1[0]?.card).not.toBe('taketaba_bearer');
   });
 
   it('lets the big hitter go once a remembered samurai is seen drawn, and after 3 s at most (mutation: the episode never ends)', () => {
-    const brain = brainFor(5);
+    const brain = brainFor(5, BAIT);
     const mem = new BotMemory(book);
     decideOn(brain, obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }), mem);
     // the bait is queued: the Spear still waits
@@ -138,7 +181,7 @@ describe('bait before the hit in the brain (4.8, tier V+)', () => {
     const t2 = decideOn(brain, obsOf({ tick: 1212, units: [...front(), unit(1, 'foot_samurai', 700, { id: 21 }), ready(unit(1, 'foot_samurai', 705, { id: 22 }))] }), mem);
     expect(trains(t2)[0]?.card).toBe('stirrup_spear');
     // a fresh episode on another brain runs out after 3 s with the samurai still ready
-    const b2 = brainFor(5);
+    const b2 = brainFor(5, BAIT);
     const m2 = new BotMemory(book);
     decideOn(b2, obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }), m2);
     const t3 = decideOn(b2, obsOf({ tick: 1200 + CUT_BAIT_WAIT_TICKS, queue: ['taketaba_bearer'], units: [...front(), ...readySamurai()] }), m2);
@@ -146,11 +189,62 @@ describe('bait before the hit in the brain (4.8, tier V+)', () => {
   });
 });
 
+describe('the `first-cut-off` rule (4d\'s strength rows, ruling 7 on push 37\'s review)', () => {
+  it('turns off the hints and the VII+ Hold, and nothing else (mutations: either column left on)', () => {
+    const t = tierWithSwitchesOff(tierParams(7), ['first-cut-off']);
+    expect([t.cutHints, t.cutHold, t.cutBait]).toEqual([false, false, false]);
+    expect({ ...t, cutHints: true, cutHold: true }).toEqual(tierParams(7));
+  });
+
+  it('reads ready samurai as plain ones in the train scores (mutation: the ready flag kept)', () => {
+    const front = [unit(0, 'pike_pair', 300, { id: 1 })];
+    const readyOnes = [ready(unit(1, 'foot_samurai', 700, { id: 21 })), ready(unit(1, 'foot_samurai', 705, { id: 22 }))];
+    const drawn = [unit(1, 'foot_samurai', 700, { id: 21 }), unit(1, 'foot_samurai', 705, { id: 22 })];
+    const at = (over: Partial<TierParams>, foes: Observation['units']) => trains(decideOn(brainFor(5, over), obsOf({ tick: 1200, units: [...front, ...foes] })));
+    expect(at({}, readyOnes)).not.toEqual(at({}, drawn));
+    expect(at({ cutHints: false }, readyOnes)).toEqual(at({ cutHints: false }, drawn));
+  });
+
+  it('values Reed Beds\' drop at its plain 50 (mutation: the cut\'s value kept)', () => {
+    expect(book.powerInfo['reed_beds']?.plainDropValue).toBe(50);
+    expect(book.powerInfo['reed_beds']?.dropValue).toBe(100);
+    expect(Object.values(plain.powerInfo).some((p) => p.plainDropValue !== undefined)).toBe(false);
+  });
+
+  it('casts the drop at its plain value under the rule (mutations: the brain never asks for plain drops; scoring ignores it)', () => {
+    const obs = obsOf({ tick: 1200, units: [unit(0, 'pike_pair', 300, { id: 1 }), unit(1, 'foot_samurai', 900, { id: 21 })] });
+    const v = buildView(obs, obs.tick + 6, book, new Ledger(book));
+    const ctxOf = (over: Partial<TierParams>) => (brainFor(5, over) as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v);
+    const info = book.powerInfo['reed_beds']!;
+    const on = powerOption(v, 'field', info, ctxOf({})).value;
+    const off = powerOption(v, 'field', info, ctxOf({ cutHints: false })).value;
+    expect(on).toBeGreaterThan(0);
+    expect(off * 2).toBe(on);
+  });
+});
+
 describe('Hold against chargers in the brain (4.8, tier VII+)', () => {
   it('VII+: holds while two or more enemy chargers or leapers are scouted and the bot fields the cut; not at V, not with one (mutations: tier gate, count)', () => {
     const units = [unit(0, 'foot_samurai', 300, { id: 1 }), unit(1, 'stirrup_spear', 1300, { id: 21 }), unit(1, 'stirrup_spear', 1310, { id: 22 })];
     expect(stanceOf(decideOn(brainFor(7), obsOf({ tick: 1200, units })))).toBe('hold');
-    expect(stanceOf(decideOn(brainFor(5, { cutBait: false }), obsOf({ tick: 1200, units })))).not.toBe('hold');
+    expect(stanceOf(decideOn(brainFor(5), obsOf({ tick: 1200, units })))).not.toBe('hold');
     expect(stanceOf(decideOn(brainFor(7), obsOf({ tick: 1200, units: units.slice(0, 2) })))).not.toBe('hold');
+  });
+
+  it('passes the stance dwell: with a stance set 1 s earlier, the Hold is still asked for (mutation: X5, the dwell bypass dropped)', () => {
+    const units = [unit(0, 'foot_samurai', 300, { id: 1 }), unit(1, 'stirrup_spear', 1300, { id: 21 }), unit(1, 'stirrup_spear', 1310, { id: 22 })];
+    const brain = brainFor(7);
+    // the brain's own record of its last stance command, as a decision 1 s earlier would have set it
+    (brain as unknown as { stanceTick: number }).stanceTick = 1206 - TICKS_PER_SECOND;
+    expect(stanceOf(decideOn(brain, obsOf({ tick: 1200, units })))).toBe('hold');
+  });
+
+  it('counts leapers as well as chargers, and never a levy (mutations: X4, divers not counted; X3, levies counted)', () => {
+    const seen = (card: string, levy = false) => ({ def: book.units[card], summoned: false, levy });
+    const hound = book.units['war_hound']!;
+    expect(hound.diver && hound.sig?.momentum == null).toBe(true);
+    expect(chargerOrLeaper(hound)).toBe(true);
+    expect(scoutedChargers([seen('war_hound'), seen('stirrup_spear')])).toBe(2);
+    expect(scoutedChargers([seen('stirrup_spear', true), seen('stirrup_spear')])).toBe(1);
   });
 });
