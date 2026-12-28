@@ -293,6 +293,11 @@ export interface PowerInfo {
   aiValueBp: number;
   /** A drop's summoned card value, whole gold (card cost × count); 0 for other kinds. */
   dropValue: number;
+  /**
+   * A drop of a Draw troop's plain value (value × count), for the `first-cut-off` rule; set only on such a drop (the
+   * Samurai Age's Reed Beds), absent everywhere else.
+   */
+  plainDropValue?: number;
 }
 
 export interface CardBook {
@@ -816,6 +821,7 @@ export function cardBook(content: CompiledContent): CardBook {
       // review): value × count × the cut's multBp / BP. Only the Samurai Age has the `draw` ability.
       const draw = content.units[card]?.abilities?.find((ab) => ab.kind === 'draw');
       info.dropValue = draw?.kind === 'draw' ? Math.trunc((value * draw.multBp) / BP) : value;
+      if (draw?.kind === 'draw') info.plainDropValue = value;
     }
     infos[id] = info;
   }
