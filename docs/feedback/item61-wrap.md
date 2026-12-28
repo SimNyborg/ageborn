@@ -21,3 +21,8 @@ Finding 1 (the Army age name cut by 2 px at 1280x720) is fixed on main-ipy06f (4
   is still used (`src/ui/screens/home/parts.tsx` ~279, the Quests title button's aria-label). Do NOT delete it: take it
   off the retired list (and fix the P5 comment), and apply the new wording above ("How quests arrive", keeping the
   visible label inside the accessible name). Grep every other listed key before deleting it, as the brief says.
+- **From the R6 flows review:** (3) the "new" dot on the Customize group tab is cut off at the top: the group strip's
+  `.ui-tab__badge` needs the same inset as `.cust-seg` (`[data-testid='cust-groups'] .ui-tab__badge { top: 2px;
+  right: 2px; }` in customize.css) or 4 px top padding on that strip; (5) Back from a card opened in the capsule
+  summary lands on the Result instead of the summary: keep the summary in history when a tile opens the card, so
+  Back returns to it with its buttons intact (src/capsule/summary.tsx `onOpenCard`, src/ui/history.ts), with a test.
