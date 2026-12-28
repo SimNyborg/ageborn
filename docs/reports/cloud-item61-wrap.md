@@ -134,3 +134,24 @@ a wide list (part 2b), not the chevron P3a's report describes; VS's Standard lev
 `docs/ui-plan.md`: the packages had already updated their own sections (2.2, 2.3, 2.5, 2.6, 4.1, 4.1b, 4.2-4.6,
 4.8-4.11). I checked 4.5's desktop General (19, 20 after a change; it says so) and changed one row: 4.11's match row now
 names the play-glyph pill. The plan's P1 rows (stance, HUD, Pause) are not touched.
+
+## Part 5: owner index
+
+`docs/design-history/item61/owner-pairs.json`: 14 pairs, `{screen, before, after, note}`, images under
+`docs/design-history/item61/pairs/` (28 webp files at 844x390, quality 80, 714 KiB in all).
+
+"Before" is the measuring baseline itself, commit 99bd7008 (item 61 Step 0, the state the audit and the plan counted),
+built and served from a clean `git archive`; "after" is this branch. Both are shot from the same screens gallery fixtures
+(`?dev=1&hold=1#screens/<variant>/mid/fill`) at 844x390, so each pair shows the same data. I chose this over the
+packages' own before shots because those came from different builds and fixtures, which would make the counts in the
+notes incomparable.
+
+Control counts (chrome plus content tiles, `tests/e2e/controls.ts`, in the 844x390 viewport), before → after: Home
+24 → 17, Modes sheet 5 → 6, Mode select 17 → 11 (+10 general tiles), VS 0 → 0, Result 5 → 4, Profile 5 → 4, Army
+19 → 12, Card detail 7 → 4, Card Album 14 → 6, Capsules tab 9 → 8, Progress 8 → 6, Settings 9 → 12, Customize General
+18 → 14, Customize Bases 17 → 10. Settings is the one that rises on its first screen; its note says why. Each note
+was checked against both screenshots and the code (the Army note first claimed Undo and Auto-fill moved into More;
+they did not, they show only when they can act, and the note says so now).
+
+The capsule summary (item 61's first fix, b650ae07) is not a pair: it predates the Step 0 baseline, so no build from
+the same base shows it before.

@@ -1,0 +1,86 @@
+[
+  {
+    "screen": "Home",
+    "before": "docs/design-history/item61/pairs/home_before_844.webp",
+    "after": "docs/design-history/item61/pairs/home_after_844.webp",
+    "note": "The length row became one chip and the capsule tray left Home (the Capsules tab carries a badge instead), so the controls on screen went from 24 (20 controls and 4 capsule tiles) to 17."
+  },
+  {
+    "screen": "Home: Modes sheet",
+    "before": "docs/design-history/item61/pairs/home-modes-sheet_before_844.webp",
+    "after": "docs/design-history/item61/pairs/home-modes-sheet_after_844.webp",
+    "note": "Every mode now has its own plain row (Ladder and Skirmish joined, \"All options\" went), so the sheet is the only place to pick a mode: 6 controls, up from 5, and no second Mode select to learn."
+  },
+  {
+    "screen": "Mode select",
+    "before": "docs/design-history/item61/pairs/mode-select_before_844.webp",
+    "after": "docs/design-history/item61/pairs/mode-select_after_844.webp",
+    "note": "The full Mode select with three cards and three action buttons became the Skirmish setup alone, with one Play: 17 controls down to 11, and the 10 generals are now tiles you pick from."
+  },
+  {
+    "screen": "VS",
+    "before": "docs/design-history/item61/pairs/vs_before_844.webp",
+    "after": "docs/design-history/item61/pairs/vs_after_844.webp",
+    "note": "VS keeps no buttons; the tier and level merged into one plate, \"Plan Lv\" reads \"Average level\" and the crumble banner left the bottom bar."
+  },
+  {
+    "screen": "Result (a win)",
+    "before": "docs/design-history/item61/pairs/result-win_before_844.webp",
+    "after": "docs/design-history/item61/pairs/result-win_after_844.webp",
+    "note": "Watch replay moved to Profile and the reward chips read in words (\"+20 Amber\", \"2 quests done\"), so the bar holds Open capsule, Next battle and Home: 5 controls down to 4."
+  },
+  {
+    "screen": "Profile",
+    "before": "docs/design-history/item61/pairs/profile_before_844.webp",
+    "after": "docs/design-history/item61/pairs/profile_after_844.webp",
+    "note": "Change name and the pencil became one Edit button, and the blue replay buttons became a small play pill on each match row: 5 controls down to 4."
+  },
+  {
+    "screen": "Army",
+    "before": "docs/design-history/item61/pairs/army_before_844.webp",
+    "after": "docs/design-history/item61/pairs/army_after_844.webp",
+    "note": "The five age tabs and More ages became one age stepper, Who beats whom moved into More, and Undo and Auto-fill show only when they can do something: 19 controls down to 12, with the same 18 card tiles."
+  },
+  {
+    "screen": "Card detail",
+    "before": "docs/design-history/item61/pairs/card-detail_before_844.webp",
+    "after": "docs/design-history/item61/pairs/card-detail_after_844.webp",
+    "note": "The move picker and its pause left the preview and Capsule odds left the bar: 7 controls down to 4."
+  },
+  {
+    "screen": "Card Album",
+    "before": "docs/design-history/item61/pairs/card-album_before_844.webp",
+    "after": "docs/design-history/item61/pairs/card-album_after_844.webp",
+    "note": "Have/Missing and the five age chips folded into one age chip and one Filters button: 14 controls down to 6."
+  },
+  {
+    "screen": "Capsules tab",
+    "before": "docs/design-history/item61/pairs/capsules-tab_before_844.webp",
+    "after": "docs/design-history/item61/pairs/capsules-tab_after_844.webp",
+    "note": "The second Odds button went and the Sundial reads as one sentence instead of a counter and a clock: 9 controls down to 8."
+  },
+  {
+    "screen": "Progress",
+    "before": "docs/design-history/item61/pairs/progress_before_844.webp",
+    "after": "docs/design-history/item61/pairs/progress_after_844.webp",
+    "note": "War Path stars and the Card Album left the Progress list, and the quest swap is a word, not an icon: 8 controls down to 6."
+  },
+  {
+    "screen": "Settings",
+    "before": "docs/design-history/item61/pairs/settings_before_844.webp",
+    "after": "docs/design-history/item61/pairs/settings_after_844.webp",
+    "note": "Graphics and Gameplay became one Game panel, which now sits where About's three links were; that panel's own switches lift the count on the first screen from 9 to 12, while the screen has four panels instead of five."
+  },
+  {
+    "screen": "Customize: General",
+    "before": "docs/design-history/item61/pairs/customize-general_before_844.webp",
+    "after": "docs/design-history/item61/pairs/customize-general_after_844.webp",
+    "note": "Eight group tabs became four (General, Troops, Battlefield, Emotes) and Undo left the portrait, with one labelled Shuffle: 18 controls down to 14."
+  },
+  {
+    "screen": "Customize: Bases",
+    "before": "docs/design-history/item61/pairs/customize-bases_before_844.webp",
+    "after": "docs/design-history/item61/pairs/customize-bases_after_844.webp",
+    "note": "Bases, Backdrops, Flags and Decorations are segments of one Battlefield group, and the row of age chips became one age chip: 17 controls down to 10."
+  }
+]
