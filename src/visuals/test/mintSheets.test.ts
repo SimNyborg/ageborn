@@ -20,7 +20,7 @@ interface MintJson {
 }
 const SHEETS = import.meta.glob<MintJson>(['/public/art/forts/*/*.json'], { eager: true, import: 'default' });
 const FILES = new Set(Object.keys(import.meta.glob('/public/art/forts/*/*.png', { query: '?url', import: 'default' })));
-const CLIPS: Record<string, number> = { body: 4, work: 5, idle: 6, heap: 5, shutter: 1, scaffold: 1, rubble: 1 };
+const CLIPS: Record<string, number> = { body: 4, work: 5, idle: 6, heap: 5, shutter: 1, scaffold: 1, rubble: 1, flag: 6 };
 
 const pose = (o: Partial<FortPose> = {}): FortPose => ({ x: 0, y: 0, hpBp: 10000, scaffoldBp: 10000, decayBp: 0, crumbleStage: 0, silenced: false, purseLeft: 10, purseMax: 10, ...o });
 
@@ -79,7 +79,7 @@ describe('the Mint view on its sheet', () => {
     return {
       animations,
       luPerUnit: 1,
-      meta: { heightLu: 88, pxPerLu: 1.23, clips: { idle: { durationsMs: [130, 130, 130, 130, 130, 130] } }, ...({ kind: 'fort', fortKind: 'mint', footLu: 30, mint: { work: 'front', idle: 'front', coinLu: [20, 30] } } as object) },
+      meta: { heightLu: 88, pxPerLu: 1.23, clips: { idle: { durationsMs: [130, 130, 130, 130, 130, 130] } }, ...({ kind: 'fort', fortKind: 'mint', footLu: 30, mint: { work: 'front', idle: 'front', coinLu: [20, 30] }, flag: { crumbleMax: 2, z: 'back' } } as object) },
     };
   }
 
@@ -185,6 +185,34 @@ describe('the Mint view on its sheet', () => {
     expect(inner.sa?.body.base.texture).toBe(s.animations['body']?.[3]);
     v.update(16);
     expect(inner.sa?.body.base.texture).toBe(s.animations['body']?.[3]);
+    v.destroy();
+  });
+
+  it('lowers its flag past the sheet meta crumbleMax, as every fort does, and keeps it through the fall', () => {
+    const { v } = view();
+    const flag = (): boolean => (v as unknown as { sa: { flag: { c: Container } | null } }).sa.flag?.c.visible ?? false;
+    v.setPose(pose());
+    v.update(16);
+    expect(flag()).toBe(true);
+    v.setPose(pose({ hpBp: 4000, crumbleStage: 2 }));
+    v.update(16);
+    expect(flag()).toBe(true);
+    v.setPose(pose({ hpBp: 1500, crumbleStage: 3 }));
+    for (let i = 0; i < 10; i++) {
+      v.update(16);
+      expect(flag()).toBe(false);
+    }
+    v.play('collapse');
+    v.update(16);
+    expect(flag()).toBe(true);
+    v.destroy();
+  });
+
+  it('starts with its flag down when the view is made at crumble stage 3', () => {
+    const { v } = view();
+    v.setPose(pose({ hpBp: 1500, crumbleStage: 3 }));
+    v.update(16);
+    expect((v as unknown as { sa: { flag: { c: Container } | null } }).sa.flag?.c.visible).toBe(false);
     v.destroy();
   });
 

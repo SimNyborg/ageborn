@@ -128,6 +128,7 @@ export interface MintSheetMeta {
   footLu?: number;
   mint?: { work: 'front' | 'back'; idle: 'front' | 'back'; coinLu?: [number, number]; smokeLu?: [number, number][]; glowLu?: [number, number, number] };
   clips?: Record<string, { durationsMs?: number[] }>;
+  flag?: { crumbleMax?: number; z?: 'front' | 'back' };
 }
 
 interface Pair {
@@ -169,6 +170,8 @@ interface SheetArt {
   scaffold: Pair;
   rubble: Pair;
   flag: Pair | null;
+  /** The last crumble stage the flag still flies at (the sheet meta's `flag.crumbleMax`, as on every fort). */
+  flagCrumbleMax: number;
   /** One add-blend flash copy per drawn layer (body, work, idle, heap), each just above its layer. */
   flashes: { of: Pair; s: Sprite }[];
   /** The scaffold's own container: above the art and outside the reveal mask. */
@@ -390,7 +393,8 @@ export class MintFortView implements FortView {
     this.body.addChildAt(art, this.body.getChildIndex(this.building));
     this.body.addChildAt(scaffoldC, this.body.getChildIndex(this.reveal));
     const idleMs = sheet.meta && m.clips?.['idle']?.durationsMs?.[0] ? (m.clips['idle'].durationsMs[0] as number) : IDLE_MS;
-    this.sa = { sheet, art, body, work, idle, heap, shutter, scaffold, rubble, flag, flashes, scaffoldC, idleMs, shutterTop, shutterH, shutterMask };
+    const flagCrumbleMax = m.flag?.crumbleMax ?? 2;
+    this.sa = { sheet, art, body, work, idle, heap, shutter, scaffold, rubble, flag, flagCrumbleMax, flashes, scaffoldC, idleMs, shutterTop, shutterH, shutterMask };
     if (fade) {
       art.alpha = 0;
       this.swapT = 0;
@@ -940,7 +944,11 @@ export class MintFortView implements FortView {
     const n = sa.sheet.animations['idle']?.length ?? 1;
     const f = live && !this.motion.reduce ? Math.floor(this.clockMs / sa.idleMs) % n : 0;
     showFrame(sa.idle, sa.sheet, 'idle', f);
-    if (sa.flag) showFrame(sa.flag, sa.sheet, 'flag', Math.floor(this.clockMs / 120) % (sa.sheet.animations['flag']?.length ?? 1));
+    if (sa.flag) {
+      // the flag comes down with the building past its crumble stage, as on every fort; it stays through the fall
+      showFrame(sa.flag, sa.sheet, 'flag', Math.floor(this.clockMs / 120) % (sa.sheet.animations['flag']?.length ?? 1));
+      sa.flag.c.visible = (this.built && this.crumble <= sa.flagCrumbleMax) || this.collapseT >= 0;
+    }
   }
 
   /** The sluice's water: light dashes running down the trough. */
