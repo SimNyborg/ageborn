@@ -298,3 +298,9 @@ every unit), levelMarksStale, the damage bundle tests, game-scale death captures
 Bulldozer, Friar) next to their neighbours, a local Stone battle at L7 and L10 with LEVEL_MARKS_LIVE flipped locally
 (never committed), and the AI-tells pass. End each push's report section with READY FOR REVIEW <commit>; REV-MOTION
 reviews.
+
+### Orchestrator (2026-12-28): R5-MARKS push A PASS, merged
+Push A (69f670cc, N1) is merged on main-ipy06f. Checked here: levelMarksStale and src/visuals green (72 files, 4,259
+tests), and a 1 px shift of one frame in `void_skimmer.sig.x.json` turns the guard red with the stale-sheet message.
+Go on with push B (the Stone to Modern R5 deaths) and push C (the ten marks, N5). MOTION-LIB may now restamp Future and
+Cosmic.
