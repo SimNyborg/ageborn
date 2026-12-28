@@ -177,3 +177,5 @@ recommendation first:
 
 1. Which of the three proposals above should SK14's second half use?
 2. Should part b's rope line move to the fact wording (proposal 2), whichever bar is chosen?
+
+READY FOR REVIEW 2c9387a9
