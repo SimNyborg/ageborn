@@ -7198,3 +7198,10 @@ Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origi
   matches. All target changes rise 1.7%, but switches away from a live target rise 161%, because every knockback that
   throws a target out of reach now hands the unit a new target; the review (`docs/reviews/a2-7-r1.md`) finds 87% of
   them followed by a swing at the new target, so no grace period. Downgrades fall from 7.6% to 3.6% of those switches.
+- **Question 0, the three crossed smoke bars: accepted, no retune, the switch stays on** (orchestrator, round 2,
+  2026-12-28). At 4x the smoke size none of the crossings holds (`docs/reports/a27-confirm-a.md`: standard Final Bell
+  8.5% → 8.25%, standard power armyShare 42.6% → 41.2%, the no-research standard duel 32% → 36.5% with the change's
+  interval -2.1 to +11.1); base already fails those bars at that size, and more standard matches end inside the length
+  window (70.75% → 75.75%). Of the eight cards the smoke flagged, only Mammoth Matriarch moves for real (+4.9, 40.4% →
+  45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%), both toward 50; the other six move under 2 points at full size
+  (`docs/reports/a27-confirm-b.md`).

@@ -17,9 +17,10 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Pins, content hashes, counter files (live, d1, d2) with re-duel proof | done | `01e983e` |
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
 | DESIGN A2.7, decisions.md, this report | done | this push |
-| Push 2: review FIX 1, nits 2-4, probe re-run on head | done | this push |
-| Balance smoke | done: **two live bars crossed** (see below), stopped and reported | this push |
-| Exploits smoke | done: one more bar crossed (`duel.no_research.standard`) | this push |
+| Push 2: review FIX 1, nits 2-4, probe re-run on head | done (round 2 PASS) | `4cfecee5` |
+| Question 0 ruling recorded | done | this push |
+| Balance smoke | done: two bars crossed at smoke size; not confirmed at 4x (question 0) | `4cec2bf` |
+| Exploits smoke | done: one more bar crossed at smoke size; not confirmed at 4x | `9082f0f` |
 | Gates drop 1 and 2 (base and after) | running, for information | |
 | e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | this push |
 | Cost timing on a quiet machine | pending (after the batch) | |
@@ -302,8 +303,9 @@ Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure ne
 
 ## Questions
 
-0. **Three live bars crossed** (balance: standard Final Bell 9.0% > 8%, standard power armyShare 40.6% > 40%;
-   exploits: no-research duel, standard, 37% > 30%). Accept as
-   noise/side effect, retune elsewhere, or drop the rule from live (flag to 0 in `economy.ts`)?
+0. **Answered (round 2): accepted, no retune, the flag stays on.** At 4x the smoke size none of the three crossings
+   holds and base already fails those bars at that size (`docs/reports/a27-confirm-a.md`); of the eight flagged cards
+   only Mammoth Matriarch (+4.9) and probably Elk Chieftain (+3.2) move for real, both toward 50
+   (`docs/reports/a27-confirm-b.md`). Recorded in decisions.md.
 
 1. Answered by the review: the extra switches are the rule doing its job; no grace period.
