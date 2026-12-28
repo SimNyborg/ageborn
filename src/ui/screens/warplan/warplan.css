@@ -1532,3 +1532,63 @@
     display: none;
   }
 }
+
+/* SHORT-PHONES (an iPhone held sideways in Safari leaves about 844 x 340): the pool's first row lost its names and
+   gems at its own bottom edge (29 px short at 844 x 340, 4 px at 800 x 360). At 370 px and less the "Available · N"
+   heading stands left of the class headings instead of on a line of its own (beside them it labels the same row), the
+   band's slots are a little smaller and the paddings pack tighter, so the first row shows whole with room to spare.
+   667 x 375, 844 x 390 and taller are unchanged (667 x 375 already fit, and its narrow pool needs the heading's width).
+*/
+@container ui-root (max-height: 370px) {
+  .army-screen {
+    --slot-max: 50px;
+  }
+  .army-screen .ui-screen__body {
+    padding-top: 2px;
+  }
+  .army {
+    gap: 4px;
+  }
+  .army-battle {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .army-group .army-grid {
+    padding-top: 2px;
+  }
+  .army-groups:has(.ui-card__crown) .army-group .army-grid {
+    padding-top: 8px;
+  }
+  .army-bandgroup__label {
+    height: 16px;
+  }
+  /* A locked Fort slot this narrow wraps "War Path Bronze 4" over three lines: its padlock gives the room, so the
+     trophy route under it shows too (it was cut at 800 x 360 already), packed a pixel tighter to fit its width.
+     The dashed rim and the routes say it is locked. */
+  .army-slot__locked:has(.army-slot__routes) {
+    padding: 4px 1px;
+  }
+  .army-slot__locked:has(.army-slot__routes) > svg {
+    display: none;
+  }
+  .army-slot__route--trophy {
+    gap: 1px;
+    letter-spacing: -0.4px;
+  }
+  .army-slot__route--trophy .army-slot__or {
+    margin-right: 0;
+  }
+  .army-sec--free:has(> .army-groups) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--ui-s3);
+  }
+  .army-sec--free:has(> .army-groups) > .army-sec-head--free {
+    position: static;
+    min-height: 16px;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+}
