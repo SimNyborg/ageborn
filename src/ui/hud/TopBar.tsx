@@ -629,7 +629,7 @@ export function TopBar(p: {
       </div>
       {c.view?.minimap ? <Minimap c={c} /> : null}
 
-      <div ref={foeEl} class={`hud-panel hud-side hud-foe${crumbling?.foe ? ' is-crumbling' : ''}`} data-testid="hud-foe">
+      <div ref={foeEl} class={`hud-panel hud-side hud-foe${foeSeen ? ' has-seen' : ''}${crumbling?.foe ? ' is-crumbling' : ''}`} data-testid="hud-foe">
         {crumbling?.foe ? <Crumbling t={t} /> : null}
         {foeSeen ? (
           <button

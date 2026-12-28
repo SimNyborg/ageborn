@@ -7815,3 +7815,8 @@ unchanged.
 - **Counting:** the clock is a button (a tap opens the schedule, which the plan keeps), so match 2 counts 11 where the
   plan's list says 10, and an offline match 3 on drops by one (the gold); the foe block counts as the chip did, as the
   plan's ranked target counts it.
+- **Review round 1 (2026-12-28).** The Pause confirmation is the card's sibling, so it is never clipped by the card;
+  in the app's own battle the pause layer rises over the HUD while it asks. No tutorial bubble over Settings. The foe
+  panel grows by the eye badge's 26 px when it holds "Enemy cards seen", so its name and bars are not shorter than
+  before. On phones the camera buttons' hit boxes start under the 44 px band (8 px lower, faces 2 px lower), so the
+  foe block and Follow the fight never share pixels. `m2.stance` frames the whole stance control, not Charge.

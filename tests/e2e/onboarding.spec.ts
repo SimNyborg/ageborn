@@ -215,6 +215,23 @@ test.describe('first session (A8)', () => {
     await expect(page.getByTestId('pause-retreat')).toHaveCount(0);
     await page.getByTestId('quit').click();
     await expect(page.getByTestId('quit-confirm')).toContainText("It won't count. You'll play it again next time.");
+    // review FIX 1: the confirmation has its own full-screen layer: its sentence is on screen and nothing covers it, and
+    // its scrim covers the paused card (no Resume showing through)
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => {
+      const body = document.querySelector('[data-testid="quit-confirm"] .ui-modal__body p')!;
+      const r = body.getBoundingClientRect();
+      const inView = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 0 && r.height > 0;
+      const points = [0.2, 0.5, 0.8].map((fx) => document.elementFromPoint(r.left + r.width * fx, r.top + r.height / 2));
+      const covered = points.filter((el) => !el || !body.contains(el)).length;
+      const resume = document.querySelector('[data-testid="pause-resume"]')!.getBoundingClientRect();
+      const onResume = document.elementFromPoint(resume.left + resume.width / 2, resume.top + resume.height / 2);
+      // and over the HUD too: its own Resume (the pause button) cannot be tapped past the question
+      const hudPause = document.querySelector('[data-testid="hud-pause"]')!.getBoundingClientRect();
+      const onHud = document.elementFromPoint(hudPause.left + hudPause.width / 2, hudPause.top + hudPause.height / 2);
+      return { inView, covered, resumeShows: !!onResume?.closest('[data-testid="pause-resume"]'), hudShows: !!onHud?.closest('[data-testid="hud"]') };
+    });
+    expect(seen).toEqual({ inView: true, covered: 0, resumeShows: false, hudShows: false });
     await page.getByTestId('quit-yes').click();
     await expect(page.getByTestId('result')).toHaveCount(0);
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });

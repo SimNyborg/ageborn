@@ -49,7 +49,7 @@ describe('the stance: match 1 or match 2 (owner decision, STANCE_FROM_MATCH)', (
     const m2 = scriptForMatch(2, 2)!;
     const stance = m2.beats.find((b) => b.id === 'm2.stance')!;
     expect(stance.textKey).toBe('tutorial.m2.stance');
-    expect(stance.target).toBe('stanceCharge');
+    expect(stance.target).toBe('stance');
     expect(i18n.t('tutorial.m2.stance')).not.toBe('tutorial.m2.stance');
     // match 2's own beats come first and stay as they are
     expect(ids(m2).slice(0, ids(MATCH2).length)).toEqual(ids(MATCH2));

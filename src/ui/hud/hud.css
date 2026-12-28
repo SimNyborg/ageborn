@@ -1010,14 +1010,26 @@
   pointer-events: auto;
 }
 
+/* The foe panel grows by the eye badge's width when it holds Enemy cards seen, into the room the Scouted chip left, so
+   the name and both bars are as long as before (item 61 review FIX 3). The name row runs over the badge's column; the
+   bars stop short of it. */
+.hud-foe.has-seen {
+  width: calc(var(--hud-foe-w) + 26px);
+}
+
+.hud-foe-seen :is(.hud-hp, .hud-xp) {
+  margin-right: 26px;
+}
+
 /* Enemy cards seen (item 61, finding 5): from match 3 the foe block itself is the button. It keeps the panel's look;
    an eye and the count sit on its lower right, and a press dims it like any HUD press. The hit area reaches 44 px
    on phones (the panel is 40 px there) by running over the panel's own border. */
 .hud-foe-seen {
   position: relative;
   align-self: stretch;
+  /* the band's full 44 px; the camera buttons' hit boxes start under it (review FIX 4) */
   margin: -4px 0;
-  padding: 4px 26px 4px 0;
+  padding: 4px 0;
   min-height: var(--hud-btn-hit);
   border: none;
   border-radius: 10px;
@@ -4080,6 +4092,20 @@
   border: none;
   background: none;
   color: var(--hud-me);
+}
+
+/* Phones: the camera buttons' 44 px hit areas started under the band's panels (y 36), and from match 3 the foe panel is
+   a button (Enemy cards seen) filling the 44 px band. So each camera button's hit box starts at the band's foot (8 px
+   lower) and its face sits 2 px lower than before (the rest moved back up), and the follow button takes the presses on
+   its face (item 61 review FIX 4). */
+@container hud (max-height: 499px) {
+  .hud-mm-btn {
+    translate: 0 8px;
+  }
+  .hud-mm-btn::before,
+  .hud-mm-btn > * {
+    translate: 0 -6px;
+  }
 }
 
 /* Match 1 holds the camera buttons' places (item 61): the strip keeps its width and the buttons arrive in match 2. */

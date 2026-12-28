@@ -251,7 +251,13 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
 /**
  * The match the stance control first appears in (owner decision pending, item 61 P1): 1 keeps today's match 1 with
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
- * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2. Flip only this constant.
+ * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
+ *
+ * Setting it to 2 also needs (review round 1, nit 6): seven tests that pin today's match 1 updated
+ * (`src/ui/hud/test/stage.test.tsx` "ships today's behaviour" and its value-1 case, two cases in
+ * `src/tutorial/test/scripts.test.ts`, two in `src/tutorial/test/director.test.ts`, one in `src/app/test/onboarding.test.ts`)
+ * and the narrator line `tutorial.m2.stance` rendered (`docs/requests/i61-p1-voice-lines.md`). The game itself needs
+ * nothing else.
  */
 export const STANCE_FROM_MATCH: 1 | 2 = 1;
 
@@ -322,7 +328,9 @@ export const MATCH1_TIMING_TOLERANCE = sec(3);
  */
 export const MATCH2_STANCE_TICK = sec(30);
 const MATCH2_STANCE_BEATS: readonly Beat[] = [
-  { id: 'm2.stance', textKey: 'tutorial.m2.stance', target: 'stanceCharge', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
+  // the ring frames the whole control, since the line names two of its choices and Charge is already the one chosen
+  // (review round 1, nit 6; the stall guard below still points at Charge, never Hold alone: MVP fix 2026-10-01)
+  { id: 'm2.stance', textKey: 'tutorial.m2.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
   { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
 ];
 

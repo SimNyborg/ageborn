@@ -121,18 +121,21 @@ export function BattleScreen(p: {
           </span>
         </div>
       ) : null}
-      <TutorialBubble
-        prompt={prompt}
-        root={root.current}
-        view={view}
-        mountsOwned={hud.mounts.filter((m) => m.owned).length}
-        t={ui.t}
-        onDismiss={() => {
-          b.director.dismissHint();
-          b.dismissCaption();
-        }}
-        subject={prompt && b.captions.caption && prompt.id === `hint.${b.captions.caption.id}` ? (b.captions.caption.subject ?? null) : null}
-      />
+      {/* not over Settings (review FIX 2): the bubble, ring and hand would point at the Settings rows */}
+      {p.covered ? null : (
+        <TutorialBubble
+          prompt={prompt}
+          root={root.current}
+          view={view}
+          mountsOwned={hud.mounts.filter((m) => m.owned).length}
+          t={ui.t}
+          onDismiss={() => {
+            b.director.dismissHint();
+            b.dismissCaption();
+          }}
+          subject={prompt && b.captions.caption && prompt.id === `hint.${b.captions.caption.id}` ? (b.captions.caption.subject ?? null) : null}
+        />
+      )}
       {status === 'paused' && !p.externalPause && !p.covered ? (
         <section class="ui-screen pause" data-overlay="" data-testid="pause" aria-labelledby="pause-title">
           <PauseCard

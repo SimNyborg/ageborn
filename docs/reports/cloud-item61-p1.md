@@ -4,6 +4,20 @@ Pausekortet er det samme overalt: Fortsæt, Indstillinger og én vej ud (Forlad 
 
 # Item 61 P1: first battle, HUD and Pause (findings 2, 5, 12; HUD words; HUD targets)
 
+## Review round 1: answers
+
+| Item | What I did |
+|---|---|
+| FIX 1 Leave confirmation clipped | The confirmation is now the Pause card's sibling, not its child (the card clips and animates), so where no portal host lifts it out (the app's own battle screen) it fills the pause layer with its scrim; while it asks, that layer rises over the battle HUD (`z-index` 60 via `:has(> .ui-modal)`), so the HUD's own pause and speed buttons cannot be tapped past it. The meta Pause portals as before. `onboarding.spec.ts` now checks that the sentence is inside the viewport, that nothing covers it at three points, and that neither the card's Resume nor the HUD's pause button shows through. Shots checked at 844x390 and 1280x720. |
+| FIX 2 bubble over Settings | `BattleScreen` does not render `TutorialBubble` while `covered`. Settings over the onboarding Pause shows no bubble, ring or hand (shot checked); closing it brings the bubble back. |
+| FIX 3 foe name and bars shorter | The foe panel grows by the badge's width (26 px, `.hud-foe.has-seen`) into the room the Scouted chip left; the name row runs over the badge's column and only the bars stop short of it, so the bars are as long as on the base and the name is longer. "Captain Kettle" and "Thunderbolt7" fit untruncated at 667x375 (and 844x390, 844x340); the top band does not overflow at any of them. `simple-hud.spec.ts` checks that the name is not cut. |
+| FIX 4 foe block over Follow the fight | The foe block keeps the band's 44 px (0-44); on phones the camera buttons' 44 px hit boxes now start at the band's foot (y 44, 8 px lower), with their faces 2 px lower than before (the contents moved back up). Probes 1-9 px below the follow button's top all land on it at 844x390, 844x340 and 667x375; `simple-hud.spec.ts` checks that and the foe block's 44 px. |
+| Nit 5 | The six dead `app.*` keys are deleted from `tutorial.en.json` (`app.paused`, `pauseScout`, `resume`, `retreat`, `quit`, `restart`; `replay.restart` is in use and stays). Dead `.ab-pause*` rules in `src/app/ui/app.css` (not mine): lines 238-310 (`.ab-pause`, `.ab-pause-card`, its `h2`, `.ab-pause-hint` and their phone overrides) and the `.ab-pause`/`.ab-pause-card` entries in the reduce-motion lists at 781-782 and 791. |
+| Nit 6 | The constant's comment and this report say that `STANCE_FROM_MATCH = 2` needs the seven test updates (listed in the comment) and the `tutorial.m2.stance` voice line. The `m2.stance` beat now frames the whole stance control (target `stance`) instead of the already-chosen Charge. I did not point it at Hold alone: the scripts carry an MVP fix (2026-10-01) "never the middle Hold button", and the line names both choices. The stall guard still points at Charge. |
+| Nit 9 | simple-hud's match 1 cap is `3 + stance + power`, with the power counted only when it is on screen: 6 before the power. |
+| Question 2 | Counted as answered: 11 in match 2, 13 offline from match 3. |
+| Gates (round 2) | Merged `main-ipy06f` at 39e9374e. typecheck and lint clean; whole vitest suite 11,948 passed, 2 failed (the narration line, waiting on `voice-i61`); e2e onboarding, simple-hud, hud, live, overlap, boot, flows, darkMode, ui-budget, modes and gallery: 472 passed, 1 skipped, none failed (the Army overlap is green after the merge). |
+
 Branch `item61-p1`, from `main-ipy06f` at 3a0c5bf, merged with `main-ipy06f` at 12db34f (P5) before building and at
 4acc4b5 (P2, P3b, P6) before the push; the e2e run after that merge: 460 passed, the one known Army failure, 1 skipped.
 
@@ -79,7 +93,8 @@ See `docs/decisions.md`, "Item 61 P1". In short:
   `tutorial.m2.stance`.
 - `ui-budget.spec.ts` rows: none needed (it passes as it is; its only Pause row, `pause-late`, still holds).
 - Unused `ui.en.json` keys (left for the orchestrator, listed in `strings.test.ts`'s retired set as P3a/P4/P5 did):
-  `ui.pause.quitSkirmish`, `ui.pause.quitBody`. Also unused: `app.restart` in `tutorial.en.json`.
+  `ui.pause.quitSkirmish`, `ui.pause.quitBody`. The dead `app.*` keys in my own `tutorial.en.json` are deleted.
+- `src/app/ui/app.css` (not mine): the `.ab-pause*` rules listed under nit 5 are dead and can go.
 
 ## DESIGN edits to make
 
@@ -123,17 +138,17 @@ Retreat confirm; ranked HUD, wheel, menu, the speeds, waiting, 1.5x tag, Council
 
 ## Not done
 
-- The voice line `tutorial.m2.treasury` is not rendered again (not my files; request filed). Until then match 2 shows
-  that subtitle silently and the narration test is red.
+- The voice line `tutorial.m2.treasury` is rendered by another builder on `voice-i61` (orchestrator, round 1); until
+  that merges the narration test is red on this branch.
+- Nit 7 (Esc and browser back in the app's own battle) is a follow-up, as the orchestrator decided.
 - The app's own Pause (the `?quick=` dev route and the onboarding battles) shows no "Enemy cards seen", as before; the
   meta Pause screen, which real matches use, shows it from match 3.
 - `services.quitSkirmish` keeps its old name (request filed).
 
 ## Questions
 
-1. **Owner:** the stance in match 1 (today) or from match 2? `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts`; set it
-   to 2 and match 1 has 3 controls (see `match1-stance-from-2_phone.png`). At 2 the narrator needs one new line.
-2. **Orchestrator:** the plan's match 2 count of 10 leaves out the clock, which is a button the plan keeps. Count it
-   (11, as I did), or should the clock stop being a button in match 2?
+1. **Owner:** the stance in match 1 (today) or from match 2? `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts` stays
+   at 1. At 2, match 1 has 3 controls (see `match1-stance-from-2_phone.png`); it then needs the seven test updates
+   named in the constant's comment and one narrator line.
 
-READY FOR REVIEW aebc14bb
+READY FOR REVIEW COMMIT_SHA

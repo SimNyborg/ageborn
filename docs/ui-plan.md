@@ -937,13 +937,15 @@ supersedes: the Scouted chip, the gold's tap, the live speed button, the menu's 
 | Foe power ring | once their power has been cast (no "?") | same | as before |
 | Padlock well for a later card | none: the card pops into the next slot | none | none |
 | Emote button | none | none | yes (vs AI too) |
-| Enemy cards seen | none | none | the foe's bar block is the button: an eye and the count inside, the same drop-down with their cards and research; 44 px tall on phones |
+| Enemy cards seen | none | none | the foe's bar block is the button: an eye and the count inside, the same drop-down with their cards and research; 44 px tall on phones; the foe panel grows by the badge's 26 px so the name and bars keep their length |
 
 - **Live:** no speed button. The menu holds "Ask for speed" (with the current speed, or "2x?" while asking; F still
   opens the speeds), Settings and Retreat. When the agreed speed is not 1x a small gold tag by the clock shows it. The
   opponent mute is in the emote wheel only (Settings › Mute opponents stays the default).
 - **Emote wheel:** the faces in one row of 44 px buttons, then at most 4 lines in two columns (equipped quotes first, at
   most half while quick chat can fill the rest), then Mute; every option 44 px tall, never more than 11 options.
+- **Minimap buttons on phones:** their 44 px hit boxes start under the top band (the faces sit 2 px lower than before),
+  so they never share pixels with the foe block above.
 - **Clock:** "Overdrive in 0:25" shows only in the last 30 s before a phase, and not while the Siege call says it.
 - **Council:** the class tabs are 44 px wide. The discount reads "Research costs 15% less while behind"; on phones the
   tag says "−15%" and the sentence takes the hint line.

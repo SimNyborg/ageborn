@@ -48,8 +48,9 @@ for (const size of SIZES) {
       await page.waitForTimeout(1500);
       const r = await chrome(page, '[data-testid="hud"]');
       const stance = STAGES.stanceFromMatch <= 1 ? 3 : 0;
-      // the Age Power arrives later in the match (m1.arrowStorm): 1 more then
-      expect(r.chrome, r.chromeLabels.join(' / ')).toBeLessThanOrEqual(3 + stance + 1);
+      // the Age Power arrives later in the match (m1.arrowStorm): 1 more then, so the cap holds only before it
+      const power = await page.getByTestId('hud-power').count();
+      expect(r.chrome, r.chromeLabels.join(' / ')).toBeLessThanOrEqual(3 + stance + power);
       for (const id of ['hud-emote', 'hud-council', 'hud-scouted', 'hud-foe-seen']) await expect(page.getByTestId(id), id).toHaveCount(0);
       await expect(page.locator('button.hud-mm-btn')).toHaveCount(0);
       await page.getByTestId('hud-pause').click();
@@ -91,6 +92,17 @@ for (const size of SIZES) {
       expect(r.chromeLabels.some((l) => /gold/i.test(l)), 'no gold button').toBe(false);
       expect(r.chromeLabels.some((l) => /^Scouted/.test(l)), 'no Scouted chip').toBe(false);
       await expect(page.getByTestId('hud-foe-seen')).toBeVisible();
+      // review FIX 4: every press on the follow button's face lands on it, not on the foe block above it
+      const probes = await page.evaluate(() => {
+        const f = document.querySelector('[data-testid="hud-mm-front"]')!.getBoundingClientRect();
+        return [1, 3, 5, 7, 9].map((dy) => document.elementFromPoint(f.left + f.width / 2, f.top + dy)?.closest('[data-testid]')?.getAttribute('data-testid'));
+      });
+      expect(probes).toEqual(Array(5).fill('hud-mm-front'));
+      const seenBox = await page.getByTestId('hud-foe-seen').boundingBox();
+      expect(seenBox && seenBox.height >= 44 && seenBox.width >= 44, 'the foe block stays a 44 px target').toBe(true);
+      // review FIX 3: the foe's name is not cut (the block grew into the room the Scouted chip left)
+      const cut = await page.locator('[data-testid="hud-foe"] .hud-name-fit').evaluate((e) => e.scrollWidth > e.clientWidth + 1);
+      expect(cut, 'the foe name fits').toBe(false);
       await page.getByTestId('hud-emote').click();
       await expect(page.getByTestId('hud-emote-picker')).toBeVisible();
       await page.waitForTimeout(400);
