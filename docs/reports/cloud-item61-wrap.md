@@ -155,3 +155,24 @@ they did not, they show only when they can act, and the note says so now).
 
 The capsule summary (item 61's first fix, b650ae07) is not a pair: it predates the Step 0 baseline, so no build from
 the same base shows it before.
+
+## Final checks
+
+- Merged `origin/main-ipy06f` at 7aea4fe1 (ship-ready, merge15, drop2-step4) without conflicts, as merge d08c3a9a.
+- Before the merge: typecheck, lint and build clean; vitest over src/ui src/app src/capsule src/i18n tests/integrity:
+  193 files, 2166 passed, 2 skipped; e2e (chromium, one worker) over capsule-card-back, controls, darkMode, flows,
+  modes, overlap, simple-army, simple-capsules, simple-customize, simple-home, simple-profile, simple-result, simple-vs
+  and ui-budget: 521 passed, 1 skipped (31.8 min).
+- After the merge: typecheck, lint and build clean; the same vitest set: 194 files, 2170 passed, 2 skipped; e2e
+  capsule-card-back, simple-capsules, flows and the new founder spec: 34 passed.
+
+## Not done, and questions
+
+- P1 (first battle, HUD, Pause) is not in this job, and none of its files were touched; its retired-string list, if it
+  adds one, stays for P1.
+- P4's "far age jumps" nit is left, as the brief says.
+- Settings is the one screen whose first-screen count rose (9 to 12, the Game panel's own switches); I think that is
+  right, since the switches are the settings themselves, but the owner may want to see it.
+- No questions block the review.
+
+READY FOR REVIEW d08c3a9a
