@@ -8191,6 +8191,13 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Pins.** sh2 070ecbec → e6f8a39a and sh3 e0d234fc → e7b8abba (the Teppo Gunner's and the Banner Taker's numbers).
   The 7 non-Samurai pins hold. The Samurai matrix is regenerated (shogun-sig2-79f59a21).
 
+## Orchestrator, 2026-12-28: the research table's id index (ECON-MEASURE's think-time request)
+
+- Applied `docs/requests/done/econ-measure-research-index.patch` to `src/core/research.ts`: `researchPick` reads an id index built once per frozen pick table (a `WeakMap`, first pick per id, as `find` gave), and `startablePicks` collects the owned (line, rank) cells in one pass instead of scanning the table per pick. No rule changes; the AI is untouched.
+- Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
+- Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
+- Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
 ### SHORT-PHONES: lists fit an iPhone in Safari (844 x 340) and the short Androids (short-phones, 2026-12-28)
 
 - **Customize folds its head band on short phones** (`customize.css`, `CustomizeScreen.tsx`): at 380 px of height and less, as a tab root (the frame gets `cust-root`) and 600 px wide or more, the head band leaves the flow; its title stays for screen readers and focus, out of sight, and the found count stands at the right end of the group row. The list gets 40 px back, every group's first row clears the tab bar, and the card windows go back to the phones' 3:2 from the flatter 9:5 of the old 380 px rule. Chosen over moving the age chip onto the segment row (95 px free there at 844 px, not enough for the chip and its count without dropping the segment icons) because it fixes every group at once; Army already hides its title on phones for the same reason.

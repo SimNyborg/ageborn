@@ -8,7 +8,6 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { CompiledContent } from '../src/contracts';
 import { contentFor } from '../src/content/drops';
 import { duelPair, matrixBpOf, parseCounterFile } from '../src/content/counters/matrix';
 import { counterDuelFor } from './counterDuel';
@@ -25,7 +24,7 @@ for (const [drop, name] of [
   const before = parseCounterFile(JSON.parse(readFileSync(path.join(oldDir, name), 'utf8')));
   const after = parseCounterFile(JSON.parse(readFileSync(path.join(GEN, name), 'utf8')));
   const c = contentFor({ signatures: drop });
-  const off = { ...c, battle: { ...c.battle, reachRetarget: 0 } } as CompiledContent;
+  const off: typeof c = { ...c, battle: { ...c.battle, reachRetarget: 0 } };
   const duelOn = counterDuelFor(c, drop);
   const duelOff = counterDuelFor(off, drop);
   const changed: [string, string][] = [];
