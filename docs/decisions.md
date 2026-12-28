@@ -7712,6 +7712,68 @@ death-fling fix and motion-lib push 20) was merged first.
   secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
   with exporting the strip's fade from `Tabs`).
 
+## Item 61 P2: Home, the modes and the navigation (ITEM61-P2, 2026-12-27)
+
+- **One choice chip per plate.** The length segments (Ladder), Quick Battle's difficulty stepper and Daily's tier
+  segments are each one `ChoiceChip` (`home/plate.tsx`): a 44 px button with the current value and a caret that opens a
+  small menu beside it (left of the plate when there is room, else above or below, clamped to the window). Rows are
+  `menuitemradio` with a check, the option's detail line and a padlock for a locked one; arrows move, Escape closes and
+  gives the focus back, a pick plays the toggle sound. The chip reads the option's name ("Short War", "Normal"), not
+  "Normal IV": the tier already sits on the opponent row above it. `ui.home.lengthChip` was not added: the chip shows
+  the format's name, and `ui.home.choiceChip` ("{title}: {value}. Change") is its label for screen readers. Below 340
+  px of height the chip takes the same step down as the rows it replaced (38 px, 36 below 300), as item 43 needs.
+- **Ladder · vs AI** is a fifth `HomeMode` (`ladderAi`), stored in the existing `ui-homeMode.<id>` flags, so the save
+  does not change. Its request is the Ladder's without `online`; the plate shows `previewOpponent(format)`, which is the
+  General `prepareMatch` picks, so the plate never promises one opponent and plays another.
+- **The Modes panel only selects.** No "All options", no "Set up" and no "Open board" side buttons. Skirmish's row
+  opens the setup on its first tap (nothing to select yet); afterwards it selects, and the plate's Change opens the
+  setup. `modeSelect` is the Skirmish setup alone (no mode cards; `ModeArt.tsx` and the card CSS are deleted). The setup
+  dropped its speed row: the match uses `settings.defaultSpeed`. Its chrome count is measured on the setup's own root,
+  so Play (in the action bar) is not part of it.
+- **One unlock per visit.** The War Path card moved to its own moment right after the Ladder (`UNLOCK_ORDER`:
+  army, ladder, campaign, capsules, …), and the "also" pointer that showed it on the Ladder's visit is gone. The card
+  shows when it is the visit's moment, once its flag is set, or when nothing else is pending (old saves).
+- **No capsule slots on Home.** The Capsules tab's ready badge and the Result's open button are the ways in.
+- **The deck hint** shows on the first three visits (`ui-seen.decks.v1..v3`) and then rests, unless a deck tap ends it
+  sooner (`ui-seen.decks`, as before). The visits count across Home and Army, since both show the same hint.
+- **Locked tab progress.** `NavTab.wins` makes the next locked tab read "2/4 wins"; the shell has to pass it
+  (`docs/requests/i61-p2-shell-wins.md`), until then the tag reads "4 wins" as before.
+- **Router.** Tapping the active tab after a jump that landed as its only entry now returns it to its root (the Step 0
+  note): the jump's origin no longer keeps a Back on what looks like the root.
+
+## Item 61 P3b: the Result asks "what next?" once (2026-12-28)
+
+Owner request (item 61): fewer buttons, every screen as simple as possible. Audit finding 6: a Result with a capsule
+showed Watch replay, Next battle, Home and Open capsule, and its summary chips were bare numbers and marks.
+
+- **Watch replay left the Result bar in every mode** (the onboarding variant's "after onboarding" bar too). Profile ›
+  Last matches is its one home; the replay's Back returns there. The tilt card keeps its Watch (A15.6).
+- **One primary, at most one other forward action, Home as the way back.** Ladder, Quick and Skirmish keep Open
+  capsule, Next battle (U2) and Home. New: a **War Path loss with a capsule** shows Open capsule first, like a win, with
+  Try again and Home; the summary's gold button then leads to Try again (it led Home). After 3 losses in a row, Try
+  Easy takes Try again's place on that Result: the player who needs the easier level gets it in one tap, and Try again
+  stays one tap away through the summary.
+- **The tilt card's Warm-up match is the bar's Next battle, relabelled.** The card offered "Warm-up match" while the bar
+  offered "Next battle", the same action twice. A15.6 lists one next battle, labelled Warm-up match, so the bar's
+  secondary now reads that and the card keeps only Watch. The break card's Keep playing stays (it only closes the card,
+  as the owner's 2026-10-07 rule has it); the wrap card has no Watch in the build, so nothing changes there.
+- **Every summary chip says what it is**: "+15 Amber", "+3 Dust", "Quest done" / "Quest 2/3", "Clay Capsule 1/2",
+  "Star 2". The staged Clay row says "Clay Capsule 1/2" over its pips (the shared meter's "Clay meter 2/2" caption is
+  hidden in the Result only; the meter component is not this package's).
+- **The capsule show's Odds chip and Skip** get 44 px tall hit areas (the chip is drawn in the middle of a 44 px
+  button, with a negative margin so the row keeps its height; Skip's minimum height 40 to 44 px), and the summary's
+  NEW tag moves from #ff6a3d to #cf3f17 so its white label reaches 4.8:1 (it was 2.8:1).
+- **No rule, economy or save change**; the Sundial's claim and every reward are as before.
+
+### Orchestrator, 2026-12-28: a 30 s default test timeout
+
+CI's unit run went red twice in one night (9df68050: the shogun bait info test; 4acc4b59: `paths.test.ts`'s Council III
+determinism run and `foundPlayer.test.ts`'s arena plans) with no code fault: tests that play whole matches take 1-3 s on
+a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for the paths run). Fixing one test at a
+time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
+fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
+unchanged.
+
 ## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
 
 Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live

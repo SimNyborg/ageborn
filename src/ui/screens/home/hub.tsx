@@ -11,7 +11,6 @@
  * - The match plate over Battle lives in `plate.tsx` (and its online states in `online.tsx`).
  * - `CampaignCard`: the War Path, the offline side road (play offline, earn cards), with its region
  *   art, level and stars; opens the War Path screen.
- * - `CapsuleSlots`: four capsule slots, each opens its capsule with one tap (the Sundial never blocks).
  * - `UnlockPointer`: MR-40, a feature that just opened.
  */
 import { arenaNameKey } from '@/content/keys';
@@ -24,11 +23,10 @@ import { ranksOn } from '../model/ranks';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, CurrencyChip } from '../../components/Chips';
 import { formatInt } from '../../components/format';
-import { CapsuleIcon, CrateIcon, GearIcon, StarIcon, TrophyIcon } from '../../components/icons';
-import { pendingCrests, pendingNameKey, visibleTier } from '../../components/capsuleLook';
+import { GearIcon, StarIcon, TrophyIcon } from '../../components/icons';
 import { useKit } from '../../components/kit';
 import { useUi } from '../context';
-import { arenaOf, roadProgress, trayCapsules } from '../model/progress';
+import { arenaOf, roadProgress } from '../model/progress';
 import { currentLevelId, featureOpen, levelNameKey, mapRegions, playLevelId, regionNameKey, type HomeUnlock } from '../model/warPath';
 import { RoadRewardView } from '../shared/RoadReward';
 import { CurrencyInfo } from './parts';
@@ -272,60 +270,6 @@ export function CampaignCard() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Capsule slots
-// ---------------------------------------------------------------------------------------------
-
-export const SLOTS = 4;
-
-export function CapsuleSlots() {
-  const { save, content, t, services, router } = useUi();
-  const s = save.value;
-  const caps = trayCapsules(s, content);
-  const crates = s.capsules.wardrobe;
-  const items = [...caps.map((c) => ({ kind: 'capsule' as const, c })), ...crates.map((c) => ({ kind: 'crate' as const, c }))];
-  const extra = Math.max(0, items.length - SLOTS);
-  const shown = items.slice(0, extra > 0 ? SLOTS - 1 : SLOTS);
-  return (
-    <div class="hub-slots" role="group" aria-label={t('ui.home.capsules')} data-testid="capsule-tray">
-      {Array.from({ length: SLOTS }, (_, i) => {
-        const it = shown[i];
-        if (it) {
-          const tier = it.kind === 'capsule' ? visibleTier(content.capsules, it.c) : null;
-          const name = it.kind === 'capsule' ? t(pendingNameKey(content.capsules, it.c)) : t('ui.capsules.crate');
-          return (
-            <button
-              key={it.c.id}
-              type="button"
-              class={`hub-slot is-full${tier ? ` hub-slot--${tier}` : ' hub-slot--crate'}`}
-              style={{ '--i': i }}
-              data-testid={it.kind === 'capsule' ? `drum-${it.c.id}` : `crate-${it.c.id}`}
-              data-tile=""
-              aria-label={t('ui.home.openOne', { name })}
-              onClick={() => (it.kind === 'capsule' ? services.openCapsule(it.c.id) : services.openWardrobe(it.c.id))}
-            >
-              <span class="hub-slot__drum">
-                {it.kind === 'capsule' ? <CapsuleIcon tier={tier!} crests={pendingCrests(content.capsules, it.c)} size={40} /> : <CrateIcon size={38} />}
-              </span>
-            </button>
-          );
-        }
-        if (i === SLOTS - 1 && extra > 0)
-          return (
-            <button key="more" type="button" class="hub-slot is-more" data-testid="tray-more" data-tile="" aria-label={t('ui.nav.capsules')} onClick={() => router.switchTab('capsules', { id: 'capsules' })}>
-              <b class="ui-num">{t('ui.home.more', { n: extra + 1 })}</b>
-            </button>
-          );
-        return (
-          <span key={`e${i}`} class="hub-slot is-empty" aria-hidden="true">
-            <CapsuleIcon tier="bronze" size={30} />
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
 // MR-40: the feature that just opened
 // ---------------------------------------------------------------------------------------------
 
@@ -354,13 +298,13 @@ export const UNLOCK_TARGET: Readonly<Record<HomeUnlock, string>> = {
  * the tab bar, so a tab's ring and its line are never under it; the dim stays in the screen, under the Battle dock,
  * which stays lit.
  */
-export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null; onOpen(): void; onDone(): void }) {
+export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone(): void }) {
   const { t, voice } = useUi();
   // The narrator reads the line while it shows (queue item 39); it stops when the pointer folds away.
-  const lineKey = p.also ? 'warPath.ui.unlock.ladderCampaign' : `warPath.ui.unlock.${p.feature}`;
+  // Item 61: one feature per moment (the combined Ladder and War Path line is retired).
+  const lineKey = `warPath.ui.unlock.${p.feature}`;
   useEffect(() => voice?.(lineKey), [lineKey, voice]);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [alsoRect, setAlsoRect] = useState<DOMRect | null>(null);
   const [host, setHost] = useState<DOMRect | null>(null);
   const [lift, setLift] = useState(0);
   const [wall, setWall] = useState<number | null>(null);
@@ -373,12 +317,10 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
     const target = (f: HomeUnlock): HTMLElement | null => root?.querySelector<HTMLElement>(`[data-testid="${UNLOCK_TARGET[f]}"]`) ?? null;
     const find = (): void => {
       const el = target(p.feature);
-      const also = p.also ? target(p.also) : null;
       if (!el || !root) return;
       const r = el.getBoundingClientRect();
       setRect(r);
       setHost(root.getBoundingClientRect());
-      setAlsoRect(also ? also.getBoundingClientRect() : null);
       // the nearest wall to the right of the target, in its row (the plate beside the War Path card)
       const walls = [...root.querySelectorAll<HTMLElement>('[data-unlock-wall]')].map((w) => w.getBoundingClientRect()).filter((w) => w.left >= r.right && w.top < r.bottom && w.bottom > r.top);
       setWall(walls.length ? Math.min(...walls.map((w) => w.left)) : null);
@@ -412,7 +354,7 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
     else find();
     const win = typeof window !== 'undefined' ? window : null;
     win?.addEventListener('resize', find);
-    const done = setTimeout(() => p.onDone(), p.also ? 7500 : 6000);
+    const done = setTimeout(() => p.onDone(), 6000);
     // A tap anywhere else goes through and folds the pointer away, so a locked tab's own hint or a
     // panel never stacks on top of it.
     const onDown = (e: Event) => {
@@ -427,9 +369,8 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
       clearTimeout(done);
       document.removeEventListener('pointerdown', onDown, true);
     };
-  }, [p.feature, p.also]);
+  }, [p.feature]);
   const box = rect && host ? { left: rect.left - host.left, top: rect.top - host.top, width: rect.width, height: rect.height } : null;
-  const box2 = alsoRect && host ? { left: alsoRect.left - host.left, top: alsoRect.top - host.top, width: alsoRect.width, height: alsoRect.height } : null;
   // A tall target (the Campaign card) gets the line beside it when the line fits before the wall (the plate) or the
   // screen's edge; a tab or tile, or a card with no room beside it, above or below.
   const besideRoom = box && host ? (wall !== null ? wall - host.left - 8 : host.width - 12) - (box.left + box.width + 14) : 0;
@@ -473,9 +414,8 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
   // the line keeps clear of a notch's side bands (`--ui-safe-l`, `--ui-safe-r`)
   const lineLeft = box ? Math.min((host?.width ?? 800) - 352, box.left + box.width / 2 - 150) : 0;
   const over = box ? (
-    <div class="wp-unlock wp-unlock--over" data-testid={`unlock-${p.feature}`} data-feature={p.feature} data-also={p.also ?? undefined}>
+    <div class="wp-unlock wp-unlock--over" data-testid={`unlock-${p.feature}`} data-feature={p.feature}>
       {ring(box, 'a')}
-      {box2 ? ring(box2, 'b') : null}
       <div
         ref={lineRef}
         class={`wp-unlock__line${above ? ' is-above' : ''}${beside ? ' is-beside' : ''}`}
@@ -502,7 +442,6 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
   return (
     <div class="wp-unlock" ref={ref} data-testid={`unlock-${p.feature}-dim`}>
       {box ? dim(box, 'a') : null}
-      {box && box2 ? dim(box2, 'b') : null}
       {over && top ? createPortal(over, top) : over}
     </div>
   );

@@ -289,27 +289,201 @@
   }
 }
 
-/* ---- P5: the difficulty stepper ---- */
-.hub-step {
+/* ---- Item 61: the plate's one setting chip ("Short War ▾") and its popover ---- */
+.hub-plate__choice {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px;
+  justify-content: space-between;
+  gap: var(--ui-s2);
+  min-height: 44px;
+}
+.hub-chip {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* A picker, not an action: full row wide, the choice on the left and the caret on the right. */
+.hub-chip__btn.ui-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.hub-chip__btn .ui-btn__face {
+  justify-content: stretch;
+  padding-inline: 12px 10px;
+}
+.hub-chip__btn .ui-btn__text {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.hub-chip__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-chip__caret {
+  display: flex;
+  flex: none;
+  transition: transform var(--ui-dur-small) var(--ui-ease-back);
+}
+.hub-chip__btn.is-open .hub-chip__caret {
+  transform: rotate(180deg);
+}
+
+/* The popover: anchored to the chip with a 10 px arrow, 272 wide (ui-plan 3.6 "Popovers"); left of the chip, since the
+   plate sits at the right edge. Rows are 52 px (rule 5). */
+.hub-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(272px, calc(100vw - 16px));
+  padding: 8px 6px 6px;
   border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
-  background: #10141b;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, var(--ui-surface-3), var(--ui-surface-2));
+  box-shadow:
+    0 4px 0 var(--ui-rim),
+    var(--ui-e3);
+  color: var(--ui-text);
+  visibility: hidden;
 }
-.hub-step .ui-iconbtn {
+.hub-pop.is-placed {
+  visibility: visible;
+  animation: hub-pop-in var(--ui-dur-small) var(--ui-ease-back) both;
+}
+.hub-pop.is-left {
+  transform-origin: 100% var(--pop-arrow);
+}
+.hub-pop.is-above {
+  transform-origin: var(--pop-arrow) 100%;
+}
+.hub-pop.is-below {
+  transform-origin: var(--pop-arrow) 0;
+}
+@keyframes hub-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+.hub-pop::before {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  background: var(--ui-surface-3);
+  content: '';
+  transform: rotate(45deg);
+}
+.hub-pop.is-left::before {
+  top: calc(var(--pop-arrow) - 7px);
+  right: -8px;
+  border-bottom: 0;
+  border-left: 0;
+  background: var(--ui-surface-2);
+}
+.hub-pop.is-above::before {
+  bottom: -8px;
+  left: calc(var(--pop-arrow) - 7px);
+  border-top: 0;
+  border-left: 0;
+  background: var(--ui-surface-2);
+}
+.hub-pop.is-below::before {
+  top: -8px;
+  left: calc(var(--pop-arrow) - 7px);
+  border-right: 0;
+  border-bottom: 0;
+}
+.hub-pop__title {
+  padding: 0 8px 4px;
+  color: var(--ui-text-2);
+  font: 800 12px / 16px var(--ui-font-text);
+  letter-spacing: 0.02em;
+}
+.hub-pop__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-pop__row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--ui-r-sm);
+  transition: background var(--ui-dur-small) var(--ui-ease-out);
+}
+.hub-pop__row.is-on {
+  background: rgba(242, 181, 44, 0.14);
+}
+.hub-pop__opt {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: var(--ui-r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ui-dur-small) var(--ui-ease-out),
+    transform var(--ui-dur-press) var(--ui-ease-standard);
+}
+.hub-pop__opt:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.hub-pop__opt:active {
+  transform: scale(0.97);
+}
+.hub-pop__check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  color: var(--ui-primary-light);
+}
+.hub-pop__row.is-on .hub-pop__check {
+  animation: hub-step-in var(--ui-dur-small) var(--ui-ease-back) both;
+}
+.hub-pop__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.hub-pop__name {
+  font: 800 var(--ui-fs-label) / 1.15 var(--ui-font-display);
+  letter-spacing: 0.02em;
+}
+.hub-pop__detail {
+  color: var(--ui-text-2);
+  font: 600 max(12px, var(--ui-fs-caption)) / 1.3 var(--ui-font-text);
+}
+.hub-pop__aside {
+  display: flex;
   flex: none;
 }
-.hub-step__value {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font: 800 var(--ui-fs-label) / 1.1 var(--ui-font-display);
-  letter-spacing: 0.03em;
-  animation: hub-step-in var(--ui-dur-small) var(--ui-ease-back) both;
+.hub-pop__row.is-locked .hub-pop__text {
+  opacity: 0.55;
+}
+.hub-pop__info.ui-iconbtn {
+  flex: none;
 }
 @keyframes hub-step-in {
   from {
@@ -597,15 +771,6 @@
 .md-card {
   position: relative;
 }
-.md-card.has-side {
-  padding-right: 118px;
-}
-.md-card__side {
-  position: absolute;
-  top: 50%;
-  right: var(--ui-s3);
-  transform: translateY(-50%);
-}
 .md-card__check {
   display: grid;
   place-items: center;
@@ -618,15 +783,13 @@
   color: var(--ui-ink);
   animation: hub-switch-pop var(--ui-dur-small) var(--ui-ease-back) both;
 }
-.md-card.has-side .md-card__check {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 22px;
-  height: 22px;
-}
 .md-card__icon {
   position: relative;
+}
+/* Item 61: Ladder · vs AI carries the AI chip beside its name (A7.1). */
+.md-card__title .ui-ai {
+  margin-left: 6px;
+  vertical-align: 2px;
 }
 .md-card__lock {
   position: absolute;
@@ -646,6 +809,31 @@
   color: var(--ui-text);
   font: 500 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
   animation: hub-plate-swap var(--ui-dur-small) var(--ui-ease-enter) both;
+}
+/* Item 61 review: the panel is the only list of modes, so on a phone in landscape all five rows fit without a
+   scroll down to 375 px of height (50 px rows, tighter headings). Below that the last row is cut, which shows that
+   the list scrolls. */
+@container ui-root (max-height: 420px) {
+  [data-testid='modes-sheet'] .ui-sheet__body {
+    padding-top: 4px;
+    padding-bottom: 2px;
+  }
+  [data-testid='modes-sheet'] .md-group {
+    margin: 2px 0 4px;
+    padding-top: 2px;
+  }
+  [data-testid='modes-sheet'] .md-list {
+    gap: 4px;
+  }
+  [data-testid='modes-sheet'] .md-card {
+    gap: 10px;
+    min-height: 50px;
+    padding-block: 3px;
+  }
+  [data-testid='modes-sheet'] .md-card__icon {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -1193,7 +1381,7 @@
 .ui-root[data-reduce-motion='true'] .ovs::after {
   animation: none;
 }
-.ui-root[data-reduce-motion='true'] :is(.hub-plate__body, .hub-plate__tip, .hub-switch__icon, .hub-step__value, .md-card__check, .md-card__more, .room-code b, .room__person.is-friend, .ovs__plate, .ovs__vs, .join__boxes b.is-set) {
+.ui-root[data-reduce-motion='true'] :is(.hub-plate__body, .hub-plate__tip, .hub-switch__icon, .hub-pop.is-placed, .hub-pop__check, .md-card__check, .md-card__more, .room-code b, .room__person.is-friend, .ovs__plate, .ovs__vs, .join__boxes b.is-set) {
   animation-name: ui-fade-in !important;
   animation-duration: var(--ui-dur-reduced) !important;
 }

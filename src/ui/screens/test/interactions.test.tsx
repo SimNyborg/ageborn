@@ -249,12 +249,20 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
   it('the length picker sets the length Battle plays and remembers it (Short, Medium, Long, No clock)', () => {
     vi.useFakeTimers();
     m = mount({ state: 'mid', shell: true });
-    const opts = m.qa('[data-testid="home-format"] [role="radio"]');
-    expect(opts.map((el) => el.getAttribute('data-format'))).toEqual(['short', 'standard', 'full', 'last']);
-    const std = opts.find((el) => text(el) === 'Medium')!;
-    act(() => std.click());
+    // Item 61: one chip names the length; its popover lists the four lengths in words, each with its ages and minutes.
+    expect(text(m.q('[data-testid="home-format"]')!)).toContain('Short War');
+    expect(m.q('[data-testid="home-format-menu"]')).toBeNull();
+    m.click('[data-testid="home-format"]');
+    const opts = m.qa('[data-testid="home-format-menu"] [role="menuitemradio"]');
+    expect(opts.map((el) => el.getAttribute('data-value'))).toEqual(['short', 'standard', 'full', 'last']);
+    expect(opts.map((el) => text(el.querySelector('.hub-pop__name')!))).toEqual(['Short War', 'Medium War', 'Long War', 'Last Base Standing']);
+    expect(text(opts[1]!)).toContain('5 ages · up to 12½ min');
+    expect(opts[0]!.getAttribute('aria-checked')).toBe('true');
+    act(() => opts[1]!.click());
     expect(m.save.value.flags['ui-ladderFormat.standard']).toBe(true);
-    // The picker names the length; the line under it quotes the upper bound (never cut off at 844).
+    // A pick closes the popover; the chip names the new length and the line under it quotes the upper bound.
+    expect(m.q('[data-testid="home-format-menu"]')).toBeNull();
+    expect(text(m.q('[data-testid="home-format"]')!)).toContain('Medium War');
     expect(text(m.q('[data-testid="home-format-desc"]')!)).toContain('5 ages · up to 12½ min');
     m.click('[data-testid="play"]');
     flush(() => vi.advanceTimersByTime(300));
@@ -297,14 +305,19 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
   it('Last Base Standing: no clock, the win chip, an info panel; Battle plays it (A2.10.1, ranked since 2026-10-03)', () => {
     vi.useFakeTimers();
     m = mount({ state: 'mid', shell: true });
-    act(() => m!.q('[data-testid="home-format"] [data-format="last"]')!.click());
+    m.click('[data-testid="home-format"]');
+    act(() => m!.q('[data-testid="home-format-last"]')!.click());
     expect(m.save.value.flags['ui-ladderFormat.last']).toBe(true);
     // One short line (no layout jump) with the win chip, as the timed lengths have; the rest is in the info panel.
     expect(text(m.q('[data-testid="home-format-desc"] span')!)).toBe('7 ages · no clock');
     expect(text(m.q('[data-testid="home-format-win"]')!)).toBe('+48');
-    // The fourth segment names itself on phones too (glyph over "No clock").
-    expect(text(m.q('[data-testid="home-format"] [data-format="last"]')!)).toBe('No clock');
+    // The chip names it as its menu row does (item 61 review: one name for one choice); the rules open from that row.
+    expect(text(m.q('[data-testid="home-format"]')!)).toContain('Last Base Standing');
+    expect(text(m.q('[data-testid="home-format"]')!)).not.toContain('No clock');
+    expect(m.q('[data-testid="home-last-info"]')).toBeNull();
+    m.click('[data-testid="home-format"]');
     m.click('[data-testid="home-last-info"]');
+    expect(m.q('[data-testid="home-format-menu"]')).toBeNull();
     expect(text(m.q('[data-testid="last-info"]')!)).toContain('Closing the game ends the war');
     expect(text(m.q('[data-testid="last-info"]')!)).toContain('Ranked: a win pays +48 trophies and 47 Amber');
     expect(text(m.q('[data-testid="last-info"]')!)).toContain('A loss costs 20 trophies from 400 trophies');
@@ -322,8 +335,10 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     const gated = { ...content, arenas: { ...content.arenas, list: content.arenas.list.map((a) => ({ ...a, ladderFormats: a.index < 3 ? a.ladderFormats.filter((f) => f === 'short' || f === 'standard') : a.ladderFormats })) } };
     const s = midGameSave(content);
     m = mount({ content: gated, save: { ...s, trophies: { ...s.trophies, current: 220, best: 220 }, arenaIndex: 1 }, shell: true });
-    const long = m.q('[data-testid="home-format"] [data-format="full"]')!;
+    m.click('[data-testid="home-format"]');
+    const long = m.q('[data-testid="home-format-full"]')!;
     expect(long.getAttribute('aria-disabled')).toBe('true');
+    expect(text(long)).toContain('Unlocks in Arena 3');
     act(() => long.click());
     expect(m.save.value.flags['ui-ladderFormat.full']).toBeUndefined();
     expect(text(m.q('[data-testid="toast"]')!)).toContain('Arena 3');
@@ -370,12 +385,54 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(m.router.current.value.id).toBe('home');
   });
 
-  it('a capsule slot opens its capsule in one tap', () => {
+  it('Home has no capsule slots (item 61: the Capsules tab and its badge are the one home for capsules)', () => {
     m = mount({ state: 'mid', shell: true });
-    const slot = m.q('[data-testid="capsule-tray"] [data-testid^="drum-"]')!;
-    expect(slot).not.toBeNull();
-    act(() => slot.click());
-    expect(calls('openCapsule')).toHaveLength(1);
+    expect(m.q('[data-testid="capsule-tray"]')).toBeNull();
+    expect(m.q('[data-testid^="drum-"]')).toBeNull();
+    expect(m.q('[data-testid="tab-capsules"] [data-badge="ready"]')).not.toBeNull();
+  });
+
+  it('Quick Battle: the difficulty chip lists five difficulties with their AI tier and General; Battle plays the pick', () => {
+    vi.useFakeTimers();
+    const s = midGameSave(content);
+    m = mount({ save: { ...s, flags: { ...s.flags, 'ui-homeMode.quick': true } } });
+    expect(text(m.q('[data-testid="home-difficulty"]')!)).toContain('Normal');
+    expect(m.q('[data-testid="home-diff-prev"]')).toBeNull();
+    m.click('[data-testid="home-difficulty"]');
+    const rows = m.qa('[data-testid="home-difficulty-menu"] [role="menuitemradio"]');
+    expect(rows.map((el) => text(el.querySelector('.hub-pop__name')!))).toEqual(['Easy', 'Normal', 'Hard', 'Expert', 'Legendary']);
+    expect(text(rows[1]!)).toContain('Tier IV');
+    act(() => rows[4]!.click());
+    expect(m.save.value.flags['ui-difficulty.legendary']).toBe(true);
+    expect(text(m.q('[data-testid="home-opponent-tier"]')!)).toContain('Tier X');
+    m.click('[data-testid="play"]');
+    flush(() => vi.advanceTimersByTime(300));
+    expect(calls('prepareMatch')[0]!.args[0]).toMatchObject({ mode: 'skirmish', options: { tier: 10, format: 'short', standardLevels: false } });
+  });
+
+  it('Daily: the difficulty chip picks Recruit, Veteran or Warlord; Battle plays it', () => {
+    vi.useFakeTimers();
+    const s = midGameSave(content);
+    m = mount({ save: { ...s, flags: { ...s.flags, 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true } } });
+    expect(text(m.q('[data-testid="home-daily-difficulty"]')!)).toContain('Recruit');
+    m.click('[data-testid="home-daily-difficulty"]');
+    m.click('[data-testid="home-daily-difficulty-warlord"]');
+    expect(m.save.value.flags['ui-dailyDiff.warlord']).toBe(true);
+    m.click('[data-testid="play"]');
+    flush(() => vi.advanceTimersByTime(300));
+    expect(calls('prepareMatch')[0]!.args[0]).toEqual({ mode: 'daily', difficulty: 'warlord' });
+  });
+
+  it('the chip popover closes on Escape with nothing changed and gives focus back to the chip', () => {
+    m = mount({ state: 'mid' });
+    m.click('[data-testid="home-format"]');
+    const row = m.q('[data-testid="home-format-full"]')!;
+    flush(() => keydown(row, 'ArrowDown'));
+    flush(() => keydown(row, 'Escape'));
+    expect(m.q('[data-testid="home-format-menu"]')).toBeNull();
+    expect(m.save.value.flags['ui-ladderFormat.full']).toBeUndefined();
+    expect(m.router.current.value.id).toBe('home');
+    expect(m.document.activeElement).toBe(m.q('[data-testid="home-format"]'));
   });
 
   it('the mode switcher selects a mode (never starts one); Battle then plays it (spec 1.3)', () => {
@@ -471,7 +528,7 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(text(m.q('[data-testid="unlock-army"]')!).split(/\s+/).length).toBeLessThanOrEqual(9);
   });
 
-  it('when the onboarding ends, the Ladder and the War Path open in one moment, after the first upgrade (U8, U13)', () => {
+  it('when the onboarding ends, the Ladder opens alone, after the first upgrade; the War Path card comes with its own moment next visit (U8, U13; item 61)', () => {
     const n = afterMatch1();
     const ended = { ...n, matchesPlayed: 2, stats: { ...n.stats, wins: 2, matches: 2 }, tutorial: { step: 4, hintsShown: {} }, flags: { 'ui-unlock.army': true } };
     // The forced first upgrade is still to come (the app shows it over Home): no unlock moment is used up.
@@ -485,13 +542,17 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     m = mount({ save: done, shell: true });
     const moment = m.q('[data-testid="unlock-ladder"]');
     expect(moment).not.toBeNull();
-    expect(moment!.getAttribute('data-also')).toBe('campaign');
-    expect(text(moment!)).toContain('Ranked and War Path');
+    expect(text(moment!)).not.toContain('War Path');
     expect(m.save.value.flags['ui-unlock.ladder']).toBe(true);
-    expect(m.save.value.flags['ui-unlock.campaign']).toBe(true);
+    expect(m.save.value.flags['ui-unlock.campaign']).toBeUndefined();
+    // One new thing per visit: the War Path card is not drawn yet.
+    expect(m.q('[data-testid="home-campaign"]')).toBeNull();
     m.unmount();
-    // A save that already saw the Ladder moment gets the War Path's own.
-    m = mount({ save: { ...done, flags: { ...done.flags, 'ui-unlock.ladder': true, 'ui-unlock.capsules': true } }, shell: true });
+    // The next visit: the War Path card arrives with its own ring (before Capsules, which opens with the same wins).
+    m = mount({ save: { ...done, flags: { ...done.flags, 'ui-unlock.ladder': true } }, shell: true });
+    expect(m.q('[data-testid="home-campaign"]')).not.toBeNull();
+    expect(m.save.value.flags['ui-unlock.campaign']).toBe(true);
+    expect(m.save.value.flags['ui-unlock.capsules']).toBeUndefined();
     expect(m.q('[data-testid="unlock-campaign"]')).not.toBeNull();
     expect(text(m.q('[data-testid="unlock-campaign"]')!)).toContain('War Path: solo battles, earn cards');
   });
@@ -689,30 +750,19 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
   });
 });
 
-describe('Mode select', () => {
-  it('offers the arena formats, the shortest first, and locks Conquest and Skirmish for a new player', () => {
-    fold.live = false;
-    m = mount({ save: { ...newPlayerSave(content), matchesPlayed: 0 }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    // Owner decision 2026-10-03: every length is open from Arena 1; the Ladder card starts on the
-    // length Home's Battle plays (the Short War), never the Long War.
-    expect(m.qa('[data-testid="ladder-format"] [role="radio"]')).toHaveLength(4);
-    expect(text(m.q('[data-testid="ladder-format"] [aria-checked="true"]')!)).toBe(text(m.q('[data-testid="ladder-format"] [role="radio"]')!));
-    expect(text(m.q('[data-testid="ladder-format-note"]')!)).toContain('Stone Age to Medieval Age. 3 ages');
-    expect(m.q('[data-testid="conquest-open"]')).toBeNull();
-    expect(m.q('[data-testid="skirmish-open"]')).toBeNull();
-    expect(text(m.q('[data-testid="mode-conquest"]')!)).toContain('Unlocks in Arena 3');
+describe('Skirmish setup (item 61: the "Choose a battle" screen is only the Skirmish setup now)', () => {
+  it('has no mode cards, no speed row and no Conquest; Back and one Play', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
+    expect(m.q('[data-testid="skirmish-setup"]')).not.toBeNull();
+    for (const id of ['mode-ladder', 'mode-quick', 'mode-daily', 'mode-conquest', 'ladder-start', 'quick-start', 'daily-start', 'skirmish-open']) expect(m.q(`[data-testid="${id}"]`), id).toBeNull();
+    expect(text(m.q('[data-testid="skirmish-setup"]')!)).not.toContain('Speed');
+    expect(m.qa('[data-primary]')).toHaveLength(1);
+    expect(m.q('[data-testid="back"]')).not.toBeNull();
   });
 
-  it('has no Conquest card while Conquest is folded into the War Path', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(m.q('[data-testid="mode-conquest"]')).toBeNull();
-    expect(m.q('[data-testid="conquest-open"]')).toBeNull();
-    expect(m.q('[data-testid="skirmish-open"]')).not.toBeNull();
-  });
-
-  it('sets up a Skirmish with Echo, difficulty, format, speed and standard levels', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    m.click('[data-testid="skirmish-open"]');
+  it('sets up a Skirmish with Echo, difficulty, format and standard levels; it plays at the default speed and selects Skirmish on Home', () => {
+    const s = midGameSave(content);
+    m = mount({ save: { ...s, settings: { ...s.settings, defaultSpeed: 1.5 } }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
     m.click('[data-testid="skirmish-general-echo"]');
     const expert = m.qa('[data-testid="skirmish-difficulty"] [role="radio"]').find((el) => text(el).startsWith('Expert'))!;
     flush(() => expert.click());
@@ -721,31 +771,28 @@ describe('Mode select', () => {
     expect(calls('prepareMatch')[0]!.args[0]).toEqual({
       mode: 'skirmish',
       options: { generalId: 'echo', tier: 8, format: 'short', standardLevels: true },
-      speed: 1,
+      speed: 1.5,
     });
-    // The pick is remembered for the next visit (Quick Battle and Skirmish share it).
+    // The pick is remembered for the next visit (Quick Battle and Skirmish share it), and Home's switcher shows Skirmish.
     expect(m.save.value.flags['ui-difficulty.expert']).toBe(true);
+    expect(m.save.value.flags['ui-homeMode.skirmish']).toBe(true);
+    expect(m.save.value.flags['ui-skirmish.g.echo']).toBe(true);
   });
 
-  it('Quick Battle: five difficulties with their AI tier, Normal by default (owner feedback 2026-09-28)', () => {
-    m = mount({ save: { ...newPlayerSave(content), matchesPlayed: 1, flags: {} }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    const radios = m.qa('[data-testid="quick-difficulty"] [role="radio"]');
-    expect(radios.map((el) => text(el).split(/\s|Tier/)[0])).toEqual(['Easy', 'Normal', 'Hard', 'Expert', 'Legendary']);
-    expect(text(m.q('[data-testid="quick-difficulty"] [aria-checked="true"]')!)).toContain('Normal');
-    expect(text(m.q('[data-testid="quick-opponent"]')!)).toContain('Tier IV');
-    const legendary = radios.find((el) => text(el).startsWith('Legendary'))!;
-    flush(() => legendary.click());
-    expect(text(m.q('[data-testid="quick-opponent"]')!)).toContain('Tier X');
-    m.click('[data-testid="quick-start"]');
-    expect(calls('prepareMatch')[0]!.args[0]).toMatchObject({ mode: 'skirmish', options: { tier: 10, format: 'short', standardLevels: false } });
+  it('opens on the last setup that was played', () => {
+    const s = midGameSave(content);
+    m = mount({ save: { ...s, flags: { ...s.flags, 'ui-skirmish.set': true, 'ui-skirmish.g.boomsworth': true, 'ui-skirmish.f.full': true, 'ui-skirmish.std': true } }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
+    expect(m.q('[data-testid="skirmish-general-boomsworth"]')!.getAttribute('aria-checked')).toBe('true');
+    expect(text(m.q('[data-testid="skirmish-format"] [aria-checked="true"]')!)).toBe('Long War');
+    m.click('[data-testid="skirmish-start"]');
+    expect(calls('prepareMatch')[0]!.args[0]).toMatchObject({ options: { generalId: 'boomsworth', format: 'full', standardLevels: true } });
   });
 
   it('notes the ages that still wait for their Anti-armor card (A3)', () => {
     const n = { ...newPlayerSave(content), matchesPlayed: 3 };
     m = mount({ save: n, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    m.click('[data-testid="skirmish-open"]');
     expect(m.q('[data-testid^="skirmish-note-"]')).toBeNull();
-    const full = m.qa('[data-testid="skirmish-setup"] [role="radio"]').find((el) => text(el) === 'Long War')!;
+    const full = m.qa('[data-testid="skirmish-format"] [role="radio"]').find((el) => text(el) === 'Long War')!;
     flush(() => full.click());
     expect(m.qa('[data-testid^="skirmish-note-"]').map((el) => el.getAttribute('data-testid'))).toEqual([
       'skirmish-note-industrial',
@@ -759,7 +806,7 @@ describe('Mode select', () => {
     const plan = save.warPlans[0]!;
     save.warPlans[0] = { ...plan, loadouts: { ...plan.loadouts, medieval: { ...plan.loadouts.medieval, turrets: [null, null] } } };
     m = mount({ save, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    m.click('[data-testid="ladder-start"]');
+    m.click('[data-testid="skirmish-start"]');
     expect(calls('prepareMatch')).toHaveLength(0);
     expect(m.router.current.value.id).toBe('modeSelect');
     const dialog = m.q('[data-testid="plan-blocked"]')!;
@@ -775,19 +822,9 @@ describe('Mode select', () => {
     const medieval = { ...plan.loadouts.medieval, units: [plan.loadouts.medieval.units[0]!, plan.loadouts.medieval.units[1]!, plan.loadouts.medieval.units[2]!, null, null] };
     save.warPlans[0] = { ...plan, loadouts: { ...plan.loadouts, medieval } };
     m = mount({ save, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    m.click('[data-testid="ladder-start"]');
+    m.click('[data-testid="skirmish-start"]');
     expect(m.q('[data-testid="plan-blocked"]')).toBeNull();
     expect(m.router.current.value.id).toBe('vs');
-  });
-
-  it('starts the Daily Challenge', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="daily-modifier"]')!)).toContain('Gold Rush');
-    m.click('[data-testid="daily-difficulty"] [aria-checked="false"]');
-    m.click('[data-testid="daily-start"]');
-    const req = calls('prepareMatch')[0]!.args[0] as { mode: string; difficulty: string };
-    expect(req.mode).toBe('daily');
-    expect(['recruit', 'veteran', 'warlord']).toContain(req.difficulty);
   });
 });
 
@@ -905,13 +942,12 @@ describe('Result (rewards staged, each skippable)', () => {
     expect(m.q('[data-testid="result-next"]')).not.toBeNull();
   });
 
-  it('replays and starts the next battle of the same mode', () => {
+  it('starts the next battle of the same mode; Watch replay is not on the Result (item 61)', () => {
     m = mount({ routes: route() });
     // A ladder win with a capsule: Open capsule is the primary, Next battle one tap away (4.9).
     expect(m.q('[data-testid="result-open"]')!.getAttribute('data-primary')).toBe('');
     expect(m.q('[data-testid="result-next"]')!.getAttribute('data-primary')).toBeNull();
-    m.click('[data-testid="result-replay"]');
-    expect(calls('watchReplay')[0]!.args).toEqual([0]);
+    expect(m.q('[data-testid="result-replay"]')).toBeNull();
     m.click('[data-testid="result-next"]');
     expect(calls('prepareMatch')[0]!.args[0]).toEqual({ mode: 'ladder', format: 'standard' });
     expect(m.router.stack.value.map((e) => e.route.id)).toEqual(['home', 'vs']);
@@ -1202,15 +1238,20 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
     expect(m.q('[data-testid="deck-hint"]')).toBeNull();
   });
 
-  it('the deck hint counts as seen once it has shown in full (5 s), like the other first-seen captions', () => {
+  it('the deck hint shows for 5 s on at most three visits, unless a deck switch ends it sooner (item 61)', () => {
     vi.useFakeTimers();
-    m = mount({ save: midGameSave(content), routes: [{ id: 'home' }, { id: 'warPlan', age: 'stone' }] });
-    expect(m.q('[data-testid="deck-hint"]')).not.toBeNull();
-    flush(() => vi.advanceTimersByTime(4900));
-    expect(m.save.value.flags['ui-seen.decks']).toBeUndefined();
-    flush(() => vi.advanceTimersByTime(200));
+    let save = midGameSave(content);
+    for (let visit = 1; visit <= 3; visit++) {
+      m = mount({ save, routes: [{ id: 'home' }, { id: 'warPlan', age: 'stone' }] });
+      expect(m.q('[data-testid="deck-hint"]'), `visit ${visit}`).not.toBeNull();
+      flush(() => vi.advanceTimersByTime(5100));
+      expect(m.q('[data-testid="deck-hint"]')).toBeNull();
+      expect(m.save.value.flags['ui-seen.decks']).toBeUndefined();
+      save = m.save.value;
+      m.unmount();
+    }
+    m = mount({ save, routes: [{ id: 'home' }, { id: 'warPlan', age: 'stone' }] });
     expect(m.q('[data-testid="deck-hint"]')).toBeNull();
-    expect(m.save.value.flags['ui-seen.decks']).toBe(true);
   });
 
   it('no deck switch before the onboarding is done', () => {

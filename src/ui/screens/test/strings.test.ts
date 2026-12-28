@@ -78,6 +78,28 @@ describe('ui.en.json', () => {
       'ui.capsules.sundialNone',
       'ui.quest.queueInfo',
       'ui.settings.gameplay',
+      // Item 61 P2: the "Choose a battle" screen, the plate's stepper and the Skirmish speed row went; the orchestrator
+      // deletes these once, after the last item 61 merge (docs/reports/cloud-item61-p2.md).
+      'ui.hub.difficulty',
+      'ui.hub.easier',
+      'ui.hub.harder',
+      'ui.mode.conquest.open',
+      'ui.mode.conquest.rules',
+      'ui.mode.conquest.title',
+      'ui.mode.daily.bankReady',
+      'ui.mode.daily.rules',
+      'ui.mode.daily.wonToday',
+      'ui.mode.ladder.help',
+      'ui.mode.ladder.winPays',
+      'ui.mode.quick.help',
+      'ui.mode.quick.title',
+      'ui.mode.skirmish.help',
+      'ui.mode.skirmish.setup',
+      'ui.mode.speed',
+      'ui.mode.start',
+      'ui.mode.title',
+      // Item 61 P3b: Watch replay left the Result bar; the orchestrator removes the key after the last merge.
+      'ui.result.replay',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);
