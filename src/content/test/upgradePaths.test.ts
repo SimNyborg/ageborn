@@ -93,7 +93,7 @@ describe('upgradePaths overlay', () => {
     expect(shift).toBe(-30_000);
     let moved = 0;
     for (const [id, f] of Object.entries(content.formats)) {
-      const g = p.formats[id as keyof typeof p.formats];
+      const g = p.formats[id as keyof typeof p.formats]!;
       if (f.kind !== 'full') {
         expect(g).toBe(f);
         continue;
@@ -106,9 +106,10 @@ describe('upgradePaths overlay', () => {
       expect(g.escalation?.map((e) => e.crumbleBpPerSec)).toEqual(f.escalation?.map((e) => e.crumbleBpPerSec));
     }
     expect(moved).toBeGreaterThanOrEqual(1);
-    expect(p.formats.full.overdriveMs).toBe(690_000);
-    expect(p.formats.full.siegeMs).toBe(840_000);
-    expect(content.formats.full.siegeMs).toBe(870_000);
-    expect(Object.isFrozen(p.formats.full)).toBe(true);
+    const full = p.formats.full;
+    expect(full?.overdriveMs).toBe(690_000);
+    expect(full?.siegeMs).toBe(840_000);
+    expect(content.formats.full?.siegeMs).toBe(870_000);
+    expect(Object.isFrozen(full)).toBe(true);
   });
 });
