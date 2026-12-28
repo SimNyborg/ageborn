@@ -433,10 +433,12 @@ def _gold_sluice(f):
         g.capsule((p1[0] + 1.8, -3.4, 31.0), (p1[0] + 3.2, -3.4, 25.4), 1.9, 1.6)
         f.add(g, S_WATER, "idle", i, i, outline=0.3)
         g = Geo()             # the spray: droplets thrown up and out, a different burst each frame
-        for k in range(4):
-            ph = (i + k * 3) % IDLE_FRAMES
-            r = 1.0 + 0.25 * (ph % 3)
-            g.blob((p1[0] + 0.5 + k * 1.8, -6.6 - k * 0.4, 26.0 + ph * 0.9), (r, r * 0.9, r * 0.9), p=2.0)
+        for k in range(6):
+            ph = (i + k * 2) % IDLE_FRAMES
+            r = 1.2 + 0.4 * (ph % 3)
+            g.blob((p1[0] - 2.0 + k * 1.9, -6.8 - k * 0.4, 25.0 + ph * 1.6), (r, r * 0.9, r * 0.9), p=2.0)
+        sw = (1.0, 0.6, 0.3, 0.8, 0.5, 0.2)[i]   # the splash crown where the fall lands, swelling and sinking
+        g.blob((p1[0] + 2.6, -6.0, 24.0 + sw), (3.4 + 2.2 * sw, 1.4, 1.2 + 1.6 * sw), p=2.0)
         g.capsule((p1[0] + 2.4, -4.0, 30.6 - (i % 3) * 1.2), (p1[0] + 2.8, -4.0, 28.0 - (i % 3) * 1.2), 0.7)
         f.add(g, S_WATER_LT, "idle", i, i, outline=0.25)
         c = _flume_pts(0.12 + 0.13 * i)   # a fleck of gold riding the water
@@ -1252,11 +1254,11 @@ def _assay_house(f):
     rows = [(4, 0), (3, 1), (3, 0), (2, 1), (2, 0), (1, 1)]
     for layer, (n, cross) in enumerate(rows):
         for k in range(n):
-            off = (k - (n - 1) / 2.0) * 3.8
+            off = (k - (n - 1) / 2.0) * 4.2
             if cross == 0:
-                ing.append(((tx + off, ty, 9.0 + layer * 2.0), (1.5, 3.4, 0.95)))
+                ing.append(((tx + off, ty, 9.2 + layer * 2.5), (1.8, 3.9, 1.2)))
             else:
-                ing.append(((tx, ty + off * 0.6, 9.0 + layer * 2.0), (3.6, 1.2, 0.95)))
+                ing.append(((tx, ty + off * 0.6, 9.2 + layer * 2.5), (4.1, 1.4, 1.2)))
     counts = [0, 4, 8, 12, 15]
     for i in range(1, HEAP_FRAMES):
         g = Geo()
@@ -2182,7 +2184,7 @@ def _ore_crane(f):
         k_ = (1.0, 0.8, 0.45, 0.2, 0.45, 0.8)[i]
         g = Geo()
         for a_, b_ in veins:
-            g.capsule(a_, b_, 0.6 + 0.6 * k_)
+            g.capsule(a_, b_, 0.55 + 0.95 * k_)
         if k_ > 0.6:
             f.add(g, None, "idle", i, i, glow=_lerp_hex(C_VEIN, C_VEIN_HI, k_ - 0.6), outline=0)
         else:
@@ -2190,7 +2192,7 @@ def _ore_crane(f):
         if i == 0:
             g = Geo()
             for a_, _b in veins[::3]:
-                g.sphere((a_[0], a_[1] - 0.6, a_[2]), 1.2, cuts=1)
+                g.sphere((a_[0], a_[1] - 0.6, a_[2]), 1.6, cuts=1)
             f.add(g, None, "idle", i, i, glow=C_VEIN_HI, outline=0)
 
     # -- the heap: gold ore hovering in a gravity cradle (a void disc with a mint ring) on the lane-front corner
@@ -2213,7 +2215,7 @@ def _ore_crane(f):
         g = Geo()
         for c, r, k in lumps[:counts[i]]:
             rock(g, c, (r * 1.1, r, r * 0.9), seed=460 + k, jag=0.22, p=2.2, cuts=3)
-        f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.4)
+        f.add(g, GOLD, "heap", i, i, outline=0.4)
 
     # -- the shutter: star-white shield petals folded down over the drill and comet's crown
     f.add(Geo().blob((cx, cy - 2.0, cz + 8.0), (15.0, 12.0, 13.0), p=2.6, taper=(1.0, 0.7)), C_STAR_DK, "shutter", 0,

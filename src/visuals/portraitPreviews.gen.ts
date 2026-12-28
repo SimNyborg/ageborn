@@ -26,8 +26,8 @@ export interface PortraitPreviewSheet {
 }
 
 export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
-  base: "art/previews/portraits.7069c53265.webp",
-  team: "art/previews/portraits_team.7069c53265.webp",
+  base: "art/previews/portraits.892cc37277.webp",
+  team: "art/previews/portraits_team.892cc37277.webp",
   width: 832,
   height: 1196,
   cell: 48,
@@ -42,7 +42,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/forts/bronze/pyrgos_tower.portrait": [5, "e0829c009e1e"],
     "art/forts/bronze/slinger_camp.portrait": [6, "0a94e4319204"],
     "art/forts/cosmic/ion_spire.portrait": [7, "f6a36e6d900c"],
-    "art/forts/cosmic/ore_crane.portrait": [8, "4c155ac1b3f0"],
+    "art/forts/cosmic/ore_crane.portrait": [8, "f10ce83b130a"],
     "art/forts/cosmic/star_bulwark.portrait": [9, "96413ab57ac2"],
     "art/forts/cosmic/stardust_snare.portrait": [10, "0bb9e4dc7fa1"],
     "art/forts/cosmic/void_mine.portrait": [11, "34059f2da7a0"],
@@ -55,7 +55,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/forts/future/mech_bay.portrait": [18, "bcc401cef2fe"],
     "art/forts/future/sentry_pylon.portrait": [19, "1e4789fd65de"],
     "art/forts/future/skyguard_pylon.portrait": [20, "05abdb248451"],
-    "art/forts/gunpowder/assay_house.portrait": [21, "61f370d8d1af"],
+    "art/forts/gunpowder/assay_house.portrait": [21, "ff09d6a31245"],
     "art/forts/gunpowder/cavalry_picket.portrait": [22, "075682f8a70a"],
     "art/forts/gunpowder/fougasse.portrait": [23, "c754ab526bf5"],
     "art/forts/gunpowder/gabion_wall.portrait": [24, "88d77aaca421"],
@@ -84,7 +84,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/forts/modern/sandbag_bunker.portrait": [47, "efc65c0e951b"],
     "art/forts/modern/wire_snare.portrait": [48, "472291cd20fa"],
     "art/forts/stone/bone_watchtower.portrait": [49, "d678201c7af9"],
-    "art/forts/stone/gold_sluice.portrait": [50, "bee99d1c6fcb"],
+    "art/forts/stone/gold_sluice.portrait": [50, "f4c813236b10"],
     "art/forts/stone/palisade.portrait": [51, "ffccf03a6f93"],
     "art/forts/stone/sling_perch.portrait": [52, "f3eefed6ede6"],
     "art/forts/stone/spike_pit.portrait": [53, "203d426e1d18"],
