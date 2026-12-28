@@ -220,8 +220,8 @@ export function baitJitter(seed: number): { behindLu: number; everyMs: number } 
  * {@link BAIT_BEHIND_LU} behind it on the tick of `second`'s trigger: the line's first swing in the bait arm
  * (`baitFirst`; the first cut, with the cut live), the Heavy's first engagement in the plain arm. The Heavy always starts at full run-up.
  */
-export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitFirst: boolean, seed: number): LaneSetup {
-  const j = baitJitter(seed);
+export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitFirst: boolean, seed: number, behindLu?: number): LaneSetup {
+  const j = { ...baitJitter(seed), ...(behindLu !== undefined ? { behindLu } : {}) };
   const first: LaneGroup = { card: baitFirst ? bait : heavy, count: 1, p: CHARGE_START_P, when: 'held', charged: !baitFirst };
   const second: LaneGroup = { card: baitFirst ? heavy : bait, count: 1, p: CHARGE_START_P, when: baitFirst ? 'met' : { engaged: 0 }, behind: { group: 0, lu: j.behindLu }, charged: baitFirst };
   return {
@@ -233,6 +233,37 @@ export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitF
 }
 
 /** The bait check on `content` (with the cut) and on its `draw.off` variant (the control); null without a First Cut troop. */
+/** The number of distinct values among an arm's per-seed scores (push 36's review, finding 3: 20 seeds gave 5). Pure. */
+export function distinctScores(arm: Pick<BaitArm, 'scores'>): number {
+  return new Set(arm.scores).size;
+}
+
+/** The bait window's step and seeds (ruling 3 on push 36's review). */
+export const BAIT_WINDOW_STEP_LU = 50;
+export const BAIT_WINDOW_SEEDS = 5;
+/** Where the bait window's search starts, and the farthest it looks (lu behind the bait). */
+export const BAIT_WINDOW_FROM_LU = 150;
+export const BAIT_WINDOW_MAX_LU = 1500;
+
+/**
+ * The bait window (reported): the largest `behind`, in {@link BAIT_WINDOW_STEP_LU} steps from {@link BAIT_WINDOW_FROM_LU},
+ * at which the bait arm still passes the tell (the charge swing unspoiled in every one of {@link BAIT_WINDOW_SEEDS}
+ * seeds, the line's cadence still jittered by seed). The search stops at the first step that fails; when the first
+ * step fails it returns `BAIT_WINDOW_FROM_LU - BAIT_WINDOW_STEP_LU`. Null without a First Cut troop.
+ */
+export function baitWindow(content: CompiledContent, seeds: number = BAIT_WINDOW_SEEDS): number | null {
+  const cards = baitCards(content);
+  if (!cards) return null;
+  const { samurai, bait, heavy } = cards;
+  let last = BAIT_WINDOW_FROM_LU - BAIT_WINDOW_STEP_LU;
+  for (let lu = BAIT_WINDOW_FROM_LU; lu <= BAIT_WINDOW_MAX_LU; lu += BAIT_WINDOW_STEP_LU) {
+    const arm = baitArmOf(Array.from({ length: seeds }, (_, k) => runLane(content, baitArmSetup(samurai.id, bait.id, heavy.id, true, 1 + k, lu))));
+    if (arm.chargeRuns < seeds || arm.unspoiledRuns < seeds) break;
+    last = lu;
+  }
+  return last;
+}
+
 export function baitCheck(content: CompiledContent, seeds: number = BAIT_SEEDS): BaitCheck | null {
   const cards = baitCards(content);
   if (!cards) return null;

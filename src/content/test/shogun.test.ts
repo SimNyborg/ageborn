@@ -61,6 +61,12 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     expect(contentFor({ signatures: 2 }).hash).toBe('30643b66');
     expect(merged2.hash).toBe('49d39cb0');
     expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('e5483d3d');
+    // the drop 3 and merged drop 3 builds, and the builds with the age (push 36's review, ruling 4); the content hash
+    // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
+    expect(contentFor({ signatures: 3 }).hash).toBe('5cd5e2f4');
+    expect(contentFor({ signatures: 3, merge15: true }).hash).toBe('0157082c');
+    expect(s2.hash).toBe('070ecbec');
+    expect(s3.hash).toBe('e0d234fc');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 
@@ -278,6 +284,35 @@ describe('the War Path region (7.2)', () => {
     expect(r?.sides).toEqual(['wp.shogun.s1', 'wp.shogun.s2']);
     expect(w.regions.at(-1)?.chapters?.map((c) => c.id)).toEqual(['future', 'cosmic']);
     expect(w.order).toHaveLength(merged2.warPath.order.length + 10);
+  });
+
+  it('leaves every other region as the merged build has it, and every other level but the windows the age shifts (push 36\'s review, ruling 4)', () => {
+    for (const [withAge, base] of [[s2, merged2], [s3, contentFor({ signatures: 3, merge15: true })]] as const) {
+      const wa = withAge.warPath;
+      const wb = base.warPath;
+      for (const r of wb.regions) expect(wa.regions.find((x) => x.age === r.age), r.age).toEqual(r);
+      // the regions after the age play windows one age later in the order with it (its neighbour's shift, 1.3)
+      const order = wa.regions.map((x) => x.age);
+      const shifted = (f: string): string => {
+        const [kind, start] = f.split('.') as [string, string];
+        return `${kind}.${order[order.indexOf(start as (typeof order)[number]) + 1]}`;
+      };
+      const after = new Set(order.slice(order.indexOf(SHOGUN) + 1));
+      let moved = 0;
+      for (const [id, l] of Object.entries(wb.levels)) {
+        const m = wa.levels[id];
+        expect(m, id).toBeDefined();
+        if (!m) continue;
+        expect({ ...m, format: l.format }, id).toEqual(l);
+        if (m.format !== l.format) {
+          moved += 1;
+          expect(after.has(m.region), id).toBe(true);
+          expect(m.format, id).toBe(shifted(l.format));
+        }
+      }
+      expect(moved).toBe(13);
+      expect(wa.levels['wp.shogun.l10']?.botLevel).toBe(4);
+    }
   });
 
   it('plays 7.2\'s Generals, windows and rewards', () => {
