@@ -167,3 +167,12 @@ Room above the pool's edge after round 2, in px (Chromium; first row / first row
 Screenshot: `docs/reports/cloud-short-phones/army-warn-844x340-round2.jpg` (three cards at 3x: the bar over the foot,
 the level above it, "Hunting Wolves" stepped down, "Mammoth Matri…" ellipsized).
 
+Verification (round 2):
+
+- `npm run typecheck`, `npm run lint`: clean. `npx vitest run src/ui src/app tests/integrity`: 182 files, 2062 tests
+  passed (2 skipped).
+- Playwright, Chromium: `short-phones` (20), `ui-budget`, `overlap`, `simple-army`, `simple-customize`, `army`,
+  `forts`, `customize`, `album`: 459 passed. `ui-budget` lists the 10.56 px names in Army's backlog (question 3).
+- After merging `origin/main-ipy06f` (431 files, none of mine): typecheck, lint and `npm run build` clean; the whole
+  vitest suite 630 files, 12098 tests passed (3 skipped); `short-phones` and `simple-army` 33 passed again.
+- WebKit: still not installed here; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
