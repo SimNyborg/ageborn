@@ -287,3 +287,39 @@ Nits:
    level 1 inside 900 frames. I judged them on the sheets only.
 
 Evidence: `docs/reviews/rev-motion/b45-pB-*.jpg` (six files, 0.7 MB).
+
+## motion-b45 R5-MARKS push C (f0db059a) (REV-MOTION): PASS
+
+The level-mark roots of the ten troops on the p3-marks follow-up list, N5 (the Amazon Rider) and the Belly Bowman are
+moved onto the body. Reviewed at the report head 0cec71cc.
+
+- Scope. Twelve unit scripts, five `public/art/marks/*.json` files, the scenario file, the report and its evidence.
+  No sheet and no `src` file is in the diff, so no pixel, clip meta or timing can change.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity` (with `levelMarksStale`): 155 files,
+  5632 pass, 1 skipped. Merges cleanly into main-ipy06f.
+- `seat4.py` is a handoff scratch tool and is not in the repository, so I could not rerun the measurement over the
+  six ages. I checked the result at game scale instead.
+- Game scale, with the dev switch (`?dev=1&marks=1`) and every troop at level 10, on both sides. The `r5c_*`
+  scenarios over four moments from frame 60 to 240, which cover walk, idle and attack, at 844x390 and 1280x720
+  (`b45-pC-marks-L10-844.jpg`, `b45-pC-marks-L10-1280.jpg`). A zoomed crop is in `b45-pC-marks-zoom-844.jpg`.
+  Every mark sits on its troop and moves with it, and none floats beside the body:
+  - the Grand Marshal's plume on the horse's head;
+  - the Minotaur's leaves on the crown, clear of the eyes and muzzle;
+  - the Amazon Rider's crest on the horse's head;
+  - the Scorpion's crest on the housing and its ribbon on the bow arm;
+  - the Belly Bowman's crest on his torso;
+  - the Belfry's marks on its front planks below the crew, in view;
+  - the Lindworm's crest on its neck;
+  - the foliage on the Bulldozer's seat back and the Behemoth's turret;
+  - the Stone troops' marks on their heads.
+  They read as worn. They do not read as stickers.
+- The Bronze Colossus's ribbons, 1.53 lu off on two die frames, are acceptable. They sit on a falling body for two
+  frames, and the closer point fails the visibility floor.
+- Can the Stone level marks switch on? As far as placement goes, yes. Stone's two follow-up troops, the Boulder
+  Hurler and the Herbalist, are on the body. No level-mark sound or visual is still tagged `placeholder`, so the
+  release test would not block. Note that `LEVEL_MARKS_LIVE` is one switch for every age, not one per age. Turning
+  it on releases all six ages at once, and the brief leaves that to the owner's look.
+
+No nits.
+
+Evidence: `docs/reviews/rev-motion/b45-pC-*.jpg` (three files).
