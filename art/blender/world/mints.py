@@ -1844,8 +1844,8 @@ F_HOLO = "#9FF5D8"
 F_EARTH = "#8C8A86"
 F_PAD = "#6E7380"
 
-POD_C = (-16.0, 4.0)
-BAY_X0, BAY_X1, BAY_Y, BAY_TOP = 2.0, 24.0, -4.0, 16.0
+POD_C = (12.0, 4.0)
+BAY_X0, BAY_X1, BAY_Y, BAY_TOP = -31.0, -9.0, -4.0, 16.0
 
 
 def _hex_pts(cx, cz, r, rot=0.0):
@@ -1854,38 +1854,36 @@ def _hex_pts(cx, cz, r, rot=0.0):
 
 
 def _gold_printer(f):
-    f.add(Geo().blob((0, 0, 0), (42, 18, 2.2), p=2.6), F_EARTH, "body", 0, 3)
-    f.add(Geo().blob((0, 0, 0), (43, 19, 2.0), p=2.6), F_EARTH, "rubble")
+    f.add(Geo().blob((-2, 0, 0), (35, 18, 2.2), p=2.6), F_EARTH, "body", 0, 3)
+    f.add(Geo().blob((-2, 0, 0), (36, 19, 2.0), p=2.6), F_EARTH, "rubble")
     # a hex landing pad under it all
-    f.add(Geo().lathe([(0.01, 0), (24.0, 0), (24.0, 1.4), (0.01, 1.4)], (-8.0, 2.0, 1.4), None, segs=6,
-                      squash=(1.4, 0.8)), F_PAD, "body", 0, 3, outline=0.4)
+    f.add(Geo().lathe([(0.01, 0), (24.0, 0), (24.0, 1.4), (0.01, 1.4)], (-2.0, 2.0, 1.4), None, segs=6,
+                      squash=(1.25, 0.8)), F_PAD, "body", 0, 3, outline=0.4)
     # the pod: a charcoal plinth, a white shell with a domed top, a team band, a visor slot glowing mint
     px, py = POD_C
-    f.add(Geo().lathe([(0.01, 0), (15.6, 0), (16.0, 1.0), (15.0, 5.0), (0.01, 5.0)], (px, py, 2.0), None, segs=32),
+    f.add(Geo().lathe([(0.01, 0), (13.6, 0), (14.0, 1.0), (13.0, 5.0), (0.01, 5.0)], (px, py, 2.0), None, segs=32),
           F_CHAR, "body", 0, 3)
 
     def shell(fallen):
         if fallen:
             return None, None
-        return Geo().lathe([(0.01, 0), (14.4, 0), (15.0, 4.0), (15.0, 26.0), (13.8, 34.0), (10.0, 40.0), (5.0, 43.0),
-                            (0.01, 43.6)], (px, py, 6.0), None, segs=36), F_WHITE
+        return Geo().lathe([(0.01, 0), (12.4, 0), (13.0, 4.0), (13.0, 34.0), (12.0, 42.0), (8.8, 48.0), (4.4, 51.0),
+                            (0.01, 51.6)], (px, py, 6.0), None, segs=36), F_WHITE
     f.breakable(shell, 2)
-    f.add(Geo().lathe([(0.01, 0), (14.0, 0), (14.0, 20.0), (9.0, 24.0), (0.01, 24.0)], (px, py, 6.0), None, segs=32),
+    f.add(Geo().lathe([(0.01, 0), (12.0, 0), (12.0, 20.0), (8.0, 24.0), (0.01, 24.0)], (px, py, 6.0), None, segs=32),
           F_WHITE_DK, "body", 2, 3)
-    f.add(Geo().lathe([(15.1, 0), (15.5, 0.4), (15.5, 4.2), (15.1, 4.6)], (px, py, 26.0), None, segs=36), None, "body",
+    f.add(Geo().lathe([(13.1, 0), (13.6, 0.4), (13.6, 5.6), (13.1, 6.0)], (px, py, 31.0), None, segs=36), None, "body",
           0, 1, team=True, outline=0.5)
-    f.add(Geo().slab(_hex_pts(px - 2.0, 28.3, 1.8, 30.0), py - 15.6, 0.6), F_WHITE, "body", 0, 1, outline=0.3)
-    f.add(Geo().blob((px - 2.0, py - 14.2, 16.0), (7.0, 1.6, 3.0), p=4.0, rot=(0, 0, 10)), F_VISOR, "body", 0, 2,
+    f.add(Geo().slab(_hex_pts(px - 4.0, 34.0, 2.6, 30.0), py - 13.0, 0.6), GOLD, "body", 0, 1, finish="metal",
+          outline=0.3)
+    f.add(Geo().blob((px - 4.0, py - 12.0, 26.0), (6.0, 1.6, 2.6), p=4.0, rot=(0, 0, -12)), F_VISOR, "body", 0, 2,
           outline=0.5)
-    f.add(Geo().blob((px - 2.0, py - 15.2, 16.0), (5.6, 0.6, 1.0), p=3.0, rot=(0, 0, 10)), None, "body", 0, 2,
+    f.add(Geo().blob((px - 4.0, py - 13.0, 26.0), (4.6, 0.6, 0.9), p=3.0, rot=(0, 0, -12)), None, "body", 0, 2,
           glow=F_MINT, outline=0)
     g = Geo()                 # panel seams
-    for z in (10.0, 22.0):
-        g.lathe([(15.05, 0), (15.25, 0.15), (15.05, 0.3)], (px, py, z), None, segs=36)
+    for z in (10.0, 24.0):
+        g.lathe([(13.05, 0), (13.25, 0.15), (13.05, 0.3)], (px, py, z), None, segs=36)
     f.add(g, F_TRIM, "body", 0, 1, outline=0)
-    f.add(Geo().capsule((px + 4.0, py + 2.0, 48.0), (px + 4.0, py + 2.0, 56.0), 0.6)
-          .sphere((px + 4.0, py + 2.0, 56.6), 1.2, cuts=2), F_TRIM, "body", 0, 0, finish="metal", outline=0.35)
-    f.add(Geo().sphere((px + 4.0, py + 2.0, 56.6), 0.8, cuts=2), None, "body", 0, 0, glow=F_MINT, outline=0)
     # the print bay on the lane side: a white housing, a dark bed recess, the gantry rails
     bx0, bx1, by = BAY_X0, BAY_X1, BAY_Y
 
@@ -1898,11 +1896,8 @@ def _gold_printer(f):
     f.breakable(bay, 3)
     f.add(Geo().blob(((bx0 + bx1) / 2 + 1.0, by - 3.2, 8.4), ((bx1 - bx0) / 2 - 3.0, 0.8, 4.6), p=5.0), F_VISOR,
           "body", 0, 2)
-    f.add(Geo().blob((bx1 + 0.4, by + 2.0, 7.0), (0.8, 6.4, 3.0), p=5.0), F_VISOR, "body", 0, 2)
-    f.add(Geo().blob((bx1 + 0.8, by + 9.0, 13.0), (0.6, 2.6, 2.6), p=4.0), None, "body", 0, 2, team=True,
-          outline=0.4)
-    f.add(Geo().lathe([(0.01, 0), (1.5, 0), (1.5, 0.4), (0.01, 0.4)], (bx1 + 1.3, by + 9.0, 13.0),
-                      (bx1 + 2.3, by + 9.0, 13.0), segs=6), F_WHITE, "body", 0, 2, outline=0.2)
+    f.add(Geo().blob(((bx0 + bx1) / 2, by - 3.2, 15.0), ((bx1 - bx0) / 2 - 1.0, 0.7, 0.9), p=5.0), None, "body", 0,
+          2, team=True, outline=0.35)
     f.add(Geo().blob(((bx0 + bx1) / 2, by + 6.0, BAY_TOP + 1.2), ((bx1 - bx0) / 2 + 0.6, 9.6, 1.0), p=6.0), F_CHAR_LT,
           "body", 0, 2)
     g = Geo()                 # warning chevrons on the bay lip
@@ -1911,14 +1906,12 @@ def _gold_printer(f):
         g.slab([(x, 2.4), (x + 1.6, 2.4), (x + 3.0, 4.4), (x + 1.4, 4.4)], by - 3.2, 0.4)
     f.add(g, F_CHAR, "body", 0, 2, outline=0)
     # power conduits from pod to bay, a charging post, a cargo crate
-    f.add(Geo().capsule((px + 14.0, py - 2.0, 4.0), (bx0 + 1.0, by + 4.0, 4.0), 1.3), F_GUN, "body", 0, 3,
+    f.add(Geo().capsule((px - 12.0, py + 2.0, 4.0), (bx1 - 1.0, by + 8.0, 4.0), 1.3), F_GUN, "body", 0, 3,
           outline=0.4)
-    f.add(Geo().blob((-40.0, -8.0, 4.0), (3.6, 3.6, 4.0), p=6.0), F_WHITE_DK, "body", 0, 3, outline=0.45)
-    f.add(Geo().blob((-40.0, -11.8, 5.0), (2.4, 0.3, 0.6), p=3.0), None, "body", 0, 3, team=True, outline=0.2)
     # rubble
     g = Geo()
-    for k in range(8):
-        g.blob((-36 + k * 7.0, -4 + (k % 3) * 5, 2.4), (4.0, 3.0, 1.6), p=3.0, rot=(0, 20 * (k % 3) - 20, 25 * k))
+    for k in range(7):
+        g.blob((-32 + k * 7.0, -4 + (k % 3) * 5, 2.4), (4.0, 3.0, 1.6), p=3.0, rot=(0, 20 * (k % 3) - 20, 25 * k))
     f.add(g, F_WHITE, "rubble")
     f.add(Geo().blob((-14, 6, 2.4), (10, 8, 2.4), p=4.0), F_CHAR, "rubble")
     f.add(Geo().blob((4, -12, 1.2), (5, 3, 0.6), p=3.0), None, "rubble", team=True)
@@ -1926,26 +1919,28 @@ def _gold_printer(f):
     for k in range(5):
         g.sphere((-24 + k * 9, -10 + (k % 2) * 6, 1.4), 0.7, cuts=1)
     f.add(g, None, "rubble", glow=F_MINT, outline=0)
-    scaffold(f, -36, 28, -14, 18, 50, wood=F_TRIM, rope=F_CHAR_LT, levels=3)
+    scaffold(f, -33, 28, -14, 18, 58, wood=F_TRIM, rope=F_CHAR_LT, levels=3)
 
     # -- the work part: the gantry nozzle crossing the bed ("nozzle") and the tray with its chip ("tray")
     noz = f.pivot("work", "nozzle", (bx0 + 6.0, by - 2.0, 14.0))
     f.add(Geo().capsule((bx0 + 1.0, by - 3.6, 14.6), (bx1 - 1.0, by - 3.6, 14.6), 0.7), F_TRIM, "work", 0,
           WORK_FRAMES - 1, finish="metal", outline=0.35)
-    f.on(noz, Geo().blob((bx0 + 6.0, by - 3.6, 13.6), (1.8, 1.4, 1.8), p=4.0), F_WHITE_DK, outline=0.35)
-    f.on(noz, Geo().capsule((bx0 + 6.0, by - 3.6, 11.8), (bx0 + 6.0, by - 3.6, 10.2), 0.6, 0.2), F_CHAR, outline=0.3)
-    f.on(noz, Geo().sphere((bx0 + 6.0, by - 3.6, 9.6), 0.55, cuts=1), None, glow=F_MINT_CORE, outline=0)
-    tray = f.pivot("work", "tray", (bx1 - 4.0, by + 2.0, 5.0))
+    f.on(noz, Geo().blob((bx0 + 6.0, by - 3.8, 14.0), (2.8, 1.8, 2.4), p=4.0), F_WHITE_DK, outline=0.35)
+    f.on(noz, Geo().blob((bx0 + 6.0, by - 5.6, 14.4), (1.8, 0.3, 0.6), p=3.0), None, team=True, outline=0.2)
+    f.on(noz, Geo().capsule((bx0 + 6.0, by - 3.8, 11.6), (bx0 + 6.0, by - 3.8, 9.6), 0.8, 0.3), F_CHAR, outline=0.3)
+    f.on(noz, Geo().blob((bx0 + 6.0, by - 3.8, 7.4), (0.6, 0.6, 2.2), p=2.0), None, glow=F_MINT_CORE, outline=0)
+    mx = (bx0 + bx1) / 2 + 1.0
+    tray = f.pivot("work", "tray", (mx, by + 2.0, 5.0))
     g = Geo()
-    box(g, (bx1 - 5.0, by + 1.0, 5.0), (6.0, 4.6, 0.8), p=5.0)
+    box(g, (mx, by + 1.0, 5.0), (6.4, 4.6, 0.8), p=5.0)
     f.on(tray, g, F_CHAR_LT)
-    f.on(tray, Geo().blob((bx1 - 5.0, by - 3.5, 5.0), (6.2, 0.5, 1.0), p=5.0), F_MINT, outline=0.3)
-    f.on(tray, Geo().slab(_hex_pts(bx1 - 4.0, 8.2, 2.4, 30.0), by - 1.0, 1.0), GOLD, finish="metal", outline=0.4)
+    f.on(tray, Geo().blob((mx, by - 3.5, 5.0), (6.6, 0.5, 1.0), p=5.0), F_MINT, outline=0.3)
+    f.on(tray, Geo().blob((mx, by + 0.4, 6.6), (3.4, 3.0, 0.9), p=1.0), GOLD, finish="metal", outline=0.4)
 
     # -- the idle loop: a mint scan ring riding up and down the pod
     for i in range(IDLE_FRAMES):
-        z = 10.0 + (0, 6, 12, 18, 12, 6)[i] * 1.2
-        rr = 15.6 if z < 32 else 14.0
+        z = 10.0 + (0, 6, 12, 18, 12, 6)[i] * 1.4
+        rr = 13.6 if z < 40 else 12.4
         g = Geo()
         n = 16                # the camera half only (the pod hides the back half; the layer draws over the body)
         for k in range(n):
@@ -1955,27 +1950,27 @@ def _gold_printer(f):
                       (px + (rr + 0.4) * math.cos(a1), py + (rr + 0.4) * math.sin(a1), z), 0.6)
         f.add(g, None, "idle", i, i, glow=F_HOLO, outline=0.25)
 
-    # -- the heap: printed hex chips stacking in a white dispenser rack (front left of the bay)
-    hx, hy = 10.0, -16.0
+    # -- the heap: printed hex chips stacking in a white dispenser rack on the lane-front corner
+    hx, hy = 23.0, -13.0
     g = Geo()
-    box(g, (hx, hy, 1.4), (5.4, 3.6, 1.4), p=6.0)
-    box(g, (hx, hy + 2.8, 9.0), (5.4, 0.8, 9.0), p=6.0)
+    box(g, (hx, hy, 1.4), (8.2, 4.0, 1.4), p=6.0)
+    box(g, (hx, hy + 3.2, 10.0), (8.2, 0.8, 10.0), p=6.0)
     f.add(g, F_WHITE, "heap", 0, HEAP_FRAMES - 1)
     g = Geo()
-    for dx in (-5.0, 5.0):
-        g.capsule((hx + dx, hy - 2.4, 2.4), (hx + dx, hy - 2.4, 17.6), 0.5)
-    g.capsule((hx - 5.0, hy - 2.4, 17.6), (hx + 5.0, hy - 2.4, 17.6), 0.5)
+    for dx in (-7.8, 7.8):
+        g.capsule((hx + dx, hy - 2.8, 2.4), (hx + dx, hy - 2.8, 19.6), 0.55)
+    g.capsule((hx - 7.8, hy - 2.8, 19.6), (hx + 7.8, hy - 2.8, 19.6), 0.55)
     f.add(g, F_TRIM, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.3)
-    f.add(Geo().blob((hx, hy + 1.8, 17.0), (3.0, 0.3, 0.5), p=3.0), None, "heap", 0, HEAP_FRAMES - 1, glow=F_MINT,
+    f.add(Geo().blob((hx, hy + 2.2, 19.0), (4.0, 0.3, 0.6), p=3.0), None, "heap", 0, HEAP_FRAMES - 1, glow=F_MINT,
           outline=0)
-    counts = [0, 3, 6, 10, 14]
+    counts = [0, 4, 9, 14, 21]
     for i in range(1, HEAP_FRAMES):
         g = Geo()
         for k in range(counts[i]):
-            col, row = k % 2, k // 2
-            cx = hx - 2.0 + col * 4.0
-            cz = 3.4 + row * 2.0
-            g.lathe([(0.01, 0), (1.9, 0), (1.9, 1.5), (0.01, 1.5)], (cx, hy, cz), None, segs=6)
+            col, row = k % 3, k // 3
+            cx = hx - 5.0 + col * 5.0
+            cz = 3.0 + row * 2.3
+            g.lathe([(0.01, 0), (2.5, 0), (2.5, 1.8), (0.01, 1.8)], (cx, hy - 0.4, cz), None, segs=6)
         f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.35)
 
     # -- the shutter: the bay's white blast panel down over the bed
@@ -1985,15 +1980,17 @@ def _gold_printer(f):
 
 
 def _printer_work():
-    noz = [0.0, 4.0, 8.0, 12.0, 6.0]
-    tray = [0.0, 0.0, 0.0, 0.6, 7.0]
-    return [{"nozzle": {"x": a}, "tray": {"x": b}} for a, b in zip(noz, tray)]
+    noz = [0.0, 3.0, 7.0, 11.0, 4.0]
+    tray = [0.0, 0.0, 0.0, 0.8, 9.0]
+    return [{"nozzle": {"x": a}, "tray": {"y": -b}} for a, b in zip(noz, tray)]
 
 
 GOLD_PRINTER = make_mint(
     "gold_printer", "Gold Printer", "future", _gold_printer, canvas=(300, 250), feet=(150, 216), height=88,
     hit=(0, 30), material="metal", foot=30.0, work_poses=_printer_work(), idle_ms=150,
-    coin=(BAY_X1 + 3.0, BAY_Y - 2.0, 9.0), glow=((POD_C[0] - 2.0, POD_C[1] - 15.0, 16.0), 10.0), yaw=-22.0)
+    coin=((BAY_X0 + BAY_X1) / 2 + 1.0, BAY_Y - 14.0, 9.0), glow=((POD_C[0] - 4.0, POD_C[1] - 13.0, 26.0), 9.0), yaw=-22.0,
+    flag=(POD_C[0] + 4.0, POD_C[1] + 2.0, 56.0, 16.0), flag_len=13.0, flag_width=7.0, pole_fill=F_TRIM,
+    tip_fill=F_MINT)
 GP_KINDS = {F_WHITE: "polymer", F_WHITE_DK: "polymer", F_TRIM: "iron", F_CHAR: "polymer", F_CHAR_LT: "polymer",
             F_GUN: "iron", F_VISOR: "glass", F_EARTH: "stone", F_PAD: "stone", GOLD: "gold", "team": "polymer"}
 LW.opt_in(GOLD_PRINTER, GP_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
