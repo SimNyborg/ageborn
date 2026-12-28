@@ -745,7 +745,273 @@ CP_KINDS = {B_WHITE: "stone", B_WHITE_DK: "stone", B_LIME: "stone", B_LIME_DK: "
 LW.opt_in(COIN_PRESS, CP_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE, COIN_PRESS]
+# ================================================================================== Medieval: the Penny Forge
+# A timber-framed forge hall on a stone ground floor, its gable to the lane and a stone chimney at the back; outside,
+# a water wheel turns (idle) and lifts the oak helve of a trip hammer that falls on the anvil at every payout. The
+# pennies pile in an iron-bound strongbox by the door; a team banner hangs from the hall's corner bracket.
+D_STONE = "#B3B0A6"
+D_STONE_LT = "#C6C3B8"
+D_STONE_DK = "#8E8B82"
+D_PLASTER = "#E8DFC8"
+D_PLASTER_DK = "#D4C9AE"
+D_OAK = "#6E5A48"
+D_OAK_LT = "#9C8266"
+D_WOOD = "#8A735C"
+D_IRON = "#5A6068"
+D_IRON_LT = "#8E96A0"
+D_ROOF = "#7A6A62"
+D_ROOF_DK = "#5E5049"
+D_EARTH = "#8A7660"
+D_ROPE = "#C2AE86"
+D_DARK = "#3A302A"
+D_COAL = "#F2A65A"
+D_FIRE = "#FFE3B0"
+D_WATER = "#6E9EA8"
+D_WATER_LT = "#DDF2F2"
+D_LEAF = "#869A5E"
+
+ANVIL_X, ANVIL_Y, ANVIL_TOP = 9.0, -8.0, 10.0
+HELVE_PIV = (24.0, -8.0, 17.5)
+WHEEL_C = (41.0, 4.0, 15.0)
+
+
+def _penny_forge(f):
+    f.add(Geo().blob((2, 0, 0), (42, 18, 2.4), p=2.6), D_EARTH, "body", 0, 3)
+    f.add(Geo().blob((2, 0, 0), (43, 19, 2.0), p=2.6), D_EARTH, "rubble")
+    # the millrace under the wheel: a plank channel with water in it
+    f.add(Geo().blob((41.0, 8.0, 1.6), (5.0, 9.0, 2.2), p=4.0), D_OAK, "body", 0, 3)
+    f.add(Geo().blob((41.0, 8.0, 2.6), (3.6, 8.0, 1.6), p=4.0), D_WATER, "body", 0, 3, outline=0.3)
+    # the chimney stack at the back left (smoke point on top)
+    g = Geo()
+    for k in range(7):
+        box(g, (-37.0 + (k % 2) * 0.6, 10.0, 4.0 + k * 8.2), (5.2, 5.0, 4.0), p=4.0)
+    f.add(g, D_STONE_DK, "body", 0, 1)
+    f.add(Geo().blob((-37.0, 10.0, 60.0), (6.0, 5.8, 1.6), p=4.0), D_STONE, "body", 0, 1)
+    g = Geo()
+    for k in range(3):
+        box(g, (-37.0 + (k % 2) * 0.6, 10.0, 4.0 + k * 8.2), (5.2, 5.0, 4.0), p=4.0)
+    f.add(g, D_STONE_DK, "body", 2, 3)
+    # the hall: stone ground floor in courses, jettied plaster upper floor with oak framing, a gable to the camera
+    X0, X1, Y0, Y1 = -34.0, -2.0, -6.0, 18.0
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, 9.0), ((X1 - X0) / 2, (Y1 - Y0) / 2, 9.0), p=5.0), D_STONE_DK,
+          "body", 0, 3)
+    for ci in range(2):
+        z = 1.0 + ci * 8.5 + 4.25
+        for i in range(4):
+            x = X0 + 4.0 + i * 8.0 + (2.0 if ci else 0.0)
+            if abs(x + 18.0) < 5.0:
+                continue
+            st = f.stage_for((ci + 1) / 2 * 0.6, abs(x + 18) / 16 * 0.6, keep=0.3)
+
+            def blk(fallen, x=x, z=z, k=ci * 5 + i):
+                g = Geo()
+                if fallen:
+                    rock(g, (x + 8, -14 - (k % 2) * 3, 2.4), (3.4, 3.0, 2.4), seed=210 + k, jag=0.1, p=3.4)
+                else:
+                    g.blob((x, Y0 - 0.6, z), (3.7, 1.6, 4.0), p=4.0)
+                return g, D_STONE if (ci + i) % 2 else D_STONE_LT
+            f.breakable(blk, st)
+        for i in range(3):
+            y = Y0 + 4.0 + i * 8.0 + (2.0 if ci else 0.0)
+            f.add(Geo().blob((X1 + 0.6, y, z), (1.6, 3.7, 4.0), p=4.0), D_STONE if (ci + i) % 2 else D_STONE_LT,
+                  "body", 0, 3 - ci)
+    # the forge mouth: an arched opening with the glow of coals inside
+    f.add(Geo().blob((-18.0, Y0 - 1.0, 8.0), (4.6, 1.0, 8.0), p=2.8, taper=(1.0, 0.7)), D_DARK, "body", 0, 3)
+    f.add(Geo().blob((-18.0, Y0 - 1.6, 3.4), (3.4, 0.8, 2.2), p=2.2), None, "body", 0, 3, glow=D_COAL, outline=0)
+    f.add(Geo().blob((-18.0, Y0 - 2.4, 16.6), (6.0, 1.4, 1.4), p=4.0), D_OAK, "body", 0, 2, outline=0.5)
+    # the upper floor
+    up = (Y0 - 1.6)
+
+    def upper(fallen):
+        if fallen:
+            return None, None
+        return Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2 - 0.8, 26.0), ((X1 - X0) / 2 + 1.2, (Y1 - Y0) / 2 + 1.0, 8.0),
+                          p=5.0), D_PLASTER
+    f.breakable(upper, 3)
+    f.add(Geo().slab([(X0 - 0.6, 33.0), ((X0 + X1) / 2, 47.0), (X1 + 0.6, 33.0)], up + 0.4, 2.0), D_PLASTER_DK,
+          "body", 0, 1)
+    # oak framing on the front: sill, posts, braces, the gable's king post
+    g = Geo()
+    g.capsule((X0 - 1.0, up - 0.8, 18.4), (X1 + 1.0, up - 0.8, 18.4), 1.2)
+    g.capsule((X0 - 1.0, up - 0.8, 33.4), (X1 + 1.0, up - 0.8, 33.4), 1.1)
+    for x in (X0 - 0.4, -24.0, -12.0, X1 + 0.4):
+        g.capsule((x, up - 0.8, 18.4), (x, up - 0.8, 33.4), 1.0)
+    g.capsule((X0, up - 0.8, 19.0), (-24.0, up - 0.8, 32.8), 0.8)
+    g.capsule((X1, up - 0.8, 19.0), (-12.0, up - 0.8, 32.8), 0.8)
+    f.add(g, D_OAK, "body", 0, 2, outline=0.5)
+    g = Geo()
+    g.capsule(((X0 + X1) / 2, up - 0.4, 33.4), ((X0 + X1) / 2, up - 0.4, 46.0), 0.9)
+    g.capsule((X0 + 4, up - 0.4, 34.0), ((X0 + X1) / 2, up - 0.4, 41.0), 0.7)
+    g.capsule((X1 - 4, up - 0.4, 34.0), ((X0 + X1) / 2, up - 0.4, 41.0), 0.7)
+    f.add(g, D_OAK, "body", 0, 1, outline=0.4)
+    # two windows with team shutters flung open
+    for x in (-27.6, -8.4):
+        f.add(Geo().blob((x, up - 0.9, 26.0), (2.6, 0.6, 3.4), p=4.0), D_DARK, "body", 0, 2)
+        for s in (-1, 1):
+            f.add(Geo().blob((x + s * 4.6, up - 1.4, 26.0), (1.8, 0.5, 3.6), p=4.0), None, "body", 0, 2, team=True,
+                  outline=0.5)
+    # the roof: a steep shingled saddle (a chevron extruded back), its verge boards
+    def roof(fallen):
+        if fallen:
+            return None, None
+        return Geo().slab([(X0 - 4.0, 31.0), ((X0 + X1) / 2, 50.6), (X1 + 4.0, 31.0), (X1 + 1.2, 31.0),
+                           ((X0 + X1) / 2, 47.4), (X0 - 1.2, 31.0)], (Y0 + Y1) / 2 - 0.4, (Y1 - Y0) + 6.0), D_ROOF
+    f.breakable(roof, 2)
+    g = Geo()
+    g.capsule((X0 - 4.2, up - 2.8, 30.6), ((X0 + X1) / 2, up - 2.8, 50.8), 1.0)
+    g.capsule((X1 + 4.2, up - 2.8, 30.6), ((X0 + X1) / 2, up - 2.8, 50.8), 1.0)
+    f.add(g, D_ROOF_DK, "body", 0, 1, outline=0.4)
+    f.add(Geo().slab([(X0 + 1.0, 33.0), ((X0 + X1) / 2, 43.0), (X1 - 1.0, 33.0)], (Y0 + Y1) / 2, (Y1 - Y0)),
+          D_ROOF_DK, "body", 2, 2)
+    # the corner bracket and the hanging team banner with its gold penny device
+    f.add(Geo().capsule((X1 + 0.4, up - 1.0, 30.0), (X1 + 9.0, up - 1.0, 30.0), 0.9)
+          .capsule((X1 + 0.4, up - 1.0, 24.0), (X1 + 6.0, up - 1.0, 29.6), 0.6), D_IRON, "body", 0, 1,
+          finish="metal", outline=0.4)
+    f.add(Geo().slab([(X1 + 2.0, 29.4), (X1 + 9.0, 29.4), (X1 + 9.0, 18.0), (X1 + 5.5, 20.6), (X1 + 2.0, 18.0)],
+                     up - 1.0, 1.0), None, "body", 0, 1, team=True, outline=0.5)
+    f.add(coin_face(Geo(), X1 + 5.5, up - 1.8, 24.6, r=2.0, t=0.6, tilt=(90, 0, 0)), GOLD, "body", 0, 1,
+          finish="metal", outline=0.4)
+    # firewood by the wall, a quench tub, grass
+    g = Geo()
+    for k in range(5):
+        g.capsule((-42.0 + (k % 3) * 2.4, -4.0 - k * 0.5, 1.6 + (k // 3) * 2.2),
+                  (-42.0 + (k % 3) * 2.4, 4.0 - k * 0.5, 1.6 + (k // 3) * 2.2), 1.2)
+    f.add(g, D_WOOD, "body", 0, 3, outline=0.4)
+    f.add(Geo().lathe([(0.01, 0), (4.0, 0), (4.4, 5.0), (4.0, 5.4), (0.01, 4.6)], (-2.0, -15.0, 0.0), None, segs=20),
+          D_OAK_LT, "body", 0, 3, outline=0.5)
+    f.add(Geo().lathe([(4.15, 1.0), (4.35, 1.4), (4.35, 2.2), (4.15, 2.6)], (-2.0, -15.0, 0.0), None, segs=20),
+          D_IRON, "body", 0, 3, finish="metal", outline=0)
+    f.add(Geo().blob((-2.0, -15.0, 4.8), (3.6, 3.6, 0.5), p=2.2), D_WATER, "body", 0, 3, outline=0)
+    g = Geo()
+    for k, (x, y) in enumerate(((-30, -15), (16, -16), (30, -14), (-44, 10))):
+        for j in range(3):
+            a_ = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.4, y, 1.2), (x + j * 1.4 + 2.2 * math.sin(a_), y - 0.6, 5.0 + j % 2), 0.8, 0.45)
+    f.add(g, D_LEAF, "body", 0, 3, outline=0.4)
+    # rubble
+    g = Geo()
+    for k in range(9):
+        rock(g, (-36 + k * 6.5, -4 + (k % 3) * 5, 2.4), (3.6, 3.0, 2.4), seed=230 + k, jag=0.1, p=3.4)
+    f.add(g, D_STONE, "rubble")
+    f.add(Geo().capsule((-34, -12, 2.2), (-2, -9, 2.6), 1.6).capsule((-28, -2, 2.4), (4, 2, 2.6), 1.6), D_OAK,
+          "rubble")
+    f.add(Geo().blob((-16, 4, 3.0), (14, 8, 2.4), p=3.0), D_ROOF_DK, "rubble")
+    f.add(Geo().blob((6, -12, 1.6), (6, 4, 1.0), p=2.4), None, "rubble", team=True)
+    scaffold(f, -42, 30, -16, 20, 54, wood=D_OAK_LT, rope=D_ROPE, levels=3)
+
+    # -- the trip hammer (work layer): its frame and anvil stand in every work frame; the helve and its iron head
+    # ride the "helve" pivot (built in the strike, the head on the anvil)
+    ax, ay = ANVIL_X, ANVIL_Y
+    f.add(Geo().lathe([(0.01, 0), (4.4, 0), (4.6, 0.6), (4.2, 6.0), (0.01, 6.0)], (ax, ay, 0.0), None, segs=18),
+          D_WOOD, "work", 0, WORK_FRAMES - 1)
+    g = Geo()
+    box(g, (ax, ay, 8.0), (4.6, 2.8, 2.0), p=4.0, taper=(0.7, 1.0))
+    g.capsule((ax + 4.0, ay, 9.4), (ax + 7.4, ay, 9.0), 1.2, 0.4)
+    f.add(g, D_IRON, "work", 0, WORK_FRAMES - 1, finish="metal")
+    f.add(coin_face(Geo(), ax - 0.6, ay - 0.6, ANVIL_TOP, r=1.9, t=0.6), GOLD, "work", 0, WORK_FRAMES - 1,
+          finish="metal", outline=0.4)
+    px, py, pz = HELVE_PIV
+    g = Geo()
+    for dy in (-6.0, 6.0):
+        box(g, (px, py + dy, 10.0), (1.8, 1.6, 10.0), p=4.0)
+    f.add(g, D_OAK_LT, "work", 0, WORK_FRAMES - 1)
+    f.add(Geo().capsule((px, py - 7.6, pz), (px, py + 7.6, pz), 1.0), D_IRON, "work", 0, WORK_FRAMES - 1,
+          finish="metal", outline=0.4)
+    # the wheel's axle and its cam, reaching to the helve's tail (static; the wheel turns behind)
+    f.add(Geo().capsule((WHEEL_C[0], ay + 1.0, WHEEL_C[2]), (WHEEL_C[0], WHEEL_C[1] + 2.0, WHEEL_C[2]), 1.4), D_OAK,
+          "work", 0, WORK_FRAMES - 1, outline=0.4)
+    f.add(Geo().blob((WHEEL_C[0] - 4.0, ay + 1.0, WHEEL_C[2] + 1.0), (4.6, 1.6, 1.8), p=3.0), D_OAK_LT, "work", 0,
+          WORK_FRAMES - 1, outline=0.4)
+    piv = f.pivot("work", "helve", HELVE_PIV)
+    g = Geo()
+    g.capsule((ax + 1.0, ay, 15.0), (36.0, ay, pz + (36.0 - px) * 0.167), 1.7, 1.4)
+    f.on(piv, g, D_OAK)
+    g = Geo()
+    box(g, (ax, ay, ANVIL_TOP + 3.9), (3.2, 2.8, 3.6), p=4.0)
+    f.on(piv, g, D_IRON, finish="metal")
+    f.on(piv, Geo().blob((ax, ay - 2.9, ANVIL_TOP + 4.6), (2.4, 0.4, 1.8), p=3.0), D_IRON_LT, finish="metal",
+         outline=0)
+    f.on(piv, KW.wrap_geo((ax + 3.6, ay, 15.2), (ax + 7.6, ay, 15.8), 2.0, 3, w=0.6), D_IRON, outline=0.3)
+    f.on(piv, Geo().blob((px + 2.0, ay - 1.8, pz + 0.4), (3.4, 0.5, 1.4), p=3.0), team=True, outline=0.4)
+
+    # -- the idle loop: the water wheel turning (eight paddles, 45 degrees a loop) behind the work layer
+    wx, wy, wz = WHEEL_C
+    wp = f.pivot("idle", "wheel", WHEEL_C)
+    f.on(wp, Geo().lathe([(12.4, -1.6), (13.4, -1.6), (13.4, 1.6), (12.4, 1.6)], (wx, wy, wz), (wx, wy + 1.0, wz),
+                         segs=32), D_OAK_LT, outline=0.5)
+    f.on(wp, Geo().lathe([(4.2, -2.0), (5.0, -2.0), (5.0, 2.0), (4.2, 2.0)], (wx, wy, wz), (wx, wy + 1.0, wz),
+                         segs=24), D_OAK, outline=0.4)
+    g = Geo()
+    h = Geo()
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        ca, sa = math.cos(a), math.sin(a)
+        g.capsule((wx + 4.6 * ca, wy - 1.2, wz + 4.6 * sa), (wx + 12.6 * ca, wy - 1.2, wz + 12.6 * sa), 0.8)
+        box(h, (wx + 13.6 * ca, wy, wz + 13.6 * sa), (2.4, 3.4, 0.6), p=4.0, rot=(0, -math.degrees(a) + 90, 0))
+    f.on(wp, g, D_OAK, outline=0.4)
+    f.on(wp, h, D_WOOD, outline=0.4)
+    f.on(wp, Geo().sphere((wx, wy - 2.4, wz), 1.8, cuts=2), D_IRON, finish="metal", outline=0.4)
+    for i in range(IDLE_FRAMES):
+        g = Geo()             # spill off the paddles into the race
+        for k in range(3):
+            t = ((i / IDLE_FRAMES) + k / 3.0) % 1.0
+            g.blob((wx + 12.0 - t * 2.0, wy - 4.0, 18.0 - t * 14.0), (0.8, 0.7, 1.3), p=2.0)
+        f.add(g, D_WATER_LT, "idle", i, i, outline=0)
+
+    # -- the heap: pennies in an iron-bound oak strongbox by the door, its lid thrown back
+    bx, by = -12.0, -16.0
+    g = Geo()
+    box(g, (bx, by, 3.6), (6.4, 4.0, 3.6), p=4.0)
+    f.add(g, D_OAK_LT, "heap", 0, HEAP_FRAMES - 1)
+    g = Geo()
+    for x in (bx - 4.2, bx + 4.2):
+        g.blob((x, by - 4.1, 3.6), (0.8, 0.4, 3.7), p=4.0)
+    g.blob((bx, by - 4.2, 5.4), (1.2, 0.5, 1.4), p=3.0)
+    f.add(g, D_IRON, "heap", 0, HEAP_FRAMES - 1, finish="metal", outline=0.3)
+    f.add(Geo().blob((bx, by + 4.6, 9.6), (6.6, 1.0, 4.0), p=4.0, rot=(-18, 0, 0)), D_OAK, "heap", 0, HEAP_FRAMES - 1)
+    for i in range(1, HEAP_FRAMES):
+        g = Geo()
+        g.blob((bx, by, 6.4 + i * 0.7), (5.6, 3.2, 0.9 + i * 0.5), p=2.4)
+        f.add(g, GOLD_DK, "heap", i, i, finish="metal", outline=0.3)
+        g = Geo()
+        for k in range(3 + i * 3):
+            a = k * 2.399
+            rr = 0.8 + 4.4 * ((k * 0.37) % 1.0)
+            coin_face(g, bx + rr * math.cos(a), by + rr * math.sin(a) * 0.6, 7.2 + i * 0.9 + (1.8 - rr * 0.3) * i * 0.3,
+                      r=1.4, t=0.5, tilt=((k * 23) % 40 - 20, (k * 37) % 50 - 25, 0))
+        if i >= 3:
+            for k in range(i - 1):
+                coin_face(g, bx + 8.0 + k * 2.8, by - 2.0 - (k % 2) * 1.6, 0.4, r=1.4, t=0.5, tilt=(0, 8 * k, 0))
+        f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.35)
+
+    # -- the shutter: a sacking cover over the hammer, roped to its frame
+    f.add(Geo().blob((16.0, -8.0, 13.0), (14.0, 7.0, 9.0), p=2.6), D_PLASTER_DK, "shutter", 0, 0)
+    g = Geo()
+    for x in (8.0, 24.0):
+        g.capsule((x, -15.4, 5.0), (x, -15.6, 20.0), 0.7)
+    f.add(g, D_ROPE, "shutter", 0, 0, outline=0.3)
+
+
+def _forge_work():
+    # rest (the head lifted a little), lifted by the cam, the fall onto the anvil
+    return [{"helve": {"r": v}} for v in (HAMMER_SIGN * 5.0, HAMMER_SIGN * 10.0, HAMMER_SIGN * 15.0,
+                                         HAMMER_SIGN * 20.0, 0.0)]
+
+
+HAMMER_SIGN = -1.0
+PENNY_FORGE = make_mint(
+    "penny_forge", "Penny Forge", "medieval", _penny_forge, canvas=(300, 250), feet=(150, 216), height=88,
+    hit=(0, 30), material="stone", foot=30.0, work_poses=_forge_work(), idle_front=False,
+    idle_pose=lambda i: {"wheel": {"r": -7.5 * i}}, coin=(ANVIL_X, ANVIL_Y - 2.0, ANVIL_TOP + 2.0),
+    smoke=[(-37.0, 10.0, 62.0)], glow=((-18.0, -8.0, 4.0), 7.0), yaw=-22.0)
+PF_KINDS = {D_STONE: "stone", D_STONE_LT: "stone", D_STONE_DK: "stone", D_PLASTER: "stone", D_PLASTER_DK: "stone",
+            D_OAK: "wood", D_OAK_LT: "wood", D_WOOD: "wood", D_IRON: "iron", D_IRON_LT: "iron", D_ROOF: "stone",
+            D_ROOF_DK: "stone", D_EARTH: "leather", D_ROPE: "leather", D_DARK: "stone", D_COAL: "energy",
+            D_WATER: "glass", D_WATER_LT: "glass", D_LEAF: "fur", GOLD: "gold", GOLD_DK: "gold", "team": "cloth"}
+LW.opt_in(PENNY_FORGE, PF_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE]
 
 
 # ================================================================================== the runner
