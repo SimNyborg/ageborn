@@ -177,4 +177,9 @@ Verification (round 2):
   vitest suite 630 files, 12098 tests passed (3 skipped); `short-phones` and `simple-army` 33 passed again.
 - WebKit: still not installed here; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
 
-READY FOR REVIEW 44111c6b (round 2: the work, the merge of origin/main-ipy06f and the verification; this report line is the commit on top)
+- A second merge of `origin/main-ipy06f` just before the push (the sim's retarget work, `src/sim`, `src/content`,
+  `src/ai`; nothing under `src/ui`): lint and `npm run build` clean; vitest on `src/sim src/ai src/content src/render
+  tests` 233 files, 3812 tests passed. `npm run typecheck` now reports 4 errors, all in `tools/retargetProbe.ts`,
+  `tools/retargetReduel.ts` and `tools/retargetSides.ts`, which arrive unchanged from `main-ipy06f` (this branch
+  differs from it only in my files); not mine to fix, flagged for the orchestrator.
+
