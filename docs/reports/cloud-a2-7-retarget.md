@@ -274,8 +274,8 @@ Every card whose win rate moved more than 3 points (39 of 200):
 
 These are every row that moved more than 3 points (100 matches a row, so one run's 95% interval is about ±9
 points). The no-research rows move in opposite directions in the two formats (+10 standard, -9 short), which reads as
-noise; the ball rows (flag, shield short, long range) mostly rise, which fits the rule helping a block of troops that
-used to stand behind its front unit. None crosses its bar.
+noise. The ball rows are mixed (flag and long range rise, shield rises in short and falls in standard); none crosses
+its bar.
 
 ## Gates (running)
 
