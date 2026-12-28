@@ -100,3 +100,5 @@ Sim timing, goldens, hashes: untouched (no file under `src/sim`, `src/content`, 
   director's freeze; not my path). With the fold, the body stands on the ground during it.
 - Question: the live sim cannot produce the same-tick case. If the review strips came from a scripted scene, the
   orchestrator may want to re-judge this item on a real-sim capture; both cases are now handled either way.
+
+READY FOR REVIEW d57d5cca
