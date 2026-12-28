@@ -245,6 +245,8 @@ export type ProxyId =
   | 'mint_turtle'
   | 'mint_steady_turtle'
   | 'greed_mint'
+  | 'ctrbank_ranked'
+  | 'ranked_fall_back'
   | 'steady_turtle_mint'
   // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
   | 'no_upgrades'
@@ -1217,6 +1219,10 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   ctrbank_siege_aware: { ...STEADY_CTRBANK, id: 'ctrbank_siege_aware', title: 'Counter and bank + Siege aware (stage past the middle at Siege − 30 s)', siegeAware: true },
   ctrbank_cheap_answer: { ...STEADY_CTRBANK, id: 'ctrbank_cheap_answer', title: 'Counter and bank + the cheapest answer that holds', train: 'cheapAnswer' },
   ctrbank_fall_back: { ...STEADY_CTRBANK, id: 'ctrbank_fall_back', title: 'Counter and bank + fall back to the turrets when out-valued ×1.3', fallBack: true },
+  // Change 7 on item 12's tree (ECON-MEASURE): the reference and the fall-back script with their turret ranked to III
+  // (Tar Shot) as gold allows; off the switch they play as `steady_ctrbank` and `ctrbank_fall_back`.
+  ctrbank_ranked: { ...STEADY_CTRBANK, id: 'ctrbank_ranked', title: 'Counter and bank, its turret ranked to III (Tar Shot) on the upgrade paths', turretRanks: 3, rankBranch: 1 },
+  ranked_fall_back: { ...STEADY_CTRBANK, id: 'ranked_fall_back', title: 'Counter and bank, turret ranked to III (Tar Shot) + fall back to the turrets when out-valued ×1.3', turretRanks: 3, rankBranch: 1, fallBack: true },
   // SK9b: a new player's matches 3-20 (starter plan at L1; the level is the job's).
   new_player: {
     ...BALANCED,
@@ -1254,6 +1260,8 @@ export const SKILL_PROXIES: readonly ProxyId[] = [
   'ctrbank_siege_aware',
   'ctrbank_cheap_answer',
   'ctrbank_fall_back',
+  'ctrbank_ranked',
+  'ranked_fall_back',
   'new_player',
 ];
 
