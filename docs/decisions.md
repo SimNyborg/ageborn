@@ -7773,3 +7773,7 @@ a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for
 time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
+
+### Orchestrator, 2026-12-28: one wide window for every tile of a backdrops row (R6 CI)
+
+R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefield > Backdrops ran under the tab bar (`simple-customize.spec.ts`, "each group stays under its chrome cap"). Chromium left 3.9 px. The cause was a mismatch inside the row: the classic and free scenes are plain cards with the wide backdrop window (16:9, 11:5 on the shortest phones), but scene items are rated cards (`cos-tile--scene`) and took the generic 4:3, 3:2 or 9:5 window, so they stood taller than the classic beside them. Every tile of the row now shares the backdrop window and its full-bleed art (`customize.css`). The row is 11.7 px shorter at 844 x 390 (Chromium margin 15.6 px), the scene items show more of their wide landscape, and the row reads as one set. Bases are unchanged. Follow-up, not in R6: at 844 x 340 (an iPhone in Safari with its toolbars) the Bases row still runs 4 px under the tab bar.
