@@ -1,6 +1,6 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
-**READY FOR REVIEW: 1a7373dc** (push 20: the R5 review's batch 3 minors and the push 19 nits). See "Push 20".
+**READY FOR REVIEW: 92e4b803** (push 21: MOTION-V2-FC, motion v2 for the Future and Cosmic Rares, Epics and Legendaries). See "Push 21".
 
 
 
@@ -15,6 +15,148 @@ push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX ite
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
 on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). Push 10 answers REVIEW's batch 1 round 2 (merge first): see "Round 2". From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 21: MOTION-V2-FC, the Future and Cosmic Rares, Epics and Legendaries
+
+One push for both ages (the plan was two; the Cosmic renders ran while the Future checks did, so one round of tests
+covers both). Content commit `3409e460`. main-ipy06f merged first (423ee6eb), and again for motion-b45's N1
+(c9cac892, a fast-forward) before the restamp. 43 troops rendered and installed with their skins.
+
+**Motion v2 on every Future and Cosmic Rare, Epic and Legendary.** Each one now has the C4 idle on the timing tables
+(two uneven breaths, the props trailing a beat late, a blink), the C3 hit on its mass's table (the blow lands, a
+squash, no stretch, the props whip a beat behind) and a death on a table with its contact step, a grounded wreck
+(every lying key probed onto the ground, measured `DIE_DZ`) and soft contact dust. The melee troops that lacked one
+got the C6 ready loop (Chrono Titan, Warp Stalker). Per troop:
+
+| Troop | Death (table) | What it does |
+|---|---|---|
+| Arc Lobber | d1.heap | the tube drops first, he folds onto it |
+| Holo Projector | d1.reel | reels back, the emitter arm swinging |
+| Overclock Engineer | d3.rock, `fallFromStep: 2` | sits, rocks back onto the shoulders, the wrench rolls clear |
+| Plasma Lancer | d1.trip | toe catches, dives onto his front, the lance turns toward the viewer as it lands |
+| EMP Saboteur | d1.blast | her own charge throws her up and back |
+| Overload Android | d1.kneel | short circuit, drops to the knees, folds over them, the antenna bends on the ground |
+| Rail Gunner | d3.wobble | (push 20) |
+| Jetpack Trooper | fall.d8 | jets die, he drops flat, the rifle held clear of the ground, smoke |
+| Attack Drone | fall.d8 | nose dive, rolls, the nose buries |
+| Repair Drone | fall.d8 | tips back, the arm folding, lands on its back |
+| Particle Cannon | vehicle | the hull rocks without a hop, the dish sags, smoke |
+| Chrono Titan | own (kept) | kneels on the knees (no longer 9-18 lu underground), folds over them; contact on the knee strike |
+| Drone Carrier | own (kept) | contact on the hull's landing, soft dust there |
+| Antimatter Rifler | d1.fell | falls stiff, the cell tube detaches and rolls |
+| Star Mortar | d3.sag | sags against the tube, which drops off the shoulder |
+| Bio Weaver | d1.heap | knees fold under the robe, she slumps into a curled heap |
+| Starwarden | d3.rock, `fallFromStep: 2` | rocks back holding the staff upright to the chest |
+| Void Whisperer | d1.reel | reels, the orbs gutter out |
+| Gravity Sage | d1.blast (own poses) | his gravity well bursts under him, he drops onto his crossed legs, keels back |
+| Star Fighter | fall.d8 | a shallow glide with a roll, belly landing |
+| Swarm Matron | heavy.m (own roll) | the legs give, she rolls onto her side with the legs curled up |
+| Warp Stalker | own (kept, 480 ms) | the blink-out |
+| Mothership | fall.d8 (new) | the spire cracks, the light quarters go dark one by one, a break-up flash, belly landing in a wide dust bank |
+| Star Leviathan | heavy (kept) | the riders leap off on step 0 and are gone from step 1 (they were drawn twice for 210 ms while the two released Moonlings already stood below); the lying body lifted 18-27 lu out of the ground; soft dust on the contact |
+
+The Mothership's old death fell in its own clip (z to -48) on top of the runtime's flyer drop, so it fell twice. It is
+now a `fall.d8` death like the Sky Fortress: the clip carries only the tumble and the wreck on the ground; the
+runtime drops it. Its idle is on the `large` table (two slow breaths, the Star Leviathan's tempo) with six keys: the
+eight-key flyer loop alone made its sheet 3.9% bigger than the shipped one.
+
+**AI-tells pass (deaths within an age).** No two troops of one age share a death pose set. Where two share a timing
+table, the poses are their own: Future `fall.d8` x3 (Jetpack: drops flat; Attack Drone: nose dive; Repair Drone: tips
+back), `vehicle` x2 (Hover Bike throws its rider; Particle Cannon rocks without a hop), `d1.back` x2 (Photon Knight;
+Holo Decoy's own hologram break-up); Cosmic `fall.d8` x2 (Star Fighter glides; Mothership breaks up), `vehicle` x2
+(Hover Tank; Void Skimmer rides the board down), `heavy.m` x2 (Swarmling; Swarm Matron's roll). Across the two ages
+several tables repeat (d1.heap, d1.reel, d1.blast, d3.rock, d1.kneel, fall.d8): queue item 15 will merge Future and
+Cosmic into one age, so full uniqueness across both is not possible with the troops as they are. The poses differ
+(body, props and timing per troop), but a reviewer of the merged age should expect shared tables.
+
+**Void Skimmer rock-back.** Die pose 5 (the bounce after the sit on pose 4) lifted him back to almost standing height
+for a step: the arms flung up again and the body snapped from the contact squash to a stretch. Now the bounce is a
+small give, 1-2 lu above the sit (head 32.9 lu on the sit, 34.8 on the bounce, was 37+), the flail stays low and the
+contact squash eases out over three steps. A ground probe also found his head 8 lu under the ground on the last pose
+(the lean was 80 degrees); it is 66 now, the board's edge the lowest point. The restamp's anchor self-check caught one thing: `_hop_pose` (the drop-3
+`board_hop` pose sheet) reads the module-level `H_Z`, which the death redefines below it, so my first bounce value
+moved the shipped board_hop's blade tip 0.4 lu. Entries 0-6 of that list are back to the values the pose sheet was
+drawn with (a comment now says why), the bounce's lower hips come from the body squash instead, and the self-check
+passes (tips 0.0, box 0.88). The death's two under-board sparks now sit 7 lu up, on the board, not in the ground.
+
+**Machines' late dust (push 11).** Re-verified: on every Future and Cosmic machine the baked dust is on the table's
+contact pose (`M.DIE_SEQS[table][contact]` or the troop's own `DIE_CONTACT_STEP`), and `groundAtMs` is the sum of
+the steps before it (`check_timing.mjs`: "1432 clips follow the v2 timing tables"). The death boards show the dust on
+the landing frame for Crab Mech, Walker Mech, Hover Bike, Hover Tank, Particle Cannon, Drone Carrier and Swarmling.
+
+**N4: Star Mortar anchor self-check.** Passes now: `anchors_only.py --units star_mortar --check-only` "tips 0.0 box
+0.77 ... ok". Its hit is the new C3 hit, so the hit frames the old marks entry measured are gone.
+
+**N2: stale damage entries and the Holo Decoy.** Antimatter Rifler, Chrono Titan, Jetpack Trooper, Particle Cannon
+and Repair Drone are re-rendered and their damage bundle entries restamped; the Holo Decoy sheet is re-rendered.
+
+**Soft dust on the Commons.** The bead-row landing dust is replaced by the soft heap (`soft=True`, three puffs; four
+on the machines) on all Future Commons (Android Pair, Barrier Trooper, Crab Mech, Hover Bike, Needle Gunner, Photon
+Knight, Pulse Trooper, Walker Mech) and all Cosmic Commons (Star Legionnaire, Ion Ranger, Hover Tank, Crystal Guard,
+Void Skimmer, Moonlings, Nova Thrower, Asteroid Golem, Swarmling) and the Graviton Halberdier. Only the dust pixels
+on their contact frames change; their motion is untouched.
+
+**Drop-3 pose sheets.** The pose sheets of Crystal Guard, Graviton Halberdier, Hover Tank, Moonlings, Star Fighter,
+Void Skimmer, Barrier Trooper and Particle Cannon (`.sig.x.*`) are byte-identical to main (restored after every
+render) and pass the frozen-idle sweep and the pose-meta sweep (0 attack or pose clips differ).
+
+**WP4's two asks.** (1) `fallFromStep: 2` is written on the d3.rock deaths I own: Overclock Engineer (Future) and
+Starwarden (Cosmic), through a new opt-in `fall_from` argument on `moves.die_clip`/`deaths_v3.die_clip` (it writes
+`fallFromStep` and `fallFromMs`; without it the meta is byte-identical). Drum Shaman (Stone) and Drummer Boy
+(Gunpowder) also use d3.rock but are Stone-to-Modern troops, outside this batch's paths, so I did not touch them:
+they need the same one-line change by whoever owns those ages. (2) The knockback hop: a die clip cannot start
+before the hop, because the hop happens before the clip starts (the runtime plays the knockback and then the death),
+so a lift-off at the start of the death is the runtime's to handle (WP4), not the clip's.
+
+**Sheet budget.** Seven troops first came out 0.3-3.9% over the +2% sheet gate. The cause was mostly the packer, not
+bigger frames: the MaxRects packer's result jumps with a few pixels of frame size (the Chrono Titan's frames,
+without its new ready loop, were only 0.45% bigger in area, but the atlas was 2.6% over). I wrote a scratch
+simulator of the gate from the frame sizes (exact against the real numbers) and changed only what moves a troop onto
+a stable plateau, each change a motion reason of its own: Plasma Lancer (the lance turns toward the viewer as it
+lands), Overload Android (a tight, high ready guard; a smaller idle swell; the antenna bends on the ground), Chrono
+Titan (folds deeper over the knees), Bio Weaver (a gentler idle swell, the knees drawn up into the heap), Gravity
+Sage (a smaller burst and a lower first jolt, the halo shrinking as his power goes, a smaller head snap), Mothership
+(six idle keys, a smaller dust bank), Swarm Matron (team fill on the rolled frames: she stops past belly-up, the shell
+in view, each step under 30 degrees).
+
+Gates (hdSheetPxVsRef, all pass): Future: Arc Lobber 0.9513, Holo Projector 1.0175, Overclock Engineer 1.0039, Plasma Lancer 1.0102, EMP Saboteur 0.9821,
+Overload Android 1.0138, Jetpack Trooper 0.9776, Attack Drone 1.0104, Repair Drone 0.9864, Particle Cannon 1.0144,
+Chrono Titan 0.9958, Drone Carrier 0.9994, Holo Decoy 0.9922, Walker Mech 0.9956, the other Commons 1.0. Cosmic:
+Antimatter Rifler 1.0032, Star Mortar 0.9739, Bio Weaver 0.9928, Starwarden 1.0145, Void Whisperer 1.0044, Gravity
+Sage 1.0061, Star Fighter 1.0043, Swarm Matron 1.0023, Warp Stalker 0.9956, Mothership 1.017, Star Leviathan 0.9903,
+Void Skimmer 1.0097, the Commons 1.0. Skins re-rendered with their troops (Grandfather Clock 0.9908, Classic Saucer
+1.0107).
+
+## Checks run (push 21)
+
+- Renders: 43 Future and Cosmic troops with `render_all --install --skins`; every clip passes `check_contract_v2`
+  at render time (the contract sweep: turn per step, team fill, stretch, the attack's `durationMs` and `impactAt`).
+- Frozen-idle and pose-meta sweep against HEAD: "56 sheets checked, 0 attack/pose clips differ"; `git status` shows no
+  `.sig*` file changed (the drop 1/2/3 signature and pose sheets are byte-identical).
+- `check_timing.mjs HEAD`: "timing unchanged against HEAD (168 units); impact steps agree with impactAt in 900 sheets;
+  aim data well formed on 850 clips (414 aimed variants keep their base timing); 1522 clips follow the v2 timing
+  tables".
+- Library default output: `fall_from` is the only library change; without it `die_meta_v2` returns the same dict as
+  before (only the two d3.rock troops pass it).
+- Restamp: `anchors_only.py --units <43 troops> --marks --bundles`: 43 of 43 pass the self-check (after the Void
+  Skimmer fix above); wrote marks/future.json (20 units with level marks), marks/cosmic.json, damage/{future,cosmic}.json.
+  Star Mortar (N4): tips 0.0, box 0.77, ok.
+- `gen_unit_manifest.mjs` (168 unit sheets, 35 skin sheets), `UPDATE_SHEET_PIXELS=1` unitSheetPixels, `pack_portrait_previews.py`.
+- `tests/integrity/levelMarksStale.test.ts`, damage, damageTrackers, levelMarks: 4 files, 78 tests pass.
+- Full: vitest 621 files passed, 1 skipped (11955 tests passed, 3 skipped); typecheck, lint and build clean.
+  After merging main-ipy06f again (75723b5b, no shared files): vitest Test Files  629 passed | 1 skipped (630); Tests  12066 passed | 3 skipped (12069); typecheck, lint and build clean.
+
+## Evidence (push 21)
+
+In `docs/art-round/motion-lib/`:
+- `future_v2_death_board.jpg`: the nine Future R/E/L infantry and drone deaths, every frame at 90 ms, ground line drawn.
+- `cosmic_v2_death_board.jpg` and `cosmic_v2_death_board_big.jpg`: the Cosmic R/E/L deaths (the big one: Star Fighter,
+  Swarm Matron, Mothership, Star Leviathan).
+- `fc_battle_phone.jpg`: Future against Cosmic at 844x390 (scenario `ml_fc_phone`, seed 21, every R/E/L troop of both
+  ages), six moments. The 1280x720 run (`ml_fc_desktop`) was captured too and checked; not committed to keep the size down.
+- `chrono_titan_card_ko.jpg`: the card showcase at 844x390 (maxed), the KO on the second frame (the titan kneels into
+  its dust) and the respawn; checked at 1280x720 as well. Chrono Titan is the only Future or Cosmic card in the dev
+  card list.
 
 ## Push 20: the R5 review's batch 3 minors and the push 19 nits
 
