@@ -32,6 +32,14 @@
     "found": {
       "label": "Collection item: {name}, {rarity} {kind}"
     },
+    "tile": {
+      "label": "{name}, {details}. Open card",
+      "labelPlain": "{name}. Open card",
+      "new": "new",
+      "copies": "copies {have} of {need}",
+      "max": "max level",
+      "ready": "upgrade ready"
+    },
     "pity": {
       "title": "Guarantees",
       "epic": "Epic within {n}",
@@ -45,12 +53,8 @@
       "title": "{name}",
       "openAllTitle": "{n} capsules opened",
       "crateTitle": "Wardrobe Crate",
-      "equip": "Equip now",
-      "upgrade": "Upgrade",
       "openNext": "Open next ({n})",
-      "done": "Done",
-      "equipped": "Equipped",
-      "openAll": "Open all ({n})"
+      "done": "Done"
     },
     "aria": {
       "stage": "Capsule opening. Tap to strike, hold to fast-forward.",

@@ -196,7 +196,7 @@ describe('planCapsuleShow (DESIGN A10)', () => {
     expect(bonker?.cues.filter((c) => c.sound === 'copy_tick')).toHaveLength(3);
     expect(bonker?.cues.some((c) => c.sound === 'upgrade_ready')).toBe(true);
     expect(dups.filter((d) => d.cues.some((c) => c.sound === 'upgrade_ready'))).toHaveLength(1);
-    expect(plan.summary.bestUpgrade).toBe('bonker');
+    expect(plan.summary.items.find((i) => i.card === 'bonker')?.upgradeReady).toBe(true);
   });
 
   it('only uses sound ids from the A13 list and keeps cues inside their steps', () => {

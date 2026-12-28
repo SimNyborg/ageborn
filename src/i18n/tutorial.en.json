@@ -37,7 +37,6 @@
     }
   },
   "app": {
-    "equippedFor": "Equipped for {age}",
     "disclosure": {
       "rookie": "Rookie AI: makes extra mistakes while you learn",
       "echo": "AI · Echo of You: an AI playing your War Plan",

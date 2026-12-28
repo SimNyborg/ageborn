@@ -7,7 +7,7 @@
  *   const progress = progressFromCollections(before.collection, after.collection, upgradeCopies, maxLevel);
  *   <CapsuleScreen pixi={app} art={art} audio={audio} catalog={catalog} reveals={[reveal]}
  *     progress={progress} pityRules={content.capsules.pity} settings={save.settings}
- *     pendingCount={n} onEquip={...} onUpgrade={...} onOpenNext={...} onDone={...} />
+ *     pendingCount={n} onOpenCard={...} onOpenNext={...} onDone={...} />
  *   <WardrobeScreen ... reveal={crateReveal} pity={save.pity} />
  *
  * The Wardrobe Crate uses the card flip; there is no reel (A15.3). The pure parts (plan, runner,

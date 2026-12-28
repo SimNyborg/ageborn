@@ -277,9 +277,7 @@ export default function CapsuleBench() {
       note(`→ ${s.kind} [${s.phase}]${s.holding ? ' ▶▶' : ''}`);
     },
     onDone: () => note('Done'),
-    onEquip: (card: string) => note(`Equip now: ${card}`),
-    onEquipSkin: (skin: string) => note(`Equip skin: ${skin}`),
-    onUpgrade: (card: string) => note(`Upgrade: ${card}`),
+    onOpenCard: (card: string) => note(`Open card: ${card}`),
     onOpenNext: () => note('Open next'),
     oddsSheet: () => {
       const c = asContent(content);
@@ -290,7 +288,6 @@ export default function CapsuleBench() {
         </div>
       );
     },
-    onOpenAll: () => note('Open all'),
     pendingCount: 2,
   };
 

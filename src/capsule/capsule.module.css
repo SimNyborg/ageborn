@@ -206,10 +206,10 @@
   50% { opacity: 0.4; }
 }
 
-/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary, green = equip. They
-   wear the kit's drawn edge (item 59, theme.css .ui-btn): one rim, the face colour darkened 45%, round the face and
-   its lip together, and one hard-edged highlight band across the top third (16% white on slate, 24% on gold and
-   green). No hairline border and no white inner line. */
+/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary (Skip); the summary's
+   other way on is a quiet text button (item 61). They wear the kit's drawn edge (item 59, theme.css .ui-btn): one
+   rim, the face colour darkened 45%, round the face and its lip together, and one hard-edged highlight band across
+   the top third (16% white on slate, 24% on gold). No hairline border and no white inner line. */
 .btn {
   --face: var(--ui-primary, #f2b52c);
   --face-light: var(--ui-primary-light, #ffd466);
@@ -292,11 +292,39 @@
   color: var(--ui-text, #f4efe4);
 }
 
-.btnGreen {
-  composes: btn;
-  --face: var(--ui-progress, #3cc46b);
-  --face-light: var(--ui-progress-light, #8ceaa8);
-  --lip-c: var(--ui-progress-lip, #1f8f45);
+/* The summary's other way on (item 61: one primary, at most one quiet button): plain parchment text, no face, no
+   rim, so the gold primary is the only button that reads as one. Still a full 48 px target, with a soft plate under
+   the finger on press. */
+.btnText {
+  position: relative;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ui-text-2, #c3bcae);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 18px;
+  min-height: 48px;
+  cursor: pointer;
+  transition: color 150ms var(--ui-ease-standard, ease-out), background-color 150ms var(--ui-ease-standard, ease-out), transform 70ms var(--ui-ease-standard, ease-out);
+}
+
+.btnText:hover {
+  color: var(--ui-text, #f4efe4);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btnText:active {
+  color: var(--ui-text, #f4efe4);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(1px) scale(0.96);
+}
+
+:global(:root[data-kbd] .ab-root) .btnText:focus-visible {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 2px;
 }
 
 .skip {
@@ -469,6 +497,7 @@
 /* Summary */
 
 .summaryWrap {
+  outline: none;
   position: absolute;
   inset: 0;
   display: flex;
@@ -542,9 +571,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 136px));
+  grid-template-columns: repeat(auto-fit, minmax(126px, 148px));
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   overflow-y: auto;
   padding: 4px 2px 8px;
   min-height: 0;
@@ -555,8 +584,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 8px 6px 8px;
+  gap: 6px;
+  padding: 10px 8px 12px;
   border-radius: 12px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.18));
   border: 2px solid var(--rarity);
@@ -570,6 +599,41 @@
 .itemNew {
   box-shadow: 0 0 0 2px var(--rarity), 0 0 0 4px rgba(10, 8, 4, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
   animation: land 560ms var(--ui-ease-out, ease-out) both;
+}
+
+/* A card's tile is the way to its card detail (item 61): the whole tile is the target. It lifts under the pointer and
+   presses in on the tap (U12); `translate` and `scale` compose with the landing animation's transform, so the press
+   shows even while the landing holds its last frame. */
+.itemTap {
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 160ms var(--ui-ease-out, ease-out), scale 90ms var(--ui-ease-standard, ease-out), filter 160ms ease-out;
+}
+
+.itemTap:not(.itemWait):hover {
+  translate: 0 -3px;
+  filter: brightness(1.08);
+}
+
+.itemTap:not(.itemWait):active {
+  scale: 0.95;
+  filter: brightness(1.12);
+}
+
+/* Until a tile has landed, and while the taps that hurried the show go on, a press on it does nothing (review F1 and
+   F2, tileArmMs and pressInRun): a tap meant for the show must not open a card. No look of its own: the tile is still
+   flying in, or the player is still tapping. A press of the player's own wakes it at once and gets the press look. */
+.itemWait {
+  cursor: default;
+}
+
+:global(:root[data-kbd] .ab-root) .itemTap:focus-visible {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 4px;
 }
 
 /* A light sweep across new cards once they have landed. */
@@ -605,8 +669,8 @@
 }
 
 .portrait {
-  width: 84px;
-  height: 84px;
+  width: 92px;
+  height: 92px;
   border-radius: 10px;
   object-fit: cover;
   background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.3)), var(--rarity-dim);
@@ -637,6 +701,7 @@
 }
 
 .itemSub {
+  display: block;
   margin-top: -2px;
   font-size: 11px;
   font-weight: 650;
@@ -689,11 +754,23 @@
   background: linear-gradient(90deg, #ff9fbf, #ffe08a, #9ff0b8, #8fe3ff, #d0a8ff);
 }
 
+/* The copies bar. Full, it turns the ready green, and once upgrades have been taught a small up arrow pops onto its
+   end (item 61: the bar itself says "this card can level up", with no words and no ribbon). */
 .bar {
   position: relative;
+  display: block;
   width: 100%;
-  height: 16px;
-  border-radius: 7px;
+  /* the bars of a row line up at the tiles' feet, whatever sits above them (a foil note, two-line names) */
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.barTrack {
+  position: relative;
+  display: block;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 8px;
   background: #14121f;
   border: 2px solid #7a5f18;
   overflow: hidden;
@@ -706,14 +783,34 @@
   transition: width 500ms ease-out;
 }
 
+.barReady .barTrack {
+  border-color: #1f8f45;
+}
+
 .barReady .barFill {
-  background: linear-gradient(180deg, #9ff0b8, #4ade80);
+  background: linear-gradient(180deg, #9ff0b8 0%, #4ade80 55%, #2fbf68 100%);
+}
+
+/* a light passes along a full bar once its tile has landed */
+.barReady .barFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: barSheen 900ms ease-out calc(var(--delay) + 620ms) both;
+}
+
+@keyframes barSheen {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
 }
 
 .barText {
   position: absolute;
   inset: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -721,21 +818,54 @@
   text-shadow: 0 1px 0 #000;
 }
 
-.ready {
-  font-size: 11px;
-  font-weight: 900;
-  white-space: nowrap;
-  text-align: center;
-  color: #0f3b22;
-  background: #4ade80;
-  border-radius: 8px;
-  padding: 2px 7px;
-  animation: badgePop 460ms var(--ui-ease-back) calc(var(--delay) + 520ms) both;
+/* The up arrow on a full bar: a green gem with the ink rim and a white arrow, seated on the bar's end. It pops in after
+   the tile lands (anticipation, overshoot, settle) and then stays still (U15: no repeating flash). */
+.barUp {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--ui-ink, #1d1405);
+  background: radial-gradient(circle at 50% 30%, #8ceaa8, #3cc46b 58%, #1f8f45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  animation: upPop 460ms var(--ui-ease-back, ease-out) calc(var(--delay) + 520ms) both;
 }
 
-@keyframes readyBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+/* the arrow: a head and a shaft, white with a dark green drop */
+.barUp::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 7px solid #fff;
+  filter: drop-shadow(0 1px 0 rgba(15, 59, 34, 0.9));
+}
+
+.barUp::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 5px;
+  height: 7px;
+  margin-left: -2.5px;
+  border-radius: 0 0 1px 1px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(15, 59, 34, 0.9);
+}
+
+@keyframes upPop {
+  0% { transform: translateY(6px) scale(0); }
+  55% { transform: translateY(-3px) scale(1.25); }
+  80% { transform: translateY(1px) scale(0.94); }
+  100% { transform: none; }
 }
 
 .dust {
@@ -744,58 +874,18 @@
   color: #c9b6ff;
 }
 
-.equip {
-  composes: btnGreen;
-  --r: 10px;
-  font-size: 13px;
-  padding: 6px 13px;
-  min-height: 44px;
-}
-
-/* "Equipped" is a state, not an action: a flat pill with a check (UA-18), the kit's green pill (item 59: the meaning
-   is in the plate's fill under the ink rim, not in a thin green outline). */
-.equippedPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  box-sizing: border-box;
-  height: 24px;
-  padding: 0 9px;
-  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-progress, #3cc46b) 26%, var(--ui-surface-1, #1a1f29));
-  color: #a6f5c3;
-  font-size: 12px;
-  font-weight: 800;
-}
-/* Equipped in an age the player has not reached yet: neutral, not the green "done" state. */
-.equippedLater {
-  background: var(--ui-surface-2, #252c39);
-  color: #c9d1de;
-  text-align: center;
-  height: auto;
-  min-height: 24px;
-  line-height: 1.2;
-  padding: 1px 7px;
-}
-.equippedLater::before {
-  display: none;
-}
-.equippedPill::before {
-  content: '';
-  width: 10px;
-  height: 6px;
-  border-left: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg) translateY(-2px);
-}
-
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 14px;
+}
+
+/* the one primary is the widest thing in the row */
+.actions .btn {
+  min-width: 168px;
 }
 
 /* Found collection items (A18.9.4, PLAN 2a): a picture tile after the cards. It lands like a card,
@@ -1018,20 +1108,24 @@
   .summary { padding: 8px 10px 10px; }
   .summaryTitle { font-size: 18px; }
   .pity { font-size: 12px; min-width: 150px; }
-  .portrait { width: 56px; height: 56px; }
+  .portrait { width: 64px; height: 64px; }
   .foundArt { width: 56px; height: 56px; }
   .foundWide .foundArt { width: min(100%, 132px); height: auto; }
-  .item { gap: 3px; padding: 6px 5px; }
+  .item { gap: 4px; padding: 8px 6px 9px; }
+  /* five tiles still fit one row beside the pity panel (600 px at 844 x 390) */
   .grid { grid-template-columns: repeat(auto-fit, minmax(96px, 108px)); gap: 8px; }
-  .actions { margin-top: 6px; }
+  .actions { margin-top: 8px; }
+  .actions .btn { min-width: 150px; }
   .kind { font-size: 11px; padding: 4px 12px 5px; }
   .honesty { font-size: 11px; padding: 5px 10px; width: min(56vw, 460px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tap, .ready, .ff { animation: none; }
-  .item, .summary, .badge, .ready, .itemNew::after { animation-duration: 1ms; animation-delay: 0ms; }
+  .tap, .ff { animation: none; }
+  .item, .summary, .badge, .barUp, .itemNew::after, .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
   .itemNew { animation: none; }
+  .itemTap { transition: filter 150ms ease-out; }
+  .itemTap:not(.itemWait):hover { translate: none; }
   /* a found item's burst: only a calm glow in its rarity colour */
   .found, .foundNew, .foundBursting, .foundNew::after { animation: none; }
   .burstRays, .burstRing, .burstSpark, .burstStar, .burstEmber { display: none; }
@@ -1047,12 +1141,15 @@
 .screen[data-reduce-motion] .kind,
 .screen[data-reduce-motion] .honesty,
 .screen[data-reduce-motion] .tap,
-.screen[data-reduce-motion] .ready,
 .screen[data-reduce-motion] .ff { animation: none; }
 .screen[data-reduce-motion] .item,
 .screen[data-reduce-motion] .summary { animation-duration: 1ms; }
 .screen[data-reduce-motion] .badge,
-.screen[data-reduce-motion] .itemNew::after { animation-duration: 1ms; animation-delay: 0ms; }
+.screen[data-reduce-motion] .barUp,
+.screen[data-reduce-motion] .itemNew::after,
+.screen[data-reduce-motion] .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
+.screen[data-reduce-motion] .itemTap { transition: filter 150ms ease-out; }
+.screen[data-reduce-motion] .itemTap:not(.itemWait):hover { translate: none; }
 .screen[data-reduce-motion] .itemNew { animation: none; }
 .screen[data-reduce-motion] .found,
 .screen[data-reduce-motion] .foundNew,

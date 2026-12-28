@@ -7280,3 +7280,224 @@ first.
   setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
   popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
   (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61: the capsule summary, simplified (2026-12-27)
+
+The owner, on a phone screenshot of a Silver Capsule's summary (five tiles with NEW, a count, a copies bar, an
+"UPGRADE READY" pill and on three of them "Equip now" or "Equipped", and four buttons under them: Upgrade, Open all (2),
+Done, Open next (2)): "I denne menu skal der ikke være så mange knapper, det er for kompliceret. Husk nu at alt
+interface skal være så simpelt og brugervenlige som muligt." (There should not be so many buttons in this menu, it is
+too complicated. Remember that all interface must be as simple and user-friendly as possible.) This replaces DESIGN
+A3's "the summary offers Equip now for a new card" and the Upgrade and Open all actions of A10 step 8 and ui-plan 4.6.
+
+- **One primary, at most one quiet button** (`summaryButtons`). From the Capsules tab: "Open next (N)" while capsules
+  wait, with "Done" as a quiet text button beside it; the last capsule shows "Done" alone. From the Result: the Result's
+  own path ("Continue", "Next battle") with "Home" as the quiet one, as before. The quiet button is plain parchment
+  text (`.btnText`): no face and no rim, a full 48 px target with a soft plate on press, so the gold primary is the only
+  thing in the row that reads as a button.
+- **Upgrade and Open all left the summary.** Opening many capsules stays quick: the Capsules tab keeps "Open all (N)"
+  (one show, one summary), and the show's Skip is there from its first step. Measured on the production build
+  (Chromium, software WebGL, 844 x 390): 30 Gold capsules that climb from Clay, opened one by one with Open next and
+  Skip, took 1.05 s each on average (Skip showed 0.63-0.90 s after Open next, the summary 0.3 s after Skip; 33 s and
+  2 taps a capsule for all 30); Open all on the tab took 3.1 s to its summary ("30 capsules opened"). So Open next does
+  not skip the reveal on its own: the reveal is the point of a capsule, and the fast ways exist.
+- **No buttons or pills on the tiles.** "Equip now", "Equipped" and the "UPGRADE READY" ribbon are gone. The tile keeps
+  what the reveal is about: the portrait, the name, NEW, the count, the foil note and the copies bar. A full bar turns
+  green and, once upgrades have been taught (2.6), a small green up arrow (the ink rim, a white arrow; `role="img"`
+  with the "Upgrade ready" label for screen readers) pops onto its end after the tile lands; no words. The bars of a
+  row line up at the tiles' feet. The tiles grew a little (92 px portraits on desktop, 64 px on phones; five still fit
+  one row beside the pity panel at 844 x 390).
+- **A card's tile opens its card detail** (`onOpenCard`, the old Upgrade jump), where Upgrade and Use live; the whole
+  tile is the target (a `<button>`, lift on hover, press on tap, the keyboard frame under `data-kbd`). Skin tiles and
+  found items stay pictures, and onboarding capsules have no jump (as before for Upgrade). The jump now also sets the
+  menu music (the capsule room music used to play on into the card detail). From a Result, the Result no longer goes
+  on by itself when the player comes back from the card (`resultStaysAfterCapsule`): it shows again with its next
+  battle one tap away. Before, Back from the summary's Upgrade continued the Result's path at once (Home or the next
+  battle) without showing it.
+- **New cards still reach the player.** Opening already puts a new card into an empty slot of its age (FTUE audit #7,
+  `fillEmptySlot`), and every new card carries `collection[card].isNew`, which Army shows as the New label on its tile
+  in the loadout row and in the pool (NEW cards first within a group) until its card detail is opened (`markSeen`). Checked in the production build: after a capsule with Sabertooth, Boulder Hurler and Scorpion, the Army tab
+  showed New on the first two in Stone and on Scorpion in Bronze. Equip now's other job, replacing a card when no slot
+  is empty, is Use on the card detail (the same A3 rule).
+- **The Guarantees panel stays** (pillar 4: pity counters are always visible; A6.5: the summary shows the updated
+  counters, and the changed ones pulse). It carries no buttons on the summary: its Odds chip sat under the summary's
+  scrim there and could not be pressed, so it is hidden while the summary shows (the odds stay one tap away during the
+  show and on the Capsules tab). It does not move behind the chip on phones: the counters are the honest part of the
+  reveal, it is already dimmed by the scrim, and it does not crowd the grid (five tiles fit one row beside it).
+- **Code.** `SummaryActions` loses `onEquip`, `onEquipSkin`, `onUpgrade`, `onOpenAll`, `isEquipped` and
+  `equippedNote` and gains `onOpenCard`; `summaryButtons` returns one secondary or null; `barFull` names the full bar;
+  the summary model loses `bestUpgrade` (`pickBestUpgrade`). Strings removed: `capsule.summary.equip`, `.upgrade`,
+  `.equipped`, `.openAll`, and `app.equippedFor`. Tests: `summaryTiles.test.tsx` (no buttons or pills on the tiles, the
+  arrow and its taught gate, the tile jump, one primary and at most one quiet button in each case), `summaryModel.test.ts`.
+
+### Item 61, review round 1: the tap that hurried the show (2026-12-27)
+
+The reviewer found that a card tile, now a `<button>` from the moment the summary mounts, caught the taps players use
+to hurry the show ("Tap to strike", taps rush the reveals): the first tap after the summary came up landed on a tile
+that was still flying in (opacity 0) and jumped to its card detail, so the summary closed before it was seen (no
+Amber, no pity counters, no Open next). Base had no such jump because its tiles were divs.
+
+- **A tile wakes when it has landed and the taps have paused.** Two gates, both in `summary.tsx`:
+  - *Landed*: a tile takes taps only after its own landing (`tileArmMs`: its stagger plus the 560 ms `land`), kept
+    under reduce motion because the stray tap comes from the player's rhythm, not from the animation.
+  - *The run of taps*: when the summary comes up in a run of stage taps (`tapRunOf`, from the stage's last four
+    presses), the tiles stay asleep while taps keep that run's pace, however long it goes on, and wake at the first
+    pause. The pause is half a beat more than the run's own pace (the mean of its last gaps × 1.5), at least 500 ms (a
+    mash, or one known tap) and at most 1.2 s (so a deliberate tap is never held back long). A fixed window failed
+    one way or the other: 500 ms let a one-tap-per-card rhythm (about 0.9 s a tap in the reviewer's probe) through on its
+    second tap, and a long fixed window would hold back a deliberate tap. A summary reached through Skip, or after a
+    pause, has no run, so its tiles wake as they land.
+  - A sleeping tile lets taps through to the panel (`.itemWait`, `pointer-events: none`; no look of its own, since it
+    is still flying in or the player is still tapping), and a click counts only when its press began on the awake tile
+    (or it came from the keyboard), so a press that started before the tile woke cannot finish on it.
+- **The keyboard on the summary** (ui-plan U7 and H7; S7's Back now reads "skip to summary, then Done"): Esc closes
+  it like Done and Enter on the panel presses the primary, but not in its first 560 ms and not on a held key, so a
+  second Esc that skipped the show, or a held Space or Enter that hurried it, does not leave the summary unseen. When
+  the summary comes up the focus moves from the stage into the panel itself (the primary no longer carries
+  `autoFocus`, which a dynamically added button mostly ignores anyway and which a key held from the show would have
+  pressed), so Esc works after the keyboard's own Esc-to-skip, and Tab goes to the tiles, then Done and Open next. The
+  stage leaves the Tab order while the summary shows, and a click on the panel's empty space keeps the focus inside it.
+- **Screen readers**: the arrow's label is the sentence-case `ui.card.upgradeReady`, and a tile's name says what it is
+  and what it does ("Tuskback, new, copies 2 of 2, upgrade ready. Open card", `capsule.tile.*`) instead of a run-on
+  of its tags.
+- Measured with the reviewer's probe (taps at the stage centre until 0.7 s or 0.3 s after the summary shows, on the
+  production build): the summary stayed up in every run, 9 of 9 at 844 x 390 with touch and 6 of 6 at 1280 x 720. In 4
+  longer runs (taps going on 1.5 s past the summary, about 0.9 s apart in this software-rendered browser, then a
+  pause) the tiles slept through every tap, and a deliberate tap afterwards opened the card. Tests: `summaryTiles.test.tsx` (a tap right after mount, a press begun before the tile woke, runs
+  at 200 ms and 900 ms paces, `tapRunOf`, Esc).
+
+### Item 61, review round 2: a ceiling on the run, and Esc as the way back (2026-12-27)
+
+The reviewer found two problems in the round-1 fix. First (F2), every press on the summary restarted the run's pause
+window, so a player who kept a steady rhythm never got a card open. That included a tap on a sleeping tile, which fell
+through to the panel. Show taps 0.9 s apart, then a tile tapped every 0.7 s or every 1 s, gave 9 to 13 taps and no
+card. Second (F3), Esc pressed Done, and from a Result Done is the Result's way on, so one Esc on the summary of a
+ladder capsule started matchmaking for the next ranked battle.
+
+- **A press of the player's own ends the run at once** (`pressInRun` in `summary.tsx`). A press that comes before the
+  run has paused is sorted like this:
+  - In the summary's first 400 ms it is still the run. Nobody re-aims that fast after the screen changes, so this is
+    the round-1 case: the tap that hurried the show landing on a tile still in flight.
+  - More than 48 px from where the show's last tap landed, it was aimed: the player's own. The stage now notes that
+    spot (`TapRun.spot`; null for a key).
+  - Presses under 450 ms apart are a mash, which never aims. A mash stays the run for as long as it goes on.
+  - The same spot at a slower pace is the run only until the ceiling, 3 s after the summary came up. After that it is
+    the player's own.
+  A press of the player's own wakes the tiles there and then, and the tile under it opens its card on that same tap.
+  The panel decides on the press's way down (capture phase), before the tile hears it. So a sleeping tile no longer
+  lets taps through (`.itemWait` keeps only "no hover or press look"). A deliberate tap is never lost, and a tap meant
+  for the show still never opens a card.
+  - Why not only the reviewer's plain time ceiling (1.5-2 s): their own stress probe (taps going on 2.5 s past the
+    summary at the screen's centre) and their F2 probe (a tile tapped every 0.7-1 s) use the same rhythm. With time
+    alone, one of the two had to fail. With a 2 s ceiling the probe's 0.6 s run opened the tile under it at 844 x 390.
+    Where the tap lands tells them apart. The ceiling is left for the case where the two really are the same input,
+    the tile under the show's own spot: 3 s, so the stress probe passes, and that tile opens by its first tap after 3 s
+    at the latest. Any pause longer than the run's window (0.5-1.2 s) wakes the tiles sooner.
+- **Esc is the way back** (ui-plan U7 and H7; S7's Back column now reads "Done (from a Result: Home, never the
+  Result's way on)"). `SummaryActions.back` names the button Esc presses. From the Capsules tab and the onboarding it
+  is Done. From a Result it is whichever button is Home: the quiet "Home", or the primary while a Home unlock waits
+  (`homeFirst`). Without it, a summary opened from a Result ignores Esc rather than start a battle.
+- **Keys get the same run gate** (review N5). Enter and Space on the panel, and Esc anywhere in it, count as presses
+  of the run: a rhythm of Enter from the show no longer presses the primary 560 ms after the summary shows. The
+  stage's skip keys (Esc, S) now count as presses too, so a second Esc right after the skip stays a press of the run.
+  The 560 ms arm and the held-key check stay.
+- Tests in `summaryTiles.test.tsx`:
+  - the reviewer's case: after a 900 ms run, a tile tapped every second opens on the first tap when aimed, and on the
+    first tap past the ceiling on the show's own spot;
+  - a mash going on for 4 s keeps every tile asleep;
+  - a 600 ms rhythm on the panel lasts until the ceiling;
+  - `pressInRun` and `summaryBack`;
+  - Esc from a Result presses Home, not the Result's path;
+  - an Enter mash and an Enter rhythm.
+  A mutation of each rule fails at least one test.
+
+### Item 61, review round 3: two thumbs, and the buttons (2026-12-27)
+
+The reviewer found two more ways the taps that hurried the show could act on the summary. F4, a regression of round 2:
+two thumbs mashing in turns opened a card. `pressInRun` asked about the place before the pace, and the run knew only
+where the show's last tap landed, so the other thumb's tap, about 500 px away, read as aimed (in their probe, taps
+every 140 ms at two points on a phone, a card opened 1.3 s after the summary came up). P1, older than item 61 and ruled
+to be fixed now: the carry-over taps pressed the summary's buttons. "Open next" was pressed 556 ms after the summary
+came up, so the next show started and that summary went by unseen.
+
+- **The pace decides before the place** (`pressInRun`). A press that comes before the run has paused is now sorted
+  like this:
+  - in the summary's first 400 ms: the run (as before);
+  - under 450 ms after the run's last press: a mash, the run wherever it lands, for as long as it goes on. Nobody
+    looks and aims that fast, and two thumbs taking turns land far apart at mash pace;
+  - more than 48 px from each place where the run's last taps landed: aimed, the player's own;
+  - on one of those places at a slower pace: the run until the 3 s ceiling, then the player's own (as before).
+- **The run knows where its last three taps landed** (`TapRun.spots`, `TAP_RUN_SPOTS`): one per thumb when two take
+  turns, so a slower tap under either thumb is not read as aimed. The stage keeps the place of each of its last three
+  presses (none for a key), and `tapRunOf` keeps those that belong to the run (not those before a pause longer than
+  1.5 s).
+- **The buttons take the same gate**: Open next and Done, and from a Result its path and Home. A press in the run does
+  nothing. A press of the player's own acts at once: one aimed away from where the show's taps landed (after the first
+  400 ms, and 450 ms or more after the last tap), or any press after the run's pause. A tap counts only when its press
+  began on that button as the player's own. A click from the keyboard (Enter or Space on the focused button) passes the
+  gate as a key, like Enter on the panel.
+- **A busy page is not a pause.** The run now ends only when its pause timer fires; the press no longer also ends it
+  by comparing the time since the last tap with the run's window. In the reviewer's probe the page was busy as the
+  summary came up (software WebGL), so the next tap arrived 575 ms after the one before, past the mash's 500 ms window:
+  it read as a pause and pressed Open next. The page had been too busy to run the timer as well. A tap that arrives
+  before the timer could run is judged by its pace, its place and the ceiling like any other.
+- **Correction.** Round 2 above says "a tap meant for the show still never opens a card". That held for one thumb
+  only: two thumbs taking turns opened a card (F4), and no carry-over tap was kept off the buttons (P1). Both are fixed
+  as described here. What stays by design is the ceiling: from 3 s after the summary came up, a tap under one of the
+  run's thumbs at a pace slower than a mash (450 ms or more after the one before) is the player's own and acts.
+- **The trade-off**: a tap under 450 ms after the run's last press is the run even when it is aimed. A player who
+  re-aims that fast taps again, and that tap, if it is aimed, acts at once; any pause as long as the run's window
+  (0.5-1.2 s) wakes everything.
+- **Measured** on the production build with the reviewer's probes (Chromium, software WebGL, DPR 2). The test machine
+  was loaded: the page drew 3-5 frames a second at 844 x 390 and 2-4 at 1280 x 720, so the in-page tapper's nominal
+  140 ms came out as 150-600 ms between taps at 844 x 390 (up to 1 s while other jobs ran) and 340-1,100 ms at
+  1280 x 720.
+  - Two thumbs and taps on the buttons' places at 844 x 390: the summary stayed up with no card and no button pressed in
+    6 of 7 runs. In one (Open next alone, 250 ms nominal) the taps went on to 3.08 s, the last 520 ms after the one
+    before, and pressed Open next by the ceiling rule.
+  - At 1280 x 720 the taps came about once a second and went on 3.1-4.0 s into the summary (the probe noticed the
+    summary late). Nothing acted before 3 s; after it, the next tap under a thumb opened its card or pressed Open next,
+    by the ceiling rule, in all 7 runs.
+  - With the page itself stopping the taps 2 s or 2.5 s after the summary came up (last taps 1.8-2.8 s in): 8 of 8 at
+    each size kept the summary up with no card and no button pressed, and one tile tap after the pause opened its card.
+  - A single-spot mash (140 ms to 0.7 s and 2.5 s, 300 and 600 ms to 2.5 s) opened nothing at either size. The
+    impatient player's first aimed tile tap, 0.6-2.1 s after the last show tap, opened its card at once in 10 of 10.
+- Tests in `summaryTiles.test.tsx`: two thumbs 500 px apart taking turns every 150 ms through the show and 2 s into the
+  summary open no card, then a pause or an aimed tap opens one; the other thumb's mash stays the run even when the
+  show's last taps all came from one thumb; thumbs taking turns every 500 ms stay the run until the ceiling; carry-over
+  taps on Open next and Done (one thumb or two, a press begun elsewhere, a keyboard click) press nothing, and act after
+  the pause; an aimed press on Done acts at once half a second in, but not in the first moment and not on the show's own
+  place; a tap that a busy page held back past the run's window is still the run; `tapRunOf`'s places and
+  `tapRunDistance`. A mutation of each rule (the order, the three places, the places before a pause, the buttons' gate,
+  their keyboard click, the press's own check, the busy page, the mash, the ceiling, the first moment) fails at least
+  one test.
+
+### Item 61, review round 4: the tests reach the stage, and the focus moves before the paint (2026-12-27)
+
+The round-4 review passed F4 and P1 in the real build and found two small things. FIX-1: four mutations of round 3's
+code passed every test (Home from a Result without the gate, the stage keeping one place, the stage passing no place,
+the stage dropping the null a key adds). FIX-2, older than item 61 and the keyboard version of P1: a steady Enter from
+the show could press the primary. The panel moved the keyboard's focus in an effect that runs after the first paint,
+so a key in that frame went to the stage, past the panel's gate; the run's pause timer, set from the show's last key,
+then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of 7 runs at 844 x 390, Enter every
+600 ms).
+
+- **The focus moves at the commit** (`useLayoutEffect`), before the summary is first painted, so every key after the
+  summary comes up meets the gate. A key held or tapped through the change still belongs to the run as before.
+- **The stage's record of its tap places is a pure helper** (`noteTapSpot` in `summary.tsx`): the last three places,
+  a key as null, so a key keeps its slot in step with the presses `tapRunOf` matches the places to.
+- **Tests**: Home from a Result takes the gate (a mash on it and a keyboard click in the run press nothing; one tap
+  after the pause presses it once); `noteTapSpot` (left, right, left, right leave right, left, right; a key leaves its
+  null; fed to `tapRunOf` both thumbs are the run's); the focus is in the panel at the commit (rendered outside `act`).
+  A new stage-level test (`showTapRun.test.tsx`) renders the capsule screen with stand-ins for the Pixi stage and the
+  runner, taps the stage and brings up the summary as the runner would: after two thumbs taking turns every 400 ms a
+  press under the left thumb stays the run and one aimed away from both presses Done at once; after a tap, a pause, a
+  tap and Enter, the place from before the pause is not the run's. Each of these mutations now fails at least one
+  test: Home without the gate, or its keyboard click without it; one place kept, in the helper or in the stage; no
+  place passed by the stage, or no places passed to the summary; a key's null dropped, in the helper or in the stage;
+  the focus moved in an effect.
+- **Unchanged by design**: an impatient player's aimed tile tap under 450 ms after the show's last tap is part of the
+  run (the trade-off in round 3); it opens on the next tap. And from 3 s in, a tap under one of the run's thumbs at a
+  pace slower than a mash acts (the ceiling).
+
+The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).

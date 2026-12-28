@@ -76,12 +76,10 @@ export interface SummaryModel {
   dust: number;
   pityBefore: PityCounters | null;
   pityAfter: PityCounters | null;
-  /** New cards, for "Equip now" (A10 step 8). */
+  /** New cards (NEW on their tiles; the War Plan and the collection mark them New until seen). */
   newCards: CardId[];
   /** New skins (crate winners that were not duplicates). */
   newSkins: SkinId[];
-  /** "Upgrade" jumps here: the rarest ready card, then the lowest level, then reveal order. */
-  bestUpgrade: CardId | null;
   tiers: CapsuleTier[];
   capsuleCount: number;
   /** The collection items the capsules or the crate held, in capsule order (one per key). */
@@ -222,22 +220,6 @@ function summaryOrder(a: SummaryItem, b: SummaryItem): number {
   return a.slot - b.slot;
 }
 
-export function pickBestUpgrade(items: readonly SummaryItem[]): CardId | null {
-  let best: SummaryItem | null = null;
-  for (const it of items) {
-    if (it.kind !== 'card' || !it.upgradeReady || !it.progress) continue;
-    if (
-      !best ||
-      RARITY_RANK[it.rarity] > RARITY_RANK[best.rarity] ||
-      (it.rarity === best.rarity && it.progress.level < (best.progress?.level ?? 0)) ||
-      (it.rarity === best.rarity && it.progress.level === best.progress?.level && it.slot < best.slot)
-    ) {
-      best = it;
-    }
-  }
-  return best?.card ?? null;
-}
-
 function toItems(cards: readonly RevealCard[], progress: ProgressLookup | undefined): SummaryItem[] {
   return cards.map((c) => {
     const p = c.kind === 'card' && progress ? progress(c.card, c.rarity) : null;
@@ -262,7 +244,6 @@ export function buildSummary(
     pityAfter: last?.pityAfter ?? null,
     newCards: items.filter((i) => i.kind === 'card' && i.isNew).map((i) => i.card),
     newSkins: [],
-    bestUpgrade: pickBestUpgrade(items),
     tiers: reveals.map((r) => r.capsule.tier),
     capsuleCount: reveals.length,
     found: foundItems(reveals),
@@ -281,7 +262,6 @@ export function buildWardrobeSummary(card: RevealCard): SummaryModel {
     pityAfter: null,
     newCards: [],
     newSkins: card.isNew && card.skin !== null ? [card.skin] : [],
-    bestUpgrade: null,
     tiers: [],
     capsuleCount: 1,
     found: cosmetic ? [{ key: cosmetic, sources: [0] }] : [],
