@@ -4,7 +4,7 @@
 En enhed, der stod fast foran en fjende, den ikke kunne nå, står ikke længere stille. Den skifter med det samme til den
 bedste fjende inden for rækkevidde, hvis der er en. I 128 testkampe stod enheder før stille ved siden af en mulig fjende
 77 gange (op til 12,6 sekunder ad gangen); nu sker det ikke. Reglen er slået til i det rigtige spil og i drop 1 og 2.
-Balancemålingen viser to grænser, der nu overskrides lidt: lidt flere kampe ender i Final Bell (9,0 % mod højst 8 %), og kræfternes andel af skaden er 40,6 % mod højst 40 %. Kampene bliver 8-20 sekunder længere. Som aftalt har jeg stoppet her og ikke ændret kort; orkestratoren afgør, hvad der skal ske. Du skal ikke gøre noget nu.
+Balancemålingen viser to grænser, der nu overskrides lidt: lidt flere kampe ender i Final Bell (9,0 % mod højst 8 %), og kræfternes andel af skaden er 40,6 % mod højst 40 %. Kampene bliver 8-20 sekunder længere. Også en exploit-række overskrider sin grænse (kampe uden forskning, standard: 37 % mod højst 30 %), men den samme række i korte kampe forbedres. Som aftalt har jeg stoppet her og ikke ændret kort; orkestratoren afgør, hvad der skal ske. Du skal ikke gøre noget nu.
 
 The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`). Branch `a2-7-retarget`, from
 `origin/main-ipy06f` 01189a3. **Save version: none** (no save change). `SIM_VERSION` 10.0.0 → **10.1.0**.
@@ -18,7 +18,8 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
 | DESIGN A2.7, decisions.md, this report | done | this push |
 | Balance smoke | done: **two live bars crossed** (see below), stopped and reported | this push |
-| Exploits smoke, gates drop 1 and 2 (base and after) | running, for information | |
+| Exploits smoke | done: one more bar crossed (`duel.no_research.standard`) | this push |
+| Gates drop 1 and 2 (base and after) | running, for information | |
 | e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | this push |
 | Cost timing on a quiet machine | pending (after the batch) | |
 
@@ -256,10 +257,29 @@ Every card whose win rate moved more than 3 points (39 of 200):
 | moonlings | cosmic | 50.8 | 47.5 | -3.2 | pass → pass |
 | hide_shield | stone | 54.2 | 57.4 | +3.1 | fail → fail |
 
-## Exploits and gates (running)
+## Exploits smoke (live, smoke size, same seeds)
 
-The queue continues for information only (exploits smoke, then gates drop 1 and 2, base and after); results follow in
-a later push.
+77 pass, 16 fail, 56 info on both sides. One verdict turns to fail, a third crossed live bar; one turns to pass.
+
+| Row | Bar | Base | After |
+|---|---|---|---|
+| `exploit.duel.no_research.standard` | wins ≤ 30% | 27.0% pass | **37.0% fail** |
+| `exploit.duel.no_research.short` | wins ≤ 30% | 51.0% fail | 42.0% fail |
+| `exploit.power.no_power.standard` | wins 20-40% | 42.0% fail | 36.0% pass |
+| `exploit.power.no_power.short` | wins 20-40% | 29.0% | 38.0% |
+| `exploit.diff.few_then_evolve.4.short` | wins ≤ 10% | 11.0% fail | 16.0% fail |
+| `exploit.flag_ball.short` / `.standard` | wins ≤ 45% | 20.0% / 8.0% | 30.0% / 18.0% |
+| `exploit.shield_ball.short` / `.standard` | wins ≤ 45% | 27.0% / 45.0% | 36.0% / 34.0% |
+| `exploit.longrange_ball.standard` | wins ≤ 45% | 40.0% | 45.0% |
+
+These are every row that moved more than 3 points (100 matches a row, so one run's 95% interval is about ±9
+points). The no-research rows move in opposite directions in the two formats (+10 standard, -9 short), which reads as
+noise; the ball rows (flag, shield short, long range) mostly rise, which fits the rule helping a block of troops that
+used to stand behind its front unit. None crosses its bar.
+
+## Gates (running)
+
+Drop 1 and drop 2 at smoke size, base and after, continue for information; results follow in a later push.
 
 ## Cost
 
@@ -267,7 +287,8 @@ Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure ne
 
 ## Questions
 
-0. **Two live bars crossed** (standard Final Bell 9.0% > 8%, standard power armyShare 40.6% > 40%). Accept as
+0. **Three live bars crossed** (balance: standard Final Bell 9.0% > 8%, standard power armyShare 40.6% > 40%;
+   exploits: no-research duel, standard, 37% > 30%). Accept as
    noise/side effect, retune elsewhere, or drop the rule from live (flag to 0 in `economy.ts`)?
 
 1. The ±5% switch bar: met for all target changes, not for switches away from a live target (+159%). Is that reading
