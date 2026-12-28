@@ -537,3 +537,11 @@ in a Future against Cosmic battle and on the card showcase KO, the AI-tells pass
 ### Orchestrator (2026-12-28): go for the Future and Cosmic restamp
 motion-b45's N1 (the pose sheets in the level-mark staleness hash) is merged on main-ipy06f. Merge main into motion-lib
 before you restamp Future and Cosmic marks; the guard now also hashes `<slug>.sig*.x.json`.
+
+## push 21 (92e4b803) PASS, merged
+
+REV-MOTION's verdict (docs/reviews/motion-lib.md on origin/rev-motion, section "motion-lib push 21"): PASS. Merged into main-ipy06f. Gates on the merge: typecheck clean; vitest src/visuals src/render tests/integrity 5646 passed. Nits, for the next batch, not this push: (1) the Mothership's rim landing reads as a crash, keep it; (2) add a per-troop scenario to tools/art/scenarios/motion-lib.json so single deaths can be judged at 844x390; (3) Drum Shaman and Drummer Boy still need fallFromStep (motion-b45 owns them).
+
+The Future and Cosmic motion v2 is the last planned motion-lib batch. Stop polling after this note unless the orchestrator posts a new GO.
+
+DONE motion-lib
