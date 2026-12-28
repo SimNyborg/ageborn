@@ -46,13 +46,18 @@ test.describe('boot', () => {
     await page.getByTestId('hud-card-0').click();
     await page.getByTestId('hud-pause').click();
     await expect(page.getByTestId('pause')).toBeVisible();
-    await page.getByTestId('restart').click();
-    await expect(page.getByTestId('battle')).toBeVisible();
+    // item 61: Resume, Settings and one way out (Retreat here; Restart and Quit went)
+    await expect(page.getByTestId('pause-resume')).toBeVisible();
+    await expect(page.getByTestId('pause-settings')).toBeVisible();
+    await expect(page.getByTestId('restart')).toHaveCount(0);
+    await expect(page.getByTestId('quit')).toHaveCount(0);
+    await page.getByTestId('pause-resume').click();
     await expect(page.getByTestId('pause')).toHaveCount(0);
     await page.getByTestId('hud-pause').click();
-    await page.getByTestId('quit').click();
-    // A fresh profile's start screen is the War Path map (ui-plan 6.4).
-    await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId('pause-retreat').click();
+    await page.getByTestId('retreat-yes').click();
+    // a Retreat is a loss: the battle ends on its Result
+    await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
     expect(problems.errors).toEqual([]);
   });
 

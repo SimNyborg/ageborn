@@ -2,8 +2,8 @@
  * The HUD bottom tray (DESIGN A9.2; docs/ui-plan.md 4.7, 6.5). Actions along the bottom, under the
  * thumbs, left to right:
  *
- * 1. **Left cluster** (100 px on phones): the gold counter with its income under it; a tap opens the
- *    War Council on the Economy track (A18.5.4). On a notched iPhone the gold starts clear of the
+ * 1. **Left cluster** (100 px on phones): the gold counter with its income under it, a readout (item 61:
+ *    the War Council button is the one way into research, A18.5). On a notched iPhone the gold starts clear of the
  *    housing. Under it, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
  *    **Evolve** button with its XP ring (moved from the top bar to the left thumb, UA-05). Evolve
  *    glows when ready and breathes only when it is the one pulse (U11); after your evolve it stays dark
@@ -63,7 +63,6 @@ import {
   cardTarget,
   evolveIntent,
   fortSlotView,
-  goldIntent,
   heldByEvents,
   lastStandIntent,
   lastStandVisible,
@@ -152,22 +151,16 @@ function popCard(el: Element | null, peak: number = MOTION_TRANSFORM.lift): void
 }
 
 /**
- * The gold counter: the gold on one line, the income under it (a tap opens Economy research). The army counter is a
+ * The gold counter: the gold on one line, the income under it; a readout, never a button (item 61). The army counter is a
  * badge on the stance (`Stance.tsx`; DESIGN A9.2 item 3, A16.1), so the gold row has room for four digits on every
  * phone and, on a notched iPhone, starts clear of the sensor housing (hud.css, `--hud-notch`).
  */
 function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; bump: boolean; floats: Float[] }) {
   const { c } = p;
   const { m, t } = c;
+  // A readout in every match (item 61): the War Council button is the one way into research (A18.5).
   return (
-    <button
-      ref={p.goldRef}
-      class={cls('hud-gold', p.bump && 'is-bump', c.denied('gold') && 'is-denied')}
-      data-testid="hud-gold"
-      aria-label={t('hud.goldLabel', { n: m.me.gold })}
-      disabled={c.readOnly}
-      onClick={() => c.act(goldIntent(m))}
-    >
+    <div ref={p.goldRef} class={cls('hud-gold', p.bump && 'is-bump', c.denied('gold') && 'is-denied')} data-testid="hud-gold" role="group" aria-label={t('hud.goldText', { n: m.me.gold })}>
       <span class="hud-gold-main">
         <CoinIcon size={c.compact ? 16 : 22} />
         <span class="hud-gold-value" data-testid="hud-gold-value">
@@ -182,7 +175,7 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
             {f.text}
           </span>
         ))}
-    </button>
+    </div>
   );
 }
 
@@ -596,17 +589,6 @@ function EmptySlot(p: { c: HudCtx; slot: number }) {
   );
 }
 
-/** The one padlock slot for a card the match unlocks later (match 1's scripted tray). */
-function LockedSlot(p: { c: HudCtx }) {
-  return (
-    <div class="hud-card-slot">
-      <div class="hud-card is-locked" data-testid="hud-card-locked" aria-label={p.c.t('hud.lockedSlot')}>
-        <span class="hud-card-lock" />
-      </div>
-    </div>
-  );
-}
-
 /**
  * The round Evolve button in the left cluster (ui-plan 4.7, UA-05): its ring fills with XP; ready, it
  * turns gold with a steady glow and shows the next age; it breathes only as the one pulse (U11).
@@ -687,14 +669,6 @@ function LastStandButton(p: { c: HudCtx }) {
   );
 }
 
-/** True while the match still has a scripted card unlock for this side ahead (match 1). */
-export function hasPendingUnlock(c: HudCtx): boolean {
-  const script = c.config.training?.script;
-  if (!script) return false;
-  const tick = Math.floor(c.m.clockMs / 50);
-  return script.some((e) => e.side === c.side && e.unlockSlot !== undefined && e.tick > tick);
-}
-
 /** The War Council button's state, owned by `Hud.tsx` (the sheet lives there). */
 export interface TrayCouncil {
   v: CouncilView;
@@ -746,8 +720,8 @@ export function Tray(p: {
   const age = ages[c.m.me.ageIndex] ?? 'stone';
   const fmt = c.config.content.formats[c.config.format];
   const finalAge = !fmt || c.m.me.ageIndex >= fmt.ages.length - 1;
-  // The scripted first match shows only its cards (and a padlock for the one to come); every other
-  // match shows all seven loadout slots, empty ones as quiet sockets.
+  // The scripted first match shows only its cards (a card granted later pops into the next slot, with no padlock
+  // well before it: item 61); every other match shows all seven loadout slots, empty ones as quiet sockets.
   const scripted = c.config.training?.script !== undefined;
   const cards = scripted ? c.m.me.cards.filter((card) => card.state !== 'empty' && card.card) : c.m.me.cards;
   // The Fort button joins the placement dock (A16.14.7); with it the tray uses the tighter 4.7 sizes.
@@ -783,7 +757,6 @@ export function Tray(p: {
               <Card c={c} card={card} floats={floats} onFloat={addFloat} />
             </div>
           ))}
-          {hasPendingUnlock(c) ? <LockedSlot c={c} /> : null}
         </div>
       </div>
       {lead ? (

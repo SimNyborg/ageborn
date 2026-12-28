@@ -22,7 +22,7 @@ import { LadderNotice } from '../../components/LadderNotice';
 import { useState } from 'preact/hooks';
 import { Button, IconButton } from '../../components/Button';
 import { formatInt } from '../../components/format';
-import { CapsuleIcon, CloseIcon, CrateIcon, InfoIcon, SundialIcon } from '../../components/icons';
+import { CapsuleIcon, ChevronIcon, CloseIcon, CrateIcon, InfoIcon, SundialIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
@@ -215,6 +215,18 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                         {t('ui.capsules.more', { n: formatInt(hidden, locale) })}
                       </span>
                       <span class="caps-tile__name">{t('ui.capsules.showAll')}</span>
+                    </button>
+                  </li>
+                ) : null}
+                {allShown && items.length > SHELF_TILES ? (
+                  // Shown all on a phone, the shelf takes several rows and pushes the Sundial down: one tap folds it
+                  // back (P5 r2 nit 3). Hidden where the whole shelf fits anyway, like "+N".
+                  <li key="less" class="caps-shelf__more">
+                    <button type="button" class="caps-tile caps-tile--more" data-testid="shelf-less" data-tile="" onClick={() => setAllShown(false)}>
+                      <span class="caps-tile__icon caps-tile__more caps-tile__less" aria-hidden="true">
+                        <ChevronIcon size={26} />
+                      </span>
+                      <span class="caps-tile__name">{t('ui.capsules.showLess')}</span>
                     </button>
                   </li>
                 ) : null}

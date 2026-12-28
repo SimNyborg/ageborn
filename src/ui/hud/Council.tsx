@@ -412,7 +412,14 @@ function Current(p: { c: HudCtx; v: CouncilView }) {
     return () => clearTimeout(id);
   }, [confirm]);
   const cur = v.current;
-  if (!cur) return <span class="hud-council-hint">{c.t('hud.council.idle')}</span>;
+  if (!cur)
+    return (
+      <span class="hud-council-hint">
+        <span class="hud-council-idle">{c.t('hud.council.idle')}</span>
+        {/* phones: the discount's sentence takes the hint line (its tag there is only "−15%"; item 61) */}
+        {v.discount ? <span class="hud-council-sale-hint">{c.t('hud.council.discount', { pct: v.discountBp / 100 })}</span> : null}
+      </span>
+    );
   return (
     <span class="hud-council-cur" data-testid="hud-council-current">
       <span class="hud-council-curbar" style={{ '--prog': cur.progressBp / 10000 }}>
@@ -457,8 +464,13 @@ export function CouncilSheet(p: {
         <b class="hud-council-title">{c.t('hud.council.title')}</b>
         <Current c={c} v={v} />
         {v.discount ? (
-          <span class="hud-council-sale" data-testid="hud-council-discount" title={c.t('hud.council.discountHint')}>
-            {c.t('hud.council.discount', { pct: v.discountBp / 100 })}
+          <span class="hud-council-sale" data-testid="hud-council-discount" role="note" aria-label={c.t('hud.council.discount', { pct: v.discountBp / 100 })} title={c.t('hud.council.discountHint')}>
+            <span class="hud-council-sale-long" aria-hidden="true">
+              {c.t('hud.council.discount', { pct: v.discountBp / 100 })}
+            </span>
+            <span class="hud-council-sale-short" aria-hidden="true">
+              {c.t('hud.council.discountTag', { pct: v.discountBp / 100 })}
+            </span>
           </span>
         ) : null}
         <button class="hud-council-close" data-testid="hud-council-close" aria-label={c.t('hud.council.close')} onClick={p.onClose}>

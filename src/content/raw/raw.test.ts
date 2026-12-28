@@ -149,7 +149,7 @@ const UNIT_ROWS: UnitRow[] = [
     } },
   // A5.6 Future
   { id: 'photon_knight', age: 'future', rarity: 'common', role: 'infantry', cost: 50, hp: 470, damage: 66, intervalMs: 1000,
-    range: 16, speed: 75, size: 'small', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'laser',
+    range: 16, speed: 75, size: 'small', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_energy', dmgType: 'laser',
     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'innateShield', amount: 90, regenPerSec: 30, delayMs: 3000 }) },
   { id: 'rail_gunner', age: 'future', rarity: 'rare', role: 'antiArmor', cost: 100, hp: 440, damage: 86, intervalMs: 1200,
     range: 240, speed: 65, size: 'medium', hits: 'G+A', tags: ['light', 'bio', 'ranged'], fx: 'fx.beam_rail', sfx: 'shot_rail', dmgType: 'laser',
@@ -161,10 +161,10 @@ const UNIT_ROWS: UnitRow[] = [
     range: 160, speed: 70, size: 'small', hits: 'none', tags: ['air', 'mech', 'support'], fx: 'none', sfx: 'none', dmgType: 'blunt',
     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'heal', hpPerSec: 100, radius: 160, targets: 2, pulseMs: 500 }) },
   { id: 'emp_saboteur', age: 'future', rarity: 'epic', role: 'antiMech', cost: 200, hp: 700, damage: 50, intervalMs: 1000,
-    range: 12, speed: 85, size: 'medium', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'laser',
+    range: 12, speed: 85, size: 'medium', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_energy', dmgType: 'laser',
     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'emp', everyMs: 8000, triggerRadius: 120, radius: 120, stunMs: 1500 }) },
   { id: 'chrono_titan', age: 'future', rarity: 'legendary', role: 'siegeHeavy', cost: 350, hp: 4500, damage: 190, intervalMs: 1600,
-    range: 60, speed: 35, size: 'huge', hits: 'G', tags: ['armored', 'mech', 'melee', 'legendary'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'blunt',
+    range: 60, speed: 35, size: 'huge', hits: 'G', tags: ['armored', 'mech', 'melee', 'legendary'], fx: 'melee', sfx: 'swing_servo', dmgType: 'blunt',
     extra: (u) => {
       expect(u.attacks[0]?.cleave).toEqual({ count: 3, reach: 60 });
       expect(u.abilities).toContainEqual({ kind: 'timeStop', everyMs: 20000, radius: 200, freezeMs: 1500, legendaryFreezeMs: 750 });
@@ -312,13 +312,21 @@ const FIXTURE_UNIT: Record<string, Pick<UnitRow, 'hp' | 'extra'> & Partial<Pick<
   },
 };
 
+/**
+ * Late-age melee swings the live content has since given their own sounds (P7, docs/requests/p7-swing-families.md;
+ * `sfx` is presentation, stripped before hashing); the frozen fixture keeps the shared whoosh.
+ */
+const FIXTURE_SFX: Record<string, string> = { photon_knight: 'swing_whoosh', emp_saboteur: 'swing_whoosh', chrono_titan: 'swing_whoosh' };
+
 describe.each([
   ['src/content/raw', raw],
   ['tests/fixtures/content', fixture],
 ])('%s', (_name, c) => {
   describe('A5 unit sample', () => {
     it.each(UNIT_ROWS.map((r) => [r.id, r] as const))('%s matches its A5 row and A14.2 mapping', (_id, row) => {
-      const r = _name === 'tests/fixtures/content' && FIXTURE_UNIT[row.id] ? { ...row, ...FIXTURE_UNIT[row.id] } : row;
+      const fxRow = _name === 'tests/fixtures/content' && FIXTURE_UNIT[row.id] ? { ...row, ...FIXTURE_UNIT[row.id] } : row;
+      const fxSfx = _name === 'tests/fixtures/content' ? FIXTURE_SFX[row.id] : undefined;
+      const r = fxSfx ? { ...fxRow, sfx: fxSfx } : fxRow;
       const u = unitById(c, r.id);
       const group = expectedGroup(r.rarity, r.role);
       expect(u).toMatchObject({

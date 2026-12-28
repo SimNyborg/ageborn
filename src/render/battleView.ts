@@ -53,7 +53,7 @@ import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, ty
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ } from './depth';
 import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
-import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
+import { EventMapper, crumbleStage, decodeTurretSource, stingerLine, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
 import { SlowMotion } from './feel/hitstop';
@@ -203,7 +203,8 @@ interface UnitEntry {
   /** The tick its last melee swing landed or will land (the sim clears it after the blow): mirror exchanges (A1). */
   impactTick: number;
   /** A2: a sim knockback drawn over `ms` (the jump `dx` lu, the tick it happened, game ms since). */
-  kb: { tick: number; dx: number; t: number; ms: number } | null;
+  /** A2: a knockback's jump being drawn; `toX`: where the sim put the unit (lu), for a body that dies in that tick. */
+  kb: { tick: number; dx: number; t: number; ms: number; toX: number } | null;
   /**
    * A4: the slide of a falling body along the killing blow (lu, signed world x) and its time; it also settles `dy` lu
    * back in depth from the row `y0` it fell in (review A, N7: the winner walking on passes in front of the body).
@@ -2675,7 +2676,11 @@ export class BattleView {
         e.loopClip = null;
         e.bar.shown = false;
         // a knockback still in flight finishes its travel under the falling body (it used to pop by what was left of the
-        // jump, up to about 20 lu, review A N2); the hop's arc lands on its own
+        // jump, up to about 20 lu, review A N2). WP4 kill hop: a body killed in its knockback's own tick is compacted out of
+        // the sim before the view ever takes it at its new x (`syncUnits`), so it is taken there now: the eased jump then
+        // draws it from where it stood (it jumped back toward its killer by the whole knockback and travelled to where it
+        // had stood). Its view folds the hop into the death (`dieWith`): no corpse riding the arc up upright.
+        if (e.kb && e.kb.tick === this.sim.state.tick) e.x = e.kb.toX;
         this.dropAura(e);
         const cv = e.view as UnitView & CombatView & ExtentView;
         if (!e.fort && a.dir !== undefined && typeof cv.dieWith === 'function') {
@@ -2721,12 +2726,12 @@ export class BattleView {
         const slide = this.mapper.sig.shoved.has(a.id);
         const lift = slide ? SHOVE_SLIDE_LIFT_LU : Math.max(k.minLu, Math.min(k.maxLu, Math.abs(a.dx) * k.share));
         if (typeof cv.airborne === 'function') {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
           const size = bodySizeOf(e.def);
           const dir: 1 | -1 = a.dx < 0 ? -1 : 1;
           cv.airborne({ ms: a.ms, liftLu: lift, kind: 'knockback', tumble: !slide && size === 's' && Math.abs(a.dx) >= 20, onLand: () => this.landed(e.id, `knock.land.${size}`, dir) });
         } else if (Math.abs(a.dx) > KNOCK_LOCK_LU) {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
         }
         return;
       }
@@ -2924,9 +2929,16 @@ export class BattleView {
       case 'duck':
         this.director.duck(a.db, a.ms);
         return;
-      case 'musicCue':
+      case 'musicCue': {
         this.director.musicCue(a.cue, a.fadeMs);
+        // the result's stinger (the collapse's stinger beat, or at once without a collapse): the announcer says the
+        // outcome with it (P7). It goes as a cue through `play`, which a live match's silent catch-up holds back
+        // (`app/live/silence.ts` forwards no duck-typed method), and the audio service says it only where the
+        // announcer is on and speaks the game's language (`announcerOn`: ANNOUNCER_LIVE and the English-only guard).
+        const line = stingerLine(a.cue);
+        if (line) this.audio.play(`announce_${line}`);
         return;
+      }
       case 'musicTranspose':
         this.director.transpose(a.semitones);
         return;
@@ -3067,6 +3079,15 @@ export class BattleView {
     const reduce = this.settings.reduceMotion;
     if (!lite && !reduce) return null;
     return { ...(lite ? { lite: 1 } : {}), ...(reduce ? { reduce: 1 } : {}) };
+  }
+
+  /**
+   * WP4 kill hop: where a knockback put the unit (lu): its sim x now, or, once a death in the same tick has compacted it
+   * out of the sim, where it was drawn from plus the jump.
+   */
+  private knockToX(e: UnitEntry, dx: number): number {
+    const u = this.sim.state.units.find((v) => v.id === e.id);
+    return u ? u.x / MILLI_LU : e.x + dx;
   }
 
   /**

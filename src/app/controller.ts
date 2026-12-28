@@ -10,6 +10,7 @@
 import { signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import type { Difficulty } from '@/content';
 import type { AgeId, FormatId, MatchResultInput, ReplayDoc, RewardStep, SaveDoc, Sim } from '@/contracts';
+import { BATTLE_LINES } from '@/audio/announcer';
 import { STAGES } from '@/tutorial';
 import type { WaitingCaption } from '@/tutorial/hints';
 import type { MetaRules } from '@/meta';
@@ -87,6 +88,19 @@ export interface AppControllerOptions {
    * the owner feedback of 2026-09-28 Home is also the start screen while match 2 is next.
    */
   homeScreen?: boolean;
+}
+
+const noop = (): void => undefined;
+
+/** The countdown's announcer line by countdown value (0 = "Fight!"). */
+const COUNTDOWN_LINES: readonly string[] = ['fight', 'one', 'two', 'three'];
+
+/** The audio service's duck-typed announcer (`WebAudioService`; a fake has none, and then nothing is said). */
+interface Announcer {
+  announcerOn?(line: string): boolean;
+  announce?(line: string): boolean;
+  warmAnnouncer?(locale?: string, lines?: readonly string[]): void;
+  holdAnnouncer?(line: string): () => void;
 }
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -199,6 +213,7 @@ export class AppController {
   private startBattle(battle: BattleHandle): void {
     this.routeSig.value = { id: 'battle', battle };
     this.battleMusic(battle);
+    this.announcerBattle(battle);
     const go = (): void => {
       const r = this.routeSig.peek();
       if (r.id !== 'battle' || r.battle !== battle) return;
@@ -297,6 +312,7 @@ export class AppController {
     const cd = battle.countdown;
     const s = battle.session;
     cd.value = 3;
+    this.announceCount(3);
     // when "2", "1", "Fight!" (the battle starts) and the end are due, in ms from "3"
     const due = [COUNTDOWN_STEP_MS, 2 * COUNTDOWN_STEP_MS, 3 * COUNTDOWN_STEP_MS, 3 * COUNTDOWN_STEP_MS + COUNTDOWN_FIGHT_MS];
     let k = 0;
@@ -305,9 +321,12 @@ export class AppController {
       const r = this.routeSig.peek();
       // the battle has gone (its countdown was cleared with it; a stale step changes nothing)
       if (r.id !== 'battle' || r.battle !== battle) return false;
-      if (k < 2) cd.value = 2 - k;
-      else if (k === 2) {
+      if (k < 2) {
+        cd.value = 2 - k;
+        this.announceCount(cd.value);
+      } else if (k === 2) {
         cd.value = 0;
+        this.announceCount(0);
         battle.session.start();
       } else cd.value = -1;
       k += 1;
@@ -342,6 +361,46 @@ export class AppController {
       if (step()) late();
     });
     late();
+  }
+
+  /**
+   * The announcer's part in a battle (P7, `audio/announcer.ts`; a no-op while it is off). A battle's lines load now, in
+   * the game's language, so "Three!" lands on the countdown's first number and the result can say "Victory!"; a
+   * tutorial battle stays silent (docs/requests/p7-announcer-hooks.md; review r1 ruling 10): it holds its lines until
+   * the next battle starts.
+   */
+  private announcerBattle(battle: BattleHandle): void {
+    this.releaseAnnouncer();
+    const a = this.announcer();
+    if (battle.setup.mode === 'tutorial') {
+      const holds = BATTLE_LINES.flatMap((line) => (a.holdAnnouncer ? [a.holdAnnouncer(line)] : []));
+      this.releaseAnnouncer = () => {
+        for (const release of holds) release();
+        this.releaseAnnouncer = noop;
+      };
+      return;
+    }
+    a.warmAnnouncer?.(this.services.i18n.locale, BATTLE_LINES);
+  }
+
+  /** Releases the lines the last battle held (`announcerBattle`). */
+  private releaseAnnouncer: () => void = noop;
+
+  /** The audio service's announcer, duck-typed (not in the contract; P7, docs/requests/p7-announcer-hooks.md). */
+  private announcer(): Announcer {
+    return this.services.audio as Announcer;
+  }
+
+  /**
+   * The announcer says the countdown's number as it appears: "Three!", "Two!", "One!", "Fight!" (0). Only where it is
+   * on and speaks the game's language (`announcerOn`: the release switch and the English-only guard); Lite and Reduce
+   * motion keep it, as it is sound, not motion.
+   */
+  private announceCount(value: number): void {
+    const line = COUNTDOWN_LINES[value];
+    if (line === undefined) return;
+    const a = this.announcer();
+    if (a.announcerOn?.(line)) a.announce?.(line);
   }
 
   private clearCountdown(): void {

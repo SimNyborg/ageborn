@@ -1,3 +1,5 @@
+**Done (ITEM61-WRAP, 2026-12-28):** `shellTabs` passes `wins: unlockWins(save)`; the next locked tab reads "1/2 wins" (unit test in `warPathModel.test.ts`).
+
 # Request (item 61 P2 → the orchestrator, or whoever owns `src/ui/screens/warPath/shell.ts`): wins on the next locked tab
 
 **From:** cloud builder ITEM61-P2, 2026-12-27. **To:** the owner of `src/ui/screens/warPath/shell.ts` (no item 61 package owns it).

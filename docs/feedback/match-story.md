@@ -16,3 +16,9 @@ SK14 part 1 reproduces on fresh seeds. In one push:
 rope as a measured fact, with no blame sentence. Build part a's data for that (drop or switch off the blame line in
 the model) and say so in the report; part b (the Result card, after item 61's wrap-up merges) follows that shape.
 Push, update the report, end with READY FOR REVIEW.
+
+## Round 2 (reviewed 3d73f4ca): PASS, merged
+
+Verdict: docs/reviews/match-story-r2.md on origin/rev-match-story. All three round 1 findings fixed (the surviving mutants now turn red); ruling (b) holds: the story carries the rope as a measured fact and has no cause or blame field. Merged into main-ipy06f (decisions.md keep-both). Gates on the merge: typecheck and lint clean; vitest src/app src/content tests/integrity tools/test/matchStory 1770 passed. The reviewer's Danish nit ("vinderen" where it means the leader at the turning point) is noted; no change needed now. Part b (the card's copy) comes as a later package and must keep to ruling (b).
+
+DONE match-story

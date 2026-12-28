@@ -8,7 +8,7 @@ import type { RewardStep } from '@/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResult } from '../fixtures/matches';
 import { resultActions, type ResultActionId } from '../model/result';
-import { resultPathAfterCapsule } from '../result/ResultScreen';
+import { resultOffersTryEasy, resultPathAfterCapsule } from '../result/ResultScreen';
 import { text } from './dom';
 import { mount, type Mounted } from './harness';
 
@@ -61,6 +61,18 @@ describe('the Result action table (item 61 P3b)', () => {
     expect(resultPathAfterCapsule(fixtureResult(content, 'loss'))).toBe('next');
     expect(resultPathAfterCapsule(fixtureResult(content, 'warPath'))).toBe('continue');
   });
+
+  it('after 3 War Path losses in a row the summary keeps Try Easy (P3b review nit 2)', () => {
+    const info = fixtureResult(content, 'warPathLoss');
+    expect(resultPathAfterCapsule(info, true)).toBe('tryEasy');
+    const streak = (n: number) => ({ warPath: { lossStreak: n } });
+    expect(resultOffersTryEasy(info, streak(content.warPath.tryEasyAfter), content)).toBe(true);
+    expect(resultOffersTryEasy(info, streak(content.warPath.tryEasyAfter - 1), content)).toBe(false);
+    const easy = { ...info, input: { ...info.input, warPath: { level: info.input.warPath!.level, difficulty: 'easy' as const } } };
+    expect(resultOffersTryEasy(easy, streak(9), content)).toBe(false);
+    // the bar's Try Easy and the summary's primary are the same action
+    expect(resultActions({ ...base, mode: 'warPath', outcome: 'loss', capsule: true, tryEasy: true }).secondary).toContain(resultPathAfterCapsule(info, true));
+  });
 });
 
 describe('the Result screen (item 61 P3b)', () => {
@@ -110,6 +122,12 @@ describe('the Result screen (item 61 P3b)', () => {
     expect(m.q('[data-testid="result-home"]')!.getAttribute('data-primary')).toBe('');
   });
 
+  it('Next battle on a Result without a match request goes Home, not to the Skirmish setup (i61-p2-result-next)', () => {
+    m = mount({ state: 'mid', routes: at({ ...fixtureResult(content, 'loss'), request: null }) });
+    m.click('[data-testid="result-next"]');
+    expect(m.router.stack.value.map((e) => e.route.id)).toEqual(['home']);
+  });
+
   it('the wrap and break cards: Home first, Next battle in the bar, no Watch replay', () => {
     for (const card of [{ kind: 'wrap' as const, wins: 3, losses: 1, newCards: 2, chargesOut: true }, { kind: 'break' as const }]) {
       m = mount({ state: 'mid', routes: at({ ...fixtureResult(content, 'win'), card }) });
@@ -135,16 +153,26 @@ describe('the summary chips say what they are (item 61 P3b)', () => {
   });
 
   it('a finished quest', () => {
-    m = mount({ state: 'mid', routes: at(fixtureResult(content, 'win')) });
+    const info = fixtureResult(content, 'loss');
+    const rewards: RewardStep[] = info.rewards.map((r) => (r.kind === 'quest' ? { ...r, progress: 3, done: true } : r));
+    m = mount({ state: 'mid', routes: at({ ...info, rewards }) });
     m.click('[data-testid="result-skip"]');
     expect(chip('sum-quest')).toBe('Quest done');
+    expect(m.q('[data-testid="sum-quests"]')).toBeNull();
+  });
+
+  it('two finished quests share one chip, not two identical "Quest done" chips', () => {
+    m = mount({ state: 'mid', routes: at(fixtureResult(content, 'win')) });
+    m.click('[data-testid="result-skip"]');
+    expect(chip('sum-quests')).toBe('2 quests done');
+    expect(m.qa('[data-testid="sum-quest"]')).toHaveLength(0);
   });
 
   it('Dust and General stars', () => {
     m = mount({ state: 'mid', routes: at(fixtureResult(content, 'conquest')) });
     m.click('[data-testid="result-skip"]');
     expect(chip('sum-dust')).toBe('+100 Dust');
-    expect(m.qa('[data-testid="sum-star"]').map((e) => text(e).trim())).toContain('Star 2');
+    expect(m.qa('[data-testid="sum-star"]').map((e) => text(e).trim())).toContain('Star 2 of 3');
   });
 
   it('a Clay pip in the summary row, and the staged Clay row, name the Clay Capsule', () => {
@@ -157,5 +185,7 @@ describe('the summary chips say what they are (item 61 P3b)', () => {
     m = mount({ state: 'mid', routes: at({ ...fixtureResult(content, 'draw') }) });
     m.click('[data-testid="result-skip"]');
     expect(text(m.q('[data-testid="reward-clay"]')!)).toContain(`Clay Capsule 1/${content.capsules.clayMeterPips}`);
+    // the meter beside the label shows its pips only (ClayMeter caption={false}, P3b review nit 4)
+    expect(text(m.q('[data-testid="reward-clay"]')!)).not.toContain('Clay meter');
   });
 });

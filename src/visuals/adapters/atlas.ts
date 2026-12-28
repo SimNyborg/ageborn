@@ -133,6 +133,8 @@ import {
   deathOwnAir,
   deathThrowLift,
   deathLanding,
+  killHopDrop,
+  killHopFold,
   deathStyle,
   fallShape,
   flyerFall,
@@ -1880,7 +1882,18 @@ class AtlasUnitView implements UnitView {
   private insertHoldMs = HIT_INSERT_MS[1];
   private insertAt = -Infinity;
   /** A2/A8: the lift arc (game ms, never paused by a hitstop: the battle view moves x on the same clock), the landing squash. */
-  private air: { t: number; ms: number; lift: number; kind: AirKind; tumble: boolean; onLand?: () => void } | null = null;
+  private air: {
+    t: number;
+    ms: number;
+    lift: number;
+    kind: AirKind;
+    tumble: boolean;
+    onLand?: () => void;
+    /** WP4 kill hop (`foldAir`): the body died under the arc before it left the ground: no lift, stretch or landing squash. */
+    skid?: boolean;
+    /** WP4 kill hop: it died while rising: from `at` it falls from `fromLu` over `ms`, turning from `rot0` to `rot1`. */
+    drop?: { at: number; fromLu: number; ms: number; rot0: number; rot1: number };
+  } | null = null;
   private landT = -1;
   /** The extra rotation (radians, world) of the reaction and the lift arc, and whether it turns about the hit centre (a tumble). */
   private extraRot = 0;
@@ -2728,8 +2741,36 @@ class AtlasUnitView implements UnitView {
       tip: fall !== null && this.endsOnEnd(tr),
     };
     this.setGroundMarks(false);
+    // WP4 kill hop: a body that dies under a lift arc (a killing blow's knockback) does not ride it up upright
+    if (!fall) this.foldAir();
     // the craft's own contact shadow shows once it is on the ground (the battle view draws the one on the ground below)
     if (fall && this.shadow) this.shadow.visible = false;
+  }
+
+  /**
+   * WP4 kill hop: a lift arc in flight when the body dies (`killHopFold`). A killing blow's knockback arrives in the same
+   * tick as the death, so its hop has not left the ground: it becomes a skid along the blow (the battle view still
+   * carries the push), keeping the knockback's lean but no lift, backflip or landing squash, and the die clip plays from
+   * the ground. A body already rising (a hop from an earlier blow) stops rising and falls from where it is with the
+   * arc's gravity, turning upright (or on through its backflip) as it comes down; one past the top falls on as it was.
+   * Without this the corpse rode the hop 10-15 lu up, standing in its die clip's stagger, for about 200 ms.
+   */
+  private foldAir(): void {
+    const a = this.air;
+    if (!a || a.skid || a.drop) return;
+    const f = killHopFold(a.t / a.ms, a.lift, a.ms);
+    if (f.mode === 'keep') return;
+    if (f.mode === 'skid') {
+      a.lift = 0;
+      a.tumble = false;
+      a.skid = true;
+      return;
+    }
+    const s = airShape(a.kind, a.t / a.ms, a.tumble);
+    const rot0 = -this.facing * (s.backTilt * this.airTilt(a.kind) + s.spin * Math.PI * 2);
+    // a backflip past a quarter turn carries on round to upright; one that has barely started turns back
+    const rot1 = a.tumble && s.spin >= 0.25 ? -this.facing * Math.PI * 2 : 0;
+    a.drop = { at: a.t, fromLu: f.fromLu, ms: f.ms, rot0, rot1 };
   }
 
   /** C11: does the die clip end with the craft standing on its nose (`standsOnEnd`, against its idle frame)? */
@@ -3500,20 +3541,32 @@ class AtlasUnitView implements UnitView {
     const a = this.air;
     if (!a) return AIR_NONE;
     a.t += dtMs;
-    if (a.t >= a.ms) {
+    const d = a.drop;
+    const end = d ? d.at + d.ms : a.ms;
+    if (a.t >= end) {
       this.air = null;
-      // the landing squash counts from the touch-down inside this frame
-      this.landT = a.t - a.ms;
+      // the landing squash counts from the touch-down inside this frame (a skid never left the ground: no squash)
+      if (!a.skid) this.landT = a.t - end;
       a.onLand?.();
       return AIR_NONE;
     }
+    if (d) {
+      // WP4 kill hop: the dead body falls from where it stopped rising, turning upright as it comes down
+      const p = killHopDrop((a.t - d.at) / d.ms);
+      this.tumbling = a.tumble;
+      return { rot: d.rot0 + (d.rot1 - d.rot0) * p.turn, y: -d.fromLu * p.lift, stretch: 0 };
+    }
     const s = airShape(a.kind, a.t / a.ms, a.tumble);
     const k = this.reduceMotion ? 0.5 : 1;
-    const tilt = (((a.kind === 'knockback' ? KNOCK_TILT_DEG[this.mass()] : POUNCE_PITCH_DEG) * Math.PI) / 180) * k;
     // a knockback throws the unit toward its back; a pounce leans along its facing (backTilt < 0 dips the nose)
     const back = -this.facing;
     this.tumbling = a.tumble;
-    return { rot: back * (s.backTilt * tilt + s.spin * Math.PI * 2), y: -a.lift * s.lift, stretch: s.stretch * AIR_STRETCH * k };
+    return { rot: back * (s.backTilt * this.airTilt(a.kind) + s.spin * Math.PI * 2), y: -a.lift * s.lift, stretch: a.skid ? 0 : s.stretch * AIR_STRETCH * k };
+  }
+
+  /** A2/A8: the arc's tilt at its peak (radians): a knockback's back tilt by mass, a pounce or leap's pitch; half with Reduce motion. */
+  private airTilt(kind: AirKind): number {
+    return (((kind === 'knockback' ? KNOCK_TILT_DEG[this.mass()] : POUNCE_PITCH_DEG) * Math.PI) / 180) * (this.reduceMotion ? 0.5 : 1);
   }
 
   /** The lift arc's height this frame (lu, + is down). */
