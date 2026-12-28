@@ -270,3 +270,31 @@ Before each push, run an attack-and-pose meta sweep against main-ipy06f (contrac
 - **Baked landing dust in the new die frames (public/art/units/*/*.png die clips; e.g. medieval/friar h3, herald h7, kennel_master h6, warhammer_sergeant h6-h7, ursa_paladin, modern/bulldozer h5)**: The ground-contact dust baked into the motion-v2 die frames is a row of identical flat cream circles. The same frames also fire the shared fx.dust_poof at groundAtMs, so the landing gets two dusts. On the big new deaths it reads as a string of beads, not dust: about 10 equal spheres in a row under the Ursa Paladin and 7 under the Bulldozer. That is the kind of generator residue the AI-tells rule asks to redo. Pre-existing on the commons (the base Rifleman die frame b6 has it), but the batch puts it on about 40 more cards, at much larger size. Evidence: /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/ursa-death.png (frame 948), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/bulldozer-death.png (+594 ms), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/die-medieval.png and /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/die-commons.png (sheet frames). The die meta lists fx.dust_poof atMs == groundAtMs on the same clips. Fix: Drop the baked bead row from the die renders and rely on fx.dust_poof, which already fires at groundAtMs and scales with the body. Or render the contact dust as overlapping puffs of varied size and opacity that soften out.
 - **public/art/units/modern/bulldozer.png die clip (Motion B45, 'the Bulldozer's death')**: The new Bulldozer death tips forward onto its blade, slams back level and then sits for about 2 s looking like an undamaged, parked dozer: tracks intact, no smoke, the driver upright with only KO stars over him. Base had a smoke cloud on the wreck. At game scale it reads as stalled, not destroyed, while the Land Dreadnought and Armoured Train next to it in the same batch show smoke plumes. Evidence: /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/bulldozer-death.png (+990 ms and +1980 ms tiles) against the base row of /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/die-veh-s.png (base die frames b5-b9 carry smoke). Fix: Give the end of the clip a wreck read: a smoke plume or a bent blade, the driver slumped over the controls, or a slight list. This can follow in a later art push.
 - **public/art/units/medieval/friar.png die clip (Motion B45 push 1)**: The Friar's last die frame does not reach its feet line: its lowest pixel is 4 sheet px (about 3 lu) above the anchor, against 6 px below in base. It is the only changed die clip that ends above the ground line. In battle, with the 8 lu lying-back shift, the curled body rests slightly above its own dropped bowl and team chip. Small at game scale, but it is the one 'ends on the ground' exception in the batch. Evidence: /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/sheetcheck.txt (medieval/friar: base die_end low +6px, head die_end low -4px), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/friar-die-zoom.png (head frames h4-h9 above the red feet line), /tmp/claude-0/s/448263306536/scratchpad/rev7/r5d-motion/strips/pair-friar.png. Fix: Lower the end pose of the friar die clip (frames 4-9) by about 4 px so the body rests on the feet line, as the other new deaths do.
+
+### Orchestrator (2026-12-28): next job, MOTION-R5-MARKS (older-age death polish and the level-mark follow-ups)
+Batches 4 and 5 are done. Your next job, on your branch motion-b45 (merge origin/main-ipy06f first), in pushes:
+1. **Push A, alone and first: N1.** Hash the pose sheets (`<slug>.sig*.x.json`) in the level-mark staleness guard
+   (`art/blender/ageborn_art/levelmarks.py` and `tests/integrity/levelMarksStale.test.ts`), restamp every age's marks
+   file once, and show that a pose-sheet mutation (for example `void_skimmer.sig.x.json`) now turns the test red.
+   The motion-lib builder restamps Future and Cosmic only after this push is merged, so keep it small and push it soon.
+2. **Push B: the R5 death notes for Stone to Modern** (`docs/feedback/motion-b45.md` lines about the R5 review,
+   ~269-272): replace the baked "row of beads" landing dust with the existing soft dust (`moves.ground_dust(...,
+   soft=True)` or `smear2._dust_soft`, as motion-lib push 20 used them; no library edit) on the batch 4/5 deaths and the
+   Stone to Modern Commons that carry it; give the Bulldozer death a wreck read; lower the Friar's last die frame (it
+   ends 4 sheet px above its feet line); add the Combat Medic's helmet tilt; and the d3.rock ask: write
+   `clip.meta["fallFromStep"] = 2` after `D3.die_clip` in `drum_shaman.py`, `drummer_boy.py` and `aulos_piper.py`
+   (clip meta only; do not add `fallFrom` to the d3.rock row in timing_tables.json, which would re-time the steps).
+3. **Push C: the ten older-age troops whose mark roots sit 1.5-15 lu off the body** (`docs/feedback/p3-marks.md`
+   "FOLLOW-UP (S2)" and its per-troop script lines), and N5 (Amazon Rider crest at 1.5 lu). The measuring tool the
+   reviewer used is committed for you at `docs/feedback/handoff/seat4.py.txt` (rename to .py; it maps bundle rows by the
+   unique-frame index the runtime uses, see N3). Target: 1.5 lu or less on all ten.
+Owns: `art/blender/units/<slug>.py` for Stone to Modern troops, `public/art/units/{stone,bronze,medieval,gunpowder,
+industrial,modern}/**`, the per-age `public/art/marks/<age>.json` and `public/art/damage/<age>.json` for those ages,
+`levelmarks.py` and `levelMarksStale.test.ts`. Must not touch: the rest of `art/blender/ageborn_art/` (motion-lib owns
+it now), Future and Cosmic scripts and sheets after push A (N4 Star Mortar and the Future/Cosmic Commons' dust go to
+motion-lib), `src/render/**`, and the `LEVEL_MARKS_LIVE` switch.
+Verify each push: the contract sweep against main (attack, pose and walk clip meta byte-identical; timing unchanged on
+every unit), levelMarksStale, the damage bundle tests, game-scale death captures at 844x390 and 1280x720 (Ursa Paladin,
+Bulldozer, Friar) next to their neighbours, a local Stone battle at L7 and L10 with LEVEL_MARKS_LIVE flipped locally
+(never committed), and the AI-tells pass. End each push's report section with READY FOR REVIEW <commit>; REV-MOTION
+reviews.

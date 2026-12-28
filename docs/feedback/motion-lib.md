@@ -510,3 +510,26 @@ Your WP4 request (docs/requests/wp4-death-fling-lift.md: start the death throw a
 ### Orchestrator (2026-12-27): two small asks from the WP4 death-fling review (for your next batch)
 1. Drum Shaman and Drummer Boy (`d3.rock`): their die step 2 lasts 74 ms, just under the runtime's 75 ms floor, so the throw starts at step 1 ("tottering back", 14°) and lifts them about 10 lu from a near-upright pose. Write `fallFromStep: 2` on the `d3.rock` die clips (or on every die clip where you know the fall step); the battle view already honours it.
 2. Not yours unless you choose to take it: the killing blow's knockback hop lifts light bodies (Herald, Friar) 10-15 lu for about 200 ms before their die clip starts. If a die clip can start with a short crouch instead, say so in your report; otherwise the orchestrator will route it to WP4.
+
+### Orchestrator (2026-12-28): next batch, MOTION-V2-FC (Future and Cosmic Rares, Epics and Legendaries)
+Your next batch, on your branch motion-lib (merge origin/main-ipy06f first): give the Future and Cosmic Rares, Epics and
+Legendaries (Future 6 Rare, 5 Epic, 2 Legendary; Cosmic 6 Rare, 4 Epic, 2 Legendary: about 25 troops, from
+`src/content/raw/{future,cosmic}.ts`) the motion v2 that batches 3-5 gave the other six ages: anticipation,
+follow-through, grounded deaths with soft dust, so they stop looking stiffer than their neighbours. Item 15 keeps every
+Cosmic row's id and art when it merges Future and Cosmic, so none of this is lost. Carry with it:
+- the Void Skimmer rock-back and the machines' late dust (the item 57 audit: `git show origin/motion-audit:docs/art-round/motion-audit.md`, batch 6 sizes this at 1.5-2 agent-days);
+- N4: the Star Mortar's anchor self-check in hit (`docs/feedback/p3-marks.md`);
+- N2: the five stale damage entries (antimatter_rifler, chrono_titan, jetpack_trooper, particle_cannon, repair_drone) and the Holo Decoy sheet, which predates the Photon Knight walk it builds from;
+- the bead-row landing dust on the Future and Cosmic Commons, replaced with the soft dust;
+- the drop-3 pose sheets of Future and Cosmic troops (crystal_guard, graviton_halberdier, hover_tank, moonlings, star_fighter, void_skimmer, barrier_trooper, particle_cannon `.sig.x.*`): the frozen-idle rule and the pose-meta sweep apply.
+Owns: `art/blender/units/<slug>.py` for Future and Cosmic troops; the motion files of the library (moves.py,
+deaths_v3.py, smear2.py, anim.py, biped_v2.py, gait.py, retime.py, timing_tables.json and the kit/rigs_{future,cosmic}*
+files); `public/art/units/{future,cosmic}/**`; `public/art/marks/{future,cosmic}.json` and
+`public/art/damage/{future,cosmic}.json`. **Restamp marks only after motion-b45's push A (N1, the pose-sheet hash) is
+merged**: watch docs/feedback/motion-lib.md for the orchestrator's go, and render first. Must not touch: Stone to Modern
+scripts and sheets (motion-b45 renders them with the same library right now), levelmarks.py, levelMarksStale.test.ts,
+kit_samurai.py or other ages' kit/rigs files, `src/render/**`, `src/content/**`. Every library change must be opt-in
+with default output byte-identical (your own rule, cloud-motion-lib.md), because motion-b45 renders in parallel.
+Verify: the contract sweep, levelMarksStale and the damage tests after the restamp, captures at 844x390 and 1280x720
+in a Future against Cosmic battle and on the card showcase KO, the AI-tells pass. End each push with READY FOR REVIEW
+<commit>; REV-MOTION reviews.
