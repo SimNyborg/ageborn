@@ -372,18 +372,23 @@ DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
 B_R = [0.0, -4.0, -8.0, 6.0, 0.0, -2.0, 0.0, 0.0]        # the board's pitch (+ nose up)
 B_Z = [0.0, -2.0, -3.0, -2.5, -5.0, -4.2, -5.0, -5.0]     # the board's drop onto the ground
 B_X = [0.0, 0.0, 2.0, 4.0, 7.0, 9.0, 10.0, 10.0]          # it skids on
-H_R = [0.0, 4.0, 16.0, 40.0, 30.0, 32.0, 58.0, 80.0]      # the rider's lean (+ back)
+H_R = [0.0, 4.0, 16.0, 30.0, 30.0, 32.0, 54.0, 66.0]      # the rider's lean (+ back; push 21: 80 put his head 8 lu in the ground)
+# (push 21: this H_Z, defined after board_hop's, is also the one _hop_pose reads at render time, so the drop-3 pose
+# sheet was drawn with these values: keep entries 0-6 as they are, or the shipped board_hop sheet stops matching)
 H_Z = [0.0, -2.0, -2.0, -1.0, -12.0, -10.5, -9.0, -8.0] # the rider's hips, from standing
 H_X = [0.0, -1.0, -2.0, -3.0, -2.0, -1.0, -3.0, -5.0]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.4, 0.1, 0.0][k]
+    # item 57 (the push 21 rock-back fix): the bounce (5) stays a small give, 1-2 lu above the sit, instead of
+    # flinging the arms up and stretching him back to almost standing height for a step (the contact squash eases
+    # out over three steps instead of snapping to a stretch)
+    flail = [0.3, 1.0, 1.0, 0.55, 0.2, 0.25, 0.1, 0.0][k]
     sit = [0, 0, 0, 0.3, 1.0, 1.0, 1.0, 1.0][k]
     lie = [0, 0, 0, 0, 0, 0, 0.5, 1.0][k]
     pose = merge(STANCE, crouch(1.0 - sit), {
         "board": {"r": B_R[k], "z": B_Z[k], "x": B_X[k]}, "cone0": {"s": 0.6 if k == 0 else 0.01},
-        "cone1": {"s": 0.6 if k == 0 else 0.01}, "sparks": {"show": k in (0, 2, 4)},
+        "cone1": {"s": 0.6 if k == 0 else 0.01}, "sparks": {"show": k in (0, 2, 4), "z": 7.0 if k in (2, 4) else 0.0},   # (push 21: the sparks off the board, not under the ground)
         "hips": {"x": B_X[k] + H_X[k], "z": BOARD_Z - 0.5 + H_Z[k], "r": H_R[k]},
         "torso": {"r": 16 * flail - 6 + 34 * lie}, "head": {"r": 14 * flail - 10 * sit + 10 * lie},
         "scarf": {"r": 50 * lie},
@@ -392,14 +397,14 @@ def _die(k):
         "thigh_l": {"r": -10 * flail - 60 * sit}, "shin_l": {"r": 20 * flail + 40 * sit},
     })
     if k >= 4:
-        pose["body"] = squash([0, 0, 0, 0, -0.14, 0.05, -0.03, -0.02][k])
+        pose["body"] = squash([0, 0, 0, 0, -0.10, -0.05, -0.03, -0.02][k])
     g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else ("g_spiral" if k == 4 else "eyes_x"))
     return merge(pose, KF.glyph(g))
 
 
 def _die_clip():
     path = [dict(r=H_R[f]) for f in range(8)]
-    ov = {4: [M.ground_dust(10.0, size_lu=10.0, seed=218, puffs=5, spread=1.8)]}
+    ov = {4: [M.ground_dust(10.0, size_lu=10.0, seed=218, puffs=3, spread=1.8, soft=True)]}
     return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0, path=path,
                       overlays=ov, stars_lu=HEIGHT_LU * 0.2)
 

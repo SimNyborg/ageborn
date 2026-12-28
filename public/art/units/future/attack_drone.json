@@ -3,16 +3,16 @@
   "attack_drone_idle_00": {
    "frame": {
     "x": 69,
-    "y": 253,
-    "w": 63,
+    "y": 111,
+    "w": 64,
     "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 64,
-    "y": 80,
-    "w": 63,
+    "y": 84,
+    "w": 64,
     "h": 40
    },
    "sourceSize": {
@@ -26,18 +26,18 @@
   },
   "attack_drone_idle_00_team": {
    "frame": {
-    "x": 207,
-    "y": 295,
-    "w": 43,
-    "h": 37
+    "x": 366,
+    "y": 156,
+    "w": 42,
+    "h": 38
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
-    "y": 75,
-    "w": 43,
-    "h": 37
+    "x": 74,
+    "y": 79,
+    "w": 42,
+    "h": 38
    },
    "sourceSize": {
     "w": 188,
@@ -50,18 +50,18 @@
   },
   "attack_drone_idle_01": {
    "frame": {
-    "x": 49,
-    "y": 431,
+    "x": 137,
+    "y": 111,
     "w": 63,
-    "h": 38
+    "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 65,
+    "x": 64,
     "y": 82,
     "w": 63,
-    "h": 38
+    "h": 40
    },
    "sourceSize": {
     "w": 188,
@@ -74,17 +74,17 @@
   },
   "attack_drone_idle_01_team": {
    "frame": {
-    "x": 229,
-    "y": 253,
-    "w": 43,
+    "x": 140,
+    "y": 199,
+    "w": 42,
     "h": 37
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
+    "x": 74,
     "y": 77,
-    "w": 43,
+    "w": 42,
     "h": 37
    },
    "sourceSize": {
@@ -98,17 +98,17 @@
   },
   "attack_drone_idle_02": {
    "frame": {
-    "x": 2,
-    "y": 300,
-    "w": 64,
+    "x": 204,
+    "y": 111,
+    "w": 63,
     "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 64,
-    "y": 83,
-    "w": 64,
+    "y": 80,
+    "w": 63,
     "h": 40
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "attack_drone_idle_02_team": {
    "frame": {
-    "x": 276,
-    "y": 253,
-    "w": 43,
+    "x": 186,
+    "y": 199,
+    "w": 42,
     "h": 37
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
-    "y": 79,
-    "w": 43,
+    "x": 74,
+    "y": 75,
+    "w": 42,
     "h": 37
    },
    "sourceSize": {
@@ -146,56 +146,8 @@
   },
   "attack_drone_idle_03": {
    "frame": {
-    "x": 2,
-    "y": 255,
-    "w": 63,
-    "h": 41
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 64,
-    "y": 84,
-    "w": 63,
-    "h": 41
-   },
-   "sourceSize": {
-    "w": 188,
-    "h": 160
-   },
-   "anchor": {
-    "x": 0.52128,
-    "y": 0.775
-   }
-  },
-  "attack_drone_idle_03_team": {
-   "frame": {
-    "x": 116,
-    "y": 429,
-    "w": 43,
-    "h": 38
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 73,
-    "y": 79,
-    "w": 43,
-    "h": 38
-   },
-   "sourceSize": {
-    "w": 188,
-    "h": 160
-   },
-   "anchor": {
-    "x": 0.52128,
-    "y": 0.775
-   }
-  },
-  "attack_drone_idle_04": {
-   "frame": {
-    "x": 128,
-    "y": 161,
+    "x": 392,
+    "y": 62,
     "w": 63,
     "h": 42
    },
@@ -216,10 +168,10 @@
     "y": 0.775
    }
   },
-  "attack_drone_idle_04_team": {
+  "attack_drone_idle_03_team": {
    "frame": {
-    "x": 114,
-    "y": 339,
+    "x": 412,
+    "y": 156,
     "w": 42,
     "h": 38
    },
@@ -240,12 +192,12 @@
     "y": 0.775
    }
   },
-  "attack_drone_idle_05": {
+  "attack_drone_idle_04": {
    "frame": {
-    "x": 128,
-    "y": 207,
+    "x": 271,
+    "y": 111,
     "w": 63,
-    "h": 42
+    "h": 40
    },
    "rotated": false,
    "trimmed": true,
@@ -253,6 +205,54 @@
     "x": 64,
     "y": 80,
     "w": 63,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 160
+   },
+   "anchor": {
+    "x": 0.52128,
+    "y": 0.775
+   }
+  },
+  "attack_drone_idle_04_team": {
+   "frame": {
+    "x": 225,
+    "y": 156,
+    "w": 43,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 75,
+    "w": 43,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 160
+   },
+   "anchor": {
+    "x": 0.52128,
+    "y": 0.775
+   }
+  },
+  "attack_drone_idle_05": {
+   "frame": {
+    "x": 526,
+    "y": 62,
+    "w": 62,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 83,
+    "w": 62,
     "h": 42
    },
    "sourceSize": {
@@ -266,8 +266,8 @@
   },
   "attack_drone_idle_05_team": {
    "frame": {
-    "x": 142,
-    "y": 381,
+    "x": 458,
+    "y": 156,
     "w": 42,
     "h": 38
    },
@@ -275,7 +275,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 74,
-    "y": 75,
+    "y": 78,
     "w": 42,
     "h": 38
    },
@@ -290,8 +290,8 @@
   },
   "attack_drone_walk_00": {
    "frame": {
-    "x": 276,
-    "y": 111,
+    "x": 197,
+    "y": 62,
     "w": 61,
     "h": 44
    },
@@ -314,8 +314,8 @@
   },
   "attack_drone_walk_00_team": {
    "frame": {
-    "x": 163,
-    "y": 423,
+    "x": 642,
+    "y": 156,
     "w": 41,
     "h": 38
    },
@@ -338,8 +338,8 @@
   },
   "attack_drone_walk_01": {
    "frame": {
-    "x": 210,
-    "y": 159,
+    "x": 262,
+    "y": 62,
     "w": 61,
     "h": 44
    },
@@ -362,8 +362,8 @@
   },
   "attack_drone_walk_01_team": {
    "frame": {
-    "x": 49,
-    "y": 388,
+    "x": 2,
+    "y": 156,
     "w": 41,
     "h": 39
    },
@@ -386,8 +386,8 @@
   },
   "attack_drone_walk_02": {
    "frame": {
-    "x": 210,
-    "y": 111,
+    "x": 131,
+    "y": 62,
     "w": 62,
     "h": 44
    },
@@ -410,8 +410,8 @@
   },
   "attack_drone_walk_02_team": {
    "frame": {
-    "x": 160,
-    "y": 339,
+    "x": 504,
+    "y": 156,
     "w": 42,
     "h": 38
    },
@@ -434,8 +434,8 @@
   },
   "attack_drone_walk_03": {
    "frame": {
-    "x": 66,
-    "y": 112,
+    "x": 2,
+    "y": 62,
     "w": 61,
     "h": 45
    },
@@ -458,8 +458,8 @@
   },
   "attack_drone_walk_03_team": {
    "frame": {
-    "x": 69,
-    "y": 344,
+    "x": 47,
+    "y": 156,
     "w": 41,
     "h": 39
    },
@@ -482,8 +482,8 @@
   },
   "attack_drone_walk_04": {
    "frame": {
-    "x": 146,
-    "y": 61,
+    "x": 494,
+    "y": 2,
     "w": 61,
     "h": 46
    },
@@ -506,8 +506,8 @@
   },
   "attack_drone_walk_04_team": {
    "frame": {
-    "x": 70,
-    "y": 297,
+    "x": 137,
+    "y": 156,
     "w": 40,
     "h": 39
    },
@@ -530,8 +530,8 @@
   },
   "attack_drone_walk_05": {
    "frame": {
-    "x": 2,
-    "y": 67,
+    "x": 559,
+    "y": 2,
     "w": 60,
     "h": 46
    },
@@ -554,8 +554,8 @@
   },
   "attack_drone_walk_05_team": {
    "frame": {
-    "x": 206,
-    "y": 337,
+    "x": 2,
+    "y": 199,
     "w": 40,
     "h": 38
    },
@@ -578,8 +578,8 @@
   },
   "attack_drone_walk_06": {
    "frame": {
-    "x": 146,
-    "y": 111,
+    "x": 623,
+    "y": 2,
     "w": 60,
     "h": 46
    },
@@ -602,8 +602,8 @@
   },
   "attack_drone_walk_06_team": {
    "frame": {
-    "x": 161,
-    "y": 295,
+    "x": 550,
+    "y": 156,
     "w": 42,
     "h": 38
    },
@@ -626,8 +626,8 @@
   },
   "attack_drone_walk_07": {
    "frame": {
-    "x": 2,
-    "y": 117,
+    "x": 67,
+    "y": 62,
     "w": 60,
     "h": 45
    },
@@ -650,8 +650,8 @@
   },
   "attack_drone_walk_07_team": {
    "frame": {
-    "x": 188,
-    "y": 381,
+    "x": 687,
+    "y": 156,
     "w": 41,
     "h": 38
    },
@@ -674,8 +674,8 @@
   },
   "attack_drone_attack_00": {
    "frame": {
-    "x": 275,
-    "y": 159,
+    "x": 327,
+    "y": 62,
     "w": 61,
     "h": 44
    },
@@ -698,8 +698,8 @@
   },
   "attack_drone_attack_00_team": {
    "frame": {
-    "x": 114,
-    "y": 297,
+    "x": 272,
+    "y": 156,
     "w": 43,
     "h": 38
    },
@@ -722,8 +722,8 @@
   },
   "attack_drone_attack_01": {
    "frame": {
-    "x": 82,
-    "y": 61,
+    "x": 430,
+    "y": 2,
     "w": 60,
     "h": 47
    },
@@ -746,8 +746,8 @@
   },
   "attack_drone_attack_01_team": {
    "frame": {
-    "x": 328,
-    "y": 248,
+    "x": 494,
+    "y": 111,
     "w": 43,
     "h": 39
    },
@@ -770,8 +770,8 @@
   },
   "attack_drone_attack_02": {
    "frame": {
-    "x": 215,
-    "y": 59,
+    "x": 304,
+    "y": 2,
     "w": 59,
     "h": 48
    },
@@ -794,8 +794,8 @@
   },
   "attack_drone_attack_02_team": {
    "frame": {
-    "x": 2,
-    "y": 388,
+    "x": 541,
+    "y": 111,
     "w": 43,
     "h": 39
    },
@@ -818,8 +818,8 @@
   },
   "attack_drone_attack_03": {
    "frame": {
-    "x": 278,
-    "y": 59,
+    "x": 367,
+    "y": 2,
     "w": 59,
     "h": 48
    },
@@ -842,8 +842,8 @@
   },
   "attack_drone_attack_03_team": {
    "frame": {
-    "x": 2,
-    "y": 431,
+    "x": 588,
+    "y": 111,
     "w": 43,
     "h": 39
    },
@@ -866,7 +866,7 @@
   },
   "attack_drone_attack_04": {
    "frame": {
-    "x": 215,
+    "x": 134,
     "y": 2,
     "w": 64,
     "h": 53
@@ -890,8 +890,8 @@
   },
   "attack_drone_attack_04_team": {
    "frame": {
-    "x": 69,
-    "y": 209,
+    "x": 450,
+    "y": 111,
     "w": 40,
     "h": 40
    },
@@ -914,8 +914,8 @@
   },
   "attack_drone_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 209,
+    "x": 459,
+    "y": 62,
     "w": 63,
     "h": 42
    },
@@ -938,8 +938,8 @@
   },
   "attack_drone_attack_05_team": {
    "frame": {
-    "x": 323,
-    "y": 291,
+    "x": 46,
+    "y": 199,
     "w": 43,
     "h": 37
    },
@@ -962,8 +962,8 @@
   },
   "attack_drone_attack_06": {
    "frame": {
-    "x": 262,
-    "y": 207,
+    "x": 592,
+    "y": 62,
     "w": 62,
     "h": 42
    },
@@ -986,8 +986,8 @@
   },
   "attack_drone_attack_06_team": {
    "frame": {
-    "x": 183,
-    "y": 253,
+    "x": 596,
+    "y": 156,
     "w": 42,
     "h": 38
    },
@@ -1010,17 +1010,17 @@
   },
   "attack_drone_hit_00": {
    "frame": {
-    "x": 304,
-    "y": 452,
-    "w": 68,
+    "x": 670,
+    "y": 199,
+    "w": 70,
     "h": 30
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 60,
-    "y": 92,
-    "w": 68,
+    "x": 58,
+    "y": 95,
+    "w": 70,
     "h": 30
    },
    "sourceSize": {
@@ -1034,18 +1034,18 @@
   },
   "attack_drone_hit_00_team": {
    "frame": {
-    "x": 255,
-    "y": 420,
-    "w": 45,
-    "h": 35
+    "x": 464,
+    "y": 199,
+    "w": 46,
+    "h": 34
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 87,
-    "w": 45,
-    "h": 35
+    "x": 64,
+    "y": 91,
+    "w": 46,
+    "h": 34
    },
    "sourceSize": {
     "w": 188,
@@ -1058,18 +1058,18 @@
   },
   "attack_drone_hit_01": {
    "frame": {
-    "x": 304,
-    "y": 415,
-    "w": 61,
-    "h": 33
+    "x": 395,
+    "y": 199,
+    "w": 65,
+    "h": 34
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 63,
-    "y": 90,
-    "w": 61,
-    "h": 33
+    "x": 61,
+    "y": 92,
+    "w": 65,
+    "h": 34
    },
    "sourceSize": {
     "w": 188,
@@ -1082,18 +1082,18 @@
   },
   "attack_drone_hit_01_team": {
    "frame": {
-    "x": 233,
-    "y": 379,
-    "w": 41,
-    "h": 37
+    "x": 300,
+    "y": 199,
+    "w": 44,
+    "h": 36
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 86,
-    "w": 41,
-    "h": 37
+    "x": 64,
+    "y": 89,
+    "w": 44,
+    "h": 36
    },
    "sourceSize": {
     "w": 188,
@@ -1106,10 +1106,10 @@
   },
   "attack_drone_hit_02": {
    "frame": {
-    "x": 298,
-    "y": 332,
+    "x": 232,
+    "y": 199,
     "w": 64,
-    "h": 35
+    "h": 36
    },
    "rotated": false,
    "trimmed": true,
@@ -1117,7 +1117,7 @@
     "x": 62,
     "y": 86,
     "w": 64,
-    "h": 35
+    "h": 36
    },
    "sourceSize": {
     "w": 188,
@@ -1130,15 +1130,15 @@
   },
   "attack_drone_hit_02_team": {
    "frame": {
-    "x": 278,
-    "y": 377,
+    "x": 514,
+    "y": 199,
     "w": 43,
     "h": 34
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 70,
+    "x": 71,
     "y": 81,
     "w": 43,
     "h": 34
@@ -1154,10 +1154,10 @@
   },
   "attack_drone_hit_03": {
    "frame": {
-    "x": 195,
-    "y": 207,
+    "x": 2,
+    "y": 111,
     "w": 63,
-    "h": 42
+    "h": 41
    },
    "rotated": false,
    "trimmed": true,
@@ -1165,7 +1165,7 @@
     "x": 64,
     "y": 83,
     "w": 63,
-    "h": 42
+    "h": 41
    },
    "sourceSize": {
     "w": 188,
@@ -1178,8 +1178,8 @@
   },
   "attack_drone_hit_03_team": {
    "frame": {
-    "x": 208,
-    "y": 423,
+    "x": 93,
+    "y": 199,
     "w": 43,
     "h": 37
    },
@@ -1202,8 +1202,8 @@
   },
   "attack_drone_hit_04": {
    "frame": {
-    "x": 2,
-    "y": 344,
+    "x": 338,
+    "y": 111,
     "w": 63,
     "h": 40
    },
@@ -1226,8 +1226,8 @@
   },
   "attack_drone_hit_04_team": {
    "frame": {
-    "x": 136,
-    "y": 253,
+    "x": 319,
+    "y": 156,
     "w": 43,
     "h": 38
    },
@@ -1250,18 +1250,18 @@
   },
   "attack_drone_die_00": {
    "frame": {
-    "x": 66,
-    "y": 161,
-    "w": 58,
-    "h": 44
+    "x": 561,
+    "y": 199,
+    "w": 59,
+    "h": 33
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 66,
-    "y": 81,
-    "w": 58,
-    "h": 44
+    "x": 67,
+    "y": 85,
+    "w": 59,
+    "h": 33
    },
    "sourceSize": {
     "w": 188,
@@ -1274,18 +1274,18 @@
   },
   "attack_drone_die_00_team": {
    "frame": {
-    "x": 94,
-    "y": 387,
-    "w": 44,
-    "h": 38
+    "x": 348,
+    "y": 199,
+    "w": 43,
+    "h": 35
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 76,
-    "w": 44,
-    "h": 38
+    "x": 69,
+    "y": 80,
+    "w": 43,
+    "h": 35
    },
    "sourceSize": {
     "w": 188,
@@ -1298,18 +1298,18 @@
   },
   "attack_drone_die_01": {
    "frame": {
-    "x": 324,
-    "y": 2,
-    "w": 49,
-    "h": 50
+    "x": 658,
+    "y": 62,
+    "w": 55,
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 69,
-    "y": 83,
-    "w": 49,
-    "h": 50
+    "x": 68,
+    "y": 82,
+    "w": 55,
+    "h": 42
    },
    "sourceSize": {
     "w": 188,
@@ -1322,18 +1322,18 @@
   },
   "attack_drone_die_01_team": {
    "frame": {
-    "x": 340,
-    "y": 159,
+    "x": 635,
+    "y": 111,
     "w": 42,
-    "h": 41
+    "h": 39
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 71,
-    "y": 78,
+    "y": 77,
     "w": 42,
-    "h": 41
+    "h": 39
    },
    "sourceSize": {
     "w": 188,
@@ -1346,18 +1346,18 @@
   },
   "attack_drone_die_02": {
    "frame": {
-    "x": 130,
+    "x": 202,
     "y": 2,
-    "w": 41,
-    "h": 55
+    "w": 43,
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
-    "y": 84,
-    "w": 41,
-    "h": 55
+    "x": 73,
+    "y": 78,
+    "w": 43,
+    "h": 53
    },
    "sourceSize": {
     "w": 188,
@@ -1370,18 +1370,18 @@
   },
   "attack_drone_die_02_team": {
    "frame": {
-    "x": 254,
-    "y": 294,
-    "w": 40,
-    "h": 36
+    "x": 624,
+    "y": 199,
+    "w": 42,
+    "h": 33
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 79,
-    "w": 40,
-    "h": 36
+    "x": 73,
+    "y": 73,
+    "w": 42,
+    "h": 33
    },
    "sourceSize": {
     "w": 188,
@@ -1394,7 +1394,7 @@
   },
   "attack_drone_die_03": {
    "frame": {
-    "x": 82,
+    "x": 38,
     "y": 2,
     "w": 44,
     "h": 55
@@ -1403,7 +1403,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 73,
-    "y": 90,
+    "y": 78,
     "w": 44,
     "h": 55
    },
@@ -1418,17 +1418,17 @@
   },
   "attack_drone_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 166,
-    "w": 44,
+    "x": 681,
+    "y": 111,
+    "w": 42,
     "h": 39
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
-    "y": 86,
-    "w": 44,
+    "x": 75,
+    "y": 75,
+    "w": 42,
     "h": 39
    },
    "sourceSize": {
@@ -1444,16 +1444,16 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 36,
-    "h": 61
+    "w": 32,
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 91,
-    "w": 36,
-    "h": 61
+    "x": 83,
+    "y": 78,
+    "w": 32,
+    "h": 56
    },
    "sourceSize": {
     "w": 188,
@@ -1466,18 +1466,18 @@
   },
   "attack_drone_die_04_team": {
    "frame": {
-    "x": 341,
-    "y": 105,
-    "w": 34,
-    "h": 45
+    "x": 717,
+    "y": 62,
+    "w": 35,
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 83,
-    "y": 86,
-    "w": 34,
-    "h": 45
+    "y": 73,
+    "w": 35,
+    "h": 42
    },
    "sourceSize": {
     "w": 188,
@@ -1490,18 +1490,18 @@
   },
   "attack_drone_die_05": {
    "frame": {
-    "x": 283,
+    "x": 86,
     "y": 2,
-    "w": 37,
-    "h": 53
+    "w": 44,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 93,
-    "w": 37,
-    "h": 53
+    "x": 79,
+    "y": 77,
+    "w": 44,
+    "h": 54
    },
    "sourceSize": {
     "w": 188,
@@ -1514,18 +1514,18 @@
   },
   "attack_drone_die_05_team": {
    "frame": {
-    "x": 250,
-    "y": 336,
-    "w": 39,
-    "h": 37
+    "x": 181,
+    "y": 156,
+    "w": 40,
+    "h": 39
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 88,
-    "w": 39,
-    "h": 37
+    "x": 82,
+    "y": 72,
+    "w": 40,
+    "h": 39
    },
    "sourceSize": {
     "w": 188,
@@ -1538,18 +1538,18 @@
   },
   "attack_drone_die_06": {
    "frame": {
-    "x": 42,
+    "x": 249,
     "y": 2,
-    "w": 36,
-    "h": 57
+    "w": 51,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 93,
-    "w": 36,
-    "h": 57
+    "x": 78,
+    "y": 83,
+    "w": 51,
+    "h": 49
    },
    "sourceSize": {
     "w": 188,
@@ -1562,18 +1562,18 @@
   },
   "attack_drone_die_06_team": {
    "frame": {
-    "x": 341,
-    "y": 56,
-    "w": 37,
-    "h": 45
+    "x": 405,
+    "y": 111,
+    "w": 41,
+    "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 88,
-    "w": 37,
-    "h": 45
+    "x": 81,
+    "y": 78,
+    "w": 41,
+    "h": 40
    },
    "sourceSize": {
     "w": 188,
@@ -1586,18 +1586,18 @@
   },
   "attack_drone_die_07": {
    "frame": {
-    "x": 175,
+    "x": 687,
     "y": 2,
-    "w": 36,
-    "h": 55
+    "w": 53,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 94,
-    "w": 36,
-    "h": 55
+    "x": 78,
+    "y": 86,
+    "w": 53,
+    "h": 46
    },
    "sourceSize": {
     "w": 188,
@@ -1610,18 +1610,18 @@
   },
   "attack_drone_die_07_team": {
    "frame": {
-    "x": 340,
-    "y": 204,
-    "w": 37,
-    "h": 40
+    "x": 92,
+    "y": 156,
+    "w": 41,
+    "h": 39
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 89,
-    "w": 37,
-    "h": 40
+    "x": 81,
+    "y": 81,
+    "w": 41,
+    "h": 39
    },
    "sourceSize": {
     "w": 188,
@@ -1638,17 +1638,23 @@
    "attack_drone_idle_00",
    "attack_drone_idle_01",
    "attack_drone_idle_02",
+   "attack_drone_idle_01",
+   "attack_drone_idle_00",
    "attack_drone_idle_03",
    "attack_drone_idle_04",
-   "attack_drone_idle_05"
+   "attack_drone_idle_05",
+   "attack_drone_idle_03"
   ],
   "idle_team": [
    "attack_drone_idle_00_team",
    "attack_drone_idle_01_team",
    "attack_drone_idle_02_team",
+   "attack_drone_idle_01_team",
+   "attack_drone_idle_00_team",
    "attack_drone_idle_03_team",
    "attack_drone_idle_04_team",
-   "attack_drone_idle_05_team"
+   "attack_drone_idle_05_team",
+   "attack_drone_idle_03_team"
   ],
   "walk": [
    "attack_drone_walk_00",
@@ -1708,9 +1714,11 @@
    "attack_drone_die_02",
    "attack_drone_die_03",
    "attack_drone_die_04",
+   "attack_drone_die_04",
    "attack_drone_die_05",
    "attack_drone_die_06",
-   "attack_drone_die_06",
+   "attack_drone_die_07",
+   "attack_drone_die_07",
    "attack_drone_die_07",
    "attack_drone_die_07"
   ],
@@ -1720,9 +1728,11 @@
    "attack_drone_die_02_team",
    "attack_drone_die_03_team",
    "attack_drone_die_04_team",
+   "attack_drone_die_04_team",
    "attack_drone_die_05_team",
    "attack_drone_die_06_team",
-   "attack_drone_die_06_team",
+   "attack_drone_die_07_team",
+   "attack_drone_die_07_team",
    "attack_drone_die_07_team",
    "attack_drone_die_07_team"
   ]
@@ -1733,8 +1743,8 @@
   "image": "attack_drone.png",
   "format": "RGBA8888",
   "size": {
-   "w": 384,
-   "h": 484
+   "w": 768,
+   "h": 240
   },
   "scale": "1.5",
   "ageborn": {
@@ -1772,44 +1782,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      322,
+      225,
+      397,
+      279,
+      311,
+      225,
+      364,
+      204,
+      289
      ],
-     "durationMs": 920,
+     "durationMs": 2616,
+     "timing": "idle.small",
+     "tempo": 1.072,
      "anchorsLu": {
       "muzzle": [
        [
         18.6,
-        10.0
-       ],
-       [
-        18.9,
-        9.6
+        6.6
        ],
        [
         18.7,
-        7.4
+        8.7
        ],
        [
-        18.2,
-        5.7
-       ],
-       [
-        17.9,
-        6.2
+        18.3,
+        9.6
        ],
        [
         18.1,
-        8.3
+        7.0
+       ],
+       [
+        18.6,
+        9.7
+       ],
+       [
+        18.1,
+        6.1
        ]
       ]
      }
@@ -1960,13 +1978,15 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      37,
+      59,
+      53,
+      53,
+      64
      ],
-     "durationMs": 310,
+     "durationMs": 266,
+     "timing": "hit.light",
+     "tempo": 1.069,
      "anchorsLu": {
       "muzzle": [
        [
@@ -1974,12 +1994,12 @@
         8.6
        ],
        [
-        16.4,
-        11.6
+        17.6,
+        10.4
        ],
        [
-        17.3,
-        9.0
+        17.6,
+        8.7
        ],
        [
         18.3,
@@ -1987,7 +2007,7 @@
        ],
        [
         18.4,
-        8.0
+        7.9
        ]
       ]
      }
@@ -2001,80 +2021,91 @@
       2,
       3,
       4,
+      4,
       5,
       6,
-      6,
+      7,
+      7,
       7,
       7
      ],
      "durationsMs": [
+      33,
       45,
-      60,
-      70,
-      60,
+      141,
+      154,
+      128,
+      103,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 695,
+     "durationMs": 1304,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 604,
+     "fallFromStep": 2,
+     "fallFromMs": 78,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 604,
        "offsetLu": [
-        0,
-        14.4
+        8.0,
+        5.6
        ],
        "scale": 0.559
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 784,
        "offsetLu": [
-        0,
-        22.0
+        8.0,
+        12.0
        ],
        "loops": 2,
        "scale": 0.747
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1304,
      "anchorsLu": {
       "muzzle": [
        [
-        15.7,
-        5.2
+        17.8,
+        11.4
        ],
        [
-        10.4,
-        -0.6
+        15.2,
+        6.7
        ],
        [
-        6.3,
-        -6.7
+        9.1,
+        0.3
        ],
        [
-        4.9,
-        -11.3
+        5.4,
+        -1.8
        ],
        [
-        4.2,
-        -17.8
+        0.7,
+        -2.9
        ],
        [
-        3.4,
-        -12.5
+        11.9,
+        -0.2
        ],
        [
-        5.1,
-        -16.3
+        19.6,
+        -0.1
        ],
        [
-        5.0,
-        -15.4
+        21.0,
+        -0.1
        ]
       ]
      }

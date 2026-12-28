@@ -12,7 +12,7 @@ staff topped by an open crescent fork; a mint beacon orb floats in the fork insi
 halo ring (it bobs and turns on its own).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    hums with the eyes closed, the head bobbing, the halo turning, the lantern swinging
+  idle    item 57 C4: two uneven breaths, humming with the eyes closed, the halo turning, the beacon lagging
   walk    walk v3 brisk waddle at ground speed (ANIM_SPEC G2, 81.25 lu/s): the shortened robe hem
           kicks with the knees so the boots show, a side sway, the staff carried upright and bobbing
           a frame late, the free arm pumping, the lantern swinging
@@ -23,8 +23,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_b  STAFF POINT CAST: cocks the staff back level behind his shoulder, leaning back on the rear
           leg while the beacon swells behind him (the held extreme), then whips it over and thrusts it
           forward and up at the target in a lunge; the bolt leaves the beacon with a star flash
-  hit     light: the head snaps back, the beacon jolts, eyes > <
-  die     D3 dizzy sit: spins, sits down hard with the legs out, spiral eyes, the staff in his lap
+  hit     item 57 C3 (light table): the head snaps back, the beacon jolts, eyes > <
+  die     item 57 C1 (deaths_v3 d3.rock): sits down hard, rolls back onto his shoulders with the legs up and
+          the staff clutched, rocks forward and settles reclined, the beacon dimming
 
 W4 (the detail standard): the robe's team-dark pleats, the mantle's and the cape's folds, the hood's folds, the
 staff's seams, the legs' creases and seams; soldier damage spots; the bolt aimed up about 45 and 70 degrees on both
@@ -39,6 +40,8 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -283,14 +286,13 @@ STANCE = merge(staff_arm(-40, 5, 80), K.arm("l", -80, -40), {"torso": {"r": -1}}
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the staff and its beacon riding the breath a beat late, the halo
+    # turning; he hums with the eyes closed and happy, a blink on the second breath
     def extra(ctx):
         return {"arm_r": {"r": 1.5 * ctx["lag"]}, "hand_r": {"r": -1.5 * ctx["lag"]},
-                "beacon": {"z": 1.6 * ctx["c"]}, "halo": {"rz": 60 * f, "r": 6 * ctx["lag"]},
-                "head": {"r": 3.0 * math.sin(4 * math.pi * f / 6)}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.0, chest=0.035, extra=extra)
-    # humming: eyes closed and happy on the beat
-    pose = merge(pose, KF.glyph(["g_happy", "g_happy", "g_blink", "g_happy", "g_happy", "eyes"][f]))
-    return pose
+                "beacon": {"z": -1.6 * ctx["c"]}, "halo": {"rz": 60 * f, "r": 6 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.0, chest=0.035, extra=extra)
+    return merge(pose, KF.glyph(["g_happy", "g_blink", "g_happy", "g_happy", "g_happy", "eyes"][f]))
 
 
 # -- walk v3: G2 brisk waddle at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms ------------
@@ -435,38 +437,50 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: the head snaps back, the staff rocks and the beacon jolts a beat behind
     def recoil(a):
-        up = max(a, 0)
-        return {"arm_r": {"r": 12 * a}, "hand_r": {"r": 8 * a}, "arm_l": {"r": 20 * a},
-                "beacon": {"z": 3 * a}, "head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "shin_r": {"r": -16 * up}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=KF.glyph("g_hurt"),
-                       face_back=KF.glyph("g_angry") if k == 2 else None)
+        return {"arm_r": {"r": 12 * a}, "hand_r": {"r": 8 * a}, "arm_l": {"r": 20 * a}, "beacon": {"z": 3 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): deaths_v3 "d3.rock", the age's round sit. The round old warden sits down hard (the hem pools), rolls
+# back onto his shoulders with the legs in the air and the staff still clutched, rocks forward again and settles
+# reclined, the beacon dimming and the halo sliding off askew. fallFromStep 2: the hard sit starts on step 2 (WP4)
+DIE_NAME = "d3.rock"
+DIE_CZ, DIE_LIE = 26.0, 11.0
+DIE_DZ = [-0.1, 0.5, 5.2, 1.4, -4.6, -3.3, 3.3, -4.8]      # settles each pose on the ground (measured)
+STAFF_DIE = [(-40, 5, 80), (-30, 20, 90), (-50, 60, 90), (-60, 70, 60), (-60, 80, 40), (-60, 80, 30),
+             (-60, 80, 40), (-60, 80, 40)]
 
 
 def _die(k):
-    # D3 dizzy sit: spins in place, sits down hard, legs out, the staff in his lap
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=26.0, height=HEIGHT_LU), KM.d3_sit(k, amount=t), {
-        "hem": {"sz": 1.0 - 0.6 * t, "sx": 1.0 + 0.15 * t, "r": -20 * t},
-        "arm_r": {"r": 10 * t}, "fore_r": {"r": 30 * t}, "hand_r": {"r": -70 * t},
-        "beacon": {"s": [1.0, 1.1, 1.0, 0.9, 0.7, 0.6, 0.55, 0.5, 0.5, 0.5][k], "z": -3.0 * t},
-        "halo": {"rz": 90 * k, "r": 25 * t},
-    })
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "g_spiral", "g_spiral", "g_spiral", "g_spiral",
-         "g_spiral", "g_spiral"][k]
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        t = min(1.0, max(ctx["sit"], ctx["knees"]))
+        return {"body": {"z": DIE_DZ[kk]},
+                "hem": {"sz": 1.0 - 0.5 * t, "sx": 1.0 + 0.15 * t},
+                "beacon": {"s": [1.0, 1.1, 1.0, 0.8, 0.7, 0.6, 0.55, 0.5][kk], "z": -2.0 * t},
+                "halo": {"rz": 90 * kk, "r": 25 * t}, **staff_arm(*STAFF_DIE[kk])}
+    # the staff stays clutched upright to his chest (the path's flung arm drove its foot 21 lu into the ground on the
+    # roll, and lying back it widened the frames)
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "hand_r"), face=KF.death_face)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.0, seed=94, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       fall_from=2)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
     attack, attack_b = cl[2], cl[3]
     # aimed up about 45 and 70 degrees at flyers (he hits air): both casts
@@ -474,4 +488,4 @@ def clips():
              AIMED.variants(RIG, attack_b, _b_pose, AIM_W, aims=("up45", "up70")))
     for v in aimed:
         AIMED.check_timing(attack_b if v.name.startswith("attack_b_") else attack, v)
-    return M.check_variants(M.check_contract(cl + aimed, attack_ms=832, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl + aimed, attack_ms=832, attack_impact_at=0.5))

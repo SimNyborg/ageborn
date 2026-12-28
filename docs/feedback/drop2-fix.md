@@ -10,3 +10,9 @@ Full verdict: docs/reviews/drop2-fix-r1.md on origin/rev-drop2-fix (git fetch or
 4. Nits N3-N5: the Rampage numeral about 1.6x and off the HP icon; Burn tongues in two or three shapes with off-centre tips and staggered heights; the Backstep landing puff wider and lighter than the road.
 
 Push, end the report with READY FOR REVIEW <commit>, and keep reading this file.
+
+## Round 2 (reviewed 0d974ee0): PASS, merged
+
+Verdict: docs/reviews/drop2-fix-r2.md on origin/rev-drop2-fix. F1-F3 fixed and holding in play (the Sapper is home 3 ticks before the blow; Focus reads at device scale 1 from the 4th hit; 0 Weak contradictions on 159 cards), nits N3/N4 fixed, live play unchanged with the switch off. Merged into main-ipy06f. Gates on the merge: typecheck and lint clean; vitest src/render src/visuals src/i18n src/content src/ui/screens tests/integrity sigSwitch 7647 passed. The three open notes (N8 the brief "65" overlap, N9 the skin-pink bit at step 2, N10 the Backstep landing puff) go to drop 2's switch-on polish, not this round.
+
+DONE drop2-fix

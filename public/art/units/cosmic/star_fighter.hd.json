@@ -2,18 +2,18 @@
  "frames": {
   "star_fighter_idle_00": {
    "frame": {
-    "x": 2,
-    "y": 679,
+    "x": 1461,
+    "y": 180,
     "w": 153,
-    "h": 71
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 189,
+    "y": 198,
     "w": 153,
-    "h": 71
+    "h": 70
    },
    "sourceSize": {
     "w": 514,
@@ -26,18 +26,18 @@
   },
   "star_fighter_idle_00_team": {
    "frame": {
-    "x": 838,
-    "y": 415,
-    "w": 89,
-    "h": 63
+    "x": 2869,
+    "y": 138,
+    "w": 90,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 181,
-    "w": 89,
-    "h": 63
+    "x": 215,
+    "y": 190,
+    "w": 90,
+    "h": 62
    },
    "sourceSize": {
     "w": 514,
@@ -50,18 +50,18 @@
   },
   "star_fighter_idle_01": {
    "frame": {
-    "x": 587,
-    "y": 415,
+    "x": 1901,
+    "y": 2,
     "w": 153,
-    "h": 69
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 193,
+    "y": 194,
     "w": 153,
-    "h": 69
+    "h": 70
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "star_fighter_idle_01_team": {
    "frame": {
-    "x": 902,
-    "y": 612,
-    "w": 92,
-    "h": 59
+    "x": 2776,
+    "y": 141,
+    "w": 89,
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 185,
-    "w": 92,
-    "h": 59
+    "x": 216,
+    "y": 186,
+    "w": 89,
+    "h": 64
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "star_fighter_idle_02": {
    "frame": {
-    "x": 585,
-    "y": 340,
+    "x": 1620,
+    "y": 161,
     "w": 153,
-    "h": 70
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 196,
+    "y": 187,
     "w": 153,
-    "h": 70
+    "h": 74
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "star_fighter_idle_02_team": {
    "frame": {
-    "x": 931,
-    "y": 415,
-    "w": 91,
-    "h": 61
+    "x": 2761,
+    "y": 71,
+    "w": 87,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 188,
-    "w": 91,
-    "h": 61
+    "x": 218,
+    "y": 180,
+    "w": 87,
+    "h": 66
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "star_fighter_idle_03": {
    "frame": {
-    "x": 341,
-    "y": 523,
+    "x": 1587,
+    "y": 2,
     "w": 153,
-    "h": 74
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 196,
+    "y": 190,
     "w": 153,
-    "h": 74
+    "h": 76
    },
    "sourceSize": {
     "w": 514,
@@ -170,17 +170,17 @@
   },
   "star_fighter_idle_03_team": {
    "frame": {
-    "x": 771,
-    "y": 485,
-    "w": 89,
+    "x": 2852,
+    "y": 69,
+    "w": 88,
     "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 217,
-    "y": 188,
-    "w": 89,
+    "y": 183,
+    "w": 88,
     "h": 64
    },
    "sourceSize": {
@@ -194,18 +194,18 @@
   },
   "star_fighter_idle_04": {
    "frame": {
-    "x": 341,
-    "y": 443,
+    "x": 1777,
+    "y": 172,
     "w": 153,
-    "h": 76
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 192,
+    "y": 191,
     "w": 153,
-    "h": 76
+    "h": 69
    },
    "sourceSize": {
     "w": 514,
@@ -218,18 +218,18 @@
   },
   "star_fighter_idle_04_team": {
    "frame": {
-    "x": 520,
-    "y": 568,
-    "w": 88,
-    "h": 68
+    "x": 2963,
+    "y": 138,
+    "w": 94,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 184,
-    "w": 88,
-    "h": 68
+    "x": 211,
+    "y": 183,
+    "w": 94,
+    "h": 59
    },
    "sourceSize": {
     "w": 514,
@@ -242,8 +242,8 @@
   },
   "star_fighter_idle_05": {
    "frame": {
-    "x": 185,
-    "y": 675,
+    "x": 1620,
+    "y": 82,
     "w": 153,
     "h": 75
    },
@@ -251,7 +251,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 189,
+    "y": 194,
     "w": 153,
     "h": 75
    },
@@ -266,18 +266,18 @@
   },
   "star_fighter_idle_05_team": {
    "frame": {
-    "x": 680,
-    "y": 488,
-    "w": 87,
-    "h": 67
+    "x": 2941,
+    "y": 2,
+    "w": 91,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 181,
-    "w": 87,
-    "h": 67
+    "x": 215,
+    "y": 186,
+    "w": 91,
+    "h": 63
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "star_fighter_walk_00": {
    "frame": {
-    "x": 185,
-    "y": 590,
+    "x": 1173,
+    "y": 2,
     "w": 152,
     "h": 81
    },
@@ -314,8 +314,8 @@
   },
   "star_fighter_walk_00_team": {
    "frame": {
-    "x": 742,
-    "y": 340,
+    "x": 2657,
+    "y": 2,
     "w": 87,
     "h": 69
    },
@@ -338,7 +338,7 @@
   },
   "star_fighter_walk_01": {
    "frame": {
-    "x": 810,
+    "x": 1017,
     "y": 2,
     "w": 152,
     "h": 82
@@ -362,8 +362,8 @@
   },
   "star_fighter_walk_01_team": {
    "frame": {
-    "x": 612,
-    "y": 560,
+    "x": 2670,
+    "y": 75,
     "w": 87,
     "h": 68
    },
@@ -386,8 +386,8 @@
   },
   "star_fighter_walk_02": {
    "frame": {
-    "x": 423,
-    "y": 197,
+    "x": 705,
+    "y": 2,
     "w": 152,
     "h": 86
    },
@@ -410,8 +410,8 @@
   },
   "star_fighter_walk_02_team": {
    "frame": {
-    "x": 498,
-    "y": 494,
+    "x": 2580,
+    "y": 77,
     "w": 86,
     "h": 70
    },
@@ -434,8 +434,8 @@
   },
   "star_fighter_walk_03": {
    "frame": {
-    "x": 185,
-    "y": 499,
+    "x": 549,
+    "y": 2,
     "w": 152,
     "h": 87
    },
@@ -458,8 +458,8 @@
   },
   "star_fighter_walk_03_team": {
    "frame": {
-    "x": 498,
-    "y": 419,
+    "x": 2568,
+    "y": 2,
     "w": 85,
     "h": 71
    },
@@ -482,8 +482,8 @@
   },
   "star_fighter_walk_04": {
    "frame": {
-    "x": 272,
-    "y": 352,
+    "x": 577,
+    "y": 93,
     "w": 152,
     "h": 87
    },
@@ -506,8 +506,8 @@
   },
   "star_fighter_walk_04_team": {
    "frame": {
-    "x": 342,
-    "y": 601,
+    "x": 2322,
+    "y": 177,
     "w": 86,
     "h": 73
    },
@@ -530,8 +530,8 @@
   },
   "star_fighter_walk_05": {
    "frame": {
-    "x": 527,
-    "y": 94,
+    "x": 733,
+    "y": 92,
     "w": 152,
     "h": 86
    },
@@ -554,8 +554,8 @@
   },
   "star_fighter_walk_05_team": {
    "frame": {
-    "x": 922,
-    "y": 337,
+    "x": 2412,
+    "y": 172,
     "w": 84,
     "h": 74
    },
@@ -578,7 +578,7 @@
   },
   "star_fighter_walk_06": {
    "frame": {
-    "x": 654,
+    "x": 861,
     "y": 2,
     "w": 152,
     "h": 84
@@ -602,8 +602,8 @@
   },
   "star_fighter_walk_06_team": {
    "frame": {
-    "x": 432,
-    "y": 601,
+    "x": 2492,
+    "y": 92,
     "w": 84,
     "h": 73
    },
@@ -626,7 +626,7 @@
   },
   "star_fighter_walk_07": {
    "frame": {
-    "x": 810,
+    "x": 1027,
     "y": 88,
     "w": 152,
     "h": 82
@@ -650,8 +650,8 @@
   },
   "star_fighter_walk_07_team": {
    "frame": {
-    "x": 579,
-    "y": 184,
+    "x": 2500,
+    "y": 169,
     "w": 86,
     "h": 71
    },
@@ -674,8 +674,8 @@
   },
   "star_fighter_attack_00": {
    "frame": {
-    "x": 870,
-    "y": 174,
+    "x": 1299,
+    "y": 87,
     "w": 151,
     "h": 80
    },
@@ -698,8 +698,8 @@
   },
   "star_fighter_attack_00_team": {
    "frame": {
-    "x": 588,
-    "y": 488,
+    "x": 2590,
+    "y": 151,
     "w": 88,
     "h": 68
    },
@@ -722,8 +722,8 @@
   },
   "star_fighter_attack_01": {
    "frame": {
-    "x": 372,
-    "y": 100,
+    "x": 422,
+    "y": 108,
     "w": 151,
     "h": 93
    },
@@ -746,8 +746,8 @@
   },
   "star_fighter_attack_01_team": {
    "frame": {
-    "x": 922,
-    "y": 258,
+    "x": 2322,
+    "y": 98,
     "w": 85,
     "h": 75
    },
@@ -770,8 +770,8 @@
   },
   "star_fighter_attack_02": {
    "frame": {
-    "x": 119,
-    "y": 393,
+    "x": 269,
+    "y": 130,
     "w": 149,
     "h": 102
    },
@@ -794,8 +794,8 @@
   },
   "star_fighter_attack_02_team": {
    "frame": {
-    "x": 788,
-    "y": 174,
+    "x": 2357,
+    "y": 2,
     "w": 78,
     "h": 81
    },
@@ -818,8 +818,8 @@
   },
   "star_fighter_attack_03": {
    "frame": {
-    "x": 270,
-    "y": 246,
+    "x": 396,
+    "y": 2,
     "w": 149,
     "h": 102
    },
@@ -842,8 +842,8 @@
   },
   "star_fighter_attack_03_team": {
    "frame": {
-    "x": 683,
-    "y": 175,
+    "x": 2411,
+    "y": 87,
     "w": 77,
     "h": 81
    },
@@ -866,8 +866,8 @@
   },
   "star_fighter_attack_04": {
    "frame": {
-    "x": 111,
-    "y": 275,
+    "x": 2,
+    "y": 2,
     "w": 155,
     "h": 114
    },
@@ -890,7 +890,7 @@
   },
   "star_fighter_attack_04_team": {
    "frame": {
-    "x": 578,
+    "x": 2492,
     "y": 2,
     "w": 72,
     "h": 86
@@ -914,8 +914,8 @@
   },
   "star_fighter_attack_05": {
    "frame": {
-    "x": 579,
-    "y": 260,
+    "x": 1299,
+    "y": 171,
     "w": 158,
     "h": 76
    },
@@ -938,8 +938,8 @@
   },
   "star_fighter_attack_05_team": {
    "frame": {
-    "x": 703,
-    "y": 559,
+    "x": 2682,
+    "y": 147,
     "w": 90,
     "h": 64
    },
@@ -962,8 +962,8 @@
   },
   "star_fighter_attack_06": {
    "frame": {
-    "x": 342,
-    "y": 678,
+    "x": 1027,
+    "y": 174,
     "w": 152,
     "h": 71
    },
@@ -986,8 +986,8 @@
   },
   "star_fighter_attack_06_team": {
    "frame": {
-    "x": 797,
-    "y": 553,
+    "x": 2843,
+    "y": 2,
     "w": 94,
     "h": 61
    },
@@ -1010,18 +1010,18 @@
   },
   "star_fighter_hit_00": {
    "frame": {
-    "x": 737,
-    "y": 627,
-    "w": 161,
-    "h": 61
+    "x": 577,
+    "y": 184,
+    "w": 162,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 214,
-    "w": 161,
-    "h": 61
+    "x": 170,
+    "y": 220,
+    "w": 162,
+    "h": 62
    },
    "sourceSize": {
     "w": 514,
@@ -1034,18 +1034,18 @@
   },
   "star_fighter_hit_00_team": {
    "frame": {
-    "x": 841,
-    "y": 692,
-    "w": 102,
-    "h": 54
+    "x": 2176,
+    "y": 192,
+    "w": 108,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 209,
-    "w": 102,
-    "h": 54
+    "x": 189,
+    "y": 219,
+    "w": 108,
+    "h": 50
    },
    "sourceSize": {
     "w": 514,
@@ -1058,18 +1058,18 @@
   },
   "star_fighter_hit_01": {
    "frame": {
-    "x": 498,
-    "y": 678,
-    "w": 144,
-    "h": 71
+    "x": 1911,
+    "y": 76,
+    "w": 153,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 207,
-    "w": 144,
-    "h": 71
+    "x": 175,
+    "y": 215,
+    "w": 153,
+    "h": 68
    },
    "sourceSize": {
     "w": 514,
@@ -1082,18 +1082,18 @@
   },
   "star_fighter_hit_01_team": {
    "frame": {
-    "x": 737,
-    "y": 692,
-    "w": 100,
-    "h": 56
+    "x": 1183,
+    "y": 199,
+    "w": 108,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 209,
-    "w": 100,
-    "h": 56
+    "x": 185,
+    "y": 220,
+    "w": 108,
+    "h": 51
    },
    "sourceSize": {
     "w": 514,
@@ -1106,18 +1106,18 @@
   },
   "star_fighter_hit_02": {
    "frame": {
-    "x": 864,
-    "y": 482,
-    "w": 153,
-    "h": 62
+    "x": 2069,
+    "y": 111,
+    "w": 154,
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 180,
     "y": 207,
-    "w": 153,
-    "h": 62
+    "w": 154,
+    "h": 61
    },
    "sourceSize": {
     "w": 514,
@@ -1130,8 +1130,8 @@
   },
   "star_fighter_hit_02_team": {
    "frame": {
-    "x": 895,
-    "y": 548,
+    "x": 889,
+    "y": 189,
     "w": 98,
     "h": 60
    },
@@ -1154,9 +1154,9 @@
   },
   "star_fighter_hit_03": {
    "frame": {
-    "x": 764,
-    "y": 259,
-    "w": 154,
+    "x": 1461,
+    "y": 99,
+    "w": 155,
     "h": 77
    },
    "rotated": false,
@@ -1164,7 +1164,7 @@
    "spriteSourceSize": {
     "x": 183,
     "y": 192,
-    "w": 154,
+    "w": 155,
     "h": 77
    },
    "sourceSize": {
@@ -1178,18 +1178,18 @@
   },
   "star_fighter_hit_03_team": {
    "frame": {
-    "x": 744,
-    "y": 415,
-    "w": 90,
-    "h": 66
+    "x": 2748,
+    "y": 2,
+    "w": 91,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 184,
-    "w": 90,
-    "h": 66
+    "x": 215,
+    "y": 185,
+    "w": 91,
+    "h": 65
    },
    "sourceSize": {
     "w": 514,
@@ -1202,8 +1202,8 @@
   },
   "star_fighter_hit_04": {
    "frame": {
-    "x": 428,
-    "y": 340,
+    "x": 1744,
+    "y": 2,
     "w": 153,
     "h": 75
    },
@@ -1226,17 +1226,17 @@
   },
   "star_fighter_hit_04_team": {
    "frame": {
-    "x": 646,
-    "y": 632,
-    "w": 87,
+    "x": 2944,
+    "y": 69,
+    "w": 86,
     "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
+    "x": 219,
     "y": 183,
-    "w": 87,
+    "w": 86,
     "h": 65
    },
    "sourceSize": {
@@ -1250,18 +1250,18 @@
   },
   "star_fighter_die_00": {
    "frame": {
-    "x": 428,
-    "y": 2,
-    "w": 146,
-    "h": 88
+    "x": 743,
+    "y": 182,
+    "w": 142,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 190,
-    "w": 146,
-    "h": 88
+    "x": 191,
+    "y": 200,
+    "w": 142,
+    "h": 67
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "star_fighter_die_00_team": {
    "frame": {
-    "x": 683,
-    "y": 90,
-    "w": 101,
-    "h": 81
+    "x": 2069,
+    "y": 176,
+    "w": 103,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 183,
-    "w": 101,
-    "h": 81
+    "x": 197,
+    "y": 193,
+    "w": 103,
+    "h": 71
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "star_fighter_die_01": {
    "frame": {
-    "x": 181,
-    "y": 129,
-    "w": 120,
-    "h": 113
+    "x": 889,
+    "y": 90,
+    "w": 134,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 187,
-    "w": 120,
-    "h": 113
+    "x": 196,
+    "y": 186,
+    "w": 134,
+    "h": 95
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "star_fighter_die_01_team": {
    "frame": {
-    "x": 96,
-    "y": 571,
-    "w": 85,
-    "h": 103
+    "x": 2170,
+    "y": 2,
+    "w": 95,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
-    "y": 179,
-    "w": 85,
-    "h": 103
+    "x": 207,
+    "y": 185,
+    "w": 95,
+    "h": 96
    },
    "sourceSize": {
     "w": 514,
@@ -1346,18 +1346,18 @@
   },
   "star_fighter_die_02": {
    "frame": {
-    "x": 2,
-    "y": 447,
-    "w": 113,
-    "h": 120
+    "x": 132,
+    "y": 120,
+    "w": 133,
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 188,
-    "w": 113,
-    "h": 120
+    "x": 199,
+    "y": 173,
+    "w": 133,
+    "h": 118
    },
    "sourceSize": {
     "w": 514,
@@ -1370,18 +1370,18 @@
   },
   "star_fighter_die_02_team": {
    "frame": {
-    "x": 353,
-    "y": 2,
-    "w": 71,
-    "h": 94
+    "x": 1183,
+    "y": 87,
+    "w": 112,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 180,
-    "w": 71,
-    "h": 94
+    "x": 195,
+    "y": 182,
+    "w": 112,
+    "h": 108
    },
    "sourceSize": {
     "w": 514,
@@ -1395,17 +1395,17 @@
   "star_fighter_die_03": {
    "frame": {
     "x": 2,
-    "y": 312,
-    "w": 105,
-    "h": 131
+    "y": 120,
+    "w": 126,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
-    "y": 201,
-    "w": 105,
-    "h": 131
+    "x": 209,
+    "y": 169,
+    "w": 126,
+    "h": 128
    },
    "sourceSize": {
     "w": 514,
@@ -1418,18 +1418,18 @@
   },
   "star_fighter_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 571,
-    "w": 90,
-    "h": 104
+    "x": 161,
+    "y": 2,
+    "w": 95,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 223,
-    "y": 196,
-    "w": 90,
-    "h": 104
+    "x": 218,
+    "y": 179,
+    "w": 95,
+    "h": 112
    },
    "sourceSize": {
     "w": 514,
@@ -1442,18 +1442,18 @@
   },
   "star_fighter_die_04": {
    "frame": {
-    "x": 2,
+    "x": 269,
     "y": 2,
-    "w": 84,
-    "h": 160
+    "w": 123,
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 190,
-    "w": 84,
-    "h": 160
+    "x": 215,
+    "y": 175,
+    "w": 123,
+    "h": 124
    },
    "sourceSize": {
     "w": 514,
@@ -1466,18 +1466,18 @@
   },
   "star_fighter_die_04_team": {
    "frame": {
-    "x": 176,
+    "x": 2068,
     "y": 2,
-    "w": 50,
-    "h": 123
+    "w": 98,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
-    "y": 183,
-    "w": 50,
-    "h": 123
+    "x": 221,
+    "y": 181,
+    "w": 98,
+    "h": 105
    },
    "sourceSize": {
     "w": 514,
@@ -1490,18 +1490,18 @@
   },
   "star_fighter_die_05": {
    "frame": {
-    "x": 91,
-    "y": 145,
-    "w": 86,
-    "h": 126
+    "x": 1454,
+    "y": 2,
+    "w": 129,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
-    "y": 205,
-    "w": 86,
-    "h": 126
+    "x": 217,
+    "y": 217,
+    "w": 129,
+    "h": 93
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "star_fighter_die_05_team": {
    "frame": {
-    "x": 305,
-    "y": 112,
-    "w": 63,
-    "h": 95
+    "x": 2269,
+    "y": 2,
+    "w": 84,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
-    "y": 201,
-    "w": 63,
-    "h": 95
+    "x": 230,
+    "y": 210,
+    "w": 84,
+    "h": 92
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "star_fighter_die_06": {
    "frame": {
-    "x": 2,
-    "y": 166,
-    "w": 85,
-    "h": 142
+    "x": 1934,
+    "y": 148,
+    "w": 131,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 239,
-    "y": 202,
-    "w": 85,
-    "h": 142
+    "x": 221,
+    "y": 233,
+    "w": 131,
+    "h": 78
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "star_fighter_die_06_team": {
    "frame": {
-    "x": 230,
+    "x": 1329,
     "y": 2,
-    "w": 60,
-    "h": 108
+    "w": 99,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 246,
-    "y": 197,
-    "w": 60,
-    "h": 108
+    "x": 220,
+    "y": 226,
+    "w": 99,
+    "h": 79
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "star_fighter_die_07": {
    "frame": {
-    "x": 90,
-    "y": 2,
-    "w": 82,
-    "h": 139
+    "x": 1777,
+    "y": 81,
+    "w": 130,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 240,
-    "y": 203,
-    "w": 82,
-    "h": 139
+    "x": 221,
+    "y": 224,
+    "w": 130,
+    "h": 87
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "star_fighter_die_07_team": {
    "frame": {
-    "x": 294,
-    "y": 2,
-    "w": 55,
-    "h": 106
+    "x": 2227,
+    "y": 102,
+    "w": 91,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 196,
-    "w": 55,
-    "h": 106
+    "x": 228,
+    "y": 216,
+    "w": 91,
+    "h": 86
    },
    "sourceSize": {
     "w": 514,
@@ -1638,17 +1638,23 @@
    "star_fighter_idle_00",
    "star_fighter_idle_01",
    "star_fighter_idle_02",
+   "star_fighter_idle_01",
+   "star_fighter_idle_00",
    "star_fighter_idle_03",
    "star_fighter_idle_04",
-   "star_fighter_idle_05"
+   "star_fighter_idle_05",
+   "star_fighter_idle_03"
   ],
   "idle_team": [
    "star_fighter_idle_00_team",
    "star_fighter_idle_01_team",
    "star_fighter_idle_02_team",
+   "star_fighter_idle_01_team",
+   "star_fighter_idle_00_team",
    "star_fighter_idle_03_team",
    "star_fighter_idle_04_team",
-   "star_fighter_idle_05_team"
+   "star_fighter_idle_05_team",
+   "star_fighter_idle_03_team"
   ],
   "walk": [
    "star_fighter_walk_00",
@@ -1708,9 +1714,11 @@
    "star_fighter_die_02",
    "star_fighter_die_03",
    "star_fighter_die_04",
+   "star_fighter_die_04",
    "star_fighter_die_05",
    "star_fighter_die_06",
-   "star_fighter_die_06",
+   "star_fighter_die_07",
+   "star_fighter_die_07",
    "star_fighter_die_07",
    "star_fighter_die_07"
   ],
@@ -1720,9 +1728,11 @@
    "star_fighter_die_02_team",
    "star_fighter_die_03_team",
    "star_fighter_die_04_team",
+   "star_fighter_die_04_team",
    "star_fighter_die_05_team",
    "star_fighter_die_06_team",
-   "star_fighter_die_06_team",
+   "star_fighter_die_07_team",
+   "star_fighter_die_07_team",
    "star_fighter_die_07_team",
    "star_fighter_die_07_team"
   ]
@@ -1733,8 +1743,8 @@
   "image": "star_fighter.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 752
+   "w": 3072,
+   "h": 252
   },
   "scale": "3",
   "ageborn": {
@@ -1772,36 +1782,40 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      278,
+      194,
+      343,
+      241,
+      269,
+      194,
+      315,
+      176,
+      250
      ],
-     "durationMs": 920,
+     "durationMs": 2260,
+     "timing": "idle.small",
+     "tempo": 0.926,
      "anchorsLu": {
       "muzzle": [
        [
         19.9,
+        15.4
+       ],
+       [
+        19.9,
+        17.9
+       ],
+       [
+        19.9,
         18.8
-       ],
-       [
-        19.9,
-        18.0
-       ],
-       [
-        19.9,
-        15.8
-       ],
-       [
-        19.9,
-        14.3
        ],
        [
         19.9,
@@ -1809,7 +1823,11 @@
        ],
        [
         19.9,
-        17.3
+        17.9
+       ],
+       [
+        19.9,
+        14.1
        ]
       ]
      }
@@ -1960,33 +1978,35 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      37,
+      58,
+      53,
+      53,
+      63
      ],
-     "durationMs": 310,
+     "durationMs": 264,
+     "timing": "hit.light",
+     "tempo": 1.057,
      "anchorsLu": {
       "muzzle": [
        [
-        18.1,
-        16.1
+        17.2,
+        15.7
        ],
        [
-        14.9,
-        19.7
+        15.7,
+        17.5
        ],
        [
-        17.8,
-        19.5
+        18.2,
+        19.1
        ],
        [
         20.2,
-        13.6
+        13.7
        ],
        [
-        19.7,
+        19.8,
         16.7
        ]
       ]
@@ -2001,80 +2021,91 @@
       2,
       3,
       4,
+      4,
       5,
       6,
-      6,
+      7,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      35,
+      46,
+      145,
+      158,
+      132,
+      105,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 695,
+     "durationMs": 1321,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 28.0,
+     "groundAtMs": 621,
+     "fallFromStep": 2,
+     "fallFromMs": 81,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 621,
        "offsetLu": [
-        0,
-        16.6
+        2.0,
+        6.4
        ],
        "scale": 0.701
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 801,
        "offsetLu": [
-        0,
-        25.3
+        2.0,
+        13.8
        ],
        "loops": 2,
        "scale": 0.837
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1321,
      "anchorsLu": {
       "muzzle": [
        [
-        18.4,
-        9.9
+        18.3,
+        15.6
        ],
        [
-        12.8,
-        1.0
+        17.0,
+        9.1
        ],
        [
-        12.4,
+        17.0,
+        4.9
+       ],
+       [
+        17.6,
+        2.7
+       ],
+       [
+        18.1,
+        1.7
+       ],
+       [
+        23.2,
         -3.0
        ],
        [
-        7.3,
-        -12.9
+        25.6,
+        -3.3
        ],
        [
-        9.1,
-        -19.9
-       ],
-       [
-        8.9,
-        -12.4
-       ],
-       [
-        9.8,
-        -17.7
-       ],
-       [
-        9.6,
-        -16.7
+        25.3,
+        -3.3
        ]
       ]
      }

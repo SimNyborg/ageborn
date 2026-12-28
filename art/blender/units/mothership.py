@@ -15,17 +15,18 @@ Cartoon kit v2 (art director plan 2026-09-30): the bridge dome is violet glass w
 through it (a dark silhouette with mint robot eyes that act: angry on the charge, wide on the
 shot, > < when hit, spirals and X in the crash); the drone bay door carries violet chevrons.
 
-Clips: idle hovers (a +-3.6 lu bob, the running lights chase: every third light is bright and the
-ring turns, the tractor ring pulses, the pilot blinks), walk is the flight loop (nose-down pitch,
+Clips: idle hovers (item 57 C4/C12: the large idle table, two slow 1.2 lu breaths, the running lights chase:
+every third light is bright and the ring turns, the tractor ring swells a beat late, the pilot blinks), walk is the flight loop (nose-down pitch,
 lights chasing faster; walk v3 flight, ANIM_SPEC G8: 6 degrees nose down, the tractor ring pulses
 0.85-1.25x on a 2-frame beat, the pennant trails, the odometer runs at the ground speed 50 lu/s; the hover
 bob itself is code motion R8), attack BEAM AND DRONE DROP: the nose dips and the drone bay swings open, the
 belly emitter charges over three frames with rings (the held extreme, the hull squashed), fires (a
 violet flare and a short beam stub with impact lines; the game draws fx.beam_void from the per-frame
 `muzzle` anchor), the hull kicks back and a drone drops out of the bay and flies off forward; hit
-is the flyer tilt and 4 lu drop with a wobble back up; die is a crash: a 28 degree roll and a
-nose-down pitch, the spire snaps off, the running lights go dark quarter by quarter, a mint and white
-break-up flash, smoke, and it falls low (the sim does the crash splash). attack_b FORWARD-TILT BEAM PULSE:
+(item 57 C3, the heavy table) tilts and sags on the blow a step late; die (item 57 C11/C12, fall.d8) is a crash: a
+roll and a nose-down pitch, the spire snaps off, the running lights go dark quarter by quarter, a mint and white
+break-up flash, smoke; the runtime drops the ship and it lands flat on its belly in a wide dust bank, rocks and
+settles canted. attack_b FORWARD-TILT BEAM PULSE:
 no drone, the bay stays shut; the whole saucer tips its nose far down toward the target while the emitter
 swells (the held extreme), fires one fat pulse and the recoil throws the nose up into a wobble.
 
@@ -462,15 +463,18 @@ def _lights(k):
 
 
 def _idle(f):
-    # a +-3.6 lu hover bob; the light ring chases a quarter turn per loop (the bright lights move
-    # one bright-to-bright step); the pilot blinks once
-    ph = 2 * math.pi * f / IDLE_N
-    pose = merge(_lights(90.0 * f / IDLE_N), {
-        "body": {"z": 3.6 * math.sin(ph)},
-        "hull": {"r": 1.0 * math.sin(ph - 0.9)},
-        "tractor": dict(squash(0.05 * math.sin(ph + 1.0)), s=1.0 + 0.05 * math.sin(ph)),
+    # item 57 C4/C12 (the large idle table, moves.IDLE_V3_KEYS: two slow, uneven breaths, the Star Leviathan's
+    # tempo; a 172 lu ship floats heavy, and six keys keep the sheet inside its +2% where the 8-key flyer loop did
+    # not): a small eased rise and settle, the roll trailing it and the tractor glow swelling a beat late; the light
+    # ring chases a quarter turn per breath; the pilot blinks once
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    pose = merge(_lights(90.0 * f / 6), {
+        "body": {"z": -1.2 * c},
+        "hull": {"r": 0.8 * sh},
+        "tractor": dict(squash(0.04 * lag), s=1.0 + 0.04 * lag),
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -578,58 +582,61 @@ def _attack_b():
 
 
 def _hit(k):
-    pose = merge(KC.hit_flyer(k, (0, 0, DZ), scale=1.0), {
-        "hull": dict(squash([-0.04, -0.03, 0.02, 0.0, 0.0][k]), r=[4.0, 6.0, -2.0, 1.0, 0.0][k]),
-        "tractor": {"r": [8, 12, -6, 2, 0][k]}, "sparks": {"show": k == 0, "s": 0.7},
-    })
-    return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
+    # item 57 C3 heavy (the hit table's amounts: the blow lands a step late, a slow settle, no stretch): the saucer
+    # tilts and sags on the blow, the tractor glow swinging a beat behind, sparks
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k] * h["gain"]
+    lag = h["amt"][k - 1] * h["gain"] if k else 0.0
+    pose = merge({"body": {"x": -2.0 * max(a, 0), "z": -2.5 * max(a, 0)},
+                  "hull": dict(squash(h["q"][k]), r=5.0 * a), "tractor": {"r": 10 * lag},
+                  "sparks": {"show": k <= 1, "s": 0.7}})
+    return merge(pose, KF.glyph("g_hurt" if k <= 2 else "eyes"))
 
 
-# death: a crash, 8 unique poses in 12 steps (about 1.1 s). 0 struck (sparks), 1 it rolls and
-# pitches, the spire cracks, the first quarter of the running lights goes dark, 2 the spire snaps
-# off and a mint/white break-up flash bursts from the near deck, 3 the flash peaks, more lights
-# out, 4 every light dark, smoke, 5-6 falling hard in a 28 degree roll, 7 low, hand-off
-DIE_SEQ = [0, 1, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7]
-DIE_MS = [60, 70, 70, 60, 60, 80, 90, 90, 100, 100, 110, 120]
+# die (C11, C12; the "fall.d8" table, the runtime holds the dead ship for a beat and drops it slowly, a big craft's
+# fall): struck, the spire cracks and the running lights go dark quarter by quarter, a mint and white break-up flash
+# bursts from the near deck, it rolls and pitches as it sinks, hits the ground flat on its belly (the runtime's
+# squash, a wide dust bank), the snapped spire tumbling off, rocks once and settles canted, smoking
+DIE_NAME = "fall.d8"
+D_R = [-4.0, -8.0, -12.0, -15.0, -17.0, -6.0, -10.0, -8.0]
+D_RX = [4.0, 10.0, 16.0, 21.0, 24.0, 10.0, 14.0, 12.0]
+D_X = [-3.0, -6.0, -8.0, -10.0, -12.0, -13.0, -13.5, -14.0]
+D_Q = [0.0, 0.0, 0.0, 0.0, 0.0, -0.1, 0.03, -0.02]
+DIE_DZ = [0.0, 0.0, 0.0, 0.0, 0.0, -5.1, -6.9, -6.0]   # the wreck on the ground (measured; the runtime drops the origin onto it)
 
 
-def _die(f):
+def _die(k):
     pose = {
-        "body": {"x": pick(f, [-3, -6, -8, -10, -12, -14, -15, -15]),
-                 "z": pick(f, [1, -2, -6, -12, -20, -32, -44, -48]),
-                 "s": pick(f, [1, 1, 1, 1, 1, 1, 0.98, 0.92])},
-        "hull": {"r": pick(f, [-6, -10, -13, -15, -16, -18, -19, -19]),
-                 "rx": pick(f, [4, 10, 16, 21, 24, 27, 28, 28])},
-        "tractor": {"r": pick(f, [12, 22, 30, 34, 36, 38, 38, 38])},
-        "spire": {"r": pick(f, [0, 8, 30, 48, 60, 68, 72, 72]), "x": pick(f, [0, 0, -3, -7, -10, -12, -13, -13]),
-                  "z": pick(f, [0, 0, 5, 3, -3, -10, -16, -18])},
-        "sparks": {"show": f in (0, 1), "s": pick(f, [1.0, 1.3, 1, 1, 1, 1, 1, 1])},
-        "breakup": {"show": f in (2, 3), "s": pick(f, [1, 1, 0.8, 1.2, 1, 1, 1, 1])},
-        "smoke": {"show": f >= 3, "s": pick(f, [1, 1, 1, 0.7, 0.95, 1.15, 1.3, 1.4]),
-                  "z": pick(f, [0, 0, 0, 0, 4, 8, 12, 14])},
+        "body": dict(squash(D_Q[k]), x=D_X[k], z=DIE_DZ[k]),
+        "hull": {"r": D_R[k], "rx": D_RX[k]},
+        "tractor": {"r": [12, 22, 30, 34, 36, 20, 24, 22][k], "s": [1.0, 0.8, 0.6, 0.4, 0.2, 0.01, 0.01, 0.01][k]},
+        "spire": {"r": [0, 8, 30, 48, 56, 62, 66, 66][k], "x": [0, 0, -3, -7, -10, -12, -13, -13][k],
+                  "z": [0, 0, 5, 3, -3, -12, -16, -18][k]},
+        "sparks": {"show": k in (0, 1, 5), "s": [1.0, 1.3, 1, 1, 1, 1.2, 1, 1][k]},
+        "breakup": {"show": k in (2, 3), "s": [1, 1, 0.8, 1.2, 1, 1, 1, 1][k]},
+        "smoke": {"show": k >= 3, "s": [1, 1, 1, 0.7, 0.95, 1.15, 1.3, 1.4][k], "z": [0, 0, 0, 0, 4, 8, 12, 14][k]},
     }
-    for k in range(4):   # the light quarters go dark one after another
-        if f >= 1 + k:
-            pose[f"lights_{k}"] = {"hide": True}
-    return merge(pose, KF.glyph(["g_hurt", "g_wide", "g_wide", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][f]))
+    for q in range(4):   # the light quarters go dark one after another
+        if k >= 1 + q:
+            pose[f"lights_{q}"] = {"hide": True}
+    return merge(pose, KF.glyph(["g_hurt", "g_wide", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x",
+                                 "eyes_x"][k]))
 
 
-def _die_extra():
-    total = sum(DIE_MS)
-    handoff = sum(DIE_MS[:len(DIE_MS) - 2])
-    h = HEIGHT_LU
-    return {"fx": [{"id": "fx.dust_poof", "atMs": handoff - 40, "offsetLu": [0, round(h * 0.36, 1)]},
-                   {"id": "fx.ko_stars", "atMs": handoff + 40, "offsetLu": [0, round(h * 0.55, 1)],
-                    "loops": 2, "scalePow": 0.5}],
-            "hideUnitAtMs": total}
+def _die_clip():
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(-14.0, size_lu=22.0, seed=99, puffs=4, spread=2.0, soft=True)]}
+    path = [dict(r=r, rx=rx) for r, rx in zip(D_R, D_RX)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-14.0, path=path,
+                      overlays=ov)
 
 
 def clips():
-    return M.check_variants([
-        M.clip("idle", [_idle(f) for f in range(IDLE_N)], [150] * IDLE_N, loop=True),
+    return M.check_variants(M.check_contract_v2([
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(WALK_N)], [WALK_MS] * WALK_N, loop=True),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(f) for f in range(8)], DIE_MS, sequence=DIE_SEQ, extra=_die_extra()),
-    ])
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+    ], heavy=True, attack_ms=841, attack_impact_at=0.4851))

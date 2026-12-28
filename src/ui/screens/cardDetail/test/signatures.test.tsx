@@ -5,7 +5,7 @@
  */
 import { content } from '@/content';
 import { contentFor } from '@/content/drops';
-import { unitClass } from '@/core/cardClass';
+import { UNIT_CLASSES, unitClass } from '@/core/cardClass';
 import { i18n } from '@/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { SignatureFamily } from '@/contracts';
@@ -94,12 +94,37 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
       const strongNamed = namedTroops(sig1, def, t(def.signature.strongKey), t).map((u) => unitClass(u));
       for (const c of rows.strong) expect(weakNamed, `${id} strong ${c}`).not.toContain(c);
       for (const c of rows.weak) expect(strongNamed, `${id} weak ${c}`).not.toContain(c);
-      // only those go: the rest of the rows, in their order
+      // only those go from the Strong row; the Weak row is the named counters' classes (DROP2-FIX, UI review S2-1),
+      // in the class order, so it never names a class the Weak line does not back, nor one the measured table calls a
+      // strength (review round 1, F3)
       expect(rows.strong, id).toEqual(base.strong.filter((c) => !weakNamed.includes(c)));
-      expect(rows.weak, id).toEqual(base.weak.filter((c) => !strongNamed.includes(c)));
-      if (rows.strong.length !== base.strong.length || rows.weak.length !== base.weak.length) changed += 1;
+      expect(rows.weak, id).toEqual(UNIT_CLASSES.filter((c) => weakNamed.includes(c) && !strongNamed.includes(c) && !base.strong.includes(c)));
+      if (rows.strong.length !== base.strong.length || rows.weak.join() !== base.weak.join()) changed += 1;
     }
     expect(changed).toBeGreaterThan(10);
+  });
+
+  it('never shows a Weak class the measured counter table calls a strength, on any signature card of drops 1 and 2', () => {
+    // review round 1, F3: one named troop (the Cuirassier's Hussar is Infantry) must not turn a class the card beats
+    // into "Weak vs"; the cards that end with no Weak row at all are pinned, so a content change shows up here
+    const sig2 = contentFor({ signatures: 2 });
+    const noWeak: string[] = [];
+    for (const id of sig2.order.units) {
+      const def = sig2.units[id]!;
+      if (!def.signature) continue;
+      const strong = counterClasses(sig2, def).strong;
+      const rows = detailCounterClasses(sig2, def, t);
+      for (const c of rows.weak) expect(strong, `${id} weak ${c}`).not.toContain(c);
+      if (rows.weak.length === 0) noWeak.push(id);
+    }
+    expect(detailCounterClasses(sig2, sig2.units['cuirassier']!, t).weak).not.toContain('infantry');
+    expect(detailCounterClasses(sig2, sig2.units['sapper']!, t).weak).toEqual(['infantry']);
+    expect(noWeak.sort()).toMatchInlineSnapshot(`
+      [
+        "boulder_hurler",
+        "siege_belfry",
+      ]
+    `);
   });
 
   it('reads the Strong line by its names, plurals too, and never part of a word', () => {
@@ -143,18 +168,27 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
     }
   });
 
-  it('shows the Discus Thrower its measured rows only: Strong vs Support and no Weak row (REVIEW round 6, S3-1)', () => {
-    // R2F took the Hoplite out of its Strong line, but that line never hid a row: drop 1's measured Weak vs cards are
-    // all Ranged, so the class table gives it no Weak class row to bring back (an Infantry row is a counter-data
-    // change, on the post-switch list). If this fails, the counters moved: re-read r2f-content.md and PLAN 10.9.
+  it("shows the Discus Thrower's Weak row from its named counters: Strong vs Support, Weak vs Infantry (DROP2-FIX)", () => {
+    // its Weak line names the Shield Bearer, the Cretan Archer and the Amazon Rider; the Strong line names a Ranged troop
+    // (so Ranged stays out of the Weak row) and the class table's measured Weak vs cards gave no row at all before
     const def = sig1.units['discus_thrower']!;
-    expect(def.weakVs.map((id) => unitClass(sig1.units[id]!))).toEqual(def.weakVs.map(() => 'ranged'));
-    expect(detailCounterClasses(sig1, def, t)).toEqual(counterClasses(sig1, def));
-    expect(detailCounterClasses(sig1, def, t)).toEqual({ strong: ['support'], weak: [] });
+    expect(def.signature?.counters).toEqual(['shield_bearer', 'cretan_archer', 'amazon_rider']);
+    expect(detailCounterClasses(sig1, def, t)).toEqual({ strong: ['support'], weak: ['infantry'] });
     m = detail('discus_thrower');
     expect(text(m.q('[data-testid="class-strong"]')!)).toContain(i18n.t(CLASS_NAME_KEY.support));
-    expect(m.q('[data-testid="class-weak"]')).toBeNull();
+    expect(text(m.q('[data-testid="class-weak"]')!)).toContain(i18n.t(CLASS_NAME_KEY.infantry));
     expect(text(m.q('[data-testid="card-sig-weak"]')!)).toBe(`${i18n.t('ui.card.sig.weak')} ${i18n.t('card.discus_thrower.weak')}`);
+  });
+
+  it('shows the Sapper Weak vs Infantry, the class of the melee troops its Weak line names, never Ranged (UI review S2-1)', () => {
+    const sig2 = contentFor({ signatures: 2 });
+    const def = sig2.units['sapper']!;
+    expect(counterClasses(sig2, def).weak).toContain('ranged');
+    expect(detailCounterClasses(sig2, def, t).weak).toEqual(['infantry']);
+    m = mount({ routes: [{ id: 'home' }, { id: 'cardDetail', card: 'sapper' }], content: sig2 });
+    const weak = text(m.q('[data-testid="class-weak"]')!);
+    expect(weak).toContain(i18n.t(CLASS_NAME_KEY.infantry));
+    expect(weak).not.toContain(i18n.t(CLASS_NAME_KEY.ranged));
   });
 
   it('leaves every live card and every card without a signature as it was', () => {

@@ -2,18 +2,18 @@
  "frames": {
   "swarm_matron_idle_00": {
    "frame": {
-    "x": 240,
-    "y": 533,
-    "w": 105,
-    "h": 94
+    "x": 2,
+    "y": 218,
+    "w": 106,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 151,
-    "w": 105,
-    "h": 94
+    "x": 133,
+    "y": 154,
+    "w": 106,
+    "h": 91
    },
    "sourceSize": {
     "w": 359,
@@ -26,104 +26,8 @@
   },
   "swarm_matron_idle_00_team": {
    "frame": {
-    "x": 747,
-    "y": 238,
-    "w": 73,
-    "h": 50
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 130,
-    "y": 156,
-    "w": 73,
-    "h": 50
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_01": {
-   "frame": {
-    "x": 231,
-    "y": 211,
-    "w": 105,
-    "h": 94
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 133,
-    "y": 151,
-    "w": 105,
-    "h": 94
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_01_team": {
-   "frame": {
-    "x": 680,
-    "y": 179,
-    "w": 74,
-    "h": 51
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 129,
-    "y": 156,
-    "w": 74,
-    "h": 51
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_02": {
-   "frame": {
-    "x": 232,
-    "y": 309,
-    "w": 105,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 134,
-    "y": 153,
-    "w": 105,
-    "h": 92
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_02_team": {
-   "frame": {
-    "x": 646,
-    "y": 289,
+    "x": 391,
+    "y": 405,
     "w": 73,
     "h": 50
    },
@@ -144,92 +48,20 @@
     "y": 0.86989
    }
   },
-  "swarm_matron_idle_03": {
+  "swarm_matron_idle_01": {
    "frame": {
-    "x": 452,
-    "y": 98,
-    "w": 105,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 135,
-    "y": 156,
-    "w": 105,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_03_team": {
-   "frame": {
-    "x": 803,
-    "y": 345,
-    "w": 71,
-    "h": 47
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 132,
-    "y": 160,
-    "w": 71,
-    "h": 47
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_04": {
-   "frame": {
-    "x": 560,
-    "y": 191,
-    "w": 105,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 136,
-    "y": 157,
-    "w": 105,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.86989
-   }
-  },
-  "swarm_matron_idle_04_team": {
-   "frame": {
-    "x": 772,
-    "y": 396,
-    "w": 70,
-    "h": 46
+    "x": 694,
+    "y": 118,
+    "w": 106,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 160,
-    "w": 70,
-    "h": 46
+    "y": 153,
+    "w": 106,
+    "h": 92
    },
    "sourceSize": {
     "w": 359,
@@ -240,10 +72,82 @@
     "y": 0.86989
    }
   },
-  "swarm_matron_idle_05": {
+  "swarm_matron_idle_01_team": {
    "frame": {
-    "x": 340,
-    "y": 200,
+    "x": 313,
+    "y": 405,
+    "w": 74,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 129,
+    "y": 156,
+    "w": 74,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_02": {
+   "frame": {
+    "x": 804,
+    "y": 118,
+    "w": 105,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 135,
+    "y": 153,
+    "w": 105,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_02_team": {
+   "frame": {
+    "x": 930,
+    "y": 405,
+    "w": 72,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 131,
+    "y": 156,
+    "w": 72,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_03": {
+   "frame": {
+    "x": 222,
+    "y": 218,
     "w": 105,
     "h": 91
    },
@@ -264,20 +168,116 @@
     "y": 0.86989
    }
   },
-  "swarm_matron_idle_05_team": {
+  "swarm_matron_idle_03_team": {
    "frame": {
-    "x": 656,
-    "y": 500,
+    "x": 78,
+    "y": 514,
     "w": 71,
-    "h": 47
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 132,
-    "y": 158,
+    "y": 160,
     "w": 71,
-    "h": 47
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_04": {
+   "frame": {
+    "x": 913,
+    "y": 118,
+    "w": 105,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 134,
+    "y": 153,
+    "w": 105,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_04_team": {
+   "frame": {
+    "x": 468,
+    "y": 405,
+    "w": 73,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 130,
+    "y": 157,
+    "w": 73,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_05": {
+   "frame": {
+    "x": 448,
+    "y": 218,
+    "w": 105,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 135,
+    "y": 155,
+    "w": 105,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.52089,
+    "y": 0.86989
+   }
+  },
+  "swarm_matron_idle_05_team": {
+   "frame": {
+    "x": 153,
+    "y": 514,
+    "w": 71,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 161,
+    "w": 71,
+    "h": 46
    },
    "sourceSize": {
     "w": 359,
@@ -290,8 +290,8 @@
   },
   "swarm_matron_walk_00": {
    "frame": {
-    "x": 330,
-    "y": 103,
+    "x": 460,
+    "y": 118,
     "w": 118,
     "h": 93
    },
@@ -314,8 +314,8 @@
   },
   "swarm_matron_walk_00_team": {
    "frame": {
-    "x": 696,
-    "y": 446,
+    "x": 228,
+    "y": 514,
     "w": 71,
     "h": 46
    },
@@ -338,8 +338,8 @@
   },
   "swarm_matron_walk_01": {
    "frame": {
-    "x": 450,
-    "y": 2,
+    "x": 582,
+    "y": 118,
     "w": 108,
     "h": 92
    },
@@ -362,8 +362,8 @@
   },
   "swarm_matron_walk_01_team": {
    "frame": {
-    "x": 723,
-    "y": 292,
+    "x": 545,
+    "y": 405,
     "w": 73,
     "h": 49
    },
@@ -386,8 +386,8 @@
   },
   "swarm_matron_walk_02": {
    "frame": {
-    "x": 788,
-    "y": 2,
+    "x": 458,
+    "y": 313,
     "w": 105,
     "h": 85
    },
@@ -410,8 +410,8 @@
   },
   "swarm_matron_walk_02_team": {
    "frame": {
-    "x": 467,
-    "y": 438,
+    "x": 78,
+    "y": 461,
     "w": 74,
     "h": 48
    },
@@ -434,8 +434,8 @@
   },
   "swarm_matron_walk_03": {
    "frame": {
-    "x": 561,
-    "y": 98,
+    "x": 113,
+    "y": 313,
     "w": 115,
     "h": 87
    },
@@ -458,8 +458,8 @@
   },
   "swarm_matron_walk_03_team": {
    "frame": {
-    "x": 647,
-    "y": 343,
+    "x": 233,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -482,8 +482,8 @@
   },
   "swarm_matron_walk_04": {
    "frame": {
-    "x": 2,
-    "y": 551,
+    "x": 113,
+    "y": 118,
     "w": 125,
     "h": 95
    },
@@ -506,8 +506,8 @@
   },
   "swarm_matron_walk_04_team": {
    "frame": {
-    "x": 696,
-    "y": 396,
+    "x": 2,
+    "y": 514,
     "w": 72,
     "h": 46
    },
@@ -530,8 +530,8 @@
   },
   "swarm_matron_walk_05": {
    "frame": {
-    "x": 341,
-    "y": 295,
+    "x": 331,
+    "y": 218,
     "w": 113,
     "h": 90
    },
@@ -554,8 +554,8 @@
   },
   "swarm_matron_walk_05_team": {
    "frame": {
-    "x": 800,
-    "y": 292,
+    "x": 622,
+    "y": 405,
     "w": 73,
     "h": 49
    },
@@ -578,8 +578,8 @@
   },
   "swarm_matron_walk_06": {
    "frame": {
-    "x": 680,
-    "y": 91,
+    "x": 567,
+    "y": 313,
     "w": 105,
     "h": 84
    },
@@ -602,8 +602,8 @@
   },
   "swarm_matron_walk_06_team": {
    "frame": {
-    "x": 570,
-    "y": 343,
+    "x": 699,
+    "y": 405,
     "w": 73,
     "h": 49
    },
@@ -626,8 +626,8 @@
   },
   "swarm_matron_walk_07": {
    "frame": {
-    "x": 675,
-    "y": 2,
+    "x": 345,
+    "y": 313,
     "w": 109,
     "h": 85
    },
@@ -650,8 +650,8 @@
   },
   "swarm_matron_walk_07_team": {
    "frame": {
-    "x": 656,
-    "y": 551,
+    "x": 845,
+    "y": 461,
     "w": 71,
     "h": 47
    },
@@ -674,8 +674,8 @@
   },
   "swarm_matron_attack_00": {
    "frame": {
-    "x": 562,
-    "y": 2,
+    "x": 232,
+    "y": 313,
     "w": 109,
     "h": 87
    },
@@ -698,8 +698,8 @@
   },
   "swarm_matron_attack_00_team": {
    "frame": {
-    "x": 504,
-    "y": 542,
+    "x": 309,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -722,7 +722,7 @@
   },
   "swarm_matron_attack_01": {
    "frame": {
-    "x": 232,
+    "x": 785,
     "y": 2,
     "w": 102,
     "h": 97
@@ -746,8 +746,8 @@
   },
   "swarm_matron_attack_01_team": {
    "frame": {
-    "x": 544,
-    "y": 490,
+    "x": 385,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -770,8 +770,8 @@
   },
   "swarm_matron_attack_02": {
    "frame": {
-    "x": 2,
-    "y": 118,
+    "x": 111,
+    "y": 2,
     "w": 104,
     "h": 110
    },
@@ -794,8 +794,8 @@
   },
   "swarm_matron_attack_02_team": {
    "frame": {
-    "x": 570,
-    "y": 283,
+    "x": 237,
+    "y": 405,
     "w": 72,
     "h": 51
    },
@@ -842,8 +842,8 @@
   },
   "swarm_matron_attack_03_team": {
    "frame": {
-    "x": 428,
-    "y": 592,
+    "x": 161,
+    "y": 405,
     "w": 72,
     "h": 52
    },
@@ -866,8 +866,8 @@
   },
   "swarm_matron_attack_04": {
    "frame": {
-    "x": 349,
-    "y": 500,
+    "x": 783,
+    "y": 218,
     "w": 114,
     "h": 88
    },
@@ -890,8 +890,8 @@
   },
   "swarm_matron_attack_04_team": {
    "frame": {
-    "x": 467,
-    "y": 385,
+    "x": 776,
+    "y": 405,
     "w": 73,
     "h": 49
    },
@@ -914,8 +914,8 @@
   },
   "swarm_matron_attack_05": {
    "frame": {
-    "x": 350,
-    "y": 389,
+    "x": 901,
+    "y": 218,
     "w": 113,
     "h": 88
    },
@@ -938,8 +938,8 @@
   },
   "swarm_matron_attack_05_team": {
    "frame": {
-    "x": 467,
-    "y": 490,
+    "x": 156,
+    "y": 461,
     "w": 73,
     "h": 48
    },
@@ -962,8 +962,8 @@
   },
   "swarm_matron_attack_06": {
    "frame": {
-    "x": 449,
-    "y": 200,
+    "x": 672,
+    "y": 218,
     "w": 107,
     "h": 89
    },
@@ -986,8 +986,8 @@
   },
   "swarm_matron_attack_06_team": {
    "frame": {
-    "x": 504,
-    "y": 594,
+    "x": 461,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -1010,8 +1010,8 @@
   },
   "swarm_matron_attack_07": {
    "frame": {
-    "x": 131,
-    "y": 551,
+    "x": 242,
+    "y": 118,
     "w": 105,
     "h": 95
    },
@@ -1034,8 +1034,8 @@
   },
   "swarm_matron_attack_07_team": {
    "frame": {
-    "x": 545,
-    "y": 396,
+    "x": 537,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -1058,8 +1058,8 @@
   },
   "swarm_matron_attack_08": {
    "frame": {
-    "x": 132,
-    "y": 434,
+    "x": 351,
+    "y": 118,
     "w": 105,
     "h": 95
    },
@@ -1082,8 +1082,8 @@
   },
   "swarm_matron_attack_08_team": {
    "frame": {
-    "x": 580,
-    "y": 542,
+    "x": 613,
+    "y": 461,
     "w": 72,
     "h": 48
    },
@@ -1106,18 +1106,18 @@
   },
   "swarm_matron_hit_00": {
    "frame": {
-    "x": 338,
+    "x": 891,
     "y": 2,
     "w": 108,
-    "h": 93
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 152,
+    "x": 130,
+    "y": 150,
     "w": 108,
-    "h": 93
+    "h": 96
    },
    "sourceSize": {
     "w": 359,
@@ -1130,18 +1130,18 @@
   },
   "swarm_matron_hit_00_team": {
    "frame": {
-    "x": 669,
-    "y": 234,
-    "w": 74,
-    "h": 51
+    "x": 2,
+    "y": 461,
+    "w": 72,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 158,
-    "w": 74,
-    "h": 51
+    "x": 125,
+    "y": 160,
+    "w": 72,
+    "h": 49
    },
    "sourceSize": {
     "w": 359,
@@ -1154,10 +1154,10 @@
   },
   "swarm_matron_hit_01": {
    "frame": {
-    "x": 214,
-    "y": 109,
+    "x": 562,
+    "y": 2,
     "w": 112,
-    "h": 98
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
@@ -1165,7 +1165,7 @@
     "x": 126,
     "y": 147,
     "w": 112,
-    "h": 98
+    "h": 99
    },
    "sourceSize": {
     "w": 359,
@@ -1178,15 +1178,15 @@
   },
   "swarm_matron_hit_01_team": {
    "frame": {
-    "x": 349,
-    "y": 592,
+    "x": 82,
+    "y": 405,
     "w": 75,
     "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
+    "x": 122,
     "y": 158,
     "w": 75,
     "h": 52
@@ -1202,17 +1202,17 @@
   },
   "swarm_matron_hit_02": {
    "frame": {
-    "x": 123,
-    "y": 334,
-    "w": 105,
+    "x": 2,
+    "y": 118,
+    "w": 107,
     "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 132,
+    "x": 130,
     "y": 149,
-    "w": 105,
+    "w": 107,
     "h": 96
    },
    "sourceSize": {
@@ -1226,18 +1226,18 @@
   },
   "swarm_matron_hit_02_team": {
    "frame": {
-    "x": 580,
-    "y": 594,
-    "w": 72,
-    "h": 48
+    "x": 2,
+    "y": 405,
+    "w": 76,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 159,
-    "w": 72,
-    "h": 48
+    "x": 125,
+    "y": 156,
+    "w": 76,
+    "h": 52
    },
    "sourceSize": {
     "w": 359,
@@ -1250,17 +1250,17 @@
   },
   "swarm_matron_hit_03": {
    "frame": {
-    "x": 241,
-    "y": 405,
-    "w": 105,
+    "x": 112,
+    "y": 218,
+    "w": 106,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 136,
+    "x": 134,
     "y": 154,
-    "w": 105,
+    "w": 106,
     "h": 91
    },
    "sourceSize": {
@@ -1274,18 +1274,18 @@
   },
   "swarm_matron_hit_03_team": {
    "frame": {
-    "x": 621,
-    "y": 396,
-    "w": 71,
-    "h": 48
+    "x": 853,
+    "y": 405,
+    "w": 73,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 158,
-    "w": 71,
-    "h": 48
+    "x": 131,
+    "y": 157,
+    "w": 73,
+    "h": 49
    },
    "sourceSize": {
     "w": 359,
@@ -1298,17 +1298,17 @@
   },
   "swarm_matron_hit_04": {
    "frame": {
-    "x": 458,
-    "y": 293,
-    "w": 108,
+    "x": 2,
+    "y": 313,
+    "w": 107,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
+    "x": 135,
     "y": 157,
-    "w": 108,
+    "w": 107,
     "h": 88
    },
    "sourceSize": {
@@ -1322,18 +1322,18 @@
   },
   "swarm_matron_hit_04_team": {
    "frame": {
-    "x": 620,
-    "y": 448,
+    "x": 769,
+    "y": 461,
     "w": 72,
-    "h": 48
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 131,
-    "y": 158,
+    "y": 159,
     "w": 72,
-    "h": 48
+    "h": 47
    },
    "sourceSize": {
     "w": 359,
@@ -1346,10 +1346,10 @@
   },
   "swarm_matron_die_00": {
    "frame": {
-    "x": 116,
-    "y": 228,
+    "x": 557,
+    "y": 218,
     "w": 111,
-    "h": 102
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
@@ -1357,7 +1357,7 @@
     "x": 132,
     "y": 157,
     "w": 111,
-    "h": 102
+    "h": 89
    },
    "sourceSize": {
     "w": 359,
@@ -1370,8 +1370,8 @@
   },
   "swarm_matron_die_00_team": {
    "frame": {
-    "x": 723,
-    "y": 345,
+    "x": 689,
+    "y": 461,
     "w": 76,
     "h": 47
    },
@@ -1394,18 +1394,18 @@
   },
   "swarm_matron_die_01": {
    "frame": {
-    "x": 110,
-    "y": 118,
-    "w": 100,
-    "h": 106
+    "x": 678,
+    "y": 2,
+    "w": 103,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
+    "x": 135,
     "y": 150,
-    "w": 100,
-    "h": 106
+    "w": 103,
+    "h": 99
    },
    "sourceSize": {
     "w": 359,
@@ -1418,18 +1418,18 @@
   },
   "swarm_matron_die_01_team": {
    "frame": {
-    "x": 824,
-    "y": 238,
+    "x": 920,
+    "y": 461,
     "w": 70,
-    "h": 48
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 154,
+    "x": 132,
+    "y": 156,
     "w": 70,
-    "h": 48
+    "h": 47
    },
    "sourceSize": {
     "w": 359,
@@ -1442,18 +1442,18 @@
   },
   "swarm_matron_die_02": {
    "frame": {
-    "x": 789,
-    "y": 165,
-    "w": 102,
-    "h": 69
+    "x": 338,
+    "y": 2,
+    "w": 101,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 156,
-    "w": 102,
-    "h": 69
+    "x": 136,
+    "y": 145,
+    "w": 101,
+    "h": 103
    },
    "sourceSize": {
     "w": 359,
@@ -1466,18 +1466,18 @@
   },
   "swarm_matron_die_02_team": {
    "frame": {
-    "x": 727,
-    "y": 602,
-    "w": 70,
-    "h": 43
+    "x": 303,
+    "y": 514,
+    "w": 71,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 160,
-    "w": 70,
-    "h": 43
+    "x": 131,
+    "y": 151,
+    "w": 71,
+    "h": 46
    },
    "sourceSize": {
     "w": 359,
@@ -1490,18 +1490,18 @@
   },
   "swarm_matron_die_03": {
    "frame": {
-    "x": 789,
-    "y": 91,
-    "w": 105,
-    "h": 70
+    "x": 783,
+    "y": 313,
+    "w": 104,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 153,
-    "w": 105,
-    "h": 70
+    "x": 136,
+    "y": 176,
+    "w": 104,
+    "h": 77
    },
    "sourceSize": {
     "w": 359,
@@ -1514,16 +1514,16 @@
   },
   "swarm_matron_die_03_team": {
    "frame": {
-    "x": 801,
-    "y": 446,
+    "x": 531,
+    "y": 514,
     "w": 70,
     "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 173,
+    "x": 131,
+    "y": 179,
     "w": 70,
     "h": 43
    },
@@ -1538,18 +1538,18 @@
   },
   "swarm_matron_die_04": {
    "frame": {
-    "x": 2,
-    "y": 451,
-    "w": 126,
-    "h": 96
+    "x": 891,
+    "y": 313,
+    "w": 118,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 149,
-    "w": 126,
-    "h": 96
+    "x": 129,
+    "y": 184,
+    "w": 118,
+    "h": 55
    },
    "sourceSize": {
     "w": 359,
@@ -1562,18 +1562,18 @@
   },
   "swarm_matron_die_04_team": {
    "frame": {
-    "x": 806,
-    "y": 539,
-    "w": 76,
-    "h": 41
+    "x": 449,
+    "y": 514,
+    "w": 78,
+    "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 186,
-    "w": 76,
-    "h": 41
+    "x": 123,
+    "y": 189,
+    "w": 78,
+    "h": 43
    },
    "sourceSize": {
     "w": 359,
@@ -1586,18 +1586,18 @@
   },
   "swarm_matron_die_05": {
    "frame": {
-    "x": 2,
-    "y": 232,
-    "w": 110,
-    "h": 109
+    "x": 676,
+    "y": 313,
+    "w": 103,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 147,
-    "w": 110,
-    "h": 109
+    "x": 136,
+    "y": 156,
+    "w": 103,
+    "h": 81
    },
    "sourceSize": {
     "w": 359,
@@ -1610,18 +1610,18 @@
   },
   "swarm_matron_die_05_team": {
    "frame": {
-    "x": 656,
-    "y": 602,
+    "x": 378,
+    "y": 514,
     "w": 67,
-    "h": 44
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 191,
+    "x": 131,
+    "y": 181,
     "w": 67,
-    "h": 44
+    "h": 46
    },
    "sourceSize": {
     "w": 359,
@@ -1634,18 +1634,18 @@
   },
   "swarm_matron_die_06": {
    "frame": {
-    "x": 2,
-    "y": 345,
-    "w": 117,
-    "h": 102
+    "x": 443,
+    "y": 2,
+    "w": 115,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 153,
-    "w": 117,
-    "h": 102
+    "x": 132,
+    "y": 143,
+    "w": 115,
+    "h": 100
    },
    "sourceSize": {
     "w": 359,
@@ -1658,18 +1658,18 @@
   },
   "swarm_matron_die_06_team": {
    "frame": {
-    "x": 801,
-    "y": 493,
-    "w": 71,
-    "h": 42
+    "x": 605,
+    "y": 514,
+    "w": 70,
+    "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 194,
-    "w": 71,
-    "h": 42
+    "x": 127,
+    "y": 182,
+    "w": 70,
+    "h": 43
    },
    "sourceSize": {
     "w": 359,
@@ -1682,17 +1682,17 @@
   },
   "swarm_matron_die_07": {
    "frame": {
-    "x": 111,
+    "x": 219,
     "y": 2,
-    "w": 117,
+    "w": 115,
     "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 153,
-    "w": 117,
+    "x": 132,
+    "y": 141,
+    "w": 115,
     "h": 103
    },
    "sourceSize": {
@@ -1706,17 +1706,17 @@
   },
   "swarm_matron_die_07_team": {
    "frame": {
-    "x": 731,
-    "y": 539,
-    "w": 71,
+    "x": 679,
+    "y": 514,
+    "w": 70,
     "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 194,
-    "w": 71,
+    "x": 127,
+    "y": 182,
+    "w": 70,
     "h": 42
    },
    "sourceSize": {
@@ -1734,17 +1734,23 @@
    "swarm_matron_idle_00",
    "swarm_matron_idle_01",
    "swarm_matron_idle_02",
+   "swarm_matron_idle_01",
+   "swarm_matron_idle_00",
    "swarm_matron_idle_03",
    "swarm_matron_idle_04",
-   "swarm_matron_idle_05"
+   "swarm_matron_idle_05",
+   "swarm_matron_idle_03"
   ],
   "idle_team": [
    "swarm_matron_idle_00_team",
    "swarm_matron_idle_01_team",
    "swarm_matron_idle_02_team",
+   "swarm_matron_idle_01_team",
+   "swarm_matron_idle_00_team",
    "swarm_matron_idle_03_team",
    "swarm_matron_idle_04_team",
-   "swarm_matron_idle_05_team"
+   "swarm_matron_idle_05_team",
+   "swarm_matron_idle_03_team"
   ],
   "walk": [
    "swarm_matron_walk_00",
@@ -1804,7 +1810,9 @@
   ],
   "die": [
    "swarm_matron_die_00",
+   "swarm_matron_die_00",
    "swarm_matron_die_01",
+   "swarm_matron_die_02",
    "swarm_matron_die_02",
    "swarm_matron_die_03",
    "swarm_matron_die_04",
@@ -1816,7 +1824,9 @@
   ],
   "die_team": [
    "swarm_matron_die_00_team",
+   "swarm_matron_die_00_team",
    "swarm_matron_die_01_team",
+   "swarm_matron_die_02_team",
    "swarm_matron_die_02_team",
    "swarm_matron_die_03_team",
    "swarm_matron_die_04_team",
@@ -1833,15 +1843,15 @@
   "image": "swarm_matron.png",
   "format": "RGBA8888",
   "size": {
-   "w": 896,
-   "h": 648
+   "w": 1024,
+   "h": 564
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.swarm_matron",
    "name": "Swarm Matron",
    "heightLu": 72,
-   "widthLu": 81.7,
+   "widthLu": 82.1,
    "pxPerLu": 1.23,
    "feetPx": [
     187.0,
@@ -1872,70 +1882,78 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      170
+      292,
+      204,
+      360,
+      253,
+      282,
+      204,
+      330,
+      185,
+      262
      ],
-     "durationMs": 920,
+     "durationMs": 2372,
+     "timing": "idle.small",
+     "tempo": 0.972,
      "anchorsLu": {
       "muzzle": [
        [
-        32.2,
-        36.9
-       ],
-       [
-        32.2,
-        36.9
-       ],
-       [
-        32.2,
-        35.4
+        32.3,
+        34.8
        ],
        [
         32.3,
-        33.9
+        35.6
        ],
        [
         32.3,
-        33.8
+        35.9
        ],
        [
-        32.3,
-        35.3
+        32.2,
+        35.1
+       ],
+       [
+        32.2,
+        36.8
+       ],
+       [
+        32.2,
+        34.6
        ]
       ],
       "clubHead": [
        [
-        32.2,
-        36.9
-       ],
-       [
-        32.2,
-        36.9
-       ],
-       [
-        32.2,
-        35.4
+        32.3,
+        34.8
        ],
        [
         32.3,
-        33.9
+        35.6
        ],
        [
         32.3,
-        33.8
+        35.9
        ],
        [
-        32.3,
-        35.3
+        32.2,
+        35.1
+       ],
+       [
+        32.2,
+        36.8
+       ],
+       [
+        32.2,
+        34.6
        ]
       ]
      }
@@ -2223,25 +2241,27 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
+      38,
       60,
-      60,
-      70
+      55,
+      55,
+      66
      ],
-     "durationMs": 310,
+     "durationMs": 274,
+     "timing": "hit.light",
+     "tempo": 1.097,
      "anchorsLu": {
       "muzzle": [
        [
-        28.9,
-        37.9
+        28.1,
+        38.6
        ],
        [
         27.6,
-        39.1
+        38.9
        ],
        [
-        30.9,
+        30.7,
         36.6
        ],
        [
@@ -2249,21 +2269,21 @@
         34.7
        ],
        [
-        32.3,
-        35.4
+        32.1,
+        35.5
        ]
       ],
       "clubHead": [
        [
-        28.9,
-        37.9
+        28.1,
+        38.6
        ],
        [
         27.6,
-        39.1
+        38.9
        ],
        [
-        30.9,
+        30.7,
         36.6
        ],
        [
@@ -2271,8 +2291,8 @@
         34.7
        ],
        [
-        32.3,
-        35.4
+        32.1,
+        35.5
        ]
       ]
      }
@@ -2282,7 +2302,9 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
+      2,
       2,
       3,
       4,
@@ -2293,40 +2315,47 @@
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      48,
+      56,
+      72,
+      80,
+      64,
+      64,
+      44,
+      68,
+      80,
+      88,
+      96,
+      112
      ],
-     "durationMs": 695,
+     "durationMs": 872,
+     "timing": "die.heavy.m",
+     "tempo": 0.802,
+     "contactStep": 6,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 384,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 384,
        "offsetLu": [
-        0,
-        25.9
+        -6.0,
+        10.1
        ],
-       "scale": 1.021
+       "scale": 1.026
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 536,
        "offsetLu": [
-        0,
-        39.6
+        -6.0,
+        21.6
        ],
        "loops": 2,
-       "scale": 1.011
+       "scale": 1.013
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 872,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2334,32 +2363,32 @@
         34.9
        ],
        [
-        30.9,
-        41.3
+        30.3,
+        38.6
        ],
        [
-        30.9,
-        41.3
+        30.6,
+        43.9
        ],
        [
-        30.2,
-        33.2
+        29.8,
+        24.7
        ],
        [
-        31.7,
-        21.5
+        32.7,
+        18.1
        ],
        [
-        26.9,
-        16.9
+        27.5,
+        24.1
        ],
        [
-        29.3,
-        15.4
+        29.2,
+        25.1
        ],
        [
-        29.0,
-        15.3
+        28.8,
+        24.8
        ]
       ],
       "clubHead": [
@@ -2368,32 +2397,32 @@
         34.9
        ],
        [
-        30.9,
-        41.3
+        30.3,
+        38.6
        ],
        [
-        30.9,
-        41.3
+        30.6,
+        43.9
        ],
        [
-        30.2,
-        33.2
+        29.8,
+        24.7
        ],
        [
-        31.7,
-        21.5
+        32.7,
+        18.1
        ],
        [
-        26.9,
-        16.9
+        27.5,
+        24.1
        ],
        [
-        29.3,
-        15.4
+        29.2,
+        25.1
        ],
        [
-        29.0,
-        15.3
+        28.8,
+        24.8
        ]
       ]
      }

@@ -9,12 +9,13 @@ flame that pulses.
 into position."
 
 Animation (ANIM_SPEC G8 fly, the odometer at 85 x 1.25 = 106.25 lu/s; the hover bob is code motion):
-  idle      hovering on its engine: a small bob and roll, the flame pulses, the fin twitches, a blink
+  idle      item 57 C4: the hover on the idle table's two breaths, a bob and roll, the fin flicks
   walk      flight: nose down 8 degrees, the flame long and pulsing on a 2-frame beat, a gentle roll
   attack    DIVE BURST: dips its nose at the target (the held extreme), one twin laser flash, kicks back up
   attack_b  BARREL ROLL SHOT: rolls over (a full roll in the wind-up), comes level and fires, sliding back
-  hit       flyer: a tilt and a 4 lu drop, a wobble back up
-  die       D8 spiral down, sparks, the engine sputters out, a bounce, X eyes
+  hit       item 57 C3 (light table): a tilt and a drop, a wobble back up
+  die       item 57 C11 (fall.d8): the engine flames out, it rolls onto its side in a shallow glide (the runtime
+            drops it), levels off and belly-lands, skidding nose down, X eyes
   strafe    (signatures drop 3, Dive `strafe`; a pose sheet) THE STRAFING RUN over the whole telegraph: it barrel-rolls
             into the run, noses down and wobbles in on the strip, then rakes it with two twin-laser bursts and kicks
             back up
@@ -195,12 +196,13 @@ def jets(f, k=1.0, sweep=0.0):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    pose = merge(jets(f, 1.05), {"body": {"z": 1.8 * c}, "hull": {"r": 2.5 * lag, "rx": 3.0 * math.sin(2 * math.pi * f / 6)}})
-    if f == 4:
-        return merge(TILT, pose, KF.glyph("g_blink"))
-    return merge(TILT, pose, KF.glyph("eyes"))
+    # item 57 C4: the hover on the idle table's two uneven "breaths" (moves.IDLE_V3_KEYS): it sinks as the engine eases
+    # and lifts as it pushes, rolling toward the weight key, the fin twitching a beat late and flicking on the second
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    pose = merge(jets(f, 1.0 - 0.08 * c), {"body": {"z": -1.8 * c}, "hull": {"r": 2.5 * lag, "rx": 3.0 * sh},
+                                           "fin": {"r": 8.0 * max(0.0, acc) - 3.0 * lag}})
+    return merge(TILT, pose, KF.glyph("g_blink" if f == 1 else "eyes"))
 
 
 SPEED = 106.25
@@ -256,28 +258,41 @@ def _ov(seed):
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 light (the hit table's amounts, no stretch): a tilt and a drop, a wobble back up, sparks
+    h = M.HIT_V2["light"]
+    a = h["amt"][k] * h["gain"]
     pose = merge(jets(k), {
-        "body": dict(squash([-0.08, 0.04, 0.0, -0.02, 0.0][k]), x=-4.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0)),
+        "body": dict(squash(h["q"][k]), x=-4.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0)),
         "hull": {"r": 18 * a, "rx": [6, 12, -8, 4, 0][k]}, "sparks": {"show": k == 0}})
     return merge(TILT, pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
-D8 = [dict(x=-2, z=0, r=-10, rx=0, q=-0.06), dict(x=-3, z=-3, r=-24, rx=18, q=0.04),
-      dict(x=-2, z=-6, r=-38, rx=-14, q=0.02), dict(x=0, z=-10, r=-52, rx=20, q=0.0),
-      dict(x=2, z=-13, r=-64, rx=-6, q=-0.18), dict(x=3, z=-11, r=-58, rx=0, q=0.08),
-      dict(x=4, z=-13, r=-62, rx=0, q=-0.06), dict(x=4, z=-13, r=-62, rx=0, q=-0.04),
-      dict(x=4, z=-13, r=-62, rx=0, q=-0.06, s=0.96), dict(x=4, z=-13, r=-62, rx=0, q=-0.1, s=0.9)]
+# die (C11): the fall.d8 table, the runtime drops the craft (motion-runtime C11). A fighter's death, not a dive: the
+# engine flames out, the wing drops and it rolls onto its side, sliding down in a shallow glide, levels off at the
+# last moment and belly-lands (the runtime's squash), skidding to a stop nose down with a smoking engine
+DIE_NAME = "fall.d8"
+DIE_PATH = [dict(x=-2.0, z=0.0, r=4.0, rx=0.0), dict(x=-3.0, z=0.0, r=-6.0, rx=24.0),
+            dict(x=-2.0, z=0.0, r=-14.0, rx=44.0), dict(x=0.0, z=0.0, r=-20.0, rx=52.0),
+            dict(x=2.0, z=0.0, r=-24.0, rx=38.0), dict(x=4.0, z=0.0, r=-8.0, rx=10.0),
+            dict(x=6.0, z=0.0, r=-3.0, rx=4.0), dict(x=6.0, z=0.0, r=-6.0, rx=4.0)]
+DIE_DZ = [0.0, 0.0, 0.0, 0.0, 0.0, -12.6, -15.5, -14.3]   # the wreck on the ground (measured; the runtime drops the origin onto it)
 
 
 def _die(k):
-    d = D8[k]
-    pose = merge(M.body_about((0, 0, 22), x=d["x"], z=d["z"], r=d["r"], rx=d["rx"], q=d["q"], s=d.get("s", 1.0)), {
-        "jet_r": {"s": [0.6, 0.3, 0.5, 0.15, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
-        "jet_l": {"s": [0.5, 0.4, 0.2, 0.25, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
-        "sparks": {"show": k in (0, 2, 4)}, "fin": {"r": [10, -20, 25, -15, 30, -10, 5, 0, 0, 0][k]}})
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+    d = DIE_PATH[k]
+    pose = merge(M.body_about((0, 0, 22), x=d["x"], z=d["z"] + DIE_DZ[k], r=d["r"], rx=d["rx"]), {
+        "jet_r": {"s": [0.6, 0.3, 0.45, 0.12, 0.01, 0.01, 0.01, 0.01][k]},
+        "jet_l": {"s": [0.5, 0.4, 0.2, 0.2, 0.01, 0.01, 0.01, 0.01][k]},
+        "sparks": {"show": k in (0, 2, 5)}, "fin": {"r": [10, -20, 25, -15, 20, -10, 5, 0][k]}})
+    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x"][k]
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(2.0, size_lu=8.0, seed=97, puffs=3, spread=1.6, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=2.0, path=DIE_PATH,
+                      overlays=ov)
 
 
 # strafe (signatures drop 3, A18.17.18 "Dive", shape `strafe`, ART-3): the whole telegraph, from the lock to the run,
@@ -318,19 +333,18 @@ def _strafe_clip():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         M.clip("attack", [_a_pose(f) for f in range(7)], ATTACK_MS, impact=ATTACK_IMPACT, overlays=_ov(1),
                extra={"holdStep": 2}),
         M.clip("attack_b", [_b_pose(f) for f in range(7)], ATTACK_MS, impact=ATTACK_IMPACT, overlays=_ov(2),
                extra={"holdStep": 2}),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
     attack, attack_b = cl[2], cl[3]
     aimed = (AIMED.variants(RIG, attack, _a_pose, AIM_W_A, aims=("down",)) +
              AIMED.variants(RIG, attack_b, _b_pose, AIM_W_B, aims=("down",)))
     for v in aimed:
         AIMED.check_timing(attack_b if v.name.startswith("attack_b_") else attack, v)
-    return M.check_variants(M.check_contract(cl + aimed, attack_ms=500, attack_impact_at=0.5) + [_strafe_clip()])
+    return M.check_variants(M.check_contract_v2(cl + aimed, attack_ms=500, attack_impact_at=0.5) + [_strafe_clip()])

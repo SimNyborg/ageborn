@@ -1683,7 +1683,7 @@
   "star_legionnaire@starlight_legionnaire_die_05": {
    "frame": {
     "x": 2829,
-    "y": 139,
+    "y": 137,
     "w": 117,
     "h": 55
    },
@@ -1733,7 +1733,7 @@
     "x": 2829,
     "y": 72,
     "w": 104,
-    "h": 63
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
@@ -1741,7 +1741,7 @@
     "x": 13,
     "y": 125,
     "w": 104,
-    "h": 63
+    "h": 61
    },
    "sourceSize": {
     "w": 257,

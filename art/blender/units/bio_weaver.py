@@ -9,14 +9,15 @@ glows at the belt.
 enemies and spreads its hands to heal."
 
 Animation (ANIM_SPEC G2 brisk glide at card 65 x 1.25 = 81.25 lu/s, appendix B support):
-  idle      floats in place on soft knees, the tendrils sway, it hums with the eyes closed, a blink
+  idle      item 57 C4: two uneven breaths on soft knees, the tendrils trail, the lash flicks, a blink
   walk      walk v3 brisk glide with the robe hem kicking, the tendrils trailing, a side sway
   attack    TENDRIL FLICK: draws the near arm back over the shoulder with the tendril coiled (the held extreme),
             then whips it forward, the tendril cracking out (an arc smear, the lash at the target)
   attack_b  PALM PULSE: both hands drawn in to the chest, leaning back (the held extreme), then thrust forward
             with a mint pulse ring
-  hit       light: the head snaps back, the tendrils whip, eyes > <
-  die       D3 dizzy sit: spins, sits down hard, spiral eyes, the tendrils droop
+  hit       item 57 C3 (light table): the head snaps back, the tendrils whip, eyes > <
+  die       item 57 C1 (deaths_v3 d1.heap): the knees fold under the robe, she sinks on her heels and slumps
+            over sideways into a heap, the tendrils limp, spiral eyes
 
 W4 (the detail standard): the robe's pleats (violet and team-dark), the mantle's folds, the pads' ridges, the legs'
 creases and seams; soldier damage spots. No aimed clips: `aimdata` gives its attacks as an omni emitter (the
@@ -31,6 +32,8 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -198,13 +201,15 @@ STANCE = merge(arms((6.0, 25.0), (4.0, 24.0)), {"torso": {"r": -1.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the tendrils trailing the breath a beat late; on the second the
+    # lash curls up and flicks (keys 3-5), a blink
+    flick = [0.0, 0.0, 0.0, 0.6, 1.0, 0.2][f]
+
     def extra(ctx):
-        return {"tend0": {"r": 6 * ctx["lag"]}, "tend1": {"r": -5 * ctx["lag"]}, "lash": {"r": 8 * ctx["c"]},
-                "head": {"r": 3.0 * math.sin(4 * math.pi * f / 6)}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.2, chest=0.035, extra=extra)
-    if f == 2:
-        pose = merge(pose, FC.expr("blink"))
-    return KI.ground_feet(RIG, pose, LEGS)
+        return {"tend0": {"r": 6 * ctx["lag"]}, "tend1": {"r": -5 * ctx["lag"]}, "lash": {"r": 8 * ctx["c"] - 22 * flick},
+                "head": {"r": 4.0 * flick}}
+    # (push 21: a gentler swell; the full one made the idle taller than the sheet's +2% allows)
+    return M.idle_v3(f, STANCE, bob=0.9, chest=0.01, extra=extra, blink=1, face_blink=FC.expr("blink"))
 
 
 SPEED = 81.25
@@ -278,27 +283,50 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: the head snaps back, the tendrils and the lash whip a beat behind
     def recoil(a):
-        return {"arm_r": {"r": 14 * a}, "arm_l": {"r": 18 * a}, "head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "tend0": {"r": 20 * a}, "tend1": {"r": 16 * a}, "lash": {"r": 30 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=FC.expr("squeeze", "grit"), face_back=FC.expr("o") if k == 2 else None)
+        # (push 21: a smaller head snap, so the hair locks swing less wide)
+        return {"head": {"r": -9 * a}, "tend0": {"r": 12 * a}, "tend1": {"r": 10 * a}, "lash": {"r": 14 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
+
+
+# die (C1, C10): deaths_v3 "d1.heap", the age's vertical collapse. Her knees fold under the robe, she sinks onto
+# her heels (the hem pools round her), the tendrils go limp and she slumps over sideways into a heap of robe
+DIE_NAME = "d1.heap"
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_TUCK = [0, 0, 0, 0, 0.4, 0.8, 1.0, 1.0]
+DIE_DZ = [-0.1, 2.6, 1.8, 7.1, 11.4, 10.2, 9.6, 11.2]      # settles each pose on the ground, the robe under her (measured)
 
 
 def _die(k):
-    def extra(k, t):
-        return {"hem": {"sz": 1.0 - 0.6 * t, "sx": 1.0 + 0.15 * t, "r": -20 * t}, "tend0": {"r": -30 * t},
-                "tend1": {"r": -26 * t}, "lash": {"r": -40 * t}}
-    return CW.die_d3(k, STANCE, extra=extra, height=HEIGHT_LU, face=lambda g: FC.expr(*FACE_KO[g]))
+    def extra(kk, ctx):
+        t = min(1.0, max(ctx["sit"], ctx["knees"]))
+        return {"body": {"z": DIE_DZ[kk]},
+                "hem": {"sz": 1.0 - 0.5 * t, "sx": 1.0 - 0.15 * t}, "head": {"r": 22 * DIE_TUCK[kk]},
+                "tend0": {"r": -18 * ctx["flail"] - 30 * t}, "tend1": {"r": -18 * ctx["flail"] - 26 * t},
+                "lash": {"r": 12 * ctx["flail"] - 40 * t},
+                # (push 21) she draws her knees up into the heap as she lies, which also keeps the lying frames
+                # inside the sheet's +2%
+                "thigh_r": {"r": 34 * DIE_TUCK[kk]}, "shin_r": {"r": -50 * DIE_TUCK[kk]},
+                "thigh_l": {"r": 30 * DIE_TUCK[kk]}, "shin_l": {"r": -46 * DIE_TUCK[kk]}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    face=lambda kk, c: (FC.expr("squeeze", "grit") if kk == 0 else
+                                        FC.expr("o") if kk < c else FC.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.0, seed=93, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=900, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.5))

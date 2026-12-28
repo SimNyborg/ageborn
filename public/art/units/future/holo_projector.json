@@ -2,10 +2,10 @@
  "frames": {
   "holo_projector_idle_00": {
    "frame": {
-    "x": 418,
-    "y": 114,
+    "x": 726,
+    "y": 113,
     "w": 55,
-    "h": 106
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
@@ -13,7 +13,7 @@
     "x": 99,
     "y": 140,
     "w": 55,
-    "h": 106
+    "h": 107
    },
    "sourceSize": {
     "w": 257,
@@ -26,17 +26,17 @@
   },
   "holo_projector_idle_00_team": {
    "frame": {
-    "x": 740,
-    "y": 165,
-    "w": 51,
+    "x": 668,
+    "y": 226,
+    "w": 50,
     "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
+    "x": 100,
     "y": 160,
-    "w": 51,
+    "w": 50,
     "h": 76
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "holo_projector_idle_01": {
    "frame": {
-    "x": 360,
+    "x": 180,
     "y": 2,
-    "w": 55,
-    "h": 108
+    "w": 54,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 139,
-    "w": 55,
-    "h": 108
+    "y": 136,
+    "w": 54,
+    "h": 111
    },
    "sourceSize": {
     "w": 257,
@@ -74,63 +74,15 @@
   },
   "holo_projector_idle_01_team": {
    "frame": {
-    "x": 651,
-    "y": 249,
-    "w": 50,
-    "h": 77
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 100,
-    "y": 159,
-    "w": 50,
-    "h": 77
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.85612
-   }
-  },
-  "holo_projector_idle_02": {
-   "frame": {
-    "x": 59,
-    "y": 2,
-    "w": 54,
-    "h": 112
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 135,
-    "w": 54,
-    "h": 112
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.85612
-   }
-  },
-  "holo_projector_idle_02_team": {
-   "frame": {
-    "x": 581,
-    "y": 186,
+    "x": 1095,
+    "y": 100,
     "w": 49,
     "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
+    "x": 100,
     "y": 157,
     "w": 49,
     "h": 78
@@ -144,20 +96,68 @@
     "y": 0.85612
    }
   },
-  "holo_projector_idle_03": {
+  "holo_projector_idle_02": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 53,
+    "x": 74,
+    "y": 120,
+    "w": 52,
     "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 133,
-    "w": 53,
+    "x": 101,
+    "y": 132,
+    "w": 52,
     "h": 114
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 278
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85612
+   }
+  },
+  "holo_projector_idle_02_team": {
+   "frame": {
+    "x": 1008,
+    "y": 209,
+    "w": 48,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 153,
+    "w": 48,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 278
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.85612
+   }
+  },
+  "holo_projector_idle_03": {
+   "frame": {
+    "x": 189,
+    "y": 117,
+    "w": 54,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 136,
+    "w": 54,
+    "h": 111
    },
    "sourceSize": {
     "w": 257,
@@ -170,18 +170,18 @@
   },
   "holo_projector_idle_03_team": {
    "frame": {
-    "x": 68,
-    "y": 348,
-    "w": 48,
-    "h": 80
+    "x": 1041,
+    "y": 100,
+    "w": 50,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 155,
-    "w": 48,
-    "h": 80
+    "x": 101,
+    "y": 157,
+    "w": 50,
+    "h": 78
    },
    "sourceSize": {
     "w": 257,
@@ -194,18 +194,18 @@
   },
   "holo_projector_idle_04": {
    "frame": {
-    "x": 2,
-    "y": 120,
+    "x": 63,
+    "y": 2,
     "w": 53,
-    "h": 113
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 134,
+    "x": 102,
+    "y": 132,
     "w": 53,
-    "h": 113
+    "h": 114
    },
    "sourceSize": {
     "w": 257,
@@ -218,18 +218,18 @@
   },
   "holo_projector_idle_04_team": {
    "frame": {
-    "x": 603,
-    "y": 2,
-    "w": 49,
-    "h": 79
+    "x": 785,
+    "y": 222,
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 156,
-    "w": 49,
-    "h": 79
+    "x": 103,
+    "y": 154,
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
     "w": 257,
@@ -242,18 +242,18 @@
   },
   "holo_projector_idle_05": {
    "frame": {
-    "x": 303,
-    "y": 230,
+    "x": 668,
+    "y": 114,
     "w": 54,
-    "h": 109
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 137,
+    "x": 101,
+    "y": 139,
     "w": 54,
-    "h": 109
+    "h": 108
    },
    "sourceSize": {
     "w": 257,
@@ -266,18 +266,18 @@
   },
   "holo_projector_idle_05_team": {
    "frame": {
-    "x": 490,
-    "y": 301,
+    "x": 1328,
+    "y": 164,
     "w": 50,
-    "h": 78
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 158,
+    "x": 101,
+    "y": 159,
     "w": 50,
-    "h": 78
+    "h": 76
    },
    "sourceSize": {
     "w": 257,
@@ -290,7 +290,7 @@
   },
   "holo_projector_walk_00": {
    "frame": {
-    "x": 419,
+    "x": 773,
     "y": 2,
     "w": 55,
     "h": 106
@@ -314,8 +314,8 @@
   },
   "holo_projector_walk_00_team": {
    "frame": {
-    "x": 803,
-    "y": 327,
+    "x": 611,
+    "y": 228,
     "w": 47,
     "h": 74
    },
@@ -338,8 +338,8 @@
   },
   "holo_projector_walk_01": {
    "frame": {
-    "x": 361,
-    "y": 340,
+    "x": 832,
+    "y": 2,
     "w": 55,
     "h": 104
    },
@@ -362,8 +362,8 @@
   },
   "holo_projector_walk_01_team": {
    "frame": {
-    "x": 848,
-    "y": 162,
+    "x": 428,
+    "y": 230,
     "w": 49,
     "h": 72
    },
@@ -386,8 +386,8 @@
   },
   "holo_projector_walk_02": {
    "frame": {
-    "x": 241,
-    "y": 344,
+    "x": 534,
+    "y": 2,
     "w": 56,
     "h": 110
    },
@@ -410,8 +410,8 @@
   },
   "holo_projector_walk_02_team": {
    "frame": {
-    "x": 709,
-    "y": 2,
+    "x": 1201,
+    "y": 84,
     "w": 48,
     "h": 78
    },
@@ -434,8 +434,8 @@
   },
   "holo_projector_walk_03": {
    "frame": {
-    "x": 117,
-    "y": 2,
+    "x": 130,
+    "y": 117,
     "w": 55,
     "h": 111
    },
@@ -458,8 +458,8 @@
   },
   "holo_projector_walk_03_team": {
    "frame": {
-    "x": 186,
-    "y": 347,
+    "x": 954,
+    "y": 210,
     "w": 50,
     "h": 81
    },
@@ -482,8 +482,8 @@
   },
   "holo_projector_walk_04": {
    "frame": {
-    "x": 420,
-    "y": 224,
+    "x": 844,
+    "y": 110,
     "w": 55,
     "h": 104
    },
@@ -506,8 +506,8 @@
   },
   "holo_projector_walk_04_team": {
    "frame": {
-    "x": 627,
-    "y": 85,
+    "x": 1111,
+    "y": 2,
     "w": 49,
     "h": 78
    },
@@ -530,8 +530,8 @@
   },
   "holo_projector_walk_05": {
    "frame": {
-    "x": 2,
-    "y": 353,
+    "x": 903,
+    "y": 106,
     "w": 56,
     "h": 100
    },
@@ -554,8 +554,8 @@
   },
   "holo_projector_walk_05_team": {
    "frame": {
-    "x": 815,
-    "y": 243,
+    "x": 551,
+    "y": 229,
     "w": 50,
     "h": 73
    },
@@ -578,8 +578,8 @@
   },
   "holo_projector_walk_06": {
    "frame": {
-    "x": 126,
-    "y": 347,
+    "x": 713,
+    "y": 2,
     "w": 56,
     "h": 107
    },
@@ -602,8 +602,8 @@
   },
   "holo_projector_walk_06_team": {
    "frame": {
-    "x": 687,
-    "y": 166,
+    "x": 1274,
+    "y": 2,
     "w": 49,
     "h": 77
    },
@@ -626,8 +626,8 @@
   },
   "holo_projector_walk_07": {
    "frame": {
-    "x": 301,
-    "y": 344,
+    "x": 551,
+    "y": 116,
     "w": 56,
     "h": 109
    },
@@ -650,8 +650,8 @@
   },
   "holo_projector_walk_07_team": {
    "frame": {
-    "x": 598,
-    "y": 350,
+    "x": 1220,
+    "y": 166,
     "w": 51,
     "h": 77
    },
@@ -674,8 +674,8 @@
   },
   "holo_projector_attack_00": {
    "frame": {
-    "x": 68,
-    "y": 233,
+    "x": 238,
+    "y": 2,
     "w": 54,
     "h": 111
    },
@@ -698,8 +698,8 @@
   },
   "holo_projector_attack_00_team": {
    "frame": {
-    "x": 656,
-    "y": 2,
+    "x": 1114,
+    "y": 182,
     "w": 49,
     "h": 78
    },
@@ -722,8 +722,8 @@
   },
   "holo_projector_attack_01": {
    "frame": {
-    "x": 59,
-    "y": 118,
+    "x": 120,
+    "y": 2,
     "w": 56,
     "h": 111
    },
@@ -746,8 +746,8 @@
   },
   "holo_projector_attack_01_team": {
    "frame": {
-    "x": 733,
-    "y": 84,
+    "x": 1275,
+    "y": 164,
     "w": 49,
     "h": 77
    },
@@ -770,8 +770,8 @@
   },
   "holo_projector_attack_02": {
    "frame": {
-    "x": 296,
-    "y": 116,
+    "x": 473,
+    "y": 2,
     "w": 57,
     "h": 110
    },
@@ -794,8 +794,8 @@
   },
   "holo_projector_attack_02_team": {
    "frame": {
-    "x": 653,
-    "y": 330,
+    "x": 1307,
+    "y": 83,
     "w": 46,
     "h": 77
    },
@@ -818,8 +818,8 @@
   },
   "holo_projector_attack_03": {
    "frame": {
-    "x": 234,
-    "y": 116,
+    "x": 411,
+    "y": 2,
     "w": 58,
     "h": 110
    },
@@ -842,8 +842,8 @@
   },
   "holo_projector_attack_03_team": {
    "frame": {
-    "x": 840,
-    "y": 82,
+    "x": 1431,
+    "y": 2,
     "w": 46,
     "h": 76
    },
@@ -866,8 +866,8 @@
   },
   "holo_projector_attack_04": {
    "frame": {
-    "x": 241,
-    "y": 230,
+    "x": 428,
+    "y": 116,
     "w": 58,
     "h": 110
    },
@@ -890,7 +890,7 @@
   },
   "holo_projector_attack_04_team": {
    "frame": {
-    "x": 868,
+    "x": 1481,
     "y": 2,
     "w": 46,
     "h": 76
@@ -914,8 +914,8 @@
   },
   "holo_projector_attack_05": {
    "frame": {
-    "x": 299,
-    "y": 2,
+    "x": 490,
+    "y": 116,
     "w": 57,
     "h": 110
    },
@@ -938,8 +938,8 @@
   },
   "holo_projector_attack_05_team": {
    "frame": {
-    "x": 753,
-    "y": 327,
+    "x": 1382,
+    "y": 163,
     "w": 46,
     "h": 76
    },
@@ -962,8 +962,8 @@
   },
   "holo_projector_attack_06": {
    "frame": {
-    "x": 234,
-    "y": 2,
+    "x": 363,
+    "y": 117,
     "w": 61,
     "h": 110
    },
@@ -986,8 +986,8 @@
   },
   "holo_projector_attack_06_team": {
    "frame": {
-    "x": 703,
-    "y": 330,
+    "x": 1327,
+    "y": 2,
     "w": 46,
     "h": 77
    },
@@ -1010,8 +1010,8 @@
   },
   "holo_projector_attack_07": {
    "frame": {
-    "x": 361,
-    "y": 228,
+    "x": 654,
+    "y": 2,
     "w": 55,
     "h": 108
    },
@@ -1034,7 +1034,7 @@
   },
   "holo_projector_attack_07_team": {
    "frame": {
-    "x": 786,
+    "x": 1357,
     "y": 83,
     "w": 50,
     "h": 76
@@ -1058,8 +1058,8 @@
   },
   "holo_projector_attack_08": {
    "frame": {
-    "x": 177,
-    "y": 117,
+    "x": 354,
+    "y": 2,
     "w": 53,
     "h": 111
    },
@@ -1082,8 +1082,8 @@
   },
   "holo_projector_attack_08_team": {
    "frame": {
-    "x": 598,
-    "y": 268,
+    "x": 1148,
+    "y": 84,
     "w": 49,
     "h": 78
    },
@@ -1106,7 +1106,7 @@
   },
   "holo_projector_attack_09": {
    "frame": {
-    "x": 119,
+    "x": 247,
     "y": 117,
     "w": 54,
     "h": 111
@@ -1130,8 +1130,8 @@
   },
   "holo_projector_attack_09_team": {
    "frame": {
-    "x": 634,
-    "y": 167,
+    "x": 1164,
+    "y": 2,
     "w": 49,
     "h": 78
    },
@@ -1154,7 +1154,7 @@
   },
   "holo_projector_attack_10": {
    "frame": {
-    "x": 176,
+    "x": 296,
     "y": 2,
     "w": 54,
     "h": 111
@@ -1178,8 +1178,8 @@
   },
   "holo_projector_attack_10_team": {
    "frame": {
-    "x": 680,
-    "y": 84,
+    "x": 1167,
+    "y": 166,
     "w": 49,
     "h": 78
    },
@@ -1202,18 +1202,18 @@
   },
   "holo_projector_hit_00": {
    "frame": {
-    "x": 477,
-    "y": 112,
-    "w": 63,
-    "h": 98
+    "x": 965,
+    "y": 2,
+    "w": 72,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 148,
-    "w": 63,
-    "h": 98
+    "x": 74,
+    "y": 154,
+    "w": 72,
+    "h": 95
    },
    "sourceSize": {
     "w": 257,
@@ -1226,18 +1226,18 @@
   },
   "holo_projector_hit_00_team": {
    "frame": {
-    "x": 539,
-    "y": 383,
-    "w": 53,
-    "h": 68
+    "x": 363,
+    "y": 231,
+    "w": 57,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 167,
-    "w": 53,
-    "h": 68
+    "x": 86,
+    "y": 173,
+    "w": 57,
+    "h": 65
    },
    "sourceSize": {
     "w": 257,
@@ -1250,18 +1250,18 @@
   },
   "holo_projector_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 237,
-    "w": 62,
-    "h": 112
+    "x": 891,
+    "y": 2,
+    "w": 70,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 134,
-    "w": 62,
-    "h": 112
+    "x": 74,
+    "y": 149,
+    "w": 70,
+    "h": 100
    },
    "sourceSize": {
     "w": 257,
@@ -1274,18 +1274,18 @@
   },
   "holo_projector_hit_01_team": {
    "frame": {
-    "x": 795,
-    "y": 163,
-    "w": 49,
-    "h": 76
+    "x": 262,
+    "y": 232,
+    "w": 53,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 159,
-    "w": 49,
-    "h": 76
+    "x": 86,
+    "y": 170,
+    "w": 53,
+    "h": 68
    },
    "sourceSize": {
     "w": 257,
@@ -1298,18 +1298,18 @@
   },
   "holo_projector_hit_02": {
    "frame": {
-    "x": 184,
-    "y": 232,
+    "x": 611,
+    "y": 115,
     "w": 53,
-    "h": 111
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 135,
+    "y": 139,
     "w": 53,
-    "h": 111
+    "h": 109
    },
    "sourceSize": {
     "w": 257,
@@ -1322,18 +1322,18 @@
   },
   "holo_projector_hit_02_team": {
    "frame": {
-    "x": 761,
+    "x": 1377,
     "y": 2,
-    "w": 49,
-    "h": 77
+    "w": 50,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 157,
-    "w": 49,
-    "h": 77
+    "x": 96,
+    "y": 160,
+    "w": 50,
+    "h": 76
    },
    "sourceSize": {
     "w": 257,
@@ -1346,18 +1346,18 @@
   },
   "holo_projector_hit_03": {
    "frame": {
-    "x": 357,
-    "y": 116,
-    "w": 57,
-    "h": 108
+    "x": 594,
+    "y": 2,
+    "w": 56,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 139,
-    "w": 57,
-    "h": 108
+    "x": 101,
+    "y": 138,
+    "w": 56,
+    "h": 109
    },
    "sourceSize": {
     "w": 257,
@@ -1370,18 +1370,18 @@
   },
   "holo_projector_hit_03_team": {
    "frame": {
-    "x": 814,
-    "y": 2,
+    "x": 1253,
+    "y": 83,
     "w": 50,
-    "h": 76
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 159,
+    "y": 158,
     "w": 50,
-    "h": 76
+    "h": 77
    },
    "sourceSize": {
     "w": 257,
@@ -1394,8 +1394,8 @@
   },
   "holo_projector_hit_04": {
    "frame": {
-    "x": 126,
-    "y": 232,
+    "x": 305,
+    "y": 117,
     "w": 54,
     "h": 111
    },
@@ -1418,8 +1418,8 @@
   },
   "holo_projector_hit_04_team": {
    "frame": {
-    "x": 544,
-    "y": 301,
+    "x": 1060,
+    "y": 182,
     "w": 50,
     "h": 78
    },
@@ -1442,18 +1442,18 @@
   },
   "holo_projector_die_00": {
    "frame": {
-    "x": 420,
-    "y": 332,
+    "x": 1041,
+    "y": 2,
     "w": 66,
-    "h": 89
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 149,
+    "x": 81,
+    "y": 152,
     "w": 66,
-    "h": 89
+    "h": 94
    },
    "sourceSize": {
     "w": 257,
@@ -1466,18 +1466,18 @@
   },
   "holo_projector_die_00_team": {
    "frame": {
-    "x": 918,
-    "y": 2,
-    "w": 53,
-    "h": 67
+    "x": 204,
+    "y": 232,
+    "w": 54,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 164,
-    "w": 53,
-    "h": 67
+    "x": 89,
+    "y": 168,
+    "w": 54,
+    "h": 68
    },
    "sourceSize": {
     "w": 257,
@@ -1490,18 +1490,18 @@
   },
   "holo_projector_die_01": {
    "frame": {
-    "x": 479,
-    "y": 214,
-    "w": 98,
-    "h": 83
+    "x": 2,
+    "y": 121,
+    "w": 68,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 70,
-    "y": 138,
-    "w": 98,
-    "h": 83
+    "x": 79,
+    "y": 131,
+    "w": 68,
+    "h": 114
    },
    "sourceSize": {
     "w": 257,
@@ -1514,18 +1514,18 @@
   },
   "holo_projector_die_01_team": {
    "frame": {
-    "x": 753,
-    "y": 407,
-    "w": 85,
-    "h": 45
+    "x": 1217,
+    "y": 2,
+    "w": 53,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 173,
-    "w": 85,
-    "h": 45
+    "x": 91,
+    "y": 156,
+    "w": 53,
+    "h": 77
    },
    "sourceSize": {
     "w": 257,
@@ -1538,18 +1538,18 @@
   },
   "holo_projector_die_02": {
    "frame": {
-    "x": 478,
+    "x": 2,
     "y": 2,
-    "w": 64,
-    "h": 95
+    "w": 57,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 141,
-    "w": 64,
-    "h": 95
+    "x": 92,
+    "y": 128,
+    "w": 57,
+    "h": 115
    },
    "sourceSize": {
     "w": 257,
@@ -1562,18 +1562,18 @@
   },
   "holo_projector_die_02_team": {
    "frame": {
-    "x": 546,
-    "y": 2,
-    "w": 53,
-    "h": 79
+    "x": 726,
+    "y": 224,
+    "w": 54,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 153,
-    "w": 53,
-    "h": 79
+    "x": 96,
+    "y": 155,
+    "w": 54,
+    "h": 78
    },
    "sourceSize": {
     "w": 257,
@@ -1586,18 +1586,18 @@
   },
   "holo_projector_die_03": {
    "frame": {
-    "x": 544,
-    "y": 101,
-    "w": 79,
-    "h": 81
+    "x": 785,
+    "y": 112,
+    "w": 55,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 148,
-    "w": 79,
-    "h": 81
+    "x": 94,
+    "y": 135,
+    "w": 55,
+    "h": 106
    },
    "sourceSize": {
     "w": 257,
@@ -1610,18 +1610,18 @@
   },
   "holo_projector_die_03_team": {
    "frame": {
-    "x": 490,
-    "y": 383,
-    "w": 45,
-    "h": 71
+    "x": 1470,
+    "y": 82,
+    "w": 56,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 146,
-    "w": 45,
-    "h": 71
+    "x": 94,
+    "y": 160,
+    "w": 56,
+    "h": 74
    },
    "sourceSize": {
     "w": 257,
@@ -1634,18 +1634,18 @@
   },
   "holo_projector_die_04": {
    "frame": {
-    "x": 705,
-    "y": 247,
-    "w": 106,
-    "h": 76
+    "x": 963,
+    "y": 106,
+    "w": 74,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 43,
-    "y": 181,
-    "w": 106,
-    "h": 76
+    "x": 64,
+    "y": 141,
+    "w": 74,
+    "h": 99
    },
    "sourceSize": {
     "w": 257,
@@ -1658,18 +1658,18 @@
   },
   "holo_projector_die_04_team": {
    "frame": {
-    "x": 854,
-    "y": 320,
-    "w": 64,
-    "h": 54
+    "x": 1411,
+    "y": 82,
+    "w": 55,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 202,
-    "w": 64,
-    "h": 54
+    "x": 77,
+    "y": 164,
+    "w": 55,
+    "h": 75
    },
    "sourceSize": {
     "w": 257,
@@ -1682,18 +1682,18 @@
   },
   "holo_projector_die_05": {
    "frame": {
-    "x": 890,
-    "y": 82,
-    "w": 114,
-    "h": 71
+    "x": 844,
+    "y": 218,
+    "w": 106,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 44,
-    "y": 177,
-    "w": 114,
-    "h": 71
+    "x": 29,
+    "y": 160,
+    "w": 106,
+    "h": 81
    },
    "sourceSize": {
     "w": 257,
@@ -1706,18 +1706,18 @@
   },
   "holo_projector_die_05_team": {
    "frame": {
-    "x": 928,
-    "y": 289,
-    "w": 83,
-    "h": 49
+    "x": 130,
+    "y": 232,
+    "w": 70,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 62,
-    "y": 199,
-    "w": 83,
-    "h": 49
+    "x": 55,
+    "y": 169,
+    "w": 70,
+    "h": 68
    },
    "sourceSize": {
     "w": 257,
@@ -1730,18 +1730,18 @@
   },
   "holo_projector_die_06": {
    "frame": {
-    "x": 901,
-    "y": 157,
-    "w": 113,
-    "h": 64
+    "x": 1347,
+    "y": 244,
+    "w": 105,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 36,
-    "y": 192,
-    "w": 113,
-    "h": 64
+    "x": 25,
+    "y": 189,
+    "w": 105,
+    "h": 55
    },
    "sourceSize": {
     "w": 257,
@@ -1754,18 +1754,18 @@
   },
   "holo_projector_die_06_team": {
    "frame": {
-    "x": 928,
-    "y": 342,
-    "w": 67,
-    "h": 48
+    "x": 1275,
+    "y": 245,
+    "w": 68,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 205,
-    "w": 67,
-    "h": 48
+    "x": 50,
+    "y": 185,
+    "w": 68,
+    "h": 57
    },
    "sourceSize": {
     "w": 257,
@@ -1778,18 +1778,18 @@
   },
   "holo_projector_die_07": {
    "frame": {
-    "x": 901,
-    "y": 225,
-    "w": 112,
-    "h": 60
+    "x": 2,
+    "y": 239,
+    "w": 108,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 36,
-    "y": 194,
-    "w": 112,
-    "h": 60
+    "x": 21,
+    "y": 191,
+    "w": 108,
+    "h": 51
    },
    "sourceSize": {
     "w": 257,
@@ -1802,18 +1802,18 @@
   },
   "holo_projector_die_07_team": {
    "frame": {
-    "x": 854,
-    "y": 378,
+    "x": 1167,
+    "y": 248,
     "w": 70,
-    "h": 51
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 203,
+    "x": 48,
+    "y": 188,
     "w": 70,
-    "h": 51
+    "h": 54
    },
    "sourceSize": {
     "w": 257,
@@ -1830,17 +1830,23 @@
    "holo_projector_idle_00",
    "holo_projector_idle_01",
    "holo_projector_idle_02",
+   "holo_projector_idle_01",
+   "holo_projector_idle_00",
    "holo_projector_idle_03",
    "holo_projector_idle_04",
-   "holo_projector_idle_05"
+   "holo_projector_idle_05",
+   "holo_projector_idle_03"
   ],
   "idle_team": [
    "holo_projector_idle_00_team",
    "holo_projector_idle_01_team",
    "holo_projector_idle_02_team",
+   "holo_projector_idle_01_team",
+   "holo_projector_idle_00_team",
    "holo_projector_idle_03_team",
    "holo_projector_idle_04_team",
-   "holo_projector_idle_05_team"
+   "holo_projector_idle_05_team",
+   "holo_projector_idle_03_team"
   ],
   "walk": [
    "holo_projector_walk_00",
@@ -1908,8 +1914,8 @@
    "holo_projector_die_02",
    "holo_projector_die_03",
    "holo_projector_die_04",
+   "holo_projector_die_04",
    "holo_projector_die_05",
-   "holo_projector_die_06",
    "holo_projector_die_06",
    "holo_projector_die_07",
    "holo_projector_die_07"
@@ -1920,8 +1926,8 @@
    "holo_projector_die_02_team",
    "holo_projector_die_03_team",
    "holo_projector_die_04_team",
+   "holo_projector_die_04_team",
    "holo_projector_die_05_team",
-   "holo_projector_die_06_team",
    "holo_projector_die_06_team",
    "holo_projector_die_07_team",
    "holo_projector_die_07_team"
@@ -1933,15 +1939,15 @@
   "image": "holo_projector.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 456
+   "w": 1536,
+   "h": 304
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.holo_projector",
    "name": "Holo Projector",
    "heightLu": 68,
-   "widthLu": 37.8,
+   "widthLu": 38.2,
    "pxPerLu": 1.23,
    "feetPx": [
     130.0,
@@ -1972,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      274,
+      192,
+      338,
+      238,
+      265,
+      192,
+      311,
+      174,
+      247
      ],
-     "durationMs": 920,
+     "durationMs": 2231,
+     "timing": "idle.small",
+     "tempo": 0.914,
      "anchorsLu": {
       "lens": [
        [
-        -9.2,
-        69.7
+        -10.2,
+        69.9
        ],
        [
-        -10.0,
-        70.9
+        -8.9,
+        73.1
        ],
        [
-        -9.9,
-        73.5
+        -6.8,
+        76.1
        ],
        [
-        -9.1,
-        75.3
+        -8.3,
+        72.6
        ],
        [
-        -8.4,
-        74.5
+        -6.5,
+        75.8
        ],
        [
-        -8.5,
-        71.8
+        -8.6,
+        70.8
        ]
       ],
       "muzzle": [
@@ -2018,24 +2032,24 @@
         18.0
        ],
        [
+        6.9,
+        19.7
+       ],
+       [
+        6.7,
+        21.1
+       ],
+       [
         7.6,
-        18.3
+        18.7
        ],
        [
-        7.5,
-        18.8
+        7.7,
+        19.9
        ],
        [
-        7.2,
-        19.4
-       ],
-       [
-        7.0,
-        19.5
-       ],
-       [
-        7.0,
-        18.9
+        7.7,
+        18.0
        ]
       ]
      }
@@ -2315,56 +2329,58 @@
       4
      ],
      "durationsMs": [
+      32,
+      50,
       45,
-      75,
-      60,
-      60,
-      70
+      45,
+      55
      ],
-     "durationMs": 310,
+     "durationMs": 227,
+     "timing": "hit.light",
+     "tempo": 0.909,
      "anchorsLu": {
       "lens": [
        [
-        -26.1,
-        64.2
+        -33.5,
+        59.9
        ],
        [
-        -28.3,
-        75.1
+        -34.5,
+        64.1
        ],
        [
-        -17.3,
-        74.1
+        -16.8,
+        71.1
        ],
        [
-        -4.0,
-        70.2
+        -4.1,
+        71.0
        ],
        [
-        -8.4,
-        72.8
+        -8.3,
+        72.7
        ]
       ],
       "muzzle": [
        [
-        1.4,
-        22.0
+        -1.9,
+        21.3
        ],
        [
-        -1.7,
-        29.1
+        -3.4,
+        24.1
        ],
        [
-        3.7,
-        23.6
+        4.1,
+        21.5
        ],
        [
         7.5,
-        18.0
+        18.3
        ],
        [
         7.0,
-        19.6
+        19.5
        ]
       ]
      }
@@ -2378,114 +2394,119 @@
       2,
       3,
       4,
+      4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      61,
+      78,
+      83,
+      94,
+      100,
+      89,
+      78,
       50,
-      60,
-      70,
-      90,
-      90,
-      100
+      100,
+      122
      ],
-     "durationMs": 695,
+     "durationMs": 855,
+     "timing": "die.d1.reel",
+     "tempo": 1.11,
+     "contactStep": 7,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 583,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 583,
        "offsetLu": [
-        0,
-        24.5
+        -33.8,
+        9.5
        ],
-       "scale": 0.472
+       "scale": 0.478
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 773,
        "offsetLu": [
-        0,
-        37.4
+        -33.8,
+        20.4
        ],
        "loops": 2,
-       "scale": 0.687
+       "scale": 0.691
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 855,
      "anchorsLu": {
       "lens": [
        [
-        -21.1,
-        63.7
+        -28.6,
+        61.2
        ],
        [
-        -62.2,
-        41.4
+        -30.0,
+        77.4
        ],
        [
-        14.1,
-        -7.8
+        -19.8,
+        79.4
        ],
        [
-        8.5,
-        80.6
+        -15.6,
+        73.3
        ],
        [
-        -54.4,
-        10.7
+        -44.2,
+        68.2
        ],
        [
-        -68.7,
-        9.3
+        -73.2,
+        53.1
        ],
        [
-        -61.1,
-        3.2
+        -76.5,
+        18.3
        ],
        [
-        -60.3,
-        4.8
+        -79.1,
+        15.2
        ]
       ],
       "muzzle": [
        [
-        10.7,
-        31.0
+        6.3,
+        25.9
        ],
        [
-        -27.0,
-        45.3
+        -6.0,
+        40.1
        ],
        [
-        -10.9,
-        17.7
+        -11.9,
+        30.3
        ],
        [
-        5.3,
-        42.3
-       ],
-       [
-        -14.7,
-        24.4
+        -19.9,
+        17.9
        ],
        [
         -27.7,
-        25.1
+        11.8
        ],
        [
-        -19.6,
-        22.8
+        -39.3,
+        12.2
        ],
        [
-        -17.4,
-        21.3
+        -33.4,
+        2.0
+       ],
+       [
+        -29.4,
+        3.3
        ]
       ]
      }

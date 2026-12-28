@@ -12,11 +12,12 @@ the laser turret ticks away."
 
 Animation (ANIM_SPEC G6 tracked at card 35 x 1.25 = 43.75 lu/s: two grouser spacings per 8-step cycle;
 the drones are summons the game launches on their own timer, so the idle opens the hatch now and then):
-  idle      the hatch opens, the parked drone lifts a little and settles back, the mast flag waves, a blink
+  idle      item 57 C4 (large table): two slow breaths of the hull; on the second the hatch opens and the
+            parked drone lifts and settles back
   walk      the long tracks scroll, the hull rocks slowly, the mast whips a beat late, exhaust and dust
   attack    LASER TICK: the turret swings to aim (the held extreme), a twin flash, the barrels recoil
   attack_b  HIGH TICK: the turret tilts up at air targets and fires, the hull leans back a little
-  hit       vehicle: the hull jolts on its suspension, sparks
+  hit       item 57 C3 (heavy table): the hull jolts on its suspension a step late, sparks
   die       D7 wreck: the mast snaps, the turret pops off, the hull sags and smokes, X eyes
 """
 import math
@@ -233,17 +234,20 @@ def _tracks(step, moving=True):
 
 
 def _idle(f):
-    t = 2 * math.pi * f / 6
-    lift = [0.0, 0.4, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (the large idle table's two slow, uneven breaths, moves.IDLE_V3_KEYS): the hull settles and lifts on
+    # its suspension, the turret scans toward the weight key; on the second breath the hatch opens and the parked
+    # drone lifts and settles back (a beat late), the exhaust puffs
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lift = max(0.0, M.IDLE_V3_KEYS[f - 1][2])
     pose = merge(_tracks(0, False), {
-        "hull": dict(squash(0.006 * math.cos(2 * t)), z=0.5 * math.cos(2 * t)),
-        "hatch": {"r": 70.0 * lift}, "pad_drone": {"z": 7.0 * lift, "r": 4.0 * math.sin(t)},
-        "turret": {"rz": 6.0 * math.sin(t)}, "mast": {"r": 0.0},
-        "exhaust": {"show": f in (1, 4), "z": [0, 0, 0, 0, 3, 0][f]},
+        "hull": dict(squash(-0.006 * c), z=-0.6 * c),
+        "hatch": {"r": 70.0 * lift}, "pad_drone": {"z": 7.0 * lift, "r": 4.0 * sh},
+        "turret": {"rz": 6.0 * sh}, "mast": {"r": 0.0},
+        "exhaust": {"show": f in (4, 5), "z": [0, 0, 0, 0, 0, 3][f]},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
-    if f in (2, 3):
+    elif lift > 0.3:
         pose = merge(pose, KF.glyph("g_happy"))
     return pose
 
@@ -311,11 +315,13 @@ def _ov():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (the hit table's amounts: the blow lands a step late, a slow settle, no stretch)
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k] * h["gain"]
     pose = merge(_tracks(0, False), {
-        "body": {"x": -2.0 * max(a, 0)}, "hull": dict(squash([-0.03, 0.015, 0.0, -0.01, 0.0][k]), r=2.5 * a, z=1.5 * a),
+        "body": {"x": -2.0 * max(a, 0)}, "hull": dict(squash(h["q"][k]), r=2.5 * a, z=1.5 * max(a, 0)),
         "turret": {"r": 4 * a}, "sparks": {"show": k == 0}, "mast": {"r": 0.0}})
-    return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
+    return merge(pose, KF.glyph("g_hurt" if k <= 2 else "eyes"))
 
 
 def _die(k):
@@ -334,6 +340,23 @@ def _die(k):
     return merge(pose, KF.glyph(g))
 
 
+# item 57: the wreck is kept (the audit's keep list); it gains its contact (the hull bottoms out on its suspension and
+# the mast hits the ground on step 5, unique pose 4), so the runtime's landing beat and dust poof land with it, and a
+# soft dust heap along the tracks there
+DIE_CONTACT_STEP = 5
+DIE_CONTACT_POSE = M.DIE_SEQ_HEAVY[DIE_CONTACT_STEP]
+
+
+def _die_meta():
+    m = M.die_meta(HEIGHT_LU, heavy=True)
+    at = sum(M.DIE_MS_HEAVY[:DIE_CONTACT_STEP])
+    m["contactStep"] = DIE_CONTACT_STEP
+    m["groundAtMs"] = at
+    m["fx"] = [dict(f, atMs=at, offsetLu=[0, round(HEIGHT_LU * 0.1, 1)]) if f["id"] == "fx.dust_poof" else f
+               for f in m["fx"]]
+    return m
+
+
 def clips():
     attack = M.clip("attack", [_a_pose(f) for f in range(8)], ATTACK_MS, impact=ATTACK_IMPACT, overlays=_ov(),
                     extra={"holdStep": 2})
@@ -342,13 +365,15 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150, 150, 150, 150, 150, 150], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         _walk_clip(),
         attack,
         M.clip("attack_b", [_b_pose(f) for f in range(8)], ATTACK_MS, impact=ATTACK_IMPACT, overlays=_ov(),
                extra={"holdStep": 2}),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in M.HEAVY_DIE_KEEP], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+               overlays={DIE_CONTACT_POSE: [M.ground_dust(0.0, size_lu=22.0, seed=82, puffs=4, spread=2.2,
+                                                          soft=True)]},
+               extra=_die_meta()),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, heavy=True, attack_ms=500, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=500, attack_impact_at=0.5))
