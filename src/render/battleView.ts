@@ -2927,10 +2927,11 @@ export class BattleView {
       case 'musicCue': {
         this.director.musicCue(a.cue, a.fadeMs);
         // the result's stinger (the collapse's stinger beat, or at once without a collapse): the announcer says the
-        // outcome with it where it is on and speaks the game's language (P7; duck-typed on the audio service)
+        // outcome with it (P7). It goes as a cue through `play`, which a live match's silent catch-up holds back
+        // (`app/live/silence.ts` forwards no duck-typed method), and the audio service says it only where the
+        // announcer is on and speaks the game's language (`announcerOn`: ANNOUNCER_LIVE and the English-only guard).
         const line = stingerLine(a.cue);
-        const say = this.audio as AudioService & { announcerOn?(line: string): boolean; announce?(line: string): boolean };
-        if (line && say.announcerOn?.(line)) say.announce?.(line);
+        if (line) this.audio.play(`announce_${line}`);
         return;
       }
       case 'musicTranspose':

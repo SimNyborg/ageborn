@@ -7773,3 +7773,28 @@ a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for
 time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
+
+## The announcer at its beats (AUDIO-ANNOUNCER; 2026-12-28)
+
+- **One gate, in the audio service** (`announcerOn(line)`, `src/audio/announcer.ts`): the release switch
+  `ANNOUNCER_LIVE` (off; `?dev=1&announcer=1` for one page) and the English-only guard (a line speaks only in its own
+  language; an unknown language says nothing). Off, `warmAnnouncer` fetches nothing and no line is said, so a player's
+  page is unchanged apart from 14 files on Pages (126 KB) that nothing loads.
+- **Two routes to the gate.** The countdown (`app/controller.ts`) calls the duck-typed `announcerOn` and `announce` on
+  `services.audio`. The result's stinger (`render/battleView.ts`) and the first Legendary walkout (`capsule/plan.ts`,
+  `LEGENDARY_ANNOUNCE_MS` 400 after the flare) send the line as the cue `announce_<line>` through `play`, which the
+  service routes to the same gate: the battle view's audio is the live match's silenceable wrapper
+  (`app/live/silence.ts`), which forwards no duck-typed method and holds `play` back during a silent catch-up, and the
+  capsule show plays its plan's cues with `play`. The stinger hook sits where the view plays the `musicCue`, so the
+  collapse's stinger beat and an end without a collapse share it.
+- **The game's language** reaches the service as the argument of `warmAnnouncer(locale)` (the controller passes
+  `i18n.locale` at each battle start), else the `locale` option, else the page's `<html lang>`. The capsule show warms
+  the lines when its cue `music.capsule` starts.
+- **Every battle warms the lines** when the announcer is on, the tutorial too (it has no countdown, but its result says
+  "Victory!"): 70 KB of Ogg, 1.5 MB decoded, kept.
+- **`install.py --ship-announcer` given alone** ships the held files byte for byte from their index (the masters are
+  not on disk, and re-encoding would change their hashes); the rest of `eleven.gen.ts` is kept.
+- **The late-age swings wait as a request** (`docs/requests/audio-announcer-swing-families.*`): the seven `sfx` fields
+  alone turn ten hand-typed test rows and the A13 integrity check red, in files this package does not own. One patch
+  carries the fields, the test tables and the A13 row; with it the content, sim and integrity suites pass and no hash,
+  golden or counter file moves.

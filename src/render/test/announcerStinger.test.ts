@@ -1,7 +1,8 @@
 /**
  * The announcer at the result (P7, docs/requests/p7-announcer-hooks.md): the battle view says "Victory!" or "Defeat."
- * where it plays the result's stinger (on the collapse's stinger beat, or at once when no base falls), only where the
- * audio service says the announcer is on (`announcerOn`: the release switch and the English-only guard). A draw has no
+ * where it plays the result's stinger (on the collapse's stinger beat, or at once when no base falls), as the cue
+ * `announce_<line>`; the audio service says it only where the announcer is on (`announcerOn`: the release switch and
+ * the English-only guard, `audio/test/service.test.ts`). A draw has no
  * stinger and says nothing. Reduce motion keeps the line: it is sound, not motion.
  */
 import type { SimEvent } from '@/contracts';
@@ -19,20 +20,21 @@ const labels: LabelFactory = () => {
   return { root, setText: (s) => (root.label = s), setStyle: () => {} };
 };
 
-/** A fake audio service with a spy announcer (the real one is `WebAudioService.announcerOn` / `announce`). */
+/**
+ * A fake audio service whose `play` routes an `announce_<line>` cue as the real one does (`WebAudioService.play`: said
+ * only where `announcerOn(line)`), and notes each line said with whether the stinger had started.
+ */
 class AnnouncingAudio extends FakeAudio {
   readonly said: { line: string; afterStinger: boolean }[] = [];
   constructor(private readonly on: boolean) {
     super();
   }
-  announcerOn(line: string): boolean {
-    return this.on && line.length > 0;
-  }
-  announce(line: string): boolean {
+  override play(id: string, o?: Parameters<FakeAudio['play']>[1]): void {
+    super.play(id, o);
+    if (!id.startsWith('announce_') || !this.on) return;
     // the line goes with the stinger: it was asked for in the same action, after the cue
     const afterStinger = this.calls.some((c) => c.method === 'music.setCue' && (c.cue === 'stinger.victory' || c.cue === 'stinger.defeat'));
-    this.said.push({ line, afterStinger });
-    return true;
+    this.said.push({ line: id.slice('announce_'.length), afterStinger });
   }
 }
 
@@ -79,7 +81,7 @@ describe('the announcer at the result stinger (P7)', () => {
     expect(runEnd(destroyed(1), true, { settings: { graphics: 'lite' } }).said.map((s) => s.line)).toEqual(['defeat']);
   });
 
-  it('never calls announce while the announcer is off', () => {
+  it('says nothing while the announcer is off', () => {
     for (const events of [destroyed(0), destroyed(1), finalBell(0), finalBell(1)]) expect(runEnd(events, false).said).toEqual([]);
   });
 });

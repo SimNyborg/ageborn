@@ -5,8 +5,11 @@
  * its beats; `?dev=1&announcer=1` turns it on for one page (the dev server, serveTree pages and production builds
  * alike), as `visuals/levelMarks/switch.ts` does for the level marks.
  *
- * Off, nothing changes for a player: no line is fetched or decoded, and every hook asks `announcerOn` first, so none
- * calls `announce`.
+ * Off, nothing changes for a player: no line is fetched or decoded and none is said. The countdown (`app/controller.ts`)
+ * asks the service's `announcerOn` before it calls `announce`; the result's stinger (`render/battleView.ts`) and the
+ * capsule's Legendary walkout (`capsule/plan.ts`) send the line as the cue `announce_<line>` through `play`, and the
+ * service applies the same gate (the battle view's audio is wrapped for a live match's silent catch-up, and the show
+ * plays its cues with `play`, so neither reaches the duck-typed methods).
  *
  * The lines are English. Until a Danish set is rendered (v1.1) a line speaks only while the game's language is the
  * line's own (`announcerSpeaks`): a Danish game stays silent rather than shout in English.
@@ -49,7 +52,7 @@ export function documentLocale(): string | undefined {
 }
 
 /**
- * The sound id prefix that says a line through `AudioService.play` (`announce_legendary`): the capsule show's plan
- * carries its beat as a cue, and the show plays its cues with `play` (`capsule/runner.ts`).
+ * The sound id prefix that says a line through `AudioService.play` (`announce_victory`, `announce_legendary`): the
+ * battle view's stinger and the capsule show's plan send their lines as cues.
  */
 export const ANNOUNCE_SOUND_PREFIX = 'announce_';
