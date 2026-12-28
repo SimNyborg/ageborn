@@ -368,7 +368,8 @@ export const KILL_HOP_SKID_LU = 0.5;
  * - `skid`: the body has not left the ground yet (a lethal knockback: the hop and the death arrive in one tick): no lift,
  *   no stretch, no backflip and no landing squash; the push along the blow and the knockback's lean stay;
  * - `drop`: it is still rising: it stops rising and falls from where it is with the arc's own gravity (zero vertical
- *   speed at `fromLu`, on the ground after `ms`), turning back upright (or on to the end of its backflip) as it falls;
+ *   speed at `fromLu`, on the ground after `ms`), turning back upright (or on to the end of a backflip past a quarter
+ *   turn) as it falls;
  * - `keep`: it is past the top, already falling with that gravity: the arc carries on unchanged.
  */
 export type KillHopFold = { mode: 'skid' } | { mode: 'drop'; fromLu: number; ms: number } | { mode: 'keep' };

@@ -3075,10 +3075,6 @@ export class BattleView {
   }
 
   /**
-   * A4: a falling body touched the ground (U's `dieWith` `onLand`): the landing beat of its size from the feel
-   * config (`death.land.s` / `.m` / `.l`: dust, the thud, a kick for heavy bodies), at its drawn feet.
-   */
-  /**
    * WP4 kill hop: where a knockback put the unit (lu): its sim x now, or, once a death in the same tick has compacted it
    * out of the sim, where it was drawn from plus the jump.
    */
@@ -3087,6 +3083,10 @@ export class BattleView {
     return u ? u.x / MILLI_LU : e.x + dx;
   }
 
+  /**
+   * A4: a falling body touched the ground (U's `dieWith` `onLand`): the landing beat of its size from the feel
+   * config (`death.land.s` / `.m` / `.l`: dust, the thud, a kick for heavy bodies), at its drawn feet.
+   */
   private bodyLanded(id: number, size: BodySize, dir: 1 | -1): void {
     const e = this.units.get(id);
     if (!e || this.gone) return;

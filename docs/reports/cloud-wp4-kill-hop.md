@@ -11,7 +11,7 @@ Branch `wp4-kill-hop`, from `main-ipy06f` at daea4ebe. View only: no sim, conten
      lift, no backflip, no take-off stretch and no landing squash. The die clip plays from the ground, and its own fall
      step (with the death throw from it, the earlier death-fling fix) carries the fall;
    - still rising: it **stops rising and drops** from where it is with the arc's own gravity (from rest, landing after
-     `ms * sqrt(h / (4 lift))`), turning back upright (or on round, if a backflip is past its half) by the touch-down,
+     `ms * sqrt(h / (4 lift))`), turning back upright (or on round, if a backflip is past a quarter turn; round 1 fix) by the touch-down,
      with the landing squash;
    - past the top: it is already falling with that gravity, so it **carries on unchanged**.
    Live hops, leaps and pounces are unchanged. A flyer's crash keeps its own path (no fold).
@@ -101,4 +101,37 @@ Sim timing, goldens, hashes: untouched (no file under `src/sim`, `src/content`, 
 - Question: the live sim cannot produce the same-tick case. If the review strips came from a scripted scene, the
   orchestrator may want to re-judge this item on a real-sim capture; both cases are now handled either way.
 
-READY FOR REVIEW d57d5cca
+## Round 1 (FIX, reviewed d2798a42)
+
+1. **The drop no longer rewinds a backflip past a quarter turn.** `foldAir` now carries a tumble on round to upright
+   from `spin >= 0.25` (was 0.5), so a body that dies 2-3 ticks into its hop keeps turning the way it spun. A flip that
+   has barely started (under a quarter turn, the review's hop1: 79 degrees) still turns back as the body lands on its
+   feet. New test in "a body that dies under its hop": a 220 ms, 12 lu tumbling knockback, `dieWith` at 100 ms; every
+   frame's rotation change (modulo a whole turn) is zero or along the spin, and it ends at 0 modulo 2 pi. With the old
+   0.5 threshold the test fails (a frame turns back by 0.064 rad); with 0.25 it passes.
+2. **Nit:** `knockToX` now sits with its own comment above the A4 comment of `bodyLanded`.
+3. **Note:** the live sim skips knockback for a unit killed in the same tick (`impacts.ts` `applyKnock` checks
+   `alive`, and `forts.ts` likewise), so the skid branch and the battle view's x fix run only on scripted streams. Their
+   tests stay.
+
+Hop2 per frame, 844x390 (1280x720 gave the same numbers in round 0), the scratch sigfx scene `kh.late.*` (a 40 lu
+tumbling knockback; the victim dies 2 ticks later, at frame 6, near the top and still rising). `h`: lu above the feet
+line; `rot`: degrees. Base is main-ipy06f at daea4ebe, head is this push.
+
+| f | ms | clip (Herald) | base h | base rot | head h | head rot |
+|---|---|---|---|---|---|---|
+| 0-5 | 0-85 | hit | 3.36 → 11.90 | 6 → 156 | same | same |
+| 6 | 102 | die 0/532 | 11.96 | 196 | 11.63 | 168 |
+| 7 | 119 | die 0/532 | 11.46 | 236 | 10.80 | 201 |
+| 8 | 136 | die 0/532 | 10.41 | 274 | 9.42 | 244 |
+| 9 | 153 | die 17/532 | 8.82 | 315 | 7.49 | 299 |
+| 10 | 170 | die 33/532 | 6.67 | 344 | 5.01 | 341 |
+| 11 | 187 | die 50/532 | 3.97 | 361 | 1.98 | 365 |
+| 12 | 204 | die 67/532 | 0.72 | 367 | 0.00 | 367 (7) |
+| 13-17 | 221-289 | die 83-150/532 | 0.00 | 5 → -1 | 0.00 | 5 → -1 |
+
+The Friar gives the same heights and rotations frame for frame (the arc does not depend on the sheet); only his die
+clip differs (fall step at 147 ms, so his own fall follows the touch-down at once). Head now turns forward on every
+frame (156, 168, 201, 244, 299, 341, 365, 367) and lands one frame sooner than base, as a fall from rest near the top
+does; it never rises above where it died. Strips, base row over head row, every frame from the blow:
+`docs/reports/cloud-wp4-kill-hop/herald-hop2-844-base-over-head.jpg` and `friar-hop2-844-base-over-head.jpg`.

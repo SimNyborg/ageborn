@@ -2768,8 +2768,8 @@ class AtlasUnitView implements UnitView {
     }
     const s = airShape(a.kind, a.t / a.ms, a.tumble);
     const rot0 = -this.facing * (s.backTilt * this.airTilt(a.kind) + s.spin * Math.PI * 2);
-    // a backflip past its half carries on round to upright; one short of it turns back
-    const rot1 = a.tumble && s.spin >= 0.5 ? -this.facing * Math.PI * 2 : 0;
+    // a backflip past a quarter turn carries on round to upright; one that has barely started turns back
+    const rot1 = a.tumble && s.spin >= 0.25 ? -this.facing * Math.PI * 2 : 0;
     a.drop = { at: a.t, fromLu: f.fromLu, ms: f.ms, rot0, rot1 };
   }
 

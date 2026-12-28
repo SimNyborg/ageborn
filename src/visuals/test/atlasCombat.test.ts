@@ -984,6 +984,30 @@ describe('a body that dies under its hop (WP4 kill hop)', () => {
     expect(Math.abs(body(v).scale.y)).toBeLessThan(Math.abs(body(v).scale.x));
   });
 
+  it('a backflip past a quarter turn when the body dies carries on round to upright: it never turns back against its spin', () => {
+    const v = standing();
+    v.airborne({ ms: 220, liftLu: 12, kind: 'knockback', tumble: true });
+    let prev = body(v).rotation;
+    const steps: number[] = [];
+    for (let t = 0; t < 300; t += 10) {
+      if (t === 100) {
+        // 100 ms in: spin about 0.43 (some 155 degrees), near the top and still rising
+        expect(Math.abs(body(v).rotation)).toBeGreaterThan(Math.PI / 2);
+        v.dieWith({ dir: 1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600 });
+      }
+      v.update(10);
+      // the change this frame, modulo a whole turn (the arc hands back 0 for its full turn as it lands)
+      const d = body(v).rotation - prev;
+      steps.push(d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI);
+      prev = body(v).rotation;
+    }
+    // a unit facing +x flips toward -x: every frame's change is zero or negative, never back
+    for (const d of steps) expect(d).toBeLessThanOrEqual(1e-9);
+    // and it ends upright, a whole turn round
+    const r = body(v).rotation;
+    expect(Math.abs(r - Math.round(r / (2 * Math.PI)) * 2 * Math.PI)).toBeLessThan(1e-6);
+  });
+
   it('a body killed past the top of its arc falls on as it was; a live hop is unchanged', () => {
     const live = standing();
     const dead = standing();
