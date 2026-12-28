@@ -7705,7 +7705,8 @@ death-fling fix and motion-lib push 20) was merged first.
   small gold tag sits by the clock (`SpeedTag`, a span with a pop). The opponent mute is in the emote wheel only.
 - **Emote wheel:** the equipped faces in one row (44 px), then at most 4 lines in two columns (equipped quotes first,
   then quick chat), then Mute, all 44 px tall: `wheelLines` caps the lines at `11 - 1 - faces` (at least 2), so a full
-  wheel of 8 faces keeps 2 lines and never passes 11 options.
+  wheel of 8 faces keeps 2 lines and never passes 11 options. Quotes take at most half the lines while quick chat
+  has lines to fill the rest, so a ranked player with four quotes equipped can still say "Nice" or "Well played".
 - **The clock's next-phase line** shows only in the last 30 s (`NEXT_PHASE_LEAD_MS`) and not while the Siege call says
   the same; both the plain and the rope clock use `nextPhaseShown`.
 - **Pause** is one card (`PauseCard`) in the meta Pause screen and the app's own battle screen: Resume (gold), Settings,

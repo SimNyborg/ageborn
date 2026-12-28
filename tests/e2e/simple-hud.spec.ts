@@ -54,6 +54,8 @@ for (const size of SIZES) {
       await expect(page.locator('button.hud-mm-btn')).toHaveCount(0);
       await page.getByTestId('hud-pause').click();
       await expect(page.getByTestId('pause')).toBeVisible();
+      // the card's entrance (its buttons count once they are where a tap lands)
+      await expect.poll(async () => (await chrome(page, '[data-testid="pause-actions"]')).chrome, { timeout: 5000 }).toBe(3);
       const card = await chrome(page, '[data-testid="pause-actions"]');
       expect(card.chrome, card.chromeLabels.join(' / ')).toBe(3);
       expect(problems.errors).toEqual([]);
@@ -113,6 +115,8 @@ for (const size of SIZES) {
       await page.keyboard.press('Escape');
       await page.getByTestId('hud-pause').click();
       await expect(page.getByTestId('pause')).toBeVisible();
+      // the card's entrance (its buttons count once they are where a tap lands)
+      await expect.poll(async () => (await chrome(page, '[data-testid="pause-actions"]')).chrome, { timeout: 5000 }).toBe(3);
       const card = await chrome(page, '[data-testid="pause-actions"]');
       expect(card.chrome, card.chromeLabels.join(' / ')).toBe(3);
       expect(problems.errors).toEqual([]);

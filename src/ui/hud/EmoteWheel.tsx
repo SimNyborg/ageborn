@@ -7,7 +7,7 @@
  * - Cooldowns: the sim's emote cooldown (`economy.emoteCooldownMs`) covers every emote and quote;
  *   quotes also wait `quoteCooldownMs` locally so a match never turns into a wall of text.
  * - Layout (item 61, finding 5): the equipped faces in one row, then one block of at most four lines (equipped
- *   quotes first, then a live match's quick chat to fill it; fewer when eight faces are equipped, so the wheel
+ *   quotes first, at most half while a live match's quick chat can fill the rest; fewer when eight faces are equipped, so the wheel
  *   never holds more than 11 options), then Mute. Every option is at least 44 px tall.
  * - Mute: one tap mutes the opponent's emotes and quotes for the rest of the match (no bubble, no
  *   sound); the Settings switch mutes every opponent. The wheel is the one place for it in a match (the live
@@ -45,10 +45,14 @@ export const WHEEL_MAX_OPTIONS = 11;
 export const WHEEL_MAX_LINES = 4;
 export const WHEEL_MIN_LINES = 2;
 
-/** The lines the wheel shows: equipped quotes first, then quick chat, capped so faces + lines + Mute stay within 11. */
+/** The lines the wheel shows: equipped quotes first (at most half while quick chat has lines), then quick chat, capped so faces + lines + Mute stay within 11. */
 export function wheelLines(faces: number, quotes: readonly EmoteId[], chat: readonly string[]): ({ quote: EmoteId } | { chat: string })[] {
   const cap = Math.max(WHEEL_MIN_LINES, Math.min(WHEEL_MAX_LINES, WHEEL_MAX_OPTIONS - 1 - faces));
-  return [...quotes.map((quote) => ({ quote })), ...chat.map((line) => ({ chat: line }))].slice(0, cap);
+  // equipped quotes take at most half the lines while quick chat has lines to fill the rest, so "Nice" and
+  // "Well played" are always a tap away; either side fills what the other leaves
+  const q = Math.min(quotes.length, Math.max(cap - chat.length, Math.ceil(cap / 2)));
+  const c = Math.min(chat.length, cap - q);
+  return [...quotes.slice(0, q).map((quote) => ({ quote })), ...chat.slice(0, c).map((line) => ({ chat: line }))];
 }
 
 /** The quick chat lines the wheel shows next to these quotes (a line and its twin quote never both). */
@@ -265,10 +269,8 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
         aria-expanded={open}
         disabled={off}
         onClick={() => {
-          if (cooling) {
-            c.act({ k: 'deny', target: 'emote' });
-            return;
-          }
+          // the wheel opens while the emotes cool down (their picks wait, dimmed), so Mute, which lives only here
+          // since item 61, is never out of reach right after you sent something
           c.audio?.play('ui_click');
           setOpen(!open);
         }}
@@ -287,6 +289,7 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
                 title={c.t(emoteLabelKey(e))}
                 aria-label={c.t(emoteLabelKey(e))}
                 data-testid={`hud-pick-${e}`}
+                disabled={cooling}
                 onClick={() => send(e)}
               >
                 <EmoteArt emote={e} size={isStarter(e) && me ? 36 : 30} t={c.t} speaker={me} still={still} />

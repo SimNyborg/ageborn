@@ -452,7 +452,11 @@ test.describe('live matches (queue item 34)', () => {
     await expect(page.getByTestId('hud-pick-quote.glhf')).toBeVisible();
     await expect(page.getByTestId('hud-chat-glhf')).toHaveCount(0);
     // the bubbles show for 2.2 s: caught in the page as they render
-    await caught(page, ['[data-testid="hud-bubble-me"][data-chat="nice"]'], () => page.getByTestId('hud-chat-nice').click());
+    // the wheel keeps at most 4 lines (item 61: equipped quotes first, then quick chat), so send the first chat line it has
+    const chat = page.locator('[data-testid^="hud-chat-"]:not([data-testid="hud-chat-glhf"])').first();
+    const line = ((await chat.getAttribute('data-testid')) ?? '').replace('hud-chat-', '');
+    expect(line).not.toBe('');
+    await caught(page, [`[data-testid="hud-bubble-me"][data-chat="${line}"]`], () => chat.click());
     await caught(page, ['[data-testid="hud-bubble-foe"][data-chat="wow"]'], () => onBattle(page, 'b.live.dev.say({ k: "chat", line: "wow" })'));
     // mute from the wheel (item 61: the only place; the live menu has none): their next line shows nothing
     await page.getByTestId('hud-live-menu').click();

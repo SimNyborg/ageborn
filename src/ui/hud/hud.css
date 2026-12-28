@@ -1284,6 +1284,8 @@
    army counter is a badge on the stance (A9.2 item 3, A16.1), so four digits fit on every phone. The face is drawn
    inside the 44 px hit box, so the cluster fits the tray (4.7). */
 .hud-gold {
+  /* a readout since item 61, but it still takes its taps, so a tap on the number never reaches the lane */
+  pointer-events: auto;
   --coin: 22px;
   --coin-gap: 5px;
   --gold-px: 22px;

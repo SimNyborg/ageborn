@@ -19,6 +19,13 @@ describe('the emote wheel lines (item 61)', () => {
     expect(wheelLines(6, quotes.slice(0, 1), chat)).toEqual([{ quote: 'quote.glhf' }, { chat: 'glhf' }, { chat: 'nice' }, { chat: 'wow' }]);
   });
 
+  it('quotes take at most half the lines while quick chat can fill the rest', () => {
+    expect(wheelLines(6, quotes, chat)).toEqual([{ quote: 'quote.glhf' }, { quote: 'quote.well_played' }, { chat: 'glhf' }, { chat: 'nice' }]);
+    expect(wheelLines(6, quotes, ['gg'])).toEqual([{ quote: 'quote.glhf' }, { quote: 'quote.well_played' }, { quote: 'quote.nice_move' }, { chat: 'gg' }]);
+    expect(wheelLines(6, quotes, [])).toEqual(quotes.map((quote) => ({ quote })));
+    expect(wheelLines(8, quotes, chat)).toEqual([{ quote: 'quote.glhf' }, { chat: 'glhf' }]);
+  });
+
   it('a full wheel of faces still keeps two lines and stays within 11 with Mute', () => {
     const faces = content.cosmetics.collections.wheel.emotes;
     const lines = wheelLines(faces, quotes, chat);

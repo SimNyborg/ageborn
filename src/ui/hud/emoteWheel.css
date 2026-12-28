@@ -30,12 +30,17 @@
   animation: hud-wheel-pop 220ms var(--ui-ease-back, ease-out) both;
   transition: transform 100ms ease-out, background 100ms;
 }
-.hud-wheel .hud-emote-pick:hover {
+.hud-wheel .hud-emote-pick:hover:not(:disabled) {
   transform: scale(1.1);
   background: rgba(255, 255, 255, 0.14);
 }
-.hud-wheel .hud-emote-pick:active {
+.hud-wheel .hud-emote-pick:active:not(:disabled) {
   transform: scale(0.94);
+}
+/* cooling down after a send (item 61: the wheel still opens, for Mute) */
+.hud-wheel .hud-emote-pick:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 @keyframes hud-wheel-pop {
   from {
