@@ -1,0 +1,239 @@
+{
+  "tool": "exploits",
+  "title": "Ageborn exploit proxies vs tier VII (DESIGN A2.14, B12)",
+  "createdAt": "2026-12-28T02:19:06.057Z",
+  "durationMs": 46969,
+  "params": {
+    "mode": "smoke",
+    "matchesPerProxy": 100,
+    "proxies": [
+      "balanced"
+    ],
+    "botTier": 7,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "contentHash": "7261ed9b"
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 800",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.duel.no_research.short",
+      "metric": "No research vs the researching Balanced script (short)",
+      "target": "wins ≤ 30% (A18.12)",
+      "value": "51.0% [41.3, 60.6]",
+      "verdict": "fail"
+    },
+    {
+      "id": "exploit.diff.few_then_evolve.4.short",
+      "metric": "A few soldiers, then evolve vs Normal, tier IV (short)",
+      "target": "wins ≤ 10% (A18.12)",
+      "value": "11.0% [6.3, 18.6]",
+      "verdict": "fail"
+    },
+    {
+      "id": "exploit.diff.few_then_evolve.6.short",
+      "metric": "A few soldiers, then evolve vs Hard, tier VI (short)",
+      "target": "wins ≤ 2% (A18.12)",
+      "value": "0.0% [0.0, 3.7]",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.duel.no_research.standard",
+      "metric": "No research vs the researching Balanced script (standard)",
+      "target": "wins ≤ 30% (A18.12)",
+      "value": "27.0% [19.3, 36.4]",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.diff.few_then_evolve.4.standard",
+      "metric": "A few soldiers, then evolve vs Normal, tier IV (standard)",
+      "target": "wins ≤ 10% (A18.12)",
+      "value": "11.0% [6.3, 18.6]",
+      "verdict": "fail"
+    },
+    {
+      "id": "exploit.diff.few_then_evolve.6.standard",
+      "metric": "A few soldiers, then evolve vs Hard, tier VI (standard)",
+      "target": "wins ≤ 2% (A18.12)",
+      "value": "0.0% [0.0, 3.7]",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "proxies": [
+      {
+        "proxy": "balanced",
+        "format": "short",
+        "title": "Balanced reference player (researching)",
+        "matches": 100,
+        "winRate": {
+          "value": 2,
+          "lo": 0.550196755016235,
+          "hi": 7.001179072854388,
+          "n": 100
+        },
+        "draws": 0,
+        "bellPct": 0,
+        "futureMedianSec": 249.35,
+        "futureReached": 100,
+        "futureReachedPct": 100,
+        "botFutureMedianSec": 240.625,
+        "medianLengthSec": 414.875,
+        "rejectedPerMatch": 0.08,
+        "stancePerMatch": 0,
+        "power": {
+          "sides": 100,
+          "casts": 817,
+          "goldSharePct": 17.243873506350752,
+          "killSharePct": 15.429727372269546,
+          "armyShareP50": 40.74074074074074,
+          "armyShareSamples": 219,
+          "largestCastP99": 225,
+          "largestCastMax": 335,
+          "castsPerStayMedian": 3,
+          "castsPerStayMean": 2.723333333333333,
+          "stays": 300,
+          "staysWithCastPct": 95.33333333333333,
+          "staysWithFieldCastPct": 92.66666666666667,
+          "castsPerMatchMedian": 8,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 817
+        }
+      },
+      {
+        "proxy": "balanced",
+        "format": "standard",
+        "title": "Balanced reference player (researching)",
+        "matches": 100,
+        "winRate": {
+          "value": 3,
+          "lo": 1.0254524024038925,
+          "hi": 8.45193642905276,
+          "n": 100
+        },
+        "draws": 0,
+        "bellPct": 0,
+        "futureMedianSec": 492.35,
+        "futureReached": 92,
+        "futureReachedPct": 92,
+        "botFutureMedianSec": 470.125,
+        "medianLengthSec": 613.325,
+        "rejectedPerMatch": 0.08,
+        "stancePerMatch": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1139,
+          "goldSharePct": 16.51413502387082,
+          "killSharePct": 11.915347479510498,
+          "armyShareP50": 44.44444444444444,
+          "armyShareSamples": 313,
+          "largestCastP99": 256.1999999999989,
+          "largestCastMax": 450,
+          "castsPerStayMedian": 2,
+          "castsPerStayMean": 2.3244897959183675,
+          "stays": 490,
+          "staysWithCastPct": 92.24489795918367,
+          "staysWithFieldCastPct": 88.57142857142857,
+          "castsPerMatchMedian": 11,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1026
+        }
+      }
+    ],
+    "rows": [
+      {
+        "tag": "duel.no_research.short",
+        "label": "No research vs the researching Balanced script (short)",
+        "format": "short",
+        "winRate": {
+          "value": 51,
+          "lo": 41.34801193402717,
+          "hi": 60.578001069558866,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 30
+      },
+      {
+        "tag": "diff.few_then_evolve.4.short",
+        "label": "A few soldiers, then evolve vs Normal, tier IV (short)",
+        "format": "short",
+        "winRate": {
+          "value": 11,
+          "lo": 6.254196357064568,
+          "hi": 18.631296503080314,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 10
+      },
+      {
+        "tag": "diff.few_then_evolve.6.short",
+        "label": "A few soldiers, then evolve vs Hard, tier VI (short)",
+        "format": "short",
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 2
+      },
+      {
+        "tag": "duel.no_research.standard",
+        "label": "No research vs the researching Balanced script (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 27,
+          "lo": 19.269584149576342,
+          "hi": 36.432116767945,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 30
+      },
+      {
+        "tag": "diff.few_then_evolve.4.standard",
+        "label": "A few soldiers, then evolve vs Normal, tier IV (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 11,
+          "lo": 6.254196357064568,
+          "hi": 18.631296503080314,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 10
+      },
+      {
+        "tag": "diff.few_then_evolve.6.standard",
+        "label": "A few soldiers, then evolve vs Hard, tier VI (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "matches": 100,
+        "max": 2
+      }
+    ],
+    "powerRows": [],
+    "laneRows": [],
+    "matches": 800
+  }
+}

@@ -1,0 +1,358 @@
+{
+ "mirror": {
+  "meta": {
+   "base": {
+    "contentHash": "7261ed9b",
+    "crashes": 0,
+    "matches": 1600,
+    "seconds": 116.512,
+    "botSource": "src/ai"
+   },
+   "after": {
+    "contentHash": "ae96420f",
+    "crashes": 0,
+    "matches": 1600,
+    "seconds": 120.808,
+    "botSource": "src/ai"
+   }
+  },
+  "short": {
+   "smokeSubset": {
+    "base": {
+     "n": 200,
+     "finalBell": 4.0,
+     "finalBellCount": 8,
+     "window": 91.5,
+     "firstMover": 58.0,
+     "armyShare": 32.25806451612903,
+     "armySamples": 125,
+     "medianSec": 439.025
+    },
+    "after": {
+     "n": 200,
+     "finalBell": 4.0,
+     "finalBellCount": 8,
+     "window": 96.0,
+     "firstMover": 49.0,
+     "armyShare": 38.15589930239612,
+     "armySamples": 148,
+     "medianSec": 447.375
+    }
+   },
+   "full": {
+    "base": {
+     "n": 800,
+     "finalBell": 3.25,
+     "finalBellCount": 26,
+     "window": 92.625,
+     "firstMover": 51.0625,
+     "armyShare": 35.02824858757062,
+     "armySamples": 595,
+     "medianSec": 440.20000000000005
+    },
+    "after": {
+     "n": 800,
+     "finalBell": 3.125,
+     "finalBellCount": 25,
+     "window": 94.875,
+     "firstMover": 49.875,
+     "armyShare": 37.735849056603776,
+     "armySamples": 531,
+     "medianSec": 444.3
+    }
+   },
+   "ci": {
+    "finalBell": [
+     -1.875,
+     1.625
+    ],
+    "window": [
+     -0.125,
+     4.625
+    ],
+    "firstMover": [
+     -5.6875,
+     3.125
+    ],
+    "armyShare": [
+     -1.5479876160990713,
+     5.55555555555555
+    ],
+    "medianSec": [
+     -0.9750000000000227,
+     8.0
+    ]
+   },
+   "tool": {
+    "base": {
+     "mirror.short.median": "7:20",
+     "mirror.short.window": "92.6%",
+     "mirror.short.finalBell": "3.3%",
+     "mirror.short.firstClash": "0:13",
+     "mirror.short.stay1": "1:11",
+     "mirror.short.stay2.min": "1:58",
+     "mirror.short.researchShare": "16.8%",
+     "mirror.short.power.goldShare": "14.2%",
+     "mirror.short.power.killShare": "18.5%",
+     "mirror.short.power.armyShare": "35.0%",
+     "mirror.short.power.largestCast": "250 (max 400)",
+     "mirror.short.power.castsPerStay": "2.0 (mean 2.66)",
+     "mirror.short.power.staysWithCast": "80.3%",
+     "mirror.short.power.fieldStays": "77.3%",
+     "mirror.short.power.valuePerGold": "0.97"
+    },
+    "after": {
+     "mirror.short.median": "7:24",
+     "mirror.short.window": "94.9%",
+     "mirror.short.finalBell": "3.1%",
+     "mirror.short.firstClash": "0:13",
+     "mirror.short.stay1": "1:12",
+     "mirror.short.stay2.min": "2:00",
+     "mirror.short.researchShare": "16.9%",
+     "mirror.short.power.goldShare": "14.6%",
+     "mirror.short.power.killShare": "18.7%",
+     "mirror.short.power.armyShare": "37.7%",
+     "mirror.short.power.largestCast": "250 (max 550)",
+     "mirror.short.power.castsPerStay": "2.0 (mean 2.77)",
+     "mirror.short.power.staysWithCast": "81.0%",
+     "mirror.short.power.fieldStays": "78.2%",
+     "mirror.short.power.valuePerGold": "0.97"
+    }
+   }
+  },
+  "standard": {
+   "smokeSubset": {
+    "base": {
+     "n": 200,
+     "finalBell": 7.5,
+     "finalBellCount": 15,
+     "window": 70.5,
+     "firstMover": 54.0,
+     "armyShare": 37.5,
+     "armySamples": 219,
+     "medianSec": 622.975
+    },
+    "after": {
+     "n": 200,
+     "finalBell": 9.0,
+     "finalBellCount": 18,
+     "window": 80.0,
+     "firstMover": 51.0,
+     "armyShare": 40.61706852791878,
+     "armySamples": 242,
+     "medianSec": 643.15
+    }
+   },
+   "full": {
+    "base": {
+     "n": 800,
+     "finalBell": 8.5,
+     "finalBellCount": 68,
+     "window": 70.75,
+     "firstMover": 50.0625,
+     "armyShare": 42.59146341463415,
+     "armySamples": 904,
+     "medianSec": 628.225
+    },
+    "after": {
+     "n": 800,
+     "finalBell": 8.25,
+     "finalBellCount": 66,
+     "window": 75.75,
+     "firstMover": 49.0,
+     "armyShare": 41.1764705882353,
+     "armySamples": 921,
+     "medianSec": 634.0
+    }
+   },
+   "ci": {
+    "finalBell": [
+     -2.875,
+     2.5
+    ],
+    "window": [
+     0.875,
+     9.125
+    ],
+    "firstMover": [
+     -5.375,
+     3.375
+    ],
+    "armyShare": [
+     -3.6853304619802074,
+     1.8421741166102024
+    ],
+    "medianSec": [
+     -8.950000000000045,
+     18.799999999999955
+    ]
+   },
+   "tool": {
+    "base": {
+     "mirror.standard.median": "10:28",
+     "mirror.standard.window": "70.8%",
+     "mirror.standard.finalBell": "8.5%",
+     "mirror.standard.firstClash": "0:13",
+     "mirror.standard.stay1": "1:11",
+     "mirror.standard.stay2": "1:59",
+     "mirror.standard.stay2.min": "1:59",
+     "mirror.standard.stay3": "2:09",
+     "mirror.standard.stay3.min": "2:09",
+     "mirror.standard.stay4": "2:12",
+     "mirror.standard.stay4.min": "2:12",
+     "mirror.standard.evolveLead": "13.2 s",
+     "mirror.standard.researchShare": "17.2%",
+     "mirror.standard.researchItems": "7.0",
+     "mirror.standard.firstMover": "50.1% [46.6, 53.5]",
+     "mirror.standard.power.goldShare": "13.5%",
+     "mirror.standard.power.killShare": "19.9%",
+     "mirror.standard.power.armyShare": "42.6%",
+     "mirror.standard.power.largestCast": "300 (max 500)",
+     "mirror.standard.power.castsPerStay": "1.0 (mean 2.15)",
+     "mirror.standard.power.staysWithCast": "77.2%",
+     "mirror.standard.power.fieldStays": "67.4%",
+     "mirror.standard.power.valuePerGold": "1.04"
+    },
+    "after": {
+     "mirror.standard.median": "10:34",
+     "mirror.standard.window": "75.8%",
+     "mirror.standard.finalBell": "8.3%",
+     "mirror.standard.firstClash": "0:13",
+     "mirror.standard.stay1": "1:12",
+     "mirror.standard.stay2": "2:00",
+     "mirror.standard.stay2.min": "2:00",
+     "mirror.standard.stay3": "2:09",
+     "mirror.standard.stay3.min": "2:09",
+     "mirror.standard.stay4": "2:14",
+     "mirror.standard.stay4.min": "2:14",
+     "mirror.standard.evolveLead": "11.0 s",
+     "mirror.standard.researchShare": "17.3%",
+     "mirror.standard.researchItems": "8.0",
+     "mirror.standard.firstMover": "49.0% [45.5, 52.5]",
+     "mirror.standard.power.goldShare": "13.8%",
+     "mirror.standard.power.killShare": "20.1%",
+     "mirror.standard.power.armyShare": "41.2%",
+     "mirror.standard.power.largestCast": "310 (max 525)",
+     "mirror.standard.power.castsPerStay": "1.0 (mean 2.22)",
+     "mirror.standard.power.staysWithCast": "78.2%",
+     "mirror.standard.power.fieldStays": "68.7%",
+     "mirror.standard.power.valuePerGold": "1.04"
+    }
+   }
+  }
+ },
+ "a18": {
+  "duel.no_research.standard": {
+   "base": {
+    "value": 32,
+    "n": 400,
+    "tool": "32.0% [27.6, 36.7]"
+   },
+   "after": {
+    "value": 36.5,
+    "n": 400,
+    "tool": "36.5% [31.9, 41.3]"
+   },
+   "diff": 4.5,
+   "ci": [
+    -2.0694729621180414,
+    11.069472962118041
+   ]
+  },
+  "duel.no_research.short": {
+   "base": {
+    "value": 45.25,
+    "n": 400,
+    "tool": "45.3% [40.4, 50.1]"
+   },
+   "after": {
+    "value": 44.75,
+    "n": 400,
+    "tool": "44.8% [40.0, 49.6]"
+   },
+   "diff": -0.5,
+   "ci": [
+    -7.394824109431654,
+    6.394824109431654
+   ]
+  },
+  "diff.few_then_evolve.4.short": {
+   "base": {
+    "value": 11.25,
+    "n": 400,
+    "tool": "11.3% [8.5, 14.7]"
+   },
+   "after": {
+    "value": 12.25,
+    "n": 400,
+    "tool": "12.3% [9.4, 15.8]"
+   },
+   "diff": 1.0,
+   "ci": [
+    -3.4623641155781977,
+    5.462364115578198
+   ]
+  },
+  "diff.few_then_evolve.4.standard": {
+   "base": {
+    "value": 10.25,
+    "n": 400,
+    "tool": "10.3% [7.6, 13.6]"
+   },
+   "after": {
+    "value": 9.375,
+    "n": 400,
+    "tool": "9.4% [6.9, 12.6]"
+   },
+   "diff": -0.875,
+   "ci": [
+    -4.997466274877212,
+    3.247466274877212
+   ]
+  },
+  "_hash": [
+   "7261ed9b",
+   "ae96420f"
+  ]
+ },
+ "power": {
+  "power.no_power.standard": {
+   "base": {
+    "value": 40.5,
+    "n": 400,
+    "tool": "40.5% [35.8, 45.4]"
+   },
+   "after": {
+    "value": 37.5,
+    "n": 400,
+    "tool": "37.5% [32.9, 42.3]"
+   },
+   "diff": -3.0,
+   "ci": [
+    -9.756671813844445,
+    3.756671813844446
+   ]
+  },
+  "power.no_power.short": {
+   "base": {
+    "value": 35.625,
+    "n": 400,
+    "tool": "35.6% [31.1, 40.4]"
+   },
+   "after": {
+    "value": 39.125,
+    "n": 400,
+    "tool": "39.1% [34.5, 44.0]"
+   },
+   "diff": 3.5,
+   "ci": [
+    -3.200716407594042,
+    10.200716407594042
+   ]
+  },
+  "_hash": [
+   "7261ed9b",
+   "ae96420f"
+  ]
+ }
+}

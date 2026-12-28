@@ -1,0 +1,693 @@
+{
+  "tool": "exploits",
+  "title": "Ageborn exploit proxies vs tier VII (DESIGN A2.14, B12)",
+  "createdAt": "2026-12-28T02:22:24.161Z",
+  "durationMs": 102165,
+  "params": {
+    "mode": "smoke",
+    "matchesPerProxy": 100,
+    "proxies": [
+      "balanced"
+    ],
+    "botTier": 7,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "contentHash": "ae96420f"
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 1800",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.power.no_power.short",
+      "metric": "No power vs the Balanced script (short)",
+      "target": "wins 20-40% (loses 60-80%, A2.9.12)",
+      "value": "38.0% [29.1, 47.8]",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.power.bait.short",
+      "metric": "Bait, then wave minus plain wave, vs the power hoarder (short)",
+      "target": "+5 to +20 points (A2.9.12)",
+      "value": "+0.0 points (100.0% vs 100.0%)",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.power.bait.5.short",
+      "metric": "Bait, then wave minus plain wave vs tier 5 (short)",
+      "target": "reported, not gated",
+      "value": "+0.0 points (0.0% vs 0.0%)",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected > 0 vs V, about 0 vs VII)"
+    },
+    {
+      "id": "info.power.bait.7.short",
+      "metric": "Bait, then wave minus plain wave vs tier 7 (short)",
+      "target": "reported, not gated",
+      "value": "-1.0 points (0.0% vs 1.0%)",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected > 0 vs V, about 0 vs VII)"
+    },
+    {
+      "id": "info.power.gate_sniper.short",
+      "metric": "Gate sniper: strike value per gold (short)",
+      "target": "reported, not gated",
+      "value": "1.29 over 1563 strikes",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected < 1.0)"
+    },
+    {
+      "id": "exploit.power.no_power.standard",
+      "metric": "No power vs the Balanced script (standard)",
+      "target": "wins 20-40% (loses 60-80%, A2.9.12)",
+      "value": "36.0% [27.3, 45.8]",
+      "verdict": "pass"
+    },
+    {
+      "id": "exploit.power.bait.standard",
+      "metric": "Bait, then wave minus plain wave, vs the power hoarder (standard)",
+      "target": "+5 to +20 points (A2.9.12)",
+      "value": "+0.0 points (100.0% vs 100.0%)",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.power.bait.5.standard",
+      "metric": "Bait, then wave minus plain wave vs tier 5 (standard)",
+      "target": "reported, not gated",
+      "value": "+1.0 points (6.0% vs 5.0%)",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected > 0 vs V, about 0 vs VII)"
+    },
+    {
+      "id": "info.power.bait.7.standard",
+      "metric": "Bait, then wave minus plain wave vs tier 7 (standard)",
+      "target": "reported, not gated",
+      "value": "+0.5 points (4.5% vs 4.0%)",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected > 0 vs V, about 0 vs VII)"
+    },
+    {
+      "id": "info.power.gate_sniper.standard",
+      "metric": "Gate sniper: strike value per gold (standard)",
+      "target": "reported, not gated",
+      "value": "1.06 over 2491 strikes",
+      "verdict": "info",
+      "note": "reported (A2.9.12: expected < 1.0)"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "proxies": [
+      {
+        "proxy": "balanced",
+        "format": "short",
+        "title": "Balanced reference player (researching)",
+        "matches": 100,
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "draws": 0,
+        "bellPct": 0,
+        "futureMedianSec": 247.85,
+        "futureReached": 100,
+        "futureReachedPct": 100,
+        "botFutureMedianSec": 241.47500000000002,
+        "medianLengthSec": 414.925,
+        "rejectedPerMatch": 0.08,
+        "stancePerMatch": 0,
+        "power": {
+          "sides": 100,
+          "casts": 875,
+          "goldSharePct": 17.978647419269983,
+          "killSharePct": 15.15140838867652,
+          "armyShareP50": 42.857142857142854,
+          "armyShareSamples": 253,
+          "largestCastP99": 225,
+          "largestCastMax": 335,
+          "castsPerStayMedian": 3,
+          "castsPerStayMean": 2.9166666666666665,
+          "stays": 300,
+          "staysWithCastPct": 95.66666666666667,
+          "staysWithFieldCastPct": 92.66666666666667,
+          "castsPerMatchMedian": 9,
+          "valuePerGoldMedian": 0,
+          "valuePerGoldSamples": 875
+        }
+      },
+      {
+        "proxy": "balanced",
+        "format": "standard",
+        "title": "Balanced reference player (researching)",
+        "matches": 100,
+        "winRate": {
+          "value": 6,
+          "lo": 2.7786123963188194,
+          "hi": 12.47681544589592,
+          "n": 100
+        },
+        "draws": 0,
+        "bellPct": 0,
+        "futureMedianSec": 491.35,
+        "futureReached": 99,
+        "futureReachedPct": 99,
+        "botFutureMedianSec": 475.65,
+        "medianLengthSec": 618.6,
+        "rejectedPerMatch": 0.08,
+        "stancePerMatch": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1226,
+          "goldSharePct": 16.78902691038484,
+          "killSharePct": 11.868097842914645,
+          "armyShareP50": 43.75,
+          "armyShareSamples": 309,
+          "largestCastP99": 225,
+          "largestCastMax": 450,
+          "castsPerStayMedian": 2,
+          "castsPerStayMean": 2.4569138276553106,
+          "stays": 499,
+          "staysWithCastPct": 93.9879759519038,
+          "staysWithFieldCastPct": 90.18036072144288,
+          "castsPerMatchMedian": 12,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1096
+        }
+      }
+    ],
+    "rows": [],
+    "powerRows": [
+      {
+        "tag": "power.no_power.short",
+        "label": "No power vs the Balanced script (short)",
+        "format": "short",
+        "winRate": {
+          "value": 38,
+          "lo": 29.097599252478734,
+          "hi": 47.79024470448891,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 0,
+          "goldSharePct": 0,
+          "killSharePct": 0,
+          "armyShareP50": null,
+          "armyShareSamples": 0,
+          "largestCastP99": null,
+          "largestCastMax": null,
+          "castsPerStayMedian": 0,
+          "castsPerStayMean": 0,
+          "stays": 300,
+          "staysWithCastPct": 0,
+          "staysWithFieldCastPct": 0,
+          "castsPerMatchMedian": 0,
+          "valuePerGoldMedian": null,
+          "valuePerGoldSamples": 0
+        }
+      },
+      {
+        "tag": "power.bait_wave.hoarder.short",
+        "label": "Bait, then wave vs the power hoarder (short)",
+        "format": "short",
+        "winRate": {
+          "value": 100,
+          "lo": 96.30065017930143,
+          "hi": 100,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 92,
+          "goldSharePct": 1.7985382966473844,
+          "killSharePct": 21.01347117794486,
+          "armyShareP50": null,
+          "armyShareSamples": 0,
+          "largestCastP99": 379.50000000000017,
+          "largestCastMax": 425,
+          "castsPerStayMedian": 0,
+          "castsPerStayMean": 0.30666666666666664,
+          "stays": 300,
+          "staysWithCastPct": 28,
+          "staysWithFieldCastPct": 28,
+          "castsPerMatchMedian": 1,
+          "valuePerGoldMedian": 1.625,
+          "valuePerGoldSamples": 92
+        }
+      },
+      {
+        "tag": "power.plain_wave.hoarder.short",
+        "label": "Plain wave vs the power hoarder (short)",
+        "format": "short",
+        "winRate": {
+          "value": 100,
+          "lo": 96.30065017930143,
+          "hi": 100,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 107,
+          "goldSharePct": 2.0593992328256654,
+          "killSharePct": 25.6385577848523,
+          "armyShareP50": null,
+          "armyShareSamples": 0,
+          "largestCastP99": 324.09999999999997,
+          "largestCastMax": 350,
+          "castsPerStayMedian": 0,
+          "castsPerStayMean": 0.3566666666666667,
+          "stays": 300,
+          "staysWithCastPct": 29.666666666666668,
+          "staysWithFieldCastPct": 29.666666666666668,
+          "castsPerMatchMedian": 1,
+          "valuePerGoldMedian": 2.275,
+          "valuePerGoldSamples": 107
+        }
+      },
+      {
+        "tag": "power.bait_wave.5.short",
+        "label": "Bait, then wave vs tier 5 (short)",
+        "format": "short",
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1299,
+          "goldSharePct": 25.576210600662037,
+          "killSharePct": 26.19733468392897,
+          "armyShareP50": 43.99069319640565,
+          "armyShareSamples": 82,
+          "largestCastP99": 285,
+          "largestCastMax": 470,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4.33,
+          "stays": 300,
+          "staysWithCastPct": 97,
+          "staysWithFieldCastPct": 96.33333333333333,
+          "castsPerMatchMedian": 13,
+          "valuePerGoldMedian": 0.65,
+          "valuePerGoldSamples": 1299
+        }
+      },
+      {
+        "tag": "power.plain_wave.5.short",
+        "label": "Plain wave vs tier 5 (short)",
+        "format": "short",
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1287,
+          "goldSharePct": 25.3951833698488,
+          "killSharePct": 26.045881790664332,
+          "armyShareP50": 41.50268336314848,
+          "armyShareSamples": 80,
+          "largestCastP99": 275,
+          "largestCastMax": 385,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4.29,
+          "stays": 300,
+          "staysWithCastPct": 96.66666666666667,
+          "staysWithFieldCastPct": 95,
+          "castsPerMatchMedian": 13,
+          "valuePerGoldMedian": 0.65,
+          "valuePerGoldSamples": 1287
+        }
+      },
+      {
+        "tag": "power.bait_wave.7.short",
+        "label": "Bait, then wave vs tier 7 (short)",
+        "format": "short",
+        "winRate": {
+          "value": 0,
+          "lo": 3.469446951953614e-16,
+          "hi": 3.699349820698568,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1230,
+          "goldSharePct": 24.9266360159341,
+          "killSharePct": 24.96018005540166,
+          "armyShareP50": 38.793103448275865,
+          "armyShareSamples": 135,
+          "largestCastP99": 285,
+          "largestCastMax": 485,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4.1,
+          "stays": 300,
+          "staysWithCastPct": 98,
+          "staysWithFieldCastPct": 97,
+          "castsPerMatchMedian": 12,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1230
+        }
+      },
+      {
+        "tag": "power.plain_wave.7.short",
+        "label": "Plain wave vs tier 7 (short)",
+        "format": "short",
+        "winRate": {
+          "value": 1,
+          "lo": 0.17674320641406505,
+          "hi": 5.4486196178705315,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 1200,
+          "goldSharePct": 24.34509146602934,
+          "killSharePct": 23.62427846772783,
+          "armyShareP50": 41.1764705882353,
+          "armyShareSamples": 138,
+          "largestCastP99": 285,
+          "largestCastMax": 400,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4,
+          "stays": 300,
+          "staysWithCastPct": 97.66666666666667,
+          "staysWithFieldCastPct": 96.33333333333333,
+          "castsPerMatchMedian": 12,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1200
+        }
+      },
+      {
+        "tag": "power.gate_sniper.short",
+        "label": "Gate sniper vs tier VII (short)",
+        "format": "short",
+        "winRate": {
+          "value": 4,
+          "lo": 1.566330399154762,
+          "hi": 9.83707143588792,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 2156,
+          "goldSharePct": 26.700783303382362,
+          "killSharePct": 34.190116678105696,
+          "armyShareP50": 47.05882352941177,
+          "armyShareSamples": 213,
+          "largestCastP99": 150,
+          "largestCastMax": 300,
+          "castsPerStayMedian": 7,
+          "castsPerStayMean": 7.1866666666666665,
+          "stays": 300,
+          "staysWithCastPct": 100,
+          "staysWithFieldCastPct": 100,
+          "castsPerMatchMedian": 22,
+          "valuePerGoldMedian": 1.3,
+          "valuePerGoldSamples": 2156
+        },
+        "strikeValuePerGold": 1.2856110044785634
+      },
+      {
+        "tag": "power.no_power.standard",
+        "label": "No power vs the Balanced script (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 36,
+          "lo": 27.271220401404328,
+          "hi": 45.764597548391265,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 1,
+        "power": {
+          "sides": 100,
+          "casts": 0,
+          "goldSharePct": 0,
+          "killSharePct": 0,
+          "armyShareP50": null,
+          "armyShareSamples": 0,
+          "largestCastP99": null,
+          "largestCastMax": null,
+          "castsPerStayMedian": 0,
+          "castsPerStayMean": 0,
+          "stays": 500,
+          "staysWithCastPct": 0,
+          "staysWithFieldCastPct": 0,
+          "castsPerMatchMedian": 0,
+          "valuePerGoldMedian": null,
+          "valuePerGoldSamples": 0
+        }
+      },
+      {
+        "tag": "power.bait_wave.hoarder.standard",
+        "label": "Bait, then wave vs the power hoarder (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 100,
+          "lo": 96.30065017930143,
+          "hi": 100,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 1,
+        "power": {
+          "sides": 100,
+          "casts": 551,
+          "goldSharePct": 6.329008510850907,
+          "killSharePct": 25.66561729750836,
+          "armyShareP50": 17.421602787456447,
+          "armyShareSamples": 143,
+          "largestCastP99": 375,
+          "largestCastMax": 425,
+          "castsPerStayMedian": 1,
+          "castsPerStayMean": 1.102,
+          "stays": 500,
+          "staysWithCastPct": 60,
+          "staysWithFieldCastPct": 60,
+          "castsPerMatchMedian": 6,
+          "valuePerGoldMedian": 1.95,
+          "valuePerGoldSamples": 360
+        }
+      },
+      {
+        "tag": "power.plain_wave.hoarder.standard",
+        "label": "Plain wave vs the power hoarder (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 100,
+          "lo": 96.30065017930143,
+          "hi": 100,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 536,
+          "goldSharePct": 6.206045336550586,
+          "killSharePct": 23.665080278228125,
+          "armyShareP50": 16.556291390728475,
+          "armyShareSamples": 173,
+          "largestCastP99": 375,
+          "largestCastMax": 400,
+          "castsPerStayMedian": 1,
+          "castsPerStayMean": 1.072,
+          "stays": 500,
+          "staysWithCastPct": 54,
+          "staysWithFieldCastPct": 54,
+          "castsPerMatchMedian": 5,
+          "valuePerGoldMedian": 1.625,
+          "valuePerGoldSamples": 317
+        }
+      },
+      {
+        "tag": "power.bait_wave.5.standard",
+        "label": "Bait, then wave vs tier 5 (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 6,
+          "lo": 2.7786123963188194,
+          "hi": 12.47681544589592,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 1,
+        "power": {
+          "sides": 100,
+          "casts": 2063,
+          "goldSharePct": 26.30073810102358,
+          "killSharePct": 23.354280316903445,
+          "armyShareP50": 40,
+          "armyShareSamples": 142,
+          "largestCastP99": 315.6999999999982,
+          "largestCastMax": 470,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4.134268537074148,
+          "stays": 499,
+          "staysWithCastPct": 97.99599198396794,
+          "staysWithFieldCastPct": 97.59519038076152,
+          "castsPerMatchMedian": 21,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1830
+        }
+      },
+      {
+        "tag": "power.plain_wave.5.standard",
+        "label": "Plain wave vs tier 5 (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 5,
+          "lo": 2.154367915436796,
+          "hi": 11.175046923191912,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 1,
+        "power": {
+          "sides": 100,
+          "casts": 2016,
+          "goldSharePct": 25.617610596077352,
+          "killSharePct": 23.03253436090154,
+          "armyShareP50": 38.3390494855463,
+          "armyShareSamples": 138,
+          "largestCastP99": 285,
+          "largestCastMax": 450,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 4.040080160320641,
+          "stays": 499,
+          "staysWithCastPct": 97.99599198396794,
+          "staysWithFieldCastPct": 96.59318637274549,
+          "castsPerMatchMedian": 20,
+          "valuePerGoldMedian": 0.65,
+          "valuePerGoldSamples": 1784
+        }
+      },
+      {
+        "tag": "power.bait_wave.7.standard",
+        "label": "Bait, then wave vs tier 7 (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 4.5,
+          "lo": 1.8552563721717659,
+          "hi": 10.511151964663929,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 6,
+        "power": {
+          "sides": 100,
+          "casts": 1944,
+          "goldSharePct": 25.088232464091522,
+          "killSharePct": 20.416929749200403,
+          "armyShareP50": 40,
+          "armyShareSamples": 183,
+          "largestCastP99": 275,
+          "largestCastMax": 485,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 3.8957915831663326,
+          "stays": 499,
+          "staysWithCastPct": 98.39679358717434,
+          "staysWithFieldCastPct": 97.79559118236473,
+          "castsPerMatchMedian": 19.5,
+          "valuePerGoldMedian": 0.52,
+          "valuePerGoldSamples": 1734
+        }
+      },
+      {
+        "tag": "power.plain_wave.7.standard",
+        "label": "Plain wave vs tier 7 (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 4,
+          "lo": 1.566330399154762,
+          "hi": 9.83707143588792,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 3,
+        "power": {
+          "sides": 100,
+          "casts": 1899,
+          "goldSharePct": 25.284888882638278,
+          "killSharePct": 20.46228974498101,
+          "armyShareP50": 37.5,
+          "armyShareSamples": 168,
+          "largestCastP99": 275.1999999999998,
+          "largestCastMax": 370,
+          "castsPerStayMedian": 4,
+          "castsPerStayMean": 3.80561122244489,
+          "stays": 499,
+          "staysWithCastPct": 98.39679358717434,
+          "staysWithFieldCastPct": 97.39478957915831,
+          "castsPerMatchMedian": 19,
+          "valuePerGoldMedian": 0,
+          "valuePerGoldSamples": 1692
+        }
+      },
+      {
+        "tag": "power.gate_sniper.standard",
+        "label": "Gate sniper vs tier VII (standard)",
+        "format": "standard",
+        "winRate": {
+          "value": 2,
+          "lo": 0.550196755016235,
+          "hi": 7.001179072854388,
+          "n": 100
+        },
+        "matches": 100,
+        "bellPct": 0,
+        "power": {
+          "sides": 100,
+          "casts": 3139,
+          "goldSharePct": 27.190461471685005,
+          "killSharePct": 30.135815894010342,
+          "armyShareP50": 15,
+          "armyShareSamples": 517,
+          "largestCastP99": 200,
+          "largestCastMax": 450,
+          "castsPerStayMedian": 6,
+          "castsPerStayMean": 6.380081300813008,
+          "stays": 492,
+          "staysWithCastPct": 100,
+          "staysWithFieldCastPct": 99.79674796747967,
+          "castsPerMatchMedian": 32,
+          "valuePerGoldMedian": 1.3,
+          "valuePerGoldSamples": 3139
+        },
+        "strikeValuePerGold": 1.0591529506222386
+      }
+    ],
+    "laneRows": [],
+    "matches": 1800
+  }
+}
