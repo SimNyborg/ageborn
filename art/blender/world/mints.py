@@ -1011,7 +1011,281 @@ PF_KINDS = {D_STONE: "stone", D_STONE_LT: "stone", D_STONE_DK: "stone", D_PLASTE
 LW.opt_in(PENNY_FORGE, PF_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE]
+# ================================================================================== Gunpowder: the Assay House
+# A brick assay office with a slate hip roof, a dormer and a team signboard over its door; in front of it stands the
+# assayer's great balance on a stone pillar, tipping on every payout; behind, the brick cupel furnace glows in its arch
+# (idle) and smokes. Assayed ingots stack on a walnut counting table.
+G_BRICK = "#A07462"
+G_BRICK_DK = "#835C4E"
+G_BRICK_LT = "#B98C78"
+G_SLATE = "#5E6670"
+G_SLATE_DK = "#4A5058"
+G_CREAM = "#EFE6CF"
+G_STONE = "#A8A49A"
+G_STONE_DK = "#86827A"
+G_WALNUT = "#5E4A3C"
+G_WOOD = "#9C8266"
+G_WOOD_DK = "#6E5A48"
+G_IRON = "#4E5258"
+G_IRON_LT = "#8E96A0"
+G_BRASS = "#B8A570"
+G_BRASS_HI = "#D6C78E"
+G_EARTH = "#8A7660"
+G_ROPE = "#C2AE86"
+G_DARK = "#3A302C"
+G_GLASS = "#9FB8C0"
+G_FIRE = "#FFE3B0"
+G_FIRE_CORE = "#FFF6E0"
+G_COAL = "#F2A65A"
+G_HAY = "#869A5E"
+
+BAL_C = (12.0, -11.0, 36.0)      # the balance's fulcrum
+
+
+def _assay_house(f):
+    f.add(Geo().blob((0, 0, 0), (42, 18, 2.4), p=2.6), G_EARTH, "body", 0, 3)
+    f.add(Geo().blob((0, 0, 0), (43, 19, 2.0), p=2.6), G_EARTH, "rubble")
+    g = Geo()                 # a cobbled apron before the door
+    for k in range(10):
+        box(g, (-22.0 + (k % 5) * 3.6, -12.0 - (k // 5) * 3.4, 1.4), (1.6, 1.5, 0.9), p=3.0)
+    f.add(g, G_STONE, "body", 0, 3, outline=0.3)
+    # the house: brick in courses, cream quoins at the corners, a stone plinth
+    X0, X1, Y0, Y1, H = -36.0, 2.0, -4.0, 16.0, 30.0
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, 2.0), ((X1 - X0) / 2 + 1.0, (Y1 - Y0) / 2 + 1.0, 2.2), p=5.0),
+          G_STONE_DK, "body", 0, 3)
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H / 2 + 1.0), ((X1 - X0) / 2, (Y1 - Y0) / 2, H / 2), p=5.0),
+          G_BRICK, "body", 0, 3)
+    for ci in range(6):
+        z = 4.0 + ci * 4.6
+        st = f.stage_for((ci + 1) / 6, 0.4, keep=0.2)
+        g = Geo()
+        for i in range(8):
+            x = X0 + 2.6 + i * 4.8 + (2.4 if ci % 2 else 0.0)
+            if x > X1 - 2.0 or (abs(x + 16.0) < 4.6 and ci < 4):
+                continue
+            if (i + ci) % 3 == 0:
+                g.blob((x, Y0 - 0.3, z), (2.2, 0.6, 1.9), p=4.0)
+        f.add(g, G_BRICK_DK if ci % 2 else G_BRICK_LT, "body", 0, min(3, st - 1), outline=0.2)
+    for x in (X0 - 0.4, X1 + 0.4):
+        for k in range(6):
+            st = 3 if k < 3 else 2
+
+            def quoin(fallen, x=x, k=k):
+                g = Geo()
+                if fallen:
+                    rock(g, (x + 10, -13, 2.0), (2.6, 2.0, 1.8), seed=260 + k, jag=0.08, p=3.6)
+                else:
+                    g.blob((x, Y0 - 0.4, 5.2 + k * 4.8), (2.4 if k % 2 else 1.6, 1.2, 2.1), p=4.2)
+                return g, G_CREAM
+            f.breakable(quoin, st, fall=(k == 5))
+    # the door: a pedimented cream frame, a team-painted door, a fanlight
+    f.add(Geo().blob((-16.0, Y0 - 0.6, 9.4), (3.8, 0.8, 7.6), p=4.0), None, "body", 0, 3, team=True, outline=0.5)
+    look.team_part(f.rig, f.group("body", 0, 3), Geo().blob((-16.0, Y0 - 1.3, 9.4), (0.35, 0.3, 7.0), p=3.0), outline=0)
+    g = Geo()
+    for x in (-21.0, -11.0):
+        g.blob((x, Y0 - 1.0, 9.6), (1.3, 1.0, 8.4), p=4.0)
+    g.slab([(-23.0, 18.6), (-16.0, 22.6), (-9.0, 18.6)], Y0 - 1.0, 1.6)
+    f.add(g, G_CREAM, "body", 0, 2, outline=0.5)
+    f.add(Geo().blob((-16.0, Y0 - 0.8, 18.2), (2.6, 0.5, 1.0), p=3.0), G_GLASS, "body", 0, 2, outline=0.3)
+    f.add(Geo().sphere((-14.0, Y0 - 1.4, 9.2), 0.6, cuts=2), G_BRASS_HI, "body", 0, 3, finish="metal", outline=0.3)
+    # sash windows, cream lintels; team shutters on the left one
+    for x, team in ((-29.0, True), (-4.0, False)):
+        f.add(Geo().blob((x, Y0 - 0.6, 14.0), (3.0, 0.6, 4.6), p=4.0), G_GLASS, "body", 0, 2, outline=0.4)
+        f.add(Geo().blob((x, Y0 - 1.0, 14.0), (3.0, 0.4, 0.35), p=3.0)
+              .blob((x, Y0 - 1.0, 14.0), (0.35, 0.4, 4.4), p=3.0), G_CREAM, "body", 0, 2, outline=0)
+        f.add(Geo().blob((x, Y0 - 1.0, 19.6), (4.0, 1.0, 1.0), p=4.0), G_CREAM, "body", 0, 2, outline=0.4)
+        if team:
+            for s in (-1, 1):
+                f.add(Geo().blob((x + s * 4.6, Y0 - 1.0, 14.0), (1.6, 0.5, 4.8), p=4.0), None, "body", 0, 2,
+                      team=True, outline=0.4)
+    # the signboard over the door on an iron bracket: a team board with a gold ingot device
+    f.add(Geo().capsule((-16.0, Y0 - 0.6, 25.6), (-16.0, Y0 - 9.0, 25.6), 0.6), G_IRON, "body", 0, 1, finish="metal",
+          outline=0.3)
+    f.add(Geo().blob((-16.0, Y0 - 6.6, 21.6), (0.8, 3.8, 2.8), p=4.0), None, "body", 0, 1, team=True, outline=0.5)
+    f.add(Geo().blob((-16.9, Y0 - 6.6, 21.6), (0.4, 2.0, 1.0), p=3.0, taper=(1.0, 0.7)), GOLD, "body", 0, 1,
+          finish="metal", outline=0.3)
+    # the roof: a slate hip roof with a cream cornice, a dormer and two chimney stacks
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H + 1.6), ((X1 - X0) / 2 + 1.6, (Y1 - Y0) / 2 + 1.6, 1.2), p=5.0),
+          G_CREAM, "body", 0, 2)
+
+    def roof(fallen):
+        if fallen:
+            return None, None
+        return Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H + 9.6), ((X1 - X0) / 2 + 1.8, (Y1 - Y0) / 2 + 1.8, 7.8),
+                          p=6.0, taper=(1.0, 0.35)), G_SLATE
+    f.breakable(roof, 2)
+    f.add(Geo().blob(((X0 + X1) / 2, (Y0 + Y1) / 2, H + 4.0), ((X1 - X0) / 2 - 2, (Y1 - Y0) / 2 - 2, 2.4), p=5.0),
+          G_SLATE_DK, "body", 2, 2)
+    g = Geo()                 # slate courses on the camera slope
+    for k in range(3):
+        z = H + 4.0 + k * 3.6
+        inset = k * 3.0
+        g.capsule((X0 + 1.0 + inset * 1.4, Y0 - 1.4 + inset, z), (X1 - 1.0 - inset * 1.4, Y0 - 1.4 + inset, z), 0.4)
+    f.add(g, G_SLATE_DK, "body", 0, 1, outline=0)
+
+    def dormer(fallen):
+        if fallen:
+            return None, None
+        g = Geo()
+        g.blob((-24.0, Y0 + 2.0, H + 7.0), (3.6, 3.0, 3.6), p=4.0)
+        return g, G_CREAM
+    f.breakable(dormer, 2)
+    f.add(Geo().slab([(-28.6, H + 10.0), (-24.0, H + 14.4), (-19.4, H + 10.0)], Y0 + 2.4, 6.6), G_SLATE_DK, "body",
+          0, 1)
+    f.add(Geo().blob((-24.0, Y0 - 1.0, H + 6.8), (2.0, 0.5, 2.4), p=4.0), G_GLASS, "body", 0, 1, outline=0.3)
+    for x in (X0 + 4.0, X1 - 6.0):
+        def stack(fallen, x=x):
+            if fallen:
+                return None, None
+            return Geo().blob((x, Y1 - 5.0, H + 11.0), (2.2, 1.8, 4.6), p=6.0), G_BRICK_DK
+        f.breakable(stack, 2)
+        f.add(Geo().blob((x, Y1 - 5.0, H + 15.8), (2.8, 2.4, 0.8), p=4.0), G_CREAM, "body", 0, 1, outline=0.4)
+    # the cupel furnace at the back right: a brick kiln with an arched mouth (its fire is the idle loop), a chimney
+    kx, ky = 30.0, 6.0
+    f.add(Geo().lathe([(0.01, 0), (8.6, 0), (8.8, 1.0), (8.2, 16.0), (6.6, 20.0), (3.6, 22.0), (0.01, 22.4)],
+                      (kx, ky, 0.0), None, segs=24), G_BRICK, "body", 0, 3)
+    f.add(Geo().lathe([(8.25, 0), (8.65, 0.4), (8.65, 1.4), (8.25, 1.8)], (kx, ky, 8.0), None, segs=24), G_IRON,
+          "body", 0, 3, finish="metal", outline=0)
+
+    def chimney(fallen):
+        if fallen:
+            return Geo().capsule((kx + 4, ky - 14, 2.4), (kx + 14, ky - 10, 2.6), 2.4), G_BRICK_DK
+        return Geo().lathe([(0.01, 0), (3.2, 0), (2.6, 24.0), (3.0, 24.6), (3.0, 26.0), (0.01, 26.0)],
+                           (kx + 1.0, ky + 2.0, 20.0), None, segs=16), G_BRICK_DK
+    f.breakable(chimney, 2)
+    f.add(Geo().blob((kx - 2.4, ky - 7.8, 6.6), (3.8, 1.2, 4.4), p=2.6, taper=(1.0, 0.6)), G_DARK, "body", 0, 3)
+    f.add(Geo().blob((kx - 2.4, ky - 8.6, 3.4), (4.6, 1.0, 1.2), p=4.0), G_CREAM, "body", 0, 3, outline=0.4)
+    # a powder-dry coal bin and bellows by the kiln, grass
+    f.add(Geo().blob((40.0, -4.0, 3.0), (3.6, 3.0, 3.0), p=4.0), G_WALNUT, "body", 0, 3, outline=0.4)
+    f.add(Geo().blob((40.0, -4.0, 6.0), (3.0, 2.4, 1.0), p=2.4), G_DARK, "body", 0, 3, outline=0)
+    g = Geo()
+    for k, (x, y) in enumerate(((-38, -14), (22, -16), (44, 6), (-42, 8))):
+        for j in range(3):
+            a_ = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.4, y, 1.2), (x + j * 1.4 + 2.2 * math.sin(a_), y - 0.6, 5.0 + j % 2), 0.8, 0.45)
+    f.add(g, G_HAY, "body", 0, 3, outline=0.4)
+    # rubble
+    g = Geo()
+    for k in range(10):
+        rock(g, (-36 + k * 7.0, -2 + (k % 3) * 5, 2.2), (3.4, 2.4, 2.0), seed=280 + k, jag=0.08, p=3.6)
+    f.add(g, G_BRICK, "rubble")
+    f.add(Geo().blob((-16, 6, 2.6), (14, 7, 2.0), p=3.0), G_SLATE_DK, "rubble")
+    f.add(Geo().blob((-12, -12, 1.4), (4, 3, 0.8), p=3.0), None, "rubble", team=True)
+    f.add(Geo().capsule((2, -12, 2.4), (24, -10, 2.4), 2.2), G_STONE, "rubble")
+    scaffold(f, -40, 40, -16, 18, 52, wood=G_WOOD, rope=G_ROPE, levels=3)
+
+    # -- the great balance (work layer): a stone pillar with an iron crown stands; the beam tips on the "beam" pivot,
+    # its pans hang level on their own pivots ("panl", "panr") that the pose counter-turns
+    cx, cy, cz = BAL_C
+    g = Geo()
+    box(g, (cx, cy, 2.4), (4.6, 4.0, 2.4), p=4.0)
+    f.add(g, G_STONE_DK, "work", 0, WORK_FRAMES - 1)
+    f.add(Geo().lathe([(0.01, 0), (2.8, 0), (2.4, 2.0), (2.0, 26.0), (2.6, 28.0), (2.8, 30.4), (0.01, 30.6)],
+                      (cx, cy, 4.8), None, segs=18), G_STONE, "work", 0, WORK_FRAMES - 1)
+    f.add(Geo().blob((cx, cy, cz - 0.4), (1.8, 1.8, 1.4), p=3.0)
+          .capsule((cx, cy, cz + 0.8), (cx, cy, cz + 5.0), 0.7, 0.3), G_IRON, "work", 0, WORK_FRAMES - 1,
+          finish="metal", outline=0.4)
+    beam = f.pivot("work", "beam", (cx, cy, cz))
+    g = Geo()
+    g.capsule((cx - 13.0, cy - 0.6, cz), (cx + 13.0, cy - 0.6, cz), 1.0, 1.0)
+    g.blob((cx, cy - 0.6, cz + 0.6), (3.6, 1.2, 1.6), p=3.0, taper=(1.0, 0.6))
+    f.on(beam, g, G_BRASS, finish="metal", outline=0.5)
+    f.on(beam, Geo().sphere((cx - 13.6, cy - 0.6, cz), 1.2, cuts=2).sphere((cx + 13.6, cy - 0.6, cz), 1.2, cuts=2),
+         G_BRASS_HI, finish="metal", outline=0.4)
+    f.on(beam, Geo().capsule((cx, cy - 1.8, cz + 0.2), (cx, cy - 1.8, cz + 3.6), 0.5, 0.2), G_IRON, outline=0.3)
+    for name, s in (("panl", -1), ("panr", 1)):
+        hx = cx + s * 12.8
+        pr = f.rig.joint(name, beam, (hx, cy - 0.6, cz))
+        g = Geo()
+        for a in (0, 120, 240):
+            ar = math.radians(a)
+            g.capsule((hx, cy - 0.6, cz - 0.6), (hx + 4.4 * math.cos(ar), cy - 0.6 + 3.0 * math.sin(ar), cz - 14.0), 0.3)
+        f.on(name, g, G_IRON, outline=0.25)
+        f.on(name, Geo().lathe([(0.01, 0), (2.8, 0.2), (4.8, 1.4), (5.2, 2.2), (4.8, 2.4), (0.01, 1.2)],
+                               (hx, cy - 0.6, cz - 16.0), None, segs=20), G_BRASS, finish="metal", outline=0.45)
+        if s < 0:             # the gold being tried: an ingot
+            f.on(name, Geo().blob((hx, cy - 0.6, cz - 13.6), (2.4, 1.4, 0.9), p=4.0, taper=(1.0, 0.75)), GOLD,
+                 finish="metal", outline=0.4)
+        else:                 # the brass weights
+            g = Geo()
+            for k, (dx, h) in enumerate(((-1.6, 2.6), (1.4, 1.8))):
+                g.lathe([(0.01, 0), (1.2, 0), (1.2, h), (0.6, h + 0.4), (0.6, h + 0.9), (0.01, h + 1.0)],
+                        (hx + dx, cy - 0.6, cz - 14.4), None, segs=14)
+            f.on(name, g, G_BRASS_HI, finish="metal", outline=0.35)
+    # a team ribbon tied round the pillar's crown
+    f.add(Geo().blob((cx, cy, cz - 3.6), (2.6, 2.6, 1.0), p=3.0), None, "work", 0, WORK_FRAMES - 1, team=True,
+          outline=0.4)
+
+    # -- the idle loop: the fire in the furnace's arch, licking up, and a shimmer of heat over the mouth
+    for i in range(IDLE_FRAMES):
+        ph = 2 * math.pi * i / IDLE_FRAMES
+        g = Geo()
+        for k, dx in enumerate((-2.0, 0.0, 2.0)):
+            hh = 3.4 + 1.2 * math.sin(ph + k * 2.1)
+            g.blob((kx - 2.4 + dx, ky - 8.8, 4.4 + hh * 0.5), (1.3, 0.6, hh * 0.6), p=1.8, taper=(1.0, 0.25))
+        f.add(g, None, "idle", i, i, glow=G_FIRE, outline=0.3)
+        f.add(Geo().blob((kx - 2.4 + 0.5 * math.sin(ph), ky - 9.0, 5.0), (1.4, 0.5, 1.6 + 0.4 * math.cos(ph)), p=1.8),
+              None, "idle", i, i, glow=G_FIRE_CORE, outline=0)
+        g = Geo()
+        for k in range(2):
+            t = ((i / IDLE_FRAMES) + k * 0.5) % 1.0
+            g.sphere((kx - 2.4 + 1.6 * math.sin(ph + 2 * k), ky - 9.4, 12.0 + t * 8.0), 0.5 * (1 - t) + 0.2, cuts=1)
+        f.add(g, None, "idle", i, i, glow=G_COAL, outline=0)
+
+    # -- the heap: assayed ingots stacked crosswise on a walnut counting table (front left)
+    tx, ty = -30.0, -14.0
+    g = Geo()
+    box(g, (tx, ty, 7.4), (7.4, 4.0, 0.9), p=4.0)
+    f.add(g, G_WALNUT, "heap", 0, HEAP_FRAMES - 1)
+    g = Geo()
+    for dx in (-6.0, 6.0):
+        for dy in (-3.0, 3.0):
+            g.capsule((tx + dx, ty + dy, 0.4), (tx + dx * 0.9, ty + dy * 0.9, 6.6), 0.7)
+    f.add(g, G_WOOD_DK, "heap", 0, HEAP_FRAMES - 1, outline=0.4)
+    ing = []
+    for layer in range(4):
+        for k in range(3 if layer % 2 == 0 else 2):
+            if layer % 2 == 0:
+                ing.append(((tx - 3.4 + k * 3.4, ty, 9.2 + layer * 1.7), (1.3, 2.8, 0.8)))
+            else:
+                ing.append(((tx - 1.7 + k * 3.4, ty, 9.2 + layer * 1.7), (2.8, 1.3, 0.8)))
+    counts = [0, 2, 5, 8, 10]
+    for i in range(1, HEAP_FRAMES):
+        g = Geo()
+        for c, r in ing[:counts[i]]:
+            g.blob(c, r, p=4.0, taper=(1.0, 0.8))
+        if i >= 3:
+            for k in range(i - 2):
+                g.blob((tx + 10.0 + k * 3.0, ty - 3.0, 1.2), (2.6, 1.3, 0.8), p=4.0, taper=(1.0, 0.8),
+                       rot=(0, 0, 20 * k))
+        f.add(g, GOLD, "heap", i, i, finish="metal", outline=0.4)
+
+    # -- the shutter: a canvas hood over the balance, tied at the pillar
+    f.add(Geo().blob((cx, cy - 1.0, cz - 9.0), (15.0, 6.0, 11.0), p=2.6, taper=(1.0, 0.5)), "#DCD2BA", "shutter", 0, 0)
+    f.add(Geo().capsule((cx - 6.0, cy - 6.6, 20.0), (cx + 6.0, cy - 6.6, 20.6), 0.7), G_ROPE, "shutter", 0, 0,
+          outline=0.3)
+
+
+def _balance_work():
+    # rest level; the weights pull their side down step by step; the strike swings the gold side down hard
+    t = [0.0, -6.0, -12.0, -16.0, 14.0]
+    return [{"beam": {"r": v}, "panl": {"r": -v}, "panr": {"r": -v}} for v in t]
+
+
+ASSAY_HOUSE = make_mint(
+    "assay_house", "Assay House", "gunpowder", _assay_house, canvas=(300, 250), feet=(150, 216), height=88,
+    hit=(0, 30), material="stone", foot=30.0, work_poses=_balance_work(),
+    coin=(BAL_C[0] - 12.8, BAL_C[1] - 2.0, BAL_C[2] - 10.0), smoke=[(31.0, 8.0, 47.0)],
+    glow=((27.6, -2.8, 5.6), 7.0), yaw=-22.0)
+AH_KINDS = {G_BRICK: "ceramic", G_BRICK_DK: "ceramic", G_BRICK_LT: "ceramic", G_SLATE: "stone", G_SLATE_DK: "stone",
+            G_CREAM: "stone", G_STONE: "stone", G_STONE_DK: "stone", G_WALNUT: "wood", G_WOOD: "wood",
+            G_WOOD_DK: "wood", G_IRON: "iron", G_IRON_LT: "iron", G_BRASS: "bronze", G_BRASS_HI: "bronze",
+            G_EARTH: "leather", G_ROPE: "leather", G_DARK: "stone", G_GLASS: "glass", G_HAY: "fur",
+            "#DCD2BA": "cloth", GOLD: "gold", "team": "cloth"}
+LW.opt_in(ASSAY_HOUSE, AH_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE]
 
 
 # ================================================================================== the runner
