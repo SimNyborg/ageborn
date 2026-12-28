@@ -87,7 +87,8 @@ and 1280 x 720 for every changed screen; 844 x 390 and 1280 x 720 are unchanged 
 - Playwright, Chromium: `short-phones` (12), `ui-budget`, `overlap`, `simple-customize`, `simple-army`, `customize`,
   `army`, `forts` (445 passed); `darkMode`, `simple-home`, `simple-profile`, `simple-capsules`, `simple-result`,
   `flows`, `album`, `ux` (84 passed).
-- The whole vitest suite and `npm run build` before the final push (see the last section).
+- Before the push, after merging `origin/main-ipy06f`: typecheck, lint and `npm run build` clean; the whole vitest
+  suite 630 files, 12066 tests passed (3 skipped).
 
 ## Not done, and why
 
@@ -109,3 +110,5 @@ and 1280 x 720 for every changed screen; 844 x 390 and 1280 x 720 are unchanged 
 1. Army with two-line names and copies bars (above): which direction do you want for Army on phones?
 2. Is folding Customize's head band on short phones acceptable as the house pattern for other tab roots that need room
    later (Army already hides its title there)?
+
+READY FOR REVIEW 6423bfac (the work and the merge of origin/main-ipy06f; this report line is the commit on top)
