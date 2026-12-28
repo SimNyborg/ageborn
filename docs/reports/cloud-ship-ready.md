@@ -128,3 +128,5 @@ the founder e2e in Chromium as above (14 passed, one of them the expected phone 
    space is the genre's default. I left it, since the climb from sea to sky to space is our joke and the badge and
    frame are drawn for it; say if you want a pass on it (for example "Moon fleet", after the Cosmic cards).
 3. The two requests (welcome close button; the test allow-list) need their owners.
+
+READY FOR REVIEW 03eadd82aba84431446be8618813fac7b6f8ee57
