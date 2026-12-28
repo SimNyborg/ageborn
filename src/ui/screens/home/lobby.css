@@ -810,6 +810,31 @@
   font: 500 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
   animation: hub-plate-swap var(--ui-dur-small) var(--ui-ease-enter) both;
 }
+/* Item 61 review: the panel is the only list of modes, so on a phone in landscape all five rows fit without a
+   scroll down to 375 px of height (50 px rows, tighter headings). Below that the last row is cut, which shows that
+   the list scrolls. */
+@container ui-root (max-height: 420px) {
+  [data-testid='modes-sheet'] .ui-sheet__body {
+    padding-top: 4px;
+    padding-bottom: 2px;
+  }
+  [data-testid='modes-sheet'] .md-group {
+    margin: 2px 0 4px;
+    padding-top: 2px;
+  }
+  [data-testid='modes-sheet'] .md-list {
+    gap: 4px;
+  }
+  [data-testid='modes-sheet'] .md-card {
+    gap: 10px;
+    min-height: 50px;
+    padding-block: 3px;
+  }
+  [data-testid='modes-sheet'] .md-card__icon {
+    width: 40px;
+    height: 40px;
+  }
+}
 
 /* ---------------------------------------------------------------------------------------------- */
 /* The diorama's far side online (spec 1.6; MR-121, MR-122)                                        */

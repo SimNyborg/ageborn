@@ -55,6 +55,12 @@ for (const vp of VPS) {
       expect(r.chrome, r.chromeLabels.join(' | ')).toBeLessThanOrEqual(6);
       await expect(sheet.locator('.md-card')).toHaveCount(5);
       await expect(page.getByTestId('modes-all')).toHaveCount(0);
+      // All five rows are in view without a scroll (item 61 review), each a full-size target.
+      for (const card of await sheet.locator('.md-card').all()) {
+        const b = (await card.boundingBox())!;
+        expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+      }
     });
 
     test('the war length chip opens one small menu; Escape closes it and gives the focus back', async ({ page }) => {
@@ -90,6 +96,7 @@ test.describe('the Skirmish setup (item 61)', () => {
 
   // Replaces ui-budget's UA-01 rows for the old Mode select cards: every picker button of the setup can be hit.
   for (const vp of [
+    { name: '667x375', width: 667, height: 375 },
     { name: '844x390', width: 844, height: 390 },
     { name: '844x340', width: 844, height: 340 },
     { name: '800x360', width: 800, height: 360 },
@@ -98,19 +105,20 @@ test.describe('the Skirmish setup (item 61)', () => {
     test(`${vp.name}: every difficulty and length button can be hit, and Play is on screen`, async ({ page }) => {
       await open(page, vp, 'modeSelect/mid');
       const res = await page.evaluate(() => {
-        const out: { seg: string; text: string; hit: boolean; h: number }[] = [];
+        const out: { seg: string; text: string; hit: boolean; w: number; h: number }[] = [];
         for (const seg of ['skirmish-difficulty', 'skirmish-format']) {
           for (const b of document.querySelectorAll<HTMLElement>(`[data-testid="${seg}"] [role="radio"]`)) {
             b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             const r = b.getBoundingClientRect();
             const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            out.push({ seg, text: (b.textContent ?? '').trim(), hit: !!el && (el === b || b.contains(el)), h: b.offsetHeight });
+            out.push({ seg, text: (b.textContent ?? '').trim(), hit: !!el && (el === b || b.contains(el)), w: b.offsetWidth, h: b.offsetHeight });
           }
         }
         return out;
       });
       expect(res.length).toBeGreaterThanOrEqual(8);
-      expect(res.filter((x) => !x.hit || x.h < 44)).toEqual([]);
+      // Width as well as height (item 61 review: Easy and Hard were 30 px wide).
+      expect(res.filter((x) => !x.hit || x.h < 44 || x.w < 44)).toEqual([]);
       const play = (await page.getByTestId('skirmish-start').boundingBox())!;
       expect(play.y + play.height).toBeLessThanOrEqual(vp.height);
     });

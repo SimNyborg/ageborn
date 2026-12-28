@@ -9,7 +9,7 @@
  * | P1 Training | the onboarding General, AI | none | none |
  * | P2 Ladder, one length | online ranked play (owner decision 2026-10-07): a neutral silhouette, "Opponent · ● Online", "A player" | none | "Short War · 3 ages · up to 8½ min" |
  * | P3 Ladder, several lengths (every arena since 2026-10-03) | as P2 | the length chip ("Short War ▾"); its popover lists Short, Medium, Long and Last Base Standing in words | "3 ages · up to 8½ min · win +30 🏆" |
- * | P4 Last Base Standing | as P2 | as P3, the chip reads "No clock"; the rules open from the popover row's info button | "7 ages · no clock · win +48 🏆"; a first-time caption (queued behind a currency caption) |
+ * | P4 Last Base Standing | as P2 | as P3, the chip reads "Last Base Standing", the name its menu row uses; the rules open from the popover row's info button | "7 ages · no clock · win +48 🏆"; a first-time caption (queued behind a currency caption) |
  * | Ladder · vs AI (item 61) | the next AI General, AI chip and tier | as P3 | as P3 |
  * | Ladder searching and found | `ranked.tsx`: the radar and the time counting up, then the found player with the Player chip | the trophy window, then their trophies | a tip, then the length |
  * | P5 Quick Battle | the Quick General for the difficulty | the difficulty chip ("Normal ▾", five rows) | "Short War · 5 Amber per win" |
@@ -582,7 +582,7 @@ function LengthChip(p: { format: FormatId; onFormat(f: FormatId): void; onInfo()
     <ChoiceChip
       title={t('ui.home.lengthTitle')}
       value={p.format}
-      display={untimed(content, p.format) ? t('ui.hub.format.last') : formatName(content, t, p.format)}
+      display={formatName(content, t, p.format)}
       rows={rows}
       onPick={p.onFormat}
       onLocked={(f, el) => {

@@ -128,22 +128,51 @@
     font-size: 14px;
   }
 }
-/* The difficulty picker: five steps, wrapping 3 + 2. */
-.skirmish-diff {
-  width: 100%;
+/* The pickers fill the options column (item 61 review): every segment shares the width, at least 48 px, so Easy and
+   Hard are as easy to hit as Legendary. The label stays on the left while the five fit; below that it goes above. */
+.skirmish__row {
+  flex-wrap: nowrap;
 }
-.skirmish-diff .ui-seg__opt {
-  justify-content: center;
+.skirmish__label {
+  flex: none;
+  min-width: 76px;
+}
+.skirmish-diff,
+.skirmish__row > .ui-seg {
+  flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
-  padding-inline: 2px;
 }
-.skirmish__row--diff {
-  flex-wrap: wrap;
+.skirmish .ui-seg {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
 }
-.skirmish__row--diff .skirmish-diff {
-  flex: 1 1 320px;
+.skirmish .ui-seg__opt {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 48px;
+  padding-inline: 4px;
+  text-align: center;
 }
-.skirmish__row--diff .ui-seg {
-  flex-wrap: wrap;
+@container ui-root (max-width: 700px) {
+  .skirmish__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .skirmish-diff,
+  .skirmish__row > .ui-seg {
+    width: 100%;
+  }
+}
+/* A desktop: the medium size, so the setup reads as a page of its own, not a phone layout stretched out. */
+@container ui-root (min-height: 481px) {
+  .skirmish .ui-seg--sm .ui-seg__opt {
+    min-height: 52px;
+    font-size: 15px;
+  }
+  .skirmish__label {
+    min-width: 96px;
+    font-size: 17px;
+  }
 }

@@ -315,8 +315,9 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     // One short line (no layout jump) with the win chip, as the timed lengths have; the rest is in the info panel.
     expect(text(m.q('[data-testid="home-format-desc"] span')!)).toBe('7 ages · no clock');
     expect(text(m.q('[data-testid="home-format-win"]')!)).toBe('+48');
-    // The chip names it in words (item 61: no cracked-tower glyph); the rules open from its row in the popover.
-    expect(text(m.q('[data-testid="home-format"]')!)).toContain('No clock');
+    // The chip names it as its menu row does (item 61 review: one name for one choice); the rules open from that row.
+    expect(text(m.q('[data-testid="home-format"]')!)).toContain('Last Base Standing');
+    expect(text(m.q('[data-testid="home-format"]')!)).not.toContain('No clock');
     expect(m.q('[data-testid="home-last-info"]')).toBeNull();
     m.click('[data-testid="home-format"]');
     m.click('[data-testid="home-last-info"]');
