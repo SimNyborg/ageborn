@@ -348,7 +348,7 @@ def _mark_spots(rig):
     charger's headstall, and he already wears a cream sash, so the moving piece is the crimson aiguillette looping
     from his near shoulder."""
     rig.mark_spot_at("token", "karm_r", 3.0, 120.0, 11.0, 4, "gorget", team=True)
-    rig.mark_spot("crest", "hhead", (44.0, -2.0, 74.0), 20.0, 7, "hackle")
+    rig.mark_spot("crest", "hhead", (42.0, -2.0, 71.0), 20.0, 7, "hackle")
     rig.mark_spot_at("motion", "karm_r", -6.0, 124.0, 20.0, 10, "aiguillette", team=True, turn=-5, surface=False)
 
 

@@ -2094,12 +2094,6 @@ export class Brain {
     return 'fallback';
   }
 
-  /**
-   * Bait before the hit (item 15 4.8, V+). When the bot's best train is a big hitter (`bigHitter`) while enemy Draw troops
-   * are ready, it trains the bait first (`cutBaitSlot`, as the bait check picks it) and drops every big hitter's train
-   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitEnd`). Then it rests 6 s. An
-   * episode cut short by an urgent, siege, all-in or age-uncertain decision ends as `cut` (`endCutBait`).
-   */
   /** Ends a running bait episode without its own ending: an urgent, siege, all-in or age-uncertain decision cut it short. */
   private endCutBait(): void {
     if (this.cutBait === null) return;
@@ -2107,6 +2101,12 @@ export class Brain {
     this.cutBait = null;
   }
 
+  /**
+   * Bait before the hit (item 15 4.8, V+). When the bot's best train is a big hitter (`bigHitter`) while enemy Draw troops
+   * are ready, it trains the bait first (`cutBaitSlot`, as the bait check picks it) and drops every big hitter's train
+   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitEnd`). Then it rests 6 s. An
+   * episode cut short by an urgent, siege, all-in or age-uncertain decision ends as `cut` (`endCutBait`).
+   */
   private cutBaitTrains(v: View, cand: Scored[], add: (a: BotAction, score: number) => void, popCap: number): void {
     const book = this.cfg.book;
     const end = this.cutBait ? cutBaitEnd(this.cutBait, v.foes, v.now) : null;

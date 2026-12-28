@@ -150,7 +150,7 @@ def _mark_spots(rig):
     horn."""
     rig.mark_spot_at("token", "torso", -9.0, 25.5, 7.5, 4, "stripes", team=True)
     rig.mark_spot("crest", "head", (2.0, 0.0, 61.5), 15.0, 7, "crescent", layer="behind")
-    rig.mark_spot("motion", "head", (-5.0, 0.0, 63.0), 20.0, 10, "tassel", turn=-25)
+    rig.mark_spot("motion", "head", (-3.0, 0.0, 60.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):

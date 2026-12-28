@@ -1848,3 +1848,69 @@ Review verdict, copied here. Part 1 is merged into main-ipy06f; part 2 is review
 
 ### Next step
 Merge origin/merge15 5e188f31 into main now: it merges cleanly onto 2b943a5a and live play is unchanged. Then send part 2 to the builder with the rulings above. Part 2 is reviewed as its own push, with part 3's checks run against main as it is then.
+
+## merge15 push 39 part 2 (08655c3a, report 5eec15f1): PASS, merged (orchestrator, 2026-12-28)
+
+Review verdict (local workflow, three reviewers and a verdict): PASS. Part 2 merged into main-ipy06f together with A2.7 (the reach retarget), which landed on main-ipy06f in the same batch. The full verdict is copied below.
+
+## Push 39 part 2 (08655c3a): PASS
+
+**Summary.** Part 2 is mergeable into main as it stands (origin/merge15 5eec15f1; the head adds only the report to code at 08655c3a). Live play does not move:
+- **Trial merge:** clean onto origin/main-ipy06f c7d51475. Main's 5 new commits are motion-b45 art and visuals, with no shared files.
+- **Gates:** both tsc configs 0, and eslint 0/0 on the 5 changed .ts files. vitest: 3,225 passed, 1 conditional skip, 0 failed. The e2e determinism spec passes in Chromium.
+- **Live parity:** goldens 01-18 and sig3c-first-cut are blob-identical, SIM_VERSION is 10.0.0, and the 7 non-Samurai pins are unchanged. The AI-vs-AI batch matches 116 of 116 matches on winner, ticks, sim hash, commands and events; it includes Full War with 38 Paratroopers and 7 Warp Strike casts.
+- **sh2/sh3 re-pins:** they move only because of the Teppo Gunner's and Banner Taker's table numbers. Putting main's table back restores the old hashes.
+- **Part 1 rulings:** nits 9, 10 and 11 are done, and the nit-10 test turns red when the strip is reverted. G4 Stirrup Spear × Banner Taker (0.911) and Lineage Reciter × Banner Taker (0.908) are under 0.92. Every mutation turns red, and "not fired" reads in all 8 cells.
+- **The four open questions** (Teppo off its template, Bearer pair, Steward row, Field slot) came back with measured numbers, as part 1 allowed. They are answered below.
+- **Reruns:** the rerun reproduced every number it tested, except one sample label (finding 2).
+
+### Findings
+1. **Question numbering.** The decisions entry numbers the questions 1-3 (Bearer, Steward, Field). The report numbers them 1-4 with the Teppo first. Why it matters: "question 1" now means two different things. Fix: the file is append-only, so the next decisions entry states the mapping once (decisions 1-3 = report 2-4) and uses the report's 1-4 from then on.
+2. **Sample label.** The report's G2 row says Rice Steward ← Pot Lobber front is "30.4% at 20 seeds". At 20 seeds it is 30.5% (3,054 bp); 30.4% is the 5-seed reading. Why it matters: the label is wrong, but the row fails either way. Fix: correct the report, and note it in the next decisions entry.
+3. **The Teppo's 250 HP passes by one HP, and this is not written down.** 248 HP fails (41.3% [35.2, 47.6]); 249 HP passes and reads exactly like 250. Four L7 Stirrup Spear hits deal 32,240 centi-HP = 248 × 1.30. Why it matters: the equal-level lane gate cannot see a Spear one card level up, or one under War Cry, killing in four hits again. Fix: write the breakpoint into the next decisions entry and into item15 1.2's Teppo row, which also restates the template (finding 3 under the rulings). Add a lane row with the Heavy side one card level up to the pass after A2.7.
+4. **Untested claims (info).** These were not rerun: Teppo 200/220/280 HP, Rice Porter 100 HP, and "Pot Lobber 38 + Porter 114". They only support options that were turned down, so the verdict does not depend on them.
+5. **Known open release-gate failures (not new; `SHOGUN_LIVE` is false):**
+   - G4: Foot Samurai × Bamboo Bearer 0.944, the age's only G4 failure.
+   - G2: Rice Steward ← Pot Lobber, and Castle Lord ← Gate Mallet.
+   - G3: the Pike Pair.
+   - G7: Field (War Fan +28.4 [24.4, 32.4]; First Arrows +6.5 [1.8, 11.2]) and Home (Flooded Paddies +11.9 [7.4, 16.3]).
+   - All of these block the switch-on, not this merge. List them in "What remains".
+
+### Rulings on the four questions
+1. **Teppo Gunner: 250 HP stands, and the lane gate does not change.** Item15 1.2 restates its template as the line of starter ranged Anti-heavies: the Harpoon Gunner, the Bazooka Trooper and the Grenadier, scaled to P 1.57, come to about 212-232 HP and 26-34 damage per second. The Wall Gunner is not the reference. The Teppo at 250 HP and 27.5 damage per second is on that line, and the template loses every mono Anti-heavy match (0.0% [0.0, 1.6]). Both reviews agree that 250 sits on the four-hit breakpoint. I decide now so it is not reargued later: if the level-up row after A2.7 drops the Anti-heavy row below 70%, raise the Teppo to 262 HP. 262 keeps five hits against a Spear one level up at every level. Changing it now would only mean re-pinning twice before A2.7 moves the lane anyway. Watch the Wall Gunner's w2.shogun G1 row.
+2. **Foot Samurai × Bamboo Bearer 0.944: report it now and fix it after A2.7, on the Bearer only.** The fix gives the Bearer more HP and less damage. Its cost (50) and reach (18) stay the same, and the Foot Samurai never changes. A2.7 regenerates the matrix, which may move r below 0.92 on its own, and the Bearer is the cut's bait. Tuning it blind now would cost two matrix regenerations.
+3. **Rice Steward: drop the Pot Lobber from his named counters (way out (a)), and name the Banner Taker (70.4) as the third.** The reviews disagree on (b). The numbers reviewer shows that (b) passes G2 as coded: the cell reads 86.5, and the tool skips `front` once the matrix passes. I still reject (b), for two reasons:
+   - The lane reads 32.8%, so the card would promise players something false.
+   - Its side costs are measured: G4 Foot Samurai × Bamboo Bearer worsens from 0.944 to 0.960, the Whistle Archer's cell falls to 60.5, and a 75-gold Common beats the Gate Mallet and the Banner Taker.
+
+   The G2 gate stays as coded; this ruling does not make `front` binding. I name a third counter, which the design judge left optional, because 4.1's three-name rule exists for exactly this case. Without it, the War Kite (85.1) would be the only matrix pass, since the Far Shot passes only in `front` (51.0 in the matrix). The copy names the cards only, without the back-banner line. Rewrite 4.1's row, 4.6's Summon row and the no-dominant-plan line ("mono summons to fire and long arcs").
+4. **G7 Field slot: hold, change nothing now, and run the diagnostics after A2.7.** The numbers confirm that every option as framed fails:
+   - The War Fan reads +5.9 [4.4, 7.4] even at the ladder end, so a nerf still fails.
+   - An empty-slot yardstick is the same measurement under another name: Reed Beds reads +0.7 against an empty slot.
+
+   The War Fan's value lies in its knockback, which is exactly what A2.7 fixes. Reed Beds is the Field power in 7 of the 9 Generals' Samurai plans, so the bot's use of it matters too. If Reed Beds still reads as an empty slot after A2.7, fix Reed Beds: first the bot's cast rule, then its landing point. Rerun G8 after each step. Do not change the War Fan or the gate.
+
+### Next step
+- **Merge now:** origin/merge15 5eec15f1 into main. It merges cleanly onto c7d51475, and live play is byte-identical.
+- **Push 40, small and needing no A2.7:**
+  - Ruling 3's content and copy: Samurai named counters, `content.en.json`'s "weak" string, item15 4.1/4.6.
+  - Ruling 1's 1.2 row with the breakpoint.
+  - Findings 1-3 in a new decisions entry.
+  - Re-pin sh2/sh3 and give the reason. The AI reads named counters (`src/ai/balls.ts:209`, `src/ai/signatures.ts:252`), so show again that the 7 non-Samurai pins, goldens 01-18, sig3c and SIM_VERSION 10.0.0 are unchanged. Also rerun a non-Samurai Short/Standard/Full War parity batch. Any change there is a FIX.
+- **Waits for A2.7 on merge15, in this order:**
+  1. Regenerate the matrix with the re-duel proof.
+  2. Lane rows, plus the level-up row (with the 262 HP rule).
+  3. The G7 diagnostics at 2,000 matches each: the War Fan, Reed Beds and an empty slot; the War Fan with `draw.off`; Knights' Charge against an empty slot in Medieval; Paratroopers against an empty slot in Modern. Then the Reed Beds decision.
+  4. Lane rows again.
+  5. The Bearer for G4, plus its bait-check, cover/formation/draw_hold, G6 and G2 rows.
+  6. G2, including the Steward rows, and G3.
+  7. The cut-bait gain bar and the firing and strength rows.
+  8. The snare family question for the Home slot (Flooded Paddies, Caltrops).
+
+  `SHOGUN_LIVE` stays false until all of these pass.
+
+### Orchestrator's note on A2.7
+A2.7 (SIM_VERSION 10.1.0, `battle.reachRetarget`) is now on main-ipy06f. Merge main-ipy06f into merge15 first for push 40: the live and drop pins moved with it (A2.7 re-pinned the five live/drop hashes; the orchestrator re-pinned the drop 3, merged drop 3 and the two Samurai builds in src/content/test/shogun.test.ts at the merge; see that file's comments). Then follow "Next step" above: push 40 (ruling 3's content and copy, ruling 1's 1.2 row with the 249/250 HP breakpoint, findings 1-3 in a new decisions entry, sh2/sh3 re-pins with the reason, the non-Samurai parity proof), and after it the A2.7-dependent list in its order. End each push's report with READY FOR REVIEW <commit>.
+
+### Orchestrator's merge note
+At the merge the two builds with the age moved again, because part 2's Teppo Gunner and Banner Taker numbers now sit on top of A2.7: `contentFor({ signatures: 2, shogun: true })` is `7c714c7a` and `contentFor({ signatures: 3, shogun: true })` is `dcb51c1a` (your branch had `e6f8a39a` and `e7b8abba` before A2.7). Drop 3 and merged drop 3 keep the A2.7 values (`b3a996a0`, `3801d534`). The comment in `src/content/test/shogun.test.ts` says so. Two tests also follow A2.7 (decisions.md, "Orchestrator, 2026-12-28: two tests follow A2.7 at the merge"): the upgrade-paths overlay pin, and the sticky-target hole test in `tools/test/shogunFirstCut.test.ts`, which now runs both with and without `battle.reachRetarget` (with A2.7 on, seeds 1-4 show no idle at all). Read that test before you rerun the bait-arm diagnostics.

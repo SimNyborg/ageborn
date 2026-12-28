@@ -64,12 +64,14 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     expect(merged2.hash).toBe('5bda8648');
     expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('05fd3905');
     // the drop 3 and merged drop 3 builds, and the builds with the age (push 36's review, ruling 4), re-pinned at the
-    // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the content hash
+    // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the two builds with the age
+    // moved again with merge15 push 39 part 2's Teppo Gunner and Banner Taker numbers (on its own branch, before
+    // A2.7: e6f8a39a, e7b8abba; with both: 7c714c7a, dcb51c1a); the content hash
     // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
     expect(contentFor({ signatures: 3 }).hash).toBe('b3a996a0');
     expect(contentFor({ signatures: 3, merge15: true }).hash).toBe('3801d534');
-    expect(s2.hash).toBe('331c254c');
-    expect(s3.hash).toBe('3c8e00dc');
+    expect(s2.hash).toBe('7c714c7a');
+    expect(s3.hash).toBe('dcb51c1a');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 
@@ -182,9 +184,9 @@ describe('the roster (3.1-3.5)', () => {
     expect(s2.forts['earthen_wall']?.source).toBe('starter');
   });
 
-  it('pins the tuned Teppo Gunner (above its template since phase 4e), its pierce and the levy (1.2, 3.1)', () => {
+  it('pins the tuned Teppo Gunner (above its template since phase 4e; 250 HP since its second pass), its pierce and the levy (1.2, 3.1)', () => {
     expect(unit('teppo_gunner').attacks[0]).toMatchObject({ damage: 55, intervalMs: 2000, range: 200, pierce: { count: 2, length: 60 }, hitsAir: true, priority: 'armored' });
-    expect(unit('teppo_gunner').hp).toBe(280);
+    expect(unit('teppo_gunner').hp).toBe(250);
     expect(unit('rice_porter')).toMatchObject({ hidden: true, summon: true, cost: 0, hp: 120 });
     const levy = s2.units['ashigaru_levy'];
     expect(levy?.levy).toBe(true);
@@ -195,6 +197,11 @@ describe('the roster (3.1-3.5)', () => {
   it('fills A5.7\'s Field with an assault and a precision tool: the War Fan charges, Morning Fog suppresses (ruling on push 28)', () => {
     expect(s2.powers['war_fan']).toMatchObject({ family: 'charge', reach: 'front', effect: { kind: 'stampede', runners: 3, damage: 100, maxHitsPerEnemy: 2 } });
     expect(s2.powers['morning_fog']).toMatchObject({ family: 'suppress', reach: 'front', effect: { kind: 'suppress', durationMs: 5000 } });
+  });
+
+  it('pins the Banner Taker of 4e\'s second pass: cleave 3, 72 per 1.9 s, 1,500 HP (G4 against the Stirrup Spear and the Lineage Reciter)', () => {
+    expect(unit('banner_taker').attacks[0]).toMatchObject({ damage: 72, intervalMs: 1900, cleave: { count: 3, reach: 35 } });
+    expect(unit('banner_taker').hp).toBe(1500);
   });
 
   it('names the counters the rulings on push 28 chose: what beats the Foot Samurai, and the Pike Pair\'s from afar', () => {

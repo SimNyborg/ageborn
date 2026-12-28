@@ -310,3 +310,11 @@ Cosmic.
 REV-MOTION's verdict (docs/reviews/motion-b45.md on origin/rev-motion): PASS. Merged into main-ipy06f after motion-lib push 21; the generated lists merged cleanly. Gates on the merge: typecheck clean; vitest src/visuals src/render tests/integrity 5676 passed; art/blender/check_timing.mjs: timing unchanged (168 units), impact steps agree in 900 sheets. Nits for push C or later: (1) a scenario with the Bulldozer killed by infantry to show the nose-down sag; (2) the Combat Medic's helmet tip larger (about 25 degrees on keys 2-3) or an earlier lift; (3) the Herald's die_05 horn bell clipped by the canvas bottom when the Herald is next rendered.
 
 Go on with push C (the ten level marks, then the Stone level marks switch-on) as your brief says.
+
+## R5-MARKS push C (f0db059a, report 0cec71cc): PASS, merged
+
+REV-MOTION's verdict (docs/reviews/motion-b45.md on origin/rev-motion, 5d9dc1f1): PASS, no nits. Every level mark sits on its troop at game scale on both sides at 844x390 and 1280x720; the Bronze Colossus's ribbons at 1.53 lu on two die frames are accepted. Merged into main-ipy06f after A2.7 and merge15 push 39 part 2; the merge was clean.
+
+The level-marks switch-on is the owner's call: `LEVEL_MARKS_LIVE` is one switch for all six ages, so the orchestrator takes it to the owner with the review's game-scale shots. Do not flip it. Your brief's pushes are done.
+
+DONE motion-b45
