@@ -26,24 +26,52 @@ async function veteranHome(page: Page): Promise<void> {
   await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
 }
 
-/** Home's Modes panel, then "All options" for the full Mode select (ui-plan 4.1). */
-async function modeSelect(page: Page): Promise<void> {
+/** Home's Modes panel, then a row: every row is one tap that selects its mode (item 61; no "All options"). */
+async function pickMode(page: Page, id: string): Promise<void> {
   await page.getByTestId('home-modes').click();
-  await page.getByTestId('modes-all').click();
+  await page.getByTestId(`mode-${id}`).click();
+  await expect(page.getByTestId('modes-sheet')).toHaveCount(0);
+}
+
+/**
+ * Opens the newest replay from Profile › Last matches, its one home since item 61 (Watch replay left the Result):
+ * Home, the profile, then the newest match row's replay (the row itself once it is the button, item 61 P3a).
+ */
+async function watchLatestReplay(page: Page): Promise<void> {
+  await page.getByTestId('result-home').click();
+  await page.getByTestId('home-profile').first().click();
+  const play = page.locator('[data-testid^="replay-"]');
+  if ((await play.count()) > 0) await play.first().click();
+  else await page.locator('[data-testid^="history-"]').first().click();
+}
+
+/** The replay's Back returns to Profile, where it was opened; Profile's Back then goes Home. */
+async function leaveReplayToHome(page: Page): Promise<void> {
+  await expect(page.locator('[data-screen="profile"]')).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId('back').click();
+  await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
 }
 
 test.describe('modes and replays', () => {
-  test('ladder with the format picker vs an AI, then its replay', async ({ page }) => {
+  test('Ladder · vs AI with the war length chip, no search, then its replay', async ({ page }) => {
     test.setTimeout(180_000);
     const problems = watchPage(page);
     await veteranHome(page);
-    await modeSelect(page);
-    // Arena 3: the format picker offers every ladder length (A6.3, A2.10: Short, Medium, Long, Last Base Standing).
-    const picker = page.getByTestId('ladder-format');
-    await expect(picker.getByRole('radio')).toHaveCount(4);
-    await picker.getByRole('radio').first().click();
-    await page.getByTestId('ladder-start').click();
-    // VS: the opponent is an AI General (A7.1).
+    await pickMode(page, 'ladderAi');
+    // Item 61: the Ladder against a labelled AI General, shown on the plate before Battle.
+    const plate = page.getByTestId('home-opponent');
+    await expect(plate).toHaveAttribute('data-state', /^ladderAi/);
+    await expect(plate.getByTestId('ai-badge')).toBeVisible();
+    await expect(page.getByTestId('home-modes')).toContainText('vs AI');
+    // Arena 3: the length chip's menu offers every ladder length (A6.3, A2.10: Short, Medium, Long, Last Base Standing).
+    await page.getByTestId('home-format').click();
+    const menu = page.getByTestId('home-format-menu');
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(4);
+    await menu.getByRole('menuitemradio').first().click();
+    await expect(menu).toHaveCount(0);
+    await page.getByTestId('play').click();
+    // No search: straight to VS, where the opponent is an AI General (A7.1).
+    await expect(plate).not.toHaveAttribute('data-state', 'ranked-search');
     await expect(page.getByTestId('vs-foe').getByTestId('ai-badge')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('battle')).toBeVisible({ timeout: 30_000 });
     await expect
@@ -55,8 +83,9 @@ test.describe('modes and replays', () => {
         { timeout: 90_000, intervals: [250] },
       )
       .toBeGreaterThan(0);
-    // The result names the AI opponent and offers the replay of this match (ring of 20).
-    await page.getByTestId('result-replay').click();
+    // The Result offers no replay (item 61); Profile › Last matches holds this match's (ring of 20).
+    await expect(page.getByTestId('result-replay')).toHaveCount(0);
+    await watchLatestReplay(page);
     await expect(page.getByTestId('replay')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('replay-badge')).toBeVisible();
     const t0 = await page.getByTestId('replay-time').textContent();
@@ -67,7 +96,7 @@ test.describe('modes and replays', () => {
     await expect.poll(() => page.getByTestId('replay-time').textContent(), { timeout: 15_000 }).not.toBe(t0);
     await page.keyboard.press('Shift');
     await page.getByTestId('replay-back').click({ force: true });
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
+    await leaveReplayToHome(page);
     expect(problems.errors).toEqual([]);
   });
 
@@ -171,15 +200,15 @@ test.describe('modes and replays', () => {
     await expect(vs.getByTestId('player-chip')).toBeVisible();
     await expect(vs.getByTestId('ai-badge')).toHaveCount(0);
 
-    // The replay keeps the player's name and no AI chip.
-    await page.getByTestId('result-replay').click();
+    // The replay (from Profile › Last matches, item 61) keeps the player's name and no AI chip.
+    await watchLatestReplay(page);
     await expect(page.getByTestId('replay')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.ab-replay-foe')).toHaveText(name);
     await expect(page.locator('.ab-replay-ai')).toHaveCount(0);
     await expect(page.getByTestId('hud-ai-chip')).toHaveCount(0);
     await page.keyboard.press('Shift');
     await page.getByTestId('replay-back').click({ force: true });
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
+    await leaveReplayToHome(page);
     expect(problems.errors).toEqual([]);
   });
 
@@ -187,12 +216,34 @@ test.describe('modes and replays', () => {
     const problems = watchPage(page);
     await veteranHome(page);
     await expect(page.getByTestId('home-modes')).toContainText('Ranked');
+    // Item 61: the panel lists the five modes as plain rows, with no All options and no side buttons.
     await page.getByTestId('home-modes').click();
+    const rows = page.getByTestId('modes-sheet').locator('.md-card');
+    await expect(rows).toHaveCount(5);
+    await expect(page.getByTestId('modes-all')).toHaveCount(0);
     await page.getByTestId('mode-quick').click();
     await expect(page.getByTestId('modes-sheet')).toHaveCount(0);
     await expect(page.getByTestId('home-modes')).toContainText('Quick');
     await expect(page.getByTestId('home-opponent').getByTestId('ai-badge')).toBeVisible();
+    // The difficulty is one chip with a small menu.
+    await page.getByTestId('home-difficulty').click();
+    await expect(page.getByTestId('home-difficulty-menu').getByRole('menuitemradio')).toHaveCount(5);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('home-difficulty-menu')).toHaveCount(0);
     await page.getByTestId('play').click();
+    await expect(page.getByTestId('vs-foe').getByTestId('ai-badge')).toBeVisible({ timeout: 10_000 });
+    expect(problems.errors).toEqual([]);
+  });
+
+  test('Skirmish: the first tap opens its setup, Play starts it vs an AI; afterwards Home keeps it selected', async ({ page }) => {
+    const problems = watchPage(page);
+    await veteranHome(page);
+    await page.getByTestId('home-modes').click();
+    await page.getByTestId('mode-skirmish').click();
+    await expect(page.getByTestId('skirmish-setup')).toBeVisible();
+    await expect(page.getByTestId('skirmish-difficulty')).toBeVisible();
+    await expect(page.getByTestId('skirmish-format')).toBeVisible();
+    await page.getByTestId('skirmish-start').click();
     await expect(page.getByTestId('vs-foe').getByTestId('ai-badge')).toBeVisible({ timeout: 10_000 });
     expect(problems.errors).toEqual([]);
   });
@@ -200,19 +251,18 @@ test.describe('modes and replays', () => {
   test('the Conquest board lists AI Generals', async ({ page }) => {
     test.skip(CONQUEST_FOLD_LIVE, 'Conquest is folded into the War Path (item 55 design-8)');
     await veteranHome(page);
-    await modeSelect(page);
-    await page.getByTestId('conquest-open').click();
+    await page.getByTestId('home-modes').click();
+    await page.getByTestId('mode-conquest').click();
     await expect(page.getByTestId('cq-board')).toBeVisible();
     await expect(page.getByTestId('cq-gen-pip')).toBeVisible();
     expect(await page.getByTestId('cq-board').getByTestId('ai-badge').count()).toBeGreaterThan(0);
   });
 
-  test('Conquest folded into the War Path: Mode select has no Conquest card', async ({ page }) => {
+  test('Conquest folded into the War Path: the Modes panel has no Conquest row', async ({ page }) => {
     test.skip(!CONQUEST_FOLD_LIVE, 'the switch is off');
     await veteranHome(page);
-    await modeSelect(page);
-    await expect(page.getByTestId('skirmish-open')).toBeVisible();
+    await page.getByTestId('home-modes').click();
+    await expect(page.getByTestId('mode-skirmish')).toBeVisible();
     await expect(page.getByTestId('mode-conquest')).toHaveCount(0);
-    await expect(page.getByTestId('conquest-open')).toHaveCount(0);
   });
 });

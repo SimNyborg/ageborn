@@ -91,7 +91,7 @@ async function openCapsule(page: Page): Promise<void> {
 }
 
 test.describe('first session (A8)', () => {
-  test('Battle → match 1 → capsule 1 → the hub (Army) → match 2 → capsule 2 → forced upgrade → the Ladder hub (Capsules, crate, Campaign)', async ({ page }) => {
+  test('Battle → match 1 → capsule 1 → the hub (Army) → match 2 → capsule 2 → forced upgrade → the Ladder hub (Capsules, crate), then the War Path card next visit', async ({ page }) => {
     requireFlow('home');
     // 5.7 min in CI's WebKit on 2026-10-24, so the two longer reward waits (above) get room; two slow battles on a slow
     // runner (each fails only when it stops moving, see `playToResult`) get 15 minutes in all
@@ -174,11 +174,12 @@ test.describe('first session (A8)', () => {
         throw new Error(`the forced upgrade stayed open after Continue: ${JSON.stringify(state)}`, { cause: e });
       });
 
-    // Home: the onboarding is over, so the hub is the Ladder now (trophies, the Campaign card), and
-    // the second win opens the Capsules tab, where the training match's Wardrobe Crate waits.
+    // Home: the onboarding is over, so the hub is the Ladder now (trophies), and the second win opens the
+    // Capsules tab, where the training match's Wardrobe Crate waits. Item 61: one new thing per visit, so the
+    // Ladder has this visit alone; the War Path card gets its own moment on the next one (after the reload).
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('home-trophies')).toBeVisible();
-    await expect(page.getByTestId('home-campaign')).toBeVisible();
+    await expect(page.getByTestId('home-campaign')).toHaveCount(0);
     await page.getByTestId('tab-capsules').click();
     // The drums idle-bob (life), so the click does not wait for a still frame.
     await page.getByTestId('capsules-tab').locator('[data-testid^=crate-]').first().click({ force: true });
@@ -187,10 +188,11 @@ test.describe('first session (A8)', () => {
     await page.getByTestId('capsule-done').click();
     await expect(page.getByTestId('capsule-screen')).toHaveCount(0);
 
-    // A reload stays on Home (the step, the stars and the upgrade are saved); the two onboarding
-    // matches show as beaten War Path levels on the campaign map.
+    // A reload stays on Home (the step, the stars and the upgrade are saved), and this visit is the War Path
+    // card's moment; the two onboarding matches show as beaten War Path levels on the campaign map.
     await page.reload();
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('home-campaign')).toBeVisible();
     await page.getByTestId('home-campaign').click();
     await expect(page.getByTestId('wp-node-wp.stone.l02')).toHaveAttribute('data-state', 'beaten');
     await expect(page.getByTestId('wp-play')).toHaveText(/level 3/i);

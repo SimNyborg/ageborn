@@ -7677,6 +7677,93 @@ death-fling fix and motion-lib push 20) was merged first.
   640 px instead of 700, so 667x375 keeps Sound and Game side by side.
 - The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
   locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
+## Item 61: Customize in four groups (I61-P6, 2026-12-27)
+
+- **Groups and segments.** Customize's eight tabs become four groups: General, Troops, Battlefield (Bases, Backdrops,
+  Flags, Decorations) and Emotes (Emotes, Quotes). The segments use the existing pill `Tabs`, not `Segmented`, because
+  the NEW dot (a tab badge) and a test id per option are needed and `Segmented` has neither. The map lives in
+  `customize/groups.ts`; the router's `CustomizeTab` ids are unchanged, so every deep link lands on its segment.
+- **Where the segment row sits.** First built as a full-width row under the group tabs, it pushed the preview stage and
+  the emote wheel under the tab bar at 844 x 390. It now heads the list column (`MockLayout`, through
+  `SegmentContext`), so the preview keeps the height it had; only the list column is 56 px shorter, and it already
+  scrolled in Backdrops, Emotes and Quotes. Under 760 px the segments drop their icons and keep their words, so all
+  four fit at 667 px.
+- **Which segment opens.** A group opens on the segment it showed last on this visit, else on the first segment with
+  NEW items (so a dot leads to its item in one tap), else on its first.
+- **General.** Part tabs are compact (icon over a 12 px label) in a strip with edge fades like the shared `Tabs`; the
+  selected tab of a deep link ("Banner & title") scrolls into view. Undo shows only after a change. Shuffle shows its
+  word, icon over label, so it stays clear of the portrait frame at 844 and 667 px.
+- **Round 1: the age row in Bases and Backdrops became a chip.** Review round 1 asked for those two segments under
+  the cap with their first card row clear of the tab bar. The age is now one chip on the heading line (glyph, name,
+  caret) that opens a `Sheet` with one row per age; the repeated "Base skin · Age" heading went, Backdrops keeps
+  "Scene" before the chip. Chrome 14 at 844 x 390 (15 with the live stage's damage toggle, accepted by the lead), was
+  21. A stepper was rejected (up to seven taps to Cosmic). The chip's line takes the chip's visible height only (its
+  44 px hit area reaches into the gaps), and phones 380 px tall and less get a tighter panel and flatter card windows,
+  so the first row ends above the tab bar at 844 x 390, 800 x 360 and 667 x 375.
+- **Round 1: the segment row is rendered once.** Remounting the row with each segment dropped keyboard focus to the
+  body. The screen now owns one node (`groups.ts` `SegmentContext`) that it renders into with `createPortal`; the
+  segment's `MockLayout` hosts that node at the head of its list column and wraps the list in its own tabpanel
+  (`#cust-seg-panel`, labelled by the segment tab). Focus is put back on the new segment tab after a keyboard change.
+- **Round 1: which segment opens.** The last segment is kept for the session (module state in `groups.ts`), not only
+  for one visit, and a segment with NEW items now wins over it, so a dot always leads to its item in one tap.
+- **Round 1: General's part tabs all show.** Tabs share the strip width (`container-type: inline-size`, 46-72 px
+  each) so the seven parts fit at 844, 800 and 667 px with the eighth peeking; a mouse reaches the rest by wheel or a
+  thin scrollbar (`pointer: fine`), and the selected tab scrolls into view. Undo and Shuffle are both small
+  secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
+  with exporting the strip's fade from `Tabs`).
+
+## Item 61 P2: Home, the modes and the navigation (ITEM61-P2, 2026-12-27)
+
+- **One choice chip per plate.** The length segments (Ladder), Quick Battle's difficulty stepper and Daily's tier
+  segments are each one `ChoiceChip` (`home/plate.tsx`): a 44 px button with the current value and a caret that opens a
+  small menu beside it (left of the plate when there is room, else above or below, clamped to the window). Rows are
+  `menuitemradio` with a check, the option's detail line and a padlock for a locked one; arrows move, Escape closes and
+  gives the focus back, a pick plays the toggle sound. The chip reads the option's name ("Short War", "Normal"), not
+  "Normal IV": the tier already sits on the opponent row above it. `ui.home.lengthChip` was not added: the chip shows
+  the format's name, and `ui.home.choiceChip` ("{title}: {value}. Change") is its label for screen readers. Below 340
+  px of height the chip takes the same step down as the rows it replaced (38 px, 36 below 300), as item 43 needs.
+- **Ladder · vs AI** is a fifth `HomeMode` (`ladderAi`), stored in the existing `ui-homeMode.<id>` flags, so the save
+  does not change. Its request is the Ladder's without `online`; the plate shows `previewOpponent(format)`, which is the
+  General `prepareMatch` picks, so the plate never promises one opponent and plays another.
+- **The Modes panel only selects.** No "All options", no "Set up" and no "Open board" side buttons. Skirmish's row
+  opens the setup on its first tap (nothing to select yet); afterwards it selects, and the plate's Change opens the
+  setup. `modeSelect` is the Skirmish setup alone (no mode cards; `ModeArt.tsx` and the card CSS are deleted). The setup
+  dropped its speed row: the match uses `settings.defaultSpeed`. Its chrome count is measured on the setup's own root,
+  so Play (in the action bar) is not part of it.
+- **One unlock per visit.** The War Path card moved to its own moment right after the Ladder (`UNLOCK_ORDER`:
+  army, ladder, campaign, capsules, …), and the "also" pointer that showed it on the Ladder's visit is gone. The card
+  shows when it is the visit's moment, once its flag is set, or when nothing else is pending (old saves).
+- **No capsule slots on Home.** The Capsules tab's ready badge and the Result's open button are the ways in.
+- **The deck hint** shows on the first three visits (`ui-seen.decks.v1..v3`) and then rests, unless a deck tap ends it
+  sooner (`ui-seen.decks`, as before). The visits count across Home and Army, since both show the same hint.
+- **Locked tab progress.** `NavTab.wins` makes the next locked tab read "2/4 wins"; the shell has to pass it
+  (`docs/requests/i61-p2-shell-wins.md`), until then the tag reads "4 wins" as before.
+- **Router.** Tapping the active tab after a jump that landed as its only entry now returns it to its root (the Step 0
+  note): the jump's origin no longer keeps a Back on what looks like the root.
+
+## Item 61 P3b: the Result asks "what next?" once (2026-12-28)
+
+Owner request (item 61): fewer buttons, every screen as simple as possible. Audit finding 6: a Result with a capsule
+showed Watch replay, Next battle, Home and Open capsule, and its summary chips were bare numbers and marks.
+
+- **Watch replay left the Result bar in every mode** (the onboarding variant's "after onboarding" bar too). Profile ›
+  Last matches is its one home; the replay's Back returns there. The tilt card keeps its Watch (A15.6).
+- **One primary, at most one other forward action, Home as the way back.** Ladder, Quick and Skirmish keep Open
+  capsule, Next battle (U2) and Home. New: a **War Path loss with a capsule** shows Open capsule first, like a win, with
+  Try again and Home; the summary's gold button then leads to Try again (it led Home). After 3 losses in a row, Try
+  Easy takes Try again's place on that Result: the player who needs the easier level gets it in one tap, and Try again
+  stays one tap away through the summary.
+- **The tilt card's Warm-up match is the bar's Next battle, relabelled.** The card offered "Warm-up match" while the bar
+  offered "Next battle", the same action twice. A15.6 lists one next battle, labelled Warm-up match, so the bar's
+  secondary now reads that and the card keeps only Watch. The break card's Keep playing stays (it only closes the card,
+  as the owner's 2026-10-07 rule has it); the wrap card has no Watch in the build, so nothing changes there.
+- **Every summary chip says what it is**: "+15 Amber", "+3 Dust", "Quest done" / "Quest 2/3", "Clay Capsule 1/2",
+  "Star 2". The staged Clay row says "Clay Capsule 1/2" over its pips (the shared meter's "Clay meter 2/2" caption is
+  hidden in the Result only; the meter component is not this package's).
+- **The capsule show's Odds chip and Skip** get 44 px tall hit areas (the chip is drawn in the middle of a 44 px
+  button, with a negative margin so the row keeps its height; Skip's minimum height 40 to 44 px), and the summary's
+  NEW tag moves from #ff6a3d to #cf3f17 so its white label reaches 4.8:1 (it was 2.8:1).
+- **No rule, economy or save change**; the Sundial's claim and every reward are as before.
 
 ## Item 61 P1: first battle, HUD and Pause with fewer buttons (I61-P1, 2026-12-28)
 

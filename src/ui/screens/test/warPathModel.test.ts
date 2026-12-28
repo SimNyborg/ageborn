@@ -50,7 +50,7 @@ describe('War Path view model = meta rules', () => {
       const x = withBeaten(s, n);
       for (const f of UNLOCK_ORDER) if (f !== 'campaign') expect(featureOpen(x, content, f)).toBe(featureUnlocked(x, content, f));
     }
-    expect(UNLOCK_ORDER).toEqual(['army', 'ladder', 'capsules', 'campaign', 'modes', 'customize', 'progress', 'daily']);
+    expect(UNLOCK_ORDER).toEqual(['army', 'ladder', 'campaign', 'capsules', 'modes', 'customize', 'progress', 'daily']);
     expect(content.warPath.unlocks).toEqual({ army: 1, capsules: 2, modes: 3, customize: 4, progress: 5, ladder: 2, daily: 6 });
   });
 

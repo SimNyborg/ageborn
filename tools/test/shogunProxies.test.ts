@@ -132,7 +132,7 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     }
     expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
     expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
-  });
+  }, 120_000);
 
   it('prints cut_bait\'s tell, then the gain reported with its CIs and the idle count, truncated', () => {
     const arm = (idle: number) => ({ scoreBp: 0, cuts: 4, chargeRuns: 20, unspoiledRuns: 0, spoiledRuns: 0, idle, idleAlt: idle - 1, scores: [] });

@@ -1733,3 +1733,6 @@ Push 37 (origin/merge15 1d40edf7; code a236d188, decisions ee4cc9d7) builds push
 1. Merge push 37 into main-ipy06f now. Resolve docs/decisions.md by keeping both appended blocks: main's item 61 entries first, then push 37's.
 2. Run both tsc configs on the merged tree, then push.
 3. The builder then makes push 38 on merge15.
+
+### Orchestrator note (2026-12-28): CI timeout fixed on main
+CI's check job failed on main-ipy06f 9df68050: `tools/test/shogunProxies.test.ts` "reports it as an info row beside the G5 rows, and only on a --shogun run" (push 37) timed out at vitest's default 5 s, because it runs the bait check at 20 seeds plus the bait window. Local runs pass `--testTimeout=120000`, CI does not. The orchestrator gave that test `120_000` as its timeout on main; merge it with main. From push 38 on, give every test that runs sims or sweeps an explicit timeout as the other tools tests do, and run `npx vitest run tools/test` once without `--testTimeout` before you push.

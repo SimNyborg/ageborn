@@ -213,12 +213,10 @@ test.describe('B13 flows', () => {
     test.setTimeout(RESULT_WAIT_MS + 120_000);
     await pastOnboarding(page);
     await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
-    // Home's Modes panel, then "All options" for the full Mode select (ui-plan 4.1).
+    // Home's Modes panel: the Skirmish row opens its setup the first time (item 61), which starts the match.
+    // Skirmish unlocks after the onboarding matches (A8), so the profile must be past them when this is wired.
     await page.getByTestId('home-modes').click();
-    await page.getByTestId('modes-all').click();
-    // The Skirmish card (`mode-skirmish`) opens its setup dialog, which starts the match. Skirmish
-    // unlocks after the onboarding matches (A8), so the profile must be past them when this is wired.
-    await page.getByTestId('mode-skirmish').getByTestId('skirmish-open').click();
+    await page.getByTestId('mode-skirmish').click();
     await expect(page.getByTestId('skirmish-setup')).toBeVisible();
     await page.getByTestId('skirmish-start').click();
     // VS (2 s, skippable) shows the AI badge, then the battle starts.

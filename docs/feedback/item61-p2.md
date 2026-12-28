@@ -75,3 +75,11 @@ All source changes are in P2's paths: `home/**`, `modeSelect/**`, `warPath/Modes
 - `docs/reviews/item61-p2/home-length-chip_phone.png`: the four length segments before, the chip and its menu after.
 - `docs/reviews/item61-p2/modes-sheet_phone.png`: the Modes panel before (All options) and after (five rows, Ladder · vs AI).
 - `docs/reviews/item61-p2/mode-select-skirmish-setup_desk.png`: "Choose a battle" before, the Skirmish setup after (finding 1's narrow difficulty buttons are visible here).
+
+## Round 2: PASS, merged (orchestrator, 2026-12-28)
+
+Review `docs/reviews/item61-p2-r2.md` (on `rev-item61-p2`) passed 570201e9. Merged into main-ipy06f with the
+report's UA-01 row applied (the Skirmish setup's 8 picker buttons, width and height). Nit 1 (at 667x375 the Standard
+levels row starts where the action bar begins) goes to the item 61 wrap-up. Nothing more for this branch.
+
+DONE item61-p2

@@ -144,7 +144,9 @@ describe('Result screen cards (A15.6)', () => {
     expect(text(m.q('[data-testid="result-card-tilt"]')!)).toContain('Tough run.');
     m.click('[data-testid="result-card-watch"]');
     expect(calls('watchReplay')[0]!.args).toEqual([2]);
-    expect(text(m.q('[data-testid="result-card-next"]')!)).toContain('Warm-up match');
+    // One next battle: the action bar's, labelled Warm-up match (A15.6; item 61, never two).
+    expect(m.q('[data-testid="result-card-next"]')).toBeNull();
+    expect(text(m.q('[data-testid="result-next"]')!)).toContain('Warm-up match');
   });
 
   it('the wrap card sums up the session', () => {
@@ -208,9 +210,9 @@ describe('Rewards by format and the Daily difficulty (A15.8, A15.7)', () => {
     expect(DAILY_DIFFICULTIES).toEqual(['recruit', 'veteran', 'warlord']);
   });
 
-  it('the ladder card shows what a win pays', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="ladder-reward"]')!)).toContain('+');
+  it('the Ladder plate shows what a win pays (item 61: the "Choose a battle" card is gone)', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }] });
+    expect(text(m.q('[data-testid="home-format-win"]')!)).toContain('+');
   });
 });
 

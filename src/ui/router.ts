@@ -363,9 +363,10 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
       const cur = tab.value;
       const clean = (list: readonly RouteEntry[]) => list.filter((e) => !e.origin);
       if (cur === next) {
-        // Tapping the active tab returns it to its root.
+        // Tapping the active tab returns it to its root. A jump that landed as the tab's only entry is not its
+        // root either: its origin would keep a Back on what looks like the root (item 61, Step 0 note).
         const list = stack.value;
-        stack.value = list.length > 1 ? [clean(list)[0] ?? entry(root, false)] : list;
+        stack.value = list.length > 1 || list[0]!.origin ? [clean(list)[0] ?? entry(root, false)] : list;
         return;
       }
       if (cur) kept.set(cur, clean(stack.value));

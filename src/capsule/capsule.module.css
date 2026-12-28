@@ -80,24 +80,34 @@
   100% { transform: scale(1); }
 }
 
-/* A 44 px hit area around a compact 12 px chip (4.6 "Odds" chip, 44 hit, 12 px label). */
+/* A compact 12 px chip (4.6 "Odds" chip, 12 px label) on a 44 px tall button (item 61): the button's own box is the hit
+   area, the drawn chip sits in its middle (::before), and the negative margin keeps the row's height as it was. */
 .odds {
   position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -11px 0;
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   color: #1b1a2e;
-  background: #f2c14e;
+  background: transparent;
   border: none;
-  border-radius: 8px;
-  padding: 3px 10px;
+  padding: 0 10px;
   cursor: pointer;
   pointer-events: auto;
 }
-.odds::after {
+.odds::before {
   content: '';
   position: absolute;
-  inset: -12px -6px;
+  inset: 11px 0;
+  z-index: -1;
+  background: #f2c14e;
+  border-radius: 8px;
 }
 
 .amber {
@@ -331,7 +341,7 @@
   composes: btnGhost;
   font-size: 14px;
   padding: 8px 15px;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .skip::after {
@@ -725,7 +735,8 @@
   padding: 2px 7px;
   border-radius: 8px;
   color: #fff;
-  background: #ff6a3d;
+  /* 4.7:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
+  background: #cf3f17;
   border: 2px solid #fff;
   transform: rotate(-6deg);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);

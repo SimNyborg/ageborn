@@ -122,9 +122,9 @@
 .gen-stage__tools {
   position: absolute;
   z-index: 2;
-  top: 6px;
-  left: 6px;
-  right: 6px;
+  top: 4px;
+  left: 4px;
+  right: 4px;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
@@ -139,27 +139,64 @@
   display: grid;
   gap: 8px;
 }
+/* Item 61 (finding 10): the part tabs are compact, icon over a short label. Each is sized from the strip's width so
+   the seven face parts (Face to Beard) show whole and about a third of the next (Hat) peeks out under the edge fade, a
+   cue that the strip scrolls on to Banner and Title (review round 1, FIX 5): 7 tabs, 7 gaps and a third of a tab fill
+   the strip, 46 to 72 px each; a longer label (Backdrop, Portrait) widens its own tab. */
 .gen-tabs {
+  position: relative;
+  container-type: inline-size;
   display: flex;
   gap: 6px;
   overflow-x: auto;
   padding: 2px 2px 6px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.gen-tabs::-webkit-scrollbar {
+  display: none;
+}
+/* With a mouse the strip shows a thin scrollbar, so every slot can be reached without a swipe. */
+@media (pointer: fine) {
+  .gen-tabs {
+    scrollbar-width: thin;
+  }
+  .gen-tabs::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+}
+.gen-tabs[data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+.gen-tabs[data-fade-start] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px);
+  mask-image: linear-gradient(90deg, transparent, #000 32px);
+}
+.gen-tabs[data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 .gen-tab {
   flex: none;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 4px 10px 4px 6px;
+  justify-content: center;
+  gap: 1px;
+  width: clamp(46px, calc((100cqw - 46px) * 3 / 22), 72px);
+  min-width: max-content;
+  min-height: 50px;
+  padding: 3px 3px 4px;
   border: 2px solid var(--ui-ink);
   border-radius: 14px;
   background: linear-gradient(180deg, #4b5870, #323b4b);
   box-shadow: 0 3px 0 var(--ui-ink), inset 0 2px 0 rgb(255 255 255 / 0.14);
   color: #f1ece2;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     transform 120ms var(--ui-ease-out),
@@ -176,6 +213,40 @@
 }
 .gen-tab--split {
   margin-left: 10px;
+}
+
+/* Undo and Shuffle on the stage's top corners, icon over word like the part tabs, so they stay clear of the portrait
+   frame on a phone (a vertical Button look; requested as a components/ Button variant, docs/requests). Undo arrives
+   only after a change. */
+.gen-stage__tools .gen-tool {
+  --h: 54px;
+  /* through the variable: the base rule's min-width (var(--minw)) outranks a plain min-width here */
+  --minw: 52px;
+  --lip: 3px;
+}
+.gen-stage__tools .gen-tool .ui-btn__face {
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+  border-radius: 14px;
+}
+.gen-stage__tools .gen-undo {
+  animation: ui-fade 180ms var(--ui-ease-out) both;
+}
+/* the narrowest phones (667 px): the stage is narrow, so the pair slims to clear the portrait frame (hit area 46 x 54) */
+@container ui-root (max-width: 700px) {
+  .gen-stage__tools {
+    top: 2px;
+    left: 2px;
+    right: 2px;
+  }
+  .gen-stage__tools .gen-tool {
+    --minw: 46px;
+  }
+  .gen-stage__tools .gen-tool .ui-btn__face {
+    padding: 2px 1px;
+  }
 }
 
 .gen-body {

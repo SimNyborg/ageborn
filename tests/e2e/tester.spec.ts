@@ -29,19 +29,24 @@ test.describe('test profile', () => {
     expect(new URL(page.url()).searchParams.has('tester')).toBe(false);
     await expect(page.getByTestId('home-modes')).toBeVisible();
     await expect(page.getByTestId('home-campaign')).toBeVisible();
-    await expect(page.getByTestId('capsule-tray')).toBeVisible();
+    // Item 61: the capsules live on their tab, not on Home.
+    await expect(page.getByTestId('capsule-tray')).toHaveCount(0);
     await expect(page.getByTestId('tab-capsules')).toBeVisible();
-    const lengths = page.getByTestId('home-format').getByRole('radio');
+    // The war length is one chip with a menu: every length open.
+    await page.getByTestId('home-format').click();
+    const lengths = page.getByTestId('home-format-menu').getByRole('menuitemradio');
     await expect(lengths).toHaveCount(4);
-    await expect(page.getByTestId('home-format').locator('.is-locked')).toHaveCount(0);
+    await expect(page.getByTestId('home-format-menu').locator('.is-locked')).toHaveCount(0);
+    await page.keyboard.press('Escape');
 
     // The save is the test profile, written through the store (it survives the reload).
     const flagged = await page.evaluate(() => Object.keys(localStorage).some((k) => (localStorage.getItem(k) ?? '').includes('tester.profile')));
     expect(flagged).toBe(true);
 
     // Long War, then Battle: the VS screen and the battle start.
-    await page.getByTestId('home-format').locator('[data-format="full"]').click();
-    await expect(page.getByTestId('home-format').locator('[data-format="full"]')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('home-format').click();
+    await page.getByTestId('home-format-full').click();
+    await expect(page.getByTestId('home-format')).toContainText('Long War');
     await page.getByTestId('play').click();
     await expect(page.getByTestId('battle')).toBeVisible({ timeout: 45_000 });
     expect(problems.errors).toEqual([]);
@@ -71,7 +76,9 @@ test.describe('test profile', () => {
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('tab-customize').click();
     await expect(page.getByTestId('cust-general')).toBeVisible();
-    // The creator's tools sit on the preview, inside the viewport and not under the tab bar.
+    // The creator's tools sit on the preview, inside the viewport and not under the tab bar (item 61: Undo shows
+    // only after a change, so a part is picked first).
+    await page.locator('[data-testid="gen-grid"] [data-testid^="gen-part-"]:not(.is-on):not(.is-locked)').first().click();
     for (const id of ['gen-undo', 'gen-shuffle']) {
       const hit = await page.evaluate((tid) => {
         const el = document.querySelector(`[data-testid="${tid}"]`);
