@@ -13,6 +13,11 @@
  * A9b (queue item 38, SIM_VERSION 10.0.0), retarget whiffs (`battle.retargetWhiffs`): a melee swing whose target
  * died before the impact picks afresh among the targets in range (`repickForImpact`) instead of hitting the air.
  *
+ * Reach retarget (A2.7, SIM_VERSION 10.1.0, `battle.reachRetarget`): a unit whose target stands beyond its reach (but
+ * within the leash) switches at once to the best candidate within its reach, when it has one (`freshPick`: A2.7's
+ * order with forts by A16.14.2), and the 1 s re-check restarts. Not during a windup; the base, bomber, siege-only and
+ * self-defence branches are unchanged; with nothing in reach the target stays and the unit walks to it.
+ *
  * Raider (A18.17.3, signatures): a raider never targets enemy shooters or supports (it runs past them); it fights
  * only what stops it: melee troops, forts and the base.
  */
@@ -262,6 +267,18 @@ export function updateTarget(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number): voi
     st.targetId = freshPick(ctx, u, r, a, ai, range);
     st.retargetTick = tick + retarget;
     return;
+  }
+  // Reach retarget (A2.7, SIM_VERSION 10.1.0, `battle.reachRetarget`): a target that is still valid (within reach plus
+  // the leash) but beyond reach yields at once to the best candidate within reach, when there is one, so a troop
+  // blocked in contact never stands idle beside an enemy it could hit. A swing already started keeps its target.
+  // With nothing in reach the unit keeps its target and walks to it.
+  if (ctx.econ.reachRetarget && st.impactTick === 0 && !targetInRange(ctx, u, r, ai)) {
+    const id = freshPick(ctx, u, r, a, ai, range);
+    if (id !== NO_TARGET && id !== cur.id) {
+      st.targetId = id;
+      st.retargetTick = tick + retarget;
+      return;
+    }
   }
   if (tick >= st.retargetTick) {
     st.retargetTick = tick + retarget;

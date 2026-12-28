@@ -8065,3 +8065,47 @@ R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefie
   1.2 s swing interval and shows the stack as a numeral pip at head height, and a newer heat within 40 lu of an older
   one takes over (a module-level set in the visuals layer: view-only state, outside the deterministic packages). The
   Weak row also drops any class the measured counter table calls a strength.
+## A2.7 reach retarget (A27-RETARGET, 2026-12-27)
+
+Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origin/main-ipy06f`). Report and numbers:
+`docs/reports/cloud-a2-7-retarget.md`.
+
+- **The rule** sits in `updateTarget` (`src/sim/systems/targeting.ts`) after the dead-or-invalid branch and before the
+  1 s re-check: when `battle.reachRetarget` is on, no windup is pending (`impactTick === 0`) and the current target is
+  not `targetInRange`, the unit takes `freshPick` and keeps it only if it differs from the current target. `freshPick`
+  is the same order the first pick uses (A2.7 classes, distance, id; forts by A16.14.2; base last), so a switch can
+  never pick something the unit would not have picked fresh. The re-check timer restarts on a switch, so the unit does
+  not flip back on the next due tick. No new per-unit state and no allocation: `freshPick` already scans in place.
+- **Every generic-path attacker gets it, ranged included.** The request names melee, but a ranged unit whose target
+  drifts out of range while another enemy stands in range has the same hole; over 128 live matches ranged units make 218 of the 2,325 beyond-reach switches (73 of 765 before, at the 1 s re-check). The
+  base, bomber, siege-only and self-defence branches return before the new block and are unchanged.
+- **A flag, not a version gate.** `battle.reachRetarget` (0 or 1, default 0) is a content switch, as `dephaseTicks` and
+  the whiff retarget are: the frozen golden fixture keeps the old stickiness, so goldens 01-18 and `sig3c-first-cut`
+  keep their bytes, and golden 19 plays the rule on `tests/fixtures/reachRetarget.ts`. `SIM_VERSION` 10.1.0 is a
+  minor bump on the 7.4.0 precedent (fixture outcomes unchanged); live replays recorded on 10.0.0 no longer reproduce,
+  which the content hash (7261ed9b → ae96420f) already says.
+- **`sig3c-first-cut` compares with `simVersion` normalised.** Its file stores the whole doc, so the version string
+  moved while every number stayed; the test now compares the doc with the recorded `simVersion` put back. Re-recording
+  the file would have hidden whether the numbers moved.
+- **Pins re-recorded, old values kept as proof.** The live AI identity, fuzz and 3b digests moved because live combat
+  changed. Each pin carries its old value in a comment, and the 3b test also asserts the old 10.0.0 values with the
+  switch off, so the move is shown to come from this rule alone. Four AI pin winners flipped (moss III vs ledger V,
+  warden X vs echo V, fuzz 1, fuzz 5).
+- **The 3a ORIGIN check runs with the switch off**: it compares drops 0-2 with the frozen origin recording, which
+  predates the rule. The divers bar in `signatures3.real.test.ts` first ran reach-off too, since its 8-seed window read
+  +18% dive damage with the rule on; the review's FIX 1 has it play the real drop-3 content over 48 seeds instead
+  (+2.1%, both expects pass), so the bar tests what ships.
+- **Counter matrices regenerated for live, drop 1 and drop 2** and proven by re-duel: with the switch on the duel
+  reproduces every changed cell of the new file, with it off every cell of the old file. Merge15's and the Shogun's
+  `.sig2` files are left alone, as the brief says; they are stale against the new hashes and their tests only inform.
+- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 over 128 live bot
+  matches. All target changes rise 1.7%, but switches away from a live target rise 161%, because every knockback that
+  throws a target out of reach now hands the unit a new target; the review (`docs/reviews/a2-7-r1.md`) finds 87% of
+  them followed by a swing at the new target, so no grace period. Downgrades fall from 7.6% to 3.6% of those switches.
+- **Question 0, the three crossed smoke bars: accepted, no retune, the switch stays on** (orchestrator, round 2,
+  2026-12-28). At 4x the smoke size none of the crossings holds (`docs/reports/a27-confirm-a.md`: standard Final Bell
+  8.5% → 8.25%, standard power armyShare 42.6% → 41.2%, the no-research standard duel 32% → 36.5% with the change's
+  interval -2.1 to +11.1); base already fails those bars at that size, and more standard matches end inside the length
+  window (70.75% → 75.75%). Of the eight cards the smoke flagged, only Mammoth Matriarch moves for real (+4.9, 40.4% →
+  45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%), both toward 50; the other six move under 2 points at full size
+  (`docs/reports/a27-confirm-b.md`).

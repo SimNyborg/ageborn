@@ -498,4 +498,6 @@ export const battle: RawBattleRules = {
     arc: 450,
     plasma: 1800,
   },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0): a target beyond reach yields at once to the best candidate in reach
+  reachRetarget: 1,
 };

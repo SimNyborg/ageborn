@@ -136,7 +136,9 @@ describe("drop 3's AI against divers on C3a's Modern content", () => {
   it('keeps the best anti-air against divers (the ×1.25 keeps the answers in order)', () => {
     const total = (off: boolean) => {
       const t = { bazooka: 0, rifleman: 0, dive: 0 };
-      for (let seed = 8100; seed < 8108; seed++) {
+      // 48 seeds (A2.7 reach retarget, SIM_VERSION 10.1.0, review a2-7 r1 FIX 1): on the old 8-seed window the sim
+      // rule re-rolled the dive damage to +18%; over 48 seeds it reads +2.1% (Bazookas 267 on, 263 off).
+      for (let seed = 8100; seed < 8148; seed++) {
         const r = againstDivers(seed, off);
         t.bazooka += r.trains.bazooka_trooper ?? 0;
         t.rifleman += r.trains.rifleman ?? 0;
@@ -148,10 +150,10 @@ describe("drop 3's AI against divers on C3a's Modern content", () => {
     const off = total(true);
     expect(off.bazooka).toBeGreaterThan(0);
     expect(off.dive).toBeGreaterThan(0);
-    // A tolerance of two Bazookas over 8 seeds, so an unrelated content or brain change does not break it; the capped
-    // cell gives 40 against 46.
+    // A tolerance of two Bazookas, so an unrelated content or brain change does not break it (set on 8 seeds, where the
+    // capped cell gave 40 against 46; kept at 48 seeds, 267 against 263).
     expect(on.bazooka).toBeGreaterThanOrEqual(off.bazooka - 2);
-    // At most 5% more dive damage with the rules on (1.9% more on these seeds).
+    // At most 5% more dive damage with the rules on (2.1% more on these 48 seeds).
     expect(on.dive * 100).toBeLessThanOrEqual(off.dive * 105);
   }, 120_000);
 });

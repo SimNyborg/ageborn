@@ -66,9 +66,10 @@ describe('the switch is off, and nothing outside the merged build moves', () => 
   });
 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {
-    expect(live.hash).toBe('7261ed9b');
-    expect(contentFor({ signatures: 1 }).hash).toBe('d20a3fe7');
-    expect(contentFor({ signatures: 2 }).hash).toBe('30643b66');
+    // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0: `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66)
+    expect(live.hash).toBe('ae96420f');
+    expect(contentFor({ signatures: 1 }).hash).toBe('d4973043');
+    expect(contentFor({ signatures: 2 }).hash).toBe('401860da');
   });
 
   it('compiles merged builds once and caches them by drop and merge', () => {

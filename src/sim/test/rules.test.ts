@@ -20,7 +20,8 @@ describe('battle table (content.battle)', () => {
   it('the fixture, WP1’s content and the fakes all give the DESIGN values', () => {
     // The frozen fixture keeps the A17 final-age XP cap (1,200); A18.3.2 raised it to 1,650.
     expect(battleOf(fixture)).toEqual({ ...DEFAULT_BATTLE, finalAgeXpCap: 1200 });
-    expect(battleOf(realContent)).toEqual(DEFAULT_BATTLE);
+    // the live content switches the A2.7 reach retarget on (SIM_VERSION 10.1.0); the sim's default is off
+    expect(battleOf(realContent)).toEqual({ ...DEFAULT_BATTLE, reachRetarget: 1 });
     // the contract fakes carry no battle table
     expect(battleOf(fakeContent)).toEqual(DEFAULT_BATTLE);
     const r = rulesFor(fixture);
