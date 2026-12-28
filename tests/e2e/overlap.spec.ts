@@ -294,7 +294,7 @@ test.describe('the game held upright (item 60)', () => {
     expect(await dev('return r.battle.session.status.peek();'), 'sideways again, the battle stays paused').toBe('paused');
     await expect(page.getByTestId('pause'), 'the pause menu waits for Resume').toBeVisible({ timeout: 15_000 });
     const held = await dev('return r.battle.session.sim.state.tick;');
-    await page.getByTestId('resume').click();
+    await page.getByTestId('pause-resume').click();
     await expect(page.getByTestId('pause')).toHaveCount(0);
     await expect.poll(() => dev('return r.battle.session.status.peek();'), { message: 'Resume runs the battle again' }).toBe('running');
     await expect.poll(() => dev('return r.battle.session.sim.state.tick;')).toBeGreaterThan(held as number);

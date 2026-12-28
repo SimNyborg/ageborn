@@ -136,3 +136,15 @@
     padding: var(--ui-s2) var(--ui-s4);
   }
 }
+
+/* The Retreat / Leave battle confirmation is the card's sibling (item 61 review FIX 1): where no portal host lifts it
+   out (the app's own battle screen) it fills this pause layer, which lets taps through to the lane, so it takes its
+   own taps back. */
+.pause.ui-screen[data-overlay] > .ui-modal {
+  pointer-events: auto;
+}
+/* While it asks, the pause layer rises over the battle HUD, so the scrim covers the HUD too and a tap on the HUD's
+   Resume or speed cannot slip past the question. */
+.pause.ui-screen[data-overlay]:has(> .ui-modal) {
+  z-index: 60;
+}

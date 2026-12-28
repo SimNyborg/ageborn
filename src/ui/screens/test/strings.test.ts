@@ -78,6 +78,10 @@ describe('ui.en.json', () => {
       'ui.capsules.sundialNone',
       'ui.quest.queueInfo',
       'ui.settings.gameplay',
+      // Item 61 P1: the Pause card has one way out per mode (Retreat, or Leave battle in training); Quit Skirmish
+      // went. The orchestrator deletes them once after the last item 61 merge.
+      'ui.pause.quitSkirmish',
+      'ui.pause.quitBody',
       // Item 61 P2: the "Choose a battle" screen, the plate's stepper and the Skirmish speed row went; the orchestrator
       // deletes these once, after the last item 61 merge (docs/reports/cloud-item61-p2.md).
       'ui.hub.difficulty',

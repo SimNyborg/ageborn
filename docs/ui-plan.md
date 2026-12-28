@@ -924,6 +924,36 @@ Owner directions: seven troops per battle (owner request 2026-10-07; six before)
 - **Pause:** the card under the minimap (built), Resume 48 tall (UA-21), Settings secondary, Retreat red, small, at the far end from Resume with at least 24 px between them.
 - **Evolve staging:** see MR-80.
 
+**Item 61 (owner 2026-12-27: as simple as possible; findings 2, 5, 12; built by P1).** The rows above that this
+supersedes: the Scouted chip, the gold's tap, the live speed button, the menu's mute and the Pause strip.
+
+| Control | Match 1 | Match 2 | Match 3 on |
+|---|---|---|---|
+| Card tray, Evolve, Pause, Speed (offline), bases, Age Power (from its age) | yes | yes | yes |
+| Gold | a readout ("{n} gold"), never a button: the War Council button is the one way into research | readout | readout |
+| War Council | no (no research yet) | yes (`m2.treasury`) | yes |
+| Minimap base and follow buttons | their places held, the strip stays as status | yes (`m2.scroll`) | yes |
+| Stance | per `STANCE_FROM_MATCH` (ships at 1; at 2 the slot stays empty and match 2 teaches it at 0:30) | yes | yes |
+| Foe power ring | once their power has been cast (no "?") | same | as before |
+| Padlock well for a later card | none: the card pops into the next slot | none | none |
+| Emote button | none | none | yes (vs AI too) |
+| Enemy cards seen | none | none | the foe's bar block is the button: an eye and the count inside, the same drop-down with their cards and research; 44 px tall on phones; the foe panel grows by the badge's 26 px so the name and bars keep their length |
+
+- **Live:** no speed button. The menu holds "Ask for speed" (with the current speed, or "2x?" while asking; F still
+  opens the speeds), Settings and Retreat. When the agreed speed is not 1x a small gold tag by the clock shows it. The
+  opponent mute is in the emote wheel only (Settings › Mute opponents stays the default).
+- **Emote wheel:** the faces in one row of 44 px buttons, then at most 4 lines in two columns (equipped quotes first, at
+  most half while quick chat can fill the rest), then Mute; every option 44 px tall, never more than 11 options.
+- **Minimap buttons on phones:** their 44 px hit boxes start under the top band (the faces sit 2 px lower than before),
+  so they never share pixels with the foe block above.
+- **Clock:** "Overdrive in 0:25" shows only in the last 30 s before a phase, and not while the Siege call says it.
+- **Council:** the class tabs are 44 px wide. The discount reads "Research costs 15% less while behind"; on phones the
+  tag says "−15%" and the sentence takes the hint line.
+- **Pause:** one card everywhere (`PauseCard`): the title, the battle time, "Enemy cards seen" from match 3, then
+  Resume (gold, primary), Settings and one way out at the far end: "Leave battle" in the two training matches (asks
+  "It won't count. You'll play it again next time.", no result) and Retreat (red, small, asks "Counts as a loss. No
+  rewards.") in every other offline match. Restart and Quit Skirmish are gone. A live match keeps its menu's Retreat.
+
 ### 4.8 VS (S3)
 
 Kept (the audit found no major issue). Changes: it starts by itself after 2 s (U2: no extra tap), "Tap to start now" replaces "Tap to start"; the "VS" slam gets MR-15; boss disclosures and modifiers use the icons of the level preview so the player recognises them.
