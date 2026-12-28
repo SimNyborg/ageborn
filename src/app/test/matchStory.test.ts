@@ -1,0 +1,282 @@
+/**
+ * The match story (queue item 58 change 6, part a): the sampler reads the public observation only and is
+ * deterministic, the army lead and the decisive base lead follow their rules, the turning point and its moment come
+ * from the events, idle gold and the economy picks count what they should, and real AI matches give the same story
+ * twice. The switch is off for players.
+ */
+import { describe, expect, it } from 'vitest';
+import type { MatchOutcome, Observation, Side, Sim, SimEvent } from '@/contracts';
+import { botProfile, createBot, runHeadless } from '@/ai';
+import { content } from '@/content';
+import { MATCH_STORY_TUNING } from '@/content/matchStory';
+import { createSim } from '@/sim';
+import { botSeed } from '../battle';
+import { quickBattle } from '../matchSetup';
+import { armyLeadOf, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
+import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
+
+const T = MATCH_STORY_TUNING;
+/** Two real Stone Age troop cards (one of them a squad if the content has one). */
+const UNIT_A = Object.values(content.units).find((u) => u.age === 'stone' && !u.squad)!.id;
+const SQUAD = Object.values(content.units).find((u) => u.squad)?.id ?? null;
+
+type ObsUnit = Observation['units'][number];
+const unit = (id: number, side: Side, card: string, p: number, extra: Partial<ObsUnit> = {}): ObsUnit =>
+  ({ id, side, card, level: 1, p, hp: 10, maxHp: 10, shield: 0, air: false, summoned: false, ...extra }) as ObsUnit;
+
+function obs(o: { side?: Side; tick?: number; units?: ObsUnit[]; gold?: number; holdP?: number; meBp?: number; foeBp?: number }): Observation {
+  return {
+    tick: o.tick ?? 20,
+    side: o.side ?? 0,
+    units: o.units ?? [],
+    me: { gold: (o.gold ?? 0) * 1000, holdP: o.holdP ?? 400, baseHpBp: o.meBp ?? 10_000 },
+    foe: { baseHpBp: o.foeBp ?? 10_000 },
+  } as unknown as Observation;
+}
+
+const frame = (tick: number, a0: number, a1: number, b0 = 10_000, b1 = 10_000): StoryFrame => ({ tick, army: [a0, a1], baseBp: [b0, b1], gold: 0, behindFlag: true });
+
+describe('the match-story switch', () => {
+  it('is off for players while unreleased, and the dev flag turns it on or off', () => {
+    expect(MATCH_STORY_RELEASED).toBe(false);
+    expect(matchStoryOn('')).toBe(false);
+    expect(matchStoryOn('?story=1')).toBe(false);
+    expect(matchStoryOn('?dev=1&story=1')).toBe(true);
+    expect(matchStoryOn('?dev=1&story=0')).toBe(false);
+  });
+});
+
+describe('the sampler', () => {
+  it("values each side's trained troops at card cost (squads share it), never summons, forts or the dying", () => {
+    const units = [
+      unit(1, 0, UNIT_A, 100_000),
+      unit(2, 1, UNIT_A, 300_000),
+      unit(3, 1, UNIT_A, 200_000, { summoned: true }),
+      unit(4, 0, UNIT_A, 50_000, { fort: 'wall' }),
+      unit(5, 0, UNIT_A, 60_000, { hp: 0 }),
+      ...(SQUAD ? [unit(6, 1, SQUAD, 250_000)] : []),
+    ];
+    const f = sampleFrame(obs({ units, meBp: 7_500, foeBp: 9_000 }), content);
+    const cost = content.units[UNIT_A]!.cost;
+    expect(f.army[0]).toBe(cost);
+    expect(f.army[1]).toBe(cost + (SQUAD ? Math.trunc(content.units[SQUAD]!.cost / content.units[SQUAD]!.squad!.count) : 0));
+    expect(f.baseBp).toEqual([7_500, 9_000]);
+    if (SQUAD) expect(unitValue(content, SQUAD) * content.units[SQUAD]!.squad!.count).toBeLessThanOrEqual(content.units[SQUAD]!.cost);
+  });
+
+  it('maps the observer to its own side, and the flag to its own troops only', () => {
+    // observer side 1: its base is `me`
+    const f = sampleFrame(obs({ side: 1, meBp: 3_000, foeBp: 8_000, gold: 512, holdP: 400, units: [unit(1, 1, UNIT_A, 350_000), unit(2, 0, UNIT_A, 1_900_000)] }), content);
+    expect(f.baseBp).toEqual([8_000, 3_000]);
+    expect(f.gold).toBe(512);
+    expect(f.behindFlag).toBe(true);
+    // one own troop past the 400 lu flag (p in milli-lu)
+    expect(sampleFrame(obs({ side: 1, units: [unit(1, 1, UNIT_A, 400_001)] }), content).behindFlag).toBe(false);
+    expect(sampleFrame(obs({ units: [] }), content).behindFlag).toBe(true);
+  });
+
+  it('is deterministic: the same observation gives the same frame', () => {
+    const o = obs({ units: [unit(1, 0, UNIT_A, 100_000), unit(2, 1, UNIT_A, 900_000)], gold: 77 });
+    expect(sampleFrame(o, content)).toEqual(sampleFrame(structuredClone(o), content));
+  });
+});
+
+describe('the army lead and the decisive base lead', () => {
+  it('changes hands only past ×1.25 and +100 gold, held for 5 samples; the change dates from where the lead began', () => {
+    const fr: StoryFrame[] = [];
+    let t = 0;
+    const push = (n: number, a0: number, a1: number): void => {
+      for (let i = 0; i < n; i += 1) fr.push(frame((t += 20), a0, a1));
+    };
+    push(3, 100, 100); // level
+    push(4, 300, 100); // side 0 leads 4 samples: not yet
+    push(1, 100, 100);
+    push(6, 300, 100); // side 0 leads 6 samples: takes it at the first
+    push(5, 260, 240); // within the dead band: no change
+    push(6, 100, 400); // side 1 takes it (confirmed at its fifth sample)
+    const { changes, held } = armyLeadOf(fr, T);
+    expect(changes).toEqual([
+      { tick: 9 * 20, side: 0 },
+      { tick: 20 * 20, side: 1 },
+    ]);
+    // side 0 holds from its confirmation (sample 14) to side 1's (sample 25), side 1 for the last sample
+    expect(held).toEqual([(25 - 14) * 20, 20]);
+  });
+
+  it("finds the start of the winner's last decisive base lead", () => {
+    const fr = [frame(20, 0, 0, 10_000, 10_000), frame(40, 0, 0, 7_000, 9_000), frame(60, 0, 0, 9_000, 7_000), frame(80, 0, 0, 9_000, 8_800), frame(100, 0, 0, 9_000, 7_000), frame(120, 0, 0, 8_000, 0)];
+    // winner 0: lead below 5 points at 80, so the final stretch starts at 100 (20 points)
+    expect(decisiveTick(fr, 0, T)).toBe(100);
+    // a close Final Bell: never 15 points, so the stretch's start
+    expect(decisiveTick([frame(20, 0, 0, 9_000, 8_400), frame(40, 0, 0, 9_000, 8_300)], 0, T)).toBe(20);
+    // the winner never led: the last sample
+    expect(decisiveTick([frame(20, 0, 0, 5_000, 9_000)], 0, T)).toBe(20);
+  });
+
+  it('averages the age race over the ages both sides raced', () => {
+    expect(evolveGap([[], [100]])).toBeNull();
+    expect(evolveGap([[100, 300], [220, 340, 900]])).toBe(Math.trunc(((120 + 40) * 50) / 2));
+  });
+});
+
+/** A recorder fed made-up ticks: `steps[i]` are the events of tick i+1; frames come from `armies`. */
+function story(steps: SimEvent[][], armies: (t: number) => [number, number, number, number], outcome: MatchOutcome, rec = new MatchStoryRecorder(content, 0)): MatchStory {
+  const sim: StorySimView = {
+    state: { tick: 0 },
+    observe: (side) => {
+      const [a0, a1, b0, b1] = armies(sim.state.tick);
+      const cost = content.units[UNIT_A]!.cost;
+      const units: ObsUnit[] = [];
+      for (let i = 0; i < Math.round(a0 / cost); i += 1) units.push(unit(i, 0, UNIT_A, 100_000));
+      for (let i = 0; i < Math.round(a1 / cost); i += 1) units.push(unit(1000 + i, 1, UNIT_A, 1_900_000));
+      return obs({ side, tick: sim.state.tick, units, meBp: side === 0 ? b0 : b1, foeBp: side === 0 ? b1 : b0 });
+    },
+  };
+  for (let i = 0; i < steps.length; i += 1) {
+    (sim.state as { tick: number }).tick = i + 1;
+    rec.update(steps[i] ?? [], sim);
+  }
+  return rec.finish(outcome);
+}
+
+const died = (tick: number, side: Side, killerKind: 'unit' | 'lastStand' | 'power', bountyGold = 0, x = 1_000_000): SimEvent =>
+  ({ e: 'died', tick, id: tick * 10 + side, side, card: UNIT_A, killerId: null, killerCard: null, killerKind, killerSide: side === 0 ? 1 : 0, bountyGold, bountyXp: 0, x }) as SimEvent;
+
+describe('the turning point and its moment', () => {
+  it("names the winner's Last Stand when it broke the army just before the turn", () => {
+    const n = 1200;
+    const steps: SimEvent[][] = Array.from({ length: n }, () => []);
+    // side 1's Last Stand fires at tick 380 and kills three of side 0's troops
+    steps[379] = [{ e: 'lastStandFire', tick: 380, side: 1 } as SimEvent, died(380, 0, 'lastStand'), died(380, 0, 'lastStand'), died(380, 0, 'lastStand')];
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 leads the army until 400, then side 1 does; side 1's base lead grows from 600
+    const armies = (t: number): [number, number, number, number] => (t < 400 ? [6 * c, 2 * c, 10_000, 10_000] : [c, 6 * c, t < 600 ? 10_000 : 6_000, 10_000]);
+    const s = story(steps, armies, { winner: 1, reason: 'baseDestroyed', tick: n, baseHpBp: [0, 10_000] });
+    expect(s.leadChanges.map((x) => x.side)).toEqual([0, 1]);
+    expect(s.turningPoint).toMatchObject({ leader: 1, by: 'army', atMs: 400 * 50 });
+    expect(s.turningPoint?.moment).toEqual({ kind: 'lastStand', side: 1, atMs: 380 * 50, kills: 3 });
+    expect(s.markers).toContainEqual({ kind: 'lastStand', side: 1, atMs: 380 * 50 });
+    expect(s.lostValue[0]).toBe(3 * c);
+    expect(s.killValue[1]).toBe(3 * c);
+    // the last frame is the end itself
+    expect(s.baseGap[s.baseGap.length - 1]).toBe(-10_000);
+  });
+
+  it('falls back to the decisive base lead when no army lead changed before it', () => {
+    const n = 400;
+    const s = story(
+      Array.from({ length: n }, () => []),
+      (t) => [0, 0, 10_000, t < 200 ? 10_000 : 6_000],
+      { winner: 0, reason: 'finalBell', tick: n, baseHpBp: [10_000, 6_000] },
+    );
+    expect(s.leadChanges).toEqual([]);
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'base', atMs: 200 * 50, decisiveMs: 200 * 50, moment: { kind: 'none' } });
+  });
+
+  it('has no turning point in a draw', () => {
+    const s = story([[], []], () => [0, 0, 10_000, 10_000], { winner: null, reason: 'finalBell', tick: 2, baseHpBp: [10_000, 10_000] });
+    expect(s.turningPoint).toBeNull();
+  });
+
+  it('splits fights after 3 s without contact', () => {
+    const steps: SimEvent[][] = Array.from({ length: 400 }, () => []);
+    steps[9] = [died(10, 1, 'unit')];
+    steps[49] = [died(50, 1, 'unit')]; // 2 s later: same fight
+    steps[200] = [died(201, 0, 'unit')]; // much later: a new one
+    const s = story(steps, () => [0, 0, 10_000, 10_000], { winner: 0, reason: 'finalBell', tick: 400, baseHpBp: [10_000, 9_000] });
+    const c = content.units[UNIT_A]!.cost;
+    expect(s.fights).toEqual([
+      { startMs: 500, endMs: 2500, lost: [0, 2 * c], lastStandLost: [0, 0], powerLost: [0, 0] },
+      { startMs: 201 * 50, endMs: 201 * 50, lost: [c, 0], lastStandLost: [0, 0], powerLost: [0, 0] },
+    ]);
+  });
+});
+
+describe('idle gold and the economy picks', () => {
+  it('counts gold above 400 held behind the flag for 20 s or more, in one stretch', () => {
+    const rec = new MatchStoryRecorder(content, 0);
+    const sim: StorySimView = { state: { tick: 0 }, observe: () => obs({ tick: sim.state.tick, gold: sim.state.tick < 600 ? 500 : sim.state.tick < 700 ? 100 : 450 }) };
+    for (let t = 1; t <= 1000; t += 1) {
+      (sim.state as { tick: number }).tick = t;
+      rec.update([], sim);
+    }
+    const s = rec.finish({ winner: 0, reason: 'finalBell', tick: 1000, baseHpBp: [10_000, 10_000] });
+    // 20..600 is 29 s (a stretch); 700..1000 is 15 s (too short)
+    expect(s.idle.stretches).toEqual([{ startMs: 1000, ms: 29_000 }]);
+    expect(s.idle.peakGold).toBe(500);
+    expect(s.idle.ms).toBe(29_000);
+  });
+
+  it("returns the Granary's income while owned and Bounty Hunters' added share of each bounty", () => {
+    const granary = content.research.picks.find((p) => p.id === 'economy.granary')!;
+    const hunters = content.research.picks.find((p) => p.id === 'economy.bounty_hunters')!;
+    const income = granary.effects.find((e) => e.kind === 'income') as { milliGoldPerSec: number };
+    const add = (hunters.effects.find((e) => e.kind === 'bounty') as { addBp: number }).addBp;
+    const base = content.economy.bountyGoldBp;
+    const steps: SimEvent[][] = Array.from({ length: 2000 }, () => []);
+    steps[99] = [{ e: 'researchStarted', tick: 100, side: 0, pick: granary.id, cost: 150_000, endTick: 300 } as SimEvent];
+    steps[299] = [{ e: 'researchDone', tick: 300, side: 0, pick: granary.id } as SimEvent];
+    steps[399] = [{ e: 'researchStarted', tick: 400, side: 0, pick: hunters.id, cost: 250_000, endTick: 500 } as SimEvent];
+    steps[499] = [{ e: 'researchDone', tick: 500, side: 0, pick: hunters.id } as SimEvent];
+    // a unit kill by side 0 in side 1's half with Bounty Hunters on: gold = cost × (base + add)
+    const gold = Math.trunc((100_000 * (base + add)) / 10_000);
+    steps[999] = [died(1000, 1, 'unit', gold, 1_500_000)];
+    const s = story(steps, () => [0, 0, 10_000, 10_000], { winner: 0, reason: 'finalBell', tick: 2000, baseHpBp: [10_000, 9_000] });
+    const g = s.economy.find((e) => e.id === granary.id)!;
+    expect(g).toEqual({ id: granary.id, side: 0, cost: 150, returned: Math.trunc((Math.trunc(income.milliGoldPerSec / 20) * 1700) / 1000), fromMs: 15_000 });
+    const h = s.economy.find((e) => e.id === hunters.id)!;
+    expect(h.cost).toBe(250);
+    expect(h.returned).toBe(Math.trunc(Math.trunc((gold * add) / (base + add)) / 1000));
+  });
+});
+
+const GENERALS = ['kettle', 'pip', 'moss', 'rook', 'tempest', 'ledger'];
+
+/** A real AI match with a recorder for each seat; the recorders see only `state.tick` and `observe`. */
+function play(seed: number): { stories: [MatchStory, MatchStory]; outcome: MatchOutcome | null; observes: number; ticks: number } {
+  const setup = quickBattle(null, content, { generalId: GENERALS[seed % GENERALS.length]!, displayName: 'AI', format: 'short', seed });
+  const sim = createSim(setup.config);
+  const recs = [new MatchStoryRecorder(setup.config.content, 0), new MatchStoryRecorder(setup.config.content, 1)] as const;
+  let observes = 0;
+  // the recorders' view of the sim: the tick and the observation, and nothing else (any other read throws)
+  const view: StorySimView = new Proxy({} as StorySimView, {
+    get(_t, key) {
+      if (key === 'state') return new Proxy({}, { get: (_s, k) => (k === 'tick' ? sim.state.tick : (() => { throw new Error(`story read state.${String(k)}`); })()) });
+      if (key === 'observe') return (side: Side) => ((observes += 1), sim.observe(side));
+      throw new Error(`story read sim.${String(key)}`);
+    },
+  });
+  const seats = [
+    { side: 0 as const, controller: createBot(botProfile(content, { generalId: 'pip', tier: 5 + (seed % 3) }), 0, botSeed(seed, 0), content) },
+    { side: 1 as const, controller: createBot(botProfile(content, { generalId: setup.opponent.generalId, tier: 5 + ((seed * 2) % 3) }), 1, botSeed(seed, 1), content) },
+  ];
+  runHeadless(sim as Sim, seats, { onEvents: (events) => { for (const r of recs) r.update(events, view); } });
+  const outcome = sim.state.outcome;
+  return { stories: [recs[0].finish(outcome), recs[1].finish(outcome)], outcome, observes, ticks: sim.state.tick };
+}
+
+describe('the match story on real AI matches (Short War)', () => {
+  it('reads only the tick and the observation, once a second per seat, and tells the same story twice', () => {
+    for (const seed of [3, 11]) {
+      const a = play(seed);
+      const b = play(seed);
+      expect(a.stories).toEqual(b.stories);
+      expect(a.observes).toBe(2 * Math.floor(a.ticks / T.sampleTicks));
+      const [s0, s1] = a.stories;
+      // both seats see the same public lines and the same turning point
+      expect(s0.armyLead).toEqual(s1.armyLead);
+      expect(s0.baseGap).toEqual(s1.baseGap);
+      expect(s0.turningPoint).toEqual(s1.turningPoint);
+      expect(s0.winner).toBe(a.outcome?.winner ?? null);
+      if (a.outcome?.winner !== null && a.outcome?.winner !== undefined) {
+        expect(s0.turningPoint).not.toBeNull();
+        expect(s0.turningPoint!.atMs).toBeLessThanOrEqual(s0.turningPoint!.decisiveMs);
+      }
+      expect(s0.armyLeadMs[0] + s0.armyLeadMs[1]).toBeLessThanOrEqual(s0.durationMs);
+      // kills balance: what one side killed, the other lost (troops that died to decay or nothing count as lost only)
+      expect(s0.killValue[0]).toBeLessThanOrEqual(s0.lostValue[1]);
+      expect(s0.killValue[1]).toBeLessThanOrEqual(s0.lostValue[0]);
+      expect(s0.markers.filter((m) => m.kind === 'evolve').length).toBeGreaterThan(0);
+    }
+  }, 120_000);
+});
