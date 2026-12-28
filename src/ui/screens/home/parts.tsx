@@ -276,7 +276,7 @@ export function QuestsPanel() {
   // The queue rule (A15.3) stays one tap away (owner 2026-10-07: no caption under the list): the panel's
   // title is that tap (item 61: no separate "i"), with a small info mark so it reads as tappable.
   const title = (
-    <button type="button" class="home-quests__title" data-testid="quest-info" aria-label={t('ui.quest.queueInfo')} onClick={() => toasts.show(t('ui.quest.queueLine'))}>
+    <button type="button" class="home-quests__title" data-testid="quest-info" aria-label={t('ui.quest.queueInfo')} onClick={(e) => toasts.show(t('ui.quest.queueLine'), { anchor: e.currentTarget })}>
       <span>{t('ui.home.quests')}</span>
       <InfoIcon size={18} />
     </button>

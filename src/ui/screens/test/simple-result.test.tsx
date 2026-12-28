@@ -172,7 +172,7 @@ describe('the summary chips say what they are (item 61 P3b)', () => {
     m = mount({ state: 'mid', routes: at(fixtureResult(content, 'conquest')) });
     m.click('[data-testid="result-skip"]');
     expect(chip('sum-dust')).toBe('+100 Dust');
-    expect(m.qa('[data-testid="sum-star"]').map((e) => text(e).trim())).toContain('Star 2');
+    expect(m.qa('[data-testid="sum-star"]').map((e) => text(e).trim())).toContain('Star 2 of 3');
   });
 
   it('a Clay pip in the summary row, and the staged Clay row, name the Clay Capsule', () => {

@@ -198,6 +198,7 @@
   overflow: auto;
 }
 .prof-matches {
+  container: prof-matches / inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -209,7 +210,7 @@
   border-radius: 14px;
   background: rgba(6, 8, 12, 0.45);
 }
-/* Item 61: a playable row is one button that opens its replay, a chevron at its end; it lifts on hover and dips on
+/* Item 61: a playable row is one button that opens its replay, a Replay pill at its end; it lifts on hover and dips on
    press like the game's other tiles. A row from an older build is the same layout, not a button. */
 .prof-match__btn {
   display: flex;
@@ -240,6 +241,13 @@ button.prof-match__btn {
   transition:
     transform var(--ui-dur-small-out) var(--ui-ease-out),
     color var(--ui-dur-small-out) var(--ui-ease-out);
+}
+/* A narrow list (a phone; 353 px at 844x390, 270 at 667x375) keeps the opponent's name whole: the pill shows its play
+   glyph alone, and the row's label still says it opens the replay. */
+@container prof-matches (max-width: 420px) {
+  .prof-match__go .ui-pill > :not(.ui-pill__icon) {
+    display: none;
+  }
 }
 @media (hover: hover) {
   button.prof-match__btn:hover {

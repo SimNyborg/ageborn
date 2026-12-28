@@ -831,7 +831,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
           {slot.kind === 'power' ? (
             <span class={`army-slot__tag army-slot__tag--${slot.slot}`} data-tag="" aria-hidden="true">
               <SlotGlyph slot={slot.slot} size={12} />
-              {t(POWER_SLOT_KEY[slot.slot])}
+              <span class="army-slot__tagtext">{t(POWER_SLOT_KEY[slot.slot])}</span>
             </span>
           ) : null}
           {isSel ? slotActions(slot, card!) : null}

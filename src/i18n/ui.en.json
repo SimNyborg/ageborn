@@ -216,8 +216,10 @@
       "warChestHint": "Ranked, Ladder and Daily wins fill it. Its progress never expires.",
       "supply": "Supply Capsule",
       "choiceChip": "{title}: {value}. Change",
+      "choiceChipText": "{value}. Change",
       "lengthTitle": "War length",
       "difficultyTitle": "Difficulty",
+      "difficultyChip": "{value} difficulty",
       "difficultyRow": "{tier} · {general}"
     },
     "quest": {
@@ -227,7 +229,7 @@
       "reroll": "Swap quest (once a day)",
       "none": "New quests arrive at 04:00",
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
-      "queueInfo": "Quests: how quests arrive",
+      "queueInfo": "How quests arrive",
       "swap": "Swap",
       "swapAsk": "Swap?",
       "swapLeft": "{n} left today"
@@ -408,7 +410,7 @@
       "tierGap": "{tier} · {level}",
       "levelN": "Level {n}",
       "avgLevel": "Average level {n}",
-      "avgLevelNone": "Average level -",
+      "avgLevelNone": "Average level: none yet",
       "levelAbove": "Level {n} · {d} above the arena",
       "levelAboveOne": "Level {n} · 1 above the arena",
       "levelBelow": "Level {n} · {d} below the arena",
@@ -501,7 +503,7 @@
         "questsDone": "{n} quests done",
         "quest": "Quest {n}/{max}",
         "clay": "Clay Capsule {n}/{max}",
-        "star": "Star {n}"
+        "star": "Star {n} of 3"
       }
     },
     "warplan": {

@@ -34,7 +34,7 @@ Taken means changed on this branch; every change was shot before and after at 84
 | P3b r1 nit 3: half a reward row above the tilt card | taken | `stopCardScroll` brings the card's bottom to the column's bottom, then hides the row cut at the top edge whole (or shows it whole when the card would not fit); the few pixels this can need past the column's end become room under the card. It runs when the card lands and again after the last reward step's own scroll (1.8 s). Measured in the real page at 844x390: the cut row ends exactly at the column's top (before: 9 px of it showed). |
 | P3b r1 nit 4: cross-component selector on the Clay meter | taken | `ClayMeter` has `caption={false}`; the Result's staged Clay row uses it and the CSS reach into `Meters.tsx` is gone. Unit assertion: no "Clay meter" text in that row. |
 | P3b r1 nit 5: "4.7:1" comment | taken | Now "4.8:1" in `capsule.module.css`. |
-| P3b r1 finding 6: no replay cue on Profile's rows | taken | Each playable row ends in the shared `Pill` with a play glyph and "Replay" (new key `ui.profile.replay`) instead of a bare chevron. Rows from an older version keep "Older version". Profile chrome unchanged (4 at every size; the rows are tiles). |
+| P3b r1 finding 6: no replay cue on Profile's rows | taken | Each playable row ends in the shared `Pill` with a play glyph and "Replay" (new key `ui.profile.replay`) instead of a bare chevron; where the list is 420 px or narrower (phones) the pill shows the glyph alone, so opponent names keep their width (part 2b: the overlap gate caught "Captain Kettle" cut at 844x390 with a notch). Rows from an older version keep "Older version". Profile chrome unchanged (4 at every size; the rows are tiles). |
 | P3a r2 nit 1: tier bars end at different x | taken | `.prof-tier__wl` has a 64 px right-aligned column: all six bars end at the same x at 1280x720. |
 | P3a r2 nit 2: literal 300 ms | taken | `.prof-glance` uses `var(--ui-dur-medium)`. |
 | P3a r2 nit 3: robot and AI chip on all six tier rows | taken | The heading already says "Results by AI tier"; each row shows the robot icon only. Match rows keep their AI badge (A7.1). |
@@ -45,7 +45,7 @@ Taken means changed on this branch; every change was shot before and after at 84
 | P4 r2 nit C: advisor 80x42 on desktop | taken | 44 px minimum on desktop (80x44 at 1280x720); phones were already 44. The "+1" the review measured as 18x36 is the second, screen-reader-only issue button inside a 1 px clip, not a visible control. |
 | P4 "far age jumps" | left | An owner question, as the brief says. |
 | P5 r2 nit 1: report contradicts itself | taken | `docs/reports/cloud-item61-p5.md` lines on "Full" and the Graphics heading now say what round 1 shipped. |
-| P5 r2 nit 2: Quests title's accessible name | already done | The orchestrator fixed it on merge (`ui.quest.queueInfo` reads "Quests: how quests arrive"). |
+| P5 r2 nit 2: Quests title's accessible name | already done | The orchestrator fixed it on merge; the R6 review then shortened it to "How quests arrive" (part 2b). |
 | P5 r2 nit 3: "Show all" pushes the Sundial below the fold | taken | Shown all on a phone, the shelf ends in a "Show less" tile (a tile like "+N", `data-tile`, hidden where the whole shelf fits). Chrome on the tab unchanged (3 own controls plus the tab bar). Unit test. |
 | P6 r2 N1: nothing of Hat shows at 667 | taken | Under 700 px wide the part tabs are 44 px with 5 px gaps and a 16 px fade: Beard shows whole and a sliver of Hat peeks out, while Top stays off screen, so the chrome count stays 14 in the gallery (General's cap of 18 holds). 800x360 and 844x390 are unchanged. |
 | P6 r2 N2: `lastSegment` written during render | taken | Moved into an effect on the tab. |
@@ -55,3 +55,25 @@ Taken means changed on this branch; every change was shot before and after at 84
 
 Seen on the way, not changed: at 667x375 the VS shield overlaps the left edge of the AI's "Tier IV · Level 7" plate
 (the same on the before build; P3a's layout).
+
+## Part 2b: R6 screens review extras (feedback file, 2026-12-28)
+
+Findings 2 and 6 were already in part 2. Finding 1 came with the merge of `main-ipy06f` (44851fa9).
+
+| Finding | Done | What, and measured |
+|---|---|---|
+| 3: record cut at 667x375 | yes | `KeyStats` passes a text figure's length as `--chars`; the figure takes the smaller of its size and what fits its tile (a display digit is about 0.6 em). Profile at 667x375, gallery `profile/mid`: "58-35-3" was 90 px in an 87 px box (cut), now 20.8 px type, 87 in 87. "910-480-32" would get 14.5 px. 844x390 and 1280x720 keep 22 and 26 px. Card detail uses the same component and is unchanged where it fits. |
+| 4: power tags overlap at 667x375 | yes | Under 700 px wide the Home and Field tags show their glyph and colour only (the slot's label still names it). Shot `army/maxed` 667x375: the two tags sit apart. Chrome unchanged (11). |
+| 5: difficulty chip says only "Normal" | yes | The chip reads "Normal difficulty" (Quick Battle) and "Veteran difficulty" (Daily), new key `ui.home.difficultyChip`; its accessible name is "Normal difficulty. Change" (`ui.home.choiceChipText`), so the visible text sits inside it. Fits on one line at 667x375. Home chrome stays 17. |
+| 7: Esc on the quest rule also leaves Progress | yes | A toast anchored to what was tapped now takes the first Escape (it closes, the screen stays); the next Escape goes to Battle. Top-centre toasts, such as "Press back again to leave", leave Escape alone. The Quests title's toast is now anchored to the title. Unit test (fails without the fix). |
+| 8: quote tiles break words | yes | A quote's picture takes the tile's width (it was a 56 px square on phones), the words wrap whole in 10.5 px type, and at most 3 whole lines show with an ellipsis. Checked by rendering the tile with the built CSS: "This was a great invention." fits on 3 lines. |
+| 10: three strings | yes | `ui.quest.queueInfo` "How quests arrive" (it contains the visible "Quests"; kept, see part 3), `ui.vs.avgLevelNone` "Average level: none yet", `ui.result.chip.star` "Star {n} of 3" (the star is 1-3 in `contracts/meta.ts`). |
+
+Also in part 2b: `tests/e2e/overlap.spec.ts` loses its accepted finding "a locked tab's opening level is a badge on its
+glyph" (home-campaign 844x390): since part 1 the locked Capsules tab shows "1/2 wins" under its glyph, so the badge is
+gone and the gate called the entry stale.
+
+Checks for part 2b: typecheck, lint, vitest `src/ui src/capsule src/i18n` (112 files, 1,472 passed) and `src/app
+tests/integrity` (81 files, 691 passed), e2e `simple-home`, `simple-profile`, `simple-army`, `simple-capsules`,
+`overlap`, `modes`, `darkMode`, `simple-vs` (126 passed; the two overlap failures of the first run are the two fixes
+above, rerun green).
