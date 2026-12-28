@@ -333,3 +333,47 @@ No nits.
 
 Evidence: `docs/reviews/rev-motion/ml-p20-die-strips.jpg`, `ml-p20-stone-left-844.jpg`,
 `ml-p20-bronze-right-844.jpg`.
+
+## motion-lib push 21 (92e4b803) (REV-MOTION): PASS
+
+MOTION-V2-FC: motion v2 for the 43 Future and Cosmic Rares, Epics and Legendaries, soft dust on the Commons, and N2
+and N4. Reviewed at the report head 34d62649.
+
+- Scope. Only Future and Cosmic sheets (236 files with skins), their marks and damage files, the generated lists, the
+  scenario file, and two opt-in library changes (`fall_from` in `moves.py` and `deaths_v3.py`). No `.sig*` file is
+  in the diff, so the drop 1 to 3 pose sheets are byte-identical to main.
+- Contract sweep against main-ipy06f, every changed sheet. Attack, ability and pose meta is unchanged, including
+  `durationMs` and `impactAt`. `check_timing.mjs origin/main-ipy06f` reports timing unchanged (168 units) and impact
+  steps in agreement. One walk changed: the Holo Decoy's (stride 56.4 to 58.0 lu, speed 91.6 to 94.2, contacts one
+  step later). A finding names it: N2 asked for this sheet to be re-rendered because it predated the Photon Knight
+  walk it builds from. Its walk now matches the Photon Knight's exactly (same stride, speed, contacts and drift).
+  The other changes are idle, hit, die and ready on the R/E/L troops, and dust pixels only on the Commons.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity` (with `levelMarksStale`): 156 files,
+  5646 pass, 1 skipped. Merges cleanly into main-ipy06f.
+- Deaths on the installed sheets, all 23 changed die clips (`ml-p21-future-die-a/b.jpg`, `ml-p21-cosmic-die-a/b.jpg`).
+  Within each age no two troops share a pose set. Where a timing table repeats, the bodies do different things,
+  for example the Jetpack Trooper drops flat, the Attack Drone noses in and the Repair Drone tips onto its back. The
+  props behave: the Arc Lobber's tube, the Overclock Engineer's wrench and the Antimatter Rifler's cell come off and
+  stay on the ground. The Star Leviathan's riders leave on step 0, so no Moonling is drawn twice, and the Void
+  Skimmer's bounce stays low. As the report says, Future and Cosmic will share timing tables once item 15 merges them
+  into one age. The poses still differ.
+- Game scale, on both sides. At 844x390, the builder's Future-against-Cosmic scenario (`ml_fc_phone`), plus my own
+  scene with Cosmic troops dying on the right (`ml-p21-cosmic-deaths-844.jpg`): Swarm Matron, Gravity Sage, Star
+  Leviathan and Mothership. At 1280x720, Future troops dying on the left (`ml-p21-future-deaths-1280.jpg`): Chrono
+  Titan, Overload Android, Plasma Lancer and Jetpack Trooper. Also the builder's `ml_fc_desktop`. The bodies land
+  and stay on the ground. The Mothership now falls once: it breaks up, hits the ground on its rim, settles flat and
+  fades (`ml-p21-mothership-844-1280.jpg`, both sizes). Nothing floats or sinks that I could see.
+- Batch 2 notes. These were fixed in push 14, and this push changes only dust pixels on those Commons, so nothing
+  regressed: the Asteroid Golem's rebound, the thrown riders, the crumple curls and the Cave Pup's own fall. The
+  machines' dust is on the contact pose, and the timing check agrees.
+
+Nits:
+
+1. The Mothership lands about 40 degrees on its rim and then rocks flat over roughly 150 ms. That reads as a crash,
+   so I would keep it. If a flat belly landing was the intent, the runtime's flyer drop (WP4) owns the tilt, not
+   the sheet.
+2. The Future-against-Cosmic battle is too crowded to judge single deaths at 844x390. The isolated scenes above did
+   that job. A per-troop scenario in `tools/art/scenarios/motion-lib.json` would make the next review cheaper.
+3. Drum Shaman (Stone) and Drummer Boy (Gunpowder) still need `fallFromStep` for WP4. Their owners should add it.
+
+Evidence: `docs/reviews/rev-motion/ml-p21-*.jpg` (seven files, 1.5 MB).
