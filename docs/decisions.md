@@ -8257,3 +8257,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **The code plank shutter belongs to the stand-in alone.** A sheet Mint closes with its own age shutter, and the code
   shutter neither shows nor animates once a sheet is drawn.
 - **The first pose shows its crumble stage,** so a Mint view made mid-match at low HP starts on its crumbled body.
+
+### MINT-ART round 4 (answer to the FIX on 7988c27b)
+
+- **The Mint's flag follows the fort convention.** It flies only while the Mint is built and its crumble stage is at
+  or below the sheet meta's `flag.crumbleMax` (default 2), and it stays through the fall, as in `atlasFortView.ts`.

@@ -268,3 +268,44 @@ closes (`close.js`: `mintLeft = 1`).
 - After merging origin/main-ipy06f again, typecheck, lint and the 7 Mint test files (102 tests) pass again.
 
 READY FOR REVIEW 7988c27b
+
+## Round 4 (answer to the FIX on 7988c27b)
+
+origin/main-ipy06f (d3123d0c) was merged once, before the fix. It will not be merged again unless asked.
+
+### The flag past crumbleMax
+
+`attach()` reads `flag.crumbleMax` from the sheet meta (default 2). `poseSheet()` shows the flag only while the Mint is
+built and its crumble stage is at or below that value, and keeps it through the collapse, as `atlasFortView.ts`
+does.
+
+One detail mattered: `showFrame()` sets the layer visible, so the visibility is set after the frame. The test fixture
+now carries a six-frame flag clip and the meta flag, like the real sheets.
+
+Two tests are new in `mintSheets.test.ts`:
+- "lowers its flag past the sheet meta crumbleMax, as every fort does, and keeps it through the fall": the flag shows
+  at stages 0 and 2, stays hidden at stage 3 over ten frames, and shows again on the collapse.
+- "starts with its flag down when the view is made at crumble stage 3".
+
+Both tests are red on the round 3 code.
+
+### Captures (before over after)
+
+Before is origin/mint-art at 3f8d3d61, and after is this branch. The scene is a stage-3 Mint next to a stage-3 tower
+(both at 8% HP; fort stage 3 is HP at or below 12%), in stone, industrial, modern, future and cosmic.
+
+- `cloud-mint-art/r4-flag-stage3-1280.webp`: 1280x720 at DPR 2.
+- `cloud-mint-art/r4-flag-stage3-844.webp`: 844x390.
+
+Before, the Mint's flag hangs over its ruin while the tower's flag is already down. After, both are down.
+
+### Gates (round 4)
+
+- `npm run typecheck` (tsconfig.json and tsconfig.node.json): clean.
+- `npx eslint src/visuals`: clean.
+- mint, mintSheets, forts, atlasHd, worldHd, lazyArt and `tests/integrity/portraitPreviews`: 104 tests pass.
+- `npm run build`: OK.
+- No art, content, SIM_VERSION, golden or save change.
+
+READY FOR REVIEW c4e65dcd
+
