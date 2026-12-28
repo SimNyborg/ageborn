@@ -7858,3 +7858,34 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
 - **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
   strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
   only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
+
+## Drop 2 fix round: the art and UI reviews' S2s and S3s (DROP2-FIX, 2026-12-28)
+
+- **Burn is marsh green, not orange.** The Lindworm's breath (`fx.lindworm_breath`) is live and green, so a second,
+  orange fire colour for Burn split one rule into two looks. Orange would also have to stay pale under A11 (it sits in
+  the team hue band and reads as the enemy's team colour), which is why the flames were faint. Green lies outside both
+  team bands, so the Burn flame part, embers and tick sparks are now a saturated marsh green (dark rim, lime body,
+  pale core) that matches the breath and passes the colour rule at full strength.
+- **Focus heat lives on a drill bit of the overlay's own.** The Driller's sheet is live unit art, so its silhouette is
+  not changed here (request `drop2fix-driller-silhouette.md`). Instead the overlay draws a 22 lu fluted bit at the
+  Driller's reach that steps from steel to red over the stack, keeps a residual glow for about a second after each
+  bite, and adds heat haze and sparks from the third hit (was the fourth). The reset flash needs a mapper event
+  (request `drop2fix-focus-reset.md`).
+- **The Sapper comes up in front of your gate on screen, not in the sim.** A surfacing tunneler is drawn 48 lu towards
+  the lane (`surfacePushLu`) and the crack is drawn there too, so neither sits under the base art. The shift is
+  render-only and eases back to the sim x as soon as the Sapper is in a duel, so a hit never lands on empty ground.
+  The HUD parts of the finding (fade the fort button, a minimap arrow) are requests, not done.
+- **Backstep squads stand in an echelon.** Units of one backstep card on one side are grouped by three and spread in
+  x by their depth row (75% of the row offset, capped at 18 lu), so three Voltigeurs read as three figures on the
+  same tick. Render-only, eased, and only for units with a backstep ability, so every live troop is untouched. The
+  landing puff is the age's ochre dust (`0x988a72`; a warmer `0x9c8462` failed the colour rule in Reduce motion).
+- **Rampage shows its stack in two ways.** Each stack pops the Hydra with a squash and stretch (about 116% tall, then
+  it settles at its grown size; none with Reduce motion), and the pip carries a numeral 1 to 3.
+- **The Weak class row follows the Weak line (UI review option 2).** For a signature unit with named counters,
+  `detailCounterClasses` builds the Weak row from those counters' classes minus the classes the Strong line names. The
+  Sapper now reads Weak vs Infantry, and the fifteen cards of S3-1 lose classes their lines did not back. It also
+  changes a few drop-1 rows (the Boulder Hurler loses its Weak row, since every class its counters have is named by
+  its Strong line). The review chose this option knowing that.
+- **One word for Square, US plow.** The Carbineer "forms a Square" like the Fusilier and the caption; the Steam
+  Tractor's blade is a "plow" in both of its lines. The sound id `plough_scoop` stays: it is a code identifier, and
+  renaming it would change the live content hash.
