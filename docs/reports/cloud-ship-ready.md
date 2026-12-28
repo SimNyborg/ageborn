@@ -6,14 +6,15 @@ changes live behaviour: no switch moved, no SIM_VERSION, golden, content hash or
 
 ## 1. Ranks: design 6.9's copy pass on the forty names and lines
 
-**For the orchestrator to approve.** Seven strings change; 33 names and 34 lines stay as drafted. Ids are untouched
+**For the orchestrator to approve.** After round 1, six names (ranks 1-5 and 17) and six lines (ranks 1, 3, 4, 10, 17 and 39) differ from the design's drafts; the rest stay as drafted. Ids are untouched
 (they are stable forever; the frozen-table test still passes), and so are `ranks.enabled`, frames and thresholds.
 
 | # | Id | Name before | Name after | Line before | Line after |
 |---|---|---|---|---|---|
-| 1 | `pioneer` | Pioneer | **Leader of One** | First in, carrying the shovel. | **Leads one warrior into battle: yourself.** |
-| 2 | `leader_five` | Leader of Five | **Leader of a Hand** | Five warriors and one good idea. | **Five warriors, one for each finger.** |
-| 3 | `leader_ten` | Leader of Ten | **Leader of Two Hands** | Counts the band on both hands. Exactly. | (kept) |
+| 1 | `pioneer` | Pioneer | **Leader of One** | First in, carrying the shovel. | **Leads a war band of one. It always agrees.** (round 1) |
+| 2 | `leader_five` | Leader of Five | **Leader of a Hand** | Five warriors and one good idea. | (kept; round 1 restored it) |
+| 3 | `leader_ten` | Leader of Ten | **Leader of Two Hands** | Counts the band on both hands. Exactly. | **Ten warriors around one fire. Somebody has to fetch the wood.** (round 1) |
+| 10 | `strategos` | (kept) Strategos | | The word 'strategy' is named after this job. | **The word 'strategy' comes from this job.** (round 1 nit) |
 | 4 | `leader_fifty` | Leader of Fifty | **Leader of Ten Hands** | Needs a friend to help with the counting. | **Ran out of fingers. Borrows everyone else's.** |
 | 5 | `leader_hundred` | Leader of a Hundred | **Leader of Twenty Hands** | Stopped counting. Started shouting. | (kept) |
 | 17 | `lieutenant` | Lieutenant | **Adjutant** | French for 'place-holder'. Hold the place well. | **Calls the drill. Knows who stepped off on the wrong foot.** |
@@ -27,7 +28,7 @@ Why these, and why only these (each name must belong to its age's army, not be a
   any fantasy title. A war band without writing counts on its fingers: early number words are hands (five) and, in
   twenties, a whole person. So the band now counts in hands, from **Leader of One** (you lead yourself, a joke in the
   same method) up to **Leader of Twenty Hands** (a hundred). It keeps design 6.2's method (counts of heads in plain
-  English) and the existing best line, "Counts the band on both hands. Exactly.", which already made this joke. The
+  English). Round 1 moved the lines off the finger joke, since the names now tell it. The
   ids still match the numbers (`leader_ten` is two hands of ten). The Danish pass translates them as words, as 6.9
   already planned for "Leader of Ten".
 - **The Lieutenant overlap.** "Lieutenant" equalled War Path's mini-boss role label, and the word was in five rank
@@ -129,4 +130,16 @@ the founder e2e in Chromium as above (14 passed, one of them the expected phone 
    frame are drawn for it; say if you want a pass on it (for example "Moon fleet", after the Cosmic cards).
 3. The two requests (welcome close button; the test allow-list) need their owners.
 
-READY FOR REVIEW 03eadd82aba84431446be8618813fac7b6f8ee57
+## Round 1 (review `docs/reviews/ship-ready-r1.md`, FIX)
+
+- **Finding 1, applied exactly:** `rank.pioneer.line` "Leads a war band of one. It always agrees.",
+  `rank.leader_five.line` "Five warriors and one good idea.", `rank.leader_ten.line` "Ten warriors around one fire.
+  Somebody has to fetch the wood." No line repeats its name now, and every line is in the third person.
+- **Nit 3, taken:** `rank.strategos.line` "The word 'strategy' comes from this job."
+- **Nit 4:** the READY line below names the commit that is actually pushed (round 0's READY commit was ca0dde8a).
+- **Suggestion 2 ("Star fleet" to "Space navy"):** not applied; the review and the feedback leave it to the
+  orchestrator. It is one string (`rank.army.cosmic`) if you want it.
+- **Note 5** (the Result's sticky Dust counter over "+30" at 1280x720) is for the Result screen's owner; untouched.
+- Checks: `origin/main-ipy06f` merged in; strings, copyLint, copyReview and both ranks tests pass (50 tests, 1
+  skipped); typecheck and lint clean. The longest new line (61 characters) is shorter than Lord High Admiral's, which
+  the review saw wrap cleanly on two lines at 844x390.
