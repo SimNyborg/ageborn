@@ -76,6 +76,7 @@ import { baselineProbes, changedCards } from './signatures/cards';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
 import { kindsSections, runKinds } from './signatures/kinds';
 import { gatesSections, runGates } from './signatures/report';
+import { cutBaitSections, runCutBaitRows } from './signatures/cutBaitRows';
 import { isVariantId } from './signatures/variants';
 import { rowsDefaults, rowsSections, runRows } from './signatures/rows';
 import { SCENARIO_SEEDS } from './signatures/scenarios';
@@ -174,6 +175,10 @@ Commands:
                   --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
                   --wp-regions stone,bronze,medieval --wp-levels 5 --wp-seeds N --wp-ids a,b (the War Path win-rate rows)
                   --variant <id> (the drop's War Path rows on a content variant: revert.<card>, wpbot.<level>-1, ...)
+  cutbait         item 15 4.8's bait train firing rows: the Balanced brain on the deck-7 baseline with first-cut-bait
+                  off and on, tiers V and VII, vs mono_draw, random_spam, draw_hold and balanced in w1.shogun
+                  (proxy win rates, bait episodes a match and their endings; reported until the A2.7 fix)
+                  --signatures 2 --shogun (required) --matches N (a cell, default 200) --seed 1 --level 7
   mintbench       B3 with Mints (queue item 42): the worst-case Full War with both sides keeping a Mint up, ≤ 850 ms
                   --mint [--runs 5] [--rounds 3] [--seed 1]
   bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
@@ -222,7 +227,7 @@ const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'shogun', 'upgrades',
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self', 'mint'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead', 'mint'],
-  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint'],
+  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint', 'ai-rules'],
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'sk7-tiers', 'seed', 'patch', 'signatures'],
   arms: ['mode', 'rows', 'matches', 'detect', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'levers', 'sk7-tiers', 'seed', 'a-name', 'b-name', 'a-rules', 'b-rules', 'a-patch', 'b-patch', 'wp-seeds', 'wp-regions'],
   punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'trace-tiers', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
@@ -236,6 +241,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures', 'lead', 'mint'],
   gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
+  cutbait: ['signatures', 'matches', 'seed', 'level'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'wp-ids', 'variant', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   mintbench: ['runs', 'rounds', 'seed', 'mint'],
@@ -486,6 +492,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         generalId: str(a, 'general', d.generalId),
         level: int(a, 'level', d.level),
         seed: int(a, 'seed', d.seed),
+        botRules: list(a, 'ai-rules'),
         workers,
         onProgress: progressPrinter('strength'),
       }, patchedGameContent());
@@ -805,6 +812,14 @@ export async function main(argv: readonly string[]): Promise<number> {
       }
       if (probes.length === 0) console.log('  none: the drop changed no baseline card');
       return 0;
+    }
+    case 'cutbait': {
+      if (!isDropRun()) throw new Error('cutbait needs --signatures n and --shogun (the Samurai Age)');
+      const report = await runCutBaitRows(
+        { matchesPerCell: int(a, 'matches', 200), seed: int(a, 'seed', 1), level: int(a, 'level', 7), workers, onProgress: progressPrinter('cutbait') },
+        patchedGameContent(),
+      );
+      return finish(report, cutBaitSections(report), a);
     }
     case 'gates': {
       if (!isDropRun()) throw new Error('gates needs --signatures n (a signature drop above the live one)');

@@ -6,6 +6,7 @@
 import { useState } from 'preact/hooks';
 import { BOARD_CONTACT } from '@/content';
 import { Button } from '../../components/Button';
+import type { Translate } from '../../components/kit';
 import { CopyIcon, CrownIcon, EyeIcon, InfoIcon, PencilIcon, TrashIcon, UploadIcon } from '../../components/icons';
 import { Panel } from '../../components/Layout';
 import { Modal } from '../../components/Modal';
@@ -17,6 +18,27 @@ import { signText } from './model';
 import type { BoardMyData, BoardUi } from './types';
 
 type Dialog = null | 'rename' | 'age' | 'enter' | 'data' | 'leave' | 'privacy';
+
+/** Marks where the contact address would stand, so its sentence can be found in any locale's wording. */
+const NO_CONTACT = '\u0000contact\u0000';
+
+/**
+ * The privacy text's paragraphs. While the owner has not named the contact address (`BOARD_CONTACT` is null),
+ * the sentence that would name it is left out rather than shown with an empty or raw placeholder; the rest of
+ * the text is unchanged. A release cannot switch the leaderboard on in that state (tests/integrity/boardContact).
+ */
+export function privacyParagraphs(t: Translate, contact: string | null): string[] {
+  if (contact) return t('ui.board.privacyText', { contact }).split('\n');
+  return t('ui.board.privacyText', { contact: NO_CONTACT })
+    .split('\n')
+    .map((line) =>
+      line
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => !sentence.includes(NO_CONTACT))
+        .join(' '),
+    )
+    .filter((line) => line.trim() !== '');
+}
 
 export function BoardSettings(p: { board: BoardUi }) {
   const { t, toasts, locale, router } = useUi();
@@ -213,11 +235,9 @@ export function BoardSettings(p: { board: BoardUi }) {
       {dialog === 'privacy' ? (
         <Modal title={t('ui.board.privacy')} size="lg" onClose={close} testid="board-privacy-modal">
           <div class="set-board__privacy" data-scroll="">
-            {t('ui.board.privacyText', BOARD_CONTACT ? { contact: BOARD_CONTACT } : {})
-              .split('\n')
-              .map((line, i) => (
-                <p key={i}>{line}</p>
-              ))}
+            {privacyParagraphs(t, BOARD_CONTACT).map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
           </div>
         </Modal>
       ) : null}

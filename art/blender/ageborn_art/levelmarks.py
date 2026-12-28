@@ -117,21 +117,39 @@ def write_bundle(age, units):
 
 UNITS_DIR = os.path.join(REPO, "public", "art", "units")
 SHEET_FILES = ("{slug}.json", "{slug}.x.json")   # the core sheet and its extras, the frames the probe measured
+# The 1x pose sheets (`<slug>.sig.x.json`, `<slug>.sig1.x.json`, ...): the probe measures their clips as well
+# (N1, motion-b45 R5), so a pose re-render must restamp the marks too. Their HD twins (`.x.hd.json`) are left out:
+# they mirror the 1x sheet and the probe never reads them.
+POSE_SHEET_RE = r"^{slug}\.sig[0-9]*\.x\.json$"
+
+
+def sheet_files(age, slug):
+    """The installed sheet files a marks entry is measured against, in hashing order: the core sheet, its extras
+    sheet when present, then the 1x pose sheets sorted by file name (plain code-point order, as the test sorts)."""
+    import re
+    d = os.path.join(UNITS_DIR, age)
+    core = os.path.join(d, SHEET_FILES[0].format(slug=slug))
+    if not os.path.exists(core):
+        raise FileNotFoundError(f"{core}: no installed sheet to measure the marks of {slug} against")
+    out = [core]
+    extras = os.path.join(d, SHEET_FILES[1].format(slug=slug))
+    if os.path.exists(extras):
+        out.append(extras)
+    pose = re.compile(POSE_SHEET_RE.format(slug=re.escape(slug)))
+    out += [os.path.join(d, n) for n in sorted(os.listdir(d)) if pose.match(n)]
+    return out
 
 
 def sheet_hash(age, slug):
-    """The installed sheet a marks entry was measured against: sha256 over the bytes of the unit's 1x core sheet JSON
-    and, when it has one, its extras sheet JSON, first 16 hex digits. A re-render rewrites them, so a test
-    (`tests/integrity/levelMarksStale.test.ts`) fails when a sheet changes and its marks are not measured again."""
+    """The installed sheets a marks entry was measured against: sha256 over the bytes of the unit's 1x core sheet
+    JSON, its extras sheet JSON when it has one, and its 1x pose sheet JSONs (see `sheet_files`), first 16 hex
+    digits. A re-render rewrites them, so a test (`tests/integrity/levelMarksStale.test.ts`) fails when a sheet
+    changes and its marks are not measured again."""
     import hashlib
     h = hashlib.sha256()
-    for name in SHEET_FILES:
-        p = os.path.join(UNITS_DIR, age, name.format(slug=slug))
-        if os.path.exists(p):
-            with open(p, "rb") as fh:
-                h.update(fh.read())
-        elif name == SHEET_FILES[0]:
-            raise FileNotFoundError(f"{p}: no installed sheet to measure the marks of {slug} against")
+    for p in sheet_files(age, slug):
+        with open(p, "rb") as fh:
+            h.update(fh.read())
     return h.hexdigest()[:16]
 
 

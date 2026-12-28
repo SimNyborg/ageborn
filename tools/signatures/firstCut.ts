@@ -232,7 +232,6 @@ export function baitArmSetup(samurai: CardId, bait: CardId, heavy: CardId, baitF
   };
 }
 
-/** The bait check on `content` (with the cut) and on its `draw.off` variant (the control); null without a First Cut troop. */
 /** The number of distinct values among an arm's per-seed scores (push 36's review, finding 3: 20 seeds gave 5). Pure. */
 export function distinctScores(arm: Pick<BaitArm, 'scores'>): number {
   return new Set(arm.scores).size;
@@ -264,6 +263,7 @@ export function baitWindow(content: CompiledContent, seeds: number = BAIT_WINDOW
   return last;
 }
 
+/** The bait check on `content` (with the cut) and on its `draw.off` variant (the control); null without a First Cut troop. */
 export function baitCheck(content: CompiledContent, seeds: number = BAIT_SEEDS): BaitCheck | null {
   const cards = baitCards(content);
   if (!cards) return null;

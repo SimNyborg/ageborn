@@ -1809,3 +1809,42 @@ Send push 39 to the builder with the rulings above, and do not merge merge15 int
 - Main now sets a 30 s default vitest timeout (`vitest.config.ts`), so you do not need explicit timeouts for tests under
   30 s; keep explicit ones for longer batch tests.
 - Commit, push to merge15 and end your report with READY FOR REVIEW (part 1 alone is fine if part 2 is not ready).
+
+## merge15 push 39 part 1 (5e188f31): PASS, merged (orchestrator, 2026-12-28)
+
+Review verdict, copied here. Part 1 is merged into main-ipy06f; part 2 is reviewed as its own push.
+
+
+**Summary.** Part 1 is mergeable into main as it stands (origin/merge15 5e188f31: fixes in b4213652, decisions in 71f746da). Live play does not move. src/sim, src/content, src/core, src/contracts and src/meta have no diff, and SIM_VERSION is 10.0.0. Goldens 01-18, sig3c-first-cut and all 9 content hashes are unchanged; only the sh2/sh3 book hashes differ, from push 38's Samurai-only `plainDropValue`. The gates reviewer used its own seeds and War Plans. Every non-Samurai batch matched base on winner, reason, ticks, sim hash, commands and events: 96 of 96 Short and Standard, 32 of 32 Full War (paradrop scoring reached 516 times), and 48 of 48 floor matches. Tripwires on every changed src/ai branch stayed at 0 in live play, and a Samurai control run showed they do fire. All six fixes (a)-(f) are built as ruled, and every ordered mutation (W-a, W-b, U-a to U-d) turns a test red. The deck-5 and rule-removed runs now read "bar not fired" in all 8 cells. Three text-level nits ride with part 2.
+
+### Findings
+1. **Gates: PASS.** origin/merge15 contains main 2dd8521e and 15f5db83 and merges cleanly onto current main 2b943a5a (merge-tree exit 0, docs/decisions.md included). In the merged tree, src/ai, src/sim, src/content and tools are byte-identical to merge15. Both tsc configs: 0 errors. eslint on the changed .ts files: 0 errors, 0 warnings. vitest on src/sim, src/content, src/ai, tools/test and tests/integrity with the 30 s default timeout: 3,191 passed, 1 skipped (a conditional skip), 0 failed. e2e determinism: 1 passed.
+2. **Live parity: PASS.** No bot in live play reaches the new code. `endCutBait` ran about 200,000 times, never with an episode open. These all stayed at 0: `cutBaitTrains`, tier `cutBait`, `drawOn(book)`, ready samples, every `cutHints === false` branch, `plainDrops` and both first-cut rules. `liveBot` builds a plain `UtilityController` (DEPTH_B_LIVE is false), and `createBotWithRules` is used only by tools.
+3. **(a) PASS.** `cutBaitBar` checks in order: off cell fired, unequal n, not fired, then met or not met. Each case has a test, and removing any guard turns a test red.
+4. **(b) PASS.** The end-to-end test goes through `utilityWithRules(botProfile(...))`. W-a turns 2 tests red and W-b turns 1 red.
+5. **(c) PASS.** It tests the labels, the brain's `cutTally` and one played job through `playJob`. U-a turns 3 tests red, U-b 2, U-c 2 and U-d 1. Info: the played test's "adds up" line can never fail, because `open` is the remainder. The real pin is "`open` is 0 or 1", and that is enough.
+6. **(d) PASS.** "Cut short" is counted at brain.ts:1076, and `open` is derived. A small real row adds up in all 8 cells with `open` 0. The 4.8 table adds up, and its sentence is corrected.
+7. **(e) PASS.** The crash gate on wp.shogun.l01 and l06: 0 of 48 crashed, and both rows read "live (no such level)". With the old fallback put back, 48 of 96 crash.
+8. **(f) PASS.** `=== false` is used at all three reads, the "on ≤ off" note has a test, and the doc comment names `cutBaitEnd`. Push 38's "need `drawOn(book)`" claim is corrected in a new decisions entry, since the file is append-only. The optional `floorCounterPlan` ready strip is built. X6 and X10 are not built (both optional).
+9. **Nit:** brain.ts:2097-2103. `cutBaitTrains`' doc comment sits above `endCutBait`'s, so one function has two doc blocks and the other has none. Move `endCutBait` and its doc comment so that each doc block sits directly above its own function.
+10. **Nit:** the `floorCounterPlan` ready strip (brain.ts:2061) is untested. Reverting it leaves 42 of 42 tests green.
+11. **Nit (from push 38):** the header comment of tools/signatures/cutBaitRows.ts says deck 7 adds the Stirrup Spear. Deck 5 already has it. Deck 7 adds the Bamboo Bearer and the Horo Rider, as 4.8 says.
+
+### Rulings for the rest of push 39
+- **Builder questions:** none came with part 1, so there is nothing to answer.
+- **Part 2. Live stays byte-identical, and Samurai changes stay behind `shogun`:**
+  - Fix nits 9 and 11 (text only). For nit 10, either add a test (under `first-cut-off` plus `floor-counter`, `counterFloor` reads a ready Draw foe as plain) or remove the strip.
+  - G4: bring Stirrup Spear × Banner Taker (0.936) and Lineage Reciter × Banner Taker (0.921) below 0.92. Keep Castle Lord × Banner Taker apart on purpose.
+  - Teppo Gunner: bring it back to its A18.17.1 template, then rerun the w1.shogun lane rows. Mono Heavy must win at most 35% against tier VII, and mono Anti-heavy at least 70% against mono Heavy.
+  - Rice Steward against the Pot Lobber G2 row (front 30.4%): fix it, or bring the claim back for a ruling, with the numbers.
+  - G7: run the per-option power rows for the War Fan, Morning Fog and Reed Beds at 150. Each option must be within ±3 and the slot within ±5. Reed Beds' price stays at 150; its row is reported only.
+  - Re-pin any sh2/sh3 hash change and give the reason. A change to any of the 7 non-Samurai pins is a FIX.
+- **Part 3 checks, on the final tip against the current main:**
+  - The non-Samurai parity batch: Short and Standard, plus Full War with the paradrop powers.
+  - The 7 non-Samurai pins, goldens 01-18, sig3c-first-cut and SIM_VERSION 10.0.0.
+  - The e2e determinism spec, both tsc configs, eslint, and vitest on src/ai, src/content, src/sim and tools/test (no `--testTimeout`).
+  - Rerun W-a, W-b and U-a to U-d and show each red. Rerun the deck-5 and rule-removed runs and show "not fired".
+- **Still not judged:** the bait gain bar, the firing rows and the strength rows. They wait for A2.7 on main. After that, re-read L10, the bait check, the lane rows and all 13 shifted levels with the fixed reference arm.
+
+### Next step
+Merge origin/merge15 5e188f31 into main now: it merges cleanly onto 2b943a5a and live play is unchanged. Then send part 2 to the builder with the rulings above. Part 2 is reviewed as its own push, with part 3's checks run against main as it is then.
