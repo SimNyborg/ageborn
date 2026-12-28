@@ -105,6 +105,7 @@ export type StoryMoment =
   | { kind: 'fight'; side: Side; atMs: number; won: number; lost: number }
   | { kind: 'power'; side: Side; atMs: number; value: number }
   | { kind: 'evolve'; side: Side; atMs: number }
+  | { kind: 'wave'; side: Side; atMs: number; value: number }
   | { kind: 'none' };
 
 export interface StoryTurningPoint {
@@ -214,6 +215,8 @@ export class MatchStoryRecorder {
   /** Last Stand kills: [tick, killer side] per kill, for the moment's count. */
   private readonly lastStandKills: { tick: number; side: Side }[] = [];
   private readonly powerKills: { tick: number; side: Side; value: number }[] = [];
+  /** Trained troops spawned: [tick, side, value], for a wave moment. */
+  private readonly spawns: { tick: number; side: Side; value: number }[] = [];
   private readonly picks: PickState[] = [];
   private readonly pendingResearch: [{ id: string; cost: number } | null, { id: string; cost: number } | null] = [null, null];
   private readonly mint: [PickState | null, PickState | null] = [null, null];
@@ -292,6 +295,7 @@ export class MatchStoryRecorder {
     switch (e.e) {
       case 'unitSpawned':
         if (e.summoned) this.summoned.add(e.id);
+        else if (this.content.forts[e.card] === undefined) this.spawns.push({ tick, side: e.side, value: unitValue(this.content, e.card) });
         return false;
       case 'died':
         this.died(e, tick);
@@ -477,7 +481,8 @@ export class MatchStoryRecorder {
   /**
    * The event that best explains a turning point at `tick` taken by `leader`, inside the window around it: a Last
    * Stand that broke the other army, the rope taking the other side, a fight the leader won by enough, a power that
-   * killed much, or an evolve. The first kind found wins, and within a kind the nearest event.
+   * killed much, an evolve, or a wave of fresh troops. The first kind found wins, and within a kind the nearest event
+   * (the biggest fight).
    */
   private moment(tick: number, leader: Side): StoryMoment {
     const lo = tick - Math.trunc(this.t.momentBeforeMs / TICK_MS);
@@ -517,6 +522,10 @@ export class MatchStoryRecorder {
       const t = ev.reduce((a, x) => (near(x) < near(a) ? x : a));
       return { kind: 'evolve', side: leader, atMs: ms(t) };
     }
+    // a wave: fresh troops the leader trained in the window
+    const wave = this.spawns.filter((x) => x.side === leader && inWin(x.tick));
+    const waveValue = wave.reduce((a, x) => a + x.value, 0);
+    if (waveValue >= this.t.momentWaveGold && wave[0]) return { kind: 'wave', side: leader, atMs: ms(wave[0].tick), value: waveValue };
     return { kind: 'none' };
   }
 }

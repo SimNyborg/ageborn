@@ -35,8 +35,10 @@ export interface MatchStoryTuning {
   momentBeforeMs: number;
   /** ... or this long after it. */
   momentAfterMs: number;
-  /** A fight names the turning point only when it moved at least this much troop value (whole gold, both sides). */
+  /** A fight names the turning point only when the leader won it by this much troop value (what the other side lost minus what the leader lost, whole gold). */
   momentFightGold: number;
+  /** Fresh troops the leader trained in the window name the turning point (a wave) at this much value (whole gold). */
+  momentWaveGold: number;
 }
 
 export const MATCH_STORY_TUNING: Readonly<MatchStoryTuning> = {
@@ -51,5 +53,6 @@ export const MATCH_STORY_TUNING: Readonly<MatchStoryTuning> = {
   idleHoldMs: 20_000,
   momentBeforeMs: 15_000,
   momentAfterMs: 5_000,
-  momentFightGold: 300,
+  momentFightGold: 150,
+  momentWaveGold: 250,
 };
