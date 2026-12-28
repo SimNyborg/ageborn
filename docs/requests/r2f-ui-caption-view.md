@@ -2,7 +2,7 @@
 
 **From:** SIG-UI (`r2f-ui`), drop 1's fix round R2F, UI S3-6 and the play review's cross-reference
 (`docs/reviews/d1r2-ui.md` S3-6). **To:** the orchestrator, who applies it (`src/app` is not SIG-UI's).
-**Status:** proposed, with the exact diff below. It applies on `r2f-ui` (it sets `CaptionGate.inView`, added to
+**Status:** applied; checked in code on 2026-12-28 (`main-ipy06f` daea4ebe) by SHIP-READY: `setViewProbe` in `src/app/battle.ts` (around lines 80 and 270), passed as `inView` in the caption gate (around line 218), and the `unitScreenRect` probe in `src/app/ui/BattleScreen.tsx`. Was: proposed, with the exact diff below. It applies on `r2f-ui` (it sets `CaptionGate.inView`, added to
 `src/tutorial/hints.ts` there) and on `main-ipy06f` once `r2f-ui` is in.
 
 ## The problem
