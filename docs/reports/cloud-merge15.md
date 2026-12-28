@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: ce062c97 (push 38: push 37's review rulings 0-8: main merged (9df68050), the bait train off by default with the AI rule `first-cut-bait`, the Hold of a big hitter on the lane dropped for good, the firing rows (`sim-cli cutbait`: the bar fails in 4 of 8 cells, judged after A2.7), the X1/X7/X9/X5/X4/X3 tests, the `first-cut-off` rule and `strength --ai-rules` (Short identical with and without), the War Path rows' reference window fixed and the three later shifted levels re-read, the 4.8/1.3/4.10 text; code f4169f26, decisions ce062c97)
+READY FOR REVIEW: 71f746da (push 39 part 1: push 38's review fixes (a)-(f): the firing-row bar reads "not fired" with no episode (and flags an off cell with episodes and unequal n), the rule-to-tier-flag test, the endings tally tested on a played match, a fourth ending "cut short" so the endings add up, no live arm for a War Path level the reference lacks, the text nits; W-a, W-b and U-a to U-d each red; parity 100 of 100 against main 15f5db83; code b4213652, decisions 71f746da. Part 2, the rest of 4e, follows in a later push)
 
-Earlier: ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1448,6 +1448,67 @@ command count, a hash of the command stream and the final sim hash. The pins pas
 passed, 1 skipped; 11,909 tests passed, 3 skipped), `npm run build` (exit 0), and the e2e determinism spec in Chromium
 (passed).
 
+## Push 39, part 1 (push 38's review fixes (a)-(f))
+
+Push 38 was FIX for tool and test reasons only, not merged. I merged main 15f5db83 first (docs/decisions.md: both
+blocks, main's first; main now sets a 30 s default test timeout). This part gates merging merge15 into main, so it is
+pushed alone; part 2 (the rest of 4e) follows.
+
+1. **b4213652, the fixes.**
+   - *(a)* `cutBaitBar` reads, in order: "off cell fired", "unequal n", "not fired" (no episode with the rule on), then
+     "met" or "not met". Each case has a test. The mono_draw V target now prints "on ≤ off".
+   - *(b)* A test builds a bot through `utilityWithRules` and reads the brain's tier row: `first-cut-bait` gives
+     `cutBait` at V and VII, not at IV; `first-cut-off` gives `cutHints` and `cutHold` false.
+   - *(c)* Tests of the `cutBaitEnd` labels, of the brain's `cutTally` on decisions, and of a played job's
+     `summary.cutBait` (deck-7 baseline, tier V, mono_draw, rule on: episodes above 0, at least one drawn, the endings
+     adding up; none with the rule off).
+   - *(d)* A fourth ending, `cut` (cut short): an urgent, siege, all-in or age-uncertain decision that closes the rule
+     while an episode runs. The summary also carries `open` (running at the match's end). 4.8's table and sentence
+     are corrected: push 38 said the gap was open episodes, but none were open; it was the cut-short ones.
+   - *(e)* `refFormatOf` returns null for a level the reference lacks, `rowsJobs` builds no live arm for it, and the
+     row prints "live (no such level)". Tested on `wp.shogun.l01` (w1.shogun) through `rowsJobs`.
+   - *(f)* `cutHints === false`; `floorCounterPlan` reads ready Draw troops as plain under `first-cut-off` (the
+     optional strip); the brain's doc comment names `cutBaitEnd`. The decisions entry corrects push 38's "the AI changes
+     need `drawOn(book)`". X6 and X10 (optional) are not built.
+2. **71f746da, decisions**: push 39 part 1's entry. Then this report.
+
+**Mutations, each run against both rule test files** (`firstCutRules.test.ts`, `shogunCutBaitRows.test.ts`):
+
+| Mutation | Red |
+|---|---|
+| W-a: `first-cut-bait` removed from `parseRules`' tierOff list | 2 (the end-to-end rule test, the played match) |
+| W-b: `first-cut-off` removed from that list | 1 (the end-to-end rule test) |
+| U-a: `cutBaitEnd` reports drawn as wait | 3 (labels, the brain's tally, the played match) |
+| U-b: the ending count in `cutBaitTrains` removed | 2 (the brain's tally, the played match) |
+| U-c: the episode count removed | 2 (the same) |
+| U-d: `playJob` drops `summary.cutBait` | 1 (the played match) |
+| the `cut` ending's count removed | 1 (the brain's tally) |
+| the bar's "not fired" / "off cell fired" / "unequal n" branch removed | 1 each |
+| `refFormatOf` falls back to a format / the live arm not skipped | 2 / 1 |
+
+**"Not fired" shown** (`sim-cli cutbait`, 20 matches a cell, the change reverted after each run): with
+`CUT_BAIT_ROW_DECK = 5`, all 8 cells read "bar not fired" at on − off 0.0; with `first-cut-bait` removed from the
+tierOff list, all 8 read "bar not fired".
+
+**The firing rows again** (200 a cell, the committed code): every win rate is as in push 38 (the tally changes no
+decision). The endings now add up to the episodes in every cell; cut short is 3-30 a cell and open 0. For example
+mono_draw at V: 1,330 episodes = 1,018 drawn + 0 none ready + 282 waits + 30 cut short. The bar still reads
+"not met" in 4 of 8 cells (reported until A2.7).
+
+**War Path rows on w1.shogun:** `sigrows` on `wp.shogun.l01` and `wp.shogun.l06`, 6 seeds: 0 of 48 matches crashed;
+both rows read "live (no such level)".
+
+**Parity on this part's final tip, against current main 15f5db83:** 100 of 100 non-Samurai matches identical: 84 Short
+and Standard (live, d1, d2, d3, m2, m3; 7 seeds; AI bots at tiers V and VII) and 16 Full War, with Paratroopers (the
+baseline Modern field; live and d2) and Warp Strike (the merged Warden against Ledger; m2 and m3). It compares the
+ticks, the winner, the command count, a hash of the command stream and the final sim hash. The pins, goldens 01-18 and
+`sig3c-first-cut` are unchanged, and SIM_VERSION is 10.0.0.
+
+**Checks:** `npx tsc` on both configs clean, `npx eslint .` clean, `npx vitest run tools/test` without
+`--testTimeout` (48 files, 603 tests), vitest on src/ai, src/content and src/sim (146 files, 2,374 tests), the full
+vitest (620 files passed, 1 skipped; 11,950 tests passed, 3 skipped), `npm run build` (exit 0), and the e2e determinism
+spec in Chromium (passed).
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1487,12 +1548,15 @@ rules (the bait train and the VII+ Hold against chargers; the Hold of a big hitt
 Push 38 takes push 37's review: the bait train off by default and its firing rows, the Hold of a big hitter on the
 lane dropped for good, the mutation tests, `first-cut-off` with the strength rows, and the War Path rows' reference
 window.
+Push 39 part 1 takes push 38's FIX: the firing-row bar no longer passes when the rule never fires, the rule wiring and
+the endings tally are tested, a fourth ending makes the endings add up, and a War Path level the reference lacks has no
+live arm.
 
-**Last commit:** ce062c97 (push 38), plus this report.
+**Last commit:** 71f746da (push 39 part 1), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
-`SIM_VERSION` are unchanged, and 84 non-Samurai matches with AI bots are identical to `origin/main-ipy06f` (push 38's
-tip against 9df68050, 2026-12-28).
+`SIM_VERSION` are unchanged, and 100 non-Samurai matches with AI bots (Short, Standard, and Full War with the paradrop
+powers) are identical to `origin/main-ipy06f` (push 39 part 1's tip against 15f5db83, 2026-12-28).
 
 **What remains (later phases or the switch-on):**
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
@@ -1526,18 +1590,17 @@ tip against 9df68050, 2026-12-28).
 - The AI's First Cut rules (4.8, WP3) are built (pushes 20, 36-38). The bait train is off until its firing rows pass
   after A2.7; the VII+ Hold is on. When A2.7 lands on main: merge it, then judge the gain bar, the firing rows and the
   strength rows, and re-read L10, the bait check and the lane rows (ruling 9).
-- Push 39: the rest of 4e (G4's two pairs above 0.92, the Teppo's budget, the Rice Steward's Pot Lobber row, and the
-  G7 power-row tool for the War Fan, Morning Fog and Reed Beds at 150).
+- Push 39 part 2: the rest of 4e (the G4 pairs Stirrup Spear × Banner Taker and Lineage Reciter × Banner Taker below
+  0.92, the Teppo Gunner back to its A18.17.1 template with the lane rows rerun, the Rice Steward against the Pot
+  Lobber G2 row, and the G7 per-option power rows for the War Fan, Morning Fog and Reed Beds at 150).
+- When A2.7 is on main: also regenerate `counters.m15.sig2.json` and `counters.shogun.sig2.json` with the re-duel
+  proof, and re-read all 13 shifted War Path levels with the fixed reference arm.
 - Danish strings (v1.1, as the rest).
 
-**Questions for the orchestrator and the owner:**
-1. *Ruling 3, "no bait in any General's Samurai plan":* I read it as "add none" and kept the Bamboo Bearer in Mama
-   Moss's and Lady Angler's plans, where it is a cover troop; ruling 6 describes both plans that way, and the rule is
-   off. If you meant "remove", it is two plan edits and an sh2/sh3 pin update.
-2. *The bait gain, the firing rows and the strength rows* stay reported until the A2.7 fix lands on main. merge15
-   merges main in the push after it lands.
+**Questions for the orchestrator and the owner:** none new in part 1.
 
-Earlier, answered: push 37's questions (ruling 1 on push 37's review: the Hold half dropped for good; rulings 2-3:
+Earlier, answered: push 38's questions (the push 38 review: the Bearers stay, "add none" stands; the gain, firing and
+strength rows stay reported until A2.7); push 37's questions (ruling 1 on push 37's review: the Hold half dropped for good; rulings 2-3:
 the bait rule off, no bait added to plans); push 36's question 1 (Reed Beds stays at 150 gold, the orchestrator's ruling 5 on push 36's review); push 35's questions (the orchestrator's rulings 1-7 on push 35's review, built in push 36; L10 lowered to level 4 by ruling 5); push 34's questions 1-4 (the orchestrator's seven rulings, built in push 35); the Pike Pair's counters (push 29: the Far Shot confirmed, the Castle Lord added in push 31); A5.7's Field powers (push 10: War Fan a charge, Morning Fog a Suppress, done in push 29); phase 4's
 order (push 19: no tuning before the cut); push 28's three G2 claims and the copy pass's echoes (done in push 29).
 
