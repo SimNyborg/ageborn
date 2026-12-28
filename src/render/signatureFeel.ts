@@ -146,9 +146,11 @@ export interface SignatureTuning {
   clinkSounds: Readonly<Record<string, string>>;
   /**
    * Drop 2 (A18.17.17): a trampled troop tumbles aside (`ms`, how far in depth `lu`, a tilt `tiltDeg`; view only); a
-   * raging troop grows `rampageGrowBp` per stack and pops `rampagePopBp` for `rampagePopMs` on a new one; a tunneler
-   * leaves a furrow every `tunnelTrailEveryMs`, and sinks over `digFallbackMs` when its view has no `burrow` clip; a
-   * spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
+   * raging troop grows `rampageGrowBp` per stack and on a new one squashes and stretches with an amplitude of
+   * `rampagePopBp` over `rampagePopMs`; a tunneler leaves a furrow every `tunnelTrailEveryMs`, sinks over
+   * `digFallbackMs` when its view has no `burrow` clip, and is drawn `surfacePushLu` towards the lane while it surfaces
+   * (back on its sim x once it fights); a backstep squad stands in an echelon, `backstepEchelonPct` of its depth offset
+   * in x, at most `backstepSpreadLu`; a spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
    */
   drop2: {
     tumbleMs: number;
