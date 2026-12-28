@@ -135,3 +135,5 @@ clip differs (fall step at 147 ms, so his own fall follows the touch-down at onc
 frame (156, 168, 201, 244, 299, 341, 365, 367) and lands one frame sooner than base, as a fall from rest near the top
 does; it never rises above where it died. Strips, base row over head row, every frame from the blow:
 `docs/reports/cloud-wp4-kill-hop/herald-hop2-844-base-over-head.jpg` and `friar-hop2-844-base-over-head.jpg`.
+
+READY FOR REVIEW 55f9cfcd
