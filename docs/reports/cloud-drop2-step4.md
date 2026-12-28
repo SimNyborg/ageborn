@@ -70,7 +70,9 @@ Contact sheets in `docs/signatures/reports/drop2-captures/`; review images in
 
 ## Checks before push
 
-`npm run typecheck`, `npm run lint`, the whole vitest suite and `npm run build`: see the last section of this report.
+On the merged tree (c9cac892 plus this package): `npm run typecheck` pass, `npm run lint` pass, the whole vitest
+suite pass (621 files passed, 1 skipped; 11,955 tests passed, 3 skipped), `npm run build` pass. Screenshots at
+844 x 390 and 1280 x 720 are the capture matrix above.
 
 ## Questions for the orchestrator
 
@@ -79,3 +81,12 @@ Contact sheets in `docs/signatures/reports/drop2-captures/`; review images in
 2. Does PLAN-2 want a drop-2 War Path node (UI S3-4), or is teaching by caption only the plan?
 3. The three art S2 belong to the visuals package; should they go to G-art as one fix round before the video is
    recorded? The video script marks Burn, Focus and the Tunnel at your gate as the shots to re-judge after it.
+
+## Summary
+
+Every drop-2 tell is captured in both builds, both sizes and all three graphics modes, on the same tick everywhere.
+Art and UI both pass for switch-on with no S1; four S2 (Burn's look, the Steam Driller's Focus, the Tunnel warning
+at your own gate, the Sapper's "Weak vs Ranged") should be fixed before release. The video 2 script is ready to
+record once the owner answers on formations and the play pass is done.
+
+READY FOR REVIEW 2d8cb42f
