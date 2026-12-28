@@ -106,3 +106,31 @@ Checks: typecheck, lint, vitest `src/ui src/capsule`, the two content tests that
 | 5: Back from a card opened on the capsule summary lands under it | yes | A tile's tap now parks the show (`CapsuleShows.park`) instead of forgetting it; `follow` watches the router: when the card is left with Back (the stack is back at its depth), the same record shows again and opens on its summary (`atSummary`: the runner's new `startAtSummary` jumps every earlier step to its end state without effects, sounds or music, the first-Legendary walkout too, since it was seen). Any other move from the card (Use, a tab, a jump) forgets the summary, and the Result keeps its "stay" rule for that case. Coming back to a summary opened from the Result, its Done continues the Result's path again. Tests: `capsuleFlow.test.ts` (park, Back, close, a jump elsewhere), `runner.test.ts` (`startAtSummary` silent, even for a first Legendary) and a new e2e `capsule-card-back.spec.ts` in the real app (Capsules tab, open, tap Bonker, Back: the summary with Done, no Skip; Done closes it and clears the stored record). Shot at 844x390 checked. |
 
 The summary's Amber counter plays its collect moment again on the way back (visual only; the save is not touched).
+
+## Part 4: DESIGN and ui-plan
+
+`docs/DESIGN.md`, each edit short and marked "item 61 (2026-12-27)", the earlier text kept as history where it
+explains a later line:
+
+- P2: A2 (the length picker is one chip), A7.1 "Where" (the Modes panel's Ladder · vs AI row instead of the full
+  Mode select's Ladder card), A8 (the unlock order after the onboarding: the Ladder alone, then the Campaign card, then
+  Capsules at 2 wins), A9 #2 Home (one choice chip per plate choice; no capsule slots, the Capsules tab's badge), A9 #3
+  Mode select (the Skirmish setup alone, no speed row; the five plain rows that only select), A15.13 (no capsule tray
+  on Home; no Sundial count there), A15.9's Profile line (Ladder · vs AI).
+- P3a: A9 #4 VS (no controls, the merged pill and plate, "Average level", "Every card at level {n}", no crumble
+  banner) and A9 #13 Profile (four controls, Edit and More stats, a row opens its replay, a play-glyph pill).
+- P3b: A9 #7 Result buttons (one primary, at most one other forward action and Home; Watch replay lives in Profile ›
+  Last matches) and A15.6's tilt row (Warm-up match is the action bar's Next battle, relabelled).
+- P4: "age tabs" becomes "an age stepper" in the War Plan line of A9 and both A18.9.3 lines.
+- P5: A6.3's Sundial line and A15.3's Sundial row (the one sentence, "Full: ..." at the cap, "Next Sundial capsule at
+  17:40." at 0), A15.3's quest row ("behind the panel title"), the forbidden-copy note's example, and new A9 rows 22
+  (Capsules tab) and 23 (Progress tab); A9 #15 Settings gets the four panels.
+- P6: A9 #19 Customize gets the four groups, the segments and the one age chip.
+
+Where a report and the code disagree, the code wins: the Profile row's cue is a play-glyph pill with "Replay" only on
+a wide list (part 2b), not the chevron P3a's report describes; VS's Standard levels line reads "Every card at level
+{n}" (part 2), not "All cards at level 8".
+
+`docs/ui-plan.md`: the packages had already updated their own sections (2.2, 2.3, 2.5, 2.6, 4.1, 4.1b, 4.2-4.6,
+4.8-4.11). I checked 4.5's desktop General (19, 20 after a change; it says so) and changed one row: 4.11's match row now
+names the play-glyph pill. The plan's P1 rows (stance, HUD, Pause) are not touched.
