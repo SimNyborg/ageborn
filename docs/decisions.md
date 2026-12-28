@@ -8190,3 +8190,10 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
     report asks which way to go.
 - **Pins.** sh2 070ecbec → e6f8a39a and sh3 e0d234fc → e7b8abba (the Teppo Gunner's and the Banner Taker's numbers).
   The 7 non-Samurai pins hold. The Samurai matrix is regenerated (shogun-sig2-79f59a21).
+
+## Orchestrator, 2026-12-28: the research table's id index (ECON-MEASURE's think-time request)
+
+- Applied `docs/requests/done/econ-measure-research-index.patch` to `src/core/research.ts`: `researchPick` reads an id index built once per frozen pick table (a `WeakMap`, first pick per id, as `find` gave), and `startablePicks` collects the owned (line, rank) cells in one pass instead of scanning the table per pick. No rule changes; the AI is untouched.
+- Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
+- Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
+- Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.

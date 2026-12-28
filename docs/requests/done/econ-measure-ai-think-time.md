@@ -1,6 +1,6 @@
 # ECON-MEASURE → src/core and src/ai owners: the bots' think time with the upgrade paths
 
-**From:** ECON-MEASURE (2026-12-28). **To:** the owner of `src/core/research.ts` (WP0 core) and the AI owner (WP3,
+**From:** ECON-MEASURE (2026-12-28). **Done:** applied by the orchestrator on 2026-12-28 (see decisions.md). **To:** the owner of `src/core/research.ts` (WP0 core) and the AI owner (WP3,
 `src/ai`), who calls it every tick. **Status:** open. **Patch:** `docs/requests/econ-measure-research-index.patch`
 (tested, not applied: this package must not edit `src/ai`, and `src/core` is not its path either).
 
