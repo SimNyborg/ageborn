@@ -7773,3 +7773,20 @@ a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for
 time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
+
+### Item 58 change 6 part a: the match story's logic and SK14 (match-story, 2026-12-28)
+
+- **The story reads the public observation only.** `src/app/matchStory.ts` samples `sim.observe(side)` once a second
+  and reads the existing events; its sim type exposes only `state.tick` and `observe`. Thresholds are data in
+  `src/content/matchStory.ts`, outside `schema.ts` and `hashedSlice`, so the content hash does not move. Behind
+  `MATCH_STORY_RELEASED` (false) and `?dev=1&story=1`; nothing shows until part b.
+- **The turning point is the last army-lead change at or before the winner's decisive base lead** (15 points, never
+  back under 5), timed where the new lead began, with the skill board's army-lead rule (×1.25 and +100 gold for 5 s).
+  SK14's first half passes: its leader wins 96.5% of tier VII mirrors and 99.5% of the decisive pair (n = 200 each).
+  "The longer army lead" wins only 5% of the decisive pair, so it is shown as a fact, never as the reason.
+- **The blame oracle is the lead's counterfactual** (rope crumble at 0, same seed and bots, the bots seeing the real
+  rope; every replay identical to the original up to the first crumble). `defeatCause` agrees with it in 69.0% of 200
+  losses, rope recall 87.2% (targets 80% and 90%). The oracle itself is unstable (two near-identical replays agree in
+  about 75%; five agree unanimously in 57-62%), and no rule over what the Result knows passes 74%. The 40% rope rule
+  stays (it sits on the plateau). Proposed: judge the rope line by calibration against a five-replay ensemble (named:
+  63% of replays saved; not named: 25%), or make it a pure fact; the lead decides (`docs/reports/cloud-match-story.md`).

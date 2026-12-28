@@ -10,7 +10,10 @@ import { botProfile, createBot, runHeadless } from '@/ai';
 import { content } from '@/content';
 import { MATCH_STORY_TUNING } from '@/content/matchStory';
 import { createSim } from '@/sim';
-import { botSeed } from '../battle';
+import { FixedClock } from '@/contracts/fakes/clock';
+import { botSeed, createBattle } from '../battle';
+import { MemoryKeyValueStore } from '../eventLog';
+import { buildServices, DEFAULT_CHOICE } from '../services';
 import { quickBattle } from '../matchSetup';
 import { armyLeadOf, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
@@ -278,5 +281,28 @@ describe('the match story on real AI matches (Short War)', () => {
       expect(s0.killValue[1]).toBeLessThanOrEqual(s0.lostValue[0]);
       expect(s0.markers.filter((m) => m.kind === 'evolve').length).toBeGreaterThan(0);
     }
+  }, 120_000);
+});
+
+describe('the battle hook', () => {
+  it('records the story only when asked (off by default), and closes it with the outcome', async () => {
+    const services = await buildServices({ choice: DEFAULT_CHOICE, clock: new FixedClock(), storage: new MemoryKeyValueStore() });
+    const setup = quickBattle(null, services.content, { generalId: 'kettle', displayName: 'AI', format: 'short', seed: 5 });
+    const off = createBattle(services, setup, { save: null, autopilot: true, hints: false });
+    expect(off.story).toBeNull();
+    off.dispose();
+    const on = createBattle(services, setup, { save: null, autopilot: true, hints: false, story: true });
+    expect(on.story).not.toBeNull();
+    on.session.start();
+    on.session.fastForward(30_000);
+    expect(on.session.status.value).toBe('ended');
+    const outcome = on.session.sim.state.outcome;
+    const story = on.story!.finish(null);
+    // the session's end already closed it with the real outcome (finish is idempotent)
+    expect(story.winner).toBe(outcome?.winner ?? null);
+    expect(story.durationMs).toBe((outcome?.tick ?? 0) * 50);
+    expect(story.armyLead.length).toBeGreaterThan(60);
+    if (outcome?.winner !== null && outcome?.winner !== undefined) expect(story.turningPoint).not.toBeNull();
+    on.dispose();
   }, 120_000);
 });
