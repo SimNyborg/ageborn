@@ -533,6 +533,30 @@ const VARIANTS: Variant[] = [
   result('warPath'),
   result('warPathLoss'),
   result('retreat'),
+  // Item 61 P3b (finding 6): a loss with a capsule, and the stopping cards, on the simplified Result.
+  {
+    id: 'result-lossCapsule',
+    label: 'Result: Ranked loss with a Sundial capsule (item 61)',
+    route: () => {
+      const info = fixtureResult(content, 'loss');
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, { kind: 'capsule', capsuleId: 'cap-mid-1' }] } }];
+    },
+  },
+  {
+    id: 'result-warPathLossCapsule',
+    label: 'Result: War Path loss with a capsule (item 61)',
+    route: () => {
+      const info = fixtureResult(content, 'warPathLoss');
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, { kind: 'capsule', capsuleId: 'cap-mid-1' }] } }];
+    },
+  },
+  { id: 'result-tilt', label: 'Result: tilt card (A15.6)', route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), card: { kind: 'tilt', watchIndex: 0 } } }] },
+  {
+    id: 'result-wrap',
+    label: 'Result: wrap card (A15.6)',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'win'), card: { kind: 'wrap', wins: 3, losses: 1, newCards: 2, chargesOut: true } } }],
+  },
+  { id: 'result-break', label: 'Result: break card (A15.6)', route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'win'), card: { kind: 'break' } } }] },
   ...MOMENTS,
   { id: 'warPlan', label: 'War Plan', route: () => [{ id: 'home' }, { id: 'warPlan' }] },
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },

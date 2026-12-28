@@ -417,12 +417,12 @@ describe('haptics (5.4)', () => {
 });
 
 describe('Result actions (4.9, U2)', () => {
-  const base = { daily: false, stop: false, replay: true, capsule: false };
+  const base = { daily: false, stop: false, capsule: false };
   it('War Path: Continue after a win, Open capsule first when one was earned, Try again after a loss', () => {
-    expect(resultActions({ ...base, mode: 'warPath', outcome: 'win' })).toEqual({ primary: 'continue', secondary: [], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'warPath', outcome: 'win' })).toEqual({ primary: 'continue', secondary: [] });
     expect(resultActions({ ...base, mode: 'warPath', outcome: 'win', capsule: true }).primary).toBe('openCapsule');
     expect(resultActions({ ...base, mode: 'warPath', outcome: 'win', capsule: true }).secondary).toEqual(['continue']);
-    expect(resultActions({ ...base, mode: 'warPath', outcome: 'loss' })).toEqual({ primary: 'tryAgain', secondary: ['home'], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'warPath', outcome: 'loss' })).toEqual({ primary: 'tryAgain', secondary: ['home'] });
   });
   it('Ladder, Quick Battle and Skirmish: Next battle, or Open capsule with Next battle one tap away', () => {
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'loss' }).primary).toBe('next');
@@ -431,12 +431,12 @@ describe('Result actions (4.9, U2)', () => {
     expect(cap.secondary[0]).toBe('next');
   });
   it('Daily, night and stopping cards make Home the primary', () => {
-    expect(resultActions({ ...base, mode: 'daily', outcome: 'win', daily: true })).toEqual({ primary: 'home', secondary: ['copy'], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'daily', outcome: 'win', daily: true })).toEqual({ primary: 'home', secondary: ['copy'] });
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'win', stop: true }).primary).toBe('home');
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'win', stop: true }).secondary).toEqual(['next']);
   });
   it('Onboarding: Open capsule, else Continue, Try again after a lost match with a retry', () => {
-    expect(resultActions({ ...base, mode: 'tutorial', outcome: 'win', capsule: true, onboarding: true })).toEqual({ primary: 'openCapsule', secondary: [], tertiary: [] });
+    expect(resultActions({ ...base, mode: 'tutorial', outcome: 'win', capsule: true, onboarding: true })).toEqual({ primary: 'openCapsule', secondary: [] });
     expect(resultActions({ ...base, mode: 'tutorial', outcome: 'loss', onboarding: true, canRetry: true }).primary).toBe('tryAgain');
   });
 });

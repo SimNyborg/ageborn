@@ -191,7 +191,6 @@ export function resultPathAfterCapsule(info: { input: { mode: string; outcome: {
     capsule: true,
     daily: !!info.daily,
     stop: !!info.card,
-    replay: false,
   });
   return a.secondary.find((x) => x === 'continue' || x === 'next' || x === 'tryAgain') ?? 'home';
 }
@@ -341,7 +340,7 @@ function Reward(p: { r: RewardStep; animate: boolean }) {
         <RewardRow
           testid="reward-clay"
           icon={<CapsuleIcon tier="clay" size={40} />}
-          label={pips >= max ? t('ui.result.clayFull') : t('ui.clay.label')}
+          label={pips >= max ? t('ui.result.clayFull') : t('ui.result.chip.clay', { n: formatInt(pips, locale), max: formatInt(max, locale) })}
         >
           <ClayMeter pips={pips} max={max} />
         </RewardRow>
@@ -765,19 +764,20 @@ function SummaryChip(p: { r: RewardStep }) {
     case 'clayPip':
       return (
         <span class="result-sum__chip" data-testid="sum-clay">
-          <CapsuleIcon tier="clay" size={18} /> {`${formatInt(Math.min(r.meter, content.capsules.clayMeterPips), locale)}/${formatInt(content.capsules.clayMeterPips, locale)}`}
+          <CapsuleIcon tier="clay" size={18} />{' '}
+          {t('ui.result.chip.clay', { n: formatInt(Math.min(r.meter, content.capsules.clayMeterPips), locale), max: formatInt(content.capsules.clayMeterPips, locale) })}
         </span>
       );
     case 'amber':
       return (
         <span class="result-sum__chip" data-currency="amber" data-testid="sum-amber">
-          <AmberIcon size={18} /> {formatSigned(r.amount, locale)}
+          <AmberIcon size={18} /> {t('ui.result.chip.amber', { n: formatInt(r.amount, locale) })}
         </span>
       );
     case 'dust':
       return (
         <span class="result-sum__chip" data-currency="dust" data-testid="sum-dust">
-          <DustIcon size={18} /> {formatSigned(r.amount, locale)}
+          <DustIcon size={18} /> {t('ui.result.chip.dust', { n: formatInt(r.amount, locale) })}
         </span>
       );
     case 'codex':
@@ -789,8 +789,11 @@ function SummaryChip(p: { r: RewardStep }) {
     case 'quest': {
       const def = content.quests.daily.find((q) => q.id === r.questId) ?? (content.quests.weekly.id === r.questId ? content.quests.weekly : undefined);
       return (
-        <span class={`result-sum__chip${r.done ? ' is-done' : ''}`}>
-          <FlagIcon size={16} /> {r.done ? <CheckIcon size={16} /> : `${formatInt(Math.min(r.progress, def?.target ?? r.progress), locale)}/${formatInt(def?.target ?? 1, locale)}`}
+        <span class={`result-sum__chip${r.done ? ' is-done' : ''}`} data-testid="sum-quest">
+          {r.done ? <CheckIcon size={16} /> : <FlagIcon size={16} />}{' '}
+          {r.done
+            ? t('ui.result.chip.questDone')
+            : t('ui.result.chip.quest', { n: formatInt(Math.min(r.progress, def?.target ?? r.progress), locale), max: formatInt(def?.target ?? 1, locale) })}
         </span>
       );
     }
@@ -809,8 +812,8 @@ function SummaryChip(p: { r: RewardStep }) {
       );
     case 'star':
       return (
-        <span class="result-sum__chip is-done">
-          <StarIcon size={16} /> {r.star}
+        <span class="result-sum__chip is-done" data-testid="sum-star">
+          <StarIcon size={16} /> {t('ui.result.chip.star', { n: formatInt(r.star, locale) })}
         </span>
       );
     case 'card':
@@ -904,11 +907,17 @@ function SummaryRow(p: { steps: RewardStep[] }) {
  * The stopping cards (A15.6): tilt, break or wrap, in a few words each (owner request 2026-10-07: no
  * "everything is saved" lines). Never blocks input or advances by itself.
  */
-function StopCard(p: { card: ResultCard; onNext: () => void; onDismiss: () => void }) {
-  const { t, locale, services } = useUi();
+function StopCard(p: { card: ResultCard; onDismiss: () => void }) {
+  const { t, locale, services, save } = useUi();
   const c = p.card;
+  // The card lands under the rewards: bring it into the column's view (on a phone it sat below the fold).
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current as (HTMLDivElement & { scrollIntoView?: (o?: ScrollIntoViewOptions) => void }) | null;
+    el?.scrollIntoView?.({ block: 'nearest', behavior: save.peek().settings.reduceMotion ? 'auto' : 'smooth' });
+  }, []);
   return (
-    <div class={`result-card result-card--${c.kind}`} data-testid={`result-card-${c.kind}`} role="note">
+    <div ref={ref} class={`result-card result-card--${c.kind}`} data-testid={`result-card-${c.kind}`} role="note">
       {c.kind === 'tilt' ? <p class="result-card__text">{t('ui.result.tilt')}</p> : null}
       {c.kind === 'break' ? <p class="result-card__text">{t('ui.result.break')}</p> : null}
       {c.kind === 'wrap' ? (
@@ -927,15 +936,12 @@ function StopCard(p: { card: ResultCard; onNext: () => void; onDismiss: () => vo
               {t('ui.result.watch')}
             </Button>
           ) : null}
+          {/* The tilt card's Warm-up match is the action bar's Next battle, relabelled (item 61: never two). */}
           {c.kind === 'break' ? (
             <Button kind="secondary" size="s" testid="result-card-keep" onClick={p.onDismiss}>
               {t('ui.result.keepPlaying')}
             </Button>
-          ) : (
-            <Button kind="secondary" size="s" icon={<SwordsIcon size={20} />} testid="result-card-next" onClick={p.onNext}>
-              {t('ui.result.warmUp')}
-            </Button>
-          )}
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -1146,7 +1152,6 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     capsule: capsule !== null,
     daily: !!info.daily,
     stop: homePrimary,
-    replay: info.replayIndex !== null,
     tryEasy: info.input.mode === 'warPath' && (save.value.warPath?.lossStreak ?? 0) >= content.warPath.tryEasyAfter && info.input.warPath?.difficulty !== 'easy',
   });
   const run: Record<ResultActionId, () => void> = {
@@ -1166,8 +1171,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     next: nextBattle,
     home: () => router.reset({ id: 'home' }),
     copy: copyDaily,
-    replay: () => info.replayIndex !== null && services.watchReplay(info.replayIndex),
   };
+  // A15.6: on the tilt card the next battle is the Warm-up match (one button, in the bar).
+  const labels: Partial<Record<ResultActionId, string>> = info.card?.kind === 'tilt' ? { next: 'ui.result.warmUp' } : {};
 
   // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
   const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
@@ -1273,7 +1279,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
             ))}
           </ul>
           {done ? <SummaryRow steps={plan.summary} /> : null}
-          {card ? <StopCard card={card} onNext={nextBattle} onDismiss={() => setCardOpen(false)} /> : null}
+          {card ? <StopCard card={card} onDismiss={() => setCardOpen(false)} /> : null}
           {!done ? (
             <button
               type="button"
@@ -1289,7 +1295,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           ) : null}
         </section>
       }
-      actions={resultBar(actions, run, t, done, {}, capsuleTier)}
+      actions={resultBar(actions, run, t, done, {}, capsuleTier, labels)}
     >
       {starter.dialog}
     </ResultLayout>
@@ -1341,7 +1347,6 @@ export const RESULT_ACTION_TESTID: Readonly<Record<ResultActionId, string>> = {
   next: 'result-next',
   home: 'result-home',
   copy: 'result-copy',
-  replay: 'result-replay',
 };
 
 const RESULT_ACTION_KEY: Readonly<Record<ResultActionId, string>> = {
@@ -1352,7 +1357,6 @@ const RESULT_ACTION_KEY: Readonly<Record<ResultActionId, string>> = {
   next: 'ui.result.next',
   home: 'ui.result.home',
   copy: 'ui.result.copy',
-  replay: 'ui.result.replay',
 };
 
 function actionIcon(id: ResultActionId, size: number, capsuleTier: CapsuleTier): ComponentChildren {
@@ -1369,15 +1373,13 @@ function actionIcon(id: ResultActionId, size: number, capsuleTier: CapsuleTier):
       return <HomeIcon size={size} />;
     case 'copy':
       return <CopyIcon size={size} />;
-    case 'replay':
-      return <ReplayIcon size={size} />;
   }
 }
 
 /**
  * Builds the Result action bar from the action table: the primary (gold, size L, bottom-right, the
- * pulse once the rewards are in), secondaries (slate) and the tertiary Watch replay. The app's
- * onboarding Result passes its own handlers and test ids.
+ * pulse once the rewards are in) and the secondaries (slate). Watch replay is not here: Profile › Last matches is
+ * its one home (item 61). The app's onboarding Result passes its own handlers and test ids.
  */
 export function resultBar(
   a: ResultActions,
@@ -1387,28 +1389,22 @@ export function resultBar(
   testids: Partial<Record<ResultActionId, string>> = {},
   /** The tier Open capsule shows: the capsule's visible tier (a Win Capsule's start tier, never its rolled one). */
   capsuleTier: CapsuleTier = 'silver',
+  /** A different label key for an action (the tilt card's "Warm-up match" on Next battle, A15.6). */
+  labels: Partial<Record<ResultActionId, string>> = {},
 ): ActionBarProps {
+  const label = (x: ResultActionId) => t(labels[x] ?? RESULT_ACTION_KEY[x]);
   const id = (x: ResultActionId) => testids[x] ?? RESULT_ACTION_TESTID[x];
   return {
     primary: (
       <Button kind="primary" size="l" icon={actionIcon(a.primary, 26, capsuleTier)} testid={id(a.primary)} autofocus pulse={settled} onClick={() => run[a.primary]?.()}>
-        {t(RESULT_ACTION_KEY[a.primary])}
+        {label(a.primary)}
       </Button>
     ),
     secondary: a.secondary.length ? (
       <>
         {a.secondary.map((x) => (
           <Button key={x} kind="secondary" size="m" icon={actionIcon(x, 22, capsuleTier)} testid={id(x)} onClick={() => run[x]?.()}>
-            {t(RESULT_ACTION_KEY[x])}
-          </Button>
-        ))}
-      </>
-    ) : null,
-    tertiary: a.tertiary.length ? (
-      <>
-        {a.tertiary.map((x) => (
-          <Button key={x} kind="tertiary" size="m" icon={actionIcon(x, 22, capsuleTier)} testid={id(x)} onClick={() => run[x]?.()}>
-            {t(RESULT_ACTION_KEY[x])}
+            {label(x)}
           </Button>
         ))}
       </>

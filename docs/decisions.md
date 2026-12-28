@@ -7501,3 +7501,27 @@ then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of
   pace slower than a mash acts (the ceiling).
 
 The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).
+
+## Item 61 P3b: the Result asks "what next?" once (2026-12-28)
+
+Owner request (item 61): fewer buttons, every screen as simple as possible. Audit finding 6: a Result with a capsule
+showed Watch replay, Next battle, Home and Open capsule, and its summary chips were bare numbers and marks.
+
+- **Watch replay left the Result bar in every mode** (the onboarding variant's "after onboarding" bar too). Profile ›
+  Last matches is its one home; the replay's Back returns there. The tilt card keeps its Watch (A15.6).
+- **One primary, at most one other forward action, Home as the way back.** Ladder, Quick and Skirmish keep Open
+  capsule, Next battle (U2) and Home. New: a **War Path loss with a capsule** shows Open capsule first, like a win, with
+  Try again and Home; the summary's gold button then leads to Try again (it led Home). After 3 losses in a row, Try
+  Easy takes Try again's place on that Result: the player who needs the easier level gets it in one tap, and Try again
+  stays one tap away through the summary.
+- **The tilt card's Warm-up match is the bar's Next battle, relabelled.** The card offered "Warm-up match" while the bar
+  offered "Next battle", the same action twice. A15.6 lists one next battle, labelled Warm-up match, so the bar's
+  secondary now reads that and the card keeps only Watch. The break card's Keep playing stays (it only closes the card,
+  as the owner's 2026-10-07 rule has it); the wrap card has no Watch in the build, so nothing changes there.
+- **Every summary chip says what it is**: "+15 Amber", "+3 Dust", "Quest done" / "Quest 2/3", "Clay Capsule 1/2",
+  "Star 2". The staged Clay row says "Clay Capsule 1/2" over its pips (the shared meter's "Clay meter 2/2" caption is
+  hidden in the Result only; the meter component is not this package's).
+- **The capsule show's Odds chip and Skip** get 44 px tall hit areas (the chip is drawn in the middle of a 44 px
+  button, with a negative margin so the row keeps its height; Skip's minimum height 40 to 44 px), and the summary's
+  NEW tag moves from #ff6a3d to #cf3f17 so its white label reaches 4.8:1 (it was 2.8:1).
+- **No rule, economy or save change**; the Sundial's claim and every reward are as before.

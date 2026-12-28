@@ -905,13 +905,12 @@ describe('Result (rewards staged, each skippable)', () => {
     expect(m.q('[data-testid="result-next"]')).not.toBeNull();
   });
 
-  it('replays and starts the next battle of the same mode', () => {
+  it('starts the next battle of the same mode; Watch replay is not on the Result (item 61)', () => {
     m = mount({ routes: route() });
     // A ladder win with a capsule: Open capsule is the primary, Next battle one tap away (4.9).
     expect(m.q('[data-testid="result-open"]')!.getAttribute('data-primary')).toBe('');
     expect(m.q('[data-testid="result-next"]')!.getAttribute('data-primary')).toBeNull();
-    m.click('[data-testid="result-replay"]');
-    expect(calls('watchReplay')[0]!.args).toEqual([0]);
+    expect(m.q('[data-testid="result-replay"]')).toBeNull();
     m.click('[data-testid="result-next"]');
     expect(calls('prepareMatch')[0]!.args[0]).toEqual({ mode: 'ladder', format: 'standard' });
     expect(m.router.stack.value.map((e) => e.route.id)).toEqual(['home', 'vs']);
