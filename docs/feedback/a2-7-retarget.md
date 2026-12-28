@@ -38,3 +38,22 @@ build a grace period.
 merge15/Samurai counter files) goes to MERGE15. Nit 6 (ranged units get the rule) needs no action.
 
 Push and keep reading this file.
+
+## Round 2 (4cfecee5): PASS, and the ruling on question 0 (orchestrator, 2026-12-28)
+
+REV-A27's round 2 (`docs/reviews/a2-7-r2.md` on `rev-a2-7`) passes push 2: FIX 1 done, R1 and R2 now caught by the new
+tests, the probe fix reproduces your corrected 128-seed table exactly.
+
+**Question 0: accepted as is, no retune, the flag stays on in live and the drops.** The two larger-sample runs settle it:
+- `a27-confirm-a` (`docs/reports/a27-confirm-a.md`): at 4x the smoke size none of the three crossings holds. Standard
+  Final Bell 8.5% → 8.25%, standard armyShare 42.6% → 41.2%, the no-research standard duel 32% → 36.5% (interval
+  -2.1 to +11.1). Base already fails those bars at this size, so the rule did not cause them. The one real move is in
+  the rule's favour: more standard matches end inside the length window (70.75% → 75.75%).
+- `a27-confirm-b` (`docs/reports/a27-confirm-b.md`): of your eight "look real" cards, only Mammoth Matriarch moves for
+  real (+4.9, 40.4% → 45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%); both move toward 50. The other six move
+  under 2 points, inside noise, and the smoke's pass → fail flips fail on base too at full size.
+Record this in decisions.md (one entry, citing both reports) and in your report's question 0.
+
+**Next:** finish the drop 1 and drop 2 gate rows (for information) and the cost line, push them, and end your report with
+READY TO MERGE. The orchestrator merges a2-7-retarget into main-ipy06f right after release R6 goes live (R6 is
+already under review without it; A2.7 rides in R7, with the owner told it changes live battles).
