@@ -12,7 +12,7 @@ import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
 import { SIGNATURES_ENV } from '../lib/signatures';
-import { UPGRADES_BOT_ENV, UPGRADES_ENV, minorSharePct, parseUpgrades, parseUpgradesBot, pickPairs, setUpgrades, setUpgradesBot, upgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
+import { UPGRADES_BOT_ENV, UPGRADES_ENV, UPGRADES_PACE_ENV, minorSharePct, parseUpgrades, parseUpgradesBot, parseUpgradesPace, pickPairs, setUpgrades, setUpgradesBot, setUpgradesPace, upgradesBot, upgradesOn, upgradesPace, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
 import { COMMAND_FLAGS, main } from '../sim-cli';
 import { STRATEGIES, rankGoalOf } from '../proxies';
 import { TURTLES } from '../exploits';
@@ -90,6 +90,32 @@ describe('the upgrades switch', () => {
     expect(patchedGameContent()).toBe(content);
     setUpgradesBot(null);
     expect(process.env[UPGRADES_BOT_ENV]).toBeUndefined();
+  });
+
+  it('AGEBORN_UPGRADES_PACE: a pace step on top of the overlay (and the bot option), named in the report; ignored while off', () => {
+    delete process.env[SIGNATURES_ENV];
+    delete process.env[PATCH_ENV];
+    expect(parseUpgradesPace('fullWar')).toBe('fullWar');
+    expect(parseUpgradesPace('none')).toBeNull();
+    expect(() => parseUpgradesPace('fast')).toThrow(/AGEBORN_UPGRADES_PACE wants fullWar, none/);
+    setUpgradesPace('fullWar');
+    expect(upgradesPace()).toBeNull();
+    expect(patchedGameContent()).toBe(content);
+    setUpgrades(true);
+    expect(upgradesPace()).toBe('fullWar');
+    let c = patchedGameContent();
+    expect(c).toBe(withUpgradePaths(content, null, 'fullWar'));
+    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesPace: 'fullWar', contentHash: c.hash });
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (pace fullWar)');
+    setUpgradesBot('gap');
+    c = patchedGameContent();
+    expect(c).toBe(withUpgradePaths(content, 'gap', 'fullWar'));
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (bot option gap, pace fullWar)');
+    setUpgradesBot(null);
+    setUpgradesPace(null);
+    expect(process.env[UPGRADES_PACE_ENV]).toBeUndefined();
+    expect(patchedGameContent()).toBe(withUpgradePaths(content));
+    setUpgrades(false);
   });
 
   it('names its reports and keeps them apart', () => {

@@ -122,6 +122,9 @@
  * 40. `mint_turtle`: `turret_turtle` plus Granary and Market, re-placing a Mint on pad 160 whenever the rules allow.
  * 40b. `mint_steady_turtle`: item 58's steady opener with two turrets (`steady_two_turrets`) plus Granary and Market,
  *     re-placing a Mint on pad 160: a turtle that wins some matches without the Mint, so its row can fail.
+ * 40c. `greed_mint` and `steady_turtle_mint` (ECON-MEASURE, the exploit suite's Mint option): `mint_rush` and
+ *     `mint_steady_turtle` carrying their Mint seat themselves (`mintSeat`, the same rule through `MintPlacer`), so the
+ *     exploit suite plays them through its ordinary jobs against tier VII. Played by `exploits --mint`.
  *
  * Skill board scripts (item 58 change 0, `tools/skill.ts`; DEPTH-BOARD, 2026-12-25). The design's scratch policies
  * (the depth58 notes) are not in the repo; these are rebuilt from item58-strategic-depth.md 3.1 and section 4:
@@ -241,6 +244,10 @@ export type ProxyId =
   | 'mint_rush'
   | 'mint_turtle'
   | 'mint_steady_turtle'
+  | 'greed_mint'
+  | 'ctrbank_ranked'
+  | 'ranked_fall_back'
+  | 'steady_turtle_mint'
   // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
   | 'no_upgrades'
   | 'turret_rank_turtle'
@@ -368,6 +375,12 @@ export interface Strategy {
    */
   turretRanks?: number;
   rankBranch?: 0 | 1;
+  /**
+   * The Mint option of the exploit suite (ECON-MEASURE; Mint content only): the script places its Fort card, a Mint, by
+   * the forts tool's Mint seat rule (`MintPlacer`: `rush` from 0:20 on a quiet lane, saving for it; `pad0` on pad 160
+   * whenever allowed). Its plan must carry the Mint in the Fort slot (`withMintPlan`); without one it never places.
+   */
+  mintSeat?: MintDriverOptions;
   modernise: boolean;
   /**
    * `hold` at `holdP` (default the 320 line), `fallback` (A18.4.2), `massThenCharge` holds until the pop
@@ -817,6 +830,14 @@ export const BAIT_SWITCH_SCORE = 0.6;
 /** The A16.5 mono family set-up (mono groups at m = 100%): no turrets, no research, powers when full. */
 const MONO: Omit<Strategy, 'id' | 'title'> = { ...BALANCED, train: 'mono', income: 0, research: [], turrets: 0, modernise: false, power: 'full' };
 
+/**
+ * The Mint seats a script can carry (`Strategy.mintSeat`): the forts tool's `MINT_SEATS` (`tools/lib/fortMatch.ts`),
+ * restated here because that module imports this one. `rush`: from 0:20 while no enemy ground unit is within 600 lu
+ * of the gate, saving for it, on the most rearward safe Home pad; `pad0`: on pad 0 (p 160) whenever the rules allow.
+ */
+export const MINT_SEAT_RUSH: MintDriverOptions = { fromTick: 400, clearLu: 600, pad: 'rear', save: true };
+export const MINT_SEAT_PAD0: MintDriverOptions = { fromTick: 0, clearLu: null, pad: 0, save: false };
+
 export const STRATEGIES: Record<ProxyId, Strategy> = {
   balanced: BALANCED,
   eco_greed: {
@@ -1166,6 +1187,9 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   },
   // Queue item 42 (design 5.5): the STEADY family's nearest turtle (item 58) with the collector stack.
   mint_steady_turtle: { ...STEADY, id: 'mint_steady_turtle', title: 'Steady, two turrets, Granary and Market, a Mint on pad 160', turrets: 2, income: 2 },
+  // ECON-MEASURE: the same two with their Mint seat built in, for the exploit suite (`exploits --mint`).
+  greed_mint: { ...BALANCED, id: 'greed_mint', title: 'Collector rush with its Mint (Granary and Market first, a Mint whenever it is quiet)', income: 2, incomeFirst: true, researchFromMs: 0, mintSeat: MINT_SEAT_RUSH },
+  steady_turtle_mint: { ...STEADY, id: 'steady_turtle_mint', title: 'Steady, two turrets, Granary and Market, its Mint on pad 160', turrets: 2, income: 2, mintSeat: MINT_SEAT_PAD0 },
   lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
   lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
   lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
@@ -1195,6 +1219,10 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   ctrbank_siege_aware: { ...STEADY_CTRBANK, id: 'ctrbank_siege_aware', title: 'Counter and bank + Siege aware (stage past the middle at Siege − 30 s)', siegeAware: true },
   ctrbank_cheap_answer: { ...STEADY_CTRBANK, id: 'ctrbank_cheap_answer', title: 'Counter and bank + the cheapest answer that holds', train: 'cheapAnswer' },
   ctrbank_fall_back: { ...STEADY_CTRBANK, id: 'ctrbank_fall_back', title: 'Counter and bank + fall back to the turrets when out-valued ×1.3', fallBack: true },
+  // Change 7 on item 12's tree (ECON-MEASURE): the reference and the fall-back script with their turret ranked to III
+  // (Tar Shot) as gold allows; off the switch they play as `steady_ctrbank` and `ctrbank_fall_back`.
+  ctrbank_ranked: { ...STEADY_CTRBANK, id: 'ctrbank_ranked', title: 'Counter and bank, its turret ranked to III (Tar Shot) on the upgrade paths', turretRanks: 3, rankBranch: 1 },
+  ranked_fall_back: { ...STEADY_CTRBANK, id: 'ranked_fall_back', title: 'Counter and bank, turret ranked to III (Tar Shot) + fall back to the turrets when out-valued ×1.3', turretRanks: 3, rankBranch: 1, fallBack: true },
   // SK9b: a new player's matches 3-20 (starter plan at L1; the level is the job's).
   new_player: {
     ...BALANCED,
@@ -1232,6 +1260,8 @@ export const SKILL_PROXIES: readonly ProxyId[] = [
   'ctrbank_siege_aware',
   'ctrbank_cheap_answer',
   'ctrbank_fall_back',
+  'ctrbank_ranked',
+  'ranked_fall_back',
   'new_player',
 ];
 
@@ -1299,6 +1329,9 @@ export function rankGoalOf(st: Strategy, content: CompiledContent): number {
   }
   return goal;
 }
+
+/** The exploit suite's Mint proxies (ECON-MEASURE): played with the Mint content only (`exploits --mint`). */
+export const MINT_EXPLOIT_PROXIES: readonly ProxyId[] = ['greed_mint', 'steady_turtle_mint'];
 
 export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair', 'mono_antiheavy', 'few_then_evolve', 'rush', 'save_counter', 'no_research', 'no_power', 'plain_wave', 'bait_wave', 'gate_sniper', 'idle', 'rope_runner'];
 
@@ -1464,12 +1497,21 @@ export class ScriptedPlayer implements BotController {
     this.rankGoal = rankGoalOf(strategy, content);
     const siegeMs = content.formats[format]?.siegeMs ?? null;
     this.siegeTick = siegeMs === null ? null : Math.trunc(siegeMs / 50);
+    this.mintPlacer = strategy.mintSeat ? new MintPlacer(strategy.mintSeat, PROXY_DELAY_TICKS) : null;
   }
 
   /** Queue item 12 prototype: the turret rank this script takes its turrets to (0 off the switch). */
   private readonly rankGoal: number;
 
+  /** `mintSeat` (ECON-MEASURE): the script places its own Mint, as the forts tool's `MintDriver` does; null otherwise. */
+  private readonly mintPlacer: MintPlacer | null;
+
   onTick(obs: Observation): Command[] {
+    const out = this.scriptTick(obs);
+    return this.mintPlacer ? this.mintPlacer.apply(obs, out) : out;
+  }
+
+  private scriptTick(obs: Observation): Command[] {
     const macro = this.macroTick(obs);
     if (!this.leadHabit) return macro;
     const lead = this.leadHabit.step(obs);
@@ -2318,20 +2360,22 @@ export interface MintDriverOptions {
 
 const SPENDING: ReadonlySet<Command['t']> = new Set<Command['t']>(['train', 'buildTurret', 'replaceTurret', 'buyMount', 'research']);
 
-export class MintDriver implements BotController {
-  readonly snapshotDelayTicks: number;
+/**
+ * The Mint placement rule of {@link MintDriver} on its own: given the wrapped controller's commands for an observation,
+ * returns them with a `fort` command added (or, saving, with the spending held back). Stateful only through its retry
+ * pause. Shared by `MintDriver` (the forts tool's Mint seats) and by a script that carries `mintSeat` itself (the
+ * exploit suite's Mint proxies, ECON-MEASURE), so both place exactly alike.
+ */
+export class MintPlacer {
   private waitUntil = -1;
   constructor(
-    private readonly inner: BotController,
     private readonly o: MintDriverOptions,
-  ) {
-    this.snapshotDelayTicks = inner.snapshotDelayTicks;
-  }
-  onTick(obs: Observation): Command[] {
-    const out = this.inner.onTick(obs);
+    private readonly delayTicks: number,
+  ) {}
+  apply(obs: Observation, out: Command[]): Command[] {
     const f = obs.me.fort;
     if (!f || obs.phase === 'siege' || obs.phase === 'ended' || obs.tick < this.o.fromTick) return out;
-    if (f.readyTicks > this.snapshotDelayTicks + 1 || f.alive > 0) return out;
+    if (f.readyTicks > this.delayTicks + 1 || f.alive > 0) return out;
     const clear = this.o.clearLu;
     if (clear !== null && obs.units.some((u) => u.side !== obs.side && !u.air && !u.fort && u.hp > 0 && u.p < clear * 1000)) return out;
     const pad = this.padFor(f.pads);
@@ -2352,6 +2396,21 @@ export class MintDriver implements BotController {
       if (back < 0 || p.p < (pads[back]?.p ?? 0)) back = i;
     });
     return safe >= 0 ? safe : back;
+  }
+}
+
+export class MintDriver implements BotController {
+  readonly snapshotDelayTicks: number;
+  private readonly placer: MintPlacer;
+  constructor(
+    private readonly inner: BotController,
+    o: MintDriverOptions,
+  ) {
+    this.snapshotDelayTicks = inner.snapshotDelayTicks;
+    this.placer = new MintPlacer(o, inner.snapshotDelayTicks);
+  }
+  onTick(obs: Observation): Command[] {
+    return this.placer.apply(obs, this.inner.onTick(obs));
   }
 }
 

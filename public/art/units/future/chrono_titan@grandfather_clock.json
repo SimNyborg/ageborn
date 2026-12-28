@@ -2,18 +2,18 @@
  "frames": {
   "chrono_titan@grandfather_clock_idle_00": {
    "frame": {
-    "x": 188,
-    "y": 2,
+    "x": 589,
+    "y": 430,
     "w": 142,
-    "h": 212
+    "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 136,
-    "y": 176,
+    "y": 179,
     "w": 142,
-    "h": 212
+    "h": 209
    },
    "sourceSize": {
     "w": 428,
@@ -26,18 +26,18 @@
   },
   "chrono_titan@grandfather_clock_idle_00_team": {
    "frame": {
-    "x": 863,
-    "y": 1185,
+    "x": 2371,
+    "y": 337,
     "w": 109,
-    "h": 165
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 179,
+    "y": 183,
     "w": 109,
-    "h": 165
+    "h": 162
    },
    "sourceSize": {
     "w": 428,
@@ -50,18 +50,18 @@
   },
   "chrono_titan@grandfather_clock_idle_01": {
    "frame": {
-    "x": 2,
-    "y": 607,
+    "x": 502,
+    "y": 2,
     "w": 142,
-    "h": 211
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 177,
+    "x": 136,
+    "y": 178,
     "w": 142,
-    "h": 211
+    "h": 210
    },
    "sourceSize": {
     "w": 428,
@@ -74,18 +74,18 @@
   },
   "chrono_titan@grandfather_clock_idle_01_team": {
    "frame": {
-    "x": 1068,
-    "y": 761,
+    "x": 2337,
+    "y": 170,
     "w": 109,
-    "h": 164
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 180,
+    "x": 132,
+    "y": 181,
     "w": 109,
-    "h": 164
+    "h": 163
    },
    "sourceSize": {
     "w": 428,
@@ -98,18 +98,18 @@
   },
   "chrono_titan@grandfather_clock_idle_02": {
    "frame": {
-    "x": 293,
-    "y": 1035,
-    "w": 142,
-    "h": 209
+    "x": 147,
+    "y": 607,
+    "w": 140,
+    "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 179,
-    "w": 142,
-    "h": 209
+    "x": 137,
+    "y": 176,
+    "w": 140,
+    "h": 212
    },
    "sourceSize": {
     "w": 428,
@@ -122,18 +122,18 @@
   },
   "chrono_titan@grandfather_clock_idle_02_team": {
    "frame": {
-    "x": 866,
-    "y": 1354,
-    "w": 108,
-    "h": 164
+    "x": 1950,
+    "y": 520,
+    "w": 109,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 181,
-    "w": 108,
-    "h": 164
+    "x": 133,
+    "y": 179,
+    "w": 109,
+    "h": 165
    },
    "sourceSize": {
     "w": 428,
@@ -146,15 +146,111 @@
   },
   "chrono_titan@grandfather_clock_idle_03": {
    "frame": {
-    "x": 336,
-    "y": 1248,
+    "x": 526,
+    "y": 216,
+    "w": 139,
+    "h": 210
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 140,
+    "y": 178,
+    "w": 139,
+    "h": 210
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_idle_03_team": {
+   "frame": {
+    "x": 2113,
+    "y": 172,
+    "w": 108,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 136,
+    "y": 180,
+    "w": 108,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_idle_04": {
+   "frame": {
+    "x": 2,
+    "y": 607,
+    "w": 141,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 142,
+    "y": 176,
+    "w": 141,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_idle_04_team": {
+   "frame": {
+    "x": 2052,
+    "y": 2,
+    "w": 107,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 138,
+    "y": 178,
+    "w": 107,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_idle_05": {
+   "frame": {
+    "x": 669,
+    "y": 215,
     "w": 139,
     "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
+    "x": 139,
     "y": 179,
     "w": 139,
     "h": 209
@@ -168,59 +264,11 @@
     "y": 0.91892
    }
   },
-  "chrono_titan@grandfather_clock_idle_03_team": {
+  "chrono_titan@grandfather_clock_idle_05_team": {
    "frame": {
-    "x": 1306,
-    "y": 170,
-    "w": 107,
-    "h": 163
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 136,
-    "y": 182,
-    "w": 107,
-    "h": 163
-   },
-   "sourceSize": {
-    "w": 428,
-    "h": 407
-   },
-   "anchor": {
-    "x": 0.47196,
-    "y": 0.91892
-   }
-  },
-  "chrono_titan@grandfather_clock_idle_04": {
-   "frame": {
-    "x": 292,
-    "y": 821,
-    "w": 138,
-    "h": 210
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 139,
-    "y": 178,
-    "w": 138,
-    "h": 210
-   },
-   "sourceSize": {
-    "w": 428,
-    "h": 407
-   },
-   "anchor": {
-    "x": 0.47196,
-    "y": 0.91892
-   }
-  },
-  "chrono_titan@grandfather_clock_idle_04_team": {
-   "frame": {
-    "x": 1421,
-    "y": 169,
-    "w": 108,
+    "x": 2384,
+    "y": 2,
+    "w": 109,
     "h": 163
    },
    "rotated": false,
@@ -228,56 +276,8 @@
    "spriteSourceSize": {
     "x": 135,
     "y": 182,
-    "w": 108,
+    "w": 109,
     "h": 163
-   },
-   "sourceSize": {
-    "w": 428,
-    "h": 407
-   },
-   "anchor": {
-    "x": 0.47196,
-    "y": 0.91892
-   }
-  },
-  "chrono_titan@grandfather_clock_idle_05": {
-   "frame": {
-    "x": 2,
-    "y": 822,
-    "w": 139,
-    "h": 211
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 137,
-    "y": 177,
-    "w": 139,
-    "h": 211
-   },
-   "sourceSize": {
-    "w": 428,
-    "h": 407
-   },
-   "anchor": {
-    "x": 0.47196,
-    "y": 0.91892
-   }
-  },
-  "chrono_titan@grandfather_clock_idle_05_team": {
-   "frame": {
-    "x": 1130,
-    "y": 552,
-    "w": 109,
-    "h": 164
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 133,
-    "y": 180,
-    "w": 109,
-    "h": 164
    },
    "sourceSize": {
     "w": 428,
@@ -290,8 +290,8 @@
   },
   "chrono_titan@grandfather_clock_walk_00": {
    "frame": {
-    "x": 479,
-    "y": 1062,
+    "x": 1239,
+    "y": 424,
     "w": 146,
     "h": 202
    },
@@ -314,8 +314,8 @@
   },
   "chrono_titan@grandfather_clock_walk_00_team": {
    "frame": {
-    "x": 1417,
-    "y": 336,
+    "x": 2287,
+    "y": 506,
     "w": 106,
     "h": 163
    },
@@ -338,8 +338,8 @@
   },
   "chrono_titan@grandfather_clock_walk_01": {
    "frame": {
-    "x": 807,
-    "y": 420,
+    "x": 1384,
+    "y": 2,
     "w": 152,
     "h": 200
    },
@@ -362,8 +362,8 @@
   },
   "chrono_titan@grandfather_clock_walk_01_team": {
    "frame": {
-    "x": 1178,
-    "y": 375,
+    "x": 2063,
+    "y": 681,
     "w": 109,
     "h": 164
    },
@@ -386,8 +386,8 @@
   },
   "chrono_titan@grandfather_clock_walk_02": {
    "frame": {
-    "x": 439,
-    "y": 854,
+    "x": 1053,
+    "y": 640,
     "w": 154,
     "h": 204
    },
@@ -410,8 +410,8 @@
   },
   "chrono_titan@grandfather_clock_walk_02_team": {
    "frame": {
-    "x": 1193,
-    "y": 172,
+    "x": 2176,
+    "y": 681,
     "w": 109,
     "h": 164
    },
@@ -434,8 +434,8 @@
   },
   "chrono_titan@grandfather_clock_walk_03": {
    "frame": {
-    "x": 434,
-    "y": 643,
+    "x": 1081,
+    "y": 426,
     "w": 154,
     "h": 207
    },
@@ -458,8 +458,8 @@
   },
   "chrono_titan@grandfather_clock_walk_03_team": {
    "frame": {
-    "x": 750,
-    "y": 1423,
+    "x": 1723,
+    "y": 588,
     "w": 112,
     "h": 170
    },
@@ -482,8 +482,8 @@
   },
   "chrono_titan@grandfather_clock_walk_04": {
    "frame": {
-    "x": 2,
-    "y": 1252,
+    "x": 291,
+    "y": 432,
     "w": 150,
     "h": 210
    },
@@ -506,8 +506,8 @@
   },
   "chrono_titan@grandfather_clock_walk_04_team": {
    "frame": {
-    "x": 750,
-    "y": 1248,
+    "x": 1822,
+    "y": 2,
     "w": 109,
     "h": 171
    },
@@ -530,8 +530,8 @@
   },
   "chrono_titan@grandfather_clock_walk_05": {
    "frame": {
-    "x": 144,
-    "y": 1037,
+    "x": 377,
+    "y": 217,
     "w": 145,
     "h": 210
    },
@@ -554,8 +554,8 @@
   },
   "chrono_titan@grandfather_clock_walk_05_team": {
    "frame": {
-    "x": 293,
-    "y": 643,
+    "x": 1661,
+    "y": 203,
     "w": 108,
     "h": 173
    },
@@ -578,8 +578,8 @@
   },
   "chrono_titan@grandfather_clock_walk_06": {
    "frame": {
-    "x": 690,
-    "y": 213,
+    "x": 589,
+    "y": 643,
     "w": 140,
     "h": 203
    },
@@ -602,8 +602,8 @@
   },
   "chrono_titan@grandfather_clock_walk_06_team": {
    "frame": {
-    "x": 963,
-    "y": 412,
+    "x": 1712,
+    "y": 2,
     "w": 106,
     "h": 173
    },
@@ -626,8 +626,8 @@
   },
   "chrono_titan@grandfather_clock_walk_07": {
    "frame": {
-    "x": 597,
-    "y": 845,
+    "x": 1252,
+    "y": 209,
     "w": 134,
     "h": 202
    },
@@ -650,8 +650,8 @@
   },
   "chrono_titan@grandfather_clock_walk_07_team": {
    "frame": {
-    "x": 911,
-    "y": 624,
+    "x": 477,
+    "y": 645,
     "w": 104,
     "h": 175
    },
@@ -674,8 +674,8 @@
   },
   "chrono_titan@grandfather_clock_walk_08": {
    "frame": {
-    "x": 479,
-    "y": 1268,
+    "x": 1390,
+    "y": 206,
     "w": 132,
     "h": 198
    },
@@ -698,8 +698,8 @@
   },
   "chrono_titan@grandfather_clock_walk_08_team": {
    "frame": {
-    "x": 972,
-    "y": 205,
+    "x": 1773,
+    "y": 179,
     "w": 102,
     "h": 172
    },
@@ -722,8 +722,8 @@
   },
   "chrono_titan@grandfather_clock_walk_09": {
    "frame": {
-    "x": 615,
-    "y": 1268,
+    "x": 1526,
+    "y": 206,
     "w": 131,
     "h": 198
    },
@@ -746,8 +746,8 @@
   },
   "chrono_titan@grandfather_clock_walk_09_team": {
    "frame": {
-    "x": 1073,
-    "y": 381,
+    "x": 1926,
+    "y": 349,
     "w": 101,
     "h": 167
    },
@@ -770,8 +770,8 @@
   },
   "chrono_titan@grandfather_clock_walk_10": {
    "frame": {
-    "x": 834,
-    "y": 208,
+    "x": 1379,
+    "y": 630,
     "w": 134,
     "h": 200
    },
@@ -794,8 +794,8 @@
   },
   "chrono_titan@grandfather_clock_walk_10_team": {
    "frame": {
-    "x": 1315,
-    "y": 2,
+    "x": 2181,
+    "y": 509,
     "w": 102,
     "h": 164
    },
@@ -818,8 +818,8 @@
   },
   "chrono_titan@grandfather_clock_walk_11": {
    "frame": {
-    "x": 546,
-    "y": 213,
+    "x": 735,
+    "y": 641,
     "w": 140,
     "h": 205
    },
@@ -842,8 +842,8 @@
   },
   "chrono_titan@grandfather_clock_walk_11_team": {
    "frame": {
-    "x": 1072,
-    "y": 929,
+    "x": 2275,
+    "y": 2,
     "w": 105,
     "h": 164
    },
@@ -866,8 +866,8 @@
   },
   "chrono_titan@grandfather_clock_attack_00": {
    "frame": {
-    "x": 2,
-    "y": 1037,
+    "x": 360,
+    "y": 2,
     "w": 138,
     "h": 211
    },
@@ -890,8 +890,8 @@
   },
   "chrono_titan@grandfather_clock_attack_00_team": {
    "frame": {
-    "x": 1421,
-    "y": 2,
+    "x": 2257,
+    "y": 339,
     "w": 110,
     "h": 163
    },
@@ -914,7 +914,7 @@
   },
   "chrono_titan@grandfather_clock_attack_01": {
    "frame": {
-    "x": 543,
+    "x": 1037,
     "y": 2,
     "w": 166,
     "h": 207
@@ -938,8 +938,8 @@
   },
   "chrono_titan@grandfather_clock_attack_01_team": {
    "frame": {
-    "x": 1243,
-    "y": 666,
+    "x": 2413,
+    "y": 665,
     "w": 115,
     "h": 157
    },
@@ -962,8 +962,8 @@
   },
   "chrono_titan@grandfather_clock_attack_02": {
    "frame": {
-    "x": 293,
-    "y": 431,
+    "x": 875,
+    "y": 428,
     "w": 202,
     "h": 208
    },
@@ -986,8 +986,8 @@
   },
   "chrono_titan@grandfather_clock_attack_02_team": {
    "frame": {
-    "x": 1362,
-    "y": 666,
+    "x": 2514,
+    "y": 495,
     "w": 119,
     "h": 154
    },
@@ -1010,7 +1010,7 @@
   },
   "chrono_titan@grandfather_clock_attack_03": {
    "frame": {
-    "x": 334,
+    "x": 828,
     "y": 2,
     "w": 205,
     "h": 208
@@ -1034,8 +1034,8 @@
   },
   "chrono_titan@grandfather_clock_attack_03_team": {
    "frame": {
-    "x": 1340,
-    "y": 982,
+    "x": 2726,
+    "y": 2,
     "w": 122,
     "h": 152
    },
@@ -1082,8 +1082,8 @@
   },
   "chrono_titan@grandfather_clock_attack_04_team": {
    "frame": {
-    "x": 954,
-    "y": 975,
+    "x": 2063,
+    "y": 513,
     "w": 114,
     "h": 164
    },
@@ -1130,8 +1130,8 @@
   },
   "chrono_titan@grandfather_clock_attack_05_team": {
    "frame": {
-    "x": 1078,
-    "y": 205,
+    "x": 1998,
+    "y": 174,
     "w": 111,
     "h": 166
    },
@@ -1154,8 +1154,8 @@
   },
   "chrono_titan@grandfather_clock_attack_06": {
    "frame": {
-    "x": 881,
-    "y": 2,
+    "x": 1389,
+    "y": 415,
     "w": 206,
     "h": 199
    },
@@ -1178,8 +1178,8 @@
   },
   "chrono_titan@grandfather_clock_attack_06_team": {
    "frame": {
-    "x": 835,
-    "y": 1013,
+    "x": 1879,
+    "y": 177,
     "w": 115,
     "h": 168
    },
@@ -1202,8 +1202,8 @@
   },
   "chrono_titan@grandfather_clock_attack_07": {
    "frame": {
-    "x": 725,
-    "y": 629,
+    "x": 291,
+    "y": 646,
     "w": 182,
     "h": 200
    },
@@ -1226,8 +1226,8 @@
   },
   "chrono_titan@grandfather_clock_attack_07_team": {
    "frame": {
-    "x": 951,
-    "y": 803,
+    "x": 1935,
+    "y": 2,
     "w": 113,
     "h": 168
    },
@@ -1250,8 +1250,8 @@
   },
   "chrono_titan@grandfather_clock_attack_08": {
    "frame": {
-    "x": 713,
-    "y": 2,
+    "x": 1211,
+    "y": 637,
     "w": 164,
     "h": 202
    },
@@ -1274,8 +1274,8 @@
   },
   "chrono_titan@grandfather_clock_attack_08_team": {
    "frame": {
-    "x": 1019,
-    "y": 589,
+    "x": 1839,
+    "y": 528,
     "w": 107,
     "h": 168
    },
@@ -1298,7 +1298,7 @@
   },
   "chrono_titan@grandfather_clock_attack_09": {
    "frame": {
-    "x": 372,
+    "x": 947,
     "y": 214,
     "w": 170,
     "h": 208
@@ -1322,8 +1322,8 @@
   },
   "chrono_titan@grandfather_clock_attack_09_team": {
    "frame": {
-    "x": 976,
-    "y": 1143,
+    "x": 2225,
+    "y": 171,
     "w": 108,
     "h": 164
    },
@@ -1346,18 +1346,18 @@
   },
   "chrono_titan@grandfather_clock_hit_00": {
    "frame": {
-    "x": 499,
-    "y": 426,
-    "w": 127,
-    "h": 207
+    "x": 735,
+    "y": 428,
+    "w": 136,
+    "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 123,
-    "y": 179,
-    "w": 127,
-    "h": 207
+    "x": 127,
+    "y": 177,
+    "w": 136,
+    "h": 209
    },
    "sourceSize": {
     "w": 428,
@@ -1370,18 +1370,18 @@
   },
   "chrono_titan@grandfather_clock_hit_00_team": {
    "frame": {
-    "x": 1362,
-    "y": 824,
-    "w": 118,
-    "h": 154
+    "x": 2397,
+    "y": 503,
+    "w": 113,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 188,
-    "w": 118,
-    "h": 154
+    "x": 123,
+    "y": 184,
+    "w": 113,
+    "h": 158
    },
    "sourceSize": {
     "w": 428,
@@ -1394,18 +1394,18 @@
   },
   "chrono_titan@grandfather_clock_hit_01": {
    "frame": {
-    "x": 592,
-    "y": 637,
-    "w": 129,
-    "h": 204
+    "x": 1121,
+    "y": 213,
+    "w": 127,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 181,
-    "w": 129,
-    "h": 204
+    "x": 122,
+    "y": 178,
+    "w": 127,
+    "h": 207
    },
    "sourceSize": {
     "w": 428,
@@ -1418,18 +1418,18 @@
   },
   "chrono_titan@grandfather_clock_hit_01_team": {
    "frame": {
-    "x": 1210,
-    "y": 983,
-    "w": 123,
-    "h": 149
+    "x": 2606,
+    "y": 334,
+    "w": 118,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 192,
-    "w": 123,
-    "h": 149
+    "x": 118,
+    "y": 188,
+    "w": 118,
+    "h": 153
    },
    "sourceSize": {
     "w": 428,
@@ -1442,17 +1442,17 @@
   },
   "chrono_titan@grandfather_clock_hit_02": {
    "frame": {
-    "x": 234,
-    "y": 218,
-    "w": 134,
+    "x": 812,
+    "y": 215,
+    "w": 131,
     "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
+    "x": 129,
     "y": 178,
-    "w": 134,
+    "w": 131,
     "h": 209
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "chrono_titan@grandfather_clock_hit_02_team": {
    "frame": {
-    "x": 1291,
-    "y": 340,
+    "x": 2610,
+    "y": 2,
     "w": 112,
-    "h": 160
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 184,
+    "x": 125,
+    "y": 185,
     "w": 112,
-    "h": 160
+    "h": 159
    },
    "sourceSize": {
     "w": 428,
@@ -1490,18 +1490,18 @@
   },
   "chrono_titan@grandfather_clock_hit_03": {
    "frame": {
-    "x": 145,
-    "y": 822,
-    "w": 143,
-    "h": 210
+    "x": 234,
+    "y": 217,
+    "w": 139,
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 179,
-    "w": 143,
-    "h": 210
+    "x": 138,
+    "y": 178,
+    "w": 139,
+    "h": 211
    },
    "sourceSize": {
     "w": 428,
@@ -1514,18 +1514,18 @@
   },
   "chrono_titan@grandfather_clock_hit_03_team": {
    "frame": {
-    "x": 1091,
-    "y": 2,
-    "w": 107,
-    "h": 166
+    "x": 2031,
+    "y": 344,
+    "w": 109,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 179,
-    "w": 107,
-    "h": 166
+    "x": 134,
+    "y": 181,
+    "w": 109,
+    "h": 165
    },
    "sourceSize": {
     "w": 428,
@@ -1538,9 +1538,9 @@
   },
   "chrono_titan@grandfather_clock_hit_04": {
    "frame": {
-    "x": 148,
-    "y": 607,
-    "w": 141,
+    "x": 445,
+    "y": 431,
+    "w": 140,
     "h": 210
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 137,
     "y": 178,
-    "w": 141,
+    "w": 140,
     "h": 210
    },
    "sourceSize": {
@@ -1562,8 +1562,8 @@
   },
   "chrono_titan@grandfather_clock_hit_04_team": {
    "frame": {
-    "x": 1202,
-    "y": 2,
+    "x": 2144,
+    "y": 341,
     "w": 109,
     "h": 164
    },
@@ -1586,8 +1586,8 @@
   },
   "chrono_titan@grandfather_clock_die_00": {
    "frame": {
-    "x": 156,
-    "y": 1251,
+    "x": 648,
+    "y": 2,
     "w": 176,
     "h": 209
    },
@@ -1610,8 +1610,8 @@
   },
   "chrono_titan@grandfather_clock_die_00_team": {
    "frame": {
-    "x": 1088,
-    "y": 1097,
+    "x": 2484,
+    "y": 334,
     "w": 118,
     "h": 157
    },
@@ -1634,8 +1634,8 @@
   },
   "chrono_titan@grandfather_clock_die_01": {
    "frame": {
-    "x": 630,
-    "y": 422,
+    "x": 1207,
+    "y": 2,
     "w": 173,
     "h": 203
    },
@@ -1658,8 +1658,8 @@
   },
   "chrono_titan@grandfather_clock_die_01_team": {
    "frame": {
-    "x": 978,
-    "y": 1311,
+    "x": 2289,
+    "y": 673,
     "w": 120,
     "h": 158
    },
@@ -1682,8 +1682,8 @@
   },
   "chrono_titan@grandfather_clock_die_02": {
    "frame": {
-    "x": 629,
-    "y": 1051,
+    "x": 1517,
+    "y": 618,
     "w": 202,
     "h": 193
    },
@@ -1706,8 +1706,8 @@
   },
   "chrono_titan@grandfather_clock_die_02_team": {
    "frame": {
-    "x": 1210,
-    "y": 827,
+    "x": 2694,
+    "y": 165,
     "w": 126,
     "h": 152
    },
@@ -1730,8 +1730,8 @@
   },
   "chrono_titan@grandfather_clock_die_03": {
    "frame": {
-    "x": 735,
-    "y": 833,
+    "x": 1599,
+    "y": 408,
     "w": 212,
     "h": 176
    },
@@ -1754,8 +1754,8 @@
   },
   "chrono_titan@grandfather_clock_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 1466,
+    "x": 2852,
+    "y": 2,
     "w": 140,
     "h": 132
    },
@@ -1778,18 +1778,18 @@
   },
   "chrono_titan@grandfather_clock_die_04": {
    "frame": {
-    "x": 1291,
-    "y": 504,
-    "w": 239,
-    "h": 158
+    "x": 2450,
+    "y": 169,
+    "w": 240,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 231,
-    "w": 239,
-    "h": 158
+    "x": 123,
+    "y": 228,
+    "w": 240,
+    "h": 161
    },
    "sourceSize": {
     "w": 428,
@@ -1802,18 +1802,18 @@
   },
   "chrono_titan@grandfather_clock_die_04_team": {
    "frame": {
-    "x": 1361,
-    "y": 1411,
-    "w": 168,
-    "h": 125
+    "x": 2893,
+    "y": 470,
+    "w": 167,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 257,
-    "w": 168,
-    "h": 125
+    "x": 119,
+    "y": 251,
+    "w": 167,
+    "h": 122
    },
    "sourceSize": {
     "w": 428,
@@ -1826,18 +1826,18 @@
   },
   "chrono_titan@grandfather_clock_die_05": {
    "frame": {
-    "x": 146,
-    "y": 1466,
-    "w": 253,
-    "h": 131
+    "x": 2637,
+    "y": 491,
+    "w": 252,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 259,
-    "w": 253,
-    "h": 131
+    "x": 126,
+    "y": 243,
+    "w": 252,
+    "h": 147
    },
    "sourceSize": {
     "w": 428,
@@ -1850,18 +1850,18 @@
   },
   "chrono_titan@grandfather_clock_die_05_team": {
    "frame": {
-    "x": 403,
-    "y": 1470,
-    "w": 183,
-    "h": 128
+    "x": 2824,
+    "y": 158,
+    "w": 178,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 265,
-    "w": 183,
-    "h": 128
+    "x": 122,
+    "y": 239,
+    "w": 178,
+    "h": 133
    },
    "sourceSize": {
     "w": 428,
@@ -1874,18 +1874,18 @@
   },
   "chrono_titan@grandfather_clock_die_06": {
    "frame": {
-    "x": 1210,
-    "y": 1138,
-    "w": 250,
-    "h": 138
+    "x": 2728,
+    "y": 321,
+    "w": 252,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 252,
-    "w": 250,
-    "h": 138
+    "x": 125,
+    "y": 245,
+    "w": 252,
+    "h": 145
    },
    "sourceSize": {
     "w": 428,
@@ -1898,18 +1898,18 @@
   },
   "chrono_titan@grandfather_clock_die_06_team": {
    "frame": {
-    "x": 1290,
-    "y": 1280,
-    "w": 182,
-    "h": 127
+    "x": 2789,
+    "y": 642,
+    "w": 178,
+    "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 264,
-    "w": 182,
-    "h": 127
+    "x": 121,
+    "y": 241,
+    "w": 178,
+    "h": 131
    },
    "sourceSize": {
     "w": 428,
@@ -1922,18 +1922,18 @@
   },
   "chrono_titan@grandfather_clock_die_07": {
    "frame": {
-    "x": 1102,
-    "y": 1415,
-    "w": 255,
-    "h": 130
+    "x": 2532,
+    "y": 653,
+    "w": 253,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 262,
-    "w": 255,
-    "h": 130
+    "x": 126,
+    "y": 241,
+    "w": 253,
+    "h": 149
    },
    "sourceSize": {
     "w": 428,
@@ -1946,18 +1946,162 @@
   },
   "chrono_titan@grandfather_clock_die_07_team": {
    "frame": {
-    "x": 1102,
-    "y": 1280,
-    "w": 184,
-    "h": 131
+    "x": 1839,
+    "y": 700,
+    "w": 178,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 263,
-    "w": 184,
-    "h": 131
+    "x": 122,
+    "y": 237,
+    "w": 178,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_00": {
+   "frame": {
+    "x": 1540,
+    "y": 2,
+    "w": 168,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 151,
+    "y": 191,
+    "w": 168,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_00_team": {
+   "frame": {
+    "x": 2497,
+    "y": 2,
+    "w": 109,
+    "h": 161
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 146,
+    "y": 188,
+    "w": 109,
+    "h": 161
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_01": {
+   "frame": {
+    "x": 879,
+    "y": 640,
+    "w": 170,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 147,
+    "y": 184,
+    "w": 170,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_01_team": {
+   "frame": {
+    "x": 2163,
+    "y": 2,
+    "w": 108,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 143,
+    "y": 182,
+    "w": 108,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_02": {
+   "frame": {
+    "x": 188,
+    "y": 2,
+    "w": 168,
+    "h": 211
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 146,
+    "y": 177,
+    "w": 168,
+    "h": 211
+   },
+   "sourceSize": {
+    "w": 428,
+    "h": 407
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan@grandfather_clock_ready_02_team": {
+   "frame": {
+    "x": 1815,
+    "y": 355,
+    "w": 107,
+    "h": 169
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 142,
+    "y": 176,
+    "w": 107,
+    "h": 169
    },
    "sourceSize": {
     "w": 428,
@@ -1974,17 +2118,23 @@
    "chrono_titan@grandfather_clock_idle_00",
    "chrono_titan@grandfather_clock_idle_01",
    "chrono_titan@grandfather_clock_idle_02",
+   "chrono_titan@grandfather_clock_idle_01",
+   "chrono_titan@grandfather_clock_idle_00",
    "chrono_titan@grandfather_clock_idle_03",
    "chrono_titan@grandfather_clock_idle_04",
-   "chrono_titan@grandfather_clock_idle_05"
+   "chrono_titan@grandfather_clock_idle_05",
+   "chrono_titan@grandfather_clock_idle_03"
   ],
   "idle_team": [
    "chrono_titan@grandfather_clock_idle_00_team",
    "chrono_titan@grandfather_clock_idle_01_team",
    "chrono_titan@grandfather_clock_idle_02_team",
+   "chrono_titan@grandfather_clock_idle_01_team",
+   "chrono_titan@grandfather_clock_idle_00_team",
    "chrono_titan@grandfather_clock_idle_03_team",
    "chrono_titan@grandfather_clock_idle_04_team",
-   "chrono_titan@grandfather_clock_idle_05_team"
+   "chrono_titan@grandfather_clock_idle_05_team",
+   "chrono_titan@grandfather_clock_idle_03_team"
   ],
   "walk": [
    "chrono_titan@grandfather_clock_walk_00",
@@ -2083,6 +2233,18 @@
    "chrono_titan@grandfather_clock_die_06_team",
    "chrono_titan@grandfather_clock_die_06_team",
    "chrono_titan@grandfather_clock_die_07_team"
+  ],
+  "ready": [
+   "chrono_titan@grandfather_clock_ready_00",
+   "chrono_titan@grandfather_clock_ready_01",
+   "chrono_titan@grandfather_clock_ready_02",
+   "chrono_titan@grandfather_clock_ready_01"
+  ],
+  "ready_team": [
+   "chrono_titan@grandfather_clock_ready_00_team",
+   "chrono_titan@grandfather_clock_ready_01_team",
+   "chrono_titan@grandfather_clock_ready_02_team",
+   "chrono_titan@grandfather_clock_ready_01_team"
   ]
  },
  "meta": {
@@ -2091,15 +2253,15 @@
   "image": "chrono_titan@grandfather_clock.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 1600
+   "w": 3072,
+   "h": 848
   },
   "scale": "1.25",
   "ageborn": {
    "visualId": "unit.chrono_titan@grandfather_clock",
    "name": "Chrono Titan",
    "heightLu": 192,
-   "widthLu": 134.6,
+   "widthLu": 135.1,
    "pxPerLu": 1.025,
    "feetPx": [
     202.0,
@@ -2128,44 +2290,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      518,
+      352,
+      638,
+      444,
+      500,
+      352,
+      583,
+      333,
+      463
      ],
-     "durationMs": 900,
+     "durationMs": 4183,
+     "timing": "idle.large",
+     "tempo": 0.925,
      "anchorsLu": {
       "bladeTip": [
        [
-        63.6,
-        157.8
+        63.7,
+        154.6
        ],
        [
-        65.3,
+        63.8,
         156.5
        ],
        [
-        66.0,
-        153.4
+        62.8,
+        157.1
        ],
        [
-        64.9,
-        151.7
+        64.5,
+        153.0
        ],
        [
-        63.2,
-        153.1
+        69.0,
+        152.9
        ],
        [
-        62.5,
-        156.1
+        64.0,
+        152.6
        ]
       ]
      }
@@ -2371,34 +2541,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      62,
+      113,
+      124,
+      124,
+      141
      ],
-     "durationMs": 310,
+     "durationMs": 564,
+     "timing": "hit.heavy",
+     "tempo": 1.129,
      "anchorsLu": {
       "bladeTip": [
        [
-        35.0,
-        176.7
+        48.4,
+        166.3
        ],
        [
-        22.0,
-        183.2
+        34.8,
+        175.6
        ],
        [
-        49.9,
-        167.3
+        45.4,
+        171.0
        ],
        [
-        71.0,
-        147.2
+        62.2,
+        158.4
        ],
        [
-        63.5,
-        155.6
+        63.3,
+        155.9
        ]
       ]
      }
@@ -2438,12 +2610,12 @@
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 290,
        "offsetLu": [
-        0,
-        69.1
+        14.0,
+        26.9
        ],
-       "scale": 1.682
+       "scale": 1.689
       },
       {
        "id": "fx.ko_stars",
@@ -2453,10 +2625,12 @@
         105.6
        ],
        "loops": 2,
-       "scale": 1.297
+       "scale": 1.3
       }
      ],
      "hideUnitAtMs": 990,
+     "contactStep": 4,
+     "groundAtMs": 290,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -2476,20 +2650,55 @@
         93.7
        ],
        [
-        146.5,
-        78.2
+        150.4,
+        74.8
        ],
        [
-        159.8,
-        58.0
+        165.5,
+        44.4
        ],
        [
-        156.7,
-        67.2
+        163.6,
+        52.0
        ],
        [
-        161.3,
-        51.2
+        166.0,
+        39.0
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      269,
+      212,
+      289,
+      231
+     ],
+     "durationMs": 1001,
+     "timing": "ready.large",
+     "tempo": 0.962,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        108.3,
+        68.2
+       ],
+       [
+        105.9,
+        88.1
+       ],
+       [
+        102.3,
+        107.8
        ]
       ]
      }

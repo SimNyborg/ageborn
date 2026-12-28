@@ -8010,6 +8010,26 @@ R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefie
 - Reach in the live sim: `applyKnock` skips a unit whose HP is 0 (`alive`), so the live sim never knocks back the unit it kills in that tick; the same-tick case comes from scripted streams (the sigfx scenes the review strips were made on) and stays safe if a later sim knocks back the dead. What the live sim does produce is a death a few ticks into a hop from an earlier blow (seen in `r.charge` and `r.chariot`: knocked at tick 66 and 63, killed at tick 70, past the top), which the drop and keep cases cover. Timing stays the simulation's: only where the sprite is drawn changes.
 - Correction (wp4-kill-hop round 1): the drop carries a backflip on round to upright from a quarter turn (`spin >= 0.25`), not from its half: a body that dies 2-3 ticks into a tumbling hop turned back about 150 degrees against its spin in about 100 ms. A flip under a quarter turn still turns back as the body lands on its feet.
 
+## ECON-MEASURE: items 12, 42 and 58 change 7, measured behind their switches (2026-12-28)
+
+- **The bots' think time is a request, not a commit.** The extra time with the paths on sits in two research-table
+  scans in `src/core/research.ts`, not in rank reads. The tested one-file fix (an id index and a one-pass
+  `startablePicks`) keeps every match hash and is filed as `docs/requests/econ-measure-ai-think-time.md` with its
+  patch, because neither `src/core` nor `src/ai` is this package's path.
+- **The suites' Mint option follows the content.** `BalanceOptions.mint` and `ExploitOptions.mint` are on exactly when
+  the content holds Mints, so `--mint` turns them on without a new `sim-cli` flag; `mint: false` is the control (Mint
+  content, today's plans). The live G1 balance rows keep today's plans. Two exploit proxies (`greed_mint`,
+  `steady_turtle_mint`) join the default list only with the Mint, each at ≤ 45% against the bot. Suite proxies place
+  Mints through the same `MintPlacer` as the forts tool's `MintDriver`.
+- **Full War pace step: Overdrive and Siege 30 s earlier, opt-in.** `UPGRADE_PACE_STEPS.fullWar` shifts the clocks of
+  every `kind: 'full'` format and leaves the Final Bell; it has its own hash and the default overlay's hash stays
+  `ede96c0d`. Chosen over a slower rank III (worse) and a harder crumble (fails on length) because it moves both
+  numbers gate 3 reads with one change. Preliminary until the A2.7 targeting fix merges; the default overlay does not
+  take it yet.
+- **Change 7 is measured with a ranked pair.** The steady scripts never rank a turret, so `fall_back_ranked` pits
+  `ranked_fall_back` against `ctrbank_ranked` (both rank III Tar Shot) and runs only with the paths on. Its gate row
+  reads ≥ 50% against the reference. The hint line `paths.hint.fallBack` is a string only; no screen shows it yet.
+
 ## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
 
 - **One script, one sheet contract.** `art/blender/world/mints.py` builds all eight Mints with the fort toon look
