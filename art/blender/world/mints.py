@@ -441,9 +441,9 @@ def _gold_sluice(f):
         f.add(Geo().blob((c[0], c[1] - 2.0, c[2] + 0.6), (0.9, 0.8, 0.6), p=2.0), GOLD_LT, "idle", i, i, outline=0)
 
     # -- the heap: nuggets in a bark tray in front (frame 0 the empty tray)
-    f.add(Geo().lathe([(9.0, 0.0), (10.0, 1.6), (9.4, 3.6), (8.2, 3.8), (7.8, 1.4), (0.01, 1.2)], (36.0, -12.0, 0.0),
+    f.add(Geo().lathe([(10.8, 0.0), (12.0, 1.8), (11.3, 4.2), (9.8, 4.4), (9.4, 1.6), (0.01, 1.4)], (35.0, -13.0, 0.0),
                       None, segs=24, squash=(1.0, 0.62)), S_WOOD_DK, "heap", 0, HEAP_FRAMES - 1)
-    heap_nuggets(f, 36.0, -12.0, [0, 4, 8, 13, 19], spread=(6.0, 3.6), z0=3.0, seed=4, r=(1.4, 2.2))
+    heap_nuggets(f, 35.0, -13.0, [0, 5, 10, 16, 23], spread=(7.4, 4.2), z0=3.4, seed=4, r=(1.8, 2.8))
 
     # -- the shutter: a hide sheet thrown over the cradle and lashed down (the close)
     f.add(Geo().blob((20.0, -2.0, 23.0), (14.0, 12.0, 8.0), p=2.4), S_HIDE, "shutter", 0, 0)

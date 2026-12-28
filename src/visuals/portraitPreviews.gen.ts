@@ -26,8 +26,8 @@ export interface PortraitPreviewSheet {
 }
 
 export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
-  base: "art/previews/portraits.4c51f542fe.webp",
-  team: "art/previews/portraits_team.4c51f542fe.webp",
+  base: "art/previews/portraits.3c11371643.webp",
+  team: "art/previews/portraits_team.3c11371643.webp",
   width: 832,
   height: 1196,
   cell: 48,
@@ -84,7 +84,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/forts/modern/sandbag_bunker.portrait": [47, "efc65c0e951b"],
     "art/forts/modern/wire_snare.portrait": [48, "472291cd20fa"],
     "art/forts/stone/bone_watchtower.portrait": [49, "d678201c7af9"],
-    "art/forts/stone/gold_sluice.portrait": [50, "3774d7326f17"],
+    "art/forts/stone/gold_sluice.portrait": [50, "6a675fc5764b"],
     "art/forts/stone/palisade.portrait": [51, "ffccf03a6f93"],
     "art/forts/stone/sling_perch.portrait": [52, "f3eefed6ede6"],
     "art/forts/stone/spike_pit.portrait": [53, "203d426e1d18"],
