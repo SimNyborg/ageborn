@@ -7905,3 +7905,13 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
   panel grows by the eye badge's 26 px when it holds "Enemy cards seen", so its name and bars are not shorter than
   before. On phones the camera buttons' hit boxes start under the 44 px band (8 px lower, faces 2 px lower), so the
   foe block and Follow the fight never share pixels. `m2.stance` frames the whole stance control, not Charge.
+
+## VOICE-I61 (narrator line for item 61 P1)
+
+- **Only the changed line is rendered** (`render.py --only tutorial.m2.treasury`). The master and the Ogg Opus files are
+  bit-exact across machines (the new `tutorial.m2.stance` Ogg, rendered here, matches the committed `tutorial.m1.stance`
+  Ogg byte for byte), but ffmpeg's native AAC encoder is not: re-encoding an unchanged line here gives a different
+  `.m4a` (same length within 0.1 %, same `altGain`), and the same bytes on every run in this container. So a
+  `--force` run on another machine rewrites every AAC copy; render only the lines that changed.
+- **`tutorial.m2.stance` is not added** to `lines.json`: at the shipped `STANCE_FROM_MATCH = 1` match 2 never shows it.
+  It is rendered and kept outside the repo, ready if the owner moves the stance to match 2.
