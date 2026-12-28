@@ -512,6 +512,12 @@
   white-space: normal;
   line-height: 1.15;
 }
+/* a desktop has the room: the advisor reaches the full 44 px target (P4 r2 nit C; phones already measure 44) */
+@container ui-root (min-height: 481px) {
+  .army-bandside .army-issue__btn {
+    min-height: 44px;
+  }
+}
 .army-bandside .army-issue__more {
   position: absolute;
   top: -7px;
@@ -1386,6 +1392,16 @@
 }
 .army-slot__tag--field {
   background: #8e3b2e;
+}
+/* A narrow phone (667 px): the two power slots are about 40 px wide, so "Home" and "Field" would overlap (R6 screens
+   review, finding 4); the tags keep their glyph and colour, and the slot's label still names it. */
+@container ui-root (max-width: 700px) {
+  .army-slot__tagtext {
+    display: none;
+  }
+  .army-slot__tag {
+    padding: 2px 4px;
+  }
 }
 
 /* The Fort group (A16.14.7) adds 1 slot to the band's one row. Desktop: 6 px gaps keep the 88 px

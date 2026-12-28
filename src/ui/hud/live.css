@@ -52,8 +52,7 @@
     0 0 0 2px var(--hud-ink);
 }
 
-.hud-live-menu.is-open::before,
-.hud-tempo.is-open::before {
+.hud-live-menu.is-open::before {
   filter: brightness(1.25);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
@@ -61,126 +60,65 @@
     0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
-/* ---------------------------------------------------------------- the tempo button */
+/* ---------------------------------------------------------------- the agreed speed by the clock (item 61) */
 
-.hud-tempo .hud-tempo-label {
-  position: relative;
-  z-index: 2;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-}
-
-.hud-tempo.is-asking .hud-tempo-label {
-  color: var(--hud-gold);
-}
-
-.hud-tempo.is-cooling .hud-tempo-label {
-  opacity: 0.7;
-}
-
-/* The ask badge: a speech bubble on the corner says the speed is asked for, not set. */
-.hud-tempo-ask {
-  position: absolute;
-  z-index: 3;
-  top: 1px;
-  right: -1px;
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: var(--hud-panel-hi);
+/* Not a button: a small gold-rimmed tag under the clock while the match runs faster than 1x. It pops in when the
+   speed changes (the element is keyed by the speed) with the overshoot small things use. */
+.hud-speed-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 7px 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--ui-r-pill, 999px);
+  background: rgba(8, 10, 14, 0.72);
   box-shadow:
-    0 0 0 1.5px var(--hud-ink),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--hud-gold) 70%, #10131a),
     0 1px 0 rgba(0, 0, 0, 0.4);
-}
-
-.hud-tempo.is-asking .hud-tempo-ask {
-  background: var(--hud-gold-face);
-}
-
-/* The draining ring: gold while your proposal waits, slate while the next one cools down. */
-.hud-tempo-ring {
-  position: absolute;
-  z-index: 1;
-  inset: calc((var(--hud-btn-hit) - var(--hud-btn)) / 2 - 3px);
-  width: calc(var(--hud-btn) + 6px);
-  height: calc(var(--hud-btn) + 6px);
-  rotate: -90deg;
-  overflow: visible;
+  color: var(--hud-gold);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
+  animation: hud-speed-pop 520ms var(--ui-ease-back) both;
 }
 
-.hud-tempo-ring circle {
-  fill: none;
-  stroke-width: 3.2;
-}
-
-.hud-tempo-ring-track {
-  stroke: rgba(8, 10, 14, 0.7);
-}
-
-.hud-tempo-ring-fill {
-  stroke: var(--hud-gold);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 0;
-  animation-name: hud-tempo-drain;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-.hud-tempo-ring.is-slate .hud-tempo-ring-fill {
-  stroke: #8d9bb3;
-}
-
-@keyframes hud-tempo-drain {
-  to {
-    stroke-dashoffset: 100;
-  }
-}
-
-/* An agreed speed lands: the label pops gold and a ring bursts out of the button. */
-.hud-tempo-label.is-pop {
-  animation: hud-tempo-pop 560ms var(--ui-ease-back);
-}
-
-@keyframes hud-tempo-pop {
+@keyframes hud-speed-pop {
   0% {
-    transform: scale(0.6);
-    color: #fff;
+    opacity: 0;
+    transform: scale(0.5);
   }
-  45% {
-    transform: scale(1.38);
-    color: var(--hud-gold);
+  55% {
+    opacity: 1;
+    transform: scale(1.22);
   }
   100% {
     transform: scale(1);
   }
 }
 
-.hud-tempo-burst {
-  position: absolute;
-  z-index: 0;
-  inset: calc((var(--hud-btn-hit) - var(--hud-btn)) / 2);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3px var(--hud-gold),
-    0 0 14px 4px rgba(255, 212, 102, 0.6);
-  pointer-events: none;
-  animation: hud-tempo-burst 720ms var(--ui-ease-out) forwards;
+/* The current speed (or "2x?" while you ask) on the menu's Ask for speed row. */
+.hud-live-item-tag {
+  flex: none;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: rgba(8, 10, 14, 0.55);
+  color: var(--hud-text);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes hud-tempo-burst {
-  from {
-    opacity: 1;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.9);
-  }
+.hud-live-item.is-asking .hud-live-item-tag {
+  color: var(--hud-gold);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hud-gold) 60%, #10131a);
 }
 
 /* ---------------------------------------------------------------- the tag under the controls */
@@ -938,7 +876,7 @@
   animation-name: hud-catchup-out;
 }
 
-.hud[data-reduce-motion='true'] :is(.hud-tempo-burst, .hud-tempo-label.is-pop, .hud-catchup-icon svg) {
+.hud[data-reduce-motion='true'] :is(.hud-speed-tag, .hud-catchup-icon svg) {
   animation: none;
 }
 
@@ -974,7 +912,7 @@
     animation-name: hud-catchup-out;
   }
 
-  :is(.hud-tempo-burst, .hud-tempo-label.is-pop, .hud-catchup-icon svg) {
+  :is(.hud-speed-tag, .hud-catchup-icon svg) {
     animation: none;
   }
 

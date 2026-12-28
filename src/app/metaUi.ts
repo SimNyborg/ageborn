@@ -147,6 +147,7 @@ export function pauseInfo(battle: BattleHandle): PauseInfo {
     clockMs: hud.clockMs,
     canRetreat: hud.canRetreat,
     retreatAfterMs: battle.setup.mode === 'tutorial' ? null : (format?.retreatAfterMs ?? null),
+    matchNumber: battle.setup.matchNumber,
   };
 }
 
@@ -317,6 +318,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
         const b = current();
         if (b) controller.retreat(b);
       },
+      // Pause's Leave battle in a training match (item 61; the name is older): no result, back Home
       quitSkirmish: () => {
         router.reset({ id: 'home' });
         controller.quit();

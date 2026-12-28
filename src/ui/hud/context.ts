@@ -23,6 +23,29 @@ export interface EmoteWheel {
   foeGeneral?: string;
 }
 
+/**
+ * The HUD's staged controls (item 61 P1, finding 2): a control shows from the match that teaches it. The app passes it
+ * from the match number (`hudStage` in `src/tutorial/scripts.ts`); the replay viewer and the gallery pass nothing.
+ */
+export interface HudStage {
+  /** The minimap's base and follow buttons (hidden in match 1; the strip stays as status). */
+  cameraButtons: boolean;
+  /** The emote button. */
+  emotes: boolean;
+  /** "Enemy cards seen" on the foe's HP block. */
+  foeSeen: boolean;
+  /** A foe power ring before its first cast (the "?"); off, a ring waits for the foe's first cast. */
+  foeRingUnseen: boolean;
+}
+
+/** Everything on: the default for every HUD that is not a staged onboarding match. */
+export const FULL_STAGE: HudStage = { cameraButtons: true, emotes: true, foeSeen: true, foeRingUnseen: true };
+
+/** The staged controls of a HUD (everything on when none were given). */
+export function stageOf(c: { stage?: HudStage | undefined }): HudStage {
+  return c.stage ?? FULL_STAGE;
+}
+
 export interface HudCtx {
   m: HudModel;
   config: Readonly<MatchConfig>;
@@ -44,6 +67,8 @@ export interface HudCtx {
   wheel?: EmoteWheel;
   /** A read-only HUD (replay viewer, dev state gallery) shows everything and accepts no input. */
   readOnly: boolean;
+  /** The staged controls of this match; absent means `FULL_STAGE` (read it with `stageOf`). */
+  stage?: HudStage;
   /** Keyboard hint badges; shown only after the player first uses a key (audit #22). */
   keys: boolean;
   /**

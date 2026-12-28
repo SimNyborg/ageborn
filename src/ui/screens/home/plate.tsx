@@ -303,8 +303,10 @@ export function ChoiceChip<V extends string>(p: {
   /** The popover's title and the chip's aria name ("War length", "Difficulty"). */
   title: string;
   value: V;
-  /** The chip's text: the current choice in words. */
+  /** The current choice in words (the chip's text, and its aria name after the title). */
   display: string;
+  /** The chip's visible text when the choice alone would not say what it picks ("Normal difficulty", R6 review). */
+  chipText?: string;
   rows: readonly ChoiceRow<V>[];
   onPick(v: V): void;
   onLocked?(v: V, el: Element): void;
@@ -451,7 +453,7 @@ export function ChoiceChip<V extends string>(p: {
         size="s"
         class={`hub-chip__btn${open ? ' is-open' : ''}`}
         testid={p.testid}
-        label={t('ui.home.choiceChip', { title: p.title, value: p.display })}
+        label={p.chipText ? t('ui.home.choiceChipText', { value: p.chipText }) : t('ui.home.choiceChip', { title: p.title, value: p.display })}
         sound={null}
         onClick={() => {
           sound?.('ui_toggle');
@@ -460,7 +462,7 @@ export function ChoiceChip<V extends string>(p: {
         }}
       >
         <span class="hub-chip__text" data-clip-check="">
-          {p.display}
+          {p.chipText ?? p.display}
         </span>
         <span class="hub-chip__caret" aria-hidden="true">
           <CaretIcon size={16} />
@@ -729,6 +731,7 @@ function QuickPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
             title={t('ui.home.difficultyTitle')}
             value={d}
             display={t(DIFFICULTY_NAME_KEYS[d])}
+            chipText={t('ui.home.difficultyChip', { value: t(DIFFICULTY_NAME_KEYS[d]) })}
             rows={rows}
             onPick={(next) => services.setUiFlags(difficultyFlags(next, content))}
             testid="home-difficulty"
@@ -785,6 +788,7 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
             title={t('ui.home.difficultyTitle')}
             value={d}
             display={t(DAILY_KEY[d]!)}
+            chipText={t('ui.home.difficultyChip', { value: t(DAILY_KEY[d]!) })}
             rows={rows}
             onPick={(v) => services.setUiFlags(dailyDifficultyFlags(v))}
             testid="home-daily-difficulty"

@@ -155,7 +155,7 @@ export const LOADERS: Loaders = {
   },
   audio: {
     // WP6: renders the boot sounds now and the rest in idle time; `unlock()` runs on the first gesture.
-    real: async () => (await import('@/audio')).createWebAudioService().service,
+    real: async () => (await import('@/audio')).createWebAudioService({ locale: () => appI18n.locale }).service,
     fake: async () => new (await import('@/contracts/fakes/audio')).FakeAudio(),
   },
   save: {

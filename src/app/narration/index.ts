@@ -13,6 +13,7 @@ import type { AppController } from '../controller';
 import { documentVisibility } from '../session';
 import type { Services } from '../services';
 import type { CapsuleVoice, MomentId, NarrationDirector, NarrationLogEntry } from './director';
+import { firstLegendaryDue, firstVictoryAhead } from './moments';
 
 export type { CapsuleVoice, MomentId, NarrationLogEntry };
 
@@ -44,6 +45,12 @@ export interface NarrationOptions {
 /** Battles a line can come in: the onboarding matches and the hint matches (A8), never a live one. */
 export function mayNarrate(b: Pick<BattleHandle, 'live' | 'setup'>): boolean {
   return b.live === null && (b.setup.script !== null || b.setup.matchNumber <= STAGES.hintsUntilMatch);
+}
+
+/** The audio service's announcer stand-down (`WebAudioService.holdAnnouncer`, duck-typed: a stand-in has none). */
+function announcerHold(audio: Services['audio'], line: string): () => void {
+  const a = audio as Services['audio'] & { holdAnnouncer?: (line: string) => () => void };
+  return typeof a.holdAnnouncer === 'function' ? a.holdAnnouncer(line) : () => undefined;
 }
 
 export function createNarration(o: NarrationOptions): Narration {
@@ -91,12 +98,25 @@ export function createNarration(o: NarrationOptions): Narration {
     const r = o.controller.route.peek();
     return r.id === 'result' && victoryOn.has(r.result);
   };
+  // One voice names a moment (P7, review r1 ruling 8): while the narrator would name the first win, the announcer
+  // does not say "Victory!" on that battle's stinger. Held from the battle's start to its Result's end.
+  let victoryHold: (() => void) | null = null;
+  const releaseVictory = (): void => {
+    victoryHold?.();
+    victoryHold = null;
+  };
   const stopRoute = effect(() => {
     const r = o.controller.route.value;
     const battle = r.id === 'battle' ? r.battle : null;
+    if (r.id !== 'battle' && r.id !== 'result') releaseVictory();
     if (battle !== attached) {
       if (attached) director?.detach(attached);
       attached = battle;
+      if (battle) {
+        releaseVictory();
+        const s = o.controller.save.peek();
+        if (s && firstVictoryAhead(s)) victoryHold = announcerHold(o.services.audio, 'victory');
+      }
       const b = battle;
       if (b && mayNarrate(b) && on())
         void get().then((d) => {
@@ -142,6 +162,8 @@ export function createNarration(o: NarrationOptions): Narration {
       // passed on then, so a tap prompt already up is still heard
       let real: CapsuleVoice | null = null;
       let ended = false;
+      // the narrator names the player's first Legendary: the announcer stands down for it (ruling 8)
+      const legendaryHold = firstLegendaryDue(save, o.services.content, record) ? announcerHold(o.services.audio, 'legendary') : () => undefined;
       let last: Parameters<CapsuleVoice['state']>[0] | null = null;
       if (on())
         void get().then((d) => {
@@ -157,6 +179,7 @@ export function createNarration(o: NarrationOptions): Narration {
         cue: (c, step) => real?.cue(c, step),
         end: () => {
           ended = true;
+          legendaryHold();
           real?.end();
         },
       };
@@ -164,6 +187,7 @@ export function createNarration(o: NarrationOptions): Narration {
     log: () => director?.log() ?? null,
     dispose: () => {
       disposed = true;
+      releaseVictory();
       stopRoute();
       director?.dispose();
       director = null;

@@ -89,6 +89,8 @@ export interface ButtonProps {
   autofocus?: boolean;
   pressed?: boolean;
   wide?: boolean;
+  /** Icon over a short word in a compact column face (two small tools beside art, such as General's Shuffle and Undo). */
+  stacked?: boolean;
   style?: JSX.CSSProperties;
   /** Sound on release (default `ui_click`; `null` for none, when the screen plays its own). */
   sound?: string | null;
@@ -125,6 +127,7 @@ export function Button(p: ButtonProps) {
     `ui-btn--${kind}`,
     `ui-btn--${size}`,
     p.wide ? 'ui-btn--wide' : '',
+    p.stacked ? 'ui-btn--stack' : '',
     legacy ? 'ui-btn--free' : '',
     p.inert ? 'is-inert' : '',
     p.icon && (p.children === undefined || p.children === null) ? 'ui-btn--icon-only' : '',

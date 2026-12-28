@@ -7,7 +7,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { content as realContent } from '@/content';
-import { lastSegment } from '@/ui/screens/customize/groups';
+import { GROUP_SEGMENTS, lastSegment } from '@/ui/screens/customize/groups';
 import { fixtureSave } from '../fixtures/saves';
 import { text } from './dom';
 import { flush, mount, type Mounted } from './harness';
@@ -99,6 +99,15 @@ describe('Customize in four groups (item 61 P6)', () => {
     m.click('[data-testid="group-troops"]');
     m.click('[data-testid="group-battlefield"]');
     expect(selected('tab-bases')).toBe('true');
+  });
+
+  it('every segment panel hosts the segment row (each renders through MockLayout; P6 r2 N3)', () => {
+    for (const tab of Object.values(GROUP_SEGMENTS).flat()) {
+      m = cust(tab);
+      expect(m.q('.cust-seg-host [data-testid="cust-seg"]'), tab).not.toBeNull();
+      m.unmount();
+      m = null;
+    }
   });
 
   it('keeps one segment row node across a change of segment, so keyboard focus is not lost', () => {

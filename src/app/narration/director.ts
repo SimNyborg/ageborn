@@ -16,7 +16,7 @@
  *   subtitle while it plays. The first evolve's stops with a pause or the end like a prompt's.
  */
 import { effect } from '@preact/signals';
-import type { CompiledContent, SaveDoc } from '@/contracts';
+import type { SaveDoc } from '@/contracts';
 import type { Cue, RunnerState, ShowStep } from '@/capsule';
 import { Narrator, type NarratorEvent, type NarratorHost, type VoiceOut } from '@/audio/narrator';
 import { VOICE_LINES, type VoiceFile } from '@/audio/voice.gen';
@@ -27,6 +27,7 @@ import type { ShowRecord } from '../capsules/capsuleFlow';
 import type { AppController } from '../controller';
 import type { VisibilitySource } from '../session';
 import type { Services } from '../services';
+import { firstLegendaryEver } from './moments';
 import './narration.css';
 
 export type MomentId = 'firstEvolve' | 'firstVictory' | 'firstLegendary';
@@ -62,12 +63,8 @@ export interface CapsuleVoice {
   end(): void;
 }
 
-/** True when no Legendary card was owned before this show (the ones it reveals as NEW are new). */
-export function firstLegendaryEver(save: SaveDoc, content: CompiledContent, record: ShowRecord): boolean {
-  if (record.kind !== 'capsules') return false;
-  const fresh = new Set(record.reveals.flatMap((r) => r.capsule.contents.stacks.filter((x) => x.rarity === 'legendary' && x.isNew).map((x) => x.card)));
-  return Object.keys(save.collection).every((card) => content.units[card]?.rarity !== 'legendary' || fresh.has(card));
-}
+// `firstLegendaryEver` lives in `./moments` (the eager part reads it too: the announcer stands down for the moment)
+export { firstLegendaryEver };
 /** Lines fetched after each onboarding match, for the steps that follow it (capsule, General, upgrade, Home). */
 export const AFTER_MATCH: Readonly<Record<number, readonly string[]>> = {
   1: ['narrator.firstVictory', 'capsule.tapStarter', 'avatar.ui.make', 'warPath.ui.unlock.army'],

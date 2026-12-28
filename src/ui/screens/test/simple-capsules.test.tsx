@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHELF_TILES } from '../capsules/CapsulesScreen';
 import { sundialLine } from '../capsules/SundialCard';
 import { midGameSave, maxedSave } from '../fixtures/saves';
-import { text } from './dom';
+import { keydown, text } from './dom';
 import { SWAP_ARM_MS } from '../home/parts';
 import { EN, flush, mount, type Mounted } from './harness';
 
@@ -110,6 +110,11 @@ describe('the Capsules tab (finding 7)', () => {
     m.click('[data-testid="shelf-more"]');
     expect(m.q('[data-testid="shelf-more"]')).toBeNull();
     expect(m.q('[data-testid="tray-drums"]')!.getAttribute('class')).toContain('is-all');
+    // "Show less" folds it back to one row (P5 r2 nit 3)
+    expect(text(m.q('[data-testid="shelf-less"]')!)).toContain('Show less');
+    m.click('[data-testid="shelf-less"]');
+    expect(m.q('[data-testid="shelf-less"]')).toBeNull();
+    expect(m.q('[data-testid="tray-drums"]')!.getAttribute('class')).toContain('is-capped');
   });
 
   it('has no "+N" tile when everything fits', () => {
@@ -156,6 +161,18 @@ describe('Progress (finding 13)', () => {
     expect(text(m.q('[data-testid="home-quests"]')!)).not.toContain('Up to 21');
     m.click('[data-testid="quest-info"]');
     expect(text(m.q('[data-testid="toast"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
+  });
+
+  it('Escape on the open queue rule closes it and stays on Progress; the next Escape leaves (R6 review, finding 7)', () => {
+    m = mount({ state: 'mid', shell: true });
+    m.click('[data-testid="tab-progress"]');
+    m.click('[data-testid="quest-info"]');
+    expect(m.q('[data-testid="toast"]')).not.toBeNull();
+    flush(() => keydown(m!.document.body, 'Escape'));
+    expect(m.q('[data-testid="toast"]')).toBeNull();
+    expect(m.router.current.value.id).toBe('progress');
+    flush(() => keydown(m!.document.body, 'Escape'));
+    expect(m.router.current.value.id).toBe('home');
   });
 });
 

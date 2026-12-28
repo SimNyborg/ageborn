@@ -4,11 +4,13 @@
  * `anchor` (the tapped element or its rect), else top-centre for global events. It stays 2.6 s, or
  * 4 s when it carries an Undo for a reversible action. At most 2 at once.
  *
+ * An anchored toast takes the first Escape (it closes; the screen stays).
+ *
  * Screens with many quick edits (Army, Customize) use one header Undo instead of a toast per edit.
  */
 import { signal, type ReadonlySignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MOTION_DUR } from '@/core/motion';
 import { useKit } from './kit';
 
@@ -84,6 +86,20 @@ export function ToastHost(p: { store: ToastStore }) {
   const layer = useRef<HTMLDivElement>(null);
   const [origin, setOrigin] = useState<{ left: number; top: number; width: number }>({ left: 0, top: 0, width: 0 });
   const anchored = items.filter((x) => x.anchor);
+  // A toast next to what was tapped reads as a tooltip: it takes the first Escape, so the screen under it does not also
+  // go back (R6 screens review, finding 7). Capture phase, ahead of the screen host's own Escape. Top-centre toasts
+  // (the "press back again to leave" warning) leave Escape alone.
+  useEffect(() => {
+    if (!anchored.length || typeof document === 'undefined') return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      for (const x of anchored) p.store.dismiss(x.id);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [anchored.map((x) => x.id).join(',')]);
   useLayoutEffect(() => {
     const el = layer.current;
     if (!el || !anchored.length || typeof el.getBoundingClientRect !== 'function') return;
