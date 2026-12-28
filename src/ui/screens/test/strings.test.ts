@@ -50,6 +50,34 @@ describe('ui.en.json', () => {
       'ui.notice.capsuleLadder.body',
       'ui.odds.bagLegacy',
       'ui.odds.summitRule',
+      // Item 61 P4 (Army, Card detail, Album with fewer buttons): kept for the copy track to delete, as the brief asks
+      'ui.army.avg',
+      'ui.army.avgShort',
+      'ui.army.moreAges',
+      'ui.army.moreAgesReason',
+      'ui.army.undoNone',
+      'ui.armyAge.albumShort',
+      'ui.armyAge.lockedNone',
+      'ui.armyAge.lockedOwned',
+      'ui.card.oddsTitle',
+      'ui.card.showOdds',
+      // Item 61 P3a: VS and Profile retired these; the orchestrator deletes them once after the last merge
+      'ui.profile.editName',
+      'ui.profile.watch',
+      'ui.vs.planLevel',
+      'ui.vs.planLevelNone',
+      'ui.vs.ropeRow',
+      'ui.vs.ropeTitle',
+      // Item 61 P5: retired by the Sundial sentence, the Clay line, the quest title tap and the Game panel; the
+      // orchestrator deletes them once after the last item 61 merge (plan: "Do not delete keys").
+      'ui.capsules.clayNote',
+      'ui.capsules.sundialFull',
+      'ui.capsules.sundialNext',
+      'ui.capsules.sundialNextDay',
+      'ui.capsules.sundialReady',
+      'ui.capsules.sundialNone',
+      'ui.quest.queueInfo',
+      'ui.settings.gameplay',
       // Item 61 P3b: Watch replay left the Result bar; the orchestrator removes the key after the last merge.
       'ui.result.replay',
     ]);

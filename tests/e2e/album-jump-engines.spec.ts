@@ -1,5 +1,5 @@
 /**
- * The Card Album's age-chip jump holds up when the engine scrolls differently (fix-album). WebKit left the tapped
+ * The Card Album's age jump (the age picker since item 61; once a strip of chips) holds up when the engine scrolls differently (fix-album). WebKit left the tapped
  * age about 900 px below the bar (CI run 51796024987) while Chromium landed; each case here makes Chromium behave
  * the way an engine may, before the app loads, and the jump must still land the age right under the bar:
  *
@@ -32,7 +32,7 @@ function install(page: Page, c: Case): Promise<void> {
     const scrollTo = proto.scrollTo as (this: Element, o?: ScrollToOptions) => void;
     const intoView = proto.scrollIntoView as (this: Element, o?: boolean | ScrollIntoViewOptions) => void;
     const smooth = (o: unknown) => typeof o === 'object' && o !== null && (o as ScrollToOptions).behavior === 'smooth';
-    // only the album's vertical scroll: the chip strip's sideways scroll keeps the real behaviour
+    // only the album's vertical scroll: any other scroll keeps the real behaviour
     const vertical = (el: Element) => el.classList.contains('ui-screen__body') || el.hasAttribute('data-dex-age');
     if (mode === 'interrupted') {
       const cut = function (this: Element, real: () => void) {
@@ -104,7 +104,7 @@ function topOf(page: Page, age: string): Promise<number> {
 test.describe.configure({ timeout: 90_000 });
 
 for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-scrollend', 'forget-sizes'] as const) {
-  test(`the age-chip jump lands when the engine differs: ${c}`, async ({ page }) => {
+  test(`the age jump lands when the engine differs: ${c}`, async ({ page }) => {
     requireFlow('boot');
     const problems = watchPage(page);
     await install(page, c);
@@ -113,13 +113,15 @@ for (const c of ['interrupted', 'no-smooth-start', 'instant', 'no-measure', 'no-
     await pastOnboarding(page);
     await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
     await page.getByTestId('tab-progress').click();
-    await page.getByTestId('progress-album').click();
+    await page.getByTestId('progress-feats').click();
+    // item 61 (finding 13): the Progress tab lost its Card Album row; the Collection's Cards tab is one tap on
+    await page.getByTestId('tab-cards').click();
     await expect(page.getByTestId('dex')).toBeVisible();
     for (const age of ['industrial', 'bronze', 'future']) {
       await tapChip(page, c, age);
       await landing(page, c, age, async () => {
         await expect.poll(async () => Math.abs(await topOf(page, age)), { timeout: 5_000 }).toBeLessThanOrEqual(24);
-        await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
+        await expect(page.getByTestId('dex-agepick-wrap')).toHaveAttribute('data-dex-in-view', age);
         // and it holds: nothing drawing in late moves it away again
         await page.waitForTimeout(1_000);
         expect(Math.abs(await topOf(page, age))).toBeLessThanOrEqual(24);

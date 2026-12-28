@@ -228,6 +228,11 @@ export interface UnitCard {
   size: UnitDef['size'];
   /** The card's signature facts, or null for a card without any drop field (every card of live content). */
   sig: SigCard | null;
+  /**
+   * A Common card (its rarity, public on the card detail). Set only where the First Cut is in play
+   * (`CardBook.drawActive`), for the bait pick (`firstCut.ts` `cutBaitSlot`); absent on every other content.
+   */
+  common?: true;
 }
 
 /** A Fort card as a bot knows it (A16.14.4; card detail numbers). */
@@ -815,6 +820,8 @@ export function cardBook(content: CompiledContent): CardBook {
     infos[id] = info;
   }
 
+  // The First Cut's bait pick (item 15 4.8) reads a card's rarity, only where the age is in play.
+  if (drawActive) for (const id of Object.keys(units)) if (content.units[id]?.rarity === 'common') (units[id] as UnitCard).common = true;
   const links: FormationLinkRules | null = e.formation?.links ?? null;
   const book: CardBook = {
     content,

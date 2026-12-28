@@ -1672,3 +1672,64 @@ Push 36 (origin/merge15 a420a24a) sits directly on origin/main-ipy06f (01189a3e,
 
 ### Next step
 Merge push 36 as it is: fast-forward main-ipy06f from 01189a3e to a420a24a. Then the builder makes push 37 on merge15. WP2's `a2-7-retarget` (873c240c) is not on main yet; it keeps its own review and merge path, and merge15 takes it in the push after it lands.
+
+## merge15 push 37 (1d40edf7): PASS, merged
+
+Orchestrator, 2026-12-28. Merged onto main-ipy06f (tsc clean; vitest src/ai, src/content, src/sim, tests/integrity: 2,574 passed, 1 skipped). Your question 1 is answered in ruling 1: the Hold half is dropped for good. The review's full verdict follows; its rulings are for push 38.
+
+
+Push 37 (origin/merge15 1d40edf7; code a236d188, decisions ee4cc9d7) builds push 36's rulings 1-6 and 4f's two AI rules behind `drawOn(book)`. Live play does not move, and nothing has to change before merging.
+- **Gates green** on a trial merge onto main-ipy06f 8975667e: both tsc configs, eslint on the 12 changed .ts files, vitest (3,168 passed, 1 skipped, 0 failed) and the e2e determinism spec in Chromium.
+- **Live parity exact:**
+  - The 19 goldens are blob-identical, SIM_VERSION stays 10.0.0, and all nine content hashes match base and the shogun.test.ts pins.
+  - Off the Samurai builds, the card book and every existing TierParams field are identical to base.
+  - Two independent AI-vs-AI batches match base: 96 of 96 (6 builds, 8 tier pairs, 10 Generals) and 60 of 60 on deck-7 trays that hold a bait and a big hitter. The same harness finds 14 of 32 matches changed on sh2/sh3, so it does see the change.
+  - Both new branches need `drawOn(book)`, which needs the `draw` ability. Only raw/shogun has it (SHOGUN_LIVE is false; only `?dev=1&shogun=1` turns it on).
+- **Rulings built:** rule 2a's three mutations each turn their own test red, and all 12 of the builder's AI-rule mutations turn red. The pins, `wp.shogun.l10` botLevel 4 and the bait readouts are in. Withdrawing the Hold half was right (ruling 1). Ruling 4 read against m2/m3, with exactly 13 levels one age later, is the right reading: the age implies the merge, and the list of 13 is complete.
+- **Main has moved since the gates run:** origin/main-ipy06f is now a46c955d (the item 61 capsule, P3a and P4 merges). None of it touches a merge15 path, but docs/decisions.md now conflicts because both sides appended at the end. Keep both blocks, main's first.
+
+### Findings
+1. **The bait train never fired in a committed row, and where it fires it helps the player (design input; src/ai).**
+   - The deck-5 Samurai tray has no bait, so exploits and strength read the same with the rule on or off.
+   - On deck 7 (Bearer and Spear), w1.shogun, 200 matches a cell, the proxy's win rate rises with the rule on: mono_draw at tier V goes from 40.5% to 77.0%, and random_spam from 16.0% to 27.5% (V) and from 19.0% to 26.5% (VII). There are 6.65 episodes a match, and 77% of them end on a drawn cut.
+   - With the 3 s wait at 0 the readings hold, so the harm comes from training a Bearer instead of a Spear, not from the wait. Do: rulings 2-4.
+2. **Eight clauses of the AI rules are unpinned (minor, tests; firstCutRules.test.ts).** These probes leave every test green: X1 (the bait retrained on every decision during the wait), X7 (an episode opens when the best train is not a big hitter), X9 (only the top big hitter's train dropped), X5 (the VII+ Hold loses its stance-dwell bypass), X4 (leapers not counted), X3 (levies counted as chargers), X6 (no pop-cap filter on the bait) and X10 (reach not taken from the ready Draw troops). X4 drops ruled text ("chargers or leapers"). The code is Samurai-only, like push 36's rule 2a gaps, so this does not block the merge. Do: ruling 5.
+3. **The reach statement is wrong (minor, text; report, decisions, 4.8).** Mama Moss's tiers are II-IV (generals.ts:227), so she reaches V only on War Path Hard and up. Lady Angler's Samurai plan has the Bearer but no big hitter, so "the boss (tier V) baits" does not hold. Do: ruling 6.
+4. **The 13 shifted War Path levels are only partly named (minor, text; 1.3, 4.10).** 1.3 names the Gunpowder region's 10 levels. Industrial L5, Industrial L10 and Modern L10 are named nowhere. Do: ruling 6.
+5. **Small text and test nits (minor).** Do: rulings 5-6.
+   - decisions.md lists 11 mutations and the report says 12. 4.8 says "the overrides" read POWER_MIN_VALUE, but only the base-hit override does (brain.ts:2022 and :2227).
+   - `baitCheck`'s doc comment sits above `distinctScores` (tools/signatures/firstCut.ts:235).
+   - firstCut.test.ts "sleeps on every content without the age" skips d3, m0 and m3. The title at firstCutRules.test.ts:124 claims a content gate that its body does not check.
+
+### Rulings for push 38 (to the builder; live stays byte-identical)
+0. **Merge origin/main-ipy06f first** (a46c955d or later). Resolve docs/decisions.md by keeping both appended blocks, main's first.
+1. **Your question 1, the withdrawn Hold half: it is dropped for good, with no narrower Hold.**
+   - The sim's Hold walks every troop except levies back to the flag (movement.ts:313-324), so a bait cannot walk in first. Train order is the only per-troop order, and that is the train half already built.
+   - In the rows, the Hold froze a side that held no bait. That is a readable AI tell, and it teaches "stack samurai and the AI freezes".
+   - In 4.8, replace "With the big hitter already on the lane, it sets Hold ... inside the 4 s" with this reason and push 37's rows, and remove "Not built until the orchestrator rules". The VII+ Hold against chargers stays (mono_heavy 7.5% to 6.5%, other rows unchanged).
+2. **The bait train is off by default until it passes after A2.7.** Set `cutBait` false at every tier and keep the code. A new src/ai/rules.ts switch, `first-cut-bait`, turns it on in tools. The tests pass `{ cutBait: true }`.
+3. **No bait in the deck-5 baseline (the A2.14 yardstick) or in any General's Samurai plan for now.** If the bait shows a gain after A2.7, give it one named teacher at V+ that already carries the Spear: Ada & Ivo (tiers V-VIII, the "counters" personality), with Pot Lobber swapped for the Bamboo Bearer. Angler stays a lure boss.
+4. **Reported firing rows:** w1.shogun, tiers V and VII, the deck-7 baseline, rule off against rule on, against mono_draw, random_spam, draw_hold and balanced, 200 matches a cell. Print the episodes per match and how each one ends (drawn, none ready, 3 s). Bar, judged after A2.7: with the rule on, the proxy wins no more than with it off plus 2 points in every cell, and no more than with it off against mono_draw at tier V. If it fails, the rule goes or the orchestrator rules a new form.
+5. **Tests in firstCutRules.test.ts, each named for its mutation:**
+   - during the wait the bait is added once, not on every decision (X1); no episode opens when the best train is not a big hitter (X7);
+   - with the Spear and the Gate Mallet in the tray, both trains are dropped (X9); the VII+ Hold passes the stance dwell, with a stance set 1 s earlier (X5);
+   - a diver counts toward the two (X4); optional: levies are not chargers (X3).
+   - In firstCut.test.ts, add `signatures: 3`, `{signatures: 0, merge15: true}` and `{signatures: 3, merge15: true}`. Rename the test at firstCutRules.test.ts:124, or give it a case on content without the age.
+6. **Text:**
+   - Rewrite 4.8 "Where the bait rule fires": any V+ bot whose current-age tray holds a bait and a big hitter; Moss below V except on War Path Hard and up; Angler never in the age. Correct the boss line, add the firing-rows table, and say that the rule is off until it passes.
+   - 4.8's drop line names only the base-hit override; the low-base override casts any power.
+   - 1.3 and 4.10's War Path row name all 13 shifted levels, and the War Path tool also re-reads Industrial L5, Industrial L10 and Modern L10.
+   - decisions.md lists all 12 mutations. Move `baitCheck`'s doc comment back above `baitCheck`. Add a decisions entry that cites this verdict.
+7. **4d `strength` rows, reported, not judged:**
+   - Add `ai-rules` to strength's flags (sim-cli.ts:225) and a `first-cut-off` switch that turns off the ÷1.5 `drawCell` divisor, the Draw drop value and `cutHold`.
+   - Run tiers 2, 4, 6, 8 and 10 against SIMPLE plus save_counter in standard, full and w1.shogun with `--shogun`. Short War is the control and must read identical with and without the hints.
+   - Report against STRENGTH_TARGETS, plus hints-on against hints-off for each tier. Say that strength plays deck 5, which has no bait in the Samurai tray.
+8. **Checks:** the 84-match non-Samurai parity batch on the final tip; the pins, goldens 01-18 and `sig3c-first-cut`, SIM_VERSION 10.0.0 and the e2e determinism spec; both tsc configs and eslint; vitest on src/ai, src/content, src/sim and tools/test/shogun*.
+9. **The next phase:**
+   - Push 39 is the rest of 4e: G4's two pairs above 0.92, the Teppo's budget, the Rice Steward's Pot Lobber row, and the G7 power-row tool for the War Fan, Morning Fog and Reed Beds at 150.
+   - origin/a2-7-retarget (873c240c, SIM_VERSION 10.1.0) is not on main. When it lands, merge it into merge15, then judge the gain bar, the bait-train rows and the strength rows, and re-read L10, the bait check and the lane rows.
+
+### Next step
+1. Merge push 37 into main-ipy06f now. Resolve docs/decisions.md by keeping both appended blocks: main's item 61 entries first, then push 37's.
+2. Run both tsc configs on the merged tree, then push.
+3. The builder then makes push 38 on merge15.

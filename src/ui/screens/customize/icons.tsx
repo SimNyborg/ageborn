@@ -19,6 +19,30 @@ export function SmileTabIcon(p: { size?: number }) {
   );
 }
 
+/** The Battlefield group (item 61): a green hill under a sky, the player's pennant planted on top. */
+export function BattlefieldTabIcon(p: { size?: number }) {
+  return (
+    <S size={p.size}>
+      <rect x="2" y="3" width="20" height="18" rx="4" fill="#8fd3ff" stroke={OUTLINE} stroke-width="1.6" />
+      <path d="M2.8 17.5c3-4.6 6.4-6.6 9.6-6.6s6.2 2 8.8 5.6V18a3 3 0 0 1-3 3H5.8a3 3 0 0 1-3-3z" fill="#6cc04a" stroke={OUTLINE} stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M12.4 11V4.6" stroke={OUTLINE} stroke-width="1.6" stroke-linecap="round" />
+      <path d="M12.6 4.8h5.2l-1.6 1.9 1.6 1.9h-5.2z" fill="#ff5a4e" stroke={OUTLINE} stroke-width="1.3" stroke-linejoin="round" />
+    </S>
+  );
+}
+
+/** The Emotes group (item 61): a speech bubble with a grin, for the battle wheel's faces and lines together. */
+export function EmotesGroupIcon(p: { size?: number }) {
+  return (
+    <S size={p.size}>
+      <path d="M12 3c5.2 0 9.4 3.4 9.4 7.7s-4.2 7.7-9.4 7.7c-.9 0-1.8-.1-2.6-.3L4.6 21l1-4.3C3.8 15.3 2.6 13.1 2.6 10.7 2.6 6.4 6.8 3 12 3z" fill="#ffd447" stroke={OUTLINE} stroke-width="1.6" stroke-linejoin="round" />
+      <circle cx="9" cy="9.4" r="1.2" fill={OUTLINE} />
+      <circle cx="15" cy="9.4" r="1.2" fill={OUTLINE} />
+      <path d="M8.4 12.4c2 2.4 5.2 2.4 7.2 0" fill="none" stroke={OUTLINE} stroke-width="1.5" stroke-linecap="round" />
+    </S>
+  );
+}
+
 export function QuoteTabIcon(p: { size?: number }) {
   return (
     <S size={p.size}>

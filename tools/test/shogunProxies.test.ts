@@ -13,7 +13,7 @@ import { EXPLOIT_PROXIES, inMonoGroup, SHOGUN_PROXIES, STRATEGIES } from '../pro
 import { gateOf } from '../signatures/report';
 import { isDraw } from '../signatures/roles';
 import { contentVariant, isVariantId } from '../signatures/variants';
-import { baitCheck, bpPctText } from '../signatures/firstCut';
+import { baitWindow, baitCheck, bpPctText } from '../signatures/firstCut';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 const units = (id: (typeof SHOGUN_PROXIES)[number] | 'flag_ball', age: string, c = sh): (string | null)[] => (STRATEGIES[id].plan(c)[age as never] as Loadout).units;
@@ -126,7 +126,8 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     if (b) {
       expect(['pass', 'fail']).toContain(b.verdict);
       expect(b.gainVerdict).toBe('reported');
-      expect(row?.value).toBe(baitRowValue(b));
+      expect(row?.value).toBe(baitRowValue(b, baitWindow(sh)));
+      expect(row?.value).toContain('bait window: the bait arm passes up to 700 lu behind (50 lu steps, 5 seeds)');
       expect(row?.value).toContain(`cut_bait ${b.verdict}: the charge swing lands unspoiled in ${bpPctText(b.baitUnspoiledBp)}%`);
     }
     expect(baitInfoCheck(sh, ['flag_ball'], 2)).toBeNull();
@@ -150,9 +151,13 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
       off: { bait: arm(3), plain: arm(4) },
     };
     expect(baitRowValue(b)).toBe(
-      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5]; idle in contact ≥ 2 s (another troop in reach/nothing in reach): bait 0/1, plain 1/1 with the cut; bait 2/1, plain 3/1 without',
+      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5], over 0 distinct bait-arm scores in 0 seeds; idle in contact ≥ 2 s (another troop in reach/nothing in reach): bait 0/1, plain 1/1 with the cut; bait 2/1, plain 3/1 without',
     );
     expect(baitRowValue({ ...b, gainMet: false })).toContain('gain reported (not met)');
+    // the distinct scores and the bait window (ruling 3 on push 36's review)
+    const scored = { ...b, on: { ...b.on, bait: { ...b.on.bait, scores: [10, 10, 20, 30] } } };
+    expect(baitRowValue(scored, 650)).toContain('over 3 distinct bait-arm scores in 4 seeds;');
+    expect(baitRowValue(scored, 650).endsWith('; bait window: the bait arm passes up to 650 lu behind (50 lu steps, 5 seeds)')).toBe(true);
   });
 });
 

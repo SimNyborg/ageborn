@@ -7502,6 +7502,216 @@ then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of
 
 The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).
 
+## Item 61, P4: Army, Card detail and the Album with fewer buttons (I61-P4, 2026-12-27)
+
+- **Age stepper.** "‹ Stone Age ›" replaces the age tabs and "More ages". The counts on the arrows and the line under
+  the name count only slots an owned, unplaced card of that age could fill (`fillableSlots`), so a slot nothing can
+  fill never nags. The next locked age comes from content order (`ageSteps`), so Samurai Age (merge15) or any later age
+  needs no change. The note under the name says empty slots before advice: an empty slot is the more direct next step.
+- **Undo and Auto-fill appear only when they do something.** Undo shows after a change and goes once every change of
+  the visit is undone. Auto-fill shows while any reached age has a fillable slot (not only the shown one), since it
+  fills every age at once.
+- **First open** is the first visit while the onboarding is not done (`tutorial.step < 4`) and `ui-seen.army` is unset:
+  the board, the hint and the tabs. The first change (or leaving Army) sets the flag, so the full header shows from
+  then on. A mid-game save without the flag is not treated as a first open.
+- **More** holds Who beats whom, Rename deck (the existing deck sheet) and Copy from, done in place from the More sheet
+  with the existing copy, toast and Undo. The deck switch drops its pencil (`DeckSwitch` without `onEdit`, P2's file
+  untouched).
+- **Album row.** The Locked section's title and the Card Album button merge into one button "Album · 8/34 found". On
+  phones the locked silhouettes sit inside it; the desktop keeps the locked grid with sources under it, which teaches
+  where cards come from and costs no chrome (the tiles are tiles).
+- **Card detail.** Show odds goes everywhere (the Capsules tab keeps the full odds panel). Craft copy shows only while
+  copies are what the next level waits for. A card not found yet: Craft is the primary ("Unlocks this card" under the
+  price) and the tertiary slot names where it is found with the existing Album source strings.
+- **Showcase controls.** The plan's "caption and play/pause appear 3 s after a stage tap" is built as: a tap brings
+  them up and they fade after `SHOWCASE_CONTROLS_MS` (3,000 ms). They stay while the loop is paused (play must be
+  findable), under Reduce motion (the loop does not run on its own there) and during a signature beat (its caption
+  names the keyword). Keyboard focus shows them too.
+- **Album picker.** One button names the age in view and opens a sheet with every age; the glide (`albumJump`) and the
+  lit-age rules are unchanged. Have / Missing moved into Filters. `chipStrip.ts` and its test went with the chips.
+- **Review round 1 (I61-P4).** Slot names stay off the band on phones, as before item 61: one 12 px line still made
+  the band 22 px taller and cut the pool's first row at 844 x 390 (the plan's 11 px tag cannot sit in a `[data-tag]`,
+  since the name lives in the shared `CardTile`). Auto-fill shows only while the age on screen has a fillable slot; the
+  arrows' counts point to the other ages. The advisor chip wraps to two lines on every size, and "Average level" takes
+  two lines at most. The locked Fort slot drops its "Fort" label on phones, and below 720 px wide keeps only the
+  padlock and the trophy icon and "400" (a tap says both routes).
+
+## Item 61 P3a: VS and Profile, fewer lines and buttons (I61-P3A, 2026-12-27)
+
+- **VS keeps only text cuts (finding 15).** The timed wars' crumble banner (`vs-rope`) is gone; Last Base Standing keeps
+  `vs-last`. Mode and length share one pill (`ui.vs.matchPill`). On the War Path the pill reads "War Path · Level 3 ·
+  name" rather than the level pill alone, because "Level 3" next to the AI's new "Level 4" plate would read as the same
+  kind of level. The training match keeps its single format pill. The board chip now follows the match pill.
+- **The AI's level on every AI VS** (owner item 58 Q3) but the two training matches, which show no level on either
+  side before levels are taught (review round 1; the player's side was already hidden there). A scripted General
+  elsewhere would show only its level, with no tier. The arena gap shows only where the arena sets the bot level: Ladder vs AI and Quick Battle
+  (`arenaOf(save).botLevel`, matchmaking's "bot level follows the arena"), never with Standard levels. Conquest, the
+  Daily, War Path, a picked Skirmish and the tutorial have their own levels and show none. The gap is one string per
+  direction with one/other forms (`ui.vs.levelAbove`, `levelAboveOne`, ...), joined to the tier by `ui.vs.tierGap`.
+- **"Average level"** replaces "Plan Lv" on both sides; Standard levels' "Both sides: every card Lv {n}" stays as the
+  plan keeps it.
+- **Profile (finding 16).** One "Edit" (`Button` size s) opens a small Modal ("Edit profile") with the name field and
+  "Change look"; a name typed before Change look is saved first, an emptied one is not. The avatar is no longer a
+  button. "More stats" keeps the "More" family's quiet toggle look (`ui-more__toggle`) but opens a Modal one tap deeper
+  (an inline expander would make the page scroll at 844 x 390); the favourite card, results by AI tier and the
+  collection milestones moved into it. A playable match row is one button (`watch-<n>`, aria "Watch replay: Win vs
+  name, Short War"; the plan's `{when}` became the result, since a replay has no date) with a chevron; an older row is a
+  plain row with "Older version". The match list fills its column (`100dvh - 140px`), so only it scrolls.
+
+## Item 15: push 36's review rulings 1-6 (MERGE15, push 37, 2026-12-28)
+
+The orchestrator ruled these on its review of push 36 (`docs/feedback/merge15.md`, "merge15 push 36 (a420a24a): PASS,
+merged"), since the owner asked for the logical choice on details. Base 83ce7d50 (`origin/main-ipy06f`, with WP4's
+death-fling fix and motion-lib push 20) was merged first.
+
+- **Tests (ruling 1).** Three more rule 2a tests in `signatures3c.draw.test.ts`, each named for its mutation, and each
+  mutation turns its test red:
+  - drop `canHit` from `cutTarget`'s filter (an underground Wall Miner in reach is never a candidate);
+  - drop `alive(e)` on candidates (an enemy at 0 HP before step 8);
+  - drop `alive(x)` on the friendly cutter in `cutOn` (a friendly at 0 HP with a pending cut).
+- **Text (ruling 2).**
+  - 4.10's bait row: 150-250 lu by seed, the 350-450 ms cadence, 80 seeds, the distinct scores and the bait window.
+  - 4.8's drop-value line: the cast value is 120 with soft targets and 60 otherwise, a return of 8,000 bp at 150
+    gold, under the bars of tier III and up, which cast it through the overrides (they read 100 as `POWER_MIN_VALUE`).
+  - 3.3, 4.8 and `table.ts`: Reed Beds stays at 150 by ruling 5, with finding 4's price ladder as the reason and the
+    rows to rerun after a change.
+- **Tools (ruling 3).**
+  - The bait row prints the distinct bait-arm scores (9 in 80 seeds) next to the gain's CI.
+  - `baitWindow` reports the largest `behind` (50 lu steps from 150 lu, 5 seeds) at which the bait arm still passes:
+    700 lu. A test pins 700 and that 750 fails.
+  - The tell stays judged and the gain reported.
+- **Pins (ruling 4).**
+  - `shogun.test.ts` pins d3 5cd5e2f4, m3 0157082c, sh2 070ecbec and sh3 e0d234fc.
+  - A new test checks that every non-Samurai War Path region in sh2/sh3 equals the merged build's, and that every level
+    equals it but for its format.
+  - The 13 levels whose format moves (the regions after the age play windows one age later in the order with it) are
+    counted and checked to move by exactly one age.
+  - `wp.shogun.l10` has botLevel 4.
+- **Reed Beds (ruling 5):** kept at 150 gold as ruled. No other lever pulled.
+- **4f's two AI rules (ruling 6), built with one half withdrawn.** In `firstCut.ts` and `brain.ts`, behind the tier
+  flags `cutBait` (V+) and `cutHold` (VII+); every rule reads the `draw` ability or the sim's `ready`.
+  - *Bait before the hit, the train half (V+), built.*
+    - The bait is picked as the bait check picks it. The book's new `UnitCard.common` flag is set only where the First
+      Cut is in play. The pick also leaves out big hitters, because the Stirrup Spear is a Common melee troop within the
+      cut's reach, and a Heavy as its own bait gains nothing.
+    - When the best train is a big hitter while enemy Draw troops are ready, the bot trains the bait first and drops
+      every big hitter's train. This lasts until a remembered Draw troop is seen drawn, none is ready, or 3 s pass;
+      then the rule rests 6 s.
+    - 11 mutations each turn a test of `firstCutRules.test.ts` red: the rule off, the tier gate, `ready` ignored, a
+      drawn cut ignored, an unbounded wait, rarity, reach, raiders, Draw troops or big hitters let in as bait, and
+      VII+'s count.
+    - The rule fires only for a bot whose tray holds a bait. The baseline Samurai loadout holds none, and among the
+      Generals' plans only Mama Moss's and Lady Angler's carry the Bamboo Bearer. So a tier VII bot on the baseline plan
+      opened no bait episode in the 420 matches of a
+      `mono_draw` run.
+  - *Bait before the hit, the Hold half (V+), built, measured and withdrawn.* An own big hitter with a ready Draw troop
+    within 300 lu ahead made the bot Hold until one was seen drawn (at most 4 s), then Charge. On w1.shogun at 80 lane
+    matches, against tier VII:
+    - Mono First Cut went from 33.0% to 88.0%, Random spam from 24.0% to 71.5% and Mono Hardened from 9.0% to 41.5%.
+    - Three repairs, each tried, left Mono First Cut at 84.0%, 78.0% and 77.0%: asking for the Charge until the stance
+      had moved (a stance cooldown dropped it), holding only with a troop of the bot's ahead of the big hitter, and
+      holding in place instead of at the flag.
+    - The cause is in the command set: a side-wide Hold stops the bait as well as the big hitter, so the bait cannot
+      walk in first.
+    - The half is not in this push. It is reported as a question.
+  - *Playing the First Cut (VII+), built.* Hold while the bot fields a Draw troop (on the lane or in its tray) and two
+    or more enemy chargers or leapers are scouted. After Lady Angler's stance, before the shared rules.
+  - *Measured on the committed state:*
+    - w1.shogun exploits at 80 lane matches: 66 pass and 14 fail, the same verdicts as push 36. Mono First Cut 33.0%,
+      Draw hold 5.0%, Random spam 24.0%.
+    - The tier VII bot's casts: Reed Beds 3,021 and Powder Pots 2,287 in 4,200 matches.
+    - L10 (Lady Angler at tier V, level 4, her plan with the Bamboo Bearer): stand-in 20.6% (15.1-27.5), starter deck
+      23.8% (17.8-30.9), against 20.0% and 25.6% on push 36. The starter deck reads under 25%, but its upper CI end is
+      above 30%, so ruling 5's lowering rule does not apply.
+  - *Parity:* the non-Samurai batch on push 37's final tip against base 83ce7d50 is identical in all 84 matches (live,
+    d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII). It compares the ticks,
+    the winner, the command count, a hash of the command stream and the final sim hash. The live pins, goldens and
+    SIM_VERSION 10.0.0 are unchanged.
+
+## Item 61 P5: Capsules tab, Progress and Settings (I61-P5, 2026-12-27)
+
+- **One Odds entry on the Capsules tab** (finding 7): the stage's Odds button beside Open stays; the header "i" goes.
+  Settings › About keeps Capsule odds (pillar 4: the odds are always one place away, also before the tab opens).
+- **The Sundial in one sentence.** n = free capsules left + ready capsules (A6.3: every finished match but the
+  tutorial and a Retreat claims one, win or lose; free ones go first and need no Sundial): "Your next {n} battles each
+  bring a capsule, win or lose." (`sundialBattlesOne` for one). At 0: "Next capsule at {time}." and, when the time is
+  not today, "Next capsule {day} at {time}." (`sundialNextAtDay`, added: the plan's one key could not name a weekday
+  without reading "at Tue 03:10"). A full Sundial reads "Your next 34 battles ...", which is true, so "Full" goes. The
+  exceptions stay in the info panel.
+- **The Clay row in words**, over smaller pips; the row still shows only after the first pip (2.6). The capsule
+  screen keeps `ClayMeter` (Meters.tsx is not P5's) for the Result.
+- **The shelf's "+N" tile.** `SHELF_TILES = 5` tiles at most, the fifth a "+N" ("Show all", label "Show 3 more")
+  when more wait; a tap shows every tile in place (the row scrolls on phones, wraps on desktop). Tiles share the
+  shelf's width in fifths (at most 108 px), so five whole tiles fit beside the stage from 800 px wide. Chosen over a
+  tile that opens the next capsule: "+N" that opens something would be a second Open.
+- **Swap** is a text button: the first tap arms it in place (gold label, still a secondary, "Swap? 1 left today"), the second swaps; an
+  unanswered arm lapses after `SWAP_ARM_MS` (4 s). One quest armed at a time. No meta change (one free swap a day).
+- **Progress** drops the War Path stars and Card Album rows and the quests' "i" (the queue rule is the caption under
+  the list). The album e2e specs now reach the Album through Feats › Cards.
+- **Settings** in four panels (five with the leaderboard): Sound, Game (play rows, a rule, the graphics rows), Save,
+  (Leaderboard), About. Save, the leaderboard and About share one column (`.set-stack`) so the tall Game panel leaves
+  no gaps: from 700 px Sound and that stack on the left, Game on the right; from 1100 px three columns. Edge scroll
+  shows only with a hovering fine pointer (ui-plan 4.10, UA-27). The divider is an ink rule (the rims gate forbids a
+  translucent hairline).
+- **Retired keys** (listed in `strings.test.ts` for the orchestrator's one deletion pass): `ui.capsules.clayNote`,
+  `sundialFull`, `sundialNext`, `sundialNextDay`, `sundialReady`, `ui.quest.queueInfo`, `ui.settings.gameplay`,
+  `ui.settings.graphics`. `ui.home.freeCapsules` and `ui.clay.progress` stay in use (Mode select, `ClayMeter`).
+
+### Item 61 P5, review round 1 (2026-12-27)
+
+- **A full Sundial says "Full" first**: "Full: your next 34 battles each bring a capsule, win or lose."
+  (`sundialFullBattles`), because DESIGN A15.3 has the copy say when a bank is full (a safeguard for minors). The
+  empty-state line reads "Next Sundial capsule at 17:40.", since the Clay row may bring a capsule sooner.
+  `sundialNone` is retired (a Sundial with no next time is full).
+- **The queue rule stays one tap away, with no caption** (owner 2026-10-07, DESIGN A15.3 line 2639): the Quests panel's
+  title is the tap ("Quests" with a small info mark; the same toast). DESIGN edit: "behind the panel title" instead of
+  "the panel's i". The title is a button, so the control counter counts it: Progress is 12 with the tab bar on
+  q-m09, one over the plan's 11. The review's premise that the title adds no chrome does not hold with
+  `controls.ts`; the alternatives (the "i" back, or the caption) cost the same or break the owner rule.
+- **Swap arms in place**: a tertiary text button (96 x 52 px) until armed; armed, a secondary face with "Swap?" over
+  "1 left today" (12 px) at the same width, so the row and its bar never reflow (checked at 667x375). It disarms
+  after 4 s or on a tap anywhere else.
+- **Shelf**: the 5-tile cap and "+N" apply only on phones (container height 480 or less), where the row cannot wrap;
+  "Show all" wraps the row there. Taller screens show every tile. Done in CSS, so every tile stays in the DOM.
+- **Settings**: a small "Graphics" heading under the rule (`ui.settings.graphics` stays in use); two columns from
+  640 px instead of 700, so 667x375 keeps Sound and Game side by side.
+- The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
+  locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
+## Item 61: Customize in four groups (I61-P6, 2026-12-27)
+
+- **Groups and segments.** Customize's eight tabs become four groups: General, Troops, Battlefield (Bases, Backdrops,
+  Flags, Decorations) and Emotes (Emotes, Quotes). The segments use the existing pill `Tabs`, not `Segmented`, because
+  the NEW dot (a tab badge) and a test id per option are needed and `Segmented` has neither. The map lives in
+  `customize/groups.ts`; the router's `CustomizeTab` ids are unchanged, so every deep link lands on its segment.
+- **Where the segment row sits.** First built as a full-width row under the group tabs, it pushed the preview stage and
+  the emote wheel under the tab bar at 844 x 390. It now heads the list column (`MockLayout`, through
+  `SegmentContext`), so the preview keeps the height it had; only the list column is 56 px shorter, and it already
+  scrolled in Backdrops, Emotes and Quotes. Under 760 px the segments drop their icons and keep their words, so all
+  four fit at 667 px.
+- **Which segment opens.** A group opens on the segment it showed last on this visit, else on the first segment with
+  NEW items (so a dot leads to its item in one tap), else on its first.
+- **General.** Part tabs are compact (icon over a 12 px label) in a strip with edge fades like the shared `Tabs`; the
+  selected tab of a deep link ("Banner & title") scrolls into view. Undo shows only after a change. Shuffle shows its
+  word, icon over label, so it stays clear of the portrait frame at 844 and 667 px.
+- **Round 1: the age row in Bases and Backdrops became a chip.** Review round 1 asked for those two segments under
+  the cap with their first card row clear of the tab bar. The age is now one chip on the heading line (glyph, name,
+  caret) that opens a `Sheet` with one row per age; the repeated "Base skin · Age" heading went, Backdrops keeps
+  "Scene" before the chip. Chrome 14 at 844 x 390 (15 with the live stage's damage toggle, accepted by the lead), was
+  21. A stepper was rejected (up to seven taps to Cosmic). The chip's line takes the chip's visible height only (its
+  44 px hit area reaches into the gaps), and phones 380 px tall and less get a tighter panel and flatter card windows,
+  so the first row ends above the tab bar at 844 x 390, 800 x 360 and 667 x 375.
+- **Round 1: the segment row is rendered once.** Remounting the row with each segment dropped keyboard focus to the
+  body. The screen now owns one node (`groups.ts` `SegmentContext`) that it renders into with `createPortal`; the
+  segment's `MockLayout` hosts that node at the head of its list column and wraps the list in its own tabpanel
+  (`#cust-seg-panel`, labelled by the segment tab). Focus is put back on the new segment tab after a keyboard change.
+- **Round 1: which segment opens.** The last segment is kept for the session (module state in `groups.ts`), not only
+  for one visit, and a segment with NEW items now wins over it, so a dot always leads to its item in one tap.
+- **Round 1: General's part tabs all show.** Tabs share the strip width (`container-type: inline-size`, 46-72 px
+  each) so the seven parts fit at 844, 800 and 667 px with the eighth peeking; a mouse reaches the rest by wheel or a
+  thin scrollbar (`pointer: fine`), and the selected tab scrolls into view. Undo and Shuffle are both small
+  secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
+  with exporting the strip's fade from `Tabs`).
+
 ## Item 61 P3b: the Result asks "what next?" once (2026-12-28)
 
 Owner request (item 61): fewer buttons, every screen as simple as possible. Audit finding 6: a Result with a capsule

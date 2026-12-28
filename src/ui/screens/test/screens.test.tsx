@@ -334,16 +334,18 @@ describe('VS disclosures (A7.1, A6.3, A7.4)', () => {
     expect(m.q('[data-testid="vs-mod-gold_rush"]')).not.toBeNull();
   });
 
-  it('shows the plan level against the AI level', () => {
+  it('shows the average level against the AI tier and level (item 61: with the gap to the arena on Ladder vs AI)', () => {
     m = mount({ state: 'maxed', routes: CASES.find((c) => c.name === 'vs-general')!.routes() });
-    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Plan Lv 10.0');
-    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Lv 4');
+    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Average level 10.0');
+    const arena = content.arenas.list[Math.min(content.arenas.list.length - 1, m.save.value.arenaIndex)]!.botLevel;
+    const gap = arena - 4;
+    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe(gap === 0 ? 'Tier III · Level 4' : `Tier III · Level 4 · ${Math.abs(gap)} ${gap > 0 ? 'below' : 'above'} the arena`);
   });
 
   it('the Daily Challenge shows both sides at L7, not the owned plan level (A9.1)', () => {
     m = mount({ state: 'new', routes: CASES.find((c) => c.name === 'vs-daily')!.routes() });
-    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Plan Lv 7.0');
-    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Lv 7');
+    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Average level 7.0');
+    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Tier IV · Level 7');
     expect(m.q('[data-testid="vs-standard"]')).not.toBeNull();
   });
 });

@@ -65,6 +65,7 @@ import {
   shieldWallValue,
 } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
+import { baitCountOf, bigHitter, CUT_REST_TICKS, cutBaitOver, cutBaitSlot, cutHoldWanted, drawOn, readyDraws, type CutBaitState } from './firstCut';
 import {
   COUNTER_RADIUS,
   counterScore,
@@ -702,6 +703,9 @@ export class Brain {
   private lureNext = 0;
   private bankSince: number | null = null;
   private bankDoneAge = -1;
+  /** The First Cut (item 15 4.8; `firstCut.ts`): the bait episode under way and when the next may start (V+). */
+  private cutBait: CutBaitState | null = null;
+  private cutBaitRest = 0;
   /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
   private ageSeen = 0;
   private ageUpTick = -1000000;
@@ -1065,6 +1069,9 @@ export class Brain {
         add({ kind: 'train', slot: cheap.slot, card: cheap.card.id, cost: cheap.card.cost }, BAIT_TRAIN_SCORE);
       }
     }
+    // The First Cut (item 15 4.8, V+): bait before the hit; the big hitter's train waits for the cut to be drawn.
+    if (t.cutBait && drawOn(book) && !allIn && !siege && !urgent && !v.ageUncertain) this.cutBaitTrains(v, cand, add, e.popCap);
+    else this.cutBait = null;
     // Over-commit (mistake): keep feeding units forward while the push gate says bank.
     if (banking && trains.eager) opts.overCommit = trains.eager;
     if (trains.noAntiAir) opts.forgetAntiAir = trains.noAntiAir;
@@ -1159,16 +1166,19 @@ export class Brain {
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
     // Lady Angler's lure and push (7.1 rules 2 and 4): her stance before the shared rules, past the stance dwell.
     const amb = stanceTier && !siege && !allIn && (P.lure || P.evolvePush) ? this.ambushStance(v, mem) : null;
+    // The First Cut (item 15 4.8, VII+): the bot's own samurai Hold against two or more scouted chargers or leapers.
+    // After Lady Angler's stance, before the shared rules.
+    const cutWant = stanceTier && !siege && !allIn && t.cutHold && drawOn(book) && cutHoldWanted(v.mine, v.tray, v.foes) ? 'hold' : null;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
     // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
     const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
-    if (stanceTier && v.stanceReady && (siege || amb !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
+    if (stanceTier && v.stanceReady && (siege || amb !== null || cutWant !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
       const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-      const want = amb ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
+      const want = amb ?? cutWant ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
       // lane clear for their run-up. Drop-1 facts only, so live play never waits here.
@@ -2076,6 +2086,43 @@ export class Brain {
     if (!bait) return null;
     this.lureSince = v.now;
     return 'fallback';
+  }
+
+  /**
+   * Bait before the hit (item 15 4.8, V+). When the bot's best train is a big hitter (`bigHitter`) while enemy Draw troops
+   * are ready, it trains the bait first (`cutBaitSlot`, as the bait check picks it) and drops every big hitter's train
+   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitOver`). Then it rests 6 s.
+   */
+  private cutBaitTrains(v: View, cand: Scored[], add: (a: BotAction, score: number) => void, popCap: number): void {
+    const book = this.cfg.book;
+    if (this.cutBait && cutBaitOver(this.cutBait, v.foes, v.now)) {
+      this.cutBait = null;
+      this.cutBaitRest = v.now + CUT_REST_TICKS;
+    }
+    const big = (x: Scored): boolean => x.action.kind === 'train' && bigHitter(book.units[x.action.card]);
+    if (!this.cutBait) {
+      if (v.now < this.cutBaitRest) return;
+      let best: Scored | null = null;
+      for (const x of cand) if (x.action.kind === 'train' && (!best || x.score > best.score)) best = x;
+      if (!best || !big(best)) return;
+      const ready = readyDraws(v.foes);
+      if (ready.length === 0) return;
+      const reach = ready.reduce((m, u) => Math.max(m, u.def?.range ?? 0), 0);
+      const slot = cutBaitSlot(v.tray.filter((x) => v.popCommitted + x.card.pop <= popCap), reach);
+      if (!slot) return;
+      this.cutBait = { since: v.now, ids: ready.map((u) => u.id), bait: slot.card.id, baitCount: baitCountOf(v.mine, v.queue, slot.card.id) };
+    }
+    const st = this.cutBait;
+    let top = 1;
+    for (let i = cand.length - 1; i >= 0; i -= 1) {
+      const x = cand[i] as Scored;
+      if (x.action.kind === 'train') top = Math.max(top, x.score + 1);
+      if (big(x)) cand.splice(i, 1);
+    }
+    // Trained: the bait walks in ahead, and the big hitter waits for the draw.
+    if (baitCountOf(v.mine, v.queue, st.bait) > st.baitCount) return;
+    const slot = v.tray.find((x) => x.card.id === st.bait);
+    if (slot && v.gold >= slot.card.cost && v.queue.length < v.queueMax) add({ kind: 'train', slot: slot.slot, card: slot.card.id, cost: slot.card.cost }, top);
   }
 
   /** Lady Angler banks from 85% of the foe's XP bar, at most 15 s per foe age, never with foes in her half (7.1 rule 4). */

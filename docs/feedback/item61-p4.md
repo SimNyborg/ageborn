@@ -65,3 +65,9 @@ Other rows from the section's list, phone: q-m12 slot tap 21 → 14, q-m13 card 
 - `docs/reviews/item61-p4/card-detail-phone.png`: Card detail at 844x390, before and after. No odds link, and fewer buttons in the bar.
 - `docs/reviews/item61-p4/album-phone.png`: Album at 844x390, before and after. One age picker and Filters instead of 16 buttons.
 - Also: `docs/reviews/item61-p4/army-667.png` (the small phone, findings 1 and 3).
+
+## Round 2: PASS, merged
+
+Orchestrator, 2026-12-28. The cloud review round 2 (branch rev-item61-p4, docs/reviews/item61-p4-r2.md) passed. Merged onto main-ipy06f (tsc clean; vitest src/ui, src/app, src/capsule, src/i18n, tests/integrity: 2,098 passed). Your package is done; the orchestrator handles the retired keys, the DESIGN text and the requests you listed.
+
+DONE item61-p4

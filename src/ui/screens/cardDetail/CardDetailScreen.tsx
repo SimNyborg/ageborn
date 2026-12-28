@@ -8,9 +8,11 @@
  *   owner's request), then the stats with the next level's green deltas, traits, the description,
  *   skins, the card-by-card counters and foils. A power shows its slot, a lane diagram of where it
  *   lands, cost, reload, the cap, the per-enemy line, what it counters and its source (A2.9.10).
- * - **Action bar** (never scrolls, UA-03): Show odds (tertiary); Craft copy and Use (or the "In
- *   army" pill) as secondaries; Upgrade as the one primary when it is possible. Disabled, Upgrade
- *   keeps its place and says what is missing (U1, U3).
+ * - **Action bar** (never scrolls, UA-03; item 61: at most two actions): Upgrade as the one primary
+ *   (disabled, it keeps its place and says what is missing, U1, U3) and Use or the "In army" pill;
+ *   Craft copy joins only while copies are what is missing. A card not found yet: Craft (with
+ *   "Unlock" under the price) and where it is found. No odds link: odds live on the Capsules tab,
+ *   the capsule show and Settings › About.
  * - **Upgrade in two taps** (U10, MR-38b): the first tap shows "Confirm · price" in place, lifts the
  *   card and lights the green deltas; a tap elsewhere cancels. The second spends and plays MR-39 on
  *   the card (Amber flies in, the card trembles, a burst and a shine, the level flips, the stat rows
@@ -41,6 +43,7 @@ import {
   BootIcon,
   BurstIcon,
   CastleIcon,
+  CapsuleIcon,
   CheckIcon,
   ClockIcon,
   CoinIcon,
@@ -54,17 +57,14 @@ import {
 } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { ScreenFrame } from '../../components/Layout';
-import { Sheet } from '../../components/Modal';
-import { OddsSheet } from '../../components/OddsSheet';
-import { oddsModel } from '../../components/oddsModel';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { cardDef, cardGlyph, cardRarity, cardTile, detailCounterClasses, hitsOf, isOwned, keyStatIds, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
+import { capsuleArenaFor } from '../model/armyAge';
 import { activePlan, AGE_SHORT_KEY, assignCard, equipSlot, fieldSlotLockKeys, fieldSlotOpen, fortSlotOpen, normalizeLoadout, slotOfCard } from '../model/plan';
 import { powerSourceText } from '../model/powerText';
 import { PowerFacts } from './PowerFacts';
 import { FortFacts, fortSourceText } from './FortFacts';
-import { arenaOf } from '../model/progress';
 import { reasonKey } from '../model/reasons';
 import { SkinOptions } from '../shared/SkinPicker';
 import { CardStage } from './CardStage';
@@ -130,7 +130,6 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
     from: number;
     phase: 'charge' | 'impact';
   } | null>(null);
-  const [odds, setOdds] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
   const craftRef = useRef<HTMLSpanElement>(null);
@@ -284,11 +283,13 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   let primary: preact.ComponentChildren = null;
   const secondary: preact.ComponentChildren[] = [];
   let tertiary: preact.ComponentChildren = null;
-  if (def.kind !== 'power' && def.kind !== 'fort') {
+  // A troop or turret not found yet says where it is found, beside Craft (item 61).
+  if (!owned && def.kind !== 'power' && def.kind !== 'fort') {
+    const arena = capsuleArenaFor(s, content, def.age);
     tertiary = (
-      <Button kind="tertiary" size="s" testid="card-odds" onClick={() => setOdds(true)}>
-        {t('ui.card.showOdds')}
-      </Button>
+      <p class="cd-owned cd-source" data-testid="card-source-bar">
+        <CapsuleIcon size={22} tier="silver" /> {t('ui.card.foundIn', { place: arena === null ? t('ui.dex.src.capsule') : t('ui.dex.src.capsuleArena', { n: arena }) })}
+      </p>
     );
   }
   if (def.kind === 'power') {
@@ -381,7 +382,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
         </Button>
       </span>
     );
-    if (craftPrice !== null && !up.copiesFull) {
+    // Item 61: Craft copy only while copies are what the next level is missing.
+    if (craftPrice !== null && !up.copiesReady) {
       secondary.push(
         <span ref={craftRef} class="cd-action" key="craft">
           <Button
@@ -626,7 +628,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           {sig ? null : <p class="cd-desc">{t(def.descKey)}</p>}
 
           {/* a fort's and a power's facts hold their own "More stats" (FortFacts, PowerFacts) */}
-          {(def.kind === 'unit' || def.kind === 'turret') && (restRows.length > 0 || tags) ? (
+          {(def.kind === 'unit' || def.kind === 'turret') && (restRows.length > 0 || tags || counterCols.length > 0) ? (
             <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
               {restRows.length > 0 ? (
                 <section class="cd-stats" data-testid="card-stats" aria-label={t('ui.card.stats')}>
@@ -634,17 +636,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
                 </section>
               ) : null}
               {tags}
-            </More>
-          ) : null}
-
-          {def.kind !== 'power' && def.kind !== 'fort' && content.order.skins.some((k) => content.skins[k]!.target === id) ? (
-            <div class="cd-skins">
-              <h3 class="cd-label">{t('ui.card.skins')}</h3>
-              <SkinOptions card={id} compact />
-            </div>
-          ) : null}
-
-          {counterCols.length > 0 ? (
+              {/* Item 61: the card-by-card counters sit here too (the class rows above say the same in short). */}
+              {counterCols.length > 0 ? (
             <div class="cd-cards">
               <h3 class="cd-label">{t('ui.card.counterCards')}</h3>
               <div class="cd-counters-cards">
@@ -667,6 +660,15 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
                 ))}
               </div>
             </div>
+              ) : null}
+            </More>
+          ) : null}
+
+          {def.kind !== 'power' && def.kind !== 'fort' && content.order.skins.some((k) => content.skins[k]!.target === id) ? (
+            <div class="cd-skins">
+              <h3 class="cd-label">{t('ui.card.skins')}</h3>
+              <SkinOptions card={id} compact />
+            </div>
           ) : null}
 
           {def.kind !== 'power' && def.kind !== 'fort' ? (
@@ -685,11 +687,6 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           ) : null}
         </div>
       </div>
-      {odds ? (
-        <Sheet title={t('ui.card.oddsTitle')} onClose={() => setOdds(false)} testid="card-odds-sheet">
-          <OddsSheet model={oddsModel(content.capsules, content.rarities, s, arenaOf(s, content).randomLegendaries, content.cosmetics.collections)} />
-        </Sheet>
-      ) : null}
     </ScreenFrame>
   );
 }

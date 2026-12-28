@@ -21,7 +21,10 @@ describe('Customize › General', () => {
   it('is the first tab and opens on the face slot with skin swatches and starter tiles', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize' }] });
     expect(m.q('[data-testid="cust-general"]')).not.toBeNull();
-    expect(m.qa('[role="tab"]')[0]?.getAttribute('data-testid')).toBe('tab-general');
+    expect(m.qa('[role="tab"]')[0]?.getAttribute('data-testid')).toBe('group-general');
+    // item 61: Undo shows only after a change; Shuffle keeps its word
+    expect(m.q('[data-testid="gen-undo"]')).toBeNull();
+    expect(text(m.q('[data-testid="gen-shuffle"]')!)).toBe('Shuffle');
     expect(m.q('[data-testid="gen-swatches"]')).not.toBeNull();
     expect(m.q('[data-testid="gen-part-face_round"]')).not.toBeNull();
   });
@@ -34,6 +37,8 @@ describe('Customize › General', () => {
     expect(m.save.value.profile.avatar.look?.hair).toBe('hair_afro');
     m.click('[data-testid="gen-undo"]');
     expect(m.save.value.profile.avatar.look?.hair).not.toBe('hair_afro');
+    // nothing left to undo: the button goes again
+    expect(m.q('[data-testid="gen-undo"]')).toBeNull();
   });
 
   it('tries a locked wearable on without equipping it and says how it is earned, never a price', () => {
@@ -76,8 +81,10 @@ describe('Customize › General', () => {
     }
   });
 
-  it("Profile's avatar jumps to the General tab", () => {
+  it("Profile's Edit › Change look jumps to the General tab", () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'profile' }] });
+    // item 61: the avatar is no longer a button; one Edit opens the name field and Change look
+    m.click('[data-testid="profile-edit"]');
     m.click('[data-testid="edit-look"]');
     const top = m.router.current.value;
     expect(top.id).toBe('customize');

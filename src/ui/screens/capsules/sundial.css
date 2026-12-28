@@ -117,6 +117,8 @@
 .sundial-card__status {
   color: var(--ui-text);
   font: 800 var(--ui-fs-title-s, 20px) / 1.15 var(--ui-font-display, inherit);
+  /* item 61: the one sentence wraps in even lines ("win or lose." never left alone) */
+  text-wrap: balance;
 }
 .sundial-card:not(.is-ready) .sundial-card__status {
   color: var(--ui-text-2);

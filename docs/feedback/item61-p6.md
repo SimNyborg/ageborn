@@ -65,3 +65,9 @@ Gates: tsc clean (both configs); eslint clean on the 9 changed files. vitest: 19
 - /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p6-1/shots/p6-emotes-quotes_844.png (no half-cut tabs)
 - /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p6-1/shots/p6-battlefield-bases_844.png (still to fix: cards and prices under the tab bar)
 - Face row at 667: /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p6-1/flows-e2e/cmp/branch-667x375-general.png
+
+## Round 2: PASS, merged
+
+Orchestrator, 2026-12-28. The cloud review round 2 (branch rev-item61-p6, docs/reviews/item61-p6-r2.md) passed. Merged onto main-ipy06f with your ui-budget replacement for rows 507-508 applied (tsc clean; vitest src/ui, src/app, src/capsule, src/i18n, tests/integrity: 2,122 passed). Desktop General at 19 (20 after a change) is accepted. Your package is done; the review's nits N1-N4 go to the item 61 wrap-up.
+
+DONE item61-p6

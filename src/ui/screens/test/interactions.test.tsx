@@ -73,20 +73,15 @@ describe('keyboard navigation', () => {
     expect(calls('resume')).toHaveLength(1);
   });
 
-  it('arrow keys move between tabs and select them', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'warPlan' }] });
-    const stone = m.q('[data-testid="age-tab-stone"]')!;
-    flush(() => stone.focus());
-    flush(() => keydown(stone, 'ArrowRight'));
+  it('arrow keys step the Army age stepper', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'warPlan', age: 'stone' }] });
+    const stepper = m.q('[data-testid="age-stepper"]')!;
+    expect(stepper.getAttribute('data-age')).toBe('stone');
+    flush(() => keydown(stepper, 'ArrowRight'));
     // A17.8: Bronze follows Stone
-    expect(m.q('[data-testid="age-tab-bronze"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.document.activeElement).toBe(m.q('[data-testid="age-tab-bronze"]'));
-    flush(() => keydown(m!.q('[data-testid="age-tab-bronze"]')!, 'End'));
-    // Army shows the reached ages only (ui-plan 4.2): the mid save's longest format ends at Future.
-    expect(m.q('[data-testid="age-tab-future"]')!.getAttribute('aria-selected')).toBe('true');
-    expect(m.q('[data-testid="age-tab-cosmic"]')).toBeNull();
-    // Roving tab index: only the selected tab is in the Tab order.
-    expect(m.qa('[role="tab"][tabindex="0"]').filter((el) => el.closest('[data-testid="age-picker"]'))).toHaveLength(1);
+    expect(m.q('[data-testid="age-stepper"]')!.getAttribute('data-age')).toBe('bronze');
+    flush(() => keydown(m!.q('[data-testid="age-stepper"]')!, 'ArrowLeft'));
+    expect(m.q('[data-testid="age-stepper"]')!.getAttribute('data-age')).toBe('stone');
   });
 
   it('arrow keys move through a card grid', () => {
@@ -101,9 +96,10 @@ describe('keyboard navigation', () => {
 
   it('a modal traps Tab, closes on Escape without leaving the screen, and restores focus', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    const info = m.q('[data-testid="odds-open"]')!;
+    // Item 61: the stage's Odds button is the tab's one Odds entry.
+    const info = m.q('[data-testid="odds-open-stage"]')!;
     flush(() => info.focus());
-    m.click('[data-testid="odds-open"]');
+    m.click('[data-testid="odds-open-stage"]');
     const modal = m.q('[data-testid="odds-modal"]')!;
     expect(modal).not.toBeNull();
     const close = modal.querySelector('.ui-modal__close')!;
@@ -596,6 +592,10 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
     m.click('[data-testid="quest-claim-0"]');
     expect(m.save.value.quests.daily[0]!.claimed).toBe(true);
+    // Item 61: Swap takes two taps (the first arms it and says what it costs, rule 14).
+    m.click('[data-testid="quest-reroll-1"]');
+    expect(m.save.value.quests.rerollUsed).toBe(false);
+    expect(text(m.q('[data-testid="quest-reroll-1"]')!)).toBe('Swap?1 left today');
     m.click('[data-testid="quest-reroll-1"]');
     expect(m.save.value.quests.rerollUsed).toBe(true);
     expect(m.q('[data-testid="quest-reroll-1"]')).toBeNull();
@@ -615,21 +615,20 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     expect(m.q('[data-testid="home-road-next"] .road-rw--power')!.getAttribute('title')).toBe('Boarding Nets');
   });
 
-  it('the Sundial card shows "n of 34 ready" and the next one as a clock time, never a countdown (A6.3, A15.3)', () => {
+  it('the Sundial card says in one sentence how many battles bring a capsule (item 61; A6.3, A15.3)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('5 of 34 ready');
-    const next = text(m.q('[data-testid="sundial-next"]')!);
-    expect(next).toMatch(/^Next one (\S+ )?at \d{1,2}[:.]\d{2}|^Next one \S+ \d{1,2}[:.]\d{2}/);
-    expect(next).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
+    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('Your next 5 battles each bring a capsule, win or lose.');
+    expect(m.q('[data-testid="sundial-next"]')).toBeNull();
     // Owner request 2026-10-07: no rule line under the count (the info panel has it).
     expect(text(m.q('[data-testid="sundial"]')!)).not.toContain('Finish any battle');
   });
 
-  it('a full Sundial says "Full" and shows no next time', () => {
+  it('an empty Sundial says when the next capsule comes, as a clock time, never a countdown', () => {
     const mid = midGameSave(content);
-    m = mount({ save: { ...mid, capsules: { ...mid.capsules, charges: 34 } }, routes: [{ id: 'capsules' }] });
-    expect(text(m.q('[data-testid="sundial-status"]')!)).toBe('34 of 34 ready');
-    expect(text(m.q('[data-testid="sundial-next"]')!)).toBe('Full');
+    m = mount({ save: { ...mid, capsules: { ...mid.capsules, charges: 0, freeCapsulesLeft: 0 } }, routes: [{ id: 'capsules' }] });
+    const line = text(m.q('[data-testid="sundial-status"]')!);
+    expect(line).toMatch(/^Next Sundial capsule (\S+ )?at \d{1,2}[:.]\d{2}/);
+    expect(line).not.toMatch(/\d+\s*[hms]\b|:\d{2}:\d{2}/);
   });
 
   it('Home has no Sundial mark and no time; the Capsules tab in the menu carries the ready count (A15.13, queue item 49)', () => {
@@ -673,7 +672,8 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
     expect(text(m.q('[data-testid="war-chest"]')!)).toContain(`War Chest 13/${content.quests.weekly.target}`);
     expect(m.qa('[data-testid^="quest-"][data-testid$="0"], [data-testid="quest-1"], [data-testid="quest-2"]').length).toBeGreaterThan(0);
     expect(m.q('[data-testid="quest-3"]')).toBeNull();
-    // The queue rule (A15.3) is behind the panel's "i" (owner request 2026-10-07: no caption lines).
+    // The queue rule (A15.3) stays one tap away (owner 2026-10-07: no caption lines); item 61 made the
+    // panel's title that tap instead of a separate "i".
     expect(text(m.q('[data-testid="home-quests"]')!)).not.toContain('Up to 21');
     m.click('[data-testid="quest-info"]');
     expect(text(m.q('[data-testid="toast"]')!)).toBe('New quests arrive each day. Up to 21 can wait. When full, it stops filling.');
@@ -681,7 +681,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
 
   it('the capsule info panel states each bank cap (A15.3)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
-    m.click('[data-testid="odds-open"]');
+    m.click('[data-testid="odds-open-stage"]');
     const info = text(m.q('[data-testid="capsule-info"]')!);
     expect(info).toContain('When full, it stops filling.');
     // Owner request 2026-10-07: no reassurance slogans; the caps and odds say what is true.
@@ -1094,7 +1094,8 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
   it('the header Undo reverses every change of this visit, one at a time', () => {
     m = army();
     const before = stone();
-    expect(m.q('[data-testid="army-undo"]')!.getAttribute('aria-disabled')).toBe('true');
+    // item 61: Undo appears only after a change.
+    expect(m.q('[data-testid="army-undo"]')).toBeNull();
     m.click('[data-testid="slot-unit-0"] .ui-card');
     m.click('[data-testid="remove-unit-0"]');
     m.click('[data-testid="cand-mammoth_matriarch"]');
@@ -1104,10 +1105,10 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
     expect(stone().units[0]).toBeNull();
     m.click('[data-testid="army-undo"]');
     expect(stone()).toEqual(before);
-    expect(m.q('[data-testid="army-undo"]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(m.q('[data-testid="army-undo"]')).toBeNull();
   });
 
-  it('shows advisor warnings for the selected age and marks ages with issues', () => {
+  it('shows advisor warnings for the selected age and says what is open under its name', () => {
     const save = midGameSave(content);
     const plan = save.warPlans[0]!;
     const modern = { ...plan.loadouts.modern, units: ['trench_raider', 'rifleman', 'tankette', null, null] };
@@ -1118,16 +1119,20 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
     // The band's chip is short (the age is the selected tab); the full sentence is its label (review 3).
     expect(text(m.q('[data-testid="issue-noAntiArmor"]')!)).toBe('No anti-heavy');
     expect(m.q('[data-testid="issue-noAntiArmor"] button')!.getAttribute('aria-label')).toBe('Modern Age has no anti-heavy.');
-    // The In battle mark agrees with the age tab: "!" while the advisor flags something.
+    // The In battle mark: "!" while the advisor flags something.
     expect(m.q('[data-testid="army-band-mark"]')!.getAttribute('data-mark')).toBe('warn');
-    expect(m.q('[data-testid="age-tab-modern"] .ui-warndot')).not.toBeNull();
-    expect(m.q('[data-testid="age-tab-stone"] .ui-warndot')).toBeNull();
+    // item 61: the line under the age name says what is open first (two empty troop slots an owned card could fill).
+    expect(text(m.q('[data-testid="age-sub"]')!)).toMatch(/^\d+ empty slots$/);
     m.click('[data-testid="issue-onlyThreeUnits"] button');
     expect(m.q('[data-testid="army-advice-sheet"]')).not.toBeNull();
   });
 
   it('auto-fills with one short line, and switches the army in use from the deck switch at the top', () => {
+    // item 61: Auto-fill shows only while an owned card could fill an empty slot.
     m = army();
+    m.click('[data-testid="slot-unit-0"] .ui-card');
+    m.click('[data-testid="remove-unit-0"]');
+    expect(m.q('[data-testid="auto-fill"]')).not.toBeNull();
     m.click('[data-testid="auto-fill"]');
     expect(calls('autoFill')).toHaveLength(1);
     expect(m.save.value.warPlans[0]!.name).toBe('Rush');
@@ -1154,9 +1159,14 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
     expect(m.save.value.activePlan).toBe(2);
   });
 
-  it('the deck in use opens its sheet: rename it, or copy another deck into it with Undo', () => {
+  it('More renames the deck in use, or copies another deck into it with Undo', () => {
+    vi.useFakeTimers();
     m = army();
     m.click('[data-testid="deck-0"]');
+    expect(m.q('[data-testid="deck-sheet"]')).toBeNull();
+    m.click('[data-testid="army-more"]');
+    m.click('[data-testid="army-rename"]');
+    flush(() => vi.advanceTimersByTime(1000));
     expect(m.q('[data-testid="deck-sheet"]')).not.toBeNull();
     flush(() => input(m!.q('[data-testid="deck-name"]')!, 'Blitz'));
     m.click('[data-testid="deck-save"]');
@@ -1165,9 +1175,10 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
     // Copy from: deck A takes deck B's cards and keeps its own name; Undo puts its cards back.
     const before = m.save.value.warPlans[0]!.loadouts;
     const other = m.save.value.warPlans[1]!;
-    m.click('[data-testid="deck-0"]');
-    expect(m.q('[data-testid="deck-copy-0"]')).toBeNull();
-    m.click('[data-testid="deck-copy-1"]');
+    m.click('[data-testid="army-more"]');
+    expect(m.q('[data-testid="army-copy-0"]')).toBeNull();
+    m.click('[data-testid="army-copy-1"]');
+    flush(() => vi.advanceTimersByTime(1000));
     expect(m.save.value.warPlans[0]!.name).toBe('Blitz');
     expect(m.save.value.warPlans[0]!.loadouts).toEqual(other.loadouts);
     expect(m.save.value.warPlans[0]!.loadouts.stone.units).not.toBe(other.loadouts.stone.units);
@@ -1257,10 +1268,20 @@ describe('Army: the deck builder (ui-plan 4.2, 6.6; owner request 2026-09-30)', 
 
   it('shows only reached ages and says how the rest unlock', () => {
     const save = newPlayerSave(content);
+    save.flags = { ...save.flags, 'ui-seen.army': true };
     m = mount({ save, routes: [{ id: 'home' }, { id: 'warPlan' }] });
-    const tabs = m.qa('[data-testid="age-picker"] [role="tab"]');
-    expect(tabs.length).toBeLessThan(content.order.ages.length);
-    expect(m.q('[data-testid="army-more-ages"]')).not.toBeNull();
+    // item 61: at the last reached age the next arrow names the next age, read-only, and says how it opens.
+    const at = () => m!.q('[data-testid="age-stepper"]')!.getAttribute('data-age')!;
+    const seen: string[] = [at()];
+    for (let i = 0; i < content.order.ages.length && !m.q('[data-testid="age-next-reason"]'); i++) {
+      m.click('[data-testid="age-next"]');
+      if (at() !== seen[seen.length - 1]) seen.push(at());
+    }
+    expect(seen.length).toBeLessThan(content.order.ages.length);
+    expect(seen).toEqual(content.order.ages.slice(0, seen.length));
+    const nextName = i18nText(`age.${content.order.ages[seen.length]}.name`);
+    expect(m.q('[data-testid="age-next"]')!.getAttribute('aria-label')).toContain(nextName);
+    expect(text(m.q('[data-testid="age-next-reason"]')!)).toBe(`${nextName} opens as you win War Path levels or climb arenas`);
   });
 });
 
@@ -1279,13 +1300,15 @@ describe('Collection and card detail', () => {
     const missing = m.qa('[data-testid="dex"] .dex-tile.is-missing').length;
     expect(missing).toBeGreaterThan(0);
     expect(text(m.q('[data-testid="dex-total"]')!)).toContain(`${ALBUM_TOTAL - missing}/${ALBUM_TOTAL} found`);
-    // Missing only: every tile left is a "?" silhouette with its source.
+    // Missing only (in the Filters sheet since item 61): every tile left is a "?" silhouette with its source.
+    expect(m.q('[data-testid="dex-own"]')).toBeNull();
+    m.click('[data-testid="dex-filters"]');
     flush(() => (m!.qa('[data-testid="dex-own"] [role="radio"]')[2] as FakeElement).click());
     expect(cards()).toBe(missing);
     expect(m.qa('[data-testid="dex"] .dex-tile__src').length).toBe(missing);
-    // Every card again, then Legendary only (the Filters sheet).
+    expect(text(m.q('[data-testid="dex-filters"]')!)).toBe('Filters · 1');
+    // Every card again, then Legendary only.
     flush(() => (m!.qa('[data-testid="dex-own"] [role="radio"]')[0] as FakeElement).click());
-    m.click('[data-testid="dex-filters"]');
     flush(() => (m!.qa('[data-testid="dex-rarity"] [role="radio"]')[4] as FakeElement).click());
     // one Legendary troop per age, plus any a content wave adds
     expect(cards()).toBe(content.order.units.filter((id) => content.units[id]!.rarity === 'legendary').length);
@@ -1294,26 +1317,29 @@ describe('Collection and card detail', () => {
     expect(cards()).toBe(content.order.turrets.length);
   });
 
-  it('the Progress tab has a Card Album row with the found count (review 2)', () => {
+  it('the Progress tab has no Card Album or War Path stars row: each has its own home (item 61, finding 13)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'progress' }] });
-    expect(text(m.q('[data-testid="progress-album"]')!)).toMatch(new RegExp(`Card Album\\s*\\d+/${ALBUM_TOTAL}`));
-    m.click('[data-testid="progress-album"]');
-    expect(m.router.current.value).toEqual({ id: 'collection', tab: 'cards' });
+    expect(m.q('[data-testid="progress-album"]')).toBeNull();
+    expect(m.q('[data-testid="progress-warpath"]')).toBeNull();
+    expect(m.q('[data-testid="progress-feats"]')).not.toBeNull();
   });
 
   it('the Card Album opens at an age, on Missing, when Army asks (review 2)', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'collection', tab: 'cards', age: 'bronze', own: 'missing' }] });
     const missing = m.qa('[data-testid="dex"] .dex-tile.is-missing').length;
     expect(m.qa('[data-testid="dex"] .dex-tile').length).toBe(missing);
-    expect(m.q('[data-testid="dex-chip-bronze"]')!.getAttribute('aria-current')).toBe('true');
+    // the age picker names the age it opened at
+    expect(m.q('[data-testid="dex-agepick-wrap"]')!.getAttribute('data-dex-in-view')).toBe('bronze');
+    expect(text(m.q('[data-testid="dex-agepick"]')!)).toMatch(/^Bronze Age · \d+\/\d+$/);
   });
 
-  it('the Card Album shows each age with its completion and a jump chip', () => {
+  it('the Card Album shows each age with its completion, and the age picker lists every age by name', () => {
     m = mount({ state: 'new', routes: [{ id: 'home' }, { id: 'collection' }] });
+    m.click('[data-testid="dex-agepick"]');
     for (const age of content.order.ages) {
       expect(m.q(`[data-testid="dex-age-${age}"]`), age).not.toBeNull();
       expect(text(m.q(`[data-testid="dex-count-${age}"]`)!)).toMatch(new RegExp(`\\d+/${albumOfAge(age)}$`));
-    expect(m.q(`[data-testid="dex-chip-${age}"]`), age).not.toBeNull();
+      expect(text(m.q(`[data-testid="dex-age-opt-${age}"]`)!), age).toMatch(new RegExp(`Age.*\\d+/${albumOfAge(age)}$`));
     }
     expect(m.q('[data-testid="dex-mammoth_matriarch"]')!.getAttribute('class')).toContain('is-missing');
     expect(text(m.q('[data-testid="dex-src-mammoth_matriarch"]')!)).toBe('Time Capsules');
@@ -1346,11 +1372,12 @@ describe('Collection and card detail', () => {
     m.click(btn);
     expect(m.save.value.collection['pikeman']!.level).toBe(before + 1);
     m.unmount();
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'friar' }] });
+    // item 61: Craft copy shows only while copies are what the next level waits for (bonker's are short).
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }] });
     m.click('[data-testid="card-craft"]');
     expect(m.save.value.currencies.dust).toBe(820);
     m.click('[data-testid="card-craft"]');
-    expect(m.save.value.currencies.dust).toBe(820 - content.rarities.cards.rare.craftCopyDust);
+    expect(m.save.value.currencies.dust).toBe(820 - content.rarities.cards.common.craftCopyDust);
   });
 
   it('opening a NEW card clears its badge', () => {
@@ -1362,7 +1389,7 @@ describe('Collection and card detail', () => {
   it('a failed craft names the real reason', () => {
     m = mount({
       state: 'mid',
-      routes: [{ id: 'home' }, { id: 'cardDetail', card: 'friar' }],
+      routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }],
       patch: { craft: () => ({ ok: false, reason: 'maxLevel' }) },
     });
     m.click('[data-testid="card-craft"]');
@@ -1413,7 +1440,8 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
 
   it('renames the profile', () => {
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'profile' }] });
-    m.click('[data-testid="edit-name-btn"]');
+    // item 61: one Edit opens the name field and Change look
+    m.click('[data-testid="profile-edit"]');
     flush(() => input(m!.q('[data-testid="edit-name"] input')!, 'Chief Bonk'));
     m.click('[data-testid="name-save"]');
     expect(text(m.q('[data-testid="profile-name"]')!)).toBe('Chief Bonk');

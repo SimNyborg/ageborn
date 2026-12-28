@@ -1214,3 +1214,14 @@
 [data-reduce-motion='true'] .cd-show__label {
   animation-name: ui-fade;
 }
+/* Item 61: at rest the showcase plays without controls over it; a tap on the stage brings them up for 3 s
+   (CardStage), and keyboard focus brings them up too. Faded out, they let taps through to the stage. */
+.cd-show {
+  transition: opacity var(--ui-dur-small) var(--ui-ease-out);
+}
+.cd-show.is-hidden:not(:focus-within) {
+  opacity: 0;
+}
+.cd-show.is-hidden:not(:focus-within) > button {
+  pointer-events: none;
+}

@@ -291,13 +291,13 @@ describe('Card detail (ui-plan 4.4)', () => {
     expect(text(m.q('[data-testid="class-weak"]')!)).toContain('Armor shrugs off blows.');
   });
 
-  it('Show odds opens the odds panel over the card', () => {
+  it('has no odds link (item 61: odds live on the Capsules tab, the capsule show and Settings › About)', () => {
     m = mount({
       state: 'mid',
       routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }],
     });
-    m.click('[data-testid="card-odds"]');
-    expect(m.q('[data-testid="card-odds-sheet"]')).not.toBeNull();
+    expect(m.q('[data-testid="card-odds"]')).toBeNull();
+    expect(m.q('[data-testid="card-odds-sheet"]')).toBeNull();
   });
 });
 

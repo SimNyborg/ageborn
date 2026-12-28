@@ -7,10 +7,10 @@
  * - Every troop, turret and power card is a numbered tile (No. 1 is the first Stone troop; numbers
  *   never change with filters). Owned cards are in full colour with their level and copies; missing
  *   ones are dark silhouettes with a "?" and where to find them. Tap any tile for Card detail.
- * - A sticky bar on top: the total ("110/136 found", 81%), Have / Missing / All, a Filters sheet
- *   (rarity, class) and a strip of age chips that jump to an age and light up for the age in view.
- * - Smooth on phones: sections render lazily (`content-visibility`), chips scroll smoothly, and the
- *   jump honours Reduce motion.
+ * - A sticky bar on top (item 61, finding 17): the total ("110/136 found", 81%), one age picker that names
+ *   the age in view ("Stone Age · 20/34 ▾") and opens a list of every age with its count (a choice glides
+ *   there), and Filters (All / Have / Missing, rarity, class).
+ * - Smooth on phones: sections render lazily (`content-visibility`) and the jump honours Reduce motion.
  */
 import { cardWarPathPlace } from '@/content/warPathChapters';
 import { ageNameKey, rarityNameKey } from '@/content/keys';
@@ -23,7 +23,7 @@ import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
 import { cardKeywords, kwName, parseKeywordKey } from '../../components/keyword';
 import { KeywordBadge } from '../../components/KeywordChip';
 import { Segmented } from '../../components/Controls';
-import { AGE_COLOR, AgeGlyph, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
+import { AGE_COLOR, AgeGlyph, CaretIcon, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
 import { onGridKeyDown } from '../../components/keys';
 import { Sheet } from '../../components/Modal';
 import { reducedMotion } from '../../components/motion';
@@ -33,7 +33,6 @@ import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
 import { browserEnv, sectionTop, startJump } from './albumJump';
-import { stripScrollFor } from './chipStrip';
 import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
@@ -76,14 +75,19 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   const [kw, setKw] = useState<KeywordPick>('all');
   const families = keywordChips(content, CLASSES.map((c) => ({ cls: c, name: t(CLASS_NAME_KEY[c]) })), t, locale);
   const [sheet, setSheet] = useState(false);
+  /** The age list (the picker's sheet) is open. */
+  const [ages, setAges] = useState(false);
+  /** The age picked in the list: the glide starts once the list has closed and focus is back on the picker. */
+  const picked = useRef<AgeId | null>(null);
+  const agesClose = useRef<(() => void) | null>(null);
   const [inView, setInView] = useState<AgeId>(p.age ?? content.order.ages[0] ?? 'stone');
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const chips = useRef<HTMLDivElement>(null);
   const dex = filterByKeyword(dexOf(s, content, f), content, kw);
   const pct = dex.total > 0 ? Math.round((dex.owned / dex.total) * 100) : 0;
   const source = useSourceLine();
-  const count = activeDexFilters({ ...f, own: 'all' }) + (kw !== 'all' ? 1 : 0);
+  // Have / Missing lives in the Filters sheet now (item 61), so it counts on the Filters button too
+  const count = activeDexFilters(f) + (kw !== 'all' ? 1 : 0);
 
   // The sticky age headers sit under the sticky bar: where it ends is a CSS variable (it wraps on phones).
   useLayoutEffect(() => {
@@ -104,9 +108,9 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   // The running age-chip jump, if any: its stop function (see `jump`).
   const cancelJump = useRef<(() => void) | null>(null);
 
-  // The age chip of the section at the top lights up while scrolling (rAF-throttled, passive). While a chip jump runs,
-  // the tapped chip stays lit: the jump's instant pre-jump lands in the age before the target and its glide crosses
-  // into the target, and lighting each on the way slid the chip strip there and back under the finger (album-hang).
+  // The age picker names the section at the top while scrolling (rAF-throttled, passive). While a jump runs, it keeps
+  // the chosen age: the jump's instant pre-jump lands in the age before the target and its glide crosses into the
+  // target, and naming each on the way would flicker (album-hang).
   useLayoutEffect(() => {
     const box = root.current;
     const scroller = box?.closest?.('.ui-screen__body') as HTMLElement | null;
@@ -133,22 +137,6 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     };
   }, [f]);
 
-  // Keep the lit chip in view inside its strip: the strip moves only when the lit chip is out of view, and then centres
-  // it. Centring it on every change slid every chip whenever the album crossed a section, the one about to be tapped
-  // included (album-hang, chipStrip.ts).
-  useLayoutEffect(() => {
-    const strip = chips.current;
-    const on = strip?.querySelector?.(`[data-dex-chip="${inView}"]`) as HTMLElement | null;
-    if (!strip || !on || typeof strip.scrollTo !== 'function' || typeof on.getBoundingClientRect !== 'function') return;
-    const s = strip.getBoundingClientRect();
-    const c = on.getBoundingClientRect();
-    const left = stripScrollFor(
-      { left: s.left, right: s.right, scrollLeft: strip.scrollLeft, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth },
-      { left: c.left, right: c.right },
-    );
-    if (left !== null) strip.scrollTo({ left, behavior: reducedMotion(strip) ? 'auto' : 'smooth' });
-  }, [inView]);
-
   // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
   // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
   // as they rendered in). `is-measuring` lays every section out for real for one frame: the jump (albumJump) waits a
@@ -168,6 +156,15 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     },
     [],
   );
+
+  // The age list has closed (after its exit motion, focus back on the picker): glide to the age picked in it. Started
+  // earlier, the focus coming back mid-glide stopped the smooth scroll and the landing check had to finish it instantly.
+  useEffect(() => {
+    if (ages || !picked.current) return;
+    const age = picked.current;
+    picked.current = null;
+    jump(age);
+  }, [ages]);
 
   function jump(age: AgeId, instant = false) {
     const box = root.current;
@@ -206,7 +203,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
         if (measure && !kept) measuredFor.current = null;
         box.classList.remove('is-measuring');
       },
-      // dragging the chip strip sideways is not a hand on the album's scroll
+      // a tap in the sticky bar (the picker) is not a hand on the album's scroll
       ignoreHand: (e) => e.target instanceof Element && e.target.closest('.dex-bar') !== null,
       onEnd: () => {
         if (cancelJump.current === stop) cancelJump.current = null;
@@ -336,52 +333,37 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
               <span style={{ width: `${pct}%` }} />
             </span>
           </div>
-          <Segmented<DexOwn>
-            label={t('ui.dex.show')}
-            value={f.own}
-            size="sm"
-            testid="dex-own"
-            onChange={(own) => setF({ ...f, own })}
-            options={[
-              { value: 'all', label: t('ui.dex.all') },
-              { value: 'owned', label: t('ui.dex.owned') },
-              { value: 'missing', label: t('ui.dex.missingFilter') },
-            ]}
-          />
+          {(() => {
+            const cur = dex.ages.find((a) => a.age === inView) ?? dex.ages[0];
+            if (!cur) return null;
+            const label = t('ui.dex.agePick', { age: t(ageNameKey(cur.age)), n: cur.owned, max: cur.total });
+            return (
+              <span class="dex-agepick" data-dex-in-view={cur.age} data-testid="dex-agepick-wrap" style={{ '--age': AGE_COLOR[cur.age].accent }}>
+                <Button
+                  kind="secondary"
+                  size="s"
+                  icon={
+                    <span class="dex-agepick__glyph" key={cur.age}>
+                      <AgeGlyph age={cur.age} size={18} />
+                    </span>
+                  }
+                  label={`${t('ui.dex.jump')}: ${label}`}
+                  testid="dex-agepick"
+                  onClick={() => setAges(true)}
+                >
+                  <span class="dex-agepick__row">
+                    <span class="dex-agepick__text" key={cur.age}>
+                      {label}
+                    </span>
+                    <CaretIcon size={16} />
+                  </span>
+                </Button>
+              </span>
+            );
+          })()}
           <Button kind="secondary" size="s" icon={<FilterIcon size={18} />} testid="dex-filters" class={count ? 'is-on' : ''} onClick={() => setSheet(true)}>
             {count ? `${t('ui.dex.filters')} · ${count}` : t('ui.dex.filters')}
           </Button>
-        </div>
-        <div class="dex-chips" ref={chips} role="navigation" aria-label={t('ui.dex.jump')}>
-          {dex.ages.map((a) => {
-            const done = a.owned === a.total;
-            return (
-              <button
-                key={a.age}
-                type="button"
-                class={`dex-chip${inView === a.age ? ' is-on' : ''}${done ? ' is-done' : ''}`}
-                style={{ '--age': AGE_COLOR[a.age].accent }}
-                data-dex-chip={a.age}
-                data-testid={`dex-chip-${a.age}`}
-                aria-label={`${t(ageNameKey(a.age))}: ${t('ui.dex.ageCount', { n: a.owned, max: a.total })}`}
-                aria-current={inView === a.age ? 'true' : undefined}
-                onClick={() => {
-                  sound?.('ui_tab');
-                  jump(a.age);
-                }}
-              >
-                <span class="dex-chip__face">
-                  <span class="dex-chip__glyph" aria-hidden="true">
-                    <AgeGlyph age={a.age} size={18} />
-                  </span>
-                  <span class="dex-chip__count">
-                    {done ? <CheckIcon size={12} /> : null}
-                    {t('ui.dex.ageCount', { n: a.owned, max: a.total })}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -404,9 +386,63 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
 
       {sections}
 
+      {ages ? (
+        <Sheet title={t('ui.dex.jump')} closeRef={agesClose} onClose={() => setAges(false)} testid="dex-age-sheet">
+          <ul class="dex-agelist" role="list">
+            {dex.ages.map((a) => {
+              const done = a.owned === a.total;
+              const on = a.age === inView;
+              const empty = a.entries.length === 0;
+              return (
+                <li key={a.age}>
+                  <button
+                    type="button"
+                    class={`dex-ageopt${on ? ' is-on' : ''}${done ? ' is-done' : ''}`}
+                    style={{ '--age': AGE_COLOR[a.age].accent }}
+                    data-testid={`dex-age-opt-${a.age}`}
+                    aria-current={on ? 'true' : undefined}
+                    disabled={empty}
+                    onClick={() => {
+                      sound?.('ui_tab');
+                      picked.current = a.age;
+                      agesClose.current?.();
+                    }}
+                  >
+                    <span class="ui-agechip dex-ageopt__glyph" aria-hidden="true">
+                      <AgeGlyph age={a.age} size={22} />
+                    </span>
+                    <span class="dex-ageopt__name">{t(ageNameKey(a.age))}</span>
+                    <span class="dex-meter dex-ageopt__meter" aria-hidden="true">
+                      <span style={{ width: `${a.total > 0 ? Math.round((a.owned / a.total) * 100) : 0}%` }} />
+                    </span>
+                    <span class="dex-ageopt__count">
+                      {done ? <CheckIcon size={14} /> : null}
+                      {t('ui.dex.ageCount', { n: a.owned, max: a.total })}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      ) : null}
+
       {sheet ? (
         <Sheet title={t('ui.dex.filters')} onClose={() => setSheet(false)} testid="dex-filter-sheet" icon={<FilterIcon size={22} />}>
           <div class="dex-filter">
+            <h4 class="dex-filter__label">{t('ui.dex.show')}</h4>
+            <Segmented<DexOwn>
+              label={t('ui.dex.show')}
+              value={f.own}
+              size="sm"
+              testid="dex-own"
+              onChange={(own) => setF({ ...f, own })}
+              options={[
+                { value: 'all', label: t('ui.dex.all') },
+                { value: 'owned', label: t('ui.dex.owned') },
+                { value: 'missing', label: t('ui.dex.missingFilter') },
+              ]}
+            />
             <h4 class="dex-filter__label">{t('ui.dex.rarity')}</h4>
             <Segmented<Rarity | 'all'>
               label={t('ui.dex.rarity')}
@@ -478,7 +514,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                 size="s"
                 testid="dex-filter-clear"
                 onClick={() => {
-                  setF({ ...DEX_FILTER, own: f.own });
+                  setF(DEX_FILTER);
                   setKw('all');
                 }}
               >

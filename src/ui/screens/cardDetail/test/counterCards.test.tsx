@@ -1,6 +1,7 @@
 /**
  * "Card by card" (REVIEW-D3V phases 3-4 round 1, N2): a column shows only with a card in it, so no "Strong vs" heading
  * stands over an empty row. Most live air and support troops have an empty `strongVs` (the Dive Bomber among them).
+ * Since item 61 the block sits under More stats.
  */
 import { content } from '@/content';
 import { contentFor } from '@/content/drops';
@@ -13,7 +14,12 @@ afterEach(() => {
   m = null;
 });
 
-const open = (card: string): Mounted => mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card }] });
+/** Card detail with More stats open: the card-by-card lists sit there since item 61. */
+const open = (card: string): Mounted => {
+  const mounted = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card }] });
+  if (mounted.q('[data-testid="card-more-toggle"]')) mounted.click('[data-testid="card-more-toggle"]');
+  return mounted;
+};
 
 describe('the card detail\'s "Card by card" block', () => {
   it('drops an empty column and its heading (the Dive Bomber has no Strong vs card)', () => {
