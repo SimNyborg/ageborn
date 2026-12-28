@@ -187,6 +187,9 @@ describe('BattleView on the real sim (Short War, scripted players; A18 matches r
       if (c.method === 'createProjectile') expect(A14_PROJECTILE_IDS.has(c.args[0] as string), `projectile ${String(c.args[0])}`).toBe(true);
     }
     for (const c of audio.calls) {
+      // the announcer's result line goes as the cue `announce_<line>` (P7: a voice line, not an A13 effect; the audio
+      // service says it only where the announcer is on)
+      if (c.method === 'play' && /^announce_(victory|defeat)$/.test(c.id)) continue;
       if (c.method === 'play') expect(A13_SOUND_IDS.has(c.id), `sound ${c.id}`).toBe(true);
       if (c.method === 'music.setCue') expect(A14_MUSIC_CUES.has(c.cue), `cue ${c.cue}`).toBe(true);
     }

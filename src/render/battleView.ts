@@ -53,7 +53,7 @@ import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, ty
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ } from './depth';
 import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
-import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
+import { EventMapper, crumbleStage, decodeTurretSource, stingerLine, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
 import { SlowMotion } from './feel/hitstop';
@@ -2924,9 +2924,16 @@ export class BattleView {
       case 'duck':
         this.director.duck(a.db, a.ms);
         return;
-      case 'musicCue':
+      case 'musicCue': {
         this.director.musicCue(a.cue, a.fadeMs);
+        // the result's stinger (the collapse's stinger beat, or at once without a collapse): the announcer says the
+        // outcome with it (P7). It goes as a cue through `play`, which a live match's silent catch-up holds back
+        // (`app/live/silence.ts` forwards no duck-typed method), and the audio service says it only where the
+        // announcer is on and speaks the game's language (`announcerOn`: ANNOUNCER_LIVE and the English-only guard).
+        const line = stingerLine(a.cue);
+        if (line) this.audio.play(`announce_${line}`);
         return;
+      }
       case 'musicTranspose':
         this.director.transpose(a.semitones);
         return;

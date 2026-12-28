@@ -7774,6 +7774,62 @@ time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `ho
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
 
+## The announcer at its beats (AUDIO-ANNOUNCER; 2026-12-28)
+
+- **One gate, in the audio service** (`announcerOn(line)`, `src/audio/announcer.ts`): the release switch
+  `ANNOUNCER_LIVE` (off; `?dev=1&announcer=1` for one page) and the English-only guard (a line speaks only in its own
+  language; an unknown language says nothing). Off, `warmAnnouncer` fetches nothing and no line is said, so a player's
+  page is unchanged apart from 14 files on Pages (126 KB) that nothing loads.
+- **Two routes to the gate.** The countdown (`app/controller.ts`) calls the duck-typed `announcerOn` and `announce` on
+  `services.audio`. The result's stinger (`render/battleView.ts`) and the first Legendary walkout (`capsule/plan.ts`,
+  `LEGENDARY_ANNOUNCE_MS` 400 after the flare) send the line as the cue `announce_<line>` through `play`, which the
+  service routes to the same gate: the battle view's audio is the live match's silenceable wrapper
+  (`app/live/silence.ts`), which forwards no duck-typed method and holds `play` back during a silent catch-up, and the
+  capsule show plays its plan's cues with `play`. The stinger hook sits where the view plays the `musicCue`, so the
+  collapse's stinger beat and an end without a collapse share it.
+- **The game's language** reaches the service as the argument of `warmAnnouncer(locale)` (the controller passes
+  `i18n.locale` at each battle start), else the `locale` option, else the page's `<html lang>`. The capsule show warms
+  the lines when its cue `music.capsule` starts.
+- **Every battle warms the lines** when the announcer is on, the tutorial too (it has no countdown, but its result says
+  "Victory!"): 70 KB of Ogg, 1.5 MB decoded, kept.
+- **`install.py --ship-announcer` given alone** ships the held files byte for byte from their index (the masters are
+  not on disk, and re-encoding would change their hashes); the rest of `eleven.gen.ts` is kept.
+- **The late-age swings wait as a request** (`docs/requests/audio-announcer-swing-families.*`): the seven `sfx` fields
+  alone turn ten hand-typed test rows and the A13 integrity check red, in files this package does not own. One patch
+  carries the fields, the test tables and the A13 row; with it the content, sim and integrity suites pass and no hash,
+  golden or counter file moves.
+
+## The announcer after review r1 (AUDIO-ANNOUNCER; 2026-12-28)
+
+Corrections and additions to the section above, after `docs/reviews/audio-announcer-r1.md` and the orchestrator's
+rulings (`docs/feedback/audio-announcer.md`, round 1):
+
+- **The language order, corrected.** The code reads the service's `locale` option first, then the language the last
+  `warmAnnouncer(locale)` named; the section above had the two the other way round. **The `<html lang>` fallback is
+  gone** (FIX 1): with neither, no line is said. A warm that names no language (the capsule show's, on `music.capsule`)
+  forgets the battle's, so "Legendary!" speaks only once `src/app/services.ts` passes `locale: () => appI18n.locale`
+  (`docs/requests/audio-announcer-services-locale.md`). A Danish game is now silent by every route, in any order.
+- **A battle warms only its own lines** (`BATTLE_LINES`: the countdown and the result), not "legendary" (ruling 10);
+  the capsule show warms "legendary" alone. This replaces "every battle warms the lines" above.
+- **The tutorial is silent** (ruling 10, as `p7-announcer-hooks.md` says): a tutorial battle warms nothing and holds its
+  lines (`holdAnnouncer`) until the next battle starts.
+- **One voice names a moment** (ruling 8): the service's `holdAnnouncer(line)` makes the announcer stand down from a line
+  until every holder lets go. The narration's eager part (`app/narration/index.ts`, with the rules in
+  `app/narration/moments.ts`, shared with the director) holds "victory" from the start of a battle that may be the
+  player's first win to the end of its Result, and "legendary" through a capsule show whose NEW Legendary is the
+  player's first; the director's own decision stays where it was. This is two small edits outside the package's paths,
+  made because the ruling names the narration as the place that knows.
+- **A result line starts on its stinger's first note** (note 5): the music engine reports when a cue is first heard
+  (`MusicEngineOptions.onStart`: a file cue once its file begins, its fallback score if that comes first, a sequenced
+  cue as it is set), and the service schedules the waiting line for that time; a stinger that does not begin within
+  `RESULT_LINE_WAIT_MS` (400) leaves the line to be said then. Measured in a production build: 0 ms between the line's
+  and the stinger's scheduled starts (it was 112-125 ms early).
+- **The AAC copies stay under -1.5 dBTP** (note 4): `install.py` re-encodes a copy over the ceiling through an
+  oversampled peak limiter, the lightest that reaches it; `--retrim-aac <line>` does it for shipped lines from their
+  Ogg file. `announce_defeat`'s copy went from -0.2 to -2.5 dBTP (loudness -17.5 → -17.6 LUFS).
+- **The swing patch is applied** (ruling 7), with its test rows and the A13 row; DESIGN A14.2's seven cells are a
+  request (`docs/requests/audio-announcer-design-a14-swing.md`).
+
 ## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
 
 Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live

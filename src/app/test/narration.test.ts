@@ -709,3 +709,82 @@ describe('the stub and a capsule show', () => {
     n.dispose();
   });
 });
+
+describe('one voice names a moment: the announcer stands down for the narrator (P7, review r1 ruling 8)', () => {
+  /** An audio service with only the announcer's stand-down, counting the holds per line. */
+  function holdingAudio() {
+    const held = new Map<string, number>();
+    const audio = {
+      holdAnnouncer: (line: string) => {
+        held.set(line, (held.get(line) ?? 0) + 1);
+        let on = true;
+        return () => {
+          if (!on) return;
+          on = false;
+          const n = (held.get(line) ?? 1) - 1;
+          if (n > 0) held.set(line, n);
+          else held.delete(line);
+        };
+      },
+    } as unknown as AudioService;
+    return { audio, held };
+  }
+  const legendaries = Object.values(content.units).filter((u) => u.rarity === 'legendary').map((u) => u.id);
+  const record = (cards: { card: string; isNew: boolean }[]) =>
+    ({ kind: 'capsules', reveals: [{ capsule: { scriptIndex: null, contents: { stacks: cards.map((c) => ({ ...c, rarity: 'legendary', copies: 1, foil: 'none', dust: 0 })) } } }] }) as unknown as ShowRecord;
+  const owning = (ids: string[], o: Partial<SaveDoc> = {}): SaveDoc => ({ ...fakeSaveDoc(), collection: Object.fromEntries(ids.map((id) => [id, { level: 1, copies: 1, isNew: false, foil: 'none' as const }])), ...o });
+
+  it('holds "victory" through the battle and Result that may be the first win, and lets go after', async () => {
+    const { audio, held } = holdingAudio();
+    const c = controllerFor(fakeSaveDoc());
+    expect(fakeSaveDoc().stats.wins).toBe(0);
+    const n = createNarration({ services: { audio, i18n, content }, controller: c, load: () => Promise.resolve(directorModule) });
+    const late = battle({ mode: 'ladder', matchNumber: 9, script: null });
+    c.route.value = { id: 'battle', battle: late.b };
+    expect(held.get('victory')).toBe(1);
+    c.route.value = { id: 'result', result: { setup: { mode: 'ladder', matchNumber: 9 }, input: { outcome: { winner: 1 }, mySide: 0 } } } as unknown as AppRoute;
+    expect(held.get('victory')).toBe(1);
+    c.route.value = { id: 'title', battle: null };
+    expect(held.size).toBe(0);
+    // a battle straight after another lets go of the first one's hold (one holder at a time)
+    c.route.value = { id: 'battle', battle: battle({ mode: 'ladder', script: null }).b };
+    c.route.value = { id: 'battle', battle: battle({ mode: 'ladder', script: null }).b };
+    expect(held.get('victory')).toBe(1);
+    n.dispose();
+    expect(held.size).toBe(0);
+  });
+
+  it('does not hold "victory" once the first win is behind the player, or with the narrator off', () => {
+    for (const save of [{ ...fakeSaveDoc(), stats: { ...fakeSaveDoc().stats, wins: 1 } }, { ...fakeSaveDoc(), flags: { [momentFlag('firstVictory')]: true } }, { ...fakeSaveDoc(), settings: { ...fakeSaveDoc().settings, narrator: false } }]) {
+      const { audio, held } = holdingAudio();
+      const c = controllerFor(save);
+      const n = createNarration({ services: { audio, i18n, content }, controller: c, load: () => Promise.resolve(directorModule) });
+      c.route.value = { id: 'battle', battle: battle({ mode: 'ladder', script: null }).b };
+      expect(held.size).toBe(0);
+      n.dispose();
+    }
+  });
+
+  it('holds "legendary" through a show whose NEW Legendary is the player\'s first, until the show ends', () => {
+    const [a, b] = legendaries as [string, string];
+    const { audio, held } = holdingAudio();
+    const c = controllerFor(owning([a]));
+    const n = createNarration({ services: { audio, i18n, content }, controller: c, load: () => Promise.resolve(directorModule) });
+    const show = n.capsule(record([{ card: a, isNew: true }]), owning([a]));
+    expect(held.get('legendary')).toBe(1);
+    show.end();
+    expect(held.size).toBe(0);
+    // not the first Legendary, said already, a copy, or the narrator off: the announcer says it
+    for (const [rec, save] of [
+      [record([{ card: a, isNew: true }]), owning([a, b])],
+      [record([{ card: a, isNew: true }]), owning([a], { flags: { [momentFlag('firstLegendary')]: true } })],
+      [record([{ card: a, isNew: false }]), owning([a])],
+      [record([{ card: a, isNew: true }]), owning([a], { settings: { ...fakeSaveDoc().settings, narrator: false } })],
+    ] as const) {
+      const other = n.capsule(rec, save);
+      expect(held.size).toBe(0);
+      other.end();
+    }
+    n.dispose();
+  });
+});

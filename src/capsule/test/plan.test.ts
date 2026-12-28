@@ -6,6 +6,7 @@ import {
   planCapsuleShow,
   planOpenAll,
   planWardrobeShow,
+  LEGENDARY_ANNOUNCE_MS,
   SHOW_LIMITS,
   SHOW_TIMING,
   stingerFor,
@@ -32,6 +33,8 @@ const A13_SOUNDS = new Set([
   'cap_climb_5', 'cap_climb_6', 'cap_summit_rise', 'cap_burst_platinum', 'cap_burst_aeon',
   // The hammer's count-in (A10 step 3; the graded Perfect and Good layers are played by the runner).
   'cap_strike_tick',
+  // The announcer's "Legendary!" on a first Legendary walkout (P7): the audio service says it where the announcer is on.
+  'announce_legendary',
 ]);
 
 function kinds(steps: ShowStep[]): string[] {
@@ -170,7 +173,11 @@ describe('planCapsuleShow (DESIGN A10)', () => {
     expect(w1?.durationMs).toBeLessThanOrEqual(10000);
     expect(w1?.skippable).toBe(false);
     expect(w1?.fastForward).toBe(false);
-    expect(w1?.cues.map((c) => c.sound)).toEqual(['rarity_legendary', 'walkout_bass', 'spawn_legendary', 'upgrade_slam']);
+    expect(w1?.cues.map((c) => c.sound)).toEqual(['rarity_legendary', 'announce_legendary', 'walkout_bass', 'spawn_legendary', 'upgrade_slam']);
+    // the announcer speaks 400 ms after the flare, on the card rather than on the riser (P7)
+    const flareAt = w1?.cues.find((c) => c.sound === 'rarity_legendary')?.atMs ?? -1;
+    expect(w1?.cues.find((c) => c.sound === 'announce_legendary')?.atMs).toBe(flareAt + LEGENDARY_ANNOUNCE_MS);
+    expect(LEGENDARY_ANNOUNCE_MS).toBe(400);
     // The gold pre-signal comes first, the card lands face up after the walkout.
     const order = kinds(first.steps).filter((k) => ['signal', 'walkout', 'flip'].includes(k));
     expect(order).toEqual(['signal', 'walkout', 'flip']);
@@ -179,6 +186,8 @@ describe('planCapsuleShow (DESIGN A10)', () => {
     const w2 = repeat.steps.find((s) => s.kind === 'walkout');
     expect(w2?.durationMs).toBe(3000);
     expect(w2?.skippable).toBe(true);
+    // only the card's first reveal is announced
+    expect(w2?.cues.some((c) => c.sound === 'announce_legendary')).toBe(false);
     expect(checkPlan(first)).toEqual([]);
     expect(checkPlan(repeat)).toEqual([]);
     expect(longestUnskippableMs(first)).toBeLessThanOrEqual(10000);
