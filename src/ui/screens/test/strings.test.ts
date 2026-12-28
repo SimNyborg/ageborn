@@ -98,6 +98,8 @@ describe('ui.en.json', () => {
       'ui.mode.speed',
       'ui.mode.start',
       'ui.mode.title',
+      // Item 61 P3b: Watch replay left the Result bar; the orchestrator removes the key after the last merge.
+      'ui.result.replay',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);

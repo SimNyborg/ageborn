@@ -33,6 +33,25 @@ async function pickMode(page: Page, id: string): Promise<void> {
   await expect(page.getByTestId('modes-sheet')).toHaveCount(0);
 }
 
+/**
+ * Opens the newest replay from Profile › Last matches, its one home since item 61 (Watch replay left the Result):
+ * Home, the profile, then the newest match row's replay (the row itself once it is the button, item 61 P3a).
+ */
+async function watchLatestReplay(page: Page): Promise<void> {
+  await page.getByTestId('result-home').click();
+  await page.getByTestId('home-profile').first().click();
+  const play = page.locator('[data-testid^="replay-"]');
+  if ((await play.count()) > 0) await play.first().click();
+  else await page.locator('[data-testid^="history-"]').first().click();
+}
+
+/** The replay's Back returns to Profile, where it was opened; Profile's Back then goes Home. */
+async function leaveReplayToHome(page: Page): Promise<void> {
+  await expect(page.locator('[data-screen="profile"]')).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId('back').click();
+  await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
+}
+
 test.describe('modes and replays', () => {
   test('Ladder · vs AI with the war length chip, no search, then its replay', async ({ page }) => {
     test.setTimeout(180_000);
@@ -64,8 +83,9 @@ test.describe('modes and replays', () => {
         { timeout: 90_000, intervals: [250] },
       )
       .toBeGreaterThan(0);
-    // The result names the AI opponent and offers the replay of this match (ring of 20).
-    await page.getByTestId('result-replay').click();
+    // The Result offers no replay (item 61); Profile › Last matches holds this match's (ring of 20).
+    await expect(page.getByTestId('result-replay')).toHaveCount(0);
+    await watchLatestReplay(page);
     await expect(page.getByTestId('replay')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('replay-badge')).toBeVisible();
     const t0 = await page.getByTestId('replay-time').textContent();
@@ -76,7 +96,7 @@ test.describe('modes and replays', () => {
     await expect.poll(() => page.getByTestId('replay-time').textContent(), { timeout: 15_000 }).not.toBe(t0);
     await page.keyboard.press('Shift');
     await page.getByTestId('replay-back').click({ force: true });
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
+    await leaveReplayToHome(page);
     expect(problems.errors).toEqual([]);
   });
 
@@ -180,15 +200,15 @@ test.describe('modes and replays', () => {
     await expect(vs.getByTestId('player-chip')).toBeVisible();
     await expect(vs.getByTestId('ai-badge')).toHaveCount(0);
 
-    // The replay keeps the player's name and no AI chip.
-    await page.getByTestId('result-replay').click();
+    // The replay (from Profile › Last matches, item 61) keeps the player's name and no AI chip.
+    await watchLatestReplay(page);
     await expect(page.getByTestId('replay')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.ab-replay-foe')).toHaveText(name);
     await expect(page.locator('.ab-replay-ai')).toHaveCount(0);
     await expect(page.getByTestId('hud-ai-chip')).toHaveCount(0);
     await page.keyboard.press('Shift');
     await page.getByTestId('replay-back').click({ force: true });
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
+    await leaveReplayToHome(page);
     expect(problems.errors).toEqual([]);
   });
 

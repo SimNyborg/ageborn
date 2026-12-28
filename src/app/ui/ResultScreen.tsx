@@ -132,7 +132,7 @@ export function resultLine(t: (k: string, p?: Record<string, string | number>) =
 export function ResultScreen(p: { result: ResultState }) {
   const ui = useApp();
   const c = ui.controller;
-  const { input, rewards, setup, replay } = p.result;
+  const { input, rewards, setup } = p.result;
   // A15.3: scripted capsules 1-5 are "Starter Capsules" with set contents.
   const starterIds = useMemo(() => new Set((c.save.peek()?.capsules.pending ?? []).filter((x) => x.scriptIndex !== null).map((x) => x.id)), [rewards]);
   // Each earned capsule as the player may see it before opening (its visible tier, never the rolled one).
@@ -188,17 +188,18 @@ export function ResultScreen(p: { result: ResultState }) {
   const tipText = lt ? tipLine(ui.t, lt, setup.config.content) : null;
   const line = resultLine(ui.t, won, draw, input.outcome.reason, name, clock(input.stats.durationMs));
   // One main action (gold). During onboarding that is Next (a capsule waits) or Retry; nothing
-  // competes with it (A8, A9 #7). Outside onboarding: Play again, Watch replay and Home, all labeled.
+  // competes with it (A8, A9 #7). Outside onboarding: Play again and Home, both labeled (Watch replay lives in
+  // Profile › Last matches, item 61).
   const kind = draw ? 'draw' : won ? 'win' : 'loss';
   const capsule = next && rewards.some((r) => r.kind === 'capsule');
   const actions = onboarding
-    ? resultActions({ mode: 'tutorial', outcome: kind, capsule, daily: false, stop: false, replay: false, onboarding: true, canRetry: retry })
-    : { primary: 'next' as ResultActionId, secondary: ['home' as ResultActionId], tertiary: ['replay' as ResultActionId] };
+    ? resultActions({ mode: 'tutorial', outcome: kind, capsule, daily: false, stop: false, onboarding: true, canRetry: retry })
+    : { primary: 'next' as ResultActionId, secondary: ['home' as ResultActionId] };
   // After match 1 a loss has only Retry (A8); Next is the capsule step or the next match.
   if (onboarding && !next && !retry) actions.primary = 'continue';
   const run: Partial<Record<ResultActionId, () => void>> = onboarding
     ? { openCapsule: () => c.next(), continue: () => (next ? c.next() : c.home()), tryAgain: () => c.retry() }
-    : { next: () => c.playAgain(), home: () => c.home(), replay: () => c.watchReplay(replay) };
+    : { next: () => c.playAgain(), home: () => c.home() };
   const firstCapsule = rewards.find((r): r is Extract<RewardStep, { kind: 'capsule' }> => r.kind === 'capsule');
   const bar = resultBar(
     actions,
@@ -211,7 +212,6 @@ export function ResultScreen(p: { result: ResultState }) {
       tryAgain: 'retry',
       next: 'play-again',
       home: 'home',
-      replay: 'watch-replay',
     },
     (firstCapsule && capsuleLooks.get(firstCapsule.capsuleId)?.tier) ?? 'clay',
   );

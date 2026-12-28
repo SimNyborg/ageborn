@@ -492,7 +492,15 @@
       "outcomeDraw": "Draw",
       "continue": "Continue",
       "tryAgain": "Try again",
-      "tipArmy": "Open Army"
+      "tipArmy": "Open Army",
+      "chip": {
+        "amber": "+{n} Amber",
+        "dust": "+{n} Dust",
+        "questDone": "Quest done",
+        "quest": "Quest {n}/{max}",
+        "clay": "Clay Capsule {n}/{max}",
+        "star": "Star {n}"
+      }
     },
     "warplan": {
       "hasWarnings": "Has warnings",

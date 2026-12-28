@@ -270,14 +270,15 @@ Result, War Path win, no capsule:  ─Continue─> the map (MR-41 ceremony) ─P
 Result, War Path win, capsule:     ─Open capsule─> Capsule show ─> Summary ─Continue─> the map (MR-41) ─Play─> VS
                                    (secondary on the Result: Continue, which leaves the capsule on the Capsules shelf)
 Result, War Path loss:             ─Try again─> VS                                             1 tap
+                                   (with a capsule: primary Open capsule; Summary's primary is then Try again)
 Result, Ladder / Quick / Skirmish: ─Next battle─> VS (same mode, same settings)                1 tap
-                                   (with a capsule: primary Open capsule; Summary's primary is then Next battle)
+                                   (with a capsule, won, lost or drawn: primary Open capsule; Summary's primary is then Next battle)
 Home ─Modes─> Modes panel ─Play on a card─> VS ─> ...                                          2 taps
 Home ─tab─> Army | Capsules | Progress | Customize ─> Card detail / capsule show / Trophy Road
 Battle ─Esc or back─> Pause ─> Resume | Settings | Retreat (confirm)
 ```
 
-The summary never returns to the Result: its primary continues the Result's own path (Continue to the map, or Next battle), and "Home" is its secondary. Only the capsule just earned opens from the Result; any other waiting capsules stay on the shelf for the Capsules tab (their badge shows them), so the loop is never "one more capsule" by default.
+The summary never returns to the Result: its primary continues the Result's own path (Continue to the map, Try again, or Next battle), and "Home" is its secondary. Item 61 (P3b): a Result asks "what next?" once, with one primary, at most one other forward action and Home as the way back; replays open only from Profile › Last matches. Only the capsule just earned opens from the Result; any other waiting capsules stay on the shelf for the Capsules tab (their badge shows them), so the loop is never "one more capsule" by default.
 
 ### 2.6 Progressive unlocks
 
@@ -933,20 +934,21 @@ Item 61 (owner 2026-12-27: as simple as possible; finding 15): VS cuts text line
 
 One Result design for every mode (training included; fixes UA-10). The app's onboarding Result (`src/app/ui/ResultScreen.tsx`) is replaced by the WP9 screen with an onboarding variant.
 
-**Phone layout:** left half: the result banner (display type: "Victory", "Defeat", "Draw") with the stars earned on the level badge (War Path) or trophies (ladder), the recap row (MVP card xs tile, base damage, time, units trained and killed). Right half: the staged rewards (A15.13: at most 3 steps plus a feat step) and one summary row that expands on tap. Nothing scrolls inside a box; the right half scrolls only if expanded. Action bar:
+**Phone layout:** left half: the result banner (display type: "Victory", "Defeat", "Draw") with the stars earned on the level badge (War Path) or trophies (ladder), the recap row (MVP card xs tile, base damage, time, units trained and killed). Right half: the staged rewards (A15.13: at most 3 steps plus a feat step) and one summary row that expands on tap. Nothing scrolls inside a box; the right half scrolls only if expanded. Action bar (item 61 P3b, finding 6: one primary, at most one other forward action, Home as the way back; **Watch replay is not on the Result**, Profile › Last matches is its one home):
 
-| Situation | Primary (gold, bottom-right) | Secondary | Tertiary |
-|---|---|---|---|
-| War Path win | Continue (to the map: MR-94, then MR-41; Play is then 1 tap) | Home is the same place, so none | Watch replay |
-| War Path win with a capsule earned | Open capsule (the summary then continues to the map, 2.5) | Continue (the capsule waits on the shelf) | Watch replay |
-| War Path loss | Try again (straight to VS) | Home; after 3 losses in a row "Try Easy" (A18.7.4) | Watch replay |
-| Ladder, Quick Battle, Skirmish | Next battle (same mode and settings, straight to VS) | Home | Watch replay |
-| The same with a capsule earned | Open capsule (the summary's primary is then Next battle) | Next battle | Watch replay |
-| Daily | Home | Copy result | Watch replay |
-| Night (22:00-06:00) or a stopping card (A15.6) | Home | Continue / Next battle | |
-| Onboarding L1 | Open capsule | none | none |
+| Situation | Primary (gold, bottom-right) | Secondary |
+|---|---|---|
+| War Path win | Continue (to the map: MR-94, then MR-41; Play is then 1 tap) | Home is the same place, so none |
+| War Path win with a capsule earned | Open capsule (the summary then continues to the map, 2.5) | Continue (the capsule waits on the shelf) |
+| War Path loss | Try again (straight to VS) | Home; after 3 losses in a row "Try Easy" (A18.7.4) |
+| War Path loss with a capsule earned | Open capsule (the summary's primary is then Try again) | Try again (after 3 losses in a row "Try Easy" in its place), Home |
+| Ladder, Quick Battle, Skirmish | Next battle (same mode and settings, straight to VS) | Home |
+| The same with a capsule earned (win, loss or draw: the Sundial claims on any finished match) | Open capsule (the summary's primary is then Next battle) | Next battle, Home |
+| Daily | Home | Copy result |
+| A stopping card (A15.6) | Home | Continue / Next battle ("Warm-up match" on the tilt card, whose own Watch stays) |
+| Onboarding L1 | Open capsule | none |
 
-When a capsule is earned the next battle is still 1 tap away as the secondary (U2). A Win Capsule reward shows its start tier and "Win Capsule", never its rolled tier. An "Upgrade" chip appears in the recap when a card became upgradable during this match; it jumps to Card detail in its confirm state and returns here (2.2).
+When a capsule is earned the next battle is still 1 tap away as the secondary (U2). The tilt card keeps its Watch (the loss where the enemy base had the least HP left); its Warm-up match is the bar's Next battle relabelled, so the next battle is never offered twice. The break card keeps its Keep playing (it only closes the card). Every summary chip says what it is: "+15 Amber", "+3 Dust", "Quest done" or "Quest 2/3", "Clay Capsule 1/2", "Star 2"; the staged Clay row reads "Clay Capsule 1/2" over its pips. A Win Capsule reward shows its start tier and "Win Capsule", never its rolled tier. An "Upgrade" chip appears in the recap when a card became upgradable during this match; it jumps to Card detail in its confirm state and returns here (2.2).
 
 Staging: MR-90 (victory) or MR-91 (defeat), then the rewards (MR-21, MR-22), then the primary arrives last with the pulse. Meanwhile the victory moment (MR-129; owner request 2026-10-07) plays in the left column in place of the recap and the level badge: your General beats the opponent's after a win, takes a gentle pie or rain cloud after a loss, or shrugs at a stand-off after a draw (none after a Retreat); the General's portrait by the banner waits, and the recap and the portrait rise back in when it ends or a tap skips it. It never holds up the rewards or the buttons. A tap anywhere skips to the end state. A trophy loss is shown calmly (MR-27): the number steps down once, no count and no red; a loss's earned Amber still counts up (positive framing). The MVP tile does a small one-shot victory pose on a win (MR-90).
 
