@@ -2,8 +2,8 @@
  "frames": {
   "graviton_halberdier_idle_00": {
    "frame": {
-    "x": 1423,
-    "y": 2,
+    "x": 139,
+    "y": 493,
     "w": 131,
     "h": 97
    },
@@ -26,8 +26,8 @@
   },
   "graviton_halberdier_idle_00_team": {
    "frame": {
-    "x": 1985,
-    "y": 2,
+    "x": 502,
+    "y": 886,
     "w": 100,
     "h": 89
    },
@@ -50,8 +50,8 @@
   },
   "graviton_halberdier_idle_01": {
    "frame": {
-    "x": 1295,
-    "y": 209,
+    "x": 421,
+    "y": 534,
     "w": 128,
     "h": 99
    },
@@ -74,8 +74,8 @@
   },
   "graviton_halberdier_idle_01_team": {
    "frame": {
-    "x": 1985,
-    "y": 95,
+    "x": 606,
+    "y": 1073,
     "w": 98,
     "h": 89
    },
@@ -98,8 +98,8 @@
   },
   "graviton_halberdier_idle_02": {
    "frame": {
-    "x": 893,
-    "y": 2,
+    "x": 136,
+    "y": 594,
     "w": 125,
     "h": 103
    },
@@ -122,8 +122,8 @@
   },
   "graviton_halberdier_idle_02_team": {
    "frame": {
-    "x": 1680,
-    "y": 300,
+    "x": 714,
+    "y": 690,
     "w": 96,
     "h": 92
    },
@@ -146,8 +146,8 @@
   },
   "graviton_halberdier_idle_03": {
    "frame": {
-    "x": 1031,
-    "y": 214,
+    "x": 436,
+    "y": 430,
     "w": 128,
     "h": 100
    },
@@ -170,8 +170,8 @@
   },
   "graviton_halberdier_idle_03_team": {
    "frame": {
-    "x": 1882,
-    "y": 2,
+    "x": 502,
+    "y": 979,
     "w": 99,
     "h": 90
    },
@@ -194,8 +194,8 @@
   },
   "graviton_halberdier_idle_04": {
    "frame": {
-    "x": 1022,
-    "y": 2,
+    "x": 2,
+    "y": 599,
     "w": 125,
     "h": 103
    },
@@ -218,8 +218,8 @@
   },
   "graviton_halberdier_idle_04_team": {
    "frame": {
-    "x": 1580,
-    "y": 300,
+    "x": 606,
+    "y": 878,
     "w": 96,
     "h": 93
    },
@@ -242,8 +242,8 @@
   },
   "graviton_halberdier_idle_05": {
    "frame": {
-    "x": 1306,
-    "y": 105,
+    "x": 2,
+    "y": 497,
     "w": 130,
     "h": 98
    },
@@ -266,8 +266,8 @@
   },
   "graviton_halberdier_idle_05_team": {
    "frame": {
-    "x": 1882,
-    "y": 96,
+    "x": 605,
+    "y": 979,
     "w": 99,
     "h": 90
    },
@@ -290,8 +290,8 @@
   },
   "graviton_halberdier_walk_00": {
    "frame": {
-    "x": 437,
-    "y": 2,
+    "x": 382,
+    "y": 764,
     "w": 109,
     "h": 119
    },
@@ -314,8 +314,8 @@
   },
   "graviton_halberdier_walk_00_team": {
    "frame": {
-    "x": 2089,
-    "y": 2,
+    "x": 708,
+    "y": 972,
     "w": 72,
     "h": 88
    },
@@ -338,8 +338,8 @@
   },
   "graviton_halberdier_walk_01": {
    "frame": {
-    "x": 503,
-    "y": 247,
+    "x": 126,
+    "y": 826,
     "w": 114,
     "h": 116
    },
@@ -362,8 +362,8 @@
   },
   "graviton_halberdier_walk_01_team": {
    "frame": {
-    "x": 2137,
-    "y": 281,
+    "x": 708,
+    "y": 1064,
     "w": 76,
     "h": 87
    },
@@ -386,8 +386,8 @@
   },
   "graviton_halberdier_walk_02": {
    "frame": {
-    "x": 386,
-    "y": 272,
+    "x": 265,
+    "y": 673,
     "w": 113,
     "h": 121
    },
@@ -410,8 +410,8 @@
   },
   "graviton_halberdier_walk_02_team": {
    "frame": {
-    "x": 1901,
-    "y": 190,
+    "x": 801,
+    "y": 867,
     "w": 75,
     "h": 90
    },
@@ -434,8 +434,8 @@
   },
   "graviton_halberdier_walk_03": {
    "frame": {
-    "x": 275,
-    "y": 142,
+    "x": 274,
+    "y": 543,
     "w": 109,
     "h": 126
    },
@@ -458,8 +458,8 @@
   },
   "graviton_halberdier_walk_03_team": {
    "frame": {
-    "x": 1807,
-    "y": 2,
+    "x": 814,
+    "y": 771,
     "w": 71,
     "h": 92
    },
@@ -482,8 +482,8 @@
   },
   "graviton_halberdier_walk_04": {
    "frame": {
-    "x": 324,
-    "y": 2,
+    "x": 131,
+    "y": 701,
     "w": 109,
     "h": 121
    },
@@ -506,8 +506,8 @@
   },
   "graviton_halberdier_walk_04_team": {
    "frame": {
-    "x": 1806,
-    "y": 98,
+    "x": 303,
+    "y": 69,
     "w": 72,
     "h": 92
    },
@@ -530,8 +530,8 @@
   },
   "graviton_halberdier_walk_05": {
    "frame": {
-    "x": 657,
-    "y": 124,
+    "x": 244,
+    "y": 872,
     "w": 114,
     "h": 114
    },
@@ -554,8 +554,8 @@
   },
   "graviton_halberdier_walk_05_team": {
    "frame": {
-    "x": 1821,
-    "y": 194,
+    "x": 804,
+    "y": 2,
     "w": 76,
     "h": 91
    },
@@ -578,8 +578,8 @@
   },
   "graviton_halberdier_walk_06": {
    "frame": {
-    "x": 388,
-    "y": 127,
+    "x": 498,
+    "y": 662,
     "w": 111,
     "h": 119
    },
@@ -602,8 +602,8 @@
   },
   "graviton_halberdier_walk_06_team": {
    "frame": {
-    "x": 1742,
-    "y": 198,
+    "x": 814,
+    "y": 675,
     "w": 75,
     "h": 92
    },
@@ -626,8 +626,8 @@
   },
   "graviton_halberdier_walk_07": {
    "frame": {
-    "x": 275,
-    "y": 272,
+    "x": 387,
+    "y": 637,
     "w": 107,
     "h": 123
    },
@@ -650,8 +650,8 @@
   },
   "graviton_halberdier_walk_07_team": {
    "frame": {
-    "x": 1980,
-    "y": 190,
+    "x": 791,
+    "y": 961,
     "w": 73,
     "h": 90
    },
@@ -674,8 +674,8 @@
   },
   "graviton_halberdier_attack_00": {
    "frame": {
-    "x": 133,
-    "y": 307,
+    "x": 297,
+    "y": 341,
     "w": 135,
     "h": 95
    },
@@ -698,8 +698,8 @@
   },
   "graviton_halberdier_attack_00_team": {
    "frame": {
-    "x": 2165,
-    "y": 2,
+    "x": 362,
+    "y": 887,
     "w": 104,
     "h": 87
    },
@@ -722,8 +722,8 @@
   },
   "graviton_halberdier_attack_01": {
    "frame": {
-    "x": 1881,
-    "y": 289,
+    "x": 743,
+    "y": 138,
     "w": 147,
     "h": 90
    },
@@ -746,8 +746,8 @@
   },
   "graviton_halberdier_attack_01_team": {
    "frame": {
-    "x": 1132,
-    "y": 318,
+    "x": 2,
+    "y": 937,
     "w": 116,
     "h": 80
    },
@@ -770,7 +770,7 @@
   },
   "graviton_halberdier_attack_02": {
    "frame": {
-    "x": 2,
+    "x": 379,
     "y": 2,
     "w": 99,
     "h": 165
@@ -794,8 +794,8 @@
   },
   "graviton_halberdier_attack_02_team": {
    "frame": {
-    "x": 678,
-    "y": 2,
+    "x": 841,
+    "y": 339,
     "w": 46,
     "h": 113
    },
@@ -818,8 +818,8 @@
   },
   "graviton_halberdier_attack_03": {
    "frame": {
-    "x": 105,
-    "y": 2,
+    "x": 482,
+    "y": 135,
     "w": 104,
     "h": 151
    },
@@ -842,8 +842,8 @@
   },
   "graviton_halberdier_attack_03_team": {
    "frame": {
-    "x": 814,
-    "y": 227,
+    "x": 808,
+    "y": 567,
     "w": 77,
     "h": 104
    },
@@ -866,8 +866,8 @@
   },
   "graviton_halberdier_attack_04": {
    "frame": {
-    "x": 2,
-    "y": 171,
+    "x": 172,
+    "y": 69,
     "w": 127,
     "h": 164
    },
@@ -890,8 +890,8 @@
   },
   "graviton_halberdier_attack_04_team": {
    "frame": {
-    "x": 749,
-    "y": 242,
+    "x": 2,
+    "y": 1056,
     "w": 61,
     "h": 109
    },
@@ -914,8 +914,8 @@
   },
   "graviton_halberdier_attack_05": {
    "frame": {
-    "x": 133,
-    "y": 157,
+    "x": 155,
+    "y": 240,
     "w": 138,
     "h": 146
    },
@@ -938,8 +938,8 @@
   },
   "graviton_halberdier_attack_05_team": {
    "frame": {
-    "x": 1547,
-    "y": 203,
+    "x": 67,
+    "y": 1056,
     "w": 106,
     "h": 93
    },
@@ -962,8 +962,8 @@
   },
   "graviton_halberdier_attack_06": {
    "frame": {
-    "x": 728,
-    "y": 2,
+    "x": 2,
+    "y": 125,
     "w": 161,
     "h": 111
    },
@@ -986,8 +986,8 @@
   },
   "graviton_halberdier_attack_06_team": {
    "frame": {
-    "x": 1427,
-    "y": 207,
+    "x": 2,
+    "y": 836,
     "w": 116,
     "h": 97
    },
@@ -1010,8 +1010,8 @@
   },
   "graviton_halberdier_attack_07": {
    "frame": {
-    "x": 503,
-    "y": 125,
+    "x": 303,
+    "y": 171,
     "w": 150,
     "h": 118
    },
@@ -1034,8 +1034,8 @@
   },
   "graviton_halberdier_attack_07_team": {
    "frame": {
-    "x": 775,
-    "y": 117,
+    "x": 122,
+    "y": 946,
     "w": 109,
     "h": 106
    },
@@ -1058,8 +1058,8 @@
   },
   "graviton_halberdier_attack_08": {
    "frame": {
-    "x": 888,
-    "y": 117,
+    "x": 743,
+    "y": 232,
     "w": 139,
     "h": 103
    },
@@ -1082,8 +1082,8 @@
   },
   "graviton_halberdier_attack_08_team": {
    "frame": {
-    "x": 1440,
-    "y": 103,
+    "x": 495,
+    "y": 785,
     "w": 102,
     "h": 97
    },
@@ -1106,8 +1106,8 @@
   },
   "graviton_halberdier_attack_09": {
    "frame": {
-    "x": 895,
-    "y": 224,
+    "x": 705,
+    "y": 339,
     "w": 132,
     "h": 102
    },
@@ -1130,8 +1130,8 @@
   },
   "graviton_halberdier_attack_09_team": {
    "frame": {
-    "x": 1701,
-    "y": 2,
+    "x": 395,
+    "y": 1074,
     "w": 102,
     "h": 92
    },
@@ -1154,8 +1154,8 @@
   },
   "graviton_halberdier_attack_10": {
    "frame": {
-    "x": 1151,
-    "y": 2,
+    "x": 568,
+    "y": 336,
     "w": 133,
     "h": 100
    },
@@ -1178,8 +1178,8 @@
   },
   "graviton_halberdier_attack_10_team": {
    "frame": {
-    "x": 2057,
-    "y": 188,
+    "x": 601,
+    "y": 785,
     "w": 98,
     "h": 89
    },
@@ -1202,8 +1202,8 @@
   },
   "graviton_halberdier_hit_00": {
    "frame": {
-    "x": 550,
-    "y": 2,
+    "x": 700,
+    "y": 445,
     "w": 124,
     "h": 118
    },
@@ -1226,8 +1226,8 @@
   },
   "graviton_halberdier_hit_00_team": {
    "frame": {
-    "x": 1031,
-    "y": 318,
+    "x": 287,
+    "y": 1084,
     "w": 97,
     "h": 81
    },
@@ -1250,8 +1250,8 @@
   },
   "graviton_halberdier_hit_01": {
    "frame": {
-    "x": 213,
-    "y": 2,
+    "x": 457,
+    "y": 290,
     "w": 107,
     "h": 136
    },
@@ -1274,8 +1274,8 @@
   },
   "graviton_halberdier_hit_01_team": {
    "frame": {
-    "x": 1657,
-    "y": 203,
+    "x": 706,
+    "y": 875,
     "w": 81,
     "h": 93
    },
@@ -1298,8 +1298,8 @@
   },
   "graviton_halberdier_hit_02": {
    "frame": {
-    "x": 621,
-    "y": 247,
+    "x": 553,
+    "y": 544,
     "w": 124,
     "h": 114
    },
@@ -1322,8 +1322,8 @@
   },
   "graviton_halberdier_hit_02_team": {
    "frame": {
-    "x": 2159,
-    "y": 187,
+    "x": 703,
+    "y": 786,
     "w": 94,
     "h": 85
    },
@@ -1346,8 +1346,8 @@
   },
   "graviton_halberdier_hit_03": {
    "frame": {
-    "x": 1288,
-    "y": 2,
+    "x": 286,
+    "y": 440,
     "w": 131,
     "h": 99
    },
@@ -1370,8 +1370,8 @@
   },
   "graviton_halberdier_hit_03_team": {
    "frame": {
-    "x": 1780,
-    "y": 294,
+    "x": 613,
+    "y": 690,
     "w": 97,
     "h": 91
    },
@@ -1394,8 +1394,8 @@
   },
   "graviton_halberdier_hit_04": {
    "frame": {
-    "x": 1163,
-    "y": 214,
+    "x": 568,
+    "y": 440,
     "w": 128,
     "h": 100
    },
@@ -1418,8 +1418,8 @@
   },
   "graviton_halberdier_hit_04_team": {
    "frame": {
-    "x": 2032,
-    "y": 284,
+    "x": 501,
+    "y": 1074,
     "w": 101,
     "h": 89
    },
@@ -1442,8 +1442,8 @@
   },
   "graviton_halberdier_die_00": {
    "frame": {
-    "x": 1546,
-    "y": 103,
+    "x": 2,
+    "y": 240,
     "w": 149,
     "h": 96
    },
@@ -1466,8 +1466,8 @@
   },
   "graviton_halberdier_die_00_team": {
    "frame": {
-    "x": 895,
-    "y": 330,
+    "x": 244,
+    "y": 798,
     "w": 119,
     "h": 70
    },
@@ -1490,8 +1490,8 @@
   },
   "graviton_halberdier_die_01": {
    "frame": {
-    "x": 1427,
-    "y": 308,
+    "x": 590,
+    "y": 138,
     "w": 149,
     "h": 94
    },
@@ -1514,8 +1514,8 @@
   },
   "graviton_halberdier_die_01_team": {
    "frame": {
-    "x": 2273,
-    "y": 2,
+    "x": 2,
+    "y": 706,
     "w": 121,
     "h": 67
    },
@@ -1538,8 +1538,8 @@
   },
   "graviton_halberdier_die_02": {
    "frame": {
-    "x": 2197,
-    "y": 93,
+    "x": 643,
+    "y": 56,
     "w": 153,
     "h": 78
    },
@@ -1562,8 +1562,8 @@
   },
   "graviton_halberdier_die_02_team": {
    "frame": {
-    "x": 2257,
-    "y": 210,
+    "x": 681,
+    "y": 567,
     "w": 123,
     "h": 60
    },
@@ -1586,7 +1586,7 @@
   },
   "graviton_halberdier_die_03": {
    "frame": {
-    "x": 2398,
+    "x": 482,
     "y": 2,
     "w": 157,
     "h": 65
@@ -1610,8 +1610,8 @@
   },
   "graviton_halberdier_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 339,
+    "x": 681,
+    "y": 631,
     "w": 123,
     "h": 55
    },
@@ -1634,10 +1634,10 @@
   },
   "graviton_halberdier_die_04": {
    "frame": {
-    "x": 2341,
-    "y": 340,
+    "x": 2,
+    "y": 2,
     "w": 195,
-    "h": 51
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
@@ -1645,7 +1645,7 @@
     "x": 57,
     "y": 165,
     "w": 195,
-    "h": 51
+    "h": 49
    },
    "sourceSize": {
     "w": 342,
@@ -1658,8 +1658,8 @@
   },
   "graviton_halberdier_die_04_team": {
    "frame": {
-    "x": 2374,
-    "y": 274,
+    "x": 643,
+    "y": 2,
     "w": 157,
     "h": 50
    },
@@ -1682,8 +1682,8 @@
   },
   "graviton_halberdier_die_05": {
    "frame": {
-    "x": 2217,
-    "y": 276,
+    "x": 482,
+    "y": 71,
     "w": 153,
     "h": 60
    },
@@ -1706,8 +1706,8 @@
   },
   "graviton_halberdier_die_05_team": {
    "frame": {
-    "x": 2217,
-    "y": 340,
+    "x": 2,
+    "y": 777,
     "w": 120,
     "h": 55
    },
@@ -1730,8 +1730,8 @@
   },
   "graviton_halberdier_die_06": {
    "frame": {
-    "x": 2354,
-    "y": 143,
+    "x": 201,
+    "y": 2,
     "w": 174,
     "h": 63
    },
@@ -1754,8 +1754,8 @@
   },
   "graviton_halberdier_die_06_team": {
    "frame": {
-    "x": 2384,
-    "y": 210,
+    "x": 2,
+    "y": 340,
     "w": 142,
     "h": 48
    },
@@ -1778,8 +1778,8 @@
   },
   "graviton_halberdier_die_07": {
    "frame": {
-    "x": 2354,
-    "y": 73,
+    "x": 2,
+    "y": 55,
     "w": 166,
     "h": 66
    },
@@ -1802,8 +1802,8 @@
   },
   "graviton_halberdier_die_07_team": {
    "frame": {
-    "x": 749,
-    "y": 355,
+    "x": 297,
+    "y": 293,
     "w": 136,
     "h": 44
    },
@@ -1826,8 +1826,8 @@
   },
   "graviton_halberdier_ready_00": {
    "frame": {
-    "x": 1558,
-    "y": 2,
+    "x": 590,
+    "y": 236,
     "w": 139,
     "h": 96
    },
@@ -1850,8 +1850,8 @@
   },
   "graviton_halberdier_ready_00_team": {
    "frame": {
-    "x": 2087,
-    "y": 95,
+    "x": 177,
+    "y": 1056,
     "w": 106,
     "h": 88
    },
@@ -1874,8 +1874,8 @@
   },
   "graviton_halberdier_ready_01": {
    "frame": {
-    "x": 1168,
-    "y": 106,
+    "x": 148,
+    "y": 390,
     "w": 134,
     "h": 99
    },
@@ -1898,8 +1898,8 @@
   },
   "graviton_halberdier_ready_01_team": {
    "frame": {
-    "x": 1295,
-    "y": 312,
+    "x": 287,
+    "y": 990,
     "w": 104,
     "h": 90
    },
@@ -1922,8 +1922,8 @@
   },
   "graviton_halberdier_ready_02": {
    "frame": {
-    "x": 1031,
-    "y": 109,
+    "x": 2,
+    "y": 392,
     "w": 133,
     "h": 101
    },
@@ -1946,8 +1946,8 @@
   },
   "graviton_halberdier_ready_02_team": {
    "frame": {
-    "x": 1699,
-    "y": 102,
+    "x": 395,
+    "y": 978,
     "w": 103,
     "h": 92
    },
@@ -2095,8 +2095,8 @@
   "image": "graviton_halberdier.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 404
+   "w": 896,
+   "h": 1168
   },
   "scale": "1.5",
   "ageborn": {

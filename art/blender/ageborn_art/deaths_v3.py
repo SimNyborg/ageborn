@@ -261,7 +261,9 @@ def prop_fall(name, tempo, detach, start, v0, floor_z, **kw):
     return M.prop_fall(name, tempo, detach, start, v0, floor_z, seq=seq(name), **kw)
 
 
-def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, overlays=None, stars_lu=None, tempo=None, over=None):
-    """The `die` Clip on one of these paths (8 unique poses, the path's sequence and strobe measure)."""
+def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, overlays=None, stars_lu=None, tempo=None, over=None,
+             fall_from=None):
+    """The `die` Clip on one of these paths (8 unique poses, the path's sequence and strobe measure). `fall_from`
+    (opt-in) writes the step the body starts to fall (moves.die_meta_v2)."""
     return M.die_clip(poses, name, slug, height_lu, land_x_lu=land_x_lu, path=path(name, over), overlays=overlays,
-                      stars_lu=stars_lu, seq=seq(name), tempo=tempo)
+                      stars_lu=stars_lu, seq=seq(name), tempo=tempo, fall_from=fall_from)

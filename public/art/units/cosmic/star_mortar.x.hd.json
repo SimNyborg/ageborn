@@ -2,18 +2,18 @@
  "frames": {
   "star_mortar_attack_b_01": {
    "frame": {
-    "x": 389,
+    "x": 658,
     "y": 2,
     "w": 117,
-    "h": 160
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 187,
-    "y": 262,
+    "y": 258,
     "w": 117,
-    "h": 160
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -26,8 +26,8 @@
   },
   "star_mortar_attack_b_01_team": {
    "frame": {
-    "x": 349,
-    "y": 183,
+    "x": 779,
+    "y": 159,
     "w": 95,
     "h": 150
    },
@@ -50,18 +50,18 @@
   },
   "star_mortar_attack_b_02": {
    "frame": {
-    "x": 448,
-    "y": 183,
+    "x": 904,
+    "y": 2,
     "w": 113,
-    "h": 147
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 189,
-    "y": 278,
+    "y": 272,
     "w": 113,
-    "h": 147
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -74,8 +74,8 @@
   },
   "star_mortar_attack_b_02_team": {
    "frame": {
-    "x": 315,
-    "y": 343,
+    "x": 465,
+    "y": 170,
     "w": 102,
     "h": 134
    },
@@ -98,8 +98,8 @@
   },
   "star_mortar_attack_b_03": {
    "frame": {
-    "x": 131,
-    "y": 183,
+    "x": 779,
+    "y": 2,
     "w": 121,
     "h": 152
    },
@@ -122,8 +122,8 @@
   },
   "star_mortar_attack_b_03_team": {
    "frame": {
-    "x": 99,
-    "y": 343,
+    "x": 249,
+    "y": 175,
     "w": 104,
     "h": 134
    },
@@ -146,8 +146,8 @@
   },
   "star_mortar_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 183,
+    "x": 529,
+    "y": 2,
     "w": 125,
     "h": 156
    },
@@ -170,17 +170,17 @@
   },
   "star_mortar_attack_b_04_team": {
    "frame": {
-    "x": 527,
-    "y": 343,
-    "w": 104,
+    "x": 140,
+    "y": 175,
+    "w": 105,
     "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 202,
     "y": 269,
-    "w": 104,
+    "w": 105,
     "h": 133
    },
    "sourceSize": {
@@ -194,7 +194,7 @@
   },
   "star_mortar_attack_b_05": {
    "frame": {
-    "x": 510,
+    "x": 399,
     "y": 2,
     "w": 126,
     "h": 158
@@ -218,8 +218,8 @@
   },
   "star_mortar_attack_b_05_team": {
    "frame": {
-    "x": 207,
-    "y": 343,
+    "x": 357,
+    "y": 173,
     "w": 104,
     "h": 134
    },
@@ -242,7 +242,7 @@
   },
   "star_mortar_attack_b_06": {
    "frame": {
-    "x": 130,
+    "x": 140,
     "y": 2,
     "w": 130,
     "h": 169
@@ -266,8 +266,8 @@
   },
   "star_mortar_attack_b_06_team": {
    "frame": {
-    "x": 421,
-    "y": 343,
+    "x": 571,
+    "y": 170,
     "w": 102,
     "h": 134
    },
@@ -292,15 +292,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 124,
+    "w": 134,
     "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 165,
     "y": 250,
-    "w": 124,
+    "w": 134,
     "h": 177
    },
    "sourceSize": {
@@ -314,8 +314,8 @@
   },
   "star_mortar_attack_b_07_team": {
    "frame": {
-    "x": 2,
-    "y": 343,
+    "x": 677,
+    "y": 170,
     "w": 93,
     "h": 139
    },
@@ -338,7 +338,7 @@
   },
   "star_mortar_attack_b_08": {
    "frame": {
-    "x": 264,
+    "x": 274,
     "y": 2,
     "w": 121,
     "h": 167
@@ -362,8 +362,8 @@
   },
   "star_mortar_attack_b_08_team": {
    "frame": {
-    "x": 256,
-    "y": 183,
+    "x": 878,
+    "y": 159,
     "w": 89,
     "h": 151
    },
@@ -419,15 +419,15 @@
   "image": "star_mortar.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 640,
-   "h": 484
+   "w": 1024,
+   "h": 312
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.star_mortar",
    "name": "Star Mortar",
    "heightLu": 70,
-   "widthLu": 45.9,
+   "widthLu": 39.4,
    "pxPerLu": 2.46,
    "feetPx": [
     244,

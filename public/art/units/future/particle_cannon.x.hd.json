@@ -1337,7 +1337,7 @@
    "visualId": "unit.particle_cannon",
    "name": "Particle Cannon",
    "heightLu": 92,
-   "widthLu": 84.1,
+   "widthLu": 85.0,
    "pxPerLu": 2.46,
    "feetPx": [
     374,

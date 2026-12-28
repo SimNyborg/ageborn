@@ -1637,7 +1637,7 @@
     "x": 3651,
     "y": 560,
     "w": 389,
-    "h": 101
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
@@ -1645,7 +1645,7 @@
     "x": 115,
     "y": 330,
     "w": 389,
-    "h": 101
+    "h": 98
    },
    "sourceSize": {
     "w": 684,
@@ -1659,7 +1659,7 @@
   "graviton_halberdier_die_04_team": {
    "frame": {
     "x": 3741,
-    "y": 665,
+    "y": 662,
     "w": 313,
     "h": 98
    },
@@ -1755,7 +1755,7 @@
   "graviton_halberdier_die_06_team": {
    "frame": {
     "x": 3741,
-    "y": 767,
+    "y": 764,
     "w": 282,
     "h": 96
    },
@@ -1803,7 +1803,7 @@
   "graviton_halberdier_die_07_team": {
    "frame": {
     "x": 3550,
-    "y": 867,
+    "y": 864,
     "w": 270,
     "h": 87
    },

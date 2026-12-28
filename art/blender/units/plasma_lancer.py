@@ -10,7 +10,9 @@ magenta emitter collar and a long crackling mint spear blade.
 "A viewer expects a pikeman of the future: spear thrusts with reach, braced against big machines."
 
 Animation (ANIM_SPEC G1 march jog at card 70 x 1.25 = 87.5 lu/s, appendix B spear):
-  idle      the lance held upright like a guard, the tip crackles, a blink
+  idle      moves.idle_v3 (item 57 C4): two breaths, the lance upright like a guard; he rolls the shaft and the
+            tip crackles, a blink
+  ready     item 57 C6: braced low behind the levelled lance, bobbing
   walk      C8 march (G2, no flight) with the lance sloped back at 45 degrees
   attack    LUNGE THRUST: draws the lance back level at the hip, turned away (the held extreme), then a
             long straight lunge, the blade level at the target (a streak, sparks)
@@ -18,14 +20,16 @@ Animation (ANIM_SPEC G1 march jog at card 70 x 1.25 = 87.5 lu/s, appendix B spea
             extreme), then driven down at 30 degrees into the target (an overhead hit)
   attack_c  BRACE AND RISE: drops low with the butt near the ground and the point raised (the held
             extreme), then a rising thrust from the crouch (a rising hit)
-  hit       armoured: a dip, the helmet clanks, eyes > <
-  die       D2 plank topple onto the back, the blade powers down, X eyes
+  hit       moves.hit_v2 light (item 57 C3): knocked back and down, eyes > <
+  die       D1 v2 trip (item 57 C1, C10): stumbles on and dives onto his front, the lance out ahead, the blade
+            powers down, X eyes
 """
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -133,12 +137,29 @@ STANCE = merge(arms((7.0, 25.0), 84.0, (9.0, 33.0)), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two uneven breaths with the lance upright like a guard, the blade riding the breath
+    # a beat late; on the second he rolls the shaft in his fist and the tip crackles (keys 4-5)
+    roll = [0.0, 0.0, 0.0, 0.3, 1.0, 0.4][f]
+
     def extra(ctx):
-        return arms((7.0, 25.0 + 0.6 * ctx["lag"]), 84.0 + 2 * ctx["lag"], (9.0, 33.0 + 0.6 * ctx["lag"]))
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, blink=4, face_blink=KF.glyph("g_blink"))
-    if f in (2, 5):
+        return arms((7.0, 25.0 + 0.6 * ctx["lag"]), 84.0 + 2 * ctx["lag"] - 6 * roll, (9.0, 33.0 + 0.6 * ctx["lag"]))
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
         pose["crackle"] = {"show": True}
-    return KI.ground_feet(RIG, pose, LEGS)
+    return pose
+
+
+def _ready(f):
+    # item 57 C6: braced low behind the lance, the blade level at the foe's chest, bobbing on the balls of his feet;
+    # the point dips and lifts a beat against the body, the blade crackling on the rise
+    def extra(ctx):
+        return arms((12.0 + 1.5 * ctx["rock"], 26.0 + 1.2 * ctx["lift"]), 8.0 + 4 * ctx["lift"], (6.0, 30.0))
+    stance = merge({"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                    "thigh_l": {"r": -14}, "shin_l": {"r": -8}, "hips": {"z": -2.5}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.4, rock=1.2, extra=extra)
+    if f == 2:
+        pose["crackle"] = {"show": True}
+    return pose
 
 
 SPEED = 87.5
@@ -215,31 +236,53 @@ THRUST = {"kind": "streak", "joint": "lance", "point": TIP, "color": W.MINT, "wi
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down in the armour, the helmet snapping back, the lance tip kicking up
     def recoil(a):
         up = max(a, 0)
-        return merge(arms((7.0 - 2 * up, 25.0 + 2 * up), 84.0 + 10 * a, (9.0, 33.0 + 3 * up)),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    return K.hit_armoured(k, {"torso": {"r": -2.0}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                          face_back=KF.glyph("g_angry"), helm="head", clank=1.6)
+        return arms((7.0 - 2 * up, 25.0 + 2 * up), 84.0 + 10 * a, (9.0, 33.0 + 3 * up))
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): D1 v2 "trip", the age's only fall toward the foe. Struck in his lunge, he stumbles a step on, the
+# toe catches and he dives flat onto his front with the lance driven out ahead of him; the blade powers down on the
+# contact and shrinks to a stub as he lies
+DIE_NAME = "d1.trip"
+DIE_CZ, DIE_LIE = 29.0, 11.0
+DIE_DZ = [-0.2, 0.2, 0.0, 0.0, -0.6, 5.6, 6.2, 8.5]      # settles each pose on the ground (measured)
+CONTACT = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+LANCE_R = [0.0, 0.0, 0.0, -30.0, -80.0, -96.0, -96.0, -94.0]   # the lance turned in his fist to lie along the ground
+BLADE_SZ = [1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.8, 0.75]
+LANCE_RZ = [0.0, 0.0, 0.0, 15.0, 30.0, 62.0, 66.0, 66.0]   # it swings round toward the viewer as it lands (also keeps
+# the lying frames inside the sheet's +2%: flat out ahead of him the lance made the frames 3.6% wider)
 
 
 def _die(k):
-    pose = W.die_d2(k, STANCE)
-    if k >= 4:
-        pose.setdefault("lance", {})["sz"] = [1, 1, 1, 1, 0.9, 0.8, 0.75, 0.75, 0.75, 0.75][k]
-    return pose
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}}
+        out["lance"] = {"r": LANCE_R[kk], "rz": LANCE_RZ[kk]}
+        if kk >= CONTACT:
+            out["lance"]["sz"] = BLADE_SZ[kk]
+        return out
+    return K2.die_d1v2(k, "trip", {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU)
+    ov = {CONTACT: [M.ground_dust(land, size_lu=9.0, seed=74, puffs=3, spread=1.3, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         FW.melee_clip("attack", _a_pose, THRUST, W.impact_fx("lance", TIP, 161, a0=-70.0, ground_x=40.0)),
         FW.melee_clip("attack_b", _b_pose, THRUST, W.impact_fx("lance", TIP, 162, a0=-120.0, ground_x=40.0), rr),
         FW.melee_clip("attack_c", _c_pose, THRUST, W.impact_fx("lance", TIP, 163, a0=-20.0, ground_x=36.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

@@ -13,7 +13,8 @@ gear-shaped guard. The visor's mint eyes act (angry on the wind-up, slits on the
 hit, spirals and X when it dies); mint light seams run down the thighs.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    the clock ticks, the halo turns, the hull breathes, a blink
+  idle    item 57 C4 (large table): the clock ticks, the halo turns, two slow breaths of the hull
+  ready   item 57 C6: sunk in its stance, the blade arm low and level, swaying, the clock racing
   walk    walk v3 heavy clank at ground speed (ANIM_SPEC G3, 43.75 lu/s, 12 frames in 1560 ms): legs
           by IK with planted boots lifted 13 lu, a hard contact (the torso jolts, a shoulder drops,
           the visor squints, a vent puff), a deep down, a slow passing, arms swinging a beat late
@@ -25,7 +26,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           held extreme, the clock hands at twelve), then chops it straight down in front
   attack_c  THRUST: sinks into a wide crouch, the blade drawn back level at its hip and the free arm
           out behind (the held extreme), then drives a long straight thrust through the front
-  hit     mech: a hard jolt, sparks on the chest, a vent puff
+  hit     item 57 C3 (heavy table): the blow lands a step late, sparks on the chest, a vent puff
   die     D6 fall-apart: the clock hands spin wild, the halo drops off behind, the knees buckle
           onto the ground and it topples forward with a smoke puff, spiral then X eyes
 """
@@ -585,16 +586,29 @@ REST = arms(-80, -35, 55, -75, -30)
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    pose = merge(stand(1.6 * c), REST, clock(f), {
-        "torso": {"r": 1.0 * c}, "head": {"r": -1.5 * lag},
+    # item 57 C4 (the large idle table's two slow, uneven breaths, moves.IDLE_V3_KEYS): the hull sinks and rises on
+    # its legs, the torso leans toward the weight key, the head and the blade arm follow a beat late; on the second
+    # breath the pendulum swings and the halo steps round
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    pose = merge(stand(-1.8 * c, dx=0.8 * sh), REST, clock(f), {
+        "torso": {"r": 1.0 * c - 1.4 * sh}, "head": {"r": -1.5 * lag + 0.8 * sh},
         "arm_r": {"r": 2.0 * lag}, "hand_r": {"r": -2.5 * lag}, "arm_l": {"r": 2.0 * lag},
         "halo": {"rx": 0.0, "r": 5.0 * f},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
+
+
+def _ready(f):
+    # item 57 C6: sunk into its stance with the blade arm cocked low and level at the foe, the free fist up; it
+    # sways its weight between the feet, the clock hands ticking faster, the blade dipping and lifting a beat late
+    def extra(ctx):
+        return merge(arms(-70 + 4 * ctx["lift"], -40 + 6 * ctx["lift"], 20 + 6 * ctx["lift"], -50, -60),
+                     clock(f, fast=40 * f), stand(-4.0 - 1.5 * ctx["down"], dx=1.2 * ctx["rock"], spread=3.0))
+    stance = merge({"torso": {"r": -8}, "head": {"r": 6}}, KF.glyph("g_angry"))
+    return M.ready_v1(f, stance, bob=0.0, rock=0.0, extra=extra)
 
 
 # -- walk (ANIM_SPEC G3): ground speed 35 x 1.25 = 43.75 lu/s, 12 frames in 1560 ms (130 ms each: a
@@ -781,22 +795,24 @@ def _attack_c():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (the hit table's amounts: the blow lands a step late, a slow settle, no stretch)
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k] * h["gain"]
     pose = merge(stand(-2.0 * max(a, 0)), REST, clock(0, fast=-20 * a), KF.hit_mech(k, (0, 0, 100), scale=1.4), {
         "torso": {"r": 7 * a}, "head": {"r": 8 * a},
         "arm_r": {"r": 10 * a}, "arm_l": {"r": 14 * a},
         "hit_spark": {"show": k <= 1},
         "vent": {"show": k in (2, 3), "s": 0.8},
     })
-    return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
+    return merge(pose, KF.glyph("g_hurt" if k <= 2 else "eyes"))
 
 
 # D6 fall-apart: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY). It sputters (the clock
 # hands spin wild), the halo drops off behind, the knees buckle onto the ground, then it topples
 # forward onto its blade arm with a smoke puff.
-D_BOB = [-2.0, -8.0, -18.0, -30.0, -38.0, -44.0, -42.0, -45.0]
+D_BOB = [-2.0, -8.0, -18.0, -30.0, -30.0, -27.5, -27.5, -27.0]   # item 57: the kneel stops on the knees (was -38 to -45: the shins went 9-18 lu into the ground)
 D_DX = [-3.0, -4.0, -2.0, 1.0, 4.0, 8.0, 8.0, 8.0]
-D_TR = [10.0, 4.0, -6.0, -16.0, -30.0, -48.0, -44.0, -50.0]
+D_TR = [10.0, 4.0, -6.0, -16.0, -34.0, -58.0, -54.0, -60.0]   # push 21: folds deeper over the knees (the raised kneel)
 HALO_PATH = [(0, 0, 0), (0, 0, 20), (-6, -10, 60), (-14, -40, 100), (-22, -80, 140), (-26, -92, 160),
              (-27, -90, 162), (-27, -93, 164)]
 
@@ -814,21 +830,43 @@ def _die(k):
         "sparks": {"show": k in (0, 2)},
         "hit_spark": {"show": k in (0, 3)},
         "vent": {"show": k in (1, 2), "s": 1.0},
-        "smoke": {"show": k in (5, 6, 7), "s": [1, 1, 1, 1, 1, 0.8, 1.1, 1.25][k], "z": [0, 0, 0, 0, 0, 0, 4, 8][k]},
+        # (push 21: the kneel now stops on the knees, 15 lu higher than the old sunk shins; the puff rises less so
+        # the frames stay inside the sheet's +2%)
+        "smoke": {"show": k in (5, 6, 7), "s": [1, 1, 1, 1, 1, 0.8, 0.9, 0.95][k], "z": [0, 0, 0, 0, 0, 0, 1, 2][k]},
     })
     g = ["g_wide", "g_hurt", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
     return merge(pose, KF.glyph(g))
 
 
+# item 57: the fall-apart is kept (the audit's keep list); it gains its contact (the knees strike the ground on step 4,
+# unique pose 3), so the runtime's landing beat and dust poof land with the body, and a soft dust heap there
+DIE_CONTACT_STEP = 4
+DIE_CONTACT_POSE = M.DIE_SEQ_HEAVY[DIE_CONTACT_STEP]
+DIE_LAND_X = 14.0
+
+
+def _die_meta():
+    m = M.die_meta(HEIGHT_LU, heavy=True)
+    at = sum(M.DIE_MS_HEAVY[:DIE_CONTACT_STEP])
+    m["contactStep"] = DIE_CONTACT_STEP
+    m["groundAtMs"] = at
+    m["fx"] = [dict(f, atMs=at, offsetLu=[DIE_LAND_X, round(HEIGHT_LU * 0.14, 1)]) if f["id"] == "fx.dust_poof" else f
+               for f in m["fx"]]
+    return m
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [M.IDLE_MS_HEAVY] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "heavy"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+               overlays={DIE_CONTACT_POSE: [M.ground_dust(DIE_LAND_X, size_lu=18.0, seed=81, puffs=4, spread=1.5,
+                                                          soft=True)]},
+               extra=_die_meta()),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=1230, attack_impact_at=0.4634))

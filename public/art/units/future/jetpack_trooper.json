@@ -2,152 +2,8 @@
  "frames": {
   "jetpack_trooper_idle_00": {
    "frame": {
-    "x": 883,
-    "y": 2,
-    "w": 96,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 117,
-    "y": 100,
-    "w": 96,
-    "h": 92
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_00_team": {
-   "frame": {
-    "x": 962,
-    "y": 196,
-    "w": 57,
-    "h": 85
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 116,
-    "y": 96,
-    "w": 57,
-    "h": 85
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_01": {
-   "frame": {
-    "x": 702,
-    "y": 100,
-    "w": 96,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 117,
-    "y": 101,
-    "w": 96,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_01_team": {
-   "frame": {
-    "x": 518,
-    "y": 196,
-    "w": 58,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 115,
-    "y": 97,
-    "w": 58,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_02": {
-   "frame": {
-    "x": 2,
-    "y": 100,
-    "w": 96,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 117,
-    "y": 102,
-    "w": 96,
-    "h": 92
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_02_team": {
-   "frame": {
-    "x": 580,
-    "y": 196,
-    "w": 57,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 116,
+    "x": 298,
     "y": 98,
-    "w": 57,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5365,
-    "y": 0.79508
-   }
-  },
-  "jetpack_trooper_idle_03": {
-   "frame": {
-    "x": 102,
-    "y": 100,
     "w": 96,
     "h": 92
    },
@@ -168,12 +24,12 @@
     "y": 0.79508
    }
   },
-  "jetpack_trooper_idle_03_team": {
+  "jetpack_trooper_idle_00_team": {
    "frame": {
-    "x": 2,
-    "y": 289,
+    "x": 915,
+    "y": 2,
     "w": 57,
-    "h": 85
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +37,151 @@
     "x": 116,
     "y": 99,
     "w": 57,
-    "h": 85
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_01": {
+   "frame": {
+    "x": 508,
+    "y": 2,
+    "w": 95,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 101,
+    "w": 95,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_01_team": {
+   "frame": {
+    "x": 976,
+    "y": 2,
+    "w": 57,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 115,
+    "y": 97,
+    "w": 57,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_02": {
+   "frame": {
+    "x": 308,
+    "y": 2,
+    "w": 96,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 100,
+    "w": 96,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_02_team": {
+   "frame": {
+    "x": 1002,
+    "y": 92,
+    "w": 57,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 116,
+    "y": 96,
+    "w": 57,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_03": {
+   "frame": {
+    "x": 398,
+    "y": 98,
+    "w": 96,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 102,
+    "w": 96,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 274,
+    "h": 244
+   },
+   "anchor": {
+    "x": 0.5365,
+    "y": 0.79508
+   }
+  },
+  "jetpack_trooper_idle_03_team": {
+   "frame": {
+    "x": 1037,
+    "y": 2,
+    "w": 56,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 98,
+    "w": 56,
+    "h": 86
    },
    "sourceSize": {
     "w": 274,
@@ -194,18 +194,18 @@
   },
   "jetpack_trooper_idle_04": {
    "frame": {
-    "x": 268,
-    "y": 2,
+    "x": 703,
+    "y": 97,
     "w": 96,
-    "h": 93
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 102,
+    "y": 100,
     "w": 96,
-    "h": 93
+    "h": 91
    },
    "sourceSize": {
     "w": 274,
@@ -218,18 +218,18 @@
   },
   "jetpack_trooper_idle_04_team": {
    "frame": {
-    "x": 641,
-    "y": 196,
+    "x": 1201,
+    "y": 2,
     "w": 57,
-    "h": 86
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 116,
-    "y": 99,
+    "y": 96,
     "w": 57,
-    "h": 86
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -242,8 +242,8 @@
   },
   "jetpack_trooper_idle_05": {
    "frame": {
-    "x": 202,
-    "y": 100,
+    "x": 408,
+    "y": 2,
     "w": 96,
     "h": 92
    },
@@ -251,7 +251,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 101,
+    "y": 103,
     "w": 96,
     "h": 92
    },
@@ -266,18 +266,18 @@
   },
   "jetpack_trooper_idle_05_team": {
    "frame": {
-    "x": 63,
-    "y": 289,
-    "w": 57,
-    "h": 85
+    "x": 1063,
+    "y": 92,
+    "w": 56,
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 97,
-    "w": 57,
-    "h": 85
+    "x": 117,
+    "y": 99,
+    "w": 56,
+    "h": 86
    },
    "sourceSize": {
     "w": 274,
@@ -290,8 +290,8 @@
   },
   "jetpack_trooper_walk_00": {
    "frame": {
-    "x": 185,
-    "y": 289,
+    "x": 1308,
+    "y": 90,
     "w": 89,
     "h": 84
    },
@@ -314,8 +314,8 @@
   },
   "jetpack_trooper_walk_00_team": {
    "frame": {
-    "x": 140,
-    "y": 465,
+    "x": 1734,
+    "y": 2,
     "w": 64,
     "h": 81
    },
@@ -338,8 +338,8 @@
   },
   "jetpack_trooper_walk_01": {
    "frame": {
-    "x": 788,
-    "y": 289,
+    "x": 1432,
+    "y": 178,
     "w": 89,
     "h": 83
    },
@@ -362,9 +362,9 @@
   },
   "jetpack_trooper_walk_01_team": {
    "frame": {
-    "x": 531,
-    "y": 378,
-    "w": 66,
+    "x": 1216,
+    "y": 180,
+    "w": 64,
     "h": 82
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 115,
     "y": 101,
-    "w": 66,
+    "w": 64,
     "h": 82
    },
    "sourceSize": {
@@ -386,8 +386,8 @@
   },
   "jetpack_trooper_walk_02": {
    "frame": {
-    "x": 881,
-    "y": 289,
+    "x": 1463,
+    "y": 90,
     "w": 89,
     "h": 83
    },
@@ -410,9 +410,9 @@
   },
   "jetpack_trooper_walk_02_team": {
    "frame": {
-    "x": 891,
-    "y": 378,
-    "w": 65,
+    "x": 1787,
+    "y": 172,
+    "w": 63,
     "h": 81
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 116,
     "y": 101,
-    "w": 65,
+    "w": 63,
     "h": 81
    },
    "sourceSize": {
@@ -434,8 +434,8 @@
   },
   "jetpack_trooper_walk_03": {
    "frame": {
-    "x": 438,
-    "y": 378,
+    "x": 1123,
+    "y": 180,
     "w": 89,
     "h": 82
    },
@@ -458,9 +458,9 @@
   },
   "jetpack_trooper_walk_03_team": {
    "frame": {
-    "x": 601,
-    "y": 378,
-    "w": 66,
+    "x": 1622,
+    "y": 89,
+    "w": 64,
     "h": 82
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 115,
     "y": 101,
-    "w": 66,
+    "w": 64,
     "h": 82
    },
    "sourceSize": {
@@ -482,8 +482,8 @@
   },
   "jetpack_trooper_walk_04": {
    "frame": {
-    "x": 278,
-    "y": 289,
+    "x": 1367,
+    "y": 2,
     "w": 89,
     "h": 84
    },
@@ -506,8 +506,8 @@
   },
   "jetpack_trooper_walk_04_team": {
    "frame": {
-    "x": 208,
-    "y": 465,
+    "x": 1783,
+    "y": 87,
     "w": 64,
     "h": 81
    },
@@ -530,8 +530,8 @@
   },
   "jetpack_trooper_walk_05": {
    "frame": {
-    "x": 728,
-    "y": 378,
+    "x": 1690,
+    "y": 88,
     "w": 89,
     "h": 81
    },
@@ -554,9 +554,9 @@
   },
   "jetpack_trooper_walk_05_team": {
    "frame": {
-    "x": 2,
-    "y": 465,
-    "w": 65,
+    "x": 1851,
+    "y": 87,
+    "w": 63,
     "h": 81
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 116,
     "y": 103,
-    "w": 65,
+    "w": 63,
     "h": 81
    },
    "sourceSize": {
@@ -578,8 +578,8 @@
   },
   "jetpack_trooper_walk_06": {
    "frame": {
-    "x": 2,
-    "y": 378,
+    "x": 1522,
+    "y": 2,
     "w": 89,
     "h": 83
    },
@@ -602,9 +602,9 @@
   },
   "jetpack_trooper_walk_06_team": {
    "frame": {
-    "x": 821,
-    "y": 378,
-    "w": 66,
+    "x": 1802,
+    "y": 2,
+    "w": 64,
     "h": 81
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 115,
     "y": 103,
-    "w": 66,
+    "w": 64,
     "h": 81
    },
    "sourceSize": {
@@ -626,8 +626,8 @@
   },
   "jetpack_trooper_walk_07": {
    "frame": {
-    "x": 95,
-    "y": 378,
+    "x": 1525,
+    "y": 177,
     "w": 89,
     "h": 83
    },
@@ -650,9 +650,9 @@
   },
   "jetpack_trooper_walk_07_team": {
    "frame": {
-    "x": 71,
-    "y": 465,
-    "w": 65,
+    "x": 1870,
+    "y": 2,
+    "w": 63,
     "h": 81
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 116,
     "y": 103,
-    "w": 65,
+    "w": 63,
     "h": 81
    },
    "sourceSize": {
@@ -674,8 +674,8 @@
   },
   "jetpack_trooper_attack_00": {
    "frame": {
-    "x": 782,
-    "y": 2,
+    "x": 197,
+    "y": 98,
     "w": 97,
     "h": 92
    },
@@ -698,8 +698,8 @@
   },
   "jetpack_trooper_attack_00_team": {
    "frame": {
-    "x": 900,
-    "y": 196,
+    "x": 1123,
+    "y": 91,
     "w": 58,
     "h": 85
    },
@@ -722,8 +722,8 @@
   },
   "jetpack_trooper_attack_01": {
    "frame": {
-    "x": 802,
-    "y": 100,
+    "x": 709,
+    "y": 2,
     "w": 96,
     "h": 91
    },
@@ -746,8 +746,8 @@
   },
   "jetpack_trooper_attack_01_team": {
    "frame": {
-    "x": 434,
-    "y": 289,
+    "x": 1308,
+    "y": 178,
     "w": 58,
     "h": 84
    },
@@ -770,7 +770,7 @@
   },
   "jetpack_trooper_attack_02": {
    "frame": {
-    "x": 468,
+    "x": 89,
     "y": 2,
     "w": 95,
     "h": 93
@@ -794,8 +794,8 @@
   },
   "jetpack_trooper_attack_02_team": {
    "frame": {
-    "x": 256,
-    "y": 378,
+    "x": 1615,
+    "y": 2,
     "w": 58,
     "h": 83
    },
@@ -818,8 +818,8 @@
   },
   "jetpack_trooper_attack_03": {
    "frame": {
-    "x": 105,
-    "y": 196,
+    "x": 903,
+    "y": 96,
     "w": 95,
     "h": 89
    },
@@ -842,8 +842,8 @@
   },
   "jetpack_trooper_attack_03_team": {
    "frame": {
-    "x": 496,
-    "y": 289,
+    "x": 1370,
+    "y": 178,
     "w": 58,
     "h": 84
    },
@@ -866,7 +866,7 @@
   },
   "jetpack_trooper_attack_04": {
    "frame": {
-    "x": 662,
+    "x": 188,
     "y": 2,
     "w": 116,
     "h": 92
@@ -890,8 +890,8 @@
   },
   "jetpack_trooper_attack_04_team": {
    "frame": {
-    "x": 558,
-    "y": 289,
+    "x": 1401,
+    "y": 90,
     "w": 58,
     "h": 84
    },
@@ -914,7 +914,7 @@
   },
   "jetpack_trooper_attack_05": {
    "frame": {
-    "x": 181,
+    "x": 2,
     "y": 2,
     "w": 83,
     "h": 94
@@ -938,8 +938,8 @@
   },
   "jetpack_trooper_attack_05_team": {
    "frame": {
-    "x": 671,
-    "y": 378,
+    "x": 1677,
+    "y": 2,
     "w": 53,
     "h": 82
    },
@@ -962,8 +962,8 @@
   },
   "jetpack_trooper_attack_06": {
    "frame": {
-    "x": 567,
-    "y": 2,
+    "x": 102,
+    "y": 99,
     "w": 91,
     "h": 93
    },
@@ -986,8 +986,8 @@
   },
   "jetpack_trooper_attack_06_team": {
    "frame": {
-    "x": 380,
-    "y": 378,
+    "x": 1618,
+    "y": 176,
     "w": 54,
     "h": 83
    },
@@ -1010,8 +1010,8 @@
   },
   "jetpack_trooper_attack_07": {
    "frame": {
-    "x": 368,
-    "y": 2,
+    "x": 2,
+    "y": 100,
     "w": 96,
     "h": 93
    },
@@ -1034,8 +1034,8 @@
   },
   "jetpack_trooper_attack_07_team": {
    "frame": {
-    "x": 620,
-    "y": 289,
+    "x": 1460,
+    "y": 2,
     "w": 58,
     "h": 84
    },
@@ -1058,18 +1058,18 @@
   },
   "jetpack_trooper_hit_00": {
    "frame": {
-    "x": 902,
-    "y": 100,
-    "w": 97,
-    "h": 90
+    "x": 1676,
+    "y": 175,
+    "w": 107,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 104,
-    "w": 97,
-    "h": 90
+    "x": 107,
+    "y": 109,
+    "w": 107,
+    "h": 81
    },
    "sourceSize": {
     "w": 274,
@@ -1082,18 +1082,18 @@
   },
   "jetpack_trooper_hit_00_team": {
    "frame": {
-    "x": 276,
-    "y": 465,
-    "w": 59,
-    "h": 81
+    "x": 703,
+    "y": 192,
+    "w": 64,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 100,
-    "w": 59,
-    "h": 81
+    "x": 106,
+    "y": 108,
+    "w": 64,
+    "h": 70
    },
    "sourceSize": {
     "w": 274,
@@ -1106,18 +1106,18 @@
   },
   "jetpack_trooper_hit_01": {
    "frame": {
-    "x": 204,
-    "y": 196,
-    "w": 97,
-    "h": 87
+    "x": 1262,
+    "y": 2,
+    "w": 101,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 106,
-    "w": 97,
-    "h": 87
+    "x": 108,
+    "y": 107,
+    "w": 101,
+    "h": 84
    },
    "sourceSize": {
     "w": 274,
@@ -1130,18 +1130,18 @@
   },
   "jetpack_trooper_hit_01_team": {
    "frame": {
-    "x": 440,
-    "y": 465,
-    "w": 61,
-    "h": 79
+    "x": 1979,
+    "y": 2,
+    "w": 64,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 102,
-    "w": 61,
-    "h": 79
+    "x": 104,
+    "y": 106,
+    "w": 64,
+    "h": 74
    },
    "sourceSize": {
     "w": 274,
@@ -1154,18 +1154,18 @@
   },
   "jetpack_trooper_hit_02": {
    "frame": {
-    "x": 501,
-    "y": 100,
-    "w": 94,
-    "h": 92
+    "x": 803,
+    "y": 97,
+    "w": 96,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 102,
-    "w": 94,
-    "h": 92
+    "x": 116,
+    "y": 103,
+    "w": 96,
+    "h": 91
    },
    "sourceSize": {
     "w": 274,
@@ -1178,18 +1178,18 @@
   },
   "jetpack_trooper_hit_02_team": {
    "frame": {
-    "x": 371,
-    "y": 289,
-    "w": 59,
-    "h": 84
+    "x": 1917,
+    "y": 172,
+    "w": 58,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 113,
     "y": 99,
-    "w": 59,
-    "h": 84
+    "w": 58,
+    "h": 81
    },
    "sourceSize": {
     "w": 274,
@@ -1202,18 +1202,18 @@
   },
   "jetpack_trooper_hit_03": {
    "frame": {
-    "x": 402,
-    "y": 100,
-    "w": 95,
-    "h": 92
+    "x": 607,
+    "y": 2,
+    "w": 98,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 102,
-    "w": 95,
-    "h": 92
+    "x": 116,
+    "y": 103,
+    "w": 98,
+    "h": 91
    },
    "sourceSize": {
     "w": 274,
@@ -1226,18 +1226,18 @@
   },
   "jetpack_trooper_hit_03_team": {
    "frame": {
-    "x": 702,
-    "y": 196,
-    "w": 57,
-    "h": 86
+    "x": 1185,
+    "y": 91,
+    "w": 58,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 98,
-    "w": 57,
-    "h": 86
+    "x": 115,
+    "y": 99,
+    "w": 58,
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -1250,8 +1250,8 @@
   },
   "jetpack_trooper_hit_04": {
    "frame": {
-    "x": 302,
-    "y": 100,
+    "x": 498,
+    "y": 98,
     "w": 96,
     "h": 92
    },
@@ -1274,8 +1274,8 @@
   },
   "jetpack_trooper_hit_04_team": {
    "frame": {
-    "x": 124,
-    "y": 289,
+    "x": 1247,
+    "y": 91,
     "w": 57,
     "h": 85
    },
@@ -1298,18 +1298,18 @@
   },
   "jetpack_trooper_die_00": {
    "frame": {
-    "x": 599,
-    "y": 100,
-    "w": 99,
-    "h": 91
+    "x": 809,
+    "y": 2,
+    "w": 102,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 112,
-    "y": 100,
-    "w": 99,
-    "h": 91
+    "y": 106,
+    "w": 102,
+    "h": 90
    },
    "sourceSize": {
     "w": 274,
@@ -1322,17 +1322,17 @@
   },
   "jetpack_trooper_die_00_team": {
    "frame": {
-    "x": 318,
-    "y": 378,
-    "w": 58,
+    "x": 1556,
+    "y": 89,
+    "w": 62,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 112,
-    "y": 97,
-    "w": 58,
+    "y": 102,
+    "w": 62,
     "h": 83
    },
    "sourceSize": {
@@ -1346,18 +1346,18 @@
   },
   "jetpack_trooper_die_01": {
    "frame": {
-    "x": 339,
-    "y": 465,
-    "w": 97,
-    "h": 80
+    "x": 598,
+    "y": 98,
+    "w": 101,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 109,
-    "w": 97,
-    "h": 80
+    "x": 110,
+    "y": 107,
+    "w": 101,
+    "h": 91
    },
    "sourceSize": {
     "w": 274,
@@ -1370,18 +1370,18 @@
   },
   "jetpack_trooper_die_01_team": {
    "frame": {
-    "x": 505,
-    "y": 465,
-    "w": 71,
-    "h": 78
+    "x": 1854,
+    "y": 172,
+    "w": 59,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 105,
-    "w": 71,
-    "h": 78
+    "x": 112,
+    "y": 103,
+    "w": 59,
+    "h": 81
    },
    "sourceSize": {
     "w": 274,
@@ -1394,18 +1394,18 @@
   },
   "jetpack_trooper_die_02": {
    "frame": {
-    "x": 93,
+    "x": 1097,
     "y": 2,
-    "w": 84,
-    "h": 94
+    "w": 100,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 98,
-    "w": 84,
-    "h": 94
+    "x": 109,
+    "y": 111,
+    "w": 100,
+    "h": 85
    },
    "sourceSize": {
     "w": 274,
@@ -1418,18 +1418,18 @@
   },
   "jetpack_trooper_die_02_team": {
    "frame": {
-    "x": 651,
-    "y": 465,
-    "w": 82,
-    "h": 61
+    "x": 1002,
+    "y": 182,
+    "w": 70,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 130,
-    "w": 82,
-    "h": 61
+    "x": 116,
+    "y": 107,
+    "w": 70,
+    "h": 80
    },
    "sourceSize": {
     "w": 274,
@@ -1442,18 +1442,18 @@
   },
   "jetpack_trooper_die_03": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 87,
-    "h": 94
+    "x": 598,
+    "y": 193,
+    "w": 97,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 100,
-    "w": 87,
-    "h": 94
+    "x": 109,
+    "y": 122,
+    "w": 97,
+    "h": 69
    },
    "sourceSize": {
     "w": 274,
@@ -1466,18 +1466,18 @@
   },
   "jetpack_trooper_die_03_team": {
    "frame": {
-    "x": 737,
-    "y": 465,
-    "w": 87,
-    "h": 58
+    "x": 102,
+    "y": 196,
+    "w": 81,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 140,
-    "w": 87,
-    "h": 58
+    "x": 117,
+    "y": 118,
+    "w": 81,
+    "h": 66
    },
    "sourceSize": {
     "w": 274,
@@ -1490,18 +1490,18 @@
   },
   "jetpack_trooper_die_04": {
    "frame": {
-    "x": 2,
-    "y": 196,
-    "w": 99,
-    "h": 89
+    "x": 397,
+    "y": 194,
+    "w": 92,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 120,
-    "w": 99,
-    "h": 89
+    "x": 113,
+    "y": 131,
+    "w": 92,
+    "h": 66
    },
    "sourceSize": {
     "w": 274,
@@ -1514,18 +1514,18 @@
   },
   "jetpack_trooper_die_04_team": {
    "frame": {
-    "x": 580,
-    "y": 465,
-    "w": 67,
-    "h": 75
+    "x": 2,
+    "y": 197,
+    "w": 84,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 138,
-    "w": 67,
-    "h": 75
+    "x": 118,
+    "y": 127,
+    "w": 84,
+    "h": 59
    },
    "sourceSize": {
     "w": 274,
@@ -1538,18 +1538,18 @@
   },
   "jetpack_trooper_die_05": {
    "frame": {
-    "x": 682,
-    "y": 289,
-    "w": 102,
-    "h": 83
+    "x": 903,
+    "y": 189,
+    "w": 95,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 124,
-    "w": 102,
-    "h": 83
+    "x": 109,
+    "y": 138,
+    "w": 95,
+    "h": 69
    },
    "sourceSize": {
     "w": 274,
@@ -1562,18 +1562,18 @@
   },
   "jetpack_trooper_die_05_team": {
    "frame": {
-    "x": 188,
-    "y": 378,
-    "w": 64,
-    "h": 83
+    "x": 771,
+    "y": 192,
+    "w": 85,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 131,
-    "w": 64,
-    "h": 83
+    "x": 120,
+    "y": 137,
+    "w": 85,
+    "h": 51
    },
    "sourceSize": {
     "w": 274,
@@ -1586,18 +1586,18 @@
   },
   "jetpack_trooper_die_06": {
    "frame": {
-    "x": 305,
-    "y": 196,
-    "w": 103,
-    "h": 86
+    "x": 298,
+    "y": 194,
+    "w": 95,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 127,
-    "w": 103,
-    "h": 86
+    "x": 111,
+    "y": 140,
+    "w": 95,
+    "h": 67
    },
    "sourceSize": {
     "w": 274,
@@ -1610,18 +1610,18 @@
   },
   "jetpack_trooper_die_06_team": {
    "frame": {
-    "x": 832,
-    "y": 196,
-    "w": 64,
-    "h": 85
+    "x": 493,
+    "y": 194,
+    "w": 87,
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 134,
-    "w": 64,
-    "h": 85
+    "x": 120,
+    "y": 138,
+    "w": 87,
+    "h": 53
    },
    "sourceSize": {
     "w": 274,
@@ -1634,18 +1634,18 @@
   },
   "jetpack_trooper_die_07": {
    "frame": {
-    "x": 412,
-    "y": 196,
-    "w": 102,
-    "h": 86
+    "x": 197,
+    "y": 194,
+    "w": 97,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 127,
-    "w": 102,
-    "h": 86
+    "x": 109,
+    "y": 140,
+    "w": 97,
+    "h": 67
    },
    "sourceSize": {
     "w": 274,
@@ -1658,18 +1658,18 @@
   },
   "jetpack_trooper_die_07_team": {
    "frame": {
-    "x": 763,
-    "y": 196,
-    "w": 65,
-    "h": 85
+    "x": 1937,
+    "y": 80,
+    "w": 83,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 135,
-    "w": 65,
-    "h": 85
+    "x": 123,
+    "y": 139,
+    "w": 83,
+    "h": 50
    },
    "sourceSize": {
     "w": 274,
@@ -1686,17 +1686,23 @@
    "jetpack_trooper_idle_00",
    "jetpack_trooper_idle_01",
    "jetpack_trooper_idle_02",
+   "jetpack_trooper_idle_01",
+   "jetpack_trooper_idle_00",
    "jetpack_trooper_idle_03",
    "jetpack_trooper_idle_04",
-   "jetpack_trooper_idle_05"
+   "jetpack_trooper_idle_05",
+   "jetpack_trooper_idle_03"
   ],
   "idle_team": [
    "jetpack_trooper_idle_00_team",
    "jetpack_trooper_idle_01_team",
    "jetpack_trooper_idle_02_team",
+   "jetpack_trooper_idle_01_team",
+   "jetpack_trooper_idle_00_team",
    "jetpack_trooper_idle_03_team",
    "jetpack_trooper_idle_04_team",
-   "jetpack_trooper_idle_05_team"
+   "jetpack_trooper_idle_05_team",
+   "jetpack_trooper_idle_03_team"
   ],
   "walk": [
    "jetpack_trooper_walk_00",
@@ -1758,9 +1764,11 @@
    "jetpack_trooper_die_02",
    "jetpack_trooper_die_03",
    "jetpack_trooper_die_04",
+   "jetpack_trooper_die_04",
    "jetpack_trooper_die_05",
    "jetpack_trooper_die_06",
-   "jetpack_trooper_die_06",
+   "jetpack_trooper_die_07",
+   "jetpack_trooper_die_07",
    "jetpack_trooper_die_07",
    "jetpack_trooper_die_07"
   ],
@@ -1770,9 +1778,11 @@
    "jetpack_trooper_die_02_team",
    "jetpack_trooper_die_03_team",
    "jetpack_trooper_die_04_team",
+   "jetpack_trooper_die_04_team",
    "jetpack_trooper_die_05_team",
    "jetpack_trooper_die_06_team",
-   "jetpack_trooper_die_06_team",
+   "jetpack_trooper_die_07_team",
+   "jetpack_trooper_die_07_team",
    "jetpack_trooper_die_07_team",
    "jetpack_trooper_die_07_team"
   ]
@@ -1783,15 +1793,15 @@
   "image": "jetpack_trooper.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 548
+   "w": 2048,
+   "h": 264
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.jetpack_trooper",
    "name": "Jetpack Trooper",
    "heightLu": 70,
-   "widthLu": 72.0,
+   "widthLu": 72.4,
    "pxPerLu": 1.23,
    "feetPx": [
     147.0,
@@ -1822,44 +1832,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      343,
+      240,
+      423,
+      297,
+      331,
+      240,
+      388,
+      217,
+      308
      ],
-     "durationMs": 920,
+     "durationMs": 2787,
+     "timing": "idle.small",
+     "tempo": 1.142,
      "anchorsLu": {
       "muzzle": [
        [
         50.4,
-        24.2
+        21.9
        ],
        [
         50.3,
-        24.3
+        24.6
        ],
        [
         50.4,
-        22.5
-       ],
-       [
-        50.5,
-        20.6
+        24.8
        ],
        [
         50.6,
-        20.4
+        20.1
        ],
        [
         50.5,
-        22.3
+        22.7
+       ],
+       [
+        50.6,
+        19.3
        ]
       ]
      }
@@ -2016,30 +2034,32 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      33,
+      52,
+      47,
+      47,
+      56
      ],
-     "durationMs": 310,
+     "durationMs": 235,
+     "timing": "hit.light",
+     "tempo": 0.938,
      "anchorsLu": {
       "muzzle": [
        [
-        48.0,
-        30.6
+        51.3,
+        35.4
        ],
        [
-        46.6,
-        33.3
-       ],
-       [
-        49.2,
-        27.3
+        47.7,
+        35.7
        ],
        [
         49.9,
-        19.2
+        26.8
+       ],
+       [
+        50.9,
+        19.4
        ],
        [
         50.4,
@@ -2057,80 +2077,91 @@
       2,
       3,
       4,
+      4,
       5,
       6,
-      6,
+      7,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      39,
+      53,
+      160,
+      175,
+      146,
+      117,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 695,
+     "durationMs": 1390,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 25.0,
+     "groundAtMs": 690,
+     "fallFromStep": 2,
+     "fallFromMs": 92,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 690,
        "offsetLu": [
-        0,
-        25.2
+        4.0,
+        9.8
        ],
-       "scale": 0.9
+       "scale": 0.905
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 870,
        "offsetLu": [
-        0,
-        38.5
+        4.0,
+        21.0
        ],
        "loops": 2,
-       "scale": 0.949
+       "scale": 0.951
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1390,
      "anchorsLu": {
       "muzzle": [
        [
-        49.0,
-        31.6
+        51.3,
+        20.9
        ],
        [
-        39.0,
-        54.2
+        49.1,
+        19.1
        ],
        [
-        10.2,
-        73.9
+        47.0,
+        13.6
        ],
        [
-        -15.5,
-        72.8
+        45.0,
+        12.6
        ],
        [
-        -44.7,
-        53.4
+        43.5,
+        4.9
        ],
        [
-        -51.6,
-        39.7
+        42.8,
+        -2.8
        ],
        [
-        -52.1,
-        30.6
+        45.0,
+        -2.7
        ],
        [
-        -52.7,
-        27.0
+        44.4,
+        -2.7
        ]
       ]
      }

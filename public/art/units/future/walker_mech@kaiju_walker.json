@@ -2,8 +2,8 @@
  "frames": {
   "walker_mech@kaiju_walker_idle_00": {
    "frame": {
-    "x": 813,
-    "y": 514,
+    "x": 697,
+    "y": 2,
     "w": 86,
     "h": 166
    },
@@ -26,8 +26,8 @@
   },
   "walker_mech@kaiju_walker_idle_00_team": {
    "frame": {
-    "x": 1445,
-    "y": 2,
+    "x": 2327,
+    "y": 144,
     "w": 80,
     "h": 137
    },
@@ -50,8 +50,8 @@
   },
   "walker_mech@kaiju_walker_idle_01": {
    "frame": {
-    "x": 724,
-    "y": 343,
+    "x": 410,
+    "y": 2,
     "w": 86,
     "h": 167
    },
@@ -74,8 +74,8 @@
   },
   "walker_mech@kaiju_walker_idle_01_team": {
    "frame": {
-    "x": 1266,
-    "y": 424,
+    "x": 2260,
+    "y": 2,
     "w": 80,
     "h": 138
    },
@@ -98,8 +98,8 @@
   },
   "walker_mech@kaiju_walker_idle_02": {
    "frame": {
-    "x": 630,
-    "y": 326,
+    "x": 214,
+    "y": 2,
     "w": 87,
     "h": 168
    },
@@ -122,8 +122,8 @@
   },
   "walker_mech@kaiju_walker_idle_02_team": {
    "frame": {
-    "x": 353,
-    "y": 341,
+    "x": 1908,
+    "y": 2,
     "w": 82,
     "h": 140
    },
@@ -146,8 +146,8 @@
   },
   "walker_mech@kaiju_walker_idle_03": {
    "frame": {
-    "x": 633,
-    "y": 498,
+    "x": 305,
+    "y": 173,
     "w": 87,
     "h": 167
    },
@@ -170,8 +170,8 @@
   },
   "walker_mech@kaiju_walker_idle_03_team": {
    "frame": {
-    "x": 1361,
-    "y": 2,
+    "x": 1941,
+    "y": 298,
     "w": 80,
     "h": 140
    },
@@ -194,7 +194,7 @@
   },
   "walker_mech@kaiju_walker_idle_04": {
    "frame": {
-    "x": 335,
+    "x": 110,
     "y": 2,
     "w": 100,
     "h": 168
@@ -218,8 +218,8 @@
   },
   "walker_mech@kaiju_walker_idle_04_team": {
    "frame": {
-    "x": 1101,
-    "y": 140,
+    "x": 2025,
+    "y": 290,
     "w": 84,
     "h": 139
    },
@@ -242,8 +242,8 @@
   },
   "walker_mech@kaiju_walker_idle_05": {
    "frame": {
-    "x": 640,
-    "y": 2,
+    "x": 396,
+    "y": 173,
     "w": 87,
     "h": 167
    },
@@ -266,8 +266,8 @@
   },
   "walker_mech@kaiju_walker_idle_05_team": {
    "frame": {
-    "x": 1215,
-    "y": 568,
+    "x": 2155,
+    "y": 145,
     "w": 82,
     "h": 138
    },
@@ -290,8 +290,8 @@
   },
   "walker_mech@kaiju_walker_walk_00": {
    "frame": {
-    "x": 440,
-    "y": 509,
+    "x": 1062,
+    "y": 169,
     "w": 96,
     "h": 163
    },
@@ -314,7 +314,7 @@
   },
   "walker_mech@kaiju_walker_walk_00_team": {
    "frame": {
-    "x": 253,
+    "x": 2092,
     "y": 2,
     "w": 78,
     "h": 139
@@ -338,8 +338,8 @@
   },
   "walker_mech@kaiju_walker_walk_01": {
    "frame": {
-    "x": 336,
-    "y": 488,
+    "x": 1162,
+    "y": 168,
     "w": 100,
     "h": 162
    },
@@ -362,8 +362,8 @@
   },
   "walker_mech@kaiju_walker_walk_01_team": {
    "frame": {
-    "x": 1429,
-    "y": 427,
+    "x": 2375,
+    "y": 285,
     "w": 76,
     "h": 136
    },
@@ -386,8 +386,8 @@
   },
   "walker_mech@kaiju_walker_walk_02": {
    "frame": {
-    "x": 721,
-    "y": 173,
+    "x": 606,
+    "y": 2,
     "w": 87,
     "h": 166
    },
@@ -410,8 +410,8 @@
   },
   "walker_mech@kaiju_walker_walk_02_team": {
    "frame": {
-    "x": 1429,
-    "y": 277,
+    "x": 1766,
+    "y": 309,
     "w": 73,
     "h": 146
    },
@@ -434,8 +434,8 @@
   },
   "walker_mech@kaiju_walker_walk_03": {
    "frame": {
-    "x": 724,
-    "y": 514,
+    "x": 216,
+    "y": 174,
     "w": 85,
     "h": 168
    },
@@ -458,8 +458,8 @@
   },
   "walker_mech@kaiju_walker_walk_03_team": {
    "frame": {
-    "x": 640,
-    "y": 173,
+    "x": 1828,
+    "y": 2,
     "w": 76,
     "h": 147
    },
@@ -482,8 +482,8 @@
   },
   "walker_mech@kaiju_walker_walk_04": {
    "frame": {
-    "x": 534,
-    "y": 331,
+    "x": 577,
+    "y": 172,
     "w": 92,
     "h": 166
    },
@@ -506,7 +506,7 @@
   },
   "walker_mech@kaiju_walker_walk_04_team": {
    "frame": {
-    "x": 1189,
+    "x": 2174,
     "y": 2,
     "w": 82,
     "h": 138
@@ -530,8 +530,8 @@
   },
   "walker_mech@kaiju_walker_walk_05": {
    "frame": {
-    "x": 227,
-    "y": 494,
+    "x": 1092,
+    "y": 2,
     "w": 105,
     "h": 162
    },
@@ -554,8 +554,8 @@
   },
   "walker_mech@kaiju_walker_walk_05_team": {
    "frame": {
-    "x": 1257,
-    "y": 286,
+    "x": 1358,
+    "y": 331,
     "w": 83,
     "h": 134
    },
@@ -578,7 +578,7 @@
   },
   "walker_mech@kaiju_walker_walk_06": {
    "frame": {
-    "x": 439,
+    "x": 1393,
     "y": 2,
     "w": 101,
     "h": 159
@@ -602,8 +602,8 @@
   },
   "walker_mech@kaiju_walker_walk_06_team": {
    "frame": {
-    "x": 1445,
-    "y": 143,
+    "x": 1062,
+    "y": 336,
     "w": 83,
     "h": 130
    },
@@ -626,8 +626,8 @@
   },
   "walker_mech@kaiju_walker_walk_07": {
    "frame": {
-    "x": 544,
-    "y": 2,
+    "x": 1448,
+    "y": 165,
     "w": 91,
     "h": 159
    },
@@ -650,8 +650,8 @@
   },
   "walker_mech@kaiju_walker_walk_07_team": {
    "frame": {
-    "x": 1257,
-    "y": 144,
+    "x": 2200,
+    "y": 287,
     "w": 82,
     "h": 138
    },
@@ -674,8 +674,8 @@
   },
   "walker_mech@kaiju_walker_walk_08": {
    "frame": {
-    "x": 903,
-    "y": 513,
+    "x": 1303,
+    "y": 2,
     "w": 86,
     "h": 161
    },
@@ -698,8 +698,8 @@
   },
   "walker_mech@kaiju_walker_walk_08_team": {
    "frame": {
-    "x": 1350,
-    "y": 423,
+    "x": 1990,
+    "y": 146,
     "w": 75,
     "h": 140
    },
@@ -722,8 +722,8 @@
   },
   "walker_mech@kaiju_walker_walk_09": {
    "frame": {
-    "x": 904,
-    "y": 322,
+    "x": 1358,
+    "y": 167,
     "w": 86,
     "h": 160
    },
@@ -746,8 +746,8 @@
   },
   "walker_mech@kaiju_walker_walk_09_team": {
    "frame": {
-    "x": 1344,
-    "y": 283,
+    "x": 2438,
+    "y": 2,
     "w": 78,
     "h": 136
    },
@@ -770,8 +770,8 @@
   },
   "walker_mech@kaiju_walker_attack_00": {
    "frame": {
-    "x": 822,
-    "y": 2,
+    "x": 854,
+    "y": 171,
     "w": 87,
     "h": 165
    },
@@ -794,8 +794,8 @@
   },
   "walker_mech@kaiju_walker_attack_00_team": {
    "frame": {
-    "x": 1275,
-    "y": 2,
+    "x": 2241,
+    "y": 144,
     "w": 82,
     "h": 138
    },
@@ -818,8 +818,8 @@
   },
   "walker_mech@kaiju_walker_attack_01": {
    "frame": {
-    "x": 913,
-    "y": 2,
+    "x": 1266,
+    "y": 168,
     "w": 88,
     "h": 161
    },
@@ -842,8 +842,8 @@
   },
   "walker_mech@kaiju_walker_attack_01_team": {
    "frame": {
-    "x": 1343,
-    "y": 146,
+    "x": 1266,
+    "y": 333,
     "w": 82,
     "h": 133
    },
@@ -866,8 +866,8 @@
   },
   "walker_mech@kaiju_walker_attack_02": {
    "frame": {
-    "x": 440,
-    "y": 331,
+    "x": 2,
+    "y": 180,
     "w": 90,
     "h": 174
    },
@@ -890,7 +890,7 @@
   },
   "walker_mech@kaiju_walker_attack_02_team": {
    "frame": {
-    "x": 1005,
+    "x": 1742,
     "y": 2,
     "w": 82,
     "h": 152
@@ -914,8 +914,8 @@
   },
   "walker_mech@kaiju_walker_attack_03": {
    "frame": {
-    "x": 230,
-    "y": 172,
+    "x": 305,
+    "y": 2,
     "w": 101,
     "h": 167
    },
@@ -938,8 +938,8 @@
   },
   "walker_mech@kaiju_walker_attack_03_team": {
    "frame": {
-    "x": 1003,
-    "y": 167,
+    "x": 1994,
+    "y": 2,
     "w": 94,
     "h": 139
    },
@@ -962,8 +962,8 @@
   },
   "walker_mech@kaiju_walker_attack_04": {
    "frame": {
-    "x": 119,
-    "y": 501,
+    "x": 2,
+    "y": 2,
     "w": 104,
     "h": 174
    },
@@ -986,8 +986,8 @@
   },
   "walker_mech@kaiju_walker_attack_04_team": {
    "frame": {
-    "x": 994,
-    "y": 322,
+    "x": 1677,
+    "y": 163,
     "w": 85,
     "h": 155
    },
@@ -1010,8 +1010,8 @@
   },
   "walker_mech@kaiju_walker_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 326,
+    "x": 96,
+    "y": 180,
     "w": 116,
     "h": 171
    },
@@ -1034,8 +1034,8 @@
   },
   "walker_mech@kaiju_walker_attack_05_team": {
    "frame": {
-    "x": 230,
-    "y": 343,
+    "x": 1867,
+    "y": 153,
     "w": 119,
     "h": 141
    },
@@ -1058,7 +1058,7 @@
   },
   "walker_mech@kaiju_walker_attack_06": {
    "frame": {
-    "x": 2,
+    "x": 1543,
     "y": 164,
     "w": 130,
     "h": 158
@@ -1082,8 +1082,8 @@
   },
   "walker_mech@kaiju_walker_attack_06_team": {
    "frame": {
-    "x": 993,
-    "y": 486,
+    "x": 1843,
+    "y": 309,
     "w": 94,
     "h": 145
    },
@@ -1106,7 +1106,7 @@
   },
   "walker_mech@kaiju_walker_attack_07": {
    "frame": {
-    "x": 2,
+    "x": 1498,
     "y": 2,
     "w": 141,
     "h": 158
@@ -1130,8 +1130,8 @@
   },
   "walker_mech@kaiju_walker_attack_07_team": {
    "frame": {
-    "x": 902,
-    "y": 171,
+    "x": 1766,
+    "y": 158,
     "w": 97,
     "h": 147
    },
@@ -1154,8 +1154,8 @@
   },
   "walker_mech@kaiju_walker_attack_08": {
    "frame": {
-    "x": 2,
-    "y": 501,
+    "x": 945,
+    "y": 170,
     "w": 113,
     "h": 163
    },
@@ -1178,8 +1178,8 @@
   },
   "walker_mech@kaiju_walker_attack_08_team": {
    "frame": {
-    "x": 336,
-    "y": 654,
+    "x": 1543,
+    "y": 326,
     "w": 97,
     "h": 140
    },
@@ -1202,8 +1202,8 @@
   },
   "walker_mech@kaiju_walker_attack_09": {
    "frame": {
-    "x": 814,
-    "y": 343,
+    "x": 764,
+    "y": 172,
     "w": 86,
     "h": 166
    },
@@ -1226,8 +1226,8 @@
   },
   "walker_mech@kaiju_walker_attack_09_team": {
    "frame": {
-    "x": 1180,
-    "y": 425,
+    "x": 2069,
+    "y": 145,
     "w": 82,
     "h": 139
    },
@@ -1250,8 +1250,8 @@
   },
   "walker_mech@kaiju_walker_hit_00": {
    "frame": {
-    "x": 731,
-    "y": 2,
+    "x": 673,
+    "y": 172,
     "w": 87,
     "h": 166
    },
@@ -1274,8 +1274,8 @@
   },
   "walker_mech@kaiju_walker_hit_00_team": {
    "frame": {
-    "x": 1169,
-    "y": 283,
+    "x": 1448,
+    "y": 328,
     "w": 84,
     "h": 138
    },
@@ -1298,8 +1298,8 @@
   },
   "walker_mech@kaiju_walker_hit_01": {
    "frame": {
-    "x": 540,
-    "y": 501,
+    "x": 787,
+    "y": 2,
     "w": 89,
     "h": 165
    },
@@ -1322,8 +1322,8 @@
   },
   "walker_mech@kaiju_walker_hit_01_team": {
    "frame": {
-    "x": 227,
-    "y": 660,
+    "x": 2411,
+    "y": 142,
     "w": 91,
     "h": 135
    },
@@ -1346,8 +1346,8 @@
   },
   "walker_mech@kaiju_walker_hit_02": {
    "frame": {
-    "x": 122,
-    "y": 326,
+    "x": 880,
+    "y": 2,
     "w": 104,
     "h": 164
    },
@@ -1370,8 +1370,8 @@
   },
   "walker_mech@kaiju_walker_hit_02_team": {
    "frame": {
-    "x": 1091,
-    "y": 2,
+    "x": 2455,
+    "y": 281,
     "w": 91,
     "h": 134
    },
@@ -1394,7 +1394,7 @@
   },
   "walker_mech@kaiju_walker_hit_03": {
    "frame": {
-    "x": 147,
+    "x": 500,
     "y": 2,
     "w": 102,
     "h": 166
@@ -1418,8 +1418,8 @@
   },
   "walker_mech@kaiju_walker_hit_03_team": {
    "frame": {
-    "x": 1091,
-    "y": 458,
+    "x": 2286,
+    "y": 286,
     "w": 85,
     "h": 137
    },
@@ -1442,8 +1442,8 @@
   },
   "walker_mech@kaiju_walker_hit_04": {
    "frame": {
-    "x": 812,
-    "y": 172,
+    "x": 487,
+    "y": 173,
     "w": 86,
     "h": 167
    },
@@ -1466,8 +1466,8 @@
   },
   "walker_mech@kaiju_walker_hit_04_team": {
    "frame": {
-    "x": 1128,
-    "y": 599,
+    "x": 2113,
+    "y": 288,
     "w": 83,
     "h": 138
    },
@@ -1490,8 +1490,8 @@
   },
   "walker_mech@kaiju_walker_die_00": {
    "frame": {
-    "x": 335,
-    "y": 174,
+    "x": 988,
+    "y": 2,
     "w": 100,
     "h": 163
    },
@@ -1514,8 +1514,8 @@
   },
   "walker_mech@kaiju_walker_die_00_team": {
    "frame": {
-    "x": 136,
-    "y": 172,
+    "x": 2344,
+    "y": 2,
     "w": 90,
     "h": 136
    },
@@ -1538,8 +1538,8 @@
   },
   "walker_mech@kaiju_walker_die_01": {
    "frame": {
-    "x": 541,
-    "y": 165,
+    "x": 1643,
+    "y": 2,
     "w": 95,
     "h": 157
    },
@@ -1562,8 +1562,8 @@
   },
   "walker_mech@kaiju_walker_die_01_team": {
    "frame": {
-    "x": 1033,
-    "y": 635,
+    "x": 1162,
+    "y": 334,
     "w": 91,
     "h": 131
    },
@@ -1586,8 +1586,8 @@
   },
   "walker_mech@kaiju_walker_die_02": {
    "frame": {
-    "x": 439,
-    "y": 165,
+    "x": 1201,
+    "y": 2,
     "w": 98,
     "h": 162
    },
@@ -1610,8 +1610,8 @@
   },
   "walker_mech@kaiju_walker_die_02_team": {
    "frame": {
-    "x": 1083,
-    "y": 310,
+    "x": 1677,
+    "y": 322,
     "w": 82,
     "h": 144
    },
@@ -1634,8 +1634,8 @@
   },
   "walker_mech@kaiju_walker_die_03": {
    "frame": {
-    "x": 540,
-    "y": 670,
+    "x": 945,
+    "y": 337,
     "w": 100,
     "h": 128
    },
@@ -1658,8 +1658,8 @@
   },
   "walker_mech@kaiju_walker_die_03_team": {
    "frame": {
-    "x": 138,
-    "y": 679,
+    "x": 2,
+    "y": 358,
     "w": 82,
     "h": 108
    },
@@ -1682,17 +1682,17 @@
   },
   "walker_mech@kaiju_walker_die_04": {
    "frame": {
-    "x": 2,
-    "y": 686,
-    "w": 132,
+    "x": 632,
+    "y": 342,
+    "w": 113,
     "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
+    "x": 109,
     "y": 147,
-    "w": 132,
+    "w": 113,
     "h": 108
    },
    "sourceSize": {
@@ -1706,8 +1706,8 @@
   },
   "walker_mech@kaiju_walker_die_04_team": {
    "frame": {
-    "x": 1396,
-    "y": 682,
+    "x": 854,
+    "y": 340,
     "w": 86,
     "h": 98
    },
@@ -1730,8 +1730,8 @@
   },
   "walker_mech@kaiju_walker_die_05": {
    "frame": {
-    "x": 644,
-    "y": 686,
+    "x": 96,
+    "y": 355,
     "w": 105,
     "h": 111
    },
@@ -1754,8 +1754,8 @@
   },
   "walker_mech@kaiju_walker_die_05_team": {
    "frame": {
-    "x": 1301,
-    "y": 682,
+    "x": 749,
+    "y": 342,
     "w": 91,
     "h": 100
    },
@@ -1778,8 +1778,8 @@
   },
   "walker_mech@kaiju_walker_die_06": {
    "frame": {
-    "x": 924,
-    "y": 678,
+    "x": 216,
+    "y": 346,
     "w": 105,
     "h": 114
    },
@@ -1802,8 +1802,8 @@
   },
   "walker_mech@kaiju_walker_die_06_team": {
    "frame": {
-    "x": 1301,
-    "y": 567,
+    "x": 536,
+    "y": 344,
     "w": 92,
     "h": 111
    },
@@ -1826,8 +1826,8 @@
   },
   "walker_mech@kaiju_walker_die_07": {
    "frame": {
-    "x": 813,
-    "y": 684,
+    "x": 325,
+    "y": 344,
     "w": 107,
     "h": 113
    },
@@ -1850,8 +1850,8 @@
   },
   "walker_mech@kaiju_walker_die_07_team": {
    "frame": {
-    "x": 437,
-    "y": 676,
+    "x": 436,
+    "y": 344,
     "w": 96,
     "h": 111
    },
@@ -1997,8 +1997,8 @@
   "image": "walker_mech@kaiju_walker.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 800
+   "w": 2560,
+   "h": 468
   },
   "scale": "1.5",
   "ageborn": {

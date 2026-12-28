@@ -317,8 +317,8 @@ def _die(k):
 def _die_clip():
     path = [dict(r=NOSE[f]) for f in range(8)]
     # the dust on the contact frames themselves: the bike's belly slam (4), the rider landing ahead of it (6)
-    ov = {4: [M.ground_dust(4.0, size_lu=10.0, seed=184, puffs=5, spread=1.8)],
-          6: [M.ground_dust(28.0, size_lu=8.0, seed=185, puffs=4, spread=1.4)]}
+    ov = {4: [M.ground_dust(4.0, size_lu=10.0, seed=184, puffs=4, spread=1.8, soft=True)],
+          6: [M.ground_dust(28.0, size_lu=8.0, seed=185, puffs=4, spread=1.4, soft=True)]}
     return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=26.0, path=path,
                       overlays=ov, stars_lu=HEIGHT_LU * 0.2)
 
