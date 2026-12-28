@@ -581,9 +581,18 @@ async function reviewTwo(page: Page): Promise<void> {
   // each age's preview stage goes live (the diorama leases the age's base, turrets, scene and ground)
   const live = (testid: string, age: string) =>
     expect.poll(async () => page.evaluate(([t, a]) => document.querySelector(`[data-testid="${t}"][data-age="${a}"][data-live="true"]`) !== null, [testid, age] as const), { timeout: 45_000, intervals: [250] }).toBe(true);
+  // item 61: Bases and Backdrops are segments of the Battlefield group
+  await page.getByTestId('group-battlefield').first().click();
   await page.getByTestId('tab-bases').first().click();
+  // item 61: the age is a chip that opens a sheet of ages
+  const pickAge = async (picker: string, age: string) => {
+    await page.getByTestId(picker).first().click();
+    const sheet = page.getByTestId(`${picker}-sheet`);
+    await sheet.getByTestId(`age-tab-${age}`).click();
+    await expect(sheet).toHaveCount(0);
+  };
   for (const age of AGES) {
-    await page.getByTestId(`age-tab-${age}`).first().click();
+    await pickAge('cust-age', age);
     const tiles = page.locator('[data-testid="cust-base-skins"] [data-testid^="item-"]');
     await expect(tiles.first()).toBeVisible({ timeout: 30_000 });
     await tiles.last().click();
@@ -591,7 +600,7 @@ async function reviewTwo(page: Page): Promise<void> {
   }
   await page.getByTestId('tab-backdrops').first().click();
   for (const age of AGES) {
-    await page.getByTestId(`age-tab-${age}`).first().click();
+    await pickAge('cust-bd-age', age);
     await expect(page.getByTestId('scene-classic')).toBeVisible({ timeout: 30_000 });
     // the age's new scene where one is out (two wait for round 3), else its classic scene
     const scenes = page.locator('[data-testid="scene-grid"] [data-testid^="item-scene."]');

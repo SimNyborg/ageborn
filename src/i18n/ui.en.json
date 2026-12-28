@@ -608,6 +608,8 @@
       "troops": "Troops",
       "bases": "Bases",
       "emotes": "Emotes",
+      "groupBattlefield": "Battlefield",
+      "groupEmotes": "Emotes",
       "owned": "{n}/{max} skins",
       "howToGet": "Win skins from Wardrobe Crates, the Trophy Road and War Chests, or craft them with Dust."
     },

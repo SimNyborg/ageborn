@@ -7677,3 +7677,37 @@ death-fling fix and motion-lib push 20) was merged first.
   640 px instead of 700, so 667x375 keeps Sound and Game side by side.
 - The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
   locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
+## Item 61: Customize in four groups (I61-P6, 2026-12-27)
+
+- **Groups and segments.** Customize's eight tabs become four groups: General, Troops, Battlefield (Bases, Backdrops,
+  Flags, Decorations) and Emotes (Emotes, Quotes). The segments use the existing pill `Tabs`, not `Segmented`, because
+  the NEW dot (a tab badge) and a test id per option are needed and `Segmented` has neither. The map lives in
+  `customize/groups.ts`; the router's `CustomizeTab` ids are unchanged, so every deep link lands on its segment.
+- **Where the segment row sits.** First built as a full-width row under the group tabs, it pushed the preview stage and
+  the emote wheel under the tab bar at 844 x 390. It now heads the list column (`MockLayout`, through
+  `SegmentContext`), so the preview keeps the height it had; only the list column is 56 px shorter, and it already
+  scrolled in Backdrops, Emotes and Quotes. Under 760 px the segments drop their icons and keep their words, so all
+  four fit at 667 px.
+- **Which segment opens.** A group opens on the segment it showed last on this visit, else on the first segment with
+  NEW items (so a dot leads to its item in one tap), else on its first.
+- **General.** Part tabs are compact (icon over a 12 px label) in a strip with edge fades like the shared `Tabs`; the
+  selected tab of a deep link ("Banner & title") scrolls into view. Undo shows only after a change. Shuffle shows its
+  word, icon over label, so it stays clear of the portrait frame at 844 and 667 px.
+- **Round 1: the age row in Bases and Backdrops became a chip.** Review round 1 asked for those two segments under
+  the cap with their first card row clear of the tab bar. The age is now one chip on the heading line (glyph, name,
+  caret) that opens a `Sheet` with one row per age; the repeated "Base skin · Age" heading went, Backdrops keeps
+  "Scene" before the chip. Chrome 14 at 844 x 390 (15 with the live stage's damage toggle, accepted by the lead), was
+  21. A stepper was rejected (up to seven taps to Cosmic). The chip's line takes the chip's visible height only (its
+  44 px hit area reaches into the gaps), and phones 380 px tall and less get a tighter panel and flatter card windows,
+  so the first row ends above the tab bar at 844 x 390, 800 x 360 and 667 x 375.
+- **Round 1: the segment row is rendered once.** Remounting the row with each segment dropped keyboard focus to the
+  body. The screen now owns one node (`groups.ts` `SegmentContext`) that it renders into with `createPortal`; the
+  segment's `MockLayout` hosts that node at the head of its list column and wraps the list in its own tabpanel
+  (`#cust-seg-panel`, labelled by the segment tab). Focus is put back on the new segment tab after a keyboard change.
+- **Round 1: which segment opens.** The last segment is kept for the session (module state in `groups.ts`), not only
+  for one visit, and a segment with NEW items now wins over it, so a dot always leads to its item in one tap.
+- **Round 1: General's part tabs all show.** Tabs share the strip width (`container-type: inline-size`, 46-72 px
+  each) so the seven parts fit at 844, 800 and 667 px with the eighth peeking; a mouse reaches the rest by wheel or a
+  thin scrollbar (`pointer: fine`), and the selected tab scrolls into view. Undo and Shuffle are both small
+  secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
+  with exporting the strip's fade from `Tabs`).

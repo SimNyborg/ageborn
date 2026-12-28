@@ -130,6 +130,34 @@
   animation: ui-fade 200ms var(--ui-ease-out) both;
 }
 
+/* Item 61 (finding 10): a group of several collections (Battlefield, Emotes) shows them as a segment row, the
+   existing pill tabs with icon and label, at the top of the list column; the preview beside it keeps its height. */
+.cust-seg {
+  margin: 0 0 8px;
+}
+/* A change of segment fades the new preview and list in (the row itself stays put, so it does not blink). */
+.cust-panel--seg .cos-split__mock,
+.cust-seg-panel {
+  animation: ui-fade 200ms var(--ui-ease-out) both;
+}
+.ui-root[data-reduce-motion='true'] :is(.cust-panel--seg .cos-split__mock, .cust-seg-panel) {
+  animation-duration: 150ms;
+}
+.cust-seg .ui-tab__badge {
+  top: -2px;
+  right: -2px;
+}
+/* Narrow phones (under 760 px): the list column is too narrow for four icons and labels, so the segments keep their
+   words and drop the icon (U9's label is the part that carries the meaning). */
+@container ui-root (max-width: 759px) {
+  .cust-seg .ui-tab__icon {
+    display: none;
+  }
+  .cust-seg .ui-tab {
+    padding: 0 10px;
+  }
+}
+
 .cos-img {
   display: block;
   width: 100%;
@@ -193,6 +221,91 @@
 }
 .cos-head .cust-h {
   margin: 0;
+}
+/* Item 61: the age chip ("Stone Age ▾") on the heading line of Bases and Backdrops; a tap opens every age. */
+.cos-head__lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cos-agepick {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.cos-agepick .ui-btn__face {
+  gap: 6px;
+  padding-left: 4px;
+}
+.cos-agepick__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.cos-agepick__glyph {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--age) 55%, #1b1330);
+  box-shadow: 0 0 0 2px var(--ui-ink);
+  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back);
+}
+.cos-agepick__text {
+  animation: ui-fade var(--ui-dur-small) var(--ui-ease-out);
+}
+.cos-agepick__badge {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  pointer-events: none;
+}
+.cos-agelist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cos-ageopt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 12px 4px 6px;
+  border: 2px solid var(--ui-ink);
+  border-radius: var(--ui-r-md);
+  background: rgba(16, 20, 27, 0.55);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-fs-label);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-dur-micro) var(--ui-ease-out),
+    transform var(--ui-dur-micro) var(--ui-ease-back);
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+.cos-ageopt:active {
+  transform: scale(var(--ui-press-scale, 0.96));
+}
+.cos-ageopt.is-on {
+  background: color-mix(in srgb, var(--age) 30%, #1d222d);
+  border-color: color-mix(in srgb, var(--age) 70%, var(--ui-ink));
+}
+.cos-ageopt .cust-newdot {
+  position: static;
+}
+.ui-root[data-reduce-motion='true'] :is(.cos-ageopt, .cos-agepick__glyph, .cos-agepick__text) {
+  animation: none;
 }
 /* How full the wheel is ("6/8"), a pill beside its heading; gold once full. */
 .cos-wheelcount {
@@ -589,7 +702,36 @@ button.cos-mock__deco.is-picked {
     grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
   }
   .cos-grid--backdrops {
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+  /* item 61: under the segment row, the age chip's line and the list pack tighter, so a phone shows a whole card row */
+  .cust-seg {
+    margin-bottom: 4px;
+  }
+  .cust-seg-panel > .cos-head:first-child {
+    margin: 0 0 6px;
+  }
+  /* the chip's line takes its visible height only; the 44 px hit area reaches into the gaps above and below */
+  .cos-head .cos-agepick > .ui-btn {
+    margin-block: calc(-1 * var(--vpad));
+  }
+}
+/* the shortest phones (800 x 360, 667 x 375): flatter card windows, so the first row clears the tab bar */
+@media (max-height: 380px) {
+  .cust-panel--seg {
+    padding-top: 6px;
+  }
+  .cust-seg-panel > .cos-head:first-child {
+    margin-bottom: 4px;
+  }
+  .cust-seg-panel .cos-card__window {
+    aspect-ratio: 9 / 5;
+  }
+  .cust-seg-panel .cos-tile--backdrop .cos-card__window {
+    aspect-ratio: 11 / 5;
+  }
+  .cust-seg-panel .cos-card__foot {
+    min-height: 18px;
   }
 }
 .cos-grid > * {

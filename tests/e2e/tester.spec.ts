@@ -71,7 +71,9 @@ test.describe('test profile', () => {
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('tab-customize').click();
     await expect(page.getByTestId('cust-general')).toBeVisible();
-    // The creator's tools sit on the preview, inside the viewport and not under the tab bar.
+    // The creator's tools sit on the preview, inside the viewport and not under the tab bar (item 61: Undo shows
+    // only after a change, so a part is picked first).
+    await page.locator('[data-testid="gen-grid"] [data-testid^="gen-part-"]:not(.is-on):not(.is-locked)').first().click();
     for (const id of ['gen-undo', 'gen-shuffle']) {
       const hit = await page.evaluate((tid) => {
         const el = document.querySelector(`[data-testid="${tid}"]`);
