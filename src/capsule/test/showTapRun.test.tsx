@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FakeEvent, installDom, keydown, type FakeElement } from '../../ui/screens/test/dom';
 import { CapsuleScreen } from '../CapsuleScreen';
 import type { RunnerOptions } from '../runner';
-import { TAP_RUN_AIM_MS, TAP_RUN_MASH_MS, type TapSpot } from '../summary';
+import { TAP_RUN_AIM_MS, TAP_RUN_MASH_MS, TAP_RUN_MAX_MS, type TapSpot } from '../summary';
 import { reveal, stack, testCatalog } from './fixtures';
 
 const { runners } = vi.hoisted(() => ({ runners: [] as { opts: RunnerOptions }[] }));
@@ -148,5 +148,34 @@ it('matches a key to its own press: after a pause, a place from before it is not
   // the left thumb's old place is not the run's: a press there, slower than a mash, is aimed and acts
   wait(TAP_RUN_AIM_MS + 20);
   tapDone(L);
+  expect(calls).toEqual(['done']);
+});
+
+it('notes the keys that skip the show: Esc taken in a rhythm from the show does not close the summary (review F3, N5)', () => {
+  const calls: string[] = [];
+  screen(calls);
+  // Esc on the stage three times, 300 ms apart (the stand-in runner's skip does nothing; the stage notes each press),
+  // and the summary comes up 50 ms after the last
+  for (let i = 0; i < 3; i++) {
+    act(() => {
+      keydown(stage(), 'Escape');
+    });
+    wait(i < 2 ? 300 : 50);
+  }
+  summaryUp();
+  const panel = () => container.querySelector('[data-testid="capsule-summary"]')!;
+  // the rhythm goes on into the summary, well past the moment keys arm: every Esc still belongs to it
+  for (let ms = 250; ms < 2000; ms += 300) {
+    wait(300);
+    act(() => {
+      keydown(panel(), 'Escape');
+    });
+  }
+  expect(calls).toEqual([]);
+  // after the run's pause, one Esc is the way back
+  wait(TAP_RUN_MAX_MS);
+  act(() => {
+    keydown(panel(), 'Escape');
+  });
   expect(calls).toEqual(['done']);
 });

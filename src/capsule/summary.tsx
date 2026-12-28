@@ -199,7 +199,7 @@ export function tapRunOf(presses: readonly number[], now: number, spots: readonl
  * step with the presses {@link tapRunOf} matches them to.
  */
 export function noteTapSpot(spots: readonly (TapSpot | null)[], spot: TapSpot | null): (TapSpot | null)[] {
-  return [...spots.slice(1 - TAP_RUN_SPOTS), spot];
+  return [...spots, spot].slice(-TAP_RUN_SPOTS);
 }
 
 /** How far a press at (x, y) landed from the nearest of the run's spots; null for a key, or when the run has none. */

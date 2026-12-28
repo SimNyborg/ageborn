@@ -7260,3 +7260,5 @@ then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of
 - **Unchanged by design**: an impatient player's aimed tile tap under 450 ms after the show's last tap is part of the
   run (the trade-off in round 3); it opens on the next tap. And from 3 s in, a tap under one of the run's thumbs at a
   pace slower than a mash acts (the ceiling).
+
+The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).
