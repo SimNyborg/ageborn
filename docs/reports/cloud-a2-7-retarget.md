@@ -4,7 +4,7 @@
 En enhed, der stod fast foran en fjende, den ikke kunne nå, står ikke længere stille. Den skifter med det samme til den
 bedste fjende inden for rækkevidde, hvis der er en. I 128 testkampe stod enheder før stille ved siden af en mulig fjende
 77 gange (op til 12,6 sekunder ad gangen); nu sker det ikke. Reglen er slået til i det rigtige spil og i drop 1 og 2.
-Balance- og gate-målingerne kører stadig og står nedenfor, når de er færdige. Du skal ikke gøre noget nu.
+Balancemålingen viser to grænser, der nu overskrides lidt: lidt flere kampe ender i Final Bell (9,0 % mod højst 8 %), og kræfternes andel af skaden er 40,6 % mod højst 40 %. Kampene bliver 8-20 sekunder længere. Som aftalt har jeg stoppet her og ikke ændret kort; orkestratoren afgør, hvad der skal ske. Du skal ikke gøre noget nu.
 
 The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`). Branch `a2-7-retarget`, from
 `origin/main-ipy06f` 01189a3. **Save version: none** (no save change). `SIM_VERSION` 10.0.0 → **10.1.0**.
@@ -17,7 +17,8 @@ The A2.7 sticky-target hole (`docs/requests/wp2-sticky-target-out-of-reach.md`).
 | Pins, content hashes, counter files (live, d1, d2) with re-duel proof | done | `01e983e` |
 | Idle probe (128 seeds), replay-verify, side check | done | `01e983e` (tools), numbers here |
 | DESIGN A2.7, decisions.md, this report | done | this push |
-| Balance smoke, exploits smoke, gates drop 1 and 2 (base and after) | running | |
+| Balance smoke | done: **two live bars crossed** (see below), stopped and reported | this push |
+| Exploits smoke, gates drop 1 and 2 (base and after) | running, for information | |
 | e2e determinism in Chromium | done: passes (goldens 01-19 in browser and Node) | this push |
 | Cost timing on a quiet machine | pending (after the batch) | |
 
@@ -174,16 +175,100 @@ new hashes and their tests only inform.
 - **e2e determinism** (`tests/e2e/determinism.spec.ts`, Chromium, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`): 1
   passed; its golden list includes golden 19's content. The spec's web server ran `npm run build` cleanly.
 
-## Balance, exploits and gates (running)
+## Balance smoke (live, smoke size, same seeds; base 01189a3 vs after 01e983e)
 
-Pending: base and after on the same seeds, smoke size. Will list every card or row that moves more than 3 points, the
-mirror side-bias row, and any verdict change in the drop 1 and drop 2 gates.
+**Two live bars are crossed. Per the brief I stop here and report; no card is retuned.**
+
+| Row | Bar | Base | After |
+|---|---|---|---|
+| `mirror.standard.finalBell` | ≤ 8% | 7.5% pass | **9.0% fail** |
+| `mirror.standard.power.armyShare` | ≤ 40% | 37.5% pass | **40.6% fail** |
+| `mirror.short.power.armyShare` | ≤ 40% | 32.3% pass | 38.2% pass (+5.9) |
+| `mirror.standard.firstMover` (side bias) | 47-53% | 54.0% fail | 51.0% pass |
+| `mirror.standard.window` | ≥ 80% | 70.5% fail | 80.0% pass |
+| `mirror.short.window` | ≥ 80% | 91.5% | 96.0% |
+| median length, short / standard | 7:00 / 10:30 ± 30 s | 7:19 / 10:23 | 7:27 / 10:43 |
+
+Reading (a hypothesis, not proven): matches run longer (+8 s short, +20 s standard), which fits the rule (blocked troops now trade instead of
+standing), and longer matches give more Final Bells and a larger power share of army damage. The Final Bell row is 15
+→ 18 of 200 matches, inside sampling noise (about ±2 points); the two armyShare rows move the same way in both formats,
+so that move is likely real. The side-bias row passes now (54.0 → 51.0).
+
+**Cards.** Over 200 cards the net verdicts improve: 105 → 100 failing checks overall, card fails 87 → 82, mean |delta|
+2.31 → 2.06 points, cards beyond ±6 points 14 → 12. 39 cards moved more than 3 points; the spread of the changes (SD
+2.57) matches what two independent samples of this size give by chance (2.55), so most of these moves are noise, but
+more cards than chance moved beyond 6.4 points (8 against about 2.5 expected), so these look real:
+
+| Card | Win rate base → after (points) | Verdict |
+|---|---|---|
+| mammoth_matriarch (stone) | 36.4 → 47.5 (+11.1) | fail → fail (much closer) |
+| squire_pair (medieval) | 44.5 → 52.3 (+7.8) | fail → fail |
+| antimatter_rifler (cosmic) | 54.0 → 46.8 (-7.2) | fail → fail |
+| greatsword_knight (medieval) | 55.0 → 47.9 (-7.1) | fail → fail |
+| charybdis (bronze) | 48.5 → 55.5 (+7.0) | pass → fail |
+| elk_chieftain (stone) | 41.9 → 48.6 (+6.8) | fail → fail |
+| rhodian_slingers (bronze) | 49.5 → 56.0 (+6.5) | pass → fail |
+| discus_thrower (bronze) | 50.9 → 57.4 (+6.5) | pass → fail |
+
+Verdict flips across all checks: 32 fail → pass, 27 pass → fail (cards: 30 and 25).
+
+Every card whose win rate moved more than 3 points (39 of 200):
+
+| Card | Age | Base | After | Change | Verdict |
+|---|---|---|---|---|---|
+| mammoth_matriarch | stone | 36.4 | 47.5 | +11.1 | fail → fail |
+| squire_pair | medieval | 44.5 | 52.2 | +7.8 | fail → fail |
+| antimatter_rifler | cosmic | 54.0 | 46.8 | -7.2 | fail → fail |
+| greatsword_knight | medieval | 55.0 | 47.9 | -7.1 | fail → fail |
+| charybdis | bronze | 48.5 | 55.5 | +7.0 | pass → fail |
+| elk_chieftain | stone | 41.9 | 48.6 | +6.8 | fail → fail |
+| rhodian_slingers | bronze | 49.5 | 56.0 | +6.5 | pass → fail |
+| discus_thrower | bronze | 50.9 | 57.4 | +6.5 | pass → fail |
+| warhammer_sergeant | medieval | 49.5 | 55.8 | +6.2 | pass → fail |
+| horse_artillery | gunpowder | 53.2 | 47.5 | -5.8 | fail → fail |
+| longbow_volley | medieval | 42.2 | 47.8 | +5.5 | fail → fail |
+| creeping_barrage | modern | 43.8 | 49.2 | +5.5 | fail → pass |
+| drummer_boy | gunpowder | 43.6 | 48.5 | +4.9 | fail → pass |
+| yeoman_archer | medieval | 45.8 | 50.5 | +4.8 | fail → pass |
+| bolas_thrower | stone | 36.0 | 40.6 | +4.6 | fail → fail |
+| balloon_admiral | gunpowder | 52.6 | 48.0 | -4.6 | fail → fail |
+| medusa_gaze | bronze | 48.2 | 52.8 | +4.5 | fail → fail |
+| sharpshooter | gunpowder | 55.0 | 50.5 | -4.5 | fail → pass |
+| armoured_car | industrial | 46.2 | 50.8 | +4.5 | fail → pass |
+| hydra | bronze | 51.1 | 55.4 | +4.2 | fail → fail |
+| mortar_team | modern | 51.2 | 55.5 | +4.2 | pass → fail |
+| sabertooth | stone | 45.4 | 49.4 | +4.0 | fail → pass |
+| rocket_cart | gunpowder | 45.1 | 49.1 | +4.0 | fail → pass |
+| sandbag_carrier | modern | 47.2 | 51.2 | +4.0 | fail → pass |
+| torch_runner | stone | 46.9 | 50.8 | +3.9 | fail → pass |
+| iron_mantlet | industrial | 50.5 | 46.8 | -3.8 | pass → fail |
+| steam_driller | industrial | 50.0 | 46.2 | -3.8 | pass → fail |
+| commando | modern | 50.5 | 54.2 | +3.8 | pass → fail |
+| bulldog_sergeant | modern | 44.0 | 47.8 | +3.8 | fail → fail |
+| nova_thrower | cosmic | 52.2 | 48.5 | -3.8 | pass → pass |
+| atlatl_thrower | stone | 47.4 | 43.8 | -3.6 | fail → fail |
+| pelt_rager | stone | 54.0 | 50.5 | -3.5 | fail → pass |
+| ursa_paladin | medieval | 52.0 | 55.5 | +3.5 | fail → fail |
+| alpine_climber | industrial | 47.5 | 51.0 | +3.5 | fail → pass |
+| meteor_drizzle | cosmic | 40.1 | 36.8 | -3.4 | fail → fail |
+| great_bell | medieval | 47.5 | 50.8 | +3.2 | fail → pass |
+| grand_marshal | gunpowder | 50.8 | 47.5 | -3.2 | pass → fail |
+| moonlings | cosmic | 50.8 | 47.5 | -3.2 | pass → pass |
+| hide_shield | stone | 54.2 | 57.4 | +3.1 | fail → fail |
+
+## Exploits and gates (running)
+
+The queue continues for information only (exploits smoke, then gates drop 1 and 2, base and after); results follow in
+a later push.
 
 ## Cost
 
 Base: 34.3-35.3 µs a tick over 32 matches (noise about 3%). The after figure needs a quiet machine and is pending.
 
 ## Questions
+
+0. **Two live bars crossed** (standard Final Bell 9.0% > 8%, standard power armyShare 40.6% > 40%). Accept as
+   noise/side effect, retune elsewhere, or drop the rule from live (flag to 0 in `economy.ts`)?
 
 1. The ±5% switch bar: met for all target changes, not for switches away from a live target (+159%). Is that reading
    right, or do you want the grace-period variant measured?
