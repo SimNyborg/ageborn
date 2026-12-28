@@ -336,7 +336,7 @@ def _mark_spots(rig):
     on the hull side as nose art; the lashed foliage on the engine deck behind the turret, the machine's field
     camouflage; the cape on the commander in the hatch, streaming back over the turret"""
     rig.mark_spot_at("token", "hull", -12.0, 30.0, 12.0, 4, "patch")
-    rig.mark_spot("crest", "hull", (-24.0, -2.0, 44.0), 21.0, 7, "foliage")
+    rig.mark_spot_at("crest", "hull", -20.0, 42.0, 21.0, 7, "foliage", surface=False)
     rig.mark_spot_at("motion", "c_head", -15.0, 76.0, 20.0, 10, "cape", turn=-60, surface=False)
 
 

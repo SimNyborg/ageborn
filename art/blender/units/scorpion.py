@@ -277,8 +277,8 @@ def _mark_spots(rig):
     3.4) an olive wreath on the crewman's leather cap, the palm cast in bronze as a finial on the torsion housing,
     the ribbons tied to the bow arm's tip, where they jump with every shot."""
     rig.mark_spot_at("token", "head", -2.0, 58.0, 7.5, 4, "wreath")
-    rig.mark_spot("crest", "frame", (18.0, 0.0, 62.0), 16.0, 7, "palm_bronze", turn=0)
-    rig.mark_spot("motion", "bow_f", (37.0, -6.0, 64.0), 16.0, 10, "ribbons")
+    rig.mark_spot("crest", "frame", (HOUSING_X, -6.0, TRUN[2] + 15.0), 16.0, 7, "palm_bronze", turn=0)
+    rig.mark_spot("motion", "bow_f", TIPS["f"], 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
