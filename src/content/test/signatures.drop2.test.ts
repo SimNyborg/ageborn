@@ -486,7 +486,7 @@ describe('the drop-2 strings (A18.17.9)', () => {
     expect(unit('iron_mantlet').abilities[0]).toMatchObject({ stops: ['bullet', 'pierce'] });
     expect(d('iron_mantlet')).toContain('from bullets and harpoons');
     expect(a0('harpoon_gunner')?.dmgType).toBe('pierce');
-    expect(d('steam_tractor')).toBe('Every third scoop of its plough staggers the target and spoils its swing.');
+    expect(d('steam_tractor')).toBe('Every third scoop of its plow staggers the target and spoils its swing.');
     expect(s('kw.shove.rule')).toContain('Every third blow');
   });
 });
