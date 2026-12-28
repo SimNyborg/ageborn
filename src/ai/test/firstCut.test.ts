@@ -26,7 +26,8 @@ describe('the First Cut in the book (4.8)', () => {
   });
 
   it('sleeps on every content without the age', () => {
-    for (const c of [contentFor({ signatures: 0 }), contentFor({ signatures: 1 }), contentFor({ signatures: 2 }), contentFor({ signatures: 2, merge15: true })]) {
+    const builds = [{ signatures: 0 }, { signatures: 1 }, { signatures: 2 }, { signatures: 3 }, { signatures: 0, merge15: true }, { signatures: 2, merge15: true }, { signatures: 3, merge15: true }] as const;
+    for (const c of builds.map((o) => contentFor(o))) {
       const b = cardBook(c);
       expect(drawOn(b)).toBe(false);
       expect(Object.values(b.units).some((u) => u.sig?.draw === true)).toBe(false);
