@@ -68,6 +68,16 @@ describe('ui.en.json', () => {
       'ui.vs.planLevelNone',
       'ui.vs.ropeRow',
       'ui.vs.ropeTitle',
+      // Item 61 P5: retired by the Sundial sentence, the Clay line, the quest title tap and the Game panel; the
+      // orchestrator deletes them once after the last item 61 merge (plan: "Do not delete keys").
+      'ui.capsules.clayNote',
+      'ui.capsules.sundialFull',
+      'ui.capsules.sundialNext',
+      'ui.capsules.sundialNextDay',
+      'ui.capsules.sundialReady',
+      'ui.capsules.sundialNone',
+      'ui.quest.queueInfo',
+      'ui.settings.gameplay',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);

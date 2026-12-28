@@ -48,7 +48,9 @@ async function openAlbum(page: Page, viewport: { width: number; height: number }
   await pastOnboarding(page);
   await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
   await page.getByTestId('tab-progress').click();
-  await page.getByTestId('progress-album').click();
+  await page.getByTestId('progress-feats').click();
+  // item 61 (finding 13): the Progress tab lost its Card Album row; the Collection's Cards tab is one tap on
+  await page.getByTestId('tab-cards').click();
   await expect(page.getByTestId('dex')).toBeVisible();
 }
 

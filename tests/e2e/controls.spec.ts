@@ -102,7 +102,8 @@ test.describe('on the game screens', () => {
     expect(r.chromeLabels).not.toContain('Back');
     // the shelf's capsules in view (one past the right edge does not count): tiles, never chrome
     expect(r.tiles).toBeGreaterThan(0);
-    for (const l of r.tileLabels) expect(l).toMatch(/^Open /);
+    // item 61 P5: the shelf's last tile may be the "+N" ("Show 3 more")
+    for (const l of r.tileLabels) expect(l).toMatch(/^Open |^Show \d+ more$/);
     expect(r.chromeLabels.filter((l) => r.tileLabels.includes(l))).toEqual([]);
   });
 

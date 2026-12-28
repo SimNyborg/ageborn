@@ -78,25 +78,34 @@
 }
 .set-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
-/* About comes last on the grid (it sits third in the markup so the phone columns balance). */
-.set-grid > [data-testid='set-about'] {
-  order: 5;
+/* Item 61 (finding 19): Game is the long panel, so it gets a column of its own; Save, the leaderboard and
+   About stack in one column (two columns from 640 px, so 667x375 keeps them). On a phone in landscape Sound and the start of Game show above the fold. */
+.set-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
-/* Bug hunt 2026-10-01 #26: on phones the grid's rows left a large empty right column (the panels differ
-   in height); two balanced columns let each panel follow the one above it. */
-@container ui-root (max-height: 480px) {
+@container ui-root (min-width: 640px) {
   .set-grid {
-    display: block;
-    columns: 2;
-    column-gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: min-content 1fr;
   }
-  .set-grid > * {
-    break-inside: avoid;
-    margin-bottom: 14px;
+  .set-grid > [data-testid='set-game'] {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+}
+@container ui-root (min-width: 1100px) {
+  .set-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .set-grid > [data-testid='set-game'] {
+    grid-area: auto;
   }
 }
 .set-grid .ui-panel__body {
@@ -187,3 +196,20 @@
 .set-parents li:nth-child(4) { animation-delay: 90ms; }
 .set-parents li:nth-child(5) { animation-delay: 120ms; }
 .set-parents li:nth-child(6) { animation-delay: 150ms; }
+
+/* The rule between Game's play rows and its graphics rows (item 61: one Game panel instead of two). */
+.set-rule {
+  align-self: stretch;
+  height: 0;
+  margin: 6px 0;
+  border: 0;
+  border-top: 2px solid var(--ui-ink);
+}
+/* The graphics rows' small heading under the rule (review round 1). */
+.set-sub {
+  margin: 0 0 2px;
+  color: var(--ui-text-2);
+  font-size: var(--ui-fs-caption);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}

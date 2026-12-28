@@ -7627,3 +7627,53 @@ death-fling fix and motion-lib push 20) was merged first.
     d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII). It compares the ticks,
     the winner, the command count, a hash of the command stream and the final sim hash. The live pins, goldens and
     SIM_VERSION 10.0.0 are unchanged.
+
+## Item 61 P5: Capsules tab, Progress and Settings (I61-P5, 2026-12-27)
+
+- **One Odds entry on the Capsules tab** (finding 7): the stage's Odds button beside Open stays; the header "i" goes.
+  Settings › About keeps Capsule odds (pillar 4: the odds are always one place away, also before the tab opens).
+- **The Sundial in one sentence.** n = free capsules left + ready capsules (A6.3: every finished match but the
+  tutorial and a Retreat claims one, win or lose; free ones go first and need no Sundial): "Your next {n} battles each
+  bring a capsule, win or lose." (`sundialBattlesOne` for one). At 0: "Next capsule at {time}." and, when the time is
+  not today, "Next capsule {day} at {time}." (`sundialNextAtDay`, added: the plan's one key could not name a weekday
+  without reading "at Tue 03:10"). A full Sundial reads "Your next 34 battles ...", which is true, so "Full" goes. The
+  exceptions stay in the info panel.
+- **The Clay row in words**, over smaller pips; the row still shows only after the first pip (2.6). The capsule
+  screen keeps `ClayMeter` (Meters.tsx is not P5's) for the Result.
+- **The shelf's "+N" tile.** `SHELF_TILES = 5` tiles at most, the fifth a "+N" ("Show all", label "Show 3 more")
+  when more wait; a tap shows every tile in place (the row scrolls on phones, wraps on desktop). Tiles share the
+  shelf's width in fifths (at most 108 px), so five whole tiles fit beside the stage from 800 px wide. Chosen over a
+  tile that opens the next capsule: "+N" that opens something would be a second Open.
+- **Swap** is a text button: the first tap arms it in place (gold label, still a secondary, "Swap? 1 left today"), the second swaps; an
+  unanswered arm lapses after `SWAP_ARM_MS` (4 s). One quest armed at a time. No meta change (one free swap a day).
+- **Progress** drops the War Path stars and Card Album rows and the quests' "i" (the queue rule is the caption under
+  the list). The album e2e specs now reach the Album through Feats › Cards.
+- **Settings** in four panels (five with the leaderboard): Sound, Game (play rows, a rule, the graphics rows), Save,
+  (Leaderboard), About. Save, the leaderboard and About share one column (`.set-stack`) so the tall Game panel leaves
+  no gaps: from 700 px Sound and that stack on the left, Game on the right; from 1100 px three columns. Edge scroll
+  shows only with a hovering fine pointer (ui-plan 4.10, UA-27). The divider is an ink rule (the rims gate forbids a
+  translucent hairline).
+- **Retired keys** (listed in `strings.test.ts` for the orchestrator's one deletion pass): `ui.capsules.clayNote`,
+  `sundialFull`, `sundialNext`, `sundialNextDay`, `sundialReady`, `ui.quest.queueInfo`, `ui.settings.gameplay`,
+  `ui.settings.graphics`. `ui.home.freeCapsules` and `ui.clay.progress` stay in use (Mode select, `ClayMeter`).
+
+### Item 61 P5, review round 1 (2026-12-27)
+
+- **A full Sundial says "Full" first**: "Full: your next 34 battles each bring a capsule, win or lose."
+  (`sundialFullBattles`), because DESIGN A15.3 has the copy say when a bank is full (a safeguard for minors). The
+  empty-state line reads "Next Sundial capsule at 17:40.", since the Clay row may bring a capsule sooner.
+  `sundialNone` is retired (a Sundial with no next time is full).
+- **The queue rule stays one tap away, with no caption** (owner 2026-10-07, DESIGN A15.3 line 2639): the Quests panel's
+  title is the tap ("Quests" with a small info mark; the same toast). DESIGN edit: "behind the panel title" instead of
+  "the panel's i". The title is a button, so the control counter counts it: Progress is 12 with the tab bar on
+  q-m09, one over the plan's 11. The review's premise that the title adds no chrome does not hold with
+  `controls.ts`; the alternatives (the "i" back, or the caption) cost the same or break the owner rule.
+- **Swap arms in place**: a tertiary text button (96 x 52 px) until armed; armed, a secondary face with "Swap?" over
+  "1 left today" (12 px) at the same width, so the row and its bar never reflow (checked at 667x375). It disarms
+  after 4 s or on a tap anywhere else.
+- **Shelf**: the 5-tile cap and "+N" apply only on phones (container height 480 or less), where the row cannot wrap;
+  "Show all" wraps the row there. Taller screens show every tile. Done in CSS, so every tile stays in the DOM.
+- **Settings**: a small "Graphics" heading under the rule (`ui.settings.graphics` stays in use); two columns from
+  640 px instead of 700, so 667x375 keeps Sound and Game side by side.
+- The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
+  locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
