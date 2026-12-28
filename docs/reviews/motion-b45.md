@@ -243,3 +243,47 @@ Nit:
 
 Evidence: `docs/reviews/rev-motion/b45-p6-support-strips.jpg` (Radio Operator and Combat Medic; idle, hit, die),
 `b45-p6-support-1280.jpg` (the deaths at game scale).
+
+## motion-b45 R5-MARKS push B (b5c2703a) (REV-MOTION): PASS
+
+The R5 death notes on Stone to Modern: soft landing dust on all 121 baked die `ground_dust` calls (and the Alchemist's
+puff), the Bulldozer's wreck, the Friar 3 lu lower, the Combat Medic's helmet tip and `fallFromStep: 2` on the six
+d3.rock troops. Reviewed at the report head 2f791ad7.
+
+- Scope. Stone to Modern unit scripts and sheets (304 sheet files), their marks and damage entries,
+  `unitSheetPixels.gen.ts`, the scenario file and evidence. No library file. No `.sig*` file is in the diff, so the
+  sig3 sheets are byte-identical to main.
+- Contract sweep, every changed sheet JSON (62). Only `die` meta changes, on exactly seven troops: Aulos Piper,
+  Drummer Boy, Flare Spotter, Friar, Bulldozer, Radio Operator and Drum Shaman. The other 48 have no clip meta
+  change. `check_timing.mjs` against the merge base 06f69d26: timing unchanged (168 units), and impact steps agree.
+  Against the current main-ipy06f tip it stops at `warp_stalker.ready: clip missing`. That clip is new on main
+  (motion-lib push 21, merged after this branch forked) and is not this branch's doing. The branch merges cleanly.
+- Render variance. I compared the Bulldozer's attack on main and on the branch, frame by frame
+  (`b45-pB-bulldozer-attack-main-vs-branch.jpg`, main on top). `attack_07`'s burst has the same rays, length and
+  centre, turned a few degrees, and the two read the same at game scale. I did not open the other 40 frames one by
+  one. None of them has a script change.
+- Checks. typecheck 0, lint 0, vitest `src/visuals src/render tests/integrity` (with `levelMarksStale`): 155 files,
+  5632 pass, 1 skipped.
+- On the sheets (`b45-pB-die-strips.jpg`: Bulldozer, Friar, Combat Medic, Herald, Ursa Paladin, Pikeman). The
+  Bulldozer's smoke curls out of the hood and grows, and the driver ends slumped over the levers. It reads as a
+  wreck. The Friar rocks back and rests on the ground. The heaps are small and sit under the body. Their puff sizes
+  and spread vary with the troop, and they read as dust, not as one stamped asset.
+- Game scale, on both sides. At 844x390: the Bulldozer dying on the left against a Behemoth
+  (`b45-pB-bulldozer-844.jpg`), and the Friar on the left beside the Ursa Paladin on the right
+  (`b45-pB-friar-ursa-844.jpg`). At 1280x720: the Bulldozer (`b45-pB-bulldozer-1280.jpg`), and the Ursa Paladin
+  dying on the right (`b45-pB-ursa-1280.jpg`). Bodies land and stay on the ground. The Bulldozer's smoke shows above
+  the Behemoth while it dies.
+
+Nits:
+
+1. The Behemoth covers most of the Bulldozer's hull in this scenario, so at game scale you see mainly the smoke and
+   the driver. A scenario with the Bulldozer killed by infantry would show the nose-down sag.
+2. Combat Medic: the helmet's tip in the screen plane is small at game scale. For two frames it still reads as a
+   helmet stacked on the head, the nit from push 6. A larger `rz` (about 25 degrees on keys 2-3) or an earlier lift
+   would separate it.
+3. Herald `die_05`: the horn's bell touches the bottom of the canvas and is clipped for one frame. This predates the
+   push, as the report says. Fix it when the Herald is next rendered.
+4. My own scenario with the Combat Medic and Radio Operator dying on the right did not produce their deaths at
+   level 1 inside 900 frames. I judged them on the sheets only.
+
+Evidence: `docs/reviews/rev-motion/b45-pB-*.jpg` (six files, 0.7 MB).
