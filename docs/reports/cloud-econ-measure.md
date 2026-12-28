@@ -169,3 +169,5 @@ and opens rank III an age early, so add `'8': [0, 2, 6]`; Standard keeps `'5'`; 
 2. Should the default overlay take the `fullWar` pace step now (so every `--upgrades 1` run plays it), or only after
    the A2.7 re-measure? I left it opt-in.
 
+
+READY FOR REVIEW a1c286a6
