@@ -24,7 +24,9 @@ Branch `short-phones`, from `main-ipy06f`. Brief: `docs/briefs/short-phones.md`.
    - **Army** (`warplan.css`): at 370 px and less the "Available · N" heading stands left of the class headings instead
      of on its own line, the band's slots are 50 px instead of 58 (still 44+ px targets) and the paddings pack a few px
      tighter. The pool's first row now shows its names and gems whole at 844 x 340 (it was 29 px short) and 800 x 360
-     (4 px short). 667 x 375 already fit and keeps its layout (its narrow pool needs the heading's width).
+     (4 px short). 667 x 375 already fit and keeps its layout (its narrow pool needs the heading's width). The cost: at
+   844 x 340 and 800 x 360 the heading takes the row's left edge, so one class group fewer fits per row and the pool
+   scrolls a little more (see round 2 for why it stays).
    - **Army's locked Fort slot** (found by the sweep): at 800 x 360 its trophy route ("or 🏆 400") was cut off under
      "War Path Bronze 4". In the narrow slot the padlock gives way (the dashed rim and the routes say it is locked) and
      the trophy route packs a pixel tighter, so both routes show.
@@ -84,7 +86,7 @@ and 1280 x 720 for every changed screen; 844 x 390 and 1280 x 720 are unchanged 
 
 - `npm run typecheck`, `npm run lint`: clean.
 - `npx vitest run src/ui src/app tests/integrity`: 182 files, 2060 tests passed.
-- Playwright, Chromium: `short-phones` (12), `ui-budget`, `overlap`, `simple-customize`, `simple-army`, `customize`,
+- Playwright, Chromium (round 1): `short-phones` (12), `ui-budget`, `overlap`, `simple-customize`, `simple-army`, `customize`,
   `army`, `forts` (445 passed); `darkMode`, `simple-home`, `simple-profile`, `simple-capsules`, `simple-result`,
   `flows`, `album`, `ux` (84 passed).
 - Before the push, after merging `origin/main-ipy06f`: typecheck, lint and `npm run build` clean; the whole vitest
@@ -95,11 +97,7 @@ and 1280 x 720 for every changed screen; 844 x 390 and 1280 x 720 are unchanged 
 - **WebKit**: not installed in this cloud container (only Chromium; I may not run `playwright install`), so the WebKit
   runs are left to CI. The 6 px margin is there for WebKit's taller font metrics; the tightest case is Army's pool at
   844 x 340 with 8.9 px.
-- **Army with two-line names and copies bars** (found, not fixed): a pool card whose name takes two lines ("Hunting
-  Wolves", "Mammoth Matriarch") and that shows its copies bar ("1/1 ↑") is 30 px taller than a one-line card. In the
-  gallery's `army-warn` pool that row's second name line and bar are cut at the pool's edge at 844 x 390 already
-  (pre-existing) and at every shorter height. No padding answer fits it: it needs a layout decision for Army on phones,
-  for example the band as a narrow left column, or the copies bar over the card's foot. Proposal for the orchestrator.
+- **Army with two-line names and copies bars**: fixed in round 2 (below).
 - **Army's band at 667 px wide** (pre-existing, not a height issue): the band's width shrinks its slots to 38 px wide,
   under the 44 px target rule. Not touched here.
 - **Card Album > Cards**: a scrolling page with no tab bar; its first row's names end below the screen at every phone
@@ -107,8 +105,65 @@ and 1280 x 720 for every changed screen; 844 x 390 and 1280 x 720 are unchanged 
 
 ## Questions for the orchestrator
 
-1. Army with two-line names and copies bars (above): which direction do you want for Army on phones?
+1. (Answered in round 1: the copies bar over the frame and one-line names.)
 2. Is folding Customize's head band on short phones acceptable as the house pattern for other tab roots that need room
    later (Army already hides its title there)?
+3. Stepped-down pool names: 0.88x (10.56 px, 3 names ellipsize, under the budget's 11 px floor) or 11 px (10 names
+   ellipsize)? Round 2 ships 0.88x as you answered.
 
-READY FOR REVIEW 6423bfac (the work and the merge of origin/main-ipy06f; this report line is the commit on top)
+## Round 2 (review r1: FIX for the Army half)
+
+**Finding 1, Army's troop rows were cut.** I had guarded only the Powers row; a troop card's copies bar sat under the
+frame and cost 26 px, so the troop rows ran past the pool's edge at every phone height (reviewer: -17.1, 3.9, -14.3 and
+-19 px at 844 x 340, 800 x 360, 667 x 375 and 844 x 390 in `army-first/new`).
+
+- The copies bar now lies over the frame's foot in Army's pool on phones (the reviewer's fix, `warplan.css`, 480 px and
+  less, scoped to `.army-pool`): 14 px tall, 11 px up into the frame, with a dark rim and a soft drop shadow so it reads
+  as a plate on the art, and a green rim when an upgrade is ready. The rarity gem gives way under it (the frame's rim
+  still says the rarity). The level ("Lv 3") and the ready arrow move up so they stand on the bar instead of under it:
+  with the bar alone they were half covered. The Album and Card detail keep their bars.
+- Names keep one line on phones, as you answered: a name wider than its line steps down to 0.88x (10.6 px) with tighter
+  tracking (-0.045em); only a name that still does not fit ends in an ellipsis. Which names step down is measured by a
+  small layout effect in `WarPlanScreen` (`army-cell--long`), not guessed from the name's length, so each browser's own
+  font metrics decide; it runs again on resize and when the fonts are in. The tile's accessible label (`aria-label`)
+  carries the full name, and Card detail shows it whole.
+- Names that still ellipsize, of all 391 card names at the pool's 62 px card (the same at every size, because the card
+  is 62 px at 844 x 340, 800 x 360, 667 x 375 and 844 x 390; Chromium): **Mammoth Matriarch, Overclock Engineer,
+  Warhammer Sergeant** (3). 43 names step down. At the reviewer's -0.03em tracking it was 7; the tighter tracking
+  brings Clockwork Soldier, Greatsword Knight, Land Dreadnought and Searchlight Sniper (1 to 3 px over) back inside.
+  WebKit may differ by a name or two; the measurement adapts, the ellipsis catches the rest. 1280 x 720 is unchanged
+  (two lines, full size).
+- **A conflict with the UI budget, for you to weigh.** `ui-budget.spec.ts` counts text under 11 px (and untagged text
+  under 12 px) as a violation. 0.88x of the phones' 12 px caption is 10.56 px, so each stepped-down name now shows up
+  in Army's budget backlog (Army is not a strict page there, so nothing fails). The other answer is the tag size, 11 px:
+  it keeps the absolute floor, but the name is not a tag, so it is still listed, and 10 names ellipsize instead of 3
+  (Chainshot Cannon, Clockwork Soldier, Greatsword Knight, Land Dreadnought, Lighthouse Sweep, Mammoth Matriarch,
+  Naginata Sweeper, Overclock Engineer, Searchlight Sniper, Warhammer Sergeant). I kept your 0.88x; switching is one
+  line (`font-size: var(--ui-fs-tag)` in `warplan.css`) if you prefer the floor.
+- The 12 px kept over the first row for a Legendary's crown served a mark the pool hides on phones, so on phones that row
+  gets the same 4 px as any other (2 px at 370 px and less). That was what still cut `army-warn/mid` at 667 x 375 and
+  844 x 390 after the bar fix.
+
+**Finding 2, the cost of "Available" beside the groups.** I tried dropping the side column now that the bar is over the
+frame: the first row then ends 11 px past the pool's edge at 844 x 340 (17 px short of the 6 px margin), so it stays.
+The report (fix 2, Army) and `decisions.md` now say that one class group fewer fits per row at 844 x 340 and 800 x 360.
+
+**Finding 3, skin tiles.** The portrait's width is a custom property (`--skin-art`) that the words' column and
+Equipped's offset follow. Equipped stood 8 px right of the name; it now lines up with it. An owned tile's button fills its
+tile (`height: 100%`), so a taller neighbour cannot leave a dead strip.
+
+**Guard.** `short-phones.spec.ts` now also opens `army-first/new` and `army-warn/mid` in the gallery's tab shell at all
+four sizes, checks the first row and separately the first row of cards with a copies bar (the whole card, bar included)
+against the pool's edge, and checks that every pool name keeps one line. 20 tests.
+
+Room above the pool's edge after round 2, in px (Chromium; first row / first row with a copies bar):
+
+| Gallery state | 844x340 | 800x360 | 667x375 | 844x390 | 1280x720 |
+|---|---|---|---|---|---|
+| `army/mid` | 8.9 | 29.9 | 11.7 | 7 | 158.7 |
+| `army-first/new` | 11.9 / 11.9 | 32.9 / 32.9 | 14.7 / 14.7 | 7 / 10 | 132.7 |
+| `army-warn/mid` | 11.9 / 11.9 | 32.9 / 32.9 | 8 / 8 | 10 / 10 | 109.8 |
+
+Screenshot: `docs/reports/cloud-short-phones/army-warn-844x340-round2.jpg` (three cards at 3x: the bar over the foot,
+the level above it, "Hunting Wolves" stepped down, "Mammoth Matri…" ellipsized).
+

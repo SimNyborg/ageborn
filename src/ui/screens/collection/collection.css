@@ -184,13 +184,15 @@
    844 x 390 the first row's Craft ran under the tab bar (Customize > Troops) or off the screen (Album > Skins). */
 @container ui-root (max-height: 480px) {
   .col-skins {
+    /* the portrait's width: the words' column and Equipped's offset follow it */
+    --skin-art: 88px;
     grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
     gap: 10px;
   }
   .col-skin:not(.is-owned),
   .col-skin__hit {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: var(--skin-art) minmax(0, 1fr);
     align-content: center;
     align-items: center;
     justify-items: start;
@@ -205,7 +207,7 @@
   .col-skin__art {
     grid-column: 1;
     grid-row: 1 / span 4;
-    width: 88px;
+    width: var(--skin-art);
     margin-right: 4px;
   }
   .col-skin__name,
@@ -223,13 +225,18 @@
   .col-skin__hit {
     align-content: start;
   }
+  /* an owned tile's button fills its tile when a taller neighbour stretches the row, so the whole tile is the target */
+  .col-skin.is-owned .col-skin__hit {
+    height: 100%;
+  }
   .col-skin__crate {
     min-height: 44px;
   }
   /* an equipped tile says so under its name, inside the tile (the tile itself is the button) */
   .col-skin__on {
     position: absolute;
-    left: 112px;
+    /* lines up with the name: the tile's 8 px padding and the 8 px column gap */
+    left: calc(var(--skin-art) + 16px);
     bottom: 12px;
     margin: 0;
     pointer-events: none;

@@ -90,6 +90,14 @@ function expectFits(fit: Fit, what: string): void {
   expect(fit.bottom, `${what}: the first row ends at ${fit.bottom}, ${MARGIN} px above ${fit.floor} at the latest`).toBeLessThanOrEqual(fit.floor - MARGIN);
 }
 
+/** Army in the screens gallery's tab shell: a mid-game pool (a full row of Powers), a new player's troop rows with
+ * their copies bars, and a pool with warnings and two-line names on the reference size. */
+const GALLERY: { name: string; state: string; minTiles: number; copies: boolean }[] = [
+  { name: 'a mid-game pool', state: 'army/mid', minTiles: 3, copies: false },
+  { name: "a new player's troop rows", state: 'army-first/new', minTiles: 1, copies: true },
+  { name: 'a mid-game pool with warnings', state: 'army-warn/mid', minTiles: 1, copies: true },
+];
+
 const COS = '.cust-panel .cos-tile';
 /** Customize's groups and segments, each with its tiles: the tab to tap (a group, then a segment) and the selector. */
 const CUSTOMIZE: { name: string; taps: string[]; tiles: string }[] = [
@@ -144,22 +152,34 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
       }
     });
 
-    test(`Army, a mid-game pool in the tab shell, ${vp}`, async ({ page }) => {
-      test.setTimeout(90_000);
-      await page.setViewportSize({ width, height });
-      await page.addInitScript(() => {
-        document.addEventListener('DOMContentLoaded', () => {
-          const s = document.createElement('style');
-          s.textContent = '[data-testid="screens-toolbar"]{display:none!important}';
-          document.head.appendChild(s);
+    for (const g of GALLERY) {
+      test(`Army, ${g.name} in the tab shell, ${vp}`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.setViewportSize({ width, height });
+        await page.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const s = document.createElement('style');
+            s.textContent = '[data-testid="screens-toolbar"]{display:none!important}';
+            document.head.appendChild(s);
+          });
         });
+        await page.goto(`./?dev=1#screens/${g.state}/fill`);
+        await page.waitForSelector('[data-testid="ui-root"] .army-pool', { timeout: 60_000 });
+        await settle(page);
+        const fit = await firstRow(page, '.army-pool .ui-card');
+        expectFits(fit, `Army's pool (${g.state}) at ${vp}`);
+        expect(fit.tiles, 'a first row of several cards').toBeGreaterThanOrEqual(g.minTiles);
+        // the troop rows: the whole card, copies bar included, clears the pool's edge (review r1, finding 1)
+        if (g.copies) expectFits(await firstRow(page, '.army-pool .ui-card:has(.ui-copies)'), `Army's troop row (${g.state}) at ${vp}`);
+        // one name line on phones: a long name steps down a size, and no name wraps to a second line
+        const lines = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('.army-pool .ui-card__name')]
+            .filter((n) => n.getClientRects().length > 0)
+            .map((n) => ({ name: n.textContent ?? '', lines: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)) })),
+        );
+        expect(lines.length, 'the pool shows names').toBeGreaterThan(0);
+        expect(lines.filter((l) => l.lines > 1), 'every pool name keeps one line').toEqual([]);
       });
-      await page.goto('./?dev=1#screens/army/mid/fill');
-      await page.waitForSelector('[data-testid="ui-root"] .army-pool', { timeout: 60_000 });
-      await settle(page);
-      const fit = await firstRow(page, '.army-pool .ui-card');
-      expectFits(fit, `Army's pool (mid) at ${vp}`);
-      expect(fit.tiles, 'a first row of several cards').toBeGreaterThanOrEqual(3);
-    });
+    }
   }
 });

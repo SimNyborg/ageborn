@@ -323,6 +323,30 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     setHintCaret(Math.max(16, Math.round(x)));
   }, [deckHint]);
   const gridRef = useRef<HTMLDivElement>(null);
+  // SHORT-PHONES: a pool name keeps one line on phones (warplan.css). A name wider than its line steps down a size
+  // (army-cell--long); measured, not guessed from its length, so every browser's font gets the same answer. One
+  // pass of reads between one pass of writes, again after a resize (a turned phone) and once the fonts are in.
+  useLayoutEffect(() => {
+    const mark = () => {
+      // (the unit tests' light DOM has no classList or layout: nothing to mark there)
+      const cells = Array.from(gridRef.current?.querySelectorAll?.<HTMLElement>('.army-cell') ?? []).filter((c) => !!c.classList);
+      for (const c of cells) c.classList.remove('army-cell--long');
+      const long = cells.map((c) => {
+        const name = c.querySelector?.<HTMLElement>('.ui-card__name');
+        return !!name && name.scrollWidth > name.clientWidth + 0.5;
+      });
+      cells.forEach((c, i) => long[i] && c.classList.add('army-cell--long'));
+    };
+    mark();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => mark());
+    if (gridRef.current) ro?.observe(gridRef.current);
+    let live = true;
+    void document.fonts?.ready.then(() => live && mark());
+    return () => {
+      live = false;
+      ro?.disconnect();
+    };
+  });
   const autoRef = useRef<HTMLSpanElement>(null);
   const avgRef = useRef<HTMLSpanElement>(null);
   const flipper = useRef(flip(() => Array.from(gridRef.current?.querySelectorAll?.('[data-army-cell]') ?? [])));
