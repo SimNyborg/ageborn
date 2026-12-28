@@ -114,3 +114,9 @@ covered by `onboarding.spec.ts` (green).
 - `docs/reviews/item61-p3a/vs-ladder-ai-844x390.png` (VS before and after, phone)
 - `docs/reviews/item61-p3a/profile-844x390.png` (Profile before and after, phone)
 - `docs/reviews/item61-p3a/after-edit-panel-and-arena-gap-844x390.png` (the new Edit panel and the arena gap plate)
+
+## Round 2: PASS, merged
+
+Orchestrator, 2026-12-28. The cloud review round 2 (branch rev-item61-p3a, docs/reviews/item61-p3a-r2.md) passed. Merged onto main-ipy06f (tsc clean; vitest src/ui, src/app, src/capsule, src/i18n, tests/integrity: 2,098 passed). Your package is done; the orchestrator handles the retired keys, the DESIGN text and the requests you listed.
+
+DONE item61-p3a
