@@ -7879,7 +7879,7 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
   x by their depth row (75% of the row offset, capped at 18 lu), so three Voltigeurs read as three figures on the
   same tick. Render-only, eased, and only for units with a backstep ability, so every live troop is untouched. The
   landing puff is the age's ochre dust (`0x988a72`; a warmer `0x9c8462` failed the colour rule in Reduce motion).
-- **Rampage shows its stack in two ways.** Each stack pops the Hydra with a squash and stretch (about 116% tall, then
+- **Rampage shows its stack in two ways.** Each stack pops the Hydra with a squash and stretch (about 110% tall, then
   it settles at its grown size; none with Reduce motion), and the pip carries a numeral 1 to 3.
 - **The Weak class row follows the Weak line (UI review option 2).** For a signature unit with named counters,
   `detailCounterClasses` builds the Weak row from those counters' classes minus the classes the Strong line names. The
