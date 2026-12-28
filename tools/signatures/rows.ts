@@ -197,10 +197,11 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
     // the live row's bot plays the reference content's bot level of the level (the live game's for drop 1), in the
     // reference's own window: a level the Samurai Age moves one age later (item 15 1.3) keeps its old format there
     const refBot = botLevelOn(ref, l.id, l.botLevel);
-    const refFormat = refFormatOf(ref, l.id, l.format);
+    const refFormat = refFormatOf(ref, l.id);
     for (const deck of WP_DECKS) {
       for (let k = 0; k < o.wpSeeds; k += 1) both(wpTag(deck, l.id), o.seed + k, l.format, player, plan, seat, o.variant, decks[deck], { player, bot: l.botLevel });
-      for (let k = 0; k < o.wpSeeds; k += 1) both(`live.${wpTag(deck, l.id)}`, o.seed + k, refFormat, player, plan, seat, 'live', decks[deck], { player, bot: refBot });
+      // a level the reference lacks (the Samurai region's own) has no live arm
+      if (refFormat !== null) for (let k = 0; k < o.wpSeeds; k += 1) both(`live.${wpTag(deck, l.id)}`, o.seed + k, refFormat, player, plan, seat, 'live', decks[deck], { player, bot: refBot });
     }
   }
   const base = baselinePlan(content);
@@ -212,13 +213,14 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
 }
 
 /**
- * The window a War Path level plays on the reference content: its own format there, or `fallback` when the reference
- * has no such level. Item 15 1.3 moves 13 levels one age later, and the reference (the merged drop without the age)
- * knows none of the Samurai formats. Pure.
+ * The window a War Path level plays on the reference content: its own format there, or null when the reference has no
+ * such level (the Samurai region's levels on the merged drop without the age): that row then has no live arm (push
+ * 38's review, fix (e)). Item 15 1.3 moves 13 levels one age later, and the reference knows none of the Samurai
+ * formats. Pure.
  */
-export function refFormatOf(ref: CompiledContent, id: string, fallback: FormatId): FormatId {
+export function refFormatOf(ref: CompiledContent, id: string): FormatId | null {
   const levels = (ref as unknown as { warPath?: { levels: Record<string, { format: FormatId } | undefined> } }).warPath?.levels;
-  return levels?.[id]?.format ?? fallback;
+  return levels?.[id]?.format ?? null;
 }
 
 /** The first `wpLevels` War Path levels of each of `wpRegions` (the War Path win-rate rows, review 9b). */
@@ -338,8 +340,8 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
   const ref = referenceContent(signatureDrop());
   for (const l of wpLevelsOf(wpContent, o)) {
     const player = liveBotLevel(l.id, l.botLevel);
-    const refFormat = refFormatOf(ref, l.id, l.format);
-    const liveIn = refFormat === l.format ? '' : ` in ${refFormat}`;
+    const refFormat = refFormatOf(ref, l.id);
+    const liveIn = refFormat === null ? ' (no such level)' : refFormat === l.format ? '' : ` in ${refFormat}`;
     for (const deck of WP_DECKS) {
       const tag = wpTag(deck, l.id);
       const d = played.filter((r) => r.tag === tag);

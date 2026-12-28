@@ -127,19 +127,26 @@ export interface MatchSummary {
   cutBait?: [CutBaitSummary | null, CutBaitSummary | null];
 }
 
-/** A bot's bait episodes in one match and how they ended (`src/ai` `CutBaitTally`). */
+/**
+ * A bot's bait episodes in one match and how they ended (`src/ai` `CutBaitTally`): a remembered cut seen drawn, none
+ * ready, the 3 s wait, cut short (an urgent, siege, all-in or age-uncertain decision), or still open when the match
+ * ended. The five add up to `episodes`.
+ */
 export interface CutBaitSummary {
   episodes: number;
   drawn: number;
   none: number;
   wait: number;
+  cut: number;
+  open: number;
 }
 
 /** A bot's bait tally (any controller that exposes `cutTally`), or null when it opened no episode. */
 export function summarizeCutBait(ctrl: unknown): CutBaitSummary | null {
-  const t = (ctrl as { cutTally?: CutBaitSummary }).cutTally;
+  const t = (ctrl as { cutTally?: Omit<CutBaitSummary, 'open'> }).cutTally;
   if (!t || t.episodes === 0) return null;
-  return { episodes: t.episodes, drawn: t.drawn, none: t.none, wait: t.wait };
+  const open = t.episodes - t.drawn - t.none - t.wait - t.cut;
+  return { episodes: t.episodes, drawn: t.drawn, none: t.none, wait: t.wait, cut: t.cut, open };
 }
 
 /** A match's Home-power trace for one bot (see `MatchSummary.homeTrace`). */

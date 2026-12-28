@@ -3,7 +3,8 @@
  * deck-7 baseline (its Samurai tray holds the Bamboo Bearer and the Stirrup Spear, so the rule can fire) with the
  * `first-cut-bait` rule off and on, at tiers V and VII, against `mono_draw`, `random_spam`, `draw_hold` and `balanced`
  * in w1.shogun. Each cell prints the proxy's win rate off and on, the bot's bait episodes per match and how each ended
- * (a remembered cut seen drawn, none ready, the 3 s wait). Reported: the bar (with the rule on the proxy wins no more
+ * (a remembered cut seen drawn, none ready, the 3 s wait, cut short by an urgent decision, still open at the end; the
+ * five add up to the episodes). A cell whose rule never fired reads "not fired", never "met". Reported: the bar (with the rule on the proxy wins no more
  * than off + 2 points in every cell, and no more than off against `mono_draw` at tier V) is judged after the A2.7 fix.
  */
 import type { CompiledContent, FormatId } from '../../src/contracts';
@@ -44,6 +45,10 @@ export interface CutBaitCell {
   drawn: number;
   none: number;
   wait: number;
+  /** Cut short by an urgent, siege, all-in or age-uncertain decision. */
+  cut: number;
+  /** Still running when the match ended. */
+  open: number;
 }
 
 export interface CutBaitRowData {
@@ -82,7 +87,7 @@ export function cutBaitJobs(content: CompiledContent, o: Pick<CutBaitRowOptions,
 /** A cell from its results (the proxy is each result's subject; the bot is the other side). Pure. */
 export function cutBaitCell(tier: number, proxy: ProxyId, rule: boolean, rs: readonly Pick<JobResult, 'subject' | 'summary'>[]): CutBaitCell {
   let score = 0;
-  const t = { episodes: 0, drawn: 0, none: 0, wait: 0 };
+  const t = { episodes: 0, drawn: 0, none: 0, wait: 0, cut: 0, open: 0 };
   for (const r of rs) {
     const me = r.subject ?? 0;
     const bot = me === 0 ? 1 : 0;
@@ -94,6 +99,8 @@ export function cutBaitCell(tier: number, proxy: ProxyId, rule: boolean, rs: rea
       t.drawn += b.drawn;
       t.none += b.none;
       t.wait += b.wait;
+      t.cut += b.cut;
+      t.open += b.open;
     }
   }
   const e = proportion(score, rs.length);
@@ -103,7 +110,23 @@ export function cutBaitCell(tier: number, proxy: ProxyId, rule: boolean, rs: rea
 /** A cell's text: the proxy's rate, the episodes per match and their endings. Pure. */
 export function cutBaitCellText(c: CutBaitCell): string {
   const per = c.n > 0 ? (c.episodes / c.n).toFixed(2) : '0.00';
-  return `${fmtEstimate({ value: c.proxyPct, lo: c.lo, hi: c.hi, n: c.n }, 1, '%')}; ${per} episodes a match (drawn ${c.drawn}, none ready ${c.none}, 3 s ${c.wait})`;
+  return `${fmtEstimate({ value: c.proxyPct, lo: c.lo, hi: c.hi, n: c.n }, 1, '%')}; ${per} episodes a match (drawn ${c.drawn}, none ready ${c.none}, 3 s ${c.wait}, cut short ${c.cut}, open ${c.open})`;
+}
+
+/** The bar's reading of one cell pair. */
+export type CutBaitBar = 'met' | 'not met' | 'not fired' | 'off cell fired' | 'unequal n';
+
+/**
+ * The bar on one off/on pair (push 38's review, fix (a)): an off cell with episodes, or cells of unequal size, are
+ * flagged first; an on cell with no episode reads "not fired" (on equals off then, and "met" would test nothing); else
+ * on ≤ off + 2 points (≤ off against mono_draw at tier V). Pure.
+ */
+export function cutBaitBar(off: CutBaitCell, on: CutBaitCell): CutBaitBar {
+  if (off.episodes > 0) return 'off cell fired';
+  if (off.n !== on.n) return 'unequal n';
+  if (on.episodes === 0) return 'not fired';
+  const cap = on.proxy === 'mono_draw' && on.tier === 5 ? off.proxyPct : off.proxyPct + CUT_BAIT_SLACK;
+  return on.proxyPct <= cap + 1e-9 ? 'met' : 'not met';
 }
 
 /** The rows: per tier and proxy, off against on, and the bar's reading (reported until A2.7). Pure. */
@@ -114,14 +137,13 @@ export function cutBaitChecks(cells: readonly CutBaitCell[]): Check[] {
       const off = cells.find((c) => c.tier === tier && c.proxy === proxy && !c.rule);
       const on = cells.find((c) => c.tier === tier && c.proxy === proxy && c.rule);
       if (!off || !on) continue;
-      const cap = proxy === 'mono_draw' && tier === 5 ? off.proxyPct : off.proxyPct + CUT_BAIT_SLACK;
-      const met = on.proxyPct <= cap + 1e-9;
+      const strict = proxy === 'mono_draw' && tier === 5;
       out.push(
         infoCheck(
           `cutbait.${tier}.${proxy}`,
           `Bait train (first-cut-bait), ${proxy} vs tier ${tier} (${CUT_BAIT_ROW_FORMAT}, deck ${CUT_BAIT_ROW_DECK})`,
-          `off ${cutBaitCellText(off)}; on ${cutBaitCellText(on)}; on − off ${(on.proxyPct - off.proxyPct).toFixed(1)} pts: bar ${met ? 'met' : 'not met'}`,
-          `item 15 4.8, ruling 4 on push 37's review: on ≤ off${cap === off.proxyPct ? '' : ` + ${CUT_BAIT_SLACK}`} points, judged after the A2.7 fix`,
+          `off ${cutBaitCellText(off)}; on ${cutBaitCellText(on)}; on − off ${(on.proxyPct - off.proxyPct).toFixed(1)} pts: bar ${cutBaitBar(off, on)}`,
+          `item 15 4.8, ruling 4 on push 37's review: on ≤ off${strict ? '' : ` + ${CUT_BAIT_SLACK} points`}, judged after the A2.7 fix`,
         ),
       );
     }
@@ -151,6 +173,6 @@ export async function runCutBaitRows(o: CutBaitRowOptions, content: CompiledCont
 }
 
 export function cutBaitSections(r: Report<CutBaitRowData>): string[] {
-  const rows = r.data.cells.map((c) => [String(c.tier), c.proxy, c.rule ? 'on' : 'off', String(c.n), `${c.proxyPct.toFixed(1)}%`, (c.n > 0 ? c.episodes / c.n : 0).toFixed(2), String(c.drawn), String(c.none), String(c.wait)]);
-  return ['## Cells', markdownTable(['Tier', 'Proxy', 'Rule', 'n', 'Proxy wins', 'Episodes a match', 'Drawn', 'None ready', '3 s'], rows)];
+  const rows = r.data.cells.map((c) => [String(c.tier), c.proxy, c.rule ? 'on' : 'off', String(c.n), `${c.proxyPct.toFixed(1)}%`, (c.n > 0 ? c.episodes / c.n : 0).toFixed(2), String(c.drawn), String(c.none), String(c.wait), String(c.cut), String(c.open)]);
+  return ['## Cells', markdownTable(['Tier', 'Proxy', 'Rule', 'n', 'Proxy wins', 'Episodes a match', 'Drawn', 'None ready', '3 s', 'Cut short', 'Open'], rows)];
 }

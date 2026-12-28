@@ -17,6 +17,7 @@ import { Brain, type DecisionTrace } from '../brain';
 import {
   chargerOrLeaper,
   CUT_BAIT_WAIT_TICKS,
+  cutBaitEnd,
   cutBaitOver,
   cutBaitSlot,
   cutHoldWanted,
@@ -25,8 +26,8 @@ import {
 } from '../firstCut';
 import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
-import { BALANCED_WEIGHTS, personalityFor, weightsBp } from '../personalities';
-import { tierWithSwitchesOff } from '../rules';
+import { BALANCED_WEIGHTS, botProfile, personalityFor, weightsBp } from '../personalities';
+import { tierWithSwitchesOff, utilityWithRules } from '../rules';
 import { powerOption, type PowerContext } from '../scoring';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
@@ -107,6 +108,18 @@ describe('the First Cut rules, pure parts (4.8)', () => {
     expect(cutBaitOver(st, [sam(7, true)], 100 + CUT_BAIT_WAIT_TICKS)).toBe(true);
     expect(CUT_BAIT_WAIT_TICKS).toBe(3 * TICKS_PER_SECOND);
   });
+
+  it('labels each ending: drawn before none ready before the wait (mutation: U-a, drawn reported as wait)', () => {
+    const st = { since: 100, ids: [7], bait: 'taketaba_bearer', baitCount: 0 };
+    const sam = (id: number, r: boolean) => ({ id, def: book.units['foot_samurai'], ...(r ? { ready: true as const } : {}) });
+    expect(cutBaitEnd(st, [sam(7, true)], 101)).toBeNull();
+    expect(cutBaitEnd(st, [sam(7, false), sam(8, true)], 101)).toBe('drawn');
+    // drawn wins even once the wait has run out, and with no other cut ready
+    expect(cutBaitEnd(st, [sam(7, false)], 100 + CUT_BAIT_WAIT_TICKS)).toBe('drawn');
+    expect(cutBaitEnd(st, [sam(8, false)], 101)).toBe('none');
+    expect(cutBaitEnd(st, [], 100 + CUT_BAIT_WAIT_TICKS)).toBe('none');
+    expect(cutBaitEnd(st, [sam(7, true)], 100 + CUT_BAIT_WAIT_TICKS)).toBe('wait');
+  });
 });
 
 describe('bait before the hit in the brain (4.8, tier V+)', () => {
@@ -170,6 +183,23 @@ describe('bait before the hit in the brain (4.8, tier V+)', () => {
     expect(t1[0]?.card).not.toBe('taketaba_bearer');
   });
 
+  it('counts each episode and its ending, and an episode cut short as `cut` (mutations: U-b and U-c, the tally dropped; the fourth ending dropped)', () => {
+    const brain = brainFor(5, BAIT);
+    const mem = new BotMemory(book);
+    decideOn(brain, obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }), mem);
+    expect(brain.cutTally).toEqual({ episodes: 1, drawn: 0, none: 0, wait: 0, cut: 0 });
+    // samurai 21 is seen drawn: the episode ends as drawn
+    decideOn(brain, obsOf({ tick: 1212, units: [...front(), unit(1, 'foot_samurai', 700, { id: 21 }), ready(unit(1, 'foot_samurai', 705, { id: 22 }))] }), mem);
+    expect(brain.cutTally).toEqual({ episodes: 1, drawn: 1, none: 0, wait: 0, cut: 0 });
+    // a second brain whose episode is cut short: the rule's gate closes while it runs
+    const b2 = brainFor(5, BAIT);
+    const m2 = new BotMemory(book);
+    decideOn(b2, obsOf({ tick: 1200, units: [...front(), ...readySamurai()] }), m2);
+    (b2 as unknown as { cfg: { tier: TierParams } }).cfg.tier.cutBait = false;
+    decideOn(b2, obsOf({ tick: 1206, queue: ['taketaba_bearer'], units: [...front(), ...readySamurai()] }), m2);
+    expect(b2.cutTally).toEqual({ episodes: 1, drawn: 0, none: 0, wait: 0, cut: 1 });
+  });
+
   it('lets the big hitter go once a remembered samurai is seen drawn, and after 3 s at most (mutation: the episode never ends)', () => {
     const brain = brainFor(5, BAIT);
     const mem = new BotMemory(book);
@@ -190,6 +220,21 @@ describe('bait before the hit in the brain (4.8, tier V+)', () => {
 });
 
 describe('the `first-cut-off` rule (4d\'s strength rows, ruling 7 on push 37\'s review)', () => {
+  it('reaches the brain from the rule names, end to end (mutations: W-a, first-cut-bait not wired; W-b, first-cut-off not wired)', () => {
+    const tierOf = (tier: number, rules: readonly string[]): TierParams => {
+      const ctrl = utilityWithRules(botProfile(sh, { generalId: 'echo', tier }), 0, 1, sh, rules);
+      return (ctrl as unknown as { brainCfg: { tier: TierParams } }).brainCfg.tier;
+    };
+    expect(tierOf(5, ['first-cut-bait']).cutBait).toBe(true);
+    expect(tierOf(7, ['first-cut-bait']).cutBait).toBe(true);
+    expect(tierOf(4, ['first-cut-bait']).cutBait).toBe(false);
+    expect(tierOf(5, ['trace']).cutBait).toBe(false);
+    const off = tierOf(7, ['first-cut-off']);
+    expect([off.cutHints, off.cutHold, off.cutBait]).toEqual([false, false, false]);
+    const on = tierOf(7, ['trace']);
+    expect([on.cutHints, on.cutHold]).toEqual([true, true]);
+  });
+
   it('turns off the hints and the VII+ Hold, and nothing else (mutations: either column left on)', () => {
     const t = tierWithSwitchesOff(tierParams(7), ['first-cut-off']);
     expect([t.cutHints, t.cutHold, t.cutBait]).toEqual([false, false, false]);

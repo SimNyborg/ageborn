@@ -707,7 +707,7 @@ export class Brain {
   private cutBait: CutBaitState | null = null;
   private cutBaitRest = 0;
   /** The bait episodes opened and how each ended (the tools' firing rows read it; no decision does). */
-  readonly cutTally: CutBaitTally = { episodes: 0, drawn: 0, none: 0, wait: 0 };
+  readonly cutTally: CutBaitTally = { episodes: 0, drawn: 0, none: 0, wait: 0, cut: 0 };
   /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
   private ageSeen = 0;
   private ageUpTick = -1000000;
@@ -1073,7 +1073,7 @@ export class Brain {
     }
     // The First Cut (item 15 4.8, V+): bait before the hit; the big hitter's train waits for the cut to be drawn.
     if (t.cutBait && drawOn(book) && !allIn && !siege && !urgent && !v.ageUncertain) this.cutBaitTrains(v, cand, add, e.popCap);
-    else this.cutBait = null;
+    else this.endCutBait();
     // Over-commit (mistake): keep feeding units forward while the push gate says bank.
     if (banking && trains.eager) opts.overCommit = trains.eager;
     if (trains.noAntiAir) opts.forgetAntiAir = trains.noAntiAir;
@@ -1891,7 +1891,7 @@ export class Brain {
     const targets = counterTargets(v.foes, v.myFront, t.counterDepth);
     let now = sampleOfUnits(targets, v.mine);
     // The `first-cut-off` rule (item 15 4.8): no ×1.5 against a ready Draw troop.
-    if (!t.cutHints) now = now.map(({ ready: _ready, ...s }) => s);
+    if (t.cutHints === false) now = now.map(({ ready: _ready, ...s }) => s);
     if (now.length === 0 && t.remembersComposition) now = sampleOfMemory(mem.remembered(), book);
     // A16.14.7 answering forts: enemy forts within 500 lu of the bot's front join at 2 × their price with
     // the structure row; Rook answers every fort on the lane and a scouted Fort card before it is built.
@@ -2057,7 +2057,9 @@ export class Brain {
    * max(0, s − 0.4), capped at 2) the train among `ts` that counters that group best.
    */
   private counterFloor(v: View, ts: readonly Scored[], rng: Sfc32State): BotAction | null {
-    const plan = floorCounterPlan(this.cfg.book, v.foes, ts.map((c) => c.action));
+    // The `first-cut-off` rule (item 15 4.8): ready Draw troops read as plain here too.
+    const foes = this.cfg.tier.cutHints === false ? v.foes.map(({ ready: _ready, ...u }) => u) : v.foes;
+    const plan = floorCounterPlan(this.cfg.book, foes, ts.map((c) => c.action));
     if (plan === null || !chanceBp(rng, plan.chanceBp)) return null;
     return plan.action;
   }
@@ -2095,8 +2097,16 @@ export class Brain {
   /**
    * Bait before the hit (item 15 4.8, V+). When the bot's best train is a big hitter (`bigHitter`) while enemy Draw troops
    * are ready, it trains the bait first (`cutBaitSlot`, as the bait check picks it) and drops every big hitter's train
-   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitOver`). Then it rests 6 s.
+   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitEnd`). Then it rests 6 s. An
+   * episode cut short by an urgent, siege, all-in or age-uncertain decision ends as `cut` (`endCutBait`).
    */
+  /** Ends a running bait episode without its own ending: an urgent, siege, all-in or age-uncertain decision cut it short. */
+  private endCutBait(): void {
+    if (this.cutBait === null) return;
+    this.cutTally.cut += 1;
+    this.cutBait = null;
+  }
+
   private cutBaitTrains(v: View, cand: Scored[], add: (a: BotAction, score: number) => void, popCap: number): void {
     const book = this.cfg.book;
     const end = this.cutBait ? cutBaitEnd(this.cutBait, v.foes, v.now) : null;
@@ -2187,7 +2197,7 @@ export class Brain {
     const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
       ...(sig3Bp ? { sig3Bp } : {}),
-      ...(t.cutHints ? {} : { plainDrops: true as const }),
+      ...(t.cutHints === false ? { plainDrops: true as const } : {}),
       reach: e.powerReach,
       turretCover: e.turretCover,
       legendaryPowerDamageBp: e.legendaryPowerDamageBp,

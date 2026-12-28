@@ -687,24 +687,28 @@ Same commands and public information (A7.1); every General labelled AI.
   - *The firing rows* (ruling 4; `sim-cli cutbait --signatures 2 --shogun`, reported): the Balanced brain on the deck-7
     baseline (its Samurai tray adds the Bamboo Bearer and the Horo Rider to deck 5's), w1.shogun, rule off against rule
     on, 200 matches a cell; each cell prints the proxy's win rate, the bait episodes a match and how they ended (a
-    remembered cut seen drawn, none ready, the 3 s wait). The bar, judged after A2.7: with the rule on, the proxy wins no
+    remembered cut seen drawn, none ready, the 3 s wait, or cut short when an urgent, siege, all-in or age-uncertain
+    decision closes the rule while an episode runs; with an episode still open at the end, the five add up to the
+    episodes). A cell whose rule never fired reads "not fired", never "met"; an off cell with episodes and cells of
+    unequal size are flagged. The bar, judged after A2.7: with the rule on, the proxy wins no
     more than with it off plus 2 points in every cell, and no more than with it off against mono_draw at tier V. If it
     fails, the rule goes or the orchestrator rules a new form. Push 38's reading (before A2.7):
 
-    | Tier | Proxy | Off: proxy wins | On: proxy wins | On − off | Episodes a match (on) | Drawn / none ready / 3 s | Bar |
+    | Tier | Proxy | Off: proxy wins | On: proxy wins | On − off | Episodes a match (on) | Drawn / none ready / 3 s / cut short | Bar |
     |---|---|---|---|---|---|---|---|
-    | V | mono_draw | 40.5% | 77.0% | +36.5 | 6.65 | 1,018 / 0 / 282 | not met (≤ off) |
-    | V | random_spam | 16.0% | 27.5% | +11.5 | 4.62 | 679 / 0 / 231 | not met |
-    | V | draw_hold | 5.0% | 5.0% | 0.0 | 1.21 | 136 / 1 / 101 | met |
-    | V | balanced | 3.5% | 6.0% | +2.5 | 1.09 | 151 / 2 / 57 | not met |
-    | VII | mono_draw | 31.0% | 28.0% | −3.0 | 3.91 | 546 / 0 / 229 | met |
-    | VII | random_spam | 19.0% | 26.5% | +7.5 | 3.10 | 413 / 0 / 199 | not met |
-    | VII | draw_hold | 5.0% | 5.0% | 0.0 | 0.99 | 104 / 0 / 88 | met |
-    | VII | balanced | 4.0% | 4.8% | +0.8 | 0.82 | 116 / 2 / 43 | met |
+    | V | mono_draw | 40.5% | 77.0% | +36.5 | 6.65 | 1,018 / 0 / 282 / 30 | not met (≤ off) |
+    | V | random_spam | 16.0% | 27.5% | +11.5 | 4.62 | 679 / 0 / 231 / 14 | not met |
+    | V | draw_hold | 5.0% | 5.0% | 0.0 | 1.21 | 136 / 1 / 101 / 4 | met |
+    | V | balanced | 3.5% | 6.0% | +2.5 | 1.09 | 151 / 2 / 57 / 9 | not met |
+    | VII | mono_draw | 31.0% | 28.0% | −3.0 | 3.91 | 546 / 0 / 229 / 7 | met |
+    | VII | random_spam | 19.0% | 26.5% | +7.5 | 3.10 | 413 / 0 / 199 / 7 | not met |
+    | VII | draw_hold | 5.0% | 5.0% | 0.0 | 0.99 | 104 / 0 / 88 / 6 | met |
+    | VII | balanced | 4.0% | 4.8% | +0.8 | 0.82 | 116 / 2 / 43 / 3 | met |
 
-    200 matches a cell, seeds 1-100 on both sides; the proxy's score counts a draw as half. An episode still open when
-    the match ends has no ending. The off cells and mono_draw and random_spam on match the orchestrator's push 37
-    reading to the decimal. Four of eight cells fail the bar, so the rule stays off.
+    200 matches a cell, seeds 1-100 on both sides; the proxy's score counts a draw as half. No episode was open at a
+    match's end, so the four endings add up to the episodes in every cell (push 38's table missed the cut-short ones,
+    3-30 a cell, and gave the gap the wrong reason). The off cells and mono_draw and random_spam on match the
+    orchestrator's push 37 reading to the decimal. Four of eight cells fail the bar, so the rule stays off.
 
   - *The strength rows with and without the hints* (ruling 7): the AI rule `first-cut-off` turns off the ÷1.5 counter
     weight on ready Draw troops, the Draw drop value (a drop is valued at value × count again) and the VII+ Hold.

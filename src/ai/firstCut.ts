@@ -130,12 +130,17 @@ export function cutBaitOver(st: CutBaitState, foes: readonly Pick<SeenUnit, 'id'
   return cutBaitEnd(st, foes, now) !== null;
 }
 
-/** A bot's bait episodes and how they ended, for the tools (behaviour never reads it). */
+/**
+ * A bot's bait episodes and how they ended, for the tools (behaviour never reads it). `cut`: cut short by an urgent,
+ * siege, all-in or age-uncertain decision. An episode still running when the match ends has no ending, so
+ * episodes = drawn + none + wait + cut + (0 or 1).
+ */
 export interface CutBaitTally {
   episodes: number;
   drawn: number;
   none: number;
   wait: number;
+  cut: number;
 }
 
 /** The enemy chargers and leapers scouted on the lane (4.8 "Playing the First Cut"). Pure. */
