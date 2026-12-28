@@ -1,6 +1,6 @@
 # Audio quality → render (eventMapper): a clean evolve transition
 
-**From:** audio quality pass (WP6, `src/audio`), 2026-09-28. **To:** the owner of `src/render/eventMapper.ts` (WP5). **Status:** open.
+**From:** audio quality pass (WP6, `src/audio`), 2026-09-28. **To:** the owner of `src/render/eventMapper.ts` (WP5). **Status:** applied; checked in code on 2026-12-28 (`main-ipy06f` daea4ebe) by SHIP-READY: `feel.config.json` gives `evolve.start.own` `duckDb: -8`, which `eventMapper.ts` (around line 1105) pushes as a duck for `ascendMs`, and the own `ageUp` switches the cue with `EVOLVE_CUE_FADE_MS` = 150; tested in `src/render/test/eventMapper.test.ts` and `battleView.test.ts`.
 
 ## Why
 
