@@ -57,6 +57,11 @@ export interface StrengthOptions {
   generalId: string;
   level: number;
   seed: number;
+  /**
+   * AI experiment switches for the bot (`src/ai` `rules.ts`, off in the game), e.g. item 15's `first-cut-off` for 4d's
+   * rows with and without the First Cut hints. Empty or absent: the live AI.
+   */
+  botRules?: readonly string[];
   workers: number;
   onProgress?: (done: number, total: number) => void;
 }
@@ -84,6 +89,11 @@ export function pairTag(lo: number, hi: number, format: FormatId): string {
   return `pair.${lo}.${hi}.${format}`;
 }
 
+/** The bot seat's experiment rules, when the run names any. */
+function rulesOf(o: Pick<StrengthOptions, 'botRules'>): { rules?: readonly string[] } {
+  return o.botRules && o.botRules.length > 0 ? { rules: o.botRules } : {};
+}
+
 /** Bot-vs-proxy jobs for every cell, and head-to-head jobs for each adjacent tier pair. */
 export function strengthJobs(content: CompiledContent, o: StrengthOptions): MatchJob[] {
   const jobs: MatchJob[] = [];
@@ -91,7 +101,7 @@ export function strengthJobs(content: CompiledContent, o: StrengthOptions): Matc
   const half = Math.ceil(o.matchesPerCell / 2);
   for (const format of o.formats) {
     for (const tier of o.tiers) {
-      const bot: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier };
+      const bot: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier, ...rulesOf(o) };
       for (const id of o.proxies) {
         const plan = STRATEGIES[id].plan(content);
         const proxy: MatchJob['seats'][number] = { kind: 'proxy', proxy: id };
@@ -110,8 +120,8 @@ export function strengthJobs(content: CompiledContent, o: StrengthOptions): Matc
       const lo = sorted[i] as number;
       const hi = sorted[i + 1] as number;
       const tag = pairTag(lo, hi, format);
-      const botLo: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier: lo };
-      const botHi: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier: hi };
+      const botLo: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier: lo, ...rulesOf(o) };
+      const botHi: MatchJob['seats'][number] = { kind: 'bot', generalId: o.generalId, tier: hi, ...rulesOf(o) };
       for (let k = 0; k < pairHalf; k += 1) {
         const seed = o.seed + 5000 + k;
         jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [botPlan, botPlan], seats: [botHi, botLo], subject: 0 });
@@ -228,6 +238,7 @@ export async function runStrength(o: StrengthOptions, content: CompiledContent =
     generalId: o.generalId,
     level: o.level,
     seed: o.seed,
+    ...(o.botRules && o.botRules.length > 0 ? { botRules: o.botRules } : {}),
     workers: o.workers,
     contentHash: content.hash,
   });

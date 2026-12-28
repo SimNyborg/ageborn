@@ -1,7 +1,7 @@
 # Request: a HUD moment banner holds a new caption back (UI-3 to the orchestrator)
 
 **From:** UI-3 (`d3-ui`), answering REVIEW-D3V phase 2 round 1, item 2, and fix round 2, item 1 (a moment that starts while a caption is up). **To:** the orchestrator, who applies it
-(`src/app` is not UI-3's). **Status:** proposed, with the exact diff below. It applies on `d3-ui` (it sets
+(`src/app` is not UI-3's). **Status:** applied; checked in code on 2026-12-28 (`main-ipy06f` daea4ebe) by SHIP-READY: `setMomentProbe` in `src/app/battle.ts` (around lines 71 and 267), passed as `moment` in the caption gate (around line 217), and the `.hud-moment` probe in `src/app/ui/BattleScreen.tsx`. Was: proposed, with the exact diff below. It applies on `d3-ui` (it sets
 `CaptionGate.moment`, added to `src/tutorial/hints.ts` on `d3-ui`), alone or together with `d3-ui-bubble-avoid.md`.
 
 ## The problem

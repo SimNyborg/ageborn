@@ -194,11 +194,14 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
     const plan = generalPlan(content, l.general) ?? baselinePlan(content);
     const seat: MatchJob['seats'][number] = { kind: 'bot', generalId: l.general, tier: l.tier };
     const player = liveBotLevel(l.id, l.botLevel);
-    // the live row's bot plays the reference content's bot level of the level (the live game's for drop 1)
+    // the live row's bot plays the reference content's bot level of the level (the live game's for drop 1), in the
+    // reference's own window: a level the Samurai Age moves one age later (item 15 1.3) keeps its old format there
     const refBot = botLevelOn(ref, l.id, l.botLevel);
+    const refFormat = refFormatOf(ref, l.id);
     for (const deck of WP_DECKS) {
       for (let k = 0; k < o.wpSeeds; k += 1) both(wpTag(deck, l.id), o.seed + k, l.format, player, plan, seat, o.variant, decks[deck], { player, bot: l.botLevel });
-      for (let k = 0; k < o.wpSeeds; k += 1) both(`live.${wpTag(deck, l.id)}`, o.seed + k, l.format, player, plan, seat, 'live', decks[deck], { player, bot: refBot });
+      // a level the reference lacks (the Samurai region's own) has no live arm
+      if (refFormat !== null) for (let k = 0; k < o.wpSeeds; k += 1) both(`live.${wpTag(deck, l.id)}`, o.seed + k, refFormat, player, plan, seat, 'live', decks[deck], { player, bot: refBot });
     }
   }
   const base = baselinePlan(content);
@@ -207,6 +210,17 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
     for (let k = 0; k < o.mirrorMatches; k += 1) jobs.push({ id: jobs.length, tag: `item13.${f}`, seed: o.seed + k, format: f, level: o.level, plans: [base, base], seats: [vii, vii], subject: null });
   }
   return jobs;
+}
+
+/**
+ * The window a War Path level plays on the reference content: its own format there, or null when the reference has no
+ * such level (the Samurai region's levels on the merged drop without the age): that row then has no live arm (push
+ * 38's review, fix (e)). Item 15 1.3 moves 13 levels one age later, and the reference knows none of the Samurai
+ * formats. Pure.
+ */
+export function refFormatOf(ref: CompiledContent, id: string): FormatId | null {
+  const levels = (ref as unknown as { warPath?: { levels: Record<string, { format: FormatId } | undefined> } }).warPath?.levels;
+  return levels?.[id]?.format ?? null;
 }
 
 /** The first `wpLevels` War Path levels of each of `wpRegions` (the War Path win-rate rows, review 9b). */
@@ -323,8 +337,11 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
   }
   const warPath: WarPathRow[] = [];
   const wpContent = o.variant ? contentVariant(content, o.variant) : content;
+  const ref = referenceContent(signatureDrop());
   for (const l of wpLevelsOf(wpContent, o)) {
     const player = liveBotLevel(l.id, l.botLevel);
+    const refFormat = refFormatOf(ref, l.id);
+    const liveIn = refFormat === null ? ' (no such level)' : refFormat === l.format ? '' : ` in ${refFormat}`;
     for (const deck of WP_DECKS) {
       const tag = wpTag(deck, l.id);
       const d = played.filter((r) => r.tag === tag);
@@ -336,7 +353,7 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
         infoCheck(
           tag,
           `War Path ${l.id} (${l.format}, ${l.general} at tier ${l.tier}, ${levels}): the new player's win rate with ${deck === 'standin' ? "GATES' stand-in" : 'the starter deck'}, drop against live`,
-          `drop ${fmtEstimate(row.drop, 1, '%')}; live ${fmtEstimate(row.live, 1, '%')}; drop − live ${fmtEstimate(row.diff, 1, ' pts')}`,
+          `drop ${fmtEstimate(row.drop, 1, '%')}; live${liveIn} ${fmtEstimate(row.live, 1, '%')}; drop − live ${fmtEstimate(row.diff, 1, ' pts')}`,
           'reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)',
         ),
       );
