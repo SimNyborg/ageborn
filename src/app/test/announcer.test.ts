@@ -6,8 +6,10 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { FixedClock } from '@/contracts/fakes/clock';
+import { BATTLE_LINES } from '@/audio/announcer';
 import { stingerLine } from '@/render/eventMapper';
 import { AppController, COUNTDOWN_FIGHT_MS, COUNTDOWN_STEP_MS } from '../controller';
+import { tutorialMatch1 } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE } from '../services';
 import { settle } from './helpers';
 
@@ -18,13 +20,22 @@ async function withAnnouncer(on: boolean, locale = 'en') {
   const services = await buildServices({ choice: NO_META, clock: new FixedClock() });
   services.i18n.setLocale(locale as 'en');
   const said: string[] = [];
-  const warmed: (string | undefined)[] = [];
+  const warmed: [string | undefined, readonly string[] | undefined][] = [];
+  const held = new Map<string, number>();
   Object.assign(services.audio, {
-    announcerOn: (line: string) => on && ['three', 'two', 'one', 'fight', 'victory', 'defeat', 'legendary'].includes(line),
+    announcerOn: (line: string) => on && !held.has(line) && ['three', 'two', 'one', 'fight', 'victory', 'defeat', 'legendary'].includes(line),
     announce: (line: string) => (said.push(line), true),
-    warmAnnouncer: (l?: string) => warmed.push(l),
+    warmAnnouncer: (l?: string, lines?: readonly string[]) => warmed.push([l, lines]),
+    holdAnnouncer: (line: string) => {
+      held.set(line, (held.get(line) ?? 0) + 1);
+      return () => {
+        const n = (held.get(line) ?? 1) - 1;
+        if (n > 0) held.set(line, n);
+        else held.delete(line);
+      };
+    },
   });
-  return { services, said, warmed };
+  return { services, said, warmed, held };
 }
 
 /** Runs a Quick Battle's countdown to its end on timers (no view: the session is driven by hand). */
@@ -46,8 +57,9 @@ describe('the announcer at the countdown (P7)', () => {
     vi.useFakeTimers();
     try {
       const { c, b, warmed, seen } = await countdown(true);
-      // the lines were warmed in the game's language when the battle started
-      expect(warmed).toEqual(['en']);
+      // the battle's lines were warmed in the game's language when it started; "legendary" is the capsule show's
+      expect(warmed).toEqual([['en', BATTLE_LINES]]);
+      expect(BATTLE_LINES).not.toContain('legendary');
       expect(seen).toEqual([
         { cd: 3, said: ['three'] },
         { cd: 2, said: ['three', 'two'] },
@@ -102,6 +114,29 @@ describe('the announcer at the countdown (P7)', () => {
       await settle();
       await vi.advanceTimersByTimeAsync(3 * COUNTDOWN_STEP_MS + COUNTDOWN_FIGHT_MS);
       expect(b.session.status.value).toBe('running');
+      c.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('the announcer in a tutorial battle (review r1 ruling 10)', () => {
+  it('stays silent: a tutorial battle warms nothing and holds its lines until the next battle starts', async () => {
+    vi.useFakeTimers();
+    try {
+      const { services, warmed, held } = await withAnnouncer(true);
+      const c = new AppController(services, { save: null, countdown: true, delay: async () => undefined });
+      c.startSetup(tutorialMatch1(null, services.content, 'Old Grogg'));
+      await settle();
+      expect(warmed).toEqual([]);
+      expect([...held.keys()].sort()).toEqual([...BATTLE_LINES].sort());
+      expect(held.has('legendary')).toBe(false);
+      // the next (non-tutorial) battle lets go and warms its lines
+      c.quickBattle('short');
+      await settle();
+      expect(held.size).toBe(0);
+      expect(warmed).toEqual([['en', BATTLE_LINES]]);
       c.dispose();
     } finally {
       vi.useRealTimers();

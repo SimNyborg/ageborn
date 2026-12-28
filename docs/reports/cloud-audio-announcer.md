@@ -42,7 +42,7 @@ applied, `src/content src/sim tests/integrity` pass (136 files, 2,120 tests) and
 | AA-11 Victory cartoon's stock gags | **Open** | `moment_wahwah`, `moment_tada`, `moment_dizzy` are still the match sheet's renders (`assets.gen.ts`) | No (`public/audio/sfx`, `tools/audio/sfx`). Needs a take per age (the audit's fix) |
 | AA-12 near-copy variants, `xp_tick` beep | **Partly fixed** | `hit_laser` envelopes now correlate 0.90-0.92 (was 0.995); `ui_confirm` 3 variants, 0.275 s, 0.40-0.81 (was 2 × 1.02 s, 0.999); the coin players hear is the ElevenLabs pick (4 takes, 0.01-0.59). Still open: `heal_tick` 0.995-0.998, 98 % at 0.5-2 kHz; `xp_tick` 99 % at 2-6 kHz, centroid 3.0-3.7 kHz | No (battle sheet). A candidate for the next ElevenLabs batch |
 | AA-13 music level in a fight | **Ear check, not done** | Unchanged by this package; under a line the music ducks 6 dB more | No |
-| AA-14 three cues above -1 dBTP | **Open** | Gunpowder -0.6, Industrial -0.7, Stone -0.8 dBTP (others ≤ -1.0). In play they run 22 dB down (file gain -12, bus 0.31) in Web Audio's float path, so nothing clips; it is file hygiene | No (`public/audio/music`). The announcer's lines all peak at -1.5 dBTP or lower |
+| AA-14 three cues above -1 dBTP | **Open** | Gunpowder -0.6, Industrial -0.7, Stone -0.8 dBTP (others ≤ -1.0). In play they run 22 dB down (file gain -12, bus 0.31) in Web Audio's float path, so nothing clips; it is file hygiene | No (`public/audio/music`). The announcer's Ogg files peak at -1.5 dBTP or lower; one AAC copy (`announce_defeat`) peaked at -0.2 dBTP and is fixed in round 1 (all AAC copies now -1.7 dBTP or lower) |
 
 None of the four could be fixed inside this package's paths. The measurement script: `S/aa/measure.py` (scratch).
 
@@ -97,19 +97,36 @@ age, level target and what to listen for; about 116 credits. Not run. One open q
 
 ## Listen-check notes (for the owner and REVIEW; this container has no audio output)
 
-1. `?dev=1&game=1&announcer=1&quick=short`, sound on, tap once: "Three! Two! One! Fight!" on the numbers. Each word's
-   tail runs about 0.1 s under the next, as in the spoken take. Does "Fight!" land as the troops can move?
-2. Win and lose a Quick Battle: "Victory!" with the fanfare, the sad "Defeat." with its stinger. The stinger dips 6 dB
-   under the voice for 1.4-2.2 s. Too much dip, or does the voice need it?
-3. A capsule with a new Legendary (`?dev=1&announcer=1#capsuleBench`): "Legendary!" about 0.4 s after the flare,
-   on the card. Too early or late?
-4. Switch the game to Danish (v1.1): the announcer must stay silent.
+Corrected in round 1: the earlier note 3 sent the owner to the capsule bench, whose show plays on a silent stand-in
+(`src/dev/capsuleBench/page.tsx` uses `FakeAudio`), so nothing could be heard there.
+
+1. **The countdown.** Once this branch is merged and deployed (Pages builds `main`; the branch itself is not deployed),
+   open `https://simnyborg.github.io/ageborn/?dev=1&game=1&announcer=1&quick=short` (locally: `npm run play`, then the
+   same query on `http://localhost:4173/ageborn/`), turn the sound up and tap the screen once:
+   "Three! Two! One! Fight!" on the numbers. Does "Fight!" land as the troops can move?
+2. **The result.** Play that Quick Battle to its end. A loss says the sad "Defeat." on the stinger's first note; a win
+   says "Victory!" on the fanfare's, unless it is the profile's first win, which the narrator names instead (ruling 8).
+   The music dips 6 dB under the voice. Too much dip, or does the voice need it?
+3. **"Legendary!" cannot be heard on demand yet.** It plays only in a real capsule opening that reveals a Legendary card
+   for the first time, about 0.4 s after the flare, with the switch on, the game in English and
+   `docs/requests/audio-announcer-services-locale.md` landed (until then the capsule show names no language and the
+   guard keeps it silent). No dev save holds a guaranteed new Legendary (the pity guarantees one by capsule 40), and the
+   capsule bench has no sound. Once the request has landed: open the game with `?dev=1&game=1&announcer=1`, play and open
+   capsules as usual, and listen at the first Legendary walkout. A player's very first Legendary is the narrator's
+   ("A Legendary! Try not to look too smug."), so the announcer stays silent on that one and speaks from the second
+   new Legendary on. The 400 ms placement was checked through the plan (`plan.test.ts`) and the `play` route (unit tests
+   and a production build), not heard in a reveal.
+4. **Danish.** Switch the game to Danish (v1.1): the announcer stays silent everywhere (checked in a production build:
+   after an English battle and `setLocale('da')`, `announcerOn` is false for every line, the capsule's included).
+5. **Two voices.** Check by ear that the narrator's first-win and first-Legendary lines now stand alone.
 
 ## What is not done
 
-- The swing sounds (waiting for the patch to be applied by an owner of the test tables and DESIGN).
 - AA-11, the rest of AA-12, AA-13 and AA-14 (outside my paths; measured above).
 - Nobody has listened to the lines at their beats yet.
+- Three requests wait for other owners (round 1): `audio-announcer-services-locale.md` (needed before the switch goes
+  on, or "Legendary!" stays silent), `audio-announcer-board-kick-id.md` (before the AUDIO-3 run) and
+  `audio-announcer-design-a14-swing.md` (DESIGN hygiene).
 
 ## Questions for the orchestrator
 
@@ -119,4 +136,4 @@ age, level target and what to listen for; about 116 credits. Not run. One open q
 3. Should `app/live/silence.ts` forward `announcerOn` and `announce` later, so every hook can use the duck-typed path?
    Not needed now: the `play` route works and respects the silent catch-up.
 
-READY FOR REVIEW 2405ea95
+(Round 0 ended: READY FOR REVIEW 2405ea95.)

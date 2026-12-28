@@ -237,6 +237,44 @@ describe('music engine', () => {
     expect(engine.active).toBe(false);
   });
 
+  it('tells onStart when a cue is first heard: a sequenced cue as it is set, a file cue as its file begins, once (P7 result lines)', async () => {
+    const ctx = new FakeContext();
+    ctx.state = 'running';
+    const starts: Array<[string, string, number]> = [];
+    let fail = false;
+    const m: Record<string, MusicDef> = {
+      ...manifest,
+      'stinger.defeat': { kind: 'file', src: 'defeat.ogg', role: 'stinger' },
+      'music.menu': { kind: 'file', src: 'menu.ogg', role: 'menu', fallback: testScore({ overdriveBpm: 0 }) },
+    };
+    const engine = new MusicEngine(ctx as unknown as BaseAudioContext, ctx.createGain() as unknown as AudioNode, {
+      manifest: m,
+      warn: () => undefined,
+      onStart: (cue, role, at) => starts.push([cue, role, at]),
+      loadFile: () => (fail ? Promise.reject(new Error('offline')) : Promise.resolve(ctx.createBuffer(1, 48000, 48000) as unknown as AudioBuffer)),
+    });
+    ctx.advance(1);
+    engine.setCue('stinger.victory', 0);
+    expect(starts).toEqual([['stinger.victory', 'stinger', 1.05]]);
+    engine.setCue('stinger.defeat', 300);
+    // not before its file is in
+    expect(starts).toHaveLength(1);
+    await new Promise((r) => setTimeout(r, 0));
+    const stinger = ctx.of(FakeBufferSource).find((x) => x.buffer?.length === 48000)!;
+    expect(starts[1]).toEqual(['stinger.defeat', 'stinger', stinger.startedAt]);
+    run(ctx, engine, 0.5);
+    expect(starts).toHaveLength(2);
+    // a file that fails: its fallback score is what is heard first, told once
+    fail = true;
+    engine.setCue('music.menu', 0);
+    await new Promise((r) => setTimeout(r, 0));
+    run(ctx, engine, 0.5);
+    expect(starts).toHaveLength(3);
+    expect(starts[2]![0]).toBe('music.menu');
+    run(ctx, engine, 1);
+    expect(starts).toHaveLength(3);
+  });
+
   it('refuses a file cue when there is no file loader', () => {
     const warns: string[] = [];
     const ctx = new FakeContext();

@@ -61,7 +61,6 @@ function projectileOfHit(def: UnitDef | undefined, dmg: DmgType): string | null 
   return p && 'visualId' in p ? p.visualId : null;
 }
 
-/** Turret source ids (WP2 convention, docs/decisions.md WP2 "source ids"): -10 - (side × 4 + mount). */
 /**
  * The announcer's line for a result stinger (P7, docs/requests/p7-announcer-hooks.md): "Victory!" with the victory
  * stinger, "Defeat." with the defeat stinger; any other cue (a draw has no stinger) says nothing. The battle view says
@@ -71,6 +70,7 @@ export function stingerLine(cue: string): 'victory' | 'defeat' | null {
   return cue === 'stinger.victory' ? 'victory' : cue === 'stinger.defeat' ? 'defeat' : null;
 }
 
+/** Turret source ids (WP2 convention, docs/decisions.md WP2 "source ids"): -10 - (side × 4 + mount). */
 export const TURRET_SOURCE_BASE = -10;
 export const POWER_SOURCE_ID = -1;
 export const LAST_STAND_SOURCE_ID = -2;

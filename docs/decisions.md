@@ -7798,3 +7798,34 @@ unchanged.
   alone turn ten hand-typed test rows and the A13 integrity check red, in files this package does not own. One patch
   carries the fields, the test tables and the A13 row; with it the content, sim and integrity suites pass and no hash,
   golden or counter file moves.
+
+## The announcer after review r1 (AUDIO-ANNOUNCER; 2026-12-28)
+
+Corrections and additions to the section above, after `docs/reviews/audio-announcer-r1.md` and the orchestrator's
+rulings (`docs/feedback/audio-announcer.md`, round 1):
+
+- **The language order, corrected.** The code reads the service's `locale` option first, then the language the last
+  `warmAnnouncer(locale)` named; the section above had the two the other way round. **The `<html lang>` fallback is
+  gone** (FIX 1): with neither, no line is said. A warm that names no language (the capsule show's, on `music.capsule`)
+  forgets the battle's, so "Legendary!" speaks only once `src/app/services.ts` passes `locale: () => appI18n.locale`
+  (`docs/requests/audio-announcer-services-locale.md`). A Danish game is now silent by every route, in any order.
+- **A battle warms only its own lines** (`BATTLE_LINES`: the countdown and the result), not "legendary" (ruling 10);
+  the capsule show warms "legendary" alone. This replaces "every battle warms the lines" above.
+- **The tutorial is silent** (ruling 10, as `p7-announcer-hooks.md` says): a tutorial battle warms nothing and holds its
+  lines (`holdAnnouncer`) until the next battle starts.
+- **One voice names a moment** (ruling 8): the service's `holdAnnouncer(line)` makes the announcer stand down from a line
+  until every holder lets go. The narration's eager part (`app/narration/index.ts`, with the rules in
+  `app/narration/moments.ts`, shared with the director) holds "victory" from the start of a battle that may be the
+  player's first win to the end of its Result, and "legendary" through a capsule show whose NEW Legendary is the
+  player's first; the director's own decision stays where it was. This is two small edits outside the package's paths,
+  made because the ruling names the narration as the place that knows.
+- **A result line starts on its stinger's first note** (note 5): the music engine reports when a cue is first heard
+  (`MusicEngineOptions.onStart`: a file cue once its file begins, its fallback score if that comes first, a sequenced
+  cue as it is set), and the service schedules the waiting line for that time; a stinger that does not begin within
+  `RESULT_LINE_WAIT_MS` (400) leaves the line to be said then. Measured in a production build: 0 ms between the line's
+  and the stinger's scheduled starts (it was 112-125 ms early).
+- **The AAC copies stay under -1.5 dBTP** (note 4): `install.py` re-encodes a copy over the ceiling through an
+  oversampled peak limiter, the lightest that reaches it; `--retrim-aac <line>` does it for shipped lines from their
+  Ogg file. `announce_defeat`'s copy went from -0.2 to -2.5 dBTP (loudness -17.5 → -17.6 LUFS).
+- **The swing patch is applied** (ruling 7), with its test rows and the A13 row; DESIGN A14.2's seven cells are a
+  request (`docs/requests/audio-announcer-design-a14-swing.md`).

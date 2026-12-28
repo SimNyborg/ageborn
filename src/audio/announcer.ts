@@ -12,7 +12,12 @@
  * plays its cues with `play`, so neither reaches the duck-typed methods).
  *
  * The lines are English. Until a Danish set is rendered (v1.1) a line speaks only while the game's language is the
- * line's own (`announcerSpeaks`): a Danish game stays silent rather than shout in English.
+ * line's own (`announcerSpeaks`): a Danish game stays silent rather than shout in English, and a game whose language
+ * nobody has named says nothing (the guard fails closed).
+ *
+ * One voice names a moment: the announcer stands down from a line while the narrator has a moment due on the same
+ * beat (the first win, the first Legendary) and through a tutorial battle (the service's `holdAnnouncer`). A battle
+ * warms only its own lines ({@link BATTLE_LINES}); "legendary" is the capsule show's.
  */
 import type { AnnouncerFile } from './eleven.gen';
 
@@ -45,11 +50,8 @@ export function announcerSpeaks(files: Readonly<Record<string, AnnouncerFile>>, 
   return f !== undefined && locale !== undefined && f.lang === locale;
 }
 
-/** The page's own language (`<html lang>`, "en" in index.html), the guard's fallback until the app names the game's. */
-export function documentLocale(): string | undefined {
-  const lang = (globalThis as { document?: { documentElement?: { lang?: unknown } } }).document?.documentElement?.lang;
-  return typeof lang === 'string' && lang !== '' ? lang.slice(0, 2).toLowerCase() : undefined;
-}
+/** The lines a battle may say: the countdown and the result ("legendary" belongs to the capsule show). */
+export const BATTLE_LINES: readonly string[] = ['three', 'two', 'one', 'fight', 'victory', 'defeat'];
 
 /**
  * The sound id prefix that says a line through `AudioService.play` (`announce_victory`, `announce_legendary`): the

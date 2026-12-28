@@ -24,6 +24,9 @@ interface Said {
   line: string;
   at: number;
   count: string | null;
+  /** The context time the source was started for (`start(when)`), and the context time then. */
+  when: number;
+  now: number;
 }
 
 /** Notes the announcer's lines as they start, and the countdown's numbers as they appear. */
@@ -38,18 +41,24 @@ async function instrument(page: Page): Promise<void> {
       line: string;
       at: number;
       count: string | null;
+      when: number;
+      now: number;
     }
     w.__said = [];
     w.__fetched = [];
     w.__counts = [];
     const tags = new WeakMap<object, string>();
-    const lineOf = (url: string): string | null => /announce_([a-z]+)\./.exec(url)?.[1] ?? null;
+    // the announcer's files by line, and the result stingers' files (`stinger:victory`), to time the line against them
+    const lineOf = (url: string): string | null => {
+      const m = /announce_([a-z]+)\.|stinger\.(victory|defeat)[.\w]*\.(?:ogg|m4a)/.exec(url);
+      return m ? (m[1] ?? `stinger:${m[2]}`) : null;
+    };
     const fetch0 = window.fetch.bind(window);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const res = await fetch0(input, init);
       const line = lineOf(res.url || String(input));
       if (line) {
-        w.__fetched.push(line);
+        if (!line.startsWith('stinger:')) w.__fetched.push(line);
         const ab = res.arrayBuffer.bind(res);
         res.arrayBuffer = async () => {
           const b = await ab();
@@ -68,7 +77,7 @@ async function instrument(page: Page): Promise<void> {
     const start0 = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...a: unknown[]) {
       const line = this.buffer ? tags.get(this.buffer) : undefined;
-      if (line) w.__said.push({ line, at: performance.now(), count: document.querySelector('[data-testid="countdown"]')?.getAttribute('data-count') ?? null });
+      if (line) w.__said.push({ line, at: performance.now(), count: document.querySelector('[data-testid="countdown"]')?.getAttribute('data-count') ?? null, when: typeof a[0] === 'number' ? a[0] : 0, now: this.context.currentTime });
       return (start0 as (...x: unknown[]) => void).apply(this, a);
     } as typeof start0;
     new MutationObserver(() => {
@@ -94,10 +103,10 @@ test.describe('the announcer at the countdown (P7)', () => {
     await expect(page.getByTestId('countdown')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('countdown')).toHaveCount(0, { timeout: 10_000 });
     await expect(page.getByTestId('hud-clock')).toBeVisible();
-    const lines = await said(page);
+    const lines = (await said(page)).filter((l) => !l.line.startsWith('stinger:'));
     const counts = await page.evaluate(() => (window as unknown as { __counts: { count: string; at: number }[] }).__counts);
     // every word once, in order
-    expect(lines.map((l) => l.line)).toEqual(['three', 'two', 'one', 'fight']);
+    expect(lines.map((l) => l.line).filter((l) => !l.startsWith('stinger:'))).toEqual(['three', 'two', 'one', 'fight']);
     // each word starts with its own number: the call is in the step that sets the number, and the screen shows it on
     // the next render, a frame or two later (the number's DOM is behind the call, never ahead of it by a step)
     const numberOf: Record<string, string> = { three: '3', two: '2', one: '1', fight: '0' };
@@ -120,13 +129,18 @@ test.describe('the announcer at the countdown (P7)', () => {
     expect(problems.errors).toEqual([]);
   });
 
-  test('with the switch on, the result says "Victory!" or "Defeat." with its stinger, once', async ({ page }) => {
+  test('with the switch on, the result says "Victory!" or "Defeat." on its stinger\'s first note, once (a first win is the narrator\'s)', async ({ page }) => {
     test.setTimeout(240_000);
     const problems = watchPage(page);
     await instrument(page);
     await page.goto('./?dev=1&autopilot=1&announcer=1&quick=short');
     await expect(page.getByTestId('battle')).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press('Shift');
+    // a first win is the narrator's moment: the announcer stands down for it (review r1 ruling 8)
+    const firstWinAhead = await page.evaluate(() => {
+      const s = (window as unknown as { __agebornDev: { controller: { save: { peek(): { stats: { wins: number }; flags: Record<string, unknown>; settings: { narrator?: boolean } } | null } } } }).__agebornDev.controller.save.peek();
+      return !!s && s.stats.wins === 0 && s.flags['narrator.firstVictory'] !== true && s.settings.narrator !== false;
+    });
     // the dev fast-forward runs the autopilot's battle to its end (flows.spec.ts 6a)
     await expect
       .poll(
@@ -138,8 +152,21 @@ test.describe('the announcer at the countdown (P7)', () => {
       )
       .toBe(true);
     const outcome = await page.getByTestId('result-title').getAttribute('data-outcome');
-    const result = (await said(page)).map((l) => l.line).filter((l) => l === 'victory' || l === 'defeat');
-    expect(result).toEqual(outcome === 'win' ? ['victory'] : outcome === 'loss' ? ['defeat'] : []);
+    const all = await said(page);
+    const result = all.filter((l) => l.line === 'victory' || l.line === 'defeat');
+    const expected = outcome === 'win' ? (firstWinAhead ? [] : ['victory']) : outcome === 'loss' ? ['defeat'] : [];
+    expect(result.map((l) => l.line)).toEqual(expected);
+    const line = result[0];
+    if (line) {
+      // scheduled for the stinger's own start (its file begins a beat after its cue), not ahead of it
+      const stinger = all.find((l) => l.line === `stinger:${line.line}`);
+      expect(stinger, 'the stinger played').toBeDefined();
+      const lead = Math.round(((stinger?.when ?? 0) - line.when) * 1000);
+      test.info().annotations.push({ type: 'line vs stinger start (ms, positive: line first)', description: String(lead) });
+      expect(Math.abs(lead)).toBeLessThanOrEqual(5);
+      expect(line.when).toBeGreaterThanOrEqual(line.now - 0.001);
+    }
+    test.info().annotations.push({ type: 'outcome', description: `${outcome}${firstWinAhead ? ' (first win ahead)' : ''}` });
     expect(problems.errors).toEqual([]);
   });
 

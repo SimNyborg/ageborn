@@ -64,6 +64,12 @@ export interface MusicEngineOptions {
   forgetFile?: (src: string) => void;
   /** Level of each cue's fallback score, for file cues that fall back (dB, default 0). */
   fallbackGainDb?: Readonly<Record<MusicCueId, number>>;
+  /**
+   * Told when a cue's sound is scheduled to begin (context time `at`): a file cue once its file is in, its fallback
+   * score when that takes over first, a sequenced cue as it is set. The announcer starts a result line on the stinger's
+   * first note this way (P7). Called at most once per cue set.
+   */
+  onStart?: (cue: MusicCueId, role: MusicRole, at: number) => void;
   warn?: (msg: string) => void;
 }
 
@@ -318,7 +324,7 @@ export class FilePlayer implements Player {
   /** The transposition the cue started in (picks the stinger's key). */
   readonly transpose: number;
   /** The options the player uses later (never the replaced cue or its phase: `phaseFrom` and `replaces` let go of those). */
-  private readonly o: { fadeMs: number; lookahead: number; fallbackGainDb?: number };
+  private readonly o: { fadeMs: number; lookahead: number; fallbackGainDb?: number; onStart?: (at: number) => void };
 
   constructor(
     readonly ctx: BaseAudioContext,
@@ -328,7 +334,7 @@ export class FilePlayer implements Player {
     private readonly def: FileDef,
     private readonly state: MusicState,
     load: (src: string) => Promise<AudioBuffer>,
-    o: { fadeMs: number; lookahead: number; phaseAt?: (t: number) => number; fallbackGainDb?: number; replaces?: Player | null },
+    o: { fadeMs: number; lookahead: number; phaseAt?: (t: number) => number; fallbackGainDb?: number; replaces?: Player | null; onStart?: (at: number) => void },
   ) {
     // review 2 N-a: kept whole as a field, the options still held the replaced player (and through its `phaseAt`
     // closure the one before it), a chain of disposed players for the session
@@ -434,6 +440,15 @@ export class FilePlayer implements Player {
     });
     this.startedAt = at;
     this.startPos = phase;
+    this.notifyStart(at);
+  }
+
+  /** Tells the engine's `onStart` when this cue is first heard (its file, or its fallback if that came first). */
+  private notifyStart(at: number): void {
+    const f = this.o.onStart;
+    if (!f) return;
+    delete this.o.onStart;
+    f(at);
   }
 
   private startFallback(now: number): void {
@@ -441,6 +456,7 @@ export class FilePlayer implements Player {
     if (!score || this.fallback || this.stopAt !== null) return;
     const trim = (this.o.fallbackGainDb ?? 0) - (this.def.gainDb ?? 0);
     this.fallback = new SeqPlayer(this.ctx, this.fade, this.cue, this.role, score, this.state, { startTime: now + 0.05, fadeMs: 250, lookahead: this.o.lookahead, gainDb: trim });
+    this.notifyStart(now + 0.05);
   }
 
   update(now: number): boolean {
@@ -595,8 +611,10 @@ export class MusicEngine {
         ...(phaseAt ? { phaseAt } : {}),
         ...(fallbackGainDb !== undefined ? { fallbackGainDb } : {}),
         ...(handoff ? { replaces: handoff } : {}),
+        ...(this.o.onStart ? { onStart: (at: number) => this.o.onStart?.(cue, def.role, at) } : {}),
       });
     }
+    if (def.kind === 'seq') this.o.onStart?.(cue, def.role, startTime);
     this.players.push(player);
     this.cue = cue;
     this.lastRole = def.role;

@@ -1,5 +1,8 @@
 # Request: land the late-age swing sounds together with their test tables and A13 row (AUDIO-ANNOUNCER, 2026-12-28)
 
+**Status (round 1, 2026-12-28): applied on `audio-announcer` as the orchestrator ruled (review r1, ruling 7). DESIGN
+A14.2's seven cells follow in `audio-announcer-design-a14-swing.md`.**
+
 From: cloud builder AUDIO-ANNOUNCER (branch `audio-announcer`). To: the orchestrator, and whoever owns
 `src/content/test/cards.test.ts`, `src/content/raw/raw.test.ts` and `docs/DESIGN.md` A13.
 

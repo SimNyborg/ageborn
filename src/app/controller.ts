@@ -10,6 +10,7 @@
 import { signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import type { Difficulty } from '@/content';
 import type { AgeId, FormatId, MatchResultInput, ReplayDoc, RewardStep, SaveDoc, Sim } from '@/contracts';
+import { BATTLE_LINES } from '@/audio/announcer';
 import { STAGES } from '@/tutorial';
 import type { WaitingCaption } from '@/tutorial/hints';
 import type { MetaRules } from '@/meta';
@@ -89,6 +90,8 @@ export interface AppControllerOptions {
   homeScreen?: boolean;
 }
 
+const noop = (): void => undefined;
+
 /** The countdown's announcer line by countdown value (0 = "Fight!"). */
 const COUNTDOWN_LINES: readonly string[] = ['fight', 'one', 'two', 'three'];
 
@@ -96,7 +99,8 @@ const COUNTDOWN_LINES: readonly string[] = ['fight', 'one', 'two', 'three'];
 interface Announcer {
   announcerOn?(line: string): boolean;
   announce?(line: string): boolean;
-  warmAnnouncer?(locale?: string): void;
+  warmAnnouncer?(locale?: string, lines?: readonly string[]): void;
+  holdAnnouncer?(line: string): () => void;
 }
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -209,9 +213,7 @@ export class AppController {
   private startBattle(battle: BattleHandle): void {
     this.routeSig.value = { id: 'battle', battle };
     this.battleMusic(battle);
-    // the announcer's lines load now, in the game's language, so "Three!" lands on the countdown's first number and the
-    // result can say "Victory!" (a no-op while the announcer is off: P7, `audio/announcer.ts`)
-    this.announcer().warmAnnouncer?.(this.services.i18n.locale);
+    this.announcerBattle(battle);
     const go = (): void => {
       const r = this.routeSig.peek();
       if (r.id !== 'battle' || r.battle !== battle) return;
@@ -360,6 +362,29 @@ export class AppController {
     });
     late();
   }
+
+  /**
+   * The announcer's part in a battle (P7, `audio/announcer.ts`; a no-op while it is off). A battle's lines load now, in
+   * the game's language, so "Three!" lands on the countdown's first number and the result can say "Victory!"; a
+   * tutorial battle stays silent (docs/requests/p7-announcer-hooks.md; review r1 ruling 10): it holds its lines until
+   * the next battle starts.
+   */
+  private announcerBattle(battle: BattleHandle): void {
+    this.releaseAnnouncer();
+    const a = this.announcer();
+    if (battle.setup.mode === 'tutorial') {
+      const holds = BATTLE_LINES.flatMap((line) => (a.holdAnnouncer ? [a.holdAnnouncer(line)] : []));
+      this.releaseAnnouncer = () => {
+        for (const release of holds) release();
+        this.releaseAnnouncer = noop;
+      };
+      return;
+    }
+    a.warmAnnouncer?.(this.services.i18n.locale, BATTLE_LINES);
+  }
+
+  /** Releases the lines the last battle held (`announcerBattle`). */
+  private releaseAnnouncer: () => void = noop;
 
   /** The audio service's announcer, duck-typed (not in the contract; P7, docs/requests/p7-announcer-hooks.md). */
   private announcer(): Announcer {
