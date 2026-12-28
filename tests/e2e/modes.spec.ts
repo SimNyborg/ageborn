@@ -70,8 +70,9 @@ test.describe('modes and replays', () => {
     await menu.getByRole('menuitemradio').first().click();
     await expect(menu).toHaveCount(0);
     await page.getByTestId('play').click();
-    // No search: straight to VS, where the opponent is an AI General (A7.1).
-    await expect(plate).not.toHaveAttribute('data-state', 'ranked-search');
+    // No search: straight to VS, where the opponent is an AI General (A7.1). The plate may already be gone with Home
+    // (WebKit got there first in R6's CI), so look for a searching plate rather than at the plate itself.
+    await expect(page.locator('[data-testid="home-opponent"][data-state="ranked-search"]')).toHaveCount(0);
     await expect(page.getByTestId('vs-foe').getByTestId('ai-badge')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('battle')).toBeVisible({ timeout: 30_000 });
     await expect
