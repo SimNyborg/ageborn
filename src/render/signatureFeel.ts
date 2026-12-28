@@ -150,7 +150,29 @@ export interface SignatureTuning {
    * leaves a furrow every `tunnelTrailEveryMs`, and sinks over `digFallbackMs` when its view has no `burrow` clip; a
    * spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
    */
-  drop2: { tumbleMs: number; tumbleLu: number; tumbleTiltDeg: number; rampageGrowBp: number; rampagePopBp: number; rampagePopMs: number; tunnelTrailEveryMs: number; spotFadeMs: number };
+  drop2: {
+    tumbleMs: number;
+    tumbleLu: number;
+    tumbleTiltDeg: number;
+    rampageGrowBp: number;
+    rampagePopBp: number;
+    rampagePopMs: number;
+    tunnelTrailEveryMs: number;
+    spotFadeMs: number;
+    /**
+     * DROP2-FIX (art review S2-3): a tunneler comes up this far in front of the gate it surfaces at, toward the lane
+     * (drawn x only; it eases back to its sim x when a troop fights it and when it breaks out), and its cracks are
+     * drawn there, clear of the base's art and the fort mount's button.
+     */
+    surfacePushLu: number;
+    /**
+     * DROP2-FIX (S3-1): a Backstep squad stands in echelon: each skirmisher is drawn this share (%) of its depth from
+     * the squad's middle row ahead (front rows) or behind (back rows) along the lane, at most `backstepSpreadLu`
+     * either way (drawn x only).
+     */
+    backstepEchelonPct: number;
+    backstepSpreadLu: number;
+  };
   /**
    * Drop 3 (A18.17.18): `hardlightPanel` draws a hardlight Cover troop's wall while it is up (the art draws only its
    * emitter; off if ART-3 draws the wall in the sheet); `primedPx` is the primed glint's size on screen (CSS px, at
@@ -188,7 +210,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   warCryEnemyDb: -3,
   clinkSound: 'armour_clink',
   clinkSounds: {},
-  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
+  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, backstepEchelonPct: 75, backstepSpreadLu: 18 },
   drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
@@ -772,6 +794,15 @@ export class SignatureOverlay {
   private readonly furrowAt = new Map<number, number>();
   /** The phase beat each tunneler last played (`phase@tick`), so a clip plays once per phase. */
   private readonly tunnelBeat = new Map<number, string>();
+  /** DROP2-FIX: each surfacing tunneler's drawn shift toward the lane now (lu, signed), and where its cracks stand. */
+  private readonly surfaceShift = new Map<number, number>();
+  private readonly crackAt = new Map<number, number>();
+  /** DROP2-FIX: each Backstep skirmisher's drawn spread along the lane (lu), and the scratch the staging reuses. */
+  private readonly spreads = new Map<number, { lu: number }>();
+  private readonly spreadGroups = new Map<string, SigUnit[]>();
+  private readonly spreadSeen = new Set<number>();
+  /** DROP2-FIX: backsteps in the air (game ms they began, hop length): a landing puff when each lands. */
+  private readonly landings = new Map<number, { at: number; ms: number }>();
   /** Units whose root the drop-2 tells transform (a sink, a rise, a growth, a tilt): put back once they end. */
   private readonly posed = new Set<number>();
   private readonly tilted = new Set<number>();
@@ -917,6 +948,8 @@ export class SignatureOverlay {
    * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row.
    */
   stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number): void {
+    this.stageSurfacing(duels, gameDt);
+    this.stageSpreads(gameDt);
     if (this.state.formations.size === 0 && this.gathers.size === 0) {
       this.roles.clear();
       this.shellRows.clear();
@@ -982,9 +1015,95 @@ export class SignatureOverlay {
     // drop 3: a diver's drawn shift over its point (no unit is both a legionary and a diver)
     const shift = this.d3?.shiftOf(id);
     if (shift !== undefined) return shift;
+    // drop 2 (DROP2-FIX): a surfacing tunneler comes up in front of the gate; a Backstep squad stands spread out
+    const up = this.surfaceShift.get(id) ?? 0;
     const g = this.gathers.get(id);
-    if (!g) return 0;
-    return g.lu * g.k * g.k * (3 - 2 * g.k);
+    if (!g) return up + this.spreadOf(id);
+    return up + g.lu * g.k * g.k * (3 - 2 * g.k);
+  }
+
+  /** DROP2-FIX (S3-1): a Backstep skirmisher's drawn spread along the lane now (lu); 0 for everyone else. */
+  private spreadOf(id: number): number {
+    return this.spreads.get(id)?.lu ?? 0;
+  }
+
+  /**
+   * DROP2-FIX (art review S3-1): the skirmishers of a Backstep squad (Voltigeurs) walk and hop as one, so the depth
+   * rows alone draw them as one upright column. The squad stands in echelon instead: each is drawn ahead of or behind
+   * the squad's middle by its depth (front rows ahead), so the three read as three figures in a slanted line and their
+   * hop reads as three hops. A squad is three troops of one card and side in id order (spawned together); a place
+   * that changes is eased into. Drawn x only; cards without Backstep never get one, so live content never moves.
+   */
+  private stageSpreads(gameDt: number): void {
+    const d2 = this.tuning.drop2;
+    if (d2.backstepSpreadLu === 0 && this.spreads.size === 0) return;
+    const groups = this.spreadGroups;
+    for (const g of groups.values()) g.length = 0;
+    for (const u of this.host.units()) {
+      if (u.dying || u.air || abilityOf(u.def, 'backstep') === undefined) continue;
+      const key = `${u.side}|${u.def?.id ?? ''}`;
+      let g = groups.get(key);
+      if (!g) {
+        g = [];
+        groups.set(key, g);
+      }
+      g.push(u);
+    }
+    const k = 1 - Math.exp(-Math.max(0, gameDt) / 120);
+    const seen = this.spreadSeen;
+    seen.clear();
+    const cap = d2.backstepSpreadLu;
+    for (const g of groups.values()) {
+      g.sort((a, b) => a.id - b.id);
+      for (let i = 0; i < g.length; i += 3) {
+        const n = Math.min(3, g.length - i);
+        let mid = 0;
+        for (let j = i; j < i + n; j++) mid += (g[j] as SigUnit).y;
+        mid /= n;
+        for (let j = i; j < i + n; j++) {
+          const u = g[j] as SigUnit;
+          seen.add(u.id);
+          const to = Math.max(-cap, Math.min(cap, ((u.y - mid) * d2.backstepEchelonPct) / 100)) * facingOf(u.side);
+          const cur = this.spreads.get(u.id);
+          if (!cur) this.spreads.set(u.id, { lu: to });
+          else cur.lu += (to - cur.lu) * k;
+        }
+      }
+    }
+    for (const id of this.spreads.keys()) if (!seen.has(id)) this.spreads.delete(id);
+  }
+
+  /**
+   * DROP2-FIX (art review S2-3): a surfacing tunneler is drawn `surfacePushLu` in front of the gate it comes up at
+   * (toward the lane), so it and its cracks stand clear of the base's art and the fort mount's button for the whole
+   * warning. A troop fighting it (a duel of the staging) pulls it back to its sim x, so a blow never lands on air; once
+   * it breaks out it eases back to its sim x. View only: the sim x, the minimap and the power zones keep it.
+   */
+  private stageSurfacing(duels: readonly { a: number; b: number }[], gameDt: number): void {
+    if (this.state.tunnels.size === 0 && this.surfaceShift.size === 0) return;
+    const push = this.tuning.drop2.surfacePushLu;
+    const k = 1 - Math.exp(-Math.max(0, gameDt) / 70);
+    const fought = (id: number): boolean => duels.some((d) => d.a === id || d.b === id);
+    for (const [id, tn] of this.state.tunnels) {
+      if (tn.phase !== 'surfacing') continue;
+      const u = this.host.unit(id);
+      if (!u || u.dying) continue;
+      const to = fought(id) ? 0 : -facingOf(u.side) * push;
+      const cur = this.surfaceShift.get(id);
+      // it comes up already there (no glide on the first frame of the warning)
+      this.surfaceShift.set(id, cur === undefined ? to : cur + (to - cur) * k);
+    }
+    for (const [id, cur] of this.surfaceShift) {
+      const u = this.host.unit(id);
+      if (!u) {
+        this.surfaceShift.delete(id);
+        continue;
+      }
+      if (this.state.tunnels.get(id)?.phase === 'surfacing' && !u.dying) continue;
+      const next = cur * (1 - k);
+      if (Math.abs(next) < 0.2) this.surfaceShift.delete(id);
+      else this.surfaceShift.set(id, next);
+    }
   }
 
   /** A legionary's role in its shell this frame (front, side or roof), or undefined outside a testudo group. */
@@ -1002,6 +1121,10 @@ export class SignatureOverlay {
     this.burns.clear();
     this.mounds.clear();
     this.cracks.clear();
+    this.crackAt.clear();
+    this.surfaceShift.clear();
+    this.landings.clear();
+    this.spreads.clear();
     this.furrows.length = 0;
     this.d3?.destroy();
     for (const p of this.pips.values()) p.fx.destroy();
@@ -1660,9 +1783,12 @@ export class SignatureOverlay {
         if (fresh) {
           if (v.hasPose?.('surface') === true) u.view.play('surface');
           const tele = Math.max(200, (ab?.telegraphMs ?? 1500) - ms);
-          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: u.drawX, y: u.y });
+          // DROP2-FIX (S2-3): the cracks open where it comes up, in front of the gate (`surfacePushLu`), and stay there
+          const at = u.x - facingOf(u.side) * this.tuning.drop2.surfacePushLu;
+          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: at, y: u.y });
           this.cracks.get(id)?.destroy();
           this.cracks.set(id, c);
+          this.crackAt.set(id, at);
         }
         if (v.hasPose?.('surface') !== true) {
           // the fallback: it pushes up out of the ground, a stretch and a settle (Reduce motion: no overshoot)
@@ -1707,14 +1833,17 @@ export class SignatureOverlay {
         // the tunneler fell during the telegraph: its cracks close at once
         c.destroy();
         this.cracks.delete(id);
+        this.crackAt.delete(id);
         continue;
       }
-      c.root.position.set(u.drawX, u.y);
-      c.root.visible = this.host.near(u.drawX);
+      const cx = this.crackAt.get(id) ?? u.drawX;
+      c.root.position.set(cx, u.y);
+      c.root.visible = this.host.near(cx);
       c.update(gameDt);
       if (c.done) {
         c.destroy();
         this.cracks.delete(id);
+        this.crackAt.delete(id);
       }
     }
     for (let i = this.furrows.length - 1; i >= 0; i--) {
@@ -1740,9 +1869,13 @@ export class SignatureOverlay {
       const u = this.host.unit(id);
       if (!u || u.dying) continue;
       const t = (tick - r.tick + alpha) * 50;
-      const pop = !reduce && t >= 0 && t < d2.rampagePopMs ? Math.sin((t / d2.rampagePopMs) * Math.PI) * (1 - t / d2.rampagePopMs) : 0;
-      const k = 1 + (d2.rampageGrowBp * r.stacks + d2.rampagePopBp * pop) / 10000;
-      u.view.root.scale.set(k, k);
+      // DROP2-FIX (art review S3-3: the 4% growth alone did not read): a squash-and-stretch pulse on each new stack,
+      // up to about 110% tall and a little narrower, then a smaller squash, then it settles at its grown size
+      const w = t / d2.rampagePopMs;
+      const pop = !reduce && w >= 0 && w < 1 ? Math.sin(w * Math.PI * 2) * (1 - w) * (1 - w) : 0;
+      const k = 1 + (d2.rampageGrowBp * r.stacks) / 10000;
+      const a = d2.rampagePopBp / 10000;
+      u.view.root.scale.set(k * (1 - 0.5 * a * pop), k * (1 + a * pop));
       this.posed.add(id);
     }
   }
@@ -1766,13 +1899,25 @@ export class SignatureOverlay {
     this.state.kicks.clear();
   }
 
-  /** Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). */
+  /**
+   * Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). DROP2-FIX
+   * (art review S3-1): where it lands, a puff of the age's darker ochre dust (`fx.backstep_dust` with `land`), so the
+   * landing reads on a pale road.
+   */
   private updateHops(): void {
+    for (const [id, l] of this.landings) {
+      if (this.clockMs - l.at < l.ms) continue;
+      this.landings.delete(id);
+      const u = this.host.unit(id);
+      if (!u || u.dying || !this.host.near(u.drawX)) continue;
+      this.leaving.push(this.make('fx.backstep_dust', this.host.layers.ground, { dir: facingOf(u.side), size: sizeCodeOf(u.def), land: 1 }, { x: u.drawX, y: u.y }));
+    }
     if (this.state.hops.size === 0) return;
     for (const id of this.state.hops) {
       const u = this.host.unit(id);
       const v = u?.view as (UnitView & PoseView) | undefined;
       if (u && !u.dying && v?.hasPose?.('hop_back') === true) u.view.play('hop_back');
+      if (u && !u.dying) this.landings.set(id, { at: this.clockMs, ms: abilityOf(u.def, 'backstep')?.hopMs ?? 300 });
     }
     this.state.hops.clear();
   }

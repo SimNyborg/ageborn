@@ -274,6 +274,19 @@ part('fx.sig.p.clinkStar', [
 /** The disc under a glyph or state icon (white, tinted with the team colour; its outline darkens with the tint). */
 part('fx.sig.p.plate', [{ d: circle(0, 0, 8.6), zone: 'white', line: 1.6, shade: false, light: false }]);
 
+/** A stroked numeral about 7 lu tall (capsule strokes joined at their ends), white, tinted per use. */
+function numeral(pts: readonly number[], w = 0.95): string {
+  const segs: string[] = [];
+  for (let i = 0; i + 3 < pts.length; i += 2) segs.push(limb(pts[i] ?? 0, pts[i + 1] ?? 0, w, pts[i + 2] ?? 0, pts[i + 3] ?? 0, w));
+  return join(...segs);
+}
+
+/** DROP2-FIX (art review S3-3): the Rampage pip's stack count, 1 to 3, on a small badge at the plate's corner. */
+export const STACK_DIGITS: readonly string[] = ['fx.sig.p.digit1', 'fx.sig.p.digit2', 'fx.sig.p.digit3'];
+part('fx.sig.p.digit1', [{ d: join(numeral([-1.4, -2.2, 0.2, -3.4, 0.2, 3.4]), numeral([-1.6, 3.4, 2, 3.4])), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.digit2', [{ d: numeral([-1.9, -1.9, -0.9, -3.3, 0.9, -3.3, 1.9, -2, 1.6, -0.5, -1.9, 3.3, 2.1, 3.3]), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.digit3', [{ d: numeral([-1.9, -3.3, 1.8, -3.3, -0.1, -0.4, 1.4, 0.2, 2, 1.6, 1.2, 3.1, -0.4, 3.4, -2, 2.6]), zone: 'white', line: 0, shade: false, light: false }]);
+
 // ---------------------------------------------------------------------------------------------
 // Glyphs: one shape set for the lane (white on the plate) and the manifest icons (white on a team disc)
 
@@ -449,6 +462,8 @@ export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.shout',
   'fx.sig.p.shieldPip',
   'fx.sig.p.flame',
+  'fx.sig.p.bit',
+  ...STACK_DIGITS,
   'fx.sig.p.mound',
   'fx.sig.p.cracks',
   'fx.sig.p.flare',
@@ -1430,8 +1445,9 @@ class GlyphFx implements CustomFx {
   private readonly reduce: boolean;
   private readonly nudge: boolean;
   private readonly dir: 1 | -1;
-  /** Drop 2: a Rampage's stacks as pips under the plate (`stacks` 1-2). */
-  private readonly dots: Sprite[] = [];
+  /** Drop 2: a Rampage's stack count on a badge at the plate's corner (`stacks` 1-3; DROP2-FIX, S3-3). */
+  private readonly badge: Sprite | null = null;
+  private readonly digit: Sprite | null = null;
   done = false;
 
   constructor(ctx: CustomFxContext, glyphPart: string, nudge: boolean) {
@@ -1447,11 +1463,12 @@ class GlyphFx implements CustomFx {
     this.glyph = ctx.sprite(glyphPart);
     ctx.layer.addChild(this.plate, this.glyph);
     const stacks = Math.max(0, Math.min(3, Math.round(o['stacks'] ?? 0)));
-    for (let i = 0; i < stacks; i++) {
-      const d = ctx.sprite('fx.sig.p.plate');
-      d.tint = 0xf6e2c8;
-      ctx.layer.addChild(d);
-      this.dots.push(d);
+    if (stacks > 0) {
+      this.badge = ctx.sprite('fx.sig.p.plate');
+      this.badge.tint = 0xf6e2c8;
+      this.digit = ctx.sprite(STACK_DIGITS[stacks - 1] ?? 'fx.sig.p.digit1');
+      this.digit.tint = 0x3a2e26;
+      ctx.layer.addChild(this.badge, this.digit);
     }
     this.update(0);
   }
@@ -1479,21 +1496,24 @@ class GlyphFx implements CustomFx {
     this.glyph.position.set(nx * this.dir, 0);
     this.plate.alpha = a;
     this.glyph.alpha = a;
-    // the stack pips sit in a row under the plate, popping in after it
-    const n = this.dots.length;
-    for (let i = 0; i < n; i++) {
-      const d = this.dots[i] as Sprite;
-      const pop = this.out ? k : this.reduce ? 1 : Math.min(1, Math.max(0, (this.t - 120 - i * 60) / 120));
-      d.position.set((i - (n - 1) / 2) * 6.2, 11.2);
-      d.scale.set(0.3 * pop);
-      d.alpha = a;
+    // the stack count's badge pops in at the plate's top corner (ahead of the troop) after the plate, overshooting
+    if (this.badge && this.digit) {
+      const u = Math.min(1, Math.max(0, (this.t - 100) / 200));
+      const pop = this.out ? k : this.reduce ? 1 : u < 0.6 ? 1.3 * easeOut(u / 0.6) : 1.3 - 0.3 * easeOut((u - 0.6) / 0.4);
+      this.badge.position.set(8 * this.dir, -7.6);
+      this.badge.scale.set(0.62 * pop);
+      this.badge.alpha = a;
+      this.digit.position.set(8 * this.dir, -7.6);
+      this.digit.scale.set(0.82 * pop);
+      this.digit.alpha = a;
     }
   }
 
   destroy(): void {
     this.plate.destroy();
     this.glyph.destroy();
-    for (const d of this.dots) d.destroy();
+    this.badge?.destroy();
+    this.digit?.destroy();
   }
 }
 
@@ -1508,8 +1528,16 @@ export function easeOut(u: number): number {
 // options are numbers; `lite` keeps each tell as sprites, `reduce` drops shake, trails and drift. Fire, heat and the
 // surfacing cracks glow because they are the signal (ai-tells ART-8); dust and dirt stay in the ages' muted earths.
 
-/** Pale flame tones (A11: under 40% saturation in the team bands) and the few hot accents that make fire read. */
-const FLAME_GLOW = 0xffb25c;
+/**
+ * Burn's marsh-fire (DROP2-FIX, art review S2-1): the Lindworm breathes green marsh-fire (`fx.lindworm_breath`), so
+ * the flames it lights are the same green, one fire colour per attack. Green also sits outside every team hue band
+ * (A11: 350-81 and 182-254 degrees), so the flames can be saturated and dark-rimmed where an orange fire would have to
+ * stay pale (and would read as the orange team's colour). `FLAME_GLOW` is the light the fire throws on the body.
+ */
+const FLAME_GLOW = 0x6fe08a;
+/** Marsh-fire embers: a pale yellow-green (outside the team bands). */
+const MARSH_EMBER = 0xc6f7a2;
+/** The hot embers of drop 3's fuses (amber, kept small: the colour rule's accent share). */
 export const EMBER_HOT = 0xffc27a;
 /** Earth tones of a dug lane: the fresh dirt, its shaded side and the clods. */
 const DIRT = 0xa48c72;
@@ -1523,13 +1551,25 @@ const RAGE = 0xe0784e;
 const FLARE = 0xfff0b0;
 
 /**
- * A flame tongue standing on its base (y 0), about 15 lu tall at scale 1: A11's brown rim (as the damage fire's
- * `fx.p.dmgFlame`, under the colour rule's 40% saturation), a peach body and a pale core.
+ * A marsh-fire tongue standing on its base (y 0), about 16 lu tall at scale 1 and broader at the foot than at the tip,
+ * so it sits on the body it burns: a dark green rim line that holds against pale plumes and plate, a saturated green
+ * body, a bright lime middle and a pale core (all outside the team hue bands, A11).
  */
 part('fx.sig.p.flame', [
-  { d: blob([0, -15, 3.2, -9.4, 5.6, -3.8, 5.2, 0.8, 2.6, 3.2, -2.6, 3.2, -5.2, 0.8, -5.4, -3.8, -2.4, -7.8], 0.9), zone: '#A2806A', line: 0, shade: false, light: false },
-  { d: blob([0.3, -13, 2.7, -7.8, 4.3, -2.6, 3.8, 1.5, 0, 2.5, -3.8, 1.5, -4.3, -2.8, -2, -6.6], 0.9), zone: '#F2D2A8', line: 0, shade: false, light: false },
-  { d: ellipse(0, -0.8, 2.1, 2.6), zone: '#FFF6E6', line: 0, shade: false, light: false },
+  { d: blob([0, -16.4, 3.4, -10.2, 6.4, -4.6, 7.4, 0.2, 5, 3.4, -5, 3.4, -7.4, 0.2, -6.4, -4.8, -2.8, -9.4], 0.9), zone: '#1E4A2A', line: 0, shade: false, light: false },
+  { d: blob([0.2, -14.2, 2.8, -8.8, 5.2, -3.8, 5.8, 0.4, 3.6, 2.2, -3.6, 2.2, -5.8, 0.2, -5.2, -4, -2.2, -8.2], 0.9), zone: '#34B556', line: 0, shade: false, light: false },
+  { d: blob([0.4, -10.4, 2.6, -5.2, 3.8, -0.8, 2.4, 1.4, -2.4, 1.4, -3.6, -1, -1.8, -5.6], 0.9), zone: '#93EE7E', line: 0, shade: false, light: false },
+  { d: ellipse(0, -1.2, 2.2, 2.8), zone: '#EEFFD8', line: 0, shade: false, light: false },
+]);
+
+/**
+ * A drill bit's heated nose (Focus, DROP2-FIX art review S2-2), about 22 lu long, its tip at the origin and its collar
+ * toward -x (the effect flips it to point at the target): a tapered cone with two dark flute grooves, white, tinted
+ * with the heat step, so the heat reads on the Steam Driller's own drill rather than on the pile around it.
+ */
+part('fx.sig.p.bit', [
+  { d: blob([0.6, 0, -6, -2.4, -16, -4.2, -22, -4.6, -22.6, 0, -22, 4.6, -16, 4.2, -6, 2.4], 0.7), zone: 'white', line: 0, shade: false, light: false },
+  { d: join(limb(-3, -0.9, 0.45, -10, 2.4, 0.6), limb(-10, -2.6, 0.55, -18, 3.4, 0.7)), zone: '#6A6A6A', alpha: 0.55, line: 0, shade: false, light: false },
 ]);
 
 /** The dirt hump over a tunneler (about 34 x 11 lu): a shaded base, a lit crown and two clods on it. */
@@ -1613,7 +1653,7 @@ class BurnFx implements CustomFx {
     this.kBody = this.h / 62;
     const w = this.h * 0.42;
     this.motes = new Motes(ctx);
-    // the warm light the fire throws on the body: the signal, so it glows (ART-8). Normal blend, like the tongues and
+    // the green light the fire throws on the body: the signal, so it glows (ART-8). Normal blend, like the tongues and
     // embers: a burn draws in one batch with its neighbours' (G9: an additive glow under each fire split the batches)
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = FLAME_GLOW;
@@ -1657,14 +1697,14 @@ class BurnFx implements CustomFx {
       g.s.alpha = 0.95 * fade;
     }
     this.glow.scale.set((1.5 + 0.12 * amp * Math.sin(ts * 11)) * this.kBody);
-    this.glow.alpha = (0.2 + 0.05 * amp * Math.sin(ts * 7.3)) * fade * catchK;
+    this.glow.alpha = (0.3 + 0.06 * amp * Math.sin(ts * 7.3)) * fade * catchK;
     // embers rise and drift behind a walker (they stay where they rose); a wisp of smoke now and then
     if (!this.lite && !this.reduce && this.outT < 0) {
       const r = this.ctx.rng;
       this.emberAcc += dtMs;
       while (this.emberAcc >= 110) {
         this.emberAcc -= 110;
-        this.motes.add('fx.p.ember', { x: (r.next() - 0.5) * this.h * 0.4, y: -this.h * (0.2 + r.next() * 0.35), vx: (r.next() - 0.5) * 14, vy: -(28 + r.next() * 30), drag: 0.6, life: 420 + r.next() * 260, s0: 1.1, s1: 0.4, a0: 1, a1: 0, world: true }, EMBER_HOT);
+        this.motes.add('fx.p.ember', { x: (r.next() - 0.5) * this.h * 0.4, y: -this.h * (0.2 + r.next() * 0.35), vx: (r.next() - 0.5) * 14, vy: -(28 + r.next() * 30), drag: 0.6, life: 420 + r.next() * 260, s0: 1.1, s1: 0.4, a0: 1, a1: 0, world: true }, MARSH_EMBER);
       }
       this.smokeAcc += dtMs;
       while (this.smokeAcc >= 340) {
@@ -1696,7 +1736,7 @@ export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): Fx
     { sprite: 'fx.sig.p.flame', life: 220, delay: 40, keys: [{ t: 0, x: 6 * s, y: -h * 0.24, sx: 0.4 * s, sy: 0.4 * s, a: 0.85 }, { t: 0.4, x: 6 * s, y: -h * 0.24, sx: 0.9 * s, sy: 1.2 * s, a: 0.9 }, { t: 1, x: 6 * s, y: -h * 0.3, sx: 0.6 * s, sy: 0.8 * s, a: 0 }], tint: 0xfffaf2 },
   ];
   const particles: ParticleSpec[] = [];
-  if (!lite) particles.push({ sprite: 'fx.p.ember', count: reduce ? 2 : 4, life: [260, 420], speed: reduce ? [20, 40] : [40, 90], angle: [-120, -60], box: [h * 0.18, 2], gravity: -20, drag: 1, scale: [1.1, 0.4], alpha: [1, 0] });
+  if (!lite) particles.push({ sprite: 'fx.p.ember', count: reduce ? 2 : 4, life: [260, 420], speed: reduce ? [20, 40] : [40, 90], angle: [-120, -60], box: [h * 0.18, 2], gravity: -20, drag: 1, scale: [1.1, 0.4], alpha: [1, 0], tint: MARSH_EMBER });
   return { id: `fx.burn_tick/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
 }
 
@@ -1706,6 +1746,8 @@ export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): Fx
 class FocusHeatFx implements CustomFx {
   private t = 0;
   private sparkAcc = 0;
+  private hazeAcc = 0;
+  private readonly bit: Sprite;
   private readonly glow: Sprite;
   private readonly disc: Sprite;
   private readonly core: Sprite;
@@ -1722,7 +1764,7 @@ class FocusHeatFx implements CustomFx {
   constructor(private readonly ctx: CustomFxContext) {
     const o = ctx.o;
     this.step = Math.max(1, Math.min(HEAT_RAMP.length, Math.round(o['step'] ?? 1)));
-    // 0 at the second hit, 1 at the cap (the sixth: x2.5)
+    // 0 at the second hit, 1 at the cap (the sixth: x2)
     this.heat = (this.step - 2) / (HEAT_RAMP.length - 2);
     this.dur = Math.max(150, Math.min(2000, o['durationMs'] ?? 500));
     this.dir = dirOf(o);
@@ -1730,6 +1772,11 @@ class FocusHeatFx implements CustomFx {
     this.reduce = flag(o, 'reduce');
     const tint = HEAT_RAMP[this.step - 1] ?? WHITE;
     this.motes = new Motes(ctx);
+    // DROP2-FIX (art review S2-2): the drill's own nose glows, from the bite back toward the Driller (the effect sits
+    // at the contact point and `dir` is the Driller's facing), so the heat is tied to the troop that builds it. Steel
+    // at the second hit turns dull red, then orange, then near white at the cap; it stays inside the troop's reach.
+    this.bit = ctx.sprite('fx.sig.p.bit');
+    this.bit.tint = mixRgb(0xb4b8bc, tint, 0.45 + 0.55 * Math.min(1, this.heat * 1.6 + 0.15));
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = tint;
     this.glow.blendMode = 'add';
@@ -1739,10 +1786,10 @@ class FocusHeatFx implements CustomFx {
     this.core = ctx.sprite('fx.p.flash');
     this.core.tint = mixRgb(tint, WHITE, 0.55);
     this.core.blendMode = 'add';
-    // the plain disc under the additive glow and core, so the bite costs one blend switch (G9)
-    ctx.layer.addChild(this.disc, this.glow, this.core);
-    // from the fourth hit on, a heat ring shimmers out from the bite on the wind-up
-    this.ring = this.step >= 4 && !this.lite ? ctx.sprite('fx.p.ring') : null;
+    // the plain bit and disc under the additive glow and core, so the bite costs one blend switch (G9)
+    ctx.layer.addChild(this.bit, this.disc, this.glow, this.core);
+    // from the third hit on, a heat ring shimmers out from the bite on the wind-up
+    this.ring = this.step >= 3 && !this.lite ? ctx.sprite('fx.p.ring') : null;
     if (this.ring) {
       this.ring.tint = mixRgb(tint, WHITE, 0.3);
       this.ring.blendMode = 'add';
@@ -1755,13 +1802,25 @@ class FocusHeatFx implements CustomFx {
     if (this.done) return;
     this.t += dtMs;
     const u = Math.min(1, this.t / this.dur);
-    // builds over the wind-up and peaks at the bite, then cools in 180 ms
-    const cool = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 180) : 1;
+    // builds over the wind-up and peaks at the bite, then the bite's flash cools in 180 ms
+    const after = this.t - this.dur;
+    const cool = after > 0 ? Math.max(0, 1 - after / 180) : 1;
+    // the bit keeps its heat after the bite and cools slowly (to 65% in 120 ms, then out over 800 ms), so between two
+    // hits of a stack it never goes cold: the next wind-up starts from it and steps it hotter (the Driller swings
+    // every 1.2 s). A stack that breaks lets it cool for good.
+    const residual = after <= 0 ? 1 : after < 120 ? 1 - 0.35 * (after / 120) : Math.max(0, 0.65 * (1 - (after - 120) / 800));
     // the heat the earlier hits left shows from the start of the wind-up; it builds to the bite
     const build = 0.6 + 0.4 * u * u;
     const k = (0.95 + 1.1 * this.heat) * build;
     const pulse = this.reduce ? 0 : 0.06 * Math.sin(this.t / 28);
-    this.glow.scale.set(k * (1 + pulse));
+    // the bit pushes into the bite over the wind-up (a short thrust, not with Reduce motion) and grows with the heat
+    const thrust = this.reduce || after > 0 ? 0 : -3 * (1 - u * u);
+    const bk = 0.95 + 0.3 * this.heat;
+    this.bit.position.set(thrust * this.dir, 0);
+    this.bit.scale.set(bk * this.dir, bk * (1 + pulse * 0.5));
+    this.bit.alpha = Math.min(1, this.t / 60) * residual;
+    this.glow.position.set(-this.dir * 6 * bk, 0);
+    this.glow.scale.set(k * 1.25 * (1 + pulse), k * (1 + pulse));
     this.glow.alpha = (0.6 + 0.4 * this.heat) * cool * build;
     this.disc.scale.set((0.32 + 0.22 * this.heat) * build * (1 + pulse));
     this.disc.alpha = 0.9 * cool;
@@ -1772,11 +1831,20 @@ class FocusHeatFx implements CustomFx {
       this.ring.scale.set(0.5 + 1.1 * rr, (0.5 + 1.1 * rr) * 0.8);
       this.ring.alpha = 0.5 * (1 - rr) * cool;
     }
-    // sparks thrown back off the bite, more and faster the hotter it runs (none in Lite: the glow carries it)
-    if (!this.lite && cool > 0 && this.t <= this.dur) {
+    const r = this.ctx.rng;
+    // a heat haze rises off the bit from the third hit (pale, slow; Lite and Reduce motion keep the glow alone)
+    if (!this.lite && !this.reduce && this.step >= 3 && cool > 0 && this.t <= this.dur) {
+      this.hazeAcc += dtMs;
+      while (this.hazeAcc >= 90) {
+        this.hazeAcc -= 90;
+        this.motes.add('fx.p.dust', { x: -this.dir * (4 + r.next() * 12), y: -2, vx: (r.next() - 0.5) * 6, vy: -(22 + r.next() * 16), drag: 0.8, life: 360 + r.next() * 160, s0: 0.3, s1: 0.75, sy: 1.3, a0: 0.28 + 0.12 * this.heat, a1: 0 }, mixRgb(HEAT_RAMP[this.step - 1] ?? WHITE, WHITE, 0.7));
+      }
+    }
+    // a short spark spray thrown back off the bite from the third hit, more and faster the hotter it runs (none in
+    // Lite: the glow carries it)
+    if (!this.lite && this.step >= 3 && cool > 0 && this.t <= this.dur) {
       const every = Math.max(30, 110 - 16 * (this.step - 2));
       this.sparkAcc += dtMs;
-      const r = this.ctx.rng;
       while (this.sparkAcc >= every) {
         this.sparkAcc -= every;
         const v = (this.reduce ? 0.55 : 1) * (60 + 50 * this.heat + r.next() * 50);
@@ -1785,7 +1853,8 @@ class FocusHeatFx implements CustomFx {
       }
     }
     this.motes.update(dtMs);
-    if (cool <= 0 && this.motes.empty) {
+    if (cool <= 0 && residual <= 0 && this.motes.empty) {
+      this.bit.visible = false;
       this.glow.visible = false;
       this.disc.visible = false;
       this.core.visible = false;
@@ -1795,6 +1864,7 @@ class FocusHeatFx implements CustomFx {
   }
 
   destroy(): void {
+    this.bit.destroy();
     this.glow.destroy();
     this.disc.destroy();
     this.core.destroy();
@@ -1806,18 +1876,40 @@ class FocusHeatFx implements CustomFx {
 // ---------------------------------------------------------------------------------------------
 // fx.backstep_dust (the push-off: dust thrown toward the melee foe as the feet kick back, a skid under them)
 
-export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
+/**
+ * The age's darker ochre dust a skirmisher kicks up (DROP2-FIX, art review S3-1: light grey vanished on the pale roads;
+ * saturation under the A11 rule's 40%).
+ */
+const OCHRE_DUST = 0x988a72;
+const OCHRE_SKID = 0x6e5e48;
+
+/**
+ * `fx.backstep_dust` `{ dir, size, land }`: the push-off (dust thrown toward the melee foe as the feet kick back, a skid
+ * under them) or, with `land: 1`, the landing (a low ring of ochre dust spreading both ways and a skid where the feet
+ * dig in). The recipe faces +x = toward the foe (the hop goes the other way).
+ */
+export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean, land = false): FxRecipe {
   const s = SIZE_K[size] ?? 1;
   const v = reduce ? 0.6 : 1;
-  // the recipe faces +x = toward the foe (the hop goes the other way)
+  const tag = `${SIG_SIZES[size] ?? 'm'}${land ? '/land' : ''}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`;
+  if (land) {
+    const sprites: SpriteSpec[] = [
+      { sprite: 'fx.sig.p.skid', life: 420, keys: [{ t: 0, x: 3, y: 1, sx: 0.4, sy: 1.1 * s, a: 0.7 }, { t: 0.3, x: 1, sx: 1.5, sy: 1.1 * s, a: 0.6 }, { t: 1, x: 1, sx: 1.6, sy: 1.1 * s, a: 0 }], tint: OCHRE_SKID },
+      { ...k.ring(1.8 * s, 300, OCHRE_DUST, 0.3) },
+    ];
+    const particles: ParticleSpec[] = [];
+    // Lite keeps the skid and the ring; the puff is the full mode's
+    if (!lite) particles.push({ ...k.dust(reduce ? 4 : 6, 0.9 * s), tint: OCHRE_DUST, angle: [-178, -2], speed: [40 * v, 95 * v], drag: 3, gravity: -4, spread: 3, box: [6, 1], life: [320, 520], alpha: [0.85, 0] });
+    return { id: `fx.backstep_dust/${tag}`, durationMs: 520, sprites, particles };
+  }
   const sprites: SpriteSpec[] = [
-    { sprite: 'fx.sig.p.skid', life: 360, keys: [{ t: 0, x: 2, y: 1, sx: 0.2, sy: 1.0 * s, a: 0.5 }, { t: 0.4, x: -4, sx: 1.3, sy: 1.0 * s, a: 0.45 }, { t: 1, x: -4, sx: 1.4, sy: 1.0 * s, a: 0 }], tint: EARTH },
-    { ...k.ring(1.4 * s, 240, 0xf4ecdc, 0.26) },
+    { sprite: 'fx.sig.p.skid', life: 360, keys: [{ t: 0, x: 2, y: 1, sx: 0.2, sy: 1.0 * s, a: 0.6 }, { t: 0.4, x: -4, sx: 1.3, sy: 1.0 * s, a: 0.55 }, { t: 1, x: -4, sx: 1.4, sy: 1.0 * s, a: 0 }], tint: OCHRE_SKID },
+    { ...k.ring(1.4 * s, 240, OCHRE_DUST, 0.26) },
   ];
   const particles: ParticleSpec[] = [];
-  if (!lite) particles.push({ ...k.dust(4, 0.75 * s), angle: [-30, -6], speed: [60 * v, 120 * v], drag: 3, gravity: -6, spread: 2, life: [300, 480] });
+  if (!lite) particles.push({ ...k.dust(4, 0.75 * s), tint: OCHRE_DUST, angle: [-30, -6], speed: [60 * v, 120 * v], drag: 3, gravity: -6, spread: 2, life: [300, 480] });
   if (!lite && !reduce) particles.push({ sprite: 'fx.p.clod', count: 1, life: [280, 380], speed: [60, 100], angle: [-55, -30], gravity: 700, scale: [0.7, 0.6], alpha: [1, 0.3], spin: [-500, 500] });
-  return { id: `fx.backstep_dust/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+  return { id: `fx.backstep_dust/${tag}`, durationMs: 480, sprites, particles };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1962,7 +2054,6 @@ class TunnelTrailFx implements CustomFx {
 }
 
 const CRACK_DARK = 0x3a2e26;
-const CRACK_HOT = 0xfff0d2;
 const CRACK_GLOW = 0xffcf98;
 
 /** The telegraph's beat, 0..1: twice a second, quickening to four at the breakout; held at half with Reduce motion. */
@@ -1970,10 +2061,18 @@ function beatOf(t: number, u: number, reduce: boolean): number {
   return reduce ? 0.5 : 0.5 + 0.5 * Math.sin((t / 1000) * Math.PI * 2 * (2 + 2 * u));
 }
 
+/** The bright dust kicked up round the cracks (pale, low saturation: a warning, not a team colour). */
+const CRACK_DUST = 0xf6ead2;
+
 /**
  * `fx.surface_crack` `{ durationMs, side }` (custom, the whole surfacing telegraph): the ground cracks open in a ring
- * that widens over the telegraph, the cracks glowing hotter (a warning: the defender can still answer it), pebbles
- * jumping on the trembling ground. The breakout's burst is `fx.tunnel_burst`.
+ * that widens over the telegraph, pebbles jumping on the trembling ground. The breakout's burst is `fx.tunnel_burst`.
+ *
+ * DROP2-FIX (art review S2-3: at your own gate the ring was hidden under the base's art): the ring is about 1.5 times a
+ * troop's footprint from the start (60 lu across, widening to 80), its cracks stay dark, a bright rim of dust round it
+ * beats with the warning (twice a second, quickening), and a second, thin dust ring closes from the rim to the middle
+ * over the telegraph, so the eye reads how long is left to train a blocker. Reduce motion holds the beat and the
+ * tremble; the closing ring (the timer) stays.
  */
 class SurfaceCrackFx implements CustomFx {
   private t = 0;
@@ -1981,6 +2080,8 @@ class SurfaceCrackFx implements CustomFx {
   private readonly cracks: Sprite;
   private readonly glow: Sprite;
   private readonly rim: Sprite;
+  private readonly dust: Sprite;
+  private readonly timer: Sprite;
   private readonly motes: Motes;
   private readonly dur: number;
   private readonly lite: boolean;
@@ -1993,16 +2094,20 @@ class SurfaceCrackFx implements CustomFx {
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
     this.motes = new Motes(ctx);
-    // the warm glow under the cracks (the signal) and a darker rim of heaved earth around them
+    // a dark rim of heaved earth, the dark cracks in it, the glow from below, the bright dust rim and the closing timer
     this.rim = ctx.sprite('fx.p.groundDisc');
     this.rim.tint = DIRT_DARK;
+    this.cracks = ctx.sprite('fx.sig.p.cracks');
+    this.cracks.tint = CRACK_DARK;
+    this.dust = ctx.sprite('fx.p.ringThick');
+    this.dust.tint = CRACK_DUST;
+    this.timer = ctx.sprite('fx.p.ring');
+    this.timer.tint = WHITE;
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = CRACK_GLOW;
     this.glow.blendMode = 'add';
-    this.cracks = ctx.sprite('fx.sig.p.cracks');
-    this.cracks.tint = CRACK_DARK;
-    // the additive glow last, over the cracks (it runs them hot), so the plain rim and cracks batch together (G9)
-    ctx.layer.addChild(this.rim, this.cracks, this.glow);
+    // the additive glow last, so the plain pieces batch together (G9)
+    ctx.layer.addChild(this.rim, this.cracks, this.dust, this.timer, this.glow);
     this.update(0);
   }
 
@@ -2012,28 +2117,46 @@ class SurfaceCrackFx implements CustomFx {
     const u = Math.min(1, this.t / this.dur);
     const e = 1 - (1 - u) * (1 - u);
     const end = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 220) : 1;
-    // the ring widens from 20 lu to 40 lu across the ground (flat: y x 0.32), wider than the troop rising in it
-    const r = (2 + 2 * e) * (1 + (this.t > this.dur ? 0.2 * (1 - end) : 0));
+    const open = Math.min(1, this.t / 160);
+    // the ring widens from 60 lu to 80 lu across (`r`: its radius over the 10 lu parts), flat on the ground (y x 0.32),
+    // and a little more as it bursts
+    const r = (3 + 1 * e) * (1 + (this.t > this.dur ? 0.2 * (1 - end) : 0));
     // the ground trembles faster as it nears the breakout (not with Reduce motion)
     const shake = this.reduce ? 0 : (0.4 + 1.2 * u) * Math.sin(this.t / (30 - 14 * u));
+    const beat = beatOf(this.t, u, this.reduce);
     this.cracks.position.set(shake, 0);
     this.cracks.scale.set(r, r * 0.32);
-    this.cracks.alpha = (0.55 + 0.45 * e) * end;
-    // the cracks open dark and run hot toward the breakout (pale, so the glow is not mistaken for a team's colour)
-    this.cracks.tint = mixRgb(CRACK_DARK, CRACK_HOT, e * (0.75 + 0.25 * beatOf(this.t, u, this.reduce)));
-    this.rim.scale.set(r * 1.05, r * 0.3);
-    this.rim.alpha = 0.45 * end * Math.min(1, this.t / 200);
-    // the glow beats twice a second, quickening, and swells to the breakout
-    const beat = beatOf(this.t, u, this.reduce);
+    this.cracks.alpha = (0.75 + 0.25 * e) * end * open;
+    // the cracks stay dark (they must hold on a pale road); only their glow from below runs hotter
+    this.cracks.tint = mixRgb(CRACK_DARK, DIRT_DARK, 0.3 * beat);
+    // the heaved earth round them (the disc part is 50 lu across its radius)
+    this.rim.scale.set(r * 0.24, r * 0.24 * 0.3);
+    this.rim.alpha = 0.8 * end * open;
+    // the bright dust rim beats with the warning
+    const dk = r * (1.05 + 0.07 * beat);
+    this.dust.scale.set(dk, dk * 0.32);
+    this.dust.alpha = (0.6 + 0.4 * beat) * end * open;
+    // the timer: a thin ring closing from the rim to the middle over the telegraph, gone at the breakout
+    const left = 1 - u;
+    const tk = r * (0.15 + 0.9 * left);
+    this.timer.scale.set(tk, tk * 0.32);
+    this.timer.alpha = this.t < this.dur ? 0.85 * open * Math.min(1, left * 6) : 0;
     this.glow.scale.set(r * (0.9 + 0.2 * beat), r * 0.42 * (0.9 + 0.2 * beat));
-    this.glow.alpha = (0.3 + 0.5 * e) * (0.75 + 0.25 * beat) * end;
-    if (!this.lite && !this.reduce && this.t < this.dur) {
+    this.glow.alpha = (0.25 + 0.45 * e) * (0.75 + 0.25 * beat) * end;
+    // the ground boils: clods jump off the trembling ring and dirt puffs up off it on each beat, so the warning shows
+    // above the ground line too (a front row's feet can sit at the bottom edge of the lane, under the card tray).
+    // Lite keeps fewer clods and no puffs; Reduce motion keeps the still ring, the cracks and the timer
+    if (!this.reduce && this.t < this.dur) {
       this.acc += dtMs;
       const rng = this.ctx.rng;
-      while (this.acc >= 140 - 70 * u) {
-        this.acc -= 140 - 70 * u;
+      const every = (this.lite ? 220 : 120) - 50 * u;
+      while (this.acc >= every) {
+        this.acc -= every;
         const a = rng.next() * Math.PI * 2;
-        this.motes.add('fx.p.clod', { x: Math.cos(a) * r * 8, y: Math.sin(a) * r * 2.6, vy: -(40 + rng.next() * 50), g: 600, life: 220 + rng.next() * 80, s0: 0.6, s1: 0.55, a0: 1, a1: 0.4, spin: (rng.next() - 0.5) * 10 }, DIRT);
+        this.motes.add('fx.p.clod', { x: Math.cos(a) * r * 9, y: Math.sin(a) * r * 2.9, vx: Math.cos(a) * 18, vy: -(90 + rng.next() * 70 + 50 * u), g: 640, life: 300 + rng.next() * 120, s0: 0.75, s1: 0.6, a0: 1, a1: 0.4, spin: (rng.next() - 0.5) * 10 }, DIRT_DARK);
+        if (!this.lite && rng.next() < 0.55) {
+          this.motes.add('fx.p.dust', { x: Math.cos(a) * r * 7, y: Math.sin(a) * r * 2.2 - 2, vx: Math.cos(a) * 10, vy: -(34 + rng.next() * 30), drag: 1.1, life: 520 + rng.next() * 200, s0: 0.5, s1: 1.3, a0: 0.7, a1: 0, inShare: 0.15 }, DIRT);
+        }
       }
     }
     this.motes.update(dtMs);
@@ -2041,6 +2164,8 @@ class SurfaceCrackFx implements CustomFx {
       this.cracks.visible = false;
       this.glow.visible = false;
       this.rim.visible = false;
+      this.dust.visible = false;
+      this.timer.visible = false;
       this.done = true;
     }
   }
@@ -2049,6 +2174,8 @@ class SurfaceCrackFx implements CustomFx {
     this.cracks.destroy();
     this.glow.destroy();
     this.rim.destroy();
+    this.dust.destroy();
+    this.timer.destroy();
     this.motes.destroy();
   }
 }
@@ -2109,7 +2236,7 @@ export function signatureVariantRecipes2(k: FxKit): FxRecipe[] {
   const out: FxRecipe[] = [];
   for (const lite of [false, true]) {
     for (const reduce of [false, true]) {
-      for (let size = 0; size < SIG_SIZES.length; size++) out.push(burnTickRecipe(size, lite, reduce), backstepDustRecipe(k, size, lite, reduce), trampleRecipe(k, size, lite, reduce));
+      for (let size = 0; size < SIG_SIZES.length; size++) out.push(burnTickRecipe(size, lite, reduce), backstepDustRecipe(k, size, lite, reduce), backstepDustRecipe(k, size, lite, reduce, true), trampleRecipe(k, size, lite, reduce));
       for (const o of [false, true]) out.push(tunnelBurstRecipe(k, o, lite, reduce));
       for (let n = 1; n <= 2; n++) out.push(rampageRecipe(k, n, lite, reduce));
       out.push(spotMarkRecipe(k, lite, reduce));
@@ -2140,12 +2267,13 @@ function signatureFxRecipes2(k: FxKit, cached: (key: string, make: () => FxRecip
     { id: 'fx.focus_heat', durationMs: 700, maxInstances: 1, loops: true, custom: (ctx) => new FocusHeatFx(ctx) },
     {
       id: 'fx.backstep_dust',
-      durationMs: 480,
+      durationMs: 520,
       maxInstances: 1,
       custom: (ctx) => {
         const [lite, reduce] = motion(ctx.o);
         const size = sizeOf(ctx.o);
-        ctx.play(cached(`backstep|${size}|${lite}|${reduce}`, () => backstepDustRecipe(k, size, lite, reduce)), 0, 0);
+        const land = flag(ctx.o, 'land');
+        ctx.play(cached(`backstep|${size}|${land}|${lite}|${reduce}`, () => backstepDustRecipe(k, size, lite, reduce, land)), 0, 0);
         return NOTHING;
       },
     },
