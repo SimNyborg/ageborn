@@ -381,6 +381,13 @@
   animation: hud-pop 260ms var(--ui-ease-back, ease-out);
 }
 
+/* The discount: the sentence on wide screens; on phones the tag says only "−15%" and the sentence takes the hint
+   line while nothing is researching (item 61: the sentence clipped in the phone's 118 px head). */
+.hud-council-sale-short,
+.hud-council-sale-hint {
+  display: none;
+}
+
 .hud-council-close {
   position: relative;
   display: grid;
@@ -1285,6 +1292,16 @@ button.hud-track:active {
   .hud-council-sale {
     padding: 1px 8px;
     font-size: 12px;
+  }
+
+  .hud-council-sale-long,
+  .hud-council-hint:has(.hud-council-sale-hint) .hud-council-idle {
+    display: none;
+  }
+
+  .hud-council-sale-short,
+  .hud-council-sale-hint {
+    display: inline;
   }
 
   .hud-council-close {

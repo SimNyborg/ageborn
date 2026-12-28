@@ -221,6 +221,7 @@
       "cancel": "Cancel",
       "cancelConfirm": "Tap again: {pct}% back",
       "discount": "Research costs {pct}% less while behind",
+      "discountTag": "−{pct}%",
       "saleShort": "−{pct}%",
       "discountHint": "You are behind, so research costs less.",
       "close": "Close the War Council",
