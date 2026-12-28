@@ -27,9 +27,24 @@ describe('UI-3 changes no match', () => {
   it('a drop-2 match hashes as on main-ipy06f', () => {
     expect(finalHash(contentFor({ signatures: 2 }), 7)).toEqual(DROP2);
   });
+  it('with the A2.7 reach retarget off, the matches hash as recorded before it', () => {
+    const off = (c: CompiledContent): CompiledContent => ({ ...c, battle: { ...(c as { battle?: object }).battle, reachRetarget: 0 } }) as CompiledContent;
+    expect(finalHash(off(content), 7)).toEqual(REACH_OFF.live);
+    expect(finalHash(off(contentFor({ signatures: 1 })), 7)).toEqual(REACH_OFF.drop1);
+    expect(finalHash(off(contentFor({ signatures: 2 })), 7)).toEqual(REACH_OFF.drop2);
+  });
 });
 
-/** Recorded on main-ipy06f 9f9bc0c0 (seed 7, balanced against rush, each match played to its end in the last age). */
-const LIVE = { hash: '681561403', ticks: 12391 };
-const DROP1 = { hash: '3065213970', ticks: 8933 };
-const DROP2 = { hash: '1780946746', ticks: 8876 };
+/**
+ * Recorded on main-ipy06f 9f9bc0c0 (seed 7, balanced against rush, each match played to its end in the last age);
+ * re-recorded for the A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27), a sim change. The old values hold with
+ * the switch off (`REACH_OFF`).
+ */
+const LIVE = { hash: '3631707388', ticks: 14722 };
+const DROP1 = { hash: '3521046399', ticks: 9067 };
+const DROP2 = { hash: '1369089617', ticks: 8998 };
+const REACH_OFF = {
+  live: { hash: '681561403', ticks: 12391 },
+  drop1: { hash: '3065213970', ticks: 8933 },
+  drop2: { hash: '1780946746', ticks: 8876 },
+};

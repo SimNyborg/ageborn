@@ -347,7 +347,8 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * equal play, since drop 3 changes no sim code. When F2 changes a drop-1 or drop-2 number, or drop 1 switches on, the
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
-  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '30643b66' };
+  // Re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66).
+  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: '401860da' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);

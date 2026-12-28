@@ -1,7 +1,7 @@
 # Request (MERGE15 to WP2): a melee target beyond reach but inside the leash holds a blocked troop idle
 
 **Asked by:** MERGE15 (queue item 15, branch `merge15`), 2026-12-27, as the orchestrator ruled on push 34's review
-(ruling 5: report it, do not fix it on this branch). **Status: open**; the orchestrator schedules it.
+(ruling 5: report it, do not fix it on this branch). **Status: built** on `a2-7-retarget` (rule in 01e983e, review fixes in the push after 4dcab79; DESIGN A2.7 "Reach retarget", SIM_VERSION 10.1.0, `battle.reachRetarget`).
 
 ## What happens
 

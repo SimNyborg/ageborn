@@ -35,10 +35,13 @@ const DROP3_FX = new Set<string>(SIGNATURE_FX_IDS_3);
  * re-recorded on ab0539ad, whose motion changes (item 57 step-and-stop, the closed testudo) moved the drawn poses
  * only: the sim and effects digests are unchanged. drop2's view digest re-recorded by ART-3 push 2 for an approved
  * drop-2 change (REV-MOTION d3-art nit 1, the orchestrator's answer 5): a formation's lock clack waits 80 ms for the
- * slam of its lock-in pose (`formedSlamMs`); with `formedSlamMs` 0 the old pin passes unchanged.
+ * slam of its lock-in pose (`formedSlamMs`); with `formedSlamMs` 0 the old pin passes unchanged. live re-recorded by
+ * the A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27), a sim change that moves the live match itself; with
+ * `battle.reachRetarget` 0 the old live pin still passes (`liveReachOff`), so the view side is unchanged.
  */
 const RECORDED: Record<string, { ticks: number; sim: number; view: number; effects: number }> = {
-  live: { ticks: 6236, sim: 238959517, view: 1938366090, effects: 523907941 },
+  live: { ticks: 8020, sim: 2918203633, view: 2196693526, effects: 475216908 },
+  liveReachOff: { ticks: 6236, sim: 238959517, view: 1938366090, effects: 523907941 },
   drop2: { ticks: 5877, sim: 2044053330, view: 1160974798, effects: 1684735177 },
 };
 
@@ -165,6 +168,7 @@ function digest(c: CompiledContent, seed: number, trace?: Drop3Trace): { ticks: 
 describe('drop 3 behind the switch: live and drop-2 matches look and sound exactly as before VIEW-3', () => {
   const cases: [string, () => CompiledContent, number][] = [
     ['live', () => content, 11],
+    ['liveReachOff', () => ({ ...content, battle: { ...content.battle, reachRetarget: 0 } }) as CompiledContent, 11],
     ['drop2', () => contentFor({ signatures: 2 }) as CompiledContent, 7],
   ];
   for (const [name, c, seed] of cases) {

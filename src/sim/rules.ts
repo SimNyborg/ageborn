@@ -99,6 +99,13 @@ export interface BattleRulesLike {
    */
   retargetWhiffs: number;
   /**
+   * A2.7 reach retarget (SIM_VERSION 10.1.0, docs/requests/wp2-sticky-target-out-of-reach.md): a unit whose target
+   * stands beyond its reach switches at once to the best candidate within its reach, when it has one (1 = on, 0 =
+   * off). Off by default, so content without the field (the frozen golden fixture) keeps the old stickiness; the
+   * live content's `battle` table switches it on.
+   */
+  reachRetarget: number;
+  /**
    * Momentum (A18.17.3): a run-up empties after this many ticks without forward movement (5 = 0.25 s). The
    * sim's own default, like the de-phase wait; it only acts on units with a run-up.
    */
@@ -118,6 +125,7 @@ export const DEFAULT_BATTLE: Readonly<BattleRulesLike> = {
   // 150 ms: a duel lands its blows 150 ms apart instead of on one tick
   dephaseTicks: 3,
   retargetWhiffs: 1,
+  reachRetarget: 0,
   momentumStallTicks: 5,
 };
 
@@ -186,6 +194,7 @@ export function battleOf(content: CompiledContent): BattleRulesLike {
     stampedeFallbackP: n('stampedeFallbackP'),
     dephaseTicks: n('dephaseTicks'),
     retargetWhiffs: n('retargetWhiffs'),
+    reachRetarget: n('reachRetarget'),
     momentumStallTicks: n('momentumStallTicks'),
   };
 }
@@ -674,6 +683,8 @@ export interface EconRules {
   dephaseTicks: number;
   /** A9b (A2.7 Attack cycle): a melee swing whose target died before the impact retargets. */
   retargetWhiffs: boolean;
+  /** A2.7 reach retarget (SIM_VERSION 10.1.0): a target beyond reach yields at once to the best candidate in reach. */
+  reachRetarget: boolean;
   /** Formations by link (A18.17.5); null when the content has no `economy.formation.links` (none forms). */
   links: LinkRules | null;
   /** Momentum (A18.17.3): ticks without forward movement after which a run-up empties. */
@@ -1450,6 +1461,7 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     formation: e.formation ? { jitterBp: nonNegOr(e.formation.jitterBp, 0) } : null,
     dephaseTicks: nonNegOr(battle.dephaseTicks, 0),
     retargetWhiffs: nonNegOr(battle.retargetWhiffs, 0) > 0,
+    reachRetarget: nonNegOr(battle.reachRetarget, 0) > 0,
     links: linkRules(content, battle.braceKnockbackResistBp),
     momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
     raidLine: mlu(posOr(e.formation?.meleeRangeLu, DEFAULT_RAID_LINE_LU)),

@@ -27,7 +27,8 @@ const ROWS: readonly Row[] = [
   {
     drop: 0,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
-    at: { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1384209779 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1384209779 }
+    at: { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1313878487 },
   },
   {
     drop: 0,
@@ -45,7 +46,8 @@ const ROWS: readonly Row[] = [
     k: { name: 'short boomsworth VI vs twins VII', format: 'short', seed: 304, generals: ['boomsworth', 'twins'], tiers: [6, 7], level: 7, plans: 'general' },
     // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; the higher tier (the Twins, VII) now wins.
     // Was { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 }
-    at: { ticks: 9520, winner: 1, commands: 233, commandHash: 1809660801, finalHash: 2283932200 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 9520, winner: 1, commands: 233, commandHash: 1809660801, finalHash: 2283932200 }
+    at: { ticks: 9480, winner: 1, commands: 222, commandHash: 4003180206, finalHash: 710728612 },
   },
   {
     drop: 2,
@@ -64,13 +66,15 @@ const ROWS: readonly Row[] = [
   {
     drop: 2,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
-    at: { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 }
+    at: { ticks: 7200, winner: 0, commands: 145, commandHash: 3434967233, finalHash: 2642669671 },
   },
   {
     drop: 2,
     k: { name: 'standard echo IX vs warden VII', format: 'standard', seed: 303, generals: ['echo', 'warden'], tiers: [9, 7], level: 7, plans: 'general' },
     // re-recorded at F2 round 3 (as above, and the Grand Marshal's War Cry every 7 s); was 13780 ticks, 328 commands
-    at: { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 }
+    at: { ticks: 13840, winner: 0, commands: 330, commandHash: 2215075046, finalHash: 3503703529 },
   },
 ];
 
