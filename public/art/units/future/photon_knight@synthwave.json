@@ -1586,8 +1586,8 @@
   },
   "photon_knight@synthwave_die_03": {
    "frame": {
-    "x": 1418,
-    "y": 204,
+    "x": 1435,
+    "y": 137,
     "w": 95,
     "h": 54
    },
@@ -1635,9 +1635,9 @@
   "photon_knight@synthwave_die_04": {
    "frame": {
     "x": 1418,
-    "y": 145,
+    "y": 195,
     "w": 114,
-    "h": 55
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
@@ -1645,7 +1645,7 @@
     "x": 37,
     "y": 133,
     "w": 114,
-    "h": 55
+    "h": 53
    },
    "sourceSize": {
     "w": 257,
@@ -1659,7 +1659,7 @@
   "photon_knight@synthwave_die_04_team": {
    "frame": {
     "x": 1388,
-    "y": 262,
+    "y": 252,
     "w": 105,
     "h": 49
    },

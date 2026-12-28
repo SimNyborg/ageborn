@@ -12,15 +12,17 @@ a booming song wave, while the little riders on its back spit at anything nearby
 
 Animation (ANIM_SPEC G8 hover swim, the odometer at 40 x 1.25 = 50 lu/s; the hover bob is code motion; heavy
 melee timing; the riders get attack_alt, ANIM_SPEC R3):
-  idle        floats and breathes, the fins paddle, the tail sways, the riders bob and look around, a blink
+  idle        item 57 C4 (large table): two slow breaths, the fins paddle and the tail sways a beat late,
+              the riders look round, a blink
   walk        an undulating swim: the head and tail wave a beat apart, the fins sweep, the riders bounce
   attack      SONG WAVE: arches back with the throat swelling (the held extreme), then thrusts the head forward
               and a ring of song rolls out of the mouth (ring smear)
   attack_b    HIGH CALL: rears high, head up and the fins spread (the held extreme), then sings down at the front
   attack_c    LOW BOOM: dips its head low to the ground, tail up (the held extreme), then a forward lunge and boom
   attack_alt  the two Moonling riders spit on their own beat; the whale holds its idle pose
-  hit         a tilt and a drop, the eyes squeeze, the riders duck
-  die         sinks to the ground and rolls onto its side, the riders hop off, X eyes and the tongue out
+  hit         item 57 C3 (heavy table): a tilt and a sag a step late, the eyes squeeze, the riders duck
+  die         sinks to the ground and rolls onto its side, the riders leap off on the first step (item 57:
+              no longer drawn twice), soft dust on the landing, X eyes and the tongue out
 
 W4 (the detail standard; the shipped sheet measured flat 0.60, micro 1.42: one huge smooth body): the back strewn
 with stars (constellation specks over the near flank), wrinkle bands at the neck and behind the fin, creases over the
@@ -393,6 +395,21 @@ def riders(p=0.0, duck=0.0):
 
 
 def _idle(f):
+    # item 57 C4 (the large idle table's two slow, uneven breaths, moves.IDLE_V3_KEYS): the great body sinks and
+    # rises on its breath, the fins paddling and the tail swaying a beat late; on the second breath the riders look
+    # round and the whale blinks
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    p = math.pi * (1.0 - lag)
+    pose = merge(swim(p, 0.6), riders(p), {"body": {"z": -1.4 * SC * c, "r": 0.8 * sh},
+                                           "rider0": {"rz": [0, 0, 0, 12, 20, 6][f]},
+                                           "rider1": {"rz": [0, 0, 0, 0, -10, -16][f]}})
+    return merge(pose, FC.expr("blink")) if f == 1 else pose
+
+
+# The riders' attack builds on the old idle's first pose: kept as it was, so the attack_alt frames (and their
+# anchors) do not move (the frozen-attack rule)
+def _idle_v1(f):
     p = 2 * math.pi * f / 6
     pose = merge(swim(p, 0.6), riders(p), {"body": {"z": 1.4 * SC * math.cos(p)}, "rider0": {"rz": [0, 10, 20, 10, 0, -10][f]}})
     return merge(pose, FC.expr("blink")) if f == 3 else pose
@@ -479,7 +496,7 @@ ALT_AIM_W = [0.0, 0.5, 1.0, 0.6, 0.2, 0.0]
 
 def _alt(i, turn=0.0):
     off = (RIDER_MOUTH[0] - MOUTH[0], RIDER_MOUTH[1] - MOUTH[1], RIDER_MOUTH[2] - MOUTH[2])
-    pose = merge(_idle(0), {
+    pose = merge(_idle_v1(0), {
         "mz": {"x": off[0], "y": off[1], "z": off[2], "r": turn},
         "rider0": {"r": [0, 12, -10, -6, 0, 0][i] + 0.8 * turn, "z": [0, -1, 1.5, 0.5, 0, 0][i]},
         "rider1": {"r": [0, 8, 14, -8, -4, 0][i], "z": [0, 0, -1, 1.5, 0.5, 0][i]},
@@ -494,23 +511,48 @@ def _attack_alt():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    pose = merge(swim(0.0, 0.0), riders(duck=max(a, 0)), KC.hit_flyer(k, (0, 0, 42 * SC), 1.4 * SC),
-                 {"head": {"r": 10 * a}, "tail1": {"r": -8 * a}})
+    # item 57 C3 heavy (the hit table's amounts: the blow lands a step late, a slow settle, no stretch): a tilt and a
+    # sag, the head snaps and the tail whips a beat behind, the riders duck
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k] * h["gain"]
+    lag = h["amt"][k - 1] * h["gain"] if k else 0.0
+    pose = merge(swim(0.0, 0.0), riders(duck=max(a, 0)),
+                 M.body_about((0, 0, 42 * SC), x=-3.0 * max(a, 0), z=-3.0 * max(a, 0), r=6 * a, q=h["q"][k]),
+                 {"head": {"r": 10 * a}, "tail1": {"r": -10 * lag}})
     return merge(pose, FC.expr("squeeze", "grit") if k <= 1 else (FC.expr("o") if k == 2 else {}))
+
+
+# die (kept: sinks to the ground and rolls onto its side). Item 57: the riders leap off on the first step and are
+# gone from its back from the second, which is when the two Moonlings it releases stand on the ground (they were
+# drawn twice for 210 ms); the body meets the ground on step 4 (contact: the landing beat and a soft dust bank)
+DIE_CONTACT_STEP = 4
+DIE_CONTACT_POSE = M.DIE_SEQ_HEAVY[DIE_CONTACT_STEP]
+# item 57: the sink went 22-27 lu into the ground (the lying body under the grass); measured lifts put the body on it
+DIE_DZ = {3: 18.0, 4: 22.3, 5: 27.0, 7: 26.1, 8: 25.1, 9: 23.5}
 
 
 def _die(k):
     t = min(1.0, k / 5.0)
-    drop = SC * [0, 2, -6, -14, -22, -26, -25, -26, -26, -26][k]
+    drop = SC * [0, 2, -6, -14, -22, -26, -25, -26, -26, -26][k] + DIE_DZ.get(k, 0.0)
     roll = [0, -6, -14, -28, -48, -58, -60, -60, -60, -60][k]
     pose = merge(M.body_about((0, 0, 42 * SC), x=-4 * SC * t, z=drop, rx=roll, q=[-0.04, 0.03, 0.02, 0.0, -0.08, 0.03, -0.02, 0, -0.02, -0.04][k],
                               s=[1, 1, 1, 1, 1, 1, 1, 1, 0.98, 0.95][k]),
                  {"head": {"r": -10 * t}, "tail1": {"r": 10 * t}, "tail2": {"r": 16 * t}, "fin_r": {"r": 30 * t}},
-                 {"rider0": {"hide": k >= 2, "z": 10.0 * min(1, k), "x": 10.0 * min(1, k)},
-                  "rider1": {"hide": k >= 2, "z": 12.0 * min(1, k), "x": -6.0 * min(1, k)}})
+                 # the leap: crouched and springing up off the back on the struck step, then gone
+                 {"rider0": {"hide": k >= 1, "z": 8.0, "x": 8.0, "r": -20.0},
+                  "rider1": {"hide": k >= 1, "z": 10.0, "x": -5.0, "r": 16.0}})
     e = ("squeeze", "o") if k == 0 else (("o",) if k < 3 else ("x", "tongue"))
     return merge(pose, FC.expr(*e))
+
+
+def _die_meta():
+    m = M.die_meta(HEIGHT_LU, heavy=True)
+    at = sum(M.DIE_MS_HEAVY[:DIE_CONTACT_STEP])
+    m["contactStep"] = DIE_CONTACT_STEP
+    m["groundAtMs"] = at
+    m["fx"] = [dict(f, atMs=at, offsetLu=[0, round(HEIGHT_LU * 0.1, 1)]) if f["id"] == "fx.dust_poof" else f
+               for f in m["fx"]]
+    return m
 
 
 def clips():
@@ -522,14 +564,16 @@ def clips():
     for v in aimed:
         AIMED.check_timing(alt, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         _heavy_clip("attack", _a_pose),
         _heavy_clip("attack_b", _b_pose, rr),
         _heavy_clip("attack_c", _c_pose, rr),
         alt,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in M.HEAVY_DIE_KEEP], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+               overlays={DIE_CONTACT_POSE: [M.ground_dust(-6.0, size_lu=30.0, seed=100, puffs=4, spread=2.8,
+                                                          soft=True)]},
+               extra=_die_meta()),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=1230, attack_impact_at=0.4634))

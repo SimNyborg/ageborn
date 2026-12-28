@@ -9,3 +9,9 @@ Full verdict: docs/reviews/wp4-kill-hop-r1.md on origin/rev-wp4-kill-hop (git fe
 3. **(Note, no change)** The live sim skips knockback for a unit killed in the same tick (`impacts.ts:331`, `forts.ts:263`), so the skid branch only runs on scripted streams. Keep its tests; say so in the report.
 
 Push, end the report with READY FOR REVIEW <commit>, and keep reading this file.
+
+## Round 2 (reviewed c6787a94): PASS, merged
+
+Verdict: docs/reviews/wp4-kill-hop-r2.md on origin/rev-wp4-kill-hop. The drop now carries a backflip on with its spin (every frame turns with it; the new test fails at 0.5), the JSDoc is fixed and the report notes the live sim's same-tick rule. Frame counts to removal, the fling and non-lethal knockback are unchanged. Merged into main-ipy06f (decisions.md keep-both). Gates on the merge: typecheck and lint clean; vitest src/render src/visuals 5432 passed.
+
+DONE wp4-kill-hop

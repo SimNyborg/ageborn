@@ -9,7 +9,8 @@ back a tall EMP generator ring (white with a magenta core and fins) that flares 
 strikes. In the near hand an oversized shock baton with mint coils and a white tip. The run
 is a forward-leaning sprint; the attack is a coiled lunge-jab with a mint smear and an
 electric spark burst on the held impact while the back ring flashes; the shock kicks back
-through him (his hair spikes out of the hood). Death: D3 dizzy sit with spiral goggles.
+through him (his hair spikes out of the hood). Death (item 57): deaths_v3 d1.blast, his own ring discharges and
+blows apart and pops him off his feet; he lands on his seat and keels over, spiral goggles. Idle idle_v3, hit hit_v2, a ready loop.
 
 Animation standard (ANIM_SPEC 2026-10-02):
   walk      walk v3 sprint at ground speed (G1, 106.25 lu/s, 540 ms): leaning in hard, the baton
@@ -31,6 +32,8 @@ from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -282,23 +285,36 @@ STANCE = merge(grip(-70, -15, 38, -40, 10), {
 
 
 def _idle(f):
-    # rubs the baton with the far hand (a crackle on the stroke), weight shift, a blink
-    rub = [0.0, 0.6, 1.0, 0.7, 0.2, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths in his crouch, the baton riding the breath a beat late; on the
+    # second the far hand strokes up the shaft (keys 3-5) and the coils crackle on the stroke
+    rub = [0.0, 0.0, 0.0, 0.5, 1.0, 0.4][f]
 
     def extra(ctx):
         return {"arm_r": {"r": 3 * ctx["lag"]}, "hand_r": {"r": -4 * ctx["lag"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.0, chest=0.035, extra=extra, blink=5,
-                     face_blink=KF.glyph("g_blink"))
+    pose = M.idle_v3(f, STANCE, bob=1.0, chest=0.035, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     if rub > 0:
         # the far hand slides along the baton shaft
         a, fo = F.ik2(F.SH, (13.0 + 5.0 * rub, 29.0 + 5.0 * rub))
         pose.update(F.arm("l", a, fo))
-    if f in (2, 3):
+    if f in (4, 5):
         pose["crackle"] = {"show": True, "r": 40 * f}
-    return KI.ground_feet(RIG, pose, LEGS)
+    return pose
 
 
-# -- walk v3: G1 sprint at ground speed (card 85 x 1.25 = 106.25 lu/s), 8 x 67.5 ms ---------------
+def _ready(f):
+    # item 57 C6: coiled lower than his stance, the baton cocked back at the hip with the tip at the foe's belt, the
+    # free hand out for balance; he bobs on his toes and the coils spit on the rise
+    def extra(ctx):
+        return grip(-62 - 6 * ctx["lift"], -10 + 4 * ctx["lift"], 92 + 6 * ctx["lift"], -30 + 4 * ctx["rock"], 20)
+    stance = merge(STANCE, {"hips": {"z": -3.0}, "torso": {"r": -16}, "head": {"r": 10},
+                            "thigh_r": {"r": 24}, "shin_r": {"r": -30}, "thigh_l": {"r": -10}, "shin_l": {"r": -20}},
+                   KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.5, rock=1.3, extra=extra)
+    if f == 2:
+        pose["crackle"] = {"show": True, "r": 60}
+    return pose
+
+
 SPEED = 106.25
 LEGS = KF.legs_ik()
 GAIT = KF.jog_gait(LEGS, SPEED, cycle_ms=540)
@@ -490,40 +506,54 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down out of his crouch, the baton flung up, the hood tip whipping
     def recoil(a):
-        up = max(a, 0)
-        return {"arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a}, "arm_l": {"r": 26 * a},
-                "head": {"r": 14 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": -10 * up}, "shin_r": {"r": 10 * up}, "hood_tip": {"r": -12 * a}}
-    return KI.ground_feet(RIG, M.hit_light(k, STANCE, recoil, face_hurt=KF.glyph("g_hurt"),
-                                           face_back=KF.glyph("g_angry") if k == 2 else None), LEGS)
+        return {"arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a}, "hood_tip": {"r": -12 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): deaths_v3 "d1.blast", the age's only blast. The blow cracks his own EMP ring: it flares white, the
+# discharge pops him off his feet splayed (his hair spikes out of the hood), he comes down on his seat, bounces and
+# keels over onto his back, the spiral goggles spinning
+DIE_NAME = "d1.blast"
+DIE_CZ, DIE_LIE = 27.0, 11.0
+DIE_DZ = [0.5, 0.0, 0.0, 0.0, -1.2, -3.6, -1.0, 9.8]      # settles each pose on the ground (measured)
+SCARF_R = [0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 60.0, 70.0]   # the scarf folds up off the ground as he keels over
+DIE_BASE = merge(grip(-70, -15, 38, -40, 10), {"torso": {"r": -6}})
+
+
+def _face(k, contact):
+    return KF.glyph("g_hurt" if k == 0 else ("g_wide" if k < 2 else "g_spiral"))
 
 
 def _die(k):
-    # D3 dizzy sit: spins in place, sits down hard, legs out, the baton drops into his lap
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, {k2: {c: -v for c, v in ch.items() if not isinstance(v, bool)}
-                          for k2, ch in STANCE.items() if k2 in ("hips", "torso", "head", "thigh_r", "shin_r",
-                                                                  "thigh_l", "shin_l")},
-                 M.die_d3(k, center_z=26.0, height=HEIGHT_LU), K.d3_sit(k, amount=t), {"torso": {"r": -16 * t}}, {
-        "hand_r": {"r": -60 * t}, "crackle": {"show": k in (1, 3), "r": 70 * k},
-        "head": {"r": 10 * t},
-        "tuft": {"show": k in (0, 1, 2)},
-    })
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "g_spiral", "g_spiral", "g_spiral", "g_spiral",
-         "g_spiral", "g_spiral"][k]
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        # the ring flares on the blow and blows apart on the pop (a burst, then it is gone: a 26 lu disc on his back
+        # could not lie under him)
+        return {"body": {"z": DIE_DZ[kk]}, "ring_flash": {"show": kk == 0}, "ring": {"hide": kk >= 1},
+                "tuft": {"show": kk in (1, 2, 3)}, "scarf": {"r": SCARF_R[kk]},
+                "crackle": {"show": kk in (1, 2), "r": 70 * kk}, "hood_tip": {"r": -20 * ctx["flail"]}}
+    return D3.biped(k, DIE_NAME, DIE_BASE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, face=_face)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    burst = {"kind": "burst", "joint": "torso", "point": RING, "r0_lu": 7.0, "r1_lu": 18.0, "n": 9, "a0": 0.0,
+             "arc": 360.0, "color": F.MAGENTA}
+    ov = {1: [burst],
+          D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=9.0, seed=75, puffs=3, spread=1.3, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

@@ -2,18 +2,18 @@
  "frames": {
   "chrono_titan_idle_00": {
    "frame": {
-    "x": 295,
-    "y": 1616,
+    "x": 638,
+    "y": 1652,
     "w": 282,
-    "h": 409
+    "h": 403
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 273,
-    "y": 367,
+    "y": 373,
     "w": 282,
-    "h": 409
+    "h": 403
    },
    "sourceSize": {
     "w": 856,
@@ -26,18 +26,18 @@
   },
   "chrono_titan_idle_00_team": {
    "frame": {
-    "x": 2827,
-    "y": 687,
+    "x": 3171,
+    "y": 1004,
     "w": 217,
-    "h": 328
+    "h": 324
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 359,
+    "y": 366,
     "w": 217,
-    "h": 328
+    "h": 324
    },
    "sourceSize": {
     "w": 856,
@@ -50,18 +50,18 @@
   },
   "chrono_titan_idle_01": {
    "frame": {
-    "x": 292,
-    "y": 1203,
+    "x": 461,
+    "y": 421,
     "w": 283,
-    "h": 409
+    "h": 407
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 275,
-    "y": 367,
+    "x": 272,
+    "y": 369,
     "w": 283,
-    "h": 409
+    "h": 407
    },
    "sourceSize": {
     "w": 856,
@@ -74,18 +74,18 @@
   },
   "chrono_titan_idle_01_team": {
    "frame": {
-    "x": 2857,
-    "y": 342,
-    "w": 217,
-    "h": 328
+    "x": 3103,
+    "y": 334,
+    "w": 218,
+    "h": 326
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
-    "y": 360,
-    "w": 217,
-    "h": 328
+    "x": 264,
+    "y": 362,
+    "w": 218,
+    "h": 326
    },
    "sourceSize": {
     "w": 856,
@@ -98,18 +98,18 @@
   },
   "chrono_titan_idle_02": {
    "frame": {
-    "x": 581,
-    "y": 1239,
-    "w": 283,
-    "h": 406
+    "x": 287,
+    "y": 1203,
+    "w": 279,
+    "h": 410
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 277,
-    "y": 370,
-    "w": 283,
-    "h": 406
+    "x": 274,
+    "y": 366,
+    "w": 279,
+    "h": 410
    },
    "sourceSize": {
     "w": 856,
@@ -122,18 +122,18 @@
   },
   "chrono_titan_idle_02_team": {
    "frame": {
-    "x": 3261,
-    "y": 665,
-    "w": 216,
-    "h": 327
+    "x": 2664,
+    "y": 341,
+    "w": 217,
+    "h": 329
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 270,
-    "y": 362,
-    "w": 216,
-    "h": 327
+    "x": 266,
+    "y": 358,
+    "w": 217,
+    "h": 329
    },
    "sourceSize": {
     "w": 856,
@@ -146,18 +146,18 @@
   },
   "chrono_titan_idle_03": {
    "frame": {
-    "x": 868,
-    "y": 1239,
+    "x": 570,
+    "y": 832,
     "w": 277,
-    "h": 404
+    "h": 407
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 280,
-    "y": 372,
+    "y": 369,
     "w": 277,
-    "h": 404
+    "h": 407
    },
    "sourceSize": {
     "w": 856,
@@ -170,18 +170,18 @@
   },
   "chrono_titan_idle_03_team": {
    "frame": {
-    "x": 3383,
-    "y": 2,
+    "x": 2885,
+    "y": 341,
     "w": 214,
-    "h": 326
+    "h": 328
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 272,
-    "y": 364,
+    "x": 273,
+    "y": 361,
     "w": 214,
-    "h": 326
+    "h": 328
    },
    "sourceSize": {
     "w": 856,
@@ -194,18 +194,18 @@
   },
   "chrono_titan_idle_04": {
    "frame": {
-    "x": 891,
-    "y": 824,
-    "w": 276,
-    "h": 404
+    "x": 2,
+    "y": 1203,
+    "w": 281,
+    "h": 411
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 278,
-    "y": 372,
-    "w": 276,
-    "h": 404
+    "x": 284,
+    "y": 365,
+    "w": 281,
+    "h": 411
    },
    "sourceSize": {
     "w": 856,
@@ -218,18 +218,18 @@
   },
   "chrono_titan_idle_04_team": {
    "frame": {
-    "x": 3287,
-    "y": 996,
-    "w": 216,
-    "h": 325
+    "x": 2542,
+    "y": 713,
+    "w": 214,
+    "h": 331
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 270,
-    "y": 364,
-    "w": 216,
-    "h": 325
+    "x": 276,
+    "y": 357,
+    "w": 214,
+    "h": 331
    },
    "sourceSize": {
     "w": 856,
@@ -242,18 +242,18 @@
   },
   "chrono_titan_idle_05": {
    "frame": {
-    "x": 461,
-    "y": 416,
-    "w": 278,
-    "h": 408
+    "x": 617,
+    "y": 1243,
+    "w": 277,
+    "h": 405
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 274,
-    "y": 368,
-    "w": 278,
-    "h": 408
+    "x": 278,
+    "y": 371,
+    "w": 277,
+    "h": 405
    },
    "sourceSize": {
     "w": 856,
@@ -266,18 +266,18 @@
   },
   "chrono_titan_idle_05_team": {
    "frame": {
-    "x": 2881,
-    "y": 1351,
-    "w": 217,
-    "h": 327
+    "x": 3190,
+    "y": 2,
+    "w": 216,
+    "h": 326
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
-    "y": 361,
-    "w": 217,
-    "h": 327
+    "x": 271,
+    "y": 364,
+    "w": 216,
+    "h": 326
    },
    "sourceSize": {
     "w": 856,
@@ -290,8 +290,8 @@
   },
   "chrono_titan_walk_00": {
    "frame": {
-    "x": 1639,
-    "y": 405,
+    "x": 1338,
+    "y": 1624,
     "w": 292,
     "h": 398
    },
@@ -314,8 +314,8 @@
   },
   "chrono_titan_walk_00_team": {
    "frame": {
-    "x": 3102,
-    "y": 1337,
+    "x": 2769,
+    "y": 2064,
     "w": 212,
     "h": 326
    },
@@ -338,8 +338,8 @@
   },
   "chrono_titan_walk_01": {
    "frame": {
-    "x": 1965,
-    "y": 2,
+    "x": 1583,
+    "y": 2026,
     "w": 302,
     "h": 393
    },
@@ -362,8 +362,8 @@
   },
   "chrono_titan_walk_01_team": {
    "frame": {
-    "x": 2941,
-    "y": 2,
+    "x": 2730,
+    "y": 1048,
     "w": 216,
     "h": 328
    },
@@ -386,8 +386,8 @@
   },
   "chrono_titan_walk_02": {
    "frame": {
-    "x": 1420,
-    "y": 1224,
+    "x": 1385,
+    "y": 409,
     "w": 308,
     "h": 399
    },
@@ -410,8 +410,8 @@
   },
   "chrono_titan_walk_02_team": {
    "frame": {
-    "x": 3161,
-    "y": 2,
+    "x": 2838,
+    "y": 1380,
     "w": 218,
     "h": 327
    },
@@ -434,8 +434,8 @@
   },
   "chrono_titan_walk_03": {
    "frame": {
-    "x": 579,
-    "y": 828,
+    "x": 305,
+    "y": 1617,
     "w": 308,
     "h": 407
    },
@@ -458,8 +458,8 @@
   },
   "chrono_titan_walk_03_team": {
    "frame": {
-    "x": 2600,
-    "y": 699,
+    "x": 2187,
+    "y": 1545,
     "w": 223,
     "h": 338
    },
@@ -482,8 +482,8 @@
   },
   "chrono_titan_walk_04": {
    "frame": {
-    "x": 369,
-    "y": 2,
+    "x": 2,
+    "y": 1618,
     "w": 299,
     "h": 410
    },
@@ -506,8 +506,8 @@
   },
   "chrono_titan_walk_04_team": {
    "frame": {
-    "x": 2490,
-    "y": 2,
+    "x": 2108,
+    "y": 1957,
     "w": 218,
     "h": 341
    },
@@ -531,7 +531,7 @@
   "chrono_titan_walk_05": {
    "frame": {
     "x": 2,
-    "y": 1617,
+    "y": 2032,
     "w": 289,
     "h": 409
    },
@@ -554,8 +554,8 @@
   },
   "chrono_titan_walk_05_team": {
    "frame": {
-    "x": 2271,
-    "y": 2,
+    "x": 1889,
+    "y": 2020,
     "w": 215,
     "h": 345
    },
@@ -578,8 +578,8 @@
   },
   "chrono_titan_walk_06": {
    "frame": {
-    "x": 1557,
-    "y": 1627,
+    "x": 1517,
+    "y": 1222,
     "w": 279,
     "h": 398
    },
@@ -602,8 +602,8 @@
   },
   "chrono_titan_walk_06_team": {
    "frame": {
-    "x": 2414,
-    "y": 1175,
+    "x": 1973,
+    "y": 1609,
     "w": 210,
     "h": 344
    },
@@ -626,8 +626,8 @@
   },
   "chrono_titan_walk_07": {
    "frame": {
-    "x": 1920,
-    "y": 807,
+    "x": 1697,
+    "y": 405,
     "w": 268,
     "h": 395
    },
@@ -650,8 +650,8 @@
   },
   "chrono_titan_walk_07_team": {
    "frame": {
-    "x": 2206,
-    "y": 399,
+    "x": 2235,
+    "y": 373,
     "w": 208,
     "h": 348
    },
@@ -674,8 +674,8 @@
   },
   "chrono_titan_walk_08": {
    "frame": {
-    "x": 2148,
-    "y": 1206,
+    "x": 1969,
+    "y": 401,
     "w": 262,
     "h": 388
    },
@@ -698,8 +698,8 @@
   },
   "chrono_titan_walk_08_team": {
    "frame": {
-    "x": 2418,
-    "y": 351,
+    "x": 2066,
+    "y": 1197,
     "w": 202,
     "h": 344
    },
@@ -722,8 +722,8 @@
   },
   "chrono_titan_walk_09": {
    "frame": {
-    "x": 1840,
-    "y": 1616,
+    "x": 1800,
+    "y": 1213,
     "w": 262,
     "h": 392
    },
@@ -746,8 +746,8 @@
   },
   "chrono_titan_walk_09_team": {
    "frame": {
-    "x": 2673,
-    "y": 1862,
+    "x": 2414,
+    "y": 1537,
     "w": 201,
     "h": 332
    },
@@ -770,8 +770,8 @@
   },
   "chrono_titan_walk_10": {
    "frame": {
-    "x": 1935,
-    "y": 405,
+    "x": 1872,
+    "y": 2,
     "w": 267,
     "h": 395
    },
@@ -794,8 +794,8 @@
   },
   "chrono_titan_walk_10_team": {
    "frame": {
-    "x": 3308,
-    "y": 333,
+    "x": 2980,
+    "y": 673,
     "w": 204,
     "h": 327
    },
@@ -818,8 +818,8 @@
   },
   "chrono_titan_walk_11": {
    "frame": {
-    "x": 1275,
-    "y": 2,
+    "x": 898,
+    "y": 1232,
     "w": 280,
     "h": 403
    },
@@ -842,8 +842,8 @@
   },
   "chrono_titan_walk_11_team": {
    "frame": {
-    "x": 3048,
-    "y": 674,
+    "x": 2977,
+    "y": 2,
     "w": 209,
     "h": 328
    },
@@ -866,8 +866,8 @@
   },
   "chrono_titan_attack_00": {
    "frame": {
-    "x": 581,
-    "y": 1649,
+    "x": 992,
+    "y": 2,
     "w": 275,
     "h": 406
    },
@@ -890,8 +890,8 @@
   },
   "chrono_titan_attack_00_team": {
    "frame": {
-    "x": 2106,
-    "y": 2009,
+    "x": 2999,
+    "y": 1711,
     "w": 219,
     "h": 325
    },
@@ -914,8 +914,8 @@
   },
   "chrono_titan_attack_01": {
    "frame": {
-    "x": 1585,
-    "y": 813,
+    "x": 1182,
+    "y": 1222,
     "w": 331,
     "h": 398
    },
@@ -938,8 +938,8 @@
   },
   "chrono_titan_attack_01_team": {
    "frame": {
-    "x": 3839,
-    "y": 2,
+    "x": 3212,
+    "y": 2040,
     "w": 229,
     "h": 320
    },
@@ -962,8 +962,8 @@
   },
   "chrono_titan_attack_02": {
    "frame": {
-    "x": 1559,
-    "y": 2,
+    "x": 1177,
+    "y": 2043,
     "w": 402,
     "h": 399
    },
@@ -986,8 +986,8 @@
   },
   "chrono_titan_attack_02_team": {
    "frame": {
-    "x": 1840,
-    "y": 2012,
+    "x": 3410,
+    "y": 2,
     "w": 236,
     "h": 320
    },
@@ -1010,8 +1010,8 @@
   },
   "chrono_titan_attack_03": {
    "frame": {
-    "x": 1171,
-    "y": 820,
+    "x": 924,
+    "y": 1639,
     "w": 410,
     "h": 400
    },
@@ -1034,8 +1034,8 @@
   },
   "chrono_titan_attack_03_team": {
    "frame": {
-    "x": 3742,
-    "y": 326,
+    "x": 3222,
+    "y": 1665,
     "w": 243,
     "h": 319
    },
@@ -1082,8 +1082,8 @@
   },
   "chrono_titan_attack_04_team": {
    "frame": {
-    "x": 3078,
-    "y": 334,
+    "x": 2769,
+    "y": 1733,
     "w": 226,
     "h": 327
    },
@@ -1130,8 +1130,8 @@
   },
   "chrono_titan_attack_05_team": {
    "frame": {
-    "x": 2878,
-    "y": 1862,
+    "x": 2505,
+    "y": 1065,
     "w": 221,
     "h": 331
    },
@@ -1154,8 +1154,8 @@
   },
   "chrono_titan_attack_06": {
    "frame": {
-    "x": 1732,
-    "y": 1215,
+    "x": 1548,
+    "y": 812,
     "w": 412,
     "h": 397
    },
@@ -1178,8 +1178,8 @@
   },
   "chrono_titan_attack_06_team": {
    "frame": {
-    "x": 2624,
-    "y": 347,
+    "x": 2272,
+    "y": 1197,
     "w": 229,
     "h": 336
    },
@@ -1202,8 +1202,8 @@
   },
   "chrono_titan_attack_07": {
    "frame": {
-    "x": 1191,
-    "y": 1638,
+    "x": 1182,
+    "y": 819,
     "w": 362,
     "h": 399
    },
@@ -1226,8 +1226,8 @@
   },
   "chrono_titan_attack_07_team": {
    "frame": {
-    "x": 2712,
-    "y": 2,
+    "x": 2313,
+    "y": 725,
     "w": 225,
     "h": 336
    },
@@ -1250,8 +1250,8 @@
   },
   "chrono_titan_attack_08": {
    "frame": {
-    "x": 860,
-    "y": 1649,
+    "x": 851,
+    "y": 824,
     "w": 327,
     "h": 404
    },
@@ -1274,8 +1274,8 @@
   },
   "chrono_titan_attack_08_team": {
    "frame": {
-    "x": 2455,
-    "y": 1862,
+    "x": 2330,
+    "y": 1887,
     "w": 214,
     "h": 335
    },
@@ -1298,8 +1298,8 @@
   },
   "chrono_titan_attack_09": {
    "frame": {
-    "x": 672,
-    "y": 2,
+    "x": 295,
+    "y": 2032,
     "w": 339,
     "h": 407
    },
@@ -1322,8 +1322,8 @@
   },
   "chrono_titan_attack_09_team": {
    "frame": {
-    "x": 2846,
-    "y": 1019,
+    "x": 2760,
+    "y": 674,
     "w": 216,
     "h": 328
    },
@@ -1346,18 +1346,18 @@
   },
   "chrono_titan_hit_00": {
    "frame": {
-    "x": 1383,
-    "y": 409,
-    "w": 252,
-    "h": 400
+    "x": 638,
+    "y": 2059,
+    "w": 270,
+    "h": 402
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
-    "y": 372,
-    "w": 252,
-    "h": 400
+    "x": 255,
+    "y": 370,
+    "w": 270,
+    "h": 402
    },
    "sourceSize": {
     "w": 856,
@@ -1370,18 +1370,18 @@
   },
   "chrono_titan_hit_00_team": {
    "frame": {
-    "x": 3601,
-    "y": 2,
-    "w": 234,
-    "h": 320
+    "x": 3188,
+    "y": 664,
+    "w": 224,
+    "h": 321
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 239,
-    "y": 364,
-    "w": 234,
-    "h": 320
+    "x": 247,
+    "y": 362,
+    "w": 224,
+    "h": 321
    },
    "sourceSize": {
     "w": 856,
@@ -1394,18 +1394,18 @@
   },
   "chrono_titan_hit_01": {
    "frame": {
-    "x": 1015,
+    "x": 1614,
     "y": 2,
-    "w": 256,
-    "h": 407
+    "w": 254,
+    "h": 399
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 237,
-    "y": 363,
-    "w": 256,
-    "h": 407
+    "x": 244,
+    "y": 371,
+    "w": 254,
+    "h": 399
    },
    "sourceSize": {
     "w": 856,
@@ -1418,18 +1418,18 @@
   },
   "chrono_titan_hit_01_team": {
    "frame": {
-    "x": 3742,
-    "y": 649,
-    "w": 244,
-    "h": 316
+    "x": 3300,
+    "y": 1332,
+    "w": 235,
+    "h": 319
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 366,
-    "w": 244,
-    "h": 316
+    "x": 236,
+    "y": 362,
+    "w": 235,
+    "h": 319
    },
    "sourceSize": {
     "w": 856,
@@ -1442,17 +1442,17 @@
   },
   "chrono_titan_hit_02": {
    "frame": {
-    "x": 1149,
-    "y": 1232,
-    "w": 267,
+    "x": 912,
+    "y": 2059,
+    "w": 261,
     "h": 402
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 261,
+    "x": 258,
     "y": 372,
-    "w": 267,
+    "w": 261,
     "h": 402
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "chrono_titan_hit_02_team": {
    "frame": {
-    "x": 3516,
-    "y": 332,
-    "w": 222,
-    "h": 324
+    "x": 2985,
+    "y": 2064,
+    "w": 223,
+    "h": 325
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 253,
+    "x": 250,
     "y": 363,
-    "w": 222,
-    "h": 324
+    "w": 223,
+    "h": 325
    },
    "sourceSize": {
     "w": 856,
@@ -1490,18 +1490,18 @@
   },
   "chrono_titan_hit_03": {
    "frame": {
-    "x": 2,
-    "y": 1203,
-    "w": 286,
-    "h": 410
+    "x": 748,
+    "y": 413,
+    "w": 277,
+    "h": 407
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 284,
-    "y": 367,
-    "w": 286,
-    "h": 410
+    "x": 276,
+    "y": 370,
+    "w": 277,
+    "h": 407
    },
    "sourceSize": {
     "w": 856,
@@ -1514,18 +1514,18 @@
   },
   "chrono_titan_hit_03_team": {
    "frame": {
-    "x": 2628,
-    "y": 1041,
-    "w": 214,
-    "h": 331
+    "x": 2548,
+    "y": 1873,
+    "w": 217,
+    "h": 329
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 276,
-    "y": 359,
-    "w": 214,
-    "h": 331
+    "x": 268,
+    "y": 362,
+    "w": 217,
+    "h": 329
    },
    "sourceSize": {
     "w": 856,
@@ -1538,9 +1538,9 @@
   },
   "chrono_titan_hit_04": {
    "frame": {
-    "x": 743,
-    "y": 413,
-    "w": 280,
+    "x": 709,
+    "y": 2,
+    "w": 279,
     "h": 407
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 275,
     "y": 369,
-    "w": 280,
+    "w": 279,
     "h": 407
    },
    "sourceSize": {
@@ -1562,7 +1562,7 @@
   },
   "chrono_titan_hit_04_team": {
    "frame": {
-    "x": 3066,
+    "x": 2950,
     "y": 1006,
     "w": 217,
     "h": 327
@@ -1586,8 +1586,8 @@
   },
   "chrono_titan_die_00": {
    "frame": {
-    "x": 1027,
-    "y": 413,
+    "x": 1029,
+    "y": 412,
     "w": 352,
     "h": 403
    },
@@ -1610,8 +1610,8 @@
   },
   "chrono_titan_die_00_team": {
    "frame": {
-    "x": 3481,
-    "y": 664,
+    "x": 3060,
+    "y": 1337,
     "w": 236,
     "h": 324
    },
@@ -1634,8 +1634,8 @@
   },
   "chrono_titan_die_01": {
    "frame": {
-    "x": 2106,
-    "y": 1616,
+    "x": 1964,
+    "y": 804,
     "w": 345,
     "h": 389
    },
@@ -1658,8 +1658,8 @@
   },
   "chrono_titan_die_01_team": {
    "frame": {
-    "x": 3721,
-    "y": 969,
+    "x": 3392,
+    "y": 989,
     "w": 239,
     "h": 316
    },
@@ -1682,8 +1682,8 @@
   },
   "chrono_titan_die_02": {
    "frame": {
-    "x": 2192,
-    "y": 804,
+    "x": 2143,
+    "y": 2,
     "w": 404,
     "h": 367
    },
@@ -1706,8 +1706,8 @@
   },
   "chrono_titan_die_02_team": {
    "frame": {
-    "x": 3507,
-    "y": 1289,
+    "x": 3416,
+    "y": 657,
     "w": 252,
     "h": 312
    },
@@ -1730,8 +1730,8 @@
   },
   "chrono_titan_die_03": {
    "frame": {
-    "x": 2455,
-    "y": 1523,
+    "x": 2551,
+    "y": 2,
     "w": 422,
     "h": 335
    },
@@ -1754,8 +1754,8 @@
   },
   "chrono_titan_die_03_team": {
    "frame": {
-    "x": 3763,
-    "y": 1289,
+    "x": 3650,
+    "y": 2,
     "w": 278,
     "h": 306
    },
@@ -1778,18 +1778,18 @@
   },
   "chrono_titan_die_04": {
    "frame": {
-    "x": 2,
-    "y": 2030,
-    "w": 476,
-    "h": 299
+    "x": 3545,
+    "y": 326,
+    "w": 480,
+    "h": 308
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 243,
-    "y": 479,
-    "w": 476,
-    "h": 299
+    "x": 246,
+    "y": 470,
+    "w": 480,
+    "h": 308
    },
    "sourceSize": {
     "w": 856,
@@ -1802,18 +1802,18 @@
   },
   "chrono_titan_die_04_team": {
    "frame": {
-    "x": 3103,
-    "y": 1667,
-    "w": 334,
-    "h": 294
+    "x": 3445,
+    "y": 2198,
+    "w": 333,
+    "h": 285
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 470,
-    "w": 334,
-    "h": 294
+    "x": 238,
+    "y": 461,
+    "w": 333,
+    "h": 285
    },
    "sourceSize": {
     "w": 856,
@@ -1826,18 +1826,18 @@
   },
   "chrono_titan_die_05": {
    "frame": {
-    "x": 3441,
-    "y": 1605,
-    "w": 505,
-    "h": 254
+    "x": 3539,
+    "y": 1610,
+    "w": 503,
+    "h": 292
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 242,
-    "y": 526,
-    "w": 505,
-    "h": 254
+    "x": 253,
+    "y": 487,
+    "w": 503,
+    "h": 292
    },
    "sourceSize": {
     "w": 856,
@@ -1850,18 +1850,18 @@
   },
   "chrono_titan_die_05_team": {
    "frame": {
-    "x": 482,
-    "y": 2059,
-    "w": 365,
-    "h": 268
+    "x": 3672,
+    "y": 911,
+    "w": 374,
+    "h": 265
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 234,
-    "y": 518,
-    "w": 365,
-    "h": 268
+    "x": 245,
+    "y": 479,
+    "w": 374,
+    "h": 265
    },
    "sourceSize": {
     "w": 856,
@@ -1874,18 +1874,18 @@
   },
   "chrono_titan_die_06": {
    "frame": {
-    "x": 1227,
-    "y": 2041,
-    "w": 500,
-    "h": 265
+    "x": 3469,
+    "y": 1906,
+    "w": 503,
+    "h": 288
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 240,
-    "y": 514,
-    "w": 500,
-    "h": 265
+    "x": 250,
+    "y": 491,
+    "w": 503,
+    "h": 288
    },
    "sourceSize": {
     "w": 856,
@@ -1898,18 +1898,18 @@
   },
   "chrono_titan_die_06_team": {
    "frame": {
-    "x": 860,
-    "y": 2057,
-    "w": 363,
-    "h": 276
+    "x": 2330,
+    "y": 2226,
+    "w": 369,
+    "h": 261
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
-    "y": 505,
-    "w": 363,
-    "h": 276
+    "x": 243,
+    "y": 483,
+    "w": 369,
+    "h": 261
    },
    "sourceSize": {
     "w": 856,
@@ -1922,18 +1922,18 @@
   },
   "chrono_titan_die_07": {
    "frame": {
-    "x": 3476,
-    "y": 1863,
-    "w": 508,
-    "h": 250
+    "x": 3539,
+    "y": 1309,
+    "w": 504,
+    "h": 297
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 241,
-    "y": 533,
-    "w": 508,
-    "h": 250
+    "x": 253,
+    "y": 482,
+    "w": 504,
+    "h": 297
    },
    "sourceSize": {
     "w": 856,
@@ -1946,18 +1946,162 @@
   },
   "chrono_titan_die_07_team": {
    "frame": {
-    "x": 3103,
-    "y": 1965,
-    "w": 369,
-    "h": 264
+    "x": 3672,
+    "y": 638,
+    "w": 377,
+    "h": 269
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
-    "y": 524,
-    "w": 369,
-    "h": 264
+    "x": 245,
+    "y": 474,
+    "w": 377,
+    "h": 269
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_00": {
+   "frame": {
+    "x": 1634,
+    "y": 1624,
+    "w": 335,
+    "h": 392
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 302,
+    "y": 384,
+    "w": 335,
+    "h": 392
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_00_team": {
+   "frame": {
+    "x": 3325,
+    "y": 332,
+    "w": 216,
+    "h": 321
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 293,
+    "y": 376,
+    "w": 216,
+    "h": 321
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_01": {
+   "frame": {
+    "x": 1271,
+    "y": 2,
+    "w": 339,
+    "h": 403
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 295,
+    "y": 373,
+    "w": 339,
+    "h": 403
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_01_team": {
+   "frame": {
+    "x": 2619,
+    "y": 1400,
+    "w": 215,
+    "h": 329
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 287,
+    "y": 364,
+    "w": 215,
+    "h": 329
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_02": {
+   "frame": {
+    "x": 369,
+    "y": 2,
+    "w": 336,
+    "h": 415
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 292,
+    "y": 361,
+    "w": 336,
+    "h": 415
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 814
+   },
+   "anchor": {
+    "x": 0.47196,
+    "y": 0.91892
+   }
+  },
+  "chrono_titan_ready_02_team": {
+   "frame": {
+    "x": 2447,
+    "y": 373,
+    "w": 213,
+    "h": 336
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 284,
+    "y": 353,
+    "w": 213,
+    "h": 336
    },
    "sourceSize": {
     "w": 856,
@@ -1974,17 +2118,23 @@
    "chrono_titan_idle_00",
    "chrono_titan_idle_01",
    "chrono_titan_idle_02",
+   "chrono_titan_idle_01",
+   "chrono_titan_idle_00",
    "chrono_titan_idle_03",
    "chrono_titan_idle_04",
-   "chrono_titan_idle_05"
+   "chrono_titan_idle_05",
+   "chrono_titan_idle_03"
   ],
   "idle_team": [
    "chrono_titan_idle_00_team",
    "chrono_titan_idle_01_team",
    "chrono_titan_idle_02_team",
+   "chrono_titan_idle_01_team",
+   "chrono_titan_idle_00_team",
    "chrono_titan_idle_03_team",
    "chrono_titan_idle_04_team",
-   "chrono_titan_idle_05_team"
+   "chrono_titan_idle_05_team",
+   "chrono_titan_idle_03_team"
   ],
   "walk": [
    "chrono_titan_walk_00",
@@ -2083,6 +2233,18 @@
    "chrono_titan_die_06_team",
    "chrono_titan_die_06_team",
    "chrono_titan_die_07_team"
+  ],
+  "ready": [
+   "chrono_titan_ready_00",
+   "chrono_titan_ready_01",
+   "chrono_titan_ready_02",
+   "chrono_titan_ready_01"
+  ],
+  "ready_team": [
+   "chrono_titan_ready_00_team",
+   "chrono_titan_ready_01_team",
+   "chrono_titan_ready_02_team",
+   "chrono_titan_ready_01_team"
   ]
  },
  "meta": {
@@ -2092,14 +2254,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 2336
+   "h": 2492
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.chrono_titan",
    "name": "Chrono Titan",
    "heightLu": 192,
-   "widthLu": 134.6,
+   "widthLu": 135.1,
    "pxPerLu": 2.05,
    "feetPx": [
     404,
@@ -2126,44 +2288,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      518,
+      352,
+      638,
+      444,
+      500,
+      352,
+      583,
+      333,
+      463
      ],
-     "durationMs": 900,
+     "durationMs": 4183,
+     "timing": "idle.large",
+     "tempo": 0.925,
      "anchorsLu": {
       "bladeTip": [
        [
-        63.6,
-        157.8
+        63.7,
+        154.6
        ],
        [
-        65.3,
+        63.8,
         156.5
        ],
        [
-        66.0,
-        153.4
+        62.8,
+        157.1
        ],
        [
-        64.9,
-        151.7
+        64.5,
+        153.0
        ],
        [
-        63.2,
-        153.1
+        69.0,
+        152.9
        ],
        [
-        62.5,
-        156.1
+        64.0,
+        152.6
        ]
       ]
      }
@@ -2369,34 +2539,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      62,
+      113,
+      124,
+      124,
+      141
      ],
-     "durationMs": 310,
+     "durationMs": 564,
+     "timing": "hit.heavy",
+     "tempo": 1.129,
      "anchorsLu": {
       "bladeTip": [
        [
-        35.0,
-        176.7
+        48.4,
+        166.3
        ],
        [
-        22.0,
-        183.2
+        34.8,
+        175.6
        ],
        [
-        49.9,
-        167.3
+        45.4,
+        171.0
        ],
        [
-        71.0,
-        147.2
+        62.2,
+        158.4
        ],
        [
-        63.5,
-        155.6
+        63.3,
+        155.9
        ]
       ]
      }
@@ -2436,12 +2608,12 @@
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 290,
        "offsetLu": [
-        0,
-        69.1
+        14.0,
+        26.9
        ],
-       "scale": 1.682
+       "scale": 1.689
       },
       {
        "id": "fx.ko_stars",
@@ -2451,10 +2623,12 @@
         105.6
        ],
        "loops": 2,
-       "scale": 1.297
+       "scale": 1.3
       }
      ],
      "hideUnitAtMs": 990,
+     "contactStep": 4,
+     "groundAtMs": 290,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -2474,20 +2648,55 @@
         93.7
        ],
        [
-        146.5,
-        78.2
+        150.4,
+        74.8
        ],
        [
-        159.8,
-        58.0
+        165.5,
+        44.4
        ],
        [
-        156.7,
-        67.2
+        163.6,
+        52.0
        ],
        [
-        161.3,
-        51.2
+        166.0,
+        39.0
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      269,
+      212,
+      289,
+      231
+     ],
+     "durationMs": 1001,
+     "timing": "ready.large",
+     "tempo": 0.962,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        108.3,
+        68.2
+       ],
+       [
+        105.9,
+        88.1
+       ],
+       [
+        102.3,
+        107.8
        ]
       ]
      }

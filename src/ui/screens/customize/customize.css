@@ -147,6 +147,12 @@
   top: -2px;
   right: -2px;
 }
+/* The group strip scrolls sideways, so it clips anything above its top edge: its NEW dot sits inside the tab (R6 flows
+   review, finding 3: the dot was cut off at the top). */
+[data-testid='cust-groups'] .ui-tab__badge {
+  top: 2px;
+  right: 2px;
+}
 /* Narrow phones (under 760 px): the list column is too narrow for four icons and labels, so the segments keep their
    words and drop the icon (U9's label is the part that carries the meaning). */
 @container ui-root (max-width: 759px) {

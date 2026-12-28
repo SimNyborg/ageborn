@@ -182,8 +182,31 @@ export function resultStaysAfterCapsule(info: object): void {
   OPENED_HERE.delete(info);
 }
 
-/** The Result's path after its capsule: what the summary's primary does and says (2.5, 4.9). */
-export function resultPathAfterCapsule(info: { input: { mode: string; outcome: { winner: 0 | 1 | null }; mySide: 0 | 1 }; daily?: unknown; card?: unknown }): ResultActionId {
+/** The player came back to that summary with Back (item 61): closing it continues the Result's path again. */
+export function resultContinuesAfterCapsule(info: object): void {
+  OPENED_HERE.add(info);
+}
+
+/**
+ * Whether a War Path loss offers Try Easy (A8: after `tryEasyAfter` losses in a row, unless already on Easy). The
+ * Result's bar and the capsule summary opened from it read the same rule.
+ */
+export function resultOffersTryEasy(
+  info: { input: { mode: string; warPath?: { difficulty?: string } | undefined } },
+  save: { warPath?: { lossStreak?: number } | undefined },
+  content: { warPath: { tryEasyAfter: number } },
+): boolean {
+  return info.input.mode === 'warPath' && (save.warPath?.lossStreak ?? 0) >= content.warPath.tryEasyAfter && info.input.warPath?.difficulty !== 'easy';
+}
+
+/**
+ * The Result's path after its capsule: what the summary's primary does and says (2.5, 4.9). With `tryEasy` a War Path
+ * loss keeps the bar's Try Easy (P3b review nit 2), so opening the capsule does not take the easier retry away.
+ */
+export function resultPathAfterCapsule(
+  info: { input: { mode: string; outcome: { winner: 0 | 1 | null }; mySide: 0 | 1 }; daily?: unknown; card?: unknown },
+  tryEasy = false,
+): ResultActionId {
   const outcome = info.input.outcome.winner === null ? 'draw' : info.input.outcome.winner === info.input.mySide ? 'win' : 'loss';
   const a = resultActions({
     mode: info.input.mode,
@@ -191,8 +214,9 @@ export function resultPathAfterCapsule(info: { input: { mode: string; outcome: {
     capsule: true,
     daily: !!info.daily,
     stop: !!info.card,
+    tryEasy,
   });
-  return a.secondary.find((x) => x === 'continue' || x === 'next' || x === 'tryAgain') ?? 'home';
+  return a.secondary.find((x) => x === 'continue' || x === 'next' || x === 'tryAgain' || x === 'tryEasy') ?? 'home';
 }
 
 /** The i18n key of a Result action's label. */
@@ -342,7 +366,7 @@ function Reward(p: { r: RewardStep; animate: boolean }) {
           icon={<CapsuleIcon tier="clay" size={40} />}
           label={pips >= max ? t('ui.result.clayFull') : t('ui.result.chip.clay', { n: formatInt(pips, locale), max: formatInt(max, locale) })}
         >
-          <ClayMeter pips={pips} max={max} />
+          <ClayMeter pips={pips} max={max} caption={false} />
         </RewardRow>
       );
     }
@@ -866,7 +890,9 @@ function SummaryRow(p: { steps: RewardStep[] }) {
   if (p.steps.length === 0) return null;
   // Several titles at once read as one chip ("3 new titles"); the open list names each.
   const titles = p.steps.filter((r) => r.kind === 'title').length;
-  const chips = titles > 1 ? p.steps.filter((r) => r.kind !== 'title') : p.steps;
+  // Two finished quests read as one chip ("2 quests done"), not two identical "Quest done" chips (P3b review nit 1).
+  const questsDone = p.steps.filter((r) => r.kind === 'quest' && r.done).length;
+  const chips = p.steps.filter((r) => !(titles > 1 && r.kind === 'title') && !(questsDone > 1 && r.kind === 'quest' && r.done));
   return (
     <div class={`result-sum${open ? ' is-open' : ''}`} data-testid="result-summary">
       <button
@@ -884,6 +910,11 @@ function SummaryRow(p: { steps: RewardStep[] }) {
           {chips.map((r, i) => (
             <SummaryChip key={i} r={r} />
           ))}
+          {questsDone > 1 ? (
+            <span class="result-sum__chip is-done" data-testid="sum-quests">
+              <CheckIcon size={16} /> {t('ui.result.chip.questsDone', { n: questsDone })}
+            </span>
+          ) : null}
           {titles > 1 ? (
             <span class="result-sum__chip is-done" data-testid="sum-titles">
               <CrownIcon size={16} /> {t('ui.result.newTitles', { n: titles })}
@@ -904,6 +935,30 @@ function SummaryRow(p: { steps: RewardStep[] }) {
 }
 
 /**
+ * Where the Rewards column scrolls to bring a stopping card into view (A15.6): the card's bottom meets the column's
+ * bottom, then the row cut at the top edge is either hidden whole or shown whole, so no sliver of a reward row is left
+ * above the card (item 61 P3b review nit 3). Null when the card is already in view. The result can pass the column's
+ * scroll end by the few pixels a hidden row needs; the caller adds that room below the card.
+ */
+export function stopCardScroll(col: HTMLElement, card: HTMLElement): number | null {
+  const c = col.getBoundingClientRect();
+  const k = card.getBoundingClientRect();
+  // first the card into view (its bottom on the column's bottom, or its top on the column's top if it was above)
+  let delta = k.bottom > c.bottom ? k.bottom - c.bottom : k.top < c.top ? k.top - c.top : 0;
+  for (const row of Array.from(col.querySelectorAll<HTMLElement>('.result__list > li, .result-sum__row'))) {
+    const r = row.getBoundingClientRect();
+    const top = r.top - delta;
+    const bottom = r.bottom - delta;
+    if (top >= c.top || bottom <= c.top) continue;
+    // Hide the cut row if the card still fits below it; otherwise show it whole.
+    delta = k.top - delta - (bottom - c.top) >= c.top ? delta + (bottom - c.top) : delta - (c.top - top);
+    break;
+  }
+  if (Math.abs(delta) < 1) return null;
+  return Math.max(0, Math.round(col.scrollTop + delta));
+}
+
+/**
  * The stopping cards (A15.6): tilt, break or wrap, in a few words each (owner request 2026-10-07: no
  * "everything is saved" lines). Never blocks input or advances by itself.
  */
@@ -914,7 +969,25 @@ function StopCard(p: { card: ResultCard; onDismiss: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current as (HTMLDivElement & { scrollIntoView?: (o?: ScrollIntoViewOptions) => void }) | null;
-    el?.scrollIntoView?.({ block: 'nearest', behavior: save.peek().settings.reduceMotion ? 'auto' : 'smooth' });
+    if (!el) return;
+    const behavior: ScrollBehavior = save.peek().settings.reduceMotion ? 'auto' : 'smooth';
+    const col = el.closest<HTMLElement>('.result__rewards');
+    if (!col) {
+      el.scrollIntoView?.({ block: 'nearest', behavior });
+      return;
+    }
+    const place = () => {
+      const to = stopCardScroll(col, el);
+      if (to === null || typeof col.scrollTo !== 'function') return;
+      // Hiding the cut row may need a few pixels past the column's end: room below the card, never a sliver above.
+      const max = col.scrollHeight - col.clientHeight;
+      if (to > max) col.style.paddingBottom = `${(parseFloat(getComputedStyle(col).paddingBottom) || 0) + Math.ceil(to - max)}px`;
+      col.scrollTo({ top: to, behavior });
+    };
+    place();
+    // again once the last reward step has settled (its own scroll into view runs up to 1.65 s after it lands)
+    const again = setTimeout(place, 1800);
+    return () => clearTimeout(again);
   }, []);
   return (
     <div ref={ref} class={`result-card result-card--${c.kind}`} data-testid={`result-card-${c.kind}`} role="note">
@@ -1073,9 +1146,10 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   function nextBattle() {
     const req = info.request;
+    // No request (a replay or a dev route): Home, where Battle starts the selected mode. Mode select is
+    // the Skirmish setup alone since item 61, so it is not "the next battle".
     if (!req) {
       router.reset({ id: 'home' });
-      router.go({ id: 'modeSelect' });
       return;
     }
     // A ranked Ladder match goes back into the search, like a real online game (owner decision
@@ -1137,11 +1211,13 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
   ];
 
   // Back from the capsule summary: continue the Result's path instead of showing it again.
-  const after = OPENED_HERE.has(info) && capsule === null ? resultPathAfterCapsule(info) : null;
+  const offersTryEasy = resultOffersTryEasy(info, save.value, content);
+  const after = OPENED_HERE.has(info) && capsule === null ? resultPathAfterCapsule(info, offersTryEasy) : null;
   useEffect(() => {
     if (!after) return;
     OPENED_HERE.delete(info);
-    if (after === 'next' || after === 'tryAgain') nextBattle();
+    if (after === 'tryEasy') run.tryEasy();
+    else if (after === 'next' || after === 'tryAgain') nextBattle();
     else if (after === 'continue') continueOn();
     else router.reset({ id: 'home' });
   }, [after]);
@@ -1152,7 +1228,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     capsule: capsule !== null,
     daily: !!info.daily,
     stop: homePrimary,
-    tryEasy: info.input.mode === 'warPath' && (save.value.warPath?.lossStreak ?? 0) >= content.warPath.tryEasyAfter && info.input.warPath?.difficulty !== 'easy',
+    tryEasy: offersTryEasy,
   });
   const run: Record<ResultActionId, () => void> = {
     continue: continueOn,

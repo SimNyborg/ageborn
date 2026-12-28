@@ -90,6 +90,18 @@ describe('Army header (item 61)', () => {
     expect(m.q('[data-testid="army-undo"]')).toBeNull();
   });
 
+  it('Auto-fill\'s toast names the other ages when it filled slots there too (P4 r2 nit B)', () => {
+    m = army();
+    m.click('[data-testid="slot-unit-0"] .ui-card');
+    m.click('[data-testid="remove-unit-0"]');
+    m.click('[data-testid="age-next"]');
+    m.click('[data-testid="slot-unit-0"] .ui-card');
+    m.click('[data-testid="remove-unit-0"]');
+    m.click('[data-testid="age-prev"]');
+    m.click('[data-testid="auto-fill"]');
+    expect(text(m.q('[data-testid="toast"]')!)).toMatch(/^Auto-filled \d+ slots across [2-9] ages$/);
+  });
+
   it('keeps the deck switch without a pencil, and puts the legend, rename and copy under More', () => {
     vi.useFakeTimers();
     m = army();

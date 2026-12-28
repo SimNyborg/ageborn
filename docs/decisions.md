@@ -8004,3 +8004,28 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
 ### Orchestrator, 2026-12-28: one wide window for every tile of a backdrops row (R6 CI)
 
 R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefield > Backdrops ran under the tab bar (`simple-customize.spec.ts`, "each group stays under its chrome cap"). Chromium left 3.9 px. The cause was a mismatch inside the row: the classic and free scenes are plain cards with the wide backdrop window (16:9, 11:5 on the shortest phones), but scene items are rated cards (`cos-tile--scene`) and took the generic 4:3, 3:2 or 9:5 window, so they stood taller than the classic beside them. Every tile of the row now shares the backdrop window and its full-bleed art (`customize.css`). The row is 11.7 px shorter at 844 x 390 (Chromium margin 15.6 px), the scene items show more of their wide landscape, and the row reads as one set. Bases are unchanged. Follow-up, not in R6: at 844 x 340 (an iPhone in Safari with its toolbars) the Bases row still runs 4 px under the tab bar.
+### WP4 kill hop: a body that dies under its hop (wp4-kill-hop, 2026-12-28)
+- `src/visuals/adapters/atlas.ts` (`dieWith` calls `foldAir`), `atlasCombat.ts` (`killHopFold`, `killHopDrop`): a ground body that dies while a lift arc is in flight no longer rides it up standing in its die clip's stagger. By where the arc is when the death arrives: still on the ground (under 0.5 lu, `KILL_HOP_SKID_LU`) it becomes a skid along the blow, keeping the knockback's lean but no lift, backflip, take-off stretch or landing squash, so the die clip plays from the ground and its own fall step (and the death throw from it) carries the fall; still rising, it stops rising and falls from where it is with the arc's own gravity (from rest: `ms * sqrt(h / (4 lift))`), turning upright (or on round through a backflip past its half) as it lands, with the landing squash; past the top it is already falling with that gravity and carries on unchanged. Live hops, leaps and pounces are untouched; the fold applies to every arc kind, since a pounce killed mid-air would hang the same way. Chosen over folding the hop into the death throw (jumping the die clip to its fall step) because that would cut the authored stagger and shift the KO stars, and the death throw already starts at the fall step.
+- `src/render/battleView.ts` (`unitDie`, `knockToX`): a body killed in its knockback's own tick is taken at the x the knockback put it before the eased jump draws it. The sim compacts a dead unit out of the state at the end of the tick, so `syncUnits` never took it at its new x, and the jump's eased offset drew the corpse first a whole knockback behind where it stood (21-29 lu back toward the killer in one frame) and then slid it back to where it had stood.
+- Reach in the live sim: `applyKnock` skips a unit whose HP is 0 (`alive`), so the live sim never knocks back the unit it kills in that tick; the same-tick case comes from scripted streams (the sigfx scenes the review strips were made on) and stays safe if a later sim knocks back the dead. What the live sim does produce is a death a few ticks into a hop from an earlier blow (seen in `r.charge` and `r.chariot`: knocked at tick 66 and 63, killed at tick 70, past the top), which the drop and keep cases cover. Timing stays the simulation's: only where the sprite is drawn changes.
+- Correction (wp4-kill-hop round 1): the drop carries a backflip on round to upright from a quarter turn (`spin >= 0.25`), not from its half: a body that dies 2-3 ticks into a tumbling hop turned back about 150 degrees against its spin in about 100 ms. A flip under a quarter turn still turns back as the body lands on its feet.
+
+## ECON-MEASURE: items 12, 42 and 58 change 7, measured behind their switches (2026-12-28)
+
+- **The bots' think time is a request, not a commit.** The extra time with the paths on sits in two research-table
+  scans in `src/core/research.ts`, not in rank reads. The tested one-file fix (an id index and a one-pass
+  `startablePicks`) keeps every match hash and is filed as `docs/requests/econ-measure-ai-think-time.md` with its
+  patch, because neither `src/core` nor `src/ai` is this package's path.
+- **The suites' Mint option follows the content.** `BalanceOptions.mint` and `ExploitOptions.mint` are on exactly when
+  the content holds Mints, so `--mint` turns them on without a new `sim-cli` flag; `mint: false` is the control (Mint
+  content, today's plans). The live G1 balance rows keep today's plans. Two exploit proxies (`greed_mint`,
+  `steady_turtle_mint`) join the default list only with the Mint, each at ≤ 45% against the bot. Suite proxies place
+  Mints through the same `MintPlacer` as the forts tool's `MintDriver`.
+- **Full War pace step: Overdrive and Siege 30 s earlier, opt-in.** `UPGRADE_PACE_STEPS.fullWar` shifts the clocks of
+  every `kind: 'full'` format and leaves the Final Bell; it has its own hash and the default overlay's hash stays
+  `ede96c0d`. Chosen over a slower rank III (worse) and a harder crumble (fails on length) because it moves both
+  numbers gate 3 reads with one change. Preliminary until the A2.7 targeting fix merges; the default overlay does not
+  take it yet.
+- **Change 7 is measured with a ranked pair.** The steady scripts never rank a turret, so `fall_back_ranked` pits
+  `ranked_fall_back` against `ctrbank_ranked` (both rank III Tar Shot) and runs only with the paths on. Its gate row
+  reads ≥ 50% against the reference. The hint line `paths.hint.fallBack` is a string only; no screen shows it yet.

@@ -375,7 +375,7 @@
    "visualId": "unit.repair_drone",
    "name": "Repair Drone",
    "heightLu": 54,
-   "widthLu": 35.8,
+   "widthLu": 35.4,
    "pxPerLu": 1.23,
    "feetPx": [
     103.0,

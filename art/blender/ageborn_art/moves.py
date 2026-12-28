@@ -961,10 +961,13 @@ DIE_PATHS = {"d1.back": D1_V2["back"]["poses"], "d1.crumple": D1_V2["crumple"]["
              "vehicle": VEHICLE_V2, "fall.d8": D8_V2}
 
 
-def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None, seq=None):
+def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None, seq=None, fall_from=None):
     """The death hand-off for a v2 death: the dust poof on the contact step (where the body meets the ground,
     `land_x_lu` along it), the KO stars two steps later over the lying body, the body hidden at the end.
-    Also writes the table, the tempo, the contact step and the largest turn between two steps."""
+    Also writes the table, the tempo, the contact step and the largest turn between two steps. `fall_from` (opt-in,
+    push 21) names the step the body starts to fall on a ground table, written as `fallFromStep` / `fallFromMs` so
+    the battle view starts the killing blow's throw there (WP4 deathFallMs) instead of guessing from the 75 ms floor;
+    a fall table (C11) writes its own and refuses another."""
     ms = die_steps(name, tempo, height_lu)
     t = table("die", name)
     c = t["contact"]
@@ -976,8 +979,13 @@ def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None,
     # groundAtMs: when the body meets the ground, which the runtime's landing beat reads (atlasCombat.deathGroundMs)
     m = timing_meta("die", name, tempo, contactStep=c, maxTurnDeg=turn, groundAtMs=at)
     if "fallFrom" in t:
+        assert fall_from is None, (name, "a fall table writes its own fallFrom")
         m["fallFromStep"] = t["fallFrom"]
         m["fallFromMs"] = sum(ms[:t["fallFrom"]])
+    elif fall_from is not None:
+        assert 0 < fall_from <= c, (name, fall_from, c)
+        m["fallFromStep"] = fall_from
+        m["fallFromMs"] = sum(ms[:fall_from])
     m.update({
         "fx": [
             {"id": "fx.dust_poof", "atMs": at, "offsetLu": [round(land_x_lu, 1), round(h * 0.14, 1)]},
@@ -991,7 +999,7 @@ def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None,
 
 
 def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, path=None, overlays=None, stars_lu=None, seq=None,
-             tempo=None):
+             tempo=None, fall_from=None):
     """The `die` Clip on a v2 table: `poses` are the unique poses, played in the table's sequence (or `seq`, e.g.
     HEAVY_SEQ7 for 7 poses). `tempo` overrides the slug's varied tempo (inside the table's range) where the body
     asks for one end of it, e.g. a light beast on the heavy.m table takes it at the quick end."""
@@ -1000,7 +1008,7 @@ def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, path=None, overlays=No
     assert len(seq) == len(table("die", name)["ms"]) and len(poses) == max(seq) + 1, (name, len(poses), seq)
     return clip("die", poses, die_steps(name, tempo, height_lu), sequence=seq, overlays=overlays,
                 extra=die_meta_v2(height_lu, name, tempo, land_x_lu=land_x_lu, path=path, stars_lu=stars_lu,
-                                  seq=seq))
+                                  seq=seq, fall_from=fall_from))
 
 
 def step_times(name, tempo, seq=None, height_lu=None):

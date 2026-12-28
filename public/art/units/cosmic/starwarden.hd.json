@@ -2,18 +2,18 @@
  "frames": {
   "starwarden_idle_00": {
    "frame": {
-    "x": 1529,
-    "y": 213,
-    "w": 124,
-    "h": 207
+    "x": 843,
+    "y": 217,
+    "w": 125,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 203,
-    "y": 241,
-    "w": 124,
-    "h": 207
+    "y": 240,
+    "w": 125,
+    "h": 208
    },
    "sourceSize": {
     "w": 514,
@@ -26,18 +26,18 @@
   },
   "starwarden_idle_00_team": {
    "frame": {
-    "x": 3116,
-    "y": 162,
+    "x": 1708,
+    "y": 2,
     "w": 90,
-    "h": 155
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 272,
+    "y": 273,
     "w": 90,
-    "h": 155
+    "h": 154
    },
    "sourceSize": {
     "w": 514,
@@ -50,18 +50,18 @@
   },
   "starwarden_idle_01": {
    "frame": {
-    "x": 1401,
-    "y": 217,
-    "w": 124,
-    "h": 209
+    "x": 383,
+    "y": 447,
+    "w": 122,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 238,
-    "w": 124,
-    "h": 209
+    "x": 203,
+    "y": 232,
+    "w": 122,
+    "h": 214
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "starwarden_idle_01_team": {
    "frame": {
-    "x": 2995,
-    "y": 2,
-    "w": 89,
-    "h": 156
+    "x": 1485,
+    "y": 166,
+    "w": 87,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 270,
-    "w": 89,
-    "h": 156
+    "x": 207,
+    "y": 266,
+    "w": 87,
+    "h": 159
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "starwarden_idle_02": {
    "frame": {
-    "x": 209,
-    "y": 260,
-    "w": 123,
-    "h": 214
+    "x": 132,
+    "y": 488,
+    "w": 119,
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
-    "y": 232,
-    "w": 123,
-    "h": 214
+    "x": 205,
+    "y": 224,
+    "w": 119,
+    "h": 221
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "starwarden_idle_02_team": {
    "frame": {
-    "x": 2553,
-    "y": 2,
-    "w": 86,
-    "h": 160
+    "x": 1281,
+    "y": 385,
+    "w": 85,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 264,
-    "w": 86,
-    "h": 160
+    "x": 208,
+    "y": 258,
+    "w": 85,
+    "h": 163
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "starwarden_idle_03": {
    "frame": {
-    "x": 825,
-    "y": 2,
-    "w": 123,
-    "h": 219
+    "x": 620,
+    "y": 435,
+    "w": 127,
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
-    "y": 227,
-    "w": 123,
-    "h": 219
+    "x": 205,
+    "y": 236,
+    "w": 127,
+    "h": 211
    },
    "sourceSize": {
     "w": 514,
@@ -170,18 +170,18 @@
   },
   "starwarden_idle_03_team": {
    "frame": {
-    "x": 2464,
-    "y": 2,
-    "w": 85,
-    "h": 161
+    "x": 1465,
+    "y": 504,
+    "w": 88,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 260,
-    "w": 85,
-    "h": 161
+    "x": 208,
+    "y": 267,
+    "w": 88,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "starwarden_idle_04": {
    "frame": {
-    "x": 952,
+    "x": 352,
     "y": 2,
-    "w": 124,
-    "h": 217
+    "w": 126,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 229,
-    "w": 124,
-    "h": 217
+    "x": 206,
+    "y": 230,
+    "w": 126,
+    "h": 216
    },
    "sourceSize": {
     "w": 514,
@@ -218,18 +218,18 @@
   },
   "starwarden_idle_04_team": {
    "frame": {
-    "x": 2904,
-    "y": 2,
-    "w": 87,
-    "h": 157
+    "x": 1370,
+    "y": 385,
+    "w": 86,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 265,
-    "w": 87,
-    "h": 157
+    "x": 209,
+    "y": 260,
+    "w": 86,
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -242,18 +242,18 @@
   },
   "starwarden_idle_05": {
    "frame": {
-    "x": 1212,
+    "x": 873,
     "y": 2,
-    "w": 124,
-    "h": 211
+    "w": 128,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 236,
-    "w": 124,
-    "h": 211
+    "x": 204,
+    "y": 240,
+    "w": 128,
+    "h": 207
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "starwarden_idle_05_team": {
    "frame": {
-    "x": 2841,
-    "y": 165,
+    "x": 1557,
+    "y": 490,
     "w": 88,
-    "h": 158
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 268,
+    "x": 208,
+    "y": 271,
     "w": 88,
-    "h": 158
+    "h": 155
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "starwarden_walk_00": {
    "frame": {
-    "x": 336,
-    "y": 260,
+    "x": 509,
+    "y": 440,
     "w": 107,
     "h": 213
    },
@@ -314,8 +314,8 @@
   },
   "starwarden_walk_00_team": {
    "frame": {
-    "x": 3107,
-    "y": 322,
+    "x": 1649,
+    "y": 484,
     "w": 88,
     "h": 151
    },
@@ -338,8 +338,8 @@
   },
   "starwarden_walk_01": {
    "frame": {
-    "x": 1574,
-    "y": 2,
+    "x": 855,
+    "y": 640,
     "w": 116,
     "h": 206
    },
@@ -362,8 +362,8 @@
   },
   "starwarden_walk_01_team": {
    "frame": {
-    "x": 3180,
-    "y": 2,
+    "x": 1630,
+    "y": 325,
     "w": 88,
     "h": 155
    },
@@ -386,8 +386,8 @@
   },
   "starwarden_walk_02": {
    "frame": {
-    "x": 780,
-    "y": 243,
+    "x": 209,
+    "y": 260,
     "w": 114,
     "h": 220
    },
@@ -410,7 +410,7 @@
   },
   "starwarden_walk_02_team": {
    "frame": {
-    "x": 3088,
+    "x": 1616,
     "y": 2,
     "w": 88,
     "h": 156
@@ -434,8 +434,8 @@
   },
   "starwarden_walk_03": {
    "frame": {
-    "x": 679,
-    "y": 245,
+    "x": 108,
+    "y": 260,
     "w": 97,
     "h": 224
    },
@@ -458,8 +458,8 @@
   },
   "starwarden_walk_03_team": {
    "frame": {
-    "x": 3272,
-    "y": 2,
+    "x": 1608,
+    "y": 649,
     "w": 86,
     "h": 154
    },
@@ -482,8 +482,8 @@
   },
   "starwarden_walk_04": {
    "frame": {
-    "x": 1340,
-    "y": 2,
+    "x": 751,
+    "y": 432,
     "w": 100,
     "h": 211
    },
@@ -506,8 +506,8 @@
   },
   "starwarden_walk_04_team": {
    "frame": {
-    "x": 2933,
-    "y": 324,
+    "x": 1802,
+    "y": 2,
     "w": 86,
     "h": 149
    },
@@ -530,8 +530,8 @@
   },
   "starwarden_walk_05": {
    "frame": {
-    "x": 2003,
-    "y": 208,
+    "x": 985,
+    "y": 421,
     "w": 113,
     "h": 199
    },
@@ -554,8 +554,8 @@
   },
   "starwarden_walk_05_team": {
    "frame": {
-    "x": 3362,
-    "y": 2,
+    "x": 1741,
+    "y": 475,
     "w": 86,
     "h": 148
    },
@@ -578,8 +578,8 @@
   },
   "starwarden_walk_06": {
    "frame": {
-    "x": 1273,
-    "y": 217,
+    "x": 745,
+    "y": 2,
     "w": 124,
     "h": 211
    },
@@ -602,8 +602,8 @@
   },
   "starwarden_walk_06_team": {
    "frame": {
-    "x": 3023,
-    "y": 162,
+    "x": 1576,
+    "y": 165,
     "w": 89,
     "h": 156
    },
@@ -626,8 +626,8 @@
   },
   "starwarden_walk_07": {
    "frame": {
-    "x": 898,
-    "y": 225,
+    "x": 233,
+    "y": 2,
     "w": 115,
     "h": 219
    },
@@ -650,8 +650,8 @@
   },
   "starwarden_walk_07_team": {
    "frame": {
-    "x": 2841,
-    "y": 327,
+    "x": 1859,
+    "y": 155,
     "w": 88,
     "h": 147
    },
@@ -674,8 +674,8 @@
   },
   "starwarden_attack_00": {
    "frame": {
-    "x": 1814,
-    "y": 2,
+    "x": 972,
+    "y": 213,
     "w": 106,
     "h": 204
    },
@@ -698,7 +698,7 @@
   },
   "starwarden_attack_00_team": {
    "frame": {
-    "x": 3199,
+    "x": 1722,
     "y": 321,
     "w": 90,
     "h": 150
@@ -722,8 +722,8 @@
   },
   "starwarden_attack_01": {
    "frame": {
-    "x": 103,
-    "y": 2,
+    "x": 2,
+    "y": 282,
     "w": 102,
     "h": 261
    },
@@ -746,8 +746,8 @@
   },
   "starwarden_attack_01_team": {
    "frame": {
-    "x": 2753,
-    "y": 165,
+    "x": 1528,
+    "y": 2,
     "w": 84,
     "h": 159
    },
@@ -794,7 +794,7 @@
   },
   "starwarden_attack_02_team": {
    "frame": {
-    "x": 2643,
+    "x": 1440,
     "y": 2,
     "w": 84,
     "h": 160
@@ -818,7 +818,7 @@
   },
   "starwarden_attack_03": {
    "frame": {
-    "x": 209,
+    "x": 103,
     "y": 2,
     "w": 126,
     "h": 254
@@ -842,8 +842,8 @@
   },
   "starwarden_attack_03_team": {
    "frame": {
-    "x": 3293,
-    "y": 319,
+    "x": 1761,
+    "y": 160,
     "w": 94,
     "h": 149
    },
@@ -866,8 +866,8 @@
   },
   "starwarden_attack_04": {
    "frame": {
-    "x": 2321,
-    "y": 179,
+    "x": 1117,
+    "y": 603,
     "w": 164,
     "h": 166
    },
@@ -890,8 +890,8 @@
   },
   "starwarden_attack_04_team": {
    "frame": {
-    "x": 3395,
-    "y": 154,
+    "x": 1831,
+    "y": 464,
     "w": 101,
     "h": 136
    },
@@ -914,8 +914,8 @@
   },
   "starwarden_attack_05": {
    "frame": {
-    "x": 2196,
-    "y": 2,
+    "x": 383,
+    "y": 665,
     "w": 175,
     "h": 173
    },
@@ -938,8 +938,8 @@
   },
   "starwarden_attack_05_team": {
    "frame": {
-    "x": 2489,
-    "y": 331,
+    "x": 1920,
+    "y": 306,
     "w": 97,
     "h": 143
    },
@@ -962,8 +962,8 @@
   },
   "starwarden_attack_06": {
    "frame": {
-    "x": 1444,
-    "y": 2,
+    "x": 855,
+    "y": 429,
     "w": 126,
     "h": 207
    },
@@ -986,8 +986,8 @@
   },
   "starwarden_attack_06_team": {
    "frame": {
-    "x": 2375,
-    "y": 2,
+    "x": 1285,
+    "y": 552,
     "w": 85,
     "h": 162
    },
@@ -1010,8 +1010,8 @@
   },
   "starwarden_attack_07": {
    "frame": {
-    "x": 103,
-    "y": 267,
+    "x": 1005,
+    "y": 2,
     "w": 102,
     "h": 204
    },
@@ -1034,8 +1034,8 @@
   },
   "starwarden_attack_07_team": {
    "frame": {
-    "x": 3303,
-    "y": 160,
+    "x": 1698,
+    "y": 639,
     "w": 88,
     "h": 148
    },
@@ -1058,7 +1058,7 @@
   },
   "starwarden_attack_08": {
    "frame": {
-    "x": 1080,
+    "x": 613,
     "y": 2,
     "w": 128,
     "h": 211
@@ -1082,8 +1082,8 @@
   },
   "starwarden_attack_08_team": {
    "frame": {
-    "x": 2933,
-    "y": 163,
+    "x": 1540,
+    "y": 329,
     "w": 86,
     "h": 157
    },
@@ -1106,7 +1106,7 @@
   },
   "starwarden_attack_09": {
    "frame": {
-    "x": 1142,
+    "x": 712,
     "y": 217,
     "w": 127,
     "h": 211
@@ -1130,8 +1130,8 @@
   },
   "starwarden_attack_09_team": {
    "frame": {
-    "x": 2580,
-    "y": 166,
+    "x": 1395,
+    "y": 176,
     "w": 86,
     "h": 160
    },
@@ -1154,18 +1154,18 @@
   },
   "starwarden_hit_00": {
    "frame": {
-    "x": 1694,
-    "y": 2,
-    "w": 116,
-    "h": 204
+    "x": 1082,
+    "y": 210,
+    "w": 131,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 244,
-    "w": 116,
-    "h": 204
+    "x": 160,
+    "y": 253,
+    "w": 131,
+    "h": 198
    },
    "sourceSize": {
     "w": 514,
@@ -1178,18 +1178,18 @@
   },
   "starwarden_hit_00_team": {
    "frame": {
-    "x": 2590,
-    "y": 330,
-    "w": 87,
-    "h": 143
+    "x": 1936,
+    "y": 589,
+    "w": 96,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 284,
-    "w": 87,
-    "h": 143
+    "x": 185,
+    "y": 297,
+    "w": 96,
+    "h": 132
    },
    "sourceSize": {
     "w": 514,
@@ -1202,18 +1202,18 @@
   },
   "starwarden_hit_01": {
    "frame": {
-    "x": 573,
+    "x": 482,
     "y": 2,
-    "w": 111,
-    "h": 239
+    "w": 127,
+    "h": 213
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 209,
-    "w": 111,
-    "h": 239
+    "x": 159,
+    "y": 239,
+    "w": 127,
+    "h": 213
    },
    "sourceSize": {
     "w": 514,
@@ -1226,18 +1226,18 @@
   },
   "starwarden_hit_01_team": {
    "frame": {
-    "x": 2670,
-    "y": 166,
-    "w": 79,
-    "h": 160
+    "x": 277,
+    "y": 706,
+    "w": 100,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 265,
-    "w": 79,
-    "h": 160
+    "x": 183,
+    "y": 289,
+    "w": 100,
+    "h": 140
    },
    "sourceSize": {
     "w": 514,
@@ -1250,18 +1250,18 @@
   },
   "starwarden_hit_02": {
    "frame": {
-    "x": 573,
-    "y": 245,
-    "w": 102,
-    "h": 226
+    "x": 327,
+    "y": 225,
+    "w": 110,
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 221,
-    "w": 102,
-    "h": 226
+    "x": 193,
+    "y": 231,
+    "w": 110,
+    "h": 218
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "starwarden_hit_02_team": {
    "frame": {
-    "x": 2822,
-    "y": 2,
-    "w": 78,
-    "h": 159
+    "x": 1460,
+    "y": 340,
+    "w": 76,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 264,
-    "w": 78,
-    "h": 159
+    "x": 206,
+    "y": 271,
+    "w": 76,
+    "h": 160
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "starwarden_hit_03": {
    "frame": {
-    "x": 1924,
-    "y": 2,
-    "w": 140,
-    "h": 202
+    "x": 975,
+    "y": 640,
+    "w": 138,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 202,
-    "y": 245,
-    "w": 140,
-    "h": 202
+    "y": 242,
+    "w": 138,
+    "h": 205
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "starwarden_hit_03_team": {
    "frame": {
-    "x": 3210,
-    "y": 161,
-    "w": 89,
-    "h": 154
+    "x": 1669,
+    "y": 162,
+    "w": 88,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 272,
-    "w": 89,
-    "h": 154
+    "y": 271,
+    "w": 88,
+    "h": 155
    },
    "sourceSize": {
     "w": 514,
@@ -1346,8 +1346,8 @@
   },
   "starwarden_hit_04": {
    "frame": {
-    "x": 1017,
-    "y": 223,
+    "x": 441,
+    "y": 222,
     "w": 121,
     "h": 214
    },
@@ -1370,8 +1370,8 @@
   },
   "starwarden_hit_04_team": {
    "frame": {
-    "x": 2489,
-    "y": 167,
+    "x": 1374,
+    "y": 550,
     "w": 87,
     "h": 160
    },
@@ -1394,18 +1394,18 @@
   },
   "starwarden_die_00": {
    "frame": {
-    "x": 2068,
-    "y": 2,
+    "x": 255,
+    "y": 484,
     "w": 124,
-    "h": 195
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 244,
+    "x": 191,
+    "y": 228,
     "w": 124,
-    "h": 195
+    "h": 218
    },
    "sourceSize": {
     "w": 514,
@@ -1418,18 +1418,18 @@
   },
   "starwarden_die_00_team": {
    "frame": {
-    "x": 2681,
-    "y": 330,
-    "w": 92,
-    "h": 142
+    "x": 1951,
+    "y": 151,
+    "w": 93,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 276,
-    "w": 92,
-    "h": 142
+    "x": 203,
+    "y": 284,
+    "w": 93,
+    "h": 145
    },
    "sourceSize": {
     "w": 514,
@@ -1442,18 +1442,18 @@
   },
   "starwarden_die_01": {
    "frame": {
-    "x": 456,
-    "y": 2,
-    "w": 113,
-    "h": 246
+    "x": 2,
+    "y": 547,
+    "w": 126,
+    "h": 247
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 194,
-    "w": 113,
-    "h": 246
+    "x": 176,
+    "y": 199,
+    "w": 126,
+    "h": 247
    },
    "sourceSize": {
     "w": 514,
@@ -1466,18 +1466,18 @@
   },
   "starwarden_die_01_team": {
    "frame": {
-    "x": 2,
-    "y": 282,
-    "w": 95,
-    "h": 165
+    "x": 1951,
+    "y": 2,
+    "w": 94,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 256,
-    "w": 95,
-    "h": 165
+    "x": 201,
+    "y": 279,
+    "w": 94,
+    "h": 145
    },
    "sourceSize": {
     "w": 514,
@@ -1490,18 +1490,18 @@
   },
   "starwarden_die_02": {
    "frame": {
-    "x": 339,
-    "y": 2,
-    "w": 113,
-    "h": 248
+    "x": 566,
+    "y": 219,
+    "w": 142,
+    "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 192,
-    "w": 113,
-    "h": 248
+    "x": 167,
+    "y": 225,
+    "w": 142,
+    "h": 212
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "starwarden_die_02_team": {
    "frame": {
-    "x": 2731,
-    "y": 2,
-    "w": 87,
-    "h": 159
+    "x": 1816,
+    "y": 313,
+    "w": 100,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 257,
-    "w": 87,
-    "h": 159
+    "x": 195,
+    "y": 286,
+    "w": 100,
+    "h": 147
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "starwarden_die_03": {
    "frame": {
-    "x": 456,
-    "y": 252,
-    "w": 100,
-    "h": 221
+    "x": 1286,
+    "y": 2,
+    "w": 150,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 183,
-    "y": 227,
-    "w": 100,
-    "h": 221
+    "x": 163,
+    "y": 276,
+    "w": 150,
+    "h": 170
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "starwarden_die_03_team": {
    "frame": {
-    "x": 3023,
-    "y": 322,
-    "w": 80,
-    "h": 152
+    "x": 1936,
+    "y": 453,
+    "w": 100,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 277,
-    "w": 80,
-    "h": 152
+    "x": 191,
+    "y": 313,
+    "w": 100,
+    "h": 132
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "starwarden_die_04": {
    "frame": {
-    "x": 2120,
-    "y": 201,
-    "w": 197,
-    "h": 182
+    "x": 1111,
+    "y": 2,
+    "w": 171,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 264,
-    "w": 197,
-    "h": 182
+    "x": 120,
+    "y": 251,
+    "w": 171,
+    "h": 188
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "starwarden_die_04_team": {
    "frame": {
-    "x": 2321,
-    "y": 349,
-    "w": 120,
-    "h": 123
+    "x": 132,
+    "y": 713,
+    "w": 141,
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
-    "y": 323,
-    "w": 120,
-    "h": 123
+    "x": 141,
+    "y": 315,
+    "w": 141,
+    "h": 124
    },
    "sourceSize": {
     "w": 514,
@@ -1634,18 +1634,18 @@
   },
   "starwarden_die_05": {
    "frame": {
-    "x": 688,
-    "y": 2,
-    "w": 133,
-    "h": 237
+    "x": 1217,
+    "y": 194,
+    "w": 174,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
-    "y": 219,
-    "w": 133,
-    "h": 237
+    "x": 97,
+    "y": 256,
+    "w": 174,
+    "h": 187
    },
    "sourceSize": {
     "w": 514,
@@ -1658,18 +1658,18 @@
   },
   "starwarden_die_05_team": {
    "frame": {
-    "x": 3391,
-    "y": 312,
-    "w": 87,
-    "h": 145
+    "x": 1449,
+    "y": 714,
+    "w": 155,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 302,
-    "w": 87,
-    "h": 145
+    "x": 104,
+    "y": 335,
+    "w": 155,
+    "h": 101
    },
    "sourceSize": {
     "w": 514,
@@ -1682,18 +1682,18 @@
   },
   "starwarden_die_06": {
    "frame": {
-    "x": 1823,
-    "y": 210,
-    "w": 176,
-    "h": 203
+    "x": 620,
+    "y": 650,
+    "w": 167,
+    "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 244,
-    "w": 176,
-    "h": 203
+    "x": 124,
+    "y": 234,
+    "w": 167,
+    "h": 196
    },
    "sourceSize": {
     "w": 514,
@@ -1706,18 +1706,18 @@
   },
   "starwarden_die_06_team": {
    "frame": {
-    "x": 3452,
-    "y": 2,
-    "w": 107,
-    "h": 127
+    "x": 1790,
+    "y": 627,
+    "w": 127,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 314,
-    "w": 107,
-    "h": 127
+    "x": 144,
+    "y": 295,
+    "w": 127,
+    "h": 142
    },
    "sourceSize": {
     "w": 514,
@@ -1730,18 +1730,18 @@
   },
   "starwarden_die_07": {
    "frame": {
-    "x": 1657,
-    "y": 212,
-    "w": 162,
-    "h": 204
+    "x": 1102,
+    "y": 412,
+    "w": 175,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 246,
-    "w": 162,
-    "h": 204
+    "x": 111,
+    "y": 257,
+    "w": 175,
+    "h": 187
    },
    "sourceSize": {
     "w": 514,
@@ -1754,18 +1754,18 @@
   },
   "starwarden_die_07_team": {
    "frame": {
-    "x": 3482,
-    "y": 294,
-    "w": 98,
-    "h": 136
+    "x": 1285,
+    "y": 718,
+    "w": 160,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 314,
-    "w": 98,
-    "h": 136
+    "x": 125,
+    "y": 327,
+    "w": 160,
+    "h": 113
    },
    "sourceSize": {
     "w": 514,
@@ -1782,17 +1782,23 @@
    "starwarden_idle_00",
    "starwarden_idle_01",
    "starwarden_idle_02",
+   "starwarden_idle_01",
+   "starwarden_idle_00",
    "starwarden_idle_03",
    "starwarden_idle_04",
-   "starwarden_idle_05"
+   "starwarden_idle_05",
+   "starwarden_idle_03"
   ],
   "idle_team": [
    "starwarden_idle_00_team",
    "starwarden_idle_01_team",
    "starwarden_idle_02_team",
+   "starwarden_idle_01_team",
+   "starwarden_idle_00_team",
    "starwarden_idle_03_team",
    "starwarden_idle_04_team",
-   "starwarden_idle_05_team"
+   "starwarden_idle_05_team",
+   "starwarden_idle_03_team"
   ],
   "walk": [
    "starwarden_walk_00",
@@ -1860,7 +1866,7 @@
    "starwarden_die_04",
    "starwarden_die_05",
    "starwarden_die_06",
-   "starwarden_die_06",
+   "starwarden_die_07",
    "starwarden_die_07",
    "starwarden_die_07"
   ],
@@ -1872,7 +1878,7 @@
    "starwarden_die_04_team",
    "starwarden_die_05_team",
    "starwarden_die_06_team",
-   "starwarden_die_06_team",
+   "starwarden_die_07_team",
    "starwarden_die_07_team",
    "starwarden_die_07_team"
   ]
@@ -1883,8 +1889,8 @@
   "image": "starwarden.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 476
+   "w": 2048,
+   "h": 848
   },
   "scale": "3",
   "ageborn": {
@@ -1922,44 +1928,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      306,
+      214,
+      377,
+      265,
+      296,
+      214,
+      346,
+      194,
+      275
      ],
-     "durationMs": 920,
+     "durationMs": 2487,
+     "timing": "idle.small",
+     "tempo": 1.019,
      "anchorsLu": {
       "muzzle": [
        [
-        23.2,
-        64.9
+        22.9,
+        62.1
        ],
        [
-        23.6,
-        64.9
+        22.3,
+        66.8
        ],
        [
-        23.8,
-        65.7
+        22.5,
+        70.9
        ],
        [
-        23.7,
-        66.4
+        24.8,
+        64.5
        ],
        [
-        23.5,
-        66.5
+        25.7,
+        68.0
        ],
        [
-        23.2,
-        65.7
+        24.6,
+        62.4
        ]
       ]
      }
@@ -2149,34 +2163,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      35,
+      54,
+      49,
+      49,
+      59
      ],
-     "durationMs": 310,
+     "durationMs": 246,
+     "timing": "hit.light",
+     "tempo": 0.989,
      "anchorsLu": {
       "muzzle": [
        [
-        2.3,
-        66.2
+        -4.9,
+        63.6
        ],
        [
-        -5.9,
-        80.7
+        -8.4,
+        69.4
        ],
        [
-        10.7,
-        73.3
+        13.2,
+        69.0
        ],
        [
-        28.6,
-        60.0
+        27.8,
+        61.4
        ],
        [
-        22.5,
-        66.4
+        22.7,
+        66.1
        ]
       ]
      }
@@ -2192,78 +2208,85 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
+      55,
+      75,
+      80,
       45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      95,
+      120,
+      105,
+      110,
+      120,
+      130
      ],
-     "durationMs": 695,
+     "durationMs": 935,
+     "timing": "die.d3.rock",
+     "tempo": 0.999,
+     "contactStep": 3,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 210,
+     "fallFromStep": 2,
+     "fallFromMs": 130,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 210,
        "offsetLu": [
-        0,
-        25.2
+        -6.0,
+        9.8
        ],
        "scale": 0.559
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 390,
        "offsetLu": [
-        0,
-        38.5
+        -6.0,
+        21.0
        ],
        "loops": 2,
        "scale": 0.747
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 935,
      "anchorsLu": {
       "muzzle": [
        [
-        18.1,
-        63.6
+        17.5,
+        69.1
        ],
        [
-        13.5,
-        82.2
+        -8.9,
+        81.0
        ],
        [
-        -22.0,
-        83.4
+        -15.8,
+        70.1
        ],
        [
-        4.6,
-        67.2
+        5.2,
+        48.2
        ],
        [
-        -35.2,
-        55.2
+        -15.6,
+        57.2
        ],
        [
-        -21.5,
-        70.3
+        -34.5,
+        56.4
        ],
        [
-        -32.0,
-        61.7
+        -14.4,
+        64.3
        ],
        [
-        -29.2,
-        61.2
+        -24.3,
+        55.7
        ]
       ]
      }

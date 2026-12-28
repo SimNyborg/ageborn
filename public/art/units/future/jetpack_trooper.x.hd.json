@@ -26,9 +26,9 @@
   },
   "jetpack_trooper_attack_b_00_team": {
    "frame": {
-    "x": 2033,
+    "x": 2027,
     "y": 2,
-    "w": 114,
+    "w": 110,
     "h": 171
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 232,
     "y": 205,
-    "w": 114,
+    "w": 110,
     "h": 171
    },
    "sourceSize": {
@@ -74,9 +74,9 @@
   },
   "jetpack_trooper_attack_b_01_team": {
    "frame": {
-    "x": 2409,
-    "y": 2,
-    "w": 126,
+    "x": 2265,
+    "y": 344,
+    "w": 124,
     "h": 163
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 233,
     "y": 206,
-    "w": 126,
+    "w": 124,
     "h": 163
    },
    "sourceSize": {
@@ -122,9 +122,9 @@
   },
   "jetpack_trooper_attack_b_02_team": {
    "frame": {
-    "x": 1081,
+    "x": 1080,
     "y": 379,
-    "w": 131,
+    "w": 129,
     "h": 151
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 239,
     "y": 208,
-    "w": 131,
+    "w": 129,
     "h": 151
    },
    "sourceSize": {
@@ -172,7 +172,7 @@
    "frame": {
     "x": 947,
     "y": 379,
-    "w": 130,
+    "w": 129,
     "h": 155
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 240,
     "y": 208,
-    "w": 130,
+    "w": 129,
     "h": 155
    },
    "sourceSize": {
@@ -266,9 +266,9 @@
   },
   "jetpack_trooper_attack_b_05_team": {
    "frame": {
-    "x": 2284,
+    "x": 2273,
     "y": 2,
-    "w": 121,
+    "w": 119,
     "h": 167
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 228,
     "y": 205,
-    "w": 121,
+    "w": 119,
     "h": 167
    },
    "sourceSize": {
@@ -314,9 +314,9 @@
   },
   "jetpack_trooper_attack_b_06_team": {
    "frame": {
-    "x": 1798,
+    "x": 1915,
     "y": 2,
-    "w": 114,
+    "w": 108,
     "h": 172
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 229,
     "y": 205,
-    "w": 114,
+    "w": 108,
     "h": 172
    },
    "sourceSize": {
@@ -410,7 +410,7 @@
   },
   "jetpack_trooper_attack_down_01_team": {
    "frame": {
-    "x": 2092,
+    "x": 2089,
     "y": 177,
     "w": 119,
     "h": 169
@@ -458,9 +458,9 @@
   },
   "jetpack_trooper_attack_down_02_team": {
    "frame": {
-    "x": 2136,
+    "x": 2135,
     "y": 350,
-    "w": 127,
+    "w": 126,
     "h": 167
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 234,
     "y": 208,
-    "w": 127,
+    "w": 126,
     "h": 167
    },
    "sourceSize": {
@@ -506,9 +506,9 @@
   },
   "jetpack_trooper_attack_down_03_team": {
    "frame": {
-    "x": 2215,
+    "x": 2212,
     "y": 173,
-    "w": 127,
+    "w": 126,
     "h": 167
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 235,
     "y": 208,
-    "w": 127,
+    "w": 126,
     "h": 167
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "jetpack_trooper_attack_down_04_team": {
    "frame": {
-    "x": 2151,
+    "x": 2141,
     "y": 2,
-    "w": 129,
+    "w": 128,
     "h": 167
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 232,
     "y": 208,
-    "w": 129,
+    "w": 128,
     "h": 167
    },
    "sourceSize": {
@@ -602,9 +602,9 @@
   },
   "jetpack_trooper_attack_down_05_team": {
    "frame": {
-    "x": 2267,
-    "y": 344,
-    "w": 116,
+    "x": 2342,
+    "y": 173,
+    "w": 113,
     "h": 163
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 220,
     "y": 206,
-    "w": 116,
+    "w": 113,
     "h": 163
    },
    "sourceSize": {
@@ -652,7 +652,7 @@
    "frame": {
     "x": 2020,
     "y": 353,
-    "w": 112,
+    "w": 111,
     "h": 170
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 206,
-    "w": 112,
+    "w": 111,
     "h": 170
    },
    "sourceSize": {
@@ -698,7 +698,7 @@
   },
   "jetpack_trooper_attack_down_07_team": {
    "frame": {
-    "x": 1916,
+    "x": 1798,
     "y": 2,
     "w": 113,
     "h": 172
@@ -890,8 +890,8 @@
   },
   "jetpack_trooper_attack_b_down_04_team": {
    "frame": {
-    "x": 2387,
-    "y": 339,
+    "x": 2393,
+    "y": 340,
     "w": 140,
     "h": 141
    },
@@ -938,8 +938,8 @@
   },
   "jetpack_trooper_attack_b_down_05_team": {
    "frame": {
-    "x": 2346,
-    "y": 173,
+    "x": 2396,
+    "y": 2,
     "w": 131,
     "h": 162
    },
@@ -988,7 +988,7 @@
    "frame": {
     "x": 1968,
     "y": 178,
-    "w": 120,
+    "w": 117,
     "h": 171
    },
    "rotated": false,
@@ -996,7 +996,7 @@
    "spriteSourceSize": {
     "x": 229,
     "y": 205,
-    "w": 120,
+    "w": 117,
     "h": 171
    },
    "sourceSize": {
@@ -1133,7 +1133,7 @@
    "visualId": "unit.jetpack_trooper",
    "name": "Jetpack Trooper",
    "heightLu": 70,
-   "widthLu": 72.0,
+   "widthLu": 72.4,
    "pxPerLu": 2.46,
    "feetPx": [
     294,

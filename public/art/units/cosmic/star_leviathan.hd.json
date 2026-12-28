@@ -2,18 +2,18 @@
  "frames": {
   "star_leviathan_idle_00": {
    "frame": {
-    "x": 554,
-    "y": 1080,
-    "w": 557,
-    "h": 326
+    "x": 2320,
+    "y": 2,
+    "w": 555,
+    "h": 344
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 422,
-    "y": 442,
-    "w": 557,
-    "h": 326
+    "x": 425,
+    "y": 449,
+    "w": 555,
+    "h": 344
    },
    "sourceSize": {
     "w": 1340,
@@ -26,18 +26,18 @@
   },
   "star_leviathan_idle_00_team": {
    "frame": {
-    "x": 2036,
-    "y": 2324,
-    "w": 413,
-    "h": 255
+    "x": 2,
+    "y": 1994,
+    "w": 409,
+    "h": 274
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 415,
-    "y": 520,
-    "w": 413,
-    "h": 255
+    "x": 418,
+    "y": 526,
+    "w": 409,
+    "h": 274
    },
    "sourceSize": {
     "w": 1340,
@@ -50,18 +50,18 @@
   },
   "star_leviathan_idle_01": {
    "frame": {
-    "x": 1107,
-    "y": 395,
-    "w": 556,
-    "h": 341
+    "x": 1681,
+    "y": 1040,
+    "w": 557,
+    "h": 323
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 424,
-    "y": 443,
-    "w": 556,
-    "h": 341
+    "x": 425,
+    "y": 448,
+    "w": 557,
+    "h": 323
    },
    "sourceSize": {
     "w": 1340,
@@ -74,18 +74,18 @@
   },
   "star_leviathan_idle_01_team": {
    "frame": {
-    "x": 1630,
-    "y": 2043,
-    "w": 410,
-    "h": 271
+    "x": 2602,
+    "y": 2272,
+    "w": 412,
+    "h": 254
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 417,
-    "y": 519,
-    "w": 410,
-    "h": 271
+    "y": 525,
+    "w": 412,
+    "h": 254
    },
    "sourceSize": {
     "w": 1340,
@@ -98,18 +98,18 @@
   },
   "star_leviathan_idle_02": {
    "frame": {
-    "x": 1759,
-    "y": 2,
-    "w": 548,
-    "h": 346
+    "x": 2792,
+    "y": 355,
+    "w": 550,
+    "h": 339
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 432,
-    "y": 449,
-    "w": 548,
-    "h": 346
+    "y": 443,
+    "w": 550,
+    "h": 339
    },
    "sourceSize": {
     "w": 1340,
@@ -122,18 +122,18 @@
   },
   "star_leviathan_idle_02_team": {
    "frame": {
-    "x": 3161,
-    "y": 1731,
-    "w": 402,
-    "h": 277
+    "x": 2210,
+    "y": 1687,
+    "w": 404,
+    "h": 278
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 424,
-    "y": 524,
-    "w": 402,
-    "h": 277
+    "y": 511,
+    "w": 404,
+    "h": 278
    },
    "sourceSize": {
     "w": 1340,
@@ -146,18 +146,18 @@
   },
   "star_leviathan_idle_03": {
    "frame": {
-    "x": 2783,
-    "y": 395,
-    "w": 549,
-    "h": 339
+    "x": 1119,
+    "y": 1040,
+    "w": 558,
+    "h": 323
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 430,
-    "y": 454,
-    "w": 549,
-    "h": 339
+    "x": 420,
+    "y": 449,
+    "w": 558,
+    "h": 323
    },
    "sourceSize": {
     "w": 1340,
@@ -170,18 +170,18 @@
   },
   "star_leviathan_idle_03_team": {
    "frame": {
-    "x": 406,
-    "y": 2043,
-    "w": 404,
-    "h": 274
+    "x": 952,
+    "y": 2272,
+    "w": 413,
+    "h": 255
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 422,
+    "x": 413,
     "y": 525,
-    "w": 404,
-    "h": 274
+    "w": 413,
+    "h": 255
    },
    "sourceSize": {
     "w": 1340,
@@ -194,18 +194,18 @@
   },
   "star_leviathan_idle_04": {
    "frame": {
-    "x": 1671,
-    "y": 1080,
-    "w": 551,
-    "h": 323
+    "x": 2239,
+    "y": 355,
+    "w": 549,
+    "h": 340
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 429,
-    "y": 454,
-    "w": 551,
-    "h": 323
+    "x": 428,
+    "y": 444,
+    "w": 549,
+    "h": 340
    },
    "sourceSize": {
     "w": 1340,
@@ -218,18 +218,18 @@
   },
   "star_leviathan_idle_04_team": {
    "frame": {
-    "x": 1220,
-    "y": 2324,
-    "w": 405,
-    "h": 258
+    "x": 824,
+    "y": 1994,
+    "w": 404,
+    "h": 272
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 422,
-    "y": 526,
-    "w": 405,
-    "h": 258
+    "x": 420,
+    "y": 519,
+    "w": 404,
+    "h": 272
    },
    "sourceSize": {
     "w": 1340,
@@ -242,18 +242,18 @@
   },
   "star_leviathan_idle_05": {
    "frame": {
-    "x": 566,
-    "y": 1411,
-    "w": 550,
-    "h": 316
+    "x": 558,
+    "y": 1040,
+    "w": 557,
+    "h": 324
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 430,
-    "y": 448,
-    "w": 550,
-    "h": 316
+    "x": 420,
+    "y": 451,
+    "w": 557,
+    "h": 324
    },
    "sourceSize": {
     "w": 1340,
@@ -266,18 +266,18 @@
   },
   "star_leviathan_idle_05_team": {
    "frame": {
-    "x": 1245,
-    "y": 2590,
-    "w": 404,
-    "h": 245
+    "x": 1369,
+    "y": 2272,
+    "w": 413,
+    "h": 255
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 423,
-    "y": 526,
-    "w": 404,
-    "h": 245
+    "x": 413,
+    "y": 528,
+    "w": 413,
+    "h": 255
    },
    "sourceSize": {
     "w": 1340,
@@ -290,8 +290,8 @@
   },
   "star_leviathan_walk_00": {
    "frame": {
-    "x": 2,
-    "y": 1411,
+    "x": 2242,
+    "y": 1040,
     "w": 560,
     "h": 316
    },
@@ -314,8 +314,8 @@
   },
   "star_leviathan_walk_00_team": {
    "frame": {
-    "x": 830,
-    "y": 2590,
+    "x": 860,
+    "y": 2538,
     "w": 411,
     "h": 246
    },
@@ -338,8 +338,8 @@
   },
   "star_leviathan_walk_01": {
    "frame": {
-    "x": 1667,
-    "y": 395,
+    "x": 1123,
+    "y": 355,
     "w": 558,
     "h": 340
    },
@@ -362,8 +362,8 @@
   },
   "star_leviathan_walk_01_team": {
    "frame": {
-    "x": 2044,
-    "y": 2043,
+    "x": 1232,
+    "y": 1994,
     "w": 411,
     "h": 269
    },
@@ -386,7 +386,7 @@
   },
   "star_leviathan_walk_02": {
    "frame": {
-    "x": 1206,
+    "x": 662,
     "y": 2,
     "w": 549,
     "h": 349
@@ -410,8 +410,8 @@
   },
   "star_leviathan_walk_02_team": {
    "frame": {
-    "x": 2,
-    "y": 2043,
+    "x": 3028,
+    "y": 1687,
     "w": 400,
     "h": 277
    },
@@ -434,7 +434,7 @@
   },
   "star_leviathan_walk_03": {
    "frame": {
-    "x": 2863,
+    "x": 1767,
     "y": 2,
     "w": 549,
     "h": 345
@@ -458,8 +458,8 @@
   },
   "star_leviathan_walk_03_team": {
    "frame": {
-    "x": 1527,
-    "y": 1731,
+    "x": 566,
+    "y": 1687,
     "w": 402,
     "h": 300
    },
@@ -482,8 +482,8 @@
   },
   "star_leviathan_walk_04": {
    "frame": {
-    "x": 2229,
-    "y": 395,
+    "x": 1685,
+    "y": 355,
     "w": 550,
     "h": 340
    },
@@ -506,8 +506,8 @@
   },
   "star_leviathan_walk_04_team": {
    "frame": {
-    "x": 2,
-    "y": 1731,
+    "x": 2308,
+    "y": 1369,
     "w": 402,
     "h": 308
    },
@@ -530,8 +530,8 @@
   },
   "star_leviathan_walk_05": {
    "frame": {
-    "x": 2782,
-    "y": 743,
+    "x": 2228,
+    "y": 703,
     "w": 552,
     "h": 328
    },
@@ -554,8 +554,8 @@
   },
   "star_leviathan_walk_05_team": {
    "frame": {
-    "x": 1933,
-    "y": 1731,
+    "x": 972,
+    "y": 1687,
     "w": 404,
     "h": 289
    },
@@ -578,8 +578,8 @@
   },
   "star_leviathan_walk_06": {
    "frame": {
-    "x": 1670,
-    "y": 1411,
+    "x": 569,
+    "y": 1369,
     "w": 552,
     "h": 314
    },
@@ -602,8 +602,8 @@
   },
   "star_leviathan_walk_06_team": {
    "frame": {
-    "x": 2453,
-    "y": 2324,
+    "x": 1786,
+    "y": 2272,
     "w": 404,
     "h": 255
    },
@@ -626,8 +626,8 @@
   },
   "star_leviathan_walk_07": {
    "frame": {
-    "x": 408,
-    "y": 1731,
+    "x": 2714,
+    "y": 1369,
     "w": 551,
     "h": 305
    },
@@ -650,8 +650,8 @@
   },
   "star_leviathan_walk_07_team": {
    "frame": {
-    "x": 3054,
-    "y": 2590,
+    "x": 3074,
+    "y": 2538,
     "w": 403,
     "h": 234
    },
@@ -674,8 +674,8 @@
   },
   "star_leviathan_attack_00": {
    "frame": {
-    "x": 558,
-    "y": 743,
+    "x": 554,
+    "y": 703,
     "w": 547,
     "h": 333
    },
@@ -698,8 +698,8 @@
   },
   "star_leviathan_attack_00_team": {
    "frame": {
-    "x": 2,
-    "y": 2324,
+    "x": 2875,
+    "y": 1994,
     "w": 402,
     "h": 262
    },
@@ -722,8 +722,8 @@
   },
   "star_leviathan_attack_01": {
    "frame": {
-    "x": 2,
-    "y": 395,
+    "x": 2879,
+    "y": 2,
     "w": 550,
     "h": 344
    },
@@ -746,8 +746,8 @@
   },
   "star_leviathan_attack_01_team": {
    "frame": {
-    "x": 1221,
-    "y": 2043,
+    "x": 415,
+    "y": 1994,
     "w": 405,
     "h": 272
    },
@@ -770,7 +770,7 @@
   },
   "star_leviathan_attack_02": {
    "frame": {
-    "x": 2311,
+    "x": 1215,
     "y": 2,
     "w": 548,
     "h": 346
@@ -794,8 +794,8 @@
   },
   "star_leviathan_attack_02_team": {
    "frame": {
-    "x": 2751,
-    "y": 1731,
+    "x": 2618,
+    "y": 1687,
     "w": 406,
     "h": 277
    },
@@ -818,8 +818,8 @@
   },
   "star_leviathan_attack_03": {
    "frame": {
-    "x": 556,
-    "y": 395,
+    "x": 2,
+    "y": 355,
     "w": 547,
     "h": 344
    },
@@ -842,8 +842,8 @@
   },
   "star_leviathan_attack_03_team": {
    "frame": {
-    "x": 2341,
-    "y": 1731,
+    "x": 1800,
+    "y": 1687,
     "w": 406,
     "h": 281
    },
@@ -866,8 +866,8 @@
   },
   "star_leviathan_attack_04": {
    "frame": {
-    "x": 1659,
-    "y": 743,
+    "x": 1105,
+    "y": 703,
     "w": 568,
     "h": 329
    },
@@ -890,8 +890,8 @@
   },
   "star_leviathan_attack_04_team": {
    "frame": {
-    "x": 2871,
-    "y": 2043,
+    "x": 1647,
+    "y": 1994,
     "w": 405,
     "h": 263
    },
@@ -914,8 +914,8 @@
   },
   "star_leviathan_attack_05": {
    "frame": {
-    "x": 2226,
-    "y": 1411,
+    "x": 1125,
+    "y": 1369,
     "w": 592,
     "h": 313
    },
@@ -938,8 +938,8 @@
   },
   "star_leviathan_attack_05_team": {
    "frame": {
-    "x": 1653,
-    "y": 2590,
+    "x": 1275,
+    "y": 2538,
     "w": 414,
     "h": 244
    },
@@ -962,7 +962,7 @@
   },
   "star_leviathan_attack_06": {
    "frame": {
-    "x": 546,
+    "x": 2,
     "y": 2,
     "w": 656,
     "h": 349
@@ -986,8 +986,8 @@
   },
   "star_leviathan_attack_06_team": {
    "frame": {
-    "x": 2872,
-    "y": 2848,
+    "x": 2,
+    "y": 3027,
     "w": 415,
     "h": 224
    },
@@ -1010,8 +1010,8 @@
   },
   "star_leviathan_attack_07": {
    "frame": {
-    "x": 963,
-    "y": 1731,
+    "x": 2,
+    "y": 1687,
     "w": 560,
     "h": 303
    },
@@ -1035,7 +1035,7 @@
   "star_leviathan_attack_07_team": {
    "frame": {
     "x": 430,
-    "y": 2848,
+    "y": 2790,
     "w": 412,
     "h": 232
    },
@@ -1058,8 +1058,8 @@
   },
   "star_leviathan_attack_08": {
    "frame": {
-    "x": 1115,
-    "y": 1080,
+    "x": 2,
+    "y": 1040,
     "w": 552,
     "h": 325
    },
@@ -1082,8 +1082,8 @@
   },
   "star_leviathan_attack_08_team": {
    "frame": {
-    "x": 2861,
-    "y": 2324,
+    "x": 2194,
+    "y": 2272,
     "w": 404,
     "h": 255
    },
@@ -1106,8 +1106,8 @@
   },
   "star_leviathan_attack_09": {
    "frame": {
-    "x": 2231,
-    "y": 743,
+    "x": 1677,
+    "y": 703,
     "w": 547,
     "h": 329
    },
@@ -1130,8 +1130,8 @@
   },
   "star_leviathan_attack_09_team": {
    "frame": {
-    "x": 408,
-    "y": 2324,
+    "x": 2,
+    "y": 2272,
     "w": 402,
     "h": 262
    },
@@ -1154,18 +1154,18 @@
   },
   "star_leviathan_hit_00": {
    "frame": {
-    "x": 2,
-    "y": 1080,
-    "w": 548,
-    "h": 327
+    "x": 1721,
+    "y": 1369,
+    "w": 583,
+    "h": 313
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 423,
-    "y": 466,
-    "w": 548,
-    "h": 327
+    "x": 410,
+    "y": 463,
+    "w": 583,
+    "h": 313
    },
    "sourceSize": {
     "w": 1340,
@@ -1178,18 +1178,18 @@
   },
   "star_leviathan_hit_00_team": {
    "frame": {
-    "x": 1629,
-    "y": 2324,
-    "w": 403,
-    "h": 256
+    "x": 428,
+    "y": 2538,
+    "w": 428,
+    "h": 246
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 415,
-    "y": 544,
-    "w": 403,
-    "h": 256
+    "x": 403,
+    "y": 536,
+    "w": 428,
+    "h": 246
    },
    "sourceSize": {
     "w": 1340,
@@ -1202,18 +1202,18 @@
   },
   "star_leviathan_hit_01": {
    "frame": {
-    "x": 1120,
-    "y": 1411,
-    "w": 546,
-    "h": 316
+    "x": 2806,
+    "y": 1040,
+    "w": 574,
+    "h": 315
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 415,
-    "y": 489,
-    "w": 546,
-    "h": 316
+    "x": 414,
+    "y": 466,
+    "w": 574,
+    "h": 315
    },
    "sourceSize": {
     "w": 1340,
@@ -1226,18 +1226,18 @@
   },
   "star_leviathan_hit_01_team": {
    "frame": {
-    "x": 422,
-    "y": 2590,
-    "w": 404,
-    "h": 254
+    "x": 2,
+    "y": 2538,
+    "w": 422,
+    "h": 248
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 408,
-    "y": 557,
-    "w": 404,
-    "h": 254
+    "x": 406,
+    "y": 539,
+    "w": 422,
+    "h": 248
    },
    "sourceSize": {
     "w": 1340,
@@ -1250,18 +1250,18 @@
   },
   "star_leviathan_hit_02": {
    "frame": {
-    "x": 2226,
-    "y": 1080,
-    "w": 549,
-    "h": 322
+    "x": 2,
+    "y": 1369,
+    "w": 563,
+    "h": 314
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 421,
-    "y": 465,
-    "w": 549,
-    "h": 322
+    "x": 420,
+    "y": 470,
+    "w": 563,
+    "h": 314
    },
    "sourceSize": {
     "w": 1340,
@@ -1274,18 +1274,18 @@
   },
   "star_leviathan_hit_02_team": {
    "frame": {
-    "x": 814,
-    "y": 2043,
-    "w": 403,
-    "h": 274
+    "x": 3018,
+    "y": 2272,
+    "w": 414,
+    "h": 251
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 413,
-    "y": 520,
-    "w": 403,
-    "h": 274
+    "x": 412,
+    "y": 540,
+    "w": 414,
+    "h": 251
    },
    "sourceSize": {
     "w": 1340,
@@ -1298,18 +1298,18 @@
   },
   "star_leviathan_hit_03": {
    "frame": {
-    "x": 2,
-    "y": 743,
-    "w": 552,
-    "h": 333
+    "x": 2784,
+    "y": 703,
+    "w": 553,
+    "h": 326
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 424,
-    "y": 445,
-    "w": 552,
-    "h": 333
+    "x": 427,
+    "y": 456,
+    "w": 553,
+    "h": 326
    },
    "sourceSize": {
     "w": 1340,
@@ -1322,18 +1322,18 @@
   },
   "star_leviathan_hit_03_team": {
    "frame": {
-    "x": 2459,
-    "y": 2043,
-    "w": 408,
-    "h": 263
+    "x": 2056,
+    "y": 1994,
+    "w": 407,
+    "h": 262
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 417,
-    "y": 522,
-    "w": 408,
-    "h": 263
+    "x": 419,
+    "y": 527,
+    "w": 407,
+    "h": 262
    },
    "sourceSize": {
     "w": 1340,
@@ -1346,17 +1346,17 @@
   },
   "star_leviathan_hit_04": {
    "frame": {
-    "x": 1109,
-    "y": 743,
-    "w": 546,
+    "x": 2,
+    "y": 703,
+    "w": 548,
     "h": 333
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 433,
-    "y": 447,
-    "w": 546,
+    "x": 431,
+    "y": 448,
+    "w": 548,
     "h": 333
    },
    "sourceSize": {
@@ -1370,17 +1370,17 @@
   },
   "star_leviathan_hit_04_team": {
    "frame": {
-    "x": 814,
-    "y": 2324,
-    "w": 402,
+    "x": 2467,
+    "y": 1994,
+    "w": 404,
     "h": 262
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 425,
-    "y": 525,
-    "w": 402,
+    "x": 423,
+    "y": 526,
+    "w": 404,
     "h": 262
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "star_leviathan_die_00": {
    "frame": {
-    "x": 2779,
-    "y": 1080,
+    "x": 553,
+    "y": 355,
     "w": 566,
-    "h": 316
+    "h": 343
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 421,
-    "y": 461,
+    "y": 434,
     "w": 566,
-    "h": 316
+    "h": 343
    },
    "sourceSize": {
     "w": 1340,
@@ -1418,18 +1418,18 @@
   },
   "star_leviathan_die_00_team": {
    "frame": {
-    "x": 2,
-    "y": 2590,
+    "x": 1380,
+    "y": 1687,
     "w": 416,
-    "h": 254
+    "h": 282
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 413,
-    "y": 529,
+    "y": 501,
     "w": 416,
-    "h": 254
+    "h": 282
    },
    "sourceSize": {
     "w": 1340,
@@ -1442,18 +1442,18 @@
   },
   "star_leviathan_die_01": {
    "frame": {
-    "x": 2,
-    "y": 2,
+    "x": 408,
+    "y": 2272,
     "w": 540,
-    "h": 389
+    "h": 258
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 432,
-    "y": 390,
+    "y": 521,
     "w": 540,
-    "h": 389
+    "h": 258
    },
    "sourceSize": {
     "w": 1340,
@@ -1466,18 +1466,18 @@
   },
   "star_leviathan_die_01_team": {
    "frame": {
-    "x": 2822,
-    "y": 1411,
+    "x": 1693,
+    "y": 2538,
     "w": 395,
-    "h": 313
+    "h": 242
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 426,
-    "y": 473,
+    "y": 544,
     "w": 395,
-    "h": 313
+    "h": 242
    },
    "sourceSize": {
     "w": 1340,
@@ -1490,18 +1490,18 @@
   },
   "star_leviathan_die_02": {
    "frame": {
-    "x": 2071,
-    "y": 2590,
-    "w": 563,
-    "h": 236
+    "x": 2092,
+    "y": 2538,
+    "w": 562,
+    "h": 237
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 410,
-    "y": 581,
-    "w": 563,
-    "h": 236
+    "x": 411,
+    "y": 545,
+    "w": 562,
+    "h": 237
    },
    "sourceSize": {
     "w": 1340,
@@ -1514,8 +1514,8 @@
   },
   "star_leviathan_die_02_team": {
    "frame": {
-    "x": 1619,
-    "y": 3084,
+    "x": 1424,
+    "y": 3027,
     "w": 412,
     "h": 219
    },
@@ -1523,7 +1523,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 403,
-    "y": 605,
+    "y": 570,
     "w": 412,
     "h": 219
    },
@@ -1538,18 +1538,18 @@
   },
   "star_leviathan_die_03": {
    "frame": {
-    "x": 583,
-    "y": 3084,
+    "x": 1413,
+    "y": 2790,
     "w": 611,
-    "h": 221
+    "h": 229
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 379,
-    "y": 631,
+    "y": 587,
     "w": 611,
-    "h": 221
+    "h": 229
    },
    "sourceSize": {
     "w": 1340,
@@ -1562,17 +1562,17 @@
   },
   "star_leviathan_die_03_team": {
    "frame": {
-    "x": 1995,
-    "y": 2848,
-    "w": 447,
+    "x": 2610,
+    "y": 2790,
+    "w": 448,
     "h": 228
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 373,
-    "y": 630,
-    "w": 447,
+    "x": 372,
+    "y": 586,
+    "w": 448,
     "h": 228
    },
    "sourceSize": {
@@ -1587,7 +1587,7 @@
   "star_leviathan_die_04": {
    "frame": {
     "x": 846,
-    "y": 2848,
+    "y": 2790,
     "w": 563,
     "h": 230
    },
@@ -1595,7 +1595,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 406,
-    "y": 641,
+    "y": 588,
     "w": 563,
     "h": 230
    },
@@ -1610,8 +1610,8 @@
   },
   "star_leviathan_die_04_team": {
    "frame": {
-    "x": 2638,
-    "y": 2590,
+    "x": 2658,
+    "y": 2538,
     "w": 412,
     "h": 235
    },
@@ -1619,7 +1619,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 399,
-    "y": 641,
+    "y": 588,
     "w": 412,
     "h": 235
    },
@@ -1634,8 +1634,8 @@
   },
   "star_leviathan_die_05": {
    "frame": {
-    "x": 1413,
-    "y": 2848,
+    "x": 2028,
+    "y": 2790,
     "w": 578,
     "h": 228
    },
@@ -1643,7 +1643,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 397,
-    "y": 641,
+    "y": 590,
     "w": 578,
     "h": 228
    },
@@ -1659,17 +1659,17 @@
   "star_leviathan_die_05_team": {
    "frame": {
     "x": 2,
-    "y": 2848,
+    "y": 2790,
     "w": 424,
-    "h": 232
+    "h": 233
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 390,
-    "y": 642,
+    "y": 590,
     "w": 424,
-    "h": 232
+    "h": 233
    },
    "sourceSize": {
     "w": 1340,
@@ -1682,8 +1682,8 @@
   },
   "star_leviathan_die_06": {
    "frame": {
-    "x": 2,
-    "y": 3084,
+    "x": 421,
+    "y": 3027,
     "w": 577,
     "h": 222
    },
@@ -1691,7 +1691,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 397,
-    "y": 644,
+    "y": 595,
     "w": 577,
     "h": 222
    },
@@ -1706,8 +1706,8 @@
   },
   "star_leviathan_die_06_team": {
    "frame": {
-    "x": 2446,
-    "y": 2848,
+    "x": 3062,
+    "y": 2790,
     "w": 422,
     "h": 228
    },
@@ -1715,7 +1715,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 391,
-    "y": 643,
+    "y": 594,
     "w": 422,
     "h": 228
    },
@@ -1730,8 +1730,8 @@
   },
   "star_leviathan_die_07": {
    "frame": {
-    "x": 2035,
-    "y": 3084,
+    "x": 1840,
+    "y": 3027,
     "w": 569,
     "h": 215
    },
@@ -1739,7 +1739,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 402,
-    "y": 647,
+    "y": 601,
     "w": 569,
     "h": 215
    },
@@ -1754,18 +1754,18 @@
   },
   "star_leviathan_die_07_team": {
    "frame": {
-    "x": 1198,
-    "y": 3084,
-    "w": 417,
-    "h": 221
+    "x": 1002,
+    "y": 3027,
+    "w": 418,
+    "h": 220
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 395,
-    "y": 646,
-    "w": 417,
-    "h": 221
+    "y": 600,
+    "w": 418,
+    "h": 220
    },
    "sourceSize": {
     "w": 1340,
@@ -1782,17 +1782,23 @@
    "star_leviathan_idle_00",
    "star_leviathan_idle_01",
    "star_leviathan_idle_02",
+   "star_leviathan_idle_01",
+   "star_leviathan_idle_00",
    "star_leviathan_idle_03",
    "star_leviathan_idle_04",
-   "star_leviathan_idle_05"
+   "star_leviathan_idle_05",
+   "star_leviathan_idle_03"
   ],
   "idle_team": [
    "star_leviathan_idle_00_team",
    "star_leviathan_idle_01_team",
    "star_leviathan_idle_02_team",
+   "star_leviathan_idle_01_team",
+   "star_leviathan_idle_00_team",
    "star_leviathan_idle_03_team",
    "star_leviathan_idle_04_team",
-   "star_leviathan_idle_05_team"
+   "star_leviathan_idle_05_team",
+   "star_leviathan_idle_03_team"
   ],
   "walk": [
    "star_leviathan_walk_00",
@@ -1890,14 +1896,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 3584,
-   "h": 3308
+   "h": 3256
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.star_leviathan",
    "name": "Star Leviathan",
    "heightLu": 172,
-   "widthLu": 269.3,
+   "widthLu": 267.3,
    "pxPerLu": 2.05,
    "feetPx": [
     752,
@@ -1924,44 +1930,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      592,
+      402,
+      729,
+      507,
+      571,
+      402,
+      666,
+      381,
+      529
      ],
-     "durationMs": 900,
+     "durationMs": 4779,
+     "timing": "idle.large",
+     "tempo": 1.057,
      "anchorsLu": {
       "muzzle": [
        [
-        99.8,
-        62.1
+        99.9,
+        59.1
        ],
        [
-        99.9,
-        62.5
+        100.6,
+        58.6
        ],
        [
-        99.9,
+        100.9,
+        61.9
+       ],
+       [
+        99.1,
         60.7
        ],
        [
-        99.9,
-        58.5
+        98.9,
+        65.0
        ],
        [
-        99.8,
-        58.2
-       ],
-       [
-        99.8,
-        60.0
+        99.0,
+        59.5
        ]
       ]
      }
@@ -2132,34 +2146,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      56,
+      102,
+      112,
+      112,
+      127
      ],
-     "durationMs": 310,
+     "durationMs": 509,
+     "timing": "hit.heavy",
+     "tempo": 1.018,
      "anchorsLu": {
       "muzzle": [
        [
-        94.9,
-        64.5
+        105.7,
+        61.4
        ],
        [
-        90.7,
-        65.2
+        103.0,
+        64.1
        ],
        [
-        94.6,
-        50.5
-       ],
-       [
-        98.5,
+        100.7,
         65.4
        ],
        [
-        99.9,
-        60.3
+        100.0,
+        62.4
+       ],
+       [
+        99.7,
+        60.7
        ]
       ]
      }
@@ -2199,12 +2215,12 @@
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 290,
        "offsetLu": [
         0,
-        61.9
+        17.2
        ],
-       "scale": 3.366
+       "scale": 3.341
       },
       {
        "id": "fx.ko_stars",
@@ -2214,10 +2230,12 @@
         94.6
        ],
        "loops": 2,
-       "scale": 1.835
+       "scale": 1.828
       }
      ],
      "hideUnitAtMs": 990,
+     "contactStep": 4,
+     "groundAtMs": 290,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2230,27 +2248,27 @@
        ],
        [
         95.6,
-        41.5
+        58.8
        ],
        [
         101.7,
-        31.9
+        53.3
        ],
        [
         90.5,
-        26.6
+        52.6
        ],
        [
         93.3,
-        27.1
+        52.2
        ],
        [
         93.1,
-        27.2
+        51.3
        ],
        [
         91.8,
-        27.3
+        49.9
        ]
       ]
      }

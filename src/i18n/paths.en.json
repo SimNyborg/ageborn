@@ -137,6 +137,9 @@
       "refitting": "Refitting",
       "maxed": "Fully ranked",
       "cardRank": "{cls} rank {n} of 3"
+    },
+    "hint": {
+      "fallBack": "Outnumbered? Fall back and fight under your turrets."
     }
   }
 }

@@ -163,6 +163,15 @@
   align-items: center;
   gap: 4px;
 }
+.prof-tier__name svg {
+  flex: none;
+  color: var(--ui-text-2);
+}
+/* a fixed figure column, so every bar ends at the same x (P3a r2 nit 1) */
+.prof-tier__wl {
+  min-width: 64px;
+  text-align: right;
+}
 /* Review round 1: the history panel runs the column's height, so an empty list ("No matches yet") is not a short box */
 .prof-history {
   align-self: stretch;
@@ -178,7 +187,7 @@
     border-radius: var(--ui-r-md);
     background: var(--ui-surface-1);
     box-shadow: inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
-    animation: ui-enter 300ms var(--ui-ease-out) both;
+    animation: ui-enter var(--ui-dur-medium) var(--ui-ease-out) both;
   }
 }
 .prof-history .ui-panel__body {
@@ -189,6 +198,7 @@
   overflow: auto;
 }
 .prof-matches {
+  container: prof-matches / inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -200,7 +210,7 @@
   border-radius: 14px;
   background: rgba(6, 8, 12, 0.45);
 }
-/* Item 61: a playable row is one button that opens its replay, a chevron at its end; it lifts on hover and dips on
+/* Item 61: a playable row is one button that opens its replay, a Replay pill at its end; it lifts on hover and dips on
    press like the game's other tiles. A row from an older build is the same layout, not a button. */
 .prof-match__btn {
   display: flex;
@@ -222,16 +232,22 @@ button.prof-match__btn {
     background-color var(--ui-dur-small-out) var(--ui-ease-out),
     transform var(--ui-dur-small-out) var(--ui-ease-out);
 }
+/* "Replay" with a play glyph at the row's end, in the shared pill (item 61): the row opens its replay */
 .prof-match__go {
-  display: grid;
+  display: flex;
   flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+  align-items: center;
   color: var(--ui-text-2);
   transition:
     transform var(--ui-dur-small-out) var(--ui-ease-out),
     color var(--ui-dur-small-out) var(--ui-ease-out);
+}
+/* A narrow list (a phone; 353 px at 844x390, 270 at 667x375) keeps the opponent's name whole: the pill shows its play
+   glyph alone, and the row's label still says it opens the replay. */
+@container prof-matches (max-width: 420px) {
+  .prof-match__go .ui-pill > :not(.ui-pill__icon) {
+    display: none;
+  }
 }
 @media (hover: hover) {
   button.prof-match__btn:hover {

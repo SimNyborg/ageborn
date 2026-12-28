@@ -32,6 +32,7 @@ import { totalKills, type MatchSummary } from './lib/metrics';
 import { agesOf, allCardTests, baselinePlan, cardTest, clonePlan, unitsOfAge, type CardTest, type Plan } from './lib/plans';
 import { powerRows, powerSummary, type PowerRow, type PowerSummary } from './lib/powerMetrics';
 import { runJobs, type RunOutcome } from './lib/runner';
+import { hasMintContent, withMintPlan } from './lib/mint';
 import { referenceContent, signatureDrop } from './lib/signatures';
 import { contentVariant, todayTwin } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
@@ -110,7 +111,20 @@ export interface BalanceOptions {
    * be a mirror). Not with `variant`.
    */
   todaySelf?: boolean;
+  /**
+   * The Mint option (ECON-MEASURE): every bot plan carries its age's Mint in the Fort slot, so tier III and up build it
+   * under the AI's own rules (queue item 42 A4). Unset: on exactly when the content holds Mints (`--mint`), so a Mint run
+   * fields the Mint and any other run plays as before; `false` plays the Mint content with empty Fort slots (the plans
+   * of before). The live rows (G1) keep their plain plans: the reference content has no Mint.
+   */
+  mint?: boolean;
   onProgress?: (done: number, total: number) => void;
+}
+
+/** Whether a balance run fields the Mint (see {@link BalanceOptions.mint}). */
+export function balanceMint(o: Pick<BalanceOptions, 'mint'>, content: CompiledContent): boolean {
+  if (o.mint === true && !hasMintContent(content)) throw new Error('balance: the Mint option needs the Mint content (--mint)');
+  return o.mint ?? hasMintContent(content);
 }
 
 /** A2.14 run sizes: full 2,000 matches per card (±3), smoke 400 (±6). */
@@ -285,7 +299,21 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
       }
     }
   }
-  return jobs;
+  return balanceMint(o, content) ? withMintJobs(content, jobs) : jobs;
+}
+
+/** The Mint option: every plan of every job but the live rows with its ages' Mints in the Fort slot (one copy per plan). */
+function withMintJobs(content: CompiledContent, jobs: MatchJob[]): MatchJob[] {
+  const minted = new Map<Plan, Plan>();
+  const mint = (p: Plan): Plan => {
+    let m = minted.get(p);
+    if (!m) {
+      m = withMintPlan(content, p);
+      minted.set(p, m);
+    }
+    return m;
+  };
+  return jobs.map((j) => (j.variant === 'live' ? j : { ...j, plans: [mint(j.plans[0]), mint(j.plans[1])] }));
 }
 
 export interface MirrorStats {
@@ -807,6 +835,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
     contentHash: content.hash,
     ...(o.variant ? { variant: o.variant } : {}),
     ...(o.todaySelf === true ? { todaySelf: true } : {}),
+    ...(balanceMint(o, content) ? { mintPlans: true } : hasMintContent(content) ? { mintPlans: false } : {}),
   };
   const rep = startReport<BalanceData>('balance', 'Ageborn balance matrix (DESIGN A2.14)', params);
   const jobs = balanceJobs(content, o, tests);

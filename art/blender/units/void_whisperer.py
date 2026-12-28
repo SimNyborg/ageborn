@@ -9,14 +9,15 @@ floats at its chest. Enemies near it are slowed (the game draws the faint dread 
 its foes."
 
 Animation (ANIM_SPEC G2 slow procession at card 60 x 1.25 = 75 lu/s, appendix B support):
-  idle      hovers on soft knees, the ribbons drift, the orb circles, the eyes narrow and widen
+  idle      item 57 C4: two uneven breaths on soft knees, the ribbons trail, the orb circles
   walk      walk v3 brisk procession with a sway, the hem kicking, the ribbons trailing
   attack    WHISPER: cups both hands at the faceplate and leans in (the held extreme), then leans forward and a
             violet ripple rolls out of the hands (a ring smear)
   attack_b  VOID PUSH: arms flung wide and high, rising on the toes (the held extreme), then both palms drive
             down and forward with a ripple
-  hit       light: the head snaps back, the ribbons whip, eyes > <
-  die       D3 dizzy sit: spins, sits down hard, spiral eyes, the orb fades
+  hit       item 57 C3 (light table): the head snaps back, the ribbons whip, eyes > <
+  die       item 57 C1 (deaths_v3 d1.reel): spun round toward the viewer, the knees go, she topples onto her
+            side, the orb gutters out, X eyes
 
 W4 (the detail standard): the robe's pleats (team-dark), the void mantle's and the ribbons' folds, the hood's folds,
 the pads' ridges, the legs' creases and seams; energy damage spots (a torn robe and hood, motes off the orb). No
@@ -31,6 +32,8 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -196,12 +199,13 @@ STANCE = merge(arms((6.0, 25.0), (4.0, 24.0)), {"torso": {"r": -1.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the ribbons trailing a beat late and the orb circling on its own
+    # beat; on the second breath the eyes narrow and widen
     def extra(ctx):
-        return {"tend0": {"r": 6 * ctx["lag"]}, "tend1": {"r": -5 * ctx["lag"]}, "orb": {"z": 1.2 * ctx["c"], "x": 1.0 * ctx["lag"]},
-                "head": {"r": 3.0 * math.sin(4 * math.pi * f / 6)}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.2, chest=0.035, extra=extra)
-    pose = merge(pose, KF.glyph(["eyes", "g_squint", "g_blink", "g_wide", "eyes", "eyes"][f]))
-    return KI.ground_feet(RIG, pose, LEGS)
+        return {"tend0": {"r": 6 * ctx["lag"]}, "tend1": {"r": -5 * ctx["lag"]},
+                "orb": {"z": -1.2 * ctx["c"], "x": 1.0 * ctx["sh"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.2, chest=0.035, extra=extra)
+    return merge(pose, KF.glyph(["eyes", "g_blink", "eyes", "g_squint", "g_wide", "eyes"][f]))
 
 
 SPEED = 75.0
@@ -276,27 +280,42 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: the head snaps back, the ribbons whip and the orb is knocked back a beat behind
     def recoil(a):
-        return {"arm_r": {"r": 14 * a}, "arm_l": {"r": 18 * a}, "head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "tend0": {"r": 20 * a}, "tend1": {"r": 16 * a}, "orb": {"x": -3 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=KF.glyph("g_hurt"), face_back=KF.glyph("g_angry") if k == 2 else None)
+        return {"tend0": {"r": 20 * a}, "tend1": {"r": 16 * a}, "orb": {"x": -3 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): deaths_v3 "d1.reel", the age's spin. The blow spins her round toward the viewer (at most 30 degrees a
+# step), the ribbons fly out, her knees go in a held sway and she topples over onto her side; the orb gutters out
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_DZ = [0.1, 1.0, 4.8, 7.4, 10.8, 10.1, 5.0, 5.3]      # settles each pose on the ground (measured)
 
 
 def _die(k):
-    def extra(k, t):
-        return {"hem": {"sz": 1.0 - 0.6 * t, "sx": 1.0 + 0.15 * t, "r": -20 * t}, "tend0": {"r": -30 * t},
-                "tend1": {"r": -26 * t}, "orb": {"s": max(0.05, 1.0 - t), "z": -6 * t}}
-    return CW.die_d3(k, STANCE, extra=extra, height=HEIGHT_LU)
+    def extra(kk, ctx):
+        t = min(1.0, max(ctx["sit"], ctx["knees"]))
+        return {"body": {"z": DIE_DZ[kk]}, "hem": {"sz": 1.0 - 0.45 * t, "sx": 1.0 + 0.12 * t},
+                "tend0": {"r": 30 * ctx["flail"] - 20 * t}, "tend1": {"r": -26 * ctx["flail"] - 16 * t},
+                "orb": {"s": [1.0, 1.1, 0.9, 0.7, 0.5, 0.3, 0.12, 0.05][kk], "z": -4.0 * t}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    face=KF.death_face)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.0, seed=95, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=900, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.5))

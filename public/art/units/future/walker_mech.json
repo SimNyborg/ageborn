@@ -1684,15 +1684,15 @@
    "frame": {
     "x": 1167,
     "y": 655,
-    "w": 132,
+    "w": 113,
     "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
+    "x": 109,
     "y": 147,
-    "w": 132,
+    "w": 113,
     "h": 108
    },
    "sourceSize": {
@@ -1706,7 +1706,7 @@
   },
   "walker_mech_die_04_team": {
    "frame": {
-    "x": 1398,
+    "x": 1379,
     "y": 655,
     "w": 86,
     "h": 99
@@ -1754,7 +1754,7 @@
   },
   "walker_mech_die_05_team": {
    "frame": {
-    "x": 1303,
+    "x": 1284,
     "y": 655,
     "w": 91,
     "h": 102

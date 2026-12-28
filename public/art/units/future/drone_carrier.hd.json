@@ -2,18 +2,18 @@
  "frames": {
   "drone_carrier_idle_00": {
    "frame": {
-    "x": 2,
-    "y": 778,
-    "w": 343,
-    "h": 381
+    "x": 705,
+    "y": 1154,
+    "w": 345,
+    "h": 375
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 317,
-    "y": 290,
-    "w": 343,
-    "h": 381
+    "y": 296,
+    "w": 345,
+    "h": 375
    },
    "sourceSize": {
     "w": 884,
@@ -26,18 +26,18 @@
   },
   "drone_carrier_idle_00_team": {
    "frame": {
-    "x": 2396,
-    "y": 297,
-    "w": 262,
-    "h": 290
+    "x": 1337,
+    "y": 2192,
+    "w": 265,
+    "h": 287
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 350,
-    "y": 309,
-    "w": 262,
-    "h": 290
+    "x": 348,
+    "y": 314,
+    "w": 265,
+    "h": 287
    },
    "sourceSize": {
     "w": 884,
@@ -50,18 +50,18 @@
   },
   "drone_carrier_idle_01": {
    "frame": {
-    "x": 1426,
-    "y": 383,
-    "w": 350,
-    "h": 377
+    "x": 724,
+    "y": 390,
+    "w": 344,
+    "h": 378
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 312,
-    "y": 294,
-    "w": 350,
-    "h": 377
+    "x": 317,
+    "y": 293,
+    "w": 344,
+    "h": 378
    },
    "sourceSize": {
     "w": 884,
@@ -74,17 +74,17 @@
   },
   "drone_carrier_idle_01_team": {
    "frame": {
-    "x": 2730,
-    "y": 2,
-    "w": 265,
+    "x": 1344,
+    "y": 1899,
+    "w": 264,
     "h": 288
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 348,
-    "y": 313,
-    "w": 265,
+    "x": 349,
+    "y": 312,
+    "w": 264,
     "h": 288
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "drone_carrier_idle_02": {
    "frame": {
-    "x": 1431,
-    "y": 1145,
-    "w": 345,
-    "h": 377
+    "x": 1065,
+    "y": 2,
+    "w": 342,
+    "h": 381
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 317,
-    "y": 294,
-    "w": 345,
-    "h": 377
+    "y": 290,
+    "w": 342,
+    "h": 381
    },
    "sourceSize": {
     "w": 884,
@@ -122,56 +122,8 @@
   },
   "drone_carrier_idle_02_team": {
    "frame": {
-    "x": 2392,
-    "y": 968,
-    "w": 265,
-    "h": 289
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 348,
-    "y": 312,
-    "w": 265,
-    "h": 289
-   },
-   "sourceSize": {
-    "w": 884,
-    "h": 728
-   },
-   "anchor": {
-    "x": 0.54751,
-    "y": 0.87912
-   }
-  },
-  "drone_carrier_idle_03": {
-   "frame": {
-    "x": 2,
-    "y": 1163,
-    "w": 343,
-    "h": 381
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 317,
-    "y": 290,
-    "w": 343,
-    "h": 381
-   },
-   "sourceSize": {
-    "w": 884,
-    "h": 728
-   },
-   "anchor": {
-    "x": 0.54751,
-    "y": 0.87912
-   }
-  },
-  "drone_carrier_idle_03_team": {
-   "frame": {
-    "x": 2464,
-    "y": 2,
+    "x": 1763,
+    "y": 1535,
     "w": 262,
     "h": 290
    },
@@ -192,20 +144,68 @@
     "y": 0.87912
    }
   },
-  "drone_carrier_idle_04": {
+  "drone_carrier_idle_03": {
    "frame": {
-    "x": 1456,
-    "y": 2,
-    "w": 349,
-    "h": 377
+    "x": 1072,
+    "y": 390,
+    "w": 344,
+    "h": 378
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 312,
-    "y": 294,
-    "w": 349,
-    "h": 377
+    "x": 317,
+    "y": 293,
+    "w": 344,
+    "h": 378
+   },
+   "sourceSize": {
+    "w": 884,
+    "h": 728
+   },
+   "anchor": {
+    "x": 0.54751,
+    "y": 0.87912
+   }
+  },
+  "drone_carrier_idle_03_team": {
+   "frame": {
+    "x": 1612,
+    "y": 1899,
+    "w": 264,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 349,
+    "y": 312,
+    "w": 264,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 884,
+    "h": 728
+   },
+   "anchor": {
+    "x": 0.54751,
+    "y": 0.87912
+   }
+  },
+  "drone_carrier_idle_04": {
+   "frame": {
+    "x": 714,
+    "y": 2,
+    "w": 347,
+    "h": 381
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 313,
+    "y": 290,
+    "w": 347,
+    "h": 381
    },
    "sourceSize": {
     "w": 884,
@@ -218,18 +218,18 @@
   },
   "drone_carrier_idle_04_team": {
    "frame": {
-    "x": 2140,
-    "y": 1658,
-    "w": 265,
-    "h": 288
+    "x": 2029,
+    "y": 1535,
+    "w": 262,
+    "h": 290
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 348,
-    "y": 313,
-    "w": 265,
-    "h": 288
+    "x": 350,
+    "y": 309,
+    "w": 262,
+    "h": 290
    },
    "sourceSize": {
     "w": 884,
@@ -242,17 +242,17 @@
   },
   "drone_carrier_idle_05": {
    "frame": {
-    "x": 1457,
-    "y": 764,
-    "w": 344,
+    "x": 2,
+    "y": 1154,
+    "w": 350,
     "h": 377
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 317,
+    "x": 312,
     "y": 294,
-    "w": 344,
+    "w": 350,
     "h": 377
    },
    "sourceSize": {
@@ -266,18 +266,18 @@
   },
   "drone_carrier_idle_05_team": {
    "frame": {
-    "x": 2414,
-    "y": 591,
-    "w": 265,
-    "h": 289
+    "x": 1880,
+    "y": 1899,
+    "w": 264,
+    "h": 288
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 348,
-    "y": 312,
-    "w": 265,
-    "h": 289
+    "x": 349,
+    "y": 313,
+    "w": 264,
+    "h": 288
    },
    "sourceSize": {
     "w": 884,
@@ -314,8 +314,8 @@
   },
   "drone_carrier_walk_00_team": {
    "frame": {
-    "x": 2200,
-    "y": 2,
+    "x": 964,
+    "y": 1535,
     "w": 260,
     "h": 291
    },
@@ -338,8 +338,8 @@
   },
   "drone_carrier_walk_01": {
    "frame": {
-    "x": 1054,
-    "y": 383,
+    "x": 1794,
+    "y": 772,
     "w": 368,
     "h": 377
    },
@@ -362,8 +362,8 @@
   },
   "drone_carrier_walk_01_team": {
    "frame": {
-    "x": 2677,
-    "y": 1468,
+    "x": 1878,
+    "y": 2192,
     "w": 266,
     "h": 286
    },
@@ -386,8 +386,8 @@
   },
   "drone_carrier_walk_02": {
    "frame": {
-    "x": 1750,
-    "y": 1526,
+    "x": 1445,
+    "y": 1154,
     "w": 386,
     "h": 372
    },
@@ -410,8 +410,8 @@
   },
   "drone_carrier_walk_02_team": {
    "frame": {
-    "x": 3207,
-    "y": 876,
+    "x": 2,
+    "y": 2484,
     "w": 272,
     "h": 283
    },
@@ -434,8 +434,8 @@
   },
   "drone_carrier_walk_03": {
    "frame": {
-    "x": 1054,
-    "y": 2,
+    "x": 1392,
+    "y": 772,
     "w": 398,
     "h": 377
    },
@@ -458,8 +458,8 @@
   },
   "drone_carrier_walk_03_team": {
    "frame": {
-    "x": 2952,
-    "y": 586,
+    "x": 1606,
+    "y": 2192,
     "w": 268,
     "h": 286
    },
@@ -482,8 +482,8 @@
   },
   "drone_carrier_walk_04": {
    "frame": {
-    "x": 2,
-    "y": 390,
+    "x": 358,
+    "y": 2,
     "w": 352,
     "h": 384
    },
@@ -506,8 +506,8 @@
   },
   "drone_carrier_walk_04_team": {
    "frame": {
-    "x": 2131,
-    "y": 379,
+    "x": 699,
+    "y": 1535,
     "w": 261,
     "h": 291
    },
@@ -530,8 +530,8 @@
   },
   "drone_carrier_walk_05": {
    "frame": {
-    "x": 683,
-    "y": 1542,
+    "x": 2,
+    "y": 390,
     "w": 369,
     "h": 378
    },
@@ -554,8 +554,8 @@
   },
   "drone_carrier_walk_05_team": {
    "frame": {
-    "x": 2128,
-    "y": 1069,
+    "x": 1228,
+    "y": 1535,
     "w": 260,
     "h": 291
    },
@@ -578,8 +578,8 @@
   },
   "drone_carrier_walk_06": {
    "frame": {
-    "x": 1809,
-    "y": 2,
+    "x": 1054,
+    "y": 1154,
     "w": 387,
     "h": 373
    },
@@ -602,8 +602,8 @@
   },
   "drone_carrier_walk_06_team": {
    "frame": {
-    "x": 2676,
-    "y": 1845,
+    "x": 805,
+    "y": 2192,
     "w": 262,
     "h": 288
    },
@@ -626,8 +626,8 @@
   },
   "drone_carrier_walk_07": {
    "frame": {
-    "x": 349,
-    "y": 778,
+    "x": 1753,
+    "y": 2,
     "w": 399,
     "h": 378
    },
@@ -650,8 +650,8 @@
   },
   "drone_carrier_walk_07_team": {
    "frame": {
-    "x": 2140,
-    "y": 1364,
+    "x": 2295,
+    "y": 1535,
     "w": 261,
     "h": 290
    },
@@ -674,8 +674,8 @@
   },
   "drone_carrier_attack_00": {
    "frame": {
-    "x": 1056,
-    "y": 1542,
+    "x": 1420,
+    "y": 390,
     "w": 344,
     "h": 378
    },
@@ -698,8 +698,8 @@
   },
   "drone_carrier_attack_00_team": {
    "frame": {
-    "x": 2999,
-    "y": 2,
+    "x": 2148,
+    "y": 1899,
     "w": 264,
     "h": 288
    },
@@ -722,8 +722,8 @@
   },
   "drone_carrier_attack_01": {
    "frame": {
-    "x": 752,
-    "y": 766,
+    "x": 698,
+    "y": 772,
     "w": 343,
     "h": 378
    },
@@ -746,8 +746,8 @@
   },
   "drone_carrier_attack_01_team": {
    "frame": {
-    "x": 3267,
-    "y": 2,
+    "x": 2,
+    "y": 2192,
     "w": 264,
     "h": 288
    },
@@ -770,8 +770,8 @@
   },
   "drone_carrier_attack_02": {
    "frame": {
-    "x": 358,
-    "y": 2,
+    "x": 1768,
+    "y": 390,
     "w": 344,
     "h": 378
    },
@@ -794,8 +794,8 @@
   },
   "drone_carrier_attack_02_team": {
    "frame": {
-    "x": 3197,
-    "y": 294,
+    "x": 270,
+    "y": 2192,
     "w": 264,
     "h": 288
    },
@@ -818,8 +818,8 @@
   },
   "drone_carrier_attack_03": {
    "frame": {
-    "x": 358,
-    "y": 384,
+    "x": 2116,
+    "y": 390,
     "w": 344,
     "h": 378
    },
@@ -842,8 +842,8 @@
   },
   "drone_carrier_attack_03_team": {
    "frame": {
-    "x": 2409,
-    "y": 1845,
+    "x": 538,
+    "y": 2192,
     "w": 263,
     "h": 288
    },
@@ -866,8 +866,8 @@
   },
   "drone_carrier_attack_04": {
    "frame": {
-    "x": 349,
-    "y": 1160,
+    "x": 2156,
+    "y": 2,
     "w": 382,
     "h": 378
    },
@@ -890,8 +890,8 @@
   },
   "drone_carrier_attack_04_team": {
    "frame": {
-    "x": 2662,
-    "y": 296,
+    "x": 2,
+    "y": 1899,
     "w": 262,
     "h": 289
    },
@@ -914,8 +914,8 @@
   },
   "drone_carrier_attack_05": {
    "frame": {
-    "x": 341,
-    "y": 1548,
+    "x": 1411,
+    "y": 2,
     "w": 338,
     "h": 379
    },
@@ -938,8 +938,8 @@
   },
   "drone_carrier_attack_05_team": {
    "frame": {
-    "x": 2405,
-    "y": 1261,
+    "x": 268,
+    "y": 1899,
     "w": 265,
     "h": 288
    },
@@ -962,8 +962,8 @@
   },
   "drone_carrier_attack_06": {
    "frame": {
-    "x": 1084,
-    "y": 1148,
+    "x": 1045,
+    "y": 772,
     "w": 343,
     "h": 378
    },
@@ -986,8 +986,8 @@
   },
   "drone_carrier_attack_06_team": {
    "frame": {
-    "x": 2661,
-    "y": 884,
+    "x": 537,
+    "y": 1899,
     "w": 265,
     "h": 288
    },
@@ -1010,8 +1010,8 @@
   },
   "drone_carrier_attack_07": {
    "frame": {
-    "x": 706,
-    "y": 2,
+    "x": 2,
+    "y": 772,
     "w": 344,
     "h": 378
    },
@@ -1034,8 +1034,8 @@
   },
   "drone_carrier_attack_07_team": {
    "frame": {
-    "x": 2683,
-    "y": 589,
+    "x": 806,
+    "y": 1899,
     "w": 265,
     "h": 288
    },
@@ -1058,18 +1058,18 @@
   },
   "drone_carrier_hit_00": {
    "frame": {
-    "x": 1780,
-    "y": 1145,
-    "w": 344,
-    "h": 370
+    "x": 2,
+    "y": 1535,
+    "w": 355,
+    "h": 360
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 314,
-    "y": 300,
-    "w": 344,
-    "h": 370
+    "x": 316,
+    "y": 311,
+    "w": 355,
+    "h": 360
    },
    "sourceSize": {
     "w": 884,
@@ -1082,18 +1082,18 @@
   },
   "drone_carrier_hit_00_team": {
    "frame": {
-    "x": 3224,
-    "y": 586,
-    "w": 277,
-    "h": 276
+    "x": 1184,
+    "y": 2484,
+    "w": 280,
+    "h": 271
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 335,
-    "y": 320,
-    "w": 277,
-    "h": 276
+    "x": 340,
+    "y": 329,
+    "w": 280,
+    "h": 271
    },
    "sourceSize": {
     "w": 884,
@@ -1106,18 +1106,18 @@
   },
   "drone_carrier_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 1548,
-    "w": 335,
-    "h": 381
+    "x": 2184,
+    "y": 1154,
+    "w": 349,
+    "h": 365
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 313,
-    "y": 289,
-    "w": 335,
-    "h": 381
+    "x": 315,
+    "y": 306,
+    "w": 349,
+    "h": 365
    },
    "sourceSize": {
     "w": 884,
@@ -1130,18 +1130,18 @@
   },
   "drone_carrier_hit_01_team": {
    "frame": {
-    "x": 2930,
-    "y": 881,
-    "w": 273,
-    "h": 286
+    "x": 562,
+    "y": 2484,
+    "w": 280,
+    "h": 274
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 333,
-    "y": 309,
-    "w": 273,
-    "h": 286
+    "x": 336,
+    "y": 324,
+    "w": 280,
+    "h": 274
    },
    "sourceSize": {
     "w": 884,
@@ -1154,18 +1154,18 @@
   },
   "drone_carrier_hit_02": {
    "frame": {
-    "x": 1404,
-    "y": 1530,
-    "w": 342,
-    "h": 378
+    "x": 1835,
+    "y": 1154,
+    "w": 345,
+    "h": 369
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 315,
-    "y": 293,
-    "w": 342,
-    "h": 378
+    "x": 314,
+    "y": 301,
+    "w": 345,
+    "h": 369
    },
    "sourceSize": {
     "w": 884,
@@ -1178,18 +1178,18 @@
   },
   "drone_carrier_hit_02_team": {
    "frame": {
-    "x": 2938,
-    "y": 1171,
-    "w": 272,
-    "h": 284
+    "x": 278,
+    "y": 2484,
+    "w": 280,
+    "h": 277
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 338,
-    "y": 313,
-    "w": 272,
-    "h": 284
+    "x": 333,
+    "y": 320,
+    "w": 280,
+    "h": 277
    },
    "sourceSize": {
     "w": 884,
@@ -1202,17 +1202,17 @@
   },
   "drone_carrier_hit_03": {
    "frame": {
-    "x": 1780,
-    "y": 383,
-    "w": 347,
+    "x": 356,
+    "y": 1154,
+    "w": 345,
     "h": 376
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 317,
+    "x": 315,
     "y": 295,
-    "w": 347,
+    "w": 345,
     "h": 376
    },
    "sourceSize": {
@@ -1226,18 +1226,18 @@
   },
   "drone_carrier_hit_03_team": {
    "frame": {
-    "x": 2409,
-    "y": 1553,
-    "w": 264,
-    "h": 288
+    "x": 2148,
+    "y": 2192,
+    "w": 269,
+    "h": 284
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 350,
+    "x": 343,
     "y": 314,
-    "w": 264,
-    "h": 288
+    "w": 269,
+    "h": 284
    },
    "sourceSize": {
     "w": 884,
@@ -1250,8 +1250,8 @@
   },
   "drone_carrier_hit_04": {
    "frame": {
-    "x": 735,
-    "y": 1160,
+    "x": 375,
+    "y": 390,
     "w": 345,
     "h": 378
    },
@@ -1274,17 +1274,17 @@
   },
   "drone_carrier_hit_04_team": {
    "frame": {
-    "x": 2674,
-    "y": 1176,
-    "w": 260,
+    "x": 1071,
+    "y": 2192,
+    "w": 262,
     "h": 288
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 352,
+    "x": 350,
     "y": 312,
-    "w": 260,
+    "w": 262,
     "h": 288
    },
    "sourceSize": {
@@ -1298,8 +1298,8 @@
   },
   "drone_carrier_die_00": {
    "frame": {
-    "x": 706,
-    "y": 384,
+    "x": 350,
+    "y": 772,
     "w": 344,
     "h": 378
    },
@@ -1322,8 +1322,8 @@
   },
   "drone_carrier_die_00_team": {
    "frame": {
-    "x": 2928,
-    "y": 294,
+    "x": 1075,
+    "y": 1899,
     "w": 265,
     "h": 288
    },
@@ -1346,8 +1346,8 @@
   },
   "drone_carrier_die_01": {
    "frame": {
-    "x": 1099,
-    "y": 764,
+    "x": 2166,
+    "y": 772,
     "w": 354,
     "h": 377
    },
@@ -1370,8 +1370,8 @@
   },
   "drone_carrier_die_01_team": {
    "frame": {
-    "x": 2143,
-    "y": 674,
+    "x": 1492,
+    "y": 1535,
     "w": 267,
     "h": 290
    },
@@ -1394,8 +1394,8 @@
   },
   "drone_carrier_die_02": {
    "frame": {
-    "x": 1805,
-    "y": 763,
+    "x": 361,
+    "y": 1535,
     "w": 334,
     "h": 302
    },
@@ -1418,8 +1418,8 @@
   },
   "drone_carrier_die_02_team": {
    "frame": {
-    "x": 608,
-    "y": 1931,
+    "x": 1859,
+    "y": 2771,
     "w": 284,
     "h": 164
    },
@@ -1442,8 +1442,8 @@
   },
   "drone_carrier_die_03": {
    "frame": {
-    "x": 3214,
-    "y": 1163,
+    "x": 846,
+    "y": 2484,
     "w": 334,
     "h": 271
    },
@@ -1466,8 +1466,8 @@
   },
   "drone_carrier_die_03_team": {
    "frame": {
-    "x": 306,
-    "y": 1933,
+    "x": 1557,
+    "y": 2771,
     "w": 298,
     "h": 166
    },
@@ -1490,8 +1490,8 @@
   },
   "drone_carrier_die_04": {
    "frame": {
-    "x": 1404,
-    "y": 1912,
+    "x": 1468,
+    "y": 2484,
     "w": 335,
     "h": 240
    },
@@ -1514,8 +1514,8 @@
   },
   "drone_carrier_die_04_team": {
    "frame": {
-    "x": 3281,
-    "y": 1682,
+    "x": 341,
+    "y": 2771,
     "w": 300,
     "h": 168
    },
@@ -1538,8 +1538,8 @@
   },
   "drone_carrier_die_05": {
    "frame": {
-    "x": 1743,
-    "y": 1912,
+    "x": 1807,
+    "y": 2484,
     "w": 335,
     "h": 240
    },
@@ -1562,8 +1562,8 @@
   },
   "drone_carrier_die_05_team": {
    "frame": {
-    "x": 3281,
-    "y": 1854,
+    "x": 645,
+    "y": 2771,
     "w": 300,
     "h": 168
    },
@@ -1586,8 +1586,8 @@
   },
   "drone_carrier_die_06": {
    "frame": {
-    "x": 3214,
-    "y": 1438,
+    "x": 2146,
+    "y": 2484,
     "w": 335,
     "h": 240
    },
@@ -1610,8 +1610,8 @@
   },
   "drone_carrier_die_06_team": {
    "frame": {
-    "x": 2082,
-    "y": 1950,
+    "x": 949,
+    "y": 2771,
     "w": 300,
     "h": 168
    },
@@ -1634,8 +1634,8 @@
   },
   "drone_carrier_die_07": {
    "frame": {
-    "x": 2942,
-    "y": 1758,
+    "x": 2,
+    "y": 2771,
     "w": 335,
     "h": 240
    },
@@ -1658,8 +1658,8 @@
   },
   "drone_carrier_die_07_team": {
    "frame": {
-    "x": 2,
-    "y": 1933,
+    "x": 1253,
+    "y": 2771,
     "w": 300,
     "h": 168
    },
@@ -1686,17 +1686,23 @@
    "drone_carrier_idle_00",
    "drone_carrier_idle_01",
    "drone_carrier_idle_02",
+   "drone_carrier_idle_01",
+   "drone_carrier_idle_00",
    "drone_carrier_idle_03",
    "drone_carrier_idle_04",
-   "drone_carrier_idle_05"
+   "drone_carrier_idle_05",
+   "drone_carrier_idle_03"
   ],
   "idle_team": [
    "drone_carrier_idle_00_team",
    "drone_carrier_idle_01_team",
    "drone_carrier_idle_02_team",
+   "drone_carrier_idle_01_team",
+   "drone_carrier_idle_00_team",
    "drone_carrier_idle_03_team",
    "drone_carrier_idle_04_team",
-   "drone_carrier_idle_05_team"
+   "drone_carrier_idle_05_team",
+   "drone_carrier_idle_03_team"
   ],
   "walk": [
    "drone_carrier_walk_00",
@@ -1787,15 +1793,15 @@
   "image": "drone_carrier.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 2156
+   "w": 2560,
+   "h": 3016
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.drone_carrier",
    "name": "Drone Carrier",
    "heightLu": 172,
-   "widthLu": 161.5,
+   "widthLu": 162.0,
    "pxPerLu": 2.05,
    "feetPx": [
     484,
@@ -1822,44 +1828,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      552,
+      375,
+      680,
+      473,
+      532,
+      375,
+      621,
+      355,
+      493
      ],
-     "durationMs": 900,
+     "durationMs": 4456,
+     "timing": "idle.large",
+     "tempo": 0.986,
      "anchorsLu": {
       "muzzle": [
        [
-        80.2,
-        63.0
-       ],
-       [
-        81.5,
-        62.9
-       ],
-       [
-        81.5,
-        62.9
-       ],
-       [
-        80.2,
-        63.0
+        81.1,
+        61.4
        ],
        [
         79.8,
-        60.8
+        61.3
        ],
        [
-        79.8,
-        60.8
+        79.0,
+        61.8
+       ],
+       [
+        81.3,
+        63.1
+       ],
+       [
+        81.0,
+        64.3
+       ],
+       [
+        81.6,
+        62.8
        ]
       ]
      }
@@ -2016,34 +2030,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      61,
+      111,
+      122,
+      122,
+      138
      ],
-     "durationMs": 310,
+     "durationMs": 554,
+     "timing": "hit.heavy",
+     "tempo": 1.105,
      "anchorsLu": {
       "muzzle": [
        [
-        79.1,
-        67.0
+        85.0,
+        60.6
        ],
        [
-        74.5,
-        70.8
+        81.9,
+        64.1
        ],
        [
-        78.5,
-        65.8
+        79.7,
+        66.2
        ],
        [
-        82.0,
-        60.0
+        80.1,
+        64.0
        ],
        [
-        80.5,
-        62.5
+        80.4,
+        62.6
        ]
       ]
      }
@@ -2083,12 +2099,12 @@
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 350,
        "offsetLu": [
         0,
-        61.9
+        17.2
        ],
-       "scale": 2.019
+       "scale": 2.025
       },
       {
        "id": "fx.ko_stars",
@@ -2098,10 +2114,12 @@
         94.6
        ],
        "loops": 2,
-       "scale": 1.421
+       "scale": 1.423
       }
      ],
      "hideUnitAtMs": 990,
+     "contactStep": 5,
+     "groundAtMs": 350,
      "anchorsLu": {
       "muzzle": [
        [

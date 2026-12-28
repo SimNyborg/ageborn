@@ -71,7 +71,7 @@ export interface ResultInfo {
   replayIndex: number | null;
   /**
    * What "Next battle" starts: normally the request that started this match (same mode again); after
-   * onboarding match 1 the app passes the match 2 request. Null opens Mode select.
+   * onboarding match 1 the app passes the match 2 request. Null goes Home (item 61: Mode select is the Skirmish setup alone).
    */
   request: MatchRequest | null;
   /** At most one stopping card after the staged rewards (A15.6); the app's session counters pick it. */
