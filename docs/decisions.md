@@ -7858,3 +7858,36 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
 - **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
   strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
   only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
+
+## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
+
+- **One script, one sheet contract.** `art/blender/world/mints.py` builds all eight Mints with the fort toon look
+  (`fort_toon.FortBuilder`, outline v4, the world detail standard via `look_world.opt_in`). Each sheet has the clips
+  body (4 crumble stages), work (5: rest, three wind-up steps, strike), idle (6, looped), heap (5: empty to full), shutter,
+  scaffold and rubble; the Bank Vault adds the fort flag clip. All clips share one canvas and feet, so the view stacks
+  them as layers. The meta says whether work and idle draw in front of or behind the body and gives the coin, smoke and
+  glow points in lu.
+- **The sim still owns all timing.** The view picks the work frame from the purse's `nextPayoutInMs` (the wind-up during
+  `MINT_WINDUP_MS`, the strike for 55% of the strike time) and the heap stage from the purse, as the code stand-ins did.
+  The idle loop runs on the view clock (130-220 ms a frame) and stops under reduce motion, once closed, broken or still
+  building. No sim, content, golden, hash or save change; `LIVE_MINT` stays false.
+- **Sheet Mints use atlas defs.** `MINT_VISUALS` gains `sheet`; a sheet Mint's visual def is the fort atlas source
+  `art/forts/<age>/<id>.json` (height 88 lu, team mask `_team`). The per-age fort preload, the match holds and the card
+  portraits (`<id>.portrait(_team).png` stills through the normal still path) then work unchanged, and `mintPortrait.ts`
+  only serves Mints that have no sheet (none now).
+- **The provider hands the view its sheet** (outside MINT-ART's paths, `docs/requests/mint-art-provider.md`, kept as its
+  own commit). Without it the view could not reach the fort atlas and always drew the stand-in.
+- **The moving part reads at game scale.** Each Mint has one machine that strikes on a payout, sized to read beside its
+  age's wall and tower: the sluice's rocker cradle, the screw press platen, the trip hammer, the assay balance (its pans
+  counter-turned so they hang level), the three stamps, the vault wheel, the printer's tray and nozzle, and the comet
+  drill. The idle loops are the water, a brazier, a water wheel (eight paddles, a seamless 45° loop), the furnace fire,
+  the flywheel (60°), a panning security camera, a scan ring and pulsing ore veins.
+- **Gold stays an accent and stays yellow.** Gold uses the hue band 46-52° so it never reads as the orange team, and the
+  heap is the age's own container: a bark tray, a painted clay krater, an iron-bound strongbox, ingots on a counting
+  table, a mine tub of ore, bullion on a vault trolley, printed hex chips in a dispenser and ore floating in a gravity
+  cradle. There is no generic coin pile.
+- **Team zones face the camera.** Flat team areas facing up wash out in the team pass, so awnings tilt toward the
+  camera (58-62°) and banners, doors, shutters, bands and grips hang vertically.
+- **Thin glowing or detailed parts in their own layer get the layer's outer outline each,** which turns thin veins into
+  blobs. The Ore Crane therefore draws its comet in the idle layer too, so the outline runs round the rock. The printer's
+  scan ring draws only its camera half, because the idle layer draws over the body.
