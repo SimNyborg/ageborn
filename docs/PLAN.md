@@ -392,3 +392,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 
 - 2026-12-27 19:54: DV43 posted, first Reel with the AI info label and a hand-written caption.
 - 2026-12-27 evening: DV42 (Sat, how-many, 40 % skip) stalled at 147 by 33 h, so weekend plus a low skip did not break out this time; weekend stays the best lever but is not enough alone. DV43 (first labeled Reel) 18 at 2 h with 75 % skip, too early to judge the label. Followers 163, no new comments.
+- 2026-12-28: daily run (batch 2 active). DV43, first labeled Reel, 25 reach at 13 h, 82 % skip: watch item, see docs/weekly-2026-12-28.md. Token OK, followers 163.
