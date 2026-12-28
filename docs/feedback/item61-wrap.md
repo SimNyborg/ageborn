@@ -17,3 +17,7 @@ already in your part 2. Add these to part 2 as well (each small; skip any you ca
   the accessible name: check it); `ui.vs.avgLevelNone` "Average level -" → "Average level: none yet";
   `ui.result.chip.star` "Star {n}" → "Star {n} of 3".
 Finding 1 (the Army age name cut by 2 px at 1280x720) is fixed on main-ipy06f (44851fa9); merge main before you push.
+- **From the R6 code review (nit 2), for your part 3:** `ui.quest.queueInfo` is in strings.test.ts's retired list but
+  is still used (`src/ui/screens/home/parts.tsx` ~279, the Quests title button's aria-label). Do NOT delete it: take it
+  off the retired list (and fix the P5 comment), and apply the new wording above ("How quests arrive", keeping the
+  visible label inside the accessible name). Grep every other listed key before deleting it, as the brief says.
