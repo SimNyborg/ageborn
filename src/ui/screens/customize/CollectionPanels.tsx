@@ -507,7 +507,10 @@ function PlainCard(p: { on: boolean; testid: string; name: string; onClick: () =
  */
 function MockLayout(p: { mock: ComponentChildren; info?: ComponentChildren; children: ComponentChildren; testid: string; wide?: boolean }) {
   // item 61: the group's segment row (Bases ... Decorations, Emotes and Quotes) heads the list column; the screen owns
-  // the row and this layout only hosts its node, so the row survives a change of segment (groups.ts)
+  // the row and this layout only hosts its node, so the row survives a change of segment (groups.ts). Every panel of
+  // a segmented group (Battlefield, Emotes) must render through MockLayout: a panel that does not would show no
+  // segment row at all, since nothing else appends the node (P6 r2 N3; simple-p6.test checks each segment).
+  // The node is moved with appendChild outside Preact's tree on purpose: Preact never renders into the slot itself.
   const seg = useSegmentSlot();
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

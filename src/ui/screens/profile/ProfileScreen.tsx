@@ -5,10 +5,10 @@
  * of the last 20 matches, each with a replay and an "AI" marker (A7.1). No login, no account.
  *
  * Item 61 (owner 2026-12-27: fewer buttons, as simple as possible): one "Edit" opens a small panel with the name
- * field and "Change look" (both pencils went); a playable match row is the button that opens its replay (a chevron at
- * its end); the favourite card, results by AI tier and the collection milestones sit in the "More stats" panel, so at
- * phone landscape the page shows identity, key stats and the match list without scrolling (the list scrolls inside
- * its own panel).
+ * field and "Change look" (both pencils went); a playable match row is the button that opens its replay ("Replay"
+ * and a play glyph at its end); the favourite card, results by AI tier and the collection milestones sit in the
+ * "More stats" panel, so at phone landscape the page shows identity, key stats and the match list without scrolling
+ * (the list scrolls inside its own panel).
  */
 import './profile.css';
 import { formatNameKey, titleNameKey, titleUnlockKey } from '@/content/keys';
@@ -25,7 +25,7 @@ import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge, Pill } from '../../components/Chips';
 import { formatClock, formatInt, tierLabel, tierWord, withoutAiPrefix } from '../../components/format';
-import { CardsIcon, CastleIcon, CheckIcon, ChevronIcon, CrownIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
+import { CardsIcon, CastleIcon, CheckIcon, ChevronIcon, CrownIcon, PlayIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
 import { KeyStats, type KeyStat } from '../../components/KeyStats';
 import { Empty, Panel, ScreenFrame } from '../../components/Layout';
 import { ProgressBar } from '../../components/Meters';
@@ -194,7 +194,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
         {v.byTier.map((r) => (
           <div key={r.tier} class="prof-tier">
             <span class="prof-tier__name">
-              <AiBadge size="sm" /> {tierLabel(r.tier, t)}
+              {/* the heading says "Results by AI tier": one robot per row, not the full AI chip six times (P3a r2 nit 3) */}
+              <RobotIcon size={16} /> {tierLabel(r.tier, t)}
             </span>
             <ProgressBar
               value={r.wins}
@@ -299,7 +300,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
             {rows.map((r) => (
               <li key={r.index} class={`prof-match prof-match--${r.result}${r.playable ? ' is-playable' : ''}`} data-testid={`history-${r.index}`} data-tile="">
                 {r.playable ? (
-                  // Item 61: the row itself opens its replay (the per-row play button went), a chevron at its end
+                  // Item 61: the row itself opens its replay (the per-row play button went); "Replay" with a play glyph at
+                  // its end says so (P3b review finding 6: Watch replay left the Result, so its new home must be findable)
                   <button
                     type="button"
                     class="prof-match__btn"
@@ -309,7 +311,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                   >
                     <MatchRowBody r={r} name={rowName(r)} />
                     <span class="prof-match__go" aria-hidden="true">
-                      <ChevronIcon size={22} />
+                      <Pill icon={<PlayIcon size={14} />}>{t('ui.profile.replay')}</Pill>
                     </span>
                   </button>
                 ) : (

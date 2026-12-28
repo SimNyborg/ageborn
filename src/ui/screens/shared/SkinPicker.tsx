@@ -75,6 +75,7 @@ export function SkinOptions(p: { card: CardId; compact?: boolean }) {
               <button
                 type="button"
                 class="skins__hit"
+                data-tile=""
                 aria-pressed={on}
                 aria-label={`${name}. ${on ? t('ui.skins.equipped') : t('ui.skins.equip')}`}
                 data-testid={`equip-${id ?? 'default'}`}

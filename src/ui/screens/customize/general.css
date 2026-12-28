@@ -218,33 +218,42 @@
 /* Undo and Shuffle on the stage's top corners, icon over word like the part tabs, so they stay clear of the portrait
    frame on a phone (a vertical Button look; requested as a components/ Button variant, docs/requests). Undo arrives
    only after a change. */
-.gen-stage__tools .gen-tool {
-  --h: 54px;
-  /* through the variable: the base rule's min-width (var(--minw)) outranks a plain min-width here */
-  --minw: 52px;
-  --lip: 3px;
-}
-.gen-stage__tools .gen-tool .ui-btn__face {
-  flex-direction: column;
-  gap: 0;
-  padding: 2px 4px;
-  font-size: 12px;
-  border-radius: 14px;
-}
+/* Shuffle and Undo use the shared stacked Button (`stacked`, theme.css `.ui-btn--stack`). */
 .gen-stage__tools .gen-undo {
   animation: ui-fade 180ms var(--ui-ease-out) both;
 }
 /* the narrowest phones (667 px): the stage is narrow, so the pair slims to clear the portrait frame (hit area 46 x 54) */
 @container ui-root (max-width: 700px) {
+  /* the part strip: 44 px tabs, 5 px gaps and a 16 px fade, so a sliver of Hat shows that the strip scrolls on while
+     the tab after it stays off screen (P6 r2 N1; at 46 px with 6 px gaps the seven face parts filled the strip exactly) */
+  .gen-tabs {
+    gap: 5px;
+  }
+  .gen-tab {
+    width: 44px;
+    padding-inline: 2px;
+  }
+  .gen-tabs[data-fade-end] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+  }
+  .gen-tabs[data-fade-start] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px);
+    mask-image: linear-gradient(90deg, transparent, #000 16px);
+  }
+  .gen-tabs[data-fade-start][data-fade-end] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  }
   .gen-stage__tools {
     top: 2px;
     left: 2px;
     right: 2px;
   }
-  .gen-stage__tools .gen-tool {
+  .gen-stage__tools .ui-btn.gen-tool {
     --minw: 46px;
   }
-  .gen-stage__tools .gen-tool .ui-btn__face {
+  .gen-stage__tools .ui-btn.gen-tool .ui-btn__face {
     padding: 2px 1px;
   }
 }

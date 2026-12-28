@@ -21,7 +21,13 @@ import { boardUrlFromBuild } from '../board/config';
 import { attachActivity } from '../stopping';
 import { takeAbandonNotice } from '../abandon';
 import { ReplayScreen } from '../screens/replay/ReplayScreen';
-import { resultActionKey, resultPathAfterCapsule, resultStaysAfterCapsule } from '@/ui/screens/result/ResultScreen';
+import {
+  resultActionKey,
+  resultContinuesAfterCapsule,
+  resultOffersTryEasy,
+  resultPathAfterCapsule,
+  resultStaysAfterCapsule,
+} from '@/ui/screens/result/ResultScreen';
 import { firstUpgradePending, pendingUnlock } from '@/ui/screens/model/warPath';
 import { isMetaRules } from '../uiServices';
 import { AgeDialog } from './AgeDialog';
@@ -63,7 +69,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const onboardingStep = show.kind === 'capsules' ? show.onboarding : null;
     // Opened from the Result: the summary's primary continues the Result's path (ui-plan 2.5).
     const top = p.meta?.router.current.peek();
-    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info) : null;
+    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info, resultOffersTryEasy(top.info, save, asContent(content))) : null;
     // FTUE audit 2026-10-01 #3: while a Home unlock or the first upgrade waits, the primary is Home and
     // the Result's path ("Next battle") the secondary, so a player who follows the primary sees Home.
     // Otherwise Home is the secondary (bug hunt #8: it was missing).
@@ -99,6 +105,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
           {...(ui.narration ? { narration: ui.narration } : {})}
           allowMore={!onboarding}
           back={back}
+          {...(shows.atSummary ? { atSummary: true } : {})}
           {...(doneLabel ? { doneLabel } : {})}
           {...(altLabel
             ? {
@@ -110,12 +117,12 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
             : {})}
           {...(p.meta && !onboarding
             ? {
-                // Item 61: a card's tile in the summary opens its card detail, where Upgrade and Use live. Coming
-                // back from it shows the Result again when the capsule came from one, instead of the Result going
-                // on to its next battle by itself.
+                // Item 61: a card's tile in the summary opens its card detail, where Upgrade and Use live. Back from
+                // it shows the summary again with its buttons (R6 flows review, finding 5); if the player goes on
+                // elsewhere, the Result (when the capsule came from one) stays instead of going on to its next battle.
                 onOpenCard: (card) => {
                   if (path !== null && top?.id === 'result') resultStaysAfterCapsule(top.info);
-                  shows.done();
+                  shows.park(p.meta!.router.stack.peek().length);
                   ui.services.audio.music.setCue('music.menu', { fadeMs: 600 });
                   p.meta?.router.go({ id: 'cardDetail', card });
                 },
@@ -260,6 +267,17 @@ export function AppRoot(p: { ui: AppUi }) {
       meta.dispose();
     };
   }, [meta]);
+  // A summary parked for a card's detail comes back when that card is left with Back (item 61, capsuleFlow `follow`).
+  useEffect(
+    () =>
+      meta && shows
+        ? meta.router.stack.subscribe((st) => {
+            const top = st[st.length - 1]?.route;
+            if (shows.follow(st) && top?.id === 'result') resultContinuesAfterCapsule(top.info);
+          })
+        : undefined,
+    [meta, shows],
+  );
   // Onboarding capsules 1 and 2 (A8): the scripted capsule opens as soon as its step comes up.
   const step = p.ui.controller.step.value;
   const routeId = p.ui.controller.route.value.id;

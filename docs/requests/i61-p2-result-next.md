@@ -1,3 +1,5 @@
+**Done (ITEM61-WRAP, 2026-12-28):** P3b had not taken it; `nextBattle()` without a request now resets to Home only (unit test in `simple-result.test.tsx`).
+
 # Request (item 61 P2 → P3b, Result): "Next battle" with no match request should go Home, not to Mode select
 
 **From:** cloud builder ITEM61-P2, 2026-12-27. **To:** P3b (owner of `src/ui/screens/result/**`).

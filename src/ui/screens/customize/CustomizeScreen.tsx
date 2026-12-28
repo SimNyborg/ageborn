@@ -78,7 +78,10 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
     if (GROUP_SEGMENTS[GROUP_OF[v]]) lastSegment[GROUP_OF[v]] = v;
     setTabState(v);
   };
-  if (GROUP_SEGMENTS[group] && lastSegment[group] !== tab) lastSegment[group] = tab;
+  // The first segment shown (a deep link) is remembered too, in an effect rather than during render (P6 r2 N2).
+  useEffect(() => {
+    if (GROUP_SEGMENTS[group]) lastSegment[group] = tab;
+  }, [tab]);
   // NEW until seen (save v15): the cards keep this visit's pips, and opening a tab marks its items seen;
   // base skins and scenes are marked by their panel, one age page at a time (`AGE_PAGED`, review 3b)
   const [fresh] = useState<ReadonlySet<string>>(() => new Set(s.cosmetics.fresh ?? []));
