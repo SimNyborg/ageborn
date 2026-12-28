@@ -8109,3 +8109,8 @@ Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origi
   window (70.75% → 75.75%). Of the eight cards the smoke flagged, only Mammoth Matriarch moves for real (+4.9, 40.4% →
   45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%), both toward 50; the other six move under 2 points at full size
   (`docs/reports/a27-confirm-b.md`).
+
+## Orchestrator, 2026-12-28: two tests follow A2.7 at the merge
+
+- `src/content/test/upgradePaths.test.ts` pins the default upgrade-paths overlay at `8410ad4a` (was `ede96c0d`). The overlay hash derives from the live content hash, which A2.7 moved (`7261ed9b` -> `ae96420f`) by adding `battle.reachRetarget`. The pace-step assertions themselves are unchanged and pass.
+- `tools/test/shogunFirstCut.test.ts` ("the A2.7 sticky-target hole") was written on the sim before A2.7 and asserted that the hole exists. It now runs both sims: with `battle.reachRetarget` off it still shows the hole (the bait arm's Spear idles with a samurai in reach on seeds 2 and 3), which keeps the idle counter tested; with A2.7 on, no run idles with an enemy in reach (seeds 1-4 show no idle at all). Probe: idle/idleAlt/idleNone per seed, off bait arm `0/0/0 1/1/0 1/1/0 0/0/0`, on both arms all `0/0/0`.

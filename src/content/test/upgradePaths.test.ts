@@ -80,7 +80,8 @@ describe('upgradePaths overlay', () => {
 
   it('the pace steps (ECON-MEASURE): opt-in, own hash, only Full War clocks move, the default overlay is unchanged', () => {
     const c = withUpgradePaths(content);
-    expect(c.hash).toBe('ede96c0d');
+    // `ede96c0d` before A2.7 (the reach retarget added `battle.reachRetarget` to the live content: 7261ed9b -> ae96420f)
+    expect(c.hash).toBe('8410ad4a');
     expect(c.formats).toBe(content.formats);
     expect(UPGRADE_PACE_IDS).toEqual(['fullWar']);
     const p = withUpgradePaths(content, null, 'fullWar');
