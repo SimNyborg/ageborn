@@ -35,6 +35,7 @@ for (let seed = first; seed < first + seeds; seed += 1) {
   ]);
   const out = m.run({ maxTicks: matchTickCap(content, format) });
   const w = out?.winner;
-  wins[w === 0 ? 0 : w === 1 ? 1 : 2] += 1;
+  const slot = w === 0 ? 0 : w === 1 ? 1 : 2;
+  wins[slot] = (wins[slot] ?? 0) + 1;
 }
 console.log(`content ${content.hash}; tiers ${tiers[0]} vs ${tiers[1]}, ${seeds} seeds from ${first}: side 0 ${wins[0]}, side 1 ${wins[1]}, draws ${wins[2]}`);

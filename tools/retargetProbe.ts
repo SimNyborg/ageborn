@@ -48,7 +48,7 @@ interface MatchProbe {
   format: FormatId;
   tier: number;
   ticks: number;
-  hash: string;
+  hash: number;
   idleAlt: number;
   idleNone: number;
   switches: number;
@@ -91,7 +91,7 @@ async function main(): Promise<void> {
       { side: 1, controller: ctl(1) },
     ]);
     const max = matchTickCap(content, format);
-    const p: MatchProbe = { seed, format, tier, ticks: 0, hash: '', idleAlt: 0, idleNone: 0, switches: 0, downgrades: 0, longestAlt: 0, outMelee: 0, outRanged: 0, outStill: 0, outDowngrades: 0, idleAlt2: 0, changes: 0, flips: 0 };
+    const p: MatchProbe = { seed, format, tier, ticks: 0, hash: 0, idleAlt: 0, idleNone: 0, switches: 0, downgrades: 0, longestAlt: 0, outMelee: 0, outRanged: 0, outStill: 0, outDowngrades: 0, idleAlt2: 0, changes: 0, flips: 0 };
     const t0 = performance.now();
     if (timeOnly) {
       match.run({ maxTicks: max });
