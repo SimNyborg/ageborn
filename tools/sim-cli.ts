@@ -102,6 +102,7 @@ Commands:
                   --no-power-rows (skip the A2.9.12 no_power, bait and gate sniper rows)
                   --no-lane (skip the per-age lane gate: mono Heavy vs tier VII and mono Anti-heavy vs
                   mono Heavy in every one-age window), --lane-matches N (per row and age; 40 smoke, 80 full),
+                  --lane-level-up (adds mono Anti-heavy vs a mono Heavy one card level up),
                   --variant <id> (with --signatures: every job plays a content variant, e.g. cover.off)
   skill           item 58's skill board (design item58-strategic-depth 3.1, section 4): the seventeen SK rows with their
                   targets on the steady opener's scripts (tools/proxies.ts SKILL_PROXIES); gated rows fail the run,
@@ -226,7 +227,7 @@ const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'shogun', 'upgrades',
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self', 'mint'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead', 'mint'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'lane-level-up', 'patch', 'signatures', 'variant', 'lead', 'mint'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint', 'ai-rules'],
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'sk7-tiers', 'seed', 'patch', 'signatures'],
   arms: ['mode', 'rows', 'matches', 'detect', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'levers', 'sk7-tiers', 'seed', 'a-name', 'b-name', 'a-rules', 'b-rules', 'a-patch', 'b-patch', 'wp-seeds', 'wp-regions'],
@@ -470,6 +471,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         powerRows: bool(a, 'power-rows', true),
         laneRows: bool(a, 'lane', true),
         laneMatches: int(a, 'lane-matches', d.laneMatches ?? 40),
+        laneLevelUp: bool(a, 'lane-level-up', false),
         ...(variantFlag(a) ? { variant: variantFlag(a) } : {}),
         workers,
         onProgress: progressPrinter('exploits'),
