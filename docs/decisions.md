@@ -7774,6 +7774,90 @@ time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `ho
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
 
+## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live
+play does not move: the AI changes need `drawOn(book)`, the tool changes are tool-only, and the 84-match parity batch
+is identical to base.
+
+- **The Hold of a big hitter already on the lane is dropped for good** (ruling 1). The sim's Hold walks every troop of
+  the side except levies back to the flag, so a bait cannot walk in first; train order is the only per-troop order,
+  and that is the train half already built. 4.8 now gives that reason and push 37's rows, and no narrower Hold
+  replaces it. The VII+ Hold against chargers stays.
+- **The bait train is off by default** (ruling 2). `cutBait` is false at every tier and the code stays. The AI rule
+  `first-cut-bait` (`src/ai/rules.ts`) turns it on from tier V for the tools; the tests turn it on with
+  `{ cutBait: true }`.
+- **No bait is added to the deck-5 baseline or to any General's Samurai plan** (ruling 3). Read as "add none": Mama
+  Moss's and Lady Angler's plans keep the Bamboo Bearer they carried as a cover troop, because ruling 6's text
+  describes both plans as they stand (Moss reaches V only on War Path Hard and up; Angler never baits, having no big
+  hitter), and the rule is off anyway. Removing those Bearers would move the sh2 and sh3 pins for no change in play.
+  If the orchestrator meant "remove", it is two plan edits and a pin update.
+- **The firing rows** (ruling 4): `sim-cli cutbait --signatures 2 --shogun`
+  (`tools/signatures/cutBaitRows.ts`). The brain counts its bait episodes and how each ended (`Brain.cutTally`, read
+  by no decision; `MatchSummary.cutBait` carries it out of a match). On the deck-7 baseline, w1.shogun, 200 matches a
+  cell, the bar (on ≤ off + 2 points in every cell, on ≤ off against mono_draw at tier V) fails in four of eight
+  cells: mono_draw at V +36.5 (40.5% to 77.0%), random_spam +11.5 at V and +7.5 at VII, balanced +2.5 at V. It holds
+  for draw_hold at both tiers, mono_draw at VII (−3.0) and balanced at VII (+0.8). It is judged after A2.7; until
+  then the rule stays off. The off cells and the two big rises match the orchestrator's reading to the decimal.
+- **The tests** (ruling 5), in `firstCutRules.test.ts`, each named for its mutation: X1 (the bait added once while it
+  is queued), X7 (no episode when the best train is not a big hitter, with the Pike Pair on top), X9 (the Spear and
+  the Gate Mallet both dropped), X5 (the VII+ Hold with a stance set 1 s earlier), X4 (the War Hound, a leaper with no
+  Momentum, counts) and X3 (a levy Spear is not counted). The tier-gate test is now "off at every tier in the game;
+  `first-cut-bait` turns it on from tier V only" plus a separate drawn-samurai test, so no title claims a content gate
+  its body does not check. Each of the six new mutations, and "on by default" and the switch's tier gate, turns a
+  test red, as do the 11 earlier ones that still apply (push 37's bait tier gate is now the switch's). `firstCut.test.ts` covers d3, m0 and m3 as well.
+- **Push 37's entry listed 11 of its 12 mutations.** The one left out is the VII+ Hold's tier gate (a Hold asked for
+  below tier VII); it was built and red then, and is red now. (This entry corrects that one; push 37's text stays as
+  written, since this file is append only.)
+- **Text** (ruling 6): 4.8's "Where the bait rule would fire", the boss line, the firing-rows table, "off until it
+  passes" and the drop line (only the base-hit override reads `POWER_MIN_VALUE`; the low-base override casts any
+  power) are rewritten. 1.3 and 4.10 name all 13 shifted War Path levels, adding Industrial L5 and L10 and Modern
+  L10. `baitCheck`'s doc comment is back above `baitCheck`.
+- **The War Path rows on a moved level played the reference arm in the wrong window.** `sigrows` played the
+  reference content (the merged drop without the age) in the drop's format, which for `short.shogun` and
+  `w4.shogun` does not exist there: 640 of 1,920 matches crashed. The reference arm now plays the level as the
+  reference has it (`refFormatOf`), and the row names that window. Industrial L5, Industrial L10 and Modern L10, 80
+  seeds, both decks: every drop − live difference is within ±6 points (the finding bar is 10).
+- **The strength rows with and without the hints** (ruling 7): `strength` takes `--ai-rules`, and the AI rule
+  `first-cut-off` turns off the ×1.5 counter weight on ready Draw troops (the counter sample reads them as plain), the
+  Draw drop value (a drop is valued at value × count again, `PowerInfo.plainDropValue`) and the VII+ Hold. Short War,
+  the control, reads identical with and without it (every cell and pair). `strength` plays deck 5, so the bait train
+  never fires in it. Smoke mode, 40 matches a cell: in w1.shogun the bot with the hints reads 2.9-4.2 points lower on
+  the mean at tiers VI-X than without them, within the noise of 40-match cells but in one direction; in standard and
+  full the differences run both ways (−2.9 to +3.8). Reported, not judged, until A2.7.
+
+## Item 15: push 38's review fixes (a)-(f) (MERGE15, push 39 part 1, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 38 (3b6f61b9): FIX (tools and tests only), not merged". No live
+behaviour changes; the non-Samurai batch on the final tip is identical to current main (84 Short and Standard
+matches plus 16 Full War matches with Paratroopers and Warp Strike).
+
+- **(a) The firing-row bar can no longer pass when the rule never fires.** `cutBaitBar` reads, in order: "off cell
+  fired" (the off cell has episodes), "unequal n", "not fired" (the on cell has no episode: on equals off, and "met"
+  would test nothing), then "met" or "not met". With `CUT_BAIT_ROW_DECK = 5`, and with `first-cut-bait` removed from
+  `parseRules`' tierOff list, all 8 cells now read "not fired".
+- **(b) The rule names are pinned to the tier flags end to end.** A test builds a bot through `utilityWithRules` and
+  reads the brain's own tier row: `first-cut-bait` turns `cutBait` on at V and VII and not at IV, and
+  `first-cut-off` turns `cutHints` and `cutHold` off. W-a and W-b each turn it red.
+- **(c) The endings tally is tested.** The `cutBaitEnd` labels (drawn before none ready before the wait), the brain's
+  `cutTally` on decisions, and a real played job's `summary.cutBait` (endings adding up to episodes, at least one
+  drawn, none with the rule off). U-a, U-b, U-c and U-d each turn a test red.
+- **(d) A fourth ending, "cut short".** An episode running when an urgent, siege, all-in or age-uncertain decision
+  closes the rule now ends as `cut` (it was dropped without an ending, which made push 38's endings 3-30 a cell short
+  of the episodes; the reason push 38 gave, episodes still open at the end, was wrong: none were). The summary also
+  carries `open` (still running at the match's end), so the five add up to the episodes, and the rows print both.
+  Dropping the `cut` count turns a test red.
+- **(e) A War Path level the reference lacks has no live arm.** `refFormatOf` returns null for it instead of the
+  level's own format, `rowsJobs` builds no live jobs for that row, and the row prints "live (no such level)". On
+  `wp.shogun.l01` and `l06` (w1.shogun) the crash gate passes (0 of 48).
+- **(f) Text and nits.** Push 38's entry says "the AI changes need `drawOn(book)`". That holds for the bait train and
+  the VII+ Hold; the `first-cut-off` changes are switched by the rule and do nothing without Draw troops only
+  because ready samples and `plainDropValue` exist only for Draw units. The mono_draw V target now prints "on ≤ off".
+  The brain's doc comment names `cutBaitEnd`. `cutHints` reads `=== false`, so a missing field means on. Under
+  `first-cut-off`, `floorCounterPlan` also reads ready Draw troops as plain (the optional strip).
+- **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
+  strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
+  only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
 ### Item 58 change 6 part a: the match story's logic and SK14 (match-story, 2026-12-28)
 
 - **The story reads the public observation only.** `src/app/matchStory.ts` samples `sim.observe(side)` once a second
