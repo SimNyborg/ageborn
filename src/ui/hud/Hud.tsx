@@ -3,7 +3,7 @@
  * `HudModel` signal the session updates at 15 Hz.
  *
  * - Top bar (12% of the height) and bottom tray (24%); nothing persistent covers the lane band between
- *   them. Only the Scouted drop-down (on request) and the mount popover (after a mount tap) may briefly
+ *   them. Only the "Enemy cards seen" drop-down (on request) and the mount popover (after a mount tap) may briefly
  *   overlap it.
  * - Every press goes through the pure rules in `model.ts`: a press the HUD can already tell is invalid
  *   gets the denied feedback (red flash, 2-frame shake, `ui_deny`); everything else becomes a command
@@ -18,8 +18,8 @@
  *   evolves show a banner on that side's XP bar, coins bump the gold counter, and power drag targeting
  *   previews the zone on the canvas.
  * - Low base HP (< 25%) pulses a red vignette every 1.2 s.
- * - A live (online) match (`live`, queue item 34): no pause and no speed cycle. P and the back button open
- *   a menu that never pauses, F the tempo proposal; the opponent's proposals arrive as a card (Y / N);
+ * - A live (online) match (`live`, queue item 34): no pause and no speed button (item 61). P and the back button
+ *   open a menu that never pauses (Ask for speed, Settings, Retreat), F the tempo proposal; the opponent's proposals arrive as a card (Y / N);
  *   both players' emotes and quick chat come from the live layer; a catch-up shows its cue (`Live.tsx`).
  *
  * The HUD root must cover the same box as the battle canvas, so view-local coordinates (mount taps,
@@ -37,7 +37,7 @@ import type { FortAim, FortCommit } from './fortAim';
 import { FortLane } from './FortLane';
 import { StakesLayer } from './Stakes';
 import { stakesBannerSub } from './stakes';
-import type { EmoteWheel, HudCtx, Translate } from './context';
+import type { EmoteWheel, HudCtx, HudStage, Translate } from './context';
 import { AwayNotice, CatchUpCue, TempoPrompt, type LiveOpen } from './Live';
 import type { LiveHud, LiveMenuActions } from './live';
 import { EdgeBadges } from './Minimap';
@@ -117,8 +117,11 @@ export interface HudProps {
   teamPreset?: TeamPreset;
   /** Forces the narrow (72 px card) layout; by default it follows the HUD's own width. */
   compact?: boolean;
-  /** The "Scouted (n)" chip; the app hides it for new players (audit #11). Default true. */
-  scouted?: boolean;
+  /**
+   * The staged controls of this match (item 61, `hudStage` in `src/tutorial/scripts.ts`): the camera buttons from
+   * match 2, the emote button and "Enemy cards seen" from match 3. Default: everything (replays, the gallery).
+   */
+  stage?: HudStage;
   /** Keyboard hint badges from the start (the dev state gallery). By default they appear after the first key press. */
   showKeys?: boolean;
   /**
@@ -710,6 +713,7 @@ export function Hud(props: HudProps) {
     audio: hudAudio,
     compact,
     ...(props.emoteWheel ? { wheel: props.emoteWheel } : {}),
+    ...(props.stage ? { stage: props.stage } : {}),
     readOnly,
     keys: keys && !readOnly,
     // One thing at a time: the power hint waits while the War Council sheet is open.
@@ -725,7 +729,7 @@ export function Hud(props: HudProps) {
   const rmHost = root.current?.parentElement?.closest('[data-reduce-motion]') ?? null;
   const reduceMotion = rmHost !== null && rmHost.getAttribute('data-reduce-motion') !== 'false';
 
-  // The War Council (A18.5.7). The first match (no clock) keeps it off the tray; the gold tap still opens it.
+  // The War Council (A18.5.7). The first match (no clock, no research taught) keeps it off the tray.
   const cv = m.me.research ? councilView(m, config, side) : null;
   const councilOn = cv !== null && cv.enabled && config.training?.noClock !== true;
   const startPick = (pick: CouncilPick, from: HTMLElement): void => {
@@ -774,7 +778,6 @@ export function Hud(props: HudProps) {
         onSpeed={() => act({ k: 'speed' })}
         hits={hits}
         front={front}
-        scouted={props.scouted !== false}
         // the render that shows their card already hides an open drop-down (the effect above then clears it)
         liveOpen={foeAsks ? null : liveOpen}
         onLiveOpen={setLiveOpen}

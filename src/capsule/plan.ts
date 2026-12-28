@@ -151,6 +151,12 @@ export const MINI_BEATS = { pop: [0, 450], act: [450, 1250], pose: [1250, 1600],
  */
 export const INTRO_SCRIPT_CAPSULE = 1;
 
+/**
+ * How long after a first Legendary walkout's flare the announcer says "Legendary!" (ms; docs/requests/p7-announcer-hooks.md),
+ * as the cue `announce_legendary`.
+ */
+export const LEGENDARY_ANNOUNCE_MS = 400;
+
 export interface Cue {
   atMs: number;
   sound: SoundId;
@@ -371,6 +377,9 @@ function cardSteps(card: RevealCard, intro = false): ShowStep[] {
         fastForward: !first,
         cues: [
           { atMs: beats.flare[0], sound: 'rarity_legendary' },
+          // The announcer says "Legendary!" on the card's first reveal, a beat after the flare so it lands on the card
+          // and not on the riser. The audio service says it only where the announcer is on (P7, `audio/announcer.ts`).
+          ...(first ? [{ atMs: beats.flare[0] + LEGENDARY_ANNOUNCE_MS, sound: 'announce_legendary' }] : []),
           { atMs: beats.drop, sound: 'walkout_bass' },
           { atMs: beats.drop + 60, sound: 'spawn_legendary' },
           // The name slams down.

@@ -26,3 +26,9 @@ Finding 1 (the Army age name cut by 2 px at 1280x720) is fixed on main-ipy06f (4
   right: 2px; }` in customize.css) or 4 px top padding on that strip; (5) Back from a card opened in the capsule
   summary lands on the Result instead of the summary: keep the summary in history when a tile opens the card, so
   Back returns to it with its buttons intact (src/capsule/summary.tsx `onOpenCard`, src/ui/history.ts), with a test.
+
+## Round 1 (reviewed 7a1b8d61): PASS, merged
+
+Verdict: docs/reviews/item61-wrap-r1.md on origin/rev-item61-wrap. All four requests done, every part-2 item done or left with a reason that holds, 47 retired keys deleted with no reader left, `ui.quest.queueInfo` kept. Merged into main-ipy06f after item 61 P1; the only conflict was the retired-key list in strings.test.ts (taken from this branch), and the orchestrator deleted P1's two retired keys (`ui.pause.quitSkirmish`, `ui.pause.quitBody`) in the same merge. Gates on the merge: typecheck and lint clean; vitest src/ui src/app src/capsule src/i18n src/tutorial tests/integrity 2306 passed. The reviewer's four nits are noted for the next copy pass.
+
+DONE item61-wrap

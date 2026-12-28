@@ -7774,6 +7774,62 @@ time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `ho
 fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
 unchanged.
 
+## The announcer at its beats (AUDIO-ANNOUNCER; 2026-12-28)
+
+- **One gate, in the audio service** (`announcerOn(line)`, `src/audio/announcer.ts`): the release switch
+  `ANNOUNCER_LIVE` (off; `?dev=1&announcer=1` for one page) and the English-only guard (a line speaks only in its own
+  language; an unknown language says nothing). Off, `warmAnnouncer` fetches nothing and no line is said, so a player's
+  page is unchanged apart from 14 files on Pages (126 KB) that nothing loads.
+- **Two routes to the gate.** The countdown (`app/controller.ts`) calls the duck-typed `announcerOn` and `announce` on
+  `services.audio`. The result's stinger (`render/battleView.ts`) and the first Legendary walkout (`capsule/plan.ts`,
+  `LEGENDARY_ANNOUNCE_MS` 400 after the flare) send the line as the cue `announce_<line>` through `play`, which the
+  service routes to the same gate: the battle view's audio is the live match's silenceable wrapper
+  (`app/live/silence.ts`), which forwards no duck-typed method and holds `play` back during a silent catch-up, and the
+  capsule show plays its plan's cues with `play`. The stinger hook sits where the view plays the `musicCue`, so the
+  collapse's stinger beat and an end without a collapse share it.
+- **The game's language** reaches the service as the argument of `warmAnnouncer(locale)` (the controller passes
+  `i18n.locale` at each battle start), else the `locale` option, else the page's `<html lang>`. The capsule show warms
+  the lines when its cue `music.capsule` starts.
+- **Every battle warms the lines** when the announcer is on, the tutorial too (it has no countdown, but its result says
+  "Victory!"): 70 KB of Ogg, 1.5 MB decoded, kept.
+- **`install.py --ship-announcer` given alone** ships the held files byte for byte from their index (the masters are
+  not on disk, and re-encoding would change their hashes); the rest of `eleven.gen.ts` is kept.
+- **The late-age swings wait as a request** (`docs/requests/audio-announcer-swing-families.*`): the seven `sfx` fields
+  alone turn ten hand-typed test rows and the A13 integrity check red, in files this package does not own. One patch
+  carries the fields, the test tables and the A13 row; with it the content, sim and integrity suites pass and no hash,
+  golden or counter file moves.
+
+## The announcer after review r1 (AUDIO-ANNOUNCER; 2026-12-28)
+
+Corrections and additions to the section above, after `docs/reviews/audio-announcer-r1.md` and the orchestrator's
+rulings (`docs/feedback/audio-announcer.md`, round 1):
+
+- **The language order, corrected.** The code reads the service's `locale` option first, then the language the last
+  `warmAnnouncer(locale)` named; the section above had the two the other way round. **The `<html lang>` fallback is
+  gone** (FIX 1): with neither, no line is said. A warm that names no language (the capsule show's, on `music.capsule`)
+  forgets the battle's, so "Legendary!" speaks only once `src/app/services.ts` passes `locale: () => appI18n.locale`
+  (`docs/requests/audio-announcer-services-locale.md`). A Danish game is now silent by every route, in any order.
+- **A battle warms only its own lines** (`BATTLE_LINES`: the countdown and the result), not "legendary" (ruling 10);
+  the capsule show warms "legendary" alone. This replaces "every battle warms the lines" above.
+- **The tutorial is silent** (ruling 10, as `p7-announcer-hooks.md` says): a tutorial battle warms nothing and holds its
+  lines (`holdAnnouncer`) until the next battle starts.
+- **One voice names a moment** (ruling 8): the service's `holdAnnouncer(line)` makes the announcer stand down from a line
+  until every holder lets go. The narration's eager part (`app/narration/index.ts`, with the rules in
+  `app/narration/moments.ts`, shared with the director) holds "victory" from the start of a battle that may be the
+  player's first win to the end of its Result, and "legendary" through a capsule show whose NEW Legendary is the
+  player's first; the director's own decision stays where it was. This is two small edits outside the package's paths,
+  made because the ruling names the narration as the place that knows.
+- **A result line starts on its stinger's first note** (note 5): the music engine reports when a cue is first heard
+  (`MusicEngineOptions.onStart`: a file cue once its file begins, its fallback score if that comes first, a sequenced
+  cue as it is set), and the service schedules the waiting line for that time; a stinger that does not begin within
+  `RESULT_LINE_WAIT_MS` (400) leaves the line to be said then. Measured in a production build: 0 ms between the line's
+  and the stinger's scheduled starts (it was 112-125 ms early).
+- **The AAC copies stay under -1.5 dBTP** (note 4): `install.py` re-encodes a copy over the ceiling through an
+  oversampled peak limiter, the lightest that reaches it; `--retrim-aac <line>` does it for shipped lines from their
+  Ogg file. `announce_defeat`'s copy went from -0.2 to -2.5 dBTP (loudness -17.5 → -17.6 LUFS).
+- **The swing patch is applied** (ruling 7), with its test rows and the A13 row; DESIGN A14.2's seven cells are a
+  request (`docs/requests/audio-announcer-design-a14-swing.md`).
+
 ## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
 
 Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live
@@ -7858,6 +7914,121 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
 - **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
   strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
   only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
+
+## Item 61 P1: first battle, HUD and Pause with fewer buttons (I61-P1, 2026-12-28)
+
+- **The stance in match 1 or 2 is an owner decision** (finding 2). `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts`
+  switches it; it ships at 1 (today: match 1 shows and teaches the stance). At 2, match 1 keeps the stance's slot empty
+  (`training.stanceEnabled` off, the beats `m1.stance` and `m1.charge` dropped, the rest of match 1 unchanged and in
+  order) and match 2 teaches it with `m2.stance` at 0:30 (an `atTick` trigger: the director has no "after the first
+  age-up or at a time" trigger, and `src/tutorial/director.ts` is not P1's), then `m2.charge` if the player stalls.
+  `MATCH1_TIMING` is untouched at 1. `scriptForMatch(n, stanceFrom)` and `stagedTraining(n, stanceFrom)` take the value,
+  so tests cover both.
+- **HUD stages** (`HUD_STAGES`, `hudStage(n)`, the HUD's `stage` prop; no prop is the full HUD, so replays and the
+  gallery are unchanged): the minimap's base and follow buttons from match 2 (match 1 keeps the strip and holds their
+  places, so nothing jumps when they come), the emote button, "Enemy cards seen" and the foe's unseen power rings from
+  match 3. **Foe power ring in matches 1 and 2:** the plan asks for no "?" against Grogg; the ring shows once their
+  power has been cast (its card known). From match 3, as before.
+- **Gold is a readout** in every match (a `div` with role group, aria "{n} gold"): the War Council button is the one way
+  into research. `goldIntent` is gone. The match 1 padlock well for a later card is gone too; the granted card pops into
+  the next slot.
+- **Enemy cards seen** (finding 5): the Scouted chip is gone and the foe's bars are the button (aria "Enemy cards seen
+  (n)", an eye and the count on its lower right, the same drop-down with the cards and their research). It reaches
+  44 px on phones by running over the panel's own border. The foe fort's recharge ring stays next to the block, not
+  inside the button, because it has its own press (its tip); it sits on the panel's corner where the chip's corner was.
+- **Live speed:** no speed button in a live match. The menu's first row is "Ask for speed" with the current speed (or
+  "2x?" while asking); it opens the three speeds where the menu was. The waiting, agreed and refused tags are
+  unchanged; the old ring on the button went with it (the tag counts the seconds). When the agreed speed is not 1x a
+  small gold tag sits by the clock (`SpeedTag`, a span with a pop). The opponent mute is in the emote wheel only.
+- **Emote wheel:** the equipped faces in one row (44 px), then at most 4 lines in two columns (equipped quotes first,
+  then quick chat), then Mute, all 44 px tall: `wheelLines` caps the lines at `11 - 1 - faces` (at least 2), so a full
+  wheel of 8 faces keeps 2 lines and never passes 11 options. Quotes take at most half the lines while quick chat
+  has lines to fill the rest, so a ranked player with four quotes equipped can still say "Nice" or "Well played".
+- **The clock's next-phase line** shows only in the last 30 s (`NEXT_PHASE_LEAD_MS`) and not while the Siege call says
+  the same; both the plain and the rope clock use `nextPhaseShown`.
+- **Pause** is one card (`PauseCard`) in the meta Pause screen and the app's own battle screen: Resume (gold), Settings,
+  and one leave. Training: "Leave battle" with "It won't count. You'll play it again next time." It calls
+  `controller.quit()` (clears the open match and shows the title/Home; the onboarding step does not move, so the match
+  is played again: checked). Elsewhere Retreat with the old confirm. Quit Skirmish and Restart went. "Enemy cards seen"
+  on Pause from match 3 (`PauseInfo.matchNumber`). The training leave reuses `services.quitSkirmish`; the rename is
+  requested (`docs/requests/i61-p1-quitskirmish-rename.md`). Settings from the app's own pause opens over the battle
+  through `AppRoot` (a small router of its own, closed by Back).
+- **Counting:** the clock is a button (a tap opens the schedule, which the plan keeps), so match 2 counts 11 where the
+  plan's list says 10, and an offline match 3 on drops by one (the gold); the foe block counts as the chip did, as the
+  plan's ranked target counts it.
+- **Review round 1 (2026-12-28).** The Pause confirmation is the card's sibling, so it is never clipped by the card;
+  in the app's own battle the pause layer rises over the HUD while it asks. No tutorial bubble over Settings. The foe
+  panel grows by the eye badge's 26 px when it holds "Enemy cards seen", so its name and bars are not shorter than
+  before. On phones the camera buttons' hit boxes start under the 44 px band (8 px lower, faces 2 px lower), so the
+  foe block and Follow the fight never share pixels. `m2.stance` frames the whole stance control, not Charge.
+
+## VOICE-I61 (narrator line for item 61 P1)
+
+- **Only the changed line is rendered** (`render.py --only tutorial.m2.treasury`). The master and the Ogg Opus files are
+  bit-exact across machines (the new `tutorial.m2.stance` Ogg, rendered here, matches the committed `tutorial.m1.stance`
+  Ogg byte for byte), but ffmpeg's native AAC encoder is not: re-encoding an unchanged line here gives a different
+  `.m4a` (same length within 0.1 %, same `altGain`), and the same bytes on every run in this container. So a
+  `--force` run on another machine rewrites every AAC copy; render only the lines that changed.
+- **`tutorial.m2.stance` is not added** to `lines.json`: at the shipped `STANCE_FROM_MATCH = 1` match 2 never shows it.
+  It is rendered and kept outside the repo, ready if the owner moves the stance to match 2.
+### Item 58 change 6 part a: the match story's logic and SK14 (match-story, 2026-12-28)
+
+- **The story reads the public observation only.** `src/app/matchStory.ts` samples `sim.observe(side)` once a second
+  and reads the existing events; its sim type exposes only `state.tick` and `observe`. Thresholds are data in
+  `src/content/matchStory.ts`, outside `schema.ts` and `hashedSlice`, so the content hash does not move. Behind
+  `MATCH_STORY_RELEASED` (false) and `?dev=1&story=1`; nothing shows until part b.
+- **The turning point is the last army-lead change at or before the winner's decisive base lead** (15 points, never
+  back under 5), timed where the new lead began, with the skill board's army-lead rule (×1.25 and +100 gold for 5 s).
+  SK14's first half passes: its leader wins 96.5% of tier VII mirrors and 99.5% of the decisive pair (n = 200 each).
+  "The longer army lead" wins only 5% of the decisive pair, so it is shown as a fact, never as the reason.
+- **The blame oracle is the lead's counterfactual** (rope crumble at 0, same seed and bots, the bots seeing the real
+  rope; every replay identical to the original up to the first crumble). `defeatCause` agrees with it in 69.0% of 200
+  losses, rope recall 87.2% (targets 80% and 90%). The oracle itself is unstable (two near-identical replays agree in
+  about 75%; five agree unanimously in 57-62%), and no rule over what the Result knows passes 74%. The 40% rope rule
+  stays (it sits on the plateau). Proposed: judge the rope line by calibration against a five-replay ensemble (named:
+  63% of replays saved; not named: 25%), or make it a pure fact; the lead decides (`docs/reports/cloud-match-story.md`).
+
+### Item 58 change 6 part a, correction after round 1 (match-story, 2026-12-28)
+
+- **Correction to the entry above: the oracle is stable, the classifier is the limit.** The entry said that two
+  near-identical replays agree in about 75%, so the oracle limits SK14's second half. That was wrong. The 73-76%
+  compared the rope-off replay with the `ropeBlind` replay, which is a different match before the first crumble (the
+  AI stages forward late in Overdrive only when it sees a rope), and five-replay unanimity is not a self-agreement
+  rate. The review measured a real small change (one command batch a tick late after the first crumble): the oracle
+  agrees with itself 88-92%, with a ceiling of 93-96% (`docs/reviews/match-story-r1.md`, finding 7). The bar fails
+  because no rule over the facts the Result has passes about 70-74%. The calibration proposal is withdrawn.
+- **The lead's ruling, option (b).** The match story shows the leader, the turning point, the three numbers and the
+  rope as a measured fact, with no blame sentence. `MatchStory.rope` holds the rope's start, damage and share of the
+  base damage per side, from `DefeatCauseTracker`; the model has no cause field. A future causal line needs new inputs
+  to the classifier, not a new threshold; the SK14 tool can still judge one.
+### Orchestrator, 2026-12-28: one wide window for every tile of a backdrops row (R6 CI)
+
+R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefield > Backdrops ran under the tab bar (`simple-customize.spec.ts`, "each group stays under its chrome cap"). Chromium left 3.9 px. The cause was a mismatch inside the row: the classic and free scenes are plain cards with the wide backdrop window (16:9, 11:5 on the shortest phones), but scene items are rated cards (`cos-tile--scene`) and took the generic 4:3, 3:2 or 9:5 window, so they stood taller than the classic beside them. Every tile of the row now shares the backdrop window and its full-bleed art (`customize.css`). The row is 11.7 px shorter at 844 x 390 (Chromium margin 15.6 px), the scene items show more of their wide landscape, and the row reads as one set. Bases are unchanged. Follow-up, not in R6: at 844 x 340 (an iPhone in Safari with its toolbars) the Bases row still runs 4 px under the tab bar.
+### WP4 kill hop: a body that dies under its hop (wp4-kill-hop, 2026-12-28)
+- `src/visuals/adapters/atlas.ts` (`dieWith` calls `foldAir`), `atlasCombat.ts` (`killHopFold`, `killHopDrop`): a ground body that dies while a lift arc is in flight no longer rides it up standing in its die clip's stagger. By where the arc is when the death arrives: still on the ground (under 0.5 lu, `KILL_HOP_SKID_LU`) it becomes a skid along the blow, keeping the knockback's lean but no lift, backflip, take-off stretch or landing squash, so the die clip plays from the ground and its own fall step (and the death throw from it) carries the fall; still rising, it stops rising and falls from where it is with the arc's own gravity (from rest: `ms * sqrt(h / (4 lift))`), turning upright (or on round through a backflip past its half) as it lands, with the landing squash; past the top it is already falling with that gravity and carries on unchanged. Live hops, leaps and pounces are untouched; the fold applies to every arc kind, since a pounce killed mid-air would hang the same way. Chosen over folding the hop into the death throw (jumping the die clip to its fall step) because that would cut the authored stagger and shift the KO stars, and the death throw already starts at the fall step.
+- `src/render/battleView.ts` (`unitDie`, `knockToX`): a body killed in its knockback's own tick is taken at the x the knockback put it before the eased jump draws it. The sim compacts a dead unit out of the state at the end of the tick, so `syncUnits` never took it at its new x, and the jump's eased offset drew the corpse first a whole knockback behind where it stood (21-29 lu back toward the killer in one frame) and then slid it back to where it had stood.
+- Reach in the live sim: `applyKnock` skips a unit whose HP is 0 (`alive`), so the live sim never knocks back the unit it kills in that tick; the same-tick case comes from scripted streams (the sigfx scenes the review strips were made on) and stays safe if a later sim knocks back the dead. What the live sim does produce is a death a few ticks into a hop from an earlier blow (seen in `r.charge` and `r.chariot`: knocked at tick 66 and 63, killed at tick 70, past the top), which the drop and keep cases cover. Timing stays the simulation's: only where the sprite is drawn changes.
+- Correction (wp4-kill-hop round 1): the drop carries a backflip on round to upright from a quarter turn (`spin >= 0.25`), not from its half: a body that dies 2-3 ticks into a tumbling hop turned back about 150 degrees against its spin in about 100 ms. A flip under a quarter turn still turns back as the body lands on its feet.
+
+## ECON-MEASURE: items 12, 42 and 58 change 7, measured behind their switches (2026-12-28)
+
+- **The bots' think time is a request, not a commit.** The extra time with the paths on sits in two research-table
+  scans in `src/core/research.ts`, not in rank reads. The tested one-file fix (an id index and a one-pass
+  `startablePicks`) keeps every match hash and is filed as `docs/requests/econ-measure-ai-think-time.md` with its
+  patch, because neither `src/core` nor `src/ai` is this package's path.
+- **The suites' Mint option follows the content.** `BalanceOptions.mint` and `ExploitOptions.mint` are on exactly when
+  the content holds Mints, so `--mint` turns them on without a new `sim-cli` flag; `mint: false` is the control (Mint
+  content, today's plans). The live G1 balance rows keep today's plans. Two exploit proxies (`greed_mint`,
+  `steady_turtle_mint`) join the default list only with the Mint, each at ≤ 45% against the bot. Suite proxies place
+  Mints through the same `MintPlacer` as the forts tool's `MintDriver`.
+- **Full War pace step: Overdrive and Siege 30 s earlier, opt-in.** `UPGRADE_PACE_STEPS.fullWar` shifts the clocks of
+  every `kind: 'full'` format and leaves the Final Bell; it has its own hash and the default overlay's hash stays
+  `ede96c0d`. Chosen over a slower rank III (worse) and a harder crumble (fails on length) because it moves both
+  numbers gate 3 reads with one change. Preliminary until the A2.7 targeting fix merges; the default overlay does not
+  take it yet.
+- **Change 7 is measured with a ranked pair.** The steady scripts never rank a turret, so `fall_back_ranked` pits
+  `ranked_fall_back` against `ctrbank_ranked` (both rank III Tar Shot) and runs only with the paths on. Its gate row
+  reads ≥ 50% against the reference. The hint line `paths.hint.fallBack` is a string only; no screen shows it yet.
 
 ## Drop 2 fix round: the art and UI reviews' S2s and S3s (DROP2-FIX, 2026-12-28)
 

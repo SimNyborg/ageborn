@@ -48,6 +48,11 @@ interface ShowScreenBase extends SummaryActions {
   settings?: Partial<ShowSettings>;
   /** Switch to the capsule room music on mount (A13 "Capsule room"). Default true. */
   playMusic?: boolean;
+  /**
+   * Open on the summary, the show already seen (item 61: Back from a card's detail opened on the summary returns to
+   * it with its buttons). No music change, no effects or sounds of the skipped steps.
+   */
+  atSummary?: boolean;
   /** Opens the app's own odds overview. Ignored when `oddsSheet` is given. */
   onShowOdds?: () => void;
   /**
@@ -232,8 +237,9 @@ function ShowScreen(p: ShowScreenProps) {
     });
     ctl.current.runner = runner;
     cbs.current.onRunner?.(runner);
-    if (p.audio && p.playMusic !== false) p.audio.music.setCue('music.capsule', { fadeMs: 600 });
-    runner.start();
+    if (p.audio && p.playMusic !== false && !p.atSummary) p.audio.music.setCue('music.capsule', { fadeMs: 600 });
+    if (p.atSummary) runner.startAtSummary();
+    else runner.start();
     const tick = (tk: Ticker) => {
       if (ctl.current.paused) return;
       runner.update(tk.deltaMS);
@@ -251,7 +257,7 @@ function ShowScreen(p: ShowScreenProps) {
       stage.destroy();
     };
     // The show restarts only for a new plan or other settings; callbacks are read through refs.
-  }, [p.plan, p.pixi, p.art, p.audio, settingsKey, p.seed]);
+  }, [p.plan, p.pixi, p.art, p.audio, settingsKey, p.seed, p.atSummary]);
 
   // Input: a press taps at once (on touch, not on release: a strike is judged against the beat from
   // the event's own time stamp, a flip hurries), and a press held past HOLD_MS also fast-forwards

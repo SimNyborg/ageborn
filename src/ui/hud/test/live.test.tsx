@@ -1,8 +1,8 @@
 /**
- * The live match HUD pieces (queue item 34, `Live.tsx`) over a fake live layer: the tempo button opens the
- * three speeds and a pick proposes; a proposal that cannot go says why (cooldown, their card open); the
- * waiting, agreed and declined tags; their proposal's card with Accept and Decline; the menu's mute and
- * its two-step Retreat; the catch-up cue and the away banner.
+ * The live match HUD pieces (queue item 34, `Live.tsx`) over a fake live layer: the menu's Ask for speed row
+ * opens the three speeds and a pick proposes (item 61: no speed button, a tag by the clock); a proposal that cannot go says why (cooldown, their card open); the
+ * waiting, agreed and declined tags; their proposal's card with Accept and Decline; the menu's three rows
+ * and its two-step Retreat; the catch-up cue and the away banner.
  */
 import { signal } from '@preact/signals';
 import { render } from 'preact';
@@ -12,7 +12,7 @@ import type { MatchConfig } from '@/contracts';
 import { fakeMatchConfig } from '@/contracts/fakes/sim';
 import { installDom, text, type FakeElement } from '../../screens/test/dom';
 import type { HudCtx } from '../context';
-import { AwayNotice, CatchUpCue, LiveControls, PROMPT_ARM_MS, TempoPrompt, type LiveOpen } from '../Live';
+import { AwayNotice, CatchUpCue, LiveControls, PROMPT_ARM_MS, SpeedTag, TempoPrompt, type LiveOpen } from '../Live';
 import type { LiveCatchUp, LiveHud, LiveRefusal, LiveSay, LiveSpeed, LiveTempo } from '../live';
 import { sampleHudModel } from '../samples';
 import { wheelChat } from '../EmoteWheel';
@@ -140,16 +140,26 @@ function mountControls(live: FakeLive, c = ctx(live)) {
   return { open, draw, c };
 }
 
-describe('live tempo control (queue item 34)', () => {
-  it('shows the speed with the ask badge; a tap opens the three speeds and a pick proposes', () => {
+/** Item 61: the speed lives in the menu ("Ask for speed"); opens the menu and taps that row. */
+function askSpeed(open: { v: LiveOpen }, draw: () => void): void {
+  open.v = 'menu';
+  draw();
+  tap(q('[data-testid="hud-live-speed"]'));
+  draw();
+}
+
+describe('live tempo control (queue item 34, item 61: in the menu)', () => {
+  it('no speed button in the top band; the menu row shows the speed and opens the three speeds; a pick proposes', () => {
     const live = fakeLive();
     const { open, draw, c } = mountControls(live);
-    const btn = q('[data-testid="hud-tempo"]')!;
-    expect(btn.getAttribute('data-speed')).toBe('1');
-    expect(q('.hud-tempo-ask')).not.toBeNull();
-    tap(btn);
+    expect(q('[data-testid="hud-tempo"]')).toBeNull();
+    open.v = 'menu';
+    draw();
+    expect(text(q('[data-testid="hud-live-speed-now"]')!)).toBe('hud.speed(s=1)');
+    tap(q('[data-testid="hud-live-speed"]'));
     expect(open.v).toBe('tempo');
     draw();
+    expect(q('[data-testid="hud-live-menu-drop"]')).toBeNull();
     expect(q('[data-testid="hud-tempo-menu"]')).not.toBeNull();
     expect(q('[data-testid="hud-tempo-1"]')!.hasAttribute('disabled')).toBe(true);
     expect(text(q('[data-testid="hud-tempo-menu"]')!)).toContain('hud.live.tempoHint(name=LadyWaffle)');
@@ -159,19 +169,18 @@ describe('live tempo control (queue item 34)', () => {
     expect(c.sounds).toContain('ui_confirm');
   });
 
-  it('while your proposal waits: the ring, "2x?" and who it waits for with the seconds left', () => {
+  it('while your proposal waits: "2x?" on the menu row, and the tag says who it waits for with the seconds left', () => {
     const live = fakeLive();
     live.setTempo({ pending: { id: 1, by: 'me', speed: 2, at: 9000, until: 17_000 } });
-    mountControls(live);
-    const btn = q('[data-testid="hud-tempo"]')!;
-    expect(btn.getAttribute('data-asking')).toBe('2');
-    expect(q('.hud-tempo-ring.is-gold')).not.toBeNull();
-    expect(q('.hud-tempo-ask')).toBeNull();
-    expect(text(btn)).toContain('hud.live.asking(s=2)');
+    const { open, draw } = mountControls(live);
     const tag = q('[data-testid="hud-tempo-tag"]')!;
     expect(tag.getAttribute('data-tone')).toBe('wait');
     expect(text(tag)).toContain('hud.live.waiting(name=LadyWaffle)');
     expect(text(tag)).toContain('7');
+    open.v = 'menu';
+    draw();
+    expect(q('[data-testid="hud-live-speed"]')!.getAttribute('class')).toContain('is-asking');
+    expect(text(q('[data-testid="hud-live-speed-now"]')!)).toBe('hud.live.asking(s=2)');
   });
 
   it('then how it ended: agreed (with a sound), said no, or no answer', () => {
@@ -181,7 +190,6 @@ describe('live tempo control (queue item 34)', () => {
     draw();
     expect(q('[data-testid="hud-tempo-tag"]')!.getAttribute('data-tone')).toBe('good');
     expect(c.sounds).toContain('ui_unlock');
-    expect(q('.hud-tempo-label.is-pop')).not.toBeNull();
     live.setTempo({ speed: 1, last: { id: 2, by: 'me', speed: 2, result: 'declined', at: 9900 } });
     draw();
     expect(text(q('[data-testid="hud-tempo-tag"]')!)).toBe('hud.live.declined(name=LadyWaffle)');
@@ -198,9 +206,7 @@ describe('live tempo control (queue item 34)', () => {
     const live = fakeLive();
     live.setTempo({ readyAt: 22_000 });
     const { open, draw, c } = mountControls(live);
-    expect(q('.hud-tempo-ring.is-slate')).not.toBeNull();
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     expect(open.v).toBeNull();
     expect(c.acts).toEqual([{ k: 'deny', target: 'tempo' }]);
     expect(text(q('[data-testid="hud-tempo-tag"]')!)).toBe('hud.live.cooldown(s=12)');
@@ -209,8 +215,7 @@ describe('live tempo control (queue item 34)', () => {
       vi.advanceTimersByTime(2000);
     });
     draw();
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     // the card says what to do; a tag would hang behind it on phones (review O nit 4)
     expect(c.acts).toEqual([
       { k: 'deny', target: 'tempo' },
@@ -223,8 +228,7 @@ describe('live tempo control (queue item 34)', () => {
   it('a pick the live layer refuses says why', () => {
     const live = fakeLive();
     const { open, draw } = mountControls(live);
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     live.refusal = 'pending';
     tap(q('[data-testid="hud-tempo-1.5"]'));
     draw();
@@ -236,17 +240,14 @@ describe('live tempo control (queue item 34)', () => {
     const live = fakeLive();
     live.catchSig.value = { behindMs: 30_000, doneBp: 1000 };
     const { open, draw, c } = mountControls(live);
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     expect(open.v).toBeNull();
     expect(c.acts).toEqual([{ k: 'deny', target: 'tempo' }]);
     expect(q('[data-testid="hud-tempo-tag"]')).toBeNull();
-    // the cooldown is yours alone: it still says when you may ask again, catch-up or not (a slow frame starts a
-    // short catch-up with no cue)
+    // the cooldown is yours alone: it still says when you may ask again, catch-up or not
     live.setTempo({ readyAt: live.clock + 9000 });
     draw();
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     expect(q('[data-testid="hud-tempo-tag"]')?.getAttribute('data-tone')).toBe('deny');
     expect(open.v).toBeNull();
     // a pick the layer refuses as busy (the speeds were open as a catch-up began) is denied, with no tag
@@ -254,8 +255,7 @@ describe('live tempo control (queue item 34)', () => {
     live.setTempo({ readyAt: 0 });
     live.catchSig.value = null;
     draw();
-    tap(q('[data-testid="hud-tempo"]'));
-    draw();
+    askSpeed(open, draw);
     expect(open.v).toBe('tempo');
     c.acts.length = 0;
     live.refusal = 'busy';
@@ -273,12 +273,31 @@ describe('live tempo control (queue item 34)', () => {
     expect(btn.querySelector('.hud-live-pill')).not.toBeNull();
   });
 
+  it('the agreed speed shows as a tag by the clock, never a button, and not at 1x', () => {
+    const live = fakeLive();
+    const c = ctx(live);
+    const drawTag = (): void => {
+      act(() => {
+        render(<SpeedTag c={c} live={live} />, container as unknown as Element);
+      });
+    };
+    drawTag();
+    expect(q('[data-testid="hud-speed-tag"]')).toBeNull();
+    live.setTempo({ speed: 1.5 });
+    drawTag();
+    const tag = q('[data-testid="hud-speed-tag"]')!;
+    expect(tag.tagName.toLowerCase()).toBe('span');
+    expect(tag.getAttribute('data-speed')).toBe('1.5');
+    expect(text(tag)).toBe('hud.speedTag(s=1.5)');
+    expect(tag.getAttribute('aria-label')).toBe('hud.live.speedNow(s=1.5)');
+    expect(container.querySelector('button')).toBeNull();
+  });
+
   it('the pieces with their own Reduce motion variant opt out of the theme net (review O B1)', () => {
     const live = fakeLive();
     live.setTempo({ pending: { id: 1, by: 'me', speed: 2, at: 9000, until: 17_000 } });
     const { open, draw } = mountControls(live);
-    // the gold ring and the waiting tag keep their 8 s and their fade
-    expect(q('.hud-tempo-ring.ui-rm-own')).not.toBeNull();
+    // the waiting tag keeps its fade
     expect(q('.hud-tempo-tag.ui-rm-own')).not.toBeNull();
     open.v = 'menu';
     draw();
@@ -296,7 +315,7 @@ describe('quick chat in the wheel (queue item 34, review O S4)', () => {
 });
 
 describe('live menu (queue item 34)', () => {
-  it('opens from the menu button: mute switch, settings, and Retreat only after a second tap', () => {
+  it('opens from the menu button with three rows: Ask for speed, Settings, and Retreat only after a second tap', () => {
     const live = fakeLive();
     retreats.length = 0;
     settings.length = 0;
@@ -304,12 +323,10 @@ describe('live menu (queue item 34)', () => {
     tap(q('[data-testid="hud-live-menu"]'));
     expect(open.v).toBe('menu');
     draw();
-    const mute = q('[data-testid="hud-live-mute"]')!;
-    expect(mute.getAttribute('aria-checked')).toBe('false');
-    tap(mute);
-    expect(live.muted.value).toBe(true);
-    draw();
-    expect(q('[data-testid="hud-live-mute"]')!.getAttribute('aria-checked')).toBe('true');
+    // item 61: the opponent mute lives in the emote wheel only
+    expect(q('[data-testid="hud-live-mute"]')).toBeNull();
+    const rows = container.querySelectorAll('[data-testid="hud-live-menu-drop"] [role="menuitem"]').map((el) => el.getAttribute('data-testid'));
+    expect(rows).toEqual(['hud-live-speed', 'hud-live-settings', 'hud-live-retreat']);
     tap(q('[data-testid="hud-live-retreat"]'));
     draw();
     expect(retreats).toEqual([]);

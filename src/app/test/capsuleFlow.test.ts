@@ -59,6 +59,38 @@ describe('capsule flow (app)', () => {
     expect(loadShow(kv)).toEqual(rec);
   });
 
+  it('a summary left for a card comes back on Back, at its summary; any other move forgets it (item 61)', () => {
+    const entry = (id: string) => ({ route: { id } });
+    const { shows, kv, state } = setup(3, ['win', 'win']);
+    const ids = state.save.capsules.pending.map((p) => p.id);
+    expect(shows.open([ids[0]!])).toBe(true);
+    const rec = shows.current.value;
+    // the Result under the show; the card's tile pushes Card detail on top of it
+    const base = [entry('home'), entry('result')];
+    expect(shows.park(base.length)).toBe(rec);
+    expect(shows.current.value).toBeNull();
+    expect(loadShow(kv)).toBeNull();
+    expect(shows.follow([...base, entry('cardDetail')])).toBe(false);
+    expect(shows.current.value).toBeNull();
+    // Back: the same record shows again, on its summary, and is kept for a reload
+    expect(shows.follow(base)).toBe(true);
+    expect(shows.current.value).toBe(rec);
+    expect(shows.atSummary).toBe(true);
+    expect(loadShow(kv)).toEqual(rec);
+    // closing it is a normal close: nothing parked any more
+    shows.done();
+    expect(shows.atSummary).toBe(false);
+    expect(shows.follow(base)).toBe(false);
+    expect(shows.current.value).toBeNull();
+    // a jump elsewhere from the card (Use, a tab) forgets the summary
+    expect(shows.open([ids[1]!])).toBe(true);
+    shows.park(base.length);
+    expect(shows.follow([...base, entry('cardDetail'), entry('warPlan')])).toBe(false);
+    expect(shows.follow([...base, entry('cardDetail')])).toBe(false);
+    expect(shows.follow(base)).toBe(false);
+    expect(shows.current.value).toBeNull();
+  });
+
   it('a reload mid-animation shows the same result and never opens twice (C5 #29)', () => {
     const { shows, kv, state } = setup(4);
     shows.open([state.save.capsules.pending[0]!.id]);

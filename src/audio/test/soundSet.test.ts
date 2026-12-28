@@ -146,18 +146,20 @@ describe('the batch ships only what its manifest lists (release review F13)', ()
     for (const f of listed) expect(fs.statSync(new URL(`public/${f}`, root)).size, f).toBeGreaterThan(0);
   });
 
-  it("holds the announcer's lines next to the tools until a hook says them (A6): every line of the index is there, in English", async () => {
-    const fs = await nodeMod<{ readdirSync(path: URL): string[]; readFileSync(path: URL, enc: 'utf8'): string; statSync(path: URL): { size: number } }>('fs');
-    const dir = new URL('../../../tools/audio/eleven/announcer/', import.meta.url);
-    const index = JSON.parse(fs.readFileSync(new URL('announcer.json', dir), 'utf8')) as Record<string, { src: string; alt: string; lang: string }>;
-    expect(Object.keys(index).sort()).toEqual([...ANNOUNCER_LINES].sort());
-    const held = fs.readdirSync(dir).filter((n) => n.startsWith('announce_'));
-    expect(held.sort()).toEqual(Object.values(index).flatMap((f) => [f.src, f.alt]).sort());
-    for (const n of held) expect(fs.statSync(new URL(n, dir)).size, n).toBeGreaterThan(0);
-    // English for now: a hook announces only while the game speaks it
-    for (const f of Object.values(index)) expect(f.lang).toBe('en');
-    // none of them deploys before then
-    expect(ELEVEN_ANNOUNCER).toEqual({});
+  it("ships the announcer's lines with their hooks (P7): every line in public/ and the manifest, in English, none left held", async () => {
+    const fs = await nodeMod<{ existsSync(path: URL): boolean; statSync(path: URL): { size: number } }>('fs');
+    const root = new URL('../../../', import.meta.url);
+    expect(Object.keys(ELEVEN_ANNOUNCER).sort()).toEqual([...ANNOUNCER_LINES].sort());
+    for (const f of Object.values(ELEVEN_ANNOUNCER)) {
+      // English for now: a hook announces only while the game speaks it
+      expect(f.lang).toBe('en');
+      for (const src of [f.src, f.alt]) expect(fs.statSync(new URL(`public/${src}`, root)).size, src).toBeGreaterThan(0);
+    }
+    // about 70 KB of Ogg in all (mono Opus, 0.8-2 s a line)
+    const ogg = Object.values(ELEVEN_ANNOUNCER).reduce((n, f) => n + f.bytes, 0);
+    expect(ogg).toBeLessThan(100_000);
+    // the hold (audio release pass A6) is over: no second copy waits next to the tools
+    expect(fs.existsSync(new URL('tools/audio/eleven/announcer/announcer.json', root))).toBe(false);
   });
 });
 

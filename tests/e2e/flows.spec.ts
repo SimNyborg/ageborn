@@ -84,7 +84,7 @@ test.describe('B13 flows', () => {
     });
     // the clock may still wait for the decks' unit sheets (G7); the battle starts paused once they are in
     await expect(page.getByTestId('pause')).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId('resume').click();
+    await page.getByTestId('pause-resume').click();
     await expect(page.getByTestId('pause')).toHaveCount(0);
   });
 
