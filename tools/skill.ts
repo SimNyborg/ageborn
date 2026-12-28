@@ -683,7 +683,7 @@ export async function runSkill(opts: SkillOptions, content: CompiledContent = ga
             row: 'SK3',
             kind: 'report',
             metric: `Change 7's gate (${lv.id}, ${f}): the fall-back script vs its reference with item 12's tree on, paired seeds`,
-            value: `${pct(x.rate)} (n ${x.matches})`,
+            value: pct(x.rate),
             target: `≥ ${T.change7}%`,
             note: M === 'full' ? (x.rate.value >= T.change7 ? 'would pass' : 'would fail') : 'smoke',
           });

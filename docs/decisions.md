@@ -7858,3 +7858,23 @@ matches plus 16 Full War matches with Paratroopers and Warp Strike).
 - **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
   strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
   only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
+
+## ECON-MEASURE: items 12, 42 and 58 change 7, measured behind their switches (2026-12-28)
+
+- **The bots' think time is a request, not a commit.** The extra time with the paths on sits in two research-table
+  scans in `src/core/research.ts`, not in rank reads. The tested one-file fix (an id index and a one-pass
+  `startablePicks`) keeps every match hash and is filed as `docs/requests/econ-measure-ai-think-time.md` with its
+  patch, because neither `src/core` nor `src/ai` is this package's path.
+- **The suites' Mint option follows the content.** `BalanceOptions.mint` and `ExploitOptions.mint` are on exactly when
+  the content holds Mints, so `--mint` turns them on without a new `sim-cli` flag; `mint: false` is the control (Mint
+  content, today's plans). The live G1 balance rows keep today's plans. Two exploit proxies (`greed_mint`,
+  `steady_turtle_mint`) join the default list only with the Mint, each at ≤ 45% against the bot. Suite proxies place
+  Mints through the same `MintPlacer` as the forts tool's `MintDriver`.
+- **Full War pace step: Overdrive and Siege 30 s earlier, opt-in.** `UPGRADE_PACE_STEPS.fullWar` shifts the clocks of
+  every `kind: 'full'` format and leaves the Final Bell; it has its own hash and the default overlay's hash stays
+  `ede96c0d`. Chosen over a slower rank III (worse) and a harder crumble (fails on length) because it moves both
+  numbers gate 3 reads with one change. Preliminary until the A2.7 targeting fix merges; the default overlay does not
+  take it yet.
+- **Change 7 is measured with a ranked pair.** The steady scripts never rank a turret, so `fall_back_ranked` pits
+  `ranked_fall_back` against `ctrbank_ranked` (both rank III Tar Shot) and runs only with the paths on. Its gate row
+  reads ≥ 50% against the reference. The hint line `paths.hint.fallBack` is a string only; no screen shows it yet.

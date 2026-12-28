@@ -20,7 +20,7 @@ The rank reads are not the cause. Two pure helpers in `src/core/research.ts` tha
 | `startablePicks` (a scan of every pick inside a filter over every pick), called from `nextIncomePick` in `decide` (`src/ai/brain.ts:925`) | 1,534 | 516 | +1,018 |
 | `researchPick` from `unitCostCutBp` (`trainCostWith`, `src/ai/paths.ts:112`), per tray card per view | 471 | 235 | +236 |
 | `startablePicks` from `plannedResearch` / `startableFor` (`src/ai/brain.ts:554`) | 393 | 122 | +271 |
-| Everything else in both bots (`memory`, `estimate`, `view`, `decide`; the matches are also 11% longer) | | | about +950 |
+| Everything else in both bots (`memory`, `estimate`, `view`, `decide`; these 15 matches also run about 12% longer) | | | about +950 |
 | Both bots in all (`onTick`, inclusive) | 7,917 | 4,365 | +3,553 |
 
 Why the paths make it worse: War Council III has 48 picks against the live table's 28, and the bots own more of
