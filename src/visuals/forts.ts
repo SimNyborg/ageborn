@@ -148,7 +148,7 @@ export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boole
   { id: 'stamp_mill', age: 'industrial', placeholder: false, sheet: true },
   { id: 'bank_vault', age: 'modern', placeholder: false, sheet: true },
   { id: 'gold_printer', age: 'future', placeholder: false, sheet: true },
-  { id: 'ore_crane', age: 'cosmic', placeholder: true, sheet: false },
+  { id: 'ore_crane', age: 'cosmic', placeholder: false, sheet: true },
 ];
 
 /**

@@ -1937,7 +1937,233 @@ GP_KINDS = {F_WHITE: "polymer", F_WHITE_DK: "polymer", F_TRIM: "iron", F_CHAR: "
 LW.opt_in(GOLD_PRINTER, GP_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
-MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE, STAMP_MILL, BANK_VAULT, GOLD_PRINTER]
+# ================================================================================== Cosmic: the Ore Crane
+# A captured comet chunk held in star-white clamps on a void dais, under a gantry crane: its drill plunges into the
+# rock on every payout, and the gold veins in the comet pulse (idle). The ore hovers in a gravity cradle in front.
+C_VOID = "#241A38"
+C_VOID_LT = "#3A2D56"
+C_VOID_DK = "#170F26"
+C_STAR = "#E4E0F4"
+C_STAR_DK = "#C6C0DA"
+C_TRIM = "#ABA3C6"
+C_LILAC = "#C9B6EE"
+C_LILAC_DK = "#9C86C8"
+C_MINT = "#3FE0B0"
+C_GLOW = "#C08CFF"
+C_ROCK = "#6A6078"
+C_ROCK_DK = "#4E465C"
+C_ROCK_LT = "#857B92"
+C_VISOR = "#140E22"
+C_GROUND = "#7E7A86"
+C_VEIN = "#F2DA5A"
+C_VEIN_DIM = "#CDB94C"
+C_VEIN_HI = "#FFF2B8"
+
+COMET = (-12.0, 4.0, 19.0)
+DRILL_X = -12.0
+GANTRY_TOP = 50.0
+
+
+def _ore_crane(f):
+    f.add(Geo().blob((0, 0, 0), (42, 18, 2.2), p=2.6), C_GROUND, "body", 0, 3)
+    f.add(Geo().blob((0, 0, 0), (43, 19, 2.0), p=2.6), C_GROUND, "rubble")
+    # the void dais: a stepped round plinth with a team facing and the pale star on it
+    cx, cy, cz = COMET
+    f.add(Geo().lathe([(0.01, 0), (24.0, 0), (24.0, 2.4), (20.0, 3.0), (20.0, 4.6), (0.01, 4.6)], (cx, cy, 0.8),
+                      None, segs=40, squash=(1.25, 0.8)), C_VOID, "body", 0, 3)
+    f.add(Geo().blob((cx, cy - 15.4, 2.2), (8.0, 1.0, 1.6), p=4.0), None, "body", 0, 3, team=True, outline=0.4)
+    f.add(Geo().star((cx, cy - 16.6, 2.2), 1.5, 0.65, 0.5), C_STAR, "body", 0, 3, outline=0.2)
+    g = Geo()
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        g.sphere((cx + 23.0 * 1.25 * math.cos(a), cy + 23.0 * 0.8 * math.sin(a), 3.6), 0.6, cuts=1)
+    f.add(g, None, "body", 0, 2, glow=C_MINT, outline=0)
+    # the comet chunk: a lumpy violet-grey rock with lilac crystals and frost
+    def comet(fallen):
+        g = Geo()
+        if fallen:
+            rock(g, (cx + 2, cy - 2, 7.0), (15.0, 11.0, 7.0), seed=402, jag=0.2, p=2.2)
+        else:
+            rock(g, (cx, cy, cz), (15.0, 11.0, 11.5), seed=401, jag=0.34, p=2.0)
+        return g, C_ROCK
+    f.breakable(comet, 4)
+    g = Geo()
+    rock(g, (cx - 6.0, cy - 6.0, cz + 6.0), (6.0, 4.0, 4.6), seed=403, jag=0.2, p=2.2)
+    rock(g, (cx + 7.0, cy - 5.0, cz - 5.0), (5.0, 4.0, 4.0), seed=404, jag=0.2, p=2.2)
+    f.add(g, C_ROCK_LT, "body", 0, 2)
+    g = Geo()
+    rock(g, (cx + 4.0, cy + 2.0, cz + 9.0), (6.0, 6.0, 4.0), seed=405, jag=0.2, p=2.2)
+    f.add(g, C_ROCK_DK, "body", 0, 1)
+    g = Geo()
+    for k, (dx, dz, a, h) in enumerate(((-11.0, 4.0, 40, 5.0), (-13.0, -2.0, 70, 3.6), (10.0, 8.0, -35, 4.4),
+                                         (12.0, 1.0, -60, 3.2))):
+        g.capsule((cx + dx, cy - 3.0, cz + dz), (cx + dx + h * math.cos(math.radians(a + 90)) * (1 if dx < 0 else -1),
+                                                 cy - 4.0, cz + dz + h * math.sin(math.radians(a + 90))), 1.3, 0.3)
+    f.add(g, C_LILAC, "body", 0, 2, outline=0.4)
+    f.add(Geo().blob((cx - 2.0, cy - 2.0, cz + 12.0), (6.0, 5.0, 1.4), p=2.2), C_STAR, "body", 0, 1, outline=0.3)
+    # the clamps: three star-white arms from the dais gripping the rock, team bands
+    for k, (ax, ay) in enumerate(((cx - 17.0, cy - 6.0), (cx + 17.0, cy - 6.0), (cx, cy + 12.0))):
+        st = (3, 2, 4)[k]
+        tx = cx + (ax - cx) * 0.62
+        ty = cy + (ay - cy) * 0.62
+
+        def arm(fallen, ax=ax, ay=ay, tx=tx, ty=ty, k=k):
+            g = Geo()
+            if fallen:
+                g.capsule((ax, ay - 8, 2.0), (ax + 10, ay - 10, 2.2), 1.6)
+                return g, C_STAR_DK
+            g.capsule((ax, ay, 4.0), (ax * 0.95 + cx * 0.05, ay, cz - 2.0), 1.8, 1.5)
+            g.capsule((ax * 0.95 + cx * 0.05, ay, cz - 2.0), (tx, ty, cz + 2.0), 1.5, 1.1)
+            return g, C_STAR
+        f.breakable(arm, st)
+        if st > 1:
+            f.add(Geo().blob((ax, ay, 9.0), (2.3, 2.3, 1.4), p=3.0), None, "body", 0, st - 1, team=True, outline=0.4)
+    # the gantry: two star-white legs on void feet, a top beam with the trolley, mint lights
+    for x, st in ((cx - 22.0, 2), (cx + 22.0, 3)):
+        def leg(fallen, x=x):
+            g = Geo()
+            if fallen:
+                g.capsule((x - 4, -12, 2.4), (x + 22, -16, 2.6), 2.0)
+                return g, C_STAR
+            g.blob((x, cy, GANTRY_TOP / 2 + 2.0), (2.2, 2.6, GANTRY_TOP / 2), p=5.0, taper=(1.3, 0.8))
+            return g, C_STAR
+        f.breakable(leg, st)
+        f.add(Geo().blob((x, cy, 2.4), (4.4, 4.4, 2.0), p=4.0), C_VOID_LT, "body", 0, 3)
+        f.add(Geo().blob((x, cy - 2.3, 30.0), (2.0, 0.6, 3.4), p=4.0), None, "body", 0, st - 1, team=True,
+              outline=0.35)
+        f.add(Geo().sphere((x, cy - 2.4, 42.0), 0.8, cuts=1), None, "body", 0, st - 1, glow=C_MINT, outline=0.2)
+
+    def beam(fallen):
+        if fallen:
+            return Geo().blob((cx + 4, cy - 12, 2.4), (20.0, 2.6, 2.0), p=5.0, rot=(0, 0, 8)), C_STAR_DK
+        return Geo().blob((cx, cy, GANTRY_TOP + 2.0), (25.0, 3.0, 2.6), p=5.0), C_STAR
+    f.breakable(beam, 2)
+    f.add(Geo().blob((cx, cy - 3.1, GANTRY_TOP + 2.0), (23.0, 0.4, 0.9), p=4.0), C_VOID_LT, "body", 0, 1, outline=0)
+    f.add(Geo().blob((DRILL_X, cy, GANTRY_TOP - 2.0), (4.6, 4.0, 2.6), p=4.0), C_VOID_LT, "body", 0, 1)
+    f.add(Geo().blob((DRILL_X, cy - 4.0, GANTRY_TOP - 2.0), (2.4, 0.4, 0.9), p=3.0), None, "body", 0, 1, glow=C_GLOW,
+          outline=0)
+    # ore crates by the leg, a beacon post
+    f.add(Geo().blob((32.0, 8.0, 3.2), (3.4, 3.4, 3.2), p=6.0), C_VOID_LT, "body", 0, 3, outline=0.4)
+    f.add(Geo().blob((32.0, 4.5, 3.6), (2.2, 0.3, 0.6), p=3.0), None, "body", 0, 3, glow=C_VEIN, outline=0)
+    # rubble
+    g = Geo()
+    for k in range(7):
+        rock(g, (-34 + k * 9.0, -6 + (k % 3) * 5, 2.4), (4.0, 3.0, 2.2), seed=420 + k, jag=0.2, p=2.4)
+    f.add(g, C_ROCK, "rubble")
+    f.add(Geo().capsule((-30, -10, 2.4), (8, -6, 2.6), 2.0), C_STAR, "rubble")
+    f.add(Geo().blob((14, -10, 1.4), (5, 3, 0.8), p=3.0), None, "rubble", team=True)
+    g = Geo()
+    for k in range(4):
+        g.sphere((-20 + k * 10, -12 + (k % 2) * 5, 1.4), 0.8, cuts=1)
+    f.add(g, None, "rubble", glow=C_VEIN, outline=0)
+    scaffold(f, -40, 16, -16, 20, 56, wood=C_TRIM, rope=C_LILAC_DK, levels=3)
+
+    # -- the work part: the drill ("drill") drops from the trolley and spins into the comet's crown
+    drill = f.pivot("work", "drill", (DRILL_X, cy, 40.0))
+    f.on(drill, Geo().capsule((DRILL_X, cy, GANTRY_TOP - 4.0), (DRILL_X, cy, cz + 18.0), 1.0), C_TRIM,
+         finish="metal", outline=0.4)
+    f.on(drill, Geo().lathe([(0.01, 0), (3.4, 0), (3.6, 2.4), (2.6, 3.4), (0.01, 3.6)], (DRILL_X, cy, cz + 18.0),
+                            None, segs=20), C_STAR, outline=0.45)
+    f.on(drill, Geo().blob((DRILL_X, cy - 3.4, cz + 19.6), (1.6, 0.5, 0.9), p=3.0), None, team=True, outline=0.3)
+    g = Geo()
+    prof = [(2.6, 0.0), (0.2, 7.0), (0.01, 7.2)]
+    g.lathe([(0.01, 0)] + prof[:1] + prof[1:], (DRILL_X, cy, cz + 18.0), (DRILL_X, cy, cz + 10.8), segs=14)
+    f.on(drill, g, C_LILAC_DK, finish="metal", outline=0.4)
+    g = Geo()
+    for k in range(3):
+        z0 = cz + 17.0 - k * 2.2
+        g.capsule((DRILL_X - (2.4 - k * 0.7), cy - 1.6, z0), (DRILL_X + (2.4 - k * 0.7), cy - 1.6, z0 - 1.1), 0.35)
+    f.on(drill, g, C_LILAC, outline=0.2)
+
+    # -- the idle loop: the gold veins in the comet pulse, bright and dim
+    import random
+    vr = random.Random(41)
+    veins = []                # short jagged cracks on the rock's camera face (on its surface: the ellipsoid's front)
+    for start in ((-9.0, 3.0), (-2.0, -4.0), (5.0, 2.0), (1.0, 7.0), (-6.0, -8.0), (9.0, -5.0)):
+        x, z = start
+        for s in range(3):
+            nx, nz = x + vr.uniform(-3.4, 3.4), z + vr.uniform(-3.0, 3.0)
+            def surf(px_, pz_):
+                u = (px_ / 15.0) ** 2 + (pz_ / 11.5) ** 2
+                return cy - 11.0 * math.sqrt(max(0.05, 1.0 - u)) - 1.8
+            veins.append(((cx + x, surf(x, z), cz + z), (cx + nx, surf(nx, nz), cz + nz)))
+            x, z = nx, nz
+    # the comet itself is drawn again in the idle layer (every frame), so the layer's outline runs round the rock and
+    # not round each thin vein
+    g = Geo()
+    rock(g, (cx, cy, cz), (15.0, 11.0, 11.5), seed=401, jag=0.34, p=2.0)
+    f.add(g, C_ROCK, "idle", 0, IDLE_FRAMES - 1)
+    g = Geo()
+    rock(g, (cx - 6.0, cy - 6.0, cz + 6.0), (6.0, 4.0, 4.6), seed=403, jag=0.2, p=2.2)
+    rock(g, (cx + 7.0, cy - 5.0, cz - 5.0), (5.0, 4.0, 4.0), seed=404, jag=0.2, p=2.2)
+    f.add(g, C_ROCK_LT, "idle", 0, IDLE_FRAMES - 1)
+    f.add(Geo().blob((cx - 2.0, cy - 2.0, cz + 12.0), (6.0, 5.0, 1.4), p=2.2), C_STAR, "idle", 0, IDLE_FRAMES - 1,
+          outline=0.3)
+    g = Geo()
+    for k, (dx, dz, a, h) in enumerate(((-12.0, 4.0, 40, 6.0), (-14.0, -3.0, 70, 4.4), (11.0, 7.0, -35, 5.4),
+                                         (13.0, 0.0, -60, 4.0))):
+        g.capsule((cx + dx, cy - 4.0, cz + dz), (cx + dx + h * math.cos(math.radians(a + 90)) * (1 if dx < 0 else -1),
+                                                 cy - 5.0, cz + dz + h * math.sin(math.radians(a + 90))), 1.5, 0.3)
+    f.add(g, C_LILAC, "idle", 0, IDLE_FRAMES - 1, outline=0.4)
+    for i in range(IDLE_FRAMES):
+        k_ = (1.0, 0.85, 0.7, 0.6, 0.7, 0.85)[i]
+        g = Geo()
+        for a_, b_ in veins:
+            g.capsule(a_, b_, 0.5 + 0.3 * k_)
+        f.add(g, C_VEIN if i in (0, 1, 5) else C_VEIN_DIM, "idle", i, i, outline=0)
+        if i in (0, 5):
+            g = Geo()
+            for a_, _b in veins[::4]:
+                g.sphere((a_[0], a_[1] - 0.4, a_[2]), 0.7, cuts=1)
+            f.add(g, C_VEIN_HI, "idle", i, i, outline=0)
+
+    # -- the heap: ore lumps hovering in a gravity cradle (a void disc with a mint ring) front right
+    hx, hy = 24.0, -12.0
+    f.add(Geo().lathe([(0.01, 0), (6.4, 0), (6.8, 1.2), (5.6, 2.0), (0.01, 2.0)], (hx, hy, 0.4), None, segs=28),
+          C_VOID_LT, "heap", 0, HEAP_FRAMES - 1)
+    f.add(Geo().lathe([(5.0, 0), (5.6, 0.2), (5.6, 0.6), (5.0, 0.8)], (hx, hy, 2.2), None, segs=28), C_MINT, "heap", 0,
+          HEAP_FRAMES - 1, outline=0)
+    import random
+    rnd = random.Random(44)
+    lumps = []
+    for k in range(14):
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = rnd.uniform(0.5, 4.6)
+        lumps.append(((hx + rr * math.cos(a), hy + rr * math.sin(a) * 0.6, 6.0 + rnd.uniform(0, 1) * 7.0 + (k // 5) * 1.6),
+                      rnd.uniform(1.1, 1.8), k))
+    counts = [0, 3, 6, 10, 14]
+    for i in range(1, HEAP_FRAMES):
+        g = Geo()
+        for c, r, k in lumps[:counts[i]]:
+            rock(g, c, (r * 1.1, r, r * 0.9), seed=460 + k, jag=0.22, p=2.2, cuts=3)
+        f.add(g, NUGGET, "heap", i, i, finish="metal", outline=0.4)
+
+    # -- the shutter: star-white shield petals folded down over the drill and comet's crown
+    f.add(Geo().blob((cx, cy - 2.0, cz + 8.0), (15.0, 12.0, 13.0), p=2.6, taper=(1.0, 0.7)), C_STAR_DK, "shutter", 0,
+          0)
+    g = Geo()
+    for dx in (-7.0, 0.0, 7.0):
+        g.capsule((cx + dx, cy - 13.6, cz - 3.0), (cx + dx * 0.6, cy - 11.0, cz + 18.0), 0.5)
+    f.add(g, C_TRIM, "shutter", 0, 0, outline=0.2)
+
+
+def _crane_work():
+    z = [0.0, 1.6, 3.2, 4.4, -6.0]
+    rz = [0.0, 20.0, 40.0, 60.0, 120.0]
+    return [{"drill": {"z": a, "rz": b}} for a, b in zip(z, rz)]
+
+
+ORE_CRANE = make_mint(
+    "ore_crane", "Ore Crane", "cosmic", _ore_crane, canvas=(300, 250), feet=(150, 216), height=88, hit=(0, 30),
+    material="energy", foot=30.0, work_poses=_crane_work(), idle_ms=160,
+    coin=(DRILL_X, COMET[1] - 6.0, COMET[2] + 12.0), glow=((COMET[0], COMET[1] - 10.0, COMET[2]), 11.0), yaw=-22.0)
+OC_KINDS = {C_VOID: "polymer", C_VOID_LT: "polymer", C_VOID_DK: "polymer", C_STAR: "polymer", C_STAR_DK: "polymer",
+            C_TRIM: "iron", C_LILAC: "glass", C_LILAC_DK: "glass", C_ROCK: "stone", C_ROCK_DK: "stone",
+            C_ROCK_LT: "stone", C_GROUND: "stone", C_VEIN: "gold", C_VEIN_DIM: "gold", C_VEIN_HI: "gold", C_MINT: "energy", NUGGET: "gold", GOLD_DK: "gold", "team": "polymer"}
+LW.opt_in(ORE_CRANE, OC_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+
+
+MINTS = [GOLD_SLUICE, COIN_PRESS, PENNY_FORGE, ASSAY_HOUSE, STAMP_MILL, BANK_VAULT, GOLD_PRINTER, ORE_CRANE]
 
 
 # ================================================================================== the runner
