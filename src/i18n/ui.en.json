@@ -222,7 +222,7 @@
       "reroll": "Swap quest (once a day)",
       "none": "New quests arrive at 04:00",
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
-      "queueInfo": "How quests arrive",
+      "queueInfo": "Quests: how quests arrive",
       "swap": "Swap",
       "swapAsk": "Swap?",
       "swapLeft": "{n} left today"

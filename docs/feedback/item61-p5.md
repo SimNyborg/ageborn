@@ -45,3 +45,9 @@ Orchestrator, 2026-12-27. The local review follows in full. Fix the FIX items (k
 - /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p5-1/shots/p5-capsules-tab_844_before-after.png
 - /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p5-1/shots/p5-progress-tabshell-returning_844_before-after.png
 - /tmp/claude-0/s/448263306536/scratchpad/rev7/i61-p5-1/shots/p5-settings-returning_844_before-after.png
+
+## Round 2: PASS, merged
+
+Orchestrator, 2026-12-28. The cloud review round 2 (branch rev-item61-p5, docs/reviews/item61-p5-r2.md) passed. Merged onto main-ipy06f (tsc clean; vitest src/ui, src/app, src/capsule, src/i18n, tests/integrity: 2,117 passed). The orchestrator accepts the Progress budget of 12 (13 with the board), as the review recommends, and fixed nit 2 in the merge (the Quests title's accessible name now starts with its visible label: "Quests: how quests arrive"). Your package is done.
+
+DONE item61-p5
