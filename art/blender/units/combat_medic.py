@@ -255,13 +255,16 @@ DIE_CZ, DIE_LIE = 26.0, 10.0
 HAT_X = [0.0, -1.0, -2.5, -4.0, -5.0, -5.0, -4.0, -4.0]
 HAT_Z = [0.0, 4.0, 8.0, 9.0, 6.0, 1.0, -1.0, -1.0]
 HAT_R = [0.0, -15.0, -35.0, -60.0, -80.0, -90.0, -90.0, -90.0]
+# R5 nit: a cant on the lift, so the helmet flicks off at an angle instead of riding square above his head while he
+# faces the viewer (after the pitch, rz reads as a roll in the screen plane); it lands back on its rim
+HAT_RZ = [0.0, 14.0, 32.0, 48.0, 38.0, 12.0, 0.0, 0.0]
 
 
 def _die(k):
     def extra(kk, ctx):
         fl = ctx["flail"]
         return merge(gun_arm(-60 + 70 * fl, 30 + 40 * fl, 60 + 40 * fl), R.arm("l", -80 + 60 * fl, -30 + 50 * fl),
-                     {"hat": {"x": HAT_X[kk], "z": HAT_Z[kk], "r": HAT_R[kk]}})
+                     {"hat": {"x": HAT_X[kk], "z": HAT_Z[kk], "r": HAT_R[kk], "rz": HAT_RZ[kk]}})
     return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
                     skip=("arm_r", "fore_r", "arm_l", "fore_l"),
                     face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
@@ -271,7 +274,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=189, puffs=5, spread=1.5)]}
+    ov = {6: [M.ground_dust(land, size_lu=8.5, seed=189, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

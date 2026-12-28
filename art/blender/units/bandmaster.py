@@ -472,7 +472,7 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(D_X[4] + 22.0, size_lu=11.0, seed=173, puffs=5, spread=1.7)]}
+    ov = {4: [M.ground_dust(D_X[4] + 22.0, size_lu=9, seed=173, puffs=3, spread=1.2, soft=True)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=D_X[4] + 22.0,
                       path=DIE_PATH, overlays=ov, seq=M.HEAVY_SEQ)
 

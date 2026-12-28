@@ -569,8 +569,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(8.0, size_lu=14.0, seed=147, puffs=5, spread=1.8),
-              M.ground_dust(C_X[4] + CREW_X, size_lu=8.0, seed=148, puffs=3, spread=1.0)]}
+    ov = {4: [M.ground_dust(8.0, size_lu=11, seed=147, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(C_X[4] + CREW_X, size_lu=7.5, seed=148, puffs=3, spread=1, soft=True)]}
     path = [dict(r=t, rx=0.0) for t in W_TILT]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
                       overlays=ov)

@@ -571,7 +571,7 @@ def _die(k):
 
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU) + FEET_SLIP[5]
-    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=149, puffs=5, spread=1.6)]}
+    ov = {5: [M.ground_dust(land, size_lu=9.5, seed=149, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

@@ -455,7 +455,7 @@ def _die_clip():
                "arc": 360.0, "color": "#E8782E"},
               {"kind": "burst", "joint": "hand_r", "point": pt, "r0_lu": 3.0, "r1_lu": 9.0, "n": 7, "a0": 20.0,
                "arc": 360.0, "color": "#4E4640"}],
-          4: [M.ground_dust(land, size_lu=9.0, seed=161, puffs=5, spread=1.5)]}
+          4: [M.ground_dust(land, size_lu=8.5, seed=161, puffs=3, spread=1.2, soft=True)]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 

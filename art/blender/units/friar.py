@@ -498,6 +498,10 @@ def _hit(k):
 # sandals in the air, rocks forward again and settles reclined on his elbows, the book still hugged to his chest
 DIE_NAME = "d3.rock"
 DIE_CZ = 24.0
+# R5 review: the rolled-back poses ride the path's lift (a share of the height) and left his last frame 3 lu above
+# the feet line; drop the roll-back and the settle by that much so the body rests on the ground (opt-in `over`)
+DIE_DROP_LU = 3.0
+DIE_OVER = {k: {"z": D3.V3[DIE_NAME]["poses"][k]["z"] - DIE_DROP_LU / HEIGHT_LU} for k in (4, 5, 6, 7)}
 
 
 def _die(k):
@@ -511,15 +515,21 @@ def _die(k):
             "sling": {"r": 50 * ctx["flail"]}, "skirt": {"sz": 1.0 - 0.3 * sit, "sx": 1.0 + 0.12 * sit}})
     base = {j: v for j, v in STANCE.items() if j not in ("arm_l", "fore_l", "hand_l")}
     return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_l", "fore_l"),
+                    over=DIE_OVER,
                     face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
                                         merge(F.expr("o"), {"brow": {"z": 1.6}}) if kk < c else
                                         F.expr("spiral", "tongue")))
 
 
 def _die_clip():
-    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
-    ov = {3: [M.ground_dust(land, size_lu=9.0, seed=91, puffs=5, spread=1.4)]}
-    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU, over=DIE_OVER)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=91, puffs=3, spread=1.2, soft=True)]}
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                    over=DIE_OVER)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():
