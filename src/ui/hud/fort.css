@@ -1471,7 +1471,7 @@
 
 .hud-foe-fort {
   position: absolute;
-  /* The chip's bottom-right corner: open sky on every layout (the minimap row ends before it). */
+  /* The foe panel's bottom-right corner (item 61: where the Scouted chip's corner was): open sky on every layout. */
   right: -6px;
   bottom: -8px;
   z-index: 3;

@@ -4,15 +4,18 @@
  * - left: your block, the age icon at its outer end, the base HP bar (14 px, the percentage at 12 px)
  *   and under it the XP bar with "XP 180/250" beside it. Evolve moved to the tray's left cluster
  *   (UA-05) and the "You" tag is gone (the lowest-value label, 6.5);
- * - centre: the match clock (16 px bold) with the Overdrive / Siege marks and "Overdrive in 0:45",
- *   and the emote button. Under the band hangs the minimap strip with the base and front buttons
+ * - centre: the match clock (16 px bold) with the Overdrive / Siege marks and, in the 30 s before a phase,
+ *   "Overdrive in 0:25" (item 61); a live match's agreed speed as a small tag when it is not 1x; and the emote
+ *   button (from match 3, `HudStage`). Under the band hangs the minimap strip with the base and front buttons
  *   (A17.5; `Minimap.tsx`); without a view that draws one (tests, the state gallery) the front-line
  *   strip shows instead. The training match has no clock;
  * - right: the AI opponent's block (the "AI" chip and robot, A7.1, their name, base HP, XP, their two
  *   power rings (A2.9.10: the reload arc is public, "?" until that power is first cast, a steady orange
  *   rim when reloaded, a drain when they cast), the age icon, a horn while their Last Stand is armed,
- *   their research ring; A18.5.1: research is public), then the "Scouted (n)" chip (from match 3),
- *   pause and speed (36 px faces with 44 px hit areas, top-right as rare actions, T3).
+ *   their research ring; A18.5.1: research is public). From match 3 the name, HP and XP block is the
+ *   "Enemy cards seen" button (an eye and the count in the block, item 61; it was the Scouted chip): it drops
+ *   down the cards they played and their research, and carries their fort's recharge ring. Then pause and
+ *   speed (36 px faces with 44 px hit areas, top-right as rare actions, T3).
  *
  * Every hit on a base kicks that side's block (flash and shake), so it is clear who is winning.
  */
@@ -23,13 +26,14 @@ import type { AgeId, CardId, EmoteId, HudFoePowerSlot, PowerSlot } from '@/contr
 import { SlotGlyph } from '../components/PowerGlyphs';
 import { reachLabel } from '../components/powerInfo';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { HudCtx } from './context';
+import { stageOf, type HudCtx } from './context';
 import { EmoteBubble, EmoteButton } from './EmoteWheel';
 import { AgeGlyph, EyeIcon, HornIcon, PauseIcon, PlayIcon, RobotIcon } from './icons';
-import { LiveControls, type LiveOpen } from './Live';
+import { LiveControls, SpeedTag, type LiveOpen } from './Live';
 import type { LiveMenuActions } from './live';
 import { Minimap } from './Minimap';
-import { ageIds, clockView, escalationView, formatClock, frontStrip, powerFraction, ropeView, xpProgress, type ClockView, type EscalationView, type FrontLine, type RopeView } from './model';
+import { ageIds, clockView, escalationView, formatClock, frontStrip, nextPhaseShown, powerFraction, ropeView, xpProgress, type ClockView, type EscalationView, type FrontLine, type RopeView } from './model';
+import { stakesHudView } from './stakes';
 import { CoinIcon } from './icons';
 import { usePortrait } from './usePortrait';
 import { PickBadge } from './councilIcons';
@@ -38,7 +42,8 @@ import { useFitLabel } from './fit';
 import { withoutAiPrefix } from '../components/format';
 
 export const EMOTES: readonly EmoteId[] = ['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg'];
-export const SCOUTED_COLLAPSE_MS = 3000;
+/** "Enemy cards seen" and the clock's schedules fold away after this long (MR-76). */
+export const FOE_SEEN_COLLAPSE_MS = 3000;
 
 function pct(bp: number): number {
   return Math.max(0, Math.min(100, bp / 100));
@@ -131,7 +136,7 @@ function ScoutedItem(p: { c: HudCtx; card: CardId }) {
 
 /**
  * Their fort recharge (A16.14.7: public, like their power rings): once their fort is scouted, a small
- * fort glyph with its recharge ring sits on the Scouted chip's corner (the band's width does not
+ * fort glyph with its recharge ring sits on the "Enemy cards seen" block's corner (the band's width does not
  * change); a steady orange rim when ready, never a pulse. A long-press or hover shows the card and the
  * seconds left.
  */
@@ -190,53 +195,29 @@ function FoeFortRing(p: { c: HudCtx }) {
   );
 }
 
-function Scouted(p: { c: HudCtx }) {
+/** The drop-down of "Enemy cards seen" (item 61; was the Scouted chip's list): the cards they played, then their research. */
+function FoeSeenList(p: { c: HudCtx }) {
   const { c } = p;
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => setOpen(false), SCOUTED_COLLAPSE_MS);
-    return () => clearTimeout(id);
-  }, [open]);
   const list = c.m.foe.scouted;
   const picks = c.config.content.research.picks;
   const research = (c.m.foe.research?.owned ?? []).flatMap((id) => picks.filter((x) => x.id === id));
   return (
-    <div class="hud-scouted">
-      <button
-        class="hud-chip hud-scouted-chip"
-        data-testid="hud-scouted"
-        aria-expanded={open}
-        aria-label={c.t('hud.scouted', { n: list.length })}
-        onClick={() => {
-          c.audio?.play('ui_toggle');
-          setOpen(!open);
-        }}
-      >
-        <EyeIcon size={18} />
-        <span class="hud-scouted-text">{c.t('hud.scoutedShort')}</span>
-        <b class="hud-scouted-n">{list.length}</b>
-      </button>
-      <FoeFortRing c={c} />
-      {open ? (
-        <div class="hud-dropdown" data-testid="hud-scouted-list">
-          {/* "Cards the AI has played"; "Cards they have played" for the online player of Home's Battle. */}
-          <div class="hud-dropdown-title">{c.t(c.config.sides[c.side === 0 ? 1 : 0].online ? 'hud.scoutedTitleOnline' : 'hud.scoutedTitle')}</div>
-          {list.length === 0 ? <div class="hud-dropdown-empty">{c.t('hud.scoutedNone')}</div> : <ul>{list.map((card) => <ScoutedItem key={card} c={c} card={card} />)}</ul>}
-          {research.length > 0 ? (
-            <>
-              <div class="hud-dropdown-title">{c.t('hud.council.foeTitle')}</div>
-              <ul data-testid="hud-scouted-research">
-                {research.map((d) => (
-                  <li key={d.id} class="hud-scouted-item">
-                    <PickBadge def={d} size={28} />
-                    <span>{c.t(d.nameKey)}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </div>
+    <div class="hud-dropdown hud-foe-drop" data-testid="hud-scouted-list">
+      {/* "Cards the AI has played"; "Cards they have played" for the online player of Home's Battle. */}
+      <div class="hud-dropdown-title">{c.t(c.config.sides[c.side === 0 ? 1 : 0].online ? 'hud.scoutedTitleOnline' : 'hud.scoutedTitle')}</div>
+      {list.length === 0 ? <div class="hud-dropdown-empty">{c.t('hud.scoutedNone')}</div> : <ul>{list.map((card) => <ScoutedItem key={card} c={c} card={card} />)}</ul>}
+      {research.length > 0 ? (
+        <>
+          <div class="hud-dropdown-title">{c.t('hud.council.foeTitle')}</div>
+          <ul data-testid="hud-scouted-research">
+            {research.map((d) => (
+              <li key={d.id} class="hud-scouted-item">
+                <PickBadge def={d} size={28} />
+                <span>{c.t(d.nameKey)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </div>
   );
@@ -335,10 +316,12 @@ function FoeRings(p: { c: HudCtx }) {
         return s ? [{ slot, s }] : [];
       })
     : [{ slot: 'home', s: { card: null, ppm: f.powerPpm } }];
-  if (rings.length === 0) return null;
+  // The onboarding matches show a ring once its power has been cast (no "?" against Old Grogg, item 61)
+  const shown = stageOf(p.c).foeRingUnseen ? rings : rings.filter((r) => r.s.card !== null);
+  if (shown.length === 0) return null;
   return (
     <span class="hud-foe-rings" data-testid="hud-foe-rings">
-      {rings.map((r) => (
+      {shown.map((r) => (
         <FoeRing key={r.slot} c={p.c} slot={r.slot} s={r.s} />
       ))}
     </span>
@@ -360,14 +343,14 @@ function FrontStripView(p: { front: FrontLine | null; label: string }) {
 /**
  * Last Base Standing's clock (A2.10.1, A9.2): it counts up; under it a 6-pip escalation meter (gold
  * Overdrive, red Siege I-III, cracked stone Crumble I-II) and the step's name. A tap drops the public
- * schedule down (like Scouted, it folds away after 3 s and never pauses). No countdown anywhere.
+ * schedule down (like "Enemy cards seen", it folds away after 3 s and never pauses). No countdown anywhere.
  */
 function EscalationClock(p: { c: HudCtx; v: EscalationView }) {
   const { t, m } = p.c;
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
-    const id = setTimeout(() => setOpen(false), SCOUTED_COLLAPSE_MS);
+    const id = setTimeout(() => setOpen(false), FOE_SEEN_COLLAPSE_MS);
     return () => clearTimeout(id);
   }, [open]);
   const what = (x: EscalationView['pips'][number]) =>
@@ -417,14 +400,14 @@ function EscalationClock(p: { c: HudCtx; v: EscalationView }) {
  * The timed clock of a Short, Medium or Long War with the Siege rope (A2.10.2, A9.2): the countdown and
  * timeline as always, plus a mark where the rope tightens; in Siege the tag names the step ("Siege",
  * "Siege II"). A tap drops the schedule down (Overdrive, Siege with its rope, the tightening, the Final
- * Bell); like Scouted it folds after 3 s and never pauses.
+ * Bell); like "Enemy cards seen" it folds after 3 s and never pauses.
  */
 function RopeClock(p: { c: HudCtx; clock: ClockView; rope: RopeView; next: ClockView['nextPhase'] }) {
   const { t, m } = p.c;
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
-    const id = setTimeout(() => setOpen(false), SCOUTED_COLLAPSE_MS);
+    const id = setTimeout(() => setOpen(false), FOE_SEEN_COLLAPSE_MS);
     return () => clearTimeout(id);
   }, [open]);
   const what = (x: RopeView['rows'][number]) => {
@@ -518,8 +501,6 @@ export function TopBar(p: {
   /** Base hits so far per side (each one kicks that side's panel). */
   hits: readonly [number, number];
   front: FrontLine | null;
-  /** The "Scouted (n)" chip (hidden for new players, audit #11). */
-  scouted: boolean;
   topRef?: (el: HTMLElement | null) => void;
   /** A live match's open drop-down (menu or tempo) and its setter; the HUD keeps it (P, F, back). */
   liveOpen?: LiveOpen;
@@ -559,7 +540,48 @@ export function TopBar(p: {
   useFitLabel(foeNameEl, () => foeNameBox.current?.clientWidth ?? 0, [foeShown, c.compact]);
   useKick(meEl, p.hits[mySide], HIT_FRAMES, 280);
   useKick(foeEl, p.hits[foeSide], HIT_FRAMES, 280);
-  const next = clock.nextPhase && clock.nextPhase.kind !== 'finalBell' ? clock.nextPhase : null;
+  const stage = stageOf(c);
+  // "Overdrive in 0:25" only in the 30 s before a phase, and not while the Siege call says the same (item 61)
+  const next = nextPhaseShown(clock.nextPhase, stakesHudView(c.view?.stakes?.() ?? null).call);
+  // "Enemy cards seen" (from match 3): the name, HP and XP block drops down their cards and research
+  const [seenOpen, setSeenOpen] = useState(false);
+  useEffect(() => {
+    if (!seenOpen) return undefined;
+    const id = setTimeout(() => setSeenOpen(false), FOE_SEEN_COLLAPSE_MS);
+    return () => clearTimeout(id);
+  }, [seenOpen]);
+  const foeSeen = stage.foeSeen;
+  const seenN = m.foe.scouted.length;
+
+  // the foe's name, HP and XP: the "Enemy cards seen" button from match 3, plain status before
+  const foeBars = (
+    <>
+      <div class="hud-name hud-name-foe">
+        {/* The foe is an AI in a live battle (A7.1), labelled so unless it is shown as the online
+            player of Home's Battle; in a replay shown from the AI's side the "foe" is the human
+            player, who gets no chip. */}
+        {foeIsBot ? (
+          <span class="hud-ai-chip" data-testid="hud-ai-chip" data-tag>
+            <RobotIcon size={13} />
+            {t('hud.ai')}
+          </span>
+        ) : null}
+        <span class="hud-name-text" ref={foeNameBox}>
+          {/* `data-tag`: a fitted name may shrink to the 11 px floor like the tray's names (fit.ts, ui-plan 1.3). */}
+          <span class="hud-name-fit" ref={foeNameEl} data-tag>
+            {foeShown}
+          </span>
+        </span>
+      </div>
+      <HpBar bp={m.foe.baseHpBp} team="foe" label={t('hud.baseHp')} />
+      <XpBar bp={m.foe.xpBp} team="foe" ready={false} label={t('hud.xp')} />
+      {foeBanner ? (
+        <div key={foeBanner.id} class="hud-banner hud-banner-foe">
+          {t(`age.${foeBanner.age}.name`)}
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     <div class="hud-top" ref={p.topRef}>
@@ -601,46 +623,45 @@ export function TopBar(p: {
             ) : null}
           </div>
         ) : null}
-        {p.controls ? <EmoteButton c={c} onEmote={(emote) => c.act({ k: 'command', cmd: { t: 'emote', side: c.side, emote }, target: 'emote' })} /> : null}
+        {c.live ? <SpeedTag c={c} live={c.live} /> : null}
+        {p.controls && stage.emotes ? <EmoteButton c={c} onEmote={(emote) => c.act({ k: 'command', cmd: { t: 'emote', side: c.side, emote }, target: 'emote' })} /> : null}
         {c.view?.minimap ? null : <FrontStripView front={p.front} label={t('hud.frontLabel')} />}
       </div>
       {c.view?.minimap ? <Minimap c={c} /> : null}
 
       <div ref={foeEl} class={`hud-panel hud-side hud-foe${crumbling?.foe ? ' is-crumbling' : ''}`} data-testid="hud-foe">
         {crumbling?.foe ? <Crumbling t={t} /> : null}
-        <div class="hud-bars">
-          <div class="hud-name hud-name-foe">
-            {/* The foe is an AI in a live battle (A7.1), labelled so unless it is shown as the online
-                player of Home's Battle; in a replay shown from the AI's side the "foe" is the human
-                player, who gets no chip. */}
-            {foeIsBot ? (
-              <span class="hud-ai-chip" data-testid="hud-ai-chip" data-tag>
-                <RobotIcon size={13} />
-                {t('hud.ai')}
-              </span>
-            ) : null}
-            <span class="hud-name-text" ref={foeNameBox}>
-              {/* `data-tag`: a fitted name may shrink to the 11 px floor like the tray's names (fit.ts, ui-plan 1.3). */}
-              <span class="hud-name-fit" ref={foeNameEl} data-tag>
-                {foeShown}
-              </span>
+        {foeSeen ? (
+          <button
+            type="button"
+            class="hud-bars hud-foe-seen"
+            data-testid="hud-foe-seen"
+            aria-label={t('hud.foeSeen', { n: seenN })}
+            aria-expanded={seenOpen}
+            disabled={c.readOnly}
+            onClick={() => {
+              c.audio?.play('ui_toggle');
+              setSeenOpen((o) => !o);
+            }}
+          >
+            {foeBars}
+            <span class="hud-foe-seen-n" data-testid="hud-scouted" aria-hidden="true">
+              <EyeIcon size={14} />
+              <b>{seenN}</b>
             </span>
-          </div>
-          <HpBar bp={m.foe.baseHpBp} team="foe" label={t('hud.baseHp')} />
-          <XpBar bp={m.foe.xpBp} team="foe" ready={false} label={t('hud.xp')} />
-          {foeBanner ? (
-            <div key={foeBanner.id} class="hud-banner hud-banner-foe">
-              {t(`age.${foeBanner.age}.name`)}
-            </div>
-          ) : null}
-        </div>
+          </button>
+        ) : (
+          <div class="hud-bars">{foeBars}</div>
+        )}
+        {/* their fort's ring has its own press (the tip), so it sits beside the button, never inside it */}
+        <FoeFortRing c={c} />
+        {seenOpen && foeSeen ? <FoeSeenList c={c} /> : null}
         <FoeRings c={c} />
         <Medallion age={foeAge} team="foe" horn={m.foe.lastStandArmed} hornLabel={t('hud.lastStand')} label={t(`age.${foeAge}.name`)} />
         <FoeResearch c={c} />
         {foeBubble ? <EmoteBubble key={foeBubble.id} id={foeBubble.id} {...bubbleSay(foeBubble)} side="foe" t={t} c={c} /> : null}
       </div>
       <div class="hud-controls">
-        {p.scouted ? <Scouted c={c} /> : null}
         {p.controls && c.live ? (
           // a live match (queue item 34): a menu that never pauses and the tempo proposal
           <LiveControls c={c} live={c.live} open={p.liveOpen ?? null} setOpen={(o) => p.onLiveOpen?.(o)} {...(p.liveMenu ? { menu: p.liveMenu } : {})} />

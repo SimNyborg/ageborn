@@ -1,27 +1,30 @@
 /**
  * The battle screen (DESIGN A9 #5, B6): WP5's DOM HUD over the persistent canvas, the tutorial
- * prompt, and a compact pause card (WP9's Pause screen replaces it in the meta flow). The battle view
- * on the canvas was created with the session (`AppUi.createView`). The pause card sits at the top and
- * leaves the lane uncovered and its input live, so a paused player can scout (A17.4: the camera pans
- * freely while paused).
+ * prompt, and the Pause card (`PauseCard`, the same one WP9's Pause screen draws in the meta flow; item 61
+ * finding 12): Resume, Settings (over the battle, through `AppRoot`) and one leave: Leave battle in a training
+ * match (no result), Retreat elsewhere. The battle view on the canvas was created with the session
+ * (`AppUi.createView`). The card sits under the minimap and leaves the lane uncovered and its input live, so a
+ * paused player can scout (A17.4: the camera pans freely while paused).
+ *
+ * The HUD is staged by match (item 61 finding 2, `hudStage`): the camera buttons from match 2, the emote button
+ * and "Enemy cards seen" from match 3.
  *
  * A live (online) match (queue item 34, `BattleHandle.live`) never pauses: the HUD gets the live layer,
  * its menu (Retreat, Settings over the running battle) and the session's refused pauses (P is the HUD's
  * own; the back button arrives as `pauseAsks`). The opponent mute is per match (the wheel and the live
  * menu, like Clash Royale); Settings › Mute opponents is the default every match starts with, and turning
  * it on or off meanwhile applies to the running match too (orchestrator decision 5). While Settings covers
- * a live battle (`covered`) the HUD's keys rest, so Y, N, F or a card key never act on a hidden battle.
+ * a battle (`covered`) the HUD's keys rest, so Y, N, F or a card key never act on a hidden battle.
  */
 import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { hudStage } from '@/tutorial';
 import { Hud, type LiveMenuActions } from '@/ui/hud';
+import { formatClock } from '@/ui/components/format';
+import { PauseCard } from '@/ui/screens/pause/PauseCard';
 import type { BattleHandle } from '../battle';
 import { emoteWheelOf } from '../cosmetics';
 import { useApp } from './context';
 import { TutorialBubble } from './TutorialBubble';
-import { Button } from '@/ui/components/Button';
-
-/** The "Scouted (n)" chip appears from match 3; new players have enough to read (audit #11). */
-export const SCOUTED_FROM_MATCH = 3;
 
 export function BattleScreen(p: {
   battle: BattleHandle;
@@ -29,7 +32,7 @@ export function BattleScreen(p: {
   externalPause?: boolean;
   /** Opens Settings over the battle (a live match's menu; the meta screens wire it). */
   onSettings?: () => void;
-  /** Another screen (Settings) covers the battle; a live battle runs on underneath and its HUD keys rest. */
+  /** Another screen (Settings) covers the battle; its HUD keys rest (a live battle runs on underneath). */
   covered?: boolean;
 }) {
   const ui = useApp();
@@ -73,6 +76,8 @@ export function BattleScreen(p: {
     };
   }, [b]);
   const live = b.live;
+  // the staged HUD of this match (item 61): one prop, from the match number
+  const stage = useMemo(() => hudStage(b.setup.matchNumber), [b.setup.matchNumber]);
   const onSettings = p.onSettings;
   const liveMenu: LiveMenuActions | null = useMemo(
     () => (live ? { retreat: () => ui.controller.retreat(b), ...(onSettings ? { settings: onSettings } : {}) } : null),
@@ -102,11 +107,11 @@ export function BattleScreen(p: {
         portrait={ui.portrait}
         audio={ui.services.audio}
         teamPreset={settings?.teamPreset ?? 'default'}
-        scouted={b.setup.matchNumber >= SCOUTED_FROM_MATCH}
+        stage={stage}
         callouts={b.setup.mode !== 'tutorial' && b.setup.script === null}
         {...(wheel ? { emoteWheel: wheel } : {})}
         {...(live && liveMenu ? { live, liveMenu, menuAsks: s.pauseAsks } : {})}
-        {...(live && p.covered ? { keyboard: false } : {})}
+        {...(p.covered ? { keyboard: false } : {})}
         t={ui.t}
       />
       {countdown >= 0 ? (
@@ -128,31 +133,21 @@ export function BattleScreen(p: {
         }}
         subject={prompt && b.captions.caption && prompt.id === `hint.${b.captions.caption.id}` ? (b.captions.caption.subject ?? null) : null}
       />
-      {status === 'paused' && !p.externalPause ? (
-        <div class="ab-pause" data-testid="pause">
-          <div class="ab-pause-card" role="dialog" aria-labelledby="ab-pause-title">
-            <h2 id="ab-pause-title">{ui.t('app.paused')}</h2>
-            <p class="ab-pause-hint">{ui.t('app.pauseScout')}</p>
-            <div class="ab-row">
-              <Button kind="primary" size="l" testid="resume" onClick={() => s.resume()}>
-                {ui.t('app.resume')}
-              </Button>
-              {hud.canRetreat && b.setup.mode !== 'tutorial' ? (
-                <Button kind="destructive" size="s" testid="retreat" onClick={() => ui.controller.retreat(b)}>
-                  {ui.t('app.retreat')}
-                </Button>
-              ) : null}
-              {b.setup.mode === 'skirmish' ? (
-                <Button kind="secondary" size="m" testid="restart" onClick={() => ui.controller.quickBattle(b.setup.config.format)}>
-                  {ui.t('app.restart')}
-                </Button>
-              ) : null}
-              <Button kind="secondary" size="m" testid="quit" onClick={() => ui.controller.quit()}>
-                {ui.t('app.quit')}
-              </Button>
-            </div>
-          </div>
-        </div>
+      {status === 'paused' && !p.externalPause && !p.covered ? (
+        <section class="ui-screen pause" data-overlay="" data-testid="pause" aria-labelledby="pause-title">
+          <PauseCard
+            t={ui.t}
+            title={ui.t('ui.pause.title')}
+            // the training match has no clock on the HUD, so its Pause shows none either
+            clock={s.sim.config.training?.noClock ? null : ui.t('ui.pause.clock', { time: formatClock(hud.clockMs) })}
+            seen={null}
+            leave={b.setup.mode === 'tutorial' ? 'training' : hud.canRetreat ? 'retreat' : null}
+            resumeLabel={ui.t('ui.pause.resume')}
+            onResume={() => s.resume()}
+            {...(p.onSettings ? { onSettings: p.onSettings } : {})}
+            onLeave={() => (b.setup.mode === 'tutorial' ? ui.controller.quit() : ui.controller.retreat(b))}
+          />
+        </section>
       ) : null}
     </div>
   );

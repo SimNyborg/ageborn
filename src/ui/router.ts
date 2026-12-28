@@ -50,7 +50,7 @@ export type DailyDifficulty = 'recruit' | 'veteran' | 'warlord';
 /** What the Pause overlay shows (A9 #6). The app snapshots it from the HUD model when pausing. */
 export interface PauseInfo {
   mode: MatchMode;
-  /** Opponent cards seen so far (A3 Scouted list). */
+  /** Opponent cards seen so far (A3; "Enemy cards seen" since item 61). */
   scouted: CardId[];
   clockMs: number;
   /** Retreat is open (from the start since 2026-10-07) and counts as a loss with no rewards (A2.10, A6.3). */
@@ -59,6 +59,8 @@ export interface PauseInfo {
   retreatAfterMs: number | null;
   /** A leaderboard run (queue item 41): the battle keeps running under the menu. */
   running?: boolean;
+  /** The match number (A3 staging): "Enemy cards seen" shows from match 3 (item 61). Absent: shown. */
+  matchNumber?: number;
 }
 
 /** What the Result screen shows (A9 #7). `rewards` come from `meta.applyMatchResult`. */

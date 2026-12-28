@@ -13,7 +13,8 @@
       "future": "From clubs to lasers!"
     },
     "m2": {
-      "treasury": "Open the Council: research more gold",
+      "treasury": "Open the Council: Economy research earns more gold",
+      "stance": "Charge attacks. Hold guards your base.",
       "secondMount": "Buy a second turret mount",
       "scroll": "Drag the field or tap the map",
       "lastStand": "Low base? Tap Last Stand."

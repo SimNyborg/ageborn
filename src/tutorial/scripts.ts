@@ -248,10 +248,24 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
   future: [SLOT.infantry, SLOT.ranged],
 };
 
-export const MATCH1: MatchScript = {
-  id: 'match1',
-  sequential: true,
-  beats: [
+/**
+ * The match the stance control first appears in (owner decision pending, item 61 P1): 1 keeps today's match 1 with
+ * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
+ * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2. Flip only this constant.
+ */
+export const STANCE_FROM_MATCH: 1 | 2 = 1;
+
+/** Match 1's beats; the stance beats ride along only when the stance is there from match 1. */
+export function match1Script(stanceFrom: number = STANCE_FROM_MATCH): MatchScript {
+  const stance = stanceFrom <= 1;
+  return {
+    id: 'match1',
+    sequential: true,
+    beats: MATCH1_BEATS.filter((b) => stance || (b.id !== 'm1.stance' && b.id !== 'm1.charge')),
+  };
+}
+
+const MATCH1_BEATS: readonly Beat[] = [
     { id: 'm1.sendBonker', textKey: 'tutorial.m1.sendBonker', target: 'card0', trigger: { k: 'start' }, done: { k: 'trained', slot: SLOT.infantry }, timeoutTicks: sec(30) },
     { id: 'm1.killsEarnGold', textKey: 'tutorial.m1.killsEarnGold', target: 'gold', trigger: { k: 'firstKill' }, done: { k: 'shownFor', ticks: KILLS_EARN_GOLD_TICKS } },
     // An action prompt: it asks for the Pebbler and stays until one is trained (or Stone is over).
@@ -275,8 +289,9 @@ export const MATCH1: MatchScript = {
     // The stall guard (MVP fix 2026-10-01): match 1 has no clock, so whenever the army has not been on
     // Charge for 10 s the hand points at Charge until the player taps it. It re-arms after each Charge.
     { id: 'm1.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
-  ],
-};
+];
+
+export const MATCH1: MatchScript = match1Script();
 
 /**
  * Measured beat times of match 1 in ticks, from the scripted run (`test/retime.test.ts`: the
@@ -301,10 +316,22 @@ export const MATCH1_TIMING_TOLERANCE = sec(3);
 // Match 2 (Short War vs Pip, tier 0), with the manual Last Stand (owner feedback 2026-09-28)
 // ---------------------------------------------------------------------------------------------
 
-export const MATCH2: MatchScript = {
-  id: 'match2',
-  sequential: false,
-  beats: [
+/**
+ * The stance beats of match 2 when the stance first appears there (`STANCE_FROM_MATCH` 2): match 1's hint, at 0:30
+ * (a calm moment after the scroll beat, before a Short War's first age-up), and match 1's stall guard.
+ */
+export const MATCH2_STANCE_TICK = sec(30);
+const MATCH2_STANCE_BEATS: readonly Beat[] = [
+  { id: 'm2.stance', textKey: 'tutorial.m2.stance', target: 'stanceCharge', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
+  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
+];
+
+/** Match 2's beats, with the stance beats when the stance first appears in match 2. */
+export function match2Script(stanceFrom: number = STANCE_FROM_MATCH): MatchScript {
+  return { id: 'match2', sequential: false, beats: stanceFrom === 2 ? [...MATCH2_BEATS, ...MATCH2_STANCE_BEATS] : [...MATCH2_BEATS] };
+}
+
+const MATCH2_BEATS: readonly Beat[] = [
     // A17.6: the long lane scrolls. The first real battle shows how to look around once the armies are out.
     { id: 'm2.scroll', textKey: 'tutorial.m2.scroll', target: 'minimap', trigger: { k: 'atTick', tick: sec(20) }, done: { k: 'shownFor', ticks: sec(5) } },
     // "Stone teaches Treasury" (A8), now the War Council's Economy track (A18.5.4). The ring follows the
@@ -315,8 +342,9 @@ export const MATCH2: MatchScript = {
     { id: 'm2.secondMount', textKey: 'tutorial.m2.secondMount', target: 'mountBuy', trigger: { k: 'mountAffordable', minAgeIndex: 1 }, done: { k: 'event', e: 'mountBought' }, timeoutTicks: sec(12) },
     // The manual Last Stand button arrives in match 2 (was match 5), shown when it is first armed.
     { id: 'm2.lastStand', textKey: 'tutorial.m2.lastStand', target: 'lastStand', trigger: { k: 'lastStandArmed' }, done: { k: 'event', e: 'lastStandCharge' }, timeoutTicks: sec(8) },
-  ],
-};
+];
+
+export const MATCH2: MatchScript = match2Script();
 
 /**
  * Staged unlocks by match number (A3 "Unlock order", A2.11, A8). Match n is the n-th match of the
@@ -331,8 +359,8 @@ export const STAGES = {
    */
   warPlanAfterMatch: 1,
   skirmishAfterMatch: 1,
-  /** The stance flag is there from match 1, with one hint (was match 4). */
-  stanceFromMatch: 1,
+  /** The stance control's first match (`STANCE_FROM_MATCH`: 1 today, with one hint; was match 4). */
+  stanceFromMatch: STANCE_FROM_MATCH,
   /** The manual Last Stand button appears in match 2 (was match 5); before that it is automatic only (A2.11). */
   lastStandFromMatch: 2,
   /**
@@ -347,18 +375,44 @@ export const STAGES = {
   hintsFromMatch: 2,
 } as const;
 
-/** The scripted beats for match `n`, if any. */
-export function scriptForMatch(n: number): MatchScript | null {
-  if (n === 1) return MATCH1;
-  if (n === 2) return MATCH2;
+/** The scripted beats for match `n`, if any (`stanceFrom`: the stance's first match, for tests of both values). */
+export function scriptForMatch(n: number, stanceFrom: number = STAGES.stanceFromMatch): MatchScript | null {
+  if (n === 1) return stanceFrom === STANCE_FROM_MATCH ? MATCH1 : match1Script(stanceFrom);
+  if (n === 2) return stanceFrom === STANCE_FROM_MATCH ? MATCH2 : match2Script(stanceFrom);
   return null;
 }
 
 /** `MatchConfig.training` flags for the player in match `n` (side 0 = the player; bots keep both). */
-export function stagedTraining(n: number): { manualLastStand: [boolean, boolean]; stanceEnabled: [boolean, boolean] } {
+export function stagedTraining(n: number, stanceFrom: number = STAGES.stanceFromMatch): { manualLastStand: [boolean, boolean]; stanceEnabled: [boolean, boolean] } {
   return {
     manualLastStand: [n >= STAGES.lastStandFromMatch, true],
-    stanceEnabled: [n >= STAGES.stanceFromMatch, true],
+    stanceEnabled: [n >= stanceFrom, true],
+  };
+}
+
+/**
+ * The HUD's staged controls by match (item 61 P1, finding 2): a control shows from the match that teaches it. Match n
+ * counts as in `STAGES`; the replay viewer and the gallery pass nothing and show everything. Plain data, so the app
+ * hands it to the HUD (`HudStage` in `src/ui/hud`) without the tutorial knowing the UI.
+ */
+export const HUD_STAGES = {
+  /** The minimap's base and follow buttons (match 2 teaches the scroll, `m2.scroll`); the strip shows from match 1. */
+  cameraButtonsFromMatch: 2,
+  /** The emote button (vs AI too: the Generals answer). */
+  emotesFromMatch: 3,
+  /** "Enemy cards seen" on the foe's HP block and in Pause (was the Scouted chip, audit #11). */
+  foeSeenFromMatch: 3,
+  /** A foe power ring before its first cast (the "?"): before this match a ring waits for the foe's first cast. */
+  foeRingUnseenFromMatch: 3,
+} as const;
+
+/** The staged HUD for match `n`. */
+export function hudStage(n: number): { cameraButtons: boolean; emotes: boolean; foeSeen: boolean; foeRingUnseen: boolean } {
+  return {
+    cameraButtons: n >= HUD_STAGES.cameraButtonsFromMatch,
+    emotes: n >= HUD_STAGES.emotesFromMatch,
+    foeSeen: n >= HUD_STAGES.foeSeenFromMatch,
+    foeRingUnseen: n >= HUD_STAGES.foeRingUnseenFromMatch,
   };
 }
 

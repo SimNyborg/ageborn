@@ -7677,3 +7677,44 @@ death-fling fix and motion-lib push 20) was merged first.
   640 px instead of 700, so 667x375 keeps Sound and Game side by side.
 - The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
   locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
+
+## Item 61 P1: first battle, HUD and Pause with fewer buttons (I61-P1, 2026-12-28)
+
+- **The stance in match 1 or 2 is an owner decision** (finding 2). `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts`
+  switches it; it ships at 1 (today: match 1 shows and teaches the stance). At 2, match 1 keeps the stance's slot empty
+  (`training.stanceEnabled` off, the beats `m1.stance` and `m1.charge` dropped, the rest of match 1 unchanged and in
+  order) and match 2 teaches it with `m2.stance` at 0:30 (an `atTick` trigger: the director has no "after the first
+  age-up or at a time" trigger, and `src/tutorial/director.ts` is not P1's), then `m2.charge` if the player stalls.
+  `MATCH1_TIMING` is untouched at 1. `scriptForMatch(n, stanceFrom)` and `stagedTraining(n, stanceFrom)` take the value,
+  so tests cover both.
+- **HUD stages** (`HUD_STAGES`, `hudStage(n)`, the HUD's `stage` prop; no prop is the full HUD, so replays and the
+  gallery are unchanged): the minimap's base and follow buttons from match 2 (match 1 keeps the strip and holds their
+  places, so nothing jumps when they come), the emote button, "Enemy cards seen" and the foe's unseen power rings from
+  match 3. **Foe power ring in matches 1 and 2:** the plan asks for no "?" against Grogg; the ring shows once their
+  power has been cast (its card known). From match 3, as before.
+- **Gold is a readout** in every match (a `div` with role group, aria "{n} gold"): the War Council button is the one way
+  into research. `goldIntent` is gone. The match 1 padlock well for a later card is gone too; the granted card pops into
+  the next slot.
+- **Enemy cards seen** (finding 5): the Scouted chip is gone and the foe's bars are the button (aria "Enemy cards seen
+  (n)", an eye and the count on its lower right, the same drop-down with the cards and their research). It reaches
+  44 px on phones by running over the panel's own border. The foe fort's recharge ring stays next to the block, not
+  inside the button, because it has its own press (its tip); it sits on the panel's corner where the chip's corner was.
+- **Live speed:** no speed button in a live match. The menu's first row is "Ask for speed" with the current speed (or
+  "2x?" while asking); it opens the three speeds where the menu was. The waiting, agreed and refused tags are
+  unchanged; the old ring on the button went with it (the tag counts the seconds). When the agreed speed is not 1x a
+  small gold tag sits by the clock (`SpeedTag`, a span with a pop). The opponent mute is in the emote wheel only.
+- **Emote wheel:** the equipped faces in one row (44 px), then at most 4 lines in two columns (equipped quotes first,
+  then quick chat), then Mute, all 44 px tall: `wheelLines` caps the lines at `11 - 1 - faces` (at least 2), so a full
+  wheel of 8 faces keeps 2 lines and never passes 11 options.
+- **The clock's next-phase line** shows only in the last 30 s (`NEXT_PHASE_LEAD_MS`) and not while the Siege call says
+  the same; both the plain and the rope clock use `nextPhaseShown`.
+- **Pause** is one card (`PauseCard`) in the meta Pause screen and the app's own battle screen: Resume (gold), Settings,
+  and one leave. Training: "Leave battle" with "It won't count. You'll play it again next time." It calls
+  `controller.quit()` (clears the open match and shows the title/Home; the onboarding step does not move, so the match
+  is played again: checked). Elsewhere Retreat with the old confirm. Quit Skirmish and Restart went. "Enemy cards seen"
+  on Pause from match 3 (`PauseInfo.matchNumber`). The training leave reuses `services.quitSkirmish`; the rename is
+  requested (`docs/requests/i61-p1-quitskirmish-rename.md`). Settings from the app's own pause opens over the battle
+  through `AppRoot` (a small router of its own, closed by Back).
+- **Counting:** the clock is a button (a tap opens the schedule, which the plan keeps), so match 2 counts 11 where the
+  plan's list says 10, and an offline match 3 on drops by one (the gold); the foe block counts as the chip did, as the
+  plan's ranked target counts it.

@@ -6,12 +6,15 @@
  *   lines from the content; there is no free text chat anywhere (A5.8, A7.1).
  * - Cooldowns: the sim's emote cooldown (`economy.emoteCooldownMs`) covers every emote and quote;
  *   quotes also wait `quoteCooldownMs` locally so a match never turns into a wall of text.
+ * - Layout (item 61, finding 5): the equipped faces in one row, then one block of at most four lines (equipped
+ *   quotes first, then a live match's quick chat to fill it; fewer when eight faces are equipped, so the wheel
+ *   never holds more than 11 options), then Mute. Every option is at least 44 px tall.
  * - Mute: one tap mutes the opponent's emotes and quotes for the rest of the match (no bubble, no
- *   sound); the Settings switch mutes every opponent.
+ *   sound); the Settings switch mutes every opponent. The wheel is the one place for it in a match (the live
+ *   menu no longer repeats it, item 61).
  * - A live (online) match (queue item 34): emotes and quotes go to the opponent through the live layer
  *   (not the sim), a row of quick chat lines joins the wheel (a fixed list, `chat.<id>`; never free text,
- *   with the quotes' gap), and the mute covers their chat too (the live menu has the same switch, both for
- *   this match only). A chat line that says what an equipped quote says ("Good luck!" next to "Good luck,
+ *   with the quotes' gap), and the mute covers their chat too (this match only). A chat line that says what an equipped quote says ("Good luck!" next to "Good luck,
  *   have fun!") is left out, so the wheel never shows a line twice (review O S4). Their speed proposal closes
  *   the wheel, as it closes the live menu: its card would sit on top of it.
  */
@@ -35,6 +38,18 @@ const isQuote = (e: EmoteId): boolean => e.startsWith('quote.');
 
 /** Quick chat lines that say what a starter quote says: shown only when that quote is not equipped. */
 export const CHAT_QUOTE_TWIN: Readonly<Record<string, EmoteId>> = { glhf: 'quote.glhf', wp: 'quote.well_played' };
+
+/** The wheel never holds more than this many options: faces, lines and Mute (item 61). */
+export const WHEEL_MAX_OPTIONS = 11;
+/** At most this many lines (quotes, then quick chat), and never fewer than `WHEEL_MIN_LINES` when there are some. */
+export const WHEEL_MAX_LINES = 4;
+export const WHEEL_MIN_LINES = 2;
+
+/** The lines the wheel shows: equipped quotes first, then quick chat, capped so faces + lines + Mute stay within 11. */
+export function wheelLines(faces: number, quotes: readonly EmoteId[], chat: readonly string[]): ({ quote: EmoteId } | { chat: string })[] {
+  const cap = Math.max(WHEEL_MIN_LINES, Math.min(WHEEL_MAX_LINES, WHEEL_MAX_OPTIONS - 1 - faces));
+  return [...quotes.map((quote) => ({ quote })), ...chat.map((line) => ({ chat: line }))].slice(0, cap);
+}
 
 /** The quick chat lines the wheel shows next to these quotes (a line and its twin quote never both). */
 export function wheelChat(lines: readonly string[], quotes: readonly EmoteId[]): string[] {
@@ -218,6 +233,7 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
     if (foeAsks) setOpen(false);
   }, [foeAsks]);
   const chat = live ? wheelChat(live.quickChat, wheel.quotes) : [];
+  const lines = wheelLines(wheel.emotes.length, wheel.quotes, chat);
   const send = (e: EmoteId) => {
     setOpen(false);
     startCooling();
@@ -277,38 +293,35 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
               </button>
             ))}
           </div>
-          {wheel.quotes.length > 0 ? (
-            <div class={`hud-wheel-quotes${quoteCooling ? ' is-cooling' : ''}`}>
-              {wheel.quotes.map((q, i) => (
-                <button
-                  key={q}
-                  role="menuitem"
-                  class="hud-quote-pick"
-                  style={{ animationDelay: `${80 + i * 30}ms` }}
-                  disabled={quoteCooling}
-                  data-testid={`hud-pick-${q}`}
-                  onClick={() => send(q)}
-                >
-                  {c.t(emoteLabelKey(q))}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {chat.length > 0 ? (
-            <div class={`hud-wheel-chat${quoteCooling ? ' is-cooling' : ''}`} data-testid="hud-wheel-chat">
-              {chat.map((line, i) => (
-                <button
-                  key={line}
-                  role="menuitem"
-                  class="hud-chat-pick"
-                  style={{ animationDelay: `${110 + i * 25}ms` }}
-                  disabled={quoteCooling}
-                  data-testid={`hud-chat-${line}`}
-                  onClick={() => say(line)}
-                >
-                  {c.t(`chat.${line}`)}
-                </button>
-              ))}
+          {lines.length > 0 ? (
+            <div class={`hud-wheel-lines${quoteCooling ? ' is-cooling' : ''}`} data-testid="hud-wheel-chat">
+              {lines.map((l, i) =>
+                'quote' in l ? (
+                  <button
+                    key={l.quote}
+                    role="menuitem"
+                    class="hud-quote-pick"
+                    style={{ animationDelay: `${80 + i * 30}ms` }}
+                    disabled={quoteCooling}
+                    data-testid={`hud-pick-${l.quote}`}
+                    onClick={() => send(l.quote)}
+                  >
+                    {c.t(emoteLabelKey(l.quote))}
+                  </button>
+                ) : (
+                  <button
+                    key={l.chat}
+                    role="menuitem"
+                    class="hud-chat-pick"
+                    style={{ animationDelay: `${80 + i * 30}ms` }}
+                    disabled={quoteCooling}
+                    data-testid={`hud-chat-${l.chat}`}
+                    onClick={() => say(l.chat)}
+                  >
+                    {c.t(`chat.${l.chat}`)}
+                  </button>
+                ),
+              )}
             </div>
           ) : null}
           <button role="menuitemcheckbox" aria-checked={muted} class={`hud-mute${muted ? ' is-on' : ''}`} data-testid="hud-mute" onClick={mute}>

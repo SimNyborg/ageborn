@@ -78,6 +78,10 @@ describe('ui.en.json', () => {
       'ui.capsules.sundialNone',
       'ui.quest.queueInfo',
       'ui.settings.gameplay',
+      // Item 61 P1: the Pause card has one way out per mode (Retreat, or Leave battle in training); Quit Skirmish
+      // went. The orchestrator deletes them once after the last item 61 merge.
+      'ui.pause.quitSkirmish',
+      'ui.pause.quitBody',
     ]);
     const unused = Object.keys(table).filter((k) => !used.has(k) && !k.startsWith('ui.advisor.') && !retired.has(k));
     expect(unused).toEqual([]);

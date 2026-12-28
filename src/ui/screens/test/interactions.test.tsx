@@ -968,14 +968,15 @@ describe('Pause', () => {
     expect(calls('retreat')).toHaveLength(1);
   });
 
-  it('Settings opens over the pause menu; Quit shows in Skirmish only', () => {
+  it('Settings opens over the pause menu; Skirmish has one way out, Retreat (item 61: Quit went)', () => {
     m = mount({
       routes: [
         { id: 'battle', request: fixtureRequest('echo'), opponent: fixtureOpponent(content, 'echo') },
         { id: 'pause', info: fixturePause('skirmish') },
       ],
     });
-    expect(m.q('[data-testid="pause-quit"]')).not.toBeNull();
+    expect(m.q('[data-testid="pause-quit"]')).toBeNull();
+    expect(m.q('[data-testid="pause-retreat"]')).not.toBeNull();
     m.click('[data-testid="pause-settings"]');
     expect(m.q('[data-screen="settings"]')).not.toBeNull();
     expect(m.q('[data-testid="battle-slot"]')).not.toBeNull();
@@ -990,8 +991,47 @@ describe('Pause', () => {
       ],
     });
     const scouted = m.q('[data-testid="pause-scouted"]')!;
-    expect(text(scouted)).toContain('Scouted (5)');
+    expect(text(scouted)).toContain('Enemy cards seen (5)');
     expect(scouted.querySelectorAll('.ui-card__level')).toHaveLength(0);
+  });
+
+  it('a training match leaves by Leave battle, which asks once and does not count (item 61)', () => {
+    m = mount({
+      routes: [
+        { id: 'battle', request: fixtureRequest('grogg'), opponent: fixtureOpponent(content, 'grogg') },
+        { id: 'pause', info: fixturePause('tutorial') },
+      ],
+    });
+    m.click('[data-testid="quit"]');
+    expect(text(m.q('[data-testid="quit-confirm"]')!)).toContain("It won't count. You'll play it again next time.");
+    m.click('[data-testid="quit-yes"]');
+    expect(calls('quitSkirmish')).toHaveLength(1);
+    expect(calls('retreat')).toHaveLength(0);
+  });
+
+  it('the first two training matches leave out the cards seen (item 61)', () => {
+    m = mount({
+      routes: [
+        { id: 'battle', request: fixtureRequest('general'), opponent: fixtureOpponent(content, 'general') },
+        { id: 'pause', info: { ...fixturePause('late'), matchNumber: 2 } },
+      ],
+    });
+    expect(m.q('[data-testid="pause-scouted"]')).toBeNull();
+  });
+
+  it('every pause card has at most three actions: Resume, Settings and one way out', () => {
+    for (const state of ['early', 'late', 'skirmish', 'tutorial'] as const) {
+      m = mount({
+        routes: [
+          { id: 'battle', request: fixtureRequest('general'), opponent: fixtureOpponent(content, 'general') },
+          { id: 'pause', info: fixturePause(state) },
+        ],
+      });
+      const buttons = m.q('[data-testid="pause-actions"]')!.querySelectorAll('button');
+      expect(buttons.length, state).toBeLessThanOrEqual(3);
+      m.unmount();
+      m = null;
+    }
   });
 });
 

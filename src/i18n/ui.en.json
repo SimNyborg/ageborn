@@ -417,8 +417,10 @@
       "retreatBody": "Counts as a loss. No rewards.",
       "quitSkirmish": "Quit battle",
       "quitBody": "No rewards.",
-      "scouted": "Scouted ({n})",
-      "scoutedNone": "None yet"
+      "leaveTraining": "Leave battle",
+      "leaveTrainingBody": "It won't count. You'll play it again next time.",
+      "scouted": "Enemy cards seen ({n})",
+      "scoutedNone": "None seen yet"
     },
     "result": {
       "victory": "Victory",

@@ -1,6 +1,6 @@
 /** The app shell (DESIGN A9 flow, Phase 1): one screen per route over the persistent canvas. */
 import type { ComponentChildren } from 'preact';
-import { useEffect, useErrorBoundary, useMemo } from 'preact/hooks';
+import { useEffect, useErrorBoundary, useMemo, useRef, useState } from 'preact/hooks';
 import { asContent } from '@/content';
 import { CurrencyContext, FoundItemsContext } from '@/capsule/summary';
 import { primeCollectArt } from '@/ui/components/collect';
@@ -11,6 +11,8 @@ import { menuStages } from '@/render/showcase';
 import { DioramaContext } from '@/ui/components/diorama';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { HomeStageContext } from '@/ui/screens/home/homeStage';
+import { createRouter, ScreenHost, type UiEnv } from '@/ui/screens';
+import type { BattleHandle } from '../battle';
 import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics/art';
 import { CapsuleHost } from '../capsules/CapsuleHost';
 import { CapsuleShows } from '../capsules/capsuleFlow';
@@ -140,7 +142,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
         <TitleScreen />
       );
     case 'battle':
-      return <BattleScreen battle={r.battle} />;
+      return <OnboardingBattle battle={r.battle} meta={p.meta} ui={p.ui} />;
     case 'result':
       return <ResultScreen result={r.result} />;
     case 'replay':
@@ -148,6 +150,60 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     default:
       return null;
   }
+}
+
+/**
+ * The app's own battle (the onboarding matches, the training match, `?quick=`) with Settings over its Pause (item 61:
+ * every Pause offers Resume, Settings and one leave). Settings opens over the paused battle in its own small screen
+ * host, as the meta flow's Pause opens it; closing it shows the Pause again.
+ */
+function OnboardingBattle(p: { battle: BattleHandle; meta: MetaUi | null; ui: AppUi }) {
+  const [settings, setSettings] = useState(false);
+  // a battle that resumes (a hidden tab, the dev fast-forward) closes Settings with the Pause under it
+  const paused = p.battle.session.status.value === 'paused';
+  useEffect(() => {
+    if (!paused) setSettings(false);
+  }, [paused]);
+  return (
+    <>
+      <BattleScreen battle={p.battle} covered={settings} {...(p.meta ? { onSettings: () => setSettings(true) } : {})} />
+      {settings && p.meta ? <PauseSettings meta={p.meta} ui={p.ui} onClose={() => setSettings(false)} /> : null}
+    </>
+  );
+}
+
+/** Settings over the onboarding battle's Pause: a router of its own whose base draws nothing (the battle shows through). */
+function PauseSettings(p: { meta: MetaUi; ui: AppUi; onClose: () => void }) {
+  const { meta, ui } = p;
+  const router = useMemo(() => {
+    const r = createRouter({ id: 'boot' });
+    r.go({ id: 'settings' }, { overlay: true });
+    return r;
+  }, []);
+  const close = useRef(p.onClose);
+  close.current = p.onClose;
+  // Settings' Back (and Escape) pops it: the stack is back at its empty base, so the Pause shows again
+  useEffect(() => router.stack.subscribe((st) => (st.length <= 1 ? close.current() : undefined)), [router]);
+  const env: UiEnv = useMemo(
+    () => ({
+      save: meta.save,
+      content: asContent(ui.services.content),
+      t: ui.t,
+      locale: 'en',
+      now: () => ui.services.clock.now(),
+      router,
+      services: meta.services,
+      portrait: ui.art.portrait.bind(ui.art),
+      toasts: meta.toasts,
+      sound: (id: string, o?: { pitchBp?: number }) => ui.services.audio.play(id, o),
+    }),
+    [meta, ui, router],
+  );
+  return (
+    <div class="ab-meta" data-base="battle" data-testid="pause-settings-host">
+      <ScreenHost env={env} />
+    </div>
+  );
 }
 
 export function AppRoot(p: { ui: AppUi }) {

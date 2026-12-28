@@ -1,0 +1,121 @@
+/**
+ * Item 61 P1 (fewer buttons in battle): the HUD's chrome per stage, capped at 844 x 390 and 1280 x 720, counted with
+ * the same counter as the audit (`controls.ts`; tray cards are tiles). Match 1 (stance from match 1, as shipped): 6
+ * before the Age Power (pause, speed, Evolve, 3 stance). Match 2: 11 (the clock's schedule button, pause, speed,
+ * Evolve, Council, power, base, follow, 3 stance). An offline match 3 on: the gold is a readout and the foe block
+ * replaces the Scouted chip. Every pause card holds three actions. The emote wheel holds at most 11 options, none
+ * under 44 px, and fits at 844 x 390, 800 x 360 and 667 x 375.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { STAGES } from '../../src/tutorial/scripts';
+import { countControls } from './controls';
+import { fastForward, watchPage } from './helpers';
+
+const SIZES = [
+  { width: 844, height: 390 },
+  { width: 1280, height: 720 },
+] as const;
+
+type Dev = { controller: { save: { peek(): Record<string, unknown> & { tutorial: Record<string, unknown>; flags: Record<string, boolean>; matchesPlayed: number } }; setSave(s: unknown, o: unknown): void; startOnboardingMatch(): unknown; showTitle(): void } };
+
+async function profile(page: Page, step: number, played: number): Promise<void> {
+  await page.goto('./?dev=1&game=1');
+  await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
+  await page.evaluate(
+    ([step, played]) => {
+      const c = (window as unknown as { __agebornDev: Dev }).__agebornDev.controller;
+      const s = c.save.peek();
+      c.setSave({ ...s, tutorial: { ...s.tutorial, step, hintsShown: { powerReady: 3 } }, matchesPlayed: Math.max(played, s.matchesPlayed), flags: { ...s.flags, 'tutorial.warPlanPrompt': true, 'tutorial.firstUpgrade': step >= 4 } }, { immediate: true });
+      localStorage.setItem('ageborn.hud.powerDragHint', '1');
+    },
+    [step, played] as const,
+  );
+}
+
+const chrome = (page: Page, root?: string) => page.evaluate(countControls, root ? { root } : null);
+
+for (const size of SIZES) {
+  test.describe(`the staged battle HUD at ${size.width}x${size.height} (item 61)`, () => {
+    test.use({ viewport: size });
+
+    test('match 1: pause, speed, Evolve and the stance; the pause card has three actions', async ({ page }) => {
+      test.setTimeout(180_000);
+      const problems = watchPage(page);
+      await page.goto('./?dev=1&game=1');
+      await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
+      await page.getByTestId('play').click();
+      await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 40_000 });
+      await page.waitForTimeout(1500);
+      const r = await chrome(page, '[data-testid="hud"]');
+      const stance = STAGES.stanceFromMatch <= 1 ? 3 : 0;
+      // the Age Power arrives later in the match (m1.arrowStorm): 1 more then
+      expect(r.chrome, r.chromeLabels.join(' / ')).toBeLessThanOrEqual(3 + stance + 1);
+      for (const id of ['hud-emote', 'hud-council', 'hud-scouted', 'hud-foe-seen']) await expect(page.getByTestId(id), id).toHaveCount(0);
+      await expect(page.locator('button.hud-mm-btn')).toHaveCount(0);
+      await page.getByTestId('hud-pause').click();
+      await expect(page.getByTestId('pause')).toBeVisible();
+      const card = await chrome(page, '[data-testid="pause-actions"]');
+      expect(card.chrome, card.chromeLabels.join(' / ')).toBe(3);
+      expect(problems.errors).toEqual([]);
+    });
+
+    test('match 2: the camera buttons and the Council come; no emote button, no enemy cards seen', async ({ page }) => {
+      test.setTimeout(180_000);
+      const problems = watchPage(page);
+      await profile(page, 2, 1);
+      await page.evaluate(() => (window as unknown as { __agebornDev: Dev }).__agebornDev.controller.startOnboardingMatch());
+      await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 40_000 });
+      expect(await fastForward(page, 600)).toBeGreaterThanOrEqual(0);
+      await page.waitForTimeout(1500);
+      const r = await chrome(page, '[data-testid="hud"]');
+      expect(r.chrome, r.chromeLabels.join(' / ')).toBeLessThanOrEqual(11);
+      await expect(page.locator('button.hud-mm-btn')).toHaveCount(2);
+      await expect(page.getByTestId('hud-council')).toBeVisible();
+      for (const id of ['hud-emote', 'hud-foe-seen']) await expect(page.getByTestId(id), id).toHaveCount(0);
+      expect(problems.errors).toEqual([]);
+    });
+
+    test('an offline match 3 on: no gold button, the foe block instead of a Scouted chip; the wheel fits', async ({ page }) => {
+      test.setTimeout(180_000);
+      const problems = watchPage(page);
+      await profile(page, 4, 30);
+      await page.goto('./?dev=1&game=1&quick=short');
+      await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 40_000 });
+      expect(await fastForward(page, 600)).toBeGreaterThanOrEqual(0);
+      await page.waitForTimeout(1500);
+      const r = await chrome(page, '[data-testid="hud"]');
+      // clock, emotes, base, follow, foe block, pause, speed, Council, Evolve, 3 stance, power (Last Stand adds 1 while armed)
+      expect(r.chrome, r.chromeLabels.join(' / ')).toBeLessThanOrEqual(14);
+      expect(r.chromeLabels.some((l) => /gold/i.test(l)), 'no gold button').toBe(false);
+      expect(r.chromeLabels.some((l) => /^Scouted/.test(l)), 'no Scouted chip').toBe(false);
+      await expect(page.getByTestId('hud-foe-seen')).toBeVisible();
+      await page.getByTestId('hud-emote').click();
+      await expect(page.getByTestId('hud-emote-picker')).toBeVisible();
+      await page.waitForTimeout(400);
+      const w = await chrome(page, '[data-testid="hud-emote-picker"]');
+      expect(w.chrome, w.chromeLabels.join(' / ')).toBeLessThanOrEqual(11);
+      const small = await page.locator('[data-testid="hud-emote-picker"] button').evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect()).filter((b) => b.width < 44 || b.height < 44).map((b) => `${Math.round(b.width)}x${Math.round(b.height)}`),
+      );
+      expect(small, 'every wheel option is at least 44 px').toEqual([]);
+      for (const vp of [
+        { width: 844, height: 390 },
+        { width: 800, height: 360 },
+        { width: 667, height: 375 },
+      ]) {
+        await page.setViewportSize(vp);
+        await page.waitForTimeout(500);
+        const box = await page.getByTestId('hud-emote-picker').boundingBox();
+        expect(box, `the wheel shows at ${vp.width}x${vp.height}`).not.toBeNull();
+        expect(box!.x >= 0 && box!.y >= 0 && box!.x + box!.width <= vp.width && box!.y + box!.height <= vp.height, `the wheel fits at ${vp.width}x${vp.height}`).toBe(true);
+      }
+      await page.setViewportSize(size);
+      await page.keyboard.press('Escape');
+      await page.getByTestId('hud-pause').click();
+      await expect(page.getByTestId('pause')).toBeVisible();
+      const card = await chrome(page, '[data-testid="pause-actions"]');
+      expect(card.chrome, card.chromeLabels.join(' / ')).toBe(3);
+      expect(problems.errors).toEqual([]);
+    });
+  });
+}

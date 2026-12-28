@@ -1354,8 +1354,9 @@ button.hud-track:active {
     gap: 4px;
   }
 
+  /* every class line keeps a 44 px wide target on phones (item 61, finding 18) */
   .hud-class-line {
-    min-width: 40px;
+    min-width: 44px;
     padding: 3px 1px 3px;
   }
 
