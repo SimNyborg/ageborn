@@ -1597,11 +1597,11 @@
       "future": "Sky navy",
       "cosmic": "Star fleet"
     },
-    "pioneer": { "name": "Pioneer", "line": "First in, carrying the shovel." },
-    "leader_five": { "name": "Leader of Five", "line": "Five warriors and one good idea." },
-    "leader_ten": { "name": "Leader of Ten", "line": "Counts the band on both hands. Exactly." },
-    "leader_fifty": { "name": "Leader of Fifty", "line": "Needs a friend to help with the counting." },
-    "leader_hundred": { "name": "Leader of a Hundred", "line": "Stopped counting. Started shouting." },
+    "pioneer": { "name": "Leader of One", "line": "Leads one warrior into battle: yourself." },
+    "leader_five": { "name": "Leader of a Hand", "line": "Five warriors, one for each finger." },
+    "leader_ten": { "name": "Leader of Two Hands", "line": "Counts the band on both hands. Exactly." },
+    "leader_fifty": { "name": "Leader of Ten Hands", "line": "Ran out of fingers. Borrows everyone else's." },
+    "leader_hundred": { "name": "Leader of Twenty Hands", "line": "Stopped counting. Started shouting." },
     "ouragos": { "name": "Ouragos", "line": "Leads from the back of the file, on purpose." },
     "enomotarch": { "name": "Enomotarch", "line": "Thirty Spartans swore an oath. You keep the list." },
     "lochagos": { "name": "Lochagos", "line": "Captain of a lochos, and of its loudest voice." },
@@ -1613,7 +1613,7 @@
     "castellan": { "name": "Castellan", "line": "Holds the castle keys. And the larder's." },
     "constable": { "name": "Constable", "line": "Started in charge of the stables. Ended in charge of the army." },
     "ensign": { "name": "Ensign", "line": "Named after the flag you carry. Do not drop it." },
-    "lieutenant": { "name": "Lieutenant", "line": "French for 'place-holder'. Hold the place well." },
+    "lieutenant": { "name": "Adjutant", "line": "Calls the drill. Knows who stepped off on the wrong foot." },
     "captain": { "name": "Captain", "line": "Head of a company, and of its marching songs." },
     "colonel": { "name": "Colonel", "line": "From the Italian for 'little column'. The column is not little." },
     "captain_general": { "name": "Captain General", "line": "Started as a captain and kept going." },
@@ -1635,7 +1635,7 @@
     "rear_admiral": { "name": "Rear Admiral", "line": "Commands the rear of the fleet. In space, the rear is wherever you say." },
     "vice_admiral": { "name": "Vice Admiral", "line": "'Vice' is Latin for 'in place of'. The admiral is busy." },
     "admiral": { "name": "Admiral", "line": "Commands a fleet, its flagship and a few small moons." },
-    "admiral_of_the_fleet": { "name": "Admiral of the Fleet", "line": "The highest rank at sea. Space has more sea." },
+    "admiral_of_the_fleet": { "name": "Admiral of the Fleet", "line": "The highest rank at sea. Space turned out to be bigger." },
     "lord_high_admiral": { "name": "Lord High Admiral", "line": "Above every admiral. Britain keeps this one for its monarch, and now you." }
   }
 }
