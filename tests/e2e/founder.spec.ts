@@ -16,6 +16,7 @@
  * At 844x390 (phone landscape) and 1280x720, with no page errors.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { watchPage, type PageProblems } from './helpers';
 
 const SIZES = [
   { name: 'phone', width: 844, height: 390 },
@@ -76,13 +77,14 @@ for (const size of SIZES) {
   test.describe(`the founder reward at ${size.width}x${size.height}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
 
-    let errors: string[] = [];
+    // The shared watcher: page errors and console errors, minus the browser's noise while a preview navigates away
+    // (each test opens two previews; WebKit reports the aborted worker and stylesheet loads, R6's CI).
+    let problems: PageProblems;
     test.beforeEach(({ page }) => {
-      errors = [];
-      page.on('pageerror', (e) => errors.push(e.message));
+      problems = watchPage(page);
     });
     test.afterEach(() => {
-      expect(errors).toEqual([]);
+      expect(problems.errors).toEqual([]);
     });
 
     test('with the switch off (the live game) no founder surface shows', async ({ page }) => {

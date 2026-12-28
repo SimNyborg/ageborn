@@ -424,9 +424,9 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {5: [M.ground_dust(0.0, size_lu=12.0, seed=183, puffs=6, spread=2.0)],
+    ov = {5: [M.ground_dust(0.0, size_lu=9.5, seed=183, puffs=3, spread=1.2, soft=True)],
           # the skid (pose 6); none on the last pose, which the runtime holds (frozen dust)
-          6: [M.ground_dust(14.0, size_lu=7.0, seed=184, puffs=3, spread=1.2)]}
+          6: [M.ground_dust(14.0, size_lu=6.5, seed=184, puffs=3, spread=1.2, soft=True)]}
     path = [dict(r=r, rx=rx, rz=rz) for r, rx, rz in zip(D_R, D_RX, D_RZ)]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
                       overlays=ov)

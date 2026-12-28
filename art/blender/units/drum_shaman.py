@@ -526,8 +526,12 @@ def _die(k):
 def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
     ov = {3: [M.ground_dust(land, size_lu=8.5, seed=37, puffs=3, spread=1.2, soft=True)]}
-    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
-                        over=DIE_OVER)
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                    over=DIE_OVER)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():

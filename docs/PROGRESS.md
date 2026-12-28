@@ -2,6 +2,22 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-12-28: R6 is live (item 61: simpler screens everywhere; the death fling; album fixes); a wave of packages merged behind switches for R7
+
+**Released.** `main` was fast-forwarded from `81a8eb12` to `cf00f0c9` at 07:21 UTC; Pages run 52247038283 deployed the live game and the owner preview at 07:24. Five cloud release reviews (live parity, screens, flows, code, battle) said SHIP on `4acc4b59`; the orchestrator fixed their two findings (the Army age line's 2 px clip, `44851fa9`; a 30 s unit-test timeout for loaded CI runners). CI on `44851fa9` then failed one WebKit test: on an 844 x 390 phone the first row of Customize > Battlefield > Backdrops ran under the tab bar, because scene items took the generic card window and stood taller than the classic scene beside them. `cf00f0c9` gives every tile of a backdrops row the one wide window (Chromium margin 3.9 px -> 15.6 px). A WebKit probe ran all 78 Customize tests twice green, and the full CI run on `aee6a84a` (the fix merged on `main-ipy06f`) passed every R6 test; its only failures were in `founder.spec.ts`, which is not in R6 (fixed on `main-ipy06f`, `d23f7ac8`).
+
+**What players get in R6:**
+- **Item 61, simpler screens:** Home with one length chip and the capsule tray moved to the Capsules tab; one Modes sheet; the Skirmish setup alone with one Play; VS with no banner; the Result asks what next once; Profile with one Edit and a play pill on each match; Army with an age stepper, More, and Undo and Auto-fill only when they act; Card detail without odds; the Album with one age chip and Filters; one Odds entry on Capsules; Progress without duplicates; Settings with one Game panel; Customize in four groups; the capsule summary with one gold button and no buttons on the tiles; no Back on tab roots. On the 13 screens that can be counted, 157 controls became 114 (the owner page: https://claude.ai/artifact/7FbvTKEuDWhkPNMf6ctdcG).
+- **Motion:** the death fling starts at the fall step (no more upright floating bodies); motion-lib push 20's batch 3 minors.
+- **Card Album:** the ALBUM-CRASH follow-ups (portraits on reused canvases, the back trap).
+- **Off behind switches (no change for players):** merge15 pushes 28-37 (the Samurai Age and the merged Future, behind SHOGUN).
+
+**Merged on `main-ipy06f` for R7 (all reviewed; switches off unless said):** item 61 P1 (the first battle, HUD and Pause; `STANCE_FROM_MATCH = 1`) and its narrator line; the item 61 wrap-up; match-story (item 58 change 6, the war ledger); audio-announcer (voice hooks and late-age swings, `ANNOUNCER_LIVE` off) with the services-locale line; wp4-kill-hop (no hanging in the air on a killing blow, live); econ-measure (the upgrade paths' Full War pace step, the Mint in the suites, change 7's rows); drop2-fix (drop 2's play-review fixes); motion-lib push 21 (motion v2 for the Future and Cosmic Rares to Legendaries, live) and motion-b45 push B (soft landing dust, the Bulldozer wreck, the Friar, the Medic, live).
+
+**Next.** Merge A2.7 (the reach retarget; it changes live battles, so it goes in R7 with its own note to the owner) and the econ think-time patch in `src/core` (160 of 160 matches identical, bots 55% faster). Reviews out: mint-art round 2, short-phones round 1 FIX, motion-b45 push C, merge15 push 39 part 2 (local workflow).
+
+**The owner must do:** answer whether the stance buttons may first appear in battle 2 (recommended).
+
 ## 2026-12-27: R5 is live (no more AI-coloured edges, motion for the Rares to Legendaries of six ages, the owner preview site); the Safari crash findings; the Samurai Age's first tuning
 
 **Released.** `main` was fast-forwarded from `12182245` to `81a8eb12` at 10:47 UTC, with CI green on `a97de4e9` including WebKit (1,040 passed; two WebKit retries were the known WPE crash on page.goto); Pages run 52097103245 deployed the live game and the owner preview at 10:50. Three reviews came first. The R5 release review (on `f6709550`) and its delta review (on `5066ff8d`) passed live parity, saves and performance and asked for fixes first; r5-fixes (five rounds) and R5-FINAL made them. A focused review of motion batch 3 at game scale found two deaths that doubled the summoned troops (the Wooden Horse's hoplites, the Matriarch's kids); motion-lib push 19 fixed them (REV-MOTION and a local game-scale check PASS). Saves stay v18: R4 and R5 read each other's saves.

@@ -26,8 +26,8 @@
   },
   "ursa_paladin@panda_paladin_idle_00_team": {
    "frame": {
-    "x": 3144,
-    "y": 1621,
+    "x": 3159,
+    "y": 2004,
     "w": 189,
     "h": 340
    },
@@ -74,8 +74,8 @@
   },
   "ursa_paladin@panda_paladin_idle_01_team": {
    "frame": {
-    "x": 2955,
-    "y": 1619,
+    "x": 2774,
+    "y": 1844,
     "w": 185,
     "h": 353
    },
@@ -122,8 +122,8 @@
   },
   "ursa_paladin@panda_paladin_idle_02_team": {
    "frame": {
-    "x": 2579,
-    "y": 1348,
+    "x": 3008,
+    "y": 1167,
     "w": 183,
     "h": 364
    },
@@ -170,8 +170,8 @@
   },
   "ursa_paladin@panda_paladin_idle_03_team": {
    "frame": {
-    "x": 2553,
-    "y": 2081,
+    "x": 3166,
+    "y": 1651,
     "w": 186,
     "h": 349
    },
@@ -218,8 +218,8 @@
   },
   "ursa_paladin@panda_paladin_idle_04_team": {
    "frame": {
-    "x": 2579,
-    "y": 1716,
+    "x": 2980,
+    "y": 1535,
     "w": 182,
     "h": 361
    },
@@ -266,8 +266,8 @@
   },
   "ursa_paladin@panda_paladin_idle_05_team": {
    "frame": {
-    "x": 3152,
-    "y": 1978,
+    "x": 2210,
+    "y": 2698,
     "w": 187,
     "h": 342
    },
@@ -314,8 +314,8 @@
   },
   "ursa_paladin@panda_paladin_walk_00_team": {
    "frame": {
-    "x": 3366,
-    "y": 549,
+    "x": 3047,
+    "y": 795,
     "w": 185,
     "h": 368
    },
@@ -362,8 +362,8 @@
   },
   "ursa_paladin@panda_paladin_walk_01_team": {
    "frame": {
-    "x": 2765,
-    "y": 1772,
+    "x": 2563,
+    "y": 2171,
     "w": 185,
     "h": 351
    },
@@ -410,8 +410,8 @@
   },
   "ursa_paladin@panda_paladin_walk_02_team": {
    "frame": {
-    "x": 3323,
-    "y": 2657,
+    "x": 2968,
+    "y": 2698,
     "w": 188,
     "h": 332
    },
@@ -458,8 +458,8 @@
   },
   "ursa_paladin@panda_paladin_walk_03_team": {
    "frame": {
-    "x": 3343,
-    "y": 2315,
+    "x": 2590,
+    "y": 2698,
     "w": 185,
     "h": 338
    },
@@ -506,8 +506,8 @@
   },
   "ursa_paladin@panda_paladin_walk_04_team": {
    "frame": {
-    "x": 2997,
-    "y": 1257,
+    "x": 2585,
+    "y": 1809,
     "w": 185,
     "h": 358
    },
@@ -554,8 +554,8 @@
   },
   "ursa_paladin@panda_paladin_walk_05_team": {
    "frame": {
-    "x": 2884,
-    "y": 681,
+    "x": 2626,
+    "y": 1080,
     "w": 185,
     "h": 368
    },
@@ -602,8 +602,8 @@
   },
   "ursa_paladin@panda_paladin_walk_06_team": {
    "frame": {
-    "x": 3186,
-    "y": 1260,
+    "x": 3384,
+    "y": 1289,
     "w": 185,
     "h": 357
    },
@@ -650,8 +650,8 @@
   },
   "ursa_paladin@panda_paladin_walk_07_team": {
    "frame": {
-    "x": 3343,
-    "y": 1978,
+    "x": 2210,
+    "y": 2359,
     "w": 190,
     "h": 333
    },
@@ -698,8 +698,8 @@
   },
   "ursa_paladin@panda_paladin_walk_08_team": {
    "frame": {
-    "x": 3134,
-    "y": 2324,
+    "x": 2779,
+    "y": 2698,
     "w": 185,
     "h": 338
    },
@@ -746,8 +746,8 @@
   },
   "ursa_paladin@panda_paladin_walk_09_team": {
    "frame": {
-    "x": 2766,
-    "y": 1410,
+    "x": 3195,
+    "y": 1289,
     "w": 185,
     "h": 358
    },
@@ -794,8 +794,8 @@
   },
   "ursa_paladin@panda_paladin_attack_00_team": {
    "frame": {
-    "x": 2611,
-    "y": 989,
+    "x": 2815,
+    "y": 1146,
     "w": 189,
     "h": 355
    },
@@ -842,8 +842,8 @@
   },
   "ursa_paladin@panda_paladin_attack_01_team": {
    "frame": {
-    "x": 2954,
-    "y": 1976,
+    "x": 3352,
+    "y": 2011,
     "w": 194,
     "h": 331
    },
@@ -890,8 +890,8 @@
   },
   "ursa_paladin@panda_paladin_attack_02_team": {
    "frame": {
-    "x": 2945,
-    "y": 306,
+    "x": 2626,
+    "y": 705,
     "w": 214,
     "h": 371
    },
@@ -938,8 +938,8 @@
   },
   "ursa_paladin@panda_paladin_attack_03_team": {
    "frame": {
-    "x": 2447,
-    "y": 438,
+    "x": 533,
+    "y": 2,
     "w": 234,
     "h": 400
    },
@@ -986,8 +986,8 @@
   },
   "ursa_paladin@panda_paladin_attack_04_team": {
    "frame": {
-    "x": 2685,
-    "y": 606,
+    "x": 3253,
+    "y": 549,
     "w": 195,
     "h": 379
    },
@@ -1034,8 +1034,8 @@
   },
   "ursa_paladin@panda_paladin_attack_05_team": {
    "frame": {
-    "x": 3073,
-    "y": 900,
+    "x": 2585,
+    "y": 1452,
     "w": 189,
     "h": 353
    },
@@ -1082,8 +1082,8 @@
   },
   "ursa_paladin@panda_paladin_attack_06_team": {
    "frame": {
-    "x": 2217,
-    "y": 2725,
+    "x": 2752,
+    "y": 2201,
     "w": 198,
     "h": 325
    },
@@ -1130,8 +1130,8 @@
   },
   "ursa_paladin@panda_paladin_attack_07_team": {
    "frame": {
-    "x": 3337,
-    "y": 1621,
+    "x": 2954,
+    "y": 2242,
     "w": 182,
     "h": 353
    },
@@ -1178,8 +1178,8 @@
   },
   "ursa_paladin@panda_paladin_attack_08_team": {
    "frame": {
-    "x": 3375,
-    "y": 1260,
+    "x": 3384,
+    "y": 1650,
     "w": 185,
     "h": 357
    },
@@ -1226,8 +1226,8 @@
   },
   "ursa_paladin@panda_paladin_attack_09_team": {
    "frame": {
-    "x": 2419,
-    "y": 2434,
+    "x": 3140,
+    "y": 2348,
     "w": 185,
     "h": 346
    },
@@ -1274,8 +1274,8 @@
   },
   "ursa_paladin@panda_paladin_hit_00_team": {
    "frame": {
-    "x": 2743,
-    "y": 2127,
+    "x": 3352,
+    "y": 2346,
     "w": 198,
     "h": 324
    },
@@ -1322,8 +1322,8 @@
   },
   "ursa_paladin@panda_paladin_hit_01_team": {
    "frame": {
-    "x": 3266,
-    "y": 921,
+    "x": 2778,
+    "y": 1505,
     "w": 198,
     "h": 335
    },
@@ -1370,8 +1370,8 @@
   },
   "ursa_paladin@panda_paladin_hit_02_team": {
    "frame": {
-    "x": 3163,
-    "y": 549,
+    "x": 2844,
+    "y": 795,
     "w": 199,
     "h": 347
    },
@@ -1418,8 +1418,8 @@
   },
   "ursa_paladin@panda_paladin_hit_03_team": {
    "frame": {
-    "x": 2804,
-    "y": 1053,
+    "x": 3236,
+    "y": 932,
     "w": 189,
     "h": 353
    },
@@ -1466,8 +1466,8 @@
   },
   "ursa_paladin@panda_paladin_hit_04_team": {
    "frame": {
-    "x": 2945,
-    "y": 2311,
+    "x": 2401,
+    "y": 2698,
     "w": 185,
     "h": 345
    },
@@ -1514,8 +1514,8 @@
   },
   "ursa_paladin@panda_paladin_die_00_team": {
    "frame": {
-    "x": 533,
-    "y": 2,
+    "x": 2357,
+    "y": 421,
     "w": 255,
     "h": 342
    },
@@ -1562,8 +1562,8 @@
   },
   "ursa_paladin@panda_paladin_die_01_team": {
    "frame": {
-    "x": 2217,
-    "y": 2383,
+    "x": 2963,
+    "y": 1900,
     "w": 192,
     "h": 338
    },
@@ -1586,8 +1586,8 @@
   },
   "ursa_paladin@panda_paladin_die_02": {
    "frame": {
-    "x": 2289,
-    "y": 2,
+    "x": 1988,
+    "y": 484,
     "w": 365,
     "h": 432
    },
@@ -1610,8 +1610,8 @@
   },
   "ursa_paladin@panda_paladin_die_02_team": {
    "frame": {
-    "x": 2685,
-    "y": 286,
+    "x": 2940,
+    "y": 2,
     "w": 256,
     "h": 316
    },
@@ -1634,8 +1634,8 @@
   },
   "ursa_paladin@panda_paladin_die_03": {
    "frame": {
-    "x": 1846,
-    "y": 2508,
+    "x": 2289,
+    "y": 2,
     "w": 367,
     "h": 415
    },
@@ -1658,7 +1658,7 @@
   },
   "ursa_paladin@panda_paladin_die_03_team": {
    "frame": {
-    "x": 2960,
+    "x": 2660,
     "y": 2,
     "w": 276,
     "h": 300
@@ -1682,9 +1682,9 @@
   },
   "ursa_paladin@panda_paladin_die_04": {
    "frame": {
-    "x": 1988,
-    "y": 484,
-    "w": 455,
+    "x": 2231,
+    "y": 920,
+    "w": 391,
     "h": 357
    },
    "rotated": false,
@@ -1692,7 +1692,7 @@
    "spriteSourceSize": {
     "x": 310,
     "y": 300,
-    "w": 455,
+    "w": 391,
     "h": 357
    },
    "sourceSize": {
@@ -1706,8 +1706,8 @@
   },
   "ursa_paladin@panda_paladin_die_04_team": {
    "frame": {
-    "x": 2231,
-    "y": 1225,
+    "x": 2918,
+    "y": 549,
     "w": 331,
     "h": 242
    },
@@ -1730,8 +1730,8 @@
   },
   "ursa_paladin@panda_paladin_die_05": {
    "frame": {
-    "x": 2189,
-    "y": 1970,
+    "x": 1846,
+    "y": 2508,
     "w": 360,
     "h": 409
    },
@@ -1754,8 +1754,8 @@
   },
   "ursa_paladin@panda_paladin_die_05_team": {
    "frame": {
-    "x": 2658,
-    "y": 2,
+    "x": 2616,
+    "y": 421,
     "w": 298,
     "h": 280
    },
@@ -1778,8 +1778,8 @@
   },
   "ursa_paladin@panda_paladin_die_06": {
    "frame": {
-    "x": 2231,
-    "y": 845,
+    "x": 2205,
+    "y": 1478,
     "w": 376,
     "h": 376
    },
@@ -1802,7 +1802,7 @@
   },
   "ursa_paladin@panda_paladin_die_06_team": {
    "frame": {
-    "x": 3240,
+    "x": 3200,
     "y": 279,
     "w": 303,
     "h": 266
@@ -1826,8 +1826,8 @@
   },
   "ursa_paladin@panda_paladin_die_07": {
    "frame": {
-    "x": 2205,
-    "y": 1478,
+    "x": 2189,
+    "y": 1970,
     "w": 370,
     "h": 385
    },
@@ -1850,7 +1850,7 @@
   },
   "ursa_paladin@panda_paladin_die_07_team": {
    "frame": {
-    "x": 3240,
+    "x": 3200,
     "y": 2,
     "w": 296,
     "h": 273

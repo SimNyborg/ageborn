@@ -422,8 +422,8 @@ def _die_clip():
     land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
     flash = {"kind": "burst", "joint": "hand_r", "point": VIAL, "r0_lu": 5.0, "r1_lu": 11.0, "n": 7, "a0": 0.0,
              "color": "#BDEBC8"}
-    puff = {"kind": "dust", "ground": (land, 0.0), "size_lu": 10.0, "puffs": 6, "seed": 95, "spread": 1.5,
-            "color": "#A9D9B4"}
+    puff = {"kind": "dust", "ground": (land, 0.0), "size_lu": 9.5, "puffs": 4, "seed": 95, "spread": 1.3,
+            "color": "#A9D9B4", "soft": True}    # R5 review: a soft heap, not a row of beads
     ov = {0: [flash], 4: [puff]}
     return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 

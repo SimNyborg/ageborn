@@ -2364,6 +2364,7 @@
       }
      ],
      "hideUnitAtMs": 951,
+     "fallFromStep": 2,
      "anchorsLu": {
       "muzzle": [
        [

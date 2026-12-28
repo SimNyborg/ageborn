@@ -384,16 +384,22 @@ def _hit(k):
 # die (item 57 C12, the vehicle table at its heavy end; C10): the dozer dies on its own kit, not the Behemoth's bail.
 # Struck, the blade drops and bites into the ground with a wave of dirt; the dozer pitches over its blade and the rear
 # rears up off the ground and hangs, the driver thrown forward against his levers; the rear drops back hard (the
-# contact step, dust under the tracks), rocks once, the stack coughs one last puff and dies, and the driver slumps over
-# the levers. No smoke cloud and nobody bails: the machine has simply stopped.
+# contact step, dust under the tracks), rocks once, the stack coughs one last puff, and the driver slumps over the
+# levers. Nobody bails. R5 review: the end has to read as a wreck, not a parked dozer, so grey smoke starts curling out
+# of the engine on the rock and keeps rising and spreading to the end, the hull settles nose-down onto its dug-in
+# blade with the springs sagging, and the driver folds right over the levers, his arm hanging.
 DIE_NAME = "vehicle"
 DIE_TEMPO = 1.3        # a hulking machine: the slow end of the table
 PIVOT = (46.0, 0.0, 0.0)  # the blade's cutting edge: the hull pitches over it
 #       jolt  bite  REAR  hang  CONTACT rock settle still
-D_R = [-2.0, -10.0, -19.0, -21.0, -3.0, 1.5, -0.8, 0.0]       # nose up +: the rear rears up (at most 30 a step)
-D_Q = [0.03, 0.0, 0.0, 0.0, -0.10, 0.04, -0.02, 0.0]
+D_R = [-2.0, -10.0, -19.0, -21.0, -3.0, 1.5, -1.6, -2.4]      # nose up +: the rear rears up (at most 30 a step)
+D_Q = [0.03, 0.0, 0.0, 0.0, -0.10, 0.04, -0.03, -0.04]       # the wreck ends sagging on its springs
 D_BLADE = [6.0, 14.0, 17.0, 17.0, 12.0, 9.0, 10.0, 10.0]     # blade down +: it digs in and stays in
 D_SLUMP = [0.0, 0.0, 0.0, 0.0, 0.3, 0.7, 1.0, 1.0]
+#            jolt bite REAR hang CONT rock settle still: the engine smoke (the base death's cloud) rises and spreads
+D_SMOKE_S = [1.0, 1.0, 1.0, 1.0, 1.0, 0.55, 0.9, 1.2]
+D_SMOKE_Z = [0.0, 0.0, 0.0, 0.0, 0.0, -14.0, -7.0, 3.0]
+D_SMOKE_X = [0.0, 0.0, 0.0, 0.0, 0.0, 28.0, 26.0, 23.0]     # out of the hood, drifting back as it rises
 
 
 def _die(k):
@@ -403,9 +409,10 @@ def _die(k):
         "arms": {"r": D_BLADE[k]},
         "dirt": {"show": k in (1, 2, 3), "s": [1, 0.7, 1.0, 1.1, 1, 1, 1, 1][k]},
         "exhaust": {"show": k == 5, "s": 1.35, "z": 2.0},
-        "cmdr": {"r": -10 * thrown - 30 * sl, "z": -1.0 * thrown - 3.0 * sl, "x": 1.5 * thrown + 1.0 * sl},
-        "c_head": {"r": -6 * thrown - 18 * sl},
-        "c_arm": {"r": 12 * sl},
+        "wreck": {"show": k >= 5, "s": D_SMOKE_S[k], "z": D_SMOKE_Z[k], "x": D_SMOKE_X[k]},
+        "cmdr": {"r": -10 * thrown - 46 * sl, "z": -1.0 * thrown - 5.0 * sl, "x": 1.5 * thrown + 1.5 * sl},
+        "c_head": {"r": -6 * thrown - 30 * sl},
+        "c_arm": {"r": 30 * sl},
     })
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
@@ -417,8 +424,8 @@ def _die(k):
 
 
 def _die_clip():
-    ov = {1: [M.ground_dust(BLADE_X + 6.0, size_lu=10.0, seed=186, puffs=4, spread=1.4)],
-          4: [M.ground_dust(-24.0, size_lu=16.0, seed=187, puffs=6, spread=2.0)]}
+    ov = {1: [M.ground_dust(BLADE_X + 6.0, size_lu=9.5, seed=186, puffs=3, spread=1.2, soft=True)],
+          4: [M.ground_dust(-24.0, size_lu=12.5, seed=187, puffs=4, spread=1.5, soft=True)]}
     path = [dict(r=r, rx=0.0) for r in D_R]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-24.0, path=path,
                       overlays=ov, tempo=DIE_TEMPO)

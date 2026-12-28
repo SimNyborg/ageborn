@@ -2568,6 +2568,7 @@
       }
      ],
      "hideUnitAtMs": 865,
+     "fallFromStep": 2,
      "anchorsLu": {
       "stick_r": [
        [

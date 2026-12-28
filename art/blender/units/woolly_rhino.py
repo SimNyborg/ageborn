@@ -602,9 +602,10 @@ def _die_pose(k):
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(30.0, size_lu=16.0, seed=61, puffs=6, spread=2.2),
-              M.ground_dust(-10.0, size_lu=10.0, seed=62, puffs=4, spread=1.4)],
-          5: [M.ground_dust(44.0, size_lu=9.0, seed=63, puffs=4, spread=1.2)]}      # the furrow's spray ahead of the horn
+    ov = {4: [M.ground_dust(30.0, size_lu=12.5, seed=61, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(-10.0, size_lu=9.5, seed=62, puffs=3, spread=1, soft=True)],
+          # the furrow's spray ahead of the horn
+          5: [M.ground_dust(44.0, size_lu=8.5, seed=63, puffs=3, spread=1.2, soft=True)]}
     path = M.heavy_path(DIE_END)
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=6.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,

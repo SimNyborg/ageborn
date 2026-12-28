@@ -519,7 +519,7 @@ def _die_pose(k, end=None, lie_z=None, splay_f=None, splay_h=None, tuck=0.0):
 
 def _die_clip(**kw):
     """The death clip (`kw` as _die_pose: a reusing rig's own fall)."""
-    ov = {4: [M.ground_dust(6.0, size_lu=9.0, seed=71, puffs=5, spread=1.6)]}
+    ov = {4: [M.ground_dust(6.0, size_lu=8.5, seed=71, puffs=3, spread=1.2, soft=True)]}
     path = M.heavy_path(kw.get("end") or DIE_END)
     return M.die_clip([_die_pose(k, **kw) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,

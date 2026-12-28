@@ -520,8 +520,8 @@ D_PEEK = [(0, 0, 0), (0, 6, -10), (-4, 14, 10), (-9, 18, 34), (-13, 12, 58), (-1
 
 
 def _die_clip():
-    ov = {4: [M.ground_dust(-30.0, size_lu=14.0, seed=113, puffs=5, spread=1.8),
-              M.ground_dust(40.0, size_lu=8.0, seed=114, puffs=3, spread=1.0)]}
+    ov = {4: [M.ground_dust(-30.0, size_lu=11, seed=113, puffs=4, spread=1.5, soft=True),
+              M.ground_dust(40.0, size_lu=7.5, seed=114, puffs=3, spread=1, soft=True)]}
     path = [dict(r=b["r"], rx=0.0) for b in D_BODY]
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-20.0, path=path,
                       overlays=ov)

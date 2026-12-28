@@ -58,6 +58,16 @@ export function isAbortedRequestNoise(text: string, host: string): boolean {
  * image `data:` URL with exactly this wording matches (also cut at its first ':', as Playwright's WebKit
  * turns it into a page error); any http(s) URL never does.
  */
+/**
+ * True for Vite's preload helper failing a same-origin stylesheet that the browser dropped because the page navigated
+ * away while a lazy chunk was still loading: "Unable to preload CSS for http://localhost:4173/ageborn/assets/pack-….css"
+ * (WebKit reports it; founder.spec.ts, which opens two previews in one test, saw it in R6's CI). Only counted as noise
+ * inside the navigation window, like `isAbortedRequestNoise`; a stylesheet that fails on a page that stays is still an error.
+ */
+export function isAbortedPreloadNoise(text: string, host: string): boolean {
+  return host !== '' && /^(?:Error: )?Unable to preload CSS for /.test(text.trim()) && text.includes(host);
+}
+
 export function isWorkerDataUrlNoise(text: string): boolean {
   const t = text.trim();
   return !/https?:/.test(t) && /^(?:Fetch API cannot load )?(?:data:)?image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+ due to access control checks\.?$/.test(t);
@@ -86,7 +96,7 @@ export function watchPage(page: Page): PageProblems {
   page.on('domcontentloaded', () => {
     navigatingUntil = Date.now() + NAVIGATION_GRACE_MS;
   });
-  const noise = (text: string): boolean => (Date.now() < navigatingUntil && isAbortedRequestNoise(text, host())) || isWorkerDataUrlNoise(text);
+  const noise = (text: string): boolean => (Date.now() < navigatingUntil && (isAbortedRequestNoise(text, host()) || isAbortedPreloadNoise(text, host()))) || isWorkerDataUrlNoise(text);
   page.on('console', (m) => {
     if (m.type() === 'error' && !noise(m.text())) p.errors.push(`console: ${m.text()}`);
   });

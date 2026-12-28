@@ -304,3 +304,9 @@ Push A (69f670cc, N1) is merged on main-ipy06f. Checked here: levelMarksStale an
 tests), and a 1 px shift of one frame in `void_skimmer.sig.x.json` turns the guard red with the stale-sheet message.
 Go on with push B (the Stone to Modern R5 deaths) and push C (the ten marks, N5). MOTION-LIB may now restamp Future and
 Cosmic.
+
+## R5-MARKS push B (b5c2703a): PASS, merged
+
+REV-MOTION's verdict (docs/reviews/motion-b45.md on origin/rev-motion): PASS. Merged into main-ipy06f after motion-lib push 21; the generated lists merged cleanly. Gates on the merge: typecheck clean; vitest src/visuals src/render tests/integrity 5676 passed; art/blender/check_timing.mjs: timing unchanged (168 units), impact steps agree in 900 sheets. Nits for push C or later: (1) a scenario with the Bulldozer killed by infantry to show the nose-down sag; (2) the Combat Medic's helmet tip larger (about 25 degrees on keys 2-3) or an earlier lift; (3) the Herald's die_05 horn bell clipped by the canvas bottom when the Herald is next rendered.
+
+Go on with push C (the ten level marks, then the Stone level marks switch-on) as your brief says.
