@@ -142,6 +142,9 @@ export function devClearLane(sim: Sim): void {
   ctx.s.projectiles.length = 0;
   ctx.s.casts.length = 0;
   ctx.s.traps.length = 0;
+  // pending Fuse charges and dive landings (signatures drop 3) must not land on a cleared lane; an empty list hashes
+  // like an absent one (docs/requests/sig3-sim-a-devclearlane.md)
+  if (ctx.s.delayed !== undefined) ctx.s.delayed.length = 0;
   for (const s of ctx.s.sides) s.pop = 0;
 }
 

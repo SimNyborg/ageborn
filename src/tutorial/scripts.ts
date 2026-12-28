@@ -253,11 +253,9 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
  * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
  *
- * Setting it to 2 also needs (review round 1, nit 6): seven tests that pin today's match 1 updated
- * (`src/ui/hud/test/stage.test.tsx` "ships today's behaviour" and its value-1 case, two cases in
- * `src/tutorial/test/scripts.test.ts`, two in `src/tutorial/test/director.test.ts`, one in `src/app/test/onboarding.test.ts`)
- * and the narrator line `tutorial.m2.stance` rendered (`docs/requests/i61-p1-voice-lines.md`). The game itself needs
- * nothing else.
+ * Setting it to 2 is a one-line flip: the tests read this value or test both (SWITCH-READY), and match 2's stance hint
+ * says match 1's voiced line (`tutorial.m1.stance`), so no narrator line needs rendering. Two e2e specs
+ * (`tests/e2e/onboarding.spec.ts`, `simple-hud.spec.ts`) read `STAGES.stanceFromMatch` too.
  */
 export const STANCE_FROM_MATCH: 1 | 2 = 1;
 
@@ -329,8 +327,10 @@ export const MATCH1_TIMING_TOLERANCE = sec(3);
 export const MATCH2_STANCE_TICK = sec(30);
 const MATCH2_STANCE_BEATS: readonly Beat[] = [
   // the ring frames the whole control, since the line names two of its choices and Charge is already the one chosen
-  // (review round 1, nit 6; the stall guard below still points at Charge, never Hold alone: MVP fix 2026-10-01)
-  { id: 'm2.stance', textKey: 'tutorial.m2.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
+  // (review round 1, nit 6; the stall guard below still points at Charge, never Hold alone: MVP fix 2026-10-01). It
+  // says match 1's line, so the narrator reuses that line's voice files and nothing needs rendering for the flip
+  // (docs/feedback/item61-p1.md round 2), as the stall guard reuses `tutorial.m1.charge`.
+  { id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
   { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
 ];
 
