@@ -39,6 +39,7 @@
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
+import { ANNOUNCE_SOUND_PREFIX, announcerEnabled, announcerSpeaks, documentLocale } from './announcer';
 import { ELEVEN_ANNOUNCER, type AnnouncerFile } from './eleven.gen';
 import { assetUrl, canPlayOpus, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
@@ -99,11 +100,15 @@ export interface WebAudioServiceOptions {
   fetchFile?: (src: string) => Promise<ArrayBuffer>;
   /** The clock (ms) of the effect sheets' idle release (default `performance.now`). */
   now?: () => number;
-  /**
-   * The announcer's lines (default `ELEVEN_ANNOUNCER`, empty until the hooks that say them land: the files wait in
-   * `tools/audio/eleven/announcer/`, audio release pass A6).
-   */
+  /** The announcer's lines (default `ELEVEN_ANNOUNCER`, the owner's voice B, P7). */
   announcer?: Readonly<Record<string, AnnouncerFile>>;
+  /** Whether the announcer may speak (default the release switch `ANNOUNCER_LIVE` or `?dev=1&announcer=1`). */
+  announcerLive?: boolean;
+  /**
+   * The game's language (`i18n.locale`), for the announcer's English-only guard. Default: the last language a caller
+   * warmed the lines for (`warmAnnouncer(locale)`), else the page's `<html lang>`.
+   */
+  locale?: () => string | undefined;
   warn?: (msg: string) => void;
 }
 
@@ -320,6 +325,9 @@ export class WebAudioService implements AudioService {
   private readonly announcerBuffers = new Map<string, AudioBuffer>();
   private announcerWarm = false;
   private readonly announcerFiles: Readonly<Record<string, AnnouncerFile>>;
+  private readonly announcerLive: boolean;
+  /** The language the last `warmAnnouncer(locale)` named. */
+  private announcerLocale: string | undefined = undefined;
   private readonly volumes: Record<Bus, number> = { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 };
   private readonly warned = new Set<string>();
   /** Music requests made before the context exists. */
@@ -339,6 +347,7 @@ export class WebAudioService implements AudioService {
     this.soundDefs = o.sounds ?? defaultSounds;
     this.musicDefs = o.music ?? fileMusic;
     this.announcerFiles = o.announcer ?? ELEVEN_ANNOUNCER;
+    this.announcerLive = o.announcerLive ?? announcerEnabled();
     this.random = o.random ?? Math.random;
     this.now = o.now ?? defaultNow;
     this.voices = new VoicePolicy<VoiceHandle>(o.maxVoices ?? DEFAULT_MAX_TOTAL_VOICES);
@@ -618,6 +627,12 @@ export class WebAudioService implements AudioService {
 
   play(id: SoundId, o?: PlayOptions): void {
     const def = Object.hasOwn(this.soundDefs, id) ? this.soundDefs[id] : undefined;
+    // an announcer line carried as a cue (the capsule show's `announce_legendary`): said only where the announcer is on
+    if (!def && id.startsWith(ANNOUNCE_SOUND_PREFIX)) {
+      const line = id.slice(ANNOUNCE_SOUND_PREFIX.length);
+      if (this.announcerOn(line)) this.announce(line);
+      return;
+    }
     if (!def) {
       this.stats.dropped.unknown++;
       this.warnOnce(`Unknown sound id "${id}"`);
@@ -999,27 +1014,39 @@ export class WebAudioService implements AudioService {
   }
 
   /**
-   * Loads the announcer's lines (P7) so the first one plays on time: before unlock it remembers to, after it loads
-   * them now (about 8 s of mono voice, 1.5 MB decoded, kept). Duck-typed: not part of the contract. A battle with a
-   * countdown, the result and the capsule show call it before they announce.
+   * Whether the announcer says `line` here (P7): the release switch is on (`ANNOUNCER_LIVE`, or `?dev=1&announcer=1`),
+   * the line ships, and it is in the game's language (the English-only guard until a Danish set is rendered). Every
+   * hook asks this before it calls `announce`. Duck-typed: not part of the contract.
    */
-  warmAnnouncer(): void {
+  announcerOn(line: string): boolean {
+    return this.announcerLive && announcerSpeaks(this.announcerFiles, line, this.gameLocale());
+  }
+
+  /**
+   * Loads the announcer's lines (P7) so the first one plays on time: before unlock it remembers to, after it loads
+   * them now (about 8 s of mono voice, 1.5 MB decoded, kept). `locale` is the game's language: only lines in it load,
+   * and the guard (`announcerOn`) uses it from now on. With the announcer off it does nothing, so a player's page
+   * fetches no line. Duck-typed: not part of the contract. A battle and the capsule show call it before they announce.
+   */
+  warmAnnouncer(locale?: string): void {
+    if (locale !== undefined) this.announcerLocale = locale;
+    if (!this.announcerLive) return;
     this.announcerWarm = true;
     if (!this.ctx) return;
-    for (const line of ANNOUNCER_LINES) if (Object.hasOwn(this.announcerFiles, line)) void this.loadAnnouncerLine(line).catch(() => undefined);
+    for (const line of ANNOUNCER_LINES) if (this.announcerOn(line)) void this.loadAnnouncerLine(line).catch(() => undefined);
   }
 
   /**
    * Says one of the announcer's lines (the owner's voice B: `three`, `two`, `one`, `fight`, `victory`, `defeat`,
-   * `legendary`) on the voice bus, the music ducked under it as under the narrator. Returns false, and starts loading
-   * the line, when it is not decoded yet, when audio is locked or for an unknown line; the caller simply goes on.
-   * The lines are English (`ELEVEN_ANNOUNCER[line].lang`): callers announce only while the game speaks that language.
-   * The shipped list is empty until the hooks land (A6), so this says nothing yet. Duck-typed: not part of the contract.
+   * `legendary`) on the voice bus, the music ducked under it as under the narrator; the master mute and the voice
+   * volume (Settings) apply through the buses. Returns false, and starts loading the line, when it is not decoded
+   * yet; false too when audio is locked, the announcer is off or the line is not in the game's language
+   * (`announcerOn`). The caller simply goes on. Duck-typed: not part of the contract.
    */
   announce(line: string): boolean {
     const ctx = this.ctx;
     const mixer = this.mixer;
-    if (!Object.hasOwn(this.announcerFiles, line) || !ctx || !mixer || !isRunning(ctx)) return false;
+    if (!this.announcerOn(line) || !ctx || !mixer || !isRunning(ctx)) return false;
     const buffer = this.announcerBuffers.get(line);
     if (!buffer) {
       void this.loadAnnouncerLine(line).catch(() => undefined);
@@ -1031,6 +1058,11 @@ export class WebAudioService implements AudioService {
     src.start(ctx.currentTime);
     mixer.duckMusic(ANNOUNCER_DUCK_DB, Math.round(buffer.duration * 1000) + 200);
     return true;
+  }
+
+  /** The game's language for the announcer's guard: the app's, else the last warmed for, else the page's. */
+  private gameLocale(): string | undefined {
+    return this.o.locale?.() ?? this.announcerLocale ?? documentLocale();
   }
 
   /** One announcer line's buffer: the Ogg Opus file, or its AAC copy (first where Opus cannot play, else the retry). */
@@ -1074,6 +1106,8 @@ export class WebAudioService implements AudioService {
         this.warnOnce(`Unknown music cue "${cue}"`);
         return;
       }
+      // the capsule show opens on its cue: its Legendary walkout may announce (a no-op with the announcer off)
+      if (cue === 'music.capsule') this.warmAnnouncer();
       if (this.engine) {
         this.engine.setCue(cue, fadeMs);
         this.startScheduler();

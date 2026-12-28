@@ -17,7 +17,9 @@ has heard it, so it does not touch the shipped manifest (`src/audio/assets.gen.t
   48 kbps), with its text and language (`<line>.json` beside the master). Until a hook says them
   (docs/requests/p7-announcer-hooks.md) they wait in `tools/audio/eleven/announcer/` with an `announcer.json` index
   and stay out of `public/` and the manifest, as the menu takes do (audio release pass A6). `--ship-announcer` puts
-  them in `public/audio/eleven/` and `ELEVEN_ANNOUNCER`, for the change that lands the hooks;
+  them in `public/audio/eleven/` and `ELEVEN_ANNOUNCER`, for the change that lands the hooks. Given alone (no
+  `--sfx`, no `--announcer`), it ships the held files as they are, byte for byte, from the index: the masters need
+  not be on disk, nothing is encoded again, and the rest of the manifest is kept;
 - `src/audio/eleven.gen.ts` lists them in the shipped manifest's shapes, plus each cue's level trim (dB, in place of
   `FILE_GAIN_DB`) so the new cue plays as loud in the game as the one it stands in for.
 
@@ -26,6 +28,7 @@ these files. Stale files of this script (an earlier hash) are deleted.
 
 Usage: python install.py --sfx <masters/sfx> --music <cue=master.wav[:gainDb]> ... [--menu-take <name=take.wav> ...]
        [--announcer <line=line.wav> ...] [--ship-announcer] [--root <repo>]
+       python install.py --ship-announcer [--root <repo>]     (ship the held announcer lines as they are)
 """
 from __future__ import annotations
 
@@ -170,6 +173,62 @@ def ts(v) -> str:
     return json.dumps(v)
 
 
+ANNOUNCER_NOTE = {
+    False: [
+        " *   Empty until those hooks land: the lines wait in `tools/audio/eleven/announcer/` (`install.py --ship-announcer`",
+        " *   lists them here and puts them in `public/`; audio release pass A6).",
+    ],
+    True: [
+        " *   Shipped with the hooks that say them (`install.py --ship-announcer`), behind the release switch",
+        " *   `ANNOUNCER_LIVE` (`announcer.ts`).",
+    ],
+}
+
+
+def announcer_block(announcer: dict) -> list[str]:
+    lines = ["export const ELEVEN_ANNOUNCER: Readonly<Record<string, AnnouncerFile>> = {"]
+    for line, f in announcer.items():
+        lines.append(f"  {line}: {{ src: {ts(f['src'])}, alt: {ts(f['alt'])}, seconds: {f['seconds']}, bytes: {f['bytes']}, text: {ts(f['text'])}, lang: {ts(f['lang'])} }},")
+    return lines + ["};"]
+
+
+def ship_held(root: Path) -> int:
+    """Ships the held announcer lines as they are (A6 → the hooks): moved into public/, listed in the manifest.
+
+    The files keep their bytes and names (their hashes are of their contents), so nothing is encoded again and the
+    masters need not be on disk. Only the manifest's announcer list and its note change.
+    """
+    held = root / "tools" / "audio" / "eleven" / "announcer"
+    out_dir = root / "public" / "audio" / "eleven"
+    index = json.loads((held / "announcer.json").read_text())
+    announcer = {}
+    for line, f in index.items():
+        for key in ("src", "alt"):
+            src = held / f[key]
+            if not src.exists() or src.stat().st_size == 0:
+                raise SystemExit(f"missing held file {src}")
+        announcer[line] = {**f, "src": f"audio/eleven/{f['src']}", "alt": f"audio/eleven/{f['alt']}"}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for f in index.values():
+        for key in ("src", "alt"):
+            (held / f[key]).replace(out_dir / f[key])
+    (held / "announcer.json").unlink()
+    if not any(held.iterdir()):
+        held.rmdir()
+    gen = root / "src" / "audio" / "eleven.gen.ts"
+    text = gen.read_text()
+    start = text.index("export const ELEVEN_ANNOUNCER")
+    end = text.index("};", start) + 2
+    text = text[:start] + "\n".join(announcer_block(announcer)) + text[end:]
+    old_note, new_note = "\n".join(ANNOUNCER_NOTE[False]), "\n".join(ANNOUNCER_NOTE[True])
+    if old_note in text:
+        text = text.replace(old_note, new_note)
+    gen.write_text(text)
+    total = sum(f["bytes"] for f in index.values())
+    print(f"shipped {len(index)} announcer lines ({2 * len(index)} files, Ogg {total / 1024:.0f} KB) into {out_dir}")
+    return 0
+
+
 def write_manifest(path: Path, sheets: dict, entries: dict, music: dict, gains: dict, announcer: dict) -> None:
     lines = [
         "/**",
@@ -184,8 +243,7 @@ def write_manifest(path: Path, sheets: dict, entries: dict, music: dict, gains: 
         " *   `tools/audio/eleven/takes/` until a menu pool plays them (release review F13).",
         " * - `ELEVEN_ANNOUNCER`: the announcer's lines in the owner's voice B (P7), each with its text and language; the audio",
         " *   service plays them on the voice bus (`announce`), where the countdown, the result and the reveal ask for them.",
-        " *   Empty until those hooks land: the lines wait in `tools/audio/eleven/announcer/` (`install.py --ship-announcer`",
-        " *   lists them here and puts them in `public/`; audio release pass A6).",
+        *ANNOUNCER_NOTE[bool(announcer)],
         " */",
         "import type { MusicFile, SfxFileEntry, SfxSheetFile } from './assets.gen';",
         "",
@@ -213,22 +271,23 @@ def write_manifest(path: Path, sheets: dict, entries: dict, music: dict, gains: 
     lines += ["};", "", "export const ELEVEN_MUSIC_GAIN_DB: Readonly<Record<string, number>> = {"]
     for cue, g in gains.items():
         lines.append(f"  {ts(cue)}: {g},")
-    lines += ["};", "", "export const ELEVEN_ANNOUNCER: Readonly<Record<string, AnnouncerFile>> = {"]
-    for line, f in announcer.items():
-        lines.append(f"  {line}: {{ src: {ts(f['src'])}, alt: {ts(f['alt'])}, seconds: {f['seconds']}, bytes: {f['bytes']}, text: {ts(f['text'])}, lang: {ts(f['lang'])} }},")
-    lines += ["};", ""]
+    lines += ["};", "", *announcer_block(announcer), ""]
     path.write_text("\n".join(lines))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sfx", type=Path, required=True, help="masters/sfx (index.json and <id>.<k>.wav)")
+    ap.add_argument("--sfx", type=Path, help="masters/sfx (index.json and <id>.<k>.wav); required unless --ship-announcer is given alone")
     ap.add_argument("--music", nargs="*", default=[], help="cue=path/to/master.wav[:gainDb]")
     ap.add_argument("--menu-take", nargs="*", default=[], help="name=path/to/whole_take.wav (master_music.py --whole)")
     ap.add_argument("--announcer", nargs="*", default=[], help="line=path/to/line.wav (a line.json beside it: seconds, text, lang)")
     ap.add_argument("--ship-announcer", action="store_true", help="ship the announcer lines (public/ and the manifest) once a hook says them")
     ap.add_argument("--root", type=Path, default=ROOT)
     args = ap.parse_args(argv)
+    if args.sfx is None:
+        if args.ship_announcer and not args.announcer and not args.music and not args.menu_take:
+            return ship_held(args.root)
+        ap.error("--sfx is required (only --ship-announcer alone ships the held lines without it)")
     out_dir = args.root / "public" / "audio" / "eleven"
     old = set(p.name for p in out_dir.glob("*")) if out_dir.exists() else set()
     sheets, entries = pack_sfx(args.sfx, out_dir)
