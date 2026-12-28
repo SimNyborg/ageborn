@@ -64,8 +64,12 @@ export function detailCounterClasses(content: Pick<Content, 'units'>, def: AnyCa
   const strongNamed = new Set(namedTroops(content, def, t(def.signature.strongKey), t).map((u) => unitClass(u)));
   // DROP2-FIX (UI review S2-1, S3-1): the Weak row is built from the named counters' classes, so it agrees with the
   // Weak line (the Sapper's "Riveter or Coal Miners" read Weak vs Infantry, never the table's Ranged, which cannot reach
-  // it underground); a class the Strong line names stays out of it
-  return { strong: base.strong.filter((c) => !weakNamed.has(c)), weak: UNIT_CLASSES.filter((c) => weakNamed.has(c) && !strongNamed.has(c)) };
+  // it underground); a class the Strong line names, or one the measured table calls a strength (review round 1, F3:
+  // the Cuirassier's named Hussar is Infantry, which it beats), stays out of it
+  return {
+    strong: base.strong.filter((c) => !weakNamed.has(c)),
+    weak: UNIT_CLASSES.filter((c) => weakNamed.has(c) && !strongNamed.has(c) && !base.strong.includes(c)),
+  };
 }
 
 /** The troops of a card's age (itself and hidden ones aside) that a line of text names, as one or several. */

@@ -275,7 +275,7 @@ part('fx.sig.p.clinkStar', [
 part('fx.sig.p.plate', [{ d: circle(0, 0, 8.6), zone: 'white', line: 1.6, shade: false, light: false }]);
 
 /** A stroked numeral about 7 lu tall (capsule strokes joined at their ends), white, tinted per use. */
-function numeral(pts: readonly number[], w = 0.95): string {
+function numeral(pts: readonly number[], w = 1.1): string {
   const segs: string[] = [];
   for (let i = 0; i + 3 < pts.length; i += 2) segs.push(limb(pts[i] ?? 0, pts[i + 1] ?? 0, w, pts[i + 2] ?? 0, pts[i + 3] ?? 0, w));
   return join(...segs);
@@ -283,9 +283,14 @@ function numeral(pts: readonly number[], w = 0.95): string {
 
 /** DROP2-FIX (art review S3-3): the Rampage pip's stack count, 1 to 3, on a small badge at the plate's corner. */
 export const STACK_DIGITS: readonly string[] = ['fx.sig.p.digit1', 'fx.sig.p.digit2', 'fx.sig.p.digit3'];
+/** Review round 1, F2: the Focus pip counts the stack, 2 to 6 (the cap), so it adds the three numerals past 3. */
+export const FOCUS_DIGITS: readonly string[] = ['fx.sig.p.digit1', 'fx.sig.p.digit2', 'fx.sig.p.digit3', 'fx.sig.p.digit4', 'fx.sig.p.digit5', 'fx.sig.p.digit6'];
 part('fx.sig.p.digit1', [{ d: join(numeral([-1.4, -2.2, 0.2, -3.4, 0.2, 3.4]), numeral([-1.6, 3.4, 2, 3.4])), zone: 'white', line: 0, shade: false, light: false }]);
 part('fx.sig.p.digit2', [{ d: numeral([-1.9, -1.9, -0.9, -3.3, 0.9, -3.3, 1.9, -2, 1.6, -0.5, -1.9, 3.3, 2.1, 3.3]), zone: 'white', line: 0, shade: false, light: false }]);
 part('fx.sig.p.digit3', [{ d: numeral([-1.9, -3.3, 1.8, -3.3, -0.1, -0.4, 1.4, 0.2, 2, 1.6, 1.2, 3.1, -0.4, 3.4, -2, 2.6]), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.digit4', [{ d: numeral([1.2, 3.4, 1.2, -3.4, -2, 1.2, 2.2, 1.2]), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.digit5', [{ d: numeral([1.9, -3.3, -1.5, -3.3, -1.8, -0.3, 0.6, -0.6, 1.9, 0.6, 1.8, 2.4, 0.4, 3.4, -1.9, 2.9]), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.digit6', [{ d: numeral([1.6, -3.3, -0.4, -2.4, -1.8, 0.2, -1.7, 2.4, -0.2, 3.4, 1.4, 2.8, 1.8, 1, 0.6, -0.2, -1.2, 0.2, -1.8, 1.2]), zone: 'white', line: 0, shade: false, light: false }]);
 
 // ---------------------------------------------------------------------------------------------
 // Glyphs: one shape set for the lane (white on the plate) and the manifest icons (white on a team disc)
@@ -462,8 +467,13 @@ export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.shout',
   'fx.sig.p.shieldPip',
   'fx.sig.p.flame',
+  'fx.sig.p.flame2',
+  'fx.sig.p.flame3',
   'fx.sig.p.bit',
   ...STACK_DIGITS,
+  'fx.sig.p.digit4',
+  'fx.sig.p.digit5',
+  'fx.sig.p.digit6',
   'fx.sig.p.mound',
   'fx.sig.p.cracks',
   'fx.sig.p.flare',
@@ -1500,11 +1510,12 @@ class GlyphFx implements CustomFx {
     if (this.badge && this.digit) {
       const u = Math.min(1, Math.max(0, (this.t - 100) / 200));
       const pop = this.out ? k : this.reduce ? 1 : u < 0.6 ? 1.3 * easeOut(u / 0.6) : 1.3 - 0.3 * easeOut((u - 0.6) / 0.4);
-      this.badge.position.set(8 * this.dir, -7.6);
-      this.badge.scale.set(0.62 * pop);
+      // review round 1, N3: 1.6x (an 8 px digit at 844) and up and ahead, clear of the HP bar's icon
+      this.badge.position.set(12 * this.dir, -12);
+      this.badge.scale.set(1.0 * pop);
       this.badge.alpha = a;
-      this.digit.position.set(8 * this.dir, -7.6);
-      this.digit.scale.set(0.82 * pop);
+      this.digit.position.set(12 * this.dir, -12);
+      this.digit.scale.set(1.3 * pop);
       this.digit.alpha = a;
     }
   }
@@ -1560,6 +1571,23 @@ part('fx.sig.p.flame', [
   { d: blob([0.2, -14.2, 2.8, -8.8, 5.2, -3.8, 5.8, 0.4, 3.6, 2.2, -3.6, 2.2, -5.8, 0.2, -5.2, -4, -2.2, -8.2], 0.9), zone: '#34B556', line: 0, shade: false, light: false },
   { d: blob([0.4, -10.4, 2.6, -5.2, 3.8, -0.8, 2.4, 1.4, -2.4, 1.4, -3.6, -1, -1.8, -5.6], 0.9), zone: '#93EE7E', line: 0, shade: false, light: false },
   { d: ellipse(0, -1.2, 2.2, 2.8), zone: '#EEFFD8', line: 0, shade: false, light: false },
+]);
+
+/**
+ * Review round 1, N4: two more tongue shapes, so a burn is a fire and not a row of one drop: a tongue whose tip leans
+ * off-centre with a short side lick, and a tall thin one leaning the other way. Same marsh-green layers as the first.
+ */
+part('fx.sig.p.flame2', [
+  { d: blob([-3, -18, -0.5, -12, 3, -9.5, 5.6, -11.5, 5.4, -6, 7, -1, 5, 3.4, -5, 3.4, -7.2, 0, -6.6, -6, -4.6, -11], 0.9), zone: '#1E4A2A', line: 0, shade: false, light: false },
+  { d: blob([-2.5, -14.8, -0.4, -9.8, 2.5, -7.8, 4.6, -9.4, 4.4, -4.9, 5.7, -0.8, 4.1, 2.8, -4.1, 2.8, -5.9, 0, -5.4, -4.9, -3.8, -9], 0.9), zone: '#34B556', line: 0, shade: false, light: false },
+  { d: blob([-1.7, -9.8, -0.3, -6.4, 1.7, -5, 3.1, -6.2, 3, -3.1, 3.9, -0.3, 2.8, 2.2, -2.8, 2.2, -4, 0.3, -3.7, -3.1, -2.6, -5.9], 0.9), zone: '#93EE7E', line: 0, shade: false, light: false },
+  { d: ellipse(-0.4, -1, 2, 2.6), zone: '#EEFFD8', line: 0, shade: false, light: false },
+]);
+part('fx.sig.p.flame3', [
+  { d: blob([3.4, -20, 3.6, -13, 5.4, -6.6, 6, -1, 4, 3.4, -4.6, 3.4, -6.2, -0.6, -4.6, -6, -1.6, -10, 0.4, -15], 0.9), zone: '#1E4A2A', line: 0, shade: false, light: false },
+  { d: blob([2.8, -16.4, 3, -10.7, 4.4, -5.4, 4.9, -0.8, 3.3, 2.8, -3.8, 2.8, -5.1, -0.5, -3.8, -4.9, -1.3, -8.2, 0.3, -12.3], 0.9), zone: '#34B556', line: 0, shade: false, light: false },
+  { d: blob([1.9, -10.9, 2, -7, 3, -3.4, 3.4, -0.3, 2.2, 2.2, -2.6, 2.2, -3.5, -0.1, -2.6, -3.1, -0.9, -5.3, 0.2, -8.1], 0.9), zone: '#93EE7E', line: 0, shade: false, light: false },
+  { d: ellipse(0.2, -1, 1.9, 2.6), zone: '#EEFFD8', line: 0, shade: false, light: false },
 ]);
 
 /**
@@ -1620,11 +1648,11 @@ part('fx.sig.p.claws', [{ d: join(limb(-6.4, -6, 0.5, -1.6, 6.4, 1.5), limb(-1.6
 // fx.burn (custom: flames licking over the body while it burns, embers and a wisp of smoke; `out: 1` dies down)
 
 /** Where the tongues stand on the body, as shares of its width (x) and height (y, up), and their sizes. */
-const TONGUES: readonly (readonly [x: number, y: number, k: number])[] = [
-  [-0.22, 0.2, 1.0],
-  [0.22, 0.36, 0.85],
-  [-0.04, 0.58, 0.7],
-  [0.3, 0.1, 0.75],
+const TONGUES: readonly (readonly [x: number, y: number, k: number, part: string, lean: number])[] = [
+  [-0.22, 0.2, 1.0, 'fx.sig.p.flame2', -0.12],
+  [0.22, 0.4, 0.8, 'fx.sig.p.flame3', 0.1],
+  [-0.04, 0.62, 0.62, 'fx.sig.p.flame', -0.05],
+  [0.32, 0.08, 0.72, 'fx.sig.p.flame2', 0.16],
 ];
 
 class BurnFx implements CustomFx {
@@ -1632,7 +1660,7 @@ class BurnFx implements CustomFx {
   private outT = -1;
   private emberAcc = 0;
   private smokeAcc = 0;
-  private readonly tongues: { s: Sprite; x: number; y: number; k: number; ph: number; w: number }[] = [];
+  private readonly tongues: { s: Sprite; x: number; y: number; k: number; ph: number; w: number; lean: number }[] = [];
   private readonly glow: Sprite;
   private readonly motes: Motes;
   private readonly lite: boolean;
@@ -1661,10 +1689,12 @@ class BurnFx implements CustomFx {
     ctx.layer.addChild(this.glow);
     const n = this.lite ? 2 : size >= 2 ? 4 : 3;
     for (let i = 0; i < n; i++) {
-      const [sx, sy, k] = TONGUES[i] ?? [0, 0.2, 0.8];
-      const s = ctx.sprite('fx.sig.p.flame');
+      const [sx, sy, k, partId, lean] = TONGUES[i] ?? [0, 0.2, 0.8, 'fx.sig.p.flame', 0];
+      const s = ctx.sprite(partId);
       ctx.layer.addChild(s);
-      this.tongues.push({ s, x: sx * w, y: -sy * this.h, k: k * (1.2 + 0.35 * this.kBody), ph: ctx.rng.next() * Math.PI * 2, w: 9 + ctx.rng.next() * 5 });
+      // staggered heights and a lean of its own per tongue, a little random within it (N4)
+      const kr = 0.9 + 0.2 * ctx.rng.next();
+      this.tongues.push({ s, x: sx * w, y: -sy * this.h, k: k * kr * (1.2 + 0.35 * this.kBody), ph: ctx.rng.next() * Math.PI * 2, w: 9 + ctx.rng.next() * 5, lean: lean + (ctx.rng.next() - 0.5) * 0.08 });
     }
     // `out: 1` (the overlay retires a burn that ran out): the flames start full and die down
     if (flag(o, 'out')) {
@@ -1693,7 +1723,7 @@ class BurnFx implements CustomFx {
       const k = g.k * catchK * (0.82 + 0.16 * amp * f + 0.06 * amp * f2) * (0.55 + 0.45 * fade);
       g.s.position.set(g.x + 0.8 * amp * f2, g.y);
       g.s.scale.set(k * (1 - 0.08 * amp * f), k * (1 + 0.14 * amp * f));
-      g.s.rotation = 0.1 * amp * f2;
+      g.s.rotation = g.lean + 0.1 * amp * f2;
       g.s.alpha = 0.95 * fade;
     }
     this.glow.scale.set((1.5 + 0.12 * amp * Math.sin(ts * 11)) * this.kBody);
@@ -1743,8 +1773,17 @@ export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): Fx
 // ---------------------------------------------------------------------------------------------
 // fx.focus_heat (custom: the drill or beam heating where it bites, hotter with each consecutive hit)
 
+/**
+ * The Focus heats now playing. A new wind-up on the same bite takes over from the last one's residual heat (review
+ * round 1, F2: held for the whole swing interval, the last bite's pip would sit over the new one's numeral).
+ */
+const LIVE_FOCUS = new Set<FocusHeatFx>();
+const SUPERSEDE_MS = 90;
+
 class FocusHeatFx implements CustomFx {
   private t = 0;
+  /** A newer heat on the same bite has taken over: this one cools out in `SUPERSEDE_MS`. */
+  private overT = -1;
   private sparkAcc = 0;
   private hazeAcc = 0;
   private readonly bit: Sprite;
@@ -1752,6 +1791,9 @@ class FocusHeatFx implements CustomFx {
   private readonly disc: Sprite;
   private readonly core: Sprite;
   private readonly ring: Sprite | null;
+  private readonly hand: Sprite;
+  private readonly pip: Sprite;
+  private readonly pipDigit: Sprite;
   private readonly motes: Motes;
   private readonly step: number;
   private readonly heat: number;
@@ -1786,8 +1828,18 @@ class FocusHeatFx implements CustomFx {
     this.core = ctx.sprite('fx.p.flash');
     this.core.tint = mixRgb(tint, WHITE, 0.55);
     this.core.blendMode = 'add';
+    // review round 1, F2: the Driller's tool hand (the bit's collar end) glows with the stack too, a soft warm light
+    // the eye finds on the troop, and a pip over the bite counts the stack (2 to 6) on a plate in the heat's colour,
+    // up at head height, where the front rank of a pile does not cover it (as the Rampage pip does)
+    this.hand = ctx.sprite('fx.p.glow');
+    this.hand.tint = tint;
+    this.pip = ctx.sprite('fx.sig.p.plate');
+    this.pip.tint = mixRgb(0xc8c4bc, tint, 0.35 + 0.65 * Math.min(1, this.heat * 1.4 + 0.3));
+    this.pipDigit = ctx.sprite(FOCUS_DIGITS[this.step - 1] ?? 'fx.sig.p.digit2');
+    this.pipDigit.tint = 0x2e241e;
     // the plain bit and disc under the additive glow and core, so the bite costs one blend switch (G9)
-    ctx.layer.addChild(this.bit, this.disc, this.glow, this.core);
+    ctx.layer.addChild(this.hand, this.bit, this.disc, this.glow, this.core, this.pip, this.pipDigit);
+    LIVE_FOCUS.add(this);
     // from the third hit on, a heat ring shimmers out from the bite on the wind-up
     this.ring = this.step >= 3 && !this.lite ? ctx.sprite('fx.p.ring') : null;
     if (this.ring) {
@@ -1798,27 +1850,60 @@ class FocusHeatFx implements CustomFx {
     this.update(0);
   }
 
+  /** Where the effect is drawn (its root, placed by the battle view), for the hand-over between two heats. */
+  private where(): { x: number; y: number } | null {
+    const r = this.ctx.layer.parent;
+    return r ? { x: r.x, y: r.y } : null;
+  }
+
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
+    if (this.overT < 0) {
+      const me = this.where();
+      if (me) {
+        for (const f of LIVE_FOCUS) {
+          if (f === this || f.overT >= 0 || f.t >= this.t) continue;
+          const at = f.where();
+          if (at && Math.abs(at.x - me.x) < 40 && Math.abs(at.y - me.y) < 40) this.overT = 0;
+        }
+      }
+    } else this.overT += dtMs;
     const u = Math.min(1, this.t / this.dur);
     // builds over the wind-up and peaks at the bite, then the bite's flash cools in 180 ms
     const after = this.t - this.dur;
     const cool = after > 0 ? Math.max(0, 1 - after / 180) : 1;
-    // the bit keeps its heat after the bite and cools slowly (to 65% in 120 ms, then out over 800 ms), so between two
-    // hits of a stack it never goes cold: the next wind-up starts from it and steps it hotter (the Driller swings
-    // every 1.2 s). A stack that breaks lets it cool for good.
-    const residual = after <= 0 ? 1 : after < 120 ? 1 - 0.35 * (after / 120) : Math.max(0, 0.65 * (1 - (after - 120) / 800));
+    // the bit keeps its heat after the bite (to 65% in 120 ms, held for the Driller's whole 1.2 s swing interval, then
+    // out over 400 ms), so between two hits of a stack it never goes cold and the pip stays up: the next wind-up
+    // starts from it and steps it hotter (review round 1, F2). A stack that breaks lets it cool for good.
+    const held = after <= 0 ? 1 : after < 120 ? 1 - 0.35 * (after / 120) : after < 1250 ? 0.65 : Math.max(0, 0.65 * (1 - (after - 1250) / 400));
+    const residual = this.overT < 0 ? held : held * Math.max(0, 1 - this.overT / SUPERSEDE_MS);
     // the heat the earlier hits left shows from the start of the wind-up; it builds to the bite
     const build = 0.6 + 0.4 * u * u;
     const k = (0.95 + 1.1 * this.heat) * build;
     const pulse = this.reduce ? 0 : 0.06 * Math.sin(this.t / 28);
     // the bit pushes into the bite over the wind-up (a short thrust, not with Reduce motion) and grows with the heat
     const thrust = this.reduce || after > 0 ? 0 : -3 * (1 - u * u);
-    const bk = 1.1 + 0.35 * this.heat;
+    // review round 1, F2: about 32 lu at the second hit (1.5x), to about 40 at the cap
+    const bk = 1.45 + 0.4 * this.heat;
     this.bit.position.set(thrust * this.dir, 0);
     this.bit.scale.set(bk * this.dir, bk * (1 + pulse * 0.5));
-    this.bit.alpha = Math.min(1, this.t / 60) * residual;
+    const show = Math.min(1, this.t / 60);
+    this.bit.alpha = show * residual;
+    // the hand's glow at the collar: on through the wind-up, kept between hits with the residual heat
+    this.hand.position.set(-this.dir * 22 * bk + thrust * this.dir, 0);
+    this.hand.scale.set((0.55 + 0.45 * this.heat) * (1 + pulse));
+    this.hand.alpha = (0.55 + 0.35 * this.heat) * show * residual;
+    // the pip pops in with the wind-up (no overshoot with Reduce motion) and stays while the bit is warm
+    const pu = Math.min(1, this.t / 200);
+    const pop = this.reduce ? 1 : pu < 0.6 ? 1.25 * easeOut(pu / 0.6) : 1.25 - 0.25 * easeOut((pu - 0.6) / 0.4);
+    const px = -this.dir * 11 * bk;
+    this.pip.position.set(px, -40);
+    this.pip.scale.set(1.05 * pop);
+    this.pip.alpha = show * Math.min(1, residual / 0.4);
+    this.pipDigit.position.set(px, -40);
+    this.pipDigit.scale.set(1.45 * pop);
+    this.pipDigit.alpha = this.pip.alpha;
     this.glow.position.set(-this.dir * 6 * bk, 0);
     this.glow.scale.set(k * 1.25 * (1 + pulse), k * (1 + pulse));
     this.glow.alpha = (0.6 + 0.4 * this.heat) * cool * build;
@@ -1855,16 +1940,24 @@ class FocusHeatFx implements CustomFx {
     this.motes.update(dtMs);
     if (cool <= 0 && residual <= 0 && this.motes.empty) {
       this.bit.visible = false;
+      this.hand.visible = false;
+      this.pip.visible = false;
+      this.pipDigit.visible = false;
       this.glow.visible = false;
       this.disc.visible = false;
       this.core.visible = false;
       if (this.ring) this.ring.visible = false;
       this.done = true;
+      LIVE_FOCUS.delete(this);
     }
   }
 
   destroy(): void {
+    LIVE_FOCUS.delete(this);
     this.bit.destroy();
+    this.hand.destroy();
+    this.pip.destroy();
+    this.pipDigit.destroy();
     this.glow.destroy();
     this.disc.destroy();
     this.core.destroy();
@@ -1882,6 +1975,9 @@ class FocusHeatFx implements CustomFx {
  */
 const OCHRE_DUST = 0x988a72;
 const OCHRE_SKID = 0x6e5e48;
+/** The landing's puff, paler than the road, and its skid, darker (review round 1, N5). */
+const LAND_DUST = 0xe4d6bc;
+const LAND_SKID = 0x4c3f30;
 
 /**
  * `fx.backstep_dust` `{ dir, size, land }`: the push-off (dust thrown toward the melee foe as the feet kick back, a skid
@@ -1894,12 +1990,14 @@ export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce
   const tag = `${SIG_SIZES[size] ?? 'm'}${land ? '/land' : ''}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`;
   if (land) {
     const sprites: SpriteSpec[] = [
-      { sprite: 'fx.sig.p.skid', life: 420, keys: [{ t: 0, x: 3, y: 1, sx: 0.4, sy: 1.1 * s, a: 0.7 }, { t: 0.3, x: 1, sx: 1.5, sy: 1.1 * s, a: 0.6 }, { t: 1, x: 1, sx: 1.6, sy: 1.1 * s, a: 0 }], tint: OCHRE_SKID },
-      { ...k.ring(1.8 * s, 300, OCHRE_DUST, 0.3) },
+      // review round 1, N5: wider than the feet (the squad's front rank hid a narrow one), a darker skid under a puff
+      // paler than the Gunpowder road, so it reads against the ground on both sides of it
+      { sprite: 'fx.sig.p.skid', life: 460, keys: [{ t: 0, x: 3, y: 1, sx: 0.6, sy: 1.3 * s, a: 0.85 }, { t: 0.3, x: 1, sx: 2.2, sy: 1.3 * s, a: 0.75 }, { t: 1, x: 1, sx: 2.4, sy: 1.3 * s, a: 0 }], tint: LAND_SKID },
+      { ...k.ring(2.6 * s, 320, LAND_DUST, 0.3) },
     ];
     const particles: ParticleSpec[] = [];
     // Lite keeps the skid and the ring; the puff is the full mode's
-    if (!lite) particles.push({ ...k.dust(reduce ? 4 : 6, 0.9 * s), tint: OCHRE_DUST, angle: [-178, -2], speed: [40 * v, 95 * v], drag: 3, gravity: -4, spread: 3, box: [6, 1], life: [320, 520], alpha: [0.85, 0] });
+    if (!lite) particles.push({ ...k.dust(reduce ? 5 : 8, 1.05 * s), tint: LAND_DUST, angle: [-178, -2], speed: [50 * v, 120 * v], drag: 3, gravity: -4, spread: 3, box: [14, 1], life: [340, 560], alpha: [0.9, 0] });
     return { id: `fx.backstep_dust/${tag}`, durationMs: 520, sprites, particles };
   }
   const sprites: SpriteSpec[] = [

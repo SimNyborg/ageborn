@@ -27,6 +27,7 @@
  * drop-1 recipes that read `mat`.
  */
 import type { ArtProvider, DiveShape, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
+import { TICK_MS } from '@/core';
 import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
 import type { ScreenFrame } from './hardlightScreens';
@@ -149,8 +150,9 @@ export interface SignatureTuning {
    * raging troop grows `rampageGrowBp` per stack and on a new one squashes and stretches with an amplitude of
    * `rampagePopBp` over `rampagePopMs`; a tunneler leaves a furrow every `tunnelTrailEveryMs`, sinks over
    * `digFallbackMs` when its view has no `burrow` clip, and is drawn `surfacePushLu` towards the lane while it surfaces
-   * (back on its sim x once it fights); a backstep squad stands in an echelon, `backstepEchelonPct` of its depth offset
-   * in x, at most `backstepSpreadLu`; a spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
+   * (back on its sim x once it fights, and over the warning's last `surfaceReturnMs`); a backstep squad stands in an
+   * echelon, `backstepEchelonPct` of its depth offset in x, at most `backstepSpreadLu`; a spotted shot's dotted arc
+   * fades `spotFadeMs` after the shot lands.
    */
   drop2: {
     tumbleMs: number;
@@ -167,6 +169,7 @@ export interface SignatureTuning {
      * drawn there, clear of the base's art and the fort mount's button.
      */
     surfacePushLu: number;
+    surfaceReturnMs: number;
     /**
      * DROP2-FIX (S3-1): a Backstep squad stands in echelon: each skirmisher is drawn this share (%) of its depth from
      * the squad's middle row ahead (front rows) or behind (back rows) along the lane, at most `backstepSpreadLu`
@@ -212,7 +215,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   warCryEnemyDb: -3,
   clinkSound: 'armour_clink',
   clinkSounds: {},
-  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, backstepEchelonPct: 75, backstepSpreadLu: 18 },
+  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, surfaceReturnMs: 300, backstepEchelonPct: 75, backstepSpreadLu: 18 },
   drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
@@ -947,10 +950,11 @@ export class SignatureOverlay {
    * The formations' staging, after the contact staging each frame (A18.17.5, item 45 4.1; view only): linked members in
    * neighbouring depth rows, a testudo group in its two rows with each legionary's role, and the gather of the closed
    * legionaries toward their group's centre (eased in over the lock's `closeMs`, out over the break's `openMs`).
-   * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row.
+   * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row. `engaged` is the
+   * staging's engaged set (mutual duels and one-sided melee alike, attacker and target both).
    */
-  stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number): void {
-    this.stageSurfacing(duels, gameDt);
+  stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number, engaged?: ReadonlySet<number>): void {
+    this.stageSurfacing(duels, gameDt, engaged);
     this.stageSpreads(gameDt);
     if (this.state.formations.size === 0 && this.gathers.size === 0) {
       this.roles.clear();
@@ -1078,19 +1082,25 @@ export class SignatureOverlay {
   /**
    * DROP2-FIX (art review S2-3): a surfacing tunneler is drawn `surfacePushLu` in front of the gate it comes up at
    * (toward the lane), so it and its cracks stand clear of the base's art and the fort mount's button for the whole
-   * warning. A troop fighting it (a duel of the staging) pulls it back to its sim x, so a blow never lands on air; once
-   * it breaks out it eases back to its sim x. View only: the sim x, the minimap and the power zones keep it.
+   * warning. Any melee on it (review round 1, F1: a surfacing tunneler does not swing, so a troop hitting it is a
+   * one-sided fight, in the staging's `engaged` set but never in a duel) pulls it back to its sim x, so a blow never
+   * lands on air. Over the warning's last `surfaceReturnMs` it eases home too, so it bursts out where it fights (N6).
+   * View only: the sim x, the minimap and the power zones keep it.
    */
-  private stageSurfacing(duels: readonly { a: number; b: number }[], gameDt: number): void {
+  private stageSurfacing(duels: readonly { a: number; b: number }[], gameDt: number, engaged?: ReadonlySet<number>): void {
     if (this.state.tunnels.size === 0 && this.surfaceShift.size === 0) return;
     const push = this.tuning.drop2.surfacePushLu;
     const k = 1 - Math.exp(-Math.max(0, gameDt) / 70);
-    const fought = (id: number): boolean => duels.some((d) => d.a === id || d.b === id);
+    const fought = (id: number): boolean => engaged?.has(id) === true || duels.some((d) => d.a === id || d.b === id);
+    const tick = this.host.tick();
+    const back = Math.max(1, this.tuning.drop2.surfaceReturnMs);
     for (const [id, tn] of this.state.tunnels) {
       if (tn.phase !== 'surfacing') continue;
       const u = this.host.unit(id);
       if (!u || u.dying) continue;
-      const to = fought(id) ? 0 : -facingOf(u.side) * push;
+      const left = (abilityOf(u.def, 'tunnel')?.telegraphMs ?? 1500) - (tick - tn.tick) * TICK_MS;
+      const share = Math.max(0, Math.min(1, left / back));
+      const to = fought(id) ? 0 : -facingOf(u.side) * push * share;
       const cur = this.surfaceShift.get(id);
       // it comes up already there (no glide on the first frame of the warning)
       this.surfaceShift.set(id, cur === undefined ? to : cur + (to - cur) * k);
@@ -1785,7 +1795,7 @@ export class SignatureOverlay {
         if (fresh) {
           if (v.hasPose?.('surface') === true) u.view.play('surface');
           const tele = Math.max(200, (ab?.telegraphMs ?? 1500) - ms);
-          // DROP2-FIX (S2-3): the cracks open where it comes up, in front of the gate (`surfacePushLu`), and stay there
+          // DROP2-FIX (S2-3): the cracks open where it comes up, in front of the gate (`surfacePushLu`), and follow its shift
           const at = u.x - facingOf(u.side) * this.tuning.drop2.surfacePushLu;
           const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: at, y: u.y });
           this.cracks.get(id)?.destroy();
@@ -1838,7 +1848,9 @@ export class SignatureOverlay {
         this.crackAt.delete(id);
         continue;
       }
-      const cx = this.crackAt.get(id) ?? u.drawX;
+      // the cracks stay under the tunneler as it is drawn: home once it fights or the warning ends (round 1, F1, N6)
+      const sh = this.surfaceShift.get(id);
+      const cx = sh !== undefined ? u.x + sh : (this.crackAt.get(id) ?? u.drawX);
       c.root.position.set(cx, u.y);
       c.root.visible = this.host.near(cx);
       c.update(gameDt);

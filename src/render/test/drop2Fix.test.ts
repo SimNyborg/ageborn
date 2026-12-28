@@ -8,8 +8,10 @@ import type { Side, UnitDef, UnitView } from '@/contracts';
 import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
-import { Container } from 'pixi.js';
+import { createArtProvider } from '@/visuals/provider';
+import { Container, Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
+import { stage as stageUnits, type Reach, type StageUnit } from '../contact';
 import { SIGNATURE_DEFAULTS, SignatureOverlay, SignatureState, type SignatureHost, type SigUnit } from '../signatureFeel';
 
 const D2 = contentFor({ signatures: 2 });
@@ -137,15 +139,58 @@ describe('DROP2-FIX: a tunneler surfaces in front of the gate (art review S2-3)'
     o.destroy();
   });
 
-  it('a troop fighting it pulls it back to its sim x, so no blow lands on air', () => {
+  it('a one-sided melee on it (the staging, not a hand-made duel) pulls it back before the blow lands', () => {
+    // review round 1, F1: a surfacing Sapper does not swing, so the Riveter hitting it is never a mutual pair; the
+    // contact staging still marks both engaged, and that set is what pulls it home
     const s = stub();
-    s.units.set(4, unit(4, 1, D2.units['sapper'], 40));
+    s.units.set(4, unit(4, 1, D2.units['sapper'], 56));
     s.units.set(5, unit(5, 0, D2.units['riveter'], 20));
     const { o, state } = overlay(s);
-    state.tunnel(4, 'surfacing', 0);
-    stageFor(o, 100);
+    state.tunnel(4, 'surfacing', 1079);
+    s.setTick(1079);
+    const club: Reach = { tipLu: 64, lungeLu: 13, frontLu: 20, backLu: 18, torsoFrontLu: 15 };
+    const sapper: StageUnit = { id: 4, side: 1, x: 56, air: false, sizeLu: 24, target: null, reach: null, body: null };
+    const riveter: StageUnit = { id: 5, side: 0, x: 20, air: false, sizeLu: 24, target: null, reach: club, body: null };
+    const frame = (ms: number): void => {
+      for (let t = 0; t < ms; t += 20) {
+        const r = stageUnits([riveter, sapper]);
+        o.stage(r.row, r.pairs, 20, r.engaged);
+      }
+    };
+    frame(200);
     expect(o.gatherOf(4)).toBeGreaterThan(40);
-    stageFor(o, 600, [{ a: 5, b: 4 }]);
+    // the Riveter starts its swing at 1099 and hits 8 ticks (400 ms) later
+    s.setTick(1099);
+    riveter.target = 4;
+    const r = stageUnits([riveter, sapper]);
+    expect(r.pairs).toEqual([]);
+    expect(r.engaged.has(4)).toBe(true);
+    // home before the impact tick (frames up to 380 ms of the 400 ms wind-up)
+    frame(380);
+    expect(Math.abs(o.gatherOf(4))).toBeLessThan(0.5);
+    o.update(16);
+    const crack = s.host.layers.ground.children.find((c) => c.label === 'fx.surface_crack');
+    expect(crack?.x).toBeCloseTo(56 + o.gatherOf(4), 5);
+    o.destroy();
+  });
+
+  it('eases home over the last surfaceReturnMs of the warning, so it bursts out where it will fight', () => {
+    const s = stub();
+    s.units.set(4, unit(4, 1, D2.units['sapper'], 40));
+    const { o, state } = overlay(s);
+    state.tunnel(4, 'surfacing', 0);
+    const tele = D2.units['sapper']?.abilities.find((a) => a.kind === 'tunnel');
+    const ms = tele && 'telegraphMs' in tele ? (tele.telegraphMs as number) : 1500;
+    const push = SIGNATURE_DEFAULTS.drop2.surfacePushLu;
+    s.setTick(Math.floor((ms - 600) / 50));
+    stageFor(o, 200);
+    expect(o.gatherOf(4)).toBeCloseTo(push, 3);
+    s.setTick(Math.floor((ms - 150) / 50));
+    stageFor(o, 300);
+    expect(o.gatherOf(4)).toBeGreaterThan(push * 0.3);
+    expect(o.gatherOf(4)).toBeLessThan(push * 0.7);
+    s.setTick(Math.ceil(ms / 50));
+    stageFor(o, 400);
     expect(Math.abs(o.gatherOf(4))).toBeLessThan(0.5);
   });
 });
@@ -175,5 +220,50 @@ describe('DROP2-FIX: a Rampage stack pulses (art review S3-3)', () => {
     o.update(50);
     expect(u.view.root.scale.y).toBeCloseTo(u.view.root.scale.x, 5);
     o.destroy();
+  });
+});
+
+describe('DROP2-FIX round 1: the Focus heat reads between hits (review F2)', () => {
+  const art = createArtProvider({ warn: () => {}, dpr: 1 });
+  const shown = (c: Container): number => {
+    let n = 0;
+    for (const ch of c.children) {
+      if (ch instanceof Sprite) n += ch.visible && ch.alpha > 0.05 ? 1 : 0;
+      else if (ch instanceof Container) n += shown(ch);
+    }
+    return n;
+  };
+
+  it('keeps the bit, the hand glow and the stack pip up for the whole swing interval after a bite', () => {
+    const e = art.createEffect('fx.focus_heat', { step: 3, dir: 1, durationMs: 400 });
+    e.playAt({ x: 100, y: -30 }, { step: 3, dir: 1, durationMs: 400 });
+    for (let t = 0; t < 400 + 1100; t += 20) e.update(20);
+    // 1.1 s after the bite (the Driller swings every 1.2 s): still drawn
+    expect(e.done).toBe(false);
+    expect(shown(e.root)).toBeGreaterThanOrEqual(3);
+    for (let t = 0; t < 2000 && !e.done; t += 20) e.update(20);
+    expect(e.done).toBe(true);
+    e.destroy();
+  });
+
+  it('a new wind-up on the same bite takes over: the last heat cools out at once', () => {
+    const a = art.createEffect('fx.focus_heat', { step: 2, dir: 1, durationMs: 400 });
+    a.playAt({ x: 100, y: -30 }, { step: 2, dir: 1, durationMs: 400 });
+    for (let t = 0; t < 800; t += 20) a.update(20);
+    expect(shown(a.root)).toBeGreaterThan(0);
+    const b = art.createEffect('fx.focus_heat', { step: 3, dir: 1, durationMs: 400 });
+    b.playAt({ x: 102, y: -30 }, { step: 3, dir: 1, durationMs: 400 });
+    // a far heat (another Driller's) is left alone
+    const c = art.createEffect('fx.focus_heat', { step: 2, dir: 1, durationMs: 400 });
+    c.playAt({ x: 600, y: -30 }, { step: 2, dir: 1, durationMs: 400 });
+    for (let t = 0; t < 200; t += 20) {
+      b.update(20);
+      c.update(20);
+      a.update(20);
+    }
+    expect(shown(a.root)).toBe(0);
+    expect(shown(b.root)).toBeGreaterThan(0);
+    expect(shown(c.root)).toBeGreaterThan(0);
+    for (const e of [a, b, c]) e.destroy();
   });
 });

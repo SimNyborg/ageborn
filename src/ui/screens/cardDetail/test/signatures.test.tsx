@@ -95,12 +95,36 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
       for (const c of rows.strong) expect(weakNamed, `${id} strong ${c}`).not.toContain(c);
       for (const c of rows.weak) expect(strongNamed, `${id} weak ${c}`).not.toContain(c);
       // only those go from the Strong row; the Weak row is the named counters' classes (DROP2-FIX, UI review S2-1),
-      // in the class order, so it never names a class the Weak line does not back
+      // in the class order, so it never names a class the Weak line does not back, nor one the measured table calls a
+      // strength (review round 1, F3)
       expect(rows.strong, id).toEqual(base.strong.filter((c) => !weakNamed.includes(c)));
-      expect(rows.weak, id).toEqual(UNIT_CLASSES.filter((c) => weakNamed.includes(c) && !strongNamed.includes(c)));
+      expect(rows.weak, id).toEqual(UNIT_CLASSES.filter((c) => weakNamed.includes(c) && !strongNamed.includes(c) && !base.strong.includes(c)));
       if (rows.strong.length !== base.strong.length || rows.weak.join() !== base.weak.join()) changed += 1;
     }
     expect(changed).toBeGreaterThan(10);
+  });
+
+  it('never shows a Weak class the measured counter table calls a strength, on any signature card of drops 1 and 2', () => {
+    // review round 1, F3: one named troop (the Cuirassier's Hussar is Infantry) must not turn a class the card beats
+    // into "Weak vs"; the cards that end with no Weak row at all are pinned, so a content change shows up here
+    const sig2 = contentFor({ signatures: 2 });
+    const noWeak: string[] = [];
+    for (const id of sig2.order.units) {
+      const def = sig2.units[id]!;
+      if (!def.signature) continue;
+      const strong = counterClasses(sig2, def).strong;
+      const rows = detailCounterClasses(sig2, def, t);
+      for (const c of rows.weak) expect(strong, `${id} weak ${c}`).not.toContain(c);
+      if (rows.weak.length === 0) noWeak.push(id);
+    }
+    expect(detailCounterClasses(sig2, sig2.units['cuirassier']!, t).weak).not.toContain('infantry');
+    expect(detailCounterClasses(sig2, sig2.units['sapper']!, t).weak).toEqual(['infantry']);
+    expect(noWeak.sort()).toMatchInlineSnapshot(`
+      [
+        "boulder_hurler",
+        "siege_belfry",
+      ]
+    `);
   });
 
   it('reads the Strong line by its names, plurals too, and never part of a word', () => {
