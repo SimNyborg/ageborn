@@ -727,7 +727,7 @@ button.cos-mock__deco.is-picked {
   .cust-seg-panel .cos-card__window {
     aspect-ratio: 9 / 5;
   }
-  .cust-seg-panel .cos-tile--backdrop .cos-card__window {
+  .cust-seg-panel :is(.cos-tile--backdrop, .cos-tile.cos-tile--scene) .cos-card__window {
     aspect-ratio: 11 / 5;
   }
   .cust-seg-panel .cos-card__foot {
@@ -1006,10 +1006,13 @@ button.cos-mock__deco.is-picked {
   width: 100%;
   height: 100%;
 }
-.cos-tile--backdrop .cos-card__window {
+/* Every tile of a backdrops row shares one wide window: the classic and free scenes (plain cards), the scene items
+   (rated cards) and the skies. A scene item in the generic 4:3 or 3:2 window stood taller than the classic beside
+   it, and on a 390 px phone its row ran under the tab bar in WebKit (R6 CI). */
+:is(.cos-tile--backdrop, .cos-tile.cos-tile--scene) .cos-card__window {
   aspect-ratio: 16 / 9;
 }
-.cos-tile--backdrop .cos-tile__art {
+:is(.cos-tile--backdrop, .cos-tile.cos-tile--scene) .cos-tile__art {
   width: 100%;
   height: 100%;
 }
@@ -1233,7 +1236,7 @@ button.cos-mock__deco.is-picked {
     margin: 4px 4px 0;
     aspect-ratio: 3 / 2;
   }
-  .cos-tile--backdrop .cos-card__window {
+  :is(.cos-tile--backdrop, .cos-tile.cos-tile--scene) .cos-card__window {
     aspect-ratio: 16 / 9;
   }
   .cos-card .cos-tile__name {
