@@ -504,8 +504,8 @@ test.describe("item 55: Home's tabs stay clear of the mode button on notched pho
  */
 test.describe('item 55: the selected tab scrolls clear of the strip edges', () => {
   const CASES = [
-    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End'] },
-    { screen: 'customize-backdrops', strip: '.ui-tabs--age', keys: ['End', 'ArrowLeft'] },
+    { screen: 'customize-backdrops', strip: '[data-testid="cust-seg-battlefield"]', keys: ['End'] },
+    { screen: 'customize-backdrops', strip: '[data-testid="cust-seg-battlefield"]', keys: ['End', 'ArrowLeft'] },
     { screen: 'customize-emotes', strip: '.ui-tabs--folder', keys: [] },
   ] as const;
   for (const inset of [0, 47]) {
