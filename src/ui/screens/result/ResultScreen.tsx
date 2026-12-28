@@ -1073,9 +1073,10 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   function nextBattle() {
     const req = info.request;
+    // No request (a replay or a dev route): Home, where Battle starts the selected mode. Mode select is
+    // the Skirmish setup alone since item 61, so it is not "the next battle".
     if (!req) {
       router.reset({ id: 'home' });
-      router.go({ id: 'modeSelect' });
       return;
     }
     // A ranked Ladder match goes back into the search, like a real online game (owner decision

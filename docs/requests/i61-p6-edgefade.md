@@ -1,3 +1,5 @@
+**Done (ITEM61-WRAP, 2026-12-28):** `useStripFade` is exported from `components/Tabs.tsx` and used by `Tabs` and General's part strip (the local copy is gone); `Button` has `stacked` (`.ui-btn--stack` in `theme.css`), used by Shuffle and Undo with the same size as before.
+
 # Request: share General's edge-fading strip and a stacked small button (from I61-P6)
 
 - **From:** I61-P6 (Customize in four groups), reviewer round 1 nits 7 and 11.

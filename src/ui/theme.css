@@ -1265,6 +1265,20 @@
   padding: 0 var(--ui-s3);
   border-radius: var(--ui-r-sm);
 }
+/* stacked: icon over a 12 px word, 54 px tall and at least 52 wide (request i61-p6-edgefade; General's Shuffle and Undo) */
+.ui-btn.ui-btn--stack {
+  /* through the variables: the base rule's min-width (var(--minw)) outranks a plain min-width */
+  --h: 54px;
+  --minw: 52px;
+  --lip: 3px;
+}
+.ui-btn.ui-btn--stack .ui-btn__face {
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+  border-radius: 14px;
+}
 .ui-btn--icon {
   --h: var(--ui-btn-icon-hit);
   --lip: 3px;

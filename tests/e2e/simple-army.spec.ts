@@ -7,8 +7,8 @@
  * Caps, from the plan's targets (Step 0 corrections applied):
  * - Army returning (a mid save): at most 14 in all, its header (age stepper, decks, Undo, Auto-fill, More) at most 8;
  * - Army on first open (before onboarding is done): at most 5, the tabs;
- * - Card detail at rest: at most 4 on a phone (Back, More stats, Upgrade, and Craft copy while copies are short); the
- *   desktop also shows the card's skin options beside the stage, so at most 6 there;
+ * - Card detail at rest: at most 4 (Back, More stats, Upgrade, and Craft copy while copies are short); the desktop's
+ *   skin options beside the stage are tiles (`data-tile`, request item61-p4-skin-options-tile), so 4 there too;
  * - a card not found yet: at most 3;
  * - the Card Album: at most 6 (tabs Cards / Skins / Feats, the age picker, Filters, Back).
  */
@@ -60,11 +60,11 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByTestId('wp-board')).toBeVisible();
     });
 
-    test('Card detail: at most 4 chrome controls at rest on a phone, a card not found yet at most 3', async ({ page }) => {
+    test('Card detail: at most 4 chrome controls at rest, a card not found yet at most 3', async ({ page }) => {
       for (const card of ['card-bonker', 'card-meteor_shower', 'card-pikeman']) {
         await open(page, vp, `${card}/mid`);
         const all = await controlsOf(page);
-        expect(all.chrome, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(vp.phone ? 4 : 6);
+        expect(all.chrome, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(4);
         await expect(page.getByTestId('card-odds')).toHaveCount(0);
       }
       await open(page, vp, 'card-unowned/mid');

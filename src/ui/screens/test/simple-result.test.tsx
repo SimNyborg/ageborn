@@ -110,6 +110,12 @@ describe('the Result screen (item 61 P3b)', () => {
     expect(m.q('[data-testid="result-home"]')!.getAttribute('data-primary')).toBe('');
   });
 
+  it('Next battle on a Result without a match request goes Home, not to the Skirmish setup (i61-p2-result-next)', () => {
+    m = mount({ state: 'mid', routes: at({ ...fixtureResult(content, 'loss'), request: null }) });
+    m.click('[data-testid="result-next"]');
+    expect(m.router.stack.value.map((e) => e.route.id)).toEqual(['home']);
+  });
+
   it('the wrap and break cards: Home first, Next battle in the bar, no Watch replay', () => {
     for (const card of [{ kind: 'wrap' as const, wins: 3, losses: 1, newCards: 2, chargesOut: true }, { kind: 'break' as const }]) {
       m = mount({ state: 'mid', routes: at({ ...fixtureResult(content, 'win'), card }) });
