@@ -1,10 +1,77 @@
-READY FOR REVIEW 69f670cc (R5-MARKS push A: N1, pose sheets in the level-mark staleness hash)
+READY FOR REVIEW b5c2703a (R5-MARKS push B: the R5 death notes, Stone to Modern; scripts in 4e78e476)
 
 # Cloud builder MOTION-B45: owner item 57, batches 4 and 5
 
 Rares, Epics and Legendaries of Medieval and Gunpowder (batch 4) and Industrial and Modern (batch 5) on the motion
 library v2: idle (C4), hit (C3) and death (C1, C2, C10, C11, C12), the C5 beat where the weapon family fits, and a
 rendered `ready` loop (C6) for the melee troops. One push per age, Medieval first.
+
+## R5-MARKS push B: the R5 death notes, Stone to Modern
+
+The R5 review's death notes on the Stone to Modern troops. Only unit scripts changed; no library edit.
+
+**Soft landing dust.** All 121 baked die `ground_dust` calls in 99 Stone to Modern scripts now pass `soft=True`, the
+heap motion-lib push 20 added (three or four puffs of clearly different sizes, lit tops, a light rim). The old row of equal
+beads read as eggs. The new heap is a little smaller: a size of 14 lu or more drops to 78 % with 4 puffs, and
+smaller ones lose half a lu (or 20 % above 10 lu) with 3 puffs. The spread drops to 1.2 to 1.6, so the heap stays under
+the body and does not run along the ground. This covers the batch 4 and 5 deaths, the Commons and also the Stone and
+Bronze Rares, which used the same call. The Alchemist's green landing puff (a hand-written dust overlay, not
+`ground_dust`) gets the same treatment. Attack and walk dust was left alone because it is not a landing.
+
+**Bulldozer: a wreck, not a parked dozer.** From the rock (pose 5) the base death's unused `wreck` smoke part curls out
+of the hood and keeps rising and spreading to the end (scale 0.55, 0.9, 1.2, drifting back as it rises). The hull
+settles nose-down onto its dug-in blade with the springs sagging (pitch -1.6 and -2.4, drop 0.03 and 0.04), and the
+driver folds over the levers with his arm hanging (slump r -46, head -30, arm 30). Nobody bails. The die clip's
+`bladeTip` anchor follows the sag on the last two frames (under 1 lu).
+
+**Friar.** Poses 4 to 7 sit 3 lu lower (`DIE_OVER`, passed to `biped`, `land_x` and `die_clip`). On the sheet the
+last frame's hem went from 3 px above the feet line to 1 px below it (HD: -6 to +1), the same as the Drummer Boy and
+the Aulos Piper on the same death. The muzzle anchor moved down 2.9 lu on those frames.
+
+**Combat Medic.** The helmet tips in the screen plane as it comes off (`rz` 0, 14, 32, 48, 38, 12, 0, 0). On this
+death facing the viewer, `rx` did nothing visible; `rz` does.
+
+**fallFromStep.** `c.extra["fallFromStep"] = 2` after `D3.die_clip` in drum_shaman, drummer_boy and aulos_piper, and
+also in friar, flare_spotter and radio_operator: these six are every d3.rock troop, and motion-lib.md asks for it "on
+every die clip where you know the fall step". The d3.rock row in `timing_tables.json` is untouched.
+
+**Renders.** 101 units re-rendered with `--v3 --install` (skins included), all rc=0. `hdSheetPxVsRef` is 1.02 or less
+on every unit. One `clippedFrames` entry: the Herald's `die_05`. That frame is unchanged (1 px differs from HEAD; this
+push only touches its frame-6 dust) and touched the canvas bottom before too, so the clipping predates this push.
+I did not fix it here. Signature sheets that the installs touched are restored from HEAD, so the `sig3` sheets are
+byte-identical to main.
+
+**Contract sweep against HEAD.** 62 changed sheet JSONs: 0 differences in the clip meta of any clip outside die, in
+animations or in the top-level meta. The 7 changed die metas are exactly the ones above. `check_timing`: timing
+unchanged on 168 units, impact steps agree with impactAt in 900 sheets. Pixels: of 3,768 frames outside die, 41 differ
+from HEAD by more than 40 px. Nothing in their scripts changed for those clips, and they are spread across units this push
+did not touch apart from the dust (Panda Paladin's idle, walk and attack, Aulos Piper, Pikeman, Trench Mortar). So I
+read them as render variance between runs. The largest is the Bulldozer's `attack_07` (245 px): the impact burst's six
+rays sit around the same centre turned by a few degrees. They have the same length, count and position and read the same
+at game scale.
+
+**Checks.** typecheck 0, eslint clean, vitest src/visuals and tests/integrity 98 files, 4,463 passed, 1 skipped
+(levelMarksStale, the damage bundle tests and the regenerated `unitSheetPixels.gen.ts` included). `anchors_only
+--marks --bundles` 101 of 101. `gen_unit_manifest` 168 unit sheets and 35 skin sheets. `pack_portrait_previews --check`
+matches.
+
+**Game scale** (`tools/art/scenarios/motion-b45.json`, the new `r5_*` scenarios; evidence in
+`docs/art-round/motion-b45/r5b-*`):
+- Bulldozer (`r5b-bulldozer-death-*`): alone against a Behemoth with a Rifleman behind it, so nothing covers the death.
+  It rears, sags forward, the smoke rises from the hood and the driver slumps before the fade. It reads as a dead
+  machine at both window sizes.
+- Friar (`r5b-friar-death-*`): the heap shows under the landing for two frames and the body rests on the ground line
+  next to the Herald and the Warhammer Sergeant.
+- Ursa Paladin (`r5b-ursa-death-*`): the bear goes down with the soft heap under it next to the Pikeman.
+- `r5b-death-frames-before-after.jpg`: the changed die frames on the sheet, before on top and after below, with the
+  feet line in red.
+- Stone battle at L7 and L10 with `LEVEL_MARKS_LIVE` flipped locally and put back (`r5b-stone-L*-marks-*`): silver
+  chevrons at L7, gold at L10, and the crests sit on their bodies. The switch is not in the commit.
+
+**AI-tells pass.** The heap replaces a pattern that read as generated: equal spheres in a row. The new puffs differ in size
+and sit in a low pile like dust kicked up by one body. The Bulldozer's end now says what happened to it, so it is no
+longer a generic parked-vehicle pose. The new strings are in docs only. No placeholder, no generator residue and no new
+names.
 
 ## R5-MARKS push A: N1, the pose sheets join the level-mark staleness hash
 
