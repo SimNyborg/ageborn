@@ -1010,7 +1010,7 @@
   },
   "coehorn_crew_attack_07": {
    "frame": {
-    "x": 871,
+    "x": 869,
     "y": 122,
     "w": 111,
     "h": 92
@@ -1058,7 +1058,7 @@
   },
   "coehorn_crew_attack_08": {
    "frame": {
-    "x": 986,
+    "x": 984,
     "y": 122,
     "w": 102,
     "h": 92
@@ -1106,7 +1106,7 @@
   },
   "coehorn_crew_attack_09": {
    "frame": {
-    "x": 1092,
+    "x": 1090,
     "y": 122,
     "w": 97,
     "h": 92
@@ -1636,15 +1636,15 @@
    "frame": {
     "x": 753,
     "y": 122,
-    "w": 114,
+    "w": 112,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
+    "x": 191,
     "y": 146,
-    "w": 114,
+    "w": 112,
     "h": 97
    },
    "sourceSize": {

@@ -2440,6 +2440,7 @@
       }
      ],
      "hideUnitAtMs": 984,
+     "fallFromStep": 2,
      "anchorsLu": {
       "binoculars": [
        [

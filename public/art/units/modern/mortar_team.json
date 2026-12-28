@@ -266,7 +266,7 @@
   },
   "mortar_team_idle_05_team": {
    "frame": {
-    "x": 758,
+    "x": 757,
     "y": 124,
     "w": 86,
     "h": 102
@@ -1588,15 +1588,15 @@
    "frame": {
     "x": 650,
     "y": 124,
-    "w": 104,
+    "w": 103,
     "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
+    "x": 200,
     "y": 141,
-    "w": 104,
+    "w": 103,
     "h": 102
    },
    "sourceSize": {
