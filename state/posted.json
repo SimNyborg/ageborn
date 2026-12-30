@@ -1241,6 +1241,21 @@
    "hook_type": "dilemma",
    "experiment": "batch2-variety",
    "arm": "devlog"
+  },
+  {
+   "id": "18111403466343345",
+   "permalink": "https://www.instagram.com/reel/Dhkjt3SBxRA/",
+   "timestamp": "2026-12-30T11:35:51+0000",
+   "name": "dv46-swords-vs-guns",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2",
+   "trial": false,
+   "length_s": 19.7,
+   "format": "devlog",
+   "hook_type": "how-many",
+   "experiment": "batch2-variety",
+   "arm": "devlog"
   }
  ]
 }
