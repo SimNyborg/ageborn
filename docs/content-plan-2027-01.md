@@ -1,4 +1,4 @@
-# Content plan: batch 3, 11-24 Jan 2027 (planned 2026-12-27, produce from 2027-01-06)
+# Content plan: batch 3, 13-26 Jan 2027 (shifted two days on 12-30; the day names in the table move with it, keep the strongest big-vs-group fights on the weekends 16-17 and 23-24 Jan) (planned 2026-12-27, produce from 2027-01-06)
 
 Owner request 2026-12-27: analyse which content performs best and plan the next videos with similar content,
 following docs/anti-slop.md.

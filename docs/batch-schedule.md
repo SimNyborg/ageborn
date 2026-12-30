@@ -44,8 +44,8 @@ state/posted.json shows the item already went out.
 | 2026-12-25 21:56 (wake arrived 2 h late) | dv41-eight-giants-for-christmas |  |
 | 2026-12-26 12:34 | dv42-hoplites-vs-golem | story-dv42 |
 | 2026-12-27 19:52 | dv43-crab-or-androids |  |
-| 2026-12-28 12:34 | dv44-one-archer-eight-ages |  |
-| 2026-12-29 19:52 | dv45-rhino-or-shields |  |
+| 2026-12-28 12:34 (missed: session down; moved to 2027-01-12 19:52) | dv44-one-archer-eight-ages |  |
+| 2026-12-29 19:52 (missed: session down; moved to 2027-01-11 12:34) | dv45-rhino-or-shields |  |
 | 2026-12-30 12:34 | dv46-swords-vs-guns | story-dv46 |
 | 2026-12-31 19:52 | dv47-golem-or-throwers |  |
 | 2027-01-01 12:34 | dv48-eleven-riveters | story-dv48 |
@@ -58,3 +58,5 @@ state/posted.json shows the item already went out.
 | 2027-01-08 19:52 | dv55-sword-or-archers |  |
 | 2027-01-09 12:34 | dv56-swords-vs-tank | story-dv56 |
 | 2027-01-10 19:52 | dv57-nine-vs-titan | story-dv57 |
+| 2027-01-11 12:34 | dv45-rhino-or-shields (moved) |  |
+| 2027-01-12 19:52 | dv44-one-archer-eight-ages (moved; last batch-2 slot) |  |
