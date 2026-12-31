@@ -1266,6 +1266,21 @@
    "pillar": "devlog",
    "hook": "batch2 story",
    "trial": false
+  },
+  {
+   "id": "18114173450630019",
+   "permalink": "https://www.instagram.com/reel/Dhn6oXePC39/",
+   "timestamp": "2026-12-31T18:54:08+0000",
+   "name": "dv47-golem-or-throwers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2",
+   "trial": false,
+   "length_s": 22.9,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "batch2-variety",
+   "arm": "devlog"
   }
  ]
 }

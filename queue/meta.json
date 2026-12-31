@@ -20,13 +20,6 @@
     "experiment": "batch2-variety",
     "arm": "devlog"
   },
-  "dv47-golem-or-throwers": {
-    "length_s": 22.9,
-    "format": "devlog",
-    "hook_type": "dilemma",
-    "experiment": "batch2-variety",
-    "arm": "devlog"
-  },
   "dv48-eleven-riveters": {
     "length_s": 21.7,
     "format": "devlog",
