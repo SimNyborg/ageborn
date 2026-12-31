@@ -397,3 +397,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-30 12:35: DV46 and story-dv46 posted.
 - 2026-12-30 evening: DV46 (second labeled Reel, Wed) 107 at 9 h with 55 % skip, a normal weekday start. So the AI label is not what sank DV43 (29, 81 % skip); DV43 itself started weak. Followers 163, no new comments. No plan change.
 - 2026-12-31: daily run (batch 2 active: no new content). Token OK.
+- 2026-12-31 19:53: DV47 posted.
