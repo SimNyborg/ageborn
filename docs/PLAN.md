@@ -396,3 +396,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-30: the session was down from 12-28 12:34 to 12-30 07:50 (no wakes were delivered). DV44 and DV45 missed their slots and two evening statuses were skipped. Kept one Reel a day: DV45 moved to 01-11, DV44 to 01-12; batch 3 shifts to 13-26 Jan. Token OK, followers 163.
 - 2026-12-30 12:35: DV46 and story-dv46 posted.
 - 2026-12-30 evening: DV46 (second labeled Reel, Wed) 107 at 9 h with 55 % skip, a normal weekday start. So the AI label is not what sank DV43 (29, 81 % skip); DV43 itself started weak. Followers 163, no new comments. No plan change.
+- 2026-12-31: daily run (batch 2 active: no new content). Token OK.
