@@ -8209,3 +8209,10 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
+
+- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button and the clock in a Quick Battle and in Ranked from 667x375 to 1440x900 with the longest age names. At 667x375 it covers 4 px of the foe's marker for its 2.6 s.
+- `simple-hud.spec.ts` measures both kinds of battle at seven sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule.
+- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
