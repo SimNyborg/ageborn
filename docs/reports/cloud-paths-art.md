@@ -59,3 +59,5 @@ the weekly usage limit on 2026-12-28 and resumed on 2027-01-01 (first push then:
 
 - The wall run is fixed in lu (78 behind the gate to 20 past it), fitted to the eight bases' shared foot. If a base
   skin has a very different foot, a per-base run could come from the base sheet's metadata later (mint-art's files).
+
+READY FOR REVIEW 4ba3b36
