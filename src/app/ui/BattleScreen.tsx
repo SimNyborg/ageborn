@@ -153,6 +153,7 @@ export function BattleScreen(p: {
             b.director.dismissHint();
             b.dismissCaption();
           }}
+          onFollow={(id) => b.director.follow(id)}
           subject={prompt && b.captions.caption && prompt.id === `hint.${b.captions.caption.id}` ? (b.captions.caption.subject ?? null) : null}
         />
       )}

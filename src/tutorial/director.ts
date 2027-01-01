@@ -55,7 +55,12 @@ interface BeatRun {
    */
   triggeredAt: number;
   shownAt: number;
+  /** The player followed the beat's ring to its last step (the Economy beat: the ring is on the pick; `follow`). */
+  followed?: boolean;
 }
+
+/** The prompt id of a beat whose player reached its pick step (`follow`): its own line, voiced once. */
+export const PICK_STEP_SUFFIX = '.pick';
 
 export class TutorialDirector {
   readonly side: Side;
@@ -135,6 +140,17 @@ export class TutorialDirector {
     return () => this.listeners.delete(cb);
   }
 
+  /**
+   * The player followed the beat on screen to its pick step (the UI reports it: the Economy beat's ring moved onto the
+   * income pick). From then the beat keeps its own `timeoutTicks` instead of letting go after `poorTicks`, and shows
+   * its pick line (R6 leftovers review, findings 2 and 3). `id` is the prompt's id, with or without the pick suffix.
+   */
+  follow(id: string): void {
+    const base = id.endsWith(PICK_STEP_SUFFIX) ? id.slice(0, -PICK_STEP_SUFFIX.length) : id;
+    const r = this.runs.find((x) => x.status === 'shown' && x.beat.id === base);
+    if (r) r.followed = true;
+  }
+
   /** The player dismissed the prompt (tap on the bubble). Beats stay active until done. */
   dismissHint(): void {
     if (this.promptValue?.kind === 'hint') this.setPrompt(null);
@@ -192,8 +208,11 @@ export class TutorialDirector {
     }
     if (visible) {
       const b = visible.beat;
-      if (this.promptValue?.id !== b.id) {
-        this.setPrompt({ id: b.id, textKey: b.textKey!, target: b.target, hand: b.hand ?? null, kind: 'beat', sinceTick: visible.shownAt });
+      // the Economy beat's second step has its own words (R6 leftovers review, finding 3)
+      const pickKey = visible.followed && b.trigger.k === 'treasuryAffordable' ? b.trigger.pickTextKey : undefined;
+      const id = pickKey ? `${b.id}${PICK_STEP_SUFFIX}` : b.id;
+      if (this.promptValue?.id !== id) {
+        this.setPrompt({ id, textKey: pickKey ?? b.textKey!, target: b.target, hand: b.hand ?? null, kind: 'beat', sinceTick: visible.shownAt });
       }
       this.hints?.update(i, true);
       return;
@@ -231,7 +250,7 @@ export class TutorialDirector {
     if (this.done(r, i)) this.finish(r, 'beatDone', tick);
     else if (b.timeoutTicks !== undefined && tick - r.shownAt >= b.timeoutTicks) this.finish(r, 'beatTimeout', tick);
     // the Economy beat shown to a player who cannot pay yet lets go sooner (R7 flows review, finding 2)
-    else if (b.trigger.k === 'treasuryAffordable' && b.trigger.poorTicks !== undefined && tick - r.shownAt >= b.trigger.poorTicks && !this.incomeAffordable(i))
+    else if (b.trigger.k === 'treasuryAffordable' && b.trigger.poorTicks !== undefined && !r.followed && tick - r.shownAt >= b.trigger.poorTicks && !this.incomeAffordable(i))
       this.finish(r, 'beatTimeout', tick);
   }
 

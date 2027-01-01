@@ -149,4 +149,31 @@ close-ups), m2.scroll at 844x390 before and after, the Economy beat's three step
 Items 1-3 and 5-8 are ready for review. Item 4a follows in a later push once SHORT-PHONES has merged (I watch the
 feedback file for it).
 
-READY FOR REVIEW a3b69e14
+READY FOR REVIEW a3b69e14 (push 1)
+
+## Push 2: the review's findings (docs/reviews/r6-leftovers-r1.md, feedback round 1)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A card hint points into the Council sheet when the sheet covers the tray | The bubble holds a prompt with a `card*` target while `hud-council-sheet` is open: no bubble, ring or hand. It shows again when the sheet closes, if the prompt is still current. The director never learns about the sheet, so a hint whose 4 s run out while the sheet is open is dropped, not held longer. `tutorial-hand.spec.ts` now asserts that no card prompt shows over the open sheet. |
+| 2 | The Economy beat lets go just before a follower can pay | The bubble reports the pick step (the ring on the Economy pick) through a new `onFollow` prop, which calls the director's new `follow`. `poorTicks` then no longer applies, and the beat ends on research or at its own 30 s. This is a one-line change in `BattleScreen.tsx` outside "the Escape key only": it passes the callback, next to `onDismiss`. |
+| 3 | The second step has its own words | New line `tutorial.m2.treasuryPick`: "Granary: tap it when you can pay." It follows the copy guide's keyword-then-colon shape. The key lives on the trigger (`pickTextKey`). Once followed, the prompt's id becomes `m2.treasury.pick`, so the narrator voices it once. The line is in `lines.json` and was rendered with the same Kokoro recipe (2.41 s, -16.4 LUFS, TP -1.5 dBFS). I could not listen to it here. |
+| 4 | Hand and tail at a bottom-corner target | A hand that would hang more than 10 px off the bottom edge at the low point of its tap now comes in from above, pointing down, still to the right of the fingertip (`handRect(..., down)`, `ab-hand--down`, keyframes `ab-tap-down`). Its sweep is taken into account. The bubble's tail points at the ring's centre (as before, clamped to the bubble); above the Council button it now points down onto the hand and the ring. At phone sizes this also applies to the tray's cards and the stance buttons. The spec checks that at least 72% of the hand is on screen through its motion. The tip failed this for Evolve at every size. |
+| 5 | Item 4a | Not done: SHORT-PHONES is not on `main-ipy06f` yet. |
+
+The hand above the Council button covers part of the gold counter while it taps. The button sits in the corner, under
+the counter, so a hand that comes from above has nowhere else to go.
+
+Measured: real-time match 2 at 844x390 with a spender who follows the beat. The beat showed at 1:16 and the player
+opened the Council and the Economy line. The ring went onto "Need N" with no hand, and the bubble said "Granary: tap it
+when you can pay." The beat stayed up after the 12 s and ended at its 30 s timeout (the probe never taps the research).
+Before this push it let go at 1:27. `tests/e2e/tutorial-hand.spec.ts` passes at all four sizes.
+
+Tests added: `r6Leftovers.test.ts` adds two cases (followed: the pick line, past 12 s, ended by research; not followed
+or followed for another prompt: 12 s or 30 s).
+
+Checks for push 2:
+- typecheck and lint pass.
+- vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,076 passed, 2 skipped.
+- `render.py --check`: 56 of 56 lines up to date.
+- e2e Chromium: `flows`, `onboarding`, `simple-hud`, `tutorial-hand` and `capsule-card-back`, 25 passed.

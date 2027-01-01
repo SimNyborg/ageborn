@@ -23,8 +23,8 @@ const SCREENS = [
 ];
 
 /** Shows each prompt and returns the ones whose bubble and hand overlap (with their boxes). */
-async function overlapsOf(page: Page): Promise<{ list: string[]; shown: number }> {
-  return page.evaluate(async (prompts) => {
+async function overlapsOf(page: Page, councilOpen = false): Promise<{ list: string[]; shown: number }> {
+  return page.evaluate(async ({ prompts, councilOpen }) => {
     type Sig = { value: unknown };
     const c = (window as unknown as { __agebornDev: { controller: { route: { peek(): { id: string; battle?: { prompt: Sig } } } } } }).__agebornDev.controller;
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -37,11 +37,21 @@ async function overlapsOf(page: Page): Promise<{ list: string[]; shown: number }
       await frame();
       await frame();
       const bub = document.querySelector('[data-testid="tutorial-bubble"]')?.getBoundingClientRect();
+      // the Council's sheet covers the tray: a card's prompt waits, never a ring on a research card (R6 leftovers r1, 1)
+      if (councilOpen && p.target.startsWith('card')) {
+        if (bub || document.querySelector('[data-testid="tutorial-ring"]')) list.push(`${p.id} (${p.target}): shown over the Council sheet`);
+        continue;
+      }
       const handEl = document.querySelector<HTMLElement>('[data-testid="tutorial-hand"]');
       // a target on screen keeps its hand: no bubble placement here needs the hand left out
       if (bub && !handEl && document.querySelector('[data-testid="tutorial-ring"]')) list.push(`${p.id} (${p.target}): no hand`);
       if (!bub || !handEl) continue;
       shown += 1;
+      // the hand is on the screen, at most a quarter of it past an edge (R6 leftovers r1, finding 4: at the bottom edge
+      // only its fingertip showed)
+      const hb = handEl.getBoundingClientRect();
+      const inside = Math.min(hb.bottom, innerHeight) - Math.max(hb.top, 0);
+      if (inside < hb.height * 0.72) list.push(`${p.id} (${p.target}): hand off the screen (${Math.round(hb.top)}-${Math.round(hb.bottom)} of ${innerHeight})`);
       // measure the hand through its motion: the tap (1.2 s: rest, down-right at 0 %, pressed at 50 %, the rebound) and the
       // power drag (1.8 s: from the button at 0-12 % to the drop point at 70 %)
       const anims = handEl.getAnimations();
@@ -62,7 +72,7 @@ async function overlapsOf(page: Page): Promise<{ list: string[]; shown: number }
     const b = c.route.peek().battle;
     if (b) b.prompt.value = null;
     return { list, shown };
-  }, PROMPTS);
+  }, { prompts: PROMPTS, councilOpen });
 }
 
 for (const vp of SCREENS) {
@@ -81,7 +91,8 @@ for (const vp of SCREENS) {
     const council = page.getByTestId('hud-council');
     if (await council.isVisible()) {
       await council.click();
-      const open = await overlapsOf(page);
+      await expect(page.getByTestId('hud-council-sheet')).toBeVisible();
+      const open = await overlapsOf(page, true);
       expect(open.list).toEqual([]);
     }
     expect(problems.errors).toEqual([]);

@@ -53,9 +53,10 @@ export type BeatTrigger =
   /**
    * The next Economy income research is affordable (from `afterTick`), or `latestTick` has come whether it is or not
    * (R7 flows review, finding 2: a beginner who keeps spending never banked its price, and the beat came at 6:14).
-   * Shown unaffordable, the beat ends after `poorTicks`: the player sees the Council and the price, and is not nagged.
+   * Shown unaffordable, the beat ends after `poorTicks` unless the player followed it to the pick (`follow`): then its
+   * own timeout applies and the bubble says `pickTextKey` (R6 leftovers review, findings 2 and 3).
    */
-  | { k: 'treasuryAffordable'; afterTick: number; latestTick?: number; poorTicks?: number }
+  | { k: 'treasuryAffordable'; afterTick: number; latestTick?: number; poorTicks?: number; pickTextKey?: string }
   /** A second mount is affordable and every owned mount is built on. */
   | { k: 'mountAffordable'; minAgeIndex: number }
   | { k: 'lastStandArmed' }
@@ -352,8 +353,9 @@ const MATCH2_BEATS: readonly Beat[] = [
     // "Stone teaches Treasury" (A8), now the War Council's Economy track (A18.5.4). The ring follows the
     // player (MVP fix 2026-10-01: it stayed on the gold): the Council button, then the Economy track,
     // then the first income pick, then "tap again". The beat ends when research starts. It shows by 1:15 at the
-    // latest (R7 flows review, finding 2); a player who cannot pay yet is led to the price and let go after 12 s.
-    { id: 'm2.treasury', textKey: 'tutorial.m2.treasury', target: 'council', trigger: { k: 'treasuryAffordable', afterTick: sec(15), latestTick: MATCH2_TREASURY_LATEST, poorTicks: sec(12) }, done: { k: 'event', e: 'researchStarted' }, timeoutTicks: sec(30) },
+    // latest (R7 flows review, finding 2); a player who cannot pay yet and does not follow it is let go after 12 s; one who
+    // follows it to the pick gets the pick's own line and the full 30 s.
+    { id: 'm2.treasury', textKey: 'tutorial.m2.treasury', target: 'council', trigger: { k: 'treasuryAffordable', afterTick: sec(15), latestTick: MATCH2_TREASURY_LATEST, poorTicks: sec(12), pickTextKey: 'tutorial.m2.treasuryPick' }, done: { k: 'event', e: 'researchStarted' }, timeoutTicks: sec(30) },
     // "Medieval teaches the second mount" (A8).
     { id: 'm2.secondMount', textKey: 'tutorial.m2.secondMount', target: 'mountBuy', trigger: { k: 'mountAffordable', minAgeIndex: 1 }, done: { k: 'event', e: 'mountBought' }, timeoutTicks: sec(12) },
     // The manual Last Stand button arrives in match 2 (was match 5), shown when it is first armed.
