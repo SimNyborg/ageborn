@@ -8351,3 +8351,17 @@ Behind `SHOGUN_LIVE`; main-ipy06f merged first.
   7.3%; random_spam at V 19.4% → 6.5%, at VII 17.4% → 9.5%; draw_hold at V 3.0% → 3.1%, at VII 4.9% → 5.4%. The ×1.5
   helps the player a lot; nothing is changed without a ruling (question 2).
 - The proposed loss tip is filed for the switch-on's UI list (not built).
+
+## Item 15: push 41's verdict (MERGE15, push 44, 2027-01-01)
+
+- **Reed Beds' levers.** Push 41's "the levers left are price and count, and each breaks the lane gate again" holds
+  only for the rows it ran: ready Foot Samurai at a 60 s reload. The card, the landing state and the reload were not
+  tried. Three Horo Riders at 150 gold and 75 s pass the lane rows (23.5% / 98.3% / 100%) and are worth +7.3
+  [4.0, 10.5] over an empty slot.
+- **G4's highest Samurai pair is Stirrup Spear × Lineage Reciter, 0.917,** not Whistle Archer × Province Breaker
+  (0.850, the seventh). The gate passes by 0.003. The 16 Wall Miners pairs read NaN (a flat matrix row) and are not
+  judged.
+- **The bot's value of Reed Beds** is 50 × 2.0 = 100, then ×1.2 with soft targets or ×0.6 without: a return of 0.8 or
+  0.4 on 150 gold, under tier V's 1.2. Push 41 wrote ×1.5.
+- **The merged matches that moved** did so through the bot's counter picks in Gunpowder and Industrial, not through
+  Warp Strike.
