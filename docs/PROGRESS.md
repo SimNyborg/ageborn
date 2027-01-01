@@ -2,6 +2,13 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2027-01-01: drop 1's switch-on prepared (DROP1-RECHECK and R4-PREP, behind the switch)
+
+- **Drop 1 on SIM 10.1.0:** G1 changes five verdicts by small moves across ±3, all from A2.7; the War Path table keeps 14 of 15 levels within ±10; the Legion's G6 levers meet neither release condition (the bots form the testudo in 17% of matches). `docs/reports/cloud-drop1-recheck.md`.
+- **R4-PREP:** the switch-on is two constants, the version, the generated files and a listed set of pins (PLAN 9 R4, ten steps). The live game is byte-identical with the switch off.
+- **Match 1 with drop 1 on, what to watch** (the reviewer's reading, `docs/reviews/r4-prep-r1.md` on `rev-r4-prep`): the new times are accepted (`MATCH1_TIMING_DROP1`). Gunpowder comes 9 s later at the pinned pace, and the two stretches without a prompt grow (1:04 to 1:32, then 1:38 to 2:17). If real players go quiet there, move one hint; do not change the numbers. Ordinary players gain: a player who taps every 2.5 to 4 s now reaches the Future before Grogg falls.
+- **The owner must do:** nothing yet; the switch-on waits for the owner's go.
+
 ## 2026-12-28: R6 is live (item 61: simpler screens everywhere; the death fling; album fixes); a wave of packages merged behind switches for R7
 
 **Released.** `main` was fast-forwarded from `81a8eb12` to `cf00f0c9` at 07:21 UTC; Pages run 52247038283 deployed the live game and the owner preview at 07:24. Five cloud release reviews (live parity, screens, flows, code, battle) said SHIP on `4acc4b59`; the orchestrator fixed their two findings (the Army age line's 2 px clip, `44851fa9`; a 30 s unit-test timeout for loaded CI runners). CI on `44851fa9` then failed one WebKit test: on an 844 x 390 phone the first row of Customize > Battlefield > Backdrops ran under the tab bar, because scene items took the generic card window and stood taller than the classic scene beside them. `cf00f0c9` gives every tile of a backdrops row the one wide window (Chromium margin 3.9 px -> 15.6 px). A WebKit probe ran all 78 Customize tests twice green, and the full CI run on `aee6a84a` (the fix merged on `main-ipy06f`) passed every R6 test; its only failures were in `founder.spec.ts`, which is not in R6 (fixed on `main-ipy06f`, `d23f7ac8`).

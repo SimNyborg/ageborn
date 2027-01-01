@@ -313,7 +313,9 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
 export function matrixFreshness(drop: number): { file: string; expected: string; stale: boolean } {
   const tables = applySignatures(raw, baseMetaTables, drop);
   const all = tables.raw.ages.flatMap((t) => t.units);
-  const expected = `sig${drop}-${counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION)}`;
+  const hash = counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION);
+  // the live drop's file is counters.json, whose hash carries no drop prefix (as tools/counters.ts writes it)
+  const expected = drop === LIVE_SIGNATURE_DROP ? hash : `sig${drop}-${hash}`;
   const file = counterFileFor(drop).inputHash;
   return { file, expected, stale: file !== expected };
 }

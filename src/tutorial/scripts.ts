@@ -315,6 +315,22 @@ export const MATCH1_TIMING = {
   groggFalls: 2600, // 2:10.0 [3:00]; 2:24.3 before the MVP balance pass (base HP 8,000 × P); the 2,000 lu lane and three-wide front (SIM 2.0.0) end it sooner; A18 XP (SIM 3.0.0); the Spear Hunter beat; his level-10 Tuskbacks keep it 4-6 s after Future
 } as const;
 
+/**
+ * The same run's beat times once signature drop 1 is live (R4-PREP, measured 2027-01-01; the orchestrator accepted them,
+ * match 1's numbers unchanged): the opening holds, the middle ages stretch, and Grogg falls at 2:22.1. The retiming test
+ * reads the table of the live drop.
+ */
+export const MATCH1_TIMING_DROP1: { readonly [K in keyof typeof MATCH1_TIMING]: number } = {
+  firstKill: 379, // 0:19.0
+  evolveReady: 1111, // 0:55.6
+  medieval: 1191, // 0:59.6
+  arrowStormReady: 1280, // 1:04.0
+  gunpowder: 1851, // 1:32.6
+  modern: 2271, // 1:53.6
+  future: 2751, // 2:17.6
+  groggFalls: 2842, // 2:22.1
+};
+
 /** How far a replayed beat may drift from `MATCH1_TIMING` before the retiming test fails. */
 export const MATCH1_TIMING_TOLERANCE = sec(3);
 

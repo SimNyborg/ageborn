@@ -21,7 +21,7 @@ import { contentVariant } from '../signatures/variants';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
-import { G1_PROBES, gateOf, heldBallReading, liveReading, readReports, runGates } from '../signatures/report';
+import { G1_PROBES, gateOf, heldBallReading, liveReading, matrixFreshness, readReports, runGates } from '../signatures/report';
 import { earlyLevels, generalPlan, heavyShare, liveBotLevel, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, starterDeckPlan, warPathLevels, wpLevelsOf } from '../signatures/rows';
 import { starterLoadout } from '../../src/meta/warplan';
 import { LIVE_SIGNATURE_DROP } from '../../src/content';
@@ -478,4 +478,13 @@ describe('the bench (G9)', () => {
       else process.env[SIGNATURES_ENV] = before;
     }
   }, 120_000);
+});
+
+describe('the gate table\'s matrix freshness (R4-PREP, review round 1 finding 6)', () => {
+  it('reads the live drop\'s counters.json without a drop prefix, and a drop above it by its own', () => {
+    const live = matrixFreshness(LIVE_SIGNATURE_DROP);
+    expect(live.expected).not.toMatch(/^sig/);
+    expect(live.stale).toBe(false);
+    expect(matrixFreshness(LIVE_SIGNATURE_DROP + 1).expected).toMatch(new RegExp(`^sig${LIVE_SIGNATURE_DROP + 1}-`));
+  });
 });

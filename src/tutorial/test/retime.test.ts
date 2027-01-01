@@ -9,14 +9,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SimEvent } from '@/contracts';
-import { content } from '@/content';
+import { content, LIVE_SIGNATURE_DROP } from '@/content';
 import { createSim, SIM_VERSION } from '@/sim';
 import { BattleSessionImpl } from '@/app/session';
 import { tutorialMatch1 } from '@/app/matchSetup';
 import { createGroggBrain } from '../grogg';
 import { TutorialAutopilot } from '../autopilot';
 import { TutorialDirector, type DirectorLogEntry } from '../director';
-import { MATCH1, MATCH1_TIMING, MATCH1_TIMING_TOLERANCE, MATCH1_TURRET_GRANT_TICK } from '../scripts';
+import { MATCH1, MATCH1_TIMING as MATCH1_TIMING_DROP0, MATCH1_TIMING_DROP1, MATCH1_TIMING_TOLERANCE, MATCH1_TURRET_GRANT_TICK } from '../scripts';
+
+/** The beat times of the live drop's match 1 (drop 0's until drop 1 ships). */
+const MATCH1_TIMING: typeof MATCH1_TIMING_DROP1 = LIVE_SIGNATURE_DROP >= 1 ? MATCH1_TIMING_DROP1 : MATCH1_TIMING_DROP0;
 import { evolveReady } from '../view';
 
 function runMatch1(decideEveryTicks: number) {
