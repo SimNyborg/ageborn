@@ -811,9 +811,19 @@
 [data-reduce-motion] .ab-result-banner h2 {
   animation: none;
 }
+/* The tap hand rests on its target (R6 leftovers review round 2, finding 3): as specific as `.ab-hand--down.ab-hand--tap`. */
+[data-reduce-motion] .ab-hand.ab-hand--tap,
+[data-reduce-motion] .ab-hand--down.ab-hand--tap {
+  animation: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ab-logo, .ab-card, .ab-bubble, .ab-ring, .ab-panel, .ab-pause, .ab-pause-card, .ab-reward, .ab-result-rays, .ab-result-panel, .ab-result-banner h2 {
+    animation: none;
+  }
+  .ab-hand.ab-hand--tap,
+  .ab-hand--down.ab-hand--tap,
+  .ab-hand-ripple {
     animation: none;
   }
 }

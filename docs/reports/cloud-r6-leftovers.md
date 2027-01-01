@@ -179,3 +179,24 @@ Checks for push 2:
 - e2e Chromium: `flows`, `onboarding`, `simple-hud`, `tutorial-hand` and `capsule-card-back`, 25 passed.
 
 READY FOR REVIEW 8fe28ca6 (push 2; item 4a not in it: SHORT-PHONES is not on main-ipy06f yet)
+
+## Push 3: review round 2 (docs/reviews/r6-leftovers-r2.md)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | FIX: in match 2, Escape with the War Council open closes it and also pauses | Item 5's `onKey` now decides in a `setTimeout(0)`, after every other listener has had the key, and pauses only if `e.defaultPrevented` is still false. The order in which listeners registered no longer matters. The mount popover, which closes without claiming the key, is still checked at keydown time, before it leaves the DOM. New `battleScreen.test.tsx` case: Council open, Escape closes it, no pause; the next Escape pauses. (In the tiny DOM the HUD registers first, so the old code passed this case too.) New `tests/e2e/escape-council.spec.ts`: a real match 2 at 844x390 and 1280x720, where Escape closes the Council, the next pauses and the next resumes. It fails on push 2's build and passes now. |
+| 2 | The hand covers "Tap again to research" | Once the pick is selected, the fingertip lands on the pick's badge, at its left (a `tip` on the target; the ring still frames the whole pick). Probe at 844x390 and 1280x720: the hand no longer touches `hud-pick-confirm`. |
+| 3 | Reduce motion does not stop the tap hand | `[data-reduce-motion] .ab-hand.ab-hand--tap, [data-reduce-motion] .ab-hand--down.ab-hand--tap { animation: none }`, and the same two selectors plus the ripple inside `@media (prefers-reduced-motion: reduce)`. Both outrank the `--down` rule. Probe: the computed `animation-name` is `none` and the hand rests on its target. |
+| 4 | The hand from above hides the gold counter | Not taken. The gold readout lives in the HUD's tree (`src/ui/hud/**`, not mine), so raising it over the hand is not one line here. Fading the hand where it crosses `hud-gold` would need a new measurement each frame. It stays a nit. |
+| 5 | A bubble can draw over the Pause card | Not asked for. Finding 1's fix removes the way it was seen. |
+
+Each HUD consumer of Escape keeps its Escape with the deferred check:
+- mount popover: checked at keydown time.
+- emote wheel: `preventDefault` and `stopPropagation` in capture.
+- card info (card tip, keyword chip): capture on the document, `stopPropagation`, and the tip also calls `preventDefault`.
+- Hold flag drag (`drag.ts`): `preventDefault` and `stopPropagation`.
+- Fort and power aiming, the live menu, the Council: `preventDefault`.
+I drove the Council, the pause, the mount popover (in unit tests) and the card tip in a browser. The others I checked by reading the code.
+
+Checks for push 3: typecheck and lint pass. vitest `src/app/test src/tutorial`: 609 passed, 1 skipped. e2e Chromium
+`escape-council`, `tutorial-hand`, `onboarding` and `simple-hud`: 16 passed.

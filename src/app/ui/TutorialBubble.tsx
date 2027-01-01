@@ -43,6 +43,8 @@ export interface Rect {
   h: number;
   /** A target to look at, not to tap (no hand). */
   look?: boolean;
+  /** Where the hand's fingertip lands, when not the centre (a part of the target that leaves its label free). */
+  tip?: { x: number; y: number };
 }
 
 export type Placement = 'above' | 'below' | 'right' | 'left' | 'center';
@@ -60,8 +62,9 @@ export interface BubblePos {
  * the sheet was open): the selected Economy pick (tap again), else its first ready pick, else Back
  * (another line is open), else the Economy track (the overview), else the Council button.
  */
-const COUNCIL_STEPS: readonly { q: string; look?: true }[] = [
-  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-selected' },
+const COUNCIL_STEPS: readonly { q: string; look?: true; aim?: string }[] = [
+  // the hand taps the pick's badge, so its "Tap again to research" stays readable (R6 leftovers review round 2, finding 2)
+  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-selected', aim: '.hud-pick-badge' },
   { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-ready' },
   // A player who cannot pay yet (the beat shows by 1:15 whatever the gold; R7 flows review, finding 2): the ring frames
   // the pick's "Need N more gold" with no hand, since a tap on it does nothing, and the beat lets go after 12 s.
@@ -76,8 +79,12 @@ function targetRect(root: HTMLElement, target: PromptTarget | null, view: Battle
   const box = root.getBoundingClientRect();
   if (target === 'council') {
     for (const step of COUNCIL_STEPS) {
-      const r = root.querySelector<HTMLElement>(step.q)?.getBoundingClientRect();
-      if (r && r.width > 0) return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, ...(step.look ? { look: true } : {}) };
+      const el = root.querySelector<HTMLElement>(step.q);
+      const r = el?.getBoundingClientRect();
+      if (!el || !r || r.width <= 0) continue;
+      const a = step.aim ? el.querySelector<HTMLElement>(step.aim)?.getBoundingClientRect() : undefined;
+      const tip = a && a.width > 0 ? { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top } : undefined;
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, ...(step.look ? { look: true } : {}), ...(tip ? { tip } : {}) };
     }
     return null;
   }
@@ -190,8 +197,8 @@ export function placeWithHand(
   avoid: readonly Rect[],
   flipFirst: boolean,
 ): { pos: BubblePos; hand: HandBox | null; flip: boolean } {
-  const tipX = t.x + t.w / 2;
-  const tipY = t.y + t.h / 2;
+  const tipX = t.tip?.x ?? t.x + t.w / 2;
+  const tipY = t.tip?.y ?? t.y + t.h / 2;
   const down = handOffBottom(tipY, H);
   for (const flip of [flipFirst, !flipFirst]) {
     const hand = handRect(tipX, tipY, flip, down);
@@ -450,7 +457,9 @@ export function TutorialBubble(p: {
       const covers = prompt.target !== null && prompt.target.startsWith('card') && root.querySelector('[data-testid="hud-council-sheet"]') !== null;
       setHeld(covers);
       const r = targetRect(root, prompt.target, view, mountsOwned);
-      setRect((old) => (old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h && old.look === r.look ? old : r));
+      setRect((old) =>
+        old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h && old.look === r.look && old.tip?.x === r.tip?.x && old.tip?.y === r.tip?.y ? old : r,
+      );
       if (prompt.hand === 'powerDrag') {
         const a = view ? view.powerAimScreen('home') : null;
         setAim((old) => (old && a && Math.abs(old.x - a.x) < 2 && Math.abs(old.y - a.y) < 2 ? old : a));
@@ -502,8 +511,8 @@ export function TutorialBubble(p: {
   const tapHand = prompt.kind === 'beat' && rect !== null && !rect.look && prompt.hand !== 'powerDrag';
   // The hand hangs down and to the right of the fingertip; where that would cover the minimap (the
   // Evolve button sits beside its base button), it is mirrored to hang to the left instead.
-  const tipX = rect ? rect.x + rect.w / 2 : 0;
-  const tipY = rect ? rect.y + rect.h / 2 : 0;
+  const tipX = rect ? (rect.tip?.x ?? rect.x + rect.w / 2) : 0;
+  const tipY = rect ? (rect.tip?.y ?? rect.y + rect.h / 2) : 0;
   const handAt = (flip: boolean): HandBox => handRect(tipX, tipY, flip, handOffBottom(tipY, H));
   const covered = (h: Rect): number => avoid.reduce((sum, a) => sum + Math.max(0, Math.min(h.x + h.w, a.x + a.w) - Math.max(h.x, a.x)) * Math.max(0, Math.min(h.y + h.h, a.y + a.h) - Math.max(h.y, a.y)), 0);
   let flipHand = tapHand && covered(handAt(true)) < covered(handAt(false));
