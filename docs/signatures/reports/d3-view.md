@@ -557,3 +557,5 @@ Screenshots: `d3-view-shots/r7-*.jpg`.
 
 **Next push (item 2):** the geode burst and its cracks, the deck drones, the pulse, the stagger splash, the ring pull and
 the star row.
+
+READY FOR REVIEW 9671da3fe
