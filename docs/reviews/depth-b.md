@@ -308,3 +308,12 @@ in `MatchConfig` before the switch goes on. That choice is yours; the code here 
 - No Playwright review: no UI ships (the VS chip and About line are still a request).
 - SK7, SK9/SK9b, the Home-cast trace and the bait guards: not rerun; both sides play at one level there, so the step
   does not enter, and the AI code they measure is unchanged since round 3.
+
+## R5: the owner's answer (2027-01-01)
+
+The owner confirms one level step for every mode: +3% a level (`levelStepBp: DEPTH_B_LIVE ? 300 : 500`) in the
+Ladder, War Path, Skirmish, the Daily and Conquest alike, with no per-mode step in `MatchConfig`. This matches the
+orchestrator's ruling of 2026-12-28 in `docs/feedback/depth-b.md`, and `main-ipy06f` (`1b9ea9ca`) already ships it, so
+no code changes. My round 4 note stands as the known cost: with the switch on, a War Path player whose card level
+differs from the level's bot level feels each level at +3% instead of +5%. The owner accepts that. Worth recording in
+`docs/decisions.md` by whoever owns it.
