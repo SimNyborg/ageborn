@@ -5,12 +5,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
-import { BP } from '@/core';
 import { contentFor } from '@/content/drops';
 import { cardBook } from '../book';
-import { counterScore, sampleOfUnits, type CounterSample } from '../counters';
+import { counterScore, sampleOfUnits } from '../counters';
 import type { UnitCard } from '../book';
-import { bigHitter, drawCell, drawOn, READY_DRAW_CUT_BP, readyDraw } from '../firstCut';
+import { bigHitter, drawOn, readyDraw } from '../firstCut';
 import { observation, unit } from './helpers';
 import { viewOf } from './sigHelpers';
 
@@ -93,42 +92,14 @@ describe('ready in the view and the counter sample (4.8)', () => {
     expect(readyDraw(byId.get(12)!)).toBe(false);
     // a `ready` on a card without the cut is not a ready Draw troop
     expect(readyDraw(byId.get(13)!)).toBe(false);
-    const sample = sampleOfUnits(v.foes, v.mine);
-    expect(sample.filter((s) => s.ready === true)).toHaveLength(1);
   });
 
-  it('divides a big hitter\'s cell against a ready Draw troop by 1.5, and leaves other cards as they were', () => {
-    expect(READY_DRAW_CUT_BP).toBe(15000);
-    expect(drawCell(8005, true, book.units['stirrup_spear'])).toBe(5336);
-    expect(drawCell(8005, true, book.units['pike_pair'])).toBe(8005);
-    expect(drawCell(8005, false, book.units['stirrup_spear'])).toBe(8005);
-    const sample: CounterSample[] = [
-      { card: 'foot_samurai', weight: 50, ready: true },
-      { card: 'whistle_archer', weight: 75 },
-    ];
-    const plain = sample.map(({ ready: _r, ...s }) => s);
-    const cell = (a: string, b: string) => counterScore(book, a, [{ card: b, weight: 1 }]);
-    // the Heavy: the samurai's cell ÷ 1.5, the weights as given
-    const heavy = Math.trunc((Math.trunc((cell('stirrup_spear', 'foot_samurai') * BP) / READY_DRAW_CUT_BP) * 50 + cell('stirrup_spear', 'whistle_archer') * 75) / 125);
-    expect(counterScore(book, 'stirrup_spear', sample)).toBe(heavy);
-    expect(counterScore(book, 'pike_pair', sample)).toBe(counterScore(book, 'pike_pair', plain));
+  it('gives a ready Draw troop no extra weight in the counter sample: the matrix already holds the cut (ruling on push 43 question 2)', () => {
+    const v = viewOf(obs([ready(unit(1, 'foot_samurai', 1000, { id: 11 })), ready(unit(1, 'foot_samurai', 1010, { id: 12 })), unit(1, 'pike_pair', 990, { id: 13 })]), book);
+    const sheathed = viewOf(obs([unit(1, 'foot_samurai', 1000, { id: 11 }), unit(1, 'foot_samurai', 1010, { id: 12 }), unit(1, 'pike_pair', 990, { id: 13 })]), book);
+    for (const big of ['stirrup_spear', 'banner_taker', 'gate_mallet', 'castle_lord']) {
+      expect(counterScore(book, big, sampleOfUnits(v.foes, v.mine)), big).toBe(counterScore(book, big, sampleOfUnits(sheathed.foes, sheathed.mine)));
+    }
   });
 
-  it('lowers a big hitter\'s score with ready samurai in front, and leaves the Pike Pair\'s (push 20 FIX 1)', () => {
-    // the review's sample: three ready Foot Samurai and a Pike Pair
-    const front: CounterSample[] = [
-      { card: 'foot_samurai', weight: 50, ready: true },
-      { card: 'foot_samurai', weight: 50, ready: true },
-      { card: 'foot_samurai', weight: 50, ready: true },
-      { card: 'pike_pair', weight: 60 },
-    ];
-    const sheathed = front.map(({ ready: _r, ...s }) => s);
-    for (const big of ['stirrup_spear', 'banner_taker', 'gate_mallet', 'lineage_reciter', 'castle_lord', 'wall_miners']) {
-      expect(bigHitter(book.units[big]), big).toBe(true);
-      expect(counterScore(book, big, front), big).toBeLessThan(counterScore(book, big, sheathed));
-    }
-    for (const other of ['pike_pair', 'whistle_archer', 'province_breaker']) {
-      expect(counterScore(book, other, front), other).toBe(counterScore(book, other, sheathed));
-    }
-  });
 });

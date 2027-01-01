@@ -1882,8 +1882,6 @@ export class Brain {
     const { book, tier: t } = this.cfg;
     const targets = counterTargets(v.foes, v.myFront, t.counterDepth);
     let now = sampleOfUnits(targets, v.mine);
-    // The `first-cut-off` rule (item 15 4.8): no ×1.5 against a ready Draw troop.
-    if (t.cutHints === false) now = now.map(({ ready: _ready, ...s }) => s);
     if (now.length === 0 && t.remembersComposition) now = sampleOfMemory(mem.remembered(), book);
     // A16.14.7 answering forts: enemy forts within 500 lu of the bot's front join at 2 × their price with
     // the structure row; Rook answers every fort on the lane and a scouted Fort card before it is built.
@@ -2049,9 +2047,7 @@ export class Brain {
    * max(0, s − 0.4), capped at 2) the train among `ts` that counters that group best.
    */
   private counterFloor(v: View, ts: readonly Scored[], rng: Sfc32State): BotAction | null {
-    // The `first-cut-off` rule (item 15 4.8): ready Draw troops read as plain here too.
-    const foes = this.cfg.tier.cutHints === false ? v.foes.map(({ ready: _ready, ...u }) => u) : v.foes;
-    const plan = floorCounterPlan(this.cfg.book, foes, ts.map((c) => c.action));
+    const plan = floorCounterPlan(this.cfg.book, v.foes, ts.map((c) => c.action));
     if (plan === null || !chanceBp(rng, plan.chanceBp)) return null;
     return plan.action;
   }

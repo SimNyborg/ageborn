@@ -34,7 +34,6 @@ const AGES = book.ageOrder as Observation['ages'];
 const SHOGUN_INDEX = AGES.indexOf(SHOGUN);
 const TRAY = ['taketaba_bearer', 'foot_samurai', 'stirrup_spear', 'teppo_gunner'];
 
-const ready = (u: Observation['units'][number]): Observation['units'][number] => ({ ...u, ready: true });
 const slotsOf = (ids: readonly string[], b = book) => ids.map((id, slot) => ({ slot, card: b.units[id]! }));
 
 
@@ -55,8 +54,6 @@ function decideOn(brain: Brain, obs: Observation, mem = new BotMemory(book)): De
   return brain.decide(buildView(obs, obs.tick + 6, book, new Ledger(book)), mem, seedSfc32('decide'));
 }
 
-const trains = (t: DecisionTrace): { card: string; score: number }[] =>
-  t.candidates.flatMap((c) => (c.action.kind === 'train' ? [{ card: c.action.card, score: c.score }] : [])).sort((a, b) => b.score - a.score);
 /** The stance the decision asks for among its candidates (the rule adds it; the scores pick among all actions). */
 const stanceOf = (t: DecisionTrace): string | null => {
   for (const c of t.candidates) if (c.action.kind === 'stance') return c.action.stance;
@@ -94,35 +91,6 @@ describe('the `first-cut-off` rule (4d\'s strength rows, ruling 7 on push 37\'s 
     const t = tierWithSwitchesOff(tierParams(7), ['first-cut-off']);
     expect([t.cutHints, t.cutHold]).toEqual([false, false]);
     expect({ ...t, cutHints: true, cutHold: true }).toEqual(tierParams(7));
-  });
-
-  it('reads ready samurai as plain ones in the train scores (mutation: the ready flag kept)', () => {
-    const front = [unit(0, 'pike_pair', 300, { id: 1 })];
-    const readyOnes = [ready(unit(1, 'foot_samurai', 700, { id: 21 })), ready(unit(1, 'foot_samurai', 705, { id: 22 }))];
-    const drawn = [unit(1, 'foot_samurai', 700, { id: 21 }), unit(1, 'foot_samurai', 705, { id: 22 })];
-    const at = (over: Partial<TierParams>, foes: Observation['units']) => trains(decideOn(brainFor(5, over), obsOf({ tick: 1200, units: [...front, ...foes] })));
-    expect(at({}, readyOnes)).not.toEqual(at({}, drawn));
-    expect(at({ cutHints: false }, readyOnes)).toEqual(at({ cutHints: false }, drawn));
-  });
-
-  it('reads ready samurai as plain ones in the counter floor too (mutation: the strip in `counterFloor` removed)', () => {
-    // With three ready Foot Samurai the Stirrup Spear's cell (a big hitter) is divided by 1.5, so the floor's best
-    // counter becomes the Rice Steward (not a big hitter); read as plain, the Spear stays the best.
-    const foes = [21, 22, 23].map((id, i) => ready(unit(1, 'foot_samurai', 700 + i * 5, { id })));
-    const obs = obsOf({ tick: 1200, units: [unit(0, 'pike_pair', 300, { id: 1 }), ...foes] });
-    const v = buildView(obs, obs.tick + 6, book, new Ledger(book));
-    const ts = ['stirrup_spear', 'rice_steward'].map((card, slot) => ({ action: { kind: 'train' as const, slot, card, cost: book.units[card]!.cost }, score: 0 }));
-    const picks = (over: Partial<TierParams>): Set<string> => {
-      const b = brainFor(4, over) as unknown as { counterFloor(v: unknown, ts: unknown, rng: unknown): { card: string } | null };
-      const out = new Set<string>();
-      for (let i = 0; i < 40; i += 1) {
-        const a = b.counterFloor(v, ts, seedSfc32(`floor-${i}`));
-        if (a !== null) out.add(a.card);
-      }
-      return out;
-    };
-    expect([...picks({})]).toEqual(['rice_steward']);
-    expect([...picks({ cutHints: false })]).toEqual(['stirrup_spear']);
   });
 
   it('values Reed Beds\' drop at its plain 50 (mutation: the cut\'s value kept)', () => {
