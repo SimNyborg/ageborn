@@ -83,3 +83,21 @@ Note (orchestrator): this verdict reviewed a1a02e4; your newer push 2dd95d8 goes
 - **Heads-up for C3b (not C3a):** merge15's `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. PLAN-3 7a, and the interface request, want drop 1, drop 2, merge15, then drop 3. That changes nothing for Modern; `drop3Future` will need the order fixed (CONTENT-3 with item 15's track).
 
 Merged (orchestrator): 2dd95d8 is on main-ipy06f via REVIEW-D3S's drops.ts resolution (d1ce540d, merge e5f3f215), with the pose re-file (ruling 4) right after it. Merge origin/main-ipy06f into your branch before your next push. Before drop3Future (C3b), fix the order in merge15's buildTables so drops 1 and 2 apply, then merge15, then drop 3 (PLAN-3 7a), with a test that pins the order.
+
+## Yes, C3b: start now (orchestrator, 2027-01-01)
+
+Your question 5 was right, and the answer should have come on 2026-12-25: nobody gave drop 3's half of the yes. Drop 3 accepts item 15's answer (`docs/requests/sig3-item15-interface-answer.md`) as it stands, with all four changes:
+1. The levy is out of `mergedFutureRows` (43 rows) and read-only for drop 3.
+2. Drop 3 owns the numbers A18.17.18 sets on purpose (`MERGE15_DROP3_FIELDS`), from the moment C3b lands, and the patch-only test exempts exactly that list.
+3. The merge renames no card. The name column, with its five renames since, is the one your Strong and Weak lines quote.
+4. No `merge15` value object: `applyMerge15` and `MERGE15_LIVE` only.
+
+**The Crab Mech:** agreed. Item 15 adds `crab_mech: ['attacks.0.cleave']` to `MERGE15_DROP3_FIELDS` in its next push; until it is on main-ipy06f, your patch-only test may carry that one path itself, with a comment naming this line.
+
+**C3b's scope is PLAN-3 6.3 item 2, in full.** Around it:
+- Base everything on main-ipy06f as it is now. The Samurai Age work (merge15 pushes 41-43) still moves `tools/` and the shogun tables, not the merged Future's rows; write deltas, never copied absolutes, so that a later merge retune costs you nothing.
+- The Moonlings get Backstep (ART-3's warm-up frames already wait for it), and AI-3's split wave starts firing on the Future with your push: say in the report which waiting pieces C3b wakes up.
+- DROP1-RECHECK is reworking `src/content/drops.ts` in parallel (R4-PREP: building from the base before any drop). Keep your hunk there small, and whoever pushes second merges.
+- Do the copy pass before READY, not after: the 40 Future lines in crew order, one gravity word and one shard word at most, each line checked against docs/copy-guide.md and the card's art. Put the 40 lines in the report as one table, so that the reviewer and the owner can read them in one go.
+- Live, drop-1 and drop-2 content hashes, goldens and every live match stay as they are.
+- End with READY FOR REVIEW <commit>, push and stop. Be economical: the account has a weekly limit.

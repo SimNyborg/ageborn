@@ -15,3 +15,12 @@ R7's flows review (docs/reviews/r7-flows.md on origin/rev-r7-flows, findings 1-3
 **Extra paths you own for this:** `src/app/ui/TutorialBubble.tsx` and its styles, `src/tutorial/{director,hints}.ts`, the `m2.scroll` and `m2.treasury` lines and the `turretShredsMelee` entry in `src/tutorial/scripts.ts`, that one string in `src/i18n/tutorial.en.json`, and that line's voice files and manifest entry. SWITCH-READY has changed the `m2.stance` beat in `scripts.ts` and both tutorial test files on its branch: leave those lines alone and put your tests in a new file (for example `src/tutorial/test/r6Leftovers.test.ts`).
 
 **Verify:** a real-time first run of match 2 at 844x390 and 1280x720 with screenshots of the three moments, before and after; `onboarding.spec.ts` and `simple-hud.spec.ts` in Chromium; `src/app/test/narration.test.ts`. No sim rule, golden or content hash changes.
+
+## READY a3b69e14 received: in review
+
+The review runs on origin/rev-r7-parity (docs/reviews/r6-leftovers-r1.md). The package merges after R7. Your two questions:
+
+1. **Item 7 for a player who cannot pay:** keep what you built (ring without a hand on "Need N", let go after 12 s, never back). The beat's job is to show where the Economy pick lives, and 12 s is short. The reviewer plays it once as a spender and may still ask for a change.
+2. **The wait-out-a-hint rule on all of match 2's free-order beats:** yes, keep it for all of them. One prompt at a time is the rule.
+
+**Item 4a (the Album's place after Card detail):** SHORT-PHONES has passed its review and merges to main-ipy06f right after R7. Do 4a as your second push when this file says it has merged. Stop until then.
