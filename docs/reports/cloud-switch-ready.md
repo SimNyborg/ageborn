@@ -68,3 +68,5 @@ only).
 typecheck and lint clean; full vitest 12,129 passed, 2 failed in a run that the merge of main-ipy06f landed in the middle
 of (`strings.test.ts` and `hud/test/samples.test.ts`, both on files the merge brought); both pass on the merged tree
 (10 of 10). `npm run build` passes after the merge, with no ranks chunk in `dist/`.
+
+READY FOR REVIEW ee0231f
