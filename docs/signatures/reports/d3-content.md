@@ -168,7 +168,7 @@ re-pinned in `shogun.test.ts`.
 | `mono_air` | 4% of 24 (the reference 13%) | ≤ 35% |
 | `heal_ball` | 0% of 24 | band 35-45: below |
 | the other seven proxies | 2 matches each, too few to read | |
-| G4, 511 fighting pairs | 24 at or above 0.92 (18 in the Future) | hard gate: **fails** |
+| G4, 511 fighting pairs | 24 at or above 0.92 (19 in the Future) | hard gate: **fails** |
 
 - **G4's strongest Future pairs:** Deckhand / Rock Candy 0.996, Barrier Trooper / Rock Candy 0.995, White Knight / Deckhand
   0.993, Hover Biker / Board Bandit 0.991, Crab Mech / Moon Rock 0.990, Walker Mech / Crab Mech 0.988. The design's shape
