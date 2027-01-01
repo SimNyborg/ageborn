@@ -8197,3 +8197,15 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
+## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
+
+- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree adjacent tiers measure 81, 70, 308, 96, 185,
+  56, 87, 29, 23 and 21 points (0-I to IX-X; `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch
+  tools/patches/item58-change5.json`, 7,600 matches). Criterion 2 (60-140 a tier) fails on six pairs, four of them
+  above tier V. As item 58 change 3 step 6 says, criterion 3 with the level step gates the rating instead: 12 of 12
+  with the refit (60.0-60.9%).
+- **The stored level-step table is stale above tier V.** Against the new run, `LEVEL_STEP_LADDER`'s anchors pass
+  criterion 3 only 6 of 12 (card edge +1 and +2 settle 49-89 points low); tier VII's anchor is outside its interval.
+  The refit is proposed to LEVEL-STEP in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays: SK10 at
+  L5 +1 is 66.9% (Short) and 69.7% (Standard).
