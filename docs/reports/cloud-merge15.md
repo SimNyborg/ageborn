@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 78118ee3 (push 41: push 40's FIX, the Rice Steward's Weak line with its reason, and findings 2-7; plus A2.7's list items 1-6: both item 15 matrices regenerated with the re-duel proof, the lane rows with a new level-up row (the Teppo stays at 250 HP), the G7 diagnostics (Reed Beds still reads as an empty slot, and neither its cast rule nor its landing point fixes it: brought back), the Bamboo Bearer at 360 HP and 16 damage for G4 (0.944 to 0.762), G2 58 of 59 and G3 19 of 20; code 81bfe53b, 18c6e81e, 4e13bfed, merge 9650a89b, decisions 78118ee3)
+READY FOR REVIEW: bb988bc1 (push 42: A2.7's list items 7 and 8, measured only: the bait train's firing bar fails in three of eight cells (mono_draw at V +42.5), so the rule stays off; the strength rows with and without the hints; the snare Home options fail G7 in both Samurai and live Medieval (Flooded Paddies +10.7, Caltrops +7.9), brought back as a family question; no code change)
 
-Earlier: b8e57df3 (push 40: ruling 3's counters and ruling 1's row; FIX on one copy item, answered in push 41); 08655c3a (push 39 part 2: 4e's second pass; PASS, merged with A2.7); 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: 78118ee3 (push 41: push 40's FIX and A2.7's list items 1-6; in review); b8e57df3 (push 40: ruling 3's counters and ruling 1's row; FIX on one copy item, answered in push 41); 08655c3a (push 39 part 2: 4e's second pass; PASS, merged with A2.7); 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1677,6 +1677,17 @@ decisions with main's block first) and built push 41 on top. **So this push is n
   vitest on src/ai, src/content, src/sim and tools/test (198 files, 3,030 tests) after item 5, and the copy, strings,
   content and tools tests after push 41 (95 files, 1,743 passed, 1 skipped).
 
+## Push 42 (A2.7's list items 7 and 8, measured)
+
+No code change; measured on push 41's tip. Numbers in the decisions entry.
+
+- **The bait train's firing bar fails after A2.7** in three of eight cells: mono_draw at tier V 40.0% → 82.5%,
+  random_spam at V +8.5 and at VII +6.5 points. The other five hold. `first-cut-bait` stays off.
+- **The strength rows** (40 a cell): with the hints the mean reads 35/56/82/91/89% by tier 2-10, without them
+  35/57/86/91/92%; with the hints tier 10 falls under tier 8. Noise-sized, the same direction as push 38.
+- **The snare family:** Flooded Paddies +10.7 [8.6, 12.7] over the Powder Pots, and the live Caltrops +7.9 [5.9,
+  9.9] over the Arrow Storm, at 2,000 matches. Both fail G7's ±3.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1726,7 +1737,7 @@ with its breakpoint, and the review's findings 1-3.
 Push 41 takes push 40's copy FIX and A2.7's list items 1-6: the matrices, the lane rows with a level-up row, the G7
 diagnostics (Reed Beds brought back), the Bamboo Bearer for G4, G2 and G3.
 
-**Last commit:** 78118ee3 (push 41), plus this report.
+**Last commit:** bb988bc1 (push 42), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 100 non-Samurai matches with AI bots (Short, Standard, and Full War with the paradrop
@@ -1776,6 +1787,13 @@ powers) are identical to `origin/main-ipy06f` (push 41's tip against a7cbcc1e, 2
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
+Push 42:
+1. *The bait train* fails its bar after A2.7 (mono_draw at V +42.5). Drop the rule for good, or rework it (for
+   example: no bait train against a foe whose army is all Draw troops) and measure again?
+2. *The snare Home options* beat their starters in the Samurai and in live Medieval. A family-wide change (the slow's
+   strength or the price, touching the live Caltrops), or a G7 bar for snares of their own?
+
+Push 41:
 1. *Reed Beds after A2.7* (push 41, item 3). It still reads as an empty slot, and neither the cast rule nor the
    landing point fixes it; every price or count that makes it worth something breaks the lane gate. Options: (a) keep
    it and judge the Field options against an empty slot (the War Fan still fails at +30.3); (b) give Reed Beds a job
@@ -1808,4 +1826,4 @@ order (push 19: no tuning before the cut); push 28's three G2 claims and the cop
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
 
-READY FOR REVIEW: 78118ee3
+READY FOR REVIEW: bb988bc1
