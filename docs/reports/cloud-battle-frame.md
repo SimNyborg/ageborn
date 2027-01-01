@@ -96,3 +96,8 @@ the finger's whole travel.
 fixed 400 ms wait). It then passed 12 of 12 repeats, six at each of its two sizes, and this change does not touch the wheel.
 The whole unit suite was not repeated; it was green on the commit before.
 
+After merging R7's delta fix (the foe's banner on the minimap strip): `hud`, `overlap` and `simple-hud` 115 of 115 in
+Chromium; `src/render`, `src/ui/hud` and `tests/integrity` 1,638 passed, 1 skipped; typecheck and lint clean. Commits
+bd0ef67 and 29007e0 carried conflict marks in `docs/decisions.md` for a few minutes; 40e825b repaired them, and no code file was affected.
+
+READY FOR REVIEW 40e825b
