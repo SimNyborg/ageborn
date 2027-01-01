@@ -125,7 +125,7 @@ for (const outcome of ['win', 'loss', 'draw'] as const) {
       await expect(page.getByTestId('ledger-turn-head')).toHaveText(/^Neither side pulled clear$|^(Your|Their) army led; both bases fell$/);
     } else {
       await expect(page.getByTestId('ledger-coin')).toHaveCount(1);
-      await expect(page.getByTestId('ledger-turn-head')).toHaveText(/^(You|They) took the lead at \d+:\d\d$|^(You|They) led for good from \d+:\d\d$|^(You|They) came back from \d+:\d\d$|^(Your|Their) base pulled clear at \d+:\d\d$|^(Your|Their) army led all match$/);
+      await expect(page.getByTestId('ledger-turn-head')).toHaveText(/^(You|They) took the lead at \d+:\d\d$|^(You|They) led for good from \d+:\d\d$|^(You|They) came back from \d+:\d\d$|^(You|They) turned the war at \d+:\d\d$|^(Your|Their) base pulled clear at \d+:\d\d$|^(Your|Their) army led all match$/);
     }
 
     await page.getByTestId('story-card').click();
@@ -167,7 +167,7 @@ for (const [outcome, width, height, mode] of SIZES) {
     await shot(page, info, `${outcome}-${width}x${height}${mode ? `-${mode}` : ''}`);
     await expectCardFits(page);
     // the longest headlines fit one line on the card (review round 2; copy checked at every size, 667x375 the narrowest)
-    for (const text of ['They led for good from 10:59', 'Their army led; both bases fell', 'Their base pulled clear at 10:59']) {
+    for (const text of ['They led for good from 10:59', 'They turned the war at 10:59', 'Their army led; both bases fell', 'Their base pulled clear at 10:59']) {
       const lines = await page.getByTestId('ledger-turn-head').evaluate((el, t) => {
         el.textContent = t;
         return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));

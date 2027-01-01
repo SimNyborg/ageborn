@@ -195,5 +195,26 @@ lead late, at 6:48"), or, when the winner's ink is the smaller, fall back to the
 typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.test.ts tests/integrity` 288 passed,
 1 skipped; e2e `matchStory` 8 passed and `simple-result` passed (production build).
 
+## Round 4 (orchestrator's reading of 5bfc427f): the fifth rule and a whole wallet chip
 
-READY FOR REVIEW 5bfc427f
+Dansk kort: den femte regel ("You turned the war at 6:48") er bygget, og egenskaben holder nu i 200 af 200 kampe fra
+begge sæder. Tegnebogs-chippen sidder nu hel på Rewards-panelets øverste kant i alle fire størrelser.
+
+- **The fifth rule.** When the last leader's ink is the smaller and no comeback applies: "You turned the war at 6:48" /
+  "They turned the war at 5:52", the coin where it was. It comes before "led all match" and "led for good". The
+  property now reads: the headline favours the side with the larger ink, or it says the war turned or someone came
+  back. **200 of 200 matches, from both seats** (`MATCH_STORY_PROPERTY=200`, 96 s); 16 seeds by default. Model tests
+  for the rule from both seats; "They turned the war at 10:59" fits one line at all four sizes.
+- **The wallet chip (live, own commit 148a4b7).** It was cut because the Rewards panel scrolls (its overflow clips).
+  The collect layer now plays in the right column, so the chip rides the panel's top edge whole, as a tab at the
+  heading row's right end, with 11 px of air above the first reward row. I chose the edge over the heading row: inside
+  the row the chip would have to shrink to about 60% to keep 4 px of air at 667x375, and its number would drop under
+  9 px. A new e2e check (four sizes) finds no ancestor cutting the chip's box, its top on screen and at least 4 px of
+  air. Pictures: `cloud-match-story-card/wallet-chip-before-after.jpg` (left before, right after).
+
+### Gates (round 4)
+
+typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.test.ts` 74 passed, `tests/integrity`
+214 passed; the property at 200 matches passed; e2e `matchStory` (with the chip checks) and `simple-result`: 34 passed
+against the production build.
+

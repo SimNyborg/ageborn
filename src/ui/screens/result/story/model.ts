@@ -257,6 +257,8 @@ export interface LedgerHead {
   atMs: number | null;
   favours: Who | null;
   comeback: boolean;
+  /** "You turned the war": the last leader's ink was the smaller (their ink, then yours). */
+  turned: boolean;
 }
 
 /** How long `side` held the army lead (by its changes) before `atMs`. */
@@ -273,26 +275,30 @@ function heldBefore(changes: readonly { atMs: number; side: Side }[], side: Side
 /**
  * The headline (review rounds 1 and 2): a comeback from where it began; an army lead taken in the first 30 s and never
  * lost reads "led all match"; a lead taken by a side that had already held it for more than a quarter of the match
- * reads "for good"; a draw names the army that led for more than half of the match. The headline never favours the
- * side whose ink is the smaller (the property test in `src/app/test/matchStory.test.ts`), the comeback aside.
+ * reads "for good"; a draw names the army that led for more than half of the match; and before those, when the last
+ * leader's ink is the smaller, "You turned the war at ...". So the headline favours the side with the larger ink, or
+ * says that the war turned or that someone came back (the property test in `src/app/test/matchStory.test.ts`).
  */
 export function headOf(story: Pick<LedgerStory, 'turningPoint' | 'leadChanges' | 'armyAheadMs' | 'durationMs' | 'endReason'>, me: Side, ahead: readonly [number, number]): LedgerHead {
   const tp = story.turningPoint;
   const dur = Math.max(1, story.durationMs);
   if (!tp) {
     const led: Side | null = ahead[0] * 2 > dur ? 0 : ahead[1] * 2 > dur ? 1 : null;
-    if (led === null) return { key: `${K}.tp.draw`, atMs: null, favours: null, comeback: false };
+    if (led === null) return { key: `${K}.tp.draw`, atMs: null, favours: null, comeback: false, turned: false };
     const end = story.endReason === 'bothDestroyed' ? 'fell' : 'even';
-    return { key: `${K}.tp.drawArmy.${whoOf(me, led)}.${end}`, atMs: null, favours: whoOf(me, led), comeback: false };
+    return { key: `${K}.tp.drawArmy.${whoOf(me, led)}.${end}`, atMs: null, favours: whoOf(me, led), comeback: false, turned: false };
   }
   const who = whoOf(me, tp.leader);
-  if (tp.by === 'comeback') return { key: `${K}.tp.comeback.${who}`, atMs: tp.atMs, favours: who, comeback: true };
+  const plain = { favours: who, comeback: false, turned: false };
+  if (tp.by === 'comeback') return { key: `${K}.tp.comeback.${who}`, atMs: tp.atMs, favours: who, comeback: true, turned: false };
+  // the fifth rule (round 3): the last leader's ink is the smaller, so the story is their ink, then yours
+  if (ahead[tp.leader] < ahead[(1 - tp.leader) as Side]) return { key: `${K}.tp.turned.${who}`, atMs: tp.atMs, favours: who, comeback: false, turned: true };
   if (tp.by === 'army' && story.leadChanges) {
     const later = story.leadChanges.some((c) => c.atMs > tp.atMs);
-    if (tp.atMs <= ALL_MATCH_MS && !later) return { key: `${K}.tp.all.${who}`, atMs: null, favours: who, comeback: false };
-    if (heldBefore(story.leadChanges, tp.leader, tp.atMs) * 4 > dur) return { key: `${K}.tp.good.${who}`, atMs: tp.atMs, favours: who, comeback: false };
+    if (tp.atMs <= ALL_MATCH_MS && !later) return { key: `${K}.tp.all.${who}`, atMs: null, ...plain };
+    if (heldBefore(story.leadChanges, tp.leader, tp.atMs) * 4 > dur) return { key: `${K}.tp.good.${who}`, atMs: tp.atMs, ...plain };
   }
-  return { key: headKeyOf(tp, me), atMs: tp.atMs, favours: who, comeback: false };
+  return { key: headKeyOf(tp, me), atMs: tp.atMs, ...plain };
 }
 
 /** The event that names the turning point: its key (`{time}`) and time, or null for none. */

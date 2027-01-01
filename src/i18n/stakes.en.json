@@ -60,6 +60,10 @@
             "fell": "Their army led; both bases fell",
             "even": "Their army led; it ended even"
           }
+        },
+        "turned": {
+          "me": "You turned the war at {time}",
+          "foe": "They turned the war at {time}"
         }
       },
       "moment": {

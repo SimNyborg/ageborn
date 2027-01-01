@@ -8274,3 +8274,11 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - The property "the headline never favours the smaller ink, the comeback aside" holds on 16 seeds and breaks in 29 of
   200 (late army changes by the winner); reported, no fifth rule until the orchestrator rules.
 - The live wallet chip rides the Rewards panel's top edge (the collect layer there draws past the panel): 8 px of air.
+
+## MATCH-STORY-CARD round 4, 2027-01-01: the fifth headline rule and the whole wallet chip
+
+- "You turned the war at {time}" when the last leader's ink is the smaller and no comeback applies; it comes before
+  "led all match" and "led for good". The property holds in 200 of 200 matches from both seats.
+- The live wallet chip plays in the Result's right column (the Rewards panel scrolls and clipped it) and rides the
+  panel's top edge whole, 11 px above the first reward row; chosen over the heading row, where it would have had to
+  shrink below a readable size at 667x375.

@@ -389,9 +389,8 @@ describe('the match story on real AI matches (Short War)', () => {
 /**
  * The headline never favours the side whose ink is the smaller (review round 2): on every recorded match, from both
  * seats, the side the headline names led (the time the drawn line spends on its side) at least as long as the other,
- * or the headline is a comeback. 16 seeds here; `MATCH_STORY_PROPERTY=200` runs the review's 200, which breaks it in
- * 29 matches (a late army change by the winner after the loser's army led longest; reported to the orchestrator before
- * any fifth rule, `docs/reports/cloud-match-story-card.md` round 3).
+ * or the headline says the war turned or that someone came back. 16 seeds here; `MATCH_STORY_PROPERTY=200` runs the
+ * review's 200 (the bar: 200 of 200, from both seats).
  */
 describe('the Result headline against the ink (real AI matches)', () => {
   it('never favours the side whose ink is the smaller, the comeback aside', () => {
@@ -405,7 +404,7 @@ describe('the Result headline against the ink (real AI matches)', () => {
         const v = ledgerView(st);
         const key = v.head.key.replace(/\.(me|foe)(\.|$)/, '$2');
         seen[key] = (seen[key] ?? 0) + 1;
-        if (v.head.favours === null || v.head.comeback) continue;
+        if (v.head.favours === null || v.head.comeback || v.head.turned) continue;
         const mine = v.numbers.armyAhead.mineMs;
         const theirs = v.numbers.armyAhead.theirsMs;
         const ok = v.head.favours === 'me' ? mine >= theirs : theirs >= mine;
