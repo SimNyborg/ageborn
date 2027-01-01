@@ -2,7 +2,8 @@
 
 Branch `audio-announcer` (from `main-ipy06f` `daea4ebe`, merged with `main-ipy06f` `2b943a5a`). Brief:
 `docs/briefs/audio-announcer.md`. Feedback: `docs/feedback/audio-announcer.md`. `S` = this session's scratch
-folder (`/tmp/claude-0/s/747584223253/scratchpad`), not kept.
+folder (`/tmp/claude-0/s/747584223253/scratchpad`), not kept. **`ANNOUNCER_LIVE` has been on since 2027-01-01**; this
+report describes the work before that, when the switch was off.
 
 ## What is done
 

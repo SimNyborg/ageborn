@@ -8425,3 +8425,27 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
 - **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
 - **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+
+## ANNOUNCER-ON, 2027-01-01: the announcer speaks, and one switch covers both voices
+
+- **Why:** on 2027-01-01 the owner wrote that they could not hear the narrator in the game. The narrator speaks only in
+  the tutorial, in a few hints up to match 5 and at three first-time moments, so a player past those hears no voice at
+  all; the announcer was built and reviewed (r2 PASS) but off. `ANNOUNCER_LIVE` is now true. What r1 and r2 settled
+  stays: English only, silent in a tutorial battle, and silent where the narrator names the moment.
+- **One switch.** Settings › Narrator is now **Voices** ("Announces battles and reads tips aloud"), with the Voice
+  volume under it. The save field stays `settings.narrator` and the test id `set-narrator`: no migration, and a player
+  who had the narrator off hears neither voice.
+- **The route** is `applySettings` (`src/app/boot.ts`), which already applies volumes at boot and at every change: it
+  tells the audio service (`setAnnouncer`, duck-typed). Holding every line from `app/narration` was the other way; it
+  would have needed a second warm-up for a switch turned on in the middle of a battle. Off, a line being said is cut
+  and nothing is fetched; lines asked for meanwhile are remembered and load when the switch goes on.
+- **The first win and the first Legendary are held for the narrator whatever the switch says** (`narration/moments.ts`):
+  with it off both are silent anyway, and turned on in mid-battle the two would otherwise have named the win together.
+  The narrator also joins a battle whose voices were off at its start.
+- **Credits** name ElevenLabs for the announcer's voice. The paid plan asks for no attribution and no note had agreed on
+  one; the line is there because the list names the narrator's model, and one switch now covers both voices.
+- **Loudness, measured in a production build** (the buses recorded at default volumes; 300 Hz to 3 kHz; a phone speaker
+  modelled as a 500 Hz high-pass). Countdown: 26-35 dB over the music, no effects yet, so very clear. "Victory!": 4-7 dB
+  over the music and the collapse together. "Defeat.": level with the collapse, about 7 dB over it on a phone speaker.
+  "Legendary!": 2 dB under the card's own fanfare on either, so it is the one line that is hard to hear. The 6 dB duck
+  lowers the music only, and it is the effects that cover these three. Not changed here: a mix change is its own decision.
