@@ -149,3 +149,5 @@ mirrors it), so the gap holds in both.
   (`medic-last-cell-game-scale-r4.jpg`): a bare-headed man lying on his side with his helmet behind his back.
 
 Merges only after R7 ships.
+
+READY FOR REVIEW 9cf77873
