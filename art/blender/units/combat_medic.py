@@ -252,18 +252,17 @@ def _hit(k):
 # tips back, coming to rest on its rim behind his head (his old fling-and-spin, now a fall with weight)
 DIE_NAME = "d1.reel"
 DIE_CZ, DIE_LIE = 26.0, 10.0
-HAT_X = [0.0, -1.0, -2.5, -4.0, -5.0, -9.0, -12.0, -12.0]
-HAT_Y = [0.0, -3.0, -7.0, -11.0, -12.0, 2.0, 9.0, 9.0]
-HAT_Z = [0.0, 7.0, 14.0, 15.0, 7.0, -16.0, -22.0, -22.0]
-HAT_R = [0.0, -15.0, -35.0, -60.0, -80.0, -90.0, -90.0, -90.0]
+HAT_X = [0.0, -1.0, -2.5, -4.0, -5.0, 0.0, -4.0, -4.0]
+HAT_Y = [0.0, -3.0, -7.0, -11.0, -12.0, 10.0, 16.0, 16.0]
+HAT_Z = [0.0, 7.0, 14.0, 15.0, 7.0, -7.0, -22.0, -22.0]
+HAT_R = [0.0, -15.0, -35.0, -60.0, -80.0, -85.0, -40.0, -40.0]
 # R5 nit: a cant on the lift, so the helmet flicks off at an angle instead of riding square above his head while he
 # faces the viewer (after the pitch, rz reads as a roll in the screen plane); it lands back on its rim.
 # Item 57 (REV-MOTION nit on R5-MARKS push B): the pop starts on key 1 and clears the head by key 2; y carries it out
 # to the side of his head (screen left on this facing) and rz tips it 55-72 degrees, so on keys 2-4 it reads as a
-# helmet flying off, not as a helmet stacked on the head. Round 2: one arc and one landing. It drops behind his
-# shoulder on key 5 (x away from the camera, z toward his feet, y up once he lies on his side)
-# and rests on the ground behind him on keys 6-7, its dome showing over his shoulder, so the corpse keeps its bare
-# head; it never goes back to the crown
+# helmet flying off, not as a helmet stacked on the head. Round 2-3: one arc and one landing,
+# always in view. It comes down over his shoulder on key 5 and rests on its rim behind his shoulder on keys 6-7, its
+# crown (the level 7 scrim) standing clear above the body, beside his bare head; it never goes back onto his head
 HAT_RZ = [0.0, 22.0, 55.0, 72.0, 50.0, 40.0, 30.0, 30.0]
 
 

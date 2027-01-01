@@ -78,9 +78,8 @@ his belly, where it covered the blue tunic and failed the 18 % team-fill gate on
   and `unitSheetPixels.gen.ts` restamped.
 - Marks: the level 7 scrim (`crest`, on the `hat` joint) now sits on the fallen helmet (die_05-07 at x about -37 lu,
   where round 1 had it with the helmet on the head at -58 to -61). Checked in battle at level 10 with `marks=1`
-  (`medic-death-L10-marks-r2.jpg`); the green piece by his chin there is the level 10 cape, not the scrim.
-- Game scale, every frame (every=1, 46 sim steps from the killing blow to rest): `medic-death-844-every-frame-r2.jpg`
-  and `medic-death-1280-every-frame-r2.jpg`. The helmet leaves, flies, lands once and stays down.
+  (round 2 board, replaced in round 3); the green piece by his chin there is the level 10 cape, not the scrim.
+- Game scale, every frame (every=1, 46 sim steps from the killing blow to rest): round 2 every-frame boards (replaced by the round 3 boards). The helmet leaves, flies, lands once and stays down.
 
 **2. Herald (optional).** Not re-rendered: nothing else needed a Herald render, and the brief says not to render it
 only for this.
@@ -103,5 +102,25 @@ only for this.
   head by their own docs; their users are in the loose-part list above.
 
 Merges only after R7 ships.
+(Round 2: READY FOR REVIEW 2e11d7ea)
 
-READY FOR REVIEW 2e11d7ea
+## Round 3 (answer to FIX round 2)
+
+**1. The helmet stays in view on die_05.** Its die_05 key now brings it down over the top of his shoulder instead of
+behind the body, and on die_06 and die_07 it rests on its rim behind his shoulder with the crown standing clear above
+the body (`HAT_X/Y/Z/R` keys 5-7: x 0/-4, y 10/16, z -7/-22, r -85/-40). Team fill on die_05-07 is 23-24 % (gate 18 %).
+**2. The level 7 crest stays on the helmet.** No change to the mark system was needed: with the crown clear of the
+torso, the measured crest is visible (100 %) on every die frame. Its place moves one way only: x -38.1, -40.5, -45.4,
+-47.8 lu and y 43.0, 37.9, 32.0, 29.0 on die_04-07 (round 2: hidden, 0-20 %, on die_05-07).
+- Re-render: only `die_05`-`die_07` and their `_team` cells change; clip meta and `animations` byte-identical;
+  `clippedFrames` [], `failures` []; `anchors_only --bundles --marks` 1 of 1 (marks, damage, pixel table restamped);
+  `check_timing.mjs` timing unchanged (168 units); vitest src/visuals src/render tests/integrity 5,677 passed.
+- Game scale, every sim step from the killing blow to rest (37 steps), at levels 1, 7 and 10 with `marks=1`, the
+  Medic on the left and on the right: the helmet is visible on every step and moves one way, the crest rides it to
+  the ground (`medic-death-844-every-frame-L7-right-L10-left-r3.jpg`,
+  `medic-death-844-every-frame-L7-left-L1-right-r3.jpg`; the L1-left and L10-right boards looked the same and are not
+  committed). In the left-side runs at L7 and L10 an enemy commando stands over him and hides part of the body; that
+  is the scenario, not the sheet. I used my own spawns (death at sim steps 140-176 at L1, 160-196 at L7 and L10), so
+  my step numbers differ from the reviewer's 219-250.
+
+Merges only after R7 ships.

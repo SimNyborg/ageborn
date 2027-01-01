@@ -26,8 +26,8 @@
   },
   "combat_medic_idle_00_team": {
    "frame": {
-    "x": 878,
-    "y": 155,
+    "x": 865,
+    "y": 307,
     "w": 48,
     "h": 71
    },
@@ -74,8 +74,8 @@
   },
   "combat_medic_idle_01_team": {
    "frame": {
-    "x": 744,
-    "y": 2,
+    "x": 222,
+    "y": 309,
     "w": 50,
     "h": 73
    },
@@ -122,8 +122,8 @@
   },
   "combat_medic_idle_02_team": {
    "frame": {
-    "x": 631,
-    "y": 177,
+    "x": 331,
+    "y": 304,
     "w": 50,
     "h": 76
    },
@@ -170,8 +170,8 @@
   },
   "combat_medic_idle_03_team": {
    "frame": {
-    "x": 737,
-    "y": 80,
+    "x": 715,
+    "y": 170,
     "w": 51,
     "h": 73
    },
@@ -218,7 +218,7 @@
   },
   "combat_medic_idle_04_team": {
    "frame": {
-    "x": 687,
+    "x": 693,
     "y": 92,
     "w": 46,
     "h": 74
@@ -266,8 +266,8 @@
   },
   "combat_medic_idle_05_team": {
    "frame": {
-    "x": 844,
-    "y": 308,
+    "x": 889,
+    "y": 229,
     "w": 47,
     "h": 71
    },
@@ -314,8 +314,8 @@
   },
   "combat_medic_walk_00_team": {
    "frame": {
-    "x": 905,
-    "y": 2,
+    "x": 841,
+    "y": 78,
     "w": 54,
     "h": 72
    },
@@ -362,8 +362,8 @@
   },
   "combat_medic_walk_01_team": {
    "frame": {
-    "x": 151,
-    "y": 313,
+    "x": 939,
+    "y": 153,
     "w": 55,
     "h": 68
    },
@@ -410,8 +410,8 @@
   },
   "combat_medic_walk_02_team": {
    "frame": {
-    "x": 784,
-    "y": 311,
+    "x": 879,
+    "y": 154,
     "w": 56,
     "h": 71
    },
@@ -458,8 +458,8 @@
   },
   "combat_medic_walk_03_team": {
    "frame": {
-    "x": 841,
-    "y": 79,
+    "x": 818,
+    "y": 156,
     "w": 57,
     "h": 72
    },
@@ -506,8 +506,8 @@
   },
   "combat_medic_walk_04_team": {
    "frame": {
-    "x": 902,
-    "y": 78,
+    "x": 956,
+    "y": 2,
     "w": 51,
     "h": 72
    },
@@ -530,8 +530,8 @@
   },
   "combat_medic_walk_05": {
    "frame": {
-    "x": 566,
-    "y": 186,
+    "x": 628,
+    "y": 92,
     "w": 61,
     "h": 83
    },
@@ -554,8 +554,8 @@
   },
   "combat_medic_walk_05_team": {
    "frame": {
-    "x": 930,
-    "y": 154,
+    "x": 966,
+    "y": 225,
     "w": 52,
     "h": 67
    },
@@ -602,7 +602,7 @@
   },
   "combat_medic_walk_06_team": {
    "frame": {
-    "x": 846,
+    "x": 841,
     "y": 2,
     "w": 55,
     "h": 72
@@ -650,8 +650,8 @@
   },
   "combat_medic_walk_07_team": {
    "frame": {
-    "x": 832,
-    "y": 233,
+    "x": 899,
+    "y": 78,
     "w": 56,
     "h": 71
    },
@@ -698,8 +698,8 @@
   },
   "combat_medic_attack_00_team": {
    "frame": {
-    "x": 733,
-    "y": 248,
+    "x": 743,
+    "y": 80,
     "w": 47,
     "h": 73
    },
@@ -794,8 +794,8 @@
   },
   "combat_medic_attack_02_team": {
    "frame": {
-    "x": 792,
-    "y": 79,
+    "x": 729,
+    "y": 247,
     "w": 45,
     "h": 73
    },
@@ -842,8 +842,8 @@
   },
   "combat_medic_attack_03_team": {
    "frame": {
-    "x": 685,
-    "y": 177,
+    "x": 448,
+    "y": 297,
     "w": 44,
     "h": 75
    },
@@ -890,8 +890,8 @@
   },
   "combat_medic_attack_04_team": {
    "frame": {
-    "x": 798,
-    "y": 2,
+    "x": 770,
+    "y": 157,
     "w": 44,
     "h": 73
    },
@@ -938,8 +938,8 @@
   },
   "combat_medic_attack_05_team": {
    "frame": {
-    "x": 831,
-    "y": 156,
+    "x": 794,
+    "y": 2,
     "w": 43,
     "h": 73
    },
@@ -986,7 +986,7 @@
   },
   "combat_medic_attack_06_team": {
    "frame": {
-    "x": 784,
+    "x": 778,
     "y": 234,
     "w": 44,
     "h": 73
@@ -1034,8 +1034,8 @@
   },
   "combat_medic_attack_07_team": {
    "frame": {
-    "x": 781,
-    "y": 157,
+    "x": 744,
+    "y": 2,
     "w": 46,
     "h": 73
    },
@@ -1082,8 +1082,8 @@
   },
   "combat_medic_hit_00_team": {
    "frame": {
-    "x": 622,
-    "y": 273,
+    "x": 655,
+    "y": 179,
     "w": 56,
     "h": 76
    },
@@ -1130,7 +1130,7 @@
   },
   "combat_medic_hit_01_team": {
    "frame": {
-    "x": 398,
+    "x": 388,
     "y": 301,
     "w": 56,
     "h": 81
@@ -1178,8 +1178,8 @@
   },
   "combat_medic_hit_02_team": {
    "frame": {
-    "x": 733,
-    "y": 170,
+    "x": 681,
+    "y": 259,
     "w": 44,
     "h": 74
    },
@@ -1226,7 +1226,7 @@
   },
   "combat_medic_hit_03_team": {
    "frame": {
-    "x": 963,
+    "x": 900,
     "y": 2,
     "w": 52,
     "h": 72
@@ -1274,8 +1274,8 @@
   },
   "combat_medic_hit_04_team": {
    "frame": {
-    "x": 682,
-    "y": 257,
+    "x": 276,
+    "y": 307,
     "w": 47,
     "h": 75
    },
@@ -1322,8 +1322,8 @@
   },
   "combat_medic_die_00_team": {
    "frame": {
-    "x": 892,
-    "y": 230,
+    "x": 959,
+    "y": 78,
     "w": 52,
     "h": 68
    },
@@ -1370,8 +1370,8 @@
   },
   "combat_medic_die_01_team": {
    "frame": {
-    "x": 628,
-    "y": 92,
+    "x": 622,
+    "y": 273,
     "w": 55,
     "h": 81
    },
@@ -1538,18 +1538,18 @@
   },
   "combat_medic_die_05": {
    "frame": {
-    "x": 222,
-    "y": 309,
+    "x": 566,
+    "y": 186,
     "w": 85,
-    "h": 72
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 42,
-    "y": 139,
+    "y": 128,
     "w": 85,
-    "h": 72
+    "h": 83
    },
    "sourceSize": {
     "w": 257,
@@ -1562,18 +1562,18 @@
   },
   "combat_medic_die_05_team": {
    "frame": {
-    "x": 895,
-    "y": 302,
-    "w": 56,
-    "h": 66
+    "x": 826,
+    "y": 232,
+    "w": 59,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 57,
-    "y": 138,
-    "w": 56,
-    "h": 66
+    "x": 54,
+    "y": 133,
+    "w": 59,
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -1586,18 +1586,18 @@
   },
   "combat_medic_die_06": {
    "frame": {
-    "x": 311,
-    "y": 307,
+    "x": 778,
+    "y": 311,
     "w": 83,
-    "h": 65
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 39,
-    "y": 139,
+    "y": 133,
     "w": 83,
-    "h": 65
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -1610,18 +1610,18 @@
   },
   "combat_medic_die_06_team": {
    "frame": {
-    "x": 957,
-    "y": 78,
-    "w": 45,
-    "h": 67
+    "x": 794,
+    "y": 79,
+    "w": 43,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 60,
-    "y": 141,
-    "w": 45,
-    "h": 67
+    "x": 62,
+    "y": 135,
+    "w": 43,
+    "h": 73
    },
    "sourceSize": {
     "w": 257,
@@ -1634,18 +1634,18 @@
   },
   "combat_medic_die_07": {
    "frame": {
-    "x": 63,
-    "y": 316,
+    "x": 116,
+    "y": 313,
     "w": 84,
-    "h": 63
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 37,
-    "y": 143,
+    "y": 138,
     "w": 84,
-    "h": 63
+    "h": 68
    },
    "sourceSize": {
     "w": 257,
@@ -1658,18 +1658,18 @@
   },
   "combat_medic_die_07_team": {
    "frame": {
-    "x": 948,
-    "y": 225,
-    "w": 48,
-    "h": 60
+    "x": 917,
+    "y": 304,
+    "w": 45,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 56,
-    "y": 148,
-    "w": 48,
-    "h": 60
+    "x": 59,
+    "y": 140,
+    "w": 45,
+    "h": 68
    },
    "sourceSize": {
     "w": 257,
