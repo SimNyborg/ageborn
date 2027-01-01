@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest';
 import { cardBook } from '../../src/ai/book';
 import type { AgeId, CompiledContent, FormatId, Loadout, UnitDef } from '../../src/contracts';
-import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
 import { EXPLOIT_TARGETS, exploitDefaults, exploitJobs, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
@@ -16,6 +15,9 @@ import type { MatchSummary, SideStats } from '../lib/metrics';
 import { mergePatch } from '../lib/patch';
 import { agesOf, planIssues, sideConfig, unitsOfAge } from '../lib/plans';
 import { createProxy, EXPLOIT_PROXIES, hasShieldWall, inMonoGroup, SIGNATURE_PROXIES, signatureProxies, STRATEGIES, type ProxyId } from '../proxies';
+
+/** The game before the signature drops (drop 0: the live game until drop 1 ships, then measurable by name). */
+const live = contentFor({ signatures: 0 });
 
 const drop1 = contentFor({ signatures: 1 });
 const G5: readonly ProxyId[] = ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'];
@@ -51,7 +53,7 @@ describe('the G5 proxy list', () => {
     expect(signatureProxies(0)).toEqual([]);
     for (const id of G5) expect(EXPLOIT_PROXIES).not.toContain(id);
     // a live run's default list is the B12 set, as before; `--signatures 1` adds the drop's proxies after it
-    expect(exploitDefaults('smoke').proxies).toEqual([...EXPLOIT_PROXIES]);
+    expect(exploitDefaults('smoke', 0).proxies).toEqual([...EXPLOIT_PROXIES]);
     expect(exploitDefaults('smoke', 1).proxies).toEqual([...EXPLOIT_PROXIES, ...G5]);
   });
 

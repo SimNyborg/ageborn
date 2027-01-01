@@ -5,8 +5,9 @@
  * game itself hides it (docs/decisions.md, release gate). Test data only; nothing in the game reads it.
  */
 import { compileContent } from '@/content/compile';
-import { counterFile, metaTables, type Content } from '@/content';
-import { raw } from '@/content/raw';
+import { baseMetaTables, counterFile, metaTables, type Content } from '@/content';
+import { raw as baseRaw } from '@/content/raw';
+import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from '@/content/raw/signatures';
 import type { RawContent } from '@/content/raw/types';
 import { skinList } from '@/content/skins';
 
@@ -17,6 +18,9 @@ function open<T extends { released?: boolean }>(x: T): T {
 }
 
 /** The raw tables with every `released` flag removed. */
+/** The live raw tables: the drops the live game plays applied, as `src/content/index.ts` builds them (none at drop 0). */
+const raw: RawContent = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS).raw;
+
 export const rawAllReleased: RawContent = {
   ...raw,
   ages: raw.ages.map((t) => ({ ...t, units: t.units.map(open), turrets: t.turrets.map(open), ...(t.forts ? { forts: t.forts.map(open) } : {}) })),

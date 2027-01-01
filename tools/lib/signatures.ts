@@ -106,14 +106,14 @@ export function referenceDrop(drop: number): number {
 
 /**
  * The content a drop is measured against: drop n − 1's (the live `content` itself for drop 1 while the live game
- * plays drop 0). The live drop and below have no reference but the live content.
+ * plays drop 0; drop 0's, the game before the drops, once drop 1 is live). Drop 0 has no reference but itself.
  */
 export function referenceContent(drop: number): CompiledContent {
   // A run with the Samurai Age is read against the same merged drop without it: what the age itself changes.
   if (shogunRun()) return dropContent(drop, true, false);
   // A merged run is read against the same drop unmerged: what the merge itself changes (item 15 5.10).
   if (merge15Run()) return dropContent(drop, false);
-  return drop <= LIVE_SIGNATURE_DROP ? liveContent : dropContent(referenceDrop(drop), false);
+  return dropContent(referenceDrop(drop), false);
 }
 
 /**

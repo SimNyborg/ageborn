@@ -18,7 +18,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { AgeId, CompiledContent } from '../../src/contracts';
-import { LIVE_SIGNATURE_DROP, metaTables } from '../../src/content';
+import { LIVE_SIGNATURE_DROP, baseMetaTables } from '../../src/content';
 import { applySignatures, counterFileFor } from '../../src/content/drops';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
@@ -311,7 +311,7 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
 
 /** The matrix file's input hash against the drop's current inputs (a stale matrix lags the sim). */
 export function matrixFreshness(drop: number): { file: string; expected: string; stale: boolean } {
-  const tables = applySignatures(raw, metaTables, drop);
+  const tables = applySignatures(raw, baseMetaTables, drop);
   const all = tables.raw.ages.flatMap((t) => t.units);
   const expected = `sig${drop}-${counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION)}`;
   const file = counterFileFor(drop).inputHash;

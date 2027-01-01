@@ -20,6 +20,14 @@ import { estimateWithinCheck } from '../report';
 import { SIGNATURES_ENV, dropContent, dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from '../lib/signatures';
 import { COMMAND_FLAGS, HELP, main } from '../sim-cli';
 
+/**
+ * Tests of drop 1 as a drop above the live game (the release gate's tools and settings). They run while the live game
+ * plays drop 0; once drop 1 is live (R4) drop 1 is the live drop and drop 2's tests cover the same tools
+ * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ */
+const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+
+
 const saved = { sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
 const tmp = mkdtempSync(path.join(tmpdir(), 'ageborn-sig-'));
 
@@ -56,7 +64,7 @@ function jobs(): MatchJob[] {
 }
 
 describe('the drop setting', () => {
-  it('reads the drop from AGEBORN_SIGNATURES; unset is the live drop', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('reads the drop from AGEBORN_SIGNATURES; unset is the live drop', () => {
     delete process.env[SIGNATURES_ENV];
     expect(signatureDrop()).toBe(LIVE_SIGNATURE_DROP);
     expect(isDropRun()).toBe(false);
@@ -87,7 +95,7 @@ describe('the content the tools play', () => {
     expect(dropContent(LIVE_SIGNATURE_DROP)).toBe(content);
   });
 
-  it("is drop n's content with --signatures n (the same object contentFor gives)", () => {
+  it.runIf(DROP1_ABOVE_LIVE)("is drop n's content with --signatures n (the same object contentFor gives)", () => {
     delete process.env[PATCH_ENV];
     setSignatureDrop(1);
     const c = patchedGameContent();
@@ -113,7 +121,7 @@ describe('the content the tools play', () => {
 });
 
 describe('reports of a drop run', () => {
-  it('name the drop and the content hash; a live run adds nothing', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('name the drop and the content hash; a live run adds nothing', () => {
     const drop = contentFor({ signatures: 1 });
     expect(dropParams(drop, 1)).toEqual({ signatures: 1, contentHash: drop.hash });
     expect(dropParams(content, LIVE_SIGNATURE_DROP)).toEqual({});
@@ -125,7 +133,7 @@ describe('reports of a drop run', () => {
 });
 
 describe('worker threads', () => {
-  it('play the same drop content as the main thread (AGEBORN_SIGNATURES is inherited)', async () => {
+  it.runIf(DROP1_ABOVE_LIVE)('play the same drop content as the main thread (AGEBORN_SIGNATURES is inherited)', async () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
     const live = await runJobs(jobs(), { workers: 0 });
@@ -152,7 +160,7 @@ describe('sim-cli --signatures', () => {
     await expect(main(['balance', '--live-rows', '--matches', '2', '--no-mirror'])).rejects.toThrow(/--live-rows needs --signatures/);
   });
 
-  it('writes a report that names the drop and its content hash', async () => {
+  it.runIf(DROP1_ABOVE_LIVE)('writes a report that names the drop and its content hash', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const err = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
@@ -217,7 +225,7 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
     expect(rowDiff(drop, live)).toMatchObject({ value: 75, n: 2 });
   });
 
-  it("plays each changed card's row on the live rules too (same window, seeds and plans); the Legion has none", () => {
+  it.runIf(DROP1_ABOVE_LIVE)("plays each changed card's row on the live rules too (same window, seeds and plans); the Legion has none", () => {
     const drop1 = contentFor({ signatures: 1 });
     expect(content.units['legion' as CardId]).toBeUndefined();
     const o = { ...balanceDefaults('smoke'), pairsPerCard: 3, mirror: false, cardFormat: 'w1.bronze' as FormatId, workers: 0 };
@@ -247,7 +255,7 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
     expect(COMMAND_FLAGS['balance']).toContain('variant');
   });
 
-  it('plays the live variant under drop 1 exactly as the live game', async () => {
+  it.runIf(DROP1_ABOVE_LIVE)('plays the live variant under drop 1 exactly as the live game', async () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
     const live = await runJobs(jobs(), { workers: 0 });
