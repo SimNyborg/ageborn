@@ -88,6 +88,8 @@ export const MERGE15_DROP3_FIELDS: Readonly<Record<CardId, readonly string[]>> =
   crystal_guard: ['abilities[resist]'],
   barrier_trooper: ['abilities[resist]'],
   drone_carrier: ['abilities[summon]'],
+  // D3-CONTENT's C3b gives the Crab Mech a cleave, which the merge carries
+  crab_mech: ['attacks.0.cleave'],
 };
 
 /**
