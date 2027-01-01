@@ -20,11 +20,11 @@ const out = arg('out', 'proof');
 const [age, sid] = arg('scene', 'gunpowder.windmill_polder').split('.');
 // the battle camera's view (lu) and ground line (share of the screen height) at zoom 1, measured in the live game
 // (docs/requests/polish-proof-framing.md: top band, tray and the war bar's drawn bottom). L and R show the world's ends;
-// --frame 2 takes the new framing's numbers (item 38: wider where a base stands, 1,100 lu on desktops).
+// --frame 2 takes the new framing's numbers (item 38: wider where a base stands, 1,200 lu on desktops).
 const frame2 = arg('frame', '1') === '2';
 const DEVICES = {
   p844: { w: 844, h: 390, view: 942, endView: frame2 ? 1178 : 942, ground: 0.728, insets: '69,94,75', at: ['L', 'M', 'R'] },
-  desk: { w: 1280, h: 720, view: frame2 ? 1100 : 1400, endView: frame2 ? 1100 : 1400, ground: 0.632, insets: '96,128,102', at: ['M'] },
+  desk: { w: 1280, h: 720, view: frame2 ? 1200 : 1400, endView: frame2 ? 1200 : 1400, ground: 0.632, insets: '96,128,102', at: ['M'] },
 };
 /** The world's ends (lu): src/render/layout.ts. */
 const WORLD = { left: -180, right: 2180 };

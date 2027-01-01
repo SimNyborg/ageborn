@@ -459,7 +459,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   }
 
   // Item 38, behind the frame switch: the tightest tray at every size the framing was drawn for, with the budget above.
-  for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
+  for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [568, 320], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
     test(`the new framing at ${w} x ${h}: cards of 44 px and room over the base`, async ({ page }) => {
       test.setTimeout(120_000);
       const problems = watchPage(page);

@@ -1,5 +1,5 @@
 /**
- * The battle framing's release switch (item 38). The new framing (room over the bases, the 1,100 lu desktop view and
+ * The battle framing's release switch (item 38). The new framing (room over the bases, the 1,200 lu desktop view and
  * the HUD's share: the narrow tray, the research chip, the Twins' face) ships behind {@link FRAME_V2_LIVE} until the
  * owner has seen it; `?dev=1&frame=2` turns it on for one page, as `visuals/levelMarks/switch.ts` does for the marks.
  *
