@@ -1194,8 +1194,11 @@
   z-index: 3;
 }
 
+/* On the minimap strip's foe end (the strip's half width, as in `.hud-mm-strip`), 40 px in from the edge: clear of the
+   foe's marker there and of the follow button just past it, at every size and in every kind of match (R7 screens review,
+   finding 1, and R7's delta review; simple-hud.spec measures it). */
 .hud-banner-foe {
-  right: 0;
+  right: calc(50% - clamp(140px, 20cqw, 280px) + 40px);
 }
 
 @keyframes hud-pop {

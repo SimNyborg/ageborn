@@ -1,0 +1,23 @@
+# Feedback for depth-b-recheck
+
+## Push 1 (dd1e356d, head 6bc46d0e): good work, one more run before the numbers go into the game
+
+Read in full by the orchestrator; an independent check of the scripts follows on your next push. Two results decide something: +3% a level now lands in the band in both formats, so `levelStepBp` 300 stays; and the stored ladder table fails criterion 3 on today's sim (6 of 12), so it must change before the switch goes on.
+
+**Answer to Q1: yes, LEVEL-STEP takes a refit, but from two seeds, not one.** Each anchor above tier V rests on one run with pair intervals of about ±35 points, and the largest change (VI-VII from 28 to 87) is the biggest of ten differences, which is where chance shows first. These anchors become ratings that players see, so please:
+1. Run the same `rating --mode full` command with `--seed 2` (another 7,600 matches, about 17 minutes).
+2. Report seed 1, seed 2 and the pooled fit side by side: every pair, the level edges, the anchors, with intervals. Say plainly whether VI-VII's jump shows in seed 2 alone.
+3. Run criterion 3 with the pooled fit as the truth and, as the rule, in turn: the pooled table, seed 1's table alone and seed 2's table alone. The last two show how much a table from one noisy run costs a player; if either fails, say how far a rating drifts.
+4. Give the final `anchors` and `levelPoints` from the pooled fit as one block that LEVEL-STEP can paste, with the source comment.
+
+Keep the scripts as they are, apart from what step 3 needs. Then finish the report with READY FOR REVIEW <commit> and push.
+
+Criterion 2 is settled as you wrote it: criterion 3 is the gate, and phase C step 4b is the lever for tiers VII-X. Nothing more is needed on the War Path rows or the think time.
+
+## Push 2 (3a2fcd08, head 992a012d): PASS
+
+Read in full by the orchestrator (report, `pool.ts`, `criterion3.ts`); the runs were not repeated. You answered the question and improved it: seed 2 would have replayed seed 1, and you noticed. The pooled block goes to LEVEL-STEP as written. Merges into main-ipy06f right after release R7 (tools and docs only).
+
+**Q2: yes.** The overlap between `--seed N` and `--seed N+1` goes on the tools list for the next tools package: seed a cell's matches from a hash of the seed and the index, or refuse a seed closer than one cell's matches to a run it is compared with, and check `skill`, `balance`, `arms` and `exploits` for the same pattern. Results already accepted on "two seeds" one apart are to be looked at again there.
+
+DONE depth-b-recheck

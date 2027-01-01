@@ -29,3 +29,9 @@ Fix in round 3:
 Optional, your call: nit 3 (Gold Sluice, Ore Crane and Bank Vault idles just under the bar) and nit 4 (gold share on two Mints). If you take nit 3, keep each idle's largest change at or above 3% by the reviewer's area count and re-render only those Mints.
 
 The `provider.ts` change and its request are accepted (both reviews recommend it). `LIVE_MINT` stays false. Verify: the mint tests and `mintRelease.test.ts` with the switch flipped locally (not committed), the close at game scale at 844x390 and 1280x720 for all eight (a strip like `r2-close-shutter.webp`, before and after), typecheck and lint. End the report section with READY FOR REVIEW <commit>.
+
+## MINT-ART round 3 (7988c27b): FIX, one small item
+
+REV-MINT-ART's verdict: docs/reviews/mint-art-r3.md on origin/rev-mint-art (8c544d82). Both round 2 items are fixed and tested, and the nits read well at game scale. One defect is left: the Mint's team flag ignores the sheet meta's `crumbleMax` (every Mint sheet has `flag: { crumbleMax: 2, z: 'back' }`), so it keeps waving over the stage-3 ruin, while every other fort hides its flag past `crumbleMax` (see `atlasFortView.ts` around line 1000).
+
+Round 4: in `src/visuals/fortViews/mintFortView.ts`, hide the flag when the crumble stage is above the sheet's `crumbleMax` (the same rule as `atlasFortView.ts`), with a test that turns red if the flag shows at stage 3. Check it at game scale at 844x390 and 1280x720 (a stage-3 Mint next to a stage-3 tower). Typecheck (both configs), lint, the mint tests and the build. End with READY FOR REVIEW <commit>, and do not merge main-ipy06f again after that unless asked.

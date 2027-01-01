@@ -203,8 +203,8 @@ function FoeSeenList(p: { c: HudCtx }) {
   const research = (c.m.foe.research?.owned ?? []).flatMap((id) => picks.filter((x) => x.id === id));
   return (
     <div class="hud-dropdown hud-foe-drop" data-testid="hud-scouted-list">
-      {/* "Cards the AI has played"; "Cards they have played" for the online player of Home's Battle. */}
-      <div class="hud-dropdown-title">{c.t(c.config.sides[c.side === 0 ? 1 : 0].online ? 'hud.scoutedTitleOnline' : 'hud.scoutedTitle')}</div>
+      {/* One name for the list everywhere: the block's label, this title and Pause (R7 screens review, finding 4). */}
+      <div class="hud-dropdown-title">{c.t('hud.scoutedTitle')}</div>
       {list.length === 0 ? <div class="hud-dropdown-empty">{c.t('hud.scoutedNone')}</div> : <ul>{list.map((card) => <ScoutedItem key={card} c={c} card={card} />)}</ul>}
       {research.length > 0 ? (
         <>
@@ -575,11 +575,6 @@ export function TopBar(p: {
       </div>
       <HpBar bp={m.foe.baseHpBp} team="foe" label={t('hud.baseHp')} />
       <XpBar bp={m.foe.xpBp} team="foe" ready={false} label={t('hud.xp')} />
-      {foeBanner ? (
-        <div key={foeBanner.id} class="hud-banner hud-banner-foe">
-          {t(`age.${foeBanner.age}.name`)}
-        </div>
-      ) : null}
     </>
   );
 
@@ -676,6 +671,13 @@ export function TopBar(p: {
           </>
         ) : null}
       </div>
+      {/* placed from the minimap strip, not from the foe's block: the block's place depends on the controls beside it
+          (one button in a live match, two offline) and the strip's does not */}
+      {foeBanner ? (
+        <div key={foeBanner.id} class="hud-banner hud-banner-foe">
+          {t(`age.${foeBanner.age}.name`)}
+        </div>
+      ) : null}
     </div>
   );
 }

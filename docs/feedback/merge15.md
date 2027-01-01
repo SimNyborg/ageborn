@@ -1914,3 +1914,208 @@ A2.7 (SIM_VERSION 10.1.0, `battle.reachRetarget`) is now on main-ipy06f. Merge m
 
 ### Orchestrator's merge note
 At the merge the two builds with the age moved again, because part 2's Teppo Gunner and Banner Taker numbers now sit on top of A2.7: `contentFor({ signatures: 2, shogun: true })` is `7c714c7a` and `contentFor({ signatures: 3, shogun: true })` is `dcb51c1a` (your branch had `e6f8a39a` and `e7b8abba` before A2.7). Drop 3 and merged drop 3 keep the A2.7 values (`b3a996a0`, `3801d534`). The comment in `src/content/test/shogun.test.ts` says so. Two tests also follow A2.7 (decisions.md, "Orchestrator, 2026-12-28: two tests follow A2.7 at the merge"): the upgrade-paths overlay pin, and the sticky-target hole test in `tools/test/shogunFirstCut.test.ts`, which now runs both with and without `battle.reachRetarget` (with A2.7 on, seeds 1-4 show no idle at all). Read that test before you rerun the bait-arm diagnostics.
+
+## merge15 push 40 (b8e57df3, report b5ba827a): FIX (orchestrator, 2026-12-28)
+
+Review verdict (local workflow, gates and parity plus rulings and copy): FIX on one copy item; code, pins and parity pass. Do push 41 as the verdict's "Next step" says, then go on with the A2.7-dependent list in its order. The full verdict follows.
+
+## Push 40 (b8e57df3): FIX
+
+**Summary.** Push 40 builds ruling 3, ruling 1 and findings 1-3 correctly in the content, the docs and the test. The code and parity side passes. One copy item blocks: the Rice Steward's Weak line went from a line with a reason to a bare list of names. That is a regression in a player-facing string, and the copy guide forbids it. Everything else is a nit or info. Head b5ba827a adds only the report to code at b8e57df3.
+
+- **Trial merge.** `git merge --no-ff origin/main-ipy06f` merges onto 7e9d507a with no conflicts. Main brings in only three e2e specs (founder, memory, simple-result). The merge differs from main in 6 files: decisions.md, item15, the report, `shogun/table.ts`, `shogun.test.ts` (+6) and `content.en.json`.
+- **Gates on the merge.**
+  - `tsc` on tsconfig.json and tsconfig.node.json: exit 0.
+  - eslint on the 5 changed .ts files: exit 0.
+  - vitest on src/content, src/ai, src/sim, tools/test and tests/integrity: 225 of 225 files, 3,242 passed and 1 skipped (a runtime `ctx.skip`, probably the Danish strings test), 229.8 s.
+  - A second run on the copy and content tests: 39 files, 1,000 passed and 1 skipped.
+- **Mutations.** Putting the Pot Lobber list back in `table.ts` turns the new Steward test red, and shogunCopy as well ("lacks pot_lobber"). Reverting the string turns shogunCopy red ("lacks banner_taker").
+- **Content pins.** Main and merge print the same values, and all 9 match their pins: live ae96420f, drop1 d4973043, drop2 401860da, merged2 5bda8648, m15 05fd3905, sig3 b3a996a0, sig3+m15 3801d534, sh2 7c714c7a, sh3 dcb51c1a. SIM_VERSION is 10.1.0 on both (A2.7's value).
+  - The sha256 of the full compiled JSON is identical for all 7 non-Samurai builds.
+  - sh2 and sh3 differ in the full JSON only by the Steward's counters, and their content hashes hold. This proves in practice that `signature` (in `PRESENTATION_KEYS`) is presentation.
+- **Goldens.** The tree is the same object on both sides (2132613d: 01-19 and sig3c). 2 files and 28 of 28 tests pass on each side.
+- **Headless parity.** 60 matches per tree, all exit 0:
+  - 24 live matches;
+  - 24 with `--signatures 2`;
+  - 12 with `--signatures 2 --shogun`.
+
+  After dropping the wall-clock line, the outputs are byte-identical: 360 lines, sha256 ddfd4747…84cb on both sides.
+- **AI reads.** Only `src/ai/balls.ts:209` (`lineAnswers`) and `src/ai/signatures.ts:252` (`coverAnswers`) read `signature.counters`. Both read it from the content being played, and only for foes with shove or Cover. The Steward has neither, so its list changes no bot decision, even with the Samurai age on. Nothing in src/sim or src/core reads it.
+- **Numbers re-checked under A2.7.**
+  - Summon duel: War Kite 8514, Far Shot 5104, Banner Taker 7040 and Pot Lobber 3172 bp, the same as the committed matrix.
+  - The 248/249 HP breakpoint holds at L1-L10: four L7 Spear hits deal 32,240 centi-HP = 248 × 1.30.
+  - 262 HP survives a Spear one level up at every level.
+  - The starter ranged Anti-heavy template fits "about 212-232 HP, 26-34 damage per second".
+- **decisions.md.** Append-only (29 added, 0 removed against both the merge base and main's tip).
+
+### Findings
+
+**1. The Steward's Weak line has lost its reason (FIX, blocks).**
+- **What:** `src/i18n/content.en.json:1100`, `card.rice_steward.weak` = "The War Kite, the Far Shot and the Banner Taker."
+- **Why:**
+  - On main the line was "Splash and arcs over the porters: the Pot Lobber, the War Kite and the Far Shot." Push 40 dropped the reason along with the Pot Lobber.
+  - 19 of the age's 20 Weak lines use the shape "<why>: <names>.". This is the only one in the age that gives no reason at all. The card detail shows it alone under "Weak:".
+  - Naming the Banner Taker adds Heavy to the Weak-vs class row (ranged and siege before; ranged, heavy and siege now). That row sits right under the Strong line "Single big hitters, first cuts and charges, which its porters take." With no reason given, the screen says the card is strong against big hitters and weak against Heavy. That is set drift (X-3, COPY-8) and a contradiction (X-4). The copy guide makes COPY-1 to COPY-9 binding and asks every string to say what a thing does.
+  - With no ": " in the line, shogunCopy's listed-names check skips it.
+  - Ruling 3's "the copy names the cards only, without the back-banner line" meant: only these three cards, no Powder Pots and no back-banner flavour. It did not mean "no reason". The ruling was ambiguous, so the builder's reading was reasonable. This clarifies it.
+- **Exact fix:** set the string to
+  `"weak": "Fire pots and long bows over the porters, and a sweep they only make wider: the War Kite, the Far Shot and the Banner Taker."`
+  - It is true to each counter: the War Kite lobs fire pots, the Far Shot's arcs land behind the porters, and each porter the Banner Taker fells widens his sweep (3 to 5 targets via `countKill` in `rampage.ts`).
+  - Every term is already in use: "fire pots" in the War Kite's text, "long bows" in the Pike Pair's Weak line, "sweep" in the Banner Taker's text.
+  - It does not reuse the Wound Doctor's opening "Fire and arcs".
+  - The reviewer ran it locally: shogunCopy, copyLint, copyReview, both strings tests and shogun.test pass (6 files, 85 passed, 1 skipped). The listed-names check now applies to it and passes.
+  - The push 40 decisions entry says "The 'weak' string names the three cards only". Record the new line and this reading of ruling 3 in push 41's own decisions entry; do not edit push 40's entry.
+
+**2. The 4.6 Summon row pairs the counters with the wrong reasons (nit, take it in push 41).**
+- **What:** `docs/design-history/item15-samurai-age.md:606`.
+- **Why:** in 4.6, the ";" groups in "Beaten by" pair one-to-one with the ";" clauses in "Why" (see the Pierce and Heal rows). Here the Banner Taker sits in the arcs' group, "a Rampage fed by chaff" lines up with the Powder Pots, and the Powder Pots get no reason.
+- **Exact fix:**
+  `| Summon (Rice Steward) | War Kite, Far Shot; Banner Taker; Powder Pots | fire and long arcs over many small bodies; a Rampage fed by chaff; splash over the porters |`
+
+**3. "4.7's table" names the wrong table (nit, take it in push 41).**
+- **What:** three places cite it:
+  - the push 40 decisions entry ("Item15 4.1, 4.6, 4.7's table and the no-dominant-plan line … follow");
+  - the report's push 40 item 1 (`cloud-merge15.md:1594`);
+  - the READY line (`cloud-merge15.md:7`, "item15 4.1/4.6/4.7 follow").
+- **Why:** 4.7 is the counter web against the neighbours. It has no Steward row and did not change. The table that changed is the A18.17.18 roster under "DESIGN text to add" (item15 line 1897).
+- **Exact fix:** in the report (line 1594 and the READY line), replace "4.7's table" or "4.7" with "the A18.17.18 roster in 'DESIGN text to add'". Correct the decisions wording in push 41's new entry, not in push 40's.
+
+**4. The 4.1 Steward note has no numbers and no reason for the third name (nit, take it in push 41).**
+- **What:** `item15-samurai-age.md:382`, the parenthesis after "**War Kite, Far Shot, Banner Taker**".
+- **Why:** the Pike Pair's ruled row records each change with its number and its reason. 4.1's rule "names three so one may fail" fits this case exactly.
+- **Exact fix:** replace the parenthesis with
+  "(ruling 3 on push 39 part 2: the Pot Lobber is dropped, at 30.5% in `front` and 31.7% in the matrix; the Banner Taker, at 70.4%, is the third, as every porter he fells widens his sweep; the Far Shot reads 51.0% in the matrix and passes only in `front`, the one name that may fail)"
+
+**5. The new test pins the sh2 hash a second time (nit, take it in push 41).**
+- **What:** `src/content/test/shogun.test.ts:215` (`expect(s2.hash).toBe('7c714c7a')`) repeats line 73.
+- **Why:** it adds no coverage: under the mutation only line 213 goes red. And the next re-pin (the Teppo at 262 HP, or the Bearer after A2.7) would then need edits in two places.
+- **Exact fix:** delete line 215 and keep the comment on line 214. Add "push 40's Steward counters left them: `signature` is presentation" to the pin block's comment at lines 66-70.
+
+**6. A "What remains" bullet in the report is out of date (nit, take it in push 41).**
+- **What:** `docs/reports/cloud-merge15.md:1696-1697`: "4e's second pass (G4's two new pairs, the Teppo's budget, the Rice Steward's Pot Lobber row and the G7 rows wait for questions 3 and 4)".
+- **Why:** the Teppo question and the Steward question are now ruled and built.
+- **Exact fix:** "4e's second pass (G4's Foot Samurai × Bamboo Bearer pair and the G7 rows wait for A2.7's order, rulings 2 and 4)".
+
+**7. The 262 HP fallback does not cover War Cry (info, does not block).**
+- **What:** item15 1.2 and the push 40 decisions entry say a Spear one level up "or under War Cry" kills in four hits, then state the 262 HP rule.
+- **Why:** War Cry's +15% goes through `unitDamageBonusBp`. Four War-Cried equal-level Spear hits fell any Teppo up to 285 base HP at every level, so 262 HP restores five hits only in the level-up case. That is what ruling 1 said, but a reader could take 262 as the answer to War Cry too.
+- **Ruling:** no War Cry lane row. War Cry is a timed power any Heavy faces, not a Teppo breakpoint.
+- **Optional fix:** in item15 1.2, append "(262 HP does not cover War Cry: that would take 286)". Record the same note in push 41's decisions entry.
+
+### AI-tells pass (ai-tells.md Part 8) on the changed copy
+- **The string as shipped:**
+  - Rule 1 (specific) is weak: nothing in it belongs to the Steward or its porters.
+  - Rule 2 (seen in its set) fails: X-3 and COPY-8 drift from its 19 siblings, and X-4 contradicts the Strong line and the Weak-vs Heavy row.
+  - Rules 3 and 9 pass: no residue, no em dash, no banned word, no "!".
+- **The finding 1 replacement:** passes rules 1, 2, 3 and 9. It keeps one term per concept, and its three names are a real list.
+- **Docs and the table comment:** no em dashes and no model phrases; pass.
+
+### Not run
+- **e2e and Playwright:** main's three changed specs got eslint only. They are main's own and already on main.
+- **vitest outside the five listed directories** (src/core, src/meta, src/ui, src/app and others), and a full-repo `npx eslint .`.
+- **The Samurai matrix regeneration and `--check`, and the G2/G4/G7 gate tools:** they wait for A2.7's order (see below).
+- **A Full War batch aimed at the paradrop powers:** push 40 touches no sim or AI code.
+
+### Next step
+- **Merges now:** nothing. Push 40 waits for finding 1.
+- **Push 41, small:**
+  - finding 1, the string;
+  - findings 2-6, the doc nits and the duplicate pin;
+  - optionally the note in finding 7;
+  - a new decisions entry that records the new Weak line, the clarified reading of ruling 3 and the corrected "4.7" wording.
+
+  End the report with READY FOR REVIEW <commit>.
+- **Re-check of push 41, copy-only:**
+  1. Confirm the diff touches only `content.en.json`, `shogun.test.ts`, item15, decisions.md and the report.
+  2. Run tsc, eslint on the test file, and shogunCopy, copyLint, copyReview, both strings tests and shogun.test.
+  3. Confirm the 9 content pins are unchanged.
+
+  If the diff touches nothing else, no parity batch is needed. If it touches src/content/raw, src/ai or src/sim, rerun the push 40 parity batch.
+- **Then merge** origin/merge15 into main-ipy06f. The trial merge onto 7e9d507a is clean.
+- **After that, the A2.7-dependent list from push 39 part 2's review, on merge15, in its order:**
+  1. Regenerate the Samurai matrix with the re-duel proof.
+  2. Lane rows, plus the level-up row (with the 262 HP rule).
+  3. The G7 diagnostics at 2,000 matches each: the War Fan, Reed Beds and an empty slot; the War Fan with `draw.off`; Knights' Charge against an empty slot in Medieval; Paratroopers against an empty slot in Modern. Then the Reed Beds decision.
+  4. Lane rows again.
+  5. The Bearer for G4, plus its bait-check, cover/formation/draw_hold, G6 and G2 rows.
+  6. G2, including the Steward rows, and G3.
+  7. The cut-bait gain bar and the firing and strength rows.
+  8. The snare family question for the Home slot (Flooded Paddies, Caltrops).
+
+  `SHOGUN_LIVE` stays false until all of these pass.
+
+## merge15 push 42 (bb988bc1, report 639468bc): rulings on its two questions (orchestrator, 2027-01-01)
+
+Push 41 (78118ee3) is still in review; its verdict and the answers to its two questions (Reed Beds, the w1.gunpowder level-up row) come in a section below this one. Do not wait for it: start push 43 with the two commits below, and read this file again before you write READY.
+
+Push 43 is two commits in this order: the deletion, then the Flooded Paddies price. The Caltrops part is a separate live package that someone else gets after R7; do not touch the live card.
+
+## Push 42 (bb988bc1): rulings
+
+Build both in push 43 as two commits: first the deletion (no behaviour change), then the Flooded Paddies price. Nothing live changes before R7 ships.
+
+### Question 1: the bait train
+
+**Decision: delete the bait train for good. No rework and no last attempt.**
+
+**Why.** It has failed its bar before and after A2.7 (mono_draw at tier V: +36.5, then +42.5). The suggested exception, no bait against an all-samurai army, cannot pass: random_spam is a mixed army and still fails (+8.5 at V, +6.5 at VII). Waiting less was also tried: with no wait the player still won 76.5% (mono_draw) and 29.0% (random_spam) at tier V, so the harm is the Bearer trained in place of a Spear. The bot has no better order to give, because Hold moves the whole side and only train order can put a bait in front. The player keeps the lesson through the L1 hint, and it works for them: in the scripted check a bait gains 12.5 points with the cut and 8.3 without.
+
+**Build (commit 1).**
+1. Delete the rule:
+   - `src/ai/firstCut.ts`: `CUT_BAIT_WAIT_TICKS`, `CUT_REST_TICKS`, `cutBaitSlot`, `readyDraws`, `baitCountOf`, `cutBaitEnd`, `cutBaitOver` and the `CutBait*` types.
+   - `brain.ts`: `cutBait`, `cutBaitRest`, `cutTally`, `endCutBait`, `cutBaitTrains` and the call to them. `controller.ts`: `cutTally`.
+   - `tiers.ts` and `rules.ts`: `cutBait`, `CUT_BAIT_FROM` and the rule name `first-cut-bait`. `book.ts`: `UnitCard.common`, which only the bait reads.
+   - Tools: the `cutbait` command, `tools/signatures/cutBaitRows.ts`, `tools/test/shogunCutBaitRows.test.ts`, the bait tally in `jobs.ts` and `metrics.ts`, and the README row. Also the bait tests in `firstCutRules.test.ts`.
+2. Keep `cutHints`, the VII+ Hold (`cutHold`, `cutHoldWanted`, `fieldsDraw`, `CutSlot`), the `first-cut-off` rule and the scripted bait check.
+3. Text: replace the bait rule in item15 4.8 with a short "tried, measured, dropped" note, and correct the AI line in `item15-merge-future-cosmic.md` (lines 474-475). Put both result tables and the reason in a new decisions entry.
+4. Judge the gain bar. Push 42 left this half of item 7 out, and item15 4.10 makes it a condition for the switch. Change `gainVerdict` from "reported" to pass or fail, and print the paired 95% CI on the current Bearer. Push 41's +12.5 against +8.3 meets the bar as written.
+
+**Bar.**
+- Every match is identical before and after commit 1: the usual 100-match non-Samurai batch, plus 24 `--shogun` matches, 12 of them with seven-troop plans that carry the Bamboo Bearer.
+- All nine content pins are unchanged after commit 1, and no `cutBait`, `cutTally` or `first-cut-bait` is left in `src` or `tools`.
+- The gain bar reads pass: the gain with the cut is above 0 and above the gain without it.
+
+**If it fails.**
+- A match differs: the deletion took out more than the rule. Find that line and restore it; the rule still goes.
+- The gain bar fails: `SHOGUN_LIVE` stays false. Bring the numbers back, and do not tune the Bearer.
+- Playtesters later finish the region without ever sending a cheap troop first: script one bait in a War Path level. Do not bring back a general bot rule.
+
+**Not in push 43: the proposed loss tip.** It needs a new detector and a place in the order of Result tips. File it as a request for the switch-on's UI list.
+
+**One extra measurement, reported only.** The bot's hint counts the cut twice. The Spear's matrix cell against the Foot Samurai was 8,005 before the cut existed and is 7,398 with it; `drawCell` then divides that by 1.5, to 4,932, so the bot rates a 74% matchup as slightly losing. Run mono_draw, random_spam, draw_hold and balanced at tiers V and VII, 400 matches a cell, with the divisor at 1.5 and at 1.0 (scratch edit). Change nothing without a ruling.
+
+### Question 2: the snare Home powers
+
+**Decision: no separate G7 bar for snares. Raise the price from 75 to 100 gold: Flooded Paddies now, on the Samurai branch; Caltrops in its own live balance package after R7.**
+
+**Why.** A separate bar would approve an automatic pick: the other Home options in the two ages read between −1.9 and +3.9 against the same starters (400 matches each). Price is the lever with the best record here: 25 gold more took the War Fan from +28.4 to +15.1, while 10 s more reload did nothing (+29.6). A higher price also keeps each cast as strong and as easy to see, whereas cutting 8 s to 6 s would push both cards below the family's 30% damage floor. The step is 100 and not 90, because every power price in the game is a multiple of 25. It is not proven that the whole family is too strong (Nano Mesh read −2.4 at 400 matches), so the other live snares are measured before anyone changes them.
+
+**Build and measure: Flooded Paddies (push 43, commit 2).**
+1. First run an empty Home slot against the Powder Pots (w1.shogun, 2,000 matches, push 41's scratch edit). If the empty slot reads above −5, stop: the starter is then the problem, as with Reed Beds. Leave the price at 75 and bring it back.
+2. Then run this, with `{"powers":{"flooded_paddies":{"cost":100}}}` in `p.json`:
+   `npx tsx tools/sim-cli.ts balance --signatures 2 --shogun --mode full --matches 2000 --tier 5 --level 7 --card-format w1.shogun --cards flooded_paddies --no-mirror --no-scenarios --patch p.json`
+3. If it passes, set `cost: 100` in `src/content/raw/shogun/table.ts` and in item15's two power tables (lines 295 and 1979). Keep 40%, 8 s, cap 6, 6 a pulse and the 30 s reload.
+4. Re-pin sh2 and sh3 only. Re-read Lady Angler's L10, since she is the only General who brings the card.
+
+**Bar.** Item15 4.10's own rule: the estimate within ±3 and its 95% CI within ±6, at 2,000 matches. The tool's row prints the older, stricter rule (the whole CI within ±3), so judge by the numbers and not by its pass or fail. The age's three Home options must also stay within 5 points of each other.
+
+**If it fails.** One more try, in the same push:
+- Above +3 at 100 gold: 100 gold with cap 5. That gives 16.0 disabled unit-seconds per 100 gold (the floor is 12), and the card text becomes "up to 5".
+- Below −3 at 100 gold: 75 gold with cap 5 (21.3), with the same text change.
+- If that fails too, leave 75 gold and cap 6 in place and bring the table back. Do not use the reload, the slow's strength or its duration.
+
+**Caltrops: a separate live package, after R7 ships,** with its own branch, measurements and review.
+1. Measure today's content first, 2,000 matches each: Caltrops (w1.medieval), Sticky Tar (w1.stone), Barbed Wire (w1.industrial), Nano Mesh (w1.future), and an empty Home slot against the Arrow Storm, with the same stop rule.
+2. Measure Caltrops at 100 gold, with the same bar and the same fallback (cap 5 gives 14.0 at 100 gold and 18.7 at 75). Record that reading of the bar as a decision, since DESIGN A2.9.12 still words it the old way. Any other snare above +3 gets the same step; one within ±3 stays as it is.
+3. Before it ships, build the nerf compensation that DESIGN A16 promises when a patch costs a card more than 3 points: once, the Dust value of the copies spent, with levels kept. I found no code for it. Add a patch note.
+4. It moves all nine content pins, `cards.test.ts:320`, `raw.test.ts:234` and DESIGN lines 1211 and 1257, and replays saved on older content stop playing. Ship it with the next live balance changes, so this happens once.
+
+### What I did not verify
+
+- **The measurements themselves were not rerun here.** Push 42's rows, push 41's diagnostics and the older logs are taken as written. I read source, docs and logs only, with no simulation or test run.
+- I found no run at 100 gold or at cap 5 for either snare. That 100 gold lands within ±3 is an expectation from the War Fan, which is another kind of power. Singularity is not proof either: its price, pull, damage and snare changed together.
+- The other Home options' 400-match readings are from before A2.7 and may have moved.
+- I found no reading of either Home starter against an empty slot. That is why it is the first run.
+- I did not check the judges' value-per-gold figures for the two starters, or the estimate that a cut costs the Spear under 30 gold. Neither ruling depends on them.
+- The symbols to delete come from a text search at origin/merge15 (639468bc). Typecheck, lint and the identical-match check are the proof.
+- Every reading is bot against bot. How often real players bait, or pick a snare, is unknown.
