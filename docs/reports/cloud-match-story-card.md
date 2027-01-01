@@ -152,3 +152,5 @@ build` passes). Screenshots: `cloud-match-story-card/` (win 844x390, the ledger,
 variants, the card beside Trophy Road and the Card Album). The minimap strip is not in the neighbours sheet (it needs a
 battle on screen); the card's base caps copy its look.
 
+
+READY FOR REVIEW d4d70f06
