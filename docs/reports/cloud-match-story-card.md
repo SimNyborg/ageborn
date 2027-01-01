@@ -195,3 +195,5 @@ lead late, at 6:48"), or, when the winner's ink is the smaller, fall back to the
 typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.test.ts tests/integrity` 288 passed,
 1 skipped; e2e `matchStory` 8 passed and `simple-result` passed (production build).
 
+
+READY FOR REVIEW 5bfc427f
