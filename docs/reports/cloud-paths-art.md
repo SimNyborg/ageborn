@@ -103,3 +103,5 @@ asked for, so it stays; if it matters in play, a smaller pill on compact layouts
 
 Checks: typecheck, lint, the whole vitest suite and `npm run build` pass; `councilPips.spec` 14/14 (unchanged CSS since
 round 1).
+
+READY FOR REVIEW 6a9f420
