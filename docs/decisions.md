@@ -8312,3 +8312,30 @@ Measured on push 41's tip (the Bamboo Bearer at 360/16); nothing is changed.
   **+7.9 [5.9, 9.9]**. Both fail G7's ±3; both are 75-gold snares whose casts kill little (value per gold 0.37 and
   0.35, 75-77% of casts kill nothing), so their worth is the slow. The live Caltrops fails the same way, so this is a
   family question, not a Samurai one: question 2 of push 42.
+
+## Item 15: the rulings on push 42 (MERGE15, push 43, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first.
+
+- **The bait train is deleted for good (ruling 1, commit 01934d93).** Its firing rows failed before A2.7 (mono_draw
+  at tier V +36.5 points; push 38) and after it (push 42: mono_draw at V 40.0% → 82.5%, random_spam +8.5 at V and
+  +6.5 at VII; draw_hold −1.0 and −0.8, balanced −1.5 and +2.0, mono_draw at VII −6.0). A rule limited to mixed
+  armies cannot pass (random_spam is mixed), and a wait of zero still lost (76.5% and 29.0% at V, the orchestrator's
+  reading). Deleted: the bait pick and episode (`firstCut.ts`), the brain's train, rest and tally, `controller.ts`'s
+  tally, the tier flag and `CUT_BAIT_FROM`, the `first-cut-bait` rule, `UnitCard.common`, the `cutbait` command, its
+  rows, tests and README row, and the bait tally in `jobs.ts` and `metrics.ts`. Kept: the hints, the VII+ Hold,
+  `first-cut-off` and the scripted bait check. Item15 4.8 says "tried, measured, dropped"; the merge design's AI line
+  follows. The proof: 100 non-Samurai matches and 24 Samurai matches (w1.shogun and short.shogun, 12 with deck-7
+  plans that carry the Bamboo Bearer) are identical before and after; the nine content pins do not move.
+- **The bait check's gain bar is judged** (`gainVerdict` pass or fail): push 41's reading on today's Bearer, +12.5
+  [+11.8, +13.3] with the cut against +8.3 without (paired difference +4.2 [+3.6, +4.7]), passes.
+- **Flooded Paddies: not changed; the stop rule fired (ruling 2).** An empty Home slot against the Powder Pots reads
+  **+10.7 [8.7, 12.6]** (w1.shogun, 2,000 matches), far above the −5 stop line: to the bot the Powder Pots are worth
+  less than nothing, as Reed Beds is worth nothing in the Field slot. Flooded Paddies' +10.7 against the Powder Pots
+  (push 42) is the same size, so it is about an empty slot's worth. The run at 100 gold was already queued and read
+  **+3.3 [1.3, 5.3]**; by the ruling's stop rule the price stays at 75 and this comes back (question 1 of push 43).
+- **The hint's double count, reported only** (400 matches a row, the proxy's win rate against the bot, w1.shogun):
+  with `READY_DRAW_CUT_BP` at 1.5 (today) against 1.0 (no extra weight): mono_draw at V 42.0% → 13.8%, at VII 30.6% →
+  7.3%; random_spam at V 19.4% → 6.5%, at VII 17.4% → 9.5%; draw_hold at V 3.0% → 3.1%, at VII 4.9% → 5.4%. The ×1.5
+  helps the player a lot; nothing is changed without a ruling (question 2).
+- The proposed loss tip is filed for the switch-on's UI list (not built).
