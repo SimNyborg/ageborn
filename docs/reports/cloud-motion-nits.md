@@ -61,3 +61,7 @@ her); no new generic asset, string or effect. No copy changed.
 
 ## Not done / questions
 - Nothing open from the brief. The Bulldozer's own sheets are not this package's (no change there).
+
+Merges only after R7 ships.
+
+READY FOR REVIEW 272a86fc
