@@ -4,7 +4,6 @@
  * Checks that every event the real sim emits maps cleanly and the feel budgets hold over a match.
  */
 import type { AgeId, CardId, Command, Loadout, MatchConfig, SideConfig, SimEvent, TimedCommand } from '@/contracts';
-import { content } from '@/content';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
 import { createSim } from '@/sim';
@@ -17,6 +16,10 @@ import { FixedStepClock } from '../loop';
 import type { ViewEvent } from '../types';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU } from '../layout';
 import { A13_SOUND_IDS, A14_EFFECT_IDS, A14_MUSIC_CUES, A14_PROJECTILE_IDS } from './designIds';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 /** Every age of the content: a Full War is a window of 7 of them (A18.3.4), so every age needs a loadout. */
 const AGES: AgeId[] = Object.values(content.ages)

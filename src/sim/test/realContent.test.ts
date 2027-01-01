@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
 import { raw } from '@/content/raw';
 import { createSim } from '../createSim';
 import { rulesFor } from '../rules';
 import { compileForSim } from '../shim';
 import { STRATEGIES, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, Stamper } from './helpers';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 /**
  * Integration with WP1's compiler (`@/content`): the sim reads the same numbers from the real

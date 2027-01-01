@@ -6,7 +6,6 @@
  * and Hardened fire only for drop-1 cards; live content's events and cards never fire one.
  */
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createSim } from '@/sim';
@@ -15,6 +14,9 @@ import { TutorialDirector } from '../director';
 import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SIG_PLUNDER_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
 import { MATCH1, MATCH1_PEBBLER_TICK, type MatchScript } from '../scripts';
 import { Harness, config } from './helpers';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const sig1 = contentFor({ signatures: 1 });
 const sig2 = contentFor({ signatures: 2 });
@@ -128,7 +130,7 @@ describe('first-seen signature captions', () => {
     const small = new SignatureCaptions();
     expect(small.update(drop1.input([hit(false)]), FREE).show?.textKey).toBe('hint.sig.hardened');
     // live content: the same blow at the live Woolly Rhino (no Hardened) teaches nothing
-    const live = new Harness();
+    const live = new Harness(config({ content }));
     const r = live.addUnit(1, 'woolly_rhino', 2000);
     const b = live.addUnit(0, 'bonker', 1900);
     const c = new SignatureCaptions();
@@ -191,7 +193,7 @@ describe('first-seen signature captions', () => {
   });
 
   it('fire an aimed shot only for a card with an aimed attack (drop-1 content)', () => {
-    const live = new Harness();
+    const live = new Harness(config({ content }));
     const bowman = live.addUnit(0, 'belly_bowman', 1000);
     const c = new SignatureCaptions();
     expect(c.update(live.input([{ e: 'attackStarted', id: bowman.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), FREE).show).toBeNull();

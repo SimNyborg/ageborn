@@ -1,7 +1,6 @@
 import type { CompiledContent, SimEvent, UnitDef } from '@/contracts';
 import { fakeContent } from '@/contracts/fakes/content';
 import { cannedBattleEvents } from '@/contracts/fakes/sim';
-import { content } from '@/content';
 import { mulberry32 } from '@/core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,6 +17,10 @@ import {
 import { defaultFeelConfig } from '../feelConfig';
 import type { ViewAction } from '../types';
 import { A13_SOUND_IDS, A14_EFFECT_IDS, A14_MUSIC_CUES } from './designIds';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 /** Fake content plus a mech Heavy and a Legendary, for the death rules. */
 function testContent(): CompiledContent {
