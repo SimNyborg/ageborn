@@ -149,5 +149,23 @@ mirrors it), so the gap holds in both.
   (`medic-last-cell-game-scale-r4.jpg`): a bare-headed man lying on his side with his helmet behind his back.
 
 Merges only after R7 ships.
+(Round 4: READY FOR REVIEW 9cf77873)
 
-READY FOR REVIEW 9cf77873
+## Round 5 (the round 4 ruling: the helmet stays on)
+
+Rounds 1-4 moved the Medic's helmet off his head; the ruling ends that. The helmet now stays on his head through the
+whole death, as on the other helmeted troops: it sits on the head, brim at the brow, and turns with the head as he
+spins and falls. One helmet, no second crown (the round 1 fault cannot return: nothing moves the helmet). The
+`HAT_*` tables and the `hat` channel in the die pose are gone; the docstring and comments say so. The Medic's
+pictures from rounds 1-4 are removed from `docs/art-round/motion-nits/`; the earlier round sections above are history.
+
+- Re-render: `die_01`-`die_07` and their `_team` cells change (1x and HD); `die_00` and every non-die frame are
+  pixel-identical. Clip meta and `animations` byte-identical; `check_timing.mjs` timing unchanged (168 units).
+- `clippedFrames` [], `failures` [], team fill 24.7 % minimum, `hdSheetPxVsRef` 0.9733.
+- Marks, damage and the pixel table restamped. The level 7 crest is visible (100 %) on all eight die cells and rides
+  the worn helmet (die_04-07 at x -35.1, -62.9, -69.5, -71.8 lu).
+- vitest src/visuals src/render tests/integrity 5,677 passed; typecheck 0.
+- Game scale, the whole clip at level 7 on both sides, every sim step (`medic-death-helmet-on-r5.jpg`: the sheet
+  strip on top, the battle frames below): one fallen figure, helmet on, crest on it.
+
+Merges only after R7 ships.

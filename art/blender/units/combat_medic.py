@@ -16,7 +16,7 @@ Animation (ANIM_SPEC G1 crouched jog at card 65 x 1.25 = 81.25 lu/s, appendix B 
             extreme) and snaps off a shot from the crouch
   hit       light (item 57 C3, biped_v2): knocked back, the helmet lifts, the pistol arm flies up
   die       d1.reel (item 57 C10): spun round by the hit, the satchel swinging out on its strap, he staggers
-            a half turn and drops on his side; the helmet pops off his head and rolls to rest
+            a half turn and drops on his side, helmet on (it never leaves his head)
 
 Art round W3 (the detail standard): both shots aimed up about 45 and 70 degrees at flyers (item 44) and damage
 spots measured in posed frames (item 40).
@@ -248,30 +248,18 @@ def _hit(k):
 
 
 # die (C1, C10; deaths_v3 "d1.reel", unused by the other Modern troops): the hit spins him round on his heels, the
-# satchel swinging out, he staggers a half turn and drops on his side; the helmet pops up off his head on the spin and
-# tips back, coming to rest on its rim behind his head (his old fling-and-spin, now a fall with weight)
+# satchel swinging out, he staggers a half turn and drops on his side, helmet on (his old fling-and-spin, now a fall
+# with weight)
 DIE_NAME = "d1.reel"
 DIE_CZ, DIE_LIE = 26.0, 10.0
-HAT_X = [0.0, -1.0, -2.5, -4.0, -5.0, -4.0, -6.0, -6.0]
-HAT_Y = [0.0, -3.0, -7.0, -11.0, 16.0, 24.0, 16.0, 16.0]
-HAT_Z = [0.0, 7.0, 14.0, 15.0, 26.0, -38.0, -50.0, -50.0]
-HAT_R = [0.0, -15.0, -35.0, -60.0, -80.0, -90.0, -120.0, -120.0]
-# R5 nit: a cant on the lift, so the helmet flicks off at an angle instead of riding square above his head while he
-# faces the viewer (after the pitch, rz reads as a roll in the screen plane); it lands back on its rim.
-# Item 57 (REV-MOTION nit on R5-MARKS push B): the pop starts on key 1 and clears the head by key 2; y carries it out
-# to the side of his head (screen left on this facing) and rz tips it 55-72 degrees, so on keys 2-4 it reads as a
-# helmet flying off, not as a helmet stacked on the head. Round 2-4: one arc and one landing,
-# always in view and never touching his head: above his head on key 4, over and behind his shoulder on key 5, and
-# tipped on its side on the ground behind his back on keys 6-7, about a head-width from his bare head, the level 7
-# scrim riding its crown
-HAT_RZ = [0.0, 22.0, 55.0, 72.0, 50.0, 70.0, 100.0, 100.0]
+# Item 57, REV-MOTION round 4 ruling: the helmet stays on his head through the whole death, as on the other helmeted
+# troops (it turns with the head as he spins and falls); the earlier pop-off read as a second crown or a second figure
 
 
 def _die(k):
     def extra(kk, ctx):
         fl = ctx["flail"]
-        return merge(gun_arm(-60 + 70 * fl, 30 + 40 * fl, 60 + 40 * fl), R.arm("l", -80 + 60 * fl, -30 + 50 * fl),
-                     {"hat": {"x": HAT_X[kk], "y": HAT_Y[kk], "z": HAT_Z[kk], "r": HAT_R[kk], "rz": HAT_RZ[kk]}})
+        return merge(gun_arm(-60 + 70 * fl, 30 + 40 * fl, 60 + 40 * fl), R.arm("l", -80 + 60 * fl, -30 + 50 * fl))
     return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
                     skip=("arm_r", "fore_r", "arm_l", "fore_l"),
                     face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
