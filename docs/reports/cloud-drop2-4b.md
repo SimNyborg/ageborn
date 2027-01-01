@@ -192,3 +192,5 @@ no: Ledger never sends a charge there and the Square forms in 0 of 400, so teach
 on L8. 4c: drop 2 plays fun, readable and fair; no S1, the two S2 are those War Path data points, five S3 (the bots
 seldom field the Driller, Sapper and Tractor; the War Cry ring in Lite; no own Shield Wall tell; the Matriarch's known
 debt; small fights at 1280).
+
+READY FOR REVIEW 500fcd3
