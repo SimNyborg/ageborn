@@ -8314,3 +8314,23 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Correction to round 2's line above: Army's budget pages are strict (since 2026-09-29), not backlog, and round 2 failed 12 of them; this exception is what lets them pass.
 - The long-name effect in `WarPlanScreen` now runs once per pool (its card ids and the age), on a resize of the UI root and once the fonts are in, measures nothing above 480 px of height, and keeps its result as state so a re-rendered cell keeps its class (it ran after every render before).
 - Correction to round 2's "Available · N" line: the side column also costs a card in a single-group pool (`army/mid` and `army-fort/mid` show 5 cards instead of 6 at 800 x 360).
+## SWITCH-READY, 2026-12-28 to 2027-01-01: owner-preview paths and one-line flips (items 9, 35, 61, 58)
+
+- **Stance from match 1 or 2 is now a one-line flip.** Every test that pinned match 1's stance reads `STANCE_FROM_MATCH`
+  or tests both values (`scripts`, `director`, `stage`, `onboarding`, and also `matchSetup.test.ts`, whose three cases
+  failed at 2 and were not in the comment's list). Checked with the constant flipped locally to 2 (1,049 tests green)
+  and back at 1; the flip was never committed. Match 2's stance beat now says `tutorial.m1.stance` (the same English
+  words as `tutorial.m2.stance`), so the narrator reuses match 1's voice files and no render is needed, as the stall
+  guard already reused `tutorial.m1.charge`. This touched the beat's `textKey` in `src/tutorial/scripts.ts` (inert at
+  value 1); the constant is untouched. `tutorial.m2.stance` stays in `tutorial.en.json`; the line request in
+  `docs/requests/i61-p1-voice-lines.md` for it is no longer needed.
+- **Ranks preview as its own loader module.** `ranksSwitch.ts` (flag, prefix, seed) and `ranksPreview.ts` (loaders) are
+  both imported only behind the literal `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__` in `services.ts`. A first
+  version imported the switch statically and put its code into the live entry chunk; now the live `dist/` is byte
+  identical to the branch point (only the entry's source map differs). It runs on the live content only (not with
+  sig, merge, shogun, mint or paths; a warning says so), since its save is seeded from the plain preview's.
+- **Seeded once, with a marker.** The ranks save copies the plain preview's save slots once (`.seeded` behind
+  `ageborn.ranks/`, like `seedFromLive`), and never again, even after its own slots are gone; the preview list's "Copy my
+  live save again" clears it with every other preview key, so the next ranks open seeds again from the fresh copy.
+- **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
+  package's): `docs/requests/switch-ready-ranks-records.md`.

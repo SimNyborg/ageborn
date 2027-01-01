@@ -118,10 +118,8 @@ for (const size of SIZES) {
     });
 
     test('the welcome also closes with its close button', async ({ page }) => {
-      // On short landscape screens the wall picture lies over the close button and takes its taps; the fix (one CSS
-      // line in founder.css, not this package's file) is asked for in docs/requests/ship-ready-founder-welcome-close.md.
-      // Until it lands this is an expected failure there, and Playwright reports it the moment it starts passing.
-      test.fail(size.name === 'phone', 'docs/requests/ship-ready-founder-welcome-close.md');
+      // On short landscape screens the wall picture lies over the close button's corner; the button sits above it
+      // (founder.css, docs/requests/ship-ready-founder-welcome-close.md), so a real tap at its centre lands on it.
       await open(page, 'founder-welcome');
       const welcome = page.getByTestId('founder-welcome');
       await expect(welcome).toBeVisible({ timeout: 30_000 });
