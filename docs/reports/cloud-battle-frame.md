@@ -42,7 +42,7 @@ Blank: not measured separately. The hud tests require 44 px or more at all ten s
 - Chromium e2e, a production build: `hud.spec`, `overlap.spec` and `simple-hud.spec`, 117 of 117 passed (the foe's
   age-up banner included).
 - `npm run typecheck` and `npm run lint` clean.
-- The whole vitest suite: still running at this push; the result follows in the next one.
+- The whole vitest suite: 632 files and 12,134 tests passed, 1 file and 3 tests skipped. `npm run build` is green.
 
 ## Decisions
 
@@ -63,3 +63,5 @@ tray, the chip's place, and the one allowed overlap finding (Council beside the 
 1. **The desktop value.** 1,100 lu is my recommendation: characters read better, and the minimap covers the rest of the
    lane. It is one constant, `FRAME2_DESKTOP_VIEW_LU`, so 1,200 or 1,400 can ship with everything else unchanged.
 2. **A phone test by the owner** before the flip: does the zoom near a base feel calm in the hand?
+
+READY FOR REVIEW 7baa296
