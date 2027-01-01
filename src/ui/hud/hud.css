@@ -1197,6 +1197,12 @@
 .hud-banner-foe {
   right: 0;
 }
+/* with "Enemy cards seen" the block is 26 px wider and ends over the follow button, which stands 70-97 px from the
+   block's left edge on phones: the banner ends 64 px from that edge and grows to the left, toward the clock, so the
+   longest age name stays clear of the button too (R7 screens review, finding 1; simple-hud.spec measures it) */
+.hud-foe.has-seen .hud-banner-foe {
+  right: calc(100% - 64px);
+}
 
 @keyframes hud-pop {
   from {
