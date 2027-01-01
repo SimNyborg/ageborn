@@ -8202,3 +8202,23 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
 - The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
+
+## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
+
+- Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder
+  matchmaking picks tier and card level with `pickTierAndLevel`, and Ladder MMR moves with `updateMmrVsRating` against
+  `opponentRating`. The step's level also reaches the found player's `recruit` (the request's diff named only the
+  labelled paths; fix55's note asks for it there too), where the per-card spread stays on top of it. Section 6 stays
+  on hold: the skill tier keeps A6.8's formula (a test in `tools/test/depthB.test.ts` holds it).
+- **VS, reconciled with item 61 (P3a).** The request's "Cards Lv +n" pill predates item 61, which already shows a
+  labelled AI's gap to the arena's level on its card ("Tier III · Level 5 · 1 above the arena", both ways) and retired
+  "Lv" on VS (a test checks no "Lv " shows). So the labelled AI card needs nothing new, and the found player's card takes
+  the same words on its level line: "Average level 5.9 · 2 above the arena". The gap is the true mean's, rounded (as
+  fix55's note asks), so it never contradicts the decimal beside it, and only a gap upward is named (item 58 3.3). The
+  strings are `ui.vs.avgLevelAbove`/`avgLevelAboveOne`; `ui.vs.cardsLift` is not added.
+- Settings › About gets `ui.ai.levelStep` with the design's wording, behind the switch.
+- Proof the switch off changes nothing: 1,000 seeded Ladder calls (every arena, MMR 500-2,000, card levels 1-10, both
+  presentations, warm-ups, first match), the MMR after a win, loss and draw against each, and 500 picks of the other
+  modes match fingerprints taken on f3e0b07c before the change. No content, golden, save or `SIM_VERSION` change.
+- For the rating package (critic's note): criterion 2 (60-140 points per tier) still fails above tier V (V-VI 23,
+  VI-VII 28, VIII-IX 26, IX-X 3; cloud-depth-b round 4); item 58 makes criterion 3 the gate instead.

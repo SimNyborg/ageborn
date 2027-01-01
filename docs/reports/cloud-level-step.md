@@ -1,0 +1,45 @@
+# LEVEL-STEP (item 58 phase B part 8a): the level step's call sites, behind DEPTH_B_LIVE
+
+Branch `level-step`, from main-ipy06f f3e0b07c (merged again 2027-01-01). Everything is behind `DEPTH_B_LIVE` (off);
+live play is unchanged.
+
+## What is done
+- `src/meta/matchmaking.ts`: request section 1. With the switch on, `ladderOpponent` picks tier and level together
+  (`pickTierAndLevel`, the arena's tier range and bot level, the plan average over the war's ages); the level goes to
+  the labelled General, the Commander and the found player (`recruit`), replacing the ±1 roll, which still draws. The
+  Warden keeps his tier and level; warm-up still drops the tier.
+- `src/meta/rewards.ts`: request section 2 (MMR against the opponent's shown rating).
+- VS: the found player's level line names a lift above the arena ("Average level 5.9 · 2 above the arena"); a labelled
+  AI keeps item 61's line, which already names its gap. Why not the "Cards Lv +n" pill: `docs/decisions.md`.
+- Settings › About: the level step's line. Strings in `src/i18n/ui.en.json` (3 new keys).
+- `src/ui/screens/fixtures/matches.ts`: the fix55 fixture levels (the gallery reads "Average level 3.9").
+- `mmr.ts`, `onlinePlayer.ts` and the contracts needed no change (`SpecParts.level` already existed).
+
+## Tests
+- `src/meta/test/levelStepOff.test.ts` (switch off): 1,000 seeded Ladder calls, the MMR after each result, 500 picks of
+  the other modes; fingerprints taken before the change (verified by running the test with the old matchmaking and
+  rewards stashed).
+- `src/meta/test/levelStepOn.test.ts` (meta loaded with the switch mocked off and on): bot within ±2 of the arena and
+  in L1-`maxLevel` (all lifts −2..+2 occur), tier and level equal `pickTierAndLevel`, labelled cards at the level and
+  found players' within ±1, same opponent and plan whenever the tier is the same (seeded stream kept), lift up for a
+  player two levels above and down for one two below, never above L10 from arenas at L9/L10, Warden fixed, other modes
+  equal the switch-off fingerprint, MMR equals `updateMmrVsRating`.
+- `src/ui/screens/vs/levelStep.test.tsx`: the line function; VS and About with the switch off and mocked on.
+- `tools/test/depthB.test.ts`: the game's `opponentRating` equals the rating model's shown rating within 1 point; the
+  call sites exist once each and only behind the switch; the skill tier stays off the anchors.
+- typecheck, lint, `vitest src/meta src/ui/screens src/i18n tools/test/depthB.test.ts` pass; full suite and build:
+  see the final section.
+
+## Screenshots (switch on by a local edit, not committed; a local dev variant with a found player at L6 in Arena 4)
+`docs/reports/cloud-level-step/`: on at 844x340 and 1280x720, the switch off at 844x390 (no gap), Settings on at
+844x390. At every size (844x390, 844x340, 1280x720) the line stays on one line (24/30 px high); the found player's card
+widens from 149 to 247 px on phones and stays inside its half, clear of the VS shield.
+
+## Not done / for the orchestrator
+- DEPTH-B-RECHECK may change values in `src/content/levelStep.ts`; none applied here.
+- Owner-preview proposal (not built): `DEPTH_B_LIVE` is a core constant with no URL flag. A `?depthB=1` preview would
+  need the switch read from a seam the sim, AI, content and meta can all import without DOM access, e.g. the build's
+  owner-preview mode (`vite.config.ts` already has `ownerPreview`) defining `import.meta.env` at build time so the
+  preview build at `/ageborn/preview/` ships with the switch on. That keeps determinism (a build constant, not a
+  runtime flag) and the live build untouched.
+- The criterion 3 re-run belongs to the rating package after the SIM 10.1.0 refit (critic).
