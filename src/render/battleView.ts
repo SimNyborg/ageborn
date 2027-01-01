@@ -60,7 +60,7 @@ import { SlowMotion } from './feel/hitstop';
 import { FloatingNumbers, warmNumberFont, type LabelFactory } from './feel/numbers';
 import { ParticlePool, type ParticleHandle } from './feel/particlePool';
 import { clashRules, cloneFeelConfig, combatTuning, defaultFeelConfig, signatureTuning, type RenderFeelConfig } from './feelConfig';
-import { HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
+import { BAR_HEIGHT_PX, HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
 import { HOLD_FLAG_FOOT_Y, HOLD_FLAG_TOP_Y, HoldFlagMarker } from './holdFlag';
 import { LeadMarks, type LeadDraw } from './leadMark';
 import { pickTroop, type PickBody } from './leadPick';
@@ -93,6 +93,10 @@ import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsF
 import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
 import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
+
+/** DROP2-TELLS round 2: the Focus pip's lift over the weapon tip (lu, up), and its least gap under an HP bar (lu). */
+const FOCUS_PIP_LIFT_LU = -13;
+const FOCUS_PIP_BAR_GAP_LU = 8;
 
 /** How near my Hold flag a formation's glyph steps the flag's pill back (lu; drop2fix-hud-tells 3). */
 const HOLD_FLAG_COVER_LU = 40;
@@ -2608,6 +2612,19 @@ export class BattleView {
     return { x, y };
   }
 
+  /**
+   * DROP2-TELLS round 2: the Focus pip's height over a weapon tip `tip` (lu, negative is up): 13 lu up, but never within
+   * 8 lu of the lower edge of the attacker's or the target's HP bar (at 844x390 the target's bar covered the numeral).
+   */
+  private focusPipY(tip: Pt, from: number, target: number): number {
+    const barBottom = (id: number): number => {
+      const e = this.units.get(id);
+      return e ? e.y + e.view.anchors.head.y - 12 - overheadLift(e.view) + BAR_HEIGHT_PX / Math.max(0.0001, this.camera.scale) : -Infinity;
+    };
+    const lowest = Math.max(barBottom(from), barBottom(target));
+    return Math.max(FOCUS_PIP_LIFT_LU, lowest + FOCUS_PIP_BAR_GAP_LU - tip.y);
+  }
+
   private contactPoint(v: UnitEntry, from: number | undefined, dir: 1 | -1 | undefined): Pt {
     const an = v.view.anchors;
     const fv = facingOf(v.side);
@@ -2855,7 +2872,9 @@ export class BattleView {
         const motion = this.fxMotion();
         const tall = a.effectId === 'fx.bits' && a.at.k === 'unit' ? this.units.get(a.at.id) : undefined;
         const height = tall ? { heightLu: Math.max(20, -tall.view.anchors.head.y) } : null;
-        const opts = a.opts || motion || height ? { ...(a.opts ?? {}), ...(motion ?? {}), ...(height ?? {}) } : undefined;
+        // DROP2-TELLS round 2: a Focus pip on the weapon tip keeps 8 lu under both troops' HP bars (`pipY`, lu from the tip)
+        const pip = tipOf && a.effectId === 'fx.focus_heat' && a.at.k === 'unit' && a.contact?.from !== undefined ? this.focusPipY(tipOf, a.contact.from, a.at.id) : null;
+        const opts = a.opts || motion || height || pip !== null ? { ...(a.opts ?? {}), ...(motion ?? {}), ...(height ?? {}), ...(pip !== null ? { pipY: pip } : {}) } : undefined;
         this.particles.emit(a.effectId, a.count, a.priority, at, {
           ...(a.spreadLu !== undefined ? { spreadLu: a.spreadLu } : {}),
           ...(opts ? { opts } : {}),

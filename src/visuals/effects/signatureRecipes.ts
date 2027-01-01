@@ -55,7 +55,7 @@
 import type { Container, Sprite } from 'pixi.js';
 import { arcBand, blob, circle, ellipse, join, limb, poly, rect, reversePath, rrect, star, transformPath, matCompose } from '../svg';
 import { part } from '../parts/registry';
-import type { LayerDef, PuppetDef } from '../types';
+import type { PuppetDef } from '../types';
 import type { FxKit } from './powerRecipes';
 import { SPARK_TIER_SCALE } from './combat';
 import type { CustomFx, CustomFxContext, FxRecipe, ParticleSpec, SpriteSpec } from './recipes';
@@ -209,23 +209,22 @@ part('fx.sig.p.band', [
   { d: ellipse(0, 0, 43, 3.6), zone: 'white', line: 0, alpha: 0.22, shade: false, light: false },
 ]);
 /**
- * DROP2-TELLS (drop-2 play review S3-3): a Shield Wall of plate shields (the Iron Mantlet's) lays a riveted steel strip
- * under its line instead of the faint band: two halves that butt together in the middle (a break slides them apart),
- * each an inked, rounded plate with a lit top edge, a seam and a row of rivets, about 96 x 7 lu before the ground
- * squash. White and greys, tinted with steel and a little of the team.
+ * DROP2-TELLS round 2 (drop-2 play review S3-3): a plate Shield Wall's tell lies on the shields, not the ground. One
+ * half of the lit steel edge joining the two shields' front faces: 50 lu long from x 0, an ink line under a bright core
+ * with a white glint along its top, so it reads as one plate's lit rim at game scale (2-3 px). The effect draws two
+ * (they split at the seam when the wall breaks) and scales them to the gap between the shields.
  */
-function platePart(side: -1 | 1): LayerDef[] {
-  const x0 = side < 0 ? -48 : 0.6;
-  const rivets = [6, 14, 30, 38].map((d) => circle(side * (d + 2), 0, 0.95));
-  return [
-    { d: rrect(x0, -3.5, 47.4, 7, 2.6), zone: 'white', line: 1.1, shade: false, light: false },
-    { d: rect(x0 + 1.2, -2.5, 45, 1.3), zone: 'white', alpha: 0.55, line: 0, shade: false, light: false },
-    { d: rect(side * 24 - 0.35, -3.2, 0.7, 6.4), zone: '#5E636A', alpha: 0.7, line: 0, shade: false, light: false },
-    { d: join(...rivets), zone: '#F4F6F8', line: 0, shade: false, light: false },
-  ];
-}
-part('fx.sig.p.bandPlateL', platePart(-1));
-part('fx.sig.p.bandPlateR', platePart(1));
+part('fx.sig.p.plateEdge', [
+  { d: rrect(0, -2.6, 50, 5.2, 2.6), zone: '#2A2E33', line: 0, shade: false, light: false },
+  { d: rrect(0.5, -1.7, 49, 3.4, 1.7), zone: 'white', line: 0, shade: false, light: false },
+  { d: rect(1.4, -1.55, 47.2, 1), zone: '#FFFFFF', alpha: 0.9, line: 0, shade: false, light: false },
+]);
+/** A rivet at each end of the edge: an inked steel dot with a glint. */
+part('fx.sig.p.rivet', [
+  { d: circle(0, 0, 3.2), zone: '#2A2E33', line: 0, shade: false, light: false },
+  { d: circle(0, 0, 2.2), zone: 'white', line: 0, shade: false, light: false },
+  { d: circle(-0.7, -0.75, 0.75), zone: '#FFFFFF', line: 0, shade: false, light: false },
+]);
 
 /** The band's rim: a thin ellipse ring. */
 part('fx.sig.p.bandRim', [{ d: join(ellipse(0, 0, 50, 7.4), reversePath(ellipse(0, 0, 49, 6.5))), zone: 'white', line: 0, shade: false, light: false }]);
@@ -473,8 +472,8 @@ export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
 /** The parts the custom players draw themselves (the colour-rule test rasterises them). */
 export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.burst',
-  'fx.sig.p.bandPlateL',
-  'fx.sig.p.bandPlateR',
+  'fx.sig.p.plateEdge',
+  'fx.sig.p.rivet',
   'fx.sig.p.zone',
   'fx.sig.p.zoneRim',
   'fx.sig.p.zoneEdge',
@@ -1355,14 +1354,14 @@ class BandFx implements CustomFx {
   private t = 0;
   private readonly band: Sprite;
   private readonly rim: Sprite;
-  /** DROP2-TELLS: a plate Shield Wall's riveted halves (`plate: 1`), in place of the faint band. */
-  private readonly plates: [Sprite, Sprite] | null;
+  /** DROP2-TELLS round 2: a plate Shield Wall's edge across its shields (`plate: 1`), in place of the ground band. */
+  private readonly edge: { halves: [Sprite, Sprite]; rivets: [Sprite, Sprite]; sparks: Motes | null } | null;
   private readonly dur: number;
   private readonly out: boolean;
   private readonly reduce: boolean;
   done = false;
 
-  constructor(ctx: CustomFxContext) {
+  constructor(private readonly ctx: CustomFxContext) {
     const o = ctx.o;
     this.dur = Math.max(1, o['durationMs'] ?? 600_000);
     this.out = flag(o, 'out');
@@ -1372,21 +1371,41 @@ class BandFx implements CustomFx {
     this.band.tint = team;
     this.rim = ctx.sprite('fx.sig.p.bandRim');
     this.rim.tint = mixRgb(team, WHITE, 0.45);
-    ctx.layer.addChild(this.band, this.rim);
     if (flag(o, 'plate')) {
-      // the wall's own material: riveted steel with a breath of the team, over the team band (kept faint under it)
-      const l = ctx.sprite('fx.sig.p.bandPlateL');
-      const r = ctx.sprite('fx.sig.p.bandPlateR');
-      l.tint = r.tint = mixRgb(0x808991, team, 0.15);
-      ctx.layer.addChild(l, r);
-      this.plates = [l, r];
-    } else this.plates = null;
+      // lit steel with a breath of the team; the ground band is not drawn for this formation
+      const steel = mixRgb(0xdfe6ec, team, 0.12);
+      const a = ctx.sprite('fx.sig.p.plateEdge');
+      const b = ctx.sprite('fx.sig.p.plateEdge');
+      const r0 = ctx.sprite('fx.sig.p.rivet');
+      const r1 = ctx.sprite('fx.sig.p.rivet');
+      a.tint = b.tint = r0.tint = r1.tint = steel;
+      ctx.layer.addChild(a, b, r0, r1);
+      this.edge = { halves: [a, b], rivets: [r0, r1], sparks: this.out && !flag(o, 'lite') ? new Motes(ctx) : null };
+      this.band.visible = false;
+      this.rim.visible = false;
+      if (this.edge.sparks) {
+        // the split throws a short spark from the seam (not in Lite)
+        const r = ctx.rng;
+        for (let k = 0; k < (this.reduce ? 3 : 6); k++) {
+          const ang = (-160 + r.next() * 140) * (Math.PI / 180);
+          const v = (this.reduce ? 40 : 80) + r.next() * 60;
+          this.edge.sparks.add('fx.p.spark', { x: 50, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 300, life: 140 + r.next() * 100, s0: 0.8, s1: 0.3, a0: 1, a1: 0, rot: ang }, steel, true);
+        }
+      }
+    } else {
+      ctx.layer.addChild(this.band, this.rim);
+      this.edge = null;
+    }
     this.update(0);
   }
 
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
+    if (this.edge) {
+      this.updateEdge(dtMs);
+      return;
+    }
     let a: number;
     let sx: number;
     if (this.out) {
@@ -1405,34 +1424,71 @@ class BandFx implements CustomFx {
     this.rim.scale.set(sx, 1);
     this.band.alpha = 0.95 * a;
     this.rim.alpha = 0.42 * a;
-    if (this.plates) {
-      // the plates slam together as the wall locks (a short drop onto the ground: squashed, then settled) and slide
-      // apart as it breaks, so both moments read on the plate itself; Reduce motion: fades only
-      const [l, r] = this.plates;
-      let gap = 0;
-      let sy = 1;
-      if (this.out) {
-        const u = Math.min(1, this.t / 220);
-        gap = this.reduce ? 0 : 7 * easeOut(u);
-      } else if (!this.reduce) {
-        const u = Math.min(1, this.t / 200);
-        gap = 6 * (1 - easeOut(u));
-        sy = u < 0.7 ? 1 : 1 - 0.25 * Math.sin(((u - 0.7) / 0.3) * Math.PI);
+  }
+
+  /**
+   * The edge: the view sets the root at the first shield's face, turned toward the second, and `root.scale.x` to the
+   * gap over 100 lu (`Shown.plate` in the overlay); the rivets keep their round shape against that scale. Forming: it
+   * sweeps in from the first shield to the second over 150 ms (Reduce motion: there at once, fading in). Breaking
+   * (`out`): it splits at the seam and the halves drop and tip apart with a short spark over 200 ms (Reduce motion: a
+   * fade; Lite: no spark).
+   */
+  private updateEdge(dtMs: number): void {
+    const e = this.edge;
+    if (!e) return;
+    const [a, b] = e.halves;
+    const [r0, r1] = e.rivets;
+    const root = this.ctx.layer.parent;
+    const sx = root && root.scale.x !== 0 ? root.scale.x : 1;
+    const keep = (sp: Sprite): void => {
+      sp.scale.set(1 / sx, 1);
+    };
+    if (this.out) {
+      const u = Math.min(1, this.t / 200);
+      const drop = this.reduce ? 0 : 9 * u * u;
+      const tip = this.reduce ? 0 : 0.35 * u * u;
+      const alpha = 1 - u * u;
+      a.position.set(0, drop);
+      a.rotation = tip;
+      b.position.set(50 + (this.reduce ? 0 : 4 * u), drop);
+      b.rotation = -tip;
+      a.scale.set(1, 1);
+      b.scale.set(1, 1);
+      r0.position.set(0, drop);
+      r1.position.set(100 + (this.reduce ? 0 : 4 * u), drop);
+      keep(r0);
+      keep(r1);
+      for (const sp of [a, b, r0, r1]) sp.alpha = alpha;
+      e.sparks?.update(dtMs);
+      if (u >= 1 && (e.sparks?.empty ?? true)) {
+        for (const sp of [a, b, r0, r1]) sp.visible = false;
+        this.done = true;
       }
-      l.position.set(-gap, 0);
-      r.position.set(gap, 0);
-      l.scale.set(sx, sy);
-      r.scale.set(sx, sy);
-      l.alpha = r.alpha = 0.9 * a;
-      this.band.alpha = 0.5 * a;
+      return;
     }
+    const u = this.reduce ? 1 : Math.min(1, this.t / 150);
+    const len = 100 * easeOut(u);
+    const alpha = this.reduce ? Math.min(1, this.t / 150) : 1;
+    a.position.set(0, 0);
+    a.scale.set(Math.min(50, len) / 50, 1);
+    b.position.set(50, 0);
+    b.scale.set(Math.max(0, len - 50) / 50, 1);
+    b.visible = len > 50;
+    r0.position.set(0, 0);
+    r1.position.set(len, 0);
+    keep(r0);
+    keep(r1);
+    for (const sp of [a, b, r0, r1]) sp.alpha = alpha;
+    if (this.t >= this.dur) this.done = true;
   }
 
   destroy(): void {
     this.band.destroy();
     this.rim.destroy();
-    this.plates?.[0].destroy();
-    this.plates?.[1].destroy();
+    if (this.edge) {
+      for (const sp of [...this.edge.halves, ...this.edge.rivets]) sp.destroy();
+      this.edge.sparks?.destroy();
+    }
   }
 }
 
@@ -1902,10 +1958,12 @@ function focusJoin(me: FocusLive, layer: Container, joined: Set<FocusLive> | nul
 }
 
 /**
- * The stack pip's height over the bit (lu). DROP2-TELLS: the bit now sits on the drill at chest height (it sat at the
- * victim's contact point before), so the pip comes down from 40 to stand at the Driller's head, clear of its HP bar.
+ * The stack pip's place (lu from the weapon tip, where the bit's nose is). DROP2-TELLS round 2: straight over the tip
+ * and 13 lu up, so it stands between the two troops' chests and heads, well below both HP bar rows (at 40 or 34 lu up
+ * the target's bar covered half the numeral at 844x390).
  */
-const FOCUS_PIP_Y = -34;
+const FOCUS_PIP_X = 0;
+export const FOCUS_PIP_Y = -13;
 
 /** The colour of the heat in a bit's nose at a step (2 to 6): a dark cherry at the second hit, the ramp from the third. */
 const FOCUS_NOSE_CHERRY = 0x8e2a2c;
@@ -1920,6 +1978,7 @@ class FocusHeatFx implements CustomFx, FocusLive {
   private hazeAcc = 0;
   private readonly bit: Sprite;
   private readonly nose: Sprite;
+  private readonly pipY: number;
   private readonly glow: Sprite;
   private readonly disc: Sprite;
   private readonly core: Sprite;
@@ -1942,6 +2001,8 @@ class FocusHeatFx implements CustomFx, FocusLive {
     // 0 at the second hit, 1 at the cap (the sixth: x2)
     this.heat = (this.step - 2) / (HEAT_RAMP.length - 2);
     this.dur = Math.max(150, Math.min(2000, o['durationMs'] ?? 500));
+    // the view lowers the pip under the HP bars when they sit close (`pipY`, DROP2-TELLS round 2)
+    this.pipY = Math.max(-40, Math.min(0, o['pipY'] ?? FOCUS_PIP_Y));
     this.dir = dirOf(o);
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
@@ -2052,11 +2113,11 @@ class FocusHeatFx implements CustomFx, FocusLive {
     // the pip pops in with the wind-up (no overshoot with Reduce motion) and stays while the bit is warm
     const pu = Math.min(1, this.t / 200);
     const pop = this.reduce ? 1 : pu < 0.6 ? 1.25 * easeOut(pu / 0.6) : 1.25 - 0.25 * easeOut((pu - 0.6) / 0.4);
-    const px = -this.dir * 11 * bk;
-    this.pip.position.set(px, FOCUS_PIP_Y);
+    const px = FOCUS_PIP_X;
+    this.pip.position.set(px, this.pipY);
     this.pip.scale.set(1.05 * pop);
     this.pip.alpha = show * Math.min(1, residual / 0.4);
-    this.pipDigit.position.set(px, FOCUS_PIP_Y);
+    this.pipDigit.position.set(px, this.pipY);
     this.pipDigit.scale.set(1.45 * pop);
     this.pipDigit.alpha = this.pip.alpha;
     this.glow.position.set(-this.dir * 6 * bk, 0);
@@ -2162,7 +2223,8 @@ class FocusResetFx implements CustomFx, FocusLive {
     const step = Math.max(2, Math.min(HEAT_RAMP.length, last || 2));
     const heat = (step - 2) / (HEAT_RAMP.length - 2);
     const bk = 1.45 + 0.4 * heat;
-    this.px = -this.dir * 11 * bk;
+    this.px = FOCUS_PIP_X;
+    this.py = Math.max(-40, Math.min(0, ctx.o['pipY'] ?? FOCUS_PIP_Y));
     // the bit is about 22 lu times its scale; the ring part is 20 lu across, so 1.5 bits across is this scale
     this.ringK = (1.5 * 22 * bk) / 20;
     this.pipHot = mixRgb(0xc8c4bc, HEAT_RAMP[step - 1] ?? WHITE, 0.35 + 0.65 * Math.min(1, heat * 1.4 + 0.3));

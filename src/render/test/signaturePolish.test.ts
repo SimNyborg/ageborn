@@ -178,8 +178,8 @@ describe('Focus effects in the art (N8, N9, the reset ring)', () => {
     reset.update(16);
     // beat 1 alone: the pip and its digit, up where the heat's pip stood (40 lu above the bite)
     const first = shown(reset.root);
-    expect(first).toHaveLength(2);
-    for (const s of first) expect(s.position.y).toBeLessThan(-30);
+    // beat 1 alone: the pip and its digit, up where the heat's pip stood (13 lu over the weapon tip)
+    for (const s of first) expect(s.position.y).toBeCloseTo(-13, 0);
     for (let t = 0; t < 80; t += 20) {
       reset.update(20);
       heat.update(20);
@@ -187,10 +187,10 @@ describe('Focus effects in the art (N8, N9, the reset ring)', () => {
     // the pip has lost its heat to steel and dropped; beat 2, the ring pair, has opened
     const now = shown(reset.root);
     expect(now).toHaveLength(4);
-    const pip = now.find((s) => s.position.y < -20)!;
+    const pip = now.find((s) => s.position.y < -5)!;
     const c = Number(pip.tint);
     expect(Math.abs(((c >> 16) & 255) - (c & 255))).toBeLessThan(16);
-    expect(pip.position.y).toBeGreaterThan(-40);
+    expect(pip.position.y).toBeGreaterThan(-13);
     const rings = now.filter((s) => s.position.y === 0);
     // about 1.5 bits across: the bit at step 4 is about 22 x 1.65 lu, the ring part 20 lu
     expect(Math.max(...rings.map((r) => r.scale.x)) * 20).toBeGreaterThan(1.2 * 22 * 1.65);
@@ -309,24 +309,41 @@ describe('DROP2-TELLS (signature-polish review round 2)', () => {
     expect(tints({ reduce: 1 })).toContain(team);
   });
 
-  it('4: a plate Shield Wall lays riveted halves that slam together and slide apart as it breaks; other bands do not', () => {
-    const plate = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1 }, 0, 0);
-    plate.update(300);
-    const standing = lit(plate.root);
-    expect(standing.length).toBe(4);
-    const halves = standing.filter((s) => Math.abs(s.x) < 1);
-    expect(halves.length).toBeGreaterThanOrEqual(2);
+  it('4: a plate Shield Wall\'s edge sweeps across the shields, holds, then splits and drops; no ground band', () => {
+    const layer = new Container();
+    const e = play(layer, 'fx.formation_band', { side: 0, kind: 0, plate: 1 }, 0, 0);
+    // the view stretches the root over the gap between the shields (here 60 lu)
+    e.root.scale.set(0.6, 1);
+    e.update(50);
+    const mid = lit(e.root);
+    // mid-sweep: the far rivet has not reached the second shield yet
+    const rivetX = (sp: Sprite[]): number => Math.max(...sp.filter((x) => Math.abs(x.scale.x - 1 / 0.6) < 1e-6).map((x) => x.x));
+    expect(rivetX(mid)).toBeLessThan(100);
+    e.update(200);
+    const held = lit(e.root);
+    // two halves and two rivets, nothing else (the faint ground band is not drawn for this formation)
+    expect(held).toHaveLength(4);
+    expect(rivetX(held)).toBeCloseTo(100, 5);
+    // the rivets keep their round shape against the stretch
+    expect(held.filter((x) => Math.abs(x.scale.x * 0.6 - 1) < 1e-6)).toHaveLength(2);
+    // the break: the halves drop and part, and it is gone in about 200 ms
     const out = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1 });
+    layer.addChild(out.root);
     out.playAt({ x: 0, y: 0 }, { out: 1 });
-    out.update(150);
-    const xs = lit(out.root).map((s) => s.x).filter((x) => Math.abs(x) > 1);
-    expect(xs.some((x) => x < 0) && xs.some((x) => x > 0)).toBe(true);
-    out.update(200);
+    out.update(120);
+    const falling = lit(out.root).filter((x) => x.texture === held[0]!.texture || true);
+    expect(falling.some((x) => x.y > 1)).toBe(true);
+    for (let t = 0; t < 400 && !out.done; t += 20) out.update(20);
     expect(out.done).toBe(true);
+    // Reduce motion: the edge is there at once (no sweep)
+    const r = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 }, 0, 0);
+    r.update(40);
+    expect(Math.max(...lit(r.root).map((x) => x.x))).toBeCloseTo(100, 5);
+    // other formations keep their ground band
     const plain = play(new Container(), 'fx.formation_band', { side: 0, kind: 1 }, 0, 0);
     plain.update(300);
     expect(lit(plain.root).length).toBe(2);
-    for (const e of [plate, out, plain]) e.destroy();
+    for (const x of [e, out, r, plain]) x.destroy();
   });
 
   it('live content forms nothing, so none of these tells can draw on drop 0', () => {

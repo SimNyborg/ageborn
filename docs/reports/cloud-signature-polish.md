@@ -75,3 +75,18 @@ Nothing touches `src/sim` or the art sheets.
 **Gates and limits.** Typecheck and lint are clean, and the whole vitest suite passed (633 files, 12,141 tests, 3 skipped). The `focus` scripted scene (round 2's stun beat) still plays. The 1280 crops follow the Driller and are small; the plate band at 1280 is in the last two rows of `dt-4-shieldwall.webp`.
 
 READY FOR REVIEW 4ace176
+
+## DROP2-TELLS Round 2 (feedback: FIX for the Shield Wall and the Focus pip)
+
+1. **The Shield Wall's tell is on the shields now.** The ground band is dropped for this formation. While the wall stands, one lit steel edge (an inked bar with a bright core and a white glint, a rivet at each end) joins the front faces of the rear and the front shield at shield height, reaching 7 lu past each face so it spans both shields. It is drawn over the bodies (vfx layer). The overlay places it every frame from the bearers' drawn bodies, so it follows their walk bob, hops and shoves, and it tilts when the two stand in different depth rows. It never floats between them. Forming: it sweeps from the rear shield to the front one in 150 ms. Breaking: it splits at the seam, and the halves drop and tip apart over 200 ms with a short spark from the seam. There is no linger, because the split is the tell. Reduce motion: the edge is there at once and only fades on the break. Lite: no spark. It is still `fx.formation_band` (`plate: 1`) with its own parts (`fx.sig.p.plateEdge`, `fx.sig.p.rivet`), and no new system. Strip: `docs/reports/img/dt-4-shieldwall.webp` (the real `r.mantlet` fight at 844 default, Lite and Reduce motion, and at 1280: before and after).
+2. **The Focus pip stands below the HP bars.** Its x is the weapon tip and its height is 13 lu over the tip. When either troop's HP bar would come within 8 lu, the view lowers it (`pipY`, set where the view emits the heat; `battleView.focusPipY`). The grey reset pip still starts from the live pip's last drawn place. Strips: `dt-1-focus-reset-pip.webp` (the break) and `dt-2-focus-bit.webp` (steps 2, 3, 4 and 5 on the low Riveter and step 2 on the tall Tractor), each at 844 and 1280, before and after.
+
+**Blind look** (one 844x390 frame each, no caption): the Focus frame reads "2" at once, between the two troops and clear of both bars. The wall frame shows a riveted steel bar tying the two Mantlets' shields together under the shield glyph; you can see the two stand as one. Because the rear Mantlet stands a depth row behind, the bar runs at a slant, and on a still frame it can read as a held bar as much as a plate edge. If the reviewer wants it level, the two faces can share one height (the mean), at the cost of the rule that the line tilts with the shields.
+
+**Tests.** `src/render/test/drop2TellsPlacement.test.ts` (new; the real sim and the real art on `r.driller` and `r.mantlet`):
+- the pip stays at least 8 lu below both bars at every step, against the low and the tall target;
+- the edge runs from the rear bearer's shield face to the front one's, between feet and head.
+
+`signaturePolish.test.ts` covers the edge's sweep, hold, split and drop, Reduce motion, the rivets keeping their shape, and the reset pip starting from the live one.
+
+**Gates.** Typecheck and lint are clean. The whole vitest suite had one failure on the first run: a drop-3 wall of Barrier Troopers took the plate edge, because their age's shield defaults to metal, so its glyph lost its linger. The plate tell is now only for shields the feel config names as plate (the Iron Mantlet), never a hardlight or sand Cover. After that fix, the render, visuals, HUD, dev and integrity suites pass.

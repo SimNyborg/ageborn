@@ -708,13 +708,18 @@ interface Shown {
   hi: number;
   front: number;
   on: boolean;
-  /** DROP2-TELLS: a plate Shield Wall's riveted band (drawn over the Cover zone it lies in). */
+  /** DROP2-TELLS: a plate Shield Wall, whose tell is a lit steel edge across its shields (over the bodies). */
   plate?: boolean;
 }
 
-/** DROP2-TELLS: a plate Shield Wall's band reaches this far past its end members (lu) and lies this far in front (lu). */
-const PLATE_BAND_REACH_LU = 24;
-const PLATE_BAND_FRONT_LU = 5;
+/**
+ * DROP2-TELLS round 2: where a plate shield's front face is on its bearer, as shares of its drawn size ahead (toward
+ * the foe) and of its hit centre's height: the edge joins these points on the wall's end members.
+ */
+const SHIELD_FACE_AHEAD = 0.34;
+const SHIELD_FACE_HEIGHT = 0.5;
+/** The edge runs this far past each end shield's face (lu), so it spans the two shields rather than the gap between. */
+const SHIELD_EDGE_OVER_LU = 7;
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
 const BASE_AIM_Y = -44;
@@ -1410,7 +1415,8 @@ export class SignatureOverlay {
       s.endedAt ??= this.clockMs;
       const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
       // (a shell's glyph goes with its break: no linger)
-      if (s.kind !== 'testudo' && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+      // (a plate wall's edge splits at once: its break is the tell)
+      if (s.kind !== 'testudo' && !s.plate && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
         this.placeFormation(s, members, s.kind, gameDt);
         continue;
       }
@@ -1446,18 +1452,57 @@ export class SignatureOverlay {
   private showFormation(f: SigFormation): Shown {
     const reduce = this.host.motion().reduce;
     const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-    // DROP2-TELLS (drop-2 play review S3-3): a Shield Wall whose shields are all plate (the Iron Mantlet's) lays its
-    // own riveted band, so the wall reads as a wall when it forms and when it breaks
-    const plate = f.kind === 'shieldWall' && f.ids.length > 0 && f.ids.every((id) => shieldMatOf(this.host.unit(id)?.def, this.tuning) === SIG_MAT_CODE.metal);
+    // DROP2-TELLS (drop-2 play review S3-3): a Shield Wall whose shields are all plate (the Iron Mantlet's) shows a lit
+    // steel edge across the shields' faces in place of the ground band (the boots and team rings covered a band), so the
+    // two read as one plate; over the bodies
+    // (named plate in the feel config's shield table, as the Iron Mantlet is; an age's default metal or a hardlight or sand
+    // Cover keeps the band and glyph every other wall has)
+    const plate = f.kind === 'shieldWall' && f.ids.length > 0 && f.ids.every((id) => { const d = this.host.unit(id)?.def; return d !== undefined && this.tuning.shieldMats[d.id] === 'metal' && glanceMatOf(d, this.tuning) === SIG_MAT_CODE.metal; });
     const band = this.host.art.createEffect('fx.formation_band', plate ? { ...o, plate: 1 } : o);
     const glyph = this.host.art.createEffect('fx.formation_glyph', o);
-    this.host.layers.ground.addChildAt(band.root, 0);
+    if (plate) this.host.layers.vfx.addChild(band.root);
+    else this.host.layers.ground.addChildAt(band.root, 0);
     this.host.layers.bars.addChild(glyph.root);
     band.playAt({ x: 0, y: 0 }, o);
     glyph.playAt({ x: 0, y: 0 }, o);
     const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false, ...(plate ? { plate: true } : {}) };
     this.shown.set(f.key, s);
     return s;
+  }
+
+  /**
+   * DROP2-TELLS round 2: a plate Shield Wall's edge from its rearmost shield's face to its frontmost's, at shield height,
+   * following the bearers' drawn bodies (walk bob, hops, hit shoves); when their shields stand at different heights it
+   * tilts with them. With one bearer left (a lingering wall) it keeps its last place.
+   */
+  private placeEdge(s: Shown, members: readonly SigUnit[]): void {
+    if (members.length < 2) return;
+    const dir = facingOf(s.side);
+    const face = (u: SigUnit): { x: number; y: number } => {
+      const r = u.view.root;
+      return { x: r.x + dir * SHIELD_FACE_AHEAD * u.sizeLu, y: r.y + u.view.anchors.hitCenter.y * Math.abs(r.scale.y || 1) * SHIELD_FACE_HEIGHT };
+    };
+    let rear = members[0] as SigUnit;
+    let lead = rear;
+    for (const m of members) {
+      if ((m.drawX - rear.drawX) * dir < 0) rear = m;
+      if ((m.drawX - lead.drawX) * dir > 0) lead = m;
+    }
+    const a = face(rear);
+    const b = face(lead);
+    const gx = b.x - a.x;
+    const gy = b.y - a.y;
+    const gl = Math.max(1, Math.hypot(gx, gy));
+    const ux = gl > 1 ? gx / gl : dir;
+    const uy = gl > 1 ? gy / gl : 0;
+    const x0 = a.x - ux * SHIELD_EDGE_OVER_LU;
+    const y0 = a.y - uy * SHIELD_EDGE_OVER_LU;
+    const dx = b.x + ux * SHIELD_EDGE_OVER_LU - x0;
+    const dy = b.y + uy * SHIELD_EDGE_OVER_LU - y0;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    s.band.root.position.set(x0, y0);
+    s.band.root.rotation = Math.atan2(dy, dx);
+    s.band.root.scale.set(len / 100, 1);
   }
 
   /** One band under the members and one glyph over the front member (a shell's over its middle), at a constant size. */
@@ -1482,15 +1527,8 @@ export class SignatureOverlay {
     if (!on) return;
     // the band lies on the ground under the members' rows (its sprite is 100 lu long)
     s.band.root.position.set(mid, ySum / members.length + 1.5);
-    // the riveted band lies over the wall's own Cover zone (made later, on the same layer), not under it
-    const gl = s.band.root.parent;
-    if (s.plate && gl && gl.children[gl.children.length - 1] !== s.band.root) gl.addChild(s.band.root);
-    if (s.plate) {
-      // the plate strip reaches 24 lu past the wall's end members both ways and lies a little in front of their feet,
-      // so it shows beside and below the bodies (a band only as wide as the line sat hidden under their boots)
-      s.band.root.position.set(mid, ySum / members.length + PLATE_BAND_FRONT_LU);
-      s.band.root.scale.set(Math.max(0.9, (hi - lo + 2 * PLATE_BAND_REACH_LU) / 100), 1);
-    } else s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    if (s.plate) this.placeEdge(s, members);
+    else s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
     s.band.update(gameDt);
     const front = members[0] as SigUnit;
     s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
