@@ -12,8 +12,8 @@ push merged. Nothing to change; `timing_tables.json` untouched. The three are no
 **Combat Medic helmet tip** (REV-MOTION push B nit 2). The helmet now pops on key 1, clears the head by key 2 and flies
 out to the side of his head: new `HAT_Y` (0, -3, -7, -11, -12, -5, 0, 0; screen left on this facing), `HAT_Z` raised
 (0, 7, 14, 15, 7, 1, -1, -1) and `HAT_RZ` raised to 22, 55, 72, 50 on keys 1-4. On keys 2-4 the bare head shows under
-a tipped helmet; before, it read as a helmet stacked on the head. It still lands on its rim behind his head. Only
-`die_01`-`die_05` changed; die meta byte-identical.
+a tipped helmet; before, it read as a helmet stacked on the head. (Round 1 claimed it then lands behind his head;
+it did not: from die_05 it was back on the crown. Fixed in round 2 below.)
 
 **Herald die_05 horn bell** (push B nit 3). On key 5 ("over") the trumpet swings on past her hip toward the viewer,
 bell low by her knees (`D_TPT[5]` (8, 24, -40) -> (10, 30, -130)), instead of pointing straight down off the canvas.
@@ -50,9 +50,8 @@ skin sheet.
   damage bundle tests included); whole suite after merging main-ipy06f 631 files 12,118 passed; `npm run build` ok.
 
 ## Evidence (docs/art-round/motion-nits/, 344 KB)
-- `medic-death-844-before-above-after.jpg`, `medic-death-1280-before-above-after.jpg`: game-scale battle frames.
 - `bulldozer-infantry-844-after.jpg`: the new scenario, six frames through the death.
-- `herald-die-keys4-6-sheet.jpg`, `medic-die-keys0-6-sheet.jpg`: preview strips (2x, 1x both teams, silhouette).
+- `herald-die-keys4-6-sheet.jpg`, `medic-die-keys0-7-sheet.jpg` (round 2): preview strips (2x, 1x both teams, silhouette).
 - The Herald's changed frame is a single step and the every-3 capture does not land on it; judged on the sheet.
 
 ## AI-tells pass
@@ -62,6 +61,45 @@ her); no new generic asset, string or effect. No copy changed.
 ## Not done / questions
 - Nothing open from the brief. The Bulldozer's own sheets are not this package's (no change there).
 
-Merges only after R7 ships.
+(Round 1: READY FOR REVIEW 272a86fc)
 
-READY FOR REVIEW 272a86fc
+## Round 2 (answer to FIX round 1)
+
+**1. The Medic's helmet: one arc, one landing.** The helmet no longer goes back to the crown. From die_04 it carries on
+down behind his shoulder on die_05 and rests on the ground behind him on die_06 and die_07, its dome showing over his
+shoulder, beside his bare head (brown hair, brow and ear read at game scale). `HAT_X/Y/Z/RZ` keys 5-7 only
+(x away from the camera, z toward his feet, y up once he lies on his side). Two landings were tried and dropped: in
+front of his chest, where at game scale it covered his face and merged with the head into one dome; and in front of
+his belly, where it covered the blue tunic and failed the 18 % team-fill gate on die_05-07.
+- Re-rendered (1x and HD, both teams come from the same render): exactly `die_05`-`die_07` and their `_team` cells
+  differ from round 1; every other frame is pixel-identical. Clip meta and `animations` byte-identical to round 1
+  (`impactAt`, the die timing and the fall step unchanged). `clippedFrames` [], `failures` [], team fill 25-31 % on
+  die_05-07. `check_timing.mjs`: timing unchanged (168 units). `anchors_only --bundles --marks` 1 of 1; marks, damage
+  and `unitSheetPixels.gen.ts` restamped.
+- Marks: the level 7 scrim (`crest`, on the `hat` joint) now sits on the fallen helmet (die_05-07 at x about -37 lu,
+  where round 1 had it with the helmet on the head at -58 to -61). Checked in battle at level 10 with `marks=1`
+  (`medic-death-L10-marks-r2.jpg`); the green piece by his chin there is the level 10 cape, not the scrim.
+- Game scale, every frame (every=1, 46 sim steps from the killing blow to rest): `medic-death-844-every-frame-r2.jpg`
+  and `medic-death-1280-every-frame-r2.jpg`. The helmet leaves, flies, lands once and stays down.
+
+**2. Herald (optional).** Not re-rendered: nothing else needed a Herald render, and the brief says not to render it
+only for this.
+
+**3. Other troops with the same fault.** None found.
+- The 21 troops that drop a hat, helmet, cap or weapon as a separate part (`*_loose` shown, worn part hidden: Rifleman,
+  Commando, Trench Raider, Bazooka Trooper, Fusilier, Voltigeurs, Blunderbuss, Highlander, Grenadier, Corsair, Bomb
+  Bowler, Clockwork Soldier, Coal Miners, Iron Mantlet, Spark Scientist, Crossbowman, Footman, Pikeman, Legion, Squire
+  Pair, Rhodian Slingers) drive it from a per-key list (`HAT_FALL`, `GUN_FALL`, `HELM_FALL`, `CAP`, `HAT_LOOSE`, ...).
+  I parsed every such list in `art/blender/units/*.py`: none goes back to "worn" (None) after a loose key; all stay
+  loose to the last key.
+- Lists of a hat-like name (HAT, HELM, CAP, LID, ...) that return to 0 after a non-zero key: four hits, none a
+  death: Assault Gun and Tankette `LID` (the hatch in the attack), Squire Pair `HELM` (the helmet's bob in its
+  attack), Starwarden `SLIDE`.
+- The other die poses that touch a hat (Bandmaster, Bagpiper, Coehorn Crew, Drummer Boy, Field Surgeon, Flare
+  Spotter, Mesmerist, Radio Operator, Steam Driller, Sticky Bomber, Wall Gunner, Yeoman Archer) tilt or drop it on the
+  head as he falls; it never leaves the head, so there is no return to fault.
+- The Medic was the only troop that moved a worn part off the body by joint offsets instead of a loose part, which is
+  why only he had it. Not checked: the shared kit helpers (`kit_industrial.hat_pop`, `loose`), which land behind the
+  head by their own docs; their users are in the loose-part list above.
+
+Merges only after R7 ships.

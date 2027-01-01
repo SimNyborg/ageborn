@@ -158,7 +158,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'modern/behemoth_tank': [13404160, 2494464, 3325952, 632832],
   'modern/bulldog_sergeant': [1572864, 627200, 422912, 176128],
   'modern/bulldozer': [6602752, 1658880, 1677312, 422400],
-  'modern/combat_medic': [1441792, 1179648, 399360, 317440],
+  'modern/combat_medic': [1425408, 1179648, 393216, 317440],
   'modern/commando': [1859584, 684032, 494080, 184320],
   'modern/dive_bomber': [2124800, 386560, 562176, 101376],
   'modern/ghillie_sniper': [1996800, 1986560, 528384, 532480],
