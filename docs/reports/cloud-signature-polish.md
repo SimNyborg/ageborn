@@ -51,3 +51,5 @@ Branch `signature-polish`, from `origin/main-ipy06f` at `f3e0b07c`, merged with 
 - **Item 4, the scripted beat.** The `focus` scene in `src/dev/sigfx/scenes2.ts` goes on after the kill: a run of 1, 2, 3 on the Bonker, a stun on the Driller at tick 144 while both live, and a fresh step 1 at 170. New beats: `run3: 137`, `stunBreak: 145`, `after: 152`. The strip above comes from it. I judged the shove case through the unit test only: the mapper takes the same path for `knockback` as for a stun (`sigSpoil`), and the root lift covers any burst played in that batch.
 - Tests: `signaturePolish.test.ts` covers the two beats (the pip's position and greying, the ring's width, the root on top, the heat cooling), the no-pip reset after a run of one, and Reduce motion. The mapper test checks `last`.
 - Finding 4 (the bit at the ground line) is older than this branch and left for the next art round, as the review says.
+
+READY FOR REVIEW 28106e4
