@@ -1296,6 +1296,16 @@
    "hook_type": "how-many",
    "experiment": "batch2-variety",
    "arm": "devlog"
+  },
+  {
+   "id": "18113227484356589",
+   "permalink": "https://www.instagram.com/stories/ageborn_game/4064979584864827569",
+   "timestamp": "2027-01-01T11:35:58+0000",
+   "name": "story-dv48",
+   "kind": "story",
+   "pillar": "devlog",
+   "hook": "batch2 story",
+   "trial": false
   }
  ]
 }
