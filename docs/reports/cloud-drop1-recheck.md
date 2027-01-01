@@ -187,8 +187,50 @@ A worktree of f3e0b07 with `LIVE_SIGNATURE_DROP` 1 and `SIM_VERSION` 11.0.0 (PLA
   (`src/content/raw/signatures/index.ts:98`). The file's own header (line 12) says the switch-on also lists `drop1`
   there; PLAN 9 R4 does not. **R4's checklist needs that line.**
 
-**Pass 2, with `LIVE_OVERLAYS = [drop1]` and both matrices regenerated:** see the section below (filled in when the
-run ends).
+**Pass 2, with `LIVE_OVERLAYS = [drop1]` (and `import { drop1 } from './drop1'`) and both matrices regenerated**
+(`tools/counters.ts` and `--signatures 1`, both exit 0): tsc passes; vitest runs 2,502 files, 12,105 tests: **135
+tests fail in 55 files**. No golden file test fails. By kind (the full list is in
+`reports/d1rc/r4b/vitest.json` in the container; the log of the run is summarised here):
+
+1. **Breaks that need code, not a re-pin** (these would block the switch-on commit):
+   - **Drop 1 is applied twice.** `contentFor({ signatures: 1 })` in `src/content/drops.ts` lays the drop overlays on
+     the live content, which now already holds drop 1: "Signature drop 1: "amazon_rider" is not in kettle's bronze
+     plan" (`signatures.drop2.test.ts`, `signatures.test.ts`) and "footman has no resist" (`strings.test.ts`). Every
+     tool and test that asks for drop 1 or 2 by number needs the pre-drop base, or `overlaysUpTo` from
+     `LIVE_SIGNATURE_DROP + 1`.
+   - **The held-back Legion enters the live content** without a manifest entry: `tests/integrity/ids.test.ts`
+     ("unit.legion" has no manifest entry), `release.test.ts` (`['legion']`), `manifest.test.ts` (168 against 167).
+     Either the manifest gets `unit.legion` or the release gate keeps it out of the live manifest check.
+   - **The tools still measure drop 1 against the live game, which is now drop 1**: `gates.lists.test.ts`
+     (no changed ages), `signatures.static.test.ts`, `signatures.switch.test.ts` (6), `signatures.report.test.ts`
+     (13), `signatures2.test.ts` (3). R4's "the tools' live drop is drop 1" is a code change in `tools/lib/signatures.ts`
+     and `tools/gates/lists.ts`, not a flag.
+2. **Expected re-pins R4 already names** (the live hash, drop 0 pins, the live regression): `compile.test.ts` (5),
+   `shogun.test.ts`, `merge15.test.ts` (content and sim), `signatures.drop3.test.ts`, `upgradePaths.test.ts`,
+   `mint.switch.test.ts`, `counters.test.ts` and `signatures.counters.test.ts` (the regenerated matrices' pins),
+   `src/ai/test/signatures.live.test.ts` (11 recorded matches), `signatures3.identity.test.ts`,
+   `signatures3.hash.test.ts`, `ui3Inert.test.ts`, `sigSwitch.test.ts`, `matchSetup.test.ts`.
+3. **Tests that pin drop 0's live game and read the drop's rules as off** (each needs its expectation moved to
+   drop 1, one by one): `cards.test.ts` (17; role counts 17 against 20), `model.test.ts`, `forts.test.ts` (3),
+   `signatures.drop1.test.ts` and `signatures.formations.test.ts` (formations live), `signatures.testudo.test.ts`,
+   `sigCaptions.test.ts`, `keywordChip.test.tsx`, `trayKeywords.test.tsx`, `cardDetail/signatures.test.tsx` (4),
+   `showcase/signature.test.ts`, `showcaseScript.test.ts`, `showcaseStage.test.ts`, `render/signatures.test.ts`,
+   `signaturesView.test.ts`, `eventMapper.test.ts`, `realSim.test.ts`, `army.test.ts`, `levelMarksAges.test.ts` (3),
+   `unitSheets.test.ts`, `realContent.test.ts`, `mint.test.ts` (sim), `signatures.warPath.test.ts`,
+   `signatures.summons.test.ts` (the Kennel Master's summons duel on the regenerated matrix), `exploits.test.ts` and
+   `signatures.proxies.test.ts` (the drop's proxies join the live B12 list).
+4. **Timing and behaviour pins that move with drop 1's battles:** `tutorial/retime.test.ts` (evolveReady 1,111 ms
+   against 1,048 pinned), `ai/paths.test.ts` (11 against > 12), `tools/lead.test.ts`, `app/modesReplay.test.ts`
+   ("match did not end" within its budget). Each needs a look, not only a new number: the onboarding e2e R4 names
+   is the same kind of check.
+
+**Golden numbering:** no golden is needed by this dry run (no golden test failed; goldens 01-18 play frozen
+fixtures). R4 re-records goldens 01-18 for the version string only; a new golden, if R4 adds one, takes the next free
+number at merge time (20 on today's tree, after `19-reach-retarget.json`).
+
+**For R4's checklist** (PLAN 9): add the `LIVE_OVERLAYS` line, the double-application fix in `drops.ts`, the
+Legion's manifest entry or exclusion, and the tools' live-drop change; then the re-pins of kinds 2-4. About 135
+tests in 55 files move in the switch-on commit.
 
 ## Decisions taken where the brief left a choice
 
@@ -211,5 +253,6 @@ run ends).
 
 1. Does the Legion's release condition stay "+2 in G6 from `bp` or pace"? On SIM 10.1.0 neither lever can meet it,
    because the bots rarely form the testudo. A formation-rate lever (or SIG-AI work) is the next measurement.
-2. Should PLAN 9 R4's checklist name `LIVE_OVERLAYS = [drop1]` and the regeneration (or removal) of
-   `counters.sig1.json`? A request file can follow if that is the owner of PLAN's wish.
+2. Should PLAN 9 R4's checklist name what the dry run found (`LIVE_OVERLAYS`, the double application in `drops.ts`,
+   the Legion's manifest entry, the tools' live drop, `counters.sig1.json`)? I filed it as
+   `docs/requests/drop1-recheck-r4-checklist.md`.
