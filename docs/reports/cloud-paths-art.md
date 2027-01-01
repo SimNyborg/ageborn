@@ -159,3 +159,5 @@ Merged origin/main-ipy06f first (battle-frame is in; only `docs/decisions.md` co
    live-bundled HUD code (`TurretPath.tsx`), about 1 KB, and renders nothing without paths.
 
 Checks: typecheck, lint, the whole vitest suite (12,304 passed) and `npm run build` pass; `councilPips.spec` 20/20.
+
+READY FOR REVIEW fa0e82a
