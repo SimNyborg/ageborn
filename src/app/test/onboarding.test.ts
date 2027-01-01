@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
+import { STANCE_FROM_MATCH } from '@/tutorial';
 import { afterOnboardingMatch, bootRoute, completeStep, homeStep, onboardingStep, unlocks } from '../onboarding';
 
 describe('first-session flow (A8, A9)', () => {
@@ -30,8 +31,9 @@ describe('first-session flow (A8, A9)', () => {
     expect(afterOnboardingMatch('match2', false)).toBe('capsule2');
   });
 
-  it('unlocks War Plan and Skirmish after match 1, the stance in match 1, Last Stand in match 2 (owner feedback 2026-09-28)', () => {
-    expect(unlocks(null)).toEqual({ warPlan: false, skirmish: false, stance: true, lastStandButton: false });
+  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 1 today); this case holds for both values.
+  it('unlocks War Plan and Skirmish after match 1, the stance from STANCE_FROM_MATCH, Last Stand in match 2 (owner feedback 2026-09-28)', () => {
+    expect(unlocks(null)).toEqual({ warPlan: false, skirmish: false, stance: STANCE_FROM_MATCH <= 1, lastStandButton: false });
     expect(unlocks(fakeSaveDoc({ matchesPlayed: 1 }))).toEqual({ warPlan: true, skirmish: true, stance: true, lastStandButton: true });
     expect(unlocks(fakeSaveDoc({ matchesPlayed: 4 }))).toEqual({ warPlan: true, skirmish: true, stance: true, lastStandButton: true });
   });

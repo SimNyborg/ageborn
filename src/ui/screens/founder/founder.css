@@ -148,6 +148,8 @@
   position: absolute;
   top: 6px;
   right: 6px;
+  /* above the wall picture, which overlaps this corner in the two-column welcome on short screens and took its taps */
+  z-index: 2;
 }
 .fd-card__title {
   margin: 2px 0 4px;

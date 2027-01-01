@@ -8,11 +8,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, CompiledContent, UnitDef } from '@/contracts';
 import { contentFor } from '@/content/drops';
-import { devSpawn, simCtx, stepN } from '../debug';
+import { devClearLane, devSpawn, simCtx, stepN } from '../debug';
 import { hashState } from '../hashState';
 import { rulesFor } from '../rules';
 import { arena, fixture, fixtureSig1, matchConfig, runMatch, scriptedPlayer, sideConfig, STRATEGIES } from './helpers';
 import { rt, sigFixture } from './sigHelpers';
+import { sig3aFixture } from './signatures3aHelpers';
 
 const DIVE: AbilityDef = {
   kind: 'dive',
@@ -201,5 +202,28 @@ describe('drop 3 M0: the stubs read the fields, the slots are set at spawn and h
     for (const u of simCtx(r.sim).s.units) {
       if (u.coverOffUntil !== undefined) expect(u.coverOffUntil).toBe(0);
     }
+  });
+});
+
+describe('devClearLane (dev and preview pages) with drop 3 pending impacts', () => {
+  it('drops a pending Fuse charge with the lane, so nothing lands on a cleared lane, and hashes like a fresh list', () => {
+    const c3 = sig3aFixture();
+    const sim = arena({ content: c3, sides: [sideConfig(c3, { plan: { warPath: 9 } }), sideConfig(c3, { isBot: true, plan: { warPath: 9 } })] });
+    devSpawn(sim, 0, 'sticky_bomber', { p: 980 });
+    devSpawn(sim, 1, 'tankette', { p: 1000 });
+    const ctx = simCtx(sim);
+    for (let i = 0; i < 200 && (ctx.s.delayed?.length ?? 0) === 0; i += 1) stepN(sim, 1);
+    expect(ctx.s.delayed?.length ?? 0).toBeGreaterThan(0);
+    devClearLane(sim);
+    expect(ctx.s.delayed).toEqual([]);
+    expect(ctx.s.units).toEqual([]);
+    // an empty list hashes like an absent one
+    const cleared = hashState(ctx.s);
+    delete ctx.s.delayed;
+    expect(hashState(ctx.s)).toBe(cleared);
+    ctx.s.delayed = [];
+    // the charge's blast tick passes with no fuse event and no hit
+    const ev = stepN(sim, 80);
+    expect(ev.filter((e) => e.e === 'fuse' || e.e === 'hit')).toEqual([]);
   });
 });
