@@ -13,3 +13,17 @@ Full verdict: docs/reviews/match-story-card-r1.md on origin/rev-r7-screens (c684
 7. **Finding 10, a live nit this package takes:** the wallet chip that drops over the Rewards panel while the rewards count up. Fix it as the reviewer writes (the panel as the collect layer's root). It is the one change players will see, so keep it in its own commit with its own before and after shots at the four sizes; it also merges only after R7.
 
 Gates as in round 1, plus the matchStory spec updated to the new card. End with READY FOR REVIEW <commit>.
+
+## Round 2 (reviewed d4d70f06): FIX, three headline rules; the look has passed
+
+Full verdict: docs/reviews/match-story-card-r2.md on origin/rev-r7-screens (9109f9c5). The card now looks like Ageborn and earns its place on the Result. What is left: in three of the reviewer's eight matches the words and the picture told different stories. I agree with all of it:
+
+1. **A draw names the army when one army led for more than half of the match** (finding 1): "Their army led; both bases fell together" or "Your army led; both bases fell together". "Neither side pulled clear" stays for draws where neither did.
+2. **"For good"** (finding 2): when the winner had already led for more than a quarter of the match before the last change, "You took the lead for good at 5:11", and the same for the foe.
+3. **A comeback is dated where it began** (finding 3): the last time the base gap was at its deepest before it turned for good. "You came back from 3:50", the coin there, and in the sheet "Your base drew level at 5:41." The rule that decides whether it is a comeback stays.
+4. **A lead taken in the first 30 s and never lost** (finding 4): "Their army led all match" or "Your army led all match".
+5. **The wallet chip** gets 4 px of air above the first reward row (finding 6, in the live commit ef91c05 or one that follows it on its own, so that the two live lines can merge without the card).
+
+**One rule above the four:** the headline may never name a side whose ink is the smaller on the card. Write it as a property test over the recorded matches: for every win, loss and draw in your fixtures and in 200 headless matches, the side the headline favours led for at least as long as the other, or the headline is the comeback. If a case breaks it, tell me the case before you write a fifth rule.
+
+Strings follow docs/copy-guide.md; the longest must fit one line at 667x375. End with READY FOR REVIEW <commit>, push and stop.
