@@ -73,3 +73,5 @@ Same branch, behind the drop 2 switch. Paths: `src/visuals/effects/signatureReci
 Nothing touches `src/sim` or the art sheets.
 
 **Gates and limits.** Typecheck and lint are clean, and the whole vitest suite passed (633 files, 12,141 tests, 3 skipped). The `focus` scripted scene (round 2's stun beat) still plays. The 1280 crops follow the Driller and are small; the plate band at 1280 is in the last two rows of `dt-4-shieldwall.webp`.
+
+READY FOR REVIEW 4ace176
