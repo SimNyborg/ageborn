@@ -41,6 +41,8 @@ export interface Rect {
   y: number;
   w: number;
   h: number;
+  /** A target to look at, not to tap (no hand). */
+  look?: boolean;
 }
 
 export type Placement = 'above' | 'below' | 'right' | 'left' | 'center';
@@ -58,21 +60,24 @@ export interface BubblePos {
  * the sheet was open): the selected Economy pick (tap again), else its first ready pick, else Back
  * (another line is open), else the Economy track (the overview), else the Council button.
  */
-const COUNCIL_STEPS = [
-  '[data-testid="hud-council-line-economy"] .hud-pick.is-selected',
-  '[data-testid="hud-council-line-economy"] .hud-pick.is-ready',
-  '[data-testid="hud-council-sheet"] [data-testid="hud-council-back"]',
-  '[data-testid="hud-track-economy"]',
-  '[data-testid="hud-council"]',
+const COUNCIL_STEPS: readonly { q: string; look?: true }[] = [
+  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-selected' },
+  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-ready' },
+  // A player who cannot pay yet (the beat shows by 1:15 whatever the gold; R7 flows review, finding 2): the ring frames
+  // the pick's "Need N more gold" with no hand, since a tap on it does nothing, and the beat lets go after 12 s.
+  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-poor .hud-pick-note', look: true },
+  { q: '[data-testid="hud-council-sheet"] [data-testid="hud-council-back"]' },
+  { q: '[data-testid="hud-track-economy"]' },
+  { q: '[data-testid="hud-council"]' },
 ];
 
 function targetRect(root: HTMLElement, target: PromptTarget | null, view: BattleView | undefined, mountsOwned: number): Rect | null {
   if (!target) return null;
   const box = root.getBoundingClientRect();
   if (target === 'council') {
-    for (const q of COUNCIL_STEPS) {
-      const r = root.querySelector<HTMLElement>(q)?.getBoundingClientRect();
-      if (r && r.width > 0) return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+    for (const step of COUNCIL_STEPS) {
+      const r = root.querySelector<HTMLElement>(step.q)?.getBoundingClientRect();
+      if (r && r.width > 0) return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, ...(step.look ? { look: true } : {}) };
     }
     return null;
   }
@@ -160,7 +165,14 @@ export function placeBubble(
   const fitted = hard.length === 0 ? options : options.map((o) => clearOf(o, bw, bh, W, H, topLimit, hard)).filter((o): o is BubblePos => o !== null);
   const pool = fitted.length > 0 ? fitted : options;
   const clear = pool.find((o) => !avoid.some((a) => overlaps({ x: o.left, y: o.top, w: bw, h: bh }, a)));
-  return clear ?? (pool[0] as BubblePos);
+  if (clear) return clear;
+  // no side is clear of the `avoid` rects where it stands: the first that can move clear of them (and of `hard`) along
+  // its axis does (the Economy beat's bubble rises over the gold counter and the card prices)
+  for (const o of pool) {
+    const moved = clearOf(o, bw, bh, W, H, topLimit, [...hard, ...avoid]);
+    if (moved) return moved;
+  }
+  return pool[0] as BubblePos;
 }
 
 /**
@@ -336,6 +348,36 @@ export function TutorialBubble(p: {
   // the safe-area insets, read once per caption with a subject, in a layout effect (never in the render path)
   const [insets, setInsets] = useState<SideInsets>(NO_INSETS);
 
+  // Balanced lines (`text-wrap: balance`) leave the box as wide as the longest line could have been: shrink it to the
+  // widest line it drew, so the bubble is no wider than its text needs (R7 flows review, finding 2).
+  const text = prompt ? `${prompt.id}|${prompt.textKey}|${JSON.stringify(prompt.varKeys ?? null)}` : '';
+  const vw = root?.clientWidth ?? 0;
+  useLayoutEffect(() => {
+    const el = bubble.current;
+    if (!el) return;
+    el.style.width = '';
+    const node = [...el.childNodes].find((n) => n.nodeType === 3);
+    if (!node || typeof document.createRange !== 'function') return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    // a range may return a box per word: group them into lines by their top
+    const lines = new Map<number, { l: number; r: number }>();
+    for (const r of range.getClientRects()) {
+      if (r.width <= 0) continue;
+      const key = Math.round(r.top);
+      const line = lines.get(key);
+      lines.set(key, line ? { l: Math.min(line.l, r.left), r: Math.max(line.r, r.right) } : { l: r.left, r: r.right });
+    }
+    if (lines.size < 2) return;
+    // the client rects carry the bubble's pop-in scale (`ab-pop`): measure in its own, unscaled pixels
+    const scale = el.getBoundingClientRect().width / Math.max(1, el.offsetWidth);
+    if (!(scale > 0.05)) return;
+    const widest = Math.max(...[...lines.values()].map((x) => x.r - x.l)) / scale;
+    const cs = getComputedStyle(el);
+    const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    if (Number.isFinite(widest) && Number.isFinite(chrome) && widest + chrome < el.offsetWidth - 1) el.style.width = `${Math.ceil(widest + chrome + 1)}px`;
+  }, [text, vw]);
+
   // Measure the bubble so it can be placed beside its target and kept on screen.
   useLayoutEffect(() => {
     const w = bubble.current?.offsetWidth ?? 0;
@@ -381,7 +423,7 @@ export function TutorialBubble(p: {
     let raf = 0;
     const tick = (): void => {
       const r = targetRect(root, prompt.target, view, mountsOwned);
-      setRect((old) => (old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h ? old : r));
+      setRect((old) => (old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h && old.look === r.look ? old : r));
       if (prompt.hand === 'powerDrag') {
         const a = view ? view.powerAimScreen('home') : null;
         setAim((old) => (old && a && Math.abs(old.x - a.x) < 2 && Math.abs(old.y - a.y) < 2 ? old : a));
@@ -407,7 +449,13 @@ export function TutorialBubble(p: {
   const H = box?.height ?? 600;
   // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself, nor the gold
   // counter unless it is the target (item 59: the Evolve beat's bubble sat on it; it now goes beside the button).
-  const avoid = [...(prompt.target === 'minimap' ? [] : stripRects(root)), ...(prompt.target === 'gold' ? [] : rectOf(root, '[data-testid="hud-gold"]'))];
+  // Nor the cards' prices unless a card is the target (R7 flows review, finding 2: the Economy beat hid five of them).
+  const onCard = prompt.target !== null && prompt.target.startsWith('card');
+  const avoid = [
+    ...(prompt.target === 'minimap' ? [] : stripRects(root)),
+    ...(prompt.target === 'gold' ? [] : rectOf(root, '[data-testid="hud-gold"]')),
+    ...(onCard ? [] : rectsOf(root, '.hud-card-cost')),
+  ];
   let pos: BubblePos | null = null;
   if (!rect && subjectRects.length > 0) {
     const prefer = freeSlot.current.id === prompt.id ? freeSlot.current.slot : -1;
@@ -417,7 +465,7 @@ export function TutorialBubble(p: {
   }
   const isMount = (prompt.target === 'mount0' || prompt.target === 'mount1' || prompt.target === 'mountBuy') && rect !== null && rect.w === MOUNT_RING_PX && rect.h === MOUNT_RING_PX;
   // Beats ask for an action: a hand shows it. Hints only point.
-  const tapHand = prompt.kind === 'beat' && rect !== null && prompt.hand !== 'powerDrag';
+  const tapHand = prompt.kind === 'beat' && rect !== null && !rect.look && prompt.hand !== 'powerDrag';
   // The hand hangs down and to the right of the fingertip; where that would cover the minimap (the
   // Evolve button sits beside its base button), it is mirrored to hang to the left instead.
   const tipX = rect ? rect.x + rect.w / 2 : 0;
@@ -507,6 +555,18 @@ function rectOf(root: HTMLElement | null, sel: string): Rect[] {
   const b = root.getBoundingClientRect();
   const r = el.getBoundingClientRect();
   return r.width > 0 ? [{ x: r.left - b.left - 4, y: r.top - b.top - 4, w: r.width + 8, h: r.height + 8 }] : [];
+}
+
+/** The boxes of every HUD part matching `sel` in `root` coordinates (a padding of 2 px). */
+function rectsOf(root: HTMLElement | null, sel: string): Rect[] {
+  if (!root) return [];
+  const b = root.getBoundingClientRect();
+  const out: Rect[] = [];
+  for (const el of root.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0) out.push({ x: r.left - b.left - 2, y: r.top - b.top - 2, w: r.width + 4, h: r.height + 4 });
+  }
+  return out;
 }
 
 /** The minimap (strip, base and front buttons) in `root` coordinates (empty without a minimap). */

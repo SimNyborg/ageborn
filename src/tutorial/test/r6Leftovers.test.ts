@@ -1,11 +1,13 @@
 /**
- * R6 leftovers (docs/feedback/r6-leftovers.md, items 6-8), match 2's tutorial.
+ * R6 leftovers (docs/feedback/r6-leftovers.md, items 7 and 8), match 2's tutorial. Item 6 is src/app/test/tutorialHand.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { i18n } from '@/i18n';
+import { TutorialDirector, type DirectorLogEntry } from '../director';
 import { AdaptiveHints } from '../hints';
-import { Harness, config } from './helpers';
+import { ADAPTIVE, MATCH2, MATCH2_TREASURY_LATEST, sec } from '../scripts';
+import { Harness, config, type Ev } from './helpers';
 
 /** Three melee losses to a turret in one window: the pattern of the turret hint. */
 function turretLosses(h: Harness) {
@@ -34,5 +36,83 @@ describe('item 8: the turret hint names a role and points at a ranged card in th
     const h = new Harness(cfg);
     h.advance();
     expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toBeNull();
+  });
+});
+
+describe('item 7: the Economy beat by 1:15 at the latest (R7 flows review, finding 2)', () => {
+  const treasuryOnly = { ...MATCH2, beats: MATCH2.beats.filter((b) => b.id === 'm2.treasury') };
+  const started = (h: Harness): Ev => ({ e: 'researchStarted', side: 0, pick: 'economy.granary', cost: 150, endTick: h.state.tick + 200 });
+
+  it('a player who can pay sees it from 0:15, as before', () => {
+    const h = new Harness();
+    const d = new TutorialDirector(treasuryOnly, { adaptive: false });
+    h.gold(250);
+    h.state.tick = sec(15);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.treasury');
+  });
+
+  it('a player who keeps spending sees it at 1:15, is let go 12 s later, and never sees it again', () => {
+    const h = new Harness();
+    const log: DirectorLogEntry[] = [];
+    const d = new TutorialDirector(treasuryOnly, { adaptive: false, onLog: (e) => log.push(e) });
+    h.gold(20);
+    for (let t = sec(15); t < MATCH2_TREASURY_LATEST; t += sec(5)) {
+      h.state.tick = t;
+      d.update(h.input());
+      expect(d.prompt, `at ${t}`).toBeNull();
+    }
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d.update(h.input());
+    expect(d.prompt).toMatchObject({ id: 'm2.treasury', target: 'council' });
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(11);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.treasury');
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(12);
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    h.gold(500);
+    h.state.tick = sec(200);
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    expect(log.filter((e) => e.id === 'm2.treasury').map((e) => e.kind)).toEqual(['beatShown', 'beatTimeout']);
+  });
+
+  it('shown unaffordable, gold that arrives in time keeps it up to its full 30 s, and research ends it', () => {
+    const h = new Harness();
+    const d = new TutorialDirector(treasuryOnly, { adaptive: false });
+    h.gold(20);
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d.update(h.input());
+    h.gold(250);
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(20);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.treasury');
+    h.advance();
+    d.update(h.input([started(h)]));
+    expect(d.prompt).toBeNull();
+  });
+});
+
+describe('item 7: the Economy beat never cuts a hint on screen', () => {
+  it('a hint showing at 1:15 is waited out, then the beat shows', () => {
+    const h = new Harness();
+    const treasuryOnly = { ...MATCH2, beats: MATCH2.beats.filter((b) => b.id === 'm2.treasury') };
+    const d = new TutorialDirector(treasuryOnly, { adaptive: true });
+    h.gold(20);
+    // four rope beats on our base ending 2 s before 1:15: "Your base crumbles..." shows from then
+    h.state.tick = MATCH2_TREASURY_LATEST - sec(6);
+    for (let k = 0; k < 4; k += 1) {
+      h.state.tick += sec(1);
+      d.update(h.input([{ e: 'crumbled', side: 0, amount: 100 }]));
+    }
+    const hintAt = h.state.tick;
+    expect(d.prompt?.id).toBe('hint.crumbling');
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('hint.crumbling');
+    h.state.tick = hintAt + ADAPTIVE.showTicks;
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.treasury');
   });
 });
