@@ -312,4 +312,4 @@ staggers in 119-120 of 120.
 
 `npm run typecheck` pass, `npm run lint` pass, `npm run build` pass. The whole vitest suite: 12,117 passed, 3 skipped, 1 failed (the four shogun.test.ts pins of the builds on top of drop 2, then re-pinned); after the re-pin `shogun.test.ts`, `merge15.test.ts` and `signatures.drop3.test.ts` pass (105 tests), and `src/content`, `src/ai`, `src/i18n` and `tests/integrity` passed in the run before (the identity rows re-recorded). No goldens, SIM_VERSION, live hash or save version moved.
 
-READY FOR REVIEW COMMIT_PLACEHOLDER
+READY FOR REVIEW add88e5
