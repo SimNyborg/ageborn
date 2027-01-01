@@ -1952,8 +1952,8 @@
    "after"
   ],
   "range": [
-   300,
-   396
+   348,
+   444
   ],
   "every": 3,
   "spawns": [
@@ -1980,14 +1980,14 @@
    ],
    [
     1,
-    "commando",
+    "rifle_grenadier",
     800,
     8,
     10
    ],
    [
     1,
-    "trench_raider",
+    "rifleman",
     785,
     12,
     10
@@ -2003,8 +2003,8 @@
    "after"
   ],
   "range": [
-   300,
-   396
+   348,
+   444
   ],
   "every": 3,
   "spawns": [
@@ -2031,14 +2031,14 @@
    ],
    [
     1,
-    "commando",
+    "rifle_grenadier",
     800,
     8,
     10
    ],
    [
     1,
-    "trench_raider",
+    "rifleman",
     785,
     12,
     10
