@@ -8197,3 +8197,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
+## Orchestrator, 2027-01-01: R7's CI run on 7e9d507a (announcer.spec and WebKit)
+
+- CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
+- The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
