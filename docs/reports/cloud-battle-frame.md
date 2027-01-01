@@ -96,3 +96,4 @@ the finger's whole travel.
 fixed 400 ms wait). It then passed 12 of 12 repeats, six at each of its two sizes, and this change does not touch the wheel.
 The whole unit suite was not repeated; it was green on the commit before.
 
+READY FOR REVIEW bd0ef67
