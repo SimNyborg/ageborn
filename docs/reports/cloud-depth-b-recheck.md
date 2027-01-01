@@ -252,3 +252,9 @@ request to `src/ai` is needed.
 - **Q2.** `rating --seed N` overlaps seed N−1's matches almost wholly. Worth a note in the tool's help (or seeding
   cells from a hash of the seed and the index) so the next two-seed check does not repeat it? That is `tools/rating.ts`,
   outside this package.
+
+Checks: typecheck, lint, the whole vitest suite (631 files, 12,118 tests passed, 3 skipped) and `npm run build` after
+push 1's merge; after push 2's merge of main-ipy06f (docs, HUD and e2e files only) typecheck and eslint on
+`tools/depthBRecheck`. No `src/**` file is changed by this branch.
+
+READY FOR REVIEW 3a2fcd083efe3cd3ec311e5bccb2e5805036f4a1
