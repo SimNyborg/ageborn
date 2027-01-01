@@ -177,3 +177,5 @@ Checks for push 2:
 - vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,076 passed, 2 skipped.
 - `render.py --check`: 56 of 56 lines up to date.
 - e2e Chromium: `flows`, `onboarding`, `simple-hud`, `tutorial-hand` and `capsule-card-back`, 25 passed.
+
+READY FOR REVIEW 8fe28ca6 (push 2; item 4a not in it: SHORT-PHONES is not on main-ipy06f yet)
