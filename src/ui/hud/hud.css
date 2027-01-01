@@ -405,6 +405,8 @@
 /* ---------------------------------------------------------------- top band */
 
 .hud-top {
+  /* the minimap strip's width, which also places the foe's age-up banner on it */
+  --mm-w: clamp(280px, 40cqw, 560px);
   position: absolute;
   top: 0;
   left: 0;
@@ -1194,8 +1196,10 @@
   z-index: 3;
 }
 
+/* On the minimap strip's foe end, 40 px in from the edge: clear of the foe's marker there and of the follow button just
+   past it, in every kind of match (R7 screens review, finding 1, and R7's delta review; simple-hud.spec measures it). */
 .hud-banner-foe {
-  right: 0;
+  right: calc(50% - var(--mm-w) / 2 + 40px);
 }
 
 @keyframes hud-pop {
@@ -3953,7 +3957,7 @@
 .hud-mm-strip {
   position: relative;
   flex: none;
-  width: clamp(280px, 40cqw, 560px);
+  width: var(--mm-w);
   height: var(--mm-h);
   box-sizing: border-box;
   border-radius: 99px;
@@ -4360,8 +4364,8 @@
 }
 
 @container hud (max-height: 499px) and (max-width: 719px) {
-  .hud-mm-strip {
-    width: 36cqw;
+  .hud-top {
+    --mm-w: 36cqw;
   }
 }
 

@@ -393,6 +393,7 @@
       "retreatTitle": "Retreat?",
       "retreatBody": "Counts as a loss. No rewards.",
       "leaveTraining": "Leave battle",
+      "leaveTrainingTitle": "Leave battle?",
       "leaveTrainingBody": "It won't count. You'll play it again next time.",
       "scouted": "Enemy cards seen ({n})",
       "scoutedNone": "None seen yet"
