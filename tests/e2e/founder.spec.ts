@@ -53,7 +53,9 @@ async function bigEnough(el: Locator): Promise<void> {
 async function landRewards(page: Page): Promise<void> {
   await page.getByTestId('result-actions').waitFor({ state: 'visible', timeout: 30_000 });
   const skip = page.getByTestId('result-skip');
-  if (await skip.isVisible()) await skip.click();
+  // the skip button leaves once the staging ends, so it can vanish between the check and the click (WebKit:
+  // "element is not stable", then detached); the count below still fails if it stays
+  if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
   await expect(skip).toHaveCount(0);
 }
 
