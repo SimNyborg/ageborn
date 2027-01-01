@@ -190,11 +190,11 @@ export interface TierParams {
    *   on push 42: it helped the player in every measurement, before and after A2.7). The Hold of a big hitter already on
    *   the lane is dropped too.
    * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
-   * - `cutHints` (every tier): a ready enemy Draw troop counts ×1.5 against big hitters in the counter term, and a drop of
-   *   a Draw troop is valued at its cut. The `first-cut-off` experiment rule turns these and `cutHold` off (4d's rows).
+   *   The `first-cut-off` experiment rule turns it off (4d's rows). The hints (a ready Draw troop ×1.5 in the counter
+   *   term, a Draw troop's drop valued at its cut) are deleted: the matrix holds the cut, and Reed Beds is a rally (the
+   *   rulings on push 41's question 1 and push 43's question 2).
    */
   cutHold: boolean;
-  cutHints: boolean;
 }
 
 interface Row {
@@ -352,7 +352,6 @@ export function tierParams(tier: number): TierParams {
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
     cutHold: t >= CUT_HOLD_FROM * 100,
-    cutHints: true,
   };
 }
 

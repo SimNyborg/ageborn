@@ -33,17 +33,14 @@ describe('the First Cut in the book (4.8)', () => {
     }
   });
 
-  it('values a drop of a Draw troop at its cut: Reed Beds 50 × 1 × 2 = 100, other drops value × count (push 35 review, ruling 3)', () => {
-    // mutation: drop the rule in `cardBook`, and Reed Beds reads 50 (below the bots' power floor of 100)
-    expect(book.units['foot_samurai']?.value).toBe(50);
-    expect(book.powerInfo['reed_beds']?.dropValue).toBe(100);
-    // Paratroopers and the Warp Strike drop no Draw troop: value × count, on the Samurai build and on drop 2 alike
+  it('values a drop at value × count, with no extra for a Draw troop (the cut rule deleted with Reed Beds\' rally)', () => {
     for (const b of [book, cardBook(contentFor({ signatures: 2 }))]) {
       expect(b.powerInfo['paratroopers']?.dropValue).toBe((b.units['rifleman']?.value ?? 0) * 3);
       expect(b.powerInfo['warp_strike']?.dropValue).toBe((b.units['star_legionnaire']?.value ?? 0) * 4);
     }
-    expect(cardBook(contentFor({ signatures: 2 })).powerInfo['paratroopers']?.dropValue).toBe(225);
+    expect(book.powerInfo['reed_beds']?.dropValue).toBe(0);
   });
+
 
   it('names the big hitters: ground melee Heavies, chargers, leapers, Epics and Legendaries', () => {
     const u = book.units;

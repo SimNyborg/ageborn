@@ -67,13 +67,14 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the two builds with the age
     // moved again with merge15 push 39 part 2's Teppo Gunner and Banner Taker numbers (on its own branch, before
     // A2.7: e6f8a39a, e7b8abba; with both: 7c714c7a, dcb51c1a), and again with the Bamboo Bearer's 360 HP and 16
-    // damage (ruling 2 on push 39 part 2, after A2.7: 7dd9021b, cf133821); push 40's Steward counters left them:
+    // damage (ruling 2 on push 39 part 2, after A2.7: 7dd9021b, cf133821), and with Reed Beds' rally, the War Fan at 125
+    // and First Arrows at 80 (the ruling on push 41's question 1: 76d09d63, 17cec779); push 40's Steward counters left them:
     // `signature` is presentation; the content hash
     // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
     expect(contentFor({ signatures: 3 }).hash).toBe('b3a996a0');
     expect(contentFor({ signatures: 3, merge15: true }).hash).toBe('3801d534');
-    expect(s2.hash).toBe('7dd9021b');
-    expect(s3.hash).toBe('cf133821');
+    expect(s2.hash).toBe('76d09d63');
+    expect(s3.hash).toBe('17cec779');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 
@@ -222,8 +223,11 @@ describe('the roster (3.1-3.5)', () => {
     expect(b?.attacks[0]).toMatchObject({ damage: 16, intervalMs: 1000, range: 18 });
   });
 
-  it('Reed Beds drops one Foot Samurai (3.3 drafted three; two after phase 4e\'s first pass, one after its second)', () => {
-    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 1 });
+  it('Reed Beds is a rally, the War Fan costs 125 and First Arrows deal 80 (ruling on push 41\'s question 1)', () => {
+    expect(s2.powers['reed_beds']).toMatchObject({ family: 'rally', reach: 'army', cost: 75, reloadMs: 30000, maxTargets: 8, source: 'starter' });
+    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'buffAll', maxTargets: 8 });
+    expect(s2.powers['war_fan']?.cost).toBe(125);
+    expect(s2.powers['first_arrows']?.effect).toMatchObject({ damagePerPulse: 80 });
   });
 });
 

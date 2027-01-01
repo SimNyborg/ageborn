@@ -22,14 +22,12 @@ import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { BALANCED_WEIGHTS, botProfile, personalityFor, weightsBp } from '../personalities';
 import { tierWithSwitchesOff, utilityWithRules } from '../rules';
-import { powerOption, type PowerContext } from '../scoring';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
 import { observation, unit } from './helpers';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 const book = cardBook(sh);
-const plain = cardBook(contentFor({ signatures: 2, merge15: true }));
 const AGES = book.ageOrder as Observation['ages'];
 const SHOGUN_INDEX = AGES.indexOf(SHOGUN);
 const TRAY = ['taketaba_bearer', 'foot_samurai', 'stirrup_spear', 'teppo_gunner'];
@@ -82,32 +80,15 @@ describe('the `first-cut-off` rule (4d\'s strength rows, ruling 7 on push 37\'s 
       return (ctrl as unknown as { brainCfg: { tier: TierParams } }).brainCfg.tier;
     };
     const off = tierOf(7, ['first-cut-off']);
-    expect([off.cutHints, off.cutHold]).toEqual([false, false]);
+    expect(off.cutHold).toBe(false);
     const on = tierOf(7, ['trace']);
-    expect([on.cutHints, on.cutHold]).toEqual([true, true]);
+    expect(on.cutHold).toBe(true);
   });
 
-  it('turns off the hints and the VII+ Hold, and nothing else (mutations: either column left on)', () => {
+  it('turns off the VII+ Hold, and nothing else (mutation: the column left on)', () => {
     const t = tierWithSwitchesOff(tierParams(7), ['first-cut-off']);
-    expect([t.cutHints, t.cutHold]).toEqual([false, false]);
-    expect({ ...t, cutHints: true, cutHold: true }).toEqual(tierParams(7));
-  });
-
-  it('values Reed Beds\' drop at its plain 50 (mutation: the cut\'s value kept)', () => {
-    expect(book.powerInfo['reed_beds']?.plainDropValue).toBe(50);
-    expect(book.powerInfo['reed_beds']?.dropValue).toBe(100);
-    expect(Object.values(plain.powerInfo).some((p) => p.plainDropValue !== undefined)).toBe(false);
-  });
-
-  it('casts the drop at its plain value under the rule (mutations: the brain never asks for plain drops; scoring ignores it)', () => {
-    const obs = obsOf({ tick: 1200, units: [unit(0, 'pike_pair', 300, { id: 1 }), unit(1, 'foot_samurai', 900, { id: 21 })] });
-    const v = buildView(obs, obs.tick + 6, book, new Ledger(book));
-    const ctxOf = (over: Partial<TierParams>) => (brainFor(5, over) as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v);
-    const info = book.powerInfo['reed_beds']!;
-    const on = powerOption(v, 'field', info, ctxOf({})).value;
-    const off = powerOption(v, 'field', info, ctxOf({ cutHints: false })).value;
-    expect(on).toBeGreaterThan(0);
-    expect(off * 2).toBe(on);
+    expect(t.cutHold).toBe(false);
+    expect({ ...t, cutHold: true }).toEqual(tierParams(7));
   });
 });
 

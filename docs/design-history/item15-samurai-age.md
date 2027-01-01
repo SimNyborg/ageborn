@@ -282,12 +282,12 @@ and a side-node stun (s1); Field holds a starter, a Trophy Road charge, a War Pa
 (L7). Rarities 2 Common, 3 Rare, 3 Epic, as both neighbours. Per-unit numbers against the age's template Infantry (251)
 and Heavy (879), A2.9.6.
 
-**Reed Beds' price** (the orchestrator's ruling 5 on push 36's review): Reed Beds stays at 150 gold, count 1, reload
-60 s, the Foot Samurai's readyMs 6,000. Every cheaper price fails the age's lane gate (G8), because a cheap drop serves
-the player as much as the bot: on the w1.shogun lane rows (40 matches a row, tier VII), mono Heavy wins 12.5% at 150,
-60.0% at 112 and 55.0% at 75 (bar 35%), and mono Anti-heavy beats mono Heavy 100%, 95.0% and 52.5% (bar 70%). Rerun the
-w1.shogun lane rows after any change to its price, the Stirrup Spear's cost or the Foot Samurai's stats. G7's
-per-option power row, not the AI's return, will judge whether the power is worth its price to players.
+**Reed Beds, a rally** (the ruling on push 41's question 1, built in push 45): as a drop (one ready Foot Samurai, 150
+gold, 60 s) it was worth nothing over an empty slot to the bot (+0.2), and every drop of ready Foot Samurai worth more
+broke the lane gate (G8). As a rally at 75 gold and 30 s the review measured it at +19.1 over an empty slot with the
+lane rows passing, and the War Fan at 125 gold (−2.1) and First Arrows at 80 damage (+1.3) within ±3 of it. Its
+numbers are Royal Decree's, one age earlier; its look is its own (the reeds part around the front). Rerun the w1.shogun
+lane rows after any change to it, the Stirrup Spear's cost or the Foot Samurai's stats.
 
 | Power (id) | Slot, family, rarity, source | Cost, reload | Effect | Neighbours | Grounding |
 |---|---|---|---|---|---|
@@ -295,9 +295,9 @@ per-option power row, not the AI's return, will judge whether the power is worth
 | **Flooded Paddies** (`flooded_paddies`) | Home, snare, R, War Path L5 | 75, 30 s | a 300 lu zone floods for 8 s (16 pulses), ground only: 6 a pulse and snare 40% for 1.0 s; cap 6; 96 in all (38% of the Infantry) | Caltrops 5 a pulse, snare 35%; Boarding Nets (a pull) | castles flooded the deep paddies around them as wet moats |
 | **Pikes Down** (`pikes_down`) | Home, sweep, E, War Path L9 | 125, 40 s | a hidden line of pikes rises and beats down across a 250 lu zone over 1.0 s: 233 once, ground only, cap 2 (93% / 26%) | Boiling Oil 200, cap 2 | the pike's real technique: raised together and beaten down from above (tataki), so the name says the blow, not a wall; the description comes from an early Edo foot soldiers' manual (Zōhyō monogatari), so a string says pikemen "beat down" and makes no claim about which period described it |
 | **Big Drum** (`big_drum`) | Home, stun, E, War Path s1 | 75, 35 s | one boom over a 350 lu zone, ground only: 60 and a 2.0 s stun with the dizzy look; cap 5 | Great Bell (no damage, cap 5); Cannon Salute (130, cap 6) | the army's war drum (jindaiko) that gave its signals |
-| **Reed Beds** (`reed_beds`) | Field, drop, C, **starter** | 150, 60 s | one Foot Samurai (three as drafted; two after phase 4e's first tuning pass, one after its second, with the First Cut live) at your Foot Samurai level rises from the reeds 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one), **ready**; summoned, no pop, no bounty (`paradrop`, the view plays a rise) | Paratroopers (Modern's starter: 150, 60 s, three Riflemen) | the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): a decoy falls back and hidden troops close in; the Japanese term stays out of strings ("Reed Beds", "Lure and ambush") |
-| **War Fan** (`war_fan`) | Field, **charge**, R, Trophy Road | 100, 40 s | at the fan's signal three riders charge 450 lu at 420 lu/s from your front, 0.5 s apart: 100 and 40 lu knockback, max 2 hits, ground only, cap 5 (per unit ≤ 200: 83% of the Foot Samurai). The kit's assault since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a rally: +30% damage, +15% attack speed, +20% pace for 12 s at 75, 30 s) | Knights' Charge 90, 83% / 24% | the commander's rigid signal fan (gunbai); its icon is an iron-rimmed lacquered war paddle carrying the side's ring or diamond, with no sun disc and no tassel, so it never reads as a sumo referee's fan. Its shape, a small face on a long handle, is briefed from a 16th-century gunbai, with that fan's written characters left out (review 5.1; 6.10, the kanji row). Lady Angler's folding fan (gunsen) is a different object (7.1) |
-| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 72 to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (29% of the Infantry, inside the lane cap of 30%) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase); its sound opens with one whistling arrow (8) |
+| **Reed Beds** (`reed_beds`) | Field, **rally**, C, **starter** | 75, 30 s | your 8 frontmost units burst from the reeds: +35% damage, +25% attack speed and +20% pace for 15 s (`buffAll`; as drafted and until push 45 a drop of ready Foot Samurai, worth nothing to the bot) | Royal Decree (Medieval: the same numbers) | the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): hidden troops rise from the reeds and close in; the Japanese term stays out of strings ("Reed Beds") |
+| **War Fan** (`war_fan`) | Field, **charge**, R, Trophy Road | 125, 40 s (100 until push 45) | at the fan's signal three riders charge 450 lu at 420 lu/s from your front, 0.5 s apart: 100 and 40 lu knockback, max 2 hits, ground only, cap 5 (per unit ≤ 200: 83% of the Foot Samurai). The kit's assault since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a rally: +30% damage, +15% attack speed, +20% pace for 12 s at 75, 30 s) | Knights' Charge 90, 83% / 24% | the commander's rigid signal fan (gunbai); its icon is an iron-rimmed lacquered war paddle carrying the side's ring or diamond, with no sun disc and no tassel, so it never reads as a sumo referee's fan. Its shape, a small face on a long handle, is briefed from a 16th-century gunbai, with that fan's written characters left out (review 5.1; 6.10, the kanji row). Lady Angler's folding fan (gunsen) is a different object (7.1) |
+| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 80 (72 until push 45) to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (32% of the Infantry, over the lane cap of 30%: the ruling on push 41's question 1 set 80; at 72 it read −10.6) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase); its sound opens with one whistling arrow (8) |
 | **Morning Fog** (`morning_fog`) | Field, **Suppress**, E, War Path L7 | 125, 60 s | river fog over the enemy wall: every enemy mount starts no turret attack for 5 s; needs your front ≥ p 1,370. The kit's precision tool since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a cloud: a 450 lu fog for 8 s, enemy ranged and turret attacks from or into it miss 50%, at 100, 40 s); Undermine's numbers until a tuning pass measures it | Undermine 5 s, 125, 60 s (Medieval's Epic) | the river fog of Kawanakajima (1561), as the later chronicles tell it (the Kōyō Gunkan; no contemporary record confirms the fog), so a string says "as the chronicles tell it" |
 
 ### 3.4 Forts (6)
@@ -421,7 +421,7 @@ opener (a samurai never sheathes with an enemy at arm's length).
 
 **The rule** (integer ticks of 50 ms; no RNG; the B3 order below):
 
-1. **Ready at spawn.** A Draw troop is ready when it enters the lane: trained, a Vanguard, or raised by Reed Beds.
+1. **Ready at spawn.** A Draw troop is ready when it enters the lane: trained or a Vanguard (Reed Beds was a drop of ready samurai until push 45; it is now a rally).
 2. **The cut.** When a ready troop's attack 0 starts its **first swing at an enemy troop** (a unit, summon or levy;
    never a fort or the base, which get a plain swing while the troop stays ready), the swing is a cut, whether or not
    the engagement is fresh (the orchestrator's ruling on push 30's review: a samurai whose sheathe ends with a foe in
@@ -585,7 +585,7 @@ The rule (A18.17.4) is unchanged; the age adds one material and two readings pla
 
 Combos without a rule: Bamboo Bearers in front of Teppo Gunners; Whistle Archers spotting for the Far Shot; the Conch
 into a Stirrup Spear charge; a Bamboo Bearer in front of a Stirrup Spear (the age's lesson in its own deck);
-Flooded Paddies under a Bomb Sling; Reed Beds behind a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
+Flooded Paddies under a Bomb Sling; Reed Beds over a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
 War Kite burning a healed push.
 
 ### 4.6 The counter web inside the age
@@ -597,14 +597,14 @@ War Kite burning a healed push.
 | Cover (Bamboo Bearer) | Pot Lobber, Far Shot, War Kite, Province Breaker; Gate Mallet; any melee | arcs; Shatter; bamboo stops shots only |
 | Raider (Horo Rider) | Foot Samurai, Pike Pair, Bamboo Bearer; Stone Drop; any fort; Flooded Paddies | melee and structures stop it; a slow holds it for a blocker |
 | Reach (Pike Pair) | Pot Lobber, Far Shot; Castle Lord | splash on two small bodies; long arcs from beyond their reach; Overrun walks through pikes without Brace |
-| Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot; Reed Beds | bamboo stops its arrows; it is a light shooter at the back |
-| Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer; Reed Beds | it stands in the open behind its front, out-ranged |
+| Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot | bamboo stops its arrows; it is a light shooter at the back |
+| Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer | it stands in the open behind its front, out-ranged |
 | Shatter (Gate Mallet) | Teppo Gunner, Naginata Sweeper; Lineage Reciter | ×3 on armored; Focus on one big target |
 | Pierce (Teppo Gunner) | Bamboo Bearer; Foot Samurai; Whistle Archer; Big Drum | bamboo stops the ball; a cheap light troop that reaches it spoils its shot; it out-ranges it; a stun spoils the windup |
 | Snag (Naginata Sweeper) | Foot Samurai, Whistle Archer, Pot Lobber | an Anti-heavy deals ×0.75 to light troops |
 | Heal, War Cry (Wound Doctor, Conch Signaller) | War Kite; Far Shot, Province Breaker; Stirrup Spear | Burn halves heals; arcs reach the back; a charge in an open lane |
 | Summon (Rice Steward) | War Kite, Far Shot; Banner Taker; Powder Pots | fire and long arcs over many small bodies; a Rampage fed by chaff; splash over the porters |
-| Long range, Siege range (Far Shot, Province Breaker) | Stirrup Spear once the fronts meet; Lineage Reciter; Reed Beds; the Province Breaker out-ranges the Far Shot; First Arrows | they stand alone far back, blind inside their minimum range |
+| Long range, Siege range (Far Shot, Province Breaker) | Stirrup Spear once the fronts meet; Lineage Reciter; the Province Breaker out-ranges the Far Shot; First Arrows | they stand alone far back, blind inside their minimum range |
 | Tunnel (Wall Miners) | melee kept at the gate (Foot Samurai, Pike Pair, Gate Mallet); Stone Drop | they surface 40 lu from the gate after a 1.5 s warning |
 | Burn (War Kite) | Stirrup Spear; Far Shot; Lineage Reciter | the crew is a ground troop at the back |
 | Focus (Lineage Reciter) | Pike Pair (every new target starts it over); Teppo Gunner, Naginata Sweeper; Big Drum | chaff resets it; ×3 on armored; a stun resets it |
@@ -613,7 +613,7 @@ War Kite burning a healed push.
 
 No dominant plan: mono First Cut loses to pikes, Heavies and the Lineage Reciter, mono Momentum to naginatas and Teppo Gunners (and its first
 swings to ready samurai), mono Cover with
-shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane and Reed Beds, mono summons
+shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane, mono summons
 to fire and long arcs.
 
 ### 4.7 The counter web against the neighbours
@@ -629,16 +629,12 @@ Same commands and public information (A7.1); every General labelled AI.
 
 - **Book:** a per-card `draw` flag read from the content's ability (never an id); the counter matrix regenerated with
   the age (190 pairs inside it, and its pairs with the neighbours).
-- **Drop value:** a drop power that lands a Draw troop is valued at the troop's value × count × the cut's `multBp` /
-  10,000, because the troop lands ready and its first swing is a cut (Reed Beds: 50 × 1 × 2 = 100; the orchestrator's
-  ruling 3 on push 35's review). Every other drop keeps value × count. The cast value is that number ×1.2 with soft
-  targets in its zone (120) and half of it otherwise (60), so at 150 gold its return is 8,000 bp, under the bars of tier
-  III and up (10,000-18,000): those tiers cast it through the overrides. The base-hit override needs a value of at
-  least `POWER_MIN_VALUE` (100, which Reed Beds now meets); the low-base override casts any power at any value
-  (`brain.ts`, both power passes). Reed Beds stays at 150 gold by the orchestrator's ruling 5 on push 36's review (3.3).
-- **Estimates:** a ready enemy Draw troop counts ×1.5 against the bot's melee Heavies, chargers, leapers, Epics and
-  Legendaries in the counter sample (the charger's ×2 pattern); army totals keep card values, so the balance levers stay
-  put.
+- **Drop value:** a drop is valued at value × count. The rule that valued a Draw troop's drop at its cut (Reed Beds 50
+  × 1 × 2 = 100, ruling 3 on push 35's review) is deleted with Reed Beds' rally (push 45), and the ×1.5 counter hint
+  below with the ruling on push 43's question 2: the matrix already holds the cut.
+- **Estimates:** a ready enemy Draw troop gets no extra weight in the counter sample (the ×1.5 hint was deleted by the
+  ruling on push 43's question 2: the matrix is measured with the cut live, so it counted the cut twice); army totals
+  keep card values.
 - **Against the First Cut: bait before the hit. Tried, measured, dropped** (ruling 1 on push 42). A bot whose next big
   hitter would meet ready Draw troops trained a cheap bait first and held the big hitter's train for up to 3 s. It
   helped the player wherever it fired, before and after A2.7 (the proxy mono_draw against tier V: +36.5 and +42.5
@@ -1361,7 +1357,8 @@ on bridges, no kites on the map, and no sunrise or rays behind any node (the L3 
   1. She holds at her flag with Pike Pairs and ready Foot Samurai in front and Teppo Gunners behind.
   2. **The lure:** when the player's Heavy, charger or Legendary comes within 300 lu of her front, she sets Back for up
      to 4 s, so her front gives ground into her shooters' range, then Hold again.
-  3. **The ambush:** she casts Reed Beds when the player's front passes mid-lane with two or more shooters behind it.
+  3. **The ambush:** she casts Reed Beds when the player's front passes mid-lane with two or more shooters behind it
+     and one of her front troops is in contact (a rally buffs only who fights).
   4. **The counter-timed evolve:** she banks before the player's evolve (the XP bar is public) and pushes in the 20 s
      after it, while the player's tray is full of new-age cards not yet trained.
   5. The A18.7.6 boss rules: +50% base HP, one extra fixed Arrow Slit, the phase at 50% base HP, all disclosed.
@@ -1974,9 +1971,9 @@ Barracks Row levy: 35% of the Foot Samurai, 84 HP and 9 / 1.0 s, no abilities).
 | `flooded_paddies` | **Flooded Paddies** | Home · snare | R | WP L5 (Road 1,100) | 75 · 30 s · 1.0 s | 6 | field: zone 300, 8 s (16 pulses), ground only; each pulse 6 damage and snare 40% for 1.0 s | 96: 38% of Infantry | `fx.paddy_water` · `pw_paddies` |
 | `pikes_down` | **Pikes Down** | Home · sweep | E | WP L9 (Road 1,200) | 125 · 40 s · 1.0 s | 2 | sweep: zone 250 over 1.0 s, 233 once per ground enemy touched, ground only | 233: 93% / 26% | `fx.pikes_down` · `pw_pikes_down` |
 | `big_drum` | **Big Drum** | Home · stun | E | WP s1 (Road 4,350) | 75 · 35 s · 1.0 s | 5 | field: zone 350, one pulse, ground only: 60 and a 2.0 s stun | 60 and 10 d·s at the cap | `fx.drum_ring` · `pw_big_drum` |
-| `reed_beds` | **Reed Beds** | Field · drop | C | S | 150 · 60 s · 1.0 s | - | paradrop: one ready Foot Samurai (three as drafted; two, then one, in phase 4e) at the player's Foot Samurai level, 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one); summoned, no pop, no bounty | one troop | `fx.grass_rise` · `pw_reed_beds` |
-| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 100 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the stampede's riders · `pw_knights` |
-| `first_arrows` | **First Arrows** | Field · lane volley | R | WP L3 (Road 3,600) | 50 · 25 s · 1.0 s | 8 | field: one pulse, zone L, 72 to the 8 hittable enemies nearest your gate, ground and air | 72: 29% of Infantry | arrows from the `power.fx.<id>.hit` rule · `pw_first_arrows` |
+| `reed_beds` | **Reed Beds** | Field · rally | C | S | 75 · 30 s · 0.5 s | 8 | buffAll: the 8 frontmost own units, +35% damage, +20% pace, +25% attack speed, 15 s each (until push 45 a paradrop of one ready Foot Samurai) | Royal Decree's numbers | the reeds part around the front · `pw_decree` |
+| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 125 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the stampede's riders · `pw_knights` |
+| `first_arrows` | **First Arrows** | Field · lane volley | R | WP L3 (Road 3,600) | 50 · 25 s · 1.0 s | 8 | field: one pulse, zone L, 80 to the 8 hittable enemies nearest your gate, ground and air | 80: 32% of Infantry | arrows from the `power.fx.<id>.hit` rule · `pw_first_arrows` |
 | `morning_fog` | **Morning Fog** | Field · suppress | E | WP L7 (Road 1,150) | 125 · 60 s · 1.5 s | - | suppress: 5 s, front ≥ p 1,370 (ruled 2026-12-27; drafted as a cloud) | no damage | `fx.fog_bank` · `pw_fog` |
 "
 

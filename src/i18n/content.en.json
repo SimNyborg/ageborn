@@ -1153,7 +1153,7 @@
     "flooded_paddies": { "name": "Flooded Paddies", "desc": "The paddies in your half flood and snare up to 6 ground enemies for 8 s: they move and attack slower." },
     "pikes_down": { "name": "Pikes Down", "desc": "A hidden line of pikemen rises and beats their pikes down across a short stretch of your half, hitting up to 2 ground enemies once." },
     "big_drum": { "name": "Big Drum", "desc": "The war drum booms once in your half: up to 5 ground enemies in the zone are hurt, dazed and stop for 2 s (Legendaries 1 s)." },
-    "reed_beds": { "name": "Reed Beds", "desc": "Lure and ambush: a ready Foot Samurai rises from the reeds just behind the enemy front line." },
+    "reed_beds": { "name": "Reed Beds", "desc": "Your 8 frontmost units burst from the reeds: they deal 35% more damage, attack 25% faster and move 20% faster for 15 s." },
     "war_fan": { "name": "War Fan", "desc": "At the fan's signal, three riders charge from your front, cutting down and knocking back up to 5 ground enemies." },
     "first_arrows": { "name": "First Arrows", "desc": "Whole lane, no aim: one whistling arrow, then the volley that opens the battle falls on up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "morning_fog": { "name": "Morning Fog", "desc": "River fog rolls over the enemy wall, as the chronicles tell it: its turrets fire nothing for 5 s. Your front must be close to their wall." },

@@ -33,8 +33,8 @@
  * - `depth-b`: the whole of step 4a (phase B, `depthBTier` in `tiers.ts`): tier VIII's one base turret and the counter
  *   depth spread over the paired tiers, drawn per decision where a tier sits between two depths. With the floor rules
  *   that {@link depthBRules} picks for a profile it is what the game plays once `DEPTH_B_LIVE` is on.
- * - `first-cut-off` (item 15 4.8, 4d's `strength` rows): the First Cut hints off: no ×1.5 against a ready Draw troop, a
- *   Draw troop's drop at its plain value, and no Hold against chargers (`cutHints`, `cutHold`).
+ * - `first-cut-off` (item 15 4.8, 4d's `strength` rows): the First Cut's VII+ Hold against chargers off (`cutHold`).
+ *   The hints it also turned off are deleted.
  * - `depth-b-a1` (with `depth-b` only): Arena 1's step 4a, where the tiers below III keep today's counter depth (0),
  *   so a new player meets tier II as today (SK9b); from Arena 2 the counter floor gives those tiers counters anyway.
  *
@@ -108,7 +108,6 @@ export function tierWithSwitchesOff(base: TierParams, off: readonly AiRuleId[]):
   }
   if (off.includes('ab-no-turret2')) t.baseTurrets = Math.min(t.baseTurrets, 1);
   if (off.includes('first-cut-off')) {
-    t.cutHints = false;
     t.cutHold = false;
   }
   if (off.includes('depth-b')) return depthBTier(t, off.includes('depth-b-a1'));

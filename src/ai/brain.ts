@@ -2137,7 +2137,6 @@ export class Brain {
     const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
       ...(sig3Bp ? { sig3Bp } : {}),
-      ...(t.cutHints === false ? { plainDrops: true as const } : {}),
       reach: e.powerReach,
       turretCover: e.turretCover,
       legendaryPowerDamageBp: e.legendaryPowerDamageBp,
@@ -2167,10 +2166,14 @@ export class Brain {
     let onFew: BotAction | null = null;
     for (const sv of v.powerSlots) {
       if (!sv.reloaded || !sv.affordable || (sv.slot === 'field' && !t.fieldSlot)) continue;
-      // Lady Angler's drop waits for the ambush and then goes at once, whatever its value reads (7.1 rule 3).
-      if (P.ambushDrop && sv.info.def.effect.kind === 'paradrop') {
+      // Lady Angler's drop or rally (Reed Beds) waits for the ambush and then goes at once, whatever its value reads
+      // (7.1 rule 3); a rally also needs one of her front troops in contact, or it buffs nobody who fights.
+      const ambushKind = sv.info.def.effect.kind;
+      if (P.ambushDrop && (ambushKind === 'paradrop' || ambushKind === 'buffAll')) {
         if (!this.ambushReady(v)) continue;
-        best = { opt: powerOption(v, sv.slot, sv.info, ctx), sv, net: Number.MAX_SAFE_INTEGER };
+        const ambush = powerOption(v, sv.slot, sv.info, ctx);
+        if (ambushKind === 'buffAll' && ambush.count < 1) continue;
+        best = { opt: ambush, sv, net: Number.MAX_SAFE_INTEGER };
         continue;
       }
       const opt = powerOption(v, sv.slot, sv.info, ctx);

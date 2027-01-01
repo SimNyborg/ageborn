@@ -133,8 +133,6 @@ export interface PowerContext {
    * an enemy the own Sky Hermit's pulse marked); absent = ×1 for every target.
    */
   sig3Bp?: (u: SeenUnit) => number;
-  /** The `first-cut-off` rule (item 15 4.8): a drop of a Draw troop at its plain value (`PowerInfo.plainDropValue`). */
-  plainDrops?: true;
 }
 
 /** A target's weight in a power's value (A18.17.11): a shell ×`shellBp` (tiers V+), every other unit ×1; drop 3's weight on top. */
@@ -352,7 +350,7 @@ export function powerOption(v: View, slot: PowerSlot, info: PowerInfo, c: PowerC
       return { ...none, value, count };
     }
     case 'paradrop': {
-      const worth = c.plainDrops ? (info.plainDropValue ?? info.dropValue) : info.dropValue;
+      const worth = info.dropValue;
       const f = v.foeFront;
       const soft = f !== null && v.foes.some((u) => u.p >= f && u.p <= f + DROP_NEAR && ((u.def?.range ?? 0) >= RANGED_RANGE || u.def?.group === 'support'));
       return { ...none, value: Math.trunc((worth * MILLI * (soft ? DROP_GOOD_BP : DROP_POOR_BP)) / BP) };
