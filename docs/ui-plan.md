@@ -933,7 +933,7 @@ supersedes: the Scouted chip, the gold's tap, the live speed button, the menu's 
 | Gold | a readout ("{n} gold"), never a button: the War Council button is the one way into research | readout | readout |
 | War Council | no (no research yet) | yes (`m2.treasury`) | yes |
 | Minimap base and follow buttons | their places held, the strip stays as status | yes (`m2.scroll`) | yes |
-| Stance | per `STANCE_FROM_MATCH` (ships at 1; at 2 the slot stays empty and match 2 teaches it at 0:30) | yes | yes |
+| Stance | per `STANCE_FROM_MATCH` (2 since the owner's choice of 2027-01-01: the slot stays empty in match 1 and match 2 teaches it from 0:30, after the Economy prompt) | yes | yes |
 | Foe power ring | once their power has been cast (no "?") | same | as before |
 | Padlock well for a later card | none: the card pops into the next slot | none | none |
 | Emote button | none | none | yes (vs AI too) |

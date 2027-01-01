@@ -8242,3 +8242,11 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   live save again" clears it with every other preview key, so the next ranks open seeds again from the fresh copy.
 - **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
   package's): `docs/requests/switch-ready-ranks-records.md`.
+
+## Owner, 2027-01-01: the stance control moves to match 2
+
+- The owner chose `STANCE_FROM_MATCH = 2` after the SWITCH-READY review (docs/reviews/switch-ready-r1.md, finding 3):
+  match 1 is a pure Charge war with no stance control, and match 2 introduces it with match 1's voiced line ("Charge
+  attacks. Hold guards your base."), the ring on the whole control, and the stall guard.
+- Known and accepted: for a player who does not open the Council, the hint lands at about 0:47 (the Economy prompt holds
+  the queue up to 30 s) and the scroll hint follows at about 0:53; the hand rests on Hold, the middle button.
