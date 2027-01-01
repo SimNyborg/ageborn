@@ -122,10 +122,12 @@ export interface StoryTurningPoint {
   leader: Side;
   /**
    * `comeback`: the winner was behind on the base (by at least `decisiveBaseLeadBp`) and its base lead turned for good in
-   * the last third of the match (`atMs` is that turn); `army`: otherwise the last army-lead change at or before the
+   * the last third of the match (`atMs` is where it began: the last sample at the deepest deficit before the turn); `army`: otherwise the last army-lead change at or before the
    * decisive base lead; `base`: no army lead changed before it.
    */
   by: 'army' | 'base' | 'comeback';
+  /** A comeback's turn: when the winner's base drew level for good (`atMs` is where the comeback began, its deepest point). */
+  levelMs?: number;
   /** When the winner's base lead became decisive. */
   decisiveMs: number;
   moment: StoryMoment;
@@ -182,6 +184,8 @@ export interface MatchStory {
   armyShown: number[];
   /** How long each side's army led by that rule (ms; no hold time): the time the drawn line spends on its side. */
   armyAheadMs: [number, number];
+  /** How the match ended (the outcome's reason), or null when it did not finish. */
+  endReason: MatchOutcome['reason'] | null;
   /** Each side's ages: the starting age at 0, then each evolve (when it began and the age it went to). Public. */
   ageSteps: [{ atMs: number; age: AgeId }[], { atMs: number; age: AgeId }[]];
   markers: StoryMarker[];
@@ -325,6 +329,7 @@ export class MatchStoryRecorder {
       frameMs: this.frames.map((f) => ms(f.tick)),
       ...this.shown(),
       ageSteps: [[...this.ageSteps[0]], [...this.ageSteps[1]]],
+      endReason: outcome?.reason ?? null,
       markers: [...this.markers],
       leadChanges: changes.map((c) => ({ atMs: ms(c.tick), side: c.side })),
       armyLeadMs: [ms(held[0]), ms(held[1])],
@@ -553,7 +558,7 @@ export class MatchStoryRecorder {
   private turningPoint(changes: readonly LeadChange[], winner: Side): StoryTurningPoint {
     const decisive = decisiveTick(this.frames, winner, this.t);
     const back = comebackTick(this.frames, winner, this.t);
-    if (back !== null) return { atMs: ms(back), leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back, winner) };
+    if (back !== null) return { atMs: ms(back.from), levelMs: ms(back.level), leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back.level, winner) };
     let last: LeadChange | null = null;
     for (const c of changes) if (c.tick <= decisive) last = c;
     const tick = last ? last.tick : decisive;
@@ -667,26 +672,31 @@ export function armyLeader(f: Pick<StoryFrame, 'army'>, t: Pick<MatchStoryTuning
 /**
  * A comeback (the Result's turning point, review of part b, finding 4): the winner was behind on the base by at least
  * `decisiveBaseLeadBp` at some point (a lead as large as a decisive one), and its base lead turned positive for good in the last third of the match. Returns
- * the first sample of that final stretch, or null when there was no such comeback.
+ * where the comeback began (`from`: the last sample at the deepest deficit before the turn) and the turn itself
+ * (`level`: the first sample of the final stretch), or null when there was no such comeback.
  */
-export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pick<MatchStoryTuning, 'decisiveBaseLeadBp'>): number | null {
+export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pick<MatchStoryTuning, 'decisiveBaseLeadBp'>): { from: number; level: number } | null {
   if (frames.length < 2) return null;
   const loser = other(winner);
   const lead = (f: StoryFrame): number => f.baseBp[winner] - f.baseBp[loser];
   let lastBehind = -1;
   let deepest = 0;
+  let deepestAt = 0;
   for (let i = 0; i < frames.length; i += 1) {
     const l = lead(frames[i] as StoryFrame);
     if (l < 0) {
       lastBehind = i;
-      if (l < deepest) deepest = l;
+      if (l <= deepest) {
+        deepest = l;
+        deepestAt = i;
+      }
     }
   }
   if (lastBehind < 0 || lastBehind >= frames.length - 1 || -deepest < t.decisiveBaseLeadBp) return null;
   const turn = (frames[lastBehind + 1] as StoryFrame).tick;
   const end = (frames[frames.length - 1] as StoryFrame).tick;
   const start = (frames[0] as StoryFrame).tick;
-  return (turn - start) * 3 >= (end - start) * 2 ? turn : null;
+  return (turn - start) * 3 >= (end - start) * 2 ? { from: (frames[deepestAt] as StoryFrame).tick, level: turn } : null;
 }
 
 /**

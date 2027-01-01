@@ -152,5 +152,46 @@ build` passes). Screenshots: `cloud-match-story-card/` (win 844x390, the ledger,
 variants, the card beside Trophy Road and the Card Album). The minimap strip is not in the neighbours sheet (it needs a
 battle on screen); the card's base caps copy its look.
 
+## Round 3 (review of d4d70f06): FIX, answered
 
-READY FOR REVIEW d4d70f06
+Dansk kort: de fire overskrifts-regler er bygget, chippen har fået luft, og egenskabstesten er skrevet. Den holder på
+16 kampe, men brydes i 29 af 200: vinderen tog hærføringen sent, efter at taberens hær havde ført længst. Jeg har ikke
+skrevet en femte regel; sagen står herunder til orkestratorens afgørelse.
+
+- **1. Draws name the army.** When one army led for more than half of the match: "Your army led; both bases fell" (both
+  destroyed) or "Your army led; it ended even" (the Final Bell), and the same for theirs. Otherwise "Neither side
+  pulled clear". Part a adds `endReason` (the outcome's reason) for the wording. The orchestrator's example "both bases
+  fell together" did not fit one line at 667x375, so "together" is dropped.
+- **2. For good.** When the leader had already held the army lead for more than a quarter of the match before its last
+  change: "You led for good from 5:11" ("took the lead for good at" did not fit one line at 667x375 and 1280x720).
+- **3. A comeback is dated where it began.** Part a's comeback now carries `atMs` (the last sample at the deepest
+  deficit before the turn) and `levelMs` (the turn). The card says "You came back from 3:50" with the coin there, on
+  the army line; the sheet adds "Your base drew level at 5:41." The rule that decides a comeback is unchanged.
+- **4. All match.** An army lead taken in the first 30 s and never lost: "Your army led all match" (no time).
+- **5. The wallet chip (live, own commit fd32c32).** It now rides the Rewards panel's top edge (the collect layer may
+  draw past the panel's edge): 8 px of air above the first row at all four sizes.
+  `cloud-match-story-card/wallet-chip-before-after.jpg` is updated.
+- **Copy.** The longest headlines ("They led for good from 10:59", "Their army led; both bases fell", "Their base
+  pulled clear at 10:59") are checked to fit one line at 844x340, 667x375, 1280x720 and 844x390 in the e2e spec.
+
+### The property: the headline never favours the side whose ink is the smaller (the comeback aside)
+
+Test in `src/app/test/matchStory.test.ts`, from both seats, plus the model fixtures: it **holds on the 16 seeds that
+run by default**, and on the model's win, loss and draw fixtures. With `MATCH_STORY_PROPERTY=200` (the review's 200
+headless Short War matches, tier V-VII bots) **it breaks in 29 matches of 200 (14.5%)**: seeds 26, 39, 43, 46, 52, 74,
+80, 82, 90, 92, 100, 104, 106, 112, 115, 119, 131, 139, 142, 143, 144, 148, 160, 166, 172, 178, 190, 194, 196.
+
+The case, in every one: the winner took the army lead late (4:22 to 7:44) and held it to the end, after the loser's
+army had been the larger for longer, and no comeback applies (the winner was never 15% behind on the base, or the turn
+was before the last third). 27 read "took the lead at", 2 "led for good from". Examples, ink in seconds (winner :
+loser): seed 39 "You took the lead at 6:48", 70 : 296; seed 80 "They took the lead at 5:52", 90 : 292; seed 115
+"They took the lead at 5:26", 24 : 229; seed 90 "You led for good from 6:38", 178 : 179. The headline names the side
+that won and the moment its army took over, which the log confirms; but the picture shows the other side's ink for most
+of the match. No fifth rule written, as asked. Two directions, for the ruling: name it as a late turn ("You took the
+lead late, at 6:48"), or, when the winner's ink is the smaller, fall back to the base ("Your base pulled clear at ...").
+
+### Gates (round 3)
+
+typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.test.ts tests/integrity` 288 passed,
+1 skipped; e2e `matchStory` 8 passed and `simple-result` passed (production build).
+

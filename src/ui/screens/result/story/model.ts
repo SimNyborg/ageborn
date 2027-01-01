@@ -45,8 +45,14 @@ export interface LedgerStory {
     readonly leader: Side;
     readonly by: 'army' | 'base' | 'comeback';
     readonly decisiveMs: number;
+    /** A comeback's turn: when the base drew level for good. */
+    readonly levelMs?: number;
     readonly moment: LedgerMoment;
   } | null;
+  /** The army lead's holders (the lead rule with its hold time): each change and the side that took it. */
+  readonly leadChanges?: readonly { readonly atMs: number; readonly side: Side }[];
+  /** How the match ended (the outcome's reason). */
+  readonly endReason?: string | null;
   readonly idle: { readonly ms: number; readonly peakGold: number };
   readonly economy: readonly { readonly id: string; readonly side: Side; readonly cost: number; readonly returned: number; readonly fromMs: number | null }[];
   readonly rope: readonly [LedgerRope | null, LedgerRope | null];
@@ -86,9 +92,9 @@ export interface LedgerPennant {
 export interface LedgerCoin {
   atMs: number;
   xPct: number;
-  /** On the army line for an army-lead change, on the lane for a base turn (0..100 from the top). */
+  /** On the army line, or on the lane for a base lead without an army change (0..100 from the top). */
   yPct: number;
-  /** The headline: an i18n key with `{time}`. */
+  /** The headline: an i18n key with `{time}` (or none). */
   headKey: string;
   /** The event that names it (an i18n key with `{time}`, and its time), or null. */
   moment: { key: string; atMs: number } | null;
@@ -135,7 +141,11 @@ export interface LedgerView {
   crumble: { who: Who; fromPct: number; startMs: number; sharePct: number }[];
   /** The draw (no winner) has no turning point. */
   coin: LedgerCoin | null;
+  /** The headline (see `headOf`). */
+  head: LedgerHead;
   headKey: string;
+  /** A comeback's turn (the sheet's "Your base drew level at ..."), or null. */
+  level: { who: Who; atMs: number } | null;
   /** The card's one short line (the age race), or null when no age was raced by both. */
   noteKey: string | null;
   numbers: {
@@ -238,6 +248,53 @@ export function headKeyOf(tp: LedgerStory['turningPoint'], me: Side): string {
   return `${K}.tp.${tp.by}.${whoOf(me, tp.leader)}`;
 }
 
+/** A lead held from the first this many ms to the end reads "led all match". */
+const ALL_MATCH_MS = 30_000;
+
+/** The headline: its key, the time it names (null when it names none), and the side it favours (null: neither). */
+export interface LedgerHead {
+  key: string;
+  atMs: number | null;
+  favours: Who | null;
+  comeback: boolean;
+}
+
+/** How long `side` held the army lead (by its changes) before `atMs`. */
+function heldBefore(changes: readonly { atMs: number; side: Side }[], side: Side, atMs: number): number {
+  const c = [...changes].sort((a, b) => a.atMs - b.atMs);
+  let ms = 0;
+  c.forEach((x, i) => {
+    if (x.side !== side || x.atMs >= atMs) return;
+    ms += Math.min(c[i + 1]?.atMs ?? atMs, atMs) - x.atMs;
+  });
+  return ms;
+}
+
+/**
+ * The headline (review rounds 1 and 2): a comeback from where it began; an army lead taken in the first 30 s and never
+ * lost reads "led all match"; a lead taken by a side that had already held it for more than a quarter of the match
+ * reads "for good"; a draw names the army that led for more than half of the match. The headline never favours the
+ * side whose ink is the smaller (the property test in `src/app/test/matchStory.test.ts`), the comeback aside.
+ */
+export function headOf(story: Pick<LedgerStory, 'turningPoint' | 'leadChanges' | 'armyAheadMs' | 'durationMs' | 'endReason'>, me: Side, ahead: readonly [number, number]): LedgerHead {
+  const tp = story.turningPoint;
+  const dur = Math.max(1, story.durationMs);
+  if (!tp) {
+    const led: Side | null = ahead[0] * 2 > dur ? 0 : ahead[1] * 2 > dur ? 1 : null;
+    if (led === null) return { key: `${K}.tp.draw`, atMs: null, favours: null, comeback: false };
+    const end = story.endReason === 'bothDestroyed' ? 'fell' : 'even';
+    return { key: `${K}.tp.drawArmy.${whoOf(me, led)}.${end}`, atMs: null, favours: whoOf(me, led), comeback: false };
+  }
+  const who = whoOf(me, tp.leader);
+  if (tp.by === 'comeback') return { key: `${K}.tp.comeback.${who}`, atMs: tp.atMs, favours: who, comeback: true };
+  if (tp.by === 'army' && story.leadChanges) {
+    const later = story.leadChanges.some((c) => c.atMs > tp.atMs);
+    if (tp.atMs <= ALL_MATCH_MS && !later) return { key: `${K}.tp.all.${who}`, atMs: null, favours: who, comeback: false };
+    if (heldBefore(story.leadChanges, tp.leader, tp.atMs) * 4 > dur) return { key: `${K}.tp.good.${who}`, atMs: tp.atMs, favours: who, comeback: false };
+  }
+  return { key: headKeyOf(tp, me), atMs: tp.atMs, favours: who, comeback: false };
+}
+
 /** The event that names the turning point: its key (`{time}`) and time, or null for none. */
 export function momentOf(m: LedgerMoment, me: Side): { key: string; atMs: number } | null {
   if (m.kind === 'none') return null;
@@ -293,8 +350,8 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
   const tp = story.turningPoint;
   let coin: LedgerCoin | null = null;
   if (tp) {
-    // an army-lead change sits on the army line; a base turn (a comeback, or no army change) on the lane
-    const y = tp.by === 'army' ? yAt(armyPts, xOf(tp.atMs, dur)) : ZERO_Y;
+    // on the army line where the turning point is (a comeback where it began); a base lead without an army change on the lane
+    const y = tp.by === 'base' ? ZERO_Y : yAt(armyPts, xOf(tp.atMs, dur));
     coin = { atMs: tp.atMs, xPct: pct(tp.atMs), yPct: r1(y), headKey: headKeyOf(tp, me), moment: momentOf(tp.moment, me), who: whoOf(me, tp.leader) };
   }
 
@@ -317,6 +374,8 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
   const mineMs = story.armyAheadMs ? story.armyAheadMs[me] : timeAbove(armyPts, dur);
   const theirsMs = story.armyAheadMs ? story.armyAheadMs[foe] : timeAbove(mirrored, dur);
   const ageRace = ageRaceOf(story.evolveGapMs, me);
+  const ahead: [number, number] = me === 0 ? [mineMs, theirsMs] : [theirsMs, mineMs];
+  const head = headOf(story, me, ahead);
   const steps = story.ageSteps;
   const last = (s: readonly { atMs: number; age: AgeId }[] | undefined): AgeId | null => (s && s.length ? [...s].sort((a, b) => a.atMs - b.atMs)[s.length - 1]!.age : null);
 
@@ -331,8 +390,10 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
     siegePct: siegeMs === null ? null : pct(siegeMs),
     siegeMs,
     crumble,
-    coin,
-    headKey: headKeyOf(tp, me),
+    coin: coin ? { ...coin, headKey: head.key } : null,
+    head,
+    headKey: head.key,
+    level: tp && tp.by === 'comeback' && tp.levelMs !== undefined ? { who: whoOf(me, tp.leader), atMs: tp.levelMs } : null,
     noteKey: ageRace.kind === 'none' ? null : `${K}.note.${ageRace.kind}`,
     numbers: {
       armyAhead: { mineMs, theirsMs, totalMs: story.durationMs },

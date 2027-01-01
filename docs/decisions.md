@@ -8262,3 +8262,15 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   winner by definition, so part of the rise is by construction).
 - **Live nit (finding 10), its own commit.** The wallet chip plays inside the Rewards panel (the collect root), in the
   heading row's empty end, scaled 0.7 (0.62 on tall screens) so it clears the first row.
+
+## MATCH-STORY-CARD round 3, 2027-01-01: the headline rules
+
+- Draws name the army that led for more than half of the match ("Your army led; both bases fell" / "...; it ended
+  even", by the outcome's reason, part a's `endReason`). "Together" is dropped so the line fits at 667x375.
+- "You led for good from {time}" when the leader had held the army lead for more than a quarter of the match before
+  its last change; "Your army led all match" for a lead taken in the first 30 s and never lost.
+- A comeback is dated at the last sample of its deepest deficit before the turn (`atMs`), with the turn as `levelMs`
+  ("Your base drew level at ..." in the sheet).
+- The property "the headline never favours the smaller ink, the comeback aside" holds on 16 seeds and breaks in 29 of
+  200 (late army changes by the winner); reported, no fifth rule until the orchestrator rules.
+- The live wallet chip rides the Rewards panel's top edge (the collect layer there draws past the panel): 8 px of air.

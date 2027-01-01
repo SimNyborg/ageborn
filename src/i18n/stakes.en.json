@@ -40,8 +40,26 @@
         },
         "draw": "Neither side pulled clear",
         "comeback": {
-          "me": "You came back at {time}",
-          "foe": "They came back at {time}"
+          "me": "You came back from {time}",
+          "foe": "They came back from {time}"
+        },
+        "good": {
+          "me": "You led for good from {time}",
+          "foe": "They led for good from {time}"
+        },
+        "all": {
+          "me": "Your army led all match",
+          "foe": "Their army led all match"
+        },
+        "drawArmy": {
+          "me": {
+            "fell": "Your army led; both bases fell",
+            "even": "Your army led; it ended even"
+          },
+          "foe": {
+            "fell": "Their army led; both bases fell",
+            "even": "Their army led; it ended even"
+          }
         }
       },
       "moment": {
@@ -78,7 +96,10 @@
         },
         "ahead": "You evolved {s} s before them on average.",
         "behind": "They evolved {s} s before you on average.",
-        "level": "You both evolved at the same time on average.",
+        "level": {
+          "me": "Your base drew level at {time}.",
+          "foe": "Their base drew level at {time}."
+        },
         "none": "No age was reached by both sides.",
         "trade": "You earned {mine} gold in kill bounty, they earned {theirs}."
       },

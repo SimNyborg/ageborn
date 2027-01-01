@@ -18,6 +18,7 @@ import { quickBattle } from '../matchSetup';
 import { armyLeader, armyLeadOf, comebackTick, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
 import { DefeatCauseTracker } from '../defeatCause';
+import { ledgerView } from '@/ui/screens/result/story/model';
 
 const T = MATCH_STORY_TUNING;
 /** Two real Stone Age troop cards (one of them a squad if the content has one). */
@@ -204,7 +205,8 @@ describe('the turning point and its moment', () => {
     // down from 700 and falls below side 0's at tick 900 (the last third of the match); side 0 wins
     const armies = (t: number): [number, number, number, number] => [6 * c, c, t < 300 ? 10_000 : 2_000, t < 700 ? 10_000 : t < 900 ? 4_000 : 1_000];
     const s = story(Array.from({ length: n }, () => []), armies, { winner: 0, reason: 'baseDestroyed', tick: n, baseHpBp: [2_000, 0] });
-    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 900 * 50 });
+    // dated where it began: the last sample at the deepest deficit (20% against 100%, until side 1's base falls at 700)
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 680 * 50, levelMs: 900 * 50 });
   });
 
   it('keeps the army change when the base turn came early or the deficit was small', () => {
@@ -214,7 +216,7 @@ describe('the turning point and its moment', () => {
     // behind by only 10% before a late turn: not a comeback
     expect(comebackTick([f(20, 9_000, 10_000), f(1000, 9_000, 10_000), f(1020, 9_000, 8_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
     // behind by 30%, turned at 1020 of 1200: a comeback
-    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toBe(1020);
+    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toEqual({ from: 1000, level: 1020 });
     // the winner was never behind
     expect(comebackTick([f(20, 10_000, 9_000), f(1200, 10_000, 0)], 0, T)).toBeNull();
   });
@@ -382,6 +384,37 @@ describe('the match story on real AI matches (Short War)', () => {
       expect(Object.keys(s0)).not.toContain('cause');
     }
   }, 120_000);
+});
+
+/**
+ * The headline never favours the side whose ink is the smaller (review round 2): on every recorded match, from both
+ * seats, the side the headline names led (the time the drawn line spends on its side) at least as long as the other,
+ * or the headline is a comeback. 16 seeds here; `MATCH_STORY_PROPERTY=200` runs the review's 200, which breaks it in
+ * 29 matches (a late army change by the winner after the loser's army led longest; reported to the orchestrator before
+ * any fifth rule, `docs/reports/cloud-match-story-card.md` round 3).
+ */
+describe('the Result headline against the ink (real AI matches)', () => {
+  it('never favours the side whose ink is the smaller, the comeback aside', () => {
+    const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+    const n = Number(env['MATCH_STORY_PROPERTY'] ?? 16);
+    const broken: string[] = [];
+    const seen: Record<string, number> = {};
+    for (let seed = 1; seed <= n; seed += 1) {
+      const { stories } = play(seed);
+      for (const st of stories) {
+        const v = ledgerView(st);
+        const key = v.head.key.replace(/\.(me|foe)(\.|$)/, '$2');
+        seen[key] = (seen[key] ?? 0) + 1;
+        if (v.head.favours === null || v.head.comeback) continue;
+        const mine = v.numbers.armyAhead.mineMs;
+        const theirs = v.numbers.armyAhead.theirsMs;
+        const ok = v.head.favours === 'me' ? mine >= theirs : theirs >= mine;
+        if (!ok) broken.push(`seed ${seed} seat ${st.side} winner ${st.winner}: ${v.head.key} at ${v.head.atMs} with ink ${mine} (mine) vs ${theirs}`);
+      }
+    }
+    if (env['MATCH_STORY_PROPERTY']) console.log(JSON.stringify({ n, seen, broken }));
+    expect(broken).toEqual([]);
+  }, 600_000);
 });
 
 describe('the battle hook', () => {

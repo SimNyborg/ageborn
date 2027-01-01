@@ -179,7 +179,7 @@ export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: '
 }
 
 function headline(t: (k: string, p?: Record<string, string | number>) => string, v: LedgerView): string {
-  return v.coin ? t(v.coin.headKey, { time: formatClock(v.coin.atMs) }) : t(v.headKey);
+  return v.head.atMs !== null ? t(v.head.key, { time: formatClock(v.head.atMs) }) : t(v.head.key);
 }
 
 /**
@@ -212,7 +212,7 @@ export function StoryRecap(p: { story: LedgerStory; colors: LedgerColors; play: 
         }}
       >
         <span class="story-card__head">
-          <b class={`story-card__title${v.coin ? '' : ' is-draw'}`} data-testid="ledger-turn-head">
+          <b class="story-card__title" data-testid="ledger-turn-head">
             {headline(t, v)}
           </b>
           <span class="story-card__more" aria-hidden="true">
@@ -284,6 +284,7 @@ export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClo
           ) : null}
         </div>
         <ul class="ledger-sheet__lines" data-testid="ledger-lines">
+          {v.level ? <li data-testid="ledger-line-level">{t(`${K}.line.level.${v.level.who}`, { time: formatClock(v.level.atMs) })}</li> : null}
           <li data-testid="ledger-line-army">{armyLine}</li>
           <li>{a.kind === 'ahead' || a.kind === 'behind' ? t(`${K}.line.${a.kind}`, { s: a.s }) : t(`${K}.line.${a.kind}`)}</li>
           <li>{t(`${K}.line.trade`, { mine: fmtGold(n.trade.mine), theirs: fmtGold(n.trade.theirs) })}</li>

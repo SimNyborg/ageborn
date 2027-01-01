@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import stakesEn from '@/i18n/stakes.en.json';
-import { ageBandsOf, ageRaceOf, economyNameKey, headKeyOf, ledgerView, momentOf, sampleTimes, spread, timeAbove, yAt, ZERO_Y, type LedgerStory } from '../model';
+import { ageBandsOf, ageRaceOf, economyNameKey, headKeyOf, headOf, ledgerView, momentOf, sampleTimes, spread, timeAbove, yAt, ZERO_Y, type LedgerStory } from '../model';
 
 function story(o: Partial<LedgerStory> = {}): LedgerStory {
   return {
@@ -145,11 +145,13 @@ describe('the turning point', () => {
       armyShown: gap.map(() => 300),
       baseGap: gap,
       frameMs: gap.map((_, i) => (i + 1) * 1_000),
-      turningPoint: { atMs: 18_000, leader: 0, by: 'comeback', decisiveMs: 19_000, moment: { kind: 'fight', side: 0, atMs: 17_000 } },
+      turningPoint: { atMs: 16_000, levelMs: 18_000, leader: 0, by: 'comeback', decisiveMs: 19_000, moment: { kind: 'fight', side: 0, atMs: 17_000 } },
     });
     const v = ledgerView(s);
-    // the coin sits on the lane where the base turned, and the headline says it
-    expect(v.coin).toMatchObject({ atMs: 18_000, xPct: 90, yPct: ZERO_Y, who: 'me', headKey: 'stakes.story.tp.comeback.me' });
+    // dated where it began, the coin there on the army line; the sheet says when the base drew level
+    expect(v.coin).toMatchObject({ atMs: 16_000, xPct: 80, who: 'me', headKey: 'stakes.story.tp.comeback.me' });
+    expect(v.head).toEqual({ key: 'stakes.story.tp.comeback.me', atMs: 16_000, favours: 'me', comeback: true });
+    expect(v.level).toEqual({ who: 'me', atMs: 18_000 });
     expect(headKeyOf(s.turningPoint, 1)).toBe('stakes.story.tp.comeback.foe');
   });
 
@@ -157,6 +159,28 @@ describe('the turning point', () => {
     const v = ledgerView(story({ winner: null, turningPoint: null }));
     expect(v.coin).toBeNull();
     expect(v.headKey).toBe('stakes.story.tp.draw');
+  });
+
+  it('names the army in a draw when one army led for more than half of the match', () => {
+    const v = ledgerView(story({ winner: null, turningPoint: null, armyAheadMs: [1_000, 6_000], endReason: 'bothDestroyed' }));
+    expect(v.head).toEqual({ key: 'stakes.story.tp.drawArmy.foe.fell', atMs: null, favours: 'foe', comeback: false });
+    expect(ledgerView(story({ winner: null, turningPoint: null, armyAheadMs: [6_000, 1_000], endReason: 'finalBell' })).headKey).toBe('stakes.story.tp.drawArmy.me.even');
+    // exactly half is not more than half
+    expect(ledgerView(story({ winner: null, turningPoint: null, armyAheadMs: [5_000, 0] })).headKey).toBe('stakes.story.tp.draw');
+  });
+
+  it('says "led all match" for a lead taken in the first 30 s and never lost, and "for good" after a quarter held before', () => {
+    const tp = (atMs: number) => ({ atMs, leader: 0 as const, by: 'army' as const, decisiveMs: 90_000, moment: { kind: 'none' as const } });
+    const base = { durationMs: 100_000, armyAheadMs: [60_000, 20_000] as const, endReason: 'baseDestroyed' };
+    expect(headOf({ ...base, turningPoint: tp(20_000), leadChanges: [{ atMs: 20_000, side: 0 }] }, 0, [60_000, 20_000])).toEqual({ key: 'stakes.story.tp.all.me', atMs: null, favours: 'me', comeback: false });
+    // lost later: not all match
+    expect(headOf({ ...base, turningPoint: tp(20_000), leadChanges: [{ atMs: 20_000, side: 0 }, { atMs: 95_000, side: 1 }] }, 0, [60_000, 20_000]).key).toBe('stakes.story.tp.army.me');
+    // held 10 s to 40 s (30% of the match) before losing it, then took it back at 60 s: for good
+    expect(headOf({ ...base, turningPoint: tp(60_000), leadChanges: [{ atMs: 10_000, side: 0 }, { atMs: 40_000, side: 1 }, { atMs: 60_000, side: 0 }] }, 0, [60_000, 20_000]).key).toBe('stakes.story.tp.good.me');
+    // held 20% before: a plain change
+    expect(headOf({ ...base, turningPoint: tp(60_000), leadChanges: [{ atMs: 10_000, side: 0 }, { atMs: 30_000, side: 1 }, { atMs: 60_000, side: 0 }] }, 0, [60_000, 20_000]).key).toBe('stakes.story.tp.army.me');
+    // from the other seat the same match is "They ..."
+    expect(headOf({ ...base, turningPoint: tp(20_000), leadChanges: [{ atMs: 20_000, side: 0 }] }, 1, [60_000, 20_000]).key).toBe('stakes.story.tp.all.foe');
   });
 
   it('names the rope by the side whose base crumbled', () => {
@@ -192,6 +216,11 @@ describe('the strings', () => {
   it('has every key the model can name', () => {
     const keys = new Set<string>([headKeyOf(null, 0)]);
     for (const by of ['army', 'base', 'comeback'] as const) for (const leader of [0, 1] as const) keys.add(headKeyOf({ atMs: 0, leader, by, decisiveMs: 0, moment: { kind: 'none' } }, 0));
+    for (const w of ['me', 'foe']) {
+      for (const k of ['good', 'all']) keys.add(`stakes.story.tp.${k}.${w}`);
+      for (const k of ['fell', 'even']) keys.add(`stakes.story.tp.drawArmy.${w}.${k}`);
+      keys.add(`stakes.story.line.level.${w}`);
+    }
     for (const kind of ['lastStand', 'rope', 'fight', 'power', 'evolve', 'wave'] as const) for (const side of [0, 1] as const) keys.add(momentOf({ kind, side, atMs: 0 }, 0)!.key);
     for (const k of ['ahead', 'behind', 'level']) keys.add(`stakes.story.note.${k}`);
     for (const k of keys) expect(typeof get(k), k).toBe('string');
