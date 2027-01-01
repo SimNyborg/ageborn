@@ -54,7 +54,7 @@ no marker; "Bounty" and "Even" instead of "Trade gold" and "Level" (glossary cla
   844x390 and 1280x720, DOM identical in all 8; pixels identical in 7, and the 8th (loss 844x390) also differs between
   two runs of `main-ipy06f` itself (a timing difference in the screen, not this branch).
 - `ui-budget.spec.ts`, `overlap.spec.ts`, `simple-result.spec.ts`: 423 passed (run, not edited).
-- typecheck and lint clean; vitest: see the final push line below.
+- typecheck and lint clean; full vitest 12,138 passed, 3 skipped (633 files); `npm run build` passes (the e2e web server builds it).
 
 ## AI-tells pass (Part 8)
 
@@ -81,3 +81,5 @@ attention, rise: state). 9 Plain: sentence case, no em dash, no exclamation. One
 
 - The owner-preview link row for `?dev=1&story=1&stakes=1&game=1` is package 3's (`ownerPreviewLinks.tsx`); nothing
   needed from me.
+
+READY FOR REVIEW 0ea1c37f
