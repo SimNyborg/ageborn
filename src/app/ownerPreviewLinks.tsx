@@ -1,7 +1,7 @@
 /**
  * The owner preview's links (docs/decisions.md, "Owner preview"): with `?dev=1` the preview build's dev page list opens
  * with one row per switch the owner can try (the signature drops, item 15's merge and Samurai Age, the Mint, the upgrade paths, the
- * ranks, lead a troop, the stakes and the rest), each with one line on what it shows, in three groups, sized for a
+ * ranks and Ranked with ranks, lead a troop, the stakes, the match story, the level marks and the rest), each with one line on what it shows, in three groups, sized for a
  * thumb. Loaded only by
  * the dev page list (`src/dev/router.tsx`) in the preview build.
  */
@@ -37,10 +37,13 @@ export const PREVIEW_GROUPS: readonly { group: string; links: readonly PreviewLi
       { key: 'mint', href: '?dev=1&mint=1' },
       { key: 'paths', href: '?dev=1&sig=1&paths=1' },
       { key: 'allIn', href: '?dev=1&sig=3&mint=1&paths=1' },
+      { key: 'ranked', href: '?dev=1&ranks=1&game=1' },
       { key: 'ranks', href: '?dev=1#ranks' },
       { key: 'ranksScreens', href: '?dev=1&ranks=1#screens' },
       { key: 'lead', href: '?dev=1&lead=1&game=1' },
       { key: 'stakes', href: '?dev=1&stakes=1&game=1' },
+      { key: 'story', href: '?dev=1&story=1&stakes=1&game=1' },
+      { key: 'marks', href: '?dev=1&marks=1&game=1' },
       { key: 'sound', href: '?dev=1&sound=eleven&game=1' },
       { key: 'founder', href: '?dev=1&founder=1#screens' },
     ],

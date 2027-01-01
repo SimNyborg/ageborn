@@ -8202,3 +8202,24 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
 - The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
+
+## SWITCH-READY, 2026-12-28 to 2027-01-01: owner-preview paths and one-line flips (items 9, 35, 61, 58)
+
+- **Stance from match 1 or 2 is now a one-line flip.** Every test that pinned match 1's stance reads `STANCE_FROM_MATCH`
+  or tests both values (`scripts`, `director`, `stage`, `onboarding`, and also `matchSetup.test.ts`, whose three cases
+  failed at 2 and were not in the comment's list). Checked with the constant flipped locally to 2 (1,049 tests green)
+  and back at 1; the flip was never committed. Match 2's stance beat now says `tutorial.m1.stance` (the same English
+  words as `tutorial.m2.stance`), so the narrator reuses match 1's voice files and no render is needed, as the stall
+  guard already reused `tutorial.m1.charge`. This touched the beat's `textKey` in `src/tutorial/scripts.ts` (inert at
+  value 1); the constant is untouched. `tutorial.m2.stance` stays in `tutorial.en.json`; the line request in
+  `docs/requests/i61-p1-voice-lines.md` for it is no longer needed.
+- **Ranks preview as its own loader module.** `ranksSwitch.ts` (flag, prefix, seed) and `ranksPreview.ts` (loaders) are
+  both imported only behind the literal `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__` in `services.ts`. A first
+  version imported the switch statically and put its code into the live entry chunk; now the live `dist/` is byte
+  identical to the branch point (only the entry's source map differs). It runs on the live content only (not with
+  sig, merge, shogun, mint or paths; a warning says so), since its save is seeded from the plain preview's.
+- **Seeded once, with a marker.** The ranks save copies the plain preview's save slots once (`.seeded` behind
+  `ageborn.ranks/`, like `seedFromLive`), and never again, even after its own slots are gone; the preview list's "Copy my
+  live save again" clears it with every other preview key, so the next ranks open seeds again from the fresh copy.
+- **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
+  package's): `docs/requests/switch-ready-ranks-records.md`.
